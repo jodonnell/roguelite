@@ -48,7 +48,8 @@ describe("what is handed down", () => {
         last = startColorOf(legacy)
       }
     }
-    for (let i = 0; i < 1000; i += 1) endRun(legacy, ended("won"))
+    const won = ended("won")
+    for (let i = 0; i < 1000; i += 1) endRun(legacy, won)
     expect(startColorOf(legacy)).toBeLessThan(0.5)
   })
 })

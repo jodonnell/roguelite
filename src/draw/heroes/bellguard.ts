@@ -1,5 +1,7 @@
 import type { Glass, Shape } from "../glass/paintPart"
+import { NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
+import { armOf, legOf } from "./limbs"
 
 const BRONZE = "#e39a35"
 const DARK_BRONZE = "#b8702c"
@@ -7,29 +9,8 @@ const GOLD = "#ffcf4a"
 const TEAL = "#23a59a"
 const LEATHER = "#7a3f2a"
 const STEEL = ["#e4f2ff", "#d3e6fa"]
-const NIGHT = "#1a1030"
+const HAND = "#a8683f"
 const GLOW = "#ffe27a"
-
-/** A sleeve that gets thinner, and a mitt at its end. */
-const arm = (sleeve: string): Glass => [
-  {
-    points: [-10, -11, 12, -13, 40, -10, 40, 10, 12, 13, -10, 11],
-    colors: [sleeve],
-    cut: (x) => (x < 14 ? 0 : 1),
-  },
-  {
-    points: [35, -8, 46, -11, 57, -6, 59, 4, 50, 11, 37, 9],
-    colors: ["#a8683f"],
-  },
-]
-
-const leg = (boot: string): Glass => [
-  {
-    points: [-11, -8, 11, -8, 12, 14, 27, 23, 30, 36, 27, 40, -12, 40, -13, 16],
-    colors: [boot],
-    cut: (_, y) => (y < 14 ? 0 : 1),
-  },
-]
 
 const eye = (points: readonly number[]): Shape => ({
   points,
@@ -83,6 +64,10 @@ export const bellguard: HeroGlass = {
       eye([-21, -8, -7, -9, -6, 7, -20, 8]),
       eye([8, -9, 21, -8, 20, 8, 8, 7]),
     ],
+    tired: [
+      eye([-22, 3, -7, -3, -6, 7, -20, 8]),
+      eye([8, -3, 21, 3, 20, 8, 8, 7]),
+    ],
     fierce: [
       eye([-25, -8, -4, -1, -6, 8, -22, 7]),
       eye([5, -1, 23, -8, 21, 7, 7, 8]),
@@ -110,10 +95,10 @@ export const bellguard: HeroGlass = {
       light: 1.1,
     },
   ],
-  nearArm: arm("#2bb5a6"),
-  farArm: arm("#1f8f8c"),
-  nearLeg: leg("#a55c3a"),
-  farLeg: leg("#8a4a30"),
+  nearArm: armOf("#2bb5a6", HAND),
+  farArm: armOf("#1f8f8c", HAND),
+  nearLeg: legOf("#a55c3a"),
+  farLeg: legOf("#8a4a30"),
   cape: [
     {
       points: [

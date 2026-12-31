@@ -1,0 +1,633 @@
+import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { mix, placeOf } from "../between"
+import { createHalo } from "../glass/halo"
+import { type Glass, sizeOf } from "../glass/paintPart"
+import { createPart, createRibbon, type Part } from "../glass/part"
+import { createPoser, type Ease, easeOut } from "../pose"
+import { createSpring } from "../spring"
+import { createSquash } from "../squash"
+import {
+  createEdges,
+  type Edges,
+  includeGlass,
+  includeRibbon,
+  placeOfView,
+} from "./edges"
+
+/** What a part can do: be moved, turned, and made wider or taller. */
+type Place = Readonly<{
+  x: number
+  y: number
+  turn: number
+  wide: number
+  tall: number
+}>
+/** How far each part is off its place. What isn't named is where it belongs. */
+type Pose = Readonly<Record<string, Partial<Place>>>
+
+/** One glass, or one for each look: a mood, or a mood and an attack. */
+type Looks = Readonly<Record<string, Glass>>
+
+/** A piece of a foe. It hangs from its 0, 0, and what is on it moves with it. */
+type FoePart = Readonly<{
+  glass?: Glass
+  /** Another glass for each look, as for eyes. It has to have one for "idle". */
+  looks?: Looks
+  /** What it is fastened to, which has to be named before it. */
+  on?: string
+  /** Where on that, from its 0, 0. */
+  at?: readonly [number, number]
+  /** It lies under what it is fastened to. */
+  isBehind?: boolean
+  /** It comes after all else, and swings: 0.1 is stiff, and 1 is limp. */
+  late?: number
+  /** Late parts hang straight down, however they are held. */
+  hangs?: boolean
+  /** The way that it points, so that wind can take it. Up if it isn't said. */
+  points?: number
+  /** It hops up and down on its place by itself, this much. */
+  hops?: number
+  /**
+   * It bends: the way that each of its joints points at rest. Its shapes lie along
+   * the x axis, from 0.
+   */
+  bends?: readonly number[]
+  blinks?: boolean
+  /**
+   * It is nothing but light of this color, as flames and sounds are. Only that may
+   * be far outside of where the foe can be hit.
+   */
+  light?: string
+}>
+
+/** What a foe does right now, for all that goes on by itself. */
+type Moment = Readonly<{
+  foe: Foe
+  /** In steps. Each foe has a time of its own, so that no two move alike. */
+  time: number
+  /** How far it has walked, in pixels. */
+  walked: number
+  /** Its speed. */
+  ahead: number
+  down: number
+}>
+
+type FoePose = Readonly<{
+  pose: Pose
+  /** How many steps it takes to get there. */
+  steps?: number
+  ease?: Ease
+}>
+
+/**
+ * A foe cut from glass. It faces right, with the middle of its feet at 0, 0.
+ * Later parts lie on top of earlier ones.
+ */
+export type FoeGlass = Readonly<{
+  parts: Readonly<Record<string, FoePart>>
+  /** Its parts are drawn larger than they are in a room. */
+  scale?: number
+  /**
+   * For each mood. "windup toll" goes before "windup", for foes with more than
+   * one attack. "all" is the foe itself, which turns about its feet.
+   */
+  poses: Readonly<Record<string, FoePose>>
+  /** What moves all the time: added to the pose. */
+  stirs?: (moment: Moment) => Pose
+  /** Its parts lie about for longer than those of others. */
+  scatters?: number
+  /** It falls apart into these colors. */
+  splinters: readonly string[]
+}>
+
+const SCALE = 0.7
+const FLASH_STEPS = 6
+const BLINK_EVERY = 170
+const BLINK_STEPS = 7
+const UP = -Math.PI / 2
+/** How much a late part is bent by wind. */
+const WIND = 0.034
+const MOST_WIND = 0.9
+/** How dark it is while it rests and can do nothing. */
+const RESTING_LIGHT = 0.74
+/** The glow while it winds up, and while it strikes. */
+export const WARNING = "#ff2f14"
+export const STRIKING = "#ff8a2e"
+const WARMING_STEPS = 9
+/** How bright the glow is around what is only light. */
+const SHINING = 0.6
+
+const clamp = (value: number, least: number, most: number) =>
+  Math.max(least, Math.min(most, value))
+
+const chance = (from: number, to: number) => from + Math.random() * (to - from)
+
+const places = ["x", "y", "turn", "wide", "tall"] as const
+/** The name by which a pose moves all of a foe. */
+export const ALL = "all"
+
+/** The first of its names that a foe's mood and attack have here. */
+const lookOf = <Value>(
+  { mood, attack }: Foe,
+  from: Readonly<Record<string, Value>>,
+): string => [`${mood} ${attack}`, mood].find((name) => name in from) ?? "idle"
+
+const picturesIn = (parts: readonly FoePart[]): Glass[] =>
+  parts.flatMap(({ glass, looks = {} }) => [
+    ...(glass ? [glass] : []),
+    ...Object.values(looks),
+  ])
+
+/** All that glows with danger, and so needs a glow of its own. */
+export const glowingOf = ({ parts }: FoeGlass): Glass[] =>
+  picturesIn(Object.values(parts).filter(({ bends }) => !bends))
+
+/** All that has to be painted before a foe is seen. */
+export const picturesOf = ({ parts }: FoeGlass): Glass[] =>
+  picturesIn(Object.values(parts))
+
+/** The numbers of every pose, all with the same names. */
+const flatten = (glass: FoeGlass) => {
+  const names = new Set<string>()
+  for (const { pose } of Object.values(glass.poses)) {
+    for (const [part, place] of Object.entries(pose)) {
+      for (const name of Object.keys(place)) names.add(`${part}.${name}`)
+    }
+  }
+  const flat = (pose: Pose) =>
+    Object.fromEntries(
+      [...names].map((name) => {
+        const [part, place] = name.split(".") as [string, keyof Place]
+        return [name, pose[part]?.[place] ?? 0]
+      }),
+    )
+  return Object.fromEntries(
+    Object.entries(glass.poses).map(([name, { pose }]) => [name, flat(pose)]),
+  )
+}
+
+type Joint = ReturnType<typeof createJoint>
+
+/** A part, and all by which it moves. */
+const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
+  const { glass, looks = {}, at = [0, 0], bends, late = 0, points = UP } = part
+  const view = new Container()
+  view.position.set(at[0], at[1])
+  const under = new Container()
+  const pictures = new Container()
+  view.addChild(under, pictures)
+  const ribbon = [0, ...(bends ?? [])].map((_, i) => ({ x: i, y: 0 }))
+  let length = 0
+  const width = bends && glass ? sizeOf(glass).height : 0
+  const shown: Part[] = []
+  const faces: Record<string, Container> = {}
+  const halos: Container[] = []
+  const show = (one: Glass, face?: string) => {
+    let picture: Part
+    if (bends) {
+      const made = createRibbon(one, ribbon)
+      length = made.length
+      picture = made
+    } else {
+      picture = createPart(one)
+      const halo = createHalo(one)
+      const place = new Container({ children: [halo] })
+      if (part.light) {
+        halo.tint = part.light
+        halo.alpha = SHINING
+      } else {
+        halos.push(place)
+        layer.attach(halo)
+      }
+      if (face) faces[face] = place
+      view.addChildAt(place, 0)
+    }
+    shown.push(picture)
+    pictures.addChild(picture.view)
+    if (face) picture.view.label = face
+  }
+  if (glass) show(glass)
+  for (const [face, one] of Object.entries(looks)) show(one, face)
+
+  const stiffness = mix(0.42, 0.05, late)
+  const damping = mix(0.7, 0.88, late)
+  const swing = createSpring(0, { stiffness, damping })
+  const hop = createSpring(0, { stiffness: 0.26, damping: 0.76 })
+  const joints = (bends ?? []).map((_, i) =>
+    createSpring(0, {
+      stiffness: Math.max(0.06, stiffness - i * 0.05),
+      damping,
+    }),
+  )
+  const read = (place: Place) => ({
+    ...place,
+    bent: joints.map((joint, i) => (bends?.[i] ?? 0) + joint.now()),
+  })
+  const rest = read({ x: 0, y: 0, turn: 0, wide: 1, tall: 1 })
+
+  return {
+    name,
+    part,
+    view,
+    under,
+    halos,
+    was: rest,
+    now: rest,
+    /** The way that it is turned in the room, with all that it is on. */
+    world: 0,
+    /** Goes on by a step from the pose that it should have. */
+    step(
+      { x = 0, y = 0, turn = 0, wide = 0, tall = 0 }: Partial<Place>,
+      { ahead, down }: Pick<Moment, "ahead" | "down">,
+      jolt: number,
+      onWorld: number,
+    ) {
+      this.was = this.now
+      const held = onWorld + turn
+      const blow = (way: number) =>
+        clamp(
+          WIND * late * (Math.sin(way) * ahead - Math.cos(way) * down),
+          -MOST_WIND,
+          MOST_WIND,
+        )
+      let turned = turn
+      if (bends) {
+        let before = held
+        joints.forEach((joint, i) => {
+          const target = before + blow(bends[i] + before) * (1 + i * 0.3)
+          joint.step(target)
+          before = joint.now()
+        })
+        // Its points are in the room's own directions.
+        turned = 0
+      } else if (late) {
+        const way = part.hangs ? -UP : points
+        swing.step((part.hangs ? turn : held) + blow(way))
+        turned = swing.now() - onWorld
+      }
+      if (part.hops) {
+        hop.kick(-jolt * part.hops)
+        hop.step(0)
+      }
+      this.world = onWorld + turned
+      this.now = read({
+        x,
+        y: y + (part.hops ? hop.now() : 0),
+        turn: turned,
+        wide: 1 + wide,
+        tall: 1 + tall,
+      })
+    },
+    hold() {
+      this.was = this.now
+    },
+    mirror() {
+      swing.set(-swing.now())
+      joints.forEach((joint) => joint.set(-joint.now()))
+    },
+    kick(by: number) {
+      swing.kick(by * late)
+      joints.forEach((joint) => joint.kick(by * late))
+      hop.kick(-Math.abs(by) * 14 * (part.hops ?? 0))
+    },
+    draw(alpha: number, onWorld: number, blink: number) {
+      const { was, now } = this
+      view.position.set(
+        at[0] + mix(was.x, now.x, alpha),
+        at[1] + mix(was.y, now.y, alpha),
+      )
+      view.rotation = mix(was.turn, now.turn, alpha)
+      view.scale.set(
+        mix(was.wide, now.wide, alpha),
+        mix(was.tall, now.tall, alpha) * (part.blinks ? blink : 1),
+      )
+      if (!bends) return
+      let x = 0
+      let y = 0
+      now.bent.forEach((angle, i) => {
+        const way = mix(was.bent[i], angle, alpha) - onWorld
+        x += (Math.cos(way) * length) / bends.length
+        y += (Math.sin(way) * length) / bends.length
+        const point: PointData = ribbon[i + 1]
+        point.x = x
+        point.y = y
+      })
+    },
+    face(foe: Foe) {
+      if (!part.looks) return
+      const look = lookOf(foe, looks)
+      for (const { view: picture } of shown) {
+        if (picture.label in looks) picture.visible = picture.label === look
+      }
+      for (const [face, place] of Object.entries(faces)) {
+        place.visible = face === look
+      }
+    },
+    /** Moves the edges out to what is seen of it. `at` is where it is. */
+    reach(edges: Edges, at: Matrix) {
+      if (bends) {
+        includeRibbon(edges, ribbon, width / 2, at)
+        return
+      }
+      if (glass) includeGlass(edges, glass, at)
+      for (const { view: picture } of shown) {
+        const face = looks[picture.label]
+        if (face && picture.visible) includeGlass(edges, face, at)
+      }
+    },
+    flash(isFlashing: boolean) {
+      for (const picture of shown) picture.flash(isFlashing)
+    },
+  }
+}
+
+/** The parts of a foe, joined together. */
+const joinParts = (glass: FoeGlass) => {
+  const glow = new RenderLayer()
+  const root = new Container()
+  const joints: Joint[] = []
+  const known: Record<string, Joint> = {}
+  for (const [name, part] of Object.entries(glass.parts)) {
+    const joint = createJoint(name, part, glow)
+    const on = part.on ? known[part.on] : undefined
+    if (!on) root.addChild(joint.view)
+    else if (part.isBehind) on.under.addChild(joint.view)
+    else on.view.addChild(joint.view)
+    joints.push(joint)
+    known[name] = joint
+  }
+  return { root, glow, joints, known }
+}
+
+export type FoeFigure = Readonly<{
+  view: Container
+  /** A blow has hit it, that goes this way. */
+  hit: (direction: number) => void
+  step: (foe: Foe, isFrozen: boolean) => void
+  draw: (foe: Foe, alpha: number) => void
+  /** How far it reaches in the room, as it is drawn, with its light or without. */
+  edges: (hasLight: boolean) => Edges
+  /** It has fallen: from now on its parts fly about, each by itself. */
+  shatter: (direction: number) => void
+  /** One step of falling apart. Tells whether there is anything left of it. */
+  scatter: (grid: Grid) => boolean
+  destroy: () => void
+}>
+
+/** A part of a foe that has come off. */
+type Wreck = {
+  view: Container
+  vx: number
+  vy: number
+  spin: number
+  life: number
+  scaleX: number
+  scaleY: number
+}
+const WRECK_GRAVITY = 0.7
+/** What is left of a foe glares for a moment. */
+const GLARE_STEPS = 4
+const SHRINKING_STEPS = 14
+
+/** `seed` is any number, and makes it move at other times than others do. */
+export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
+  const { root, glow, joints, known } = joinParts(glass)
+  const { scale = SCALE, stirs, poses } = glass
+  const view = new Container({ children: [glow, root] })
+  const targets = flatten(glass)
+  const poser = createPoser<string>(targets.idle)
+  const squash = createSquash()
+  const tilt = createSpring(0, { stiffness: 0.2, damping: 0.74 })
+  const time0 = (seed * 67) % BLINK_EVERY
+  let time = time0
+  let walked = 0
+  let facing = 0
+  let sinceTurn = 1000
+  let flashSteps = 0
+  let ahead = 0
+  let down = 0
+  let mood = ""
+  let heat = 0
+  let light = 1
+  let isStill = false
+  let wrecks: Wreck[] = []
+  let sinceFall = 0
+  const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
+  let was = atRest
+  let now = atRest
+
+  const poseOf = (foe: Foe): Record<string, Partial<Place>> => {
+    const look = lookOf(foe, poses)
+    const { steps = 12, ease = easeOut } = poses[look]
+    const flat = poser({ key: look, pose: targets[look], steps, ease })
+    const pose: Record<string, Partial<Record<keyof Place, number>>> = {}
+    for (const [name, value] of Object.entries(flat)) {
+      const [part, place] = name.split(".") as [string, keyof Place]
+      ;(pose[part] ??= {})[place] = value
+    }
+    if (!stirs) return pose
+    const more = stirs({ foe, time, walked, ahead, down })
+    for (const [part, place] of Object.entries(more)) {
+      const sum = (pose[part] ??= {})
+      for (const name of places) {
+        const value = place[name]
+        if (value !== undefined) sum[name] = (sum[name] ?? 0) + value
+      }
+    }
+    return pose
+  }
+
+  const step = (foe: Foe, isFrozen: boolean) => {
+    isStill = isFrozen
+    const isWarning = foe.mood === "windup"
+    const isDangerous = isWarning || foe.mood === "strike"
+    // Red is danger: it is gone in the step in which a blow breaks an attack off.
+    if (!isDangerous) heat = 0
+    if (isFrozen) {
+      // A blow is felt at once: all stands where it is.
+      was = now
+      for (const joint of joints) joint.hold()
+      return
+    }
+    time += 1
+    sinceTurn += 1
+    flashSteps = Math.max(0, flashSteps - 1)
+    if (facing !== foe.facing) {
+      if (facing) {
+        sinceTurn = 0
+        for (const joint of joints) joint.mirror()
+      }
+      facing = foe.facing
+    }
+    const wasDown = down
+    ahead = (foe.x - foe.wasX) * foe.facing
+    down = foe.y - foe.wasY
+    if (foe.isGrounded) walked += ahead
+    const look = `${foe.mood} ${foe.attack}`
+    if (mood !== look) {
+      // Each mood begins with a jolt, so that the change is seen.
+      if (mood && foe.mood !== "idle") {
+        squash.hit(foe.mood === "strike" ? 0.1 : -0.1)
+      }
+      mood = look
+    }
+    if (down === 0 && wasDown > 5) squash.hit(-Math.min(0.18, wasDown * 0.012))
+    squash.step()
+    tilt.step(0)
+    const pose = poseOf(foe)
+    const all = pose[ALL] ?? {}
+    was = now
+    const turn = (all.turn ?? 0) + tilt.now()
+    now = {
+      x: all.x ?? 0,
+      y: all.y ?? 0,
+      turn,
+      wide:
+        ((1 + (all.wide ?? 0)) / squash.scale()) *
+        (sinceTurn === 0 ? 0.5 : sinceTurn === 1 ? 0.85 : 1),
+      tall: (1 + (all.tall ?? 0)) * squash.scale(),
+    }
+    const speed = { ahead, down }
+    for (const joint of joints) {
+      const { on } = joint.part
+      const onWorld = on ? known[on].world : turn
+      joint.step(pose[joint.name] ?? {}, speed, down - wasDown, onWorld)
+      joint.face(foe)
+    }
+    if (isDangerous) {
+      const hot = isWarning ? 1 : 0.75
+      heat = clamp(heat + Math.sign(hot - heat) / WARMING_STEPS, 0, hot)
+    }
+    light = mix(light, foe.mood === "rest" ? RESTING_LIGHT : 1, 0.16)
+  }
+
+  const edges = (hasLight: boolean): Edges => {
+    const placed: Record<string, Matrix> = {}
+    const at = placeOfView(root, placeOfView(view))
+    const all = createEdges()
+    for (const joint of joints) {
+      const { on, light: isLight } = joint.part
+      placed[joint.name] = placeOfView(joint.view, on ? placed[on] : at)
+      if (isLight && !hasLight) continue
+      joint.reach(all, placed[joint.name])
+    }
+    return all
+  }
+
+  return {
+    view,
+    hit(direction) {
+      flashSteps = FLASH_STEPS
+      squash.hit(-0.22)
+      const away = direction * (facing || 1)
+      tilt.kick(away * 0.09)
+      for (const joint of joints) joint.kick(-away * 0.12)
+    },
+    step,
+    draw(foe, given) {
+      if (!facing) step(foe, false)
+      const alpha = isStill ? 1 : given
+      const { x, y } = placeOf(foe, given)
+      const isWarning = foe.mood === "windup"
+      // It strains more and more until it lets go.
+      const strain = isWarning ? Math.min(3, 1 + foe.moodSteps * 0.05) : 0
+      view.position.set(x + Math.sin(time * 1.9) * strain, y)
+      root.position.set(
+        mix(was.x, now.x, alpha) * scale * foe.facing,
+        mix(was.y, now.y, alpha) * scale,
+      )
+      root.rotation = mix(was.turn, now.turn, alpha) * foe.facing
+      root.scale.set(
+        mix(was.wide, now.wide, alpha) * scale * foe.facing,
+        mix(was.tall, now.tall, alpha) * scale,
+      )
+      const isBlinking = foe.mood === "idle" && time % BLINK_EVERY < BLINK_STEPS
+      for (const joint of joints) {
+        const { on } = joint.part
+        joint.draw(
+          alpha,
+          on ? known[on].world : now.turn,
+          isBlinking ? 0.12 : 1,
+        )
+        joint.flash(flashSteps > 0)
+      }
+      // It stands on its feet, or on whatever else is lowest.
+      root.y -= Math.max(0, edges(false).bottom - y)
+      const shade = Math.round(255 * light)
+      root.tint =
+        (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
+      const pulse = 0.82 + 0.18 * Math.sin(time * 0.55)
+      for (const { halos } of joints) {
+        for (const place of halos) {
+          const [halo] = place.children
+          halo.visible = heat > 0
+          halo.alpha = heat * pulse
+          halo.tint = foe.mood === "strike" ? STRIKING : WARNING
+        }
+      }
+    },
+    edges,
+    shatter(direction) {
+      glow.detachAll()
+      // It can do no more harm, so nothing of it is red.
+      for (const { halos } of joints) {
+        for (const place of halos) place.visible = false
+      }
+      // What hangs on something comes off before that does.
+      wrecks = joints
+        .toReversed()
+        .filter(({ part }) => part.glass ?? part.looks)
+        .map((joint) => {
+          const { x, y } = joint.view.toGlobal({ x: 0, y: 0 })
+          const from = view.toLocal({ x, y })
+          view.reparentChild(joint.view)
+          joint.flash(true)
+          return {
+            view: joint.view,
+            vx: direction * chance(2, 9) + from.x * 0.09 + chance(-2, 2),
+            vy: chance(-13, -4) + Math.min(0, from.y) * 0.03,
+            spin: chance(-0.22, 0.22),
+            life: chance(26, 44) * (glass.scatters ?? 1),
+            scaleX: joint.view.scale.x,
+            scaleY: joint.view.scale.y,
+          }
+        })
+        .toReversed()
+      for (const wreck of wrecks) view.addChild(wreck.view)
+      sinceFall = 0
+    },
+    scatter(grid) {
+      sinceFall += 1
+      if (sinceFall === GLARE_STEPS)
+        for (const joint of joints) joint.flash(false)
+      for (const wreck of wrecks) {
+        const { position, scale: size } = wreck.view
+        wreck.life -= 1
+        wreck.vx *= 0.98
+        wreck.vy += WRECK_GRAVITY
+        const below = cellAt(
+          grid,
+          Math.floor((view.x + position.x) / CELL),
+          Math.floor((view.y + position.y + wreck.vy) / CELL),
+        )
+        if (wreck.vy > 0 && below === "solid") {
+          wreck.vy *= -0.4
+          wreck.vx *= 0.6
+          wreck.spin *= -0.6
+        }
+        position.set(position.x + wreck.vx, position.y + wreck.vy)
+        wreck.view.rotation += wreck.spin
+        const part = clamp(wreck.life / SHRINKING_STEPS, 0, 1)
+        size.set(wreck.scaleX * part, wreck.scaleY * part)
+        wreck.view.visible = part > 0
+      }
+      return wrecks.some(({ life }) => life > 0)
+    },
+    destroy() {
+      glow.detachAll()
+      view.destroy({ children: true })
+    },
+  }
+}
