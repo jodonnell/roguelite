@@ -155,10 +155,17 @@ const rides = SIDES.flatMap((way) => [
   plan({ way, attackAt: 26 }),
 ])
 
+/** It throws, dives under them, and comes up again. */
+const dives = SIDES.flatMap((way) => [
+  plan({ way, dashAt: 1, after: 0, turnAt: 30 }),
+  plan({ way, attackAt: 1, turnAt: 3, after: -way }),
+])
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
 > = {
+  angler: { ground: dives, air: dives },
   bellguard: { ground: guardOnGround, air: guardInAir },
   foxglove: { ground: casting(), air: castingInAir() },
   grandmother: { ground: [...lunges, ...ripostes], air: ripostes },

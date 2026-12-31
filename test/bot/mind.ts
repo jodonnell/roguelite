@@ -1,7 +1,14 @@
-import type { Box } from "@/src/sim/body"
+import { type Box, boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
+import {
+  AIMS_WITHIN,
+  type AnglerKnack,
+  isAway,
+  SPLASH,
+} from "@/src/sim/heroes/knacks/angler"
+import { FLIGHTS } from "@/src/sim/heroes/knacks/boat/load"
 import {
   HARDENED,
   isGalloping,
@@ -27,9 +34,12 @@ export const mindOf = (run: Run, hero: Hero): Run | null => {
   hero.knack = structuredClone(hero.knack)
   const room = run.rooms[run.at]
   const rooms: Run["rooms"] = []
+  const { knack } = hero
+  // Who is on the boat comes along.
+  const carried = (foe: Foe) => knack.of === "angler" && isAway(knack, foe)
   rooms[run.at] = {
     ...room,
-    foes: [],
+    foes: room.foes.filter(carried).map((foe) => ({ ...foe })),
     props: [],
     pieces: [],
     traps: [],
@@ -79,6 +89,62 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
     },
     feels: () => (isGalloping(state) ? HARDENED : 1),
     isOver: ({ id }) => state.ridden.includes(id),
+  }
+}
+
+/** What a splash of the oar is worth, for the throw that comes of it. */
+const FLIP_WORTH = 1.2
+/** What it minds the loss of a thing that took a hit. */
+const LOST_COST = 7
+
+/** The angler in the thoughts of a bot. */
+export type Boat = Readonly<{
+  /** After each step: what has just been thrown at one of these, or splashed. */
+  step: (foes: readonly Foe[]) => (Ride & { after: number }) | null
+  /** What a hit with the oar brings, beside what it takes. */
+  flips: () => number
+  isUnder: () => boolean
+  /** Something on the boat takes a hit. Tells what that costs. */
+  shields: () => number | null
+}>
+
+export const boatIn = (run: Run, mind: Run | null): Boat | null => {
+  const knack = mind?.hero.knack
+  if (!mind || knack?.of !== "angler") return null
+  const { hero } = mind
+  const state: AnglerKnack = knack
+  const { damage } = ownStats(run)
+  return {
+    step(foes) {
+      const { x, y, facing } = hero
+      if (state.sinceSurfaced === 0) {
+        const { aside, high } = SPLASH
+        const box = { left: x - aside, right: x + aside, top: y - high }
+        const splash = { ...box, bottom: y }
+        return { box: splash, damage, struck: [], after: 0 }
+      }
+      const [toss] = state.tosses
+      if (state.sinceThrow !== 0 || !toss) return null
+      const aheadOf = (foe: Foe) => (foe.x - x) * facing
+      const [foe] = foes
+        .filter(
+          (one) =>
+            !isAway(state, one) &&
+            aheadOf(one) > 0 &&
+            aheadOf(one) < AIMS_WITHIN,
+        )
+        .toSorted((a, b) => aheadOf(a) - aheadOf(b))
+      if (!foe) return null
+      const { vx, damage: part } = FLIGHTS[toss.look]
+      const after = Math.ceil(aheadOf(foe) / vx)
+      return { box: boxOf(foe), damage: damage * part, struck: [], after }
+    },
+    flips: () => (state.boat.length === 0 ? damage * FLIP_WORTH : 0),
+    isUnder: () => state.phase === "dive",
+    shields() {
+      if (!state.boat.pop()) return null
+      return LOST_COST
+    },
   }
 }
 
