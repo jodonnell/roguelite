@@ -3,6 +3,7 @@ import type { Foe } from "./foes/foe"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
+import { goItsWay, meetWall, sendBack } from "./shotWays"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
@@ -17,6 +18,7 @@ const SPLASH_PART = 0.5
 const UNCUT: readonly ShotLook[] = [
   "bell",
   "groan",
+  "gust",
   "honk",
   "knell",
   "puddle",
@@ -44,7 +46,8 @@ export const cutShots = (run: Run, box: Box) => {
     if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
-    } else if (!UNCUT.includes(shot.look)) burst(run, shot)
+    } else if (!UNCUT.includes(shot.look) && !sendBack(run, shot))
+      burst(run, shot)
   }
 }
 
@@ -141,9 +144,13 @@ export const stepShots = (run: Run) => {
     shot.vy += shot.gravity * pace
     shot.x += shot.vx * pace
     shot.y += shot.vy * pace
+    const isThere = goItsWay(run, shot)
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
-    if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
-    else if (isGone(run, shot)) {
+    if ((hasHit && !shot.goesOn) || !isThere) burst(run, shot)
+    else if (isInWall(run, shot)) {
+      meetWall(run, shot)
+      burst(run, shot)
+    } else if (isGone(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
     } else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }

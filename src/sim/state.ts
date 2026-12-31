@@ -12,6 +12,7 @@ import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Door, Screen } from "./rooms/template"
+import type { Siege } from "./siege"
 import type { Shot } from "./shots"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
@@ -47,6 +48,8 @@ export type Room = {
   pieces: Piece[]
   loot: Loot[]
   lecterns: Lectern[]
+  /** It has gates, and more foes come: see `siege.ts`. */
+  siege: Siege | null
   stands: Stand[]
 }
 
@@ -80,6 +83,8 @@ export type Run = {
   unread: readonly SpellName[]
   /** What found spells have put into the room. */
   conjured: Conjured[]
+  /** For so many steps no two foes begin something together. */
+  pairRest: number
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
   /** The gold it has picked up. */

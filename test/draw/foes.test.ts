@@ -1,24 +1,30 @@
 import { type Container, Sprite } from "pixi.js"
+import { championGlasses } from "@/src/draw/champions"
 import {
   ALL,
   createFoeFigure,
   type FoeGlass,
+  picturesOf,
   STRIKING,
   WARNING,
 } from "@/src/draw/foes/figure"
 import { foeGlasses } from "@/src/draw/foes/index"
-import { foes } from "@/src/sim/foes"
 import { setMood } from "@/src/sim/foes/foe"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runIn } from "@/test/sim/play"
 
-const kinds = Object.keys(foes) as (keyof typeof foes)[]
 /** What a mood shows may be split by attacks: "windup toll". */
 const has = ({ poses }: FoeGlass, mood: string) =>
   Object.keys(poses).some((name) => name.split(" ")[0] === mood)
 
-describe.each(kinds)("the glass of a %s", (kind) => {
-  const glass = foeGlasses[kind]
+const glasses = [
+  ...Object.entries(foeGlasses),
+  ...Object.entries(championGlasses).map(
+    ([kind, glass]) => [`${kind} with a crown`, glass] as const,
+  ),
+]
+
+describe.each(glasses)("the glass of a %s", (_, glass) => {
   const parts = Object.entries(glass.parts)
 
   it("has a pose for each mood", () => {
@@ -32,6 +38,10 @@ describe.each(kinds)("the glass of a %s", (kind) => {
     for (const { pose } of Object.values(glass.poses)) {
       expect(names).toEqual(expect.arrayContaining(Object.keys(pose)))
     }
+  })
+
+  it("has something in each of its pictures", () => {
+    for (const picture of picturesOf(glass)) expect(picture).not.toEqual([])
   })
 
   it("fastens parts to those before them", () => {
