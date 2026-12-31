@@ -253,7 +253,7 @@ const cutStone = (
   sheet: Sheet,
   cells: Cells,
   screen: Screen,
-  colors: readonly string[] = STONE,
+  { stone: colors = STONE, stoneCut = bricks(118, CELL, 5) }: Character,
 ) => {
   const { isSolid } = cells
   /** How many cells it is to the open: deep stone is nearly black. */
@@ -283,7 +283,7 @@ const cutStone = (
     colors,
     light: (x, y) => [0, 0.5, 0.38, 0.3, 0.25][depthAt(x, y)],
     unlit: 0.72,
-    cut: from(screen, bricks(118, CELL, 5)),
+    cut: from(screen, stoneCut),
     inner: 3.4,
     lead: 7,
   })
@@ -604,7 +604,7 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
             chains.some((chain) => Math.abs(x - chain.x) < 50),
         )
   cutSpikes(sheet, cells)
-  cutStone(sheet, cells, screen, character.stone)
+  cutStone(sheet, cells, screen, character)
   for (const { x, y, reach } of (character.hasRoses ?? true)
     ? findRoses(cells)
     : []) {
