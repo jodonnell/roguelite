@@ -3,7 +3,7 @@ import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
 import { enterRoom } from "@/src/sim/doors"
 import { type RoomName, rooms as templates } from "@/src/sim/rooms"
-import { readPicture, type Side, SIDES } from "@/src/sim/rooms/template"
+import { readPicture } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -37,23 +37,33 @@ export const newRun = ({
 export const runIn = (picture: string, options?: Options): Run => {
   const run = newRun(options)
   const plan = readPicture(picture)
-  run.rooms[run.at] = createRoom(plan, SIDES, 0)
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0)
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true
   return run
 }
 
+/** Walks the hero into a room from one that is next to it. */
+export const comeInto = (run: Run, room: number) => {
+  const [{ door, to }] = run.castle.rooms[room].exits
+  run.at = to
+  enterRoom(run, room, door)
+}
+
 /** Has the hero walk in on the boss of this room, whichever the seed chose. */
 export const enterBoss = (run: Run, template: RoomName) => {
   const { castle, rooms } = run
-  const { exits, ...place } = castle.rooms[castle.boss]
-  const [side, before] = Object.entries(exits)[0]
-  Object.assign(castle.rooms[castle.boss], { ...place, template })
-  const plan = readPicture(templates[template].picture)
-  rooms[castle.boss] = createRoom(plan, [side as Side], 0)
-  run.at = before
-  enterRoom(run, castle.boss, side as Side)
+  const { boss } = castle
+  const { exits } = castle.rooms[boss]
+  const plan = readPicture(templates[template])
+  Object.assign(castle.rooms[boss], { template })
+  rooms[boss] = createRoom(
+    plan,
+    exits.map(({ door }) => plan.doors[door]),
+    0,
+  )
+  comeInto(run, boss)
 }
 
 /** A run in which the hero has just walked in on the boss of this room. */

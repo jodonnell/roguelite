@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
@@ -7,10 +8,12 @@ import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
 import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
+import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
+import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
 import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
@@ -36,7 +39,9 @@ const VEIL_FADE = 0.86
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
+  const camera = createCamera()
   const room = createRoomView()
+  const laundry = createLaundryView()
   const leaves = createLeavesView()
   const things = createThingsView()
   const trade = createTradeView(hands)
@@ -45,6 +50,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const foes = createFoesView(flashes)
   const conjured = createConjuredView()
   const lecterns = createLecternsView()
+  const geese = createGeeseView()
   const hero = createHeroView()
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
@@ -59,6 +65,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const world = new Container({
     children: [
       room.view,
+      laundry.view,
       leaves.view,
       stands.view,
       things.view,
@@ -68,6 +75,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       finds.back,
       foes.view,
       conjured.view,
+      geese.view,
       shots.view,
       hero.view,
       finds.front,
@@ -75,7 +83,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     ],
   })
   const edge = new Container({ children: [hud.view, story.view] })
-  const run = new Container({ children: [world, veil, edge] })
+  const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
   return {
@@ -84,6 +92,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       const { run: now } = screen
       if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      camera.step(now)
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [leaves, things, foes]) {
@@ -91,11 +100,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       flashes.step()
       room.step(now)
+      laundry.step(now)
       trade.step(now)
       foes.step(now)
+      geese.step(now)
       hero.step(now)
-      effects.step(now)
-      hud.step(now)
+      effects.step(now, camera.at(1))
+      hud.step(now, camera.at(1))
       story.step(now)
     },
     draw(game, alpha) {
@@ -107,9 +118,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        const camera = room.camera(screen.run, alpha)
-        world.position.set(camera.x + x, camera.y + y)
-        world.scale.set(camera.scale)
+        // On whole pixels of the screen, or the glass would shimmer as it goes by.
+        const pixels = root.scale.x * app.renderer.resolution
+        const whole = (value: number) => Math.round(value * pixels) / pixels
+        const at = camera.at(alpha)
+        const seen = { x: whole(at.x), y: whole(at.y) }
+        const from = room.draw(screen.run, alpha, seen)
+        world.position.set(from.x + x, from.y + y)
+        world.scale.set(from.scale)
+        laundry.draw()
         leaves.draw(screen.run, alpha)
         stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
@@ -118,10 +135,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         finds.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         conjured.draw(screen.run, alpha)
+        geese.draw(alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
-        hud.draw(game, seconds)
+        hud.draw(game, seconds, seen)
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }

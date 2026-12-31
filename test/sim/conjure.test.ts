@@ -3,7 +3,6 @@ import { castsOf } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type SpellName, spells } from "@/src/sim/spells"
-import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 import { cast, deedsOf, EMPTY, foeOf, HALL, holding } from "./spells/cast"
@@ -121,9 +120,8 @@ describe("a spell that was found", () => {
   it("leaves what it has conjured behind with the room", () => {
     const run = holding("springCabbage", EMPTY)
     cast(run)
-    const [side, next] = Object.entries(run.castle.rooms[run.at].exits)[0]
-    const opposite = { left: "right", right: "left", top: "bottom" } as const
-    enterRoom(run, next, (opposite[side as "left"] ?? "top") as Side)
+    const [{ to, by }] = run.castle.rooms[run.at].exits
+    enterRoom(run, to, by)
     expect(run.conjured).toEqual([])
     expect(run.spell).not.toBe(null)
   })

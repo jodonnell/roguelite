@@ -1,13 +1,13 @@
 import { Container, Graphics } from "pixi.js"
+import { CELL } from "@/src/sim/grid"
 import { type Lectern, lecternNear } from "@/src/sim/lecterns"
 import { spells } from "@/src/sim/spells"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { createHalo } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { limb } from "./glass/shapes"
 import { spellLooks } from "./spells"
-import { STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
 type LecternsView = Readonly<{
@@ -76,7 +76,8 @@ const stand: Glass = [
   },
 ]
 
-const createLectern = (lectern: Lectern) => {
+/** In a room that is this wide. */
+const createLectern = (lectern: Lectern, wide: number) => {
   const { held, x, y } = lectern
   const thing = new Container({ x, y })
   const view = new Container({ children: [thing] })
@@ -125,7 +126,7 @@ const createLectern = (lectern: Lectern) => {
   })
   const text = new Container({ children: [title, line, key] })
   text.position.set(
-    Math.max(WORDS_FROM_EDGE, Math.min(STAGE_WIDTH - WORDS_FROM_EDGE, x)),
+    Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, x)),
     Math.max(40, y - FLOATS_AT - WORDS_OVER - key.y),
   )
   view.addChild(text)
@@ -139,9 +140,10 @@ export const createLecternsView = (): LecternsView => {
   const view = new Container()
   let shown: Shown[] = []
 
-  const show = (lecterns: readonly Lectern[]) => {
+  const show = ({ lecterns, grid }: Room) => {
     for (const one of shown) one.view.destroy({ children: true })
-    shown = lecterns.map(createLectern)
+    const wide = grid[0].length * CELL
+    shown = lecterns.map((one) => createLectern(one, wide))
     for (const one of shown) view.addChild(one.view)
   }
 
@@ -155,7 +157,7 @@ export const createLecternsView = (): LecternsView => {
         lecterns.every(
           (one, i) => one === shown[i].lectern && one.held === shown[i].held,
         )
-      if (!isShown) show(lecterns)
+      if (!isShown) show(run.rooms[run.at])
       const near = lecternNear(run)
       const time = step + alpha
       for (const { lectern, light, emblem, text } of shown) {

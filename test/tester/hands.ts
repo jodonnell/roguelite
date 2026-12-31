@@ -1,8 +1,8 @@
 import { CELL } from "@/src/sim/grid"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
-import { rooms } from "@/src/sim/rooms"
-import { readPicture, type Side, SIDES } from "@/src/sim/rooms/template"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import { type Plan, readPicture } from "@/src/sim/rooms/template"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../bot/bot"
@@ -49,15 +49,22 @@ const mashingHands = (keeper: Keeper): Hands => {
   }
 }
 
+/** Pictures are read once, as this is asked in every step. */
+const plans = new Map<RoomName, Plan>()
+const planOf = (room: RoomName): Plan => {
+  const plan = plans.get(room) ?? readPicture(rooms[room])
+  plans.set(room, plan)
+  return plan
+}
+
 /** The first door on the way to a room that nobody was in, if there is one. */
-const wayOnwards = (run: Run): Side | null => {
-  const from = new Map<number, Side | null>([[run.at, null]])
+const wayOnwards = (run: Run): number | null => {
+  const from = new Map<number, number | null>([[run.at, null]])
   for (const [room, first] of from) {
-    for (const side of SIDES) {
-      const next = run.castle.rooms[room].exits[side]
-      if (next === undefined || from.has(next)) continue
-      if (!run.rooms[next].isVisited) return first ?? side
-      from.set(next, first ?? side)
+    for (const { door, to } of run.castle.rooms[room].exits) {
+      if (from.has(to)) continue
+      if (!run.rooms[to].isVisited) return first ?? door
+      from.set(to, first ?? door)
     }
   }
   return null
@@ -72,7 +79,7 @@ const wanderingHands = (keeper: Keeper): Hands => {
   let strays = 0
   let strayWay = 0
   let at = -1
-  let side: Side | null = null
+  let onwards: number | null = null
   let jumpFor = 0
   let holdFor = 0
   return (run) => {
@@ -80,23 +87,24 @@ const wanderingHands = (keeper: Keeper): Hands => {
     if (holdFor > 0) holdFor -= 1
     if (run.at !== at) {
       at = run.at
-      side = wayOnwards(run)
+      onwards = wayOnwards(run)
     }
     const { foes, loot } = run.rooms[at]
     const { template } = run.castle.rooms[at]
-    const door = side && readPicture(rooms[template].picture).doors[side]
+    const door = onwards === null ? null : planOf(template).doors[onwards]
     const isDoorFirst = run.step % 2400 > 900
     const [foe] = foes
     const aim =
       door && (isDoorFirst || !foe)
         ? {
             x:
-              side === "left"
-                ? -CELL
-                : side === "right"
-                  ? door.right + CELL
-                  : (door.left + door.right) / 2,
-            y: side === "bottom" ? door.bottom + CELL : door.bottom,
+              door.side === "left"
+                ? door.box.left - CELL
+                : door.side === "right"
+                  ? door.box.right + CELL
+                  : (door.box.left + door.box.right) / 2,
+            y:
+              door.side === "bottom" ? door.box.bottom + CELL : door.box.bottom,
           }
         : (foe ?? loot[0] ?? hero)
     if (strays > 0) strays -= 1

@@ -56,8 +56,12 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
   blot: "sloshpot",
   chip: "tollcrab",
+  down: "eiderdowager",
+  honk: "eiderdowager",
   knell: "tollcrab",
+  pillow: "eiderdowager",
   puddle: "puddlewick",
+  quill: "eiderdowager",
   wave: "tollcrab",
 }
 
@@ -94,6 +98,7 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
     random,
     heir,
     stats: statsOf(heir, levels),
+    levels,
     color: 0,
   })
   const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })

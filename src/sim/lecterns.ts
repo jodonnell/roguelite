@@ -1,6 +1,6 @@
 import { freshSpell } from "./conjure"
 import { canOpen } from "./finds/offers"
-import { CELL, cellAt, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
+import { CELL, cellAt } from "./grid"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
 import type { Deed, HeldSpell } from "./spells/spell"
@@ -31,7 +31,7 @@ const canStand = (
 ) => {
   const ground = cellAt(grid, column, row)
   // Platforms at the very bottom are a way out.
-  const isHatch = ground === "platform" && row >= ROOM_ROWS - 2
+  const isHatch = ground === "platform" && row >= grid.length - 2
   if ((ground !== "solid" && ground !== "platform") || isHatch) return false
   for (let up = 1; up <= CELLS_OVER; up += 1) {
     if (cellAt(grid, column, row - up) !== "empty") return false
@@ -87,8 +87,9 @@ export const placeSpells = (run: Run) => {
   run.castle.rooms.forEach(({ template }, at) => {
     if (rooms[template].kind !== "treasure") return
     if (draw(run, TREASURE_ODDS) === 0) return
-    const x = pick(run, [0.16, 0.84]) * ROOM_COLUMNS * CELL
-    offerSpell(run, at, { x, y: ROOM_ROWS * CELL })
+    const { grid } = run.rooms[at]
+    const x = pick(run, [0.16, 0.84]) * grid[0].length * CELL
+    offerSpell(run, at, { x, y: grid.length * CELL })
   })
 }
 
