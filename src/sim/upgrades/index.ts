@@ -1,14 +1,19 @@
 import { atticKey } from "./atticKey"
 import { backPocket } from "./backPocket"
 import { brambleGarters } from "./brambleGarters"
+import { butterKnife } from "./butterKnife"
+import { butterflyNet } from "./butterflyNet"
 import { carelessMatch } from "./carelessMatch"
 import { cloudBoots } from "./cloudBoots"
 import { deepPurse } from "./deepPurse"
 import { dogEar } from "./dogEar"
 import { duet } from "./duet"
+import { fallingPiano } from "./fallingPiano"
 import { fireflyJar } from "./fireflyJar"
 import { goodChina } from "./goodChina"
+import { gossip } from "./gossip"
 import { heavyHeels } from "./heavyHeels"
+import { heldBreath } from "./heldBreath"
 import { honeyThimble } from "./honeyThimble"
 import { hopscotch } from "./hopscotch"
 import { longLook } from "./longLook"
@@ -16,6 +21,7 @@ import { nimbleWrists } from "./nimbleWrists"
 import { politeHelm } from "./politeHelm"
 import { porridge } from "./porridge"
 import { secondHelpings } from "./secondHelpings"
+import { slipstream } from "./slipstream"
 import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
@@ -28,14 +34,19 @@ export const upgrades = {
   atticKey,
   backPocket,
   brambleGarters,
+  butterKnife,
+  butterflyNet,
   carelessMatch,
   cloudBoots,
   deepPurse,
   dogEar,
   duet,
+  fallingPiano,
   fireflyJar,
   goodChina,
+  gossip,
   heavyHeels,
+  heldBreath,
   honeyThimble,
   hopscotch,
   longLook,
@@ -43,6 +54,7 @@ export const upgrades = {
   politeHelm,
   porridge,
   secondHelpings,
+  slipstream,
   sourdoughSpine,
   spareEgg,
   swallowRibbon,

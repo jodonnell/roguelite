@@ -32,6 +32,7 @@ ${floor}
 `,
     { heir, stats: statsOf(heir, { [name]: level }) },
   )
+  run.levels = { [name]: level }
   for (const foe of foesOf(run)) {
     foe.mood = "rest"
     foe.moodSteps = -10_000

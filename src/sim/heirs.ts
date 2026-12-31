@@ -128,7 +128,7 @@ const likenessTo = (
 }
 
 /** How far an upgrade has come for an heir: that of another hero is none to it. */
-const levelFor = (
+export const levelFor = (
   heir: Pick<Heir, "hero">,
   levels: Levels,
   name: UpgradeName,

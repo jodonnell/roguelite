@@ -40,7 +40,17 @@ export const show = (
   what: string,
   { x, y }: Readonly<{ x: number; y: number }>,
   reach = 0,
-) => run.events.push({ type: "upgrade", upgrade, what, x, y, reach })
+  to?: Readonly<{ x: number; y: number }>,
+) =>
+  run.events.push({
+    type: "upgrade",
+    upgrade,
+    what,
+    x,
+    y,
+    reach,
+    ...(to && { to: { x: to.x, y: to.y } }),
+  })
 
 export const middleOf = ({
   x,

@@ -177,7 +177,14 @@ export type GameEvent = Readonly<
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }
     /** An upgrade does something here, as far as this, in a word of its own. */
-    | { type: "upgrade"; upgrade: UpgradeName; what: string; reach: number }
+    | {
+        type: "upgrade"
+        upgrade: UpgradeName
+        what: string
+        reach: number
+        /** Where it goes to from there, if it goes anywhere. */
+        to?: Readonly<{ x: number; y: number }>
+      }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A find is gone for good: another one has eaten it. */

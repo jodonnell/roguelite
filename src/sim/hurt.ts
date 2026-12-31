@@ -25,6 +25,13 @@ import type { ShotLook } from "./shots"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf } from "./stepFoes"
 import { middleOf, show } from "./tricks/around"
+import {
+  sharpen,
+  tellGone,
+  tellLanded,
+  tellSlipped,
+  tellWounded,
+} from "./tricks/bought"
 import { isInTurn, ringDuet } from "./tricks/duet"
 import { drip, feed, spendHoney } from "./tricks/honey"
 import { soften, stand } from "./tricks/porridge"
@@ -82,8 +89,11 @@ export const hurtHero = (
 ): boolean => {
   const { hero, stats } = run
   if (run.ending || hero.safeSteps > 0) return false
-  if (stats.dashIsSafe && hero.move === "dash") return false
   const harm: Harm = { damage, fromX, by }
+  if (stats.dashIsSafe && hero.move === "dash") {
+    tellSlipped(run, harm)
+    return false
+  }
   if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {
@@ -102,6 +112,7 @@ export const hurtHero = (
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
   const lost = sparedOf(run, harmOf(run, soften(run, steady)))
+  const before = hero.health
   hero.health = Math.max(0, hero.health - spendHoney(run, lost))
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
@@ -123,6 +134,7 @@ export const hurtHero = (
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   tellHurt(run, harm)
+  tellWounded(run, before - hero.health)
   if (hero.health === 0 && !stand(run) && !hatch(run)) {
     run.ending = "fallen"
     run.felledBy = fellerBy(by)
@@ -190,6 +202,7 @@ const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
   const rank = foe.reign ? "champion" : foe.isCopy ? "copy" : undefined
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
+  if (!foe.isCopy) tellGone(run, foe)
   if (!foe.isCopy) spillGold(run, payOf(foe, gold), x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
@@ -240,6 +253,7 @@ export const hurtFoe = (
     isLight,
   }
   changeBlow(run, blow)
+  sharpen(run, blow)
   land(run, blow, push)
   if (foe.health > 0) {
     kindOf(foe.kind).feels?.(foe, run, { kind, direction, look })
@@ -301,6 +315,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
+  tellLanded(run, blow)
   if (isTurn) ringDuet(run, blow)
   if (foe.health <= 0) {
     fell(run, foe, direction, isFirst)

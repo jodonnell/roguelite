@@ -27,7 +27,7 @@ import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
 import type { Trap } from "./traps/trap"
-import type { Levels } from "./upgrades"
+import type { Levels, UpgradeName } from "./upgrades"
 import type { WeaponName } from "./weapons"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
@@ -81,6 +81,8 @@ export type Run = {
   /** How many heirs went before, see `almanac.ts`. */
   gone: number
   stats: Stats
+  /** What the tricks of upgrades keep: see `tricks/bought/`. */
+  tricks: Partial<Record<UpgradeName, object>>
   help: Help
   castle: Castle
   /** What the candles at its gate do. */

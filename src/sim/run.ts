@@ -74,6 +74,7 @@ import { stepSweep } from "./sweep"
 import { trampleFoes } from "./trample"
 import { settleTricks, stepTricks } from "./tricks"
 import { openAttic } from "./tricks/attic"
+import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -179,6 +180,7 @@ export const startRun = ({
     levels,
     gone,
     stats: own,
+    tricks: {},
     help: NO_HELP,
     castle,
     candles: createCandles(candles, castle),
@@ -229,6 +231,7 @@ export const startRun = ({
   placeSecrets(run)
   // Last, so that the castle is the same without it.
   openAttic(run)
+  beginTricks(run)
   return run
 }
 
@@ -287,6 +290,7 @@ export const stepRun = (run: Run, input: Input) => {
   castFound(run)
   stepTricks(run)
   stepPowers(run)
+  stepBought(run)
   const before = run.events.length
   strike(run)
   stepThrown(run)
@@ -305,6 +309,7 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   tellKnack(run, "after")
+  hearBought(run)
   watchSpell(run)
   rewardWithSpell(run)
   stepFinds(run)
