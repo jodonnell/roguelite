@@ -76,7 +76,7 @@ export const createTitlePage = (hands: Hands): Page => {
     if (size < 1) family.addChildAt(hero, 0)
     else family.addChild(hero)
   })
-  const name = words("Game Name", MIDDLE, 178, {
+  const name = words("The Glass Belfry", MIDDLE, 178, {
     size: 160,
     color: "#ffe9b0",
     hasEdge: true,
