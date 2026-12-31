@@ -10,6 +10,7 @@ import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
+import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createOldFamily } from "../../test/sim/family"
@@ -248,8 +249,13 @@ const enterRealRoom = (): Scene => {
         enterRoom(run, exit.to, exit.by)
         return
       }
+      // It comes in, takes a few steps, and looks around.
+      const isGoing = !isIn || at < 60
       game.step(
-        pressed(buttons, { right: side === "right", left: side === "left" }),
+        pressed(buttons, {
+          right: isGoing && side === (isIn ? "left" : "right"),
+          left: isGoing && side === (isIn ? "right" : "left"),
+        }),
       )
     },
   }
@@ -313,6 +319,15 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       press: (at) => ({ up: at > 12 && at < 16 }),
       steps: 90,
     }),
+  spell: () =>
+    inRoom({
+      stage: alone,
+      press(at, run) {
+        if (at === 14) run.spell = freshSpell("springCabbage")
+        return {}
+      },
+      steps: 90,
+    }),
   upgrade() {
     const game = realGame(5000)
     goTo(game, "upgrades")
@@ -339,6 +354,24 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       run.endingSteps = 109
     }
     return { game, steps: 220, step: (buttons) => game.step(buttons) }
+  },
+  /** A coin makes it more than anybody before had. */
+  record: () => {
+    const game = realGame(0)
+    goTo(game, "run")
+    if (game.screen.name === "run") {
+      const { run } = game.screen
+      run.step = 60
+      run.gold = 80
+    }
+    return {
+      game,
+      steps: 110,
+      step(buttons, at) {
+        if (at === 10 && game.screen.name === "run") game.screen.run.gold = 1204
+        game.step(buttons)
+      },
+    }
   },
   door: enterRealRoom,
   "first-step"() {

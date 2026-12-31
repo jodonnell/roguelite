@@ -67,7 +67,7 @@ const film = async (name: string, isCalm: boolean) => {
   }
   if (game.screen.name === "run") {
     // It is no longer dark, as it is in the first steps of an heir.
-    if (!isFirst) game.screen.run.step = 10
+    if (!isFirst) game.screen.run.step = 60
     goOn()
     const { run } = game.screen
     const { events } = run
