@@ -4,6 +4,7 @@ import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
+import { createCalm } from "./calm"
 import { sizeOfRoom } from "./camera"
 import { createPart, preloadGlass } from "./glass/part"
 import { alongLines } from "./glass/brush"
@@ -108,6 +109,7 @@ type Shown = ReturnType<typeof createStand>
 export const createStandsView = (): StandsView => {
   preloadGlass([heap])
   const view = new Container()
+  const calmOf = createCalm()
   let shown: Shown[] = []
   let seen: Readonly<{ run: Run; at: number }> | null = null
 
@@ -133,6 +135,7 @@ export const createStandsView = (): StandsView => {
       if (!isShown(run)) show(run)
       const { hero, step, at } = run
       const near = standNear(run)
+      const calm = calmOf(run, alpha)
       shown.forEach(({ glow, line, key, text, x }, i) => {
         const away = Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y)
         const isRead = away < READ_WITHIN
@@ -141,7 +144,7 @@ export const createStandsView = (): StandsView => {
         // Up is for something else where that is nearer.
         key.visible = isRead && !canOpen(run)
         key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
-        text.alpha = isRead ? 1 : 0.8
+        text.alpha = calm * (isRead ? 1 : 0.8)
       })
     },
   }
