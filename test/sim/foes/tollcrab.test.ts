@@ -7,16 +7,13 @@ import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { hurtFoe, touchFoes } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { comeInto, newRun, play, playUntil } from "../play"
+import { createFoe } from "@/src/sim/stepFoes"
+import { atBoss as atBossOf, play, playUntil } from "../play"
 
 const bossOf = (run: Run) => run.rooms[run.at].foes[0]
 
 /** A run in which the hero has just walked in on the boss. */
-const atBoss = (seed = 1) => {
-  const run = newRun({ seed })
-  comeInto(run, run.castle.boss)
-  return run
-}
+const atBoss = () => atBossOf("bellChamber")
 /** The same, once the boss has come down and can be hurt. */
 const atLandedBoss = () => {
   const run = atBoss()
@@ -493,6 +490,21 @@ describe("the tollcrab", () => {
       expect(box.left).toBeGreaterThanOrEqual(body.left)
       expect(box.right).toBeLessThanOrEqual(body.right)
     }
+  })
+
+  it("has not lost the castle while there is another", () => {
+    const run = atLandedBoss()
+    const boss = bossOf(run)
+    const other = createFoe("tollcrab", 99, boss.x, boss.y)
+    run.rooms[run.at].foes.push(other)
+    boss.mood = "rest"
+    hurtFoe(run, boss, 10_000, 1)
+    expect(run.ending).toBeNull()
+    letRest(other)
+    playUntil(run, () => other.safeSteps === 0 && other.isGrounded)
+    letRest(other)
+    hurtFoe(run, other, 10_000, 1)
+    expect(run.ending).toBe("won")
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {

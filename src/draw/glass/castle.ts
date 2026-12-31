@@ -16,7 +16,11 @@ import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
 
-const BOSS_WINDOW: WindowName = "crackedBell"
+/** The window behind each boss, by its room. No other room has it. */
+const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
+  bellChamber: "crackedBell",
+  organLoft: "windOrgan",
+}
 
 /** A number of its own for each castle, from how it is laid out. */
 export const castleSeed = ({ castle }: Run): number =>
@@ -113,17 +117,17 @@ export const moodOf = (run: Run, seed: number, room: number): MoodName => {
 /** What a room is painted from. Rooms near each other have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
-    .filter((name) => name !== BOSS_WINDOW)
+    .filter((name) => !Object.values(BOSS_WINDOWS).includes(name))
     .sort(
       (a, b) =>
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const isLast = room === run.castle.boss
+  const { template } = run.castle.rooms[room]
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
   const willShut = room !== run.at && isShut
-  const plan = planned(rooms[run.castle.rooms[room].template])
+  const plan = planned(rooms[template])
   const { ledges, greats, slopes } = plan
   return {
     grid: lasting(willShut ? gridWith(plan, []) : run.rooms[room].grid),
@@ -141,7 +145,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),
     seed: seed + room * 17,
-    window: isLast ? BOSS_WINDOW : names[room % names.length],
+    window: BOSS_WINDOWS[template] ?? names[room % names.length],
   }
 }
 

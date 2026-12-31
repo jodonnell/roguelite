@@ -6,6 +6,7 @@ import { knittedSun } from "./knittedSun"
 import { moonBarrow } from "./moonBarrow"
 import type { Picture } from "./picture"
 import { stairSnail } from "./stairSnail"
+import { windOrgan } from "./windOrgan"
 
 /** Every picture that a great window can have. */
 export const windows = {
@@ -16,6 +17,7 @@ export const windows = {
   knittedSun,
   moonBarrow,
   stairSnail,
+  windOrgan,
 } satisfies Record<string, Picture>
 
 export type WindowName = keyof typeof windows

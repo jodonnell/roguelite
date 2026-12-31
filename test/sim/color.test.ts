@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { hurtFoe } from "@/src/sim/hurt"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
-import { comeInto, newRun, playUntil } from "./play"
+import { atBoss, comeInto, newRun, playUntil } from "./play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
 
@@ -74,8 +74,7 @@ describe("the color of a room", () => {
   })
 
   it("comes back in the whole castle when the boss falls", () => {
-    const run = newRun()
-    comeInto(run, run.castle.boss)
+    const run = atBoss("bellChamber")
     expect(run.rooms.some(({ color }) => color < 1)).toBe(true)
     // It can't be hurt until it has landed.
     playUntil(run, () => roomOf(run).foes[0].safeSteps === 0)
