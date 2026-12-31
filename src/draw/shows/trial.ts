@@ -24,7 +24,7 @@ const HOOKS: Partial<Record<RoomName, readonly Hook[]>> = {
   landing: [small(16, 9), small(26.4, 11.9), small(5.6, 11.9)],
   dumbwaiter: [small(14, 12.6), small(4, 9), small(21.6, 9)],
   ridge: [small(27.4, 12.6), small(16, 9), small(4.4, 12.6)],
-  margin: [small(23.4, 12.6), small(28, 12.6), small(28, 6.4)],
+  margin: [small(17.4, 13), small(23.4, 13), small(28, 6.6)],
 }
 
 const SCALE = BROAD / (SEEN_WIDE * CELL)

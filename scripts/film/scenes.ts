@@ -7,11 +7,12 @@ import { enterRoom } from "@/src/sim/doors"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
+import { statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
 import type { RoomName } from "@/src/sim/rooms"
-import { stepRun } from "@/src/sim/run"
+import { startRun, stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -117,6 +118,25 @@ const alone = (run: Run) => {
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
+
+/** One that is new to the family begins in the entrance of a part further in. */
+const entrance = (part: number, hero: HeroName) => (): Scene => {
+  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const stats = statsOf(heir, {})
+  const run = startRun({ random: 5, heir, stats, color: 0, part, isNew: true })
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    step: (buttons, at) =>
+      stepRun(run, { ...buttons, attack: at >= 60 && at < 63 }),
+    skips: 90,
+    steps: 120,
+  }
+}
+
+/** A hall that only one part of the castle has, and the thing in it at work. */
+const hall =
+  (room: RoomName, column: number, floor: number, press: Press) => () =>
+    inRoom({ room, column, floor, press, steps: 180, hero: "foxglove" })
 
 /** A lord falls, and the hero walks on into the next part. */
 const deeper = (): Scene => {
@@ -389,6 +409,20 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 90,
     }),
+  "hall-counting": hall("countingRoom", 15, 11, strikeAt(20)),
+  "hall-writing": hall("writingMachine", 3, 16, (at) => ({
+    right: at < 150,
+    jump: at % 40 < 12,
+  })),
+  "hall-torn": hall("tornDays", 13, 7, (at) => ({ right: at > 40 })),
+  "hall-ironing": hall("ironingDay", 14, 16, strikeAt(20)),
+  "hall-dolls": hall("dollsHouse", 10, 33, strikeAt(20)),
+  "hall-chimneys": hall("chimneyRow", 11, 12, strikeAt(20)),
+  "hall-vane": hall("vaneRoof", 13, 14, strikeAt(20)),
+  "entrance-quiet": entrance(1, "foxglove"),
+  "entrance-attic": entrance(2, "beekeeper"),
+  "entrance-roofs": entrance(3, "miller"),
+  "entrance-written": entrance(4, "warhorse"),
   upgrade() {
     const game = realGame(5000)
     goTo(game, "upgrades")

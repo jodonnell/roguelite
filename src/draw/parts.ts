@@ -23,25 +23,25 @@ const LOOKS: readonly [Look, ...Look[]] = [
   // Moonlight on plush, and what grows in it
   {
     moods: ["night", "glasshouse"],
-    glass: ["#33508e", "#2f5f8a", "#40478e"],
-    light: ["#7fe0d2", "#9ad8ff", "#b8f0d8"],
+    glass: ["#2c4aa4", "#33589e", "#363f98"],
+    light: ["#8ad4ff", "#a4e0ff", "#c4e6ff"],
   },
   // Up where the wind gets in
   {
     moods: ["linen", "aerie"],
-    glass: ["#7a5a9e", "#8a64a8", "#6a5296"],
+    glass: ["#a0587c", "#ae6a8a", "#8c4c74"],
     light: ["#ffd0ea", "#f2e4ff", "#ffe6c0"],
   },
   // Slate and starlight, with nothing over it any more
   {
     moods: ["tiles"],
-    glass: ["#3f5a72", "#4a6a80", "#465a7e"],
+    glass: ["#1c7674", "#2a8480", "#1c6472"],
     light: ["#d8ecff", "#fff2c0", "#c0dcf4"],
   },
-  // Ivory and ink
+  // Ivory and ink, by a green lamp
   {
     moods: ["vellum"],
-    glass: ["#5a4670", "#665078", "#4e3f66"],
+    glass: ["#4e7a2c", "#5e8a3a", "#416a30"],
     light: ["#fff0c8", "#f0dcaa", "#ffe4b4"],
   },
 ]
