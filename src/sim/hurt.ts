@@ -135,6 +135,8 @@ type HurtOptions = Readonly<{
   kind?: BlowKind
   /** How hard it throws the foe back, if not as the weapon does. */
   push?: number
+  /** It neither moves the foe nor stops what it is doing. */
+  isLight?: boolean
 }>
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
@@ -146,6 +148,7 @@ export const hurtFoe = (
   {
     kind = "find",
     push = blowStats(run.hero, run.stats).push,
+    isLight = false,
   }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
@@ -157,7 +160,7 @@ export const hurtFoe = (
     direction,
     push: 1,
     isMighty: false,
-    isLight: false,
+    isLight,
   }
   changeBlow(run, blow)
   land(run, blow, push)
