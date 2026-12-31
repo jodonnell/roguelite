@@ -11,7 +11,11 @@ type Hands = (run: Run) => Partial<Buttons> | "done"
 
 declare const game: Game
 /** Plays with these hands until they are done, or it takes them too long. */
-declare const playOn: (what: string, hands: Hands) => Promise<void>
+declare const playOn: (
+  what: string,
+  hands: Hands,
+  isFight?: boolean,
+) => Promise<void>
 
 /** So many colors make up a room. If nothing of it is drawn, there are a few. */
 const LEAST_COLORS = 20
@@ -40,26 +44,32 @@ const takeHands = () => {
   const MOST_STEPS = 1500
   const step = game.step.bind(game)
   let hands: Hands = () => ({})
+  let isFighting = false
   Object.assign(game, {
     step(buttons: Buttons) {
       const { screen } = game
       if (screen.name !== "run") return step(buttons)
+      const { hero, stats } = screen.run
+      // It is hurt as any hero is, but doesn't fall. And only in a fight: at a door,
+      // a blow would throw it out again.
+      hero.health = stats.health
+      if (!isFighting) hero.safeSteps = 2
       const held = hands(screen.run)
       step(held === "done" ? buttons : { ...buttons, ...held })
     },
   })
   Object.assign(window, {
-    playOn: (what: string, next: Hands) =>
+    playOn: (what: string, next: Hands, isFight = false) =>
       new Promise<void>((resolve, reject) => {
+        isFighting = isFight
         let steps = 0
         const stop = (end: () => void) => {
           hands = () => ({})
+          isFighting = false
           end()
           return "done" as const
         }
         hands = (run) => {
-          // It is hurt as any hero is, but doesn't fall.
-          run.hero.health = run.stats.health
           const held = next(run)
           if (held === "done") return stop(resolve)
           steps += 1
@@ -72,18 +82,11 @@ const takeHands = () => {
   })
 }
 
-/**
- * Lets the foes do what they do for a while. None can hurt the hero yet: it stands
- * at a door, and a blow would throw it out again.
- */
+/** Lets the foes do what they do for a while. */
 const lookOn = (page: Page) =>
   page.evaluate(() => {
     let steps = 0
-    return playOn("look on", ({ hero }) => {
-      hero.safeSteps = 2
-      steps += 1
-      return steps > 60 ? "done" : {}
-    })
+    return playOn("look on", () => ((steps += 1) > 60 ? "done" : {}))
   })
 
 /** Goes to one foe after another, now on this side of it and now on that, and hits it. */
@@ -91,24 +94,28 @@ const winRoom = (page: Page) =>
   page.evaluate((cell) => {
     const SWING = 20
     let steps = 0
-    return playOn("win the room", (run) => {
-      const { hero } = run
-      const { foes, grid } = run.rooms[run.at]
-      steps += 1
-      if (foes.length === 0) return "done"
-      const [foe] = foes
-      foe.health = Math.min(foe.health, 1)
-      if (steps % SWING === 0) {
-        const side = steps % (2 * SWING) === 0 ? 1 : -1
-        const x = foe.x - side * (foe.width / 2 + hero.width / 2)
-        const isWall =
-          grid[Math.floor((foe.y - 1) / cell)]?.[Math.floor(x / cell)] ===
-          "solid"
-        Object.assign(hero, { x: isWall ? foe.x : x, y: foe.y, vx: 0, vy: 0 })
-        hero.facing = side
-      }
-      return { attack: steps % SWING < 4 }
-    })
+    return playOn(
+      "win the room",
+      (run) => {
+        const { hero } = run
+        const { foes, grid } = run.rooms[run.at]
+        steps += 1
+        if (foes.length === 0) return "done"
+        const [foe] = foes
+        foe.health = Math.min(foe.health, 1)
+        if (steps % SWING === 0) {
+          const side = steps % (2 * SWING) === 0 ? 1 : -1
+          const x = foe.x - side * (foe.width / 2 + hero.width / 2)
+          const isWall =
+            grid[Math.floor((foe.y - 1) / cell)]?.[Math.floor(x / cell)] ===
+            "solid"
+          Object.assign(hero, { x: isWall ? foe.x : x, y: foe.y, vx: 0, vy: 0 })
+          hero.facing = side
+        }
+        return { attack: steps % SWING < 4 }
+      },
+      true,
+    )
   }, CELL)
 
 /** Goes out by the door on the shortest way to the boss. */
