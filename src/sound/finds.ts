@@ -80,6 +80,18 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     boom(synth, 70, 0.3, 0.2)
     knock(later(synth, 0.09), 260, 0.18)
   },
+  clingingDough(synth) {
+    // A wet slap, and it won't come off again.
+    noise(synth, { from: 700, to: 260, length: 0.07, loud: 0.3 })
+    tone(synth, {
+      from: 150,
+      to: 330,
+      after: 0.05,
+      attack: 0.04,
+      length: 0.14,
+      loud: 0.24,
+    })
+  },
   cometOnALeash(synth) {
     // Off it goes, and the leash with it.
     const from = pitchOf("D5")
@@ -254,6 +266,10 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     noise(synth, { from: 400, to: 1500, attack: 0.1, length: 0.4, loud: 0.2 })
     knock(later(synth, 0.3), 330, 0.14)
   },
+  runawaySails(synth) {
+    // Cloth fills with wind.
+    noise(synth, { from: 350, to: 800, attack: 0.06, length: 0.2, loud: 0.3 })
+  },
   sockThunder(synth) {
     noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
@@ -283,6 +299,13 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       const after = 0.02 + i * 0.03
       bar(synth, { pitch: rising(i), length: 0.16, loud: 0.15, after })
     }
+  },
+  wrongMill(synth) {
+    // Ah, and choo.
+    tone(synth, { from: 420, to: 620, attack: 0.05, length: 0.05, loud: 0.18 })
+    const choo = { after: 0.11, attack: 0.004 }
+    noise(synth, { from: 3400, to: 900, ...choo, length: 0.16, loud: 0.42 })
+    tone(synth, { from: 560, to: 210, ...choo, length: 0.13, loud: 0.26 })
   },
 }
 

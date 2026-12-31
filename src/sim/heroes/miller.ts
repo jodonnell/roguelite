@@ -4,8 +4,8 @@ import type { HeroKind } from "./hero"
 export const miller: HeroKind = {
   name: "Miller",
   blurb: "Winds up a blow that shakes the floor.",
-  knack: "Throw flour or hold to spin, then hit the cloud",
-  attack: "Hold, and let go",
+  knack: "Throw flour, and smash the cloud to blow it up. Hold to spin",
+  attack: "Tap to shove flour ahead. Hold, and let go to smash",
   dash: "Roll, or hold to roll on",
   stats: {
     ...PLAIN_STATS,

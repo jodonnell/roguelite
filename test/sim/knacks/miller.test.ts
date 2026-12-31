@@ -251,7 +251,7 @@ describe("a boom", () => {
     const run = start()
     sow(run)
     play(run, { right: true }, 6)
-    press(run, { attack: true })
+    heave(run)
     playUntil(run, (now) => cloudsOf(now)[0].fuse !== null, {}, 30)
     const from = run.step
     playUntil(run, isBoom, {}, 40)

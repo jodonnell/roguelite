@@ -2,6 +2,7 @@ import type { FindName } from "@/src/sim/finds"
 import { borrowedFace } from "./borrowedFace"
 import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
+import { clingingDough } from "./clingingDough"
 import { cometOnALeash } from "./cometOnALeash"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
@@ -21,11 +22,13 @@ import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { revolvingDoor } from "./revolvingDoor"
+import { runawaySails } from "./runawaySails"
 import { sockThunder } from "./sockThunder"
 import { spareRoom } from "./spareRoom"
 import { tableForOne } from "./tableForOne"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
 import { upturnedPocket } from "./upturnedPocket"
+import { wrongMill } from "./wrongMill"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
@@ -33,6 +36,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   borrowedFace,
   bottledSunset,
   cellarHatch,
+  clingingDough,
   cometOnALeash,
   dragonsLeftovers,
   duchessCushion,
@@ -52,9 +56,11 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   pottersApology,
   quarrelsomeKettle,
   revolvingDoor,
+  runawaySails,
   sockThunder,
   spareRoom,
   tableForOne,
   threeLeggedMetronome,
   upturnedPocket,
+  wrongMill,
 }
