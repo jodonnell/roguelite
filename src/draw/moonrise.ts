@@ -1,5 +1,10 @@
 import { Container, Graphics } from "pixi.js"
-import { flip, panY, scalesIn, sideOf } from "@/src/sim/foes/hundredwightHeft"
+import {
+  flip,
+  PAN_ASIDE,
+  panY,
+  scalesIn,
+} from "@/src/sim/foes/hundredwightHeft"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -20,6 +25,9 @@ const UP_STEPS = 26
 const DOWN_STEPS = 66
 /** From his feet to where he is held. */
 const TALL = 196
+/** Over the left pan, as in the window the hook is that he fell from. */
+const SIDE = -1
+const HOME = STAGE_WIDTH / 2 + SIDE * PAN_ASIDE
 /** Where his feet are as he gets hold of it, and in the end. */
 const HIGH = 370
 const LOW = 700
@@ -154,7 +162,8 @@ export const createMoonriseView = (): MoonriseView => {
       return { x: from.x, y: mix(from.y, HIGH, 1 - (1 - part) ** 2) }
     }
     const part = easeInOut(clamp((at - UP_STEPS) / DOWN_STEPS))
-    return { x: from.x, y: mix(HIGH, LOW, part) }
+    // His hook rolls to where he isn't before the moon.
+    return { x: mix(from.x, HOME, part), y: mix(HIGH, LOW, part) }
   }
 
   return {
@@ -195,20 +204,19 @@ export const createMoonriseView = (): MoonriseView => {
       crowd.forEach((one, i) => {
         one.visible = !!scales
         if (!scales) return
-        const side = sideOf(from.x)
         // From wherever they were, they hop over into his place.
         const own = clamp((now - 18 - i * 8) / 22)
-        const there = STAGE_WIDTH / 2 + side * 270 + CROWD[i]
-        const start = STAGE_WIDTH / 2 + flip(side) * 270 + CROWD[i]
+        const there = STAGE_WIDTH / 2 + SIDE * PAN_ASIDE + CROWD[i]
+        const start = STAGE_WIDTH / 2 + flip(SIDE) * PAN_ASIDE + CROWD[i]
         const joy = own === 1 ? Math.abs(Math.sin(now / 7 + i)) * 16 : 0
-        const fromY = panY(scales, flip(side))
-        const toY = panY(scales, side)
+        const fromY = panY(scales, flip(SIDE))
+        const toY = panY(scales, SIDE)
         one.position.set(
           mix(start, there, own),
           mix(fromY, toY, own) - 19 - Math.sin(own * Math.PI) * 190 - joy,
         )
         one.alpha = clamp(now / 14)
-        one.rotation = own * Math.PI * 2 * side
+        one.rotation = own * Math.PI * 2 * SIDE
       })
     },
   }
