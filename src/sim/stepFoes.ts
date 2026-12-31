@@ -37,7 +37,8 @@ export const createFoe = (
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
-    safeSteps: 0,
+    // What falls in is safe from the start.
+    safeSteps: fallsIn > 0 ? 1 : 0,
     isWarded: false,
     purse: 0,
     hitWall: false,

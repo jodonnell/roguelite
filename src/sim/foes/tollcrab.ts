@@ -94,8 +94,11 @@ const ATTACKS: Readonly<Record<string, Attack>> = {
 /** Comes down from the ceiling, and lets itself be looked at. */
 const enter = (foe: Foe, run: Run) => {
   foe.vx = 0
-  if (!foe.isGrounded) foe.moodSteps = 0
-  else if (foe.moodSteps === 1) thud(foe, run)
+  if (!foe.isGrounded) {
+    foe.moodSteps = 0
+    // Nothing can hurt it or hold it up until it has landed.
+    foe.safeSteps = 1
+  } else if (foe.moodSteps === 1) thud(foe, run)
 }
 
 const paceOf = ({ health }: Foe) => (health < HEALTH / 2 ? HURRY : 1)

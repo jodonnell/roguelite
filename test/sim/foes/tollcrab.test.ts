@@ -18,6 +18,13 @@ const atBoss = (seed = 1) => {
   enterRoom(run, boss, side as Side)
   return run
 }
+/** The same, once the boss has come down and can be hurt. */
+const atLandedBoss = () => {
+  const run = atBoss()
+  playUntil(run, () => bossOf(run).isGrounded)
+  play(run, {}, 1)
+  return run
+}
 /** Lets the boss get on with it, against a hero that nothing hurts. */
 const watch = (run: Run, steps: number, each: () => void) => {
   for (let i = 0; i < steps; i += 1) {
@@ -53,6 +60,23 @@ describe("the tollcrab", () => {
     expect(boss.isGrounded).toBe(true)
     expect(boss.x).toBe(x)
     expect(boss.mood).toBe("windup")
+  })
+
+  it("can't be hurt or held up while it comes down", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    const undisturbed = atBoss()
+    while (!boss.isGrounded) {
+      hurtFoe(run, boss, boss.health, 1)
+      play(run, {}, 1)
+      play(undisturbed, {}, 1)
+      expect(boss.y).toBe(bossOf(undisturbed).y)
+    }
+    expect(run.ending).toBeNull()
+    expect(boss.health).toBe(tollcrab.health)
+    play(run, {}, 1)
+    hurtFoe(run, boss, 1, 1)
+    expect(boss.health).toBe(tollcrab.health - 1)
   })
 
   it("has several attacks, and never the same twice in a row", () => {
@@ -101,7 +125,7 @@ describe("the tollcrab", () => {
   })
 
   it("isn't thrown about or stopped by blows", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     boss.mood = "windup"
     boss.attack = "peal"
@@ -110,7 +134,7 @@ describe("the tollcrab", () => {
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     hurtFoe(run, boss, boss.health, 1)
     expect(run.ending).toBe("won")

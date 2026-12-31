@@ -314,7 +314,10 @@ describe("what is heard of a run", () => {
     const run = toRun()
     enterRoom(run, run.castle.boss, "left")
     expect(typesOf(listen(game, NO_BUTTONS))).toContain("bossWoke")
-    hurtFoe(run, hereOf(run).foes[0], 10_000, 1)
+    const [boss] = hereOf(run).foes
+    // As if it had landed
+    boss.safeSteps = 0
+    hurtFoe(run, boss, 10_000, 1)
     expect(typesOf(listen(game, NO_BUTTONS))).toContain("won")
     expect(typesOf(play(30))).not.toContain("won")
   })
