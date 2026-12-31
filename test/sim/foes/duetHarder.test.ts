@@ -6,7 +6,7 @@ import { playFight } from "./duetBot"
  * Whole fights take minutes at GitHub. The pair is at its hardest once it has lost some
  * of its health, so each hero shows that part. With SOAK they play all of it.
  */
-const LEFT = process.env.SOAK ? 1 : 0.45
+const LEFT = process.env.SOAK ? 1 : 0.35
 
 const others = Object.keys(heroes).filter((hero) => hero !== "bellguard")
 

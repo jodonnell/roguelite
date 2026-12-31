@@ -70,6 +70,7 @@ describe("a spell that was found", () => {
     const stepsToFill = (name: HeroName) => {
       const run = holding("springCabbage", HALL, heroes[name].stats)
       run.stats = { ...run.stats, casts: 1 }
+      run.hero.safeSteps = 1e6
       cast(run)
       run.conjured = []
       const from = run.step

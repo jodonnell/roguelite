@@ -5,7 +5,7 @@ import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
 import type { Gear } from "./gear/bag"
-import type { Cell } from "./grid"
+import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
@@ -15,6 +15,8 @@ import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
 import type { Door, Screen } from "./rooms/template"
+import type { Secrets } from "./secrets/secret"
+import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
 import type { Shot } from "./shots"
 import type { SpellName } from "./spells"
@@ -29,6 +31,8 @@ import type { WeaponName } from "./weapons"
 export type Room = {
   /** It changes only where leaves go and come back. */
   grid: Cell[][]
+  /** How it was before a hidden part of it came open, as it isn't painted anew. */
+  painted: Readonly<{ grid: Grid; doors: readonly Door[] }> | null
   /** Those of its screens that are there. */
   screens: readonly Screen[]
   /** The doors that lead somewhere, as the exits of the room in the castle. */
@@ -104,6 +108,9 @@ export type Run = {
   pairRest: number
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
+  /** What is hidden in this castle, and the panes of the great window by now. */
+  secrets: Secrets
+  panes: Panes
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
   /** What it wears, and all that lies about to be worn. */

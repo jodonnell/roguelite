@@ -159,8 +159,8 @@ describe("finds with a boss that is worn out", () => {
     "threeLeggedMetronome",
     "purseWithTeeth",
     "cometOnALeash",
-  ] as const)("%s harms it then, and not while it is shut", (find) => {
+  ] as const)("%s harms it then, and also while it has breath", (find) => {
     expect(lossIn("rest", [find])).toBeGreaterThan(lossIn("rest", []))
-    expect(lossIn("idle", [find])).toBe(0)
+    expect(lossIn("idle", [find])).toBeGreaterThan(lossIn("idle", []))
   })
 })
