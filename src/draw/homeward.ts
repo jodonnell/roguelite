@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { atHand } from "@/src/sim/atHand"
+import { CELL } from "@/src/sim/grid"
 import type { Legacy } from "@/src/sim/legacy"
 import { RINGS, ringsOf, wayHomeIn } from "@/src/sim/homeward"
 import type { Run } from "@/src/sim/state"
@@ -18,6 +19,8 @@ import { turns } from "./turns"
 const OVER = 326
 const HIGHEST = 74
 const RING_APART = 38
+/** Beside a wall they move over, to stay in the picture. */
+const FROM_WALL = 24
 /** From the words down to them. */
 const RINGS_BELOW = 6
 const TEACHES = "What comes home is kept. Who falls loses it all."
@@ -34,6 +37,7 @@ export const createHomewardWords = (hands: Hands) => {
   const strip = new Graphics()
   const view = new Container({ children: [strip, hint.view, more], alpha: 0 })
   let laid = ""
+  let half = 0
   /** Lays the strip under what is seen of the words. */
   const lay = () => {
     const seen = [hint.view, more].filter(({ visible }) => visible)
@@ -41,6 +45,7 @@ export const createHomewardWords = (hands: Hands) => {
     const top = hint.view.visible ? -30 : 24
     const bottom = more.visible ? 72 : 28
     const now = [wide, top, bottom].join()
+    half = wide / 2
     if (now === laid) return
     laid = now
     strip.clear().roundRect(-wide / 2, top, wide, bottom - top, 14)
@@ -92,7 +97,10 @@ export const createHomewardWords = (hands: Hands) => {
         more.text = adds
         lay()
         if (basket) {
-          view.position.set(basket.x, Math.max(HIGHEST, basket.y - OVER))
+          const { grid } = run.rooms[run.at]
+          const last = grid[0].length * CELL - half - FROM_WALL
+          view.x = Math.max(half + FROM_WALL, Math.min(last, basket.x))
+          view.y = Math.max(HIGHEST, basket.y - OVER)
         }
       }
       const { alpha } = view
