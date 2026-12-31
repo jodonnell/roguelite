@@ -44,9 +44,6 @@ const gallops = (run: Run) => isGalloping(knackOf(run))
 const foesOf = (run: Run) => run.rooms[run.at].foes
 const whatsOf = (events: ReturnType<typeof play>) =>
   events.map((event) => (event.type === "knack" ? event.what : event.type))
-const lossOf = (run: Run) =>
-  foesOf(run).reduce((sum, { health }) => sum + 1000 - health, 0)
-
 describe("the finds of the war horse", () => {
   const own = findNames.filter((name) => findOf(name).only === "warhorse")
 
@@ -158,23 +155,21 @@ describe("the longest toasting fork", () => {
     expect(gallops(run)).toBe(true)
   })
 
-  it("doesn't let those on it do harm, and burns them", () => {
+  it("doesn't let those on it do harm", () => {
     const run = ridden()
     for (const foe of foesOf(run)) foe.stunSteps = 0
     const { health } = run.hero
-    const before = lossOf(run)
     play(run, RIGHT, 24)
     expect(run.hero.health).toBe(health)
-    expect(run.finds.burning.length).toBeGreaterThan(0)
-    expect(lossOf(run)).toBeGreaterThan(before)
   })
 
-  it("smashes all of them at a wall, and lets them go", () => {
+  it("smashes all of them at a wall, and sets them alight", () => {
     const run = ridden()
     playUntil(run, () => knackOf(run).fork.length === 2, RIGHT)
     const healths = foesOf(run).map(({ health }) => health)
     const events = playUntil(run, () => knackOf(run).fork.length === 0, RIGHT)
     expect(whatsOf(events)).toContain("crash")
+    expect(run.finds.burning).toHaveLength(2)
     foesOf(run).forEach(({ health }, i) => {
       expect(healths[i] - health).toBeGreaterThan(run.stats.damage)
     })

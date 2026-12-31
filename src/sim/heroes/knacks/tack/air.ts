@@ -17,6 +17,9 @@ const WEIGHTLESS = 0.5
 
 export const isOnAir = ({ onAir }: OnAir) => onAir > 0 && onAir < AIR_STEPS
 
+/** The part of it that is left. */
+export const airLeft = ({ onAir }: OnAir) => 1 - onAir / AIR_STEPS
+
 /** Keeps it up. Tells whether it has just begun to. */
 export const runOnAir = (
   state: OnAir,

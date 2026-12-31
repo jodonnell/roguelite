@@ -7,8 +7,8 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
 /*
- * With the toasting fork, whoever is ridden down stays on the lance, is carried along
- * and burns, until a wall smashes them all, or a blow flings them off.
+ * With the toasting fork, whoever is ridden down stays on the lance and is carried
+ * along, until a wall smashes them all and sets them alight, or a blow flings them off.
  */
 
 type Forked = {
@@ -26,7 +26,7 @@ const APART = 52
 const FROM_TIP = 34
 const NEAREST = 64
 /** The lance is so high above the ground. */
-const HIGH = 66
+const HIGH = 44
 /** It can do nothing up there. It is dazed anew in each step. */
 const HELD = 2
 /** They get to their place on it no faster than this. */
@@ -47,10 +47,9 @@ export const canFork = (run: Run, state: Forked, foe: Foe): boolean => {
   )
 }
 
-export const putOnFork = (run: Run, state: Forked, foe: Foe) => {
+export const putOnFork = (state: Forked, foe: Foe) => {
   if (foe.health <= 0) return
   state.fork.push(foe.id)
-  ignite(run, foe)
 }
 
 /** Goes towards its place as far as nothing solid is in the way. */
@@ -73,6 +72,7 @@ const smash = (
   way: Direction,
 ) => {
   for (const foe of held) {
+    ignite(run, foe)
     hit(run, foe, damage, foe.x + way)
     foe.vy = Math.min(foe.vy, -TOSS)
   }
@@ -94,7 +94,7 @@ export const holdFork = (
   let isAtWall = false
   held.forEach((foe, i) => {
     const far = Math.max(NEAREST, reach - FROM_TIP - i * APART)
-    const low = Math.min(hero.y - 6, hero.y - HIGH + foe.height / 2)
+    const low = Math.min(hero.y - 12, hero.y - HIGH + foe.height / 2)
     const over = Math.sin(turned * Math.PI) * OVER
     const hitWall = carry(run, foe, hero.x + facing * far, low - over)
     // One that still comes from behind meets no wall in front of it.

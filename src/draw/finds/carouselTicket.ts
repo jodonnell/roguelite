@@ -5,7 +5,6 @@ import { type FindLook, pane, starOf } from "./look"
 /** A striped roof, a pole, and one horse that has been round before. */
 export const carouselTicket: FindLook = {
   colors: ["#ffd86a", "#fff4d8", "#8ac8ff"],
-  pops: 34,
   emblem: [
     pane(limb([0, -40, 0, 84], [6, 6]), ["#ffe9a0", "#f0a848"], {
       cut: strips(0.7, 15),

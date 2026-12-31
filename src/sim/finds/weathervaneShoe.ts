@@ -1,4 +1,3 @@
-import { isOnAir } from "@/src/sim/heroes/knacks/tack/air"
 import type { Find } from "./find"
 import { tell } from "./harm"
 
@@ -7,12 +6,13 @@ export const weathervaneShoe: Find = {
   name: "The Weathervane's Lost Shoe",
   line: "It blew off years ago. It hasn't come down since.",
   does: "Hold jump to gallop on air.",
-  more: "Up there, all your hits are crits.",
+  more: "Until you land, all your hits are crits.",
   theme: "crits",
   only: "warhorse",
   step(run) {
     const { knack } = run.hero
-    if (knack?.of === "warhorse" && isOnAir(knack)) run.finds.crit.isSure = true
+    if (knack?.of === "warhorse" && knack.onAir > 0)
+      run.finds.crit.isSure = true
   },
   on: {
     knack(run, { what, x, y }) {
