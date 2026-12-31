@@ -11,6 +11,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
+    // It would leave one core out, which has little to do then.
+    maxWorkers: "100%",
     projects: [
       {
         extends: true,
