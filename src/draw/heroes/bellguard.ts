@@ -24,7 +24,8 @@ const eye = (points: readonly number[]): Shape => ({
 const lit = (glass: Glass): Glass =>
   glass.map((shape) => ({
     ...shape,
-    painted: { relief: 0.6, depth: 0.42 },
+    light: (shape.light ?? 0.92) * 0.86,
+    painted: { relief: 0.6, depth: 0.45, high: shape.colors[0] },
   }))
 
 /** The big bronze bell that it wears, with a crack in it. */
