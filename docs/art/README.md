@@ -7,7 +7,9 @@ panes light up from where foes fall, and light pours through all of it once it i
   take only the shapes and the characters from them, not the way they are drawn.
 - **How characters are drawn is in [standard.md](standard.md)**, with the bellguard as the measure of all others.
 - **What is solid** has a thick lip of bright gold that lies on stone. The gold is for that alone.
-- **What one can drop and jump up through** has a slim edge of ice with a fringe of tabs, and no stone right below it.
+- **What one can drop and jump up through** has a slim edge of ice with a fringe of tabs, and right below it a front
+  board, the lightest wood, bone or iron in the room: `boards` of a room says which.
+- **What is solid and no stone** (a stack of cloth, a crate) is bright, with thick lead. A room cuts it in `holds`.
 - What only stands behind is darker, grayer and has thinner lead. The far wall stays calm, also when it is lit.
 - Every way out has pale arrows that point through it, and light of the room beyond falls out of it.
 - Heroes and foes are glass too, always lit, with thicker lead than what is behind them.

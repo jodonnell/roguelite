@@ -29,6 +29,11 @@ export type Character = Readonly<{
    * `back` or `front` shows what it is and what holds it.
    */
   hasSlabs?: boolean
+  /**
+   * What the front boards of its platforms are made of, if it has no slabs. They are of
+   * light wood, if it says nothing. With null there are none, as `holds` cuts them all.
+   */
+  boards?: readonly string[] | null
   /** Whether blind windows are let into thick stone. They are, if it says nothing. */
   hasRoses?: boolean
   /** Whether lamps hang in it. They do, if it says nothing. */
@@ -39,6 +44,11 @@ export type Character = Readonly<{
    * of 0.6 or less, as foes have to be brighter.
    */
   back?: (cut: Cutter, seed: number) => void
+  /**
+   * Cuts what can be stood on or bumped into, and is neither stone nor a plain board. It
+   * comes before all that `back` cuts, which steps back by itself: see `recede.ts`.
+   */
+  holds?: (cut: Cutter, seed: number) => void
   /** Cuts what lies over the stone and the platforms, such as a trim of their own. */
   front?: (cut: Cutter, seed: number) => void
 }>
