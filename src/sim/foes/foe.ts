@@ -57,7 +57,7 @@ export type FoeKind = Readonly<{
   isHarmless?: (foe: Foe) => boolean
   /** What it leaves behind when it falls. */
   gold: number
-  /** The doors are shut while it lives, and the run is won when it falls. */
+  /** The doors are shut while one lives, and the run is won when the last falls. */
   isBoss?: boolean
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean

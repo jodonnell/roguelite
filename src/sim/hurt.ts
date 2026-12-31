@@ -122,7 +122,8 @@ export const hurtFoe = (
   split(run, foe, direction)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
-  if (isBoss) {
+  const isLord = (other: Foe) => other !== foe && !!kindOf(other.kind).isBoss
+  if (isBoss && !room.foes.some(isLord)) {
     run.ending = "won"
     colorCastle(run)
   }

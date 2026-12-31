@@ -66,6 +66,7 @@ export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
     shot.age += 1
+    if (shot.waits && shot.age <= shot.waits) continue
     if (shot.isFriendly) seekFoe(run, shot)
     shot.vy += shot.gravity
     shot.x += shot.vx

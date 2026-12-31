@@ -15,6 +15,8 @@ export type Shot = Body & {
   age: number
   /** After this many steps it goes out, if it does by itself. */
   lasts?: number
+  /** For so many steps it only hangs there, to be seen, and hurts nobody. */
+  waits?: number
 }
 
 type Launch = Readonly<
@@ -22,6 +24,7 @@ type Launch = Readonly<
     size: number
     isFriendly?: boolean
     lasts?: number
+    waits?: number
   }
 >
 

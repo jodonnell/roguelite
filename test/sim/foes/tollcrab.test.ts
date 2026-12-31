@@ -5,6 +5,7 @@ import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
 
 const bossOf = (run: Run) => run.rooms[run.at].foes[0]
@@ -89,6 +90,17 @@ describe("the tollcrab", () => {
     boss.attack = "peal"
     hurtFoe(run, boss, 1, 1)
     expect(boss.mood).toBe("windup")
+  })
+
+  it("has not lost the castle while there is another", () => {
+    const run = atBoss()
+    const { foes } = run.rooms[run.at]
+    const other = createFoe("tollcrab", 99, bossOf(run).x, bossOf(run).y)
+    foes.push(other)
+    hurtFoe(run, bossOf(run), 10_000, 1)
+    expect(run.ending).toBeNull()
+    hurtFoe(run, other, 10_000, 1)
+    expect(run.ending).toBe("won")
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {
