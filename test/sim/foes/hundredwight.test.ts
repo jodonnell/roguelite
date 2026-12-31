@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { hundredwight, WAKE_STEPS } from "@/src/sim/foes/hundredwight"
+import { hundredwight } from "@/src/sim/foes/hundredwight"
 import { ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
 import {
   flip,
@@ -12,6 +12,7 @@ import {
   scalesIn,
   sideOf,
   TRAVEL,
+  WAKE_STEPS,
 } from "@/src/sim/foes/hundredwightHeft"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"

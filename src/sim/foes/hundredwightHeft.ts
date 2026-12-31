@@ -9,6 +9,12 @@ import type { Foe } from "./foe"
  * have to know. The scales themselves are in `furniture/greatScales.ts`.
  */
 
+/** So long he sits there and looks at the other pan, if nobody comes near. */
+export const WAKE_STEPS = 190
+
+/** How long he lies on his back. */
+export const OVER_STEPS = 42
+
 /** What he keeps in mind. */
 export type Heft = Readonly<{
   /** The pan that he is in, or that he comes down in: the left one, or the right. */
