@@ -81,10 +81,30 @@ const rafters = (cut: Cutter) => {
     })
   }
   // A swing, and a coffin of a violin, to get up to the hatch by
-  for (const x of [27.4, 30.6]) beam(cut, [x, 1.9, x, 6], 0.09, DARK)
-  board(cut, [27, 6, 4, 0.34], { ...BEAM, light: 0.5 })
-  for (const x of [33.5, 38.5]) beam(cut, [x, 1.4, x, 4], 0.12, DARK)
-  board(cut, [33, 4, 6, 0.4], { ...BEAM, light: 0.5 })
+  const rope = { colors: ["#a08a5c"], light: 0.5 }
+  for (const x of [27.4, 30.6]) {
+    beam(cut, [x, 1.9, x, 6.5], 0.14, rope)
+    cut(ellipse(at(x), at(6.6), 10, 12, 10), { ...rope, lead: 3 })
+  }
+  board(cut, [27, 6, 4, 0.34], { ...BEAM, light: 0.54 })
+  cut(
+    cells([
+      33, 4, 39, 4, 39, 4.6, 38.7, 5.15, 37.8, 5.45, 36.9, 5.35, 36.2, 4.95,
+      35.6, 4.9, 35.1, 5.2, 34.3, 5.3, 33.4, 5.05, 33, 4.6,
+    ]),
+    {
+      colors: ["#6c4450", "#784c54", "#603c4a"],
+      light: 0.48,
+      unlit: 0.7,
+      cut: strips(Math.PI / 2, 96),
+      lead: 6,
+    },
+  )
+  for (const x of [34, 38]) {
+    beam(cut, [x, 1.4, x, 4], 0.14, rope)
+    board(cut, [x - 0.16, 4, 0.32, 1.3], { colors: ["#a8823c"], light: 0.5 })
+  }
+  board(cut, [33, 4, 6, 0.32], { ...BEAM, light: 0.54 })
 }
 
 const trunks = (cut: Cutter) => {

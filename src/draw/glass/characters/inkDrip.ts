@@ -124,15 +124,34 @@ const lines = (cut: Cutter) => {
 }
 
 const shelfOfGlass = (cut: Cutter, from: number, to: number, y: number) => {
-  const wall = to + 0.4
-  cut(cells([from, y, to, y, wall, y + 1.6, to - 1.6, y + 0.8]), {
-    colors: BOTTLE,
-    light: 0.5,
-    unlit: 0.66,
-    cut: shards(50, y),
-    lead: 6,
-    isSoft: false,
-  })
+  // A flaw that ran down the inside, and is as thick as an arm
+  const wall = 31
+  cut(
+    cells([
+      from,
+      y,
+      to,
+      y,
+      wall,
+      y - 0.3,
+      wall,
+      y + 2.9,
+      wall - 1.1,
+      y + 2.1,
+      to - 2.2,
+      y + 1.15,
+      from + 0.5,
+      y + 0.7,
+    ]),
+    {
+      colors: BOTTLE,
+      light: 0.5,
+      unlit: 0.66,
+      cut: shards(50, y),
+      lead: 6,
+      isSoft: false,
+    },
+  )
 }
 
 export const inkDrip: Character = {

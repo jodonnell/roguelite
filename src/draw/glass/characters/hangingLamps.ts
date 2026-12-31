@@ -172,7 +172,17 @@ export const hangingLamps: Character = {
         lead: 5.5,
       })
     }
-    // The last steps are of iron, on rods from the dome.
+    // The last steps are of iron: one stair, on rods from the dome.
+    beam(cut, [15.6, 11, 28, 4.8], 0.3, { ...IRON, light: 0.5 })
+    beam(cut, [13.4, 10.7, 16, 10.7], 0.3, { ...IRON, light: 0.5 })
+    for (const [x, y] of [
+      [16, 10],
+      [20, 8],
+      [24, 6],
+    ]) {
+      beam(cut, [x + 0.2, y, x + 0.2, y - 1.8], 0.2, IRON)
+      beam(cut, [x + 2.2, y - 1.7, x + 2.2, y - 0.3], 0.14, IRON)
+    }
     for (const [from, to, y] of [
       [9, 16, 10],
       [16, 20, 8],
@@ -183,7 +193,7 @@ export const hangingLamps: Character = {
         const up = 9.4 - 8.4 * Math.sqrt(1 - ((x - 16) / 14.6) ** 2)
         beam(cut, [x, y, x, Math.min(y - 0.5, up)], 0.09, IRON)
       }
-      board(cut, [from, y, to - from, 0.3], { ...IRON, light: 0.5 })
+      board(cut, [from, y, to - from, 0.4], { ...IRON, light: 0.58 })
     }
     for (const [x, y, way] of LAMPS) {
       const wall = way < 0 ? 0.9 : 31.1
