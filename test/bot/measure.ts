@@ -1,13 +1,16 @@
 import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import type { HeroName } from "@/src/sim/heroes"
+import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
   buy,
   costOf,
   createLegacy,
   endRun,
+  leftOf,
   type Legacy,
+  startColorOf,
 } from "@/src/sim/legacy"
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
@@ -123,8 +126,10 @@ export type Setting = Readonly<{
   worn?: Worn
   renown?: number
   isPlain?: boolean
-  /** Only castles with this boss room, if it is said. */
+  /** Only castles with this boss room, if it is said. All is open in these. */
   boss?: RoomName
+  /** How many of the family went before, what that opens, and what they have left. */
+  before?: Pick<Parameters<typeof startRun>[0], "gone" | "left" | "color">
 }>
 
 const healthOfBosses = (run: Run) =>
@@ -140,6 +145,7 @@ const startWith = ({
   boss,
   worn = {},
   renown = 0,
+  before = { color: 0 },
 }: Setting): Run => {
   for (let i = 0; ; i += 1) {
     const run = startRun({
@@ -147,8 +153,8 @@ const startWith = ({
       heir,
       levels,
       stats: statsOf(heir, levels, null, worn),
-      color: 0,
       gear: { worn, renown },
+      ...(boss ? { color: 0 } : before),
     })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
@@ -282,9 +288,20 @@ const shop = (legacy: Legacy) => {
   }
 }
 
+const heroNames = Object.keys(heroes) as HeroName[]
+
 /** The upgrades that somebody has who has spent this much gold. */
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
+  // Upgrades open one after another, and some once a certain hero has gone.
+  legacy.family = [...heroNames, ...heroNames].map((hero) => ({
+    ...FIRST_HEIR,
+    hero,
+    gold: 0,
+    rooms: 0,
+    hasWon: false,
+    weapon: null,
+  }))
   legacy.gold = gold
   shop(legacy)
   return legacy.levels
@@ -301,7 +318,8 @@ export const playLegacy = (
   const legacy = createLegacy(seed)
   const results: Result[] = []
   while (results.length < most && legacy.bosses === 0) {
-    const [heir] = drawHeirs(legacy)
+    const gone = legacy.family.length
+    const [heir] = gone > 0 ? drawHeirs(legacy) : [FIRST_HEIR]
     // The workshop comes first, as what it makes is cheap beside a feather.
     const made = isPlain ? 0 : visitWorkshop(legacy)
     shop(legacy)
@@ -315,6 +333,7 @@ export const playLegacy = (
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
       boss,
+      before: { gone, left: leftOf(legacy), color: startColorOf(legacy) },
     })
     endRun(legacy, run)
     if (!isPlain) comeHome(legacy)
