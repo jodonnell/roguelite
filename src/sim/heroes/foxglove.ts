@@ -3,8 +3,7 @@ import type { HeroKind } from "./hero"
 
 export const foxglove: HeroKind = {
   name: "Foxglove Witch",
-  blurb:
-    "Throws light from afar, best through her own foxgloves. Frail, and lost in a corner.",
+  blurb: "Throws light through her own flowers.",
   knack: "Plant, or hold to change places",
   attack: "Throw or gather light",
   dash: "Blink, or into a flower",

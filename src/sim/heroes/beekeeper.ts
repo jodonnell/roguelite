@@ -3,8 +3,7 @@ import type { HeroKind } from "./hero"
 
 export const beekeeper: HeroKind = {
   name: "Beekeeper",
-  blurb:
-    "She strikes nobody. Five bees are her sting, her shield and her wings.",
+  blurb: "Only points. Five bees do all the rest.",
   knack: "Lift the foe that is stung, and fling it. Or call the bees home",
   attack: "Point, and a bee goes. Hold it for more",
   dash: "Hold it, and the bees at home carry you",
@@ -24,7 +23,7 @@ export const beekeeper: HeroKind = {
     ownAttack: "beekeeper",
     ownDash: "beekeeper",
     bees: 5,
-    beeDamage: 3.4,
+    beeDamage: 5,
   },
   weapon: {
     name: "Honey Dipper",

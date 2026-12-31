@@ -3,7 +3,7 @@ import type { HeroKind } from "./hero"
 
 export const doorward: HeroKind = {
   name: "Doorward",
-  blurb: "His door fights for him. Set it down, lead them to it, and slam it.",
+  blurb: "Sets down a door, and slams it on them.",
   knack: "Set down the door, and burst out of it again",
   attack: "Let them in, and out behind you. Slam a door that stands",
   dash: "Ride your door for as long as you hold it",

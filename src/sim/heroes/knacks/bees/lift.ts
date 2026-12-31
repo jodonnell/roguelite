@@ -59,6 +59,10 @@ const CRASH_DAZE = 34
 /** They have her off the ground at once, and a tap of the key is a hop. */
 const TAKE_OFF = { vx: 15, vy: -9 }
 const LEAST_FLIGHT = 9
+
+/** They whirl about her as they take her up, and nothing gets through. */
+export const isWhirled = ({ lift }: BeekeeperKnack) =>
+  lift?.foe === null && lift.steps <= LEAST_FLIGHT
 const FLY_STEPS = 14
 const FLY_STEPS_PER_BEE = 8
 const FLY_SPEED = 11

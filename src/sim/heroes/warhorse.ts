@@ -3,7 +3,7 @@ import type { HeroKind } from "./hero"
 
 export const warhorse: HeroKind = {
   name: "War Horse",
-  blurb: "All it wants is to run. Ride them down, wheel round, and come again.",
+  blurb: "Kicks off, gallops, and rides them down.",
   knack: "Rear up into a gallop, or on to full tilt",
   attack: "Kick yourself off a foe, or strike with all of a gallop",
   dash: "Hop back, or wheel round at a gallop",
