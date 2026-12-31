@@ -2,6 +2,7 @@ import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { mightOf } from "./finds/harm"
 import { CELL, cellAt } from "./grid"
+import { blowStats } from "./hero"
 import { hurtFoe } from "./hurt"
 import { spillGold } from "./loot"
 import { powerOf } from "./strike"
@@ -102,11 +103,14 @@ const kindle = (run: Run) => {
   }
 }
 
+/** Whether a swing begins to hit in this step. */
+export const isCutting = ({ hero, stats }: Run) =>
+  hero.move === "swing" && hero.moveSteps === blowStats(hero, stats).windup
+
 /** Lets every third swing fly on by itself. */
 const flyOn = (run: Run) => {
   const { hero, stats } = run
-  const isCutting = hero.move === "swing" && hero.moveSteps === stats.windup
-  if (!isCutting || stats.charm === 0 || hero.swings % 3 !== 0) return
+  if (!isCutting(run) || stats.charm === 0 || hero.swings % 3 !== 0) return
   launch(run, {
     look: "charm",
     isFriendly: true,
@@ -125,8 +129,7 @@ const flyOn = (run: Run) => {
 const shakeJar = (run: Run) => {
   const { hero, stats, events } = run
   hero.strayRest = Math.max(0, hero.strayRest - 1)
-  const isCutting = hero.move === "swing" && hero.moveSteps === stats.windup
-  if (!isCutting || stats.strays === 0 || hero.strayRest > 0) return
+  if (!isCutting(run) || stats.strays === 0 || hero.strayRest > 0) return
   // They stay in while there is nobody to fly to.
   if (run.rooms[run.at].foes.length === 0) return
   hero.strayRest = STRAY_REST
