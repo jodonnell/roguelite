@@ -1,5 +1,6 @@
 import type { ShotLook } from "@/src/sim/shots"
 import { tinkle } from "./glass"
+import { flyingCharm, hopOn, struckMatch } from "./upgrades"
 import { bell, noise, type Synth, tone, vary } from "./synth"
 
 /** What a shot sounds like, as far as it is heard at all. */
@@ -11,6 +12,8 @@ type ShotSound = Readonly<{
    * heard before them in this room.
    */
   flies?: (synth: Synth, shot: { count: number; nth: number }) => void
+  /** It has hit something, and flies on to something else. */
+  hops?: (synth: Synth, shot: { nth: number }) => void
   /** It has hit something, or was cut. */
   bursts?: (synth: Synth) => void
 }>
@@ -23,6 +26,7 @@ export const shotSounds: Partial<Record<ShotLook, ShotSound>> = {
     },
   },
   charm: {
+    flies: (synth) => flyingCharm(synth),
     bursts: (synth) => tinkle(synth, 3, 0.05),
   },
   chip: {
@@ -37,6 +41,7 @@ export const shotSounds: Partial<Record<ShotLook, ShotSound>> = {
       noise(synth, { from: 2600, to: 1500, length: 0.07, loud: 0.025 }),
   },
   firefly: {
+    hops: (synth, { nth }) => hopOn(synth, nth),
     bursts(synth) {
       const from = vary(1568, 0.04)
       tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
@@ -44,6 +49,7 @@ export const shotSounds: Partial<Record<ShotLook, ShotSound>> = {
     },
   },
   flame: {
+    flies: (synth, { count }) => struckMatch(synth, count),
     bursts: (synth) =>
       noise(synth, { from: 1500, to: 600, length: 0.16, loud: 0.11 }),
   },
