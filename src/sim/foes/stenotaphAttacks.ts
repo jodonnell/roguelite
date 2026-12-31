@@ -3,6 +3,7 @@ import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
+import { newIdeas, strokesOf } from "./stenotaphIdeas"
 import { oldIn, readings } from "./stenotaphOld"
 import { antic, clerkOf, floorUnder, setClerk } from "./stenotaphMind"
 
@@ -12,6 +13,8 @@ export type Attack = Readonly<{
   restSteps: number
   /** What he does in each step of the wind-up, and how many of them are left. */
   aim?: (foe: Foe, run: Run, stepsLeft: number) => void
+  /** Its wind-up is never shorter than this, whatever the page. */
+  isSteady?: boolean
   /** Tells whether it is over. */
   strike: (foe: Foe, run: Run) => boolean
 }>
@@ -154,6 +157,7 @@ export const ruledBox = (foe: Foe): Box => {
 
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   ...readings,
+  ...newIdeas,
   stamp: { windupSteps: 38, restSteps: 44, strike: flyOn },
   cross: {
     windupSteps: 44,
@@ -192,6 +196,8 @@ export const partsOf = (foe: Foe): readonly Part[] => {
   if (foe.mood !== "strike") return []
   if (foe.attack === "cross") return crossAt(foe.aimX, foe.aimY).map(hard)
   if (foe.attack === "rule") return [hard(ruledBox(foe))]
+  const own = strokesOf(foe)
+  if (own) return own.map(hard)
   const old = oldIn(foe)
   if (old) return [hard(old.box)]
   if (!isLanding(foe)) return []

@@ -4,6 +4,7 @@ import { foldOf, turnPage } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { type Foe, FOE_GRAVITY, type FoeKind, setMood, turnToHero } from "./foe"
 import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
+import { ownWay, remember } from "./stenotaphIdeas"
 import { antic, clerkOf, floorUnder, setClerk } from "./stenotaphMind"
 
 /** How he is after each time that he has cracked. */
@@ -124,15 +125,28 @@ const crack = (foe: Foe, run: Run) => {
 }
 
 const begin = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
-  foe.attack = fresh[foe.turns] ?? pick(run, attacks)
+  foe.attack = ownWay(foe, run, fresh[foe.turns] ?? pick(run, attacks))
   foe.turns += 1
   setMood(foe, "windup")
   turnToHero(foe, run)
 }
 
+/** The whole of a wind-up, as long as it is on this page. */
+const windupOf = ({ attack, cracks }: Foe) => {
+  const { windupSteps, isSteady } = ATTACKS[attack]
+  return windupSteps * (isSteady ? 1 : PHASES[cracks].pace)
+}
+
+/** In how many steps he makes his full stop, if he has begun to. */
+export const stepsToStop = (foe: Foe): number | null =>
+  foe.attack === "stop" && foe.mood === "windup"
+    ? Math.max(1, Math.ceil(windupOf(foe) - foe.moodSteps) + 1)
+    : null
+
 const act = (foe: Foe, run: Run) => {
   if (!foe.attack) {
     setClerk(foe, { came: run.hero.x })
+    remember(foe, run)
     foe.attack = "wake"
   }
   if (foe.attack === "wake") {
@@ -161,7 +175,7 @@ const act = (foe: Foe, run: Run) => {
       begin(foe, run, phase)
       break
     case "windup": {
-      const stepsLeft = attack.windupSteps * phase.pace - foe.moodSteps
+      const stepsLeft = windupOf(foe) - foe.moodSteps
       attack.aim?.(foe, run, stepsLeft)
       if (stepsLeft > 0) break
       setMood(foe, "strike")

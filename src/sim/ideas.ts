@@ -14,6 +14,7 @@ const IDEAS = {
   organLoft: ["rope", "umbrella"],
   dryingLoft: ["elastic", "springs"],
   weighHouse: ["bowls", "plumb"],
+  recordHall: ["stop", "stays"],
 } as const satisfies Partial<Record<RoomName, readonly string[]>>
 
 type Hall = keyof typeof IDEAS

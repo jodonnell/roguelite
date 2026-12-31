@@ -35,6 +35,8 @@ export type Line = Readonly<{
   /** How great the greatest of them was: 1 is a plain one. */
   weight: number
   his: OwnWords | null
+  /** Its blows were said before their time: see `foes/stenotaphIdeas.ts`. */
+  isSaid?: boolean
 }>
 
 export type Book = Readonly<{

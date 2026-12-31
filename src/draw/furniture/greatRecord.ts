@@ -5,6 +5,7 @@ import { foldOf } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { createEchoes } from "../echoes"
 import { daisy } from "../foes/stenotaph"
+import { createIdeas } from "../inkIdeas"
 import { createWords } from "../inkWords"
 import type { FurnitureLook } from "./figure"
 import { createOldLords } from "../oldLords"
@@ -26,23 +27,26 @@ const floorIn = ({ rooms, at }: Run) => {
 export const greatRecord: FurnitureLook = {
   glasses: [daisy, ...eyesOfCastle],
   create(piece, run) {
+    const fold = foldOf(run)
     const pages = createPages(run)
     const lastPage = createLastPage()
     const echoes = createEchoes()
     const words = createWords()
     const lords = createOldLords()
+    const ideas = createIdeas(fold, words)
     const eyes = createCastleEyes(foldOf(run))
     let quiet = 0
     /** How bright the lamp over the book is. It flares up as he looks up. */
     let lamp = 0.35
-    const fold = foldOf(run)
     let lastSeen: { x: number; y: number } | null = null
     return {
       view: new Container({
-        children: [eyes.view, pages.view, lastPage.view, echoes.far],
+        children: [eyes.view, pages.view, lastPage.view, ideas.far, echoes.far],
       }),
       between: echoes.view,
-      front: new Container({ children: [lords.view, words.view] }),
+      front: new Container({
+        children: [lords.view, words.view, ideas.view],
+      }),
       step(now: Run) {
         lamp += (0.35 - lamp) * 0.03
         for (const event of now.events) {
@@ -60,6 +64,7 @@ export const greatRecord: FurnitureLook = {
         lords.step(now, him)
         lastPage.step()
         echoes.step(now, piece.book)
+        ideas.step(now, him)
         words.step(now, piece.book)
       },
       draw(now, alpha) {
@@ -69,6 +74,7 @@ export const greatRecord: FurnitureLook = {
         lords.draw(now, clerkIn(now), alpha)
         echoes.draw(now, piece.book, alpha)
         words.draw(now, piece.book, alpha)
+        ideas.draw(now, clerkIn(now), alpha)
       },
       lights: () => [
         { x: fold, y: LAMP, reach: 760, color: [1, 0.8, 0.46], strength: lamp },

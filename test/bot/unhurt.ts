@@ -1,3 +1,5 @@
+import type { IdeaName } from "@/src/sim/ideas"
+import { withIdea } from "../sim/play"
 import { enterRoom } from "@/src/sim/doors"
 import type { FoeName } from "@/src/sim/foes"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -150,18 +152,18 @@ export const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
 }
 
 /**
- * `see` is shown each step, for whoever wants to look on. `prepare` may change the run
- * before the boss has seen who comes.
+ * `see` is shown each step, for whoever wants to look on. The boss may have
+ * thought of an idea.
  */
 export const fightUnhurt = (
   boss: FoeName,
   hero: HeroName,
   seed: number,
   see: (run: Run, input: Input) => void = () => {},
-  prepare: (run: Run) => void = () => {},
+  idea: IdeaName | null = null,
 ): Fight => {
   const run = walkIn(boss, hero, seed)
-  prepare(run)
+  withIdea(run, idea)
   const from = run.step
   const plans = PLANS.filter(({ casts }) => !casts || run.stats.fireflies > 0)
   let plan = STILL

@@ -1,8 +1,9 @@
+import type { IdeaOf } from "@/src/sim/ideas"
 import { setMood } from "@/src/sim/foes/foe"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { ECHO_STEPS, recordIn } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
-import { atBoss, play, playUntil } from "../play"
+import { atBoss, play, playUntil, withIdea } from "../play"
 
 /** What the tests of the Stenotaph and of his record share. */
 
@@ -25,8 +26,11 @@ export const wait = (run: Run) => {
 }
 
 /** The same once he has looked up, with an empty page before him. */
-export const facingHim = (hero?: HeroName) => {
-  const run = atHim(hero)
+export const facingHim = (
+  hero?: HeroName,
+  idea: IdeaOf<"recordHall"> | null = null,
+) => {
+  const run = withIdea(atHim(hero), idea)
   playUntil(run, () => him(run).attack === "ready")
   wait(run)
   play(run, {}, 3)

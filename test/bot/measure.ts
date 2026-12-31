@@ -34,6 +34,8 @@ import {
   readPicture,
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
+import type { IdeaName } from "@/src/sim/ideas"
+import { withIdea } from "../sim/play"
 import { parts } from "@/src/sim/parts"
 import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -210,6 +212,8 @@ export type Setting = Readonly<{
   /** The part that it sets out in, and the last. Without it, it is the whole castle. */
   part?: number
   last?: number
+  /** What the boss has thought of. */
+  idea?: IdeaName
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
@@ -510,8 +514,6 @@ export const playBoss = (
   setting: Setting,
   hands: LevelName | "mashing",
   spell?: SpellName,
-  /** May change the run before the boss has seen who comes. */
-  prepare: (run: Run) => void = () => {},
 ): Fight => {
   const run = startWith(setting)
   if (spell) run.spell = freshSpell(spell)
@@ -519,7 +521,7 @@ export const playBoss = (
   const [{ door }] = rooms[boss].exits
   const health = healthOfBosses(run)
   enterRoom(run, boss, door)
-  prepare(run)
+  if (setting.idea) withIdea(run, setting.idea)
   const keeper = { random: seedRandom(setting.random + 7) }
   const bot = hands === "mashing" ? null : createBot(run, LEVELS[hands], keeper)
   const mash = HANDS.mashing(keeper)
