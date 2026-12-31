@@ -1,4 +1,5 @@
 import { canOpen } from "@/src/sim/finds/offers"
+import { pieceNear } from "@/src/sim/gear/ground"
 import { lecternNear } from "@/src/sim/lecterns"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
@@ -20,7 +21,7 @@ const POKED_STEPS = 100
 export const guestNear = (run: Run): Guest | undefined => {
   const { hero, at, folk } = run
   if (!hero.isGrounded || canOpen(run)) return undefined
-  if (standNear(run) || lecternNear(run)) return undefined
+  if (pieceNear(run) || standNear(run) || lecternNear(run)) return undefined
   const isNear = ({ room, x, y }: Guest) =>
     room === at && hero.y === y && Math.abs(hero.x - x) < TALKS_WITHIN
   return folk.guests
@@ -86,7 +87,8 @@ export const stepFolk = (run: Run) => {
     poke(run, guest)
     folkOf(guest.name).step?.(run, guest)
   }
-  const isPressed = hero.held.up && !folk.held.up
+  // Something else may have used that key up already.
+  const isPressed = hero.held.up && !folk.held.up && hero.takeWait > 0
   folk.held = hero.held
   if (!isPressed || run.ending || finds.offer || hero.move !== "free") return
   const guest = guestNear(run)

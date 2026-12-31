@@ -12,11 +12,14 @@ import {
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
 import type { RoomName } from "@/src/sim/rooms"
+import { outfitOf, renownOf } from "@/src/sim/gear/wardrobe"
+import type { Worn } from "@/src/sim/gear"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { comeHome, dressUp, visitWorkshop } from "./dress"
 import { HANDS } from "../tester/hands"
 import { createBot, type LevelName, LEVELS } from "./bot"
 
@@ -49,6 +52,10 @@ type Result = Readonly<{
   met: Readonly<Record<string, number>>
   givenUp: readonly RoomName[]
   upgrades: number
+  /** What it wore at the end, by name and tier. */
+  worn: readonly string[]
+  /** What the workshop has made before this run. */
+  made: number
 }>
 
 /** A run that isn't over by then has got stuck. */
@@ -97,6 +104,10 @@ export type Setting = Readonly<{
   heir: Heir
   levels: Levels
   level: LevelName
+  /** What it sets out in, and whether it takes what it finds. */
+  worn?: Worn
+  renown?: number
+  isPlain?: boolean
   /** Only castles with this boss room, if it is said. */
   boss?: RoomName
 }>
@@ -107,17 +118,30 @@ const healthOfBosses = (run: Run) =>
     .reduce((sum, { health }) => sum + health, 0)
 
 /** The run of this seed, or of the next one that has the right boss. */
-const startWith = ({ random, heir, levels, boss }: Setting): Run => {
+const startWith = ({
+  random,
+  heir,
+  levels,
+  boss,
+  worn = {},
+  renown = 0,
+}: Setting): Run => {
   for (let i = 0; ; i += 1) {
-    const stats = statsOf(heir, levels)
-    const run = startRun({ random: random + i, heir, levels, stats, color: 0 })
+    const run = startRun({
+      random: random + i,
+      heir,
+      levels,
+      stats: statsOf(heir, levels, null, worn),
+      color: 0,
+      gear: { worn, renown },
+    })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
   }
 }
 
 export const playRun = (setting: Setting) => {
-  const { random, heir, levels, level } = setting
+  const { random, heir, level, levels, isPlain = false } = setting
   const run = startWith(setting)
   const bossHealth = healthOfBosses(run)
   const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })
@@ -142,6 +166,7 @@ export const playRun = (setting: Setting) => {
       bossSteps += 1
     }
     stepRun(run, bot.input())
+    if (!isPlain) dressUp(run)
     visit.steps += 1
     visit.isCleared = run.rooms[at].foes.length === 0
     for (const event of run.events) {
@@ -176,6 +201,10 @@ export const playRun = (setting: Setting) => {
     met,
     givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
     upgrades: Object.values(levels).reduce((sum, one) => sum + one, 0),
+    worn: Object.values(run.gear.worn).map(
+      ({ piece, tier }) => `${piece} ${tier}`,
+    ),
+    made: 0,
   }
   return { run, result }
 }
@@ -239,11 +268,14 @@ export const playLegacy = (
   level: LevelName,
   most: number,
   boss?: RoomName,
+  isPlain = false,
 ) => {
   const legacy = createLegacy(seed)
   const results: Result[] = []
   while (results.length < most && legacy.bosses === 0) {
     const [heir] = drawHeirs(legacy)
+    // The workshop comes first, as what it makes is cheap beside a feather.
+    const made = isPlain ? 0 : visitWorkshop(legacy)
     shop(legacy)
     const random = draw(legacy, 2 ** 32)
     const { run, result } = playRun({
@@ -251,10 +283,14 @@ export const playLegacy = (
       heir,
       levels: legacy.levels,
       level,
+      isPlain,
+      worn: outfitOf(legacy.gear),
+      renown: renownOf(legacy),
       boss,
     })
     endRun(legacy, run)
-    results.push(result)
+    if (!isPlain) comeHome(legacy)
+    results.push({ ...result, made })
   }
   return results
 }

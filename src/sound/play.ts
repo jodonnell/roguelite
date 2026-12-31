@@ -1,5 +1,6 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
+import { gearSounds, letterLands, pennyLands } from "./gear"
 import { trill } from "./foes/dingle"
 import {
   CHAMPION_SHOTS,
@@ -97,6 +98,8 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
   down(synth) {
     noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
   },
+  letter: (synth) => letterLands(synth),
+  penny: (synth) => pennyLands(synth),
   pillow(synth) {
     noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.26 })
   },
@@ -141,6 +144,7 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   propHit: 0.55,
   find: 0.7,
   nip: 0.4,
+  scrap: 0.5,
 }
 const LOUD_VARIES = 0.18
 
@@ -599,6 +603,7 @@ const SOUNDS: {
       chime(synth, pitchOf("A5"), 0.05, 0.4)
     } else chimes(synth, ["D5", "A5"], 0.08, health > 0 ? 0.16 : 0.13, 0.5)
   },
+  ...gearSounds,
 
   // Pages.
   begun(synth) {

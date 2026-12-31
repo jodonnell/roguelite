@@ -5,6 +5,7 @@ import { createAtlas } from "./pages/atlas"
 import { createCardsPage } from "./pages/cards"
 import { createHeirsPage } from "./pages/heirs"
 import { createBindingsPage } from "./pages/bindings"
+import { createKeepPage } from "./pages/keep"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
@@ -13,6 +14,7 @@ import { type PlateName, plates } from "./pages/plates"
 import { createSummaryPage } from "./pages/summary"
 import { createTitlePage } from "./pages/title"
 import { createUpgradesPage } from "./pages/upgrades"
+import { createWardrobePage } from "./pages/wardrobe"
 
 type Screens = Readonly<{
   view: Container
@@ -53,6 +55,8 @@ export const createScreens = (hands: Hands): Screens => {
     title: createTitlePage(hands),
     heirs: createHeirsPage(hands),
     upgrades: createUpgradesPage(hands, atlas),
+    wardrobe: createWardrobePage(hands),
+    keep: createKeepPage(hands),
     summary: createSummaryPage(hands, atlas),
     pause: createPausePage(hands),
     cards: createCardsPage(hands),

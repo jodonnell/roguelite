@@ -411,17 +411,24 @@ const createRunListener = () => {
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
+/** How much the family has made to wear, and kept of what was found. */
+const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
+  Object.values(has).reduce((sum, tier) => sum + tier + 1, pegs)
+
 /** What the pages are like now, to see later what has changed. */
-const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
+const lookAt = (screen: Screen, { levels, gear }: Game["legacy"]) => ({
   name: screen.name,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
-  refusals: screen.name === "upgrades" ? screen.refusals : 0,
+  refusals: "refusals" in screen ? screen.refusals : 0,
   hasWon: screen.name === "summary" && screen.run.ending === "won",
   levels: { ...levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
-  bought: sumOf(levels),
+  bought: sumOf(levels) + madeOf(gear),
+  /** What is put on or taken off, and what the family points at to keep. */
+  outfit: Object.values(gear.outfit).join(),
+  kept: screen.name === "keep" ? screen.kept.length : 0,
 })
 
 /** Who makes the sound of the light that flies. */
@@ -465,6 +472,9 @@ export const createListener = (first: Game) => {
           now.levels[name] === upgrades[name].levels,
       )
       return [{ type: "bought", level: now.bought, side, isFull }]
+    }
+    if (now.outfit !== before.outfit || now.kept !== before.kept) {
+      return [{ type: "chose", side, heir: null }]
     }
     return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []
   }

@@ -1,5 +1,6 @@
 import type { Known } from "./folk/folk"
 import { handDown } from "./folk/tales"
+import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
@@ -26,6 +27,8 @@ export type Legacy = {
   family: Ancestor[]
   /** What those who live in the castle know of them. */
   folk: Known
+  /** What it has to wear. */
+  gear: Wardrobe
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -35,6 +38,7 @@ export const createLegacy = (seed: number): Legacy => ({
   bosses: 0,
   family: [],
   folk: {},
+  gear: createWardrobe(),
 })
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -99,6 +103,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
   const hasWon = ending === "won"
   legacy.gold += gold
   if (hasWon) legacy.bosses += 1
+  bringHome(legacy.gear, run)
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
   legacy.family.push({ ...heir, gold, rooms: seen, hasWon })

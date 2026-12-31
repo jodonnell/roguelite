@@ -20,6 +20,10 @@ import {
 import { useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
+import { createGear, type GearOptions } from "./gear/bag"
+import { pieceNear, placePieces, takePiece } from "./gear/ground"
+import { stepGear } from "./gear/stepGear"
+import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
 import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
@@ -62,6 +66,8 @@ type RunOptions = Readonly<{
   color: number
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
+  /** What it sets out in. Its `stats` must be with that on. */
+  gear?: GearOptions
 }>
 
 export const startRun = ({
@@ -71,6 +77,7 @@ export const startRun = ({
   stats,
   color,
   known,
+  gear,
 }: RunOptions): Run => {
   const keeper = { random }
   const built = buildCastle(keeper)
@@ -124,6 +131,7 @@ export const startRun = ({
     odd: createOdd(),
     finds: createFinds(castle.start),
     folk: createCompany(castle.start, known),
+    gear: createGear(random, gear),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -137,6 +145,7 @@ export const startRun = ({
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   placeSpells(run)
+  placePieces(run)
   return run
 }
 
@@ -187,12 +196,13 @@ export const stepRun = (run: Run, input: Input) => {
   odd.busySteps = Math.max(0, odd.busySteps - 1)
   const quirks = quirksOf(run.heir)
   if (!run.ending) for (const { step } of quirks) step?.(run)
-  if (!canOpen(run)) takeWeapon(run)
+  if (!canOpen(run)) (pieceNear(run) ? takePiece : takeWeapon)(run)
   keepBoons(run)
   castSpell(run)
   readLectern(run)
   castFound(run)
   stepTricks(run)
+  stepPowers(run)
   const before = run.events.length
   strike(run)
   stepThrown(run)
@@ -211,6 +221,7 @@ export const stepRun = (run: Run, input: Input) => {
   watchSpell(run)
   rewardWithSpell(run)
   stepFinds(run)
+  stepGear(run)
   goThroughDoors(run)
   stepSiege(run)
   stepFolk(run)
