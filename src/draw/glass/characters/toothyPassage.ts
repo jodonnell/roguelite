@@ -102,10 +102,7 @@ const hanger = (cut: Cutter) => {
   })
   for (const way of [-1, 1]) {
     cut(
-      limb(
-        cells([32, 4.5, 32 + way * 3.6, 5, 32 + way * 7, 6.4]),
-        [22, 20, 11],
-      ),
+      limb(cells([32, 4.5, 32 + way * 4, 5, 32 + way * 9, 6.4]), [22, 20, 11]),
       {
         ...WOOD,
         light: 0.5,
@@ -114,7 +111,7 @@ const hanger = (cut: Cutter) => {
       },
     )
   }
-  board(cut, [25, 6, 14, 0.42], { ...WOOD, light: 0.56 })
+  board(cut, [23, 6, 18, 0.42], { ...WOOD, light: 0.56 })
   cut(box(at(30), at(4), at(4), at(0.42)), {
     ...WOOD,
     light: 0.56,

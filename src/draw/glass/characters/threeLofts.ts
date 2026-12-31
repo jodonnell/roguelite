@@ -120,6 +120,28 @@ const stand = (cut: Cutter) => {
   board(cut, [16.6, 16.72, 1.1, 0.26], { colors: ["#7a5a9a"], light: 0.5 })
 }
 
+/** The blankets of all three, with a drawer for each */
+const chest = (cut: Cutter) => {
+  for (const [i, y] of [31.36, 32.24, 33.12].entries()) {
+    board(cut, [24.2, y, 3.6, 0.84], { ...WOOD, light: 0.44 + i * 0.02 })
+    cut(ellipse(at(26), at(y + 0.42), 7, 7, 10), {
+      colors: ["#c8a04c"],
+      light: 0.6,
+      lead: 4,
+    })
+    // Nobody ever folds them.
+    cut(
+      cells([24.7 + i * 0.7, y, 25.7 + i * 0.7, y, 25.5 + i * 0.7, y + 0.4]),
+      {
+        colors: [["#5a9698"], ["#b49a5c"], ["#8a78b8"]][i],
+        light: 0.52,
+        lead: 4,
+      },
+    )
+  }
+  board(cut, [24, 31, 4, 0.4], { ...WOOD, light: 0.54 })
+}
+
 /** How a loft is held: posts at its edge, or a slanting prop to the wall. */
 const loft = (cut: Cutter, from: number, to: number, y: number) => {
   const isLeft = from < 16
@@ -200,7 +222,8 @@ export const threeLofts: Character = {
     windowsBelow(cut)
     stand(cut)
     loft(cut, 1, 7, 26)
-    loft(cut, 25, 31, 26)
+    loft(cut, 25, 31, 28)
+    chest(cut)
     for (const [x, high] of [
       [2.2, 8.4],
       [29.8, 8.4],
