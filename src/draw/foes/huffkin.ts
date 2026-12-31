@@ -267,7 +267,7 @@ export const huffkin: FoeGlass = {
     },
     "strike barge": {
       pose: {
-        all: { turn: 0.05, x: -6 },
+        all: { turn: 0.05, x: -4 },
         nozzle: { wide: 0.05 },
         backBrow: { turn: 0.35, y: 6 },
         frontBrow: { turn: -0.35, y: 6 },

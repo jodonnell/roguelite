@@ -37,15 +37,16 @@ type Player = Readonly<{
 export const HEALTH = 760
 const ENTRANCE_STEPS = 150
 const GRIEF_STEPS = 120
-const QUARREL_STEPS = 130
+const QUARREL_STEPS = 78
 
 /** Between two attacks, both only look at the hero for so long. */
-const BREATH_STEPS = 28
+const BREATH_STEPS = 22
 /** With less than this part of all their health, they no longer wait so long. */
 const HASTY_BELOW = 0.7
-const HASTY_BREATH_STEPS = 18
-/** Then one can begin when the other has rested for so long. */
-const OVERLAP_STEPS = 30
+const HASTY_BREATH_STEPS = 12
+/** While one is out of breath for so long, the other begins, and covers it. */
+const OVERLAP_STEPS = 12
+const HASTY_OVERLAP_STEPS = 2
 /** What their times are for one that is alone, and for one that is nearly done. */
 const ALONE = 0.88
 const NEARLY_DONE = 0.76
@@ -54,8 +55,15 @@ const NEARLY_DONE = 0.76
 const HEART = 0.4
 
 /** Who is next: one of them, or the two as one. */
-const AT_FIRST = ["huffkin", "treble", "chord"] as const
-const LATER = ["treble", "skylark", "huffkin", "chord"] as const
+const AT_FIRST = ["huffkin", "treble", "huffkin", "treble", "chord"] as const
+const LATER = [
+  "treble",
+  "huffkin",
+  "skylark",
+  "huffkin",
+  "treble",
+  "chord",
+] as const
 
 /** What an attack is called while one still gets to where it begins. */
 const TO = "to "
@@ -67,7 +75,8 @@ const GATHER_WITHIN = 3
 
 const WAVE_SPEED = 11
 const VOICE_SIZE = 56
-const VOICE_DAMAGE = 12
+const VOICE_DAMAGE = 18
+const SWELLS = 16
 
 const clamp = (value: number, from: number, to: number) =>
   Math.max(from, Math.min(to, value))
@@ -114,13 +123,20 @@ export const sound = (
     waits,
   })
 
+/** What comes down hard sends a wave on. It swells first, so that it can be jumped. */
+export const shake = (foe: Foe, run: Run, x: number, ways = [-1, 1]) => {
+  thud(foe, run, x)
+  for (const way of ways) sound(run, way, { x, y: foe.y }, "groan", SWELLS)
+}
+
 /** The two come together, face to face. Tells whether both are there. */
 export const gather = (foe: Foe, run: Run): boolean => {
   const other = otherOf(foe, run)
   if (!other) return true
   settle(foe)
   const middle = (foe.x + other.x) / 2
-  const isLeft = foe.x < other.x
+  // On the very same spot, one of them has to give way.
+  const isLeft = foe.x === other.x ? foe.kind === "huffkin" : foe.x < other.x
   const half = TOGETHER / 2
   const place = clamp(middle, LEFTMOST + half, RIGHTMOST - half)
   foe.facing = isLeft ? 1 : -1
@@ -144,13 +160,22 @@ export const quarrel = (run: Run, both: readonly Foe[]) => {
   run.events.push({ type: "quarrel", x, y })
 }
 
+/** Weakened, or alone: they do more, and wait less. */
+export const isRoused = (foe: Foe, run: Run): boolean => {
+  const other = otherOf(foe, run)
+  return !other || foe.health + other.health < 2 * HEALTH * HASTY_BELOW
+}
+
 export const paceOf = ({ isAlone, health }: Foe) =>
   !isAlone ? 1 : health < HEALTH * 0.4 ? NEARLY_DONE : ALONE
 
 /** Only a strike hurts who touches it. */
 export const isHarmless = ({ mood }: Foe) => mood !== "strike"
-/** Out of breath, it has nothing to set against a blow. */
-export const softness = ({ mood }: Foe) => (mood === "rest" ? 2 : 1)
+/**
+ * It is shut tight, and blows do nothing, until it has done what it does and is out
+ * of breath. So each attack has to be answered before it can be paid back.
+ */
+export const isShut = ({ mood }: Foe) => mood !== "rest"
 
 const isFree = ({ mood, attack }: Foe) =>
   mood === "idle" && !attack.startsWith(TO) && attack !== "entrance"
@@ -182,7 +207,7 @@ const takeTurn = (
     beginSolo(foe, run, foe.solo ? [lament, ...solos] : [lament])
     return
   }
-  const isHasty = foe.health + other.health < 2 * HEALTH * HASTY_BELOW
+  const isHasty = isRoused(foe, run)
   const breath = isHasty ? HASTY_BREATH_STEPS : BREATH_STEPS
   if (foe.moodSteps < breath) return
   const order = isHasty ? LATER : AT_FIRST
@@ -197,12 +222,13 @@ const takeTurn = (
   }
   if (next !== foe.kind) return
   // Nothing of the other may still be on its way: that is for the hero's sake.
+  const covers = isHasty ? HASTY_OVERLAP_STEPS : OVERLAP_STEPS
   const isOtherDone =
     other.mood === "rest" &&
     other.attack !== "quarrel" &&
-    other.moodSteps >= OVERLAP_STEPS &&
+    other.moodSteps >= covers &&
     run.shots.every(({ isFriendly }) => isFriendly)
-  if (!isOtherFree && !(isHasty && isOtherDone)) return
+  if (!isOtherFree && !isOtherDone) return
   beginSolo(foe, run, solos)
   foe.turns += 1
 }

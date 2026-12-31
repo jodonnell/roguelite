@@ -61,6 +61,13 @@ const placeHero = (run: Run, x: number) =>
   Object.assign(run.hero, { x, y: FLOOR, vx: 0, vy: 0, safeSteps: 0 })
 const isUnhurt = ({ hero, stats }: Run) => hero.health === stats.health
 
+/** Whether a wave along the floor comes at the hero, and is as near as to be jumped. */
+const isWaveNear = ({ shots, hero }: Run) =>
+  shots.some(({ look, x, vx }) => {
+    const away = (hero.x - x) * Math.sign(vx)
+    return look === "groan" && away > 0 && away < 170
+  })
+
 describe("the pair's entrance", () => {
   it("hurts nobody, whoever stands or swings where", () => {
     const run = atBoss("organLoft")
@@ -150,16 +157,33 @@ describe("the pair", () => {
     })
   })
 
-  it("takes twice as much from a blow when it is out of breath", () => {
+  /** What a blow of ten takes from him while he does this. */
+  const lose = (mood: Foe["mood"], attack = "puffs") => {
     const run = inFight()
     const [bellows] = pairOf(run)
-    const lose = (mood: Foe["mood"]) => {
-      const { health } = bellows
-      Object.assign(bellows, { mood, attack: "puffs" })
-      hurtFoe(run, bellows, 10, 1)
-      return health - bellows.health
-    }
-    expect(lose("rest")).toBe(2 * lose("windup"))
+    Object.assign(bellows, { mood, attack })
+    hurtFoe(run, bellows, 10, 1)
+    return huffkin.health - bellows.health
+  }
+
+  it("is shut until it is out of breath, and blows do nothing", () => {
+    expect(lose("idle", "ready")).toBe(0)
+    expect(lose("windup")).toBe(0)
+    expect(lose("strike")).toBe(0)
+    expect(lose("rest")).toBe(10)
+    expect(lose("rest", "quarrel")).toBe(10)
+  })
+
+  it("covers the one that is out of breath with an attack of its own", () => {
+    const run = inFight()
+    const covered = new Set<string>()
+    watch(run, 4000, () => {
+      for (const [one, other] of [pairOf(run), pairOf(run).toReversed()]) {
+        const isOpen = one.mood === "rest" && one.attack !== "quarrel"
+        if (isOpen && other.mood === "windup") covered.add(one.kind)
+      }
+    })
+    expect(covered).toEqual(new Set(["huffkin", "treble"]))
   })
 
   it("does no harm to who touches it, but while it strikes", () => {
@@ -175,9 +199,11 @@ describe("the pair", () => {
 
   it("isn't thrown about or stopped by blows", () => {
     const run = inFight()
-    const bellows = begin(run, "huffkin", "barge")
+    const [bellows] = pairOf(run)
+    Object.assign(bellows, { mood: "rest", attack: "puffs", moodSteps: 0 })
     hurtFoe(run, bellows, 1, 1)
-    expect(bellows.mood).toBe("windup")
+    play(run, {}, 5)
+    expect(bellows.mood).toBe("rest")
   })
 })
 
@@ -188,6 +214,28 @@ describe("Huffkin", () => {
     placeHero(run, 8 * CELL)
     watch(run, 300, () => {}, {})
     expect(boxOf(bellows).left).toBeLessThan(2 * CELL)
+  })
+
+  it("barges once at first, and back again once they are weakened", () => {
+    const barges = (health: number) => {
+      const run = inFight()
+      for (const foe of pairOf(run)) foe.health *= health
+      const bellows = begin(run, "huffkin", "barge")
+      get(run, "treble").x = 28 * CELL
+      placeHero(run, 14 * CELL)
+      let count = 0
+      let before = bellows.mood
+      let isOver = false
+      watch(run, 400, () => {
+        isOver ||= bellows.mood === "rest"
+        if (isOver) return
+        if (bellows.mood === "strike" && before === "windup") count += 1
+        before = bellows.mood
+      })
+      return count
+    }
+    expect(barges(1)).toBe(1)
+    expect(barges(0.6)).toBe(2)
   })
 
   it("can be jumped over as he barges", () => {
@@ -285,6 +333,55 @@ describe("Dame Treble", () => {
     expect([rising, rising.toReversed()]).toContainEqual(places)
   })
 
+  it("sings it once more, into the gaps of the first time", () => {
+    const run = inFight()
+    const pipe = begin(run, "treble", "scale")
+    playUntil(run, ({ shots }) => shots.length > 0)
+    const first = [...run.shots]
+    const second = new Set<number>()
+    watch(run, 250, () => {
+      for (const shot of run.shots)
+        if (!first.includes(shot)) second.add(shot.x)
+    })
+    expect(second.size).toBeGreaterThanOrEqual(first.length - 1)
+    for (const x of second) {
+      const apart = Math.min(...first.map((note) => Math.abs(note.x - x)))
+      expect(apart).toBeGreaterThan(first[0].width)
+    }
+    expect(pipe.attack).toBe("scale")
+  })
+
+  it("lets one who steps aside between the two rows go unhurt", () => {
+    const run = inFight()
+    begin(run, "treble", "scale")
+    playUntil(run, ({ shots }) => shots.length > 0)
+    // Only what falls next is looked at.
+    const near = (x: number) => {
+      const beside = run.shots.filter((shot) => Math.abs(shot.x - x) < 140)
+      const left = ({ waits = 0, age }: (typeof beside)[number]) => waits - age
+      const [next] = beside.toSorted((a, b) => left(a) - left(b))
+      return next ? Math.abs(next.x - x) : 1000
+    }
+    const [note] = run.shots.toSorted((a, b) => a.x - b.x).slice(3)
+    placeHero(run, note.x + 100)
+    for (let i = 0; i < 300; i += 1) {
+      const { x } = run.hero
+      const isUnder = run.shots.length > 0 && near(x) < 80
+      const isRightFree = near(x + 12) > near(x - 12)
+      play(
+        run,
+        { right: isUnder && isRightFree, left: isUnder && !isRightFree },
+        1,
+      )
+    }
+    expect(isUnhurt(run)).toBe(true)
+  })
+
+  it("sends a wave on from where her head comes down", () => {
+    const { run, pipe } = topple(6 * CELL)
+    expect(run.shots.map(({ vx }) => Math.sign(vx))).toEqual([pipe.facing])
+  })
+
   it("leaves room for a hero between any two notes", () => {
     const run = inFight()
     begin(run, "treble", "scale")
@@ -303,6 +400,16 @@ describe("the two as one", () => {
     })
     return run
   }
+
+  it.each([3 * CELL, MIDDLE, 29 * CELL])(
+    "gets apart to play, also from the very same spot, at %i",
+    (x) => {
+      const run = beginBoth("chord")
+      for (const foe of pairOf(run)) foe.x = x
+      watch(run, 120)
+      for (const { mood } of pairOf(run)) expect(mood).not.toBe("idle")
+    },
+  )
 
   it("pumps three waves along the floor, one jump apart", () => {
     const run = beginBoth("chord")
@@ -329,11 +436,14 @@ describe("the two as one", () => {
     expect(isUnhurt(run)).toBe(true)
   })
 
-  it("quarrels after each chord", () => {
+  it("has only him out of breath after a chord", () => {
     const run = beginBoth("chord")
     watch(run, 10)
-    playUntil(run, () => pairOf(run).every(({ mood }) => mood === "rest"))
-    for (const { attack } of pairOf(run)) expect(attack).toBe("quarrel")
+    const [bellows, pipe] = pairOf(run)
+    playUntil(run, () => bellows.mood === "rest")
+    play(run, {}, 2)
+    expect([bellows.mood, bellows.attack]).toEqual(["rest", "chord"])
+    expect(pipe.mood).toBe("idle")
   })
 
   it("shoots her to the ceiling, and she comes down head first", () => {
@@ -365,11 +475,18 @@ describe("the two as one", () => {
 })
 
 describe("the one that is left", () => {
+  /** Catches it out of breath, and fells it. */
+  const fellNow = (run: Run, kind: Foe["kind"]) => {
+    const foe = get(run, kind)
+    Object.assign(foe, { mood: "rest", attack: "scale" })
+    hurtFoe(run, foe, 10_000, 1)
+  }
+
   /** What is left of the pair just after one of them fell. */
   const fell = (kind: Foe["kind"]) => {
     const run = inFight()
     const [left] = pairOf(run).filter((foe) => foe.kind !== kind)
-    hurtFoe(run, get(run, kind), 10_000, 1)
+    fellNow(run, kind)
     play(run, {}, 60, () => left.attack === "grief")
     return run
   }
@@ -408,7 +525,9 @@ describe("the one that is left", () => {
   it("isn't felled by the swing that felled the other", () => {
     const run = inFight()
     const both = pairOf(run)
-    for (const foe of both) Object.assign(foe, { health: 1, x: MIDDLE })
+    const open = { mood: "rest", attack: "quarrel", moodSteps: 0 }
+    for (const foe of both)
+      Object.assign(foe, { health: 1, x: MIDDLE, ...open })
     placeHero(run, MIDDLE - 2 * CELL)
     run.hero.facing = 1
     playUntil(run, ({ rooms, at }) => rooms[at].foes.length < 2, {
@@ -420,9 +539,9 @@ describe("the one that is left", () => {
 
   it("takes heart, so that there is a fight left in it", () => {
     const run = inFight()
-    const [bellows, pipe] = pairOf(run)
+    const [, pipe] = pairOf(run)
     pipe.health = 1
-    hurtFoe(run, bellows, 10_000, 1)
+    fellNow(run, "huffkin")
     playUntil(run, () => pipe.attack === "grief")
     expect(pipe.health).toBeGreaterThan(treble.health / 4)
     expect(pipe.health).toBeLessThan(treble.health / 2)
@@ -445,7 +564,7 @@ describe("the one that is left", () => {
       if (attack === "dive") pipe.y = 5 * CELL
       Object.assign(pipe, { mood: attack === "dive" ? "windup" : "rest" })
       play(run, {}, 3)
-      hurtFoe(run, get(run, "huffkin"), 10_000, 1)
+      fellNow(run, "huffkin")
       playUntil(run, () => pipe.attack === "ready")
       expect([pipe.width, pipe.height, pipe.y]).toEqual([
         treble.width,
@@ -459,7 +578,7 @@ describe("the one that is left", () => {
     const run = fell("huffkin")
     const pipe = get(run, "treble")
     playUntil(run, () => pipe.attack === "ready" && pipe.safeSteps === 0)
-    hurtFoe(run, pipe, 10_000, 1)
+    fellNow(run, "treble")
     expect(run.ending).toBe("won")
   })
 
@@ -470,13 +589,21 @@ describe("the one that is left", () => {
     Object.assign(bellows, { mood: "windup", attack: "pogo", moodSteps: 0 })
     bellows.x = MIDDLE
     placeHero(run, MIDDLE - 7 * CELL)
-    for (const right of [true, false, true]) {
-      const from = run.hero.x < bellows.x
-      playUntil(run, () => bellows.vy < -5)
-      playUntil(run, () => bellows.vy >= -5, { right: from, left: !from })
-      playUntil(run, () => bellows.isGrounded, { right: from, left: !from })
-      expect(isUnhurt(run), String(right)).toBe(true)
+    // It runs under him while he is up, and jumps what his landing sends out.
+    let isToTheRight = true
+    let isUp = false
+    for (let i = 0; i < 400 && bellows.mood !== "rest"; i += 1) {
+      if (!isUp && bellows.vy < -5) isToTheRight = run.hero.x < bellows.x
+      isUp = !bellows.isGrounded
+      const jump = isWaveNear(run) || (!run.hero.isGrounded && run.hero.vy < 0)
+      play(
+        run,
+        { jump, right: isUp && isToTheRight, left: isUp && !isToTheRight },
+        1,
+      )
     }
+    expect(bellows.mood).toBe("rest")
+    expect(isUnhurt(run)).toBe(true)
   })
 
   it("yodels low and high: jump the one, and stand under the other", () => {
