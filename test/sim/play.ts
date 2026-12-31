@@ -14,6 +14,7 @@ import type { GameEvent } from "@/src/sim/events"
 import type { Recipe } from "@/src/sim/secrets/recipe"
 import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
+import type { Lore } from "@/src/sim/hidden/lore"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -27,6 +28,9 @@ type Options = Readonly<{
   recipe?: Recipe
   /** What the folk know of the family. Without it, nobody is there. */
   known?: Known
+  /** What they know of hidden rooms. Without it, there are none. */
+  lore?: Lore
+  isBySmallDoor?: boolean
   /** How many heirs have gone before. */
   gone?: number
   /** What the numbers in the picture stand for. */
@@ -45,6 +49,8 @@ export const newRun = ({
   panes,
   recipe,
   known,
+  lore,
+  isBySmallDoor,
   gone,
 }: Options = {}): Run =>
   startRun({
@@ -55,6 +61,8 @@ export const newRun = ({
     panes,
     recipe,
     known,
+    lore,
+    isBySmallDoor,
     gone,
     stats: { ...bellguard.stats, ...stats },
   })

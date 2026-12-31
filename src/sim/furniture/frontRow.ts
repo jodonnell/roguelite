@@ -59,7 +59,7 @@ export const frontRow: FurnitureKind = {
       tell(run, piece, "yawns")
       return
     }
-    piece.met.push(trick)
+    piece.met = [...piece.met, trick]
     const isShow = piece.met.length >= TRICKS_ASKED
     setState(piece, isShow ? "cheers" : "claps")
     tell(run, piece, piece.state)

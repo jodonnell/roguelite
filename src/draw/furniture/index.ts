@@ -35,6 +35,7 @@ import { tableForTwo } from "./tableForTwo"
 import { fullCup, saucer } from "./fullCup"
 import type { FurnitureLook } from "./figure"
 import { drum } from "./drum"
+import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
@@ -87,6 +88,34 @@ import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
 import { fuse } from "./fuse"
+import { coldHearth } from "./coldHearth"
+import { sleepingStar } from "./sleepingStar"
+import { smokingChimney } from "./smokingChimney"
+import { deepBasin } from "./deepBasin"
+import { oldCarp } from "./oldCarp"
+import { crookedPicture } from "./crookedPicture"
+import { eyePortrait } from "./eyePortrait"
+import { warmBed } from "./warmBed"
+import { quiltBreath } from "./quiltBreath"
+import { soundSleeper } from "./soundSleeper"
+import { nightstand } from "./soundSleeper"
+import { looseSlab } from "./looseSlab"
+import { honestBox } from "./honestBox"
+import { stoppedClock } from "./stoppedClock"
+import { lastingHour } from "./lastingHour"
+import { stillThing } from "./lastingHour"
+import { stillCoin } from "./lastingHour"
+import { mouseDoor } from "./mouseDoor"
+import { modelCastle } from "./modelCastle"
+import { toy } from "./toy"
+import { knockingWall } from "./knockingWall"
+import { osbertsDoor } from "./osbertsDoor"
+import { osbert } from "./osbertsDoor"
+import { gift } from "./gift"
+import { greatButton } from "./greatThings"
+import { greatCoin } from "./greatThings"
+import { greatCake } from "./greatThings"
+import { greatDoor } from "./greatThings"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -101,6 +130,34 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   shadowJar,
   shyPot,
   tableForTwo,
+  greatDoor,
+  greatCake,
+  greatCoin,
+  greatButton,
+  gift,
+  osbert,
+  osbertsDoor,
+  knockingWall,
+  toy,
+  modelCastle,
+  mouseDoor,
+  stillCoin,
+  stillThing,
+  lastingHour,
+  stoppedClock,
+  honestBox,
+  looseSlab,
+  nightstand,
+  soundSleeper,
+  quiltBreath,
+  warmBed,
+  eyePortrait,
+  crookedPicture,
+  oldCarp,
+  deepBasin,
+  coldHearth,
+  sleepingStar,
+  smokingChimney,
   aunt,
   bedWheel,
   bedsheet,
@@ -128,6 +185,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   ham,
   drum,
   flatIron,
+  greatScales,
   hatStack,
   honeyPlug,
   inkNib,

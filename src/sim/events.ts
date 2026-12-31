@@ -172,6 +172,8 @@ export type GameEvent = Readonly<
         what: "opens" | "line" | "whole" | "spoon"
         secret: OddmentName
       }
+    /** What the one who came along from the quilt hills does. */
+    | { type: "friend"; what: "inhales" | "yawns" }
     /** The first who fell is swept out. */
     | { type: "sweep"; what: Sweep }
     /** A gong sounds, for all in sight. What helps in a fight does so again. */

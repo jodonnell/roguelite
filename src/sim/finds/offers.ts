@@ -43,7 +43,7 @@ export const hasSoldOut = ({ sold }: Seller) => sold >= PRICES.length
  * Finds that the hero neither has nor could buy already. As long as there are others,
  * no two are about the same, so that there is something to choose.
  */
-const drawCards = (run: Run): FindName[] => {
+export const dealCards = (run: Run): FindName[] => {
   const { has, seller } = run.finds
   const cards: FindName[] = []
   const left = () =>
@@ -116,6 +116,10 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
   run.events.push({ type: "cards", x: run.hero.x, y: run.hero.y })
 }
 
+/** Shows cards that come neither from a bundle nor from the shop. */
+export const openCards = (run: Run, cards: FindName[]) =>
+  open(run, { cards, bundle: null, isShop: false })
+
 export const putBundle = (run: Run, x: number, y: number) => {
   const floor = floorUnder(run.rooms[run.at].grid, x, y)
   if (floor === null) return
@@ -165,10 +169,10 @@ export const stepOffers = (run: Run) => {
   if (!isPressed || run.ending || hero.move !== "free") return
   const bundle = bundleNear(run)
   if (bundle) {
-    open(run, { cards: drawCards(run), bundle, isShop: false })
+    open(run, { cards: dealCards(run), bundle, isShop: false })
   } else if (canBuy(run) && finds.seller) {
     const { seller } = finds
-    if (seller.stock.length === 0) seller.stock = drawCards(run)
+    if (seller.stock.length === 0) seller.stock = dealCards(run)
     // Some of it may have been found elsewhere since.
     seller.stock = seller.stock.filter((name) => !finds.has.includes(name))
     open(run, { cards: [...seller.stock], bundle: null, isShop: true })

@@ -9,7 +9,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Stats, usualDamage } from "@/src/sim/stats"
-import { boxesOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import type { SpellName } from "./index"
 
 /** Something that a spell has put into the room, or around the hero. */
@@ -34,7 +34,11 @@ export type Conjured = Body & {
   count: number
   /** The last swing of the hero that it has taken note of. */
   swing: number
+  /** What health those that it has hit had, in the same order. */
+  healths?: number[]
 }
+
+export type Place = Readonly<{ x: number; y: number }>
 
 /** What a found spell does, for whoever shows it. */
 export type Deed =
@@ -62,16 +66,34 @@ export type Spell = Readonly<{
   cost: number
   /** It can be cast while the hero still reels from a hurt, or uses its knack. */
   isReflex?: boolean
+  /** Whether it has something to do that can't wait for another spell. */
+  isDue?: (run: Run) => boolean
+  /**
+   * Where it would do some good if it were cast now, at the feet of whoever is there.
+   * None says that it is better kept. This is shown, so it changes nothing.
+   */
+  aims: (run: Run) => readonly Place[]
   /** Casts it. Tells whether there was any use in it: otherwise it costs nothing. */
   cast: (run: Run) => boolean
   /** One step of what it has conjured. Tells whether that is still there. */
   step: (run: Run, thing: Conjured) => boolean
+  /** The hero leaves the room, with some of what was conjured still there. */
+  leave?: (run: Run) => void
   /** Looks at what has happened in a step, while the hero could cast it. */
   watch?: (run: Run) => void
 }>
 
 /** A spell in the hero's hands or on a lectern, and what was fought for it. */
-export type HeldSpell = { name: SpellName; effort: number }
+export type HeldSpell = {
+  name: SpellName
+  effort: number
+  /** How often it was cast in this room, if that wears it out. */
+  cracks?: number
+}
+
+/** One of the hero's spells, if it has that. */
+export const heldNamed = ({ spell, pocket }: Run, name: SpellName) =>
+  [spell, pocket].find((held) => held?.name === name)
 
 /*
  * What spells have in common.
@@ -143,6 +165,75 @@ export const isMet = (foe: Foe, box: Box) =>
 
 export const foeById = (run: Run, id: number | null): Foe | undefined =>
   foesHere(run).find((foe) => foe.id === id)
+
+/** From this weight on, nothing is moved by a spell. */
+const TOO_HEAVY = 5
+
+/** Whether a foe stays where it is, whatever a spell does. So do champions. */
+export const isSteady = (foe: Foe) =>
+  kindOf(foe.kind).weight >= TOO_HEAVY || foe.reign !== null
+
+/** Whether no stone is between two places. */
+const isOpen = (
+  grid: Grid,
+  from: Readonly<{ x: number; y: number }>,
+  to: Readonly<{ x: number; y: number }>,
+) => {
+  const [x, y] = [to.x - from.x, to.y - from.y]
+  const count = Math.ceil(Math.hypot(x, y) / (CELL / 2))
+  return Array.from({ length: count }, (_, i) => i / count).every(
+    (part) => !isStoneAt(grid, from.x + x * part, from.y + y * part),
+  )
+}
+
+const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
+
+/** All that can be hit and is seen from a body, the nearest first. */
+export const foesInSight = (
+  run: Run,
+  from: Body,
+  reach: number,
+): readonly Foe[] => {
+  const here = middleOf(from)
+  const awayOf = (foe: Foe) => {
+    const { x, y } = middleOf(foe)
+    return Math.hypot(x - here.x, y - here.y)
+  }
+  const { grid } = run.rooms[run.at]
+  return foesHere(run)
+    .filter(
+      (foe) =>
+        foe.safeSteps === 0 &&
+        awayOf(foe) < reach &&
+        isOpen(grid, here, middleOf(foe)),
+    )
+    .toSorted((a, b) => awayOf(a) - awayOf(b))
+}
+
+/** The nearest foe that the hero looks at, or else the nearest of all. */
+export const targetOf = (run: Run, reach: number): Foe | undefined => {
+  const { hero } = run
+  const seen = foesInSight(run, hero, reach)
+  return seen.find(({ x }) => (x - hero.x) * hero.facing > 0) ?? seen[0]
+}
+
+/** Where these stand. */
+export const placesOf = (bodies: readonly Body[]): readonly Place[] =>
+  bodies.map(({ x, y }) => ({ x, y }))
+
+/** For one that is meant for many: one is only worth it if nothing moves that. */
+export const worthOf = (foes: readonly Foe[]): readonly Place[] =>
+  foes.length > 1 || foes.some(isSteady) ? placesOf(foes) : []
+
+/** For so many steps at least, a foe can do nothing. */
+export const stun = (foe: Foe, steps: number) => {
+  foe.stunSteps = Math.max(foe.stunSteps, steps)
+}
+
+/** It sees stars, and its touch does no harm. */
+export const daze = (foe: Foe, steps: number) => {
+  foe.dazedSteps = Math.max(foe.dazedSteps, steps)
+}
 
 /** Which way something is thrown from here. */
 export const awayFrom = (x: number, other: number): Direction =>
