@@ -44,7 +44,7 @@ const canStand = (
 }
 
 /** Not in the doorway beyond a door, where a part of the room isn't there. */
-const isInRoom = ({ screens }: Room, column: number, row: number) =>
+export const isInRoom = ({ screens }: Room, column: number, row: number) =>
   screens.some((screen) =>
     isSameScreen(screen, screenAt(column * CELL, row * CELL)),
   )

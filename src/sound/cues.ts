@@ -304,6 +304,11 @@ const ladyOf = (run: Run) =>
   run.rooms[run.at].foes.find(({ kind }) => kind === "eiderdowager")
 
 const DUET: readonly FoeName[] = ["huffkin", "treble"]
+/** Whether the bellows has only just begun to pump. */
+const isFirstPump = (run: Run): boolean =>
+  run.rooms[run.at].foes.some(
+    ({ kind, moodSteps }) => kind === "huffkin" && moodSteps <= 1,
+  )
 /** Whether the last of the two that quarrel has just fallen. */
 const isDuetOver = (run: Run): boolean =>
   run.events.some(
@@ -328,7 +333,7 @@ const createRunListener = () => {
     heard.set(key, before + more)
     return before
   }
-  /** How often the bellows has pumped since the two last quarreled. */
+  /** How often the bellows has pumped in a row. */
   let pumped = 0
   /** How far the hero has walked since it last came to stand. */
   let walked = 0
@@ -420,6 +425,7 @@ const createRunListener = () => {
         return { type: "find", side, find, does: "acts", count }
       }
       case "pump":
+        if (isFirstPump(run)) pumped = 0
         pumped += 1
         return { type: "pump", side, nth: pumped - 1 }
       case "honk": {
@@ -625,7 +631,6 @@ const createRunListener = () => {
         isHeldBack = true
         continue
       }
-      if (event.type === "quarrel") pumped = 0
       cues.push(ofEvent(event, run, before))
     }
     if (isDuetOver(run)) cues.push({ type: "inTune", side: 0 })

@@ -1,6 +1,6 @@
 import { glow, tinkle } from "../glass"
 import { pitchOf } from "../scale"
-import { later, noise } from "../synth"
+import { bar, later, noise } from "../synth"
 import type { FurnitureVoice } from "./voice"
 
 /** From the outermost petal to the innermost. */
@@ -8,6 +8,14 @@ const PETALS = ["D4", "A4", "C5", "F5", "A5", "E6"]
 
 export const rose: FurnitureVoice = {
   told: {
+    /** All the gold that was in it. */
+    spills(synth) {
+      for (let i = 0; i < 9; i += 1) {
+        const pitch = pitchOf(["D6", "F6", "A5"][i % 3])
+        const coin = { after: 0.1 + i * 0.055, length: 0.12, loud: 0.09 }
+        bar(synth, { pitch, ...coin })
+      }
+    },
     /** Petal by petal, until it is a chord. */
     opens(synth) {
       PETALS.forEach((note, i) =>

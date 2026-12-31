@@ -143,6 +143,11 @@ export const treble: Partial<FoeVoice> = {
     const oh = { after: 0.01, attack: 0.008, length: 0.1, loud: 0.13 }
     pipe(synth, { from: vary(988, 0.04), to: 830, ...oh })
   },
+  /** A stopped pipe: a dull tap, and she doesn't deign to answer. */
+  clang(synth) {
+    bar(synth, { pitch: 392, length: 0.05, loud: 0.3 })
+    noise(synth, { from: 1500, q: 1.5, length: 0.025, loud: 0.26 })
+  },
   thud(synth) {
     clank(synth, 185, 0.7, 0.5)
     clank(later(synth, 0.09), 277, 0.4, 0.22)
@@ -162,7 +167,9 @@ export const treble: Partial<FoeVoice> = {
   },
 }
 
-const note = (nth: number) => SCALE[nth % SCALE.length]
+/** Her scale comes twice, and the second time without its last note. */
+const note = (nth: number) =>
+  SCALE[(nth % (2 * SCALE.length - 1)) % SCALE.length]
 
 /** The whole scale at once, one note after the other as they appear. */
 export const hangScale = (synth: Synth) =>

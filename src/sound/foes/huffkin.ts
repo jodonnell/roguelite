@@ -161,6 +161,11 @@ export const huffkin: Partial<FoeVoice> = {
     noise(synth, { from: vary(1100, 0.1), to: 500, q: 2, ...huff })
     bar(synth, { pitch: vary(233, 0.05), length: 0.06, loud: 0.13 })
   },
+  /** He is shut tight: a drum of leather, and nothing gets in. */
+  clang(synth) {
+    tone(synth, { from: 165, to: 104, length: 0.09, loud: 0.36 })
+    noise(synth, { filter: "lowpass", from: 750, length: 0.05, loud: 0.3 })
+  },
   thud(synth, attack) {
     tone(synth, { from: 112, to: 45, length: 0.24, loud: 0.5 })
     noise(synth, {

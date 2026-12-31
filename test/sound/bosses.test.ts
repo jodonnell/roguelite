@@ -89,7 +89,7 @@ describe("Huffkin and Dame Treble", () => {
     for (let i = 0; i < 2; i += 1) {
       strike(him, "chord")
       strike(her, "chord")
-      hear(400, () => him.attack === "quarrel")
+      hear(400, () => him.mood === "rest")
     }
     const pumps = only(cues, "pump").map(({ nth }) => nth)
     expect(pumps).toEqual([0, 1, 2, 0, 1, 2])
@@ -97,8 +97,9 @@ describe("Huffkin and Dame Treble", () => {
 
   it("are both heard to quarrel, until they are done", () => {
     const { him, her, hear, cues } = atThem()
-    strike(him, "chord")
-    strike(her, "chord")
+    him.x = her.x - 300
+    him.facing = 1
+    strike(him, "barge")
     hear(400, () => him.attack === "quarrel")
     const grumbling = only(cues, "foeRest").map(({ foe }) => foe)
     expect(new Set(grumbling)).toEqual(new Set(["huffkin", "treble"]))
@@ -130,11 +131,13 @@ describe("Huffkin and Dame Treble", () => {
   it("are in tune only when both are gone", () => {
     const { run, him, her, hear, listen, cues } = atThem()
     hear(200)
+    him.mood = "rest"
     hurtFoe(run, him, 1e5, 1)
     listen()
     hear(200)
     expect(only(cues, "foeFell").length).toBe(1)
     expect(only(cues, "inTune")).toEqual([])
+    her.mood = "rest"
     hurtFoe(run, her, 1e5, 1)
     listen()
     expect(only(cues, "inTune").length).toBe(1)

@@ -19,13 +19,21 @@ const STARTLED_STEPS = 18
 const names = Object.keys(pairs) as PairName[]
 const pairOf = (name: PairName): Pair => pairs[name]
 
-const isAtEase = ({ mood, moodSteps, stunSteps, reign, bond, purse }: Foe) =>
-  mood === "idle" &&
-  moodSteps > EASE_STEPS &&
-  stunSteps === 0 &&
-  purse === 0 &&
-  !reign &&
-  !bond
+/** A blow, a fling or a frame keeps it from doing its part. */
+const isStopped = ({ stunSteps, heldSteps }: Foe) =>
+  stunSteps > 0 || heldSteps > 0
+
+const isAtEase = (foe: Foe) => {
+  const { mood, moodSteps, reign, bond, purse } = foe
+  return (
+    mood === "idle" &&
+    moodSteps > EASE_STEPS &&
+    !isStopped(foe) &&
+    purse === 0 &&
+    !reign &&
+    !bond
+  )
+}
 
 /** Two of the foes here that can do something together now, by chance. */
 const form = (run: Run) => {
@@ -81,7 +89,7 @@ export const stepPairs = (run: Run) => {
   const name = (lead ?? mate)?.bond?.pair
   if (!name) return
   const pair = pairOf(name)
-  if (!lead?.bond || !mate || lead.stunSteps > 0 || mate.stunSteps > 0) {
+  if (!lead?.bond || !mate || isStopped(lead) || isStopped(mate)) {
     part(run, bound)
     // Both are startled by a blow that hits one.
     for (const foe of bound)
