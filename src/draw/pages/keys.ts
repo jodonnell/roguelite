@@ -15,8 +15,6 @@ const DEEDS = {
   drop: ["down", "+", "jump"],
   dash: ["dash"],
   spell: ["spell"],
-  /** Leaves out what is still between an heir and the castle. */
-  straight: ["spell"],
   conjure: ["conjure"],
   take: ["up"],
   confirm: ["confirm"],

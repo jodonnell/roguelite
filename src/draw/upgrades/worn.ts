@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "../between"
+import { seenOf } from "../gear/seen"
 import { INK, type Spots } from "../look"
 
 type WornView = Readonly<{
@@ -29,6 +30,8 @@ const GLINT_STEPS = 16
 const STEAM_HIGH = 62
 const WISPS = 3
 const SQUARE = 26
+/** What is there at all times, and so only if it is among the finest. */
+const HANGS: readonly string[] = ["deepPurse", "nimbleWrists"]
 
 /** What the family bought, where it is seen on the hero, and on foes. */
 export const createWornView = (): WornView => {
@@ -118,23 +121,22 @@ export const createWornView = (): WornView => {
       .stroke({ color: "#ffd45a", width: 4, cap: "round" })
   }
 
-  /** What is kept of the honey runs down over the head, and drips. */
-  const honeyThimble: Wears = ({ run, now, spots: { crown } }) => {
+  /** What is kept of the honey runs down from the weapon: the head stays free. */
+  const honeyThimble: Wears = ({ run, now, spots: { hand, tip } }) => {
     const { honey } = run.hero
     if (honey === 0) return
     const full = honey / Math.max(1, run.stats.honeyKept)
-    const cos = Math.cos(crown.turn)
-    const sin = Math.sin(crown.turn)
-    for (const [i, long] of [16, 28, 20, 34, 14].entries()) {
-      const aside = (i - 2) * 9
+    for (const [i, long] of [13, 24, 16, 20].entries()) {
+      const along = 0.08 + i * 0.13
+      // Side by side, also when it points straight up
+      const x = hand.x + (tip.x - hand.x) * along + (i - 1.5) * 5
+      const y = hand.y + (tip.y - hand.y) * along * 0.6
       const down = long * (0.35 + 0.65 * full) + Math.sin(now * 0.06 + i) * 2
-      const x = crown.x + aside * cos
-      const y = crown.y + aside * sin + Math.abs(i - 2) * 3
       over
         .moveTo(x, y)
-        .lineTo(x - sin * down, y + cos * down)
-        .stroke({ color: HONEY, width: 9, cap: "round" })
-      over.circle(x - 1, y + 4, 2).fill(HONEY_LIGHT)
+        .lineTo(x, y + down)
+        .stroke({ color: HONEY, width: 7, cap: "round" })
+      over.circle(x - 1, y + 3, 1.8).fill(HONEY_LIGHT)
     }
   }
 
@@ -204,7 +206,9 @@ export const createWornView = (): WornView => {
       drawSticky(run, alpha, now)
       if (run.ending) return
       const { x, y } = placeOf(run.hero, alpha)
+      const seen: ReadonlySet<string> = seenOf(run.gear.worn, run.levels)
       for (const [name, wear] of Object.entries(wears)) {
+        if (HANGS.includes(name) && !seen.has(name)) continue
         const level = run.levels[name as keyof typeof wears] ?? 0
         if (level > 0) wear({ run, x, y, now, spots }, level)
       }

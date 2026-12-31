@@ -1,4 +1,5 @@
 import type { Game, Screen } from "@/src/session/game"
+import { isRecord } from "@/src/session/record"
 import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
@@ -116,6 +117,8 @@ export type Cue = Readonly<
     | { type: "won" }
     /** Light runs from the last room through the castle. See `homeward.ts`. */
     | { type: "castleLit"; left: number; part: number; lit: number }
+    /** The hero has more gold than anybody of the family ever brought home. */
+    | { type: "record" }
     /** On the pages between runs. */
     /** The title is left. */
     | { type: "begun" }
@@ -515,6 +518,16 @@ const LIGHT: readonly Maker[] = ["light"]
 export const createListener = (first: Game) => {
   const listenToRun = createRunListener()
   let before = lookAt(first.screen, first.legacy)
+  /** The run whose gold is listened to, and whether it was a record already. */
+  let richest: { run: Run; wasMost: boolean } | null = null
+
+  const ofRecord = (run: Run, { family }: Game["legacy"]): Cue[] => {
+    const isMost = isRecord(run.gold, family)
+    const isNew = isMost && richest?.run === run && !richest.wasMost
+    const wasMost = richest?.run === run && richest.wasMost
+    richest = { run, wasMost: isMost || wasMost }
+    return isNew && !run.ending ? [{ type: "record", side: 0 }] : []
+  }
 
   const ofPages = (now: typeof before): Cue[] => {
     const side = 0
@@ -576,6 +589,7 @@ export const createListener = (first: Game) => {
     before = now
     // While it is paused, the events of its last step are still there.
     if (screen.name !== "run" || screen.isPaused) return cues
-    return [...cues, ...listenToRun(screen.run)]
+    const ofGold = ofRecord(screen.run, legacy)
+    return [...cues, ...listenToRun(screen.run), ...ofGold]
   }
 }
