@@ -1,6 +1,16 @@
+import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+
+/** One who went before: the heir that it was, and how it did. */
+type Ancestor = Heir &
+  Readonly<{
+    gold: number
+    /** How many rooms it has seen. */
+    rooms: number
+    hasWon: boolean
+  }>
 
 /** What is handed down from one heir to the next. */
 export type Legacy = {
@@ -9,6 +19,8 @@ export type Legacy = {
   levels: Levels
   /** How many times the boss was beaten. */
   bosses: number
+  /** All heirs whose runs are over, the first of them first. */
+  family: Ancestor[]
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -16,6 +28,7 @@ export const createLegacy = (seed: number): Legacy => ({
   gold: 0,
   levels: {},
   bosses: 0,
+  family: [],
 })
 
 /** The price of the next level, or null if there is none. */
@@ -38,9 +51,12 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
 }
 
 /** Hands down what an heir has gained, at the end of its run. */
-export const endRun = (legacy: Legacy, { gold, ending }: Run) => {
+export const endRun = (legacy: Legacy, { heir, gold, ending, rooms }: Run) => {
+  const hasWon = ending === "won"
   legacy.gold += gold
-  if (ending === "won") legacy.bosses += 1
+  if (hasWon) legacy.bosses += 1
+  const seen = rooms.filter(({ isVisited }) => isVisited).length
+  legacy.family.push({ ...heir, gold, rooms: seen, hasWon })
 }
 
 /** A castle never has more color than this at the start: some is always lost. */

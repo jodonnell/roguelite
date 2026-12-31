@@ -8,7 +8,6 @@ import {
   Texture,
 } from "pixi.js"
 import { mix } from "../between"
-import { canBend } from "./part"
 
 /*
  * Light around what glows: spots of it, pools of it on the floor, and trails of
@@ -137,8 +136,7 @@ export const createTrail = (color: string, width: number): Trail => {
       view.alpha = mix(view.alpha, Math.min(1, long / SEEN_FROM) ** 2, 0.3)
     },
     draw({ x, y }) {
-      // Without a graphics card there is nothing that can bend.
-      if (view.children.length === 0 && canBend()) {
+      if (view.children.length === 0) {
         const rope = new MeshRope({
           texture,
           points: points as ConstructorParameters<typeof MeshRope>[0]["points"],

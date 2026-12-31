@@ -1,0 +1,98 @@
+import { Container } from "pixi.js"
+import { type HeroName, heroes } from "@/src/sim/heroes"
+import { mix } from "@/src/draw/between"
+import { drawHero } from "@/src/draw/hero"
+import { STAGE_WIDTH } from "@/src/draw/size"
+import { words } from "@/src/draw/words"
+import { createHints } from "./keys"
+import type { Hands, Page } from "./page"
+import { createSurface } from "./surface"
+import { createTurner } from "./turner"
+
+const MIDDLE = STAGE_WIDTH / 2
+const SUN = { x: MIDDLE, y: 660 }
+/** Where each of the family stands, on both sides of the way up. */
+const PLACES = [
+  { x: 1190, y: 948 },
+  { x: 742, y: 942 },
+  { x: 1352, y: 934 },
+  { x: 584, y: 930 },
+  { x: 1500, y: 922 },
+]
+
+/** How long the sun takes to rise over all of the window, in seconds. */
+const DAWN = 5.5
+
+const smooth = (from: number, to: number, value: number) => {
+  const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
+  return part * part * (3 - 2 * part)
+}
+/** From the color of the night to its own. */
+const tintAt = (light: number) =>
+  (Math.round(mix(28, 255, light)) << 16) |
+  (Math.round(mix(28, 255, light)) << 8) |
+  Math.round(mix(66, 255, light))
+
+/** The first page: a window that comes alight, and a place for a name. */
+export const createTitlePage = (hands: Hands): Page => {
+  const surface = createSurface("title")
+  const family = new Container()
+  const names = Object.keys(heroes) as HeroName[]
+  names.slice(0, PLACES.length).forEach((name, i) => {
+    const hero = drawHero(name)
+    const { x, y } = PLACES[i]
+    hero.position.set(x, y)
+    // All look to the castle.
+    hero.scale.set(x < MIDDLE ? 1 : -1, 1)
+    family.addChild(hero)
+  })
+  const name = words("Game Name", MIDDLE, 178, {
+    size: 160,
+    color: "#ffe9b0",
+    hasEdge: true,
+  })
+  name.style.stroke = { color: "#1b1533", width: 22, join: "round" }
+  const hints = createHints(MIDDLE, 990, 34)
+  const text = new Container({ children: [name, hints.view] })
+  const view = new Container({
+    children: [surface.view, createTurner(hands), family, text],
+  })
+  let time = 0
+  let isRising = false
+
+  return {
+    view,
+    setPlate: surface.setPlate,
+    enter() {},
+    draw(_, { seconds, shown }) {
+      const glow = surface.glow()
+      if (glow) time += seconds
+      if (glow && !isRising) {
+        isRising = true
+        glow.turn("wall", 0.3)
+        glow.turn("sky", 1, { from: SUN, speed: 1000 / DAWN, flash: 0.25 })
+        glow.turn("castle", 1, { from: SUN, speed: 700 / DAWN })
+        glow.turn("land", 1, {
+          from: { x: MIDDLE, y: 780 },
+          speed: 760 / DAWN,
+        })
+      }
+      const day = smooth(DAWN * 0.25, DAWN, time)
+      family.tint = tintAt(day)
+      family.alpha = shown * smooth(0, 0.8, time)
+      text.alpha = shown
+      name.alpha = smooth(0.5, 2, time)
+      name.y = mix(196, 178, smooth(0.5, 2.4, time))
+      hints.draw([["confirm", "Begin"]], hands.device())
+      hints.view.alpha = 0.92 + 0.08 * Math.sin(time * 2.6)
+      surface.draw(seconds, shown, [
+        {
+          ...SUN,
+          reach: 900,
+          color: [1, 0.8, 0.45],
+          strength: 0.5 * day,
+        },
+      ])
+    },
+  }
+}

@@ -5,7 +5,6 @@ import {
   type PointData,
   Rectangle,
   type Renderer,
-  RendererType,
   Sprite,
   Texture,
 } from "pixi.js"
@@ -31,10 +30,6 @@ type Textures = Readonly<{
 
 /** Where the pictures go, so that they are there before they are shown. */
 let renderer: Renderer | null = null
-
-/** Without a graphics card nothing can bend, and trying to blanks everything. */
-export const canBend = () =>
-  renderer !== null && renderer.type !== RendererType.CANVAS
 
 function* makeTextures(glass: Glass): Pieces<Textures> {
   const { width, height, left, top, normal, flash, runs } =
@@ -99,7 +94,7 @@ export type Part = Readonly<{
 /** Its glass is shown by itself as soon as it is painted. */
 const createGlassView = (
   glass: Glass,
-  show: (textures: Textures) => Sprite | MeshRope | null,
+  show: (textures: Textures) => Sprite | MeshRope,
 ): Part => {
   const view = new Container()
   let lights: Sprite[] = []
@@ -108,7 +103,6 @@ const createGlassView = (
   preloader.want(glass, (textures) => {
     if (view.destroyed) return
     const picture = show(textures)
-    if (!picture) return
     turnTo = (isFlashing) => {
       picture.texture = isFlashing ? textures.flash : textures.normal
     }
@@ -154,20 +148,19 @@ export const createPart = (glass: Glass): Part => {
 
 /**
  * Glass that bends along points, as a cape or a tail does. Its shapes lie along
- * the x axis, and the first point is at their left end. It is left out where
- * nothing can bend.
+ * the x axis, and the first point is at their left end.
  */
 export const createRibbon = (
   glass: Glass,
   points: PointData[],
 ): Part & Readonly<{ length: number }> => ({
   length: sizeOf(glass).width,
-  ...createGlassView(glass, ({ normal }) =>
-    canBend()
-      ? new MeshRope({
-          texture: normal,
-          points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
-        })
-      : null,
+  ...createGlassView(
+    glass,
+    ({ normal }) =>
+      new MeshRope({
+        texture: normal,
+        points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
+      }),
   ),
 })
