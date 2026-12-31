@@ -49,12 +49,16 @@ It works with every weapon that can be found; a test plays it with each.
 
 ## Balance
 
-Whole runs by the "decent" bot, with 1800 gold of upgrades, 20 to 32 each. It sees the thefts, but aims its throws only roughly.
+Whole runs by the "decent" bot, with 1800 gold of upgrades and with all five knacks joined: 40 runs each for the magpie and the
+foxglove, 24 for the others. It sees the thefts, but aims its throws only roughly. It ducks into the bell, and uses no other knack.
 
-| hero     | won | reaches the boss | with health left | boss health left at the end |
-| -------- | --- | ---------------- | ---------------- | --------------------------- |
-| magpie   | 34% | 91%              | 72%              | 37%                         |
-| foxglove | 45% | 100%             | 83%              | 32%                         |
+| hero        | won | reaches the boss | with health left | boss health left at the end |
+| ----------- | --- | ---------------- | ---------------- | --------------------------- |
+| **magpie**  | 35% | 98%              | 80%              | 38%                         |
+| foxglove    | 23% | 63%              | 63%              | 46%                         |
+| bellguard   | 42% | 100%             | 82%              | 32%                         |
+| grandmother | 42% | 96%              | 85%              | 25%                         |
+| miller      | 67% | 100%             | 86%              | 8%                          |
 
 Before the pair of the organ loft was there, on the tollcrab alone, the magpie reached the boss in 91% of 44 runs with the knack
 and in 79% of 28 without it, though its clapper hit a little harder then than it does now. So few runs only show large differences.
@@ -62,7 +66,7 @@ and in 79% of 28 without it, though its clapper hit a little harder then than it
 ## The weakest things
 
 - **The tollcrab** is still hard for it: many small hits, and a bot that doesn't use the opening after a theft well.
-- **The candleback** hurts it nearly twice as much as it hurts the foxglove. The bot runs into it; I don't know whether a person does.
+- **The candleback** hurts it nearly twice as much as it hurt the foxglove, before the join. The bot runs into it; I don't know whether a person does.
 - **One key for four things** can go wrong: one wants to throw, and robs whoever is near instead.
 - **The moon is the strongest** in a full room, and rare. The stamp is the dullest.
 - **The magpie's red scarf** was there before. Red should mean danger only, so whoever does its looks may want another color.
@@ -104,9 +108,22 @@ All of it is told by "knack" events, and has only plain sounds. What each should
 - `src/sim/foes/moonbob.ts`: it settles where it was drawn to.
 - `src/draw/foes/figure.ts` and each foe: `trick` names the parts that are gone when it is robbed. **A new foe needs a `trick` there and a
   line in `POCKETS`** in `src/sim/trinkets/index.ts`. Without them it has brass, or a bell if it is a boss.
-- `src/draw/hero.ts`, `view.ts`, `knacks/look.ts`: a layer `under` for what a knack lays on the floor, behind the foes.
 - `test/bot/`: the bot steals and throws, in `magpie.ts`. `test/tester/watch.ts` knows of the stamp's gold.
-- **From claude/knack-bellguard:** the frame of the knacks, and later `figure.ts`, `hits.ts`, `thrown.ts` and the way conflicts with the weapons were
-  solved. Both branches should merge without much trouble. The key of a knack on the screen is only on that branch.
-- **For that branch:** who stops Huffkin in the middle of what he does together with Dame Treble leaves her waiting, sometimes for good. `interrupt`
-  in `src/sim/trinkets/startle.ts` stops both. The bellguard's stun may need that too; I didn't check.
+- `src/sim/loot.ts`: gold that falls out of a door in the floor hops back up. It was lost before, in `main` too.
+- `test/sim/finds/`: the hero there is the foxglove now. A stunned foe can't hurt the bellguard, and those foes are stunned.
+
+## Joined with the other knacks
+
+`claude/knack-miller`, up to 353b91b, is merged into this branch, so **all five knacks are here**, with the finds, the sparks and the
+weapons of `main`. Their frame is kept: my layer `under` is their `far`, and all tests pass, the duo's with each hero too.
+
+- `src/draw/glass/rings.ts` stays, as three knacks use it. `main` had dropped it for its sparks. The knacks could move to those.
+- `test/sim/knack.test.ts` puts its probe in the place of the bellguard's knack, as test files share a process now.
+- Whoever stops Huffkin in the middle of what he does together with Dame Treble can leave her waiting. `interrupt` in
+  `src/sim/trinkets/startle.ts` stops both. The bellguard's stun sets only the mood of the one; I didn't try whether that goes wrong.
+
+## Tests
+
+`npm run check` and all 10 browser tests pass here. The browser tests need the path of Chromium in a cloud VM, which I gave in a file
+that isn't committed. At GitHub, "a long fight doesn't fill the memory" ran out of its 30 seconds once, after the join. Here it takes
+as long as in `main`, 11 to 16 seconds with four at once, so I take it for a slow machine.
