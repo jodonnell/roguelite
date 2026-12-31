@@ -15,7 +15,7 @@ the choice of an heir, and `quirks.mp4` shows six pieces of fights, played by a 
 | Own Weather            | a cloud puts out fires, and strikes back with a bolt   | less health                             |
 | Mighty Sneeze          | blows foes away, more gold                             | comes when it likes, after two warnings |
 | Gifted Napper          | heals when it stands still, so much per room           | takes a moment to wake up               |
-| Magnetic               | coins fly to it, some out of the walls                 | shots do, too                           |
+| Magnetic               | coins fly to it, some out of the walls                 | what small foes throw does, too         |
 | Green Fingers          | flowers grow where foes fall, and heal                 | hits less hard                          |
 | Great-Aunt Comes Along | helps it up once, and comments on everything           | takes a fifth of the gold               |
 | Fond of Hats           | a hat of each foe, stacked: the taller, the more gold  | all fall off when hit                   |
@@ -37,7 +37,8 @@ hero's description on the card once the family has played that hero.
 - **Balance:** the bot at "decent" played 416 runs with upgrades for 900 gold, about 19 for each quirk. Most brought 530 to 850
   gold. The great-aunt is the poorest and wins the most (17%), hats are the richest. With so few runs, small differences mean nothing.
   Clockwork and Exaggerates were weak and got a little more after that: **this was not measured again.** Nor was any quirk
-  measured with found weapons.
+  measured with found weapons or with finds.
+- **The tester's runs**, which now know what quirks give, find nothing wrong with them, found weapons and finds included.
 - **How heroes feel is held fast:** no quirk changes speed, reach or the times of a swing in the stats, and with all but the
   clockwork the first steps, a jump and a blow are the same to the pixel. The numbers of the approved weapons are untouched.
 
@@ -46,6 +47,7 @@ hero's description on the card once the family has played that hero.
 - A bad side is always paid for with gold, health or a trick, and never with a worse jump: jumps decide whether a room can be passed.
 - What quirks do to foes (goose, shadow, cloud) is weak, and doesn't break off an attack. The fight stays the hero's.
 - The audience sits below the floor, and nobody sits before a way down.
+- A magnetic heir pulls only at what small foes throw. A boss leaves a way between its shots, and that stays open.
 - The clockwork does change how fast a hero runs. It is the one exception, and it is only ever faster than plain.
 
 ## Weak
@@ -70,7 +72,8 @@ hero's description on the card once the family has played that hero.
   (`react`), and a factor for blows and for running, which is 1 without a quirk. `forceOf` is taken out of `swingDamage`.
 - `heirs.ts`, `legacy.ts`: `second` and `tale` of an heir.
 - `figure.ts`, `look.ts`, `moves.ts`, `hero.ts`, `view.ts`: the poses of quirks, and where the top of the head and the back are.
-- `effects.ts`: words in place of numbers for Exaggerates. `flying.ts`: a type.
+- `effects.ts`: words in place of numbers for Exaggerates. `flying.ts`, `sparks.ts`: a type.
+- `run.ts` again: a card can be chosen while the hero is busy bowing. Without that the run stood still for good.
 - `pages/`: both quirks and the tale on the cards, the upgrades, the bookmark and the last page.
 - `own.test.ts`: its heir has a quirk that does nothing, as the one it drew before by chance now changes blows.
 - `tester/watch.ts`: knows which quirks bring gold and health of their own.
