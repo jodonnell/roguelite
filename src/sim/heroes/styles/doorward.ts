@@ -16,7 +16,7 @@ export const doorward: Style = {
         // A press that comes too soon waits for a moment, as it does for a swing.
         if (door.slam || hero.attackWait === 0) return
         hero.attackWait = 0
-        door.slam = { steps: 0, struck: [] }
+        door.slam = { steps: 0, struck: [], spins: 0 }
         const { x, y } = door
         const what = { type: "knack", hero: "doorward", what: "creak" } as const
         events.push({ ...what, force: 0, x, y })

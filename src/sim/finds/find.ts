@@ -22,8 +22,10 @@ export type Find = Readonly<{
   more?: string
   /** The direction that it takes a run into, together with others. */
   theme: Theme
-  /** The only hero whom it is offered to, if it changes a knack. */
+  /** Only this hero is offered it, as it changes what its knack does. */
   hero?: HeroName
+  /** Whoever has it is offered no other of this kind. */
+  isSole?: boolean
   /** Does something once, when it is found. */
   found?: (run: Run) => void
   /** Does something when this happens. `isOwn` says that no find did it. */
