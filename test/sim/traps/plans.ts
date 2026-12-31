@@ -1,0 +1,56 @@
+import type { TrapName } from "@/src/sim/traps"
+import type { TrapPlan } from "@/src/sim/traps/trap"
+import { FLOOR } from "./stage"
+
+/** One of each trap, as it may be in a hall. */
+export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
+  snapfolio: {
+    kind: "snapfolio",
+    column: 12,
+    row: FLOOR - 2,
+    columns: 4,
+    rows: 2,
+  },
+  toaster: { kind: "toaster", column: 12, row: FLOOR - 5, columns: 3, rows: 5 },
+  overboil: {
+    kind: "overboil",
+    column: 8,
+    row: FLOOR - 5,
+    columns: 12,
+    rows: 5,
+    far: [25, 9],
+  },
+  quarterhand: {
+    kind: "quarterhand",
+    column: 10,
+    row: FLOOR - 12,
+    columns: 12,
+    rows: 12,
+  },
+  tomes: { kind: "tomes", column: 6, row: FLOOR - 3, columns: 20, rows: 3 },
+  proofreader: {
+    kind: "proofreader",
+    column: 4,
+    row: FLOOR - 13,
+    columns: 24,
+    rows: 13,
+  },
+  choir: { kind: "choir", column: 4, row: FLOOR - 9, columns: 24, rows: 9 },
+  rug: {
+    kind: "rug",
+    column: 5,
+    row: FLOOR - 2,
+    columns: 22,
+    rows: 2,
+    far: [25, 15],
+  },
+  lens: { kind: "lens", column: 6, row: FLOOR - 9, columns: 20, rows: 9 },
+  tolledfloor: {
+    kind: "tolledfloor",
+    column: 7,
+    row: FLOOR - 4,
+    columns: 18,
+    rows: 4,
+    far: [16, 7],
+  },
+}

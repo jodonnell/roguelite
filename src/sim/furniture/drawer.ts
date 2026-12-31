@@ -50,13 +50,29 @@ const ledges: FurnitureKind["ledges"] = (piece) => {
 const boxes: FurnitureKind["boxes"] = (piece) =>
   isOut(piece) ? [] : [boxOfDrawer(piece)]
 
+/** Its knob. */
+const asks: FurnitureKind["asks"] = (piece) => {
+  if (isOut(piece)) return []
+  const { x, y } = piece
+  const [middle, half] = [y + DRAWER_HEIGHT / 2, CELL / 3]
+  return [
+    {
+      left: x - half,
+      right: x + half,
+      top: middle - half,
+      bottom: middle + half,
+    },
+  ]
+}
+
 /** A drawer of a great desk. A blow has it slide out, and then it can be stood on. */
-export const drawer: FurnitureKind = { ledges, boxes, struck: pull }
+export const drawer: FurnitureKind = { ledges, boxes, asks, struck: pull }
 
 /** One that sticks. It takes some blows, and has gold in it. */
 export const stuckDrawer: FurnitureKind = {
   ledges,
   boxes,
+  asks,
   struck(piece, run) {
     // Once it has been out, it goes as easily as the others.
     if (piece.state === "" && piece.hits < STUCK_HITS) {

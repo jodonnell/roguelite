@@ -101,6 +101,7 @@ export const suds: FurnitureLook = {
       view: new Container({
         children: [parts.water, jet, parts.foam, parts.tap, parts.handle],
       }),
+      trembling: [parts.tap, parts.handle],
       step() {
         time += 1
         const isOpen = piece.state === "rises"

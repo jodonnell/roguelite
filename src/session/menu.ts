@@ -15,6 +15,7 @@ import {
 } from "./comfort"
 import type { FullScreen } from "./fullScreen"
 import type { Screen } from "./game"
+import type { Quit } from "./quit"
 import type { Volume, VolumeRow } from "./volume"
 
 /*
@@ -55,12 +56,17 @@ export type Note =
   | { type: "screenRefused" }
 
 type Page = "options" | "bindings"
-export type TitleChoice = "begin" | "options"
+const TITLE_CHOICES = ["begin", "options", "quit"] as const
+export type TitleChoice = (typeof TITLE_CHOICES)[number]
+/** In a run it is asked first. A browser may refuse to close the game. */
+type Quitting = "asked" | "refused"
 
 export type Menu = Readonly<{
   /** Which of its pages is shown, if one is. */
   readonly page: Page | null
   readonly title: TitleChoice
+  /** How far it has come with quitting, if that was wanted just now. */
+  readonly quitting: Quitting | null
   readonly option: OptionRow
   readonly binding: Readonly<{ row: BindingRow; column: number }>
   /** It waits for the key that is to be set. */
@@ -85,6 +91,7 @@ type MenuOptions = Readonly<{
   comfort: Comfort
   bindings: Bindings
   fullScreen: FullScreen
+  quit: Quit
   setListener: (hear: ((code: string) => void) | null) => void
   /** Lets it be felt how strong the rumble is. */
   showRumble: () => void
@@ -96,6 +103,8 @@ const REPEAT_AFTER = 24
 const REPEAT_EVERY = 6
 /** After this long without a key, it stops waiting for one. */
 const LISTENING_STEPS = 600
+/** So long it waits for a second yes to quitting. */
+const ASKING_STEPS = 300
 
 /** Whatever these do in the game, they lead away from a key that is to be set. */
 const LEAVING = ["Escape", "Pad9"]
@@ -117,11 +126,13 @@ export const createMenu = ({
   comfort,
   bindings,
   fullScreen,
+  quit,
   setListener,
   showRumble,
 }: MenuOptions): Menu => {
   let page: Page | null = null
   let title: TitleChoice = "begin"
+  let quitting: Quitting | null = null
   let option: OptionRow = "all"
   let binding: Menu["binding"] = { row: ACTIONS[0], column: 0 }
   let listening: number | null = null
@@ -243,6 +254,12 @@ export const createMenu = ({
     touch()
   }
 
+  const leave = () =>
+    quit(() => {
+      quitting = "refused"
+      touch()
+    })
+
   type Pressed = (...any: readonly (keyof Buttons)[]) => boolean
 
   const stepPage = (isPressed: Pressed, isGoing: Pressed) => {
@@ -270,11 +287,26 @@ export const createMenu = ({
   const stepBelow = (isPressed: Pressed, screen: Screen): Buttons | null => {
     const isTitle = screen.name === "title"
     const isPaused = screen.name === "run" && screen.isPaused
-    if (isTitle && isPressed("up", "down")) {
-      title = title === "begin" ? "options" : "begin"
+    const wasAsked = quitting === "asked" && sinceChange <= ASKING_STEPS
+    if (isPressed(...names) || (quitting === "asked" && !wasAsked)) {
+      quitting = null
+    }
+    const down = Number(isPressed("down")) - Number(isPressed("up"))
+    if (isTitle && down) {
+      title = next(TITLE_CHOICES, title, down)
       touch()
     }
     const isConfirmed = isPressed("confirm", "jump", "attack")
+    if (isPaused && isPressed("clear")) {
+      if (wasAsked) leave()
+      else quitting = "asked"
+      touch()
+      return NO_BUTTONS
+    }
+    if (isTitle && title === "quit" && isConfirmed) {
+      leave()
+      return NO_BUTTONS
+    }
     const isOpening = isTitle ? title === "options" : isPaused
     if (isConfirmed && isOpening) {
       show("options")
@@ -291,6 +323,9 @@ export const createMenu = ({
     },
     get title() {
       return title
+    },
+    get quitting() {
+      return quitting
     },
     get option() {
       return option
