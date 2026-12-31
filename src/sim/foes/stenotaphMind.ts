@@ -68,7 +68,7 @@ export const floorUnder = (grid: Grid, x: number, from: number): number => {
 /** One word rings in him for so long before the next one can. */
 const DEAF_STEPS = 9
 /** How long he rocks, and how much longer if he was caught in the middle of something. */
-export const ROCK_STEPS = 48
+const ROCK_STEPS = 48
 const LONGER = 18
 /** How much more it takes from him then. */
 const MID_WORD = 1.5

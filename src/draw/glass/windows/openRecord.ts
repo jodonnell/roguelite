@@ -4,7 +4,7 @@ import { ellipse, limb } from "../shapes"
 import type { Picture } from "./picture"
 
 /** The pages, from the fold in the middle, over the sill. */
-export const PAGE = { wide: 340, top: -500, bottom: -76 } as const
+const PAGE = { wide: 340, top: -500, bottom: -76 } as const
 
 /** The lamp over the book shines even while he writes, from the middle of the window. */
 export const LAMPLIGHT = [
@@ -17,7 +17,7 @@ export const LAMPLIGHT = [
 const SPRING = -370
 const ROUND = 376
 /** One for each of those who came to fight here, over the book: they are all in it. */
-export const NICHES = Array.from({ length: 9 }, (_, i) => {
+const NICHES = Array.from({ length: 9 }, (_, i) => {
   const turn = Math.PI * (1.09 + (0.82 * i) / 8)
   return {
     x: Math.cos(turn) * ROUND,
