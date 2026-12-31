@@ -1,5 +1,6 @@
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { flyHome, hasClearWay } from "./clearWay"
 import {
   type Foe,
   type FoeKind,
@@ -112,8 +113,8 @@ export const dandelord: FoeKind = {
       case "idle": {
         foe.attack = ""
         const bob = Math.sin(foe.moodSteps / 17) * 24
-        if (way.distance > NOTICES) {
-          flyBy(foe, 0, bob, DRIFT_SPEED, ACCELERATION)
+        if (way.distance > NOTICES || !hasClearWay(foe, run)) {
+          flyHome(foe, bob, DRIFT_SPEED, ACCELERATION)
           break
         }
         turnToHero(foe, run)

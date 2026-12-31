@@ -46,6 +46,16 @@ describe("the eavesdropper", () => {
     expect(gossipOf(run).y).toBeLessThan(hero.y)
   })
 
+  it("comes down for a hero that is far below", () => {
+    const rows = ROOM.trim().split("\n")
+    const more = Array.from({ length: 8 }, () => rows[1])
+    const run = runIn(
+      [...rows.slice(0, 5), ...more, ...rows.slice(5)].join("\n"),
+    )
+    playUntil(run, () => gossipOf(run).mood === "windup")
+    expect(gossipOf(run).y).toBeGreaterThan(run.hero.y - run.hero.height - CELL)
+  })
+
   it("shouts at the hero, and nothing comes back if that hits", () => {
     const run = shouting()
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)

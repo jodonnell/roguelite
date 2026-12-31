@@ -1,5 +1,6 @@
 import { launch, type Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { flyHome, hasClearWay } from "./clearWay"
 import {
   type Foe,
   type FoeKind,
@@ -43,8 +44,8 @@ const chickOf = (foe: Foe, { shots }: Run): Shot | undefined =>
 const hover = (foe: Foe, run: Run) => {
   const way = wayToHero(foe, run)
   const bob = Math.sin(foe.moodSteps / 15) * 26
-  if (way.distance > NOTICES) {
-    flyBy(foe, 0, bob, HOVER_SPEED, ACCELERATION)
+  if (way.distance > NOTICES || !hasClearWay(foe, run)) {
+    flyHome(foe, bob, HOVER_SPEED, ACCELERATION)
     return
   }
   turnToHero(foe, run)
@@ -140,7 +141,8 @@ export const battledore: FoeKind = {
         } else if (
           !isBusy &&
           foe.moodSteps > IDLE_STEPS &&
-          wayToHero(foe, run).distance < SERVES_FROM
+          wayToHero(foe, run).distance < SERVES_FROM &&
+          hasClearWay(foe, run)
         ) {
           setMood(foe, "windup")
         }

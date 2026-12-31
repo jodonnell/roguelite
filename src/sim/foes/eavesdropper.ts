@@ -1,6 +1,7 @@
 import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { launch, type Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { hasClearWay } from "./clearWay"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
 const HEIGHT = 92
@@ -9,6 +10,8 @@ const HANGS_AT = 104
 const LEAST_ROPE = 24
 const SLIDE_SPEED = 5
 const NOTICES = 11 * CELL
+/** It hears steps far below it, and comes down for them. */
+const HEARS = 17 * CELL
 const IDLE_STEPS = 46
 const WINDUP_STEPS = 46
 const STRIKE_STEPS = 16
@@ -47,19 +50,22 @@ const shout = (foe: Foe, run: Run) => {
   })
 }
 
-/** Up or down its rope, to be just over the hero. It never lets go of its beam. */
-const slide = (foe: Foe, run: Run) => {
+/**
+ * Up or down its rope, to be just over the hero. It never lets go of its beam. Tells
+ * whether it is there.
+ */
+const slide = (foe: Foe, run: Run): boolean => {
   const beam = beamOf(foe, run.rooms[run.at].grid)
-  const { distance } = wayToHero(foe, run)
-  const to = distance < NOTICES ? run.hero.y - HANGS_AT : foe.homeY
+  const { x, y } = wayToHero(foe, run)
+  const isHeard = Math.abs(x) < NOTICES && Math.abs(y) < HEARS
+  const to =
+    isHeard && hasClearWay(foe, run) ? run.hero.y - HANGS_AT : foe.homeY
   const highest = beam.y + LEAST_ROPE + foe.height
-  foe.vy = clamp(
-    (Math.max(highest, to) - foe.y) / 10,
-    -SLIDE_SPEED,
-    SLIDE_SPEED,
-  )
+  const left = Math.max(highest, to) - foe.y
+  foe.vy = clamp(left / 10, -SLIDE_SPEED, SLIDE_SPEED)
   // A blow swings it, and its rope brings it back.
   foe.vx = (beam.x - foe.x) / 8
+  return Math.abs(left) < CELL / 2
 }
 
 /**
@@ -85,16 +91,19 @@ export const eavesdropper: FoeKind = {
   act(foe, run) {
     if (foe.attack === "startled" && foe.mood !== "rest") setMood(foe, "rest")
     switch (foe.mood) {
-      case "idle":
-        slide(foe, run)
+      case "idle": {
+        const isSet = slide(foe, run)
         turnToHero(foe, run)
         if (
+          isSet &&
           foe.moodSteps > IDLE_STEPS &&
           !hootOf(foe, run) &&
-          wayToHero(foe, run).distance < NOTICES
+          wayToHero(foe, run).distance < NOTICES &&
+          hasClearWay(foe, run)
         )
           setMood(foe, "windup")
         break
+      }
       case "windup":
         foe.vx = 0
         foe.vy = 0
