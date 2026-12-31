@@ -3,6 +3,7 @@ import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
 import { greatAunt } from "./greatAunt"
 import { greenFingers } from "./greenFingers"
+import { hatLover } from "./hatLover"
 import { hiccups } from "./hiccups"
 import { holeInPocket } from "./holeInPocket"
 import { lateShadow } from "./lateShadow"
@@ -23,6 +24,7 @@ export const quirks = {
   goose,
   greatAunt,
   greenFingers,
+  hatLover,
   hiccups,
   holeInPocket,
   lateShadow,

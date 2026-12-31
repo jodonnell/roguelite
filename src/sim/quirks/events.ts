@@ -1,4 +1,5 @@
 import type { Direction } from "@/src/sim/body"
+import type { FoeName } from "@/src/sim/foes"
 
 /** What quirks do that is to be seen or heard. See `events.ts`. */
 export type QuirkEvent = Readonly<
@@ -24,4 +25,7 @@ export type QuirkEvent = Readonly<
   | { type: "picked"; value: number }
   /** A great-aunt puts her heir on its feet again. */
   | { type: "helpedUp" }
+  /** One more hat on the head, or some fewer. */
+  | { type: "hatOn"; hats: number }
+  | { type: "hatsOff"; lost: readonly FoeName[] }
 >

@@ -1,6 +1,7 @@
 import type { Nap } from "./goodNapper"
 import type { Goose } from "./goose"
 import type { Flower } from "./greenFingers"
+import type { Hats } from "./hatLover"
 import type { ShadowBlow } from "./lateShadow"
 import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
@@ -30,6 +31,7 @@ export type Odd = {
   flowers?: Flower[]
   /** The great-aunt has helped it up, and won't do it again. */
   hasHelped?: boolean
+  hats?: Hats
 }
 
 export const createOdd = (): Odd => ({
