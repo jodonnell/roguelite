@@ -65,7 +65,7 @@ const chip: Glass = [
 const shard: Glass = [
   {
     points: [-34, 4, -26, -26, -12, -14, 2, -58, 14, -22, 28, -36, 36, 4],
-    colors: ["#ffcf4a", "#e39a35", "#2fb0a0"],
+    colors: ["#ffcf4a", "#e39a35", "#d9923a"],
     isSharp: true,
     light: 1.25,
     cut: strips(0.5, 18),

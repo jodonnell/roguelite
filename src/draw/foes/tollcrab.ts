@@ -700,7 +700,7 @@ export const tollcrab: FoeGlass = {
       pose: {
         body: { y: 16 },
         curl: { tall: 0.1 },
-        bell: { y: -58, turn: -0.04, tall: -0.07 },
+        bell: { y: -76, turn: -0.04, tall: -0.07 },
         clapper: { y: 6 },
         farStalk: { turn: -0.35 },
         nearStalk: { turn: -0.2 },

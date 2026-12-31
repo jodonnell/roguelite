@@ -4,7 +4,7 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
-import { heroes } from "@/src/sim/heroes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, touchFoes } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import { launch } from "@/src/sim/shots"
@@ -141,6 +141,22 @@ describe("the tollcrab", () => {
     expect(lossIn({ mood: "windup", attack: "scuttle" })).toBeLessThan(whole)
     expect(lossIn({ mood: "windup", attack: "toll" })).toBe(whole)
     expect(lossIn({ mood: "windup", attack: "nip", cracks: 2 })).toBe(whole)
+  })
+
+  it("has bronze over it as it takes aim, whoever bounces up there", () => {
+    const run = atLandedBoss()
+    const boss = bossOf(run)
+    const isHurtFromAbove = (what: Partial<Foe>) => {
+      Object.assign(boss, { health: tollcrab.health, ...what })
+      Object.assign(run.hero, { x: boss.x, y: boxOf(boss).top })
+      hurtFoe(run, boss, 1, 1)
+      return boss.health < tollcrab.health
+    }
+    expect(isHurtFromAbove({ mood: "windup", attack: "scuttle" })).toBe(false)
+    expect(isHurtFromAbove({ mood: "windup", attack: "toll" })).toBe(false)
+    expect(isHurtFromAbove({ mood: "rest", attack: "toll" })).toBe(true)
+    const bare = { mood: "windup", attack: "nip", cracks: 2 } as const
+    expect(isHurtFromAbove(bare)).toBe(true)
   })
 
   it("is never shut for much longer than a second", () => {
@@ -440,6 +456,42 @@ describe("the tollcrab", () => {
       hitBack(run)
       expect(seeThrough(run)).toBe(true)
       expect(boss.health).toBeLessThan(tollcrab.health)
+      expect(isHurt(run)).toBe(false)
+    })
+
+    it("leaves the crab open and puzzled if somebody takes it", () => {
+      const { run, boss } = throwAt(0)
+      run.shots = []
+      expect(seeThrough(run)).toBe(true)
+      expect(boss.health).toBe(tollcrab.health)
+    })
+
+    /** The hero uses its knack as soon as the clapper is this near. */
+    const useKnack = (hero: HeroName, near: number) => {
+      const run = atBossOf("bellChamber", {
+        heir: { name: "Wren", hero, quirk: "storyteller" },
+        stats: heroes[hero].stats,
+      })
+      playUntil(run, () => bossOf(run).isGrounded)
+      play(run, {}, 1)
+      const boss = beginIn(run, "clapper")
+      Object.assign(run.hero, { x: boss.x - 7 * CELL, facing: 1 })
+      playUntil(run, ({ shots }) =>
+        shots.some(({ x }) => Math.abs(x - run.hero.x) < near),
+      )
+      play(run, { spell: true }, 1)
+      return { run, isOpen: seeThrough(run) }
+    }
+
+    it("is rung back by the bellguard", () => {
+      const { run, isOpen } = useKnack("bellguard", 1.5 * CELL)
+      expect(isOpen).toBe(true)
+      expect(isHurt(run)).toBe(false)
+    })
+
+    it("is plucked out of the air by the magpie", () => {
+      const { run, isOpen } = useKnack("magpie", 2.5 * CELL)
+      expect(isOpen).toBe(true)
       expect(isHurt(run)).toBe(false)
     })
 

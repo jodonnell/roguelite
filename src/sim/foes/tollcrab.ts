@@ -146,6 +146,10 @@ const choose = (foe: Foe, run: Run): string => {
   )
 }
 
+/** Whether the hero is over its bell, and not beside it. */
+const isOver = ({ x, y, width, height }: Foe, hero: Run["hero"]) =>
+  Math.abs(hero.x - x) < width / 2 && hero.y < y - height * 0.6
+
 /**
  * The boss: an old crab that lives in a cracked bell. Nothing gets at it in there, so
  * it has to be made to come to grief by its own doing: each attack has an answer that
@@ -167,10 +171,13 @@ export const tollcrab: FoeKind = {
   parts: clawsOf,
   isHarmless: ({ mood, attack }) =>
     mood !== "strike" || !!ATTACKS[attack]?.isHarmless,
-  guards({ mood, attack, cracks }) {
+  guards(foe, { hero }) {
+    const { mood, attack, cracks } = foe
     if (attack === "crack") return true
-    // It has to look out to take aim, so whoever dares can hit it then.
-    if (cracks === BARE || mood === "rest" || mood === "windup") return false
+    if (cracks === BARE || mood === "rest") return false
+    // It has to look out to take aim, so whoever dares can hit it then. But over it
+    // there is bronze.
+    if (mood === "windup") return isOver(foe, hero)
     return mood !== "strike" || attack !== "hang"
   },
   /** As it peeps out in a wind-up, its bell takes half. One that is lifted takes none. */
