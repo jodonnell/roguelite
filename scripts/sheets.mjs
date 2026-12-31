@@ -48,10 +48,8 @@ await server.listen()
 const { port } = server.httpServer.address()
 /** On a cloud VM there is a browser already, in a place of its own. */
 const cloudBrowser = "/opt/pw-browsers/chromium"
-const browser = await chromium.launch(
-  existsSync(cloudBrowser) ? { executablePath: cloudBrowser } : {},
-)
-/** Without a graphics card each page keeps a core busy. */
+const own = existsSync(cloudBrowser) ? { executablePath: cloudBrowser } : {}
+/** Without a graphics card each browser keeps a core busy. */
 const cores = Math.max(1, Math.min(4, availableParallelism()))
 /** How many pages draw at a time, and into how many parts the work goes. */
 const SHARES = { pages: cores, parts: cores }
@@ -62,7 +60,9 @@ const ROOM_SHARES = {
 }
 const isOfRooms = (kind) => kind === "rooms" || kind === "play"
 
+/** In a browser of its own, as all pages of one draw on the same thread. */
 const openPage = async () => {
+  const browser = await chromium.launch(own)
   const page = await browser.newPage({
     viewport: { width: 1920, height: 1080 },
   })
@@ -83,7 +83,7 @@ const openPage = async () => {
 await mkdir(out, { recursive: true })
 try {
   // The first one has Vite get everything ready for the others.
-  await (await openPage()).close()
+  await (await openPage()).context().browser().close()
   for (const kind of chosen.length > 0 ? chosen : kinds) {
     const { pages, parts } = isOfRooms(kind) ? ROOM_SHARES : SHARES
     const waiting = Array.from({ length: parts }, (_, i) => i)
@@ -99,7 +99,8 @@ try {
             [kind, only, i, parts],
           )),
         )
-        await page.close()
+        await page.context().browser().close()
+        console.log(`${kind}: drew part ${i + 1} of ${parts}`)
       }
     }
     await Promise.all(Array.from({ length: pages }, work))
@@ -115,9 +116,8 @@ try {
         console.log(file)
       }
     }
-    await layer.close()
+    await layer.context().browser().close()
   }
 } finally {
-  await browser.close()
   await server.close()
 }
