@@ -78,6 +78,10 @@ export type Stats = {
   soupDamage: number
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
+  /** A hero strikes with its own body, wherever its weapon is just now. */
+  isByBody: boolean
+  /** Its weapon isn't the one that it set out with. */
+  isFound: boolean
   /** What hits is on its own around the hero, and not where a swing would be. */
   isLoose: boolean
   /** The weapon whose own way it is fought with, see `weapons/ways/`. */
@@ -216,10 +220,9 @@ export const PLAIN_WEAPON = {
   ladleful: 0,
   soupDamage: 1,
   isThrown: false,
+  isByBody: false,
   isLoose: false,
   way: null as CraftName | null,
-  // It goes with the weapon that the hero sets out with.
-  ownAttack: null as HeroName | null,
 } satisfies Partial<Stats>
 
 /**
@@ -228,6 +231,8 @@ export const PLAIN_WEAPON = {
  */
 export const PLAIN_STATS = {
   ...PLAIN_WEAPON,
+  isFound: false,
+  ownAttack: null,
   weight: 1,
   might: 1,
   harm: 1,

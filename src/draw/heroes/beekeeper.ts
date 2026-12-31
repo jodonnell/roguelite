@@ -1,3 +1,4 @@
+import { POINT_STEPS } from "@/src/sim/heroes/knacks/bees/order"
 import type { Hero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
@@ -104,6 +105,21 @@ const dangling = ({ vx, facing }: Hero, time: number): Change => ({
   ...kicking(time),
 })
 
+/** There! And whoever has wings goes there. */
+const pointing = ({ held }: Hero): Change => {
+  const turn = held.up ? -1.3 : held.down ? 0.75 : -0.08
+  return {
+    bodyTurn: held.up ? -0.1 : 0.12,
+    bodyX: 8,
+    tall: 1.05,
+    helmTurn: held.up ? -0.25 : 0.04,
+    ...hold(80, held.up ? -118 : -84, turn),
+    farHandX: -54,
+    farHandY: -104,
+  }
+}
+const POINTS_FOR = 11
+
 const flinging: Change = {
   lean: 0.2,
   tall: 0.93,
@@ -118,7 +134,12 @@ const flinging: Change = {
 const byKnack = (run: Run, clock: Clock) => {
   const { hero } = run
   if (hero.knack?.of !== "beekeeper") return null
-  const { lift, flung } = hero.knack
+  const { lift, flung, rest } = hero.knack
+  if (rest > POINT_STEPS - POINTS_FOR) {
+    const isFlown = hero.move === "knack"
+    const under = isFlown ? dangling(hero, clock.time) : legsNow(hero, clock)
+    return aim(`pointing ${hero.swings}`, 3, overshoot, under, pointing(hero))
+  }
   if (hero.move === "knack") {
     return aim("dangling", 5, overshoot, dangling(hero, clock.time))
   }

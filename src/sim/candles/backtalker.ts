@@ -1,3 +1,4 @@
+import { isCutting } from "@/src/sim/tricks"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { nip } from "@/src/sim/finds/harm"
 import { hurtHero } from "@/src/sim/hurt"
@@ -24,9 +25,8 @@ const MOST_REACH = 210
 /** Keeps in mind where the hero has just struck. */
 const listen = (run: Run) => {
   const { hero, stats, candles } = run
-  const isFirstCut = hero.move === "swing" && hero.moveSteps === stats.windup
-  if (!isFirstCut || candles.echoRest > 0 || candles.echoes.length >= MOST)
-    return
+  if (!isCutting(run) || candles.echoRest > 0) return
+  if (candles.echoes.length >= MOST) return
   candles.echoRest = REST_STEPS
   const { x, y, facing, height } = hero
   const front = x + facing * Math.min(MOST_REACH, stats.reach)

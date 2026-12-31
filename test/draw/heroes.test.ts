@@ -45,27 +45,26 @@ const FLOOR = `
 /** The lead around the glass is about this wide. */
 const LEAD = 8
 const HIP = 30
-/** The doorward is another man without his door. */
-const KEYED = "doorward with his key"
-type Look = HeroName | typeof KEYED
-const names: Look[] = [...(Object.keys(heroes) as HeroName[]), KEYED]
-const heroOf = (name: Look) => (name === KEYED ? "doorward" : name)
+const names = Object.keys(heroes) as HeroName[]
+/** The war horse kicks at a stand, and the beekeeper only points. */
+const isOdd = (hero: HeroName) => hero === "warhorse" || hero === "beekeeper"
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
 const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
   Math.cos(lean + bodyTurn + (isFar ? pose.farWeaponTurn : pose.weaponTurn))
 
 /** Follows a hero with its own times and moves, one step after the other. */
-const follow = (name: Look, clock = LONG_AGO) => {
-  const hero = heroOf(name)
-  const own: HeroGlass = heroLooks[hero]
-  const glass = (name === KEYED && own.other?.glass) || own
+const follow = (hero: HeroName, clock = LONG_AGO) => {
+  const glass: HeroGlass = heroLooks[hero]
   const moves = { ...MOVES, ...glass.moves }
   const run = runIn(FLOOR, {
     heir: { name: "Wren", hero, quirk: "storyteller" },
-    stats: heroes[hero].stats,
+    stats: {
+      ...heroes[hero].stats,
+      // These only swing once they found something to do it with.
+      ...(isOdd(hero) && { ownAttack: null, isFound: true }),
+    },
   })
-  if (name === KEYED) play(run, { spell: true }, 1)
   play(run, {}, 30)
   const poser = createPoser<HeroNumber>(standingAs(moves), [
     "weaponTurn",

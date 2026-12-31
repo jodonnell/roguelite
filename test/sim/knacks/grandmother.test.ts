@@ -360,8 +360,12 @@ describe("with a weapon that she has found", () => {
     (weapon) => {
       const run = armed(weapon, "#..@..c..........#")
       const [foe] = foesOf(run)
-      foe.x = run.hero.x + 80
+      const atTip = () => {
+        const far = run.stats.isThrown ? 80 : run.stats.reach * 0.85
+        foe.x = run.hero.x + far + foe.width / 2
+      }
       for (let i = 0; i < 6; i += 1) {
+        atTip()
         press(run, { attack: true })
         playUntil(run, () => isFree(run) && !run.hero.thrown)
       }

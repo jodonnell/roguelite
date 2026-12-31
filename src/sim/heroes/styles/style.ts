@@ -13,14 +13,16 @@ export type Moving = Readonly<{
 }>
 
 /**
- * What the attack button does with the weapon that a hero sets out with, on the
- * ground and in the air. One that it finds is swung as that weapon says.
+ * What the attack button does, on the ground and in the air, with whatever is in the
+ * hero's hand. The weapon says in `stats` what a plain blow with it is, and its trick is
+ * done by `startBlow`, by `hero.ts` and by `strike.ts`. So a blow of the hero's own says
+ * by how much it differs from `stats`, and leaves alone what it knows nothing of.
  */
-type Attack = Readonly<{
+export type Attack = Readonly<{
   /**
    * In each step in which it could begin a blow: while it is free, and all through a
-   * swing. `hero.attackWait` is above 0 while a press waits, and `hero.held.attack`
-   * says whether the key is held. Begin one with `startBlow` or `startPlunge`: each
+   * swing. `isAsked` says whether there is to be one, `goesDown` whether that is a
+   * plunge, and `hero.held.attack` whether the key is held. Begin one with `startBlow` or `startPlunge`: each
    * can have stats of its own. `hero.chain` is there to count blows in a row.
    */
   press: (now: Moving) => void
@@ -28,6 +30,8 @@ type Attack = Readonly<{
   during?: (now: Moving) => void
   /** Once in each swing, as it begins to hit. For shots, and all that needs a run. */
   strike?: (run: Run) => void
+  /** It goes on while the weapon has flown off, and calls that back as well. */
+  needsNoWeapon?: boolean
 }>
 
 type Dash = Readonly<{

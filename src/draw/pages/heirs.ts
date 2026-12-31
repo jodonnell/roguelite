@@ -4,7 +4,7 @@ import type { Heir } from "@/src/sim/heirs"
 import { cutGlass } from "@/src/draw/furniture/cutGlass"
 import { fan } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
-import { heroes } from "@/src/sim/heroes"
+import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import { mix } from "@/src/draw/between"
 import { INK } from "@/src/draw/look"
@@ -13,16 +13,56 @@ import { createSpring } from "@/src/draw/spring"
 import { createHints } from "./keys"
 import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
-import { HEIR_STANDS, HEIR_WINDOWS } from "./plates/heirs"
+import { HEIR_STANDS, HEIR_WINDOW, HEIR_WINDOWS } from "./plates/heirs"
 import { createPortrait } from "./portrait"
+import { createShow, SEEN_WIDE } from "@/src/draw/shows/view"
+import { shows } from "@/src/draw/shows"
+import { PARTS } from "@/src/draw/shows/scene"
+import { lancet } from "@/src/draw/glass/shapes"
+import { CELL } from "@/src/sim/grid"
+import { createGauges } from "./gauges"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
 import { createPurse, fitTo, GOLD, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 const WIDTH = 420
-const TWO_LINES = 80
 const BOX = { width: 430, height: 350, scale: 1.75 }
+
+/** The chosen one stands still for so long, before it shows how it fights. */
+const STANDS_STEPS = 40
+const UNDER_FLOOR = 18
+const STAGE_SCALE = HEIR_WINDOW.width / (SEEN_WIDE * CELL)
+
+/** A stage in the window, on which its hero plays one thing after the other. */
+const createStage = (hero: HeroName) => {
+  const { width, height } = HEIR_WINDOW
+  // What flies about there never covers the names under it.
+  const hole = new Graphics()
+    .poly([
+      ...lancet(0, UNDER_FLOOR, width, height - HEIR_STANDS + UNDER_FLOOR),
+    ])
+    .fill("#ffffff")
+  const all = PARTS.map((part) => createShow(hero, shows[hero][part]))
+  const stage = new Container({
+    children: all.map(({ view }) => view),
+    scale: STAGE_SCALE,
+  })
+  const view = new Container({ children: [stage, hole] })
+  stage.mask = hole
+  let at = 0
+  return {
+    view,
+    step() {
+      if (all[at].step()) at = (at + 1) % all.length
+    },
+    draw: () =>
+      all.forEach((show, i) => {
+        show.view.visible = i === at
+        if (i === at) show.draw(1)
+      }),
+  }
+}
 
 /** Whoever has one goes for the first time. */
 const star = cutGlass((cut) => {
@@ -51,26 +91,26 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
     .poly([-9, 0, 0, -9, 9, 0, 0, 9])
     .fill(SEA)
     .stroke({ color: INK, width: 3 })
-  line.y = 196
+  line.y = 220
   // Whoever has played this hero before would rather hear about the heir.
-  const about = say((isKnown && tale) || heroes[hero].blurb, 0, 148, {
+  const isTale = isKnown && !!tale
+  const about = say(isTale ? tale : heroes[hero].blurb, 0, 130, {
     ...bare,
-    size: 25,
+    size: isTale ? 21 : 25,
     color: "#d9d2ee",
-    wrap: WIDTH,
+    wrap: isTale ? WIDTH : undefined,
   })
-  // There is room for two lines, or for three smaller ones.
-  if (about.height > TWO_LINES) {
-    Object.assign(about.style, { fontSize: 21, lineHeight: 25 })
-  }
+  const gauges = createGauges(hero)
+  gauges.y = 186
   const text = new Container({
     children: [
-      fitTo(say(name, 0, 54, { ...bare, size: 46, color: GOLD }), WIDTH),
-      say(heroes[hero].name, 0, 96, { ...bare, size: 30 }),
-      about,
+      fitTo(say(name, 0, 48, { ...bare, size: 46, color: GOLD }), WIDTH),
+      say(heroes[hero].name, 0, 88, { ...bare, size: 30 }),
+      isTale ? about : fitTo(about, WIDTH),
+      gauges,
       line,
-      fitTo(say(odd.name, 0, 232, { ...bare, size: 32, color: SEA }), WIDTH),
-      say(odd.blurb, 0, odd.isDouble ? 290 : 286, {
+      fitTo(say(odd.name, 0, 250, { ...bare, size: 32, color: SEA }), WIDTH),
+      say(odd.blurb, 0, odd.isDouble ? 302 : 298, {
         ...bare,
         size: odd.isDouble ? 21 : 25,
         color: "#d9d2ee",
@@ -82,16 +122,33 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   sign.position.set(-150, -330)
   sign.visible = !isKnown
   const view = new Container({ x, y, children: [portrait.view, text, sign] })
+  let stage: ReturnType<typeof createStage> | null = null
+  let stood = 0
   let time = 0
   const hop = createSpring(0, { stiffness: 0.16, damping: 0.76 })
   let near = 0
   return {
     view,
     hop: () => hop.kick(7),
-    step: () => hop.step(0),
+    step(isChosen: boolean) {
+      hop.step(0)
+      stood = isChosen ? stood + 1 : 0
+      if (stood > STANDS_STEPS) {
+        if (!stage) {
+          stage = createStage(hero)
+          view.addChildAt(stage.view, 1)
+        }
+        stage.step()
+      } else if (stage) {
+        stage.view.destroy({ children: true })
+        stage = null
+      }
+      portrait.view.visible = !stage
+    },
     draw(isChosen: boolean, seconds: number) {
       near += ((isChosen ? 1 : 0) - near) * (1 - Math.exp(-seconds * 12))
       portrait.fit()
+      stage?.draw()
       time += seconds
       sign.rotation = Math.sin(time * 1.7) * 0.16
       sign.scale.set(1 + Math.sin(time * 3.4) * 0.07)
@@ -198,7 +255,7 @@ export const createHeirsPage = (hands: Hands): Page => {
       }
       chosen = screen.chosen
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
-        for (const heir of all) heir.step()
+        all.forEach((heir, i) => heir.step(i === chosen))
       }
       all.forEach((heir, i) => heir.draw(i === chosen, seconds))
       purse.draw(game.legacy.gold, seconds)

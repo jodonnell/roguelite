@@ -33,9 +33,13 @@ describe("the runaway chandelier", () => {
   it("goes on by itself for a while, and comes to rest", () => {
     const run = wield("chandelier", EMPTY)
     push(run, 6)
-    const { angle } = ringOf(run)
-    play(run, {}, 60)
-    expect(Math.abs(ringOf(run).angle - angle)).toBeGreaterThan(Math.PI)
+    let turned = 0
+    play(run, {}, 60, () => {
+      const { angle, wasAngle } = ringOf(run)
+      turned += Math.abs(angle - wasAngle)
+      return false
+    })
+    expect(turned).toBeGreaterThan(Math.PI)
     play(run, {}, 1200)
     expect(speedOf(run)).toBe(0)
   })

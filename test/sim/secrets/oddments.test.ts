@@ -114,6 +114,9 @@ const answers: Record<OddmentName, (hidden: Hidden) => void> = {
     for (let i = 0; i < length; i += 1) {
       play(run, { attack: true }, 2)
       playUntil(run, ({ hero }) => hero.move === "free", {}, 80)
+      // One of them only points, and has to wait until she can again.
+      const { knack } = run.hero
+      if (knack?.of === "beekeeper") play(run, {}, knack.rest)
       const off = x - 70 - run.hero.x
       // A lunge takes it on a little: back by as much.
       if (Math.abs(off) > 60) play(run, { left: off < 0, right: off > 0 }, 3)

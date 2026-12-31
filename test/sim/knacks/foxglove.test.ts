@@ -33,8 +33,8 @@ const plant = (run: Run, keys: Partial<Input> = {}) => {
   playUntil(run, isRooted)
 }
 
-/** The fireflies fly at a swing, and so not with her own staff, which throws light. */
-const SWINGS = { ownAttack: null }
+/** The fireflies fly at a swing with what she has found, and here with nothing else. */
+const SWINGS = { isFound: true, ownAttack: null }
 
 const HALL = `
 ################################
