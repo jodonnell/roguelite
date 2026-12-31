@@ -7,17 +7,22 @@ import {
   ROOM_COLUMNS,
   ROOM_ROWS,
 } from "@/src/sim/grid"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/strike"
 import type { Knack } from "./knack"
 
 /*
  * The foxglove witch's garden. She throws seeds, which take root wherever they
  * land. A swing sends her fireflies out: from flower to flower, in the order she
- * planted them, and back to her, through all that is on their way.
+ * planted them, and back to her, through all that is on their way. Flowers open
+ * when they come from a sting, and when a foe falls. One that is open catches the
+ * first foe or shot that comes by, and shuts.
  */
 
 type Place = Readonly<{ x: number; y: number }>
@@ -32,11 +37,18 @@ type Flower = {
   upY: number
   /** For how many steps it has stood there. */
   steps: number
+  isOpen: boolean
+  /** The foe that it holds, by number, and where, and for how many more steps. */
+  foe: number | null
+  holdSteps: number
+  holdX: number
+  holdY: number
 }
 
 /** A flower that is on its way. */
 type Seed = {
   id: number
+  isOpen: boolean
   x: number
   y: number
   wasX: number
@@ -57,6 +69,8 @@ type Swarm = {
   ahead: Place | null
   /** What they have stung on their way to where they go now, by number. */
   stung: number[]
+  /** They have stung a foe since they left her. */
+  hasStung: boolean
 }
 
 export type FoxgloveKnack = {
@@ -88,6 +102,15 @@ const THROW_DOWN = 18
 const MOST_FALL = 26
 /** A platform is so thick, and what hangs under it hangs from there. */
 const PLATFORM_DEPTH = 34
+/** A seed this near to a flower opens it instead of taking root. */
+const CROWDED = 46
+
+/** As far as an open flower gets, from its root up and to each side. */
+const CATCH_UP = 96
+const CATCH_ASIDE = 42
+const HOLD_STEPS = 80
+/** Whoever weighs so much can't be held. */
+const STEADY_WEIGHT = 5
 
 /** How high over its root a flower is where the fireflies fly to it. */
 const MOUTH = 62
@@ -142,6 +165,22 @@ const isHeldBy = (grid: Grid, { x, y, upX, upY }: Flower) => {
   return cell === "solid" || isThin(cell)
 }
 
+const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
+  x: x + upX * MOUTH,
+  y: y + upY * MOUTH,
+})
+
+const open = (run: Run, flower: Flower) => {
+  if (flower.isOpen) return
+  flower.isOpen = true
+  tell(run, "open", mouthOf(flower))
+}
+
+const shut = (flower: Flower) => {
+  flower.isOpen = false
+  flower.foe = null
+}
+
 const stepSeeds = (state: FoxgloveKnack, run: Run) => {
   const { grid } = run.rooms[run.at]
   for (const seed of state.seeds) {
@@ -155,7 +194,16 @@ const stepSeeds = (state: FoxgloveKnack, run: Run) => {
       tell(run, "wither", seed)
       continue
     }
-    state.flowers.push({ id: seed.id, ...root, steps: 0 })
+    const near = state.flowers.find(
+      ({ x, y }) => Math.hypot(x - root.x, y - root.y) < CROWDED,
+    )
+    if (near) {
+      open(run, near)
+      continue
+    }
+    const { id, isOpen } = seed
+    const held = { foe: null, holdSteps: 0, holdX: 0, holdY: 0 }
+    state.flowers.push({ id, isOpen, ...root, steps: 0, ...held })
     state.flowers.sort((a, b) => a.id - b.id)
     tell(run, "root", root)
   }
@@ -170,8 +218,78 @@ const stepFlowers = (state: FoxgloveKnack, run: Run) => {
     flower.steps += 1
     if (isHeldBy(grid, flower)) continue
     state.flowers = state.flowers.filter((other) => other !== flower)
-    const { id, x, y } = flower
-    dropSeed(state, { id, x, y: y + 1, vx: 0, vy: 0 })
+    const { id, x, y, isOpen } = flower
+    dropSeed(state, { id, isOpen, x, y: y + 1, vx: 0, vy: 0 })
+  }
+}
+
+const boxOfFlower = ({ x, y, upX, upY }: Flower): Box => {
+  const [endX, endY] = [x + upX * CATCH_UP, y + upY * CATCH_UP]
+  const [wide, high] = [Math.abs(upY), Math.abs(upX)].map(
+    (part) => part * CATCH_ASIDE,
+  )
+  return {
+    left: Math.min(x, endX) - wide,
+    right: Math.max(x, endX) + wide,
+    top: Math.min(y, endY) - high,
+    bottom: Math.max(y, endY) + high,
+  }
+}
+
+const hold = (flower: Flower, foe: Foe) => {
+  foe.x = flower.holdX
+  foe.y = flower.holdY
+  foe.vx = 0
+  foe.vy = 0
+  // As long as it is held, so that it is free as soon as it is let go.
+  foe.stunSteps = Math.max(foe.stunSteps, 2)
+}
+
+/** Catches the first shot or foe that comes by. */
+const catchIn = (state: FoxgloveKnack, run: Run, flower: Flower) => {
+  const box = boxOfFlower(flower)
+  const shot = run.shots.find(
+    (one) =>
+      !one.isFriendly && one.look !== "puddle" && overlaps(box, boxOf(one)),
+  )
+  if (shot) {
+    burst(run, shot)
+    shut(flower)
+    tell(run, "snap", mouthOf(flower))
+    return
+  }
+  const foe = run.rooms[run.at].foes.find(
+    (one) =>
+      one.safeSteps === 0 &&
+      kindOf(one.kind).weight < STEADY_WEIGHT &&
+      !state.flowers.some((other) => other.foe === one.id) &&
+      overlaps(box, boxOf(one)),
+  )
+  if (!foe) return
+  flower.foe = foe.id
+  flower.holdSteps = HOLD_STEPS
+  flower.holdX = foe.x
+  flower.holdY = foe.y
+  setMood(foe, "idle")
+  hold(flower, foe)
+  tell(run, "catch", mouthOf(flower), 0.15)
+}
+
+const stepCatching = (state: FoxgloveKnack, run: Run) => {
+  for (const flower of state.flowers) {
+    if (!flower.isOpen) continue
+    if (flower.foe === null) {
+      catchIn(state, run, flower)
+      continue
+    }
+    const foe = run.rooms[run.at].foes.find(({ id }) => id === flower.foe)
+    flower.holdSteps -= 1
+    if (foe && flower.holdSteps > 0) {
+      hold(flower, foe)
+      continue
+    }
+    shut(flower)
+    tell(run, "let go", mouthOf(flower))
   }
 }
 
@@ -186,7 +304,7 @@ const throwSeed = (state: FoxgloveKnack, run: Run) => {
   }
   const way = Number(held.right) - Number(held.left)
   const y = hero.y - HAND.y
-  const from = { id: state.nextId, x: hero.x, y }
+  const from = { id: state.nextId, isOpen: false, x: hero.x, y }
   if (held.down) dropSeed(state, { ...from, vx: 0, vy: THROW_DOWN })
   else if (held.up) {
     dropSeed(state, { ...from, vx: way * THROW_UP.ahead, vy: -THROW_UP.up })
@@ -202,10 +320,6 @@ const throwSeed = (state: FoxgloveKnack, run: Run) => {
   tell(run, "throw", { x: hero.x + facing * HAND.x, y })
 }
 
-const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
-  x: x + upX * MOUTH,
-  y: y + upY * MOUTH,
-})
 const heartOf = ({ hero }: Run): Place => ({
   x: hero.x,
   y: hero.y - hero.height / 2,
@@ -218,12 +332,22 @@ const sendSwarm = (state: FoxgloveKnack, run: Run) => {
   const stops = state.flowers.map(({ id }) => id)
   const ahead =
     stops.length > 0 ? null : { x: x + hero.facing * SWARM_AHEAD, y }
-  state.swarm = { x, y, wasX: x, wasY: y, stops, ahead, stung: [] }
+  state.swarm = {
+    x,
+    y,
+    wasX: x,
+    wasY: y,
+    stops,
+    ahead,
+    stung: [],
+    hasStung: false,
+  }
   tell(run, "send", { x, y })
 }
 
 /** Stings what they meet, each thing once on each part of the way. */
-const sting = (run: Run, { x, y, wasX, stung }: Swarm) => {
+const sting = (run: Run, swarm: Swarm) => {
+  const { x, y, wasX, stung } = swarm
   const half = SWARM_SIZE / 2
   const box: Box = {
     left: x - half,
@@ -238,6 +362,7 @@ const sting = (run: Run, { x, y, wasX, stung }: Swarm) => {
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     stung.push(foe.id)
+    swarm.hasStung = true
     const { freeze } = run
     hurtFoe(run, foe, run.stats.fireflyDamage, x < wasX ? -1 : 1, "knack")
     const isThere = run.rooms[run.at].foes.includes(foe)
@@ -287,8 +412,11 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   if (part < 1) return
   swarm.stung = []
   if (swarm.ahead) swarm.ahead = null
-  else if (swarm.stops.length > 0) swarm.stops.shift()
-  else {
+  else if (swarm.stops.length > 0) {
+    const flower = flowers.find(({ id }) => id === swarm.stops[0])
+    if (flower && swarm.hasStung) open(run, flower)
+    swarm.stops.shift()
+  } else {
     state.swarm = null
     const isMet = isMeeting(run)
     state.swarmRest = isMet ? 0 : run.stats.fireflyRest
@@ -335,6 +463,14 @@ export const foxglove: Knack<FoxgloveKnack> = {
     stepFlowers(state, run)
     stepSeeds(state, run)
     stepSwarm(state, run)
+    stepCatching(state, run)
+  },
+
+  felled(state, run, foe) {
+    for (const flower of state.flowers) {
+      if (flower.foe === foe.id) flower.foe = null
+      open(run, flower)
+    }
   },
 
   enteredRoom(state) {

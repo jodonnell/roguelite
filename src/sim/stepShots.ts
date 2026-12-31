@@ -13,7 +13,7 @@ const FRIENDLY_STEPS = 70
 
 const UNCUT: readonly ShotLook[] = ["wave", "puddle"]
 
-const burst = (run: Run, shot: Shot) => {
+export const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
   const { x, look } = shot
   const y = shot.y - shot.height / 2

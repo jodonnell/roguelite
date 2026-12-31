@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
+import { launch } from "@/src/sim/shots"
 import type { Input } from "@/src/sim/input"
+import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "@/test/sim/play"
@@ -202,5 +204,97 @@ describe("the fireflies", () => {
   it("break the jars on their way", () => {
     const run = witchIn(HALL.replace("@......", "@...o.."))
     expect(sendOut(run).some(({ type }) => type === "propHit")).toBe(true)
+  })
+})
+
+const tells = (events: ReturnType<typeof play>, what: string) =>
+  events.some((event) => event.type === "knack" && event.what === what)
+
+describe("a flower that is open", () => {
+  /** A witch with a flower at her feet and a foe that is `away` from it. */
+  const withFlower = (floor: string, keys: Partial<Input> = { down: true }) => {
+    const run = withFoes(floor)
+    plant(run, keys)
+    return { run, flower: () => flowersOf(run)[0] }
+  }
+  const HERE = "#..............@.....c.........#"
+
+  it("opens when fireflies come to it that have stung something", () => {
+    const { run, flower } = withFlower("#..............@..c............#", {})
+    flower().x = foesOf(run)[0].x + 3 * CELL
+    expect(flower().isOpen).toBe(false)
+    sendOut(run)
+    expect(flower().isOpen).toBe(true)
+  })
+
+  it("stays shut if they have stung nothing", () => {
+    const { run, flower } = withFlower("#c.............@...............#")
+    sendOut(run)
+    expect(flower().isOpen).toBe(false)
+  })
+
+  it("opens when a foe falls, wherever that is", () => {
+    const { run, flower } = withFlower("#c.............@..c............#")
+    foesOf(run)[1].health = 1
+    playUntil(run, () => foesOf(run).length === 1, { attack: true })
+    play(run, {}, 1)
+    expect(flower().isOpen).toBe(true)
+  })
+
+  it("holds the first foe that comes by for a while, and shuts", () => {
+    const { run, flower } = withFlower(HERE)
+    const [foe] = foesOf(run)
+    flower().isOpen = true
+    foe.x = flower().x + CELL / 2
+    foe.mood = "idle"
+    expect(tells(play(run, {}, 2), "catch")).toBe(true)
+    const { x } = foe
+    foe.vx = 12
+    play(run, {}, 30)
+    expect(foe.x).toBe(x)
+    playUntil(run, () => flower().foe === null)
+    expect(flower().isOpen).toBe(false)
+    expect(foe.stunSteps).toBeLessThan(5)
+  })
+
+  it("stays open if its catch falls while it holds it", () => {
+    const { run, flower } = withFlower(HERE)
+    const [foe] = foesOf(run)
+    foe.x = flower().x
+    flower().isOpen = true
+    playUntil(run, () => flower().foe === foe.id)
+    foe.health = 1
+    playUntil(run, () => foesOf(run).length === 0, { attack: true })
+    expect(flower()).toMatchObject({ isOpen: true, foe: null })
+  })
+
+  it("can't hold what is too heavy", () => {
+    const { run, flower } = withFlower(HERE.replace("c", "."))
+    const boss = createFoe("tollcrab", 90, 24 * CELL, FLOOR)
+    foesOf(run).push(boss)
+    flower().isOpen = true
+    boss.x = flower().x
+    play(run, {}, 3)
+    expect(flower()).toMatchObject({ isOpen: true, foe: null })
+  })
+
+  it("catches a shot, and shuts", () => {
+    const run = witchIn(HALL)
+    plant(run)
+    const [flower] = flowersOf(run)
+    flower.isOpen = true
+    const { health } = run.hero
+    const from = { x: flower.x + 4 * CELL, y: FLOOR - 30, vx: -12, vy: 0 }
+    launch(run, { look: "wave", size: 40, damage: 9, gravity: 0, ...from })
+    playUntil(run, () => run.shots.length === 0)
+    expect(run.hero.health).toBe(health)
+    expect(flower.isOpen).toBe(false)
+  })
+
+  it("is opened by a seed that lands on it", () => {
+    const { run, flower } = withFlower("#..............@...............#")
+    const { id } = flower()
+    plant(run, { down: true })
+    expect(flowersOf(run)).toMatchObject([{ id, isOpen: true }])
   })
 })
