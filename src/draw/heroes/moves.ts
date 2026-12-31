@@ -379,19 +379,24 @@ const proud = (time: number): Change => ({
 export const once = (part: number) =>
   Math.sin(Math.min(1, Math.max(0, part)) * Math.PI)
 
-/** He lifts the bell off his head to get some air, and it drops back. */
+/** He pushes the bell up to get some air, and it drops back and rings. */
 const bored = (time: number): Change => {
-  const up = Math.min(1, time / 24) * (time < 78 ? 1 : 0)
-  // It rings for a while.
-  const knock = Math.sin(time * 0.9) * Math.max(0, 1 - Math.abs(time - 80) / 40)
+  const isUp = time > 12 && time < 84
+  const ringing = Math.max(0, 1 - Math.abs(time - 92) / 30)
   return {
     bodyY: 3,
-    helmY: -20 * up,
-    helmTurn:
-      up * (0.12 + Math.sin(time * 0.35) * 0.05) +
-      (time > 80 ? knock * 0.1 : 0),
-    farHandX: -46 + up * 4,
-    farHandY: -62 - up * 44,
+    helmY: isUp ? -30 : 0,
+    helmTurn: isUp
+      ? -0.2 + Math.sin(time * 0.3) * 0.04
+      : Math.sin(time * 0.9) * ringing * 0.12,
+    // The sword goes into the other hand, down behind him.
+    weaponX: -46,
+    weaponY: -58,
+    weaponTurn: -3.5,
+    farHandX: -46,
+    farHandY: -58,
+    nearHandX: 52,
+    nearHandY: isUp ? -108 : -78,
   }
 }
 
