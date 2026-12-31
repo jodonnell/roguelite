@@ -38,6 +38,7 @@ Played by the bots, with upgrades for 1800 gold:
 
 - These are few runs: a win more or less is 6% in the first column. The other four are as they were on `claude/styles`, before their
   own new styles, so **compare all five again once they are joined**.
+- These were played with 55 health. It has 56 now, as no trap may take more than a quarter of the frailest hero's health.
 - The bot gets the magpie to the boss less often (63% of the castles) than the bellguard (88%), and wins more often once there. Traps
   cost it most: spikes take as much as the worst foe does.
 
@@ -63,6 +64,12 @@ Played by the bots, with upgrades for 1800 gold:
 - `foes.test.ts`: the frailest hero must now outlive two hits of any foe, where it was three. The worst foes take 20 of its 56 health.
 - `conjure.test.ts`: the hero can't be hurt there. It died before the test was over.
 - `feel.test.ts` and `own.test.ts` have the magpie's new numbers.
+
+- `test/sim/rooms/getThrough.ts`: the search for a way through a trap room lets who comes in from above land first. It took the magpie for
+  stuck in "Soup of the Day", as it ran off the ledge before it stood on it.
+
+"The music leaves no gaps when frames are slow" failed once at GitHub (a gap of 1.05 seconds, where 1 is allowed). It passes 6 times of 6
+here, and fails on `claude/slow-music` too, so I take it for a slow machine. I left it as it is.
 
 ## For AGENTS.md
 
