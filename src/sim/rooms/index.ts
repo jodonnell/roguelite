@@ -23,6 +23,7 @@ import { jarPantry } from "./jarPantry"
 import { longShelves } from "./longShelves"
 import { lostProperty } from "./lostProperty"
 import { lowGallery } from "./lowGallery"
+import { nearlyThrone } from "./nearlyThrone"
 import { organLoft } from "./organLoft"
 import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
@@ -73,6 +74,7 @@ export const rooms = {
   longShelves,
   lostProperty,
   lowGallery,
+  nearlyThrone,
   organLoft,
   pageWell,
   paperBridge,

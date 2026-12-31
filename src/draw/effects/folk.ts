@@ -8,6 +8,7 @@ const COLORS: Readonly<Record<FolkName, readonly string[]>> = {
   ajar: ["#6ea8ff", "#ffe09a", "#3c6ec8"],
   husband: ["#ffd978", "#fff2c8", "#b08a3c"],
   selvage: ["#c69aff", "#ffc4f0", "#7a4fc8"],
+  nearly: ["#b07aff", "#ffe38a", "#e8e0f4"],
 }
 const GIFT = ["#ffe9a0", "#fff7dc", "#ffc84a"]
 
