@@ -1,4 +1,5 @@
 import type { Box } from "@/src/sim/body"
+import type { Run } from "@/src/sim/state"
 import { isInside, tell, type Trap, type TrapKind, turnTo } from "./trap"
 
 const CALM_STEPS = 30
@@ -7,6 +8,11 @@ const HASTE_STEPS = 16
 const REST_STEPS = 150
 /** A little slower than the slowest hero runs. */
 const FALL_SPEED = 6.8
+/** It hurries by as much as this while the hero is far ahead of it. */
+const HURRY = 9
+/** From here on it is at the heels of whoever runs, and hurries no more. */
+const HEELS = 260
+const FAR_AHEAD = 200
 /** A hero this far in has books falling behind it. */
 const DEEP = 190
 /** A book that falls hurts a little behind its foot, and as far ahead as it is high. */
@@ -15,6 +21,14 @@ const AHEAD = 84
 const HIGH = 140
 
 const widthOf = ({ box }: Trap) => box.right - box.left
+
+/** How far it comes down in a step. A long row is a race that way, and a fair one. */
+const speedOf = ({ box, at, way }: Trap, run: Run) => {
+  const start = way > 0 ? box.left : box.right
+  const ahead = (run.hero.x - start) * way - at
+  const part = Math.max(0, Math.min(1, (ahead - HEELS) / FAR_AHEAD))
+  return FALL_SPEED + HURRY * part
+}
 
 /**
  * A row of books, each higher than a hero. When somebody is well past the first, it
@@ -46,7 +60,7 @@ export const tomes: TrapKind = {
         }
         break
       case "strike":
-        trap.at += FALL_SPEED
+        trap.at += speedOf(trap, run)
         if (trap.at >= widthOf(trap)) turnTo(trap, run, "rest")
         break
       case "rest":
