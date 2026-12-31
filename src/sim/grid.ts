@@ -59,25 +59,33 @@ type Slants = Readonly<{ slopes: boolean; roofs: boolean }>
 const known = new WeakMap<Grid, Slants>()
 /** Whether a room has any of these. Other cells come and go, but they stay. */
 export const slantsIn = (grid: Grid): Slants => {
+  const found = known.get(grid)
+  if (found) return found
   const has = (isIt: (cell: Cell) => boolean) =>
     grid.some((cells) => cells.some(isIt))
-  const found = known.get(grid) ?? {
+  const slants = {
     slopes: has(isSlope),
     roofs: has((cell) => !!roofIn(cell)),
   }
-  known.set(grid, found)
-  return found
+  known.set(grid, slants)
+  return slants
+}
+
+/** How high the line of a slope or a roof is at a place, if that is in its cell. */
+export const slantAt = (grid: Grid, x: number, y: number): number | null => {
+  const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
+  const cell = cellAt(grid, column, row)
+  const line = roofIn(cell) ?? (isSlope(cell) ? SLOPES[cell] : null)
+  if (!line) return null
+  return row * CELL + line[0] + (line[1] - line[0]) * (x / CELL - column)
 }
 
 /** Whether a point is in stone. */
 export const isStoneAt = (grid: Grid, x: number, y: number): boolean => {
-  const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
-  const cell = cellAt(grid, column, row)
-  const roof = roofIn(cell)
-  const line = roof ?? (isSlope(cell) ? SLOPES[cell] : null)
-  if (!line) return cell === "solid"
-  const at = row * CELL + line[0] + (line[1] - line[0]) * (x / CELL - column)
-  return roof ? y < at : y >= at
+  const cell = cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL))
+  const at = slantAt(grid, x, y)
+  if (at === null) return cell === "solid"
+  return isSlope(cell) ? y >= at : y < at
 }
 
 /** How high the stone is over a place. */

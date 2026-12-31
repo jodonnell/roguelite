@@ -1,5 +1,5 @@
 import { boxOf, type Box } from "@/src/sim/body"
-import { type FurnitureName, furniture } from "@/src/sim/furniture"
+import { type FurnitureName, allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
 import type { Run } from "@/src/sim/state"
@@ -26,7 +26,7 @@ export const roomWith = (kind: FurnitureName, rows: Rows, height = 12): Run => {
 }
 
 export const pieceOf = (run: Run, which = 0) => run.rooms[run.at].pieces[which]
-const kindIn = (run: Run): FurnitureKind => furniture[pieceOf(run).kind]
+const kindIn = (run: Run): FurnitureKind => allFurniture()[pieceOf(run).kind]
 
 export const ledgeOf = (run: Run, which = 0) => {
   const ledge = kindIn(run).ledges?.(pieceOf(run), run)[which]
@@ -52,6 +52,5 @@ export const setOn = (run: Run, which = 0, speed = 1) => {
 export const strikeAt = (run: Run, which = 0) => {
   const box: Box =
     kindIn(run).boxes?.(pieceOf(run), run)[which] ?? boxOf(run.hero)
-  run.hero.struck = []
-  return strikeFurniture(run, box)
+  return strikeFurniture(run, box, [])
 }

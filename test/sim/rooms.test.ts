@@ -156,6 +156,11 @@ L.oR
     ])
   })
 
+  it("refuses two doors at one side of a screen", () => {
+    expect(() => readPicture("#TT##T#\n#.....#\n#######")).toThrow(/doors/)
+    expect(() => readPicture("L...#\n#...#\nL...#")).toThrow(/doors/)
+  })
+
   it("refuses a door between two screens of one room", () => {
     const between = { mark: "R", column: SCREEN_COLUMNS - 1, row: 5 }
     expect(() => readPicture(pictureOf(["OO"], [between]))).toThrow(/door/)

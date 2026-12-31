@@ -1,9 +1,12 @@
 import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
+import type { SpellName } from "./spells"
+import type { Deed } from "./spells/spell"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds read
@@ -30,6 +33,20 @@ export type GameEvent = Readonly<
           /** A bellows pumps, and a pipe sounds. */
           | "pump"
           | "room"
+          /** A ball of ink hits the floor, and goes on. */
+          | "bounced"
+          /** Two that charged have run into each other. */
+          | "crash"
+          /** A bell rings on the back of another foe. */
+          | "chime"
+          /** A whole pot of ink has come down. */
+          | "splash"
+          /** The gates of a room come down, and rise again. */
+          | "gatesShut"
+          | "gatesOpened"
+          /** More foes are about to come, and each of them has come. */
+          | "waveComes"
+          | "arrived"
           /** The helm rings back at whoever hit it. */
           | "helm"
           /** The hero has stood still long enough for a harder blow. */
@@ -56,6 +73,8 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** What a found spell does, and how far around that place. */
+    | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */
     | { type: "stray" }
     | { type: "swing"; direction: Direction }
@@ -63,8 +82,12 @@ export type GameEvent = Readonly<
     | { type: "serve"; direction: Direction }
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }
+    /** The hero has hit a shot back to where it came from. */
+    | { type: "sentBack"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }
+    /** A champion has fallen. A "foeFell" comes with it. */
+    | { type: "crownFell"; kind: FoeName }
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
@@ -76,6 +99,8 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
+    | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** A find does something here, as far as this. */

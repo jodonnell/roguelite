@@ -73,7 +73,8 @@ const firstCell = (from: number) => Math.floor((from + TINY) / CELL)
 const lastCell = (to: number) => Math.floor((to - TINY) / CELL)
 
 /** Nothing gets into a slope, but for who stands on it. */
-const isStone = (cell: Cell) => cell === "solid" || isSlope(cell)
+const isStone = (cell: Cell) =>
+  cell !== "empty" && (cell === "solid" || isSlope(cell))
 
 /** Whether a cell is in the way, and not the ground that a body walks on. */
 const isInWay = (
@@ -153,15 +154,20 @@ const holds = (
   return false
 }
 
-/** Puts a body under a slanting ceiling that it got into. Tells whether it fits. */
-const duck = (body: Body, grid: Grid): boolean => {
+/**
+ * Puts a body under a slanting ceiling that it got into by going so far. If that is
+ * deeper, it came from the side, where it is a wall. Tells whether it fits.
+ */
+const duck = (body: Body, grid: Grid, gone: number): boolean => {
   const roof = roofIntoBox(grid, boxOf(body))
   if (roof === null) return false
   const { y } = body
+  if (roof - (y - body.height) > Math.abs(gone) + TINY) return false
   body.y = roof + body.height
   const ground = groundUnder(grid, boxOf(body), y)
-  // It doesn't go down through a platform that way.
+  // It doesn't go down into a slope or through a platform that way.
   const isFree =
+    (!ground || body.y <= ground.y + TINY) &&
     !hasSolid(grid, boxOf(body), ground) &&
     !holds(body, grid, lastCell(body.y), y, false, ground)
   if (isFree) body.vy = Math.max(0, body.vy)
@@ -174,16 +180,18 @@ const moveAcross = (body: Body, grid: Grid): boolean => {
   if (vx === 0) return false
   body.x += vx
   const box = boxOf(body)
-  if (climb(body, grid, vx) || duck(body, grid)) return false
+  if (climb(body, grid, vx) || duck(body, grid, vx)) return false
   if (roofIntoBox(grid, boxOf(body)) !== null) {
     Object.assign(body, { x, y, vx: 0 })
     return true
   }
   body.y = y
-  body.x =
+  const stop =
     vx > 0
       ? lastCell(box.right) * CELL - body.width / 2
       : (firstCell(box.left) + 1) * CELL + body.width / 2
+  // What it is stuck in may be behind it. Then it stays, and isn't put through that.
+  body.x = Math.abs(stop - x) > Math.abs(vx) + TINY ? x : stop
   // Under a low ceiling, a slope ends before the wall.
   if (!climb(body, grid, vx) && slopeUnder(body, grid, vx)) {
     body.x = x
@@ -199,7 +207,11 @@ const slipPastCorner = (body: Body, grid: Grid): boolean => {
     if (hasSolid(grid, box, groundUnder(grid, box, body.y))) continue
     const edge = shift > 0 ? firstCell(box.left) : lastCell(box.right) + 1
     // Just as far as it has to, so that it doesn't jump aside.
-    body.x = edge * CELL + (shift > 0 ? body.width : -body.width) / 2
+    const x = edge * CELL + (shift > 0 ? body.width : -body.width) / 2
+    // Beside a slant, the edge of a cell may not be what was in the way.
+    const slipped = boxOf({ ...body, x })
+    if (hasSolid(grid, slipped, groundUnder(grid, slipped, body.y))) continue
+    body.x = x
     return true
   }
   return false
@@ -209,7 +221,7 @@ const rise = (body: Body, grid: Grid) => {
   body.y += body.vy
   const box = boxOf(body)
   const ground = groundUnder(grid, box, body.y)
-  if (duck(body, grid)) return
+  if (duck(body, grid, body.vy)) return
   if (!hasSolid(grid, box, ground) || slipPastCorner(body, grid)) return
   body.y = (firstCell(box.top) + 1) * CELL + body.height
   body.vy = 0

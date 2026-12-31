@@ -20,10 +20,7 @@ export const isInSteam = (run: Run, foe: Foe): boolean =>
 export const quarrelsomeKettle: Find = {
   name: "The Quarrelsome Kettle",
   line: "It boils over at the least thing. You need only run past it.",
-  does: "A dash leaves a cloud of steam that scalds foes. You can dash.",
-  change(stats) {
-    stats.dashes = Math.max(1, stats.dashes)
-  },
+  does: "A dash leaves a cloud of steam that scalds foes.",
   on: {
     dash(run) {
       putThing(run, {

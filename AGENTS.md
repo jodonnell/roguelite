@@ -5,6 +5,8 @@
 - `npm run check` runs lint, types, formatting, unused code and unit tests. `npm run test:e2e` tests the built game in a
   browser. While working, `npm run test:changed` runs only the tests that a change affects. `npm run test:slowest` lists
   the slowest.
+- Somebody works at this computer, so the unit tests leave half of its cores free, and the browser tests let all else go
+  first. On a cloud VM nobody does: put `CI=1` before them there.
 - Files over 5 MB are refused, also if a later commit deletes them. Name the files that you add: no `git add -A`.
 - `npm run clashes` tells which branches clash, and in which files; `npm run clashes try <branch> <branch>` whether they
   still pass once joined. Neither changes anything here.
@@ -33,6 +35,12 @@ a second file and line, under the same name, in `src/draw/`.
   It has a plain voice until it gets its own in `src/sound/foes/`: the wind-up is a warning, so it is heard too.
 - **A hero:** `src/sim/heroes/` and `src/draw/heroes/`. It only says how it differs from `PLAIN_STATS`.
   What is heard when it is hurt is in `src/sound/heroes/`.
+- **A knack**, which is what only one hero can do, on the spell key: `src/sim/heroes/knacks/`, with its state as plain data in
+  `hero.knack`. `knack.ts` there says when each part of it is called. Its picture and its gauge at the health bar are in
+  `src/draw/heroes/knacks/`, its poses are `moves.knack` of the hero's glass, and its sounds are in `src/sound/knacks/`.
+  It tells of itself with "knack" events, each with a `what` of its own.
+  It hits with `hitIn` or `hurtFoe` of the kind "knack", as strongly as `ownStats(run)`, and learns by the kind of a blow what
+  the weapon does: so it works with each that is found. Tell its key in the hero's `knack`; `duo.test.ts` and `finds.test.ts` play it.
 - **A weapon:** `src/sim/weapons/` and `src/draw/weapons/`, and a test in `test/sim/weapons/`. It says how it is fought with,
   where that isn't as with a sword (`PLAIN_WEAPON` in `stats.ts`). The hero keeps its body, and its `hand` says how strongly,
   how fast and how far it swings whatever it finds. What a hero sets out with is in its own stats: `own.test.ts` holds those
@@ -51,8 +59,8 @@ a second file and line, under the same name, in `src/draw/`.
   - The tests find out whether every door can be reached with a basic jump: what is stood on is at most 3 cells above the last.
   - Something in a room may be far out of sight. Foes a screen away rest, and `castle.ts` counts screens, not rooms.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
-- **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in
-  `src/draw/effects.ts`, and give it a sound in `src/sound/play.ts`.
+- **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in the file of its
+  kind in `src/draw/effects/`, and give it a sound in `src/sound/play.ts`.
 
 `/?debug&seed=5` starts from that seed if there is no save, and puts the game in the console as `game`.
 

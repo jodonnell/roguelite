@@ -1,4 +1,3 @@
-import type { RoomName } from "@/src/sim/rooms"
 import {
   CELL,
   type Grid,
@@ -7,6 +6,7 @@ import {
   SCREEN_ROWS,
 } from "@/src/sim/grid"
 import type { Box } from "@/src/sim/body"
+import type { RoomName } from "@/src/sim/rooms"
 import type { Ledge, Plan, Screen } from "@/src/sim/rooms/template"
 import { bricks, type Cut, shards, strips } from "./cuts"
 import { scatter } from "./noise"
@@ -282,7 +282,7 @@ const cutStone = (
   cells: Cells,
   screen: Screen,
   hasStairs: boolean,
-  colors: readonly string[] = STONE,
+  { stone: colors = STONE, stoneCut = bricks(118, CELL, 5) }: Character,
 ) => {
   const { isSolid, isStone } = cells
   /** How many cells it is to the open: deep stone is nearly black. */
@@ -302,7 +302,7 @@ const cutStone = (
     colors,
     light: (x, y) => [0, 0.5, 0.38, 0.3, 0.25][depthAt(x, y)],
     unlit: 0.72,
-    cut: from(screen, bricks(118, CELL, 5)),
+    cut: from(screen, stoneCut),
     inner: 3.4,
     lead: 7,
   })
@@ -706,7 +706,7 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
             chains.some((chain) => Math.abs(x - chain.x) < 50),
         )
   cutSpikes(sheet, cells)
-  cutStone(sheet, cells, screen, hasStairs, character.stone)
+  cutStone(sheet, cells, screen, hasStairs, character)
   for (const { x, y, reach } of (character.hasRoses ?? true)
     ? findRoses(cells)
     : []) {

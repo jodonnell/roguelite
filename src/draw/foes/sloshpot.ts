@@ -28,6 +28,7 @@ const EYES = {
 
 /** A full pot of ink that is easily upset. */
 export const sloshpot: FoeGlass = {
+  trick: ["ink", "blob"],
   parts: {
     farFoot: { at: [-22, 0], glass: foot },
     nearFoot: { at: [18, 0], glass: foot },

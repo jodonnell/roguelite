@@ -175,6 +175,7 @@ const drip = (x: number, from: number, to: number): Stroke[] => [
 /** A beetle that carries lit candles on its back, and runs people over. */
 export const candleback: FoeGlass = {
   scale: 0.475,
+  trick: [0, 1, 2, 3, 4].map((i) => `flame${i}`),
   parts: {
     ...Object.fromEntries(
       LEGS.map((x, i) => [`leg${i}`, { at: [x, -38], glass: leg } as const]),

@@ -100,6 +100,7 @@ const EYES = {
 /** Three old books bound up in one strap, that go everywhere together. */
 export const omnibus: FoeGlass = {
   scale: 0.61,
+  trick: ["strap"],
   parts: {
     farBoot: { at: [-34, -38], glass: boot },
     nearBoot: { at: [22, -38], glass: boot },

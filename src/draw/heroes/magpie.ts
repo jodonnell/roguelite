@@ -1,3 +1,6 @@
+import { type Hero, swingPhase } from "@/src/sim/hero"
+import { FLIT_WINDUP } from "@/src/sim/heroes/knacks/magpie"
+import type { Run } from "@/src/sim/state"
 import { mix } from "../between"
 import {
   along,
@@ -11,8 +14,16 @@ import {
 } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
+import { creep, easeOut, overshoot } from "../pose"
 import type { HeroGlass } from "./figure"
-import { type Change, fallenWith, hold, type Moves } from "./moves"
+import {
+  aim,
+  type Change,
+  type Clock,
+  fallenWith,
+  hold,
+  type Moves,
+} from "./moves"
 
 const BLUE = "#1f55a8"
 const BLUE_LIGHT = "#5ad0f0"
@@ -78,7 +89,172 @@ const tiltAt = (time: number) => {
 
 const flick = (part: number) => 1 - (1 - part) ** 4.4
 
+/** Down on its toes with both knives behind it: here it goes. */
+const setting: Change = {
+  lean: -0.16,
+  tall: 0.76,
+  bodyY: 12,
+  bodyX: -14,
+  helmTurn: 0.16,
+  ...hold(-34, -70, -3.3),
+  ...holdFar(-58, -88, 3.5),
+  nearLegX: 34,
+  nearLegTurn: -0.5,
+  farLegX: -36,
+  farLegTurn: 0.5,
+}
+
+/** All of it is one line, with an open hand ahead. `down` is which way it goes. */
+const darting = (down: number): Change => ({
+  lean: 0.78 + down * 0.7,
+  tall: 1.16,
+  y: -16,
+  bodyX: 8,
+  helmX: 8,
+  helmTurn: -0.5 - down * 0.4,
+  ...hold(-30, -92, -2.9),
+  farHandX: 52,
+  farHandY: -112,
+  farWeaponTurn: 3.6,
+  nearLegX: -4,
+  nearLegY: -4,
+  nearLegTurn: 0.95,
+  farLegX: -20,
+  farLegY: -8,
+  farLegTurn: 1.25,
+})
+
+/** It snaps at the air, as a bird does at a fly, and looks into its hand. */
+const grabbing = (steps: number): Change => {
+  const isBack = steps > 7
+  return {
+    lean: isBack ? -0.04 : 0.26,
+    bodyX: isBack ? 0 : 14,
+    bodyY: 7,
+    helmTurn: isBack ? 0.24 : -0.1,
+    ...crouching,
+    ...hold(-28, -72, -3.1),
+    farHandX: isBack ? 40 : 74,
+    farHandY: isBack ? -66 : -94,
+    farWeaponTurn: isBack ? 2.4 : 3.6,
+  }
+}
+
+/** Its whole arm goes after what it has thrown, whichever way that is. */
+const tossing = (ahead: number, down: number): Change => {
+  const way = Math.atan2(down, Math.abs(ahead))
+  return {
+    lean: 0.12 + down * 0.1,
+    bodyX: 10 * Math.abs(ahead),
+    bodyY: 5 + down * 5,
+    bodyTurn: 0.12 + down * 0.1,
+    helmTurn: down * 0.3,
+    ...hold(18 + Math.cos(way) * 60, -84 + Math.sin(way) * 50, way),
+    ...holdFar(-62, -96, 3.6),
+  }
+}
+
+/** It squats on the wall as if that was the floor, on one knife and both feet. */
+const clinging = (time: number): Change => ({
+  lean: 0.2,
+  tall: 0.94,
+  bodyX: 2,
+  bodyY: 5 + Math.sin(time * 0.3) * 1.5,
+  bodyTurn: -0.04,
+  helmTurn: tiltAt(time) - 0.3,
+  ...hold(48, -60 + Math.sin(time * 0.3) * 2, -0.75),
+  farHandX: -46,
+  farHandY: -104,
+  farWeaponTurn: 3.5,
+  nearLegX: -14,
+  nearLegY: 4,
+  nearLegTurn: 0.95,
+  farLegX: -24,
+  farLegY: -10,
+  farLegTurn: 1.2,
+})
+
+/** For so long its arm is seen to throw, or to take something out of the air. */
+const TOSS_STEPS = 9
+const HOP_LEAN: Change = { lean: 0.5, tall: 1.12 }
+
+const legsOn = (hero: Hero, { stride, time }: Clock): Change => {
+  const from = !hero.isGrounded
+    ? falling(time)
+    : Math.abs(hero.vx) > 1
+      ? running(stride)
+      : crouching
+  const { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn } = {
+    nearLegY: 0,
+    farLegY: 0,
+    ...from,
+  }
+  return { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn }
+}
+
+const byKnack = (run: Run, clock: Clock) => {
+  const { hero, stats } = run
+  const { knack } = hero
+  if (knack?.of !== "magpie") return null
+  const { act, lastThrow, lastPluck } = knack
+  if (hero.move === "knack" && act) {
+    const { steps } = act
+    if (act.what === "grab") {
+      const change = grabbing(steps)
+      return aim(steps > 7 ? "look" : "grab", 4, overshoot, change)
+    }
+    if (act.what === "pulled") {
+      const down = (knack.pull?.y ?? hero.y) < hero.y - 200 ? -1 : -0.3
+      return aim("pulled", 3, easeOut, darting(down))
+    }
+    return steps <= FLIT_WINDUP
+      ? aim("flit windup", 3, creep, setting)
+      : aim("flit", 2, easeOut, darting(act.wayY))
+  }
+  if (hero.move !== "free" || swingPhase(hero, stats)) return null
+  if (lastThrow.steps < TOSS_STEPS) {
+    const pose = tossing(lastThrow.x, lastThrow.y)
+    const name = `toss ${knack.collar.length}`
+    return aim(name, 3, overshoot, pose, legsOn(hero, clock))
+  }
+  if (lastPluck.steps < TOSS_STEPS) {
+    const { x, y } = lastPluck
+    const long = Math.max(1, Math.hypot(x, y))
+    const pose = tossing(x / long, y / long)
+    const name = `pluck ${knack.collar.length}`
+    return aim(name, 3, overshoot, pose, legsOn(hero, clock))
+  }
+  if (hero.cling !== 0) {
+    return aim("cling", 5, overshoot, clinging(clock.time))
+  }
+  return hero.hopSteps > 0
+    ? aim("hop off", 4, easeOut, falling(clock.time), HOP_LEAN)
+    : null
+}
+
+// Its arms are spread as if it could fly.
+const falling = (time: number): Change => ({
+  lean: 0.12,
+  ...hold(
+    66,
+    -108 + Math.sin(time * 0.45) * 13,
+    -0.7 + Math.sin(time * 0.45 - 0.7) * 0.3,
+  ),
+  ...holdFar(
+    -68,
+    -112 + Math.sin(time * 0.45) * 13,
+    3.9 - Math.sin(time * 0.45 - 0.7) * 0.3,
+  ),
+  nearLegX: 20,
+  nearLegY: -16,
+  nearLegTurn: -0.7,
+  farLegX: -18,
+  farLegY: -16,
+  farLegTurn: 0.7,
+})
+
 const moves: Partial<Moves> = {
+  knack: byKnack,
   // It is never quite still.
   idle: (time) => {
     const breath = Math.sin(time * 0.1)
@@ -103,26 +279,7 @@ const moves: Partial<Moves> = {
     farLegY: -4,
     farLegTurn: 1,
   },
-  // Its arms are spread as if it could fly.
-  falling: (time) => ({
-    lean: 0.12,
-    ...hold(
-      66,
-      -108 + Math.sin(time * 0.45) * 13,
-      -0.7 + Math.sin(time * 0.45 - 0.7) * 0.3,
-    ),
-    ...holdFar(
-      -68,
-      -112 + Math.sin(time * 0.45) * 13,
-      3.9 - Math.sin(time * 0.45 - 0.7) * 0.3,
-    ),
-    nearLegX: 20,
-    nearLegY: -16,
-    nearLegTurn: -0.7,
-    farLegX: -18,
-    farLegY: -16,
-    farLegTurn: 0.7,
-  }),
+  falling,
   dashing: {
     lean: 0.58,
     tall: 0.8,

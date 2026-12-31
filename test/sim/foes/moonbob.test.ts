@@ -187,3 +187,32 @@ describe.each(withBob)("the moonbob in the room %s", (name) => {
     })
   })
 })
+
+describe("a moonbob that is stopped in its swing", () => {
+  it("swings down to where it hangs, and doesn't jump there", () => {
+    const run = runIn(`
+####################
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#.........k........#
+#..................#
+#@.................#
+####################
+`)
+    run.hero.safeSteps = 10_000
+    const [foe] = run.rooms[run.at].foes
+    foe.mood = "windup"
+    play(run, {}, 45)
+    const aside = Math.abs(foe.x - foe.homeX)
+    expect(aside).toBeGreaterThan(100)
+    foe.mood = "rest"
+    foe.moodSteps = 0
+    play(run, {}, 1)
+    expect(Math.abs(foe.x - foe.homeX)).toBeGreaterThan(aside / 2)
+    play(run, {}, 60)
+    expect(Math.abs(foe.x - foe.homeX)).toBeLessThan(10)
+  })
+})

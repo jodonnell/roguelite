@@ -485,6 +485,7 @@ const BELL_TOP = 178
 export const tollcrab: FoeGlass = {
   scale: SCALE,
   scatters: 2.4,
+  trick: ["clapper"],
   // It is too heavy to be squashed much, and its claws are where they hit.
   gives: 0.2,
   parts: {

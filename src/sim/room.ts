@@ -31,6 +31,10 @@ const findPieces = (
   })
 }
 
+/** Whether no foe is left in a room, and none is still to come. */
+export const isWon = ({ foes, siege }: Room): boolean =>
+  foes.length === 0 && !siege?.waves.length && !siege?.coming.length
+
 export const createRoom = (
   plan: Plan,
   open: readonly Door[],
@@ -60,6 +64,8 @@ export const createRoom = (
     }),
     pieces: findPieces(plan, furniture),
     loot: [],
+    lecterns: [],
+    siege: null,
     stands: [],
   }
 }

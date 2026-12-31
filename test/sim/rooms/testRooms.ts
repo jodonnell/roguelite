@@ -9,6 +9,7 @@ import {
   type Cell,
   type Grid,
   hasSpikes,
+  isSlope,
   isStoneAt,
   SCREEN_COLUMNS,
   SCREEN_ROWS,
@@ -28,6 +29,7 @@ import {
   isSameScreen,
   screenAt,
 } from "@/src/sim/rooms/template"
+import { floorsIn } from "@/src/sim/siege"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { stepFurniture, strikeFurniture } from "@/src/sim/stepFurniture"
 import { offerWeapon } from "@/src/sim/stands"
@@ -361,6 +363,24 @@ export const testRooms = (file: number) => {
       expectPropsInReach(after(standAt(now, 0)).spots)
     })
 
+    it("has every floor in reach on which foes of a later wave may stand", () => {
+      const [side] = doorsOf(plan)
+      const { spots } = playing(standAt(plan, side))
+      const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
+      const floors = floorsIn(
+        plan.grid,
+        plan.doors.map(({ box }) => box),
+        homes,
+      )
+      const lost = floors.filter(
+        ({ x, y }) =>
+          !spots.some(
+            (spot) => spot.y === y && Math.abs(spot.x - x) < CELL * 2,
+          ),
+      )
+      expect(lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
+    })
+
     it("has every weapon that it offers in reach", () => {
       const { spots } = playing(standAt(plan, 0))
       const run = newRun()
@@ -400,6 +420,16 @@ export const testRooms = (file: number) => {
       }
     })
 
+    it("has stone under its slopes, so that nobody gets into them from below", () => {
+      plan.grid.forEach((cells, row) =>
+        cells.forEach((cell, column) => {
+          if (!isSlope(cell)) return
+          const below = cellAt(plan.grid, column, row + 1)
+          expect(below, `under ${column}, ${row}`).toBe("solid")
+        }),
+      )
+    })
+
     it("has no foe that stands in a wall", () => {
       const { grid, foes } = createRoom(plan, [], 0)
       for (const foe of foes) {
@@ -436,6 +466,17 @@ export const testRooms = (file: number) => {
           expect(isPricked, nameOf(plan, door)).toBe(false)
         }
       }
+    })
+
+    it("has one door at most at each side of a screen, all of it open", () => {
+      plan.doors.forEach(({ box: { left, right, top, bottom } }, door) => {
+        for (let y = top; y < bottom; y += CELL) {
+          for (let x = left; x < right; x += CELL) {
+            const isShut = isStoneAt(plan.grid, x + CELL / 2, y + CELL / 2)
+            expect(isShut, `${nameOf(plan, door)} at ${x / CELL}`).toBe(false)
+          }
+        }
+      })
     })
 
     it("has side doors that are three cells high", () => {
