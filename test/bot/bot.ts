@@ -856,6 +856,7 @@ export const createBot = (
     goal: Goal,
     overlooked: ReadonlySet<number>,
   ): Plan => {
+    if (level.tricks === 0) return plain
     const { hero, spell, pocket } = run
     const canConjure = [spell, pocket].some((one) => one && castsIn(one) >= 1)
     const known = [...TRICKS, ...(canConjure ? CONJURES : [])]

@@ -145,8 +145,8 @@ const wanderingHands = (keeper: Keeper): Hands => {
   }
 }
 
-/** With fewer tricks than it knows, as each is tried out by the real rules. */
-const HURRIED = { ...LEVELS.expert, tricks: 1 }
+/** Without its tricks, as each of those is tried out by the real rules. */
+const HURRIED = { ...LEVELS.expert, tricks: 0 }
 
 /** Sees what comes, plays to win, and takes all that there is. */
 const expertHands = (keeper: Keeper, run: Run): Hands => {
