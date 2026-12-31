@@ -1,6 +1,7 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { colorRoom } from "./color"
+import { castFound, chargeSpell, stepConjured } from "./conjure"
 import { goThroughDoors } from "./doors"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
@@ -53,6 +54,8 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
     shots: [],
+    spell: null,
+    conjured: [],
     gold: 0,
     freeze: 0,
     ending: null,
@@ -74,7 +77,8 @@ export const stepRun = (run: Run, input: Input) => {
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)
-    for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    const moving = [hero, ...foes, ...run.shots, ...run.conjured, ...loot]
+    for (const body of moving) holdStill(body)
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
@@ -82,9 +86,13 @@ export const stepRun = (run: Run, input: Input) => {
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
   castSpell(run)
+  castFound(run)
+  const before = run.events.length
   strike(run)
+  chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
   stepFoes(run)
+  stepConjured(run)
   stepShots(run)
   stepLoot(run)
   touchFoes(run)

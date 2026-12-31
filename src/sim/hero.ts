@@ -41,6 +41,7 @@ export const JUMP_WAIT_STEPS = 8
 const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
 const SPELL_WAIT_STEPS = 10
+const CONJURE_WAIT_STEPS = 10
 
 /** What is left of the running speed while the sword is out, on the ground. */
 const SWING_SPEED = 0.35
@@ -81,6 +82,7 @@ export type Hero = Body & {
   attackWait: number
   dashWait: number
   spellWait: number
+  conjureWait: number
   /** Steps in which it can still jump as if it stood. */
   coyote: number
   /** It rises by a jump that letting go of the key cuts short. */
@@ -89,6 +91,8 @@ export type Hero = Body & {
   dashes: number
   dashRest: number
   spellRest: number
+  /** For how many steps it is still seen to cast a spell that it has found. */
+  conjuring: number
   /** How many times it has swung. */
   swings: number
   /** What it has hit in this swing already, by number. */
@@ -110,12 +114,14 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   attackWait: 0,
   dashWait: 0,
   spellWait: 0,
+  conjureWait: 0,
   coyote: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
   dashRest: 0,
   spellRest: 0,
+  conjuring: 0,
   swings: 0,
   struck: [],
   hasSlammed: false,
@@ -129,6 +135,7 @@ export const readInput = (hero: Hero, input: Input) => {
   if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
   if (isPressed("attack")) hero.attackWait = ATTACK_WAIT_STEPS
   if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
+  if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
   if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
 }
@@ -359,12 +366,14 @@ export const stepHero = (
   hero.attackWait = countDown(hero.attackWait)
   hero.dashWait = countDown(hero.dashWait)
   hero.spellWait = countDown(hero.spellWait)
+  hero.conjureWait = countDown(hero.conjureWait)
   readInput(hero, input)
   hero.moveSteps += 1
   hero.hasSlammed = false
   hero.safeSteps = countDown(hero.safeSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
+  hero.conjuring = countDown(hero.conjuring)
   MOVES[hero.move](hero, stats, grid, events)
   move(hero, grid, stats, events)
 }

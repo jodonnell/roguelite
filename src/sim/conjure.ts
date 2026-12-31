@@ -1,0 +1,74 @@
+import { holdStill } from "./body"
+import type { GameEvent } from "./events"
+import { type SpellName, spells } from "./spells"
+import { type Deed, effortOf, type HeldSpell, type Spell } from "./spells/spell"
+import type { Run } from "./state"
+
+/*
+ * Casts the spells that heroes find on their way, one at a time. They come on top
+ * of what a hero can do by itself, and it has to fight for each cast: only blows
+ * with its weapon bring the next one nearer.
+ */
+
+/** For how many steps the hero is seen to cast. */
+const CONJURING_STEPS = 9
+
+const spellOf = (name: SpellName): Spell => spells[name]
+
+/** A spell as it is found: ready to be tried. */
+export const freshSpell = (name: SpellName): HeldSpell => ({
+  name,
+  effort: spellOf(name).cost,
+})
+
+/** How many casts the hero has ready, with the part of the next one. */
+export const castsOf = ({ spell }: Pick<Run, "spell">): number =>
+  spell ? spell.effort / spellOf(spell.name).cost : 0
+
+const say = (run: Run, spell: SpellName, deed: Deed) => {
+  const { x, y, height } = run.hero
+  run.events.push({
+    type: "spell",
+    spell,
+    deed,
+    x,
+    y: y - height / 2,
+    reach: 0,
+  })
+}
+
+export const castFound = (run: Run) => {
+  const { hero, spell } = run
+  if (!spell || hero.conjureWait === 0) return
+  if (hero.move !== "free" || run.ending) return
+  hero.conjureWait = 0
+  const { cost, cast } = spellOf(spell.name)
+  if (spell.effort < cost || !cast(run)) {
+    say(run, spell.name, "failed")
+    return
+  }
+  spell.effort -= cost
+  hero.conjuring = CONJURING_STEPS
+  say(run, spell.name, "cast")
+}
+
+/** Counts the blows among what has just happened towards the next cast. */
+export const chargeSpell = (run: Run, events: readonly GameEvent[]) => {
+  const { spell, stats } = run
+  if (!spell) return
+  const hits = events.filter(({ type }) => type === "foeHit").length
+  const before = Math.floor(castsOf(run))
+  const most = spellOf(spell.name).cost * stats.casts
+  spell.effort = Math.min(most, spell.effort + hits * effortOf(stats))
+  if (Math.floor(castsOf(run)) > before) say(run, spell.name, "ready")
+}
+
+/** What was conjured goes on, whatever the hero holds by now. */
+export const stepConjured = (run: Run) => {
+  for (const thing of run.conjured) {
+    holdStill(thing)
+    thing.age += 1
+    if (spellOf(thing.spell).step(run, thing)) continue
+    run.conjured = run.conjured.filter((other) => other !== thing)
+  }
+}

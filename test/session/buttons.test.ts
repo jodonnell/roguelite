@@ -36,3 +36,21 @@ it("reads a gamepad's stick and buttons", () => {
   const readPad = createButtons({ gamepads: () => [null, pad] })
   expect(readPad()).toMatchObject({ left: true, right: false, jump: true })
 })
+
+it("has keys and shoulder buttons for the spell that was found", () => {
+  for (const code of ["KeyF", "KeyO"]) {
+    key("keydown", code)
+    expect(read()).toMatchObject({ conjure: true, spell: false })
+    key("keyup", code)
+  }
+  for (const shoulder of [4, 6]) {
+    const pad = {
+      axes: [],
+      buttons: Array.from({ length: 16 }, (_, i) => ({
+        pressed: i === shoulder,
+      })),
+    }
+    const readPad = createButtons({ gamepads: () => [pad] })
+    expect(readPad().conjure).toBe(true)
+  }
+})

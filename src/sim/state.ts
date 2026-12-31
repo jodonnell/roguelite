@@ -9,6 +9,7 @@ import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
 import type { Shot } from "./shots"
+import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stats } from "./stats"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
@@ -47,6 +48,10 @@ export type Run = {
   enteredBy: Side | null
   hero: Hero
   shots: Shot[]
+  /** The spell that it has found, if it has. */
+  spell: HeldSpell | null
+  /** What found spells have put into the room. */
+  conjured: Conjured[]
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

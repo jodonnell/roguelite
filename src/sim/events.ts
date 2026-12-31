@@ -2,6 +2,8 @@ import type { Direction } from "./body"
 import type { FoeName } from "./foes"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
+import type { SpellName } from "./spells"
+import type { Deed } from "./spells/spell"
 
 /** What happened in a step, for whoever shows it. The rules never read these. */
 export type GameEvent = Readonly<
@@ -21,6 +23,8 @@ export type GameEvent = Readonly<
           | "room"
       }
     | { type: "cast" }
+    /** What a found spell does, and how far around that place. */
+    | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     | { type: "swing"; direction: Direction }
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }

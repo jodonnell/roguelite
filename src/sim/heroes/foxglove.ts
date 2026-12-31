@@ -18,5 +18,6 @@ export const foxglove: HeroKind = {
     fireflies: 1,
     fireflyDamage: 11,
     fireflyRest: 34,
+    casts: 2,
   },
 }
