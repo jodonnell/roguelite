@@ -31,27 +31,42 @@ type Plan = Readonly<{
   turnAt: number
   jumpFor: number
   attackAt: number
+  dashAt: number
+  spellFor: number
 }>
 const NEVER = 1000
 
-const PLANS: readonly Plan[] = [1, -1, 0].flatMap((way) =>
-  [
-    { way },
-    { way, attackAt: 1 },
-    { way, after: 0, turnAt: 10 },
-    { way, jumpFor: 7 },
-    { way, jumpFor: 22 },
-    { way, jumpFor: 22, attackAt: 10 },
-    { way, after: -way, turnAt: 18, jumpFor: 22 },
-    { way, after: 0, turnAt: 14, jumpFor: 12 },
-  ].map((plan) => ({
-    after: way,
-    turnAt: NEVER,
-    jumpFor: 0,
-    attackAt: NEVER,
-    ...plan,
-  })),
-)
+const plansOf = (tries: (way: number) => Partial<Plan>[]): readonly Plan[] =>
+  [1, -1, 0].flatMap((way) =>
+    tries(way).map((plan) => ({
+      after: way,
+      turnAt: NEVER,
+      jumpFor: 0,
+      attackAt: NEVER,
+      dashAt: NEVER,
+      spellFor: 0,
+      way,
+      ...plan,
+    })),
+  )
+
+const PLANS = plansOf((way) => [
+  { way },
+  { way, attackAt: 1 },
+  { way, after: 0, turnAt: 10 },
+  { way, jumpFor: 7 },
+  { way, jumpFor: 22 },
+  { way, jumpFor: 22, attackAt: 10 },
+  { way, after: -way, turnAt: 18, jumpFor: 22 },
+  { way, after: 0, turnAt: 14, jumpFor: 12 },
+])
+/** All that the war horse does well it does at a gallop. */
+const RIDES = plansOf((way) => [
+  { way, spellFor: 30 },
+  { way, spellFor: 60, jumpFor: 22 },
+  { way, dashAt: 1 },
+  { way, dashAt: 1, after: -way, turnAt: 2 },
+])
 
 const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
   const way = step < plan.turnAt ? plan.way : plan.after
@@ -62,12 +77,15 @@ const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
     jump: step > 0 && step <= plan.jumpFor,
     attack: step === plan.attackAt,
     // Fireflies go out whenever they have rested.
-    spell: canCast && step % 2 === 1,
+    spell: (canCast && step % 2 === 1) || step < plan.spellFor,
+    dash: step === plan.dashAt,
   }
 }
 
 const copy = (run: Run): Run => ({
   ...run,
+  // A gallop changes how fast it is.
+  stats: { ...run.stats },
   // With all that its knack keeps.
   hero: structuredClone(run.hero),
   shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
@@ -162,6 +180,7 @@ export const playFight = (
   for (const foe of foesOf(run)) foe.health *= left
   const keeper: Keeper = { random: seed }
   const canCast = stats.fireflies > 0
+  const plans = hero === "warhorse" ? [...PLANS, ...RIDES] : PLANS
   const attacks = new Set<string>()
   let hits = 0
   let steps = 0
@@ -176,7 +195,7 @@ export const playFight = (
       let best = judge(plan, held)
       const weighsAll = sinceThought >= HOLDS || best < -MINDS_HITS / 2
       if (weighsAll) sinceThought = 0
-      for (const one of weighsAll ? PLANS : []) {
+      for (const one of weighsAll ? plans : []) {
         const worth = judge(one, 0)
         if (worth <= best) continue
         best = worth
