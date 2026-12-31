@@ -516,7 +516,7 @@ export const omnibus: FoeGlass = {
         nearBoot: { x: 4 },
         low: { turn: 0.05, x: 5 },
         middle: { x: -10, y: 18, turn: 0.03, wide: 0.04, tall: -0.05 },
-        top: { x: 2, turn: -0.05 },
+        top: { x: 2, y: 4, turn: -0.05 },
         topTeeth: {},
         jawTeeth: {},
         bellows: { tall: -0.2 },
