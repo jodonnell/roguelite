@@ -8,6 +8,7 @@ import { createDrag, type Dragged } from "../drag"
 import type { Glass } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createShards } from "../glass/shards"
+import { createSpill, type Glow } from "../glass/spill"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose, unwindPose } from "../pose"
@@ -99,6 +100,8 @@ export type HeroGlass = Readonly<{
   weaponLength: number
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
+  /** The light that it throws around it, and on the floor. */
+  glow?: Glow
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
   ownColors: readonly string[]
@@ -441,6 +444,9 @@ const EDGE_TURN = 0.15
 /** From where on the blade leaves light behind. */
 const LIGHT_FROM = 0.52
 const FLASH_STEPS = 5
+/** How large the light is that a hero throws. */
+const SPILL_WIDTH = 84
+const SPILL_HEIGHT = 132
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -450,8 +456,18 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const shards = createShards()
   /** All that is above the ground, where a weapon goes into it. */
   const above = new Graphics()
+  const spill = glass.glow
+    ? createSpill(glass.glow, SPILL_WIDTH, SPILL_HEIGHT)
+    : null
   const view = new Container({
-    children: [streaks.view, parts.view, shards.view, above],
+    children: [
+      streaks.view,
+      new Container({
+        children: [...(spill ? [spill.view] : []), parts.view],
+      }),
+      shards.view,
+      above,
+    ],
   })
   const { bladeLight, ownColors, weaponLength } = glass
   const moves = movesOf(glass)
@@ -704,6 +720,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       shards.burst(place, { count: 1, colors: [color], speed: 3, size: 13 }),
     )
     shards.step(run.rooms[run.at].grid)
+    spill?.step(hero.isGrounded)
     leaveLight(run)
   }
 
@@ -737,6 +754,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
+      spill?.draw(x, y, frame.light, alpha)
       streaks.draw(isStill ? 1 : alpha)
       shards.draw(run.freeze > 0 ? 0 : alpha)
     },

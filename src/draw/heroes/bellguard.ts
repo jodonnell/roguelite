@@ -135,6 +135,7 @@ export const bellguard: HeroGlass = {
     },
   ],
   weaponLength: 170,
+  glow: { color: "#b87a2a", floor: "#ffb84a" },
   bladeLight: ["#fff2b8", "#ffd45a", "#ffe48a"],
   ownColors: [GOLD, TEAL, BRONZE, "#ffb52e"],
 }

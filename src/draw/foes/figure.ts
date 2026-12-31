@@ -5,6 +5,7 @@ import { mix, placeOf } from "../between"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
+import { createSpill, type Glow } from "../glass/spill"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -96,6 +97,8 @@ export type FoeGlass = Readonly<{
   poses: Readonly<Record<string, FoePose>>
   /** What moves all the time: added to the pose. */
   stirs?: (moment: Moment) => Pose
+  /** The light that it throws around it, and on the floor. */
+  glow?: Glow
   /** Its parts lie about for longer than those of others. */
   scatters?: number
   /** It falls apart into these colors. */
@@ -395,6 +398,7 @@ const SHRINKING_STEPS = 14
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
   const { scale = SCALE, stirs, poses } = glass
+  let spill: ReturnType<typeof createSpill> | null = null
   const view = new Container({ children: [glow, root] })
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
@@ -465,6 +469,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     ahead = (foe.x - foe.wasX) * foe.facing
     down = foe.y - foe.wasY
     if (foe.isGrounded) walked += ahead
+    if (glass.glow && !spill) {
+      spill = createSpill(glass.glow, foe.width, foe.height)
+      view.addChildAt(spill.view, 0)
+    }
+    spill?.step(foe.isGrounded)
     const look = `${foe.mood} ${foe.attack}`
     if (mood !== look) {
       // Each mood begins with a jolt, so that the change is seen.
@@ -543,6 +552,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
       )
+      spill?.draw(0, 0, light, alpha)
       const isBlinking = foe.mood === "idle" && time % BLINK_EVERY < BLINK_STEPS
       for (const joint of joints) {
         const { on } = joint.part
@@ -571,6 +581,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     edges,
     shatter(direction) {
       glow.detachAll()
+      spill?.view.destroy({ children: true })
+      spill = null
       // It can do no more harm, so nothing of it is red.
       for (const { halos } of joints) {
         for (const place of halos) place.visible = false
