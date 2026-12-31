@@ -1,4 +1,6 @@
 import { Container } from "pixi.js"
+import { airOf } from "@/src/sim/foes/eiderdowagerCourses"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
 import { disc, NIGHT } from "./foes/pieces"
@@ -18,7 +20,7 @@ const WHITE = ["#fff6dc", "#fff0e6"]
 const SCARVES = ["#ff8ac4", "#ffc94a", "#3fd0b8", "#a878ff", "#ffa45e"]
 const COUNT = 13
 /** They are off one after the other. */
-const APART = 5
+const APART = 6
 /** Once around the room, and out through the window. */
 const FLIGHT_STEPS = 118
 /** Where the sun is in the great window, as seen in the room. */
@@ -53,6 +55,25 @@ const wing: Glass = [
   },
 ]
 
+/** All that is left of her: an empty quilt. */
+const QUILT_WIDTH = 270
+const quilt: Glass = [
+  {
+    points: [
+      -135, -70, -60, -78, 10, -70, 80, -78, 135, -68, 141, 0, 133, 70, 60, 78,
+      0, 70, -70, 78, -135, 70, -141, 0,
+    ],
+    colors: ["#ff8ac4", "#ffc94a", "#3fd0b8", "#a878ff", "#ffeccb", "#7ac8ff"],
+    cut: (x, y) =>
+      Math.floor((x + y) / 54) * 37 + Math.floor((x - y) / 54) + 11,
+    inner: 3.6,
+    outer: 7,
+  },
+]
+/** It is this flat once it lies on the floor. */
+const FLAT = 0.2
+const DRIFT_SPEED = 4.2
+
 const createGoose = (i: number) => {
   const wings = [createPart(wing).view, createPart(wing).view]
   const goose = createPart(body(SCARVES[i % SCARVES.length])).view
@@ -66,15 +87,22 @@ const createGoose = (i: number) => {
  * can be drawn, and they fly once around the room and out into the evening.
  */
 export const createGeeseView = (): GeeseView => {
-  preloadGlass([wing, ...SCARVES.map(body)])
+  preloadGlass([quilt, wing, ...SCARVES.map(body)])
   const view = new Container()
   let geese: ReturnType<typeof createGoose>[] = []
   let from = { x: 0, y: 0 }
   let age = 0
+  const sheet = createPart(quilt).view
+  sheet.visible = false
+  view.addChild(sheet)
+  let floor = 0
+  /** How far it is over the floor. */
+  let over = 0
 
   const clear = () => {
     for (const goose of geese) goose.view.destroy({ children: true })
     geese = []
+    sheet.visible = false
   }
 
   /** Where one is, from 0 as it hatches to 1 as it is gone into the sun. */
@@ -82,7 +110,7 @@ export const createGeeseView = (): GeeseView => {
     const turn = part * Math.PI * 2.1 - Math.PI / 2
     const way = from.x < STAGE_WIDTH / 2 ? 1 : -1
     const wide = 620 * (1 - part * 0.75)
-    const aside = Math.sin(i * 2.4) * 46 * (1 - part)
+    const aside = (i % 2 ? 1 : -1) * (20 + i * 5) * (1 - part)
     const ring = {
       x: AWAY.x - way * Math.cos(turn) * wide,
       y: 520 + Math.sin(turn + Math.PI) * 250 * (1 - part) + aside,
@@ -95,6 +123,20 @@ export const createGeeseView = (): GeeseView => {
     return { x: mix(x, AWAY.x, end * end), y: mix(y, AWAY.y, end * end) }
   }
 
+  /** It sways down like a leaf, and lies down flat. */
+  const drawQuilt = (alpha: number) => {
+    if (!sheet.visible) return
+    const high = Math.max(0, over - DRIFT_SPEED * alpha)
+    const loose = Math.min(1, high / 120)
+    const sway = Math.sin((age + alpha) / 13) * loose
+    const tall = FLAT + 0.45 * loose + Math.abs(sway) * 0.2
+    const half = QUILT_WIDTH / 2
+    const x = Math.max(CELL + half, Math.min(STAGE_WIDTH - CELL - half, from.x))
+    sheet.position.set(x + sway * 46, floor - high - 70 * tall)
+    sheet.rotation = sway * 0.3
+    sheet.scale.set(1 - 0.1 * loose, tall)
+  }
+
   return {
     view,
     step(run) {
@@ -105,13 +147,21 @@ export const createGeeseView = (): GeeseView => {
         clear()
         from = { x: event.x, y: event.y }
         age = 0
+        floor = airOf(run.rooms[run.at].grid).floor
+        over = Math.max(0, floor - event.y)
+        sheet.visible = true
         geese = Array.from({ length: COUNT }, (_, i) => createGoose(i))
         // Those that are off first are farthest away in the end.
         view.addChild(...geese.map((goose) => goose.view).toReversed())
       }
-      if (geese.length > 0 && age > FLIGHT_STEPS + COUNT * APART) clear()
+      over = Math.max(0, over - DRIFT_SPEED)
+      if (geese.length > 0 && age > FLIGHT_STEPS + COUNT * APART) {
+        for (const goose of geese) goose.view.destroy({ children: true })
+        geese = []
+      }
     },
     draw(alpha) {
+      drawQuilt(alpha)
       geese.forEach(({ view: goose, wings }, i) => {
         const part = (age + alpha - i * APART) / FLIGHT_STEPS
         goose.visible = part > 0 && part < 1
