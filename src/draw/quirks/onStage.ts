@@ -1,4 +1,5 @@
 import { Container } from "pixi.js"
+import { CELL, cellAt, ROOM_ROWS } from "@/src/sim/grid"
 import { MOST_APPLAUSE } from "@/src/sim/quirks/onStage"
 import { disc } from "../foes/pieces"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -152,6 +153,9 @@ const tulip = (color: string): Glass => [
 ]
 const TULIPS = [tulip("#ffd45a"), tulip("#ff9fd0"), tulip("#c9a8ff")]
 
+/** How far a head and two elbows reach. */
+const ASIDE = [-50, 0, 50]
+
 const THROW_STEPS = 46
 const LIE_STEPS = 90
 
@@ -251,13 +255,19 @@ export const onStage: QuirkLook = ({ shout }) => {
       }
       thrown = thrown.filter(({ age }) => age <= THROW_STEPS + LIE_STEPS)
     },
-    draw(_, alpha, __, time) {
+    draw({ rooms, at }, alpha, _, time) {
+      const { grid } = rooms[at]
       const isCross = sinceBoo < 80
       people.forEach(({ view, body, hands, own }, i) => {
         const clap = Math.abs(Math.sin(time * 0.3 + own))
         const isClapping = !isCross && loud > 0.08 + (i % 5) * 0.1
         const shake = isCross ? Math.sin(time * 0.45 + own) * 0.12 : 0
         body.rotation = Math.sin(time * 0.03 + own) * 0.04 + shake
+        // Nobody sits before a way down through the floor.
+        view.visible = ASIDE.every((by) => {
+          const column = Math.floor((view.x + by) / CELL)
+          return cellAt(grid, column, ROOM_ROWS - 1) !== "empty"
+        })
         view.y =
           STAGE_HEIGHT - 20 - (isClapping ? clap * 7 * Math.min(1, loud) : 0)
         hands.forEach(({ view: one }, side) => {
