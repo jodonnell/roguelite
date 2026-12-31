@@ -43,6 +43,9 @@ const MOST_OUT = 20 * CELL
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
 
+/** Seven stars, once all of them are awake, for whoever gets more than others too. */
+const PAID_BY_STARS = 7 * 11 * 4
+
 /** What a trap pays: for each heap under a rug, and for the song of a choir. */
 const PAID_BY_TRAPS: Partial<Record<TrapAct, number>> = {
   prize: 22,
@@ -271,6 +274,9 @@ export const watch = (run: Run) => {
       }
       if (event.type === "furniture" && event.what === "shakes") {
         shaken += paid(run, room, PROPS.jar.gold * MOST_JARS)
+      }
+      if (event.type === "furniture" && event.what === "all") {
+        shaken += PAID_BY_STARS
       }
       if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {
