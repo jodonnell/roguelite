@@ -1,4 +1,6 @@
 import type { Direction } from "./body"
+import type { CandleName } from "./candles"
+import type { DeedName } from "./deeds"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
@@ -180,6 +182,10 @@ export type GameEvent = Readonly<
     | { type: "find"; find: FindName; reach: number }
     /** A find is gone for good: another one has eaten it. */
     | { type: "eaten"; find: FindName }
+    /** What a candle of the gate does here, in a word of its own, as far as this. */
+    | { type: "candle"; candle: CandleName; what: string; reach: number }
+    /** Something was done that goes into the chronicle. */
+    | { type: "deed"; deed: DeedName }
     /**
      * What one of the folk did, in a word of its own, and the gold and the health that
      * came of it.

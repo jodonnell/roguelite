@@ -10,13 +10,22 @@ const TOP = [2, -132] as const
 /** All its birthdays at once: a cake of two tiers, and a crown of paper. */
 export const candleback = dress("candleback", {
   colors: {
-    "#c22a48": COCOA,
-    "#ffedb8": "#fff4f0",
-    "#ffbe3a": ROSE,
-    "#4a1038": "#8a3a5a",
-    "#6a3f9a": "#3f9a8a",
-    "#8a3a72": "#6a3f2a",
+    // The cake is mint, and the beetle in it of cocoa.
+    "#94204e": "#249a80",
+    "#f0603c": "#a8f2b4",
+    "#5c0c44": "#0f4460",
+    "#4a0a4c": "#0e2a58",
+    "#ff8a3a": "#d8ffc8",
+    "#f4dcae": "#fff0f0",
+    "#9a5a7a": "#7a6ab8",
+    "#a0647c": "#7a6ab8",
+    "#4c2a86": "#96503a",
+    "#5c2a86": "#96503a",
+    "#140a38": "#3c1038",
+    "#c08aff": "#ffc890",
+    "#d08aff": "#ffc890",
   },
+  glow: { color: "#2a9a8a", floor: "#8ff0c8" },
   parts: {
     tier: {
       on: "shell",
@@ -24,10 +33,10 @@ export const candleback = dress("candleback", {
       glass: [
         {
           points: [-34, 4, -36, -26, 36, -26, 34, 4],
-          colors: [COCOA, "#9a5230"],
+          colors: [COCOA],
           isSharp: true,
-          outer: 6,
-          cut: (x) => Math.floor((x + 36) / 24),
+          outer: 5.5,
+          painted: { deep: "#4a1440", high: "#ffc890", round: 10, hatch: 0.12 },
         },
         {
           points: [
@@ -37,6 +46,7 @@ export const candleback = dress("candleback", {
           colors: ["#fff4f0"],
           light: 1.1,
           outer: 5,
+          painted: { deep: "#7a6ab8", high: "#fffbe4", round: 8 },
         },
         ...[-22, 0, 22].map((x) =>
           disc(x, -37, 6.5, 6.5, x ? ROSE : MINT, { light: 1.3, outer: 3 }),
@@ -52,11 +62,11 @@ export const candleback = dress("candleback", {
       glass: [
         {
           points: [-25, 4, -32, -26, -16, -12, -4, -36, 8, -13, 24, -30, 22, 2],
-          colors: [GOLD, MINT, "#ffe07a", ROSE],
+          colors: [ROSE],
           isSharp: true,
-          light: 1.3,
+          light: 1.2,
           outer: 5,
-          cut: (x) => Math.floor((x + 32) / 14),
+          painted: { deep: "#8a3aa0", high: "#fff0d0", round: 8 },
         },
         disc(-32, -27, 5, 5, PEARL, { light: 1.5, outer: 2.6 }),
         disc(-4, -37, 5, 5, PEARL, { light: 1.5, outer: 2.6 }),

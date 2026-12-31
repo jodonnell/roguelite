@@ -3,6 +3,10 @@ import type { Game, Screen } from "@/src/session/game"
 import { createMouse } from "@/src/session/mouse"
 import { type Atlas, createAtlas } from "./pages/atlas"
 import { createCardsPage } from "./pages/cards"
+import { createChroniclePage } from "./pages/chronicle"
+import { createDailyPage } from "./pages/daily"
+import { createEndingPage } from "./pages/ending"
+import { createGatePage } from "./pages/gate"
 import { createHeirsPage } from "./pages/heirs"
 import { createBindingsPage } from "./pages/bindings"
 import { createKeepPage } from "./pages/keep"
@@ -62,6 +66,10 @@ export const createScreens = (hands: Hands): Screens => {
     wardrobe: createWardrobePage(hands),
     keep: createKeepPage(hands),
     summary: createSummaryPage(hands, atlas),
+    gate: createGatePage(hands),
+    ending: createEndingPage(hands),
+    chronicle: createChroniclePage(hands),
+    daily: createDailyPage(hands),
     pause: createPausePage(hands),
     cards: createCardsPage(hands),
     options: createOptionsPage(hands),

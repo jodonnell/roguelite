@@ -19,6 +19,12 @@ panes light up from where foes fall, and light pours through all of it once it i
 light. They are for reference: the game's own painter is in
 `src/draw/glass/`.
 
+## All of it side by side
+
+`npm run sheets` draws all heroes, foes, folk, things, rooms and pages on a few large sheets, as in the game, before a
+dark and a light wall. New ones come onto them by themselves. Look at yours there before you push it: what doesn't belong
+stands out at once. `npm run sheets things jar` takes seconds, and all of it takes minutes. See `scripts/sheets.mjs`.
+
 ## Light
 
 `light.jpg` shows four moments of a test that ran in Pixi, and `light.js` has its shaders. `maps()` in `chapel.js` makes what

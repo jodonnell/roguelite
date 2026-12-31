@@ -8,7 +8,6 @@ import {
   channelsOf,
   clamp,
   cloudAt,
-  colorGlass,
   crossingsAt,
   type Cuts,
   develop,
@@ -600,9 +599,7 @@ const halve = (
  * for a run lies on the graphics card.
  */
 export const paintCuts = (cuts: Cuts): Painting => {
-  const painting = cuts.shapes
-    ? paintWindow(cuts, cuts.shapes)
-    : colorGlass(cuts)
+  const painting = paintWindow(cuts, cuts.shapes)
   const { flash, width, height } = painting
   return { ...painting, flash: halve(flash, width, height) }
 }

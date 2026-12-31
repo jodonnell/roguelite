@@ -1,3 +1,6 @@
+import type { CandleName } from "./candles"
+import type { Day } from "./daily"
+import type { DeedName } from "./deeds"
 import type { Known } from "./folk/folk"
 import { handDown } from "./folk/tales"
 import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
@@ -34,6 +37,15 @@ export type Legacy = {
   panes: Panes
   /** All heirs whose runs are over, the first of them first. */
   family: Ancestor[]
+  /** What it has done, in the order in which it was done. */
+  deeds: DeedName[]
+  /** The candles that burn at the gate, and the most that it has won with. */
+  lit: CandleName[]
+  brightest: number
+  /** How much of the end of the story it has seen: see `endings.ts`. */
+  endings: number
+  /** How it did in the castles of the day. */
+  days: Day[]
   /** What those who live in the castle know of them. */
   folk: Known
   /** What it has to wear. */
@@ -49,6 +61,11 @@ export const createLegacy = (seed: number): Legacy => ({
   bosses: 0,
   panes: {},
   family: [],
+  deeds: [],
+  lit: [],
+  brightest: 0,
+  endings: 0,
+  days: [],
   folk: {},
   gear: createWardrobe(),
   hasHeard: false,
@@ -116,11 +133,14 @@ export const endRun = (legacy: Legacy, run: Run) => {
   if (legacy.family.length === 0) {
     run.gold = Math.max(upgrades[FIRST_UPGRADE].cost, run.gold)
   }
-  const { heir, gold, ending, rooms, weapon, panes } = run
+  const { heir, gold, ending, rooms, weapon, candles, panes } = run
   const hasWon = ending === "won"
   legacy.gold += gold
   legacy.panes = panes
-  if (hasWon) legacy.bosses += 1
+  if (hasWon) {
+    legacy.bosses += 1
+    legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
+  }
   bringHome(legacy.gear, run)
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)

@@ -73,7 +73,8 @@ describe("the magpie's theft", () => {
       const lost = foe.health
       hurtFoe(run, foe, 1, 1, { kind: "swing" })
       expect(foe.health).toBeLessThan(lost)
-      playUntil(run, () => foe.stunSteps === 0)
+      // A blow may have been the last for the smallest.
+      playUntil(run, () => foe.stunSteps === 0 || foe.health <= 0)
     },
   )
 

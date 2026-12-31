@@ -1,6 +1,7 @@
 import { setNames } from "@/src/sim/gear"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { freshSpell } from "@/src/sim/conjure"
+import { candleNames } from "@/src/sim/candles"
 import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -104,6 +105,9 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const worn = set ? someOf(set, 3 + (seed % 2), seed % TIERS.length) : {}
   // Each has a spell from the start as well, and may find others.
   const spell = pick(keeper, Object.keys(spells) as SpellName[])
+  // Half of the castles have candles at the gate, each more often than not.
+  const isLit = draw(keeper, 2) === 0
+  const candles = candleNames.filter(() => isLit && draw(keeper, 5) < 3)
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
 
@@ -126,6 +130,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       levels,
       stats,
       color: 0,
+      candles,
       gear: { worn, renown: seed % 4 },
       known: knownBy(seed),
     })

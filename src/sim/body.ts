@@ -229,6 +229,12 @@ const rise = (body: Body, grid: Grid) => {
   const ground = groundUnder(grid, box, body.y)
   if (duck(body, grid, body.vy)) return
   if (!hasSolid(grid, box, ground) || slipPastCorner(body, grid)) return
+  if (roofIntoBox(grid, box) !== null) {
+    // Its feet have just passed a ledge, and it isn't put down through that again.
+    body.y -= body.vy
+    body.vy = 0
+    return
+  }
   body.y = (firstCell(box.top) + 1) * CELL + body.height
   body.vy = 0
 }

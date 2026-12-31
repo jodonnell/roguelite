@@ -1,18 +1,25 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import { between, line, type Painted, ring, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
-const PLUM = ["#a04ab0", "#8a3a9e", "#b45cc0", "#7c3494"]
-const OAK = ["#e0923e", "#c97a30", "#f0a850"]
-const BRASS = ["#ffcf4a", "#ffb93a", "#ffe08a"]
-const TIN = ["#b9d8ec", "#98bfe0", "#d8ecf6"]
-const IRON = ["#5f78b8", "#7a94d0", "#4c62a0"]
+const PLUM = "#a34ab4"
+const OAK = "#d98a3a"
+const BRASS = "#ffc640"
+const TIN = "#a8cbe6"
+const IRON = "#6a84c6"
 const TEAL = "#2fa8a8"
 const CREAM = "#fff0c4"
-const LEAD = { outer: 6.5 }
+const LEAD = { outer: 5.5, inner: 2.6 }
+
+const ofLeather: Painted = { deep: "#33106a", high: "#ff9ed0" }
+const ofOak: Painted = { deep: "#5c2050", high: "#ffe6a0", round: 9, grain: 0 }
+const ofBrass: Painted = { deep: "#a8452e", high: "#fff6c0", round: 8 }
+const ofIron: Painted = { deep: "#2c2470", high: "#dff0ff", round: 10 }
+const ofWool: Painted = { deep: "#a06a9a", high: "#fffbe4", round: 10 }
 
 const SCALE = 0.68
 /** How tall his leather is when he has just let out his breath. */
@@ -27,76 +34,132 @@ const leather: Glass = [
       -80, 4, -101, -13, -84, -28, -106, -42, -86, -57, -100, -71, -78, -86, 78,
       -86, 100, -71, 86, -57, 106, -42, 84, -28, 101, -13, 80, 4,
     ],
-    colors: PLUM,
-    cut: (x, y) => Math.floor((y + 86) / 29) * 20 + Math.floor((x + 108) / 54),
-    outer: 7.5,
+    colors: [PLUM],
+    cut: (_, y) => Math.floor((y + 86) / 29),
+    outer: 6.5,
+    inner: 3,
+    painted: {
+      ...ofLeather,
+      round: 26,
+      hatch: 0.14,
+      strokes: [
+        // Each fold is dark where it goes in, and worn where it comes out.
+        ...[-28, -57].map((y) =>
+          wash([-96, y, 0, y + 8, 96, y], 13, 0.75, "#24084e"),
+        ),
+        ...[-14, -43, -72].map((y) =>
+          wash([-70, y + 1, 0, y + 6, 84, y - 1], 5, 0.4, "#ffb0d8"),
+        ),
+        ...[-14, -43, -72].flatMap((y) =>
+          between(
+            [-84, y - 7, -88, y + 1, -82, y + 8],
+            [-34, y - 5, -37, y + 3, -33, y + 10],
+            4,
+            (points) => line(points, 2.4, { strength: 0.55 }),
+          ),
+        ),
+      ],
+    },
   },
-  ...[-28, -57].map((y) => ({
-    points: limb([-88, y - 1, 0, y + 7, 88, y - 1], [4.5, 5.5, 4.5]),
-    colors: BRASS,
-    cut: (x: number) => Math.floor((x + 90) / 45),
-    light: 1.05,
-    outer: 3,
-  })),
 ]
 
 /** A board of old oak, with a brass stud wherever the leather is nailed to it. */
 const board: Glass = [
   {
     points: [-92, -12, 0, -9, 92, -12, 106, 0, 92, 14, 0, 18, -92, 14, -106, 0],
-    colors: OAK,
-    cut: (x) => Math.floor((x + 160) / 107),
+    colors: [OAK],
+    cut: (x) => (x < 30 ? 0 : 1),
     ...LEAD,
+    painted: {
+      ...ofOak,
+      strokes: [
+        line([-96, -2, -50, 1, -10, -2, 26, 1], 2.4, { strength: 0.6 }),
+        line([-84, 8, -40, 10, 10, 11], 2, { strength: 0.5 }),
+        line([38, -3, 66, 0, 98, -3], 2.4, { strength: 0.6 }),
+        line([44, 9, 70, 9, 90, 7], 2, { strength: 0.5 }),
+        ...[-72, -24, 72].map((x) => spot(ring(x, 3, 6), "ink")),
+        ...[-72, -24, 72].map((x) => spot(ring(x + 0.5, 2, 4), "#ffdf7a")),
+      ],
+    },
   },
-  ...[-72, -24, 24, 72].map((x) =>
-    disc(x, 2, 6, 6, BRASS[0], { light: 1.3, outer: 2.6 }),
-  ),
 ]
 
 /** What presses the wind out of him. He thinks of it as a hat. */
 const weight: Glass = [
   {
     points: [-12, -22, -16, -33, 0, -41, 16, -33, 12, -22, 6, -28, -6, -28],
-    colors: [BRASS[0]],
+    colors: [BRASS],
     outer: 4,
+    painted: { ...ofBrass, round: 5 },
   },
   {
     points: [-46, 4, -30, -26, 30, -26, 46, 4],
     isSharp: true,
-    colors: IRON,
-    cut: (x) => Math.floor((x + 48) / 32),
+    colors: [IRON],
     ...LEAD,
+    painted: {
+      ...ofIron,
+      hatch: 0.1,
+      strokes: [
+        line([-36, -3, 0, 0, 36, -3], 2.4, { strength: 0.6 }),
+        wash([-22, -20, 0, -19, 24, -20], 4, 0.6, "light"),
+      ],
+    },
   },
 ]
 
 const boot: Glass = [
   {
     points: [-15, -30, 13, -30, 15, -12, 32, -8, 34, 2, 0, 4, -17, 2, -17, -14],
-    colors: [TEAL, "#248a94"],
-    cut: (_, y) => (y < -13 ? 0 : 1),
+    colors: [TEAL],
     ...LEAD,
+    painted: {
+      deep: "#123a70",
+      high: "#a8f4d8",
+      round: 11,
+      strokes: [line([-15, -14, 0, -10, 13, -13], 2.6, { strength: 0.7 })],
+    },
   },
 ]
 
 const arm: Glass = [
   {
     points: limb([-3, 0, 6, 10, 9, 20], [10, 11, 9]),
-    colors: [PLUM[2]],
+    colors: [PLUM],
     ...LEAD,
+    painted: { ...ofLeather, round: 8 },
   },
-  disc(10, 30, 16, 15, CREAM, { cut: (x) => (x < 7 ? 0 : 1), ...LEAD }),
+  disc(10, 30, 16, 15, CREAM, {
+    ...LEAD,
+    painted: {
+      ...ofWool,
+      strokes: [
+        line([8, 45, 8, 38, 6, 33], 2.4, { strength: 0.7 }),
+        line([16, 44, 16, 38, 14, 33], 2.4, { strength: 0.7 }),
+      ],
+    },
+  }),
 ]
 
 /** Out of this comes all that he has to say. */
 const nozzle: Glass = [
   {
     points: [
-      -12, -26, 14, -21, 40, -13, 52, -12, 60, -24, 72, -21, 74, 0, 72, 21, 60,
-      24, 52, 12, 40, 13, 14, 21, -12, 26,
+      -11, -21, 14, -17, 40, -11, 52, -10, 60, -20, 72, -18, 74, 0, 72, 18, 60,
+      20, 52, 10, 40, 11, 14, 17, -11, 21,
     ],
-    colors: BRASS,
-    cut: (x) => (x < 14 ? 0 : x < 52 ? 1 : 2),
+    colors: [BRASS],
+    cut: (x) => (x < 52 ? 0 : 1),
     ...LEAD,
+    painted: {
+      ...ofBrass,
+      round: 13,
+      strokes: [
+        line([13, -15, 17, 0, 13, 15], 3, { strength: 0.8 }),
+        wash([20, -7, 46, -4], 4, 0.6, "light"),
+        spot(ring(69, 0, 3, 11), "ink", { strength: 0.8 }),
+      ],
+    },
   },
 ]
 
@@ -106,10 +169,23 @@ const whisker = (way: 1 | -1): Glass => [
     points: [0, -8, 20, -10, 40, 2, 54, -4, 50, 12, 32, 20, 12, 13, 0, 7].map(
       (value, i) => (i % 2 ? value : value * way),
     ),
-    colors: [CREAM, "#ffe2a0"],
-    cut: (x) => (Math.abs(x) < 24 ? 0 : 1),
+    colors: [CREAM],
     light: 1.1,
-    outer: 5,
+    outer: 4.5,
+    painted: {
+      ...ofWool,
+      strokes: between(
+        [4, 0, 20, -4, 38, 7, 50, 3],
+        [6, 5, 16, 9, 30, 14, 46, 8],
+        3,
+        (points) =>
+          line(
+            points.map((value, i) => (i % 2 ? value : value * way)),
+            2.2,
+            { strength: 0.6 },
+          ),
+      ),
+    },
   },
 ]
 
@@ -121,15 +197,16 @@ const brow = (way: 1 | -1): Glass => [
     colors: [CREAM],
     light: 1.1,
     outer: 4,
+    painted: { ...ofWool, round: 6 },
   },
 ]
 
 const EYES = {
   at: [
-    [-14, 0],
-    [42, 0],
+    [-16, 0],
+    [38, 0],
   ],
-  size: 23,
+  size: 19,
 } as const
 
 const mouth = (wide: number, tall: number): Glass => [
@@ -147,14 +224,16 @@ const pipe: Glass = [
   {
     points: [-30, -112, 30, -112, 31, -44, 10, -2, -10, -2, -31, -44],
     isSharp: true,
-    colors: TIN,
-    cut: (x, y) => (y < -44 ? 0 : 3) + Math.floor((x + 32) / 22),
+    colors: [TIN],
+    cut: (_, y) => (y < -44 ? 0 : 1),
     ...LEAD,
+    painted: { deep: "#3a2c86", high: "#fff8dc", round: 20, grain: 1.57 },
   },
   {
     points: limb([-32, -46, 0, -42, 32, -46], [6, 6, 6]),
-    colors: [BRASS[0]],
+    colors: [BRASS],
     outer: 4,
+    painted: { ...ofBrass, round: 5 },
   },
 ]
 
@@ -162,10 +241,10 @@ const tiara: Glass = [
   {
     points: [-26, 4, -32, -20, -15, -8, 0, -28, 15, -8, 32, -20, 26, 4, 0, 8],
     isSharp: true,
-    colors: BRASS,
-    cut: (x) => Math.floor((x + 32) / 21),
+    colors: [BRASS],
     light: 1.2,
-    outer: 5,
+    outer: 4.5,
+    painted: ofBrass,
   },
   disc(0, -8, 5, 6, "#aef8ea", { light: 1.4, outer: 2 }),
 ]
@@ -174,6 +253,7 @@ const tiara: Glass = [
 const drawnOut = (part: number) => ({
   leather: { tall: part, wide: part * -0.02 },
   lid: { y: -LEATHER * part },
+  face: { y: (-LEATHER * part) / 2 },
 })
 
 /** Where his breath is in the times at which the rules let some of it out. */
@@ -216,10 +296,11 @@ export const huffkin: FoeGlass = {
     weight: { on: "lid", at: [-6, -9], hops: 0.15, glass: weight },
     tiara: { on: "lid", at: [54, -14], hops: 0.2, glass: tiara },
     base: { on: "body", at: [0, 2], glass: board },
-    face: { on: "leather", at: [25, -49] },
+    // It is too large for his folds, and lies over the board above it.
+    face: { on: "body", at: [25, -58] },
     mouth: {
       on: "face",
-      at: [4, 42],
+      at: [4, 50],
       looks: {
         idle: mouth(15, 5),
         windup: mouth(11, 7),
@@ -230,25 +311,25 @@ export const huffkin: FoeGlass = {
     },
     eyes: {
       on: "face",
-      at: [0, -8],
+      at: [0, -16],
       blinks: true,
       looks: {
         idle: eyes(EYES, "calm"),
         "idle encore": eyes(EYES, "shut"),
-        "idle grief": eyes({ ...EYES, rage: NIGHT }, "wide"),
+        "idle grief": eyes({ ...EYES, isHarmless: true }, "wide"),
         windup: eyes(EYES, "angry"),
         strike: eyes(EYES, "angry"),
         rest: eyes(EYES, "tired"),
         "rest barge": eyes(EYES, "dazed"),
+        "rest quarrel": eyes({ ...EYES, isHarmless: true }, "angry"),
         "rest flat": eyes(EYES, "dazed"),
-        "rest quarrel": eyes({ ...EYES, rage: NIGHT }, "angry"),
       },
     },
-    backBrow: { on: "face", at: [-18, -32], glass: brow(1) },
-    frontBrow: { on: "face", at: [48, -32], glass: brow(-1) },
-    backWhisker: { on: "face", at: [10, 32], late: 0.2, glass: whisker(-1) },
-    nozzle: { on: "face", at: [14, 16], glass: nozzle },
-    frontWhisker: { on: "face", at: [12, 32], late: 0.2, glass: whisker(1) },
+    backBrow: { on: "face", at: [-19, -41], glass: brow(1) },
+    frontBrow: { on: "face", at: [43, -41], glass: brow(-1) },
+    backWhisker: { on: "face", at: [10, 41], late: 0.2, glass: whisker(-1) },
+    nozzle: { on: "face", at: [12, 23], glass: nozzle },
+    frontWhisker: { on: "face", at: [12, 41], late: 0.2, glass: whisker(1) },
     frontArm: { on: "body", at: [62, -24], glass: arm },
   },
   poses: {
@@ -485,5 +566,5 @@ export const huffkin: FoeGlass = {
       mouth: { tall: isShouting ? shout * 0.4 : 0 },
     }
   },
-  splinters: [PLUM[0], BRASS[0], OAK[0], PLUM[2], CREAM, TEAL],
+  splinters: [PLUM, BRASS, OAK, "#ff9ed0", CREAM, TEAL],
 }

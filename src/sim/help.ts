@@ -1,3 +1,4 @@
+import { harmBy } from "./candles/candles"
 import type { Run } from "./state"
 
 /** An easier way, for those who want one. It can change in the middle of a run. */
@@ -11,8 +12,8 @@ export type Help = Readonly<{
 export const NO_HELP: Help = { harm: 1, pace: 1 }
 
 /** What a hit of this much takes from the hero. It is never nothing. */
-export const harmOf = ({ help }: Run, damage: number): number =>
-  Math.ceil(damage * help.harm)
+export const harmOf = ({ help, candles }: Run, damage: number): number =>
+  Math.ceil(damage * help.harm * harmBy(candles.lit.length))
 
 /**
  * Whether foes think in this step. Slower ones do so in only some steps, and count

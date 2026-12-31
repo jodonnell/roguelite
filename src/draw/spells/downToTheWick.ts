@@ -51,6 +51,7 @@ const stub = (y: number): Shape[] => [
         [8, y - 14],
       ],
       size: 5.5,
+      isHarmless: true,
     },
     "angry",
   ),

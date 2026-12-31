@@ -1,3 +1,4 @@
+import { applyBoons, type DeedName, namesFrom } from "./deeds"
 import { wear, type Worn } from "./gear"
 import { almanacFor, MANY_GONE } from "./almanac"
 import { type HeroName, heroes } from "./heroes"
@@ -39,13 +40,17 @@ const lastNameOf = ({ name }: Heir) => name.split(" ").slice(1).join(" ")
 
 /**
  * Draws a few heirs that have nothing in common with each other, though some have
- * something of those who went before them. Whoever is new to the family is one of them.
+ * something of those who went before them, and some are named after what the family
+ * has done. Whoever is new to the family is one of them.
  */
 export const drawHeirs = (
   keeper: Family,
   gone = keeper.family?.length ?? MANY_GONE,
+  deeds: readonly DeedName[] = [],
 ): Heir[] => {
   const { family = [] } = keeper
+  const firstNames = [...FIRST_NAMES, ...namesFrom(deeds, "first")]
+  const lastNames = [...LAST_NAMES, ...namesFrom(deeds, "last")]
   // The very first isn't drawn: see `firstCastle.ts`.
   const { has, isNew: isFresh } = almanacFor(Math.max(1, gone))
   const last = family.at(-1)
@@ -54,7 +59,7 @@ export const drawHeirs = (
   const used: string[] = recent.map(({ name }) => name.split(" ")[0])
   // Who has the name of somebody from the family takes after that one.
   const taken = recent.map(lastNameOf)
-  const otherNames = LAST_NAMES.filter((name) => !taken.includes(name))
+  const otherNames = lastNames.filter((name) => !taken.includes(name))
   const isNew = (item: string) => !used.includes(item)
   const pickNew = <Item extends string>(items: readonly Item[]) =>
     pick(keeper, items.filter(isNew))
@@ -91,7 +96,7 @@ export const drawHeirs = (
     const second = isOdder
       ? pickNew(open.quirk.filter((one) => !isFresh("quirk", one)))
       : undefined
-    const first = pickNew(FIRST_NAMES)
+    const first = pickNew(firstNames)
     const surname = likeness ? lastNameOf(likeness.of) : pickNew(otherNames)
     used.push(first, surname)
     if (second) used.push(second)
@@ -123,14 +128,15 @@ const likenessTo = (
 
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades, by what it wears and by its quirks. The weapon is one that it has
- * found, or null for the one that it sets out with.
+ * upgrades, by what the family has done, by what it wears and by its quirks. The
+ * weapon is one that it has found, or null for the one that it sets out with.
  */
 export const statsOf = (
   heir: Heir,
   levels: Levels,
   weapon: WeaponName | null = null,
   worn: Worn = {},
+  deeds: readonly DeedName[] = [],
 ): Stats => {
   const kind = heroes[heir.hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
@@ -140,6 +146,7 @@ export const statsOf = (
     const level = levels[name] ?? 0
     if (level > 0 && (onlyFor ?? heir.hero) === heir.hero) change(stats, level)
   }
+  applyBoons(stats, deeds, heir.hero)
   wear(stats, worn)
   for (const { change } of quirksOf(heir)) change?.(stats)
   return stats

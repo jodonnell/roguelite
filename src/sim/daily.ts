@@ -1,0 +1,103 @@
+import { type CandleName, candleNames } from "./candles"
+import { drawHeirs, type Heir } from "./heirs"
+import type { Legacy } from "./legacy"
+import { draw, pick, seedRandom } from "./random"
+import { SECRET_NAMES } from "./secrets/names"
+import type { Run } from "./state"
+import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+import type { Upgrade } from "./upgrades/upgrade"
+
+/*
+ * The castle of the day. All of it comes from the date, so that it is the same for
+ * everybody, with nothing to look up. Nothing that a family owns counts there.
+ */
+
+/** What everybody has of upgrades there: it is enough for a fair chance. */
+const LEVELS = 12
+const FEWEST_CANDLES = 1
+const MOST_CANDLES = 3
+
+/** The best that a family has done on a day. */
+export type Day = {
+  /** As in 2031-04-09. */
+  day: string
+  hasWon: boolean
+  steps: number
+  /** Rooms full of light, of so many. */
+  rooms: number
+  of: number
+  tries: number
+}
+
+type Daily = Readonly<{
+  random: number
+  heir: Heir
+  levels: Levels
+  candles: readonly CandleName[]
+}>
+
+/** A whole number from a text (FNV-1a), the same everywhere. */
+const numberFrom = (text: string): number => {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < text.length; i += 1) {
+    hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
+  }
+  return hash >>> 0
+}
+
+export const dailyOf = (day: string): Daily => {
+  const keeper = { random: seedRandom(numberFrom(`castle of ${day}`)) }
+  const [heir] = drawHeirs(keeper)
+  const levels: Levels = {}
+  const names = (Object.keys(upgrades) as UpgradeName[]).filter((name) => {
+    const { onlyFor }: Upgrade = upgrades[name]
+    return (onlyFor ?? heir.hero) === heir.hero
+  })
+  for (let i = 0; i < LEVELS; i += 1) {
+    const name = pick(
+      keeper,
+      names.filter((one) => (levels[one] ?? 0) < upgrades[one].levels),
+    )
+    levels[name] = (levels[name] ?? 0) + 1
+  }
+  const count = FEWEST_CANDLES + draw(keeper, MOST_CANDLES - FEWEST_CANDLES + 1)
+  const chosen = new Set<CandleName>()
+  while (chosen.size < count) chosen.add(pick(keeper, candleNames))
+  return {
+    random: draw(keeper, 2 ** 32),
+    heir,
+    levels,
+    candles: candleNames.filter((name) => chosen.has(name)),
+  }
+}
+
+/** A win is best, and then a fast one. Without one, it is the rooms that count. */
+const isBetter = (a: Omit<Day, "tries">, b: Day) => {
+  if (a.hasWon !== b.hasWon) return a.hasWon
+  return a.hasWon ? a.steps < b.steps : a.rooms > b.rooms
+}
+
+/** Notes how a run on a day went. Its gold counts once a day, for the family. */
+export const endDaily = (legacy: Legacy, day: string, run: Run) => {
+  const now = {
+    day,
+    hasWon: run.ending === "won",
+    steps: run.step,
+    rooms: run.rooms.filter(({ color, isVisited }) => isVisited && color >= 1)
+      .length,
+    of: run.rooms.length,
+  }
+  // The castle hides them as from a family without any, so that it is the same for all.
+  for (const name of SECRET_NAMES) {
+    const most = Math.max(legacy.panes[name] ?? 0, run.panes[name] ?? 0)
+    if (most > 0) legacy.panes = { ...legacy.panes, [name]: most }
+  }
+  const before = legacy.days.find((one) => one.day === day)
+  if (!before) {
+    legacy.gold += run.gold
+    legacy.days.push({ ...now, tries: 1 })
+    return
+  }
+  before.tries += 1
+  if (isBetter(now, before)) Object.assign(before, now)
+}

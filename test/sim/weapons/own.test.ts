@@ -113,9 +113,11 @@ const swing = (hero: HeroName, ahead = BEST_AT[hero] ?? 90) => {
 
 /** How far away the middle of a foe can be, and still be hit. */
 const farthest = (hero: HeroName) => {
+  const isHit = (far: number) => swing(hero, far).hits.length > 0
   let far = 60
-  while (swing(hero, far).hits.length > 0) far += 1
-  return far - 1
+  // In long strides first, and then by a pixel at a time.
+  for (const stride of [16, 1]) while (isHit(far + stride)) far += stride
+  return far
 }
 
 const plunge = (hero: HeroName) => {

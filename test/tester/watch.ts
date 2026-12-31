@@ -1,3 +1,4 @@
+import type { FoeName } from "@/src/sim/foes"
 import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
@@ -96,8 +97,12 @@ const goldIn = ({ loot, foes }: Room) =>
     (sum, { look, value }) => sum + (look === "coin" ? value : 0),
     0,
   ) + foes.reduce((sum, { purse }) => sum + purse, 0)
+/** What the cousin has flown off with is still his. */
 const goldOf = (run: Run) =>
-  run.rooms.reduce((sum, room) => sum + goldIn(room), run.gold)
+  run.rooms.reduce(
+    (sum, room) => sum + goldIn(room),
+    run.gold + run.candles.cousin.purse,
+  )
 
 /** Finds that eat gold whenever they do something. */
 const COST: Partial<Record<FindName, number>> = {
@@ -177,6 +182,9 @@ export const watch = (run: Run) => {
 
   /** The copies of a page, by number: there is no gold in them. */
   let copies: number[] = []
+  /** The last foes of rooms, which pay double. They were so before they fell. */
+  let sore = new Set<string>()
+  const isSore = ({ kind }: { kind: FoeName }) => sore.has(kind)
 
   const watchGold = () => {
     let struck = -1
@@ -187,7 +195,8 @@ export const watch = (run: Run) => {
         gold -= COST[event.find] ?? 0
       }
       if (event.type === "foeFell" && event.rank !== "copy") {
-        gold += paid(run, room, kindOf(event.kind).gold)
+        const { gold: worth } = kindOf(event.kind)
+        gold += paid(run, room, isSore(event) ? worth * 2 : worth)
       }
       if (event.type === "crownFell") {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
@@ -221,6 +230,8 @@ export const watch = (run: Run) => {
       isCopy ? [id] : [],
     )
     hadCards = run.finds.offer !== null
+    const { foes } = run.rooms[run.at]
+    sore = new Set(foes.filter((foe) => foe.isSore).map(({ kind }) => kind))
     if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")
   }
 

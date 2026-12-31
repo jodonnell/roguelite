@@ -50,6 +50,7 @@ const typesOf = (cues: readonly Cue[]) => cues.map(({ type }) => type)
 const toRun = (): Run => {
   press("confirm")
   press("confirm")
+  if (game.screen.name === "gate") press("confirm")
   if (game.screen.name !== "run") throw new Error("There is no run")
   return game.screen.run
 }
@@ -156,6 +157,8 @@ describe("what is heard of a run", () => {
       run.ending = "fallen"
       play(600)
       press("confirm")
+      // To fall that soon is something for the chronicle.
+      if (game.screen.name === "chronicle") press("confirm")
     }
   })
 
