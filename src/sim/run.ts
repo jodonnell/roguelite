@@ -1,3 +1,4 @@
+import { createBees, stepBees } from "./bees"
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { colorRoom } from "./color"
@@ -36,6 +37,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
   )
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
+  const hero = createHero(start.x, start.y, stats)
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -51,8 +53,9 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     ),
     at: castle.start,
     enteredBy: null,
-    hero: createHero(start.x, start.y, stats),
+    hero,
     shots: [],
+    bees: createBees(hero, stats),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -74,7 +77,8 @@ export const stepRun = (run: Run, input: Input) => {
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)
-    for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    const bodies = [hero, ...foes, ...run.shots, ...run.bees, ...loot]
+    for (const body of bodies) holdStill(body)
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
@@ -86,6 +90,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepLeaves(run)
   stepFoes(run)
   stepShots(run)
+  stepBees(run)
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)

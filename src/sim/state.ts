@@ -1,3 +1,4 @@
+import type { Bee } from "./bees"
 import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Foe } from "./foes/foe"
@@ -47,6 +48,7 @@ export type Run = {
   enteredBy: Side | null
   hero: Hero
   shots: Shot[]
+  bees: Bee[]
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

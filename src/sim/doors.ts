@@ -1,3 +1,4 @@
+import { gatherBees } from "./bees"
 import { OPPOSITE } from "./castle"
 import { colorRoom } from "./color"
 import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
@@ -58,6 +59,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   // One without foes takes color as soon as somebody comes.
   colorRoom(run.rooms[room])
   placeAt(run, enteredBy)
+  gatherBees(run)
   run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })

@@ -84,6 +84,27 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
   room.lostFoes += count
 }
 
+/** A foe has no health left. */
+const fell = (run: Run, foe: Foe, direction: Direction) => {
+  const { x } = foe
+  const y = foe.y - foe.height / 2
+  const room = run.rooms[run.at]
+  const { gold, isBoss } = kindOf(foe.kind)
+  room.fallen.push({ x, y })
+  split(run, foe, direction)
+  colorRoom(room)
+  heal(run, run.stats.healthPerFoe)
+  if (isBoss) {
+    run.ending = "won"
+    colorCastle(run)
+  }
+  room.foes = room.foes.filter((other) => other !== foe)
+  run.freeze = Math.max(run.freeze, FELL_FREEZE)
+  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
+  spillGold(run, gold, x, y)
+  scatterGold(run, foe.purse, x, y)
+}
+
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
@@ -94,8 +115,7 @@ export const hurtFoe = (
   if (foe.safeSteps > 0) return
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  const { weight, guards } = kindOf(foe.kind)
   if (guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -117,20 +137,17 @@ export const hurtFoe = (
     foe.stunSteps = STUN_STEPS
     setMood(foe, "idle")
   }
-  if (foe.health > 0) return
-  room.fallen.push({ x, y })
-  split(run, foe, direction)
-  colorRoom(room)
-  heal(run, run.stats.healthPerFoe)
-  if (isBoss) {
-    run.ending = "won"
-    colorCastle(run)
-  }
-  room.foes = room.foes.filter((other) => other !== foe)
-  run.freeze = Math.max(run.freeze, FELL_FREEZE)
-  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
-  spillGold(run, gold, x, y)
-  scatterGold(run, foe.purse, x, y)
+  if (foe.health <= 0) fell(run, foe, direction)
+}
+
+/** Takes a little from a foe that hardly notices, whatever it guards itself with. */
+export const stingFoe = (run: Run, foe: Foe, damage: number) => {
+  if (foe.safeSteps > 0 || foe.isWarded) return
+  const { x, id } = foe
+  foe.health -= damage
+  const y = foe.y - foe.height / 2
+  run.events.push({ type: "sting", x, y, foe: id, damage })
+  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
 }
 
 /** Takes a part of the hero's gold, which the foe then has on it. */

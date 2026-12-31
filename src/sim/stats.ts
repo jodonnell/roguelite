@@ -43,6 +43,9 @@ export type Stats = {
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
   moths: number
+  /** Bees that fight along, and what each sting takes. */
+  bees: number
+  beeDamage: number
 }
 
 /**
@@ -67,4 +70,6 @@ export const PLAIN_STATS = {
   floatSpeed: null,
   goldDropped: 0,
   moths: 0,
+  bees: 0,
+  beeDamage: 0,
 } satisfies Partial<Stats>

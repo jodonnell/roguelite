@@ -1,3 +1,4 @@
+import { sendBee } from "./bees"
 import { type Box, boxOf, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
@@ -72,7 +73,9 @@ const hitIn = (
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
+    const { health } = foe
     hurtFoe(run, foe, damage, wayTo(foe))
+    if (foe.health < health) sendBee(run, foe)
   }
   for (const prop of propsMet) {
     hero.struck.push(prop.id)
