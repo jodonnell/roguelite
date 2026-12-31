@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest"
-import type { Foe } from "@/src/sim/foes/foe"
 import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { statsOf } from "@/src/sim/heirs"
 import type { WeaponName } from "@/src/sim/weapons"
-import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
 
@@ -156,19 +154,13 @@ describe("finds with a boss that is worn out", () => {
     }
     return lossOf(boss)
   }
-  const softness = kindOf("huffkin").softness?.({
-    mood: "rest",
-  } as Foe)
-
   it.each([
     "jamJarEcho",
     "threeLeggedMetronome",
     "purseWithTeeth",
     "cometOnALeash",
-  ] as const)("%s does as much more to it as a blow does", (find) => {
-    expect(softness).toBeGreaterThan(1)
-    const plain = lossIn("idle", [find])
-    expect(plain).toBeGreaterThan(lossIn("idle", []))
-    expect(lossIn("rest", [find]) / plain).toBeCloseTo(softness ?? 1)
+  ] as const)("%s harms it then, and not while it is shut", (find) => {
+    expect(lossIn("rest", [find])).toBeGreaterThan(lossIn("rest", []))
+    expect(lossIn("idle", [find])).toBe(0)
   })
 })

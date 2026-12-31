@@ -176,7 +176,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         }
       }
       for (const foe of [...foes, ...comingTo(run)]) {
-        viewOf(foe).step(foe, run.freeze > 0)
+        viewOf(foe).step(foe, run.freeze > 0 || foe.heldSteps > 0)
       }
     },
     draw(run, alpha) {
