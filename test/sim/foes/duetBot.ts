@@ -138,17 +138,22 @@ export type Fight = Readonly<{
   attacks: ReadonlySet<string>
 }>
 
-/** `slips` is the part of what it does that it does without thinking. */
+/**
+ * `slips` is the part of what it does that it does without thinking, and `left` the
+ * part of their health that the pair begins with.
+ */
 export const playFight = (
   hero: HeroName,
   seed: number,
   slips = 0,
+  left = 1,
   onStep: (run: Run, input: Input) => void = () => {},
 ): Fight => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const { stats } = heroes[hero]
   const run = atBoss("organLoft", { heir, stats, seed })
   if (slips > 0) run.hero.health = NEVER * 10
+  for (const foe of foesOf(run)) foe.health *= left
   const keeper: Keeper = { random: seed }
   const canCast = stats.fireflies > 0
   const attacks = new Set<string>()
