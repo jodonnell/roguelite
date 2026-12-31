@@ -23,14 +23,14 @@ const boom = (synth: Synth, pitch: number, loud: number) =>
 /** What the tricks of upgrades sound like. What is missing here is silent. */
 const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
   porridge: {
-    skin: (synth) => plop(synth, vary(150, 0.08), 0.34),
+    skin: (synth) => plop(synth, vary(150, 0.08), 0.5),
     scald(synth) {
       for (const [i, from] of [130, 185, 160].entries()) {
         plop(later(synth, i * 0.05), vary(from, 0.1), 0.24)
       }
       // It hisses where it lands.
       const hiss = { after: 0.08, attack: 0.03, length: 0.36, loud: 0.16 }
-      noise(synth, { from: 4200, to: 1900, q: 0.6, ...hiss })
+      noise(synth, { from: 1000, to: 900, q: 0.6, ...hiss })
     },
     stand(synth) {
       // A heart, twice, and then a chord that holds.
@@ -45,7 +45,7 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
     keen(synth) {
       // Steel along a wet stone.
       const edge = { attack: 0.004, length: 0.15, loud: 0.13, q: 2.4 }
-      noise(synth, { from: vary(3000, 0.08), to: 5600, ...edge })
+      noise(synth, { from: vary(1700, 0.08), to: 2600, ...edge })
       const pitch = vary(1568, 0.02)
       bell(synth, { pitch, length: 0.3, loud: 0.07, bent: 0.01 })
     },
@@ -60,17 +60,17 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
   nimbleWrists: {
     dashCut(synth) {
       const rush = { attack: 0.004, length: 0.08, loud: 0.26, q: 1.7 }
-      noise(synth, { from: 1700, to: 4400, ...rush })
+      noise(synth, { from: 1200, to: 2500, ...rush })
     },
     round(synth) {
-      const rush = { attack: 0.05, length: 0.17, loud: 0.1, q: 1.6 }
+      const rush = { attack: 0.05, length: 0.17, loud: 0.2, q: 1.6 }
       noise(synth, { from: vary(1100, 0.1), to: 1900, ...rush })
     },
   },
   honeyThimble: {
     stick(synth) {
       const from = vary(300, 0.1)
-      tone(synth, { from, to: from * 0.55, length: 0.16, loud: 0.16 })
+      tone(synth, { from, to: from * 0.55, length: 0.16, loud: 0.34 })
     },
     pot(synth) {
       tinkle(synth, 4, 0.06)
@@ -88,7 +88,7 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
     heave(synth) {
       boom(synth, 40, 0.55)
       // And up they go.
-      const up = { after: 0.04, attack: 0.05, length: 0.3, loud: 0.16 }
+      const up = { after: 0.04, attack: 0.05, length: 0.3, loud: 0.26 }
       tone(synth, { type: "triangle", from: 150, to: 520, ...up })
     },
   },
@@ -96,7 +96,7 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
     thorns(synth) {
       for (const after of [0, 0.035, 0.075]) {
         const snap = { after, length: 0.03, loud: 0.17 }
-        noise(synth, { from: vary(2500, 0.2), q: 1.6, ...snap })
+        noise(synth, { from: vary(1700, 0.2), q: 1.6, ...snap })
       }
     },
   },
@@ -108,7 +108,7 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
   },
   sourdoughSpine: {
     rises(synth) {
-      const swell = { attack: 0.07, length: 0.26, loud: 0.2 }
+      const swell = { attack: 0.07, length: 0.26, loud: 0.34 }
       tone(synth, { type: "triangle", from: 130, to: 262, ...swell })
     },
   },
@@ -125,7 +125,7 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
     pages(synth) {
       for (let i = 0; i < 6; i += 1) {
         const leaf = { after: i * 0.035, length: 0.07, loud: 0.15 - i * 0.015 }
-        noise(synth, { from: vary(1700 + i * 260, 0.15), q: 0.9, ...leaf })
+        noise(synth, { from: vary(1000 + i * 150, 0.15), q: 0.9, ...leaf })
       }
     },
   },
@@ -141,7 +141,7 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
     // Each hop is a step higher than the last: here, the reach is their count.
     hop(synth, count) {
       pluck(synth, rising(count + 1), 0.17)
-      noise(synth, { from: 3800, length: 0.03, loud: 0.07 })
+      noise(synth, { from: 1700, length: 0.03, loud: 0.07 })
     },
     home(synth) {
       boom(synth, 52, 0.5)

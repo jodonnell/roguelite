@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Sounds: gear</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; color: #e8dcc0; background: #1d1a24; font: 16px Georgia, serif }
+  audio { width: 100%; margin: 0 0 1rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit }
+  button.on { color: #1d1a24; background: #e0b85a }
+</style>
+<h1>gear</h1>
+<audio controls src="gear.mp3"></audio>
+<div>
+<button data-from="0.22" data-to="1.74">lamplighter lamp</button>
+<button data-from="1.77" data-to="2.69">lamplighter spark</button>
+<button data-from="2.72" data-to="3.57">lastFair throw</button>
+<button data-from="3.60" data-to="4.61">latePost feather</button>
+<button data-from="4.64" data-to="5.86">latePost full</button>
+<button data-from="5.89" data-to="7.06">latePost lost</button>
+<button data-from="7.09" data-to="8.08">nightPorter flung</button>
+<button data-from="8.11" data-to="9.05">nightPorter shut</button>
+<button data-from="9.08" data-to="9.96">nightPorter struck</button>
+<button data-from="9.99" data-to="11.93">smallHours breath</button>
+<button data-from="11.96" data-to="12.90">smallHours warm</button>
+<button data-from="12.93" data-to="14.22">sundayBell ready</button>
+<button data-from="14.25" data-to="16.70">sundayBell rings</button>
+<button data-from="16.73" data-to="18.50">left 0</button>
+<button data-from="18.53" data-to="20.66">left 1</button>
+<button data-from="20.69" data-to="23.14">left 2</button>
+<button data-from="23.17" data-to="25.92">left 3</button>
+<button data-from="25.95" data-to="29.06">left 4</button>
+<button data-from="29.09" data-to="30.65">worn</button>
+<button data-from="30.68" data-to="32.83">nightPorter woke 2</button>
+<button data-from="32.86" data-to="35.10">nightPorter woke 3</button>
+<button data-from="35.13" data-to="37.31">latePost woke 2</button>
+<button data-from="37.34" data-to="39.51">latePost woke 3</button>
+<button data-from="39.54" data-to="41.73">sundayBell woke 2</button>
+<button data-from="41.76" data-to="43.98">sundayBell woke 3</button>
+<button data-from="44.01" data-to="46.16">lamplighter woke 2</button>
+<button data-from="46.19" data-to="48.41">lamplighter woke 3</button>
+<button data-from="48.44" data-to="50.57">lastFair woke 2</button>
+<button data-from="50.60" data-to="52.77">lastFair woke 3</button>
+<button data-from="52.80" data-to="54.95">smallHours woke 2</button>
+<button data-from="54.98" data-to="57.20">smallHours woke 3</button>
+<button data-from="57.23" data-to="58.14">glass</button>
+<button data-from="58.17" data-to="59.12">lead</button>
+<button data-from="59.15" data-to="60.04">wax</button>
+<button data-from="60.07" data-to="61.20">brass</button>
+<button data-from="61.23" data-to="66.20">thread</button>
+</div>
+<script>
+  const sound = document.querySelector("audio")
+  const all = [...document.querySelectorAll("button")]
+  let until = Infinity
+  for (const one of all) {
+    one.onclick = () => {
+      sound.currentTime = Number(one.dataset.from)
+      until = Number(one.dataset.to)
+      sound.play()
+    }
+  }
+  const watch = () => {
+    if (sound.currentTime > until) {
+      sound.pause()
+      until = Infinity
+    }
+    for (const { dataset, classList } of all) {
+      const { from, to } = dataset
+      const isOn = sound.currentTime >= from && sound.currentTime < to
+      classList.toggle("on", isOn && !sound.paused)
+    }
+    requestAnimationFrame(watch)
+  }
+  watch()
+</script>
