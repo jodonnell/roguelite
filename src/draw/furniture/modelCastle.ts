@@ -3,7 +3,7 @@ import { chambersOf } from "@/src/sim/furniture/modelCastle"
 import { rooms as templates } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { line, wash } from "../glass/brush"
+import { wash } from "../glass/brush"
 import { fan } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
@@ -105,9 +105,12 @@ const you: Glass = [
     light: 1.4,
     outer: 2.6,
     cut: fan(0, -9, 4),
-    painted: {
-      strokes: [line([-3, -10, -3, -8], 2), line([3, -10, 3, -8], 2)],
-    },
+  },
+  {
+    points: ellipse(0, -22, 6, 6, 12),
+    colors: ["#ffe490"],
+    light: 1.4,
+    outer: 2.2,
   },
 ]
 const TOY_SIZE = 0.28

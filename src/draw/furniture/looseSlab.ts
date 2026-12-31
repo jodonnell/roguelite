@@ -49,7 +49,7 @@ const stone: Glass = [
 ]
 const light: Glass = [
   {
-    points: box(-W + 4, 2, 2 * W - 8, 10),
+    points: box(-W + 2, 0, 2 * W - 4, 17),
     colors: OPAL,
     isSharp: true,
     light: 1.3,
@@ -63,7 +63,7 @@ const light: Glass = [
 export const looseSlab = secretLook({
   glasses: [stone, light],
   create(piece) {
-    const shine = createHalo(light, 46)
+    const shine = createHalo(light, 60)
     shine.blendMode = "add"
     const under = createPart(light).view
     const slab = createPart(stone).view
@@ -92,7 +92,7 @@ export const looseSlab = secretLook({
         slab.rotation = tilt.now()
         shine.tint = opalTint(time)
         shine.alpha =
-          0.3 +
+          0.55 +
           piece.hits * 0.16 +
           Math.abs(tilt.now()) * 7 +
           0.06 * Math.sin(time / 33)
@@ -101,7 +101,7 @@ export const looseSlab = secretLook({
         opalLight(
           piece.x,
           piece.y - 10,
-          0.34 + piece.hits * 0.2,
+          0.6 + piece.hits * 0.2,
           piece.steps,
           280,
         ),

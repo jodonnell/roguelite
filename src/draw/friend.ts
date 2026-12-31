@@ -29,11 +29,14 @@ const shirt: Glass = [
 ]
 const mouth: Glass = [
   {
-    points: ellipse(-8, -7, 12, 13, 20),
+    points: ellipse(-8, 8, 15, 17, 22),
     colors: ["#5c2c58"],
     light: 0.7,
     outer: 4,
-    painted: { ...PLINTH, strokes: [line([-14, 0, -2, 0], 3)] },
+    painted: {
+      ...PLINTH,
+      strokes: [line([-14, 16, -2, 16], 5, { paint: "light" })],
+    },
   },
 ]
 const candle: Glass = [
@@ -90,7 +93,7 @@ export const createFriendView = () => {
   })
   const light = createPart(flame).view
   light.position.set(-52, -4)
-  const halo = createHalo(flame, 40)
+  const halo = createHalo(flame, 22)
   halo.blendMode = "add"
   halo.tint = 0xffd890
   halo.position.set(-52, -8)
@@ -140,14 +143,14 @@ export const createFriendView = () => {
       )
       body.rotation = Math.sin(time / 52) * 0.05 - drawn * 0.16 + out * 0.1
       yawning.visible = wide > 0.05
-      yawning.scale.set(0.5 + wide * 0.7)
+      yawning.scale.set(0.7 + wide * 0.4, 0.3 + wide * 0.9)
       cap.rotation = Math.sin(time / 40) * 0.05 - drawn * 0.1
       light.scale.set(
         1 + Math.sin(time / 5) * 0.08,
         1 + Math.sin(time / 7) * 0.14,
       )
       light.skew.x = -out * 0.7
-      halo.alpha = 0.7 + 0.1 * Math.sin(time / 6)
+      halo.alpha = 0.42 + 0.1 * Math.sin(time / 6)
       rings.forEach((one, i) => {
         const part = Math.min(1, Math.max(0, (age - i * 9) / 34))
         one.visible = isOut && part > 0 && part < 1

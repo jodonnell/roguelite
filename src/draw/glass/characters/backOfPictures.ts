@@ -75,6 +75,40 @@ const leaning = (
   }
 }
 
+/** Somebody has drawn a hand here, and how often it knocks: two, one, three. */
+const knuckles = (cut: Cutter, x: number, y: number) => {
+  const chalk = {
+    colors: ["#f0e4f4", "#fff4e8"],
+    light: 0.92,
+    unlit: 0.9,
+    lead: 2.6,
+  }
+  cut(
+    cells(
+      x,
+      y,
+      x + 0.12,
+      y - 0.6,
+      x + 0.9,
+      y - 0.7,
+      x + 1.06,
+      y - 0.06,
+      x + 0.8,
+      y + 0.5,
+      x + 0.2,
+      y + 0.46,
+    ),
+    {
+      ...chalk,
+      cut: (px) => Math.floor((px - at(x)) / 14),
+      inner: 1.8,
+    },
+  )
+  for (const u of [1.6, 1.86, 2.7, 3.54, 3.8, 4.06]) {
+    beam(cut, [x + u, y - 0.6, x + u + 0.04, y + 0.36], 3, chalk)
+  }
+}
+
 /** Behind the wall that the portraits hang on: laths, props and dust. */
 export const backOfPictures: Character = {
   hues: {
@@ -95,6 +129,7 @@ export const backOfPictures: Character = {
   boards: LATH,
   back(cut) {
     laths(cut)
+    knuckles(cut, 27.4, 8.6)
     // Props that keep the gallery from falling into this
     for (const [x, y, u, v] of [
       [3, 13, 8.6, 4.6],

@@ -5,8 +5,6 @@ import { fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
-import { createHalo } from "../glass/halo"
-import { opalTint } from "../secrets/opal"
 import { MILK, PLINTH } from "../secrets/paint"
 import { GIFTS, isAwake } from "@/src/sim/hidden/lore"
 import { giftGlass } from "./gift"
@@ -299,7 +297,8 @@ export const nightstand: FurnitureLook = {
   glasses: [table, bottle, lamp, ...Object.values(giftGlass)],
   create(piece) {
     const missed = GIFTS.map((name, i) => {
-      const shape = createHalo(giftGlass[name], 10)
+      const shape = createPart(giftGlass[name]).view
+      shape.tint = 0x6a64b0
       const thing = createPart(giftGlass[name]).view
       const view = new Container({ children: [shape, thing] })
       view.position.set((i - 1) * 104, -TOP - HANGS - 96 - (i === 1 ? 24 : 0))
@@ -325,8 +324,9 @@ export const nightstand: FurnitureLook = {
         for (const { name, shape, thing, view: one } of missed) {
           const isThere = !!lore?.brought.includes(name)
           thing.visible = isThere
-          shape.tint = opalTint(time)
-          shape.alpha = isThere ? 0.3 : 0.34 + 0.1 * Math.sin(time / 34)
+          // What isn't there is only a shadow of itself.
+          shape.visible = !isThere
+          shape.alpha = 0.6 + 0.12 * Math.sin(time / 34)
           // He has them on by now.
           one.visible = !lore || !isAwake(lore)
         }

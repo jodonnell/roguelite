@@ -1,11 +1,11 @@
 import { Container } from "pixi.js"
 import { STAR, STAR_STEPS, STAR_TIRES } from "@/src/sim/furniture/sleepingStar"
-import { line } from "../glass/brush"
 import { fan } from "../glass/cuts"
 import { lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
+import { ellipse, limb } from "../glass/shapes"
 import { createSpring } from "../spring"
 import type { FurnitureLook } from "./figure"
 
@@ -28,15 +28,23 @@ const bodyOf = (colors: readonly string[], light: number): Glass => [
     painted: { deep: "#5a3a8c", high: "#fffbe0", round: 9, depth: 0.6 },
   },
 ]
-const dull = bodyOf(["#7c7ab8", "#8886c4", "#706eac"], 0.72)
+const dull = bodyOf(["#9c9ad4", "#aaa8e0", "#908ec8"], 0.86)
 const bright = bodyOf(["#ffe27a", "#ffd45c", "#fff0a8"], 1.4)
-const lids: Glass = [-1, 1].map((way) => ({
-  points: [way * 4, 1, way * 10, 5, way * 16, 1, way * 10, 3],
-  colors: ["#241a48"],
-  light: 0.4,
-  outer: 1.4,
-  painted: { strokes: [line([way * 4, 1, way * 10, 5, way * 16, 1], 2)] },
-}))
+const lids: Glass = [
+  ...[-1, 1].map((way) => ({
+    points: limb([way * 4, 0, way * 11, 6, way * 18, 0], [2, 2.8, 2]),
+    colors: ["#1c1440"],
+    light: 0.3,
+    outer: 1.2,
+  })),
+  {
+    // It sleeps with its mouth open.
+    points: ellipse(0, 14, 4, 5, 12),
+    colors: ["#1c1440"],
+    light: 0.3,
+    outer: 1,
+  },
+]
 const eye = lampEye(
   {
     x: 0,
