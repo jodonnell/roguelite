@@ -185,10 +185,12 @@ const moveAcross = (body: Body, grid: Grid): boolean => {
     return true
   }
   body.y = y
-  body.x =
+  const stop =
     vx > 0
       ? lastCell(box.right) * CELL - body.width / 2
       : (firstCell(box.left) + 1) * CELL + body.width / 2
+  // What it is stuck in may be behind it. Then it stays, and isn't put through that.
+  body.x = Math.abs(stop - x) > Math.abs(vx) + TINY ? x : stop
   // Under a low ceiling, a slope ends before the wall.
   if (!climb(body, grid, vx) && slopeUnder(body, grid, vx)) {
     body.x = x
