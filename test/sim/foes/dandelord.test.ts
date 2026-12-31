@@ -114,3 +114,34 @@ describe("the dandelord", () => {
     )
   })
 })
+
+describe("a dandelord that wants to be looked at", () => {
+  /** How long it takes it to begin, next to a hero that looks this way. */
+  const waitFor = (facing: 1 | -1) => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1e6
+    const lord = lordOf(run)
+    let steps = 0
+    playUntil(run, () => {
+      Object.assign(run.hero, {
+        facing: lord.x < run.hero.x ? -facing : facing,
+      })
+      steps += 1
+      return lord.mood === "windup"
+    })
+    return steps
+  }
+
+  it("preens for long while it is, and is offended if it isn't", () => {
+    expect(waitFor(1)).toBeGreaterThan(1.5 * waitFor(-1))
+  })
+
+  it("shows that it preens", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1e6
+    playUntil(run, () => lordOf(run).attack === "preen")
+    expect(lordOf(run).mood).toBe("idle")
+    hurtFoe(run, lordOf(run), 1, 1)
+    expect(shotsOf(run, "fluff").length).toBeGreaterThan(3)
+  })
+})

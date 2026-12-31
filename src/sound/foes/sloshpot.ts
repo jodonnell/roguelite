@@ -3,7 +3,12 @@ import type { FoeVoice } from "./voice"
 
 /** A pot of ink: it comes to the boil, then coughs. */
 export const sloshpot: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(synth, attack) {
+    if (attack === "lead") {
+      // Its quill swishes over, to where somebody is going.
+      const swish = { attack: 0.08, length: 0.16, loud: 0.3, q: 2 }
+      noise(synth, { from: 900, to: 2800, ...swish })
+    }
     for (let i = 0; i < 8; i += 1) {
       const from = vary(170 + i * 34, 0.08)
       const shape = { after: i * 0.08, attack: 0.012, length: 0.07 }
