@@ -4,6 +4,9 @@ import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import { type Ground, warn } from "./ground"
 
+/** Whoever has its middle over the glow is hit, and is seen to stand in it. */
+const HERO_HALF = 28
+
 /** Where the floor is that it will come down on, if it goes on like this. */
 const landingOf = ({ y, vy, aimX }: Foe, grid: Grid): number | null => {
   const top = vy < 0 ? y - vy ** 2 / (2 * FOE_GRAVITY) : y
@@ -23,7 +26,7 @@ export const yolkel = (): Ground => ({
     if (foe.mood !== "strike" || foe.moodSteps < 2) return
     const floor = landingOf(foe, scene.grid)
     if (floor === null) return
-    const half = foe.width / 2 + 6
+    const half = foe.width / 2 + HERO_HALF
     const at = (x: number) =>
       walkTo(scene.grid, { x: foe.aimX, y: floor }, x) ?? floor
     warn(scene, [foe.aimX - half, foe.aimX + half], at, foe.moodSteps / 24)

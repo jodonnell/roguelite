@@ -246,7 +246,7 @@ export const yolkel: FoeGlass = {
       isBehind: true,
       glass: [
         {
-          points: [-3.5, 14, -3, -26, 3, -26, 3.5, 14],
+          points: [-4.5, 14, -4, -26, 4, -26, 4.5, 14],
           colors: [SILVER],
           isSharp: true,
           outer: 4,
@@ -268,13 +268,13 @@ export const yolkel: FoeGlass = {
     },
   },
   poses: {
-    idle: { pose: { spoon: { turn: -0.42 } } },
+    idle: { pose: { spoon: { turn: -0.68, y: -2 } } },
     // It squats in its cup, all resolve, and the spoon goes back.
     windup: {
       pose: {
         all: { tall: -0.13, wide: 0.07 },
         egg: { y: 7, turn: -0.14, tall: -0.05 },
-        spoon: { turn: -0.72 },
+        spoon: { turn: -0.95 },
         cape: { turn: 0.2 },
       },
       steps: 24,
@@ -284,7 +284,7 @@ export const yolkel: FoeGlass = {
       pose: {
         all: { tall: 0.04, wide: -0.04, turn: 0.06 },
         egg: { y: -5, turn: 0.06 },
-        spoon: { turn: -0.2, y: -8 },
+        spoon: { turn: -0.5, y: -8 },
       },
       steps: 5,
       ease: overshoot,
@@ -293,7 +293,7 @@ export const yolkel: FoeGlass = {
     rest: {
       pose: {
         all: { tall: -0.06, wide: 0.05 },
-        egg: { x: 1, y: 9, turn: 0.3 },
+        egg: { x: -2, y: 6, turn: 0.14 },
         spoon: { turn: -1.15, y: 6 },
         cape: { turn: -0.6 },
       },
