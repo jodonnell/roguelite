@@ -27,6 +27,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   hushpuppet: "A Hushpuppet asked # for silence, and got a lot of it.",
   leaflet: "# fell to a paper cut. The Leaflet is very sorry.",
   lonesole: "A Lonesole tried # on for size, from above.",
+  lumbago: "A Lumbago put its back out, and # stubbed a toe for good.",
   moonbob: "A Moonbob swung by. # should have swung away.",
   omnibus: "An Omnibus came down on #, all volumes at once.",
   overdue: "An Overdue came to collect, and # was the fine.",

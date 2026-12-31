@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { crumbailiff } from "./crumbailiff"
 import { gavelkind } from "./gavelkind"
 import { hushpuppet } from "./hushpuppet"
+import { lumbago } from "./lumbago"
 import type { Ground } from "./ground"
 import { drawOil } from "./oil"
 import { pewter } from "./pewter"
@@ -14,6 +15,7 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
   gavelkind,
   hushpuppet,
+  lumbago,
   pewter,
   slipsmith,
 }

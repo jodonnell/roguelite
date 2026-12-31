@@ -231,6 +231,18 @@ const antics: Readonly<
       say("noted", { x: at.x, y: at.y - 350 }, { ...SAYS, size: 0.7 })
     },
   },
+  lumbago: {
+    dark(at, { ring, burst, say, shakeBy }) {
+      ring(at, 170, SHUSH, 16)
+      burst(at, { count: 8, colors: GOLD, vy: -7, speed: 6, size: 16 })
+      say(
+        "my back!",
+        { x: at.x, y: at.y - 96 },
+        { color: "#ffe08a", size: 0.8 },
+      )
+      shakeBy(11)
+    },
+  },
   sloshpot: {
     snores(at, { say }) {
       say("z z", at, { color: "#cfe0ff", size: 0.75 })

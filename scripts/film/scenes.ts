@@ -461,6 +461,24 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       }),
       steps: 400,
     }),
+  /** One runs into its light in time, and an omnibus doesn't. */
+  lumbago: () =>
+    inRoom({
+      room: "lowGallery",
+      floor: 17,
+      column: 57,
+      stage(run) {
+        alone(run)
+        put(run, "lumbago", { away: 7, health: 40 }).facing = -1
+        const slow = put(run, "omnibus", { away: -3, health: 60 })
+        slow.stunSteps = 400
+      },
+      press: (at) => ({
+        right: at >= 165 && at < 214,
+        attack: at > 262 && at < 265,
+      }),
+      steps: 330,
+    }),
   hurt: () =>
     inRoom({
       stage(run) {

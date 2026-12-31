@@ -72,6 +72,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "That was the last step. It was a small one.",
     "% showed it the boot.",
   ],
+  lumbago: [
+    "The Lumbago lay down flat, on doctor's orders.",
+    "% put its back out, and then its light.",
+    "It had always meant to stand up for itself.",
+  ],
   moonbob: [
     "The Moonbob set, a little early.",
     "Down came the moon, with a small bob.",

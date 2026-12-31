@@ -205,6 +205,18 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(cuff, 25),
   ],
+  /** A lampshade, as it is worn late at a party. */
+  lumbago: ([silk, light, brass]) => [
+    {
+      points: [-27, 0, -14, -27, 14, -27, 27, 0],
+      colors: [silk, light, silk],
+      isSharp: true,
+      outer: 4,
+      light: 1.1,
+      cut: (x, y) => Math.floor((x / (1 - y * -0.018) + 27) / 18),
+    },
+    brim(brass, 29),
+  ],
   /** A wig, with a curl at each side. */
   gavelkind: ([, , wig]) => [
     {

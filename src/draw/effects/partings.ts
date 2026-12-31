@@ -44,6 +44,17 @@ export const partings: Readonly<
       say("…shh", { x: at.x, y: at.y - 90 }, { color: "#d8d0ff", size: 0.7 }),
     )
   },
+  // For once it is quite straight.
+  lumbago(at, { say, burst, after }) {
+    burst(at, { count: 9, colors: GOLD, vy: -8, speed: 6, size: 18, life: 40 })
+    after(24, () =>
+      say(
+        "ah, better",
+        { x: at.x, y: at.y - 110 },
+        { color: "#ffe08a", size: 0.7 },
+      ),
+    )
+  },
   leaflet(at, { burst }) {
     burst(at, {
       count: 6,

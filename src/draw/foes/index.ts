@@ -18,6 +18,7 @@ import { hundredwight } from "./hundredwight"
 import { hushpuppet } from "./hushpuppet"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
+import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
@@ -49,6 +50,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   hushpuppet,
   leaflet,
   lonesole,
+  lumbago,
   moonbob,
   omnibus,
   overdue,

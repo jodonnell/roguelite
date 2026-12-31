@@ -193,6 +193,17 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "springs",
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
   },
+  // Its back gives way bone by bone, and its hat comes down last.
+  lumbago: {
+    most: "topples",
+    but: {
+      sails: ["shade", "fringe", "shawl"],
+      springs: ["bulb", "cord"],
+      clatters: ["cane"],
+    },
+    apart: 3,
+    isFromBelow: true,
+  },
   moonbob: {
     most: "clatters",
     but: { rises: ["starA", "starB", "starC"], topples: ["weight"] },
