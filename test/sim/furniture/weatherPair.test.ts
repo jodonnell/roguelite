@@ -48,13 +48,13 @@ describe("the couple of the weather house", () => {
   })
 
   it("knocks a foe aside that is in the way", () => {
-    const run = house({ 9: "............b" })
+    const run = house({ 8: "............b" })
     const [foe] = run.rooms[run.at].foes
     foe.health = 500
     strikeAt(run)
     playUntil(run, () => {
       const { homeX, homeY } = pieceOf(run)
-      Object.assign(foe, { x: homeX + 5 * CELL, y: homeY - 6.5 * CELL })
+      Object.assign(foe, { x: homeX + 5 * CELL, y: homeY - 7.5 * CELL })
       return isStill(run)
     })
     expect(foe.health).toBeLessThan(500)

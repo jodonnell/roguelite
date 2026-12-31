@@ -223,7 +223,7 @@ const cone: Glass = [
 ]
 const chain: Glass = [
   {
-    points: box(-3, -44, 6, 48),
+    points: box(-3, -104, 6, 108),
     colors: ["#a07c44"],
     isSharp: true,
     light: 0.6,

@@ -11,7 +11,7 @@ import {
 } from "./piece"
 
 /** The beam is so far over the foot of the weight that hangs under the house. */
-export const BEAM_UP = 6 * CELL
+export const BEAM_UP = 7 * CELL
 /** Whoever is out stands so far from the middle of the house. */
 export const OUT = 5.6 * CELL
 /** What each of them stands on, and what each holds up. */
