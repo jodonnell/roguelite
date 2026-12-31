@@ -197,7 +197,7 @@ export const wardsOff = (
   if (typeof by !== "object" || !isCharging(run) || !isAhead(hero, fromX))
     return false
   if ("foe" in by) return by.foe.mood !== "strike"
-  if (!isSmall(by.shot)) return false
+  if (!("shot" in by) || !isSmall(by.shot)) return false
   gain(state, run)
   tell(run, "parried", 0.1, middleOf(by.shot))
   return true
