@@ -1,5 +1,6 @@
 import type { Box } from "./body"
 import type { Foe } from "./foes/foe"
+import { stepPairs } from "./pairs/stepPairs"
 import type { Run } from "./state"
 import { harmsOf, kindOf, stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
@@ -24,6 +25,14 @@ const placeOf = ({ left, right, top, bottom }: Box) => ({
   height: bottom - top,
 })
 
+/** A foe that can go on by itself, and leaves this one as it is. */
+const copyOf = (foe: Foe): Foe => ({
+  ...foe,
+  lag: null,
+  reign: foe.reign && { ...foe.reign },
+  bond: foe.bond && { ...foe.bond },
+})
+
 /**
  * Where a foe that winds up is going to strike, if the hero stays where it is.
  * It is only for the picture: the game goes on in a copy, and what is here
@@ -32,12 +41,12 @@ const placeOf = ({ left, right, top, bottom }: Box) => ({
 export const foresee = (run: Run, foe: Foe): Omen[] => {
   if (foe.mood !== "windup" && foe.mood !== "strike") return []
   const room = run.rooms[run.at]
-  const ghost = { ...foe, lag: null }
+  const ghost = copyOf(foe)
   // One of a pair does what it does together with the other, each in its turn.
   const { isBoss } = kindOf(foe.kind)
   const foes = room.foes
-    .filter((other) => isBoss || other === foe)
-    .map((other) => (other === foe ? ghost : { ...other, lag: null }))
+    .filter((other) => isBoss || other === foe || other.id === foe.bond?.mate)
+    .map((other) => (other === foe ? ghost : copyOf(other)))
   const rooms = [...run.rooms]
   rooms[run.at] = { ...room, foes, props: [], loot: [], fallen: [] }
   const dream: Run = {
@@ -46,6 +55,8 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
     // Nothing stops it there: neither flour, nor the hero that it would hit.
     hero: { ...run.hero, knack: null, safeSteps: Infinity },
     shots: [],
+    // Nor do any others find each other there.
+    pairRest: Infinity,
     events: [],
   }
   const omens: Omen[] = []
@@ -53,6 +64,7 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
   // Slower foes take longer.
   for (let i = 0; i < FORESEEN_STEPS / run.help.pace; i += 1) {
     dream.step += 1
+    stepPairs(dream)
     stepFoes(dream)
     stepShots(dream)
     const { mood, x, y, width, height } = ghost
