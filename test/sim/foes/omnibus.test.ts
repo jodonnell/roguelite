@@ -3,7 +3,7 @@ import { boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { sendHome } from "@/src/sim/stepFoes"
+import { boxesOf, sendHome } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
@@ -107,5 +107,39 @@ describe("the omnibus", () => {
       fell(run)
     }
     expect(roomOf(run).color).toBe(1)
+  })
+})
+
+describe("an omnibus with a hero right before it", () => {
+  const atItsFeet = () => {
+    const run = runIn(ROOM)
+    const book = bookOf(run)
+    Object.assign(run.hero, { x: book.x - 2 * CELL, facing: 1 })
+    playUntil(run, () => mood(run) === "windup")
+    return { run, book }
+  }
+
+  it("snaps at it instead of leaping", () => {
+    const { run, book } = atItsFeet()
+    const { x, y } = book
+    expect(book.attack).toBe("snap")
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
+    expect(book.mood).toBe("strike")
+    expect([book.x, book.y]).toEqual([x, y])
+  })
+
+  it("misses who has stepped behind it, and lies there open", () => {
+    const { run, book } = atItsFeet()
+    run.hero.x = book.x + 3 * CELL
+    playUntil(run, () => mood(run) === "rest", {}, 90)
+    expect(run.hero.health).toBe(run.stats.health)
+    // Its upper half is still out there, and can be hit.
+    expect(boxesOf(book).length).toBeGreaterThan(1)
+  })
+
+  it("leaps at one that is further off", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "strike")
+    expect(bookOf(run).attack).toBe("")
   })
 })
