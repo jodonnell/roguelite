@@ -3,6 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { blowStats, type Hero } from "@/src/sim/hero"
 import {
   guardOf,
+  isInLunge,
   isTooClose,
   SCRATCH,
 } from "@/src/sim/heroes/knacks/yarn/fencing"
@@ -92,16 +93,23 @@ export const sewAs = (
   const light = sewn.filter((foe) => !isHeavy(foe))
   const calms = light.map(({ id }) => [id, PULLED_STEPS] as const)
   const [last] = sewn
+  const target = foes.some(
+    ({ id, x, y, width }) =>
+      !sewn.some((foe) => foe.id === id) &&
+      (x - hero.x) * hero.facing > run.stats.reach + width / 2 &&
+      Math.abs(x - hero.x) < NEEDLE_REACH &&
+      Math.abs(y - hero.y) < LEVEL,
+  )
   if (light.length > 1) {
     const worth = light.length * damage * 1.7 + FETCHED_WORTH
     return { ...nothing, worth, calms }
   }
   if (light.length === 1) {
-    const { reach } = run.stats
-    const gap = Math.abs(light[0].x - hero.x) - light[0].width / 2
-    // Whoever is near already is better lunged at.
-    const worth = gap > reach * 1.1 ? damage * 0.6 + FETCHED_WORTH : 0
-    return { ...nothing, worth, calms }
+    if (!isInLunge(hero, run.stats, light[0]))
+      return { ...nothing, worth: damage * 0.6 + FETCHED_WORTH, calms }
+    // From whoever is near already, the needle goes on to the next.
+    const goesOn = target && knack.balls > 0
+    return { ...nothing, worth: goesOn ? SEWN_WORTH : 0 }
   }
   if (last) {
     // She flies at it, and leaps back off it.
@@ -114,11 +122,5 @@ export const sewAs = (
     return { ...nothing, worth: damage * 1.6 }
   }
   if (knack.knots.length > 0 || knack.balls === 0) return nothing
-  const target = foes.some(
-    ({ x, y, width }) =>
-      (x - hero.x) * hero.facing > run.stats.reach + width / 2 &&
-      Math.abs(x - hero.x) < NEEDLE_REACH &&
-      Math.abs(y - hero.y) < LEVEL,
-  )
   return target ? { ...nothing, worth: SEWN_WORTH } : nothing
 }

@@ -1,5 +1,5 @@
 import { Container, Graphics, type PointData } from "pixi.js"
-import type { Bolt } from "@/src/sim/heroes/knacks/garden/bolts"
+import { type Bolt, glowOf } from "@/src/sim/heroes/knacks/garden/bolts"
 import { heartOf } from "@/src/sim/heroes/knacks/garden/flower"
 import { LIGHT_AHEAD } from "@/src/sim/heroes/knacks/garden/lantern"
 import { gatherSteps, wayOfLight } from "@/src/sim/heroes/styles/foxglove"
@@ -13,6 +13,8 @@ import { GLOW, PETAL } from "./foxgloveGlass"
  * her, and in the colors of a foxglove once they have been through one.
  */
 
+/** What a light goes to as it fades. */
+const DUSK = "#2a3a5a"
 const PALE = "#f8ffe0"
 const RIM = "#5cb82e"
 /** How long the tail of a small one gets, as a part of how wide it is. */
@@ -34,10 +36,35 @@ const along =
     )
   }
 
-const haze = (g: Graphics, { x, y }: PointData, size: number, color: string) =>
+const haze = (
+  g: Graphics,
+  { x, y }: PointData,
+  size: number,
+  color: string,
+  much = 1,
+) =>
   [1, 0.72, 0.46].forEach((part) =>
-    g.circle(x, y, size * part).fill({ color, alpha: 0.16 }),
+    g.circle(x, y, size * part).fill({ color, alpha: 0.16 * much }),
   )
+
+const partsOf = (color: string) =>
+  [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16))
+/** A color that is so much of the way from one to another. */
+const blend = (from: string, to: string, part: number) => {
+  const [a, b] = [partsOf(from), partsOf(to)]
+  const mixed = a.map((one, i) => Math.round(one + (b[i] - one) * part))
+  return `#${mixed.map((one) => one.toString(16).padStart(2, "0")).join("")}`
+}
+
+/** What is left of its colors: it burns down to an ember of its own rim. */
+const fadedTo = ({ rim, body, heart }: Colors, glow: number): Colors => {
+  const lit = Math.min(1, glow * 1.6)
+  return {
+    rim: blend(DUSK, rim, 0.35 + 0.65 * lit),
+    body: blend(rim, body, lit),
+    heart: blend(body, heart, lit),
+  }
+}
 
 /** A drop with its thick end ahead. */
 const drawSmall = (
@@ -48,11 +75,12 @@ const drawSmall = (
   { rim, body, heart }: Colors,
   /** How long its tail has got, from 0 to 1. */
   grown: number,
+  much: number,
 ) => {
   const r = size * 0.5
   const tail = -r * (1 + TAIL * 1.6 * grown)
   const put = along(at, way)
-  haze(g, at, r * 2.6, body)
+  haze(g, at, r * 2.6, body, much)
   g.poly(put([tail * 1.5, 0, 0, -r * 0.9, 0, r * 0.9]))
     .fill({ color: body, alpha: 0.28 })
     .poly(
@@ -170,17 +198,27 @@ export const createLights = () => {
       g.clear()
       for (const bolt of bolts) {
         const place = placeOf(bolt, alpha)
-        const colors = bolt.fed.length > 0 ? FED : FRESH
+        const glow = glowOf(bolt)
+        const colors = fadedTo(bolt.fed.length > 0 ? FED : FRESH, glow)
+        // Never so small that it hits where it isn't.
+        const size = bolt.size * (0.62 + 0.46 * glow)
         if (bolt.isFull) {
-          drawLarge(g, place, bolt.size, colors, time)
+          drawLarge(g, place, size, colors, time, 0.4 + 0.8 * glow)
           continue
         }
         const way = Math.atan2(bolt.vy, bolt.vx)
         const gone = Math.hypot(bolt.x - hero.x, bolt.y - hero.y)
-        // It gets out of the lantern first, and thins out at the end of its way.
-        const size = bolt.size * Math.min(1, 0.45 + bolt.left * 0.09)
-        const grown = Math.min(1, gone / 160)
-        drawSmall(g, place, way, size, colors, grown)
+        // It gets out of the lantern first, and its tail is burnt last.
+        const grown = Math.min(1, gone / 160) * (0.25 + 0.95 * glow)
+        drawSmall(
+          g,
+          place,
+          way,
+          size * Math.min(1, 0.45 + bolt.left * 0.12),
+          colors,
+          grown,
+          0.35 + glow,
+        )
       }
       drawGathering(g, run, hero, time)
     },

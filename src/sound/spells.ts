@@ -12,6 +12,7 @@ import {
   flick,
   gulp,
   knock,
+  pop,
   squeak,
   thump,
 } from "./materials"
@@ -56,6 +57,84 @@ type Own = Readonly<
 >
 
 const SPELLS: Readonly<Record<SpellName, Own>> = {
+  afraidOfItsShadow: {
+    /** Something gets up that has lain there all day. */
+    cast(synth) {
+      tone(synth, { from: 87, to: 175, attack: 0.24, length: 0.2, loud: 0.42 })
+      breath(synth, { from: 300, to: 900, attack: 0.2, loud: 0.36 })
+      creak(synth, { from: 110, to: 165, after: 0.12, length: 0.12, loud: 0.3 })
+    },
+    came: (synth) => breath(synth, { from: 300, to: 700, loud: 0.3 }),
+    worked: (synth) => breath(synth, { from: 300, to: 700, loud: 0.3 }),
+    /** The blow of its owner, an octave down. */
+    struck(synth) {
+      thump(synth, 55, 0.66, 0.26, 0.3)
+      tone(synth, { from: 175, to: 65, length: 0.24, loud: 0.34 })
+    },
+    /** It lies down again, and sighs. */
+    ended(synth) {
+      breath(synth, { from: 800, to: 260, attack: 0.08, loud: 0.34 })
+      tone(synth, { from: 165, to: 82, attack: 0.06, length: 0.3, loud: 0.26 })
+    },
+  },
+  flightOfStools: {
+    /** Small feet in slippers, that come running. */
+    cast(synth) {
+      for (const [i, after] of beats(7, 0.32, 0.86).entries())
+        knock(synth, { pitch: 294 + (i % 2) * 65, loud: 0.3, after })
+    },
+    /** Somebody has stepped on a cushion. */
+    came(synth) {
+      flap(synth, { pitch: 520, loud: 0.42 })
+      squeak(synth, { from: 392, to: 587, length: 0.07, loud: 0.3 })
+    },
+    worked(synth) {
+      knock(synth, { pitch: 196, loud: 0.62, length: 0.12 })
+      flap(synth, { pitch: 420, loud: 0.42 })
+    },
+    struck: (synth) => knock(synth, { pitch: 294, loud: 0.4 }),
+    ended(synth) {
+      knock(synth, { pitch: 330, loud: 0.26 })
+      knock(synth, { pitch: 262, loud: 0.2, after: 0.07 })
+    },
+  },
+  secondBestTeeth: {
+    /** They rattle in their glass, faster and faster. */
+    cast(synth) {
+      for (const [i, after] of beats(9, 0.42, 0.86).entries())
+        bar(synth, {
+          pitch: 1175 + (i % 3) * 140,
+          after,
+          length: 0.06,
+          loud: 0.14 + i * 0.01,
+        })
+      gulp(synth, { from: 220, to: 440, after: 0.2, loud: 0.3 })
+    },
+    /** Out of the water. */
+    came(synth) {
+      noise(synth, { from: 500, to: 1500, length: 0.16, loud: 0.42, q: 0.7 })
+      pop(synth, { pitch: 262, loud: 0.42 })
+    },
+    /** Clack. */
+    worked(synth) {
+      click(synth, { pitch: 1050, loud: 0.62 })
+      knock(synth, { pitch: 523, loud: 0.6 })
+      knock(synth, { pitch: 440, loud: 0.3, after: 0.08 })
+    },
+    struck(synth) {
+      thump(synth, 65, 0.66, 0.24, 0.4)
+      knock(synth, { pitch: 262, loud: 0.66, length: 0.14 })
+      for (const after of [0.2, 0.32, 0.44])
+        knock(synth, { pitch: 349, loud: 0.24, after })
+    },
+    /** I beg your pardon. */
+    ended(synth) {
+      const burp = { attack: 0.02, length: 0.24, loud: 0.42, cutoff: 700 }
+      const wobble = { rate: 31, depth: 30 }
+      tone(synth, { type: "square", from: 98, to: 131, ...burp, wobble })
+      pop(synth, { pitch: 294, loud: 0.3, after: 0.24 })
+    },
+  },
   paperDart: {
     cast(synth) {
       // Three quick creases, and off it goes.
