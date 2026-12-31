@@ -20,6 +20,7 @@ import { createOmens } from "../../flour/omens"
 import { createPromise } from "../../flour/promise"
 import { createWake } from "../../flour/wake"
 import { createWheel } from "../../flour/wheel"
+import { createPaling } from "../../heap"
 import type { KnackLook } from "./look"
 
 const FLOUR = ["#fff6e2", "#f3dfc4", "#e4e6f2"]
@@ -48,6 +49,7 @@ export const miller: KnackLook = {
     const dust = createDust()
     const gauge = createGauge()
     const wheel = createWheel()
+    const paling = createPaling()
     let time = 0
     let isStill = false
 
@@ -290,7 +292,9 @@ export const miller: KnackLook = {
         if (knack?.of !== "miller") return
         const now = isStill ? 0 : alpha
         // Clouds stay where they are while a blow holds all else.
-        clouds.draw(knack.clouds, run.freeze > 0 ? 1 : alpha, time)
+        clouds.draw(knack.clouds, run.freeze > 0 ? 1 : alpha, time, (cloud) =>
+          paling(run, cloud, cloud),
+        )
         omens.draw()
         const { x, y } = placeOf(run.hero, now)
         promise.draw(run, x, y)
