@@ -20,6 +20,7 @@ const DONE_BY: Partial<Record<GameEvent["type"], Deed>> = {
   bounce: "plunge",
   dash: "dash",
   cast: "spell",
+  knack: "spell",
 }
 const FIRST: readonly [Deed, string][] = [
   ["move", "Move"],
@@ -37,7 +38,7 @@ export const createCoach = (): Coach => {
   let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = ({ stats }: Run, isFirst: boolean) => {
+  const wantedFor = ({ stats, hero }: Run, isFirst: boolean) => {
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
     const first = isFirst ? FIRST.filter(isNew) : []
     if (first.length > 0) return first
@@ -45,6 +46,9 @@ export const createCoach = (): Coach => {
     if (isFirst) more.push(["plunge", "Plunge, in the air"])
     if (stats.dashes > 0) more.push(["dash", "Dash"])
     if (stats.fireflies > 0) more.push(["spell", "Send out fireflies"])
+    if (hero.knack?.of === "foxglove") {
+      more.push(["spell", "Plant, or hold to change places"])
+    }
     return more.filter(isNew)
   }
 

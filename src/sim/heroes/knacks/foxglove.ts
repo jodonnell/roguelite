@@ -69,7 +69,7 @@ type Swarm = {
   stops: number[]
   /** Where they go first if there is no flower at all. */
   ahead: Place | null
-  /** How many flowers they have pollen of. They sting harder with each. */
+  /** How many flowers they have pollen of. They sting harder and fly faster with each. */
   pollen: number
   /** What they have stung on their way to where they go now, by number. */
   stung: number[]
@@ -142,6 +142,8 @@ const SWARM_SIZE = 56
 const SWARM_AHEAD = 260
 /** What the pollen of one flower adds to a sting, as a part of it. */
 const POLLEN_PART = 0.3
+/** And to their speed, so that a long way isn't a long wait. */
+const POLLEN_SPEED = 0.25
 /** A sting is felt less than a blow, as there are many, and far away. */
 const STING_FREEZE = 2
 
@@ -430,7 +432,8 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   const target = targetOf(state, swarm, run)
   const way = { x: target.x - swarm.x, y: target.y - swarm.y }
   const far = Math.hypot(way.x, way.y)
-  const part = Math.min(1, SWARM_SPEED / (far || 1))
+  const speed = SWARM_SPEED * (1 + swarm.pollen * POLLEN_SPEED)
+  const part = Math.min(1, speed / (far || 1))
   swarm.wasX = swarm.x
   swarm.wasY = swarm.y
   swarm.x += way.x * part

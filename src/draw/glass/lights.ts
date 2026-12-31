@@ -18,7 +18,7 @@ const gardenLights = ({ hero }: Run): Light[] => {
   if (hero.knack?.of !== "foxglove") return []
   const { swarm, flowers } = hero.knack
   const flying = swarm
-    ? [{ x: swarm.x, y: swarm.y, reach: 290, color: SPELL, strength: 1.3 }]
+    ? [{ x: swarm.x, y: swarm.y, reach: 250, color: SPELL, strength: 0.9 }]
     : []
   const open = flowers
     .filter(({ isOpen }) => isOpen)

@@ -180,6 +180,22 @@ describe("the fireflies", () => {
     expect(stingsAfter(3)).toBeGreaterThan(stingsAfter(2))
   })
 
+  it("fly faster with that pollen, too", () => {
+    const run = witchIn(HALL)
+    plant(run)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => !isHome(run))
+    const swarm = () => gardenOf(run).swarm!
+    const speed = () =>
+      Math.hypot(swarm().x - swarm().wasX, swarm().y - swarm().wasY)
+    playUntil(run, () => speed() > 0)
+    const before = speed()
+    // They have left the flower, and are not yet with her.
+    playUntil(run, () => swarm().stops.length === 0)
+    play(run, {}, 1)
+    expect(speed()).toBeGreaterThan(before * 1.1)
+  })
+
   it("go from flower to flower in the order she planted them", () => {
     const run = witchIn(HALL)
     plant(run)
