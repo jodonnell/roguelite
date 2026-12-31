@@ -319,7 +319,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       coach.draw(game, hands.device(), seconds, seen)
 
       const here = lordsOf(run)
-      const way = here.length > 0 ? 2.5 : -2.5
+      // Whoever is on the way home has nothing to do with it any more.
+      const isOn = here.length > 0 && run.ending !== "home"
+      const way = isOn ? 2.5 : -2.5
       // The last ones have gone from the screen, and with them their names.
       if (lord.alpha === 0) lords = []
       if (here.length > lords.length) lords = here.map(({ kind }) => kind)
