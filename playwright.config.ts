@@ -28,8 +28,8 @@ export default defineConfig({
   // The longest, boss, castle and limits, are named so that each machine begins with its own.
   // Elsewhere, somebody works at the computer meanwhile.
   workers: isAtGitHub ? 2 : 1,
-  // It says how long each test took, also at GitHub.
-  reporter: "list",
+  // It says how long each test took, and each part of the long ones, also at GitHub.
+  reporter: [["list", { printSteps: true }]],
   forbidOnly: isAtGitHub,
   // To start the game takes more than the usual five seconds while others paint.
   expect: { timeout: 20_000 },

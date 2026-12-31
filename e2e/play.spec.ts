@@ -15,30 +15,38 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
   await bringOldFamily(page, 5)
   await paintNothing(page)
   await hurry(page)
-  await page.goto("/?debug&seed=5")
-  await expect(page.locator("html[data-started]")).toBeAttached()
+  await test.step("starts", async () => {
+    await page.goto("/?debug&seed=5")
+    await expect(page.locator("html[data-started]")).toBeAttached()
+  })
   expect(await screenOf(page)).toBe("title")
-  await pressUntil(page, "heirs")
-  await pressUntil(page, "upgrades")
-  await pressUntil(page, "run")
+  for (const screen of ["heirs", "upgrades", "run"] as const) {
+    await test.step(screen, () => pressUntil(page, screen))
+  }
 
   const heroX = () =>
     page.evaluate(() =>
       game.screen.name === "run" ? game.screen.run.hero.x : NaN,
     )
-  const from = await heroX()
-  await page.keyboard.down("ArrowRight")
-  await expect.poll(heroX).toBeGreaterThan(from + 100)
-  await page.keyboard.up("ArrowRight")
-
-  await page.evaluate(() => {
-    if (game.screen.name !== "run") return
-    game.screen.run.gold = 77
-    game.screen.run.ending = "fallen"
+  await test.step("walks", async () => {
+    const from = await heroX()
+    await page.keyboard.down("ArrowRight")
+    await expect.poll(heroX).toBeGreaterThan(from + 100)
+    await page.keyboard.up("ArrowRight")
   })
-  await expect.poll(() => screenOf(page)).toBe("summary")
-  await page.reload()
-  await expect(page.locator("html[data-started]")).toBeAttached()
+
+  await test.step("falls", async () => {
+    await page.evaluate(() => {
+      if (game.screen.name !== "run") return
+      game.screen.run.gold = 77
+      game.screen.run.ending = "fallen"
+    })
+    await expect.poll(() => screenOf(page)).toBe("summary")
+  })
+  await test.step("starts again", async () => {
+    await page.reload()
+    await expect(page.locator("html[data-started]")).toBeAttached()
+  })
   expect(await page.evaluate(() => game.legacy.gold)).toBe(77)
 })
 

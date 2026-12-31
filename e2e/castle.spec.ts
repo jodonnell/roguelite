@@ -8,7 +8,7 @@ test("a run goes from room to room as far as the boss", async ({ page }) => {
   test.setTimeout(120_000)
   const errors = errorsOf(page)
   await paintPages(page, [])
-  await beginRun(page)
+  await test.step("begins a run", () => beginRun(page))
   const visit = async (name: string, doorsPassed: number) => {
     await test.step(name, async () => {
       // To fight in all of them would take twice as long, and show little more.
