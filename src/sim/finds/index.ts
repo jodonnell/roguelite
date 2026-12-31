@@ -1,5 +1,7 @@
 import { bottledSunset } from "./bottledSunset"
 import { cometOnALeash } from "./cometOnALeash"
+import { darningNeedle } from "./darningNeedle"
+import { dinnerGong } from "./dinnerGong"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
@@ -14,8 +16,10 @@ import { leftBehindShadow } from "./leftBehindShadow"
 import { librariansShush } from "./librariansShush"
 import { moonInABucket } from "./moonInABucket"
 import { movingGhost } from "./movingGhost"
+import { oneSkittle } from "./oneSkittle"
 import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
+import { prizePumpkin } from "./prizePumpkin"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { sockThunder } from "./sockThunder"
 import { tableForOne } from "./tableForOne"
@@ -25,6 +29,8 @@ import { threeLeggedMetronome } from "./threeLeggedMetronome"
 const finds = {
   bottledSunset,
   cometOnALeash,
+  darningNeedle,
+  dinnerGong,
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,
@@ -38,8 +44,10 @@ const finds = {
   librariansShush,
   moonInABucket,
   movingGhost,
+  oneSkittle,
   pickledBees,
   pottersApology,
+  prizePumpkin,
   quarrelsomeKettle,
   sockThunder,
   tableForOne,

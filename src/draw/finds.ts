@@ -32,6 +32,7 @@ import {
   SUN_SIZE,
 } from "./bag/pictures"
 import { placeOf } from "./between"
+import { createCrowdFinds } from "./finds/crowds"
 import { findLooks } from "./finds/index"
 import { mover } from "./finds/movingGhost"
 import { createFoeFigure, type FoeFigure } from "./foes/figure"
@@ -114,6 +115,7 @@ export const createFindsView = (): FindsView => {
     jar,
     chair,
   ])
+  const crowds = createCrowdFinds()
   const worn = createCrowd([headCrown])
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
@@ -540,8 +542,10 @@ export const createFindsView = (): FindsView => {
   }
 
   return {
-    back: new Container({ children: [under, clouds.view, shadows, bolts] }),
-    along: new Container({ children: [small.view, over] }),
+    back: new Container({
+      children: [under, crowds.back, clouds.view, shadows, bolts],
+    }),
+    along: new Container({ children: [crowds.front, small.view, over] }),
     front: worn.view,
     draw(run, alpha) {
       const { things } = run.finds
@@ -552,6 +556,7 @@ export const createFindsView = (): FindsView => {
       for (const thing of things) {
         shows[thing.find]?.(thing, placeOf(thing, alpha), moment)
       }
+      crowds.draw(moment)
       if (!run.ending) {
         drawBurning(moment)
         drawAlong(moment)

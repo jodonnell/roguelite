@@ -77,6 +77,38 @@ export const pairs: readonly Pair[] = [
     both: ["greedyWishbone", "jestersApplause"],
     line: "Keep killing and casting, and every hit is a crit.",
   },
+  {
+    both: ["oneSkittle", "dragonsLeftovers"],
+    line: "Burning enemies light whoever they fly into.",
+  },
+  {
+    both: ["oneSkittle", "pottersApology"],
+    line: "Kills fly on, and the one they hit may explode too.",
+  },
+  {
+    both: ["dinnerGong", "eggshellCrown"],
+    line: "The ring of a crit hurts twice as much, too.",
+  },
+  {
+    both: ["dinnerGong", "tableForOne"],
+    line: "A giant's ring hurts twice as much.",
+  },
+  {
+    both: ["darningNeedle", "dragonsLeftovers"],
+    line: "One burns, and all that are sewn burn.",
+  },
+  {
+    both: ["darningNeedle", "sockThunder"],
+    line: "Lightning runs along the thread to all of them.",
+  },
+  {
+    both: ["prizePumpkin", "pickledBees"],
+    line: "Every pumpkin that bursts lets out three more bees.",
+  },
+  {
+    both: ["prizePumpkin", "jamJarEcho"],
+    line: "Your blast bursts every ripe pumpkin near you.",
+  },
 ]
 
 /** What a find makes together with one of these, if it does. */

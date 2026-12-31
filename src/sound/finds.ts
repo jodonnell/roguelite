@@ -1,4 +1,5 @@
 import type { FindName } from "@/src/sim/finds"
+import { crowdVoices } from "./crowdFinds"
 import { glow, tinkle } from "./glass"
 import { pitchOf, rising } from "./scale"
 import { bar, bell, later, noise, type Synth, tone, vary } from "./synth"
@@ -53,6 +54,7 @@ const clap = (synth: Synth) => {
 }
 
 const VOICES: Readonly<Record<FindName, Voice>> = {
+  ...crowdVoices,
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
