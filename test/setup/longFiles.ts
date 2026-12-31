@@ -1,0 +1,26 @@
+/**
+ * The files that may take long, and about how many seconds of a processor each takes.
+ * They are begun first, and dealt out evenly between the machines at GitHub. In all
+ * others `limit.ts` holds each test to a few seconds.
+ *
+ * Add one only for tests that find what no quick one does.
+ */
+const LONG_FILES: Readonly<Record<string, number>> = {
+  "test/sim/foes/duetBot.test.ts": 24,
+  "test/sim/rooms/rooms1.test.ts": 14,
+  "test/sim/rooms/rooms2.test.ts": 14,
+  "test/sim/rooms/rooms3.test.ts": 16,
+  "test/sim/rooms/rooms4.test.ts": 14,
+  "test/tester/soak1.test.ts": 20,
+  "test/tester/soak2.test.ts": 14,
+  "test/tester/soak3.test.ts": 17,
+}
+
+/** What one of the others takes. */
+const PLAIN_SECONDS = 0.5
+
+const known = (file: string) =>
+  Object.entries(LONG_FILES).find(([name]) => file.endsWith(`/${name}`))
+
+export const mayTakeLong = (file: string) => known(file) !== undefined
+export const secondsOf = (file: string) => known(file)?.[1] ?? PLAIN_SECONDS

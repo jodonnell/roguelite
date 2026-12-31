@@ -62,6 +62,8 @@ a second file and line, under the same name, in `src/draw/`.
 
 - In `src/sim/`, use strict TDD: a failing test first, then the least code that passes it. Elsewhere, test what is worth it
   while the game is still being found.
+- A unit test that takes more than 5 seconds of a processor fails. Have it do less. Only files in `test/setup/longFiles.ts` may
+  take longer.
 - Test what happens, not the numbers it happens at: "the guest reaches the room", not "the guest is at (128, 416) at step 412".
 - When a test needs a place or a time, work it out from the game's constants.
 - A browser test checks only what needs a browser. Looks get no test: show me a screenshot.
