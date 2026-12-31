@@ -4,6 +4,7 @@ import {
   CELL,
   type Cell,
   type Grid,
+  type Slope,
   SCREEN_COLUMNS,
   SCREEN_HEIGHT,
   SCREEN_ROWS,
@@ -21,6 +22,10 @@ import {
  *   ^  spikes           others   a foe, by the mark in its file
  *   ~  leaf: a platform that gives way for a while when it is stood on. All
  *      that touch are one. No door may be out of reach without them.
+ *
+ *   /  \  ground that rises or falls to the right, up to the next cell. Two of them
+ *      side by side do it in two cells, for a gentle slope. At its low end the
+ *      ground goes on. Write such a picture with String.raw, or \ is lost.
  *
  *   %  a part of the room that isn't there, for an L or a ring: whole screens
  *
@@ -68,6 +73,26 @@ const CELLS: Record<string, Cell> = {
   "^": "spikes",
   "%": "solid",
 }
+const SLOPE_MARKS: Record<
+  string,
+  Readonly<{ one: Slope; two: readonly [Slope, Slope] }>
+> = {
+  "/": { one: "up", two: ["upLow", "upHigh"] },
+  "\\": { one: "down", two: ["downHigh", "downLow"] },
+}
+/** Which part of a slope a mark is, by its neighbors in the row. */
+const slopeAt = (row: string, column: number): Slope | undefined => {
+  const mark = row[column]
+  const slope = SLOPE_MARKS[mark]
+  if (!slope) return undefined
+  const isSame = (aside: number) => row[column + aside] === mark
+  if (!isSame(-1) && !isSame(1)) return slope.one
+  if (isSame(-1) && isSame(1)) {
+    throw new Error(`A slope is one or two cells long: ${row}`)
+  }
+  return slope.two[isSame(-1) ? 1 : 0]
+}
+
 const NOT_THERE = "%"
 const DOORS: Record<string, Side> = {
   L: "left",
@@ -126,6 +151,8 @@ export const readPicture = (picture: string): Plan => {
       top: row * CELL,
       bottom: (row + 1) * CELL,
     }
+    const slope = slopeAt(rows[row], column)
+    if (slope) return slope
     if (DOORS[mark]) readDoor(DOORS[mark], box)
     else if (mark !== "." && !CELLS[mark]) {
       marks.push({ mark, x: box.left + CELL / 2, y: box.bottom })
