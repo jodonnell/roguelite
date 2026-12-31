@@ -1,7 +1,8 @@
-import { boxOf } from "@/src/sim/body"
+import { type Box, boxOf } from "@/src/sim/body"
 import { swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { plungeBox, swingBox } from "@/src/sim/strike"
 import {
   conjure,
   type Conjured,
@@ -18,40 +19,56 @@ const ECHO_AFTER = 26
 const ECHO_STEPS = 12
 /** What it takes, as a part of the first. */
 const PART = 0.8
-/** An echo hits as a swing does: over the head too, and a little behind. */
-const OVER = 50
-const BEHIND = 20
+/** What a thrown weapon meets on its way, over and under the hero's middle. */
+const THROWN_ASIDE = 33
 
-const isStriking = ({ hero, stats }: Run) =>
-  swingPhase(hero, stats) === "active"
-
-const listen = (run: Run, baton: Conjured) => {
-  const { hero, stats } = run
-  if (!isStriking(run) || baton.swing === hero.swings) return
-  baton.swing = hero.swings
-  baton.count += 1
+/** Leaves an echo in a box, which looks the way of the blow that was there. */
+const leaveEcho = (run: Run, look: string, box: Box, damage: number) => {
+  const { stats } = run
   conjure(run, {
     spell: "encore",
-    look: "echo",
-    x: hero.x,
-    y: hero.y,
-    width: hero.width,
-    height: hero.height + OVER,
+    look,
+    x: (box.left + box.right) / 2,
+    y: box.bottom,
+    width: box.right - box.left,
+    height: box.bottom - box.top,
     reach: stats.reach,
-    might: stats.damage * stats.cuts * PART,
-    count: baton.count,
+    might: damage * PART,
   })
 }
 
+/** Where the blow of this step hits, and what an echo of it looks like. */
+const blowOf = ({ hero, stats }: Run): readonly [string, Box] | null => {
+  if (swingPhase(hero, stats) !== "active") return null
+  const swing = swingBox(hero, stats)
+  if (swing) return [hero.isHigh ? "thrust" : "echo", swing]
+  const middle = hero.y - hero.height / 2
+  const front = hero.x + hero.facing * stats.reach
+  const [left, right] = [hero.x, front].sort((a, b) => a - b)
+  const [top, bottom] = [middle - THROWN_ASIDE, middle + THROWN_ASIDE]
+  return ["thrust", { left, right, top, bottom }]
+}
+
+const listen = (run: Run, baton: Conjured) => {
+  const { hero, stats, events } = run
+  if (events.some(({ type }) => type === "bounce")) {
+    baton.count += 1
+    leaveEcho(run, "stamp", plungeBox(hero), stats.damage * stats.plunge)
+  }
+  const blow = blowOf(run)
+  if (!blow || baton.swing === hero.swings) return
+  baton.swing = hero.swings
+  baton.count += 1
+  const held = hero.charge / Math.max(1, stats.chargeSteps)
+  const charged = 1 + (stats.chargeDamage - 1) * held
+  leaveEcho(run, ...blow, stats.damage * stats.cuts * charged)
+}
+
 const strikeAgain = (run: Run, echo: Conjured) => {
-  const { x, facing, reach } = echo
-  const [left, right] = [x - facing * BEHIND, x + facing * reach].sort(
-    (a, b) => a - b,
-  )
-  const box = { ...boxOf(echo), left, right }
+  const box = boxOf(echo)
   tell(run, echo, "came")
   for (const foe of foesHere(run)) {
-    if (isMet(foe, box)) hurtFoe(run, foe, echo.might, facing)
+    if (isMet(foe, box)) hurtFoe(run, foe, echo.might, echo.facing)
   }
 }
 
@@ -66,7 +83,7 @@ export const encore: Spell = {
     return true
   },
   step(run, thing) {
-    if (thing.look === "echo") {
+    if (thing.look !== "baton") {
       if (thing.age === ECHO_AFTER) strikeAgain(run, thing)
       return thing.age < ECHO_AFTER + ECHO_STEPS
     }

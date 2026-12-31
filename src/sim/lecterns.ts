@@ -19,9 +19,12 @@ const CELLS_OVER = 3
 const FROM_WALL = 3
 /** How near to it one has to be to read it. */
 const READ_WITHIN = 60
+/** So far apart from weapons, nobody reads what both of them do at once. */
+const FROM_STANDS = 9 * CELL
+const OVER_STANDS = 5 * CELL
 
 const canStand = (
-  { grid, props, lecterns }: Room,
+  { grid, props, lecterns, stands }: Room,
   column: number,
   row: number,
 ) => {
@@ -39,8 +42,14 @@ const canStand = (
       cellAt(grid, beside, row - 1) === "empty",
   )
   const x = (column + 0.5) * CELL
+  const isApart = stands.every(
+    (stand) =>
+      Math.abs(stand.x - x) >= FROM_STANDS ||
+      Math.abs(stand.y - row * CELL) >= OVER_STANDS,
+  )
   return (
     isSafe &&
+    isApart &&
     ![...props, ...lecterns].some(
       (other) => other.y === row * CELL && Math.abs(other.x - x) < 1.5 * CELL,
     )
@@ -77,18 +86,20 @@ export const placeSpells = (run: Run) => {
   run.castle.rooms.forEach(({ template }, at) => {
     if (rooms[template].kind !== "treasure") return
     if (draw(run, TREASURE_ODDS) === 0) return
-    const x = pick(run, [0.25, 0.75]) * ROOM_COLUMNS * CELL
+    const x = pick(run, [0.16, 0.84]) * ROOM_COLUMNS * CELL
     offerSpell(run, at, { x, y: ROOM_ROWS * CELL })
   })
 }
 
 /** Now and then, there is one where the last foe of a room fell. */
 export const rewardWithSpell = (run: Run) => {
-  const { foes, fallen, lecterns } = run.rooms[run.at]
+  const { foes, fallen, lecterns, stands } = run.rooms[run.at]
   const last = fallen.at(-1)
   const hasJustWon =
     foes.length === 0 && run.events.some(({ type }) => type === "foeFell")
-  if (!hasJustWon || !last || run.ending || lecterns.length > 0) return
+  if (!hasJustWon || !last || run.ending) return
+  // One find at a time.
+  if (lecterns.length > 0 || stands.length > 0) return
   if (draw(run, WON_ODDS) === 0) offerSpell(run, run.at, last)
 }
 

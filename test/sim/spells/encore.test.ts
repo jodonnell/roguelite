@@ -2,7 +2,16 @@ import { expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
-import { cast, deedsOf, EMPTY, foeOf, holding, lostBy, thingsOf } from "./cast"
+import {
+  cast,
+  deedsOf,
+  EMPTY,
+  foeOf,
+  HALL,
+  holding,
+  lostBy,
+  thingsOf,
+} from "./cast"
 
 const strike = (run: Run) => {
   play(run, { attack: true }, 1)
@@ -59,4 +68,38 @@ it("does so for each blow until it is over", () => {
   playUntil(run, ({ conjured }) => conjured.length === 0)
   strike(run)
   expect(run.conjured).toEqual([])
+})
+
+it("strikes again where a plunge has hit", () => {
+  const run = holding("encore", HALL, { push: 0 })
+  const { x, y } = run.hero
+  cast(run)
+  foeOf(run).x = x
+  run.hero.x = x - 3 * CELL
+  playUntil(run, ({ freeze }) => freeze === 0)
+  Object.assign(run.hero, { x, y: y - 4 * CELL, isGrounded: false })
+  play(run, { down: true, attack: true }, 1)
+  playUntil(run, () => lostBy(run) > 0)
+  const once = lostBy(run)
+  playUntil(run, () => lostBy(run) > once)
+})
+
+it("strikes up again after a blow that went up", () => {
+  const run = holding("encore", HALL, { goesHigh: true, reach: 5 * CELL })
+  cast(run)
+  play(run, { up: true, attack: true }, 1)
+  playUntil(run, () => thingsOf(run, "thrust").length > 0)
+  const [echo] = thingsOf(run, "thrust")
+  expect(echo.height).toBeGreaterThan(echo.width)
+  expect(echo.y).toBeLessThan(run.hero.y)
+})
+
+it("strikes all along the way that a weapon was thrown", () => {
+  const run = holding("encore", HALL, { isThrown: true, reach: 7 * CELL })
+  cast(run)
+  play(run, { attack: true }, 1)
+  playUntil(run, () => thingsOf(run, "thrust").length > 0)
+  const [echo] = thingsOf(run, "thrust")
+  expect(echo.width).toBeGreaterThan(6 * CELL)
+  expect(echo.x).toBeGreaterThan(run.hero.x + 3 * CELL)
 })

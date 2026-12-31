@@ -81,7 +81,8 @@ const strikeOut = (run: Run, edge: Conjured): boolean => {
     if (foe) hurtFoe(run, foe, edge.might * EDGE, direction)
   }
   if (hit.length > 0) tell(run, edge, "struck")
-  return hit.length === 0 && isStriking(run.hero)
+  const { hero } = run
+  return hit.length === 0 && (isStriking(hero) || hero.thrown !== null)
 }
 
 export const paperDart: Spell = {

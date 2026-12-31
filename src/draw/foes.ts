@@ -136,7 +136,7 @@ export const createFoesView = (): FoesView => {
       for (const event of run.events) {
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
-        if (foe) viewOf(foe).hit(event.direction)
+        if (foe) viewOf(foe).hit(event.direction, run.stats.repeats)
       }
       for (const foe of foes) {
         viewOf(foe).step(foe, run.freeze > 0 || foe.heldSteps > 0)

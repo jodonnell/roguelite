@@ -79,8 +79,11 @@ export const takeItBack: Spell = {
     if (!splinters) return false
     const { hero, stats } = run
     const taken = splinters.reach * partLeft(splinters.age)
-    hero.health = Math.min(stats.health, hero.health + taken)
+    const { health } = hero
+    hero.health = Math.min(stats.health, health + taken)
     become(splinters, "mending")
+    splinters.reach = hero.health - health
+    tell(run, splinters, "worked")
     const { spell, x, y, width, height } = splinters
     const might = taken * RETURNED + splinters.might
     conjure(run, { spell, look: "bolt", x, y, width, height, might })

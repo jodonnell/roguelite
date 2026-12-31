@@ -1,8 +1,9 @@
 import { Container, Graphics } from "pixi.js"
+import { INK } from "../look"
 import { drawArc } from "../glass/arcs"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
-import { glowing, popIn, type SpellLook } from "./look"
+import { glowing, popIn, type SpellLook, type ThingView } from "./look"
 
 const TEAL = ["#2fe0cf", "#a8fff2", "#16b8b0", "#ffffff"]
 /** This is how the rules have it. */
@@ -55,23 +56,70 @@ const MIDDLE = -58
 /** They clap for so long at each blow. */
 const CLAP_STEPS = 24
 
+/** How far an echo is on its way to its blow, and then through that. */
+const partsOf = (time: number) => ({
+  waited: Math.min(1, time / ECHO_AFTER),
+  cut: Math.max(0, (time - ECHO_AFTER) / ECHO_STEPS),
+  isCut: time >= ECHO_AFTER,
+})
+
+/** An echo of what went straight: panes in a row, as long as it was. */
+const createThrust = (): ThingView => {
+  const view = new Graphics()
+  return {
+    view,
+    draw({ width, height, facing }, time) {
+      view.clear()
+      const { waited, cut, isCut } = partsOf(time)
+      const isUpright = height > width
+      const [long, thin] = isUpright ? [height, width] : [width, height]
+      const count = Math.max(3, Math.round(long / 46))
+      const each = long / count
+      const aside = (thin / 2) * (isCut ? 0.8 * (1 - 0.6 * cut) : 0.25)
+      const shown = isCut ? count : Math.ceil(count * waited)
+      for (let i = 0; i < shown; i += 1) {
+        const from = i * each + each * 0.1
+        const to = (i + 1) * each - each * 0.1
+        // Each is a chevron that points the way the blow went.
+        const tip = Math.min(each * 0.35, aside)
+        const points = [
+          [from, -aside],
+          [to - tip, -aside],
+          [to, 0],
+          [to - tip, aside],
+          [from, aside],
+          [from + tip * 0.8, 0],
+        ].flatMap(([along, across]) =>
+          isUpright
+            ? [across, -along]
+            : [facing * (along - long / 2), across - height / 2],
+        )
+        const alpha = isCut ? 1 - cut ** 2 : 0.3 + 0.45 * waited
+        view
+          .poly(points)
+          .fill({ color: TEAL[i % TEAL.length], alpha })
+          .stroke({ color: INK, width: isCut ? 3.5 : 2, join: "round", alpha })
+      }
+    },
+  }
+}
+
 export const encore: SpellLook = {
   emblem,
   colors: TEAL,
   light: [0.3, 1, 0.9],
   pictures: [left, right],
   create({ look, height }) {
+    if (look === "thrust" || look === "stamp") return createThrust()
     if (look === "echo") {
       const blow = new Graphics()
       const high = height + MIDDLE
       return {
         view: blow,
-        draw({ reach, facing }, time) {
+        draw({ reach, facing, width }, time) {
           blow.clear()
           // First it waits there, and fills up; then it cuts, and goes out.
-          const waited = Math.min(1, time / ECHO_AFTER)
-          const cut = Math.max(0, (time - ECHO_AFTER) / ECHO_STEPS)
-          const isCut = time >= ECHO_AFTER
+          const { waited, cut, isCut } = partsOf(time)
           const ahead = facing > 0 ? 0 : Math.PI
           // As high and as low as it hits.
           const up = Math.min(1.2, Math.asin(Math.min(1, high / reach)))
@@ -79,8 +127,9 @@ export const encore: SpellLook = {
           const from = ahead - up * facing
           const to = ahead + down * facing
           const thick = isCut ? 0.42 * (1 - cut * 0.7) : 0.16
-          drawArc(blow, {
-            x: 0,
+          const arc = {
+            // The box goes from a little behind the hero to where it reaches.
+            x: facing * (width / 2 - reach),
             y: MIDDLE,
             inner: reach * (1 - thick),
             outer: reach,
@@ -91,7 +140,13 @@ export const encore: SpellLook = {
             colors: TEAL,
             alpha: isCut ? 1 - cut ** 2 : 0.3 + 0.45 * waited,
             lead: isCut ? 3.5 : 2,
-          })
+          }
+          drawArc(blow, arc)
+          // A great blow goes to both sides at once.
+          if (width > reach * 1.5) {
+            const [start, end] = [Math.PI - arc.from, Math.PI - arc.to]
+            drawArc(blow, { ...arc, from: start, to: end })
+          }
         },
       }
     }

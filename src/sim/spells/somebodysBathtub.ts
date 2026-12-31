@@ -1,7 +1,8 @@
 import { boxOf, type Direction, moveBody, overlaps } from "@/src/sim/body"
-import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
+import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { swingBox } from "@/src/sim/strike"
 import {
   awayFrom,
   become,
@@ -72,11 +73,10 @@ const land = (run: Run, tub: Conjured) => {
 /** A blow sends it off, each swing once. */
 const shove = (run: Run, tub: Conjured) => {
   const { hero, stats } = run
-  if (swingPhase(hero, stats) !== "active" || tub.swing === hero.swings) return
-  const front = hero.x + hero.facing * stats.reach
-  const { top, bottom } = boxOf(hero)
-  const [left, right] = [hero.x, front].sort((a, b) => a - b)
-  if (!overlaps({ left, right, top, bottom }, boxOf(tub))) return
+  const { thrown } = hero
+  const weapon = thrown ? boxOf(thrown) : swingBox(hero, stats)
+  if (!weapon || tub.swing === hero.swings) return
+  if (!overlaps(weapon, boxOf(tub))) return
   tub.swing = hero.swings
   tub.vx = hero.facing * SHOVED
   tub.struck = []

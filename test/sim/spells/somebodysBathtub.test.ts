@@ -90,3 +90,14 @@ it("throws a hero up that plunges onto it", () => {
   play(run, { down: true, attack: true }, 1)
   playUntil(run, ({ hero }) => hero.vy < -10)
 })
+
+it("is sent off by a weapon that is thrown at it, once that gets there", () => {
+  const { run, tub } = landed(EMPTY)
+  run.stats.isThrown = true
+  run.stats.reach = 8 * CELL
+  run.hero.x = tub.x - 5 * CELL
+  play(run, { attack: true }, 1)
+  playUntil(run, ({ hero }) => hero.thrown !== null)
+  expect(tub.vx).toBe(0)
+  playUntil(run, () => tub.vx > 0)
+})
