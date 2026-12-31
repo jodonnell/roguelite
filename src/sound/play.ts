@@ -17,7 +17,7 @@ import { pageSounds, turnPage } from "./pages/turns"
 import { evened } from "./levels"
 import { FIGHTS, TELLS, warnOf } from "./fights"
 import { furnitureSounds } from "./furniture"
-import { playEaten, playFind } from "./finds"
+import { playCrit, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { playFriend, playHidden } from "./hidden"
 import { hurt } from "./heroes"
@@ -286,12 +286,13 @@ const SOUNDS: {
     noise(synth, { from: vary(2300, 0.1), to: 1300, ...fizz })
   },
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
-  foeHit(synth, { foe, damage, weapon, streak, hero }) {
+  foeHit(synth, { foe, damage, isCrit, weapon, streak, hero }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     const length = vary(0.12 + 0.05 * hard, 0.12)
     // The low body of it is felt, while the bright parts would tire.
     thump(synth, vary(105 / hard, 0.12), vary(0.37, 0.1) * hard, length, 0.12)
     voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
+    if (isCrit) playCrit(synth)
     const found = voiceOfWeapon(weapon)
     found?.hit(softer(synth, vary(0.4, LOUD_VARIES)), { streak })
     if (hero) hits[hero]?.(softer(synth, vary(0.4, LOUD_VARIES)))
@@ -546,7 +547,6 @@ const SOUNDS: {
   craft: (synth, { weapon, what, force }) =>
     voiceOfWeapon(weapon)?.crafts?.[what]?.(synth, force),
   find: (synth, { find, reach }) => playFind(synth, find, reach),
-  eaten: (synth) => playEaten(synth),
   nip(synth) {
     const fizz = { length: 0.05, loud: vary(0.24, 0.3), q: 1.4 }
     noise(synth, { from: vary(1900, 0.2), to: 1200, ...fizz })

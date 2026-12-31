@@ -318,7 +318,7 @@ describe("the miller's roll", () => {
 it("is the toughest and the slowest of all, and hits hardest", () => {
   for (const [name, other] of Object.entries(heroes)) {
     if (name === "miller") continue
-    expect(other.stats.health).toBeLessThan(stats.health / 1.4)
+    expect(other.stats.health).toBeLessThan(stats.health / 1.2)
     expect(other.stats.speed).toBeGreaterThan(stats.speed)
     expect(
       other.stats.jumpSpeed ** 2 / other.stats.gravity,

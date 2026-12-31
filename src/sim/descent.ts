@@ -25,6 +25,7 @@ export const goDeeper = (before: Run): Run => {
     part: part + 1,
     last,
     from,
+    left: before.left,
     before,
   })
 }

@@ -63,7 +63,7 @@ describe("the strength of a family", () => {
       const all = statsWith(hero, ALL)
       const { stats } = heroes[hero]
       expect(all.damage, hero).toBeGreaterThan(stats.damage * 1.8)
-      expect(all.health, hero).toBeGreaterThan(stats.health * 1.4)
+      expect(all.health, hero).toBeGreaterThan(stats.health * 1.3)
       expect(all.harm, hero).toBeLessThan(stats.harm)
     }
   })

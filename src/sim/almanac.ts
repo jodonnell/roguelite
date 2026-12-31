@@ -15,8 +15,29 @@ import type { WeaponName } from "./weapons"
  * in the tail of the hen: see `upgrades/tree.ts`.
  */
 
+/*
+ * From the second heir on, there is one new thing of this kind for each at most. A family
+ * begins weak, so what helps it comes first, and then a danger and a gift take turns.
+ * What changes a fight that one knows comes before what is a game of its own, and who
+ * sells something comes last, when there is gold to spend:
+ *
+ * - things to wear, as they stay in the family, and the next one has them too
+ * - finds, as they change how a hero plays, and make up for all that isn't there yet
+ * - halls that shut: known foes, but one can't walk away
+ * - champions, who leave something to wear
+ * - somebody to talk to, after four castles full of foes
+ * - foes that work together, which asks for eyes on two of them
+ * - found spells, with a key of their own
+ * - rooms in which the castle is the foe, and all else is known
+ * - the seller
+ */
+
 /** What there is besides names: each of them is a word that the rules ask for. */
-type Custom =
+export type Custom =
+  /** Weapons that stand about, and what a won room leaves of them. */
+  | "weapons"
+  /** Somebody who lives there and has something to say. */
+  | "folk"
   /** Bundles with three cards in them. */
   | "finds"
   /** Things to wear, in treasure rooms and where the last foe of a room falls. */
@@ -51,6 +72,7 @@ const PAGES: readonly Page[] = [
     quirk: ["storyteller"],
     foe: ["candleback", "biter", "sloshpot"],
     weapon: ["pretzel"],
+    custom: ["weapons"],
   },
   {
     quirk: ["springHeels", "featherlight"],
@@ -65,44 +87,49 @@ const PAGES: readonly Page[] = [
     foe: ["crumbailiff"],
     room: ["flueClimb"],
     upgrade: ["deepPurse"],
-    custom: ["finds", "siege"],
+    custom: ["finds"],
   },
   {
     quirk: ["exaggerates", "hatLover"],
     foe: ["pewter"],
     room: ["toadstools"],
     upgrade: ["swallowRibbon"],
-    custom: ["spells", "pairs"],
+    custom: ["siege"],
   },
   {
     quirk: ["goodNapper", "lateShadow"],
     foe: ["buttress"],
     weapon: ["ladle"],
     upgrade: ["dogEar"],
-    custom: ["seller", "traps", "champions"],
+    custom: ["champions"],
   },
   {
     quirk: ["hiccups", "greenFingers", "magnetic"],
     foe: ["dingle"],
+    custom: ["folk"],
   },
   {
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
     room: ["weighHouse"],
+    custom: ["pairs"],
   },
   {
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
     foe: ["fortywink"],
     room: ["sunkenKitchen"],
+    custom: ["spells"],
   },
   {
     quirk: ["holeInPocket", "ownCloud", "clockwork"],
     room: ["crookedClimb"],
+    custom: ["traps"],
   },
   {
     quirk: ["mightySneeze", "wellMannered"],
     weapon: ["woodpecker"],
+    custom: ["seller"],
   },
 ]
 

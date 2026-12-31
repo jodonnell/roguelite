@@ -1,6 +1,7 @@
 import { hasRoom } from "@/src/sim/parts"
 import { describe, expect, it } from "vitest"
-import { almanacFor, sinceOf, type Sort } from "@/src/sim/almanac"
+import { almanacFor, type Custom, sinceOf, type Sort } from "@/src/sim/almanac"
+import { ATTRACTIONS } from "@/src/sim/attractions"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
@@ -11,6 +12,7 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 
+const CUSTOMS: readonly Custom[] = [...ATTRACTIONS, "finds", "pairs"]
 /** The heirs for whom something opens. */
 const TEN = 10
 const HEIR: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
@@ -59,6 +61,15 @@ describe("the almanac", () => {
     }
   })
 
+  it("has at most one new system for each heir", () => {
+    for (let gone = 0; gone < TEN; gone += 1) {
+      const fresh = CUSTOMS.filter((name) => sinceOf("custom", name) === gone)
+      expect(fresh.length, `heir ${gone + 1}`).toBeLessThanOrEqual(1)
+    }
+    for (const name of CUSTOMS)
+      expect(sinceOf("custom", name)).toBeLessThan(TEN)
+  })
+
   it("has something new for each of the first ten", () => {
     for (let gone = 0; gone < TEN; gone += 1) {
       const { isNew } = almanacFor(gone)
@@ -93,18 +104,20 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       for (const weapon of [...weaponsIn(run), ...run.unfound]) {
         expect(has("weapon", weapon), weapon).toBe(true)
       }
-      expect(run.finds.seller !== null && !has("custom", "seller")).toBe(false)
+      for (const name of run.holds) expect(has("custom", name)).toBe(true)
+      expect(run.finds.seller !== null).toBe(run.holds.includes("seller"))
+      if (!has("custom", "gear")) expect(run.gear.lying).toEqual([])
       const { rooms: built } = run
       if (!has("custom", "spells")) {
         expect(run.unread).toEqual([])
         expect(built.flatMap(({ lecterns }) => lecterns)).toEqual([])
       }
       const kinds = templatesIn(run).map((room) => rooms[room].kind)
-      expect(kinds.includes("trap")).toBe(has("custom", "traps"))
+      expect(kinds.includes("trap")).toBe(run.holds.includes("traps"))
       const hasSiege = built.some(({ siege }) => siege?.gates.length)
-      expect(hasSiege && !has("custom", "siege")).toBe(false)
+      expect(hasSiege && !run.holds.includes("siege")).toBe(false)
       const hasLord = built.some((room) => room.foes.some((foe) => foe.reign))
-      expect(hasLord && !has("custom", "champions")).toBe(false)
+      expect(hasLord).toBe(run.holds.includes("champions"))
     }
   })
 

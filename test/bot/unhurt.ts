@@ -95,6 +95,8 @@ const copyOf = (run: Run, random: number): Run => {
   }
   return {
     ...run,
+    // A gallop changes how fast it is.
+    stats: { ...run.stats },
     random,
     rooms,
     // With all that its knack keeps.

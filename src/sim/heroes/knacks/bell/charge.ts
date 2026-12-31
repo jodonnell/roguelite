@@ -133,7 +133,7 @@ export const fateOf = (run: Run, foe: Foe, hasLight: boolean): Fate => {
 
 const breakThrough = (state: BellguardKnack, run: Run, foe: Foe) => {
   state.tolls -= 1
-  state.breaking = foe.id
+  state.breaking.push(foe.id)
   run.freeze = Math.max(run.freeze, BREAK_FREEZE)
   tell(run, "broke", 0.5, middleOf(foe))
 }
@@ -165,15 +165,14 @@ export const ram = (run: Run) => {
   const { damage } = ownStats(run)
   const strikers = met.filter((foe) => fates.get(foe) === "strikes")
   const struck = [...state.rammed, ...strikers.map(({ id }) => id)]
-  const damageTo = (foe: Foe) => {
-    state.breaking = null
-    if (fates.get(foe) !== "broken") return damage * RAM_PART
-    breakThrough(state, run, foe)
-    return damage * BREAK_PART
+  for (const [foe, fate] of fates) {
+    if (fate === "broken") breakThrough(state, run, foe)
   }
+  const damageTo = (foe: Foe) =>
+    damage * (fates.get(foe) === "broken" ? BREAK_PART : RAM_PART)
   const how = { kind: "knack", struck, pushTo: () => RAM_PUSH } as const
   hitIn(run, box, damageTo, how)
-  state.breaking = null
+  state.breaking = []
   state.rammed = struck.filter((id) => strikers.every((foe) => foe.id !== id))
   let isStopped = false
   for (const [foe, fate] of fates) {

@@ -3,7 +3,7 @@ import type { Weapon } from "./weapon"
 /** Thrown, not swung. Where one stands decides what it meets on its way home. */
 export const pretzel: Weapon = {
   name: "Homesick Pretzel",
-  blurb: "Throw it, and it comes home, hungrier. Attack again to call it.",
+  blurb: "Throw it: it hits there and back. Attack again to call it.",
   stats: {
     damage: 8,
     push: 0.5,

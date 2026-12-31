@@ -68,6 +68,8 @@ describe("the book that pops up", () => {
   it("throws a foe up that stands where a scene comes up, and not others", () => {
     const run = book({ 15: "c............................c" })
     const [near, far] = run.rooms[run.at].foes
+    // Time stops for a moment when the hero is hit, and the page with it.
+    run.hero.safeSteps = Infinity
     strikeAt(run)
     play(run, {}, FOLD_STEPS * 2 + 2)
     const { left, right } = ledgeOf(run, CASTLE)

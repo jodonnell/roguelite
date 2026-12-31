@@ -1,6 +1,6 @@
-import { almanacFor } from "@/src/sim/almanac"
+import { holds } from "@/src/sim/attractions"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { draw, pick } from "@/src/sim/random"
+import { pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import type { Room, Run } from "@/src/sim/state"
 
@@ -10,8 +10,6 @@ import type { Room, Run } from "@/src/sim/state"
  * herself until that is won.
  */
 
-/** She is in two castles of so many. */
-const ODDS = 3
 /** So many cells to each side of her are floor, and so many over it are free. */
 const ASIDE = 1
 const OVER = 4
@@ -55,10 +53,7 @@ export const placesIn = (room: Room): Place[] =>
 export const placeSeller = (run: Run) => {
   // From numbers of her own, so that a run is as it would be without her.
   const keeper = { random: run.random }
-  const { has, isNew } = almanacFor(run.gone, run.part)
-  if (!has("custom", "seller")) return
-  const isAway = draw(keeper, ODDS) === 0
-  if (isAway && !isNew("custom", "seller")) return
+  if (!holds(run, "seller")) return
   const seats = run.castle.rooms.flatMap(({ template }, room) => {
     const places =
       rooms[template].kind === "hall" ? placesIn(run.rooms[room]) : []

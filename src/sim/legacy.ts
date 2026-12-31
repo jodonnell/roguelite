@@ -19,7 +19,8 @@ import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import { beforeOf, branchOf, heroOf, namesIn, needOf } from "./upgrades/tree"
 import type { Branch } from "./upgrades/upgrade"
 import type { WeaponName } from "./weapons"
-import type { Left } from "./leftBehind"
+import type { Left, Lost } from "./leftBehind"
+import { castleOf, type LastCastle } from "./attractions"
 
 /** One who went before: the heir that it was, and how it did. */
 export type Ancestor = Heir &
@@ -35,6 +36,8 @@ export type Ancestor = Heir &
     felledBy?: Feller | null
     /** What it had found and held at the end. */
     weapon?: WeaponName | null
+    /** What its castle was like. */
+    castle?: LastCastle
   }>
 
 /** What is handed down from one heir to the next. */
@@ -262,22 +265,36 @@ export const endRun = (legacy: Legacy, run: Run) => {
     lords: lordsIn(run),
     felledBy: hasWon ? null : felledBy,
     weapon,
+    castle: castleOf(run),
   })
 }
 
-/** What the one who sets out next finds at the start, of the last that went. */
+/**
+ * What the last one fell with who was in a castle that had weapons. Whoever comes home
+ * brings it along.
+ */
+const lostBy = (family: readonly Ancestor[]): Lost | null => {
+  const one = family.findLast(
+    ({ weapon, castle }) => weapon || castle?.attractions.includes("weapons"),
+  )
+  if (!one?.weapon || one.hasWon) return null
+  return { weapon: one.weapon, of: one.name, far: one.castle?.far ?? 1 }
+}
+
+/** What the one who sets out next finds of the last that went. */
 export const leftOf = ({ family }: Legacy): Left | undefined => {
   const last = family.at(-1)
+  if (!last) return undefined
+  const { hasWon, castle } = last
   const fellers = family
     .toReversed()
     .flatMap(({ felledBy }) => (felledBy?.type === "foe" ? felledBy.kind : []))
-  return (
-    last && {
-      weapon: last.weapon ?? null,
-      hasWon: last.hasWon,
-      grudges: [...new Set(fellers)],
-    }
-  )
+  return {
+    hasWon,
+    castle,
+    lost: lostBy(family),
+    grudges: [...new Set(fellers)],
+  }
 }
 
 /** A castle never has more color than this at the start: some is always lost. */

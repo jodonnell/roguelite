@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { openCandles } from "@/src/sim/gate"
-import { MATERIALS } from "@/src/sim/gear/materials"
 import { craft } from "@/src/sim/gear/wardrobe"
 import { createLegacy } from "@/src/sim/legacy"
 import { lookAt, newsAt } from "@/src/sim/news"
@@ -42,7 +41,7 @@ describe("what is new to a family", () => {
     lookAt(legacy, "wardrobe")
     const enough = () => {
       legacy.gold = 100
-      for (const one of MATERIALS) gear.materials[one] = 3
+      gear.scraps = 15
     }
     enough()
     expect(newsAt(legacy, "wardrobe")).not.toEqual([])

@@ -38,13 +38,16 @@ type HitOptions = Readonly<{
   propsIn?: Box
   /** What it has hit already, which is added to. */
   struck?: number[]
+  /** It only hits things. */
+  sparesFoes?: boolean
   /** It neither moves a foe nor stops what it is doing. */
   isLight?: boolean
 }>
 
 /**
  * Hits what is in a box, each thing only once. Tells whether there was any. Foes
- * are thrown the way that the hero looks, if nothing else is said.
+ * are thrown the way that the hero looks, if nothing else is said. What tells the damage
+ * must change nothing, as it may be asked of the same foe more than once.
  */
 export const hitIn = (
   run: Run,
@@ -57,15 +60,18 @@ export const hitIn = (
     propsIn = box,
     kind,
     isLight,
+    sparesFoes = false,
   }: HitOptions,
 ): boolean => {
-  if (kind !== "find") takeDown(run, box)
+  if (kind !== "find") takeDown(run, box, damageTo)
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
   const isNew = (id: number) => !struck.includes(id)
   const isMet = (id: number, boxes: readonly Box[]) =>
     isNew(id) && boxes.some((other) => overlaps(box, other))
-  const inWay = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const inWay = sparesFoes
+    ? []
+    : foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
   // A blow goes through what nothing can hurt now, and is over for it: a plunge
   // doesn't bounce there, and a throw doesn't hurt it a little later.
   const foesMet = inWay.filter(({ safeSteps }) => safeSteps === 0)

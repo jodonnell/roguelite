@@ -2,16 +2,17 @@ import { almanacFor } from "@/src/sim/almanac"
 import { isWon } from "@/src/sim/room"
 import { pieceNear } from "@/src/sim/gear/ground"
 import type { Input } from "@/src/sim/input"
-import { scatterGold } from "@/src/sim/loot"
-import { pick } from "@/src/sim/random"
+import { cakeHealth, spillCake } from "@/src/sim/loot"
+import { draw, pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { giveFind } from "./bag"
 import type { Bundle, Offer, Seller } from "./find"
-import { floorUnder, hasFind, heroMiddle, tell } from "./harm"
+import { floorUnder } from "./harm"
 import { type FindName, findNames, findOf } from "./index"
+import { canTurnUp } from "./spellbook"
 
 /*
  * Where finds come from. The first chest that breaks in a treasure room has a
@@ -27,8 +28,6 @@ export const BUNDLE_FALLS = 30
 /** How near one has to be. */
 const BUNDLE_WITHIN = 75
 const SELLER_WITHIN = 130
-/** What there is instead of a card that nobody likes. */
-const GOLD_INSTEAD = 25
 /** What she wants for the first, and for the next. Then she has sold enough. */
 const PRICES = [60, 110]
 /** Nothing hurts the hero just after it has read a card. */
@@ -40,24 +39,41 @@ export const priceOf = ({ finds: { seller } }: Run): number =>
 export const hasSoldOut = ({ sold }: Seller) => sold >= PRICES.length
 
 /**
- * Finds that the hero neither has nor could buy already. As long as there are others,
- * no two are about the same, so that there is something to choose.
+ * Finds that the hero neither has nor could buy already. One of them goes along with
+ * what the hero has, if there is such a one. As long as there are others, no two go
+ * in the same direction, so that there is something to choose.
  */
 export const dealCards = (run: Run): FindName[] => {
   const { has, seller } = run.finds
+  const themesOf = (names: readonly FindName[]) =>
+    names.map((name) => findOf(name).theme)
   const cards: FindName[] = []
   const left = () =>
     findNames.filter(
       (name) =>
-        !has.includes(name) &&
-        !seller?.stock.includes(name) &&
-        !cards.includes(name),
+        canTurnUp(run, name) &&
+        ![...has, ...(seller?.stock ?? []), ...cards].includes(name),
     )
-  const isNew = (name: FindName) =>
-    cards.every((other) => findOf(other).about !== findOf(name).about)
+  const among = (fits: (name: FindName) => boolean) => {
+    const fitting = left().filter(fits)
+    return fitting.length > 0 ? fitting : left()
+  }
+  const mine = themesOf(has)
+  cards.push(
+    pick(
+      run,
+      among((name) => mine.includes(findOf(name).theme)),
+    ),
+  )
   while (cards.length < CARDS && left().length > 0) {
-    const others = left().filter(isNew)
-    cards.push(pick(run, others.length > 0 ? others : left()))
+    const taken = themesOf(cards)
+    const card = pick(
+      run,
+      among((name) => !taken.includes(findOf(name).theme)),
+    )
+    // The one that goes along with the others isn't always the first.
+    if (draw(run, 2) === 0) cards.push(card)
+    else cards.unshift(card)
   }
   return cards
 }
@@ -108,7 +124,7 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
     ...offer,
     chosen: 0,
     picks: offer.bundle?.picks ?? 1,
-    gold: Math.round(GOLD_INSTEAD * run.stats.goldShare),
+    health: cakeHealth(run),
     refusals: 0,
     steps: 0,
   }
@@ -187,9 +203,9 @@ const close = (run: Run) => {
   hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
 }
 
-/** Takes what is below the cards: a little gold, or the way out of the shop. */
-const decline = (run: Run, { bundle, gold }: Offer) => {
-  if (bundle) scatterGold(run, gold, bundle.x, bundle.y - 40)
+/** Takes what is below the cards: a cake, or the way out of the shop. */
+const decline = (run: Run, { bundle }: Offer) => {
+  if (bundle) spillCake(run, bundle.x, bundle.y - 40)
   close(run)
 }
 
@@ -221,11 +237,6 @@ const take = (run: Run, offer: Offer) => {
     offer.picks = hasSoldOut(finds.seller) ? 1 : 2
   }
   giveCard(run, offer, name)
-  if (hasFind(run, "greedyWishbone") && offer.cards.length > 0) {
-    // It asks neither which one, nor what it costs.
-    giveCard(run, offer, pick(run, offer.cards))
-    tell(run, "greedyWishbone", heroMiddle(run), 80)
-  }
   offer.chosen = Math.min(offer.chosen, Math.max(0, offer.cards.length - 1))
   offer.picks -= 1
   offer.steps = 0

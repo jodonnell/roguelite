@@ -9,7 +9,6 @@ import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
-import type { Material } from "./gear/materials"
 import type { PropName } from "./props"
 import type { OddmentName, SecretName } from "./secrets/names"
 import type { QuirkEvent } from "./quirks/events"
@@ -126,6 +125,8 @@ export type GameEvent = Readonly<
         isMuffled?: true
         /** It was a pinprick, which the foe hardly notices. */
         isLight?: boolean
+        /** It did twice as much, or more. */
+        isCrit?: true
       }
     | {
         type: "foeFell"
@@ -217,10 +218,8 @@ export type GameEvent = Readonly<
         /** Where it goes to from there, if it goes anywhere. */
         to?: Readonly<{ x: number; y: number }>
       }
-    /** A find does something here, as far as this. */
-    | { type: "find"; find: FindName; reach: number }
-    /** A find is gone for good: another one has eaten it. */
-    | { type: "eaten"; find: FindName }
+    /** A find does something here, as far as this, and may give some health. */
+    | { type: "find"; find: FindName; reach: number; value?: number }
     /** What a candle of the gate does here, in a word of its own, as far as this. */
     | { type: "candle"; candle: CandleName; what: string; reach: number }
     /** Something was done that goes into the chronicle. */
@@ -245,7 +244,7 @@ export type GameEvent = Readonly<
     /** What a set did, in a word of its own, and how far it got. */
     | { type: "power"; set: SetName; what: string; reach: number }
     /** A foe has left something that gear is made of. */
-    | { type: "scrap"; material: Material; count: number }
+    | { type: "scrap"; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     | QuirkEvent

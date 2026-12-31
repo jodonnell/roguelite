@@ -55,7 +55,7 @@ export type BellguardKnack = {
   /** Whom this charge has met, whom it pushes, and whom it breaks just now, by number. */
   rammed: number[]
   pushed: number[]
-  breaking: number | null
+  breaking: number[]
   /** All that is hit just now is hit by a toll. */
   isTolling: boolean
 }
@@ -279,10 +279,12 @@ const keyOf = ({ hero, step }: Run, { kind }: Blow) =>
     ? `${kind} ${hero.swings}`
     : `${kind} ${step}`
 
-/** With his own sword only the third blow spends the light. */
+/** Only the third blow spends the light, or what flies or swings about by it. */
 const savesLight = ({ hero, stats }: Run, { kind }: Blow) =>
   stats.ownAttack === "bellguard" &&
-  (kind === "swing" ? hero.move === "swing" && hero.chain !== 3 : true)
+  (kind === "swing"
+    ? hero.move === "swing" && hero.chain !== 3
+    : kind !== "throw" || (hero.thrown ?? hero).chain !== 3)
 
 /** Whether the last mighty blow still goes on. */
 const goesOn = ({ mighty }: BellguardKnack, run: Run, blow: Blow) => {
@@ -308,7 +310,7 @@ export const bellguard: Knack<BellguardKnack> = {
     echo: null,
     rammed: [],
     pushed: [],
-    breaking: null,
+    breaking: [],
     isTolling: false,
   }),
 
@@ -390,7 +392,7 @@ export const bellguard: Knack<BellguardKnack> = {
 
   strike(state, run, blow) {
     if (blow.kind === "knack") {
-      blow.isMighty ||= state.isTolling || state.breaking === blow.foe.id
+      blow.isMighty ||= state.isTolling || state.breaking.includes(blow.foe.id)
       return
     }
     if (!CHARGED.includes(blow.kind) || savesLight(run, blow)) return

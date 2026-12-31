@@ -5,6 +5,7 @@ import { bandRoom } from "./bandRoom"
 import { bellChamber } from "./bellChamber"
 import { organLoft } from "./organLoft"
 import { dryingLoft } from "./dryingLoft"
+import { weighHouse } from "./weighHouse"
 import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
 import { cloakroom } from "./cloakroom"
@@ -12,6 +13,7 @@ import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
+import { fittingRoom } from "./fittingRoom"
 import { flueClimb } from "./flueClimb"
 import { galleryOfOne } from "./galleryOfOne"
 import { giantTable } from "./giantTable"
@@ -84,6 +86,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   bellChamber,
   organLoft,
   dryingLoft,
+  weighHouse,
   bellRopes,
   bookStairs,
   cloakroom,
@@ -91,6 +94,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   danceFloor,
   eggTimer,
   fineDesk,
+  fittingRoom,
   flueClimb,
   galleryOfOne,
   giantTable,

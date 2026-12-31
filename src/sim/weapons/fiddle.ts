@@ -3,7 +3,7 @@ import type { Weapon } from "./weapon"
 /** It has three strings left, and that is enough. */
 export const fiddle: Weapon = {
   name: "Left-Behind Fiddle",
-  blurb: "Strike up, ahead and down. Three different notes make a chord.",
+  blurb: "Hit up, ahead and down for a chord. Three different notes, that is.",
   stats: {
     damage: 8,
     push: 0.9,

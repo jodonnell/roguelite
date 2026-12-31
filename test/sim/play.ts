@@ -1,3 +1,4 @@
+import { type Attraction, ATTRACTIONS } from "@/src/sim/attractions"
 import type { CandleName } from "@/src/sim/candles"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { seedRandom } from "@/src/sim/random"
@@ -36,6 +37,8 @@ type Options = Readonly<{
   /** The part of the castle. Its lord ends the run, unless another is the last. */
   part?: number
   last?: number
+  /** What there is to the castle: all, unless it is said how many have gone before. */
+  holds?: readonly Attraction[]
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -57,6 +60,8 @@ export const newRun = ({
   gone,
   part = 0,
   last = part,
+  // Or half of what is tested would be missing in most castles.
+  holds = gone === undefined ? ATTRACTIONS : undefined,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
@@ -71,6 +76,7 @@ export const newRun = ({
     gone,
     part,
     last,
+    holds,
     stats: { ...bellguard.stats, ...stats },
   })
 

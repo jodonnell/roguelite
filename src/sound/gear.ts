@@ -2,15 +2,11 @@ import type { GameEvent } from "@/src/sim/events"
 import { glow, tinkle } from "./glass"
 import {
   beats,
-  boing,
-  breath,
   chimes,
   click,
   creak,
   flap,
   flick,
-  gulp,
-  jingle,
   knock,
   thump,
 } from "./materials"
@@ -176,26 +172,6 @@ const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 520, to: 420, attack: 0.05, length: 0.12, loud: 0.17 })
     tone(synth, { from: 262, to: 330, attack: 0.04, length: 0.16, loud: 0.13 })
   },
-  /** One breath in, and a heart that decides to go on. */
-  "smallHours breath"(synth) {
-    breath(synth, {
-      from: 420,
-      to: 1500,
-      attack: 0.42,
-      length: 0.07,
-      loud: 0.46,
-    })
-    for (const after of [0.56, 0.74])
-      thump(later(synth, after), 48, 0.46, 0.16, 0.05)
-    tone(synth, {
-      from: 220,
-      to: 294,
-      after: 0.6,
-      attack: 0.1,
-      length: 0.7,
-      loud: 0.2,
-    })
-  },
 }
 
 export const gearSounds = {
@@ -236,24 +212,6 @@ export const gearSounds = {
   power(synth: Synth, { set, what }: Of<"power">) {
     POWERS[`${set} ${what}`]?.(synth)
   },
-  scrap(synth: Synth, { material }: Of<"scrap">) {
-    switch (material) {
-      case "glass":
-        tinkle(synth, 2, 0.13)
-        break
-      case "lead":
-        thump(synth, 105, 0.72, 0.1, 0.1)
-        break
-      case "wax":
-        gulp(synth, { from: 220, to: 420, loud: 0.76 })
-        break
-      case "brass":
-        bar(synth, { pitch: vary(740, 0.03), length: 0.3, loud: 0.26 })
-        break
-      case "thread":
-        boing(synth, { from: 294, to: 392, length: 0.12, loud: 0.62, rate: 40 })
-        break
-    }
-    if (material !== "glass") jingle(synth, 1, 0.04)
-  },
+  /** Two splinters in a pouch. */
+  scrap: (synth: Synth) => tinkle(synth, 2, 0.13),
 }

@@ -26,6 +26,7 @@ describe("the timid taper", () => {
   const withCake = (...lit: Parameters<typeof litRun>) => {
     const run = litRun(...lit)
     spillCake(run, run.hero.x + 60, run.hero.y - 40)
+    roomOf(run).loot[0].vx = 0
     run.hero.health = 20
     return run
   }

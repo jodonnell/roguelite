@@ -38,8 +38,6 @@ const hurt = (run: Run, damage: number) => {
   run.hero.safeSteps = 0
   hurtHero(run, damage, run.hero.x + 10)
 }
-const looksOf = (run: Run, look: string) =>
-  run.shots.filter((shot) => shot.look === look)
 const plain = blowOf(inField("nightPorter", 0))
 
 describe("one piece of a set", () => {
@@ -86,19 +84,13 @@ describe("the Night Porter", () => {
     expect(run.gear.powers.hasDoor).toBe(true)
   })
 
-  it("throws it open if all is worn, and the next blow is harder", () => {
+  it("throws it open if all is worn, at all who are near", () => {
     const run = waiting(WHOLE)
     const near = putFoe(run, 150)
     const far = putFoe(run, 800)
     hurt(run, 10)
-    expect(lossOf(near)).toBeGreaterThan(0)
+    expect(lossOf(near)).toBeGreaterThan(plain)
     expect(lossOf(far)).toBe(0)
-    near.x = run.hero.x + 90
-    near.vx = 0
-    const first = blowOf(run, near)
-    expect(first).toBeGreaterThan(plain * 1.5)
-    near.x = run.hero.x + 90
-    expect(blowOf(run, near)).toBeCloseTo(plain)
   })
 })
 
@@ -131,17 +123,16 @@ describe("the Late Post", () => {
     expect(run.stats.speed).toBeCloseTo(speed)
   })
 
-  it("sends letters on ahead, once it has all feathers", () => {
-    const run = inField("latePost", WHOLE)
-    run.gear.powers.feathers = MOST_FEATHERS - 1
-    const far = putFoe(run, 420)
-    swing(run)
-    play(run, {}, 40)
-    expect(lossOf(far)).toBe(0)
-    run.gear.powers.feathers = MOST_FEATHERS
-    swing(run)
-    play(run, {}, 40)
-    expect(lossOf(far)).toBeGreaterThan(0)
+  it("sends a letter on ahead with each swing, if all is worn", () => {
+    const sent = (count: number) => {
+      const run = inField("latePost", count)
+      const far = putFoe(run, 420)
+      swing(run)
+      play(run, {}, 40)
+      return lossOf(far)
+    }
+    expect(sent(SOME)).toBe(0)
+    expect(sent(WHOLE)).toBeGreaterThan(0)
   })
 })
 
@@ -201,20 +192,18 @@ describe("the Lamplighter", () => {
     return run
   }
 
-  it("leaves a lamp, whose light helps with each swing until it is out", () => {
+  it("leaves a lamp that shoots fireflies by itself, until it is out", () => {
     const run = withKnack(WHOLE)
-    putFoe(run, 420)
+    const foe = putFoe(run, 420)
     play(run, { spell: true }, 2)
     expect(run.gear.powers.lamp).not.toBeNull()
-    const count = (events: ReturnType<typeof swing>) =>
-      events.filter((one) => one.type === "power" && one.what === "spark")
-    expect(count(swing(run))).toHaveLength(1)
-    const { x } = run.hero
-    run.hero.x += LAMP_REACH + 50
-    expect(count(swing(run))).toHaveLength(0)
-    run.hero.x = x
-    play(run, {}, LAMP_STEPS)
-    expect(count(swing(run))).toHaveLength(0)
+    playUntil(run, () => lossOf(foe) > 0, {}, 200)
+    // Hits hold the time still, and so it burns a little longer.
+    const events = play(run, {}, LAMP_STEPS * 2)
+    const sparks = (all: typeof events) =>
+      all.filter((one) => one.type === "power" && one.what === "spark").length
+    expect(sparks(events)).toBeGreaterThan(3)
+    expect(sparks(play(run, {}, 200))).toBe(0)
   })
 
   it("puts it down a step behind, but not into a wall", () => {
@@ -256,29 +245,40 @@ describe("the Lamplighter", () => {
 })
 
 describe("the Last Fair", () => {
-  it("throws the coins that it has picked up, one with each swing", () => {
-    const run = inField("lastFair", WHOLE)
+  it("has the coins it picks up fly at foes", () => {
+    const run = inField("lastFair", SOME)
     spillGold(run, 2, run.hero.x, run.hero.y - 60)
     playUntil(run, ({ gear }) => gear.powers.coins === 2)
-    swing(run)
     // Nobody is there yet to throw them at.
+    play(run, {}, 60)
     expect(run.gear.powers.coins).toBe(2)
     const far = putFoe(run, 420)
-    swing(run)
-    expect(run.gear.powers.coins).toBe(1)
-    play(run, {}, 60)
-    expect(lossOf(far)).toBeGreaterThan(0)
-    expect(looksOf(run, "penny")).toHaveLength(0)
+    playUntil(run, () => lossOf(far) > 0, {}, 100)
+    playUntil(run, ({ gear }) => gear.powers.coins === 0)
   })
 
   it("never has its hands fuller than full", () => {
-    const run = inField("lastFair", WHOLE)
+    const run = inField("lastFair", SOME)
     for (let i = 0; i < 3; i += 1) {
       spillGold(run, 40, run.hero.x, run.hero.y - 60)
       play(run, {}, 90)
     }
     expect(run.gear.powers.coins).toBe(MOST_READY)
     expect(run.gold).toBeGreaterThan(MOST_READY)
+  })
+
+  it("throws one more with each swing that hits, if all is worn", () => {
+    const thrown = (count: number, away: number) => {
+      const run = inField("lastFair", count)
+      putFoe(run, away)
+      putFoe(run, 500)
+      return swing(run).filter(
+        (one) => one.type === "power" && one.what === "throw",
+      ).length
+    }
+    expect(thrown(SOME, 90)).toBe(0)
+    expect(thrown(WHOLE, 90)).toBe(1)
+    expect(thrown(WHOLE, 700)).toBe(0)
   })
 })
 
@@ -303,15 +303,5 @@ describe("the Small Hours", () => {
     putFoe(other, 90)
     swing(other)
     expect(other.hero.health).toBe(health * 0.9)
-  })
-
-  it("lives through one blow in each room that would fell it", () => {
-    const run = inField("smallHours", WHOLE)
-    hurt(run, 10_000)
-    expect(run.ending).toBeNull()
-    expect(run.hero.health).toBe(1)
-    run.hero.health = 20
-    hurt(run, 10_000)
-    expect(run.ending).toBe("fallen")
   })
 })

@@ -10,7 +10,6 @@ import {
   wear,
   type Worn,
 } from "@/src/sim/gear"
-import { MATERIALS } from "@/src/sim/gear/materials"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { MIGHT, TIERS } from "@/src/sim/gear/tiers"
 import { statsOf } from "@/test/sim/grown"
@@ -48,13 +47,11 @@ describe("the pieces", () => {
     }
   })
 
-  it("are made of something that can be had, and have words", () => {
+  it("have names of their own, and words", () => {
     const names = pieceNames.map((name) => pieceOf(name).name)
     expect(new Set(names).size).toBe(names.length)
     for (const name of pieceNames) {
-      const { blurb, made } = pieceOf(name)
-      expect(blurb).not.toBe("")
-      for (const one of made) expect(MATERIALS).toContain(one)
+      expect(pieceOf(name).blurb).not.toBe("")
     }
   })
 
@@ -96,6 +93,14 @@ describe("the pieces", () => {
   })
 })
 
+describe("what is told of a set", () => {
+  it.each(setNames)("is short: %s", (set) => {
+    for (const words of [sets[set].two, sets[set].four]) {
+      expect(words.split(" ").length).toBeLessThanOrEqual(8)
+    }
+  })
+})
+
 describe("the tiers", () => {
   it("are each stronger than the last", () => {
     expect([...MIGHT].sort((a, b) => a - b)).toEqual(MIGHT)
@@ -114,12 +119,10 @@ describe("a set", () => {
   })
 
   it("can change the stats of its own accord", () => {
-    const worn = all(["paperCrown", "barkersWaistcoat"])
+    const worn = all(["lanternHat", "mothCoat"])
     const apart = { ...heroes.bellguard.stats }
-    wear(apart, only("paperCrown", 0))
-    wear(apart, only("barkersWaistcoat", 0))
-    expect(statsWith("bellguard", worn).goldShare).toBeGreaterThan(
-      apart.goldShare,
-    )
+    wear(apart, only("lanternHat", 0))
+    wear(apart, only("mothCoat", 0))
+    expect(statsWith("bellguard", worn).strays).toBeGreaterThan(apart.strays)
   })
 })

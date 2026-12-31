@@ -1,10 +1,9 @@
 import type { Almanac } from "./almanac"
 import { boxOf } from "./body"
-import { crowned, isFree } from "./champions/court"
+import { isFree } from "./champions/court"
 import { type FoeName, foes } from "./foes"
 import type { Foe } from "./foes/foe"
 import { type Keeper, pick } from "./random"
-import type { Plan } from "./rooms/template"
 import type { Room } from "./state"
 import { createFoe, fitsAt, kindOf } from "./stepFoes"
 
@@ -83,25 +82,4 @@ export const thinOut = (room: Room, most: number) => {
     (_, i) => Math.floor(i / every) !== Math.floor((i - 1) / every),
   )
   room.lostFoes = room.foes.length
-}
-
-/** Crowns one foe of a castle, if none is crowned yet. */
-export const crownOne = (
-  keeper: Keeper,
-  rooms: readonly Room[],
-  plans: readonly Plan[],
-) => {
-  if (rooms.some(({ foes: here }) => here.some(({ reign }) => reign))) return
-  const lords = rooms.flatMap((room, i) => {
-    const doors = plans[i].doors.map(({ box }) => box)
-    return room.siege
-      ? []
-      : room.foes.flatMap((foe) => {
-          const lord = crowned(foe, room, doors)
-          return lord ? [{ room, lord }] : []
-        })
-  })
-  if (lords.length === 0) return
-  const { room, lord } = pick(keeper, lords)
-  put(room, lord)
 }

@@ -9,8 +9,6 @@ import { type FolkName, folk, folkOf } from "./index"
 import { AT_SUPPER } from "./supper"
 import { endedOf } from "./tales"
 
-/** One castle in so many has nobody in it to talk to. */
-const ALONE_ODDS = 5
 /** So many tales are told at a time: another one begins when one has ended. */
 const MOST_TALES = 3
 /** One in so many castles has a supper in it, after the first. */
@@ -66,12 +64,10 @@ export const createGuest = (
 }
 
 /**
- * Who lives in the next castle, if anybody does. Never the same one twice in a row, and
+ * Who lives in a castle that has somebody. Never the same one twice in a row, and
  * rather those who still have something to tell.
  */
 export const chooseGuest = (keeper: Keeper, known: Known): FolkName | null => {
-  const isKnown = Object.keys(known).length > 0
-  if (isKnown && draw(keeper, ALONE_ODDS) === 0) return null
   const names = Object.keys(folk) as FolkName[]
   const ended = endedOf(known)
   const begun = names.filter((name) => known[name] && !ended.includes(name))

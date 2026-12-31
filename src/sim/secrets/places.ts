@@ -3,7 +3,7 @@ import { homeOf } from "@/src/sim/folk/ajar"
 import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { CELL, cellAt, type Grid, isSlope } from "@/src/sim/grid"
-import { draw, type Keeper } from "@/src/sim/random"
+import { type Keeper, shuffled } from "@/src/sim/random"
 import { isSameScreen, screenAt } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
 import { farOf } from "@/src/sim/traps/trap"
@@ -14,6 +14,7 @@ import { farOf } from "@/src/sim/traps/trap"
  * a clever jump is left out: the search is careful, and not complete.
  */
 
+export { shuffled }
 export type Place = Readonly<{ x: number; y: number }>
 /** A cell that holds, with air over it. */
 type Floor = Readonly<{ column: number; row: number }>
@@ -249,17 +250,6 @@ export const spotsIn = (
     const box = around(place, (aside + 0.5) * CELL, over * CELL)
     return boxes.some((other) => overlaps(box, other)) ? [] : [place]
   })
-}
-
-export const shuffled = <Item>(
-  keeper: Keeper,
-  items: readonly Item[],
-): Item[] => {
-  const left = [...items]
-  const found: Item[] = []
-  while (left.length > 0)
-    found.push(...left.splice(draw(keeper, left.length), 1))
-  return found
 }
 
 /** So near to each other, all of them are seen at once. */

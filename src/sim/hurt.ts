@@ -9,8 +9,10 @@ import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
 import { fellerBy, foeBehind } from "./feller"
+import { isCrit } from "./finds/crits"
+import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
-import { sparedOf, takesHit } from "./gear/powers"
+import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf } from "./help"
@@ -109,7 +111,7 @@ export const hurtHero = (
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
   const softened = softenByCraft(run, steady * stats.harm)
-  const lost = sparedOf(run, harmOf(run, softened))
+  const lost = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
@@ -264,7 +266,7 @@ export const hurtFoe = (
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, kind, direction, isMighty, isLight } = blow
+  const { foe, kind, direction, isMighty, isLight, isPiercing } = blow
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -272,7 +274,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
-  if (isGuarding && guards?.(foe, run, direction)) {
+  if (isGuarding && !isPiercing && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })
@@ -290,7 +292,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
   const soft = (softness?.(foe) ?? 1) * through
-  const dealt = blow.damage * run.odd.blow * force * soft * (isTwice ? 2 : 1)
+  const isBig = isCrit(run, blow) || isTwice
+  const crit = isBig ? run.finds.crit.harm : 1
+  const dealt = blow.damage * run.odd.blow * force * soft * crit
   foe.health -= dealt / mettleOf(run).toughness
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
@@ -308,6 +312,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     direction,
     ...(isMuffled && { isMuffled }),
     ...(isLight && { isLight }),
+    ...(isBig && { isCrit: true }),
   })
   if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)

@@ -28,10 +28,20 @@ const lidOf = (down: number): Glass[number] => {
   points.push(SIZE * 0.5, down, -SIZE * 0.5, down)
   return { points, colors: ["#4a3a80"], light: 0.7, outer: 6 }
 }
-const BALL: Glass = [disc(0, 0, SIZE, SIZE, "#ffe9a0", { light: 1, outer: 7 })]
+/** Lamps in the dark, as all eyes are, but dimmer than whoever one fights. */
+const BALL: Glass = [
+  {
+    ...disc(0, 0, SIZE, SIZE, "#e0a040", { light: 0.8, outer: 7 }),
+    painted: {
+      deep: "#8a4a30",
+      high: "#ffd880",
+      relief: 0.5,
+    },
+  },
+]
 const PUPIL: Glass = [
   disc(0, 0, 25, 30, NIGHT, { light: 0.4, outer: 3 }),
-  disc(-8, -11, 7, 8, "#fff8dc", { light: 1.3, outer: 0 }),
+  disc(-8, -11, 7, 8, "#fff8dc", { light: 1, outer: 0 }),
 ]
 const OPEN: Glass = [lidOf(-SIZE * 0.62)]
 const TIRED: Glass = [lidOf(4)]

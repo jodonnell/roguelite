@@ -3,8 +3,10 @@ import { allFurniture } from "./furniture"
 import type { FurnitureKind } from "./furniture/piece"
 import { isWon } from "./room"
 import { almanacFor } from "./almanac"
+import { holds } from "./attractions"
 import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
+import type { Left, Lost } from "./leftBehind"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
 import { isSameScreen, type RoomTemplate, screenAt } from "./rooms/template"
@@ -17,6 +19,8 @@ export type Stand = {
   weapon: WeaponName | null
   x: number
   y: number
+  /** Who fell here with it. */
+  of?: string
 }
 
 type Place = Readonly<{ x: number; y: number }>
@@ -118,8 +122,37 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
   if (at === run.at) run.events.push({ type: "found", ...place })
 }
 
-/** What a castle has to offer from the start. */
-export const placeWeapons = (run: Run) => {
+const HALFWAY = 0.5
+
+/**
+ * Puts the weapon that an heir fell with about as far from the start as that one came, but
+ * no further than halfway to the boss, in a hall where there is a place for it. Most first
+ * heirs fall at the boss, and who comes next is to have something of it.
+ */
+const leaveWeapon = (run: Run, { weapon, of, far }: Lost) => {
+  const { rooms: all, boss } = run.castle
+  const wanted = Math.min(HALFWAY, far) * all[boss].away
+  const [found] = all
+    .map(({ template, away }, at) => ({
+      template,
+      off: Math.abs(away - wanted),
+      at,
+    }))
+    .filter(({ template }) => rooms[template].kind === "hall")
+    .sort((a, b) => a.off - b.off)
+    .flatMap(({ at }) => {
+      const room = run.rooms[at]
+      const places = placesIn(room, thingsIn(run, at))
+      return places.length > 0 ? [{ room, places }] : []
+    })
+  if (!found) return
+  found.room.stands.push({ weapon, ...pick(run, found.places), of })
+}
+
+/** What a castle has to offer from the start, if it has weapons. */
+export const placeWeapons = (run: Run, left?: Left) => {
+  if (!holds(run, "weapons")) return
+  if (left?.lost) leaveWeapon(run, left.lost)
   const { castle } = run
   const all = castle.rooms.map((_, room) => room)
   const templateOf = (room: number): RoomTemplate =>
@@ -139,6 +172,7 @@ export const placeWeapons = (run: Run) => {
 
 /** Now and then, the last foe of a room leaves a weapon where it fell. */
 export const rewardRoom = (run: Run) => {
+  if (!holds(run, "weapons")) return
   const room = run.rooms[run.at]
   const { fallen, stands } = room
   const hasJustWon =
@@ -164,6 +198,7 @@ export const takeWeapon = (run: Run) => {
   if (!stand) return
   const { x, y, weapon } = stand
   stand.weapon = run.weapon
+  delete stand.of
   run.weapon = weapon
   const { heir, levels, gear, deeds } = run
   run.stats = statsOf(heir, levels, weapon, gear.worn, deeds.boons)

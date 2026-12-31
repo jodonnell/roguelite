@@ -16,7 +16,7 @@ const LIGHT: readonly ShotLook[] = ["blot", "chip"]
 
 export const magnetic: Quirk = {
   name: "Magnetic",
-  blurb: "All coins come flying, even out of the walls. So does all else.",
+  blurb: "All coins fly to you. So do small shots, sadly.",
   step(run) {
     const { hero, shots } = run
     for (const loot of run.rooms[run.at].loot) {

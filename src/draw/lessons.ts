@@ -2,11 +2,17 @@ import { Container } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import type { Run } from "@/src/sim/state"
 import { preloadGlass } from "./glass/part"
+import { createGhost } from "./lessons/ghost"
 import { lessons } from "./lessons/index"
-import { createWindow, windowGlass } from "./lessons/window"
+import { BROAD, createWindow, glassOfWindow, NARROW } from "./lessons/window"
+import { trialsIn } from "./shows/trial"
 
 type Shown = Readonly<{
-  which: number
+  /** Which it is, for when one comes back. */
+  name: string
+  isDone: (run: Run) => boolean
+  /** It is only there once this is so, if it has one. */
+  comes?: (run: Run) => boolean
   window: ReturnType<typeof createWindow>
 }>
 
@@ -15,27 +21,46 @@ const COMING = 0.05
 
 /**
  * The windows in the first rooms of the first castle, in which one sees how
- * everything is done, and the few that come where nobody would think of it. They hang on the far wall, behind all that moves.
+ * everything is done, the few that come where nobody would think of it, and those in the
+ * first room of a hero that is sent for the first time. They hang on the far wall, behind
+ * all that moves.
  */
 export const createLessonsView = (device: () => Device) => {
   const view = new Container()
   let seen: Readonly<{ run: Run; at: number }> | null = null
   let shown: Shown[] = []
-  let done = new Set<number>()
+  let done = new Set<string>()
+
+  const lessonsIn = (run: Run): Shown[] => {
+    const { template } = run.castle.rooms[run.at]
+    return lessons.flatMap((lesson, i) => {
+      const { room, isDone, comes } = lesson
+      if ((run.gone > 0 && !comes) || room !== template) return []
+      const name = `lesson ${i}`
+      const hung = { ...lesson, wide: NARROW } as const
+      const window = createWindow(hung, createGhost(lesson), done.has(name))
+      return [{ name, isDone, comes, window }]
+    })
+  }
+  const showsIn = (run: Run): Shown[] =>
+    trialsIn(run).map((trial, i) => {
+      const name = `trial ${i}`
+      const hung = { ...trial, wide: BROAD } as const
+      const window = createWindow(hung, trial.create(), done.has(name))
+      return { name, isDone: trial.isDone, window }
+    })
 
   const enter = (run: Run) => {
     if (seen?.run !== run) done = new Set()
     seen = { run, at: run.at }
     for (const { window } of shown) window.view.destroy({ children: true })
-    const { template } = run.castle.rooms[run.at]
-    shown = lessons.flatMap((lesson, which) =>
-      (run.gone === 0 || lesson.comes) && lesson.room === template
-        ? [{ which, window: createWindow(lesson, done.has(which)) }]
-        : [],
-    )
-    if (shown.length > 0) preloadGlass(windowGlass)
-    for (const { which, window } of shown) {
-      window.view.alpha = lessons[which].comes?.(run) === false ? 0 : 1
+    const taught = lessonsIn(run)
+    const tried = showsIn(run)
+    if (taught.length > 0) preloadGlass(glassOfWindow(NARROW))
+    if (tried.length > 0) preloadGlass(glassOfWindow(BROAD))
+    shown = [...taught, ...tried]
+    for (const { window, comes } of shown) {
+      window.view.alpha = comes?.(run) === false ? 0 : 1
       view.addChild(window.view)
     }
   }
@@ -45,13 +70,12 @@ export const createLessonsView = (device: () => Device) => {
     step(run: Run) {
       if (seen?.run !== run || seen.at !== run.at) enter(run)
       if (run.freeze > 0) return
-      for (const { which, window } of shown) {
-        const { comes } = lessons[which]
+      for (const { name, isDone, comes, window } of shown) {
         if (comes && !comes(run)) continue
         const { view: glass } = window
         glass.alpha = Math.min(1, glass.alpha + COMING)
-        window.step(lessons[which].isDone(run))
-        if (window.isDone) done.add(which)
+        window.step(isDone(run))
+        if (window.isDone) done.add(name)
       }
     },
     draw(_run: Run, alpha: number) {

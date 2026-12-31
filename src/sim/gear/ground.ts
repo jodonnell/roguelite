@@ -15,12 +15,12 @@ import { kindOf } from "@/src/sim/stepFoes"
 import type { Lying } from "./bag"
 import { drawItem } from "./draws"
 import { countOf, pieceOf, setOf, SOME, WHOLE, type Worn } from "./index"
-import { leftBy } from "./materials"
 
 /*
  * Where pieces come from. One waits in each treasure room. The last foe of a room
  * leaves one now and then, and surely if there was a champion among them, so that
- * nothing to look at ever comes into a fight.
+ * nothing to look at ever comes into a fight. In a castle without gear, only champions
+ * and the lord have some.
  */
 
 /** One in so many rooms that are won leaves a piece. Each dry one makes it likelier. */
@@ -95,12 +95,15 @@ export const layPiece = (run: Run, room: number, at: Place): boolean => {
 const leave = (run: Run) => {
   const { gear, events, at } = run
   // The lord has a hoard, and a piece for the family.
-  if (gear.isBare || at === run.castle.boss) return
+  if (gear.isUnknown || at === run.castle.boss) return
   const room = run.rooms[at]
-  const last = events.findLast(({ type }) => type === "foeFell")
+  const last = events.findLast((one) => one.type === "foeFell")
   if (events.some(({ type }) => type === "crownFell")) gear.owed = at
   if (!last || !isWon(room) || run.ending) return
   const isOwed = gear.owed === at
+  if (gear.isBare && !isOwed) return
+  // Whoever can be called again and again leaves nothing.
+  if (last.rank === "copy" && !isOwed) return
   // A weapon has just come out here: one thing at a time.
   const isDry =
     events.some(({ type }) => type === "found") ||
@@ -120,15 +123,15 @@ const leave = (run: Run) => {
 /** Picks up what foes leave of themselves. The lord has a piece for the family. */
 const gather = (run: Run) => {
   const { gear, events } = run
+  if (gear.isUnknown) return
   for (const event of events) {
-    if (event.type !== "foeFell") continue
+    if (event.type !== "foeFell" || event.rank === "copy") continue
     const { x, y, kind } = event
-    const material = leftBy(kind)
     const { isBoss } = kindOf(kind)
     if (!isBoss && draw(gear, SCRAP_ODDS) > 0) continue
     const count = isBoss ? SCRAPS_OF_LORD : 1
-    gear.scraps[material] += count
-    run.events.push({ type: "scrap", material, count, x, y })
+    gear.scraps += count
+    run.events.push({ type: "scrap", count, x, y })
     const isLast = run.ending === "won" || run.way?.age === 0
     if (!isBoss || !isLast) continue
     const away = roomsIn(run.part, run.castle.rooms[run.at].away)

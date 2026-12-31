@@ -3,7 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { crownSome } from "@/src/sim/champions/court"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { LAST_PART, parts } from "@/src/sim/parts"
+import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { rooms as templates } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
@@ -19,39 +19,56 @@ const roomsOf = (run: Run) =>
   run.rooms.slice(0, run.castle.boss).map((room, i) => ({
     room,
     away: run.castle.rooms[i].away,
-    part: run.part,
+    kind: templates[run.castle.rooms[i].template].kind,
     plan: readPicture(templates[run.castle.rooms[i].template].picture),
     lords: room.foes.filter(({ reign }) => reign),
   }))
 const ALL = RUNS.flatMap(roomsOf)
 const HELD = ALL.filter(({ lords }) => lords.length > 0)
 
-/** In how many of the rooms this far away there is a champion. */
-const shareAt = (from: number, to: number, of?: number) => {
+/** In how many of the halls this far away there is a champion. */
+const shareAt = (from: number, to: number) => {
   const there = ALL.filter(
-    ({ away, room, part }) =>
-      away >= from &&
-      away <= to &&
-      room.foes.length > 0 &&
-      (of === undefined || part === of),
+    ({ away, room, kind }) =>
+      away >= from && away <= to && room.foes.length > 0 && kind === "hall",
   )
   return there.filter(({ lords }) => lords.length > 0).length / there.length
 }
 
 describe("champions in a castle", () => {
-  it("are met in some runs and not in others", () => {
-    const met = RUNS.filter((run) =>
-      run.rooms.some(({ foes }) => foes.some(({ reign }) => reign)),
-    )
-    expect(met.length).toBeGreaterThan(RUNS.length / 3)
-    expect(met.length).toBeLessThan(RUNS.length)
+  it("are one in a castle that has any, in a hall", () => {
+    let without = 0
+    for (const run of RUNS) {
+      const at = run.rooms.flatMap(({ foes }, room) =>
+        foes.filter(({ reign }) => reign).map(() => room),
+      )
+      // Now and then, no hall of a small part has a place for one.
+      if (at.length === 0) {
+        without += 1
+        continue
+      }
+      expect(at).toHaveLength(1)
+      const { template } = run.castle.rooms[at[0]]
+      expect(templates[template].kind).toBe("hall")
+    }
+    expect(without).toBeLessThan(RUNS.length / 50)
+  })
+
+  it("are more at a full house", () => {
+    const counts = RUNS.slice(0, 40).map((_, seed) => {
+      const run = newRun({ seed, candles: ["fullHouse"] })
+      return run.rooms.filter(({ foes }) => foes.some(({ reign }) => reign))
+        .length
+    })
+    // A part with three halls may have no place for more.
+    const many = counts.filter((count) => count > 1)
+    expect(many.length).toBeGreaterThan(counts.length * 0.8)
   })
 
   it("are not in the first rooms, and more often in the last", () => {
     expect(shareAt(0, 1)).toBe(0)
     expect(shareAt(2, 3)).toBeGreaterThan(0)
     expect(shareAt(4, 9)).toBeGreaterThan(shareAt(2, 3))
-    expect(shareAt(2, 9, LAST_PART)).toBeGreaterThan(shareAt(2, 9, 0) * 1.3)
   })
 
   it("have no equal in their room, nor a crowd", () => {
@@ -90,8 +107,12 @@ describe("champions in a castle", () => {
   })
 
   it("leave a room without foes alone", () => {
-    const { room, plan } = ALL.find(({ room: { foes } }) => foes.length === 0)!
-    crownSome({ random: seedRandom(1) }, room, plan, 9)
-    expect(room.foes).toEqual([])
+    const { castle, rooms } = newRun()
+    const empty = rooms.map((room) => ({ ...room, foes: [] }))
+    const plans = castle.rooms.map(({ template }) =>
+      readPicture(templates[template]),
+    )
+    crownSome({ random: seedRandom(1) }, castle, empty, plans)
+    expect(empty.flatMap(({ foes }) => foes)).toEqual([])
   })
 })

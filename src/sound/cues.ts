@@ -70,6 +70,7 @@ export type Cue = Readonly<
         type: "foeHit"
         foe: FoeName
         damage: number
+        isCrit?: true
         streak: number
         /** Whose own weapon it was, or null if something else has hit. */
         hero: HeroName | null
@@ -298,6 +299,7 @@ const createRunListener = () => {
           side,
           foe,
           damage: event.damage,
+          ...(event.isCrit && { isCrit: true }),
           weapon,
           streak,
           hero: isOwn ? heir.hero : null,

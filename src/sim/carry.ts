@@ -30,10 +30,11 @@ const oddOf = ({ odd }: Run): Run["odd"] => {
 
 const gearOf = (
   { gear, rooms }: Run,
-  { isBare }: Run["gear"],
+  { isBare, isUnknown }: Run["gear"],
 ): Run["gear"] => ({
   ...gear,
   isBare,
+  isUnknown,
   lying: [],
   owed: null,
   // The family learns of what was only seen, too.
@@ -43,7 +44,7 @@ const gearOf = (
       .filter(({ room }) => rooms[room].isVisited)
       .map(({ item }) => setOf(item.piece)),
   ],
-  powers: { ...gear.powers, lamp: null, breaths: [] },
+  powers: { ...gear.powers, lamp: null },
 })
 
 const findsOf = ({ finds: before }: Run, { finds }: Run): Run["finds"] => {

@@ -427,6 +427,8 @@ export type Moves = Readonly<{
   swings: readonly Swing[]
   /** Which one it is, for a hero whose blows each do something else. */
   swingOf?: (run: Run) => Swing | null
+  /** It has its back to where the rules have it look. */
+  isTurned?: (run: Run) => boolean
   /** What a weapon that can also go up does then. */
   highSwing?: Swing
   plungeWindup: Change

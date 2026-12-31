@@ -8,6 +8,7 @@
  *   npm run balance climb           how hard each fight on the way to the boss is
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
+ *   npm run balance matches         each hero against each boss, from its door on
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
@@ -21,11 +22,13 @@
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
+ *   npm run balance pacing          what the castles of a family hold, one after the
+ *                                   other, and how long they take
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
  * that boss.
- * With the name of a hero after it, `heroes` and `unhurt` only play that one.
+ * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
@@ -44,6 +47,7 @@ const sections = [
   "climb",
   "heroes",
   "bosses",
+  "matches",
   "spells",
   "foes",
   "upgrades",
@@ -53,6 +57,7 @@ const sections = [
   "gear",
   "unhurt",
   "lures",
+  "pacing",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
 const isWanted = (name) => wanted.length === 0 || wanted.includes(name)
@@ -101,10 +106,11 @@ const OF_HEROES = {
 const UPGRADES = readdirSync(`${root}src/sim/upgrades`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !["index", "tree", "upgrade"].includes(name))
-/** Each has a picture under its own name. */
+/** Each has a picture under its own name. These beside them are of all. */
+const NO_FINDS = ["colors", "index", "look", "scenes", "stage"]
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
-  .filter((name) => name !== "index" && name !== "look")
+  .filter((name) => !NO_FINDS.includes(name))
 const SPELLS = [
   "downToTheWick",
   "paperDart",
@@ -481,6 +487,41 @@ if (isWanted("bosses")) {
   print("Each boss, from its door on and unhurt", rows)
 }
 
+if (isWanted("matches")) {
+  const spents = [0, 1800]
+  const cases = PLAYED.flatMap((hero) =>
+    spents.flatMap((spent) => BOSSES.map((room) => ({ hero, spent, room }))),
+  )
+  const each = cases.map(({ hero, spent, room }) =>
+    runs(12, { hero, spent }).map((job) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+      setting: { ...job.setting, boss: room },
+    })),
+  )
+  // All at once, so that no worker waits for the last fight of a row.
+  const played = await playAll(each.flat())
+  const listOf = (at) =>
+    played.slice(at * each[0].length, (at + 1) * each[0].length).flat()
+  const rows = PLAYED.map((hero) => {
+    const row = { hero }
+    cases.forEach((one, at) => {
+      if (one.hero !== hero) return
+      const list = listOf(at)
+      const won = percent(part(list, ({ isWon }) => isWon))
+      const left = percent(mean(list.map((fight) => fight.left)))
+      const wins = list.filter(({ isWon }) => isWon)
+      const took = wins.length
+        ? `${Math.round(mean(wins.map(({ steps }) => steps)) / 60)} s`
+        : "never"
+      row[`${one.room}, ${one.spent} gold`] = `${won} (${took}, ${left} left)`
+    })
+    return row
+  })
+  print("Each hero against each boss: won, in how long, what was left", rows)
+}
+
 if (isWanted("spells")) {
   const chosen = SPELLS.filter((spell) => process.argv.includes(spell))
   const each = chosen.length > 0 ? chosen : [undefined, ...SPELLS]
@@ -821,6 +862,108 @@ if (isWanted("unhurt")) {
         seconds: list.map(({ seconds }) => Math.round(seconds)).join(", "),
       }
     }),
+  )
+}
+
+if (isWanted("pacing")) {
+  const HEIRS = 25
+  const families = await playAll(
+    Array.from({ length: 40 * times }, (_, i) => ({
+      kind: "castles",
+      seed: 500 + i * 104729,
+      heirs: HEIRS,
+    })),
+  )
+  const castles = families.flatMap((family) =>
+    family.map((castle, gone) => ({ ...castle, gone, last: family[gone - 1] })),
+  )
+  const spans = [
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((heir) => [heir, heir]),
+    [11, HEIRS],
+  ]
+  const nameOf = ([from, to]) => (from === to ? from : `from ${from}`)
+  const inSpan = (list, [from, to]) =>
+    list.filter(({ gone }) => gone + 1 >= from && gone + 1 <= to)
+  const SYSTEMS = [
+    "weapon",
+    "siege",
+    "gear",
+    "champion",
+    "folk",
+    "lectern",
+    "traps",
+    "seller",
+  ]
+  const sharedOf = ({ systems, last }) =>
+    systems.filter((name) => last?.systems.includes(name)).length
+  print(
+    `In how many castles there is what, ${families.length} families`,
+    spans.map((span) => {
+      const list = inSpan(castles, span)
+      const has = (name) =>
+        percent(part(list, ({ systems }) => systems.includes(name)))
+      return {
+        heir: nameOf(span),
+        ...Object.fromEntries(SYSTEMS.map((name) => [name, has(name)])),
+        "in one castle": round(mean(list.map((one) => one.systems.length)), 1),
+        "as in the last": round(mean(list.map(sharedOf)), 1),
+        rooms: round(mean(list.map(({ count }) => count)), 1),
+      }
+    }),
+  )
+  const late = inSpan(castles, spans.at(-1))
+  const halls = countBy(
+    late.flatMap((one) => [...new Set(one.halls)]),
+    (name) => name,
+  )
+  print(
+    `In how many of ${late.length} later castles each hall is`,
+    halls.map(([hall, { length }]) => ({
+      hall,
+      castles: percent(length / late.length),
+    })),
+  )
+  console.log(
+    `\nHalls that the last castle had too: ${round(
+      mean(
+        late.map(
+          ({ halls: here, last }) =>
+            here.filter((name) => last.halls.includes(name)).length,
+        ),
+      ),
+      1,
+    )} of ${round(mean(late.map(({ halls: here }) => here.length)), 1)}.`,
+  )
+  const MOST = 14
+  const played = await playAll(
+    Array.from({ length: 12 * times }, (_, i) => ({
+      kind: "family",
+      seed: 900 + i * 7919,
+      level: "decent",
+      heirs: MOST,
+    })),
+  )
+  const runsOfAll = played.flatMap((family) =>
+    family.map((run, gone) => ({ ...run, gone })),
+  )
+  const parts = [...[1, 2, 3, 4, 5, 6].map((heir) => [heir, heir]), [7, 9]]
+  print(
+    `decent: ${played.length} families of ${MOST} heirs`,
+    [...parts, [10, MOST]].map((span) => {
+      const list = inSpan(runsOfAll, span)
+      return {
+        heir: span[0] === span[1] ? span[0] : span.join(" to "),
+        upgrades: round(mean(list.map((run) => run.upgrades)), 1),
+        ...summary(list),
+      }
+    }),
+  )
+  const firsts = played.map((family) => family.findIndex(didWin) + 1)
+  console.log(
+    `\nFirst win with heir: ${firsts
+      .map((win) => win || `over ${MOST}`)
+      .sort((a, b) => (Number(a) || 99) - (Number(b) || 99))
+      .join(", ")}.`,
   )
 }
 

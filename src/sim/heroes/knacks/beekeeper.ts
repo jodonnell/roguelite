@@ -8,8 +8,12 @@ import {
   createBees,
   flyTo,
   foeWith,
+  hasHoney,
+  HONEYED,
+  isLost,
   middleOf,
   setTask,
+  smear,
   tell,
 } from "./bees/bee"
 import { guard, lie } from "./bees/guard"
@@ -21,12 +25,13 @@ import {
   tryFly,
   tryLift,
 } from "./bees/lift"
-import { readStroke, send } from "./bees/order"
+import { readStroke, send, stepDipper } from "./bees/order"
 import type { Knack } from "./knack"
 
 /*
  * She hardly hurts anybody herself: her five bees do, and she commands them. Each
- * is either on a foe, or at home, where it guards her and helps to carry her.
+ * is either on a foe, or at home, where it guards her and helps to carry her. They
+ * only hear her from near. So she can't send them across a hall and stay away herself.
  */
 
 const FIRST_STING = 12
@@ -94,12 +99,20 @@ const foeOf = (run: Run, bee: Bee): Foe | undefined => {
   return next
 }
 
-const attack = (run: Run, bee: Bee, i: number) => {
+const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
+  if (isLost(bee, run)) {
+    tell(run, "lost", middleOf(bee))
+    bee.astray = 0
+    setTask(bee, "home")
+    return
+  }
   const foe = foeOf(run, bee)
   if (!foe) {
     setTask(bee, "home")
     return
   }
+  const sting =
+    run.stats.beeDamage * (hasHoney(state, run.step, foe.id) ? HONEYED : 1)
   const { x, y } = middleOf(foe)
   // Each buzzes about in a place of its own.
   const turn = run.step / 5 + i * 2.4
@@ -111,13 +124,13 @@ const attack = (run: Run, bee: Bee, i: number) => {
   if (bee.task === "out") {
     if (!isThere) return
     setTask(bee, "sting")
-    const damage = run.stats.beeDamage * FIRST_DAMAGE
+    const damage = sting * FIRST_DAMAGE
     const way = bee.vx < 0 ? -1 : 1
     hurtFoe(run, foe, damage, way, { kind: "knack", push: FIRST_PUSH })
     return
   }
   if (bee.taskSteps % STING_EVERY !== FIRST_STING) return
-  if (stingFoe(run, foe, run.stats.beeDamage)) {
+  if (stingFoe(run, foe, sting)) {
     tell(run, "sting", middleOf(bee))
   }
   bee.stings -= 1
@@ -130,7 +143,9 @@ export const beekeeper: Knack<BeekeeperKnack> = {
     bees: [],
     lift: null,
     flung: null,
+    honey: {},
     stroke: 0,
+    rest: 0,
   }),
 
   step(state, run) {
@@ -141,6 +156,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
     tryLift(state, run)
     tryFly(state, run)
     stepLift(state, run)
+    stepDipper(state, run)
   },
 
   move: flyKeeper,
@@ -154,6 +170,8 @@ export const beekeeper: Knack<BeekeeperKnack> = {
 
   // A plunge or a throw points as well, once it has landed.
   hit(state, run, { kind, foe }) {
+    if (kind === "find" || kind === "knack") return
+    smear(state, run, foe)
     if (kind === "plunge" || kind === "throw") send(state, run, foe)
   },
 
@@ -170,7 +188,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
       else if (bee.task === "home") flyTo(bee, placeAtHome(run, i), HOME_SPEED)
       else if (bee.task === "carry") {
         flyTo(bee, placeOver(run, i, foeWith(run, bee.foe)), CARRY_SPEED, 0.6)
-      } else attack(run, bee, i)
+      } else attack(state, run, bee, i)
     })
   },
 
@@ -180,6 +198,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
   enteredRoom(state, run) {
     state.lift = null
     state.flung = null
+    state.honey = {}
     gather(state, run)
   },
 }

@@ -1,5 +1,5 @@
 import { sets, WHOLE } from "@/src/sim/gear"
-import { MATERIAL_COLORS, SET_COLORS, TIER_COLORS } from "../gear/colors"
+import { SCRAP_COLORS, SET_COLORS, TIER_COLORS } from "../gear/colors"
 import { POUCH } from "../hud/sets"
 import { mustBeSeen } from "../sparks/place"
 import { middleOf } from "./look"
@@ -46,7 +46,7 @@ export const gear = {
       { color: colors[1], size: 0.8 },
     )
   },
-  power(event, { ring, glow, burst, glint, beams, say, shakeBy }, run) {
+  power(event, { ring, glow, burst, glint, say, shakeBy }, run) {
     const { x, y, set, what, reach } = event
     const colors = SET_COLORS[set]
     const over = { x, y: y - 120 }
@@ -71,12 +71,6 @@ export const gear = {
         say("knock", over, { color: colors[1], busy })
         shakeBy(6)
         break
-      case "breath":
-        ring(event, 190, colors, 26)
-        glow(event, 320, colors[1], 30)
-        beams(event, 220, colors, 30)
-        say("not yet", over, { color: colors[1], busy })
-        break
       case "lost":
         burst(event, { count: 12, colors, vy: -5, speed: 8, size: 22 })
         break
@@ -98,11 +92,11 @@ export const gear = {
         glint(event, 0.8, colors[1])
     }
   },
-  scrap({ x, y, material, count }, { send, glint, corner, after }) {
+  scrap({ x, y, count }, { send, glint, corner, after }) {
     const { x: left, y: top } = corner()
-    const [color] = MATERIAL_COLORS[material]
-    glint({ x, y }, 1, color)
+    glint({ x, y }, 1, SCRAP_COLORS[0])
     for (let i = 0; i < count; i += 1) {
+      const color = SCRAP_COLORS[i % SCRAP_COLORS.length]
       after(i * 5, () =>
         send({ x, y }, { x: left + POUCH.x, y: top + POUCH.y }, color),
       )

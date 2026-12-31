@@ -550,7 +550,7 @@ describe("the way through the game", () => {
       picks: 1,
       bundle: null,
       isShop: false,
-      gold: 1,
+      health: 1,
       refusals: 0,
       steps: 0,
     }

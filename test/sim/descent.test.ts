@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { castleOf } from "@/src/sim/attractions"
 import type { CandleName } from "@/src/sim/candles"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { goDeeper, onward } from "@/src/sim/descent"
@@ -244,10 +245,14 @@ describe("the next part", () => {
   })
 
   it("has weapons to be found, but not the one that the hero has", () => {
-    for (let seed = 0; seed < 5; seed += 1) {
+    const all = Array.from({ length: 12 }, (_, seed) => {
       const run = runAt(0, { seed })
       run.weapon = "ladle"
-      const found = goDeeper(run).rooms.flatMap(({ stands }) =>
+      return goDeeper(run)
+    }).filter(({ holds }) => holds.includes("weapons"))
+    expect(all.length).toBeGreaterThan(0)
+    for (const run of all) {
+      const found = run.rooms.flatMap(({ stands }) =>
         stands.map(({ weapon }) => weapon),
       )
       expect(found.length).toBeGreaterThan(0)
@@ -274,6 +279,58 @@ describe("the next part", () => {
     expect(next.gone).toBe(0)
     expect(next.hasMap).toBe(true)
     expect(next.castle.rooms[next.castle.boss].template).toBe(parts[1].boss)
+  })
+})
+
+describe("the parts of one run", () => {
+  const runs = [1, 2, 3, 4, 5, 6].map((seed) => {
+    const first = runAt(0, { seed })
+    return { first, second: goDeeper(first) }
+  })
+
+  it("hold other things, and are made of other halls", () => {
+    for (const { first, second } of runs) {
+      const before = castleOf(first)
+      expect(second.holds.length).toBeGreaterThan(0)
+      for (const name of second.holds) {
+        expect(before.attractions).not.toContain(name)
+      }
+      for (const { template } of second.castle.rooms) {
+        expect(before.halls).not.toContain(template)
+      }
+    }
+  })
+
+  it("are all remembered, so that the next heir meets something else", () => {
+    for (const { first, second } of runs) {
+      const { halls, attractions } = castleOf(second)
+      expect(halls).toEqual(expect.arrayContaining([...castleOf(first).halls]))
+      expect(attractions).toEqual(
+        expect.arrayContaining([...first.holds, ...second.holds]),
+      )
+    }
+  })
+
+  it("have what the last heir lost in the first of them that has weapons", () => {
+    const lost = { weapon: "ladle", of: "Ada", far: 1 } as const
+    const left = { hasWon: false, lost }
+    const isThere = (run: Run) =>
+      run.rooms.some(({ stands }) =>
+        stands.some(({ weapon }) => weapon === lost.weapon),
+      )
+    const none = newRun({ gone: 20, holds: ["folk"], part: 0, last: LAST_PART })
+    none.left = left
+    expect(isThere(none)).toBe(false)
+    const counts = { found: 0, had: 0 }
+    for (let seed = 1; seed <= 12; seed += 1) {
+      none.random = seedRandom(seed)
+      const next = goDeeper(none)
+      if (!next.holds.includes("weapons")) continue
+      counts.had += 1
+      if (isThere(next)) counts.found += 1
+    }
+    expect(counts.had).toBeGreaterThan(0)
+    expect(counts.found).toBe(counts.had)
   })
 })
 

@@ -1,3 +1,4 @@
+import { dipperBox } from "@/src/sim/heroes/knacks/bees/order"
 import { boxOf, type Direction, moveBody, overlaps } from "@/src/sim/body"
 import { CELL, slantsIn } from "@/src/sim/grid"
 import { bounce, isPlunging } from "@/src/sim/hero"
@@ -91,7 +92,9 @@ const isGone = ({ rooms, at }: Run, tub: Conjured) => {
 const shove = (run: Run, tub: Conjured) => {
   const { hero, stats } = run
   const { thrown } = hero
-  const weapon = thrown ? boxOf(thrown) : swingBox(hero, stats)
+  const weapon = thrown
+    ? boxOf(thrown)
+    : (swingBox(hero, stats) ?? dipperBox(run))
   if (!weapon || tub.swing === hero.swings) return
   if (!overlaps(weapon, boxOf(tub))) return
   tub.swing = hero.swings
@@ -120,7 +123,7 @@ const slide = (run: Run, tub: Conjured): boolean => {
 
 export const somebodysBathtub: Spell = {
   name: "Somebody's Bathtub",
-  blurb: "Drops a bathtub ahead. Hit it, and it slides into everyone.",
+  blurb: "Drop a bathtub on enemies. Hit it, and it slides into the rest.",
   cost: 130,
   aims(run) {
     const { x, y, way } = placeFor(run)

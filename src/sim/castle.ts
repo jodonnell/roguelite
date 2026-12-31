@@ -1,6 +1,7 @@
 import { ALL_OPEN, type Almanac } from "./almanac"
+import type { Before } from "./attractions"
 import { hasRoom, parts } from "./parts"
-import { draw, type Keeper, pick } from "./random"
+import { draw, type Keeper, pick, shuffled } from "./random"
 import { type RoomName, rooms } from "./rooms"
 import {
   type Door,
@@ -20,6 +21,8 @@ import { showsWayOn } from "./waysOn"
  * few as leave room for the largest ones, as a run leads through several parts.
  */
 const HALL_SCREENS = 8
+/** The last may be larger by this, or only the smallest would ever be the last. */
+const MOST_OVER = 1
 /** Each hall is a fight, and there are at least so many, however large they are. */
 export const LEAST_HALLS = 3
 /** A larger hall counts as no more than this, or there would be few others. */
@@ -33,6 +36,10 @@ const LEAST_WAY_TO_BOSS = 4
 const STOREY_SCREENS = 2
 /** New halls grow from one of the last few, which makes a long castle. */
 const GROWS_FROM = 4
+/** So often a castle is tried with the same halls, before it gets others. */
+const TRIES = 40
+/** And so often with others, before it takes some that were there before. */
+const ROUNDS = 10
 /** One in this many pairs of doors that meet is open, for a way round. */
 const SHORTCUT_ODDS = 2
 
@@ -347,26 +354,57 @@ const nearGapsOf = (
   })
 }
 
-/** Adds halls to those from this one on, or tells that there is no place for them. */
+/**
+ * The halls that a castle draws, or one part of a longer way, in the order in which it
+ * would have them: those that are new to the family first. It is asked once for each.
+ * `relaxed` is how often it was asked in vain: at first it leaves out all that was there
+ * before, then only what this run has had, with what the last had at the end, and at
+ * last nothing.
+ */
+const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
+  keeper: Keeper,
+  all: readonly Hall[],
+  { seen = [], lately = [] }: Before<RoomName>,
+  relaxed = 0,
+): readonly Hall[] => {
+  const out = [[...seen, ...lately], seen][relaxed] ?? []
+  const halls = shuffled(keeper, all).filter(({ name }) => !out.includes(name))
+  const isOld = ({ name }: Hall) => lately.includes(name)
+  return halls.sort(
+    (a, b) =>
+      Number(b.isNew) - Number(a.isNew) || Number(isOld(a)) - Number(isOld(b)),
+  )
+}
+
+/**
+ * Adds halls to those from this one on, or tells that there is no place for them. The
+ * first of the queue that has a place anywhere goes there. Those that had none stay in
+ * front, so that large and odd rooms, which fit in few places, are met as often as the
+ * others.
+ */
 const addHalls = (
   keeper: Keeper,
-  all: readonly Template[],
+  queue: Template[],
   places: Place[],
   first: number,
   screens: number,
 ): boolean => {
   let left = screens
-  while (left > 0) {
+  while (left > 0 || places.length <= LEAST_HALLS) {
     const from = places
       .map((_, room) => room)
       .slice(first)
       .slice(-GROWS_FROM)
     const gaps = gapsOf(places, from).filter((gap) => isGoodGap(places, gap))
     // The start is one of the places. Each hall to come needs a screen at least.
-    const most = left - Math.max(0, LEAST_HALLS - places.length)
-    const fits = fitsIn(all, places, gaps, most)
-    if (!addRoom(keeper, places, fits)) return false
-    left -= countOf(places[places.length - 1].template)
+    const toCome = Math.max(0, LEAST_HALLS - places.length)
+    const most = Math.max(1, left - toCome) + MOST_OVER
+    const fitsOf = (one: Template) => fitsIn([one], places, gaps, most)
+    const next = queue.findIndex((one) => fitsOf(one).length > 0)
+    if (next < 0) return false
+    const [hall] = queue.splice(next, 1)
+    addRoom(keeper, places, fitsOf(hall))
+    left -= countOf(hall)
   }
   return true
 }
@@ -391,6 +429,12 @@ type Wishes = Readonly<{
   hasLodger?: boolean
   /** The part of the castle that this is. */
   part?: number
+  /** Whether it has rooms with traps. Without a word, it has them. */
+  hasTraps?: boolean
+  /** The halls that aren't wanted again at once. */
+  halls?: Before<RoomName>
+  /** The hero is a new one, and begins where it can try itself out. */
+  isTrial?: boolean
 }>
 type LaidOut = Readonly<{ places: Place[]; lodger: number | null }>
 
@@ -398,12 +442,14 @@ type LaidOut = Readonly<{ places: Place[]; lodger: number | null }>
 const layOut = (
   keeper: Keeper,
   templates: readonly Template[],
-  { hasLodger, part = 0 }: Wishes,
+  queued: readonly Template[],
+  { hasLodger, isTrial, part = 0 }: Wishes,
 ): LaidOut | null => {
   const of = (kind: Kind) => templates.filter((one) => one.kind === kind)
-  const template = pick(keeper, of("start"))
+  const template = pick(keeper, of(isTrial ? "trial" : "start"))
   const places: Place[] = [{ template, column: 0, row: 0, exits: [] }]
-  if (!addHalls(keeper, of("hall"), places, 0, HALL_SCREENS)) return null
+  const queue = [...queued]
+  if (!addHalls(keeper, queue, places, 0, HALL_SCREENS)) return null
   const placed = () => places.map((_, room) => room)
   const halls = placed()
   const all = of("trap")
@@ -431,8 +477,7 @@ const layOut = (
     if (!addLord(keeper, lodgersFor(part), places, halls)) return null
     lodger = places.length - 1
     // No way leads round it, as doors that only meet stay shut now.
-    if (!addHalls(keeper, of("hall"), places, lodger, STOREY_SCREENS))
-      return null
+    if (!addHalls(keeper, queue, places, lodger, STOREY_SCREENS)) return null
     for (let room = lodger + 1; room < places.length; room += 1) {
       halls.push(room)
     }
@@ -493,9 +538,10 @@ export const arrange = (spots: readonly Spot[]): Castle => {
 const tryCastle = (
   keeper: Keeper,
   open: readonly Template[],
+  queue: readonly Template[],
   wishes: Wishes,
 ): Castle | null => {
-  const laidOut = layOut(keeper, open, wishes)
+  const laidOut = layOut(keeper, open, queue, wishes)
   const castle = laidOut && finish(laidOut.places, undefined, laidOut.lodger)
   return castle && showsWayOn(castle) ? castle : null
 }
@@ -505,10 +551,22 @@ export const buildCastle = (
   almanac: Almanac = ALL_OPEN,
   wishes: Wishes = {},
 ): Castle => {
-  const open = openIn(almanac, wishes.part ?? 0)
-  let castle = tryCastle(keeper, open, wishes)
-  while (!castle) castle = tryCastle(keeper, open, wishes)
-  return castle
+  const { hasTraps = true } = wishes
+  const open = openIn(almanac, wishes.part ?? 0).filter(
+    ({ kind }) => hasTraps || kind !== "trap",
+  )
+  const halls = open.filter(({ kind }) => kind === "hall")
+  for (let round = 0; ; round += 1) {
+    const relaxed = Math.floor(round / ROUNDS)
+    const drawn = drawHalls(keeper, halls, wishes.halls ?? {}, relaxed)
+    // Only if nothing else helps is one there twice.
+    const queue = relaxed > 2 ? [...drawn, ...drawn] : drawn
+    // If they were drawn anew for each try, those that fit best would win again.
+    for (let i = 0; i < TRIES; i += 1) {
+      const castle = tryCastle(keeper, open, queue, wishes)
+      if (castle) return castle
+    }
+  }
 }
 
 /**

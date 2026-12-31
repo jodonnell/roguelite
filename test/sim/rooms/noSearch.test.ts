@@ -1,3 +1,4 @@
+import { createKnack } from "@/src/sim/knack"
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
@@ -87,12 +88,14 @@ describe("the tower that counts blows", () => {
             run.heir = heir
             run.weapon = weapon
             run.stats = statsOf(heir, {}, weapon)
+            run.hero.knack = createKnack(hero, run.stats)
             Object.assign(foe, { mood: "rest", moodSteps: 0 })
             putHero(run, moon.x - aside, floor, 1)
             const { health } = foe
             play(run, { jump: true, up: true }, swingAt)
             play(run, { jump: true, up: true, attack: true }, 30)
-            play(run, {}, 30)
+            // The bees of the keeper have a way to fly.
+            play(run, {}, 90)
             return foe.health < health
           }),
         )

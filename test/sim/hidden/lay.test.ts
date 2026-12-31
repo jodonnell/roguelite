@@ -17,7 +17,7 @@ const ownWays = ({ ways }: Hidden) =>
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const castles = SEEDS.map((seed) =>
-  newRun({ seed, known: {}, lore: createLore() }),
+  newRun({ seed, gone: 12, known: {}, lore: createLore() }),
 )
 
 describe("hidden rooms", () => {
@@ -130,7 +130,8 @@ describe("hidden rooms", () => {
     const [last, ...seen] = HIDDEN_NAMES
     const first = SEEDS.map(
       (seed) =>
-        newRun({ seed, lore: { ...createLore(), seen } }).hidden.ways[0]?.kind,
+        newRun({ seed, gone: 12, lore: { ...createLore(), seen } }).hidden
+          .ways[0]?.kind,
     )
     const count = first.filter((kind) => kind === last).length
     // More often than by chance: it needs a room that has space for it.

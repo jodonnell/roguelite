@@ -237,3 +237,69 @@ describe("a castle", () => {
     expect(Math.max(...sizes)).toBeLessThan(2 * Math.min(...sizes))
   })
 })
+
+describe("the halls of many castles", () => {
+  const isHall = (name: RoomName) => rooms[name].kind === "hall"
+  const all = (Object.keys(rooms) as RoomName[]).filter(isHall)
+  const hallsOf = (castle: Castle) => [
+    ...new Set(castle.rooms.map(({ template }) => template).filter(isHall)),
+  ]
+  const countIn = (some: readonly Castle[], name: RoomName) =>
+    some.filter((castle) => hallsOf(castle).includes(name)).length
+
+  /** All runs of one family, from the first part to the last, each part a castle. */
+  const family: Castle[][] = []
+  for (let heir = 0; heir < 40; heir += 1) {
+    const keeper = { random: seedRandom(heir * 31) }
+    const lately = family.at(-1)?.flatMap(hallsOf)
+    const run: Castle[] = []
+    for (const part of parts.keys()) {
+      const halls = { seen: run.flatMap(hallsOf), lately }
+      run.push(buildCastle(keeper, undefined, { part, halls }))
+    }
+    family.push(run)
+  }
+
+  it("are none of them in more than two of five", () => {
+    for (const some of [castles, family.flat()]) {
+      for (const name of all) {
+        expect(countIn(some, name), name).toBeLessThan(some.length * 0.4)
+      }
+    }
+  })
+
+  it("are none of them rare, however large or odd they are", () => {
+    for (const some of [castles, family.flat()]) {
+      const usual =
+        all.reduce((sum, name) => sum + countIn(some, name), 0) / all.length
+      for (const name of all) {
+        expect(countIn(some, name), name).toBeGreaterThan(usual / 3)
+      }
+    }
+  })
+
+  it("don't come twice in a run", () => {
+    for (const [heir, run] of family.entries()) {
+      const halls = run.flatMap(hallsOf)
+      expect(new Set(halls).size, `heir ${heir}`).toBe(halls.length)
+    }
+  })
+
+  it("are seldom those that the last heir has met there", () => {
+    let again = 0
+    family.forEach((run, heir) => {
+      if (heir === 0) return
+      const before = family[heir - 1].flatMap(hallsOf)
+      const same = run.flatMap(hallsOf).filter((name) => before.includes(name))
+      again += same.length
+    })
+    expect(again).toBeLessThan(family.flat().flatMap(hallsOf).length / 3)
+  })
+
+  it("are there once each in a castle, as long as there are others", () => {
+    for (const castle of family.flat()) {
+      const halls = castle.rooms.map(({ template }) => template).filter(isHall)
+      expect(new Set(halls).size).toBe(halls.length)
+    }
+  })
+})

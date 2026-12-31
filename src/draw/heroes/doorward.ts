@@ -1,3 +1,4 @@
+import { CREAK_STEPS } from "@/src/sim/heroes/knacks/door/slam"
 import type { Run } from "@/src/sim/state"
 import {
   along,
@@ -388,10 +389,30 @@ const moves: Partial<Moves> = {
   boredSteps: 134,
 }
 
+/** He holds his key up high, turns it as in a lock, and runs on meanwhile. */
+const calling: Moves["knack"] = ({ hero }, { time, stride }) => {
+  const door = hero.knack?.of === "doorward" ? hero.knack.door : null
+  const steps = door?.slam?.steps ?? CALLS_FOR
+  if (steps >= CALLS_FOR || hero.move !== "free") return null
+  const isTurned = steps >= CREAK_STEPS
+  const { idle, running: run, rising } = keyMoves
+  const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
+  const legs = isRunning ? run(stride) : hero.isGrounded ? idle(time) : rising
+  return aim(isTurned ? "called" : "calling", 5, overshoot, legs, {
+    ...hold(34, -134, isTurned ? 0.5 : -1.9 + Math.sin(time * 1.6) * 0.05),
+    helmTurn: -0.12,
+    farHandX: -50,
+    farHandY: isTurned ? -66 : -100,
+  })
+}
+/** From the first creak until a little after the bang. */
+const CALLS_FOR = CREAK_STEPS + 9
+
 /** Without the door he is quick, and stands up straight. */
-const keyMoves: Partial<Moves> = {
+const keyMoves = {
   ...moves,
-  idle: (time) => {
+  knack: calling,
+  idle: (time: number) => {
     const breath = Math.sin(time * 0.09)
     return {
       bodyY: 3 + breath * 2,
@@ -403,7 +424,7 @@ const keyMoves: Partial<Moves> = {
       farHandY: -84 + breath * 2,
     }
   },
-  running: (stride) => {
+  running: (stride: number) => {
     const swing = Math.sin(stride)
     const lift = Math.cos(stride)
     const bob = Math.abs(lift)
@@ -433,7 +454,7 @@ const keyMoves: Partial<Moves> = {
     farLegX: -14,
     farLegTurn: 0.7,
   },
-  falling: (time) => ({
+  falling: (time: number) => ({
     ...hold(62, -92, -1.1),
     farHandX: -56,
     farHandY: -104 + Math.sin(time * 0.4) * 10,
@@ -457,65 +478,18 @@ const keyMoves: Partial<Moves> = {
     farLegY: -12,
     farLegTurn: 1.2,
   },
-  swings: [
-    {
-      windup: {
-        lean: -0.08,
-        bodyX: -10,
-        bodyTurn: -0.1,
-        ...hold(-10, -88, -2.7),
-      },
-      // Straight in, as into a lock.
-      cuts: [
-        {
-          lean: 0.18,
-          tall: 0.93,
-          bodyX: 22,
-          ...hold(84, -76, -0.12),
-          farHandX: -66,
-          farHandY: -92,
-          nearLegX: 48,
-          nearLegTurn: -0.35,
-          farLegX: -14,
-          farLegTurn: 0.8,
-        },
-      ],
-      ease: slam,
-    },
-    {
-      windup: { lean: -0.04, bodyTurn: -0.12, ...hold(-22, -62, -3.3) },
-      // And turned, once round.
-      cuts: [
-        {
-          lean: 0.08,
-          tall: 1.05,
-          bodyX: 20,
-          ...hold(84, -94, -0.45 - Math.PI * 2),
-          farHandX: -60,
-          farHandY: -60,
-          nearLegX: 40,
-          nearLegTurn: -0.3,
-          farLegX: -12,
-          farLegTurn: 0.6,
-        },
-      ],
-      ease: slam,
-    },
-  ],
-  plunging: { ...moves.plunging, ...holdBoth(6, -76, Math.PI / 2) },
-  slammed: { ...moves.slammed, ...hold(64, -88, 1.35) },
   fallen: fallenWith([50, -33, 0], undefined, 0.1),
   // Turned in the lock, and away.
   casting: { lean: 0.1, ...hold(66, -84, -0.2) },
   // He spins it round a finger.
-  proud: (time) => ({
+  proud: (time: number) => ({
     tall: 1.03,
     helmTurn: -0.1,
     ...hold(60, -98, -1.2 + time * 0.31),
     farHandX: -48,
     farHandY: -54,
   }),
-  bored: (time) => ({
+  bored: (time: number) => ({
     // Where did he leave it?
     helmTurn: Math.sin(time * 0.09) * 0.16,
     bodyY: 3,
@@ -523,7 +497,7 @@ const keyMoves: Partial<Moves> = {
     farHandX: 6,
     farHandY: -128 + Math.sin(time * 0.4) * 4,
   }),
-}
+} satisfies Partial<Moves>
 
 const helm: Glass = [
   {

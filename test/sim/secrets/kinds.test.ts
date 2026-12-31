@@ -277,6 +277,7 @@ describe("a bell with a foe's likeness", () => {
     expect(isClear(called, room.grid)).toBe(true)
     // It isn't rung by whoever has just come.
     expect(Math.abs(called.x - bell.x)).toBeGreaterThan(2 * CELL)
+    called.health = 1000
     for (let i = 0; i < 3; i += 1) strikeAt(run, bell)
     expect(room.foes).toHaveLength(1)
   })

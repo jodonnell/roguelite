@@ -3,7 +3,8 @@ import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { powerOf } from "@/src/sim/strike"
 import type { Power } from "./power"
-import { isCutting, tellPower } from "./tell"
+import { isCutting } from "@/src/sim/tricks"
+import { tellPower } from "./tell"
 
 export const MOST_FEATHERS = 5
 /** What each feather adds to the blows, and to the speed. */
@@ -29,10 +30,9 @@ const hasten = ({ gear, stats }: Run) => {
 
 export const latePost: Power = {
   step(run, count) {
-    const { gear, hero } = run
+    const { hero } = run
     hasten(run)
-    if (count < WHOLE || gear.powers.feathers < MOST_FEATHERS) return
-    if (!isCutting(run)) return
+    if (count < WHOLE || !isCutting(run)) return
     launch(run, {
       look: "letter",
       isFriendly: true,

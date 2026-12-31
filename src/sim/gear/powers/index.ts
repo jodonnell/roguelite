@@ -45,13 +45,6 @@ export const strengthen = (run: Run, foe: Foe, damage: number): number => {
 export const takesHit = (run: Run): boolean =>
   awake(run).some(({ power, count }) => power.takes?.(run, count) ?? false)
 
-/** What a hit still takes from the hero. */
-export const sparedOf = (run: Run, lost: number): number =>
-  awake(run).reduce(
-    (left, { power, count }) => power.spare?.(run, left, count) ?? left,
-    lost,
-  )
-
 export const hearPowers = (run: Run) => {
   for (const { power, count } of awake(run)) power.hear?.(run, count)
   run.gear.powers.hasStruck = false

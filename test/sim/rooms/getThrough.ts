@@ -11,7 +11,7 @@ import {
 import { stepRun } from "@/src/sim/run"
 import { bellAt } from "@/src/sim/traps/choir"
 import type { Run } from "@/src/sim/state"
-import { waysThrough } from "@/test/bot/ways"
+import { type Ways, waysThrough } from "@/test/bot/ways"
 import { newRun } from "../play"
 
 /*
@@ -112,17 +112,16 @@ const prizesIn = (run: Run) =>
 
 type Way = Readonly<{ steps: number; inputs: readonly Input[] }>
 
-/**
- * The first way that is found through a room without being hurt, or null. `out` is
- * the door that it is to leave by.
- */
-export const getThrough = (
+type Trip = Readonly<{ by: number | Place; out: number }>
+
+/** Knowing these ways, it tries first what seems to lead to the door. */
+const search = (
+  ways: Ways,
   name: RoomName,
   hero: HeroName,
-  { by, out }: Readonly<{ by: number | Place; out: number }>,
-  errands: readonly Errand[] = ["leave"],
+  { by, out }: Trip,
+  errands: readonly Errand[],
 ): Way | null => {
-  const ways = waysThrough(name, hero)
   const toDoor = ways.stepsTo(ways.exits[out])
   const first = comeIn(name, hero, by)
   const near = (at: { x: number; y: number }, wide: number, high: number) =>
@@ -254,3 +253,17 @@ export const getThrough = (
   }
   return null
 }
+
+/**
+ * The first way that is found through a room without being hurt, or null. `out` is
+ * the door that it is to leave by. To know the ways of each hero takes longer than to
+ * search, and those of one do for nearly all, as they only tell where to look first.
+ */
+export const getThrough = (
+  name: RoomName,
+  hero: HeroName,
+  trip: Trip,
+  errands: readonly Errand[] = ["leave"],
+): Way | null =>
+  search(waysThrough(name, "bellguard"), name, hero, trip, errands) ??
+  search(waysThrough(name, hero), name, hero, trip, errands)

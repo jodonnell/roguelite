@@ -1,3 +1,5 @@
+import type { Left } from "./leftBehind"
+import type { Attraction, LastCastle } from "./attractions"
 import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
 import type { RunDeeds } from "./deeds/stepDeeds"
@@ -96,15 +98,23 @@ export type Run = {
   /** The step in which this part began, and how many rooms were seen before it. */
   began: number
   seenBefore: number
+  /** What the parts before this one were like, all together. */
+  past: LastCastle | null
   /** The way into the next part, once the lord of this one has fallen. */
   way: Way | null
   /** For how many steps the hero has been on its way there. */
   passing: number | null
+  /** The family has never sent this hero before. */
+  isNew: boolean
+  /** What the heir before has left. */
+  left: Left | undefined
   stats: Stats
   /** What the tricks of upgrades keep: see `tricks/bought/`. */
   tricks: Partial<Record<UpgradeName, object>>
   help: Help
   castle: Castle
+  /** What there is to it besides its rooms and foes: see `attractions.ts`. */
+  holds: readonly Attraction[]
   /** What the candles at its gate do. */
   candles: Candles
   /** What is done in it, and what was done before it. */
