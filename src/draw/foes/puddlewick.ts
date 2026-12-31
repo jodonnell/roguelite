@@ -1,5 +1,5 @@
 import type { Glass } from "../glass/paintPart"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, creep } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT, NO_LEAD } from "./pieces"
 
@@ -145,7 +145,7 @@ export const puddlewick: FoeGlass = {
     flame: {
       on: "head",
       at: [2, -20],
-      late: 0.6,
+      late: 0.32,
       light: FLAME,
       looks: {
         idle: flame(FLAME, 1.6),
@@ -164,8 +164,8 @@ export const puddlewick: FoeGlass = {
         flame: { tall: 0.6, wide: 0.35 },
         nearFoot: { turn: -0.25, x: 4 },
       },
-      steps: 22,
-      ease: overshoot,
+      steps: 44,
+      ease: creep,
     },
     strike: {
       pose: {
