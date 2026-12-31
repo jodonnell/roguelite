@@ -38,8 +38,7 @@ const shaft = (floor = "......................") => {
   const [high, low, moth] = pieces
   const light = (lamp: Piece) => {
     const [box] = furniture.nightLamp.boxes?.(lamp, run) ?? []
-    run.hero.struck = []
-    strikeFurniture(run, box)
+    strikeFurniture(run, box, [])
     play(run, {}, 1)
   }
   return { run, high, low, moth, light }

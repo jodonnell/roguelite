@@ -1,8 +1,9 @@
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
-import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { enterRoom } from "@/src/sim/doors"
+import { type RoomName, rooms as templates } from "@/src/sim/rooms"
+import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -50,6 +51,25 @@ export const comeInto = (run: Run, room: number) => {
   const [{ door, to }] = run.castle.rooms[room].exits
   run.at = to
   enterRoom(run, room, door)
+}
+
+/** Has the hero walk in on the boss of this room, whichever the seed chose. */
+export const enterBoss = (run: Run, template: RoomName) => {
+  const { castle, rooms } = run
+  const place = castle.rooms[castle.boss]
+  Object.assign(place, { template })
+  const plan = readPicture(templates[template])
+  // The rooms of bosses all have the same doors.
+  const doors = place.exits.map(({ door }) => plan.doors[door])
+  rooms[castle.boss] = createRoom(plan, doors, 0)
+  comeInto(run, castle.boss)
+}
+
+/** A run in which the hero has just walked in on the boss of this room. */
+export const atBoss = (template: RoomName, options?: Options): Run => {
+  const run = newRun(options)
+  enterBoss(run, template)
+  return run
 }
 
 const hold = (keys: Partial<Input>): Input => ({ ...NO_INPUT, ...keys })

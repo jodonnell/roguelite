@@ -92,17 +92,24 @@ export const holdOnLedges = (
   hero.wasY -= ride.y
 }
 
-/** Strikes the pieces that a blow meets, each only once. Tells whether any was. */
-export const strikeFurniture = (run: Run, box: Box): boolean => {
+/**
+ * Strikes the pieces that a blow meets, each only once. Tells whether any was.
+ * What it has struck already is added to.
+ */
+export const strikeFurniture = (
+  run: Run,
+  box: Box,
+  already: number[],
+): boolean => {
   const { hero } = run
   let hasStruck = false
   for (const piece of run.rooms[run.at].pieces) {
     const { struck, boxes } = furnitureOf(piece.kind)
-    if (!struck || hero.struck.includes(piece.id)) continue
+    if (!struck || already.includes(piece.id)) continue
     const which =
       boxes?.(piece, run).findIndex((other) => overlaps(box, other)) ?? -1
     if (which < 0) continue
-    hero.struck.push(piece.id)
+    already.push(piece.id)
     piece.hits += 1
     struck(piece, run, hero.facing, which)
     hasStruck = true

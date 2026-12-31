@@ -60,5 +60,6 @@ export const createRoom = (
     }),
     pieces: findPieces(plan, furniture),
     loot: [],
+    stands: [],
   }
 }
