@@ -21,6 +21,7 @@ import { parts } from "@/src/sim/parts"
 import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
 import { farthestFrom } from "@/src/sim/hunter/flight"
+import { isOpenTo } from "@/src/sim/hunter/roads"
 import { chased, huntOf } from "../../test/sim/hunter/hunts"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
@@ -569,6 +570,30 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       before: (run) => bringNear(run, 420),
       press: (at) => ({ right: at < 60, left: at >= 60, jump: at % 50 < 14 }),
     }),
+  /** Somebody gets into the basket as it comes in, and is off just before it strikes. */
+  "hunter-homeward": () => {
+    const run = chased({ seed: 6 })
+    const [{ room, piece }] = run.homeward.ways
+    return hunted({
+      seed: 6,
+      steps: 520,
+      stage(run) {
+        const { exits } = run.castle.rooms[room]
+        const hunter = huntOf(run)
+        const exit = exits.find(({ to }) => isOpenTo(run, to)) ?? exits[0]
+        enterRoom(run, room, exit.door)
+        const its = run.castle.rooms[exit.to].exits
+        const by = its.findIndex(({ to }) => to === room)
+        const { box } = run.rooms[exit.to].doors[by]
+        Object.assign(hunter, { room: exit.to, to: null, lost: 0 })
+        const x = (box.left + box.right) / 2
+        Object.assign(hunter.foe, { x, y: (box.top + box.bottom) / 2 + 27 })
+        const basket = run.rooms[room].pieces.find(({ id }) => id === piece)
+        Object.assign(run.hero, { x: basket?.x, y: basket?.y, safeSteps: 0 })
+      },
+      press: (at) => ({ up: at > 80 && at < 84, left: at > 320 && at < 420 }),
+    })
+  },
   "hunter-is-beaten": () =>
     hunted({
       isIn: true,
