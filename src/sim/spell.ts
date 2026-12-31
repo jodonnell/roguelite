@@ -28,6 +28,7 @@ export const castSpell = (run: Run) => {
       y,
       vx: hero.facing * FIREFLY_SPEED,
       lasts: FIREFLY_STEPS,
+      seeks: true,
       helpings: stats.helpings,
       vy: (i - (stats.fireflies - 1) / 2) * FIREFLY_SPREAD,
     })

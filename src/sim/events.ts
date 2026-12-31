@@ -19,6 +19,10 @@ export type GameEvent = Readonly<
           | "moth"
           | "ring"
           | "wardBroke"
+          /** Two that fight together fall out with each other. */
+          | "quarrel"
+          /** A bellows pumps, and a pipe sounds. */
+          | "pump"
           | "room"
           /** The helm rings back at whoever hit it. */
           | "helm"

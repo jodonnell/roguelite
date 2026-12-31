@@ -14,7 +14,14 @@ const SEEK_TURN = 0.14
 /** What a splash takes, as a part of what the shot does. */
 const SPLASH_PART = 0.5
 
-const UNCUT: readonly ShotLook[] = ["bell", "knell", "puddle", "wave"]
+const UNCUT: readonly ShotLook[] = [
+  "bell",
+  "groan",
+  "knell",
+  "puddle",
+  "squeal",
+  "wave",
+]
 
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -129,9 +136,8 @@ export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
     shot.age += 1
-    if (shot.look === "firefly") {
-      seekFoe(run, shot, SEEK_TURN, (x) => x * shot.vx > 0)
-    }
+    if (shot.waits && shot.age <= shot.waits) continue
+    if (shot.seeks) seekFoe(run, shot, SEEK_TURN, (x) => x * shot.vx > 0)
     shot.vx += shot.drift ?? 0
     shot.vy += shot.gravity
     shot.x += shot.vx
