@@ -8,7 +8,7 @@ import type { TitleChoice } from "@/src/session/menu"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
-import { PALE, say } from "./text"
+import { HOW_TO_CLOSE, PALE, say } from "./text"
 import { createTurner } from "./turner"
 
 const MIDDLE = STAGE_WIDTH / 2
@@ -35,12 +35,13 @@ const tintAt = (light: number) =>
   (Math.round(mix(28, 255, light)) << 8) |
   Math.round(mix(66, 255, light))
 
-/** The two ways on, one above the other. */
+/** The ways on, one above the other. */
 const CHOICES: readonly Readonly<{ choice: TitleChoice; text: string }>[] = [
   { choice: "begin", text: "Begin" },
   { choice: "options", text: "Options" },
+  { choice: "quit", text: "Quit" },
 ]
-const CHOICE = { y: 936, height: 58 }
+const CHOICE = { y: 922, height: 54 }
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
@@ -75,11 +76,13 @@ export const createTitlePage = (hands: Hands): Page => {
     })
     return { choice, text, y, label, target }
   })
+  const refused = say(HOW_TO_CLOSE, MIDDLE, 268, { size: 30 })
   const text = new Container({
     children: [
       name,
       ...others.flatMap(({ label, target }) => [label, target]),
       hints.view,
+      refused,
     ],
   })
   const view = new Container({
@@ -114,6 +117,7 @@ export const createTitlePage = (hands: Hands): Page => {
       family.tint = tintAt(day)
       family.alpha = shown * smooth(0, 0.8, time)
       text.alpha = shown
+      refused.visible = hands.menu.quitting === "refused"
       name.alpha = smooth(0.5, 2, time)
       name.y = mix(196, 178, smooth(0.5, 2.4, time))
       for (const { choice, text: says, label, y } of others) {
