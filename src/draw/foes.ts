@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isWon } from "@/src/sim/room"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
@@ -16,6 +16,7 @@ import {
   WARD_REACH,
   warning as warningGlass,
 } from "./foes/signs"
+import { roomsAround } from "./glass/castle"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
 import { createGroundsView } from "./grounds"
@@ -27,6 +28,8 @@ import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
   view: Container
+  /** Has the foes painted that may be met next. */
+  prepare: (run: Run) => void
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
 }>
@@ -125,6 +128,12 @@ const createFoeView = (foe: Foe) => {
 const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
   rooms[at].siege?.coming ?? []
 
+/** All that are met in a room, with those that come later. */
+const looksIn = ({ foes, siege }: Room) => [
+  ...foes.map(glassOf),
+  ...(siege?.waves.flat() ?? []).map((name) => foeGlasses[name]),
+]
+
 type FoeView = ReturnType<typeof createFoeView>
 
 type Fallen = {
@@ -173,8 +182,19 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     return added
   }
 
+  const prepare = (run: Run) => {
+    // The nearest come last, and so are painted first.
+    for (const room of roomsAround(run, 1).toReversed()) {
+      for (const look of looksIn(run.rooms[room])) {
+        preloadGlass(picturesOf(look), "next")
+        preloadHalos(glowingOf(look), "next")
+      }
+    }
+  }
+
   return {
     view,
+    prepare,
     step(run) {
       const { foes, grid } = run.rooms[run.at]
       const isHere = shown?.run === run && shown.at === run.at
@@ -194,6 +214,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         } else foeView.destroy()
       }
       if (!isHere) {
+        prepare(run)
         // Few runs have more than some of them, so they are painted when needed.
         for (const { foes: there } of run.rooms) {
           for (const foe of there) {

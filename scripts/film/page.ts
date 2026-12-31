@@ -28,7 +28,7 @@ const stage = await createStage()
 const { app } = stage
 app.ticker.stop()
 const hands = createHands()
-const view = createView(stage, hands)
+const view = createView(stage, hands, true)
 Object.defineProperty(app.ticker, "elapsedMS", { get: () => 1000 / 60 })
 
 const film = async (name: string, isCalm: boolean) => {
