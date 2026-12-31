@@ -3,6 +3,7 @@ import {
   CELL,
   type Cell,
   type Grid,
+  type Roof,
   type Slope,
   SCREEN_COLUMNS,
   SCREEN_HEIGHT,
@@ -23,7 +24,8 @@ import {
  *
  *   /  \  ground that rises or falls to the right, up to the next cell. Two of them
  *      side by side do it in two cells, for a gentle slope. At its low end the
- *      ground goes on. Write such a picture with String.raw, or \ is lost.
+ *      ground goes on. Right under stone they are a ceiling that slants, with the
+ *      air below. Write such a picture with String.raw, or \ is lost.
  *
  *   %  a part of the room that isn't there, for an L or a ring: whole screens
  *
@@ -70,17 +72,25 @@ const SLOPE_MARKS: Record<
   "/": { one: "up", two: ["upLow", "upHigh"] },
   "\\": { one: "down", two: ["downHigh", "downLow"] },
 }
-/** Which part of a slope a mark is, by its neighbors in the row. */
-const slopeAt = (row: string, column: number): Slope | undefined => {
+const STONE = ["#", "%", undefined]
+/** Which part of a slope a mark is, by its neighbors. */
+const slopeAt = (
+  rows: readonly string[],
+  column: number,
+  at: number,
+): Slope | Roof | undefined => {
+  const row = rows[at]
   const mark = row[column]
   const slope = SLOPE_MARKS[mark]
   if (!slope) return undefined
   const isSame = (aside: number) => row[column + aside] === mark
-  if (!isSame(-1) && !isSame(1)) return slope.one
+  const isRoof = STONE.includes(rows[at - 1]?.[column])
+  const found = (one: Slope) => (isRoof ? (`roof ${one}` as const) : one)
+  if (!isSame(-1) && !isSame(1)) return found(slope.one)
   if (isSame(-1) && isSame(1)) {
     throw new Error(`A slope is one or two cells long: ${row}`)
   }
-  return slope.two[isSame(-1) ? 1 : 0]
+  return found(slope.two[isSame(-1) ? 1 : 0])
 }
 
 const NOT_THERE = "%"
@@ -141,7 +151,7 @@ export const readPicture = (picture: string): Plan => {
       top: row * CELL,
       bottom: (row + 1) * CELL,
     }
-    const slope = slopeAt(rows[row], column)
+    const slope = slopeAt(rows, column, row)
     if (slope) return slope
     if (DOORS[mark]) readDoor(DOORS[mark], box)
     else if (mark !== "." && !CELLS[mark]) {
