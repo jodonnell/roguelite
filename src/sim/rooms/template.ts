@@ -1,5 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { CELL, type Cell, type Grid } from "@/src/sim/grid"
+import type { TrapPlan } from "@/src/sim/traps/trap"
 
 /*
  * A room is drawn as a picture of 32 by 18 marks:
@@ -16,7 +17,14 @@ import { CELL, type Cell, type Grid } from "@/src/sim/grid"
  */
 export type Kind = "start" | "hall" | "treasure" | "boss"
 
-export type RoomTemplate = Readonly<{ kind: Kind; picture: string }>
+export type RoomTemplate = Readonly<{
+  kind: Kind
+  picture: string
+  /** What the castle itself does in it: see `src/sim/traps/`. */
+  traps?: readonly TrapPlan[]
+}>
+
+export const trapsOf = ({ traps = [] }: RoomTemplate) => traps
 
 export type Side = "left" | "right" | "top" | "bottom"
 export const SIDES: readonly Side[] = ["left", "right", "top", "bottom"]

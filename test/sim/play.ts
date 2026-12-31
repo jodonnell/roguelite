@@ -8,12 +8,14 @@ import type { Stats } from "@/src/sim/stats"
 import type { Heir } from "@/src/sim/heirs"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
+import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
   heir?: Heir
   stats?: Partial<Stats>
   seed?: number
   color?: number
+  traps?: readonly TrapPlan[]
 }>
 
 const PLAIN: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
@@ -35,7 +37,7 @@ export const newRun = ({
 export const runIn = (picture: string, options?: Options): Run => {
   const run = newRun(options)
   const plan = readPicture(picture)
-  run.rooms[run.at] = createRoom(plan, SIDES, 0)
+  run.rooms[run.at] = createRoom(plan, SIDES, 0, options?.traps)
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true

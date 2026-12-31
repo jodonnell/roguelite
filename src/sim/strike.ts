@@ -9,6 +9,7 @@ import { draw } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
+import { hitTraps } from "./stepTraps"
 
 /** A swing also gets what is just over the head, and close behind the hand. */
 const SWING_OVER = 50
@@ -78,7 +79,9 @@ const hitIn = (
     hero.struck.push(prop.id)
     hitProp(run, prop)
   }
-  return foesMet.length + propsMet.length > 0
+  const isPlunge = isPlunging(hero)
+  const isFelt = hitTraps(run, box, { direction: hero.facing, isPlunge })
+  return isFelt || foesMet.length + propsMet.length > 0
 }
 
 const plunge = (run: Run) => {

@@ -10,6 +10,7 @@ import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
 import type { Shot } from "./shots"
 import type { Stats } from "./stats"
+import type { Trap } from "./traps/trap"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
@@ -29,6 +30,7 @@ export type Room = {
   foes: Foe[]
   props: Prop[]
   loot: Loot[]
+  traps: Trap[]
 }
 
 /** One heir's way through one castle. Each step changes it in place. */

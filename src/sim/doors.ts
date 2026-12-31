@@ -6,6 +6,7 @@ import { rooms } from "./rooms"
 import { gridWith, readPicture, type Side } from "./rooms/template"
 import type { Run } from "./state"
 import { kindOf, sendHome } from "./stepFoes"
+import { resetTraps } from "./stepTraps"
 
 /** How far inside a side door the hero comes in, clear of the wall. */
 const STEP_IN = 6
@@ -54,6 +55,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
   run.shots = []
+  resetTraps(run.rooms[room])
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.
   colorRoom(run.rooms[room])

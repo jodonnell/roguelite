@@ -12,11 +12,12 @@ import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture, SIDES } from "./rooms/template"
+import { readPicture, SIDES, trapsOf } from "./rooms/template"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
+import { holdTraps, stepTraps } from "./stepTraps"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 
@@ -47,6 +48,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
         plan,
         SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
         color,
+        trapsOf(rooms[castle.rooms[room].template]),
       ),
     ),
     at: castle.start,
@@ -75,6 +77,7 @@ export const stepRun = (run: Run, input: Input) => {
     run.freeze -= 1
     readInput(hero, held)
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    holdTraps(run.rooms[run.at])
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
@@ -84,6 +87,7 @@ export const stepRun = (run: Run, input: Input) => {
   castSpell(run)
   strike(run)
   stepLeaves(run)
+  stepTraps(run)
   stepFoes(run)
   stepShots(run)
   stepLoot(run)
