@@ -33,7 +33,10 @@ export type Glass = readonly Shape[]
 export type Painting = Readonly<{
   /** Four bytes to a pixel, with the alpha already in the colors. */
   normal: Uint8Array<ArrayBuffer>
-  /** The same, with a glare behind it for when it is hit. */
+  /**
+   * The same, with a glare behind it for when it is hit. `paintCuts` makes it half as
+   * wide and as high.
+   */
   flash: Uint8Array<ArrayBuffer>
   /** In pixels. */
   width: number

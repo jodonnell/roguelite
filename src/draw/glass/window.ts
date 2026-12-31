@@ -564,6 +564,45 @@ const paintWindow = (cuts: Cuts, shapes: readonly PaintedShape[]): Painting => {
   return { normal, flash, width, height, left, top }
 }
 
-/** Paints what is cut. It takes long, so it is done on another thread. */
-export const paintCuts = (cuts: Cuts): Painting =>
-  cuts.shapes ? paintWindow(cuts, cuts.shapes) : colorGlass(cuts)
+/** The same picture, half as wide and half as high. */
+const halve = (
+  pixels: Uint8Array,
+  width: number,
+  height: number,
+): Uint8Array<ArrayBuffer> => {
+  const wide = Math.ceil(width / 2)
+  const high = Math.ceil(height / 2)
+  const half = new Uint8Array(wide * high * 4)
+  for (let row = 0; row < high; row += 1) {
+    const above = row * 2 * width
+    const below = Math.min(row * 2 + 1, height - 1) * width
+    for (let column = 0; column < wide; column += 1) {
+      const left = column * 2
+      const right = Math.min(left + 1, width - 1)
+      const to = (row * wide + column) * 4
+      for (let i = 0; i < 4; i += 1) {
+        half[to + i] =
+          (pixels[(above + left) * 4 + i] +
+            pixels[(above + right) * 4 + i] +
+            pixels[(below + left) * 4 + i] +
+            pixels[(below + right) * 4 + i] +
+            2) >>
+          2
+      }
+    }
+  }
+  return half
+}
+
+/**
+ * Paints what is cut. It takes long, so it is done on another thread. The glare is
+ * seen for a moment only, so a quarter of its pixels will do: all that is painted
+ * for a run lies on the graphics card.
+ */
+export const paintCuts = (cuts: Cuts): Painting => {
+  const painting = cuts.shapes
+    ? paintWindow(cuts, cuts.shapes)
+    : colorGlass(cuts)
+  const { flash, width, height } = painting
+  return { ...painting, flash: halve(flash, width, height) }
+}
