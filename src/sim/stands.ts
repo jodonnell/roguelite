@@ -1,5 +1,5 @@
 import { type Box, overlaps } from "./body"
-import { furniture } from "./furniture"
+import { allFurniture } from "./furniture"
 import type { FurnitureKind } from "./furniture/piece"
 import { isWon } from "./room"
 import { CELL, cellAt, type Grid } from "./grid"
@@ -37,7 +37,7 @@ const HEIGHT = 2 * CELL
 /** All in a room that can be struck or stood on, and so has to be seen. */
 const thingsIn = (run: Run, at: number): Box[] =>
   run.rooms[at].pieces.flatMap((piece) => {
-    const kind: FurnitureKind = furniture[piece.kind]
+    const kind: FurnitureKind = allFurniture()[piece.kind]
     // As if the hero were there: it may look around in the room that this is.
     const there = { ...run, at }
     return [

@@ -439,6 +439,8 @@ export type Moves = Readonly<{
   /** What it does when it has stood still for a while, and for how long. */
   bored: (time: number) => Change
   boredSteps: number
+  /** What it does by its knack, if that is anything of its own just now. */
+  knack: (run: Run, clock: Clock) => Aim<HeroNumber> | null
 }>
 
 /** How a hero moves that does not say otherwise: as the bellguard does. */
@@ -459,6 +461,7 @@ export const MOVES: Moves = {
   proud,
   bored,
   boredSteps: 130,
+  knack: () => null,
 }
 
 /** Standing still, as in a picture. */
@@ -547,7 +550,8 @@ export const cutOf = ({
   return { cut: Math.floor(passed / steps), at: passed % steps, steps }
 }
 
-const aim = (
+/** The way into a pose. All that it doesn't say is as in standing still. */
+export const aim = (
   key: string,
   steps: number,
   ease: Ease,
@@ -633,6 +637,8 @@ export const aimOf = (
     return aim("cheering", 10, overshoot, moves.cheering(time))
   }
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
+  const byKnack = moves.knack(run, clock)
+  if (byKnack) return byKnack
   if (hero.move === "dash") return aim("dash", 12, dart, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)

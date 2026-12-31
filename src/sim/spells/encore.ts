@@ -37,9 +37,16 @@ const leaveEcho = (run: Run, look: string, box: Box, damage: number) => {
   })
 }
 
+/** Whether a knack has taken the hero out of its blow as that landed. */
+const isCarriedOff = ({ hero, events }: Run) =>
+  hero.move === "knack" &&
+  hero.moveSteps === 0 &&
+  events.some(({ type }) => type === "foeHit")
+
 /** Where the blow of this step hits, and what an echo of it looks like. */
-const blowOf = ({ hero, stats }: Run): readonly [string, Box] | null => {
-  if (swingPhase(hero, stats) !== "active") return null
+const blowOf = (run: Run): readonly [string, Box] | null => {
+  const { hero, stats } = run
+  if (swingPhase(hero, stats) !== "active" && !isCarriedOff(run)) return null
   const swing = swingBox(hero, stats)
   if (swing) return [hero.isHigh ? "thrust" : "echo", swing]
   const middle = hero.y - hero.height / 2

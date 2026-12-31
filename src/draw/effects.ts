@@ -19,7 +19,7 @@ import type { Finale, Tools } from "./effects/show"
 import type { Flashes } from "./flashes"
 import { heroLooks } from "./heroes"
 import { createNumbers } from "./sparks/numbers"
-import { createSparks } from "./sparks/sparks"
+import { createSparks, type Sparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
 import { FONT } from "./stage"
 
@@ -35,6 +35,8 @@ type Effects = Readonly<{
   /** What goes behind the foes and the hero, and what goes before them. */
   behind: Container
   front: Container
+  /** What knacks throw up is among it. */
+  sparks: Sparks
   /** `seen` is the corner of the part of the room that is seen. */
   step: (run: Run, seen: PointData) => void
   draw: (alpha: number) => void
@@ -165,6 +167,7 @@ export const createEffects = (
   return {
     behind: sparks.behind,
     front: sparks.front,
+    sparks,
     step(run, seen) {
       corner = seen
       for (const event of run.events) showEvent(event, tools, run)
