@@ -11,15 +11,15 @@ import { turns } from "@/src/draw/turns"
  */
 
 const LEAD = "#120e24"
-/** From the coin's middle to the amount, and from that to the house. */
+/** From the coin's middle to the amount. The house is below, and its amount too. */
 const AMOUNT_AT = 28
-const HOUSE_AT = 38
+const HOME_Y = 37
 /** The first few heirs are told what becomes of gold, once each. */
 const TOLD_TO = 3
 const TELLS = "You carry this. It is lost if you fall, until it is home."
 const TELLS_SECONDS = 7
 
-/** A house with a light in its window. 0, 0 is its middle. */
+/** A house with a light in its door. 0, 0 is its middle. */
 const drawHouse = (g: Graphics) => {
   g.poly([-15, 0, 0, -14, 15, 0, 11, 0, 11, 14, -11, 14, -11, 0])
     .fill("#8f86cf")
@@ -34,10 +34,11 @@ export const createPurseSign = () => {
   gold.anchor.set(0, 0.5)
   const house = new Graphics()
   drawHouse(house)
-  const kept = say("0", 23, 1, { size: 25, color: PALE })
+  const kept = say("0", AMOUNT_AT, 0, { size: 25, color: PALE })
   kept.anchor.set(0, 0.5)
   const home = new Container({ children: [house, kept] })
-  const tells = say(TELLS, -14, 40, { size: 25, color: "#fff4d6" })
+  home.y = HOME_Y
+  const tells = say(TELLS, 0, HOME_Y, { size: 25, color: "#fff4d6" })
   tells.anchor.set(0, 0.5)
   const record = createGoldRecord()
   const view = new Container({
@@ -64,7 +65,7 @@ export const createPurseSign = () => {
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       kept.text = String(legacy.gold)
-      home.x = AMOUNT_AT + gold.width + HOUSE_AT
+      tells.x = AMOUNT_AT + kept.width + 24
 
       const isDue =
         run.gone < TOLD_TO &&
@@ -76,6 +77,8 @@ export const createPurseSign = () => {
       const alpha = tells.alpha + (isTold ? 4 : -4) * seconds
       tells.alpha = Math.max(0, Math.min(1, alpha))
       record.draw(run, legacy, seconds)
+      // Its words go where the house is.
+      home.visible = !record.view.visible
       return hasChanged && !isNew
     },
   }

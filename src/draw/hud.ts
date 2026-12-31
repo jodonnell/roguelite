@@ -66,7 +66,7 @@ const ownBox = ({ stats, spell }: Run) => ({
   left: 0,
   right: LEFT + panesOf(stats.health) * HEALTH.width + 140,
   top: 0,
-  bottom: spell ? SIGN_Y + SIGN_REACH : TOP + 110,
+  bottom: spell ? SIGN_Y + SIGN_REACH : TOP + 126,
 })
 
 /** Red at the edges of the picture, and nothing in its middle. */
