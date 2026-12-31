@@ -18,6 +18,7 @@ const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
   all: "All sound",
   music: "Music",
+  sounds: "Sounds",
 }
 const LEFT = 760
 const KEYS_TOP = 446
