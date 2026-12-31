@@ -100,6 +100,19 @@ describe("the conductor", () => {
     expect(paces[2]).toBeLessThan(paces[1])
   })
 
+  it("lets those of the title wake up one after the other", () => {
+    const { playUntil } = newBand()
+    const awake = (bar: number) => {
+      const starts = beats.filter(({ part, beat }) => part === 1 && beat === 0)
+      const at = starts[bar]?.at
+      return beats.filter((one) => one.at === at).length
+    }
+    playUntil(() => awake(5) > 0 && midBar(), { piece: "daybreak", feeling: 1 })
+    expect(awake(0)).toBeLessThan(awake(2))
+    expect(awake(2)).toBeLessThan(awake(4))
+    expect(awake(4)).toBe(pieces.daybreak.parts.length)
+  })
+
   it("falls silent at once", () => {
     const { context, playUntil } = newBand()
     playUntil(midBar, castle)

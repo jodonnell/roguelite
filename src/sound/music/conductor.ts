@@ -45,6 +45,8 @@ export const createConductor = (
   /** The beats of this phrase that were played. */
   let place = 0
   let nextAt = 0
+  /** How many bars of the piece have begun. */
+  let bars = 0
   /** How long the beats of this bar last. */
   let pace = 0
   let ahead = AHEAD_SECONDS
@@ -90,7 +92,7 @@ export const createConductor = (
   }
 
   /** Between two bars: only here another piece begins, or others play along. */
-  const beginBar = ({ piece: name, feeling }: Score) => {
+  const beginBar = ({ piece: name, feeling: wanted }: Score) => {
     const isNew = name !== playing
     if (isNew) {
       if (playing) {
@@ -102,8 +104,11 @@ export const createConductor = (
       phrase = null
       lastRest = null
       place = BARS * BEATS
+      bars = 0
     }
-    const { pace: usual, hurries }: Piece = pieces[name]
+    const { pace: usual, hurries, dawns }: Piece = pieces[name]
+    const feeling = dawns ? wanted * Math.min(1, bars / dawns) : wanted
+    bars += 1
     pace = usual * (hurries?.(feeling) ?? 1)
     // The first note of a piece is to be heard.
     const seconds = isNew ? BEGIN_SECONDS : SWELL_SECONDS
