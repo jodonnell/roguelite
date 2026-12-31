@@ -2,11 +2,12 @@ import { boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { type Hero, startMove } from "@/src/sim/hero"
-import { scatterGold } from "@/src/sim/loot"
+import { scatterGold, spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf } from "@/src/sim/trinkets"
 import { stepThings, throwTrinket } from "@/src/sim/trinkets/fly"
+import { FINE } from "@/src/sim/trinkets/stamp"
 import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
 import type { Knack } from "./knack"
 
@@ -318,6 +319,7 @@ export const magpie: Knack<MagpieKnack> = {
     robbed: {},
     thrown: [],
     lying: [],
+    debts: {},
     returned: [],
     pull: null,
     lastThrow: { steps: 1000, x: 1, y: 0 },
@@ -387,6 +389,13 @@ export const magpie: Knack<MagpieKnack> = {
   strike(state, _, blow) {
     if (isWithoutTrick(state, blow.foe)) blow.isMighty = true
   },
+  hit(state, run, { foe }) {
+    const owed = state.debts[foe.id] ?? 0
+    if (owed === 0) return
+    state.debts[foe.id] = owed - 1
+    const { x, y } = middleOf(foe)
+    spillGold(run, FINE, x, y)
+  },
   hurt(state, run) {
     state.act = null
     if (state.collar.length === 0) return
@@ -398,6 +407,7 @@ export const magpie: Knack<MagpieKnack> = {
     state.robbed = {}
     state.thrown = []
     state.lying = []
+    state.debts = {}
     state.pull = null
     run.lure = null
   },

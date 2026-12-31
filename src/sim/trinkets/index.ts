@@ -6,6 +6,7 @@ import { bell } from "./bell"
 import { ink } from "./ink"
 import { ribbon } from "./ribbon"
 import { moon } from "./moon"
+import { stamp } from "./stamp"
 import type { Trinket } from "./trinket"
 
 /** All that can be stolen. */
@@ -16,7 +17,7 @@ export const trinkets = {
   ink,
   moon,
   ribbon,
-  stamp: brass,
+  stamp,
 } satisfies Record<string, Trinket>
 
 export type TrinketName = keyof typeof trinkets
