@@ -12,14 +12,17 @@ import {
   type Glass,
   GLASS_RESOLUTION,
   cutGlass,
+  type Cuts,
   sizeOf,
   type Painting,
   type Pieces,
 } from "./paintPart"
-import { createPartPainter } from "./partPainter"
+import PartWorker from "./partWorker?worker&inline"
+import { createThread } from "./thread"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { createSketch } from "./sketch"
+import { paintCuts } from "./window"
 
 type Textures = Readonly<{
   normal: Texture
@@ -31,12 +34,12 @@ type Textures = Readonly<{
 /** Where the pictures go, so that they are there before they are shown. */
 let renderer: Renderer | null = null
 
-let paint: ReturnType<typeof createPartPainter> | null = null
+let paint: ((cuts: Cuts) => Promise<Painting>) | null = null
 
 function* paintElsewhere(glass: Glass): Pieces<Painting> {
   const cuts = yield* cutGlass(glass)
   // Tests draw without other threads, and without glass.
-  paint ??= createPartPainter()
+  paint ??= createThread(() => new PartWorker(), paintCuts)
   let painting: Painting | null = null
   while (!painting) {
     yield paint(cuts).then((done) => {
@@ -45,6 +48,9 @@ function* paintElsewhere(glass: Glass): Pieces<Painting> {
   }
   return painting
 }
+
+/** So many pixels are large. */
+const LARGE = 200_000
 
 function* makeTextures(glass: Glass): Pieces<Textures> {
   const { width, height, left, top, ...pixels } = yield* paintElsewhere(glass)
@@ -65,9 +71,12 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
       alphaMode: "premultiplied-alpha",
       autoGenerateMipmaps: true,
     })
-    renderer?.texture.initSource(source)
+    const isFlash = resource === pixels.flash
+    // Large things hardly ever glare, and then they are sent soon enough.
+    const isSent = !isFlash || width * height < LARGE
+    if (isSent) renderer?.texture.initSource(source)
     textures.push(new Texture({ source, orig }))
-    yield
+    yield isSent ? "sent" : undefined
   }
   const [normal, flash] = textures
   return { normal, flash, left, top }
@@ -76,24 +85,29 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
 /** Every picture is painted once, however many times it is shown. */
 const preloader = createPreloader(makeTextures)
 
-/** Has pictures painted that will be needed later. */
-export const preloadGlass = (pictures: readonly Glass[]) => {
-  for (const glass of pictures) preloader.want(glass)
+/** Has pictures painted that will be needed later, or that are to be seen next. */
+export const preloadGlass = (pictures: readonly Glass[], isNext = false) => {
+  for (const glass of pictures) preloader.want(glass, isNext ? noop : undefined)
 }
+const noop = () => {}
 
 /** Calls back as soon as a picture is painted, for those who cut it up. */
 export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
 
-/** What this may take of a frame: more on a page, as little else goes on. */
-const WORK_MS = { page: 9, run: 4 }
+/**
+ * What this may take of a frame, and how many pictures of each kind it may send:
+ * more on a page, as little else goes on.
+ */
+const WORK = { page: { ms: 9, sent: Infinity }, run: { ms: 3, sent: 1 } }
 
 /** Goes on painting what is wanted. Called once in each frame. */
-export const paintAhead = (to: Renderer, during: keyof typeof WORK_MS) => {
+export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {
   renderer = to
   // Glows are soon made, and a warning needs them.
-  makeHalosAhead(to, WORK_MS[during] / 2)
-  preloader.work(WORK_MS[during])
+  const { ms, sent } = WORK[during]
+  makeHalosAhead(to, ms / 2, sent)
+  preloader.work(ms, sent)
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */

@@ -3,9 +3,9 @@ import { rooms } from "@/src/sim/rooms"
 import type { Comfort } from "@/src/session/comfort"
 import type { Piece } from "@/src/sim/furniture/piece"
 import type { Run } from "@/src/sim/state"
-import { piecesAround } from "./glass/castle"
+import { roomsAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
-import { onPainted } from "./glass/part"
+import { preloadGlass } from "./glass/part"
 import { createGlints } from "./furniture/glints"
 import { furnitureLooks } from "./furniture/index"
 import type { FurnitureFigure } from "./furniture/figure"
@@ -13,7 +13,7 @@ import type { FurnitureFigure } from "./furniture/figure"
 type FurnitureView = Readonly<{
   view: Container
   front: Container
-  /** Has painted what is near, also before the run begins. */
+  /** Has all painted that stands in the room of a run, and behind its doors. */
   prepare: (run: Run) => void
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
@@ -53,17 +53,14 @@ export const createFurnitureView = (
     glints.enter(shown)
     prepare(run)
   }
-  /** What stands here and behind the doors is painted before the hero gets there. */
+
   const prepare = (run: Run) => {
-    for (const { room } of piecesAround(run, 1)) {
+    for (const room of roomsAround(run, 1)) {
       const { furniture = {} } = rooms[run.castle.rooms[room].template] as {
         furniture?: Record<number, keyof typeof furnitureLooks>
       }
       for (const kind of Object.values(furniture)) {
-        // It goes before what is only somewhere in the castle.
-        for (const glass of furnitureLooks[kind].glasses) {
-          onPainted(glass, () => {})
-        }
+        preloadGlass(furnitureLooks[kind].glasses, room === run.at)
       }
     }
   }

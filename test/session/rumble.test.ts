@@ -24,7 +24,7 @@ const setup = (rumble = 1) => {
   const run = newRun()
   const step = (events: GameEvent[], isPaused = false) => {
     run.events = events
-    const screen: Screen = { name: "run", run, isPaused }
+    const screen: Screen = { name: "run", run, isPaused, bought: [] }
     made.step({ screen })
   }
   return { playEffect, step, letGo: () => (held = null) }

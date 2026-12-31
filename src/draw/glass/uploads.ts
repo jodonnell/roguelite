@@ -19,3 +19,7 @@ export const sendNext = (renderer: Renderer) => {
 
 /** Whether this frame has sent one, and so says little about how fast others are. */
 export const hasJustSent = () => isSending
+
+/** Whether nothing of these is still to be sent. */
+export const areSent = (sources: readonly TextureSource[]) =>
+  !sources.some((source) => waiting.includes(source))

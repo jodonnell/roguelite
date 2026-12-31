@@ -1,7 +1,7 @@
 import { Container } from "pixi.js"
 import { hasQuirk, type QuirkName, quirks } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
-import type { PointData } from "pixi.js"
+import type { Corner } from "../hud/clear"
 import type { Comfort } from "@/src/session/comfort"
 import type { Flashes } from "../flashes"
 import { createSparks } from "../sparks/sparks"
@@ -18,7 +18,7 @@ type QuirksView = Readonly<{
   prepare: (run: Run) => void
   step: (run: Run) => void
   /** `seen` is the corner of the part of the room that is seen. */
-  draw: (run: Run, alpha: number, spots: Spots, seen: PointData) => void
+  draw: (run: Run, alpha: number, spots: Spots, seen: Corner) => void
 }>
 
 const names = Object.keys(quirks) as QuirkName[]

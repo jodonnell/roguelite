@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
+import { bringOldFamily } from "./oldFamily"
 
 declare const game: Game
 declare const probe: {
@@ -11,8 +12,11 @@ declare const probe: {
  * None of these depends on how fast a computer is. If one is passed, find out why
  * with `npm run speed` before it is raised.
  */
-/** All that is loaded at the start, not packed. It was 0.93 MB. */
-const MOST_LOADED = 2e6
+/**
+ * All that is loaded at the start, not packed. It was 0.93 MB. With gear, folk and
+ * painted foes it is 2.1 MB, or 0.75 packed: all of it is glass and rules.
+ */
+const MOST_LOADED = 4e6
 /** What a frame draws in a room where nothing happens. It was 18. */
 const MOST_DRAWS = 60
 /** What such a frame sends to the graphics card. It was 0.1 MB. */
@@ -23,8 +27,10 @@ const MOST_TEXTURES = 450e6
 test("it stays small, and does little in a frame", async ({ page }) => {
   // Small, as the frames of a computer without a graphics card are slow.
   await page.setViewportSize({ width: 320, height: 180 })
-  test.setTimeout(60_000)
+  test.setTimeout(100_000)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
+  // The windows that teach the first heir draw more, and are there only once.
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   const loaded = await page.evaluate(() =>
@@ -49,11 +55,13 @@ test("it stays small, and does little in a frame", async ({ page }) => {
       (key) => Math.max(...probe.frames.slice(-30).map((frame) => frame[key])),
       what,
     )
-  await expect(async () => {
-    expect(await mostOf("sent")).toBeLessThan(MOST_SENT)
-    // What isn't painted yet is drawn as plain shapes, which takes many draws.
-    expect(await mostOf("draws")).toBeLessThan(MOST_DRAWS)
-  }).toPass({ timeout: 40_000 })
+  await expect
+    .poll(() => mostOf("sent"), { timeout: 40_000 })
+    .toBeLessThan(MOST_SENT)
+  // What isn't painted yet is drawn shape by shape.
+  await expect
+    .poll(() => mostOf("draws"), { timeout: 40_000 })
+    .toBeLessThan(MOST_DRAWS)
   const most = await page.evaluate(() => probe.mostTextureBytes)
   expect(most).toBeGreaterThan(0)
   expect(most).toBeLessThan(MOST_TEXTURES)

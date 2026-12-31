@@ -1,8 +1,12 @@
 import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
 import { CELL, SCREEN_COLUMNS } from "../src/sim/grid"
+import { bringOldFamily } from "./oldFamily"
 
 declare const game: Game
+
+/** As in `src/draw/view.ts`: then a run begins without its glass. */
+const LONGEST_WAIT_MS = 6000
 
 /** So many colors make up a wall of glass. Without it, it has one or two. */
 const LEAST_COLORS = 20
@@ -13,6 +17,7 @@ const startRun = async (page: Page) => {
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text())
   })
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await expect(async () => {
@@ -61,12 +66,17 @@ const colorsOfWall = async (page: Page) => {
 
 test("a run waits until its first room is painted", async ({ page }) => {
   await startRun(page)
-  const wasPainted = await page.waitForFunction(() => {
-    if (game.screen.name !== "run" || game.screen.run.step === 0) return null
-    const marks = performance.getEntriesByName("room painted")
-    return { isPainted: marks.length > 0 }
+  const began = await page.waitForFunction(() => {
+    if (game.screen.name !== "run") return null
+    performance.mark("run shown")
+    if (game.screen.run.step === 0) return null
+    const isPainted = performance.getEntriesByName("room painted").length > 0
+    const [shown] = performance.getEntriesByName("run shown")
+    return { isPainted, waited: performance.now() - shown.startTime }
   })
-  expect(await wasPainted.jsonValue()).toEqual({ isPainted: true })
+  const { isPainted, waited } = (await began.jsonValue())!
+  // A computer that is busy with much else may take longer than anybody waits.
+  expect(isPainted || waited > LONGEST_WAIT_MS * 0.8).toBe(true)
 })
 
 test("the room turns into glass once a worker has painted it", async ({
@@ -116,6 +126,7 @@ test("without WebGL, a page says how to turn it on", async ({ page }) => {
       },
     })
   })
+  await bringOldFamily(page, 5)
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await expect(page.locator("body")).toContainText("needs WebGL")

@@ -2,23 +2,28 @@ import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
 import { createPlate } from "./champions/plate"
-import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
 import { createFindsView } from "./finds"
+import { createFolkView } from "./folk"
 import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
 import { castleLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
+import { createAuraView } from "./gear/aura"
+import { createLyingView } from "./gear/lying"
+import { createGiftsView } from "./gifts"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
+import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
+import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
@@ -32,13 +37,13 @@ import { createSiegeView } from "./siege"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
 import { createStory } from "./story"
+import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
 
-/** A run begins after so many seconds, even if its first room can't be painted. */
-const MOST_WAIT = 6
-
 type View = Readonly<{
+  /** Called when there is a graphics card again, after it was taken away. */
+  restore: () => void
   /** Whether a run has to wait until its first room can be shown. */
   isWaiting: (screen: Screen) => boolean
   /** Called after each step of the game, to show what happened in it. */
@@ -47,7 +52,7 @@ type View = Readonly<{
   draw: (game: Game, alpha: number) => void
 }>
 
-/** A part of what is seen of the room. Some only stand there. */
+/** A part of what is as far away as the hero. Some only stand there. */
 type Layer = Readonly<{
   view: Container
   step?: (run: Run) => void
@@ -56,12 +61,15 @@ type Layer = Readonly<{
 
 const VEIL_FADE = 0.86
 
+/** If the first room takes longer than this, a run begins without its glass. */
+const LONGEST_WAIT_MS = 6000
+
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
-  const camera = createCamera()
   const room = createRoomView()
   const laundry = createLaundryView()
+  const lessons = createLessonsView(hands.device)
   const leaves = createLeavesView()
   const traps = createTrapsView()
   const furniture = createFurnitureView(hands.comfort)
@@ -69,28 +77,34 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const things = createThingsView()
   const roomName = createRoomName()
   const trade = createTradeView(hands)
+  const folk = createFolkView(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
+  const lying = createLyingView(hands)
+  const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes)
   const hero = createHeroView(effects.sparks)
+  const sweep = createSweepView(hero.view)
   const plate = createPlate()
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
+  const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
-  /** The corner of what is seen of the room now. */
-  let seen = { x: 0, y: 0 }
 
+  /** The corner of what is seen of the room now. */
+  let seen: Corner = { x: 0, y: 0, scale: 1 }
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
-    { view: room.view },
+    { view: room.middle },
+    lessons,
     laundry,
     { view: furniture.view, draw: furniture.draw },
     { view: traps.view, draw: traps.draw },
@@ -102,6 +116,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: hero.far },
     createLecternsView(),
     trade,
+    folk,
+    {
+      ...lying,
+      draw: (now, alpha) => lying.draw(now, alpha, seen),
+    },
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     { view: quirks.behind },
@@ -109,7 +128,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
+    { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
+    { view: aura.front },
+    sweep,
+    gifts,
     { view: finds.front },
     {
       view: quirks.before,
@@ -120,37 +143,52 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: traps.front },
     {
       view: effects.front,
-      step: (now) => effects.step(now, camera.at(1)),
+      step: (now) => effects.step(now, seen),
       draw: (_run, alpha) => effects.draw(alpha),
     },
+    { view: folk.words },
+    { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
-    children: [hud.view, plate.view, siege.banner, story.view],
+    children: [hud.view, plate.view, siege.banner, folk.slate, story.view],
   })
-  const run = new Container({ children: [world, veil, room.note, edge] })
+  /** The room, from the world outside to what is nearer than the hero. */
+  const scene = new Container({
+    children: [room.castle, room.back, world, room.front],
+  })
+  const run = new Container({ children: [scene, room.note, veil, edge] })
   root.addChild(run, screens.view)
 
-  /** The screen that was drawn last, and for how many seconds by now. */
-  let drawn: Screen["name"] | null = null
-  let drawnFor = 0
+  /** Since when a run waits for its first room, in milliseconds. */
+  let waitsSince: number | null = null
+  const isUnready = (screen: Screen) => {
+    const isNew = screen.name === "run" && screen.run.step === 0
+    if (!isNew || room.isReady(screen.run)) {
+      waitsSince = null
+      return false
+    }
+    waitsSince ??= performance.now()
+    return performance.now() - waitsSince < LONGEST_WAIT_MS
+  }
   const isWaiting = (screen: Screen) =>
-    screen.name === "run" &&
-    screen.run.step === 0 &&
-    !(drawn === "run" && drawnFor >= MOST_WAIT) &&
-    !room.isReady(screen.run)
+    screen.name === "run" && !screen.isPaused && isUnready(screen)
+  /** The page on which the room of the next run was last asked for. */
+  let preparedOn: Screen["name"] | null = null
 
   return {
     isWaiting,
+    restore: room.restore,
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
+      gifts.bring(now, screen.bought)
       if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
-      camera.step(now)
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [
+        lessons,
         furniture,
         { view: furniture.front },
         traps,
@@ -171,41 +209,51 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
       plate.step(now)
-      hud.step(now, camera.at(1))
+      hud.step(now, seen)
       story.step(now)
     },
     draw(game, alpha) {
       const { screen } = game
-      // The title's own window is what everybody waits for first.
-      if (screen.name !== drawn && screens.isPainted(screen)) {
-        drawn = screen.name
-        drawnFor = 0
-        const next = screen.name === "run" ? screen.run : game.foresee()
+      const isInRun = screen.name === "run" && !isWaiting(screen)
+      paintAhead(app.renderer, isInRun ? "run" : "page")
+      // After a long wait, it goes on from where it was.
+      const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
+      const isEnding = screen.name === "summary" && !screens.isCovering()
+      // The title's own window is what everybody waits for first, and the last
+      // room stays until the page that comes over it hides it.
+      const isNew = screen.name !== preparedOn
+      if (isNew && !isEnding && screens.isPainted(screen)) {
+        preparedOn = screen.name
+        const next = game.foresee()
         if (next) {
           room.prepare(next)
           furniture.prepare(next)
           quirks.prepare(next)
+          hud.prepare()
+          hero.prepare(next)
         }
       }
-      room.load()
       sendNext(app.renderer)
-      paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
-      // After a long wait, it goes on from where it was.
-      const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
-      drawnFor += seconds
-      const isEnding = screen.name === "summary" && !screens.isCovering()
+      room.load(app.renderer, isWaiting(screen))
       const stays = isWaiting(screen)
-      run.visible = (screen.name === "run" && !stays) || isEnding
+      run.visible = (screen.name === "run" && !isUnready(screen)) || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        // On whole pixels of the screen, or the glass would shimmer as it goes by.
         const pixels = root.scale.x * app.renderer.resolution
-        const whole = (value: number) => Math.round(value * pixels) / pixels
-        const at = camera.at(alpha)
-        seen = { x: whole(at.x), y: whole(at.y) }
-        const from = room.draw(screen.run, alpha, seen)
-        world.position.set(from.x + x, from.y + y)
-        world.scale.set(from.scale)
+        const camera = room.draw(screen.run, alpha, pixels)
+        seen = {
+          x: camera.x - STAGE_WIDTH / 2 / camera.scale,
+          y: camera.y - STAGE_HEIGHT / 2 / camera.scale,
+          scale: camera.scale,
+        }
+        const ending = room.ending(screen.run, alpha)
+        scene.position.set(ending.x + x, ending.y + y)
+        scene.scale.set(ending.scale)
+        world.scale.set(camera.scale)
+        world.position.set(
+          STAGE_WIDTH / 2 - camera.x * camera.scale,
+          STAGE_HEIGHT / 2 - camera.y * camera.scale,
+        )
         for (const { draw } of layers) draw?.(screen.run, alpha)
         hud.draw(game, seconds, seen)
         plate.draw()
@@ -213,7 +261,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         edge.visible = edge.alpha > 0
       }
       showCursor(
-        screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
+        screen.name !== "run" ||
+          screen.isPaused ||
+          !!screen.run.finds.offer ||
+          !!screen.run.folk.talk,
       )
       // The last page stays until there is something to see behind it.
       screens.draw(game, seconds, stays)

@@ -8,6 +8,7 @@ import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
+import { createPouch, createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
@@ -15,6 +16,8 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 type Hud = Readonly<{
   view: Container
+  /** Has painted what every run begins with. */
+  prepare: () => void
   /** `seen` is the corner of the part of the room that is seen. */
   step: (run: Run, seen: Corner) => void
   draw: (game: Game, seconds: number, seen: Corner) => void
@@ -42,6 +45,7 @@ const LEAD = "#120e24"
 /** The found spell is under the gold. */
 const SIGN_Y = TOP + 156
 const MAP_SCALE = 0.72
+const MAP_SWELLS_SECONDS = 1.6
 const COACH_BOX = {
   left: STAGE_WIDTH / 2 - 300,
   right: STAGE_WIDTH / 2 + 300,
@@ -125,6 +129,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
   const sign = createSpellSign()
+  const pouch = createPouch()
+  const worn = createSetsRow()
+  worn.view.position.set(LEFT + 474, TOP + 66)
   sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
   const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
   const shell = [
@@ -142,6 +149,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     }),
   })
   const clearMap = createClearing(map.view, 0.2)
+  const mapShown = new Container({ children: [map.view] })
   const coach = createCoach()
   const coaching = new Container({ children: [coach.view] })
   const clearCoach = createClearing(coaching, 0.2)
@@ -158,7 +166,18 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     alpha: 0,
   })
 
-  own.addChild(bar.view, amount, coin, gold, firefly, egg, gauge, sign.view)
+  own.addChild(
+    bar.view,
+    amount,
+    coin,
+    gold,
+    firefly,
+    egg,
+    gauge,
+    sign.view,
+    pouch.view,
+    worn.view,
+  )
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
@@ -167,12 +186,26 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   let lords: FoeName[] = []
   let jump = 0
   let time = 0
+  /** For how long the hero has had the map, if it was found in this run. */
+  let mapSeconds = Infinity
 
   const begin = (run: Run) => {
     drawnFor = run
     gold.text = String(run.gold)
     lord.alpha = 0
     lords = []
+    mapSeconds = Infinity
+  }
+
+  /** The map swells for a moment when it has just been found. */
+  const drawFoundMap = ({ hasMap }: Run, seconds: number) => {
+    mapSeconds = hasMap ? mapSeconds + seconds : 0
+    mapShown.visible = hasMap
+    const part = Math.min(1, mapSeconds / MAP_SWELLS_SECONDS)
+    const swell = Math.sin(part * Math.PI)
+    mapShown.pivot.x = STAGE_WIDTH
+    mapShown.position.set(STAGE_WIDTH - swell * 120, swell * 60)
+    mapShown.scale.set(1 + swell * 1.1)
   }
 
   /** Whoever has an egg left sees it beside the health. */
@@ -215,12 +248,15 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   }
 
   return {
+    prepare: bar.prepare,
     view: new Container({
-      children: [danger, own, map.view, found.view, lordly, coaching],
+      children: [danger, own, mapShown, found.view, lordly, coaching],
     }),
     step(run, seen) {
       coach.step(run)
       found.step(run, seen)
+      pouch.step(run)
+      worn.step(run)
     },
     draw(game, seconds, seen) {
       const { screen } = game
@@ -252,7 +288,10 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
       map.draw(run, seconds)
+      drawFoundMap(run, seconds)
       found.draw(run, seconds, seen)
+      pouch.draw()
+      worn.draw()
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
       clearCoach(run, COACH_BOX, seconds, seen)

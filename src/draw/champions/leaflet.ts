@@ -1,4 +1,5 @@
-import { DARK_GOLD, dress, gem, GOLD } from "./dress"
+import { line } from "../glass/brush"
+import { dress, gem, gilded, GOLD } from "./dress"
 
 const LILAC = "#d0a8ff"
 const VIOLET = "#7a4ad0"
@@ -6,10 +7,12 @@ const VIOLET = "#7a4ad0"
 /** The first page of all, with a painted letter, and a hat folded from another. */
 export const leaflet = dress("leaflet", {
   colors: {
-    "#ffe08a": "#fff2d0",
-    "#ffbe5a": LILAC,
-    "#e8783a": VIOLET,
-    "#8a4a30": "#4a2a8a",
+    "#f6d890": "#f4e6cc",
+    "#b0603e": "#8a5a9a",
+    "#e8a04a": LILAC,
+    "#ffe8a0": "#f0dcff",
+    "#8a3450": "#4a2a9a",
+    "#5a34a8": "#4a2a8a",
   },
   parts: {
     letter: {
@@ -18,11 +21,20 @@ export const leaflet = dress("leaflet", {
       glass: [
         {
           points: [-17, -18, 16, -19, 17, 17, -16, 18],
-          colors: [VIOLET, "#5a34b0"],
+          colors: [VIOLET],
           isSharp: true,
-          light: 1.05,
           outer: 3.4,
-          cut: (x, y) => (x + y < 0 ? 0 : 1),
+          painted: {
+            deep: "#2a1a7a",
+            high: "#b88aff",
+            round: 6,
+            strokes: [
+              line([-13, 12, -14, -6, -8, -15, 8, -16, 13, -12], 2, {
+                width: [2],
+                paint: "#ffd878",
+              }),
+            ],
+          },
         },
         {
           points: [
@@ -31,8 +43,9 @@ export const leaflet = dress("leaflet", {
           ],
           colors: [GOLD],
           isSharp: true,
-          light: 1.5,
+          light: 1.3,
           outer: 2,
+          painted: gilded(),
         },
       ],
     },
@@ -45,19 +58,26 @@ export const leaflet = dress("leaflet", {
       glass: [
         {
           points: [-30, 2, -20, -20, 2, -46, 24, -20, 34, 2],
-          colors: [GOLD, "#ffe890", DARK_GOLD],
+          colors: [GOLD],
           isSharp: true,
-          light: 1.35,
+          light: 1.1,
           outer: 5,
           cut: (x) => (x < 2 ? 0 : 1),
+          painted: gilded(),
         },
         {
           points: [-46, -22, -12, -8, 2, -14, 16, -8, 50, -22, 32, 7, -28, 7],
-          colors: ["#ffe07a", GOLD, DARK_GOLD],
+          colors: [GOLD],
           isSharp: true,
-          light: 1.25,
+          light: 1.15,
           outer: 5,
-          cut: (x) => (x < 2 ? 0 : 1),
+          painted: gilded([
+            line([-40, -14, -12, -1, 2, -6, 16, -1, 44, -14], 2.4, {
+              width: [2.4],
+              paint: "#9a4a3c",
+              strength: 0.7,
+            }),
+          ]),
         },
         gem(2, -22, 6, VIOLET),
       ],
@@ -71,7 +91,7 @@ export const leaflet = dress("leaflet", {
         page: { y: -4, tall: 0.12, wide: 0.05 },
         left: { turn: -0.1, wide: -0.08 },
         right: { turn: 0.1, wide: -0.06 },
-        eyes: { x: 0, y: -2 },
+        blot: { x: 0, y: -2 },
         mouth: { x: 0, y: 0 },
         hat: { y: -7, x: 0 },
       },
@@ -80,5 +100,6 @@ export const leaflet = dress("leaflet", {
     rest: { pose: { hat: { y: 12, turn: 0.3 } } },
   },
   fits: 0.74,
+  glow: { color: "#7a5ad8", floor: "#ffe0a0" },
   splinters: ["#fff2d0", LILAC, GOLD, VIOLET],
 })

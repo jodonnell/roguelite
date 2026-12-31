@@ -71,8 +71,9 @@ const startGame = async () => {
         screen.name !== "run" ||
         isPaused ||
         menu.page !== null ||
-        // The cards are chosen as on any page.
-        screen.run.finds.offer !== null
+        // The cards are chosen as on any page, and so is what is said to somebody.
+        screen.run.finds.offer !== null ||
+        screen.run.folk.talk !== null
       const pressed = buttonReader.read(isOnPage)
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
@@ -85,7 +86,12 @@ const startGame = async () => {
       sound.step(game, buttons)
     },
   })
-  stage.app.ticker.add(() => {
+  const { app } = stage
+  const context = app.canvas.getContext("webgl2")
+  app.ticker.add(() => {
+    // A frame may come before it is told below that the card is gone.
+    app.stage.visible = !context?.isContextLost()
+    if (!app.stage.visible) return
     loop.advance()
     view.draw(game, loop.alpha())
     growWords(comfort.words)
@@ -100,7 +106,6 @@ const startGame = async () => {
 
   // The graphics card may be taken away for a while, as when a laptop wakes up.
   // Nobody can see then, and what is made meanwhile would stay broken.
-  const { app } = stage
   app.canvas.addEventListener("webglcontextlost", () => {
     app.stop()
     loop.stop()
@@ -108,6 +113,7 @@ const startGame = async () => {
   app.canvas.addEventListener("webglcontextrestored", () => {
     // Pixi believes that some pictures are still there, and shows them black.
     app.renderer.resetState()
+    view.restore()
     app.start()
     loop.start()
   })
