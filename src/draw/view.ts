@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { edgeLight } from "./castle"
+import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
@@ -9,6 +10,7 @@ import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
+import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
@@ -34,6 +36,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
+  const conjured = createConjuredView()
+  const lecterns = createLecternsView()
   const hero = createHeroView()
   const effects = createEffects()
   const hud = createHud(hands)
@@ -49,7 +53,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       room.view,
       leaves.view,
       things.view,
+      lecterns.view,
       foes.view,
+      conjured.view,
       shots.view,
       hero.view,
       effects.view,
@@ -91,7 +97,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         world.scale.set(camera.scale)
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
+        lecterns.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
+        conjured.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)

@@ -93,7 +93,11 @@ export const rewardWithSpell = (run: Run) => {
 }
 
 /** The lectern that the hero stands before, if there is something on it. */
-const lecternNear = ({ hero, rooms: all, at }: Run): Lectern | undefined =>
+export const lecternNear = ({
+  hero,
+  rooms: all,
+  at,
+}: Run): Lectern | undefined =>
   hero.isGrounded
     ? all[at].lecterns.find(
         ({ held, x, y }) =>

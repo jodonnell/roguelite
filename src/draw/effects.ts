@@ -3,6 +3,7 @@ import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { foeGlasses } from "./foes/index"
+import { spellLooks } from "./spells"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
 import { FONT } from "./stage"
@@ -19,6 +20,8 @@ type Effects = Readonly<{
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
 }>
+
+type SpellEvent = Extract<GameEvent, { type: "spell" }>
 
 type Tag = { text: BitmapText; vy: number; age: number }
 
@@ -92,6 +95,58 @@ export const createEffects = (): Effects => {
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
   tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
+
+  const showSpell = ({ x, y, spell, deed, reach }: SpellEvent) => {
+    const at = { x, y }
+    const { colors } = spellLooks[spell]
+    switch (deed) {
+      case "found":
+        glow({ x, y: y - 70 }, 300, colors[0])
+        ring({ x, y: y - 70 }, 150, colors)
+        break
+      case "taken":
+        glow({ x, y: y - 90 }, 260, colors[0])
+        ring({ x, y: y - 90 }, 110, colors)
+        burst({ x, y: y - 90 }, { count: 14, colors, speed: 8, gravity: 0 })
+        break
+      case "ready":
+        ring(at, 84, colors)
+        glow(at, 150, colors[0])
+        break
+      case "cast":
+        ring(at, 100, colors)
+        glow(at, 200, colors[0])
+        burst(at, { count: 8, colors, speed: 8, size: 10, life: 22 })
+        break
+      case "failed":
+        burst(at, { count: 4, colors: DUST, vy: -3, speed: 3, size: 6 })
+        tag(x, y - 100, "fft!", "#cfd6ff", 28)
+        break
+      case "came":
+        if (spell === "encore") break
+        ring(at, 70, colors)
+        if (spell === "somebodysBathtub") {
+          dust({ x, y: y + 40 }, 12, 10)
+          tag(x, y - 110, "splosh!", "#b8f0ff", 30)
+          shakeBy(12)
+        }
+        break
+      case "worked":
+        ring(at, 120, colors)
+        glow(at, 170, colors[0])
+        shakeBy(6)
+        break
+      case "struck":
+        ring(at, Math.max(140, Math.min(reach, 430)), colors)
+        glow(at, 220, colors[0])
+        burst(at, { count: 18, colors, speed: 13, headStart: 2 })
+        shakeBy(spell === "candleEnd" ? 22 : 12)
+        break
+      case "ended":
+        burst(at, { count: 12, colors, speed: 7, size: 12 })
+        break
+    }
+  }
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -300,6 +355,9 @@ export const createEffects = (): Effects => {
           size: 14,
         })
         shakeBy(MOST_SHAKE)
+        break
+      case "spell":
+        showSpell(event)
         break
       case "room":
         shards.clear()

@@ -138,7 +138,9 @@ export const createFoesView = (): FoesView => {
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) viewOf(foe).hit(event.direction)
       }
-      for (const foe of foes) viewOf(foe).step(foe, run.freeze > 0)
+      for (const foe of foes) {
+        viewOf(foe).step(foe, run.freeze > 0 || foe.heldSteps > 0)
+      }
     },
     draw(run, alpha) {
       pendulums.draw(run, alpha)

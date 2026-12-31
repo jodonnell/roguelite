@@ -38,7 +38,10 @@ export const createHeroView = (): HeroFigure => {
       show(run).step(run)
     },
     draw(run, alpha) {
-      show(run).draw(run, alpha)
+      const { view: figure, draw } = show(run)
+      draw(run, alpha)
+      // As a paper dart, it is all there is of it.
+      figure.visible = !run.conjured.some(({ look }) => look === "dart")
       const { hero, step } = run
       const { x, y } = placeOf(hero, alpha)
       moth.visible = hero.moths > 0
