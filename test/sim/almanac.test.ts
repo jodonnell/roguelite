@@ -111,7 +111,8 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
 
   it("has all of it that is new", () => {
     const newFoes = (Object.keys(foes) as FoeName[]).filter(
-      (foe) => isNew("foe", foe) && !kindOf(foe).isBoss,
+      (foe) =>
+        isNew("foe", foe) && !kindOf(foe).isBoss && !kindOf(foe).byCandle,
     )
     const newRooms = (Object.keys(rooms) as RoomName[]).filter((room) => {
       // Those without a page of their own are too many.

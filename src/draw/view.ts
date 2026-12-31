@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
 import { createPlate } from "./champions/plate"
+import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
@@ -98,6 +99,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
+  const candles = createCandlesView(() => seen)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
@@ -134,11 +136,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
+    candles.back,
     { view: secrets.back },
     { view: quirks.behind },
     foes,
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
+    candles.over,
     shots,
     {
       ...secrets,
@@ -151,6 +155,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       view: worn.before,
       draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),
     },
+    candles.front,
     { view: aura.front },
     sweep,
     gifts,

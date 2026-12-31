@@ -88,6 +88,18 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       light: 1.6,
     },
   ],
+  /** A paper crown out of a cracker, as he would. */
+  cousin: ([a, b]) => [
+    {
+      points: [-24, 0, -28, -24, -15, -13, 0, -30, 15, -13, 28, -24, 24, 0],
+      colors: [a, b ?? a],
+      isSharp: true,
+      outer: 4,
+      light: 1.2,
+      cut: (x) => Math.floor((x + 28) / 14),
+    },
+    brim(b ?? a, 25),
+  ],
   /** A dandelion that hasn't lost its hair yet. */
   dandelord: ([white, , leaf, , gold]) => [
     {
@@ -208,6 +220,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: (x, y) => half(x) + (y < -13 ? 1 : 0),
     },
     disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
+  ],
+  /** What is left of a wish: a saucer with a small flame. */
+  glimmer: ([a, b]) => [
+    {
+      points: [0, -34, 9, -17, 5, -5, -5, -5, -9, -17],
+      colors: [a, b ?? a],
+      outer: 3,
+      light: 1.6,
+      cut: half,
+    },
+    brim(b ?? a, 22),
   ],
   /** The top of a pair of bellows, with its folds. */
   huffkin: ([a, b, c, d]) => [

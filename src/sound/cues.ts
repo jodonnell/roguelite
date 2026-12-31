@@ -102,6 +102,8 @@ export type Cue = Readonly<
     /** `level` counts all that was ever bought. This may be the last there is of it. */
     | { type: "bought"; level: number; isFull: boolean }
     | { type: "tooDear" }
+    /** A candle at the gate was lit, or put out. So many burn now. */
+    | { type: "candleLit"; count: number; isOut: boolean }
     /** A light flies to the family's window, and is there. */
     | (Voiced & { type: "lightLeft" })
     | { type: "lightCame"; hasWon: boolean }
@@ -427,7 +429,8 @@ const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
   Object.values(has).reduce((sum, tier) => sum + tier + 1, pegs)
 
 /** What the pages are like now, to see later what has changed. */
-const lookAt = (screen: Screen, { levels, gear }: Game["legacy"]) => ({
+const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
+  lit: lit.length,
   name: screen.name,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
@@ -477,6 +480,16 @@ export const createListener = (first: Game) => {
     if (now.chosen !== before.chosen) {
       const heir = typeof now.chosen === "number" ? now.chosen : null
       return [{ type: "chose", side, heir }]
+    }
+    if (now.lit !== before.lit) {
+      return [
+        {
+          type: "candleLit",
+          side,
+          count: now.lit,
+          isOut: now.lit < before.lit,
+        },
+      ]
     }
     if (now.bought > before.bought) {
       const isFull = (Object.keys(upgrades) as UpgradeName[]).some(

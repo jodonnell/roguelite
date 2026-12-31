@@ -14,7 +14,7 @@ import { createFoe, fitsAt, kindOf } from "./stepFoes"
  */
 
 const all = (Object.keys(foes) as FoeName[]).filter(
-  (name) => !kindOf(name).isBoss,
+  (name) => !kindOf(name).isBoss && !kindOf(name).byCandle,
 )
 
 /** Another foe where this one is, if there is room for that. */

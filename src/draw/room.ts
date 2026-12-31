@@ -29,6 +29,7 @@ import type { RoomFrame } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
 import { areSent, hasJustSent, sendSoon } from "./glass/uploads"
 import { createQuality } from "./glass/quality"
+import { wonLevelOf } from "./glass/reward"
 import type { RoomPlan } from "./glass/room"
 import { createFarSource, createScene } from "./glass/scene"
 import { createStore } from "./glass/store"
@@ -188,6 +189,8 @@ type Shown = Known & {
   /** How far the boss has come in, if this is its room. */
   entrance: "none" | "crack" | "down"
   level: number
+  /** The level that it rises to once the room is won. */
+  wonLevel: number
   /** How much of the glass is seen. */
   part: number
 }
@@ -507,6 +510,7 @@ export const createRoomView = (): RoomView => {
       isLost: false,
       entrance: "none",
       level: isClear ? 1 : FIGHT_LEVEL,
+      wonLevel: 1,
       part: 0,
     }
     burst.stop()
@@ -544,6 +548,8 @@ export const createRoomView = (): RoomView => {
       const alight = createAlight(frame, startColor)
       now.frame = frame
       now.alight = alight
+      now.wonLevel = wonLevelOf(frame)
+      if (now.isClear) now.level = now.wonLevel
       // What came alight before the hero was here is so at once.
       if (now.isClear) alight.settle(0, 0, Infinity)
       else {
@@ -594,7 +600,8 @@ export const createRoomView = (): RoomView => {
       const { x, y } = run.hero
       alight.quench(x, y, NIGHTFALL.steps)
     }
-    if (run.at === run.castle.boss) greetBoss(run, now, alight, window)
+    if (run.at === run.castle.boss || run.at === run.castle.lodger)
+      greetBoss(run, now, alight, window)
     if (now.isClear || color < 1) return
     now.isClear = true
     const { x, y } = fallen.at(-1) ?? run.hero
@@ -758,7 +765,9 @@ export const createRoomView = (): RoomView => {
       burst.step()
       alight.turn(burst.aside())
       if (alight.step()) shown.hasNewLight = true
-      if (shown.isClear) shown.level = Math.min(1, shown.level + LEVEL_SPEED)
+      if (shown.isClear) {
+        shown.level = Math.min(shown.wonLevel, shown.level + LEVEL_SPEED)
+      }
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
       const here = run.rooms[run.at]
       const isCalm = isRoomWon(here)
@@ -766,7 +775,7 @@ export const createRoomView = (): RoomView => {
       calm += ((isCalm ? 1 : FIGHT_CALM) - calm) * CALM_SPEED
       // In a still room all of the light breathes.
       const breath = 1 + Math.sin(time / 95) * 0.07 * calm
-      const won = (shown.level - FIGHT_LEVEL) / (1 - FIGHT_LEVEL)
+      const won = Math.min(1, (shown.level - FIGHT_LEVEL) / (1 - FIGHT_LEVEL))
       scene.setMood(
         time / 60,
         shown.level * breath,

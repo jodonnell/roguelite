@@ -1,3 +1,4 @@
+import { eyes } from "@/src/draw/foes/pieces"
 import { fan, strips } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { DARK, type FindLook, pane } from "./look"
@@ -32,18 +33,17 @@ export const quarrelsomeKettle: FindLook = {
       cut: strips(0, 26),
     }),
     pane(ellipse(-2, -54, 9, 9), "#ffd45a"),
-    pane([-40, 0, -8, 12, -12, 28, -30, 28, -42, 14], "#fff8e0", {
-      light: 1.4,
-      isSharp: true,
-      outer: 6,
-    }),
-    pane([38, 0, 8, 12, 12, 28, 28, 28, 40, 14], "#fff8e0", {
-      light: 1.4,
-      isSharp: true,
-      outer: 6,
-    }),
-    pane(ellipse(-20, 19, 5, 6), DARK, { light: 0.4, outer: 1 }),
-    pane(ellipse(20, 19, 5, 6), DARK, { light: 0.4, outer: 1 }),
+    ...eyes(
+      {
+        at: [
+          [-24, 14],
+          [24, 14],
+        ],
+        size: 14,
+        isHarmless: true,
+      },
+      "angry",
+    ),
     pane([-22, 54, -8, 44, 0, 50, 10, 44, 24, 54, 0, 58], DARK, {
       light: 0.4,
       outer: 3,

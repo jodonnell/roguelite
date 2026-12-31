@@ -237,7 +237,9 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
   }
   await expect
     .poll(() => page.evaluate(() => game.screen.name), { timeout: 30_000 })
-    .toBe("summary")
+    .toBe("ending")
+  // The first win tells the first part of the end of the story.
+  await pressUntil(page, "summary")
   await pressUntil(page, "heirs")
   expect(errors).toEqual([])
 })

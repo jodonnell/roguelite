@@ -12,6 +12,8 @@ import type { FolkLook } from "./figure"
 
 const QUILLS = ["#c07c3e"]
 const FUR = "#ffdcae"
+/** His glasses, in the light of the lamp that he reads by. */
+const AMBER = "#ffbe5c"
 const MIDDLE = { x: -10, y: -66 }
 
 /** Quills from one way round to the other, in degrees with 0 to the right. */
@@ -120,8 +122,8 @@ const head: Glass = [
     },
   ),
   // Glasses, without which he can't read what he wrote about you
-  brushed(ellipse(26, -91, 13.5, 13.5), "#e4f8ff", { light: 1.45, outer: 3.4 }),
-  brushed(ellipse(52, -89, 11, 12.5), "#e4f8ff", { light: 1.45, outer: 3.4 }),
+  brushed(ellipse(26, -91, 13.5, 13.5), AMBER, { light: 1.2, outer: 3.4 }),
+  brushed(ellipse(52, -89, 11, 12.5), AMBER, { light: 1.2, outer: 3.4 }),
   brushed(ellipse(84, -78, 8, 7), "#3c2440", { light: 0.6, outer: 2.4 }),
 ]
 const paw: Glass = [

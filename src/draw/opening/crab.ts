@@ -8,35 +8,35 @@ import { ellipse, limb } from "../glass/shapes"
 
 /** It has no house yet, and is looking for one. */
 
-const RED = ["#f05a3c", "#e04c38", "#ff6e4c"]
+const ORANGE = ["#f08a34", "#e07a3c", "#ff9c48"]
 
 const leg = cutGlass((cut) => {
   cut(limb([0, 0, 16, -8, 26, 14], [5, 5, 3]), {
-    colors: RED,
+    colors: ORANGE,
     light: 1.05,
     lead: 4,
   })
 })
 const claw = cutGlass((cut) => {
-  cut(limb([0, 0, 16, -14], [5, 6]), { colors: RED, light: 1.05, lead: 4 })
+  cut(limb([0, 0, 16, -14], [5, 6]), { colors: ORANGE, light: 1.05, lead: 4 })
   cut(
     [
       12, -12, 8, -34, 20, -48, 24, -34, 30, -32, 40, -44, 44, -26, 32, -8, 20,
       -4,
     ],
-    { colors: ["#ff7a54", "#f05a3c"], light: 1.15, isSoft: true, lead: 5 },
+    { colors: ["#ffb050", "#f08a34"], light: 1.15, isSoft: true, lead: 5 },
   )
 })
 const body = cutGlass((cut) => {
   for (const x of [-12, 12]) {
     cut(limb([x, -26, x * 1.25, -46], [4, 4]), {
-      colors: RED,
+      colors: ORANGE,
       light: 1.05,
       lead: 4,
     })
     cut(ellipse(x * 1.3, -52, 10, 11, 14), {
-      colors: ["#fff8e4"],
-      light: 1.4,
+      colors: ["#5ae8c0"],
+      light: 1.5,
       lead: 4,
     })
     cut(ellipse(x * 1.3, -51, 4, 5, 8), {
@@ -46,7 +46,7 @@ const body = cutGlass((cut) => {
     })
   }
   cut(ellipse(0, -14, 36, 24, 24), {
-    colors: RED,
+    colors: ORANGE,
     light: 1.1,
     cut: fan(0, -6, 9),
     lead: 6,

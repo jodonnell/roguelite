@@ -38,6 +38,14 @@ describe("the secrets of a castle", () => {
     }
   })
 
+  it("leave a lodger alone", () => {
+    for (const seed of SEEDS) {
+      const run = newRun({ seed, candles: ["lodger"] })
+      const taken = run.secrets.laid.map(({ room }) => room)
+      expect(taken).not.toContain(run.castle.lodger)
+    }
+  })
+
   it("are all there now and then", () => {
     const kinds = new Set(
       Array.from({ length: 150 }, (_, seed) => newRun({ seed })).flatMap(
