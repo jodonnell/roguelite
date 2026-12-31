@@ -1,4 +1,6 @@
 import type { Box } from "@/src/sim/body"
+import { isAtTrick } from "@/src/sim/champions/champion"
+import type { Run } from "@/src/sim/state"
 import {
   around,
   clamp,
@@ -35,6 +37,13 @@ const aimAt = ({ box }: Trap, y: number) =>
   clamp(y, box.top + HANGS.high, box.bottom - HANGS.high)
 
 /**
+ * Whether there is enough to look out for: a champion at its trick, or two foes at
+ * something together. It stands in the largest company of all, and lets them finish.
+ */
+const isBusy = ({ rooms, at }: Run) =>
+  rooms[at].foes.some((foe) => isAtTrick(foe) || foe.bond)
+
+/**
  * A quill that finds mistakes. It hangs in the margin at the height of the hero,
  * underlines him in red, and strikes the whole line out. Foes are mistakes too.
  */
@@ -52,7 +61,7 @@ export const proofreader: TrapKind = {
         const y = aimAt(trap, hero.y - hero.height / 2)
         trap.goal += clamp(y - trap.goal, -FOLLOWS, FOLLOWS)
         // It reads only what is on its page.
-        if (moodSteps >= IDLE_STEPS && isInside(run, box)) {
+        if (moodSteps >= IDLE_STEPS && isInside(run, box) && !isBusy(run)) {
           turnTo(trap, run, "windup", 0, placeOf(trap))
         }
         break

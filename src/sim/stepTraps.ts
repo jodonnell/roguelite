@@ -1,7 +1,10 @@
+import { isAtTrick } from "./champions/champion"
 import { type Box, boxOf, type Direction, overlaps } from "./body"
+import { type Foe, setMood } from "./foes/foe"
 import type { Cell } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Room, Run } from "./state"
+import { kindOf } from "./stepFoes"
 import { type TrapName, traps } from "./traps"
 import {
   boxOfPlan,
@@ -15,6 +18,10 @@ import {
 /** A trove is taken, and for so long the castle is beside itself. */
 const DARE_STEPS = 900
 const BLOW_FREEZE = 3
+/** For so long a foe that is thrown up does nothing. */
+const TOSSED_STEPS = 18
+/** What is this heavy is hurt, but stays where it is. */
+const STEADY_WEIGHT = 5
 /** Handles have numbers below those of foes and jars, so many for each trap. */
 const MOST_HANDLES = 8
 
@@ -80,6 +87,19 @@ const isAwake = (trap: Trap, run: Run): boolean => {
   return false
 }
 
+/**
+ * Throws a foe up, which gives up whatever it was at, and its turn with it: two that
+ * were at something together part. A champion at its trick stands
+ * fast, and so does what is heavy.
+ */
+const toss = (foe: Foe, speed: number) => {
+  if (isAtTrick(foe) || kindOf(foe.kind).weight >= STEADY_WEIGHT) return
+  foe.vy = -speed
+  foe.stunSteps = Math.max(foe.stunSteps, TOSSED_STEPS)
+  foe.waited = 0
+  if (foe.mood !== "idle") setMood(foe, "idle")
+}
+
 const harm = (trap: Trap, run: Run) => {
   const kind = trapKind(trap.kind)
   const { again, tosses } = kind
@@ -98,7 +118,7 @@ const harm = (trap: Trap, run: Run) => {
     if (!box) continue
     trap.struck.push(foe.id)
     hurtFoe(run, foe, kind.foeDamage, foe.x < middleOf(box) ? -1 : 1)
-    if (tosses) foe.vy = -tosses
+    if (tosses) toss(foe, tosses)
   }
 }
 
