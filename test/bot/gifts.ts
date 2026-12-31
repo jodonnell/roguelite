@@ -1,3 +1,4 @@
+import { wayHomeIn } from "@/src/sim/homeward"
 import type { Offer } from "@/src/sim/finds/find"
 import { BUNDLE_FALLS, hasSoldOut, priceOf } from "@/src/sim/finds/offers"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -6,7 +7,7 @@ import type { Run } from "@/src/sim/state"
 
 /*
  * All that a castle has to give: weapons, spells, bundles, and what Auntie Drizzle
- * sells. The bot goes to each once, and takes it or not without knowing what is good.
+ * sells. A way home is one too, once it has had enough. The bot goes to each once, and takes it or not without knowing what is good.
  */
 
 type Gift = Readonly<{ x: number; y: number }>
@@ -30,7 +31,11 @@ export type Gifts = Readonly<{
   choose: (offer: Offer) => Input
 }>
 
-export const createGifts = (run: Run, keeper: Keeper): Gifts => {
+export const createGifts = (
+  run: Run,
+  keeper: Keeper,
+  hasEnough: () => boolean,
+): Gifts => {
   /** What it has settled already, one way or the other, and what it wants. */
   const wanted = new Map<object, boolean>()
   const chosen = new Map<Offer, number>()
@@ -49,6 +54,7 @@ export const createGifts = (run: Run, keeper: Keeper): Gifts => {
     const { finds, at, spell } = run
     const { stands, lecterns } = run.rooms[at]
     const { seller, bundles } = finds
+    const home = hasEnough() ? wayHomeIn(run) : undefined
     const isSelling =
       seller?.room === at && seller.openSteps > 0 && !hasSoldOut(seller)
     return [
@@ -63,6 +69,7 @@ export const createGifts = (run: Run, keeper: Keeper): Gifts => {
       ...(isSelling && run.gold >= priceOf(run) && wants(seller, TAKES.seller)
         ? [seller]
         : []),
+      ...(home && wants(home, 100) ? [home] : []),
     ]
   }
 

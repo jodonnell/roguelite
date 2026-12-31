@@ -102,7 +102,9 @@ type Result = Readonly<{
   quirk: QuirkName
   ending: "won" | "home" | "fallen" | "lost"
   steps: number
+  /** What it had on it at the end, and what of that came home. */
   gold: number
+  brought?: number
   /** For how long it fought before the boss, and in how many halls. */
   foughtSteps: number
   fights: number
@@ -208,6 +210,9 @@ export type Setting = Readonly<{
   /** The part that it sets out in, and the last. Without it, it is the whole castle. */
   part?: number
   last?: number
+  /** How much gold the family lacks for what it wants next, and when it goes home. */
+  lacks?: number
+  greed?: Greed
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
@@ -254,10 +259,20 @@ const startWith = ({
   })
 }
 
+/** When a bot goes home: never, once it is worth it and is getting risky, or at once. */
+export type Greed = "greedy" | "sensible" | "timid"
+const HURT_ENOUGH = 0.5
+const RISKY: Readonly<Record<Greed, number>> = {
+  greedy: 0,
+  sensible: HURT_ENOUGH,
+  timid: 2,
+}
+
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
+  const { lacks = Infinity, greed = "sensible" } = setting
   let run = startWith(setting)
   const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
@@ -276,7 +291,14 @@ export const playRun = (setting: Setting) => {
     const { began, gold } = run
     const healthAtStart = partOfHealth(run)
     const bossHealth = healthOfBosses(run)
-    const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)
+    const bot = createBot(
+      run,
+      LEVELS[level],
+      keeper,
+      setting.hasLures,
+      undefined,
+      () => run.gold >= lacks && partOfHealth(run) < RISKY[greed],
+    )
     const here = new Map<number, Visit>()
     const fought = new Set<number>()
     let health = run.hero.health
@@ -574,6 +596,13 @@ export const outfitFor = (gold: number, seed: number): Levels => {
   return legacy.levels
 }
 
+/** What the family lacks for the cheapest thing that it could buy. */
+const lackOf = (legacy: Legacy) => {
+  const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
+  const least = Math.min(...costs.map((cost) => cost ?? Infinity))
+  return Math.max(0, least - legacy.gold)
+}
+
 /**
  * Heir after heir, with as many candles as the family may light, until it has won
  * with all ten. Tells how many burnt for each heir, and how that went.
@@ -595,6 +624,7 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
       candles,
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
+      lacks: lackOf(legacy),
     })
     endRun(legacy, run)
     comeHome(legacy)
@@ -640,13 +670,14 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       renown: renownOf(legacy),
       gone,
       left: leftOf(legacy),
+      lacks: lackOf(legacy),
     })
     endRun(legacy, run)
     comeHome(legacy)
     chronicle(legacy, run.deeds.done)
     const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
     heirs.push({
-      gold: run.gold,
+      gold: legacy.family[legacy.family.length - 1].gold,
       steps: result.steps,
       hasWon: run.ending === "won",
       lit: candles.length,
@@ -665,6 +696,7 @@ export const playLegacy = (
   most: number,
   boss?: RoomName,
   isPlain = false,
+  greed?: Greed,
 ) => {
   const legacy = createLegacy(seed)
   const results: Result[] = []
@@ -688,10 +720,13 @@ export const playLegacy = (
       known: gone > 0 ? legacy.folk : undefined,
       boss,
       color: startColorOf(legacy),
+      lacks: lackOf(legacy),
+      greed,
     })
     endRun(legacy, run)
     if (!isPlain) comeHome(legacy)
-    results.push({ ...result, made })
+    const { gold: brought } = legacy.family[legacy.family.length - 1]
+    results.push({ ...result, made, brought })
   }
   return results
 }

@@ -31,6 +31,8 @@
  * that boss, and `bosses` and `matches` are only about that one.
  * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
+ * With `greedy` or `timid` after `legacies`, nobody goes home, or each as soon as it has
+ * enough for an upgrade. Without, they go once they have, and half of their health is gone.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -361,6 +363,7 @@ if (isWanted("legacies")) {
       level,
       most: MOST_HEIRS,
       boss,
+      greed: ["greedy", "timid"].find((one) => process.argv.includes(one)),
     }))
     const legacies = await playAll(jobs)
     const wins = legacies.map((heirs) =>
@@ -381,6 +384,9 @@ if (isWanted("legacies")) {
               (l) => l[heir - 1].upgrades > (l[heir - 2]?.upgrades ?? 0),
             ),
           ),
+          "came home": percent(part(list, ({ ending }) => ending === "home")),
+          "brought some": percent(part(list, ({ brought }) => brought > 0)),
+          brought: round(mean(list.map(({ brought }) => brought))),
           ...summary(list),
         })),
     )

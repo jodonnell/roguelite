@@ -11,6 +11,7 @@ import {
   canDash,
 } from "@/src/sim/hero"
 import { castsIn } from "@/src/sim/conjure"
+import { waysHomeOf } from "@/src/sim/homeward"
 import { allFurniture } from "@/src/sim/furniture"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
@@ -299,6 +300,8 @@ export const createBot = (
   hasLures = false,
   /** What else it goes for once there is peace. */
   wants: () => readonly Want[] = () => [],
+  /** Whether it has had enough, and looks for a way home. */
+  hasEnough: () => boolean = () => false,
 ): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
@@ -324,7 +327,7 @@ export const createBot = (
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
   const straying = createStraying(run, keeper)
-  const gifts = createGifts(run, keeper)
+  const gifts = createGifts(run, keeper, hasEnough)
   const drumming = createDrumming(run)
 
   const roomNow = () => run.rooms[run.at]
@@ -393,8 +396,13 @@ export const createBot = (
   }
 
   /** The door on the way to the nearest room that it hasn't been in. */
-  const isWanted = (room: number) =>
-    level.isHurried ? room === run.castle.boss : !run.rooms[room].isVisited
+  const isWanted = (room: number) => {
+    const { isVisited } = run.rooms[room]
+    if (level.isHurried) return room === run.castle.boss
+    if (!hasEnough()) return !isVisited
+    const isKnown = waysHomeOf(run).some((way) => way.room === room)
+    return isVisited ? isKnown && room !== run.at : room !== run.castle.boss
+  }
   const sideOnwards = (): number | null => {
     // The lord has fallen, and it goes on as soon as it can.
     if (run.way) return run.way.isOpen && isBossRoom() ? run.way.door : null
@@ -1104,6 +1112,7 @@ export const createBot = (
         onwards = null
       }
       const { hero, step } = run
+      if (run.homeward.ride) return NO_INPUT
       if (run.finds.offer) return gifts.choose(run.finds.offer)
       path.set(step, { x: hero.x, y: hero.y })
       if (run.freeze > 0) return hero.held
