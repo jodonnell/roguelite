@@ -39,8 +39,8 @@ const sharedBy = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
 
-const ASIDE = [0, 1, -1, 2, -2, 3, -3]
-const UP = [0, 1, 2, 3, 4, -1]
+const ASIDE = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]
+const UP = [0, 1, 2, 3, 4, 5, 6, -1]
 /** How much worse it is to cover something than to be further away. */
 const COVERING = 40
 

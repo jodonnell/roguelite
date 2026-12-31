@@ -1,14 +1,10 @@
 import { Application, Assets, Container, Graphics } from "pixi.js"
-import letterUrl from "@/assets/fonts/Grenze-SemiBold.woff2"
-import fontUrl from "@/assets/fonts/OpenSans-Medium.ttf"
+import fontUrl from "@/assets/fonts/Grenze-SemiBold.woff2"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
 
-/** The size that everything is drawn for. The window shows it larger or smaller. */
-export const STAGE_WIDTH = 1920
-export const STAGE_HEIGHT = 1080
+export { STAGE_HEIGHT, STAGE_WIDTH }
 
-export const FONT = "OpenSans Medium"
-/** For what bursts out of a fight, such as numbers. */
-export const LETTERS = "Grenze"
+export const FONT = "Grenze"
 
 export type Stage = Readonly<{
   app: Application
@@ -19,7 +15,8 @@ export type Stage = Readonly<{
 export const createStage = async (): Promise<Stage> => {
   const app = new Application()
   await app.init({
-    background: "#14121c",
+    preference: "webgl",
+    background: "#120e24",
     resizeTo: window,
     antialias: true,
     resolution: window.devicePixelRatio,
@@ -28,7 +25,6 @@ export const createStage = async (): Promise<Stage> => {
   document.body.appendChild(app.canvas)
   // Named here, as the name of the built file has a hash in it.
   await Assets.load({ src: fontUrl, data: { family: FONT } })
-  await Assets.load({ src: letterUrl, data: { family: LETTERS } })
 
   const root = new Container()
   const edge = new Graphics()

@@ -15,7 +15,7 @@ import { createNumbers } from "./sparks/numbers"
 import { mustBeSeen } from "./sparks/place"
 import { createSparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
-import { LETTERS, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
+import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { propGlass } from "./things/props"
 
 /*
@@ -42,7 +42,7 @@ const MOST_SHAKE = 34
 /** The finale goes on bursting for so long after the last blow. */
 const FINALE_STEPS = 54
 /** Coins fly to where the gold is counted. */
-const PURSE = { x: 52, y: 128 }
+const PURSE = { x: 50, y: 102 }
 /** A door shuts when the hero can be seen again. */
 const SHUT_AFTER = 22
 /** A room that is won shows its doors after the last blow was seen. */
@@ -63,9 +63,11 @@ const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
 }
 
 const SHOT_COLORS = {
+  bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   wave: GOLD,
 }
@@ -78,12 +80,12 @@ const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 export const createEffects = (
   comfort: Pick<Comfort, "shake" | "flashes">,
 ): Effects => {
-  const sparks = createSparks(LETTERS, () => comfort.flashes)
+  const sparks = createSparks(FONT, () => comfort.flashes)
   const { burst, crack, ring, glow, beams, dust, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
-  const numbers = createNumbers(LETTERS)
+  const numbers = createNumbers(FONT)
   const { say } = numbers
   sparks.front.addChild(numbers.view)
   let shaking = 0
@@ -514,6 +516,22 @@ export const createEffects = (
           size: 32,
         })
         shakeBy(26)
+        break
+      case "crack":
+        // A piece of its house comes off.
+        ring(event, 330, GOLD, 26)
+        glow(event, 300, "#ffd45a", 22)
+        burst(event, {
+          count: 24,
+          colors: ["#d9923a", "#ffcf4a", "#e8a848", "#2fb0a0"],
+          vy: -7,
+          speed: 17,
+          size: 46,
+          spread: 60,
+          life: 46,
+          inFront: 8,
+        })
+        shakeBy(MOST_SHAKE)
         break
       case "room": {
         sparks.clear()
