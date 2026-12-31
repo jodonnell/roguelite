@@ -9,7 +9,8 @@ import { boxOfFlower, type Flower, isOutside, type Place } from "./flower"
 
 /*
  * The lights that the witch throws from her lantern. A small one is split by a
- * flower, and a large one grows there. Neither gets across a screen by itself.
+ * flower, and a large one grows there. Neither gets across a screen by itself, and
+ * both fade on their way, until a flower lights them anew.
  */
 
 export type Bolt = {
@@ -27,8 +28,9 @@ export type Bolt = {
   isFull: boolean
   /** It has come out of a flower that has split it. */
   isSplit: boolean
-  /** For how many more steps it flies. */
+  /** For how many more steps it flies, and for how many it was lit. */
   left: number
+  lit: number
   /** What it brings a found spell once it hits, as it was to throw it. */
   effort: number
   /** To how many more foes it turns after the next. */
@@ -46,6 +48,13 @@ const LOOKS = {
   full: { size: 74, speed: 18, far: 7.5 },
 }
 type Kind = (typeof LOOKS)["small"]
+
+/**
+ * What a light takes just as it is lit, and as it goes out, as a part of its damage.
+ * So it pays to go near, or to have a flower there that lights it anew.
+ */
+const BRIGHT = 1.35
+const FAINT = 0.35
 
 const PUSH = 1.5
 /** A small one is felt less than a blow, as there are many. */
@@ -84,6 +93,7 @@ export const createBolt = ({
   ...rest
 }: NewBolt): Bolt => {
   const kind = kindOf(isFull)
+  const lit = stepsFor(kind, reach)
   return {
     ...rest,
     x,
@@ -95,7 +105,8 @@ export const createBolt = ({
     size: kind.size,
     isFull,
     isSplit: false,
-    left: stepsFor(kind, reach),
+    left: lit,
+    lit,
     struck: [],
     fed: [],
   }
@@ -112,6 +123,14 @@ export const flyBolt = (bolt: Bolt, grid: Grid): boolean => {
     bolt.left > 0 && !isOutside(grid, bolt) && !isStoneAt(grid, bolt.x, bolt.y)
   )
 }
+
+/** How bright it still is: 1 as it is lit, and 0 as it goes out. */
+export const glowOf = ({ left, lit }: Bolt): number =>
+  Math.max(0, Math.min(1, left / lit))
+
+/** What it takes from whoever it hits now. */
+export const powerOfBolt = (bolt: Bolt): number =>
+  bolt.damage * (FAINT + (BRIGHT - FAINT) * glowOf(bolt))
 
 /** All that it goes over in this step. */
 export const boxOfBolt = ({ x, y, wasX, wasY, size }: Bolt): Box => ({
@@ -137,10 +156,11 @@ export const feed = (
   if (!flower) return null
   const fed = [...bolt.fed, flower.id]
   const left = stepsFor(kindOf(bolt.isFull), reach)
+  const lit = left
   if (bolt.isFull || bolt.isSplit) {
     const size = bolt.size * GROWS
     const damage = bolt.damage * DAMAGE_GROWS
-    const grown = { ...bolt, fed, left, size, damage }
+    const grown = { ...bolt, fed, left, lit, size, damage }
     return { bolts: [grown], flower, isSplit: false }
   }
   const bolts = [0, APART, -APART].map((by) => {
@@ -148,7 +168,7 @@ export const feed = (
     const damage = bolt.damage * SPLIT_PART
     const struck = [...bolt.struck]
     const effort = bolt.effort / 3
-    const part = { ...bolt, vx, vy, damage, effort, struck, fed, left }
+    const part = { ...bolt, vx, vy, damage, effort, struck, fed, left, lit }
     return { ...part, isSplit: true }
   })
   return { bolts, flower, isSplit: true }
@@ -167,7 +187,8 @@ const goOn = (run: Run, bolt: Bolt, reach: number): boolean => {
   const kind = kindOf(bolt.isFull)
   bolt.vx = (next.x / next.far) * kind.speed
   bolt.vy = (next.y / next.far) * kind.speed
-  bolt.left = stepsFor(kind, reach)
+  bolt.lit = stepsFor(kind, reach)
+  bolt.left = bolt.lit
   bolt.helpings -= 1
   bolt.damage *= run.stats.helpingGrows
   return true
@@ -182,7 +203,7 @@ const strike = (run: Run, bolt: Bolt, reach: number, blaze: Blaze): boolean => {
   const direction: Direction = (bolt.vx || run.hero.facing) < 0 ? -1 : 1
   // A flower has made it burn.
   blaze.isBlazing = bolt.isFull && bolt.fed.length > 0
-  const hasHit = hitIn(run, box, () => bolt.damage, {
+  const hasHit = hitIn(run, box, () => powerOfBolt(bolt), {
     kind: "shot",
     struck: bolt.struck,
     wayTo: () => direction,
