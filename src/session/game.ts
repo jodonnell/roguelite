@@ -172,6 +172,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
     },
     choose(what) {
+      if (!isSettled()) return
       if (typeof what === "number") {
         if (screen.name === "heirs" && what in screen.heirs) {
           screen.chosen = what

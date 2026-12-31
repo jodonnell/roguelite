@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createMouse } from "@/src/session/mouse"
 import { createHeirsPage } from "./pages/heirs"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
@@ -44,6 +45,27 @@ export const createScreens = (hands: Hands): Screens => {
   let current: PageName | null = null
   let isCovering = true
 
+  const mouse = createMouse()
+  let isSettled = false
+  /** A page hears the mouse only while it is meant. One that goes never does. */
+  const listen = () => {
+    for (const [name, { view }] of Object.entries(pages)) {
+      view.interactiveChildren =
+        name === current && isSettled && mouse.isAwake()
+    }
+  }
+  // Heard before Pixi hears it, so that the page is awake by then.
+  for (const type of ["pointermove", "pointerdown"] as const) {
+    window.addEventListener(
+      type,
+      ({ clientX, clientY }) => {
+        mouse.moveTo(clientX, clientY)
+        listen()
+      },
+      { capture: true },
+    )
+  }
+
   for (const page of new Set(Object.values(pages))) {
     page.view.visible = false
     view.addChild(page.view)
@@ -61,11 +83,15 @@ export const createScreens = (hands: Hands): Screens => {
       if (next && next !== current) {
         const page = pages[next]
         page.enter(game)
+        // The first page is there from the start, so nothing got under the mouse.
+        if (current || game.screen.name !== "title") mouse.sleep()
         // The one that comes lies over the one that goes.
         view.addChild(page.view)
         shown.set(page, shown.get(page) ?? 0)
       }
       current = next
+      ;({ isSettled } = game)
+      listen()
       const top = next && pages[next]
       isCovering = false
       for (const [page, before] of shown) {
@@ -73,8 +99,6 @@ export const createScreens = (hands: Hands): Screens => {
         const part = before + (way * seconds) / TURN_SECONDS
         const now = Math.max(0, Math.min(1, part))
         page.view.visible = now > 0
-        // A page that goes hears no more clicks.
-        page.view.interactiveChildren = page === top
         if (now === 0 && page !== top) shown.delete(page)
         else shown.set(page, now)
         if (now >= 1 && page !== pages.pause) isCovering = true

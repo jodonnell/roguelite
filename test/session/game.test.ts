@@ -109,6 +109,16 @@ describe("the way through the game", () => {
     expect(game.screen).toMatchObject({ chosen: "whetstone" })
   })
 
+  it("lets a mouse choose nothing on a page that has just come", () => {
+    const game = newGame()
+    game.choose(2)
+    expect(game.screen).toMatchObject({ name: "heirs", chosen: 0 })
+    press(game, "confirm")
+    // The second click of a double click, where an upgrade lies now
+    game.choose("whetstone")
+    expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
+  })
+
   it("brings the light to the family's window before the page turns", () => {
     const game = newGame()
     toRun(game)
