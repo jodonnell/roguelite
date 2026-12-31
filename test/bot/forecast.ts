@@ -49,18 +49,25 @@ export const forecast = (
   { sight, steps, path, overlooked }: Options,
 ): Forecast => {
   const hero: Hero = { ...run.hero, safeSteps: 1e9 }
+  // Foes hit each other too. One that would fall leaves nothing in the real room.
+  const { fallen, loot, ...here } = run.rooms[run.at]
   const room: Room = {
-    ...run.rooms[run.at],
+    ...here,
     foes: sight.foes.map(copyFoe),
+    fallen: [...fallen],
+    loot: loot.map((one) => ({ ...one })),
   }
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {
     ...run,
+    finds: structuredClone(run.finds),
+    odd: structuredClone(run.odd),
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,
-    shots: sight.shots.map((shot) => ({ ...shot })),
+    // It is only thought of, and so is whom it strikes.
+    shots: sight.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
     events: [],
   }
   const still = room.foes.filter(({ id }) => overlooked.has(id))
