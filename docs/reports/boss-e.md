@@ -39,22 +39,23 @@ fills the hall with blows that hit the masher. It wasn't the easiest: every blow
 
 His attacks: the stamp (leave the outline), the cross (step out of it), the blots (stand between), the rule (jump it). A word
 that catches him makes him rock for 48 steps, longer in the middle of an attack. Then he is wary for a while, and talking on
-only makes that longer. With each turned page the castle lets a honey cake fall.
+only makes that longer. With each page
+that is turned within 22 seconds the castle lets a honey cake fall.
 
 ## What was measured
 
 `npm run balance bosses recordHall`, 40 fights in each row, so 15% more or less can be chance.
 
-| who plays | gold spent | tollcrab | pair | Eiderdowager | Stenotaph | seconds of a won fight with him |
-| --------- | ---------- | -------- | ---- | ------------ | --------- | ------------------------------- |
-| decent    | 0          | 23%      | 55%  | 63%          | 55%       | 68                              |
-| decent    | 700        | 43%      | 68%  | 63%          | 60%       | 63                              |
-| decent    | 2500       | 63%      | 80%  | 80%          | 70%       | 60                              |
-| decent    | 8000       | 88%      | 98%  | 98%          | 85%       | 50                              |
-| mashing   | 0          | 0%       | 0%   | 0%           | 3%        | 130                             |
-| mashing   | 700        | 0%       | 0%   | 0%           | 8%        | 102                             |
-| mashing   | 2500       | 5%       | 3%   | 5%           | 18%       | 92                              |
-| mashing   | 8000       | 25%      | 20%  | 33%          | 25%       | 93                              |
+| who plays | gold spent | tollcrab | pair | Eiderdowager | Hundredwight | Stenotaph | seconds of a won fight with him |
+| --------- | ---------- | -------- | ---- | ------------ | ------------ | --------- | ------------------------------- |
+| decent    | 0          | 20%      | 60%  | 48%          | 53%          | 43%       | 66                              |
+| decent    | 700        | 45%      | 73%  | 65%          | 70%          | 50%       | 60                              |
+| decent    | 2500       | 63%      | 83%  | 83%          | 88%          | 63%       | 61                              |
+| decent    | 8000       | 88%      | 98%  | 93%          | 85%          | 88%       | 52                              |
+| mashing   | 0          | 0%       | 0%   | 0%           | 0%           | 0%        | -                               |
+| mashing   | 700        | 0%       | 0%   | 0%           | 0%           | 5%        | 119                             |
+| mashing   | 2500       | 5%       | 0%   | 8%           | 0%           | 8%        | 102                             |
+| mashing   | 8000       | 25%      | 23%  | 35%          | 0%           | 18%       | 83                              |
 
 The task asked for 35 to 55 seconds. As the last of the game he was then allowed 60 to 80, and that is what the pages are for.
 `stenotaphBot.test.ts` holds that the careful bot can win with each of the nine heroes, with upgrades for 8000 gold, and that
@@ -62,10 +63,9 @@ each loses its four fights if it only mashes, without upgrades. I have no proof 
 
 ## Weak
 
-- **Mashing isn't shut out.** It wins more often than at the others up to 2500 gold, nearly always with the beekeeper or the
-  doorward: bees and a door go on while the player doesn't think. It takes 90 seconds and more, and the cakes
-  carry it. I tried eight other sets of numbers. Those that stopped it (no cakes but one, or a longer wariness) cost the decent
-  player half of the wins or more. So he stays as he is, and it is open.
+- **Mashing isn't shut out,** but gets no further than at the tollcrab, the pair and the Eiderdowager. The Hundredwight shuts it out
+  altogether. Those who do it are mostly the beekeeper and the doorward: bees and a door go on while the player doesn't think. It takes
+  them 80 seconds and more, and they lived on the cakes. So a cake only falls if a page was turned within 22 seconds.
 - Angler, foxglove and miller win the least with a decent player, beekeeper and doorward the most.
 - No person has played him. Whether one understands in ten seconds that the echo is what hurts him, only a person can say.
 - Close to him it gets crowded: hero, echo, words and his own attack lie over each other. What isn't due yet is faint now, but it
@@ -78,7 +78,7 @@ each loses its four fights if it only mashes, without upgrades. I have no proof 
 - `recordHall` has to come last. At the moment it is drawn by the seed, as the other halls are.
 - Let the camera stay longer at this end: `BACK_FROM` in `src/draw/castle.ts`.
 - An earlier end could hint at him: somebody reads the whole day out again, all night.
-- The Hundredwight of claude/boss-d wasn't in main yet. As a fourth old lord it is one entry in `olds` (`stenotaphOld.ts`) and one in
+- The Hundredwight came into main at the very end of this job, so he isn't read out yet. As a fourth old lord it is one entry in `olds` (`stenotaphOld.ts`) and one in
   `LORDS` (`src/draw/oldLords.ts`).
 
 ## Changed outside of this job
@@ -89,6 +89,8 @@ each loses its four fights if it only mashes, without upgrades. I have no proof 
 - Two deeds, "Off the Record" and the folly "Your Words, Not Mine".
 - `scripts/balance.mjs` and `scripts/sounds/book.ts` know him. `levels.ts` has how loud his warnings are.
 - `test/bot/`: the bots see words of ink coming.
+- `e2e/castle.spec.ts`: after a win with two finds or more it pressed Enter forever, taking the same one and putting it back. Now it
+  takes two different ones. That is why it sometimes ran out of time at GitHub.
 
 ## For AGENTS.md
 
