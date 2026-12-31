@@ -5,6 +5,15 @@ import PlateWorker from "./worker?worker&inline"
 const WORKERS = 2
 
 /**
+ * A thread that is ready before the stage is. Asked for with the pages, it began
+ * only after the first slow frames, and the title was a second later.
+ */
+let early: Worker | null = null
+export const startPainting = () => {
+  early = new PlateWorker()
+}
+
+/**
  * Paints pages on other threads, in the order in which they are wanted. The
  * threads end with the last page.
  */
@@ -25,6 +34,7 @@ export const paintPlates = (
     worker.postMessage(name)
   }
   for (let i = 0; i < Math.min(WORKERS, names.length); i += 1) {
-    goOn(new PlateWorker())
+    goOn(early ?? new PlateWorker())
+    early = null
   }
 }
