@@ -16,9 +16,9 @@ const LEAVES = [
   ["#2f7a8a", "#3a8a98", "#2a6c7e"],
 ] as const
 const WALLS = [
-  ["#9a86c8", "#8a76bc", "#a894d4"],
-  ["#c08ab8", "#b07aac", "#cc98c2"],
-  ["#7a94cc", "#6a84c0", "#8aa2d6"],
+  ["#6e5ea2", "#64569a", "#786aac"],
+  ["#94608e", "#8a5686", "#9e6c98"],
+  ["#546ea8", "#4c649e", "#6078b0"],
 ] as const
 
 /** A tree of cut paper, flat at the top. Its foot is at 0. */
@@ -73,7 +73,7 @@ const tower = (wide: number, high: number, which: number): Glass => {
       points: box(-body, -high + 30, body * 2, high - 30),
       colors,
       isSharp: true,
-      light: 0.52,
+      light: 0.5,
       outer: 5.5,
       cut: (x, y) => {
         const course = Math.floor(-y / 50)

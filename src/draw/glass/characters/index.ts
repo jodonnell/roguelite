@@ -3,6 +3,7 @@ import type { Character } from "./character"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { goldenNook } from "./goldenNook"
+import { greatSpine } from "./greatSpine"
 import { guardedHoard } from "./guardedHoard"
 import { hangingLamps } from "./hangingLamps"
 import { honeyCellar } from "./honeyCellar"
@@ -16,6 +17,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   eggTimer,
   fineDesk,
   goldenNook,
+  greatSpine,
   guardedHoard,
   hangingLamps,
   honeyCellar,
