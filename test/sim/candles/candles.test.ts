@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest"
+import {
+  type CandleName,
+  candleNames,
+  candles,
+  richesOf,
+} from "@/src/sim/candles"
+import { statsOf } from "@/src/sim/heirs"
+import { startRun } from "@/src/sim/run"
+
+const heir = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
+const start = (lit: readonly CandleName[]) =>
+  startRun({
+    random: 7,
+    heir,
+    stats: statsOf(heir, {}),
+    color: 0,
+    candles: lit,
+  })
+
+describe("the candles", () => {
+  it("are ten, and each says what it does in one line", () => {
+    expect(candleNames).toHaveLength(10)
+    for (const name of candleNames) {
+      expect(candles[name].rule.length).toBeGreaterThan(20)
+      expect(candles[name].rule.length).toBeLessThan(110)
+    }
+  })
+
+  it("make a castle richer, the more of them burn", () => {
+    const worth = candleNames.map((_, i) => richesOf(candleNames.slice(0, i)))
+    expect(worth[0]).toBe(1)
+    worth.forEach((value, i) => {
+      if (i > 0) expect(value).toBeGreaterThan(worth[i - 1])
+    })
+    const [plain, lit] = [start([]), start(["timidTaper", "lastWord"])]
+    lit.rooms.forEach(({ riches }, room) => {
+      const richer = richesOf(["timidTaper", "lastWord"])
+      expect(riches).toBeCloseTo(plain.rooms[room].riches * richer)
+    })
+  })
+
+  it("don't change which castle it is", () => {
+    const [plain, lit] = [start([]), start(candleNames)]
+    expect(lit.castle).toEqual(plain.castle)
+    expect(lit.rooms.map(({ foes }) => foes)).toEqual(
+      plain.rooms.map(({ foes }) => foes),
+    )
+  })
+})

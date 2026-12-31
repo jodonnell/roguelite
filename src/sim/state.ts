@@ -1,3 +1,4 @@
+import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Finds } from "./finds/find"
@@ -61,6 +62,8 @@ export type Run = {
   stats: Stats
   help: Help
   castle: Castle
+  /** What the candles at its gate do. */
+  candles: Candles
   /** One for each room of the castle. */
   rooms: Room[]
   /** The number of the room that the hero is in. */

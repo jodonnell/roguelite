@@ -1,6 +1,7 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
+import { playCandle } from "./candles"
 import {
   CHAMPION_SHOTS,
   playArrived,
@@ -79,6 +80,10 @@ const turnPage = (synth: Synth) => {
 
 const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
   ...CHAMPION_SHOTS,
+  candle(synth) {
+    noise(synth, { from: 1900, to: 500, length: 0.2, loud: 0.26, q: 1 })
+    tone(synth, { from: 240, to: 90, length: 0.12, loud: 0.24 })
+  },
   blot(synth) {
     noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
     tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
@@ -331,6 +336,7 @@ const SOUNDS: {
     voiceOf(kind).fell?.(synth)
   },
   crownFell: playCrownFell,
+  candle: (synth, { candle, what }) => playCandle(synth, candle, what),
   bounced: playBounce,
   splash: playSplash,
   crash: playCrash,

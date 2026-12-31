@@ -60,6 +60,11 @@ export type Foe = Body & {
   turns: number
   /** The last one that it did by itself. */
   solo: string
+  /** It is the last of its room, and takes it badly: see `candles/soreLoser.ts`. */
+  isSore: boolean
+  /** Who gets up again from it, and whether it has: see `candles/stubbornStub.ts`. */
+  rises: FoeName | null
+  hasRisen: boolean
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -97,6 +102,8 @@ export type FoeKind = Readonly<{
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** It steals again and again. Others flee with what they have. */
+  isGreedy?: boolean
   /** Its strike harms nobody, but helps the others: it needs no turn for it. */
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */

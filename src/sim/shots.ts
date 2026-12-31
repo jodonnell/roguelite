@@ -6,6 +6,7 @@ export type ShotLook =
   | "ball"
   | "bell"
   | "blot"
+  | "candle"
   | "charm"
   | "chip"
   | "down"

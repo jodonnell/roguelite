@@ -64,14 +64,16 @@ const createFoeView = (foe: Foe) => {
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
       // One that is about to strike is seen before those that aren't.
-      const isDangerous = foe.mood === "windup" || foe.mood === "strike"
+      // A light that only waits to get up hurts nobody, so it isn't red.
+      const isDangerous =
+        !foe.rises && (foe.mood === "windup" || foe.mood === "strike")
       view.zIndex = isDangerous ? 1 : 0
       const { x, y } = placeOf(foe, alpha)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
       ward.rotation = time * 0.03
       ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
-      warning.visible = foe.mood === "windup" && isWarnedBy(foe)
+      warning.visible = foe.mood === "windup" && isWarnedBy(foe) && !foe.rises
       if (!warning.visible) {
         high = 0
         return

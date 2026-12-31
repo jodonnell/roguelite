@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
 import { createPlate } from "./champions/plate"
+import { createCandlesView } from "./candles"
 import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
@@ -66,6 +67,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
   const plate = createPlate()
+  let seenAt = { x: 0, y: 0 }
+  const candles = createCandlesView(() => seenAt)
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
@@ -87,10 +90,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     trade,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
+    candles.back,
     foes,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
+    candles.over,
     shots,
     hero,
+    candles.front,
     { view: finds.front },
     { view: furniture.front },
     {
@@ -129,6 +135,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       furniture.step(now)
       flashes.step()
       room.step(now, furniture.lights())
+      seenAt = camera.at(1)
       for (const { step } of layers) step?.(now)
       plate.step(now)
       hud.step(now, camera.at(1))
@@ -148,6 +155,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const whole = (value: number) => Math.round(value * pixels) / pixels
         const at = camera.at(alpha)
         const seen = { x: whole(at.x), y: whole(at.y) }
+        seenAt = at
         const from = room.draw(screen.run, alpha, seen)
         world.position.set(from.x + x, from.y + y)
         world.scale.set(from.scale)

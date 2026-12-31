@@ -1,4 +1,5 @@
 import { type Body, createBody, moveBody } from "./body"
+import { cakeWorth, isCaught, isTimid, scamper } from "./candles/timidTaper"
 import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
 import type { Run } from "./state"
@@ -81,7 +82,7 @@ export const dropGold = (run: Run, part: number) => {
 }
 
 export const spillCake = (run: Run, x: number, y: number) =>
-  spill(run, { look: "cake", value: CAKE_HEALTH }, x, y)
+  spill(run, { look: "cake", value: cakeWorth(run, CAKE_HEALTH) }, x, y)
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
   const { hero, stats } = run
@@ -124,16 +125,19 @@ export const stepLoot = (run: Run) => {
       room.loot = room.loot.filter((other) => other !== loot)
       continue
     }
+    const isShy = isTimid(run, loot)
+    if (isShy) scamper(run, loot, room.grid)
     loot.vy += GRAVITY
     const { vy } = loot
     moveBody(loot, room.grid)
     keepInside(loot, room.grid)
     if (loot.isGrounded) {
-      loot.vx *= 0.7
+      if (!isShy) loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
     }
     // When the run is won, all of it comes by itself.
-    const isNear = distance < TAKEN_WITHIN || run.ending === "won"
+    const isInReach = isShy ? isCaught(distance) : distance < TAKEN_WITHIN
+    const isNear = isInReach || run.ending === "won"
     if (loot.age > TAKEN_FROM_AGE && isNear && run.ending !== "fallen") {
       loot.isTaken = true
     }

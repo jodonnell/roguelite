@@ -1,5 +1,6 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { candles } from "./candles"
 import { falls } from "./falls"
 import { finds } from "./finds"
 import { foes } from "./foes"
@@ -14,6 +15,7 @@ import { weapons } from "./weapons"
 const nothing = () => {}
 
 const shows: Shows = {
+  ...candles,
   ...falls,
   ...finds,
   ...foes,

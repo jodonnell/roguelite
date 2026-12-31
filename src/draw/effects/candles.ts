@@ -1,0 +1,146 @@
+import { isInSight } from "@/src/sim/sight"
+import type { CandleName } from "@/src/sim/candles"
+import type { GameEvent } from "@/src/sim/events"
+import type { Run } from "@/src/sim/state"
+import { GOLD, STONE, WHITE } from "./look"
+import type { Shows, Tools } from "./show"
+
+const PINK = ["#ff9ccc", "#fff3dc", "#ffcf4a"]
+const MINT = ["#8ff0d0", "#e8fff4", "#3fc0a0"]
+const VIOLET = ["#c9a2ff", "#efe0ff", "#a47cf0"]
+const FIRE = ["#ff7a2e", "#ffcf4a", "#ff9a2e"]
+const TEMPER = ["#ffb03a", "#fff2b8", WHITE]
+const AIR = ["#d8f4ff", "#a9e0ff", WHITE]
+
+type CandleEvent = Extract<GameEvent, { type: "candle" }>
+type Show = (event: CandleEvent, tools: Tools, run: Run) => void
+
+/** What cousin Grabbeth has to say. He always has something to say. */
+const GREETINGS = ["Mine!", "Finders keepers!", "I say!", "Family, dear!"]
+const FAREWELLS = ["Toodle-oo!", "Much obliged!", "Ta-ta!"]
+const oneOf = (all: readonly string[], step: number) => all[step % all.length]
+
+const shows: Partial<Record<CandleName, Record<string, Show>>> = {
+  cousinsCandle: {
+    comes(event, { burst, ring, say }, { step }) {
+      const { x, y } = event
+      ring(event, 130, PINK)
+      burst(event, { count: 10, colors: PINK, speed: 8, size: 24 })
+      const over = { x, y: y - 110 }
+      say(oneOf(GREETINGS, step), over, { color: PINK[0], size: 0.62 })
+    },
+    snatches(event, { glint, burst }) {
+      glint(event, 1.4, GOLD[1])
+      burst(event, { count: 3, colors: GOLD, vy: -4, speed: 4, size: 14 })
+    },
+    leaves(event, { burst, say }, { step }) {
+      const { x, y } = event
+      burst(event, { count: 12, colors: PINK, vy: -3, speed: 7, size: 24 })
+      const at = { x, y: Math.max(150, y) }
+      say(oneOf(FAREWELLS, step), at, { color: PINK[0], size: 0.62 })
+    },
+  },
+  soreLoser: {
+    sore(event, { ring, glow, burst, say, shakeBy }) {
+      const { x, y, reach } = event
+      ring(event, 150, TEMPER, 22)
+      glow(event, 230, TEMPER[0])
+      burst(event, { count: 12, colors: TEMPER, vy: -7, speed: 9, size: 26 })
+      say("Hmph!", { x, y: y - reach / 2 - 60 }, { color: TEMPER[0] })
+      shakeBy(6)
+    },
+  },
+  stubbornStub: {
+    rises(event, { ring, glow, burst }) {
+      ring(event, 130, MINT, 22)
+      glow(event, 210, MINT[0])
+      burst(event, { count: 12, colors: MINT, vy: -8, speed: 8, size: 26 })
+    },
+  },
+  backtalker: {
+    struck(event, { burst }) {
+      const { x, y } = event
+      const from = { x, y: y - 50 }
+      burst(from, { count: 9, colors: VIOLET, vy: -4, speed: 6, size: 26 })
+    },
+    right(event, { crack }) {
+      crack(event, { way: 0, reach: 130, colors: VIOLET, count: 7 })
+    },
+    left(event, { crack }) {
+      crack(event, { way: Math.PI, reach: 130, colors: VIOLET, count: 7 })
+    },
+  },
+  hotFoot: {
+    burns(event, { burst, glow, shakeBy }) {
+      const { x, y, reach } = event
+      glow({ x, y: y - 40 }, 190, FIRE[0])
+      for (const aside of [-0.7, -0.35, 0, 0.35, 0.7]) {
+        burst(
+          { x: x + aside * reach, y: y - 10 },
+          { count: 4, colors: FIRE, vy: -10, speed: 4, size: 34, gravity: 0.1 },
+        )
+      }
+      shakeBy(6)
+    },
+  },
+  draught: {
+    right(event, { burst }) {
+      burst(event, { count: 8, colors: AIR, vx: 9, vy: -2, speed: 5, size: 24 })
+    },
+    left(event, { burst }) {
+      burst(event, {
+        count: 8,
+        colors: AIR,
+        vx: -9,
+        vy: -2,
+        speed: 5,
+        size: 24,
+      })
+    },
+  },
+  hungryRoom: {
+    comes({ x, y }, { say, shakeBy }) {
+      say("grrrumble", { x, y: y - 210 }, { color: VIOLET[1], size: 0.7 })
+      shakeBy(10)
+    },
+    opens(event, { dust, burst }) {
+      dust(event, { count: 12, speed: 8 })
+      burst(event, { count: 10, colors: STONE, vy: -5, speed: 7, size: 24 })
+    },
+    snaps({ x, y }, { burst, ring, say, shakeBy }) {
+      const middle = { x, y: y - 50 }
+      ring(middle, 130, VIOLET)
+      burst(middle, { count: 10, colors: STONE, vy: -5, speed: 9, size: 26 })
+      say("snap!", { x, y: y - 150 }, { color: WHITE, size: 0.8 })
+      shakeBy(12)
+    },
+    full({ x, y }, { say }) {
+      say("burp.", { x, y: y - 210 }, { color: VIOLET[1], size: 0.7 })
+    },
+  },
+  lastWord: {
+    falls(event, { ring, glow, burst, shakeBy }) {
+      ring(event, 260, TEMPER, 26)
+      glow(event, 340, WHITE)
+      burst(event, { count: 22, colors: TEMPER, speed: 13, size: 30 })
+      shakeBy(20)
+    },
+    rises(event, { ring, beams, burst, say, shakeBy }) {
+      const { x, y } = event
+      ring(event, 320, TEMPER, 28)
+      beams(event, 420, TEMPER, 34)
+      burst(event, { count: 24, colors: TEMPER, vy: -5, speed: 15, size: 32 })
+      const over = { x, y: Math.max(190, y - 210) }
+      say("One more thing!", over, { color: TEMPER[1], size: 0.9 })
+      shakeBy(24)
+    },
+  },
+}
+
+/** What the candles at the gate do, one after the other. */
+export const candles = {
+  candle(event, tools, run) {
+    if (!isInSight(event, run)) return
+    shows[event.candle]?.[event.what]?.(event, tools, run)
+  },
+} satisfies Partial<Shows>

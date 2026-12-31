@@ -9,6 +9,8 @@ import {
 import { champions } from "./champions"
 import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
+import { isHurried } from "./candles/soreLoser"
+import { weaken } from "./candles/stubbornStub"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
@@ -23,7 +25,6 @@ const MAX_FALL_SPEED = 20
 const STUN_BRAKING = 0.86
 const DAZED_BRAKING = 0.9
 
-const names = Object.keys(foes) as FoeName[]
 export const kindOf = (name: FoeName): FoeKind => foes[name]
 
 /** All of it that a blow can meet: its body, and what it has beside it. */
@@ -39,8 +40,9 @@ export const harmsOf = (foe: Foe): Box[] => {
   return [boxOf(foe), ...harmful.map(({ box }) => box)]
 }
 
+// Some foes need this file themselves, so they may not be there yet when it is read.
 export const foeByMark = (mark: string): FoeName | undefined =>
-  names.find((name) => kindOf(name).mark === mark)
+  (Object.keys(foes) as FoeName[]).find((name) => kindOf(name).mark === mark)
 
 export const createFoe = (
   kind: FoeName,
@@ -78,6 +80,9 @@ export const createFoe = (
     bond: null,
     turns: 0,
     solo: "",
+    isSore: false,
+    rises: null,
+    hasRisen: false,
     isAlone: false,
   }
 }
@@ -87,9 +92,12 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked, reign }) => {
+  foesHere.map((left) => {
+    const { kind, id, homeX, homeY, purse, isPicked, reign } = left
     const foe = createFoe(kind, id, homeX, homeY)
-    Object.assign(foe, { purse, isPicked })
+    const { isSore, rises, hasRisen } = left
+    Object.assign(foe, { purse, isPicked, isSore, rises })
+    if (hasRisen) return weaken(foe)
     return reign ? crown(foe) : foe
   })
 
@@ -144,41 +152,50 @@ const ifSeen =
     if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
   }
 
-export const stepFoes = (run: Run) => {
-  const { foes: here, grid, doors } = run.rooms[run.at]
+const stepFoe = (run: Run, foe: Foe) => {
+  const { grid, doors } = run.rooms[run.at]
   const isTurn = isTurnOfFoes(run)
-  for (const foe of here) {
-    const kind = kindOf(foe.kind)
-    const isHeld = kind.flies || foe.isGrounded
-    if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
-      holdStill(foe)
-      continue
-    }
-    // A blow throws it as far as ever.
-    const pace = foe.stunSteps > 0 ? 1 : run.help.pace
-    const hadWall = !isTurn && foe.hitWall
-    if (run.hero.isGrounded) foe.bounces = 0
-    foe.safeSteps = Math.max(0, foe.safeSteps - 1)
-    if (foe.stunSteps > 0) {
-      foe.stunSteps -= 1
-      foe.vx *= STUN_BRAKING
-      if (kind.flies) foe.vy *= STUN_BRAKING
-    } else if (isTurn && foe.dazedSteps > 0) {
-      foe.dazedSteps -= 1
-      foe.mood = "rest"
-      foe.moodSteps += 1
-      foe.vx *= DAZED_BRAKING
-      if (kind.flies) foe.vy *= DAZED_BRAKING
-    } else if (isTurn) {
-      foe.moodSteps += 1
-      // Two that do something together are led by `stepPairs`.
-      if (!foe.bond) actInTurn(foe, run, ifSeen(actOf(foe)))
-    }
-    if (!kind.flies) {
-      foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
-    }
-    const move = () => moveBody(foe, grid, kind.flies)
-    foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
-    keepInside(foe, grid, doors)
+  const kind = kindOf(foe.kind)
+  const isHeld = kind.flies || foe.isGrounded
+  if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
+    holdStill(foe)
+    return
+  }
+  // A blow throws it as far as ever.
+  const pace = foe.stunSteps > 0 ? 1 : run.help.pace
+  const hadWall = !isTurn && foe.hitWall
+  if (run.hero.isGrounded) foe.bounces = 0
+  foe.safeSteps = Math.max(0, foe.safeSteps - 1)
+  if (foe.stunSteps > 0) {
+    foe.stunSteps -= 1
+    foe.vx *= STUN_BRAKING
+    if (kind.flies) foe.vy *= STUN_BRAKING
+  } else if (isTurn && foe.dazedSteps > 0) {
+    foe.dazedSteps -= 1
+    foe.mood = "rest"
+    foe.moodSteps += 1
+    foe.vx *= DAZED_BRAKING
+    if (kind.flies) foe.vy *= DAZED_BRAKING
+  } else if (isTurn) {
+    foe.moodSteps += 1
+    // Two that do something together are led by `stepPairs`.
+    if (!foe.bond) actInTurn(foe, run, ifSeen(actOf(foe)))
+  }
+  if (!kind.flies) {
+    foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
+  }
+  const move = () => moveBody(foe, grid, kind.flies)
+  foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
+  keepInside(foe, grid, doors)
+}
+
+export const stepFoes = (run: Run) => {
+  for (const foe of run.rooms[run.at].foes) {
+    stepFoe(run, foe)
+    if (!isHurried(foe, run)) continue
+    // It goes two steps at once, and is drawn so.
+    const { wasX, wasY } = foe
+    stepFoe(run, foe)
+    Object.assign(foe, { wasX, wasY })
   }
 }

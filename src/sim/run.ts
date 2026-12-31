@@ -1,4 +1,7 @@
 import { holdStill } from "./body"
+import { type CandleName, richesOf } from "./candles"
+import { createCandles } from "./candles/candles"
+import { stepCandles } from "./candles/stepCandles"
 import { buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
@@ -44,6 +47,8 @@ type RunOptions = Readonly<{
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
   color: number
+  /** The candles that burn at the gate. */
+  candles?: readonly CandleName[]
 }>
 
 export const startRun = ({
@@ -52,6 +57,7 @@ export const startRun = ({
   levels = {},
   stats,
   color,
+  candles = [],
 }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
@@ -74,6 +80,7 @@ export const startRun = ({
     const { away } = castle.rooms[i]
     addCompany(keeper, room, plans[i], away)
     crownSome(court, room, plans[i], away)
+    room.riches *= richesOf(candles)
   })
   besiegeOne(court, castle, built, plans)
   const run: Run = {
@@ -84,6 +91,7 @@ export const startRun = ({
     stats,
     help: NO_HELP,
     castle,
+    candles: createCandles(candles, castle),
     rooms: built,
     at: castle.start,
     enteredBy: null,
@@ -149,4 +157,5 @@ export const stepRun = (run: Run, input: Input) => {
   stepFinds(run)
   goThroughDoors(run)
   stepSiege(run)
+  stepCandles(run)
 }

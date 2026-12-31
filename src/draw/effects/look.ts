@@ -19,6 +19,7 @@ export const SHOT_COLORS = {
   ball: INK_COLORS,
   bell: GOLD,
   blot: INK_COLORS,
+  candle: ["#fff3dc", "#ffcf4a", "#ffb03a"],
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   chip: ["#ffcf4a", "#e39a35"],
   down: DOWN,

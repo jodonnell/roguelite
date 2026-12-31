@@ -1,4 +1,5 @@
 import type { Direction } from "./body"
+import type { CandleName } from "./candles"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { FurnitureName } from "./furniture"
@@ -98,6 +99,8 @@ export type GameEvent = Readonly<
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
+    /** What a candle of the gate does here, in a word of its own, as far as this. */
+    | { type: "candle"; candle: CandleName; what: string; reach: number }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
     /** Something of a find takes a little health, and doesn't stop the foe. */

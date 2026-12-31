@@ -1,4 +1,7 @@
 import { boxOf, type Direction, overlaps } from "./body"
+import { hasLastWord } from "./candles/lastWord"
+import { payOf } from "./candles/soreLoser"
+import { leaveGlimmer } from "./candles/stubbornStub"
 import {
   CHAMPION_STUN,
   CHAMPION_WEIGHT,
@@ -156,9 +159,10 @@ export const hurtFoe = (
     foe.stunSteps = foe.reign ? CHAMPION_STUN : STUN_STEPS
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
-  if (foe.health > 0) return
+  if (foe.health > 0 || hasLastWord(run, foe)) return
   room.fallen.push({ x, y })
   split(run, foe, direction)
+  leaveGlimmer(run, foe)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
   room.foes = room.foes.filter((other) => other !== foe)
@@ -173,7 +177,7 @@ export const hurtFoe = (
   }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
-  spillGold(run, gold, x, y)
+  spillGold(run, payOf(foe, gold), x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }
@@ -182,8 +186,8 @@ export const hurtFoe = (
 const fine = (run: Run, foe: Foe, part: number) => {
   const { x, y, height } = run.hero
   const value = Math.ceil(run.gold * part)
-  // It takes only once, so that it can be chased.
-  if (value === 0 || foe.purse > 0) return
+  // Most take only once, so that they can be chased.
+  if (value === 0 || (foe.purse > 0 && !kindOf(foe.kind).isGreedy)) return
   run.gold -= value
   foe.purse += value
   setMood(foe, "idle")

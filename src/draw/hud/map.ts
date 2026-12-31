@@ -1,4 +1,6 @@
 import { Container, Graphics } from "pixi.js"
+import { createPart } from "../glass/part"
+import type { Glass } from "../glass/paintPart"
 import { follow } from "./follow"
 import type { Castle } from "@/src/sim/castle"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
@@ -28,6 +30,26 @@ type MapOptions = Readonly<{
     scale: number
   }
 }>
+
+/** The hungry room, as it goes about: nothing but a mouth. */
+const maw: Glass = [
+  {
+    points: [-15, -9, 15, -9, 17, 0, 15, 10, -15, 10, -17, 0],
+    colors: ["#9a6af0", "#7a5ad0"],
+    light: 1.2,
+    outer: 4,
+    cut: (x) => (x < 0 ? 0 : 1),
+  },
+  ...[-1, 1].map((way) => ({
+    points: [-13, 8, -8.5, -1, -4, 8, 0, -1, 4, 8, 8.5, -1, 13, 8].map(
+      (at, i) => (i % 2 ? at * way : at),
+    ),
+    colors: ["#fff6dc"],
+    isSharp: true,
+    light: 1.5,
+    outer: 1.4,
+  })),
+]
 
 const CELL = { width: 38, height: 26 }
 const STEP = { x: 54, y: 41 }
@@ -145,7 +167,8 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   here.stroke({ color: "#ffffff", width: 4 })
   here.circle(CELL.width / 2, CELL.height / 2, 6)
   here.fill("#ffffff").stroke({ color: LEAD, width: 3 })
-  const view = new Container({ children: [panes, here] })
+  const guest = createPart(maw).view
+  const view = new Container({ children: [panes, here, guest] })
   let drawnFor = ""
   let castle: Castle | null = null
   let corner = { x: 0, y: 0 }
@@ -190,6 +213,23 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
     }
   }
 
+  /** It is seen as soon as it is on the part of the map that is shown. */
+  const drawGuest = (run: Run, pace: number) => {
+    const { guest: one } = run.candles
+    guest.visible = !!one && isNear(run, one.room)
+    if (!one || !guest.visible) return
+    const { x, y } = placeOf(
+      run.castle,
+      one.room,
+      run.rooms[one.room].screens[0],
+    )
+    const isAsleep = one.sleeps > 0
+    const bite = isAsleep ? 0.45 : 0.85 + 0.15 * Math.sin(run.step / 9)
+    guest.scale.set(1, bite)
+    guest.alpha = isAsleep ? 0.6 : 1
+    follow(guest, { x: x + CELL.width / 2, y: y + CELL.height / 2 }, pace)
+  }
+
   return {
     view,
     box: () => box,
@@ -208,6 +248,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
       const pace = isNew ? 1 : seconds
       follow(view, corner, pace)
       follow(here, placeOfHero(run), pace)
+      drawGuest(run, pace)
     },
   }
 }

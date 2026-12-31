@@ -44,4 +44,22 @@ const cake: Glass = [
   { points: oval(0, -38, 5.5), colors: ["#ff5a72"], light: 1.4, outer: 3 },
 ]
 
+/** What a cake runs with, on tiptoe. Each hangs from its hip at 0, 0. */
+export const cakeLeg: Glass = [
+  {
+    points: [-3, -2, 3, -2, 4, 11, 11, 13, 11, 18, -4, 18],
+    colors: ["#c96a1c"],
+    light: 1.1,
+    outer: 3.4,
+  },
+]
+/** What it thinks of all this. */
+export const cakeFace: Glass = [
+  ...[2, 13].flatMap((x) => [
+    { points: oval(x, -14, 5.5), colors: ["#ffffff"], light: 1.5, outer: 2.2 },
+    { points: oval(x + 1, -13, 2), colors: ["#1a1030"], light: 0.3, outer: 0 },
+  ]),
+  { points: oval(8, -5, 3), colors: ["#5a1f10"], light: 0.5, outer: 1.6 },
+]
+
 export const lootGlass: Readonly<Record<Loot["look"], Glass>> = { coin, cake }
