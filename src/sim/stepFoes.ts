@@ -71,6 +71,7 @@ export const createFoe = (
     safeSteps: fallsIn > 0 ? 1 : 0,
     isWarded: false,
     purse: 0,
+    isPicked: false,
     hitWall: false,
     turns: 0,
     solo: "",
@@ -83,9 +84,10 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse }) => ({
+  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked }) => ({
     ...createFoe(kind, id, homeX, homeY),
     purse,
+    isPicked,
   }))
 
 /**

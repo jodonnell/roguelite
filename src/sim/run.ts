@@ -27,6 +27,7 @@ import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -115,6 +116,7 @@ export const stepRun = (run: Run, input: Input) => {
   if (!run.ending) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
+  stepTricks(run)
   strike(run)
   stepThrown(run)
   stepLeaves(run)

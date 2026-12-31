@@ -87,6 +87,36 @@ const flame: Glass = [
   },
 ]
 
+/** A flame that is on the hero's side: green, with a heart of gold. */
+const kindFlame: Glass = [
+  {
+    points: [-13, 0, -14, -16, -4, -34, 2, -56, 9, -32, 15, -15, 12, 0, 0, 5],
+    colors: ["#3fd0a0"],
+    light: 1.6,
+    outer: 4,
+  },
+  {
+    points: [-6, 0, -6, -10, 1, -28, 7, -10, 6, 0, 0, 2],
+    colors: ["#ffe27a"],
+    light: 1.8,
+    outer: 1.4,
+  },
+]
+
+/** A swing with nobody behind it, which flies to the right. */
+const charm: Glass = [
+  {
+    points: [
+      -26, -72, 8, -56, 32, -26, 40, 0, 32, 26, 8, 56, -26, 72, -2, 34, 6, 0,
+      -2, -34,
+    ],
+    colors: ["#bfe8ff", "#ffffff", "#8fd0ff"],
+    light: 1.6,
+    outer: 4,
+    cut: (_, y) => Math.floor((y + 72) / 30) % 3,
+  },
+]
+
 const firefly: Glass = [
   disc(-4, 0, 17, 13, "#d9ff7a", {
     light: 1.8,
@@ -305,6 +335,19 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
+  charm() {
+    const view = withHalo(charm, FRIENDLY)
+    return {
+      view,
+      draw(shot, age) {
+        const left = shot.lasts ? (shot.lasts - age) / 8 : 1
+        view.alpha = Math.max(0, Math.min(1, left))
+        const wide = Math.min(1, 0.5 + age / 8)
+        view.rotation = Math.atan2(shot.vy, shot.vx)
+        view.scale.set(wide, 0.7 + Math.min(0.3, age / 30))
+      },
+    }
+  },
   chip() {
     const view = withHalo(chip, DANGER)
     return {
@@ -355,6 +398,21 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
           )
           one.rotation = Math.sin(age / 7 + i * 1.7) * 0.12
         })
+      },
+    }
+  },
+  flame() {
+    const inner = withHalo(kindFlame, FRIENDLY)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        const left = shot.lasts ? (shot.lasts - age) / DYING_STEPS : 1
+        const big = Math.max(0.2, Math.min(1, age / 6, left))
+        const flicker = Math.sin(age / 4 + shot.x) * 0.12
+        inner.y = shot.height / 2 - 2
+        inner.scale.set(big * (1 - flicker * 0.5), big * (1 + flicker))
+        inner.rotation = Math.sin(age / 7 + shot.x) * 0.1
       },
     }
   },
@@ -470,23 +528,12 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([flungBell, knell, blot, chip, wave, pool, flame, firefly, wing])
+  preloadGlass([flungBell, knell, blot, charm, chip, wave, pool, soup])
+  preloadGlass([flame, kindFlame, firefly, wing])
   preloadGlass([groan, squeal, puff, quaver])
-  preloadHalos([flungBell, knell, blot, chip, wave, flame, firefly])
+  preloadHalos([flungBell, knell, blot, charm, chip, wave, soup])
+  preloadHalos([flame, kindFlame, firefly])
   preloadHalos([groan, squeal, puff, quaver])
-  preloadGlass([
-    flungBell,
-    knell,
-    blot,
-    chip,
-    wave,
-    pool,
-    flame,
-    firefly,
-    wing,
-    soup,
-  ])
-  preloadHalos([flungBell, knell, blot, chip, wave, flame, firefly, soup])
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 
