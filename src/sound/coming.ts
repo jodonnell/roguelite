@@ -1,4 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import type { Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -31,3 +32,14 @@ export const canHoldBack = ({ stats }: Run): boolean =>
 /** What the hero sends out that hits by itself, and not with its weapon. */
 const SENT: readonly string[] = ["firefly", "soup"]
 export const isSent = (look: string): boolean => SENT.includes(look)
+
+/** Whether the page is the title, which the game will begin with. */
+export const isTitle = (name: string): boolean => name === "title"
+
+/** Whether the light has come to the family's window, or null without a light. */
+export const hasLightIn = (screen: Screen): boolean | null =>
+  "hasLight" in screen ? !!screen.hasLight : null
+
+/** How often the page has refused a purchase, or null if it doesn't count. */
+export const refusalsIn = (screen: Screen): number | null =>
+  "refusals" in screen ? Number(screen.refusals) : null

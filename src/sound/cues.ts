@@ -8,7 +8,17 @@ import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { canHoldBack, cracksIn, isSent, streakOf, weaponOf } from "./coming"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import {
+  canHoldBack,
+  cracksIn,
+  hasLightIn,
+  isSent,
+  isTitle,
+  refusalsIn,
+  streakOf,
+  weaponOf,
+} from "./coming"
 import type { Maker } from "./voices"
 
 /*
@@ -83,10 +93,17 @@ export type Cue = Readonly<
     | { type: "bossWoke" }
     | { type: "won" }
     /** On the pages between runs. */
-    | { type: "chose" }
+    /** The title is left. */
+    | { type: "begun" }
+    /** An heir by its number, or null for anything else that can be chosen. */
+    | { type: "chose"; heir: number | null }
     | { type: "turnedPage" }
-    | { type: "bought"; level: number }
+    /** `level` counts all that was ever bought. This may be the last there is of it. */
+    | { type: "bought"; level: number; isFull: boolean }
     | { type: "tooDear" }
+    /** A light flies to the family's window, and is there. */
+    | (Voiced & { type: "lightLeft" })
+    | { type: "lightCame"; hasWon: boolean }
     | { type: "setOut" }
     | { type: "paused"; isPaused: boolean }
   )
@@ -379,10 +396,17 @@ const sumOf = (levels: Game["legacy"]["levels"]) =>
 /** What the pages are like now, to see later what has changed. */
 const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
   name: screen.name,
+  hasLight: hasLightIn(screen),
+  refusals: refusalsIn(screen),
+  hasWon: screen.name === "summary" && screen.run.ending === "won",
+  levels: { ...levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
   bought: sumOf(levels),
 })
+
+/** Who makes the sound of the light that flies. */
+const LIGHT: readonly Maker[] = ["light"]
 
 /** Listens to a game. It is asked after each step, with what was held in it. */
 export const createListener = (first: Game) => {
@@ -396,17 +420,38 @@ export const createListener = (first: Game) => {
       if (now.name === "run") return [{ type: "setOut", side }]
       const hush: Cue = { type: "hush", side, voices: "all" }
       const turned: Cue = { type: "turnedPage", side }
-      return before.name === "run" ? [hush, turned] : [turned]
+      if (isTitle(before.name)) return [{ type: "begun", side }]
+      if (before.name !== "run") return [turned]
+      const light: Cue = { type: "lightLeft", side, voices: LIGHT }
+      return now.hasLight === false ? [hush, turned, light] : [hush, turned]
+    }
+    if (now.hasLight && !before.hasLight) {
+      // It may have been hurried on its way.
+      const { hasWon } = now
+      return [
+        { type: "hush", side, voices: LIGHT },
+        { type: "lightCame", side, hasWon },
+      ]
     }
     if (now.isPaused !== before.isPaused) {
       return [{ type: "paused", isPaused: now.isPaused, side }]
     }
-    if (now.chosen !== before.chosen) return [{ type: "chose", side }]
+    if (now.chosen !== before.chosen) {
+      const heir = typeof now.chosen === "number" ? now.chosen : null
+      return [{ type: "chose", side, heir }]
+    }
     if (now.bought > before.bought) {
-      return [{ type: "bought", level: now.bought, side }]
+      const isFull = (Object.keys(upgrades) as UpgradeName[]).some(
+        (name) =>
+          now.levels[name] !== before.levels[name] &&
+          now.levels[name] === upgrades[name].levels,
+      )
+      return [{ type: "bought", level: now.bought, side, isFull }]
     }
     // It was confirmed, and yet nothing has changed.
-    if (now.name === "upgrades" && isConfirmed) {
+    const isRefused =
+      now.refusals === null ? isConfirmed : now.refusals !== before.refusals
+    if (now.name === "upgrades" && isRefused) {
       return [{ type: "tooDear", side }]
     }
     return []
