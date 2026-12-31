@@ -5,6 +5,7 @@ import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
+import { sendNext } from "./glass/uploads"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
@@ -19,6 +20,8 @@ import { createStory } from "./story"
 import { createThingsView } from "./things"
 
 type View = Readonly<{
+  /** Whether a run has to wait until its first room can be shown. */
+  isWaiting: (screen: Screen) => boolean
   /** Called after each step of the game, to show what happened in it. */
   step: (screen: Screen) => void
   /** Called for each frame, somewhere between two steps. */
@@ -59,7 +62,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
 
+  const isWaiting = (screen: Screen) =>
+    screen.name === "run" && screen.run.step === 0 && !room.isReady(screen.run)
+  let seen: Screen["name"] | null = null
+
   return {
+    isWaiting,
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
@@ -79,11 +87,20 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
     draw(game, alpha) {
       const { screen } = game
+      // The title's own window is what everybody waits for first.
+      if (screen.name !== seen && screens.isPainted(screen)) {
+        seen = screen.name
+        const next = screen.name === "run" ? screen.run : game.foresee()
+        if (next) room.prepare(next)
+      }
+      room.load()
+      sendNext(app.renderer)
       paintAhead(app.renderer)
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
-      run.visible = screen.name === "run" || isEnding
+      const stays = isWaiting(screen)
+      run.visible = (screen.name === "run" && !stays) || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         const camera = room.camera(screen.run, alpha)
@@ -100,7 +117,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         edge.visible = edge.alpha > 0
       }
       showCursor(screen.name !== "run" || screen.isPaused)
-      screens.draw(game, seconds)
+      // The last page stays until there is something to see behind it.
+      screens.draw(game, seconds, stays)
     },
   }
 }

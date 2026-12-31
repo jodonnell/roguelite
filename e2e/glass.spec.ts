@@ -66,6 +66,16 @@ const colorsOfWall = async (page: Page) => {
   return new Set(rough).size
 }
 
+test("a run waits until its first room is painted", async ({ page }) => {
+  await startRun(page)
+  const wasPainted = await page.waitForFunction(() => {
+    if (game.screen.name !== "run" || game.screen.run.step === 0) return null
+    const marks = performance.getEntriesByName("room painted")
+    return { isPainted: marks.length > 0 }
+  })
+  expect(await wasPainted.jsonValue()).toEqual({ isPainted: true })
+})
+
 test("the room turns into glass once a worker has painted it", async ({
   page,
 }) => {

@@ -7,6 +7,8 @@ type Painters = Readonly<{
   want: (plans: readonly RoomPlan[]) => void
   /** The room, if it is painted. */
   get: (key: string) => Painted | undefined
+  /** Whether it has failed so often that it isn't tried again. */
+  isHopeless: (key: string) => boolean
   /** Forgets all rooms, as those of the next castle are others. */
   forget: () => void
 }>
@@ -37,6 +39,8 @@ export const createPainters = (
   const failures = new Map<string, number>()
   /** What is still being painted for a castle that is over isn't kept. */
   let castle = 0
+
+  const isHopeless = (key: string) => (failures.get(key) ?? 0) >= MOST_TRIES
 
   const start = () => {
     while (waiting.length > 0) {
@@ -73,12 +77,12 @@ export const createPainters = (
       const doing = new Set(busy.values())
       waiting = plans.filter((plan) => {
         const key = keyOf(plan)
-        const isHopeless = (failures.get(key) ?? 0) >= MOST_TRIES
-        return !painted.has(key) && !doing.has(key) && !isHopeless
+        return !painted.has(key) && !doing.has(key) && !isHopeless(key)
       })
       start()
     },
     get: (key) => painted.get(key),
+    isHopeless,
     forget() {
       castle += 1
       waiting = []
