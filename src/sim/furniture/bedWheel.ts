@@ -27,6 +27,20 @@ export const bedsOf = ({ homeX, homeY }: Piece, turn: number) =>
     }
   })
 
+const boxes = (piece: Piece): Box[] => {
+  const { homeX, homeY } = piece
+  const ends = bedsOf(piece, piece.turn).flatMap(({ x, y }): Box[] => {
+    const [left, right] = [x - BED_WIDTH / 2, x + BED_WIDTH / 2]
+    const span = { top: y - BED_END.high, bottom: y + BED_DEPTH }
+    return [
+      { left, right: left + BED_END.wide, ...span },
+      { left: right - BED_END.wide, right, ...span },
+    ]
+  })
+  const hub = { top: homeY, bottom: homeY + CELL }
+  return [...ends, { left: homeX - CELL, right: homeX + CELL, ...hub }]
+}
+
 /**
  * The beds of three sisters on a mill wheel. A blow to the end of a bed or to the hub
  * turns it by one bed. `spin` is where it goes to, and `vx` which way.
@@ -43,19 +57,8 @@ export const bedWheel: FurnitureKind = {
       { left: homeX - HUB_WIDTH / 2, right: homeX + HUB_WIDTH / 2, y: homeY },
     ]
   },
-  boxes(piece) {
-    const { homeX, homeY } = piece
-    const ends = bedsOf(piece, piece.turn).flatMap(({ x, y }): Box[] => {
-      const [left, right] = [x - BED_WIDTH / 2, x + BED_WIDTH / 2]
-      const span = { top: y - BED_END.high, bottom: y + BED_DEPTH }
-      return [
-        { left, right: left + BED_END.wide, ...span },
-        { left: right - BED_END.wide, right, ...span },
-      ]
-    })
-    const hub = { top: homeY, bottom: homeY + CELL }
-    return [...ends, { left: homeX - CELL, right: homeX + CELL, ...hub }]
-  },
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run, direction) {
     if (piece.state !== "") return
     setState(piece, "turns")

@@ -32,6 +32,7 @@ const boxOfDangler = ({ homeX, homeY, turn }: Piece) => {
  */
 export const dangler: FurnitureKind = {
   boxes: (piece) => [boxOfDangler(piece)],
+  asks: (piece) => (piece.state === "" ? [boxOfDangler(piece)] : []),
   struck(piece, run, direction) {
     piece.spin = -direction * PUSH
     tell(run, piece, "rings")

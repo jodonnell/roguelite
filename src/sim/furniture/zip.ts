@@ -62,6 +62,17 @@ const lay = (piece: Piece, run: Run): boolean => {
   return true
 }
 
+const boxes = (piece: Piece): Box[] => {
+  const { x, y } = piece
+  const tag = {
+    left: x - TAG.half,
+    right: x + TAG.half,
+    top: y - TAG.high,
+    bottom: y,
+  }
+  return [bodyOf(piece), tag]
+}
+
 /**
  * A zip that is a floor. A blow sends its slider along, with whoever is on it, and the
  * floor opens behind that. On its way back it closes again, but never on anybody.
@@ -72,16 +83,8 @@ export const zip: FurnitureKind = {
     const { left, right, top } = bodyOf(piece)
     return [{ left, right, y: top }]
   },
-  boxes(piece) {
-    const { x, y } = piece
-    const tag = {
-      left: x - TAG.half,
-      right: x + TAG.half,
-      top: y - TAG.high,
-      bottom: y,
-    }
-    return [bodyOf(piece), tag]
-  },
+  boxes,
+  asks: (piece) => (piece.vx === 0 ? boxes(piece).slice(1) : []),
   struck(piece, run, direction) {
     if (piece.vx !== 0) return
     const end = direction > 0 ? farOf(piece) : piece.homeX

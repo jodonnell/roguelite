@@ -41,6 +41,15 @@ const ledgesAt = (piece: Piece, x: number): Ledge[] => {
   ]
 }
 
+const boxes = ({ homeX, homeY }: Piece): Box[] => [
+  {
+    left: homeX - CONE.half,
+    right: homeX + CONE.half,
+    top: homeY - CONE.high,
+    bottom: homeY,
+  },
+]
+
 /**
  * He comes out when it rains, and she when the sun shines. They are at the two ends of
  * one beam, so they never meet. A blow to the weight under the house turns the weather.
@@ -50,14 +59,8 @@ export const weatherPair: FurnitureKind = {
     const { his, hers } = coupleOf(piece, piece.turn)
     return [...ledgesAt(piece, his), ...ledgesAt(piece, hers)]
   },
-  boxes: ({ homeX, homeY }) => [
-    {
-      left: homeX - CONE.half,
-      right: homeX + CONE.half,
-      top: homeY - CONE.high,
-      bottom: homeY,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     if (piece.state !== "") return
     piece.spin = piece.turn < 0.5 ? 1 : 0

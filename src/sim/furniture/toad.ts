@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -72,6 +73,15 @@ const NEXT: Readonly<Record<string, readonly [number, string]>> = {
   rolls: [IN_STEPS, ""],
 }
 
+const boxes = ({ x, y }: Piece): Box[] => [
+  {
+    left: x + BELLY.from,
+    right: x + BELLY.to,
+    top: y - BELLY.high,
+    bottom: y,
+  },
+]
+
 /**
  * A toad who waits to be called in. Whoever pokes him wakes him, and he puts out his
  * tongue: at a foe, or right across the room, where it can be walked on.
@@ -96,14 +106,8 @@ export const toad: FurnitureKind = {
     }
     return [isLedge ? tongue : NOWHERE, at(KNEE), at(HEAD)]
   },
-  boxes: ({ x, y }) => [
-    {
-      left: x + BELLY.from,
-      right: x + BELLY.to,
-      top: y - BELLY.high,
-      bottom: y,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     if (piece.state !== "") return
     setState(piece, "wakes")

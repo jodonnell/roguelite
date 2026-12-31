@@ -92,6 +92,21 @@ const fall = (piece: Piece, run: Run) => {
   spillCake(run, at.x, at.y - CELL)
 }
 
+const boxes = (piece: Piece): Box[] => {
+  const { left, right, top, bottom } = bladeOf(piece)
+  return [
+    { left, right: left + CELL, top: top - HANDLE, bottom },
+    { left: right - CELL, right, top: top - HANDLE, bottom },
+  ]
+}
+
+const canSaw = ({ vx, state }: Piece) =>
+  vx === 0 && (state === "" || state === "lies")
+
+/** Which of its ends can't be pushed any further: the left one, the right one or none. */
+const spentEnd = ({ x, homeX }: Piece) =>
+  [homeX + STROKE, homeX - STROKE].indexOf(x)
+
 /**
  * A saw for two, stuck in a wall. It goes the way it is struck, with whoever is on
  * it, and has to be pushed and pulled by turns. `spin` counts its strokes.
@@ -102,13 +117,9 @@ export const saw: FurnitureKind = {
     const { left, right, top } = bladeOf(piece)
     return [{ left, right, y: top }]
   },
-  boxes(piece) {
-    const { left, right, top, bottom } = bladeOf(piece)
-    return [
-      { left, right: left + CELL, top: top - HANDLE, bottom },
-      { left: right - CELL, right, top: top - HANDLE, bottom },
-    ]
-  },
+  boxes,
+  asks: (piece) =>
+    canSaw(piece) ? boxes(piece).filter((_, i) => i !== spentEnd(piece)) : [],
   struck(piece, run, direction) {
     if (piece.vx !== 0) return
     if (piece.x === piece.homeX + direction * STROKE) {

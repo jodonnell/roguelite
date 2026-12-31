@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { spillCake, spillGold } from "@/src/sim/loot"
 import { draw } from "@/src/sim/random"
@@ -121,6 +122,14 @@ const answer = (piece: Piece, run: Run) => {
   setState(piece, piece.vx < ROUNDS.length ? "" : "over")
 }
 
+const boxes = (piece: Piece): Box[] =>
+  thimblesOf(piece).map(({ x, lift }) => ({
+    left: x - THIMBLE.foot,
+    right: x + THIMBLE.foot,
+    top: piece.homeY - THIMBLE.high - lift,
+    bottom: piece.homeY - lift,
+  }))
+
 /**
  * Three thimbles, and two gloves that mix them. A blow at any starts a round, and a
  * blow at one of them is the guess.
@@ -134,13 +143,9 @@ export const thimbles: FurnitureKind = {
       right: x + THIMBLE.top,
       y: piece.homeY - THIMBLE.high - lift,
     })),
-  boxes: (piece) =>
-    thimblesOf(piece).map(({ x, lift }) => ({
-      left: x - THIMBLE.foot,
-      right: x + THIMBLE.foot,
-      top: piece.homeY - THIMBLE.high - lift,
-      bottom: piece.homeY - lift,
-    })),
+  boxes,
+  asks: (piece) =>
+    piece.state === "" || piece.state === "asks" ? boxes(piece) : [],
   struck(piece, run, _, which) {
     const at = { x: piece.homeX, y: piece.homeY }
     if (piece.state === "") {

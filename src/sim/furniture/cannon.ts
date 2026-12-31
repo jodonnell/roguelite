@@ -1,4 +1,4 @@
-import type { Direction } from "@/src/sim/body"
+import type { Box, Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -107,6 +107,11 @@ const fly = (piece: Piece, run: Run) => {
   if (part >= 1) land(piece, run)
 }
 
+const boxes = (piece: Piece): Box[] => {
+  const { left, right, y } = backOf(piece)
+  return [{ left, right, top: y - 0.6 * CELL, bottom: piece.homeY }]
+}
+
 /**
  * A cannon that shoots puddings. It never misses a foe, and it takes whoever stands on
  * it over to the other cannon.
@@ -125,10 +130,8 @@ export const cannon: FurnitureKind = {
       isFlying(piece) ? shot : NOWHERE,
     ]
   },
-  boxes(piece) {
-    const { left, right, y } = backOf(piece)
-    return [{ left, right, top: y - 0.6 * CELL, bottom: piece.homeY }]
-  },
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     if (piece.state !== "") return
     setState(piece, "burns")

@@ -58,6 +58,15 @@ const roll = (piece: Piece, run: Run) => {
   }
 }
 
+const boxes = ({ homeX, homeY }: Piece): Box[] => [
+  {
+    left: homeX - POT.half,
+    right: homeX + POT.half,
+    top: homeY - POT.high,
+    bottom: homeY - POT.low,
+  },
+]
+
 /**
  * Soup that has been on the fire for a hundred years. A blow tips it, and a wave of it
  * runs along the floor. `x` is where the wave is, `vx` which way it goes, `turn` how
@@ -83,14 +92,8 @@ export const cauldron: FurnitureKind = {
     }
     return [...rims, piece.state === "pours" ? crest : NOWHERE]
   },
-  boxes: ({ homeX, homeY }) => [
-    {
-      left: homeX - POT.half,
-      right: homeX + POT.half,
-      top: homeY - POT.high,
-      bottom: homeY - POT.low,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run, direction) {
     if (piece.state !== "") return
     setState(piece, "tips")

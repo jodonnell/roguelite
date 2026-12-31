@@ -139,6 +139,15 @@ const burst = (piece: Piece, run: Run) => {
   spillGold(run, GOLD, at.x, at.y + CELL)
 }
 
+const boxes = ({ homeX, homeY }: Piece): Box[] => [
+  {
+    left: homeX - FLINT.half,
+    right: homeX + FLINT.half,
+    top: homeY - FLINT.high,
+    bottom: homeY,
+  },
+]
+
 /**
  * The fireworks of a wedding, on one long fuse. A blow at the flint lights it. The spark
  * burns foes, sets off the fountains that it passes, and at last the rocket.
@@ -158,14 +167,8 @@ export const fuse: FurnitureKind = {
       },
     ]
   },
-  boxes: ({ homeX, homeY }) => [
-    {
-      left: homeX - FLINT.half,
-      right: homeX + FLINT.half,
-      top: homeY - FLINT.high,
-      bottom: homeY,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     if (piece.state !== "") return
     setState(piece, "lights")
