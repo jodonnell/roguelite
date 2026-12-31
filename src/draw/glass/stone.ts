@@ -2,6 +2,7 @@ import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
 import type { Cells } from "./cells"
 import { bricks, type Cut, fan, shards, strips } from "./cuts"
+import { LIP, LIP_HEIGHT, LIP_TOP } from "./edges"
 import { scatter } from "./noise"
 import { cutSlants, stoneOf } from "./slants"
 import { cornerVault, windowShape } from "./ribs"
@@ -18,17 +19,6 @@ import type { Cutter, Sheet } from "./sheet"
 const MOST_OUT = 16
 /** A floor sticks out a little over the wall below it. */
 export const OVERHANG = 7
-export const LIP_TOP = 2
-
-/** Bright gold on all that can be stood on. */
-export const LIP = {
-  colors: ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"],
-  light: 1.02,
-  unlit: 0.86,
-  inner: 3.2,
-  lead: 5,
-  even: 0.4,
-}
 
 type StoneOptions = Readonly<{
   sheet: Sheet
@@ -561,8 +551,11 @@ const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
         { colors: mood.rim, light: 0.52, unlit: 0.75, lead: 5 },
       )
     }
-    sheet.cut(box(left, y, right - left, 15), { ...LIP, cut: strips(0, 76) })
-    sheet.cut(box(from * CELL, y + 17, (to - from) * CELL, 9), {
+    sheet.cut(box(left, y, right - left, LIP_HEIGHT), {
+      ...LIP,
+      cut: strips(0, 76),
+    })
+    sheet.cut(box(from * CELL, y + LIP_HEIGHT + 1, (to - from) * CELL, 13), {
       colors: mood.rim,
       light: 0.4,
       unlit: 0.72,
@@ -576,7 +569,7 @@ const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
     lip: LIP,
     rim: { ...rim, inner: 2.4 },
     lipTop: LIP_TOP,
-    lipHeight: 15,
+    lipHeight: LIP_HEIGHT,
     hasStairs,
   })
 }

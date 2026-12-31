@@ -6,7 +6,9 @@ panes light up from where foes fall, and light pours through all of it once it i
 - `chapel-lit.jpg` and `chapel-dark.jpg` are what to aim for. `family.jpg` and `bellguard-poses.jpg` are older and painted:
   take only the shapes and the characters from them, not the way they are drawn.
 - **How characters are drawn is in [standard.md](standard.md)**, with the bellguard as the measure of all others.
-- What can be stood on has a lip of bright gold. The far wall stays dark and calm, also when it is lit.
+- **What is solid** has a thick lip of bright gold that lies on stone. The gold is for that alone.
+- **What one can drop and jump up through** has a slim edge of ice with a fringe of tabs, and no stone right below it.
+- The far wall stays dark and calm, also when it is lit.
 - Heroes and foes are glass too, always lit, with thicker lead than what is behind them.
 
 `paint.js`, `glass.js` and `chapel.js` made the pictures: load them in this order in a page with a canvas, and call
