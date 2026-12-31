@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
+import { paintStreaks } from "./glass/streaks"
 import { createFigure, drawFigure, picturesOf } from "./heroes/figure"
 import { type HeroFigure, INK } from "./look"
 
@@ -13,6 +14,7 @@ export const drawHero = (name: HeroName): Container =>
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
 export const createHeroView = (): HeroFigure => {
+  paintStreaks()
   for (const look of Object.values(heroLooks)) {
     preloadGlass(picturesOf(look))
   }
