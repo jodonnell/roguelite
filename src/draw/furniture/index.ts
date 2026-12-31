@@ -35,6 +35,7 @@ import { tableForTwo } from "./tableForTwo"
 import { fullCup, saucer } from "./fullCup"
 import type { FurnitureLook } from "./figure"
 import { drum } from "./drum"
+import { elastic } from "./elastic"
 import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { flatIron } from "./flatIron"
@@ -46,6 +47,8 @@ import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
 import { ownHouse } from "./ownHouse"
+import { echoBell } from "./echoBell"
+import { thrownBell } from "./thrownBell"
 import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
@@ -57,6 +60,7 @@ import { saw } from "./saw"
 import { stormJar } from "./stormJar"
 import { trolley } from "./trolley"
 import { spool } from "./spool"
+import { springs } from "./springs"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
 import { chimneyPot } from "./chimneyPot"
@@ -191,6 +195,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   fuse,
   ham,
   drum,
+  elastic,
   flatIron,
   greatScales,
   hatStack,
@@ -209,6 +214,8 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   nightLamp,
   pan,
   ownHouse,
+  echoBell,
+  thrownBell,
   pennyJam,
   pinwheel,
   politeKnight,
@@ -222,6 +229,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   sleepyDrum,
   saw,
   spool,
+  springs,
   stormJar,
   strayKey,
   stuckDrawer,

@@ -1,9 +1,12 @@
 import {
   beats,
   breath,
+  click,
   creak,
   flap,
+  flick,
   gulp,
+  knock,
   pop,
   squeak,
   thump,
@@ -94,6 +97,85 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       })
     }
   },
+  rope(synth) {
+    // He pays it out, hand over hand, and pulls it tight.
+    for (const [i, after] of beats(5, 0.55, 1.3).entries()) {
+      flap(synth, { pitch: 620 + i * 90, after, length: 0.08, loud: 0.4 })
+      knock(synth, { pitch: 150 + i * 16, after: after + 0.04, loud: 0.26 })
+    }
+    creak(synth, {
+      from: 150,
+      to: 390,
+      after: 0.5,
+      attack: 0.2,
+      length: 0.1,
+      loud: 0.42,
+    })
+  },
+  umbrella(synth) {
+    // A catch, the ribs one after the other, and all of the cloth at once.
+    click(synth, { pitch: 900, loud: 0.3 })
+    for (const [i, after] of beats(6, 0.32, 0.8).entries()) {
+      click(synth, { pitch: 620 + i * 110, after: after + 0.08, loud: 0.26 })
+    }
+    flap(synth, { pitch: 520, after: 0.42, length: 0.24, loud: 0.8 })
+    pop(synth, { pitch: 130, after: 0.43, loud: 0.42 })
+    creak(synth, {
+      from: 210,
+      to: 300,
+      after: 0.56,
+      attack: 0.12,
+      length: 0.12,
+      loud: 0.24,
+    })
+  },
+}
+
+/** What he does while they try out what they have thought of. */
+const ANTICS: FoeVoice["antics"] = {
+  // Up behind the hero and over: the higher it sounds, the sooner it is there.
+  whirls(synth) {
+    noise(synth, {
+      from: 240,
+      to: 620,
+      q: 1.4,
+      attack: 0.2,
+      length: 0.24,
+      loud: 0.16,
+    })
+    noise(synth, {
+      from: 380,
+      to: 1700,
+      q: 1.6,
+      after: 0.46,
+      attack: 0.44,
+      length: 0.05,
+      loud: 0.42,
+    })
+  },
+  slaps(synth) {
+    flick(synth, { pitch: 1300, loud: 0.5 })
+    knock(synth, { pitch: 190, loud: 0.5, length: 0.1 })
+    thump(synth, 82, 0.4, 0.1, 0.4)
+  },
+  tangled(synth) {
+    // Around, and around, and around.
+    for (const [i, after] of beats(6, 0.5, 1.6).entries()) {
+      flap(synth, { pitch: 700 + i * 130, after, length: 0.07, loud: 0.34 })
+    }
+    squeak(synth, {
+      from: 520,
+      to: 230,
+      after: 0.42,
+      attack: 0.04,
+      length: 0.26,
+      loud: 0.3,
+    })
+  },
+  pings(synth) {
+    bar(synth, { pitch: vary(1046, 0.06), length: 0.14, loud: 0.12 })
+    flap(synth, { pitch: 480, length: 0.05, loud: 0.14 })
+  },
 }
 
 /** A fat old bellows: leather, boards and wind. */
@@ -114,7 +196,11 @@ export const huffkin: Partial<FoeVoice> = {
         loud: 0.34,
       })
     } else if (attack === "chord") cough(synth, 80, 0, 0.5)
-    else {
+    // Each turn of the rope is heard for itself, and so is all that falls on him.
+    // He only holds on: both the rope and the rain are heard for themselves.
+    else if (["rope", "tangle", "umbrella"].includes(attack)) {
+      creak(synth, { from: 170, to: 130, length: 0.14, loud: 0.2 })
+    } else {
       noise(synth, {
         filter: "lowpass",
         from: 600,
@@ -139,6 +225,7 @@ export const huffkin: Partial<FoeVoice> = {
       breath(synth, { from, to, after, attack: 0.12, length: 0.2, loud: 0.15 })
     }
   },
+  antics: ANTICS,
   hit(synth) {
     noise(synth, {
       filter: "lowpass",

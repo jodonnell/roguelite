@@ -20,6 +20,11 @@ import { tomeGlass, tomeShot } from "./shots/tome"
 import { weedGlass, weedShots } from "./shots/weeds"
 import { gearShots, gearShotGlass } from "./shots/gear"
 import {
+  againShotGlass,
+  againShotHalos,
+  againShots,
+} from "./shots/hundredwight"
+import {
   DANGER,
   FRIENDLY,
   SCALE,
@@ -647,6 +652,7 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   candle: candleShot,
   tome: tomeShot,
   ...gearShots,
+  ...againShots,
   bell(glow) {
     const inner = withHalo(lostBell, glow)
     const view = new Container({ children: [inner] })
@@ -827,9 +833,18 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   },
   pillow(glow) {
     const view = withHalo(pillow, glow)
+    const [halo] = view.children
     return {
       view,
       draw(shot, age) {
+        // One that lies there is no danger, and breathes.
+        halo.visible = !shot.isDown
+        if (shot.isDown) {
+          const breath = Math.sin(age * 0.09 + shot.x) * 0.03
+          view.rotation = 0
+          view.scale.set(SCALE * (1.1 - breath), SCALE * (0.82 + breath))
+          return
+        }
         // The faster it falls, the longer it gets.
         const long = Math.min(0.16, shot.vy * 0.009)
         const wobble = Math.sin(age * 0.45) * 0.05
@@ -934,13 +949,13 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
     const view = new Container({ children: [way, thread, note] })
     return {
       view,
-      draw({ waits = 0, y, height }, age) {
+      draw({ waits = 0, y, height, endsAt = FLOOR }, age) {
         const left = waits - age
         const isHanging = left > 0
         way.visible = isHanging
         thread.visible = isHanging
-        // It ends at the floor.
-        way.scale.y = (FLOOR - y + height / 2) / FAR_DOWN
+        // It ends at the floor, or on what is held over it.
+        way.scale.y = (endsAt - y + height / 2) / FAR_DOWN
         // It is coming when it shivers.
         const isComing = left < SHIVER_STEPS
         way.alpha = Math.min(1, age / 10) * (isComing ? 1 : 0.6)
@@ -1045,8 +1060,15 @@ export const createShotsView = (): ShotsView => {
     ...realmShotGlass,
     ...weedGlass,
     ...gearShotGlass,
+    ...againShotGlass,
   ])
-  preloadHalos([...glowing, ...atticShotGlass, ...tomeGlass, ...weedGlass])
+  preloadHalos([
+    ...glowing,
+    ...againShotHalos,
+    ...atticShotGlass,
+    ...tomeGlass,
+    ...weedGlass,
+  ])
   const view = new Container()
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 

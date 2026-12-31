@@ -1,3 +1,4 @@
+import { beatenIn } from "./ideas"
 import { startRun } from "./run"
 import type { Run } from "./state"
 import { isThrough } from "./way"
@@ -27,6 +28,7 @@ export const goDeeper = (before: Run): Run => {
     from,
     left: before.left,
     met,
+    beaten: beatenIn(before),
     before,
   })
 }

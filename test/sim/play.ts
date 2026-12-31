@@ -16,6 +16,7 @@ import type { Recipe } from "@/src/sim/secrets/recipe"
 import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
 import type { Lore } from "@/src/sim/hidden/lore"
+import type { Beaten, IdeaName } from "@/src/sim/ideas"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -34,6 +35,8 @@ type Options = Readonly<{
   isBySmallDoor?: boolean
   /** The halls of lords that the family knows. */
   met?: readonly RoomName[]
+  /** How often it has beaten them. */
+  beaten?: Beaten
   /** How many heirs have gone before. */
   gone?: number
   /** The part of the castle. Its lord ends the run, unless another is the last. */
@@ -61,6 +64,7 @@ export const newRun = ({
   isBySmallDoor,
   gone,
   met,
+  beaten,
   part = 0,
   last = part,
   // Or half of what is tested would be missing in most castles.
@@ -78,6 +82,7 @@ export const newRun = ({
     isBySmallDoor,
     gone,
     met,
+    beaten,
     part,
     last,
     holds,
@@ -157,3 +162,7 @@ export const playUntil = (
   if (!until(run)) throw new Error("It never happened")
   return events
 }
+
+/** The lord of this part has thought of this, or of nothing. It mustn't be awake yet. */
+export const withIdea = (run: Run, idea: IdeaName | null): Run =>
+  Object.assign(run, { idea })

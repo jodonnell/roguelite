@@ -1,4 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
+import { thrownBell } from "../furniture/thrownBell"
+import { preloadGlass } from "../glass/part"
 import { GOLD, INK_COLORS, SHOT_COLORS, WHITE } from "./look"
 import { OIL } from "./partings"
 import type { Shows, Tools } from "./show"
@@ -12,6 +14,8 @@ const IRON = ["#7f96e8", "#e8ecff", "#ffc94a"]
 const INKED = ["#7f96ff", "#dfe6ff"]
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
 const SAYS = { color: "#dfe9ff", size: 0.85 }
+/** Whom one has beaten twice has something to say. */
+const REMEMBERS = { color: "#ffe08a", size: 0.9 }
 /** Over the numbers of a blow, which are over his head. */
 const LIFTED = 112
 const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
@@ -122,6 +126,27 @@ const antics: Readonly<
       burst(at, { count: 12, colors: IRON, vy: -8, speed: 9, size: 24 })
       shakeBy(20)
     },
+    bowls(at, { dust, shakeBy }) {
+      dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
+      shakeBy(5)
+    },
+    trips(at, { ring, crack, burst, say, shakeBy }) {
+      ring(at, 150, MOON, 16)
+      crack(at, { way: 0, reach: 110, colors: GOLD, count: 8 })
+      burst(at, { count: 12, colors: GOLD, vy: -8, speed: 10, size: 22 })
+      say("oof!", { x: at.x, y: at.y - 286 }, { color: MOON[0], size: 1.1 })
+      shakeBy(13)
+    },
+    bonked(at, { ring, burst, say, shakeBy }) {
+      ring(at, 130, MOON, 16)
+      burst(at, { count: 10, colors: IRON, vy: -7, speed: 9, size: 22 })
+      say("Plumb!", { x: at.x, y: at.y - 140 }, { color: MOON[0], size: 1 })
+      shakeBy(15)
+    },
+    thuds(at, { dust, shakeBy }) {
+      dust(at, { count: 14, speed: 12, size: 34, vy: -1 })
+      shakeBy(14)
+    },
     catches(at, { crack, glow }) {
       glow(at, 80, MOON[0], 10)
       crack(at, { way: 0, reach: 50, colors: GOLD, count: 5 })
@@ -150,6 +175,26 @@ const antics: Readonly<
     shh(at, { ring, say }) {
       ring({ x: at.x, y: at.y + 50 }, 90, SHUSH, 12)
       say("SHH!", { x: at.x, y: at.y - 34 }, { color: "#fff0cc", size: 0.95 })
+    },
+  },
+  huffkin: {
+    // The rope, along the whole floor under the hero.
+    slaps(at, { dust, shakeBy }) {
+      for (const aside of [-420, -140, 140, 420]) {
+        dust(
+          { x: at.x + aside, y: at.y },
+          { count: 3, speed: 5, size: 22, vy: -2 },
+        )
+      }
+      shakeBy(3)
+    },
+    // Over the head of whoever still skips there.
+    tangled(at, { say }) {
+      say("Oh dear.", { x: at.x, y: at.y - 330 }, { color: "#e8b0f0" })
+    },
+    pings(at, { ring, burst }) {
+      ring(at, 26, SHOT_COLORS.quaver, 8)
+      burst(at, { count: 2, colors: SHOT_COLORS.quaver, vy: -5, size: 12 })
     },
   },
   leaflet: {
@@ -256,6 +301,19 @@ const antics: Readonly<
         { color: "#ffe08a", size: 0.8 },
       )
       shakeBy(11)
+    },
+  },
+  tollcrab: {
+    guest(at, { ring, glow, say }) {
+      // It is about to be thrown.
+      preloadGlass(thrownBell.glasses, "next")
+      glow({ x: at.x, y: at.y + 110 }, 260, "#ffd45a", 24)
+      ring({ x: at.x, y: at.y + 110 }, 190, GOLD, 22)
+      say("Tonight YOU go in the bell!", { x: at.x, y: at.y - 40 }, REMEMBERS)
+    },
+    echo(at, { ring, say }) {
+      ring({ x: at.x, y: at.y + 110 }, 190, GOLD, 22)
+      say("Meet my echo!", { x: at.x, y: at.y - 40 }, REMEMBERS)
     },
   },
   sloshpot: {

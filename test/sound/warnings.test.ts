@@ -21,6 +21,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   dingle: ["", "drop"],
   eiderdowager: [
     "swoop",
+    "recoil",
     "quills",
     "tuck",
     "pillows",
@@ -30,7 +31,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "leak",
   ],
   hundredwight: Object.keys(HUNDREDWIGHT),
-  huffkin: ["barge", "puffs", "chord", "skylark", "pogo"],
+  huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
   omnibus: ["", "snap"],
   puddlewick: ["", "round"],
   slipsmith: ["oil", "squirt"],
@@ -38,7 +39,16 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   stenotaph: Object.keys(STENOTAPH),
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB),
-  treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
+  treble: [
+    "timber",
+    "scale",
+    "chord",
+    "skylark",
+    "dive",
+    "yodel",
+    "rope",
+    "umbrella",
+  ],
 }
 /** These need something that isn't here, such as a partner: so it is written down. */
 const STEPS: Readonly<Record<string, number>> = {
@@ -49,12 +59,16 @@ const STEPS: Readonly<Record<string, number>> = {
   "huffkin chord": 48,
   "huffkin skylark": 54,
   "huffkin pogo": 46,
+  "huffkin rope": 48,
+  "huffkin umbrella": 50,
   "treble timber": 44,
   "treble scale": 46,
   "treble chord": 48,
   "treble skylark": 54,
   "treble dive": 46,
   "treble yodel": 46,
+  "treble rope": 48,
+  "treble umbrella": 50,
 }
 
 /** How many seconds a foe really winds up for. */

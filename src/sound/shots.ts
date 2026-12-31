@@ -107,6 +107,10 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     bar(synth, { pitch: vary(988, 0.05), length: 0.09, loud: 0.2 })
     squeak(synth, { from: 990, to: 700, after: 0.03, length: 0.06, loud: 0.2 })
   },
+  /** The ring of the Hundredwight falls over. */
+  hoop: (synth) => bar(synth, { pitch: 330, length: 0.4, loud: 0.24 }),
+  /** And who is heavier than he is. */
+  plumb: (synth) => thump(synth, 58, 0.5, 0.26, 0.5),
   penny: (synth) => pennyLands(synth),
   skittle: (synth) => skittleLands(synth),
   pillow(synth) {

@@ -23,6 +23,13 @@ const WARNINGS: Partial<Record<FurnitureName, (synth: Synth) => void>> = {
       loud: 0.12,
     })
   },
+  echoBell(synth) {
+    // It draws breath: small strokes, faster and higher.
+    ;[0, 0.13, 0.24, 0.33, 0.4, 0.46].forEach((after, i) => {
+      const pitch = 700 + i * 90
+      bell(synth, { pitch, after, length: 0.09, loud: 0.26, bent: 0.02 })
+    })
+  },
   flatIron(synth) {
     // A rope creaks, three times and higher each time.
     for (const [i, at] of [0, 0.21, 0.42].entries()) {

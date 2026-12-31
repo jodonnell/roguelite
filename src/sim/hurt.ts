@@ -17,6 +17,7 @@ import { type Foe, setMood } from "./foes/foe"
 import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
+import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
@@ -223,7 +224,7 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
   if (!foe.isCopy) tellGone(run, foe)
-  if (!foe.isCopy) spillGold(run, payOf(foe, gold), x, y)
+  if (!foe.isCopy) spillGold(run, payOf(foe, gold) * payOfIdea(run), x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }

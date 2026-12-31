@@ -15,6 +15,7 @@ import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
 import type { Hidden } from "./hidden/hidden"
+import type { Beaten, IdeaName } from "./ideas"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
@@ -111,6 +112,9 @@ export type Run = {
   lordDoors: LordDoor[]
   /** The halls that the family has been in, by their doors. */
   met: readonly RoomName[]
+  /** How often it had beaten each lord, and what the one of this part has thought of. */
+  beaten: Beaten
+  idea: IdeaName | null
   /** For how many steps the hero has been on its way there. */
   passing: number | null
   /** The family has never sent this hero before. */

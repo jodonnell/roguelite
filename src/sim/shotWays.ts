@@ -12,6 +12,7 @@ import {
   SLOPES,
 } from "./grid"
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
+import { knockHoop } from "./foes/hundredwightRing"
 import { tell } from "./furniture/piece"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
@@ -210,6 +211,7 @@ export const sendBack = (
   if (shot.look === "clapper") return sendHome(run, shot)
   const part = BATTED[shot.look]
   if (part) bat(run, shot, part)
+  else if (shot.look === "hoop") knockHoop(run, shot)
   else if (shot.look === "ball") {
     Object.assign(shot, {
       isFriendly: true,

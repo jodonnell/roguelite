@@ -61,7 +61,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "leak",
   ],
   hundredwight: Object.keys(HUNDREDWIGHT_ATTACKS),
-  huffkin: ["barge", "puffs", "chord", "skylark", "pogo"],
+  huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
   omnibus: ["", "snap"],
   puddlewick: ["", "round"],
   slipsmith: ["oil", "squirt"],
@@ -69,7 +69,16 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   stenotaph: Object.keys(STENOTAPH_ATTACKS),
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB_ATTACKS),
-  treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
+  treble: [
+    "timber",
+    "scale",
+    "chord",
+    "skylark",
+    "dive",
+    "yodel",
+    "rope",
+    "umbrella",
+  ],
 }
 /** The halls of the lords, each of which has a door that is heard. */
 const LORDS_HALLS = parts.map(({ boss }) => boss)

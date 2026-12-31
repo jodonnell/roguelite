@@ -1,3 +1,4 @@
+import type { IdeaOf } from "@/src/sim/ideas"
 import type { Direction } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
 import {
@@ -10,7 +11,7 @@ import {
 } from "@/src/sim/foes/hundredwightHeft"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
-import { atBoss, play, playUntil } from "../play"
+import { atBoss, play, playUntil, withIdea } from "../play"
 
 /** What the tests of the Hundredwight and of his scales share. */
 
@@ -30,9 +31,13 @@ export const atHim = (hero: HeroName = "bellguard", seed = 1) => {
   return atBoss("weighHouse", { seed, heir, stats: heroes[hero].stats })
 }
 
-/** The same once he is up, with so many cracks, and he waits for what comes. */
-export const facingHim = (cracks = 0, hero?: HeroName) => {
-  const run = atHim(hero)
+/** The same once he is up, with this idea, with so many cracks, and he waits for what comes. */
+export const facingHim = (
+  cracks = 0,
+  hero?: HeroName,
+  idea: IdeaOf<"weighHouse"> | null = null,
+) => {
+  const run = withIdea(atHim(hero), idea)
   run.hero.safeSteps = 1000
   playUntil(run, () => him(run).attack === "ready")
   Object.assign(him(run), { cracks, safeSteps: 0 })

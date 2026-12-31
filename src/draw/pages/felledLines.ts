@@ -64,6 +64,7 @@ const BY_PIECE: Partial<Record<FurnitureName, string>> = {
   inkNib: "One drop of ink, and # was a blot on the family.",
   mouseTrap: "# went for the cheese.",
   ownHouse: "The Tollcrab swung its house at #, and didn't miss.",
+  thrownBell: "The Tollcrab had made up its bell for #, who is staying.",
   readingPile: "# always meant to get through that pile of books.",
   saw: "# sawed right through it, and stood right under it.",
   toyRam: "# was run down by a toy. It is quite wound up about it.",

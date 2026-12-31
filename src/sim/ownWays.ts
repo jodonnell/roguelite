@@ -2,6 +2,8 @@ import { holdStill } from "./body"
 import type { ShotLook, Shot } from "./shots"
 import type { Run } from "./state"
 import { stepChick } from "./chick"
+import { stepPlumb } from "./foes/hundredwightPlumb"
+import { stepHoop } from "./foes/hundredwightRing"
 import { stepHoot } from "./hoot"
 import { stepTome } from "./tome"
 import { grow } from "./weeds"
@@ -22,8 +24,11 @@ const lieStill = (run: Run, shot: Shot) => {
 export const ownWays: Partial<
   Record<ShotLook, (run: Run, shot: Shot) => void>
 > = {
+  // These know this file too, so it asks them only later.
   chick: (run, shot) => stepChick(run, shot),
+  hoop: (run, shot) => stepHoop(run, shot),
   hoot: (run, shot) => stepHoot(run, shot),
+  plumb: (run, shot) => stepPlumb(run, shot),
   rubble: lieStill,
   sprout: (run, shot) => grow(run, shot),
   tome: (run, shot) => stepTome(run, shot),

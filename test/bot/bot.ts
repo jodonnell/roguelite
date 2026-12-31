@@ -222,7 +222,7 @@ const TRICKS_WITHIN = 760
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
 const HOUSE_DAMAGE = 22
-const LIFTS: readonly string[] = ["toll", "hang", "drop"]
+const LIFTS: readonly string[] = ["toll", "hang", "drop", "guest"]
 const LIFT_WORTH = 15
 const LURES_WITHIN = 7 * CELL
 const LURE_WORTH = 0.03
@@ -730,6 +730,10 @@ export const createBot = (
       if (clapper && stops && !hasRung) {
         hasRung = true
         worth += CLAPPER_WORTH * (1 - t / 130)
+      }
+      if (sight?.echo && !hasRung && overlaps(box, sight.echo)) {
+        hasRung = true
+        worth += HOUSE_WORTH * (1 - t / 130)
       }
       const [crab] = sight?.foes ?? []
       const { house } = sight ?? {}

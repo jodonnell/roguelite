@@ -88,6 +88,12 @@ const LATER = [
   "chord",
 ] as const
 
+/** Something new comes after so many turns at the latest. */
+const TRIED_AFTER = 2
+
+/** What they have thought of, if this is their hall. */
+const ideaOf = ({ idea, at, castle }: Run) => (at === castle.boss ? idea : null)
+
 /** What an attack is called while one still gets to where it begins. */
 const TO = "to "
 
@@ -210,7 +216,12 @@ export const hopOver = (foe: Foe, run: Run) => {
   run.events.push({ type: "wary", x: foe.x, y: foe.y - foe.height })
 }
 
-const AS_ONE = ["chord", "skylark"]
+/** What they do as one. The last two are new ideas: see `ideas.ts`. */
+const AS_ONE: readonly string[] = ["chord", "skylark", "rope", "umbrella"]
+
+/** Whether the other one is in this too, or about to be. */
+export const joins = ({ attack }: Foe, what: string) =>
+  attack === what || attack === TO + what
 
 /** It was stopped in what it did, and has to find the tune again. */
 const goFlat = (foe: Foe, run: Run) => {
@@ -281,19 +292,30 @@ export const paceOf = ({ isAlone, health }: Foe) =>
 export const furyOf = ({ isAlone }: Foe) => (isAlone ? 1.5 : 1)
 
 /** In these she only stands there and sings, and what she sings is what hurts. */
-const STANDING = ["scale", "yodel"]
+const STANDING = ["scale", "yodel", "rope", "tangle", "umbrella"]
 /** Only one that comes at the hero hurts who touches it. */
 export const isHarmless = ({ mood, attack }: Foe) =>
   mood !== "strike" || STANDING.includes(attack)
 /** Full of air, it only gives way under a blow, which counts for so little. */
 const MUFFLED = 0.12
 /**
+ * An idea of theirs takes a while, and so a blow counts for more where it has gone wrong:
+ * bound by their own rope, and he with his umbrella over his ears.
+ */
+const HANDS_FULL = 0.45
+const OPEN: Partial<Record<string, number>> = { knot: 1.7, umbrella: 1.5 }
+/**
  * A blow always does something, so that nobody has to wait. But it only counts in full
  * once one of them is out of breath, and the good answers get them there. What finds
  * do goes by what a blow has done already.
  */
-export const yields = ({ mood }: Foe, kind: BlowKind) =>
-  mood === "rest" || kind === "find" ? 1 : MUFFLED
+export const yields = ({ kind: who, mood, attack }: Foe, kind: BlowKind) => {
+  // He has no hand left to hold his bellows shut.
+  const isFull = who === "huffkin" && attack === "umbrella"
+  if (isFull && mood === "strike" && kind !== "find") return HANDS_FULL
+  if (mood !== "rest") return kind === "find" ? 1 : MUFFLED
+  return (who === "huffkin" || attack === "knot" ? OPEN[attack] : null) ?? 1
+}
 
 /** Has nothing to do just now. */
 export const isFree = ({ mood, attack }: Foe) =>
@@ -338,12 +360,19 @@ const takeTurn = (
   const breath = isHasty ? HASTY_BREATH_STEPS : BREATH_STEPS
   if (foe.moodSteps < breath) return
   const order = isHasty ? LATER : AT_FIRST
-  const next = order[(foe.turns + other.turns) % order.length]
+  const turns = foe.turns + other.turns
+  const planned = order[turns % order.length]
+  const idea = ideaOf(run)
+  // What they have thought of takes the place of what they did together before. They
+  // can't wait to try it, once each has had a word.
+  const isEager = !foe.hasTried && !other.hasTried && turns >= TRIED_AFTER
+  const next = idea && (isEager || planned === "chord") ? idea : planned
   const isOtherFree = isFree(other) && other.moodSteps >= breath
-  if (next === "chord" || next === "skylark") {
+  if (AS_ONE.includes(next)) {
     if (!isOtherFree) return
     begin(foe, next)
     begin(other, next)
+    foe.hasTried ||= next === idea
     foe.turns += 1
     return
   }
@@ -434,6 +463,7 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
     foe.isAlone = true
     if (foe.attack) mourn(foe, run)
   }
+  foe.brings = other ? ideaOf(run) : null
   if (!foe.attack) foe.attack = "entrance"
   if (foe.mood === "idle") {
     moveOn(foe, run, player, other)

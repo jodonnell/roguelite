@@ -50,6 +50,7 @@ import { stepHidden } from "./hidden/goIn"
 import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
+import { type Beaten, drawIdea } from "./ideas"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
@@ -126,6 +127,8 @@ type RunOptions = Readonly<{
   gone?: number
   /** The halls of lords that the family has been in. */
   met?: readonly RoomName[]
+  /** And how often it has beaten them: see `ideas.ts`. */
+  beaten?: Beaten
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
   /** What the heir before this one has left, and what its castle was like. */
@@ -160,6 +163,7 @@ export const startRun = ({
   gear,
   gone = MANY_GONE,
   met = [],
+  beaten = {},
   isNew = false,
   left,
   part = 0,
@@ -266,6 +270,8 @@ export const startRun = ({
     way: null,
     lordDoors,
     met,
+    beaten,
+    idea: drawIdea(random, castle.rooms[castle.boss].template, beaten),
     passing: null,
     isNew,
     left,
