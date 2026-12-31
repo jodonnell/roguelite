@@ -6,4 +6,6 @@ export type QuirkEvent = Readonly<
   | { type: "bow" }
   /** A goose bites, or has eaten a cake. */
   | { type: "honk" | "gobble" }
+  /** A shadow strikes as its heir did before. */
+  | { type: "echo" }
 >

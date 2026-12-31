@@ -1,0 +1,57 @@
+import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import type { Run } from "@/src/sim/state"
+import { hurtLightly } from "./hurtLightly"
+import type { Quirk } from "./quirk"
+
+/** The shadow does everything so many steps after its heir. */
+export const SHADOW_LATE = 42
+const SHARE = 0.45
+const OVER = 50
+
+/** Blows that the shadow has seen, and will copy. */
+export type ShadowBlow = Readonly<{
+  at: number
+  box: Box
+  direction: Direction
+  damage: number
+}>
+
+const seenBlow = ({ hero, stats, step }: Run): ShadowBlow => {
+  const front = hero.x + hero.facing * stats.reach
+  return {
+    at: step + SHADOW_LATE,
+    direction: hero.facing,
+    damage: stats.damage * stats.cuts * SHARE,
+    box: {
+      left: Math.min(hero.x, front),
+      right: Math.max(hero.x, front),
+      top: hero.y - hero.height - OVER,
+      bottom: hero.y,
+    },
+  }
+}
+
+export const lateShadow: Quirk = {
+  name: "Late Shadow",
+  blurb: "Its shadow does all that it does, a little later. It hits, too.",
+  change(stats) {
+    stats.health = Math.round(stats.health * 0.85)
+  },
+  step(run) {
+    const { odd, hero, stats, step } = run
+    const blows = (odd.shadowBlows ??= [])
+    if (hero.move === "swing" && hero.moveSteps === stats.windup) {
+      blows.push(seenBlow(run))
+    }
+    if (blows.length === 0 || blows[0].at > step) return
+    const [{ box, direction, damage }] = blows.splice(0, 1)
+    run.events.push({ type: "echo", x: hero.x, y: hero.y })
+    for (const foe of run.rooms[run.at].foes) {
+      if (overlaps(box, boxOf(foe))) hurtLightly(run, foe, damage, direction)
+    }
+  },
+  react({ odd, events }) {
+    // It comes in by the same door, but what it had seen is left behind.
+    if (events.some(({ type }) => type === "room")) odd.shadowBlows = []
+  },
+}
