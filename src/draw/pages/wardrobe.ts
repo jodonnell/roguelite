@@ -64,6 +64,8 @@ import {
 
 const PANEL = { x: 1640, width: 384, left: 1448 }
 const PICTURE = 0.5
+/** How far over the name of a set its sign is. */
+const SIGN_UP = 72
 /** A mouse goes over others on its way to the panel. */
 const POINTING_SECONDS = 0.09
 const FLARE_SECONDS = 0.8
@@ -166,16 +168,20 @@ const createSign = (column: number) => {
   const set = setNames[column]
   const { x } = placeInCabinet(column, 0)
   const badge = createPart(badgeOf(set)).view
-  badge.scale.set(0.27)
+  badge.scale.set(0.29)
   const [, pale] = SET_COLORS[set]
-  const name = say(sets[set].name, 22, 0, { size: 25, color: pale })
-  fitTo(name, CABINET.width - 66)
+  const name = say(sets[set].name, 0, 0, {
+    size: 24,
+    color: pale,
+    wrap: CABINET.width - 24,
+  })
   const view = new Container({
     x,
     y: CABINET.y - 43,
     children: [badge, name],
   })
-  badge.x = -CABINET.width / 2 + 32
+  // It stands on the cabinet, right over its column.
+  badge.y = -SIGN_UP
   return { view, name, set }
 }
 
