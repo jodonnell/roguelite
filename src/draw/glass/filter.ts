@@ -60,7 +60,7 @@ void main() {
   vec4 glass = texture(uGlass, part);
   vec4 detail = texelFetch(uDetail, ivec2(at), 0);
   int id = int(detail.b * 255. + .5) + int(detail.a * 255. + .5) * 256;
-  vec4 pane = texelFetch(uPanes, ivec2(id & 63, id >> 6), 0);
+  vec4 pane = texelFetch(uPanes, ivec2(id & 127, id >> 7), 0);
 
   // What is lit breathes a little, each pane in its own time.
   float breath = .96 + .05 * sin(time * 1.1 + pane.a * 40.);
