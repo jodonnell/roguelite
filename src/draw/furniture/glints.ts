@@ -43,6 +43,8 @@ const star = (reach: number) => {
     .circle(0, 0, reach * 0.44)
     .fill({ color: "#bfe4ff", alpha: 0.2 })
     .poly(points)
+    .stroke({ color: "#1a1236", width: 5, alpha: 0.6, join: "round" })
+    .poly(points)
     .fill("#fffdf0")
 }
 
@@ -64,7 +66,7 @@ export type Glints = Readonly<{
   draw: (run: Run, alpha: number) => void
 }>
 
-/** From where to where it runs: along the longer side, and a little askew. */
+/** From where to where it runs: along the longer side. What is wide is crossed a little askew. */
 const wayOver = (part: Box, hero: Run["hero"]) => {
   const near = (from: number, to: number, at: number) => {
     const half = Math.min(to - from, LONGEST) / 2
@@ -78,7 +80,7 @@ const wayOver = (part: Box, hero: Run["hero"]) => {
   const isWide = wide >= high
   const [out, down] = isWide
     ? [wide * 0.42, Math.min(high * 0.24, wide * 0.3)]
-    : [Math.min(wide * 0.24, high * 0.3), high * 0.42]
+    : [0, high * 0.42]
   return {
     from: { x: x - out, y: y + (isWide ? down : -down) },
     to: { x: x + out, y: y + (isWide ? -down : down) },

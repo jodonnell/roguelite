@@ -97,9 +97,21 @@ describe("a piece that can be struck", () => {
     }
   })
 
-  it("asks no more once it is used up", () => {
-    const run = hall()
-    strikeAt(run)
+  it.each<FurnitureName>([
+    "chandelier",
+    "honeyPlug",
+    "nightLamp",
+    "pennyJam",
+    "stormJar",
+    "waxLid",
+  ])("asks no more once it is used up: %s", (kind) => {
+    const run = inRoom(kind)
+    const [part] = askedOf(pieceOf(run), run)
+    // What takes many blows goes on asking until the last of them.
+    for (let i = 0; i < 9 && askedOf(pieceOf(run), run).length > 0; i += 1) {
+      strikeFurniture(run, part, [])
+      play(run, {}, 30)
+    }
     expect(askedOf(pieceOf(run), run)).toEqual([])
   })
 

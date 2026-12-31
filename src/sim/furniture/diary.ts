@@ -64,7 +64,17 @@ export const diary: FurnitureKind = {
   ledges: (piece) => [piece.state === "" ? pageOf(piece) : NOWHERE],
   /** Where it curls up from the spine. */
   boxes,
-  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
+  /** There it lies on one side of it. */
+  asks: (piece) => {
+    if (piece.state !== "") return []
+    const spine = spineOf(piece)
+    const isRight = sideOf(piece) > 0
+    return boxes(piece).map((box) => ({
+      ...box,
+      left: isRight ? spine : box.left,
+      right: isRight ? box.right : spine,
+    }))
+  },
   struck(piece, run) {
     if (piece.state !== "") return
     const { hero } = run
