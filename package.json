@@ -19,7 +19,8 @@
     "test:changed": "vitest run --changed",
     "dev:mac": "vite --host $(tailscale ip -4)",
     "test:e2e": "playwright test",
-    "balance": "node scripts/balance.mjs"
+    "balance": "node scripts/balance.mjs",
+    "speed": "node scripts/speed.mjs"
   },
   "type": "module",
   "author": "Jacob",

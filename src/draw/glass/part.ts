@@ -11,10 +11,12 @@ import {
 import {
   type Glass,
   GLASS_RESOLUTION,
-  paintGlass,
+  cutGlass,
   sizeOf,
+  type Painting,
   type Pieces,
 } from "./paintPart"
+import { createPartPainter } from "./partPainter"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { createSketch } from "./sketch"
@@ -29,8 +31,23 @@ type Textures = Readonly<{
 /** Where the pictures go, so that they are there before they are shown. */
 let renderer: Renderer | null = null
 
+let paint: ReturnType<typeof createPartPainter> | null = null
+
+function* paintElsewhere(glass: Glass): Pieces<Painting> {
+  const cuts = yield* cutGlass(glass)
+  // Tests draw without other threads, and without glass.
+  paint ??= createPartPainter()
+  let painting: Painting | null = null
+  while (!painting) {
+    yield paint(cuts).then((done) => {
+      painting = done
+    })
+  }
+  return painting
+}
+
 function* makeTextures(glass: Glass): Pieces<Textures> {
-  const { width, height, left, top, ...pixels } = yield* paintGlass(glass)
+  const { width, height, left, top, ...pixels } = yield* paintElsewhere(glass)
   // It is shown in the units of its shapes, and has more pixels than that.
   const orig = new Rectangle(
     0,
@@ -64,15 +81,15 @@ export const preloadGlass = (pictures: readonly Glass[]) => {
   for (const glass of pictures) preloader.want(glass)
 }
 
-/** What painting may take of a frame: more on a page, as little else goes on. */
-const WORK_MS = { page: 9, run: 4 }
+/** What this may take of a frame. */
+const WORK_MS = 4
 
 /** Goes on painting what is wanted. Called once in each frame. */
-export const paintAhead = (to: Renderer, during: keyof typeof WORK_MS) => {
+export const paintAhead = (to: Renderer) => {
   renderer = to
   // Glows are soon made, and a warning needs them.
-  makeHalosAhead(to, WORK_MS[during] / 2)
-  preloader.work(WORK_MS[during])
+  makeHalosAhead(to, WORK_MS / 2)
+  preloader.work(WORK_MS)
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */

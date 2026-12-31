@@ -637,7 +637,9 @@ export const createRoomView = (): RoomView => {
       lights.step(run)
       arrival.step(run)
       if (run.freeze === 0) weather.step()
-      ground.visible = shown.toShow.some(({ layer }) => layer === "ground")
+      const isBare = shown.toShow.some(({ layer }) => layer === "ground")
+      if (ground.visible && !isBare) performance.mark("room painted")
+      ground.visible = isBare
       const { alight, frame } = shown
       if (!alight || !frame) return
       spread(run, shown, alight, frame.window)
