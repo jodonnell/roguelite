@@ -1,6 +1,7 @@
 import "./style.css"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
+import { createLostPad } from "./src/draw/lostPad"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
@@ -67,7 +68,8 @@ const startGame = async () => {
     },
     game.legacy.family.length > 0,
   )
-  stage.root.addChild(volumeView.view)
+  const lostPad = createLostPad(buttonReader.device)
+  stage.root.addChild(volumeView.view, lostPad.view)
   const sound = createSound(game, volume, menu, bindings)
 
   const loop = createLoop({
@@ -82,6 +84,8 @@ const startGame = async () => {
         screen.run.finds.offer !== null ||
         screen.run.folk.talk !== null
       const pressed = buttonReader.read(isOnPage)
+      // Not every browser says so when a gamepad goes.
+      if (buttonReader.isPadLost()) game.goAway()
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
       if (screen.name === "run") screen.run.help = comfort.help
@@ -108,6 +112,8 @@ const startGame = async () => {
       growWords(comfort.words)
       volumeView.draw(volume, game.screen)
       volumeView.view.visible &&= !menu.page
+      const seconds = Math.min(0.1, app.ticker.elapsedMS / 1000)
+      lostPad.draw(buttonReader.isPadLost(), game.screen, seconds)
     } catch (error) {
       reportError(error)
     }
