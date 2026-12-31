@@ -105,7 +105,7 @@ export const DARK_GOLD = "#e39a35"
 export const PEARL = "#fff6dc"
 
 /** How gold is painted, with whatever is engraved in it. */
-const gilded = (strokes: readonly Stroke[] = []): Painted => ({
+export const gilded = (strokes: readonly Stroke[] = []): Painted => ({
   deep: "#8a3a3c",
   high: "#fff2a8",
   round: 9,
