@@ -55,7 +55,9 @@ export const createView = ({ app, root }: Stage): View => {
       effects.view,
     ],
   })
-  const run = new Container({ children: [world, veil, hud.view, story.view] })
+  const run = new Container({
+    children: [world, veil, hud.view, hero.gauge, story.view],
+  })
   root.addChild(run, screens.view)
 
   return {

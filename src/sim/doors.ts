@@ -4,6 +4,7 @@ import { OPPOSITE } from "./castle"
 import { colorRoom } from "./color"
 import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
 import type { Hero } from "./hero"
+import { tellKnack } from "./knack"
 import { rooms } from "./rooms"
 import { gridWith, readPicture, type Side } from "./rooms/template"
 import type { Run } from "./state"
@@ -64,6 +65,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   takeDoor(run)
   run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
+  tellKnack(run, "enteredRoom")
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })
 }
 

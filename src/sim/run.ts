@@ -8,6 +8,7 @@ import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
+import { createKnack, tellKnack } from "./knack"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { quirks } from "./quirks"
@@ -38,7 +39,8 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
   )
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
-  const hero = createHero(start.x, start.y, stats)
+  const knack = createKnack(heir.hero, stats)
+  const hero = createHero(start.x, start.y, stats, knack)
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -84,7 +86,9 @@ export const stepRun = (run: Run, input: Input) => {
     for (const body of bodies) holdStill(body)
     return
   }
-  stepHero(hero, run.stats, held, grid, run.events)
+  stepHero(hero, run.stats, held, grid, run.events, (what) =>
+    tellKnack(run, what),
+  )
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
@@ -98,5 +102,6 @@ export const stepRun = (run: Run, input: Input) => {
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  tellKnack(run, "after")
   goThroughDoors(run)
 }

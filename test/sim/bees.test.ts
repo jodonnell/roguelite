@@ -24,7 +24,10 @@ const facing = (floor = "#..@.c...........#", stats: Partial<Stats> = {}) => {
 ${floor}
 ##################
 `,
-    { stats: { bees: BEES, beeDamage: 1, damage: 1, ...stats } },
+    {
+      heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
+      stats: { bees: BEES, beeDamage: 1, damage: 1, ...stats },
+    },
   )
   run.hero.safeSteps = 10_000
   for (const foe of foesOf(run)) {

@@ -61,7 +61,10 @@ const follow = (name: Look, clock = LONG_AGO) => {
   const { withKey, ...own }: HeroGlass = heroLooks[hero]
   const glass = name === KEYED && withKey ? withKey : own
   const moves = { ...MOVES, ...glass.moves }
-  const run = runIn(FLOOR, { stats: { ...heroes[hero].stats } })
+  const run = runIn(FLOOR, {
+    heir: { name: "Wren", hero, quirk: "storyteller" },
+    stats: heroes[hero].stats,
+  })
   if (name === KEYED) play(run, { spell: true }, 1)
   play(run, {}, 30)
   const poser = createPoser<HeroNumber>(standingAs(moves), [

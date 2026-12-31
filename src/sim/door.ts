@@ -102,7 +102,7 @@ const comeOut = (run: Run, { x, y, turns }: Door) => {
     bottom: y + BURST_BELOW,
   }
   const damage = stats.doorDamage * (1 + turns * DAMAGE_PER_TURN)
-  hitIn(run, around, damage, (foe) => (foe.x < x ? -1 : 1))
+  hitIn(run, around, damage, "knack", (foe) => (foe.x < x ? -1 : 1))
 }
 
 /** Winds up the door, wherever it is, with each blow of the key that lands. */

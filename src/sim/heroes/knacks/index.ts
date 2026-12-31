@@ -1,0 +1,40 @@
+import type { HeroName } from "@/src/sim/heroes"
+import { beekeeper, type BeekeeperKnack } from "./beekeeper"
+import { bellguard, type BellguardKnack } from "./bellguard"
+import { doorward, type DoorwardKnack } from "./doorward"
+import { foxglove, type FoxgloveKnack } from "./foxglove"
+import { grandmother, type GrandmotherKnack } from "./grandmother"
+import { magpie, type MagpieKnack } from "./magpie"
+import { miller, type MillerKnack } from "./miller"
+import type { Knack } from "./knack"
+
+/** What a hero's knack keeps. `of` tells whose it is, and so what there is. */
+export type KnackState =
+  | BeekeeperKnack
+  | BellguardKnack
+  | DoorwardKnack
+  | FoxgloveKnack
+  | GrandmotherKnack
+  | MagpieKnack
+  | MillerKnack
+
+type Knacks = {
+  readonly [Name in HeroName]: Knack<Extract<KnackState, { of: Name }>>
+}
+let knacks: Knacks | null = null
+
+/**
+ * The knack of each hero. They are put together only when one is needed, as the
+ * rules call the knacks and the knacks call the rules: whichever file is read
+ * first, the others are there by then.
+ */
+export const allKnacks = (): Knacks =>
+  (knacks ??= {
+    beekeeper,
+    bellguard,
+    doorward,
+    foxglove,
+    grandmother,
+    magpie,
+    miller,
+  })

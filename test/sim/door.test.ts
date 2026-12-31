@@ -20,7 +20,10 @@ const facing = (floor = "#..@.c...........#", doorDamage = 10) => {
 ${floor}
 ##################
 `,
-    { stats: { doorDamage } },
+    {
+      heir: { name: "Wren", hero: "doorward", quirk: "storyteller" },
+      stats: { doorDamage },
+    },
   )
   run.hero.safeSteps = 10_000
   for (const foe of foesOf(run)) {

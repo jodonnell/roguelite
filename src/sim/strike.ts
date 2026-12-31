@@ -3,6 +3,7 @@ import { turnKey } from "./door"
 import { type Box, boxOf, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
+import type { BlowKind } from "./heroes/knacks/knack"
 import { bounce, type Hero, isPlunging, swingPhase } from "./hero"
 import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
@@ -41,7 +42,7 @@ const swingBox = (hero: Hero, stats: Stats): Box | null => {
   }
 }
 
-const hitProp = (run: Run, prop: Prop) => {
+export const hitProp = (run: Run, prop: Prop) => {
   const room = run.rooms[run.at]
   const { gold, cakeOdds, height } = PROPS[prop.kind]
   const { x, kind } = prop
@@ -64,6 +65,7 @@ export const hitIn = (
   run: Run,
   box: Box,
   damage: number,
+  kind: BlowKind,
   wayTo: (foe: Foe) => Direction = () => run.hero.facing,
 ): boolean => {
   const { hero } = run
@@ -75,7 +77,7 @@ export const hitIn = (
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
     const { health } = foe
-    hurtFoe(run, foe, damage, wayTo(foe))
+    hurtFoe(run, foe, damage, wayTo(foe), kind)
     if (foe.health >= health) continue
     sendBee(run, foe)
     turnKey(run)
@@ -98,7 +100,7 @@ const plunge = (run: Run) => {
   }
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  if (hitIn(run, under, stats.damage * stats.plunge) || isOnSpikes) {
+  if (hitIn(run, under, stats.damage * stats.plunge, "plunge") || isOnSpikes) {
     bounce(hero, stats, events)
   }
 }
@@ -114,7 +116,9 @@ const slam = (run: Run) => {
     bottom: y,
   }
   // It goes out to both sides, whichever way the hero looks.
-  hitIn(run, around, damage * part * SLAM_PART, (foe) => (foe.x < x ? -1 : 1))
+  hitIn(run, around, damage * part * SLAM_PART, "slam", (foe) =>
+    foe.x < x ? -1 : 1,
+  )
 }
 
 /** Hits whatever the hero's weapon is on. */
@@ -124,7 +128,7 @@ export const strike = (run: Run) => {
   if (hero.hasSlammed && stats.slamReach > 0) slam(run)
   const box = swingBox(hero, stats)
   if (box) cutShots(run, box)
-  if (!box || !hitIn(run, box, stats.damage)) return
+  if (!box || !hitIn(run, box, stats.damage, "swing")) return
   if (hero.isGrounded) hero.vx = -hero.facing * RECOIL
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
 }

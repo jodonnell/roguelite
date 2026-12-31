@@ -1,0 +1,356 @@
+import type { Foe } from "@/src/sim/foes/foe"
+import { setMood } from "@/src/sim/foes/foe"
+import { bounce, type Hero, startMove } from "@/src/sim/hero"
+import type { Shot } from "@/src/sim/shots"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { burst } from "@/src/sim/stepShots"
+import { hitProp } from "@/src/sim/strike"
+import type { Blow, Harm, Knack } from "./knack"
+
+/*
+ * The bellguard's bell. He ducks into it, and nothing gets through. What hits it in
+ * the first moment makes it ring: that stuns what is near, turns shots back and, if
+ * it was a blow, charges the sword. What hits it later knocks it over his eyes.
+ */
+
+type Place = Readonly<{ x: number; y: number }>
+
+export type BellguardKnack = {
+  of: "bellguard"
+  /** Where the bell is: on his head, over all of him, or over his eyes. */
+  bell: "worn" | "down" | "over"
+  /** For how many steps it has been there. */
+  bellSteps: number
+  /** Steps until he can duck again. */
+  rest: number
+  /** The safe steps he had when he ducked. The bell guards him meanwhile. */
+  safeSteps: number
+  /** How fast he falls. */
+  fall: number
+  /** What the bell has caught in this step, and whether that was a blow. */
+  caught: { isBlow: boolean; isSpiky: boolean } | null
+  /** How many blows ring on in the sword, and for how many steps they still do. */
+  tolls: number
+  tollSteps: number
+  /** The blow that they went into. It may hit more than one foe. */
+  mighty: { key: string; tolls: number; hasRung: boolean } | null
+  /** Where that blow rings at the end of this step, and how far. */
+  echo: (Place & { reach: number }) | null
+}
+
+/** For how long the bell rings, from the step in which he ducks. */
+export const RING_WITHIN = 11
+/** He is in it for so long at least, and at most. */
+const LEAST_STEPS = 15
+const MOST_STEPS = 45
+const REST_STEPS = 14
+/** For so long he stumbles about, and nothing hurts him at first. */
+export const OVER_STEPS = 48
+const OVER_SAFE_STEPS = 34
+const OVER_SPEED = 0.35
+const KNOCK_BACK = 9
+const KNOCK_UP = 13
+
+const RING_REACH = 260
+const RING_FREEZE = 8
+const RING_SAFE_STEPS = 26
+const STUN_STEPS = 64
+/** What is too heavy to be stunned for long loses its strike all the same. */
+const STEADY_WEIGHT = 5
+const STEADY_STUN_STEPS = 28
+const STUN_PUSH = 9
+/** What is turned back flies at least this fast. */
+const TURNED_SPEED = 17
+
+export const MOST_TOLLS = 3
+export const TOLL_STEPS = 360
+/** By how many tolls are in it. */
+const MIGHT = [1, 1.7, 2.3, 3]
+const MIGHTY_PUSH = 1.6
+const MIGHTY_FREEZE = 10
+/** The third is heard in all of the room. */
+const ECHO_REACH = [0, 0, 230, 4000]
+
+/** A bell that comes down this fast tolls. */
+const DONG_FALL = 14
+const DONG_REACH = 170
+const DONG_STUN_STEPS = 26
+
+/** What is left of his speed in the bell: it slides if he is fast. */
+const SLIDE = 0.955
+const STOP = 0.8
+const AIR = 0.985
+/** The bell is heavy: it ends a jump, and pulls him down. */
+const DUCK_RISE = 5
+const DUCK_WEIGHT = 0.8
+
+const tell = (run: Run, what: string, force: number, at?: Place) => {
+  const { x, y, height } = run.hero
+  run.events.push({
+    type: "knack",
+    hero: "bellguard",
+    what,
+    force,
+    x: at?.x ?? x,
+    y: at?.y ?? y - height / 2,
+  })
+}
+
+const middleOf = ({ x, y, height }: Place & { height: number }): Place => ({
+  x,
+  y: y - height / 2,
+})
+const farFrom = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
+
+const moveBell = (state: BellguardKnack, bell: BellguardKnack["bell"]) => {
+  state.bell = bell
+  state.bellSteps = 0
+}
+
+const duck = (state: BellguardKnack, run: Run) => {
+  const { hero } = run
+  hero.spellWait = 0
+  hero.vy = Math.max(hero.vy, -DUCK_RISE)
+  hero.isJumping = false
+  state.safeSteps = hero.safeSteps
+  hero.safeSteps = 0
+  moveBell(state, "down")
+  startMove(hero, "knack")
+  tell(run, "duck", 0)
+}
+
+/** The bell comes up again, and he is as safe as if he had not ducked. */
+const rise = (state: BellguardKnack, run: Run) => {
+  run.hero.safeSteps = Math.max(run.hero.safeSteps, state.safeSteps)
+  state.rest = REST_STEPS
+  moveBell(state, "worn")
+  startMove(run.hero, "free")
+  tell(run, "rise", 0)
+}
+
+const stun = (foe: Foe, from: Place, steps: number) => {
+  if (kindOf(foe.kind).weight >= STEADY_WEIGHT) {
+    foe.stunSteps = Math.max(foe.stunSteps, Math.min(steps, STEADY_STUN_STEPS))
+    foe.vx = 0
+    if (foe.mood === "strike") setMood(foe, "rest")
+    return
+  }
+  foe.stunSteps = Math.max(foe.stunSteps, steps)
+  foe.vx = foe.x < from.x ? -STUN_PUSH : STUN_PUSH
+  setMood(foe, "idle")
+}
+
+/** Sends a shot at the nearest foe, or back to where it came from. */
+const turnBack = (run: Run, shot: Shot) => {
+  const from = middleOf(shot)
+  const [target] = run.rooms[run.at].foes
+    .map(middleOf)
+    .sort((a, b) => farFrom(a, from) - farFrom(b, from))
+  const speed = Math.max(TURNED_SPEED, Math.hypot(shot.vx, shot.vy))
+  const way = target
+    ? { x: target.x - from.x, y: target.y - from.y }
+    : { x: -shot.vx || run.hero.facing, y: -shot.vy }
+  // A wave can't leave the floor.
+  if (shot.look === "wave") way.y = 0
+  const far = Math.hypot(way.x, way.y) || 1
+  shot.vx = (way.x / far) * speed
+  shot.vy = (way.y / far) * speed
+  shot.gravity = 0
+  shot.age = 0
+  shot.isFriendly = true
+  delete shot.lasts
+}
+
+/** Burning wax can only be put out. */
+const sendOff = (run: Run, shot: Shot) => {
+  if (shot.look === "puddle") burst(run, shot)
+  else turnBack(run, shot)
+}
+
+const ringOut = (run: Run, from: Place, reach: number) => {
+  const room = run.rooms[run.at]
+  for (const foe of room.foes) {
+    if (farFrom(middleOf(foe), from) - foe.width / 2 > reach) continue
+    if (foe.isWarded) {
+      foe.isWarded = false
+      run.events.push({ type: "wardBroke", ...middleOf(foe) })
+    }
+    stun(foe, from, STUN_STEPS)
+  }
+  for (const shot of run.shots) {
+    if (shot.isFriendly || farFrom(middleOf(shot), from) > reach) continue
+    sendOff(run, shot)
+  }
+  for (const prop of room.props) {
+    if (prop.kind === "jar" && farFrom(prop, from) < reach) hitProp(run, prop)
+  }
+}
+
+/** A blow was caught in time. */
+const ring = (
+  state: BellguardKnack,
+  run: Run,
+  { isBlow, isSpiky }: NonNullable<BellguardKnack["caught"]>,
+) => {
+  const { hero, stats, events } = run
+  if (isBlow) {
+    state.tolls = Math.min(MOST_TOLLS, state.tolls + 1)
+    state.tollSteps = TOLL_STEPS
+  }
+  ringOut(run, middleOf(hero), RING_REACH)
+  moveBell(state, "worn")
+  startMove(hero, "free")
+  hero.dashes = stats.dashes
+  hero.dashRest = 0
+  hero.airJumps = stats.airJumps
+  hero.safeSteps = Math.max(hero.safeSteps, RING_SAFE_STEPS)
+  if (isSpiky || !hero.isGrounded) bounce(hero, stats, events)
+  run.freeze = Math.max(run.freeze, RING_FREEZE)
+  tell(run, "ring", 0.4)
+  if (isBlow) tell(run, `toll ${state.tolls}`, 0)
+}
+
+/** Where on the bell something hits it. */
+const sideOf = (hero: Hero, { fromX, by }: Harm): Place => {
+  const { x, y } = middleOf(hero)
+  if (by === "spikes") return { x, y: hero.y }
+  return { x: x + (fromX < x ? -1 : 1) * hero.width * 0.7, y }
+}
+
+const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
+  const { hero, stats } = run
+  const { fromX, by } = harm
+  tell(run, "knocked", 0.3, sideOf(hero, harm))
+  hero.vx = ((hero.x < fromX ? -1 : 1) * KNOCK_BACK) / stats.weight
+  if (by === "spikes") hero.vy = -KNOCK_UP
+  hero.safeSteps = OVER_SAFE_STEPS
+  state.tolls = 0
+  moveBell(state, "over")
+  run.freeze = Math.max(run.freeze, RING_FREEZE / 2)
+}
+
+const canDuck = ({ rest, bell }: BellguardKnack, { move, spellWait }: Hero) =>
+  spellWait > 0 && rest === 0 && bell === "worn" && move !== "hurt"
+
+/** All that one swing hits belongs to one blow, and so does all at once. */
+const keyOf = ({ hero, step }: Run, { kind }: Blow) =>
+  kind === "swing" ? `swing ${hero.swings}` : `${kind} ${step}`
+
+export const bellguard: Knack<BellguardKnack> = {
+  create: () => ({
+    of: "bellguard",
+    bell: "worn",
+    bellSteps: 0,
+    rest: 0,
+    safeSteps: 0,
+    fall: 0,
+    caught: null,
+    tolls: 0,
+    tollSteps: 0,
+    mighty: null,
+    echo: null,
+  }),
+
+  step(state, run) {
+    const { hero } = run
+    state.bellSteps += 1
+    state.rest = Math.max(0, state.rest - 1)
+    state.safeSteps = Math.max(0, state.safeSteps - 1)
+    state.fall = hero.vy
+    if (state.tolls > 0) {
+      state.tollSteps -= 1
+      if (state.tollSteps <= 0) {
+        state.tolls = 0
+        tell(run, "faded", 0)
+      }
+    }
+    if (canDuck(state, hero)) duck(state, run)
+    const { bell, bellSteps } = state
+    if (bell === "down") {
+      const isLetGo = !hero.held.spell && bellSteps >= LEAST_STEPS
+      if (isLetGo || bellSteps >= MOST_STEPS) rise(state, run)
+    }
+    if (bell === "over" && bellSteps >= OVER_STEPS) rise(state, run)
+  },
+
+  move({ bell }, { hero, stats }) {
+    if (bell === "over") {
+      const way = Number(hero.held.right) - Number(hero.held.left)
+      hero.vx += (way * stats.speed * OVER_SPEED - hero.vx) * 0.2
+      return
+    }
+    const isFast = Math.abs(hero.vx) > stats.speed
+    hero.vx *= hero.isGrounded ? (isFast ? SLIDE : STOP) : AIR
+    if (!hero.isGrounded) hero.vy += DUCK_WEIGHT
+  },
+
+  takes(state, run, harm) {
+    if (state.bell !== "down") return false
+    const { by } = harm
+    const foe = typeof by === "object" && "foe" in by ? by.foe : null
+    if (state.caught || (foe && foe.stunSteps > 0)) return true
+    if (state.bellSteps >= RING_WITHIN) {
+      knock(state, run, harm)
+      return true
+    }
+    const isSpiky = by === "spikes"
+    // Whoever is only run into has struck no blow.
+    const isBlow = foe ? foe.mood === "strike" : !isSpiky
+    state.caught = { isBlow, isSpiky }
+    tell(run, "caught", 0, sideOf(run.hero, harm))
+    if (typeof by === "object" && "shot" in by) sendOff(run, by.shot)
+    return true
+  },
+
+  hurt(state) {
+    state.tolls = 0
+  },
+
+  landed(state, run) {
+    if (state.bell !== "down" || state.fall < DONG_FALL) return
+    const { hero } = run
+    for (const foe of run.rooms[run.at].foes) {
+      const away = farFrom(middleOf(foe), middleOf(hero)) - foe.width / 2
+      if (away < DONG_REACH) stun(foe, hero, DONG_STUN_STEPS)
+    }
+    tell(run, "dong", 0.35, hero)
+  },
+
+  strike(state, run, blow) {
+    if (!["swing", "plunge", "slam"].includes(blow.kind)) return
+    const key = keyOf(run, blow)
+    if (state.mighty?.key !== key) {
+      if (state.tolls === 0) return
+      state.mighty = { key, tolls: state.tolls, hasRung: false }
+      state.tolls = 0
+    }
+    blow.damage *= MIGHT[state.mighty.tolls]
+    blow.push *= MIGHTY_PUSH
+    blow.isMighty = true
+  },
+
+  hit(state, run, blow) {
+    const { mighty } = state
+    if (!mighty || mighty.hasRung || mighty.key !== keyOf(run, blow)) return
+    mighty.hasRung = true
+    const at = middleOf(blow.foe)
+    run.freeze = Math.max(run.freeze, MIGHTY_FREEZE)
+    tell(run, `mighty ${mighty.tolls}`, 0.3 + 0.2 * mighty.tolls, at)
+    const reach = ECHO_REACH[mighty.tolls]
+    if (reach > 0) state.echo = { ...at, reach }
+  },
+
+  after(state, run) {
+    const { caught, echo } = state
+    state.caught = null
+    state.echo = null
+    if (caught) ring(state, run, caught)
+    if (echo) ringOut(run, echo, echo.reach)
+  },
+
+  enteredRoom(state) {
+    state.caught = null
+    state.echo = null
+  },
+}

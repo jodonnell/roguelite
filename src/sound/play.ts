@@ -3,6 +3,7 @@ import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { playKnack } from "./knacks"
 import { pitchOf, rising } from "./scale"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
 
@@ -203,6 +204,8 @@ const SOUNDS: {
     tone(synth, { type: "square", from: 260, to: 120, ...wood })
     tinkle(later(synth, 0.05), 2 + turns, 0.05)
   },
+
+  knack: playKnack,
 
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),

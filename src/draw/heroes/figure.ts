@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
 import type { Glass } from "../glass/paintPart"
+import { createHalo } from "../glass/halo"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createShards } from "../glass/shards"
 import { createStreaks, type StreakLook } from "../glass/streaks"
@@ -96,11 +97,15 @@ export type HeroGlass = Readonly<{
   /** Sits loose on the head. Without one, the helm itself is loose. */
   hat?: Glass
   eyes?: Readonly<Record<Mood, Glass>>
+  /** Whether its eyes are covered now, so that nothing is seen of them. */
+  isBlind?: (run: Run) => boolean
   /** A shine in its eye when gold is near, which it also looks at. */
   gleam?: Glass
   /** Held at 0, 0 and pointing right, and how far away its tip is. */
   weapon: Glass
   weaponLength: number
+  /** A light around the weapon, from 0 to 1, when a knack is in it. */
+  weaponGlow?: Readonly<{ color: string; much: (run: Run) => number }>
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
   /** What it is like while its door stands somewhere else. */
@@ -159,6 +164,15 @@ const joinParts = (glass: HeroGlass) => {
   const hat = partOf(glass.hat)
   const weapon = partOf(glass.weapon)
   const farWeapon = partOf(glass.farWeapon)
+  const weaponGlow = glass.weaponGlow && createHalo(glass.weapon)
+  if (glass.weaponGlow && weaponGlow) {
+    weaponGlow.tint = glass.weaponGlow.color
+    weaponGlow.alpha = 0
+    // The glass itself comes when it is painted, and yet lies on top.
+    weaponGlow.zIndex = -1
+    weapon.view.sortableChildren = true
+    weapon.view.addChild(weaponGlow)
+  }
   const eyes = {
     calm: partOf(glass.eyes?.calm),
     tired: partOf(glass.eyes?.tired),
@@ -260,7 +274,7 @@ const joinParts = (glass: HeroGlass) => {
     })
   }
 
-  const face = (mood: Mood, isBlinking: boolean) => {
+  const face = (mood: Mood | null, isBlinking: boolean) => {
     for (const [name, part] of Object.entries(eyes)) {
       part.view.visible = name === mood
     }
@@ -297,6 +311,9 @@ const joinParts = (glass: HeroGlass) => {
     shine,
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
+    },
+    glow(much: number) {
+      if (weaponGlow) weaponGlow.alpha = much
     },
     /** What is seen of the weapons, or all of them. */
     clip(by: Container | null) {
@@ -449,6 +466,8 @@ const EDGE_TURN = 0.15
 /** From where on the blade leaves light behind. */
 const LIGHT_FROM = 0.52
 const FLASH_STEPS = 5
+/** What its knack does is seen for so long without flickering. */
+const PROUD_STEPS = 40
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -492,6 +511,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let lastSpeed = 0
   let sinceHurt = 1000
   let sinceTurn = 1000
+  let sinceKnack = 1000
   let facing = 0
   /** What he was up to in the last step. */
   let doing = ""
@@ -596,6 +616,13 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
           shards.burst(event, { count: 9, colors: bladeLight, vx, vy: -6 })
         }
         break
+      case "knack":
+        if (event.force === 0) break
+        sinceKnack = 0
+        // It springs up by as much as it is felt, and what sits loose hops.
+        squash.hit(event.force * 0.5)
+        drag.kick(-event.force * 30)
+        break
       case "hiccup":
         squash.hit(0.2)
         drag.kick(-7)
@@ -661,6 +688,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     sinceWon += 1
     sinceHurt += 1
     sinceTurn += 1
+    sinceKnack += 1
     stride +=
       ((hero.isGrounded ? hero.vx * hero.facing : 0) / moves.stride) * 6.283
     was = now
@@ -745,10 +773,16 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),
       )
-      parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
+      const mood = glass.isBlind?.(run) ? null : moodOf(run)
+      parts.face(mood, time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
+      const glow = glass.weaponGlow?.much(run) ?? 0
+      parts.glow(glow * (0.88 + 0.12 * Math.sin(time * 0.35)))
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
-      parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
+      // It isn't safe because it was hurt, so it is seen whole.
+      const isProud = sinceKnack < PROUD_STEPS && sinceHurt > PROUD_STEPS
+      const isGone = isSafe && !isProud && time % 8 < 4
+      parts.view.alpha = isGone ? 0.45 : 1
       streaks.draw(isStill ? 1 : alpha)
       shards.draw(run.freeze > 0 ? 0 : alpha)
     },
