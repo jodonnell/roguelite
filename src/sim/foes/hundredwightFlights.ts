@@ -88,9 +88,11 @@ export const throwUp = (foe: Foe, run: Run, height: number, what: string) => {
   antic(foe, run, what)
 }
 
-/** Whether he holds on to the chains, or lies there, and isn't up to anything. */
-const isHoldingOn = ({ mood, attack }: Foe) =>
-  mood === "idle" || attack === "over"
+/** Whether he holds on to the chains, as he isn't up to anything. */
+const isHoldingOn = ({ mood }: Foe) => mood === "idle"
+
+/** He has let go of the chains, as he is about to do something, or in the middle of it. */
+const isBusy = ({ mood }: Foe) => mood === "windup" || mood === "strike"
 
 /** The hero has come down this hard in the pan that he isn't in. */
 export const pressed = (
@@ -101,11 +103,15 @@ export const pressed = (
   highest: number = HIGHEST,
 ) => {
   if (foe.safeSteps > 0 || !isIn(foe, flip(side))) return
+  // On his back he goes up with his pan, and stays where he is.
+  if (foe.attack === "over") return
   if (isHoldingOn(foe)) {
     throwUp(foe, run, GRIPS_HEIGHT, "holds on")
     return
   }
-  const height = Math.min(highest, force * GAINS[foe.cracks])
+  // Any good blow that takes him by surprise turns him over.
+  const least = isBusy(foe) && force >= MEET_FORCE ? OVER_FROM : 0
+  const height = Math.min(highest, Math.max(least, force * GAINS[foe.cracks]))
   throwUp(foe, run, height, height < OVER_FROM ? "hops" : "thrown")
 }
 

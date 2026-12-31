@@ -13,8 +13,11 @@ import type { Idea } from "./hundredwightAgain"
 /** So long he sits there and looks at the other pan, if nobody comes near. */
 export const WAKE_STEPS = 190
 
-/** How long he lies on his back. */
-export const OVER_STEPS = 42
+/**
+ * How long he lies on his back. Whoever stands in the other pan is thrown up as he comes
+ * down, and has the time to come over to him and strike.
+ */
+export const OVER_STEPS = 100
 
 /** What he keeps in mind. */
 export type Heft = Readonly<{
@@ -51,8 +54,8 @@ export const TRAVEL = 2.5 * CELL
 export const SLAM_SPEED = 0.3
 /** So long it stays down after that. */
 export const HOLD_STEPS = 26
-/** For so long after that, the other pan still meets who comes down in it. */
-export const MEET_STEPS = 10
+/** As long as it does, the other hangs high, and throws up again who comes down in it. */
+export const MEET_STEPS = HOLD_STEPS
 /** And only if it was so strong: no little hop throws up what weighs a hundred. */
 export const MEET_FORCE = 170
 
