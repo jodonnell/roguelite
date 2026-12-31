@@ -1,3 +1,4 @@
+import { ASK } from "@/src/sim/foes/ask"
 import type { Glass } from "../glass/paintPart"
 import { creep } from "../pose"
 import type { FoeGlass } from "./figure"
@@ -189,10 +190,13 @@ export const sloshpot: FoeGlass = {
       steps: 18,
     },
   },
-  stirs({ foe: { mood, moodSteps }, time, walked }) {
+  stirs({ foe: { mood, moodSteps, attack }, time, walked }) {
     const step = Math.sin(walked / 9) * 0.3
     const slosh = Math.sin(time * 0.11)
     const boil = mood === "windup" ? Math.sin(moodSteps * 0.7) : 0
+    // A ball that can be hit back is seen on it first, as large as it will be.
+    const isBall = attack === ASK && mood === "windup"
+    const ball = isBall ? Math.min(1, moodSteps / 30) : 0
     /** It is thrown back by what it spits out, and wobbles. */
     const recoil = mood === "strike" ? Math.exp(-moodSteps / 7) : 0
     return {
@@ -202,7 +206,11 @@ export const sloshpot: FoeGlass = {
         tall: slosh * 0.012,
       },
       ink: { turn: Math.sin(time * 0.11 - 1) * 0.1 + boil * 0.12 },
-      blob: { wide: boil * 0.06, tall: -boil * 0.08 },
+      blob: {
+        wide: boil * 0.06 + ball * 0.25,
+        tall: -boil * 0.08 + ball * 0.55,
+        y: -ball * 10,
+      },
       quill: { turn: Math.sin(time * 0.08) * 0.05 },
       farFoot: { turn: step },
       nearFoot: { turn: -step },

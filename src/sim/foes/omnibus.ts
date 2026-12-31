@@ -1,5 +1,9 @@
 import type { FoeKind } from "./foe"
+import { blowGusts } from "./gusts"
 import { leapAtHero } from "./leap"
+
+/** Less of one than its champion blows. */
+const GUST = { damage: 9, lasts: 30 }
 
 /** A fat book of many books. It leaps on heroes, and falls apart into leaflets. */
 export const omnibus: FoeKind = {
@@ -22,5 +26,6 @@ export const omnibus: FoeKind = {
     up: 24,
     across: 11,
     flightSteps: 40,
+    slams: (foe, run) => blowGusts(foe, run, GUST),
   }),
 }
