@@ -3,6 +3,8 @@ import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
+import type { FindName } from "@/src/sim/finds"
+import type { Thing } from "@/src/sim/finds/find"
 import type { FurnitureName } from "@/src/sim/furniture"
 import type { Piece } from "@/src/sim/furniture/piece"
 import type { HeroName } from "@/src/sim/heroes"
@@ -40,6 +42,7 @@ type Retold =
   | "honk"
   | "seam"
   | "thud"
+  | "find"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -97,6 +100,14 @@ export type Cue = Readonly<
     | { type: "seam"; seams: number }
     /** Something heavy comes down: this foe, or null for anything else. */
     | { type: "thud"; foe: FoeName | null }
+    /** What a find does. See `finds/voice.ts`. */
+    | {
+        type: "find"
+        find: FindName
+        does: "acts" | "comes" | "opens"
+        count: number
+      }
+    | { type: "findCounts"; find: FindName; count: number; isMore: boolean }
     /** `nth` and `throws` are explained in `furniture/voice.ts`. */
     | {
         type: "furniture"
@@ -197,6 +208,9 @@ type Seen = {
   kinds: ReadonlyMap<number, FoeName>
   /** The shots, and whether they still hang and wait. */
   shots: ReadonlyMap<Shot, boolean>
+  /** How far each thing of a find reached, and what the finds had counted. */
+  things: ReadonlyMap<Thing, number>
+  tallies: Run["finds"]["tallies"]
   /** What each piece of furniture was at. */
   pieces: ReadonlyMap<Piece, string>
   foes: ReadonlyMap<
@@ -222,6 +236,8 @@ const see = (run: Run): Seen => {
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
     shots: new Map(run.shots.map((shot) => [shot, isWaiting(shot)])),
+    things: new Map(run.finds.things.map((thing) => [thing, thing.reach])),
+    tallies: { ...run.finds.tallies },
     pieces: new Map(pieces.map((piece) => [piece, wordOf(piece)])),
     foes: new Map(
       here.map((foe) => {
@@ -334,6 +350,11 @@ const createRunListener = () => {
           ({ x }) => Math.abs(x - event.x) < CELL,
         )
         return { type: "thud", side, foe: by?.kind ?? null }
+      }
+      case "find": {
+        const { find } = event
+        const count = run.finds.tallies[find] ?? 0
+        return { type: "find", side, find, does: "acts", count }
       }
       case "honk": {
         const { attack, aimY } = ladyOf(run) ?? { attack: "wake", aimY: 0 }
@@ -464,6 +485,29 @@ const createRunListener = () => {
       return [{ type: "furnitureGoes", side, piece: kind, state, bit }]
     })
 
+  const ofFinds = (run: Run, { things, tallies }: Seen): Cue[] => {
+    const cues: Cue[] = []
+    for (const thing of run.finds.things) {
+      const was = things.get(thing)
+      const does =
+        was === undefined ? "comes" : was === 0 && thing.reach > 0 && "opens"
+      if (!does) continue
+      const { find, x } = thing
+      const side = sideIn(run, x)
+      const count = run.finds.tallies[find] ?? 0
+      cues.push({ type: "find", side, find, does, count })
+    }
+    for (const find of run.finds.has) {
+      const count = run.finds.tallies[find] ?? 0
+      const was = tallies[find] ?? 0
+      if (count === was) continue
+      const side = sideIn(run, run.hero.x)
+      const isMore = count > was
+      cues.push({ type: "findCounts", side, find, count, isMore })
+    }
+    return cues
+  }
+
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
     if (ending === "won") {
@@ -521,6 +565,7 @@ const createRunListener = () => {
       ...ofShots(run, before),
       ...ofWax(run, before),
       ...ofPieces(run, before),
+      ...ofFinds(run, before),
       ...ofRoom(run, before),
     )
     seen = see(run)
