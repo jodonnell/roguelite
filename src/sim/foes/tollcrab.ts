@@ -22,12 +22,12 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run) => void
 }>
 
-const HEALTH = 1500
+const HEALTH = 1400
 const IDLE_STEPS = 34
 /** It bears so many bounces in a row, then it rings the hero off. */
 const BEARS_BOUNCES = 3
-/** For so long it stands open after a crack. */
-const CRACK_STEPS = 80
+/** For so long it does nothing after a crack. */
+const CRACK_STEPS = 60
 
 const CREEP_SPEED = 2.4
 const SIDLE_SPEED = 5
@@ -103,6 +103,12 @@ export const tollcrab: FoeKind = {
   gold: 220,
   isBoss: true,
   pace: paceOf,
+  guards({ mood, attack, y, height }, { hero }) {
+    // While it moves, or cracks, it has its bell pulled down over all of it.
+    if (mood === "idle" || attack === "crack") return true
+    if (attack === "scuttle") return mood === "strike"
+    return attack === "shrug" && hero.y <= y - height / 2
+  },
   act(foe, run) {
     const next = PHASES.at(foe.cracks + 1)
     if (next && foe.health <= next.from * HEALTH) crack(foe, run)

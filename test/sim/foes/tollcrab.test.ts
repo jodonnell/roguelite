@@ -66,7 +66,7 @@ describe("the tollcrab", () => {
     attacks.forEach((attack, i) => expect(attack).not.toBe(attacks[i - 1]))
   })
 
-  it("cracks twice as it loses its health, and stands open each time", () => {
+  it("cracks twice as it loses its health, and is dazed each time", () => {
     const run = atBoss()
     const boss = bossOf(run)
     boss.mood = "windup"
@@ -199,6 +199,48 @@ describe("the tollcrab", () => {
     return boss
   }
 
+  it("keeps its bell shut while it moves, and is hurt where it stands", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    const isHurtIn = (what: Partial<Foe>) => {
+      Object.assign(boss, { health: tollcrab.health, ...what })
+      hurtFoe(run, boss, 1, 1)
+      return boss.health < tollcrab.health
+    }
+    expect(isHurtIn({ mood: "idle" })).toBe(false)
+    expect(isHurtIn({ mood: "strike", attack: "scuttle" })).toBe(false)
+    expect(isHurtIn({ mood: "windup", attack: "scuttle" })).toBe(true)
+    expect(isHurtIn({ mood: "strike", attack: "toll" })).toBe(true)
+    expect(isHurtIn({ mood: "rest", attack: "scuttle" })).toBe(true)
+  })
+
+  it("is not hurt from above once it hums, but from the side", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    const losesTo = (feet: number) => {
+      const { health } = boss
+      run.hero.y = feet
+      hurtFoe(run, boss, 1, 1)
+      return health - boss.health
+    }
+    boss.attack = "shrug"
+    for (const mood of ["windup", "strike", "rest"] as const) {
+      boss.mood = mood
+      expect(losesTo(boss.y - boss.height)).toBe(0)
+      expect(losesTo(boss.y)).toBe(1)
+    }
+  })
+
+  it("can't be hurt while it cracks", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    boss.health = tollcrab.health / 2
+    watch(run, 1, () => {})
+    expect(boss.attack).toBe("crack")
+    hurtFoe(run, boss, 1, 1)
+    expect(boss.health).toBe(tollcrab.health / 2)
+  })
+
   it("knows more attacks after each crack", () => {
     const known = [0, 1, 2].map((cracks) => {
       const run = atBoss()
@@ -297,6 +339,7 @@ describe("the tollcrab", () => {
   it("wins the run when it falls, and its gold comes to the hero", () => {
     const run = atBoss()
     const boss = bossOf(run)
+    boss.mood = "rest"
     hurtFoe(run, boss, boss.health, 1)
     expect(run.ending).toBe("won")
     playUntil(run, () => run.rooms[run.at].loot.length === 0)
