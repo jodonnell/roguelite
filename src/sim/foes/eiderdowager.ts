@@ -1,8 +1,9 @@
 import { pick, draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
-import { ATTACKS, flyTo } from "./eiderdowagerAttacks"
+import { ATTACKS, dropButtons, flyTo } from "./eiderdowagerAttacks"
 import { type Air, airOf, headOf, PLUMP, SIZES } from "./eiderdowagerCourses"
-import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { fallInto, isFallen } from "./eiderdowagerFalls"
+import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /** How she is after each seam that bursts. */
 type Phase = Readonly<{
@@ -11,17 +12,20 @@ type Phase = Readonly<{
   /** Her wind-ups are this much of what they are at first. */
   pace: number
   idleSteps: number
+  /** What is new. It comes first, and by itself. */
+  fresh: readonly string[]
+  /** Then come any of these, and more than one thing at once. */
   attacks: readonly string[]
   /** How she moves between two attacks. */
   move: (foe: Foe, run: Run, air: Air) => void
 }>
 
-const HEALTH = 1100
+const HEALTH = 950
 /** From when the hero comes in until she is up in the air, and awake. */
 export const WAKE_STEPS = 150
 const RISES_AT = 62
 const HONKS_AT = 112
-export const SEAM_STEPS = 80
+export const SEAM_STEPS = 62
 /** She bears so many bounces, then none counts until the hero has stood again. */
 const BEARS_BOUNCES = 3
 const SLIP_SPEED = 30
@@ -40,36 +44,39 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    idleSteps: 58,
-    attacks: ["swoop", "quills", "tuck", "pillows"],
+    idleSteps: 26,
+    fresh: ["swoop", "pillows", "quills", "tuck"],
+    attacks: ["swoop", "pillows", "quills", "tuck"],
     /** She glides about, as a dowager does. */
     move(foe, run, air) {
-      const x = run.hero.x + roomyWay(run, air) * 430
+      const x = run.hero.x + roomyWay(run, air) * 270
       const sway = Math.sin(run.step / 24)
-      flyTo(foe, x + sway * 120, air.floor - 270 + sway * 46, 10)
+      flyTo(foe, x + sway * 60, air.floor - 190 + sway * 40, 16)
     },
   },
   {
     from: 0.67,
-    pace: 0.9,
-    idleSteps: 50,
-    attacks: ["hem", "honk", "moult", "tuck", "quills"],
+    pace: 0.94,
+    idleSteps: 20,
+    fresh: ["hem", "honk"],
+    attacks: ["hem", "honk", "quills", "tuck", "pillows"],
     /** She flits from one place to the next. */
     move(foe, run, air) {
       if (foe.moodSteps % 24 === 1) {
         const way = roomyWay(run, air)
-        const aside = 260 + draw(run, 280)
+        const aside = 170 + draw(run, 200)
         foe.aimX = clamp(run.hero.x + way * aside, air.left, air.right)
-        foe.aimY = air.floor - 150 - draw(run, 220)
+        foe.aimY = air.floor - 60 - draw(run, 190)
       }
       flyTo(foe, foe.aimX, foe.aimY, 30)
     },
   },
   {
     from: 0.34,
-    pace: 0.82,
-    idleSteps: 46,
-    attacks: ["leak", "hem", "honk", "moult", "swoop"],
+    pace: 0.88,
+    idleSteps: 18,
+    fresh: ["leak", "moult"],
+    attacks: ["leak", "moult", "honk", "hem", "tuck"],
     /** There is so little in her that she only hops, and the floor throws her. */
     move(foe, run, air) {
       if (foe.moodSteps === 1) foe.aimX = roomyWay(run, air)
@@ -105,10 +112,45 @@ const wake = (foe: Foe, run: Run, air: Air) => {
 /** A seam bursts: all she has thrown is gone, and she gets out of the way. */
 const burstSeam = (foe: Foe, run: Run) => {
   foe.cracks += 1
+  foe.turns = 0
   foe.attack = "seam"
   setMood(foe, "idle")
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
   run.events.push({ type: "seam", x: foe.x, y: foe.y - foe.height / 2 })
+}
+
+const chooseAttack = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
+  const others = attacks.filter((name) => name !== foe.solo)
+  const next = fresh[foe.turns] ?? pick(run, others)
+  foe.turns += 1
+  foe.solo = next
+  return next
+}
+
+/** Nothing is left in her at last, and a blow sends her off, if she lets it. */
+const LIGHT_FROM = 2
+const LIGHT_SPEED = 15
+/** In these she comes at the hero. */
+const FLIGHTS = ["swoop", "hem", "leak"]
+const BATTED_SPEED = 20
+
+const feel = (foe: Foe, run: Run, { kind, direction, look }: Felt) => {
+  if (look === "pillow" && !isFallen(foe)) {
+    fallInto(foe, run, "stuffed")
+    return
+  }
+  if (kind === "shot" || kind === "find") return
+  // Whoever dares to meet her head on knocks her out of the air. The blow has
+  // already changed how fast she is, but not where she came from.
+  const isMet =
+    FLIGHTS.includes(foe.attack) && direction * (foe.x - foe.wasX) < 0
+  if (foe.mood === "strike" && isMet && kind !== "plunge") {
+    fallInto(foe, run, "batted")
+    foe.vx = direction * BATTED_SPEED
+    foe.vy = -4
+  } else if (foe.cracks >= LIGHT_FROM && foe.mood !== "strike") {
+    foe.vx = direction * LIGHT_SPEED
+  }
 }
 
 const begin = (foe: Foe, run: Run, air: Air, attack: string) => {
@@ -158,6 +200,7 @@ export const eiderdowager: FoeKind = {
   pace: paceOf,
   parts: headOf,
   isHarmless: ({ mood }) => mood !== "strike",
+  feels: feel,
   act(foe, run) {
     const air = airOf(run.rooms[run.at].grid)
     if (!foe.attack) foe.attack = "wake"
@@ -170,6 +213,7 @@ export const eiderdowager: FoeKind = {
       keepSafe(foe)
       if (foe.mood === "rest") setMood(foe, "idle")
     }
+    if (foe.mood !== "strike") dropButtons(run)
     switch (foe.mood) {
       case "idle": {
         if (foe.attack === "wake") {
@@ -186,8 +230,7 @@ export const eiderdowager: FoeKind = {
           if (isSlipping) foe.vx = roomyWay(run, air) * SLIP_SPEED
           if (foe.moodSteps < phase.idleSteps) break
         }
-        const others = phase.attacks.filter((name) => name !== foe.attack)
-        begin(foe, run, air, pick(run, others))
+        begin(foe, run, air, chooseAttack(foe, run, phase))
         break
       }
       case "windup": {

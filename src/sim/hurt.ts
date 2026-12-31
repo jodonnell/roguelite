@@ -15,6 +15,7 @@ import { startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
+import type { ShotLook } from "./shots"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf } from "./stepFoes"
 
@@ -134,6 +135,8 @@ type HurtOptions = Readonly<{
   kind?: BlowKind
   /** How hard it throws the foe back, if not as the weapon does. */
   push?: number
+  /** What flew into it, if that was it. */
+  look?: ShotLook
 }>
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
@@ -142,7 +145,7 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
-  { kind = "find", push = run.stats.push }: HurtOptions = {},
+  { kind = "find", push = run.stats.push, look }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
@@ -156,6 +159,9 @@ export const hurtFoe = (
   }
   changeBlow(run, blow)
   land(run, blow, push)
+  if (foe.health > 0) {
+    kindOf(foe.kind).feels?.(foe, run, { kind, direction, look })
+  }
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {

@@ -1,4 +1,5 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
+import { cutThread } from "./foes/eiderdowagerFalls"
 import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
 import { CELL, isStoneAt } from "./grid"
@@ -50,8 +51,10 @@ export const cutShots = (run: Run, box: Box) => {
     if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
-    } else if (!UNCUT.includes(shot.look) && !sendBack(run, shot))
+    } else if (!UNCUT.includes(shot.look) && !sendBack(run, shot)) {
       burst(run, shot)
+      if (shot.look === "button") cutThread(run)
+    }
   }
 }
 
@@ -129,7 +132,8 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
   shot.struck.push(foe.id)
   // What stands still throws a foe back to where it came from.
   const way = shot.vx || foe.x - shot.x
-  hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1, { kind: "shot" })
+  const { damage, look } = shot
+  hurtFoe(run, foe, damage, way < 0 ? -1 : 1, { kind: "shot", look })
   splash(run, shot, foe)
   return !flyOn(run, shot)
 }

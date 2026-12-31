@@ -336,6 +336,17 @@ const pillow: Glass = [
   disc(0, 0, 6, 6, "#ffcf4a", { light: 1.5, outer: 3 }),
 ]
 
+/** As large as a saucer, and with four holes. */
+const button: Glass = [
+  disc(0, 0, 25, 25, "#ffc94a", { light: 1.25, outer: 6 }),
+  disc(0, 0, 17, 17, "#ffe6a0", { light: 1.4, outer: 4 }),
+  ...[-1, 1].flatMap((x) =>
+    [-1, 1].map((y) =>
+      disc(x * 6, y * 6, 3.4, 3.4, "#2b2433", { light: 0.3, outer: 1 }),
+    ),
+  ),
+]
+
 /** A curled feather with a fluffy end. */
 const tuft: Glass = [
   disc(-10, 13, 10, 9, "#fff0e6", { light: 1.35, outer: 4 }),
@@ -531,6 +542,20 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       },
     }
   },
+  button(glow) {
+    const view = withHalo(button, glow)
+    return {
+      view,
+      draw(shot, age) {
+        // It trembles once the thread is pulled, and spins as it goes.
+        const isPulled = shot.vx !== 0 || shot.vy !== 0
+        const isGoing = age > (shot.waits ?? 0)
+        const shake = isPulled && !isGoing ? Math.sin(age * 2.2) * 0.12 : 0
+        view.rotation = isGoing ? age * 0.4 : Math.sin(age * 0.12) * 0.2
+        view.scale.set(SCALE * (Math.min(1, age / 5) + shake))
+      },
+    }
+  },
   down(glow) {
     const view = withHalo(tuft, glow)
     return {
@@ -685,6 +710,7 @@ export const createShotsView = (): ShotsView => {
     quill,
     pillow,
     tuft,
+    button,
     honk,
   ]
   preloadGlass([...glowing, pool, wing, ...championShotGlass])

@@ -92,6 +92,10 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     const pitch = vary(1175, 0.04)
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
   },
+  button(synth) {
+    const pitch = vary(1760, 0.05)
+    bell(synth, { pitch, length: 0.12, loud: 0.12, bent: 0.05 })
+  },
   down(synth) {
     noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
   },
@@ -382,6 +386,17 @@ const SOUNDS: {
       const horn = { after, length: 0.16, loud: 0.26, cutoff: 1600 }
       tone(synth, { type: "sawtooth", from, to: from * 0.86, ...horn })
     }
+  },
+  floored(synth, { how }) {
+    // What it was is heard first, and then all of her at once.
+    if (how === "snapped") {
+      tone(synth, { from: 1400, to: 240, length: 0.12, loud: 0.3 })
+    } else if (how === "stuffed") {
+      tone(synth, { from: 160, to: 520, length: 0.14, loud: 0.34 })
+    } else {
+      noise(synth, { from: 1700, to: 420, length: 0.2, loud: 0.4, q: 0.7 })
+    }
+    thump(later(synth, 0.05), 64, 0.55, 0.26)
   },
   seam(synth) {
     noise(synth, { from: 900, to: 4200, attack: 0.05, length: 0.34, loud: 0.5 })

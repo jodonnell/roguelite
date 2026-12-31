@@ -51,6 +51,7 @@ const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
   bell: "bell",
   blot: "ink",
   chip: "bell",
+  button: "ribbon",
   down: "ribbon",
   groan: "bell",
   honk: "bell",

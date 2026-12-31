@@ -1,6 +1,7 @@
 import type { Direction } from "./body"
+import type { Foe } from "./foes/foe"
 import { CELL, cellAt, type Grid, isSlope, SLOPES } from "./grid"
-import { launch, type Shot } from "./shots"
+import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
 
@@ -77,22 +78,50 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   return floor !== null
 }
 
+/** So fast it goes back, and what it does there, as a part of a blow. */
+const BATTED_SPEED = 23
+const BATTED: Partial<Record<ShotLook, number>> = { pillow: 1, quill: 0.35 }
+
+/** Bats a pillow or a quill back at whoever is nearest. */
+const bat = (run: Run, shot: Shot, part: number) => {
+  const wayTo = ({ x, y, height }: Foe) => {
+    const right = x - shot.x
+    const down = y - height / 2 - (shot.y - shot.height / 2)
+    return { right, down, far: Math.hypot(right, down) || 1 }
+  }
+  const up = { right: 0, down: -1, far: 1 }
+  const { right, down, far } = run.rooms[run.at].foes
+    .map(wayTo)
+    .reduce((a, b) => (a !== up && a.far < b.far ? a : b), up)
+  Object.assign(shot, {
+    isFriendly: true,
+    age: 0,
+    gravity: 0,
+    vx: (right / far) * BATTED_SPEED,
+    vy: (down / far) * BATTED_SPEED,
+    damage: run.stats.damage * part,
+  })
+}
+
 /** Sends a shot back to where it came from, if that is possible. */
 export const sendBack = (
   run: Run,
   shot: Shot,
   way: Direction = run.hero.facing,
 ): boolean => {
-  if (shot.look !== "ball") return false
-  Object.assign(shot, {
-    isFriendly: true,
-    age: 0,
-    gravity: 0,
-    bounces: 0,
-    vx: way * Math.abs(shot.vx) * BACK_SPEED,
-    vy: 0,
-    damage: run.stats.damage * BACK_PART,
-  })
+  const part = BATTED[shot.look]
+  if (part) bat(run, shot, part)
+  else if (shot.look === "ball") {
+    Object.assign(shot, {
+      isFriendly: true,
+      age: 0,
+      gravity: 0,
+      bounces: 0,
+      vx: way * Math.abs(shot.vx) * BACK_SPEED,
+      vy: 0,
+      damage: run.stats.damage * BACK_PART,
+    })
+  } else return false
   run.events.push({
     type: "sentBack",
     x: shot.x,

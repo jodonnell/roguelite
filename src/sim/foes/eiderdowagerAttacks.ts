@@ -1,14 +1,7 @@
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import {
-  type Air,
-  airOf,
-  courseOf,
-  perchNear,
-  PLUMP,
-  sideOf,
-} from "./eiderdowagerCourses"
+import { type Air, courseOf, PLUMP, sideOf } from "./eiderdowagerCourses"
 import { type Foe, turnToHero } from "./foe"
 
 type Move = (foe: Foe, run: Run, air: Air) => void
@@ -81,35 +74,171 @@ const startOf = (foe: Foe, air: Air) =>
 const thud = (foe: Foe, run: Run) =>
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
 
-const TUCK_FROM = 640
+const TUCK_FROM = 450
 const TUCK_FOLLOWS = 26
 const TUCK_SPEED = 30
 
 const QUILLS = 5
 const QUILL_SPEED = 13
-const QUILL_SPREAD = 0.48
-const QUILLS_AWAY = 540
+const QUILL_SPREAD = 0.6
+const QUILLS_AWAY = 430
 /** She hangs so high over the floor then that a jump gets there. */
-const QUILLS_FROM = 225
+const QUILLS_FROM = 190
 const VOLLEY_STEPS = 34
 
-const PILLOWS = 5
-const PILLOW_STEPS = 24
-const PILLOWS_FROM = 520
+const PILLOWS = 4
+const PILLOW_STEPS = 26
+const PILLOWS_FROM = 390
 const PILLOW_FOLLOWS = 6.5
 
+/** Near enough to be reached between two honks. */
+const HONKS_AWAY = 500
 const HONKS = 3
-const HONK_STEPS = 48
-const HONK_SPEED = 12
+const HONK_STEPS = 44
+const HONK_SPEED = 13
 const HONK_SIZE = 70
 /** It goes just over who stands, and right through who jumps. */
 const HIGH_HONK = 152
 
-const MOULT_FROM = 540
-const MOULT_STEPS = 105
+/** Low enough to be jumped at, through all that she lets fall. */
+const MOULT_FROM = 330
+const MOULT_AWAY = 300
+const MOULT_STEPS = 90
 const DOWN_STEPS = 6
 /** Each falls this part of the room on from the last, so that they lie even. */
 const NEXT_DOWN = 0.618
+
+const DOWN_SPEED = 7.5
+/** Once it is known, her down takes its time, and is there when she comes again. */
+const SHEDS_EVERY = 13
+const LINGERING_SPEED = 2.1
+/** How much faster a honk makes it aside. */
+const BLOWN_SPEED = 8
+
+const BUTTONS = 3
+const BUTTON_SPEED = 15
+/** They hang there until the thread is pulled. */
+const BUTTON_WAITS = 600
+const PULL_STEPS = 24
+const BUTTON_BEHIND = 130
+const BUTTON_SIZE = 40
+
+/** For so long she flies on when she was hit out of the air. */
+const BATTED_STEPS = 10
+
+/** Whether each attack of this phase has been seen, so that they come together. */
+const isInFull = ({ cracks, turns }: Foe) => turns > SEEN_AFTER[cracks]
+/** So many attacks are new in each phase, and come by themselves first. */
+const SEEN_AFTER = [99, 2, 2]
+
+/**
+ * As she sews she leaves buttons on her way, with the thread through them. When she
+ * is done she pulls it, and they come along to her. Cut one before, and it snaps.
+ */
+const leaveButtons = (foe: Foe, run: Run, air: Air) => {
+  const course = courseOf(foe, air)
+  if (!course) return
+  for (let i = 0; i < BUTTONS; i += 1) {
+    const place = (course.length * (i + 0.3)) / BUTTONS
+    const gone = foe.moodSteps * course.speed - BUTTON_BEHIND
+    if (place <= gone - course.speed || place > gone) continue
+    const { x, y } = course.at(place)
+    launch(run, {
+      look: "button",
+      size: BUTTON_SIZE,
+      damage: 21,
+      gravity: 0,
+      x,
+      y: y - foe.height / 2 + BUTTON_SIZE / 2,
+      vx: 0,
+      vy: 0,
+      waits: BUTTON_WAITS,
+    })
+  }
+}
+
+/** Whatever stops her as she sews, no button hangs there that nobody pulls. */
+export const dropButtons = (run: Run) => {
+  run.shots = run.shots.filter(
+    ({ look, vx, vy }) => look !== "button" || vx !== 0 || vy !== 0,
+  )
+}
+
+const pullThread = ({ x, y }: Foe, { shots }: Run) => {
+  for (const shot of shots) {
+    if (shot.look !== "button" || shot.isFriendly) continue
+    const [right, down] = [x - shot.x, y - 30 - shot.y]
+    const far = Math.hypot(right, down) || 1
+    shot.vx = (right / far) * BUTTON_SPEED
+    shot.vy = (down / far) * BUTTON_SPEED
+    // Long enough to see which way they are about to go.
+    shot.waits = shot.age + PULL_STEPS
+    shot.lasts = shot.waits + far / BUTTON_SPEED
+  }
+}
+
+/** Two quills to each side, along the floor and over it. */
+const spill = (foe: Foe, run: Run) => {
+  for (const way of [-1, 1]) {
+    for (const rise of [0, 0.62]) {
+      launch(run, {
+        look: "quill",
+        size: 30,
+        damage: 21,
+        gravity: 0,
+        x: foe.x + way * 120,
+        y: foe.y - 24,
+        vx: way * Math.cos(rise) * QUILL_SPEED,
+        vy: -Math.sin(rise) * QUILL_SPEED,
+      })
+    }
+  }
+}
+
+/** A tuft that hangs about where she has been. */
+const shed = ({ x, y, height }: Foe, run: Run) =>
+  launch(run, {
+    look: "down",
+    size: 34,
+    damage: 15,
+    gravity: 0,
+    x,
+    y: y - height / 2,
+    vx: 0,
+    vy: LINGERING_SPEED,
+    waits: 10,
+  })
+
+/** Every honk shakes some down from the beams, to both sides of the hero. */
+const shakeDown = (run: Run, { left, right, top }: Air) => {
+  for (const aside of [-190, 150]) {
+    launch(run, {
+      look: "down",
+      size: 34,
+      damage: 15,
+      gravity: 0,
+      x: clamp(run.hero.x + aside, left + 20, right - 20),
+      y: top + 34,
+      vx: 0,
+      vy: DOWN_SPEED,
+    })
+  }
+}
+
+/** Whatever down is still in the air goes with a honk. */
+const blowDown = ({ facing }: Foe, { shots }: Run) => {
+  for (const shot of shots) {
+    if (shot.look === "down" && !shot.isFriendly) shot.vx = facing * BLOWN_SPEED
+  }
+}
+
+/** She never begins one of these: they come over her. */
+const fall = {
+  windupSteps: 0,
+  settledSteps: 0,
+  gather() {},
+  strike: () => true,
+}
 
 /** A fan of quills to where the hero is, with room between any two. */
 const throwQuills = (foe: Foe, run: Run, count: number) => {
@@ -122,7 +251,7 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
     launch(run, {
       look: "quill",
       size: 30,
-      damage: 24,
+      damage: 21,
       gravity: 0,
       x: from,
       y: y + 15,
@@ -135,9 +264,9 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Dives at the hero and slides on along the floor. Jump over her. */
   swoop: {
-    windupSteps: 62,
-    settledSteps: 22,
-    restSteps: 78,
+    windupSteps: 44,
+    settledSteps: 16,
+    restSteps: 34,
     choose(foe, run, air) {
       fromFarSide(foe, run, air)
       foe.aimY = air.floor
@@ -158,9 +287,9 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Throws her quills in a fan. Cut them, or stand between. */
   quills: {
-    windupSteps: 50,
-    settledSteps: 12,
-    restSteps: 66,
+    windupSteps: 38,
+    settledSteps: 10,
+    restSteps: 26,
     choose: fromFarSide,
     gather(foe, { hero }, air, left) {
       const x = clamp(
@@ -174,11 +303,11 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       foe.vx = 0
       foe.vy = 0
       if (foe.moodSteps === 1) throwQuills(foe, run, QUILLS)
-      if (foe.cracks > 0 && foe.moodSteps === VOLLEY_STEPS) {
+      if (isInFull(foe) && foe.moodSteps === VOLLEY_STEPS) {
         // The second goes between where the first went.
         throwQuills(foe, run, QUILLS - 1)
       }
-      return foe.moodSteps >= (foe.cracks > 0 ? VOLLEY_STEPS : 1) + 14
+      return foe.moodSteps >= (isInFull(foe) ? VOLLEY_STEPS : 1) + 14
     },
     rest(foe) {
       foe.vx = 0
@@ -187,13 +316,14 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Spreads out over the hero, and drops flat. Run out from under her. */
   tuck: {
-    windupSteps: 58,
-    settledSteps: 20,
-    restSteps: 92,
+    windupSteps: 47,
+    settledSteps: 18,
+    restSteps: 44,
     gather(foe, { hero }, { left: wall, right, floor }, left) {
       const half = 165
       const x = clamp(hero.x, wall + half, right - half)
-      foe.vx = clamp((x - foe.x) * 0.3, -TUCK_FOLLOWS, TUCK_FOLLOWS)
+      const wanted = clamp((x - foe.x) * 0.3, -TUCK_FOLLOWS, TUCK_FOLLOWS)
+      foe.vx += (wanted - foe.vx) * 0.45
       foe.vy = (floor - TUCK_FROM - foe.y) * (left <= 1 ? 1 : 2 / (left + 1))
     },
     strike(foe, run) {
@@ -201,15 +331,16 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       foe.vy = Math.min(TUCK_SPEED, foe.vy + 2.4)
       if (!foe.isGrounded || foe.moodSteps < 3) return false
       thud(foe, run)
+      if (isInFull(foe)) spill(foe, run)
       return true
     },
     rest: sink,
   },
   /** Drops pillows on the hero as she follows it. Keep going. */
   pillows: {
-    windupSteps: 48,
+    windupSteps: 36,
     settledSteps: 8,
-    restSteps: 124,
+    restSteps: 40,
     gather(foe, run, { floor }, left) {
       turnToHero(foe, run)
       arrive(foe, run.hero.x, floor - PILLOWS_FROM, left)
@@ -222,7 +353,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "pillow",
           size: 64,
-          damage: 24,
+          damage: 21,
           gravity: 0.5,
           x: foe.x,
           y: foe.y,
@@ -235,41 +366,47 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     /** With so little left in her she drifts down like a feather. */
     rest(foe) {
       foe.vx = Math.cos(foe.moodSteps / 13) * 5
-      foe.vy = foe.isGrounded ? 0.5 : 4.4 + Math.sin(foe.moodSteps / 6.5) * 2
+      foe.vy = foe.isGrounded ? 0.5 : 5.8 + Math.sin(foe.moodSteps / 6.5) * 2
       if (foe.isGrounded) foe.vx = 0
     },
   },
   /** Goes through the room as a needle does. Stand where the thread is high. */
   hem: {
-    windupSteps: 66,
-    settledSteps: 30,
-    restSteps: 84,
+    windupSteps: 42,
+    settledSteps: 18,
+    restSteps: 36,
     choose: fromFarSide,
     gather(foe, run, air, left) {
       foe.aimX = run.hero.x
       const { x, y } = startOf(foe, air)
       arrive(foe, x, y, left)
     },
-    strike: (foe, _, air) => follow(foe, air),
+    strike(foe, run, air) {
+      const isOver = follow(foe, air)
+      leaveButtons(foe, run, air)
+      if (isOver) pullThread(foe, run)
+      return isOver
+    },
     rest: sink,
   },
   /** Honks along the floor, low or high. Jump the low ones, not the high. */
   honk: {
-    windupSteps: 58,
-    settledSteps: 18,
-    restSteps: 80,
+    windupSteps: 40,
+    settledSteps: 12,
+    restSteps: 30,
     choose: fromFarSide,
-    gather(foe, _, { left: wall, right, floor }, left) {
+    gather(foe, { hero }, { left: wall, right, floor }, left) {
       const off = PLUMP.width / 2 + 8
-      arrive(foe, foe.facing > 0 ? wall + off : right - off, floor, left)
+      const x = hero.x - foe.facing * HONKS_AWAY
+      arrive(foe, clamp(x, wall + off, right - off), floor, left)
     },
-    strike(foe, run, { floor }) {
+    strike(foe, run, air) {
+      const { floor } = air
       foe.vx = 0
       foe.vy = 0.5
-      const honks = HONKS + Math.max(0, foe.cracks - 1)
       if (
         foe.moodSteps % HONK_STEPS === 1 &&
-        foe.moodSteps < honks * HONK_STEPS
+        foe.moodSteps < HONKS * HONK_STEPS
       ) {
         // Never the same three times: `aimY` counts how often it was in a row.
         const isSame = Math.abs(foe.aimY) < 2 && draw(run, 2) === 0
@@ -280,7 +417,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "honk",
           size: HONK_SIZE,
-          damage: 24,
+          damage: 21,
           gravity: 0,
           x,
           y,
@@ -288,18 +425,21 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
           vy: 0,
         })
         run.events.push({ type: "honk", x, y })
+        blowDown(foe, run)
+        if (isInFull(foe)) shakeDown(run, air)
       }
-      return foe.moodSteps >= (honks - 1) * HONK_STEPS + 20
+      return foe.moodSteps >= (HONKS - 1) * HONK_STEPS + 20
     },
     rest: sink,
   },
   /** Shakes her down out all over the room. Go where none falls, or cut it. */
   moult: {
-    windupSteps: 52,
-    settledSteps: 10,
-    restSteps: 100,
-    gather(foe, _, { middle, floor }, left) {
-      arrive(foe, middle, floor - MOULT_FROM, left)
+    windupSteps: 38,
+    settledSteps: 8,
+    restSteps: 30,
+    gather(foe, { hero }, { middle, floor }, left) {
+      const x = clamp(middle, hero.x - MOULT_AWAY, hero.x + MOULT_AWAY)
+      arrive(foe, x, floor - MOULT_FROM, left)
     },
     strike(foe, run, { left, right, top }) {
       foe.vx = 0
@@ -314,28 +454,23 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "down",
           size: 34,
-          damage: 20,
+          damage: 15,
           gravity: 0,
           x: clamp(from, left + 20, right - 20),
           y: top + 34,
           vx: 0,
-          vy: 7.5,
+          vy: isInFull(foe) ? LINGERING_SPEED : DOWN_SPEED,
         })
       }
       return foe.moodSteps >= MOULT_STEPS
     },
-    /** She is cold now, and sits down on the nearest platform to shiver. */
-    rest(foe, run) {
-      const { grid } = run.rooms[run.at]
-      const perch = perchNear(grid, foe.x, airOf(grid))
-      flyTo(foe, perch.x, perch.y, 16)
-    },
+    rest: sink,
   },
   /** Bursts, and goes off like a balloon. Stand off the thread. */
   leak: {
-    windupSteps: 76,
-    settledSteps: 38,
-    restSteps: 116,
+    windupSteps: 44,
+    settledSteps: 20,
+    restSteps: 40,
     choose: fromFarSide,
     gather(foe, run, air, left) {
       const from = startOf(foe, air)
@@ -348,7 +483,30 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       foe.aimY = down / long
       arrive(foe, from.x, from.y, left)
     },
-    strike: (foe, _, air) => follow(foe, air),
+    strike(foe, run, air) {
+      if (isInFull(foe) && foe.moodSteps % SHEDS_EVERY === 0) shed(foe, run)
+      return follow(foe, air)
+    },
     rest: sink,
+  },
+  tangled: {
+    ...fall,
+    restSteps: 120,
+    /** She gropes about under the linen. */
+    rest(foe, run, air) {
+      sink(foe, run, air)
+      if (foe.isGrounded) foe.vx = Math.sin(foe.moodSteps / 19) * 1.6
+    },
+  },
+  /** Its thread cut, a needle falls. */
+  snapped: { ...fall, restSteps: 95, rest: sink },
+  stuffed: { ...fall, restSteps: 95, rest: sink },
+  batted: {
+    ...fall,
+    restSteps: 80,
+    rest(foe, run, air) {
+      if (foe.moodSteps < BATTED_STEPS) foe.vy = 0
+      else sink(foe, run, air)
+    },
   },
 }
