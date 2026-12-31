@@ -5,6 +5,7 @@ import { GOLD, PAPER, STONE, WHITE } from "./look"
 import type { Shows, Tools } from "./show"
 
 const LILAC = ["#c9a2ff", "#efe0ff", "#a47cf0"]
+const MOTES = ["#fff2c0", "#ffe08a", "#d8e8ff"]
 const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 
 /** What flies off furniture: pale, as its glint is. */
@@ -48,11 +49,24 @@ const shut = (
 /** Rooms that are entered, and what happens to what stands in them. */
 export const rooms = {
   room(event, tools, run) {
-    const { dust, after, clear } = tools
+    const { burst, dust, after, clear } = tools
     const { hero } = run
     clear()
     const side = Math.sign(hero.vx)
     if (hero.isGrounded) dust(event, { count: 6, vx: side * 3, speed: 5 })
+    // Motes come in with the hero, and hang in the air of the doorway.
+    burst(event, {
+      count: 9,
+      inFront: 3,
+      colors: MOTES,
+      vx: side * 1.6,
+      vy: -0.6,
+      speed: 1.8,
+      size: 10,
+      spread: 46,
+      gravity: -0.012,
+      life: 84,
+    })
     const door = shutDoor(run)
     if (door) after(SHUT_AFTER, () => shut(door, run.rooms[run.at].grid, tools))
   },

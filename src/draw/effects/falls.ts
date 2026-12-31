@@ -90,8 +90,7 @@ export const falls = {
       return
     }
     // The last blow of a room: all of it is about to light up from here.
-    ring(at, 170, [...colors, WHITE], 20)
-    ring(at, 330, GOLD, 30)
+    ring(at, 330, [...GOLD, ...colors, WHITE], 30)
     beams(at, 430, GOLD, 38)
     burst(at, { count: 10, colors: GOLD, vy: -9, speed: 12, headStart: 2 })
     sendHome(at, [...colors, ...GOLD], tools)

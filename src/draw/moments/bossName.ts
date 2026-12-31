@@ -8,7 +8,7 @@ import { foeGlasses } from "../foes/index"
 import { INK } from "../look"
 import { STAGE_WIDTH } from "../stage"
 import { words } from "../words"
-import { hasEntered } from "./entrance"
+import { isToBeNamed } from "./entrance"
 
 /*
  * The name of a boss, written across its window as it gets ready: two arms of cut glass
@@ -99,13 +99,15 @@ export const createBossName = () => {
       steps += 1
       if (isAwaited) {
         const [first] = bosses
-        if (!first || hasEntered(first, run)) {
+        if (!first || isToBeNamed(first, run)) {
           isAwaited = false
           if (first) announce(bosses)
         }
       }
       // Nothing is in front of what is fought, and nothing is said in the end.
-      const hasBegun = bosses.some(({ mood }) => mood === "strike")
+      const hasBegun = bosses.some(
+        ({ mood }) => mood === "windup" || mood === "strike",
+      )
       if (hasBegun || run.ending) steps = Math.max(steps, ALL - GOES)
       view.visible = steps > WAITS && steps < ALL && bosses.length > 0
       if (!view.visible) return

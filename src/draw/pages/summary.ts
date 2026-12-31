@@ -164,7 +164,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     draw(seconds: number) {
       age += seconds
       purse.draw(gold, seconds)
-      rays.draw(age, 130, Math.min(1, age * 2) * 0.8)
+      rays.draw(age, 84, Math.min(1, age * 2) * 0.8)
     },
   }
 }

@@ -624,7 +624,7 @@ const SOUNDS: {
       glow(at, rising(from + i), 0.08)
     }
   },
-  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.12), foes),
+  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.2), foes),
   bossWoke(synth, { falls }) {
     if (falls) {
       bossFalls(synth)

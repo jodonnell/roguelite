@@ -162,7 +162,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   eiderdowager: {
     most: "sails",
-    but: { springs: ["pearls"], clatters: ["lorgnette", "crown"] },
+    but: { springs: ["pearls", "cap"], clatters: ["lorgnette", "crown"] },
     apart: 1,
   },
   fortywink: {

@@ -140,8 +140,8 @@ const break_ = (kind: PropName, hits: number) =>
         { kind, id: 9, x: run.hero.x + 2 * CELL, y: run.hero.y, hits },
       ]
     },
-    press: (at) => ({ attack: at % 26 >= 4 && at % 26 < 7 && at < 26 * hits }),
-    steps: 26 * hits + 60,
+    press: (at) => ({ attack: at % 34 >= 4 && at % 34 < 7 && at < 34 * hits }),
+    steps: 34 * hits + 50,
   })
 
 /** The real game, with a family that has this much gold. */
@@ -226,7 +226,13 @@ const bossesFilms = Object.fromEntries(
               safeSteps: 99,
             })
           },
-          press: (at) => ({ attack: at % 24 >= 4 && at % 24 < 7 && at < 90 }),
+          press(at, run) {
+            // One that flies is brought down to where it can be hit.
+            for (const foe of run.rooms[run.at].foes) {
+              if (at < 30) foe.y = Math.max(foe.y, run.hero.y - 20)
+            }
+            return { attack: at % 24 >= 4 && at % 24 < 7 && at < 90 }
+          },
         }),
     ],
   ]),

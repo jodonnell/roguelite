@@ -38,6 +38,7 @@ import { CRACK } from "./glass/windows/crackedBell"
 import { EMBERS } from "./glass/windows/gooseFields"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
+import { BOSS_STANDS } from "./moments/bossEnd"
 import { hasEntered, isEntering } from "./moments/entrance"
 import type { Mood } from "./moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -101,7 +102,7 @@ const LEVEL_SPEED = 0.012
 /** How bright the world outside is in a fight, and once it is won. */
 const OUTSIDE = { fight: 0.5, won: 0.92 }
 /** The light from the last foe is at the window so many steps after its fall. */
-const WINDOW_AFTER = 26
+const WINDOW_AFTER = 19
 /** For how many steps the glass fades in if the hero was there before it. */
 const APPEAR_STEPS = 24
 /** Rooms are known, but not painted yet, when they are this many doors away. */
@@ -596,7 +597,8 @@ export const createRoomView = (): RoomView => {
     )
     // It flares up again whenever the boss turns to another way of fighting.
     now.cracks ??= cracks
-    if (cracks > now.cracks) {
+    const isQuarrel = run.events.some(({ type }) => type === "quarrel")
+    if (cracks > now.cracks || isQuarrel) {
       alight.flare(window.x, window.y, WINDOW_REACH, TURN_STEPS)
       burst.start(0.4, -1, TURN_STEPS)
     }
@@ -630,7 +632,7 @@ export const createRoomView = (): RoomView => {
     alight.spread(x, y, Infinity)
     if (lostFoes === 0) return
     // Lights fly there from the last foe: it is lit as they arrive.
-    now.toWindow = WINDOW_AFTER
+    now.toWindow = WINDOW_AFTER + (run.ending === "won" ? BOSS_STANDS : 0)
   }
 
   /** Light bursts in through the window. */

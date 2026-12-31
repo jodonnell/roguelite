@@ -9,7 +9,7 @@ import type { Tools } from "../effects/show"
  */
 
 /** The step of the ending in which it leaves, once the hero's own glass goes out. */
-const LEAVES = 58
+const LEAVES = 40
 const RISES = 6.5
 const COLOR = GOLD[1]
 
@@ -29,7 +29,9 @@ const showLeaving = (run: Run, { glint, glow, ring }: Tools) => {
   // Slowly at first, as if it looked back.
   const up = RISES * steps * Math.min(1, steps / 30)
   const at = { x: x + Math.sin(steps * 0.1) * 24, y: y - up }
-  glint(at, 1.1, COLOR)
+  glint(at, 1.5, COLOR)
+  // It lights what it passes.
+  if (steps % 4 === 0) glow(at, 110, COLOR, 12)
   if (steps % 5 === 0) {
     glint({ x: at.x + chance(-14, 14), y: at.y + chance(16, 50) }, 0.4, GOLD[0])
   }
