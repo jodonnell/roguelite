@@ -21,6 +21,7 @@ import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { comeHome, dressUp, visitWorkshop } from "./dress"
 import { HANDS } from "../tester/hands"
+import { createOldFamily } from "../sim/family"
 import { createBot, type LevelName, LEVELS } from "./bot"
 
 type Visit = {
@@ -257,9 +258,9 @@ const shop = (legacy: Legacy) => {
   }
 }
 
-/** The upgrades that somebody has who has spent this much gold. */
+/** The upgrades that somebody has who has spent this much gold, of all there are. */
 export const outfitFor = (gold: number, seed: number): Levels => {
-  const legacy = createLegacy(seed)
+  const legacy = createOldFamily(seed)
   legacy.gold = gold
   shop(legacy)
   return legacy.levels
