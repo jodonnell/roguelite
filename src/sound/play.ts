@@ -3,6 +3,7 @@ import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
+import { furnitureVoices } from "./furniture"
 import { glow, tinkle } from "./glass"
 import {
   bossFalls,
@@ -154,11 +155,18 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
-  furniture(synth) {
-    // A plain knock, until each has a voice of its own.
+  furniture(synth, { piece, what, ...told }) {
+    const own = furnitureVoices[piece]?.told[what]
+    if (own) {
+      own(synth, told)
+      return
+    }
+    // A plain knock, until it has a voice of its own.
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
   },
+  furnitureGoes: (synth, { piece, ...going }) =>
+    furnitureVoices[piece]?.goes?.(synth, going),
   dash(synth) {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })
