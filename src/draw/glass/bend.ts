@@ -4,7 +4,7 @@ import { mix } from "../between"
 /** Between two joints it bends in so many places, so that no corner is seen. */
 const PIECES = 4
 /** Over so many of its pieces it bends to lie down on the ground. */
-const LYING_DOWN = 4
+const LYING_DOWN = 8
 
 /** The points of something that has so many joints, all in one place at first. */
 export const createSpine = (joints: number): PointData[] =>

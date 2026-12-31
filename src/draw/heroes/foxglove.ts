@@ -27,7 +27,7 @@ const spot = (x: number, y: number, a: number, b: number): Shape =>
       [x, y - b * 0.4, "#fff4ff", 1.6],
       [x, y + b, "#ffc4f6", 1.5],
     ],
-    { outer: 2.6, milk: 0 },
+    { outer: 2.6, milk: 0, streaks: 0 },
   )
 
 const face = (glance: Glance): Glass =>
