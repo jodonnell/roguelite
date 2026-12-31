@@ -60,6 +60,8 @@ Whole castles, played by the bots of a decent player:
 - `coach.ts`: the hint for V goes away only once V was pressed. That is the same change as the Miller's.
 - `moves.ts`: a hero may say itself which swing is shown (`swingOf`), as his blows each do something else.
 - `fortywink.test.ts` swings with a plain sword now, as his third blow takes longer than that test waited.
+- `duetBot.test.ts` plays another castle. The bot there knows neither his charge nor his bell. It beats the pair unhurt in two castles
+  of three, and in the one that was played so far it is now hit once.
 - `coach.ts`, `ways.ts`, `getThrough.ts`, `tries.ts` and `testRooms.ts` came from `claude/style-magpie`, which had already joined the
   styles with `main`.
 
