@@ -3,7 +3,7 @@ import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { homeOf, wayHome } from "@/src/sim/folk/ajar"
 import type { Company, Guest } from "@/src/sim/folk/folk"
 import { type FolkName, folkOf } from "@/src/sim/folk"
-import { guestNear } from "@/src/sim/folk/stepFolk"
+import { atHand } from "@/src/sim/atHand"
 import { AT_SUPPER } from "@/src/sim/folk/supper"
 import { isEnded, nameOf } from "@/src/sim/folk/tales"
 import { isWon } from "@/src/sim/room"
@@ -164,7 +164,7 @@ export const createFolkView = (hands: Hands): FolkView => {
   }
 
   const stepHint = (run: Run) => {
-    const near = run.folk.talk || run.ending ? undefined : guestNear(run)
+    const near = run.folk.talk || run.ending ? undefined : atHand(run).guest
     const isWanted = near && run.hero.move === "free" && !run.finds.offer
     const words = near ? `Talk to ${nameOf(run.folk.known, near.name)}` : ""
     const isShown = isWanted && turns.ask("talk", "find", words)

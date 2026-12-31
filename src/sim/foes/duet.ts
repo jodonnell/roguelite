@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw, pick } from "@/src/sim/random"
 import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
@@ -99,9 +100,6 @@ const WAVE_SPEED = 11
 const VOICE_SIZE = 56
 const VOICE_DAMAGE = 18
 const SWELLS = 16
-
-const clamp = (value: number, from: number, to: number) =>
-  Math.max(from, Math.min(to, value))
 
 const LEFTMOST = 3 * CELL
 const RIGHTMOST = (SCREEN_COLUMNS - 3) * CELL

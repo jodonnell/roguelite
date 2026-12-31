@@ -404,7 +404,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       const at = (one: number) =>
         sayNumber(
           shows,
-          statsOf(heir, { ...legacy.levels, [choice]: one }, null, {}, deeds),
+          statsOf(heir, { ...legacy.levels, [choice]: one }, { deeds }),
         )
       panel.addChild(
         ...numbersOf(NUMBERS[shows].word, at(level), cost ? at(next) : null),

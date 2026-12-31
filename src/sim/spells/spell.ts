@@ -3,6 +3,7 @@ import {
   type Box,
   createBody,
   type Direction,
+  middleOf,
   overlaps,
 } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -166,9 +167,6 @@ export const foesHere = (run: Run): readonly Foe[] => run.rooms[run.at].foes
 export const isMet = (foe: Foe, box: Box) =>
   boxesOf(foe).some((part) => overlaps(box, part))
 
-export const foeById = (run: Run, id: number | null): Foe | undefined =>
-  foesHere(run).find((foe) => foe.id === id)
-
 /** From this weight on, nothing is moved by a spell. */
 const TOO_HEAVY = 5
 
@@ -188,8 +186,6 @@ const isOpen = (
     (part) => !isStoneAt(grid, from.x + x * part, from.y + y * part),
   )
 }
-
-const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
 
 /** All that can be hit and is seen from a body, the nearest first. */
 export const foesInSight = (

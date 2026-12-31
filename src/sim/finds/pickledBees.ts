@@ -1,7 +1,7 @@
+import { foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import type { Find } from "./find"
 import {
-  foeOf,
   foesNear,
   helpOf,
   heroMiddle,
@@ -58,7 +58,7 @@ export const pickledBees: Find = {
     }
     const near = () =>
       foesNear(run, bee, SEES).find(({ safeSteps }) => safeSteps === 0)
-    const foe = foeOf(run, bee.foe) ?? near()
+    const foe = foeWith(run, bee.foe) ?? near()
     bee.foe = foe?.id ?? null
     const from = heroMiddle(run)
     // As long as there is nobody it stays with the hero.

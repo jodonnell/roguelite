@@ -22,4 +22,19 @@ export const leaflet: Partial<FoeVoice> = {
   hit(synth) {
     noise(synth, { from: vary(2300, 0.1), length: 0.06, loud: 0.24, q: 0.8 })
   },
+  antics: {
+    // It goes up in one breath, and crackles.
+    kindled(synth) {
+      const whoosh = { attack: 0.06, length: 0.3, loud: 0.34, q: 0.8 }
+      noise(synth, { from: 420, to: 2100, ...whoosh })
+      for (let i = 0; i < 6; i += 1) {
+        const crackle = { after: 0.1 + i * vary(0.055, 0.3), length: 0.02 }
+        noise(synth, { from: vary(3200, 0.3), loud: 0.24, q: 3, ...crackle })
+      }
+    },
+    burnt(synth) {
+      const sigh = { attack: 0.05, length: 0.45, loud: 0.2, q: 0.7 }
+      noise(synth, { from: 1900, to: 380, ...sigh })
+    },
+  },
 }

@@ -1,6 +1,7 @@
+import { foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import type { Find } from "./find"
-import { foeOf, foesNear, heroMiddle, isRested, rest } from "./harm"
+import { foesNear, heroMiddle, isRested, rest } from "./harm"
 import { strikeLightning } from "./lightning"
 
 const REACH = 620
@@ -26,7 +27,7 @@ export const sockThunder: Find = {
     bounce: thunder,
     foeHit(run, { foe: id, isCrit, x, y }) {
       if (!isCrit || !isRested(run, "sockThunder")) return
-      const foe = foeOf(run, id) ?? foesNear(run, { x, y }, REACH)[0]
+      const foe = foeWith(run, id) ?? foesNear(run, { x, y }, REACH)[0]
       if (!foe) return
       rest(run, "sockThunder", CRACKLES)
       strikeLightning(run, foe)

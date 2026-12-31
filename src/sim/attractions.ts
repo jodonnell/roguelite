@@ -5,7 +5,7 @@ import type { Run } from "./state"
 import { type WeaponName, weapons } from "./weapons"
 
 /*
- * What there is to a castle besides its rooms, its foes and its boss. No castle has
+ * What there is to a part of a castle besides its rooms, its foes and its boss. None has
  * all of it. Each draws a few, and none of what the last one had, so that an heir can
  * tell of "the one with the locked hall and the stranger".
  */
@@ -17,7 +17,7 @@ const COMPANY = ["folk", "seller"] as const
 export const ATTRACTIONS = [...DANGERS, ...GIFTS, ...COMPANY] as const
 export type Attraction = (typeof ATTRACTIONS)[number]
 
-/** So many are in a castle, once a family has met them all. */
+/** So many are in each part, once a family has met them all. */
 export const DRAWN = 3
 
 /** What a family remembers of the last castle, so that the next is another. */
@@ -43,7 +43,7 @@ export type Before<What> = Readonly<{
 }>
 
 /**
- * Draws what a castle holds, or one part of a longer way. It is asked once for each:
+ * Draws what one part of a castle holds. It is asked once for each:
  * first comes all that is new to the family, then a danger and a gift, then anything.
  * What was there before only comes again while there isn't enough else.
  */
@@ -99,6 +99,6 @@ export const castleOf = ({ castle, holds, at, past }: Run): LastCastle => {
   }
 }
 
-/** Whether a castle has what this word stands for. */
+/** Whether this part of the castle has what this word stands for. */
 export const holds = ({ holds: all }: Run, name: Attraction): boolean =>
   all.includes(name)

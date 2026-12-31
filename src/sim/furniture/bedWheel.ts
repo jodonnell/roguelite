@@ -1,3 +1,4 @@
+import { smooth } from "@/src/sim/between"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -14,8 +15,6 @@ export const HUB_WIDTH = 4 * CELL
 const TURN_STEPS = 78
 const STEP = (Math.PI * 2) / BEDS
 const DAMAGE = 40
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** The middle of each bed, where one stands on it. */
 export const bedsOf = ({ homeX, homeY }: Piece, turn: number) =>

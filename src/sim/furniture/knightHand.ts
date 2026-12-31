@@ -1,5 +1,5 @@
 import { CELL } from "@/src/sim/grid"
-import { smooth } from "@/src/sim/smooth"
+import { smooth } from "@/src/sim/between"
 import { type FurnitureKind, isOn, type Piece, setState, tell } from "./piece"
 
 export const HAND_WIDTH = 3.4 * CELL

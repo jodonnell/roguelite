@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { daze, stunOf } from "@/src/sim/champions/bearing"
 import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
@@ -21,12 +22,6 @@ export const TOLL_STEPS = 480
 export const STEADY_WEIGHT = 5
 const STEADY_STUN_STEPS = 28
 const STUN_PUSH = 9
-
-export const middleOf = ({
-  x,
-  y,
-  height,
-}: Place & { height: number }): Place => ({ x, y: y - height / 2 })
 
 export const tell = (run: Run, what: string, force: number, at?: Place) => {
   const { x, y } = at ?? middleOf(run.hero)

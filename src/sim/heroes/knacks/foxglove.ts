@@ -1,4 +1,4 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, middleOf, overlaps } from "@/src/sim/body"
 import {
   CELL,
   cellAt,
@@ -10,7 +10,7 @@ import {
 import { daze, heftOf, stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import { doorPassed } from "@/src/sim/doors"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
@@ -337,7 +337,7 @@ const stepCatching = (state: FoxgloveKnack, run: Run) => {
       catchIn(state, run, flower)
       continue
     }
-    const foe = run.rooms[run.at].foes.find(({ id }) => id === flower.foe)
+    const foe = foeWith(run, flower.foe)
     flower.holdSteps -= 1
     if (foe && flower.holdSteps > 0) {
       hold(flower, foe)
@@ -447,8 +447,6 @@ const sting = (run: Run, swarm: Swarm) => {
     hitProp(run, prop)
   }
 }
-
-const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
 
 /** After the last flower they go on to the nearest foes, if one doesn't fill them. */
 const findMore = (run: Run, swarm: Swarm) => {

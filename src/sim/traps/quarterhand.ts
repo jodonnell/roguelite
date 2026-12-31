@@ -1,5 +1,5 @@
 import type { Box } from "@/src/sim/body"
-import { smooth } from "@/src/sim/smooth"
+import { smooth } from "@/src/sim/between"
 import { around, middleOf, type Trap, type TrapKind, turnTo } from "./trap"
 
 const IDLE_STEPS = 44

@@ -113,7 +113,7 @@ export const pieces = {
       cello: { group: "celli", times: 1 },
     },
   },
-  /** The half of the castle that is nearer to the boss. */
+  /** The half of a part of the castle that is nearer to its boss. */
   deeper: {
     music: wider,
     ways: [

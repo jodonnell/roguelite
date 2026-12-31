@@ -1,5 +1,5 @@
 import { boxOf } from "@/src/sim/body"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -8,7 +8,6 @@ import {
   become,
   conjure,
   type Conjured,
-  foeById,
   foesHere,
   isMet,
   placesOf,
@@ -127,7 +126,7 @@ export const stillLife: Spell = {
   },
   step(run, thing) {
     if (thing.look === "frame") return fly(run, thing)
-    const foe = foeById(run, thing.foe)
+    const foe = foeWith(run, thing.foe)
     if (foe && foe.heldSteps > 0) return true
     tell(run, thing, "ended")
     return false

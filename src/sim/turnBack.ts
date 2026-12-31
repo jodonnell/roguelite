@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { sendBack } from "./shotWays"
 import type { Shot } from "./shots"
 import type { Run } from "./state"
@@ -8,10 +9,6 @@ const TURNED_SPEED = 17
 
 type Place = Readonly<{ x: number; y: number }>
 
-const middleOf = ({ x, y, height }: Place & { height: number }): Place => ({
-  x,
-  y: y - height / 2,
-})
 const farFrom = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 
 /** Sends a shot at the nearest foe, or back to where it came from, so much harder. */

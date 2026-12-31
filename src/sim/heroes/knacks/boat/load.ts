@@ -1,5 +1,5 @@
 import { type Body, createBody } from "@/src/sim/body"
-import type { Foe } from "@/src/sim/foes/foe"
+import { foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 
 /** What comes up out of the moat, in turns. */
@@ -71,12 +71,9 @@ export type Toss = Load & {
   struck: number[]
 }
 
-export const foeOf = (run: Run, id: number): Foe | undefined =>
-  run.rooms[run.at].foes.find((foe) => foe.id === id)
-
 /** What there is of it in the room, or nothing if that foe has fallen. */
 export const bodyOf = (run: Run, load: Load): Body | undefined =>
-  load.look === "foe" ? foeOf(run, load.foe) : load.body
+  load.look === "foe" ? foeWith(run, load.foe) : load.body
 
 /** Something out of the moat, that comes up through the floor here. */
 export const fishUp = (look: MoatName, x: number, y: number): Load => {

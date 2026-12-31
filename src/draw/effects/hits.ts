@@ -1,12 +1,13 @@
+import { middleOf } from "@/src/sim/body"
 import { healthOfChampion } from "@/src/sim/champions/crown"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hasQuirk } from "@/src/sim/quirks"
 import { kindOf } from "@/src/sim/stepFoes"
 import { glassOf } from "../champions/glassOf"
 import { heroLooks } from "../heroes"
 import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
-import { GOLD, PAPER, WHITE, bladeLightOf, middleOf, wayTo } from "./look"
+import { GOLD, PAPER, WHITE, bladeLightOf, wayTo } from "./look"
 import type { Shows } from "./show"
 
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
@@ -180,7 +181,7 @@ export const hits = {
     ring(chest, 130, HURT, 18)
     glow(chest, 230, "#ff3a1e", 20)
     // Why it was hit: whoever did it is lit for a moment as well.
-    const foe = run.rooms[run.at].foes.find(({ id }) => id === event.foe)
+    const foe = foeWith(run, event.foe)
     if (foe) {
       const middle = { x: foe.x, y: foe.y - foe.height / 2 }
       glow(middle, foe.height * 1.6 + 60, HURT[0], 24)
