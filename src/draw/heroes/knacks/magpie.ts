@@ -18,6 +18,7 @@ import type { Sparks } from "../../sparks/sparks"
 import { trinketLooks } from "../../trinkets"
 import type { LyingView } from "../../trinkets/look"
 import type { KnackLook, KnackView } from "./look"
+import { createSpilled, createWanted } from "./magpieAims"
 
 const names = Object.keys(trinketLooks) as TrinketName[]
 /** What its own light looks like. */
@@ -322,8 +323,19 @@ const create = (sparks: Sparks): KnackView => {
   const behind = new Container({ children: [streaks.view] })
   /** What was taken, on its way from a foe to the string. */
   const takenView = createAny(0.7)
+  const wanted = createWanted(createAny(0.5))
+  const spilled = createSpilled(() => createAny(0.7))
   const before = new Container({
-    children: [tail.view, missing, seals, band, flying, takenView.view],
+    children: [
+      tail.view,
+      missing,
+      seals,
+      band,
+      flying,
+      spilled.view,
+      wanted.view,
+      takenView.view,
+    ],
   })
   const thrownViews = new Map<Thrown, ReturnType<typeof createAny>>()
   const lyingViews = new Map<Lying, LyingView>()
@@ -682,6 +694,7 @@ const create = (sparks: Sparks): KnackView => {
       if (state?.of !== "magpie") return
       for (const event of run.events) feel(run, state, event)
       if (run.step !== lastStep) move(run, state)
+      if (run.step !== lastStep) wanted.step(run, state)
       isStill = run.step === lastStep || run.freeze > 0
       if (isStill) tail.hold()
       lastStep = run.step
@@ -698,6 +711,8 @@ const create = (sparks: Sparks): KnackView => {
       drawThrown(state, alpha)
       drawLying(run, state, alpha)
       drawFoes(run, state, given)
+      wanted.draw(run, alpha)
+      spilled.draw(state, alpha)
       takenView.show(taken?.name)
       if (taken) {
         // It hangs in the air for a moment, and then flies after the thief.
