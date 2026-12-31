@@ -14,6 +14,7 @@ import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
+import { stormJar } from "./stormJar"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { waxLid } from "./waxLid"
@@ -35,6 +36,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   popUp,
   readingPile,
   sand,
+  stormJar,
   stuckDrawer,
   twinBells,
   visor,

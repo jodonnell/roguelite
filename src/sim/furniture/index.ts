@@ -13,6 +13,7 @@ import type { FurnitureKind } from "./piece"
 import { popUp } from "./popUp"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
+import { stormJar } from "./stormJar"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { waxLid } from "./waxLid"
@@ -34,6 +35,7 @@ export const furniture = {
   popUp,
   readingPile,
   sand,
+  stormJar,
   stuckDrawer,
   twinBells,
   visor,
