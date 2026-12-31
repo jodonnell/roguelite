@@ -16,7 +16,7 @@ import {
 import { showsWayOn } from "./waysOn"
 
 /** The halls take up about this many screens, however large each is. */
-const HALL_SCREENS = 11
+const HALL_SCREENS = 10
 /** The last may be larger by this, or only the smallest would ever be the last. */
 const MOST_OVER = 1
 /** Each hall is a fight, and there are at least so many, however large they are. */
