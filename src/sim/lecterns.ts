@@ -150,14 +150,18 @@ export const lecternNear = (run: Run): Lectern | undefined => {
   )
 }
 
-/** Takes the spell there, and leaves the one that it had until now. */
+/** Takes the spell there. If it has two, it leaves the one in its hand. */
 export const readLectern = (run: Run) => {
   const { hero } = run
   if (hero.takeWait === 0 || hero.move !== "free" || run.ending) return
   const lectern = lecternNear(run)
   if (!lectern?.held) return
   const { held } = lectern
-  lectern.held = run.spell
+  if (run.pocket) lectern.held = run.spell
+  else {
+    lectern.held = null
+    run.pocket = run.spell
+  }
   run.spell = held
   hero.takeWait = 0
   say(run, held.name, "taken", lectern)

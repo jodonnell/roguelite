@@ -24,7 +24,7 @@ import {
 import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
-import { holdOnLedges } from "@/src/sim/stepFurniture"
+import { holdOnLedges, ledgesOf } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
@@ -257,11 +257,12 @@ const waysFrom = (stats: Stats, plan: Plan, { spots, exits }: Net): Ways => {
 const createHold = (run: Run): Hold => {
   const { pieces } = run.rooms[run.at]
   const rest = structuredClone(pieces)
+  const ledges = ledgesOf(run)
   return (hero, wasGrounded) => {
     pieces.forEach((piece, i) => Object.assign(piece, rest[i]))
     run.hero = hero
     run.events = []
-    holdOnLedges(run, wasGrounded, NO_RIDE)
+    holdOnLedges(run, wasGrounded, NO_RIDE, ledges)
   }
 }
 

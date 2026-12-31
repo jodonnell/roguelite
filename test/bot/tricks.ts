@@ -65,7 +65,7 @@ const copyOf = (run: Run): Run => {
     siege: null,
   }
   const { stats, finds, gear, folk, hero, spell, shots, conjured, odd } = run
-  const { candles, deeds, secrets } = run
+  const { candles, deeds, pocket, secrets } = run
   return {
     ...run,
     rooms,
@@ -78,6 +78,7 @@ const copyOf = (run: Run): Run => {
       folk,
       hero,
       spell,
+      pocket,
       shots,
       conjured,
       odd,
@@ -91,6 +92,10 @@ const copyOf = (run: Run): Run => {
 
 /** What a found spell is worth while it is kept, so that it isn't cast for nothing. */
 const SPELL_WORTH = 6
+/** With each cast the two spells change places, so both count. */
+const effortIn = ({ spell, pocket }: Run) =>
+  (spell?.effort ?? 0) + (pocket?.effort ?? 0)
+
 const STUN_WORTH = 0.04
 const FELL_WORTH = 4
 const LEFT_WORTH = -60
@@ -118,7 +123,7 @@ export const tryOut = (
   let worth = -promiseOf(run.hero.knack, room) - stunOf() * STUN_WORTH
   let before = healthOf()
   let { health } = run.hero
-  const effort = run.spell?.effort ?? 0
+  const effort = effortIn(run)
   let t = 0
   for (; t < LONGEST; t += 1) {
     stepRun(run, inputAt(t, run.hero))
@@ -138,7 +143,7 @@ export const tryOut = (
     if (run.ending) break
     if (t >= lookahead && run.hero.isGrounded) break
   }
-  if ((run.spell?.effort ?? 0) < effort) worth -= SPELL_WORTH
+  if (effortIn(run) < effort) worth -= SPELL_WORTH
   worth += promiseOf(run.hero.knack, room) + stunOf() * STUN_WORTH
   return worth + placeWorth(run.hero, t)
 }

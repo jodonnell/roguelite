@@ -99,10 +99,10 @@ const weaponsOf = ({ weapon, unfound, rooms }: Run) =>
     .join()
 
 /** Each spell there is. Before one is taken the hero has none. */
-const spellsOf = ({ spell, unread, rooms }: Run) =>
+const spellsOf = ({ spell, pocket, unread, rooms }: Run) =>
   [
     ...unread,
-    ...(spell ? [spell.name] : []),
+    ...[spell, pocket].flatMap((held) => held?.name ?? []),
     ...rooms.flatMap(({ lecterns }) =>
       lecterns.flatMap(({ held }) => held?.name ?? []),
     ),

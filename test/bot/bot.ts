@@ -9,7 +9,7 @@ import {
   isPlunging,
   stepHero,
 } from "@/src/sim/hero"
-import { castsOf } from "@/src/sim/conjure"
+import { castsIn } from "@/src/sim/conjure"
 import { allFurniture } from "@/src/sim/furniture"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
@@ -856,8 +856,8 @@ export const createBot = (
     goal: Goal,
     overlooked: ReadonlySet<number>,
   ): Plan => {
-    const { hero, spell } = run
-    const canConjure = spell && castsOf(run) >= 1
+    const { hero, spell, pocket } = run
+    const canConjure = [spell, pocket].some((one) => one && castsIn(one) >= 1)
     const known = [...TRICKS, ...(canConjure ? CONJURES : [])]
     // In the middle of one, it thinks of going on with it.
     const tricks = isTrick(now) ? [restOf(now, since)] : []

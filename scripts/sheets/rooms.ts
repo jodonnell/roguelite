@@ -148,7 +148,7 @@ export const layRooms = async (
   { isWanted, isMine }: Wanted,
 ) => {
   const { app, root } = stage
-  const view = createView(stage, createHands())
+  const view = createView(stage, createHands(), true)
   // What is shown at the edge of the screen has nothing to do with the room.
   const [, ofRun, pages] = root.children
   for (const one of [...ofRun.children.slice(1), pages]) one.renderable = false
