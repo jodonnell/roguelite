@@ -45,12 +45,9 @@ Castles won by the bots of a decent player, on this branch:
 | Magpie        | 1 of 16      | 2 of 10       |
 | Foxglove      | 0 of 16      | 0 of 10       |
 
-This was before the gear, the harder castle and the new boss fights came into `main`. With those, for 600 gold, he won 1 of 16, the
-Bellguard 4 and the Grandmother 2.
-
-So he is no longer far ahead for little gold. For much gold he may still be, but ten castles are few. The others are as in `main`,
-without their new styles, so all five should be played against each other once those are merged. Before her new fight, the Eiderdowager
-was his easiest boss.
+This was before the gear, the harder castle and the new boss fights came into `main`. With those and the Magpie's new style, for
+600 gold, he won 6 of 16, the Bellguard 6 and the Magpie 9. So he is no longer ahead for little gold. For much gold he may still be:
+that wasn't played again. All five should be, once their styles are merged.
 
 The bots hold the stone back and roll. They don't use flour yet, so a person gets more out of him.
 
@@ -60,7 +57,6 @@ The bots hold the stone back and roll. They don't use flour yet, so a person get
 - `poise` in `stats.ts`, for every hero: up to how much a hit doesn't stop it.
 - A found spell is earned by the time that a blow really takes, and not by that of the weapon. Else taps would fill it at once.
 - The coach counted any "knack" event as the use of the knack. Now it has to be on its key.
-- `test/sim/rooms/tries.ts`, new in `main`, takes the stats of whoever tries, and no longer one slow hero for all.
 - `npm run balance heroes miller` plays one hero alone.
 - `feel.test.ts` and `own.test.ts` changed for the Miller alone.
 
