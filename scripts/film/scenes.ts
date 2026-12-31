@@ -491,16 +491,16 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         put(run, "biter", { away: 4, health: 70 }).stunSteps = 0
         put(run, "candleback", { away: -3, health: 14 }).stunSteps = 999
         put(run, "candleback", { away: 6, health: 20 }).stunSteps = 999
+        Object.assign(run.hero, { safeSteps: 0 })
       },
-      // Three hits come, and it is there for each of them.
-      press: (at) => ({ attack: [18, 58, 98, 140].includes(at) }),
-      before: (run) => void (run.hero.safeSteps = 0),
+      // It waits for the lunge, and is there. It was hit twice before.
+      press(at, run) {
+        const [foe] = run.rooms[run.at].foes
+        const isComing = foe?.mood === "strike" && foe.moodSteps === 13
+        return { attack: [18, 58].includes(at) || isComing }
+      },
       after(at, run) {
-        const { hero } = run
-        if (at === 23 || at === 63 || at === 103) {
-          hurtHero(run, 8, hero.x + 60)
-        }
-        if (at === 130) run.rooms[run.at].foes[0].x = hero.x + 80
+        if (at === 22 || at === 62) hurtHero(run, 8, run.hero.x + 60)
       },
       steps: 200,
     }),

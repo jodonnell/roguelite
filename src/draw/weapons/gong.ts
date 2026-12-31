@@ -162,6 +162,9 @@ const stages = TEMPERS.map((_, temper) => ({
   length: AT + SIZE,
 }))
 
+/** Up before the body, as a shield. */
+const GUARD = hold(20, -68, 0)
+
 /** It hung in a dining hall, and was struck for each meal. It has kept count. */
 export const gong: WeaponLook = {
   glass: stages[0].glass,
@@ -175,13 +178,12 @@ export const gong: WeaponLook = {
   isInFront: true,
   swings: [
     {
-      // Up before the face, as a shield, for as long as it takes hits.
       windup: {
         lean: -0.08,
         tall: 0.95,
         bodyY: 5,
         bodyTurn: -0.06,
-        ...hold(8, -70, 0),
+        ...GUARD,
         farHandX: 26,
         farHandY: -52,
       },
@@ -198,6 +200,7 @@ export const gong: WeaponLook = {
       ease: snap,
     },
   ],
+  guardsAs: GUARD,
   carried: {
     standing: hold(34, -60, -0.35),
     moving: hold(28, -64, -0.45),
@@ -211,7 +214,7 @@ export const gong: WeaponLook = {
     rings({ x, y, force }, { ring, glow, crack, shakeBy, say }) {
       crack({ x, y }, { reach: 70 + force * 30, colors: LIGHT })
       ring({ x, y }, 60 + force * 70, LIGHT, 14)
-      glow({ x, y }, 90 + force * 80, "#ffd070")
+      glow({ x, y }, 50 + force * 40, "#ffd070")
       if (force === 1) say("furious!", { x, y: y - 100 }, { color: "#ffd070" })
       shakeBy(5 + force * 4)
     },
