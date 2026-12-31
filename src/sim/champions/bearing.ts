@@ -1,5 +1,6 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { setMood } from "@/src/sim/foes/foe"
+import { isHunter } from "@/src/sim/hunter/hunter"
 import { kindOf } from "@/src/sim/stepFoes"
 import {
   CHAMPION_STUN,
@@ -15,6 +16,10 @@ import {
 
 /** For how long a blow stops any other foe. */
 const USUAL_STUN = 16
+
+/** Lords, and the hunter, who has heard of every trick. */
+export const bearsLikeLord = (foe: Foe): boolean =>
+  !!kindOf(foe.kind).isBoss || isHunter(foe)
 
 /** How hard it is to move. */
 export const heftOf = ({ kind, reign }: Foe): number =>

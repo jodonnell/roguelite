@@ -1,5 +1,5 @@
 import { isAtTrick } from "@/src/sim/champions/champion"
-import { kindOf } from "@/src/sim/stepFoes"
+import { bearsLikeLord } from "@/src/sim/champions/bearing"
 import type { Quirk } from "./quirk"
 
 /** For so long foes wonder who it is. */
@@ -17,8 +17,7 @@ export const knocksFirst: Quirk = {
     events.push({ type: "politeKnock", x: hero.x, y: hero.y })
     for (const foe of foes) {
       // A boss knows very well who it is, and a champion finishes its trick.
-      if (!kindOf(foe.kind).isBoss && !isAtTrick(foe))
-        foe.stunSteps = WONDER_STEPS
+      if (!bearsLikeLord(foe) && !isAtTrick(foe)) foe.stunSteps = WONDER_STEPS
     }
   },
 }
