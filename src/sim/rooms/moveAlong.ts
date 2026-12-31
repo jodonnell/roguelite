@@ -9,7 +9,7 @@ export const moveAlong: RoomTemplate = {
     { kind: "usher", column: 10, row: 2, columns: 4, rows: 7 },
     { kind: "usher", column: 5, row: 16, columns: 4, rows: 17, far: [12, 30] },
     { kind: "usher", column: 42, row: 20, columns: 4, rows: 13, far: [39, 29] },
-    { kind: "usher", column: 54, row: 20, columns: 4, rows: 13, far: [50, 27] },
+    { kind: "usher", column: 54, row: 20, columns: 4, rows: 13, far: [47, 26] },
   ],
   picture: String.raw`
 ################################%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -8,7 +8,7 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
 import { disc, NIGHT } from "../foes/pieces"
-import { drawDanger, panesIn, redHalo, type TrapLook } from "./figure"
+import { drawDanger, drawRope, panesIn, redHalo, type TrapLook } from "./figure"
 
 const WIDE = LONG * CELL
 const HALF = WIDE / 2 - 3
@@ -153,7 +153,7 @@ const alarm: Glass = [
 export const yawn: TrapLook = {
   glasses: [...sleepers, jaw, alarm],
   splinters: ["#cdc0c8", "#f0e8dc", STONE],
-  create(trap) {
+  create(trap, ceiling) {
     const { box, plan } = trap
     const danger = new Graphics()
     const holes = new Graphics()
@@ -175,6 +175,8 @@ export const yawn: TrapLook = {
     const clock = createPart(alarm).view
     clock.visible = !!plan.far
     const at = farOf(trap)
+    const cord = new Graphics()
+    if (plan.far) drawRope(cord, at.x, ceiling(at.x, at.y), at.y - 24)
     // What comes out of the floor isn't seen before it is out.
     const above = new Graphics()
       .rect(box.left, box.bottom - 200, box.right - box.left, 202)
@@ -186,6 +188,7 @@ export const yawn: TrapLook = {
     return {
       view: new Container({
         children: [
+          cord,
           clock,
           ...row.map(({ body }) => body),
           holes,

@@ -202,6 +202,22 @@ const drawLaths = (g: Graphics, from: number, to: number) => {
   }
 }
 
+const NOTCHES = 40
+/** What the house climbs up and down on: a post with teeth. */
+const drawPost = (g: Graphics, x: number, top: number, bottom: number) => {
+  for (const [color, width] of [
+    ["#120a20", 24],
+    ["#5a4058", 15],
+  ] as const) {
+    g.moveTo(x, top).lineTo(x, bottom).stroke({ color, width })
+  }
+  for (let y = top + NOTCHES / 2; y < bottom; y += NOTCHES) {
+    g.moveTo(x - 8, y + 5)
+      .lineTo(x + 8, y - 5)
+      .stroke({ color: "#120a20", width: 5 })
+  }
+}
+
 export const cuckoo: TrapLook = {
   glasses: [...Object.values(birds), house, pip, cone],
   splinters: ["#8ad8f0", "#ffcf5a", "#e8c888"],
@@ -210,6 +226,8 @@ export const cuckoo: TrapLook = {
     const danger = new Graphics()
     const laths = new Graphics()
     const homeX = way > 0 ? box.left - 58 : box.right + 58
+    const post = new Graphics()
+    drawPost(post, homeX, box.top, box.bottom)
     const pips = Array.from({ length: MIDNIGHT }, (_, i) => {
       const view = createPart(pip).view
       view.position.set((i - (MIDNIGHT - 1) / 2) * 19, 52)
@@ -247,7 +265,7 @@ export const cuckoo: TrapLook = {
     let y = 0
     return {
       view: new Container({
-        children: [danger, weights, laths, home, flier],
+        children: [post, danger, weights, laths, home, flier],
       }),
       draw(now, part, time) {
         const warned = warningOf(now)
