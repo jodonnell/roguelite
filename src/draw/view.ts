@@ -21,6 +21,7 @@ import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
 import { createGiveView } from "./give"
+import { createHappeningsView } from "./happenings"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
@@ -85,6 +86,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const roomName = createRoomName()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
+  const happenings = createHappeningsView()
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
@@ -134,6 +136,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     createLecternsView(),
     trade,
     folk,
+    { view: happenings.view, step: (now) => happenings.step(now, seen) },
     {
       ...lying,
       draw: (now, alpha) => lying.draw(now, alpha, seen),
@@ -160,6 +163,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),
     },
     candles.front,
+    {
+      view: happenings.front,
+      draw: (now, alpha) => happenings.draw(now, alpha, hero.spots().back),
+    },
     { view: aura.front },
     sweep,
     gifts,
@@ -180,6 +187,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       draw: (_run, alpha) => effects.draw(alpha),
     },
     { view: folk.words },
+    { view: happenings.words },
     { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
@@ -191,6 +199,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       roomName.small,
       secrets.page,
       folk.slate,
+      happenings.card,
       story.view,
     ],
   })
