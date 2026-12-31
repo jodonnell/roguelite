@@ -357,7 +357,11 @@ const MOVES: Record<
     if (isNextCut(hero, stats)) hero.struck = []
     jump(hero, grid, events)
     cutJump(hero)
-    if (!phase) startMove(hero, "free")
+    if (!phase) {
+      startMove(hero, "free")
+      // Only a new press calls back what has just been thrown.
+      if (hero.thrown) hero.attackWait = 0
+    }
     tryAttack(hero, stats, events)
     tryDash(hero, events)
   },

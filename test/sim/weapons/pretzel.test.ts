@@ -73,6 +73,17 @@ describe("the homesick pretzel", () => {
     expect(flight(called, 0)).toBeLessThan(flight(left))
   })
 
+  it("isn't called by presses from before it had left the hand for good", () => {
+    const [hasty, calm] = [alone(), alone()]
+    for (const run of [hasty, calm]) {
+      throwIt(run)
+      for (let i = 0; run.hero.move === "swing"; i += 1) {
+        play(run, { attack: run === hasty && i % 2 === 1 }, 1)
+      }
+    }
+    expect(flight(hasty)).toBeCloseTo(flight(calm))
+  })
+
   it("turns round at a wall", () => {
     const run = alone()
     const wall = (HALL.trim().indexOf("\n") - 1) * CELL
