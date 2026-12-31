@@ -42,14 +42,15 @@ const copyOf = (run: Run): Run => {
   const room = run.rooms[run.at]
   // Whoever beats the boss brings the color back everywhere.
   const rooms = run.rooms.map((one) => ({ ...one }))
-  const { leaves, grid } = room
+  const { leaves, grid, traps } = room
   rooms[run.at] = {
     ...room,
-    // Only leaves change it.
-    grid: leaves.length > 0 ? grid.map((row) => [...row]) : grid,
+    // Only leaves and traps change it.
+    grid: leaves.length + traps.length > 0 ? grid.map((row) => [...row]) : grid,
+    traps: structuredClone(traps),
     leaves: structuredClone(leaves),
-    stands: [...room.stands],
-    lecterns: [...room.lecterns],
+    stands: structuredClone(room.stands),
+    lecterns: structuredClone(room.lecterns),
     foes: room.foes.map((foe) => structuredClone(foe)),
     props: room.props.map((prop) => ({ ...prop })),
     pieces: room.pieces.map((piece) => structuredClone(piece)),
@@ -66,6 +67,7 @@ const copyOf = (run: Run): Run => {
     spell: run.spell && { ...run.spell },
     shots: structuredClone(run.shots),
     conjured: structuredClone(run.conjured),
+    odd: structuredClone(run.odd),
     events: [],
   }
 }

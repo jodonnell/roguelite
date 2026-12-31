@@ -1,9 +1,11 @@
+import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Room, Run } from "@/src/sim/state"
 import { stepFoes } from "@/src/sim/stepFoes"
 import { stepShots } from "@/src/sim/stepShots"
+import { stepTraps, trapKind } from "@/src/sim/stepTraps"
 
 /** What a player saw at some moment. */
 export type Sight = Readonly<{
@@ -25,11 +27,25 @@ export const see = (run: Run): Sight => ({
   shots: run.shots.filter((s) => !s.isFriendly).map((shot) => ({ ...shot })),
 })
 
+/** Where a trap hurts, and how much. */
+type Danger = Box & Readonly<{ damage: number }>
+
 /** Where all foes and shots are thought to be, for each step from now on. */
 export type Forecast = readonly Readonly<{
   foes: readonly Foe[]
   shots: readonly Shot[]
+  dangers?: readonly Danger[]
 }>[]
+
+const dangersIn = ({ traps }: Room): Danger[] =>
+  traps
+    .filter(({ mood }) => mood === "strike")
+    .flatMap((trap) => {
+      const { harms, damage } = trapKind(trap.kind)
+      return harms(trap)
+        .filter(({ spares }) => spares !== "hero")
+        .map((box) => ({ ...box, damage }))
+    })
 
 type Options = Readonly<{
   sight: Sight
@@ -49,8 +65,16 @@ export const forecast = (
   { sight, steps, path, overlooked }: Options,
 ): Forecast => {
   const hero: Hero = { ...run.hero, safeSteps: 1e9 }
+  const here = run.rooms[run.at]
+  const hasTraps = here.traps.length > 0
   const room: Room = {
-    ...run.rooms[run.at],
+    ...here,
+    // Traps change it, and they are seen as they are now.
+    grid: hasTraps ? here.grid.map((row) => [...row]) : here.grid,
+    traps: structuredClone(here.traps),
+    props: here.props.map((prop) => ({ ...prop })),
+    loot: [],
+    fallen: [],
     foes: sight.foes.map(copyFoe),
   }
   const rooms: Room[] = []
@@ -65,7 +89,7 @@ export const forecast = (
   }
   const still = room.foes.filter(({ id }) => overlooked.has(id))
   const others = room.foes.filter(({ id }) => !overlooked.has(id))
-  const seen: { foes: Foe[]; shots: Shot[] }[] = []
+  const seen: Forecast[number][] = []
   for (let step = sight.step + 1; step <= run.step + steps; step += 1) {
     const at = path.get(step)
     if (at) Object.assign(hero, at)
@@ -73,6 +97,7 @@ export const forecast = (
     world.events = []
     stepFoes(world)
     stepShots(world)
+    if (hasTraps && step > run.step) stepTraps(world)
     for (const foe of still) {
       foe.x += foe.vx * 0.5
     }
@@ -80,6 +105,7 @@ export const forecast = (
     seen.push({
       foes: [...others, ...still].map(copyFoe),
       shots: world.shots.map((shot) => ({ ...shot })),
+      dangers: hasTraps ? dangersIn(room) : [],
     })
   }
   return seen

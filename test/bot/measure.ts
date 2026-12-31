@@ -16,6 +16,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 import type { ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
+import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { HANDS } from "../tester/hands"
 import { createBot, type LevelName, LEVELS } from "./bot"
@@ -96,6 +97,10 @@ const culpritOf = (run: Run, damage: number): string => {
     const thrower = THROWN_BY[event.shot]
     if (thrower) return thrower
   }
+  const trap = run.rooms[run.at].traps.find(
+    ({ kind, mood }) => mood === "strike" && trapKind(kind).damage === damage,
+  )
+  if (trap) return trap.kind
   return "spikes"
 }
 

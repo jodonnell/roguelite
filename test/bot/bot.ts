@@ -516,6 +516,11 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
           hurt(shot.damage)
           break
         }
+        for (const danger of isSafeFrom ? [] : (sight?.dangers ?? [])) {
+          if (!overlaps(box, danger)) continue
+          hurt(danger.damage)
+          break
+        }
       }
       if (
         isSafeFrom === 0 &&
@@ -609,7 +614,10 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         x: foe.x + giveOrTake(level.misjudges),
       })),
     }
-    const isCalm = seen.foes.length === 0 && seen.shots.length === 0
+    const isCalm =
+      seen.foes.length === 0 &&
+      seen.shots.length === 0 &&
+      roomNow().traps.length === 0
     const overlooked = overlookedIn(seen)
     const ahead: Forecast = isCalm
       ? []

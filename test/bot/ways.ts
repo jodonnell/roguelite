@@ -20,7 +20,9 @@ import {
   type Plan,
   readPicture,
   type RoomTemplate,
+  trapsOf,
 } from "@/src/sim/rooms/template"
+import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import type { Stats } from "@/src/sim/stats"
 import { newRun } from "../sim/play"
@@ -274,7 +276,9 @@ export const waysThrough = (room: RoomName, now?: readonly Ledge[]): Ways => {
   }
   const { furniture }: RoomTemplate = rooms[room]
   const plan = readPicture(rooms[room])
-  const open = { ...plan, grid: gridWith(plan, plan.doors) }
+  const grid = gridWith(plan, plan.doors)
+  createTraps(trapsOf(rooms[room]), grid)
+  const open = { ...plan, grid }
   const rest = ledgesAtRest(open, furniture)
   const ledges = now ? roughly(rest, now) : rest
   const isAtRest = keyOf(ledges) === keyOf(rest)
