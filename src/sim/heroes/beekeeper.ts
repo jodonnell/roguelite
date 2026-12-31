@@ -11,7 +11,6 @@ export const beekeeper: HeroKind = {
     ...PLAIN_STATS,
     health: 80,
     speed: 8.6,
-    gravity: 0.85,
     fallSpeed: 17,
     weight: 0.8,
     damage: 2,

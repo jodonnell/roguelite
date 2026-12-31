@@ -19,6 +19,8 @@ import type { Knack } from "./knack"
 export const MOST_TURNS = 5
 /** Until the door can be used again: a press isn't to do both. */
 const DOOR_REST = 10
+/** After a burst the hinges need longer. */
+const BURST_REST = 50
 const SAFE_STEPS = 24
 /** A little up, so that he comes out over what is there. */
 const HOP = 9
@@ -33,7 +35,9 @@ const SLAM_PUSH = 1.4
 
 const BURST_REACH = 130
 const REACH_PER_TURN = 18
-const DAMAGE_PER_TURN = 0.3
+/** What it does unwound, and what each turn adds, as parts of its damage. */
+const DAMAGE_UNWOUND = 0.5
+const DAMAGE_PER_TURN = 0.4
 const BURST_ABOVE = 60
 const BURST_BELOW = 30
 
@@ -50,6 +54,7 @@ const withoutDoor = (stats: Stats) => ({
   airControl: stats.airControl * 1.8,
   gravity: stats.gravity * 0.75,
   dashRest: stats.dashRest * 0.6,
+  steadiness: 0,
 })
 
 const withKey = (stats: Stats): Lent => ({
@@ -76,12 +81,13 @@ const NAMES = [
   "airControl",
   "gravity",
   "dashRest",
+  "steadiness",
 ] as const
 
 const lentOf = (stats: Stats): Lent => {
   const { damage, push, reach, windup, active, recovery } = stats
   const { speed, weight, dashes } = stats
-  const { jumpSpeed, airControl, gravity, dashRest } = stats
+  const { jumpSpeed, airControl, gravity, dashRest, steadiness } = stats
   return {
     damage,
     push,
@@ -96,6 +102,7 @@ const lentOf = (stats: Stats): Lent => {
     airControl,
     gravity,
     dashRest,
+    steadiness,
   }
 }
 
@@ -142,7 +149,9 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   hero.isJumping = false
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
-  hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
+  hero.spellRest = BURST_REST
+  // Who only slips out of it is on his own.
+  if (turns > 0) hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
   hero.struck = []
   const reach = reachOf(turns)
   tell(run, `burst ${turns}`, 0.25 + turns * 0.08, { x, y })
@@ -152,7 +161,7 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
     top: y - hero.height - BURST_ABOVE,
     bottom: y + BURST_BELOW,
   }
-  const damage = stats.doorDamage * (1 + turns * DAMAGE_PER_TURN)
+  const damage = stats.doorDamage * (DAMAGE_UNWOUND + turns * DAMAGE_PER_TURN)
   hitIn(run, around, () => damage, {
     kind: "knack",
     wayTo: (foe) => (foe.x < x ? -1 : 1),

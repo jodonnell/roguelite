@@ -1,6 +1,7 @@
 import { type Body, createBody, moveBody } from "./body"
 import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
+import { goOverEdge, hopOut } from "./spikes"
 import type { Run } from "./state"
 
 /** Something that heals or pays, and is picked up by going near it. */
@@ -11,6 +12,8 @@ export type Loot = Body & {
   age: number
   /** It flies to the hero now, and stops at nothing. */
   isTaken: boolean
+  /** The place it hops to, out of spikes, and how high it has to be first. */
+  over: { x: number; y: number } | null
 }
 
 const COIN_SIZE = 26
@@ -44,6 +47,7 @@ const spill = (
     value,
     age: 0,
     isTaken: false,
+    over: null,
   })
 }
 
@@ -127,12 +131,14 @@ export const stepLoot = (run: Run) => {
       continue
     }
     loot.vy += GRAVITY
+    goOverEdge(loot, GRAVITY)
     const { vy } = loot
     moveBody(loot, room.grid)
     keepInside(loot, room.grid)
     if (loot.isGrounded) {
       loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
+      hopOut(loot, room.grid, GRAVITY)
     }
     // When the run is won, all of it comes by itself.
     const isNear = distance < TAKEN_WITHIN || run.ending === "won"

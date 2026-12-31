@@ -21,6 +21,7 @@ export type Lent = Pick<
   | "airControl"
   | "gravity"
   | "dashRest"
+  | "steadiness"
 >
 
 /** A door that stands somewhere, or hangs in the air. */

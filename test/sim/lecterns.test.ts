@@ -236,7 +236,9 @@ describe("a room that is won", () => {
     }))
     room.lecterns = lecterns
     const [home] = runIn(HALL).rooms[run.at].foes
-    room.siege = siegeIn(run, { homes: [home] })
+    // Only a room with a gate has a hoard. This one is out of the way.
+    const gates = [{ left: 0, right: CELL, top: 0, bottom: CELL }]
+    room.siege = siegeIn(run, { homes: [home], gates })
     playUntil(run, () => room.siege?.state === "won")
     const hoard = room.props.find(({ kind }) => kind === "hoard")
     expect(hoard).toBeDefined()

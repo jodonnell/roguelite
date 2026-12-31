@@ -18,19 +18,19 @@ at random between runs. It has three levels: a beginner sees everything 350 ms l
 
 "Before" is the build that was played.
 
-|                                       | before     | after                | aim              |
-| ------------------------------------- | ---------- | -------------------- | ---------------- |
-| decent: first win, in the middle      | heir 1     | heir 6               | heir 6 to 12     |
-| decent: first wins, all 20 families   | heir 1, 2  | heir 2 to 9          |                  |
-| decent: families that win by heir 5   | 20 of 20   | 5 of 20              |                  |
-| decent: heir 1 wins                   | 80%        | 0%                   | hardly any       |
-| decent: boss fights won, in seconds   | 15         | 23 to 65, middle 45  | 45 to 75         |
-| decent: bought something after a run  |            | 100%, also the first | nearly every run |
-| expert: first win, in the middle      | heir 1     | heir 3               |                  |
-| expert: heir 1 wins                   | 100%       | 25% (3 of 12)        |                  |
-| expert: boss fights won, in seconds   | 14         | 36 to 85, middle 53  | 45 to 75         |
-| beginner: first win, in the middle    | heir 3     | heir 18              |                  |
-| beginner: boss fights won, in seconds | 7 to 18    | 27 to 46, middle 35  | 45 to 75         |
+|                                       | before    | after                | aim              |
+| ------------------------------------- | --------- | -------------------- | ---------------- |
+| decent: first win, in the middle      | heir 1    | heir 6               | heir 6 to 12     |
+| decent: first wins, all 20 families   | heir 1, 2 | heir 2 to 9          |                  |
+| decent: families that win by heir 5   | 20 of 20  | 5 of 20              |                  |
+| decent: heir 1 wins                   | 80%       | 0%                   | hardly any       |
+| decent: boss fights won, in seconds   | 15        | 23 to 65, middle 45  | 45 to 75         |
+| decent: bought something after a run  |           | 100%, also the first | nearly every run |
+| expert: first win, in the middle      | heir 1    | heir 3               |                  |
+| expert: heir 1 wins                   | 100%      | 25% (3 of 12)        |                  |
+| expert: boss fights won, in seconds   | 14        | 36 to 85, middle 53  | 45 to 75         |
+| beginner: first win, in the middle    | heir 3    | heir 18              |                  |
+| beginner: boss fights won, in seconds | 7 to 18   | 27 to 46, middle 35  | 45 to 75         |
 
 A decent family, heir after heir, now:
 
@@ -115,28 +115,30 @@ All of it is compared with the build that was played.
 
 ## The tollcrab, also for who draws it
 
+**This is the old fight.** It has another now, which `boss-a.md` tells of.
+
 `foe.cracks` is 0, 1 or 2. It cracks at 68% and at 34% of its health: mood "rest", attack "crack", for 60 steps in which nothing hurts
 it. Its times get shorter with each phase, to 72% in the last, which is what they were in its old second half.
 
-| phase | between attacks                       | attacks                               |
-| ----- | ------------------------------------- | ------------------------------------- |
-| 1     | creeps nearer                         | toll, scuttle, peal                   |
-| 2     | sidles off, to where no weapon gets   | toll, scuttle, peal, echo, hang, drop |
-| 3     | hops at the hero, bell and all        | scuttle, echo, hang, drop, fling      |
-| any   | after three bounces on it in a row    | shrug                                 |
+| phase | between attacks                     | attacks                               |
+| ----- | ----------------------------------- | ------------------------------------- |
+| 1     | creeps nearer                       | toll, scuttle, peal                   |
+| 2     | sidles off, to where no weapon gets | toll, scuttle, peal, echo, hang, drop |
+| 3     | hops at the hero, bell and all      | scuttle, echo, hang, drop, fling      |
+| any   | after three bounces on it in a row  | shrug                                 |
 
 While it is idle, and as it scuttles, its bell is pulled down and blows do nothing.
 
-| attack  | wind-up                                              | strike                                                       | answer                                    | opening                                |
-| ------- | ---------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- | -------------------------------------- |
-| toll    | heaves its bell up, claws beside it                  | slams it down, a wave runs each way                          | jump                                      | claws flat on the floor                |
-| scuttle | leans back, one claw raised ahead                    | runs claw first into the wall                                | jump over it                              | the claw is stuck in the wall          |
-| peal    | claws low                                            | tosses chips up, which fall around the hero                  | walk out from under them                  | claws flat on the floor                |
-| echo    | hums, claws held up as if to listen                  | listens; a wave comes from each wall                         | jump one by one, or where they meet       | long: it listens on, claws up          |
-| hang    | takes hold of its rope with both claws               | hauls itself up and swings along over the hero               | keep walking                              | none, goes on to drop                  |
-| drop    | hangs quite still, the rope creaks, claws spread     | falls                                                        | step aside                                | the longest: its bell is stuck         |
-| fling   | one claw takes hold of the bell, far back and high   | the bell slides past the hero and back; the crab sits bare   | jump it, twice                            | while the bell is out, and after       |
-| shrug   | tucks its claws in and hums                          | rings go out from the bell and throw off who is on it        | get down and aside                        | dizzy, but guarded from above          |
+| attack  | wind-up                                            | strike                                                     | answer                              | opening                          |
+| ------- | -------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------- | -------------------------------- |
+| toll    | heaves its bell up, claws beside it                | slams it down, a wave runs each way                        | jump                                | claws flat on the floor          |
+| scuttle | leans back, one claw raised ahead                  | runs claw first into the wall                              | jump over it                        | the claw is stuck in the wall    |
+| peal    | claws low                                          | tosses chips up, which fall around the hero                | walk out from under them            | claws flat on the floor          |
+| echo    | hums, claws held up as if to listen                | listens; a wave comes from each wall                       | jump one by one, or where they meet | long: it listens on, claws up    |
+| hang    | takes hold of its rope with both claws             | hauls itself up and swings along over the hero             | keep walking                        | none, goes on to drop            |
+| drop    | hangs quite still, the rope creaks, claws spread   | falls                                                      | step aside                          | the longest: its bell is stuck   |
+| fling   | one claw takes hold of the bell, far back and high | the bell slides past the hero and back; the crab sits bare | jump it, twice                      | while the bell is out, and after |
+| shrug   | tucks its claws in and hums                        | rings go out from the bell and throw off who is on it      | get down and aside                  | dizzy, but guarded from above    |
 
 **Claws.** A foe can have `parts` now: boxes beside its body, given by its mood, attack and steps. `clawsOf` in
 `src/sim/foes/tollcrabClaws.ts` gives the two claws, the one ahead first, with `box` and `hurts`. **Draw each claw in its box**, 100 wide and

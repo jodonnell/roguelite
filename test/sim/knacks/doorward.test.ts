@@ -105,6 +105,23 @@ describe("a door that is carried along", () => {
     expect(jump(true).turned).toBeGreaterThan(jump(false).turned)
   })
 
+  it("takes a part of what hits him as he swings it, and holds him up", () => {
+    const lostBy = (isSetDown: boolean) => {
+      const run = facing("#......@.........#")
+      run.stats.steadiness = 0.5
+      if (isSetDown) press(run)
+      play(run, { attack: true }, 2)
+      expect(run.hero.move).toBe("swing")
+      const { health } = run.hero
+      run.hero.safeSteps = 0
+      hurtHero(run, 10, run.hero.x + 1)
+      return { lost: health - run.hero.health, move: run.hero.move }
+    }
+    expect(lostBy(false).lost).toBeLessThan(lostBy(true).lost)
+    expect(lostBy(false).move).toBe("swing")
+    expect(lostBy(true).move).toBe("hurt")
+  })
+
   describe("lets its bearer out again", () => {
     it("wherever it stands, and is in his hands then", () => {
       const run = facing("#..@.............#")
@@ -149,6 +166,34 @@ describe("a door that is carried along", () => {
       }
       expect(burst(3)).toBeGreaterThan(burst(1))
       expect(burst(1)).toBeGreaterThan(burst(0))
+    })
+
+    it("and nothing hurts him as he does, if it was wound up", () => {
+      const isSafe = (hits: number) => {
+        const run = facing()
+        const [foe] = foesOf(run)
+        press(run)
+        for (let i = 0; i < hits; i += 1) {
+          foe.x = run.hero.x + 100
+          swing(run)
+        }
+        run.hero.safeSteps = 0
+        press(run)
+        return run.hero.safeSteps > 0
+      }
+      expect(isSafe(1)).toBe(true)
+      expect(isSafe(0)).toBe(false)
+    })
+
+    it("and it sticks for a while, so that nobody only goes in and out", () => {
+      const run = facing("#......@.........#")
+      const { length } = whatOf(
+        Array.from({ length: 120 }, (_, i) =>
+          play(run, { spell: i % 2 === 0 }, 1),
+        ).flat(),
+      ).filter((what) => what.startsWith("burst"))
+      expect(length).toBeLessThanOrEqual(2)
+      expect(length).toBeGreaterThan(0)
     })
 
     it("through any ward, but only when it is wound up all the way", () => {

@@ -1,4 +1,5 @@
-import { CELL, type Grid, isThin } from "@/src/sim/grid"
+import { CELL, type Grid } from "@/src/sim/grid"
+import { isTangled } from "./eiderdowagerFalls"
 import type { Foe, Part } from "./foe"
 
 /*
@@ -41,6 +42,10 @@ const SPREAD: Size = { width: 330, height: 84 }
 /** With hardly any down left in her. */
 const BURSTING: Size = { width: 170, height: 130 }
 
+const FLAT: Size = { width: 300, height: 84 }
+/** In a sheet, with all that she has drawn in. */
+const BUNDLE: Size = { width: 210, height: 150 }
+
 /** How large she is in each attack. In a rest she lies as flat as `resting`. */
 export const SIZES: Readonly<
   Record<string, Readonly<{ striking?: Size; resting?: Size }>>
@@ -48,7 +53,9 @@ export const SIZES: Readonly<
   swoop: { striking: SLEEK },
   hem: { striking: NEEDLE },
   tuck: { striking: SPREAD, resting: SPREAD },
-  leak: { striking: BURSTING, resting: { width: 300, height: 84 } },
+  leak: { striking: BURSTING, resting: FLAT },
+  tangled: { resting: BUNDLE },
+  batted: { resting: FLAT },
 }
 
 /** Stretched out, she carries her head before her, and else over her too. */
@@ -60,6 +67,7 @@ const HEAD_SIZE = 110
 
 /** Her head, which is large. It can be hit as all of her can. */
 export const headOf = (foe: Foe): readonly Part[] => {
+  if (isTangled(foe)) return []
   const { mood, attack, x, y, width, height, facing } = foe
   const { striking, resting } = SIZES[attack] ?? {}
   const isLow = mood === "strike" && striking
@@ -133,7 +141,7 @@ const hem = ({ facing, aimX }: Foe, air: Air): Course => {
   }
 }
 
-const LEAK_FROM = 400
+const LEAK_FROM = 290
 
 /** A way straight on that is thrown back by walls, from `least` to `most`. */
 const fold = (value: number, least: number, most: number) => {
@@ -148,7 +156,7 @@ const leak = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
   const from = { x: sideOf(air, facing), y: air.floor - LEAK_FROM }
   const half = BURSTING.width / 2
   return {
-    length: 2900,
+    length: 2450,
     speed: 24,
     at: (gone) => ({
       x: fold(from.x + aimX * gone, air.left + half, air.right - half),
@@ -174,23 +182,3 @@ const COURSES: Readonly<Record<string, (foe: Foe, air: Air) => Course>> = {
 /** The way she takes in the attack that she is in, if she takes one. */
 export const courseOf = (foe: Foe, air: Air): Course | null =>
   COURSES[foe.attack]?.(foe, air) ?? null
-
-/** The platform that is nearest to a place, or the floor if there is none. */
-export const perchNear = (grid: Grid, x: number, air: Air): Place => {
-  let best: Place = { x: air.middle, y: air.floor }
-  let nearest = Infinity
-  grid.forEach((cells, row) => {
-    for (let from = 0; from < cells.length; from += 1) {
-      if (!isThin(cells[from])) continue
-      let to = from
-      while (isThin(cells[to])) to += 1
-      const middle = ((from + to) / 2) * CELL
-      if (Math.abs(middle - x) < nearest) {
-        nearest = Math.abs(middle - x)
-        best = { x: middle, y: row * CELL }
-      }
-      from = to
-    }
-  })
-  return best
-}

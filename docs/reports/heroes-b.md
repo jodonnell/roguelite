@@ -31,7 +31,7 @@ Her dipper does next to no harm. All she decides is where her five bees are.
 | ------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | **Attack**    | It opens. Light foes go in at the front and fly out behind him, into whoever is there. Shots go through, and are his   | The key: quick and weak. It knocks foes against the door, which throws them back                              |
 | **Dash**      | He rides the door as a sledge for as long as the key is held, and bowls light foes over. A jump off it keeps its speed | A plain dash, twice before he lands, and sooner again                                                         |
-| **Defence**   | Nothing gets at his back                                                                                               | The door that stands there stops shots. He leaves for it at any time                                          |
+| **Defence**   | Nothing gets at his back. As he swings, he feels half a blow, and isn't thrown                                         | The door that stands there stops shots. He leaves for it at any time                                          |
 | **Spell key** | Sets the door down, also in the air                                                                                    | He bursts out of the door, wherever he was. Each blow of the key winds it up before, and five break any guard |
 
 - _Weakness:_ with the door he is the slowest of all. Without it a blow to him unwinds the door.
@@ -48,6 +48,8 @@ it. When a run is over, the bees circle over her.
 - **The whistle is gone as her main trick.** The first beekeeper hit, went to where the line was good, and whistled the bees home
   through the foe. The magpie's knack in `main` calls back what it threw in the same way, so hers had to go.
 - **Three bees guard, or none.** While any one could, bots came to the boss unhurt. Now the third bee she sends is a decision.
+- **A door that isn't wound up is worth little:** a weak burst that leaves him open, and then it sticks for a while. Before, whoever
+  only pressed all keys went in and out, was never hurt, and won against every boss.
 - **Nobody is flung higher than she can follow**, or a foe could lie where a shut room never opens again.
 - **With the door he jumps as all do.** With a heavier jump, or a harder fall, he didn't get through some rooms. Without it he
   jumps higher, turns better in the air and dashes again sooner.
@@ -58,15 +60,18 @@ it. When a run is over, the bees circle over her.
 
 ## What is weak
 
-- **Balance is only sketched.** Bots of the family "decent" played 8 runs each, which is few. They don't know the sledge, letting
-  in, or flying, so both heroes should be stronger in good hands:
+- **Balance is only sketched.** Bots of the family "decent" played 8 to 12 runs each with no gold, in the castle as it is since
+  it is harder. They don't know the sledge, letting in, or flying, so both heroes should be stronger in good hands:
 
-  |           | At the boss, no gold | Won, no gold | At the boss, 600 gold | Won, 600 gold |
-  | --------- | -------------------- | ------------ | --------------------- | ------------- |
-  | Beekeeper | 88%                  | 38%          | 88%                   | 38%           |
-  | Doorward  | 88%                  | 25%          | 88%                   | 13%           |
-  | Bellguard | 100%                 | 0%           | 88%                   | 13%           |
-  | Miller    | 88%                  | 38%          | 100%                  | 13%           |
+  |           | At the boss | Won |
+  | --------- | ----------- | --- |
+  | Beekeeper | 92%         | 25% |
+  | Doorward  | 42%         | 33% |
+  | Bellguard | 88%         | 50% |
+  | Miller    | 88%         | 63% |
+
+  So he loses his runs in the rooms, and she hers at the boss. Straight at each boss and unhurt, he is good against the tollcrab
+  (nearly always won) and both are poor against the organ loft (at most one in ten), as the bellguard is.
 
 - The beekeeper reaches the boss nearly unhurt with bots. If she is too safe, let `DOWN_STEPS` in `bees/guard.ts` be longer.
 - The doorward has 128 health, as a test says that the miller has the most, with 130. Once the miller has more, give him 160 or so.

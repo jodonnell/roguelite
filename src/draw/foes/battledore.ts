@@ -1,24 +1,38 @@
-import { strips } from "../glass/cuts"
-import type { Glass, Shape } from "../glass/paintPart"
+import {
+  along,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
+import type { Glass } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { creep, easeOut } from "../pose"
 import { chick } from "./chick"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
 
-const ORANGE = "#f58a35"
-const HONEY = "#ffb04a"
-const GUT = "#fff0c4"
-const BERRY = "#a070ff"
-const SKY = "#8fd8ff"
+const WOOD = "#d8742a"
+const WOOD_LIGHT = "#ffd070"
+const WOOD_DEEP = "#6a1e44"
+const VELLUM = "#f6dc9c"
+const VELLUM_LIGHT = "#fffbd8"
+const VELLUM_DEEP = "#b06a5a"
+const TEAL = "#2a9aae"
+const TEAL_LIGHT = "#a8f4e0"
+const TEAL_DEEP = "#1c2c7c"
+const NIGHT = "#1a0a2c"
 
-const EYES = {
-  at: [
-    [-16, -8],
-    [18, -8],
-  ],
-  size: 14,
-} as const
+/** Two holes in its strings. Whoever looks out of them would like to be let out. */
+const eyesIn = (look: Look, pupil?: string): Glass => {
+  const eye = { color: "#ffb42a", high: "#fff8b8", dark: NIGHT, pupil }
+  return [
+    ...lampEye({ ...eye, x: -16, y: -8, size: 12, inward: 1 }, look),
+    ...lampEye({ ...eye, x: 18, y: -8, size: 12, inward: -1 }, look),
+  ]
+}
 
 const feathers = (from: number, to: number, long: number): Glass =>
   [0, 1, 2].map((i) => {
@@ -33,23 +47,54 @@ const feathers = (from: number, to: number, long: number): Glass =>
         [...at(0), ...at(0.5), ...at(0.86), ...at(1)],
         [5, 12, 12, 6],
       ),
-      colors: [i % 2 ? SKY : "#c8efff"],
-      light: 1.1,
-      outer: 4,
+      colors: [TEAL],
+      light: 1.2,
+      outer: 4.6,
+      painted: {
+        deep: TEAL_DEEP,
+        high: TEAL_LIGHT,
+        round: 9,
+        grain: way,
+        strokes: [
+          line([...at(0.2), ...at(0.6), ...at(0.94)], 2.8, { strength: 0.8 }),
+        ],
+      },
     }
   })
 
-const mouth = (a: number, b: number): Shape =>
-  disc(2, 22, a, b, NIGHT, { light: 0.4, outer: 2.6 })
+const NET = 40
+/** Its strings, from edge to edge. */
+const strings: Stroke[] = [
+  ...between([-32, -46, -32, 46], [32, -46, 32, 46], 5, (points) =>
+    line(points, 2.4, { width: [2.4], paint: "#a8603a", strength: 0.75 }),
+  ),
+  ...between([-NET, -34, NET, -34], [-NET, 38, NET, 38], 6, (points) =>
+    line(points, 2.4, { width: [2.4], paint: "#a8603a", strength: 0.75 }),
+  ),
+]
 
+const mouth = (a: number, b: number): Glass => [
+  {
+    points: ring(2, 23, a, b).slice(0, 24),
+    colors: [NIGHT],
+    light: 0.5,
+    outer: 2.4,
+    painted: {},
+  },
+]
 /** Lips pressed together: it knows what its face is about to do. */
-const wince: Shape = {
-  points: [-14, 20, -7, 26, 0, 19, 7, 26, 16, 19, 16, 25, 7, 32, 0, 25, -7, 32],
-  colors: [NIGHT],
-  isSharp: true,
-  light: 0.4,
-  outer: 1.6,
-}
+const wince: Glass = [
+  {
+    points: [
+      -14, 20, -7, 25, 0, 19, 7, 25, 16, 19, 16, 25, 7, 31, 0, 25, -7, 31, -14,
+      26,
+    ],
+    colors: [NIGHT],
+    light: 0.5,
+    outer: 1.6,
+    painted: {},
+  },
+]
 
 /** A racket that hits with its own face, and has never got used to it. */
 export const battledore: FoeGlass = {
@@ -75,11 +120,30 @@ export const battledore: FoeGlass = {
       glass: [
         {
           points: [-9, -62, 9, -62, 11, 4, -11, 4],
-          colors: [BERRY, "#c49cff"],
+          colors: [TEAL],
           isSharp: true,
-          cut: strips(0.95, 13),
+          light: 1.2,
+          outer: 5.5,
+          painted: {
+            deep: TEAL_DEEP,
+            high: TEAL_LIGHT,
+            round: 9,
+            // The ribbon that is wound around its grip.
+            strokes: between(
+              [-12, -40, 12, -50],
+              [-12, 4, 12, -6],
+              5,
+              (points) => line(points, 2.8, { width: [2.8], strength: 0.85 }),
+            ),
+          },
         },
-        disc(0, 5, 14, 8, HONEY),
+        {
+          points: ellipse(0, 5, 14, 8, 14),
+          colors: [WOOD],
+          light: 1.2,
+          outer: 5,
+          painted: { deep: WOOD_DEEP, high: WOOD_LIGHT, round: 8 },
+        },
       ],
     },
     tassel: {
@@ -91,8 +155,17 @@ export const battledore: FoeGlass = {
       glass: [
         {
           points: [-5, 0, 5, 0, 8, 18, 0, 22, -8, 18],
-          colors: [GUT],
-          outer: 4,
+          colors: [VELLUM],
+          light: 1.2,
+          outer: 4.4,
+          painted: {
+            deep: VELLUM_DEEP,
+            high: VELLUM_LIGHT,
+            round: 6,
+            strokes: between([-2, 5, -4, 20], [2, 5, 4, 20], 3, (points) =>
+              line(points, 2, { strength: 0.6 }),
+            ),
+          },
         },
       ],
     },
@@ -101,26 +174,50 @@ export const battledore: FoeGlass = {
       on: "head",
       glass: [
         {
-          points: [-20, 44, 20, 44, 10, 64, -10, 64],
-          colors: [ORANGE],
+          points: [-21, 44, 21, 44, 10, 66, -10, 66],
+          colors: [WOOD],
           isSharp: true,
+          light: 1.15,
+          outer: 5.5,
+          painted: { deep: WOOD_DEEP, high: WOOD_LIGHT, round: 10 },
         },
         {
           points: ellipse(0, 0, 53, 59, 28),
-          colors: [ORANGE, HONEY],
+          colors: [WOOD],
           light: 1.25,
           outer: 6,
-          cut: (x, y) =>
-            Math.floor(((Math.atan2(y, x) + Math.PI) / Math.PI) * 6),
+          painted: {
+            deep: WOOD_DEEP,
+            high: WOOD_LIGHT,
+            round: 13,
+            strokes: [
+              line(ring(0, 0, 49, 55, 1.9, 4.3), 2, { strength: 0.55 }),
+              line(ring(0, 0, 48, 54, 5, 7.4), 2, { strength: 0.45 }),
+              // Where each string comes out.
+              ...along(ring(0, 0, 47, 53), 18, (x, y) =>
+                spot(ring(x, y, 2).slice(0, 24), "ink", { strength: 0.8 }),
+              ),
+            ],
+          },
         },
         {
-          points: ellipse(0, 0, 40, 46, 24),
-          colors: [GUT, "#ffe2a0", "#fff8e0"],
-          outer: 4,
-          inner: 2.4,
+          points: ellipse(0, 0, NET, 46, 24),
+          colors: [VELLUM],
+          outer: 4.4,
           light: 1.4,
-          cut: (x, y) =>
-            Math.floor((x + 60) / 16) * 9 + Math.floor((y + 60) / 16),
+          painted: {
+            deep: VELLUM_DEEP,
+            high: VELLUM_LIGHT,
+            round: 16,
+            relief: 0.7,
+            strokes: [
+              ...strings,
+              wash(ring(0, 0, 38, 44, 2.6, 5), 9, 0.45),
+              // It blushes, as this is all rather embarrassing.
+              wash([-26, 15, -21, 16], 9, 0.5, "#f08a5a"),
+              wash([27, 15, 31, 14], 8, 0.5, "#f08a5a"),
+            ],
+          },
         },
       ],
     },
@@ -128,13 +225,13 @@ export const battledore: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: [...eyes(EYES, "calm"), mouth(6, 4)],
-        windup: [...eyes(EYES, "angry"), wince],
-        strike: [...eyes(EYES, "shut"), wince],
-        rest: [...eyes(EYES, "tired"), mouth(7, 5)],
-        "windup return": [...eyes(EYES, "wide"), wince],
-        "strike return": [...eyes(EYES, "shut"), wince],
-        "rest missed": [...eyes(EYES, "dazed"), mouth(12, 10)],
+        idle: [...eyesIn("calm"), ...mouth(6, 4)],
+        windup: [...eyesIn("angry", "#e81c10"), ...wince],
+        strike: [...eyesIn("shut"), ...wince],
+        rest: [...eyesIn("tired"), ...mouth(7, 5)],
+        "windup return": [...eyesIn("wide", "#e81c10"), ...wince],
+        "strike return": [...eyesIn("shut"), ...wince],
+        "rest missed": [...eyesIn("dazed"), ...mouth(11, 9)],
       },
     },
     // It is held by the scruff, and is not looking forward to this.
@@ -221,5 +318,6 @@ export const battledore: FoeGlass = {
       },
     }
   },
-  splinters: [ORANGE, HONEY, GUT, BERRY, SKY],
+  glow: { color: "#b8702a", floor: "#ffc060" },
+  splinters: [WOOD, WOOD_LIGHT, VELLUM, TEAL, TEAL_LIGHT],
 }

@@ -23,11 +23,11 @@ exports[`what has been approved stays as it is > for the beekeeper 1`] = `
 {
   "dashes": [
     238,
-    19,
+    10,
   ],
   "jumps": [
     235,
-    252,
+    212,
   ],
   "runs": [
     241,
@@ -78,9 +78,9 @@ exports[`what has been approved stays as it is > for the doorward 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 17,
+    "damage": 18,
     "freeze": 5,
-    "landed": 12,
+    "landed": 10,
   },
 }
 `;

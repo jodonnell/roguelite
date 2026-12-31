@@ -2,6 +2,7 @@ import { almanacFor, MANY_GONE } from "./almanac"
 import { holdStill } from "./body"
 import { arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
+import { boldnessAt } from "./climb"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
@@ -44,7 +45,8 @@ import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
-import { besiegeOne, stepSiege } from "./siege"
+import { sendMore, stepSiege } from "./siege"
+import { foldSpikes } from "./spikes"
 import { castSpell } from "./spell"
 import { type SpellName, spells } from "./spells"
 import type { Run } from "./state"
@@ -58,6 +60,7 @@ import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
+import { trampleFoes } from "./trample"
 import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
@@ -114,19 +117,23 @@ export const startRun = ({
     ),
   )
   for (const room of inside) replaceClosed(keeper, room, almanac)
-  introduce(keeper, inside, almanac)
   if (gone === 0) for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const court = { random: seedRandom(random + 1) }
   inside.forEach((room, i) => {
     const { template, away } = castle.rooms[i]
     const isCrowded = rooms[template].kind === "trap"
+    // Traps ask enough of the hero, so the foes among them stay kind.
+    const isKind = isCrowded || i === castle.boss
+    room.boldness = isKind ? 0 : boldnessAt(away, castle, gone)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded })
     if (almanac.has("custom", "champions")) {
       crownSome(court, room, plans[i], away)
     }
   })
-  besiegeOne(court, castle, inside, plans, almanac)
+  // After the crowning, as some of the others stay away from a champion.
+  introduce(keeper, inside, almanac)
+  sendMore(court, castle, inside, plans, almanac)
   if (almanac.isNew("custom", "champions")) crownOne(court, inside, plans)
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
@@ -248,9 +255,11 @@ export const stepRun = (run: Run, input: Input) => {
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)
+  trampleFoes(run)
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)
+  foldSpikes(run)
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
