@@ -31,6 +31,7 @@ const NAMES: Readonly<Record<VolumeRow, string>> = {
 const LEFT = 760
 const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
+const LABEL_WIDTH = 270
 
 /** Its knack has the key of the spell, if it has one. */
 const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
@@ -39,14 +40,17 @@ const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
 }
 
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats, heir, spell }: Run): [Deed, string][] => [
+const deedsOf = ({ stats, heir, spell, weapon }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
-  ["attack", "Attack"],
+  // What it has found is swung as all do.
+  ["attack", (!weapon && heroes[heir.hero].attack) || "Attack"],
   ["plunge", "Plunge, in the air"],
   ["drop", "Drop through a floor"],
   ["take", "Take or open"],
-  ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
+  ...(stats.dashes > 0
+    ? ([["dash", heroes[heir.hero].dash ?? "Dash"]] as [Deed, string][])
+    : []),
   ...spellOf(heroes[heir.hero].knack, stats.fireflies),
   ...(spell
     ? ([["conjure", spells[spell.name].name]] as [Deed, string][])
@@ -73,7 +77,10 @@ const createKeys = (run: Run, device: Device) => {
       const middle = i < rows ? 920 : 1290
       const keys = keysOf(deed, device)
       keys.position.set(middle - 14 - keys.long, y)
-      const label = say(text, middle, y - 1, { size: 25, isBare: true })
+      const label = fitTo(
+        say(text, middle, y - 1, { size: 25, isBare: true }),
+        LABEL_WIDTH,
+      )
       return [keys, fromLeft(label)]
     }),
   })

@@ -1,7 +1,16 @@
 import { type Box, boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
-import { bounce, type Hero, isCharged, isPlunging, swingPhase } from "./hero"
+import {
+  attackOf,
+  blowStats,
+  bounce,
+  dashOf,
+  type Hero,
+  isCharged,
+  isPlunging,
+  swingPhase,
+} from "./hero"
 import { hitIn } from "./hits"
 import { fillLadle, serveSoup } from "./soup"
 import type { Run } from "./state"
@@ -29,7 +38,8 @@ const TOLL_AT = 0.75
 const AIR_LIFT = 3
 
 /** Where the weapon hits now, if it does. */
-export const swingBox = (hero: Hero, stats: Stats): Box | null => {
+export const swingBox = (hero: Hero, usual: Stats): Box | null => {
+  const stats = blowStats(hero, usual)
   if (stats.isThrown || swingPhase(hero, stats) !== "active") return null
   if (hero.isHigh) {
     const middle = hero.y - hero.height / 2
@@ -66,7 +76,8 @@ export const plungeBox = (hero: Hero): Box => {
 }
 
 const plunge = (run: Run) => {
-  const { hero, stats, events } = run
+  const { hero, events } = run
+  const stats = blowStats(hero, run.stats)
   const { left, right } = boxOf(hero)
   const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
@@ -89,7 +100,7 @@ export const awayFrom =
 /** Hits what stands near where a plunge has landed. */
 const slam = (run: Run) => {
   const { x, y } = run.hero
-  const { slamReach, damage, plunge: part } = run.stats
+  const { slamReach, damage, plunge: part } = blowStats(run.hero, run.stats)
   const around: Box = {
     left: x - slamReach,
     right: x + slamReach,
@@ -103,7 +114,8 @@ const slam = (run: Run) => {
 }
 
 /** Whether a swing meets a foe with the tip of the weapon. */
-const isAtTip = ({ hero, stats }: Run, foe: Foe): boolean => {
+const isAtTip = ({ hero, stats: usual }: Run, foe: Foe): boolean => {
+  const stats = blowStats(hero, usual)
   const gap = hero.isHigh
     ? hero.y - hero.height / 2 - foe.y
     : Math.abs(foe.x - hero.x) - foe.width / 2
@@ -112,24 +124,29 @@ const isAtTip = ({ hero, stats }: Run, foe: Foe): boolean => {
 
 /** What a swing takes at its best, by all that went before it. */
 export const powerOf = (run: Run): number => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
   const held = hero.charge / Math.max(1, stats.chargeSteps)
   return stats.damage * angerOf(run) * (1 + (stats.chargeDamage - 1) * held)
 }
 
 /** What it takes from a foe, by where it meets it. */
 const swingDamage = (run: Run, foe: Foe): number =>
-  powerOf(run) * (isAtTip(run, foe) ? 1 : run.stats.nearDamage)
+  powerOf(run) *
+  (isAtTip(run, foe) ? 1 : blowStats(run.hero, run.stats).nearDamage)
 
 /** Hits whatever the hero's weapon is on. */
 export const strike = (run: Run) => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
+  if (hero.move === "dash") dashOf(stats)?.strike?.(run)
   if (isPlunging(hero)) plunge(run)
   if (hero.hasSlammed && stats.slamReach > 0) slam(run)
   const isFirstCut = hero.move === "swing" && hero.moveSteps === stats.windup
   if (isFirstCut) {
     if (stats.isThrown) throwWeapon(run)
     serveSoup(run)
+    attackOf(stats)?.strike?.(run)
     if (isCharged(hero, stats)) {
       // Where the ball comes down.
       const x = hero.x + hero.facing * stats.reach * TOLL_AT
