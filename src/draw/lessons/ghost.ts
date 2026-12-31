@@ -17,7 +17,7 @@ import type { FurnitureFigure } from "../furniture/figure"
 import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { furnitureLooks } from "../furniture/index"
-import { lip } from "../furniture/lip"
+import { goldLip, lip } from "../furniture/lip"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { createFigure } from "../heroes/figure"
@@ -31,20 +31,23 @@ import type { Lesson } from "./lesson"
 const FADE_STEPS = 9
 const STAND_SCALE = 0.72
 
-/** The gold on top of all that can be stood on. */
+/** The edges on all that can be stood on, which say as in the game what is solid. */
 const floorsOf = ({ grid }: Run["rooms"][number]): Glass => {
   const shapes: Glass[number][] = []
+  const kindAt = (column: number, row: number) => {
+    const cell = cellAt(grid, column, row)
+    if (column >= grid[row].length) return null
+    if (cell === "platform") return lip
+    const isTop = cell === "solid" && cellAt(grid, column, row - 1) !== "solid"
+    return isTop ? goldLip : null
+  }
   grid.forEach((cells, row) => {
-    let from = -1
-    for (let column = 0; column <= cells.length; column += 1) {
-      const cell = column < cells.length ? cells[column] : "empty"
-      const isFloor =
-        cell === "platform" ||
-        (cell === "solid" && cellAt(grid, column, row - 1) !== "solid")
-      if (isFloor && from < 0) from = column
-      if (isFloor || from < 0) continue
-      shapes.push(lip(from * CELL, column * CELL, row * CELL))
-      from = -1
+    let from = 0
+    for (let column = 1; column <= cells.length; column += 1) {
+      const kind = kindAt(from, row)
+      if (kindAt(column, row) === kind) continue
+      if (kind) shapes.push(kind(from * CELL, column * CELL, row * CELL))
+      from = column
     }
   })
   return shapes

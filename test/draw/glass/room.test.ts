@@ -108,7 +108,7 @@ describe.concurrent("the glass of a room", { timeout: 30_000 }, () => {
     )
     const area = ground[tile]
     const maps = tiles[tile]
-    if (!maps) return { bright: 0, isThere: false }
+    if (!maps) return { bright: 0, isGold: false, isThere: false }
     const { density } = LAYERS.ground
     const across = area.width * density
     const i =
@@ -118,6 +118,7 @@ describe.concurrent("the glass of a room", { timeout: 30_000 }, () => {
     const [red, green, blue] = maps.glass.subarray(i, i + 3)
     return {
       bright: (red * 0.3 + green * 0.55 + blue * 0.15) / 255,
+      isGold: red > blue,
       isThere: maps.glass[i + 3] > 0,
     }
   }
@@ -130,6 +131,10 @@ describe.concurrent("the glass of a room", { timeout: 30_000 }, () => {
           : [],
       ),
     )
+  it("has gold on what is solid, and none on what one can drop through", () => {
+    expect(topsOf("solid").every(({ isGold }) => isGold)).toBe(true)
+    expect(topsOf("platform").some(({ isGold }) => isGold)).toBe(false)
+  })
   test.each(["solid", "platform"] as const)(
     "glass is seen wherever one can stand (%s)",
     (kind) => {

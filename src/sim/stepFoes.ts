@@ -84,6 +84,7 @@ export const createFoe = (
     bond: null,
     turns: 0,
     solo: "",
+    wary: "",
     isAlone: false,
   }
 }
