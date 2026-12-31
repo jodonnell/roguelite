@@ -72,7 +72,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const random = draw(keeper, 2 ** 32)
   // Most have a weapon from the start, each with every hero in turn.
   const names = [null, ...(Object.keys(weapons) as WeaponName[])]
-  const weapon = hands === "expert" ? null : names[seed % names.length]
+  const weapon = names[seed % names.length]
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
 
