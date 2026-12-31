@@ -5,14 +5,14 @@ export const thirteenth: RoomTemplate = {
   kind: "hidden",
   name: "The Thirteenth Hour",
   tale: "It lasts for thirteen seconds. Nobody ever had it long enough to complain.",
-  furniture: { 1: "stillThing", 2: "stillCoin", 3: "lastingHour" },
+  furniture: { 1: "stillThing", 2: "stillCoin", 3: "lastingHour", 4: "gift" },
   picture: String.raw`
 ################################
 ###########..........###########
 ##########............##########
 #########..............#########
 ########................########
-#######........2.2.......#######
+#######........2.24......#######
 ######....................######
 ######.........2..........######
 #####.............1........#####

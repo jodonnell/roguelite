@@ -20,7 +20,7 @@ import {
 import { FIGHTS, warnOf } from "./fights"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
-import { playHidden } from "./hidden"
+import { playFriend, playHidden } from "./hidden"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
@@ -232,6 +232,7 @@ const SOUNDS: {
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
   },
+  friend: (synth, { what }) => playFriend(synth, what),
   secret(synth) {
     // Three notes that rise, until secrets have voices of their own.
     for (const [i, from] of [660, 880, 1320].entries()) {

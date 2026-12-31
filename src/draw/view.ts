@@ -28,6 +28,7 @@ import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
+import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
@@ -90,6 +91,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
+  const friend = createFriendView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const worn = createWornView()
@@ -143,6 +145,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: quirks.behind },
     foes,
     createConjuredView(),
+    friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     candles.over,
     shots,

@@ -5,7 +5,11 @@ import { fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
+import { createHalo } from "../glass/halo"
+import { opalTint } from "../secrets/opal"
 import { MILK, PLINTH } from "../secrets/paint"
+import { GIFTS, isAwake } from "@/src/sim/hidden/lore"
+import { giftGlass } from "./gift"
 import type { FurnitureLook } from "./figure"
 
 const SKIN = { deep: "#a04c78", high: "#fff0d8", round: 12, hatch: 0.1 }
@@ -171,7 +175,11 @@ export const soundSleeper: FurnitureLook = {
       },
       draw({ step }, alpha) {
         const time = step + alpha
-        const breath = Math.sin(time / 54) * (1 - ease)
+        // Once he is up, there is only the hollow that he has left.
+        const isGone = piece.state === "up"
+        face.visible = !isGone
+        quilt.y = isGone ? 6 : 0
+        const breath = isGone ? 0 : Math.sin(time / 54) * (1 - ease)
         const isUp = piece.state === "turns"
         face.y = -18 - breath * 5 - ease * 8 - (isUp ? 14 : 0)
         face.scale.set(1.25, 1.25 + breath * 0.03)
@@ -189,7 +197,9 @@ export const soundSleeper: FurnitureLook = {
           )
           one.scale.set(0.5 + age * 1.1)
           one.rotation = Math.sin(age * 7 + i) * 0.3
-          one.alpha = Math.min(1, age * 6, (1 - age) * 3) * (1 - ease)
+          one.alpha = isGone
+            ? 0
+            : Math.min(1, age * 6, (1 - age) * 3) * (1 - ease)
         })
       },
       lights: () => [
@@ -282,20 +292,44 @@ const lamp: Glass = [
   },
 ]
 
+/** Where the shapes of what he misses hang over it, as from nails. */
+const HANGS = 74
+
 export const nightstand: FurnitureLook = {
-  glasses: [table, bottle, lamp],
+  glasses: [table, bottle, lamp, ...Object.values(giftGlass)],
   create(piece) {
+    const missed = GIFTS.map((name, i) => {
+      const shape = createHalo(giftGlass[name], 10)
+      const thing = createPart(giftGlass[name]).view
+      const view = new Container({ children: [shape, thing] })
+      view.position.set((i - 1) * 104, -TOP - HANGS - 96 - (i === 1 ? 24 : 0))
+      return { name, view, shape, thing }
+    })
     const drops = createPart(bottle)
     drops.view.position.set(-44, -TOP)
     const light = createPart(lamp).view
     light.position.set(46, -TOP)
     const view = new Container({
-      children: [createPart(table).view, drops.view, light],
+      children: [
+        createPart(table).view,
+        drops.view,
+        light,
+        ...missed.map((one) => one.view),
+      ],
     })
     view.position.set(piece.x, piece.y)
     return {
       view,
-      draw() {
+      draw({ step, hidden: { lore } }, alpha) {
+        const time = step + alpha
+        for (const { name, shape, thing, view: one } of missed) {
+          const isThere = !!lore?.brought.includes(name)
+          thing.visible = isThere
+          shape.tint = opalTint(time)
+          shape.alpha = isThere ? 0.3 : 0.34 + 0.1 * Math.sin(time / 34)
+          // He has them on by now.
+          one.visible = !lore || !isAwake(lore)
+        }
         // Empty, it lies on its side.
         const isEmpty = piece.state === "empty"
         const part = isEmpty ? Math.min(1, piece.steps / 14) : 0

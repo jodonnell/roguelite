@@ -94,9 +94,31 @@ import { stoppedClock } from "./stoppedClock"
 import { lastingHour } from "./lastingHour"
 import { stillThing } from "./lastingHour"
 import { stillCoin } from "./lastingHour"
+import { mouseDoor } from "./mouseDoor"
+import { modelCastle } from "./modelCastle"
+import { toy } from "./toy"
+import { knockingWall } from "./knockingWall"
+import { osbertsDoor } from "./osbertsDoor"
+import { osbert } from "./osbertsDoor"
+import { gift } from "./gift"
+import { greatButton } from "./greatThings"
+import { greatCoin } from "./greatThings"
+import { greatCake } from "./greatThings"
+import { greatDoor } from "./greatThings"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  greatDoor,
+  greatCake,
+  greatCoin,
+  greatButton,
+  gift,
+  osbert,
+  osbertsDoor,
+  knockingWall,
+  toy,
+  modelCastle,
+  mouseDoor,
   stillCoin,
   stillThing,
   lastingHour,

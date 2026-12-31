@@ -51,6 +51,8 @@ import { backOfPictures } from "./backOfPictures"
 import { quiltHills } from "./quiltHills"
 import { leaveOne } from "./leaveOne"
 import { thirteenth } from "./thirteenth"
+import { smallHouse } from "./smallHouse"
+import { otherSide } from "./otherSide"
 import { stillKitchen } from "./stillKitchen"
 import { splitPantry } from "./splitPantry"
 import { threeLofts } from "./threeLofts"
@@ -118,6 +120,8 @@ export const characters: Partial<Record<RoomName, Character>> = {
   quiltHills,
   leaveOne,
   thirteenth,
+  smallHouse,
+  otherSide,
   stillKitchen,
   splitPantry,
   sunkenKitchen,

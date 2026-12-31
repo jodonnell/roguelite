@@ -58,4 +58,18 @@ export const hiddenRooms: Readonly<Record<HiddenName, HiddenRoom>> = {
     aside: 1,
     over: 6,
   },
+  smallHouse: {
+    sign: "A mouse hole with a light on in it, and a doormat.",
+    answer: "Kneel before it, until one is small enough.",
+    way: "mouseDoor",
+    aside: 1,
+    over: 3,
+  },
+  otherSide: {
+    sign: "In the first room of a castle, somebody knocks at the wall for who stands still: two, one, three.",
+    answer: "Strike that wall in the same way.",
+    way: "knockingWall",
+    aside: 0,
+    over: 4,
+  },
 }

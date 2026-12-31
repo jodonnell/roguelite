@@ -90,11 +90,9 @@ const quilt: Glass = [
       ...PLINTH,
       high: "#fff0f4",
       round: 14,
-      strokes: [
-        ...[-68, -34, 0, 34, 68].map((x) =>
-          line([x + 1, -H + 10, x + 3, -20], 2.4, { strength: 0.6 }),
-        ),
-      ],
+      strokes: [-68, -34, 0, 34, 68].map((x) =>
+        line([x + 1, -H + 10, x + 3, -20], 2.4, { strength: 0.6 }),
+      ),
     },
   },
 ]

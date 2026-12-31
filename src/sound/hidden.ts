@@ -62,6 +62,27 @@ const snore = (synth: Synth) => {
   })
 }
 
+/** Hinges that haven't been used for a while. */
+const creak = (synth: Synth) => {
+  const hinge = { type: "sawtooth", cutoff: 1300, attack: 0.06 } as const
+  const wobble = { rate: 19, depth: 26 }
+  tone(synth, { ...hinge, from: 210, to: 390, wobble, length: 0.5, loud: 0.08 })
+}
+
+/** Something that has taken a family years. It is no fanfare: it only falls into place. */
+const solved = (synth: Synth) => {
+  for (const [i, note] of (
+    ["D4", "A4", "D5", "F5", "C6", "D6"] as const
+  ).entries()) {
+    bell(synth, {
+      pitch: pitchOf(note),
+      after: i * 0.13,
+      length: 2.2,
+      loud: 0.15,
+    })
+  }
+}
+
 const sounds: Sounds = {
   coldHearth: {
     takes: goesIn,
@@ -186,6 +207,7 @@ const sounds: Sounds = {
       tone(synth, { from: 380, to: 520, after: 0.62, length: 0.2, loud: 0.1 })
     },
     snores: (synth) => snore(synth),
+    wakes: (synth) => solved(synth),
     turns(synth) {
       noise(synth, {
         from: 260,
@@ -207,6 +229,10 @@ const sounds: Sounds = {
     },
   },
   nightstand: {
+    puts(synth) {
+      knock(synth, 360, 0.2)
+      bell(synth, { pitch: pitchOf("E5"), after: 0.05, length: 1, loud: 0.11 })
+    },
     drops(synth) {
       for (const [i, note] of (["A5", "E5", "C6"] as const).entries()) {
         tone(synth, {
@@ -298,6 +324,103 @@ const sounds: Sounds = {
       })
     },
   },
+  mouseDoor: {
+    takes: goesIn,
+    grows(synth) {
+      // It is you who gets smaller, and so all else gets lower.
+      tone(synth, { from: 1500, to: 300, attack: 0.1, length: 1.1, loud: 0.08 })
+      tone(synth, { from: 2250, to: 450, attack: 0.1, length: 1.1, loud: 0.05 })
+    },
+  },
+  modelCastle: {
+    shakes(synth) {
+      knock(synth, 300, 0.3)
+      for (const i of [0, 1, 2, 3]) {
+        bell(synth, {
+          pitch: vary(2400, 0.2),
+          after: 0.1 + i * 0.05,
+          length: 0.16,
+          loud: 0.05,
+        })
+      }
+    },
+    rattles(synth) {
+      for (const i of [0, 1, 2]) knock(synth, vary(520, 0.2), 0.16, i * 0.05)
+    },
+    sends: goesIn,
+  },
+  toy: {
+    goes(synth) {
+      tone(synth, { from: 420, to: 1500, length: 0.4, loud: 0.12 })
+      bell(synth, { pitch: pitchOf("A5"), after: 0.6, length: 0.7, loud: 0.09 })
+      knock(synth, 420, 0.2, 0.6)
+    },
+  },
+  greatButton: {
+    rings(synth) {
+      tone(synth, {
+        type: "triangle",
+        from: 98,
+        to: 82,
+        length: 0.9,
+        loud: 0.3,
+      })
+      knock(synth, 180, 0.3)
+    },
+  },
+  greatCoin: {
+    gives(synth) {
+      bell(synth, { pitch: pitchOf("D3"), length: 2.2, loud: 0.26 })
+    },
+  },
+  greatCake: {
+    gives(synth) {
+      noise(synth, { from: 700, to: 260, q: 0.6, length: 0.2, loud: 0.26 })
+      tone(synth, { from: 200, to: 120, length: 0.16, loud: 0.2 })
+    },
+  },
+  greatDoor: {
+    takes: goesIn,
+    opens: (synth) => creak(synth),
+    solved: (synth) => solved(synth),
+  },
+  osbertsDoor: { opens: (synth) => creak(synth) },
+  osbert: {
+    // "Oh!", from somebody who hasn't said anything for forty-one years
+    greets(synth) {
+      const voice = { type: "sawtooth", cutoff: 760, attack: 0.04 } as const
+      tone(synth, { ...voice, from: 170, to: 330, length: 0.24, loud: 0.14 })
+      tone(synth, {
+        ...voice,
+        from: 340,
+        to: 210,
+        after: 0.26,
+        length: 0.4,
+        loud: 0.14,
+      })
+    },
+  },
+  knockingWall: {
+    takes: goesIn,
+    knocks(synth) {
+      knock(synth, 190, 0.34)
+      knock(synth, 96, 0.3, 0.012)
+    },
+    struck: (synth) => knock(synth, 170, 0.26),
+    answers: (synth) => solved(synth),
+  },
+  gift: {
+    found(synth) {
+      for (const [i, note] of (["A4", "D5", "E5", "A5"] as const).entries()) {
+        bell(synth, {
+          pitch: pitchOf(note),
+          after: i * 0.1,
+          length: 1.2,
+          loud: 0.12,
+        })
+      }
+    },
+  },
   sleepingStar: {
     wakes(synth, id) {
       const from = pitchOf(STARS[id % STARS.length])
@@ -337,4 +460,47 @@ export const playHidden = (
   const sound = sounds[piece]?.[what]
   sound?.(synth, id)
   return sound !== undefined
+}
+
+/** The one who comes along draws breath, and lets it out again. */
+export const playFriend = (synth: Synth, what: "inhales" | "yawns") => {
+  const voice = { type: "sawtooth", cutoff: 640 } as const
+  const wobble = { rate: 5, depth: 9 }
+  if (what === "inhales") {
+    noise(synth, {
+      from: 500,
+      to: 1500,
+      q: 1.4,
+      attack: 0.5,
+      length: 0.4,
+      loud: 0.12,
+    })
+    tone(synth, {
+      ...voice,
+      from: 180,
+      to: 300,
+      wobble,
+      attack: 0.4,
+      length: 0.4,
+      loud: 0.08,
+    })
+    return
+  }
+  tone(synth, {
+    ...voice,
+    from: 330,
+    to: 120,
+    wobble,
+    attack: 0.08,
+    length: 1.1,
+    loud: 0.15,
+  })
+  noise(synth, {
+    from: 1200,
+    to: 320,
+    q: 0.8,
+    attack: 0.1,
+    length: 0.9,
+    loud: 0.1,
+  })
 }

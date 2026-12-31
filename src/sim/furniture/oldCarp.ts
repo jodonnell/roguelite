@@ -26,6 +26,7 @@ const pay = (
   if (!lore) return
   scatterGold(run, run.hidden.owed * INTEREST, slot.x, slot.y)
   lore.deposit -= run.hidden.owed
+  lore.hasPaid = true
   run.hidden.owed = 0
   setState(piece, "paid")
   tell(run, piece, "pays", slot)

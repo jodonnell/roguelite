@@ -33,6 +33,13 @@ export const goBack = (run: Run) => {
   hidden.going = { way, steps: 0, x: hero.x, y: hero.y, isBack: true }
 }
 
+/** Takes the hero to some other room of the castle, by the first door that it has. */
+export const goTo = (run: Run, to: number) => {
+  const { hidden, hero } = run
+  if (hidden.going || run.ending) return
+  hidden.going = { way: -1, steps: 0, x: hero.x, y: hero.y, to }
+}
+
 /** Where one comes in: the only @ of its picture. */
 const arrivalIn = ({ kind }: HiddenWay): Place => {
   const mark = planOf(kind).marks.find((one) => one.mark === "@")
@@ -48,7 +55,7 @@ const openUp = (run: Run, { kind, to, door, room }: HiddenWay) => {
   run.castle.rooms[to].exits.push({ door, to: room, by: NO_WAY_BACK })
 }
 
-const arrive = (run: Run, way: HiddenWay) => {
+export const arrive = (run: Run, way: HiddenWay) => {
   const { lore } = run.hidden
   openUp(run, way)
   if (lore && !lore.seen.includes(way.kind)) lore.seen.push(way.kind)
@@ -69,6 +76,11 @@ export const stepHidden = (run: Run) => {
   hero.safeSteps = Math.max(hero.safeSteps, 2)
   if (going.steps < GOING_STEPS) return
   hidden.going = null
+  if (going.to !== undefined) {
+    const [{ door }] = run.castle.rooms[going.to].exits
+    enterRoom(run, going.to, door)
+    return
+  }
   const way = hidden.ways[going.way]
   if (!going.isBack) {
     arrive(run, way)

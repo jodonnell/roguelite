@@ -9,7 +9,9 @@ import { put } from "@/src/sim/secrets/secret"
 import { mapOf, placeKey } from "@/src/sim/secrets/ways"
 import type { Run } from "@/src/sim/state"
 import type { Lore } from "./lore"
-import { HIDDEN_NAMES, type HiddenName } from "./names"
+import { arrive } from "./goIn"
+import { greatThings } from "./great"
+import { HIDDEN_NAMES, type HiddenName, NEXT_DOOR } from "./names"
 import { hiddenRooms } from "./ways"
 
 /** So many are in one castle at most, with the room behind a room. */
@@ -106,13 +108,53 @@ const layIn = (
 
 /** Those that the family hasn't seen come first. */
 const inOrder = (keeper: Keeper, { seen }: Lore): HiddenName[] => {
-  const names = shuffled(keeper, HIDDEN_NAMES)
+  const names = shuffled(
+    keeper,
+    HIDDEN_NAMES.filter((name) => name !== NEXT_DOOR),
+  )
   const isNew = (name: HiddenName) => !seen.includes(name)
   return [...names.filter(isNew), ...names.filter((name) => !isNew(name))]
 }
 
-/** Hides one or two rooms in the castle, if there is anybody who could tell of them. */
-export const placeHidden = (run: Run) => {
+/** Puts what is in the small house into the castle, for whoever is not that small. */
+const placeGreat = (run: Run, keeper: Keeper, { small }: Lore) => {
+  const { hidden, castle } = run
+  const taken = hidden.ways.map(({ room }) => room)
+  const isFree = (room: number) => !taken.includes(room)
+  const hosts = shuffled(keeper, hostsIn(run).filter(isFree))
+  // It is only large. If need be, it stands beside something else that is odd.
+  const others = castle.rooms.flatMap(({ away }, room) => {
+    const isEnd = room === castle.boss || room === castle.lodger || away === 0
+    const kind = kindIn(run, room)
+    const isOther = kind === "nook" || kind === "hidden"
+    return isEnd || isOther || hosts.includes(room) ? [] : [room]
+  })
+  for (const room of [...hosts, ...others]) {
+    const [spot] = shuffled(keeper, spotsIn(run, room, { aside: 2, over: 4 }))
+    if (!spot) continue
+    hidden.great = { toy: small, room }
+    const piece = put({ run }, room, greatThings[small], spot)
+    const house = hidden.ways.find(({ kind }) => kind === "smallHouse")
+    // Last, as one comes back by the first way that leads there.
+    if (small === "door" && house) hidden.ways.push({ ...house, room, piece })
+    return
+  }
+}
+
+/** Has the run begin in the small house, by its door on the title. */
+const beginSmall = (run: Run) => {
+  const way = run.hidden.ways.find(({ kind }) => kind === "smallHouse")
+  if (!way) return
+  run.hidden.isChoosing = true
+  arrive(run, way)
+  run.events = []
+}
+
+/**
+ * Hides one or two rooms in the castle, if there is anybody who could tell of them, and
+ * all else that a family finds out in the course of many heirs.
+ */
+export const placeHidden = (run: Run, isBySmallDoor = false) => {
   const { lore, ways } = run.hidden
   // The first castle teaches, and one can't learn two things at a time.
   if (!lore || run.gone === 0) return
@@ -121,12 +163,26 @@ export const placeHidden = (run: Run) => {
   const isThere = run.castle.rooms.filter(
     (_, room) => kindIn(run, room) === "hidden",
   ).length
-  const count = Math.min(MOST - isThere, 1 + draw(keeper, MOST))
-  for (const kind of inOrder(keeper, lore)) {
-    if (ways.length >= count) return
-    const free = hostsIn(run).filter((room) =>
-      ways.every((way) => way.room !== room),
-    )
-    shuffled(keeper, free).some((host) => layIn(run, keeper, kind, host))
+  const isLaid = (kind: HiddenName) =>
+    shuffled(
+      keeper,
+      hostsIn(run).filter((room) => ways.every((way) => way.room !== room)),
+    ).some((host) => layIn(run, keeper, kind, host))
+  // A door has to lead somewhere.
+  const needsHouse = isBySmallDoor || lore.small === "door"
+  if (needsHouse && !isLaid("smallHouse")) {
+    // It is better off in the first room than nowhere.
+    layIn(run, keeper, "smallHouse", run.castle.start)
   }
+  const count = Math.max(
+    ways.length,
+    Math.min(MOST - isThere, 1 + draw(keeper, MOST)),
+  )
+  for (const kind of inOrder(keeper, lore)) {
+    if (ways.length >= count) break
+    if (ways.every((way) => way.kind !== kind)) isLaid(kind)
+  }
+  placeGreat(run, keeper, lore)
+  layIn(run, keeper, NEXT_DOOR, run.castle.start)
+  if (isBySmallDoor) beginSmall(run)
 }

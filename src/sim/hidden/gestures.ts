@@ -3,7 +3,7 @@ import type { Run } from "@/src/sim/state"
 type Spot = Readonly<{ x: number; y: number }>
 
 /** Whether the hero stands within so far of a place, and keeps still. */
-export const standsBy = ({ hero }: Run, { x, y }: Spot, within: number) =>
+const standsBy = ({ hero }: Run, { x, y }: Spot, within: number) =>
   hero.isGrounded &&
   hero.move === "free" &&
   Math.abs(hero.vx) < 1 &&

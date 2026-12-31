@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { HIDDEN_NAMES } from "@/src/sim/hidden/names"
+import type { Hidden } from "@/src/sim/hidden/hidden"
+import { HIDDEN_NAMES, NEXT_DOOR } from "@/src/sim/hidden/names"
 import { createLore } from "@/src/sim/hidden/lore"
 import { hiddenRooms } from "@/src/sim/hidden/ways"
 import { rooms } from "@/src/sim/rooms"
@@ -8,6 +9,10 @@ import { partsOf } from "@/src/sim/secrets/secret"
 import { askedOf } from "@/src/sim/stepFurniture"
 import { newRun } from "../play"
 import { wayPiece } from "./find"
+
+/** All but the one that is behind the wall of the first room. */
+const ownWays = ({ ways }: Hidden) =>
+  ways.filter(({ kind }) => kind !== NEXT_DOOR)
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const castles = SEEDS.map((seed) =>
@@ -18,11 +23,12 @@ describe("hidden rooms", () => {
   it("are one or two in a castle, with the kitchen among them", () => {
     for (const { castle } of castles) {
       const hidden = castle.rooms.filter(
-        ({ template }) => rooms[template].kind === "hidden",
+        ({ template }) =>
+          rooms[template].kind === "hidden" && template !== NEXT_DOOR,
       )
       expect(hidden.length).toBeLessThanOrEqual(2)
     }
-    const found = castles.filter(({ hidden }) => hidden.ways.length > 0)
+    const found = castles.filter(({ hidden }) => ownWays(hidden).length > 0)
     expect(found.length).toBeGreaterThan(castles.length * 0.9)
   })
 
@@ -49,7 +55,7 @@ describe("hidden rooms", () => {
   it("are entered from rooms where nobody lives, fights for the castle or keeps a secret", () => {
     for (const run of castles) {
       const { castle, folk, secrets, hidden } = run
-      for (const { room } of hidden.ways) {
+      for (const { room } of ownWays(hidden)) {
         expect(room).not.toBe(castle.boss)
         expect(room).not.toBe(castle.start)
         expect(run.rooms[room].siege).toBeNull()

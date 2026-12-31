@@ -6,7 +6,7 @@ export const starRoof: RoomTemplate = {
   name: "Above It All",
   tale: "Someone forgot to wind the stars. There were seven, the last time anybody looked.",
   isOutside: true,
-  furniture: { 1: "smokingChimney", 2: "sleepingStar" },
+  furniture: { 1: "smokingChimney", 2: "sleepingStar", 3: "gift" },
   picture: String.raw`
 #..............................#
 #..............................#
@@ -19,7 +19,7 @@ export const starRoof: RoomTemplate = {
 #.......2......................#
 #..............................#
 #...1............2.............#
-#..###.....................1...#
+#..###.....................13..#
 #..###....................###..#
 #..###..............##....###..#
 #######\\.........//##\\..###..#

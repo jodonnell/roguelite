@@ -3,7 +3,7 @@ import type { FurnitureKind, Ledge, Piece } from "./piece"
 
 /** The part of a quilt that goes up and down with whoever is under it. */
 export const BREATH = { width: 6 * CELL, low: 44, up: 3.4 * CELL }
-export const BREATH_STEPS = 340
+const BREATH_STEPS = 340
 
 /** How far it is up now, from 0 to 1. Its mark is where it is lowest. */
 export const breathOf = ({ steps, homeX }: Piece) =>

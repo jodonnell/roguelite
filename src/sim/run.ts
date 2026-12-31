@@ -35,6 +35,7 @@ import { pieceNear, placePieces, takePiece } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
+import { stepFriend } from "./hidden/friend"
 import { stepHidden } from "./hidden/goIn"
 import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
@@ -100,6 +101,8 @@ type RunOptions = Readonly<{
   known?: Known
   /** What the family knows of hidden rooms. Without it, there are none. */
   lore?: Lore
+  /** It begins in the small house, and chooses there where it goes on. */
+  isBySmallDoor?: boolean
   /** What it sets out in. Its `stats` must be with that on. */
   gear?: GearOptions
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
@@ -120,6 +123,7 @@ export const startRun = ({
   panes = {},
   known,
   lore,
+  isBySmallDoor,
   gear,
   gone = MANY_GONE,
   left,
@@ -234,9 +238,9 @@ export const startRun = ({
   placeSpells(run, almanac.isNew("custom", "spells"))
   placePieces(run)
   placeSecrets(run)
-  placeHidden(run)
   // Last, so that the castle is the same without it.
   openAttic(run)
+  placeHidden(run, isBySmallDoor)
   return run
 }
 
@@ -320,6 +324,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepSecrets(run)
   stepGear(run)
   stepHidden(run)
+  stepFriend(run)
   goThroughDoors(run)
   stepSiege(run)
   stepFolk(run)

@@ -40,6 +40,8 @@ import { backOfPictures } from "./backOfPictures"
 import { quiltHills } from "./quiltHills"
 import { leaveOne } from "./leaveOne"
 import { thirteenth } from "./thirteenth"
+import { smallHouse } from "./smallHouse"
+import { otherSide } from "./otherSide"
 import { stillKitchen } from "./stillKitchen"
 import { sunkenKitchen } from "./sunkenKitchen"
 import { theHem } from "./theHem"
@@ -125,6 +127,8 @@ export const rooms = {
   quiltHills,
   leaveOne,
   thirteenth,
+  smallHouse,
+  otherSide,
   stillKitchen,
   sunkenKitchen,
   theHem,

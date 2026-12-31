@@ -28,6 +28,7 @@ type Options = Readonly<{
   known?: Known
   /** What they know of hidden rooms. Without it, there are none. */
   lore?: Lore
+  isBySmallDoor?: boolean
   /** How many heirs have gone before. */
   gone?: number
   /** What the numbers in the picture stand for. */
@@ -46,6 +47,7 @@ export const newRun = ({
   panes,
   known,
   lore,
+  isBySmallDoor,
   gone,
 }: Options = {}): Run =>
   startRun({
@@ -56,6 +58,7 @@ export const newRun = ({
     panes,
     known,
     lore,
+    isBySmallDoor,
     gone,
     stats: { ...bellguard.stats, ...stats },
   })
