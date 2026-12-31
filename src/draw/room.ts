@@ -269,6 +269,7 @@ export const createRoomView = (): RoomView => {
         alight.settle(x, y, SPREAD_REACH)
       }
     }
+    performance.mark("room painted")
     glass.showRoom(sourcesOf(now.key, painted))
     boundKey = now.key
     glass.showAlight(alight)

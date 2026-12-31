@@ -73,6 +73,7 @@ export const createScreens = (hands: Hands): Screens => {
   paintPlates(plateNames, (name, painted) => {
     if (name === "emblems") upgrades.setEmblems(painted)
     else pages[name].setPlate(painted)
+    if (name === "title") performance.mark("title painted")
   })
 
   return {
