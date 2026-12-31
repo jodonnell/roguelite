@@ -1,3 +1,4 @@
+import { wear, type Worn } from "./gear"
 import { type HeroName, heroes } from "./heroes"
 import { type QuirkName, quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
@@ -67,13 +68,14 @@ export const drawHeirs = (keeper: Keeper): Heir[] => {
 
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades and by its quirk. The weapon is one that it has found, or null for the
- * one that it sets out with.
+ * upgrades, by what it wears and by its quirk. The weapon is one that it has found,
+ * or null for the one that it sets out with.
  */
 export const statsOf = (
   { hero, quirk }: Heir,
   levels: Levels,
   weapon: WeaponName | null = null,
+  worn: Worn = {},
 ): Stats => {
   const kind = heroes[hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
@@ -83,6 +85,7 @@ export const statsOf = (
     const level = levels[name] ?? 0
     if (level > 0 && (onlyFor ?? hero) === hero) change(stats, level)
   }
+  wear(stats, worn)
   const { change }: Quirk = quirks[quirk]
   change?.(stats)
   return stats
