@@ -1,8 +1,10 @@
 import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { houseIn } from "@/src/sim/foes/tollcrabAttacks"
+import { echoIn, thrownIn } from "@/src/sim/foes/tollcrabIdeas"
 import { scalesIn } from "@/src/sim/foes/hundredwightHeft"
 import { ownHouse } from "@/src/sim/furniture/ownHouse"
+import { harmOfThrown } from "@/src/sim/furniture/thrownBell"
 import { recordIn } from "@/src/sim/record"
 import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
@@ -114,7 +116,9 @@ export const forecast = (
       ),
     pieces: here.pieces.map((piece) => ({ ...piece })),
   }
-  const isWithHouse = !!houseIn(run) || !!scalesIn(run) || !!recordIn(run)
+  const isWithHouse = [houseIn, scalesIn, recordIn, thrownIn, echoIn].some(
+    (find) => !!find(run),
+  )
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {
@@ -150,7 +154,10 @@ export const forecast = (
     seen.push({
       foes: [...others, ...still].map(copyFoe),
       shots: world.shots.map(copyShot),
-      dangers: hasTraps ? dangersIn(room) : [],
+      dangers: [
+        ...(hasTraps ? dangersIn(room) : []),
+        ...harmOfThrown(thrownIn(world)),
+      ],
       house: houseBoxIn(world),
     })
   }

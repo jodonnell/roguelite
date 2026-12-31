@@ -130,7 +130,7 @@ const worthOf = (run: Run, plan: Plan, random: number): number => {
 }
 
 /** Walks in on a boss of this kind. */
-const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
+export const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
   for (const part of parts.keys()) {
     const run = startRun({
       random: seedRandom(seed),
@@ -149,14 +149,19 @@ const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
   throw new Error(`No part of the castle has a ${boss}`)
 }
 
-/** `see` is shown each step, for whoever wants to look on. */
+/**
+ * `see` is shown each step, for whoever wants to look on. `prepare` may change the run
+ * before the boss has seen who comes.
+ */
 export const fightUnhurt = (
   boss: FoeName,
   hero: HeroName,
   seed: number,
   see: (run: Run, input: Input) => void = () => {},
+  prepare: (run: Run) => void = () => {},
 ): Fight => {
   const run = walkIn(boss, hero, seed)
+  prepare(run)
   const from = run.step
   const plans = PLANS.filter(({ casts }) => !casts || run.stats.fireflies > 0)
   let plan = STILL

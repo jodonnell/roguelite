@@ -46,6 +46,8 @@ import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
 import { ownHouse } from "./ownHouse"
+import { echoBell } from "./echoBell"
+import { thrownBell } from "./thrownBell"
 import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
@@ -204,6 +206,8 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   nightLamp,
   pan,
   ownHouse,
+  echoBell,
+  thrownBell,
   pennyJam,
   pinwheel,
   politeKnight,

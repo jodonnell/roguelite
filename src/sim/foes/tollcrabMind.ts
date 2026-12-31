@@ -1,9 +1,11 @@
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Foe, setMood } from "./foe"
+import type { Idea } from "./tollcrabIdeas"
 
 /** What the Tollcrab has turned against itself. */
-export type Bonk = "bell" | "clapper" | "wall" | "shard" | "house" | "robbed"
+export type Bonk =
+  "bell" | "clapper" | "wall" | "shard" | "house" | "outside" | "robbed"
 
 /** What it keeps in mind of what it does now. */
 export type Mind = {
@@ -16,6 +18,10 @@ export type Mind = {
   goal: number
   /** It has run into a wall just now, and is still on its feet. */
   isDizzy: boolean
+  /** What it has thought of this time, once it has thought: see `tollcrabIdeas.ts`. */
+  idea?: Idea | null
+  /** It has thrown its bell, and has nothing on until it has that back. */
+  isOut?: boolean
 }
 
 /** It hurts itself by so much, but never fells itself. */
@@ -25,6 +31,7 @@ const HURTS: Readonly<Record<Bonk, number>> = {
   wall: 40,
   shard: 30,
   house: 60,
+  outside: 30,
   robbed: 0,
 }
 
