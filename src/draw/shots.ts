@@ -3,25 +3,29 @@ import { CELL } from "@/src/sim/grid"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
-import { chick } from "./foes/chick"
 import { disc, NO_LEAD } from "./foes/pieces"
 import { flungBell } from "./foes/tollcrab"
 import { strips } from "./glass/cuts"
-import { createHalo, preloadHalos } from "./glass/halo"
+import { preloadHalos } from "./glass/halo"
+import { ellipse, limb } from "./glass/shapes"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
-import { ellipse, limb } from "./glass/shapes"
+import { atticShots, atticShotGlass } from "./shots/attic"
+import { championShots, championShotGlass } from "./shots/champions"
+import {
+  DANGER,
+  FRIENDLY,
+  SCALE,
+  type ShotView,
+  turnAhead,
+  withHalo,
+} from "./shots/shotView"
 
 type ShotsView = Readonly<{
   view: Container
   draw: (run: Run, alpha: number) => void
 }>
 
-/** Shots are painted larger than they are, as foes are. */
-const SCALE = 0.7
-/** Whatever hurts the hero has the glow of a warning around it. */
-const DANGER = "#ff3a1e"
-const FRIENDLY = "#d9ff7a"
 const SOUP_GLOW = "#ffd45a"
 
 /** Ink that flies to the right, with a tail behind it. */
@@ -256,27 +260,6 @@ const knell: Glass = Array.from({ length: 10 }, (_, i) => {
   }
 })
 
-const flyingChick = chick("flying")
-const dizzyChick = chick("dizzy")
-const CHICK_SCALE = 0.62
-
-type ShotView = Readonly<{
-  view: Container
-  /** What only this look does, drawn where the shot is. */
-  draw: (shot: Shot, age: number) => void
-}>
-
-const withHalo = (glass: Glass, color: string) => {
-  const halo = createHalo(glass)
-  halo.tint = color
-  return new Container({ children: [halo, createPart(glass).view] })
-}
-
-/** Points where it flies. */
-const turnAhead = (view: Container, { vx, vy }: Shot) => {
-  view.rotation = Math.atan2(vy, vx)
-}
-
 const FLAMES = [
   { x: -22, tall: 0.62 },
   { x: 24, tall: 0.58 },
@@ -394,6 +377,8 @@ const honk: Glass = [
 }))
 
 const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
+  ...atticShots,
+  ...championShots,
   bell() {
     const inner = withHalo(flungBell, DANGER)
     const view = new Container({ children: [inner] })
@@ -448,36 +433,6 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  chick() {
-    const halo = createHalo(flyingChick)
-    const flying = new Container({
-      children: [halo, createPart(flyingChick).view],
-    })
-    const dizzy = createPart(dizzyChick).view
-    const view = new Container({ children: [flying, dizzy] })
-    return {
-      view,
-      draw(shot, age) {
-        const { isDown = false, isFriendly, vx, vy } = shot
-        flying.visible = !isDown
-        dizzy.visible = isDown
-        halo.tint = isFriendly ? FRIENDLY : DANGER
-        view.scale.set(CHICK_SCALE)
-        if (!isDown) {
-          turnAhead(view, shot)
-          view.rotation += Math.sin(age * 0.9) * 0.12
-          // It is the right way up, whichever way it goes.
-          view.scale.y *= vx < 0 ? -1 : 1
-          return
-        }
-        // It tumbles, sits up, and sees stars.
-        const isFalling = Math.abs(vy) > 1
-        view.rotation = isFalling
-          ? age * 0.3
-          : -Math.PI / 2 + Math.sin(age * 0.14) * 0.3
-      },
-    }
-  },
   chip() {
     const view = withHalo(chip, DANGER)
     return {
@@ -489,7 +444,6 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
     }
   },
   /** The sole of a boot hides it. What it does is seen as it bursts. */
-  tread: () => ({ view: new Container(), draw() {} }),
   wave() {
     const inner = withHalo(wave, DANGER)
     const view = new Container({ children: [inner] })
@@ -712,7 +666,6 @@ export const createShotsView = (): ShotsView => {
     knell,
     blot,
     charm,
-    flyingChick,
     chip,
     wave,
     flame,
@@ -728,8 +681,14 @@ export const createShotsView = (): ShotsView => {
     tuft,
     honk,
   ]
-  preloadGlass([...glowing, pool, wing, dizzyChick])
-  preloadHalos(glowing)
+  preloadGlass([
+    ...glowing,
+    pool,
+    wing,
+    ...atticShotGlass,
+    ...championShotGlass,
+  ])
+  preloadHalos([...glowing, ...atticShotGlass])
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 

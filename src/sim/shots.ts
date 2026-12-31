@@ -3,17 +3,22 @@ import type { Run } from "./state"
 
 /** What a shot is drawn as. */
 export type ShotLook =
+  | "ball"
   | "bell"
   | "blot"
   | "charm"
   | "chick"
   | "chip"
   | "down"
+  | "drop"
+  | "ember"
   | "firefly"
   | "flame"
   | "groan"
+  | "gust"
   | "honk"
   | "knell"
+  | "note"
   | "pillow"
   | "puddle"
   | "puff"
@@ -21,6 +26,7 @@ export type ShotLook =
   | "quill"
   | "soup"
   | "squeal"
+  | "star"
   | "tread"
   | "wave"
 
@@ -42,6 +48,8 @@ export type Shot = Body & {
   struck: number[]
   /** After this many steps it goes out, if it does by itself. */
   lasts?: number
+  /** So often it still bounces off the floor. */
+  bounces?: number
   /** For so many steps it only hangs there, to be seen, and hurts nobody. */
   waits?: number
   /** What its speed aside changes by in each step. */
@@ -63,6 +71,7 @@ type Launch = Readonly<
     helpings?: number
     seeks?: boolean
     lasts?: number
+    bounces?: number
     waits?: number
     splash?: number
     drift?: number

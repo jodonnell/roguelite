@@ -30,6 +30,8 @@ const shows: Shows = {
   cards: nothing,
   browse: nothing,
   tooDear: nothing,
+  // A banner says it, and rings show where.
+  waveComes: nothing,
 }
 
 export const showEvent = (event: GameEvent, tools: Tools, run: Run) => {

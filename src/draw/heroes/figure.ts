@@ -1,3 +1,4 @@
+import { isWon } from "@/src/sim/room"
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
@@ -656,7 +657,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
         drag.kick(-9)
         break
       case "foeFell":
-        if (run.rooms[run.at].foes.length === 0) sinceWon = 0
+        if (isWon(run.rooms[run.at])) sinceWon = 0
         break
       case "room":
         streaks.clear()
