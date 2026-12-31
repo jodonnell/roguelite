@@ -8,6 +8,7 @@ import { danceFloor } from "./danceFloor"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
+import { galleryOfOne } from "./galleryOfOne"
 import { giantTable } from "./giantTable"
 import { longFall } from "./longFall"
 import { pageClimb } from "./pageClimb"
@@ -27,8 +28,11 @@ import { honeyCellar } from "./honeyCellar"
 import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
+import { laidTable } from "./laidTable"
 import { longShelves } from "./longShelves"
+import { lostProperty } from "./lostProperty"
 import { lowGallery } from "./lowGallery"
+import { nearlyThrone } from "./nearlyThrone"
 import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
 import { paperVault } from "./paperVault"
@@ -37,6 +41,9 @@ import { porch } from "./porch"
 import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
+import { theHem } from "./theHem"
+import { theOdds } from "./theOdds"
+import { tooManyDoors } from "./tooManyDoors"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -48,6 +55,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   eggTimer,
   fineDesk,
   flueClimb,
+  galleryOfOne,
   giantTable,
   longFall,
   pageClimb,
@@ -67,8 +75,11 @@ export const characters: Partial<Record<RoomName, Character>> = {
   hungryLoft,
   inkDrip,
   jarPantry,
+  laidTable,
   longShelves,
+  lostProperty,
   lowGallery,
+  nearlyThrone,
   pageWell,
   paperBridge,
   paperVault,
@@ -77,4 +88,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   ribbonShelves,
   scullery,
   spikeWell,
+  theHem,
+  theOdds,
+  tooManyDoors,
 }

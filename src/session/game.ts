@@ -114,6 +114,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       levels: { ...from.levels },
       stats: statsOf(heir, from.levels),
       color: startColorOf(from),
+      // The first of the family meets nobody yet: there is enough to find out.
+      known: from.family.length > 0 ? from.folk : undefined,
     })
   const setOut = (heir: Heir) => {
     const run = beginRun(legacy, heir)
@@ -164,11 +166,13 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const { run } = screen
         if (isPressed("pause")) screen.isPaused = !screen.isPaused
         if (screen.isPaused) break
-        // On cards, the key for a yes is good as well.
+        // On cards and in a talk, the keys for a yes and for back are good as well.
+        const isAsked = run.finds.offer !== null || run.folk.talk !== null
+        const { jump, down, confirm, back } = buttons
         stepRun(
           run,
-          run.finds.offer && buttons.confirm
-            ? { ...buttons, jump: true }
+          isAsked
+            ? { ...buttons, jump: jump || confirm, down: down || back }
             : buttons,
         )
         if (run.events.some(({ type }) => type === "room")) save(run)
@@ -227,6 +231,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const offer = screen.name === "run" ? screen.run.finds.offer : null
         // The one after the last card is what there is instead of them.
         if (offer && what <= offer.cards.length) offer.chosen = what
+        const talk = screen.name === "run" ? screen.run.folk.talk : null
+        if (talk && what in talk.choices) talk.chosen = what
       } else if (screen.name === "upgrades") screen.chosen = what
     },
   }
