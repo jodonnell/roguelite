@@ -73,7 +73,8 @@ const firstCell = (from: number) => Math.floor((from + TINY) / CELL)
 const lastCell = (to: number) => Math.floor((to - TINY) / CELL)
 
 /** Nothing gets into a slope, but for who stands on it. */
-const isStone = (cell: Cell) => cell === "solid" || isSlope(cell)
+const isStone = (cell: Cell) =>
+  cell !== "empty" && (cell === "solid" || isSlope(cell))
 
 /** Whether a cell is in the way, and not the ground that a body walks on. */
 const isInWay = (

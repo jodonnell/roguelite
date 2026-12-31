@@ -98,32 +98,33 @@ describe.each(kinds)("what is drawn of a %s", (kind) => {
   const strikes: Record<string, number> = {}
   let deepest = 0
 
+  /** Each fight is a hook of its own, as all of them take long on a busy computer. */
   const measure = (how: { purse?: number; health?: number }) =>
     PLACES.forEach((place) =>
-      watch(
-        kind,
-        place,
-        ({ mood, attack }, reach, bottom, short) => {
-          for (const [side, far] of Object.entries(reach)) {
-            const key = `${mood} ${attack}: ${side}`
-            farthest[key] = Math.max(farthest[key] ?? 0, Math.round(far))
-          }
-          deepest = Math.max(deepest, bottom - FLOOR)
-          if (mood !== "strike") return
-          strikes[attack] = Math.min(strikes[attack] ?? 999, short)
-        },
-        how,
+      beforeAll(() =>
+        watch(
+          kind,
+          place,
+          ({ mood, attack }, reach, bottom, short) => {
+            for (const [side, far] of Object.entries(reach)) {
+              const key = `${mood} ${attack}: ${side}`
+              farthest[key] = Math.max(farthest[key] ?? 0, Math.round(far))
+            }
+            deepest = Math.max(deepest, bottom - FLOOR)
+            if (mood !== "strike") return
+            strikes[attack] = Math.min(strikes[attack] ?? 999, short)
+          },
+          how,
+        ),
       ),
     )
 
-  beforeAll(() => {
-    measure({})
-    if (kindOf(kind).steals) measure({ purse: 30 })
-    if (kindOf(kind).isBoss) {
-      measure({ health: 0.6 })
-      measure({ health: 0.3 })
-    }
-  })
+  measure({})
+  if (kindOf(kind).steals) measure({ purse: 30 })
+  if (kindOf(kind).isBoss) {
+    measure({ health: 0.6 })
+    measure({ health: 0.3 })
+  }
 
   it("is where it can be hit, and not far around that", () => {
     const outside = Object.entries(farthest).filter(([, far]) => far > OUTSIDE)
