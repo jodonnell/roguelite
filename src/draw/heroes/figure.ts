@@ -10,6 +10,7 @@ import { createDrag, type Dragged } from "../drag"
 import type { Glass } from "../glass/paintPart"
 import { createHalo } from "../glass/halo"
 import { createPart, createRibbon, type Part } from "../glass/part"
+import { createLamp, createSpill, type Glow } from "../glass/spill"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose, unwindPose } from "../pose"
@@ -116,6 +117,8 @@ export type HeroGlass = Readonly<{
   isCovered?: (run: Run) => boolean
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
+  /** The light that it throws around it, and on the floor. */
+  glow?: Glow
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
   ownColors: readonly string[]
@@ -531,6 +534,10 @@ const LIGHT_FROM = 0.52
 const THRUST_WIDTH = 13
 const THRUST_EDGES = 5
 const FLASH_STEPS = 5
+const LAMP_LIGHT = 0.5
+/** How large the light is that a hero throws. */
+const SPILL_WIDTH = 84
+const SPILL_HEIGHT = 132
 /** What its knack does is seen for so long without flickering. */
 const PROUD_STEPS = 40
 /** It fades and comes back this fast while nothing can hurt it, and never flickers. */
@@ -544,8 +551,19 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   const streaks = createStreaks()
   /** All that is above the ground, where a weapon goes into it. */
   const above = new Graphics()
+  const spill = glass.glow
+    ? createSpill(glass.glow, SPILL_WIDTH, SPILL_HEIGHT)
+    : null
+  const lamp = glass.glow?.lamp ? createLamp(glass.glow.lamp) : null
+  if (lamp) parts.weapon.addChild(lamp)
   const view = new Container({
-    children: [streaks.view, parts.view, above],
+    children: [
+      streaks.view,
+      new Container({
+        children: [...(spill ? [spill.view] : []), parts.view],
+      }),
+      above,
+    ],
   })
   const { bladeLight, weaponLength } = glass
   const moves = movesOf(glass)
@@ -761,6 +779,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       wide: sinceTurn === 0 ? TURNED_WIDTH : 1,
     }
     streaks.step()
+    spill?.step(hero.isGrounded)
     leaveLight(run)
   }
 
@@ -808,6 +827,13 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const isProud = sinceKnack < PROUD_STEPS && sinceHurt > PROUD_STEPS
       const isFading = isSafe && !isProud
       parts.view.alpha = isFading ? 0.7 + 0.3 * Math.cos(time * SAFE_PACE) : 1
+      spill?.draw(x, y, frame.light, alpha)
+      if (lamp) {
+        // What burns in it is alive, and never quite still.
+        const flicker = Math.sin(time * 0.13) + Math.sin(time * 0.31 + 1)
+        const isDark = glass.cover?.isShown(run)
+        lamp.alpha = isDark ? 0 : frame.light * (LAMP_LIGHT + flicker * 0.06)
+      }
       streaks.draw(isStill ? 1 : alpha)
     },
   }
