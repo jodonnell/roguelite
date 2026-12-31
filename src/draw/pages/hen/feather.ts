@@ -15,7 +15,7 @@ type Place = Readonly<{ x: number; y: number; angle: number }>
 /** From the middle of an eye to the ring of its levels. */
 export const EYE_REACH = 68
 const RING = 60
-const TAG_DOWN = 80
+const TAG_DOWN = 86
 /** The feathers of a chick are shorter, as there is less room. */
 const SHORT = 0.78
 /** What isn't bought yet is unlit, and what is still closed is only a shape. */
@@ -56,7 +56,7 @@ export const createFeather = (
   const picture = createPicture(name, 94)
   const ring = new Graphics()
   const plate = new Graphics()
-  const price = say("", 0, 0, { size: 28, isBare: true })
+  const price = say("", 0, 0, { size: 42, isBare: true })
   const tag = new Container({ x, y, children: [plate, price] })
   plate.y = TAG_DOWN
   price.y = TAG_DOWN
@@ -103,14 +103,14 @@ export const createFeather = (
         plate.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
       }
     } else {
-      const half = Math.max(31, price.width / 2 + 13)
-      plate.roundRect(-half, -18, half * 2, 36, 10).fill(INK)
+      const half = Math.max(40, price.width / 2 + 13)
+      plate.roundRect(-half, -25, half * 2, 50, 12).fill(INK)
       plate
-        .roundRect(-half + 3, -15, half * 2 - 6, 30, 7)
+        .roundRect(-half + 3, -22, half * 2 - 6, 44, 9)
         .fill(canPay ? "#ffc93c" : "#34346e")
       if (canPay)
-        plate.roundRect(-half + 6, -13, half * 2 - 12, 9, 4).fill("#ffe48c")
-      price.style.fill = canPay ? INK : "#b4b4e0"
+        plate.roundRect(-half + 6, -19, half * 2 - 12, 10, 5).fill("#ffe48c")
+      price.style.fill = canPay ? INK : "#d0d0f2"
     }
   }
 
