@@ -2,7 +2,9 @@ import {
   type AnglerKnack,
   BITE_STEPS,
   CARRY_STEPS,
+  isRocking,
   KICK_STEPS,
+  rockAt,
 } from "@/src/sim/heroes/knacks/angler"
 import {
   along,
@@ -170,6 +172,16 @@ const loaded = (time: number, unrest = 0): Change => ({
   helmTurn: Math.sin(time * 0.38) * 0.07 + Math.sin(time * 0.9) * unrest * 0.24,
   nearHandX: 40,
   nearHandY: -128 + Math.sin(time * 0.55) * 2,
+})
+/** With nobody to hurry it, it rocks whoever is up there, from one foot to the other. */
+const rocking = (way: number): Change => ({
+  ...loaded(0),
+  lean: way * 0.05,
+  bodyX: way * 5,
+  helmX: way * 5,
+  helmTurn: way * 0.15,
+  nearLegY: -Math.max(0, -way) * 7,
+  farLegY: -Math.max(0, way) * 7,
 })
 /** How near one of them is to hopping off, from 0 to 1. */
 const unrestOn = ({ boat }: AnglerKnack) =>
@@ -383,6 +395,9 @@ const moves: Partial<Moves> = {
     if (sinceThrow < THROWN_STEPS) return aim("throw", 4, overshoot, thrown)
     if (boat.length === 0) return null
     const unrest = unrestOn(knack)
+    if (isRocking(knack, hero)) {
+      return aim("rock", 16, swingOver, rocking(rockAt(knack)))
+    }
     return isRunning
       ? aim("lug", 7, swingOver, running(stride), loaded(time, unrest))
       : aim("load", 7, swingOver, loaded(time, unrest))

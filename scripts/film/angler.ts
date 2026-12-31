@@ -99,5 +99,10 @@ export const anglerFilms = {
     ],
     steps: 200,
   }),
+  "angler-rocks": angler({
+    foes: [[2]],
+    beats: [[10, 1, "spell"]],
+    steps: 170,
+  }),
   "angler-idle": angler({ steps: 620 }),
 }

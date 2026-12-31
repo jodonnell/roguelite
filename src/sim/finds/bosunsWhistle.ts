@@ -5,6 +5,7 @@ import {
 } from "@/src/sim/heroes/knacks/boat/load"
 import { isAway } from "@/src/sim/heroes/knacks/angler"
 import { middleOf } from "@/src/sim/body"
+import { foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import type { Find } from "./find"
 import { foesNear, helpOf, heroMiddle, nip, tell } from "./harm"
@@ -25,6 +26,8 @@ const snap = (run: Run, load: Load) => {
   )
   if (!foe) return
   const to = middleOf(foe)
+  const rider = load.look === "foe" ? foeWith(run, load.foe) : undefined
+  if (rider) rider.facing = to.x < at.x ? -1 : 1
   const far = Math.hypot(to.x - at.x, to.y - at.y) || 1
   load.snap = {
     left: SNAP_STEPS,

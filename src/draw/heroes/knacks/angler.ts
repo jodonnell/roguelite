@@ -103,7 +103,8 @@ const drawJaws = (
   from: Readonly<{ x: number; y: number }>,
   { left, x, y }: NonNullable<Load["snap"]>,
 ) => {
-  const open = Math.abs(left / SNAP_STEPS - 0.4) * 1.5
+  // Wide open at first, and shut where it bites.
+  const open = Math.max(0.06, (left / SNAP_STEPS - 0.35) * 0.9)
   const way = Math.atan2(y, x)
   for (const side of [-1, 1]) {
     const turn = way + side * open

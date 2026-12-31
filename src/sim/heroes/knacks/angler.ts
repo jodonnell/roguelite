@@ -470,6 +470,29 @@ const jumpOff = (run: Run, id: number) => {
   dazeIfLight(foe, SLIPPED_STEPS)
 }
 
+/** So long after the last of them came aboard, all are rocked. */
+const ROCKS_AFTER = 45
+const ROCKS_FAR = 13
+
+/** Whether it stands there with its load, and has nothing else to do. */
+export const isRocking = (
+  { phase, boat }: AnglerKnack,
+  { move, isGrounded, vx }: Readonly<Hero>,
+) =>
+  phase === "calm" &&
+  move === "free" &&
+  isGrounded &&
+  Math.abs(vx) < 1 &&
+  boat.length > 0 &&
+  boat.every(
+    ({ look, steps }) =>
+      steps > ROCKS_AFTER &&
+      (look !== "foe" || steps < CARRY_STEPS - KICK_STEPS),
+  )
+
+/** To which side the boat leans just then, from -1 to 1. */
+export const rockAt = ({ steps }: AnglerKnack) => Math.sin(steps * 0.075)
+
 /** How far aside a foe kicks that has had nearly enough of it. */
 const kick = (run: Run, { look, steps }: Load, body: Body) => {
   const since = steps - (CARRY_STEPS - KICK_STEPS)
@@ -499,6 +522,7 @@ const carry = (state: AnglerKnack, run: Run) => {
   let high = state.phase === "dive" ? BOAT_AFLOAT : BOAT_HEIGHT
   let place = 0
   const stays = isCrew(state, run)
+  const rocks = isRocking(state, hero) ? rockAt(state) * ROCKS_FAR : 0
   state.boat = state.boat.filter((load) => {
     const body = bodyOf(run, load)
     if (!body) return false
@@ -507,7 +531,8 @@ const carry = (state: AnglerKnack, run: Run) => {
     place += 1
     const aside = kick(run, load, body)
     const snap = lunge(load)
-    const x = hero.x + aside + snap.x + hero.vx * (1 - SWAY * place) - body.x
+    const x =
+      hero.x + aside + rocks + snap.x + hero.vx * (1 - SWAY * place) - body.x
     const y = hero.y + snap.y + hero.vy - high - body.y
     high += body.height * SQUEEZED + (stays ? CREW_APART : 0)
     const far = Math.hypot(x, y)
