@@ -544,9 +544,7 @@ const create = (): KnackView => {
       if (tolls.left === 0) tolls = null
     }
     rings.step()
-    streaks.step((place, color) =>
-      shards.burst(place, { count: 1, colors: [color], speed: 3, size: 12 }),
-    )
+    streaks.step()
     shards.step(run.rooms[run.at].grid)
     leaveLight(hero, state)
     scratch(hero)

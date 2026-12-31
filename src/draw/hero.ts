@@ -5,6 +5,7 @@ import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
+import { paintStreaks } from "./glass/streaks"
 import { knackLooks } from "./heroes/knacks"
 import type { KnackView } from "./heroes/knacks/look"
 import {
@@ -47,6 +48,7 @@ const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
 export const createHeroView = (): HeroView => {
+  paintStreaks()
   for (const look of Object.values(heroLooks)) {
     preloadGlass(picturesOf(look))
   }

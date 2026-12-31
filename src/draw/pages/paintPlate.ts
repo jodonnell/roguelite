@@ -46,9 +46,9 @@ const takePieces = ({ glass, detail }: Maps): Uint8Array<ArrayBuffer> => {
   return pieces
 }
 
-/** Paints a page. It takes about a second, so it is done away from the game. */
-export const paintPlate = (name: PlateName): PaintedPlate => {
-  const { draw, sun, isPieces }: Plate = plates[name]
+/** Cuts a page into its panes, and tells which of them go together. */
+export const cutPlate = (name: PlateName) => {
+  const { draw }: Plate = plates[name]
   const sheet = createSheet(STAGE_WIDTH, STAGE_HEIGHT)
   const groups: string[] = []
   /** The group of each shape. Shapes are counted from 1. */
@@ -63,6 +63,14 @@ export const paintPlate = (name: PlateName): PaintedPlate => {
     }
   })
   const panes = sheet.cutPanes(FINE)
+  const groupOf = Uint16Array.from(panes.list, ({ shape }) => ofShape[shape])
+  return { panes, groups, groupOf }
+}
+
+/** Paints a page. It takes about a second, so it is done away from the game. */
+export const paintPlate = (name: PlateName): PaintedPlate => {
+  const { sun, isPieces }: Plate = plates[name]
+  const { panes, groups, groupOf } = cutPlate(name)
   const maps = shade(panes, FINE)
   return {
     ...maps,
@@ -73,6 +81,6 @@ export const paintPlate = (name: PlateName): PaintedPlate => {
     lamps: [],
     pieces: isPieces ? takePieces(maps) : null,
     groups,
-    groupOf: Uint16Array.from(panes.list, ({ shape }) => ofShape[shape]),
+    groupOf,
   }
 }

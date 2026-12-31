@@ -3,7 +3,11 @@
 ## Working here
 
 - `npm run check` runs lint, types, formatting, unused code and unit tests. `npm run test:e2e` tests the built game in a
-  browser. While working, `npm run test:changed` runs only the tests that a change affects.
+  browser. While working, `npm run test:changed` runs only the tests that a change affects. `npm run test:slowest` lists
+  the slowest.
+- Files over 5 MB are refused, also if a later commit deletes them. Name the files that you add: no `git add -A`.
+- `npm run clashes` tells which branches clash, and in which files; `npm run clashes try <branch> <branch>` whether they
+  still pass once joined. Neither changes anything here.
 - Commits are atomic: I review them one by one.
 - We don't use pull requests: finished work is merged straight into `main`. Don't open one or offer to.
 - Saves can be trashed: nobody plays this yet but me. Write no upgrades, warnings or tests for old saves.
@@ -70,6 +74,8 @@ Big pieces of work can go to a cloud VM of their own. Do small jobs, merging and
   for 75 minutes at most without a push. One can freeze: start another from what it had pushed, and tell the old one to stop.
 - **It never writes back.** A cloud session sends nothing to a session on this computer, also not in answer to a message, and
   asks the user nothing: that needs an approval each time. It pushes, and says the rest in its report and closing message.
+- **It runs nothing that waits for an approval,** as then it stands still until I come by. So it changes nothing inside `.git/`,
+  and leaves its temporary files where they are, each round in a new folder, instead of deleting them with `rm` and a wildcard.
 - **Whoever started it** checks its branch, merges the latest `main` into it, sees the tests at GitHub pass, and merges it.
   A cloud session never pushes to `main` or `deploy`.
 - `scripts/cloud-start.sh` gets Node and the packages ready there, and does nothing on this computer.

@@ -39,7 +39,7 @@ export const createFlying = (): HeroFigure => {
       if (run.events.some(({ type }) => type === "room")) streaks.clear()
       if (run.step === lastStep) return
       lastStep = run.step
-      streaks.step(() => {})
+      streaks.step()
       if (!thrown) return
       hold(run)
       const { x, vx, vy, height, isReturning } = thrown

@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest"
 import { startMove } from "@/src/sim/hero"
+import { allKnacks } from "@/src/sim/heroes/knacks"
 import type { Blow, Knack } from "@/src/sim/heroes/knacks/knack"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -8,25 +9,30 @@ import { play, playUntil, runIn } from "./play"
 type Probe = { of: "bellguard"; told: string[] }
 
 /** A knack that notes all that it is told, and does what a test gives it to do. */
-const { probe } = vi.hoisted(() => ({
-  probe: {} as { -readonly [Hook in keyof Knack<Probe>]: Knack<Probe>[Hook] },
-}))
-vi.mock("@/src/sim/heroes/knacks", () => {
-  const names = ["step", "move", "after", "strike", "hit", "felled"] as const
-  const others = ["takes", "hurt", "landed", "enteredRoom"] as const
-  const noting = [...names, ...others].map((name) => [
-    name,
-    (state: Probe, ...args: unknown[]) => {
-      state.told.push(name)
-      const act = probe[name] as ((...all: unknown[]) => unknown) | undefined
-      return act?.(state, ...args)
-    },
-  ])
-  const bellguard = {
+const probe: { -readonly [Hook in keyof Knack<Probe>]?: Knack<Probe>[Hook] } =
+  {}
+const names = ["step", "move", "after", "strike", "hit", "felled"] as const
+const others = ["takes", "hurt", "landed", "enteredRoom"] as const
+const noting = [...names, ...others].map((name) => [
+  name,
+  (state: Probe, ...args: unknown[]) => {
+    state.told.push(name)
+    const act = probe[name] as ((...all: unknown[]) => unknown) | undefined
+    return act?.(state, ...args)
+  },
+])
+
+/** It stands in for the bellguard's own for as long as these tests last. */
+const knacks = allKnacks() as Record<string, unknown>
+const { bellguard } = knacks
+beforeAll(() => {
+  knacks.bellguard = {
     create: (): Probe => ({ of: "bellguard", told: [] }),
     ...Object.fromEntries(noting),
   }
-  return { allKnacks: () => ({ bellguard }) }
+})
+afterAll(() => {
+  knacks.bellguard = bellguard
 })
 
 const HALL = `

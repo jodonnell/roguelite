@@ -122,7 +122,7 @@ export const stepShots = (run: Run) => {
     // A knack may have turned it back, or put it out already.
     if (shot.isFriendly !== wasFriendly || !run.shots.includes(shot)) continue
     if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
-    else if (!shot.isFriendly && isGone(run, shot)) {
+    else if (isGone(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
     } else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
