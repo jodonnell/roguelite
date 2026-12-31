@@ -32,4 +32,6 @@ export type QuirkEvent = Readonly<
   | { type: "beat"; beat: number }
   /** A spring has run down. */
   | { type: "ranDown" }
+  /** Knock, knock. */
+  | { type: "knock" }
 >
