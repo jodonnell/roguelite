@@ -60,6 +60,19 @@ A test casts each of them with each of the nine heroes.
 Five more were made, tried and taken out again, as the game needs less rather than more: Long Carpet, Somebody Else's Hat, Same
 Door Twice, A Tree, Suddenly and The Other One. They are in the commits `64c7f354` to `e0a663b6`, if one is wanted back.
 
+## Looked at twice, and mended
+
+1. The thread of the Stitch ran across the faces of foes. It goes through them lower down now.
+2. Down to the Wick showed itself in every fight. Now only when half of the health is lost.
+3. The cabbage was gone after one foe. It grows back twice, but slowly, so it can't juggle one.
+4. A cabbage planted over a hole without a floor fell for ever. A bot found that.
+5. Nothing told of the spell in the pocket. It has a small window at the sign.
+6. That window was nearly black while the spell in it was empty.
+7. Nothing showed that the mirror was worn. Its sign has cracks.
+8. The pause page told of one spell only.
+9. The bar on that page ran through the text of the spells.
+10. The two new spells had no sounds of their own.
+
 ## What is weak
 
 - Nobody has played it with their hands. The numbers come from a bot, which doesn't plan pairs. With 120 fights, a difference of
