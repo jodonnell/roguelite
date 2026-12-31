@@ -326,7 +326,7 @@ const antics: Readonly<
       glow({ x: at.x, y: at.y + 120 }, 280, "#ffe27a", 16)
       ring({ x: at.x, y: at.y + 120 }, 230, [WHITE, ...GOLD], 18)
       burst(at, { count: 14, colors: STONY, speed: 11, size: 24, life: 36 })
-      say("Whoa, whoa!", { x: at.x, y: at.y - LIFTED }, { ...SAYS, size: 1 })
+      say("Whoa!", { x: at.x, y: at.y - LIFTED }, { ...SAYS, size: 1 })
       shakeBy(13)
     },
     // The sheets fly up, and nothing on them comes back.

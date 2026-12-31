@@ -393,7 +393,7 @@ const READY = arms([0, -3.68], [0.25, -0.5], UP)
 /** How far he rocks to each side as his own words ring in him. */
 const ROCKS_BY = 0.12
 /** He tips over onto one corner, as old gravestones do, and only just doesn't fall. */
-const LEANS_BY = 0.23
+const LEANS_BY = 0.29
 const LEANS_IN = 9
 /** Before he is upright again he pulls himself up: that tells that it is over. */
 const GETS_UP_IN = 20
