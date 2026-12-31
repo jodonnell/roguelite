@@ -3,7 +3,7 @@ import { follow } from "./follow"
 import type { Castle } from "@/src/sim/castle"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 
 export type Box = Readonly<{
   left: number
@@ -96,6 +96,49 @@ const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
   }
 }
 
+/** Whether a room will shut its gates, or has. Once it is won, they stay open. */
+const isLocked = ({ siege }: Room) => !!siege && siege.state !== "won"
+
+/** The mark of such a room: a gate that has come down. */
+const drawGate = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  const bars = [-8, 0, 8]
+  for (const [more, color] of [
+    [2, LEAD],
+    [0, "#ffe9b0"],
+  ] as const) {
+    for (const high of [-7, 1]) {
+      g.rect(
+        across - 11 - more,
+        down + high - more,
+        22 + 2 * more,
+        3 + 2 * more,
+      )
+    }
+    for (const bar of bars) {
+      const [left, right] = [
+        across + bar - 1.5 - more,
+        across + bar + 1.5 + more,
+      ]
+      const top = down - 10 - more
+      g.poly([
+        left,
+        top,
+        right,
+        top,
+        right,
+        down + 6,
+        across + bar,
+        down + 10 + more,
+        left,
+        down + 6,
+      ])
+    }
+    g.fill(color)
+  }
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
@@ -139,6 +182,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     if (isTrapRoom && isVisited) {
       drawJaws(g, placeOf(castle, room, screens[0]))
     }
+    if (isLocked(rooms[room])) drawGate(g, placeOf(castle, room, screens[0]))
     if (!isLords) continue
     // The bell that hangs there
     const { x, y } = placeOf(castle, room, screens[0])
@@ -216,6 +260,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
         reach && run.at,
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
+        ...run.rooms.map(isLocked),
       ].join()
       if (isNew || drawnFor !== now) {
         drawnFor = now
