@@ -214,6 +214,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },
   },
+  // He stays whole too, and somebody writes about him: see `lastPage.ts`.
+  stenotaph: PLAIN,
   sloshpot: {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },

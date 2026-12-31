@@ -38,6 +38,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "The Hundredwight has never been paid. He took it all in brass weights.",
     aim: "The Hundredwight sits in one pan. Come down hard in the other. From high up.",
   },
+  stenotaph: {
+    fear: "The Stenotaph? His own notes. Strike, step aside, and let him read it back.",
+    worth:
+      "The Stenotaph was paid by the word. He has never spent any of it on himself.",
+    aim: "The Stenotaph jumps at where you are. By then it should be where you were.",
+  },
 }
 /** And of one that he hasn't heard of yet. */
 const RUMOR: Gossip = {

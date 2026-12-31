@@ -1,5 +1,6 @@
 import { bells } from "./bells"
 import { falls } from "./falls"
+import { oddments } from "./oddments"
 import { shy } from "./shy"
 import type { Sounds } from "./sounds"
 import { wet } from "./wet"
@@ -15,4 +16,5 @@ export const furnitureSounds: Sounds = {
   ...works,
   ...wet,
   ...shy,
+  ...oddments,
 }

@@ -1,4 +1,4 @@
-import { Text } from "pixi.js"
+import { type Container, Text } from "pixi.js"
 import { INK } from "./look"
 import { FONT } from "./stage"
 
@@ -35,6 +35,12 @@ export const whenSized = (text: Text, resize: () => void) => {
   resizers.get(text)?.push(resize)
   resize()
 }
+
+/** All that is written on something. */
+export const textIn = (view: Container): string =>
+  view.children
+    .map((child) => (child instanceof Text ? child.text : textIn(child)))
+    .join(" ")
 
 /** Words around a middle point. */
 export const words = (

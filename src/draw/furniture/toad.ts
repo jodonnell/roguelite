@@ -12,7 +12,7 @@ import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, limb } from "../glass/shapes"
 import { oval } from "../things/shapes"
-import { dimmed } from "./dimmed"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -384,7 +384,7 @@ const tip: Glass = [
   },
 ]
 
-export const toad: FurnitureLook = dimmed({
+export const toad: FurnitureLook = withEyes({
   glasses: [
     trunk,
     head,

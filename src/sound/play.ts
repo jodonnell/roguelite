@@ -9,7 +9,7 @@ import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
 import { championSounds } from "./champions"
 import { playFolk } from "./folk"
-import { playSecret } from "./secrets"
+import { playOddment, playSecret } from "./secrets"
 import { SHOTS } from "./shots"
 import { playSweep } from "./sweep"
 import { pageSounds, turnPage } from "./pages/turns"
@@ -23,6 +23,8 @@ import { hurt } from "./heroes"
 import { dashes, hits, swings } from "./heroes/moves"
 import { playReady } from "./heroes/ready"
 import { glow, tinkle } from "./glass"
+import { playFeat } from "./feats"
+import { playHail } from "./hail"
 import { playKnack } from "./knacks"
 import { beats, boing, chime, chimes, flap, gulp, thump } from "./materials"
 import {
@@ -159,6 +161,7 @@ const SOUNDS: {
   },
   friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
+  oddment: (synth, { what }) => playOddment(synth, what),
   sweep: (synth, { what }) => playSweep(synth, what),
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
   dash(synth, { hero }) {
@@ -334,6 +337,8 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  hails: playHail,
+  feat: (synth, { kind, what }) => playFeat(synth, kind, what),
   record: goldRecord,
   ...championSounds,
   candleLit: playCandleLit,

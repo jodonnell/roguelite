@@ -25,6 +25,7 @@ const taper: Glass = [
 
 /** Somebody's aunt, in pearls, with a branched candlestick for a crown. */
 export const puddlewick = dress("puddlewick", {
+  crown: "crown",
   colors: {
     "#ee5c78": LILAC,
     "#ffb48c": "#eab8ff",

@@ -110,7 +110,7 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["holeInPocket", "ownCloud", "clockwork"],
-    room: ["pendulumLoft"],
+    room: ["pendulumLoft", "recordHall"],
     upgrade: ["duet"],
   },
   {
@@ -127,6 +127,7 @@ const WITH_ROOM: Readonly<Partial<Record<FoeName, RoomName>>> = {
   treble: "organLoft",
   eiderdowager: "dryingLoft",
   hundredwight: "weighHouse",
+  stenotaph: "recordHall",
 }
 
 /** What has no place of its own is spread over the pages from this one on. */

@@ -48,9 +48,10 @@ export const seenOfMatron = ({ mood, moodSteps, attack }: Foe): number =>
 /** It says "hush", is gone, and comes from behind. Turn round, and jump. */
 export const overdue: Champion = {
   name: "Matron Hush",
+  greeting: "Shh. You are three years late.",
   size: 1.35,
   crown: 18,
-  health: 2.8,
+  health: 5.6,
   chances: 2,
   gold: 50,
   trick: {

@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { RELATIVES, strikesAt } from "@/src/sim/secrets/family"
 import type { GameEvent } from "@/src/sim/events"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { isOddment } from "@/src/sim/secrets/secret"
 import { wayOfKey } from "@/src/sim/secrets/key"
 import {
   ALL_PANES,
@@ -21,9 +22,11 @@ import { easeOut } from "./pose"
 import { pictures } from "./secrets/chapters"
 import { keyGlasses } from "./secrets/keys"
 import { OPAL, opalTint } from "./secrets/opal"
+import { createRecipePage, recipeGlasses } from "./secrets/recipePage"
 import { createRose, placeInRose, ROSE, roseGlasses } from "./secrets/rose"
 import type { Corner } from "./hud/clear"
 import { STAGE_WIDTH } from "./stage"
+import { turns } from "./turns"
 import { words } from "./words"
 
 /** The key that comes along: behind the hero, and drawn to where its door is. */
@@ -172,8 +175,6 @@ const GOES = 34
 const READS = 90
 const lastsFor = ({ what }: Gained) =>
   STAYS + (what === "whole" ? ALIGHT : FLIES)
-/** The name of a room is in the same place, and first. */
-const NAME_STEPS = 200
 const PAGE = { y: 226, size: 0.4, words: 412 }
 /** It is lower by this while the hero is in the upper half, so as not to hide it. */
 const LOWER = { by: 488, over: 620 }
@@ -255,7 +256,6 @@ const createPage = () => {
   const waiting: Gained[] = []
   let told: Gained | null = null
   let steps = 0
-  let sinceRoom = Infinity
   let shown: Run | null = null
   let from = { x: 0, y: 0 }
   let down = 0
@@ -305,31 +305,35 @@ const createPage = () => {
     line.text = lines[event.pane]
     count.text = real
       ? `${countPanes(run.panes)} of ${ALL_PANES} panes`
-      : `${countPanes(run.panes)} of ${ALL_PANES} panes of the great window`
+      : `${countPanes(run.panes)} of ${ALL_PANES} panes`
   }
 
   return {
     view,
-    step(run: Run, corner: Corner) {
-      sinceRoom += 1
+    /** Whether it says something, or is about to. */
+    isBusy: () => !!told || waiting.length > 0,
+    step(run: Run, corner: Corner, isNamed: boolean) {
       if (run !== shown) {
         shown = run
         told = null
         waiting.length = 0
       }
       for (const event of run.events) {
-        if (event.type === "room") {
-          sinceRoom = 0
-          // It gives way to the name of the room, and is told again if nobody could read it.
-          if (told && steps < FLIES + READS) waiting.unshift(told)
-          told = null
-        }
         if (event.type !== "secret") continue
         if (event.what === "pane" || event.what === "whole") waiting.push(event)
       }
       steps += 1
       if (told && steps > lastsFor(told) + GOES) told = null
-      if (!told && waiting.length > 0 && sinceRoom > NAME_STEPS) {
+      const isElsewhere = run.events.some(({ type }) => type === "room")
+      const mayTell =
+        (!!told || (waiting.length > 0 && !isNamed)) &&
+        turns.ask("secrets", "find", `${title.text} ${line.text}`)
+      if (told && (!mayTell || isElsewhere)) {
+        // It is told again if nobody could read it.
+        if (steps < FLIES + READS) waiting.unshift(told)
+        told = null
+      }
+      if (!told && mayTell && !isElsewhere) {
         const next = waiting.shift()
         if (next) tell(next, run, corner)
       }
@@ -387,26 +391,35 @@ export const createSecretsView = () => {
   const key = createKey()
   const family = createFamily()
   const page = createPage()
+  const recipe = createRecipePage()
   /** The great window is large, so it is only painted where it may be needed. */
   const isNeeded = ({ secrets: { laid }, at, panes }: Run) =>
     isWhole(panes) ||
-    laid.some(({ room, keptIn }) => room === at || keptIn === at)
+    laid.some(
+      ({ kind, room, keptIn }) =>
+        !isOddment(kind) && (room === at || keptIn === at),
+    )
+  const isCooked = ({ secrets: { laid }, at }: Run) =>
+    laid.some(({ kind, room }) => isOddment(kind) && room === at)
   return {
     view: new Container({ children: [family.view, key.view] }),
     /** What of them is behind the foes. */
     back: family.back,
     /** What is written over the room. It stays where it is on the screen. */
-    page: page.view,
-    step(run: Run, corner: Corner) {
+    page: new Container({ children: [recipe.view, page.view] }),
+    step(run: Run, corner: Corner, isNamed: boolean) {
       if (isNeeded(run)) preloadGlass(roseGlasses)
       key.step(run)
       family.step(run)
-      page.step(run, corner)
+      page.step(run, corner, isNamed)
+      if (isCooked(run)) preloadGlass(recipeGlasses)
+      recipe.step(run, onScreen(run.hero, corner).y, page.isBusy() || isNamed)
     },
     draw(run: Run, alpha: number) {
       key.draw(run, alpha)
       family.draw(run, alpha)
       page.draw(run, alpha)
+      recipe.draw(run, alpha)
     },
   }
 }

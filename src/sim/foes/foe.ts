@@ -9,6 +9,7 @@ import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Heft } from "./hundredwightHeft"
 import type { FoeName } from "./index"
+import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
 /**
@@ -93,6 +94,8 @@ export type Foe = Body & {
   mind?: Mind
   /** What the Hundredwight does. It is never changed in place. */
   heft?: Heft
+  /** What the Stenotaph is up to. It is never changed in place. */
+  clerk?: Clerk
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -130,6 +133,8 @@ export type FoeKind = Readonly<{
   parts?: (foe: Foe) => readonly Part[]
   /** Whether its touch does nothing now. */
   isHarmless?: (foe: Foe) => boolean
+  /** Whether only its parts do harm now, and its body doesn't. */
+  isBodyHarmless?: (foe: Foe) => boolean
   /** What it hurts of the other foes now, as it doesn't look who is there. */
   tramples?: (foe: Foe) => Readonly<{ box: Box; damage: number }> | null
   /** What it leaves behind when it falls. */
@@ -187,6 +192,8 @@ export type FoeKind = Readonly<{
   yields?: (foe: Foe, kind: BlowKind) => number
   /** How many times as much all hurts by now while it is there. Once, if nothing is said. */
   fury?: (foe: Foe) => number
+  /** It is no guard that it holds up: not even a mighty blow gets more through to it. */
+  isStone?: boolean
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

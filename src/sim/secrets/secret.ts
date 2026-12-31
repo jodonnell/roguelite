@@ -5,7 +5,7 @@ import { createPiece, type Piece, setState } from "@/src/sim/furniture/piece"
 import type { Keeper } from "@/src/sim/random"
 import { isWon, nextIdIn } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
-import type { SecretName } from "./names"
+import { ODDMENT_NAMES, type OddmentName, type SecretName } from "./names"
 
 /** A walled-up door, and where one gets to by it. */
 type HiddenWay = Readonly<{
@@ -18,14 +18,14 @@ type HiddenWay = Readonly<{
 
 /** A secret as it is in one castle. */
 export type Laid = {
-  kind: SecretName
+  kind: SecretName | OddmentName
   /** The room where it is solved. */
   room: number
   /** The pieces that one does something with, by number. Their order may matter. */
   parts: number[]
   /** What tells of it in another room, if anything does. */
   sign: Readonly<{ room: number; piece: number }> | null
-  /** The piece that gives a pane once it is solved. */
+  /** The piece that gives a pane once it is solved, or -1 if none does. */
   keepsake: number
   /** The room where that is: a way that was walled up keeps it at its other end. */
   keptIn: number
@@ -78,7 +78,7 @@ export const put = (
   room: number,
   kind: FurnitureName,
   { x, y }: Spot,
-  more: Partial<Pick<Piece, "length" | "vx">> = {},
+  more: Partial<Pick<Piece, "length" | "vx" | "spin">> = {},
 ): number => {
   const id = nextIdIn(run.rooms[room])
   run.rooms[room].pieces.push({ ...createPiece(kind, id, x, y), ...more })
@@ -121,12 +121,16 @@ export const pieceIn = (
 export const partsOf = (run: Run, { room, parts }: Laid): Piece[] =>
   parts.flatMap((id) => pieceIn(run, room, id) ?? [])
 
+/** Whether it is a small one, which keeps no pane. */
+export const isOddment = (kind: Laid["kind"]): kind is OddmentName =>
+  (ODDMENT_NAMES as readonly string[]).includes(kind)
+
 /** It is found out: the pane that it kept comes out. */
 export const solve = (run: Run, laid: Laid) => {
   if (laid.isSolved) return
   laid.isSolved = true
   const keepsake = pieceIn(run, laid.keptIn, laid.keepsake)
-  if (!keepsake) return
+  if (!keepsake || isOddment(laid.kind)) return
   setState(keepsake, "comes")
   const { x, y } = laid.keptIn === laid.room ? keepsake : run.hero
   run.events.push({

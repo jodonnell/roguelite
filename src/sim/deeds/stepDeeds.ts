@@ -11,8 +11,6 @@ export type RunDeeds = {
   boons: readonly DeedName[]
   done: DeedName[]
   feats: Feats
-  /** What the hero had at the end of the last step. */
-  health: number
 }
 
 const LOOKS_EVERY = STEPS_PER_SECOND / 2
@@ -21,16 +19,14 @@ export const createDeeds = (
   known: readonly DeedName[],
   boons: readonly DeedName[],
   at: number,
-  health: number,
-): RunDeeds => ({ known, boons, done: [], feats: createFeats(at), health })
+): RunDeeds => ({ known, boons, done: [], feats: createFeats(at) })
 
 /** Counts what has just happened, and sees whether that was a deed. */
 export const stepDeeds = (run: Run) => {
   const { deeds, hero } = run
   // Of what comes after the end, only the end itself counts.
   if (run.endingSteps > 1) return
-  countFeats(run, deeds.feats, deeds.health)
-  deeds.health = hero.health
+  countFeats(run, deeds.feats)
   // Hardly anything is done in a step in which nothing happens.
   const isQuiet = run.events.length === 0 && !run.ending
   if (isQuiet && run.step % LOOKS_EVERY !== 0) return

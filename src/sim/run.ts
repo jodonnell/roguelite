@@ -58,6 +58,7 @@ import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { placeSecrets } from "./secrets/lay"
+import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
 import type { Panes } from "./secrets/window"
@@ -98,6 +99,8 @@ type RunOptions = Readonly<{
   boons?: readonly DeedName[]
   /** What the family has of its great window. */
   panes?: Panes
+  /** And of the recipe for its soup. */
+  recipe?: Recipe
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
   /** What the family knows of hidden rooms. Without it, there are none. */
@@ -122,6 +125,7 @@ export const startRun = ({
   deeds = [],
   boons = deeds,
   panes = {},
+  recipe = [],
   known,
   lore,
   isBySmallDoor,
@@ -194,7 +198,7 @@ export const startRun = ({
     help: NO_HELP,
     castle,
     candles: createCandles(candles, castle),
-    deeds: createDeeds(deeds, boons, castle.start, stats.health),
+    deeds: createDeeds(deeds, boons, castle.start),
     rooms: inside,
     at: castle.start,
     enteredBy: null,
@@ -217,6 +221,7 @@ export const startRun = ({
     finds: createFinds(castle.start),
     secrets: { ...NO_SECRETS, laid: [] },
     panes,
+    recipe,
     hidden: createHidden(lore),
     folk: createCompany(castle.start, known),
     gear: createGear(random, {

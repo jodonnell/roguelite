@@ -1,3 +1,4 @@
+import { cutTapes } from "./champions/tapes"
 import { type Box, boxOf, type Direction } from "./body"
 import { cutWithCraft } from "./craft"
 import type { Foe } from "./foes/foe"
@@ -166,8 +167,9 @@ export const strike = (run: Run) => {
   }
   const { stretch } = run.finds
   const box = swingBox(hero, { ...stats, reach: stats.reach * stretch })
-  if (box) cutShots(run, box)
   if (!box) return
+  cutShots(run, box)
+  cutTapes(run, box)
   const damageTo = (foe: Foe) => swingDamage(run, foe)
   const isAround = stats.allRound || isCharged(hero, stats)
   const wayTo = isAround ? awayFrom(hero) : undefined
