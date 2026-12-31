@@ -224,19 +224,22 @@ export const treble: FoeGlass = {
       pose: {
         all: { turn: -0.045 },
         chest: { turn: -0.03 },
-        backGlove: { turn: 2.9 },
-        frontGlove: { turn: -2.9 },
+        backGlove: { turn: 2.9, x: -2 },
+        frontGlove: { turn: -2.9, x: 2 },
         lip: { turn: -0.1 },
       },
       steps: 24,
       ease: overshoot,
     },
     "strike timber": {
-      pose: { backGlove: { turn: 3 }, frontGlove: { turn: -3 } },
+      pose: { backGlove: { turn: 3, x: -2 }, frontGlove: { turn: -3, x: 2 } },
       steps: 6,
     },
     "rest timber": {
-      pose: { backGlove: { turn: 2.8 }, frontGlove: { turn: -2.8 } },
+      pose: {
+        backGlove: { turn: 2.8, x: -2 },
+        frontGlove: { turn: -2.8, x: 2 },
+      },
       steps: 10,
     },
     // One hand up: they are to come from there.
@@ -244,7 +247,7 @@ export const treble: FoeGlass = {
       pose: {
         chest: { turn: -0.06 },
         backGlove: { turn: 0.3 },
-        frontGlove: { turn: -3 },
+        frontGlove: { turn: -3, x: 2 },
         lip: { y: -5 },
       },
       steps: 18,
@@ -252,8 +255,8 @@ export const treble: FoeGlass = {
     },
     "strike scale": {
       pose: {
-        backGlove: { turn: 3 },
-        frontGlove: { turn: -3 },
+        backGlove: { turn: 3, x: -2 },
+        frontGlove: { turn: -3, x: 2 },
         lip: { y: -8 },
       },
       steps: 3,
@@ -289,17 +292,20 @@ export const treble: FoeGlass = {
       steps: 2,
     },
     "windup dive": {
-      pose: { backGlove: { turn: 2.6 }, frontGlove: { turn: -2.6 } },
+      pose: {
+        backGlove: { turn: 2.6, x: -2 },
+        frontGlove: { turn: -2.6, x: 2 },
+      },
       steps: 6,
     },
     "strike dive": {
-      pose: { backGlove: { turn: 3 }, frontGlove: { turn: -3 } },
+      pose: { backGlove: { turn: 3, x: -2 }, frontGlove: { turn: -3, x: 2 } },
       steps: 3,
     },
     "windup yodel": {
       pose: {
         chest: { turn: -0.06, tall: 0.02 },
-        backGlove: { turn: 0.9, x: 8 },
+        backGlove: { turn: 0.9, x: 2 },
         frontGlove: { turn: -0.6 },
         lip: { y: -4 },
       },

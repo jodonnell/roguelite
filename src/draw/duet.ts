@@ -99,8 +99,8 @@ const tuned: Glass = [
 ]
 
 /** They come back this long after the last blow, and are there after so long. */
-const ENCORE_AFTER = 62
-const ENCORE_RISES = 46
+const ENCORE_AFTER = 26
+const ENCORE_RISES = 34
 const ENCORE_AT = { x: 960, y: 700, apart: 76 }
 /** The light around them, from the outside in: how wide, and how strong. */
 const GLOWS = [
@@ -110,7 +110,7 @@ const GLOWS = [
   [105, 0.16],
 ] as const
 const NOTE_COUNT = 9
-const NOTE_EVERY = 17
+const NOTE_EVERY = 11
 const NOTE_LIFE = 96
 
 /** Both of them as nothing but light, and for once they play the same tune. */
@@ -172,6 +172,20 @@ const createEncore = () => {
   }
 }
 
+/** How long she is, and so how far from her foot it hurts when she topples. */
+const TOPPLES = { reach: 230, height: 14, from: 16, panes: 5 }
+/** Where she is about to fall, along the floor to the right of 0, 0. */
+const drawLanding = () => {
+  const { reach, height, panes } = TOPPLES
+  const g = new Graphics()
+  for (let i = 0; i < panes; i += 1) {
+    g.rect((i * reach) / panes, -height, reach / panes, height)
+      .fill({ color: DANGER, alpha: i % 2 ? 0.55 : 0.75 })
+      .stroke({ color: INK, width: 4, alpha: 0.8 })
+  }
+  return g
+}
+
 /** Each has the word for so long, and then the other. */
 const WORD_STEPS = 22
 
@@ -182,7 +196,8 @@ export const createDuetView = (): DuetView => {
   const bubbles = new Container({ children: [his, hers] })
   let way: Graphics | null = null
   let encore: ReturnType<typeof createEncore> | null = null
-  const view = new Container({ children: [bubbles] })
+  const landing = drawLanding()
+  const view = new Container({ children: [landing, bubbles] })
 
   const say = (words: Container, foe: Foe, alpha: number, at: number) => {
     const { x, y } = placeOf(foe, alpha)
@@ -211,6 +226,16 @@ export const createDuetView = (): DuetView => {
       if (him && her && bubbles.visible) {
         say(his, him, alpha, 0)
         say(hers, her, alpha, 1)
+      }
+      landing.visible =
+        her?.attack === "timber" &&
+        her.mood === "windup" &&
+        her.moodSteps >= TOPPLES.from
+      if (her && landing.visible) {
+        const { x, y } = placeOf(her, alpha)
+        landing.position.set(x + (her.facing * her.width) / 2, y)
+        const since = her.moodSteps + alpha - TOPPLES.from
+        landing.scale.x = her.facing * Math.min(1, since / 8)
       }
       const { template } = run.castle.rooms[run.at]
       const isOver = run.ending === "won" && template === "organLoft"
