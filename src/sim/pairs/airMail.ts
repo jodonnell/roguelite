@@ -21,7 +21,7 @@ const SPLASHES = [
   [3.4, -9],
   [7, -7],
 ] as const
-const DAZED_LONGER = 60
+const DAZED_STEPS = 100
 
 /** The pot hangs right under the book. */
 const hang = (pot: Foe, book: Foe) => {
@@ -106,7 +106,7 @@ export const airMail: Pair = {
         if (!pot.isGrounded) return pot.moodSteps > DROP_STEPS ? "done" : "on"
         splash(run, pot)
         setMood(book, "rest")
-        daze(pot, DAZED_LONGER)
+        daze(pot, DAZED_STEPS)
         return "done"
     }
   },
@@ -115,6 +115,6 @@ export const airMail: Pair = {
     // It falls on its head, and hurts nobody but itself.
     pot.vx = 0
     pot.safeSteps = 24
-    daze(pot, DAZED_LONGER)
+    daze(pot, DAZED_STEPS)
   },
 }

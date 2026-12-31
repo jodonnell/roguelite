@@ -11,7 +11,7 @@ const CHARGE_STEPS = 80
 /** What they do to each other, but they never fell each other. */
 const CRASH_DAMAGE = 12
 const BOUNCE_SPEED = 9
-const DAZED_LONGER = 70
+const DAZED_STEPS = 110
 
 const facing = (foe: Foe, other: Foe) => {
   foe.facing = other.x < foe.x ? -1 : 1
@@ -73,7 +73,7 @@ export const pincers: Pair = {
       for (const foe of [lead, mate]) {
         foe.health = Math.max(1, foe.health - CRASH_DAMAGE)
         foe.vx = -foe.facing * BOUNCE_SPEED
-        daze(foe, DAZED_LONGER)
+        daze(foe, DAZED_STEPS)
       }
       return "done"
     }

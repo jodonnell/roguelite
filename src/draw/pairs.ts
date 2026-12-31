@@ -97,6 +97,18 @@ const drawArrows = (
   }
 }
 
+/** Stars that go round over a head. Those at the back are smaller. */
+const drawStars = (g: Graphics, at: Place, wide: number, turn: number) => {
+  for (let i = 0; i < 3; i += 1) {
+    const way = turn + (i * Math.PI * 2) / 3
+    const size = 13 + 3 * Math.sin(way)
+    const [x, y] = [at.x + Math.cos(way) * wide, at.y + Math.sin(way) * 9]
+    g.star(x, y, 5, size, size * 0.45, way)
+      .fill(i ? GOLD : "#fff6c0")
+      .stroke({ color: INK, width: 2.5, join: "round" })
+  }
+}
+
 /** Of two that carry one another, only the one on top shows the warning. */
 export const isWarnedBy = ({ bond }: Foe) =>
   bond?.pair === "airMail"
@@ -124,11 +136,15 @@ export const createPairsView = (): PairsView => {
     draw(run, alpha) {
       const { foes, grid } = run.rooms[run.at]
       lines.clear()
+      time += 1
+      for (const foe of foes.filter(({ dazedSteps }) => dazedSteps > 0)) {
+        const { x, top } = middleOf(foe, alpha)
+        drawStars(lines, { x, y: top - 14 }, foe.width * 0.42, time * 0.09)
+      }
       flames.visible = false
       const lead = foes.find(({ bond }) => bond?.isLead)
       const mate = foes.find(({ id }) => id === lead?.bond?.mate)
       if (!lead?.bond || !mate) return
-      time += 1
       const { pair, beat } = lead.bond
       const [a, b] = [middleOf(lead, alpha), middleOf(mate, alpha)]
       if (pair === "airMail" && beat > 0) {

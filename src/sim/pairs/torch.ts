@@ -17,7 +17,7 @@ const FLIGHT_SPEED = 8
 const FLIGHT_STEPS = 88
 /** Between two embers there is room to stand. */
 const EMBERS_APART = 156
-const DAZED_LONGER = 30
+const DAZED_STEPS = 70
 
 /**
  * A book sets itself alight at a candle, and flies over the hero with its pages
@@ -92,7 +92,7 @@ export const torch: Pair = {
         }
         const isStopped = book.hitWall && book.moodSteps > 1
         if (!isStopped && book.moodSteps < FLIGHT_STEPS) return "on"
-        daze(book, DAZED_LONGER)
+        daze(book, DAZED_STEPS)
         return "done"
       }
     }

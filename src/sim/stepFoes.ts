@@ -11,6 +11,7 @@ import { actInTurn } from "./turns"
 const MAX_FALL_SPEED = 20
 /** What a stunned foe keeps of its speed in each step. */
 const STUN_BRAKING = 0.86
+const DAZED_BRAKING = 0.9
 
 const names = Object.keys(foes) as FoeName[]
 export const kindOf = (name: FoeName): FoeKind => foes[name]
@@ -62,6 +63,7 @@ export const createFoe = (
     hitWall: false,
     waited: 0,
     reign: null,
+    dazedSteps: 0,
     bond: null,
   }
 }
@@ -110,6 +112,12 @@ export const stepFoes = (run: Run) => {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
       if (kind.flies) foe.vy *= STUN_BRAKING
+    } else if (foe.dazedSteps > 0) {
+      foe.dazedSteps -= 1
+      foe.mood = "rest"
+      foe.moodSteps += 1
+      foe.vx *= DAZED_BRAKING
+      if (kind.flies) foe.vy *= DAZED_BRAKING
     } else {
       foe.moodSteps += 1
       // Two that do something together are led by `stepPairs`.

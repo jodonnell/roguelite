@@ -15,7 +15,7 @@ const CHIME_EVERY = 24
 const NOTE_SPEED = 6
 const NOTE_STEPS = 62
 const NOTE_WAYS = [-0.36, -0.64]
-const DAZED_LONGER = 50
+const DAZED_STEPS = 90
 
 /** Where it hangs: over the back of the neck. */
 const perch = (goat: Foe) => ({
@@ -70,7 +70,7 @@ export const bellwether: Pair = {
         if (isStopped || goat.moodSteps >= RAM_STEPS) {
           goat.vx = 0
           if (isStopped) run.events.push({ type: "thud", x: goat.x, y: goat.y })
-          daze(goat, DAZED_LONGER)
+          daze(goat, DAZED_STEPS)
           setMood(bell, "rest")
           bell.vy = -5
           return "done"

@@ -57,8 +57,8 @@ export const flyThere = (
   return false
 }
 
-/** Leaves it dazed for this much longer than after its own attacks. */
-export const daze = (foe: Foe, longer: number) => {
+/** What two did together has gone wrong: for so long it can do no harm. */
+export const daze = (foe: Foe, steps: number) => {
   setMood(foe, "rest")
-  foe.moodSteps = -longer
+  foe.dazedSteps = steps
 }

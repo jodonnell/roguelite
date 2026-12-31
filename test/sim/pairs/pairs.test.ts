@@ -165,7 +165,7 @@ describe("Air Mail", () => {
     const { run, hero, mate } = untilStrike("airMail")
     const { x } = mate
     hero.x += 6 * CELL
-    const events = playUntil(run, () => mate.isGrounded && mate.moodSteps < 0)
+    const events = playUntil(run, () => mate.isGrounded && mate.dazedSteps > 0)
     expect(mate.x).toBeCloseTo(x)
     expect(mate.mood).toBe("rest")
     expect(events.map(({ type }) => type)).toContain("splash")
@@ -191,6 +191,20 @@ describe("Pincers", () => {
     expect(events.map(({ type }) => type)).toContain("crash")
     expect(lead.health).toBeLessThan(first)
     expect(mate.health).toBeLessThan(second)
+  })
+
+  it("hurt nobody who comes down on them while they see stars", () => {
+    const { run, hero, lead } = untilStrike("pincers")
+    hero.y -= 6 * CELL
+    playUntil(run, () => lead.mood === "rest")
+    hero.safeSteps = 0
+    Object.assign(hero, { x: lead.x, y: lead.y, vx: 0, vy: 0 })
+    play(run, {}, 20)
+    expect(hero.health).toBe(run.stats.health)
+    playUntil(run, () => lead.mood === "idle")
+    Object.assign(hero, { x: lead.x, y: lead.y })
+    play(run, {}, 2)
+    expect(hero.health).toBeLessThan(run.stats.health)
   })
 
   it("never fell each other", () => {
