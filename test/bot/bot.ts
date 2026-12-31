@@ -871,7 +871,7 @@ export const createBot = (
       ...(casterIn(run) && !isCalm ? casts : []),
       ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
     ]
-    const own = run.weapon ? undefined : OWN_PLANS[run.heir.hero]
+    const own = OWN_PLANS[run.heir.hero]
     const all = [...plans, ...more, ...(own?.[isUp ? "air" : "ground"] ?? [])]
     since = 0
     thinkIn = Math.max(level.thinksEvery, isCalm ? 14 : 0)

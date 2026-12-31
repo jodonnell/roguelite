@@ -1,6 +1,13 @@
 import type { Body } from "@/src/sim/body"
 import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
-import { type Hero, startBlow, startMove, startPlunge } from "@/src/sim/hero"
+import {
+  goesDown,
+  type Hero,
+  isAsked,
+  startBlow,
+  startMove,
+  startPlunge,
+} from "@/src/sim/hero"
 import {
   type Flower,
   heartOf,
@@ -36,7 +43,9 @@ const WADING = 1.6
 /** In the air, whoever holds down for so long comes down herself. */
 const DROP_AFTER = 7
 
-export const gatherSteps = ({ windup }: Stats) => Math.max(1, windup * GATHERS)
+/** What is worth holding back by itself is full as soon as that is. */
+export const gatherSteps = ({ windup, chargeSteps }: Stats) =>
+  chargeSteps || Math.max(1, windup * GATHERS)
 
 export const isGathered = ({ charge }: Hero, stats: Stats) =>
   charge >= gatherSteps(stats)
@@ -75,8 +84,13 @@ const blowOf = (now: Moving, isWaiting: boolean): Partial<Stats> => {
 
 const press = (now: Moving) => {
   const { hero } = now
-  const isWanted = hero.attackWait > 0 || hero.held.attack
+  const isWanted = isAsked(now) || hero.held.attack
   if (!isWanted || hero.move !== "free") return
+  // With what springs she is up there only to come down.
+  if (now.stats.vault > 0 && goesDown(now)) {
+    startPlunge(now)
+    return
+  }
   startBlow(now)
   hero.chain = hero.chain >= IN_A_ROW ? 1 : hero.chain + 1
   hero.chainLeft = ROW_STEPS
@@ -89,7 +103,9 @@ const gather = (now: Moving) => {
   const { held } = hero
   const across = Number(held.right) - Number(held.left)
   if (across !== 0) hero.facing = across > 0 ? 1 : -1
-  if (hero.moveSteps === stats.windup && held.attack) {
+  // What pecks by itself lets go by itself.
+  const isLetGo = !held.attack || (stats.repeats && isGathered(hero, stats))
+  if (hero.moveSteps === stats.windup && !isLetGo) {
     const isFalling = held.down && across === 0 && !hero.isGrounded
     if (isFalling && hero.charge >= DROP_AFTER) {
       startPlunge(now)
@@ -204,6 +220,7 @@ export const foxglove: Style = {
   attack: {
     press,
     during: gather,
+    needsNoWeapon: true,
     strike: (run) =>
       castLight(run, {
         way: wayOfLight(run.hero, run.rooms[run.at].grid),

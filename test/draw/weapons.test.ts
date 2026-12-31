@@ -33,6 +33,8 @@ const follow = (weapon: WeaponName, hero: HeroName) => {
   const { scale, hip } = anatomyOf(glass)
   const moves = { ...MOVES, ...glass.moves }
   const run = wield(weapon, EMPTY, { hero })
+  // A plain blow with it, as each blow of the hero's own differs from that.
+  run.stats.ownAttack = null
   const poser = createPoser<HeroNumber>(standingAs(moves), ["weaponTurn"])
   let pose = standingAs(moves)
   return {

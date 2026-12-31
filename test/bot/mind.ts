@@ -15,6 +15,7 @@ import {
   HARDENED,
   isGalloping,
   JOUST_DAMAGE,
+  lanceReach,
   lanceOf,
   RIDE_DAMAGE,
   type WarhorseKnack,
@@ -72,12 +73,13 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
   if (!mind || knack?.of !== "warhorse") return null
   const { hero } = mind
   const state: WarhorseKnack = knack
+  const reach = lanceReach(run)
   const isRiding = () => isGalloping(state) && hero.move === "free"
   return {
     ride: () =>
       isRiding() && Math.abs(hero.vx) > run.stats.speed / state.pace
         ? {
-            box: lanceOf(hero, mind.stats.reach),
+            box: lanceOf(hero, reach),
             damage: ownStats(run).damage * RIDE_DAMAGE,
             struck: state.ridden,
           }
@@ -87,7 +89,7 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
       state.row += 1
     },
     hasKicked() {
-      if (hero.blow && !run.weapon) state.kicked = hero.swings
+      if (hero.blow?.isByBody) state.kicked = hero.swings
     },
     feels: () => (isGalloping(state) ? HARDENED : 1),
     isOver: ({ id }) => state.ridden.includes(id),

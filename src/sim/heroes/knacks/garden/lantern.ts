@@ -1,6 +1,7 @@
 import { type Direction, overlaps } from "@/src/sim/body"
 import { effortOfBlow } from "@/src/sim/conjure"
 import { isStoneAt } from "@/src/sim/grid"
+import { ownStats } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { powerOf, swingBox } from "@/src/sim/strike"
@@ -27,9 +28,15 @@ type Light = Readonly<{
 const boltsOf = ({ hero }: Run): { bolts: Bolt[]; nextBolt: number } | null =>
   hero.knack?.of === "foxglove" ? hero.knack : null
 
+/** Whoever is as near as this is too close for a light, however far her weapon gets. */
+const CLOSE = 120
+
 /** Whoever is close enough to be pushed is too close for a light. */
 const isCrowded = (run: Run): boolean => {
-  const box = swingBox(run.hero, run.stats)
+  const { hero, stats } = run
+  const { reach, ...blow } = { reach: stats.reach, ...hero.blow }
+  const near = { ...blow, reach: Math.min(reach, CLOSE) }
+  const box = swingBox({ ...hero, blow: near }, stats)
   return (
     !!box &&
     run.rooms[run.at].foes.some(
@@ -64,9 +71,12 @@ export const castLight = (run: Run, { way, isFull, part }: Light) => {
       id: state.nextBolt,
       ...from,
       way,
-      reach: stats.reach,
-      // Not of the push, which is the blow that she is at.
-      damage: powerOf({ ...run, hero: { ...hero, blow: null } }) * power,
+      // Her light is her own, whatever she holds.
+      reach: ownStats(run).reach,
+      // Not of the push, which is the blow that she is at. And who waits for a large
+      // light has waited for that alone.
+      damage:
+        powerOf({ ...run, hero: { ...hero, blow: null, charge: 0 } }) * power,
       isFull,
       effort: effortOfBlow(run),
       helpings: stats.helpings,

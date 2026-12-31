@@ -4,8 +4,8 @@ import type { Weapon } from "./weapon"
 
 /**
  * What a hero is good and bad at with a weapon that it has found. The weapon says
- * how it is fought with, and the hero's hand how strongly, how fast and how far.
- * All else is the hero's own.
+ * what a plain blow with it is and which trick it has, and the hero's hand how strongly,
+ * how fast and how far. What the hero does with that is its own: see `heroes/styles/`.
  */
 export const wield = (
   { stats, hand: { strength, tempo, arm } }: HeroKind,
@@ -14,6 +14,7 @@ export const wield = (
   const held = { ...stats, ...PLAIN_WEAPON, ...weapon.stats }
   return {
     ...held,
+    isFound: true,
     damage: held.damage * strength,
     push: held.push * strength,
     reach: Math.round(held.reach * arm),

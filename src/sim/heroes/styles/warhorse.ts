@@ -1,5 +1,7 @@
 import {
   blowStats,
+  goesDown,
+  isAsked,
   startBlow,
   startMove,
   startPlunge,
@@ -27,7 +29,10 @@ const OFF_SPEED = 1.35
 const STAMP_REACH = 135
 
 const kickOf = ({ damage, push, windup, steadiness }: Stats) => ({
+  // It is the hooves that hit, whatever else flies off.
+  isByBody: true,
   reach: KICK_REACH,
+  tipFrom: 0,
   damage: damage * 1.3,
   push: push * 1.5,
   windup: Math.round(windup * KICK_WINDUP),
@@ -37,7 +42,9 @@ const kickOf = ({ damage, push, windup, steadiness }: Stats) => ({
 
 /** Whether it kicks just now, with its back to whoever is there. */
 export const isKicking = ({ hero, stats }: Pick<Run, "hero" | "stats">) =>
-  stats.ownAttack === "warhorse" && hero.move === "swing" && hero.blow !== null
+  stats.ownAttack === "warhorse" &&
+  hero.move === "swing" &&
+  !!hero.blow?.isByBody
 
 const tell = ({ hero, events }: Moving, what: string, force: number) => {
   const { x, y } = hero
@@ -46,10 +53,10 @@ const tell = ({ hero, events }: Moving, what: string, force: number) => {
 
 const press = (now: Moving) => {
   const { hero, stats } = now
-  if (hero.attackWait === 0 || hero.move !== "free") return
+  if (!isAsked(now) || hero.move !== "free") return
   const { knack } = hero
   const isGalloping = knack?.of === "warhorse" && knack.phase === "gallop"
-  if (hero.held.down && !hero.isGrounded) {
+  if (goesDown(now)) {
     startPlunge(now, { slamReach: STAMP_REACH + stats.slamReach })
     return
   }
@@ -73,6 +80,6 @@ const pushOff = (now: Moving) => {
 }
 
 export const warhorse: Style = {
-  attack: { press, during: pushOff },
+  attack: { press, during: pushOff, needsNoWeapon: true },
   dash: fallsByKnack.dash,
 }

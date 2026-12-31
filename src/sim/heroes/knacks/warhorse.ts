@@ -239,11 +239,15 @@ const runOn = (state: WarhorseKnack, { hero }: Run) => {
   hero.held = { ...held, left: facing < 0, right: facing > 0 }
 }
 
+/** What flies far when it is thrown is no longer than its own lance in its hand. */
+export const lanceReach = (run: Run) =>
+  run.stats.isThrown ? ownStats(run).reach : run.stats.reach
+
 /** Hits all that is on the lance, each thing only once in a gallop. */
 const rideDown = (state: WarhorseKnack, run: Run) => {
   const { hero, events } = run
   const { ridden } = state
-  const lance = lanceOf(hero, run.stats.reach)
+  const lance = lanceOf(hero, lanceReach(run))
   cutShots(run, lance)
   const before = [...ridden]
   const count = events.length
@@ -340,7 +344,8 @@ export const warhorse: Knack<WarhorseKnack> = {
   },
   strike(state, { hero }, blow) {
     const { kind } = blow
-    if (kind === "swing" && state.heavySwing === hero.swings) {
+    const isOfHand = kind === "swing" || kind === "throw"
+    if (isOfHand && state.heavySwing === hero.swings) {
       blow.damage *= JOUST_DAMAGE
       blow.push *= RIDE_PUSH
     }

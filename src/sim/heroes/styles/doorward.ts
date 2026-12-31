@@ -1,4 +1,4 @@
-import { startBlow, startPlunge } from "@/src/sim/hero"
+import { goesDown, isAsked, startBlow, startPlunge } from "@/src/sim/hero"
 import type { Style } from "./style"
 
 /*
@@ -10,11 +10,11 @@ export const doorward: Style = {
   attack: {
     press(now) {
       const { hero, events } = now
-      if (hero.attackWait === 0 || hero.move !== "free") return
+      if (!isAsked(now) || hero.move !== "free") return
       const door = hero.knack?.of === "doorward" ? hero.knack.door : null
       if (door) {
         // A press that comes too soon waits for a moment, as it does for a swing.
-        if (door.slam) return
+        if (door.slam || hero.attackWait === 0) return
         hero.attackWait = 0
         door.slam = { steps: 0, struck: [] }
         const { x, y } = door
@@ -22,7 +22,7 @@ export const doorward: Style = {
         events.push({ ...what, force: 0, x, y })
         return
       }
-      if (hero.held.down && !hero.isGrounded) startPlunge(now)
+      if (goesDown(now)) startPlunge(now)
       else startBlow(now)
     },
   },

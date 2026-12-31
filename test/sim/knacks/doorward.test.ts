@@ -512,18 +512,14 @@ describe("a door that is carried along", () => {
       expect(run.stats).toEqual(found)
     })
 
-    it("winds it up with each blow that lands, and doesn't slam it", () => {
-      const run = facing("#..@.cc..........#")
+    it("still only calls it while he is out", () => {
+      const run = start()
       take(run)
       press(run)
-      const [first, second] = foesOf(run)
-      first.x = run.hero.x + 90
-      second.x = first.x
+      const { swings } = run.hero
       const events = play(run, { attack: true }, 1)
-      events.push(...playUntil(run, isFree))
-      expect(run.hero.swings).toBe(1)
-      expect(whatOf(events)).not.toContain("creak")
-      expect(doorOf(run)?.turns).toBe(1)
+      expect(whatOf(events)).toContain("creak")
+      expect(run.hero.swings).toBe(swings)
     })
   })
 

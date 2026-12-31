@@ -42,7 +42,8 @@ const AIR_LIFT = 3
 /** Where the weapon hits now, if it does. */
 export const swingBox = (hero: Hero, usual: Stats): Box | null => {
   const stats = blowStats(hero, usual)
-  if (stats.isThrown || swingPhase(hero, stats) !== "active") return null
+  if (stats.isThrown && !stats.isByBody) return null
+  if (swingPhase(hero, stats) !== "active") return null
   if (hero.isHigh) {
     const middle = hero.y - hero.height / 2
     return {

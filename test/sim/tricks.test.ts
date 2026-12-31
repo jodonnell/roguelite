@@ -475,7 +475,8 @@ describe("the upgrades in a hand that holds something it has found", () => {
         hero: "grandmother",
         levels: { longLook: level },
       })
-      apart(run, CELL)
+      // Where the tip is.
+      apart(run, run.stats.reach * 0.85)
       play(run, {}, CALM_STEPS + 1)
       play(run, { attack: true }, 3 * CALM_STEPS)
       playUntil(run, isFree)

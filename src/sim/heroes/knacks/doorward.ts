@@ -175,7 +175,7 @@ export const doorward: Knack<DoorwardKnack> = {
       blow.direction = run.hero.facing > 0 ? -1 : 1
   },
 
-  // Each blow of a weapon that he found winds up the door too, wherever it is.
+  // What he has thrown before he came out winds up the door too.
   hit(state, run, blow) {
     const { kind } = blow
     const { door } = state

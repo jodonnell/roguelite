@@ -19,8 +19,6 @@ export type Turning = {
   leftOfRound: number
   /** He has let it go, and it still has some way to go. */
   isLetGo: boolean
-  /** Which key he holds to keep it turning. */
-  key: "attack" | "spell"
   /** How far from his feet the tip is of what he has found, or null for his stone. */
   tip: number | null
   /** Steps since it flew out ahead of him, once he has let it go. */
@@ -60,14 +58,6 @@ const OWN_TIP = HAND.x + STONE.rod + STONE.hits
 const sizeOf = ({ tip }: Pick<Turning, "tip">) =>
   tip === null ? STONE : { ...END, rod: tip - HAND.x - END.edge }
 
-/** Whether to hold the attack on means nothing else with this weapon. */
-export const isFreeToHold = (stats: Stats): boolean =>
-  stats.ownAttack === null &&
-  !stats.repeats &&
-  !stats.isThrown &&
-  stats.chargeSteps === 0 &&
-  stats.vault === 0
-
 const mix = (light: number, heavy: number, part: number) =>
   light + (heavy - light) * part
 
@@ -80,16 +70,16 @@ export const byHeft = (
 ) => mix(light, heavy, heftOf(turning))
 
 /** It goes on the way that the blow before it went. */
-export const startTurning = (
-  { hero: { swings }, weapon, stats }: Run,
-  key: Turning["key"],
-): Turning => ({
+export const startTurning = ({
+  hero: { swings },
+  weapon,
+  stats,
+}: Run): Turning => ({
   steps: 0,
   angle: FLUNG,
   spin: swings % 2 === 1 ? 1 : -1,
   leftOfRound: ROUND,
   isLetGo: false,
-  key,
   tip: weapon ? (stats.isThrown ? THROWN_TIP : stats.reach) : null,
   hauled: null,
 })

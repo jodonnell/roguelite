@@ -94,7 +94,7 @@ const bat = (run: Run) => {
 /** She points, whatever else she is at. No arm of hers gets in anybody's way. */
 const point = (state: BeekeeperKnack, run: Run) => {
   const { hero, stats } = run
-  if (stats.ownAttack !== "beekeeper" || state.rest > 0) return
+  if (stats.isFound || state.rest > 0) return
   // That is a plunge, as it is of all.
   if (hero.move === "free" && hero.held.down && !hero.isGrounded) return
   const isAble = hero.move === "free" || hero.move === "knack"

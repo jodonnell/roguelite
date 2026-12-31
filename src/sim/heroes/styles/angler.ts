@@ -1,4 +1,4 @@
-import { startBlow, startPlunge } from "@/src/sim/hero"
+import { goesDown, isAsked, startBlow, startPlunge } from "@/src/sim/hero"
 import type { Stats } from "@/src/sim/stats"
 import { steeredByKnack } from "./steeredByKnack"
 import type { Style } from "./style"
@@ -21,8 +21,8 @@ export const angler: Style = {
   attack: {
     press(now) {
       const { hero, stats } = now
-      if (hero.attackWait === 0 || hero.move !== "free") return
-      if (hero.held.down && !hero.isGrounded) startPlunge(now, flip(stats))
+      if (!isAsked(now) || hero.move !== "free") return
+      if (goesDown(now)) startPlunge(now, flip(stats))
       else startBlow(now, flip(stats))
     },
   },

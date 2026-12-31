@@ -62,7 +62,7 @@ const follow = (hero: HeroName, clock = LONG_AGO) => {
     stats: {
       ...heroes[hero].stats,
       // These only swing once they found something to do it with.
-      ...(isOdd(hero) && { ownAttack: null }),
+      ...(isOdd(hero) && { ownAttack: null, isFound: true }),
     },
   })
   play(run, {}, 30)

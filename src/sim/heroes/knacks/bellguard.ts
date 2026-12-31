@@ -279,10 +279,12 @@ const keyOf = ({ hero, step }: Run, { kind }: Blow) =>
     ? `${kind} ${hero.swings}`
     : `${kind} ${step}`
 
-/** With his own sword only the third blow spends the light. */
+/** Only the third blow spends the light. */
 const savesLight = ({ hero, stats }: Run, { kind }: Blow) =>
   stats.ownAttack === "bellguard" &&
-  (kind === "swing" ? hero.move === "swing" && hero.chain !== 3 : true)
+  (kind === "swing"
+    ? hero.move === "swing" && hero.chain !== 3
+    : kind !== "throw" || hero.thrown?.chain !== 3)
 
 /** Whether the last mighty blow still goes on. */
 const goesOn = ({ mighty }: BellguardKnack, run: Run, blow: Blow) => {
