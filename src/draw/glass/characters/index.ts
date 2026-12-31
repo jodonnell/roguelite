@@ -9,6 +9,15 @@ import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
 import { giantTable } from "./giantTable"
+import { lowGallery } from "./lowGallery"
+import { pageWell } from "./pageWell"
+import { paperBridge } from "./paperBridge"
+import { paperVault } from "./paperVault"
+import { pendulumLoft } from "./pendulumLoft"
+import { porch } from "./porch"
+import { ribbonShelves } from "./ribbonShelves"
+import { scullery } from "./scullery"
+import { spikeWell } from "./spikeWell"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -21,4 +30,13 @@ export const characters: Partial<Record<RoomName, Character>> = {
   fineDesk,
   flueClimb,
   giantTable,
+  lowGallery,
+  pageWell,
+  paperBridge,
+  paperVault,
+  pendulumLoft,
+  porch,
+  ribbonShelves,
+  scullery,
+  spikeWell,
 }

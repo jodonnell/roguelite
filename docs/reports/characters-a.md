@@ -31,8 +31,8 @@ and can be played with, and a name that is written across the picture when one f
 
 - `npm run check` and the browser tests pass. Here the browser tests ran with the installed Chromium, as Playwright's own
   version can't be downloaded in this VM.
-- The tester played 120 runs, 30 with each kind of hands, and found nothing wrong. That was before the last merge of `main`,
-  after which only the short round of `npm run check` was played.
+- The tester played 120 runs, 30 with each kind of hands, and found nothing wrong. After the last merge of `main` it played 36
+  more.
 - A bot of the level "decent" got through all nine. On average it lost about 33 health in the attic, and 0 to 50 in most
   others. The dance floor is the hardest: 8 to 111. That was measured before the finds came in, and in single rooms.
 - I looked at every room and every piece in motion, frame by frame. **No person has played them, and I heard none of the sounds.**
@@ -81,8 +81,8 @@ Each piece pushes an event `furniture` with a word. Until they get their own, al
 - `src/sim/hits.ts`: a blow strikes furniture as well. `callBack` got a file of its own, or imports would go in a circle.
 - `src/sim/run.ts`, `room.ts`, `state.ts`, `events.ts`, `rooms/template.ts`: rooms have pieces, a name and a tale.
 - `src/draw/view.ts`, `effects.ts`, `glass/room.ts`, `glass/castle.ts`: draw them, and paint a room by its character.
-- The tests of rooms search once for traps, which is much faster, and ask that no foe stands in a wall. The tester's check of
-  weapons walks over furniture too.
+- The tests of rooms ask that no foe stands in a wall, and that nothing is lost by striking furniture. That goes for the rooms
+  of `characters-b` too.
 - While merging: the tollcrab, the sounds of the way home and the music count screens instead of rooms.
 
 ## Choices
