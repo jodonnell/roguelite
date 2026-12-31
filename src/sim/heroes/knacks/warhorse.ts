@@ -104,7 +104,7 @@ const STAMP_STEPS = 18
 export const STAMP_REACH = 150
 const STAMP_HIGH = 90
 /** What they take, as a part of a blow: less than on the lance. */
-const STAMP_DAMAGE = 2.4
+export const STAMP_DAMAGE = 2.4
 const STAMP_UP = 14
 
 const STUMBLE_STEPS = 14
@@ -224,18 +224,19 @@ const isRunning = ({ hero, stats }: Run, state: WarhorseKnack) => {
 
 const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
 
+export const stampOf = ({ x, y }: Hero): Box => ({
+  left: x - STAMP_REACH,
+  right: x + STAMP_REACH,
+  top: y - STAMP_HIGH,
+  bottom: y + 10,
+})
+
 /** All the speed that it has goes into the floor, and with that it stands. */
 const stamp = (run: Run) => {
-  const { x, y } = run.hero
-  const box = {
-    left: x - STAMP_REACH,
-    right: x + STAMP_REACH,
-    top: y - STAMP_HIGH,
-    bottom: y + 10,
-  }
+  const { x } = run.hero
   const struck: number[] = []
   const damage = ownStats(run).damage * STAMP_DAMAGE
-  hitIn(run, box, () => damage, {
+  hitIn(run, stampOf(run.hero), () => damage, {
     kind: "knack",
     struck,
     wayTo: (foe) => (foe.x < x ? -1 : 1),
