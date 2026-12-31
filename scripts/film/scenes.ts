@@ -20,6 +20,7 @@ import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
+import { filmsOfBell } from "./bellguard"
 import { runInRoom } from "../sheets/runs"
 
 /** Something that happens in the game, from a little before to a little after. */
@@ -391,6 +392,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
   ...lordDoorFilms,
+  ...filmsOfBell({ inRoom, alone, put }),
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>
