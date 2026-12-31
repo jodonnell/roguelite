@@ -72,6 +72,14 @@ describe("what is heard of a run", () => {
     expect(cues).toContain("land")
   })
 
+  it("hears a knock when the hero can't go down through a floor", () => {
+    toRun()
+    play(60)
+    expect(typesOf(play(2, { jump: true }))).not.toContain("noWayDown")
+    play(120)
+    expect(typesOf(play(2, { jump: true, down: true }))).toContain("noWayDown")
+  })
+
   it("hears nothing again while the run is paused", () => {
     const run = toRun()
     play(60)
