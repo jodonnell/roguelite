@@ -86,4 +86,11 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     rows: 13,
     far: [4, 14],
   },
+  express: {
+    kind: "express",
+    column: 5,
+    row: FLOOR - 11,
+    columns: 22,
+    rows: 11,
+  },
 }

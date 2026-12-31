@@ -10,6 +10,7 @@ import { rug } from "./rug"
 import { lens } from "./lens"
 import { tolledfloor } from "./tolledfloor"
 import { cuckoo } from "./cuckoo"
+import { express } from "./express"
 import { mirror } from "./mirror"
 import { needle } from "./needle"
 import { usher } from "./usher"
@@ -28,6 +29,7 @@ export const traps = {
   lens,
   tolledfloor,
   cuckoo,
+  express,
   mirror,
   needle,
   usher,

@@ -67,6 +67,7 @@ import { contraryRoom } from "./contraryRoom"
 import { cuckooStair } from "./cuckooStair"
 import { dormitory } from "./dormitory"
 import { moveAlong } from "./moveAlong"
+import { nurseryLine } from "./nurseryLine"
 import { mendingRoom } from "./mendingRoom"
 import type { RoomTemplate } from "./template"
 
@@ -116,6 +117,7 @@ export const rooms = {
   cuckooStair,
   dormitory,
   moveAlong,
+  nurseryLine,
   mendingRoom,
   redPen,
   ribbonShelves,
