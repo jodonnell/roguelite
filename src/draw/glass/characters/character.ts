@@ -32,6 +32,11 @@ export type Character = Readonly<{
    */
   hasSlabs?: boolean
   /**
+   * Where the windows of its part are, by their middle in cells. Without it they come
+   * where they hide the least.
+   */
+  windowsAt?: readonly Readonly<{ x: number; y: number }>[]
+  /**
    * What the front boards of its platforms are made of, if it has no slabs. They are of
    * light wood, if it says nothing. With null there are none, as `holds` cuts them all.
    */

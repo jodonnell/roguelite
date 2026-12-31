@@ -34,6 +34,7 @@ import {
 import { placeOf } from "./between"
 import { findLooks } from "./finds/index"
 import { mover } from "./finds/movingGhost"
+import { createPaling } from "./heap"
 import { createFoeFigure, type FoeFigure } from "./foes/figure"
 import { foeGlasses } from "./foes/index"
 import type { Glass } from "./glass/paintPart"
@@ -98,22 +99,34 @@ export const createFindsView = (): FindsView => {
   const applause = findLooks.jestersApplause.emblem
   const clock = findLooks.lateClock.emblem
   const hush = findLooks.librariansShush.emblem
-  const clouds = createCrowd([mover, sun, moon, puff, coldFlame, flame, slash])
+  /** How much is seen of the find that is drawn now. */
+  let seenPart = 1
+  const paling = createPaling()
+  const paled = (crowd: ReturnType<typeof createCrowd>) => ({
+    ...crowd,
+    put: (glass: Glass, pose: Parameters<typeof crowd.put>[1]) =>
+      crowd.put(glass, { ...pose, alpha: (pose.alpha ?? 1) * seenPart }),
+  })
+  const clouds = paled(
+    createCrowd([mover, sun, moon, puff, coldFlame, flame, slash]),
+  )
   const shadows = new Container()
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
   const bolts = new Graphics()
-  const small = createCrowd([
-    applause,
-    clock,
-    hush,
-    foeFire,
-    needle,
-    comet,
-    bee,
-    jar,
-    chair,
-  ])
+  const small = paled(
+    createCrowd([
+      applause,
+      clock,
+      hush,
+      foeFire,
+      needle,
+      comet,
+      bee,
+      jar,
+      chair,
+    ]),
+  )
   const worn = createCrowd([headCrown])
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
@@ -176,7 +189,7 @@ export const createFindsView = (): FindsView => {
       thing.facing * (1 + crouch * 0.14),
       1 - crouch * 0.2 + 0.1 * Math.sin(struck * Math.PI),
     )
-    figure.alpha = 0.64 * clamp01(old / 5) * (1 - struck)
+    figure.alpha = 0.64 * clamp01(old / 5) * (1 - struck) * seenPart
     if (struck === 0) return
     const turned = thing.facing * (1 - (1 - struck) ** 2) * TURN * 0.8
     for (const half of [0, Math.PI]) {
@@ -223,7 +236,7 @@ export const createFindsView = (): FindsView => {
     figure.draw(foe, 1)
     const fades = clamp01((guest.lasts - old) / GUEST_FADES)
     const shown = rise * (0.25 + 0.75 * fades)
-    figure.view.alpha = 0.85 * shown
+    figure.view.alpha = 0.85 * shown * seenPart
     // Its own light sets it off from the wall, and from who is still alive.
     for (const far of [1, 0.72]) {
       under
@@ -550,8 +563,10 @@ export const createFindsView = (): FindsView => {
       bolts.clear()
       over.clear()
       for (const thing of things) {
+        seenPart = paling(run, thing, thing)
         shows[thing.find]?.(thing, placeOf(thing, alpha), moment)
       }
+      seenPart = 1
       if (!run.ending) {
         drawBurning(moment)
         drawAlong(moment)
