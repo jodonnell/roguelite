@@ -104,6 +104,13 @@ describe("a handful of flour", () => {
     expect(sow(run).x).toBeLessThan(23 * CELL)
   })
 
+  it("billows up from the ground, and doesn't sink into it", () => {
+    const run = start()
+    const cloud = sow(run, { down: true })
+    play(run, {}, 20)
+    expect(cloud.y + cloud.reach * 0.9).toBeLessThan(run.hero.y)
+  })
+
   it("is all used up at some point, and blows and falls give more", () => {
     const run = start(AHEAD)
     const [foe] = foesOf(run)

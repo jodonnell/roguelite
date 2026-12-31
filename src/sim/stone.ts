@@ -31,14 +31,17 @@ export const HEAVY = 0.6
 const TURN = { light: 0.2, heavy: 0.32 }
 const LET_GO_TURN = 0.55
 /** Where it flies out: ahead, and a little up. */
-const AHEAD = -0.15
+export const FLUNG = -0.15
+const GROUND = 0.22
 /** For so long it flies out, and then it drags him along. */
 const HAUL_STEPS = 8
 const DRAG_STEPS = { light: 4, heavy: 36 }
 
-/** His hand, from his feet, and the way from there to the middle of the stone. */
+/** What it goes round, from his feet, and how far from there its middle is. */
 const HAND = { x: 8, y: -58 }
 const ROD = 102
+/** How far away from it he holds the stick, as he does without the turning. */
+const HELD = 88
 /** From the middle of the stone to its edge, and how far out it hits. */
 const STONE = 35
 const STONE_HITS = 44
@@ -57,21 +60,36 @@ export const byHeft = (
 /** It goes on the way that the blow before it went. */
 export const startTurning = ({ swings }: Hero): Turning => ({
   steps: 0,
-  angle: AHEAD,
+  angle: FLUNG,
   spin: swings % 2 === 1 ? 1 : -1,
   leftOfRound: ROUND,
   isLetGo: false,
   hauled: null,
 })
 
-/** Where the stone hits now. Over the ground it swings nearer to him. */
-export const stoneBox = (hero: Hero, { angle }: Turning): Box => {
+type Place = Readonly<{ x: number; y: number }>
+
+/**
+ * His hand and the middle of the stone, when it is at some angle. Over the ground
+ * the stone swings nearer to him.
+ */
+const stoneAt = (
+  { x, y, facing, isGrounded }: Pick<Hero, "x" | "y" | "facing" | "isGrounded">,
+  angle: number,
+): Readonly<{ hand: Place; stone: Place }> => {
   const [across, down] = [Math.cos(angle), Math.sin(angle)]
   const deep = HAND.y + down * (ROD + STONE)
-  const isStopped = hero.isGrounded && deep > 0
-  const long = isStopped ? -HAND.y / (down * (ROD + STONE)) : 1
-  const x = hero.x + hero.facing * (HAND.x + across * ROD * long)
-  const y = hero.y + HAND.y + down * ROD * long
+  const long = isGrounded && deep > 0 ? -HAND.y / (down * (ROD + STONE)) : 1
+  const place = (far: number) => ({
+    x: x + facing * (HAND.x + across * far),
+    y: y + HAND.y + down * far,
+  })
+  return { hand: place(ROD - HELD), stone: place(ROD * long) }
+}
+
+/** Where the stone hits now. */
+export const stoneBox = (hero: Hero, { angle }: Turning): Box => {
+  const { x, y } = stoneAt(hero, angle).stone
   return {
     left: x - STONE_HITS,
     right: x + STONE_HITS,
@@ -93,8 +111,16 @@ export const turnOn = (turning: Turning): boolean => {
 
 /** Whether a stone that was let go comes by ahead of him now, and flies out. */
 export const isAhead = ({ angle, spin }: Turning): boolean => {
-  const past = (((angle - AHEAD) * spin) % ROUND) + ROUND
+  const past = (((angle - FLUNG) * spin) % ROUND) + ROUND
   return past % ROUND < LET_GO_TURN
+}
+
+/** Once it has flown out, it sinks to the ground, and is dragged along there. */
+export const sink = (turning: Turning) => {
+  turning.hauled = (turning.hauled ?? 0) + 1
+  if (turning.hauled > HAUL_STEPS / 2) {
+    turning.angle += (GROUND - turning.angle) * 0.2
+  }
 }
 
 /** Whether it lies still at last, and he has his hands free. */

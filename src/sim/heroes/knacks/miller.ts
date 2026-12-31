@@ -11,9 +11,11 @@ import type { Run } from "@/src/sim/state"
 import {
   byHeft,
   HEAVY,
+  FLUNG,
   heftOf,
   isAhead,
   isDone,
+  sink,
   startTurning,
   stoneBox,
   turnDamage,
@@ -201,13 +203,14 @@ const holdOn = (state: MillerKnack, run: Run, turning: Turning) => {
 const fling = (run: Run, turning: Turning) => {
   const { hero } = run
   if (turning.hauled !== null) {
-    turning.hauled += 1
+    sink(turning)
     if (hero.isGrounded) hero.vx *= HAUL_DRAG
     return
   }
   turnOn(turning)
   if (!isAhead(turning)) return
   turning.hauled = 0
+  turning.angle = FLUNG
   hero.struck = []
   hero.vx = hero.facing * byHeft(HAUL_SPEED, turning)
   tell(run, "haul", heftOf(turning))

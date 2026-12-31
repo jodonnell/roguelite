@@ -42,6 +42,8 @@ const FIRST_REACH = 30
 const SPREADING = 0.16
 /** What is left of its speed in each step: it soon hangs still. */
 const DRAG = 0.88
+/** It doesn't sink into the ground: it rises this fast until it is clear of it. */
+const BILLOWING = 2.6
 /** After so many steps it has settled, and is gone. */
 export const CLOUD_STEPS = 420
 /** Before that it thins out, and then is only seen. */
@@ -52,13 +54,16 @@ const FUSE_STEPS = 16
 /** A cloud that goes up lights those that touch it, and they burn faster. */
 const NEXT_FUSE_STEPS = 6
 /** How far a boom gets, as a part of the cloud, and what it does to foes. */
-const BOOM_REACH = 1.3
+const BOOM_PART = 1.3
+const BOOM_REACH = CLOUD_REACH * BOOM_PART
+/** How strongly a whole one is felt. That of a smaller cloud is less. */
+const BOOM_FORCE = 0.35
 const BOOM_DAMAGE = 0.6
 const BOOM_FREEZE = 3
 /** How fast it throws a hero that stands in its middle, or at its edge. */
 const THROWN = { middle: 29, edge: 17 }
 /** It throws a little upwards, or it would only push along the floor. */
-const LIFT = 45
+const LIFT = 60
 /** Two at once don't throw it much faster. */
 const FASTEST = 32
 /** Nothing hurts the hero until it has left the place. */
@@ -156,7 +161,7 @@ const middleOf = ({ left, right, top, bottom }: Box): Place => ({
   y: (top + bottom) / 2,
 })
 
-const boomReach = ({ reach }: Cloud) => reach * BOOM_REACH
+const boomReach = ({ reach }: Cloud) => reach * BOOM_PART
 
 /** Throws the hero away from a boom. It does it no harm. */
 const carry = ({ hero, stats }: Run, from: Place, reach: number) => {
@@ -188,7 +193,7 @@ const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
   const isMet = (box: Box) =>
     farFrom(cloud, box) < reach && isOpen(grid, cloud, middleOf(box))
   run.freeze = Math.max(run.freeze, BOOM_FREEZE)
-  tell(run, cloud, "boom", 0.35)
+  tell(run, cloud, "boom", (reach / BOOM_REACH) * BOOM_FORCE)
   for (const foe of foes.filter((one) => isMet(boxOf(one)))) {
     const way: Direction = foe.x < x ? -1 : 1
     hurtFoe(run, foe, run.stats.damage * BOOM_DAMAGE, way)
@@ -224,6 +229,12 @@ const drift = (cloud: Cloud, grid: Grid) => {
   cloud.y += cloud.vy
   cloud.vx *= DRAG
   cloud.vy *= DRAG
+  const under = cellAt(
+    grid,
+    Math.floor(cloud.x / CELL),
+    Math.floor((cloud.y + cloud.reach) / CELL),
+  )
+  if (cloud.vy >= -1 && under === "solid") cloud.y -= BILLOWING
 }
 
 /** Moves them all on by a step, and tells what is left of them after it. */
