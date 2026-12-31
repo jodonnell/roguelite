@@ -1,5 +1,12 @@
 import { defineConfig } from "vitest/config"
+import { availableParallelism } from "node:os"
 import { fileURLToPath, URL } from "node:url"
+
+/**
+ * Leaves half of the cores free. One less than half, as what hands out the files and
+ * cleans up after them needs some of a core too.
+ */
+const HALF_OR_LESS = Math.max(2, Math.floor(availableParallelism() / 2) - 1)
 
 export default defineConfig({
   base: "./",
@@ -11,8 +18,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    // It would leave one core out, which has little to do then.
-    maxWorkers: "100%",
+    // At GitHub nobody else needs the computer. Elsewhere somebody works at it.
+    maxWorkers: process.env.CI ? "100%" : HALF_OR_LESS,
     projects: [
       {
         extends: true,

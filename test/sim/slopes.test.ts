@@ -199,6 +199,69 @@ describe("a slope", () => {
     expect(body.y).toBe(2 * CELL)
   })
 
+  describe.each(BODIES)("that ends at an edge", (_, width, height) => {
+    const { grid } = readPicture(String.raw`
+................................
+................................
+................................
+................................
+................................
+.............####...............
+...........//####\...............
+.........//#######\..............
+.........##########..............
+.........##########..............
+.........##########..............
+.........##########..............
+################################
+`)
+    const [LEFT, RIGHT, LIP] = [9 * CELL, 19 * CELL, 8 * CELL]
+
+    it.each([1.5, 8.5, 23])(
+      `is walked off by one ${width} wide without being thrown up, at %d`,
+      (speed) => {
+        for (const way of [1, -1]) {
+          const body = createBody(15 * CELL, 5 * CELL, width, height)
+          body.isGrounded = true
+          for (let step = 0; step < 900 && body.y < 11 * CELL; step += 1) {
+            const { y } = body
+            body.vx = way * speed
+            body.vy += 1.2
+            const { hitWall } = moveBody(body, grid)
+            expect(hitWall, `at ${body.x}`).toBe(false)
+            expect(body.y, `at ${body.x}`).toBeGreaterThanOrEqual(y)
+          }
+          expect(body.y).toBeGreaterThan(11 * CELL)
+        }
+      },
+    )
+
+    it(`holds one ${width} wide that has only a corner on it`, () => {
+      for (const over of [1, width / 4, width / 2 - 2]) {
+        for (const x of [LEFT - over, RIGHT + over]) {
+          const body = createBody(x, LIP - 90, width, height)
+          for (let step = 0; step < 80; step += 1) {
+            body.vy += 1.2
+            moveBody(body, grid)
+          }
+          expect(body.isGrounded).toBe(true)
+          expect(body.y).toBe(LIP)
+        }
+      }
+    })
+
+    it(`is a wall for one ${width} wide that comes from below its end`, () => {
+      const body = createBody(24 * CELL, 12 * CELL, width, height)
+      for (let step = 0; step < 90; step += 1) {
+        body.vx = -8
+        body.vy += 1.2
+        moveBody(body, grid)
+      }
+      expect(body.x).toBeCloseTo(RIGHT + width / 2)
+      expect(body.y).toBe(12 * CELL)
+    })
+  })
+
   it("goes on in a platform, and up from under a low ceiling only so far", () => {
     const { grid } = readPicture(String.raw`
 ..........

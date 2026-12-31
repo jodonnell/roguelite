@@ -108,6 +108,7 @@ export type FoeGlass = Readonly<{
 
 const SCALE = 0.7
 const FLASH_STEPS = 6
+const IMPATIENT_EVERY = 22
 const SMALL_FLASH_STEPS = 2
 const BLINK_EVERY = 170
 const BLINK_STEPS = 7
@@ -493,6 +494,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       mood = look
     }
+    // It can hardly wait for its turn.
+    if (foe.waited > 0 && time % IMPATIENT_EVERY === 0) squash.hit(-0.09)
     if (down === 0 && wasDown > 5) squash.hit(-Math.min(0.165, wasDown * 0.012))
     squash.step()
     tilt.step(0)

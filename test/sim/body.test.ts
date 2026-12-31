@@ -42,6 +42,15 @@ describe("a moving body", () => {
     expect(body.y).toBe(floor)
   })
 
+  it("isn't put through what it is stuck in when it goes the other way", () => {
+    const body = { ...bodyIn(4, 3), vx: -1 }
+    // Its right side is in the wall.
+    body.x = 5 * CELL - 4
+    const { x } = body
+    moveBody(body, room)
+    expect(Math.abs(body.x - x)).toBeLessThanOrEqual(1)
+  })
+
   it("stops at a wall and says so", () => {
     const body = bodyIn(1, 3, { vx: 10 })
     expect(moveFor(100, body, room)).toBe(true)

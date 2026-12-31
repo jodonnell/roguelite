@@ -1,3 +1,4 @@
+import { isWon } from "@/src/sim/room"
 import type { Input } from "@/src/sim/input"
 import { scatterGold } from "@/src/sim/loot"
 import { draw } from "@/src/sim/random"
@@ -130,7 +131,7 @@ const findBundles = (run: Run) => {
 }
 
 const stepSeller = (run: Run, seller: Seller) => {
-  if (seller.room !== run.at || run.rooms[run.at].foes.length > 0) return
+  if (seller.room !== run.at || !isWon(run.rooms[run.at])) return
   seller.openSteps += 1
   if (seller.openSteps > 1) return
   const { x, y } = seller

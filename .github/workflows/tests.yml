@@ -14,7 +14,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Together, the two halves are all of "npm run check".
   checks:
+    strategy:
+      # The other half may tell more about what is broken.
+      fail-fast: false
+      matrix:
+        half: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -31,7 +37,11 @@ jobs:
         env:
           # Only the packaged game needs it, and it is large.
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      - run: npm run check
+      - run: npm run check:code
+        if: matrix.half == 2
+      # Also if the code was refused, as before a fix it helps to know all that is broken.
+      - run: npm test -- --shard=${{ matrix.half }}/2
+        if: ${{ !cancelled() }}
   browser:
     strategy:
       # The other half may tell more about what is broken.
