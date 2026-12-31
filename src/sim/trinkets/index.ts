@@ -5,6 +5,7 @@ import { flame } from "./flame"
 import { bell } from "./bell"
 import { ink } from "./ink"
 import { ribbon } from "./ribbon"
+import { moon } from "./moon"
 import type { Trinket } from "./trinket"
 
 /** All that can be stolen. */
@@ -13,7 +14,7 @@ export const trinkets = {
   brass,
   flame,
   ink,
-  moon: brass,
+  moon,
   ribbon,
   stamp: brass,
 } satisfies Record<string, Trinket>
