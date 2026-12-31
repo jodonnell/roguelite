@@ -72,6 +72,24 @@ describe("the lonesole", () => {
     expect(bootOf(run).y).toBeLessThan(FLOOR - CELL)
   })
 
+  it("hangs under a ledge that is high enough over the hero", () => {
+    const rows = ROOM.trim().split("\n")
+    rows[5] = `#------${rows[5].slice(7)}`
+    const run = over(rows.join("\n"))
+    expect(bootOf(run).y - bootOf(run).height).toBeGreaterThan(5 * CELL)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 120)
+  })
+
+  it("harms nobody on its way up again", () => {
+    const run = over()
+    playUntil(run, () => mood(run) === "rest", {}, 120)
+    run.hero.safeSteps = 0
+    run.hero.x = bootOf(run).x
+    const { health } = run.hero
+    playUntil(run, () => mood(run) === "windup")
+    expect(run.hero.health).toBe(health)
+  })
+
   it("doesn't care who is under it", () => {
     const run = over()
     const { x } = bootOf(run)

@@ -175,7 +175,7 @@ export const lonesole: FoeGlass = {
     // All of its weight is in its sole.
     strike: {
       pose: {
-        boot: { tall: 0.03, wide: -0.05 },
+        boot: { tall: 0, wide: -0.03 },
         gullet: { tall: -0.7 },
         tongue: { wide: -0.45 },
       },

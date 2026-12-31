@@ -15,19 +15,22 @@ const WIDTH = 96
 const HEIGHT = 102
 /** It hangs so high over the hero's feet, if the ceiling lets it. */
 const HOVER = 4.6 * CELL
+/** So far under a ledge, and at least so far over a head. */
+const UNDER_LEDGE = 16
+const LEAST_DROP = 48
 /** Its lace is never shorter than this. */
 const LEAST_LACE = 26
 /** Slower than the slowest hero, so that only who stands still is under it. */
-const GLIDE_SPEED = 5
+const GLIDE_SPEED = 6.4
 const GLIDE_ACCELERATION = 0.12
 const HAUL_SPEED = 5
 /** It goes no further than this from its own hook. */
 const LEASH = 11 * CELL
 const NOTICES = 13 * CELL
 /** It lets go when it is so exactly over the hero. */
-const OVER = 34
+const OVER = 44
 const IDLE_STEPS = 34
-const WINDUP_STEPS = 40
+const WINDUP_STEPS = 34
 const FALL_ACCELERATION = 2.4
 const FALL_SPEED = 30
 const REST_STEPS = 84
@@ -59,6 +62,23 @@ const groundUnder = (grid: Grid, x: number, from: number): number => {
   return last
 }
 
+/**
+ * How low it has to hang so that no ledge is between it and the hero. A ledge right over
+ * the hero's head it can't get under: that one is good cover.
+ */
+const lowestLedge = (foe: Foe, { hero, rooms, at }: Run): number => {
+  const { grid } = rooms[at]
+  const column = Math.floor(foe.x / CELL)
+  const head = hero.y - hero.height
+  const last = Math.floor((hero.y - HOVER - foe.height) / CELL)
+  for (let row = Math.floor(head / CELL); row >= Math.max(0, last); row -= 1) {
+    if (!isThin(cellAt(grid, column, row))) continue
+    const y = row * CELL + UNDER_LEDGE + foe.height
+    if (y <= head - LEAST_DROP) return y
+  }
+  return 0
+}
+
 const hang = (foe: Foe, run: Run) => {
   const { hero } = run
   const { grid } = run.rooms[run.at]
@@ -68,7 +88,11 @@ const hang = (foe: Foe, run: Run) => {
     ? clamp(hero.x, foe.homeX - LEASH, foe.homeX + LEASH)
     : foe.homeX
   const highest = hookOf(foe, grid).y + LEAST_LACE + foe.height
-  const y = Math.max(highest, isNear ? hero.y - HOVER : foe.homeY - HOVER / 2)
+  const y = Math.max(
+    highest,
+    isNear ? hero.y - HOVER : foe.homeY - HOVER / 2,
+    isNear ? lowestLedge(foe, run) : 0,
+  )
   const glide = clamp((x - foe.x) / 6, -GLIDE_SPEED, GLIDE_SPEED)
   foe.vx += (glide - foe.vx) * GLIDE_ACCELERATION
   foe.vy = clamp((y - foe.y) / 8, -HAUL_SPEED, HAUL_SPEED)
@@ -77,6 +101,7 @@ const hang = (foe: Foe, run: Run) => {
   }
   const isOver = Math.abs(hero.x - foe.x) < OVER && hero.y - hero.height > foe.y
   const isUp = Math.abs(y - foe.y) < CELL / 2
+  if (isUp) foe.attack = ""
   if (isNear && isOver && isUp && foe.moodSteps > IDLE_STEPS) {
     setMood(foe, "windup")
   }
@@ -153,9 +178,9 @@ export const lonesole: FoeKind = {
   gold: 12,
   // Whom it can tread on, and who keeps the hero where it is.
   goesWith: ["candleback", "omnibus", "sloshpot"],
-  // Only being trodden on hurts, and walking into it as it glides.
+  // Only being trodden on hurts, and running into it as it glides.
   isHarmless: ({ mood, attack }) =>
-    mood === "rest" || mood === "windup" || attack === "dropped",
+    mood === "rest" || mood === "windup" || attack !== "",
   softness: ({ mood, attack }) =>
     mood === "rest" ? (attack === "dropped" ? 1.6 : 1.3) : 1,
   onHit(foe) {
@@ -190,7 +215,7 @@ export const lonesole: FoeKind = {
           foe.moodSteps >=
           (foe.attack === "dropped" ? DROPPED_STEPS : REST_STEPS)
         ) {
-          foe.attack = ""
+          foe.attack = "climbs"
           setMood(foe, "idle")
         }
         break
