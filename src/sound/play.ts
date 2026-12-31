@@ -29,6 +29,7 @@ import {
   bossFalls,
   bossLands,
   burstOfLight,
+  goldRecord,
   lightRuns,
   nightfall,
   windowBursts,
@@ -67,6 +68,7 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   colorGrew: 0.6,
   propHit: 0.55,
   find: 0.7,
+  craft: 0.6,
   nip: 0.6,
   scrap: 0.5,
 }
@@ -333,6 +335,7 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  record: goldRecord,
   ...championSounds,
   candleLit: playCandleLit,
   deed: playDeed,
@@ -525,7 +528,7 @@ const SOUNDS: {
       glow(at, rising(from + i), 0.08)
     }
   },
-  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.12), foes),
+  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.2), foes),
   bossWoke(synth, { falls }) {
     if (falls) {
       bossFalls(synth)
@@ -541,6 +544,8 @@ const SOUNDS: {
   castleLit: (synth, cue) => lightRuns(synth, cue),
 
   // Finds.
+  craft: (synth, { weapon, what, force }) =>
+    voiceOfWeapon(weapon)?.crafts?.[what]?.(synth, force),
   find: (synth, { find, reach }) => playFind(synth, find, reach),
   nip(synth) {
     const fizz = { length: 0.05, loud: vary(0.24, 0.3), q: 1.4 }

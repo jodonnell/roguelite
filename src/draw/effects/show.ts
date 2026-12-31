@@ -8,6 +8,7 @@ import type { Corner } from "../hud/clear"
 import type { createNumbers } from "../sparks/numbers"
 import type { Sparks } from "../sparks/sparks"
 import type { createWrecks } from "../sparks/wrecks"
+import type { createCrowns } from "../moments/crowns"
 import type { createPops } from "./pops"
 
 /** Where the boss fell, and for how many steps it goes on. */
@@ -38,6 +39,10 @@ export type Tools = Omit<
     corner: () => Corner
     comfort: Pick<Comfort, "numbers">
     pops: ReturnType<typeof createPops>
+    /** The crowns of champions that have fallen. */
+    crowns: Pick<ReturnType<typeof createCrowns>, "throwUp">
+    /** The middle of the window of this room, once that is known. */
+    window: () => PointData | null
     celebrate: (finale: Finale) => void
     /** Takes away all that is still to be seen of what happened before. */
     clear: () => void

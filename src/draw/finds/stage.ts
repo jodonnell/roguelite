@@ -74,7 +74,8 @@ export const createFindStage = (
   comfort: Pick<Comfort, "shake" | "flashes" | "numbers" | "words">,
 ) => {
   const flashes = createFlashes(comfort)
-  const effects = createEffects(comfort, flashes)
+  // There is no window here for the light of the last foe to fly to.
+  const effects = createEffects(comfort, flashes, () => null)
   const finds = createFindsView()
   const foes = createFoesView(flashes)
   const conjured = createConjuredView()

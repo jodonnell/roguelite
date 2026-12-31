@@ -20,6 +20,7 @@ import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
 import type { UpgradeName } from "./upgrades"
+import type { WeaponName } from "./weapons"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds and
@@ -152,6 +153,17 @@ export type GameEvent = Readonly<
     | { type: "antic"; foe: FoeName; what: string }
     /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
     | { type: "knack"; hero: HeroName; what: string; force: number }
+    /**
+     * What a found weapon does by a way of its own, in a word of that way. Its `force`
+     * is from 0 to 1.
+     */
+    | {
+        type: "craft"
+        weapon: WeaponName
+        what: string
+        force: number
+        reach: number
+      }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /**

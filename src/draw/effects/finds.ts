@@ -6,6 +6,9 @@ const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
 /** What reaches less far than this isn't worth a picture of the find. */
 const POPS_FROM = 40
 
+/** So long the cards are still seen when one was taken. */
+const CARDS_GO = 18
+
 /** Rings wider than this are followed by others. */
 const WIDE_RING = 500
 
@@ -35,12 +38,15 @@ export const finds = {
     glow(event, 150, PRESENT[0])
     burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
   },
-  gained(event, { burst, ring, glow }) {
+  gained(event, { burst, ring, glow, after }) {
     const { x, y } = event
     const { colors } = findLooks[event.find]
-    const over = { x, y: y - 150 }
-    for (const reach of [90, 170]) ring(over, reach, colors)
-    glow(over, 240, colors[0])
-    burst(over, { count: 14, colors, speed: 9, size: 24, gravity: 0.1 })
+    const over = { x, y: y - 212 }
+    // Until then the page with the cards is still in front of it.
+    after(CARDS_GO, () => {
+      for (const reach of [100, 190]) ring(over, reach, colors, 22)
+      glow(over, 240, colors[0], 22)
+      burst(over, { count: 14, colors, speed: 9, size: 24, gravity: 0.1 })
+    })
   },
 } satisfies Partial<Shows>

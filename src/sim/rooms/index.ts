@@ -72,6 +72,12 @@ import { lateBreakfast } from "./lateBreakfast"
 import { pageClimb } from "./pageClimb"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
+import { contraryRoom } from "./contraryRoom"
+import { cuckooStair } from "./cuckooStair"
+import { dormitory } from "./dormitory"
+import { moveAlong } from "./moveAlong"
+import { nurseryLine } from "./nurseryLine"
+import { mendingRoom } from "./mendingRoom"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -116,6 +122,12 @@ export const rooms = {
   pendulumLoft,
   porch,
   quarterPast,
+  contraryRoom,
+  cuckooStair,
+  dormitory,
+  moveAlong,
+  nurseryLine,
+  mendingRoom,
   redPen,
   ribbonShelves,
   scullery,

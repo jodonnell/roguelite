@@ -213,11 +213,7 @@ const createCard = (
 /** Whether they come from a box that trusts people: it keeps the oldest find for this. */
 const isFromBox = ({ isShop, bundle }: Offer) => !isShop && !bundle
 
-const titleOf = (
-  offer: Offer,
-  taken: number,
-  has: readonly FindName[],
-): string => {
+const titleOf = (offer: Offer, has: readonly FindName[]): string => {
   if (isFromBox(offer)) {
     const [oldest] = has
     return oldest
@@ -226,9 +222,7 @@ const titleOf = (
   }
   if (offer.isShop) {
     if (offer.refusals > 0) return "“That one is dear, dear.”"
-    return taken > 0
-      ? "“One more, dear? They get lonely.”"
-      : "“It's all a little damp, dear.”"
+    return "What Auntie Drizzle has"
   }
   return "One of these is yours"
 }
@@ -270,7 +264,6 @@ export const createCardsPage = (hands: Hands): Page => {
   /** How often something was too dear before this card, and in all. */
   let refusals = 0
   let heard = 0
-  let taken = 0
   let time = 0
   const stepsIn = createSteps()
   /** One for each window, made when there are cards for the first time. */
@@ -309,7 +302,6 @@ export const createCardsPage = (hands: Hands): Page => {
     chosen = ""
     refusals = now.refusals
     heard = now.refusals
-    taken = 0
     for (const card of cards) card.leave()
     for (const child of stand.removeChildren()) {
       child.destroy({ children: true })
@@ -335,7 +327,6 @@ export const createCardsPage = (hands: Hands): Page => {
   const takeAway = (now: Offer, of: Run) => {
     const left = cards.filter(({ name }) => now.cards.includes(name))
     if (left.length === cards.length) return
-    taken += 1
     const price = now.isShop ? priceOf(of) : null
     for (const card of cards) {
       card.leave()
@@ -393,7 +384,6 @@ export const createCardsPage = (hands: Hands): Page => {
       heard = offer.refusals
       const said = titleOf(
         { ...offer, refusals: offer.refusals - refusals },
-        taken,
         run.finds.has,
       )
       if (!isGone && title.text !== said) title.text = said

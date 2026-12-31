@@ -81,6 +81,9 @@ const BEE_SIZE = 1.5
 /** So long a guest takes to get up, and to go. */
 const GUEST_FADES = 30
 
+/** How far over the head a crown hovers. */
+const CROWN_OVER = 22
+
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 /** The same number for the same two each time, from 0 to 1. */
 const scatter = (a: number, b: number) => {
@@ -565,7 +568,9 @@ export const createFindsView = (): FindsView => {
     },
     wear(run, { crown }) {
       if (isWhole(run) && !run.ending) {
-        worn.put(headCrown, { x: crown.x, y: crown.y + 6, angle: crown.turn })
+        // It hovers over the head, which stays the hero's own.
+        const y = crown.y - CROWN_OVER + Math.sin(run.step / 24) * 3
+        worn.put(headCrown, { x: crown.x, y, angle: crown.turn * 0.4 })
       }
       worn.finish()
     },

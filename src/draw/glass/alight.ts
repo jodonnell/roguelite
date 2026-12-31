@@ -38,9 +38,15 @@ export type Alight = Readonly<{
   air: Uint8Array<ArrayBuffer>
   /**
    * Panes catch light from a place, as far as `reach`. With less than 1 for
-   * `most` they only glimmer.
+   * `most` they only glimmer. `isAmong` may leave some out, by where they are from there.
    */
-  spread: (x: number, y: number, reach: number, most?: number) => void
+  spread: (
+    x: number,
+    y: number,
+    reach: number,
+    most?: number,
+    isAmong?: (x: number, y: number) => boolean,
+  ) => void
   /** Panes flash up, and all are as dark as before after so many steps. */
   flare: (x: number, y: number, reach: number, steps: number) => void
   /** The same, but it was long ago. */
@@ -107,8 +113,9 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
       isStale = false
       return air.map
     },
-    spread(x, y, reach, most = 1) {
+    spread(x, y, reach, most = 1, isAmong) {
       forEachNear(x, y, reach, (pane, far) => {
+        if (isAmong && !isAmong(paneX[pane] - x, paneY[pane] - y)) return
         const start = now + (far + chance[pane] * MOST_DELAY) / SPEED
         if (most <= goals[pane] && start >= starts[pane]) return
         starts[pane] = start

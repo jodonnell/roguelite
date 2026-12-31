@@ -75,6 +75,33 @@ describe("the soup ladle", () => {
     expect(run.hero.soup).toBeLessThan(run.stats.ladleful)
   })
 
+  it("serves what little is in it if up is held, and that hits less hard", () => {
+    const lostWith = (soup: number) => {
+      const run = facing()
+      run.hero.soup = soup
+      play(run, { attack: true, up: true }, 1)
+      playUntil(run, isFree, { up: true })
+      expect(run.hero.soup).toBe(0)
+      play(run, {}, 60)
+      return lostBy(run)
+    }
+    expect(lostWith(1)).toBeGreaterThan(0)
+    expect(lostWith(3)).toBeGreaterThan(1.5 * lostWith(1))
+    expect(lostWith(0)).toBe(0)
+  })
+
+  it("is swung faster the emptier it is", () => {
+    const stepsWith = (soup: number) => {
+      const run = facing()
+      run.hero.soup = soup
+      const { step } = run
+      swing(run)
+      return run.step - step
+    }
+    expect(stepsWith(0)).toBeLessThan(stepsWith(2))
+    expect(stepsWith(2)).toBeLessThan(stepsWith(3))
+  })
+
   it("flies up to the foe that is nearest, and lands somewhere if there is none", () => {
     const run = wield("ladle", HALL)
     const foe = apart(run, 450)

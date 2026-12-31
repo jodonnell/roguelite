@@ -11,6 +11,7 @@ import {
 } from "./champions/champion"
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
+import { softenByCraft } from "./craft"
 import { fellerBy } from "./feller"
 import { isCrit } from "./finds/crits"
 import { gainOf } from "./finds/themes"
@@ -103,7 +104,7 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
-  const spared = harmOf(run, soften(run, steady))
+  const spared = harmOf(run, softenByCraft(run, soften(run, steady)))
   const lost = spendHoney(run, spared * (1 - gainOf(run, "thorns")))
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)

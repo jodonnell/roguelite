@@ -18,6 +18,8 @@ import {
   scalesIn,
   setHeft,
   sideOf,
+  OVER_STEPS,
+  WAKE_STEPS,
 } from "./hundredwightHeft"
 
 /** How he is after each time that he has cracked. */
@@ -36,14 +38,10 @@ type Phase = Readonly<{
 }>
 
 const HEALTH = 700
-/** So long he sits there and looks at the other pan, if nobody comes near. */
-export const WAKE_STEPS = 190
 /** Whoever goes this far has seen enough. */
 const SKIPS_AFTER = 110
 const SKIPS_FROM = 24
 const CRACK_STEPS = 56
-/** How long he lies on his back. */
-export const OVER_STEPS = 42
 /** What a plunge from high up does to him then: so much more for each pixel. */
 const DEEP = 0.0032
 const DEEPEST = 0.5

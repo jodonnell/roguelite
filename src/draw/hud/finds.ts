@@ -4,6 +4,7 @@ import { findLooks } from "@/src/draw/finds/index"
 import { createPart } from "@/src/draw/glass/part"
 import { say } from "@/src/draw/pages/text"
 import { createSpring } from "@/src/draw/spring"
+import { createRays } from "@/src/draw/moments/rays"
 import { STAGE_HEIGHT } from "@/src/draw/stage"
 import { type FindName, findOf } from "@/src/sim/finds"
 import type { Run } from "@/src/sim/state"
@@ -24,13 +25,17 @@ const WIDEST = 430
 const RADIUS = 25
 const SIZE = 0.225
 /** A new one is held up over the hero, and then flies to its place. */
-const HELD = { over: 212, size: 0.72, steps: 46, flies: 26 }
+const HELD = { over: 212, size: 0.72, steps: 50, flies: 26, reach: 200 }
+/** Until then the page with the cards is still in front of it. */
+const HIDDEN_STEPS = 15
 
 type Item = {
   name: FindName
   view: Container
   picture: Container
   count: ReturnType<typeof say>
+  /** Its light, for as long as it is held up. */
+  rays: ReturnType<typeof createRays> | null
   hop: ReturnType<typeof createSpring>
   /** Where it was held up, and for how many steps it has been here. */
   from: Readonly<{ x: number; y: number }> | null
@@ -55,6 +60,8 @@ export const createFindsRow = (): FindsRow => {
     const picture = createPart(findLooks[name].emblem).view
     const count = say("", 19, 15, { size: 23, color: "#fff4d6" })
     const view = new Container({ children: [back, picture, count] })
+    const rays = isNew ? createRays(findLooks[name].colors[0]) : null
+    if (rays) view.addChildAt(rays.view, 1)
     const from = isNew
       ? {
           x: (hero.x - seen.x) * seen.scale,
@@ -63,7 +70,8 @@ export const createFindsRow = (): FindsRow => {
       : null
     const hop = createSpring(0, { stiffness: 0.2, damping: 0.72 })
     const x = LEFT + items.length * APART
-    items.push({ name, view, picture, count, hop, from, age: 0, x })
+    const age = isNew ? -HIDDEN_STEPS : 0
+    items.push({ name, view, picture, count, rays, hop, from, age, x })
     ;(isNew ? flying : row).addChild(view)
   }
 
@@ -91,6 +99,8 @@ export const createFindsRow = (): FindsRow => {
         if (!run.finds.offer) item.age += 1
         if (!item.from || item.age < HELD.steps + HELD.flies) continue
         item.from = null
+        item.rays?.view.destroy({ children: true })
+        item.rays = null
         item.hop.kick(8)
         row.addChild(item.view)
       }
@@ -98,7 +108,7 @@ export const createFindsRow = (): FindsRow => {
     draw(run, seconds, seen) {
       const apart = Math.min(APART, WIDEST / Math.max(1, items.length - 1))
       items.forEach((item, i) => {
-        const { name, view, picture, count, hop, from, age } = item
+        const { name, view, picture, count, rays, hop, from, age } = item
         const { count: countOf, isOut } = findOf(name)
         item.x += (LEFT + i * apart - item.x) * (1 - Math.exp(-seconds * 10))
         const up = Math.max(0, hop.now())
@@ -113,7 +123,7 @@ export const createFindsRow = (): FindsRow => {
           picture.scale.set(SIZE * (1 + up * 0.012))
           return
         }
-        view.visible = !run.finds.offer
+        view.visible = !run.finds.offer && age > 0
         // The second of two waits beside the first.
         const beside = items.slice(0, i).filter((other) => other.from).length
         const part = smooth(
@@ -128,6 +138,7 @@ export const createFindsRow = (): FindsRow => {
             90 * Math.sin(part * Math.PI),
         )
         picture.scale.set(size)
+        rays?.draw(age, HELD.reach * pop, grown * (1 - part))
         count.visible = part === 1
         view.children[0].scale.set(size / SIZE)
         view.children[0].alpha = part

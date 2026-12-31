@@ -12,6 +12,7 @@
     "dev": "vite",
     "build": "vite build",
     "sheets": "node scripts/sheets.mjs",
+    "film": "node scripts/film.mjs",
     "preview": "vite preview",
     "deploy": "scripts/deploy.sh",
     "knip": "knip",
