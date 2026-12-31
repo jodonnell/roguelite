@@ -122,7 +122,7 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
     launch(run, {
       look: "quill",
       size: 30,
-      damage: 19,
+      damage: 24,
       gravity: 0,
       x: from,
       y: y + 15,
@@ -222,7 +222,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "pillow",
           size: 64,
-          damage: 19,
+          damage: 24,
           gravity: 0.5,
           x: foe.x,
           y: foe.y,
@@ -280,7 +280,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "honk",
           size: HONK_SIZE,
-          damage: 19,
+          damage: 24,
           gravity: 0,
           x,
           y,
@@ -314,7 +314,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "down",
           size: 34,
-          damage: 16,
+          damage: 20,
           gravity: 0,
           x: clamp(from, left + 20, right - 20),
           y: top + 34,

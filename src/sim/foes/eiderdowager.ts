@@ -16,7 +16,7 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run, air: Air) => void
 }>
 
-const HEALTH = 1000
+const HEALTH = 1100
 /** From when the hero comes in until she is up in the air, and awake. */
 export const WAKE_STEPS = 150
 const RISES_AT = 62
@@ -151,7 +151,7 @@ export const eiderdowager: FoeKind = {
   ...PLUMP,
   health: HEALTH,
   weight: 40,
-  touch: 28,
+  touch: 32,
   gold: 220,
   isBoss: true,
   flies: true,
