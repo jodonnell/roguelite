@@ -47,7 +47,8 @@ export const createArrival = () => {
         steps = Infinity
       }
       shown = run
-      steps += 1
+      // Once it is beaten, nobody has to run any more.
+      steps = run.hunter?.isBeaten ? Infinity : steps + 1
       if (!hasSaid && isHuntedHere(run) && isInSight(run)) {
         hasSaid = true
         steps = 0
