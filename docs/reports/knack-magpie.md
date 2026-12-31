@@ -109,18 +109,12 @@ All of it is told by "knack" events, and has only plain sounds. What each should
 - `src/draw/foes/figure.ts` and each foe: `trick` names the parts that are gone when it is robbed. **A new foe needs a `trick` there and a
   line in `POCKETS`** in `src/sim/trinkets/index.ts`. Without them it has brass, or a bell if it is a boss.
 - `test/bot/`: the bot steals and throws, in `magpie.ts`. `test/tester/watch.ts` knows of the stamp's gold.
-- `src/sim/loot.ts`: gold that falls out of a door in the floor hops back up. It was lost before, in `main` too.
+- `src/sim/loot.ts`: gold that falls out of a door in the floor comes to the hero. It was lost before, in `main` too.
 - `test/sim/finds/`: the hero there is the foxglove now. A stunned foe can't hurt the bellguard, and those foes are stunned.
 
 ## Joined with the other knacks
 
-`claude/knack-miller`, up to 353b91b, is merged into this branch, so **all five knacks are here**, with the finds, the sparks and the
-weapons of `main`. Their frame is kept: my layer `under` is their `far`, and all tests pass, the duo's with each hero too.
-
-- `src/draw/glass/rings.ts` stays, as three knacks use it. `main` had dropped it for its sparks. The knacks could move to those.
-- `test/sim/knack.test.ts` puts its probe in the place of the bellguard's knack, as test files share a process now.
-- Whoever stops Huffkin in the middle of what he does together with Dame Treble can leave her waiting. `interrupt` in
-  `src/sim/trinkets/startle.ts` stops both. The bellguard's stun sets only the mood of the one; I didn't try whether that goes wrong.
+This branch is part of `claude/knack-miller` now, where all five knacks are. What came of it is in `knack-miller.md`.
 
 ## Tests
 

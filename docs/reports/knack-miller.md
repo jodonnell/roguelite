@@ -39,7 +39,8 @@ is ground by how hard he hits, so the woodpecker doesn't fill the sack in a seco
 
 ## Together with the other knacks
 
-This branch joins the knacks of the bellguard, the foxglove and the grandmother with this one. The magpie's isn't finished.
+**All five knacks are here**, on top of `main` with its large rooms, slopes, furniture, upgrades, options and the Eiderdowager.
+`joined.jpg` shows four of them against her.
 
 - **One way for blows:** `hitIn` and `hurtFoe` are told what struck: swing, plunge, slam, throw, shot or knack. Where `hurtFoe` is told nothing,
   it is the knack's own doing, and no knack answers to that. `ownStats(run)` is how strong a hero is without what it has found.
@@ -53,9 +54,32 @@ This branch joins the knacks of the bellguard, the foxglove and the grandmother 
   than once to each hit of flour, yarn, fireflies and the bell, and it comes to an end. With yarn they pay best: all three gave the grandmother nearly
   three times the harm in a rough trial, as each foe on the thread counts. The purse then eats its 2 gold for every one of them, too.
 - **The sparks:** all knacks draw with `src/draw/sparks/`. `glass/rings.ts` is gone. Their harm shows in the same numbers.
+- **Slopes and large rooms:** what is thrown lands on slopes, hangs in them or bursts there, and flour, thread and the magpie's fire
+  lie along them (`slopes.test.ts`).
+- **Furniture:** every blow of a knack strikes it, and a hero who lands on it hems, tolls and thumps as on the floor. What is _thrown_
+  still falls through furniture to the floor beneath.
+- **The Eiderdowager:** a hero of each kind who only mashes, but can't be hurt, brings her down. Flour marks the way of her attacks, the bell
+  turns her quills, the yarn takes the hero to her, as she is too heavy to be moved, and the magpie takes her cap (`eiderdowager.test.ts`).
+- The magpie's report left open whether the bell can leave Dame Treble waiting for Huffkin. It can't: `duo.test.ts` tries it.
 - A coin that fell through a door in the floor was lost. Now it comes to the hero (`loot.ts`). It has nothing to do with knacks, but
   a test found it here.
 - The coach at the top tells the key of each knack once: `knack` in the hero's file.
+
+## Upgrades that belong to one hero
+
+`test/sim/knacks/upgrades.test.ts` plays each of them with the knack of its hero.
+
+| Upgrade         | Together with the knack                                                                                                                                               |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Helm            | A blow caught in the bell in time makes the helm answer too, at half strength. It spends no tolls. Ducked too early, it stays silent; really hurt, it answers in full |
+| Second helpings | The swarm flies on from its last flower to the nearest foes, one more for each level, each once. A foe that is alone is stung once more                               |
+| Long look       | The harder thrust goes along the thread to all that are sewn to it                                                                                                    |
+| Pocket          | A theft ends behind the foe, and that is where the pocket is open: steal, then stab                                                                                   |
+| Sourdough spine | Turning the stone counts as a swing: no hit stops it, it costs no speed of the stone, and it hurts less                                                               |
+
+- What an upgrade strikes by itself, the helm and the bramble garters, is a "find" to the knacks: none answers to it, so nothing goes in circles.
+- The half strength of the helm is my choice. In full, ducking would have been better than any sword.
+- Flames of the careless match set off flour.
 
 ## Balance
 
@@ -78,6 +102,7 @@ back and took from the booms and the stone instead.
 
 ## What is weak
 
+- Balance wasn't measured again with all five knacks, the upgrades and the new boss together. The magpie's report has numbers for her.
 - Nobody has played it with their hands yet, only scripts and the bot. How the haul feels is a guess.
 - In a big chain of booms it is hard to see foes for a third of a second.
 - The marks of what comes suppose that he stays where he is, so they move along with him. What a foe does by chance is a guess too.
@@ -86,6 +111,7 @@ back and took from the booms and the stone instead.
 
 ## For you to judge
 
+- Is the helm in the bell too good, or not worth noticing?
 - Should his own blow go down from 20? The bot says that he is ahead of the others with it.
 - Is the ring long enough to let go in time, and not too long for whoever wants the stone?
 - Is the boom jump too good for getting around? It gets him about five cells up.
@@ -112,9 +138,13 @@ All have the plain sound now, as "knack" events of "miller":
 - `stepFoes.ts`, `stepShots.ts`: flour slows what is in it. `foes/foe.ts`: a foe may have a `lag`.
 - `loot.ts`: a cake no longer starts inside a low ceiling. The soak test of `main` found that with a bellguard, once this was merged.
 - `hero.ts`, `strike.ts`, `hits.ts`: `refresh`, `awayFrom` and `hitProp` are exported. `hitIn` and `hurtFoe` are told what kind of blow it is,
-  as the knacks and the found weapons each had a version of them. The magpie has to merge the same places.
+  as the knacks and the found weapons each had a version of them.
 - `src/draw/hero.ts`, `view.ts`, `heroes/knacks/look.ts`: a knack may show something behind the foes (`far`).
 - New files: `src/sim/flour.ts`, `stone.ts`, `foresee.ts` and `src/draw/flour/`. `foresee(run, foe)` is of use for others too.
-- The branch holds all of `claude/knack-bellguard`, `claude/knack-foxglove` and `claude/knack-grandmother`: only this one has to be merged.
+- The branch holds all of `claude/knack-bellguard`, `claude/knack-foxglove`, `claude/knack-grandmother` and `claude/knack-magpie`: only
+  this one has to be merged. `test/sim/weapons/own.test.ts` is the same as in `main`.
+- `run.ts`, `stepFurniture.ts`: the knack is told when the hero comes down on furniture. `grid.ts`: `slantAt`. `tricks.ts`: `ringBack`.
+- `test/bot/`: a copy of a run to think ahead in has its own `struck` list for each shot of the hero.
+- `test/tester/watch.ts`: it took a foe that fell while the hero left the room for gold out of nothing.
 - One commit has a wrong name: `bcbd749`, "Let loot fly out of the middle of a jar", is also a merge of `main`. An abort of that merge
   had failed. All checks passed on it.
