@@ -7,6 +7,7 @@ import { letterGoose } from "./letterGoose"
 import type { FurnitureKind } from "./piece"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
+import { suds } from "./suds"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { whaleTail } from "./whaleTail"
@@ -22,6 +23,7 @@ export const furniture = {
   readingPile,
   sand,
   stuckDrawer,
+  suds,
   turnpole,
   twinBells,
   whaleTail,

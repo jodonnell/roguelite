@@ -8,6 +8,7 @@ import { jelly } from "./jelly"
 import { letterGoose } from "./letterGoose"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
+import { suds } from "./suds"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { whaleTail } from "./whaleTail"
@@ -23,6 +24,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   readingPile,
   sand,
   stuckDrawer,
+  suds,
   turnpole,
   twinBells,
   whaleTail,
