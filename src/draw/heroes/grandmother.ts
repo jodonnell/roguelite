@@ -1,3 +1,4 @@
+import type { PointData } from "pixi.js"
 import { mix } from "../between"
 import type { Shape } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
@@ -7,13 +8,14 @@ import { YARN } from "./knacks/yarn/glass"
 import {
   aim,
   type Change,
+  type Clock,
   fallenWith,
   hold,
   holdBoth,
   type Moves,
   once,
 } from "./moves"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, overshoot, swingOver } from "../pose"
 import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
 import type { Run } from "@/src/sim/state"
 
@@ -135,16 +137,85 @@ const flying = (turn: number): Change => ({
 })
 const THROW_STEPS = 7
 
+/** She leans back out of a blow, with her point still on whoever it came from. */
+const steppingBack: Change = {
+  lean: -0.3,
+  tall: 0.94,
+  bodyX: -14,
+  bodyY: 5,
+  ...hold(70, -84, 0.02),
+  farHandX: -62,
+  farHandY: -112,
+  nearLegX: 40,
+  nearLegY: -10,
+  nearLegTurn: -0.7,
+  farLegX: -36,
+  farLegTurn: 0.5,
+}
+/** Level, at whoever is before her: so far she gets. */
+const onGuard = (breath: number): Change => ({
+  tall: 0.97,
+  ...hold(58, -76 + breath, -0.03),
+  farHandX: -50,
+  farHandY: -100,
+})
+/** By her arms from the thread, which goes up this way. */
+const hanging = (turn: number, sway: number): Change => ({
+  lean: turn,
+  tall: 1.1,
+  ...hold(-30, -64, 2.5),
+  nearHandX: 16,
+  nearHandY: -144,
+  farHandX: 24,
+  farHandY: -126,
+  helmTurn: -turn * 0.6,
+  nearLegX: 12,
+  nearLegY: -8,
+  nearLegTurn: sway - 0.25,
+  farLegX: -8,
+  farLegTurn: sway + 0.3,
+})
+const SLAM_STEPS = 14
+
+/** What her fencing has her do now, with nobody on her hands. */
+const fence = (
+  { hero, stats, weapon }: Run,
+  { time, stride, sinceSlam }: Clock,
+) => {
+  if (hero.move === "dash" && hero.dashWay === -hero.facing)
+    return aim("stepping back", 3, easeOut, steppingBack)
+  const isBusy = hero.move !== "free" || hero.conjuring > 0
+  const isReady = hero.isGrounded && hero.guard !== 0 && sinceSlam > SLAM_STEPS
+  if (weapon || isBusy || !isReady || stats.ownAttack !== "grandmother")
+    return null
+  if (Math.abs(hero.vx) > 1)
+    return aim("walking on guard", 9, swingOver, running(stride), onGuard(0))
+  const breath = Math.sin(time * 0.08) * 1.5
+  return aim("on guard", 8, swingOver, wide, onGuard(breath))
+}
+
+/** How far she leans as she hangs, so that her arms are along the thread. */
+export const leanOnThread = ({ hero }: Run, { x, y }: PointData) => {
+  const over = hero.y - hero.height / 2 - y
+  const turn = Math.atan2((x - hero.x) * hero.facing, Math.max(1, over))
+  return Math.max(-1.2, Math.min(1.2, turn))
+}
+
 /** What her yarn has her do now. */
-const knack = ({ hero }: Run) => {
+const knack = (run: Run, clock: Clock) => {
+  const { hero } = run
   if (hero.knack?.of !== "grandmother") return null
   const { needle, pull } = hero.knack
+  if (hero.move === "knack" && pull?.kind === "swing") {
+    const sway = Math.max(-0.7, Math.min(0.7, hero.vx * hero.facing * 0.03))
+    return aim("hanging", 5, easeOut, hanging(leanOnThread(run, pull), sway))
+  }
   if (hero.move === "knack") {
     // Steeply up she nearly stands, and level she lies in the air.
     const steep = Math.atan2(-hero.vy, Math.abs(hero.vx))
     return aim("flying", 5, easeOut, flying(-steep * 0.7))
   }
-  if (hero.move !== "free") return null
+  if (hero.move !== "free") return fence(run, clock)
   if (pull) {
     return pull.steps <= TIGHT_STEPS
       ? aim("heaving", 5, easeOut, heaving)
@@ -154,7 +225,7 @@ const knack = ({ hero }: Run) => {
     const up = Math.max(0, -needle.vy / Math.hypot(needle.vx, needle.vy))
     return aim("thrown", 3, overshoot, thrown(up))
   }
-  return null
+  return fence(run, clock)
 }
 
 const moves: Partial<Moves> = {

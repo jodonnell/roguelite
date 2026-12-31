@@ -15,6 +15,7 @@ import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { createPart } from "../../glass/part"
 import { INK } from "../../look"
+import { leanOnThread } from "../grandmother"
 import type { KnackLook, KnackView } from "./look"
 import type { Sparks } from "../../sparks/sparks"
 import { ball, needleGlass, YARN, YARN_LIGHT } from "./yarn/glass"
@@ -39,6 +40,8 @@ const HANDS = {
   hauling: { x: -12, y: 76 },
   flying: { x: 46, y: 104 },
 }
+/** How high she gets with both arms up. */
+const ARMS_UP = 142
 /** Her ball of yarn hangs behind her. */
 const BAG = { x: -40, y: 34 }
 const BALL_SCALE = 0.74
@@ -58,6 +61,13 @@ const LUNGE_HEIGHTS = [47, 84, 30]
 
 const yarnOf = ({ hero }: Run): Yarn | null =>
   hero.knack?.of === "grandmother" ? hero.knack : null
+
+/** Over her head, where her arms are as she hangs. */
+const hangingHand = (run: Run, { pull }: Yarn): PointData | null => {
+  if (run.hero.move !== "knack" || pull?.kind !== "swing") return null
+  const lean = leanOnThread(run, pull)
+  return { x: Math.sin(lean) * ARMS_UP, y: Math.cos(lean) * ARMS_UP }
+}
 
 /** A thread that hangs down onto a floor or a platform lies on it. */
 const layDown = (run: Run, points: PointData[]) => {
@@ -233,6 +243,31 @@ const createView = (sparks: Sparks): KnackView => {
           size: 26,
         })
         break
+      case "tip":
+        sparks.glint(event, 2)
+        sparks.crack(event, { reach: 74, colors: GOLD, count: 6 })
+        sparks.ring(event, 74, GOLD)
+        break
+      case "hang":
+        sparks.ring(event, 64, YARN_LIGHT)
+        sparks.glow(event, 90, YARN)
+        for (const hang of [inHand, ...hangs]) hang.shake = 0.6
+        break
+      case "evade": {
+        // The blow goes through where she just was.
+        const { facing } = hero
+        const at = { x: event.x + facing * 46, y: event.y }
+        sparks.ring(at, 88, STEEL)
+        sparks.burst(at, {
+          count: 7,
+          colors: STEEL,
+          vx: -facing * 9,
+          speed: 4,
+          size: 20,
+          life: 16,
+        })
+        break
+      }
       case "riposte": {
         const { x, y } = event
         sparks.crack(event, { reach: 100, colors: GOLD })
@@ -296,7 +331,7 @@ const createView = (sparks: Sparks): KnackView => {
     if (yarn.pull?.kind !== "fly") flownFrom = null
     else flownFrom ??= { x: hero.x, y: hero.y - hero.height / 2 }
     lit = mix(lit, isTight ? 1 : 0, 0.3)
-    const to = HANDS[holdOf(run, yarn)]
+    const to = hangingHand(run, yarn) ?? HANDS[holdOf(run, yarn)]
     hand = { x: mix(hand.x, to.x, 0.4), y: mix(hand.y, to.y, 0.4) }
     const left = yarn.balls / MOST_BALLS
     bagSize = mix(bagSize, 0.5 + left * 0.5, 0.2)
