@@ -17,7 +17,7 @@ describe("the rooms together", () => {
   const plansOf = (kind: Kind) =>
     templates
       .filter(([, template]) => template.kind === kind)
-      .map(([, template]) => readPicture(template.picture))
+      .map(([, template]) => readPicture(template))
   const fits = (kind: Kind, sides: Side[]) =>
     plansOf(kind).some(({ doors }) =>
       sides.every((side) => doors.some((door) => door.side === side)),
@@ -161,5 +161,48 @@ L.oR
     expect(gridWith(plan, plan.doors)[5][SCREEN_COLUMNS]).toBe("empty")
     expect(gridWith(plan, plan.doors)[6][SCREEN_COLUMNS]).toBe("solid")
     expect(gridWith(plan, [])[5][SCREEN_COLUMNS]).toBe("solid")
+  })
+})
+
+describe("what a picture says for the drawing", () => {
+  const plan = readPicture({
+    picture: `
+########
+#.O....#
+#...OO.#
+#.==...#
+#......#
+#==-~==#
+########
+`,
+    ledges: { "=": "shelf" },
+    greats: { O: "clock" },
+  })
+
+  it("has ledges with a word of their own, which hold like a platform", () => {
+    expect(plan.grid[3].slice(1, 5)).toEqual([
+      "empty",
+      "platform",
+      "platform",
+      "empty",
+    ])
+    const shelf = (column: number, row: number) => ({
+      word: "shelf",
+      column,
+      row,
+      length: 2,
+    })
+    expect(plan.ledges).toEqual([shelf(2, 3), shelf(1, 5), shelf(5, 5)])
+  })
+
+  it("has great things as large as all of their marks, in nobody's way", () => {
+    expect(plan.greats).toEqual([
+      {
+        word: "clock",
+        box: { left: 2 * CELL, right: 6 * CELL, top: CELL, bottom: 3 * CELL },
+      },
+    ])
+    expect(plan.grid[1]).not.toContain("platform")
+    expect(plan.marks).toEqual([])
   })
 })

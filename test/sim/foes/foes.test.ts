@@ -111,8 +111,8 @@ describe("the marks in the rooms", () => {
   })
 
   it.each(Object.entries(rooms))("are all known in %s", (_, room) => {
-    const { picture, furniture = {} }: RoomTemplate = room
-    for (const { mark } of readPicture(picture).marks) {
+    const { furniture = {} }: RoomTemplate = room
+    for (const { mark } of readPicture(room).marks) {
       expect([...known, ...Object.keys(furniture)]).toContain(mark)
     }
   })
