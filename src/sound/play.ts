@@ -5,6 +5,8 @@ import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { pitchOf, rising } from "./scale"
+import { voiceOfWeapon } from "./weapons"
+import { MOMENTS } from "./weapons/moments"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
 
 type Of<Type extends Cue["type"]> = Extract<Cue, { type: Type }>
@@ -120,7 +122,12 @@ const SOUNDS: {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })
   },
-  swing(synth, { heft, windupSeconds, cuts }) {
+  swing(synth, { heft, windupSeconds, cuts, weapon }) {
+    const found = voiceOfWeapon(weapon)
+    if (found) {
+      found.swing(synth, { windupSeconds })
+      return
+    }
     // The rush of air is loudest just when it can hit.
     const from = 2200 - heft * 1600
     // It goes to and fro: one falls, and another rises a little.
@@ -201,13 +208,18 @@ const SOUNDS: {
     noise(synth, { from: vary(2300, 0.1), to: 1300, ...fizz })
   },
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
-  foeHit(synth, { foe, damage }) {
+  foeHit(synth, { foe, damage, weapon, streak }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     const length = vary(0.12 + 0.05 * hard, 0.12)
     // The low body of it is felt, while the bright parts would tire.
     thump(synth, vary(105 / hard, 0.12), vary(0.37, 0.1) * hard, length, 0.12)
     voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
-    tinkle(synth, 1 + Math.round(Math.random()), 0.04)
+    const found = voiceOfWeapon(weapon)
+    found?.hit(softer(synth, vary(0.4, LOUD_VARIES)), { streak })
+    // Many small pecks are not to break as much glass as one great blow.
+    if (Math.random() < hard) {
+      tinkle(synth, 1 + Math.round(Math.random()), 0.04)
+    }
   },
   ring(synth, { hasWarded }) {
     if (!hasWarded) {
@@ -425,7 +437,7 @@ const SOUNDS: {
 
 /** Makes the sound of a cue. One that has no sound yet is silent. */
 export const playCue = (synth: Synth, cue: Cue) => {
-  const play = SOUNDS[cue.type] as
+  const play = { ...SOUNDS, ...MOMENTS }[cue.type] as
     ((synth: Synth, cue: Cue) => void) | undefined
   const often = OFTEN[cue.type]
   play?.(often ? softer(synth, vary(often, LOUD_VARIES)) : synth, cue)
