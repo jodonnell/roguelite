@@ -9,7 +9,7 @@ export const miller: HeroKind = {
     health: 130,
     speed: 7.8,
     weight: 1.8,
-    damage: 20,
+    damage: 17,
     push: 1.7,
     plunge: 1.4,
     bounce: 16,
