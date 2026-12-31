@@ -1,5 +1,6 @@
 import { candleEnd } from "./candleEnd"
 import { paperDart } from "./paperDart"
+import { somebodysBathtub } from "./somebodysBathtub"
 import type { Spell } from "./spell"
 import { springCabbage } from "./springCabbage"
 import { stillLife } from "./stillLife"
@@ -9,6 +10,7 @@ import { takeItBack } from "./takeItBack"
 export const spells = {
   candleEnd,
   paperDart,
+  somebodysBathtub,
   springCabbage,
   stillLife,
   takeItBack,

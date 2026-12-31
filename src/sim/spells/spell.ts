@@ -1,5 +1,6 @@
-import { type Body, createBody, type Direction } from "@/src/sim/body"
+import { type Body, type Box, createBody, type Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import type { SpellName } from "./index"
@@ -131,6 +132,21 @@ export const foeById = (run: Run, id: number | null): Foe | undefined =>
 /** Which way something is thrown from here. */
 export const awayFrom = (x: number, other: number): Direction =>
   other < x ? -1 : 1
+
+/** Whether nothing solid is in a box. */
+export const isFree = (grid: Grid, { left, right, top, bottom }: Box) => {
+  const last = (to: number) => Math.ceil(to / CELL) - 1
+  for (let row = Math.floor(top / CELL); row <= last(bottom); row += 1) {
+    for (
+      let column = Math.floor(left / CELL);
+      column <= last(right);
+      column += 1
+    ) {
+      if (cellAt(grid, column, row) === "solid") return false
+    }
+  }
+  return true
+}
 
 /** Where the arrows point, or ahead: 0 is right, and it turns by way of down. */
 export const aimOf = ({ hero: { held, facing } }: Run): number => {
