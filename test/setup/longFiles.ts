@@ -20,10 +20,10 @@ const LONG_FILES: Readonly<Record<string, number>> = {
   "test/sim/rooms/rooms2.test.ts": 8,
   "test/sim/rooms/rooms3.test.ts": 9,
   "test/sim/rooms/rooms4.test.ts": 11,
-  "test/sim/rooms/unhurt1.test.ts": 16,
-  "test/sim/rooms/unhurt2.test.ts": 15,
-  "test/sim/rooms/unhurt3.test.ts": 11,
-  "test/sim/rooms/unhurt4.test.ts": 12,
+  "test/sim/rooms/unhurt1.test.ts": 13,
+  "test/sim/rooms/unhurt2.test.ts": 14,
+  "test/sim/rooms/unhurt3.test.ts": 14,
+  "test/sim/rooms/unhurt4.test.ts": 11,
   "test/draw/glass/room.test.ts": 8,
   "test/tester/everyDoor1.test.ts": 9,
   "test/tester/everyDoor2.test.ts": 11,
@@ -40,7 +40,7 @@ const FULL_FILES: Readonly<Record<string, number>> = {
   "test/draw/reach.test.ts": 10,
   "test/sim/everySlant.test.ts": 9,
   "test/sim/finds/absurd.test.ts": 9,
-  "test/sim/hidden/leave.test.ts": 14,
+  "test/sim/hidden/leave.test.ts": 5,
   "test/sim/secrets/lay.test.ts": 4,
 }
 
