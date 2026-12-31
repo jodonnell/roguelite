@@ -34,5 +34,6 @@ export const createRoom = (
     }),
     loot: [],
     siege: null,
+    stands: [],
   }
 }

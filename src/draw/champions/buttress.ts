@@ -68,6 +68,6 @@ export const buttress = dress("buttress", {
   poses: {
     rest: { pose: { crown: { turn: 0.25, x: 5 } } },
   },
-  fits: 0.96,
+  fits: 0.94,
   splinters: [GREEN, STONE, "#fff0c4", GOLD, "#8f78c0"],
 })

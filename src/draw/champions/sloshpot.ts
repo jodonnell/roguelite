@@ -73,6 +73,6 @@ export const sloshpot = dress("sloshpot", {
       },
     },
   },
-  fits: 0.9,
+  fits: 0.84,
   splinters: [GREEN, "#8a4ff0", GOLD, COLLAR, "#fff0d0"],
 })

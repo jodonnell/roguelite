@@ -1,9 +1,11 @@
-import { Container, Graphics } from "pixi.js"
+import { Container } from "pixi.js"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
-import { disc } from "./foes/pieces"
+import { disc, NO_LEAD } from "./foes/pieces"
+import { flungBell } from "./foes/tollcrab"
 import { strips } from "./glass/cuts"
+import { preloadHalos } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { championShots, championShotGlass } from "./shots/champions"
@@ -20,6 +22,8 @@ type ShotsView = Readonly<{
   view: Container
   draw: (run: Run, alpha: number) => void
 }>
+
+const SOUP_GLOW = "#ffd45a"
 
 /** Ink that flies to the right, with a tail behind it. */
 const blot: Glass = [
@@ -102,6 +106,44 @@ const wing: Glass = [
   },
 ]
 
+/** A dollop, with a pea and a piece of carrot in it. */
+const soup: Glass = [
+  {
+    points: [
+      -62, 4, -34, -14, -14, -26, 12, -30, 32, -14, 34, 8, 18, 26, -8, 28, -30,
+      16,
+    ],
+    colors: ["#ff8a2a", "#ffa53c", "#ff7420"],
+    light: 1.4,
+    cut: strips(0.6, 24),
+  },
+  disc(11, -8, 8, 8, "#9be04a", { light: 1.5, outer: 3 }),
+  disc(-9, 9, 8, 7, "#ffe27a", { light: 1.6, outer: 3 }),
+]
+
+const KNELL_REACH = 150
+/** A ring of sound. It is light, and so it has no lead. */
+const knell: Glass = Array.from({ length: 10 }, (_, i) => {
+  const at = (turn: number, reach: number) => {
+    const way = ((i + turn) / 10) * Math.PI * 2
+    return [Math.cos(way) * reach, Math.sin(way) * reach]
+  }
+  const [inner, outer] = [KNELL_REACH - 17, KNELL_REACH]
+  return {
+    points: [
+      ...at(0.06, outer),
+      ...at(0.5, outer + 6),
+      ...at(0.94, outer),
+      ...at(0.94, inner),
+      ...at(0.5, inner + 4),
+      ...at(0.06, inner),
+    ],
+    colors: [i % 2 ? "#fff2b8" : "#ffd45a"],
+    light: 1.7,
+    outer: NO_LEAD,
+  }
+})
+
 const FLAMES = [
   { x: -22, tall: 0.62 },
   { x: 24, tall: 0.58 },
@@ -110,11 +152,44 @@ const FLAMES = [
 /** It goes out over so many steps, so that it is seen when that will be. */
 const DYING_STEPS = 50
 
-/** So many steps the rings of a knell take to get as far as they hurt. */
-const KNELL_STEPS = 8
+/** The bell is smaller when it is flung, to be where it hits. */
+const BELL_SCALE = 0.42
+const BRIM = 170 * BELL_SCALE
+/** A ring of sound is as far as it goes after so many steps. */
+const RINGING_STEPS = 7
 
 const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
   ...championShots,
+  bell() {
+    const inner = withHalo(flungBell, DANGER)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        // It skids along on its brim, leans back while it is fast, and rattles.
+        const lean = -shot.vx * 0.012 + Math.sin(age * 0.45) * 0.06
+        inner.rotation = lean
+        // One end of its brim is on the floor.
+        inner.y = shot.height / 2 - Math.abs(Math.sin(lean)) * BRIM - 4
+        inner.scale.set(BELL_SCALE)
+      },
+    }
+  },
+  knell() {
+    const waves = [0, 1, 2].map(() => withHalo(knell, DANGER))
+    const view = new Container({ children: waves })
+    return {
+      view,
+      draw(shot, age) {
+        waves.forEach((one, i) => {
+          const part = Math.max(0, Math.min(1, (age - i * 4) / RINGING_STEPS))
+          one.scale.set((shot.height / 2 / KNELL_REACH) * (1 - (1 - part) ** 2))
+          one.rotation = i * 0.3 + age * 0.02
+          one.alpha = part && 1 - Math.max(0, age / (shot.lasts ?? 18) - 0.6)
+        })
+      },
+    }
+  },
   blot() {
     const view = withHalo(blot, DANGER)
     return {
@@ -123,33 +198,6 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
         turnAhead(view, shot)
         const wobble = Math.sin(age * 0.6) * 0.1
         view.scale.set(SCALE * (1 + wobble), SCALE * (1 - wobble))
-      },
-    }
-  },
-  // A great chip will do until the bell has a picture of its own.
-  bell() {
-    const view = withHalo(chip, DANGER)
-    return {
-      view,
-      draw(shot, age) {
-        view.rotation = age * 0.2 * Math.sign(shot.vx || 1)
-        view.scale.set(SCALE * 2.6)
-      },
-    }
-  },
-  /** Rings of sound that go out from a bell. */
-  knell() {
-    const view = new Graphics()
-    return {
-      view,
-      draw(shot, age) {
-        view.clear()
-        for (const late of [0, 5, 10]) {
-          const part = Math.max(0, Math.min(1, (age - late) / KNELL_STEPS))
-          view
-            .circle(0, 0, (shot.height / 2) * part)
-            .stroke({ color: "#ffe08a", width: 9, alpha: 0.8 * part })
-        }
       },
     }
   },
@@ -206,6 +254,17 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
+  soup() {
+    const view = withHalo(soup, SOUP_GLOW)
+    return {
+      view,
+      draw(shot, age) {
+        turnAhead(view, shot)
+        const wobble = Math.sin(age * 0.7) * 0.12
+        view.scale.set(SCALE * (1 + wobble), SCALE * (1 - wobble))
+      },
+    }
+  },
   firefly() {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
@@ -228,8 +287,20 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([blot, chip, wave, pool, flame, firefly, wing])
-  preloadGlass(championShotGlass)
+  preloadGlass([
+    flungBell,
+    knell,
+    blot,
+    chip,
+    wave,
+    pool,
+    flame,
+    firefly,
+    wing,
+    soup,
+    ...championShotGlass,
+  ])
+  preloadHalos([flungBell, knell, blot, chip, wave, flame, firefly, soup])
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 

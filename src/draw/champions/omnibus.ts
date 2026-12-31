@@ -56,6 +56,6 @@ export const omnibus = dress("omnibus", {
     },
     rest: { pose: { laurels: { turn: 0.22, y: 8 } } },
   },
-  fits: 0.93,
+  fits: 0.91,
   splinters: [PINE, WINE, NAVY, "#fff0c4", GOLD],
 })

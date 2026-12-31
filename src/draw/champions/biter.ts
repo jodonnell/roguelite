@@ -38,6 +38,6 @@ export const biter = dress("biter", {
     strike: { pose: { mustache: { turn: 0.3 } } },
     rest: { pose: { crown: { turn: 0.35, x: 6 }, mustache: { turn: 0.5 } } },
   },
-  fits: 0.91,
+  fits: 0.88,
   splinters: [BLUE, "#fff0c4", DEEP, GOLD, "#ffffff"],
 })

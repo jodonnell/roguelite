@@ -3,9 +3,8 @@ import { foeGlasses } from "@/src/draw/foes/index"
 import { createFoeFigure } from "@/src/draw/foes/figure"
 import { crown } from "@/src/sim/champions/crown"
 import { foes } from "@/src/sim/foes"
-import type { Foe, Mood } from "@/src/sim/foes/foe"
-import { createFoe, kindOf } from "@/src/sim/stepFoes"
-import type { Run } from "@/src/sim/state"
+import type { Foe } from "@/src/sim/foes/foe"
+import { boxesOf, createFoe, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { play, runIn } from "@/test/sim/play"
 
 const HALL = `
@@ -57,8 +56,8 @@ const all = [
 const watch = (
   { kind, isChampion }: Readonly<{ kind: Foe["kind"]; isChampion: boolean }>,
   heroAt: Readonly<{ x: number; y: number }>,
-  look: (foe: Foe, reach: Reach, bottom: number, run: Run) => void,
-  purse = 0,
+  look: (foe: Foe, reach: Reach, bottom: number, short: number) => void,
+  { purse = 0, health = 1 } = {},
 ) => {
   const run = runIn(HALL)
   const room = run.rooms[run.at]
@@ -66,6 +65,8 @@ const watch = (
   const plain = createFoe(kind, 1, 900, y)
   const foe = isChampion ? crown(plain) : plain
   foe.purse = purse
+  // The boss does other things when it is hurt.
+  foe.health *= health
   room.foes = [foe]
   const figure = createFoeFigure(
     (isChampion && championGlasses[kind]) || foeGlasses[kind],
@@ -77,19 +78,24 @@ const watch = (
     figure.step(foe, run.freeze > 0)
     figure.draw(foe, 1)
     const { left, right, top, bottom } = figure.edges(false)
-    const half = foe.width / 2
-    const [toLeft, toRight] = [foe.x - half - left, right - foe.x - half]
+    const boxes = boxesOf(foe)
+    const toLeft = Math.min(...boxes.map((box) => box.left)) - left
+    const toRight = right - Math.max(...boxes.map((box) => box.right))
     const isRight = foe.facing > 0
+    const front = isRight ? right : -left
+    const hurtsTo = Math.max(
+      ...harmsOf(foe).map((box) => (isRight ? box.right : -box.left)),
+    )
     look(
       foe,
       {
         ahead: isRight ? toRight : toLeft,
         behind: isRight ? toLeft : toRight,
-        above: foe.y - foe.height - top,
+        above: Math.min(...boxes.map((box) => box.top)) - top,
         below: bottom - foe.y,
       },
       bottom,
-      run,
+      hurtsTo - front,
     )
   }
 }
@@ -106,28 +112,32 @@ describe.each(all)("what is drawn of a $name", (which) => {
   const strikes: Record<string, number> = {}
   let deepest = 0
 
-  const measure = (purse: number) =>
+  const measure = (how: { purse?: number; health?: number }) =>
     PLACES.forEach((place) =>
       watch(
         which,
         place,
-        ({ mood, attack }, reach, bottom) => {
+        ({ mood, attack }, reach, bottom, short) => {
           for (const [side, far] of Object.entries(reach)) {
             const key = `${mood} ${attack}: ${side}`
             farthest[key] = Math.max(farthest[key] ?? 0, Math.round(far))
           }
           deepest = Math.max(deepest, bottom - FLOOR)
-          const isStriking: Mood = "strike"
-          if (mood !== isStriking) return
-          strikes[attack] = Math.min(strikes[attack] ?? 999, -reach.ahead)
+          if (mood !== "strike") return
+          strikes[attack] = Math.min(strikes[attack] ?? 999, short)
         },
-        purse,
+        how,
       ),
     )
 
   beforeAll(() => {
-    measure(0)
-    if (kindOf(which.kind).steals) measure(30)
+    const { kind } = which
+    measure({})
+    if (kindOf(kind).steals) measure({ purse: 30 })
+    if (kindOf(kind).isBoss) {
+      measure({ health: 0.6 })
+      measure({ health: 0.3 })
+    }
   })
 
   it("is where it can be hit, and not far around that", () => {

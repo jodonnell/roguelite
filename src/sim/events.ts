@@ -34,9 +34,22 @@ export type GameEvent = Readonly<
           /** More foes are about to come, and each of them has come. */
           | "waveComes"
           | "arrived"
+          /** A blow that is held back is as strong now as it gets. */
+          | "charged"
+          /** And now it comes down, and rings. */
+          | "toll"
+          /** What was thrown is in the hand again. */
+          | "catch"
+          /** The ladle is full. */
+          | "scoop"
+          /** A weapon is there to be taken, or was taken. */
+          | "found"
+          | "take"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
+    /** Soup flies out of the ladle. */
+    | { type: "serve"; direction: Direction }
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }
     /** The hero has hit a shot back to where it came from. */

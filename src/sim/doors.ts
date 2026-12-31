@@ -57,6 +57,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   }
   run.shots = []
   run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
+  run.hero.thrown = null
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.
   colorRoom(run.rooms[room])

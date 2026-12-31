@@ -24,16 +24,27 @@ import { stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
+import { stepThrown } from "./thrown"
+import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import type { Levels } from "./upgrades"
+import { type WeaponName, weapons } from "./weapons"
 
 type RunOptions = Readonly<{
   random: number
   heir: Heir
+  levels?: Levels
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
   color: number
 }>
 
-export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
+export const startRun = ({
+  random,
+  heir,
+  levels = {},
+  stats,
+  color,
+}: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
   const plans = castle.rooms.map(({ template }) =>
@@ -60,12 +71,15 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     random: keeper.random,
     step: 0,
     heir,
+    levels,
     stats,
     castle,
     rooms: built,
     at: castle.start,
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
+    weapon: null,
+    unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
     pairRest: 0,
     gold: 0,
@@ -74,6 +88,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     endingSteps: 0,
     events: [],
   }
+  placeWeapons(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -90,18 +105,22 @@ export const stepRun = (run: Run, input: Input) => {
     run.freeze -= 1
     readInput(hero, held)
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    if (hero.thrown) holdStill(hero.thrown)
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
+  takeWeapon(run)
   castSpell(run)
   strike(run)
+  stepThrown(run)
   stepLeaves(run)
   stepPairs(run)
   stepFoes(run)
   stepShots(run)
+  rewardRoom(run)
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)

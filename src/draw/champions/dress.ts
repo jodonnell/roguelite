@@ -72,6 +72,8 @@ export const dress = (
   )
   return {
     ...plain,
+    // It has more weight, and stands firmer.
+    gives: 0.6 * (plain.gives ?? 1),
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
     poses: mergePoses(plain.poses, poses),

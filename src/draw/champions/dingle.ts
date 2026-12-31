@@ -92,6 +92,6 @@ export const dingle = dress("dingle", {
       steps: 4,
     },
   },
-  fits: 0.86,
+  fits: 0.84,
   splinters: [HONEY, "#fff0c4", VIOLET, GOLD, DARK_GOLD],
 })

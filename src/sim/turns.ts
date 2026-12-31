@@ -35,7 +35,7 @@ const isAttacking = (foe: Foe) =>
   foe.mood === "windup" ||
   (foe.mood === "strike" && foe.moodSteps < STRIKES_FOR)
 
-const mayBegin = (foe: Foe, foes: readonly Foe[]): boolean => {
+export const mayBegin = (foe: Foe, foes: readonly Foe[]): boolean => {
   const others = foes.filter((other) => other !== foe && !isFree(other))
   const attacking = others.filter(
     (other) => isAttacking(other) && !isFollower(other),
@@ -59,7 +59,8 @@ export const isTooSoon = (foe: Foe, foes: readonly Foe[]) =>
       other.id !== foe.bond?.mate &&
       !isFree(other) &&
       (other.mood === "strike" || other.mood === "rest") &&
-      other.moodSteps < LANDS_APART,
+      // Two together have acted before all others in this step.
+      other.moodSteps - (other.bond ? 1 : 0) < LANDS_APART,
   )
 
 /** Lets a foe do what it wants to in this step, if that is its turn. */

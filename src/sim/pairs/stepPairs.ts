@@ -1,7 +1,7 @@
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
-import { isTooSoon } from "@/src/sim/turns"
+import { isTooSoon, mayBegin } from "@/src/sim/turns"
 import { type PairName, pairs } from "./index"
 import type { Pair } from "./pair"
 
@@ -42,6 +42,9 @@ const form = (run: Run) => {
   const { pair, lead, mate } = pick(run, teams)
   lead.bond = { pair, mate: mate.id, isLead: true, beat: 0 }
   mate.bond = { pair, mate: lead.id, isLead: false, beat: 0 }
+  // They ask for one turn, and that of the one who has waited longer.
+  lead.waited = Math.max(lead.waited, mate.waited)
+  mate.waited = 0
   for (const foe of [lead, mate]) {
     setMood(foe, "idle")
     foe.attack = pair
@@ -81,14 +84,21 @@ export const stepPairs = (run: Run) => {
   }
   const { mood, moodSteps } = lead
   const next = pair.act({ lead, mate }, run, lead.bond.beat)
-  if (mood === "windup" && lead.mood === "strike" && isTooSoon(lead, foes)) {
-    // They hold their breath, as one alone does: see `turns.ts`.
+  const isEarly =
+    lead.mood !== mood &&
+    ((lead.mood === "windup" && !mayBegin(lead, foes)) ||
+      (lead.mood === "strike" && isTooSoon(lead, foes)))
+  if (isEarly) {
+    // They wait for their turn, as one alone does: see `turns.ts`.
+    const attacks = lead.mood
     for (const foe of [lead, mate]) {
-      if (foe.mood === "strike") Object.assign(foe, { mood, moodSteps })
-      foe.moodSteps -= 1
+      if (foe.mood === attacks) foe.mood = mood
+      foe.moodSteps = moodSteps - 1
     }
+    if (attacks === "windup") lead.waited += 1
     return
   }
+  if (lead.mood !== "idle") lead.waited = 0
   if (next === "next") lead.bond.beat += 1
   if (next === "done") part(run, bound)
 }

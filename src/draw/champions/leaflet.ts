@@ -79,6 +79,6 @@ export const leaflet = dress("leaflet", {
     },
     rest: { pose: { hat: { y: 12, turn: 0.3 } } },
   },
-  fits: 0.81,
+  fits: 0.74,
   splinters: ["#fff2d0", LILAC, GOLD, VIOLET],
 })
