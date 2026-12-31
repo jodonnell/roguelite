@@ -9,6 +9,7 @@ import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createDeeperView } from "./deeper"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
@@ -132,6 +133,7 @@ export const createView = (
   const layers: readonly Layer[] = [
     { view: room.middle },
     lessons,
+    createDeeperView(),
     createExitsView(),
     laundry,
     { view: moonrise.back },

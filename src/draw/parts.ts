@@ -40,4 +40,8 @@ const LOOKS: readonly [Look, ...Look[]] = [
   },
 ]
 
+const COUNTED = ["first", "second", "third", "fourth", "fifth", "sixth"]
+/** Which part it is, in words. */
+export const ordinalOf = (part: number): string => COUNTED[part] ?? "next"
+
 export const looksOf = (part: number): Look => LOOKS[part % LOOKS.length]

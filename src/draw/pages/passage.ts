@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
 import type { Light } from "@/src/draw/glass/filter"
+import { ordinalOf } from "@/src/draw/parts"
 import { parts } from "@/src/sim/parts"
 import type { Page } from "./page"
 import { PASSAGE_WORDS, storeyOf } from "./plates/passage"
@@ -7,7 +8,6 @@ import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
 import { CREAM, fitTo, GOLD, say, SEA } from "./text"
 
-const NUMBERS = ["first", "second", "third", "fourth", "fifth", "sixth"]
 const WRAP = PASSAGE_WORDS.w - 60
 
 /** The heir is on the stairs from the one storey to the next for so many seconds. */
@@ -66,7 +66,7 @@ export const createPassagePage = (): Page => {
       )
       stand.addChild(portrait.view)
       const part = parts[to]
-      count.text = `The ${NUMBERS[to] ?? "next"} part`
+      count.text = `The ${ordinalOf(to)} part`
       name.text = part.name
       tale.text = part.tale
       fitTo(name, WRAP)

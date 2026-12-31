@@ -7,6 +7,7 @@ import { castleSeed, moodOf } from "./glass/castle"
 import { chevron } from "./glass/doors"
 import { castleLight } from "./glass/nightfall"
 import { moods } from "./moods"
+import { looksOf } from "./parts"
 import { isLocked, type OpenWay, openWays } from "./ways"
 
 /*
@@ -117,7 +118,12 @@ export const createExitsView = () => {
     for (const exit of exits) exit.view.destroy({ children: true })
     const seed = castleSeed(run)
     exits = openWays(run).map((way) =>
-      createExit(way, moods[moodOf(run, seed, way.to)].way[1]),
+      createExit(
+        way,
+        way.to === null
+          ? looksOf(run.part + 1).light[0]
+          : moods[moodOf(run, seed, way.to)].way[1],
+      ),
     )
     if (exits.length > 0) view.addChild(...exits.map((exit) => exit.view))
   }
@@ -126,7 +132,7 @@ export const createExitsView = () => {
     view,
     step(run: Run) {
       const here = run.rooms[run.at]
-      const isOpen = !isLocked(here)
+      const isOpen = !isLocked(here) && (!run.way || run.way.isOpen)
       if (here !== room || isOpen !== wasOpen) {
         const isOpened = here === room && isOpen
         room = here
