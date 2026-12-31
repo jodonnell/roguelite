@@ -65,6 +65,9 @@ export const createFoe = (
     reign: null,
     dazedSteps: 0,
     bond: null,
+    turns: 0,
+    solo: "",
+    isAlone: false,
   }
 }
 

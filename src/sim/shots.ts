@@ -10,11 +10,15 @@ export type ShotLook =
   | "drop"
   | "ember"
   | "firefly"
+  | "groan"
   | "gust"
   | "knell"
   | "note"
   | "puddle"
+  | "puff"
+  | "quaver"
   | "soup"
+  | "squeal"
   | "star"
   | "wave"
 
@@ -33,6 +37,8 @@ export type Shot = Body & {
   lasts?: number
   /** So often it still bounces off the floor. */
   bounces?: number
+  /** For so many steps it only hangs there, to be seen, and hurts nobody. */
+  waits?: number
   /** What its speed aside changes by in each step. */
   drift?: number
   /** It goes on after it has hit. */
@@ -45,6 +51,7 @@ type Launch = Readonly<
     isFriendly?: boolean
     lasts?: number
     bounces?: number
+    waits?: number
     splash?: number
     drift?: number
     goesOn?: boolean

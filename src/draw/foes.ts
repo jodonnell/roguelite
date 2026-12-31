@@ -4,6 +4,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
+import { createDuetView } from "./duet"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { foeGlasses } from "./foes/index"
 import {
@@ -60,6 +61,9 @@ const createFoeView = (foe: Foe) => {
       figure.draw(foe, alpha)
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
+      // One that is about to strike is seen before those that aren't.
+      const isDangerous = foe.mood === "windup" || foe.mood === "strike"
+      view.zIndex = isDangerous ? 1 : 0
       const { x, y } = placeOf(foe, alpha)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
@@ -108,8 +112,9 @@ export const createFoesView = (): FoesView => {
   const view = new Container()
   const pendulums = createPendulumsView()
   const pairs = createPairsView()
-  const all = new Container()
-  view.addChild(pendulums.view, pairs.view, all)
+  const duet = createDuetView()
+  const all = new Container({ sortableChildren: true })
+  view.addChild(pendulums.view, duet.view, pairs.view, all)
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
   let fallen: FoeView[] = []
@@ -169,6 +174,7 @@ export const createFoesView = (): FoesView => {
     },
     draw(run, alpha) {
       pendulums.draw(run, alpha)
+      duet.draw(run, alpha)
       pairs.draw(run, alpha)
       for (const foe of run.rooms[run.at].foes) {
         const foeView = viewOf(foe)

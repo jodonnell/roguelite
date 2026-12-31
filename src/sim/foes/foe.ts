@@ -53,6 +53,12 @@ export type Foe = Body & {
   dazedSteps: number
   /** It does something together with another: see `pairs/`. */
   bond: Bond | null
+  /** How many attacks it has begun, if it takes turns with another. */
+  turns: number
+  /** The last one that it did by itself. */
+  solo: string
+  /** The other one that it fought with has fallen, or never was there. */
+  isAlone: boolean
 }
 
 /** Something beside its body that belongs to it, such as a claw. */
@@ -80,7 +86,7 @@ export type FoeKind = Readonly<{
   isHarmless?: (foe: Foe) => boolean
   /** What it leaves behind when it falls. */
   gold: number
-  /** The doors are shut while it lives, and the run is won when it falls. */
+  /** The doors are shut while one lives, and the run is won when the last falls. */
   isBoss?: boolean
   /** It comes down into the room from so far above its place. */
   fallsIn?: number
@@ -96,6 +102,8 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
+  /** How many times over a blow counts now. Once, if nothing is said. */
+  softness?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
