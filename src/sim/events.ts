@@ -5,7 +5,10 @@ import type { FolkName } from "./folk"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
+import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
+import type { TrapName } from "./traps"
+import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
 
@@ -86,7 +89,13 @@ export type GameEvent = Readonly<
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
-    | { type: "foeFell"; kind: FoeName; direction: Direction }
+    | {
+        type: "foeFell"
+        kind: FoeName
+        direction: Direction
+        /** What it was, if it wasn't just one of its kind. */
+        rank?: "champion" | "copy"
+      }
     /** A champion has fallen. A "foeFell" comes with it. */
     | { type: "crownFell"; kind: FoeName }
     | { type: "heroHurt"; damage: number }
@@ -104,6 +113,9 @@ export type GameEvent = Readonly<
     | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    | { type: "trap"; trap: TrapName; act: TrapAct }
+    /** A blow at a piece of furniture, or one that just missed what it asks for. */
+    | { type: "knock"; id: number; isHit: boolean }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /**
@@ -121,5 +133,6 @@ export type GameEvent = Readonly<
     | { type: "gained"; find: FindName }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    | QuirkEvent
   )
 >

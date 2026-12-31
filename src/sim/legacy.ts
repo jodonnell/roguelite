@@ -7,7 +7,7 @@ import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import type { Upgrade } from "./upgrades/upgrade"
 
 /** One who went before: the heir that it was, and how it did. */
-type Ancestor = Heir &
+export type Ancestor = Heir &
   Readonly<{
     gold: number
     /** How many rooms it has seen. */

@@ -46,6 +46,16 @@ import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
 import { wickWalk } from "./wickWalk"
+import { longFall } from "./longFall"
+import { soupWell } from "./soupWell"
+import { twoMinds } from "./twoMinds"
+import { lostSong } from "./lostSong"
+import { goodRoom } from "./goodRoom"
+import { redPen } from "./redPen"
+import { lateBreakfast } from "./lateBreakfast"
+import { pageClimb } from "./pageClimb"
+import { quarterPast } from "./quarterPast"
+import { highNoon } from "./highNoon"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -65,25 +75,35 @@ export const rooms = {
   galleryOfOne,
   giantTable,
   goldenNook,
+  goodRoom,
   greatSpine,
   guardedHoard,
   hangingLamps,
+  highNoon,
   honeyCellar,
   hungryLoft,
   inkDrip,
   jarPantry,
   laidTable,
+  lateBreakfast,
+  longFall,
   longShelves,
   lostProperty,
+  lostSong,
   lowGallery,
   nearlyThrone,
   organLoft,
+  pageClimb,
   pageWell,
   paperBridge,
   paperVault,
+  pendulumLoft,
   porch,
+  quarterPast,
+  redPen,
   ribbonShelves,
   scullery,
+  soupWell,
   spikeWell,
   splitPantry,
   sunkenKitchen,
@@ -95,8 +115,8 @@ export const rooms = {
   toothyPassage,
   tooManyDoors,
   twinTowers,
+  twoMinds,
   twoStairs,
-  pendulumLoft,
   wickWalk,
 } satisfies Record<string, RoomTemplate>
 

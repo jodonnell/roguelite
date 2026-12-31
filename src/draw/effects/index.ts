@@ -7,8 +7,10 @@ import { folk } from "./folk"
 import { hits } from "./hits"
 import { loot } from "./loot"
 import { moves } from "./moves"
+import { quirks } from "./quirks"
 import { rooms } from "./rooms"
 import type { Shows, Tools } from "./show"
+import { traps } from "./traps"
 import { spells } from "./spells"
 import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
@@ -23,7 +25,9 @@ const shows: Shows = {
   ...hits,
   ...loot,
   ...moves,
+  ...quirks,
   ...rooms,
+  ...traps,
   ...spells,
   ...upgrades,
   ...weapons,

@@ -29,6 +29,14 @@ describe("talking", () => {
     expect(run.step).toBeLessThanOrEqual(step + 1)
   })
 
+  it("can be ended by somebody whom a quirk keeps busy", () => {
+    const { run } = meet("bristow")
+    press(run, "up")
+    run.odd.busySteps = 30
+    walkOn(run)
+    expect(run.folk.talk).toBeNull()
+  })
+
   it("goes on line by line", () => {
     const { run } = meet("bristow")
     press(run, "up")

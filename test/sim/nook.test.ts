@@ -29,12 +29,14 @@ describe("a nook", () => {
     }
   })
 
-  it("has one door, to a hall that is not the last one's", () => {
+  it("has one door, to a hall or a treasure, but not to the last hall", () => {
     for (const { after } of withNook) {
       const { exits, away } = after.rooms[after.rooms.length - 1]
       expect(exits).toHaveLength(1)
       const [{ door, to, by }] = exits
-      expect(rooms[after.rooms[to].template].kind).toBe("hall")
+      expect(["hall", "treasure"]).toContain(
+        rooms[after.rooms[to].template].kind,
+      )
       expect(away).toBeLessThan(after.rooms[after.boss].away)
       const back = { door: by, to: after.rooms.length - 1, by: door }
       expect(after.rooms[to].exits).toContainEqual(back)

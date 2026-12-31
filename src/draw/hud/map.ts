@@ -85,6 +85,17 @@ const drawPane = (g: Graphics, places: Screen[], colors: string[]) => {
   }
 }
 
+/** The mark of a room with traps: teeth that are about to meet. */
+const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  for (const way of [1, -1]) {
+    const teeth = [-13, 9, -9, 1.5, -4.5, 7, 0, 1.5, 4.5, 7, 9, 1.5, 13, 9]
+    g.poly(teeth.map((at, i) => (i % 2 ? down + at * way : across + at)))
+    g.fill(LEAD)
+  }
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
@@ -124,10 +135,12 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       row: row + screen.row,
     }))
     drawPane(g, places, colors)
-    const { x, y } = placeOf(castle, room, screens[0])
-    const across = x + CELL.width / 2
-    const down = y + CELL.height / 2
-    if (templates[castle.rooms[room].template].kind === "nook") {
+    const { kind } = templates[castle.rooms[room].template]
+    const at = placeOf(castle, room, screens[0])
+    if (kind === "trap" && isVisited) drawJaws(g, at)
+    const across = at.x + CELL.width / 2
+    const down = at.y + CELL.height / 2
+    if (kind === "nook") {
       // Somebody lives there, and has something to say.
       g.roundRect(across - 9, down - 8, 18, 12, 4).fill(LEAD)
       g.poly([across - 5, down + 2, across + 2, down + 2, across - 6, down + 9])

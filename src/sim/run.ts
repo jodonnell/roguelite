@@ -30,12 +30,12 @@ import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
-import { quirks } from "./quirks"
-import type { Quirk } from "./quirks/quirk"
+import { quirksOf } from "./quirks"
+import { createOdd } from "./quirks/odd"
 import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture, type RoomTemplate } from "./rooms/template"
+import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
 import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import { type SpellName, spells } from "./spells"
@@ -44,6 +44,7 @@ import { stepFoes } from "./stepFoes"
 import { holdPiece } from "./furniture/piece"
 import { holdOnLedges, stepFurniture } from "./stepFurniture"
 import { stepShots } from "./stepShots"
+import { holdTraps, stepTraps } from "./stepTraps"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
@@ -88,13 +89,15 @@ export const startRun = ({
       castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
       furnitureIn(room),
+      trapsOf(rooms[castle.rooms[room].template]),
     ),
   )
   // Champions have numbers of their own, so that the rest of a run is as before.
   const court = { random: seedRandom(random + 1) }
   inside.forEach((room, i) => {
-    const { away } = castle.rooms[i]
-    addCompany(keeper, room, plans[i], away)
+    const { template, away } = castle.rooms[i]
+    const isCrowded = rooms[template].kind === "trap"
+    addCompany(keeper, room, plans[i], { away, isCrowded })
     crownSome(court, room, plans[i], away)
   })
   besiegeOne(court, castle, inside, plans)
@@ -118,6 +121,7 @@ export const startRun = ({
     unread: Object.keys(spells) as SpellName[],
     conjured: [],
     pairRest: 0,
+    odd: createOdd(),
     finds: createFinds(castle.start),
     folk: createCompany(castle.start, known),
     gold: 0,
@@ -139,15 +143,19 @@ export const startRun = ({
 /** Plays one step with the buttons that are held. */
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
-  const { hero } = run
+  const { hero, odd } = run
   const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
-  const held = run.ending === "fallen" ? NO_INPUT : input
+  const isBusy = run.ending === "fallen" || odd.busySteps > 0
+  const held = isBusy ? NO_INPUT : input
+  odd.isTold = Object.values(input).some(Boolean)
   const { offer } = run.finds
   const { talk } = run.folk
   if (offer || talk || run.freeze > 0) {
-    if (offer) chooseCard(run, offer, held)
-    else if (talk) stepTalk(run, held)
+    // Whoever is busy can still choose and talk.
+    const chosen = run.ending ? held : input
+    if (offer) chooseCard(run, offer, chosen)
+    else if (talk) stepTalk(run, chosen)
     else {
       run.freeze -= 1
       readInput(hero, held)
@@ -163,19 +171,22 @@ export const stepRun = (run: Run, input: Input) => {
       holdStill(body)
     }
     for (const piece of pieces) holdPiece(piece)
+    holdTraps(run.rooms[run.at])
     holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
+    if (odd.goose) holdStill(odd.goose)
     return
   }
   const ride = stepFurniture(run)
   const wasGrounded = hero.isGrounded
-  stepHero(hero, run.stats, held, grid, run.events, (what) =>
-    tellKnack(run, what),
-  )
+  const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
+  stepHero(hero, paced, held, grid, run.events, (what) => tellKnack(run, what))
   if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
   run.step += 1
-  const { step }: Quirk = quirks[run.heir.quirk]
-  if (!run.ending) step?.(run)
+  Object.assign(odd, { blow: 1, pace: 1 })
+  odd.busySteps = Math.max(0, odd.busySteps - 1)
+  const quirks = quirksOf(run.heir)
+  if (!run.ending) for (const { step } of quirks) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
   keepBoons(run)
   castSpell(run)
@@ -187,6 +198,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepThrown(run)
   chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
+  stepTraps(run)
   stepPairs(run)
   stepFoes(run)
   stepConjured(run)
@@ -202,4 +214,5 @@ export const stepRun = (run: Run, input: Input) => {
   goThroughDoors(run)
   stepSiege(run)
   stepFolk(run)
+  for (const { react } of quirks) react?.(run)
 }

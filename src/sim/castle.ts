@@ -17,6 +17,8 @@ const HALL_SCREENS = 8
 /** A larger hall counts as no more than this, or there would be few others. */
 const MOST_COUNTED = 4
 const TREASURES = 2
+/** So many rooms with traps there are, or one more. None is in the only way on. */
+const TRAP_ROOMS = 2
 /** The boss is at least this many screens away. */
 const LEAST_WAY_TO_BOSS = 5
 /** New halls grow from one of the last few, which makes a long castle. */
@@ -227,6 +229,24 @@ const awayOf = (places: readonly Place[]): number[] => {
   )
 }
 
+/**
+ * The gaps that leave the farthest place to the boss, if as many rooms as this are
+ * to come one behind the other there.
+ */
+const nearGapsOf = (
+  places: readonly Place[],
+  from: readonly number[],
+  deep: number,
+): Gap[] => {
+  const distances = distancesIn(places)
+  const farthest = Math.max(...awayOf(places))
+  return gapsOf(places, from).filter(({ from: room, door }) => {
+    const { screen } = places[room].template.plan.doors[door]
+    const away = distances.get(keyOf(add(places[room], screen))) ?? Infinity
+    return away + deep <= farthest
+  })
+}
+
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
 const layOut = (keeper: Keeper): Place[] | null => {
   const template = pick(
@@ -245,9 +265,30 @@ const layOut = (keeper: Keeper): Place[] | null => {
     left -= countOf(places[places.length - 1].template)
   }
   const halls = placed()
+  const traps = TRAP_ROOMS + draw(keeper, 2)
+  for (let i = 0; i < traps; i += 1) {
+    const fits = fitsIn(
+      places,
+      nearGapsOf(places, halls, 2),
+      ofKind("trap"),
+    ).filter((fit) => !places.some(({ template }) => template === fit.template))
+    if (fits.length === 0) return null
+    // First which one, or the large ones, which fit in few places, were rare.
+    const template = pick(keeper, [...new Set(fits.map((fit) => fit.template))])
+    addRoom(
+      keeper,
+      places,
+      fits.filter((fit) => fit.template === template),
+    )
+  }
+  const trapRooms = placed().slice(halls.length)
   addShortcuts(keeper, places)
   for (let i = 0; i < TREASURES; i += 1) {
-    const fits = fitsIn(places, gapsOf(places, halls), ofKind("treasure"))
+    const fitsAt = (from: readonly number[]) =>
+      fitsIn(places, nearGapsOf(places, from, 1), ofKind("treasure"))
+    // The first is what one braves a trap room for, where it fits behind one.
+    const behindTraps = i === 0 ? fitsAt(trapRooms) : []
+    const fits = behindTraps.length > 0 ? behindTraps : fitsAt(halls)
     if (!addRoom(keeper, places, fits)) return null
   }
 
@@ -283,8 +324,9 @@ export const buildCastle = (keeper: Keeper): Castle => {
 }
 
 /**
- * Puts one more room beside one of the halls, as the last of all, so that the others
- * keep their numbers. If it fits nowhere, the castle stays as it is.
+ * Puts one more room beside one of the halls, or behind a treasure if none has a
+ * place left. It is the last of all, so that the others keep their numbers. If it
+ * fits nowhere, the castle stays as it is.
  */
 export const addNook = (
   keeper: Keeper,
@@ -298,18 +340,21 @@ export const addNook = (
     row: room.row,
     exits: [...room.exits],
   }))
-  const halls = places.flatMap(({ template }, room) =>
-    template.kind === "hall" ? [room] : [],
-  )
   const distances = distancesIn(places)
   // Nobody has to go farther for it than to the boss.
   const most = castle.rooms[castle.boss].away - 1
-  const gaps = gapsOf(places, halls).filter(({ from, door }) => {
-    const { screen } = places[from].template.plan.doors[door]
-    const far = distances.get(keyOf(add(places[from], screen))) ?? Infinity
-    return far < most
-  })
-  return addRoom(keeper, places, fitsIn(places, gaps, choice))
-    ? castleOf(places, castle.boss)
-    : castle
+  const fitsBeside = (kind: Kind) => {
+    const from = places.flatMap(({ template }, room) =>
+      template.kind === kind ? [room] : [],
+    )
+    const gaps = gapsOf(places, from).filter(({ from: room, door }) => {
+      const { screen } = places[room].template.plan.doors[door]
+      const far = distances.get(keyOf(add(places[room], screen))) ?? Infinity
+      return far < most
+    })
+    return fitsIn(places, gaps, choice)
+  }
+  const besideHalls = fitsBeside("hall")
+  const fits = besideHalls.length > 0 ? besideHalls : fitsBeside("treasure")
+  return addRoom(keeper, places, fits) ? castleOf(places, castle.boss) : castle
 }
