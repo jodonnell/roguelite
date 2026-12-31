@@ -66,9 +66,10 @@ export const takeItBack: SpellLook = {
       const view = new Container({ children: [inner] })
       return {
         view,
-        draw({ way }, time) {
+        draw({ way, look: now }, time) {
           inner.y = -height / 2
-          inner.rotation = way
+          // Once it has hit, it flies back with the rest.
+          inner.rotation = now === "mending" ? way + Math.PI : way
           inner.scale.set(SCALE * (1 + Math.sin(time * 0.9) * 0.08))
         },
       }

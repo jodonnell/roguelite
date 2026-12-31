@@ -5,6 +5,7 @@
  *   npm run balance legacies        heir after heir, until the boss is beaten
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
+ *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
@@ -13,6 +14,7 @@
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
  * that boss.
+ * With the name of a spell after `spells`, only that one is measured.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -23,7 +25,7 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "heroes", "bosses", "foes", "upgrades", "unhurt"]
+const parts = ["legacies", "heroes", "bosses", "spells", "foes", "upgrades", "unhurt"]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -56,6 +58,15 @@ const UPGRADES = [
   "swallowRibbon",
   "thirdCharm",
   "whetstone",
+]
+const SPELLS = [
+  "downToTheWick",
+  "encore",
+  "paperDart",
+  "somebodysBathtub",
+  "springCabbage",
+  "stillLife",
+  "takeItBack",
 ]
 const BOSSES = ["bellChamber", "organLoft", "dryingLoft"]
 const boss = BOSSES.find((room) => process.argv.includes(room))
@@ -270,6 +281,45 @@ if (isWanted("bosses")) {
     }
   }
   print("Each boss, from its door on and unhurt", rows)
+}
+
+if (isWanted("spells")) {
+  const chosen = SPELLS.filter((spell) => process.argv.includes(spell))
+  const each = chosen.length > 0 ? chosen : [undefined, ...SPELLS]
+  const jobs = each.flatMap((spell) =>
+    BOSSES.flatMap((room) =>
+      runs(40, { spent: 2500 }).map((job) => ({
+        ...job,
+        kind: "boss",
+        hands: "decent",
+        spell,
+        setting: { ...job.setting, boss: room },
+      })),
+    ),
+  )
+  const fights = (await playAll(jobs)).flat()
+  print(
+    "Each found spell, from the door of a boss on, with 2500 gold spent",
+    each.map((spell = "none", i) => {
+      const count = jobs.length / each.length
+      const list = fights.slice(i * count, (i + 1) * count)
+      const wonIn = (at) =>
+        percent(
+          part(
+            list.filter((_, one) => jobs[one].setting.boss === BOSSES[at]),
+            ({ isWon }) => isWon,
+          ),
+        )
+      return {
+        spell,
+        fights: count,
+        won: percent(part(list, ({ isWon }) => isWon)),
+        ...Object.fromEntries(BOSSES.map((room, at) => [room, wonIn(at)])),
+        "boss left": percent(mean(list.map(({ left }) => left))),
+        hits: round(mean(list.map(({ hits }) => hits)), 1),
+      }
+    }),
+  )
 }
 
 if (isWanted("foes")) {
