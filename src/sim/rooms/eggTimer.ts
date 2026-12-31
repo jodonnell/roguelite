@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** An egg timer with a neck between two bulbs, and sand that can be let down. */
 export const eggTimer: RoomTemplate = {
   kind: "hall",
+  hasNoWayHome: true,
   name: "Three Minutes, Soft",
   tale: "The cook turned it over, and was called away before the egg was done.",
   furniture: {

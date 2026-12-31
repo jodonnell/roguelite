@@ -1,6 +1,7 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { doorPassed } from "@/src/sim/doors"
 import type { FurnitureKind, Piece } from "@/src/sim/furniture/piece"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { CELL, type Grid, hasSpikes } from "@/src/sim/grid"
 import {
   blowStats,
@@ -11,6 +12,7 @@ import {
   canDash,
 } from "@/src/sim/hero"
 import { castsIn } from "@/src/sim/conjure"
+import { waysHomeOf } from "@/src/sim/homeward"
 import { allFurniture } from "@/src/sim/furniture"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
@@ -60,6 +62,8 @@ import { recordFor, strikeAt } from "./record"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
 import { isInFreePan, landingOn, spotsOverPan } from "./scales"
+import { createFleeing, isShunned } from "./fleeing"
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import { type Ways, waysNow, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -134,7 +138,8 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
   const secrets = structuredClone(run.secrets)
   // Who only thinks of a bed isn't swallowed by it.
   const hidden = structuredClone(run.hidden)
-  return { ...run, hero, events: [], odd, secrets, hidden, rooms, shots: [] }
+  const thought = { events: [], odd, secrets, hidden, rooms, shots: [] }
+  return { ...run, hero, hunter: null, ...thought }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -294,6 +299,18 @@ const atRest = (piece: Piece): Piece => ({
   steps: 0,
 })
 
+const LOOKS_AROUND_FOR = 4 * 60 * STEPS_PER_SECOND
+/** After so long in a part it has lost its way home, and goes on. */
+const GOES_ON_AFTER = 2 * LOOKS_AROUND_FOR
+
+/** What a bot thinks of going home. With it, it looks around before it goes to a lord. */
+type Homing = Readonly<{
+  isWorthIt: () => boolean
+  isRisky: () => boolean
+  /** It won't take its purse to this lord, whom nobody of its family has beaten. */
+  isShy: boolean
+}>
+
 export const createBot = (
   run: Run,
   level: Level,
@@ -302,6 +319,8 @@ export const createBot = (
   hasLures = false,
   /** What else it goes for once there is peace. */
   wants: () => readonly Want[] = () => [],
+  /** When it goes home, if it ever does. */
+  homing: Homing | null = null,
 ): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
@@ -326,12 +345,33 @@ export const createBot = (
   let wander = { spot: 0, step: -WANDERS_FOR }
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
+  /**
+   * Whether all halls but the lord's were looked into, but those that nobody knows of.
+   * Some doors are beyond it, so it doesn't look for ever.
+   */
+  const hasSeenAll = () =>
+    run.step - run.began > LOOKS_AROUND_FOR ||
+    run.castle.rooms.every(
+      ({ exits }) =>
+        !exits.some(
+          ({ to }) => to !== run.castle.boss && !run.rooms[to].isVisited,
+        ),
+    )
+  /** Whether it looks for a way home now. */
+  const hasEnough = () =>
+    homing !== null &&
+    run.step - run.began < GOES_ON_AFTER &&
+    homing.isWorthIt() &&
+    (homing.isRisky() || (homing.isShy && hasSeenAll()))
   const straying = createStraying(run, keeper)
-  const gifts = createGifts(run, keeper)
+  const gifts = createGifts(run, keeper, hasEnough)
   const drumming = createDrumming(run)
+  const fleeing = createFleeing(run)
 
   const roomNow = () => run.rooms[run.at]
-  const isQuiet = () => roomNow().foes.length === 0
+  /** The foes that it wants to beat. Most let the hunter be. */
+  const rivals = () => (isShunned(run) ? holdersOf(roomNow()) : roomNow().foes)
+  const isQuiet = () => rivals().length === 0
   const isBossRoom = () =>
     run.at === run.castle.boss ||
     run.at === run.castle.lodger ||
@@ -377,7 +417,8 @@ export const createBot = (
 
   /** Whether something still changes in this room. */
   const watchProgress = () => {
-    const { foes, props } = roomNow()
+    const { props } = roomNow()
+    const foes = holdersOf(roomNow())
     const health = foes.reduce((sum, foe) => sum + foe.health, 0)
     if (
       foes.length !== progress.foes ||
@@ -398,8 +439,14 @@ export const createBot = (
   }
 
   /** The door on the way to the nearest room that it hasn't been in. */
-  const isWanted = (room: number) =>
-    level.isHurried ? room === run.castle.boss : !run.rooms[room].isVisited
+  const isWanted = (room: number) => {
+    const { isVisited } = run.rooms[room]
+    if (level.isHurried) return room === run.castle.boss
+    const isLords = room === run.castle.boss
+    if (!hasEnough()) return !isVisited && !(homing && isLords && !hasSeenAll())
+    const isKnown = waysHomeOf(run).some((way) => way.room === room)
+    return isVisited ? isKnown && room !== run.at : !isLords
+  }
   const sideOnwards = (): number | null => {
     // The lord has fallen, and it goes on as soon as it can.
     if (run.way) return run.way.isOpen && isBossRoom() ? run.way.door : null
@@ -508,8 +555,13 @@ export const createBot = (
   }
 
   const goalNow = (sight: Sight): Goal => {
-    const { foes, props, loot } = roomNow()
+    const { props, loot } = roomNow()
+    const foes = rivals()
     const goals = new Map<number, number>()
+    const wayOut = fleeing.door(ways, onwards)
+    if (wayOut !== null) {
+      return { steps: ways.stepsTo(ways.exits[wayOut]), side: wayOut }
+    }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
     const lure = lureNow(sight)
@@ -1131,6 +1183,7 @@ export const createBot = (
         onwards = null
       }
       const { hero, step } = run
+      if (run.homeward.ride) return NO_INPUT
       if (run.finds.offer) return gifts.choose(run.finds.offer)
       path.set(step, { x: hero.x, y: hero.y })
       if (run.freeze > 0) return hero.held

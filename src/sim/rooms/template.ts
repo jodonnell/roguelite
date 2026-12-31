@@ -92,6 +92,8 @@ export type RoomTemplate = Picture &
     sleeps?: "lightly" | "soundly"
     /** Whether it is out of doors, with nothing but sky over it. */
     isOutside?: boolean
+    /** Whether it has no quiet floor for a way home: see `src/sim/homeward.ts`. */
+    hasNoWayHome?: boolean
     /** What the castle itself does in it: see `src/sim/traps/`. */
     traps?: readonly TrapPlan[]
   }>

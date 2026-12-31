@@ -1,5 +1,6 @@
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { scatterGold } from "@/src/sim/loot"
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -108,6 +109,8 @@ export const eft: Folk = {
     lost: "#last lost a bet here. I bought a hat. Then I lost it, on another bet.",
   },
   fell: "#last fell. I had money on it. Not much. I am not a monster.",
+  cameHome:
+    "#last went home by the basket. Nobody bets on that. I would have lost.",
   won: "#last beat the lord! I had bet my hat. Notice the hat that I don't have.",
   small: [
     "One bet for each castle. I have a problem, but it has rules.",
@@ -156,7 +159,8 @@ export const eft: Folk = {
     const { state, counts } = guest
     if (!isBet(state) || run.ending) return
     const room = run.rooms[run.at]
-    const { foes, siege } = room
+    const { siege } = room
+    const foes = holdersOf(room)
     if (counts.room < 0) {
       const isLords = foes.some(({ kind }) => kindOf(kind).isBoss)
       if (foes.length === 0 || isLords) return

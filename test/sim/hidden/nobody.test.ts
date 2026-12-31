@@ -4,7 +4,7 @@ import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { createLore, type Lore } from "@/src/sim/hidden/lore"
 import { BED_PART, partOf, WORN } from "@/src/sim/hidden/nobody"
 import { lampOf } from "@/src/sim/hidden/leadLamp"
-import { createLegacy, gainedIn } from "@/src/sim/legacy"
+import { createLegacy, learnedIn } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { fellFoe } from "../deeds/fell"
@@ -70,13 +70,13 @@ describe("things that are only lead", () => {
   it("have one that burns for all who come after a win", () => {
     const run = newRun({ lore: createLore() })
     const legacy = createLegacy(1)
-    expect(gainedIn(legacy, run).lore.hasWon).toBe(false)
+    expect(learnedIn(legacy, run).lore.hasWon).toBe(false)
     run.ending = "won"
-    const won = gainedIn(legacy, run)
+    const won = learnedIn(legacy, run)
     expect(won.lore.hasWon).toBe(true)
     const next = newRun({ lore: won.lore })
     next.ending = "fallen"
-    expect(gainedIn(won, next).lore.hasWon).toBe(true)
+    expect(learnedIn(won, next).lore.hasWon).toBe(true)
   })
 
   it("are glass for a while, once the lamp is struck over to them", () => {

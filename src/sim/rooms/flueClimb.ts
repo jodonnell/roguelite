@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** A stove as high as a tower. Its bellows blow whoever lands on them up the flue. */
 export const flueClimb: RoomTemplate = {
   kind: "hall",
+  hasNoWayHome: true,
   name: "The Stove That Holds Its Breath",
   tale: "The cook left without saying good night. It hasn't breathed out since.",
   furniture: { 1: "bellows", 2: "dinnerGong" },

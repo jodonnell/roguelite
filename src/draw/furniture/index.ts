@@ -83,6 +83,7 @@ import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { wallMap } from "./wallMap"
+import { washBasket } from "./washBasket"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
@@ -265,6 +266,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   urn,
   visor,
   wallMap,
+  washBasket,
   waxLid,
   weatherPair,
   weddingBells,

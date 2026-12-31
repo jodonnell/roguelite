@@ -2,6 +2,8 @@ import type { Screen } from "@/src/session/game"
 import { OPENING } from "@/src/session/opening"
 import { foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
+import { isHuntedHere } from "@/src/sim/hunter/hunter"
+import { isHome } from "@/src/sim/legacy"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import type { PieceName } from "./index"
@@ -42,6 +44,7 @@ const FOR_PART = [0.65, 0.85, 1]
 
 const weightOf = (run: Run) => {
   const { foes: here, siege } = run.rooms[run.at]
+  if (isHuntedHere(run)) return 1
   const seen = here.filter((foe) => isInSight(foe, run))
   const isShut = siege?.state === "shut"
   if (seen.length === 0 && !isShut) return 0
@@ -59,7 +62,7 @@ const isDeep = ({ castle, rooms }: Run) =>
   )
 
 const scoreOfRun = (run: Run): Score | null => {
-  if (run.ending === "won") return HOME
+  if (isHome(run)) return HOME
   if (run.ending) return null
   const { at, castle, rooms, part, last } = run
   const { foes: here, color } = rooms[at]
@@ -89,7 +92,7 @@ export const scoreOf = (screen: Screen): Score | null => {
     case "ending":
       return HOME
     case "summary":
-      return screen.run.ending === "won" ? HOME : PAGES
+      return isHome(screen.run) ? HOME : PAGES
     default:
       return PAGES
   }

@@ -51,6 +51,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "rope",
     "umbrella",
   ],
+  vespergilt: ["dons", "rush", "purse", "drop"],
 }
 /** These need something that isn't here, such as a partner: so it is written down. */
 const STEPS: Readonly<Record<string, number>> = {
@@ -71,6 +72,7 @@ const STEPS: Readonly<Record<string, number>> = {
   "treble yodel": 46,
   "treble rope": 48,
   "treble umbrella": 50,
+  "vespergilt dons": 54,
 }
 
 /** How many seconds a foe really winds up for. */

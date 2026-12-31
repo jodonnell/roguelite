@@ -75,6 +75,7 @@ export type Folk = Readonly<{
   remembers: Readonly<Record<string, Line>>
   /** And by how that ended. */
   fell: Line
+  cameHome: Line
   won: Line
   /** What it says when its business is done, by turns. */
   small: readonly Line[]
@@ -111,7 +112,7 @@ export type Memory = {
   /** The last heir that it talked to, what that did here, and how it ended. */
   last: string
   did: string
-  fate: "fallen" | "won"
+  fate: "fallen" | "won" | "home"
   /** How many castles ago that was: 0 is the last one. */
   away: number
 }

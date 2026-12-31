@@ -1,5 +1,6 @@
 import { Container, Graphics, Point } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createGreetingView } from "./champions/greeting"
@@ -26,6 +27,7 @@ import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
 import { createGiveView } from "./give"
 import { createHeroView } from "./hero"
+import { createHomewardWords } from "./homeward"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
@@ -36,6 +38,8 @@ import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
+import { createDoorEyesView } from "./hunter/doorEyes"
+import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
@@ -109,6 +113,7 @@ export const createView = (
   const bossName = createBossName()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
+  const homeward = createHomewardWords(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
@@ -147,6 +152,7 @@ export const createView = (
     createDeeperView(),
     createLordDoorsView(hands),
     createExitsView(),
+    createDoorEyesView(),
     laundry,
     { view: moonrise.back },
     { view: furniture.view, draw: furniture.draw },
@@ -182,6 +188,7 @@ export const createView = (
     { view: secrets.back },
     { view: quirks.behind },
     createAimsView(),
+    createTrailView(),
     foes,
     createConjuredView(),
     friend,
@@ -236,6 +243,7 @@ export const createView = (
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     createLordSays(),
     { view: folk.words },
+    homeward,
     { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
@@ -307,7 +315,8 @@ export const createView = (
         veil.alpha = 1
         turns.begin()
       }
-      turns.step(isWon(now.rooms[now.at]) || !!now.ending)
+      const isPeace = isWon(now.rooms[now.at]) && !isHuntedHere(now)
+      turns.step(isPeace || !!now.ending)
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
@@ -342,6 +351,7 @@ export const createView = (
     },
     draw(game, alpha) {
       const { screen } = game
+      homeward.know(game.legacy)
       const isInRun = screen.name === "run" && !isWaiting(screen)
       paintAhead(app.renderer, isInRun ? "run" : "page")
       // After a long wait, it goes on from where it was.

@@ -25,20 +25,23 @@ describe("the castle of the day", () => {
     expect([...seen].sort()).toEqual(parts.map((_, part) => part))
   })
 
-  it("keeps the best of a day, and pays the family once", () => {
+  it("keeps the best of a day, and pays the family once, if one comes home", () => {
     const legacy = createLegacy(1)
-    const visit = (ending: "won" | "fallen", step: number) => {
+    const visit = (ending: "won" | "fallen" | "home", step: number) => {
       const run = Object.assign(newRun(), { ending, step, gold: 50 })
       endDaily(legacy, "today", run)
     }
     visit("fallen", 100)
+    expect(legacy.gold).toBe(0)
+    visit("home", 100)
+    expect(legacy.gold).toBe(50)
     visit("won", 900)
     visit("won", 700)
     visit("won", 800)
     visit("fallen", 10)
     expect(legacy.gold).toBe(50)
     expect(legacy.days).toHaveLength(1)
-    expect(legacy.days[0]).toMatchObject({ hasWon: true, steps: 700, tries: 5 })
+    expect(legacy.days[0]).toMatchObject({ hasWon: true, steps: 700, tries: 6 })
     expect(legacy.family).toEqual([])
     expect(legacy.bosses).toBe(0)
   })

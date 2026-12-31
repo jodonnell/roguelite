@@ -96,15 +96,27 @@ type Leg = Readonly<{
   bossSteps: number
   hasBeaten: boolean
   healthLeft: number
+  /** What the hunter did, if there was one. */
+  hunter: Readonly<{
+    /** With how much gold the hero was, each time that it came. */
+    came: readonly number[]
+    shaken: number
+    /** How often it was in the room of the hero in its own shape. */
+    met: number
+    lost: number
+    isBeaten: boolean
+  }> | null
 }>
 
 /** What came of one run. */
 type Result = Readonly<{
   hero: HeroName
   quirk: QuirkName
-  ending: "won" | "fallen" | "lost"
+  ending: "won" | "home" | "fallen" | "lost"
   steps: number
+  /** What it had on it at the end, and what of that came home. */
   gold: number
+  brought?: number
   /** For how long it fought before the boss, and in how many halls. */
   foughtSteps: number
   fights: number
@@ -216,6 +228,11 @@ export type Setting = Readonly<{
   last?: number
   /** What the boss has thought of. */
   idea?: IdeaName
+  /** How much gold the family lacks for what it wants next, and when it goes home. */
+  lacks?: number
+  greed?: Greed
+  /** The farthest part that the family has come to. */
+  deepest?: number
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
@@ -263,10 +280,19 @@ const startWith = ({
   })
 }
 
+/** When a bot goes home: never, once it is worth it and risky, or at once. */
+export type Greed = "greedy" | "sensible" | "timid"
+const HURT_ENOUGH = 0.5
+const RISKY: Readonly<Record<Exclude<Greed, "greedy">, number>> = {
+  sensible: HURT_ENOUGH,
+  timid: 2,
+}
+
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
+  const { lacks, greed = "sensible", deepest = 0 } = setting
   let run = startWith(setting)
   const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
@@ -285,7 +311,20 @@ export const playRun = (setting: Setting) => {
     const { began, gold } = run
     const healthAtStart = partOfHealth(run)
     const bossHealth = healthOfBosses(run)
-    const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)
+    const bot = createBot(
+      run,
+      LEVELS[level],
+      keeper,
+      setting.hasLures,
+      undefined,
+      lacks === undefined || greed === "greedy"
+        ? null
+        : {
+            isWorthIt: () => run.gold >= lacks,
+            isRisky: () => partOfHealth(run) < RISKY[greed],
+            isShy: run.part >= deepest,
+          },
+    )
     const here = new Map<number, Visit>()
     const fought = new Set<number>()
     let health = run.hero.health
@@ -293,6 +332,13 @@ export const playRun = (setting: Setting) => {
     let sinceBlow = Infinity
     let healthAtBoss = 0
     let next = run
+    const { hunter } = run
+    const wasHunted = !!hunter && !hunter.isBeaten
+    const came: number[] = []
+    const shakenBefore = hunter?.shaken ?? 0
+    const huntsBefore = hunter?.hunts ?? 0
+    let faced = 0
+    let lostToHunter = 0
     while (!run.ending && next === run && run.step - began < LONGEST) {
       const { at } = run
       const isLords = at === run.castle.boss
@@ -333,12 +379,17 @@ export const playRun = (setting: Setting) => {
         fought.add(at)
       }
       let left = health
+      if (hunter && hunter.hunts > huntsBefore + came.length)
+        came.push(run.gold)
+      if (hunter?.foe.attack === "dons" && hunter.foe.moodSteps === 1)
+        faced += 1
       for (const event of run.events) {
         if (event.type !== "heroHurt") continue
         const damage = Math.min(event.damage, health)
         left -= damage
         visit.lost += damage
         const by = culpritOf(run, event)
+        if (by === "vespergilt") lostToHunter += damage
         hurts.push({ by, room: visit.room, damage })
       }
       // The last blow often takes more than there was.
@@ -368,6 +419,15 @@ export const playRun = (setting: Setting) => {
       bossSteps,
       hasBeaten,
       healthLeft: hasBeaten ? partOfHealth(run) : 0,
+      hunter: wasHunted
+        ? {
+            came,
+            shaken: hunter.shaken - shakenBefore,
+            met: faced,
+            lost: lostToHunter,
+            isBeaten: hunter.isBeaten,
+          }
+        : null,
     })
     if (next === run) return false
     run = next
@@ -584,6 +644,13 @@ export const outfitFor = (gold: number, seed: number): Levels => {
   return legacy.levels
 }
 
+/** What the family lacks for the cheapest thing that it could buy. */
+const lackOf = (legacy: Legacy) => {
+  const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
+  const least = Math.min(...costs.map((cost) => cost ?? Infinity))
+  return Math.max(0, least - legacy.gold)
+}
+
 /**
  * Heir after heir, with as many candles as the family may light, until it has won
  * with all ten. Tells how many burnt for each heir, and how that went.
@@ -605,6 +672,8 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
       candles,
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
+      lacks: lackOf(legacy),
+      deepest: legacy.deepest,
     })
     endRun(legacy, run)
     comeHome(legacy)
@@ -655,13 +724,15 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       gone,
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
+      lacks: lackOf(legacy),
+      deepest: legacy.deepest,
     })
     endRun(legacy, run)
     comeHome(legacy)
     chronicle(legacy, run.deeds.done)
     const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
     heirs.push({
-      gold: run.gold,
+      gold: legacy.family[legacy.family.length - 1].gold,
       steps: result.steps,
       hasWon: run.ending === "won",
       lit: candles.length,
@@ -680,6 +751,7 @@ export const playLegacy = (
   most: number,
   boss?: RoomName,
   isPlain = false,
+  greed?: Greed,
 ) => {
   const legacy = createLegacy(seed)
   const results: Result[] = []
@@ -704,10 +776,14 @@ export const playLegacy = (
       known: gone > 0 ? legacy.folk : undefined,
       boss,
       color: startColorOf(legacy),
+      lacks: lackOf(legacy),
+      deepest: legacy.deepest,
+      greed,
     })
     endRun(legacy, run)
     if (!isPlain) comeHome(legacy)
-    results.push({ ...result, made })
+    const { gold: brought } = legacy.family[legacy.family.length - 1]
+    results.push({ ...result, made, brought })
   }
   return results
 }

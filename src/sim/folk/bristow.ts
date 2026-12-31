@@ -126,6 +126,8 @@ export const bristow: Folk = {
     asked: "#last asked once too often. I was round for a week.",
   },
   fell: "#last fell, I hear. I have the boots, if they are your size.",
+  cameHome:
+    "#last went home with a full purse, past my shop. I counted it from here.",
   won: "#last won, I hear. It makes no difference to the price.",
   small: [
     "A pleasure. Mind the quills.",

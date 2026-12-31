@@ -23,7 +23,7 @@ import {
   buy,
   createLegacy,
   endRun,
-  gainedIn,
+  learnedIn,
   isGrown,
   isOpen,
   openParts,
@@ -155,7 +155,7 @@ export type Game = Readonly<{
   goAway: () => void
   /** Turns to a page that the title leads to. */
   open: (page: TitlePage) => void
-  /** Keeps the gold of a run that is left for good. */
+  /** Leaves a run for good, and all that is carried in it. */
   leave: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
@@ -192,6 +192,12 @@ const FALLEN_STEPS = 110
 /** So much of a fall is always seen. After that, a press goes on. */
 const FALL_SEEN_STEPS = 50
 const WON_STEPS = 320
+const HOME_STEPS = 130
+const LAST_STEPS = {
+  fallen: FALLEN_STEPS,
+  won: WON_STEPS,
+  home: HOME_STEPS,
+} as const
 
 /** These change how loud it is, and nothing on the title. */
 const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
@@ -250,9 +256,12 @@ export const createGame = ({
     screen = next
     shownSteps = 0
   }
-  /** What the hero has on it is safe from a page that is closed. */
+  /**
+   * What was found out is safe from a page that is closed. What the hero carries isn't:
+   * closing it, or leaving, is no way home.
+   */
   const save = (run?: Run) =>
-    saveLegacy(storage, run ? gainedIn(legacy, run) : legacy)
+    saveLegacy(storage, run ? learnedIn(legacy, run) : legacy)
   /** The three heirs, once it is settled what was found by the last one. */
   const showHeirs = () => {
     const { gear } = legacy
@@ -552,7 +561,7 @@ export const createGame = ({
           screen.run = next
           break
         }
-        const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
+        const lastSteps = LAST_STEPS[run.ending ?? "fallen"]
         const isHurried =
           run.ending === "fallen" &&
           !isSwept(run) &&

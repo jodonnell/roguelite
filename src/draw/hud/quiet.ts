@@ -1,3 +1,4 @@
+import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 
@@ -24,7 +25,8 @@ export const createQuiet = () => {
       left = GOLD_SECONDS
     },
     step(run: Run, seconds: number) {
-      const isPeace = isWon(run.rooms[run.at]) || !!run.ending
+      const isPeace =
+        (isWon(run.rooms[run.at]) && !isHuntedHere(run)) || !!run.ending
       if (shown !== run) {
         shown = run
         all = purse = isPeace ? 1 : 0

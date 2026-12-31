@@ -1,3 +1,4 @@
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import type { createTeller, Told } from "./teller"
@@ -25,7 +26,7 @@ export const createMoments = (tell: ReturnType<typeof createTeller>) => {
       best = null
       halls = 0
       hasTold = false
-      const held = run.rooms.filter(({ foes }) => foes.length > 0).length
+      const held = run.rooms.filter((room) => holdersOf(room).length > 0).length
       // The last of them is that of the boss.
       middle = Math.max(1, Math.min(MIDDLE_AFTER, Math.ceil((held - 1) / 2)))
     }

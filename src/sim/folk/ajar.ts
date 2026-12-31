@@ -190,6 +190,7 @@ export const ajar: Folk = {
     lost: "#last left me sitting in a strange room. There was a draft. It was me.",
   },
   fell: "#last did not come back. I stayed a little open, in case.",
+  cameHome: "#last went home in a basket! It has no door. I try not to mind.",
   won: "#last won! I clapped. It is how I shut.",
   small: [
     "This is my wall! Listen to how well I shut.",

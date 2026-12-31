@@ -1,3 +1,4 @@
+import { isHunter } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 import { spellLooks } from "../spells"
 import type { Light } from "./filter"
@@ -9,6 +10,7 @@ const WARM: Color = [1, 0.72, 0.4]
 const LAMP: Color = [1, 0.55, 0.2]
 const DANGER: Color = [1, 0.26, 0.14]
 const SPELL: Color = [0.8, 1, 0.45]
+const GILT: Color = [1, 0.72, 0.26]
 const PETAL: Color = [0.75, 0.4, 1]
 const SPARK: Color = [1, 0.9, 0.7]
 
@@ -74,6 +76,8 @@ export const createLights = () => {
       time: number,
       /** What shines from the furniture. */
       furniture: readonly Light[] = [],
+      /** What is left of the lamps. */
+      dread = 1,
     ): Light[] {
       const { hero, shots, conjured } = run
       const middle = hero.y - hero.height / 2
@@ -91,6 +95,14 @@ export const createLights = () => {
           color: DANGER,
           strength: 0.9,
         }))
+      // The gold in its wings shines from far away.
+      const hunter = run.rooms[run.at].foes.filter(isHunter).map((foe) => ({
+        x: foe.x,
+        y: foe.y - foe.height / 2,
+        reach: 430,
+        color: GILT,
+        strength: 1.4,
+      }))
       const nearLamps = lamps.toSorted((a, b) => farFrom(a) - farFrom(b))
       const left = castleLight(run)
       const others = [
@@ -102,6 +114,7 @@ export const createLights = () => {
           strength: 1.3 * (1 - steps / SPARK_STEPS) ** 2,
         })),
         ...warnings.slice(0, 2),
+        ...hunter,
         ...gardenLights(run),
         ...shots.map(({ x, y, height, look }) => ({
           x,
@@ -129,14 +142,14 @@ export const createLights = () => {
             y,
             reach: 210,
             color: partsOf(color),
-            strength: 0.42,
+            strength: 0.42 * dread,
           })),
         ...nearLamps.map(({ x, y }, i) => ({
           x,
           y,
           reach: 300,
           color: LAMP,
-          strength: 0.95 * flicker(i),
+          strength: 0.95 * flicker(i) * dread,
         })),
       ]
       return [

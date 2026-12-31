@@ -13,6 +13,7 @@ import {
   playLegacy,
   playRoom,
   playRun,
+  type Greed,
   type Setting,
 } from "./measure"
 import { lookAtFamily, playFamily } from "./pacing"
@@ -35,6 +36,7 @@ type Job =
       most: number
       isPlain?: boolean
       boss?: RoomName
+      greed?: Greed
     }
   | { kind: "candles" | "hen"; seed: number; level: LevelName; most: number }
   | { kind: "castles"; seed: number; heirs: number }
@@ -57,7 +59,14 @@ const play = (job: Job) => {
     case "boss":
       return [playBoss(outfit(job.setting, job.spent), job.hands, job.spell)]
     case "legacy":
-      return playLegacy(job.seed, job.level, job.most, job.boss, job.isPlain)
+      return playLegacy(
+        job.seed,
+        job.level,
+        job.most,
+        job.boss,
+        job.isPlain,
+        job.greed,
+      )
     case "candles":
       return playCandles(job.seed, job.level, job.most)
     case "castles":

@@ -15,6 +15,7 @@ import { newsAt } from "@/src/sim/news"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { needOf } from "@/src/sim/upgrades/tree"
+import { comeInto } from "../sim/play"
 import { createOldFamily } from "../sim/family"
 
 let saved: string | null
@@ -74,6 +75,11 @@ const die = (game: Game) => {
   hurtHero(run, 10_000, 0)
   for (let i = 0; i < 600 && game.screen.name === "run"; i += 1) wait(game, 1)
   expect(game.screen.name).toBe("summary")
+}
+/** Has the hero taken home from wherever it is. */
+const goHome = (game: Game) => {
+  runOf(game).ending = "home"
+  for (let i = 0; i < 600 && game.screen.name === "run"; i += 1) wait(game, 1)
 }
 /** Ends a run with a win, however far it had come. */
 const fell = (game: Game) => {
@@ -440,12 +446,17 @@ describe("the way through the game", () => {
         wait(game, 1)
       }
       expect(game.screen.name).toBe("daily")
-      if (i === 0) press(game, "confirm")
+      press(game, "confirm")
     }
-    // It belongs to nobody, but its gold comes home once.
-    expect(game.legacy.family).toHaveLength(before)
+    // Who falls there brings nothing home either.
+    expect(game.legacy.gold).toBeLessThan(gold + 30)
+    runOf(game).gold = 30
+    goHome(game)
+    expect(game.screen.name).toBe("daily")
     expect(game.legacy.gold).toBeGreaterThanOrEqual(gold + 30)
-    expect(game.legacy.days).toMatchObject([{ tries: 2 }])
+    // It belongs to nobody.
+    expect(game.legacy.family).toHaveLength(before)
+    expect(game.legacy.days).toMatchObject([{ tries: 3 }])
   })
 
   it("plays the heir that was chosen", () => {
@@ -528,10 +539,18 @@ describe("the way through the game", () => {
     }
   })
 
-  it("keeps the gold of an heir that fell, to spend on an upgrade", () => {
+  it("loses the gold of an heir that fell", () => {
     const game = newGame()
     toRun(game).gold = 100
     die(game)
+    expect(game.legacy.gold).toBe(0)
+  })
+
+  it("keeps the gold of an heir that came home, to spend on an upgrade", () => {
+    const game = newGame()
+    toRun(game).gold = 100
+    goHome(game)
+    expect(summaryOf(game).run.ending).toBe("home")
     expect(game.legacy.gold).toBe(100)
     turnPage(game)
     press(game, "confirm")
@@ -684,7 +703,7 @@ describe("the save", () => {
   it("has the gold and the upgrades in it when the game is opened again", () => {
     const game = newGame()
     toRun(game).gold = 1000
-    die(game)
+    goHome(game)
     turnPage(game)
     press(game, "confirm")
     choose(game, "porridge")
@@ -695,13 +714,20 @@ describe("the save", () => {
     expect(Object.keys(again.legacy.levels)).not.toEqual([])
   })
 
-  it("has the gold of a run that was left, and only once if it goes on", () => {
+  it("has nothing of what a run that was left had in its purse", () => {
     const game = newGame()
-    toRun(game).gold = 100
+    const run = toRun(game)
+    run.gold = 100
+    // A new room is a reason to save, but only what was found out.
+    run.panes = { inTurn: 1 }
+    comeInto(run, run.castle.rooms[run.at].exits[0].to)
+    wait(game, 2)
     game.leave()
-    expect(newGame().legacy.gold).toBe(100)
-    // The browser kept its window.
-    die(game)
+    const { legacy } = newGame()
+    expect(legacy.gold).toBe(0)
+    expect(legacy.panes).toEqual({ inTurn: 1 })
+    // The browser kept its window, and it goes on.
+    goHome(game)
     expect(newGame().legacy.gold).toBe(100)
   })
 
