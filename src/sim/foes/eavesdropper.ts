@@ -12,7 +12,7 @@ const SLIDE_SPEED = 5
 const NOTICES = 11 * CELL
 /** It hears steps far below it, and comes down for them. */
 const HEARS = 17 * CELL
-const IDLE_STEPS = 46
+const IDLE_STEPS = 34
 const WINDUP_STEPS = 46
 const STRIKE_STEPS = 16
 /** It listens for at least so long whether its shout has hit. */
@@ -20,7 +20,7 @@ const REST_STEPS = 56
 const STARTLED_STEPS = 132
 const FALL_ACCELERATION = 1.1
 const FALL_SPEED = 16
-const HOOT_SPEED = 8.6
+const HOOT_SPEED = 9.8
 const HOOT_DAMAGE = 14
 
 const clamp = (value: number, least: number, most: number) =>
@@ -85,7 +85,8 @@ export const eavesdropper: FoeKind = {
   gold: 12,
   // Its echo hits them too.
   goesWith: ["candleback", "leaflet", "biter"],
-  isHarmless: ({ mood }) => mood === "rest",
+  // It comes down onto heads as it listens: only what it shouts is meant to hurt.
+  isHarmless: ({ mood }) => mood !== "strike",
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "startled" ? 1.6 : 1,
   act(foe, run) {

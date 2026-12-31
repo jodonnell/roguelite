@@ -77,8 +77,11 @@ describe("the eavesdropper", () => {
     const { health } = gossipOf(run)
     hurtFoe(run, gossipOf(run), 1, 1)
     expect(health - gossipOf(run).health).toBeGreaterThan(1)
-    // It climbs up again once it has got over that.
-    playUntil(run, () => gossipOf(run).y < FLOOR - CELL)
+    // It climbs up again once it has got over that, past whoever stands there.
+    Object.assign(run.hero, { x: gossipOf(run).x, y: FLOOR, safeSteps: 0 })
+    playUntil(run, () => gossipOf(run).mood === "windup")
+    expect(gossipOf(run).y).toBeLessThan(FLOOR - CELL)
+    expect(run.hero.health).toBe(run.stats.health)
   })
 
   it("hurts whoever is in the way of the echo, foes too", () => {

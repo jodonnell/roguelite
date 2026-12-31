@@ -4,8 +4,8 @@ import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
-const PLUM = "#8a5cf6"
-const LILAC = "#b48cff"
+const PLUM = "#a87cff"
+const LILAC = "#d2b4ff"
 const BLUSH = "#ff9ac8"
 const CREAM = "#fff0c4"
 const BRASS = "#ffc23a"
@@ -26,7 +26,7 @@ const ear = (way: 1 | -1): Glass => {
   return [
     {
       points: at([-4, 14, 4, -22, 26, -50, 54, -58, 62, -34, 50, -4, 24, 16]),
-      colors: [PLUM, LILAC, "#7a4ae0"],
+      colors: [PLUM, LILAC, "#9468f0"],
       cut: (x, y) => Math.floor((x * way - y) / 30),
     },
     {
@@ -99,7 +99,7 @@ export const eavesdropper: FoeGlass = {
             0, -54, 24, -48, 42, -26, 46, 4, 42, 34, 24, 52, -4, 55, -30, 48,
             -44, 26, -44, -4, -38, -30, -22, -48,
           ],
-          colors: [PLUM, LILAC, "#9a70fa"],
+          colors: [PLUM, LILAC, "#bc94ff"],
           cut: (x, y) => (y < -20 ? 0 : 2) + (x < 0 ? 0 : 1),
         },
         {
