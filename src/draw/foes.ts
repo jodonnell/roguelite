@@ -21,13 +21,13 @@ type FoesView = Readonly<{
 }>
 
 /** The sign of a warning is never higher than this on the screen. */
-const WARNING_FROM = 60
-const WARNING_UNDER = 62
+const WARNING_FROM = 78
+const WARNING_UNDER = 70
+/** So far over all that is drawn of the foe. */
+const WARNING_GAP = 13
 
 const createFoeView = (kind: Foe["kind"], id: number) => {
-  const look = foeGlasses[kind]
-  const figure = createFoeFigure(look, id)
-  const high = look.high ?? kindOf(kind).height
+  const figure = createFoeFigure(foeGlasses[kind], id)
   // It has to be seen before any wall, so there is white around it.
   const warning = new Container({
     children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
@@ -44,6 +44,8 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
   const reach = Math.max(width, height) * 0.72
   const view = new Container({ children: [figure.view, ward, warning] })
   let time = 0
+  /** How high it has been drawn in this wind-up. */
+  let high = 0
 
   return {
     view,
@@ -60,8 +62,13 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
       ward.rotation = time * 0.03
       ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
       warning.visible = foe.mood === "windup"
+      if (!warning.visible) {
+        high = 0
+        return
+      }
+      high = Math.max(high, y - figure.edges(true).top)
+      const over = y - high - WARNING_GAP
       // Under a foe that hangs right below the edge of the screen.
-      const over = y - high - 44
       warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
       warning.scale.set(0.95 + Math.sin(time * 0.5) * 0.15)
     },

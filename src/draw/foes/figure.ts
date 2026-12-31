@@ -1,13 +1,20 @@
-import { Container, type PointData, RenderLayer } from "pixi.js"
+import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { mix, placeOf } from "../between"
 import { createHalo } from "../glass/halo"
-import type { Glass } from "../glass/paintPart"
+import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
+import {
+  type Edges,
+  NOWHERE,
+  placeOfView,
+  withGlass,
+  withRibbon,
+} from "./edges"
 
 /** What a part can do: be moved, turned, and made wider or taller. */
 type Place = Readonly<{
@@ -48,6 +55,11 @@ type FoePart = Readonly<{
    */
   bends?: readonly number[]
   blinks?: boolean
+  /**
+   * It is nothing but light of this color, as flames and sounds are. Only that may
+   * be far outside of where the foe can be hit.
+   */
+  light?: string
 }>
 
 /** What a foe does right now, for all that goes on by itself. */
@@ -77,8 +89,6 @@ export type FoeGlass = Readonly<{
   parts: Readonly<Record<string, FoePart>>
   /** Its parts are drawn larger than they are in a room. */
   scale?: number
-  /** How high its warning hangs, in pixels, if it winds up taller than it is. */
-  high?: number
   /**
    * For each mood. "windup toll" goes before "windup", for foes with more than
    * one attack. "all" is the foe itself, which turns about its feet.
@@ -106,6 +116,8 @@ const RESTING_LIGHT = 0.74
 const WARNING = "#ff2f14"
 const STRIKING = "#ff8a2e"
 const WARMING_STEPS = 9
+/** How bright the glow is around what is only light. */
+const SHINING = 0.6
 
 const clamp = (value: number, least: number, most: number) =>
   Math.max(least, Math.min(most, value))
@@ -181,8 +193,13 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       picture = createPart(one)
       const halo = createHalo(one)
       const place = new Container({ children: [halo] })
-      halos.push(place)
-      layer.attach(halo)
+      if (part.light) {
+        halo.tint = part.light
+        halo.alpha = SHINING
+      } else {
+        halos.push(place)
+        layer.attach(halo)
+      }
       if (face) faces[face] = place
       view.addChildAt(place, 0)
     }
@@ -307,6 +324,18 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         place.visible = face === look
       }
     },
+    /** These edges, and those of what is seen of it. `at` is where it is. */
+    reach(edges: Edges, at: Matrix): Edges {
+      if (bends && glass) {
+        return withRibbon(edges, ribbon, sizeOf(glass).height / 2, at)
+      }
+      const face = shown.find(({ view: { label, visible } }) => {
+        return visible && label && label in looks
+      })
+      let all = glass ? withGlass(edges, glass, at) : edges
+      if (face) all = withGlass(all, looks[face.view.label], at)
+      return all
+    },
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
     },
@@ -337,6 +366,8 @@ export type FoeFigure = Readonly<{
   hit: (direction: number) => void
   step: (foe: Foe, isFrozen: boolean) => void
   draw: (foe: Foe, alpha: number) => void
+  /** How far it reaches in the room, as it is drawn, with its light or without. */
+  edges: (hasLight: boolean) => Edges
   /** It has fallen: from now on its parts fly about, each by itself. */
   shatter: (direction: number) => void
   /** One step of falling apart. Tells whether there is anything left of it. */
@@ -467,6 +498,19 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     light = mix(light, foe.mood === "rest" ? RESTING_LIGHT : 1, 0.16)
   }
 
+  const edges = (hasLight: boolean): Edges => {
+    const placed: Record<string, Matrix> = {}
+    const at = placeOfView(root, placeOfView(view))
+    let all = NOWHERE
+    for (const joint of joints) {
+      const { on, light: isLight } = joint.part
+      placed[joint.name] = placeOfView(joint.view, on ? placed[on] : at)
+      if (isLight && !hasLight) continue
+      all = joint.reach(all, placed[joint.name])
+    }
+    return all
+  }
+
   return {
     view,
     hit(direction) {
@@ -517,6 +561,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         }
       }
     },
+    edges,
     shatter(direction) {
       glow.detachAll()
       // What hangs on something comes off before that does.

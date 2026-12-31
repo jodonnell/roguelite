@@ -28,7 +28,6 @@ const EYES = {
 
 /** A full pot of ink that is easily upset. */
 export const sloshpot: FoeGlass = {
-  high: 100,
   parts: {
     farFoot: { at: [-22, 0], glass: foot },
     nearFoot: { at: [18, 0], glass: foot },
