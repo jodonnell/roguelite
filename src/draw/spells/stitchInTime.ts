@@ -82,9 +82,10 @@ const emblem: Glass = [
 
 type Place = Readonly<{ x: number; y: number }>
 
+/** Where the thread goes through a foe: under its face, which has to be seen. */
 const middleOf = (foe: Foe, alpha: number): Place => {
   const { x, y } = placeOf(foe, alpha)
-  return { x, y: y - foe.height * 0.55 }
+  return { x, y: y - Math.min(foe.height * 0.24, 60) }
 }
 
 /** Points on a thread that hangs between two places. */
