@@ -6,17 +6,27 @@ export type Output = Readonly<{
   /** How loud all of it is, and how loud the music is within it. */
   all: GainNode
   effects: GainNode
-  /** The music is played dry, as its drums and its bass want no hall. */
   music: GainNode
-  /** Those of its players who stand in the hall. */
+  /** What of the music is to echo. It has a larger hall than the blows have. */
   musicHall: GainNode
 }>
 
 const EFFECTS_ECHO = 0.16
 /** The music stays behind the blows, which have to be heard first. */
-const MUSIC_LEVEL = 0.5
-const ECHO_SECONDS = 2.2
-const ECHO_FADE = 3.2
+const MUSIC_LEVEL = 0.36
+
+type Hall = Readonly<{
+  seconds: number
+  /** The higher, the sooner it is quiet. */
+  fade: number
+  /** How much of the high tones its stones give back at first. */
+  bright: number
+  /** The seconds that it takes until the first echo is all there. */
+  opens: number
+}>
+const STAIRS: Hall = { seconds: 2.2, fade: 3.2, bright: 0.6, opens: 0 }
+/** A nave at night. It echoes for long, and darkly. */
+const NAVE: Hall = { seconds: 4.6, fade: 3.4, bright: 0.34, opens: 0.035 }
 /** How far to a side a sound at the edge of the room is heard. */
 const PAN_REACH = 0.6
 
@@ -52,9 +62,12 @@ const addCeiling = (from: AudioNode, to: AudioNode) => {
 }
 
 /** Noise that dies away, which is what a clap in a stone hall leaves behind. */
-const hallOf = (context: BaseAudioContext): AudioBuffer => {
+const hallOf = (
+  context: BaseAudioContext,
+  { seconds, fade, bright, opens }: Hall,
+): AudioBuffer => {
   const { sampleRate } = context
-  const length = Math.floor(ECHO_SECONDS * sampleRate)
+  const length = Math.floor(seconds * sampleRate)
   const buffer = context.createBuffer(2, length, sampleRate)
   for (let side = 0; side < 2; side += 1) {
     const samples = buffer.getChannelData(side)
@@ -62,8 +75,9 @@ const hallOf = (context: BaseAudioContext): AudioBuffer => {
     for (let i = 0; i < length; i += 1) {
       const left = 1 - i / length
       // The later, the duller, as stone takes the high tones first.
-      soft += (Math.random() * 2 - 1 - soft) * (0.12 + 0.6 * left ** 2)
-      samples[i] = soft * left ** ECHO_FADE
+      soft += (Math.random() * 2 - 1 - soft) * (0.12 + bright * left ** 2)
+      const open = opens ? Math.min(1, i / (opens * sampleRate)) : 1
+      samples[i] = soft * left ** fade * open
     }
   }
   return buffer
@@ -84,9 +98,12 @@ export const createOutput = (context: BaseAudioContext): Output => {
   all.gain.value = 0
   all.connect(room)
 
-  const hall = context.createConvolver()
-  hall.buffer = hallOf(context)
-  hall.connect(all)
+  const [stairs, nave] = [STAIRS, NAVE].map((size) => {
+    const hall = context.createConvolver()
+    hall.buffer = hallOf(context, size)
+    hall.connect(all)
+    return hall
+  })
 
   const busTo = (...ways: readonly (readonly [AudioNode, number])[]) => {
     const bus = context.createGain()
@@ -99,9 +116,9 @@ export const createOutput = (context: BaseAudioContext): Output => {
   }
   return {
     all,
-    effects: busTo([all, 1], [hall, EFFECTS_ECHO]),
+    effects: busTo([all, 1], [stairs, EFFECTS_ECHO]),
     music: busTo([all, MUSIC_LEVEL]),
-    musicHall: busTo([hall, MUSIC_LEVEL]),
+    musicHall: busTo([nave, MUSIC_LEVEL]),
   }
 }
 

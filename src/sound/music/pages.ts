@@ -1,60 +1,55 @@
-import { subs } from "./basses"
-import { calmDrums } from "./drums"
-import { ripples, tune } from "./hooks"
-import { panes } from "./panes"
+import { hold, tune } from "./hands"
 import type { Piece } from "./piece"
+import { DOWN, LATE, ROUND } from "./theme"
 
-/** The castle's hook at half its speed, from a thing that was played too often. */
+const always = () => 1
+
+/** The family's window. Somebody plays next door, and after a while isn't alone. */
 export const pages: Piece = {
-  ...panes,
-  pace: panes.pace * 2,
-  swing: 0.2,
+  pace: 60 / 58 / 4,
+  sway: [1.02, 1, 1, 1.04],
+  fights: [0],
+  landing: 0,
+  round: ROUND,
+  chords: DOWN,
   parts: [
-    {
-      name: "dust",
-      heard: () => 1,
-      play(stage, at, { step, pace }, loud) {
-        if (step % 8 > 0) return
-        stage.hit(at, "hook", "dust", { loud: 0.5 * loud, seconds: pace * 8 })
-      },
-    },
-    calmDrums(() => 0.65),
-    subs(
-      [
-        [
-          "D2 - - - . . D2 .",
-          "D2 - - - - . . .",
-          "F1 - - - . . F1 .",
-          "F1 - - - - . . .",
-          "C2 - - - . . C2 .",
-          "C2 - - - - . . .",
-          "G1 - - - . . G1 .",
-          "A1 - - - - . . .",
-        ],
-      ],
-      () => 0.6,
-    ),
     tune({
-      name: "music box",
-      on: "musicBox",
-      line: panes.hook,
-      loud: 0.55,
-      rings: 2,
-      heard: () => 1,
+      name: "piano round",
+      on: "piano",
+      line: ROUND,
+      loud: 0.42,
+      rings: 3.5,
+      breath: [0.9, 1, 1, 0.85],
+      heard: always,
+      // Every third time only the chords are left.
+      plays: (bar) => bar % 36 < 24,
     }),
-    ripples(panes.chords, [1, -1, 2, -1, 3, -1, 2, -1], {
-      name: "harpsichord",
-      on: "harpsichord",
-      loud: 0.1,
-      heard: () => 1,
+    hold({
+      name: "piano left",
+      on: "piano",
+      chords: DOWN,
+      which: [0, 1],
+      loud: 0.36,
+      heard: always,
+    }),
+    hold({
+      name: "violas",
+      on: "violas",
+      chords: DOWN,
+      which: [3],
+      loud: 0.34,
+      joins: [7, 12],
+      heard: always,
     }),
     tune({
-      name: "harmonica",
-      on: "harmonica",
-      line: panes.hook,
-      loud: 0.13,
-      heard: () => 1,
-      plays: (bar) => bar % 16 >= 8,
+      name: "cello",
+      on: "cello",
+      line: LATE,
+      part: 0.5,
+      loud: 0.42,
+      joins: [11, 14],
+      heard: always,
+      plays: (bar) => bar % 24 >= 12,
     }),
   ],
 }

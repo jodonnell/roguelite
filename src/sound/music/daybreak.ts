@@ -1,69 +1,82 @@
-import { subs } from "./basses"
-import { breaks, calmDrums, landings, rides } from "./drums"
-import { ripples, stabs, tune } from "./hooks"
-import { panes, ROLLING } from "./panes"
-import { between, type Mood, type Piece } from "./piece"
+import { hold, pulse, tune } from "./hands"
+import type { Piece } from "./piece"
+import { DOWN, LATE, ROUND } from "./theme"
 
-const from =
-  (start: number, end: number) =>
-  ({ color }: Mood) =>
-    between(start, end)(color)
+const always = () => 1
 
 /**
- * The title. It is still night in the window: one music box, and a hum. As the sun
- * rises in there the others wake up, and in the end the drums roll behind the glass.
+ * The title. It is still night in the window, and there is one piano. As the sun rises
+ * in there the others come in, one after the other, and it grows for two minutes.
  */
 export const daybreak: Piece = {
-  ...panes,
-  dawns: 16,
+  pace: 60 / 60 / 4,
+  sway: [1.01, 1, 1, 1.02],
+  fights: [0],
+  landing: 0,
+  round: ROUND,
+  chords: DOWN,
   parts: [
     tune({
-      name: "music box",
-      on: "musicBox",
-      line: panes.hook,
-      loud: 0.36,
-      rings: 3,
-      heard: () => 1,
+      name: "piano round",
+      on: "piano",
+      line: ROUND,
+      loud: 0.5,
+      rings: 3.5,
+      heard: always,
     }),
-    stabs(panes.chords, ["x..............."], {
-      name: "panes",
-      on: "choir",
-      loud: 0.16,
-      rings: 7.4,
-      heard: () => 1,
+    hold({
+      name: "piano left",
+      on: "piano",
+      chords: DOWN,
+      which: [0, 1],
+      loud: 0.42,
+      joins: [1, 4],
+      heard: always,
     }),
-    calmDrums((mood) => from(0.1, 0.25)(mood) * (mood.color < 0.75 ? 0.6 : 0)),
-    subs(
-      [
-        [
-          "D2 - - - - - - -",
-          "- - - - - - . .",
-          "F1 - - - - - - -",
-          "- - - - - - . .",
-          "C2 - - - - - - -",
-          "- - - - - - . .",
-          "G1 - - - - - - -",
-          "A1 - - - - - . .",
-        ],
-      ],
-      (mood) => from(0.2, 0.5)(mood) * 0.8,
-    ),
-    ripples(panes.chords, [4, 5, 7, 6, 5, 7, 4, 5, 7, 6, 5, 7], {
-      name: "ripples",
-      on: "musicBox",
-      loud: 0.14,
-      part: 2,
-      heard: from(0.4, 0.6),
+    hold({
+      name: "violas",
+      on: "violas",
+      chords: DOWN,
+      which: [3],
+      loud: 0.42,
+      joins: [3, 8],
+      heard: always,
     }),
     tune({
-      name: "harmonica",
-      on: "harmonicaHigh",
-      line: panes.hook,
-      loud: 0.22,
-      heard: from(0.45, 0.75),
+      name: "violins",
+      on: "violins",
+      line: LATE,
+      loud: 0.55,
+      joins: [6, 16],
+      heard: always,
     }),
-    breaks([ROLLING], ({ color }) => (color >= 0.75 ? 0.62 : 0)),
-    rides("x.x.x.x.x.x.x.x.", ({ color }) => (color >= 1 ? 0.5 : 0)),
-    landings,
+    hold({
+      name: "deep",
+      on: "deep",
+      chords: DOWN,
+      which: [0],
+      loud: 0.62,
+      joins: [9, 18],
+      heard: always,
+    }),
+    pulse({
+      name: "celli pulse",
+      on: "celli",
+      chords: DOWN,
+      which: [1, 2],
+      marks: ["X.x.x.x.X.x.x.x."],
+      loud: 0.8,
+      joins: [14, 26],
+      heard: always,
+    }),
+    tune({
+      name: "violins high",
+      on: "violins",
+      line: LATE,
+      part: 2,
+      loud: 0.5,
+      joins: [20, 30],
+      heard: always,
+    }),
   ],
 }

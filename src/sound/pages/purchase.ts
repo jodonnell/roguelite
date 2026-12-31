@@ -1,20 +1,20 @@
 import { glow, tinkle } from "../glass"
-import { panes } from "../music/panes"
-import { BARS, noteAt, STEPS } from "../music/piece"
+import { chordAt } from "../music/piece"
+import { DOWN } from "../music/theme"
 import { pitchOf } from "../scale"
 import { later, noise, type Synth, tone } from "../synth"
 
 type Step = Readonly<{ pitch: number; chord: readonly number[] }>
 
-/** The castle's hook, note by note, each with the chord that belongs to it. */
-const TUNE: readonly Step[] = Array.from({ length: BARS * STEPS }).flatMap(
-  (_, place) => {
-    const bar = Math.floor(place / STEPS)
-    const note = noteAt(panes.hook, { bar, step: place % STEPS })
-    const chord = panes.chords[bar].map(pitchOf)
-    return note ? [{ pitch: note.pitch, chord }] : []
-  },
-)
+/** The three notes that go round in all the music. */
+const ROUND = ["A4", "E5", "D5"].map(pitchOf)
+
+/** Each purchase has the next of them, and each time round the chord moves on. */
+const TUNE: readonly Step[] = DOWN.flatMap((_, bar) => {
+  const { notes, isNew } = chordAt(DOWN, bar)
+  const chord = notes.map((pitch) => pitch * 2)
+  return isNew ? ROUND.map((pitch) => ({ pitch, chord })) : []
+})
 
 const glass = (synth: Synth, pitch: number, loud: number, length: number) => {
   tone(synth, { from: pitch, length, loud })
@@ -23,8 +23,8 @@ const glass = (synth: Synth, pitch: number, loud: number, length: number) => {
 
 /**
  * A feather lights up. The light runs up a chord, and opens into one note of the
- * castle's tune. The next purchase has the next note: whoever wants to know how it
- * goes on has to buy another.
+ * castle's round. The next purchase has the next one, and the chord under them moves
+ * on: whoever wants to know how it goes on has to buy another.
  */
 export const purchase = (synth: Synth, bought: number, isFull: boolean) => {
   const { pitch, chord } = TUNE[Math.max(0, bought - 1) % TUNE.length]

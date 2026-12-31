@@ -6,81 +6,100 @@ import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { pieces } from "@/src/sound/music"
 import {
-  APART_STEPS,
-  BARS,
   type Mood,
+  chordAt,
   noteAt,
   type Piece,
   STEPS,
 } from "@/src/sound/music/piece"
 import { scoreOf } from "@/src/sound/music/score"
-import type { Hit, Stage } from "@/src/sound/music/stage"
+import type { Stage, Struck } from "@/src/sound/music/stage"
 import { enterBoss } from "@/test/sim/play"
 
-const plain = { phase: "drop", force: 0, color: 0, turn: 0 } as const
-const heardIn = (piece: Piece, mood: Partial<Mood>) =>
-  piece.parts.filter(({ heard }) => heard({ ...plain, ...mood }) > 0).length
+const plain = { phase: "fight", force: 0, color: 0, turn: 0 } as const
 
-const CASTLES = ["panes", "escapement", "undercroft"] as const
+type Heard = Readonly<{
+  part: string
+  loud: number
+  pitch: number
+  seconds?: number
+}>
+/** All notes that a piece plays in so many bars of a phase. */
+const playedIn = (piece: Piece, mood: Partial<Mood>, bars = 48): Heard[] => {
+  const notes: Heard[] = []
+  let part = ""
+  const stage = {
+    strike: (_at: number, _name: string, note: Struck) =>
+      notes.push({ part, ...note }),
+    sing: (_name: string, note: Struck) => notes.push({ part, ...note }),
+  } as unknown as Stage
+  const now = { ...plain, ...mood }
+  for (let past = 0; past < bars * STEPS; past += 1) {
+    const [bar, step] = [Math.floor(past / STEPS), past % STEPS]
+    const moment = { mood: now, bar, step, past, pace: piece.pace }
+    for (const one of piece.parts) {
+      part = one.name
+      const loud = one.heard(now)
+      if (loud > 0) one.play(stage, 1, moment, loud)
+    }
+  }
+  return notes
+}
+const partsIn = (piece: Piece, mood: Partial<Mood>, bars?: number) =>
+  new Set(playedIn(piece, mood, bars).map(({ part }) => part)).size
+const loudIn = (piece: Piece, mood: Partial<Mood>, bars?: number) =>
+  playedIn(piece, mood, bars).reduce((sum, { loud }) => sum + loud, 0)
+
+const CASTLES = ["ashes", "breathing", "below"] as const
 const LINE_LENGTHS = [4, 8, 16]
+const PHASES = ["calm", "fight", "won", "apart"] as const
 
 describe.each(CASTLES)("the castle's %s", (name) => {
   const piece = pieces[name]
-  it("has more to be heard the harder the fight is", () => {
-    const [one, some, many] = [0.1, 0.5, 1].map((force) =>
-      heardIn(piece, { force }),
-    )
-    expect(some).toBeGreaterThan(one)
-    expect(many).toBeGreaterThan(some)
+  it("grows with a fight, and sooner the harder that is", () => {
+    const [soon, later] = [1, 12].map((bars) => partsIn(piece, {}, bars))
+    expect(later).toBeGreaterThan(soon)
+    const [easy, hard] = [0, 1].map((force) => loudIn(piece, { force }, 2))
+    expect(hard).toBeGreaterThan(easy)
   })
 
   it("gets fuller in the calm as color returns", () => {
     const [grey, painted] = [0, 1].map((color) =>
-      heardIn(piece, { phase: "calm", color }),
+      loudIn(piece, { phase: "calm", color }),
     )
     expect(painted).toBeGreaterThan(grey)
+  })
+
+  it("is quieter where nobody fights", () => {
+    const calm = loudIn(piece, { phase: "calm", color: 1 })
+    expect(calm).toBeLessThan(loudIn(piece, {}) / 2)
   })
 })
 
 describe.each(Object.entries<Piece>(pieces))("the piece %s", (_, piece) => {
-  it("has notes that can be played, for every step of its bars", () => {
-    const { hook, chords } = piece
-    expect(chords).toHaveLength(BARS)
-    expect(hook).toHaveLength(BARS)
-    for (const bar of hook) {
-      expect(LINE_LENGTHS).toContain(bar.split(" ").length)
+  it("has notes and chords that can be played, in every bar", () => {
+    const { round, chords } = piece
+    for (const [bar, marks] of round.entries()) {
+      expect(LINE_LENGTHS).toContain(marks.split(" ").length)
+      const { notes, bars } = chordAt(chords, bar)
+      expect(notes.length).toBeGreaterThan(1)
+      expect(bars).toBeGreaterThan(0)
     }
-    const notes = Array.from({ length: BARS * STEPS }, (_, place) =>
-      noteAt(hook, { bar: Math.floor(place / STEPS), step: place % STEPS }),
+    const notes = Array.from({ length: round.length * STEPS }, (_, place) =>
+      noteAt(round, { bar: Math.floor(place / STEPS), step: place % STEPS }),
     ).filter((note) => note !== null)
-    expect(notes.length).toBeGreaterThan(BARS)
+    expect(notes.length).toBeGreaterThan(round.length)
   })
 
   it("plays nothing but what can be played, in any mood", () => {
-    const hits: Hit[] = []
-    const stage = {
-      hit: (_at: number, _place: string, _name: string, hit: Hit) =>
-        hits.push(hit),
-      push() {},
-    } as unknown as Stage
-    for (const phase of ["calm", "break", "drop", "bright", "apart"] as const) {
-      for (const turn of [0, 1, 2]) {
-        const mood = { phase, force: 1, color: 1, turn }
-        const all = phase === "apart" ? APART_STEPS : 32 * STEPS
-        for (let past = 0; past < all; past += 1) {
-          const [bar, step] = [Math.floor(past / STEPS), past % STEPS]
-          const left = all - past
-          const moment = { mood, bar, step, past, left, pace: piece.pace }
-          for (const part of piece.parts) {
-            const loud = part.heard(mood)
-            if (loud > 0) part.play(stage, 1, moment, loud)
-          }
-        }
-      }
-    }
-    expect(hits.length).toBeGreaterThan(0)
-    for (const { loud, rate = 1, pitch = 1, seconds = 1 } of hits) {
-      for (const value of [loud, rate, pitch, seconds]) {
+    const notes = PHASES.flatMap((phase) =>
+      [0, 1, 2].flatMap((turn) =>
+        playedIn(piece, { phase, force: 1, color: 1, turn }),
+      ),
+    )
+    expect(notes.length).toBeGreaterThan(0)
+    for (const { loud, pitch, seconds = 1 } of notes) {
+      for (const value of [loud, pitch, seconds]) {
         expect(value).toBeGreaterThan(0)
         expect(value).toBeLessThan(5000)
       }
@@ -122,17 +141,17 @@ describe("what is played", () => {
     return room
   }
 
-  it("drops where there are foes, and opens up when all have fallen", () => {
+  it("gets heavy where there are foes, and opens up when all have fallen", () => {
     const game = newGame()
     const room = toFoes(toRun(game))
     const { force } = scoreOf(game.screen)!
-    expect(scoreOf(game.screen)?.phase).toBe("drop")
+    expect(scoreOf(game.screen)?.phase).toBe("fight")
     room.foes.length = 1
-    expect(scoreOf(game.screen)?.phase).toBe("drop")
+    expect(scoreOf(game.screen)?.phase).toBe("fight")
     expect(scoreOf(game.screen)?.force).toBeLessThan(force)
     room.foes.length = 0
     room.color = 1
-    expect(scoreOf(game.screen)).toMatchObject({ phase: "bright", color: 1 })
+    expect(scoreOf(game.screen)).toMatchObject({ phase: "won", color: 1 })
   })
 
   it("is calm where nobody ever was", () => {
@@ -180,7 +199,7 @@ describe("what is played", () => {
     // As if it had landed
     lord.safeSteps = 0
     lord.mood = "rest"
-    expect(scoreOf(game.screen)).toMatchObject({ phase: "drop", force: 0 })
+    expect(scoreOf(game.screen)).toMatchObject({ phase: "fight", force: 0 })
     hurtFoe(run, lord, lord.health / 5, 1)
     expect(scoreOf(game.screen)?.force).toBeGreaterThan(0)
     hurtFoe(run, lord, lord.health, 1)

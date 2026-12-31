@@ -15,23 +15,21 @@ const AHEAD_FADE = 0.98
 const BREATH_SECONDS = 0.1
 const HUSH_SECONDS = 0.25
 
+/** A fight is not over before this many bars, as foes come and go. */
 const BEAT = STEPS / 4
-/** For how many steps it holds its breath before a drop: longer if a fight turns. */
-const BREAK_STEPS = 2 * BEAT
-const TURN_STEPS = 2 * STEPS
-/** A drop is not over before this many bars, as foes come and go. */
-const LEAST_DROP_BARS = 4
-/** Every drop begins eight bars further on: it has another break, or no hook. */
-const DROP_BARS = 8
-const DROPS = 3
-/** Each step is so much slower than the last, while it falls apart. */
-const SLOWER = 1.055
-/** The echo of the hooks comes three steps later, which is never on the beat. */
-const ECHO_STEPS = 3
-
-/** How clearly the drums are heard. */
-const clearnessOf = ({ phase, color }: Mood): number =>
-  phase === "calm" ? 0.15 + 0.5 * color : phase === "apart" ? 0.5 : 1
+const LEAST_FIGHT_BARS = 2
+/** The seconds of the first step when it comes apart, and each is so much slower. */
+const APART_PACE = 0.24
+const SLOWER = 1.045
+/**
+ * How quickly the last chord makes way, when a fight begins, when it is won, and when
+ * the hero falls.
+ */
+const LET_GO = { fight: 0.3, won: 0.9, apart: 0.25 } as const
+/** So much louder it is where no blows and warnings have to be heard over it. */
+const ALONE = 1.4
+/** How much of its sway a phrase keeps in a fight, where it is held together. */
+const FIGHT_SWAY = 0.4
 
 export const createConductor = (
   context: BaseAudioContext,
@@ -39,23 +37,18 @@ export const createConductor = (
   doors: Doors,
 ) => {
   const stage: Stage = createStage(context, kit, doors)
+  let isPlaying = false
   let playing: PieceName | null = null
   let mood: Mood = { phase: "calm", force: 0, color: 0, turn: 0 }
   /** Which bar of the piece it is at, and at which step of that. */
   let bar = 0
   let step = 0
-  /** How many steps this phase has gone on for, and how many drops there were. */
+  /** How many steps this phase has gone on for, and how many fights there were. */
   let past = 0
-  let drops = 0
-  /** The steps that are left of a break, or until it has fallen apart. */
-  let left = 0
-  /** The bars that this piece has been played for. */
-  let bars = 0
+  let fights = 0
   let nextAt = 0
   let ahead = AHEAD_SECONDS
   let lastTurn = context.currentTime
-  /** It has fallen apart, and is silent until something else is to be played. */
-  let isOver = false
 
   /** Looks as far ahead as it takes to get over a wait like the last ones. */
   const lookAhead = () => {
@@ -65,83 +58,86 @@ export const createConductor = (
     ahead = Math.max(AHEAD_SECONDS, Math.min(MOST_AHEAD_SECONDS, wanted))
   }
 
-  const go = (phase: Phase, steps = 0) => {
+  /** Has it go on in this phase from where it is, or from the start of a bar. */
+  const go = (phase: Phase, to?: number) => {
     mood = { ...mood, phase }
-    bar = phase === "drop" ? DROP_BARS * (drops % DROPS) : 0
-    if (phase === "drop") drops += 1
-    step = 0
     past = 0
-    left = steps
+    if (to === undefined) return
+    bar = to
+    step = 0
   }
 
-  /** The phase to go to on this beat, if it is another. */
-  const turnTo = ({ phase, turn, piece }: Score) => {
+  /** Goes to another phase on this beat, if there is a reason to. */
+  const turnTo = ({ phase, turn }: Score, piece: Piece) => {
+    const { fights: starts, landing } = piece
     const { phase: now } = mood
-    if (phase === "apart") {
-      if (now !== "apart") go("apart", APART_STEPS)
-      return
+    /** Goes to a bar that has another chord. */
+    const leap = (to: "fight" | "won" | "apart", at: number) => {
+      stage.letGo(nextAt, LET_GO[to])
+      go(to, at)
     }
-    if (now === "break") {
-      if (left > 0) return
-      go(phase === "drop" ? "drop" : phase)
-      return
-    }
-    const isOther = piece !== playing
-    if (phase === "drop") {
-      const isTurned = turn > mood.turn && !isOther
-      if (now !== "drop" || isTurned || isOther) {
-        go("break", isTurned ? TURN_STEPS : BREAK_STEPS)
-      }
+    if (phase === "apart") return leap("apart", 0)
+    if (phase === "fight") {
+      if (now === "fight" && turn <= mood.turn) return
+      leap("fight", starts[fights % starts.length])
+      fights += 1
       return
     }
     if (now === phase) return
-    // Nothing but a won room, or another one, ends a drop as soon as it has begun.
-    const isShort = now === "drop" && phase === "calm" && !isOther
-    if (isShort && (past < LEAST_DROP_BARS * STEPS || step > 0)) return
-    go(phase)
+    if (phase === "won") return leap("won", now === "fight" ? 0 : landing)
+    // Foes may be out of sight for a moment, and the tune is not to break off.
+    const isShort = past < LEAST_FIGHT_BARS * STEPS || step > 0
+    if (now !== "fight" || !isShort) go("calm")
   }
 
   const beginBeat = (score: Score) => {
-    turnTo(score)
+    const piece: Piece = pieces[score.piece]
     if (score.piece !== playing) {
+      if (playing) stage.letGo(nextAt, LET_GO.won)
       playing = score.piece
-      bars = 0
-      if (past > 0) go(mood.phase)
+      go("calm", 0)
     }
-    if (step > 0) return
-    const { pace, dawns }: Piece = pieces[score.piece]
-    const color = score.color * (dawns ? Math.min(1, bars / dawns) : 1)
-    const { force, turn } = score
+    turnTo(score, piece)
+    const { force, color, turn } = score
     mood = { ...mood, force, color, turn }
-    bars += 1
-    stage.echoAfter(nextAt, pace * ECHO_STEPS)
-    const seconds = mood.phase === "calm" ? 0.5 : 0.01
-    stage.unveil(nextAt, clearnessOf(mood), seconds)
+  }
+
+  /** How long this step is: a phrase breathes, and a fall gets slower and slower. */
+  const paceOf = ({ pace, sway }: Piece) => {
+    if (mood.phase === "apart") return APART_PACE * SLOWER ** past
+    const [now, next] = [bar, bar + 1].map((one) => sway[one % sway.length])
+    const slow = now + ((next - now) * step) / STEPS - 1
+    return pace * (1 + slow * (mood.phase === "fight" ? FIGHT_SWAY : 1))
   }
 
   const playStep = (score: Score) => {
-    if (step % BEAT === 0 && mood.phase !== "apart") {
-      beginBeat(score)
-    }
-    if (!playing) return
-    const { pace: usual, swing, parts }: Piece = pieces[playing]
-    const slowed = mood.phase === "apart" ? SLOWER ** (APART_STEPS - left) : 1
-    const pace = usual * slowed
-    const moment = { mood, bar, step, past, left, pace }
-    const at = nextAt + (step % 2) * swing * pace
-    for (const part of parts) {
-      const loud = part.heard(mood)
-      if (loud > 0) part.play(stage, at, moment, loud)
+    if (step % BEAT === 0 && mood.phase !== "apart") beginBeat(score)
+    const piece: Piece = pieces[playing ?? score.piece]
+    const pace = paceOf(piece)
+    const moment = { mood, bar, step, past, pace }
+    for (const part of piece.parts) {
+      const loud = part.heard(mood) * (mood.phase === "fight" ? 1 : ALONE)
+      if (loud > 0) part.play(stage, nextAt, moment, loud)
     }
     step += 1
     past += 1
-    if (left > 0) left -= 1
     if (step === STEPS) {
       step = 0
       bar += 1
     }
     nextAt += pace
-    if (mood.phase === "apart" && left === 0) isOver = true
+  }
+
+  /** It has said its last words, and is silent until something else is played. */
+  const isOver = () => mood.phase === "apart" && past >= APART_STEPS
+
+  const start = ({ turn }: Score) => {
+    const now = context.currentTime
+    stage.fade(now, 1, 0.005)
+    mood = { phase: "calm", force: 0, color: 0, turn }
+    playing = null
+    fights = 0
+    nextAt = now + BREATH_SECONDS
   }
 
   return {
@@ -150,26 +146,19 @@ export const createConductor = (
       lookAhead()
       const { currentTime } = context
       if (!score) {
-        if (playing) stage.fade(currentTime, 0, HUSH_SECONDS)
-        playing = null
-        isOver = false
+        if (isPlaying) stage.fade(currentTime, 0, HUSH_SECONDS)
+        isPlaying = false
         return
       }
-      if (score.phase !== "apart") isOver = false
-      if (isOver) return
-      if (mood.phase === "apart" && score.phase !== "apart") playing = null
-      if (!playing) {
-        // It has nothing to break off before the hero falls.
+      if (!isPlaying || isOver()) {
+        // There is nothing to break off, or it has been said already.
         if (score.phase === "apart") return
-        stage.fade(currentTime, 1, 0.005)
-        mood = { phase: "calm", force: 0, color: 0, turn: score.turn }
-        go("calm")
-        drops = 0
-        nextAt = currentTime + BREATH_SECONDS
+        start(score)
+        isPlaying = true
       }
       // After a stall it goes on from here, instead of catching up on it all.
       nextAt = Math.max(nextAt, currentTime)
-      while (!isOver && nextAt < currentTime + ahead) playStep(score)
+      while (!isOver() && nextAt < currentTime + ahead) playStep(score)
     },
     /** Makes way for a warning that lasts for so long. */
     makeWay: (seconds: number) => stage.carve(context.currentTime, seconds),

@@ -1,12 +1,10 @@
-import { noise, type Synth, tone, vary } from "../synth"
+import { pitchOf } from "../scale"
+import { noise, type Synth, tone } from "../synth"
 
-/** A player is never quite on the beat. */
-const LATE_SECONDS = 0.007
-
-const byHand = (synth: Synth): Synth => ({
-  ...synth,
-  at: synth.at + Math.random() * LATE_SECONDS,
-})
+/*
+ * Small ones of those who play the music, for the great moments of a run. They are made
+ * on the spot, in step with what is seen.
+ */
 
 type Instrument = (
   synth: Synth,
@@ -15,53 +13,45 @@ type Instrument = (
   loud: number,
 ) => void
 
-/** Small steel teeth, plucked by a drum with pins. */
-export const musicBox: Instrument = (synth, pitch, seconds, loud) => {
-  tone(synth, { from: pitch, length: seconds, loud })
-  tone(synth, { from: pitch * 3, length: seconds * 0.4, loud: loud * 0.2 })
-  tone(synth, { from: pitch * 5.4, length: 0.06, loud: loud * 0.16 })
+/** A hammer of felt, and as much pedal as there is. */
+export const felt: Instrument = (synth, pitch, seconds, loud) => {
+  for (const [n, part, long] of [
+    [1, 1, 1],
+    [2, 0.42, 0.7],
+    [3, 0.16, 0.5],
+    [4, 0.07, 0.35],
+  ]) {
+    const shape = { attack: 0.007, length: seconds * long, loud: loud * part }
+    tone(synth, { from: pitch * n, ...shape })
+  }
+  noise(synth, { filter: "lowpass", from: 260, length: 0.05, loud: loud * 0.3 })
 }
 
-export const lute: Instrument = (synth, pitch, seconds, loud) => {
-  const at = byHand(synth)
-  const from = vary(pitch, 0.0015)
-  tone(at, { type: "triangle", from, length: seconds, loud })
-  const string = { length: seconds * 0.45, loud: loud * 0.5 }
-  tone(at, { type: "sawtooth", from, cutoff: pitch * 5, ...string })
-  noise(at, { from: 2400, length: 0.014, loud: loud * 0.3 })
-}
-
-export const bass: Instrument = (synth, pitch, seconds, loud) => {
-  const at = byHand(synth)
-  tone(at, { from: pitch, attack: 0.01, length: seconds, loud })
+export const lowNote: Instrument = (synth, pitch, seconds, loud) => {
+  tone(synth, { from: pitch, attack: 0.04, length: seconds, loud })
   // Small speakers leave out the lowest tone: this one tells where it is.
-  const wood = { attack: 0.008, length: seconds * 0.6, loud: loud * 0.4 }
-  tone(at, { type: "triangle", from: pitch * 2, cutoff: 500, ...wood })
+  const above = { attack: 0.04, length: seconds * 0.7, loud: loud * 0.3 }
+  tone(synth, { from: pitch * 2, ...above })
 }
 
-/** Air through brass tongues, from a small organ with bellows. */
-export const reed: Instrument = (synth, pitch, seconds, loud) => {
-  const breath = { attack: 0.18, hold: seconds * 0.7, length: seconds * 0.5 }
-  for (const off of [0.997, 1.003]) {
-    const from = pitch * off
-    const shape = { ...breath, loud: loud * 0.5, cutoff: 900 }
-    tone(synth, { type: "sawtooth", from, ...shape })
+/** Three with bows, who aren't quite in tune with each other. */
+export const bow: Instrument = (synth, pitch, seconds, loud) => {
+  for (const off of [0.9955, 1.0012, 1.0048]) {
+    const breath = { attack: seconds * 0.3, hold: seconds * 0.3 }
+    tone(synth, {
+      type: "sawtooth",
+      from: pitch * off,
+      cutoff: pitch + 900,
+      ...breath,
+      length: seconds * 0.8,
+      loud: loud * 0.45,
+      wobble: { rate: 5 + off, depth: pitch * 0.004 },
+    })
   }
 }
 
-/** A horn that has seen better days. */
-export const horn: Instrument = (synth, pitch, seconds, loud) => {
-  const breath = { attack: 0.07, hold: seconds * 0.6, length: seconds * 0.35 }
-  for (const off of [0.995, 1.004]) {
-    const from = pitch * off
-    const shape = { ...breath, loud: loud * 0.5, cutoff: pitch * 3.2 }
-    tone(synth, { type: "sawtooth", from, ...shape })
-  }
-}
-
-/** A drum of skin on a hoop, struck in the middle. */
-export const drum = (synth: Synth, loud: number, pitch = 72) => {
-  const at = byHand(synth)
-  tone(at, { from: pitch * 1.9, to: pitch, length: 0.26, loud })
-  noise(at, { filter: "lowpass", from: 900, length: 0.05, loud: loud * 0.4 })
+/** A drum under a cloth, far away. */
+export const softDrum = (synth: Synth, loud: number) => {
+  const pitch = pitchOf("A1")
+  tone(synth, { from: pitch * 1.4, to: pitch, length: 0.8, loud })
 }

@@ -1,460 +1,278 @@
 import { pitchOf } from "../scale"
-import { bar, bell, noise, type Synth, tone } from "../synth"
+import { noise, type Synth, tone } from "../synth"
 
 /*
- * All that the music is played on. Each of these is made once, as the game starts, from
- * the same tones and noises as every other sound, and is then only played back: a
- * break has a dozen hits in a second, and each may be as rich as it likes.
+ * All that is struck, and strings that many play together. Each of these is made once, as the game starts, from
+ * tones and noises like every other sound, and is then only played back: a note of the
+ * piano has some twenty tones, and each of them dies away at a pace of its own.
  */
 
 type Recipe = Readonly<{
-  seconds: number
-  /** The pitch that it has, if it can be played at others. */
-  root?: number
-  make: (synth: Synth) => void
+  /** The notes that are made. Those between are played from the nearest. */
+  roots: readonly string[]
+  /** How long the first of them rings, and the last. */
+  seconds: readonly [number, number]
+  /** It can be held for ever, as its end leads back to its start. */
+  goesRound?: boolean
+  make: (synth: Synth, pitch: number, seconds: number) => void
 }>
 
-/** Bends what gets loud, which gives it overtones, and so a growl. */
-const driven = (synth: Synth, drive: number, loud = 1): Synth => {
-  const { context, out } = synth
-  const shaper = context.createWaveShaper()
-  const curve = new Float32Array(1025)
-  for (let i = 0; i < curve.length; i += 1) {
-    curve[i] = Math.tanh(drive * ((i / (curve.length - 1)) * 2 - 1))
-  }
-  shaper.curve = curve
+type Partial = Readonly<{
+  pitch: number
+  loud: number
+  /** In so many seconds it falls to about a third. */
+  fade: number
+  attack?: number
+}>
+
+/** No tone is made that is higher than this: it would only hiss. */
+const HIGHEST = 7000
+
+/** One tone, which dies away as a string or a bell does: at once, and for long. */
+const ring = (
+  { context, out, at }: Synth,
+  seconds: number,
+  { pitch, loud, fade, attack = 0.004 }: Partial,
+) => {
+  if (pitch > HIGHEST || loud < 0.0008) return
+  const source = context.createOscillator()
+  source.frequency.value = pitch
   const gain = context.createGain()
-  gain.gain.value = loud
-  shaper.connect(gain).connect(out)
-  return { ...synth, out: shaper }
+  gain.gain.setValueAtTime(0, at)
+  gain.gain.linearRampToValueAtTime(loud, at + attack)
+  gain.gain.setTargetAtTime(0, at + attack, fade)
+  const end = at + Math.min(seconds, fade * 7)
+  // So that nothing clicks where it is cut off.
+  gain.gain.setTargetAtTime(0, end - 0.12, 0.03)
+  source.connect(gain).connect(out)
+  source.start(at)
+  source.stop(end)
 }
 
-type Filter = Readonly<{
-  type?: BiquadFilterType
-  q?: number
-  /** Where it is, and by when, in seconds. */
-  way: readonly (readonly [number, number])[]
-}>
-
-const filtered = (
-  synth: Synth,
-  { type = "lowpass", q = 0.7, way }: Filter,
-): Synth => {
-  const { context, out, at } = synth
-  const filter = context.createBiquadFilter()
-  filter.type = type
-  filter.Q.value = q
-  way.forEach(([seconds, hertz], i) => {
-    if (i === 0) filter.frequency.setValueAtTime(hertz, at + seconds)
-    else filter.frequency.exponentialRampToValueAtTime(hertz, at + seconds)
-  })
-  filter.connect(out)
-  return { ...synth, out: filter }
-}
-
-const A1 = pitchOf("A1")
-
-/** A drum in the undercroft: short, so that it leaves the floor to the bass. */
-const kick = (synth: Synth, high: number) => {
-  const at = driven(synth, 2.4, 0.85)
-  tone(at, { from: high, to: 48, attack: 0.001, length: 0.2, loud: 0.85 })
-  tone(at, { from: high * 4, to: 95, attack: 0.001, length: 0.028, loud: 0.6 })
-  noise(at, { from: 3600, q: 0.6, attack: 0.001, length: 0.011, loud: 0.42 })
-}
+const upTo = (count: number) => Array.from({ length: count }, (_, i) => i + 1)
 
 /**
- * It is high for a snare, as the blows of the hero are low and have that place for
- * themselves. A pane breaks in it.
+ * A small piano with felt between its hammers and its strings. Each note has two
+ * strings, which were tuned long ago: they drift apart and beat slowly.
  */
-const snare = (synth: Synth, high: number) => {
-  const at = driven(synth, 2.1, 0.8)
-  const skin = { attack: 0.001, loud: 0.6 }
-  tone(at, { from: high * 1.4, to: high, length: 0.12, ...skin })
-  tone(at, { from: high * 1.63, length: 0.06, attack: 0.001, loud: 0.2 })
-  const wires = { filter: "highpass", attack: 0.001 } as const
-  noise(at, { ...wires, from: 1900, length: 0.16, loud: 0.5 })
-  noise(at, { ...wires, from: 5200, length: 0.08, loud: 0.42 })
-  bar(at, { pitch: 3100 + high, length: 0.05, loud: 0.1 })
-  // The room that it is in.
-  noise(synth, { from: 1700, q: 0.4, attack: 0.012, length: 0.28, loud: 0.06 })
-}
-
-/** The same drum, hardly touched: these make a break roll. */
-const ghost = (synth: Synth, high: number) => {
-  tone(synth, { from: high * 1.3, to: high, length: 0.05, loud: 0.36 })
-  noise(synth, { from: 3300, q: 0.4, attack: 0.002, length: 0.06, loud: 0.42 })
-}
-
-/** Glass on glass, and a little sand. */
-const hat = (synth: Synth, length: number, high: number) => {
-  const sand = { filter: "highpass", attack: 0.001, length } as const
-  noise(synth, { ...sand, from: 8200, loud: 0.5 })
-  for (const part of [1, 1.342, 1.71]) {
-    const from = high * part
-    tone(synth, {
-      type: "square",
-      from,
-      attack: 0.001,
-      length: length * 0.8,
-      loud: 0.05,
-    })
+const piano = (synth: Synth, pitch: number, seconds: number) => {
+  const stiff = 0.00025 * (pitch / 220) ** 0.8
+  const long = 2.6 * (220 / pitch) ** 0.42
+  for (const n of upTo(18)) {
+    const high = n * pitch * Math.sqrt(1 + stiff * n * n)
+    const struck = Math.abs(Math.sin(Math.PI * n * 0.13)) / 0.4
+    const loud = (struck / n ** 1.15) * Math.exp(-high / 1500)
+    const fade = long / (1 + 0.28 * (n - 1))
+    const attack = 0.006
+    ring(synth, seconds, { pitch: high, loud, fade: fade * 0.35, attack })
+    const after = { loud: loud * 0.42, fade, attack }
+    ring(synth, seconds, { pitch: high * 1.0006, ...after })
+    ring(synth, seconds, { pitch: high * 0.9995, ...after })
   }
+  // The felt, and the wood that the hammer sits in.
+  const wood = { filter: "lowpass", attack: 0.004 } as const
+  noise(synth, { ...wood, from: 260, length: 0.06, loud: 0.32 })
+  noise(synth, { from: 900, q: 0.6, attack: 0.006, length: 0.03, loud: 0.035 })
 }
 
-const ride = (synth: Synth) => {
-  for (const [i, part] of [1, 1.48, 1.83, 2.41, 3.17].entries()) {
-    const from = 2350 * part
-    tone(synth, { from, attack: 0.001, length: 0.5 - i * 0.07, loud: 0.16 })
-  }
-  noise(synth, { filter: "highpass", from: 7000, length: 0.2, loud: 0.17 })
-}
+/** The overtones of a string that is bowed, from the lowest up. */
+export const BOWED = Array.from({ length: 40 }, (_, i) => 1 / (i + 1) ** 1.05)
 
-/** A window goes. */
-const crash = (synth: Synth) => {
-  noise(synth, { filter: "highpass", from: 3600, length: 1.4, loud: 0.42 })
-  noise(synth, { from: 6200, q: 0.6, length: 0.5, loud: 0.2 })
-  for (let i = 0; i < 16; i += 1) {
-    const from = 2200 + ((i * 1733) % 4600)
-    const shard = { after: 0.01 + (i / 16) ** 2 * 0.7, length: 0.3 }
-    tone(synth, { from, attack: 0.001, loud: 0.07, ...shard })
-  }
-}
-
-/** The floor gives way under a drop. */
-const impact = (synth: Synth) => {
-  const at = driven(synth, 1.8, 0.8)
-  tone(at, { from: 112, to: 31, attack: 0.002, length: 0.9, loud: 0.9 })
-  noise(synth, { filter: "lowpass", from: 900, to: 90, length: 0.6, loud: 0.5 })
-}
-
-export const CRASH_SECONDS = 1.9
-export const RISE_SECONDS = 1.4
-const rise = (synth: Synth) => {
-  const all = { attack: RISE_SECONDS * 0.96, length: 0.03 }
-  noise(synth, { from: 420, to: 7200, q: 1.7, loud: 0.34, ...all })
-  const wobble = { rate: 11, depth: 14 }
-  tone(synth, { from: 220, to: 880, wobble, loud: 0.13, ...all })
-}
-
-/** What is felt, with two overtones that small speakers can play as well. */
-const sub = (synth: Synth) => {
-  const at = driven(synth, 1.35, 0.9)
-  const held = { attack: 0.006, hold: 1.7, length: 0.2 }
-  tone(at, { from: A1, loud: 0.72, ...held })
-  tone(at, { from: A1 * 2, loud: 0.3, ...held })
-  tone(at, { from: A1 * 3, loud: 0.16, ...held })
-  tone(at, { from: A1 * 4, loud: 0.06, ...held })
-}
-
-/** Leaves the lowest to the sub, so that the two never fight. */
-const overSub = (synth: Synth) =>
-  filtered(synth, { type: "highpass", way: [[0, 125]] })
-
-const saws = (
-  synth: Synth,
-  parts: readonly (readonly [number, number])[],
+/** Something that drifts to and fro by chance, in so many turns a second. */
+export const drift = (
   seconds: number,
-  loud: number,
+  turns: number,
+  middle: number,
+  far: number,
 ) => {
-  for (const [part, share] of parts) {
-    const held = { attack: 0.006, hold: seconds, length: 0.05 }
-    tone(synth, {
-      type: "sawtooth",
-      from: A1 * part,
-      loud: loud * share,
-      ...held,
-    })
-  }
+  const points = Math.max(2, Math.ceil(seconds * turns) + 1)
+  return Float32Array.from(
+    { length: points },
+    () => middle + (Math.random() * 2 - 1) * far,
+  )
 }
-const REESE = [
-  [0.993, 1],
-  [1.007, 1],
-  [2.011, 0.6],
-  [1.988, 0.6],
-] as const
 
-/** Two saws that drift apart and together again. */
-const reese = (synth: Synth) => {
-  const at = filtered(driven(overSub(synth), 2.4, 0.42), {
-    q: 2.5,
-    way: [
-      [0, 600],
-      [0.6, 1900],
-      [1.2, 800],
-      [1.9, 2200],
-    ],
+const PLAYERS = 7
+/** So much of the end is laid over the start, for the sound to go round. */
+const SEAM_SECONDS = 1
+
+/**
+ * Seven who bow the same note, each a little out of tune in a way of their own, with
+ * their own vibrato, their own arm and their own rosin. This is only what lasts of it:
+ * how a note begins, swells and ends is up to whoever plays it.
+ */
+const section = (synth: Synth, pitch: number, seconds: number) => {
+  const { context, out, at } = synth
+  const count = Math.min(BOWED.length, Math.floor(9000 / pitch))
+  const wave = context.createPeriodicWave(
+    new Float32Array(count + 1),
+    Float32Array.from([0, ...BOWED.slice(0, count)]),
+    { disableNormalization: true },
+  )
+  const end = at + seconds
+  for (const n of upTo(PLAYERS)) {
+    const off = ((n - 1) / (PLAYERS - 1)) * 2 - 1
+    const source = context.createOscillator()
+    source.setPeriodicWave(wave)
+    source.frequency.value = pitch
+    source.detune.setValueCurveAtTime(
+      drift(seconds, 1.6, off * 8, 5),
+      at,
+      seconds,
+    )
+    const vibrato = context.createOscillator()
+    vibrato.frequency.setValueCurveAtTime(
+      drift(seconds, 1, 5.3 + off * 0.5, 0.5),
+      at,
+      seconds,
+    )
+    const depth = context.createGain()
+    depth.gain.setValueCurveAtTime(drift(seconds, 0.8, 8, 6), at, seconds)
+    vibrato.connect(depth).connect(source.detune)
+    // An arm is never quite even, and the string is brighter when it presses.
+    const bright = context.createBiquadFilter()
+    bright.type = "lowpass"
+    bright.Q.value = 0.2
+    const middle = 3000 + pitch * 2
+    bright.frequency.setValueCurveAtTime(
+      drift(seconds, 2.2, middle, middle * 0.4),
+      at,
+      seconds,
+    )
+    const arm = context.createGain()
+    arm.gain.setValueCurveAtTime(drift(seconds, 2.6, 0.1, 0.035), at, seconds)
+    source.connect(bright).connect(arm).connect(out)
+    for (const one of [source, vibrato]) {
+      // Each starts at another place, or all their first waves would be one.
+      one.start(at)
+      one.stop(end)
+    }
+  }
+  const hair = { attack: 0.01, hold: seconds, length: 0.05 }
+  noise(synth, { ...hair, from: 1900 + pitch, q: 0.5, loud: 0.016 })
+  noise(synth, { ...hair, from: 4800, q: 0.7, loud: 0.009 })
+}
+
+/** A large drum under a cloth, far away: it is felt more than heard. */
+const drum = (synth: Synth, pitch: number) => {
+  tone(synth, {
+    from: pitch * 1.35,
+    to: pitch,
+    attack: 0.012,
+    length: 0.75,
+    loud: 0.8,
   })
-  saws(at, REESE, 1.85, 0.32)
+  tone(synth, { from: pitch * 1.59, attack: 0.01, length: 0.4, loud: 0.28 })
+  tone(synth, { from: pitch * 2.14, attack: 0.008, length: 0.26, loud: 0.16 })
+  const skin = { filter: "lowpass", attack: 0.006 } as const
+  noise(synth, { ...skin, from: 340, length: 0.09, loud: 0.34 })
 }
-
-/** A mouth that opens and shuts around the same saws. */
-const growl = (
-  synth: Synth,
-  way: Filter["way"],
-  { q = 7, drive = 5, seconds = 0.5 } = {},
-) => {
-  const out = driven(overSub(synth), drive, 0.4)
-  saws(filtered(out, { q, way }), REESE, seconds, 0.3)
-  // And a second hollow of that mouth, higher up. It goes past the bending, and bites.
-  const high = way.map(([at, hertz]) => [at, hertz * 2.4] as const)
-  const teeth = driven(overSub(synth), drive * 2, 0.32)
-  const hollow = { type: "bandpass", q: 4, way: high } as const
-  saws(filtered(teeth, hollow), REESE, seconds, 0.5)
-}
-
-/** A string of brass that is shaken by another one. */
-const rip = (synth: Synth) => {
-  const out = driven(overSub(synth), 3, 0.4)
-  for (const [part, depth] of [
-    [2, 420],
-    [3, 260],
-  ]) {
-    const wobble = { rate: A1 * part, depth }
-    const down = { attack: 0.004, hold: 0.12, length: 0.3 }
-    tone(out, {
-      type: "triangle",
-      from: A1 * 4,
-      to: A1 * 2,
-      wobble,
-      loud: 0.42,
-      ...down,
-    })
-  }
-}
-
-/** A wet finger goes round the rim of a glass. */
-const harmonica = (synth: Synth, pitch: number) => {
-  const sung = { attack: 0.035, hold: 0.75, length: 1 }
-  const wobble = { rate: 5.4, depth: pitch * 0.004 }
-  tone(synth, { from: pitch, wobble, loud: 0.5, ...sung })
-  tone(synth, { from: pitch * 1.004, loud: 0.17, ...sung })
-  tone(synth, { from: pitch * 2, wobble, loud: 0.13, ...sung })
-  tone(synth, { from: pitch * 3.01, loud: 0.07, ...sung, hold: 0.3 })
-  bar(synth, { pitch: pitch * 2, length: 0.12, loud: 0.13 })
-  noise(synth, {
-    from: pitch * 4,
-    q: 5,
-    attack: 0.02,
-    length: 0.09,
-    loud: 0.06,
-  })
-}
-
-const musicBox = (synth: Synth, pitch: number) => {
-  tone(synth, { from: pitch, attack: 0.001, length: 1, loud: 0.5 })
-  tone(synth, { from: pitch * 3, attack: 0.001, length: 0.35, loud: 0.13 })
-  tone(synth, { from: pitch * 5.4, attack: 0.001, length: 0.05, loud: 0.13 })
-}
-
-/** Quills pluck two strings, one of them an octave up. */
-const harpsichord = (synth: Synth, pitch: number) => {
-  const at = filtered(synth, {
-    q: 0.9,
-    way: [
-      [0, 7500],
-      [0.25, 2600],
-      [0.9, 1300],
-    ],
-  })
-  for (const [part, loud] of [
-    [1, 0.3],
-    [1.002, 0.2],
-    [2, 0.2],
-  ]) {
-    const string = { attack: 0.001, length: 0.8 / part, loud }
-    tone(at, { type: "sawtooth", from: pitch * part, ...string })
-  }
-  noise(synth, { from: 4200, attack: 0.001, length: 0.012, loud: 0.17 })
-}
-
-/** Pipes, from the wide ones up. */
-const organ = (synth: Synth, pitch: number) => {
-  for (const [part, loud] of [
-    [0.5, 0.2],
-    [1, 0.34],
-    [1.498, 0.1],
-    [2, 0.2],
-    [3, 0.13],
-    [4, 0.12],
-    [6, 0.05],
-  ]) {
-    const held = { attack: 0.012, hold: 1.3, length: 0.18 }
-    tone(synth, { from: pitch * part, loud, ...held })
-  }
-  noise(synth, { from: pitch * 5, q: 3, length: 0.04, loud: 0.13 })
-}
-
-/** Many panes hum along: it opens slowly, and is as wide as the room. */
-const choir = (synth: Synth, pitch: number) => {
-  const at = filtered(synth, {
-    way: [
-      [0, 500],
-      [0.9, 1900],
-      [2.4, 700],
-    ],
-  })
-  for (const off of [0.994, 1, 1.007]) {
-    const held = { attack: 0.3, hold: 1.5, length: 0.8, loud: 0.17 }
-    tone(at, { type: "sawtooth", from: pitch * off, ...held })
-  }
-}
-
-/** Dust in the groove of a thing that was played too often. */
-const dust = (synth: Synth) => {
-  noise(synth, {
-    from: 2600,
-    q: 0.3,
-    attack: 0.05,
-    hold: 1.8,
-    length: 0.1,
-    loud: 0.012,
-  })
-  for (let i = 0; i < 17; i += 1) {
-    const after = ((i * 0.6180339) % 1) * 1.9
-    const loud = 0.05 + ((i * 7) % 5) * 0.03
-    noise(synth, { from: 3400, after, attack: 0.001, length: 0.004, loud })
-  }
-}
-
-const at = (
-  note: string,
-  seconds: number,
-  make: (synth: Synth, pitch: number) => void,
-) => ({
-  seconds,
-  root: pitchOf(note),
-  make: (synth: Synth) => make(synth, pitchOf(note)),
-})
 
 const RECIPES = {
-  kick: { seconds: 0.3, make: (synth) => kick(synth, 128) },
-  kickSoft: { seconds: 0.3, make: (synth) => kick(synth, 118) },
-  snare: { seconds: 0.4, make: (synth) => snare(synth, 208) },
-  snareLeft: { seconds: 0.4, make: (synth) => snare(synth, 214) },
-  ghost: { seconds: 0.1, make: (synth) => ghost(synth, 236) },
-  ghostLeft: { seconds: 0.1, make: (synth) => ghost(synth, 251) },
-  hat: { seconds: 0.06, make: (synth) => hat(synth, 0.032, 5900) },
-  hatLeft: { seconds: 0.06, make: (synth) => hat(synth, 0.026, 6300) },
-  hatOpen: { seconds: 0.25, make: (synth) => hat(synth, 0.15, 5900) },
-  ride: { seconds: 0.7, make: ride },
-  crash: { seconds: CRASH_SECONDS, make: crash },
-  impact: { seconds: 1.2, make: impact },
-  rise: { seconds: RISE_SECONDS, make: rise },
-  tick: {
-    seconds: 0.08,
-    make: (synth) => bar(synth, { pitch: 1870, length: 0.05, loud: 0.5 }),
+  piano: {
+    roots: [
+      "A1",
+      "D2",
+      "G2",
+      "C3",
+      "F3",
+      "Bb3",
+      "Eb4",
+      "Ab4",
+      "C#5",
+      "F#5",
+      "B5",
+      "E6",
+    ],
+    seconds: [6, 2],
+    make: piano,
   },
-  sub: { seconds: 1.95, root: A1, make: sub },
-  reese: { seconds: 1.95, root: A1, make: reese },
-  /** "Yoy." */
-  growl: {
-    seconds: 0.6,
-    root: A1,
-    make: (synth) =>
-      growl(synth, [
-        [0, 300],
-        [0.13, 1500],
-        [0.34, 420],
-        [0.56, 300],
-      ]),
+  section: {
+    roots: ["C2", "G2", "D3", "A3", "E4", "B4", "F#5", "C#6"],
+    seconds: [6, 4.5],
+    goesRound: true,
+    make: section,
   },
-  /** "Wow", and it bites at the end. */
-  snarl: {
-    seconds: 0.6,
-    root: A1,
-    make: (synth) =>
-      growl(synth, [
-        [0, 1700],
-        [0.1, 420],
-        [0.3, 640],
-        [0.5, 2300],
-      ]),
-  },
-  /** Three quick bites. */
-  chew: {
-    seconds: 0.6,
-    root: A1,
-    make: (synth) =>
-      growl(synth, [
-        [0, 1300],
-        [0.085, 260],
-        [0.09, 1500],
-        [0.17, 280],
-        [0.175, 1750],
-        [0.34, 240],
-      ]),
-  },
-  bite: {
-    seconds: 0.3,
-    root: A1,
-    make: (synth) =>
-      growl(
-        synth,
-        [
-          [0, 2300],
-          [0.12, 300],
-        ],
-        { q: 6, drive: 5, seconds: 0.13 },
-      ),
-  },
-  rip: { seconds: 0.55, root: A1, make: rip },
-  harmonica: at("A4", 2, harmonica),
-  harmonicaHigh: at("A5", 2, harmonica),
-  musicBox: at("A5", 1.3, musicBox),
-  harpsichord: at("A4", 1, harpsichord),
-  organ: at("A3", 1.55, organ),
-  church: at("A3", 3, (synth, pitch) =>
-    bell(synth, { pitch, length: 2.2, loud: 0.5 }),
-  ),
-  cracked: at("A3", 2.4, (synth, pitch) =>
-    bell(synth, { pitch, length: 1.8, loud: 0.5, bent: 0.012 }),
-  ),
-  choir: at("A3", 2.9, choir),
-  dust: { seconds: 2, make: dust },
+  drum: { roots: ["D2"], seconds: [1.3, 1.3], make: drum },
 } satisfies Record<string, Recipe>
 
-export type HitName = keyof typeof RECIPES
-/** All of it, and the crash once more, which is played backwards. */
-export type Kit = Readonly<Record<HitName, AudioBuffer>> &
-  Readonly<{ crashBack: AudioBuffer }>
+export type KitName = keyof typeof RECIPES
+type Key = Readonly<{ pitch: number; buffer: AudioBuffer }>
+/** Each instrument as the notes that were made of it. */
+export type Kit = Readonly<Record<KitName, readonly Key[]>>
 
-/** The pitch of a thing as it was made, or null for a drum. */
-export const rootOf = (name: HitName): number | null =>
-  (RECIPES[name] as Recipe).root ?? null
+/** None of these has high tones to lose, and all of it takes a third less room. */
+const SAMPLE_RATE = 32000
+/** As loud as this is the loudest moment of each note, so that all are even. */
+const EVEN = 0.5
 
-const GAP_SECONDS = 0.05
-
-const SAMPLE_RATE = 44100
-
-const bufferOf = (samples: Float32Array<ArrayBuffer>) => {
+const evenly = (samples: Float32Array) => {
+  const most = samples.reduce((max, one) => Math.max(max, Math.abs(one)), 1e-6)
   const { length } = samples
   const buffer = new AudioBuffer({ length, sampleRate: SAMPLE_RATE })
-  buffer.copyToChannel(samples, 0)
+  buffer.copyToChannel(
+    samples.map((one) => (one * EVEN) / most),
+    0,
+  )
   return buffer
 }
 
-/** Makes them all in one go, away from where the game runs, and cuts them apart. */
-export const makeKit = async (): Promise<Kit> => {
-  const names = Object.keys(RECIPES) as HitName[]
-  const starts = new Map<HitName, number>()
-  let end = 0
-  for (const name of names) {
-    starts.set(name, end)
-    end += RECIPES[name].seconds + GAP_SECONDS
+/** Lays the end over the start, so that nobody hears where it goes round. */
+const goRound = (samples: Float32Array, seam: number) => {
+  const length = samples.length - seam
+  const round = samples.slice(0, length)
+  for (let i = 0; i < seam; i += 1) {
+    const turn = (i / seam) * (Math.PI / 2)
+    round[i] =
+      samples[i] * Math.sin(turn) + samples[length + i] * Math.cos(turn)
   }
-  const length = Math.ceil(end * SAMPLE_RATE)
-  const context = new OfflineAudioContext(1, length, SAMPLE_RATE)
-  for (const name of names) {
-    const { make }: Recipe = RECIPES[name]
-    make({ context, out: context.destination, at: starts.get(name) ?? 0 })
-  }
-  const all = (await context.startRendering()).getChannelData(0)
-  const cut = (name: HitName) => {
-    const from = Math.round((starts.get(name) ?? 0) * SAMPLE_RATE)
-    const to = from + Math.round(RECIPES[name].seconds * SAMPLE_RATE)
-    return all.slice(from, to)
-  }
-  const hits = names.map((name) => [name, bufferOf(cut(name))])
-  const kit = Object.fromEntries(hits) as Record<HitName, AudioBuffer>
-  return { ...kit, crashBack: bufferOf(cut("crash").reverse()) }
+  return round
 }
+
+/** Makes one note, away from where the game runs. */
+const makeKey = async (
+  root: string,
+  seconds: number,
+  { make, goesRound = false }: Recipe,
+): Promise<Key> => {
+  const seam = goesRound ? SEAM_SECONDS * SAMPLE_RATE : 0
+  const length = Math.ceil(seconds * SAMPLE_RATE) + seam
+  const context = new OfflineAudioContext(1, length, SAMPLE_RATE)
+  const pitch = pitchOf(root)
+  make(
+    { context, out: context.destination, at: 0 },
+    pitch,
+    length / SAMPLE_RATE,
+  )
+  const made = await context.startRendering()
+  const samples = made.getChannelData(0)
+  return { pitch, buffer: evenly(goesRound ? goRound(samples, seam) : samples) }
+}
+
+/**
+ * Makes them all, one after the other: a context that has to wait for hundreds of tones
+ * takes far longer than many small ones.
+ */
+export const makeKit = async (): Promise<Kit> => {
+  const kit = new Map<string, readonly Key[]>()
+  for (const [name, recipe] of Object.entries<Recipe>(RECIPES)) {
+    const keys: Key[] = []
+    const { roots } = recipe
+    const [first, last] = recipe.seconds
+    for (const [i, root] of roots.entries()) {
+      const part = i / Math.max(1, roots.length - 1)
+      keys.push(await makeKey(root, first + (last - first) * part, recipe))
+    }
+    kit.set(name, keys)
+  }
+  return Object.fromEntries(kit) as Kit
+}
+
+/** The note that has to be bent least to get to this pitch. */
+export const nearest = (keys: readonly Key[], pitch: number): Key =>
+  keys.reduce((best, key) =>
+    Math.abs(Math.log(key.pitch / pitch)) <
+    Math.abs(Math.log(best.pitch / pitch))
+      ? key
+      : best,
+  )

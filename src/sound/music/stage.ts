@@ -1,152 +1,207 @@
-import type { HitName, Kit } from "./kit"
-import { rootOf } from "./kit"
+import { type Kit, type KitName, nearest } from "./kit"
+import { deep, section, solo, type Sung, voice } from "./players"
 
 /*
- * Where the music is played: four places to stand, each with its own way to the
- * speakers. The drums are bent a little, so that they stick together. The kick pushes
- * bass and hooks aside, which is what makes it all breathe.
+ * Where the music is played: each player has a seat with its own way to the speakers,
+ * and stands more or less far back in the hall.
  */
 
-type Place = "drums" | "sub" | "bass" | "hook"
+const PLAYERS = {
+  violins: section,
+  violas: section,
+  celli: section,
+  violin: solo,
+  cello: solo,
+  voice,
+  deep,
+} as const
+export type PlayerName = keyof typeof PLAYERS
+/** Some are struck, and the others can hold a note. */
+export type SeatName = Exclude<KitName, "section"> | PlayerName
 
-export type Hit = Readonly<{
+export type Struck = Readonly<{
+  pitch: number
   loud: number
-  /** The hertz it is to have, for all that has a pitch. */
-  pitch?: number
-  /** How fast it is played, for all that has none. */
-  rate?: number
-  /** It starts this many seconds later. */
-  after?: number
-  /** It is let go after so many seconds, if it isn't over by then. */
+  /** It is damped after so many seconds, or else rings until it is over. */
   seconds?: number
-  /** From -1, left, to 1. */
-  side?: number
 }>
 
 /** Where the music goes in: straight on, and into the hall. */
 export type Doors = Readonly<{ dry: AudioNode; hall: AudioNode }>
 
-const LEVELS: Readonly<Record<Place, number>> = {
-  drums: 0.8,
-  sub: 0.52,
-  bass: 1.2,
-  hook: 0.44,
+type Seating = Readonly<{
+  level: number
+  /** How much of it echoes. */
+  hall: number
+  /** From -1, left, to 1. */
+  side: number
+  /** What its wood does to the sound: at so many hertz, by so many decibels. */
+  body?: Body
+}>
+type Body = readonly (readonly [BiquadFilterType, number, number, number?])[]
+
+/**
+ * The wood of the instruments. A vibrato goes to and fro over these steep places, and
+ * that is what makes a string sing.
+ */
+const SMALL: Body = [
+  ["highpass", 170, 0],
+  ["peaking", 285, 4, 4],
+  ["peaking", 470, 4, 5],
+  ["peaking", 700, -4, 3],
+  ["peaking", 1050, 3, 5],
+  ["peaking", 1600, -4, 2],
+  ["peaking", 2500, 3, 1.5],
+  ["highshelf", 4200, -9],
+]
+const LARGE: Body = [
+  ["highpass", 48, 0],
+  ["peaking", 105, 3, 3],
+  ["peaking", 215, 4, 4],
+  ["peaking", 340, -3, 3],
+  ["peaking", 480, 3, 4],
+  ["peaking", 950, -4, 1.5],
+  ["peaking", 1900, 2, 2],
+  ["highshelf", 3000, -10],
+]
+/** A mouth that says "oo". */
+const MOUTH: Body = [
+  ["highpass", 200, 0],
+  ["peaking", 340, 9, 2.5],
+  ["peaking", 760, 6, 4],
+  ["lowpass", 1100, 0],
+]
+
+const SEATS: Readonly<Record<SeatName, Seating>> = {
+  piano: { level: 1.15, hall: 0.42, side: -0.06 },
+  drum: { level: 1.5, hall: 0.6, side: 0 },
+  violins: { level: 0.8, hall: 0.8, side: -0.3, body: SMALL },
+  violas: { level: 0.75, hall: 0.75, side: 0.08, body: SMALL },
+  celli: { level: 0.85, hall: 0.65, side: 0.3, body: LARGE },
+  violin: { level: 0.32, hall: 1.1, side: -0.12, body: SMALL },
+  cello: { level: 0.36, hall: 0.95, side: 0.12, body: LARGE },
+  voice: { level: 0.07, hall: 1.8, side: 0.2, body: MOUTH },
+  deep: { level: 0.75, hall: 0.1, side: 0 },
 }
-const HOOK_IN_HALL = 0.42
-const DRUMS_IN_HALL = 0.05
-const ECHO_LEVEL = 0.34
-const ECHO_AGAIN = 0.38
-/** How far the kick pushes the others down, and how soon they are back. */
-const PUSHED = { sub: 0.55, bass: 0.35, hook: 0.68 } as const
-const BACK_SECONDS = 0.055
-const LET_GO_SECONDS = 0.02
-/** A veil lies over the drums while a room is lost. */
-const VEILED = 900
-const CLEAR = 18000
-/** Where warnings are, and what the music leaves out there while one is heard. */
-const CARVED_AT = 1300
-const CARVED_BY = -8
+
+/** A key that is let go is damped, but by felt that is old. */
+const LET_GO_SECONDS = 0.14
+/** All above this makes way for a warning, by so much. The bass goes on as it was. */
+const CARVED_FROM = 260
+const CARVED_BY = -9
+const NOISE_SECONDS = 2
 
 export type Stage = ReturnType<typeof createStage>
+
+const noiseOf = (context: BaseAudioContext) => {
+  const length = NOISE_SECONDS * context.sampleRate
+  const buffer = context.createBuffer(1, length, context.sampleRate)
+  const samples = buffer.getChannelData(0)
+  for (let i = 0; i < length; i += 1) samples[i] = Math.random() * 2 - 1
+  return buffer
+}
 
 export const createStage = (
   context: BaseAudioContext,
   kit: Kit,
   { dry, hall }: Doors,
 ) => {
+  const noise = noiseOf(context)
   const gainTo = (value: number, ...to: readonly AudioNode[]) => {
     const node = context.createGain()
     node.gain.value = value
     for (const one of to) node.connect(one)
     return node
   }
+  const filterTo = (
+    type: BiquadFilterType,
+    hertz: number,
+    options: Readonly<{ q?: number; gain?: number }>,
+    to: AudioNode,
+  ) => {
+    const filter = context.createBiquadFilter()
+    filter.type = type
+    filter.frequency.value = hertz
+    filter.Q.value = options.q ?? 0.7
+    filter.gain.value = options.gain ?? 0
+    filter.connect(to)
+    return filter
+  }
   const all = gainTo(1, dry)
   const toHall = gainTo(1, hall)
-  const carve = context.createBiquadFilter()
-  carve.type = "peaking"
-  carve.frequency.value = CARVED_AT
-  carve.Q.value = 0.5
-  carve.connect(all)
+  // All of it goes through here, the echo as well, to make way for a warning.
+  const carves = [all, toHall].map((to) =>
+    filterTo("highshelf", CARVED_FROM, {}, to),
+  )
+  const [front, back] = carves
 
-  const veil = context.createBiquadFilter()
-  veil.type = "lowpass"
-  veil.frequency.value = VEILED
-  veil.connect(carve)
-  veil.connect(gainTo(DRUMS_IN_HALL, toHall))
-  const glue = context.createWaveShaper()
-  glue.curve = Float32Array.from({ length: 1025 }, (_, i) => {
-    const loud = (i / 1024) * 2 - 1
-    return Math.tanh(1.5 * loud) / Math.tanh(1.5)
-  })
-  glue.connect(veil)
-
-  const pushed = {
-    sub: gainTo(1, all),
-    bass: gainTo(1, carve),
-    hook: gainTo(1, carve, gainTo(HOOK_IN_HALL, toHall)),
+  const seatOf = ({ level, hall: echo, side, body = [] }: Seating) => {
+    const seated = context.createStereoPanner()
+    seated.pan.value = side
+    seated.connect(front)
+    seated.connect(gainTo(echo, back))
+    return body.reduceRight<AudioNode>(
+      (to, [type, hertz, gain, q]) => filterTo(type, hertz, { gain, q }, to),
+      gainTo(level, seated),
+    )
   }
-  const echo = context.createDelay(1)
-  const thin = context.createBiquadFilter()
-  thin.type = "bandpass"
-  thin.frequency.value = 1700
-  thin.Q.value = 0.4
-  echo.connect(thin)
-  thin.connect(gainTo(ECHO_AGAIN, echo))
-  thin.connect(pushed.hook)
-  const places: Readonly<Record<Place, GainNode>> = {
-    drums: gainTo(LEVELS.drums, glue),
-    sub: gainTo(LEVELS.sub, pushed.sub),
-    bass: gainTo(LEVELS.bass, pushed.bass),
-    hook: gainTo(LEVELS.hook, pushed.hook, gainTo(ECHO_LEVEL, echo)),
-  }
+  const names = Object.keys(SEATS) as SeatName[]
+  const seats = Object.fromEntries(
+    names.map((name) => [name, seatOf(SEATS[name])]),
+  ) as Record<SeatName, AudioNode>
+  /** Each seat has a way of its own for the notes that are held until all let go. */
+  const newWays = () =>
+    Object.fromEntries(
+      names.map((name) => [name, gainTo(1, seats[name])]),
+    ) as Record<SeatName, GainNode>
+  let ways = newWays()
 
   return {
-    /** Plays one thing at a time of the context's own clock. */
-    hit(at: number, place: Place, name: HitName | "crashBack", hit: Hit) {
-      const { loud, pitch, rate = 1, after = 0, seconds, side } = hit
+    /** Strikes one note. */
+    strike(
+      at: number,
+      name: Exclude<KitName, "section">,
+      { pitch, loud, seconds }: Struck,
+    ) {
       if (loud <= 0) return
-      const start = at + after
+      const key = nearest(kit[name], pitch)
       const source = context.createBufferSource()
-      source.buffer = kit[name]
-      const root = name === "crashBack" ? null : rootOf(name)
-      source.playbackRate.value = root && pitch ? pitch / root : rate
-      const gain = context.createGain()
-      gain.gain.setValueAtTime(loud, start)
+      source.buffer = key.buffer
+      source.playbackRate.value = pitch / key.pitch
+      // What is struck softly is duller too.
+      source.start(at)
+      const gain = gainTo(loud, ways[name])
+      const dull = 500 + 3600 * loud + pitch
+      const felt = filterTo("lowpass", dull, { q: 0.3 }, gain)
+      gain.gain.setValueAtTime(loud, at)
       if (seconds !== undefined) {
-        gain.gain.setTargetAtTime(0, start + seconds, LET_GO_SECONDS)
+        gain.gain.setTargetAtTime(0, at + seconds, LET_GO_SECONDS)
+        source.stop(at + seconds + LET_GO_SECONDS * 7)
       }
-      source.connect(gain)
-      if (side) {
-        const panner = context.createStereoPanner()
-        panner.pan.value = side
-        gain.connect(panner).connect(places[place])
-      } else gain.connect(places[place])
-      source.start(start)
-      if (seconds !== undefined)
-        source.stop(start + seconds + LET_GO_SECONDS * 6)
+      source.connect(felt)
     },
-    /** A kick makes room for itself. */
-    push(at: number, hard = 1) {
-      for (const [name, { gain }] of Object.entries(pushed)) {
-        const low = PUSHED[name as keyof typeof PUSHED]
-        gain.setTargetAtTime(1 - (1 - low) * hard, at, 0.004)
-        gain.setTargetAtTime(1, at + 0.045, BACK_SECONDS)
-      }
-    },
-    /** From 0, where the drums are heard as through a wall, to 1. */
-    unveil(at: number, clear: number, seconds: number) {
-      const hertz = VEILED * (CLEAR / VEILED) ** clear
-      veil.frequency.setTargetAtTime(hertz, at, seconds)
-    },
-    /** The echo comes after so many seconds, which goes with the beat. */
-    echoAfter(at: number, seconds: number) {
-      echo.delayTime.setValueAtTime(seconds, at)
+    /** Has somebody hold one note. */
+    sing(name: PlayerName, note: Sung) {
+      if (note.loud <= 0) return
+      PLAYERS[name]({ context, out: ways[name], noise, kit }, note)
     },
     /** Makes way for a warning. */
     carve(at: number, seconds: number) {
-      carve.gain.cancelScheduledValues(at)
-      carve.gain.setTargetAtTime(CARVED_BY, at, 0.02)
-      carve.gain.setTargetAtTime(0, at + seconds, 0.12)
+      for (const { gain } of carves) {
+        gain.cancelScheduledValues(at)
+        gain.setTargetAtTime(CARVED_BY, at, 0.04)
+        gain.setTargetAtTime(0, at + seconds, 0.35)
+      }
+    },
+    /**
+     * All bows are lifted, and so is the pedal: what sounded until now fades, and is out
+     * of the way of the chord that comes.
+     */
+    letGo(at: number, seconds: number) {
+      for (const { gain } of Object.values(ways)) {
+        gain.setTargetAtTime(0, at, seconds)
+      }
+      ways = newWays()
     },
     /** Lets all of it be heard again, or fades it. */
     fade(at: number, loud: number, seconds: number) {

@@ -104,7 +104,7 @@ test("the music leaves no gaps when frames are slow", async ({ page }) => {
   const heard = await page.evaluate(() => starts.slice(sinceKey))
   heard.sort((a, b) => a - b)
   const gaps = heard.slice(1).map((at, i) => at - heard[i])
-  // The title has a note or a drum in every beat.
+  // The title has a note of the piano in every beat.
   expect(heard.at(-1)! - heard[0]).toBeGreaterThan(3)
   expect(Math.max(...gaps)).toBeLessThan(1)
 })

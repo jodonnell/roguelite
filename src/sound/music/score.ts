@@ -13,8 +13,6 @@ import type { Mood } from "./piece"
 export type Score = Readonly<
   Mood & {
     piece: PieceName
-    /** The conductor adds a break before each drop by itself. */
-    phase: "calm" | "drop" | "bright" | "apart"
   }
 >
 
@@ -22,7 +20,7 @@ export type Score = Readonly<
  * Each castle has one of these, all through a run. Its shape says which, as nothing
  * here is to draw random numbers or to remember anything.
  */
-const OF_CASTLES = ["panes", "escapement", "undercroft"] as const
+const OF_CASTLES = ["ashes", "breathing", "below"] as const
 const pieceOf = ({ rooms }: Castle): PieceName => {
   const shape = rooms.reduce((sum, { column, row }) => sum + column + row, 0)
   return OF_CASTLES[Math.abs(shape) % OF_CASTLES.length]
@@ -55,8 +53,8 @@ const forceOf = ({ siege }: Run["rooms"][number], here: readonly Foe[]) => {
 
 const phaseOf = (run: Run, seen: readonly Foe[]): Score["phase"] => {
   const room = run.rooms[run.at]
-  if (seen.length > 0 || room.siege?.state === "shut") return "drop"
-  return isWon(room) && room.lostFoes > 0 ? "bright" : "calm"
+  if (seen.length > 0 || room.siege?.state === "shut") return "fight"
+  return isWon(room) && room.lostFoes > 0 ? "won" : "calm"
 }
 
 const scoreOfRun = (run: Run): Score | null => {
@@ -72,7 +70,7 @@ const scoreOfRun = (run: Run): Score | null => {
     const gone = lords.reduce((sum, lord) => sum + goneOf(lord), 0)
     const force = Math.min(1, gone / lords.length)
     const isEntry = lords.every(isComing)
-    const phase = ending ? "apart" : isEntry ? "calm" : "drop"
+    const phase = ending ? "apart" : isEntry ? "calm" : "fight"
     return { piece: "duel", phase, force, color, turn: turnOf(lords) }
   }
   const force = forceOf(rooms[at], seen)
@@ -83,6 +81,6 @@ const scoreOfRun = (run: Run): Score | null => {
 /** The music for what is shown, or null for silence. */
 export const scoreOf = (screen: Screen): Score | null => {
   if (screen.name === "title") return { ...CALM, piece: "daybreak", color: 1 }
-  if (screen.name !== "run") return { ...CALM, piece: "pages", color: 0.4 }
+  if (screen.name !== "run") return { ...CALM, piece: "pages" }
   return scoreOfRun(screen.run)
 }
