@@ -34,6 +34,8 @@ export type LordDoor = Door & {
   steps: number
   /** For so many steps more it remembers that somebody has pressed the key. */
   asked: number
+  /** The key was pressed while a blow threw the hero, which may land far from it. */
+  isThrown: boolean
 }
 
 /** It opens for so long before one goes in, for who doesn't know its lord. */
@@ -95,6 +97,7 @@ export const hangDoors = (
         state: "shut" as const,
         steps: 0,
         asked: 0,
+        isThrown: false,
       },
     ]
   })
@@ -140,7 +143,10 @@ export const inputAtDoor = (run: Run, input: Input): Input => {
 const isWalking = ({ isKnown, steps }: LordDoor) =>
   isKnown || steps >= OPENING_STEPS
 
-/** Whether the hero stands where it can open the door of this room. */
+/**
+ * Whether the hero stands where it can open the door of this room. Whoever has pressed
+ * the key as a blow threw them away from it still can from where they come to.
+ */
 export const canOpenDoor = (run: Run): boolean => {
   const door = lordDoorIn(run)
   const { hero, rooms, at } = run
@@ -149,7 +155,7 @@ export const canOpenDoor = (run: Run): boolean => {
     rooms[at].siege?.state !== "shut" &&
     hero.isGrounded &&
     hero.y === door.box.bottom &&
-    Math.abs(hero.x - sillOf(door)) < OPENED_WITHIN
+    (door.isThrown || Math.abs(hero.x - sillOf(door)) < OPENED_WITHIN)
   )
 }
 
@@ -176,12 +182,13 @@ const isAsked = (run: Run, door: LordDoor): boolean => {
   const { hero } = run
   const { attack, spell, conjure } = hero.held
   if (!isOnThreshold(run.rooms[run.at], hero)) {
-    door.asked = 0
+    Object.assign(door, { asked: 0, isThrown: false })
     return false
   }
   // What else is taken up here has heard of the key before, and used it up.
   if (hero.takeWait > 0) {
     door.asked = ASKED_STEPS - TAKE_WAIT_STEPS + hero.takeWait + 1
+    if (hero.move === "hurt") door.isThrown = true
   }
   if (attack || spell || conjure || run.finds.offer || run.folk.talk) {
     hero.takeWait = 0
@@ -189,6 +196,7 @@ const isAsked = (run: Run, door: LordDoor): boolean => {
   }
   // Somebody who is being hurt can ask for it already.
   if (hero.move === "free") door.asked = Math.max(0, door.asked - 1)
+  if (door.asked === 0) door.isThrown = false
   return door.asked > 0 && door.asked <= ASKED_STEPS - HEARS_AFTER
 }
 

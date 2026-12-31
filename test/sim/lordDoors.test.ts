@@ -311,6 +311,23 @@ describe("the great door", () => {
     expect(run.hero.health).toBe(after)
   })
 
+  it("opens for who pressed up at it, however far a blow has thrown them", () => {
+    for (const seed of [1, 2, 3, 4, 7, 12]) {
+      const { run, door } = before({ seed })
+      const { hero } = run
+      // Thrown off a ledge, one has to climb up again.
+      const way = wayIn(door)
+      run.rooms[run.at].foes = []
+      hero.safeSteps = 0
+      expect(hurtHero(run, 10, hero.x + way * 10)).toBe(true)
+      press(run)
+      playUntil(run, () => hero.isGrounded && hero.move === "free", {}, 90)
+      if (hero.y !== door.box.bottom) continue
+      play(run, {}, 5)
+      expect([seed, door.state]).toEqual([seed, "opening"])
+    }
+  })
+
   it("opens while foes are about, but not behind shut gates", () => {
     const { run, door } = before()
     const foe = createFoe("candleback", 90, run.hero.x, run.hero.y)
