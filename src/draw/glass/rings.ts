@@ -4,7 +4,7 @@ import { createHalo } from "./halo"
 import type { Glass } from "./paintPart"
 import { ellipse } from "./shapes"
 
-type Rings = Readonly<{
+export type Rings = Readonly<{
   view: Container
   /** A ring of panes that flies apart from here, as far as `reach`. */
   ring: (at: PointData, reach: number, colors: readonly string[]) => void

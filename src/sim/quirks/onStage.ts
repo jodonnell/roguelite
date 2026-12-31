@@ -1,7 +1,7 @@
 import { scatterGold } from "@/src/sim/loot"
 import type { Quirk } from "./quirk"
 
-const MOST_APPLAUSE = 100
+export const MOST_APPLAUSE = 100
 const FOR_HIT = 5
 const FOR_FALL = 18
 const FADES = 0.03

@@ -11,6 +11,8 @@ import { type HeroFigure, INK } from "./look"
 export const drawHero = (name: HeroName): Container =>
   drawFigure(heroLooks[name])
 
+const NOWHERE = { x: 0, y: 0, turn: 0 }
+
 /** The hero of whichever run is shown, and the moth that flies with it. */
 export const createHeroView = (): HeroFigure => {
   for (const look of Object.values(heroLooks)) {
@@ -34,6 +36,7 @@ export const createHeroView = (): HeroFigure => {
 
   return {
     view,
+    spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
     step(run) {
       show(run).step(run)
     },

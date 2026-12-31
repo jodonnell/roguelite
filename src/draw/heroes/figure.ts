@@ -9,7 +9,7 @@ import type { Glass } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createShards } from "../glass/shards"
 import { createStreaks, type StreakLook } from "../glass/streaks"
-import type { HeroFigure } from "../look"
+import type { HeroFigure, Spot } from "../look"
 import { createPoser, mixPose, unwindPose } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -139,6 +139,18 @@ const createNothing = () => ({
 const partOf = (glass: Glass | undefined): Part =>
   glass ? createPart(glass) : createNothing()
 
+/** Something may lie so far aside of the middle of a hat, and still be its top. */
+const TOP_WIDTH = 16
+const topOf = (glass: Glass): number => {
+  const all = glass.flatMap(({ points }) => points)
+  const highs = all.filter(
+    (_, i) => i % 2 === 1 && Math.abs(all[i - 1]) < TOP_WIDTH,
+  )
+  return Math.min(0, ...highs)
+}
+/** Where a key can be put into a back. */
+const BACK = { x: -32, y: -84 }
+
 /** The parts, joined together, and put into any pose. */
 const joinParts = (glass: HeroGlass) => {
   const anatomy = anatomyOf(glass)
@@ -176,9 +188,13 @@ const joinParts = (glass: HeroGlass) => {
     hat.view,
   )
   hat.view.position.copyFrom(anatomy.hat)
+  /** Nothing is seen of these: they are carried along, to tell where they are. */
+  const crown = new Container({ y: topOf(glass.hat ?? glass.helm ?? []) })
+  ;(glass.hat ? hat : helm).view.addChild(crown)
+  const behind = new Container({ position: BACK })
   /** The cape is behind the legs, and yet moves with the upper body. */
   const back = new Container({ children: [cape.view] })
-  const upper = new Container()
+  const upper = new Container({ children: [behind] })
   const view = new Container({
     children: [back, farLeg.view, nearLeg.view, upper],
   })
@@ -283,6 +299,8 @@ const joinParts = (glass: HeroGlass) => {
     anatomy,
     weapon: weapon.view,
     farWeapon: glass.farWeapon ? farWeapon.view : weapon.view,
+    crown,
+    back: behind,
     layer,
     face,
     look,
@@ -507,6 +525,12 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       .fill("#ffffff")
   }
 
+  const spotOf = (part: Container): Spot => {
+    const { x, y } = view.toLocal({ x: 0, y: 0 }, part)
+    const over = view.toLocal({ x: 0, y: -10 }, part)
+    return { x, y, turn: Math.atan2(over.x - x, y - over.y) }
+  }
+
   /** Where the blade is, somewhere between the last two steps. */
   const bladeAt = (run: Run, alpha: number, isFar: boolean) => {
     const { hero } = run
@@ -709,6 +733,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
 
   return {
     view,
+    spots: () => ({ crown: spotOf(parts.crown), back: spotOf(parts.back) }),
     step(run) {
       for (const event of run.events) feel(run, event)
       if (run.step !== lastStep) move(run)

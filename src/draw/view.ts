@@ -11,6 +11,7 @@ import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
+import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { createShotsView } from "./shots"
@@ -35,6 +36,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const things = createThingsView()
   const foes = createFoesView()
   const hero = createHeroView()
+  const quirks = createQuirksView()
   const effects = createEffects()
   const hud = createHud(hands)
   const story = createStory()
@@ -49,9 +51,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       room.view,
       leaves.view,
       things.view,
+      quirks.behind,
       foes.view,
       shots.view,
       hero.view,
+      quirks.before,
       effects.view,
     ],
   })
@@ -70,9 +74,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { view } of [leaves, things, foes]) {
         view.tint = light * 0x10101
       }
+      quirks.behind.tint = quirks.before.tint = light * 0x10101
       room.step(now)
       foes.step(now)
       hero.step(now)
+      quirks.step(now)
       effects.step(now)
       hud.step(now)
       story.step(now)
@@ -94,6 +100,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         foes.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
+        quirks.draw(screen.run, alpha, hero.spots())
         effects.draw(alpha)
         hud.draw(game, seconds)
         edge.alpha = edgeLight(screen.run, alpha)
