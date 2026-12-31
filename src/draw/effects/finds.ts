@@ -1,0 +1,45 @@
+import { findLooks } from "../finds/index"
+import type { Shows } from "./show"
+
+const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
+
+/** Rings wider than this are followed by others. */
+const WIDE_RING = 500
+
+/** Finds that do something, and those that are found. */
+export const finds = {
+  find(event, { burst, ring, glow, glint, pops }) {
+    const { colors, isBlow } = findLooks[event.find]
+    const { reach } = event
+    if (isBlow) {
+      burst(event, { count: 3, colors, vy: -5, speed: 6, size: 18 })
+      glint(event, 1.2, colors[0])
+      return
+    }
+    ring(event, reach, colors)
+    if (reach > WIDE_RING) {
+      for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
+    }
+    glow(event, reach * 1.2, colors[0])
+    burst(event, {
+      count: Math.min(12, 3 + Math.round(reach / 40)),
+      colors,
+      speed: 4 + reach / 50,
+      size: 22,
+      inFront: 2,
+    })
+    pops.add(event, event.find)
+  },
+  bundle(event, { burst, glow }) {
+    glow(event, 150, PRESENT[0])
+    burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
+  },
+  gained(event, { burst, ring, glow }) {
+    const { x, y } = event
+    const { colors } = findLooks[event.find]
+    const over = { x, y: y - 150 }
+    for (const reach of [90, 170]) ring(over, reach, colors)
+    glow(over, 240, colors[0])
+    burst(over, { count: 14, colors, speed: 9, size: 24, gravity: 0.1 })
+  },
+} satisfies Partial<Shows>
