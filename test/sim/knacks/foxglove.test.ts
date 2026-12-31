@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
@@ -52,6 +52,18 @@ const HALL = `
 ################################
 `
 const FLOOR = 12 * CELL
+const ATTIC = String.raw`
+################################
+################################
+#############//..\\#############
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............@...............#
+################################
+`
 
 describe("a foxglove", () => {
   it("is thrown ahead, and takes root in the floor", () => {
@@ -459,6 +471,23 @@ describe("a key that is held", () => {
       expect(Math.hypot(run.hero.x - root.x, run.hero.y - root.y)).toBeLessThan(
         4 * CELL,
       )
+    }
+  })
+
+  it("keeps her head out of a ceiling that slants beside the flower", () => {
+    const run = witchIn(ATTIC)
+    plant(run)
+    const [flower] = flowersOf(run)
+    for (let aside = 0; aside <= CELL; aside += 2) {
+      Object.assign(flower, { x: 16 * CELL + aside, y: 2 * CELL, upY: 1 })
+      gardenOf(run).flowers = [flower]
+      playUntil(run, () => gardenOf(run).swapRest === 0)
+      swap(run)
+      const { grid } = run.rooms[run.at]
+      const { left, right, top } = boxOf(run.hero)
+      for (const x of [left, right]) {
+        expect(isStoneAt(grid, x, top + 1)).toBe(false)
+      }
     }
   })
 
