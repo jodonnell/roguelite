@@ -81,6 +81,25 @@ describe("the conductor", () => {
     expect(joined()?.beat).toBe(0)
   })
 
+  it("goes faster each time the boss cracks", () => {
+    const { playUntil } = newBand()
+    /** How long the beats of a bar last with so much of its health gone. */
+    const paceAt = (feeling: number) => {
+      const { length } = beats
+      const barsLater = () => beats.length > length && lastBar().length > 6
+      const lastBar = () => {
+        const drums = beats.slice(length).filter(({ part }) => part === 0)
+        return drums.slice(drums.findLastIndex(({ beat }) => beat === 0))
+      }
+      playUntil(barsLater, { piece: "boss", feeling })
+      const [first, second] = lastBar()
+      return second.at - first.at
+    }
+    const paces = [0.1, 0.5, 0.9].map(paceAt)
+    expect(paces[1]).toBeLessThan(paces[0])
+    expect(paces[2]).toBeLessThan(paces[1])
+  })
+
   it("falls silent at once", () => {
     const { context, playUntil } = newBand()
     playUntil(midBar, castle)
