@@ -42,12 +42,12 @@ type Part = Readonly<{ group: GroupName; line: string; note: Written }>
 type Over = Readonly<{ low: string; five: readonly string[] }>
 /** What it does over each note that a chord stands on. */
 export const OVER: Readonly<Record<string, Over>> = {
-  G: { low: "D2", five: ["D4", "Eb4", "D4", "Bb3", "C4"] },
-  Bb: { low: "D2", five: ["D4", "Eb4", "D4", "Bb3", "C4"] },
-  D: { low: "D2", five: ["D4", "Eb4", "D4", "A3", "C4"] },
-  F: { low: "C2", five: ["C4", "D4", "C4", "A3", "Bb3"] },
-  C: { low: "C2", five: ["Eb4", "F4", "Eb4", "C4", "D4"] },
-  Eb: { low: "Eb2", five: ["Bb3", "C4", "Bb3", "G3", "C4"] },
+  G: { low: "D2", five: ["D4", "Eb4", "D4", "G3", "Bb3"] },
+  Bb: { low: "D2", five: ["D4", "Eb4", "D4", "F3", "Bb3"] },
+  D: { low: "D2", five: ["D4", "Eb4", "D4", "F#3", "A3"] },
+  F: { low: "C2", five: ["C4", "D4", "C4", "F3", "A3"] },
+  C: { low: "C2", five: ["D4", "Eb4", "D4", "G3", "C4"] },
+  Eb: { low: "Eb2", five: ["D4", "Eb4", "D4", "G3", "Bb3"] },
 }
 
 /** The low note is held for so many half beats at a time, and is as loud as this then. */
@@ -66,21 +66,21 @@ const LEAN = 0.6
 const STILL = { trembles: 0.1, lifts: 0.9 }
 
 /** Its murmur is as loud as this, two rooms away and in the same room. */
-const MURMUR = [0.13, 0.33] as const
+const MURMUR = [0.12, 0.52] as const
 /** In so many half beats it has crept in. */
 const CREEPS = 10
 /** It murmurs so many fives, and then listens for up to so many notes. */
 const FIVES = [2, 5] as const
 const LISTENS = [9, 2] as const
 const QUARTER = 0.25
-/** From here on a second one is right behind it, by so many beats. */
-const PAIR_FROM = 0.9
-const BEHIND = 0.5
-const SECOND = 0.7
+/** The bow turns with each five, and bites. The other four are bound to it. */
+const TURNS = { bites: 0.07, lifts: 0.06, trembles: 0.1 }
 
 /** How long the breath out leans, and how long it sinks, in beats. */
 const SIGH = [3, 7] as const
-const SIGH_LEAST = 0.2
+/** It is a relief: softer than the hunt was, but never so soft as to be missed. */
+const SIGH_PART = 0.55
+const SIGH_LEAST = 0.18
 
 const between = ([far, near]: readonly [number, number], part: number) =>
   far + (near - far) * part
@@ -152,19 +152,17 @@ const playMurmur = (
     now.left -= 1
     const isLast = now.left === 0
     // Each five leans on its first note, and all of them press on.
-    const heavy = [1.18, 1, 1, 0.82, 1][nth % 5]
+    const heavy = [1.3, 1, 0.9, 0.75, 0.85][nth % 5]
     const grows = 0.75 + 0.25 * Math.min(1, nth / 10)
     const loud = between(MURMUR, hunts) * now.murmur * heavy * grows
-    const louds = [loud, loud * (isLast ? 0.3 : 0.92)]
-    const how = nth === 0 ? { bites: 0.16 } : { ...bound, lifts: 0.35 }
-    const play = (line: string, beat: number, part: number) => {
-      const own = louds.map((one) => one * part)
-      const more = { ...how, trembles: 0.1 }
-      const note: Written = [beat, five[nth % 5], QUARTER, own, more]
-      parts.push({ group: "violas", line, note })
-    }
-    play("hunter", from + after, 1)
-    if (hunts >= PAIR_FROM) play("hunterBehind", from + after + BEHIND, SECOND)
+    // Each makes room for the next, or they would drown in their echo.
+    const louds = [loud, loud * (isLast ? 0.25 : 0.5)]
+    const how =
+      nth % 5 === 0
+        ? TURNS
+        : { ...TURNS, ...bound, lifts: isLast ? 0.35 : 0.06 }
+    const note: Written = [from + after, five[nth % 5], QUARTER, louds, how]
+    parts.push({ group: "violas", line: "hunter", note })
     now.nth = isLast ? 0 : nth + 1
     if (isLast) now.listens = Math.round(between(LISTENS, hunts))
   }
@@ -174,11 +172,11 @@ const playMurmur = (
 /** A long breath out: the Eb sinks to the D, and all of it into the chord that is there. */
 const breatheOut = (now: State, from: number, { low, five }: Over) => {
   const [leans, sinks] = SIGH
-  const loud = Math.max(SIGH_LEAST, between(MURMUR, now.near) * now.murmur)
-  // Whoever was right behind the other has yet to finish.
-  const waits = BEHIND + QUARTER
-  const at = from + waits
-  Object.assign(now, SILENCE, { sighs: (waits + leans + sinks) * 2 })
+  const loud = Math.max(
+    SIGH_LEAST,
+    between(MURMUR, now.near) * now.murmur * SIGH_PART,
+  )
+  Object.assign(now, SILENCE, { sighs: (leans + sinks) * 2 })
   const sigh = (
     group: GroupName,
     line: string,
@@ -191,13 +189,13 @@ const breatheOut = (now: State, from: number, { low, five }: Over) => {
     const rises = [own * 0.5, own * 1.15, own]
     const fades = [own, own * 0.75, own * 0.3, 0.01]
     return [
-      { group, line, note: [at, first, leans, rises, leaning] },
-      { group, line, note: [at + leans, second, sinks, fades, sinking] },
+      { group, line, note: [from, first, leans, rises, leaning] },
+      { group, line, note: [from + leans, second, sinks, fades, sinking] },
     ]
   }
   return [
     ...sigh("violas", "hunter", ["Eb4", "D4"], 1),
-    ...sigh("violas", "hunterBehind", [five[4], five[3]], 0.75),
+    ...sigh("violas", "hunterBelow", [five[4], five[3]], 0.75),
     ...sigh("celli", "hunterLeans", ["Eb3", "D3"], 0.7),
     ...sigh("celli", "hunterLow", [low, low], 0.8),
   ]

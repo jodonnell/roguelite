@@ -94,7 +94,7 @@ export const pieces = {
   /** By a way home, before the last lord: a short phrase, and much later once more. */
   cameHome: {
     music: cameHome,
-    ways: [{ legs: [leg(0.5, 24, 1.9), MINUTE, leg(0.5, 24, 1.3)], again: 1 }],
+    ways: [{ legs: [leg(0.5, 24, 1.5), MINUTE, leg(0.5, 24, 1.1)], again: 1 }],
   },
   castle: {
     music: closer,
