@@ -2,6 +2,7 @@ import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
+import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
@@ -94,6 +95,8 @@ export type Run = {
   pairRest: number
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
+  /** Whom one can talk to in it, and what they know of the family. */
+  folk: Company
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

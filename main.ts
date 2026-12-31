@@ -69,8 +69,9 @@ const startGame = async () => {
         screen.name !== "run" ||
         isPaused ||
         menu.page !== null ||
-        // The cards are chosen as on any page.
-        screen.run.finds.offer !== null
+        // The cards are chosen as on any page, and so is what is said to somebody.
+        screen.run.finds.offer !== null ||
+        screen.run.folk.talk !== null
       const pressed = buttonReader.read(isOnPage)
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)

@@ -10,6 +10,7 @@ import type { Stats } from "@/src/sim/stats"
 import type { Heir } from "@/src/sim/heirs"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
+import type { Known } from "@/src/sim/folk/folk"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -17,6 +18,8 @@ type Options = Readonly<{
   stats?: Partial<Stats>
   seed?: number
   color?: number
+  /** What the folk know of the family. Without it, nobody is there. */
+  known?: Known
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -29,11 +32,13 @@ export const newRun = ({
   stats,
   seed = 1,
   color = 0,
+  known,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
     heir,
     color,
+    known,
     stats: { ...bellguard.stats, ...stats },
   })
 

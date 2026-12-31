@@ -1,3 +1,5 @@
+import type { Known } from "./folk/folk"
+import { handDown } from "./folk/tales"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
@@ -22,6 +24,8 @@ export type Legacy = {
   bosses: number
   /** All heirs whose runs are over, the first of them first. */
   family: Ancestor[]
+  /** What those who live in the castle know of them. */
+  folk: Known
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -30,6 +34,7 @@ export const createLegacy = (seed: number): Legacy => ({
   levels: {},
   bosses: 0,
   family: [],
+  folk: {},
 })
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -89,11 +94,13 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
 }
 
 /** Hands down what an heir has gained, at the end of its run. */
-export const endRun = (legacy: Legacy, { heir, gold, ending, rooms }: Run) => {
+export const endRun = (legacy: Legacy, run: Run) => {
+  const { heir, gold, ending, rooms } = run
   const hasWon = ending === "won"
   legacy.gold += gold
   if (hasWon) legacy.bosses += 1
   const seen = rooms.filter(({ isVisited }) => isVisited).length
+  legacy.folk = handDown(run)
   legacy.family.push({ ...heir, gold, rooms: seen, hasWon })
 }
 

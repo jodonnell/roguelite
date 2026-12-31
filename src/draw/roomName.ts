@@ -54,7 +54,8 @@ export const createRoomName = () => {
         }
       }
       steps += 1
-      view.visible = steps < COMES + STAYS + GOES && !run.ending
+      view.visible =
+        steps < COMES + STAYS + GOES && !run.ending && !run.folk.talk
       if (!view.visible) return
       const come = Math.min(1, steps / COMES)
       const go = Math.min(1, (COMES + STAYS + GOES - steps) / GOES)

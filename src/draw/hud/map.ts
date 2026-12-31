@@ -157,12 +157,17 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     else if (!isVisited) drawPane(g, screens, ["#383472", "#423e82"])
     else if (color >= 1) drawPane(g, screens, ["#ffc83e", "#ffe08a"])
     else drawPane(g, screens, ["#6c78b4", "#8a96cc"])
-    if (isVisited && templates[castle.rooms[room].template].kind === "trap") {
-      drawJaws(g, cornerOf(screens[0]))
+    const { kind } = templates[castle.rooms[room].template]
+    if (kind === "trap" && isVisited) drawJaws(g, cornerOf(screens[0]))
+    const { x: across, y: down } = middle(screens[0])
+    if (kind === "nook") {
+      // Somebody lives there, and has something to say.
+      g.roundRect(across - 9, down - 8, 18, 12, 4).fill(LEAD)
+      g.poly([across - 5, down + 2, across + 2, down + 2, across - 6, down + 9])
+      g.fill(LEAD)
     }
     if (!isLords) continue
     // The bell that hangs there
-    const { x: across, y: down } = middle(screens[0])
     g.poly(
       [-9, 6, -6, 2, -5, -5, 0, -9, 5, -5, 6, 2, 9, 6].map(
         (at, i) => at + (i % 2 ? down : across),

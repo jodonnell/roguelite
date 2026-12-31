@@ -4,6 +4,7 @@ import { anticShows } from "./antics"
 import { falls } from "./falls"
 import { finds } from "./finds"
 import { foes } from "./foes"
+import { folk } from "./folk"
 import { hits } from "./hits"
 import { loot } from "./loot"
 import { moves } from "./moves"
@@ -22,6 +23,7 @@ const shows: Shows = {
   ...falls,
   ...finds,
   ...foes,
+  ...folk,
   ...hits,
   ...loot,
   ...moves,

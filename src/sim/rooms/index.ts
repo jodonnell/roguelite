@@ -10,6 +10,7 @@ import { dryingLoft } from "./dryingLoft"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
+import { galleryOfOne } from "./galleryOfOne"
 import { giantTable } from "./giantTable"
 import { goldenNook } from "./goldenNook"
 import { greatSpine } from "./greatSpine"
@@ -19,8 +20,11 @@ import { honeyCellar } from "./honeyCellar"
 import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
+import { laidTable } from "./laidTable"
 import { longShelves } from "./longShelves"
+import { lostProperty } from "./lostProperty"
 import { lowGallery } from "./lowGallery"
+import { nearlyThrone } from "./nearlyThrone"
 import { organLoft } from "./organLoft"
 import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
@@ -31,10 +35,13 @@ import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
 import { sunkenKitchen } from "./sunkenKitchen"
+import { theHem } from "./theHem"
+import { theOdds } from "./theOdds"
 import { thimbleWell } from "./thimbleWell"
 import { threeLofts } from "./threeLofts"
 import { toadstools } from "./toadstools"
 import { toothyPassage } from "./toothyPassage"
+import { tooManyDoors } from "./tooManyDoors"
 import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
@@ -65,6 +72,7 @@ export const rooms = {
   eggTimer,
   fineDesk,
   flueClimb,
+  galleryOfOne,
   giantTable,
   goldenNook,
   goodRoom,
@@ -76,11 +84,14 @@ export const rooms = {
   hungryLoft,
   inkDrip,
   jarPantry,
+  laidTable,
   lateBreakfast,
   longFall,
   longShelves,
+  lostProperty,
   lostSong,
   lowGallery,
+  nearlyThrone,
   organLoft,
   pageClimb,
   pageWell,
@@ -96,10 +107,13 @@ export const rooms = {
   spikeWell,
   splitPantry,
   sunkenKitchen,
+  theHem,
+  theOdds,
   thimbleWell,
   threeLofts,
   toadstools,
   toothyPassage,
+  tooManyDoors,
   twinTowers,
   twoMinds,
   twoStairs,
