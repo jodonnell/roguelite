@@ -15,6 +15,7 @@ import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
 import { castleLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
+import { createGiveView } from "./give"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
@@ -99,6 +100,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: traps.view, draw: traps.draw },
     { ...roomName, draw: () => roomName.draw(world) },
     leaves,
+    createGiveView(),
     siege,
     stands,
     things,
