@@ -99,6 +99,42 @@ export const doorward: KnackSounds = {
     wood(synth, 90, 0.6, 0.2)
     tinkle(later(synth, 0.08), 3, 0.06)
   },
+  // Round it goes, and all the air of the room with it.
+  spin(synth) {
+    const gust = { attack: 0.08, length: 0.28, loud: 0.26 }
+    noise(synth, { from: 350, to: 1500, ...gust })
+    wood(later(synth, 0.02), vary(130), 0.4, 0.12)
+  },
+  shove(synth) {
+    wood(synth, vary(150), 0.36, 0.1)
+    noise(synth, { from: 260, to: 700, length: 0.4, loud: 0.16 })
+  },
+  // Whee.
+  fling(synth) {
+    tone(synth, { from: 210, to: 620, attack: 0.02, length: 0.3, loud: 0.2 })
+  },
+  thud(synth) {
+    wood(synth, vary(78), 0.6, 0.18)
+    noise(synth, { from: 900, to: 240, length: 0.12, loud: 0.24 })
+  },
+  // In, and the key is turned.
+  "lock up"(synth) {
+    wood(synth, vary(170), 0.34, 0.09)
+    for (const after of [0.1, 0.16]) {
+      const click = { length: 0.035, loud: 0.15, cutoff: 2200 }
+      tone(synth, { type: "square", from: 540, to: 700, after, ...click })
+    }
+  },
+  // Somebody wants out. Three fists on the boards.
+  rattle(synth) {
+    for (let i = 0; i < 3; i += 1) {
+      wood(later(synth, i * 0.07), vary(230), 0.3, 0.06)
+    }
+  },
+  "break out"(synth) {
+    wood(synth, vary(100), 0.6, 0.22)
+    tinkle(later(synth, 0.04), 5, 0.07)
+  },
   ...eachTurn("turn", turn),
   ...eachTurn("unwind", unwind),
   ...eachTurn("burst", burst),

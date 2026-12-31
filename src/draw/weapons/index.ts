@@ -3,12 +3,14 @@ import { chandelier } from "./chandelier"
 import { clapper } from "./clapper"
 import { dachshund } from "./dachshund"
 import { fiddle } from "./fiddle"
+import { gong } from "./gong"
 import { ladle } from "./ladle"
 import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
 import type { WeaponLook } from "./weapon"
 import { weathercock } from "./weathercock"
+import { windupKey } from "./windupKey"
 import { woodpecker } from "./woodpecker"
 
 export const weaponLooks: Readonly<Record<WeaponName, WeaponLook>> = {
@@ -16,10 +18,12 @@ export const weaponLooks: Readonly<Record<WeaponName, WeaponLook>> = {
   clapper,
   dachshund,
   fiddle,
+  gong,
   ladle,
   pancake,
   pretzel,
   steeple,
   weathercock,
+  windupKey,
   woodpecker,
 }
