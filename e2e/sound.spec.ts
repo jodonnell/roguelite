@@ -80,7 +80,7 @@ test("it is heard from the first key on, until it is muted", async ({
   expect(await hear(page)).toBe(0)
   await page.keyboard.press("ArrowRight")
   // A busy computer paints the first page for a while before it gets to this.
-  await expect.poll(() => hear(page), { timeout: 20_000 }).toBeGreaterThan(0.01)
+  await expect.poll(() => hear(page)).toBeGreaterThan(0.01)
   await page.keyboard.press("KeyM")
   await expect.poll(() => hear(page)).toBeLessThan(0.001)
 })
