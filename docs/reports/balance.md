@@ -37,7 +37,7 @@ being built on other branches. So I didn't chase the first win of a family. What
 | The pair, hit by might alone      | falls flat every time                                 | only if it is in the middle of an attack, and not twice in a row. Real answers always work                                                                                                                     |
 | Bosses, each time that they break | hurt the same                                         | hurt more: Tollcrab 1.05, 1.3, 1.6 times, Eiderdowager 1.2, 1.5, 1.9, the pair 1.3, and 1.9 for the one that is left, Hundredwight 1.2, 1.4, 1.7. But rage never takes more than 60% of all health in one blow |
 | Foes deeper in the castle         | bolder                                                | bolder, and in the last rooms before the boss they hurt 1.6 times as much                                                                                                                                      |
-| Cakes                             | heal 25                                               | heal 16. In 1 of 30 jars (14 before), 1 of 10 chests (4), and with 1 of 4 champions (2)                                                                                                                        |
+| Cakes                             | heal 25                                               | heal 16. In 1 of 30 jars (14 before), 1 of 10 chests (4). Every other champion still has one, as it is shown before the fight now                                                                              |
 | Each candle                       | foes hit harder                                       | foes also stand 12% more, and hit less hard for it: 1.8 times with all ten, not 2.9                                                                                                                            |
 | The grandmother's found spells    | filled 1.5 times too fast, and hit a third too weakly | both as for others                                                                                                                                                                                             |
 
@@ -49,7 +49,7 @@ What hurts more goes by how far a room is from the start, not by how many heirs 
 
 ### Before and after
 
-A decent player, all open, 40 runs a row. A share of runs won may be off by 15 in a hundred. This was measured before the last merge, so without the fourth boss, hidden rooms and new weapons.
+A decent player, all open, 40 runs a row. A share of runs won may be off by 15 in a hundred. This was measured before the last merge, so without the fourth boss, hidden rooms and new weapons, and with a cake from 1 of 4 champions, not of 2.
 
 | gold spent | health at the boss | fell before the boss | won        | boss fight, won |
 | ---------- | ------------------ | -------------------- | ---------- | --------------- |
@@ -100,6 +100,7 @@ The Hundredwight and the Eiderdowager were measured last, after the newest merge
 - **The angler loses nearly everything, and the doorward and the horse win too much** with the bot. `claude/play-9` has them, so I only report it.
   The bot doesn't feel that the horse is hard on the pair: it never tires, and turns in time. Trust the user there, not the table.
 - **The Tollcrab is still the hardest boss** for most: with some upgrades a third of its fights are won, and about half of the others'. And fights won by the quicker heroes take 20 to 35 s, less than the aim of 35 to 55.
+- **The Stenotaph isn't in this round.** He came in at the very end. Measured on another branch with the new upgrades, heroes differ far too much against him: with 16000 gold the doorward won 8 of 8, and four heroes 1 or none. That is where the next round begins.
 - **Late families without candles come to the boss unhurt.** That hangs on what upgrades do, so it waits for the next round.
 - I didn't touch how long the foes warn, though I may: warnings are the heart of the fights.
 
@@ -118,6 +119,7 @@ The Hundredwight and the Eiderdowager were measured last, after the newest merge
 - `src/sim/heroes/knacks/doorward.ts` and `door/door.ts`: he grew stronger for good by putting gear on while his door was away. A bug, with a test.
 - `src/sim/hurt.ts`, only to pass on what kind of blow it was, and to count the candles.
 - The bot has what both branches had taught it: tricks with knacks and spells from here, each hero's style, lost ways and late dashes from main. It counts on two found spells.
+- `test/sim/quirks/castle/castle.ts`: its bot plays without tricks, as it took over a minute for one castle. The soaks do so too.
 - `npm run balance matches` is from `claude/play-9`. It also tells the health left and the time now, and can be about one boss.
 
 ## Round 3
