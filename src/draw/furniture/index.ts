@@ -36,6 +36,7 @@ import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
 import { foesBell } from "./foesBell"
+import { greatWindow } from "./greatWindow"
 import { keepsake } from "./keepsake"
 import { keyhole } from "./keyhole"
 import { mothShelf } from "./mothShelf"
@@ -46,6 +47,7 @@ import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
 import { tellingWindow } from "./tellingWindow"
 import { urn } from "./urn"
+import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -60,7 +62,9 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   diary,
   doorstop,
   drawer,
+  farDoor,
   foesBell,
+  greatWindow,
   honeyPlug,
   inkNib,
   jelly,
@@ -69,6 +73,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   knightHand,
   letterGoose,
   lighthouse,
+  litDoor,
   moth,
   mothShelf,
   mouseTrap,
@@ -80,6 +85,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   readingPile,
   rose,
   sand,
+  sealedDoor,
   shyShutters,
   sleepyDrum,
   spool,
@@ -88,6 +94,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   stuckDrawer,
   suds,
   tellingWindow,
+  thinWall,
   towerClock,
   trolley,
   turnpole,

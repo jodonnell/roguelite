@@ -22,7 +22,7 @@ describe("the secrets of a castle", () => {
     for (const seed of SEEDS) {
       const { castle, secrets: hidden } = newRun({ seed })
       const { laid } = hidden
-      expect(laid.length).toBeGreaterThanOrEqual(SECRETS - 2)
+      expect(laid.length).toBeGreaterThanOrEqual(SECRETS - 1)
       expect(new Set(laid.map(({ kind }) => kind)).size).toBe(laid.length)
       const rooms = laid.flatMap(({ room, sign, way }) => [
         room,

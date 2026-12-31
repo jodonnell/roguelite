@@ -1,5 +1,8 @@
 /** Every kind of secret. What each is like is in the file of its name. */
 export const SECRET_NAMES = [
+  "thinWall",
+  "sealedDoor",
+  "roomBehind",
   "inTurn",
   "tellingWindow",
   "strayKey",

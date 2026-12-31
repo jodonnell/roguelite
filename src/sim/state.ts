@@ -3,7 +3,7 @@ import type { GameEvent } from "./events"
 import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
 import type { Piece } from "./furniture/piece"
-import type { Cell } from "./grid"
+import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
@@ -23,6 +23,8 @@ import type { WeaponName } from "./weapons"
 export type Room = {
   /** It changes only where leaves go and come back. */
   grid: Cell[][]
+  /** How it was before a hidden part of it came open, as it isn't painted anew. */
+  painted: Readonly<{ grid: Grid; doors: readonly Door[] }> | null
   /** Those of its screens that are there. */
   screens: readonly Screen[]
   /** The doors that lead somewhere, as the exits of the room in the castle. */

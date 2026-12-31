@@ -1,7 +1,7 @@
 import { SECRET_NAMES, type SecretName } from "@/src/sim/secrets/names"
 import { fan, strips } from "../glass/cuts"
 import type { Glass, Shape } from "../glass/paintPart"
-import { ellipse, limb } from "../glass/shapes"
+import { arch, box, ellipse, lancet, limb } from "../glass/shapes"
 
 /*
  * The pictures of the great window, one for each chapter, around 0. Each has two panes:
@@ -38,7 +38,50 @@ const moth = (x: number, y: number, size: number): Shape[] => [
   pane(ellipse(x, y - 2 * size, 5 * size, 14 * size, 12), ["#b88ad8"]),
 ]
 
+/** A small house, whose foot is at y. */
+const house = (x: number, y: number, size: number, color: string): Shape[] => [
+  pane(box(x - 15 * size, y - 24 * size, 30 * size, 24 * size), [color]),
+  pane(
+    [
+      x - 21 * size,
+      y - 23 * size,
+      x,
+      y - 46 * size,
+      x + 21 * size,
+      y - 23 * size,
+    ],
+    ["#e8925a"],
+  ),
+  pane(arch(x, y - 2, 11 * size, 16 * size), CREAM, { light: 1.2, outer: 2.6 }),
+]
+
 const figures: Readonly<Record<SecretName, Glass>> = {
+  // A window, with nothing around it
+  thinWall: [
+    pane(lancet(0, 46, 58, 94), GOLD, { cut: fan(0, 10, 9) }),
+    pane(lancet(0, 39, 43, 76), ["#8fd8f4", "#b4e8f8", "#d8f4ff"], {
+      cut: (x, y) => (x < 0 ? 0 : 1) + (y < 4 ? 2 : 0),
+      inner: 4,
+      light: 1.15,
+    }),
+  ],
+  // A door that stands ajar, and a foot on its way through
+  sealedDoor: [
+    pane(arch(0, 46, 66, 92), ["#fff0b0"], { light: 1.3 }),
+    pane(
+      [-33, 46, -33, -14, -25, -32, 12, -20, 12, 52],
+      ["#9c6ac8", "#8a5ab8"],
+      {
+        cut: strips(0, 15),
+      },
+    ),
+    pane(ellipse(3, 14, 4, 5, 10), GOLD, { outer: 2 }),
+  ],
+  roomBehind: [
+    ...house(-26, 40, 1, "#ffd9a0"),
+    ...house(24, 44, 1.05, "#c8b4f0"),
+    ...house(0, 0, 0.95, "#a8dcc0"),
+  ],
   // Two rooms nose to nose
   inTurn: [
     pane(
@@ -180,6 +223,9 @@ const figures: Readonly<Record<SecretName, Glass>> = {
 }
 
 const GROUNDS: Readonly<Record<SecretName, readonly string[]>> = {
+  thinWall: ["#4a6ac0", "#5a7ad0", "#4060b0"],
+  sealedDoor: ["#3f8a7a", "#4c9c8a", "#357a6c"],
+  roomBehind: ["#5a4aa8", "#6a58bc", "#4c3e98"],
   inTurn: ["#8a4a8c", "#9c589c", "#7a407c"],
   tellingWindow: ["#6a4aa0", "#7a58b0", "#5c3e90"],
   strayKey: ["#2f7a94", "#3c8ca6", "#286a84"],

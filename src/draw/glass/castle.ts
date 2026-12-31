@@ -91,7 +91,8 @@ export const planOf = (
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const { grid, doors } = run.rooms[room]
+  // What has come open since then is drawn over it, so it needn't be painted anew.
+  const { grid, doors } = run.rooms[room].painted ?? run.rooms[room]
   const place = run.castle.rooms[room]
   const { template } = place
   // By its place on the map, no two that touch have the same.

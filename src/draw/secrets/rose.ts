@@ -11,7 +11,7 @@ import { OPAL, opalTint } from "./opal"
 
 /** How far the pictures are from the middle, and how large all of it is. */
 const RING = 292
-const ROSE = RING + PICTURE + 22
+export const ROSE = RING + PICTURE + 22
 const HEART = 200
 
 const ring = (

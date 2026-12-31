@@ -1,0 +1,64 @@
+import { createRoom } from "@/src/sim/room"
+import { rooms as templates } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
+import { faceOf } from "./open"
+import { shuffled } from "./places"
+import { laidWith, put, type SecretKind } from "./secret"
+import { mapOf, placeKey, walledDoors } from "./ways"
+
+/** The room that stays where it is, and that no castle is laid out with. */
+const HIDDEN = "stillKitchen"
+/** How far over the floor its pane hangs, right before the great window. */
+const HANGS = 82
+
+export const roomBehind: SecretKind = {
+  sign: "The outline of a door in a wall, with warm light in its cracks.",
+  answer:
+    "Dash through it, or strike it a few times. There is a room behind it.",
+  lay(site) {
+    const { run, keeper, rooms } = site
+    const map = mapOf(run)
+    const free = rooms
+      .flatMap((room) => walledDoors(run, room))
+      .filter((one) => !map.has(placeKey(one)))
+    const [walled] = shuffled(keeper, free)
+    if (!walled) return null
+    const { room, door, side, column, row } = walled
+    const plan = readPicture(templates[HIDDEN])
+    const by = plan.doors.findIndex((one) => one.side !== side)
+    const to = run.castle.rooms.length
+    const { away } = run.castle.rooms[room]
+    // Its own door is open from the start, and nobody gets to it.
+    run.castle = {
+      ...run.castle,
+      rooms: [
+        ...run.castle.rooms,
+        {
+          template: HIDDEN,
+          column,
+          row,
+          exits: [{ door: by, to: room, by: door }],
+          away: away + 1,
+        },
+      ],
+    }
+    const { furniture } = templates[HIDDEN]
+    const hidden = createRoom(plan, [plan.doors[by]], 1, furniture)
+    run.rooms.push(hidden)
+    const [window] = hidden.pieces
+    const face = faceOf(run, room, door)
+    const part = put(site, room, "litDoor", face, { vx: face.way })
+    const keepsake = put(site, to, "keepsake", {
+      x: window.x,
+      y: window.y - HANGS,
+    })
+    return laidWith({
+      kind: "roomBehind",
+      room,
+      parts: [part],
+      keepsake,
+      keptIn: to,
+      way: { door, to, by, mate: -1 },
+    })
+  },
+}

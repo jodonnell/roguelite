@@ -31,6 +31,87 @@ const press = (run: Run, keys: Partial<Input>) => {
   return play(run, keys, 2)
 }
 
+describe("a wall with a crack in it", () => {
+  const before = () => {
+    const { run, laid } = castleWith("thinWall")
+    goTo(run, laid.room)
+    const wall = partOf(run, laid)
+    standAt(run, wall.x - wall.vx * CELL, wall.y)
+    run.hero.facing = wall.vx > 0 ? 1 : -1
+    return { run, laid, wall, way: wall.vx > 0 ? "right" : "left" } as const
+  }
+
+  it("holds who only walks against it", () => {
+    const { run, laid, wall, way } = before()
+    play(run, { [way]: true }, 60)
+    expect(laid.isSolved).toBe(false)
+    expect((run.hero.x - wall.x) * wall.vx).toBeLessThan(0)
+  })
+
+  it("gives way to a dash, and one gets what is in the hollow", () => {
+    const { run, laid, way } = before()
+    run.stats.dashes = 1
+    run.hero.dashes = 1
+    play(run, { dash: true, [way]: true }, 14)
+    expect(laid.isSolved).toBe(true)
+    const held = { [way]: true }
+    playUntil(run, () => (run.panes.thinWall ?? 0) > 0, held)
+  })
+
+  it("gives way to some blows as well, and one gets out of the hollow", () => {
+    const { run, laid, wall, way } = before()
+    let blows = 0
+    while (!laid.isSolved && blows < 9) {
+      standAt(run, wall.x - wall.vx * 40, wall.y)
+      strike(run)
+      blows += 1
+    }
+    expect(blows).toBeGreaterThan(1)
+    expect(blows).toBeLessThan(9)
+    play(run, { [way]: true }, 90)
+    const isIn = () => (run.hero.x - wall.x) * wall.vx > CELL
+    expect(isIn()).toBe(true)
+    const back = way === "right" ? "left" : "right"
+    playUntil(run, () => (run.hero.x - wall.x) * wall.vx < 0, { [back]: true })
+  })
+})
+
+describe.each(["sealedDoor", "roomBehind"] as const)(
+  "a walled-up door, %s",
+  (kind) => {
+    it("opens a way to another room, and back", () => {
+      const { run, laid } = castleWith(kind)
+      const { way } = laid
+      if (!way) throw new Error("It leads nowhere")
+      const { exits } = run.castle.rooms[laid.room]
+      expect(exits.some(({ door }) => door === way.door)).toBe(false)
+      goTo(run, laid.room)
+      const wall = partOf(run, laid)
+      const on = wall.vx > 0 ? "right" : "left"
+      const back = wall.vx > 0 ? "left" : "right"
+      standAt(run, wall.x - wall.vx * CELL, wall.y)
+      play(run, { [on]: true }, 40)
+      expect(run.at).toBe(laid.room)
+      run.stats.dashes = 1
+      run.hero.dashes = 1
+      play(run, { dash: true, [on]: true }, 14)
+      expect(laid.isSolved).toBe(true)
+      run.rooms[way.to].foes = []
+      if (run.at !== way.to)
+        playUntil(run, () => run.at === way.to, { [on]: true })
+      const keepsake = keepsakeOf(run, laid)
+      const { hero } = run
+      const under = keepsake.y + 82
+      standAt(run, keepsake.x, under)
+      playUntil(run, () => run.panes[kind] === 1)
+      expect(hero.y).toBe(under)
+      playUntil(run, () => run.at === laid.room, { [back]: true })
+      const { doors } = run.rooms[laid.room]
+      expect(run.castle.rooms[laid.room].exits).toHaveLength(doors.length)
+    })
+  },
+)
+
 describe("panes that want to be struck in turn", () => {
   const before = () => {
     const { run, laid } = castleWith("inTurn")

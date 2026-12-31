@@ -35,6 +35,7 @@ import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
 import { foesBell } from "./foesBell"
+import { greatWindow } from "./greatWindow"
 import { keepsake } from "./keepsake"
 import { keyhole } from "./keyhole"
 import { mothShelf } from "./mothShelf"
@@ -45,6 +46,7 @@ import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
 import { tellingWindow } from "./tellingWindow"
 import { urn } from "./urn"
+import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -85,16 +87,21 @@ export const furniture = {
   whaleTail,
   // These are the parts of secrets: see `src/sim/secrets/`.
   chime,
+  farDoor,
   foesBell,
+  greatWindow,
   keepsake,
   keyhole,
+  litDoor,
   mothShelf,
   pinwheel,
   politeKnight,
+  sealedDoor,
   shyShutters,
   sleepyDrum,
   strayKey,
   tellingWindow,
+  thinWall,
   urn,
 } satisfies Record<string, FurnitureKind>
 

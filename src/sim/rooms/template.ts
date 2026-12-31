@@ -40,7 +40,7 @@ import {
  * leads nowhere is walled up. Over a door in the floor goes a row of platforms, to
  * stand on. Side doors are three cells high.
  */
-export type Kind = "start" | "hall" | "treasure" | "boss"
+export type Kind = "start" | "hall" | "treasure" | "boss" | "hidden"
 
 type Words = Readonly<Record<string, string>>
 /** A picture, and what marks of its own in it are to be drawn as. */

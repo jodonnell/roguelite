@@ -17,6 +17,27 @@ type Chapter = Readonly<{
 
 /** The story, from its beginning. */
 export const CHAPTERS: Readonly<Record<SecretName, Chapter>> = {
+  thinWall: {
+    title: "The Window",
+    lines: [
+      "First there was a window, with nothing around it.",
+      "It rained in on both sides, so they built a house.",
+    ],
+  },
+  sealedDoor: {
+    title: "The Door",
+    lines: [
+      "Great-Uncle Osbert made a door, and forgot which side he was on.",
+      "He is said to be very happy there.",
+    ],
+  },
+  roomBehind: {
+    title: "The Rooms",
+    lines: [
+      "Whoever married in brought a room along.",
+      "Nobody asked where it should go. The rooms did.",
+    ],
+  },
   inTurn: {
     title: "The Quarrel",
     lines: [
