@@ -54,9 +54,10 @@ export const createFurnitureView = (
   }
 
   const prepare = (run: Run) => {
-    for (const room of roomsAround(run, 1)) {
+    // The nearest comes last, and so is painted first.
+    for (const room of roomsAround(run, 1).toReversed()) {
       for (const { kind } of run.rooms[room].pieces) {
-        preloadGlass(furnitureLooks[kind].glasses, room === run.at)
+        preloadGlass(furnitureLooks[kind].glasses, "next")
       }
     }
   }

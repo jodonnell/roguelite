@@ -19,7 +19,7 @@ const LOOKS_AHEAD = 46
 /** After so many steps it looks again whether what it does is still safe. */
 const LOOKS_EVERY = 4
 /** It weighs all that it could do after so many, or as soon as it isn't: that is slow. */
-const HOLDS = 8
+const HOLDS = 12
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
 /** The witch takes longest: she plants no flowers here, and gathers no light. */

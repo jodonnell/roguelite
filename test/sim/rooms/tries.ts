@@ -1,7 +1,7 @@
 import { doorPassed } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { createHero, type Hero, stepHero } from "@/src/sim/hero"
-import { NO_INPUT } from "@/src/sim/input"
+import { type Input, NO_INPUT } from "@/src/sim/input"
 import type { Door, Plan } from "@/src/sim/rooms/template"
 import type { Stats } from "@/src/sim/stats"
 
@@ -32,23 +32,29 @@ const TURNS = [4, 14, 26]
 /** A fall through a room of three screens takes about half of this. */
 const LONGEST_TRY = 300
 
-type Keys = Readonly<{ way: number; jump: boolean; down: boolean }>
 type Try = { hero: Hero; steps: number; door: number; isPricked: boolean }
 
 const goOn = (
   { stats, plan, hold, touchesSpikes }: Ground,
   trip: Try,
-  { way, jump, down }: Keys,
+  input: Input,
 ) => {
   const { hero } = trip
   const wasGrounded = hero.isGrounded
-  const input = { ...NO_INPUT, left: way < 0, right: way > 0, jump, down }
   stepHero(hero, stats, input, plan.grid, [])
   hold(hero, wasGrounded)
   trip.steps += 1
   trip.door = doorPassed(plan.doors, hero)
   if (trip.door < 0) trip.isPricked ||= touchesSpikes(hero)
 }
+
+const keysFor = (way: number, jump: boolean, down: boolean): Input => ({
+  ...NO_INPUT,
+  left: way < 0,
+  right: way > 0,
+  jump,
+  down,
+})
 
 const begin = (stats: Stats, { x, y }: Spot): Try => {
   const hero = createHero(x, y, stats)
@@ -83,15 +89,17 @@ export const triesFrom = (ground: Ground, spot: Spot): Trip[] => {
       const trips: Trip[] = []
       // They are all the same until they turn, so that is gone through once.
       const line = begin(ground.stats, spot)
+      const before = keysFor(way, jump, down)
       // One that stands has nothing to turn from.
       for (const turn of way === 0 ? [TURNS[0]] : TURNS) {
         while (line.steps < turn && line.door < 0) {
-          goOn(ground, line, { way, jump, down })
+          goOn(ground, line, before)
         }
         if (line.door >= 0) return [...trips, endOf(line)]
         for (const after of new Set([way, 0, -way])) {
           const trip = { ...line, hero: { ...line.hero } }
-          do goOn(ground, trip, { way: after, jump, down: false })
+          const input = keysFor(after, jump, false)
+          do goOn(ground, trip, input)
           while (
             trip.door < 0 &&
             trip.steps < LONGEST_TRY &&
