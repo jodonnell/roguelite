@@ -15,8 +15,8 @@ import {
 
 const SIZE = 40
 /** The splinters hang in the air for so long, and are all there until then. */
-const LASTS = 100
-const WHOLE_STEPS = 40
+export const LASTS = 100
+export const WHOLE_STEPS = 40
 /** What the splinters mend at once. The rest comes once the bolt has hit. */
 const AT_ONCE = 0.5
 /** What comes back to the foe, as a part of what the hero has lost. */
@@ -24,7 +24,7 @@ const RETURNED = 1.6
 const BOLT_SPEED = 24
 const BOLT_LASTS = 120
 /** They fly back into the hero, which is only to be seen. */
-const MENDING_STEPS = 14
+export const MENDING_STEPS = 14
 const MENDING_PULL = 0.3
 
 /** How much of the harm can still be taken back. */

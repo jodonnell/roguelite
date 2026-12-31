@@ -2,6 +2,7 @@ import type { RoomTemplate } from "./template"
 
 export const wickWalk: RoomTemplate = {
   kind: "hall",
+  furniture: { 1: "toyRam" },
   picture: `
 ####################TTTT########
 #..............................#
@@ -18,7 +19,7 @@ export const wickWalk: RoomTemplate = {
 #..............................#
 L.......------....------.......R
 L..............................R
-L....o...........w..........o..R
+L....o.......1...w..........o..R
 ################################
 ################################
 `,

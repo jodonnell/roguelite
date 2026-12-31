@@ -1,4 +1,5 @@
 import { Container } from "pixi.js"
+import { LASTS, MENDING_STEPS, WHOLE_STEPS } from "@/src/sim/spells/takeItBack"
 import { disc } from "../foes/pieces"
 import { fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
@@ -39,10 +40,6 @@ const splinters = [
   splinter([-10, -18, 14, -4, 6, 16, -14, 8], LILAC[3]),
 ]
 const COUNT = 9
-/** From then on fewer and fewer are left. This is how the rules have it. */
-const WHOLE_STEPS = 40
-const LASTS = 100
-const MENDING_STEPS = 14
 
 /** All of them once more, as something with a point. */
 const bolt: Glass = [
