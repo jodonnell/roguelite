@@ -5,7 +5,7 @@ import type { Menu } from "@/src/session/menu"
 import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
-import { makeKit } from "./music/kit"
+import { type Kit, makeKit } from "./music/kit"
 import { type Score, scoreOf } from "./music/score"
 import { createMenuListener, playMenu } from "./pages/keys"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
@@ -41,7 +41,11 @@ const WAYS: Partial<Record<Cue["type"], number>> = {
 }
 
 /** The music, which makes way for what the hero has to hear. */
-const createBand = (context: AudioContext, output: Output) => {
+const createBand = (
+  context: AudioContext,
+  output: Output,
+  whenMade: Promise<Kit>,
+) => {
   const seatIn = (to: AudioNode) => {
     const seat = context.createGain()
     seat.connect(to)
@@ -53,8 +57,7 @@ const createBand = (context: AudioContext, output: Output) => {
   let dippedUntil = 0
   let loud = 1
   let score: Score | null = null
-  // The instruments are made first, beside the game. Until then it has no music.
-  void makeKit(context).then((kit) => {
+  void whenMade.then((kit) => {
     conductor = createConductor(context, kit, { dry, hall })
   })
   setInterval(() => {
@@ -92,6 +95,8 @@ export const createSound = (
   const listen = createListener(game)
   const listenToMenu = createMenuListener(menu, bindings)
   const voices = createVoices()
+  // These need no key, and are ready by the time of the first one.
+  const whenMade = makeKit()
   let context: AudioContext | null = null
   let output: Output | null = null
   let band: ReturnType<typeof createBand> | null = null
@@ -114,7 +119,7 @@ export const createSound = (
     if (!context) {
       context = new AudioContext({ latencyHint: "interactive" })
       output = createOutput(context)
-      band = createBand(context, output)
+      band = createBand(context, output, whenMade)
       turn()
     }
     // It may be refused if this was no key, but a gamepad: the next may do.

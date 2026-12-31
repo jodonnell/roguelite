@@ -104,7 +104,7 @@ export const undercroft: Piece = {
     chords: CHORDS,
     hook: HOOK,
     over: OVER,
-    lead: ["church", 0.5],
+    lead: ["church", 0.68],
     soft: ["harmonica", 0.45],
     stab: ["organ", 0.17, ["..x.....x.......", "..x........x...."]],
     ripple: [4, 6, 5, 7, -1, 6, 5, -1],

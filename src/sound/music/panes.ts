@@ -9,8 +9,8 @@ const HOOK: Line = [
   "E5 - - - - C5 - -",
   "G5 - - E5 - - C5 -",
   "D5 - - - - - C5 D5",
-  "E5 - - D5 - - B4 -",
-  "G4 - - A4 - - C5 -",
+  "B4 - - D5 - - F5 -",
+  "E5 - - C5 - - A4 -",
 ]
 const OVER: Line = [
   ". . F5 . . . A5 .",
@@ -20,7 +20,7 @@ const OVER: Line = [
   ". . G5 . . . C6 .",
   ". . E5 . G5 . C6 .",
   ". . B5 . . . D6 .",
-  ". . B5 . A5 . G5 .",
+  ". . C6 . A5 . E5 .",
 ]
 const CHORDS: Piece["chords"] = [
   ["D3", "A3", "C4", "F4"],

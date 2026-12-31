@@ -29,7 +29,7 @@ export type Doors = Readonly<{ dry: AudioNode; hall: AudioNode }>
 const LEVELS: Readonly<Record<Place, number>> = {
   drums: 0.8,
   sub: 0.52,
-  bass: 0.98,
+  bass: 1.2,
   hook: 0.44,
 }
 const HOOK_IN_HALL = 0.42
