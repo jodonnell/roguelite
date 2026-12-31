@@ -781,3 +781,25 @@ describe("the small door", () => {
     expect(next.at).toBe(next.castle.start)
   })
 })
+
+describe("the whole map", () => {
+  it("is open for as long as its key is held, and the castle goes on behind it", () => {
+    const game = newGame()
+    const run = toRun(game)
+    const isOpen = () => game.screen.name === "run" && !!game.screen.isMapOpen
+    const { step } = run
+    for (let i = 0; i < 5; i += 1) game.step({ ...NO_BUTTONS, map: true })
+    expect(isOpen()).toBe(true)
+    expect(run.step).toBeGreaterThan(step)
+    wait(game, 1)
+    expect(isOpen()).toBe(false)
+  })
+
+  it("isn't there while the run is paused, which has one of its own", () => {
+    const game = newGame()
+    toRun(game)
+    press(game, "pause")
+    game.step({ ...NO_BUTTONS, map: true })
+    expect(game.screen).toMatchObject({ isPaused: true, isMapOpen: false })
+  })
+})

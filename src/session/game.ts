@@ -92,6 +92,8 @@ export type Screen =
       name: "run"
       run: Run
       isPaused: boolean
+      /** The key of the map is held, and the castle goes on behind it. */
+      isMapOpen?: boolean
       /** The day, if it is the castle of a day. */
       day?: string
       /** What was paid for since the last run. */
@@ -536,6 +538,7 @@ export const createGame = ({
       case "run": {
         const { run, day } = screen
         if (isPressed("pause")) screen.isPaused = !screen.isPaused
+        screen.isMapOpen = buttons.map && !screen.isPaused
         if (screen.isPaused) break
         // On cards and in a talk, the keys for a yes and for back are good as well.
         const isAsked = run.finds.offer !== null || run.folk.talk !== null

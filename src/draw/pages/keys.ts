@@ -22,6 +22,7 @@ const DEEDS = {
   enter: ["confirm"],
   back: ["back"],
   clear: ["clear"],
+  map: ["map"],
   pause: ["pause"],
   /** The bookmark goes away with each key that it came with. */
   goOn: ["pause", "pauseToo"],

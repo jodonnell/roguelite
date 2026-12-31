@@ -13,6 +13,8 @@ import {
 export type Buttons = Input &
   Readonly<{
     confirm: boolean
+    /** The whole map is seen for as long as this is held. */
+    map: boolean
     pause: boolean
     mute: boolean
     louder: boolean
@@ -26,6 +28,7 @@ type Button = keyof Buttons | "plunge"
 export const NO_BUTTONS: Buttons = {
   ...NO_INPUT,
   confirm: false,
+  map: false,
   pause: false,
   mute: false,
   louder: false,

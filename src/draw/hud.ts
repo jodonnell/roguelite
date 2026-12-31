@@ -12,6 +12,7 @@ import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
+import { createWholeMap } from "./hud/wholeMap"
 import { createPouch, createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
 import { createPurseSign } from "./hud/purse"
@@ -176,6 +177,20 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       .fill({ color: LEAD, alpha: 0.62 })
       .stroke({ color: "#6a5a9c", width: 3, alpha: 0.7 })
   }
+  const wholeMap = createWholeMap()
+  /** Without a map there is nothing to unroll. */
+  const drawWholeMap = (run: Run, isHeld: boolean, seconds: number) => {
+    const { left, right, top, bottom } = map.box()
+    const small = {
+      left: left - MAP_AROUND,
+      right: right + MAP_AROUND,
+      top: top - MAP_AROUND,
+      bottom: bottom + MAP_AROUND,
+    }
+    const open = wholeMap.draw(run, isHeld && run.hasMap, small, seconds)
+    mapShown.alpha = 1 - open
+    if (isHeld) coach.learn("map")
+  }
   const coach = createCoach()
   const coaching = new Container({ children: [coach.view] })
   const clearCoach = createClearing(coaching, 0.2)
@@ -290,6 +305,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         found.flying,
         lordly,
         coaching,
+        wholeMap.view,
         deeds.view,
         arrival.view,
       ],
@@ -334,6 +350,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       map.draw(run, seconds)
       drawMapGround()
       drawFoundMap(run, seconds)
+      drawWholeMap(run, !!screen.isMapOpen, seconds)
       found.draw(run, seconds, seen)
       pouch.draw()
       worn.draw()

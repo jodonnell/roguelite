@@ -24,6 +24,8 @@ type Coach = Readonly<{
   step: (run: Run) => void
   /** `seen` is the corner of the part of the room that is seen. */
   draw: (game: Game, device: Device, seconds: number, seen: Corner) => void
+  /** Nobody has to be told of what was done. */
+  learn: (what: string) => void
   /** What it covers of the stage. */
   box: () => Box
 }>
@@ -36,6 +38,8 @@ const isConjuring = (event: GameEvent) =>
   event.type === "spell" && event.deed === "cast"
 /** After so many ways down through a floor, one knows how to take them. */
 const DROPS = 3
+/** After so many rooms, one would like to see where one is. */
+const MANY_ROOMS = 4
 /** From so near, a foe is about to be fought. */
 const NEAR = 10 * CELL
 
@@ -90,6 +94,10 @@ export const createCoach = (): Coach => {
     if (isDown && hero.isGrounded) {
       return [{ what: "drop", deed: "drop", words: "Go down" }]
     }
+    const known = run.rooms.filter(({ isVisited }) => isVisited).length
+    if (run.hasMap && known >= MANY_ROOMS && !isFoeNear(run)) {
+      return [{ what: "map", deed: "map", words: "Hold for the whole map" }]
+    }
     // The first castle has its windows.
     if (gone === 0 || !isFoeNear(run)) return []
     // And so has the first room of a hero that is new.
@@ -130,6 +138,7 @@ export const createCoach = (): Coach => {
 
   return {
     view: hints.view,
+    learn: times.learn,
     step(run) {
       if (run.step <= 1) times.begin()
       const hasLeft = run.events.some(({ type }) => type === "room")
