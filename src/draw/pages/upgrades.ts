@@ -114,6 +114,9 @@ export const createUpgradesPage = (
   const setsOut = say("", GO_PLACE.x, GO_PLACE.y + 34, { size: 27 })
   const goHint = createHints(GO_PLACE.x, GO_PLACE.y + 36, 27)
   const buyHint = createHints(PANEL.x, 756)
+  buyHint.view.hitArea = new Rectangle(-130, -36, 260, 72)
+  buyHint.view.cursor = "pointer"
+  buyHint.view.on("pointertap", () => hands.press("confirm"))
   const hints = createHints(700, 1006, 25)
   const content = new Container({
     children: [
@@ -469,6 +472,7 @@ export const createUpgradesPage = (
 
       const cost = isGoing ? null : costOf(legacy, chosen)
       const canPay = cost !== null && cost <= legacy.gold
+      buyHint.view.eventMode = canPay ? "static" : "none"
       buyHint.draw(canPay ? [["confirm", "Buy"]] : [], hands.device())
       hints.draw([["look", "Look around"]], hands.device())
       content.alpha = part
