@@ -458,14 +458,16 @@ export const createFindsView = (): FindsView => {
   const stands: Show = ({ age, since, facing }, at, { alpha }) => {
     const old = age + alpha
     const rung = since === null ? Infinity : old - since
-    const rocks = Math.exp(-rung / 13)
     const thud = Math.exp(-old / 5) * Math.cos(old * 0.7)
-    const turn = facing * Math.sin(rung * 0.42) * 0.17 * (rocks || 0)
+    const turn =
+      since === null
+        ? 0
+        : facing * Math.sin(rung * 0.42) * 0.17 * Math.exp(-rung / 13)
     clouds.put(rung < AWAKE_STEPS ? sister.awake : sister.asleep, {
       // It is one side of her rim that stays on the floor.
       x: at.x + Math.sign(turn) * (1 - Math.cos(turn)) * SISTER_RIM,
       y: at.y + SISTER.height / 2 - Math.abs(Math.sin(turn)) * SISTER_RIM * 0.6,
-      angle: turn || 0,
+      angle: turn,
       wide: SISTER_SIZE * (1 + thud * 0.12),
       high: SISTER_SIZE * (1 - thud * 0.16),
     })
