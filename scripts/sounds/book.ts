@@ -69,6 +69,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB_ATTACKS),
   treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
+  vespergilt: ["dons", "rush", "purse", "drop"],
 }
 const foeNames = keysOf(foes)
 const isLord = (foe: FoeName) => !!(foes[foe] as FoeKind).isBoss
