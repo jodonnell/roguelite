@@ -84,6 +84,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     trade,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
+    { view: secrets.back },
     foes,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,

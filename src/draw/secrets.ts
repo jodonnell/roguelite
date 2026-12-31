@@ -94,24 +94,33 @@ const WINDOW_SIZE = 0.72
 /** All who went before, on their way through the room. */
 const createFamily = () => {
   const view = new Container({ visible: false })
+  /** The window, which is behind all that fights. */
+  const back = new Container({ visible: false })
   let from: Readonly<{ x: number; y: number }> | null = null
   let relatives: Container[] = []
   let rose: ReturnType<typeof createRose> | null = null
 
-  const come = ({ hero }: Run) => {
+  const come = ({ hero, heir }: Run) => {
     from = { x: hero.x, y: hero.y }
-    for (const old of view.removeChildren()) old.destroy({ children: true })
-    const names = Object.keys(heroes) as HeroName[]
+    for (const old of [...view.removeChildren(), ...back.removeChildren()]) {
+      old.destroy({ children: true })
+    }
+    // None of them looks like the heir, or one would take it for oneself.
+    const names = (Object.keys(heroes) as HeroName[]).filter(
+      (name) => name !== heir.hero,
+    )
     rose = createRose()
     rose.view.position.set(hero.x, hero.y - WINDOW_HIGH)
     relatives = Array.from({ length: RELATIVES }, (_, i) =>
       drawHero(names[i % names.length]),
     )
-    view.addChild(rose.view, ...relatives)
+    back.addChild(rose.view)
+    view.addChild(...relatives)
   }
 
   return {
     view,
+    back,
     step(run: Run) {
       const { family } = run.secrets
       if (family === null) from = null
@@ -122,6 +131,7 @@ const createFamily = () => {
       const { family } = run.secrets
       const last = strikesAt(RELATIVES - 1) + RUNS
       view.visible = !!from && family !== null && family < last
+      back.visible = view.visible
       if (!view.visible || !from || family === null || !rose) return
       const time = family + (run.freeze > 0 ? 0 : alpha)
       const rises = easeOut(Math.min(1, time / 24))
@@ -156,6 +166,7 @@ type Gained = Extract<GameEvent, { type: "secret" }>
 const FLIES = 46
 const STAYS = 235
 const GOES = 34
+const READS = 90
 /** The name of a room is in the same place, and first. */
 const NAME_STEPS = 200
 const PAGE = { y: 226, size: 0.4, words: 412 }
@@ -186,6 +197,7 @@ const createPage = () => {
   let told: Gained | null = null
   let steps = 0
   let sinceRoom = Infinity
+  let shown: Run | null = null
   let from = { x: 0, y: 0 }
 
   const tell = (event: Gained, run: Run, corner: Corner) => {
@@ -216,8 +228,18 @@ const createPage = () => {
     view,
     step(run: Run, corner: Corner) {
       sinceRoom += 1
+      if (run !== shown) {
+        shown = run
+        told = null
+        waiting.length = 0
+      }
       for (const event of run.events) {
-        if (event.type === "room") sinceRoom = 0
+        if (event.type === "room") {
+          sinceRoom = 0
+          // It gives way to the name of the room, and is told again if nobody could read it.
+          if (told && steps < FLIES + READS) waiting.unshift(told)
+          told = null
+        }
         if (event.type !== "secret") continue
         if (event.what === "pane" || event.what === "whole") waiting.push(event)
       }
@@ -281,6 +303,8 @@ export const createSecretsView = () => {
     laid.some(({ room, keptIn }) => room === at || keptIn === at)
   return {
     view: new Container({ children: [family.view, key.view] }),
+    /** What of them is behind the foes. */
+    back: family.back,
     /** What is written over the room. It stays where it is on the screen. */
     page: page.view,
     step(run: Run, corner: Corner) {
