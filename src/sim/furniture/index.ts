@@ -40,6 +40,7 @@ import { cauldron } from "./cauldron"
 import { thimbles } from "./thimbles"
 import { zip } from "./zip"
 import { cannon } from "./cannon"
+import { weatherPair } from "./weatherPair"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -83,6 +84,7 @@ export const furniture = {
   twinBells,
   visor,
   waxLid,
+  weatherPair,
   whaleTail,
   zip,
 } satisfies Record<string, FurnitureKind>

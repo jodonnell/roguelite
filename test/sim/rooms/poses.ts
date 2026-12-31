@@ -36,6 +36,9 @@ const POSES: Partial<Record<FurnitureName, Pose>> = {
   turnpole: (piece) => {
     piece.turn = Math.PI
   },
+  weatherPair: (piece) => {
+    piece.turn = 1
+  },
 }
 
 /** What to do to all furniture of a room for each way in which it may be at rest. */
