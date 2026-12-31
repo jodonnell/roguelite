@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
 import { leanOf, TUMBLE } from "@/src/sim/foes/pewter"
-import { CELL } from "@/src/sim/grid"
+import { enterRoom } from "@/src/sim/doors"
+import { CELL, ceilingAbove } from "@/src/sim/grid"
+import type { Foe } from "@/src/sim/foes/foe"
+import { createHero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil, runIn } from "../play"
+import { newRun, play, playUntil, runIn } from "../play"
 
 const ROOM = `
 ####################
@@ -16,6 +19,7 @@ const ROOM = `
 ####################
 `
 const FLOOR = 7 * CELL
+const HERO = createHero(0, 0, newRun().stats).height
 const pewOf = (run: Run) => run.rooms[run.at].foes[0]
 const mood = (run: Run) => pewOf(run).mood
 const isHurt = (run: Run) => pewOf(run).health < foes.pewter.health
@@ -53,6 +57,35 @@ describe("the pewter", () => {
     })
     play(run, {}, 1)
     playUntil(run, isHurt, { down: true, attack: true }, 60)
+  })
+
+  // On a short ledge it can't tumble, so nothing else would ever hurt it there.
+  it("never is where a ceiling keeps heroes from coming down on it", () => {
+    let count = 0
+    const look = (run: Run, at: number, those: readonly Foe[]) => {
+      for (const { kind, homeX, homeY } of those) {
+        if (kind !== "pewter") continue
+        count += 1
+        const { grid } = run.rooms[at]
+        const air = homeY - ceilingAbove(grid, homeX, homeY - 1)
+        const { template } = run.castle.rooms[at]
+        expect(air, template).toBeGreaterThan(foes.pewter.height + HERO)
+      }
+    }
+    for (let seed = 0; seed < 60; seed += 1) {
+      const run = newRun({ seed })
+      run.rooms.forEach((room, at) => look(run, at, room.foes))
+      const at = run.rooms.findIndex(({ siege }) => siege)
+      const { siege } = run.rooms[at] ?? {}
+      if (!siege) continue
+      enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+      siege.waves = [["pewter", "pewter", "pewter"]]
+      run.rooms[at].foes = []
+      Object.assign(siege, { state: "shut" })
+      playUntil(run, () => siege.coming.length > 0)
+      look(run, at, siege.coming)
+    }
+    expect(count).toBeGreaterThan(0)
   })
 
   it("shows its soft underside to who is behind it as it rears up", () => {
@@ -137,6 +170,31 @@ describe("the pewter", () => {
     for (let i = 0; i < 400; i += 1) {
       Object.assign(run.hero, { x: 5.5 * CELL, y: 5 * CELL, vy: 0 })
       run.hero.safeSteps = 100
+      play(run, {}, 1)
+      expect(mood(run)).toBe("idle")
+    }
+  })
+
+  it("doesn't tumble in under a low ceiling, where it might stay for good", () => {
+    const run = runIn(`
+####################
+#...........########
+#...........########
+#...........########
+#..................#
+#........p.........#
+#......------------#
+#..@...............#
+####################
+`)
+    const pew = pewOf(run)
+    const { x } = pew
+    const lure = () => {
+      Object.assign(run.hero, { x: x + 3 * CELL, y: pew.y, vy: 0 })
+      Object.assign(run.hero, { safeSteps: 100 })
+    }
+    for (let i = 0; i < 200; i += 1) {
+      lure()
       play(run, {}, 1)
       expect(mood(run)).toBe("idle")
     }

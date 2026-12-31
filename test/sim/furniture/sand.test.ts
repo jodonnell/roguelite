@@ -54,6 +54,18 @@ describe("the sand", () => {
     expect(pieceOf(run).state).toBe("done")
   })
 
+  it("leaves a hero room to walk, all over the Egg Timer", () => {
+    const { picture, furniture } = eggTimer
+    const run = runIn(picture, { furniture })
+    pieceOf(run).state = "done"
+    const { left, right, y } = ledgeOf(run, 1)
+    const { hero } = run
+    Object.assign(hero, { x: left + hero.width / 2, y })
+    playUntil(run, () => hero.x > right - CELL, { right: true })
+    playUntil(run, () => hero.x < left + CELL, { left: true })
+    expect(hero.y).toBe(y)
+  })
+
   it.each([6, 26])("lifts no champion at its edge into the stone", (column) => {
     const { picture, furniture } = eggTimer
     const run = runIn(picture, { furniture })

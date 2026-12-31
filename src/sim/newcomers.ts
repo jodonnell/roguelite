@@ -6,7 +6,7 @@ import type { Foe } from "./foes/foe"
 import { type Keeper, pick } from "./random"
 import type { Plan } from "./rooms/template"
 import type { Room } from "./state"
-import { createFoe, kindOf } from "./stepFoes"
+import { createFoe, fitsAt, kindOf } from "./stepFoes"
 
 /*
  * Has a castle hold only the foes that the family is ready for, and all those that
@@ -23,6 +23,7 @@ const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null => {
   // What flies can be over a floor too, but not the other way round.
   if (kindOf(foe.kind).flies && !flies) return null
   const { id, homeX, homeY } = foe
+  if (!fitsAt(name, room.grid, homeX, homeY)) return null
   const other = createFoe(name, id, homeX, homeY)
   return isFree(room, boxOf(other)) ? other : null
 }

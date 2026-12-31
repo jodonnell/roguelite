@@ -1,5 +1,5 @@
 import { boxOf, type Direction, moveBody, overlaps } from "@/src/sim/body"
-import { slantsIn } from "@/src/sim/grid"
+import { CELL, slantsIn } from "@/src/sim/grid"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { walkTo } from "@/src/sim/slopes"
@@ -79,6 +79,13 @@ const land = (run: Run, tub: Conjured) => {
   tell(run, tub, "came")
 }
 
+/** Whether it has got out at a door. There it would go on for ever. */
+const isGone = ({ rooms, at }: Run, tub: Conjured) => {
+  const { grid } = rooms[at]
+  const { left, right, top } = boxOf(tub)
+  return right < 0 || left > grid[0].length * CELL || top > grid.length * CELL
+}
+
 /** A blow sends it off, each swing once. */
 const shove = (run: Run, tub: Conjured) => {
   const { hero, stats } = run
@@ -96,6 +103,7 @@ const shove = (run: Run, tub: Conjured) => {
 const slide = (run: Run, tub: Conjured): boolean => {
   const { vx } = tub
   const { hitWall } = moveBody(tub, run.rooms[run.at].grid)
+  if (isGone(run, tub)) return false
   if (hitWall && vx !== 0) {
     tub.count += 1
     tub.struck = []
@@ -129,7 +137,7 @@ export const somebodysBathtub: Spell = {
       moveBody(thing, run.rooms[run.at].grid, isAbove)
       hitAll(run, thing, FALL_DAMAGE)
       if (thing.isGrounded) land(run, thing)
-      return true
+      return !isGone(run, thing)
     }
     if (thing.age > LASTS) {
       tell(run, thing, "ended")

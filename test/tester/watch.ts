@@ -29,7 +29,13 @@ const LONGEST_SHOT = 10 * 60
 const LONGEST_THROW = 5 * 60
 /** A swing lasts no longer than this, if it isn't held back. */
 const LONGEST_SWING = 60
-const MOST_SHOTS = 80
+/** All the china that two bedsheets smash in a row is over 70 by itself. */
+const MOST_SHOTS = 120
+/** As many things of spells or finds at once are far more than any of them makes. */
+const MOST_THINGS = 60
+/** Gates open, or somebody comes, long before there has been peace for this long. */
+const LONGEST_PEACE = 5 * 60
+const MOST_OUT = 20 * CELL
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
 
@@ -92,6 +98,18 @@ const weaponsOf = ({ weapon, unfound, rooms }: Run) =>
     .sort()
     .join()
 
+/** Each spell there is. Before one is taken the hero has none. */
+const spellsOf = ({ spell, unread, rooms }: Run) =>
+  [
+    ...unread,
+    ...(spell ? [spell.name] : []),
+    ...rooms.flatMap(({ lecterns }) =>
+      lecterns.flatMap(({ held }) => held?.name ?? []),
+    ),
+  ]
+    .toSorted()
+    .join()
+
 const goldIn = ({ loot, foes }: Room) =>
   loot.reduce(
     (sum, { look, value }) => sum + (look === "coin" ? value : 0),
@@ -135,6 +153,8 @@ const PAYING: readonly QuirkName[] = [
   "onStage",
 ]
 const MOST_PAID = 100
+/** What a boss brings under the tallest tower, as so many bosses. */
+const MOST_BY_HATS = 3
 /** Nobody gets well faster in its sleep than that. */
 const MOST_SLEPT = 0.2
 
@@ -153,6 +173,10 @@ export const watch = (run: Run) => {
   let late = 0
   let looks = 0
   const allWeapons = weaponsOf(run)
+  const allSpells = spellsOf(run)
+  let peaceFor = 0
+  /** Loot that was in a wall a step ago. */
+  const stuck = new Set<object>()
   let swungFor = 0
   /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
@@ -175,6 +199,30 @@ export const watch = (run: Run) => {
     if (thrown && thrown.age > LONGEST_THROW) tell("never comes home")
     if (thrown && room !== at) tell("thrown into another room")
     room = at
+  }
+
+  const watchFinds = () => {
+    const { finds, conjured, freeze } = run
+    if (spellsOf(run) !== allSpells) tell("a spell lost, or there twice")
+    if (conjured.length > MOST_THINGS) tell("too much is conjured")
+    if (finds.things.length > MOST_THINGS) tell("finds do too much")
+    if (new Set(finds.has).size < finds.has.length) tell("a find twice")
+    const { offer } = finds
+    if (offer && offer.chosen > offer.cards.length) tell("no such card")
+    const { grid, siege, foes } = run.rooms[run.at]
+    for (const { spell, x, y } of conjured) {
+      const isAway =
+        x < -MOST_OUT ||
+        y < -MOST_OUT ||
+        x > grid[0].length * CELL + MOST_OUT ||
+        y > grid.length * CELL + MOST_OUT
+      if (isAway) tell(`${spell} far outside`)
+    }
+    const isPeace =
+      siege?.state === "shut" && foes.length + siege.coming.length === 0
+    if (!isPeace) peaceFor = 0
+    else if (!freeze && !offer && !run.ending) peaceFor += 1
+    if (peaceFor > LONGEST_PEACE) tell("gates that never open")
   }
 
   /** Whether cards were looked at before this step: then finds are bought. */
@@ -220,7 +268,16 @@ export const watch = (run: Run) => {
     const pays =
       PAYING.some((name) => hasQuirk(run.heir, name)) ||
       PAYING_FINDS.some((name) => run.finds.has.includes(name))
+    const felled = run.events.reduce(
+      (sum, event) =>
+        sum + (event.type === "foeFell" ? kindOf(event.kind).gold : 0),
+      0,
+    )
     const extra =
+      (hasQuirk(run.heir, "hatLover")
+        ? paid(run, room, felled * MOST_BY_HATS)
+        : 0) +
+      (run.finds.has.includes("bottledSunset") ? paid(run, room, felled) : 0) +
       (gives ? paid(run, room, MOST_GIVEN) : 0) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
@@ -253,7 +310,8 @@ export const watch = (run: Run) => {
         event.type === "spell" &&
         event.spell === "takeItBack" &&
         event.deed === "worked"
-      if (isMended) most += event.reach
+      // Less than nothing only for a tester who has more health than there is.
+      if (isMended) most += Math.max(0, event.reach)
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }
@@ -292,21 +350,27 @@ export const watch = (run: Run) => {
     if (isInWall(hero, grid)) tell(`hero in a wall of ${name}`)
     if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
     for (const foe of foes) {
-      if (isInWall(foe, grid)) tell(`${foe.kind} in a wall`)
+      // Halfway through a step in flour it may cut a corner.
+      if (!foe.lag && isInWall(foe, grid)) tell(`${foe.kind} in a wall`)
       if (isOutside(foe, 0)) tell(`${foe.kind} outside`)
       if (foe.health <= 0) tell(`${foe.kind} without health`)
     }
     if (new Set(foes.map(({ id }) => id)).size < foes.length) {
       tell("two foes with one number")
     }
+    // Those that are in the walls come out of them to who is magnetic.
+    const isDrawn = hasQuirk(run.heir, "magnetic")
     for (const one of loot) {
       if (isOutside({ ...one, y: Math.max(0, one.y) }, 0))
         tell(`${one.look} outside`)
-      if (!one.isTaken && isInWall(one, grid)) tell(`${one.look} in a wall`)
+      // A gate that shuts on a coin pushes it out again.
+      const isStuck = !isDrawn && !one.isTaken && isInWall(one, grid)
+      if (isStuck && stuck.has(one)) tell(`${one.look} in a wall`)
+      if (isStuck) stuck.add(one)
     }
     for (const shot of shots) {
       if (shot.age > LONGEST_SHOT) tell(`${shot.look} never ends`)
-      if (isOutside(shot, 20 * CELL)) tell(`${shot.look} far outside`)
+      if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }
     if (shots.length > MOST_SHOTS) tell("too many shots")
   }
@@ -317,6 +381,7 @@ export const watch = (run: Run) => {
       watchHealth()
       watchPlaces()
       watchWeapons()
+      watchFinds()
       if (run.freeze > LONGEST_FREEZE) tell("frozen for too long")
       looks += 1
       if (looks % 30 > 0) return
