@@ -87,6 +87,24 @@ describe("a door that is carried along", () => {
     expect(run.stats).toMatchObject({ damage, windup, recovery, speed })
   })
 
+  it("weighs him down: he jumps higher and turns sooner without it", () => {
+    const jump = (isSetDown: boolean) => {
+      const run = facing(
+        `${"#................#\n".repeat(4)}#......@.........#`,
+      )
+      if (isSetDown) press(run)
+      const { y } = run.hero
+      play(run, { jump: true, right: true }, 12)
+      const speed = run.hero.vx
+      play(run, { jump: true, left: true }, 4)
+      const turned = speed - run.hero.vx
+      playUntil(run, ({ hero }) => hero.vy >= 0, { jump: true })
+      return { high: y - run.hero.y, turned }
+    }
+    expect(jump(true).high).toBeGreaterThan(jump(false).high)
+    expect(jump(true).turned).toBeGreaterThan(jump(false).turned)
+  })
+
   describe("lets its bearer out again", () => {
     it("wherever it stands, and is in his hands then", () => {
       const run = facing("#..@.............#")
@@ -363,8 +381,9 @@ describe("a door that is carried along", () => {
       const run = start()
       take(run)
       press(run)
-      const { speed, weight, dashes } = run.stats
-      expect(run.stats).toEqual({ ...found, speed, weight, dashes })
+      const { damage, push, reach, windup, active, recovery } = found
+      const same = { damage, push, reach, windup, active, recovery }
+      expect(run.stats).toMatchObject(same)
       expect(run.stats.speed).toBeGreaterThan(found.speed)
       press(run)
       expect(run.stats).toEqual(found)

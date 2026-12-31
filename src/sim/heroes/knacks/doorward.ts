@@ -46,6 +46,10 @@ const withoutDoor = (stats: Stats) => ({
   speed: stats.speed * LIGHTER,
   weight: stats.weight / 2,
   dashes: stats.dashes + 1,
+  jumpSpeed: stats.jumpSpeed * 1.02,
+  airControl: stats.airControl * 1.8,
+  gravity: stats.gravity * 0.75,
+  dashRest: stats.dashRest * 0.6,
 })
 
 const withKey = (stats: Stats): Lent => ({
@@ -68,11 +72,16 @@ const NAMES = [
   "speed",
   "weight",
   "dashes",
+  "jumpSpeed",
+  "airControl",
+  "gravity",
+  "dashRest",
 ] as const
 
 const lentOf = (stats: Stats): Lent => {
   const { damage, push, reach, windup, active, recovery } = stats
   const { speed, weight, dashes } = stats
+  const { jumpSpeed, airControl, gravity, dashRest } = stats
   return {
     damage,
     push,
@@ -83,6 +92,10 @@ const lentOf = (stats: Stats): Lent => {
     speed,
     weight,
     dashes,
+    jumpSpeed,
+    airControl,
+    gravity,
+    dashRest,
   }
 }
 
