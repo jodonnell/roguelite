@@ -5,6 +5,7 @@ import { follow } from "./follow"
 import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
 import { NO_WAY_BACK } from "@/src/sim/doors"
+import { waysHomeOf } from "@/src/sim/homeward"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
@@ -192,6 +193,25 @@ const drawGate = (g: Graphics, { x, y }: { x: number; y: number }) => {
   }
 }
 
+/** The mark of a way home: a basket on its rope. */
+const drawBasket = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  for (const [width, color] of [
+    [5.5, LEAD],
+    [2, "#fff2dc"],
+  ] as const) {
+    g.moveTo(across - 10, down + 1)
+      .lineTo(across, down - 9)
+      .lineTo(across + 10, down + 1)
+      .stroke({ color, width, join: "round" })
+  }
+  const basket = [-12, 0, 12, 0, 8, 10, -8, 10]
+  g.poly(basket.map((at, i) => at + (i % 2 ? down : across)))
+    .fill("#fff2dc")
+    .stroke({ color: LEAD, width: 2.5, join: "round", alignment: 0 })
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
@@ -242,6 +262,9 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     // Where the hero is, its own mark is enough.
     if (isLocked(rooms[room]) && room !== run.at)
       drawGate(g, cornerOf(screens[0]))
+    const isHomeward = waysHomeOf(run).some((way) => way.room === room)
+    if (isHomeward && isVisited && room !== run.at && !isLocked(rooms[room]))
+      drawBasket(g, cornerOf(screens[0]))
     if (!isLords) continue
     // The bell that hangs there
     g.poly(
