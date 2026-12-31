@@ -10,6 +10,7 @@ import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
+import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
 import { type Ways, waysThrough } from "./ways"
@@ -186,6 +187,14 @@ const LOOT_PATIENCE = 4 * 60
 /** Shut in with foes that it finds no way to, it goes somewhere else so often. */
 const WANDERS_FOR = 2 * 60
 
+/** It lets a thing in the room that could help be, as often as this. */
+const LETS_BE = 0.25
+/** So long it waits at one for foes to come, and then lets it be for as long. */
+const WAITS = 5 * 60
+
+/** About so long everything warns before it hits. */
+const WARNED = 36
+
 type Goal = Readonly<{ steps: Float64Array; side: number | null }>
 
 export type Bot = Readonly<{
@@ -195,7 +204,13 @@ export type Bot = Readonly<{
   givenUp: ReadonlySet<number>
 }>
 
-export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
+export const createBot = (
+  run: Run,
+  level: Level,
+  keeper: Keeper,
+  /** Now and then it lures foes to what stands in a room. */
+  hasLures = false,
+): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
   const givenUp = new Set<number>()
@@ -282,10 +297,30 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     })
   }
 
+  /** Whether it is after the thing in this room now, and until when it is so. */
+  let luring = { isOn: false, until: 0 }
+  const lureNow = (sight: Sight) => {
+    const lure = hasLures ? lureIn(run) : undefined
+    if (lure?.state !== "" || !isNearLure(lure, sight.foes)) return null
+    if (run.step > luring.until) {
+      const isOn = !luring.isOn && !chance(LETS_BE)
+      luring = { isOn, until: run.step + WAITS }
+    }
+    return luring.isOn ? lure : null
+  }
+
   const goalNow = (sight: Sight): Goal => {
     const { foes, props, loot } = roomNow()
     const goals = new Map<number, number>()
     const isLeft = givenUp.has(at)
+    const lure = lureNow(sight)
+    if (lure) {
+      for (const box of boxesOfLure(lure, run)) spotsAt(goals, box)
+      const steps = ways.stepsTo(goals)
+      const isInReach = ways.from(steps, run.hero.x, run.hero.y) < 400
+      if (goals.size > 0 && isInReach) return { steps, side: null }
+      goals.clear()
+    }
     if (!isLeft || isBossRoom()) {
       for (const { id } of foes) {
         const seen = sight.foes.find((foe) => foe.id === id)
@@ -367,6 +402,9 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     }
     const left = new Map<number, number>()
     const events: [] = []
+    const danger = dangerIn(run)
+    const lure = luring.isOn ? lureIn(run) : undefined
+    let isSetOff = lure?.state !== ""
     const hitIn = (box: Box, plain: number, t: number): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
@@ -409,6 +447,15 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         hasRung = true
         const isItsWay = (crab.x - hero.x) * hero.facing > 0
         if (isItsWay) worth += HOUSE_WORTH * (1 - t / 130)
+      }
+      if (!isSetOff && lure) {
+        const isMet = boxesOfLure(lure, run).some((one) => overlaps(box, one))
+        // It counts on where they will be by then.
+        const later = seen[Math.min(t + WARNED, seen.length - 1)]
+        const foes = later?.foes ?? []
+        const gain = isMet ? worthOfLure(lure, run, hero.facing, foes) : 0
+        if (gain > 0) worth += gain * (1 - t / 130)
+        isSetOff ||= isMet
       }
       for (const prop of props) {
         const id = prop.id
@@ -462,6 +509,9 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       const isDashSafe = stats.dashIsSafe && hero.move === "dash"
       if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
         const box = boxOf(hero)
+        if (danger && t >= danger.after - 2 && overlaps(box, danger.box)) {
+          hurt(15, t)
+        }
         const sight = seen[Math.min(t, seen.length - 1)]
         for (const foe of sight?.foes ?? []) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue

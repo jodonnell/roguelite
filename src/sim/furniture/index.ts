@@ -14,6 +14,8 @@ import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import { drum } from "./drum"
 import { hatStack } from "./hatStack"
+import { dinnerGong } from "./dinnerGong"
+import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -35,6 +37,7 @@ import { trolley } from "./trolley"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { toyRam } from "./toyRam"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
@@ -55,10 +58,12 @@ const everything = () =>
     cheese,
     cork,
     diary,
+    dinnerGong,
     doorman,
     doorstop,
     drawer,
     drum,
+    flatIron,
     hatStack,
     honeyPlug,
     inkNib,
@@ -80,6 +85,7 @@ const everything = () =>
     stuckDrawer,
     suds,
     towerClock,
+    toyRam,
     trolley,
     turnpole,
     twinBells,

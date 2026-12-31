@@ -143,6 +143,8 @@ type HurtOptions = Readonly<{
   push?: number
   /** What flew into it, if that was it. */
   look?: ShotLook
+  /** It goes through a shield and a ward. */
+  isMighty?: boolean
 }>
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
@@ -151,7 +153,12 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
-  { kind = "find", push = run.stats.push, look }: HurtOptions = {},
+  {
+    kind = "find",
+    push = run.stats.push,
+    look,
+    isMighty = false,
+  }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
@@ -161,7 +168,7 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty: false,
+    isMighty,
   }
   changeBlow(run, blow)
   land(run, blow, push)

@@ -5,7 +5,7 @@ export const flueClimb: RoomTemplate = {
   kind: "hall",
   name: "The Stove That Holds Its Breath",
   tale: "The cook left without saying good night. It hasn't breathed out since.",
-  furniture: { 1: "bellows" },
+  furniture: { 1: "bellows", 2: "dinnerGong" },
   picture: String.raw`
 ##############TTTT##############
 ##########............##########
@@ -58,7 +58,7 @@ export const flueClimb: RoomTemplate = {
 #.......................o......#
 L.....................#####....#
 L.....................#####....#
-L..........c...11..c..#####..o.#
+L........2.c...11..c..#####..o.#
 ####----########################
 ####BBBB########################
 `,
