@@ -11,21 +11,26 @@ import { createSound } from "./src/sound/sound"
 
 const startGame = async () => {
   const stage = await createStage()
-  const view = createView(stage)
   const volumeView = createVolumeView()
-  stage.root.addChild(volumeView.view)
   const query = new URLSearchParams(location.search)
   const game = createGame({
     storage: localStorage,
     seed: Number(query.get("seed") ?? Date.now()),
   })
-  const readButtons = createButtons()
+  const buttonReader = createButtons()
   const volume = createVolume(localStorage)
+  const view = createView(stage, {
+    device: buttonReader.device,
+    press: buttonReader.press,
+    choose: game.choose,
+    volume,
+  })
+  stage.root.addChild(volumeView.view)
   const sound = createSound(game, volume)
 
   const loop = createLoop({
     step() {
-      const buttons = readButtons()
+      const buttons = buttonReader.read()
       const { screen } = game
       volume.step(buttons, screen.name === "run" && screen.isPaused)
       game.step(buttons)

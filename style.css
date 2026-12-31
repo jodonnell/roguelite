@@ -1,7 +1,7 @@
 body {
   margin: 0;
   overflow: hidden;
-  background: #14121c;
+  background: #120e24;
 }
 
 canvas {
@@ -19,7 +19,9 @@ main {
   margin: 12vh auto;
   padding: 0 1.5em;
   color: #fff8e4;
-  font: 1.15em/1.5 system-ui, sans-serif;
+  font:
+    1.15em/1.5 system-ui,
+    sans-serif;
 }
 
 h1 {

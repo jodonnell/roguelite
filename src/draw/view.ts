@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
@@ -8,6 +9,7 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
+import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { createShotsView } from "./shots"
@@ -24,7 +26,7 @@ type View = Readonly<{
 
 const VEIL_FADE = 0.86
 
-export const createView = ({ app, root }: Stage): View => {
+export const createView = ({ app, root }: Stage, hands: Hands): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
   const room = createRoomView()
@@ -33,9 +35,10 @@ export const createView = ({ app, root }: Stage): View => {
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
-  const hud = createHud()
+  const hud = createHud(hands)
   const story = createStory()
-  const screens = createScreens()
+  const screens = createScreens(hands)
+  const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
@@ -69,12 +72,16 @@ export const createView = ({ app, root }: Stage): View => {
       foes.step(now)
       hero.step(now)
       effects.step(now)
+      hud.step(now)
       story.step(now)
     },
     draw(game, alpha) {
       const { screen } = game
       paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
-      run.visible = screen.name === "run"
+      // After a long wait, it goes on from where it was.
+      const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
+      const isEnding = screen.name === "summary" && !screens.isCovering()
+      run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         const camera = room.camera(screen.run, alpha)
@@ -86,9 +93,10 @@ export const createView = ({ app, root }: Stage): View => {
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
-        hud.draw(screen.run)
+        hud.draw(game, seconds)
       }
-      screens.draw(screen, game.legacy)
+      showCursor(screen.name !== "run" || screen.isPaused)
+      screens.draw(game, seconds)
     },
   }
 }

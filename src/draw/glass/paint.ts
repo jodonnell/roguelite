@@ -53,7 +53,7 @@ export const STONE = 0.84
 const PLATFORM = 0.8
 
 /** Finds the light that comes in through each block, and through which pane. */
-const findShine = (
+export const findShine = (
   { glass, detail }: Maps,
   { list }: Panes,
 ): Pick<Painted, "shine" | "shinePane"> => {
@@ -85,7 +85,7 @@ const findShine = (
 }
 
 /** What is to be known of each pane, by its number. */
-const describePanes = ({
+export const describePanes = ({
   list,
 }: Panes): Pick<Painted, "count" | "paneX" | "paneY" | "unlit" | "chance"> => ({
   count: list.length,

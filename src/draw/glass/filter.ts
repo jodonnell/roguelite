@@ -138,7 +138,10 @@ const sourceOf = (
   })
 
 /** The two big maps of a room, as the graphics card has them. */
-export const createRoomSources = ({ glass, detail }: Painted) => ({
+export const createRoomSources = ({
+  glass,
+  detail,
+}: Pick<Painted, "glass" | "detail">) => ({
   glass: sourceOf(glass, WIDTH, HEIGHT),
   detail: sourceOf(detail, WIDTH, HEIGHT),
 })
