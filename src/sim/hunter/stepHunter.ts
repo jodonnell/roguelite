@@ -40,6 +40,8 @@ const ENOUGH = 0.34
 const COMES_NEARER = 0.55
 /** With this much of an appetite it doesn't leave if somebody walks in on it. */
 const TEMPTED = 0.7
+/** It has smelled something before the hero is there, or it would hardly come at first. */
+const STARTS_WITH = 0.3
 /** Before a door it is out by it. */
 const AT_DOOR = 1.4 * CELL
 /** A number that nobody else in a room has. */
@@ -85,7 +87,7 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     room,
     mood: "prowls",
     steps: 0,
-    appetite: before?.appetite ?? 0,
+    appetite: before?.appetite ?? STARTS_WITH,
     here: 0,
     hasSeen: false,
     lost: 0,
