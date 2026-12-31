@@ -361,5 +361,9 @@ export const waysNow = ({ castle, rooms: all, at, heir }: Run): Ways => {
   const run = newRun()
   run.rooms[run.at] = createRoom(plan, plan.doors, 0, undefined)
   run.rooms[run.at].pieces = pieces.map((piece) => ({ ...piece }))
-  return waysFrom(stats, plan, findNet(stats, plan, createHold(run), true))
+  // The same castle comes again each time that something is measured.
+  const { doors } = plan
+  const key = `now ${heir.hero} ${JSON.stringify({ grid, doors, pieces })}`
+  const find = () => findNet(stats, plan, createHold(run), true)
+  return waysFrom(stats, plan, kept(key, find))
 }

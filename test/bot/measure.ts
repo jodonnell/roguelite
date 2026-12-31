@@ -142,7 +142,8 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
 /** What has just hurt the hero. */
 const culpritOf = (run: Run, damage: number): string => {
   const box = boxOf(run.hero)
-  const isIt = (harm: number) => harmOf(run, harm) === damage
+  const { harm: more } = run.stats
+  const isIt = (harm: number) => harmOf(run, harm * more) === damage
   const foe = run.rooms[run.at].foes.find(
     (one) =>
       isIt(kindOf(one.kind).touch) &&
@@ -282,7 +283,9 @@ export const playRun = (setting: Setting) => {
       const damage = Math.min(event.damage, health)
       left -= damage
       visit.lost += damage
-      hurts.push({ by: culpritOf(run, event.damage), room: visit.room, damage })
+      const foe = run.rooms[at].foes.find(({ id }) => id === event.foe)
+      const by = foe?.kind ?? culpritOf(run, event.damage)
+      hurts.push({ by, room: visit.room, damage })
     }
     // The last blow often takes more than there was.
     visit.healed += Math.max(0, run.hero.health - Math.max(0, left))
@@ -309,7 +312,12 @@ export const playRun = (setting: Setting) => {
     bossSteps,
     bossLeft: isAtBoss ? healthOfBosses(run) / bossHealth : 0,
     healthAtBoss,
-    killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
+    killer:
+      run.ending === "fallen"
+        ? run.felledBy && "kind" in run.felledBy
+          ? run.felledBy.kind
+          : (hurts.at(-1)?.by ?? "")
+        : "",
     health: run.stats.health,
     visits: [...visits.values()],
     hurts,

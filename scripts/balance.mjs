@@ -313,9 +313,9 @@ const summary = (list) => ({
 
 if (isWanted("legacies")) {
   const levels = [
-    ["beginner", 8],
-    ["decent", 20],
-    ["expert", 12],
+    ["beginner", 4],
+    ["decent", 8],
+    ["expert", 4],
   ]
   const named = levels.filter(([level]) => process.argv.includes(level))
   for (const [level, count] of named.length > 0 ? named : levels) {
