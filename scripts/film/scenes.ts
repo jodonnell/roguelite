@@ -8,12 +8,14 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
-import type { Input } from "@/src/sim/input"
+import { type Input, NO_INPUT } from "@/src/sim/input"
+import type { Idea } from "@/src/sim/foes/eiderdowagerIdeas"
 import type { PropName } from "@/src/sim/props"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
+import { seedRandom } from "@/src/sim/random"
 import { createFoe } from "@/src/sim/stepFoes"
 import { parts } from "@/src/sim/parts"
 import { sillOf } from "@/src/sim/lordDoors"
@@ -295,6 +297,52 @@ const bossesFilms = Object.fromEntries(
   ]),
 )
 
+/** What the eiderdowager has thought of, from when she wakes. */
+const againFilm = (idea: Idea, press?: Press) => () =>
+  inRoom({
+    room: "dryingLoft",
+    ...OF_BOSS,
+    column: 11,
+    steps: 700,
+    isEntry: true,
+    stage(run) {
+      // As many times as it takes until she thinks of this one.
+      for (let i = 0; i < 99; i += 1) {
+        const other = inHerLoft(i)
+        const [her] = other.rooms[other.at].foes
+        if (her.idea !== idea) continue
+        run.random = seedRandom(i)
+        run.left = other.left
+        run.heir = { ...run.heir, quirk: "storyteller" }
+        run.hero.safeSteps = 1e5
+        return
+      }
+      throw new Error(`She never thinks of ${idea}`)
+    },
+    press,
+  })
+/** Jumps over her each time that she comes, and cuts it before, or doesn't. */
+const overElastic =
+  (cuts: boolean): Press =>
+  (_, run) => {
+    const [her] = run.rooms[run.at].foes
+    const isNear = Math.abs(her.x - run.hero.x) < 7 * CELL
+    const isTight = her.attack === "recoil" && her.mood === "windup"
+    return {
+      jump: her.mood === "strike" && isNear,
+      attack: cuts && isTight && her.moodSteps > 18,
+    }
+  }
+const inHerLoft = (seed: number) => {
+  const run = runInRoom("dryingLoft", "bellguard", 3)
+  run.random = seedRandom(seed)
+  // The plan of the castle still has another room there.
+  const { template } = run.castle.rooms[run.at]
+  run.left = { hasWon: false, beaten: { [template]: 2 } }
+  stepRun(run, NO_INPUT)
+  return run
+}
+
 /** Somebody comes to the great door of a lord, waits a little, and goes in. */
 const atLordDoor = (
   hall: RoomName,
@@ -404,6 +452,24 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       steps: 170,
     }),
   ...bossesFilms,
+  "again-elastic": againFilm("elastic", overElastic(false)),
+  "again-elastic-cut": againFilm("elastic", overElastic(true)),
+  "again-springs": againFilm("springs", (at, run) => {
+    const [her] = run.rooms[run.at].foes
+    const flies = run.shots.some(
+      ({ look, isDown, x, y }) =>
+        look === "pillow" &&
+        !isDown &&
+        Math.abs(x - run.hero.x) < 2.4 * CELL &&
+        y > run.hero.y - 2 * CELL,
+    )
+    const isDropping = her.attack === "tuck" && her.mood !== "rest"
+    return {
+      right: her.attack === "pillows" && her.mood === "strike",
+      left: isDropping && her.moodSteps > 8 && her.mood === "windup",
+      attack: her.attack === "tuck" && flies && at % 12 < 3,
+    }
+  }),
   hurt: () =>
     inRoom({
       stage(run) {

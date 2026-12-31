@@ -79,7 +79,9 @@ const herIn = (run: Run) =>
 export const elastic: FurnitureLook = {
   glasses: [button],
   create(piece) {
-    const band = new Graphics()
+    const behind = new Graphics()
+    // Once it can be cut, nothing hides it.
+    const before = new Graphics()
     const { view: held } = createPart(button)
     const line = createLine("“I have had elastic sewn in.”")
     let time = 0
@@ -88,7 +90,8 @@ export const elastic: FurnitureLook = {
     /** Where she was as it was cut. */
     let last: Place = { x: 0, y: 0 }
     return {
-      view: new Container({ children: [line.view, band, held] }),
+      view: new Container({ children: [line.view, behind, held] }),
+      front: new Container({ children: [before] }),
       step(run) {
         time += 1
         line.step()
@@ -108,7 +111,9 @@ export const elastic: FurnitureLook = {
         if (piece.state === "tight") last = tail
       },
       draw(run, alpha) {
-        band.clear()
+        behind.clear()
+        before.clear()
+        const band = piece.state === "tight" ? before : behind
         const her = herIn(run)
         held.visible = !!her
         if (!her || !end) return
@@ -170,7 +175,7 @@ export const elastic: FurnitureLook = {
                 Math.sin(along * Math.PI * turns - (time + alpha) * speed) *
                 waves,
           }),
-          isTight ? 13 : 19,
+          isTight ? 17 : 19,
         )
         const strain = isTight ? Math.sin(time * 2.3) * 0.06 : 0
         held.scale.set(1 + strain, 1 - strain)

@@ -33,11 +33,11 @@ type Attacks = Readonly<{
 const CHANGES: Readonly<Record<Idea, Readonly<Record<number, Attacks>>>> = {
   elastic: {
     1: {
-      fresh: ["hem", "honk"],
+      fresh: ["hem", "honk", "swoop"],
       attacks: ["hem", "honk", "swoop", "tuck", "pillows"],
     },
     2: {
-      fresh: ["leak", "moult"],
+      fresh: ["leak", "moult", "swoop"],
       attacks: ["leak", "moult", "honk", "swoop", "tuck"],
     },
   },

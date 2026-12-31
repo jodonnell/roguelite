@@ -48,12 +48,12 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   swoop: (synth) => stitches(synth, [0, 0.25, 0.52], 520, 190),
   recoil(synth) {
     // Elastic that is pulled too far: it creaks higher and higher.
-    beats(7, 0.6, 0.7).forEach((after, i) => {
+    beats(7, 0.54, 0.7).forEach((after, i) => {
       const from = 190 + i * 62
       const creak = { after, attack: 0.03, length: 0.09, loud: 0.3 }
       squeak(synth, { from, to: from * 1.22, ...creak })
     })
-    goose(synth, 208, 0.16, 0.42)
+    goose(synth, 208, 0.16, 0.38)
   },
   quills(synth) {
     // A deck of cards, over a cluck that gets cross.

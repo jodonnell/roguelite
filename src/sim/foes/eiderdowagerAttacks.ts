@@ -291,7 +291,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Her elastic pulls her back, tail first. Jump over her again, or cut it before. */
   recoil: {
-    windupSteps: 40,
+    windupSteps: 36,
     settledSteps: 0,
     restSteps: 40,
     choose() {},
@@ -525,7 +525,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Its thread cut, a needle falls. */
   snapped: { ...fall, restSteps: 125, rest: sink },
   stuffed: { ...fall, restSteps: 125, rest: sink },
-  unstrung: { ...fall, restSteps: 80, rest: sink },
+  unstrung: { ...fall, restSteps: 56, rest: sink },
   batted: {
     ...fall,
     restSteps: 105,

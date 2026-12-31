@@ -23,15 +23,15 @@ const PILLOW = 64
 /** Ticking, with a button that pulls it in. */
 const cushion = cutGlass((cut) => {
   cut(box(-WIDE / 2, 0, WIDE, HIGH), {
-    colors: ["#e8cfe0", "#8f6fc8", "#ffeccb", "#8f6fc8"],
-    light: 0.62,
-    cut: strips(0, 19),
+    colors: ["#a98fc0", "#7d64a8"],
+    light: 0.42,
+    cut: strips(0, 38),
     lead: 5,
     inner: 2.6,
   })
   cut(ellipse(0, HIGH / 2, 9, 9, 14), {
     colors: ["#ffcf4a"],
-    light: 0.9,
+    light: 0.6,
     lead: 4,
   })
 })

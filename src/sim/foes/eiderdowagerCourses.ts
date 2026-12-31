@@ -180,7 +180,7 @@ const recoil = ({ facing, aimY }: Foe, { left, right }: Air): Course => {
   const from = facing > 0 ? right - half : left + half
   return {
     length: right - left - SLEEK.width,
-    speed: 25,
+    speed: 28,
     at: (gone) => ({ x: from - facing * gone, y: aimY }),
   }
 }

@@ -158,6 +158,16 @@ describe("her sprung floor", () => {
     expect(hero.health).toBe(health)
   })
 
+  it("gets them past the washing, which nobody can hide under", () => {
+    const { run, her, hero } = thinking("springs")
+    const [sheet] = run.rooms[run.at].pieces
+    hero.x = sheet.x
+    playUntil(run, isDoing(her, "pillows", "rest"), {}, 400)
+    play(run, {}, 30)
+    expect(lying(run).length).toBeGreaterThan(1)
+    expect(sheet.turn).toBe(0)
+  })
+
   it("throws them up as she drops on it, and at who stands there", () => {
     const { run, her, hero } = made()
     const [pillow] = lying(run)

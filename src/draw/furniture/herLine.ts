@@ -4,9 +4,9 @@ import { words } from "../words"
 /** She says it as she honks, right under her name. */
 const FROM = 84
 const COMES = 14
-const UNTIL = 270
+const UNTIL = 226
 const GOES = 24
-const Y = 398
+const Y = 370
 
 /** What a lord says of its idea as it wakes, in one short line. */
 export const createLine = (text: string) => {
