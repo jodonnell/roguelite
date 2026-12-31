@@ -5,6 +5,7 @@ import { fistIn, ringOf, type SetLook } from "../look"
 
 const WAX = ["#efe6ff", "#d6c8f8", "#fbf6ff"]
 const NIGHT = ["#6a5cd0", "#8274e8", "#564ab0"]
+const FRAME = ["#a8bce8", "#c4d4f6"]
 const FLAME = "#b8e8ff"
 
 /** A flame that is nearly out, and burns blue. */
@@ -28,13 +29,30 @@ const flame = (x: number, y: number, size: number) => [
 export const smallHours: SetLook<
   "snufferHat" | "drippingCloak" | "burntMitten" | "coldSlippers"
 > = {
+  // An hourglass, in which only a little of the night is left.
   badge: [
-    pane([-40, 80, -40, 0, -20, 14, 6, -2, 24, 12, 40, 4, 40, 80], WAX, {
-      cut: strips(0, 30),
-      outer: 10,
-      light: 1.2,
+    pane(
+      [
+        -48, -62, 48, -62, 44, -34, 10, 0, 44, 34, 48, 62, -48, 62, -44, 34,
+        -10, 0, -44, -34,
+      ],
+      NIGHT,
+      { outer: 9, light: 0.9, cut: strips(Math.PI / 2, 62) },
+    ),
+    pane([-24, -34, 24, -34, 6, -8, -6, -8], WAX, { light: 1.4, outer: 5 }),
+    pane([-40, 62, -34, 42, 0, 20, 34, 42, 40, 62], WAX, {
+      light: 1.4,
+      outer: 5,
+      cut: strips(0, 40),
     }),
-    ...flame(0, 0, 1.45),
+    ...[-84, 60].map((y) =>
+      pane([-62, y, 62, y, 62, y + 24, -62, y + 24], FRAME, {
+        isSharp: true,
+        outer: 9,
+        light: 1.2,
+        cut: strips(0, 42),
+      }),
+    ),
   ],
   pieces: {
     snufferHat: (metal) => [
