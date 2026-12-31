@@ -1,10 +1,9 @@
 import { type Box, boxOf, overlaps } from "./body"
-import { crowned } from "./champions/court"
+import { crowned, isFree } from "./champions/court"
 import { colorRoom } from "./color"
-import { placesNear } from "./company"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
-import { CELL, type Cell } from "./grid"
+import { CELL, type Cell, cellAt } from "./grid"
 import { PROPS } from "./props"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
@@ -57,6 +56,18 @@ const COMING_STEPS = 64
 const DAZED_STEPS = 26
 /** They arrive no nearer to the hero than this, if there is a place. */
 const NOT_NEAR = 4 * CELL
+const CLEAR_OF_DOORS = 2 * CELL
+const APART = 1.5 * CELL
+/** So high over a floor is what flies. */
+const FLIES_AT = 2 * CELL
+const HOARD_FROM = 3 * CELL
+
+const WAYS = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+] as const
 
 const doorsOf = ({ doors }: Plan) => Object.values(doors)
 
@@ -157,46 +168,85 @@ const shut = (run: Run, { grid }: Room, siege: Siege) => {
   run.events.push({ type: "gatesShut", x: run.hero.x, y: run.hero.y })
 }
 
+type Place = Readonly<{ x: number; y: number }>
+
+const cellOf = ({ x, y }: Place) =>
+  [Math.floor(x / CELL), Math.floor((y - 1) / CELL)] as const
+
+const isHeld = ({ grid }: Room, column: number, row: number) => {
+  const under = cellAt(grid, column, row + 1)
+  return under === "solid" || under === "platform"
+}
+
+/** All that can be reached through the air from where the first foes were. */
+const airOf = ({ grid }: Room, { homes }: Siege) => {
+  const keyOf = (column: number, row: number) => row * grid[0].length + column
+  const open = homes.map(({ homeX: x, homeY: y }) => cellOf({ x, y }))
+  const seen = new Set(open.map(([column, row]) => keyOf(column, row)))
+  for (const [column, row] of open) {
+    for (const [right, down] of WAYS) {
+      const [x, y] = [column + right, row + down]
+      const cell = grid[y]?.[x]
+      if (!cell || cell === "solid" || seen.has(keyOf(x, y))) continue
+      seen.add(keyOf(x, y))
+      open.push([x, y])
+    }
+  }
+  return open
+}
+
+/** Every place on a floor where there is room for a foe, or for a hoard. */
+const floorsOf = (room: Room, siege: Siege): Place[] =>
+  airOf(room, siege).flatMap(([column, row]) => {
+    const isRoomy = [-1, 0, 1].every((aside) =>
+      [0, 1].every(
+        (up) => cellAt(room.grid, column + aside, row - up) === "empty",
+      ),
+    )
+    if (!isRoomy || !isHeld(room, column, row)) return []
+    const place = { x: (column + 0.5) * CELL, y: (row + 1) * CELL }
+    const isAtDoor = siege.doors.some(
+      ({ left, right, top, bottom }) =>
+        place.x > left - CLEAR_OF_DOORS &&
+        place.x < right + CLEAR_OF_DOORS &&
+        place.y > top - CLEAR_OF_DOORS &&
+        place.y < bottom + CLEAR_OF_DOORS,
+    )
+    return isAtDoor ? [] : [place]
+  })
+
+const between = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
+
+/** What flies has some air over it too, and is seen well. */
+const withAir = (foe: Foe): Box => {
+  const box = boxOf(foe)
+  return kindOf(foe.kind).flies ? { ...box, top: box.top - CELL } : box
+}
+
 /** Finds a place for each of the next wave, away from the hero. */
 const announce = (run: Run, room: Room, siege: Siege) => {
   const wave = siege.waves.shift() ?? []
-  const isLast = siege.waves.length === 0
+  const isLed = siege.hasLord && siege.waves.length === 0
   const { hero } = run
+  const floors = floorsOf(room, siege)
   siege.steps = 0
   wave.forEach((kind, i) => {
-    const taken: Room = { ...room, foes: siege.coming }
-    const near = { room: taken, doors: siege.doors }
-    const places = siege.homes.flatMap((home) => [
-      { x: home.homeX, y: home.homeY },
-      ...placesNear(near, home, kindOf(kind)),
-    ])
-    const farFrom = ({ x, y }: { x: number; y: number }) =>
-      Math.hypot(x - hero.x, y - hero.y)
-    const made = places
-      .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y))
-      .filter((foe) =>
-        siege.coming.every(
-          ({ x, y }) => Math.hypot(x - foe.x, y - foe.y) > CELL,
-        ),
-      )
-      // Those that walk need a floor, which only the homes of such have.
-      .filter(({ x, y }) => kindOf(kind).flies || isFloor(room, x, y))
-      .toSorted((a, b) => farFrom(b) - farFrom(a))
-    if (isLast && siege.hasLord && i === 0) {
-      const lords = made.flatMap((foe) => crowned(foe, room, siege.doors) ?? [])
-      if (lords.length > 0) made.splice(0, made.length, ...lords)
-    }
-    const far = made.filter((foe) => farFrom(foe) > NOT_NEAR)
-    if (made.length > 0) {
-      siege.coming.push(far.length > 0 ? pick(run, far) : made[0])
-    } else room.lostFoes -= 1
+    const high = kindOf(kind).flies ? FLIES_AT : 0
+    const made = floors
+      .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y - high))
+      .filter((foe) => isFree(room, withAir(foe)))
+      .filter((foe) => siege.coming.every((o) => between(o, foe) > APART))
+      .toSorted((a, b) => between(b, hero) - between(a, hero))
+    const lords =
+      isLed && i === 0
+        ? made.flatMap((foe) => crowned(foe, room, siege.doors) ?? [])
+        : []
+    const guests = lords.length > 0 ? lords : made
+    const far = guests.filter((foe) => between(foe, hero) > NOT_NEAR)
+    if (guests.length === 0) room.lostFoes -= 1
+    else siege.coming.push(far.length > 0 ? pick(run, far) : guests[0])
   })
   run.events.push({ type: "waveComes", x: hero.x, y: hero.y })
-}
-
-const isFloor = ({ grid }: Room, x: number, y: number) => {
-  const under = grid[Math.round(y / CELL)]?.[Math.floor(x / CELL)]
-  return under === "solid" || under === "platform"
 }
 
 const arrive = (run: Run, room: Room, siege: Siege) => {
@@ -215,11 +265,12 @@ const open = (run: Run, room: Room, siege: Siege) => {
   siege.state = "won"
   for (const { column, row, was } of siege.bars) room.grid[row][column] = was
   siege.bars = []
-  const floors = siege.homes.filter(({ homeX, homeY }) =>
-    isFloor(room, homeX, homeY),
-  )
-  const [{ homeX: x, homeY: y }] = floors.toSorted(
-    (a, b) => Math.abs(a.homeX - run.hero.x) - Math.abs(b.homeX - run.hero.x),
+  const { hero } = run
+  // Next to the hero, but not on it.
+  const [{ x, y }] = floorsOf(room, siege).toSorted(
+    (a, b) =>
+      Math.abs(between(a, hero) - HOARD_FROM) -
+      Math.abs(between(b, hero) - HOARD_FROM),
   )
   room.props.push({
     kind: "hoard",

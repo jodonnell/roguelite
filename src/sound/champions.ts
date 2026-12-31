@@ -86,3 +86,41 @@ export const playChime = (synth: Synth) => {
   const pitch = pitchOf("E5")
   bell(synth, { pitch, length: 0.4, loud: 0.2, bent: 0.02 })
 }
+
+/** Iron on stone, on all sides at once. */
+export const playGatesShut = (synth: Synth) => {
+  tone(synth, { from: 120, to: 42, length: 0.35, loud: 0.65, attack: 0.002 })
+  noise(synth, { from: 2400, to: 300, length: 0.28, loud: 0.42, q: 0.8 })
+  bell(synth, { pitch: 147, length: 0.8, loud: 0.22, bent: 0.08 })
+}
+
+export const playGatesOpened = (synth: Synth) => {
+  noise(synth, { from: 300, to: 1400, length: 0.5, loud: 0.24, q: 0.9 })
+  for (const [i, note] of (["D5", "F#5", "A5", "D6"] as const).entries()) {
+    const after = 0.12 + i * 0.09
+    bell(synth, { pitch: pitchOf(note), after, length: 0.9, loud: 0.24 })
+  }
+}
+
+/** Two low calls: the next ones are at the gate. */
+export const playWaveComes = (synth: Synth) => {
+  for (const [after, note] of [
+    [0, "D3"],
+    [0.24, "A3"],
+  ] as const) {
+    tone(synth, {
+      type: "sawtooth",
+      from: pitchOf(note),
+      length: 0.42,
+      loud: 0.26,
+      attack: 0.04,
+      cutoff: 900,
+      after,
+    })
+  }
+}
+
+export const playArrived = (synth: Synth) => {
+  bell(synth, { pitch: pitchOf("A4"), length: 0.5, loud: 0.18, bent: 0.03 })
+  noise(synth, { from: 500, to: 1800, length: 0.16, loud: 0.16, q: 1 })
+}

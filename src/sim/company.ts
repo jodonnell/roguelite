@@ -58,7 +58,7 @@ const floorUnder = (room: Room, column: number, from: number) => {
 }
 
 /** Where on the same floor as a friend, or in the air around it, one can be. */
-export const placesNear = (
+const placesNear = (
   { room, doors }: { room: Room; doors: readonly Box[] },
   friend: Foe,
   { width, height, flies }: FoeKind,

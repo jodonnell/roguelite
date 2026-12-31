@@ -181,7 +181,7 @@ describe("the waves", () => {
           }
         }
         const far = Math.hypot(foe.x - run.hero.x, foe.y - run.hero.y)
-        expect(far).toBeGreaterThanOrEqual(2 * CELL)
+        expect(far).toBeGreaterThan(4 * CELL)
         expect(foe.stunSteps).toBeGreaterThan(0)
       }
     }
@@ -214,6 +214,9 @@ describe("the hoard", () => {
       const { bottom } = boxOfProp(hoard)
       const under = cellAt(room.grid, Math.floor(hoard.x / CELL), bottom / CELL)
       expect(["solid", "platform"]).toContain(under)
+      const far = Math.hypot(hoard.x - run.hero.x, hoard.y - run.hero.y)
+      expect(far).toBeGreaterThan(CELL)
+      expect(far).toBeLessThan(8 * CELL)
     }
     expect(PROPS.hoard.gold).toBeGreaterThan(PROPS.chest.gold)
     expect(PROPS.hoard.cakeOdds).toBe(1)

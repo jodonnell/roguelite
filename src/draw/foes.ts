@@ -76,6 +76,11 @@ const createFoeView = (foe: Foe) => {
       warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
       warning.scale.set(0.95 + Math.sin(time * 0.5) * 0.15)
     },
+    /** At 0 it is glass without light, that isn't really there yet. */
+    light(part: number) {
+      view.tint = part > 0 ? "#ffffff" : "#8c86dc"
+      view.alpha = part > 0 ? 1 : 0.8
+    },
     shatter(direction: number) {
       warning.visible = false
       ward.visible = false
@@ -88,6 +93,10 @@ const createFoeView = (foe: Foe) => {
     },
   }
 }
+/** Those of the next wave, whose places are shown. */
+const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
+  rooms[at].siege?.coming ?? []
+
 type FoeView = ReturnType<typeof createFoeView>
 
 export const createFoesView = (): FoesView => {
@@ -122,7 +131,7 @@ export const createFoesView = (): FoesView => {
       const isHere = shown?.run === run && shown.at === run.at
       shown = { run, at: run.at }
       for (const [foe, foeView] of views) {
-        if (foes.includes(foe)) continue
+        if (foes.includes(foe) || comingTo(run).includes(foe)) continue
         views.delete(foe)
         const fall = run.events.find(
           (event) => event.type === "foeFell" && event.kind === foe.kind,
@@ -154,12 +163,23 @@ export const createFoesView = (): FoesView => {
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) viewOf(foe).hit(event.direction)
       }
-      for (const foe of foes) viewOf(foe).step(foe, run.freeze > 0)
+      for (const foe of [...foes, ...comingTo(run)]) {
+        viewOf(foe).step(foe, run.freeze > 0)
+      }
     },
     draw(run, alpha) {
       pendulums.draw(run, alpha)
       pairs.draw(run, alpha)
-      for (const foe of run.rooms[run.at].foes) viewOf(foe).draw(foe, alpha)
+      for (const foe of run.rooms[run.at].foes) {
+        const foeView = viewOf(foe)
+        foeView.draw(foe, alpha)
+        foeView.light(1)
+      }
+      for (const foe of comingTo(run)) {
+        const foeView = viewOf(foe)
+        foeView.draw(foe, 1)
+        foeView.light(0)
+      }
     },
   }
 }

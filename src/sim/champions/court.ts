@@ -19,7 +19,7 @@ const MOST_FOES = 5
 const CLEAR_OF_DOORS = 2 * CELL
 
 /** Whether no wall is in the way of all of it. */
-const isFree = ({ grid }: Room, { left, right, top, bottom }: Box) => {
+export const isFree = ({ grid }: Room, { left, right, top, bottom }: Box) => {
   for (let row = Math.floor(top / CELL); row * CELL < bottom; row += 1) {
     for (let at = Math.floor(left / CELL); at * CELL < right; at += 1) {
       if (cellAt(grid, at, row) === "solid") return false

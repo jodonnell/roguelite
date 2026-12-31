@@ -3,12 +3,16 @@ import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
 import {
   CHAMPION_SHOTS,
+  playArrived,
   playBounce,
   playChime,
   playCrash,
   playCrownFell,
+  playGatesOpened,
+  playGatesShut,
   playSentBack,
   playSplash,
+  playWaveComes,
 } from "./champions"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
@@ -249,6 +253,10 @@ const SOUNDS: {
   splash: playSplash,
   crash: playCrash,
   chime: playChime,
+  gatesShut: playGatesShut,
+  gatesOpened: playGatesOpened,
+  waveComes: playWaveComes,
+  arrived: playArrived,
   sentBack: playSentBack,
   burst: (synth, { shot }) => SHOTS[shot]?.(synth),
   thud(synth) {
@@ -265,7 +273,7 @@ const SOUNDS: {
 
   // Things.
   propHit(synth, { prop, isBroken }) {
-    if (prop === "chest") {
+    if (prop !== "jar") {
       thump(synth, vary(155), 0.4, 0.1)
       const lid = { length: 0.09, loud: 0.3, cutoff: 1500 }
       tone(synth, { type: "square", from: 300, to: 170, ...lid })

@@ -16,6 +16,7 @@ import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
+import { createSiegeView } from "./siege"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
 
@@ -34,6 +35,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
+  const siege = createSiegeView()
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
@@ -50,6 +52,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     children: [
       room.view,
       leaves.view,
+      siege.view,
       things.view,
       foes.view,
       shots.view,
@@ -57,7 +60,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       effects.view,
     ],
   })
-  const edge = new Container({ children: [hud.view, plate.view, story.view] })
+  const edge = new Container({
+    children: [hud.view, plate.view, siege.banner, story.view],
+  })
   const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
 
@@ -69,10 +74,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
-      for (const { view } of [leaves, things, foes]) {
+      for (const { view } of [leaves, siege, things, foes]) {
         view.tint = light * 0x10101
       }
       room.step(now)
+      siege.step(now)
       foes.step(now)
       hero.step(now)
       effects.step(now)

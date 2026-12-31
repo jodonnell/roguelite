@@ -39,6 +39,7 @@ const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
 const DUST = ["#cfd6ff", "#9aa6e0"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
+const LILAC = ["#c9a2ff", "#efe0ff", "#a47cf0"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 const INK_COLORS = ["#7a3ff0", "#9a6aff", "#5a2ac8"]
@@ -187,6 +188,22 @@ export const createEffects = (): Effects => {
           size: 16,
         })
         shakeBy(18)
+        break
+      case "gatesShut":
+        shakeBy(16)
+        break
+      case "gatesOpened":
+        ring({ x, y: y - 40 }, 230, GOLD)
+        glow({ x, y: y - 40 }, 320, "#ffd45a")
+        burst(
+          { x, y: y - 40 },
+          { count: 34, colors: [...GOLD, WHITE], vy: -9, speed: 12, size: 13 },
+        )
+        break
+      case "arrived":
+        ring(event, 110, LILAC)
+        glow(event, 170, "#c9a2ff")
+        burst(event, { count: 12, colors: LILAC, speed: 9, size: 11 })
         break
       case "crash":
         ring(event, 210, GOLD)
