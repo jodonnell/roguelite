@@ -1,0 +1,60 @@
+# Tester
+
+Tools that play the game many times over, and what they found. Pictures are in `docs/shots/tester/`.
+
+## What there is
+
+- **`test/tester/`** plays runs by the rules alone, from different seeds, with every hero, quirk and upgrade. Four pairs of
+  hands play: random buttons, buttons mashed, one that wanders through all rooms, and the expert from `test/bot/`. One in four,
+  the expert apart, begins at the boss.
+- After each step it checks that nobody is in a wall or outside, that gold and health add up, that shots end, that all numbers
+  are numbers, and that nothing stands still for too long. Each run is played again with the same buttons, and has to be the same.
+- A few of these runs are part of `npm run check`. For more: `SOAK=300 FROM=1000 npx vitest run test/tester`.
+
+## What was mended, worst first
+
+1. **Every number over a foe took a megabyte that was never given back**, and was made just as the blow landed. An hour of
+   fights would have filled gigabytes. Numbers share their letters now (`src/draw/effects.ts`).
+2. **The game didn't start where the browser forbids storage.** Now it does, and keeps the save until the page is closed. A
+   save with a missing number or list begins anew: before, some of them stopped the game.
+3. **A run went on without its player**, when another window was used or a gamepad was pulled out. It pauses now.
+4. **A hero ran on by itself on a Mac**, if an arrow was let go while Cmd was held.
+5. **Coins rolled out of open doors**, and were lost.
+6. **Blots that fell through a hatch flew on** for as long as the hero stayed in the room.
+7. **A hero that had fallen could still win**, by a firefly in the air.
+8. **A foe could vanish for good**, if it took aim from exactly where the hero was. Then its room couldn't be cleared.
+
+Each has a test that failed first.
+
+## What was tried and holds
+
+- On the `main` with the new menus and the boss's three phases: 862 runs, all 36 rooms seen, nothing wrong.
+- The expert, with some upgrades and four times the health, won 49 of 49 castles, so none of them was a dead end.
+- Memory and pictures on the card stay level over 116 rooms and 6 runs, one after the other.
+- All keys at once, and windows from 200 by 120 to 1600 by 500 (the windows before the new menus came in).
+- With nine foes in a room the game's own code takes about 3 ms a frame, 2 of them for glass that is still being painted.
+
+## What is left, worst first
+
+- **Doors look like walls.** Open doors are filled with the same kind of bricks as the walls around them, only teal. To see it:
+  the first room with `/?debug&seed=5`, at the left and in the floor.
+- **Zooming the page, or moving the window to a sharper screen, should leave the picture blurred** until the page is loaded
+  again: `stage.ts` reads the sharpness only once. Read in the code, not tried.
+- **Keys go by their place, but are shown by their American names.** On a German keyboard Z and Y are swapped, on a French one
+  W and Z. The arrows and the space bar are right everywhere.
+- **The left Shift dashes.** Pressed five times, it brings up a question from Windows.
+- **The expert gives up on a foe now and then**, mostly the two sloshpots in `twinTowers`. By the picture of the room they can
+  be reached with a basic jump, so I think it is the bot.
+
+## What a person should judge
+
+- Whether it is right to pause as soon as the window loses its focus, also for somebody with two screens.
+- How fast it is on a real card. Here everything is drawn by software, at 20 to 40 frames a second in a tiny window.
+- A real gamepad that is pulled out, and a real Mac. Both were only made up.
+
+## Changed outside of my job
+
+- `main.ts`: the pause, and the storage. `src/session/game.ts` has `goAway`, and `storage.ts` is new.
+- `src/draw/room.ts` and `src/draw/pages/surface.ts` ask for the storage in the new way.
+- Rules: `loot.ts`, `stepShots.ts`, `hurt.ts` and `foe.ts`, a few lines each. How the hero moves and hits is as it was.
+- Nothing new is to be heard.

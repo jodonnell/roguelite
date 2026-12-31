@@ -4,6 +4,8 @@ import type { Quirk } from "./quirks/quirk"
 import { type Keeper, pick } from "./random"
 import type { Stats } from "./stats"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+import { type WeaponName, weapons } from "./weapons"
+import { wield } from "./weapons/wield"
 
 export type Heir = Readonly<{ name: string; hero: HeroName; quirk: QuirkName }>
 
@@ -64,10 +66,16 @@ export const drawHeirs = (keeper: Keeper): Heir[] => {
 
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades and by its quirk.
+ * upgrades and by its quirk. The weapon is one that it has found, or null for the
+ * one that it sets out with.
  */
-export const statsOf = ({ hero, quirk }: Heir, levels: Levels): Stats => {
-  const stats: Stats = { ...heroes[hero].stats }
+export const statsOf = (
+  { hero, quirk }: Heir,
+  levels: Levels,
+  weapon: WeaponName | null = null,
+): Stats => {
+  const kind = heroes[hero]
+  const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
   for (const [name, level] of Object.entries(levels)) {
     if (level > 0) upgrades[name as UpgradeName].change(stats, level)
   }
