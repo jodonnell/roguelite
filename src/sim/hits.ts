@@ -1,0 +1,71 @@
+import { type Box, type Direction, overlaps } from "./body"
+import type { Foe } from "./foes/foe"
+import type { BlowKind } from "./heroes/knacks/knack"
+import { hurtFoe } from "./hurt"
+import { spillCake, spillGold } from "./loot"
+import { boxOfProp, type Prop, PROPS } from "./props"
+import { draw } from "./random"
+import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
+
+const PROP_FREEZE = 3
+
+const hitProp = (run: Run, prop: Prop) => {
+  const room = run.rooms[run.at]
+  const { gold, cakeOdds, height } = PROPS[prop.kind]
+  const { x, kind } = prop
+  const y = prop.y - height / 2
+  prop.hits -= 1
+  const isBroken = prop.hits <= 0
+  run.freeze = Math.max(run.freeze, PROP_FREEZE)
+  run.events.push({ type: "propHit", x, y, prop: kind, isBroken })
+  if (!isBroken) return
+  room.props = room.props.filter((other) => other !== prop)
+  spillGold(run, gold, x, y)
+  if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
+}
+
+type HitOptions = Readonly<{
+  /** What the blow is struck with, if not with a swing. */
+  kind?: BlowKind
+  wayTo?: (foe: Foe) => Direction
+  pushTo?: (foe: Foe) => number
+  /** What it has hit already, which is added to. */
+  struck?: number[]
+}>
+
+/**
+ * Hits what is in a box, each thing only once. Tells whether there was any. Foes
+ * are thrown the way that the hero looks, if nothing else is said.
+ */
+export const hitIn = (
+  run: Run,
+  box: Box,
+  damageTo: (foe: Foe) => number,
+  {
+    wayTo = () => run.hero.facing,
+    struck = run.hero.struck,
+    pushTo,
+    kind = "swing",
+  }: HitOptions = {},
+): boolean => {
+  const { hero, stats } = run
+  const { foes, props } = run.rooms[run.at]
+  const isMet = (id: number, boxes: readonly Box[]) =>
+    !struck.includes(id) && boxes.some((other) => overlaps(box, other))
+  const foesMet = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
+  for (const foe of foesMet) {
+    struck.push(foe.id)
+    hurtFoe(run, foe, damageTo(foe), wayTo(foe), kind, pushTo?.(foe))
+  }
+  for (const prop of propsMet) {
+    struck.push(prop.id)
+    hitProp(run, prop)
+  }
+  if (foesMet.length > 0) {
+    hero.streak = Math.min(stats.streakMost, hero.streak + 1)
+    hero.streakLeft = stats.streakSteps
+  }
+  return foesMet.length + propsMet.length > 0
+}

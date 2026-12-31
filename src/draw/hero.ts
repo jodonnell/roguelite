@@ -1,13 +1,22 @@
 import { Container, Graphics } from "pixi.js"
-import type { HeroName } from "@/src/sim/heroes"
+import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
+import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
 import type { KnackView } from "./heroes/knacks/look"
-import { createFigure, drawFigure, picturesOf } from "./heroes/figure"
+import {
+  createFigure,
+  drawFigure,
+  type HeroGlass,
+  picturesOf,
+} from "./heroes/figure"
 import { type HeroFigure, INK } from "./look"
+import { weaponLooks } from "./weapons"
+import { createFlying } from "./weapons/flying"
+import { armWith } from "./weapons/weapon"
 
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
 export const drawHero = (name: HeroName): Container =>
@@ -19,9 +28,20 @@ type HeroView = HeroFigure &
     gauge: Container
   }>
 
-type Shown = { run: Run; figure: HeroFigure; knack: KnackView }
+type Shown = {
+  run: Run
+  weapon: WeaponName | null
+  figure: HeroFigure
+  knack: KnackView
+}
 
 const GAUGE_PLACE = { x: 290, y: 126 }
+
+/** The hero of a run, with what it holds now. */
+const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
+  const own = heroLooks[hero]
+  return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
+}
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
 export const createHeroView = (): HeroView => {
@@ -29,28 +49,46 @@ export const createHeroView = (): HeroView => {
     preloadGlass(picturesOf(look))
   }
   for (const { pictures } of Object.values(knackLooks)) preloadGlass(pictures)
+  // Those that are found can wait until all that is seen at once is painted.
+  const looks = Object.values(weaponLooks)
+  preloadGlass(
+    looks.flatMap(({ glass, load }) => [glass, ...(load ? [load.glass] : [])]),
+  )
+  const flying = createFlying()
   const view = new Container()
   const gauge = new Container(GAUGE_PLACE)
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
   moth.fill("#f5ecd2").stroke({ color: INK, width: 3 })
-  view.addChild(moth)
+  view.addChild(flying.view, moth)
   let shown: Shown | null = null
 
-  /** Each run begins with a new one, so that nothing is left of the last. */
-  const show = (run: Run): Shown => {
-    if (shown?.run === run) return shown
+  /** Each run begins with new ones, so that nothing is left of the last. */
+  const begin = (run: Run): Shown => {
     if (shown) {
       const { figure, knack } = shown
       const old = [figure.view, knack.behind, knack.before, knack.gauge]
       for (const one of old) one.destroy({ children: true })
     }
-    const figure = createFigure(heroLooks[run.heir.hero])
+    const { weapon } = run
+    const figure = createFigure(glassOf(run), false)
     const knack = knackLooks[run.heir.hero].create()
     for (const one of [knack.before, figure.view, knack.behind]) {
       view.addChildAt(one, 0)
     }
     gauge.addChild(knack.gauge)
-    shown = { run, figure, knack }
+    return { run, weapon, figure, knack }
+  }
+
+  const show = (run: Run): Shown => {
+    if (shown?.run !== run) shown = begin(run)
+    if (shown.weapon === run.weapon) return shown
+    // Another weapon needs another figure, but the knack goes on.
+    const { figure: old, knack } = shown
+    const at = view.getChildIndex(old.view)
+    old.view.destroy({ children: true })
+    const figure = createFigure(glassOf(run), true)
+    view.addChildAt(figure.view, at)
+    shown = { run, weapon: run.weapon, figure, knack }
     return shown
   }
 
@@ -61,11 +99,13 @@ export const createHeroView = (): HeroView => {
       const { figure, knack } = show(run)
       figure.step(run)
       knack.step(run)
+      flying.step(run)
     },
     draw(run, alpha) {
       const { figure, knack } = show(run)
       figure.draw(run, alpha)
       knack.draw(run, alpha)
+      flying.draw(run, alpha)
       const { hero, step } = run
       const { x, y } = placeOf(hero, alpha)
       moth.visible = hero.moths > 0

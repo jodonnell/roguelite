@@ -36,6 +36,8 @@ export type Game = Readonly<{
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
   step: (buttons: Buttons) => void
+  /** Pauses a run, as nobody is there to play it. */
+  goAway: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
@@ -91,7 +93,13 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     const stats = statsOf(heir, legacy.levels)
     const random = draw(legacy, 2 ** 32)
     save()
-    const run = startRun({ random, heir, stats, color: startColorOf(legacy) })
+    const run = startRun({
+      random,
+      heir,
+      levels: { ...legacy.levels },
+      stats,
+      color: startColorOf(legacy),
+    })
     show({ name: "run", run, isPaused: false })
   }
 
@@ -170,6 +178,9 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       shownSteps += 1
       const takesPresses = isSettled()
       stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
+    },
+    goAway() {
+      if (screen.name === "run") screen.isPaused = true
     },
     choose(what) {
       if (!isSettled()) return
