@@ -8,7 +8,7 @@ import { type Hero, startMove } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { boxesOf, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, natureOf } from "@/src/sim/stepFoes"
 import { burst, UNCUT } from "@/src/sim/stepShots"
 import type { BellguardKnack } from "@/src/sim/heroes/knacks/bellguard"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
@@ -67,7 +67,7 @@ export const isHeavy = (foe: Foe) =>
 const holdsOut = (run: Run, foe: Foe): "guard" | "strike" | null => {
   if (foe.mood === "strike" && foe.stunSteps === 0) return "strike"
   const isGuarding =
-    foe.heldSteps === 0 && kindOf(foe.kind).guards?.(foe, run, run.hero.facing)
+    foe.heldSteps === 0 && natureOf(foe).guards?.(foe, run, run.hero.facing)
   return isGuarding || foe.isWarded || isHeavy(foe) ? "guard" : null
 }
 

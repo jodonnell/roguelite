@@ -130,6 +130,8 @@ export const createRopesView = (): RopesView => {
       view.clear()
       const { foes, grid } = run.rooms[run.at]
       for (const foe of foes) {
+        // Those with a crown hang from no hook: see `champions/realms/`.
+        if (foe.reign) continue
         if (foe.kind === "lonesole") drawLonesole(view, foe, grid, alpha)
         if (foe.kind === "eavesdropper") drawBellRope(view, foe, grid, alpha)
         if (foe.kind === "tapewyrm") drawChalk(view, foe, alpha)

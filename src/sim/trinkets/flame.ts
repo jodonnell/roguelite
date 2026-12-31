@@ -5,7 +5,7 @@ import type { Grid } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { natureOf } from "@/src/sim/stepFoes"
 import { floorUnder } from "./ground"
 import { lay, tellOf, type Trinket } from "./trinket"
 
@@ -27,7 +27,7 @@ export const groundOfFire = (
 const burn = (run: Run, foe: Foe) => {
   const { vx, vy, mood, moodSteps, stunSteps } = foe
   // Fire gets in from behind, where nobody has a guard.
-  if (kindOf(foe.kind).guards?.(foe, run, foe.facing)) return
+  if (natureOf(foe).guards?.(foe, run, foe.facing)) return
   const { freeze } = run
   hurtFoe(run, foe, BURN, foe.facing, { kind: "knack" })
   if (foe.health <= 0) return

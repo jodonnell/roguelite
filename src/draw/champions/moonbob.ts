@@ -5,6 +5,7 @@ const RAYS = 16
 
 /** An old moon of silver, with a ring of rays, and a diadem that slips. */
 export const moonbob = dress("moonbob", {
+  crown: "diadem",
   colors: {
     "#d88a2c": SILVER,
     "#fff0a0": "#fdf6e0",

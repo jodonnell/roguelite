@@ -1,6 +1,10 @@
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
-import { setMood } from "@/src/sim/foes/foe"
+import { setMood, turnToHero } from "@/src/sim/foes/foe"
+import { isStoneAt } from "@/src/sim/grid"
+import { nextIdIn } from "@/src/sim/room"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import type { Tape } from "./tapes"
 
 /** What only a champion has: null for all other foes. */
 export type Reign = {
@@ -8,6 +12,22 @@ export type Reign = {
   attacks: number
   /** Which part of its trick it is at, if that goes on after another wind-up. */
   beat: number
+  /** How often it has greeted the hero, and for how long it still does. */
+  greeted: number
+  hails: number
+  /** It leaves a cake too. That is settled, and seen, before the fight. */
+  hasCake: boolean
+  /** How much of the hero's health it has on it. */
+  stolen: number
+  /** What has become of its bargain, if it offers one. */
+  pact: "" | "offered" | "taken" | "refused"
+  /** How large what it rolls has become. */
+  dough: number
+  /** What it has hung up in the room, and how many of these have been cut. */
+  tapes: Tape[]
+  cuts: number
+  /** How many blows have stopped it since it struck last: see `scorn.ts`. */
+  scorn: number
 }
 
 /**
@@ -26,10 +46,18 @@ type OwnTrick = Readonly<{
 }>
 /** Or it does what it always does, and something more on top of it. */
 type Extra = Readonly<{ extra: (foe: Foe, run: Run) => void }>
+/** Or it does nothing at all as its kind does. All its attacks are called TRICK. */
+type Whole = Readonly<{
+  acts: FoeKind["act"]
+  /** Its usual wind-up: its warning is heard for as long. */
+  windupSteps: number
+}>
 
 /** A foe of one kind with a name of its own. */
 export type Champion = Readonly<{
   name: string
+  /** What it says as it lifts its crown to the hero. */
+  greeting: string
   /** How much larger it is than others of its kind. */
   size: number
   /** How many pixels its crown stands over that: it can be hit there too. */
@@ -41,6 +69,10 @@ export type Champion = Readonly<{
    * that are in few rooms.
    */
   chances?: number
+  /** It offers a bargain first, for the cake that it always has. */
+  offers?: boolean
+  /** There are two of them, and the crown is won with the second. */
+  isTwo?: boolean
   /** What it leaves behind besides. */
   gold: number
   /**
@@ -48,15 +80,33 @@ export type Champion = Readonly<{
    * one, and always the one after it was broken off.
    */
   wants?: (foe: Foe, run: Run) => boolean | null
-  trick: OwnTrick | Extra
+  trick: OwnTrick | Extra | Whole
+  /** What happens besides when it falls. */
+  falls?: (foe: Foe, run: Run) => void
+  /** What it minds in every step, whatever it is doing. */
+  minds?: (foe: Foe, run: Run) => void
+  /** What else is different about it than about its kind. */
+  traits?: Partial<Omit<FoeKind, "name" | "mark" | "width" | "height">>
 }>
 
 /** The name of the trick, as an attack of the foe. */
 export const TRICK = "trick"
 
+/** What it does while it sees stars, as an attack of the foe: see `daze.ts`. */
+export const DAZED = "dazed"
+
+/** What it does while it greets the hero, as an attack of the foe. */
+export const HAIL = "hail"
+/** It lifts its crown for so long, and begins nothing meanwhile. */
+export const HAIL_STEPS = 48
+
 /** A champion is thrown less far than others, and stopped for less long. */
 export const CHAMPION_WEIGHT = 1.8
 export const CHAMPION_STUN = 6
+
+/** From how far it goes for a hero. Once it has been hit, it lets nobody get away. */
+export const noticesFrom = ({ isNicked }: Foe, usual: number): number =>
+  isNicked ? 2 * usual : usual
 
 const isUp = ({ attack, mood }: Foe) => attack === TRICK && mood !== "idle"
 
@@ -93,12 +143,66 @@ const stepTrick = (trick: OwnTrick, foe: Foe, reign: Reign, run: Run) => {
   }
 }
 
+/** How far from the first one the other one stands. */
+const BESIDE = 1.6
+
+/** Has the second of two come in with the first, which speaks for both. */
+const bringOther = (foe: Foe, reign: Reign, run: Run) => {
+  const room = run.rooms[run.at]
+  const { kind, x, y, width, height } = foe
+  if (room.foes.some((one) => one !== foe && one.reign && one.kind === kind))
+    return
+  const isFree = (way: number) =>
+    !isStoneAt(room.grid, x + way * width * (BESIDE + 0.5), y - height / 2)
+  const way = [1, -1].find(isFree) ?? 0
+  const at = x + way * width * BESIDE
+  const place = { x: at, wasX: at, homeX: at }
+  const its = { id: nextIdIn(room), reign: { ...reign, greeted: 1 } }
+  room.foes.push({ ...foe, ...place, ...its })
+  room.lostFoes += 1
+}
+
+/** Greets whoever comes in, unless it is hit first. Tells whether it still does. */
+const greet = (foe: Foe, reign: Reign, run: Run): boolean => {
+  if (reign.hails === 0) {
+    const isNew = reign.greeted === 0 && foe.mood === "idle" && !foe.isNicked
+    if (!isNew || !isInSight(foe, run)) return false
+    reign.greeted = 1
+    reign.hails = HAIL_STEPS
+    foe.attack = HAIL
+    const { kind, x, y, height } = foe
+    run.events.push({ type: "hails", kind, x, y: y - height })
+  }
+  reign.hails = foe.isNicked ? 0 : reign.hails - 1
+  foe.vx *= 0.8
+  foe.vy *= 0.8
+  turnToHero(foe, run)
+  if (reign.hails === 0) foe.attack = ""
+  return true
+}
+
 /** What a champion does in a step: as its kind does, but for its trick. */
 export const actAs =
-  ({ trick, wants }: Champion, act: FoeKind["act"]): FoeKind["act"] =>
+  (
+    { trick, wants, minds, isTwo }: Champion,
+    act: FoeKind["act"],
+  ): FoeKind["act"] =>
   (foe, run) => {
     const { reign, mood } = foe
     if (!reign) return
+    if (isTwo && reign.greeted === 0) bringOther(foe, reign, run)
+    if (greet(foe, reign, run)) return
+    minds?.(foe, run)
+    if (foe.dazedSteps > 0) return
+    if (foe.attack === DAZED) {
+      foe.attack = ""
+      setMood(foe, "idle")
+    }
+    if (mood === "strike") reign.scorn = 0
+    if ("acts" in trick) {
+      trick.acts(foe, run)
+      return
+    }
     // It counts once it has its turn, and not when it only asked for it.
     const isFirstStep = mood === "windup" && foe.moodSteps === 1
     if (isFirstStep && reign.beat === 0) reign.attacks += 1
