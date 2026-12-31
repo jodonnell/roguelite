@@ -113,8 +113,9 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.7,
   }),
   dashing: {
-    lean: 0.72,
-    tall: 0.76,
+    lean: 0.58,
+    tall: 0.8,
+    y: -9,
     helmTurn: -0.35,
     ...hold(-34, -74, -3),
     ...holdFar(-60, -92, 3.3),

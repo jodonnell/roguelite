@@ -106,6 +106,8 @@ export type HeroGlass = Readonly<{
 
 /** The pose, and how wide it is while it turns round. */
 type Frame = Readonly<Record<HeroNumber | "wide", number>>
+/** Nearer to the shoulder than this a hand pulls its arm down. */
+const HANGING = 34
 /** What can go all the way round. */
 const TURNING = ["weaponTurn", "farWeaponTurn"] as const
 
@@ -209,7 +211,9 @@ const joinParts = (glass: HeroGlass) => {
     handY: number,
   ) => {
     const x = handX - shoulder.x
-    const y = handY - shoulder.y
+    const straight = handY - shoulder.y
+    // It hangs down as the hand goes by the shoulder, rather than flipping over.
+    const y = straight + Math.max(0, HANGING - Math.hypot(x, straight))
     arm.position.copyFrom(shoulder)
     arm.rotation = Math.atan2(y, x)
     arm.scale.x = clamp(Math.hypot(x, y) / anatomy.arm, 0.5, 1.4)

@@ -8,6 +8,7 @@ import {
   followThrough,
   type Numbers,
   overshoot,
+  swingOver,
   thump,
 } from "../pose"
 
@@ -128,9 +129,14 @@ const running = (stride: number): Change => {
 const rising: Change = {
   lean: 0.05,
   bodyTurn: -0.04,
-  ...hold(48, -70, -2.5),
-  farHandX: -46,
-  farHandY: -50,
+  // The sword trails behind him, clear of the bell.
+  weaponX: -40,
+  weaponY: -62,
+  weaponTurn: -3.72,
+  farHandX: -40,
+  farHandY: -62,
+  nearHandX: 50,
+  nearHandY: -92,
   nearLegX: 24,
   nearLegY: -12,
   nearLegTurn: -0.55,
@@ -571,6 +577,9 @@ const swingAim = (
     : aim(`recovery ${number}`, stats.recovery, followThrough, idle(0), legs)
 }
 
+/** Off at once, and then further and further into it. */
+const dart: Ease = (part) => 0.88 * easeOut(Math.min(1, part * 4)) + 0.12 * part
+
 /** What the hero is up to in this step. */
 export const aimOf = (
   run: Run,
@@ -591,7 +600,7 @@ export const aimOf = (
     return aim("cheering", 10, overshoot, moves.cheering(time))
   }
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
-  if (hero.move === "dash") return aim("dash", 3, easeOut, moves.dashing)
+  if (hero.move === "dash") return aim("dash", 12, dart, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
       ? aim("plunge", 3, overshoot, moves.plunging)
@@ -624,7 +633,7 @@ export const aimOf = (
   if (sinceSlam < (isRunning(hero) ? 4 : SLAM_STEPS)) {
     return aim("slam", 4, overshoot, moves.slammed)
   }
-  if (isRunning(hero)) return aim("run", 9, overshoot, ways)
+  if (isRunning(hero)) return aim("run", 9, swingOver, ways)
   if (sinceLand < LAND_STEPS) {
     return aim("land", 3, easeOut, idle(time), landed(idle(time)))
   }
@@ -635,7 +644,7 @@ export const aimOf = (
   const bored = still < BORED_AFTER ? -1 : (still - BORED_AFTER) % BORED_EVERY
   return bored >= 0 && bored < moves.boredSteps
     ? aim("bored", 10, easeOut, idle(time), moves.bored(bored))
-    : aim("idle", 10, overshoot, idle(time))
+    : aim("idle", 10, swingOver, idle(time))
 }
 
 /** What its eyes show. */

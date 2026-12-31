@@ -29,6 +29,9 @@ export const thump: Ease = (part) =>
 export const overshoot: Ease = (part) =>
   1 + 2.9 * (part - 1) ** 3 + 1.9 * (part - 1) ** 2
 
+/** The same, but it has to get going first, so that the way there is seen. */
+export const swingOver: Ease = (part) => overshoot(part) * Math.min(1, part * 3)
+
 /** What a body is up to now. A new `key` begins a new change. */
 export type Aim<Name extends string> = Readonly<{
   key: string
