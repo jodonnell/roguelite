@@ -3,7 +3,7 @@ import { castsOf, freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import type { HeroName } from "@/src/sim/heroes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
   buy,
   costOf,
@@ -276,6 +276,8 @@ export const playBoss = (
   return { isWon: run.ending === "won", steps: run.step, hits, left }
 }
 
+const OLD_FAMILY_BOSSES = 3
+
 /** Buys as somebody does who takes what can be had, and likes some more. */
 const shop = (legacy: Legacy) => {
   for (;;) {
@@ -288,10 +290,18 @@ const shop = (legacy: Legacy) => {
   }
 }
 
-/** The upgrades that somebody has who has spent this much gold. */
+/**
+ * The upgrades that somebody has who has spent this much gold. The family is an old
+ * one, for which all of them are open.
+ */
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
   legacy.gold = gold
+  legacy.bosses = OLD_FAMILY_BOSSES
+  legacy.family = (Object.keys(heroes) as HeroName[]).map((hero) => {
+    const quirk: QuirkName = "storyteller"
+    return { name: "Bot", hero, quirk, gold: 0, rooms: 0, hasWon: false }
+  })
   shop(legacy)
   return legacy.levels
 }
