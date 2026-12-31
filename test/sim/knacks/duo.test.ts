@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { boxOf } from "@/src/sim/body"
 import { createCloud, isFoeInFlour } from "@/src/sim/flour"
 import type { Foe } from "@/src/sim/foes/foe"
 import { foresee } from "@/src/sim/foresee"
@@ -8,10 +7,9 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import { MOST_BALLS, sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import { hurtFoe } from "@/src/sim/hurt"
-import type { Input } from "@/src/sim/input"
-import { draw, type Keeper } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { atBoss, play, playUntil } from "@/test/sim/play"
+import { mash } from "./mash"
 
 /* The knacks of all heroes against the two of the organ loft, who go together. */
 
@@ -214,37 +212,6 @@ describe("the thread", () => {
     expect(foesOf(run).map(({ x }) => x)).toEqual(places)
   })
 })
-
-/** Presses whatever comes, and mostly for a while. */
-const mash = (run: Run, steps: number, seed: number) => {
-  const keeper: Keeper = { random: seed }
-  let keys: Partial<Input> = {}
-  for (let i = 0; i < steps && !run.ending; i += 1) {
-    if (i % 9 === 0) {
-      const has = (odds: number) => draw(keeper, odds) === 0
-      const near = foesOf(run)[0]
-      const isLeft = near.x < run.hero.x
-      keys = {
-        left: isLeft && !has(4),
-        right: !isLeft && !has(4),
-        up: has(6),
-        down: has(5),
-        jump: has(3),
-        attack: !has(3),
-        spell: has(2),
-        dash: has(6),
-      }
-    }
-    run.hero.safeSteps = 100
-    play(run, keys, 1)
-    for (const foe of foesOf(run)) {
-      const { left, right } = boxOf(foe)
-      expect(left).toBeGreaterThan(0)
-      expect(right).toBeLessThan(SCREEN_COLUMNS * CELL)
-      expect(foe.y).toBeLessThan(18 * CELL)
-    }
-  }
-}
 
 it.each(names)(
   "the two go down before the %s who uses its knack, and nothing gets lost",
