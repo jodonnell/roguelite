@@ -1,0 +1,184 @@
+import { Container, Graphics, Rectangle } from "pixi.js"
+import type { Screen } from "@/src/session/game"
+import type { Heir } from "@/src/sim/heirs"
+import { heroes } from "@/src/sim/heroes"
+import { quirks } from "@/src/sim/quirks"
+import { mix } from "@/src/draw/between"
+import { INK } from "@/src/draw/look"
+import { STAGE_WIDTH } from "@/src/draw/size"
+import { createSpring } from "@/src/draw/spring"
+import { createHints } from "./keys"
+import type { Hands, Page } from "./page"
+import { HEIR_STANDS, HEIR_WINDOWS } from "./plates/heirs"
+import { createPortrait } from "./portrait"
+import { createSteps } from "./steps"
+import { createSurface } from "./surface"
+import { createPurse, fitTo, GOLD, say, SEA } from "./text"
+
+const MIDDLE = STAGE_WIDTH / 2
+const WIDTH = 420
+const BOX = { width: 430, height: 350, scale: 1.75 }
+
+/** An heir in its window. All places are from where its hero stands. */
+const createHeir = ({ name, hero, quirk }: Heir, x: number, y: number) => {
+  const portrait = createPortrait(hero, BOX)
+  const bare = { isBare: true }
+  const line = new Graphics()
+  line.moveTo(-90, 0).lineTo(90, 0).stroke({ color: "#6a6ac0", width: 3 })
+  line
+    .poly([-9, 0, 0, -9, 9, 0, 0, 9])
+    .fill(SEA)
+    .stroke({ color: INK, width: 3 })
+  line.y = 196
+  const text = new Container({
+    children: [
+      fitTo(say(name, 0, 54, { ...bare, size: 46, color: GOLD }), WIDTH),
+      say(heroes[hero].name, 0, 96, { ...bare, size: 30 }),
+      say(heroes[hero].blurb, 0, 148, {
+        ...bare,
+        size: 25,
+        color: "#d9d2ee",
+        wrap: WIDTH,
+      }),
+      line,
+      say(quirks[quirk].name, 0, 232, { ...bare, size: 32, color: SEA }),
+      say(quirks[quirk].blurb, 0, 286, {
+        ...bare,
+        size: 25,
+        color: "#d9d2ee",
+        wrap: WIDTH,
+      }),
+    ],
+  })
+  const view = new Container({ x, y, children: [portrait.view, text] })
+  const hop = createSpring(0, { stiffness: 0.16, damping: 0.76 })
+  let near = 0
+  return {
+    view,
+    hop: () => hop.kick(7),
+    step: () => hop.step(0),
+    draw(isChosen: boolean, seconds: number) {
+      near += ((isChosen ? 1 : 0) - near) * (1 - Math.exp(-seconds * 12))
+      portrait.fit()
+      const up = hop.now()
+      portrait.view.y = Math.min(0, -up)
+      const size = mix(0.94, 1, near)
+      portrait.view.scale.set(size * (1 - up * 0.002), size * (1 + up * 0.004))
+      const light = Math.round(mix(120, 255, near))
+      const blue = Math.round(mix(172, 255, near))
+      portrait.view.tint = (light << 16) | (light << 8) | blue
+      text.alpha = mix(0.72, 1, near)
+    },
+  }
+}
+
+/** Three windows, with an heir in each. The one that is chosen is lit. */
+export const createHeirsPage = (hands: Hands): Page => {
+  const surface = createSurface("heirs")
+  const stand = new Container()
+  const purse = createPurse(1764, 58, 46)
+  const hints = createHints(MIDDLE, 1050)
+  const content = new Container({
+    children: [
+      say("Who goes up to the belfry?", MIDDLE, 48, { size: 58 }),
+      purse.view,
+      stand,
+      hints.view,
+    ],
+  })
+  const view = new Container({ children: [surface.view, content] })
+  let screen: Extract<Screen, { name: "heirs" }> | null = null
+  let shown: {
+    heirs: readonly Heir[]
+    all: ReturnType<typeof createHeir>[]
+  } | null = null
+  let chosen = -1
+  let isLit = false
+  let time = 0
+  const stepsIn = createSteps()
+
+  HEIR_WINDOWS.forEach(({ x, y }, i) => {
+    const target = new Container({
+      x,
+      y,
+      eventMode: "static",
+      cursor: "pointer",
+    })
+    target.hitArea = new Rectangle(-270, -860, 540, 880)
+    target.on("pointerover", () => hands.choose(i))
+    target.on("pointertap", () => {
+      hands.choose(i)
+      hands.press("confirm")
+    })
+    content.addChildAt(target, 0)
+  })
+
+  const show = (heirs: readonly Heir[]) => {
+    if (shown?.heirs === heirs) return shown.all
+    for (const child of stand.removeChildren())
+      child.destroy({ children: true })
+    const all = heirs.map((heir, i) => {
+      const { x, y } = HEIR_WINDOWS[i]
+      const made = createHeir(heir, x, y - HEIR_STANDS)
+      stand.addChild(made.view)
+      return made
+    })
+    shown = { heirs, all }
+    return all
+  }
+
+  return {
+    view,
+    setPlate: surface.setPlate,
+    enter() {
+      isLit = false
+      chosen = -1
+      surface.glow()?.darken()
+    },
+    draw(game, { seconds, shown: part }) {
+      time += seconds
+      if (game.screen.name === "heirs") screen = game.screen
+      if (!screen) return
+      const all = show(screen.heirs)
+      const glow = surface.glow()
+      const isNew = chosen !== screen.chosen
+      if (isNew && chosen >= 0) all[screen.chosen]?.hop()
+      if (glow && (isNew || !isLit)) {
+        HEIR_WINDOWS.forEach(({ x, y }, i) => {
+          const isChosen = i === screen?.chosen
+          const from = { x, y: y - HEIR_STANDS }
+          const way = { from, speed: 1500, flash: isChosen ? 0.45 : 0 }
+          glow.turn(`sky ${i}`, isChosen ? 1 : 0.12, way)
+          glow.turn(`frame ${i}`, isChosen ? 1 : 0.15, way)
+          glow.turn(`panel ${i}`, isChosen ? 1 : 0.3)
+        })
+        glow.turn("wall", 0.3)
+        isLit = true
+      }
+      chosen = screen.chosen
+      for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
+        for (const heir of all) heir.step()
+      }
+      all.forEach((heir, i) => heir.draw(i === chosen, seconds))
+      purse.draw(game.legacy.gold, seconds)
+      hints.draw(
+        [
+          ["choose", "Look at another"],
+          ["confirm", "Send this one"],
+        ],
+        hands.device(),
+      )
+      content.alpha = part
+      const { x, y } = HEIR_WINDOWS[chosen]
+      surface.draw(seconds, part, [
+        {
+          x: x + Math.sin(time * 0.6) * 150,
+          y: y - 640 + Math.cos(time * 0.8) * 90,
+          reach: 420,
+          color: [1, 0.86, 0.62],
+          strength: 0.4,
+        },
+      ])
+    },
+  }
+}
