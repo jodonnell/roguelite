@@ -13,8 +13,8 @@ import {
   tell,
 } from "./spell"
 
-const GATHERING_STEPS = 24
-const FLARING_STEPS = 16
+export const GATHERING_STEPS = 24
+export const FLARING_STEPS = 16
 /** How far it gets with all of one's health, and with none. */
 const LEAST_REACH = 150
 const MOST_REACH = 430

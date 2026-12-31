@@ -1,19 +1,32 @@
 import type { Feller } from "./feller"
+import type { CandleName } from "./candles"
+import type { Day } from "./daily"
+import type { DeedName } from "./deeds"
+import type { Known } from "./folk/folk"
+import { handDown } from "./folk/tales"
+import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
+import { FIRST_UPGRADE } from "./firstCastle"
+import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
+import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import type { Upgrade } from "./upgrades/upgrade"
+import type { WeaponName } from "./weapons"
+import type { Left } from "./leftBehind"
 
 /** One who went before: the heir that it was, and how it did. */
-type Ancestor = Heir &
+export type Ancestor = Heir &
   Readonly<{
     gold: number
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
     /** Who or what got it, unless it has won. */
-    felledBy: Feller | null
+    felledBy?: Feller | null
+    /** What it had found and held at the end. */
+    weapon?: WeaponName | null
   }>
 
 /** What is handed down from one heir to the next. */
@@ -23,8 +36,25 @@ export type Legacy = {
   levels: Levels
   /** How many times the boss was beaten. */
   bosses: number
+  /** The panes of the great window that were found, by the kind of their secret. */
+  panes: Panes
   /** All heirs whose runs are over, the first of them first. */
   family: Ancestor[]
+  /** What it has done, in the order in which it was done. */
+  deeds: DeedName[]
+  /** The candles that burn at the gate, and the most that it has won with. */
+  lit: CandleName[]
+  brightest: number
+  /** How much of the end of the story it has seen: see `endings.ts`. */
+  endings: number
+  /** How it did in the castles of the day. */
+  days: Day[]
+  /** What those who live in the castle know of them. */
+  folk: Known
+  /** What it has to wear. */
+  gear: Wardrobe
+  /** Whether it was told what happened to the castle. */
+  hasHeard: boolean
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -32,13 +62,23 @@ export const createLegacy = (seed: number): Legacy => ({
   gold: 0,
   levels: {},
   bosses: 0,
+  panes: {},
   family: [],
+  deeds: [],
+  lit: [],
+  brightest: 0,
+  endings: 0,
+  days: [],
+  folk: {},
+  gear: createWardrobe(),
+  hasHeard: false,
 })
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-/** Whether the family has done what this upgrade waits for, if it does. */
+/** Whether the family is ready for this upgrade, and has done what it waits for. */
 export const isOpen = (legacy: Legacy, name: UpgradeName): boolean => {
+  if (!almanacFor(legacy.family.length).has("upgrade", name)) return false
   const { needs }: Upgrade = upgrades[name]
   switch (needs?.type) {
     case "lit":
@@ -92,21 +132,35 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
 }
 
 /** Hands down what an heir has gained, at the end of its run. */
-export const endRun = (
-  legacy: Legacy,
-  { heir, gold, ending, rooms, felledBy }: Run,
-) => {
+export const endRun = (legacy: Legacy, run: Run) => {
+  if (legacy.family.length === 0) {
+    run.gold = Math.max(upgrades[FIRST_UPGRADE].cost, run.gold)
+  }
+  const { heir, gold, ending, rooms, weapon, candles, panes, felledBy } = run
   const hasWon = ending === "won"
   legacy.gold += gold
-  if (hasWon) legacy.bosses += 1
+  legacy.panes = panes
+  if (hasWon) {
+    legacy.bosses += 1
+    legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
+  }
+  bringHome(legacy.gear, run)
   const seen = rooms.filter(({ isVisited }) => isVisited).length
+  legacy.folk = handDown(run)
   legacy.family.push({
     ...heir,
     gold,
     rooms: seen,
     hasWon,
     felledBy: hasWon ? null : felledBy,
+    weapon,
   })
+}
+
+/** What the one who sets out next finds at the start, of the last that went. */
+export const leftOf = ({ family }: Legacy): Left | undefined => {
+  const last = family.at(-1)
+  return last && { weapon: last.weapon ?? null, hasWon: last.hasWon }
 }
 
 /** A castle never has more color than this at the start: some is always lost. */

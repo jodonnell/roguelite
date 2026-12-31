@@ -1,7 +1,13 @@
+import { setNames } from "@/src/sim/gear"
+import { TIERS } from "@/src/sim/gear/tiers"
 import { freshSpell } from "@/src/sim/conjure"
+import { candleNames } from "@/src/sim/candles"
 import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { folk } from "@/src/sim/folk"
+import type { Known } from "@/src/sim/folk/folk"
+import { createMemory } from "@/src/sim/folk/memory"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
@@ -12,6 +18,7 @@ import { type SpellName, spells } from "@/src/sim/spells"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
+import { someOf } from "@/test/sim/gear/dress"
 import { HANDS, type HandsName } from "./hands"
 import { type Trouble, watch } from "./watch"
 
@@ -25,6 +32,17 @@ export type Tried = Readonly<{
   troubles: readonly Trouble[]
   inputs: readonly Input[]
 }>
+
+/** Somebody new lives in the castle, or one whose tale ends now, or all are at supper. */
+const knownBy = (seed: number): Known => {
+  const toTell = [undefined, 1, 0][seed % 3]
+  if (toTell === undefined) return {}
+  const all = Object.entries(folk).map(([name, { tale }]) => {
+    const chapter = tale.length - toTell
+    return [name, { ...createMemory(), met: 1, away: 1, deeds: 9, chapter }]
+  })
+  return Object.fromEntries(all)
+}
 
 /** For how long a run is stepped on after its end, as the game does. */
 const AFTER_END = 260
@@ -59,6 +77,13 @@ const furnish = (run: Run) => {
   run.unfound = unfound
 }
 
+/** Has the hero begin with whoever lives in the last room, if anybody does. */
+const visit = (run: Run) => {
+  const [guest] = run.folk.guests
+  if (!guest) return
+  enterRoom(run, guest.room, run.castle.rooms[guest.room].exits[0].door)
+}
+
 const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const keeper = { random: seedRandom(seed) }
   const heroNames = Object.keys(heroes) as HeroName[]
@@ -74,8 +99,15 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   // Most have a weapon from the start, each with every hero in turn.
   const names = [null, ...(Object.keys(weapons) as WeaponName[])]
   const weapon = names[seed % names.length]
+  // And a set, with the fourth of it still to be found by some.
+  const sets = [null, ...setNames]
+  const set = sets[seed % sets.length]
+  const worn = set ? someOf(set, 3 + (seed % 2), seed % TIERS.length) : {}
   // Each has a spell from the start as well, and may find others.
   const spell = pick(keeper, Object.keys(spells) as SpellName[])
+  // Half of the castles have candles at the gate, each more often than not.
+  const isLit = draw(keeper, 2) === 0
+  const candles = candleNames.filter(() => isLit && draw(keeper, 5) < 3)
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
 
@@ -83,19 +115,30 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   let known: Stats | null = null
   const toughen = (run: Run) => {
     if (!isSturdy || run.stats === known) return
-    run.stats.health = 5000
+    // What the folk have given it since then isn't lost with a weapon.
+    run.stats.health = known?.health ?? 5000
     run.stats.damage *= 3
     if (!known) run.hero.health = run.stats.health
     known = run.stats
   }
   const start = () => {
     known = null
-    const stats = statsOf(heir, levels)
-    const run = startRun({ random, heir, levels, stats, color: 0 })
+    const stats = statsOf(heir, levels, null, worn)
+    const run = startRun({
+      random,
+      heir,
+      levels,
+      stats,
+      color: 0,
+      candles,
+      gear: { worn, renown: seed % 4 },
+      known: knownBy(seed),
+    })
     if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
     const [{ door }] = rooms[boss].exits
     if (isAtBoss) enterRoom(run, boss, door)
+    else if (seed % 2) visit(run)
     if (weapon) arm(run, weapon)
     run.spell = freshSpell(spell)
     toughen(run)

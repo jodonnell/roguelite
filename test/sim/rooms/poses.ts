@@ -5,6 +5,7 @@ import {
   NOWHERE,
   type Piece,
 } from "@/src/sim/furniture/piece"
+import { LIFT_RISE } from "@/src/sim/furniture/bookLift"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 
@@ -14,6 +15,12 @@ const asItIs: Pose = () => {}
 
 /** How else furniture may come to rest, once somebody has played with it. */
 const POSES: Partial<Record<FurnitureName, Pose>> = {
+  fuse: (piece) => {
+    piece.state = "hangs"
+  },
+  bookLift: (piece) => {
+    piece.y -= LIFT_RISE
+  },
   bud: (piece) => {
     piece.state = "open"
   },
@@ -26,11 +33,18 @@ const POSES: Partial<Record<FurnitureName, Pose>> = {
   suds: (piece) => {
     piece.y -= 6 * CELL
   },
+  toad: (piece) => {
+    piece.state = "holds"
+    piece.turn = 1
+  },
   towerClock: (piece) => {
     piece.spin = 1
   },
   turnpole: (piece) => {
     piece.turn = Math.PI
+  },
+  weatherPair: (piece) => {
+    piece.turn = 1
   },
 }
 

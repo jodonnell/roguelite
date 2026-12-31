@@ -1,14 +1,22 @@
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
+import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import { dangler } from "./dangler"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
+import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
+import { drum } from "./drum"
+import { hatStack } from "./hatStack"
+import { dinnerGong } from "./dinnerGong"
+import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -16,6 +24,7 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { ownHouse } from "./ownHouse"
 import { pennyJam } from "./pennyJam"
 import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
@@ -26,28 +35,66 @@ import { rose } from "./rose"
 import { sand } from "./sand"
 import { stormJar } from "./stormJar"
 import { trolley } from "./trolley"
+import { saw } from "./saw"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { toyRam } from "./toyRam"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
+import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import { chime } from "./chime"
+import { foesBell } from "./foesBell"
+import { greatWindow } from "./greatWindow"
+import { keepsake } from "./keepsake"
+import { keyhole } from "./keyhole"
+import { mothShelf } from "./mothShelf"
+import { pinwheel } from "./pinwheel"
+import { politeKnight } from "./politeKnight"
+import { shyShutters } from "./shyShutters"
+import { sleepyDrum } from "./sleepyDrum"
+import { strayKey } from "./strayKey"
+import { tellingWindow } from "./tellingWindow"
+import { urn } from "./urn"
+import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
+import { bedWheel } from "./bedWheel"
+import { toad } from "./toad"
+import { cauldron } from "./cauldron"
+import { thimbles } from "./thimbles"
+import { zip } from "./zip"
+import { cannon } from "./cannon"
+import { weatherPair } from "./weatherPair"
+import { fuse } from "./fuse"
 
 const everything = () =>
   ({
     aunt,
+    bedWheel,
+    bedsheet,
     bellows,
     boards,
+    bookLift,
     bubble,
     bud,
+    cannon,
+    cauldron,
     chandelier,
     cheese,
     cork,
+    deskBell: dangler,
     diary,
+    dinnerGong,
+    doorman,
     doorstop,
     drawer,
+    fuse,
+    ham: dangler,
+    drum,
+    flatIron,
+    hatStack,
     honeyPlug,
     inkNib,
     jelly,
@@ -57,22 +104,53 @@ const everything = () =>
     moth,
     mouseTrap,
     nightLamp,
+    pan: dangler,
+    ownHouse,
     pennyJam,
+    pocketWatch: dangler,
     popUp,
     readingPile,
     rose,
     sand,
+    saw,
     spool,
     stormJar,
     stuckDrawer,
     suds,
+    supperBell: dangler,
+    thimbles,
+    toad,
     towerClock,
+    toyRam,
     trolley,
     turnpole,
     twinBells,
     visor,
+    wallMap,
     waxLid,
+    weatherPair,
+    weddingBells: dangler,
+    windChime: dangler,
     whaleTail,
+    // These are the parts of secrets: see `src/sim/secrets/`.
+    chime,
+    farDoor,
+    foesBell,
+    greatWindow,
+    keepsake,
+    keyhole,
+    litDoor,
+    mothShelf,
+    pinwheel,
+    politeKnight,
+    sealedDoor,
+    shyShutters,
+    sleepyDrum,
+    strayKey,
+    tellingWindow,
+    thinWall,
+    urn,
+    zip,
   }) satisfies Record<string, FurnitureKind>
 
 type Furniture = ReturnType<typeof everything>

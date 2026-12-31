@@ -1,4 +1,5 @@
 import type { Box } from "@/src/sim/body"
+import { smooth } from "@/src/sim/smooth"
 import {
   type FurnitureKind,
   type Ledge,
@@ -32,8 +33,6 @@ const LOOK_STEPS = 260
 /** How much higher its head is when it looks about. */
 const LIFT = 230
 
-const smooth = (part: number) => part * part * (3 - 2 * part)
-
 /** From 0, asleep, to 1, with its head up. */
 export const liftOf = ({ state, steps }: Piece): number => {
   if (state === "lifts") return smooth(Math.min(1, steps / LIFT_STEPS))
@@ -48,6 +47,15 @@ const AFTER: Readonly<Record<string, readonly [number, string]>> = {
   looks: [LOOK_STEPS, "lowers"],
   lowers: [LIFT_STEPS, ""],
 }
+
+const boxes = ({ x, y }: Piece): readonly Box[] => [
+  {
+    left: x + BELL.x - BELL_ASIDE,
+    right: x + BELL.x + BELL_ASIDE,
+    top: y - BELL.high,
+    bottom: y - BELL.low,
+  },
+]
 
 /**
  * The dog of the family, which got too big for the house. It is a hill to climb. At
@@ -67,14 +75,8 @@ export const doorstop: FurnitureKind = {
       at(HEAD, liftOf(piece) * LIFT),
     ]
   },
-  boxes: ({ x, y }): Box[] => [
-    {
-      left: x + BELL.x - BELL_ASIDE,
-      right: x + BELL.x + BELL_ASIDE,
-      top: y - BELL.high,
-      bottom: y - BELL.low,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     const { x, y } = piece
     tell(run, piece, "ring", { x: x + BELL.x, y: y - BELL.high })

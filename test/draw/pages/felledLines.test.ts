@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { lineOf } from "@/src/draw/pages/felledLines"
+import { candleNames } from "@/src/sim/candles"
+import { type TrapName, traps } from "@/src/sim/traps"
 import { champions } from "@/src/sim/champions"
 import type { Feller } from "@/src/sim/feller"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -18,6 +20,11 @@ const all: (Feller | null)[] = [
     type: "piece" as const,
     kind,
   })),
+  ...(Object.keys(traps) as TrapName[]).map((kind) => ({
+    type: "trap" as const,
+    kind,
+  })),
+  ...candleNames.map((kind) => ({ type: "candle" as const, kind })),
   { type: "spikes" },
   null,
 ]

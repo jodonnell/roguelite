@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { createCandles } from "@/src/sim/candles/candles"
 import { crown } from "@/src/sim/champions/crown"
 import { giveFind } from "@/src/sim/finds/bag"
 import type { FoeName } from "@/src/sim/foes"
@@ -6,7 +7,13 @@ import { BAR } from "@/src/sim/furniture/mouseTrap"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { pieceOf, roomWith, strikeAt } from "./furniture/roomWith"
-import { play, playUntil, runIn } from "./play"
+import { hurtFoe } from "@/src/sim/hurt"
+import { CELL } from "@/src/sim/grid"
+import { middleOf } from "@/src/sim/traps/trap"
+import { addFoe, litRun } from "./candles/lit"
+import { PLANS } from "./traps/plans"
+import { hallWith, putHero } from "./traps/stage"
+import { atBoss, play, playUntil, runIn } from "./play"
 
 const HALL = `
 ################
@@ -90,6 +97,51 @@ describe("a run that is lost knows what felled the hero", () => {
       return hasFallen(run)
     })
     expect(run.felledBy).toEqual({ type: "piece", kind: "mouseTrap" })
+  })
+
+  it("is what was pulled down on its own head", () => {
+    const run = roomWith("flatIron", { 16: "1" }, 18)
+    const { x } = pieceOf(run)
+    Object.assign(run.hero, { x, y: 17 * CELL, isGrounded: true, health: 1 })
+    strikeAt(run)
+    playUntil(run, hasFallen)
+    expect(run.felledBy).toEqual({ type: "piece", kind: "flatIron" })
+  })
+
+  it("is a trap of the castle", () => {
+    const { run, trap } = hallWith(PLANS.toaster)
+    putHero(run, middleOf(trap.box))
+    run.hero.health = 1
+    playUntil(run, hasFallen)
+    expect(run.felledBy).toEqual({ type: "trap", kind: "toaster" })
+  })
+
+  it("is what a candle has brought into the castle", () => {
+    const run = litRun("backtalker")
+    addFoe(run, "candleback", -850).stunSteps = Infinity
+    run.hero.health = 1
+    play(run, { attack: true }, 1)
+    playUntil(run, hasFallen)
+    expect(run.felledBy).toEqual({ type: "candle", kind: "backtalker" })
+  })
+
+  it("is the last word of a lord, though that is a candle from the ceiling", () => {
+    const run = atBoss("bellChamber")
+    run.candles = createCandles(["lastWord"], run.castle)
+    const [lord] = run.rooms[run.at].foes
+    run.hero.safeSteps = Infinity
+    playUntil(run, () => lord.mood === "windup")
+    lord.safeSteps = 0
+    hurtFoe(run, lord, 1e5, 1)
+    playUntil(run, ({ shots }) => shots.some(({ look }) => look === "candle"))
+    run.rooms[run.at].foes = []
+    run.shots = run.shots.filter(({ look }) => look === "candle").slice(0, 1)
+    Object.assign(run.hero, { health: 1, safeSteps: 0 })
+    playUntil(run, () => {
+      run.hero.x = run.shots[0]?.x ?? run.hero.x
+      return hasFallen(run)
+    })
+    expect(run.felledBy).toEqual({ type: "candle", kind: "lastWord" })
   })
 
   it("is only what felled it for good", () => {

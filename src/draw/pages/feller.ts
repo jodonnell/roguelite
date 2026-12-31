@@ -7,11 +7,15 @@ import {
   placeOfView,
 } from "@/src/draw/foes/edges"
 import { createFoeFigure } from "@/src/draw/foes/figure"
+import { flameOf, folk } from "@/src/draw/candles/folk"
+import { trapLooks } from "@/src/draw/traps/index"
 import { furnitureLooks } from "@/src/draw/furniture/index"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPart } from "@/src/draw/glass/part"
 import { crown } from "@/src/sim/champions/crown"
 import type { Feller } from "@/src/sim/feller"
+import { type CandleName, candleOf } from "@/src/sim/candles"
+import type { TrapName } from "@/src/sim/traps"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { createFoe } from "@/src/sim/stepFoes"
 
@@ -24,6 +28,7 @@ type Placed = Readonly<{
   turn?: number
   /** Long things are made shorter, as they would be too thin to be seen. */
   wide?: number
+  high?: number
 }>
 
 /** What is put together of the furniture. Of all else, it is the first glass. */
@@ -45,7 +50,48 @@ const PIECES: Partial<Record<FurnitureName, readonly Placed[]>> = {
     { glass: 1, x: 8, y: -42, wide: 0.36 },
     { glass: 2, x: -4, y: -84, turn: -0.12, wide: 0.34 },
   ],
+  saw: [
+    { glass: 0, wide: 0.3 },
+    { glass: 1, x: -110 },
+    { glass: 2, x: 110 },
+  ],
+  toyRam: [
+    { glass: 2, x: -44, y: -76 },
+    { glass: 0 },
+    { glass: 1 },
+    { glass: 3, x: -32, y: -14 },
+    { glass: 3, x: 24, y: -14 },
+  ],
   whaleTail: [{ glass: 1, turn: -Math.PI / 2 }],
+}
+
+/** The same of the traps. */
+const TRAPS: Partial<Record<TrapName, readonly Placed[]>> = {
+  choir: [{ glass: 2 }],
+  lens: [{ glass: 1 }, { glass: 0 }],
+  overboil: [
+    { glass: 1, x: -16 },
+    { glass: 0, x: 18, y: 6 },
+  ],
+  proofreader: [{ glass: 1 }],
+  quarterhand: [{ glass: 2 }],
+  rug: [{ glass: 3 }, { glass: 4 }],
+  snapfolio: [
+    { glass: 0, turn: -0.6, high: 2 },
+    { glass: 1, turn: 0.6, wide: -1, high: 2 },
+    { glass: 3 },
+  ],
+  toaster: [
+    { glass: 2, x: -33, y: -44 },
+    { glass: 2, x: 33, y: -64 },
+    { glass: 0 },
+  ],
+  tolledfloor: [{ glass: 2 }],
+  tomes: [
+    { glass: 2, x: -60 },
+    { glass: 1, x: -4, turn: 0.22 },
+    { glass: 0, x: 56, turn: 0.5 },
+  ],
 }
 
 /** Three spikes with pale tips. */
@@ -95,15 +141,35 @@ const pictureOfGlass = (
 ): Picture => {
   const view = new Container()
   const edges = createEdges()
-  for (const { glass, x = 0, y = 0, turn = 0, wide = 1 } of placed) {
+  for (const { glass, x = 0, y = 0, turn = 0, wide = 1, high = 1 } of placed) {
     const { view: part } = createPart(glasses[glass])
     part.position.set(x, y)
     part.rotation = turn
-    part.scale.set(wide, 1)
+    part.scale.set(wide, high)
     includeGlass(edges, glasses[glass], placeOfView(part, new Matrix()))
     view.addChild(part)
   }
   return { view, edges }
+}
+
+/** A candle that is lit, and awake. */
+const pictureOfCandle = (name: CandleName): Picture => {
+  const { body, awake, wicks } = folk[name]
+  const flame = flameOf(candleOf(name).flame)
+  return pictureOfGlass(
+    [body, awake, flame],
+    [
+      { glass: 0 },
+      { glass: 1 },
+      ...wicks.map(({ x, y, size }) => ({
+        glass: 2,
+        x,
+        y,
+        wide: size,
+        high: size,
+      })),
+    ],
+  )
 }
 
 const pictureOf = (by: Feller): Picture => {
@@ -114,6 +180,12 @@ const pictureOf = (by: Feller): Picture => {
       const { glasses } = furnitureLooks[by.kind]
       return pictureOfGlass(glasses, PIECES[by.kind] ?? [{ glass: 0 }])
     }
+    case "trap": {
+      const { glasses } = trapLooks[by.kind]
+      return pictureOfGlass(glasses, TRAPS[by.kind] ?? [{ glass: 0 }])
+    }
+    case "candle":
+      return pictureOfCandle(by.kind)
     case "spikes":
       return pictureOfGlass([hedge], [{ glass: 0 }])
   }

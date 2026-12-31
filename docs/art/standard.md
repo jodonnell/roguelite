@@ -1,0 +1,127 @@
+# The standard
+
+Two parts: how characters are drawn, and then rooms, things, pages and effects.
+
+## Characters
+
+All heroes, foes and bosses are leaded glass that an old master has painted: few panes, round forms, two lights, and fine
+brushwork burnt in. This is how to draw one more, so that it looks as if the same hand had made them all.
+
+![Seven of them, near, at the size they have in the game, and from their outline alone](standard-cast.jpg)
+
+### What the bellguard teaches
+
+He is the one that all others are measured by. Put yours beside him, and ask of it what is true of him:
+
+1. **One great calm shape says who it is.** He is a bell with feet. Fill the figure with one color: is it still known?
+2. **Two colors that belong together, and one accent.** Gold and teal, and a bit of leather. Nothing else shouts.
+3. **Eyes that glow out of the dark.** No white cartoon eyes: there is somebody in there, and you don't know who.
+4. **One material that one believes:** bronze, with a rim, a chip and a loop to hang it by. Each figure has its own: petals,
+   feathers, wax, shell, wool, flour.
+5. **Few panes, and detail in one place only.** The eye rests on the rest. Small panes are at his rim, and nowhere else.
+
+And with that a little wit: something about each of them is slightly wrong, such as a bell that is too large for him.
+
+### A character in five lines
+
+1. Write down its one great shape, two colors and an accent, and draw that shape with 1 to 3 panes, cut by `alongLines`.
+2. Give each shape `painted`: `deep` and `high` for its shadow and its light, `round` for how plump it is, `hatch` for the shadow.
+3. Brush on `strokes` that follow the form (`between`, `along`, `wash`, `line`), and put ornament in one place only.
+4. Eyes come from `lampEye`, with a look for each mood. Give the figure a `glow`, and make no part red.
+5. Look at it large and at game size, in a dark and in a lit room, and take away half of the lines. Then look again.
+
+![A hat in four steps: its shape, its panes, its light, and the brush](standard-steps.jpg)
+
+Copy `src/draw/heroes/foxglove.ts` for a hero, and `src/draw/foes/candleback.ts` for a foe. One takes three or four rounds
+of looking, and the third step is nearly all of it: a figure that isn't good without brushwork won't be good with it.
+
+### The tools
+
+They are in `src/draw/glass/`. All glass is painted by `window.ts`. A picture that
+says nothing of paint is rounded a little at its rim, so nothing is flat. What matters gets a `painted` of its own.
+
+| In `painted` | What it does                                                                                  |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `deep`       | The color of its shadow. Go to violet or blue, never to black or gray.                        |
+| `high`       | The color of its light. Go to yellow or cream, never to white, or it looks like plastic.      |
+| `round`      | How far in from the edge it curves, in units. Large for a belly, 6 to 10 for a flat plate.    |
+| `relief`     | How strongly it curves, 1 if you say nothing. 0.5 for something calm.                         |
+| `depth`      | How dark its shadow gets, from 0 to 1.                                                        |
+| `hatch`      | Fine lines in the shadow. 0.1 to 0.2 is enough. More is dirt at game size.                    |
+| `grain`      | Which way the streaks in the glass run, as an angle. Along the form.                          |
+| `strokes`    | The brush, from `brush.ts`. "ink", "shade", "light" (scratched out of the shadow) or a color. |
+
+- `line` swells and thins like a drawn line. `wash` is wide and soft. `spot` is filled. `ring` gives the points of an oval.
+- `between(from, to, count, make)` leads over from one line to another: folds, hair, veins. `along` sets things along a line:
+  scales, stitches, rivets. `turnedOver` does the same strokes for the other side.
+- `lampEye(eye, look)` in `gaze.ts` has the looks "calm", "sly", "tired", "angry", "wide", "dazed" and "shut".
+- `glow` of a hero or a foe is the light that it throws around it and on the floor. A hero may have a `lamp` in it.
+
+### What holds for all of them
+
+- **Light** falls from the upper right, and a cold light comes back from the lower left. The painter does both. Don't paint
+  a light of your own against it.
+- **Lead** is 5 to 6 around a figure, 3.5 to 4.5 around a small part, and 2 to 3 between panes. Under 2 it is gone in the game.
+- **Red is danger and nothing else.** Shots, wind-ups and eyes in an attack are red. What is always there is wine, coral or
+  rust at most. A wind-up is seen by its pose too, not by its light alone.
+- **What is seen is what is hit.** Nothing that looks solid is more than about 20 pixels outside of where it hurts or can be
+  hurt. `test/draw/reach.test.ts` checks the arms. A plume, a flame or a scarf may go further.
+- **They are the brightest things in a room.** A shell may be dark, but then its eyes and one great part glow.
+- **Faces are painted with tenderness.** Even a foe is tired or proud of something. A look changes with the mood.
+- **It is a drawing that moves.** Each part ends round where it is hung up, so that no gap opens when it turns. Paint where
+  the next part throws its shadow with a `wash`, not with a line, as it moves.
+- **All of it is our own.** Think of the thing itself, how a foxglove or a tollbooth is made, and not of another game.
+
+### Before you push it
+
+1. Every pose at game size, also hurt, tired and thrown down. Does each part still belong to the figure?
+2. In a dark room and in a lit one, beside the bellguard. Is it as calm as he is?
+3. With six of its kind at once. Can you count them?
+4. Turn it into gray in your mind: is its face still the first thing that you see?
+
+## Everything else
+
+The numbers are brightness from 0 to 255, as `npm run sheets` measures it. It writes that of each room beside its name.
+
+| What                            | How bright | Why                                                              |
+| ------------------------------- | ---------- | ---------------------------------------------------------------- |
+| Heroes, foes and folk           | 100 to 115 | With their lead. About four times what is behind them in a fight |
+| A room while there are foes     | 20 to 35   | Nobody looks for a foe. The gray gallery and the ribbons have 40 |
+| A room that is won              | 45 to 75   | Light is the reward: nearly twice as much, and often more        |
+| Eyes, blades, coins, what hurts | over 200   | Small, and only these                                            |
+
+**A room** has one great thing that nobody forgets, such as a whale, a spine or a sleeping dog, and one great light that wakes when
+it is won. All else is calm: two or three colors for the far wall that are close to each other, and large panes.
+
+- What only stands behind is darker, grayer and thinner in its lead than what one stands on.
+- Where windows are small or missing, `reward.ts` has the walls give the light. Better give the room something that `shines`.
+- Walls never have the color of what one walks on: the hive was all gold, and nobody saw where it ended.
+- No corner is empty and dark. Under the giant's table somebody lives in the wainscot now, and has a lamp on.
+
+![A fight and the same room won: the figures are the brightest, until the light is](standard-rooms.jpg)
+
+**What a color means.** Don't use one of these for anything else at full strength:
+
+| Color              | It says                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| Red                | It hurts, now or in a moment                                                               |
+| A lip of gold      | Solid ground. Small and round, gold is money                                               |
+| A slim edge of ice | One can drop through, and jump up through                                                  |
+| Mint               | A door                                                                                     |
+| Amber, small       | Somebody is in there: eyes and lamps                                                       |
+| Violet and blue    | Nothing: they are the night, the shadow of everything. A figure of these needs a pale edge |
+
+**A hero stays seen** before every background by three things at once, and one alone isn't enough: thick dark lead all around, a
+side in full light at the upper right, and a `glow` on the wall and the floor behind. The bellguard is gold, so no large wall is;
+the witch and the magpie are violet and blue, so their light is on hat, lantern, feathers and blade. Look at a new room with all
+five.
+
+**Things** that are found are one object each, seen from the side, with one color, one accent and a dark ground. Two that share a
+shape differ in color _and_ in outline. What can be struck or used is as bright as a figure, and what is only there is not.
+A shot is painted as its thrower is, and bright all through, with a core of cream.
+
+**Pages** are leaded glass too, with cream letters on dark violet and amber for what is chosen. No letter on them is smaller than
+20 on a stage of 1920, and none lies on glass without lead around it or a dark plate behind it. Only what is chosen glows.
+
+**Effects** are splinters of the same glass: few, large, with straight edges, in the colors of whatever broke. White is only
+the flash of what was hit, for a tenth of a second at most. They never hide a wind-up, and never outlast the blow by much.

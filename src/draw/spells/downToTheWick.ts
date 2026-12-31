@@ -1,4 +1,5 @@
 import { Container, Graphics } from "pixi.js"
+import { FLARING_STEPS, GATHERING_STEPS } from "@/src/sim/spells/downToTheWick"
 import { eyes } from "../foes/pieces"
 import { drawArc } from "../glass/arcs"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -7,8 +8,6 @@ import { glowing, popIn, type SpellLook } from "./look"
 
 const LIGHT = ["#fff3cf", "#ffd76a", "#ffe9a8"]
 const VIOLET = ["#a98aff", "#7c5cf0"]
-const GATHERING_STEPS = 24
-const FLARING_STEPS = 16
 
 /** Not much is left of it, and it means to make the most of that. */
 const stub = (y: number): Shape[] => [
@@ -52,6 +51,7 @@ const stub = (y: number): Shape[] => [
         [8, y - 14],
       ],
       size: 5.5,
+      isHarmless: true,
     },
     "angry",
   ),

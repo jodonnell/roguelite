@@ -16,8 +16,10 @@ import {
 } from "./foes/signs"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
+import { createGroundsView } from "./grounds"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
+import { createRopesView } from "./ropes"
 import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
@@ -66,14 +68,16 @@ const createFoeView = (foe: Foe) => {
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
       // One that is about to strike is seen before those that aren't.
-      const isDangerous = foe.mood === "windup" || foe.mood === "strike"
+      // A light that only waits to get up hurts nobody, so it isn't red.
+      const isDangerous =
+        !foe.rises && (foe.mood === "windup" || foe.mood === "strike")
       view.zIndex = isDangerous ? 1 : 0
       const { x, y } = placeOf(foe, alpha)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
       ward.rotation = time * 0.03
       ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
-      warning.visible = foe.mood === "windup" && isWarnedBy(foe)
+      warning.visible = foe.mood === "windup" && isWarnedBy(foe) && !foe.rises
       if (!warning.visible) {
         high = 0
         return
@@ -114,12 +118,22 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     preloadHalos(glowingOf(look))
   }
   const view = new Container()
+  const grounds = createGroundsView()
   const pendulums = createPendulumsView()
   const pairs = createPairsView()
   const duet = createDuetView()
   const threads = createThreadsView()
+  const ropes = createRopesView()
   const all = new Container({ sortableChildren: true })
-  view.addChild(pendulums.view, duet.view, threads.view, pairs.view, all)
+  view.addChild(
+    grounds.view,
+    pendulums.view,
+    ropes.view,
+    duet.view,
+    threads.view,
+    pairs.view,
+    all,
+  )
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
   let fallen: FoeView[] = []
@@ -174,7 +188,9 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) {
-          viewOf(foe).hit(event.direction, run.stats.repeats, isFlashing())
+          const isSmall =
+            run.stats.repeats || !!event.isMuffled || !!event.isLight
+          viewOf(foe).hit(event.direction, isSmall, isFlashing())
         }
       }
       for (const foe of [...foes, ...comingTo(run)]) {
@@ -182,7 +198,9 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       }
     },
     draw(run, alpha) {
+      grounds.draw(run, alpha)
       pendulums.draw(run, alpha)
+      ropes.draw(run, alpha)
       duet.draw(run, alpha)
       threads.draw(run)
       pairs.draw(run, alpha)

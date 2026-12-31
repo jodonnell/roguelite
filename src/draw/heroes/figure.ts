@@ -2,16 +2,18 @@ import { isWon } from "@/src/sim/room"
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
-import { type Hero, isCharged } from "@/src/sim/hero"
+import { blowStats, type Hero, isCharged } from "@/src/sim/hero"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
+import { dress, type Dress } from "../gear/dressed"
 import type { Glass } from "../glass/paintPart"
 import { createHalo } from "../glass/halo"
 import { createPart, createRibbon, type Part } from "../glass/part"
+import { createLamp, createSpill, type Glow } from "../glass/spill"
 import { createStreaks, type StreakLook } from "../glass/streaks"
-import type { HeroFigure } from "../look"
+import type { HeroFigure, Spot } from "../look"
 import { createPoser, mixPose, unwindPose } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -29,6 +31,7 @@ import {
   stiffTurnOf,
   weaponLengthOf,
 } from "./moves"
+import { type Head, isShut, oddAimOf, oddHead } from "./oddMoves"
 
 /** Where the parts of a hero are joined, with its feet at 0, 0. */
 type Anatomy = Readonly<{
@@ -85,6 +88,10 @@ export type HeroGlass = Readonly<{
   farArm?: Glass
   /** Whether the near arm is seen before the head, as it would be behind a beard. */
   isArmInFront?: boolean
+  /** Whether the far arm is seen before a weapon as broad as a door. */
+  isWeaponAtBack?: boolean
+  /** Whether it brings the weapon to its face when it is bored. */
+  isBoredInFront?: boolean
   /** Stands on the hips. */
   body: Glass
   /** Lies around the neck, over the shoulders, and ruffles in the air. */
@@ -116,10 +123,26 @@ export type HeroGlass = Readonly<{
   isCovered?: (run: Run) => boolean
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
+  /** What it is like with a weapon that it has found, if not as ever. */
+  armed?: HeroGlass
+  /** What it is like at other times, as when it has put its weapon down. */
+  other?: Readonly<{ glass: HeroGlass; isNow: (run: Run) => boolean }>
+  /** The light that it throws around it, and on the floor. */
+  glow?: Glow
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
+  /** What it has found and put on. */
+  gear?: Dress
   ownColors: readonly string[]
 }>
+
+/** A head that goes back or forth, on top of whatever else it does. */
+const nodded = (pose: HeroPose, head: Head): HeroPose => ({
+  ...pose,
+  helmX: pose.helmX + head.helmX,
+  helmY: pose.helmY + head.helmY,
+  helmTurn: pose.helmTurn + head.helmTurn,
+})
 
 /** The pose, and how wide it is while it turns round. */
 type Frame = Readonly<Record<HeroNumber | "wide", number>>
@@ -159,6 +182,17 @@ const createNothing = () => ({
 const partOf = (glass: Glass | undefined): Part =>
   glass ? createPart(glass) : createNothing()
 
+/** Something may lie so far aside of the middle of a hat, and still be its top. */
+const TOP_WIDTH = 16
+const topOf = (glass: Glass): number => {
+  const all = glass.flatMap(({ points }) => points)
+  const highs = all.filter(
+    (_, i) => i % 2 === 1 && Math.abs(all[i - 1]) < TOP_WIDTH,
+  )
+  return Math.min(0, ...highs)
+}
+/** Where a key can be put into a back. */
+const BACK = { x: -32, y: -84 }
 type WeaponState = Readonly<{
   isGone: boolean
   heat: number
@@ -166,7 +200,8 @@ type WeaponState = Readonly<{
   full: number
 }>
 
-const weaponStateOf = ({ hero, stats }: Run): WeaponState => {
+const weaponStateOf = ({ hero, stats: usual }: Run): WeaponState => {
+  const stats = blowStats(hero, usual)
   const { chargeSteps, streakMost, ladleful } = stats
   const isHeld = hero.move === "swing" && isCharged(hero, stats)
   return {
@@ -218,7 +253,30 @@ const joinParts = (glass: HeroGlass) => {
     ? createRibbon(glass.cape, capePoints)
     : createNothing()
   const limbs = [nearLeg, farLeg, nearArm, farArm]
-  const parts = [...limbs, body, collar, helm, hat, weapon, farWeapon, cape]
+  const worn = dress(glass.gear ?? {}, {
+    head: glass.hat ? hat.view : helm.view,
+    headGlass: glass.hat ?? glass.helm,
+    body: body.view,
+    bodyGlass: glass.body,
+    arm: glass.nearArm ? nearArm.view : null,
+    hand: anatomy.arm,
+    legs: [
+      ...(glass.nearLeg ? [nearLeg.view] : []),
+      ...(glass.farLeg ? [farLeg.view] : []),
+    ],
+    foot: leg,
+  })
+  const parts = [
+    ...limbs,
+    body,
+    collar,
+    helm,
+    hat,
+    weapon,
+    farWeapon,
+    cape,
+    ...worn.parts,
+  ]
 
   helm.view.addChild(
     eyes.calm.view,
@@ -229,9 +287,13 @@ const joinParts = (glass: HeroGlass) => {
     hat.view,
   )
   hat.view.position.copyFrom(anatomy.hat)
+  /** Nothing is seen of these: they are carried along, to tell where they are. */
+  const crown = new Container({ y: topOf(glass.hat ?? glass.helm ?? []) })
+  ;(glass.hat ? hat : helm).view.addChild(crown)
+  const behind = new Container({ position: BACK })
   /** The cape is behind the legs, and yet moves with the upper body. */
   const back = new Container({ children: [cape.view] })
-  const upper = new Container()
+  const upper = new Container({ children: [behind] })
   const view = new Container({
     children: [back, farLeg.view, nearLeg.view, upper],
   })
@@ -245,7 +307,9 @@ const joinParts = (glass: HeroGlass) => {
     ? [collar, helm, nearArm]
     : [nearArm, collar, helm]
   const orders = {
-    behind: [farWeapon, farArm, weapon, body, ...front],
+    behind: glass.isWeaponAtBack
+      ? [farWeapon, weapon, farArm, body, ...front]
+      : [farWeapon, farArm, weapon, body, ...front],
     before: [body, farWeapon, weapon, farArm, ...front],
     foremost: [farWeapon, farArm, body, collar, helm, weapon, nearArm],
   }
@@ -337,6 +401,8 @@ const joinParts = (glass: HeroGlass) => {
     anatomy,
     weapon: weapon.view,
     farWeapon: glass.farWeapon ? farWeapon.view : weapon.view,
+    crown,
+    back: behind,
     cover: cover.view,
     layer,
     face,
@@ -399,6 +465,7 @@ const joinParts = (glass: HeroGlass) => {
       const loose = glass.hat ? hat.view : helm.view
       if (glass.hat) loose.position.copyFrom(anatomy.hat)
       loose.y += lift
+      worn.swing(turn * 1.6)
       loose.rotation = turn + (glass.hat ? 0 : loose.rotation)
       holdStiff(weapon.view, frame, isStopped, 1)
       // It is the other way up in the other hand.
@@ -434,6 +501,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     cape,
     ...limbs,
     ...Object.values(eyes ?? {}),
+    ...Object.values(glass.gear ?? {}),
   ].filter((part) => part !== undefined)
 }
 
@@ -531,6 +599,10 @@ const LIGHT_FROM = 0.52
 const THRUST_WIDTH = 13
 const THRUST_EDGES = 5
 const FLASH_STEPS = 5
+const LAMP_LIGHT = 0.5
+/** How large the light is that a hero throws. */
+const SPILL_WIDTH = 84
+const SPILL_HEIGHT = 132
 /** What its knack does is seen for so long without flickering. */
 const PROUD_STEPS = 40
 /** It fades and comes back this fast while nothing can hurt it, and never flickers. */
@@ -544,10 +616,24 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   const streaks = createStreaks()
   /** All that is above the ground, where a weapon goes into it. */
   const above = new Graphics()
+  const spill = glass.glow
+    ? createSpill(glass.glow, SPILL_WIDTH, SPILL_HEIGHT)
+    : null
+  const lamp = glass.glow?.lamp ? createLamp(glass.glow.lamp) : null
+  if (lamp) parts.weapon.addChild(lamp)
   const view = new Container({
-    children: [streaks.view, parts.view, above],
+    children: [
+      streaks.view,
+      new Container({
+        children: [...(spill ? [spill.view] : []), parts.view],
+      }),
+      above,
+    ],
   })
   const { bladeLight, weaponLength } = glass
+  /** Nothing is seen of it either. */
+  const tip = new Container({ x: weaponLength })
+  parts.weapon.addChild(tip)
   const moves = movesOf(glass)
   const { scale, hanging } = parts.anatomy
   const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
@@ -604,6 +690,12 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       .fill("#ffffff")
   }
 
+  const spotOf = (part: Container): Spot => {
+    const { x, y } = view.toLocal({ x: 0, y: 0 }, part)
+    const over = view.toLocal({ x: 0, y: -10 }, part)
+    return { x, y, turn: Math.atan2(over.x - x, y - over.y) }
+  }
+
   /** Where the blade is, somewhere between the last two steps. */
   const bladeAt = (run: Run, alpha: number, isFar: boolean) => {
     const { hero } = run
@@ -639,6 +731,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const name = `cut ${run.hero.swings} ${cutting.cut}`
       const isNew = streakOf !== name
       if (run.hero.thrown) return
+      // The witch's staff only hits whoever she pushes. All else is thrown light.
+      const isCasting = run.stats.ownAttack === "foxglove"
+      if (isCasting && run.hero.struck.length === 0) return
       if (isNew) streaks.begin(glass.isThrust ? thrustLook : bladeLook)
       streakOf = name
       const isFar = cutting.cut % 2 === 1 && glass.farWeapon !== undefined
@@ -729,12 +824,10 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       })
     } else drag.lie()
     squash.step()
-    const aim = aimOf(
-      run,
-      { time, stride, sinceSlam, sinceLand, sinceWon, still },
-      moves,
-    )
-    const pose: HeroPose = poser(aim)
+    const aim =
+      oddAimOf(run, time) ??
+      aimOf(run, { time, stride, sinceSlam, sinceLand, sinceWon, still }, moves)
+    const pose: HeroPose = nodded(poser(aim), oddHead(run, time))
     doing = aim.key
     still = STANDING.includes(doing) ? still + 1 : 0
     const foe = watched(run)
@@ -761,11 +854,18 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       wide: sinceTurn === 0 ? TURNED_WIDTH : 1,
     }
     streaks.step()
+    spill?.step(hero.isGrounded)
     leaveLight(run)
   }
 
   return {
     view,
+    spots: () => ({
+      crown: spotOf(parts.crown),
+      back: spotOf(parts.back),
+      hand: spotOf(parts.weapon),
+      tip: spotOf(tip),
+    }),
     step(run) {
       for (const event of run.events) feel(run, event)
       if (run.step !== lastStep) move(run)
@@ -790,24 +890,39 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       showAbove(run)
       const isInFront = glass.isWeaponInFront && !glass.isCovered?.(run)
       if (hero.move === "plunge") parts.layer("before")
-      else if (doing === "slam" || isInFront) {
-        parts.layer("foremost")
-      } else parts.layer("behind")
+      else {
+        const isForemost =
+          doing === "slam" ||
+          isInFront ||
+          (doing === "bored" && glass.isBoredInFront)
+        parts.layer(isForemost ? "foremost" : "behind")
+      }
       parts.look(gaze)
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),
       )
       const mood = glass.isBlind?.(run) ? null : moodOf(run)
-      parts.face(mood, time % BLINK_EVERY < BLINK_STEPS)
+      parts.face(mood, isShut(run) || time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
       const glow = glass.weaponGlow?.much(run) ?? 0
       parts.glow(glow * (0.88 + 0.12 * Math.sin(time * 0.35)))
       parts.show(weaponStateOf(run))
-      const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
+      const isSafe =
+        hero.safeSteps > 0 &&
+        !ending &&
+        hero.move !== "hurt" &&
+        !(run.odd.bow && run.odd.bow.steps > 0)
       // It isn't safe because it was hurt, so it is seen whole.
       const isProud = sinceKnack < PROUD_STEPS && sinceHurt > PROUD_STEPS
       const isFading = isSafe && !isProud
       parts.view.alpha = isFading ? 0.7 + 0.3 * Math.cos(time * SAFE_PACE) : 1
+      spill?.draw(x, y, frame.light, alpha)
+      if (lamp) {
+        // What burns in it is alive, and never quite still.
+        const flicker = Math.sin(time * 0.13) + Math.sin(time * 0.31 + 1)
+        const isDark = glass.cover?.isShown(run)
+        lamp.alpha = isDark ? 0 : frame.light * (LAMP_LIGHT + flicker * 0.06)
+      }
       streaks.draw(isStill ? 1 : alpha)
     },
   }

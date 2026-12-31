@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest"
+import type { Box } from "@/src/sim/body"
+import { overlaps } from "@/src/sim/body"
+import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
+import { type FurnitureKind, KEEPS_QUIET } from "@/src/sim/furniture/piece"
+import { askedOf, strikeFurniture } from "@/src/sim/stepFurniture"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { ledgeOf, pieceOf, roomWith } from "./furniture/roomWith"
+import { ledgeOf, pieceOf, roomWith, strikeAt } from "./furniture/roomWith"
 import { play, playUntil } from "./play"
 
 const topOf = (run: Run) => ledgeOf(run).y
@@ -60,5 +65,108 @@ describe("furniture", () => {
     pieceOf(run).state = "lies"
     play(run, {}, 5)
     expect(pieceOf(run).state).toBe("lies")
+  })
+})
+
+const kinds = Object.entries(allFurniture()) as [FurnitureName, FurnitureKind][]
+const struckKinds = kinds.filter(([, { struck }]) => struck)
+/** What keeps a secret doesn't ask for a blow, though it feels one. */
+const askingKinds = struckKinds.filter(([, { asks }]) => asks !== KEEPS_QUIET)
+const quietKinds = struckKinds.filter(([, { asks }]) => asks === KEEPS_QUIET)
+const inRoom = (kind: FurnitureName) => roomWith(kind, { 1: "@", 14: "1" }, 17)
+const knocks = ({ events }: Run) =>
+  events.flatMap((event) => (event.type === "knock" ? [event.isHit] : []))
+
+/** A blow that ends this far to the left of what a piece asks for. */
+const strikeBeside = (run: Run, away: number, met: number[] = []) => {
+  const [part] = askedOf(pieceOf(run), run)
+  const right = part.left - away
+  const box: Box = { ...part, left: right - CELL, right }
+  run.events = []
+  return strikeFurniture(run, box, met)
+}
+
+describe("a piece that can be struck", () => {
+  it.each(askingKinds)("asks for it where a blow meets it: %s", (kind) => {
+    const run = inRoom(kind)
+    // A bubble has to come up first.
+    playUntil(run, () => askedOf(pieceOf(run), run).length > 0)
+    const boxes = allFurniture()[kind] as FurnitureKind
+    for (const part of askedOf(pieceOf(run), run)) {
+      const isMet = boxes
+        .boxes?.(pieceOf(run), run)
+        .some((box) => overlaps(box, part))
+      expect(isMet).toBe(true)
+    }
+  })
+
+  it.each<FurnitureName>([
+    "chandelier",
+    "honeyPlug",
+    "nightLamp",
+    "pennyJam",
+    "stormJar",
+    "waxLid",
+  ])("asks no more once it is used up: %s", (kind) => {
+    const run = inRoom(kind)
+    const [part] = askedOf(pieceOf(run), run)
+    // What takes many blows goes on asking until the last of them.
+    for (let i = 0; i < 9 && askedOf(pieceOf(run), run).length > 0; i += 1) {
+      strikeFurniture(run, part, [])
+      play(run, {}, 30)
+    }
+    expect(askedOf(pieceOf(run), run)).toEqual([])
+  })
+
+  it.each(askingKinds)("answers a blow at once: %s", (kind) => {
+    const run = inRoom(kind)
+    playUntil(run, () => askedOf(pieceOf(run), run).length > 0)
+    run.events = []
+    strikeAt(run)
+    expect(knocks(run)).toEqual([true])
+  })
+
+  it.each(quietKinds)("answers a blow, but asks for none: %s", (kind) => {
+    const run = inRoom(kind)
+    play(run, {}, 1)
+    expect(askedOf(pieceOf(run), run)).toEqual([])
+    run.events = []
+    strikeAt(run)
+    expect(knocks(run)).toEqual([true])
+  })
+
+  it("trembles when a blow just misses it, and does nothing else", () => {
+    const run = hall()
+    expect(strikeBeside(run, CELL / 2)).toBe(false)
+    expect(knocks(run)).toEqual([false])
+    expect(pieceOf(run).trembles).toBeGreaterThan(0)
+    expect(pieceOf(run).state).toBe("")
+    play(run, {}, 60)
+    expect(pieceOf(run).trembles).toBe(0)
+  })
+
+  it("trembles once for one blow", () => {
+    const run = hall()
+    strikeBeside(run, CELL / 2)
+    strikeBeside(run, CELL / 2)
+    expect(knocks(run)).toEqual([])
+  })
+
+  it("doesn't tremble for a blow far off, or for one that met something", () => {
+    const run = hall()
+    strikeBeside(run, 3 * CELL)
+    expect(knocks(run)).toEqual([])
+    strikeBeside(run, CELL / 2, [99])
+    expect(knocks(run)).toEqual([])
+  })
+
+  it("doesn't tremble once it is used up", () => {
+    const run = hall()
+    const [part] = askedOf(pieceOf(run), run)
+    strikeAt(run)
+    run.events = []
+    const right = part.left - CELL / 2
+    strikeFurniture(run, { ...part, left: right - CELL, right }, [])
+    expect(knocks(run)).toEqual([])
   })
 })

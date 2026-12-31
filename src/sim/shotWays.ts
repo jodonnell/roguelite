@@ -1,6 +1,9 @@
 import type { Direction } from "./body"
-import { CELL, cellAt, type Grid, isSlope, SLOPES } from "./grid"
-import { launch, type Shot } from "./shots"
+import { hitBack } from "./chick"
+import { mightOf } from "./finds/harm"
+import type { Foe } from "./foes/foe"
+import { CELL, cellAt, type Grid, isSlope, isStoneAt, SLOPES } from "./grid"
+import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
 
@@ -10,14 +13,24 @@ import type { Run } from "./state"
  */
 
 /** Burning wax that has come down lies there for so long. */
-const PUDDLE_SIZE = 44
-const PUDDLE_STEPS = 150
+const PUDDLE = { look: "puddle", size: 44, damage: 12, lasts: 150 } as const
+/** And a chip of a bell sticks in the floor. */
+const SHARD = { look: "shard", size: 46, damage: 9, lasts: 540 } as const
 /** What is left of a bounce in the next. */
 const BOUNCINESS = 0.96
 const LEAST_BOUNCE = 9.5
 /** A ball that is hit goes back so much faster, and hits so much harder. */
 const BACK_SPEED = 2.3
 const BACK_PART = 2.5
+/** Any other shot that is cut goes back like this, for those who can do that. */
+const RETURN_SPEED = 1.6
+const LEAST_RETURN = 12
+const RETURN_PART = 0.6
+const RETURN_STEPS = 60
+const HOME_SPEED = 24
+
+/** What Dame Treble sings. It can be hit back at her. */
+export const SUNG: readonly ShotLook[] = ["quaver", "squeal"]
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
@@ -38,23 +51,28 @@ const groundAt = (grid: Grid, x: number, y: number): number | null => {
   return lineIn(row - 1) ?? row * CELL
 }
 
+/** What comes down here lies on the floor from then on. */
+const lieDown = (
+  run: Run,
+  { x, y, height, thrower }: Shot,
+  what: Readonly<{
+    look: ShotLook
+    size: number
+    damage: number
+    lasts: number
+  }>,
+) => {
+  const floor = groundAt(gridOf(run), x, y - height / 2)
+  if (floor === null) return
+  launch(run, { ...what, gravity: 0, x, y: floor, vx: 0, vy: 0, thrower })
+}
+
 /** A shot has gone into something solid. */
 export const meetWall = (run: Run, shot: Shot) => {
-  if (shot.look !== "drop" || shot.vy <= 0 || shot.isFriendly) return
-  const floor = groundAt(gridOf(run), shot.x, shot.y - shot.height / 2)
-  if (floor === null) return
-  launch(run, {
-    look: "puddle",
-    size: PUDDLE_SIZE,
-    damage: 12,
-    gravity: 0,
-    x: shot.x,
-    y: floor,
-    vx: 0,
-    vy: 0,
-    lasts: PUDDLE_STEPS,
-    by: shot.by,
-  })
+  if (shot.vy <= 0 || shot.isFriendly) return
+  const { look } = shot
+  if (look === "drop") lieDown(run, shot, PUDDLE)
+  if (look === "chip") lieDown(run, shot, SHARD)
 }
 
 /** Has a shot that can bounce do so as soon as it touches the floor. */
@@ -68,14 +86,74 @@ const bounce = (run: Run, shot: Shot) => {
   run.events.push({ type: "bounced", x: shot.x, y: shot.y })
 }
 
+/** A wave that still has it in it rolls back from a wall. */
+const turnAtWall = (run: Run, shot: Shot) => {
+  const { x, y, vx, width, height } = shot
+  const front = x + (Math.sign(vx) * width) / 2
+  if (!shot.bounces || !isStoneAt(gridOf(run), front, y - height / 2)) return
+  shot.bounces -= 1
+  shot.vx = -vx
+  run.events.push({ type: "bounced", x: front, y })
+}
+
 /** What a shot does besides flying. Tells whether it is still there. */
 export const goItsWay = (run: Run, shot: Shot): boolean => {
   bounce(run, shot)
+  if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look !== "gust") return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
   if (floor !== null) shot.y = floor
   return floor !== null
+}
+
+/** So fast it goes back, and what it does there, as a part of a blow. */
+const BATTED_SPEED = 23
+const BATTED: Partial<Record<ShotLook, number>> = {
+  pillow: 1,
+  quill: 0.35,
+  quaver: 1,
+  squeal: 1,
+}
+
+/** Bats a pillow, a quill or a note back at whoever is nearest. */
+const bat = (run: Run, shot: Shot, part: number) => {
+  const wayTo = ({ x, y, height }: Foe) => {
+    const right = x - shot.x
+    const down = y - height / 2 - (shot.y - shot.height / 2)
+    return { right, down, far: Math.hypot(right, down) || 1 }
+  }
+  const up = { right: 0, down: -1, far: 1 }
+  const { right, down, far } = run.rooms[run.at].foes
+    .map(wayTo)
+    .reduce((a, b) => (a !== up && a.far < b.far ? a : b), up)
+  Object.assign(shot, {
+    isFriendly: true,
+    age: 0,
+    gravity: 0,
+    waits: 0,
+    vx: (right / far) * BATTED_SPEED,
+    vy: (down / far) * BATTED_SPEED,
+    damage: run.stats.damage * part,
+  })
+}
+
+/** A clapper flies home to its bell, whichever way it is hit. */
+const sendHome = (run: Run, shot: Shot): boolean => {
+  const { foes } = run.rooms[run.at]
+  const crab = foes.find(({ kind }) => kind === "tollcrab")
+  if (!crab) return false
+  const direction = crab.x < shot.x ? -1 : 1
+  Object.assign(shot, {
+    isFriendly: true,
+    age: 0,
+    lasts: undefined,
+    drift: 0,
+    vx: direction * HOME_SPEED,
+  })
+  const y = shot.y - shot.height / 2
+  run.events.push({ type: "sentBack", x: shot.x, y, direction })
+  return true
 }
 
 /** Sends a shot back to where it came from, if that is possible. */
@@ -84,16 +162,21 @@ export const sendBack = (
   shot: Shot,
   way: Direction = run.hero.facing,
 ): boolean => {
-  if (shot.look !== "ball") return false
-  Object.assign(shot, {
-    isFriendly: true,
-    age: 0,
-    gravity: 0,
-    bounces: 0,
-    vx: way * Math.abs(shot.vx) * BACK_SPEED,
-    vy: 0,
-    damage: run.stats.damage * BACK_PART,
-  })
+  if (shot.look === "chick") return hitBack(run, shot)
+  if (shot.look === "clapper") return sendHome(run, shot)
+  const part = BATTED[shot.look]
+  if (part) bat(run, shot, part)
+  else if (shot.look === "ball") {
+    Object.assign(shot, {
+      isFriendly: true,
+      age: 0,
+      gravity: 0,
+      bounces: 0,
+      vx: way * Math.abs(shot.vx) * BACK_SPEED,
+      vy: 0,
+      damage: run.stats.damage * BACK_PART,
+    })
+  } else return false
   run.events.push({
     type: "sentBack",
     x: shot.x,
@@ -101,4 +184,28 @@ export const sendBack = (
     direction: way,
   })
   return true
+}
+
+/** Has a shot that was cut fly back at whoever is there. */
+export const returnShot = (
+  run: Run,
+  shot: Shot,
+  way: Direction = run.hero.facing,
+) => {
+  Object.assign(shot, {
+    isFriendly: true,
+    isLight: true,
+    seeks: true,
+    age: 0,
+    gravity: 0,
+    drift: 0,
+    waits: 0,
+    bounces: 0,
+    lasts: RETURN_STEPS,
+    vx: way * Math.max(LEAST_RETURN, Math.abs(shot.vx) * RETURN_SPEED),
+    vy: 0,
+    damage: mightOf(run) * RETURN_PART,
+  })
+  const y = shot.y - shot.height / 2
+  run.events.push({ type: "sentBack", x: shot.x, y, direction: way })
 }

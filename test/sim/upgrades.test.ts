@@ -6,12 +6,23 @@ import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { FEATHERS, type Upgrade } from "@/src/sim/upgrades/upgrade"
+import { createOldFamily } from "./family"
 import { newRun, play, playUntil, runIn } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const heir: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
-const rich = () => ({ ...createLegacy(1), gold: 1_000_000 })
+/** An old family in which nobody was of a kind that an upgrade waits for. */
+const strangers = () =>
+  createOldFamily().family.map((one) => ({
+    ...one,
+    hero: "nobody" as HeroName,
+  }))
+const rich = () => ({
+  ...createOldFamily(),
+  family: strangers(),
+  gold: 1_000_000,
+})
 
 const run = newRun()
 /** A family that has done all that opens an upgrade, and nothing more. */
@@ -37,7 +48,7 @@ describe("buying an upgrade", () => {
   })
 
   it("isn't done without enough gold", () => {
-    const legacy = createLegacy(1)
+    const legacy = createOldFamily()
     legacy.gold = (costOf(legacy, "porridge") ?? 0) - 1
     const before = structuredClone(legacy)
     expect(buy(legacy, "porridge")).toBe(false)
@@ -85,9 +96,18 @@ describe("an upgrade that is closed", () => {
     }
   })
 
-  it("leaves enough open for the first heirs", () => {
-    const open = names.filter((name) => isOpen(createLegacy(1), name))
-    expect(open.length).toBeGreaterThan(5)
+  it("opens a few to the first heirs, and more to each of the next", () => {
+    const legacy = createLegacy(1)
+    const open = strangers().map((ancestor) => {
+      legacy.family.push(ancestor)
+      return names.filter((name) => isOpen(legacy, name)).length
+    })
+    expect(open[0]).toBeGreaterThan(2)
+    expect(open[0]).toBeLessThan(5)
+    expect(open[2]).toBeGreaterThan(open[1])
+    expect(open[1]).toBeGreaterThan(open[0])
+    const free = names.filter((name) => !closed.includes(name))
+    expect(open.at(-1)).toBe(free.length)
   })
 })
 
@@ -98,6 +118,15 @@ describe("the upgrades", () => {
       const there = statsOf({ ...heir, hero }, Object.fromEntries(all))
       const back = Object.fromEntries(all.toReversed())
       expect(statsOf({ ...heir, hero }, back)).toEqual(there)
+    }
+  })
+
+  it("say what each level brings, in a line of its own", () => {
+    for (const { name, levels, brings, blurb } of Object.values(upgrades)) {
+      expect(brings, name).toHaveLength(levels)
+      // There is no room for more on the page.
+      for (const line of brings) expect(line.length, line).toBeLessThan(84)
+      expect(blurb.length, blurb).toBeLessThan(76)
     }
   })
 

@@ -30,7 +30,7 @@ const FROM_FURNITURE = 2 * CELL
 const OVER_FURNITURE = 4 * CELL
 
 const canStand = (
-  { grid, props, pieces, lecterns, stands, siege }: Room,
+  { grid, props, pieces, traps, lecterns, stands, siege }: Room,
   column: number,
   row: number,
 ) => {
@@ -63,8 +63,17 @@ const canStand = (
       Math.abs(homeX - x) >= (length * CELL) / 2 + FROM_FURNITURE ||
       Math.abs(homeY - row * CELL) >= OVER_FURNITURE,
   )
+  // Nobody reads where something may strike at any time.
+  const isCalm = traps.every(
+    ({ box }) =>
+      x + READ_WITHIN <= box.left ||
+      x - READ_WITHIN >= box.right ||
+      row * CELL <= box.top ||
+      (row - CELLS_OVER) * CELL >= box.bottom,
+  )
   return (
     isSafe &&
+    isCalm &&
     isApart &&
     isClear &&
     ![...props, ...lecterns].some(
@@ -86,7 +95,7 @@ const placesIn = (room: Room): Place[] =>
   )
 
 /** Puts a spell that hasn't been found yet as near to a place as it can be. */
-const offerSpell = (run: Run, at: number, { x, y }: Place) => {
+export const offerSpell = (run: Run, at: number, { x, y }: Place) => {
   const room = run.rooms[at]
   const awayOf = (place: Place) => Math.hypot(place.x - x, place.y - y)
   const [place] = placesIn(room).sort((a, b) => awayOf(a) - awayOf(b))
@@ -100,11 +109,14 @@ const offerSpell = (run: Run, at: number, { x, y }: Place) => {
 const say = (run: Run, spell: HeldSpell["name"], deed: Deed, { x, y }: Place) =>
   run.events.push({ type: "spell", spell, deed, x, y, reach: 0 })
 
-/** What a castle has to offer from the start: at one side, down on the floor. */
-export const placeSpells = (run: Run) => {
+/**
+ * What a castle has to offer from the start: at one side, down on the floor. If they
+ * are new to the family, each treasure room has one.
+ */
+export const placeSpells = (run: Run, areNew = false) => {
   run.castle.rooms.forEach(({ template }, at) => {
     if (rooms[template].kind !== "treasure") return
-    if (draw(run, TREASURE_ODDS) === 0) return
+    if (draw(run, TREASURE_ODDS) === 0 && !areNew) return
     const { grid } = run.rooms[at]
     const x = pick(run, [0.16, 0.84]) * grid[0].length * CELL
     offerSpell(run, at, { x, y: grid.length * CELL })

@@ -1,11 +1,13 @@
 import { Container, Graphics, type Text } from "pixi.js"
-import { CELL } from "@/src/sim/grid"
 import { canOpen } from "@/src/sim/finds/offers"
 import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
+import { createCalm } from "./calm"
+import { sizeOfRoom } from "./camera"
 import { createPart, preloadGlass } from "./glass/part"
+import { alongLines } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { heroLooks } from "./heroes"
 import { weaponLooks } from "./weapons"
@@ -36,16 +38,17 @@ const GLOW = "#ffe9a8"
 const heap: Glass = [
   {
     points: [-44, 4, -30, -9, -20, -5, -9, -17, 6, -9, 18, -15, 30, -5, 44, 4],
-    colors: ["#ffb84d", "#7c5cc4", "#38b8c8", "#e0405e"],
+    colors: ["#c88a3c", "#6a4cb0", "#2a8f9c"],
     isSharp: true,
-    light: 1.15,
-    cut: (x) => Math.floor((x + 44) / 22),
+    cut: alongLines([-20, -20, -10, 6], [14, -20, 6, 6]),
+    painted: { round: 10 },
   },
 ]
 
 const lookOf = ({ weapon }: Stand, { heir: { hero } }: Run) => {
   if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: true }
-  const { weapon: glass, weaponLength: length } = heroLooks[hero]
+  const own = heroLooks[hero]
+  const { weapon: glass, weaponLength: length } = own.armed ?? own
   return { ...heroes[hero].weapon, glass, length, isUp: false }
 }
 
@@ -80,7 +83,7 @@ const createStand = (stand: Stand, run: Run) => {
     hasEdge: true,
   })
   key.y = line.y + line.height + 18
-  const wide = run.rooms[run.at].grid[0].length * CELL
+  const { width: wide } = sizeOfRoom(run.rooms[run.at].grid)
   const text = new Container<Text>({ children: [title, line, key] })
   text.position.set(
     Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, stand.x)),
@@ -107,6 +110,7 @@ type Shown = ReturnType<typeof createStand>
 export const createStandsView = (): StandsView => {
   preloadGlass([heap])
   const view = new Container()
+  const calmOf = createCalm()
   let shown: Shown[] = []
   let seen: Readonly<{ run: Run; at: number }> | null = null
 
@@ -132,15 +136,20 @@ export const createStandsView = (): StandsView => {
       if (!isShown(run)) show(run)
       const { hero, step, at } = run
       const near = standNear(run)
-      shown.forEach(({ glow, line, key, text, x }, i) => {
-        const away = Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y)
-        const isRead = away < READ_WITHIN
+      const calm = calmOf(run, alpha)
+      const aways = shown.map(({ x }, i) =>
+        Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y),
+      )
+      // Where two are near, only one is read, or their words would run together.
+      const first = aways.indexOf(Math.min(READ_WITHIN, ...aways))
+      shown.forEach(({ glow, line, key, text }, i) => {
+        const isRead = i === first
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
         line.visible = isRead
         // Up is for something else where that is nearer.
         key.visible = isRead && !canOpen(run)
         key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
-        text.alpha = isRead ? 1 : 0.8
+        text.alpha = calm * (isRead ? 1 : 0.8)
       })
     },
   }

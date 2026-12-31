@@ -3,7 +3,7 @@ import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
-import { quirks } from "@/src/sim/quirks"
+import { hasWardrobe } from "@/src/sim/gear/wardrobe"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
@@ -14,6 +14,7 @@ import { emblemOf } from "@/src/draw/upgrades"
 import { type Atlas, SHADE } from "./atlas"
 import { createHints } from "./keys"
 import { hintOf } from "./needs"
+import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
@@ -325,7 +326,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       })
       portrait.view.position.set(x, 430)
       shown.portrait = portrait
-      const quirk = quirks[heir.quirk]
+      const odd = oddnessOf(heir)
       panel.addChild(
         portrait.view,
         fitTo(
@@ -333,12 +334,28 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
           width,
         ),
         say(heroes[heir.hero].name, x, 530, { ...bare, size: 28 }),
-        say(quirk.name, x, 596, { ...bare, size: 30, color: SEA }),
-        say(quirk.blurb, x, 648, { ...bare, size: 26, wrap: width - 20 }),
+        fitTo(say(odd.name, x, 584, { ...bare, size: 30, color: SEA }), width),
+        say(odd.blurb, x, odd.isDouble ? 646 : 636, {
+          ...bare,
+          size: odd.isDouble ? 21 : 26,
+          wrap: width - 20,
+        }),
+        say(heir.tale ?? "", x, 746, {
+          ...bare,
+          size: 23,
+          color: "#d9d2ee",
+          wrap: width - 30,
+        }),
       )
       return
     }
-    const { name, blurb, levels: most, onlyFor }: Upgrade = upgrades[choice]
+    const {
+      name,
+      blurb,
+      brings,
+      levels: most,
+      onlyFor,
+    }: Upgrade = upgrades[choice]
     const isClosed = veils.get(choice)?.view.visible
     const level = legacy.levels[choice] ?? 0
     const picture = atlas.put(panel, choice, x, 324)
@@ -364,11 +381,23 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     }
     panel.addChild(
       pips,
-      say(blurb, x, 576, { ...bare, size: 29, wrap: width - 20 }),
+      say(blurb, x, onlyFor ? 580 : 566, {
+        ...bare,
+        size: 25,
+        color: "#d9d2ee",
+        wrap: width - 20,
+      }),
+      // What is to be had for the price, or was last.
+      say(brings[Math.min(level, most - 1)], x, 640, {
+        ...bare,
+        size: 27,
+        color: cost === null ? CREAM : GOLD,
+        wrap: width - 16,
+      }),
     )
     if (onlyFor) {
       const text = `Only for the ${heroes[onlyFor].name}`
-      panel.addChild(say(text, x, 654, { ...bare, size: 25, color: SEA }))
+      panel.addChild(say(text, x, 542, { ...bare, size: 21, color: SEA }))
     }
     if (cost === null) {
       panel.addChild(
@@ -454,6 +483,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ legacy }) {
       isLit = false
       levels = { ...legacy.levels }
@@ -532,8 +562,12 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       shown?.portrait?.fit()
       const [first] = heir.name.split(" ")
       setsOut.text = isGoing ? "" : `${first} is waiting`
+      // Once there is something to wear, that comes first.
+      const isDressing = hasWardrobe(legacy.gear)
+      doorName.text = isDressing ? "To the wardrobe" : "Up to the belfry"
+      const goes = isDressing ? "gets dressed" : "sets out"
       goHint.draw(
-        isGoing ? [["confirm", `${first} sets out`]] : [],
+        isGoing ? [["confirm", `${first} ${goes}`]] : [],
         hands.device(),
       )
       doorName.style.fill = isGoing ? "#fffbe8" : CREAM

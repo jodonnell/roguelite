@@ -1,8 +1,12 @@
 import { Container, Graphics } from "pixi.js"
+import { createPart } from "../glass/part"
+import type { Glass } from "../glass/paintPart"
 import { follow } from "./follow"
+import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
+import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 
 export type Box = Readonly<{
   left: number
@@ -13,7 +17,8 @@ export type Box = Readonly<{
 
 type MapView = Readonly<{
   view: Container
-  draw: (run: Run, seconds: number) => void
+  /** `pace` is how soon it follows the hero: in a second, or at once from 1 on. */
+  draw: (run: Run, seconds: number, pace?: number) => void
   /** What it covers of the stage. */
   box: () => Box
 }>
@@ -29,20 +34,59 @@ type MapOptions = Readonly<{
   }
 }>
 
+/** The hungry room, as it goes about: nothing but a mouth. */
+const maw: Glass = [
+  {
+    points: [-15, -9, 15, -9, 17, 0, 15, 10, -15, 10, -17, 0],
+    colors: ["#9a6af0", "#7a5ad0"],
+    light: 1.2,
+    outer: 4,
+    cut: (x) => (x < 0 ? 0 : 1),
+  },
+  ...[-1, 1].map((way) => ({
+    points: [-13, 8, -8.5, -1, -4, 8, 0, -1, 4, 8, 8.5, -1, 13, 8].map(
+      (at, i) => (i % 2 ? at * way : at),
+    ),
+    colors: ["#fff6dc"],
+    isSharp: true,
+    light: 1.5,
+    outer: 1.4,
+  })),
+]
+
 const CELL = { width: 38, height: 26 }
 const STEP = { x: 54, y: 41 }
 const LEAD = "#120e24"
 const PATH = "#c89a3c"
+/** The way to a room that nobody has been in. */
+const NEW_PATH = "#fff2c4"
 
-/** Where a screen of a room is on the map. */
-const placeOf = ({ rooms }: Castle, room: number, screen: Screen) => ({
-  x: (rooms[room].column + screen.column) * STEP.x,
-  y: (rooms[room].row + screen.row) * STEP.y,
+/** Where a screen of the castle goes, by its place among all of them. */
+const cornerOf = ({ column, row }: Screen) => ({
+  x: column * STEP.x,
+  y: row * STEP.y,
 })
 
-/** Where the hero is on it. */
-const placeOfHero = ({ castle, at, hero }: Run) =>
-  placeOf(castle, at, screenAt(hero.x, hero.y - hero.height / 2))
+/** The screens of a room, by their places in the castle. */
+const screensOf = ({ castle, rooms }: Run, room: number): Screen[] => {
+  const { column, row } = castle.rooms[room]
+  return rooms[room].screens.map((screen) => ({
+    column: column + screen.column,
+    row: row + screen.row,
+  }))
+}
+
+/** The screen that the hero is in. */
+const placeOfHero = ({ castle, rooms, at, hero }: Run): Screen => {
+  const seen = screenAt(hero.x, hero.y - hero.height / 2)
+  const { column, row } = castle.rooms[at]
+  // On its way through a door it is outside for a moment.
+  const isIn = rooms[at].screens.some(
+    (one) => one.column === seen.column && one.row === seen.row,
+  )
+  const screen = isIn ? seen : rooms[at].screens[0]
+  return { column: column + screen.column, row: row + screen.row }
+}
 
 /** The rooms that were seen, and those behind their doors. */
 const knownOf = ({ castle, rooms }: Run) =>
@@ -52,35 +96,98 @@ const knownOf = ({ castle, rooms }: Run) =>
       : [],
   )
 
-/** All screens of a room as one pane, each with a glint across it. */
-const drawPane = (g: Graphics, places: Screen[], colors: string[]) => {
+/** All screens of a room as one pane, with a glint across each. */
+const drawPane = (
+  g: Graphics,
+  screens: readonly Screen[],
+  colors: string[],
+) => {
   const { width, height } = CELL
+  const gap = { x: STEP.x - width, y: STEP.y - height }
   const isThere = (column: number, row: number) =>
-    places.some((place) => place.column === column && place.row === row)
-  /** Fills the gaps between them too. */
-  const lay = (more: number, round: number, color: string) => {
-    for (const { column, row } of places) {
-      const x = column * STEP.x - more
-      const y = row * STEP.y - more
-      const right = isThere(column + 1, row)
-      const below = isThere(column, row + 1)
-      const wide = width + 2 * more
-      const high = height + 2 * more
-      g.roundRect(x, y, wide + (right ? STEP.x - width : 0), high, round)
-      if (below) g.roundRect(x, y, wide, STEP.y + 2 * more, round)
-      if (right && below && isThere(column + 1, row + 1)) {
-        g.rect(x + width / 2, y + height / 2, STEP.x, STEP.y)
-      }
+    screens.some((one) => one.column === column && one.row === row)
+  for (const [more, color] of [
+    [3, LEAD],
+    [0, colors[0]],
+  ] as const) {
+    for (const screen of screens) {
+      const { x, y } = cornerOf(screen)
+      const { column, row } = screen
+      const wide = isThere(column + 1, row) ? gap.x : 0
+      const high = isThere(column, row + 1) ? gap.y : 0
+      const lay = (across: number, down: number) =>
+        g
+          .roundRect(
+            x - more,
+            y - more,
+            width + across + more * 2,
+            height + down + more * 2,
+            more ? 5 : 0.01,
+          )
+          .fill(color)
+      lay(wide, 0)
+      lay(0, high)
+      if (wide && high && isThere(column + 1, row + 1)) lay(wide, high)
     }
-    g.fill(color)
   }
-  lay(3, 5, LEAD)
-  lay(0, 0.01, colors[0])
-  for (const { column, row } of places) {
-    const x = column * STEP.x
-    const y = row * STEP.y
+  for (const screen of screens) {
+    const { x, y } = cornerOf(screen)
     g.poly([x + 6, y, x + 18, y, x + 6, y + height, x, y + height, x, y + 14])
     g.fill(colors[1])
+  }
+}
+
+/** The mark of a room with traps: teeth that are about to meet. */
+const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  for (const way of [1, -1]) {
+    const teeth = [-13, 9, -9, 1.5, -4.5, 7, 0, 1.5, 4.5, 7, 9, 1.5, 13, 9]
+    g.poly(teeth.map((at, i) => (i % 2 ? down + at * way : across + at)))
+    g.fill(LEAD)
+  }
+}
+
+/** Whether a room will shut its gates, or has. Once it is won, they stay open. */
+const isLocked = ({ siege }: Room) => !!siege && siege.state !== "won"
+
+/** The mark of such a room: a gate that has come down. */
+const drawGate = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  const bars = [-8, 0, 8]
+  for (const [more, color] of [
+    [2, LEAD],
+    [0, "#ffe9b0"],
+  ] as const) {
+    for (const high of [-7, 1]) {
+      g.rect(
+        across - 11 - more,
+        down + high - more,
+        22 + 2 * more,
+        3 + 2 * more,
+      )
+    }
+    for (const bar of bars) {
+      const [left, right] = [
+        across + bar - 1.5 - more,
+        across + bar + 1.5 + more,
+      ]
+      const top = down - 10 - more
+      g.poly([
+        left,
+        top,
+        right,
+        top,
+        right,
+        down + 6,
+        across + bar,
+        down + 10 + more,
+        left,
+        down + 6,
+      ])
+    }
+    g.fill(color)
   }
 }
 
@@ -88,46 +195,49 @@ const drawPane = (g: Graphics, places: Screen[], colors: string[]) => {
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
   g.clear()
-  for (const [color, width] of [
-    [LEAD, 14],
-    [PATH, 6],
-  ] as const) {
+  const middle = (screen: Screen) => {
+    const { x, y } = cornerOf(screen)
+    return { x: x + CELL.width / 2, y: y + CELL.height / 2 }
+  }
+  for (const isLead of [true, false]) {
     for (const room of known) {
-      for (const [i, { to: next }] of castle.rooms[room].exits.entries()) {
+      castle.rooms[room].exits.forEach(({ to: next }, i) => {
         const { side, screen } = rooms[room].doors[i]
-        if (side !== "right" && side !== "bottom") continue
-        if (!rooms[room].isVisited && !rooms[next].isVisited) continue
-        if (!known.includes(next)) continue
-        const { x, y } = placeOf(castle, room, screen)
-        const [aside, down] = wayOf(side)
-        const from = { x: x + CELL.width / 2, y: y + CELL.height / 2 }
-        g.moveTo(from.x, from.y)
-          .lineTo(from.x + aside * STEP.x, from.y + down * STEP.y)
-          .stroke({ color, width })
-      }
+        if (side !== "right" && side !== "bottom") return
+        if (!rooms[room].isVisited && !rooms[next].isVisited) return
+        if (!known.includes(next)) return
+        const [right, down] = wayOf(side)
+        const column = castle.rooms[room].column + screen.column
+        const row = castle.rooms[room].row + screen.row
+        const from = middle({ column, row })
+        const to = middle({ column: column + right, row: row + down })
+        const isNew = !rooms[room].isVisited || !rooms[next].isVisited
+        const color = isLead ? LEAD : isNew ? NEW_PATH : PATH
+        const width = (isLead ? 8 : 0) + (isNew ? 10 : 6)
+        g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color, width })
+      })
     }
   }
   for (const room of known) {
-    const { isVisited, color, screens } = rooms[room]
-    const { column, row } = castle.rooms[room]
-    const isLords = room === castle.boss
-    const colors = isLords
-      ? ["#c8324a", "#e0566a"]
-      : !isVisited
-        ? ["#383472", "#423e82"]
-        : color >= 1
-          ? ["#ffc83e", "#ffe08a"]
-          : ["#6c78b4", "#8a96cc"]
-    const places = screens.map((screen) => ({
-      column: column + screen.column,
-      row: row + screen.row,
-    }))
-    drawPane(g, places, colors)
+    const screens = screensOf(run, room)
+    const { isVisited, color } = rooms[room]
+    const isLords = room === castle.boss || room === castle.lodger
+    if (isLords) drawPane(g, screens, ["#c8324a", "#e0566a"])
+    else if (!isVisited) drawPane(g, screens, ["#383472", "#423e82"])
+    else if (color >= 1) drawPane(g, screens, ["#ffc83e", "#ffe08a"])
+    else drawPane(g, screens, ["#6c78b4", "#8a96cc"])
+    const { kind } = templates[castle.rooms[room].template]
+    if (kind === "trap" && isVisited) drawJaws(g, cornerOf(screens[0]))
+    const { x: across, y: down } = middle(screens[0])
+    if (kind === "nook") {
+      // Somebody lives there, and has something to say.
+      g.roundRect(across - 9, down - 8, 18, 12, 4).fill(LEAD)
+      g.poly([across - 5, down + 2, across + 2, down + 2, across - 6, down + 9])
+      g.fill(LEAD)
+    }
+    if (isLocked(rooms[room])) drawGate(g, cornerOf(screens[0]))
     if (!isLords) continue
     // The bell that hangs there
-    const { x, y } = placeOf(castle, room, screens[0])
-    const across = x + CELL.width / 2
-    const down = y + CELL.height / 2
     g.poly(
       [-9, 6, -6, 2, -5, -5, 0, -9, 5, -5, 6, 2, 9, 6].map(
         (at, i) => at + (i % 2 ? down : across),
@@ -145,7 +255,9 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   here.stroke({ color: "#ffffff", width: 4 })
   here.circle(CELL.width / 2, CELL.height / 2, 6)
   here.fill("#ffffff").stroke({ color: LEAD, width: 3 })
-  const view = new Container({ children: [panes, here] })
+  const arrows = createArrows(CELL, STEP, !reach)
+  const guest = createPart(maw).view
+  const view = new Container({ children: [panes, here, guest, arrows.view] })
   let drawnFor = ""
   let castle: Castle | null = null
   let corner = { x: 0, y: 0 }
@@ -153,28 +265,19 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
 
   const isNear = (run: Run, room: number) => {
     if (!reach) return true
-    const placesOf = (one: number) =>
-      run.rooms[one].screens.map(({ column, row }) => ({
-        column: column + run.castle.rooms[one].column,
-        row: row + run.castle.rooms[one].row,
-      }))
-    return placesOf(room).some((place) =>
-      placesOf(run.at).some(
-        (at) =>
-          Math.abs(place.column - at.column) <= reach.x &&
-          Math.abs(place.row - at.row) <= reach.y,
-      ),
+    const at = placeOfHero(run)
+    return screensOf(run, room).some(
+      ({ column, row }) =>
+        Math.abs(column - at.column) <= reach.x &&
+        Math.abs(row - at.row) <= reach.y,
     )
   }
 
   const show = (run: Run) => {
     const known = knownOf(run).filter((room) => isNear(run, room))
     drawRooms(panes, run, known)
-    const places = known.flatMap((room) =>
-      run.rooms[room].screens.map((screen) =>
-        placeOf(run.castle, room, screen),
-      ),
-    )
+    arrows.show(run, known)
+    const places = known.flatMap((room) => screensOf(run, room).map(cornerOf))
     const left = Math.min(...places.map(({ x }) => x))
     const top = Math.min(...places.map(({ y }) => y))
     const width = Math.max(...places.map(({ x }) => x)) + CELL.width - left
@@ -190,24 +293,40 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
     }
   }
 
+  /** It is seen as soon as it is on the part of the map that is shown. */
+  const drawGuest = (run: Run, pace: number) => {
+    const { guest: one } = run.candles
+    guest.visible = !!one && isNear(run, one.room)
+    if (!one || !guest.visible) return
+    const { x, y } = cornerOf(screensOf(run, one.room)[0])
+    const isAsleep = one.sleeps > 0
+    const bite = isAsleep ? 0.45 : 0.85 + 0.15 * Math.sin(run.step / 9)
+    guest.scale.set(1, bite)
+    guest.alpha = isAsleep ? 0.6 : 1
+    follow(guest, { x: x + CELL.width / 2, y: y + CELL.height / 2 }, pace)
+  }
+
   return {
     view,
     box: () => box,
-    draw(run, seconds) {
+    draw(run, seconds, wanted = seconds) {
       const isNew = castle !== run.castle
       castle = run.castle
       const now = [
-        reach && run.at,
+        reach && Object.values(placeOfHero(run)),
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
+        ...run.rooms.map(isLocked),
       ].join()
       if (isNew || drawnFor !== now) {
         drawnFor = now
         show(run)
       }
-      const pace = isNew ? 1 : seconds
+      const pace = isNew ? 1 : wanted
       follow(view, corner, pace)
-      follow(here, placeOfHero(run), pace)
+      follow(here, cornerOf(placeOfHero(run)), pace)
+      drawGuest(run, pace)
+      arrows.draw(run, seconds)
     },
   }
 }

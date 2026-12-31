@@ -6,9 +6,12 @@ import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import type { Run } from "./state"
+import { isPlunging } from "./hero"
 import { boxesOf } from "./stepFoes"
 import { strikeFurniture } from "./stepFurniture"
+import { hitTraps } from "./stepTraps"
 import { blowOn } from "./tricks"
+import { smash } from "./tricks/china"
 
 const PROP_FREEZE = 3
 
@@ -24,6 +27,7 @@ export const hitProp = (run: Run, prop: Prop) => {
   if (!isBroken) return
   room.props = room.props.filter((other) => other !== prop)
   spillGold(run, gold, x, y)
+  if (kind === "jar") smash(run, run.stats.jarShards, { x, y })
   if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
 }
 
@@ -31,8 +35,12 @@ type HitOptions = Readonly<{
   kind: BlowKind
   wayTo?: (foe: Foe) => Direction
   pushTo?: (foe: Foe) => number
+  /** Here it hits jars and chests as well, but no foes. */
+  propsIn?: Box
   /** What it has hit already, which is added to. */
   struck?: number[]
+  /** It neither moves a foe nor stops what it is doing. */
+  isLight?: boolean
 }>
 
 /**
@@ -47,33 +55,47 @@ export const hitIn = (
     wayTo = () => run.hero.facing,
     struck = run.hero.struck,
     pushTo,
+    propsIn = box,
     kind,
+    isLight,
   }: HitOptions,
 ): boolean => {
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
+  const isNew = (id: number) => !struck.includes(id)
   const isMet = (id: number, boxes: readonly Box[]) =>
-    !struck.includes(id) && boxes.some((other) => overlaps(box, other))
+    isNew(id) && boxes.some((other) => overlaps(box, other))
   const inWay = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
   // A blow goes through what nothing can hurt now, and is over for it: a plunge
   // doesn't bounce there, and a throw doesn't hurt it a little later.
   const foesMet = inWay.filter(({ safeSteps }) => safeSteps === 0)
   for (const { id, safeSteps } of inWay) if (safeSteps > 0) struck.push(id)
-  const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
+  const propsMet = props.filter((prop) => {
+    const place = boxOfProp(prop)
+    return (
+      isMet(prop.id, [place]) || (isNew(prop.id) && overlaps(propsIn, place))
+    )
+  })
   for (const foe of foesMet) {
     struck.push(foe.id)
     const way = wayTo(foe)
     const damage = blowOn(run, foe, damageTo(foe), way)
-    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe) })
+    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe), isLight })
   }
   for (const prop of propsMet) {
     struck.push(prop.id)
     hitProp(run, prop)
   }
+  const hasStruck = strikeFurniture(run, box, struck)
+  const isPlunge = isPlunging(hero)
+  const isFelt = hitTraps(run, box, {
+    direction: hero.facing,
+    isPlunge,
+    struck,
+  })
   if (foesMet.length > 0) {
     hero.streak = Math.min(stats.streakMost, hero.streak + 1)
     hero.streakLeft = stats.streakSteps
   }
-  const hasStruck = strikeFurniture(run, box, struck)
-  return foesMet.length + propsMet.length > 0 || hasStruck
+  return foesMet.length + propsMet.length > 0 || hasStruck || isFelt
 }

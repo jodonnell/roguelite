@@ -13,6 +13,7 @@ export const sendFireflies = (
   count: number,
   damage: number,
   { x, y }: Readonly<{ x: number; y: number }>,
+  helpings = run.stats.helpings,
 ) => {
   for (let i = 0; i < count; i += 1) {
     launch(run, {
@@ -27,7 +28,7 @@ export const sendFireflies = (
       vy: (i - (count - 1) / 2) * FIREFLY_SPREAD,
       lasts: FIREFLY_STEPS,
       seeks: true,
-      helpings: run.stats.helpings,
+      helpings,
     })
   }
 }

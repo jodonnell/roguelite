@@ -7,6 +7,9 @@ import type { Shows, Tools } from "./show"
 const LILAC = ["#c9a2ff", "#efe0ff", "#a47cf0"]
 const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 
+/** What flies off furniture: pale, as its glint is. */
+const KNOCKED = ["#fff6dc", "#d8ecf6", "#e8d8b0"]
+
 /** A door shuts when the hero can be seen again. */
 const SHUT_AFTER = 22
 
@@ -79,10 +82,24 @@ export const rooms = {
     }
     shakeBy(4)
   },
+  knock(event, { glow, glint, burst }) {
+    // It says that it was this, before it does what it does.
+    if (!event.isHit) return
+    glow(event, 70, KNOCKED[0], 6)
+    glint(event, 0.9, KNOCKED[0])
+    burst(event, {
+      count: 4,
+      colors: KNOCKED,
+      vy: -3,
+      speed: 5,
+      size: 15,
+      life: 20,
+    })
+  },
   furniture(event, { ring, dust, shakeBy }) {
     // Dust, wherever something moves. What else there is to see is its own.
     dust(event, { count: 8, speed: 5 })
-    if (event.what === "crash" || event.what === "breaks") {
+    if (["crash", "breaks", "booms"].includes(event.what)) {
       ring(event, 190, GOLD)
       dust(event, { count: 14, speed: 12 })
       shakeBy(18)

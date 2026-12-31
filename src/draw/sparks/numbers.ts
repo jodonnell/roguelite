@@ -1,7 +1,9 @@
 import type { Particle, PointData } from "pixi.js"
 import type { Box } from "@/src/sim/body"
 import { mix } from "../between"
+import type { Corner } from "../hud/clear"
 import { createPieces } from "./pieces"
+import { signsOver } from "../signs"
 import { boxAround, findPlace } from "./place"
 import { LETTER_HEIGHT, type LetterPart, type Piece, sparkSheet } from "./sheet"
 
@@ -47,7 +49,7 @@ type Numbers = Readonly<{
   gold: (gold: number, at: PointData) => void
   say: (words: string, at: PointData, say: Say) => void
   /** `seen` is the corner of the part of the room that is seen. */
-  step: (seen: PointData) => void
+  step: (seen: Corner) => void
   draw: (alpha: number) => void
   clear: () => void
 }>
@@ -151,7 +153,7 @@ export const createNumbers = (
   const sheet = sparkSheet(font)
   const pieces = createPieces(sheet.petal)
   let tags: Tag[] = []
-  let seen: PointData = { x: 0, y: 0 }
+  let seen: Corner = { x: 0, y: 0, scale: 1 }
 
   const partOf = (
     piece: Piece,
@@ -230,7 +232,12 @@ export const createNumbers = (
       holds: 24,
       ...tag,
       size,
-      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)], seen),
+      to: findPlace(
+        tag.to,
+        box,
+        [...busy, ...signsOver(seen), ...boxesOf(tags)],
+        seen,
+      ),
       width,
       parts,
     })

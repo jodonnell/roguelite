@@ -6,6 +6,8 @@ import { CELL, cellAt } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import type { Siege } from "@/src/sim/siege"
 import type { Run } from "@/src/sim/state"
+import { createTraps } from "@/src/sim/stepTraps"
+import type { TrapPlan } from "@/src/sim/traps/trap"
 import { newRun, play, playUntil, runIn } from "@/test/sim/play"
 import { deedsOf, EMPTY, HALL } from "./spells/cast"
 
@@ -162,6 +164,24 @@ describe("a room that is won", () => {
     for (const away of all) expect(away).toBeGreaterThan(2 * CELL)
   })
 
+  it("leaves it out of the reach of traps, or leaves none", () => {
+    const all = SEEDS.flatMap((seed) => {
+      const traps: Run["rooms"][number]["traps"] = []
+      const { found } = won(seed, (run) => {
+        const column = Math.floor(run.hero.x / CELL)
+        const row = run.hero.y / CELL - 4
+        const plan = { kind: "snapfolio", column, row, columns: 4, rows: 4 }
+        traps.push(...createTraps([plan as TrapPlan], []))
+        run.rooms[run.at].traps = traps
+      })
+      return found.map((place) => ({ place, box: traps[0].box }))
+    })
+    expect(all.length).toBeGreaterThan(0)
+    for (const { place, box } of all) {
+      expect(place.x > box.left && place.x < box.right).toBe(false)
+    }
+  })
+
   /** Gates that are shut, with nobody left to come. */
   const siegeIn = (run: Run, more: Partial<Siege> = {}): Siege => ({
     state: "shut",
@@ -216,7 +236,9 @@ describe("a room that is won", () => {
     }))
     room.lecterns = lecterns
     const [home] = runIn(HALL).rooms[run.at].foes
-    room.siege = siegeIn(run, { homes: [home] })
+    // Only a room with a gate has a hoard. This one is out of the way.
+    const gates = [{ left: 0, right: CELL, top: 0, bottom: CELL }]
+    room.siege = siegeIn(run, { homes: [home], gates })
     playUntil(run, () => room.siege?.state === "won")
     const hoard = room.props.find(({ kind }) => kind === "hoard")
     expect(hoard).toBeDefined()

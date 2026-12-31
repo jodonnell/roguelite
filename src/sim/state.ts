@@ -1,10 +1,14 @@
+import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
+import type { RunDeeds } from "./deeds/stepDeeds"
 import type { GameEvent } from "./events"
 import type { Feller } from "./feller"
 import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
+import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
-import type { Cell } from "./grid"
+import type { Gear } from "./gear/bag"
+import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
@@ -12,13 +16,17 @@ import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
+import type { Odd } from "./quirks/odd"
 import type { Door, Screen } from "./rooms/template"
+import type { Secrets } from "./secrets/secret"
+import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
 import type { Shot } from "./shots"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
+import type { Trap } from "./traps/trap"
 import type { Levels } from "./upgrades"
 import type { WeaponName } from "./weapons"
 
@@ -26,6 +34,8 @@ import type { WeaponName } from "./weapons"
 export type Room = {
   /** It changes only where leaves go and come back. */
   grid: Cell[][]
+  /** How it was before a hidden part of it came open, as it isn't painted anew. */
+  painted: Readonly<{ grid: Grid; doors: readonly Door[] }> | null
   /** Those of its screens that are there. */
   screens: readonly Screen[]
   /** The doors that lead somewhere, as the exits of the room in the castle. */
@@ -43,14 +53,19 @@ export type Room = {
   fallen: { x: number; y: number }[]
   /** How much gold there is in all that falls or breaks here: 1 is the least. */
   riches: number
+  /** How bold its foes are, from 0 to 1: see `climb.ts`. */
+  boldness: number
   foes: Foe[]
   props: Prop[]
   /** What there is to play with. */
   pieces: Piece[]
   loot: Loot[]
+  traps: Trap[]
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
+  /** The cells that have spikes, until those fold away. */
+  spikes: readonly Readonly<{ column: number; row: number }>[]
   stands: Stand[]
 }
 
@@ -63,9 +78,15 @@ export type Run = {
   heir: Heir
   /** What was bought before it, which goes for every weapon. */
   levels: Levels
+  /** How many heirs went before, see `almanac.ts`. */
+  gone: number
   stats: Stats
   help: Help
   castle: Castle
+  /** What the candles at its gate do. */
+  candles: Candles
+  /** What is done in it, and what was done before it. */
+  deeds: RunDeeds
   /** One for each room of the castle. */
   rooms: Room[]
   /** The number of the room that the hero is in. */
@@ -77,9 +98,13 @@ export type Run = {
   lure: Readonly<{ x: number; y: number }> | null
   /** What it has found and holds now, or null for what it set out with. */
   weapon: WeaponName | null
+  /** The first of the family has to find the map. All others have it. */
+  hasMap: boolean
   /** Those that this castle has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]
+  /** What the quirks of its heir are up to. */
+  odd: Odd
   /** The spell that it has found, if it has. */
   spell: HeldSpell | null
   /** Those that this castle has not offered yet. */
@@ -90,6 +115,13 @@ export type Run = {
   pairRest: number
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
+  /** What is hidden in this castle, and the panes of the great window by now. */
+  secrets: Secrets
+  panes: Panes
+  /** Whom one can talk to in it, and what they know of the family. */
+  folk: Company
+  /** What it wears, and all that lies about to be worn. */
+  gear: Gear
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

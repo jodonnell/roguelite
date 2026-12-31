@@ -1,7 +1,9 @@
 import { champions } from "@/src/sim/champions"
 import type { Feller } from "@/src/sim/feller"
 import { type FoeName, foes } from "@/src/sim/foes"
+import type { CandleName } from "@/src/sim/candles"
 import type { FurnitureName } from "@/src/sim/furniture"
+import { type TrapName, traps } from "@/src/sim/traps"
 
 /*
  * How the storybook says who or what felled an heir, with # for that one's name.
@@ -9,18 +11,29 @@ import type { FurnitureName } from "@/src/sim/furniture"
  */
 
 const BY_FOE: Partial<Record<FoeName, string>> = {
+  battledore: "A Battledore served, and # didn't return.",
   biter: "# was bitten by a Biter, and never got to the end of the book.",
   buttress: "A Buttress leaned on #, as buttresses do.",
   candleback: "A Candleback put out #'s light, and kept its own.",
+  cousin: "Cousin Grabbeth has #'s gold now, and tells it differently.",
+  crumbailiff: "# stood on a Crumbailiff's mat, and hadn't wiped any feet.",
+  dandelord: "A Dandelord asked # about its hair. There was a wrong answer.",
   dingle: "A Dingle rang, and it was for #.",
+  eavesdropper: "An Eavesdropper heard # coming, and told everybody.",
   eiderdowager: "The Eiderdowager put # to bed, far too early.",
+  fortywink: "# woke a Fortywink. Let sleeping potatoes lie.",
+  gavelkind: "A Gavelkind found # guilty. There was no appeal.",
   huffkin: "Huffkin huffed, and # was puffed right out of the castle.",
   leaflet: "# fell to a paper cut. The Leaflet is very sorry.",
+  lonesole: "A Lonesole tried # on for size, from above.",
   moonbob: "A Moonbob swung by. # should have swung away.",
   omnibus: "An Omnibus came down on #, all volumes at once.",
   overdue: "An Overdue came to collect, and # was the fine.",
+  pewter: "A Pewter wanted to sit down, and # was in its place.",
   puddlewick: "A Puddlewick dripped on #, who was not waxproof.",
+  slipsmith: "# slipped up. The Slipsmith had seen to that.",
   sloshpot: "A Sloshpot was spilled all over #. It won't wash out.",
+  tapewyrm: "A Tapewyrm measured #, who came up a little short.",
   tollcrab: "The Tollcrab asked for its toll. It was #.",
   treble: "Dame Treble hit a high note. She also hit #.",
 }
@@ -41,10 +54,33 @@ const BY_CHAMPION: Partial<Record<FoeName, string>> = {
 const BY_PIECE: Partial<Record<FurnitureName, string>> = {
   chandelier: "A chandelier came down to meet #.",
   cheese: "# was run over by a cheese. The family won't speak of it.",
+  flatIron: "An iron came down, and # was very well pressed.",
   inkNib: "One drop of ink, and # was a blot on the family.",
   mouseTrap: "# went for the cheese.",
+  ownHouse: "The Tollcrab swung its house at #, and didn't miss.",
   readingPile: "# always meant to get through that pile of books.",
+  saw: "# sawed right through it, and stood right under it.",
+  toyRam: "# was run down by a toy. It is quite wound up about it.",
   whaleTail: "# was hit by a whale, long after the whale.",
+}
+
+const BY_TRAP: Partial<Record<TrapName, string>> = {
+  choir: "The choir had forgotten its song, and blamed #.",
+  lens: "# had a place in the sun, for a moment.",
+  overboil: "The pot boiled over, and # was in the soup.",
+  proofreader: "The Proofreader found a mistake. It was #.",
+  quarterhand: "# was out of time, by a quarter of an hour.",
+  rug: "# was swept under the rug, and is not to be mentioned.",
+  snapfolio: "# got lost in a book. The book snapped.",
+  toaster: "# was toast.",
+  tolledfloor: "There had been a floor a moment ago, as # will tell you.",
+  tomes: "History came down on #, one volume after the other.",
+}
+
+const BY_CANDLE: Partial<Record<CandleName, string>> = {
+  backtalker: "# struck well. The Backtalker said the same.",
+  hungryRoom: "# was a light supper for the Hungry Room.",
+  lastWord: "# had as good as won. The Last Word thought otherwise.",
 }
 
 const templateOf = (by: Feller | null): string => {
@@ -58,6 +94,10 @@ const templateOf = (by: Feller | null): string => {
     }
     case "piece":
       return BY_PIECE[by.kind] ?? "# was felled by the furniture."
+    case "trap":
+      return BY_TRAP[by.kind] ?? `# was caught by the ${traps[by.kind].name}.`
+    case "candle":
+      return BY_CANDLE[by.kind] ?? "# had lit one candle too many."
     case "spikes":
       return "A hedge of spikes got #. It hadn't even moved."
     case undefined:
@@ -67,4 +107,4 @@ const templateOf = (by: Feller | null): string => {
 
 /** One line about how an heir with this name met its end. */
 export const lineOf = (by: Feller | null, name: string): string =>
-  templateOf(by).replace("#", name.split(" ")[0])
+  templateOf(by).replaceAll("#", name.split(" ")[0])

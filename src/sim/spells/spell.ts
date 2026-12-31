@@ -8,7 +8,7 @@ import {
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import type { Stats } from "@/src/sim/stats"
+import { type Stats, usualDamage } from "@/src/sim/stats"
 import { boxesOf } from "@/src/sim/stepFoes"
 import type { SpellName } from "./index"
 
@@ -56,6 +56,8 @@ export type Spell = Readonly<{
   name: string
   /** What it does, in one short line. */
   blurb: string
+  /** When to cast it, for one that does nothing at any other time. */
+  when?: string
   /** For how many steps one has to hit foes for it, so to speak: see `effortOf`. */
   cost: number
   /** It can be cast while the hero still reels from a hurt, or uses its knack. */
@@ -89,7 +91,7 @@ const PLAIN_SWING = 19
  * So all that makes blows better is good for spells as well.
  */
 const mightOf = (stats: Stats) =>
-  (stats.damage * stats.cuts * PLAIN_SWING) / effortSteps(stats)
+  (usualDamage(stats) * stats.cuts * PLAIN_SWING) / effortSteps(stats)
 
 type Conjuring = Pick<Conjured, "spell" | "look" | "x" | "y"> &
   Partial<Conjured> &

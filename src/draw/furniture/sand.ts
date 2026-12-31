@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container, Graphics } from "pixi.js"
 import {
   LOWER_DOWN,
@@ -23,7 +24,7 @@ const heap = (wide: number, high: number, seed: number): Glass => [
     points: box(-wide / 2, -high, wide, high),
     colors: SAND,
     isSharp: true,
-    light: 0.6,
+    light: 0.36,
     outer: 5,
     inner: 2.6,
     cut: shards(74, seed),
@@ -44,7 +45,7 @@ const cork: Glass = [
     cut: (x, y) => (y < 6 ? 0 : 1) + (x < 0 ? 0 : 2),
   },
   ...[-13, 13].flatMap((x) => [
-    { points: oval(x, -10, 9), colors: ["#fff4d8"], light: 1.1, outer: 3.4 },
+    { points: oval(x, -10, 9), colors: [EYE_LIGHT], light: 1.4, outer: 3.4 },
     { points: oval(x, -9, 3.5), colors: ["#24163a"], light: 0.3, outer: 1 },
   ]),
   { points: oval(0, 14, 7, 5), colors: ["#5a2a2a"], light: 0.4, outer: 3 },
@@ -78,6 +79,7 @@ export const sand: FurnitureLook = {
     return {
       view,
       front,
+      trembling: [plug, neck],
       step() {
         if (piece.state === "") return
         flight.x += flight.vx

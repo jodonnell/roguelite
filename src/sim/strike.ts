@@ -1,18 +1,30 @@
 import { type Box, boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
-import { bounce, type Hero, isCharged, isPlunging, swingPhase } from "./hero"
+import {
+  attackOf,
+  blowStats,
+  bounce,
+  dashOf,
+  type Hero,
+  isCharged,
+  isPlunging,
+  swingPhase,
+} from "./hero"
 import { hitIn } from "./hits"
 import { fillLadle, serveSoup } from "./soup"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
 import { throwWeapon } from "./thrown"
+import { middleOf, show } from "./tricks/around"
+import { heave } from "./tricks/heels"
+import { countHop, hopping } from "./tricks/hops"
 
 /** A swing also gets what is close behind the hand. */
 const SWING_BEHIND = 20
-/** And in the air or on a slope, what is a little under the feet. */
-const SWING_UNDER = 30
+/** Jars and chests as near as this are hit too, as a swing carries the hero ahead. */
+const SWING_AROUND = 24
 /** What goes up hits what is this near to the line it goes along. */
 const HIGH_ASIDE = 46
 /** A plunge hits what is this near to the feet. */
@@ -27,7 +39,8 @@ const TOLL_AT = 0.75
 const AIR_LIFT = 3
 
 /** Where the weapon hits now, if it does. */
-export const swingBox = (hero: Hero, stats: Stats): Box | null => {
+export const swingBox = (hero: Hero, usual: Stats): Box | null => {
+  const stats = blowStats(hero, usual)
   if (stats.isThrown || swingPhase(hero, stats) !== "active") return null
   if (hero.isHigh) {
     const middle = hero.y - hero.height / 2
@@ -39,13 +52,14 @@ export const swingBox = (hero: Hero, stats: Stats): Box | null => {
     }
   }
   const front = hero.x + hero.facing * stats.reach
-  const behind = isCharged(hero, stats) ? stats.reach : SWING_BEHIND
+  const isAround = stats.allRound || isCharged(hero, stats)
+  const behind = isAround ? stats.reach : SWING_BEHIND
   const back = hero.x - hero.facing * behind
   return {
     left: Math.min(front, back),
     right: Math.max(front, back),
     top: hero.y - hero.height - stats.over,
-    bottom: hero.y + (hero.isGrounded && !hero.tilt ? 0 : SWING_UNDER),
+    bottom: hero.y + (hero.isGrounded && !hero.tilt ? 0 : stats.under),
   }
 }
 
@@ -64,14 +78,17 @@ export const plungeBox = (hero: Hero): Box => {
 }
 
 const plunge = (run: Run) => {
-  const { hero, stats, events } = run
+  const { hero, events } = run
+  const stats = blowStats(hero, run.stats)
   const { left, right } = boxOf(hero)
   const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  const damageTo = () => stats.damage * stats.plunge * angerOf(run)
+  const damageTo = () =>
+    stats.damage * stats.plunge * angerOf(run) * hopping(run)
   if (hitIn(run, under, damageTo, { kind: "plunge" }) || isOnSpikes) {
     bounce(hero, stats, events)
+    countHop(run)
     for (const foe of run.rooms[run.at].foes) {
       if (hero.struck.includes(foe.id)) foe.bounces += 1
     }
@@ -87,7 +104,7 @@ export const awayFrom =
 /** Hits what stands near where a plunge has landed. */
 const slam = (run: Run) => {
   const { x, y } = run.hero
-  const { slamReach, damage, plunge: part } = run.stats
+  const { slamReach, damage, plunge: part } = blowStats(run.hero, run.stats)
   const around: Box = {
     left: x - slamReach,
     right: x + slamReach,
@@ -98,10 +115,12 @@ const slam = (run: Run) => {
     kind: "slam",
     wayTo: awayFrom(run.hero),
   })
+  heave(run)
 }
 
 /** Whether a swing meets a foe with the tip of the weapon. */
-const isAtTip = ({ hero, stats }: Run, foe: Foe): boolean => {
+const isAtTip = ({ hero, stats: usual }: Run, foe: Foe): boolean => {
+  const stats = blowStats(hero, usual)
   const gap = hero.isHigh
     ? hero.y - hero.height / 2 - foe.y
     : Math.abs(foe.x - hero.x) - foe.width / 2
@@ -110,40 +129,58 @@ const isAtTip = ({ hero, stats }: Run, foe: Foe): boolean => {
 
 /** What a swing takes at its best, by all that went before it. */
 export const powerOf = (run: Run): number => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
   const held = hero.charge / Math.max(1, stats.chargeSteps)
   return stats.damage * angerOf(run) * (1 + (stats.chargeDamage - 1) * held)
 }
 
 /** What it takes from a foe, by where it meets it. */
 const swingDamage = (run: Run, foe: Foe): number =>
-  powerOf(run) * (isAtTip(run, foe) ? 1 : run.stats.nearDamage)
+  powerOf(run) *
+  (isAtTip(run, foe) ? 1 : blowStats(run.hero, run.stats).nearDamage)
 
 /** Hits whatever the hero's weapon is on. */
 export const strike = (run: Run) => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
+  if (hero.move === "dash") dashOf(stats)?.strike?.(run)
   if (isPlunging(hero)) plunge(run)
   if (hero.hasSlammed && stats.slamReach > 0) slam(run)
   const isFirstCut = hero.move === "swing" && hero.moveSteps === stats.windup
   if (isFirstCut) {
     if (stats.isThrown) throwWeapon(run)
+    else if (stats.allRound && !hero.isHigh) {
+      show(run, "nimbleWrists", "round", middleOf(hero), stats.reach)
+    }
     serveSoup(run)
+    attackOf(stats)?.strike?.(run)
     if (isCharged(hero, stats)) {
       // Where the ball comes down.
       const x = hero.x + hero.facing * stats.reach * TOLL_AT
       run.events.push({ type: "toll", x, y: hero.y })
     }
   }
-  const box = swingBox(hero, stats)
+  const { stretch } = run.finds
+  const box = swingBox(hero, { ...stats, reach: stats.reach * stretch })
   if (box) cutShots(run, box)
   if (!box) return
   const damageTo = (foe: Foe) => swingDamage(run, foe)
-  const wayTo = isCharged(hero, stats) ? awayFrom(hero) : undefined
+  const isAround = stats.allRound || isCharged(hero, stats)
+  const wayTo = isAround ? awayFrom(hero) : undefined
   const pushTo = (foe: Foe) => {
     if (isAtTip(run, foe)) hero.isQuick = true
     return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
   }
-  if (!hitIn(run, box, damageTo, { kind: "swing", wayTo, pushTo })) return
+  // Whoever stands in a chest means to hit it, whichever part of it is behind.
+  const body = boxOf(hero)
+  const propsIn = {
+    ...body,
+    left: body.left - SWING_AROUND,
+    right: body.right + SWING_AROUND,
+  }
+  const how = { kind: "swing", wayTo, pushTo, propsIn } as const
+  if (!hitIn(run, box, damageTo, how)) return
   fillLadle(run, 1)
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)

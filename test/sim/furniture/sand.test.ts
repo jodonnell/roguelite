@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { RISE, RUN_STEPS, UPPER_HIGH } from "@/src/sim/furniture/sand"
-import { play } from "../play"
+import { crown } from "@/src/sim/champions/crown"
+import { CELL } from "@/src/sim/grid"
+import { eggTimer } from "@/src/sim/rooms/eggTimer"
+import { createFoe } from "@/src/sim/stepFoes"
+import { isInWall } from "@/test/tester/watch"
+import { play, playUntil, runIn } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
 const timer = () => roomWith("sand", { 8: "1", 15: "o" }, 18)
@@ -47,5 +52,43 @@ describe("the sand", () => {
     play(run, {}, RUN_STEPS + 10)
     expect(jar.y).toBeCloseTo(ledgeOf(run, 1).y)
     expect(pieceOf(run).state).toBe("done")
+  })
+
+  it.each([6, 26])("lifts no champion at its edge into the stone", (column) => {
+    const { picture, furniture } = eggTimer
+    const run = runIn(picture, { furniture })
+    const room = run.rooms[run.at]
+    const lord = crown(createFoe("sloshpot", 100, column * CELL, 16 * CELL))
+    lord.stunSteps = Infinity
+    room.foes = [lord]
+    strikeAt(run)
+    let isStuck = false
+    play(run, {}, RUN_STEPS + 10, () => {
+      isStuck ||= isInWall(lord, room.grid)
+      return isStuck
+    })
+    expect(isStuck).toBe(false)
+    expect(lord.y).toBeCloseTo(ledgeOf(run, 1).y)
+  })
+
+  it.each([6, 26])("lifts no hero at its edge into the stone", (column) => {
+    const { picture, furniture } = eggTimer
+    const run = runIn(picture, { furniture })
+    const { grid } = run.rooms[run.at]
+    run.rooms[run.at].foes = []
+    strikeAt(run)
+    const floor = { x: column * CELL, y: ledgeOf(run, 1).y }
+    Object.assign(run.hero, floor, { vx: 0, vy: 0, isGrounded: true })
+    let isStuck = false
+    let { x } = run.hero
+    playUntil(run, () => {
+      // Nor does it jump aside.
+      expect(Math.abs(run.hero.x - x)).toBeLessThan(CELL / 6)
+      ;({ x } = run.hero)
+      isStuck ||= isInWall(run.hero, grid)
+      return isStuck || pieceOf(run).state === "done"
+    })
+    expect(isStuck).toBe(false)
+    expect(run.hero.y).toBeCloseTo(ledgeOf(run, 1).y)
   })
 })

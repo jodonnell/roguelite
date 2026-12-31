@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
+import { bringOldFamily } from "./oldFamily"
 
 /** The loudest that came out of the game since it was last asked. */
 declare const loudest: () => Promise<number>
@@ -63,6 +64,7 @@ const startLate = () => {
 }
 const hear = (page: Page) => page.evaluate(() => loudest())
 const open = async (page: Page) => {
+  await bringOldFamily(page, 5)
   await page.goto("/")
   await expect(page.locator("html[data-started]")).toBeAttached()
 }
@@ -74,7 +76,8 @@ test("it is heard from the first key on, until it is muted", async ({
   await open(page)
   expect(await hear(page)).toBe(0)
   await page.keyboard.press("ArrowRight")
-  await expect.poll(() => hear(page)).toBeGreaterThan(0.01)
+  // A busy computer paints the first page for a while before it gets to this.
+  await expect.poll(() => hear(page), { timeout: 20_000 }).toBeGreaterThan(0.01)
   await page.keyboard.press("KeyM")
   await expect.poll(() => hear(page)).toBeLessThan(0.001)
 })

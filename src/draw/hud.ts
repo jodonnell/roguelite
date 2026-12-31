@@ -4,10 +4,13 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
+import { createDeedsNote } from "./hud/deeds"
+import { createCandleRow } from "./hud/candles"
 import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
+import { createPouch, createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
@@ -15,6 +18,8 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 type Hud = Readonly<{
   view: Container
+  /** Has painted what every run begins with. */
+  prepare: () => void
   /** `seen` is the corner of the part of the room that is seen. */
   step: (run: Run, seen: Corner) => void
   draw: (game: Game, seconds: number, seen: Corner) => void
@@ -42,12 +47,7 @@ const LEAD = "#120e24"
 /** The found spell is under the gold. */
 const SIGN_Y = TOP + 156
 const MAP_SCALE = 0.72
-const COACH_BOX = {
-  left: STAGE_WIDTH / 2 - 300,
-  right: STAGE_WIDTH / 2 + 300,
-  top: 0,
-  bottom: 76,
-}
+const MAP_SWELLS_SECONDS = 1.6
 const LORD_BOX = {
   left: (STAGE_WIDTH - BOSS.width * BOSS.most) / 2,
   right: (STAGE_WIDTH + BOSS.width * BOSS.most) / 2,
@@ -117,6 +117,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const own = new Container()
   // How it stands with the hero is still to be read in a fight.
   const clearOwn = createClearing(own, 0.45)
+  /** What is kept of the honey lies over the panes, and is lost first. */
+  const honey = new Graphics({ x: LEFT, y: TOP })
   const amount = say("", LEFT + 14, TOP + 16, { size: 25, color: "#ffffff" })
   amount.anchor.set(0, 0.5)
   const coin = new Graphics({ x: LEFT + 14, y: TOP + 70 })
@@ -125,6 +127,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
   const sign = createSpellSign()
+  const pouch = createPouch()
+  const worn = createSetsRow()
+  worn.view.position.set(LEFT + 474, TOP + 66)
   sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
   const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
   const shell = [
@@ -142,6 +147,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     }),
   })
   const clearMap = createClearing(map.view, 0.2)
+  const mapShown = new Container({ children: [map.view] })
   const coach = createCoach()
   const coaching = new Container({ children: [coach.view] })
   const clearCoach = createClearing(coaching, 0.2)
@@ -158,7 +164,23 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     alpha: 0,
   })
 
-  own.addChild(bar.view, amount, coin, gold, firefly, egg, gauge, sign.view)
+  const deeds = createDeedsNote()
+  const candles = createCandleRow()
+  candles.view.position.set(LEFT + 8, TOP + 142)
+  own.addChild(
+    bar.view,
+    honey,
+    amount,
+    coin,
+    gold,
+    firefly,
+    egg,
+    gauge,
+    sign.view,
+    candles.view,
+    pouch.view,
+    worn.view,
+  )
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
@@ -167,12 +189,26 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   let lords: FoeName[] = []
   let jump = 0
   let time = 0
+  /** For how long the hero has had the map, if it was found in this run. */
+  let mapSeconds = Infinity
 
   const begin = (run: Run) => {
     drawnFor = run
     gold.text = String(run.gold)
     lord.alpha = 0
     lords = []
+    mapSeconds = Infinity
+  }
+
+  /** The map swells for a moment when it has just been found. */
+  const drawFoundMap = ({ hasMap }: Run, seconds: number) => {
+    mapSeconds = hasMap ? mapSeconds + seconds : 0
+    mapShown.visible = hasMap
+    const part = Math.min(1, mapSeconds / MAP_SWELLS_SECONDS)
+    const swell = Math.sin(part * Math.PI)
+    mapShown.pivot.x = STAGE_WIDTH
+    mapShown.position.set(STAGE_WIDTH - swell * 120, swell * 60)
+    mapShown.scale.set(1 + swell * 1.1)
   }
 
   /** Whoever has an egg left sees it beside the health. */
@@ -180,6 +216,21 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     egg.visible = hero.eggs > 0
     const after = stats.fireflies > 0 ? 116 : 62
     egg.x = LEFT + panesOf(stats.health) * HEALTH.width + after
+  }
+
+  const drawHoney = ({ hero, stats }: Run) => {
+    honey.clear()
+    if (hero.honey <= 0) return
+    const most = panesOf(stats.health) * HEALTH.width
+    const wide = Math.min(most, (hero.honey / stats.health) * most)
+    const high = HEALTH.height * 0.42
+    honey.rect(0, 0, wide, high)
+    // It drips.
+    for (let x = 6; x < wide; x += 15) {
+      honey.circle(x, high, 5 + Math.sin(x + time * 1.5) * 2)
+    }
+    honey.fill("#ffb01e")
+    honey.rect(3, 3, Math.max(0, wide - 6), 3).fill("#fff0b0")
   }
 
   const drawFirefly = ({ hero, stats }: Run) => {
@@ -215,12 +266,24 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   }
 
   return {
+    prepare: bar.prepare,
     view: new Container({
-      children: [danger, own, map.view, found.view, lordly, coaching],
+      children: [
+        danger,
+        own,
+        mapShown,
+        found.view,
+        lordly,
+        coaching,
+        deeds.view,
+      ],
     }),
     step(run, seen) {
       coach.step(run)
       found.step(run, seen)
+      deeds.step(run)
+      pouch.step(run)
+      worn.step(run)
     },
     draw(game, seconds, seen) {
       const { screen } = game
@@ -248,18 +311,24 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       jump = Math.max(0, jump - seconds * 5)
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
+      drawHoney(run)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
+      candles.draw(run)
+      deeds.draw(seconds)
       map.draw(run, seconds)
+      drawFoundMap(run, seconds)
       found.draw(run, seconds, seen)
+      pouch.draw()
+      worn.draw()
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
-      clearCoach(run, COACH_BOX, seconds, seen)
+      clearCoach(run, coach.box(), seconds, seen)
       // The name of a champion is there.
       coaching.visible = !run.rooms[run.at].foes.some(({ reign }) => reign)
       clearLord(run, LORD_BOX, seconds, seen)
-      coach.draw(game, hands.device(), seconds)
+      coach.draw(game, hands.device(), seconds, seen)
 
       const here = lordsOf(run)
       const way = here.length > 0 ? 2.5 : -2.5

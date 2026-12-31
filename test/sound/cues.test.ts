@@ -12,6 +12,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
+import { createOldFamily } from "@/test/sim/family"
 import { enterBoss } from "@/test/sim/play"
 
 let game: Game
@@ -22,6 +23,8 @@ beforeEach(() => {
     storage: { getItem: () => null, setItem: () => {} },
     seed: 5,
   })
+  // The first heir of a family sees less of the pages.
+  game.legacy.family.push(...createOldFamily().family)
   // Past the title
   game.step({ ...NO_BUTTONS, confirm: true })
   game.step(NO_BUTTONS)
@@ -47,6 +50,7 @@ const typesOf = (cues: readonly Cue[]) => cues.map(({ type }) => type)
 const toRun = (): Run => {
   press("confirm")
   press("confirm")
+  if (game.screen.name === "gate") press("confirm")
   if (game.screen.name !== "run") throw new Error("There is no run")
   return game.screen.run
 }
@@ -67,9 +71,18 @@ describe("what is heard of a run", () => {
   it("hears a jump once, and the landing", () => {
     toRun()
     play(60)
-    const cues = typesOf(play(90, { jump: true }))
+    // A small one, as there may be a door over it.
+    const cues = typesOf([...play(3, { jump: true }), ...play(87)])
     expect(cues.filter((type) => type === "jump")).toHaveLength(1)
     expect(cues).toContain("land")
+  })
+
+  it("hears a knock when the hero can't go down through a floor", () => {
+    toRun()
+    play(60)
+    expect(typesOf(play(2, { jump: true }))).not.toContain("noWayDown")
+    play(120)
+    expect(typesOf(play(2, { jump: true, down: true }))).toContain("noWayDown")
   })
 
   it("hears nothing again while the run is paused", () => {
@@ -144,6 +157,8 @@ describe("what is heard of a run", () => {
       run.ending = "fallen"
       play(600)
       press("confirm")
+      // To fall that soon is something for the chronicle.
+      if (game.screen.name === "chronicle") press("confirm")
     }
   })
 
@@ -268,7 +283,7 @@ describe("what is heard of a run", () => {
 
     it("is hushed when another attack comes in between", () => {
       const { run, foe } = withMood("tollcrab", "windup")
-      foe.attack = "shrug"
+      foe.attack = "toll"
       const cues = typesOf(listen(game))
       expect(cues).toContain("foeWindup")
       expect(cues.indexOf("hush")).toBe(0)
@@ -442,9 +457,11 @@ describe("the light that runs through the castle after a win", () => {
     const [lord] = run.rooms[boss].foes
     Object.assign(lord, { mood: "rest", safeSteps: 0 })
     hurtFoe(run, lord, 10_000, 1)
+    // No light comes to a room behind a room that nobody has found.
     const dark = run.rooms.filter(
-      ({ isVisited, fallen, lostFoes }) =>
-        !isVisited || fallen.length < lostFoes,
+      ({ isVisited, fallen, lostFoes }, room) =>
+        rooms[room].exits.length > 0 &&
+        (!isVisited || fallen.length < lostFoes),
     )
     const heard = Array.from({ length: 1000 }).flatMap(() =>
       game.screen.name === "run" ? play(1) : [],

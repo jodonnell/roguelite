@@ -1,15 +1,12 @@
-import {
-  castleSeed,
-  type Piece,
-  planOf,
-  piecesAround,
-} from "@/src/draw/glass/castle"
+import { castleSeed, moodOf, planOf } from "@/src/draw/glass/castle"
 import { keyOf } from "@/src/draw/glass/painters"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
 import { createLegacy } from "@/src/sim/legacy"
-import { SCREEN_WIDTH } from "@/src/sim/grid"
 import { enterRoom } from "@/src/sim/doors"
+import { CELL } from "@/src/sim/grid"
 import { startRun } from "@/src/sim/run"
+import { openWay } from "@/src/sim/secrets/open"
+import { castleWith } from "../../sim/secrets/hide"
 
 vi.mock("@/src/draw/glass/worker?worker&inline", () => ({ default: class {} }))
 
@@ -18,32 +15,36 @@ const createRun = (random: number) => {
   return startRun({ random, heir, stats: statsOf(heir, {}), color: 0 })
 }
 
-test("a room is painted ahead just as it is when the hero is in it", () => {
-  const run = createRun(5)
+test.each([
+  ["a plain castle", null],
+  ["one with a door that forgot where it leads", "sealedDoor"],
+  ["one with a room behind a room", "roomBehind"],
+] as const)("a room is painted ahead just as it is later, in %s", (_, kind) => {
+  const { run } = kind ? castleWith(kind) : { run: createRun(5) }
   const seed = castleSeed(run)
-  const keysOf = (room: number) =>
-    run.rooms[room].screens.map((screen) =>
-      keyOf(planOf(run, seed, { room, screen })),
-    )
-  const ahead = run.rooms.map((_, room) => keysOf(room))
+  const keyAt = (room: number) => keyOf(planOf(run, seed, room))
+  const ahead = run.rooms.map((_, room) => keyAt(room))
+  // A room behind a wall has no door before the wall gives way.
+  for (const laid of run.secrets.laid) openWay(run, laid)
   run.castle.rooms.forEach(({ exits }, room) => {
     enterRoom(run, room, exits[0].door)
-    expect(keysOf(room)).toEqual(ahead[room])
+    expect(keyAt(room)).toEqual(ahead[room])
   })
 })
 
-test("what is beside a screen, or behind its doors, has another window", () => {
-  const run = createRun(8)
-  const windowOf = (piece: Piece) => planOf(run, castleSeed(run), piece).window
-  const [here, ...behind] = piecesAround(run, 1)
-  expect(behind.length).toBeGreaterThan(0)
-  for (const piece of behind) expect(windowOf(piece)).not.toBe(windowOf(here))
+test("what is behind the doors of a room has another window", () => {
+  for (let seed = 1; seed <= 20; seed += 1) {
+    const run = createRun(seed)
+    const windowOf = (room: number) => planOf(run, castleSeed(run), room).window
+    run.castle.rooms.forEach(({ exits }, room) => {
+      for (const { to } of exits) expect(windowOf(to)).not.toBe(windowOf(room))
+    })
+  }
 })
 
 test("a cell that comes and goes doesn't change what is painted", () => {
   const run = createRun(5)
-  const [here] = piecesAround(run, 0)
-  const keyNow = () => keyOf(planOf(run, castleSeed(run), here))
+  const keyNow = () => keyOf(planOf(run, castleSeed(run), run.at))
   const before = keyNow()
   const { grid } = run.rooms[run.at]
   const leaf = "leaf" as (typeof grid)[number][number]
@@ -54,16 +55,43 @@ test("a cell that comes and goes doesn't change what is painted", () => {
   expect(keyNow()).toBe(before)
 })
 
-test("the screens of a large room are painted from the nearest to the farthest", () => {
-  const run = createRun(8)
-  const screens = [0, 1, 2].map((column) => ({ column, row: 0 }))
-  run.rooms[run.at] = { ...run.rooms[run.at], screens, doors: [] }
-  run.castle.rooms[run.at].exits.length = 0
-  Object.assign(run.hero, { x: 1.5 * SCREEN_WIDTH, y: run.hero.height })
-  const columnsOf = (far: number) =>
-    piecesAround(run, far).map(({ screen }) => screen.column)
-  expect(columnsOf(0)).toEqual([1])
-  expect(columnsOf(1)).toEqual([1, 0, 2])
-  run.hero.x = 0.5 * SCREEN_WIDTH
-  expect(columnsOf(2)).toEqual([0, 1, 2])
+test("gates that come down aren't painted into the stone", () => {
+  const run = createRun(5)
+  const paintedNow = () =>
+    planOf(run, castleSeed(run), run.at).grid.map((cells) => [...cells])
+  const plan = planOf(run, castleSeed(run), run.at)
+  const before = paintedNow()
+  const room = run.rooms[run.at]
+  const [{ box }] = room.doors
+  const [column, row] = [box.left / CELL, box.top / CELL]
+  const was = room.grid[row][column]
+  room.siege = {
+    state: "shut",
+    gates: [box],
+    doors: [box],
+    count: 2,
+    waves: [],
+    hasLord: false,
+    homes: [],
+    coming: [],
+    steps: 0,
+    bars: [{ column, row, was }],
+  }
+  room.grid[row][column] = "solid"
+  expect(was).not.toBe("solid")
+  expect(paintedNow()).toEqual(before)
+  expect(plan.grid).toEqual(before)
+})
+
+test("a run goes through several moods, and the boss has its own", () => {
+  for (let random = 1; random < 40; random += 1) {
+    const run = createRun(random)
+    const moodAt = (room: number) => moodOf(run, castleSeed(run), room)
+    const { boss } = run.castle
+    const others = run.rooms.flatMap((_, room) =>
+      room === boss ? [] : [moodAt(room)],
+    )
+    expect(new Set(others).size).toBeGreaterThan(2)
+    expect(others).not.toContain(moodAt(boss))
+  }
 })

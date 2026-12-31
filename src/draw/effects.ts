@@ -1,4 +1,4 @@
-import type { Container, PointData } from "pixi.js"
+import type { Container } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
@@ -17,6 +17,7 @@ import { showEvent } from "./effects/index"
 import { createPops } from "./effects/pops"
 import type { Finale, Tools } from "./effects/show"
 import type { Flashes } from "./flashes"
+import type { Corner } from "./hud/clear"
 import { heroLooks } from "./heroes"
 import { createNumbers } from "./sparks/numbers"
 import { createSparks, type Sparks } from "./sparks/sparks"
@@ -38,7 +39,7 @@ type Effects = Readonly<{
   /** What knacks throw up is among it. */
   sparks: Sparks
   /** `seen` is the corner of the part of the room that is seen. */
-  step: (run: Run, seen: PointData) => void
+  step: (run: Run, seen: Corner) => void
   draw: (alpha: number) => void
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
@@ -60,7 +61,7 @@ export const createEffects = (
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
   const numbers = createNumbers(FONT, () => comfort.words)
-  let corner: PointData = { x: 0, y: 0 }
+  let corner: Corner = { x: 0, y: 0, scale: 1 }
   const { say } = numbers
   const pops = createPops()
   sparks.front.addChild(pops.view, numbers.view)
@@ -121,7 +122,9 @@ export const createEffects = (
   const trail = (run: Run) => {
     const { hero, heir } = run
     const isFalling = isPlunging(hero)
-    if (hero.move !== "dash" && !isFalling) return
+    // Under water it leaves a wake instead.
+    const isDashing = hero.move === "dash" && heir.hero !== "angler"
+    if (!isDashing && !isFalling) return
     const colors = [...bladeLightOf(run), heroLooks[heir.hero].ownColors[0]]
     const { x, y, height, width } = hero
     for (let i = 0; i < 2; i += 1) {

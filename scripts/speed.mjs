@@ -1,0 +1,356 @@
+/*
+ * Measures how fast the game is, in a browser that a bot plays it in.
+ *
+ *   npm run speed            all of it but the hour, in about three minutes
+ *   npm run speed load       size, and the time until it is seen and can be played
+ *   npm run speed frames     the slowest frames of each kind, and what they do
+ *   npm run speed hour       memory while bots play for an hour, sped up
+ *
+ * `--slow=4` makes the processor four times slower, `--size=1920x1080` sets the
+ * window, and `--seen` shows it, with the real graphics card. Without one, only
+ * the script of each frame says something, not the time between frames.
+ */
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+import { gzipSync } from "node:zlib"
+import { chromium } from "@playwright/test"
+import { build, preview, runnerImport } from "vite"
+
+const root = fileURLToPath(new URL("..", import.meta.url))
+const words = process.argv.slice(2)
+const option = (name, usual) =>
+  words.find((word) => word.startsWith(`--${name}=`))?.split("=")[1] ?? usual
+const parts = ["load", "frames", "hour"]
+const wanted = parts.filter((part) => words.includes(part))
+const isWanted = (part) =>
+  wanted.length > 0 ? wanted.includes(part) : part !== "hour"
+const slow = Number(option("slow", 1))
+const [width, height] = option("size", "640x360").split("x").map(Number)
+const isSeen = words.includes("--seen")
+
+const cache = `${root}node_modules/.cache/speed`
+rmSync(cache, { recursive: true, force: true })
+await build({
+  root,
+  logLevel: "error",
+  build: { outDir: `${cache}/game`, emptyOutDir: true },
+})
+await build({
+  root,
+  logLevel: "error",
+  build: {
+    outDir: `${cache}/bot`,
+    lib: {
+      entry: "test/bot/player.ts",
+      formats: ["iife"],
+      name: "player",
+      fileName: () => "player.js",
+    },
+  },
+})
+const server = await preview({
+  root,
+  logLevel: "error",
+  build: { outDir: `${cache}/game` },
+  preview: { host: "127.0.0.1", port: 0 },
+})
+const url = server.resolvedUrls.local[0]
+
+/** A new family begins in a castle that teaches, where little happens. */
+const { module: families } = await runnerImport(`${root}test/sim/family.ts`, {
+  root,
+  resolve: { alias: { "@": root } },
+})
+const oldFamily = JSON.stringify(families.createOldFamily(5))
+
+/** In the cloud, one is installed that isn't the one Playwright looks for. */
+const installed = "/opt/pw-browsers/chromium"
+const browser = await chromium.launch({
+  headless: !isSeen,
+  executablePath:
+    !existsSync(chromium.executablePath()) && existsSync(installed)
+      ? installed
+      : undefined,
+  args: [
+    "--js-flags=--expose-gc",
+    "--enable-precise-memory-info",
+    ...(isSeen ? [] : ["--enable-unsafe-swiftshader"]),
+    ...(isWanted("hour") ? ["--disable-frame-rate-limit"] : []),
+  ],
+})
+
+const open = async (context) => {
+  const page = await context.newPage()
+  page.on("pageerror", (error) => console.log(`Error: ${error.message}`))
+  const client = await context.newCDPSession(page)
+  if (slow > 1) {
+    await client.send("Emulation.setCPUThrottlingRate", { rate: slow })
+  }
+  await page.addInitScript({ path: `${root}scripts/speed/probe.js` })
+  await page.addInitScript((saved) => {
+    if (!localStorage.getItem("legacy")) localStorage.setItem("legacy", saved)
+  }, oldFamily)
+  return { page, client }
+}
+const start = async (context, query = "?debug&seed=5") => {
+  const opened = await open(context)
+  await opened.page.goto(url + query)
+  await opened.page.waitForSelector("html[data-started]", {
+    state: "attached",
+  })
+  return opened
+}
+const newContext = () => browser.newContext({ viewport: { width, height } })
+
+const print = (title, rows) => {
+  console.log(`\n### ${title}\n`)
+  const heads = Object.keys(rows[0])
+  const lines = [heads, ...rows.map((row) => heads.map((h) => String(row[h])))]
+  const wide = heads.map((_, i) => Math.max(...lines.map((l) => l[i].length)))
+  const line = (cells) =>
+    `| ${cells.map((cell, i) => cell.padEnd(wide[i])).join(" | ")} |`
+  const [first, ...rest] = lines
+  console.log(line(first))
+  console.log(line(wide.map((many) => "-".repeat(many))))
+  for (const one of rest) console.log(line(one))
+}
+const mega = (bytes) => (bytes / 1e6).toFixed(1)
+const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1]
+
+/** How long after the start of loading each of the game's marks was set. */
+const marksOf = (page) =>
+  page.evaluate(() =>
+    Object.fromEntries(
+      performance
+        .getEntriesByType("mark")
+        .map(({ name, startTime }) => [name, startTime]),
+    ),
+  )
+/** Presses on until the first run is shown, as whoever is in a hurry. */
+const hurry = async (page) => {
+  await page.waitForFunction(
+    () => {
+      const { screen } = globalThis.game
+      const press = (type) =>
+        dispatchEvent(new KeyboardEvent(type, { code: "Enter" }))
+      if (screen.name === "run") {
+        press("keyup")
+        return true
+      }
+      // Held for some frames, as a finger does
+      globalThis.count = (globalThis.count ?? 0) + 1
+      globalThis.isDown = globalThis.count % 12 < 6
+      press(globalThis.isDown ? "keydown" : "keyup")
+      return false
+    },
+    null,
+    { polling: "raf" },
+  )
+}
+
+if (isWanted("load")) {
+  const files = readdirSync(`${cache}/game`, { recursive: true })
+    .map(String)
+    .filter((name) => /\.\w+$/.test(name))
+  const sizes = files.map((name) => {
+    const bytes = readFileSync(`${cache}/game/${name}`)
+    return { name, raw: bytes.length, packed: gzipSync(bytes).length }
+  })
+  const loads = []
+  for (let i = 0; i < 5; i += 1) {
+    const context = await newContext()
+    const loaded = []
+    // The first visit, then the second, when some is known already
+    for (const visit of ["first", "second"]) {
+      const { page } = await open(context)
+      page.on("response", (response) => {
+        const name = response.url().split("/").at(-1)
+        const file = sizes.find((one) =>
+          one.name.endsWith(name || "index.html"),
+        )
+        if (file) loaded.push(file)
+      })
+      await page.goto(`${url}?debug&seed=5`)
+      await page.waitForFunction(
+        () => performance.getEntriesByName("title painted").length > 0,
+        null,
+        { timeout: 60_000 },
+      )
+      await page.waitForTimeout(visit === "first" ? 12_000 : 0)
+      const marks = await marksOf(page)
+      await page.close()
+
+      const { page: hurried } = await open(context)
+      await hurried.goto(`${url}?debug&seed=5`)
+      await hurried.waitForSelector("html[data-started]", { state: "attached" })
+      await hurry(hurried)
+      await hurried.waitForFunction(
+        () => performance.getEntriesByName("room painted").length > 0,
+        null,
+        { timeout: 60_000 },
+      )
+      const { "room painted": played } = await marksOf(hurried)
+      await hurried.close()
+      const all = visit === "first" ? new Set(loaded) : null
+      loads.push({ visit, ...marks, played, all })
+    }
+    await context.close()
+  }
+  const { all } = loads[0]
+  const sum = (list, key) => list.reduce((s, one) => s + one[key], 0)
+  print("Size, in kB", [
+    {
+      what: "loaded at the start",
+      files: all.size,
+      raw: Math.round(sum([...all], "raw") / 1000),
+      packed: Math.round(sum([...all], "packed") / 1000),
+    },
+    {
+      what: "all that is built",
+      files: sizes.length,
+      raw: Math.round(sum(sizes, "raw") / 1000),
+      packed: Math.round(sum(sizes, "packed") / 1000),
+    },
+  ])
+  const ms = (visit, key) =>
+    Math.round(
+      middle(loads.filter((one) => one.visit === visit).map((one) => one[key])),
+    )
+  print(
+    "Milliseconds, in the middle of 5",
+    ["first", "second"].map((visit) => ({
+      visit,
+      "a page is seen": ms(visit, "first frame"),
+      "title in glass": ms(visit, "title painted"),
+      "first room, if hurried": ms(visit, "played"),
+    })),
+  )
+}
+
+const botScript = () => readFileSync(`${cache}/bot/player.js`, "utf8")
+
+if (isWanted("frames")) {
+  const context = await newContext()
+  const { page } = await start(context)
+  await page.evaluate(() => {
+    let at = null
+    let name = ""
+    let since = 0
+    // What a frame belongs to: all just after a change is by itself.
+    probe.label = () => {
+      const { screen } = game
+      const here = screen.name === "run" ? screen.run.at : null
+      since += 1
+      if (screen.name !== name) {
+        since = 0
+        name = screen.name
+        at = here
+      } else if (here !== at) {
+        since = 0
+        at = here
+        return "door"
+      }
+      if (since < 20) {
+        if (screen.name !== "run") return "page turns"
+        return screen.run.step < 60 ? "a run begins" : "door"
+      }
+      if (screen.name !== "run") return "page"
+      return screen.run.rooms[at].foes.length > 0 ? "fight" : "still room"
+    }
+  })
+  await page.waitForTimeout(1000)
+  await page.addScriptTag({ content: botScript() })
+  await page.waitForTimeout(Number(option("seconds", 90)) * 1000)
+  const { frames, most } = await page.evaluate(() => ({
+    frames: probe.frames,
+    most: probe.mostTextureBytes,
+  }))
+  const labels = ["", "page", "page turns", "a run begins", "door", "fight"]
+  print(
+    `The script of frames${slow > 1 ? `, ${slow} times slower` : ""}, in ms`,
+    [...labels, "still room"].flatMap((label) => {
+      const all = frames.filter((one) => one.label === label)
+      if (all.length === 0) return []
+      const times = all.map(({ ms }) => ms).sort((a, b) => a - b)
+      const at = (part) => times[Math.floor((times.length - 1) * part)]
+      const mostOf = (key) => Math.max(...all.map((one) => one[key]))
+      return {
+        kind: label || "loading",
+        frames: all.length,
+        middle: at(0.5).toFixed(1),
+        "1 in 100": at(0.99).toFixed(1),
+        slowest: at(1).toFixed(1),
+        "over 8 ms": all.filter(({ ms }) => ms > 8).length,
+        draws: middle(all.map(({ draws }) => draws)),
+        "most draws": mostOf("draws"),
+        "most MB sent": mega(mostOf("sent")),
+      }
+    }),
+  )
+  console.log(`\nMost on the graphics card: ${mega(most)} MB`)
+  await context.close()
+}
+
+if (isWanted("hour")) {
+  const context = await newContext()
+  const { page, client } = await start(context)
+  await page.evaluate(() => {
+    // Every frame lasts five steps, the most that the game does at once.
+    let now = performance.now()
+    const real = requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (callback) =>
+      real(() => {
+        now += 250 / 3
+        callback(now)
+      })
+    performance.now = () => now
+    Object.defineProperty(document, "timeline", { value: null })
+    window.steps = 0
+  })
+  await page.addScriptTag({ content: botScript() })
+  await page.evaluate(() => {
+    const { step } = game
+    let run = null
+    window.runs = 0
+    game.step = (buttons) => {
+      window.steps += 1
+      if (game.screen.name === "run" && game.screen.run !== run) {
+        run = game.screen.run
+        window.runs += 1
+        run.hero.health = run.stats.health
+      }
+      step(buttons)
+    }
+  })
+  const rows = []
+  const minutes = Number(option("minutes", 60))
+  for (let at = 0; at <= 6; at += 1) {
+    await page.waitForFunction(
+      (steps) => window.steps >= steps,
+      (at * minutes * 3600) / 6,
+      { timeout: 3_600_000, polling: 1000 },
+    )
+    await page.evaluate(() => globalThis.gc())
+    const heap = await client.send("Runtime.getHeapUsage")
+    const found = await page.evaluate(() => ({
+      runs: window.runs,
+      textures: probe.textureBytes,
+      most: probe.mostTextureBytes,
+    }))
+    await page.evaluate(() => probe.clear())
+    rows.push({
+      minutes: Math.round((at * minutes) / 6),
+      runs: found.runs,
+      "script, MB": mega(heap.usedSize),
+      "pictures in memory, MB": mega(heap.backingStorageSize ?? 0),
+      "graphics card, MB": mega(found.textures),
+      "most until then": mega(found.most),
+    })
+    console.log(JSON.stringify(rows.at(-1)))
+  }
+  print("Memory", rows)
+  await context.close()
+}
+
+await browser.close()
+await server.close()

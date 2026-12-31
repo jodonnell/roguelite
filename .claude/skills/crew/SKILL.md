@@ -37,6 +37,16 @@ Each skill of the crew does this, with its own job:
 The VM reads `brief.md` here and the skill of its job in the repository, so both have to be in `main` first. To change what a job does,
 change its skill. Don't write long tasks by hand.
 
+## Nothing may wait for the user
+
+`scripts/cloud-guard.mjs` refuses at once, on every VM, what would otherwise wait for an approval: the VM is told, and goes on in
+another way. The hooks for it are in `.claude/settings.json`. A session has them from its start on, so one that began before they
+were in `main` can still stand still.
+
+If `ListAgents` says "waiting on a human" of a VM of this game, read with `mcp__claude-code-remote__list_events` what it wanted.
+Start another from what it has pushed, add a test to `test/scripts/cloudGuard.test.ts`, and have the guard refuse that too. Never
+have the guard allow anything.
+
 ## Watching
 
 A VM sleeps once it is done, and nothing in the cloud wakes it when `main` moves. This session has to. Keep

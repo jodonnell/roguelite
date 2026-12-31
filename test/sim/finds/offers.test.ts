@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { rooms } from "@/src/sim/rooms"
+import { findNames, findOf } from "@/src/sim/finds"
 import { stepOffers } from "@/src/sim/finds/offers"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { newRun, play, playUntil, runIn } from "../play"
+import { atBoss, play, playUntil, runIn } from "../play"
 
 /** Lets the page settle, and presses a key once. */
 const press = (run: Run, key: keyof Input) => {
@@ -125,11 +126,11 @@ describe("three cards", () => {
   it("give the one that is chosen, and the bundle is gone", () => {
     const run = atChest()
     const { cards } = openBundle(run)
-    const [, , last] = cards
-    press(run, "right")
-    press(run, "right")
+    // That one gives another choice.
+    const last = cards.findLastIndex((card) => card !== "greedyWishbone")
+    for (let i = 0; i < last; i += 1) press(run, "right")
     press(run, "attack")
-    expect(run.finds.has).toEqual([last])
+    expect(run.finds.has).toEqual([cards[last]])
     expect(run.finds.offer).toBeNull()
     expect(run.finds.bundles).toHaveLength(0)
     const { step } = run
@@ -155,23 +156,33 @@ describe("three cards", () => {
     expect(run.finds.bundles).toHaveLength(0)
   })
 
-  it("let two be taken with the wishbone, now and later", () => {
+  it("are about three different things, so that there is a choice", () => {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const run = atChest(seed)
+      const about = openBundle(run).cards.map((name) => findOf(name).about)
+      expect(new Set(about).size).toBe(3)
+    }
+  })
+
+  it("are still three if only finds are left that are alike", () => {
+    const run = atChest()
+    const jars = findNames.filter((name) => findOf(name).about === "jars")
+    const others = jars.slice(0, 3)
+    run.finds.has = findNames.filter((name) => !others.includes(name))
+    expect(openBundle(run).cards.toSorted()).toEqual(others.toSorted())
+  })
+
+  it("lose one more to the wishbone, now and later", () => {
     const run = atChest()
     const offer = openBundle(run)
     offer.cards = ["greedyWishbone", "lateClock", "pickledBees"]
-    const { health } = run.stats
     press(run, "attack")
-    expect(run.stats.health).toBeLessThan(health)
-    expect(run.finds.offer?.cards).toEqual(["lateClock", "pickledBees"])
-    press(run, "attack")
-    expect(run.finds.has).toEqual(["greedyWishbone", "lateClock"])
+    expect(run.finds.has).toHaveLength(2)
     expect(run.finds.offer).toBeNull()
 
     const later = atChest()
     later.finds.has = ["greedyWishbone"]
     openBundle(later)
-    press(later, "attack")
-    expect(later.finds.offer).not.toBeNull()
     press(later, "attack")
     expect(later.finds.has).toHaveLength(3)
     expect(later.finds.offer).toBeNull()
@@ -199,8 +210,7 @@ describe("a boss", () => {
   })
 
   it("leaves a bundle too, if the run goes on after it", () => {
-    const run = newRun()
-    run.at = run.castle.boss
+    const run = atBoss("bellChamber")
     const [boss] = run.rooms[run.at].foes
     run.hero.x = boss.x
     // It has come down, and has its guard down too.

@@ -1,22 +1,26 @@
 import { healthOfChampion } from "@/src/sim/champions/crown"
 import type { Foe } from "@/src/sim/foes/foe"
+import { hasQuirk } from "@/src/sim/quirks"
 import { kindOf } from "@/src/sim/stepFoes"
 import { glassOf } from "../champions/glassOf"
 import { heroLooks } from "../heroes"
+import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
 import { GOLD, PAPER, WHITE, bladeLightOf, middleOf, wayTo } from "./look"
 import type { Shows } from "./show"
 
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
+/** How many blows were boasted of, as no two are told alike. */
+let told = 0
 const healthOf = ({ kind, reign }: Foe) =>
   reign ? healthOfChampion(kind) : kindOf(kind).health
 
 /** Blows that land. */
 export const hits = {
   foeHit(
-    { x, y, foe: id, damage, direction },
-    { burst, crack, glow, glint, numbers, shakeBy, before, comfort },
+    { x, y, foe: id, damage, direction, isMuffled = false, isLight = false },
+    { burst, crack, glow, glint, numbers, say, shakeBy, before, comfort },
     run,
   ) {
     const { foes } = run.rooms[run.at]
@@ -36,10 +40,22 @@ export const hits = {
       to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
       colors: splinters,
       busy: mustBeSeen(run),
+      isQuiet: isMuffled,
     }
-    if (comfort.numbers) numbers.hit(blow)
+    if (hasQuirk(run.heir, "exaggerates")) {
+      told += 1
+      const { to, busy } = blow
+      say(boastOf(told), to, { color: "#ffe9a0", size: 0.72, busy })
+    } else if (comfort.numbers) numbers.hit(blow)
+    if (isMuffled) {
+      // It is seen to do little, so that a full blow is known when it lands.
+      const edge = { x: x - (direction * width) / 3, y }
+      burst(edge, { count: 3, colors: PAPER, speed: 5, size: 16, life: 16 })
+      shakeBy(2)
+      return
+    }
     // Many small hits, one after the other, must not hide what is hit.
-    if (run.stats.repeats) {
+    if (run.stats.repeats || isLight) {
       const peck = { x: x - (direction * width) / 3, y }
       burst(peck, {
         count: 3,

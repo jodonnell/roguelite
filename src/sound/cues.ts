@@ -1,10 +1,13 @@
 import type { Game, Screen } from "@/src/session/game"
+import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
+import { blowStats } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { isRefused } from "@/src/sim/refusal"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -42,6 +45,8 @@ export type Cue = Readonly<
     | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
     | (Armed & { type: "take" })
     | { type: "plunge" }
+    /** The hero wants to go down through a floor that is solid, and jumps. */
+    | { type: "noWayDown" }
     /** `streak` is how many hits went before it, if the weapon counts them. */
     | (Armed & {
         type: "foeHit"
@@ -97,6 +102,8 @@ export type Cue = Readonly<
     /** `level` counts all that was ever bought. This may be the last there is of it. */
     | { type: "bought"; level: number; isFull: boolean }
     | { type: "tooDear" }
+    /** A candle at the gate was lit, or put out. So many burn now. */
+    | { type: "candleLit"; count: number; isOut: boolean }
     /** A light flies to the family's window, and is there. */
     | (Voiced & { type: "lightLeft" })
     | { type: "lightCame"; hasWon: boolean }
@@ -207,6 +214,8 @@ const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
 const isFallingIn = ({ kind, attack, mood }: Foe) =>
   "fallsIn" in foes[kind] && attack === "" && mood === "idle"
 
+const windupOf = ({ hero, stats }: Run) => blowStats(hero, stats).windup
+
 /** Listens to runs. It is asked after each step, and only then. */
 const createRunListener = () => {
   let seen: Seen | null = null
@@ -216,7 +225,7 @@ const createRunListener = () => {
   let isHeldBack = false
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
-    const { windup, active, recovery, cuts } = run.stats
+    const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
     const steps = windup + active + recovery - QUICK_SWING
     const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
     const windupSeconds = windupSteps / STEPS_PER_SECOND
@@ -229,7 +238,7 @@ const createRunListener = () => {
   const ofLetGo = (run: Run): Cue[] => {
     const { move, moveSteps } = run.hero
     if (move !== "swing") isHeldBack = false
-    if (!isHeldBack || moveSteps < run.stats.windup) return []
+    if (!isHeldBack || moveSteps < windupOf(run)) return []
     isHeldBack = false
     return [swingOf(run, 0)]
   }
@@ -241,7 +250,7 @@ const createRunListener = () => {
     if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
       case "swing":
-        return swingOf(run, run.stats.windup)
+        return swingOf(run, windupOf(run))
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
         const byItself = run.events.some(
@@ -384,11 +393,15 @@ const createRunListener = () => {
     if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
     for (const event of run.events) {
       if (event.type === "rustle" && torn.includes(leafAt(event))) continue
+      // The witch hardly moves her staff: what comes out of it is heard instead.
+      const isCast = run.stats.ownAttack === "foxglove"
+      if (event.type === "swing" && isCast) continue
       if (event.type === "swing" && canHoldBack(run)) {
         isHeldBack = true
         continue
       }
       cues.push(ofEvent(event, run, before))
+      if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
     }
     cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
@@ -411,17 +424,26 @@ const createRunListener = () => {
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
+/** How much the family has made to wear, and kept of what was found. */
+const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
+  Object.values(has).reduce((sum, tier) => sum + tier + 1, pegs)
+
 /** What the pages are like now, to see later what has changed. */
-const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
+const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
+  lit: lit.length,
   name: screen.name,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
-  refusals: screen.name === "upgrades" ? screen.refusals : 0,
+  refusals: "refusals" in screen ? screen.refusals : 0,
   hasWon: screen.name === "summary" && screen.run.ending === "won",
   levels: { ...levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
-  bought: sumOf(levels),
+  bought: sumOf(levels) + madeOf(gear),
+  /** What is put on or taken off, and what the family points at to keep. */
+  outfit: Object.values(gear.outfit).join(),
+  kept: screen.name === "keep" ? screen.kept.length : 0,
+  tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 
 /** Who makes the sound of the light that flies. */
@@ -443,6 +465,7 @@ export const createListener = (first: Game) => {
       const light: Cue = { type: "lightLeft", side, voices: LIGHT }
       return now.hasLight === false ? [hush, turned, light] : [hush, turned]
     }
+    if (now.tolls > before.tolls) return [{ type: "toll", side }]
     if (now.hasLight && !before.hasLight) {
       // It may have been hurried on its way.
       const { hasWon } = now
@@ -458,6 +481,16 @@ export const createListener = (first: Game) => {
       const heir = typeof now.chosen === "number" ? now.chosen : null
       return [{ type: "chose", side, heir }]
     }
+    if (now.lit !== before.lit) {
+      return [
+        {
+          type: "candleLit",
+          side,
+          count: now.lit,
+          isOut: now.lit < before.lit,
+        },
+      ]
+    }
     if (now.bought > before.bought) {
       const isFull = (Object.keys(upgrades) as UpgradeName[]).some(
         (name) =>
@@ -465,6 +498,9 @@ export const createListener = (first: Game) => {
           now.levels[name] === upgrades[name].levels,
       )
       return [{ type: "bought", level: now.bought, side, isFull }]
+    }
+    if (now.outfit !== before.outfit || now.kept !== before.kept) {
+      return [{ type: "chose", side, heir: null }]
     }
     return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []
   }

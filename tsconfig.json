@@ -4,7 +4,7 @@
     "module": "ESNext",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "moduleResolution": "Bundler",
-    "allowImportingTsExtensions": false,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
@@ -18,5 +18,5 @@
     },
     "types": ["vite/client", "vitest/globals", "node"]
   },
-  "include": ["src", "test", "e2e", "main.ts", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "test", "e2e", "scripts/sheets", "main.ts", "vite.config.ts", "playwright.config.ts"]
 }

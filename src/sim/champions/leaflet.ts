@@ -2,33 +2,17 @@ import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { nextIdIn } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
 import type { Champion } from "./champion"
+import { createPage } from "./page"
 
 /** It copies itself so often, and not while there are this many pages about. */
 const MOST_TIMES = 3
 const MOST_PAGES = 3
-const APART = 8
-const UP = 13
-const SAFE_STEPS = 18
 const STRIKE_STEPS = 16
 
 const copy = (foe: Foe, run: Run, way: Direction) => {
   const room = run.rooms[run.at]
-  const page = createFoe("leaflet", nextIdIn(room), foe.x, foe.y)
-  Object.assign(page, {
-    isCopy: true,
-    // Any blow tears a copy.
-    health: 1,
-    homeX: foe.homeX,
-    homeY: foe.homeY,
-    facing: foe.facing,
-    vx: way * APART,
-    vy: -UP,
-    stunSteps: SAFE_STEPS,
-    safeSteps: SAFE_STEPS,
-  })
-  room.foes.push(page)
+  room.foes.push(createPage(foe, nextIdIn(room), way))
   room.lostFoes += 1
 }
 

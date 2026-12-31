@@ -1,11 +1,14 @@
 import type { Body, Box, Direction } from "@/src/sim/body"
 import type { Reign } from "@/src/sim/champions/champion"
 import type { Bond } from "@/src/sim/pairs/pair"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import type { ShotLook } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
+import type { Mind } from "./tollcrabMind"
 
 /**
  * Every attack goes through these in turn, so that it can always be seen coming:
@@ -40,8 +43,16 @@ export type Foe = Body & {
   stunSteps: number
   /** Steps for which it is held quite still, and does no harm. */
   heldSteps: number
+  /** It is honey that holds it. */
+  isSticky: boolean
+  /** Which hand of the hero has hit it last, and in which step. */
+  touch: Readonly<{ hand: "knack" | "weapon"; step: number }> | null
+  /** Something has hurt it since it was last at home. */
+  isNicked: boolean
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
+  /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
+  oilSteps: number
   /** The next blow does nothing but break the ward. */
   isWarded: boolean
   /** The hero's gold that it has on it. */
@@ -66,6 +77,15 @@ export type Foe = Body & {
   turns: number
   /** The last one that it did by itself. */
   solo: string
+  /** It is the last of its room, and takes it badly: see `candles/soreLoser.ts`. */
+  isSore: boolean
+  /** Who gets up again from it, and whether it has: see `candles/stubbornStub.ts`. */
+  rises: FoeName | null
+  hasRisen: boolean
+  /** What it has fallen for last, and is on its guard against now. */
+  wary: string
+  /** What a Tollcrab keeps in mind of what it does. */
+  mind?: Mind
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -73,8 +93,18 @@ export type Foe = Body & {
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{
   box: Box
-  /** Whether it hurts now who touches it. A blow at it always hurts the foe. */
+  /** Whether it hurts now who touches it. A blow at it hurts the foe. */
   hurts: boolean
+  /** Unless it is hard: then blows go through it, and do nothing. */
+  isHard?: boolean
+}>
+
+/** What a foe notices of a blow. */
+export type Felt = Readonly<{
+  kind: BlowKind
+  direction: Direction
+  /** What flew into it, if that was it. */
+  look?: ShotLook
 }>
 
 /** One kind of foe. Speeds are in pixels per step. */
@@ -93,16 +123,22 @@ export type FoeKind = Readonly<{
   parts?: (foe: Foe) => readonly Part[]
   /** Whether its touch does nothing now. */
   isHarmless?: (foe: Foe) => boolean
+  /** What it hurts of the other foes now, as it doesn't look who is there. */
+  tramples?: (foe: Foe) => Readonly<{ box: Box; damage: number }> | null
   /** What it leaves behind when it falls. */
   gold: number
   /** The doors are shut while one lives, and the run is won when the last falls. */
   isBoss?: boolean
+  /** Only a candle at the gate brings it, whatever the family has met. */
+  byCandle?: boolean
   /** It comes down into the room from so far above its place. */
   fallsIn?: number
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** It steals again and again. Others flee with what they have. */
+  isGreedy?: boolean
   /** Its strike harms nobody, but helps the others: it needs no turn for it. */
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */
@@ -111,6 +147,30 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
+  /**
+   * A blow that is the answer to what it does now: it counts in full, and no guard
+   * stops it.
+   */
+  counter?: Readonly<{
+    isMet: (foe: Foe, kind: BlowKind, isMighty: boolean) => boolean
+    /** What becomes of the foe then, if it hasn't fallen. */
+    answer: (foe: Foe, run: Run) => void
+  }>
+  /** It is in flour. Tells whether it breathes that in, so that it is gone. */
+  inhales?: (foe: Foe, run: Run) => boolean
+  /** It is sewn to others, and all of them are too heavy. Tells whether a tug stirs them. */
+  isTugged?: (foe: Foe, run: Run) => boolean
+  /** How many times over a blow counts now. Once, if nothing is said. */
+  softness?: (foe: Foe) => number
+  /** What a blow that got through does beside hurting it. Its mood is still as it was. */
+  onHit?: (foe: Foe, run: Run, direction: Direction) => void
+  /** What a blow that has hit it does to it besides, as with nothing else. */
+  feels?: (foe: Foe, run: Run, blow: Felt) => void
+  /**
+   * What part of a blow gets through to it now, if not all of it. What finds do by
+   * themselves is a "find".
+   */
+  yields?: (foe: Foe, kind: BlowKind) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

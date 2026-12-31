@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   type Body,
+  canDrop,
   createBody,
   dropThrough,
   isLedgeAhead,
@@ -76,6 +77,16 @@ describe("a moving body", () => {
     moveFor(100, body, room, 1)
     expect(body.y).toBe(floor)
     expect(dropThrough(body, room)).toBe(false)
+  })
+
+  it("knows whether it could drop, and stays where it is", () => {
+    const over = (column: number, row: number) =>
+      bodyIn(column, row, { isGrounded: true })
+    expect(canDrop(over(2, 1), room)).toBe(true)
+    expect(canDrop(over(2, 3), room)).toBe(false)
+    expect(canDrop({ ...over(2, 1), isGrounded: false }, room)).toBe(false)
+    const mixed = gridOf("....", "....", "#--#")
+    expect(canDrop({ ...over(1, 1), x: 1 * CELL }, mixed)).toBe(false)
   })
 
   it("bumps its head on a ceiling", () => {

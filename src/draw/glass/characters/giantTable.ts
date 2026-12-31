@@ -2,6 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { box, ellipse, lancet } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { ledge } from "./holding"
 import {
   at,
   beam,
@@ -185,6 +186,50 @@ const napkins = (cut: Cutter) => {
   })
 }
 
+/**
+ * A house in the wainscot, where it is supper too. Its windows are all the light that
+ * there is under the table.
+ */
+const mouseHouse = (cut: Cutter, x: number, floor: number) => {
+  cut(lancet(at(x), at(floor), at(3.2), at(3.9)), {
+    colors: WALNUT,
+    light: 0.46,
+    cut: fan(at(x), at(floor - 1), 9),
+    lead: 6,
+  })
+  cut(lancet(at(x), at(floor), at(2.2), at(3.2)), {
+    colors: ["#f0a848", "#ffc468", "#e89a40"],
+    light: 0.7,
+    unlit: 0.5,
+    shines: true,
+    cut: fan(at(x), at(floor), 6, [at(1.5)]),
+    lead: 5,
+  })
+  // Somebody has left the ladder out, and a thimble for the ashes
+  for (const side of [-0.42, 0.42]) {
+    beam(cut, [x + side, floor, x + side, floor - 1.7], 4, { colors: WALNUT })
+  }
+  for (const up of [0.4, 0.9, 1.4]) {
+    beam(cut, [x - 0.42, floor - up, x + 0.42, floor - up], 3, {
+      colors: WALNUT,
+    })
+  }
+  const [aside, top] = [x + 2.5, floor - 0.95]
+  cut(
+    cells(
+      aside - 0.4,
+      top,
+      aside + 0.4,
+      top,
+      aside + 0.55,
+      floor,
+      aside - 0.55,
+      floor,
+    ),
+    { colors: SILVER, light: 0.5, cut: level(26), lead: 5 },
+  )
+}
+
 const tier = (
   cut: Cutter,
   [left, top, right, bottom]: readonly [number, number, number, number],
@@ -289,6 +334,8 @@ export const giantTable: Character = {
       lead: 5,
     })
     farChair(cut)
+    mouseHouse(cut, 23, 34)
+    mouseHouse(cut, 39.5, 34)
     candlestick(cut)
     goblet(cut, 16)
     // Legs of the table, turned
@@ -332,6 +379,21 @@ export const giantTable: Character = {
       cut: fan(at(46), at(3), 40),
       lead: 5,
     })
+  },
+  holds(cut) {
+    // Folds of the napkins, which are as good as steps
+    for (const [from, to, row] of [
+      [51, 54, 19],
+      [51, 55, 22],
+      [51, 54, 25],
+      [51, 55, 28],
+      [51, 54, 31],
+      [10, 13, 19],
+    ] as const) {
+      ledge(cut, [from, to, row], { colors: ["#a8a6d0", "#b6b4da", "#9a98c4"] })
+    }
+    // Ribs of the umbrella
+    ledge(cut, [43, 49, 4], { colors: ["#7ac0b8", "#a894cc", "#88ccc2"] })
   },
   front(cut) {
     // The table top, under its cloth

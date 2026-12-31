@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container } from "pixi.js"
 import { BELL, liftOf } from "@/src/sim/furniture/doorstop"
 import { fan, shards, strips } from "../glass/cuts"
@@ -143,7 +144,7 @@ const shut = cutGlass((cut) =>
   }),
 )
 const open = cutGlass((cut) => {
-  cut(ellipse(160, -28, 27, 27), { colors: ["#fff6dc"], light: 1.1 })
+  cut(ellipse(160, -28, 27, 27), { colors: [EYE_LIGHT], light: 1.3 })
   cut(ellipse(170, -28, 13, 15), { colors: DARK, light: 0.4, lead: 2 })
   cut(ellipse(175, -35, 5, 5, 10), {
     colors: ["#ffffff"],
@@ -244,6 +245,7 @@ export const doorstop: FurnitureLook = {
 
     return {
       view,
+      trembling: [parts.pull, parts.bracket],
       step({ hero }) {
         time += 1
         const { x } = piece

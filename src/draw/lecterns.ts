@@ -3,8 +3,10 @@ import { CELL } from "@/src/sim/grid"
 import { type Lectern, lecternNear } from "@/src/sim/lecterns"
 import { spells } from "@/src/sim/spells"
 import type { Room, Run } from "@/src/sim/state"
+import { createCalm } from "./calm"
 import { createHalo } from "./glass/halo"
-import type { Glass } from "./glass/paintPart"
+import { line } from "./glass/brush"
+import type { Glass, Shape } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { limb } from "./glass/shapes"
 import { spellLooks } from "./spells"
@@ -21,59 +23,69 @@ const WORDS_FROM_EDGE = 300
 /** How high the spell floats over it, and its words over that. */
 const FLOATS_AT = 152
 const WORDS_OVER = 84
-const WOOD = ["#8a5ac4", "#7448ac", "#9c70d8"]
-const PAGES = ["#fff6df", "#ffe9bb"]
-const GOLD = ["#ffcf4a", "#ffe08a"]
+const GILT = { deep: "#7a3040", high: "#fff0a0", round: 6 }
+const WOOD = { deep: "#28104c", high: "#d0a0f0", round: 8 }
+
+const foot = (points: number[]): Shape => ({
+  points: limb(points, [5, 5, 6]),
+  colors: ["#dca038"],
+  light: 1.1,
+  outer: 4,
+  painted: GILT,
+})
+
+/** One half of the open book. */
+const leaf = (side: 1 | -1): Shape => ({
+  points: [0, -90, 14, -99, 46, -99, 52, -84, 18, -84, 0, -79].map((at, i) =>
+    i % 2 ? at : at * side,
+  ),
+  colors: ["#f0dfb8"],
+  light: 1.25,
+  outer: 4,
+  painted: {
+    deep: "#8a5a98",
+    high: "#fffdec",
+    round: 7,
+    strokes: [
+      line([side * 14, -92, side * 28, -95, side * 41, -95], 2, {
+        strength: 0.6,
+      }),
+      line([side * 16, -88, side * 28, -90, side * 38, -90], 2, {
+        strength: 0.6,
+      }),
+    ],
+  },
+})
 
 /** A crooked stand with one foot too many, and an open book on it. */
 const stand: Glass = [
-  {
-    points: limb([-4, -14, -26, -6, -36, 0], [5, 5, 6]),
-    colors: GOLD,
-    light: 1.15,
-    outer: 4,
-  },
-  {
-    points: limb([4, -14, 26, -6, 38, 0], [5, 5, 6]),
-    colors: GOLD,
-    light: 1.15,
-    outer: 4,
-  },
-  {
-    points: limb([0, -14, 5, -6, 4, 0], [5, 5, 6]),
-    colors: GOLD,
-    light: 1.15,
-    outer: 4,
-  },
+  foot([-4, -14, -26, -6, -36, 0]),
+  foot([4, -14, 26, -6, 38, 0]),
+  foot([0, -14, 5, -6, 4, 0]),
   {
     points: limb([0, -10, -5, -30, 5, -50, 0, -72], [8, 7, 7, 10]),
-    colors: WOOD,
+    colors: ["#6a42a4"],
     light: 1.05,
     outer: 4.5,
-    cut: (_, y) => Math.floor((y + 100) / 21),
+    painted: {
+      ...WOOD,
+      // It has been turned on a lathe, by someone who sneezed.
+      strokes: [
+        line([-14, -33, -4, -29, 6, -32], 3),
+        line([-8, -50, 5, -46, 16, -50], 3),
+      ],
+    },
   },
   {
     points: [-44, -86, 44, -86, 36, -70, -36, -70],
-    colors: WOOD,
+    colors: ["#7a50b8"],
     isSharp: true,
     light: 1.1,
     outer: 4.5,
-    cut: (x) => Math.floor((x + 100) / 29),
+    painted: WOOD,
   },
-  {
-    points: [0, -90, -14, -99, -46, -99, -52, -84, -18, -84, 0, -79],
-    colors: PAGES,
-    light: 1.35,
-    outer: 4,
-    cut: (x) => (x < -26 ? 1 : 0),
-  },
-  {
-    points: [0, -90, 14, -99, 46, -99, 52, -84, 18, -84, 0, -79],
-    colors: PAGES,
-    light: 1.35,
-    outer: 4,
-    cut: (x) => (x > 26 ? 1 : 0),
-  },
+  leaf(-1),
+  leaf(1),
 ]
 
 /** In a room that is this wide. */
@@ -138,6 +150,7 @@ type Shown = ReturnType<typeof createLectern>
 export const createLecternsView = (): LecternsView => {
   preloadGlass([stand])
   const view = new Container()
+  const calmOf = createCalm()
   let shown: Shown[] = []
 
   const show = ({ lecterns, grid }: Room) => {
@@ -160,6 +173,7 @@ export const createLecternsView = (): LecternsView => {
       if (!isShown) show(run.rooms[run.at])
       const near = lecternNear(run)
       const time = step + alpha
+      const calm = calmOf(run, alpha)
       for (const { lectern, light, emblem, text } of shown) {
         if (!light || !emblem || !text) continue
         const isRead =
@@ -171,7 +185,7 @@ export const createLecternsView = (): LecternsView => {
         text.key.alpha = near === lectern ? 1 : 0.55
         // From afar, its name is right over it.
         text.all.pivot.y = isRead ? 0 : -(text.key.y - 10)
-        text.all.alpha = isRead ? 1 : 0.85
+        text.all.alpha = calm * (isRead ? 1 : 0.85)
       }
     },
   }

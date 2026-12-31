@@ -1,3 +1,5 @@
+import type { Box } from "@/src/sim/body"
+import { isAtTrick } from "@/src/sim/champions/champion"
 import { setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -41,10 +43,17 @@ const tick = (piece: Piece, run: Run) => {
   setState(piece, "strikes")
   tell(run, piece, "strikes")
   for (const foe of run.rooms[run.at].foes) {
+    if (isAtTrick(foe)) continue
     foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
     foe.isWarded = false
     setMood(foe, "idle")
   }
+}
+
+const boxes = (piece: Piece): readonly Box[] => {
+  const x = middleOf(piece)
+  const { y } = piece
+  return [{ left: x - 80, right: x + 80, top: y - 150, bottom: y }]
 }
 
 /**
@@ -66,11 +75,8 @@ export const towerClock: FurnitureKind = {
     }))
   },
   /** The wheel that winds it, on the floor. */
-  boxes: (piece) => {
-    const x = middleOf(piece)
-    const { y } = piece
-    return [{ left: x - 80, right: x + 80, top: y - 150, bottom: y }]
-  },
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck: tick,
   step(piece, run) {
     const health = healthIn(run)

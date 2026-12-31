@@ -88,19 +88,19 @@ const head = headAt(0)
 const COIL = 26
 const coil: Glass = [
   {
-    points: limb([-19, -3, 19, -3], [5, 5]),
+    points: limb([-19, -3, 19, -3], [5.5, 5.5]),
     colors: GOLD,
     light: 1.3,
-    outer: 3,
+    outer: 2,
   },
   {
     points: limb(
       [-17, -6, 17, -10, -17, -15, 17, -19, -15, -24],
-      [3.2, 3.2, 3.2],
+      [3.8, 3.8, 3.8],
     ),
     colors: GOLD,
     light: 1.4,
-    outer: 3,
+    outer: 2,
     isSharp: true,
   },
 ]

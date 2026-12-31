@@ -28,6 +28,35 @@ const reachable = (castle: Castle) => {
 const kindOf = (castle: Castle, room: number) =>
   rooms[castle.rooms[room].template].kind
 
+describe("a castle with a lodger", () => {
+  const all = Array.from({ length: 60 }, (_, seed) =>
+    buildCastle({ random: seedRandom(seed) }, undefined, { hasLodger: true }),
+  )
+
+  it("has a second lord, whom one has to pass to get to the last", () => {
+    for (const castle of all) {
+      const { lodger } = castle
+      if (lodger === null) throw new Error("Nobody lodges here")
+      expect(kindOf(castle, lodger)).toBe("boss")
+      expect(kindOf(castle, castle.boss)).toBe("boss")
+      const found = new Set([castle.start])
+      for (const room of found) {
+        if (room === lodger) continue
+        for (const { to } of castle.rooms[room].exits) found.add(to)
+      }
+      expect(found.has(lodger)).toBe(true)
+      expect(found.has(castle.boss)).toBe(false)
+      expect(reachable(castle).size).toBe(castle.rooms.length)
+    }
+  })
+
+  it("is larger than one without", () => {
+    const size = (some: readonly Castle[]) =>
+      some.reduce((sum, castle) => sum + castle.rooms.length, 0) / some.length
+    expect(size(all)).toBeGreaterThan(size(castles) + 1)
+  })
+})
+
 describe("a castle", () => {
   it("is the same for the same seed, and another for another", () => {
     expect(castleOf(5)).toEqual(castleOf(5))
@@ -88,6 +117,48 @@ describe("a castle", () => {
     expect(new Set(waiting)).toEqual(new Set(all.map(([name]) => name)))
   })
 
+  it("has two or three trap rooms, each another", () => {
+    const counts = new Set<number>()
+    const seen = new Map<string, number>()
+    for (const castle of castles) {
+      const traps = castle.rooms.flatMap(({ template }) =>
+        rooms[template].kind === "trap" ? [template] : [],
+      )
+      expect(new Set(traps).size).toBe(traps.length)
+      counts.add(traps.length)
+      for (const name of traps) seen.set(name, (seen.get(name) ?? 0) + 1)
+    }
+    expect([...counts].sort()).toEqual([2, 3])
+    // None is rare: each is in a tenth of the castles at least.
+    const names = Object.entries(rooms).flatMap(([name, { kind }]) =>
+      kind === "trap" ? [name] : [],
+    )
+    for (const name of names) {
+      expect(seen.get(name) ?? 0, name).toBeGreaterThan(castles.length / 10)
+    }
+  })
+
+  it("never has a trap room in the only way to the boss", () => {
+    for (const castle of castles) {
+      const found = new Set([castle.start])
+      for (const room of found) {
+        if (kindOf(castle, room) === "trap") continue
+        for (const { to } of castle.rooms[room].exits) found.add(to)
+      }
+      expect(found).toContain(castle.boss)
+    }
+  })
+
+  it("leads on from some of its trap rooms", () => {
+    const ways = castles.flatMap((castle) =>
+      castle.rooms.flatMap(({ exits }, room) =>
+        kindOf(castle, room) === "trap" ? [exits.length] : [],
+      ),
+    )
+    const leadOn = ways.filter((exits) => exits > 1).length
+    expect(leadOn).toBeGreaterThan(ways.length / 3)
+  })
+
   it("has doors that lead back the way they came", () => {
     for (const castle of castles) {
       castle.rooms.forEach(({ exits }, room) => {
@@ -131,6 +202,18 @@ describe("a castle", () => {
     for (const castle of castles) {
       const places = castle.rooms.flatMap((_, room) => screensOf(castle, room))
       expect(new Set(places).size).toBe(places.length)
+    }
+  })
+
+  it("has at least five halls to fight in, and some of them are large", () => {
+    for (const castle of castles) {
+      const halls = castle.rooms.flatMap((_, room) =>
+        kindOf(castle, room) === "hall"
+          ? [planAt(castle, room).screens.length]
+          : [],
+      )
+      expect(halls.length).toBeGreaterThanOrEqual(5)
+      expect(Math.max(...halls)).toBeGreaterThan(1)
     }
   })
 

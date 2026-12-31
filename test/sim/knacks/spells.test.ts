@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import type { Input } from "@/src/sim/input"
 import { castsOf, freshSpell } from "@/src/sim/conjure"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
@@ -56,21 +57,23 @@ describe("Encore", () => {
     // So that it stays where it is hit.
     foe.heldSteps = 1000
     Object.assign(knackIn(run, "bellguard"), { tolls: 1, tollSteps: 999 })
+    Object.assign(run.hero, { chain: 2, chainLeft: 999 })
     const events = strikeOnce(run)
     expect(whatOf(events).filter((what) => what === "mighty 1")).toHaveLength(1)
     expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(2)
   })
 
-  it("strikes once more where the grandmother has gone through a foe", () => {
+  it("strikes once more after the riposte of the grandmother", () => {
     const run = holding("grandmother", "encore")
     const foe = put(run, "sloshpot", 2)
     cast(run)
     playUntil(run, isCalm)
-    Object.assign(foe, { mood: "strike", moodSteps: -1000 })
+    still(foe)
+    play(run, { dash: true }, 1)
     const events = play(run, { attack: true }, 1)
-    events.push(...play(run, {}, 12))
+    events.push(...play(run, {}, 20))
     expect(whatOf(events)).toContain("riposte")
-    expect(thingsOf(run, "thrust")).toHaveLength(1)
+    expect(thingsOf(run, "echo")).toHaveLength(1)
   })
 
   it("doesn't take it for a blow when the bell comes down in one", () => {
@@ -199,14 +202,19 @@ describe("the witch", () => {
     expect(deedsOf(cast(run))).toEqual(["failed"])
   })
 
-  it("fights for them with her staff, and not with her fireflies", () => {
-    const run = holding("foxglove", "springCabbage")
-    if (run.spell) run.spell.effort = 0
-    const foe = still(put(run, "sloshpot", 7))
-    plantAt(run, { x: foe.x, y: foe.y })
-    knackIn(run, "foxglove").flowers[0].isOpen = false
-    play(run, { attack: true }, 80)
-    expect(lossOf(foe)).toBeGreaterThan(0)
-    expect(castsOf(run)).toBe(0)
+  it("fights for them with her lights, and not with her fireflies", () => {
+    const fought = (keys: Partial<Input>) => {
+      const run = holding("foxglove", "springCabbage")
+      if (run.spell) run.spell.effort = 0
+      const foe = still(put(run, "sloshpot", 5))
+      play(run, keys, 1)
+      // She is there now, and what she has left behind comes after her.
+      if (keys.dash) foe.x = run.hero.x + 60
+      play(run, {}, 90)
+      expect(lossOf(foe)).toBeGreaterThan(0)
+      return castsOf(run)
+    }
+    expect(fought({ attack: true })).toBeGreaterThan(0)
+    expect(fought({ dash: true })).toBe(0)
   })
 })

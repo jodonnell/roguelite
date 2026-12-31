@@ -61,7 +61,7 @@ export const createRoomName = () => {
 
   const showGreat = (run: Run) => {
     steps += 1
-    view.visible = steps < COMES + STAYS + GOES && !run.ending
+    view.visible = steps < COMES + STAYS + GOES && !run.ending && !run.folk.talk
     if (!view.visible) return
     const come = Math.min(1, steps / COMES)
     const go = Math.min(1, (COMES + STAYS + GOES - steps) / GOES)
@@ -76,13 +76,15 @@ export const createRoomName = () => {
     const goes = SMALL_COMES + SMALL_STAYS
     smallSteps += 1
     if (hasBlow || !isFight) smallSteps = Math.max(smallSteps, goes)
-    small.visible = smallSteps < goes + SMALL_GOES && !run.ending
+    small.visible =
+      smallSteps < goes + SMALL_GOES && !run.ending && !run.folk.talk
     const go = (goes + SMALL_GOES - smallSteps) / SMALL_GOES
     small.alpha = Math.max(0, Math.min(1, smallSteps / SMALL_COMES, go))
   }
 
   return {
     view,
+    isShown: () => view.visible,
     small,
     step(run: Run) {
       const isNew = run !== shown
@@ -94,6 +96,8 @@ export const createRoomName = () => {
       const room = run.rooms[run.at]
       const { template } = run.castle.rooms[run.at]
       const said: RoomTemplate = rooms[template]
+      // Where one learns by looking, nothing is in front of what is to be seen.
+      const isNamed = !!said.name && said.kind !== "first"
       const isFight = !isWon(room)
       if (isNew || run.at !== at) {
         steps = Infinity
@@ -101,14 +105,16 @@ export const createRoomName = () => {
         peace = Infinity
       }
       at = run.at
-      peace = isFight ? 0 : peace + 1
-      if (isFight && !met.has(template)) {
+      // It doesn’t come while somebody talks.
+      if (isFight) peace = 0
+      else if (!run.folk.talk) peace += 1
+      if (isFight && isNamed && !met.has(template)) {
         met.add(template)
         small.text = said.name ?? ""
         smallSteps = 0
       }
       const wait = room.siege ? AFTER_SIEGE : AFTER_FIGHT
-      if (!isFight && peace > wait && !told.has(template)) {
+      if (!isFight && isNamed && peace > wait && !told.has(template)) {
         told.add(template)
         name.text = said.name ?? ""
         tale.text = said.tale ?? ""

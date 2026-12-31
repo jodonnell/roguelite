@@ -1,5 +1,5 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { type Body, type Box, boxOf, overlaps } from "@/src/sim/body"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
@@ -32,10 +32,28 @@ const pop = (piece: Piece, run: Run) => {
   tell(run, piece, "pops")
 }
 
+/** So early the hero is nudged aside, and so fast, or it would jump a whole cell. */
+const HEADROOM = 12
+const NUDGE = 4
+
+const isHeadInStone = (body: Body, grid: Grid, room = 0) => {
+  const { left, right, top: head } = boxOf(body)
+  const top = head - room
+  return isStoneAt(grid, left, top) || isStoneAt(grid, right - 1, top)
+}
+
+/** The bulb gets narrower upwards, and who is at its edge is pushed inwards by that. */
+const pushInwards = (body: Body, piece: Piece, grid: Grid) => {
+  const inwards = body.x < piece.x ? 1 : -1
+  for (let i = 0; i < CELL && isHeadInStone(body, grid); i += 1) {
+    body.x += inwards
+  }
+}
+
 /** What lies on the lower sand goes up with it. */
 const lift = (piece: Piece, run: Run) => {
   const top = lowerTop(piece)
-  const { loot, props, foes } = run.rooms[run.at]
+  const { loot, props, foes, grid } = run.rooms[run.at]
   const isBelow = ({ x, y }: { x: number; y: number }) =>
     Math.abs(x - piece.x) < LOWER_WIDE / 2 && y > top && y < top + RISE + CELL
   for (const prop of props) if (isBelow(prop)) prop.y = top
@@ -48,7 +66,15 @@ const lift = (piece: Piece, run: Run) => {
     if (!isBelow({ x: foe.x, y: boxOf(foe).bottom })) continue
     foe.y = top
     foe.vy = Math.min(0, foe.vy)
+    pushInwards(foe, piece, grid)
   }
+  // The hero goes up with the ledge that it stands on.
+  const { hero } = run
+  if (piece.state !== "runs" || !hero.isGrounded || !isBelow(hero)) return
+  if (isHeadInStone(hero, grid, HEADROOM)) {
+    hero.x += hero.x < piece.x ? NUDGE : -NUDGE
+  }
+  pushInwards(hero, piece, grid)
 }
 
 /**

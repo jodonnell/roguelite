@@ -425,7 +425,7 @@ export const eiderdowager: FoeGlass = {
       looks: {
         idle: eyes(FACE, "calm"),
         "idle wake": eyes(FACE, "shut"),
-        "idle seam": eyes(FACE, "wide"),
+        "idle seam": eyes({ ...FACE, isHarmless: true }, "wide"),
         windup: eyes(FACE, "angry"),
         "windup leak": eyes(FACE, "wide"),
         strike: eyes(FACE, "angry"),
@@ -434,6 +434,10 @@ export const eiderdowager: FoeGlass = {
         "rest swoop": eyes(FACE, "dazed"),
         "rest hem": eyes(FACE, "dazed"),
         "rest leak": eyes(FACE, "dazed"),
+        "rest batted": eyes(FACE, "dazed"),
+        "rest snapped": eyes(FACE, "wide"),
+        "rest stuffed": eyes(FACE, "wide"),
+        "rest tangled": eyes(FACE, "shut"),
       },
     },
     lorgnette: { on: "head", hops: 0.12, glass: grand(lorgnette) },
@@ -732,6 +736,50 @@ export const eiderdowager: FoeGlass = {
       steps: 12,
       ease: easeOut,
     },
+    // Under a sheet, where hardly any of her is to be seen.
+    "rest tangled": {
+      pose: { all: { wide: -0.42, tall: -0.42 }, neck: { turn: 1.2 } },
+      steps: 4,
+    },
+    // Knocked flat, with all her feet in the air.
+    "rest batted": {
+      pose: {
+        ...FLAT,
+        neck: { x: 8, y: 92, turn: 1.4 },
+        body: { y: 66, tall: -0.62, wide: 0.3 },
+      },
+      steps: 6,
+      ease: overshoot,
+    },
+    // One pillow too many: she is as round as a ball, and can't get it down.
+    "rest stuffed": {
+      pose: {
+        body: { wide: 0.12, tall: 0.12, y: 6 },
+        neck: { turn: -0.2, y: 8 },
+        throat: { turn: 0.1 },
+        head: { turn: 0.35 },
+        lowerBeak: { turn: 0.7 },
+        nearWing: { turn: 0.5, x: 4 },
+        farWing: { turn: 0.5 },
+      },
+      steps: 5,
+      ease: overshoot,
+    },
+    // Her thread is gone, and so is what she held on to.
+    "rest snapped": {
+      pose: {
+        body: { y: 24, tall: -0.12, wide: 0.05 },
+        neck: { turn: 0.7, x: 5, y: 34 },
+        throat: { turn: 0.3 },
+        head: { turn: -0.6 },
+        nearWing: { turn: 0.5, x: 1, y: 38 },
+        farWing: { turn: 0.4, y: 30 },
+        nearFoot: { turn: -0.9, x: 50, y: 10 },
+        farFoot: { turn: 0.5, x: 10, y: 12 },
+      },
+      steps: 8,
+      ease: overshoot,
+    },
     windup: { pose: { nearWing: { turn: 0.6 }, farWing: { turn: 0.5 } } },
     strike: { pose: {} },
     rest: { pose: { neck: { turn: 0.6 }, head: { turn: -0.4 } }, steps: 16 },
@@ -757,7 +805,13 @@ export const eiderdowager: FoeGlass = {
         ? Math.sin(time * 1.9)
         : 0
     const isFree = mood === "idle" && !isWaking
-    const lean = isFree ? Math.max(-0.16, Math.min(0.16, ahead * 0.008)) : 0
+    /** She straightens up little by little as she winds up. */
+    const leans = isFree
+      ? 1
+      : mood === "windup"
+        ? Math.max(0, 1 - (moodSteps + 1) / LEANS_ON)
+        : 0
+    const lean = Math.max(-0.16, Math.min(0.16, ahead * 0.008)) * leans
     return {
       all: { turn: lean, y: isFree ? bob : 0 },
       body: {
@@ -810,6 +864,9 @@ export const eiderdowager: FoeGlass = {
   splinters: ["#ff8ac4", "#ffc94a", "#3fd0b8", "#a878ff", "#fffaf0", "#ffa45e"],
 }
 
+/** For so long into a wind-up she still leans the way she flew. */
+const LEANS_ON = 12
+
 /** How her wings beat, in each thing she does. */
 function beatOf({ mood, attack, cracks, isGrounded, moodSteps }: Foe) {
   if (attack === "wake" && moodSteps < WAKE_STEPS / 2)
@@ -835,7 +892,7 @@ function honking({ mood, attack, moodSteps }: Foe): number {
       : attack === "seam"
         ? moodSteps
         : attack === "honk" && mood === "strike"
-          ? moodSteps % 48
+          ? moodSteps % 44
           : 99
   return since < 26 ? Math.sin(((since + 4) * Math.PI) / 30) : 0
 }

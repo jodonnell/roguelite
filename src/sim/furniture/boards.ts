@@ -3,7 +3,7 @@ import type { Room, Run } from "@/src/sim/state"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** The cells it is laid in: those under its marks. They are stone in the picture. */
-export const boardCells = ({ homeX, homeY, length }: Piece) => ({
+const boardCells = ({ homeX, homeY, length }: Piece) => ({
   row: Math.round(homeY / CELL),
   from: Math.round(homeX / CELL - length / 2),
   to: Math.round(homeX / CELL + length / 2),
@@ -29,4 +29,4 @@ export const breakBoards = (run: Run, piece: Piece) => {
  * A floor with nothing under it. It holds any hero, as stone does, but what is really
  * heavy goes through it, and then it is a hole. The heavy things break it themselves.
  */
-export const boards: FurnitureKind = {}
+export const boards: FurnitureKind = { stones: (piece) => [boardCells(piece)] }

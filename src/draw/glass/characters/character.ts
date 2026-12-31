@@ -1,6 +1,6 @@
+import type { Mood } from "@/src/draw/moods/mood"
 import type { Cut } from "../cuts"
 import type { Cutter } from "../sheet"
-import type { Hues } from "../walls"
 import type { WindowName } from "../windows"
 
 type Place = Readonly<{ x: number; y: number }>
@@ -10,8 +10,8 @@ type Place = Readonly<{ x: number; y: number }>
  * it can only use what cuts glass. All of it can be left out.
  */
 export type Character = Readonly<{
-  /** The colors of the far wall, in place of one of the four usual sets. */
-  hues?: Hues
+  /** The colors of the far wall, in place of those of its mood. */
+  hues?: Pick<Mood, "wall" | "column" | "niche" | "deep">
   /** The colors of its stone. */
   stone?: readonly string[]
   /** How its stone is cut, if it isn't laid in courses. */
@@ -25,10 +25,15 @@ export type Character = Readonly<{
   /** Whether arches and columns stand along the far wall. They do, if it says nothing. */
   hasNave?: boolean
   /**
-   * Whether each platform is a slab on chains. If not, only its edge of gold is cut, and
+   * Whether each platform is a slab on chains. If not, only its slim edge is cut, and
    * `back` or `front` shows what it is and what holds it.
    */
   hasSlabs?: boolean
+  /**
+   * What the front boards of its platforms are made of, if it has no slabs. They are of
+   * light wood, if it says nothing. With null there are none, as `holds` cuts them all.
+   */
+  boards?: readonly string[] | null
   /** Whether blind windows are let into thick stone. They are, if it says nothing. */
   hasRoses?: boolean
   /** Whether lamps hang in it. They do, if it says nothing. */
@@ -39,6 +44,11 @@ export type Character = Readonly<{
    * of 0.6 or less, as foes have to be brighter.
    */
   back?: (cut: Cutter, seed: number) => void
+  /**
+   * Cuts what can be stood on or bumped into, and is neither stone nor a plain board. It
+   * comes before all that `back` cuts, which steps back by itself: see `recede.ts`.
+   */
+  holds?: (cut: Cutter, seed: number) => void
   /** Cuts what lies over the stone and the platforms, such as a trim of their own. */
   front?: (cut: Cutter, seed: number) => void
 }>

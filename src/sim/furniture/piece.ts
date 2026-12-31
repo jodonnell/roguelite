@@ -11,6 +11,8 @@ export type Piece = {
   homeY: number
   /** How many marks touch to make it. */
   length: number
+  /** The foes that it has hit since it was set off, for what hits each once. */
+  met: number[]
   x: number
   y: number
   /** How far it is turned, in radians. */
@@ -29,10 +31,19 @@ export type Piece = {
   steps: number
   /** How often it was struck since it began that. */
   hits: number
+  /** For how many more steps it trembles from a blow at it, or right beside it. */
+  trembles: number
 }
 
 /** A top that holds the hero, and takes it along where it goes. */
 export type Ledge = Readonly<{ left: number; right: number; y: number }>
+
+/** Cells of a room, up to `to`, without that one. */
+export type Stones = readonly Readonly<{
+  row: number
+  from: number
+  to: number
+}>[]
 
 /** One kind of furniture. All that it may do can be left out. */
 export type FurnitureKind = Readonly<{
@@ -40,6 +51,11 @@ export type FurnitureKind = Readonly<{
   step?: (piece: Piece, run: Run) => void
   /** Where a blow reaches it. Without this none does. */
   boxes?: (piece: Piece, run: Run) => readonly Box[]
+  /**
+   * The part that is to be struck or jumped on, for as long as that does something. It
+   * glints there. Without this, it is all of its boxes.
+   */
+  asks?: (piece: Piece, run: Run) => readonly Box[]
   /** What a blow does to it. A plunge bounces off whatever is struck. */
   struck?: (
     piece: Piece,
@@ -55,10 +71,15 @@ export type FurnitureKind = Readonly<{
    * there now is `NOWHERE`.
    */
   ledges?: (piece: Piece, run: Run) => readonly Ledge[]
+  /** Stone of the room that it can take away. It draws that stone itself. */
+  stones?: (piece: Piece) => Stones
 }>
 
 /** A ledge that nobody can stand on. */
 export const NOWHERE: Ledge = { left: 0, right: 0, y: -1e6 }
+
+/** What `asks` is of a piece that never glints, as it keeps a secret. */
+export const KEEPS_QUIET = (): readonly Box[] => []
 
 /** Whether the hero stands on a ledge now. */
 export const isOn = ({ hero }: Run, { left, right, y }: Ledge) =>
@@ -79,6 +100,7 @@ export const createPiece = (
   homeX: x,
   homeY: y,
   length,
+  met: [],
   x,
   y,
   turn: 0,
@@ -91,6 +113,7 @@ export const createPiece = (
   state: "",
   steps: 0,
   hits: 0,
+  trembles: 0,
 })
 
 export const setState = (piece: Piece, state: string) => {

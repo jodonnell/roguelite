@@ -1,3 +1,5 @@
+import type { CandleName } from "./candles"
+import type { TrapName } from "./traps"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { FurnitureName } from "./furniture"
@@ -8,6 +10,8 @@ import type { Run } from "./state"
 export type Feller =
   | Readonly<{ type: "foe"; kind: FoeName; isChampion: boolean }>
   | Readonly<{ type: "piece"; kind: FurnitureName }>
+  | Readonly<{ type: "trap"; kind: TrapName }>
+  | Readonly<{ type: "candle"; kind: CandleName }>
   | Readonly<{ type: "spikes" }>
 
 const fellerOf = ({ kind, reign }: Foe): Feller => ({
@@ -20,7 +24,9 @@ export const fellerBy = (by: Harm["by"]): Feller | null => {
   if (by === "other") return null
   if (by === "spikes") return { type: "spikes" }
   if ("foe" in by) return fellerOf(by.foe)
-  if ("shot" in by) return by.shot.by ?? null
+  if ("shot" in by) return by.shot.thrower ?? null
+  if ("trap" in by) return { type: "trap", kind: by.trap }
+  if ("candle" in by) return { type: "candle", kind: by.candle }
   return { type: "piece", kind: by.piece }
 }
 
@@ -30,9 +36,9 @@ export const fellerBy = (by: Harm["by"]): Feller | null => {
  */
 export const claimShots = (run: Run, throwers: readonly Foe[]) => {
   for (const shot of run.shots) {
-    if (shot.isFriendly || shot.by) continue
+    if (shot.isFriendly || shot.thrower) continue
     const away = ({ x, y }: Foe) => Math.hypot(x - shot.x, y - shot.y)
     const [thrower] = [...throwers].sort((a, b) => away(a) - away(b))
-    if (thrower) shot.by = fellerOf(thrower)
+    if (thrower) shot.thrower = fellerOf(thrower)
   }
 }

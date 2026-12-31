@@ -226,6 +226,10 @@ export const hungryLoft: Character = {
     rafters(cut)
     trunks(cut)
     parlor(cut)
+    for (const way of [-1, 1]) {
+      const x = (v: number) => 32 + way * v
+      beam(cut, [x(33), 8.2, x(4.8), -0.7], 0.5, { ...BEAM, light: 0.46 })
+    }
   },
   front(cut) {
     // Tiles, as they lie on the roof. Over them there is only night.
@@ -238,7 +242,6 @@ export const hungryLoft: Character = {
         cut: shards(140, 2),
         lead: 7,
       })
-      beam(cut, [x(33), 8.2, x(4.8), -0.7], 0.5, { ...BEAM, light: 0.46 })
       // A lath along each stretch of the roof
       for (let edge = 3; edge < 27; edge += 3) {
         const [here, y] = [32 - way * (32 - edge), roofAt(edge + 0.5)]

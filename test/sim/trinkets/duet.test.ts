@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
+import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { trinketOf } from "@/src/sim/trinkets"
@@ -69,7 +70,9 @@ describe("the magpie among the pair", () => {
         for (const foe of foesOf(run)) foe.health /= 2
         waitFor(run, "huffkin", attack)
         const { x } = of(run, "huffkin")
-        Object.assign(run.hero, { x: x - 170, facing: 1 })
+        // From its left, unless that is in the wall.
+        const facing = x - 170 > 2 * CELL ? 1 : -1
+        Object.assign(run.hero, { x: x - facing * 170, facing })
         knackOf(run).collar = []
         pressKnack(run)
         playUntil(run, () => collarOf(run).length > 0)
@@ -81,16 +84,26 @@ describe("the magpie among the pair", () => {
   )
 
   it("puts both out of what they do together with a bell", () => {
-    const run = inLoft()
-    waitFor(run, "huffkin", "chord")
-    const right = Math.max(...foesOf(run).map(({ x }) => x))
-    // Too far off to rob one of them.
-    Object.assign(run.hero, { x: right + 330, facing: -1 })
-    give(run, "bell")
-    pressKnack(run)
-    playUntil(run, () => knackOf(run).thrown.length === 0)
-    expect(foesOf(run).map(({ mood }) => mood)).not.toContain("windup")
-    expectBothToGoOn(run)
+    for (const seed of SEEDS) {
+      const run = inLoft(seed)
+      waitFor(run, "huffkin", "chord")
+      const all = foesOf(run).map(({ x }) => x)
+      const wide = run.rooms[run.at].grid[0].length * CELL
+      // Too far off to rob one of them, on the side where there is no wall.
+      const right = Math.max(...all) + 330
+      const isWall = right > wide - 2 * CELL
+      const place = isWall
+        ? { x: Math.min(...all) - 330, facing: 1 }
+        : { x: right, facing: -1 }
+      Object.assign(run.hero, place)
+      // Or it would pluck what is in the air instead of throwing.
+      run.shots = []
+      give(run, "bell")
+      pressKnack(run)
+      playUntil(run, () => knackOf(run).thrown.length === 0)
+      expect(foesOf(run).map(({ mood }) => mood)).not.toContain("windup")
+      expectBothToGoOn(run)
+    }
   })
 
   it("takes brass from the bellows, and the voice from the pipe", () => {
