@@ -7,12 +7,14 @@ import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 /** Its mat goes so far to both sides of its crumb, if the floor does. */
 const MAT_REACH = 4 * CELL
 const STANDS_OVER_MAT = 2 * CELL
-/** From here on it comes to the edge, to look at whoever is there. */
+/** From here on it comes nearer, to look at whoever is there. */
 const NOTICES = 11 * CELL
 const PACE_SPEED = 2.6
 const HOME_SPEED = 5.5
 /** It keeps this far from who is on its mat, and from the edges of it. */
 const NEAR = 1.9 * CELL
+/** And this far from who is beside it, out of reach of a sword. */
+const FAR = 3.7 * CELL
 const FROM_EDGE = 0.7 * CELL
 const IDLE_STEPS = 30
 const WINDUP_STEPS = 38
@@ -136,8 +138,10 @@ export const crumbailiff: FoeKind = {
         const { x } = run.hero
         const isNear = Math.abs(x - foe.x) < NOTICES
         if (isNear) turnToHero(foe, run)
-        paceTo(foe, isNear ? x - foe.facing * NEAR : foe.homeX, mat)
-        if (foe.moodSteps > IDLE_STEPS && isTrespassing(foe, run, mat)) {
+        const isOnMat = isTrespassing(foe, run, mat)
+        const away = isOnMat ? NEAR : FAR
+        paceTo(foe, isNear ? x - foe.facing * away : foe.homeX, mat)
+        if (foe.moodSteps > IDLE_STEPS && isOnMat) {
           foe.attack = "roll"
           setMood(foe, "windup")
         }

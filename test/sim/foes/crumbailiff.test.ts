@@ -44,6 +44,19 @@ describe("the crumbailiff", () => {
     }
   })
 
+  it("can't be hit by a sword from beside its mat", () => {
+    const run = runIn(ROOM)
+    const { left } = matIn(run)
+    const beside = left - 5
+    waitAt(run, beside, ({ step }) => step > 200)
+    const { health } = bailiffOf(run)
+    for (let i = 0; i < 300; i += 1) {
+      standAt(run, beside)
+      play(run, { attack: i % 40 === 0 }, 1)
+    }
+    expect(bailiffOf(run).health).toBe(health)
+  })
+
   it("never leaves its mat by itself", () => {
     const run = runIn(ROOM)
     const { left, right } = matIn(run)
