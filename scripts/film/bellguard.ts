@@ -63,6 +63,16 @@ export const filmsOfBell = ({ inRoom, alone, put }: Tools) => {
       (at) => holds(at, 190, 150),
       300,
     ),
+    /** The last of a room falls, and he takes a bow. */
+    "bell-bow": () =>
+      inRoom({
+        stage(run) {
+          alone(run)
+          put(run, "sloshpot", { away: 2, health: 1 })
+        },
+        press: (at) => ({ attack: at === 6 }),
+        steps: 150,
+      }),
     "bell-all": film(
       ["hotButter", "olderSister", "unhurriedClapper"],
       (at) => holds(at, 130, 90),
