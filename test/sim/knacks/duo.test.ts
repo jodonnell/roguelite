@@ -4,6 +4,8 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { foresee } from "@/src/sim/foresee"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { BellguardKnack } from "@/src/sim/heroes/knacks/bellguard"
+import { tellKnack } from "@/src/sim/knack"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import { MOST_BALLS, sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -220,5 +222,42 @@ it.each(names)(
     run.hero.dashes = 1
     mash(run, 60 * 150, 7)
     expect(run.ending).toBe("won")
+  },
+)
+
+it.each([
+  ["huffkin", "chord"],
+  ["treble", "chord"],
+  ["huffkin", "skylark"],
+  ["treble", "skylark"],
+] as const)(
+  "the bell stops %s in the middle of their %s, and both go on after it",
+  (kind, attack) => {
+    const run = facing("bellguard")
+    still(run)
+    const [one, other] = foesOf(run)
+    for (const foe of [one, other]) begin(foe, attack)
+    const stopped = get(run, kind)
+    playUntil(run, () => stopped.mood === "strike", {}, 200)
+    // It comes down hard in its bell, right there.
+    Object.assign(run.hero, { x: stopped.x, y: stopped.y })
+    Object.assign(run.hero.knack as BellguardKnack, { bell: "down", fall: 99 })
+    tellKnack(run, "landed")
+    expect(stopped.stunSteps).toBeGreaterThan(0)
+    expect(stopped.mood).toBe("rest")
+    Object.assign(run.hero.knack as BellguardKnack, { bell: "worn", fall: 0 })
+    const begun = new Set<number>()
+    playUntil(
+      run,
+      () => {
+        for (const foe of [one, other]) {
+          if (foe.mood === "windup") begun.add(foe.id)
+        }
+        return begun.size === 2
+      },
+      {},
+      1200,
+    )
+    expect(begun.size).toBe(2)
   },
 )
