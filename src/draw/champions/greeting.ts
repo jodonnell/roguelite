@@ -5,6 +5,7 @@ import type { Run } from "@/src/sim/state"
 import type { Corner } from "../hud/clear"
 import { INK } from "../look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
+import { turns } from "../turns"
 import { words } from "../words"
 import { DARK_GOLD } from "./dress"
 import { createPrize } from "./prize"
@@ -29,7 +30,8 @@ const TAIL = 20
 const EDGE = { side: 30, top: 190 }
 
 const createPlate = (run: Run, foe: Foe) => {
-  const text = words(champions[foe.kind]?.greeting ?? "", 0, 0, {
+  const said = champions[foe.kind]?.greeting ?? ""
+  const text = words(said, 0, 0, {
     size: 30,
     color: "#fff2d0",
   })
@@ -64,7 +66,7 @@ const createPlate = (run: Run, foe: Foe) => {
     .stroke({ color: INK, width: 10, join: "round" })
     .stroke({ color: DARK_GOLD, width: 3.5, join: "round" })
   const view = new Container({ children: [pane, text, prize] })
-  return { view, half, high }
+  return { view, said, half, high }
 }
 
 /** What a champion says as it sees the hero, and what it has on it. */
@@ -97,6 +99,8 @@ export const createGreetingView = (): GreetingView => {
         clear()
         return
       }
+      // What it says is on the screen alone.
+      shown.view.visible = turns.ask("champion", "danger", shown.said)
       if (run.freeze === 0) age += 1
       // Nothing covers its first warning.
       if (foe.isNicked) age = Math.max(age, STAYS_STEPS - NICKED_STEPS)
