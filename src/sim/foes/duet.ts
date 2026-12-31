@@ -446,6 +446,11 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
     quarrel: QUARREL,
     flat: FLAT,
   }
+  // Dazed in between two attacks, it has none to go on with.
+  if (!(foe.attack in turns)) {
+    setMood(foe, "idle")
+    return
+  }
   const turn = turns[foe.attack]
   const pace = paceOf(foe)
   switch (foe.mood) {

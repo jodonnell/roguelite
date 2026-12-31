@@ -8,8 +8,10 @@ import { type QuirkName, quirks, quirksOf } from "./quirks"
 import { draw, type Keeper, pick } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
+import { BORN, beginWeak, putMightIn } from "./strength"
 import { type Likeness, tellOf } from "./tales"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+import { heroOf, isAtHome } from "./upgrades/tree"
 import type { Upgrade } from "./upgrades/upgrade"
 import { type WeaponName, weapons } from "./weapons"
 import { wield } from "./weapons/wield"
@@ -25,7 +27,12 @@ export type Heir = Readonly<{
 }>
 
 /** Whoever draws the heirs, and the family that they are born into. */
-type Family = Keeper & Readonly<{ family?: readonly Ancestor[] }>
+type Family = Keeper &
+  Readonly<{
+    family?: readonly Ancestor[]
+    /** What it has bought. If it isn't said, all kinds of heirs are born into it. */
+    levels?: Levels
+  }>
 
 const HEIRS = 3
 /** One in this many takes after somebody. The first asked is the last's child. */
@@ -48,7 +55,7 @@ export const drawHeirs = (
   gone = keeper.family?.length ?? MANY_GONE,
   deeds: readonly DeedName[] = [],
 ): Heir[] => {
-  const { family = [] } = keeper
+  const { family = [], levels } = keeper
   const firstNames = [...FIRST_NAMES, ...namesFrom(deeds, "first")]
   const lastNames = [...LAST_NAMES, ...namesFrom(deeds, "last")]
   // The very first isn't drawn: see `firstCastle.ts`.
@@ -64,13 +71,20 @@ export const drawHeirs = (
   const pickNew = <Item extends string>(items: readonly Item[]) =>
     pick(keeper, items.filter(isNew))
   const open = {
-    hero: (Object.keys(heroes) as HeroName[]).filter((one) => has("hero", one)),
+    hero: (Object.keys(heroes) as HeroName[]).filter(
+      (one) => !levels || isAtHome(levels, one),
+    ),
     quirk: (Object.keys(quirks) as QuirkName[]).filter((one) =>
       has("quirk", one),
     ),
   }
   const freshOf = {
-    hero: () => open.hero.filter((one) => isFresh("hero", one) && isNew(one)),
+    // Whoever has just hatched, and those that nobody has been so far.
+    hero: () =>
+      open.hero.filter(
+        (one) =>
+          !!levels && !family.some(({ hero }) => hero === one) && isNew(one),
+      ),
     quirk: () =>
       open.quirk.filter((one) => isFresh("quirk", one) && isNew(one)),
   }
@@ -126,6 +140,14 @@ const likenessTo = (
   return ways.length > 0 ? { of, in: pick(keeper, ways) } : null
 }
 
+/** How far an upgrade has come for an heir: that of another hero is none to it. */
+export const levelFor = (
+  heir: Pick<Heir, "hero">,
+  levels: Levels,
+  name: UpgradeName,
+): number =>
+  (heroOf(name) ?? heir.hero) === heir.hero ? (levels[name] ?? 0) : 0
+
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
  * upgrades, by what the family has done, by what it wears and by its quirks. The
@@ -137,15 +159,18 @@ export const statsOf = (
   weapon: WeaponName | null = null,
   worn: Worn = {},
   deeds: readonly DeedName[] = [],
+  born = BORN,
 ): Stats => {
   const kind = heroes[heir.hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
+  beginWeak(stats, born)
   // Always in the same order, whichever was bought first.
   for (const name of Object.keys(upgrades) as UpgradeName[]) {
-    const { onlyFor, change }: Upgrade = upgrades[name]
-    const level = levels[name] ?? 0
-    if (level > 0 && (onlyFor ?? heir.hero) === heir.hero) change(stats, level)
+    const { change }: Upgrade = upgrades[name]
+    const level = levelFor(heir, levels, name)
+    if (level > 0) change?.(stats, level)
   }
+  putMightIn(stats)
   applyBoons(stats, deeds, heir.hero)
   wear(stats, worn)
   for (const { change } of quirksOf(heir)) change?.(stats)

@@ -1,4 +1,4 @@
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { QuirkName } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"

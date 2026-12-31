@@ -96,9 +96,14 @@ export const spillCake = (run: Run, x: number, y: number) =>
   spill(run, { look: "cake", value: cakeWorth(run, CAKE_HEALTH) }, x, y)
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
-  if (look === "coin") run.gold += value
-  else feed(run, value)
-  run.events.push({ type: look, x, y, value })
+  if (look === "coin") {
+    run.gold += value
+    run.events.push({ type: look, x, y, value })
+    return
+  }
+  const healed = Math.round(value * run.stats.cakeShare)
+  feed(run, healed)
+  run.events.push({ type: look, x, y, value: healed })
 }
 
 /** Keeps loot from rolling or falling out of an open door. */

@@ -8,6 +8,7 @@ import {
   type Hero,
   isPlunging,
   stepHero,
+  canDash,
 } from "@/src/sim/hero"
 import { castsIn } from "@/src/sim/conjure"
 import { allFurniture } from "@/src/sim/furniture"
@@ -973,10 +974,10 @@ export const createBot = (
     const plans = isUp
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
-    const canDash = hero.dashes > 0 && hero.dashRest === 0 && !hasOwnDash
+    const isRested = canDash(hero, run.stats) && !hasOwnDash
     const more = [
-      ...(canDash ? dashes : []),
-      ...(canDash && dashesFar ? (isUp ? lateDashes : farJumps) : []),
+      ...(isRested ? dashes : []),
+      ...(isRested && dashesFar ? (isUp ? lateDashes : farJumps) : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(casterIn(run) && !isCalm ? casts : []),

@@ -6,7 +6,7 @@ import {
   richesOf,
 } from "@/src/sim/candles"
 import { hurtFoe, hurtHero, stingFoe } from "@/src/sim/hurt"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { startRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
 

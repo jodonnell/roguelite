@@ -105,8 +105,6 @@ export const enterRoom = (run: Run, room: number, by: number | Place) => {
   if (door) placeAt(run, door)
   else if (!isDoor) putAt(run, by)
   run.hero.moths = run.stats.moths
-  run.hero.hasStood = false
-  run.hero.hasCast = false
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   tellKnack(run, "enteredRoom")
   moveCraft(run)

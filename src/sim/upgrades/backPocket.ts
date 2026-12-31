@@ -1,22 +1,20 @@
 import type { Upgrade } from "./upgrade"
 
 export const backPocket: Upgrade = {
-  name: "Somebody Else's Pocket",
-  blurb:
-    "Stab a foe from behind: the knives go deeper, and its coins come out.",
+  name: "Somebody Else’s Pocket",
+  does: "Stabs from behind hit much harder.",
+  joke: "The other hand is in it already.",
   brings: [
-    "Stabs from behind hit a third harder, and empty the pocket.",
-    "They hit two thirds harder.",
-    "Twice as hard. An emptied pocket lets you dash again at once.",
+    "Half as hard again.",
+    "Twice as hard.",
+    "Two and a half times as hard.",
   ],
-  feather: 4,
+  branch: "magpie",
+  place: 1,
   levels: 3,
-  cost: 260,
-  growth: 2.3,
-  needs: { type: "gone", hero: "magpie" },
-  onlyFor: "magpie",
+  cost: 500,
+  growth: 1.5,
   change(stats, level) {
-    stats.backstab = 0.35 * level
-    if (level >= 3) stats.pocketDash = true
+    stats.backstab = 0.5 * level
   },
 }
