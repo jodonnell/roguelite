@@ -5,7 +5,7 @@ export const twoStairs: RoomTemplate = {
   kind: "hall",
   name: "The Weather House",
   tale: "He comes out for the rain, and she for the sun. They last met at their wedding.",
-  furniture: { 1: "weatherPair" },
+  furniture: { 1: "weatherPair", 2: "chime" },
   picture: String.raw`
 ##############TTTT##############
 ############//....\\############
@@ -24,7 +24,7 @@ L............######............R
 ####/........######........\####
 ###/.........######.o.......\###
 #.......-----######-----.......#
-#............######............#
+#............######..2.........#
 #.$..........######.........o.o#
 #-----.......######.......-----#
 #............######............#

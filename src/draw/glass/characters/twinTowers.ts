@@ -92,6 +92,14 @@ const sky = (cut: Cutter) => {
   }
 }
 
+/** The bell for supper hangs on it. When it rang, one ducked. */
+const post = (cut: Cutter) => {
+  const wood = { colors: ["#6a5058", "#745a62"], light: 0.48, lead: 6 }
+  cut(box(at(42.9), at(28.7), at(0.44), at(FLOOR - 28.7)), wood)
+  cut(cells([42.9, 30.3, 41.9, 29.1, 42.2, 28.9, 43.1, 29.9]), wood)
+  cut(box(at(41), at(28.6), at(2.7), at(0.42)), wood)
+}
+
 /** The hills, and the town that lay between the two and ducked. */
 const town = (cut: Cutter) => {
   cut(
@@ -332,6 +340,7 @@ export const twinTowers: Character = {
   back(cut) {
     sky(cut)
     town(cut)
+    post(cut)
     tower(cut)
     hall(cut)
     block(cut)

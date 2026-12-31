@@ -5,6 +5,7 @@ import { bubble } from "./bubble"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import { dangler } from "./dangler"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
@@ -55,10 +56,13 @@ export const furniture = {
   cauldron,
   chandelier,
   cheese,
+  chime: dangler,
+  deskBell: dangler,
   diary,
   doorstop,
   drawer,
   fuse,
+  ham: dangler,
   honeyPlug,
   inkNib,
   jelly,
@@ -68,7 +72,9 @@ export const furniture = {
   moth,
   mouseTrap,
   nightLamp,
+  pan: dangler,
   pennyJam,
+  pocketWatch: dangler,
   popUp,
   readingPile,
   rose,
@@ -78,6 +84,7 @@ export const furniture = {
   stormJar,
   stuckDrawer,
   suds,
+  supperBell: dangler,
   thimbles,
   toad,
   towerClock,
@@ -87,6 +94,7 @@ export const furniture = {
   visor,
   waxLid,
   weatherPair,
+  weddingBells: dangler,
   whaleTail,
   zip,
 } satisfies Record<string, FurnitureKind>

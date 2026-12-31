@@ -8,8 +8,7 @@ import { ledgeOf, pieceOf, setOn, strikeAt } from "./roomWith"
 
 /** It is laid through one room, so it is tried in that. */
 const store = () => {
-  const { picture, furniture } = rooms.wickWalk
-  const run = runIn(picture, { furniture })
+  const run = runIn(rooms.wickWalk.picture, { furniture: { 1: "fuse" } })
   const { homeX, homeY } = pieceOf(run)
   Object.assign(run.hero, { x: homeX - 2 * CELL, y: homeY, facing: 1 })
   run.rooms[run.at].foes.length = 1

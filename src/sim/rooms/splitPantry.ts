@@ -5,14 +5,14 @@ export const splitPantry: RoomTemplate = {
   kind: "hall",
   name: "Half Each",
   tale: "Two aunts got one pantry between them, and a saw. They fell out before they were through.",
-  furniture: { 1: "saw" },
+  furniture: { 1: "saw", 2: "ham" },
   picture: String.raw`
 ######TTTT######################
 ####//....\\##############//...#
 ##//........\\##########//.....#
 #.............########//.......#
 #.......------######//.........R
-#.............####.............R
+#........2....####.............R
 #.oo..........####.............R
 #------.......####........######
 #.............####...b.........#

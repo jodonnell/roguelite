@@ -209,7 +209,7 @@ const crane = (cut: Cutter) => {
   for (let x = 13.4; x < 51; x += 5.3) {
     board(cut, [x, OLD - 0.02, 0.34, 0.8], { colors: ["#8a86a8"], light: 0.54 })
   }
-  for (const [i, x] of [16.4, 18.9, 21, 23.2, 25.8, 28].entries()) {
+  for (const [i, x] of [19.6, 21.8, 24, 26.3, 28.6, 31].entries()) {
     pan(cut, x, OLD + 0.7, 0.86 - (i % 2) * 0.2, i)
   }
 }

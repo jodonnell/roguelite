@@ -6,6 +6,15 @@ import { bubble } from "./bubble"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import {
+  chime,
+  deskBell,
+  ham,
+  pan,
+  pocketWatch,
+  supperBell,
+  weddingBells,
+} from "./dangler"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
@@ -56,10 +65,13 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   cauldron,
   chandelier,
   cheese,
+  chime,
+  deskBell,
   diary,
   doorstop,
   drawer,
   fuse,
+  ham,
   honeyPlug,
   inkNib,
   jelly,
@@ -69,7 +81,9 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   moth,
   mouseTrap,
   nightLamp,
+  pan,
   pennyJam,
+  pocketWatch,
   popUp,
   readingPile,
   rose,
@@ -79,6 +93,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   stormJar,
   stuckDrawer,
   suds,
+  supperBell,
   thimbles,
   toad,
   towerClock,
@@ -88,6 +103,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   visor,
   waxLid,
   weatherPair,
+  weddingBells,
   whaleTail,
   zip,
 }

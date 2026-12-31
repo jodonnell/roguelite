@@ -124,8 +124,8 @@ const tidyHalf = (cut: Cutter) => {
   }
   // A plate rail, and the plates of it, under the hatch
   board(cut, [8, 4, 6, 0.4], { ...NEAT, light: 0.52 })
-  for (let i = 0; i < 4; i += 1) {
-    const x = at(8.9 + i * 1.4)
+  for (let i = 0; i < 3; i += 1) {
+    const x = at(10.7 + i * 1.3)
     cut(ellipse(x, at(5.15), at(0.56), at(0.56), 20), {
       colors: ["#7c98a8", "#8aa4b0"],
       light: 0.44,
@@ -134,7 +134,7 @@ const tidyHalf = (cut: Cutter) => {
       lead: 4.4,
       inner: 2,
     })
-    beam(cut, [8.9 + i * 1.4, 4.2, 8.9 + i * 1.4, 4.7], 0.08, NEAT)
+    beam(cut, [10.7 + i * 1.3, 4.2, 10.7 + i * 1.3, 4.7], 0.08, NEAT)
   }
   // The counter, down to the floor
   board(cut, [3, 13.3, 8, 2.7], { colors: ["#2c5666"], light: 0.4 })
