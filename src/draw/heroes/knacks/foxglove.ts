@@ -18,6 +18,7 @@ import { isStoneAt } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { createPart } from "../../glass/part"
@@ -52,6 +53,9 @@ const POLLEN = ["#ffe08a", "#fff0c8"]
 const gardenOf = ({ hero }: Run): FoxgloveKnack | null =>
   hero.knack?.of === "foxglove" ? hero.knack : null
 
+/** So long her flowers wave once a room is won. */
+const CHEERS = 120
+
 const createFlower = () => {
   const root = createPart(leaves).view
   const boots = [createPart(boot).view, createPart(boot).view]
@@ -80,12 +84,21 @@ const createFlower = () => {
   /** How far it has walked in its boots, if it has any. */
   let walked = 0
   let isShod = false
+  /** For how many more steps it waves, and how far its hand is turned by that. */
+  let cheer = 0
+  let [wave, waved] = [0, 0]
+  const cheers = () => Math.sin(cheer * 0.34) * 0.5
   let time = Math.random() * 100
   let reach: PointData | null = null
 
   return {
     view,
     kick: (by: number) => bent.kick(by),
+    /** It waves at her with its whole hand. */
+    wave() {
+      cheer = CHEERS
+      grown.kick(0.25)
+    },
     /** It ducks, and springs up again. */
     press: () => grown.kick(-0.5),
     step(
@@ -137,7 +150,10 @@ const createFlower = () => {
         target = Math.atan2(aside, Math.max(60, up)) * 0.5 + tug
       }
       bent.step(target)
-      spread.step(flower.isOpen && !reach ? 1 : 0)
+      cheer = Math.max(0, cheer - 1)
+      waved = wave
+      wave = Math.min(1, cheer / 14, (CHEERS - cheer) / 10) * cheers()
+      spread.step((flower.isOpen && !reach) || cheer > 0 ? 1 : 0)
     },
     draw(flower: Flower, alpha: number) {
       const high = mix(was.grown, grown.now(), alpha)
@@ -175,7 +191,8 @@ const createFlower = () => {
       stem.scale.set(1, tall)
       head.position.set(0, -STALK * tall + 8)
       // The glove nods while it is shut, and looks up when it is open.
-      head.rotation = bend * 0.7 + (isShut ? 0.3 : Math.sin(time * 0.06) * 0.06)
+      const nod = isShut ? 0.3 : Math.sin(time * 0.06) * 0.06
+      head.rotation = bend * 0.7 + nod + mix(waved, wave, alpha)
       const size = isShut ? 1.02 + open * 0.3 : 0.6 + open * 0.6
       const big = size * (1 + 0.14 * eager)
       head.scale.set(big * (isShut ? 1 : 0.5 + open * 0.5), big)
@@ -377,6 +394,7 @@ const create = (sparks: Sparks): KnackView => {
   const seeds = new Map<number, Container>()
   let time = 0
   let isStill = false
+  let hasFoes = false
 
   const forget = () => {
     for (const { view } of flowers.values()) view.destroy({ children: true })
@@ -606,6 +624,10 @@ const create = (sparks: Sparks): KnackView => {
         trailSeeds(garden)
       }
       for (const event of run.events) show(event, garden)
+      // The last one has fallen, and all of her garden is glad.
+      const isNow = !isWon(run.rooms[run.at])
+      if (hasFoes && !isNow) for (const one of flowers.values()) one.wave()
+      hasFoes = isNow
       swarm.step(garden.swarm, isStill)
     },
     draw(run, alpha) {

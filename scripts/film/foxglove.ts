@@ -102,6 +102,21 @@ export const witchScenes = {
       ],
       280,
     ),
+  /** The last foe falls, and her flowers wave at her. */
+  "witch-won": () =>
+    witch(
+      [],
+      [["sloshpot", 7, "still"]],
+      [
+        [4, 6, "spell"],
+        [30, 32, "left"],
+        [34, 36, "spell"],
+        [60, 62, "right"],
+        [64, 110, "attack"],
+        [130, 180, "attack"],
+      ],
+      300,
+    ),
   "witch-cling": () =>
     witch(
       ["clingingSeed"],
