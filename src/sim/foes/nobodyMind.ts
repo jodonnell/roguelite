@@ -25,6 +25,8 @@ export type Hollow = Readonly<{
   left: number
   /** For how long he has been in the dark, or since he was caught in the light. */
   unseen: number
+  /** For so many more steps he is on his guard, and catches what is sent at him. */
+  wary: number
   /** Where the hero came in. */
   came: number
 }>
@@ -50,6 +52,7 @@ const NOTHING: Hollow = {
   way: 1,
   left: 0,
   unseen: 0,
+  wary: 0,
   came: 0,
 }
 

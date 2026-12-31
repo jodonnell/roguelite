@@ -35,7 +35,7 @@ type Phase = Readonly<{
   slaps: number
 }>
 
-const HEALTH = 1600
+const HEALTH = 1350
 /** So long nothing is to be seen but his eyes, if nobody comes near. */
 export const WAKE_STEPS = 190
 const SKIPS_AFTER = 260
@@ -45,6 +45,8 @@ const CRACK_STEPS = 84
 /** What he has been in the dark for, before light on his face takes him by surprise. */
 const DARK_STEPS = 45
 const CAUGHT_STEPS = 82
+/** So long after that he looks out for the lamp. */
+const WARY_STEPS = 110
 /** The lamp in his face: this many blows of the hero at once. */
 const IN_HIS_FACE = 2.5
 /** The lamp is near enough to the hero to have it touched. */
@@ -162,6 +164,7 @@ const lookAround = (foe: Foe, run: Run) => {
   setHollow(foe, {
     light: lightIn(foe, run),
     unseen: isSeen(foe) ? 0 : hollowOf(foe).unseen + 1,
+    wary: Math.max(0, hollowOf(foe).wary - 1),
   })
   // Where he isn't, nothing meets him.
   if (partsOf(foe).length === 0) foe.safeSteps = Math.max(foe.safeSteps, 1)
@@ -218,6 +221,7 @@ const catchIn = (foe: Foe, run: Run, isStruck: boolean) => {
   foe.attack = "caught"
   setMood(foe, "rest")
   setHollow(foe, { unseen: 0, left: 0 })
+  if (isStruck) setHollow(foe, { wary: CAUGHT_STEPS + WARY_STEPS })
   antic(foe, run, isStruck ? "in his face" : "caught", {
     x: foe.x,
     y: foe.y - 330,
@@ -230,6 +234,17 @@ const feelLight = (foe: Foe, run: Run) => {
   const isFlying = lamp?.state === "loose" && Math.abs(lamp.vx) > 5
   if (lamp && isFlying && overlaps(boxOfLamp(lamp), boxOfCoat(foe))) {
     const way = lamp.vx > 0 ? 1 : -1
+    // His hands are there, so it falls down before him.
+    const isWary = hollowOf(foe).wary > 0
+    if (isWary && foe.attack === "caught") {
+      lamp.vx *= -0.35
+      return
+    }
+    if (isWary) {
+      setState(lamp, "held")
+      antic(foe, run, "takes", lamp)
+      return
+    }
     lamp.vx *= -0.35
     foe.safeSteps = 0
     const damage = ownStats(run).damage * IN_HIS_FACE

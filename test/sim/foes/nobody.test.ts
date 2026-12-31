@@ -179,6 +179,33 @@ describe("Nobody", () => {
     expect(him(run).health).toBeLessThan(health)
   })
 
+  /** The lamp comes flying at his coat once more. */
+  const throwAgain = (run: ReturnType<typeof facingHim>) => {
+    const { x, y } = him(run)
+    const at = { x: x - 200, y: y - 200, vx: 19, vy: -3 }
+    Object.assign(lampOf(run), { ...at, state: "loose", steps: 0 })
+    return play(run, {}, 12)
+  }
+
+  it("has his hands before his face then, and catches the next one", () => {
+    const run = facingHim(1)
+    him(run).x = 1100
+    standBy(run, 300, 0)
+    expect(told(throwAgain(run))).toContain("in his face")
+    const { health } = him(run)
+    expect(told(throwAgain(run))).not.toContain("in his face")
+    // He is on his guard, once he has got over it.
+    playUntil(run, () => him(run).attack !== "caught")
+    expect(told(throwAgain(run))).toContain("takes")
+    expect(lampOf(run).state).toBe("held")
+    expect(him(run).health).toBe(health)
+    // But nobody is that forever.
+    play(run, {}, 200)
+    him(run).attack = "ready"
+    setMood(him(run), "idle")
+    expect(told(throwAgain(run))).toContain("in his face")
+  })
+
   it("comes for a lamp that lies about, and that glove can be struck", () => {
     const run = facingHim(1)
     const lamp = lampOf(run)
