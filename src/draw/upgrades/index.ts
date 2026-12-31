@@ -13,6 +13,7 @@ import { fireflyJar } from "./fireflyJar"
 import { goodChina } from "./goodChina"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
+import { hopscotch } from "./hopscotch"
 import { longLook } from "./longLook"
 import { nimbleWrists } from "./nimbleWrists"
 import { politeHelm } from "./politeHelm"
@@ -37,6 +38,7 @@ const emblems: Partial<Record<UpgradeName, Emblem>> = {
   goodChina,
   heavyHeels,
   honeyThimble,
+  hopscotch,
   longLook,
   nimbleWrists,
   politeHelm,

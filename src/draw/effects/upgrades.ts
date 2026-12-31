@@ -20,6 +20,7 @@ const HONEY = ["#ffb01e", "#ffe08a", "#f59a16"]
 const PORRIDGE = ["#fff0d0", "#ffd9a0", "#ffffff"]
 const THORNS = ["#6ad86a", "#c8f05a", "#ff9ab0"]
 const DOUGH = ["#ffe2b0", "#e8b46a", "#fff6e0"]
+const CHALK = ["#ffffff", "#ffc8dc", "#bfe8ff"]
 
 type Trick = (
   event: GameEvent & { type: "upgrade" },
@@ -188,6 +189,24 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
       const colors = SHOT_COLORS.shard
       burst(event, { count: 8, colors, vy: -4, speed: 9, size: 18 })
       glint(event, 1, colors[0])
+    },
+  },
+  hopscotch: {
+    hop(event, { burst, say }, run) {
+      burst(event, { count: 5, colors: CHALK, vy: 4, speed: 4, size: 16 })
+      // Here, the reach is how often it has hopped.
+      const size = 0.6 + Math.min(5, event.reach) * 0.08
+      const busy = mustBeSeen(run)
+      const at = { x: event.x, y: event.y - 100 }
+      say(`${event.reach}`, at, { color: CHALK[event.reach % 3], size, busy })
+    },
+    home(event, { dust, ring, say, shakeBy }, run) {
+      ring(event, 170, CHALK, 20)
+      dust(event, { count: 12, speed: 12 })
+      const busy = mustBeSeen(run)
+      const at = { x: event.x, y: event.y - 170 }
+      say("home!", at, { color: CHALK[0], size: 0.8, busy })
+      shakeBy(12)
     },
   },
 }

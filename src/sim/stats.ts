@@ -145,6 +145,11 @@ export type Stats = {
   splinters: number
   /** They fly to both sides, and through all. */
   shardsGoOn: boolean
+  /** How much harder each bounce makes the next plunge, and how many count. */
+  hopDamage: number
+  mostHops: number
+  /** After a few of them, its landing sends a gust both ways. */
+  hopGust: boolean
   /** For how many steps the foe that is nearest to it then sticks where it is. */
   stickSteps: number
   /** How much health it can have on top of all of it, by what heals it. */
@@ -266,6 +271,9 @@ export const PLAIN_STATS = {
   jarShards: 0,
   splinters: 0,
   shardsGoOn: false,
+  hopDamage: 0,
+  mostHops: 0,
+  hopGust: false,
   honeyKept: 0,
   potBursts: false,
   floatSpeed: null,

@@ -95,6 +95,8 @@ export type Hero = Body & {
   hasRisen: boolean
   /** It has cast a found spell in this room. */
   hasCast: boolean
+  /** How often it has bounced since it was on the ground, if that counts. */
+  hops: number
   /** What a hit has set loose, and comes when all moves again. */
   owed: ("scald" | "pot" | "shell")[]
   /** A hit has got through to it that it has yet to answer. */
@@ -170,6 +172,7 @@ export const createHero = (
   honey: 0,
   hasRisen: false,
   hasCast: false,
+  hops: 0,
   owed: [],
   isStung: false,
   calmSteps: 0,

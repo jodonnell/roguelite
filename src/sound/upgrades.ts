@@ -137,6 +137,19 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       }
     },
   },
+  hopscotch: {
+    // Each hop is a step higher than the last: here, the reach is their count.
+    hop(synth, count) {
+      pluck(synth, rising(count + 1), 0.17)
+      noise(synth, { from: 3800, length: 0.03, loud: 0.07 })
+    },
+    home(synth) {
+      boom(synth, 52, 0.5)
+      for (const [i, step] of [6, 4, 2, 0].entries()) {
+        pluck(later(synth, i * 0.05), rising(step), 0.13)
+      }
+    },
+  },
 }
 
 export const soundOfUpgrade = (

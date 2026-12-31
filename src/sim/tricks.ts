@@ -13,6 +13,7 @@ import { canCut } from "./stepShots"
 import { hitIn } from "./hits"
 import { hitAround, middleOf, show } from "./tricks/around"
 import { breakPot, holdFast } from "./tricks/honey"
+import { endHops } from "./tricks/hops"
 import { biteWithCoins, payRoom } from "./tricks/purse"
 
 /*
@@ -251,6 +252,7 @@ export const stepTricks = (run: Run) => {
   biteWithCoins(run)
   settleDough(run)
   kick(run)
+  endHops(run)
   calmDown(run)
   flyOn(run)
   shakeJar(run)

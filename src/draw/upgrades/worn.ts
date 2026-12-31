@@ -28,6 +28,7 @@ const GLINT_STEPS = 16
 /** How high the wisps of steam rise. */
 const STEAM_HIGH = 62
 const WISPS = 3
+const SQUARE = 26
 
 /** What the family bought, where it is seen on the hero, and on foes. */
 export const createWornView = (): WornView => {
@@ -137,9 +138,28 @@ export const createWornView = (): WornView => {
     }
   }
 
+  /** The squares that have been hopped, one over the other under the feet. */
+  const hopscotch: Wears = ({ run, x, y, now }) => {
+    const { hops } = run.hero
+    for (let i = 0; i < hops; i += 1) {
+      const at = {
+        x: x + Math.sin(now * 0.05 - i * 0.7) * 5,
+        y: y + 24 + i * (SQUARE + 5),
+      }
+      const isFull = hops >= run.stats.mostHops
+      under.rect(at.x - SQUARE / 2, at.y - SQUARE / 2, SQUARE, SQUARE).stroke({
+        color: isFull ? "#ffe08a" : "#ffffff",
+        width: 4,
+        alpha: 0.85 - i * 0.1,
+        join: "round",
+      })
+    }
+  }
+
   /** In the order in which they lie over each other. */
   const wears = {
     deepPurse,
+    hopscotch,
     porridge,
     honeyThimble,
     nimbleWrists,
