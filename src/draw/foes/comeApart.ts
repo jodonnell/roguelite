@@ -136,6 +136,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { clatters: ["shell"], topples: ["head"] },
     apart: 3,
   },
+  // Its legs go their own ways at last.
+  circumspect: {
+    most: "clatters",
+    but: { topples: ["farLeg", "nearLeg"], springs: ["head", "bow"] },
+    apart: 4,
+  },
   cousin: {
     most: "rises",
     but: { topples: ["sack"], clatters: ["monocle"], sails: ["moustache"] },

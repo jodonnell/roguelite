@@ -3,6 +3,7 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { circumspect } from "./circumspect"
 import { cousin } from "./cousin"
 import type { FoeGlass } from "./figure"
 import { dandelord } from "./dandelord"
@@ -34,6 +35,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   biter,
   buttress,
   candleback,
+  circumspect,
   cousin,
   dandelord,
   crumbailiff,

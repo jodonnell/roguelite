@@ -132,7 +132,12 @@ export type FoeKind = Readonly<{
   /** Whether only its parts do harm now, and its body doesn't. */
   isBodyHarmless?: (foe: Foe) => boolean
   /** What it hurts of the other foes now, as it doesn't look who is there. */
-  tramples?: (foe: Foe) => Readonly<{ box: Box; damage: number }> | null
+  tramples?: (foe: Foe) => Readonly<{
+    box: Box
+    damage: number
+    /** If it is no box, but a line somewhere in it: the pieces of that. */
+    pieces?: readonly Box[]
+  }> | null
   /** What it leaves behind when it falls. */
   gold: number
   /** The doors are shut while one lives, and the run is won when the last falls. */

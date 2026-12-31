@@ -194,6 +194,23 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     brim(white, 25),
     disc(32, -10, 6.5, 6.5, white, { outer: 3, light: 1.2 }),
   ],
+  /** A hinge with the knob on it. */
+  circumspect: ([steel, plum, gold]) => [
+    {
+      points: [-6, -16, -8, -31, 0, -35, 8, -31, 6, -16],
+      colors: [steel],
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    {
+      points: [-21, 1, -19, -12, -8, -20, 8, -20, 19, -12, 21, 1],
+      colors: [plum],
+      outer: 4,
+      light: 1.1,
+    },
+    brim(gold, 26),
+  ],
   /** A wig, with a curl at each side. */
   gavelkind: ([, , wig]) => [
     {

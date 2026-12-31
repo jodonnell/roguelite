@@ -234,6 +234,24 @@ const break_ = (kind: PropName, hits: number) =>
     steps: 34 * hits + 84,
   })
 
+/** A circle is drawn in the hall of the pages. */
+const circle = (press: Press, hasFriend = false) =>
+  inRoom({
+    room: "tornDays",
+    part: 4,
+    column: 8,
+    floor: 34,
+    stage(run) {
+      alone(run)
+      put(run, "circumspect", { away: 6, health: 34 })
+      if (!hasFriend) return
+      put(run, "candleback", { away: 13, health: 40 })
+      run.hero.x += 2 * CELL
+    },
+    press,
+    steps: 290,
+  })
+
 /** The real game, with a family that has this much gold. */
 const realGame = (gold: number) => {
   const legacy = { ...createOldFamily(5), gold }
@@ -460,6 +478,13 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 112,
     }),
+  /** The foes that only the last part has: one goes in to it, and one stays where it is. */
+  "circumspect-in": () =>
+    circle((at) => ({
+      right: at > 78 && at < 118,
+      attack: at > 170 && at % 24 < 3,
+    })),
+  "circumspect-friend": () => circle(() => ({}), true),
   chest: () => break_("chest", 3),
   trove: () => break_("trove", 5),
   jar: () => break_("jar", 1),

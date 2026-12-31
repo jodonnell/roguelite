@@ -2,6 +2,7 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { circumspect } from "./circumspect"
 import { cousin } from "./cousin"
 import { crumbailiff } from "./crumbailiff"
 import type { FoeKind } from "./foe"
@@ -34,6 +35,7 @@ export const foes = {
   biter,
   buttress,
   candleback,
+  circumspect,
   cousin,
   dandelord,
   crumbailiff,

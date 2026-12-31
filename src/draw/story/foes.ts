@@ -52,6 +52,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "It had five eyes, and didn't see that coming.",
     "Let sleeping potatoes lie, somebody had told %.",
   ],
+  circumspect: [
+    "The Circumspect had come full circle.",
+    "It had always kept its distance. % hadn't.",
+    "There was no point left in it.",
+  ],
   gavelkind: [
     "The Gavelkind was overruled.",
     "% appealed, and was heard.",

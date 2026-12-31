@@ -181,6 +181,7 @@ export const parts: readonly Part[] = [
     ],
     foes: [
       "gavelkind",
+      "circumspect",
       "slipsmith",
       "leaflet",
       "omnibus",
