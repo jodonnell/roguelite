@@ -1,7 +1,7 @@
 import { Container, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import { sizeOfWords, words } from "@/src/draw/words"
-import { capOf } from "./caps"
+import { capOf, MOUSE } from "./caps"
 
 type Mark = keyof Device["marks"]
 type Part = Mark | "+"
@@ -18,6 +18,8 @@ const DEEDS = {
   conjure: ["conjure"],
   take: ["up"],
   confirm: ["confirm"],
+  /** Where a click on the page does something else than the key. */
+  enter: ["confirm"],
   back: ["back"],
   clear: ["clear"],
   pause: ["pause"],
@@ -33,10 +35,15 @@ const ARROWS = {
 export type Deed = keyof typeof DEEDS | keyof typeof ARROWS
 
 /** What is to be pressed for something now. */
-const marksOf = (deed: Deed, { kind, marks }: Device): readonly string[] => {
+const marksOf = (
+  deed: Deed,
+  { kind, marks, hasMouse }: Device,
+): readonly string[] => {
   if (deed === "choose" || deed === "look") {
+    if (hasMouse) return [MOUSE]
     return kind === "pad" ? ["cross"] : ARROWS[deed]
   }
+  if (deed === "confirm" && hasMouse) return ["Left click"]
   // The stick does it, whatever is set.
   if (deed === "move" && kind === "pad") return ["stick"]
   if (deed === "plunge" && marks.plunge) return [marks.plunge]
