@@ -60,8 +60,8 @@ const inside = (x: number) => Math.max(WALL, Math.min(SCREEN_WIDTH - WALL, x))
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Sends the light to the hero. Nothing of him could touch it otherwise. */
   shove: {
-    windupSteps: 30,
-    restSteps: 1,
+    windupSteps: 34,
+    restSteps: 10,
     aim(foe, run, left) {
       const lamp = lampIn(run)
       if (!lamp) return
@@ -92,8 +92,8 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /** Comes down flat where the hero stood: be gone by then. */
   slap: {
-    windupSteps: 38,
-    restSteps: 24,
+    windupSteps: 40,
+    restSteps: 30,
     aim(foe, run, left) {
       const { hand, aim } = hollowOf(foe)
       if (left > LOCKS)

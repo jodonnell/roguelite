@@ -44,7 +44,7 @@ const EVERYWHERE = 9000
 const CRACK_STEPS = 84
 /** What he has been in the dark for, before light on his face takes him by surprise. */
 const DARK_STEPS = 45
-const CAUGHT_STEPS = 64
+const CAUGHT_STEPS = 82
 /** The lamp in his face: this many blows of the hero at once. */
 const IN_HIS_FACE = 2.5
 /** The lamp is near enough to the hero to have it touched. */
@@ -56,14 +56,14 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    idleSteps: 22,
+    idleSteps: 26,
     fresh: ["slap", "sweep", "slap"],
     attacks: ["slap", "sweep", "slap"],
     slaps: 1,
   },
   // He takes it off its rail, and goes to look for whoever has done that.
   {
-    from: 0.68,
+    from: 0.72,
     pace: 0.88,
     idleSteps: 14,
     fresh: ["slap", "slap", "sweep"],
