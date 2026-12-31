@@ -70,7 +70,7 @@ export const mothShelf = secretLook({
           createPart(body).view,
         ],
       })
-      return { view, wings, halo, home: (i - (MOTHS - 1) / 2) * 58 }
+      return { view, wings, halo, home: (i - (MOTHS - 1) / 2) * 62 }
     })
     const view = new Container({
       children: [board, ...moths.map((one) => one.view)],
@@ -93,15 +93,16 @@ export const mothShelf = secretLook({
           one.visible = part < 1
           // They sit, and now and then one of them opens its wings.
           const rests = Math.max(0, Math.sin(time / 29 + i * 2.1)) ** 5
-          const open = isUp ? Math.sin(time * 0.9 + i) : 0.2 + rests * 0.75
+          const open = isUp ? Math.sin(time * 0.9 + i) : 0.62 + rests * 0.38
           for (const { way, view: half } of wings) half.scale.x = way * open
           one.position.set(
             home * (1 + part * 1.4) + Math.sin(since / 9 + i * 2) * 26 * part,
-            -11 - part * 210,
+            -15 - part * 210,
           )
+          one.scale.set(0.95)
           one.alpha = 1 - part ** 3
           halo.tint = opalTint(time + i * 60)
-          halo.alpha = 0.16 + rests * 0.14
+          halo.alpha = 0.2 + rests * 0.24
         })
       },
       lights: () => [

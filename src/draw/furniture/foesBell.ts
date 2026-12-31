@@ -73,19 +73,37 @@ const bell: Glass = [
     outer: 4,
     cut: strips(0, 15),
   },
+  // Eyes that are shut, until somebody rings it
+  ...[-1, 1].map((way) => ({
+    points: limb([way * 6, 46, way * 13, 51, way * 20, 46], [2, 3.4, 2]),
+    colors: ["#3a2458"],
+    light: 0.3,
+    outer: 0.8,
+  })),
+]
+/** Whom it is for: a likeness in a frame, on top of the beam. */
+const plaque: Glass = [
   {
-    points: ellipse(0, 45, 32, 33, 26),
-    colors: ["#2c2658", "#342c66"],
-    light: 0.6,
+    points: ellipse(0, 0, 53, 53, 36),
+    colors: OPAL,
+    light: 0.98,
     outer: 5,
-    cut: fan(0, 45, 7),
+    cut: fan(0, 0, 18),
+  },
+  {
+    points: ellipse(0, 0, 41, 41, 32),
+    colors: ["#5a76c8", "#6886d4", "#4c68b8"],
+    light: 0.8,
+    outer: 4,
+    cut: fan(0, 0, 9),
   },
 ]
+const PLAQUE_Y = -BEAM - 46
 /** How large the likeness is, at most. */
-const LIKENESS = 52
+const LIKENESS = 62
 
 export const foesBell = secretLook({
-  glasses: [stand, bell],
+  glasses: [stand, bell, plaque],
   create(piece, run) {
     const kind = secretOf(run, piece)?.foe ?? "candleback"
     const { width, height } = foes[kind]
@@ -96,14 +114,18 @@ export const foesBell = secretLook({
     const figure = createFoeFigure(foeGlasses[kind], 1)
     const likeness = new Container({ children: [figure.view] })
     likeness.scale.set(size)
-    likeness.y = 45 + (height * size) / 2
+    likeness.y = PLAQUE_Y + (height * size) / 2
     const halo = createHalo(bell, 44)
     halo.blendMode = "add"
     const hung = new Container({
-      children: [halo, createPart(bell).view, likeness],
+      children: [halo, createPart(bell).view],
     })
     hung.y = -BELL.high - H
-    const view = new Container({ children: [createPart(stand).view, hung] })
+    const frame = createPart(plaque).view
+    frame.y = PLAQUE_Y
+    const view = new Container({
+      children: [createPart(stand).view, hung, frame, likeness],
+    })
     view.position.set(piece.x, piece.y)
     let swing = 0
     let speed = 0

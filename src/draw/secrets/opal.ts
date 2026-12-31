@@ -8,19 +8,19 @@ import type { FurnitureLook } from "../furniture/figure"
  * what one learns to look for: where there is opal, there is a secret.
  */
 export const OPAL = [
-  "#d2f7ea",
-  "#ffdcec",
-  "#dfe2ff",
-  "#fff0cc",
-  "#c4ecf6",
-  "#f0d6ff",
+  "#86ecca",
+  "#f7a6e2",
+  "#a6b2ff",
+  "#fbe29a",
+  "#84dcf6",
+  "#d6a4ff",
 ]
 
 const TURNS = [
-  [0.72, 1, 0.9],
-  [1, 0.8, 0.94],
-  [0.84, 0.82, 1],
-  [1, 0.94, 0.74],
+  [0.5, 1, 0.8],
+  [1, 0.62, 0.9],
+  [0.64, 0.66, 1],
+  [1, 0.88, 0.55],
 ] as const
 
 /** The color that opal has just now, as it goes through all of them. */
