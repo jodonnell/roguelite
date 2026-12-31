@@ -91,6 +91,24 @@ export const setTally = ({ finds }: Run, find: FindName, tally: number) => {
   finds.tallies[find] = tally
 }
 
+/**
+ * Some weapons hit many times a second, and some heroes bounce as often. What acts
+ * with every hit rests in between, so that it neither costs nor does too much.
+ */
+export const isRested = ({ finds, step }: Run, find: FindName): boolean =>
+  step >= (finds.restsUntil[find] ?? 0)
+
+export const rest = ({ finds, step }: Run, find: FindName, steps: number) => {
+  finds.restsUntil[find] = step + steps
+}
+
+/** Puts harm aside, and tells how much that is by now. */
+export const save = ({ finds }: Run, find: FindName, harm: number): number => {
+  const all = (finds.saved[find] ?? 0) + harm
+  finds.saved[find] = all
+  return all
+}
+
 type NewThing = Place &
   Pick<Thing, "find" | "lasts"> &
   Partial<Omit<Thing, "wasX" | "wasY" | "age" | "struck">>

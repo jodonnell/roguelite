@@ -11,6 +11,14 @@ export const jamJarEcho: Find = {
   on: {
     foeHit(run, { x, y, foe, damage }, isOwn) {
       if (!isOwn) return
+      // The jar has only one echo in it for each foe, which gets louder.
+      const same = run.finds.things.find(
+        (thing) => thing.find === "jamJarEcho" && thing.foe === foe,
+      )
+      if (same) {
+        same.damage += damage * LEFT
+        return
+      }
       putThing(run, {
         find: "jamJarEcho",
         x,
