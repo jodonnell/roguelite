@@ -3,7 +3,7 @@ import { cutRoom, HEIGHT, type RoomPlan, WIDTH } from "@/src/draw/glass/room"
 import { MOST_PANES } from "@/src/draw/glass/sheet"
 import { type WindowName, windows } from "@/src/draw/glass/windows"
 import { CELL, type Cell } from "@/src/sim/grid"
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { gridWith, readPicture, SIDES } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
@@ -16,10 +16,11 @@ const planFor = (picture: string, i = 0): RoomPlan => ({
 describe.concurrent("the glass of a room", () => {
   test.each(Object.entries(rooms).map(([name, room], i) => [name, room, i]))(
     "%s is covered, with no more panes than can be counted",
-    (_, room, i) => {
-      const { sheet } = cutRoom(
-        planFor((room as { picture: string }).picture, i as number),
-      )
+    (name, room, i) => {
+      const { sheet } = cutRoom({
+        ...planFor((room as { picture: string }).picture, i as number),
+        name: name as RoomName,
+      })
       const { ids, list } = sheet.cutPanes(1)
       expect(ids.every((id) => id > 0)).toBe(true)
       expect(list.length).toBeLessThan(MOST_PANES)

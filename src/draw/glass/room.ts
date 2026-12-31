@@ -575,7 +575,9 @@ export const cutRoom = ({ grid, seed, window, name }: RoomPlan): RoomGlass => {
         )
   cutSpikes(sheet, cells)
   cutStone(sheet, cells, character.stone)
-  for (const { x, y, reach } of findRoses(cells)) {
+  for (const { x, y, reach } of (character.hasRoses ?? true)
+    ? findRoses(cells)
+    : []) {
     cutBlindRose({
       cut: sheet.cut,
       hues,

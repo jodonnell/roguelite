@@ -31,6 +31,15 @@ describe("the sand", () => {
     }
   })
 
+  it("runs too when somebody sinks through it from above", () => {
+    const run = timer()
+    setOn(run, 0)
+    play(run, {}, 5)
+    expect(pieceOf(run).state).toBe("")
+    play(run, { down: true, jump: true }, 40)
+    expect(pieceOf(run).state).toBe("runs")
+  })
+
   it("lifts what lies on it, so that nothing is buried", () => {
     const run = timer()
     const [jar] = run.rooms[run.at].props

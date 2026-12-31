@@ -1,13 +1,13 @@
-import { boxOf } from "@/src/sim/body"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** The mark is the cork. The sand above it is so high, and so wide. */
-export const UPPER_HIGH = 4 * CELL
+export const UPPER_HIGH = 3 * CELL
 export const UPPER_WIDE = 14 * CELL
 /** How far under the cork the floor is, how wide, and how far it rises. */
-export const LOWER_DOWN = 8 * CELL
+export const LOWER_DOWN = 7 * CELL
 export const LOWER_WIDE = 22 * CELL
 export const RISE = 3 * CELL
 export const RUN_STEPS = 420
@@ -20,6 +20,17 @@ export const runOf = ({ state, steps }: Piece) =>
 const upperTop = (piece: Piece) =>
   piece.y - CELL - UPPER_HIGH * (1 - runOf(piece))
 const lowerTop = (piece: Piece) => piece.y + LOWER_DOWN - RISE * runOf(piece)
+
+const corkOf = ({ x, y }: Piece): Box => ({
+  left: x - CORK,
+  right: x + CORK,
+  top: y - CORK,
+  bottom: y + CORK,
+})
+const pop = (piece: Piece, run: Run) => {
+  setState(piece, "runs")
+  tell(run, piece, "pops")
+}
 
 /** What lies on the lower sand goes up with it. */
 const lift = (piece: Piece, run: Run) => {
@@ -57,15 +68,13 @@ export const sand: FurnitureKind = {
       y: lowerTop(piece),
     },
   ],
-  boxes: ({ state, x, y }) =>
-    state === ""
-      ? [{ left: x - CORK, right: x + CORK, top: y - CORK, bottom: y + CORK }]
-      : [],
-  struck(piece, run) {
-    setState(piece, "runs")
-    tell(run, piece, "pops")
-  },
+  boxes: (piece) => (piece.state === "" ? [corkOf(piece)] : []),
+  struck: pop,
   step(piece, run) {
+    // Whoever sinks through the sand from above knocks the cork out too.
+    if (piece.state === "" && overlaps(corkOf(piece), boxOf(run.hero))) {
+      pop(piece, run)
+    }
     if (piece.state === "runs" && piece.steps >= RUN_STEPS) {
       setState(piece, "done")
       tell(run, piece, "done", { x: piece.x, y: lowerTop(piece) })
