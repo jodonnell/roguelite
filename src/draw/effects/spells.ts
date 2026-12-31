@@ -63,9 +63,13 @@ export const spells = {
           inFront: 6,
         })
         shakeBy(spell === "downToTheWick" ? 22 : 12)
+        if (spell === "secondBestTeeth")
+          say("CHOMP!", { x, y: y - 130 }, { color: colors[0], busy })
         break
       case "ended":
         burst(at, { count: 12, colors, speed: 7, size: 20 })
+        if (spell === "secondBestTeeth")
+          say("pardon.", { x, y: y - 90 }, { color: colors[0], busy })
         break
     }
   },

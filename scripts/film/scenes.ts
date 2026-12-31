@@ -455,6 +455,51 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 90,
     }),
+  spellStools: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "candleback", { away: 3, health: 300 })
+        put(run, "slipsmith", { away: 6, health: 300 })
+        for (const foe of run.rooms[run.at].foes) foe.stunSteps = 900
+        run.spell = freshSpell("flightOfStools")
+      },
+      press: (at) => ({
+        conjure: at === 12,
+        right: at > 14 && at < 130,
+        left: at >= 130 && at < 200,
+        jump: at > 34 && at % 27 < 14,
+      }),
+      steps: 230,
+    }),
+  spellShadow: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "candleback", { away: 7, health: 300 })
+        put(run, "buttress", { away: 10, health: 300 })
+        for (const foe of run.rooms[run.at].foes) foe.facing = -1
+        run.spell = freshSpell("afraidOfItsShadow")
+      },
+      press: (at) => ({ conjure: at === 26 }),
+      after: (_, run) => {
+        run.hero.safeSteps = 2
+      },
+      steps: 330,
+    }),
+  spellTeeth: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "candleback", { away: 5, health: 300 })
+        put(run, "slipsmith", { away: 8, health: 300 })
+        put(run, "biter", { away: 10, health: 300, up: 3 })
+        for (const foe of run.rooms[run.at].foes) foe.stunSteps = 900
+        run.spell = freshSpell("secondBestTeeth")
+      },
+      press: (at) => ({ conjure: at === 12 }),
+      steps: 270,
+    }),
   upgrade() {
     const game = realGame(5000)
     goTo(game, "upgrades")

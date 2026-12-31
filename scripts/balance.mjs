@@ -114,8 +114,11 @@ const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !NO_FINDS.includes(name))
 const SPELLS = [
+  "afraidOfItsShadow",
   "downToTheWick",
+  "flightOfStools",
   "paperDart",
+  "secondBestTeeth",
   "somebodysBathtub",
   "springCabbage",
   "stillLife",
