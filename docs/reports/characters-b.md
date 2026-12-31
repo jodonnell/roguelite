@@ -30,7 +30,7 @@ Pictures and a clip (spool, page, suds) are in `docs/shots/characters-b/`. How t
 - Whether the spool, the clock and the tap are fun the third time, or in the way of a fight.
 - Whether the clock should stun for this long: 170 steps, for all foes.
 - Whether three screens of statue are too long when one comes back through them.
-- Whether the rose is worth six blows.
+- Whether the rose is worth five blows.
 
 ## Sounds
 
