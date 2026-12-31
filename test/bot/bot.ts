@@ -1,15 +1,15 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { doorPassed } from "@/src/sim/doors"
 import { type Grid, hasSpikes } from "@/src/sim/grid"
 import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
 import { draw, type Keeper } from "@/src/sim/random"
-import { type Side, SIDES } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
-import { doorAt, type Ways, waysThrough } from "./ways"
+import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
 export type Level = Readonly<{
@@ -165,7 +165,7 @@ const PATIENCE = 40 * 60
 /** And so long for gold that it can't get at. */
 const LOOT_PATIENCE = 4 * 60
 
-type Goal = Readonly<{ steps: Float64Array; side: Side | null }>
+type Goal = Readonly<{ steps: Float64Array; side: number | null }>
 
 export type Bot = Readonly<{
   /** The buttons for the next step. */
@@ -224,23 +224,21 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   }
 
   /** The door on the way to the nearest room that it hasn't been in. */
-  const sideOnwards = (): Side | null => {
-    const from = new Map<number, Side | null>([[run.at, null]])
+  const sideOnwards = (): number | null => {
+    const from = new Map<number, number | null>([[run.at, null]])
     for (const [room, first] of from) {
-      const exits = run.castle.rooms[room].exits
-      const sides = SIDES.filter((side) => exits[side] !== undefined)
-      if (draw(keeper, 2) === 0) sides.reverse()
-      for (const side of sides) {
-        const next = exits[side] ?? 0
+      const exits = [...run.castle.rooms[room].exits]
+      if (draw(keeper, 2) === 0) exits.reverse()
+      for (const { door, to: next } of exits) {
         if (from.has(next)) continue
-        const way = first ?? side
+        const way = first ?? door
         if (!run.rooms[next].isVisited) return way
         from.set(next, way)
       }
     }
     return null
   }
-  let onwards: Side | null = null
+  let onwards: number | null = null
 
   /** Spots from which a swing gets at a box, some with a jump. */
   const spotsAt = (goals: Map<number, number>, box: Box) => {
@@ -289,7 +287,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         return { steps, side: null }
     }
     onwards ??= sideOnwards()
-    if (!onwards) return { steps: ways.stepsTo(new Map()), side: null }
+    if (onwards === null) return { steps: ways.stepsTo(new Map()), side: null }
     return { steps: ways.stepsTo(ways.exits[onwards]), side: onwards }
   }
 
@@ -344,8 +342,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     for (; t < LONGEST; t += 1) {
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
       events.length = 0
-      const door = doorAt(hero)
-      if (door) {
+      const door = doorPassed(ways.plan.doors, hero)
+      if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
         return worth - 60
       }

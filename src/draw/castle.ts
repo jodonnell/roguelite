@@ -8,6 +8,7 @@ import {
 } from "pixi.js"
 import type { TextureSource } from "pixi.js"
 import type { Run } from "@/src/sim/state"
+import { sizeOfRoom } from "./camera"
 import { doorsFrom } from "./glass/castle"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
@@ -64,9 +65,11 @@ type Tile = Readonly<{
   /** The same once more, for more light than one picture has. */
   bright: Sprite
   glow: Graphics
-  /** Where its room is, seen from the last one. */
+  /** Where its room is, seen from the last one, and how large. */
   x: number
   y: number
+  width: number
+  height: number
   /** In which step of the ending it catches light. If it had, long ago. */
   start: number
 }>
@@ -75,14 +78,20 @@ type Camera = Readonly<{ scale: number; x: number; y: number }>
 const HERE: Camera = { scale: 1, x: 0, y: 0 }
 
 /** Where the whole castle fits on the stage, seen from its last room. */
-const farOf = ({ castle }: Run): Camera => {
+const farOf = ({ castle, rooms }: Run): Camera => {
   const { column, row } = castle.rooms[castle.boss]
-  const columns = castle.rooms.map((room) => room.column - column)
-  const rows = castle.rooms.map((room) => room.row - row)
+  const screens = castle.rooms.flatMap((place, room) =>
+    rooms[room].screens.map((screen) => ({
+      column: place.column + screen.column - column,
+      row: place.row + screen.row - row,
+    })),
+  )
+  const columns = screens.map((screen) => screen.column)
+  const lines = screens.map((screen) => screen.row)
   const left = Math.min(...columns)
-  const top = Math.min(...rows)
+  const top = Math.min(...lines)
   const wide = Math.max(...columns) + 1 - left
-  const high = Math.max(...rows) + 1 - top
+  const high = Math.max(...lines) + 1 - top
   const scale = Math.min(MOST_SCALE, PART / Math.max(wide, high))
   return {
     scale,
@@ -122,17 +131,21 @@ export const createCastleView = () => {
   }
 
   /** Puts a tile where its room is, or all of it into the corner. */
-  const place = ({ picture, bright, glow, x, y }: Tile, scale: number) => {
+  const place = (tile: Tile, scale: number) => {
+    const { picture, bright, glow, x, y, width, height } = tile
     const isSmall = scale < 1
     for (const one of [picture, bright]) {
       one.position.set(isSmall ? 0 : x, isSmall ? 0 : y)
-      one.setSize(STAGE_WIDTH * scale, STAGE_HEIGHT * scale)
+      one.setSize(width * scale, height * scale)
     }
     glow.position.set(
-      (STAGE_WIDTH / 2) * scale + (isSmall ? 0 : x),
-      (STAGE_HEIGHT / 2) * scale + (isSmall ? 0 : y),
+      (width / 2) * scale + (isSmall ? 0 : x),
+      (height / 2) * scale + (isSmall ? 0 : y),
     )
-    glow.scale.set(scale)
+    glow.scale.set(
+      (scale * width) / STAGE_WIDTH,
+      (scale * height) / STAGE_HEIGHT,
+    )
   }
 
   const build = (run: Run, room: number, source: TextureSource) => {
@@ -147,12 +160,14 @@ export const createCastleView = () => {
     const picture = new Sprite(new Texture({ source }))
     const bright = new Sprite(picture.texture)
     bright.blendMode = "add"
+    const { grid } = run.rooms[room]
     const tile: Tile = {
       picture,
       bright,
       glow: new Graphics(glowShape),
       x: (rooms[room].column - rooms[boss].column) * STAGE_WIDTH,
       y: (rooms[room].row - rooms[boss].row) * STAGE_HEIGHT,
+      ...sizeOfRoom(grid),
       start:
         wasLit || room === boss
           ? -Infinity
@@ -219,12 +234,21 @@ export const createCastleView = () => {
         glow.alpha = lit * 0.42 + flash * 0.5
       }
     },
-    /** From where the last room and all around it are seen. */
-    camera(run: Run, alpha: number): Camera {
+    /**
+     * How the picture draws back from the last room, which was seen like `near`
+     * until then, to all of the castle.
+     */
+    camera(run: Run, alpha: number, near: Camera): Camera {
       if (run.ending !== "won") return HERE
       const part = smooth(0, BACK_STEPS, run.endingSteps + alpha - BACK_FROM)
       if (part === 0) return HERE
-      const far = farOf(run)
+      const all = farOf(run)
+      const least = all.scale / near.scale
+      const far = {
+        scale: least,
+        x: all.x - near.x * least,
+        y: all.y - near.y * least,
+      }
       const scale = far.scale ** part
       const gone = (1 - scale) / (1 - far.scale)
       return { scale, x: far.x * gone, y: far.y * gone }

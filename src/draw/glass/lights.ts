@@ -35,10 +35,13 @@ export const createLights = () => {
     ): Light[] {
       const { hero, shots } = run
       const middle = hero.y - hero.height / 2
+      const farFrom = ({ x, y }: { x: number; y: number }) =>
+        Math.hypot(x - hero.x, y - hero.y)
       const flicker = (i: number) =>
         0.92 + 0.08 * Math.sin(time * (0.2 + i * 0.05) + i * 2)
       const warnings = run.rooms[run.at].foes
         .filter(({ mood }) => mood === "windup")
+        .toSorted((a, b) => farFrom(a) - farFrom(b))
         .map(({ x, y, height }) => ({
           x,
           y: y - height / 2,
@@ -46,9 +49,7 @@ export const createLights = () => {
           color: DANGER,
           strength: 0.9,
         }))
-      const nearLamps = lamps.toSorted(
-        (a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x),
-      )
+      const nearLamps = lamps.toSorted((a, b) => farFrom(a) - farFrom(b))
       const left = castleLight(run)
       const others = [
         ...sparks.toReversed().map(({ x, y, steps, big }) => ({

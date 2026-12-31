@@ -20,15 +20,15 @@ const createRun = (random: number) => {
 test("a room is painted ahead just as it is when the hero is in it", () => {
   const run = createRun(5)
   const seed = castleSeed(run)
-  const ahead = run.rooms.map((_, room) => keyOf(planOf(run, seed, room)))
+  const keyAt = (room: number) => keyOf(planOf(run, seed, room))
+  const ahead = run.rooms.map((_, room) => keyAt(room))
   run.castle.rooms.forEach(({ exits }, room) => {
-    const [side] = Object.keys(exits) as (keyof typeof exits)[]
-    enterRoom(run, room, side)
-    expect(keyOf(planOf(run, seed, room))).toBe(ahead[room])
+    enterRoom(run, room, exits[0].door)
+    expect(keyAt(room)).toEqual(ahead[room])
   })
 })
 
-test("rooms behind a door have another window than this one", () => {
+test("what is behind the doors of a room has another window", () => {
   const run = createRun(8)
   const windowOf = (room: number) => planOf(run, castleSeed(run), room).window
   const [here, ...behind] = roomsAround(run, 1)
@@ -53,12 +53,11 @@ test("a run goes through several moods, and the boss has its own", () => {
   for (const random of [1, 5, 8, 21]) {
     const run = createRun(random)
     const moodAt = (room: number) => moodOf(run, castleSeed(run), room)
-    const { start, boss } = run.castle
+    const { boss } = run.castle
     const others = run.rooms.flatMap((_, room) =>
       room === boss ? [] : [moodAt(room)],
     )
     expect(new Set(others).size).toBeGreaterThan(1)
-    expect(others).toContain(moodAt(start))
     expect(others).not.toContain(moodAt(boss))
   }
 })

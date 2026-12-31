@@ -14,12 +14,12 @@ import { type MoodName, moods } from "@/src/draw/moods"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL, type Cell } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
-import { gridWith, readPicture, SIDES } from "@/src/sim/rooms/template"
+import { gridWith, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
 const moodNames = Object.keys(moods) as MoodName[]
 const planFor = (picture: string, i = 0): RoomPlan => ({
-  grid: gridWith(readPicture(picture), SIDES),
+  grid: gridWith(readPicture(picture), readPicture(picture).doors),
   leaves: [],
   seed: i * 37 + 5,
   window: names[i % names.length],

@@ -1,5 +1,6 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid } from "@/src/sim/grid"
+import type { Screen } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
 
@@ -23,17 +24,28 @@ export type Camera = Readonly<{
 }>
 
 /** The hero may go so far from where the camera looks before it follows. */
-const LOOSE = { x: 70, y: 150 }
-/** Under the hero there is less to see than above it. */
-const ABOVE = 90
+const LOOSE = { x: 45, y: 60 }
+/** Under the floor there is less to see than above it. */
+const ABOVE = 160
+/** A jump up to so high over the floor doesn't move the picture. */
+const JUMP_ROOM = 250
+/** It looks so many steps ahead of a fall. */
+const FALL_AHEAD = 9
 /** It looks ahead of the hero, more so when it runs. */
-const AHEAD = 110
+const AHEAD = 140
 const AHEAD_BY_SPEED = 9
 const AHEAD_SPEED = 0.03
 /** In a fight the hero may go as near to the edge as this. */
 const FIGHT_EDGE = { x: 420, y: 250 }
 /** Nearer than this it never comes to the edge, however fast it is. */
 const LEAST_EDGE = { x: 230, y: 170 }
+/** The same while it goes round a corner, as that takes longer. */
+const CORNER_EDGE = { x: 420, y: 330 }
+/** It hurries to keep it there: by so much, and so many times in a step. */
+const HURRY = 27
+const MOST_HURRY = 4
+/** Round a corner it goes a little too far, and is stopped by the wall. */
+const PAST_CORNER = 80
 /** How stiff the springs are that hold it. Both come to rest without a swing. */
 const STIFF = 0.0072
 const STIFF_IN_FIGHT = 0.0036
@@ -59,14 +71,78 @@ export const sizeOfRoom = (grid: Grid): Size => ({
   height: grid.length * CELL,
 })
 
-/** Puts the middle where nothing outside of the room is seen. */
-const inside = (at: { x: number; y: number }, scale: number, room: Size) => {
-  const wide = STAGE_WIDTH / 2 / scale
-  const high = STAGE_HEIGHT / 2 / scale
-  return {
-    x: clamp(at.x, wide, room.width - wide),
-    y: clamp(at.y, high, room.height - high),
+type Place = Readonly<{ x: number; y: number }>
+type Area = Readonly<{
+  left: number
+  right: number
+  top: number
+  bottom: number
+}>
+
+/** All places from which nothing is seen that isn't a part of the room. */
+const areasOf = (screens: readonly Screen[]) => {
+  const isThere = (column: number, row: number) =>
+    screens.some((one) => one.column === column && one.row === row)
+  const columns = Math.max(...screens.map(({ column }) => column)) + 1
+  const rows = Math.max(...screens.map(({ row }) => row)) + 1
+  const isFull = screens.length === columns * rows
+  const parts = isFull
+    ? [{ column: 0, row: 0, right: columns, down: rows }]
+    : screens.flatMap(({ column, row }) => {
+        const hasRight = isThere(column + 1, row)
+        const hasBelow = isThere(column, row + 1)
+        const isSquare = hasRight && hasBelow && isThere(column + 1, row + 1)
+        const from = { column, row }
+        if (isSquare) return [{ ...from, right: 2, down: 2 }]
+        return [
+          { ...from, right: 1, down: 1 },
+          ...(hasRight ? [{ ...from, right: 2, down: 1 }] : []),
+          ...(hasBelow ? [{ ...from, right: 1, down: 2 }] : []),
+        ]
+      })
+  /** Where the middle of the picture may be, if it is shown at this scale. */
+  const at = (scale: number) => {
+    const wide = STAGE_WIDTH / 2 / scale
+    const high = STAGE_HEIGHT / 2 / scale
+    return parts.map(({ column, row, right, down }): Area => ({
+      left: column * STAGE_WIDTH + wide,
+      right: (column + right) * STAGE_WIDTH - wide,
+      top: row * STAGE_HEIGHT + high,
+      bottom: (row + down) * STAGE_HEIGHT - high,
+    }))
   }
+  return {
+    size: { width: columns * STAGE_WIDTH, height: rows * STAGE_HEIGHT },
+    /** So small that no picture is larger than any part of the room. */
+    leastScale: isFull ? 1 / Math.min(columns, rows) : 1,
+    at,
+  }
+}
+type Areas = ReturnType<typeof areasOf>
+
+const nearestIn = (
+  { left, right, top, bottom }: Area,
+  { x, y }: Place,
+): Place => ({ x: clamp(x, left, right), y: clamp(y, top, bottom) })
+const farBetween = (a: Place, b: Place) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+const isIn = (areas: readonly Area[], place: Place) =>
+  areas.some((area) => farBetween(nearestIn(area, place), place) < 0.01)
+const nearestOf = (
+  areas: readonly Area[],
+  costOf: (place: Place) => number,
+  wish: Place,
+): Place =>
+  areas
+    .map((area) => nearestIn(area, wish))
+    .reduce((best, place) => (costOf(place) < costOf(best) ? place : best))
+
+/** Goes from one place to another, but along the walls and not through them. */
+const slide = (areas: readonly Area[], from: Place, to: Place): Place => {
+  if (isIn(areas, to)) return to
+  const own = areas.filter((area) => isIn([area], from))
+  if (own.length === 0) return nearestOf(areas, (at) => farBetween(at, to), to)
+  return nearestOf(own, (at) => farBetween(at, to), to)
 }
 
 /** How many cells are free from a place on, one way. */
@@ -126,6 +202,9 @@ const withHero = (
   }
 }
 
+/** Round a corner it is better to see the hero than to be near the wish. */
+const SEEN_WORTH = 4
+
 export const createCamera = () => {
   let now: Camera = {
     x: STAGE_WIDTH / 2,
@@ -137,29 +216,30 @@ export const createCamera = () => {
   let was = now
   let speed = { x: 0, y: 0 }
   let ahead = 0
-  let shown: { run: Run; at: number } | null = null
+  let floor = 0
+  let shown: { run: Run; at: number; areas: Areas } | null = null
 
-  const goalOf = (run: Run, room: Size) => {
+  /** Where the camera would like to be, if there were no walls. */
+  const wishOf = (run: Run, { size: room, leastScale: least }: Areas) => {
     const { grid, foes } = run.rooms[run.at]
     const hero = middleOf(run.hero)
-    /** So small that nothing outside of the room is ever seen. */
-    const least = Math.max(STAGE_WIDTH / room.width, STAGE_HEIGHT / room.height)
     const isOneScreen = room.width <= STAGE_WIDTH && room.height <= STAGE_HEIGHT
     if (isOneScreen) {
       return { x: room.width / 2, y: room.height / 2, scale: 1, isFight: false }
     }
     const near = foesAround(run.hero, foes)
     if (near.length === 0) {
+      const falls = run.hero.isGrounded ? 0 : Math.max(0, run.hero.vy)
       const at = {
         x: hero.x + ahead,
-        y: hero.y - ABOVE,
+        y: floor - ABOVE + (run.hero.y >= floor ? falls * FALL_AHEAD : 0),
       }
       const scale = Math.max(least, scaleAt(grid, hero.x, hero.y))
       const loose = {
         x: clamp(now.x, at.x - LOOSE.x, at.x + LOOSE.x),
         y: clamp(now.y, at.y - LOOSE.y, at.y + LOOSE.y),
       }
-      return { ...inside(loose, scale, room), scale, isFight: false }
+      return { ...loose, scale, isFight: false }
     }
     const all = [hero, ...near.map(middleOf)]
     const across = all.map(({ x }) => x)
@@ -188,50 +268,87 @@ export const createCamera = () => {
       y: clamp(now.y, middle.y - slackY, middle.y + slackY),
     }
     const at = withHero(still, hero, scale, FIGHT_EDGE)
-    return { ...inside(at, scale, room), scale, isFight: true }
+    return { ...at, scale, isFight: true }
   }
 
   return {
     step(run: Run) {
-      const { grid } = run.rooms[run.at]
-      const room = sizeOfRoom(grid)
       const { hero } = run
       const isNew = shown?.run !== run || shown.at !== run.at
-      if (isNew) {
-        shown = { run, at: run.at }
+      if (!shown || isNew) {
+        const areas = areasOf(run.rooms[run.at].screens)
+        shown = { run, at: run.at, areas }
         ahead = hero.facing * AHEAD
+        floor = hero.y
         speed = { x: 0, y: 0 }
+        now = { ...now, x: hero.x + ahead, y: floor - ABOVE }
       }
+      const { areas } = shown
       was = now
       const wanted = hero.facing * AHEAD + hero.vx * AHEAD_BY_SPEED
       ahead += (wanted - ahead) * AHEAD_SPEED
-      if (isNew) now = { ...now, x: hero.x + ahead, y: hero.y - ABOVE }
-      const goal = goalOf(run, room)
+      if (hero.isGrounded || hero.y > floor) floor = hero.y
+      floor = Math.min(floor, hero.y + JUMP_ROOM)
+
+      const wish = wishOf(run, areas)
+      const body = middleOf(hero)
+      /** How far the hero will soon be from where it can be seen well. */
+      const soon = {
+        x: body.x + hero.vx * FALL_AHEAD,
+        y: body.y + hero.vy * FALL_AHEAD,
+      }
+      const unseenFrom = (place: Place, scale: number) =>
+        farBetween(place, withHero(place, soon, scale, LEAST_EDGE))
+      const goal = nearestOf(
+        areas.at(wish.scale),
+        (at) => farBetween(at, wish) + SEEN_WORTH * unseenFrom(at, wish.scale),
+        wish,
+      )
       const lean = {
         x: clamp((hero.x - goal.x) / (STAGE_WIDTH / 2), -1, 1) * LEAN.x,
         y: clamp((hero.y - goal.y) / (STAGE_HEIGHT / 2), -1, 1) * LEAN.y,
       }
       if (isNew) {
-        const { x, y, scale } = goal
-        now = { x, y, scale, leanX: lean.x, leanY: lean.y }
+        now = { ...goal, scale: wish.scale, leanX: lean.x, leanY: lean.y }
         was = now
         return
       }
-      const stiff = goal.isFight ? STIFF_IN_FIGHT : STIFF
+
+      const scale = now.scale + (wish.scale - now.scale) * SCALE_SPEED
+      const free = areas.at(scale)
+      const from = slide(free, now, now)
+      // Round a corner it has to finish the one way first.
+      const isBlocked =
+        free.length > 1 &&
+        !isIn(free, { x: goal.x, y: from.y }) &&
+        !isIn(free, { x: from.x, y: goal.y })
+      const past = (to: number, at: number) =>
+        isBlocked ? to + Math.sign(to - at) * PAST_CORNER : to
+      const stiff = wish.isFight ? STIFF_IN_FIGHT : STIFF
       const damp = 2 * Math.sqrt(stiff)
       speed = {
-        x: speed.x + (goal.x - now.x) * stiff - speed.x * damp,
-        y: speed.y + (goal.y - now.y) * stiff - speed.y * damp,
+        x: speed.x + (past(goal.x, now.x) - now.x) * stiff - speed.x * damp,
+        y: speed.y + (past(goal.y, now.y) - now.y) * stiff - speed.y * damp,
       }
-      const scale = now.scale + (goal.scale - now.scale) * SCALE_SPEED
-      const kept = withHero(
-        { x: now.x + speed.x, y: now.y + speed.y },
-        middleOf(hero),
-        scale,
-        LEAST_EDGE,
-      )
+      const edge = isBlocked ? CORNER_EDGE : LEAST_EDGE
+      let next = slide(free, from, { x: now.x + speed.x, y: now.y + speed.y })
+      for (let i = 0; i < MOST_HURRY; i += 1) {
+        const seen = withHero(next, body, scale, edge)
+        const isFar = farBetween(next, now) > HURRY * (MOST_HURRY - 1)
+        const isBetterThere =
+          free.length > 1 && unseenFrom(goal, scale) < unseenFrom(next, scale)
+        if (isFar || (farBetween(seen, next) < 0.01 && !isBetterThere)) break
+        const to = isBetterThere
+          ? goal
+          : nearestOf(free, (at) => farBetween(at, seen), seen)
+        next = slide(free, next, {
+          x: next.x + clamp(to.x - next.x, -HURRY, HURRY),
+          y: next.y + clamp(to.y - next.y, -HURRY, HURRY),
+        })
+      }
+      speed = { x: next.x - now.x, y: next.y - now.y }
       now = {
-        ...inside(kept, scale, room),
+        ...next,
         scale,
         leanX: now.leanX + (lean.x - now.leanX) * LEAN_SPEED,
         leanY: now.leanY + (lean.y - now.leanY) * LEAN_SPEED,

@@ -91,10 +91,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
+        const pixels = root.scale.x * app.renderer.resolution
+        const camera = room.draw(screen.run, alpha, pixels)
         const ending = room.ending(screen.run, alpha)
         scene.position.set(ending.x + x, ending.y + y)
         scene.scale.set(ending.scale)
-        const camera = room.draw(screen.run, alpha)
         world.scale.set(camera.scale)
         world.position.set(
           STAGE_WIDTH / 2 - camera.x * camera.scale,

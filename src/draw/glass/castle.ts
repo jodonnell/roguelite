@@ -40,7 +40,7 @@ const lasting = (grid: Grid): Grid =>
 export const doorsFrom = ({ castle }: Run, from: number) => {
   const doors = new Map([[from, 0]])
   for (const [room, far] of doors) {
-    for (const next of Object.values(castle.rooms[room].exits)) {
+    for (const next of castle.rooms[room].exits.map(({ to }) => to)) {
       if (!doors.has(next)) doors.set(next, far + 1)
     }
   }
@@ -100,7 +100,7 @@ export const roomsAround = (run: Run, far: number): number[] => {
   const found = new Map([[run.at, 0]])
   for (const [room, doors] of found) {
     if (doors === far) continue
-    for (const next of Object.values(run.castle.rooms[room].exits)) {
+    for (const next of run.castle.rooms[room].exits.map(({ to }) => to)) {
       if (!found.has(next)) found.set(next, doors + 1)
     }
   }

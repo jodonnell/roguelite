@@ -1,22 +1,27 @@
 import { describe, expect, it } from "vitest"
-import { buildCastle, type Castle, OPPOSITE } from "@/src/sim/castle"
+import { buildCastle, type Castle } from "@/src/sim/castle"
 import { seedRandom } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
-import { readPicture, type Side } from "@/src/sim/rooms/template"
+import { readPicture, wayOf } from "@/src/sim/rooms/template"
 
 const castleOf = (seed: number) => buildCastle({ random: seedRandom(seed) })
 const castles = Array.from({ length: 200 }, (_, seed) => castleOf(seed))
 
-const exitsOf = (castle: Castle, room: number) =>
-  Object.entries(castle.rooms[room].exits) as [Side, number][]
+const planAt = (castle: Castle, room: number) =>
+  readPicture(rooms[castle.rooms[room].template].picture)
 
-/** How many doors away from the start each room is. */
-const distances = (castle: Castle) => {
-  const found = new Map([[castle.start, 0]])
-  for (const [room, distance] of found) {
-    for (const [, next] of exitsOf(castle, room)) {
-      if (!found.has(next)) found.set(next, distance + 1)
-    }
+/** Where the screens of a room are on the map. */
+const screensOf = (castle: Castle, room: number) =>
+  planAt(castle, room).screens.map(
+    ({ column, row }) =>
+      `${castle.rooms[room].column + column},${castle.rooms[room].row + row}`,
+  )
+
+/** All rooms that can be got to from the start. */
+const reachable = (castle: Castle) => {
+  const found = new Set([castle.start])
+  for (const room of found) {
+    for (const { to } of castle.rooms[room].exits) found.add(to)
   }
   return found
 }
@@ -31,25 +36,37 @@ describe("a castle", () => {
 
   it("can be walked through to every room", () => {
     for (const castle of castles) {
-      expect(distances(castle).size).toBe(castle.rooms.length)
+      expect(reachable(castle).size).toBe(castle.rooms.length)
     }
   })
 
   it("has the boss farthest from the start", () => {
     for (const castle of castles) {
-      const away = distances(castle)
-      const toBoss = away.get(castle.boss) ?? 0
+      const toBoss = castle.rooms[castle.boss].away
       expect(kindOf(castle, castle.boss)).toBe("boss")
-      for (const [room, distance] of away) {
-        if (room !== castle.boss) expect(distance).toBeLessThan(toBoss)
-      }
+      castle.rooms.forEach(({ away }, room) => {
+        if (room !== castle.boss) expect(away).toBeLessThan(toBoss)
+      })
     }
   })
 
-  it("knows how many doors away from the start each room is", () => {
+  it("counts the screens on the way to each room", () => {
     for (const castle of castles) {
-      const away = distances(castle)
-      castle.rooms.forEach((room, i) => expect(room.away).toBe(away.get(i)))
+      expect(castle.rooms[castle.start].away).toBe(0)
+      castle.rooms.forEach(({ away, exits }, room) => {
+        if (room === castle.start) return
+        // One comes in from a room that is nearer, or through all of it.
+        const before = exits.map(({ to }) => {
+          const { length } = planAt(castle, to).screens
+          return { least: castle.rooms[to].away + 1, length }
+        })
+        expect(away).toBeGreaterThanOrEqual(
+          Math.min(...before.map(({ least }) => least)),
+        )
+        expect(away).toBeLessThanOrEqual(
+          Math.min(...before.map(({ least, length }) => least + length - 1)),
+        )
+      })
     }
   })
 
@@ -66,29 +83,55 @@ describe("a castle", () => {
 
   it("has doors that lead back the way they came", () => {
     for (const castle of castles) {
-      castle.rooms.forEach((_, room) => {
-        for (const [side, next] of exitsOf(castle, room)) {
-          expect(castle.rooms[next].exits[OPPOSITE[side]]).toBe(room)
+      castle.rooms.forEach(({ exits }, room) => {
+        for (const { door, to, by } of exits) {
+          expect(castle.rooms[to].exits).toContainEqual({
+            door: by,
+            to: room,
+            by: door,
+          })
         }
       })
     }
   })
 
-  it("has a door in the room for every way out", () => {
+  it("has each door lead to the screen that is beside it on the map", () => {
     for (const castle of castles) {
-      castle.rooms.forEach(({ template }, room) => {
-        const { doors } = readPicture(rooms[template].picture)
-        for (const [side] of exitsOf(castle, room)) {
-          expect(doors[side]).toBeDefined()
+      const placeOf = (room: number, door: number) => {
+        const { side, screen } = planAt(castle, room).doors[door]
+        const { column, row } = castle.rooms[room]
+        const at = [column + screen.column, row + screen.row]
+        return { at, way: wayOf(side) }
+      }
+      castle.rooms.forEach(({ exits }, room) => {
+        for (const { door, to, by } of exits) {
+          const { at, way } = placeOf(room, door)
+          expect(placeOf(to, by).at).toEqual([at[0] + way[0], at[1] + way[1]])
         }
       })
+    }
+  })
+
+  it("uses no door twice", () => {
+    for (const castle of castles) {
+      for (const { exits } of castle.rooms) {
+        expect(new Set(exits.map(({ door }) => door)).size).toBe(exits.length)
+      }
     }
   })
 
   it("puts no two rooms in one place on the map", () => {
-    for (const { rooms: placed } of castles) {
-      const places = placed.map(({ column, row }) => `${column},${row}`)
-      expect(new Set(places).size).toBe(placed.length)
+    for (const castle of castles) {
+      const places = castle.rooms.flatMap((_, room) => screensOf(castle, room))
+      expect(new Set(places).size).toBe(places.length)
     }
+  })
+
+  it("is about as large, however large its rooms are", () => {
+    const sizes = castles.map(
+      (castle) =>
+        castle.rooms.flatMap((_, room) => screensOf(castle, room)).length,
+    )
+    expect(Math.max(...sizes)).toBeLessThan(2 * Math.min(...sizes))
   })
 })

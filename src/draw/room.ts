@@ -7,8 +7,6 @@ import {
   type TextureSource,
 } from "pixi.js"
 import { CELL, type Grid } from "@/src/sim/grid"
-import { rooms as templates } from "@/src/sim/rooms"
-import { readPicture, SIDES } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { type Camera, createCamera, sizeOfRoom } from "./camera"
 import { createCastleView } from "./castle"
@@ -56,8 +54,11 @@ type RoomView = Readonly<{
   note: Container
   /** Brings what is shown one step nearer to how the room is. */
   step: (run: Run) => void
-  /** Puts all of it where it is seen from now, and tells from where that is. */
-  draw: (run: Run, alpha: number) => Camera
+  /**
+   * Puts all of it where it is seen from now, and tells from where that is. A
+   * pixel of the stage is so many `pixels` of the screen wide.
+   */
+  draw: (run: Run, alpha: number, pixels: number) => Camera
   /** How the picture draws back when the castle is won. */
   ending: (
     run: Run,
@@ -183,10 +184,8 @@ const tilesAround = (
 
 /** From where a room is seen first by who comes in through this door. */
 const firstViewOf = (run: Run, room: number, size: Size): Middle => {
-  const { exits, template } = run.castle.rooms[room]
-  const side = SIDES.find((one) => exits[one] === run.at)
-  const { doors } = readPicture(templates[template].picture)
-  const door = side && doors[side]
+  const way = run.castle.rooms[room].exits.findIndex(({ to }) => to === run.at)
+  const door = run.rooms[room].doors[way]?.box
   const at = door
     ? { x: (door.left + door.right) / 2, y: (door.top + door.bottom) / 2 }
     : { x: size.width / 2, y: size.height / 2 }
@@ -542,7 +541,15 @@ export const createRoomView = (): RoomView => {
     castle: castle.view,
     note,
     ending(run, alpha) {
-      const from = castle.camera(run, alpha)
+      const { x, y, scale } = seen
+      const near = {
+        scale,
+        x: STAGE_WIDTH / 2 - x * scale,
+        y: STAGE_HEIGHT / 2 - y * scale,
+      }
+      castle.view.scale.set(scale)
+      castle.view.position.set(near.x, near.y)
+      const from = castle.camera(run, alpha, near)
       const nearness = castle.nearness(from.scale)
       for (const one of [back, middle, front]) {
         one.alpha = nearness
@@ -550,8 +557,18 @@ export const createRoomView = (): RoomView => {
       }
       return from
     },
-    draw(run, alpha) {
-      seen = camera.at(alpha)
+    draw(run, alpha, pixels) {
+      const now = camera.at(alpha)
+      // On whole pixels of the screen, or the glass would shimmer as it goes by.
+      const whole = (value: number, half: number) => {
+        const fine = now.scale * pixels
+        return (Math.round(value * fine - half) + half) / fine
+      }
+      seen = {
+        ...now,
+        x: whole(now.x, ((STAGE_WIDTH / 2) * pixels) % 1),
+        y: whole(now.y, ((STAGE_HEIGHT / 2) * pixels) % 1),
+      }
       scene.look(seen)
       const light = shown?.isClear ? 1 : 0.55
       weather.draw(seen, light * castleLight(run))
