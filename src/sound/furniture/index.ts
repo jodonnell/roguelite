@@ -2,6 +2,7 @@ import type { FurnitureName } from "@/src/sim/furniture"
 import { aunt } from "./aunt"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
+import { bookLift } from "./bookLift"
 import { bubble } from "./bubble"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
@@ -41,6 +42,7 @@ export const furnitureVoices: Partial<Record<FurnitureName, FurnitureVoice>> = {
   aunt,
   bellows,
   boards,
+  bookLift,
   bubble,
   bud,
   chandelier,

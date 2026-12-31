@@ -130,14 +130,13 @@ describe("what is played", () => {
     expect(scoreOf(page)?.piece).toBe("pages")
   })
 
-  /** The hero, in a room where foes are to be seen. */
+  /** The hero, in a room with foes, who are all close by. */
   const toFoes = (run: Run) => {
-    run.at = run.rooms.findIndex(
-      ({ foes, screens, siege }) =>
-        foes.length > 1 && screens.length === 1 && !siege,
-    )
+    run.at = run.rooms.findIndex(({ foes, siege }) => foes.length > 1 && !siege)
     const room = run.rooms[run.at]
     expect(room).toBeDefined()
+    const { x, y } = run.hero
+    for (const foe of room.foes) Object.assign(foe, { x, y })
     return room
   }
 

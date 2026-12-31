@@ -6,6 +6,7 @@ import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import type { TrapAct } from "@/src/sim/traps/trap"
 import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -27,6 +28,12 @@ const LONGEST_SWING = 60
 const MOST_SHOTS = 80
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
+
+/** What a trap pays: for each heap under a rug, and for the song of a choir. */
+const PAID_BY_TRAPS: Partial<Record<TrapAct, number>> = {
+  prize: 22,
+  solved: 120,
+}
 
 /** Whether there is a slope in or right next to a body. */
 const isAtSlope = (body: Body, grid: Grid) => {
@@ -161,6 +168,7 @@ export const watch = (run: Run) => {
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
       }
+      if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
       }

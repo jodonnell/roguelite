@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
 import { spillGold } from "@/src/sim/loot"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
@@ -16,19 +17,23 @@ const burst = (piece: Piece, run: Run) => {
   setState(piece, "")
 }
 
+const boxes = ({ state, x, y }: Piece): readonly Box[] =>
+  state === "rises"
+    ? [
+        {
+          left: x - BUBBLE,
+          right: x + BUBBLE,
+          top: y - 2 * BUBBLE,
+          bottom: y,
+        },
+      ]
+    : []
+
 /** A bubble of soap that comes up again and again. A plunge bounces off it. */
 export const bubble: FurnitureKind = {
-  boxes: ({ state, x, y }) =>
-    state === "rises"
-      ? [
-          {
-            left: x - BUBBLE,
-            right: x + BUBBLE,
-            top: y - 2 * BUBBLE,
-            bottom: y,
-          },
-        ]
-      : [],
+  boxes,
+  // Once it has had its coin, there is nothing more in it.
+  asks: (piece) => (piece.spin === 0 ? boxes(piece) : []),
   struck(piece, run) {
     // `spin` tells whether it has had its coin.
     if (piece.spin === 0) spillGold(run, 1, piece.x, piece.y - BUBBLE)

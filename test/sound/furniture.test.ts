@@ -93,7 +93,9 @@ describe("the furniture", () => {
     expect(buds.map(({ nth }) => nth)).toEqual(buds.map((_, i) => i))
 
     const pile = listenTo(roomOf("readingPile"))
-    pile.strike(pile.pieces[0])
+    const books = pile.pieces.find(({ kind }) => kind === "readingPile")
+    if (!books) throw new Error("There is no pile")
+    pile.strike(books)
     const slams = toldOf(pile.hear(200), "slams")
     expect(slams.map(({ nth }) => nth)).toEqual([0, 1, 2, 3, 4])
   })
