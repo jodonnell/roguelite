@@ -82,7 +82,7 @@ export const acrobatIn = (run: Run, hero: Hero): Acrobat | null => {
   }
 }
 
-type Cast = Readonly<{
+export type Cast = Readonly<{
   worth: number
   /** Foes that can do nothing for so many steps. */
   calms: readonly (readonly [foe: number, steps: number])[]

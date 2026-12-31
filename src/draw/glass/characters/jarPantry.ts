@@ -141,12 +141,12 @@ export const jarPantry: Character = {
       for (const x of [from + 0.9, from + 2.3]) {
         board(cut, [x, top - 1.5 - (x - from) / 3, 0.2, 2.5], {
           colors: WOOD.colors,
-          light: 0.38,
+          light: 0.2,
         })
       }
-      board(cut, [from - 0.12, top, 3.24, 0.34], { ...WOOD, light: 0.56 })
-      board(cut, [from, y - 0.3, 3, 0.3], { ...WOOD, light: 0.48 })
+      board(cut, [from - 0.12, top, 3.24, 0.34], { ...WOOD, light: 0.3 })
+      board(cut, [from, y - 0.3, 3, 0.3], { ...WOOD, light: 0.4 })
     }
-    beam(cut, [-2, 6.9 + 0.42, 19, 0.35], 0.36, { ...WOOD, light: 0.54 })
+    beam(cut, [-2, 6.9 + 0.42, 19, 0.35], 0.36, { ...WOOD, light: 0.28 })
   },
 }

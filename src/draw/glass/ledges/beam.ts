@@ -5,9 +5,9 @@ import type { CutLedge } from "./ledge"
 /** A heavy timber from wall to wall, or with its ends sawn off. */
 export const beam: CutLedge = ({ cut, x, y, width, isHeld }) => {
   cut(box(x, y + 12, width, 32), {
-    colors: ["#74432e", "#824c32", "#6a3c2c"],
-    light: 0.58,
-    unlit: 0.7,
+    colors: ["#8a5a3c", "#966444", "#7e5238"],
+    light: 0.84,
+    unlit: 0.94,
     cut: (px, py) =>
       strips(0, 164)(px + (py > y + 28 ? 70 : 0), 0) + (py > y + 28 ? 500 : 0),
     inner: 3,
@@ -21,8 +21,8 @@ export const beam: CutLedge = ({ cut, x, y, width, isHeld }) => {
     ] as const) {
       cut(ellipse(at, y + 28, size, size * 0.94, 18), {
         colors: [color],
-        light: 0.62,
-        unlit: 0.7,
+        light: 0.84,
+        unlit: 0.94,
         lead: 3.5,
       })
     }
