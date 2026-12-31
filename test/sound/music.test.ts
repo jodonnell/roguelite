@@ -69,6 +69,9 @@ describe("what is played", () => {
     enterBoss(run, "bellChamber")
     expect(scoreOf(game.screen)).toEqual({ piece: "boss", feeling: 0 })
     const [lord] = run.rooms[run.at].foes
+    // As if it had landed
+    lord.safeSteps = 0
+    lord.mood = "rest"
     hurtFoe(run, lord, lord.health / 2, 1)
     expect(scoreOf(game.screen)).toEqual({ piece: "boss", feeling: 0.5 })
     hurtFoe(run, lord, lord.health, 1)

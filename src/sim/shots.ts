@@ -3,10 +3,12 @@ import type { Run } from "./state"
 
 /** What a shot is drawn as. */
 export type ShotLook =
+  | "bell"
   | "blot"
   | "chip"
   | "firefly"
   | "groan"
+  | "knell"
   | "puddle"
   | "puff"
   | "quaver"
@@ -26,6 +28,10 @@ export type Shot = Body & {
   lasts?: number
   /** For so many steps it only hangs there, to be seen, and hurts nobody. */
   waits?: number
+  /** What its speed aside changes by in each step. */
+  drift?: number
+  /** It goes on after it has hit. */
+  goesOn?: boolean
 }
 
 type Launch = Readonly<
@@ -34,6 +40,8 @@ type Launch = Readonly<
     isFriendly?: boolean
     lasts?: number
     waits?: number
+    drift?: number
+    goesOn?: boolean
   }
 >
 

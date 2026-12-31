@@ -1,9 +1,12 @@
 import { fan } from "../glass/cuts"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
-import { easeOut, overshoot } from "../pose"
+import { creep, easeOut } from "../pose"
+import type { Foe } from "@/src/sim/foes/foe"
+import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
+import { CELL } from "@/src/sim/grid"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { disc, eyes, NIGHT, NO_LEAD } from "./pieces"
 
 const BRONZE = ["#d9923a", "#c47a30", "#e8a848"]
 const GOLD = "#ffcf4a"
@@ -89,6 +92,21 @@ const cracks = (points: Shape["points"]) => ({
   strike: crack(points, "#fff0a0", 1.8),
 })
 
+/** Its bell alone, when it flings it. */
+export const flungBell: Glass = [...bell, ...cracks(GREAT_CRACK).strike]
+
+/** The rope of light that it hauls itself up by. */
+const HAUL_LENGTH = 300
+const haul: Glass = Array.from({ length: 10 }, (_, i) => {
+  const y = (-i * HAUL_LENGTH) / 10
+  return {
+    points: [-9, y, 9, y - 8, 9, y - 32, -9, y - 24],
+    colors: [i % 2 ? CREAM : GOLD],
+    light: 1.5,
+    outer: NO_LEAD,
+  }
+})
+
 const leg: Glass = [
   {
     points: [
@@ -100,17 +118,27 @@ const leg: Glass = [
   },
 ]
 
+/** One of the two bones of an arm. */
+const BONE = 118
 const arm: Glass = [
   {
-    points: limb([-6, 0, 24, -4, 54, 0], [14, 17, 14]),
-    colors: [DEEP_RED],
-    cut: (x) => (x < 22 ? 0 : 1),
+    points: limb([-8, 0, BONE * 0.45, -5, BONE + 8, 0], [16, 21, 15]),
+    colors: [DEEP_RED, RED],
+    cut: (x) => (x < BONE * 0.3 ? 0 : x < BONE * 0.72 ? 1 : 2),
     ...LEAD,
   },
 ]
 
-/** The palm, and the jaw that doesn't move. */
-const claw: Glass = [
+/** The same glass, but somewhere else. */
+const moved = (x: number, y: number, glass: Glass): Glass =>
+  glass.map(({ points, cut, ...rest }) => ({
+    ...rest,
+    points: points.map((value, i) => value + (i % 2 ? y : x)),
+    ...(cut && { cut: (cx: number, cy: number) => cut(cx - x, cy - y) }),
+  }))
+
+/** The palm, and the jaw that doesn't move, about the middle of the claw. */
+const claw: Glass = moved(-50, 7, [
   ...[60, 78].map((x, i) => ({
     points: [x, 10 + i * 4, x + 8, -6 + i * 4, x + 15, 13 + i * 4],
     colors: [CREAM],
@@ -127,7 +155,7 @@ const claw: Glass = [
     ...LEAD,
   },
   disc(20, -4, 9, 9, GOLD, { light: 1.2, outer: 3 }),
-]
+])
 const pincer: Glass = [
   ...[26, 44].map((x) => ({
     points: [x, 2, x + 7, 16, x + 15, 1],
@@ -164,9 +192,15 @@ const eye = (which: 0 | 1) => {
     idle: look("calm"),
     windup: look("angry"),
     "windup toll": look("wide"),
+    "windup hang": look("wide"),
+    "windup drop": look("wide"),
+    "strike drop": look("wide"),
+    "strike fling": look("wide"),
     strike: look("angry"),
     rest: look("tired"),
     "rest scuttle": look("dazed"),
+    "rest drop": look("dazed"),
+    "rest crack": look("dazed"),
   }
 }
 
@@ -195,10 +229,48 @@ const allLegs = (
     ]),
   )
 
+const SCALE = 0.57
+/** Its claws fill the boxes that the rules have for them. */
+const CLAW_SIZE = 1.3
+/** Where an arm begins on each side, from the middle of its feet. */
+const SHOULDER = { x: 92, y: -70 }
+/** Its arms end so far from the middle of a claw. */
+const IN_PALM = 26
+
+/** Puts a claw where the rules have it, with an arm that gets there. */
+const reachOut = (foe: Foe, which: 0 | 1) => {
+  const { box } = clawsOf(foe)[which]
+  const way = which ? -1 : 1
+  const ahead = ((box.left + box.right) / 2 - foe.x) * foe.facing
+  const x = ahead / SCALE
+  const y = ((box.top + box.bottom) / 2 - foe.y) / SCALE
+  const [far, down] = [x * way - SHOULDER.x, y - SHOULDER.y]
+  const turn = Math.atan2(down, far)
+  const length = Math.max(40, Math.hypot(far, down) - IN_PALM)
+  // It stretches a little if it has to, and else its elbow goes up.
+  const stretch = Math.max(1, length / (2 * BONE))
+  const bent = Math.acos(length / (2 * BONE * stretch))
+  return {
+    claw: { x, y, turn: turn * way, wide: CLAW_SIZE - 1, tall: CLAW_SIZE - 1 },
+    arm: {
+      x: SHOULDER.x * way,
+      y: SHOULDER.y,
+      turn: (turn - bent) * way,
+      wide: stretch - 1,
+    },
+    hand: { turn: 2 * bent * way },
+  }
+}
+
+/** The top of its bell is so far over its feet, in the room. */
+const BELL_TOP = 178
+
 /** An old crab that lives in a cracked bell, and tolls it for whoever comes. */
 export const tollcrab: FoeGlass = {
-  scale: 0.57,
+  scale: SCALE,
   scatters: 2.4,
+  // It is too heavy to be squashed much, and its claws are where they hit.
+  gives: 0.2,
   parts: {
     ...legParts(BACK_LEGS, "back", mirrored(leg)),
     ...legParts(FRONT_LEGS, "front", leg),
@@ -261,6 +333,7 @@ export const tollcrab: FoeGlass = {
         ],
       },
     },
+    haul: { on: "bell", at: [0, -212], glass: haul, light: GOLD },
     crown: {
       on: "bell",
       at: [0, -176],
@@ -302,16 +375,12 @@ export const tollcrab: FoeGlass = {
     crack: { on: "bell", looks: cracks(GREAT_CRACK) },
     leftCrack: { on: "bell", looks: cracks(LEFT_CRACK) },
     rightCrack: { on: "bell", looks: cracks(RIGHT_CRACK) },
-    backArm: { on: "body", at: [-92, -16], late: 0.06, glass: mirrored(arm) },
-    backClaw: {
-      on: "backArm",
-      at: [-54, 0],
-      late: 0.1,
-      glass: mirrored(claw),
-    },
+    backArm: { glass: mirrored(arm) },
+    backHand: { on: "backArm", at: [-BONE, 0], glass: mirrored(arm) },
+    backClaw: { late: 0.05, glass: mirrored(claw) },
     backPincer: {
       on: "backClaw",
-      at: [-32, -18],
+      at: [18, -11],
       isBehind: true,
       glass: mirrored(pincer),
     },
@@ -375,22 +444,197 @@ export const tollcrab: FoeGlass = {
     farEye: { on: "farStalk", at: [0, -56], blinks: true, looks: eye(0) },
     nearStalk: { on: "body", at: [100, -22], late: 0.45, glass: stalk },
     nearEye: { on: "nearStalk", at: [0, -56], blinks: true, looks: eye(1) },
-    frontArm: { on: "body", at: [96, -14], late: 0.06, glass: arm },
-    frontClaw: { on: "frontArm", at: [54, 0], late: 0.1, glass: claw },
+    frontArm: { glass: arm },
+    frontHand: { on: "frontArm", at: [BONE, 0], glass: arm },
+    frontClaw: { late: 0.05, glass: claw },
     frontPincer: {
       on: "frontClaw",
-      at: [32, -18],
+      at: [-18, -11],
       isBehind: true,
       glass: pincer,
     },
   },
   poses: {
+    // It hums, with its claws at both sides of the bell, and listens.
+    "windup echo": {
+      pose: {
+        body: { y: 6 },
+        bell: { y: -10, tall: -0.05 },
+        farStalk: { turn: -0.7 },
+        nearStalk: { turn: 0.6 },
+      },
+      steps: 52,
+      ease: creep,
+    },
+    "strike echo": {
+      pose: {
+        body: { y: 10 },
+        bell: { y: 2, wide: 0.05, tall: -0.04 },
+        farStalk: { turn: -0.5 },
+        nearStalk: { turn: 0.5 },
+        frontPincer: { turn: -0.6 },
+        backPincer: { turn: 0.6 },
+      },
+      steps: 4,
+    },
+    // One claw behind an ear that it doesn't have.
+    "rest echo": {
+      pose: {
+        body: { y: 8 },
+        bell: { y: -14, turn: 0.08, tall: -0.06 },
+        farStalk: { turn: 0.1 },
+        nearStalk: { turn: 0.35 },
+        frontPincer: { turn: -0.5 },
+      },
+      steps: 16,
+      ease: easeOut,
+    },
+    // It crouches, looks up, and takes hold of its rope.
+    "windup hang": {
+      pose: {
+        frontClaw: { turn: -0.45 },
+        backClaw: { turn: 0.45 },
+        body: { y: 18 },
+        bell: { y: 4, tall: -0.1 },
+        farStalk: { turn: -0.15 },
+        nearStalk: { turn: 0.1 },
+        ...allLegs((_, way) => ({ turn: way * -0.25, y: 2 })),
+      },
+      steps: 44,
+      ease: creep,
+    },
+    // It hangs by it, and its legs dangle.
+    "strike hang": {
+      pose: {
+        frontClaw: { turn: -0.45 },
+        backClaw: { turn: 0.45 },
+        body: { y: -6 },
+        bell: { y: -4, tall: -0.06 },
+        farStalk: { turn: 0.5 },
+        nearStalk: { turn: 0.9 },
+        ...allLegs((i, way) => ({ turn: way * (0.3 - i * 0.12), y: -20 })),
+      },
+      steps: 12,
+    },
+    // It pulls its legs in, and looks down at whoever is there.
+    "windup drop": {
+      pose: {
+        body: { y: -12 },
+        bell: { y: 0, tall: -0.06, wide: -0.04 },
+        farStalk: { turn: 0.8 },
+        nearStalk: { turn: 1.2 },
+        ...allLegs((_, way) => ({ turn: way * -0.5, y: -16 })),
+      },
+      steps: 34,
+      ease: creep,
+    },
+    "strike drop": {
+      pose: {
+        body: { y: 4 },
+        bell: { y: 4, tall: -0.02, wide: -0.05 },
+        farStalk: { turn: -0.6 },
+        nearStalk: { turn: 0.5 },
+        frontPincer: { turn: -0.6 },
+        backPincer: { turn: 0.6 },
+        ...allLegs((_, way) => ({ turn: way * -0.6, y: -14 })),
+      },
+      steps: 4,
+    },
+    // The bell came down over all of it, and is stuck.
+    "rest drop": {
+      pose: {
+        body: { y: 16, tall: -0.1 },
+        bell: { y: 26, turn: -0.07 },
+        farStalk: { turn: -0.7 },
+        nearStalk: { turn: 0.8 },
+        ...allLegs((_, way) => ({ turn: way * -0.5, y: 14 })),
+      },
+      steps: 7,
+      ease: easeOut,
+    },
+    // It takes its own house by the brim, and leans back with it.
+    "windup fling": {
+      pose: {
+        body: { y: 6, turn: -0.06 },
+        bell: { y: -26, turn: -0.16, x: -4, tall: -0.12 },
+        farStalk: { turn: 0.4 },
+        nearStalk: { turn: 0.6 },
+      },
+      steps: 50,
+      ease: creep,
+    },
+    // Now it sits there with nothing on, and is ashamed of it.
+    "strike fling": {
+      pose: {
+        body: { y: 8 },
+        bell: { wide: -1, tall: -1 },
+        curl: { tall: 0.08 },
+        farStalk: { turn: 0.2 },
+        nearStalk: { turn: 0.45 },
+      },
+      steps: 3,
+    },
+    "rest fling": {
+      pose: {
+        body: { y: 10 },
+        bell: { y: -8, turn: 0.13, tall: -0.05 },
+        farStalk: { turn: 0.3 },
+        nearStalk: { turn: 0.5 },
+        ...allLegs((_, way) => ({ turn: way * -0.1, y: 4 })),
+      },
+      steps: 9,
+      ease: easeOut,
+    },
+    // It has had enough of being bounced on: it ducks, and hums.
+    "windup shrug": {
+      pose: {
+        body: { y: 18, tall: -0.08 },
+        bell: { y: 12, tall: -0.14, wide: 0.05 },
+        farStalk: { turn: -0.5 },
+        nearStalk: { turn: 0.5 },
+        ...allLegs((_, way) => ({ turn: way * -0.35, y: 12 })),
+      },
+      steps: 34,
+      ease: creep,
+    },
+    "strike shrug": {
+      pose: {
+        body: { y: 0 },
+        bell: { y: -14, tall: 0, wide: -0.04 },
+        farStalk: { turn: -0.8 },
+        nearStalk: { turn: 0.8 },
+        frontPincer: { turn: -0.7 },
+        backPincer: { turn: 0.7 },
+      },
+      steps: 3,
+    },
+    "rest shrug": {
+      pose: {
+        body: { y: 10 },
+        bell: { y: -10, turn: -0.08, tall: -0.05 },
+        farStalk: { turn: 0.4 },
+        nearStalk: { turn: 0.6 },
+        ...allLegs((_, way) => ({ turn: way * -0.2, y: 6 })),
+      },
+      steps: 14,
+      ease: easeOut,
+    },
+    // Its house has cracked: it holds it together with both claws.
+    "rest crack": {
+      pose: {
+        body: { y: 14 },
+        bell: { y: 12, turn: 0.07 },
+        farStalk: { turn: -0.6 },
+        nearStalk: { turn: 0.6 },
+        ...allLegs((_, way) => ({ turn: way * -0.3, y: 10 })),
+      },
+      steps: 6,
+    },
     idle: {
       pose: {
-        frontArm: { turn: -0.4, wide: -0.25 },
-        frontClaw: { turn: -0.75 },
-        backArm: { turn: 0.4, wide: -0.25 },
-        backClaw: { turn: 0.75 },
+        // Held up like the fists of a boxer.
+        frontClaw: { turn: -0.55 },
+        backClaw: { turn: 0.55 },
       },
       steps: 20,
     },
@@ -403,16 +647,12 @@ export const tollcrab: FoeGlass = {
         clapper: { y: 6 },
         farStalk: { turn: -0.35 },
         nearStalk: { turn: -0.2 },
-        frontArm: { turn: -0.2, wide: -0.2 },
-        frontClaw: { turn: -0.75 },
         frontPincer: { turn: -0.4 },
-        backArm: { turn: 0.2, wide: -0.2 },
-        backClaw: { turn: 0.75 },
         backPincer: { turn: 0.4 },
         ...allLegs(() => ({ y: 0 })),
       },
-      steps: 26,
-      ease: overshoot,
+      steps: 50,
+      ease: creep,
     },
     "strike toll": {
       pose: {
@@ -420,10 +660,6 @@ export const tollcrab: FoeGlass = {
         bell: { y: 10, wide: 0.07, tall: -0.08 },
         farStalk: { turn: -0.8 },
         nearStalk: { turn: 0.7 },
-        frontArm: { turn: 0.1, wide: -0.6 },
-        frontClaw: { turn: -0.7 },
-        backArm: { turn: -0.1, wide: -0.6 },
-        backClaw: { turn: 0.7 },
         ...allLegs((_, way) => ({ turn: way * -0.3, y: 8 })),
       },
       steps: 2,
@@ -434,10 +670,6 @@ export const tollcrab: FoeGlass = {
         bell: { y: 6, turn: 0.05 },
         farStalk: { turn: 0.5 },
         nearStalk: { turn: 0.65 },
-        frontArm: { turn: 0.1, wide: -0.6 },
-        frontClaw: { turn: 0 },
-        backArm: { turn: -0.1, wide: -0.6 },
-        backClaw: { turn: 0 },
         ...allLegs((_, way) => ({ turn: way * -0.2, y: 6 })),
       },
       steps: 16,
@@ -446,34 +678,26 @@ export const tollcrab: FoeGlass = {
     // It leans back, with both claws out ahead of it.
     "windup scuttle": {
       pose: {
-        all: { x: -36, turn: -0.02 },
+        all: { turn: -0.02 },
         body: { y: 4 },
         bell: { turn: -0.06, x: 4 },
         farStalk: { turn: 0.3 },
         nearStalk: { turn: 0.4 },
-        frontArm: { turn: -0.3, wide: 0 },
-        frontClaw: { turn: -0.25, wide: 0, tall: 0.12 },
         frontPincer: { turn: -0.75 },
-        backArm: { turn: 1.1, x: 40 },
-        backClaw: { turn: 0.9 },
         backPincer: { turn: 0.6 },
         ...allLegs((_, way) => ({ turn: way * 0.12 })),
       },
-      steps: 18,
-      ease: overshoot,
+      steps: 42,
+      ease: creep,
     },
     "strike scuttle": {
       pose: {
-        all: { x: -40, turn: 0.02 },
+        all: { turn: 0.02 },
         body: { x: 4 },
         bell: { turn: 0.04, x: 6 },
         farStalk: { turn: -0.4 },
         nearStalk: { turn: -0.3 },
-        frontArm: { turn: -0.05, wide: 0 },
-        frontClaw: { turn: -0.15, wide: -0.05, tall: 0.12 },
         frontPincer: { turn: -0.5 },
-        backArm: { turn: 1, x: 40 },
-        backClaw: { turn: 0.7 },
       },
       steps: 5,
     },
@@ -484,15 +708,11 @@ export const tollcrab: FoeGlass = {
         bell: { y: 22, turn: 0.09, x: 4 },
         farStalk: { turn: -0.55 },
         nearStalk: { turn: 0.75 },
-        frontArm: { turn: 0, wide: -0.55 },
-        frontClaw: { turn: -0.1 },
         frontPincer: { turn: -0.3 },
-        backArm: { turn: 0, wide: -0.55 },
-        backClaw: { turn: 0.1 },
         ...allLegs((_, way) => ({ turn: way * -0.42, y: 12 })),
       },
       steps: 9,
-      ease: overshoot,
+      ease: easeOut,
     },
     // Both claws go up over the bell, open, to break bits off it.
     "windup peal": {
@@ -501,15 +721,11 @@ export const tollcrab: FoeGlass = {
         bell: { tall: -0.05, y: 6 },
         farStalk: { turn: -0.25 },
         nearStalk: { turn: 0.15 },
-        frontArm: { turn: -1.25, wide: 0.1 },
-        frontClaw: { turn: -0.35, wide: 0.15, tall: 0.15 },
         frontPincer: { turn: -0.7 },
-        backArm: { turn: 1.25, wide: 0.1 },
-        backClaw: { turn: 0.35, wide: 0.15, tall: 0.15 },
         backPincer: { turn: 0.7 },
       },
-      steps: 20,
-      ease: overshoot,
+      steps: 46,
+      ease: creep,
     },
     "strike peal": {
       pose: {
@@ -517,10 +733,6 @@ export const tollcrab: FoeGlass = {
         bell: { tall: -0.1, wide: 0.06, y: 6 },
         farStalk: { turn: -0.5 },
         nearStalk: { turn: 0.5 },
-        frontArm: { turn: -1.75, wide: 0.35 },
-        frontClaw: { turn: -1.35 },
-        backArm: { turn: 1.75, wide: 0.35 },
-        backClaw: { turn: 1.35 },
       },
       steps: 3,
     },
@@ -530,11 +742,7 @@ export const tollcrab: FoeGlass = {
         bell: { turn: -0.04, y: 4 },
         farStalk: { turn: 0.35 },
         nearStalk: { turn: 0.5 },
-        frontArm: { turn: 0.1, wide: -0.55 },
-        frontClaw: { turn: 0 },
         frontPincer: { turn: -0.2 },
-        backArm: { turn: -0.1, wide: -0.55 },
-        backClaw: { turn: 0 },
         backPincer: { turn: 0.2 },
         ...allLegs((_, way) => ({ turn: way * -0.1, y: 4 })),
       },
@@ -542,7 +750,10 @@ export const tollcrab: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, attack, moodSteps, health }, time, walked }) {
+  stirs({ foe, time, walked }) {
+    const { mood, attack, moodSteps, cracks: opened } = foe
+    const front = reachOut(foe, 0)
+    const back = reachOut(foe, 1)
     const pace = walked / (mood === "strike" ? 26 : 13)
     const breath = Math.sin(time * 0.06)
     const isCalm = mood === "idle"
@@ -565,29 +776,52 @@ export const tollcrab: FoeGlass = {
         : 0
     const strain = mood === "windup" ? Math.sin(time * 1.3) * 0.012 : 0
     const reel = mood === "rest" ? Math.sin(time * 0.12) * 0.14 : 0
-    /** One more crack when it is down to half, and another near its end. */
-    const opened = (from: number) => (health < from ? 0 : -1)
+    const isUp = attack === "hang" || (attack === "drop" && mood === "windup")
+    /** Its rope is thrown up in the wind-up, and goes to the ceiling from then on. */
+    const thrown =
+      mood === "windup" && attack === "hang" ? Math.min(1, moodSteps / 26) : 1
+    const toCeiling = Math.max(0, foe.y - BELL_TOP - CELL) / SCALE / HAUL_LENGTH
+    const isHauling = isUp && mood !== "rest" && mood !== "idle"
+    const hum =
+      (attack === "echo" || attack === "shrug") && mood === "windup"
+        ? Math.sin(moodSteps * 1.1) * 0.035 * Math.min(1, moodSteps / 20)
+        : 0
+    /** A crack is not to be seen before it is there. */
+    const crackedBy = (count: number) => (opened >= count ? 0 : -1)
+    const dangle = isHauling && mood === "strike" ? Math.sin(time * 0.16) : 0
     return {
       body: {
         y: isCalm ? -Math.abs(Math.sin(pace)) * 5 + breath * 2 : breath * 2,
         turn: isRunning ? Math.sin(pace * 2) * 0.025 : 0,
       },
-      bell: { turn: ringing + strain + Math.sin(pace) * 0.02 },
+      haul: {
+        wide: isHauling ? 0 : -1,
+        tall: isHauling ? toCeiling * thrown - 1 : -1,
+      },
+      bell: {
+        turn: ringing + strain + hum + dangle * 0.03 + Math.sin(pace) * 0.02,
+      },
       curl: { tall: breath * 0.02 },
-      leftCrack: { wide: opened(170), tall: opened(170) },
-      rightCrack: { wide: opened(85), tall: opened(85) },
+      leftCrack: { wide: crackedBy(1), tall: crackedBy(1) },
+      rightCrack: { wide: crackedBy(2), tall: crackedBy(2) },
       farStalk: { turn: Math.sin(time * 0.045) * 0.1 + reel },
       nearStalk: { turn: Math.sin(time * 0.051 + 1) * 0.1 - reel },
-      frontArm: { turn: breath * 0.05 },
-      backArm: { turn: -Math.sin(time * 0.06 + 1) * 0.05 },
+      frontArm: front.arm,
+      frontHand: front.hand,
+      frontClaw: front.claw,
+      backArm: back.arm,
+      backHand: back.hand,
+      backClaw: back.claw,
       frontPincer: { turn: click(0) * 0.45 + snap - 0.12 },
       backPincer: { turn: -click(50) * 0.45 - snap + 0.12 },
       ...allLegs((i, way) => {
         const step = pace + i * 2.1 + (way > 0 ? 0 : 1)
-        const isUp = isCalm || isRunning
+        const isWalking = isCalm || isRunning
         return {
-          turn: isUp ? Math.sin(step) * (isRunning ? 0.2 : 0.1) : 0,
-          y: isUp ? Math.min(0, Math.cos(step)) * (isRunning ? 14 : 7) : 0,
+          turn: isWalking
+            ? Math.sin(step) * (isRunning ? 0.2 : 0.1)
+            : Math.sin(time * 0.16 + i) * dangle * 0.12,
+          y: isWalking ? Math.min(0, Math.cos(step)) * (isRunning ? 14 : 7) : 0,
         }
       }),
     }

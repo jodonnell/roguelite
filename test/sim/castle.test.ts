@@ -46,6 +46,13 @@ describe("a castle", () => {
     }
   })
 
+  it("knows how many doors away from the start each room is", () => {
+    for (const castle of castles) {
+      const away = distances(castle)
+      castle.rooms.forEach((room, i) => expect(room.away).toBe(away.get(i)))
+    }
+  })
+
   it("has one start, one boss and some treasure", () => {
     for (const castle of castles) {
       const kinds = castle.rooms.map((_, room) => kindOf(castle, room))

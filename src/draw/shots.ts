@@ -3,7 +3,8 @@ import { CELL } from "@/src/sim/grid"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
-import { disc } from "./foes/pieces"
+import { disc, NO_LEAD } from "./foes/pieces"
+import { flungBell } from "./foes/tollcrab"
 import { strips } from "./glass/cuts"
 import { ellipse } from "./glass/shapes"
 import { createHalo, preloadHalos } from "./glass/halo"
@@ -185,6 +186,29 @@ const quaver: Glass = [
   },
 ]
 
+const KNELL_REACH = 150
+/** A ring of sound. It is light, and so it has no lead. */
+const knell: Glass = Array.from({ length: 10 }, (_, i) => {
+  const at = (turn: number, reach: number) => {
+    const way = ((i + turn) / 10) * Math.PI * 2
+    return [Math.cos(way) * reach, Math.sin(way) * reach]
+  }
+  const [inner, outer] = [KNELL_REACH - 17, KNELL_REACH]
+  return {
+    points: [
+      ...at(0.06, outer),
+      ...at(0.5, outer + 6),
+      ...at(0.94, outer),
+      ...at(0.94, inner),
+      ...at(0.5, inner + 4),
+      ...at(0.06, inner),
+    ],
+    colors: [i % 2 ? "#fff2b8" : "#ffd45a"],
+    light: 1.7,
+    outer: NO_LEAD,
+  }
+})
+
 type ShotView = Readonly<{
   view: Container
   /** What only this look does, drawn where the shot is. */
@@ -217,7 +241,43 @@ const FAR_DOWN = 1000
 const FLOOR = 16 * CELL
 const SHIVER_STEPS = 14
 
+/** The bell is smaller when it is flung, to be where it hits. */
+const BELL_SCALE = 0.42
+const BRIM = 170 * BELL_SCALE
+/** A ring of sound is as far as it goes after so many steps. */
+const RINGING_STEPS = 7
+
 const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
+  bell() {
+    const inner = withHalo(flungBell, DANGER)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        // It skids along on its brim, leans back while it is fast, and rattles.
+        const lean = -shot.vx * 0.012 + Math.sin(age * 0.45) * 0.06
+        inner.rotation = lean
+        // One end of its brim is on the floor.
+        inner.y = shot.height / 2 - Math.abs(Math.sin(lean)) * BRIM - 4
+        inner.scale.set(BELL_SCALE)
+      },
+    }
+  },
+  knell() {
+    const waves = [0, 1, 2].map(() => withHalo(knell, DANGER))
+    const view = new Container({ children: waves })
+    return {
+      view,
+      draw(shot, age) {
+        waves.forEach((one, i) => {
+          const part = Math.max(0, Math.min(1, (age - i * 4) / RINGING_STEPS))
+          one.scale.set((shot.height / 2 / KNELL_REACH) * (1 - (1 - part) ** 2))
+          one.rotation = i * 0.3 + age * 0.02
+          one.alpha = part && 1 - Math.max(0, age / (shot.lasts ?? 18) - 0.6)
+        })
+      },
+    }
+  },
   blot() {
     const view = withHalo(blot, DANGER)
     return {
@@ -383,19 +443,9 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([
-    blot,
-    chip,
-    wave,
-    pool,
-    flame,
-    firefly,
-    wing,
-    groan,
-    squeal,
-    puff,
-    quaver,
-  ])
+  preloadGlass([flungBell, knell, blot, chip, wave, pool, flame, firefly, wing])
+  preloadGlass([groan, squeal, puff, quaver])
+  preloadHalos([flungBell, knell, blot, chip, wave, flame, firefly])
   preloadHalos([groan, squeal, puff, quaver])
   const view = new Container()
   const views = new Map<Shot, ShotView>()

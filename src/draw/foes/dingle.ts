@@ -180,7 +180,7 @@ export const dingle: FoeGlass = {
     },
     rest: {
       pose: {
-        bell: { y: 6, tall: -0.05 },
+        bell: { y: 6, tall: -0.05, wide: -0.03 },
         clapper: { y: 4 },
         leftRing: { wide: -0.4 },
         rightRing: { wide: -0.4 },
@@ -198,7 +198,7 @@ export const dingle: FoeGlass = {
     const hum = Math.sin(time * 0.8) * 0.12
     return {
       bell: {
-        turn: mood === "strike" ? Math.sin(moodSteps * 1.4) * 0.1 : swing,
+        turn: mood === "strike" ? Math.sin(moodSteps * 0.9) * 0.1 : swing,
       },
       leftRing: { wide: hum, tall: hum * 0.5 },
       rightRing: { wide: hum, tall: hum * 0.5 },

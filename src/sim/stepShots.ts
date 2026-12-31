@@ -4,6 +4,7 @@ import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
 import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
@@ -11,7 +12,14 @@ const SEEK_TURN = 0.14
 /** After this many steps a firefly goes out. */
 const FRIENDLY_STEPS = 70
 
-const UNCUT: readonly ShotLook[] = ["groan", "puddle", "squeal", "wave"]
+const UNCUT: readonly ShotLook[] = [
+  "bell",
+  "groan",
+  "knell",
+  "puddle",
+  "squeal",
+  "wave",
+]
 
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -20,7 +28,7 @@ const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
-/** Bursts the shots that a swing meets. Nothing stops burning wax, or sound. */
+/** Bursts the shots that a swing meets. Nothing stops a bell, a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     const isSafe = shot.isFriendly || UNCUT.includes(shot.look)
@@ -54,7 +62,9 @@ const seekFoe = (run: Run, shot: Shot) => {
 /** Tells whether it hit something. */
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
-  const foe = foes.find((one) => overlaps(boxOf(one), boxOf(shot)))
+  const foe = foes.find((one) =>
+    boxesOf(one).some((box) => overlaps(box, boxOf(shot))),
+  )
   if (foe) hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1)
   return !!foe
 }
@@ -68,11 +78,12 @@ export const stepShots = (run: Run) => {
     shot.age += 1
     if (shot.waits && shot.age <= shot.waits) continue
     if (shot.isFriendly) seekFoe(run, shot)
+    shot.vx += shot.drift ?? 0
     shot.vy += shot.gravity
     shot.x += shot.vx
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
-    if (hasHit || isInWall(run, shot)) burst(run, shot)
+    if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
     else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }

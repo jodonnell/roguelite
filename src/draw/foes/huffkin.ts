@@ -14,7 +14,7 @@ const TEAL = "#2fa8a8"
 const CREAM = "#fff0c4"
 const LEAD = { outer: 6.5 }
 
-const SCALE = 0.7
+const SCALE = 0.68
 /** How tall his leather is when he has just let out his breath. */
 const LEATHER = 84
 /** His height in the rules when he stands and is neither pressed nor lifted. */

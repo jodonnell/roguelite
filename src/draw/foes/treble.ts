@@ -11,7 +11,7 @@ const IRON = ["#5f78b8", "#7a94d0", "#4c62a0"]
 const VIOLET = ["#7a5ae8", "#9474f4"]
 const LEAD = { outer: 6.5 }
 
-const SCALE = 0.7
+const SCALE = 0.68
 /** Half of her height, and of her width, in the rules. */
 const HALF_HEIGHT = 115
 const HALF_WIDTH = 35
@@ -176,7 +176,7 @@ export const treble: FoeGlass = {
     backShoe: { at: [-17, 0], glass: shoe },
     frontShoe: { at: [12, 0], glass: shoe },
     body: { at: [0, WAIST] },
-    backGlove: { on: "body", at: [-28, -30], glass: glove },
+    backGlove: { on: "body", at: [-25, -30], glass: glove },
     skirt: { on: "body", at: [0, 126], glass: skirt },
     chest: { on: "body", glass: chest },
     tiara: { on: "chest", at: [0, -137], hops: 0.1, glass: tiara },
