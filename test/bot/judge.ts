@@ -10,17 +10,18 @@ import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { HANDS } from "../tester/hands"
 import { createBot, type Level, LEVELS, type LevelName } from "./bot"
-import { outfitFor, playLegacy } from "./measure"
+import { outfitFor } from "./measure"
 
 /*
- * Has a bot fight one lord, and tells what a designer wants to know of that fight: how
- * long it was, how much of it one could do something in, and what staying away wins.
+ * Has a bot fight one lord to the end, and tells what a designer wants to know of that
+ * fight: how long it was, how much of it one could do something in, and what staying away
+ * wins. The hero gets up again after each hit, or only the first phase would be judged.
+ * What it lost is counted, and so whether it would have won with one life.
  */
 
-/** How it fights: as well as it can, only from afar, or without looking. */
-export type Way = LevelName | "far" | "mashing"
+/** How it fights: as well as it can, or only from afar. */
+type Way = LevelName | "far"
 
 export type Judged = Readonly<{
   boss: RoomName
@@ -32,7 +33,7 @@ export type Judged = Readonly<{
 }>
 
 /** Nobody fights on for longer than this. */
-const LONGEST = 4 * 60 * STEPS_PER_SECOND
+const LONGEST = 3 * 60 * STEPS_PER_SECOND
 /** Whoever stays away stays as far as this, where bees still hear their keeper. */
 const FAR_OFF = 300
 /** So much of all their health is a loss that is felt. */
@@ -40,7 +41,7 @@ const FELT = 0.02
 /** A blow that does less than this part of itself is none to wait for. */
 const COUNTS = 0.4
 
-const LEVEL_OF: Readonly<Record<Exclude<Way, "mashing">, Level>> = {
+const LEVEL_OF: Readonly<Record<Way, Level>> = {
   ...LEVELS,
   far: { ...LEVELS.decent, keepsOff: FAR_OFF },
 }
@@ -77,8 +78,7 @@ export const judgeFight = (job: Judged) => {
   enterRoom(run, run.castle.boss, door)
   run.idea = idea
   const keeper = { random: seedRandom(seed + 7) }
-  const mash = HANDS.mashing(keeper)
-  const bot = way === "mashing" ? null : createBot(run, LEVEL_OF[way], keeper)
+  const bot = createBot(run, LEVEL_OF[way], keeper)
 
   const whole = healthOf(run)
   let began = -1
@@ -89,16 +89,37 @@ export const judgeFight = (job: Judged) => {
   let markedAt = 0
   let longestDry = 0
   let hits = 0
+  let lost = 0
+  /** How long each phase was. Of a pair, the second begins as one of them falls. */
+  const phases: number[] = []
+  /** For how long each attack was gone through, and how often it hit. */
+  const attacks: Record<string, { steps: number; hits: number }> = {}
   while (!run.ending && run.step < LONGEST) {
-    stepRun(run, bot ? bot.input() : mash(run))
-    hits += run.events.filter(({ type }) => type === "heroHurt").length
+    stepRun(run, bot.input())
     const lords = lordsIn(run)
+    const [first] = lords
+    for (const { kind, attack, mood } of lords) {
+      if (mood !== "windup" && mood !== "strike") continue
+      const known = (attacks[`${kind} ${attack}`] ??= { steps: 0, hits: 0 })
+      known.steps += 1
+    }
+    for (const event of run.events) {
+      if (event.type !== "heroHurt") continue
+      hits += 1
+      lost += event.damage
+      const by = lords.find(({ mood }) => mood === "strike") ?? first
+      const known = by && attacks[`${by.kind} ${by.attack}`]
+      if (known) known.hits += 1
+    }
+    if (run.ending !== "won") run.hero.health = run.stats.health
     if (began < 0 && !lords.some(({ mood }) => mood === "windup")) continue
     if (began < 0) {
       began = run.step
       markedAt = run.step
     }
     if (run.freeze > 0) continue
+    const phase = boss === "organLoft" ? 2 - lords.length : (first?.cracks ?? 0)
+    phases[phase] = (phases[phase] ?? 0) + 1 / STEPS_PER_SECOND
     const isOpen = lords.some((foe) => openness(foe, run) >= COUNTS)
     open += isOpen ? 1 : 0
     shut = isOpen ? 0 : shut + 1
@@ -112,8 +133,14 @@ export const judgeFight = (job: Judged) => {
     markedAt = run.step
   }
   const steps = run.step - Math.max(0, began)
+  const lives = lost / run.stats.health
   return {
-    isWon: run.ending === "won",
+    isDone: run.ending === "won",
+    /** With the one life that an heir has. */
+    isWon: run.ending === "won" && lives < 1,
+    lives,
+    attacks,
+    phases: Array.from(phases, (seconds) => seconds ?? 0),
     seconds: steps / STEPS_PER_SECOND,
     hits,
     left: healthOf(run) / whole,
@@ -122,21 +149,4 @@ export const judgeFight = (job: Judged) => {
     longestShut: longestShut / STEPS_PER_SECOND,
     longestDry: longestDry / STEPS_PER_SECOND,
   }
-}
-
-const MOST_HEIRS = 12
-
-/** How much gold a family has brought home when it first stands before each lord. */
-export const spentAtLords = (seed: number) => {
-  const first: number[] = []
-  let gold = 0
-  for (const { legs, gold: brought } of playLegacy(
-    seed,
-    "decent",
-    MOST_HEIRS,
-  )) {
-    for (const { part, isAtBoss } of legs) if (isAtBoss) first[part] ??= gold
-    gold += brought
-  }
-  return Array.from(parts, (_, at) => first[at] ?? null)
 }

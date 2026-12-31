@@ -26,7 +26,7 @@ that, in a way that only it can. Hard is good, if one knows why one fell. Long i
    get at it, and nobody has an answer that is good against everything.
 10. **How long is it for somebody who plays well?** **J: seconds.** Aim: 35 to 60, and up to 80 for the last. A good player should be done
     sooner than a careful one: daring has to pay.
-11. **Does hammering on the keys win?** **J: mashing.** Aim: hardly ever.
+11. **Does hammering on the keys win?** `npm run balance bosses` plays "mashing" too. Aim: hardly ever.
 12. **Does the room take part?** Take the lord out of its hall and put it into a box: if the fight is the same, the hall is wallpaper. _("3 Elements")_
 13. **Does one know why one fell?** Ask after a lost fight: "what hit you, and what will you do next time?" No answer means that it is unfair,
     however weak the blow was.

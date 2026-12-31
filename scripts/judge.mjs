@@ -5,10 +5,10 @@
  *   npm run judge                       all lords, with each of their ideas
  *   npm run judge organLoft plain       only this one, as it comes first
  *   npm run judge weighHouse far 2      only by staying away, and twice as many fights
- *   npm run judge heroes                the same, hero by hero
- *   npm run judge arrivals              how much gold families have spent as they get there
+ *   npm run judge heroes attacks        the same by hero, and what each attack does
  *
- * `spent` is what a family has spent when it first stands before that lord.
+ * `spent` is about what a family has spent when it first gets the better of that lord:
+ * 2000 at the first by docs/reports/balance.md, and a guess for the others.
  */
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
@@ -23,14 +23,14 @@ const HEROES =
     " ",
   )
 const LORDS = {
-  bellChamber: { spent: 1000, ideas: ["guest", "echo"] },
-  organLoft: { spent: 2500, ideas: ["rope", "umbrella"] },
-  dryingLoft: { spent: 4000, ideas: ["elastic", "springs"] },
-  weighHouse: { spent: 6000, ideas: ["bowls", "plumb"] },
-  recordHall: { spent: 8000, ideas: ["stop", "stays"] },
+  bellChamber: { spent: 2000, ideas: ["guest", "echo"] },
+  organLoft: { spent: 3500, ideas: ["rope", "umbrella"] },
+  dryingLoft: { spent: 5000, ideas: ["elastic", "springs"] },
+  weighHouse: { spent: 7000, ideas: ["bowls", "plumb"] },
+  recordHall: { spent: 10000, ideas: ["stop", "stays"] },
 }
-const WAYS = ["decent", "far", "mashing"]
-const FIGHTS = 4 * Number(words.find((word) => Number(word) > 0) ?? 1)
+const WAYS = ["decent", "far"]
+const FIGHTS = 3 * Number(words.find((word) => Number(word) > 0) ?? 1)
 
 const asked = (all) => {
   const some = all.filter((one) => words.includes(one))
@@ -70,87 +70,101 @@ const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1]
 const percent = (part) => `${Math.round(part * 100)}%`
 const wins = (list) => percent(mean(list.map(({ isWon }) => (isWon ? 1 : 0))))
-const seconds = (list) => (list.length > 0 ? middle(list).toFixed(0) : "-")
+const of = (list, name, digits = 1) =>
+  mean(list.map((one) => one[name])).toFixed(digits)
+const seconds = (list) => middle(list.map((one) => one.seconds)).toFixed(0)
 
 const print = (rows) => {
   const heads = Object.keys(rows[0])
   console.log(`| ${heads.join(" | ")} |`)
   console.log(`| ${heads.map(() => "---").join(" | ")} |`)
-  for (const row of rows)
-    console.log(`| ${heads.map((head) => row[head]).join(" | ")} |`)
+  for (const row of rows) console.log(`| ${Object.values(row).join(" | ")} |`)
 }
 
-if (words.includes("arrivals")) {
-  const jobs = Array.from({ length: 2 * FIGHTS }, (_, i) => {
-    return { kind: "arrivals", seed: 100 + i * 7919 }
-  })
-  const families = await playAll(jobs)
-  print(
-    Object.keys(LORDS).map((boss, at) => {
-      const spent = families.map((one) => one[at]).filter((one) => one !== null)
-      return { boss, families: spent.length, "spent, middle": middle(spent) }
+/** How long each phase was in the mean, one after the other. */
+const phasesOf = (fights) => {
+  const most = Math.max(...fights.map(({ phases }) => phases.length))
+  return Array.from({ length: most }, (_, i) =>
+    mean(fights.map(({ phases }) => phases[i] ?? 0)).toFixed(0),
+  ).join(", ")
+}
+
+/** What a designer wants to know of these fights. */
+const verdictOn = (fights) => {
+  const near = fights.filter(({ way }) => way === "decent")
+  const far = fights.filter(({ way }) => way === "far")
+  return {
+    ...(near.length > 0 && {
+      seconds: seconds(near),
+      "of each phase": phasesOf(near),
+      open: percent(mean(near.map(({ open }) => open))),
+      "longest shut": of(near, "longestShut"),
+      "longest dry": of(near, "longestDry"),
+      lives: of(near, "lives"),
+      won: wins(near),
     }),
-  )
-} else {
-  const cases = asked(Object.keys(LORDS)).flatMap((boss) =>
-    asked(["plain", ...LORDS[boss].ideas]).map((idea) => ({ boss, idea })),
-  )
-  const rows = []
-  for (const { boss, idea } of cases) {
-    const jobs = asked(WAYS).flatMap((way) =>
-      asked(HEROES).flatMap((hero) =>
-        Array.from({ length: FIGHTS }, (_, i) => ({
-          kind: "judge",
-          boss,
-          idea: idea === "plain" ? null : idea,
-          hero,
-          way,
-          seed: 1000 + i * 7919,
-          spent: LORDS[boss].spent,
-        })),
-      ),
-    )
-    const fights = (await playAll(jobs)).map((one, i) => ({
-      ...jobs[i],
-      ...one,
-    }))
-    const row = { lord: boss, idea }
-    const by = (way) => fights.filter((one) => one.way === way)
-    if (by("decent").length > 0) {
-      const list = by("decent")
-      Object.assign(row, {
-        won: wins(list),
-        seconds: seconds(list.filter((o) => o.isWon).map((o) => o.seconds)),
-        hits: mean(list.map(({ hits }) => hits)).toFixed(1),
-        open: percent(mean(list.map(({ open }) => open))),
-        "longest shut": mean(list.map((o) => o.longestShut)).toFixed(1),
-        "longest dry": mean(list.map((o) => o.longestDry)).toFixed(1),
-      })
-    }
-    for (const way of ["far", "mashing"]) {
-      const list = by(way)
-      if (list.length === 0) continue
-      row[`${way}: won`] = wins(list)
-      row[`${way}: lord loses`] = percent(1 - mean(list.map((o) => o.left)))
-    }
-    rows.push(row)
-    if (words.includes("heroes")) {
-      print(
-        asked(HEROES).map((hero) => {
-          const his = { hero }
-          for (const way of asked(WAYS)) {
-            const list = by(way).filter((one) => one.hero === hero)
-            const won = list.filter((o) => o.isWon).map((o) => o.seconds)
-            his[way] = wins(list)
-            his[`${way} s`] = seconds(won)
-            his[`${way} dry`] = mean(list.map((o) => o.longestDry)).toFixed(1)
-          }
-          return his
-        }),
-      )
-      console.log(`(${boss}, ${idea})\n`)
+    ...(far.length > 0 && {
+      "far: seconds": seconds(far),
+      "far: lives": of(far, "lives"),
+      "far: won": wins(far),
+    }),
+  }
+}
+
+/** Which attack takes how much of the time, and how often it hits. */
+const attacksIn = (fights) => {
+  const all = {}
+  for (const { attacks } of fights) {
+    for (const [name, { steps, hits }] of Object.entries(attacks)) {
+      all[name] ??= { steps: 0, hits: 0 }
+      all[name].steps += steps
+      all[name].hits += hits
     }
   }
-  print(rows)
+  return Object.entries(all).map(([attack, { steps, hits }]) => ({
+    attack,
+    "seconds in a fight": (steps / 60 / fights.length).toFixed(1),
+    "hits in a fight": (hits / fights.length).toFixed(1),
+  }))
+}
+
+const cases = asked(Object.keys(LORDS)).flatMap((boss) =>
+  asked(["plain", ...LORDS[boss].ideas]).map((idea) => ({ boss, idea })),
+)
+const rows = []
+for (const { boss, idea } of cases) {
+  const jobs = asked(WAYS).flatMap((way) =>
+    asked(HEROES).flatMap((hero) =>
+      Array.from({ length: FIGHTS }, (_, i) => ({
+        kind: "judge",
+        boss,
+        idea: idea === "plain" ? null : idea,
+        hero,
+        way,
+        seed: 1000 + i * 7919,
+        spent: LORDS[boss].spent,
+      })),
+    ),
+  )
+  const found = await playAll(jobs)
+  const fights = found.map((one, i) => ({ ...jobs[i], ...one }))
+  rows.push({ lord: boss, idea, ...verdictOn(fights) })
+  if (rows.length === 1) print(rows)
+  else console.log(`| ${Object.values(rows.at(-1)).join(" | ")} |`)
+  const isOf = (hero) => (one) => one.hero === hero
+  if (words.includes("heroes")) {
+    console.log()
+    print(
+      asked(HEROES).map((hero) => {
+        return { hero, ...verdictOn(fights.filter(isOf(hero))) }
+      }),
+    )
+    console.log()
+  }
+  if (words.includes("attacks")) {
+    console.log()
+    print(attacksIn(fights.filter(({ way }) => way === asked(WAYS)[0])))
+    console.log()
+  }
 }
 for (const worker of workers) await worker.terminate()
