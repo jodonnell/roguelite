@@ -82,6 +82,10 @@ export const TELLS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
+/** Whether a piece warns of something by this. */
+export const isTell = (piece: string, what: string): boolean =>
+  (what === "warns" && piece in WARNINGS) || `${piece} ${what}` in TELLS
+
 /** Plays its warning, if it has one. */
 export const warnOf = (synth: Synth, piece: FurnitureName): boolean => {
   WARNINGS[piece]?.(evened(synth, piece))
@@ -118,9 +122,8 @@ export const FIGHTS = {
     })
   },
   readied(synth: Synth) {
-    // Small and high, so that it is heard over a fight and warns of nothing.
-    tone(synth, { from: pitchOf("A5"), length: 0.22, loud: 0.09 })
-    tone(later(synth, 0.09), { from: pitchOf("D6"), length: 0.34, loud: 0.09 })
-    tinkle(later(synth, 0.12), 2, 0.03)
+    // A catch falls shut. It has only one note, as two would be a knack.
+    click(synth, { pitch: 420, loud: 0.24, length: 0.05 })
+    bar(synth, { pitch: pitchOf("F5"), after: 0.06, length: 0.3, loud: 0.13 })
   },
 }

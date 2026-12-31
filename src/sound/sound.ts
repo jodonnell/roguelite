@@ -5,7 +5,8 @@ import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { type Score, scoreOf } from "./music/score"
-import { createOutput, type Output, synthAt, turnTo } from "./output"
+import { comesFirst } from "./first"
+import { createOutput, makeWay, type Output, synthAt, turnTo } from "./output"
 import { playCue } from "./play"
 import { createVoices } from "./voices"
 
@@ -134,9 +135,12 @@ export const createSound = (
           voices.hush(cue.voices, context.currentTime)
           continue
         }
-        const synth = synthAt(context, output, cue.side, crowd)
+        const isFirst = comesFirst(cue)
+        const synth = synthAt(context, output, cue.side, { crowd, isFirst })
         playCue("voices" in cue ? voices.of(cue.voices, synth) : synth, cue)
-        if (cue.type === "heroHurt") band?.dip()
+        if (cue.type !== "heroHurt") continue
+        band?.dip()
+        makeWay(output, context.currentTime)
       }
       band?.step(now.screen)
     },
