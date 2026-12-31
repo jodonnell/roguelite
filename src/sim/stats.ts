@@ -84,6 +84,8 @@ export type Stats = {
   healthPerFoe: number
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
+  /** It holds on to walls, slides down them slowly, and hops off them. */
+  clings: boolean
   /** The part of its gold that it drops when it is hit. */
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
@@ -161,6 +163,7 @@ export const PLAIN_STATS = {
   slamReach: 0,
   healthPerFoe: 0,
   floatSpeed: null,
+  clings: false,
   goldDropped: 0,
   moths: 0,
   eggs: 0,

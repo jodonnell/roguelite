@@ -4,6 +4,7 @@ import { TABLE_COST } from "@/src/sim/finds/tableForOne"
 import { type Body, boxOf } from "@/src/sim/body"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
@@ -133,6 +134,9 @@ export const watch = (run: Run) => {
       if (event.type === "pocket") gold += event.value
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, PROPS[event.prop].gold)
+      }
+      if (event.type === "knack" && event.what === "fine") {
+        gold += paid(run, FINE)
       }
     }
     const now = goldOf(run)

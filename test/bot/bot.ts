@@ -9,6 +9,7 @@ import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
+import { canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
 import { type Ways, waysThrough } from "./ways"
 
@@ -313,6 +314,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     const isFighting = goal.side === null
     let worth = 0
     let isSafeFrom = 0
+    let plucked: Forecast[number]["shots"][number] | null = null
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
     const hurt = (damage: number, t: number, isBlow = true) => {
@@ -399,6 +401,12 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         if (foe)
           worth += stats.fireflyDamage * stats.fireflies * HIT_WORTH * 0.8
       }
+      if (t === p.castAt && canCast(run) && seen.length > 0) {
+        const cast = castAs(run, hero, seen[Math.min(t, seen.length - 1)])
+        worth += cast.worth * (1 - t / 130)
+        plucked = cast.shot ?? plucked
+        for (const [foe, steps] of cast.calms) calm.set(foe, t + steps)
+      }
       const isDashSafe = stats.dashIsSafe && hero.move === "dash"
       if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
         const box = boxOf(hero)
@@ -412,7 +420,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
           break
         }
         for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
-          if (!overlaps(box, boxOf(shot))) continue
+          if (!overlaps(box, boxOf(shot)) || isSameShot(shot, plucked)) continue
           hurt(shot.damage, t)
           break
         }
@@ -492,6 +500,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
+      ...(canCast(run) && !isCalm ? casts : []),
     ]
     const all = [...plans, ...more]
     since = 0

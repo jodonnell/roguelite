@@ -62,6 +62,8 @@ export type Run = {
   /** The number of the door that it came in by. */
   enteredBy: number | null
   hero: Hero
+  /** Where foes take the hero to be, if something fools them. */
+  lure: Readonly<{ x: number; y: number }> | null
   /** What it has found and holds now, or null for what it set out with. */
   weapon: WeaponName | null
   /** Those that this castle has not offered yet. */

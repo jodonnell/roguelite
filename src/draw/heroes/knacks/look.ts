@@ -1,4 +1,4 @@
-import { Container } from "pixi.js"
+import type { Container } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import type { Glass } from "../../glass/paintPart"
 import type { Sparks } from "../../sparks/sparks"
@@ -28,15 +28,3 @@ export type KnackLook = Readonly<{
   /** Its splinters and light are among those of all that happens. */
   create: (sparks: Sparks) => KnackView
 }>
-
-/** For a knack that shows nothing. */
-export const NOTHING: KnackLook = {
-  pictures: [],
-  create: () => ({
-    behind: new Container(),
-    before: new Container(),
-    gauge: new Container(),
-    step() {},
-    draw() {},
-  }),
-}

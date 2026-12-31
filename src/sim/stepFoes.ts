@@ -138,6 +138,14 @@ const isOutOfSight = ({ x, y }: Foe, { hero, rooms, at }: Run) => {
   )
 }
 
+/** Lets a foe act. If something fools it, it goes for that, and not for the hero. */
+const act = (foe: Foe, run: Run) => {
+  const { hero, lure } = run
+  if (lure) run.hero = { ...hero, ...lure }
+  kindOf(foe.kind).act(foe, run)
+  run.hero = hero
+}
+
 export const stepFoes = (run: Run) => {
   const { foes: here, grid, doors } = run.rooms[run.at]
   for (const foe of here) {
@@ -161,7 +169,7 @@ export const stepFoes = (run: Run) => {
     } else if (isTurn) {
       foe.moodSteps += 1
       const { mood } = foe
-      kind.act(foe, run)
+      act(foe, run)
       const isBeginning = mood === "idle" && foe.mood === "windup"
       if (isBeginning && isOutOfSight(foe, run)) setMood(foe, "idle")
     }

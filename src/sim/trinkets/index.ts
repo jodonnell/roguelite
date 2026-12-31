@@ -1,0 +1,68 @@
+import { type FoeName, foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
+import type { ShotLook } from "@/src/sim/shots"
+import { brass } from "./brass"
+import { flame } from "./flame"
+import { bell } from "./bell"
+import { ink } from "./ink"
+import { ribbon } from "./ribbon"
+import { moon } from "./moon"
+import { stamp } from "./stamp"
+import type { Trinket } from "./trinket"
+
+/** All that can be stolen. */
+export const trinkets = {
+  bell,
+  brass,
+  flame,
+  ink,
+  moon,
+  ribbon,
+  stamp,
+} satisfies Record<string, Trinket>
+
+export type TrinketName = keyof typeof trinkets
+
+/** What each foe has on it. One that isn't named has some brass, or a bell if it is a boss. */
+export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
+  biter: "ribbon",
+  buttress: "brass",
+  candleback: "flame",
+  dingle: "bell",
+  eiderdowager: "brass",
+  huffkin: "brass",
+  leaflet: "ribbon",
+  moonbob: "moon",
+  omnibus: "brass",
+  overdue: "stamp",
+  puddlewick: "flame",
+  sloshpot: "ink",
+  tollcrab: "bell",
+  treble: "bell",
+}
+
+/** What a foe's shot is, once the magpie has it. */
+const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
+  bell: "bell",
+  blot: "ink",
+  chip: "bell",
+  down: "ribbon",
+  groan: "bell",
+  honk: "bell",
+  knell: "bell",
+  pillow: "ribbon",
+  puff: "ribbon",
+  puddle: "flame",
+  quaver: "bell",
+  quill: "ribbon",
+  squeal: "bell",
+  wave: "bell",
+}
+
+export const trinketOfShot = (look: ShotLook): TrinketName =>
+  SHOTS[look] ?? "brass"
+
+export const trinketOf = (name: FoeName): TrinketName => {
+  const { isBoss }: FoeKind = foes[name]
+  return POCKETS[name] ?? (isBoss ? "bell" : "brass")
+}

@@ -148,6 +148,24 @@ describe("a room that the hero comes back to", () => {
     expect(roomOf(run).foes[0]).toMatchObject({ x, y, health, mood: "idle" })
   })
 
+  it("hops back up when it falls out of a door in the floor", () => {
+    const run = runIn(`
+################
+#..............#
+#..............#
+#..............#
+#..@...........#
+########--######
+########..######
+`)
+    const { grid } = roomOf(run)
+    scatterGold(run, 9, 9 * CELL, 6.5 * CELL)
+    playUntil(run, () => roomOf(run).loot.every((one) => one.isGrounded))
+    for (const { y } of roomOf(run).loot) {
+      expect(y).toBeLessThanOrEqual((grid.length - 2) * CELL)
+    }
+  })
+
   it("doesn't roll out of an open door, where nobody would find it", () => {
     const run = runIn(`
 ################

@@ -75,6 +75,7 @@ export const startRun = ({
     at: castle.start,
     enteredBy: null,
     hero: createHero(start.x, start.y, stats, createKnack(heir.hero, stats)),
+    lure: null,
     weapon: null,
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],

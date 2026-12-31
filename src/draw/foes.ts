@@ -53,6 +53,7 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
   return {
     view,
     hit: figure.hit,
+    strip: figure.strip,
     step(foe: Foe, isFrozen: boolean) {
       if (!isFrozen) time += 1
       figure.step(foe, isFrozen)
@@ -90,6 +91,10 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
     },
   }
 }
+/** Whether a thief has taken its trick from it. */
+const isRobbed = ({ hero: { knack } }: Run, { id }: Foe) =>
+  knack?.of === "magpie" && (knack.robbed[id]?.steps ?? 0) > 0
+
 type FoeView = ReturnType<typeof createFoeView>
 
 export const createFoesView = (flashes: Flashes): FoesView => {
@@ -156,7 +161,11 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       pendulums.draw(run, alpha)
       duet.draw(run, alpha)
       threads.draw(run)
-      for (const foe of run.rooms[run.at].foes) viewOf(foe).draw(foe, alpha)
+      for (const foe of run.rooms[run.at].foes) {
+        const foeView = viewOf(foe)
+        foeView.strip(isRobbed(run, foe))
+        foeView.draw(foe, alpha)
+      }
     },
   }
 }
