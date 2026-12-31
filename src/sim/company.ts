@@ -18,8 +18,10 @@ import { createFoe, kindOf } from "./stepFoes"
 
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
+/** No more come along than so many for each heir that has gone. */
+const FOR_EACH_GONE = 2
 /** So many come along in the first room after those, and in the last one. */
-const COMPANY = { least: 2, most: 6 }
+const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.7
 /** How much more gold there is with each room. */
@@ -123,7 +125,7 @@ export const addCompany = (
   const { least, most } = COMPANY
   // The first heirs meet few at once.
   const count = Math.min(
-    gone,
+    FOR_EACH_GONE * gone,
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0,
   )
   for (let i = 0; i < count; i += 1) {

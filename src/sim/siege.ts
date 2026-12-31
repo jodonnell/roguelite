@@ -58,7 +58,7 @@ const SECOND = [2, 4] as const
 /** From here on there are three waves, and a champion comes with the last. */
 const FAR = 0.5
 /** So many come in a wave, where they are kind and where they are bold. */
-const WAVE = [2, 4] as const
+const WAVE = [3, 4] as const
 /** The hero is this far away from all doors when the gates come down. */
 const CLEAR = CELL
 const PEACE_STEPS = 40

@@ -11,7 +11,7 @@ import type { Castle } from "./castle"
 /** This far from the start they are as they are drawn. */
 const KIND_UNTIL = 1
 /** They are as bold as they get once so many heirs have gone. For the first they are kind. */
-const FULL_AFTER = 3
+const FULL_AFTER = 2
 
 export const boldnessAt = (
   away: number,
