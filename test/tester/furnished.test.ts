@@ -7,7 +7,6 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
-import { NO_INPUT } from "@/src/sim/input"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
@@ -116,11 +115,13 @@ const playIn = (name: RoomName, seed: number) => {
   const hands = HANDS[seed % 3 === 0 ? "mashing" : "wandering"](keeper)
   const told = new Set<string>()
   for (let step = 0; step < STEPS && !run.ending; step += 1) {
-    const isBack = run.at !== at
-    if (isBack) enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+    if (run.at !== at) {
+      enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+      run.events = []
+      watcher.look()
+    }
     if (step % STAYS === 0 && run.at === at) bringTo(run, keeper)
-    // It comes back with empty hands, as nothing is thrown through a door.
-    const input = isBack ? NO_INPUT : hands(run)
+    const input = hands(run)
     const isPlaying = step % STAYS < STAYS / 2 && isAtPiece(run)
     const { health } = run.hero
     stepRun(

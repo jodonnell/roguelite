@@ -54,6 +54,8 @@ const isInWall = (body: Body, grid: Grid) => {
 
 /** The first number anywhere in a value that isn't one. */
 const findBadNumber = (value: unknown, path = ""): string | null => {
+  // Some finds stay for good.
+  if (value === Infinity && path.endsWith(".lasts")) return null
   if (typeof value === "number") return Number.isFinite(value) ? null : path
   if (typeof value !== "object" || value === null) return null
   for (const [key, inner] of Object.entries(value)) {
@@ -89,8 +91,8 @@ const COST: Partial<Record<FindName, number>> = {
 }
 
 /** What a jar or a foe pays here, by the hero's share. */
-const paid = (run: Run, gold: number) =>
-  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
+const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
+  Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
 /**
  * Looks at a run after each of its steps, and tells once of each thing that is
@@ -106,6 +108,7 @@ export const watch = (run: Run) => {
   let looks = 0
   const allWeapons = weaponsOf(run)
   let swungFor = 0
+  /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
 
   const watchWeapons = () => {
@@ -132,16 +135,18 @@ export const watch = (run: Run) => {
   const watchGold = () => {
     for (const event of run.events) {
       if (event.type === "find") gold -= COST[event.find] ?? 0
-      if (event.type === "foeFell") gold += paid(run, kindOf(event.kind).gold)
+      if (event.type === "foeFell")
+        gold += paid(run, room, kindOf(event.kind).gold)
       if (event.type === "pocket") gold += event.value
       if (event.type === "propHit" && event.isBroken) {
-        gold += paid(run, PROPS[event.prop].gold)
+        gold += paid(run, room, PROPS[event.prop].gold)
       }
     }
     const now = goldOf(run)
     // Some furniture has gold in it, and says so when it comes out.
     const gives = run.events.some(({ type }) => type === "furniture")
-    if (gives && now > gold && now <= gold + paid(run, MOST_GIVEN)) gold = now
+    if (gives && now > gold && now <= gold + paid(run, room, MOST_GIVEN))
+      gold = now
     if (now !== gold && !hadCards)
       tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
     gold = now
