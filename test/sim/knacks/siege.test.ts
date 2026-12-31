@@ -1,0 +1,199 @@
+import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
+import { enterRoom } from "@/src/sim/doors"
+import { createCloud } from "@/src/sim/flour"
+import { CELL, isStoneAt } from "@/src/sim/grid"
+import { heroes, type HeroName } from "@/src/sim/heroes"
+import type { Input } from "@/src/sim/input"
+import { draw, type Keeper } from "@/src/sim/random"
+import { floorsIn, type Siege } from "@/src/sim/siege"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { isInWall } from "@/test/tester/watch"
+import { newRun, play, playUntil } from "../play"
+import { foesOf, knackIn } from "./arena"
+import { plantAt } from "./deeds"
+
+/* A room shuts its gates behind the hero. No knack is a way out. */
+
+const names = Object.keys(heroes) as HeroName[]
+/** Castles that have such a room. */
+const SEEDS = Array.from({ length: 30 }, (_, seed) => seed)
+  .filter((seed) => newRun({ seed }).rooms.some(({ siege }) => siege?.gates.length))
+  .slice(0, 10)
+
+const siegeIn = (run: Run): Siege => {
+  const { siege } = run.rooms[run.at]
+  if (!siege) throw new Error("There are no gates here")
+  return siege
+}
+
+/** The hero stands where the first foe on a floor did, and all gates are shut. */
+const besieged = (hero: HeroName, seed: number): Run => {
+  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const run = newRun({ heir, stats: heroes[hero].stats, seed })
+  const at = run.rooms.findIndex(({ siege }) => siege?.gates.length)
+  enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+  const home = siegeIn(run).homes.find(
+    ({ kind }) => !kindOf(kind).flies && kind !== "moonbob",
+  )
+  Object.assign(run.hero, { x: home?.x, y: home?.y, vx: 0, vy: 0 })
+  run.hero.safeSteps = 1e6
+  playUntil(run, () => siegeIn(run).state === "shut")
+  return run
+}
+
+/** Nobody is in stone, or outside of the room. */
+const checkAll = (run: Run, at: number) => {
+  const { grid } = run.rooms[at]
+  expect(run.at).toBe(at)
+  for (const body of [run.hero, ...run.rooms[at].foes]) {
+    const { left, right, top, bottom } = boxOf(body)
+    expect(left).toBeGreaterThanOrEqual(0)
+    expect(top).toBeGreaterThanOrEqual(0)
+    expect(right).toBeLessThanOrEqual(grid[0].length * CELL)
+    expect(bottom).toBeLessThanOrEqual(grid.length * CELL)
+  }
+  expect(isInWall(run.hero, grid)).toBe(false)
+  const box = boxOf(run.hero)
+  expect(siegeIn(run).gates.some((gate) => overlaps(gate, box))).toBe(false)
+}
+
+/** Goes for a gate, and for another after a while, with all that it can do. */
+const mashAtGates = (run: Run, steps: number, seed: number) => {
+  const keeper: Keeper = { random: seed }
+  const { gates } = siegeIn(run)
+  const { at } = run
+  let keys: Partial<Input> = {}
+  for (let i = 0; i < steps && siegeIn(run).state === "shut"; i += 1) {
+    if (i % 9 === 0) {
+      const has = (odds: number) => draw(keeper, odds) === 0
+      const gate = gates[Math.floor(i / 200) % gates.length]
+      const isLeft = gate.left < run.hero.x
+      keys = {
+        left: isLeft && !has(5),
+        right: !isLeft && !has(5),
+        up: gate.top < run.hero.y && has(2),
+        down: gate.top > run.hero.y && has(2),
+        jump: has(2),
+        attack: has(2),
+        spell: !has(3),
+        dash: has(5),
+      }
+    }
+    run.hero.safeSteps = 100
+    play(run, keys, 1)
+    checkAll(run, at)
+  }
+}
+
+describe.each(names)("shut in with a %s", (hero) => {
+  it.each(SEEDS)("no gate lets anybody out, in castle %i", (seed) => {
+    const run = besieged(hero, seed)
+    mashAtGates(run, 700, seed + 1)
+    playUntil(run, ({ freeze }) => freeze === 0)
+  })
+
+  it.each(SEEDS)("all foes are where one gets to, in castle %i", (seed) => {
+    const run = besieged(hero, seed)
+    for (const foe of foesOf(run)) foe.health = 10_000
+    mashAtGates(run, 500, seed + 7)
+    play(run, {}, 90)
+    const { grid } = run.rooms[run.at]
+    const { homes, doors } = siegeIn(run)
+    const floors = floorsIn(grid, doors, homes)
+    for (const { x, y, isGrounded, kind } of foesOf(run)) {
+      if (!isGrounded || kindOf(kind).flies) continue
+      const isNear = floors.some(
+        (floor) =>
+          Math.abs(floor.x - x) <= 5 * CELL && floor.y - y <= 3 * CELL + 1,
+      )
+      expect(isNear).toBe(true)
+    }
+  })
+})
+
+describe("the witch in a locked room", () => {
+  it.each(SEEDS)("comes out inside, wherever a flower is: %i", (seed) => {
+    const run = besieged("foxglove", seed)
+    const { at, hero } = run
+    const { x, y } = hero
+    for (const gate of siegeIn(run).gates) {
+      const middle = (gate.left + gate.right) / 2
+      for (const root of [
+        { x: middle, y: gate.bottom },
+        { x: middle, y: gate.top },
+        { x: gate.left - CELL / 2, y: gate.bottom },
+        { x: gate.right + CELL / 2, y: gate.bottom },
+      ]) {
+        const garden = knackIn(run, "foxglove")
+        Object.assign(hero, { x, y, vx: 0, vy: 0 })
+        Object.assign(garden, { flowers: [], seeds: [], swapRest: 0, rest: 0 })
+        plantAt(run, root)
+        play(run, { spell: true }, 16)
+        checkAll(run, at)
+        play(run, {}, 3)
+      }
+    }
+  })
+
+  it("loses a flower that a gate comes down on", () => {
+    const run = besieged("foxglove", SEEDS[0])
+    const [gate] = siegeIn(run).gates
+    plantAt(run, { x: (gate.left + gate.right) / 2, y: gate.bottom })
+    play(run, {}, 2)
+    expect(knackIn(run, "foxglove").flowers).toEqual([])
+  })
+})
+
+describe("the grandmother in a locked room", () => {
+  it("gets her yarn back from a gate that has opened", () => {
+    const run = besieged("grandmother", SEEDS[0])
+    const siege = siegeIn(run)
+    const [gate] = siege.gates
+    const yarn = knackIn(run, "grandmother")
+    // It sticks in the side that looks into the room.
+    const isLeft = gate.left === 0
+    const x = isLeft ? gate.right + 4 : gate.left - 4
+    const y = (gate.top + gate.bottom) / 2
+    Object.assign(run.hero, { x: isLeft ? x + 150 : x - 150, y: gate.bottom })
+    const at = { x, y, wasX: x, wasY: y }
+    yarn.knots.push({ foe: null, ...at, length: 900 })
+    yarn.balls -= 1
+    play(run, {}, 2)
+    expect(yarn.knots).toHaveLength(1)
+    siege.waves = []
+    run.rooms[run.at].foes = []
+    playUntil(run, () => siege.state === "won")
+    play(run, {}, 2)
+    expect(knackIn(run, "grandmother").knots).toEqual([])
+  })
+})
+
+describe("the miller in a locked room", () => {
+  it.each(SEEDS)("isn't thrown through a gate by a boom: %i", (seed) => {
+    const run = besieged("miller", seed)
+    const { at, hero } = run
+    const { grid } = run.rooms[at]
+    for (const { left, right, top, bottom } of siegeIn(run).gates) {
+      for (const way of [-1, 1]) {
+        // Right at the gate, with the flour on the side of the room.
+        const x = way < 0 ? left - 40 : right + 40
+        const y = bottom - top > CELL ? bottom : top + 2 * CELL + 60
+        if (x < CELL || isStoneAt(grid, x, y - 40)) continue
+        Object.assign(hero, { x, y, vx: 0, vy: 0 })
+        if (isInWall(hero, grid)) continue
+        for (const down of [0, 60]) {
+          const from = { x: x + way * 60, y: y - 40 + down, vx: 0, vy: 0 }
+          const cloud = createCloud(1, from)
+          Object.assign(cloud, { reach: cloud.fullReach, fuse: 1 })
+          knackIn(run, "miller").clouds.push(cloud, { ...cloud, id: 2 })
+          for (let i = 0; i < 25; i += 1) {
+            play(run, {}, 1)
+            checkAll(run, at)
+          }
+        }
+      }
+    }
+  })
+})

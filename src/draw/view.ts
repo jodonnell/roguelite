@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { createPlate } from "./champions/plate"
 import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
+import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
@@ -17,6 +18,7 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
+import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
@@ -64,11 +66,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
-  const hero = createHeroView()
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
+  const hero = createHeroView(effects.sparks)
   const plate = createPlate()
-  const hud = createHud(hands)
+  const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
   const showCursor = createCursor(app)
@@ -87,10 +89,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     siege,
     stands,
     things,
+    { view: hero.far },
+    createLecternsView(),
     trade,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     foes,
+    createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,

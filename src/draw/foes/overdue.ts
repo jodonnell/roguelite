@@ -41,6 +41,7 @@ const glasses: Glass = [-2, 28].map((x) => ({
 /** The ghost of a librarian. It has a long bill for whoever kept a book. */
 export const overdue: FoeGlass = {
   scale: 0.56,
+  trick: ["bill"],
   parts: {
     sack: {
       at: [-26, -96],

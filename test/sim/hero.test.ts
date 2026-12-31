@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL, type Cell, type Grid } from "@/src/sim/grid"
+import { heroes } from "@/src/sim/heroes"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import {
   COYOTE_STEPS,
@@ -163,12 +164,14 @@ describe("jumping in the air", () => {
 })
 
 describe("dashing", () => {
-  const stats: Stats = { ...bellguard.stats, dashes: 1 }
+  const { stats } = bellguard
 
-  it("needs an upgrade", () => {
-    const hero = start()
-    play(hero, 10, { dash: true })
-    expect(hero.x).toBe(4 * CELL)
+  it("needs no upgrade, whoever the hero is", () => {
+    for (const { stats: own } of Object.values(heroes)) {
+      const hero = start(own)
+      play(hero, 1, { dash: true }, { stats: own })
+      expect(hero.move).toBe("dash")
+    }
   })
 
   it("goes far and level, the way the hero faces", () => {

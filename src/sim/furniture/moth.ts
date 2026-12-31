@@ -1,6 +1,7 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
+import { spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { lightLamp } from "./nightLamp"
 import { type FurnitureKind, isOn, type Piece, setState, tell } from "./piece"
@@ -18,6 +19,17 @@ const KNOCKS_FROM = 4
 const DAMAGE = 24
 /** With somebody on its back, it stays at a lamp for so long. */
 const TIRES_AFTER = 55
+
+/** The gold in the dust of its wings, for each lamp that it takes somebody to. */
+const DUST = 7
+
+const shed = (piece: Piece, lamp: Piece, run: Run) => {
+  // `spin` tells whether that lamp has had its share.
+  if (lamp.spin > 0) return
+  lamp.spin = 1
+  tell(run, piece, "sheds")
+  spillGold(run, DUST, piece.x, piece.y - CELL)
+}
 
 /** Where it rests when a lamp is lit: at the side of it where there is more room. */
 const restBy = (lamp: Piece, run: Run) => {
@@ -71,7 +83,10 @@ export const moth: FurnitureKind = {
       piece.y = to.y
       piece.vx = 0
       piece.vy = 0
-      if (piece.state !== "rests") setState(piece, "rests")
+      if (piece.state !== "rests") {
+        setState(piece, "rests")
+        if (isOn(run, ledgeOf(piece))) shed(piece, lamp, run)
+      }
       if (!isOn(run, ledgeOf(piece))) piece.steps = 0
       if (piece.steps >= TIRES_AFTER) lightLamp(run, lampAfter(lamp, run))
       return

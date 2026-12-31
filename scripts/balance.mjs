@@ -3,14 +3,16 @@
  *
  *   npm run balance                 all of it, in two or three minutes
  *   npm run balance legacies        heir after heir, until the boss is beaten
- *   npm run balance bosses          each boss, with more and more gold spent
  *   npm run balance heroes          each hero, with more and more gold spent
+ *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
+ * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
+ * that boss.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -21,7 +23,7 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "bosses", "heroes", "foes", "upgrades", "unhurt"]
+const parts = ["legacies", "heroes", "bosses", "foes", "upgrades", "unhurt"]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -55,6 +57,8 @@ const UPGRADES = [
   "thirdCharm",
   "whetstone",
 ]
+const BOSSES = ["bellChamber", "organLoft", "dryingLoft"]
+const boss = BOSSES.find((room) => process.argv.includes(room))
 const MOST_HEIRS = 25
 
 await build({
@@ -191,13 +195,14 @@ if (isWanted("legacies")) {
       seed: 100 + i * 104729,
       level,
       most: MOST_HEIRS,
+      boss,
     }))
     const legacies = await playAll(jobs)
     const wins = legacies.map((heirs) =>
       didWin(heirs.at(-1)) ? heirs.length : Infinity,
     )
     print(
-      `${level}: heir after heir, ${legacies.length} families`,
+      `${level}: heir after heir, ${legacies.length} families${boss ? `, ${boss}` : ""}`,
       [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20]
         .map((heir) => [heir, legacies.map((l) => l[heir - 1]).filter(Boolean)])
         .filter(([, list]) => list.length > 0)
@@ -228,22 +233,6 @@ if (isWanted("legacies")) {
   }
 }
 
-if (isWanted("bosses")) {
-  const rows = []
-  for (const spent of [0, 700, 1800]) {
-    const list = (await playAll(runs(60, { spent }))).flat()
-    for (const [boss, all] of countBy(list, (run) => run.boss)) {
-      rows.push({
-        boss,
-        "gold spent": spent,
-        runs: all.length,
-        ...summary(all),
-      })
-    }
-  }
-  print("Each boss, played decently", rows)
-}
-
 if (isWanted("heroes")) {
   const rows = []
   for (const spent of [0, 600, 1800]) {
@@ -253,6 +242,36 @@ if (isWanted("heroes")) {
     }
   }
   print("Each hero, played decently", rows)
+}
+
+if (isWanted("bosses")) {
+  const rows = []
+  for (const hands of ["decent", "mashing"]) {
+    for (const spent of [0, 700, 2500, 8000]) {
+      for (const room of BOSSES) {
+        const jobs = runs(40, { spent }).map((job) => ({
+          ...job,
+          kind: "boss",
+          hands,
+          setting: { ...job.setting, boss: room },
+        }))
+        const list = (await playAll(jobs)).flat()
+        const won = list.filter(({ isWon }) => isWon)
+        const seconds = ({ steps }) => steps / 60
+        rows.push({
+          hands,
+          "gold spent": spent,
+          room,
+          won: percent(part(list, ({ isWon }) => isWon)),
+          "boss left": percent(mean(list.map(({ left }) => left))),
+          hits: round(mean(list.map(({ hits }) => hits)), 1),
+          seconds: round(mean(list.map(seconds))),
+          "seconds, won": round(mean(won.map(seconds))),
+        })
+      }
+    }
+  }
+  print("Each boss, from its door on and unhurt", rows)
 }
 
 if (isWanted("foes")) {
