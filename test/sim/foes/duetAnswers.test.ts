@@ -287,6 +287,33 @@ describe("each hero's knack has its moment with the pair", () => {
     expect(stateOf(bellows)).toBe("rest flat")
   })
 
+  it("a mighty blow stops nothing while there is nothing to stop", () => {
+    const run = inFight()
+    const [bellows] = pairOf(run)
+    Object.assign(bellows, { mood: "idle", attack: "ready", moodSteps: 0 })
+    hurtFoe(run, bellows, 10, 1, { kind: "knack", isMighty: true })
+    expect(stateOf(bellows)).toBe("idle ready")
+  })
+
+  it("nor can might alone stop the same one twice in a row", () => {
+    const run = inFight()
+    const [bellows] = pairOf(run)
+    const hit = () => {
+      Object.assign(bellows, { mood: "windup", attack: "barge", moodSteps: 0 })
+      hurtFoe(run, bellows, 10, 1, { kind: "knack", isMighty: true })
+      return bellows.mood
+    }
+    expect([hit(), hit()]).toEqual(["rest", "windup"])
+    // Once it has done what it meant to, it can be caught again.
+    placeHero(run, 3 * CELL)
+    watch(run, 1)
+    playUntil(run, () => {
+      run.hero.safeSteps = 100
+      return bellows.mood === "rest"
+    })
+    expect(hit()).toBe("rest")
+  })
+
   it("flour that he breathes in makes Huffkin sneeze, and is gone", () => {
     const run = inFight(1, "miller")
     const bellows = begin(run, "huffkin", "puffs")

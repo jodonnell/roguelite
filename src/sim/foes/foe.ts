@@ -165,7 +165,7 @@ export type FoeKind = Readonly<{
   counter?: Readonly<{
     isMet: (foe: Foe, kind: BlowKind, isMighty: boolean) => boolean
     /** What becomes of the foe then, if it hasn't fallen. */
-    answer: (foe: Foe, run: Run) => void
+    answer: (foe: Foe, run: Run, kind: BlowKind) => void
   }>
   /** It is in flour. Tells whether it breathes that in, so that it is gone. */
   inhales?: (foe: Foe, run: Run) => boolean

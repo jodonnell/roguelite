@@ -307,7 +307,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     fell(run, foe, direction, isFirst)
     return
   }
-  if (isAnswer) counter?.answer(foe, run)
+  if (isAnswer) counter?.answer(foe, run, kind)
   strikeSparks(run, foe, { isKeen: isFirst, hasFelled: false })
 }
 

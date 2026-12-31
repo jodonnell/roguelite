@@ -227,15 +227,28 @@ const goFlat = (foe: Foe, run: Run) => {
   run.events.push({ type: "flat", x: foe.x, y: foe.y - foe.height })
 }
 
-/** Only what is struck at the right moment stops it, or what nothing withstands. */
+/** What it is on its guard against once might alone has stopped it. */
+const MIGHT = "might"
+const isStoppable = ({ mood, wary }: Foe) => mood !== "idle" && wary !== MIGHT
+
+/**
+ * Only what is struck at the right moment stops it, or what nothing withstands. But
+ * might alone needs something to stop, and doesn't do so twice in a row: a hero with
+ * many mighty blows would never let them get to anything.
+ */
 export const counterOf = (
   isAnswer: (foe: Foe, kind: BlowKind) => boolean,
 ): NonNullable<FoeKind["counter"]> => ({
   isMet: (foe, kind, isMighty) =>
     // Her last notes still fall while she is out of breath, and count as well.
     (foe.mood !== "rest" || (isMighty && foe.attack === "scale")) &&
-    (isMighty || (kind !== "find" && isAnswer(foe, kind))),
-  answer: goFlat,
+    ((isMighty && (kind === "shot" || isStoppable(foe))) ||
+      (kind !== "find" && isAnswer(foe, kind))),
+  answer(foe, run, kind) {
+    const isByMight = kind !== "shot" && !isAnswer(foe, kind)
+    goFlat(foe, run)
+    if (isByMight) foe.wary = MIGHT
+  },
 })
 
 /** He sneezes. */
@@ -445,6 +458,7 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
     case "strike":
       if (!turn.strike(foe, run)) break
       if (turn.endsIn) foe.attack = turn.endsIn
+      if (foe.wary === MIGHT) foe.wary = ""
       setMood(foe, "rest")
       break
     case "rest":
