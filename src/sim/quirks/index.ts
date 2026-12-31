@@ -4,6 +4,7 @@ import { goose } from "./goose"
 import { greatAunt } from "./greatAunt"
 import { greenFingers } from "./greenFingers"
 import { hatLover } from "./hatLover"
+import { hearsWaltz } from "./hearsWaltz"
 import { hiccups } from "./hiccups"
 import { holeInPocket } from "./holeInPocket"
 import { lateShadow } from "./lateShadow"
@@ -25,6 +26,7 @@ export const quirks = {
   greatAunt,
   greenFingers,
   hatLover,
+  hearsWaltz,
   hiccups,
   holeInPocket,
   lateShadow,

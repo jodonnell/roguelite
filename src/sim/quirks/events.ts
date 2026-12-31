@@ -28,4 +28,6 @@ export type QuirkEvent = Readonly<
   /** One more hat on the head, or some fewer. */
   | { type: "hatOn"; hats: number }
   | { type: "hatsOff"; lost: readonly FoeName[] }
+  /** One, two or three of a waltz, from 0 on. */
+  | { type: "beat"; beat: number }
 >
