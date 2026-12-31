@@ -173,7 +173,7 @@ export const hurtFoe = (
   }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
-  spillGold(run, gold, x, y)
+  if (!foe.isCopy) spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }

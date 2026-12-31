@@ -19,6 +19,7 @@ const copy = (foe: Foe, run: Run, way: Direction) => {
   Object.assign(page, {
     // Any blow tears a copy.
     health: 1,
+    isCopy: true,
     homeX: foe.homeX,
     homeY: foe.homeY,
     facing: foe.facing,

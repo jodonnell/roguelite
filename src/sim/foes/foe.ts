@@ -52,6 +52,8 @@ export type Foe = Body & {
   waited: number
   /** It is a champion: see `champions/`. */
   reign: Reign | null
+  /** A champion has made it of paper: it is worth nothing. */
+  isCopy: boolean
   /** For so many steps it only sees stars, and its touch does no harm. */
   dazedSteps: number
   /** It does something together with another: see `pairs/`. */

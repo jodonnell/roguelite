@@ -74,6 +74,7 @@ export const createFoe = (
     hitWall: false,
     waited: 0,
     reign: null,
+    isCopy: false,
     dazedSteps: 0,
     bond: null,
     turns: 0,
@@ -87,9 +88,10 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked, reign }) => {
+  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked, reign, isCopy }) => {
     const foe = createFoe(kind, id, homeX, homeY)
-    Object.assign(foe, { purse, isPicked })
+    Object.assign(foe, { purse, isPicked, isCopy })
+    if (isCopy) foe.health = 1
     return reign ? crown(foe) : foe
   })
 
