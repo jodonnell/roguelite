@@ -175,6 +175,11 @@ export const watch = (run: Run) => {
       if (event.type === "gained") least = Math.min(least, stats.health)
       if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
+      const isMended =
+        event.type === "spell" &&
+        event.spell === "takeItBack" &&
+        event.deed === "worked"
+      if (isMended) most += event.reach
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }

@@ -8,6 +8,8 @@ export type Input = Readonly<{
   attack: boolean
   dash: boolean
   spell: boolean
+  /** Casts the spell that was found. */
+  conjure: boolean
 }>
 
 export const NO_INPUT: Input = {
@@ -19,4 +21,5 @@ export const NO_INPUT: Input = {
   attack: false,
   dash: false,
   spell: false,
+  conjure: false,
 }

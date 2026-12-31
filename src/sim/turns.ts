@@ -36,10 +36,14 @@ const isAttacking = (foe: Foe) =>
   foe.mood === "windup" ||
   (foe.mood === "strike" && foe.moodSteps < STRIKES_FOR)
 
-/** Those that a foe takes turns with. What nobody sees has no part in that. */
+/** Those that a foe takes turns with. Neither what nobody sees nor what is held does. */
 const othersThan = (foe: Foe, run: Run) =>
   run.rooms[run.at].foes.filter(
-    (other) => other !== foe && !isFree(other) && isInSight(other, run),
+    (other) =>
+      other !== foe &&
+      other.heldSteps === 0 &&
+      !isFree(other) &&
+      isInSight(other, run),
   )
 
 export const mayBegin = (foe: Foe, run: Run): boolean => {

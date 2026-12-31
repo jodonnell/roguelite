@@ -67,6 +67,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
   run.shots = []
+  run.conjured = []
   run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null
   run.rooms[room].isVisited = true
