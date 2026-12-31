@@ -32,6 +32,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   lonesole: "A Lonesole tried # on for size, from above.",
   lumbago: "A Lumbago put its back out, and # stubbed a toe for good.",
   moonbob: "A Moonbob swung by. # should have swung away.",
+  nobody: "Nobody got #. It is quite true. Look under the bed.",
   omnibus: "An Omnibus came down on #, all volumes at once.",
   overdue: "An Overdue came to collect, and # was the fine.",
   pewter: "A Pewter wanted to sit down, and # was in its place.",
@@ -47,6 +48,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   tollcrab: "The Tollcrab asked for its toll. It was #.",
   treble: "Dame Treble hit a high note. She also hit #.",
   yolkel: "A Yolkel looked up to #, and then came down.",
+  vespergilt: "The Vespergilt has # on deposit now, with all the gold.",
 }
 
 const BY_CHAMPION: Partial<Record<FoeName, string>> = {
@@ -137,3 +139,7 @@ export const wonLine = (name: string): string =>
 /** One line about how an heir with this name met its end. */
 export const lineOf = (by: Feller | null, name: string): string =>
   templateOf(by).replaceAll("#", name.split(" ")[0])
+
+/** And about one that took a way home. */
+export const homeLine = (name: string): string =>
+  `${name.split(" ")[0]} was taken in with the sheets, folded, and given soup.`

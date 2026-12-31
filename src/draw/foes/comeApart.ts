@@ -360,6 +360,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   // He stays whole too, and somebody writes about him: see `lastPage.ts`.
   stenotaph: PLAIN,
+  // Nor does he: see `nobodysLamp.ts`.
+  nobody: PLAIN,
   sloshpot: {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },
@@ -373,6 +375,15 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   yolkel: {
     most: "clatters",
     but: { sails: ["cape"], sinks: ["inside"], topples: ["foot"] },
+  },
+  vespergilt: {
+    most: "sails",
+    but: {
+      springs: ["nearCord", "farCord"],
+      topples: ["head", "skull"],
+    },
+    apart: 3,
+    isFromBelow: true,
   },
 }
 

@@ -1,0 +1,92 @@
+import { Container, Graphics } from "pixi.js"
+import { wayHomeIn } from "@/src/sim/homeward"
+import type { Legacy } from "@/src/sim/legacy"
+import type { Run } from "@/src/sim/state"
+import { createGoldRecord } from "@/src/draw/moments/goldRecord"
+import { createPurseEye } from "@/src/draw/hunter/purseEye"
+import { drawCoin, PALE, say } from "@/src/draw/pages/text"
+import { turns } from "@/src/draw/turns"
+
+/*
+ * The purse in the corner: what the hero carries, and beside a small house, what is
+ * safe at home. The eye of the hunter opens on the coin, as only what is carried draws
+ * it. Whoever hasn't seen gold get lost yet is told so with the first coins.
+ */
+
+const LEAD = "#120e24"
+/** From the coin's middle to the amount. The house is below, and its amount too. */
+const AMOUNT_AT = 28
+const HOME_Y = 37
+/** The first few heirs are told what becomes of gold, once each. */
+const TOLD_TO = 3
+const TELLS = "You carry this. It is lost if you fall, until it is home."
+const TELLS_SECONDS = 7
+
+/** A house with a light in its door. 0, 0 is its middle. */
+const drawHouse = (g: Graphics) => {
+  g.poly([-15, 0, 0, -14, 15, 0, 11, 0, 11, 14, -11, 14, -11, 0])
+    .fill("#8f86cf")
+    .stroke({ color: LEAD, width: 5, join: "round", alignment: 0 })
+  g.rect(-4, 3, 8, 11).fill("#ffe9a8")
+}
+
+export const createPurseSign = () => {
+  const coin = new Graphics()
+  drawCoin(coin, 0, 0, 21)
+  const eye = createPurseEye()
+  const gold = say("0", AMOUNT_AT, -1, { size: 34, color: "#ffe9a8" })
+  gold.anchor.set(0, 0.5)
+  const house = new Graphics()
+  drawHouse(house)
+  const kept = say("0", AMOUNT_AT, 0, { size: 25, color: PALE })
+  kept.anchor.set(0, 0.5)
+  const home = new Container({ children: [house, kept] })
+  home.y = HOME_Y
+  const tells = say(TELLS, 0, HOME_Y, { size: 25, color: "#fff4d6" })
+  tells.anchor.set(0, 0.5)
+  const record = createGoldRecord()
+  const view = new Container({
+    children: [record.view, home, coin, eye.view, gold, tells],
+  })
+  let shownIn: Run | null = null
+  let jump = 0
+  /** For how long it has been told, or null before that. */
+  let told: number | null = null
+
+  return {
+    view,
+    /** Tells whether there is more or less in it than before. */
+    draw(run: Run, legacy: Legacy, seconds: number): boolean {
+      const now = String(run.gold)
+      const isNew = shownIn !== run
+      // The next part of a castle is another run, but the same heir.
+      if (shownIn?.heir !== run.heir) told = null
+      shownIn = run
+      const hasChanged = gold.text !== now
+      gold.text = now
+      if (hasChanged && !isNew) jump = 1
+      jump = Math.max(0, jump - seconds * 5)
+      coin.scale.set(1 + jump * 0.25)
+      gold.scale.set(1 + jump * 0.12)
+      eye.draw(run, seconds)
+      kept.text = String(legacy.gold)
+      tells.x = AMOUNT_AT + kept.width + 24
+
+      const isDue =
+        run.gone < TOLD_TO &&
+        run.gold > 0 &&
+        !run.ending &&
+        // A way home says it itself, and more.
+        !wayHomeIn(run) &&
+        (told ?? 0) < TELLS_SECONDS
+      const isTold = isDue && turns.ask("purse", "find", TELLS)
+      if (isTold) told = (told ?? 0) + seconds
+      const alpha = tells.alpha + (isTold ? 4 : -4) * seconds
+      tells.alpha = Math.max(0, Math.min(1, alpha))
+      record.draw(run, legacy, seconds)
+      // Its words go where the house is.
+      home.visible = !record.view.visible
+      return hasChanged && !isNew
+    },
+  }
+}

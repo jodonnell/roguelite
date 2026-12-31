@@ -25,6 +25,8 @@
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
+ *   npm run balance hunter          how often the hunter comes, by part and by gold, whom
+ *                                   it fells and who beats it
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
@@ -33,6 +35,8 @@
  * that boss, and `bosses` and `matches` are only about that one.
  * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
+ * With `greedy` or `timid` after `legacies`, nobody goes home, or each as soon as it has
+ * enough for an upgrade. Without, they go once they have, and half of their health is gone.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -62,6 +66,7 @@ const sections = [
   "gear",
   "unhurt",
   "lures",
+  "hunter",
   "pacing",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
@@ -373,6 +378,51 @@ const summary = (list) => ({
   "felled by": killersOf(list),
 })
 
+if (isWanted("hunter")) {
+  const levels = ["beginner", "decent", "expert"]
+  const named = levels.filter((level) => process.argv.includes(level))
+  for (const level of named.length > 0 ? named : ["decent"]) {
+    // Families take long, so these are heirs of some that have spent more and more.
+    const all = [700, 2500, 7000, 16000].flatMap((spent, i) =>
+      runs(9, { spent, level, gone: 2 + i * 3 }),
+    )
+    const heirs = (await playAll(all)).flat()
+    const legs = heirs.flatMap((run) => run.legs).filter(({ hunter }) => hunter)
+    const tell = (list) => ({
+      times: list.length,
+      minutes: round(mean(list.map(({ steps }) => steps / 3600)), 1),
+      "it comes": round(mean(list.map(({ hunter }) => hunter.came.length)), 2),
+      "takes its shape": round(mean(list.map(({ hunter }) => hunter.met)), 2),
+      "is shaken off": round(mean(list.map(({ hunter }) => hunter.shaken)), 2),
+      "health it takes": round(mean(list.map(({ hunter }) => hunter.lost))),
+      beaten: list.filter(({ hunter }) => hunter.isBeaten).length,
+    })
+    print(
+      `${level}: the hunter, part by part`,
+      BOSSES.flatMap((_, at) => {
+        const here = legs.filter((leg) => leg.part === at)
+        return here.length > 0 ? { part: at + 1, ...tell(here) } : []
+      }),
+    )
+    const golds = legs.flatMap(({ hunter }) => hunter.came)
+    const shares = [0, 300, 800, 1500, 2500, Infinity]
+    console.log(
+      `\nGold when it came: ${shares
+        .slice(1)
+        .map((to, i) => {
+          const count = golds.filter((g) => g >= shares[i] && g < to).length
+          return `${shares[i]}${to === Infinity ? "+" : `-${to}`}: ${count}`
+        })
+        .join(", ")}`,
+    )
+    const fallen = heirs.filter(({ ending }) => ending === "fallen")
+    const its = fallen.filter(({ killer }) => killer === "vespergilt")
+    console.log(
+      `It felled ${its.length} of ${heirs.length} heirs, ${heirs.filter((run) => run.ending === "lost").length} got lost, ${heirs.filter(didWin).length} won. Felled by: ${killersOf(heirs)}.`,
+    )
+  }
+}
+
 if (isWanted("evenings")) {
   const levels = [
     ["beginner", 32],
@@ -443,6 +493,7 @@ if (isWanted("legacies")) {
       level,
       most: MOST_HEIRS,
       boss,
+      greed: ["greedy", "timid"].find((one) => process.argv.includes(one)),
     }))
     const legacies = await playAll(jobs)
     const wins = legacies.map((heirs) =>
@@ -463,6 +514,9 @@ if (isWanted("legacies")) {
               (l) => l[heir - 1].upgrades > (l[heir - 2]?.upgrades ?? 0),
             ),
           ),
+          "came home": percent(part(list, ({ ending }) => ending === "home")),
+          "brought some": percent(part(list, ({ brought }) => brought > 0)),
+          brought: round(mean(list.map(({ brought }) => brought))),
           ...summary(list),
         })),
     )

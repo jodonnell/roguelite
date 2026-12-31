@@ -1,3 +1,4 @@
+import { playHunter, playNearing } from "../hunter"
 import { playCandle, playCandleLit, playDeed } from "../candles"
 import { descentSounds } from "../descent"
 import { playFolk } from "../folk"
@@ -50,9 +51,12 @@ export const soundsOfRooms: Sounds = {
   candleLit: playCandleLit,
   deed: playDeed,
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),
+  hunter: (synth, { what }) => playHunter(synth, what),
+  hunterNears: (synth, { near }) => playNearing(synth, near),
   friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
   oddment: (synth, { what }) => playOddment(synth, what),
+  lowSecret: (synth) => playOddment(synth, "opens"),
   sweep: (synth, { what }) => playSweep(synth, what),
   folk: (synth, { folk, what }) => playFolk(synth, folk, what),
 }

@@ -53,6 +53,9 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { leadBed } from "./leadBed"
+import { leftBehind } from "./leftBehind"
+import { nobodysLamp } from "./nobodysLamp"
 import { ownHouse } from "./ownHouse"
 import { echoBell } from "./echoBell"
 import { thrownBell } from "./thrownBell"
@@ -80,6 +83,7 @@ import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { wallMap } from "./wallMap"
+import { washBasket } from "./washBasket"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
@@ -133,9 +137,23 @@ import { greatButton } from "./greatThings"
 import { greatCoin } from "./greatThings"
 import { greatCake } from "./greatThings"
 import { greatDoor } from "./greatThings"
+import { bookAhead } from "./bookAhead"
+import { catBooks } from "./catBooks"
+import { leak, pail } from "./leak"
+import { sootShape } from "./sootShape"
+import { strayPage, tornBook } from "./strayPage"
+import { supperHatch } from "./supperHatch"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  bookAhead,
+  catBooks,
+  leak,
+  pail,
+  sootShape,
+  strayPage,
+  supperHatch,
+  tornBook,
   dizzyAunt,
   frontRow,
   fullCup,
@@ -219,6 +237,9 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   mothShelf,
   mouseTrap,
   nightLamp,
+  leadBed,
+  leftBehind,
+  nobodysLamp,
   pan,
   ownHouse,
   echoBell,
@@ -259,6 +280,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   urn,
   visor,
   wallMap,
+  washBasket,
   waxLid,
   weatherPair,
   weddingBells,

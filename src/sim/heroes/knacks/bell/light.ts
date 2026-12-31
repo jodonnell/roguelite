@@ -1,5 +1,5 @@
 import { middleOf } from "@/src/sim/body"
-import { daze, stunOf } from "@/src/sim/champions/bearing"
+import { bearsLikeLord, daze, stunOf } from "@/src/sim/champions/bearing"
 import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
@@ -41,14 +41,14 @@ export const speedOf = ({ reign }: Foe, speed: number) =>
 
 export const stun = (foe: Foe, from: Place, steps: number) => {
   if (isAtTrick(foe)) return
-  const { weight, isBoss } = kindOf(foe.kind)
+  const { weight } = kindOf(foe.kind)
   if (weight >= STEADY_WEIGHT) {
     const most = stunOf(foe, Math.min(steps, STEADY_STUN_STEPS))
     foe.stunSteps = Math.max(foe.stunSteps, most)
     foe.vx = 0
     if (foe.mood === "strike") setMood(foe, "rest")
     // It gives up its turn. Those that need none only hold their breath.
-    if (foe.mood === "windup" && !isBoss) setMood(foe, "idle")
+    if (foe.mood === "windup" && !bearsLikeLord(foe)) setMood(foe, "idle")
     return
   }
   foe.vx = speedOf(foe, foe.x < from.x ? -STUN_PUSH : STUN_PUSH)

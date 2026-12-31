@@ -15,7 +15,7 @@ import {
   wayOf,
 } from "./rooms/template"
 import { rowsFor } from "./threshold"
-import { showsWayOn } from "./waysOn"
+import { hallsForWayHome, hasSideHallIf, showsWayOn, sideHalls } from "./waysOn"
 
 /**
  * The halls of a part take up about this many screens, however large each is. It is as
@@ -40,7 +40,22 @@ const GROWS_FROM = 4
 /** So often a castle is tried with the same halls, before it gets others. */
 const TRIES = 40
 /** And so often with others, before it takes some that were there before. */
-const ROUNDS = 10
+const ROUNDS = 12
+/** It looks this much longer before a run gets one that it has had already. */
+const LONGER = 3
+/** One in this many castles may have the only hall aside of the way beside the start. */
+const BESIDE_START_ODDS = 4
+/**
+ * Where there is much beside the way, the way itself is short. So of those castles whose
+ * lord is only this far off, in screens, one in so many is taken, and none if he is nearer.
+ */
+const SHORT = 5
+const SHORT_ODDS = 3
+/**
+ * A hall for the way home is seldom there where the first room already has two ways on.
+ * So of those castles where it has one, only one in so many is taken.
+ */
+const ONE_WAY_ODDS = 3
 /** One in this many pairs of doors that meet is open, for a way round. */
 const SHORTCUT_ODDS = 2
 
@@ -134,20 +149,19 @@ const behind = (at: Screen, { side, screen }: Door): Screen => {
 const MAP_WIDE = 1000
 const keyOf = ({ column, row }: Screen) =>
   (row + MAP_WIDE / 2) * MAP_WIDE + column + MAP_WIDE / 2
-const screenOf = (key: number): Screen => ({
-  column: (key % MAP_WIDE) - MAP_WIDE / 2,
-  row: Math.floor(key / MAP_WIDE) - MAP_WIDE / 2,
-})
+/** From the number of a place to those on its four sides. */
+const BESIDE = [-1, 1, -MAP_WIDE, MAP_WIDE]
 
 /** Which room each place on the map belongs to. */
-const mapOf = (places: readonly Place[]) =>
-  new Map(
-    places.flatMap((place, room) =>
-      place.template.plan.screens.map(
-        (screen) => [keyOf(add(place, screen)), room] as const,
-      ),
-    ),
-  )
+const mapOf = (places: readonly Place[]) => {
+  const map = new Map<number, number>()
+  places.forEach((place, room) => {
+    for (const screen of place.template.plan.screens) {
+      map.set(keyOf(add(place, screen)), room)
+    }
+  })
+  return map
+}
 
 const gapsOf = (places: readonly Place[], from: readonly number[]): Gap[] =>
   from.flatMap((room) => {
@@ -274,42 +288,42 @@ const distancesIn = (places: readonly Place[]): Map<number, number> => {
   const [start] = places
   const here = start.template.plan.marks.find(({ mark }) => mark === "@")
   const first = here ? screenAt(here.x, here.y - 1) : { column: 0, row: 0 }
+  /** Where each way out leads from its place on the map. */
+  const ways = new Map<number, number[]>()
+  for (const place of places) {
+    for (const { door } of place.exits) {
+      const way = place.template.plan.doors[door]
+      const at = keyOf(add(place, way.screen))
+      const to = keyOf(behind(place, way))
+      ways.set(at, [...(ways.get(at) ?? []), to])
+    }
+  }
   const found = new Map([[keyOf(add(start, first)), 0]])
   for (const [key, far] of found) {
-    const { column, row } = screenOf(key)
     const room = map.get(key)
     if (room === undefined) continue
-    const { template, exits } = places[room]
-    const steps = (["left", "right", "top", "bottom"] as const).flatMap(
-      (side) => {
-        const [right, down] = wayOf(side)
-        const next = keyOf({ column: column + right, row: row + down })
-        const isOpen =
-          map.get(next) === room ||
-          exits.some(({ door }) => {
-            const way = template.plan.doors[door]
-            const at = keyOf(add(places[room], way.screen))
-            return way.side === side && at === key
-          })
-        return isOpen ? [next] : []
-      },
+    const inside = BESIDE.map((by) => key + by).filter(
+      (next) => map.get(next) === room,
     )
-    for (const next of steps) if (!found.has(next)) found.set(next, far + 1)
+    for (const next of [...inside, ...(ways.get(key) ?? [])]) {
+      if (!found.has(next)) found.set(next, far + 1)
+    }
   }
   return found
 }
 
 /** How far each room is from the start, to where one first comes into it. */
-const awayOf = (places: readonly Place[]): number[] => {
-  const distances = distancesIn(places)
-  return places.map((place) =>
+const awayOf = (
+  places: readonly Place[],
+  distances = distancesIn(places),
+): number[] =>
+  places.map((place) =>
     Math.min(
       ...place.template.plan.screens.map(
         (screen) => distances.get(keyOf(add(place, screen))) ?? Infinity,
       ),
     ),
   )
-}
 
 /** Links all doors that meet, and none else. */
 const linkAll = (places: Place[]) => {
@@ -360,7 +374,8 @@ const nearGapsOf = (
  * would have them: those that are new to the family first. It is asked once for each.
  * `relaxed` is how often it was asked in vain: at first it leaves out all that was there
  * before, then only what this run has had, with what the last had at the end, and at
- * last nothing, with what this run has had at the end.
+ * last nothing, with what this run has had at the end. By then the others come in any
+ * order, or the same few would be in front each time.
  */
 const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
   keeper: Keeper,
@@ -375,18 +390,34 @@ const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
   return halls.sort(
     (a, b) =>
       Number(wasSeen(a)) - Number(wasSeen(b)) ||
-      Number(b.isNew) - Number(a.isNew) ||
-      Number(isOld(a)) - Number(isOld(b)),
+      (relaxed > 1
+        ? 0
+        : Number(b.isNew) - Number(a.isNew) ||
+          Number(isOld(a)) - Number(isOld(b))),
   )
 }
 
+/** How far a castle that was looked for so often may be from what is wanted. */
+const relaxedIn = (round: number, { seen = [] }: Before<RoomName>): number => {
+  const all = Math.floor(round / ROUNDS)
+  if (all < 2 || seen.length === 0) return all
+  return Math.max(1, all - LONGER)
+}
+
 /** Whether there is room for the great door of a lord at this way out. */
-const isDoorForLord = ({ kind, plan }: Template, door: number): boolean =>
-  kind === "hall" && rowsFor(plan.grid, plan.doors[door]) > 0
+const isDoorForLord = (
+  { kind, plan }: Omit<Template, "isNew">,
+  door: number,
+): boolean => kind === "hall" && rowsFor(plan.grid, plan.doors[door]) > 0
 const isForLord = (places: readonly Place[], { from, door }: Gap): boolean =>
   isDoorForLord(places[from].template, door)
-const hasRoomForLord = (template: Template): boolean =>
-  template.plan.doors.some((_, door) => isDoorForLord(template, door))
+/** By their names, as this is asked very often. */
+const roomy = new Set(
+  templates
+    .filter((one) => one.plan.doors.some((_, door) => isDoorForLord(one, door)))
+    .map(({ name }) => name),
+)
+const hasRoomForLord = ({ name }: Template): boolean => roomy.has(name)
 
 /**
  * Adds halls to those from this one on, or tells that there is no place for them. The
@@ -435,21 +466,28 @@ const addHalls = (
   return true
 }
 
-/** Puts a lord as far away from the start as there is a place in these rooms. */
+/** Where a lord can be: as far away from the start as there is a place in these rooms. */
+const gapsForLord = (places: readonly Place[], halls: readonly number[]) => {
+  const distances = distancesIn(places)
+  const farthest = Math.max(LEAST_WAY_TO_BOSS - 1, ...awayOf(places, distances))
+  return gapsOf(places, halls)
+    .filter((gap) => isForLord(places, gap))
+    .map((gap) => {
+      const { screen } = places[gap.from].template.plan.doors[gap.door]
+      const at = add(places[gap.from], screen)
+      return { gap, far: distances.get(keyOf(at)) ?? 0 }
+    })
+    .filter(({ far }) => far >= farthest)
+}
+
+/** Puts a lord as far away from the start as he can be. */
 const addLord = (
   keeper: Keeper,
   all: readonly Template[],
   places: Place[],
   halls: readonly number[],
 ): boolean => {
-  const distances = distancesIn(places)
-  const farthest = Math.max(LEAST_WAY_TO_BOSS - 1, ...awayOf(places))
-  const gaps = gapsOf(places, halls).filter((gap) => {
-    if (!isForLord(places, gap)) return false
-    const { from, door } = gap
-    const { screen } = places[from].template.plan.doors[door]
-    return (distances.get(keyOf(add(places[from], screen))) ?? 0) >= farthest
-  })
+  const gaps = gapsForLord(places, halls).map(({ gap }) => gap)
   return addRoom(keeper, places, fitsIn(all, places, gaps))
 }
 
@@ -472,12 +510,16 @@ const layOut = (
   templates: readonly Template[],
   queued: readonly Template[],
   { hasLodger, isTrial, part = 0 }: Wishes,
+  relaxed: number,
 ): LaidOut | null => {
   const of = (kind: Kind) => templates.filter((one) => one.kind === kind)
   const template = pick(keeper, of(isTrial ? "trial" : "start"))
   const places: Place[] = [{ template, column: 0, row: 0, exits: [] }]
   const queue = [...queued]
   if (!addHalls(keeper, queue, places, 0, HALL_SCREENS)) return null
+  // Now, as all that comes after it takes long.
+  const hasChoice = places[0].exits.length > 1
+  if (!hasChoice && relaxed < 1 && draw(keeper, ONE_WAY_ODDS) > 0) return null
   const placed = () => places.map((_, room) => room)
   const halls = placed()
   const all = of("trap")
@@ -499,6 +541,17 @@ const layOut = (
   }
   const trapRooms = placed().slice(halls.length)
   addShortcuts(keeper, places)
+  // What is still to come takes places away, and adds none. So most of the castles that
+  // are of no use are known by now, and most of the time is saved.
+  if (!hasLodger) {
+    const sofar = finish(places)
+    const isLong = (far: number) => relaxed > 1 || far + 1 >= SHORT
+    const isGood = gapsForLord(places, halls).some(
+      ({ gap, far }) =>
+        isLong(far) && (relaxed > 2 || hasSideHallIf(sofar, gap.from)),
+    )
+    if (!isGood) return null
+  }
 
   let lodger: number | null = null
   if (hasLodger) {
@@ -563,15 +616,37 @@ export const arrange = (spots: readonly Spot[]): Castle => {
   return finish(places)
 }
 
+/**
+ * Whether there is a hall aside of the way to the lord, for the way home. Young families
+ * have few halls, and some of those never leave one: so after a while any will do, then
+ * one on the way, and at last none, as there has to be a castle.
+ */
+const hasSideHall = (keeper: Keeper, castle: Castle, relaxed: number) => {
+  if (relaxed > 2) return relaxed > 4 || hallsForWayHome(castle).length > 0
+  const [first] = sideHalls(castle)
+  if (first === undefined) return false
+  if (relaxed > 1) return true
+  const { away } = castle.rooms[castle.boss]
+  if (away < SHORT) return false
+  if (away === SHORT && draw(keeper, SHORT_ODDS) > 0) return false
+  if (relaxed > 0) return true
+  const { exits } = castle.rooms[castle.start]
+  const isBeside = exits.some(({ to }) => to === first)
+  return !isBeside || draw(keeper, BESIDE_START_ODDS) === 0
+}
+
 const tryCastle = (
   keeper: Keeper,
   open: readonly Template[],
   queue: readonly Template[],
   wishes: Wishes,
+  relaxed: number,
 ): Castle | null => {
-  const laidOut = layOut(keeper, open, queue, wishes)
+  const laidOut = layOut(keeper, open, queue, wishes, relaxed)
   const castle = laidOut && finish(laidOut.places, undefined, laidOut.lodger)
-  return castle && showsWayOn(castle) ? castle : null
+  return castle && showsWayOn(castle) && hasSideHall(keeper, castle, relaxed)
+    ? castle
+    : null
 }
 
 export const buildCastle = (
@@ -585,13 +660,13 @@ export const buildCastle = (
   )
   const halls = open.filter(({ kind }) => kind === "hall")
   for (let round = 0; ; round += 1) {
-    const relaxed = Math.floor(round / ROUNDS)
+    const relaxed = relaxedIn(round, wishes.halls ?? {})
     const drawn = drawHalls(keeper, halls, wishes.halls ?? {}, relaxed)
     // Only if nothing else helps is one there twice.
     const queue = relaxed > 2 ? [...drawn, ...drawn] : drawn
     // If they were drawn anew for each try, those that fit best would win again.
     for (let i = 0; i < TRIES; i += 1) {
-      const castle = tryCastle(keeper, open, queue, wishes)
+      const castle = tryCastle(keeper, open, queue, wishes, relaxed)
       if (castle) return castle
     }
   }

@@ -133,8 +133,8 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "guardRoom",
-    x: 5,
-    y: 10.4,
+    x: 18.6,
+    y: 9.2,
     keys: ["spell"],
     picture: hall(".@....c.."),
     beats: [[46], [14, "spell"], [16], [6, "attack"], [70]],

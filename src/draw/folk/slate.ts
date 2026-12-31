@@ -1,3 +1,4 @@
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import { Container, Graphics } from "pixi.js"
 import { type Standing, standingOf } from "@/src/sim/folk/eft"
 import { isWon } from "@/src/sim/room"
@@ -64,7 +65,7 @@ export const createSlate = () => {
         what.text = WORDS[standing.bet]
         pays.text = String(standing.pays)
         const isOn = standing.room !== null
-        const isThere = standing.room === at || rooms[at].foes.length > 0
+        const isThere = standing.room === at || holdersOf(rooms[at]).length > 0
         state.text = isOn
           ? standing.bet === "unhurt"
             ? "This is the room."

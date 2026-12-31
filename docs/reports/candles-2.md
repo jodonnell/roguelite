@@ -1,6 +1,6 @@
 # Three new candles for the gate
 
-There are 13 candles now. The new ones are each a rule, not a number.
+There are 13 candles now. Each new one is a rule, not a number.
 
 - **The Short Wick** (the dark). Near enemies your light burns down. A hit feeds it. When it is
   out, claws of night close in around you for a second, and then bite. A hit in time drives them off.
@@ -16,7 +16,7 @@ There are 13 candles now. The new ones are each a rule, not a number.
 
 - Films: `npm run film key-caught`, `key-thrown`, `key-map`, `locks`, `soup-served`, `soup-broken`,
   `wick-bites`, `wick-fed`, `wick-and-dim`. Each has its room and its hero.
-- Pictures and a clip are in `docs/shots/candles-2/`.
+- Pictures and a clip: `docs/shots/candles-2/`.
 - In the game they are 4th, 7th and 9th in the row at the gate, so a family needs some wins for them.
 
 ## Mended
@@ -30,11 +30,10 @@ There are 13 candles now. The new ones are each a rule, not a number.
 
 - Only bots and staged films have played them. How hard they feel needs a person, the Short Wick most.
 - A key flies through ceilings and walls. In a low room it can't be caught at the top of its way.
-- In 1 of 36 longer bot runs the hero was in a wall of `toothyPassage` for a step (seed 2010,
-  wandering hands, step 2761). I didn't look into it.
+- In 1 of 36 longer bot runs the hero was in a wall of `toothyPassage` (seed 2010, step 2761, wandering).
+  I didn't look into it.
 
 ## For AGENTS.md
 
-A line on candles is missing: "**A candle:** `src/sim/candles/`, its person in `src/draw/candles/folk.ts`,
-what it tells in `src/draw/effects/candles.ts` and `src/sound/candles.ts`. The order in `index.ts` is the
-order at the gate, which has room for 13."
+A line is missing: "**A candle:** `src/sim/candles/`, its person in `src/draw/candles/folk.ts`, and what it
+tells in `effects/candles.ts` and `sound/candles.ts`. The order in `index.ts` is that at the gate, with room for 13."

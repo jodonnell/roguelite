@@ -423,6 +423,24 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(copper, 27),
   ],
+  /** The one that blew under the bed, with somebody's tag on it. */
+  nobody: ([a, b, band]) => [
+    {
+      points: [-18, -4, -20, -24, -14, -36, 0, -32, 13, -37, 20, -22, 18, -4],
+      colors: [a, b ?? a],
+      outer: 4,
+      light: 1.1,
+      cut: (x) => (x < 0 ? 0 : 1),
+    },
+    {
+      points: [-19, -4, -19, -11, 19, -11, 19, -4],
+      colors: [band ?? a],
+      isSharp: true,
+      outer: 3,
+      light: 1.25,
+    },
+    brim(b ?? a, 34),
+  ],
   /** A small stone with a round top, and a daisy that has come up on it. */
   stenotaph: ([a, b, gold, white]) => [
     {
@@ -596,6 +614,18 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: (x) => Math.floor((x + 28) / 14),
     },
     disc(0, -7, 5, 5, "#6fd3ff", { outer: 3, light: 1.4 }),
+  ],
+  /** Two tall ears, and the clasp of a purse between them. */
+  vespergilt: ([plum, gilt, ivory]) => [
+    {
+      points: [-22, 0, -30, -34, -10, -14, 0, -19, 10, -14, 30, -34, 22, 0],
+      colors: [plum],
+      outer: 4,
+      light: 1.2,
+      cut: half,
+    },
+    brim(gilt, 25),
+    disc(0, -6, 5.5, 5.5, ivory ?? gilt, { outer: 3, light: 1.2 }),
   ],
   /** Three pipes of an organ, on a band. */
   treble: ([a, b, c]) => [

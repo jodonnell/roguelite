@@ -4,7 +4,6 @@ import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
 import { statsOf } from "@/src/sim/heirs"
 import type { WeaponName } from "@/src/sim/weapons"
-import { hurtHero } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
 import { giveFind } from "@/src/sim/finds/bag"
 import { enterRoom } from "@/src/sim/doors"
@@ -15,11 +14,16 @@ import type { FoeKind } from "@/src/sim/foes/foe"
 import { pieceNames, pieceOf, type SetName, setOf } from "@/src/sim/gear"
 import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import { CELL } from "@/src/sim/grid"
+import { lampOf } from "@/src/sim/hidden/leadLamp"
+import { createLore } from "@/src/sim/hidden/lore"
+import { BED_PART, WORN } from "@/src/sim/hidden/nobody"
 import type { HeroName } from "@/src/sim/heroes"
+import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { IdeaOf } from "@/src/sim/ideas"
 import type { PropName } from "@/src/sim/props"
 import { type RoomName, rooms } from "@/src/sim/rooms"
+import { createPiece } from "@/src/sim/furniture/piece"
 import { startRun, stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
@@ -28,7 +32,11 @@ import { parts } from "@/src/sim/parts"
 import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
 import { newRun, withIdea } from "../../test/sim/play"
+import { farthestFrom } from "@/src/sim/hunter/flight"
+import { isOpenTo } from "@/src/sim/hunter/roads"
+import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
+import { lowSecretScenes } from "./lowSecrets"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
@@ -36,11 +44,11 @@ import { chase } from "./chase"
 import { candleFilms } from "./candles"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
+import { quirkScenes } from "./quirks"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
-import { quirkScenes } from "./quirks"
 import { stenotaphFilms } from "./stenotaph"
 import { hundredwightFilms } from "./hundredwight"
 
@@ -335,12 +343,13 @@ const deeper = (): Scene => {
 const kinds = (Object.keys(foes) as FoeName[]).filter(
   (kind) => !(foes[kind] as FoeKind).isBoss,
 )
-const bosses: readonly [FoeName, RoomName][] = [
+const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
   ["tollcrab", "bellChamber"],
   ["eiderdowager", "dryingLoft"],
   ["huffkin", "organLoft"],
   ["hundredwight", "weighHouse"],
   ["stenotaph", "recordHall"],
+  ["nobody", "underTheBed", 4],
 ]
 
 const fallOf = (kind: FoeName, isLast: boolean) =>
@@ -650,16 +659,25 @@ const goTo = (game: Game, name: string) => {
 }
 
 const bossesFilms = Object.fromEntries(
-  bosses.flatMap(([kind, room]) => [
+  bosses.flatMap(([kind, room, part]) => [
     [
       `boss-comes-${kind}`,
-      () => inRoom({ room, ...OF_BOSS, column: 3, steps: 130, isEntry: true }),
+      () =>
+        inRoom({
+          room,
+          part,
+          ...OF_BOSS,
+          column: 3,
+          steps: 130,
+          isEntry: true,
+        }),
     ],
     [
       `boss-turns-${kind}`,
       () =>
         inRoom({
           room,
+          part,
           ...OF_BOSS,
           column: 13,
           skips: 110,
@@ -696,6 +714,7 @@ const bossesFilms = Object.fromEntries(
       () =>
         inRoom({
           room,
+          part,
           ...OF_BOSS,
           column: 13,
           skips: 110,
@@ -850,13 +869,53 @@ const atLordDoor = (
     },
   }
 }
+/** Nobody has a door. */
+const withDoors = bosses.filter(([, hall]) =>
+  parts.some(({ boss }) => boss === hall),
+)
 const lordDoorFilms = Object.fromEntries(
-  bosses.flatMap(([, hall]) => [
+  withDoors.flatMap(([, hall]) => [
     [`lord-door-${hall}`, () => atLordDoor(hall, {})],
     [`lord-known-${hall}`, () => atLordDoor(hall, { isKnown: true, seed: 9 })],
     [`lord-lodger-${hall}`, () => atLordDoor(hall, { isSmall: true })],
   ]),
 )
+
+/** What Nobody has left behind, or his bed: its lamp is struck, and then it. */
+const ofLead = (part: number) => (): Scene => {
+  for (let seed = 1; seed < 60; seed += 1) {
+    const worn = part === BED_PART ? [...WORN] : []
+    const run = newRun({
+      seed,
+      part,
+      last: BED_PART,
+      lore: { ...createLore(), worn, hasWon: true },
+      heir: { name: "Wren", hero: "bellguard", quirk: "goodNapper" },
+    })
+    const { rooms: built, hero } = run
+    const isIt = ({ kind }: { kind: string }) => /^lead|^leftB/.test(kind)
+    const at = built.findIndex(({ pieces }) => pieces.some(isIt))
+    const piece = built[at]?.pieces.find(isIt)
+    if (!piece) continue
+    Object.assign(built[at], { foes: [], siege: null, color: 1 })
+    enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+    const x = lampOf(piece).x + 64
+    Object.assign(hero, { x, wasX: x, y: piece.y, wasY: piece.y, facing: -1 })
+    return {
+      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      skips: 30,
+      steps: 330,
+      step: (buttons, step) =>
+        stepRun(run, {
+          ...buttons,
+          attack: (step > 60 && step < 64) || (step > 160 && step < 164),
+          left: step > 100 && step < 112,
+          down: part === BED_PART && step > 130 && step < 260,
+        }),
+    }
+  }
+  throw new Error("No castle has it")
+}
 
 const enterRealRoom = (): Scene => {
   const game = realGame(0)
@@ -884,6 +943,113 @@ const enterRealRoom = (): Scene => {
         }),
       )
     },
+  }
+}
+
+/** Somebody gets into the washing. What happens then is up to `after`. */
+const basket = (take: Partial<Take>): Scene =>
+  inRoom({
+    stage(run) {
+      alone(run)
+      const { hero, rooms, at } = run
+      const piece = createPiece("washBasket", 9, hero.x + 120, hero.y)
+      rooms[at].pieces.push(piece)
+      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.homeward = { ways: [{ room: at, piece: 9 }], ride: null }
+      run.gold = 412
+    },
+    press: (at) => ({ right: at < 12, up: at > 30 && at < 34 }),
+    ...take,
+  })
+
+/** The first heir of all, who finds some gold and then a way home. */
+const firstWayHome = (): Scene => {
+  const game = createGame({
+    seed: 5,
+    storage: { getItem: () => null, setItem: () => {} },
+  })
+  goTo(game, "run")
+  if (game.screen.name !== "run") throw new Error("It never began")
+  const { run } = game.screen
+  const [{ room, piece }] = run.homeward.ways
+  const basket = run.rooms[room].pieces.find(({ id }) => id === piece)
+  const x = basket?.x ?? 0
+  return {
+    game,
+    steps: 560,
+    step(buttons, at) {
+      if (at === 30) run.gold = 7
+      if (at === 170) {
+        enterRoom(run, room, 0)
+        Object.assign(run.rooms[room], { foes: [], siege: null })
+        Object.assign(run.hero, { x: x - 300, wasX: x - 300 })
+      }
+      const goes = at > 200 && run.hero.x < x - 30
+      game.step(
+        pressed(buttons, { right: goes, up: at === 330, left: at === 480 }),
+      )
+    },
+  }
+}
+
+/** The page after a run that ends so. */
+const endOf = (ending: "home" | "fallen"): Scene => {
+  const game = realGame(230)
+  goTo(game, "run")
+  if (game.screen.name === "run") {
+    const { run } = game.screen
+    Object.assign(run, { gold: 412, ending, endingSteps: 129 })
+  }
+  return { game, steps: 220, step: (buttons) => game.step(buttons) }
+}
+
+/** The hunter is so far from the hero, on the side where there is more room. */
+const bringNear = (run: Run, away: number) => {
+  const { foe } = huntOf(run)
+  const { x, y } = run.hero
+  const way = x > (run.rooms[run.at].grid[0].length * CELL) / 2 ? -1 : 1
+  Object.assign(foe, { x: x + way * away, y: y - 90 })
+  Object.assign(foe, { wasX: foe.x, wasY: foe.y })
+}
+
+/** The hunter is next door, in a real castle, and this is what it does then. */
+const hunted = ({
+  seed = 3,
+  press = () => ({}),
+  stage,
+  before,
+  after,
+  steps = 300,
+  isIn = false,
+}: Readonly<{
+  seed?: number
+  press?: Press
+  /** What there is from the first step on, and what is changed as the film begins. */
+  stage?: (run: Run) => void
+  before?: (run: Run) => void
+  after?: (at: number, run: Run) => void
+  steps?: number
+  /** It is there already, and has seen the hero. */
+  isIn?: boolean
+}>): Scene => {
+  const run = runFrom({ seed })
+  run.gold = 900
+  run.hasMap = true
+  for (const { to } of run.castle.rooms[run.at].exits) {
+    run.rooms[to].isVisited = true
+  }
+  stage?.(run)
+  const waitsFor = () => isIn && huntOf(run).room !== run.at
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    step(buttons, at) {
+      for (let i = 0; i < 900 && waitsFor(); i += 1) stepRun(run, buttons)
+      stepRun(run, { ...buttons, ...press(at, run) })
+      after?.(at, run)
+    },
+    steps,
+    skips: 20,
+    before: () => before?.(run),
   }
 }
 
@@ -1077,6 +1243,17 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...candleFilms,
   last: () => fallOf("candleback", true),
   deeper,
+  homeward: () => basket({ steps: 400 }),
+  "homeward-first": firstWayHome,
+  "homeward-hit": () =>
+    basket({
+      steps: 220,
+      after(at, run) {
+        if (at !== 130) return
+        put(run, "candleback", { away: 2, health: 40 })
+        hurtHero(run, 6, run.hero.x + 60)
+      },
+    }),
   champion: () =>
     inRoom({
       stage(run) {
@@ -1088,6 +1265,10 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       steps: 150,
     }),
   ...bossesFilms,
+  "lead-hat": ofLead(0),
+  "lead-coat": ofLead(1),
+  "lead-gloves": ofLead(2),
+  "lead-bed": ofLead(BED_PART),
   "crowd-skittle": () =>
     crowdWith(
       ["oneSkittle"],
@@ -1233,6 +1414,93 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         put(run, "candleback", { away: 12, health: 90 })
       },
       steps: 70,
+    }),
+  /** It is still far off in the room next door, and gets closer. */
+  "hunter-nears": () =>
+    hunted({
+      steps: 420,
+      stage(run) {
+        const hunter = huntOf(run)
+        const { foe, room } = hunter
+        // The hero has just come in by the door behind which it is.
+        const { exits } = run.castle.rooms[run.at]
+        const { door } = exits.find(({ to }) => to === room) ?? exits[0]
+        enterRoom(run, run.at, door)
+        const away = farthestFrom(run.rooms[room].grid, foe)
+        const part = 0.3
+        const x = foe.x + (away.x - foe.x) * part
+        Object.assign(foe, { x, y: away.y + foe.height / 2 })
+        hunter.hasSeen = false
+      },
+      // Whoever goes a few steps sees the door that one came by.
+      press: (at, run) => {
+        const isLeft =
+          run.hero.x < (run.rooms[run.at].grid[0].length * CELL) / 2
+        return at < 30 ? { right: isLeft, left: !isLeft } : {}
+      },
+    }),
+  "hunter-fights": () =>
+    hunted({ isIn: true, steps: 900, before: (run) => bringNear(run, 560) }),
+  /** Each hit does it good, and it has a longer breath once it is hurt. */
+  "hunter-feeds": () =>
+    hunted({
+      isIn: true,
+      steps: 420,
+      before(run) {
+        bringNear(run, 300)
+        huntOf(run).foe.health = 560
+        huntOf(run).fresh = 560
+        // No blow throws it out by the door that it stands at.
+        Object.assign(run.stats, { health: 400, weight: 1e6 })
+        Object.assign(run.hero, { health: 400, safeSteps: 0 })
+      },
+    }),
+  /** Whoever keeps going gets away. */
+  "hunter-loses": () =>
+    hunted({
+      isIn: true,
+      steps: 420,
+      before: (run) => bringNear(run, 420),
+      press: (at) => ({ right: at < 60, left: at >= 60, jump: at % 50 < 14 }),
+    }),
+  /** Somebody gets into the basket as it comes in, and is off just before it strikes. */
+  "hunter-homeward": () => {
+    const run = runFrom({ seed: 6 })
+    const [{ room, piece }] = run.homeward.ways
+    return hunted({
+      seed: 6,
+      steps: 520,
+      stage(run) {
+        const { exits } = run.castle.rooms[room]
+        const hunter = huntOf(run)
+        const exit = exits.find(({ to }) => isOpenTo(run, to)) ?? exits[0]
+        enterRoom(run, room, exit.door)
+        const its = run.castle.rooms[exit.to].exits
+        const by = its.findIndex(({ to }) => to === room)
+        const { box } = run.rooms[exit.to].doors[by]
+        Object.assign(hunter, { room: exit.to, to: null, lost: 0 })
+        const x = (box.left + box.right) / 2
+        Object.assign(hunter.foe, { x, y: (box.top + box.bottom) / 2 + 27 })
+        const basket = run.rooms[room].pieces.find(({ id }) => id === piece)
+        Object.assign(run.hero, { x: basket?.x, y: basket?.y, safeSteps: 0 })
+      },
+      press: (at) => ({ up: at > 80 && at < 84, left: at > 320 && at < 420 }),
+    })
+  },
+  "hunter-is-beaten": () =>
+    hunted({
+      isIn: true,
+      steps: 260,
+      before(run) {
+        bringNear(run, 70)
+        huntOf(run).foe.health = 1
+        huntOf(run).fresh = 1
+      },
+      press: (at, run) => {
+        const { foe } = huntOf(run)
+        if (at < 60) run.hero.facing = foe.x > run.hero.x ? 1 : -1
+        return { attack: at % 24 < 3 && at < 200 }
+      },
     }),
   "hero-falls": () =>
     inRoom({
@@ -1529,6 +1797,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "same-well-attic": same("spikeWell", 2, 5, 16),
   "same-well-roofs": same("spikeWell", 3, 5, 16),
   "entrance-quiet": entrance(1, "foxglove"),
+  ...lowSecretScenes,
   "entrance-attic": entrance(2, "beekeeper"),
   "entrance-roofs": entrance(3, "miller"),
   "entrance-written": entrance(4, "warhorse"),
@@ -1581,17 +1850,8 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         ),
     }
   },
-  summary() {
-    const game = realGame(0)
-    goTo(game, "run")
-    if (game.screen.name === "run") {
-      const { run } = game.screen
-      run.gold = 400
-      run.ending = "fallen"
-      run.endingSteps = 109
-    }
-    return { game, steps: 220, step: (buttons) => game.step(buttons) }
-  },
+  summary: () => endOf("fallen"),
+  "summary-home": () => endOf("home"),
   /** A row of foes, a blow, and then a ball. */
   skittles: () => dressedFor("skittleAlley", "bellguard"),
   rebound: () => dressedFor("skittleAlley", "foxglove", true),

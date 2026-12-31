@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** A shaft of lamps with a stair round its wall, and a moth in it. */
 export const hangingLamps: RoomTemplate = {
   kind: "hall",
+  hasNoWayHome: true,
   name: "The Moth Who Waits",
   tale: "The lamplighter retired. She still comes to every lamp, to see if it is the good one.",
   furniture: {

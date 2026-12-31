@@ -1,6 +1,7 @@
 import { type Job, nameOf, type Result } from "@/src/draw/glass/jobs"
 import { createPainters, keyOf } from "@/src/draw/glass/painters"
 import type { RoomPlan } from "@/src/draw/glass/room"
+import { RESTS_AFTER_MS } from "@/src/draw/glass/thread"
 
 const jobFor = (seed: number): Job => {
   const plan: RoomPlan = {
@@ -107,4 +108,33 @@ test("what is taken is gone", () => {
   at(first)?.finish()
   expect(painters.take(first)).toBe(PAINTED)
   expect(painters.take(first)).toBeUndefined()
+})
+
+test("painters end once there is nothing to paint, and come back for more", () => {
+  vi.useFakeTimers()
+  const studio = createStudio()
+  studio.painters.want([first, second])
+  studio.at(first)?.finish()
+  vi.advanceTimersByTime(RESTS_AFTER_MS)
+  expect(studio.at(second)).toBeDefined()
+  studio.at(second)?.finish()
+  vi.advanceTimersByTime(RESTS_AFTER_MS)
+  expect(studio.running()).toBe(0)
+  studio.painters.want([first, second, third])
+  studio.at(third)?.finish()
+  expect(isPainted(studio, third)).toBe(true)
+  vi.useRealTimers()
+})
+
+test("painters end too if what is painted is asked for in each frame", () => {
+  vi.useFakeTimers()
+  const studio = createStudio()
+  studio.painters.want([first])
+  studio.at(first)?.finish()
+  for (let part = 0; part < 4; part += 1) {
+    vi.advanceTimersByTime(RESTS_AFTER_MS / 3)
+    studio.painters.want([first])
+  }
+  expect(studio.running()).toBe(0)
+  vi.useRealTimers()
 })

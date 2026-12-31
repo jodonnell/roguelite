@@ -12,7 +12,6 @@ thorns above, with them below), `tollcrab.jpg` and `thorns.mp4`.
   the floor. They are half out while it warns, and spring out when it hurts. So one rule holds: what has thorns hurts.
 - It holds for foes, bosses, traps and all that flies or burns. The thorns stand on the edge of what the rules hit, also
   around a claw alone, and reach 22 pixels out. What sleeps, rests, is dazed or is the hero's own has none.
-- Dangers side by side get thorns as one thing, so that a row of flames isn't a hedge.
 - **The page shows it at once:** a blot of ink flies beside the row, and its thorns spring out as one chooses.
 - It is kept between visits. It changes nothing in the rules, and at first all is as it was.
 
@@ -21,13 +20,10 @@ thorns above, with them below), `tollcrab.jpg` and `thorns.mp4`.
 - Title, "Settings", "Danger". Or in a run: pause, Enter.
 - `npm run film thorns`: a mixed fight, the same without thorns, toasters, the great clock, the Tollcrab.
 
-## The five weakest things, and what became of them
+## The five weakest things, all mended
 
-1. The thorns were red, and so no help. They are pale now.
-2. Between flames they crossed each other. Mended.
-3. Behind a blot of ink nobody saw them. They are in front.
-4. Around the Tollcrab they stood in the corners of a box. They go round it now.
-5. The page only told of thorns. It shows them.
+Thorns that were red, that crossed between flames, that lay behind the ink, that stood in the corners of a box around the
+Tollcrab, and a page that only told of them.
 
 ## What is still weak
 
@@ -37,6 +33,11 @@ thorns above, with them below), `tollcrab.jpg` and `thorns.mp4`.
 - The page has 13 rows, and is full. The next one needs a second page.
 - The bookmark still has its two rows for sound, as it had: the same knobs, not others.
 - Nobody who can't tell red has tried it. `red-blind.jpg` is worked out.
+
+## Tests
+
+`npm run check` isn't green on this VM: of 10,611 tests, 3 took longer than they may, all bots in fights (Hundredwight, Stenotaph,
+`lords.test.ts`). A run before that had 3 as well, mostly others. `src/sim` is as in `main`. All else passes.
 
 ## For AGENTS.md
 

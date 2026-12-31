@@ -102,6 +102,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Down came the moon, with a small bob.",
     "There is one night less this month.",
   ],
+  nobody: [
+    "Nobody was hurt. % is very sorry.",
+    "Nobody lost, and everybody was glad.",
+    "Who was under the bed? Nobody. He came out.",
+  ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",
     "The Omnibus was long, and could have used an editor.",
@@ -196,5 +201,10 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Dame Treble ended on a high note.",
     "The fat pipes were spared. The tall one was not.",
     "Nobody asked for an encore.",
+  ],
+  vespergilt: [
+    "The Vespergilt has been cashed in.",
+    "It had hunted gold for four hundred years. % found it in one.",
+    "The hunter was hunted, and turned out to be worth it.",
   ],
 }

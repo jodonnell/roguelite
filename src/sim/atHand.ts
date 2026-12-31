@@ -4,6 +4,8 @@ import type { Guest } from "./folk/folk"
 import { folkOf } from "./folk"
 import type { Lying } from "./gear/bag"
 import { PIECE_FALLS } from "./gear/ground"
+import { BASKET_WITHIN, wayHomeIn } from "./homeward"
+import type { Piece } from "./furniture/piece"
 import { type Lectern, READ_WITHIN } from "./lecterns"
 import { isWon } from "./room"
 import type { Stand } from "./stands"
@@ -24,6 +26,8 @@ const TALKS_WITHIN = 150
 
 /** What is near, in the order in which up is for it. */
 type AtHand = Readonly<{
+  /** The way home, where nothing else is as near. Up is for nothing else then. */
+  basket?: Piece
   bundle?: Bundle
   /** She has her umbrella open, and something to sell. */
   seller?: Seller
@@ -74,8 +78,8 @@ const guestBy = (run: Run): Guest | undefined =>
     )
     .sort(nearestFirst(run))[0]
 
-/** What the hero is near enough to, for up to do something with it. */
-export const atHand = (run: Run): AtHand => {
+/** All that up is for but the way home. */
+const thingsAtHand = (run: Run): AtHand => {
   const { at, finds } = run
   const { stands, lecterns } = run.rooms[at]
   const stand = stands.find((one) => isBy(run, one, TAKEN_WITHIN))
@@ -113,4 +117,16 @@ export const atHand = (run: Run): AtHand => {
     lectern,
     guest: isBusy ? undefined : guestBy(run),
   }
+}
+
+/** What the hero is near enough to, for up to do something with it. */
+export const atHand = (run: Run): AtHand => {
+  const others = thingsAtHand(run)
+  const basket = run.homeward.ride ? undefined : wayHomeIn(run)
+  if (!basket || run.ending || !isBy(run, basket, BASKET_WITHIN)) return others
+  const { bundle, seller, piece, stand, lectern, guest } = others
+  const isNearest = [bundle, seller, piece, stand, lectern, guest].every(
+    (one) => !one || awayOf(run, basket) < awayOf(run, one),
+  )
+  return isNearest ? { basket, opens: false } : others
 }

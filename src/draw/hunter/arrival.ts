@@ -1,0 +1,69 @@
+import { Container } from "pixi.js"
+import type { Legacy } from "@/src/sim/legacy"
+import { foes } from "@/src/sim/foes"
+import { isHuntedHere } from "@/src/sim/hunter/hunter"
+import type { Run } from "@/src/sim/state"
+import { smooth } from "../between"
+import { STAGE_WIDTH } from "../stage"
+import { turns } from "../turns"
+import { words } from "../words"
+
+const Y = 208
+const COMES = 14
+const GOES = 20
+/** Its name is said once in a run, and the family is told once what to do. */
+const STAYS = { name: 70, line: 150 }
+/** From so near it is in the picture, and one sees whose name that is. */
+const IN_SIGHT = { x: 900, y: 520 }
+const LINE = "It smells gold. Run."
+
+/** Says who it is as it comes in for the first time, over all that goes on. */
+export const createArrival = () => {
+  const name = words(foes.vespergilt.name, 0, 0, {
+    size: 92,
+    color: "#ffd98a",
+    hasEdge: true,
+  })
+  const line = words(LINE, 0, 84, { size: 46, color: "#ffffff", hasEdge: true })
+  const view = new Container({
+    children: [name, line],
+    x: STAGE_WIDTH / 2,
+    y: Y,
+    visible: false,
+  })
+  let steps = Infinity
+  let shown: Run | null = null
+  let hasSaid = false
+  const isInSight = ({ hero, hunter }: Run) =>
+    !!hunter &&
+    Math.abs(hunter.foe.x - hero.x) < IN_SIGHT.x &&
+    Math.abs(hunter.foe.y - hero.y) < IN_SIGHT.y
+  return {
+    view,
+    step(run: Run) {
+      if (shown !== run) {
+        // The parts of a castle are runs of their own.
+        if ((run.hunter?.hunts ?? 0) === 0) hasSaid = false
+        steps = Infinity
+      }
+      shown = run
+      // Once it is beaten, nobody has to run any more.
+      steps = run.hunter?.isBeaten ? Infinity : steps + 1
+      if (!hasSaid && isHuntedHere(run) && isInSight(run)) {
+        hasSaid = true
+        steps = 0
+      }
+    },
+    draw(run: Run, { hasMetHunter }: Legacy) {
+      line.visible = !hasMetHunter
+      const all = COMES + STAYS[line.visible ? "line" : "name"] + GOES
+      const says = line.visible ? `${name.text}. ${LINE}` : name.text
+      view.visible =
+        steps < all && !run.ending && turns.ask("hunter", "danger", says)
+      if (!view.visible) return
+      const come = smooth(Math.min(1, steps / COMES))
+      view.alpha = Math.min(1, (all - steps) / GOES) * come
+      name.scale.x = 1 + 0.2 * (1 - come)
+    },
+  }
+}

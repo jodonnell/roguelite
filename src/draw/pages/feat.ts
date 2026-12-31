@@ -14,9 +14,10 @@ const FEW = 3
  * The family has this heir already, as the last. If there is nothing, it is null.
  */
 export const featOf = (
-  { rooms, at, ending, castle, part, seenBefore }: Run,
+  { rooms, at, ending, castle, part, seenBefore, hunter }: Run,
   family: Legacy["family"],
 ): string | null => {
+  if (hunter?.isBeaten) return "Beat the Vespergilt, and kept the change"
   if (ending === "won") return null
   const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)
   if (at === castle.boss && lords.length > 0) {

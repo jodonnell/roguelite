@@ -31,7 +31,13 @@ export type Saying = Readonly<{
 
 /** A change of the hero's stats that lasts until it falls. */
 export type Boon = Readonly<{
-  stat: "health" | "damage" | "goldShare"
+  stat:
+    | "health"
+    | "damage"
+    | "goldShare"
+    | "airJumps"
+    | "healthPerFoe"
+    | "eggHealth"
   times?: number
   plus?: number
 }>
@@ -75,6 +81,7 @@ export type Folk = Readonly<{
   remembers: Readonly<Record<string, Line>>
   /** And by how that ended. */
   fell: Line
+  cameHome: Line
   won: Line
   /** What it says when its business is done, by turns. */
   small: readonly Line[]
@@ -111,7 +118,7 @@ export type Memory = {
   /** The last heir that it talked to, what that did here, and how it ended. */
   last: string
   did: string
-  fate: "fallen" | "won"
+  fate: "fallen" | "won" | "home"
   /** How many castles ago that was: 0 is the last one. */
   away: number
 }

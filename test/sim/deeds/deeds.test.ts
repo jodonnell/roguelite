@@ -26,7 +26,7 @@ const winAtBoss = (change: (run: Run) => void = () => {}) => {
 describe("the deeds", () => {
   it("are a few besides the wins, some of them funny, and each has a name of its own", () => {
     const wins = Object.keys(heroes).length
-    expect(deedNames.length - wins).toBeLessThanOrEqual(19)
+    expect(deedNames.length - wins).toBeLessThanOrEqual(21)
     expect(deedNames.filter(isFolly).length).toBeGreaterThanOrEqual(4)
     const names = deedNames.map((name) => deedOf(name).name)
     expect(new Set(names).size).toBe(names.length)

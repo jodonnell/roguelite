@@ -263,7 +263,7 @@ describe("the mouse", () => {
       ["KeyE", "dash"],
       ["KeyF", "conjure"],
       ["KeyR", "up"],
-      ["Tab", "pause"],
+      ["Tab", "map"],
     ] as const) {
       key("keydown", code)
       expect(read()[button]).toBe(true)

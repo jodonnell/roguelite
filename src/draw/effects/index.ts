@@ -10,11 +10,13 @@ import { foes } from "./foes"
 import { folk } from "./folk"
 import { gear } from "./gear"
 import { hits } from "./hits"
+import { hunter } from "./hunter"
 import { loot } from "./loot"
 import { moves } from "./moves"
 import { quirks } from "./quirks"
 import { rooms } from "./rooms"
 import { secrets } from "./secrets"
+import { lowSecrets } from "./lowSecrets"
 import type { Shows, Tools } from "./show"
 import { traps } from "./traps"
 import { spells } from "./spells"
@@ -34,11 +36,13 @@ const shows: Shows = {
   ...folk,
   ...gear,
   ...hits,
+  ...hunter,
   ...loot,
   ...moves,
   ...quirks,
   ...rooms,
   ...secrets,
+  ...lowSecrets,
   ...traps,
   ...spells,
   ...upgrades,

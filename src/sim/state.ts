@@ -14,8 +14,10 @@ import type { Piece } from "./furniture/piece"
 import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
+import type { Homeward } from "./homeward"
 import type { Hidden } from "./hidden/hidden"
 import type { Beaten, IdeaName } from "./ideas"
+import type { Hunter } from "./hunter/hunter"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
@@ -172,16 +174,20 @@ export type Run = {
   recipe: Recipe
   /** The rooms in it that nobody knows of, and what the family knows by now. */
   hidden: Hidden
+  /** Who comes after the gold, if anybody does. */
+  hunter: Hunter | null
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
   /** What it wears, and all that lies about to be worn. */
   gear: Gear
-  /** The gold it has picked up. */
+  /** The gold that it carries. It is the family's once it is home, and not before. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */
   freeze: number
+  /** The ways home, and whether the hero is on one. */
+  homeward: Homeward
   /** How it ended, and for how many steps it has been over. */
-  ending: "fallen" | "won" | null
+  ending: "fallen" | "won" | "home" | null
   endingSteps: number
   /** Who or what brought the hero down, once anything has. */
   felledBy: Feller | null

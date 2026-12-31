@@ -3,6 +3,7 @@ import { boxOf } from "./body"
 import { isFree } from "./champions/court"
 import { type FoeName, foes } from "./foes"
 import type { Foe } from "./foes/foe"
+import { isHunter } from "./hunter/hunter"
 import { type Keeper, pick } from "./random"
 import type { Room } from "./state"
 import { createFoe, fitsAt, kindOf } from "./stepFoes"
@@ -13,7 +14,8 @@ import { createFoe, fitsAt, kindOf } from "./stepFoes"
  */
 
 const all = (Object.keys(foes) as FoeName[]).filter(
-  (name) => !kindOf(name).isBoss && !kindOf(name).byCandle,
+  (name) =>
+    !kindOf(name).isBoss && !kindOf(name).byCandle && !isHunter({ kind: name }),
 )
 
 /** Another foe where this one is, if there is room for that. */

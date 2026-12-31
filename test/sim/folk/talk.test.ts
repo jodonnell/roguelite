@@ -145,18 +145,18 @@ describe.each(names)("the tale of %s", (name) => {
     const dids = Object.keys(folk[name].remembers)
     expect(dids).toContain("left")
     const greetings = dids.flatMap((did) =>
-      ["fallen", "won"].flatMap((fate) =>
+      ["fallen", "won", "home"].flatMap((fate) =>
         [2, 3].map((met) => {
           const memory = { met, chapter: 1, deeds: 0, last: "Quill", did }
           const { run } = meet(name, {
-            memory: { ...memory, fate: fate as "fallen" | "won" },
+            memory: { ...memory, fate: fate as "fallen" | "won" | "home" },
           })
           return listen(run).said[0]
         }),
       ),
     )
     for (const greeting of greetings) expect(greeting).toContain("Quill")
-    expect(new Set(greetings).size).toBe(dids.length + 2)
+    expect(new Set(greetings).size).toBe(dids.length + 3)
   })
 })
 
@@ -164,7 +164,8 @@ describe.each(names)("the tale of %s", (name) => {
 const TWO_LINES = 100
 
 it.each(names)("%s never says more than two lines at a time", (name) => {
-  const { tale, remembers, fell, won, small, poked, supper } = folk[name]
+  const { tale, remembers, fell, cameHome, won, small, poked, supper } =
+    folk[name]
   const text = (line: string | { text: string }) =>
     (typeof line === "string" ? line : line.text)
       .replace("#last", "Barnaby")
@@ -174,6 +175,7 @@ it.each(names)("%s never says more than two lines at a time", (name) => {
     ...tale.flatMap(({ lines }) => lines),
     ...Object.values(remembers),
     fell,
+    cameHome,
     won,
     ...small,
     poked,
