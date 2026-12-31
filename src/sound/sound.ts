@@ -24,6 +24,8 @@ const BLOWS: ReadonlySet<Cue["type"]> = new Set(["foeHit", "foeFell", "clang"])
 
 /** How often the music goes on. Not by frames: those may be slow or late. */
 const MUSIC_TURN_MS = 50
+/** What was missed for no longer than this is still heard, a little late. */
+const WAKING_STEPS = 20
 
 /** The music, which makes way for a blow to the hero. */
 const createBand = (context: AudioContext, { music }: Output) => {
@@ -66,6 +68,9 @@ export const createSound = (
   let output: Output | null = null
   let band: ReturnType<typeof createBand> | null = null
   let held = NO_BUTTONS
+  /** What was to be heard while it slept, and how many steps ago that was. */
+  let missed: readonly Cue[] = []
+  let sinceMissed = 0
   /** The volume that the output was last turned to. */
   let turned = ""
 
@@ -100,12 +105,26 @@ export const createSound = (
       const names = Object.keys(buttons) as (keyof Buttons)[]
       if (names.some((name) => buttons[name] && !held[name])) wake()
       held = buttons
-      const cues = listen(now, buttons)
+      const heard = listen(now)
       turn()
+      sinceMissed += 1
       // While it sleeps its clock stands still, and all would sound at once later.
-      if (!context || !output || context.state !== "running") return
+      if (!context || !output || context.state !== "running") {
+        if (heard.length > 0) {
+          missed = heard
+          sinceMissed = 0
+        }
+        return
+      }
+      // The press that wakes it is over before it is awake, but is heard as well.
+      const cues = sinceMissed < WAKING_STEPS ? [...missed, ...heard] : heard
+      missed = []
       if (volume.sinceChange === 0 || menu.sinceChange === 0) {
-        playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
+        playCue(synthAt(context, output, 0), {
+          type: "chose",
+          side: 0,
+          heir: null,
+        })
       }
       const merged = mergeCues(cues)
       for (const cue of merged) {

@@ -4,6 +4,7 @@ import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
@@ -14,6 +15,7 @@ import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
+import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
@@ -35,6 +37,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
+  const trade = createTradeView(hands)
+  const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const hero = createHeroView()
@@ -54,10 +58,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       leaves.view,
       stands.view,
       things.view,
+      trade.view,
       effects.behind,
+      finds.back,
       foes.view,
       shots.view,
       hero.view,
+      finds.front,
       effects.front,
     ],
   })
@@ -78,6 +85,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       flashes.step()
       room.step(now)
+      trade.step(now)
       foes.step(now)
       hero.step(now)
       effects.step(now)
@@ -99,6 +107,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         leaves.draw(screen.run, alpha)
         stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
+        trade.draw(screen.run, alpha)
+        finds.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
@@ -107,7 +117,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }
-      showCursor(screen.name !== "run" || screen.isPaused)
+      showCursor(
+        screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
+      )
       screens.draw(game, seconds)
     },
   }

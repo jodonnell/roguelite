@@ -1,0 +1,216 @@
+import { boxOf, overlaps } from "@/src/sim/body"
+import { launch } from "@/src/sim/shots"
+import type { Run } from "@/src/sim/state"
+import {
+  gather,
+  goTo,
+  HEALTH,
+  inRoom,
+  isHarmless,
+  otherOf,
+  paceOf,
+  playDuet,
+  quarrel,
+  settle,
+  softness,
+  sound,
+  thud,
+  type Turn,
+} from "./duet"
+import { type Foe, type FoeKind, turnToHero, wayToHero } from "./foe"
+
+const WIDTH = 150
+const HEIGHT = 130
+
+const WADDLE_SPEED = 2.6
+const CELL_AHEAD = 60
+const NEAREST = 300
+const FARTHEST = 400
+
+const BARGE_SPEED = 16
+/** For the end of a wind-up he no longer turns: it is seen where he will go. */
+const AIMED_STEPS = 10
+
+const PUFFS = 3
+const PUFFS_APART = 19
+const PUFF_SPEED = 8.5
+
+const PUMPS = 3
+/** A jump takes less than that, so each wave can be jumped by itself. */
+const PUMPS_APART = 52
+
+/** How low he squats with her on his back. */
+const SQUAT = 86
+const SQUATS_AT = 20
+const SQUATS_FOR = 26
+
+/** With her pipe under him he is so high. */
+const ON_PIPE = 190
+const CLIMBS_AT = 18
+const HOPS = 3
+const HOP_WAIT = 12
+const HOP_SPEED = 25
+const HOP_ACROSS = 10
+const HOP_STEPS = 44
+
+const clamp = (value: number, most: number) =>
+  Math.max(-most, Math.min(most, value))
+
+/** How high he is now: he can be pressed flat, and climb on things. */
+const heightNow = ({ mood, attack, moodSteps }: Foe): number => {
+  if (attack === "skylark" && mood === "windup") {
+    const part = (moodSteps - SQUATS_AT) / SQUATS_FOR
+    return HEIGHT - (HEIGHT - SQUAT) * Math.max(0, Math.min(1, part))
+  }
+  if (attack !== "pogo") return HEIGHT
+  const isUp = mood === "strike" || (mood === "windup" && moodSteps > CLIMBS_AT)
+  return isUp ? ON_PIPE : HEIGHT
+}
+
+/** Pumps wind through her, and out at the floor on both sides of the two. */
+const pump = (foe: Foe, run: Run) => {
+  const other = otherOf(foe, run)
+  const boxes = [boxOf(foe), ...(other ? [boxOf(other)] : [])]
+  const left = Math.min(...boxes.map((box) => box.left))
+  const right = Math.max(...boxes.map((box) => box.right))
+  sound(run, -1, { x: left, y: foe.y })
+  sound(run, 1, { x: right, y: foe.y })
+  run.events.push({ type: "pump", x: other?.x ?? foe.x, y: foe.y - HEIGHT })
+}
+
+const TURNS: Readonly<Record<string, Turn>> = {
+  /** Runs into the far wall, or into her. Jump over him, then hit him. */
+  barge: {
+    windupSteps: 44,
+    restSteps: 92,
+    windup(foe, run) {
+      settle(foe)
+      if (foe.moodSteps < 44 * paceOf(foe) - AIMED_STEPS) turnToHero(foe, run)
+    },
+    strike(foe, run) {
+      settle(foe)
+      const other = otherOf(foe, run)
+      const isAhead = !!other && (other.x - foe.x) * foe.facing > 0
+      if (other && isAhead && overlaps(boxOf(foe), boxOf(other))) {
+        thud(foe, run, other.x)
+        quarrel(run, [foe, other])
+        return false
+      }
+      if (foe.moodSteps > 2 && foe.hitWall) {
+        foe.vx = 0
+        thud(foe, run)
+        return true
+      }
+      foe.vx = foe.facing * BARGE_SPEED
+      return false
+    },
+  },
+  /** Coughs up three balls of dust. A swing bursts them. */
+  puffs: {
+    windupSteps: 42,
+    restSteps: 80,
+    strike(foe, run) {
+      settle(foe)
+      foe.vx = 0
+      turnToHero(foe, run)
+      const { moodSteps, facing } = foe
+      const isDue = moodSteps % PUFFS_APART === 1
+      if (isDue && moodSteps < PUFFS * PUFFS_APART) {
+        const { x, y, distance } = wayToHero(foe, run)
+        launch(run, {
+          look: "puff",
+          size: 52,
+          damage: 10,
+          gravity: 0,
+          x: foe.x + facing * (WIDTH / 2),
+          y: foe.y - HEIGHT / 2 + 26,
+          vx: (x / (distance || 1)) * PUFF_SPEED,
+          vy: (y / (distance || 1)) * PUFF_SPEED,
+        })
+      }
+      return moodSteps > PUFFS * PUFFS_APART
+    },
+  },
+  /** Pumps her three times. Jump each wave as it comes. */
+  chord: {
+    windupSteps: 48,
+    restSteps: 0,
+    approach: gather,
+    strike(foe, run) {
+      settle(foe)
+      const { moodSteps } = foe
+      const isDue = moodSteps % PUMPS_APART === 1
+      if (isDue && moodSteps < PUMPS * PUMPS_APART) pump(foe, run)
+      if (moodSteps < (PUMPS - 1) * PUMPS_APART + 14) return false
+      const other = otherOf(foe, run)
+      if (!other) return true
+      quarrel(run, [foe, other])
+      return false
+    },
+  },
+  /** Shoots her up to the ceiling, and has no wind left. */
+  skylark: {
+    windupSteps: 54,
+    restSteps: 84,
+    approach: gather,
+    strike: ({ moodSteps }) => moodSteps > 3,
+  },
+  /** Hops about on what is left of her. Run under him. */
+  pogo: {
+    windupSteps: 46,
+    restSteps: 104,
+    strike(foe, run) {
+      if (foe.moodSteps === 1) Object.assign(foe, { aimX: 0, aimY: 0 })
+      settle(foe)
+      if (!foe.isGrounded) return false
+      // `aimX` counts his hops, and `aimY` for how long he has stood.
+      if (foe.aimY < 0) {
+        thud(foe, run)
+        foe.aimX += 1
+        foe.aimY = 0
+        if (foe.aimX === HOPS) return true
+      }
+      foe.vx = 0
+      foe.aimY += 1
+      turnToHero(foe, run)
+      if (foe.aimY < HOP_WAIT) return false
+      foe.aimY = -1
+      foe.vy = -HOP_SPEED
+      foe.vx = clamp(wayToHero(foe, run).x / HOP_STEPS, HOP_ACROSS)
+      return false
+    },
+  },
+}
+
+/** A fat old bellows. He has all the wind, and so he says that he is the music. */
+export const huffkin: FoeKind = {
+  name: "Huffkin",
+  mark: "h",
+  width: WIDTH,
+  height: HEIGHT,
+  health: HEALTH,
+  weight: 40,
+  touch: 16,
+  gold: 110,
+  isBoss: true,
+  // He falls by himself, so that he can hop up through the balconies.
+  flies: true,
+  pace: paceOf,
+  isHarmless,
+  softness,
+  act(foe, run) {
+    playDuet(foe, run, {
+      turns: TURNS,
+      solos: ["barge", "puffs"],
+      lament: "pogo",
+      stroll() {
+        const away = run.hero.x - foe.x
+        const far = Math.abs(away)
+        const way = far > FARTHEST ? 1 : far < NEAREST ? -1 : 0
+        const to = foe.x + way * Math.sign(away) * CELL_AHEAD
+        goTo(foe, inRoom(to), WADDLE_SPEED)
+      },
+    })
+    foe.height = heightNow(foe)
+  },
+}

@@ -1,4 +1,5 @@
 import { bindingsPlate } from "./bindings"
+import { cardsPlate } from "./cards"
 import { emblems } from "./emblems"
 import { family } from "./family"
 import { heirsPlate } from "./heirs"
@@ -16,6 +17,7 @@ export const plates = {
   emblems,
   summary: family,
   pause,
+  cards: cardsPlate,
   options: optionsPlate,
   bindings: bindingsPlate,
 } satisfies Record<string, Plate>

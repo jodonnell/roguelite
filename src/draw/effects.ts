@@ -1,7 +1,8 @@
-import type { Container, PointData } from "pixi.js"
+import { Container, type PointData } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
 import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
+import type { FindName } from "@/src/sim/finds"
 import { CELL } from "@/src/sim/grid"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
@@ -9,7 +10,9 @@ import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Flashes } from "./flashes"
+import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
+import { createPart } from "./glass/part"
 import { heroLooks } from "./heroes"
 import { openDoors, shutDoor } from "./sparks/doors"
 import { createNumbers } from "./sparks/numbers"
@@ -38,6 +41,21 @@ type Effects = Readonly<{
   shake: () => { x: number; y: number }
 }>
 
+/** A small picture of the find that did something. */
+type Pop = { picture: Container; age: number; steps: number }
+const POP_SIZE = 0.42
+const POP_OVER = 78
+const POP_RISES = 34
+
+/** Rings wider than this are followed by others. */
+const WIDE_RING = 500
+
+type Finale = Readonly<{
+  at: PointData
+  colors: readonly string[]
+  steps: number
+}>
+
 const SHAKE_FADE = 0.86
 const MOST_SHAKE = 34
 
@@ -56,6 +74,8 @@ const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
 const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
+const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
+const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 const SOUP = ["#ff8a2a", "#ffc27a", "#9be04a"]
 const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
@@ -70,11 +90,17 @@ const SHOT_COLORS = {
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
   knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
+  quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
+  squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
   soup: SOUP,
   wave: GOLD,
 }
+
+const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
 const middleOf = ({ x, y, height }: Run["hero"]) => ({ x, y: y - height / 2 })
@@ -98,11 +124,14 @@ export const createEffects = (
   sparks.behind.addChild(wrecks.view)
   const numbers = createNumbers(FONT, () => comfort.words)
   const { say } = numbers
-  sparks.front.addChild(numbers.view)
+  /** The pictures of finds that have just done something. */
+  const popping = new Container()
+  let pops: Pop[] = []
+  sparks.front.addChild(popping, numbers.view)
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
-  let finale: { at: PointData; steps: number } | null = null
+  let finale: Finale | null = null
   /** What is to be seen only after some steps. */
   let later: { steps: number; show: () => void }[] = []
 
@@ -188,6 +217,29 @@ export const createEffects = (
     glint(at, 1.1 + share)
   }
 
+  /** The small harm that finds do. It adds up beside the number of the blows. */
+  const showNip = (
+    { x, y, foe: id, damage }: Extract<GameEvent, { type: "nip" }>,
+    run: Run,
+  ) => {
+    const { foes } = run.rooms[run.at]
+    const left = foes.find((foe) => foe.id === id)
+    const foe = left ?? foesBefore.find((other) => other.id === id)
+    if (!foe) return
+    const side = id % 2 ? 1 : -1
+    numbers.hit({
+      key: `nip ${id}`,
+      damage: Math.max(1, damage),
+      health: kindOf(foe.kind).health,
+      hasFelled: false,
+      from: { x, y },
+      direction: side,
+      to: { x: x + side * 60, y: y - 30 },
+      colors: foeGlasses[foe.kind].splinters,
+      busy: mustBeSeen(run),
+    })
+  }
+
   const showFall = (
     { x, y, kind, direction }: Extract<GameEvent, { type: "foeFell" }>,
     run: Run,
@@ -200,6 +252,8 @@ export const createEffects = (
       beams(at, 760, GOLD, 60)
       burst(at, {
         count: 54,
+        // The other one of a pair may still be fighting.
+        inFront: 8,
         colors,
         vx: direction * 7,
         vy: -8,
@@ -209,7 +263,7 @@ export const createEffects = (
         life: 60,
         headStart: 2,
       })
-      finale = { at, steps: FINALE_STEPS }
+      finale = { at, colors, steps: FINALE_STEPS }
       shakeBy(MOST_SHAKE)
       return
     }
@@ -299,6 +353,17 @@ export const createEffects = (
       : { x: (left + right) / 2, y: top }
     dust(foot, { count: 16, vx: isTall ? inwards * 3 : 0, speed: 9, size: 34 })
     glint({ x: foot.x, y: (top + bottom) / 2 }, 2, GOLD[1])
+  }
+
+  const pop = ({ x, y }: PointData, name: FindName) => {
+    const { emblem, pops: steps } = findLooks[name]
+    if (!steps) return
+    const picture = createPart(emblem).view
+    // Over whoever it happens to, so that nobody is hidden by it.
+    picture.position.set(x, y - POP_OVER)
+    picture.scale.set(0)
+    popping.addChild(picture)
+    pops.push({ picture, age: 0, steps })
   }
 
   const show = (event: GameEvent, run: Run) => {
@@ -582,6 +647,16 @@ export const createEffects = (
         say("flutter!", { x, y: y - 100 }, { color: "#f5ecd2" })
         shakeBy(6)
         break
+      case "quarrel":
+        ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
+        burst(event, { count: 14, colors: QUARREL, vy: -6, speed: 9, size: 26 })
+        shakeBy(9)
+        break
+      case "pump":
+        ring(event, 150, SHOT_COLORS.groan)
+        glow(event, 200, "#5ad8d0")
+        shakeBy(6)
+        break
       case "hiccup":
         say("hic!", { x, y: y - 160 }, { color: WHITE })
         break
@@ -613,7 +688,50 @@ export const createEffects = (
         })
         shakeBy(MOST_SHAKE)
         break
+      case "find": {
+        const { colors } = findLooks[event.find]
+        const { reach } = event
+        ring(event, reach, colors)
+        if (reach > WIDE_RING) {
+          for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
+        }
+        glow(event, reach * 1.2, colors[0])
+        burst(event, {
+          count: Math.min(12, 3 + Math.round(reach / 40)),
+          colors,
+          speed: 4 + reach / 50,
+          size: 22,
+          inFront: 2,
+        })
+        pop(event, event.find)
+        break
+      }
+      case "nip":
+        burst(event, { count: 2, colors: PAPER, speed: 5, size: 16, life: 16 })
+        showNip(event, run)
+        break
+      case "bundle":
+        glow(event, 150, PRESENT[0])
+        burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
+        break
+      case "umbrella":
+        ring({ x, y: y - 130 }, 130, RAIN)
+        burst(
+          { x, y: y - 140 },
+          { count: 14, colors: RAIN, vy: -3, speed: 9, size: 20 },
+        )
+        break
+      case "gained": {
+        const { colors } = findLooks[event.find]
+        const over = { x, y: y - 150 }
+        for (const reach of [90, 170]) ring(over, reach, colors)
+        glow(over, 240, colors[0])
+        burst(over, { count: 14, colors, speed: 9, size: 24, gravity: 0.1 })
+        break
+      }
       case "room": {
+        for (const { picture } of pops) picture.destroy()
+        pops = []
         sparks.clear()
         wrecks.clear()
         numbers.clear()
@@ -626,6 +744,9 @@ export const createEffects = (
         break
       }
       case "swing":
+      case "cards":
+      case "browse":
+      case "tooDear":
         break
     }
   }
@@ -659,14 +780,13 @@ export const createEffects = (
     }
   }
 
-  /** The great bell bursts again and again, here and there. */
-  const goOn = ({ at, steps }: { at: PointData; steps: number }) => {
+  /** What is left of the boss bursts again and again, here and there. */
+  const goOn = ({ at, colors, steps }: Finale) => {
     if (steps % 9 !== 0) return
-    const { splinters } = foeGlasses.tollcrab
     const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
     ring(from, chance(90, 210), GOLD)
     glow(from, 260, GOLD[(steps / 9) % GOLD.length])
-    burst(from, { count: 12, colors: splinters, vy: -7, speed: 15, size: 42 })
+    burst(from, { count: 12, inFront: 2, colors, vy: -7, speed: 15, size: 42 })
     shakeBy(16)
   }
 
@@ -697,6 +817,19 @@ export const createEffects = (
         finale =
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }
+      for (const one of pops) {
+        one.age += 1
+        const part = one.age / one.steps
+        // It springs up, hangs there, and shrinks away.
+        const grown = Math.min(1, one.age / 7)
+        const over = 1 + 0.5 * Math.sin(grown * Math.PI)
+        const left = Math.min(1, (one.steps - one.age) / 8)
+        one.picture.scale.set(POP_SIZE * grown * over * left)
+        one.picture.y -= (POP_RISES / one.steps) * 2 * (1 - part)
+        one.picture.rotation = Math.sin(one.age * 0.5) * 0.14 * (1 - part)
+        if (one.age >= one.steps) one.picture.destroy()
+      }
+      pops = pops.filter(({ age, steps }) => age < steps)
     },
     draw(alpha) {
       sparks.draw(isStill ? 0 : alpha)

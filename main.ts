@@ -63,7 +63,12 @@ const startGame = async () => {
     step() {
       const { screen } = game
       const isPaused = screen.name === "run" && screen.isPaused
-      const isOnPage = screen.name !== "run" || isPaused || menu.page !== null
+      const isOnPage =
+        screen.name !== "run" ||
+        isPaused ||
+        menu.page !== null ||
+        // The cards are chosen as on any page.
+        screen.run.finds.offer !== null
       const pressed = buttonReader.read(isOnPage)
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)

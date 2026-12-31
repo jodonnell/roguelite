@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createMouse } from "@/src/session/mouse"
+import { createCardsPage } from "./pages/cards"
 import { createHeirsPage } from "./pages/heirs"
 import { createBindingsPage } from "./pages/bindings"
 import { createOptionsPage } from "./pages/options"
@@ -25,13 +26,14 @@ const plateNames = Object.keys(plates) as PlateName[]
 const TURN_SECONDS = 0.3
 
 type PageName =
-  Exclude<Screen["name"], "run"> | "pause" | "options" | "bindings"
+  Exclude<Screen["name"], "run"> | "pause" | "cards" | "options" | "bindings"
 /** What is behind these is still seen. */
-const PANELS: readonly PageName[] = ["pause", "options", "bindings"]
+const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
 
 const pageOf = (screen: Screen): PageName | null => {
   if (screen.name !== "run") return screen.name
-  return screen.isPaused ? "pause" : null
+  if (screen.isPaused) return "pause"
+  return screen.run.finds.offer ? "cards" : null
 }
 
 /** All that is shown besides a run. */
@@ -43,6 +45,7 @@ export const createScreens = (hands: Hands): Screens => {
     upgrades,
     summary: createSummaryPage(hands),
     pause: createPausePage(hands),
+    cards: createCardsPage(hands),
     options: createOptionsPage(hands),
     bindings: createBindingsPage(hands),
   }
