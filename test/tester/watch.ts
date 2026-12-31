@@ -160,8 +160,14 @@ export const watch = (run: Run) => {
   /** Whether cards were looked at before this step: then finds are bought. */
   let hadCards = false
 
+  /** The copies of a page, by number: there is no gold in them. */
+  let copies: number[] = []
+
   const watchGold = () => {
+    let struck = -1
     for (const event of run.events) {
+      if (event.type === "foeHit") struck = event.foe
+      if (event.type === "foeFell" && copies.includes(struck)) continue
       if (event.type === "find") gold -= COST[event.find] ?? 0
       if (event.type === "foeFell" && event.rank !== "copy") {
         gold += paid(run, room, kindOf(event.kind).gold)
@@ -189,6 +195,9 @@ export const watch = (run: Run) => {
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
     if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
+    copies = run.rooms[run.at].foes.flatMap(({ isCopy, id }) =>
+      isCopy ? [id] : [],
+    )
     hadCards = run.finds.offer !== null
     if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")
   }

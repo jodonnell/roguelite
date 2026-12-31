@@ -113,6 +113,11 @@ export type Stats = {
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
   moths: number
+  /** Bees that fight along, and what each sting takes. */
+  bees: number
+  beeDamage: number
+  /** What bursting out of its door takes from those around it, if it has a door. */
+  doorDamage: number
   /** How often it hatches again where it would fall. */
   eggs: number
   /** The part of its health that it hatches with. */
@@ -203,6 +208,9 @@ export const PLAIN_STATS = {
   wallRun: 0,
   goldDropped: 0,
   moths: 0,
+  bees: 0,
+  beeDamage: 0,
+  doorDamage: 0,
   eggs: 0,
   eggHealth: 0,
   steadiness: 0,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
-import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { HeroName } from "@/src/sim/heroes"
 import { seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { play, runIn } from "@/test/sim/play"
@@ -128,7 +128,7 @@ const plunge = (hero: HeroName) => {
 }
 
 describe("the weapon that a hero sets out with", () => {
-  it.each(Object.keys(heroes) as HeroName[])(
+  it.each(Object.keys(FELT) as (keyof typeof FELT)[])(
     "feels as it did when it was approved: the %s's",
     (hero) => {
       const { damage, bounce } = plunge(hero)

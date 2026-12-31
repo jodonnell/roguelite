@@ -96,6 +96,35 @@ export const DEEDS: Readonly<
       expect(whatOf(play(run, { spell: true }, 1))).toContain("tug")
     },
   ],
+  "the burst of a door": [
+    "doorward",
+    (run, foe) => {
+      const { x } = run.hero
+      play(run, { spell: true }, 1)
+      const { door } = knackIn(run, "doorward")
+      if (door) door.x = foe.x - (foe.x < x ? -1 : 1) * 100
+      play(run, {}, 1)
+      run.hero.spellRest = 0
+      expect(whatOf(play(run, { spell: true }, 1))).toContain("burst 0")
+    },
+  ],
+  "a foe that bees fling": [
+    "beekeeper",
+    (run, foe) => {
+      const way = foe.x < run.hero.x ? -1 : 1
+      const flung = put(run, "candleback", 0, 0.5)
+      flung.x = foe.x - way * 130
+      knackIn(run, "beekeeper").flung = {
+        foe: flung.id,
+        steps: 0,
+        vx: way * 30,
+        vy: 0,
+        highest: 0,
+        damage: 10,
+        struck: [flung.id],
+      }
+    },
+  ],
   "an open foxglove": ["foxglove", plantAt],
   "a boom": [
     "miller",

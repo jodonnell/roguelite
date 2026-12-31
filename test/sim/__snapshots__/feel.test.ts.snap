@@ -19,6 +19,50 @@ exports[`what has been approved stays as it is > for a blow that the hero feels 
 }
 `;
 
+exports[`what has been approved stays as it is > for the angler 1`] = `
+{
+  "dashes": [
+    510,
+    0,
+  ],
+  "jumps": [
+    266,
+    237,
+  ],
+  "runs": [
+    270,
+    0,
+  ],
+  "strikes": {
+    "damage": 7,
+    "freeze": 5,
+    "landed": 7,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the beekeeper 1`] = `
+{
+  "dashes": [
+    238,
+    10,
+  ],
+  "jumps": [
+    235,
+    212,
+  ],
+  "runs": [
+    241,
+    0,
+  ],
+  "strikes": {
+    "damage": 3,
+    "freeze": 5,
+    "landed": 5,
+  },
+}
+`;
+
 exports[`what has been approved stays as it is > for the bellguard 1`] = `
 {
   "dashes": [
@@ -37,6 +81,28 @@ exports[`what has been approved stays as it is > for the bellguard 1`] = `
     "damage": 10,
     "freeze": 5,
     "landed": 6,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the doorward 1`] = `
+{
+  "dashes": [
+    580,
+    0,
+  ],
+  "jumps": [
+    196,
+    212,
+  ],
+  "runs": [
+    199,
+    0,
+  ],
+  "strikes": {
+    "damage": 18,
+    "freeze": 5,
+    "landed": 10,
   },
 }
 `;
@@ -125,6 +191,28 @@ exports[`what has been approved stays as it is > for the miller 1`] = `
     "damage": 20,
     "freeze": 5,
     "landed": 14,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the warhorse 1`] = `
+{
+  "dashes": [
+    -181,
+    28,
+  ],
+  "jumps": [
+    198,
+    212,
+  ],
+  "runs": [
+    207,
+    0,
+  ],
+  "strikes": {
+    "damage": 10,
+    "freeze": 5,
+    "landed": 10,
   },
 }
 `;
