@@ -1,5 +1,7 @@
 import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
+import type { FindName } from "@/src/sim/finds"
+import { giveFind } from "@/src/sim/finds/bag"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import {
@@ -99,6 +101,8 @@ export type Setting = Readonly<{
   level: LevelName
   /** Only castles with this boss room, if it is said. */
   boss?: RoomName
+  /** What it has found before it goes in. */
+  finds?: readonly FindName[]
 }>
 
 const healthOfBosses = (run: Run) =>
@@ -119,6 +123,7 @@ const startWith = ({ random, heir, levels, boss }: Setting): Run => {
 export const playRun = (setting: Setting) => {
   const { random, heir, levels, level } = setting
   const run = startWith(setting)
+  for (const find of setting.finds ?? []) giveFind(run, find)
   const bossHealth = healthOfBosses(run)
   const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })
   const templateAt = () => run.castle.rooms[run.at].template

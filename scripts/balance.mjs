@@ -7,6 +7,7 @@
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
+ *   npm run balance finds           what each find brings to whoever begins with it
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
  *
@@ -17,13 +18,22 @@
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
 import { availableParallelism } from "node:os"
+import { readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "heroes", "bosses", "foes", "upgrades", "unhurt"]
+const parts = [
+  "legacies",
+  "heroes",
+  "bosses",
+  "foes",
+  "upgrades",
+  "finds",
+  "unhurt",
+]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -57,6 +67,10 @@ const UPGRADES = [
   "thirdCharm",
   "whetstone",
 ]
+/** Each has a picture under its own name. */
+const FINDS = readdirSync(`${root}src/draw/finds`)
+  .map((file) => file.replace(".ts", ""))
+  .filter((name) => name !== "index" && name !== "look")
 const BOSSES = ["bellChamber", "organLoft", "dryingLoft"]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 const MOST_HEIRS = 25
@@ -105,7 +119,10 @@ const playAll = async (jobs) => {
   return results
 }
 
-const runs = (count, { hero, spent = 0, level = "decent", levels = {} }) =>
+const runs = (
+  count,
+  { hero, spent = 0, level = "decent", levels = {}, finds = [] },
+) =>
   Array.from({ length: count * times }, (_, i) => ({
     kind: "run",
     spent,
@@ -118,6 +135,7 @@ const runs = (count, { hero, spent = 0, level = "decent", levels = {} }) =>
       },
       levels,
       level,
+      finds,
     },
   }))
 
@@ -325,6 +343,23 @@ if (isWanted("upgrades")) {
     await add(`${upgrade}, 2 levels`, { [upgrade]: 2 })
   }
   print("What an upgrade brings by itself", rows)
+}
+
+if (isWanted("finds")) {
+  const names = ["none", ...FINDS]
+  const jobs = names.map((find) =>
+    runs(12, { spent: 700, finds: find === "none" ? [] : [find] }),
+  )
+  // All at once, so that no worker waits for the last run of a row.
+  const played = await playAll(jobs.flat())
+  const each = jobs[0].length
+  print(
+    "What a find brings by itself, with 700 gold spent",
+    names.map((find, i) => ({
+      find,
+      ...summary(played.slice(i * each, (i + 1) * each).flat()),
+    })),
+  )
 }
 
 if (isWanted("unhurt")) {
