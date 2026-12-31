@@ -128,6 +128,9 @@ export const isDone = (turning: Turning): boolean =>
   turning.hauled !== null &&
   turning.hauled >= HAUL_STEPS + byHeft(DRAG_STEPS, turning)
 
+/** How far to both sides it is felt when he comes down with it. */
+export const THUMP_REACH = 110
+
 const HITS = { light: 0.3, heavy: 0.65 }
 const HAULS = { light: 0.7, heavy: 1.7 }
 

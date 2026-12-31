@@ -18,6 +18,7 @@ import {
   sink,
   startTurning,
   stoneBox,
+  THUMP_REACH,
   turnDamage,
   type Turning,
   turnOn,
@@ -65,12 +66,14 @@ const TURN_SPEED = { light: 0.7, heavy: 1.3 }
 const TURN_STEERING = { light: 1.3, heavy: 0.26 }
 const TURN_JUMP = { light: 20, heavy: 16.5 }
 /** How fast it takes him along, and what is left of that in each step. */
-const HAUL_SPEED = { light: 7, heavy: 23 }
-const HAUL_DRAG = 0.93
+const HAUL_SPEED = { light: 7, heavy: 26 }
+const HAUL_DRAG = 0.95
 /** A hit takes some of its weight, but doesn't stop it. */
 const HIT_COSTS = 50
 /** When he comes down with a heavy stone, it hits what is near. */
-const THUMP = { reach: 110, height: 60, damage: 0.4, least: 0.35 }
+const THUMP = { reach: THUMP_REACH, height: 60, damage: 0.4, least: 0.35 }
+/** How much a stone with all its weight shakes the room. */
+const SHAKES = { round: 0.07, haul: 0.3, thump: 0.45 }
 
 const tell = ({ hero, events }: Run, what: string, force: number) =>
   events.push({
@@ -92,7 +95,7 @@ const gain = (state: MillerKnack, run: Run, grist: number) => {
   if (state.grist < 0.999) return
   state.grist = 0
   state.handfuls += 1
-  tell(run, "ground", state.handfuls / HANDFULS)
+  tell(run, "ground", 0)
 }
 
 const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
@@ -191,7 +194,7 @@ const strikeWith = (state: MillerKnack, run: Run, turning: Turning) => {
 const holdOn = (state: MillerKnack, run: Run, turning: Turning) => {
   if (turnOn(turning)) {
     run.hero.struck = []
-    tell(run, "round", heftOf(turning))
+    tell(run, "round", heftOf(turning) * SHAKES.round)
   }
   steer(run, turning)
   jump(run, turning)
@@ -213,7 +216,7 @@ const fling = (run: Run, turning: Turning) => {
   turning.angle = FLUNG
   hero.struck = []
   hero.vx = hero.facing * byHeft(HAUL_SPEED, turning)
-  tell(run, "haul", heftOf(turning))
+  tell(run, "haul", heftOf(turning) * SHAKES.haul)
 }
 
 export const miller: Knack<MillerKnack> = {
@@ -306,7 +309,7 @@ export const miller: Knack<MillerKnack> = {
       foe.x < x ? -1 : 1,
     )
     kindle(run, clouds, box)
-    tell(run, "thump", heftOf(turning))
+    tell(run, "thump", heftOf(turning) * SHAKES.thump)
   },
 
   enteredRoom(state) {
