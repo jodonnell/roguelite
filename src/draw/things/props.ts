@@ -108,40 +108,47 @@ const chest: Glass = [
   },
 ]
 
-const SILVER = ["#dfe8ff", "#c4d2f4", "#f4f8ff", "#aebfe8"]
+const SILVER = "#c2cdec"
+const SHINE = { deep: "#4a4a94", high: "#ffffff" }
 /** A great silver cover on a dish, and what is under it doesn't fit. */
 const trove: Glass = [
-  ...[-34, -14, 9, 31].map((x, i) => ({
-    points: box(x - 11, -24 - (i % 2) * 4, 22, 13),
-    colors: GOLD,
-    isSharp: true,
+  ...[-34, -14, 9, 31].map((x, i): Glass[number] => ({
+    points: ellipse(x, -18 - (i % 2) * 4, 13, 9, 18),
+    colors: ["#f0b83c"],
     light: 1.25,
-    outer: 3.4,
+    outer: 4,
+    painted: { ...GILT, round: 6 },
   })),
   {
     points: [-60, -14, 60, -14, 52, -3, 22, 0, -22, 0, -52, -3],
-    colors: SILVER,
-    light: 1.1,
+    colors: [SILVER],
+    light: 1.05,
     outer: 5,
-    cut: (x) => Math.floor((x + 60) / 30),
+    painted: { ...SHINE, round: 8 },
   },
   {
     points: [
       -47, -26, -44, -48, -32, -66, -12, -76, 12, -76, 32, -66, 44, -48, 47,
       -26, 20, -31, -20, -31,
     ],
-    colors: SILVER,
-    light: 1.2,
+    colors: [SILVER],
+    light: 1.15,
     outer: 5,
-    cut: (x, y) => Math.floor((x + y * 0.3 + 90) / 25) + (y < -52 ? 0 : 7),
+    painted: {
+      ...SHINE,
+      round: 24,
+      strokes: [
+        line([-43, -40, 0, -45, 43, -40], 2.6, { strength: 0.7 }),
+        line([-31, -52, -24, -62, -12, -69], 4, { paint: "light" }),
+      ],
+    },
   },
   {
-    points: [-8, -76, -13, -86, 0, -96, 13, -86, 8, -76],
-    colors: ["#ff9ad0", "#ffc0e2"],
-    isSharp: true,
-    light: 1.4,
+    points: ellipse(0, -86, 12, 10, 18),
+    colors: ["#e48ad0"],
+    light: 1.35,
     outer: 4,
-    cut: (x) => (x < 0 ? 0 : 1),
+    painted: { deep: "#70288c", high: "#ffe4f8", round: 8 },
   },
   // Gems that look out
   ...(
@@ -149,12 +156,13 @@ const trove: Glass = [
       [-25, -19, "#5ae0c8"],
       [21, -21, "#b48aff"],
     ] as const
-  ).map(([x, y, color]) => ({
+  ).map(([x, y, color]): Glass[number] => ({
     points: [x - 8, y, x, y - 9, x + 8, y, x, y + 9],
     colors: [color],
     isSharp: true,
     light: 1.4,
     outer: 3.4,
+    painted: { deep: "#2c3c98", high: "#ffffff", round: 6 },
   })),
 ]
 
