@@ -164,7 +164,8 @@ const BOSSES = [
   "recordHall",
 ]
 const boss = BOSSES.find((room) => process.argv.includes(room))
-const MOST_HEIRS = 25
+/** With five parts, a run of theirs takes long to play. */
+const MOST_HEIRS = 16
 
 await build({
   root,
@@ -321,9 +322,9 @@ const summary = (list) => ({
 
 if (isWanted("legacies")) {
   const levels = [
-    ["beginner", 8],
-    ["decent", 20],
-    ["expert", 12],
+    ["beginner", 4],
+    ["decent", 8],
+    ["expert", 4],
   ]
   const named = levels.filter(([level]) => process.argv.includes(level))
   for (const [level, count] of named.length > 0 ? named : levels) {
@@ -384,7 +385,7 @@ if (isWanted("legacies")) {
 
 if (isWanted("parts")) {
   for (const spent of [0, 700, 1800, 4000]) {
-    const list = (await playAll(runs(40, { spent }))).flat()
+    const list = (await playAll(runs(24, { spent }))).flat()
     printParts(`Part after part, with ${spent} gold spent`, list)
     console.log(`\nOf all: ${JSON.stringify(summary(list))}`)
   }
@@ -392,7 +393,7 @@ if (isWanted("parts")) {
   for (const spent of [700, 1800]) {
     for (let first = 1; first < BOSSES.length; first += 1) {
       const setting = { spent, part: first }
-      const list = (await playAll(runs(30, setting))).flat()
+      const list = (await playAll(runs(16, setting))).flat()
       printParts(`Straight into part ${first + 1}, with ${spent} spent`, list)
     }
   }
@@ -455,7 +456,7 @@ if (isWanted("bosses")) {
   for (const hands of ["decent", "mashing"]) {
     for (const spent of [0, 700, 2500, 8000]) {
       for (const room of BOSSES) {
-        const jobs = runs(40, { spent }).map((job) => ({
+        const jobs = runs(24, { spent }).map((job) => ({
           ...job,
           kind: "boss",
           hands,

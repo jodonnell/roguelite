@@ -42,7 +42,8 @@ import type { ShotLook } from "@/src/sim/shots"
 import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
-import { harmsOf, kindOf } from "@/src/sim/stepFoes"
+import type { GameEvent } from "@/src/sim/events"
+import { kindOf } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { comeHome, dressUp, visitWorkshop } from "./dress"
 import { HANDS } from "../tester/hands"
@@ -152,13 +153,12 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
 }
 
 /** What has just hurt the hero. */
-const culpritOf = (run: Run, damage: number): string => {
+const culpritOf = (
+  run: Run,
+  { damage, foe: id }: Extract<GameEvent, { type: "heroHurt" }>,
+): string => {
   const box = boxOf(run.hero)
-  const foe = run.rooms[run.at].foes.find(
-    (one) =>
-      kindOf(one.kind).touch === damage &&
-      harmsOf(one).some((harm) => overlaps(box, harm)),
-  )
+  const foe = run.rooms[run.at].foes.find((one) => one.id === id)
   if (foe) return foe.kind
   const still = run.shots.find(
     (shot) => shot.damage === damage && overlaps(box, boxOf(shot)),
@@ -299,7 +299,7 @@ export const playRun = (setting: Setting) => {
         if (event.type !== "heroHurt") continue
         const damage = Math.min(event.damage, health)
         visit.lost += damage
-        const by = culpritOf(run, event.damage)
+        const by = culpritOf(run, event)
         hurts.push({ by, room: visit.room, damage })
       }
       health = run.hero.health
