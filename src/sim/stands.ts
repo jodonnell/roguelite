@@ -12,6 +12,7 @@ import { draw, pick } from "./random"
 import { rooms } from "./rooms"
 import { isSameScreen, type RoomTemplate, screenAt } from "./rooms/template"
 import type { Room, Run } from "./state"
+import { isOnThreshold } from "./threshold"
 import type { WeaponName } from "./weapons"
 
 /** A weapon that stands in the ground, and can be taken. */
@@ -89,14 +90,17 @@ export const isInRoom = ({ screens }: Room, column: number, row: number) =>
 /** All floors on which something can be put down, clear of all these things. */
 export const placesIn = (room: Room, things: readonly Box[] = []): Place[] =>
   room.grid.flatMap((cells, row) =>
-    cells.flatMap((_, column) => {
-      const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
-      return isInside &&
-        isInRoom(room, column, row) &&
-        canStand(room, things, column, row)
-        ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
-        : []
-    }),
+    cells
+      .flatMap((_, column) => {
+        const isInside =
+          column >= FROM_WALL && column < cells.length - FROM_WALL
+        return isInside &&
+          isInRoom(room, column, row) &&
+          canStand(room, things, column, row)
+          ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
+          : []
+      })
+      .filter((place) => !isOnThreshold(room, place)),
   )
 
 const middleOf = (grid: Grid): Place => ({

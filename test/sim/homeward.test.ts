@@ -52,6 +52,7 @@ describe("the ways home of a castle", () => {
         expect(straight).not.toContain(room)
         expect(before).not.toContain(room)
         expect(room).not.toBe(castle.lodger)
+        expect(run.rooms[room].threshold).toBeNull()
       }
       const [{ room }] = ways
       const { exits } = castle.rooms[castle.start]

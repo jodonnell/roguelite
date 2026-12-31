@@ -1,5 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { canOpenDoor } from "@/src/sim/lordDoors"
 import { draw, type Keeper } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { type Plan, readPicture } from "@/src/sim/rooms/template"
@@ -127,7 +128,7 @@ const wanderingHands = (keeper: Keeper): Hands => {
     // What is held back, or pecks on, needs a key that stays down.
     if (isNear && draw(keeper, 40) === 0) holdFor = 10 + draw(keeper, 80)
     const { stand, piece } = atHand(run)
-    const isAtStand = !!(stand ?? piece)
+    const isAtStand = canOpenDoor(run) || !!(stand ?? piece)
     return {
       ...NO_INPUT,
       up: (isAtStand || isNear) && draw(keeper, isAtStand ? 12 : 4) === 0,

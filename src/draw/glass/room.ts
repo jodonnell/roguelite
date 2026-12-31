@@ -534,7 +534,8 @@ export const cutRoom = ({
     front,
     -front.x,
     ways.map((way) => {
-      const { left, right, top, bottom } = way.box
+      const { left, right, bottom } = way.box
+      const top = way.greatHeight ? bottom - way.greatHeight : way.box.top
       const from = toLayer("front", cells, left, top)
       const to = toLayer("front", cells, right, bottom)
       return { left: from.x, right: to.x, top: from.y, bottom: to.y }

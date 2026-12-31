@@ -17,6 +17,12 @@ import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
 import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
 import { stepCraft } from "./craft"
 import { goThroughDoors } from "./doors"
+import {
+  clearThreshold,
+  hangDoors,
+  inputAtDoor,
+  stepLordDoors,
+} from "./lordDoors"
 import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
@@ -65,7 +71,7 @@ import { LAST_PART } from "./parts"
 import { seedRandom } from "./random"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
-import { rooms } from "./rooms"
+import { type RoomName, rooms } from "./rooms"
 import { placeSecrets } from "./secrets/lay"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
@@ -121,6 +127,8 @@ type RunOptions = Readonly<{
   gear?: GearOptions
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
+  /** The halls of lords that the family has been in. */
+  met?: readonly RoomName[]
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
   /** What the heir before this one has left, and what its castle was like. */
@@ -154,6 +162,7 @@ export const startRun = ({
   isBySmallDoor,
   gear,
   gone = MANY_GONE,
+  met = [],
   isNew = false,
   left,
   part = 0,
@@ -208,7 +217,9 @@ export const startRun = ({
       trapsOf(rooms[castle.rooms[room].template]),
     ),
   )
+  const lordDoors = hangDoors(castle, inside, met)
   for (const room of inside) replaceClosed(keeper, room, almanac)
+  for (const door of lordDoors) clearThreshold(inside[door.room], door)
   if (isFirst) for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const isFull = candles.includes("fullHouse")
@@ -254,6 +265,8 @@ export const startRun = ({
     seenBefore: 0,
     past: seen ?? null,
     way: null,
+    lordDoors,
+    met,
     passing: null,
     isNew,
     left,
@@ -344,7 +357,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
     run.ending === "home" ||
     odd.busySteps > 0 ||
     run.hidden.going !== null
-  const wanted = isBusy ? NO_INPUT : input
+  const wanted = isBusy ? NO_INPUT : inputAtDoor(run, input)
   odd.isTold = Object.values(input).some(Boolean)
   const { offer } = run.finds
   const { talk } = run.folk
@@ -422,6 +435,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepHidden(run)
   stepFriend(run)
   goThroughDoors(run)
+  stepLordDoors(run)
   stepWay(run)
   stepSiege(run)
   stepFolk(run)

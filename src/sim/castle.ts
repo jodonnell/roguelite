@@ -14,6 +14,7 @@ import {
   type Side,
   wayOf,
 } from "./rooms/template"
+import { rowsFor } from "./threshold"
 import { showsWayOn, sideHalls } from "./waysOn"
 
 /**
@@ -387,6 +388,14 @@ const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
   )
 }
 
+/** Whether there is room for the great door of a lord at this way out. */
+const isDoorForLord = ({ kind, plan }: Template, door: number): boolean =>
+  kind === "hall" && rowsFor(plan.grid, plan.doors[door]) > 0
+const isForLord = (places: readonly Place[], { from, door }: Gap): boolean =>
+  isDoorForLord(places[from].template, door)
+const hasRoomForLord = (template: Template): boolean =>
+  template.plan.doors.some((_, door) => isDoorForLord(template, door))
+
 /**
  * Adds halls to those from this one on, or tells that there is no place for them. The
  * first of the queue that has a place anywhere goes there. Those that had none stay in
@@ -411,7 +420,21 @@ const addHalls = (
     const toCome = Math.max(0, LEAST_HALLS - places.length)
     const most = Math.max(1, left - toCome) + MOST_OVER
     const fitsOf = (one: Template) => fitsIn([one], places, gaps, most)
-    const next = queue.findIndex((one) => fitsOf(one).length > 0)
+    const isLast = (one: Template) =>
+      left <= countOf(one) && places.length >= LEAST_HALLS
+    // A lord comes after them, so one of them has room for a great door. The only one
+    // left that has is kept until then.
+    const hasPlace = gapsOf(
+      places,
+      places.map((_, room) => room).slice(first + 1),
+    ).some((gap) => isForLord(places, gap))
+    const isOnly = queue.filter(hasRoomForLord).length === 1
+    const next = queue.findIndex(
+      (one) =>
+        (isLast(one)
+          ? hasRoomForLord(one) || hasPlace
+          : !isOnly || !hasRoomForLord(one)) && fitsOf(one).length > 0,
+    )
     if (next < 0) return false
     const [hall] = queue.splice(next, 1)
     addRoom(keeper, places, fitsOf(hall))
@@ -429,7 +452,9 @@ const addLord = (
 ): boolean => {
   const distances = distancesIn(places)
   const farthest = Math.max(LEAST_WAY_TO_BOSS - 1, ...awayOf(places))
-  const gaps = gapsOf(places, halls).filter(({ from, door }) => {
+  const gaps = gapsOf(places, halls).filter((gap) => {
+    if (!isForLord(places, gap)) return false
+    const { from, door } = gap
     const { screen } = places[from].template.plan.doors[door]
     return (distances.get(keyOf(add(places[from], screen))) ?? 0) >= farthest
   })

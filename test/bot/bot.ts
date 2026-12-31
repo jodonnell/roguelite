@@ -32,6 +32,7 @@ import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { createDrumming } from "./drumming"
+import { pressAt } from "./lordDoor"
 import { createGifts, REACHES } from "./gifts"
 import { ledgesNow } from "./ledges"
 import { type Aim, createStraying } from "./straying"
@@ -1152,6 +1153,11 @@ export const createBot = (
       if (reaching) {
         thinkIn = 0
         return reaching
+      }
+      const press = pressAt(run, onwards)
+      if (press) {
+        thinkIn = 0
+        return press
       }
       const beat = drumming.top() ? drum() : null
       if (beat) {

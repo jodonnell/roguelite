@@ -17,6 +17,7 @@ import { createLore, type Lore } from "./hidden/lore"
 import type { NewsPlace } from "./news"
 import { seedRandom } from "./random"
 import { parts } from "./parts"
+import type { RoomName } from "./rooms"
 import type { Recipe } from "./secrets/recipe"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
@@ -59,6 +60,8 @@ export type Legacy = {
   wins: number
   /** The farthest part of the castle that a way was opened into. */
   deepest: number
+  /** The halls of lords that one of them has been in. */
+  met: RoomName[]
   /** The panes of the great window that were found, by the kind of their secret. */
   panes: Panes
   /** The lines of the soup that were found. */
@@ -93,6 +96,7 @@ export const createLegacy = (seed: number): Legacy => ({
   bosses: 0,
   wins: 0,
   deepest: 0,
+  met: [],
   panes: {},
   recipe: [],
   family: [],
@@ -238,6 +242,7 @@ export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   ...legacy,
   panes: run.panes,
   recipe: run.recipe,
+  met: [...new Set([...legacy.met, ...run.met])],
   lore: run.hidden.lore ?? legacy.lore,
   bosses: legacy.bosses + lordsIn(run),
   deepest: Math.max(legacy.deepest, run.way ? run.part + 1 : run.part),
