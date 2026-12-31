@@ -7,7 +7,7 @@ export const magpie: HeroKind = {
     "Dashes through foes and stabs their backs. Never stands still. Frail.",
   knack: "Rob who is near, or throw what you took",
   attack: "Hold to stab, best from behind",
-  dash: "Dash through foes, to mark them",
+  dash: "Dash through, and mark",
   stats: {
     ...PLAIN_STATS,
     health: 56,
