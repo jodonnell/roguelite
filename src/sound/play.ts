@@ -47,6 +47,9 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
     tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
   },
+  charm(synth) {
+    tinkle(synth, 3, 0.05)
+  },
   chip(synth) {
     const pitch = vary(1175, 0.04)
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })

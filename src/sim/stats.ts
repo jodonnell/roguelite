@@ -55,6 +55,13 @@ export type Stats = {
   dashDamage: number
   /** How many flames a plunge that lands leaves on each side. */
   flames: number
+  /**
+   * What is left of the damage of every third swing as it flies on, and for how
+   * many steps it does.
+   */
+  charm: number
+
+  charmSteps: number
 }
 
 /**
@@ -85,4 +92,6 @@ export const PLAIN_STATS = {
   answer: 0,
   dashDamage: 0,
   flames: 0,
+  charm: 0,
+  charmSteps: 0,
 } satisfies Partial<Stats>

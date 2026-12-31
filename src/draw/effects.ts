@@ -40,6 +40,7 @@ const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 const SHOT_COLORS = {
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
+  charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
   flame: ["#ffd45a", "#8ff0d0", "#fff2b8"],

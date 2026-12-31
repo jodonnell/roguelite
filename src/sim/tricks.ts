@@ -12,6 +12,9 @@ import { hitIn } from "./strike"
  */
 
 const HELM_REACH = 250
+const CHARM_SIZE = 90
+const CHARM_FROM = 60
+const CHARM_SPEED = 24
 /** How far from the hero the first flame is, and each next one from the last. */
 const FLAME_FROM = 78
 const FLAME_APART = 74
@@ -79,7 +82,27 @@ const kindle = (run: Run) => {
   }
 }
 
+/** Lets every third swing fly on by itself. */
+const flyOn = (run: Run) => {
+  const { hero, stats } = run
+  const isCutting = hero.move === "swing" && hero.moveSteps === stats.windup
+  if (!isCutting || stats.charm === 0 || hero.swings % 3 !== 0) return
+  launch(run, {
+    look: "charm",
+    isFriendly: true,
+    size: CHARM_SIZE,
+    damage: stats.damage * stats.charm,
+    gravity: 0,
+    x: hero.x + hero.facing * CHARM_FROM,
+    y: hero.y - (hero.height - CHARM_SIZE) / 2,
+    vx: hero.facing * CHARM_SPEED,
+    vy: 0,
+    lasts: stats.charmSteps,
+  })
+}
+
 export const stepTricks = (run: Run) => {
+  flyOn(run)
   kindle(run)
   scratch(run)
   answer(run)

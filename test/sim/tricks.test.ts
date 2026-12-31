@@ -228,3 +228,44 @@ describe("the careless match", () => {
     expect(flamesOf(above)).toEqual([])
   })
 })
+
+describe("the third time that is a charm", () => {
+  /** Which of six swings have flown on. */
+  const echoes = (level: number) => {
+    const run = wearing("thirdCharm", { level })
+    return [1, 2, 3, 4, 5, 6].filter(() => {
+      play(run, { attack: true }, 1)
+      const isOver = (now: Run) => isFree(now) && now.shots.length === 0
+      return typesOf(playUntil(run, isOver)).includes("burst")
+    })
+  }
+
+  it("lets every third swing fly on by itself", () => {
+    expect(echoes(1)).toEqual([3, 6])
+    expect(echoes(0)).toEqual([])
+  })
+
+  it("hits a foe that the sword doesn't reach", () => {
+    const run = wearing("thirdCharm", { level: 3, floor: "#..@.....c.....#" })
+    const [foe] = foesOf(run)
+    const { health } = foe
+    run.hero.swings = 2
+    play(run, { attack: true }, 1)
+    playUntil(run, isFree)
+    expect(foe.health).toBeLessThan(health)
+  })
+
+  it("gets farther at each level", () => {
+    const ages = [1, 2, 3].map((level) => {
+      const run = wearing("thirdCharm", { level, floor: "#.@............#" })
+      run.hero.swings = 2
+      play(run, { attack: true }, 1)
+      playUntil(run, ({ shots }) => shots.length > 0)
+      const [echo] = run.shots
+      playUntil(run, ({ shots }) => shots.length === 0)
+      return echo.age
+    })
+    expect(ages).toEqual(ages.toSorted((a, b) => a - b))
+    expect(new Set(ages).size).toBe(3)
+  })
+})

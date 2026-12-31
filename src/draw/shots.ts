@@ -99,6 +99,20 @@ const kindFlame: Glass = [
   },
 ]
 
+/** A swing with nobody behind it, which flies to the right. */
+const charm: Glass = [
+  {
+    points: [
+      -26, -72, 8, -56, 32, -26, 40, 0, 32, 26, 8, 56, -26, 72, -2, 34, 6, 0,
+      -2, -34,
+    ],
+    colors: ["#bfe8ff", "#ffffff", "#8fd0ff"],
+    light: 1.6,
+    outer: 4,
+    cut: (_, y) => Math.floor((y + 72) / 30) % 3,
+  },
+]
+
 const firefly: Glass = [
   disc(-4, 0, 17, 13, "#d9ff7a", {
     light: 1.8,
@@ -150,6 +164,18 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
         turnAhead(view, shot)
         const wobble = Math.sin(age * 0.6) * 0.1
         view.scale.set(SCALE * (1 + wobble), SCALE * (1 - wobble))
+      },
+    }
+  },
+  charm() {
+    const view = withHalo(charm, FRIENDLY)
+    return {
+      view,
+      draw(shot, age) {
+        const left = shot.lasts ? (shot.lasts - age) / 8 : 1
+        view.alpha = Math.max(0, Math.min(1, left))
+        const wide = Math.min(1, 0.5 + age / 8) * Math.sign(shot.vx)
+        view.scale.set(wide, 0.7 + Math.min(0.3, age / 30))
       },
     }
   },
@@ -243,7 +269,7 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([blot, chip, wave, pool, flame, kindFlame, firefly, wing])
+  preloadGlass([blot, charm, chip, wave, pool, flame, kindFlame, firefly, wing])
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 

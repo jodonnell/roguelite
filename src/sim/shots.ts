@@ -2,7 +2,8 @@ import { type Body, createBody } from "./body"
 import type { Run } from "./state"
 
 /** What a shot is drawn as. */
-export type ShotLook = "blot" | "chip" | "firefly" | "flame" | "puddle" | "wave"
+export type ShotLook =
+  "blot" | "charm" | "chip" | "firefly" | "flame" | "puddle" | "wave"
 
 /** Something thrown. It flies on by itself until it hits something. */
 export type Shot = Body & {
