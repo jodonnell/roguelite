@@ -14,12 +14,13 @@ import { type MoodName, moods } from "@/src/draw/moods"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL, type Cell } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
-import { gridWith, readPicture } from "@/src/sim/rooms/template"
+import { gridWith, type Picture, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
 const moodNames = Object.keys(moods) as MoodName[]
-const planFor = (picture: string, i = 0): RoomPlan => ({
-  grid: gridWith(readPicture(picture), readPicture(picture).doors),
+const planFor = (room: Picture, i = 0): RoomPlan => ({
+  grid: gridWith(readPicture(room), readPicture(room).doors),
+  looks: readPicture(room),
   leaves: [],
   ways: [],
   seed: i * 37 + 5,
@@ -27,14 +28,14 @@ const planFor = (picture: string, i = 0): RoomPlan => ({
   mood: moodNames[i % moodNames.length],
 })
 const all = Object.entries(rooms).map(
-  ([name, { picture }], i) => [name, planFor(picture, i)] as const,
+  ([name, room], i) => [name, planFor(room, i)] as const,
 )
 
 describe("what a room stands on", () => {
   test.each(all)("no platform of %s hangs in the air", (_, plan) => {
     const cells = createCells(plan.grid)
     const isHeld = (column: number, row: number) =>
-      cells.isSolid(column, row) || cells.at(column, row) === "platform"
+      cells.isStone(column, row) || cells.at(column, row) === "platform"
     for (const { from, to, row, anchors } of planFootings(cells, plan.seed)) {
       expect(anchors.length).toBeGreaterThan(0)
       for (const { x, y } of anchors) {
@@ -64,7 +65,7 @@ describe("the glass of a room", () => {
     expect(count).toBeLessThan(MOST_PANES)
   })
 
-  const plan = planFor(rooms.spikeWell.picture)
+  const plan = planFor(rooms.spikeWell)
   const size = { width: STAGE_WIDTH, height: STAGE_HEIGHT }
   const ground = tilesOf("ground", size)
   let frame: RoomFrame

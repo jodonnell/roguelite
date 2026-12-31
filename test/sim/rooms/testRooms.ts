@@ -21,6 +21,7 @@ import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
   type Kind,
+  type Picture,
   type Plan,
   readPicture,
   isSameScreen,
@@ -30,7 +31,7 @@ import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
 
 /** A room with all of its doors open. */
-const openPlan = (picture: string): Plan => {
+const openPlan = (picture: Picture): Plan => {
   const plan = readPicture(picture)
   return { ...plan, grid: gridWith(plan, plan.doors) }
 }
@@ -121,7 +122,9 @@ const attempt = (
 /** Which doors a hero gets to from a place, by the real movement. */
 const createSearch = (plan: Plan, avoidsSpikes = true) => {
   const trips = new Map<string, Trip[]>()
-  const keyOf = ({ x, y }: Spot) => `${Math.round(x / 30)},${Math.round(y)}`
+  // On a slope each place has a height of its own.
+  const keyOf = ({ x, y }: Spot) =>
+    `${Math.round(x / 30)},${y % CELL === 0 ? y : Math.round(y / CELL) + 0.5}`
   const tripsFrom = (spot: Spot) => {
     const key = keyOf(spot)
     const known = trips.get(key)
@@ -187,7 +190,7 @@ const entrances = (name: string, plan: Plan, by: number) =>
 export const testRooms = (isKind: (kind: Kind) => boolean) => {
   const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
   describe.each(templates)("the room %s", (name, template) => {
-    const plan = openPlan(template.picture)
+    const plan = openPlan(template)
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
@@ -303,7 +306,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("is closed all round when its doors are walled up", () => {
-      const { grid } = createRoom(readPicture(template.picture), [], 0)
+      const { grid } = createRoom(readPicture(template), [], 0)
       for (const { column, row } of plan.screens) {
         const isPart = (right: number, down: number) =>
           plan.screens.some((one) =>

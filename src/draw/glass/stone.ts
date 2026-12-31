@@ -3,8 +3,9 @@ import { CELL } from "@/src/sim/grid"
 import type { Cells } from "./cells"
 import { bricks, fan, shards, strips } from "./cuts"
 import { scatter } from "./noise"
+import { cutSlants, stoneOf } from "./slants"
 import { cornerVault, windowShape } from "./ribs"
-import { box, ellipse, limb, type Spans } from "./shapes"
+import { box, ellipse, limb } from "./shapes"
 import type { Cutter, Sheet } from "./sheet"
 
 /*
@@ -34,10 +35,12 @@ type StoneOptions = Readonly<{
   cells: Cells
   mood: Mood
   seed: number
+  /** Slopes are stairs here, and not ramps. */
+  hasStairs: boolean
 }>
 
-const cutMass = ({ sheet, cells, mood }: StoneOptions) => {
-  const { isSolid, rows, height } = cells
+const cutMass = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
+  const { isSolid } = cells
   /** How many cells it is to the open: deep stone is nearly black. */
   const depthAt = (x: number, y: number) => {
     const column = Math.floor(x / CELL)
@@ -51,16 +54,7 @@ const cutMass = ({ sheet, cells, mood }: StoneOptions) => {
     }
     return 4
   }
-  const runs: number[][] = Array.from({ length: rows }, () => [])
-  for (const { from, to, row } of cells.stretches(isSolid)) {
-    runs[row].push(from * CELL, to * CELL)
-  }
-  const spans: Spans = {
-    top: 0,
-    bottom: height,
-    at: (y) => runs[Math.floor(y / CELL)] ?? [],
-  }
-  sheet.lay(spans, {
+  sheet.lay(stoneOf(cells, hasStairs), {
     colors: mood.stone,
     light: (x, y) => [0, 0.5, 0.36, 0.27, 0.22][depthAt(x, y)],
     unlit: 0.72,
@@ -270,7 +264,7 @@ const cutSide = (
 
 const cutEdges = (options: StoneOptions) => {
   const { sheet, cells, mood, seed } = options
-  const { isSolid, rows, columns } = cells
+  const { isSolid, isStone, rows, columns } = cells
   const glass = { colors: mood.rim, light: 0.46, unlit: 0.74 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   for (const side of [-1, 1] as const) {
@@ -279,7 +273,7 @@ const cutEdges = (options: StoneOptions) => {
         row < rows &&
         row >= 0 &&
         isSolid(column, row) &&
-        !isSolid(column + side, row)
+        !isStone(column + side, row)
       for (let row = 0; row < rows; row += 1) {
         if (!isEdge(row) || isEdge(row - 1)) continue
         let to = row
@@ -291,7 +285,7 @@ const cutEdges = (options: StoneOptions) => {
   }
   const undersides = cells.stretches(
     (column, row) =>
-      row < rows - 1 && isSolid(column, row) && !isSolid(column, row + 1),
+      row < rows - 1 && isSolid(column, row) && !isStone(column, row + 1),
   )
   for (const { from, to, row } of undersides) {
     UNDERSIDES[mood.edge](edge, from * CELL, to * CELL, (row + 1) * CELL)
@@ -487,13 +481,13 @@ const cutNiches = ({ sheet, cells, mood, seed }: StoneOptions) => {
 
 /** Cracks run from the open into the stone, and get thinner. */
 const cutCracks = ({ sheet, cells, seed }: StoneOptions) => {
-  const { isSolid } = cells
+  const { isSolid, isStone } = cells
   const tops = cells.stretches(
     (column, row) =>
       row > 0 &&
       isSolid(column, row) &&
       isSolid(column, row + 1) &&
-      !isSolid(column, row - 1),
+      !isStone(column, row - 1),
   )
   for (const { from, to, row } of tops) {
     for (let column = from + 1; column < to - 1; column += 1) {
@@ -522,18 +516,18 @@ const cutCracks = ({ sheet, cells, seed }: StoneOptions) => {
   }
 }
 
-const cutLips = ({ sheet, cells, mood }: StoneOptions) => {
-  const { isSolid, at } = cells
+const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
+  const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
       row > 0 &&
       at(column, row) === "solid" &&
-      !isSolid(column, row - 1) &&
+      !isStone(column, row - 1) &&
       at(column, row - 1) !== "spikes",
   )
   for (const { from, to, row } of tops) {
-    const isOpenLeft = !isSolid(from - 1, row)
-    const isOpenRight = !isSolid(to, row)
+    const isOpenLeft = !isStone(from - 1, row) && !isStone(from - 1, row - 1)
+    const isOpenRight = !isStone(to, row) && !isStone(to, row - 1)
     const left = from * CELL - (isOpenLeft ? OVERHANG : 0)
     const right = to * CELL + (isOpenRight ? OVERHANG : 0)
     const y = row * CELL + LIP_TOP
@@ -567,6 +561,14 @@ const cutLips = ({ sheet, cells, mood }: StoneOptions) => {
       inner: 2.4,
     })
   }
+  const rim = { colors: mood.rim, light: 0.46, unlit: 0.74, lead: 4 }
+  cutSlants(sheet, cells, {
+    lip: LIP,
+    rim: { ...rim, inner: 2.4 },
+    lipTop: LIP_TOP,
+    lipHeight: 15,
+    hasStairs,
+  })
 }
 
 /** Everything that a room is built of, from its bricks to its gold. */

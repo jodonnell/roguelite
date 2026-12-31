@@ -1,11 +1,17 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
-import type { Grid } from "@/src/sim/grid"
-import { gridWith, readPicture } from "@/src/sim/rooms/template"
+import type { Cell, Grid } from "@/src/sim/grid"
+import {
+  gridWith,
+  type Picture,
+  type Plan,
+  readPicture,
+} from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { findLeaves } from "@/src/sim/leaves"
 import { type MoodName, moods } from "@/src/draw/moods"
+import { isSlant } from "./cells"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
@@ -29,12 +35,19 @@ const isBossRoom = (run: Run, room: number) => {
 }
 
 const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
+const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
 const lasting = (grid: Grid): Grid =>
-  grid.map((cells) =>
-    cells.map((cell) => (PAINTED.includes(cell) ? cell : "empty")),
-  )
+  grid.map((cells) => cells.map((cell) => (isPainted(cell) ? cell : "empty")))
+
+/** Pictures are read once, as this is asked in every step. */
+const plans = new Map<Picture, Plan>()
+const planned = (room: Picture): Plan => {
+  const plan = plans.get(room) ?? readPicture(room)
+  plans.set(room, plan)
+  return plan
+}
 
 /** How many doors each room is away from one of them. */
 export const doorsFrom = ({ castle }: Run, from: number) => {
@@ -108,10 +121,10 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     )
   const isLast = room === run.castle.boss
   // The doors of the last room are shut as soon as the hero is in it.
-  const { picture } = rooms[run.castle.rooms[room].template]
   const isShut = isBossRoom(run, room)
   const willShut = room !== run.at && isShut
-  const plan = readPicture(picture)
+  const plan = planned(rooms[run.castle.rooms[room].template])
+  const { ledges, greats, slopes } = plan
   return {
     grid: lasting(willShut ? gridWith(plan, []) : run.rooms[room].grid),
     leaves: findLeaves(plan.grid).map(({ column, row, length }) => ({
@@ -125,6 +138,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
       to: moodOf(run, seed, run.castle.rooms[room].exits[i].to),
       isShut,
     })),
+    looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),
     seed: seed + room * 17,
     window: isLast ? BOSS_WINDOW : names[room % names.length],

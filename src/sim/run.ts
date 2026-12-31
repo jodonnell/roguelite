@@ -32,9 +32,7 @@ type RunOptions = Readonly<{
 export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
-  const plans = castle.rooms.map(({ template }) =>
-    readPicture(rooms[template].picture),
-  )
+  const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
   const built = plans.map((plan, room) =>

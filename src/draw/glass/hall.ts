@@ -421,7 +421,7 @@ const ARCH_COLUMNS = 9
 
 export const cutHall = (options: HallOptions) => {
   const { cut, mood, seed, cells, place, isTaken } = options
-  const { at, isSolid, columns } = cells
+  const { at, isSolid, isStone, columns } = cells
   const openAbove = (column: number, row: number) => {
     let top = row - 1
     while (top >= 0 && at(column, top) === "empty") top -= 1
@@ -429,7 +429,7 @@ export const cutHall = (options: HallOptions) => {
   }
   const stoneAbove = (column: number, row: number) => {
     let top = row - 1
-    while (top >= 0 && !isSolid(column, top)) top -= 1
+    while (top >= 0 && !isStone(column, top)) top -= 1
     return row - 1 - top
   }
   const floors = cells.stretches(

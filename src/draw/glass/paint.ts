@@ -1,7 +1,7 @@
 import { moods, type MoodName } from "@/src/draw/moods"
 import { FAR } from "@/src/draw/moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import {
   layerArea,
   LAYER_NAMES,
@@ -195,8 +195,9 @@ export const paintFrame = (plan: RoomPlan): RoomFrame => {
     const x = (block % airColumns) * BLOCK
     const y = Math.floor(block / airColumns) * BLOCK
     const cell = plan.grid[Math.floor(y / CELL)][Math.floor(x / CELL)]
+    const isStone = isStoneAt(plan.grid, x + BLOCK / 2, y + BLOCK / 2)
     const isBoard = cell === "platform" && y % CELL < BLOCK * 2
-    clear[block] = cell === "solid" ? STONE : isBoard ? PLATFORM : CLEAR_AIR
+    clear[block] = isStone ? STONE : isBoard ? PLATFORM : CLEAR_AIR
   }
   // Light goes from pane to pane as they are seen in the room.
   const list = LAYER_NAMES.flatMap((name) =>

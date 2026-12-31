@@ -107,7 +107,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
-        hud.draw(game, seconds)
+        hud.draw(game, seconds, {
+          x: camera.x - STAGE_WIDTH / 2 / camera.scale,
+          y: camera.y - STAGE_HEIGHT / 2 / camera.scale,
+          scale: camera.scale,
+        })
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }

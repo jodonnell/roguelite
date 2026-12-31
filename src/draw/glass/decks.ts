@@ -1,7 +1,9 @@
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
+import type { Cells } from "./cells"
 import { bricks, fan, strips } from "./cuts"
 import { type Footing, HOLD_INSET } from "./footing"
+import { ledges } from "./ledges"
 import { scatter } from "./noise"
 import { post, rib } from "./ribs"
 import { box, ellipse, limb } from "./shapes"
@@ -22,6 +24,11 @@ type DeckOptions = Readonly<{
   mood: Mood
   seed: number
   footing: Footing
+  cells: Cells
+  /** What the room calls it, if it has a word for it: see `ledges`. */
+  word: string | undefined
+  /** A great thing behind it holds it, and is to be seen. */
+  isOnGreat: boolean
 }>
 type Place = Readonly<{
   left: number
@@ -395,12 +402,25 @@ const HOLDS: Record<
 
 /** Cuts a platform and all that holds it, but ropes that swing. */
 export const cutDeck = (options: DeckOptions) => {
-  const { cut, footing, seed } = options
+  const { cut, footing, seed, cells, mood, word, isOnGreat } = options
   const { from, to, row, hold, key } = footing
   const left = from * CELL
   const right = to * CELL
   const y = row * CELL
-  HOLDS[hold](options, { left, right, y, chance: scatter(key, seed + 77) })
+  const place = { left, right, y, chance: scatter(key, seed + 77) }
+  if (isOnGreat) cutSpan(options, place)
+  else HOLDS[hold](options, place)
+  if (word) {
+    ledges[word]?.({
+      cut,
+      hues: mood,
+      seed: seed + key,
+      x: left,
+      y,
+      width: right - left,
+      isHeld: [cells.isSolid(from - 1, row), cells.isSolid(to, row)],
+    })
+  }
   const over = hold === "span" ? 0 : OVERHANG
   cut(box(left - over, y + LIP_TOP, right - left + over * 2, 14), {
     ...LIP,

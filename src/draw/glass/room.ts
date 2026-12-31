@@ -1,12 +1,14 @@
 import { moods, type MoodName } from "@/src/draw/moods"
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL, type Grid } from "@/src/sim/grid"
-import { type Cells, createCells } from "./cells"
+import type { Plan } from "@/src/sim/rooms/template"
+import { type Cells, createCells, isSlant } from "./cells"
 import { shards } from "./cuts"
 import { cutDeck } from "./decks"
 import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
+import { greats } from "./greats"
 import { cutHall } from "./hall"
 import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
@@ -44,6 +46,8 @@ export type RoomPlan = Readonly<{
   grid: Grid
   leaves: readonly LeafPlace[]
   ways: readonly Way[]
+  /** What is to be seen in it as more than a platform or a ramp. */
+  looks?: Pick<Plan, "ledges" | "greats" | "slopes">
   seed: number
   window: WindowName
   mood: MoodName
@@ -71,7 +75,7 @@ const openingsIn = (cells: Cells, column: number) => {
   const lowest = cells.rows - 3
   let ceiling = 1
   for (let row = 1; row <= lowest + 1; row += 1) {
-    if (row <= lowest && !cells.isSolid(column, row)) continue
+    if (row <= lowest && !cells.isStone(column, row)) continue
     if (row > ceiling) found.push({ ceiling, floor: row - 1 })
     ceiling = row + 1
   }
@@ -82,7 +86,12 @@ const openingsIn = (cells: Cells, column: number) => {
  * The biggest place for a window with the least in front of it. Where the stone
  * leaves too little room, it is as high as the room, and goes on behind it.
  */
-const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
+const findWindowPlace = (
+  cells: Cells,
+  picture: Picture,
+  seed: number,
+  isHidden: (column: number, row: number) => boolean,
+) => {
   let best = { x: 0, y: 0, scale: 0, worth: -Infinity }
   const tryPlace = (
     middle: number,
@@ -100,7 +109,8 @@ const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
       for (let at = Math.ceil(middle - half); at < middle + half; at += 1) {
         const cell = cells.at(at, row)
         all += 1
-        if (cell === "solid") covered += 1.9
+        if (cell === "solid" || isSlant(cell) || isHidden(at, row))
+          covered += 1.9
         else if (cell !== "empty") covered += 0.55
       }
     }
@@ -253,7 +263,7 @@ const placeLamps = (
   for (let column = 2; column < cells.columns - 2; column += 1) {
     if (isTaken((column + 0.5) * CELL)) continue
     let top = 0
-    while (top < cells.rows && cells.isSolid(column, top)) top += 1
+    while (top < cells.rows && cells.isStone(column, top)) top += 1
     const isOpen = [-1, 0, 1].every((aside) =>
       [0, 1, 2, 3].every(
         (down) => cells.at(column + aside, top + down) === "empty",
@@ -267,8 +277,9 @@ const placeLamps = (
     const x = (column + 0.5) * CELL
     if (lamps.length === LAMPS) break
     if (lamps.some((lamp) => Math.abs(lamp.x - x) < 420)) continue
+    const from = cells.edgeAt(x, top - 1, false)
     const y = top * CELL + 104 + scatter(column, seed + 1) * 40
-    lamps.push({ x, y, top: top * CELL })
+    lamps.push({ x, y, top: from })
   }
   return lamps
 }
@@ -294,7 +305,8 @@ const cutThreads = (
       const at = Math.floor(x / CELL)
       let above = row - 1
       while (above >= 0 && cells.at(at, above) === "empty") above -= 1
-      const top = (above + 1) * CELL - (cells.isSolid(at, above) ? 6 : 26)
+      const isTied = !cells.isStone(at, above)
+      const top = cells.edgeAt(x, above, false) - (isTied ? 26 : 6)
       sheet.cut(limb([x, top, x, y + 4], [1.8]), {
         colors: mood.rim,
         light: 0.5,
@@ -319,6 +331,7 @@ export const cutRoom = ({
   seed,
   window: name,
   mood: moodName,
+  looks,
 }: RoomPlan): RoomGlass => {
   const cells = createCells(grid)
   const mood: Mood = moods[moodName]
@@ -333,7 +346,15 @@ export const cutRoom = ({
     front: sheetOf("front"),
   }
   const picture: Picture = windows[name]
-  const place = findWindowPlace(cells, picture, seed)
+  const great = (looks?.greats ?? []).filter(({ word }) => greats[word])
+  const isAtGreat = (px: number, py: number) =>
+    great.some(
+      ({ box: { left, right, top, bottom } }) =>
+        px > left && px < right && py > top && py < bottom,
+    )
+  const place = findWindowPlace(cells, picture, seed, (column, row) =>
+    isAtGreat((column + 0.5) * CELL, (row + 0.5) * CELL),
+  )
   const half = {
     x: (picture.width * place.scale) / 2,
     y: (picture.height * place.scale) / 2,
@@ -387,7 +408,7 @@ export const cutRoom = ({
     seed,
     cells,
     place: (px, py) => toLayer("hall", cells, px, py),
-    isTaken: isAtWindow,
+    isTaken: (px, py) => isAtWindow(px, py) || isAtGreat(px, py),
   })
 
   // The ground
@@ -401,13 +422,39 @@ export const cutRoom = ({
       Math.abs(at - middle.x) < half.x + 50 ||
       chains.some((chain) => Math.abs(at - chain.x) < 50),
   )
+  for (const { word, box: at } of great) {
+    greats[word]({
+      cut: ground.cutterAt({ x: at.left, y: at.top, scale: 1 }),
+      hues: mood,
+      seed,
+      width: at.right - at.left,
+      height: at.bottom - at.top,
+    })
+  }
   cutSpikes(ground, cells)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
-    cutDeck({ cut: ground.cut, mood, seed, footing })
+    const { from, to, row } = footing
+    const word = looks?.ledges.find(
+      (one) => one.row === row && one.column >= from && one.column < to,
+    )?.word
+    const isOnGreat = great.some(
+      ({ box: { left, right, top, bottom } }) =>
+        from * CELL > left &&
+        to * CELL < right &&
+        row * CELL > top + (bottom - top) / 4,
+    )
+    const own = { cells, mood, seed, footing, word, isOnGreat }
+    cutDeck({ cut: ground.cut, ...own })
   }
   cutThreads(ground, cells, mood, leaves)
-  cutStone({ sheet: ground, cells, mood, seed })
+  cutStone({
+    sheet: ground,
+    cells,
+    mood,
+    seed,
+    hasStairs: looks?.slopes === "stairs",
+  })
   cutWays(ground.cut, mood, ways)
 
   const front = layerArea("front", cells)

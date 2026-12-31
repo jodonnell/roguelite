@@ -32,9 +32,9 @@ const MOST_ARM = 4
 export const HOLD_INSET = 26
 
 export const planFootings = (cells: Cells, seed: number): Footing[] => {
-  const { at, isSolid, stretches, rows } = cells
+  const { at, isSolid, isStone, edgeAt, stretches, rows } = cells
   const isFooting = (column: number, row: number) =>
-    isSolid(column, row) || at(column, row) === "platform"
+    isStone(column, row) || at(column, row) === "platform"
   /** The first row below that something can stand on, unless it would hurt. */
   const floorBelow = (column: number, row: number) => {
     let below = row + 1
@@ -73,14 +73,15 @@ export const planFootings = (cells: Cells, seed: number): Footing[] => {
       })
       const below = places.flatMap((x) => {
         const floor = floorBelow(Math.floor(x / CELL), row)
-        return floor === null ? [] : [{ x, y: floor * CELL }]
+        return floor === null ? [] : [{ x, y: edgeAt(x, floor, true) }]
       })
       const above = [places[0], places[count - 1]].flatMap((x) => {
         const ceiling = ceilingAbove(Math.floor(x / CELL), row)
         if (ceiling === null) return []
         // Ropes are tied to the underside of a platform, and not to its top.
-        const under = isSolid(Math.floor(x / CELL), ceiling) ? CELL : 34
-        return [{ x, y: ceiling * CELL + under }]
+        const isTied = !isStone(Math.floor(x / CELL), ceiling)
+        const y = isTied ? ceiling * CELL + 34 : edgeAt(x, ceiling, false)
+        return [{ x, y }]
       })
       const canStand = below.length === count
       const isEven = canStand && below.every((one) => one.y === below[0].y)

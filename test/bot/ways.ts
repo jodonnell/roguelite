@@ -112,19 +112,23 @@ const riseAt = ({ grid }: Plan, x: number, y: number) => {
   return Math.max(0, Math.min(JUMP_RISE, y - height - (row + 1) * CELL))
 }
 
+/** On a slope each place has a height of its own, so it is counted in cells. */
+const levelOf = (y: number) =>
+  y % CELL === 0 ? y / CELL : Math.round(y / CELL) + 0.5
+
 const findWays = (plan: Plan): Ways => {
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
   const levels = new Map<number, number[]>()
   const exits = plan.doors.map(() => new Map<number, number>())
   const numberOf = (x: number, y: number) => {
-    const key = `${Math.round(x / APART)},${Math.round(y)}`
+    const key = `${Math.round(x / APART)},${levelOf(y)}`
     const known = numbers.get(key)
     if (known !== undefined) return known
     numbers.set(key, spots.length)
-    const level = levels.get(Math.round(y))
+    const level = levels.get(levelOf(y))
     if (level) level.push(spots.length)
-    else levels.set(Math.round(y), [spots.length])
+    else levels.set(levelOf(y), [spots.length])
     return spots.push({ x, y, rise: riseAt(plan, x, y), back: [] }) - 1
   }
   for (const door of plan.doors) {
@@ -176,7 +180,8 @@ const findWays = (plan: Plan): Ways => {
     },
     from(steps, x, y) {
       let best = FAR_AWAY
-      for (const spot of levels.get(Math.round(y)) ?? []) {
+      const near = new Set([levelOf(y), Math.round(y / CELL)])
+      for (const spot of [...near].flatMap((at) => levels.get(at) ?? [])) {
         const aside = Math.abs(spots[spot].x - x)
         if (aside > 3 * CELL) continue
         best = Math.min(best, steps[spot] + aside / SLOW.speed)
@@ -189,7 +194,7 @@ const findWays = (plan: Plan): Ways => {
 const known = new Map<RoomName, Ways>()
 
 export const waysThrough = (room: RoomName): Ways => {
-  const plan = readPicture(rooms[room].picture)
+  const plan = readPicture(rooms[room])
   const open = { ...plan, grid: gridWith(plan, plan.doors) }
   const ways = known.get(room) ?? findWays(open)
   known.set(room, ways)

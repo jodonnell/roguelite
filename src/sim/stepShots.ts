@@ -1,6 +1,6 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
-import { CELL, cellAt } from "./grid"
+import { isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
 import type { Run } from "./state"
@@ -29,11 +29,8 @@ export const cutShots = (run: Run, box: Box) => {
   }
 }
 
-const isInWall = (run: Run, { x, y, height }: Shot) => {
-  const { grid } = run.rooms[run.at]
-  const row = Math.floor((y - height / 2) / CELL)
-  return cellAt(grid, Math.floor(x / CELL), row) === "solid"
-}
+const isInWall = ({ rooms, at }: Run, { x, y, height }: Shot) =>
+  isStoneAt(rooms[at].grid, x, y - height / 2)
 
 /** Turns a shot a little towards the nearest foe that isn't behind it. */
 const seekFoe = (run: Run, shot: Shot) => {

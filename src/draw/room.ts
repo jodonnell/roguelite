@@ -13,6 +13,7 @@ import { createCastleView } from "./castle"
 import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
+import { isSlant, lineIn } from "./glass/cells"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import { sourceOf } from "./glass/filter"
 import { createHush } from "./glass/hush"
@@ -109,9 +110,19 @@ const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
     cells.forEach((cell, column) => {
       const x = column * CELL
       const y = row * CELL
-      if (cell === "solid") {
+      const line = lineIn(cell)
+      if (line) {
+        const { left, right, isRoof } = line
+        const end = isRoof ? y : y + CELL
+        g.poly([x, y + left, x + CELL, y + right, x + CELL, end, x, end])
+        g.fill(mood.stone[0])
+        if (isRoof) return
+        g.moveTo(x, y + left + 9).lineTo(x + CELL, y + right + 9)
+        g.stroke({ color: "#c99a35", width: 15 })
+      } else if (cell === "solid") {
         g.rect(x, y, CELL + 0.5, CELL + 0.5).fill(mood.stone[0])
-        const isTop = row > 0 && grid[row - 1][column] !== "solid"
+        const above = grid[row - 1]?.[column]
+        const isTop = above && above !== "solid" && !isSlant(above)
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
         g.rect(x, y + 2, CELL + 0.5, 14).fill("#c99a35")
