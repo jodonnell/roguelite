@@ -7,8 +7,9 @@ import type { BlowKind, Knack } from "./knack"
 import { guardOf, isAtTip, isTooClose, SCRATCH } from "./yarn/fencing"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
-import { stepNeedle, throwNeedle } from "./yarn/needle"
+import { isForNext, stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
+import { stepStitch } from "./yarn/stitch"
 import { hangOn, stepSwing } from "./yarn/swing"
 import { daze, stepPull, STUN_BRAKING, tug } from "./yarn/tug"
 import {
@@ -32,17 +33,25 @@ const HEM_STUN = 22
 /** The weapon itself sews, whichever it is and however it gets there. */
 const SEWS: ReadonlySet<BlowKind> = new Set(["swing", "plunge", "throw"])
 
+/** Whether the button would throw a needle now, and not pull at the thread. */
+export const willThrow = (run: Run, yarn: Yarn): boolean => {
+  const { held, isGrounded } = run.hero
+  // Up or down always throws, so that a foe can be sewn to a wall.
+  const isAimed = held.up || (held.down && !isGrounded)
+  return (
+    yarn.balls > 0 &&
+    (isAimed || yarn.knots.length === 0 || isForNext(run, yarn))
+  )
+}
+
 /** What the button does: she throws, tugs, or calls her yarn home. */
 const useYarn = (run: Run, yarn: Yarn) => {
   const { hero } = run
   if (hero.spellWait === 0 || yarn.needle || yarn.pull) return
   if (hero.move !== "free" && hero.move !== "swing") return
   hero.spellWait = 0
-  // Up or down always throws, so that a foe can be sewn to a wall.
-  const isAimed = hero.held.up || (hero.held.down && !hero.isGrounded)
-  if (yarn.balls > 0 && (isAimed || yarn.knots.length === 0)) {
-    throwNeedle(run, yarn)
-  } else if (yarn.knots.length > 0) tug(run, yarn)
+  if (willThrow(run, yarn)) throwNeedle(run, yarn)
+  else if (yarn.knots.length > 0) tug(run, yarn)
   else callHome(run, yarn)
 }
 
@@ -105,6 +114,8 @@ export const grandmother: Knack<GrandmotherKnack> = {
     stepNeedle(run, yarn)
     hangOn(run, yarn)
     stepSwing(run, yarn)
+    yarn.laid = []
+    stepStitch(run, yarn)
     stepPull(run, yarn)
     stepLoose(run, yarn)
   },

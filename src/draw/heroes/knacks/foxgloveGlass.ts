@@ -46,6 +46,35 @@ export const leaves: Glass = [
   },
 ]
 
+/** A boot for a flower. It stands on 0, 0 and points right, like the other one. */
+export const boot: Glass = [
+  {
+    points: [
+      -12, -40, 10, -40, 11, -20, 22, -14, 28, -4, 26, 2, -13, 2, -14, -16,
+    ],
+    colors: ["#c8823a"],
+    light: 1.15,
+    outer: 4.5,
+    painted: {
+      deep: "#5a2450",
+      high: "#ffdf9a",
+      round: 12,
+      strokes: [
+        line([2, -30, 10, -28], 2.4, { paint: "#fff0c8" }),
+        line([3, -22, 12, -19], 2.4, { paint: "#fff0c8" }),
+        line([-13, -3, 27, -3], 3, { strength: 0.8 }),
+      ],
+    },
+  },
+  {
+    // A turned-down top, as green as a leaf.
+    points: [-16, -44, 14, -44, 13, -33, -15, -33],
+    colors: [LEAF[0]],
+    outer: 3.5,
+    painted: GREEN,
+  },
+]
+
 /** How long the stalk is painted, up to where the head sits on it. */
 export const STALK = 78
 export const stalk: Glass = [

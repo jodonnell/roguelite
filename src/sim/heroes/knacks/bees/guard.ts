@@ -1,5 +1,5 @@
 import { boxOf, middleOf, overlaps } from "@/src/sim/body"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Run } from "@/src/sim/state"
 import { startMove } from "@/src/sim/hero"
@@ -46,6 +46,17 @@ export const guard = (state: BeekeeperKnack, run: Run, harm: Harm): boolean => {
   return true
 }
 
+/** The shelf that it comes down on in this step, if there is one. */
+const shelfUnder = (run: Run, bee: Bee): number | null => {
+  const { grid } = run.rooms[run.at]
+  const row = Math.ceil(bee.y / CELL)
+  const isPast = bee.vy > 0 && bee.y + bee.vy >= row * CELL
+  if (!isPast || !isThin(cellAt(grid, Math.floor(bee.x / CELL), row))) {
+    return null
+  }
+  return row * CELL
+}
+
 export const lie = (run: Run, bee: Bee) => {
   const { grid } = run.rooms[run.at]
   const isStone = (x: number, y: number) => isStoneAt(grid, x, y)
@@ -60,7 +71,12 @@ export const lie = (run: Run, bee: Bee) => {
     bee.vy += GRAVITY
     if (isStone(bee.x + bee.vx, bee.y - bee.height)) bee.vx *= -0.4
     bee.x += bee.vx
-    bee.y += Math.min(bee.vy, CELL / 3)
+    const shelf = shelfUnder(run, bee)
+    bee.y = shelf ?? bee.y + Math.min(bee.vy, CELL / 3)
+    if (shelf !== null) {
+      bee.vx = 0
+      bee.vy = 0
+    }
   }
   const isFound =
     bee.taskSteps > TUMBLE_STEPS && overlaps(boxOf(bee), boxOf(run.hero))

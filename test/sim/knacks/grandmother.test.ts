@@ -289,6 +289,41 @@ describe("a foe alone on the thread", () => {
   })
 })
 
+describe("a foe on the thread that stands at her tip already", () => {
+  const atTip = (floor: string) => {
+    const run = start(floor)
+    const [near] = foesOf(run)
+    near.x = run.hero.x + heroes.grandmother.stats.reach * 0.8 + near.width / 2
+    lunge(run)
+    expect(yarnOf(run).knots.map(({ foe }) => foe)).toEqual([near.id])
+    return run
+  }
+
+  it("needs no tug, so her needle goes on to the next", () => {
+    const run = atTip("#..@..c.....c....#")
+    const [near, far] = foesOf(run)
+    expect(whatOf(useYarn(run))).toContain("throw")
+    expect(yarnOf(run).knots.map(({ foe }) => foe)).toEqual([near.id, far.id])
+    expect(whatOf(useYarn(run))).toContain("meet")
+  })
+
+  it("is tugged if there is nobody else", () => {
+    const run = atTip("#..@..c..........#")
+    expect(whatOf(useYarn(run))).toContain("tug")
+  })
+
+  it("is tugged if stone is before the next", () => {
+    const run = atTip("#..@..c..#..c....#")
+    expect(whatOf(useYarn(run))).toContain("tug")
+  })
+
+  it("is tugged if she has no yarn left", () => {
+    const run = atTip("#..@..c.....c....#")
+    yarnOf(run).balls = 0
+    expect(whatOf(useYarn(run))).toContain("tug")
+  })
+})
+
 describe("yarn", () => {
   const withLoose = (floor: string) => {
     const run = start(floor)

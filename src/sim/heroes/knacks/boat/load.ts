@@ -56,10 +56,16 @@ const SIZES: Readonly<
   helmet: { width: 50, height: 46 },
 }
 
+/** For so long it is seen to snap at somebody. */
+export const SNAP_STEPS = 12
+
 /** Something on the boat: a foe, by its number, or a thing with a body of its own. */
-export type Load =
-  | { look: "foe"; foe: number; steps: number }
-  | { look: MoatName; body: Body; steps: number }
+export type Load = {
+  /** For how long it has been up there. */
+  steps: number
+  /** It snaps this way just now, with a bosun's whistle. */
+  snap?: { left: number; x: number; y: number }
+} & ({ look: "foe"; foe: number } | { look: MoatName; body: Body })
 
 /** The same, once it flies through the room. */
 export type Toss = Load & {
@@ -69,6 +75,10 @@ export type Toss = Load & {
   hops: number
   /** What it has hit on its way, by number. */
   struck: number[]
+  /** For how long it had been on the boat. */
+  aboard: number
+  /** It is on its way back since so many steps, from there. */
+  home?: { steps: number; x: number; y: number }
 }
 
 /** What there is of it in the room, or nothing if that foe has fallen. */

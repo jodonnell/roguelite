@@ -33,7 +33,13 @@ describe.each(Object.keys(spells) as SpellName[])("%s", (spell) => {
       if (spell === "springCabbage" && thing) foeOf(run).x = thing.x
       // Whoever was hit wakes up, and would strike back.
       Object.assign(foeOf(run), { mood: "rest", moodSteps: -100_000 })
-      play(run, {}, 1)
+      // Its own shadow waits until it attacks.
+      if (spell === "afraidOfItsShadow" && i < 8) foeOf(run).mood = "strike"
+      // A stool falls on whoever is under it, and that one harms nobody.
+      const isOnStool = spell === "flightOfStools"
+      if (isOnStool)
+        Object.assign(foeOf(run), { x: run.hero.x, dazedSteps: 90 })
+      play(run, { jump: isOnStool && i === 25 }, 1)
       hasDone ||=
         lostBy(run) > before ||
         run.hero.health > health ||
