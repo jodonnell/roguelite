@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Sounds: the pages</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; color: #e8dcc0; background: #1d1a24; font: 16px Georgia, serif }
+  audio { width: 100%; margin: 0 0 1rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit }
+  button.on { color: #1d1a24; background: #e0b85a }
+</style>
+<h1>the pages</h1>
+<audio controls src="the-pages.mp3"></audio>
+<div>
+<button data-from="0.22" data-to="1.95">deed</button>
+<button data-from="1.98" data-to="5.64">ending 1</button>
+<button data-from="5.67" data-to="9.63">ending 2</button>
+<button data-from="9.66" data-to="13.99">ending 3</button>
+<button data-from="14.02" data-to="16.26">begun</button>
+<button data-from="16.29" data-to="17.28">turnedPage</button>
+<button data-from="17.31" data-to="18.44">tooDear</button>
+<button data-from="18.47" data-to="20.66">setOut</button>
+<button data-from="20.69" data-to="22.84">dayBroke</button>
+<button data-from="22.87" data-to="24.74">chronicleOpened</button>
+<button data-from="24.77" data-to="26.13">wardrobeOpened</button>
+<button data-from="26.16" data-to="28.15">waitsForKey</button>
+<button data-from="28.18" data-to="29.26">keySet</button>
+<button data-from="29.29" data-to="30.21">keyRefused</button>
+<button data-from="30.24" data-to="31.41">keysReset</button>
+<button data-from="31.44" data-to="34.50">won</button>
+<button data-from="34.53" data-to="36.63">toll</button>
+<button data-from="36.66" data-to="37.69">chose</button>
+<button data-from="37.72" data-to="39.08">heir</button>
+<button data-from="39.11" data-to="41.42">bought</button>
+<button data-from="41.45" data-to="44.42">bought the last</button>
+<button data-from="44.45" data-to="46.52">light left</button>
+<button data-from="46.55" data-to="48.82">light came</button>
+<button data-from="48.85" data-to="50.84">sweep comes</button>
+<button data-from="50.87" data-to="52.18">sweep pats</button>
+<button data-from="52.21" data-to="53.50">sweep scoops</button>
+<button data-from="53.53" data-to="55.52">sweep flings</button>
+<button data-from="55.55" data-to="60.52">sweep leaves</button>
+</div>
+<script>
+  const sound = document.querySelector("audio")
+  const all = [...document.querySelectorAll("button")]
+  let until = Infinity
+  for (const one of all) {
+    one.onclick = () => {
+      sound.currentTime = Number(one.dataset.from)
+      until = Number(one.dataset.to)
+      sound.play()
+    }
+  }
+  const watch = () => {
+    if (sound.currentTime > until) {
+      sound.pause()
+      until = Infinity
+    }
+    for (const { dataset, classList } of all) {
+      const { from, to } = dataset
+      const isOn = sound.currentTime >= from && sound.currentTime < to
+      classList.toggle("on", isOn && !sound.paused)
+    }
+    requestAnimationFrame(watch)
+  }
+  watch()
+</script>

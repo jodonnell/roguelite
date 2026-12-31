@@ -11,6 +11,8 @@ export type Synth = Readonly<{
   at: number
   /** All its times are this much of what they say, if it hurries. */
   pace?: number
+  /** All its pitches are this much of what they say, so that it varies a little. */
+  tune?: number
 }>
 
 type Shape = Readonly<{
@@ -128,12 +130,12 @@ const slide = (
 
 export const tone = (synth: Synth, options: Tone) => {
   const { type = "sine", from, to = from, cutoff, wobble } = options
-  const { context } = synth
+  const { context, tune = 1 } = synth
   if (!isHeard(options)) return
   const { node, start, end } = shaped(synth, options)
   const source = context.createOscillator()
   source.type = type
-  slide(source.frequency, from, to, start, end)
+  slide(source.frequency, from * tune, to * tune, start, end)
   if (cutoff) {
     source.connect(filterOf(context, "lowpass", cutoff)).connect(node)
   } else source.connect(node)
@@ -165,15 +167,15 @@ const noiseOf = (context: BaseAudioContext): AudioBuffer => {
 
 export const noise = (synth: Synth, options: Noise) => {
   const { filter = "bandpass", from, to = from, q = 1 } = options
-  const { context } = synth
+  const { context, tune = 1 } = synth
   if (!isHeard(options)) return
   const loud = options.loud * (filter === "bandpass" ? BAND_GAIN : 1)
   const { node, start, end } = shaped(synth, { ...options, loud })
   const source = context.createBufferSource()
   source.buffer = noiseOf(context)
   source.loop = true
-  const through = filterOf(context, filter, from, q)
-  slide(through.frequency, from, to, start, end)
+  const through = filterOf(context, filter, from * tune, q)
+  slide(through.frequency, from * tune, to * tune, start, end)
   source.connect(through).connect(node)
   source.start(start, Math.random() * NOISE_SECONDS)
   source.stop(end)

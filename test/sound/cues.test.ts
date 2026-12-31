@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { CELL } from "@/src/sim/grid"
+import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
+import { miller } from "@/src/sim/heroes/knacks/miller"
 import { upgrades } from "@/src/sim/upgrades"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
@@ -102,6 +104,36 @@ describe("what is heard of a run", () => {
     const cues = typesOf(play(110))
     expect(cues.filter((type) => type === "foeWindup")).toHaveLength(1)
     expect(cues.indexOf("foeStrike")).toBeGreaterThan(cues.indexOf("foeWindup"))
+  })
+
+  it("hears two foes get ready for one thing after the other", () => {
+    const run = toRun()
+    addFoes(run, 1, "biter")
+    const [book] = hereOf(run).foes
+    book.bond = { pair: "torch", mate: -1, isLead: true, beat: 1 }
+    const wind = (beat: number) => {
+      if (book.bond) book.bond.beat = beat
+      Object.assign(book, { attack: "torch", mood: "windup", moodSteps: 0 })
+      return listen(game).filter((cue) => cue.type === "foeWindup")
+    }
+    expect(wind(1)).toMatchObject([{ attack: "torch", turn: 1 }])
+    book.moodSteps = 30
+    expect(typesOf(listen(game))).not.toContain("foeWindup")
+    expect(wind(2)).toMatchObject([{ attack: "torch", turn: 2 }])
+  })
+
+  it("hears a blow that is about to come back once, before it does", () => {
+    const run = toRun()
+    const box = { left: 0, right: 1, top: 0, bottom: 1 }
+    const age = COMES_BACK - WARNS_FOR - 5
+    run.candles.echoes.push({ x: 0, y: 0, facing: 1, damage: 1, age, box })
+    const heard = Array.from({ length: WARNS_FOR }, () => {
+      run.candles.echoes[0].age += 1
+      return listen(game)
+    })
+    expect(heard.flat().filter((cue) => cue.type === "candle")).toMatchObject([
+      { candle: "backtalker", what: "warns" },
+    ])
   })
 
   it("knows how much the boss hurries in its wind-up", () => {
@@ -387,6 +419,19 @@ describe("what is heard of a run", () => {
     })
   })
 
+  it("knows whose own weapon has hit, and not when it was something else", () => {
+    const run = toRun()
+    addFoes(run, 1)
+    const hit = { type: "foeHit", foe: 900, damage: 5, direction: 1 } as const
+    const heardOf = (move: Run["hero"]["move"]) => {
+      run.hero.move = move
+      run.events = [{ ...hit, kind: "swing", x: 0, y: 0 } as GameEvent]
+      return listen(game).find(({ type }) => type === "foeHit")
+    }
+    expect(heardOf("swing")).toMatchObject({ hero: run.heir.hero })
+    expect(heardOf("free")).toMatchObject({ hero: null })
+  })
+
   it("tells color that grows from a room that is clear", () => {
     const run = toRun()
     addFoes(run, 2)
@@ -421,6 +466,37 @@ describe("what is heard of a run", () => {
       expect.objectContaining({ type: "heroHurt", hero: "bellguard" }),
     )
     expect(typesOf(cues)).toContain("heroFell")
+  })
+
+  describe("a knack that comes back", () => {
+    /** With the millstone-bearer, who runs out of flour. */
+    const toMiller = () => {
+      const run = toRun()
+      run.heir = { ...run.heir, hero: "miller" }
+      const knack = miller.create(run.stats)
+      run.hero.knack = knack
+      hereOf(run).foes = []
+      play(2)
+      return knack
+    }
+
+    it("is heard once, when it can be used again", () => {
+      const knack = toMiller()
+      expect(typesOf(play(10))).not.toContain("knackReady")
+      knack.handfuls = 0
+      play(STEPS_PER_SECOND)
+      knack.handfuls = 2
+      const cues = typesOf(play(STEPS_PER_SECOND))
+      expect(cues.filter((type) => type === "knackReady")).toHaveLength(1)
+    })
+
+    it("is not heard if it was hardly gone", () => {
+      const knack = toMiller()
+      knack.handfuls = 0
+      play(2)
+      knack.handfuls = 2
+      expect(typesOf(play(10))).not.toContain("knackReady")
+    })
   })
 
   it("counts the coins in a row, until there is a pause", () => {
@@ -480,7 +556,7 @@ describe("the light that runs through the castle after a win", () => {
 })
 
 describe("equal cues of one step", () => {
-  const bare = { weapon: null, streak: 0 }
+  const bare = { weapon: null, hero: null, streak: 0 }
 
   it("are heard once, from the middle of where they are", () => {
     const hit = { type: "foeHit", foe: "biter", damage: 5, ...bare } as const
@@ -495,7 +571,7 @@ describe("equal cues of one step", () => {
   it("are made by all who are in them", () => {
     const warning = { type: "foeWindup", foe: "biter", attack: "" } as const
     const cues = [3, 7].map((id): Cue => {
-      return { ...warning, pace: 1, side: 0, voices: [id] }
+      return { ...warning, pace: 1, turn: 0, side: 0, voices: [id] }
     })
     expect(mergeCues(cues)).toEqual([{ ...cues[0], voices: [3, 7] }])
   })

@@ -1,0 +1,313 @@
+import type { FoeName } from "@/src/sim/foes"
+import {
+  beats,
+  breath,
+  creak,
+  flap,
+  flick,
+  gulp,
+  knock,
+  squeak,
+  thump,
+} from "../materials"
+import { pitchOf } from "../scale"
+import { moonbob } from "./moonbob"
+import { bar, bell, later, noise, softer, type Synth, tone } from "../synth"
+
+/** What a champion's own attack sounds like, if not like its common one. */
+type TrickVoice = Readonly<{
+  windup: (synth: Synth) => void
+  strike?: (synth: Synth) => void
+}>
+
+/** Each is the foe's own voice, but grander, and with another beat to it. */
+export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
+  biter: {
+    windup(synth) {
+      // It counts: its covers clap three times, as it will.
+      for (const [i, after] of [0, 0.23, 0.46].entries()) {
+        const clap = { after, length: 0.09 }
+        knock(synth, { pitch: 290 + i * 80, loud: 0.42, ...clap })
+        flap(synth, { pitch: 1300, loud: 0.3, ...clap })
+        flick(synth, { pitch: 1900, loud: 0.17, after: after + 0.1 })
+      }
+    },
+  },
+  buttress: {
+    windup(synth) {
+      // It trots on the spot, on brass.
+      for (const [i, after] of beats(8, 0.74, 1.4).entries()) {
+        const pitch = i % 2 ? 185 : 139
+        bar(synth, { pitch, after, length: 0.09, loud: 0.46 })
+        noise(synth, { from: 520, after, length: 0.04, loud: 0.26 })
+      }
+    },
+  },
+  candleback: {
+    windup(synth) {
+      // A breath as deep as it can, and all its flames lean over and flutter.
+      breath(synth, {
+        from: 260,
+        to: 1100,
+        attack: 0.68,
+        length: 0.1,
+        loud: 0.3,
+      })
+      for (const [i, after] of beats(9, 0.76).entries()) {
+        const from = 640 + (i % 3) * 210
+        flap(synth, { pitch: from, after, length: 0.05, loud: 0.42 })
+      }
+    },
+    strike(synth) {
+      noise(synth, {
+        from: 1700,
+        to: 380,
+        attack: 0.02,
+        length: 0.42,
+        loud: 0.42,
+      })
+    },
+  },
+  dingle: {
+    windup(synth) {
+      // One note, shaken until all of the room hums with it.
+      for (const [i, after] of beats(17, 0.84).entries()) {
+        const from = pitchOf("G4") * (i % 2 ? 1.5 : 1)
+        const shape = { after, attack: 0.004, length: 0.06 }
+        tone(synth, {
+          type: "triangle",
+          from,
+          loud: 0.07 + i * 0.017,
+          ...shape,
+        })
+      }
+    },
+    strike: (synth) =>
+      bell(synth, { pitch: pitchOf("G5"), length: 0.9, loud: 0.24 }),
+  },
+  leaflet: {
+    windup(synth) {
+      // A drum with a page on it goes round, there and back.
+      for (const [after, from, to] of [
+        [0, 380, 1500],
+        [0.23, 1500, 380],
+        [0.46, 420, 1900],
+      ] as const) {
+        const pass = { after, attack: 0.12, length: 0.09, loud: 0.56, q: 2 }
+        noise(synth, { from, to, ...pass })
+        knock(synth, { pitch: 620, loud: 0.17, after })
+      }
+    },
+    strike(synth) {
+      for (const [i, after] of beats(5, 0.24).entries()) {
+        flick(synth, { pitch: 1500 + i * 180, loud: 0.34, after })
+      }
+    },
+  },
+  moonbob: {
+    windup(synth) {
+      // It is wound up as ever, but this time stars hang on it.
+      moonbob.windup?.(softer(synth, 0.6), "")
+      for (const [i, note] of ["D5", "A5", "F5", "C6", "A5"].entries()) {
+        const pitch = pitchOf(note)
+        const star = { after: 0.1 + i * 0.16, length: 0.24, loud: 0.17 }
+        bell(synth, { pitch, bent: 0.02, ...star })
+      }
+    },
+  },
+  omnibus: {
+    windup(synth) {
+      // Its covers rattle against each other, faster and faster.
+      for (const [i, after] of beats(13, 0.84, 2.1).entries()) {
+        flap(synth, {
+          pitch: i % 2 ? 520 : 400,
+          loud: 0.34 + i * 0.02,
+          after,
+          length: 0.05,
+        })
+        tone(synth, {
+          from: i % 2 ? 175 : 147,
+          to: 98,
+          after,
+          length: 0.05,
+          loud: 0.26,
+        })
+      }
+    },
+  },
+  overdue: {
+    windup(synth) {
+      // "Hush", and it is gone. Then something hums, close behind you.
+      noise(synth, {
+        from: 1900,
+        to: 1500,
+        attack: 0.08,
+        hold: 0.12,
+        length: 0.24,
+        loud: 0.32,
+      })
+      const wobble = { rate: 7, depth: 13 }
+      const moan = { after: 0.52, attack: 0.44, length: 0.18, loud: 0.27 }
+      tone(synth, { from: 196, to: 440, wobble, ...moan })
+      noise(synth, { from: 392, to: 880, q: 6, ...moan })
+    },
+  },
+  puddlewick: {
+    windup(synth) {
+      // It swallows three times. They all come up again.
+      for (const [i, after] of [0, 0.29, 0.58].entries()) {
+        const down = { after, attack: 0.05, length: 0.1, loud: 0.46 }
+        gulp(synth, { from: 300 + i * 50, to: 120 + i * 20, ...down })
+        gulp(synth, {
+          from: 150,
+          to: 400 + i * 90,
+          after: after + 0.13,
+          loud: 0.26,
+          length: 0.09,
+        })
+      }
+    },
+    strike(synth) {
+      for (const after of [0, 0.09, 0.18]) {
+        gulp(synth, { from: 210, to: 620, after, length: 0.12, loud: 0.34 })
+      }
+      noise(synth, { from: 700, to: 300, length: 0.2, loud: 0.3 })
+    },
+  },
+  sloshpot: {
+    windup(synth) {
+      // A bubble that is blown far too large.
+      const wobble = { rate: 4.5, depth: 26 }
+      const skin = { attack: 0.74, length: 0.14, loud: 0.36 }
+      tone(synth, { from: 110, to: 392, wobble, ...skin })
+      squeak(synth, {
+        from: 262,
+        to: 523,
+        after: 0.4,
+        attack: 0.36,
+        length: 0.1,
+        loud: 0.17,
+      })
+    },
+    strike(synth) {
+      thump(synth, 92, 0.5, 0.2, 0.3)
+      gulp(synth, { from: 160, to: 720, length: 0.2, loud: 0.42 })
+      noise(synth, {
+        from: 900,
+        to: 300,
+        after: 0.04,
+        length: 0.24,
+        loud: 0.34,
+      })
+    },
+  },
+}
+
+type PairVoice = (synth: Synth, turn: number) => void
+
+/** Two foes at once, so both are heard. `turn` counts what they get ready for. */
+export const pairVoices: Readonly<Record<string, PairVoice>> = {
+  pincers(synth) {
+    // One calls low, and the other answers high, nearer and nearer to each other.
+    for (const [i, after] of beats(6, 0.8, 1.3).entries()) {
+      const from = i % 2 ? 247 : 165
+      const call = { after, attack: 0.03, length: 0.1, loud: 0.34 }
+      const type = "sawtooth"
+      tone(synth, { type, from, to: from * 1.12, cutoff: 1000, ...call })
+      noise(synth, { from: 480, after, length: 0.05, loud: 0.26 })
+    }
+  },
+  bellwether(synth) {
+    // Hooves scrape, and at each scrape the bell around its neck knocks.
+    for (const [i, after] of [0, 0.27, 0.54].entries()) {
+      const scrape = { after, attack: 0.05, length: 0.12, loud: 0.44, q: 1.6 }
+      noise(synth, { from: 340, to: 760, ...scrape })
+      const pitch = pitchOf("E5") * (1 + i * 0.03)
+      bell(synth, {
+        pitch,
+        after: after + 0.06,
+        length: 0.2,
+        loud: 0.24,
+        bent: 0.03,
+      })
+    }
+  },
+  airMail(synth, turn) {
+    if (turn < 2) {
+      // A pot is heavy for a book: it beats its covers hard, and ink slops about.
+      for (const [i, after] of beats(6, 1.5).entries()) {
+        flap(synth, { pitch: 520, loud: 0.36, after, length: 0.12 })
+        if (i % 2 === 0) continue
+        gulp(synth, { from: 170, to: 260, after: after + 0.08, loud: 0.17 })
+      }
+      return
+    }
+    // It hangs still, tips, and is nearly over.
+    creak(synth, {
+      from: 260,
+      to: 620,
+      attack: 0.34,
+      length: 0.08,
+      loud: 0.62,
+    })
+    for (const after of [0.08, 0.22, 0.33]) {
+      gulp(synth, { from: 240, to: 480 + after * 900, after, loud: 0.26 })
+    }
+  },
+  torch(synth, turn) {
+    if (turn < 2) {
+      // A match is struck.
+      noise(synth, {
+        from: 1500,
+        to: 2300,
+        attack: 0.1,
+        length: 0.05,
+        loud: 0.3,
+      })
+      const flare = { after: 0.16, attack: 0.05, length: 0.24, loud: 0.42 }
+      noise(synth, { from: 1100, to: 500, ...flare })
+      return
+    }
+    if (turn === 2) {
+      for (const after of beats(6, 1)) {
+        flap(synth, { pitch: 700, loud: 0.2, after, length: 0.11 })
+      }
+      return
+    }
+    // The flame leans back twice, and then all of it goes.
+    for (const [i, after] of [0, 0.15].entries()) {
+      const lean = { after, attack: 0.1, length: 0.07, loud: 0.5 }
+      noise(synth, { from: 480 + i * 220, to: 1100 + i * 500, ...lean })
+      tone(synth, { from: 175 + i * 60, to: 300 + i * 90, ...lean, loud: 0.26 })
+    }
+  },
+}
+
+/** What falls together with a thump, once the two have let go. */
+export const pairStrikes: Readonly<Record<string, (synth: Synth) => void>> = {
+  pincers(synth) {
+    for (const [i, after] of beats(9, 0.9).entries()) {
+      const at = later(synth, after)
+      thump(at, i % 2 ? 98 : 78, 0.24, 0.07, 0.4)
+    }
+  },
+  airMail(synth) {
+    tone(synth, {
+      from: 880,
+      to: 220,
+      attack: 0.03,
+      length: 0.42,
+      loud: 0.17,
+    })
+  },
+  torch(synth) {
+    noise(synth, {
+      from: 500,
+      to: 1100,
+      attack: 0.1,
+      hold: 0.5,
+      length: 0.5,
+      loud: 0.26,
+    })
+  },
+}

@@ -1,29 +1,29 @@
 import { anticSounds } from "./antics"
 import type { Cue } from "./cues"
-import { voiceOf } from "./foes"
-import { gearSounds, letterLands, pennyLands } from "./gear"
+import { strikeOut, voiceOf, windUp } from "./foes"
+import { verdictFalls } from "./foes/gavelkind"
+import { goose } from "./foes/eiderdowager"
+import { oiled, slips } from "./foes/slipsmith"
+import { gearSounds } from "./gear"
 import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
-import {
-  CHAMPION_SHOTS,
-  playArrived,
-  playBounce,
-  playChime,
-  playCrash,
-  playCrownFell,
-  playGatesOpened,
-  playGatesShut,
-  playSentBack,
-  playSpikesFold,
-  playSplash,
-  playWaveComes,
-} from "./champions"
-import { FIGHTS, warnOf } from "./fights"
+import { championSounds } from "./champions"
+import { playFolk } from "./folk"
+import { playSecret } from "./secrets"
+import { SHOTS } from "./shots"
+import { playSweep } from "./sweep"
+import { pageSounds, turnPage } from "./pages/turns"
+import { evened } from "./levels"
+import { FIGHTS, TELLS, warnOf } from "./fights"
+import { furnitureSounds } from "./furniture"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
-import { cryOf } from "./heroes"
+import { hurt } from "./heroes"
+import { dashes, hits, swings } from "./heroes/moves"
+import { playReady } from "./heroes/ready"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
+import { beats, boing, chime, chimes, flap, gulp, thump } from "./materials"
 import {
   bossFalls,
   bossLands,
@@ -51,105 +51,6 @@ const HIGHEST_COIN = 9
 /** The damage of a middling blow. */
 const MIDDLING_BLOW = 10
 
-/** Small, round tones, as of a music box. */
-const chime = (synth: Synth, pitch: number, loud: number, length = 0.5) => {
-  tone(synth, { from: pitch, length, loud })
-  tone(synth, { from: pitch * 3, length: length * 0.3, loud: loud * 0.22 })
-}
-const chimes = (
-  synth: Synth,
-  notes: readonly string[],
-  apart: number,
-  loud: number,
-  length?: number,
-) =>
-  notes.forEach((note, i) =>
-    chime(later(synth, i * apart), pitchOf(note), loud, length),
-  )
-
-/** The body of a blow: a thump that drops, and a crack on top of it. */
-const thump = (
-  synth: Synth,
-  pitch: number,
-  loud: number,
-  length = 0.16,
-  cracks = 0.6,
-) => {
-  tone(synth, { from: pitch * 2.4, to: pitch, length, loud, attack: 0.002 })
-  const crack = { attack: 0.001, length: 0.035, loud: loud * cracks }
-  noise(synth, { from: vary(2400, 0.15), q: 0.5, ...crack })
-}
-
-/** A large sheet goes over, and lands. */
-const turnPage = (synth: Synth) => {
-  const over = { attack: 0.09, length: vary(0.18, 0.15), q: 0.8 }
-  noise(synth, { from: vary(900, 0.12), to: 2900, loud: 0.2, ...over })
-  const pat = { after: 0.27, length: 0.06 }
-  noise(synth, { filter: "lowpass", from: 700, loud: 0.16, ...pat })
-  tone(synth, { from: 150, to: 95, loud: 0.12, ...pat })
-}
-
-const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
-  ...CHAMPION_SHOTS,
-  candle(synth) {
-    noise(synth, { from: 1900, to: 500, length: 0.2, loud: 0.26, q: 1 })
-    tone(synth, { from: 240, to: 90, length: 0.12, loud: 0.24 })
-  },
-  blot(synth) {
-    noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
-    tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
-  },
-  charm(synth) {
-    tinkle(synth, 3, 0.05)
-  },
-  chip(synth) {
-    const pitch = vary(1175, 0.04)
-    bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
-  },
-  button(synth) {
-    const pitch = vary(1760, 0.05)
-    bell(synth, { pitch, length: 0.12, loud: 0.12, bent: 0.05 })
-  },
-  down(synth) {
-    noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
-  },
-  letter: (synth) => letterLands(synth),
-  penny: (synth) => pennyLands(synth),
-  pillow(synth) {
-    noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.26 })
-  },
-  quill(synth) {
-    noise(synth, { from: 3400, to: 1800, length: 0.05, loud: 0.12 })
-  },
-  firefly(synth) {
-    const from = vary(1568, 0.04)
-    tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
-    noise(synth, { from: 6000, length: 0.07, loud: 0.1 })
-  },
-  flame(synth) {
-    noise(synth, { from: 1500, to: 600, length: 0.16, loud: 0.11 })
-  },
-  puddle(synth) {
-    // It has burned down.
-    noise(synth, { from: 1300, to: 500, length: 0.18, loud: 0.05 })
-  },
-  soup(synth) {
-    noise(synth, { from: 1500, to: 300, length: 0.2, loud: 0.3, q: 1.2 })
-    thump(synth, 90, 0.4)
-  },
-  china(synth) {
-    const pitch = vary(2350, 0.15)
-    bell(synth, { pitch, length: 0.1, loud: 0.08, bent: 0.06 })
-  },
-  spark(synth) {
-    const from = vary(4200, 0.15)
-    noise(synth, { from, to: 2600, q: 1.3, length: 0.05, loud: 0.13 })
-  },
-  wave(synth) {
-    noise(synth, { from: 700, to: 200, length: 0.3, loud: 0.26 })
-  },
-}
-
 /**
  * What is heard thousands of times in a run is turned down to this part of what it
  * says, so that it stays behind the music, and is never as loud as the last time.
@@ -161,15 +62,36 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   swing: 0.23,
   plunge: 0.45,
   land: 1,
-  coin: 0.34,
+  coin: 0.5,
   foeFell: 0.6,
   colorGrew: 0.6,
   propHit: 0.55,
   find: 0.7,
-  nip: 0.4,
+  nip: 0.6,
   scrap: 0.5,
 }
 const LOUD_VARIES = 0.18
+/**
+ * These come again and again too, and are no part of any tune: so they are a little
+ * higher or lower each time. By this much nobody takes them for something else.
+ */
+const VARIED: ReadonlySet<Cue["type"]> = new Set([
+  "antic",
+  "burst",
+  "clang",
+  "foeHit",
+  "foeRest",
+  "foeStrike",
+  "furniture",
+  "folk",
+  "heroHurt",
+  "knack",
+  "scrap",
+  "slam",
+  "spell",
+  "upgrade",
+])
+const PITCH_VARIES = 0.02
 
 /** How each thing sounds. What is missing here, such as a new event, is silent. */
 const SOUNDS: {
@@ -201,14 +123,8 @@ const SOUNDS: {
     }
   },
   antic(synth, { foe, what }) {
-    const own = anticSounds[foe]?.[what]
-    if (own) {
-      own(synth)
-      return
-    }
-    // A plain hop, until each has a voice of its own.
-    tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
-    noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
+    const own = voiceOf(foe).antics?.[what] ?? anticSounds[foe]?.[what]
+    own?.(synth)
   },
   ...FIGHTS,
   knock(synth, { isHit }) {
@@ -228,37 +144,37 @@ const SOUNDS: {
   },
   furniture(synth, { piece, what }) {
     if (what === "warns" && warnOf(synth, piece)) return
-    if (piece === "bedsheet") {
-      // Wet linen flaps.
-      noise(synth, { from: vary(1100, 0.15), to: 380, length: 0.12, loud: 0.2 })
+    const told = `${piece} ${what}`
+    TELLS[told]?.(evened(synth, told))
+    furnitureSounds[told]?.(synth)
+  },
+  crushed(synth) {
+    // Something great was on top of it: the floor gives a little, and so does it.
+    thump(synth, 40, 0.62, 0.3, 0.3)
+    noise(synth, { filter: "lowpass", from: 700, length: 0.16, loud: 0.42 })
+    boing(synth, { from: 110, to: 82, after: 0.08, loud: 0.2, rate: 9 })
+  },
+  secret: (synth, { what, pane }) => playSecret(synth, what, pane),
+  sweep: (synth, { what }) => playSweep(synth, what),
+  trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
+  dash(synth, { hero }) {
+    const own = dashes[hero]
+    if (own) {
+      own(synth)
       return
     }
-    // A plain knock, until each has a voice of its own.
-    tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
-    noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
-  },
-  secret(synth) {
-    // Three notes that rise, until secrets have voices of their own.
-    for (const [i, from] of [660, 880, 1320].entries()) {
-      tone(synth, { from, after: i * 0.09, length: 0.4, loud: 0.13 })
-    }
-  },
-  sweep(synth, { what }) {
-    // Plain bristles, and a whistle for who flies away, until it has a voice.
-    const brush = { length: 0.12, loud: 0.16, q: 0.9 }
-    noise(synth, { from: vary(2600, 0.2), to: 1400, ...brush })
-    if (what !== "flings") return
-    tone(synth, { from: 500, to: 1900, length: 0.8, loud: 0.12 })
-  },
-  trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
-  dash(synth) {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })
   },
-  swing(synth, { heft, windupSeconds, cuts, weapon }) {
+  swing(synth, { heft, windupSeconds, cuts, weapon, hero, stage }) {
     const found = voiceOfWeapon(weapon)
     if (found) {
       found.swing(synth, { windupSeconds })
+      return
+    }
+    const own = weapon ? undefined : swings[hero]
+    if (own) {
+      own(synth, { at: Math.max(0.01, windupSeconds), stage, heft })
       return
     }
     // The rush of air is loudest just when it can hit.
@@ -313,10 +229,7 @@ const SOUNDS: {
     noise(synth, { from: 2600, length: 0.02, loud: 0.12 })
     tone(synth, { from: 1568, to: 2093, after: 0.03, length: 0.16, loud: 0.07 })
   },
-  heroHurt(synth, { hero }) {
-    thump(synth, 70, 0.62, 0.22)
-    cryOf(hero)(synth)
-  },
+  heroHurt: (synth, { hero }) => hurt(synth, hero),
   heroFell: (synth) => nightfall(synth),
   hatch(synth) {
     // A shell cracks twice, and something in it is wide awake.
@@ -356,12 +269,12 @@ const SOUNDS: {
   },
 
   knack: playKnack,
+  knackReady: (synth, { hero }) => playReady(synth, hero),
 
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),
-  foeWindup: (synth, { foe, attack, pace }) =>
-    voiceOf(foe).windup({ ...synth, pace }, attack),
-  foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),
+  foeWindup: (synth, { pace, ...told }) => windUp({ ...synth, pace }, told),
+  foeStrike: (synth, told) => strikeOut(synth, told),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
   crack: (synth, { cracks }) => crackOpen(synth, cracks),
   grief: (synth, { what }) => comeToGrief(synth, what),
@@ -372,7 +285,7 @@ const SOUNDS: {
     noise(synth, { from: vary(2300, 0.1), to: 1300, ...fizz })
   },
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
-  foeHit(synth, { foe, damage, weapon, streak }) {
+  foeHit(synth, { foe, damage, weapon, streak, hero }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     const length = vary(0.12 + 0.05 * hard, 0.12)
     // The low body of it is felt, while the bright parts would tire.
@@ -380,6 +293,7 @@ const SOUNDS: {
     voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
     const found = voiceOfWeapon(weapon)
     found?.hit(softer(synth, vary(0.4, LOUD_VARIES)), { streak })
+    if (hero) hits[hero]?.(softer(synth, vary(0.4, LOUD_VARIES)))
     // Many small pecks are not to break as much glass as one great blow.
     if (Math.random() < hard) {
       tinkle(synth, 1 + Math.round(Math.random()), 0.04)
@@ -410,28 +324,18 @@ const SOUNDS: {
     thump(synth, 58, 0.6, 0.3)
     // It comes apart into scraps, and into small panes.
     const burst = { attack: 0.01, length: 0.38, loud: 0.24, q: 0.6 }
-    noise(synth, { from: 3000, to: 500, ...burst })
+    noise(synth, { from: 1700, to: 500, ...burst })
     const pop = { after: 0.03, length: 0.2, loud: 0.24 }
     tone(synth, { type: "triangle", from: 520, to: 1250, ...pop })
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
-  crownFell: playCrownFell,
   record: goldRecord,
+  ...championSounds,
   candleLit: playCandleLit,
   deed: playDeed,
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),
-  bounced: playBounce,
-  splash: playSplash,
-  crash: playCrash,
-  chime: playChime,
-  gatesShut: playGatesShut,
-  gatesOpened: playGatesOpened,
-  waveComes: playWaveComes,
-  spikesFold: playSpikesFold,
-  arrived: playArrived,
-  sentBack: playSentBack,
-  burst: (synth, { shot }) => SHOTS[shot]?.(synth),
+  burst: (synth, { shot }) => SHOTS[shot](synth),
   quarrel(synth) {
     // One grumbles, and the other squeaks, both at once.
     for (let i = 0; i < 5; i += 1) {
@@ -466,21 +370,14 @@ const SOUNDS: {
       tone(synth, { from, to: from * 0.7, length: 0.06, loud: 0.2, after })
     }
   },
-  // These are plain, until they get better ones.
-  verdict(synth) {
-    thump(synth, 96, 0.5, 0.16)
-    noise(synth, { from: 700, to: 260, length: 0.16, loud: 0.34 })
-  },
+  verdict: (synth) => verdictFalls(synth),
   bonk(synth) {
-    thump(synth, 62, 0.55, 0.24)
+    // A sack of potatoes, dropped behind a wall.
+    thump(synth, 58, 0.6, 0.26, 0.2)
+    noise(synth, { filter: "lowpass", from: 420, length: 0.16, loud: 0.42 })
   },
-  oiled(synth) {
-    tone(synth, { from: 300, to: 900, length: 0.16, loud: 0.2 })
-  },
-  slip(synth) {
-    tone(synth, { from: 1300, to: 260, length: 0.3, loud: 0.2 })
-    thump(later(synth, 0.28), 90, 0.4, 0.16)
-  },
+  oiled: (synth) => oiled(synth),
+  slip: (synth) => slips(synth),
   peep(synth, { value }) {
     // Each eye is a step higher, and so it is heard how many there are.
     chime(synth, rising(value * 2), 0.16, 0.2)
@@ -494,29 +391,31 @@ const SOUNDS: {
   bossLanded: (synth) => bossLands(synth),
 
   honk(synth) {
-    for (const [after, pitch] of [
-      [0, 392],
-      [0.1, 294],
-    ]) {
-      const from = vary(pitch, 0.04)
-      const horn = { after, length: 0.16, loud: 0.26, cutoff: 1600 }
-      tone(synth, { type: "sawtooth", from, to: from * 0.86, ...horn })
-    }
+    goose(synth, vary(262, 0.03), 0.34)
+    goose(synth, vary(220, 0.03), 0.3, 0.17)
   },
   floored(synth, { how }) {
     // What it was is heard first, and then all of her at once.
     if (how === "snapped") {
-      tone(synth, { from: 1400, to: 240, length: 0.12, loud: 0.3 })
+      boing(synth, { from: 988, to: 262, length: 0.24, loud: 0.42, rate: 26 })
     } else if (how === "stuffed") {
-      tone(synth, { from: 160, to: 520, length: 0.14, loud: 0.34 })
-    } else {
-      noise(synth, { from: 1700, to: 420, length: 0.2, loud: 0.4, q: 0.7 })
-    }
-    thump(later(synth, 0.05), 64, 0.55, 0.26)
+      gulp(synth, { from: 160, to: 440, length: 0.15, loud: 0.5 })
+    } else flap(synth, { pitch: 1100, loud: 0.5, length: 0.16 })
+    // A very large, soft "flump".
+    const at = later(synth, 0.16)
+    thump(at, 46, 0.72, 0.4, 0.05)
+    const air = { attack: 0.04, length: 0.42, loud: 0.5 } as const
+    noise(at, { filter: "lowpass", from: 900, to: 180, ...air })
   },
   seam(synth) {
-    noise(synth, { from: 900, to: 4200, attack: 0.05, length: 0.34, loud: 0.5 })
-    thump(synth, 60, 0.6, 0.3)
+    // A long rip, stitch by stitch, and then a "poof".
+    beats(9, 0.34).forEach((after, i) => {
+      const from = 700 + i * 130
+      noise(synth, { from, after, length: 0.05, loud: 0.5, q: 1.8 })
+    })
+    const poof = { after: 0.36, attack: 0.03, length: 0.4, loud: 0.5 } as const
+    noise(synth, { filter: "lowpass", from: 1100, to: 260, ...poof })
+    tone(synth, { from: 130, to: 52, ...poof })
   },
 
   // Things.
@@ -534,7 +433,7 @@ const SOUNDS: {
       const shape = { after, length: 0.1, loud: 0.17, bent: 0.09 }
       bell(synth, { pitch: vary(pitch, 0.35), ...shape })
     }
-    noise(synth, { from: pitch * 2, q: 0.6, length: 0.15, loud: 0.3 })
+    noise(synth, { from: pitch * 1.3, q: 0.6, length: 0.15, loud: 0.3 })
   },
   coin(synth, { row }) {
     // Those that come at once are heard one after the other.
@@ -643,8 +542,8 @@ const SOUNDS: {
   find: (synth, { find, reach }) => playFind(synth, find, reach),
   eaten: (synth) => playEaten(synth),
   nip(synth) {
-    const fizz = { length: 0.05, loud: vary(0.14, 0.3), q: 1.4 }
-    noise(synth, { from: vary(3000, 0.2), to: 1600, ...fizz })
+    const fizz = { length: 0.05, loud: vary(0.24, 0.3), q: 1.4 }
+    noise(synth, { from: vary(1900, 0.2), to: 1200, ...fizz })
   },
   bundle(synth) {
     noise(synth, { from: 500, to: 1500, length: 0.14, loud: 0.2 })
@@ -661,11 +560,11 @@ const SOUNDS: {
     }
   },
   browse(synth) {
-    tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.17 })
-    noise(synth, { from: 2600, length: 0.03, loud: 0.1 })
+    tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.24 })
+    noise(synth, { from: 1700, length: 0.03, loud: 0.1 })
   },
   gained(synth) {
-    chimes(synth, ["D5", "A5", "D6", "F6"], 0.08, 0.18, 0.9)
+    chimes(synth, ["D5", "A5", "D6", "F6"], 0.08, 0.14, 0.9)
     for (const note of ["D4", "A4"]) {
       const swell = { attack: 0.12, hold: 0.15, length: 0.7, loud: 0.1 }
       tone(synth, { type: "triangle", from: pitchOf(note), ...swell })
@@ -683,30 +582,12 @@ const SOUNDS: {
     }
   },
 
-  // Folk. These are plain, until each of them has a voice of its own.
-  folk(synth, { folk, what, health }) {
-    // Somebody's name says how high it speaks.
-    const pitch = rising((folk.charCodeAt(0) + folk.length) % 6)
-    if (what === "speaks" || what === "poked") {
-      const loud = what === "poked" ? 0.16 : 0.09
-      for (const after of [0, 0.07, 0.13]) {
-        const from = vary(pitch / 2, 0.12)
-        const murmur = { after, length: 0.06, loud, cutoff: 1400 }
-        tone(synth, { type: "triangle", from, to: from * 0.9, ...murmur })
-      }
-    } else if (what === "chooses") {
-      tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.15 })
-    } else if (what === "refuses" || what === "shuts" || what === "lost") {
-      thump(synth, 110, 0.22, 0.1, 0.3)
-    } else if (what === "keepsake") {
-      chimes(synth, ["D4", "A4", "D5", "F5", "A5", "D6"], 0.11, 0.17, 1.4)
-    } else if (what === "warms") {
-      chime(synth, pitchOf("A5"), 0.05, 0.4)
-    } else chimes(synth, ["D5", "A5"], 0.08, health > 0 ? 0.16 : 0.13, 0.5)
-  },
+  // Folk.
+  folk: (synth, { folk, what }) => playFolk(synth, folk, what),
   ...gearSounds,
 
   // Pages.
+  ...pageSounds,
   begun(synth) {
     // The first sound of the game: the sun is up, and a heavy book is opened.
     ;["D4", "A4", "D5", "F5", "A5"].forEach((note, i) => {
@@ -718,8 +599,8 @@ const SOUNDS: {
   },
   chose(synth, { heir }) {
     if (heir === null) {
-      tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.13 })
-      noise(synth, { from: 2100, length: 0.03, loud: 0.07 })
+      tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.2 })
+      noise(synth, { from: 1700, length: 0.03, loud: 0.07 })
       return
     }
     // Light runs through a window, and each of the three has its own pitch.
@@ -749,7 +630,7 @@ const SOUNDS: {
   lightCame: (synth, { hasWon }) => landLight(synth, hasWon),
   setOut(synth) {
     thump(synth, 60, 0.4, 0.3)
-    chimes(synth, ["D4", "A4", "E5"], 0.14, 0.22, 1.2)
+    chimes(synth, ["D4", "A4", "E5"], 0.14, 0.17, 1.2)
     const door = { attack: 0.3, length: 0.4, loud: 0.2 }
     noise(synth, { filter: "lowpass", from: 300, to: 1100, ...door })
   },
@@ -766,5 +647,9 @@ export const playCue = (synth: Synth, cue: Cue) => {
   const play = { ...SOUNDS, ...MOMENTS }[cue.type] as
     ((synth: Synth, cue: Cue) => void) | undefined
   const often = OFTEN[cue.type]
-  play?.(often ? softer(synth, vary(often, LOUD_VARIES)) : synth, cue)
+  const tune = VARIED.has(cue.type) ? vary(1, PITCH_VARIES) : 1
+  play?.(
+    { ...(often ? softer(synth, vary(often, LOUD_VARIES)) : synth), tune },
+    cue,
+  )
 }
