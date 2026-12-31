@@ -87,7 +87,7 @@ describe("the tower that counts blows", () => {
             )
             run.heir = heir
             run.weapon = weapon
-            run.stats = statsOf(heir, {}, weapon)
+            run.stats = statsOf(heir, {}, { weapon })
             run.hero.knack = createKnack(hero, run.stats)
             Object.assign(foe, { mood: "rest", moodSteps: 0 })
             putHero(run, moon.x - aside, floor, 1)

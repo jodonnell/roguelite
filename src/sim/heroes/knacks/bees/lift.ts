@@ -1,6 +1,6 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, middleOf, overlaps } from "@/src/sim/body"
 import { daze } from "@/src/sim/champions/bearing"
-import { FOE_GRAVITY, type Foe } from "@/src/sim/foes/foe"
+import { FOE_GRAVITY, type Foe, foeWith } from "@/src/sim/foes/foe"
 import { startMove } from "@/src/sim/hero"
 import { hurtFoe, stingFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -8,15 +8,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { burst, cutShots } from "@/src/sim/stepShots"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import { STUN_BRAKING } from "@/src/sim/heroes/knacks/yarn/tug"
-import {
-  type BeekeeperKnack,
-  type Bee,
-  type Flung,
-  foeWith,
-  middleOf,
-  setTask,
-  tell,
-} from "./bee"
+import { type BeekeeperKnack, type Bee, type Flung, setTask, tell } from "./bee"
 
 /*
  * What bees carry: the foe that they are on, or their keeper as she dashes.

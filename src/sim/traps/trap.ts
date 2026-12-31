@@ -151,8 +151,5 @@ export const turnTo = (
   tell(trap, run, mood, at)
 }
 
-export const clamp = (value: number, from: number, to: number) =>
-  Math.max(from, Math.min(to, value))
-
 export const isInside = ({ hero }: Run, { left, right, top, bottom }: Box) =>
   hero.x > left && hero.x < right && hero.y > top && hero.y <= bottom + 1

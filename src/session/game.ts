@@ -280,7 +280,7 @@ export const createGame = ({
       random: draw(from, 2 ** 32),
       heir,
       levels: { ...from.levels },
-      stats: statsOf(heir, from.levels, null, worn, from.deeds),
+      stats: statsOf(heir, from.levels, { worn, deeds: from.deeds }),
       color: startColorOf(from),
       gone: from.family.length,
       // The first of all has a castle that teaches everything.

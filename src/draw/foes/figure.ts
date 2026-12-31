@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
@@ -135,9 +136,6 @@ const WARMING_STEPS = 9
 const PANTING = 0.035
 /** How bright the glow is around what is only light. */
 const SHINING = 0.6
-
-const clamp = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 const places = ["x", "y", "turn", "wide", "tall"] as const
 /** The name by which a pose moves all of a foe. */

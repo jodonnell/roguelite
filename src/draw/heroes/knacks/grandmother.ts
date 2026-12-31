@@ -1,10 +1,10 @@
+import { foeWith } from "@/src/sim/foes/foe"
 import { Container, Graphics, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, isThin, slantAt } from "@/src/sim/grid"
 import { blowStats, swingPhase } from "@/src/sim/hero"
 import {
   farBetween,
-  foeWith,
   type Knot,
   type Loose,
   MOST_BALLS,

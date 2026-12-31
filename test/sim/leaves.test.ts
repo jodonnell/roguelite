@@ -112,7 +112,7 @@ describe("a leaf", () => {
   it("tears under what springs up again from it, too", () => {
     const run = onLeaf()
     // The steeple bounces on for as long as the key is held.
-    run.stats = statsOf(run.heir, {}, "steeple")
+    run.stats = statsOf(run.heir, {}, { weapon: "steeple" })
     Object.assign(run.hero, { y: LEAF_TOP - CELL, isGrounded: false })
     const events = playUntil(run, ({ hero }) => hero.hasSlammed, {
       attack: true,

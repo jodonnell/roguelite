@@ -351,7 +351,7 @@ describe("with a weapon that she has found", () => {
   const armed = (weapon: WeaponName, floor: string) => {
     const run = start(floor)
     run.weapon = weapon
-    run.stats = statsOf(run.heir, run.levels, weapon)
+    run.stats = statsOf(run.heir, run.levels, { weapon })
     return run
   }
 
@@ -387,7 +387,10 @@ describe("with a weapon that she has found", () => {
   it("pulls as hard as ever, however light the weapon is", () => {
     const lost = (weapon: WeaponName | null) => {
       const run = start("#..@..c.....c....#")
-      Object.assign(run, { weapon, stats: weakStatsOf(run.heir, {}, weapon) })
+      Object.assign(run, {
+        weapon,
+        stats: weakStatsOf(run.heir, {}, { weapon }),
+      })
       sewAll(run)
       const [foe] = foesOf(run)
       const { health } = foe

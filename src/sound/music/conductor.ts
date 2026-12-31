@@ -172,7 +172,7 @@ export const createConductor = (
   const playHalf = (score: Score) => {
     const isOther = score.piece !== playing
     const follows = (pieces[score.piece] as Piece).follows
-    // In the middle of a castle one piece hands over to the other between two legs.
+    // In the middle of a part one piece hands over to the other between two legs.
     const waits = isOther && playing !== null && follows === playing
     const isOver = (places.get(playing ?? score.piece)?.beats ?? 0) === 0
     if (isOther && (!waits || isOver)) begin(score)

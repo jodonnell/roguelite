@@ -3,9 +3,10 @@ import { allFurniture } from "./furniture"
 import type { FurnitureKind } from "./furniture/piece"
 import { isWon } from "./room"
 import { almanacFor } from "./almanac"
+import { atHand } from "./atHand"
 import { holds } from "./attractions"
 import { CELL, cellAt, type Grid } from "./grid"
-import { statsOf } from "./heirs"
+import { freshStats } from "./heirs"
 import type { Left, Lost } from "./leftBehind"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
@@ -32,8 +33,6 @@ const WON_ODDS = 5
 /** So many cells are free over it, and it is this far from the walls. */
 const CELLS_OVER = 3
 const FROM_WALL = 4
-/** How near to it one has to be to take it. */
-const TAKEN_WITHIN = 60
 
 /** How much room it takes, with the light around it. */
 const WIDTH = 1.5 * CELL
@@ -149,7 +148,7 @@ const leaveWeapon = (run: Run, { weapon, of, far }: Lost) => {
   found.room.stands.push({ weapon, ...pick(run, found.places), of })
 }
 
-/** What a castle has to offer from the start, if it has weapons. */
+/** What a part of a castle has to offer from the start, if it has weapons. */
 export const placeWeapons = (run: Run, left?: Left) => {
   if (!holds(run, "weapons")) return
   if (left?.lost) leaveWeapon(run, left.lost)
@@ -182,26 +181,17 @@ export const rewardRoom = (run: Run) => {
   if (draw(run, WON_ODDS) === 0) offerWeapon(run, run.at, fallen.at(-1))
 }
 
-/** The weapon that the hero is near enough to take. */
-export const standNear = ({ hero, rooms: all, at }: Run): Stand | undefined =>
-  hero.isGrounded
-    ? all[at].stands.find(
-        ({ x, y }) => y === hero.y && Math.abs(x - hero.x) < TAKEN_WITHIN,
-      )
-    : undefined
-
 /** Takes the weapon there, and leaves the one that it had until now. */
 export const takeWeapon = (run: Run) => {
   const { hero } = run
   if (hero.takeWait === 0 || hero.move !== "free" || hero.thrown) return
-  const stand = standNear(run)
-  if (!stand) return
+  const { opens, stand } = atHand(run)
+  if (opens || !stand) return
   const { x, y, weapon } = stand
   stand.weapon = run.weapon
   delete stand.of
   run.weapon = weapon
-  const { heir, levels, gear, deeds } = run
-  run.stats = statsOf(heir, levels, weapon, gear.worn, deeds.boons)
+  run.stats = freshStats(run)
   hero.takeWait = 0
   hero.charge = 0
   hero.streak = 0

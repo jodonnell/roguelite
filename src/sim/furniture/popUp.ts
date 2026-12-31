@@ -2,7 +2,7 @@ import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { smooth } from "@/src/sim/smooth"
+import { smooth } from "@/src/sim/between"
 import {
   type FurnitureKind,
   type Ledge,

@@ -1,15 +1,14 @@
+import { atHand } from "@/src/sim/atHand"
 import { almanacFor } from "@/src/sim/almanac"
 import { isWon } from "@/src/sim/room"
-import { pieceNear } from "@/src/sim/gear/ground"
 import type { Input } from "@/src/sim/input"
 import { cakeHealth, spillCake } from "@/src/sim/loot"
 import { draw, pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
-import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { giveFind } from "./bag"
-import type { Bundle, Offer, Seller } from "./find"
+import type { Offer, Seller } from "./find"
 import { floorUnder } from "./harm"
 import { type FindName, findNames, findOf } from "./index"
 import { canTurnUp } from "./spellbook"
@@ -25,9 +24,6 @@ const CARDS = 3
 const SETTLE_STEPS = 20
 /** A bundle can't be opened before it has come down. */
 export const BUNDLE_FALLS = 30
-/** How near one has to be. */
-const BUNDLE_WITHIN = 75
-const SELLER_WITHIN = 130
 /** What she wants for the first, and for the next. Then she has sold enough. */
 const PRICES = [60, 110]
 /** Nothing hurts the hero just after it has read a card. */
@@ -77,47 +73,6 @@ export const dealCards = (run: Run): FindName[] => {
   }
   return cards
 }
-
-const isAt = (
-  { hero }: Run,
-  { x, y }: { x: number; y: number },
-  within: number,
-) => hero.isGrounded && hero.y === y && Math.abs(hero.x - x) < within
-
-/** Up takes weapons and gear as well: it is for whatever is nearer. */
-const isOtherNearer = (run: Run, x: number): boolean => {
-  const stand = pieceNear(run) ?? standNear(run)
-  const { hero } = run
-  return (
-    stand !== undefined && Math.abs(stand.x - hero.x) < Math.abs(x - hero.x)
-  )
-}
-
-/** The bundle that the hero is near enough to open. */
-export const bundleNear = (run: Run): Bundle | undefined =>
-  run.finds.bundles.find(
-    (bundle) =>
-      bundle.room === run.at &&
-      bundle.age >= BUNDLE_FALLS &&
-      isAt(run, bundle, BUNDLE_WITHIN) &&
-      !isOtherNearer(run, bundle.x),
-  )
-
-/** Whether she is there, with her umbrella open and something to sell. */
-export const canBuy = (run: Run): boolean => {
-  const { seller } = run.finds
-  return (
-    seller?.room === run.at &&
-    seller.openSteps > 0 &&
-    !hasSoldOut(seller) &&
-    isAt(run, seller, SELLER_WITHIN) &&
-    !isOtherNearer(run, seller.x)
-  )
-}
-
-/** Whether up opens something here, and doesn't take a weapon. */
-export const canOpen = (run: Run): boolean =>
-  bundleNear(run) !== undefined || canBuy(run)
 
 const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
   run.finds.offer = {
@@ -183,11 +138,10 @@ export const stepOffers = (run: Run) => {
   const isPressed = hero.held.up && !finds.wasUp
   finds.wasUp = hero.held.up
   if (!isPressed || run.ending || hero.move !== "free") return
-  const bundle = bundleNear(run)
+  const { bundle, seller } = atHand(run)
   if (bundle) {
     open(run, { cards: dealCards(run), bundle, isShop: false })
-  } else if (canBuy(run) && finds.seller) {
-    const { seller } = finds
+  } else if (seller) {
     if (seller.stock.length === 0) seller.stock = dealCards(run)
     // Some of it may have been found elsewhere since.
     seller.stock = seller.stock.filter((name) => !finds.has.includes(name))

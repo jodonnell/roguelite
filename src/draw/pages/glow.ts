@@ -1,3 +1,4 @@
+import { smooth } from "@/src/draw/between"
 import { createAir } from "@/src/draw/glass/air"
 import { MOST_PANES } from "@/src/draw/glass/sheet"
 import type { PaintedPlate } from "./paintPlate"
@@ -36,11 +37,6 @@ const CATCH_SECONDS = 0.22
 const FLASH_SECONDS = 0.65
 /** A pane changes up to this much later than its place says. */
 const MOST_DELAY = 0.12
-
-const smooth = (value: number) => {
-  const part = Math.max(0, Math.min(1, value))
-  return part * part * (3 - 2 * part)
-}
 
 export const createGlow = (plate: PaintedPlate): Glow => {
   const { count, paneX, paneY, unlit, chance, groups, groupOf } = plate

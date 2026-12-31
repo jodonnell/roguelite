@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { cutTapes } from "./champions/tapes"
 import { type Box, boxOf, type Direction } from "./body"
 import { cutWithCraft } from "./craft"
@@ -20,7 +21,7 @@ import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
 import { throwWeapon } from "./thrown"
-import { middleOf, show } from "./tricks/around"
+import { show } from "./tricks/around"
 import { heave } from "./tricks/heels"
 
 /** A swing also gets what is close behind the hand. */

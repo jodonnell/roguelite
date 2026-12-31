@@ -1,3 +1,4 @@
+import { smooth } from "@/src/sim/between"
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { spillCake, spillGold } from "@/src/sim/loot"
@@ -25,8 +26,6 @@ const ASIDE = 9
 const TELL_STEPS = 96
 /** When a wrong guess is shown to be one, and they lift the right one. */
 const TRUTH_STEP = 34
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** The thimbles are numbered, and `spin` has the place of each: 0, 1 or 2. */
 const placesIn = ({ spin }: Piece) =>

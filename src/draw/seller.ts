@@ -1,12 +1,8 @@
+import { atHand } from "@/src/sim/atHand"
 import { Container, Graphics } from "pixi.js"
 import type { FindName } from "@/src/sim/finds"
 import type { Seller } from "@/src/sim/finds/find"
-import {
-  BUNDLE_FALLS,
-  bundleNear,
-  canBuy,
-  hasSoldOut,
-} from "@/src/sim/finds/offers"
+import { BUNDLE_FALLS, hasSoldOut } from "@/src/sim/finds/offers"
 import type { Run } from "@/src/sim/state"
 import {
   arm,
@@ -207,14 +203,15 @@ export const createTradeView = (hands: Hands): TradeView => {
       const { seller, bundles, offer } = run.finds
       const here = bundles.find(({ room }) => room === run.at)
       if (here) Object.assign(lastBundle, { x: here.x, y: here.y })
-      const isOpening = !offer && !!bundleNear(run)
+      const near = atHand(run)
+      const isOpening = !offer && !!near.bundle
       toOpen.show(isOpening, lastBundle.x, lastBundle.y - 196)
       const isHere = seller?.room === run.at
       drizzle.words.visible = isHere
       if (!seller || !isHere) toBuy.show(false, -900, 0)
       else {
         drizzle.step(run, seller)
-        toBuy.show(!offer && canBuy(run), seller.x, seller.y - 312)
+        toBuy.show(!offer && !!near.seller, seller.x, seller.y - 312)
       }
     },
     draw(run, alpha) {

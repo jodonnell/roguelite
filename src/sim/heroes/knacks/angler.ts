@@ -6,7 +6,7 @@ import {
   moveBody,
   overlaps,
 } from "@/src/sim/body"
-import { type Foe, FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
+import { type Foe, FOE_GRAVITY, foeWith, setMood } from "@/src/sim/foes/foe"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import {
@@ -26,7 +26,6 @@ import {
   bodyOf,
   FLIGHTS,
   fishUp,
-  foeOf,
   type Load,
   MOAT,
   type Toss,
@@ -383,7 +382,7 @@ const throwLoad = (state: AnglerKnack, run: Run) => {
 
 /** A foe jumps off the boat, behind the angler. */
 const jumpOff = (run: Run, id: number) => {
-  const foe = foeOf(run, id)
+  const foe = foeWith(run, id)
   if (!foe) return
   foe.vx = -run.hero.facing * 9
   foe.vy = -9
@@ -419,7 +418,7 @@ const carry = (state: AnglerKnack, run: Run) => {
       jumpOff(run, load.foe)
       return false
     }
-    const foe = foeOf(run, load.foe)
+    const foe = foeWith(run, load.foe)
     if (foe) steer(foe, x * speed, y * speed)
     return true
   })
@@ -474,12 +473,12 @@ const fly = (state: AnglerKnack, run: Run, toss: Toss): boolean => {
   const body = bodyOf(run, toss)
   if (!body) return false
   const { pierces, around, damage } = FLIGHTS[toss.look]
-  if (toss.look === "foe" && (foeOf(run, toss.foe)?.heldSteps ?? 0) > 0) {
+  if (toss.look === "foe" && (foeWith(run, toss.foe)?.heldSteps ?? 0) > 0) {
     return true
   }
   toss.steps += 1
   let hasHitWall = false
-  if (toss.look === "foe") hasHitWall = foeOf(run, toss.foe)?.hitWall ?? false
+  if (toss.look === "foe") hasHitWall = foeWith(run, toss.foe)?.hitWall ?? false
   else {
     body.vx = toss.vx
     body.vy = toss.vy
@@ -500,7 +499,7 @@ const fly = (state: AnglerKnack, run: Run, toss: Toss): boolean => {
   const isStopped = toss.look === "foe" ? isDown : isDown || hasHitWall
   if (!isStopped && (!hasMet || pierces || toss.look === "foe")) return true
   tell(run, "crash", 0.35, body)
-  const foe = toss.look === "foe" ? foeOf(run, toss.foe) : undefined
+  const foe = toss.look === "foe" ? foeWith(run, toss.foe) : undefined
   bowlOver(state, run, toss, around)
   if (!foe) return false
   const way: Direction = toss.vx < 0 ? -1 : 1
@@ -543,7 +542,7 @@ export const angler: Knack<AnglerKnack> = {
     }
     if (hero.move === "free" && hero.spellWait > 0) useBoat(state, run)
     for (const toss of state.tosses) {
-      const foe = toss.look === "foe" ? foeOf(run, toss.foe) : undefined
+      const foe = toss.look === "foe" ? foeWith(run, toss.foe) : undefined
       // Held in the air, it gains no speed, or it would go through the floor after that.
       if (foe && foe.heldSteps > 0) continue
       toss.vy += FLIGHTS[toss.look].gravity

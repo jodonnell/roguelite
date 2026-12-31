@@ -1,7 +1,4 @@
-import { canOpen } from "@/src/sim/finds/offers"
-import { pieceNear } from "@/src/sim/gear/ground"
-import { lecternNear } from "@/src/sim/lecterns"
-import { standNear } from "@/src/sim/stands"
+import { atHand } from "@/src/sim/atHand"
 import type { Run } from "@/src/sim/state"
 import { keepBoons } from "./boons"
 import type { Guest } from "./folk"
@@ -11,23 +8,10 @@ import { endedOf } from "./tales"
 import { say } from "./say"
 import { beginTalk } from "./talk"
 
-/** How near one has to be to talk to somebody, and how near a blow is felt. */
-const TALKS_WITHIN = 150
+/** How near a blow is felt. */
 const POKED_WITHIN = 110
 /** For how long it is cross about that. */
 const POKED_STEPS = 100
-
-/** Whoever the hero is near enough to talk to, if up is for nothing else there. */
-export const guestNear = (run: Run): Guest | undefined => {
-  const { hero, at, folk } = run
-  if (!hero.isGrounded || canOpen(run)) return undefined
-  if (pieceNear(run) || standNear(run) || lecternNear(run)) return undefined
-  const isNear = ({ room, x, y }: Guest) =>
-    room === at && hero.y === y && Math.abs(hero.x - x) < TALKS_WITHIN
-  return folk.guests
-    .filter((guest) => isNear(guest) && !folkOf(guest.name).isBusy?.(guest))
-    .sort((a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x))[0]
-}
 
 const poke = (run: Run, guest: Guest) => {
   guest.isPoked = Math.max(0, guest.isPoked - 1)
@@ -91,7 +75,7 @@ export const stepFolk = (run: Run) => {
   const isPressed = hero.held.up && !folk.held.up && hero.takeWait > 0
   folk.held = hero.held
   if (!isPressed || run.ending || finds.offer || hero.move !== "free") return
-  const guest = guestNear(run)
+  const { guest } = atHand(run)
   if (!guest) return
   hero.takeWait = 0
   beginTalk(run, guest)

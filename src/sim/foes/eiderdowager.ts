@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { pick, draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { ATTACKS, dropButtons, flyTo } from "./eiderdowagerAttacks"
@@ -35,9 +36,6 @@ const SLIP_SPEED = 30
 /** So much of the way to another size she goes in each step. */
 const SWELLS = 0.7
 const SHRINKS = 0.12
-
-const clamp = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 /** Whichever side of the hero there is more room on. */
 const roomyWay = ({ hero }: Run, { middle }: Air) => (hero.x > middle ? -1 : 1)

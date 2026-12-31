@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
 import { floorUnder } from "@/src/sim/foes/stenotaphMind"
+import { clerkIn } from "@/src/sim/furniture/greatRecord"
 import { foldOf } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { createEchoes } from "../echoes"
@@ -13,8 +14,6 @@ import { createPages } from "./recordPages"
 
 /** Where the lamp of the window is in the hall. */
 const LAMP = 342
-const clerkIn = ({ rooms, at }: Run) =>
-  rooms[at].foes.find(({ kind }) => kind === "stenotaph")
 const floorIn = ({ rooms, at }: Run) => {
   const { grid } = rooms[at]
   return floorUnder(grid, foldOf({ rooms, at } as Run), 500)
