@@ -28,9 +28,9 @@ describe.each(HIDDEN_NAMES)("the hidden room %s", (name) => {
     }
   })
 
-  it.each(HEROES)("lets the %s out again by each door, unhurt", (hero) => {
-    doors.forEach((_, out) => {
-      expect(getThrough(name, hero, { by: arrival[0], out })).not.toBeNull()
-    })
+  const ways = HEROES.flatMap((hero) => doors.map((_, out) => ({ hero, out })))
+  it.each(ways)("lets the $hero out again by door $out, unhurt", (way) => {
+    const { hero, out } = way
+    expect(getThrough(name, hero, { by: arrival[0], out })).not.toBeNull()
   })
 })

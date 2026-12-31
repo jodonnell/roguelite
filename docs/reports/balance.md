@@ -94,6 +94,8 @@ Cakes didn't have to be taken back: a cake of 16 is a quarter of the health of a
 - `test/bot/`: families buy no other heroes when only their strength is measured, killers are named by the rules, and ways through rooms are kept between measurings.
 - `npm run balance` plays fewer families. With 4 cores 8 of them take about 3 minutes, and all heroes against all bosses about 13. That is more than the
   minute that was asked for. For one boss it is 2 to 3 minutes, for one hero 1 to 2.
+- Two tests took longer than they may at GitHub: a castle for the beekeeper with good manners is given up sooner if the bot is lost in it, and
+  the hidden rooms are tested door by door.
 - Tests of `help`, `hurt`, `knack`, `tricks`, `candles` and `takeItBack` know now that a hero may take only a part of a hit.
 
 ## Round 4: nine heroes, and a pair that could be kept lying down

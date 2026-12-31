@@ -29,7 +29,7 @@ const SLEEPY: Level = {
 const STRONG = 10
 /** Whoever isn't through by then, or out of a room, has got stuck. */
 const LONGEST = 10 * 60 * STEPS_PER_SECOND
-const LONGEST_IN_ROOM = 2.5 * 60 * STEPS_PER_SECOND
+const LONGEST_IN_ROOM = 2 * 60 * STEPS_PER_SECOND
 /**
  * The bot has its own troubles, as it knows little of furniture. So it may get stuck
  * now and then, but not in all of so many castles.
@@ -76,7 +76,7 @@ export const testCastles = (file: number) => {
         const named = { name: "Wren Vellum", ...heir }
         const tries = Array.from(
           { length: CASTLES },
-          (_, i) => random + i * 100,
+          (_, i) => random + i * 50,
         )
         expect(tries.some((castle) => canWin(named, castle))).toBe(true)
       },
