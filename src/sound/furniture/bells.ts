@@ -108,6 +108,25 @@ export const bells: Sounds = {
     ring("Eb5", 0.6, 0.02)(synth)
     ring("D5", 0.5, 0.02)(synth)
   },
+  "thrownBell flies"(synth) {
+    // It whistles as it comes down.
+    const fall = { after: 0.4, attack: 0.1, hold: 0.1, length: 0.25 }
+    tone(synth, { from: 880, to: 262, loud: 0.2, ...fall })
+  },
+  "thrownBell lands"(synth) {
+    bell(synth, { pitch: 147, length: 2, loud: 0.55, bent: 0.03 })
+    thump(synth, 70, 0.5)
+  },
+  "echoBell rung": ring("A5", 0.5),
+  /** It gulps: its answer is gone. */
+  "echoBell hushed"(synth) {
+    ring("A5", 0.12)(synth)
+    knock(synth, { pitch: 520, loud: 0.3, after: 0.04 })
+  },
+  "echoBell answers"(synth) {
+    bell(synth, { pitch: 587, length: 1.4, loud: 0.45, bent: 0.018 })
+  },
+  "echoBell leaves": ring("D5", 0.4),
   "ownHouse rung"(synth) {
     ring("D5", 0.9)(synth)
     ring("F5", 0.9)(later(synth, 0.17))

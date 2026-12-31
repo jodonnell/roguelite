@@ -1,4 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
+import { thrownBell } from "../furniture/thrownBell"
+import { preloadGlass } from "../glass/part"
 import { GOLD, INK_COLORS, SHOT_COLORS, WHITE } from "./look"
 import { OIL } from "./partings"
 import type { Shows, Tools } from "./show"
@@ -12,6 +14,8 @@ const IRON = ["#7f96e8", "#e8ecff", "#ffc94a"]
 const INKED = ["#7f96ff", "#dfe6ff"]
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
 const SAYS = { color: "#dfe9ff", size: 0.85 }
+/** Whom one has beaten twice has something to say. */
+const REMEMBERS = { color: "#ffe08a", size: 0.9 }
 /** Over the numbers of a blow, which are over his head. */
 const LIFTED = 112
 const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
@@ -242,6 +246,19 @@ const antics: Readonly<
     stands(at, { dust, say }) {
       dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
       say("noted", { x: at.x, y: at.y - 350 }, { ...SAYS, size: 0.7 })
+    },
+  },
+  tollcrab: {
+    guest(at, { ring, glow, say }) {
+      // It is about to be thrown.
+      preloadGlass(thrownBell.glasses, "next")
+      glow({ x: at.x, y: at.y + 110 }, 260, "#ffd45a", 24)
+      ring({ x: at.x, y: at.y + 110 }, 190, GOLD, 22)
+      say("Tonight YOU go in the bell!", { x: at.x, y: at.y - 40 }, REMEMBERS)
+    },
+    echo(at, { ring, say }) {
+      ring({ x: at.x, y: at.y + 110 }, 190, GOLD, 22)
+      say("Meet my echo!", { x: at.x, y: at.y - 40 }, REMEMBERS)
     },
   },
   sloshpot: {

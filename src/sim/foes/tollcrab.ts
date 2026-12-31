@@ -12,7 +12,9 @@ import {
 } from "./foe"
 import { ATTACKS, thud } from "./tollcrabAttacks"
 import { clawsOf } from "./tollcrabClaws"
-import { bonk, mindOf } from "./tollcrabMind"
+import { goHome } from "./tollcrabGuest"
+import { announce, remember, takeBack, thrownIn } from "./tollcrabIdeas"
+import { bonk, type Mind, mindOf } from "./tollcrabMind"
 
 /** How it is after each crack. */
 type Phase = Readonly<{
@@ -94,8 +96,25 @@ const PHASES: readonly Phase[] = [
   },
 ]
 
+/** What it does instead, until it is bare. What is new comes first. */
+const WITH_IDEA: Readonly<
+  Record<NonNullable<Mind["idea"]>, readonly (readonly string[])[]>
+> = {
+  guest: [
+    ["guest", "clapper", "scuttle", "peal"],
+    ["hang", "guest", "clapper", "scuttle", "peal"],
+  ],
+  echo: [
+    ["toll", "scuttle", "toll", "clapper", "peal"],
+    ["hang", "toll", "clapper", "scuttle", "peal"],
+  ],
+}
+
 /** What it does after a peal: all of it can end on a shard. */
 const TREADS = ["scuttle", "hang"]
+
+/** The blows that it has taken still count in these. */
+const GOES_ON = ["drop", "fetch"]
 
 const paceOf = ({ cracks }: Foe) => PHASES[cracks].pace
 const furyOf = ({ cracks }: Foe) => PHASES[cracks].fury
@@ -107,7 +126,9 @@ const loseHouse = (foe: Foe, run: Run) => {
   const id = Math.max(...others.map((one) => one.id)) + 1
   const middle = (room.grid[0].length * CELL) / 2
   const house = createPiece("ownHouse", id, middle, foe.homeY)
-  const { x, y } = foe
+  // It may be out there just now.
+  const { x, y } = thrownIn(run) ?? foe
+  takeBack(foe, run)
   Object.assign(house, { x, y, wasX: x, wasY: y, state: "rises" })
   // A new list, as whoever draws them looks for that.
   room.pieces = [...room.pieces, house]
@@ -133,18 +154,30 @@ const enter = (foe: Foe, run: Run) => {
     foe.moodSteps = 0
     // Nothing can hurt it or hold it up until it has landed.
     foe.safeSteps = 1
-  } else if (foe.moodSteps === 1) thud(foe, run)
+  } else if (foe.moodSteps === 1) {
+    thud(foe, run)
+    announce(foe, run)
+  }
+}
+
+/** What it can do now, with what it has thought of. */
+const attacksOf = (foe: Foe): readonly string[] => {
+  const { attacks } = PHASES[foe.cracks]
+  const { idea } = mindOf(foe)
+  if (!idea || foe.cracks === BARE) return attacks
+  return WITH_IDEA[idea][foe.cracks]
 }
 
 /** What it does next: at first one after the other, then what it likes. */
 const choose = (foe: Foe, run: Run): string => {
-  const { attacks } = PHASES[foe.cracks]
+  const attacks = attacksOf(foe)
   const { attack: last, turns } = foe
   if (turns < attacks.length) return attacks[turns]
   const isLast = (name: string) =>
     name === last ||
     `${name}Again` === last ||
     (name === "hang" && last === "drop") ||
+    (name === "guest" && last === "fetch") ||
     (name === "scuttle" && (last === "rebound" || last === "trip"))
   const after = last === "peal" ? TREADS : attacks
   return pick(
@@ -183,7 +216,7 @@ export const tollcrab: FoeKind = {
   guards(foe, { hero }) {
     const { mood, attack, cracks } = foe
     if (attack === "crack") return true
-    if (cracks === BARE || mood === "rest") return false
+    if (cracks === BARE || mood === "rest" || foe.mind?.isOut) return false
     // It has to look out to take aim, so whoever dares can hit it then. But over it
     // there is bronze.
     if (mood === "windup") return isOver(foe, hero)
@@ -193,18 +226,21 @@ export const tollcrab: FoeKind = {
    * As it peeps out in a wind-up, its bell takes half. One that is lifted takes none.
    * Out of its bell, it holds its claws before it until it lies open.
    */
-  softness({ mood, attack, cracks }) {
-    if (cracks === BARE) return mood === "rest" ? 1 : BEHIND_CLAWS
+  softness({ mood, attack, cracks, mind }) {
+    if (cracks === BARE || mind?.isOut)
+      return mood === "rest" ? 1 : BEHIND_CLAWS
     return mood === "windup" && !ATTACKS[attack]?.bears ? PEEPS_OUT : 1
   },
   act(foe, run) {
     const mind = mindOf(foe)
+    if (mind.idea === undefined) remember(foe, run)
     if (foe.health < mind.health) mind.blows += 1
     mind.health = foe.health
     if (foe.moodSteps === 1) {
       if (foe.mood === "rest") mind.opened = foe.health
       // It goes on with the same up there.
-      else if (foe.mood === "windup" && foe.attack !== "drop") mind.blows = 0
+      else if (foe.mood === "windup" && !GOES_ON.includes(foe.attack))
+        mind.blows = 0
     }
     const next = PHASES.at(foe.cracks + 1)
     if (next && foe.health <= next.from * HEALTH) crack(foe, run)
@@ -215,12 +251,19 @@ export const tollcrab: FoeKind = {
     if (isLifted && attack?.bears && mind.blows >= attack.bears + foe.cracks) {
       bonk(run, foe, "bell")
     }
+    // Its shadow goes with the throw that never came.
+    if (foe.mood === "rest" && thrownIn(run)?.state === "aims") {
+      takeBack(foe, run)
+    }
     switch (foe.mood) {
       case "idle": {
         // It has not attacked yet.
         if (!foe.attack) {
           enter(foe, run)
           if (foe.moodSteps < ENTRANCE_STEPS) break
+        } else if (mind.isOut) {
+          goHome(foe)
+          break
         } else phase.move(foe, run)
         // It runs after its chips while they still fly, once it has cracked.
         const idle = foe.attack === "peal" && foe.cracks > 0 ? 1 : phase.idle

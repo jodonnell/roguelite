@@ -82,6 +82,20 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       tone(synth, { from: from / 2, to: from * 0.8, loud: 0.18, ...round })
     })
   },
+  /** It heaves the bell up, as for a toll, and a doorbell in there rings twice. */
+  guest(synth) {
+    const shape = { attack: 0.75, length: 0.2, loud: 0.26, cutoff: 800 }
+    tone(synth, { type: "sawtooth", from: 82, to: 247, ...shape })
+    ;[0.1, 0.55].forEach((after) => {
+      bell(synth, { pitch: 659, after, length: 0.22, loud: 0.24, bent: 0.004 })
+      bell(synth, { pitch: 523, after: after + 0.15, length: 0.25, loud: 0.24 })
+    })
+  },
+  /** It has nothing on: a gasp, and feet that can't wait. */
+  fetch(synth) {
+    noise(synth, { from: 700, to: 1900, attack: 0.09, length: 0.05, loud: 0.3 })
+    taps(synth, [0.18, 0.25, 0.31, 0.36])
+  },
   /** It scrapes round on its heels, and taps twice. */
   rebound(synth) {
     const scrape = { attack: 0.08, length: 0.18, loud: 0.34, q: 2 }
@@ -114,6 +128,31 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     })
     const hum = { attack: 0.7, length: 0.2, loud: 0.2 }
     tone(synth, { from: 147, to: 196, ...hum })
+  },
+}
+
+/** What it says to those who have beaten it before. */
+const REMEMBERS: Readonly<Record<string, (synth: Synth) => void>> = {
+  /** A doorbell, and then a chuckle down in the bell. */
+  guest(synth) {
+    bell(synth, { pitch: 659, length: 0.7, loud: 0.3, bent: 0.004 })
+    bell(synth, { pitch: 523, after: 0.2, length: 0.9, loud: 0.3, bent: 0.004 })
+    ;[0.5, 0.64, 0.78].forEach((after, i) => {
+      const from = 190 - i * 22
+      const shape = { after, attack: 0.02, length: 0.08, cutoff: 700 }
+      tone(synth, {
+        type: "sawtooth",
+        from,
+        to: from * 0.7,
+        loud: 0.26,
+        ...shape,
+      })
+    })
+  },
+  /** The great bell, and the same again from somebody small. */
+  echo(synth) {
+    bell(synth, { pitch: 220, length: 0.8, loud: 0.34, bent: 0.02 })
+    bell(synth, { pitch: 880, after: 0.42, length: 0.9, loud: 0.3, bent: 0.02 })
   },
 }
 
@@ -165,6 +204,13 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   clapper: fling,
   clapperAgain: fling,
   rebound: run,
+  /** Up it goes, with a rush of air. */
+  guest(synth) {
+    const rush = { attack: 0.05, hold: 0.2, length: 0.5, loud: 0.32 }
+    noise(synth, { from: 300, to: 1500, q: 1.2, ...rush })
+    bell(synth, { pitch: 196, length: 0.8, loud: 0.3, bent: 0.04 })
+  },
+  fetch: run,
   nip: snap,
   nipAgain: snap,
   pounce: leap,
@@ -196,6 +242,7 @@ export const tollcrab: Partial<FoeVoice> = {
   strike(synth, attack) {
     STRIKES[attack]?.(synth)
   },
+  antics: REMEMBERS,
   rest(synth, { attack }) {
     RESTS[attack]?.(synth)
   },
@@ -220,7 +267,14 @@ export const comeToGrief = (synth: Synth, what: Bonk) => {
     tone(synth, { from: 260, to: 420, attack: 0.03, length: 0.2, loud: 0.26 })
     return
   }
-  const pitch = { bell: 175, clapper: 131, house: 117, shard: 330, wall: 208 }
+  const pitch = {
+    bell: 175,
+    clapper: 131,
+    house: 117,
+    outside: 392,
+    shard: 330,
+    wall: 208,
+  }
   const isBell = what === "bell" || what === "clapper" || what === "house"
   const length = isBell ? 2 : 0.4
   bell(synth, { pitch: pitch[what], length, loud: 0.6, bent: 0.04 })

@@ -510,6 +510,8 @@ export const playBoss = (
   setting: Setting,
   hands: LevelName | "mashing",
   spell?: SpellName,
+  /** May change the run before the boss has seen who comes. */
+  prepare: (run: Run) => void = () => {},
 ): Fight => {
   const run = startWith(setting)
   if (spell) run.spell = freshSpell(spell)
@@ -517,6 +519,7 @@ export const playBoss = (
   const [{ door }] = rooms[boss].exits
   const health = healthOfBosses(run)
   enterRoom(run, boss, door)
+  prepare(run)
   const keeper = { random: seedRandom(setting.random + 7) }
   const bot = hands === "mashing" ? null : createBot(run, LEVELS[hands], keeper)
   const mash = HANDS.mashing(keeper)

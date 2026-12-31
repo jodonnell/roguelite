@@ -14,6 +14,8 @@ import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import { drum } from "./drum"
+import { echoBell } from "./echoBell"
+import { thrownBell } from "./thrownBell"
 import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { dinnerGong } from "./dinnerGong"
@@ -186,6 +188,8 @@ const everything = () =>
     nightLamp,
     pan: dangler,
     ownHouse,
+    echoBell,
+    thrownBell,
     pennyJam,
     pocketWatch: dangler,
     popUp,

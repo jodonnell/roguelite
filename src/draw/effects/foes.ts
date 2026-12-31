@@ -23,6 +23,7 @@ const SAYS: Readonly<Record<Bonk, string>> = {
   bell: "clonk!",
   clapper: "BONG!",
   house: "home again!",
+  outside: "eyes shut!",
   robbed: "hey!",
   shard: "whoops!",
   wall: "stuck!",
