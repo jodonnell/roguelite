@@ -5,8 +5,9 @@
 ![Eight seeds](../shots/foes-new-b/dandelord.jpg)
 ![An echo that came home](../shots/foes-new-b/eavesdropper.jpg)
 
-A clip of these four, 17 seconds: [fight.mp4](../shots/foes-new-b/fight.mp4). The lonesole is in neither. All are staged: the hero
-was put there and moved by a script.
+![All five, near and at the size of the game](../shots/foes-new-b/painted.jpg)
+
+A clip of all five, 21 seconds: [fight.mp4](../shots/foes-new-b/fight.mp4). All are staged: the hero was put there and moved by a script.
 
 ## What there is
 
@@ -32,8 +33,15 @@ all that stands on the floor; attacks too slow to ever hit; a racket that rested
 
 The second found: a tapewyrm over a door that never got down to the hero; one that measured the block right before it; its place in
 `longShelves`; an eavesdropper that hurt by coming down on a head; shots that the new knacks didn't know; a bald dandelord and a
-racket that were too dark to be seen; a tape that never reached the wall it was meant for. All of these are mended, but a bald
-dandelord is still the darkest of them.
+racket that were too dark to be seen; a tape that never reached the wall it was meant for. All of these are mended.
+
+## The painted window
+
+All five, the chick, the seeds and the shout are painted after `docs/art/standard.md`: a boot of green leather, a racket of honey-colored
+wood with blue wings, a plum drum with a jade head, a white puff with a green face, and a violet bat with a trumpet of brass. All
+have lamps for eyes, which turn red only for an attack. In looking at them I took away a toe cap that looked like a beak, a belly that
+looked like a mouth, and hollows around the eyes of the dandelord that made him dark. His hair is now all gone after he has shot, so
+one sees that he is bald. In filming them I found that the boot hurt whoever had just struck it, on its way up. It doesn't any more.
 
 ## What is weak
 
@@ -41,7 +49,8 @@ dandelord is still the darkest of them.
   faster. A sloshpot takes 2.2, a biter 3.9. That was 36 castles, with 9 to 16 meetings each: too few to be sure.
 - They have no champions (`src/sim/champions/`) and take no part in pairs that fight together.
 - The bot never plays a rally on purpose, and never stands so that an echo hits somebody. A person will get more out of both.
-- Their figures were drawn before the painted window was chosen, and are to be painted that way next.
+- The tape is wider and brighter than the wyrm, which is small beside it. In a rest all five are dim, as all foes are.
+- What the painting of five more foes costs, ahead of time, isn't measured.
 
 ## For a person to judge
 
@@ -55,6 +64,7 @@ dandelord is still the darkest of them.
   bosses. Finds see the harm that was really done, so an echo from the jam jar at a soft foe counts it twice. I left that.
 - `stepShots.ts`, `shotWays.ts` and `shots.ts`: some shots go ways of their own (`ownWays.ts`), and a chick can be sent back.
 - The browser tests pass here only with the Chromium of this machine, given in a config outside of the repository.
+- `sparks/sheet.ts`: a question mark, as words in the air had none. `hatLover.ts` and `story/foes.ts`: a hat and three lines for each.
 - `events.ts`: `antic`, for what a foe does beside its moods. `trinkets/index.ts`: what the magpie finds on them.
 - `siege.test.ts` asks whether a kind flies instead of naming two. `test/bot/measure.ts` knows who threw what.
 - The first merge of `main` left out `src/draw/shots/attic.ts`, and the commit after it adds that. That merge doesn't pass alone.
