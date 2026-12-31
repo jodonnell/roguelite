@@ -5,6 +5,8 @@ import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
+import { line } from "../glass/brush"
+import { GILT, MILK, PLINTH } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const R = PINWHEEL.reach
@@ -14,16 +16,16 @@ const stick: Glass = [
   {
     points: limb([-3, 3, 2, -60, 0, -PINWHEEL.high], [5.5, 4, 3.4]),
     colors: ["#c9963a", "#dcae54"],
-    light: 0.76,
-    outer: 3.6,
-    cut: (_, y) => Math.floor(y / 27) + 9,
+    light: 1,
+    outer: 4,
+    painted: { ...GILT, round: 5 },
   },
   {
     points: [-28, 4, -20, -9, -4, -14, 14, -9, 24, 4],
     colors: ["#8a6a9a", "#7a5c8c"],
-    light: 0.6,
+    light: 0.8,
     outer: 4,
-    cut: (x) => Math.floor((x + 28) / 17),
+    painted: PLINTH,
   },
 ]
 /** Paper folded to the middle: each sail has a light side and a dark one. */
@@ -44,8 +46,14 @@ const sails: Glass = [
         ],
         colors: [OPAL[i % OPAL.length]],
         isSharp: true,
-        light: 1.08,
+        light: 1.15,
         outer: 3.6,
+        painted: {
+          ...MILK,
+          strokes: [
+            line([...at(9, 0.2), ...at(R * 0.7, 0.2)], 2, { strength: 0.5 }),
+          ],
+        },
       },
       {
         points: [
@@ -57,8 +65,9 @@ const sails: Glass = [
         ],
         colors: [["#7a9ce0", "#c07ac0", "#58b0a8", "#d8a24c", "#8a70d0"][i]],
         isSharp: true,
-        light: 0.8,
+        light: 0.95,
         outer: 3.6,
+        painted: { round: 9 },
       },
     ]
   }).flat(),
@@ -66,7 +75,8 @@ const sails: Glass = [
     points: ellipse(0, 0, 7, 7, 12),
     colors: ["#ffd564"],
     light: 1.1,
-    outer: 3,
+    outer: 3.4,
+    painted: GILT,
   },
 ]
 

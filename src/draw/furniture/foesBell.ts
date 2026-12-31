@@ -10,6 +10,8 @@ import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
+import { line, wash } from "../glass/brush"
+import { GILT, MILK, PLINTH } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const W = BELL.width / 2
@@ -22,21 +24,40 @@ const stand: Glass = [
   ...[-1, 1].map((way) => ({
     points: limb([way * 78, 2, way * 70, -90, way * 64, -BEAM], [9, 5.5, 5]),
     colors: ["#7a5c8c", "#8a6a9a", "#6c5080"],
-    light: 0.62,
-    outer: 4,
-    cut: (_: number, y: number) => Math.floor(y / 44) + 9,
+    light: 0.85,
+    outer: 4.5,
+    painted: {
+      ...PLINTH,
+      // Turned on a lathe
+      strokes: [-34, -78, -84, -122].map((y) =>
+        line([way * 74 - 9, y, way * 74, y + 3, way * 72 + 9, y], 2.6),
+      ),
+    },
   })),
   {
     points: limb([-84, -BEAM + 8, 0, -BEAM - 9, 84, -BEAM + 8], [5, 9, 5]),
     colors: GOLD,
-    light: 0.76,
-    outer: 4,
-    cut: strips(0, 29),
+    light: 1,
+    outer: 4.5,
+    painted: {
+      ...GILT,
+      strokes: [
+        line([-78, -BEAM + 9, 0, -BEAM - 5, 78, -BEAM + 9], 2.2, {
+          strength: 0.6,
+        }),
+      ],
+    },
   },
 ]
 /** It hangs from 0. */
 const bell: Glass = [
-  { points: ellipse(0, H + 4, 11, 12, 14), colors: GOLD, light: 0.8, outer: 4 },
+  {
+    points: ellipse(0, H + 4, 11, 12, 14),
+    colors: [GOLD[0]],
+    light: 1,
+    outer: 4,
+    painted: GILT,
+  },
   {
     points: [
       -12,
@@ -60,42 +81,55 @@ const bell: Glass = [
       -25,
       14,
     ],
-    colors: GOLD,
-    light: 0.84,
-    outer: 5,
-    cut: strips(0, 23),
+    colors: [GOLD[0]],
+    light: 1.05,
+    outer: 5.5,
+    painted: {
+      ...GILT,
+      round: 26,
+      hatch: 0.14,
+      strokes: [
+        line([-26, 19, 0, 23, 26, 19], 2.8, { strength: 0.8 }),
+        line([-27, 25, 0, 29, 27, 25], 2, { strength: 0.6 }),
+        wash([-34, H - 27, 0, H - 24, 34, H - 27], 8, 0.6),
+        // Eyes that are shut, until somebody rings it
+        ...[-1, 1].map((way) =>
+          line([way * 5, 44, way * 12, 50, way * 20, 44], 4, {
+            width: [2.6, 4, 2.6],
+          }),
+        ),
+        line([17, 34, 21, 52, 24, 66], 3.4, { paint: "light" }),
+      ],
+    },
   },
   {
     points: [-39, H - 21, 39, H - 21, W + 2, H, -W - 2, H],
     colors: OPAL,
     isSharp: true,
-    light: 1,
+    light: 1.15,
     outer: 4,
-    cut: strips(0, 15),
+    inner: 2,
+    cut: strips(0, 23),
+    painted: MILK,
   },
-  // Eyes that are shut, until somebody rings it
-  ...[-1, 1].map((way) => ({
-    points: limb([way * 6, 46, way * 13, 51, way * 20, 46], [2, 3.4, 2]),
-    colors: ["#3a2458"],
-    light: 0.3,
-    outer: 0.8,
-  })),
 ]
 /** Whom it is for: a likeness in a frame, on top of the beam. */
 const plaque: Glass = [
   {
     points: ellipse(0, 0, 53, 53, 36),
     colors: OPAL,
-    light: 0.98,
+    light: 1.12,
     outer: 5,
-    cut: fan(0, 0, 18),
+    inner: 2.4,
+    cut: fan(0, 0, 12),
+    painted: { ...MILK, round: 12 },
   },
   {
     points: ellipse(0, 0, 41, 41, 32),
-    colors: ["#5a76c8", "#6886d4", "#4c68b8"],
-    light: 0.8,
+    colors: ["#5a76c8"],
+    light: 0.9,
     outer: 4,
-    cut: fan(0, 0, 9),
+    painted: { deep: "#2c2c80", high: "#a8c8ff", round: 40, relief: 0.5 },
   },
 ]
 const PLAQUE_Y = -BEAM - 46

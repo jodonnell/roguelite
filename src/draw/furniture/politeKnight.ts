@@ -1,11 +1,13 @@
 import { Container } from "pixi.js"
 import { KNIGHT } from "@/src/sim/furniture/politeKnight"
 import { mix } from "../between"
-import { strips } from "../glass/cuts"
+import { lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
+import { line, ring, wash } from "../glass/brush"
+import { GILT, MILK, PLINTH, STEEL as SHEEN } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const STEEL = ["#8f9cc8", "#a0acd4", "#808cb8"]
@@ -22,7 +24,7 @@ const legs: Glass = [
     isSharp: true,
     light: 0.6,
     outer: 4.6,
-    cut: strips(0, 27),
+    painted: { ...PLINTH, strokes: [line([-46, -5, 0, -4, 46, -5], 2.4)] },
   },
   ...[-1, 1].flatMap((way) => [
     {
@@ -31,9 +33,16 @@ const legs: Glass = [
         [12, 11, 9],
       ),
       colors: way < 0 ? DARK : STEEL,
-      light: way < 0 ? 0.6 : 0.72,
-      outer: 4,
-      cut: (_: number, y: number) => Math.floor(y / 26) + 9,
+      light: way < 0 ? 0.7 : 0.9,
+      outer: 4.5,
+      painted: {
+        ...SHEEN,
+        // Its knee, which has bent before every queen there was
+        strokes: [
+          line([way * 17 - 12, -53, way * 17, -57, way * 17 + 12, -52], 2.6),
+          line([way * 17 - 12, -41, way * 17, -37, way * 17 + 12, -41], 2.6),
+        ],
+      },
     },
     {
       points: [
@@ -48,8 +57,9 @@ const legs: Glass = [
       ],
       colors: way < 0 ? DARK : STEEL,
       isSharp: true,
-      light: 0.7,
+      light: 0.85,
       outer: 4,
+      painted: { ...SHEEN, round: 8 },
     },
   ]),
 ]
@@ -60,23 +70,31 @@ const chest: Glass = [
       -27, 8, -31, -14, -34, -44, -18, -60, 18, -60, 35, -44, 30, -14, 25, 8,
     ],
     colors: STEEL,
-    light: 0.74,
-    outer: 5,
-    cut: (x, y) => (x < 4 ? 0 : 1) + (y > -12 ? 4 : 0),
+    light: 0.95,
+    outer: 5.5,
+    painted: {
+      ...SHEEN,
+      round: 22,
+      strokes: [
+        line([5, -58, 9, -34, 5, 6], 2.4, { strength: 0.6 }),
+        line([-24, 2, 0, 5, 24, 2], 2.6, { strength: 0.7 }),
+        wash([-26, -50, 0, -56, 26, -50], 9, 0.5),
+      ],
+    },
   },
   {
     points: limb([-28, -8, 0, -4, 28, -8], [4.5, 5, 4.5]),
     colors: ["#ffd564", "#ffc23e"],
-    light: 0.9,
-    outer: 3.4,
-    cut: strips(0, 15),
+    light: 1.05,
+    outer: 3.6,
+    painted: GILT,
   },
   {
     points: [6, -48, 24, -42, 20, -26, 10, -20, 2, -30],
     colors: OPAL,
-    light: 0.98,
-    outer: 3.4,
-    cut: (x, y) => (x + y * 0.4 < 0 ? 0 : 1),
+    light: 1.2,
+    outer: 3.6,
+    painted: MILK,
   },
 ]
 /** Hangs from the shoulder. In a bow it is laid over the heart. */
@@ -84,34 +102,61 @@ const arm: Glass = [
   {
     points: limb([0, 0, 5, 22, 2, 46], [10, 9, 7]),
     colors: STEEL,
-    light: 0.76,
-    outer: 4,
-    cut: (_, y) => Math.floor(y / 21) + 4,
+    light: 0.95,
+    outer: 4.5,
+    painted: {
+      ...SHEEN,
+      round: 9,
+      strokes: [
+        line([-10, 12, 3, 16, 15, 12], 2.4),
+        line([-6, 25, 4, 28, 14, 25], 2.4),
+      ],
+    },
   },
   {
     points: ellipse(2, 51, 9, 9, 12),
     colors: ["#a0acd4"],
-    light: 0.8,
+    light: 0.95,
     outer: 4,
+    painted: { ...SHEEN, round: 8 },
   },
 ]
 const head: Glass = [
   {
     points: [-22, 2, -25, -20, -14, -38, 6, -41, 22, -28, 27, -10, 19, 4],
     colors: STEEL,
-    light: 0.8,
-    outer: 4.8,
-    cut: (x) => (x < 2 ? 0 : 1),
+    light: 1,
+    outer: 5.5,
+    painted: {
+      ...SHEEN,
+      round: 20,
+      strokes: [
+        line([-15, -34, -6, -18, -12, 1], 2.4, { strength: 0.6 }),
+        // The holes that it would breathe through
+        ...[6, 12, 18].map((x) => line(ring(x, -4 + x * 0.1, 0.9), 2)),
+      ],
+    },
   },
   // Nobody is in there, but somebody has left the light on.
   {
-    points: [0, -22, 26, -19, 27, -13, 0, -12],
-    colors: ["#ffe58a", "#fff0b0"],
+    points: [-1, -24, 26, -20, 27, -11, 0, -11],
+    colors: ["#1c1040"],
     isSharp: true,
-    light: 1.25,
-    outer: 3.4,
-    cut: strips(0, 11),
+    light: 0.6,
+    outer: 3.6,
+    painted: {},
   },
+  ...lampEye(
+    {
+      x: 15,
+      y: -16,
+      size: 5.4,
+      color: "#ffc84a",
+      high: "#fff2b0",
+      inward: 1,
+    },
+    "calm",
+  ),
 ]
 /** A feather out of the top of the helmet, back from 0. */
 const plume: Glass = [
@@ -120,9 +165,16 @@ const plume: Glass = [
       0, 2, -4, -20, -20, -33, -44, -30, -59, -11, -44, -14, -30, -12, -16, -2,
     ],
     colors: OPAL,
-    light: 1,
+    light: 1.15,
     outer: 4,
-    cut: (x, y) => Math.floor((x + y * 0.5) / 13) + 9,
+    cut: (x, y) => Math.floor((x + y * 0.5) / 22) + 9,
+    inner: 2,
+    painted: {
+      ...MILK,
+      strokes: [
+        line([-3, -2, -18, -22, -38, -22, -54, -13], 2.2, { strength: 0.7 }),
+      ],
+    },
   },
 ]
 

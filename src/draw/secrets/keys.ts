@@ -1,5 +1,6 @@
 import { fan } from "../glass/cuts"
 import type { Glass, Shape } from "../glass/paintPart"
+import { GILT, MILK } from "./paint"
 import { OPAL } from "./opal"
 
 /** The shapes that a key's head has, and that its keyhole has as well, around 0. */
@@ -31,17 +32,19 @@ export const keyGlasses: readonly Glass[] = HEADS.map((head): Glass => [
     ],
     colors: ["#ffd564", "#ffc23e", "#ffe08a"],
     isSharp: true,
-    light: 1.02,
-    outer: 4,
-    cut: (_, y) => Math.floor(y / 18),
+    light: 1.25,
+    outer: 4.5,
+    painted: { ...GILT, round: 5 },
   },
   {
     points: head,
     colors: OPAL,
     isSharp: true,
-    light: 1.14,
-    outer: 4.4,
-    cut: fan(0, 0, 7),
+    light: 1.35,
+    outer: 5,
+    inner: 2.4,
+    cut: fan(0, 0, 5),
+    painted: MILK,
   },
 ])
 

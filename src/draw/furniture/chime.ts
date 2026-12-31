@@ -7,6 +7,7 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { limb } from "../glass/shapes"
 import { easeOut } from "../pose"
+import { GILT, MILK, PLINTH } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const R = CHIME
@@ -54,16 +55,18 @@ const crook: Glass = [
       [5, 4.5, 4.5, 4.5, 4, 3.5, 3],
     ),
     colors: ["#c9963a", "#b8852e", "#dcae54"],
-    light: 0.7,
-    outer: 3.6,
-    cut: (_, y) => Math.floor(y / 34) + 20,
+    light: 1,
+    outer: 4,
+    inner: 2,
+    cut: (_, y) => Math.floor(y / 60) + 20,
+    painted: { ...GILT, round: 5 },
   },
   {
     points: [-72, 3, -62, -10, -46, -15, -30, -10, -22, 3],
     colors: ["#8a6a9a", "#7a5c8c"],
-    light: 0.6,
+    light: 0.8,
     outer: 4,
-    cut: (x) => Math.floor((x + 72) / 17),
+    painted: PLINTH,
   },
 ]
 const pane = (colors: readonly string[], light: number): Glass => [
@@ -81,6 +84,7 @@ const pane = (colors: readonly string[], light: number): Glass => [
     outer: 5,
     inner: 2.4,
     cut: (x, y) => (x < 0 ? 0 : 1) + (y < 8 ? 0 : 2),
+    painted: { ...MILK, round: 14, relief: 1 },
   },
 ]
 const dark = pane(["#8f98c4", "#a49cc8", "#8aa4c4", "#9a94bc"], 0.62)

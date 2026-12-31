@@ -21,9 +21,10 @@ export const strayKey = secretLook({
         view.visible = piece.state === ""
         view.position.set(piece.x, piece.y - 24 + Math.sin(time / 24) * 7)
         view.rotation = Math.sin(time / 31) * 0.22
-        view.scale.x = Math.cos(time / 45) * 0.3 + 0.75
+        view.scale.set(1.15)
+        view.scale.x *= Math.cos(time / 45) * 0.2 + 0.8
         halo.tint = opalTint(time)
-        halo.alpha = 0.3
+        halo.alpha = 0.55 + 0.15 * Math.sin(time / 24)
       },
       lights: () => [
         opalLight(

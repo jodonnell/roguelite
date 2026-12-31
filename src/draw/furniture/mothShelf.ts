@@ -5,6 +5,8 @@ import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
+import { line } from "../glass/brush"
+import { MILK } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { goldEdge } from "./gold"
 
@@ -19,7 +21,9 @@ const shelf: Glass = [
     isSharp: true,
     light: 0.9,
     outer: 4,
-    cut: strips(0, 29),
+    inner: 2.2,
+    cut: strips(0, 41),
+    painted: MILK,
   },
   ...goldEdge(-W, W),
 ]
@@ -30,15 +34,24 @@ const wing: Glass = [
     colors: OPAL,
     light: 1.12,
     outer: 3.2,
-    cut: (x, y) => (y < -4 ? 0 : 1) + (x > 16 ? 2 : 0),
+    inner: 2,
+    cut: (_, y) => (y < -4 ? 0 : 1),
+    painted: {
+      ...MILK,
+      strokes: [
+        line([3, 0, 12, -11, 24, -20], 1.8, { strength: 0.6 }),
+        line([4, 4, 11, 4, 19, 6], 1.8, { strength: 0.6 }),
+      ],
+    },
   },
 ]
 const body: Glass = [
   {
     points: ellipse(0, 0, 4.5, 11, 12),
     colors: ["#b89ad8"],
-    light: 0.8,
+    light: 0.95,
     outer: 3,
+    painted: { deep: "#4a2a8c", high: "#f0d8ff", round: 5 },
   },
   {
     points: limb([-7, -22, -3, -14, 0, -9], [1.2, 1.8]),

@@ -1,10 +1,13 @@
-import { Container, Graphics } from "pixi.js"
+import { Container } from "pixi.js"
 import { SHUTTERS } from "@/src/sim/furniture/shyShutters"
-import { fan, strips } from "../glass/cuts"
+import { fan } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { arch, box, ellipse, limb } from "../glass/shapes"
+import { arch, box } from "../glass/shapes"
+import { line, wash } from "../glass/brush"
+import { lampEye } from "../glass/gaze"
+import { GILT, MILK } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const W = SHUTTERS.wide
@@ -15,58 +18,78 @@ const window: Glass = [
   {
     points: arch(0, H + 9, 2 * W + 26, 2 * H + 24),
     colors: ["#c9963a", "#b8852e", "#dcae54"],
-    light: 0.72,
+    light: 0.95,
     outer: 5,
-    cut: fan(0, 0, 17),
+    inner: 2.4,
+    cut: fan(0, 0, 11),
+    painted: { ...GILT, round: 8 },
   },
   {
     points: arch(0, H, 2 * W, 2 * H),
     colors: OPAL,
     light: 1.12,
     outer: 4,
-    cut: fan(0, H * 0.3, 11, [40]),
+    cut: fan(0, H * 0.3, 9),
+    painted: MILK,
   },
   {
     points: box(-W - 18, H + 2, 2 * W + 36, 14),
     colors: ["#dcae54", "#c9963a"],
     isSharp: true,
-    light: 0.8,
-    outer: 4,
-    cut: strips(0, 31),
+    light: 1,
+    outer: 4.5,
+    painted: GILT,
   },
 ]
 /** One shutter, hinged at 0, and closed to the right of it. An eye is painted on it. */
 const shutter: Glass = [
   {
     points: [0, H, 0, -H * 0.12, 9, -H * 0.5, 26, -H * 0.82, W, -H, W, H],
-    colors: ["#4a8a9a", "#5698a8", "#407c8c"],
+    colors: ["#3f8c9c"],
     isSharp: true,
-    light: 0.72,
-    outer: 4.6,
-    cut: (_, y) => Math.floor((y + H) / 19),
+    light: 0.95,
+    outer: 5,
+    painted: {
+      deep: "#1c2868",
+      high: "#a8f0dc",
+      round: 9,
+      hatch: 0.12,
+      strokes: [
+        // Its slats
+        ...[-0.6, -0.34, -0.1, 0.48, 0.7, 0.88].map((part) =>
+          line([7, H * part, W / 2, H * part + 2, W - 6, H * part], 2.6, {
+            strength: 0.7,
+          }),
+        ),
+        // The lid of an eye that is shut, with its lashes
+        line([10, 6, 26, 15, 42, 6], 5, { width: [3, 5, 3] }),
+        ...[-1, 0, 1].map((way) =>
+          line(
+            [26 + way * 10, way ? 12 : 15, 26 + way * 14, way ? 21 : 25],
+            3,
+            { width: [3, 2] },
+          ),
+        ),
+        wash([W - 7, -H * 0.8, W - 7, H], 6, 0.4),
+      ],
+    },
   },
-  {
-    points: limb([12, 8, 26, 17, 41, 8], [2.4, 4, 2.4]),
-    colors: ["#1c2c4c"],
-    light: 0.3,
-    outer: 1,
-  },
-  ...[14, 26, 38].map((x) => ({
-    points: limb([x, x === 26 ? 19 : 14, x + (x - 26) * 0.3, 27], [2, 1.4]),
-    colors: ["#1c2c4c"],
-    light: 0.3,
-    outer: 0.6,
-  })),
 ]
 /** What looks out as long as nobody looks in. */
-const eyes: Glass = [-1, 1].flatMap((way) => [
-  {
-    points: ellipse(way * 17, 4, 13, 15, 16),
-    colors: ["#fffaf0"],
-    light: 1.1,
-    outer: 3.4,
-  },
-])
+const eyes: Glass = [-1, 1].flatMap((way) =>
+  lampEye(
+    {
+      x: way * 17,
+      y: 4,
+      size: 13,
+      color: "#ffcf5c",
+      high: "#fff6c4",
+      inward: way < 0 ? 1 : -1,
+      dark: "#3a2070",
+    },
+    "wide",
+  ),
+)
 
 export const shyShutters = secretLook({
   glasses: [window, shutter, eyes],
@@ -78,11 +101,7 @@ export const shyShutters = secretLook({
       leaf.x = -way * -W
       return { leaf, way }
     })
-    const pupils = new Graphics()
-      .circle(-17, 4, 6)
-      .circle(17, 4, 6)
-      .fill("#2c1c48")
-    const face = new Container({ children: [createPart(eyes).view, pupils] })
+    const face = new Container({ children: [createPart(eyes).view] })
     const view = new Container({
       children: [
         halo,
@@ -118,7 +137,7 @@ export const shyShutters = secretLook({
         // At last it only shines, and whoever it was has gone to tell the others.
         face.visible = open > 0.05
         face.alpha = isOpen ? Math.max(0, 1 - piece.steps / 40) : 1
-        pupils.x = look
+        face.x = look
         const blinks = Math.floor(time) % 170 < 6 ? 0.1 : 1
         face.scale.y = blinks * Math.min(1, 0.4 + open)
         view.x = piece.x + Math.sin(blush * 2.2) * blush * 0.2

@@ -9,6 +9,7 @@ import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
 import { easeOut } from "../pose"
 import { PICTURE, pictures } from "../secrets/chapters"
+import { MILK } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 /** The rim that all of them have, which is of opal. */
@@ -18,7 +19,9 @@ const rim: Glass = [
     colors: OPAL,
     light: 1.06,
     outer: 6,
-    cut: fan(0, 0, 14),
+    inner: 2.6,
+    cut: fan(0, 0, 12),
+    painted: MILK,
   },
 ]
 const SIZE = 0.46

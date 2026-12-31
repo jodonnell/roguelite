@@ -7,6 +7,9 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
 import { easeOut } from "../pose"
+import { line } from "../glass/brush"
+import { lampEye } from "../glass/gaze"
+import { GILT, MILK } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const W = URN.width / 2
@@ -42,10 +45,21 @@ export const potOf = (glaze: readonly string[], light = 0.8): Glass => [
       W * 0.5,
       -2,
     ],
-    colors: glaze,
-    light,
-    outer: 5,
-    cut: (x, y) => Math.floor((x + W) / 23) + (y > -H * 0.4 ? 7 : 0),
+    colors: [glaze[0]],
+    light: light * 1.15,
+    outer: 5.5,
+    painted: {
+      round: 24,
+      hatch: 0.14,
+      strokes: [
+        line([-W, -H * 0.17, 0, -H * 0.12, W, -H * 0.17], 2.6, {
+          strength: 0.7,
+        }),
+        line([W * 0.7, -H * 0.56, W * 0.74, -H * 0.4, W * 0.6, -H * 0.24], 3, {
+          paint: "light",
+        }),
+      ],
+    },
   },
   // A collar under the lid. Lower down, it would look like teeth.
   {
@@ -63,7 +77,9 @@ export const potOf = (glaze: readonly string[], light = 0.8): Glass => [
     isSharp: true,
     light: light * 1.15,
     outer: 3,
-    cut: strips(0, 15),
+    inner: 2,
+    cut: strips(0, 21),
+    painted: MILK,
   },
   // Two handles, held against its sides
   ...[-1, 1].map((way) => ({
@@ -79,51 +95,51 @@ export const potOf = (glaze: readonly string[], light = 0.8): Glass => [
       [4, 4.5, 3.5],
     ),
     colors: [glaze[1]],
-    light,
-    outer: 3.4,
+    light: light * 1.15,
+    outer: 4,
+    painted: { round: 5 },
   })),
 ]
 const lid = (glaze: readonly string[]): Glass => [
   {
     points: [-W * 0.86, 3, -W * 0.6, -11, W * 0.6, -11, W * 0.86, 3],
-    colors: glaze,
-    light: 0.9,
-    outer: 4.4,
-    cut: (x) => Math.floor((x + W) / 23),
+    colors: [glaze[0]],
+    light: 1.05,
+    outer: 4.5,
+    painted: { round: 7 },
   },
   {
     points: ellipse(0, -15, 8, 7, 12),
     colors: ["#ffd564"],
-    light: 1,
-    outer: 3,
+    light: 1.1,
+    outer: 3.6,
+    painted: GILT,
   },
 ]
-const eye = (way: number, isShut: boolean): Glass[number] =>
-  isShut
-    ? {
-        points: limb(
-          [way * 6, -H * 0.62, way * 12, -H * 0.58, way * 19, -H * 0.62],
-          [2, 3, 2],
-        ),
-        colors: ["#241638"],
-        light: 0.3,
-        outer: 1,
-      }
-    : {
-        points: ellipse(way * 12, -H * 0.62, 5.5, 7, 12),
-        colors: ["#fff4d8"],
-        light: 1.1,
-        outer: 3.4,
-      }
-const awake: Glass = [eye(-1, false), eye(1, false)]
+const eye = (way: 1 | -1, isShut: boolean): Glass =>
+  lampEye(
+    {
+      x: way * 13,
+      y: -H * 0.58,
+      size: 7,
+      color: "#ffcf5c",
+      high: "#fff6c4",
+      inward: way < 0 ? 1 : -1,
+      dark: "#24104c",
+      hasLash: true,
+    },
+    isShut ? "shut" : "calm",
+  )
+const awake: Glass = [...eye(-1, false), ...eye(1, false)]
 const cross: Glass = [
-  eye(-1, true),
-  eye(1, true),
+  ...eye(-1, true),
+  ...eye(1, true),
   {
     points: limb([-7, -H * 0.24, 0, -H * 0.28, 7, -H * 0.24], [2, 3, 2]),
     colors: ["#241638"],
     light: 0.3,
     outer: 1,
+    painted: {},
   },
 ]
 const lids = POTS.map(lid)

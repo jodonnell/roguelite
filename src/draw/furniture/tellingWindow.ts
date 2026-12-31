@@ -6,6 +6,7 @@ import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { arch, box } from "../glass/shapes"
+import { GILT, MILK } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { POTS, potOf } from "./urn"
 
@@ -22,7 +23,9 @@ const frame: Glass = [
     colors: OPAL,
     light: 0.96,
     outer: 6,
-    cut: fan(0, -HIGH * 0.4, 21),
+    inner: 2.6,
+    cut: fan(0, -HIGH * 0.4, 15),
+    painted: MILK,
   },
   {
     points: arch(0, 0, WIDE, HIGH),
@@ -30,15 +33,16 @@ const frame: Glass = [
     light: 0.7,
     outer: 5,
     inner: 2.4,
-    cut: fan(0, -12, 13, [70, 104]),
+    cut: fan(0, -12, 9, [104]),
+    painted: { deep: "#140c48", high: "#7a8cf0", round: 60, relief: 0.6 },
   },
   {
     points: box(-WIDE / 2, -17, WIDE, 17),
     colors: ["#c9963a", "#b8852e"],
     isSharp: true,
-    light: 0.7,
-    outer: 4,
-    cut: (x) => Math.floor((x + WIDE) / 41),
+    light: 1,
+    outer: 4.5,
+    painted: GILT,
   },
 ]
 /** What comes out of the right one. */
@@ -50,6 +54,7 @@ const beam: Glass = [
     light: 1.35,
     outer: 3,
     cut: fan(0, 30, 24),
+    painted: { ...MILK, relief: 0.2 },
   },
 ]
 const dim = POTS.map((glaze) => potOf(glaze, 0.62))

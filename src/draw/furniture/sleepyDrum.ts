@@ -1,11 +1,14 @@
 import { Container } from "pixi.js"
 import { DRUM, DRUM_BEATS } from "@/src/sim/furniture/sleepyDrum"
-import { fan, strips } from "../glass/cuts"
+import { fan } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
 import { createSpring } from "../spring"
+import { line, wash } from "../glass/brush"
+import { lampEye } from "../glass/gaze"
+import { GILT, MILK, PLINTH } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const W = DRUM.width / 2
@@ -28,55 +31,61 @@ const barrel: Glass = [
       W - 9,
       0,
     ],
-    colors: ["#6a4aa0", "#7a58b0", "#5c3e90"],
-    light: 0.72,
-    outer: 5.4,
-    cut: strips(0, 25),
+    colors: ["#7a50b8"],
+    light: 0.95,
+    outer: 5.5,
+    painted: {
+      ...PLINTH,
+      round: 28,
+      strokes: [wash([-W, -H + 22, 0, -H + 26, W, -H + 22], 10, 0.6)],
+    },
   },
   // The skin, which is what one bounces on
   {
     points: ellipse(0, -H + 8, W + 4, 12, 26),
     colors: OPAL,
-    light: 1.02,
+    light: 1.15,
     outer: 5,
-    cut: fan(0, -H + 8, 9, [26]),
+    inner: 2.2,
+    cut: fan(0, -H + 8, 9),
+    painted: MILK,
   },
   {
     points: limb([-W + 8, -7, 0, -2, W - 8, -7], [5, 6, 5]),
     colors: ["#ffd564", "#ffc23e"],
-    light: 0.86,
-    outer: 3.4,
-    cut: strips(0, 23),
+    light: 1.05,
+    outer: 4,
+    painted: GILT,
   },
 ]
+const eye = {
+  x: 0,
+  y: 0,
+  size: EYE.size,
+  color: "#ffcf5c",
+  high: "#fff6c4",
+  inward: 1,
+  dark: "#2c1454",
+  hasLash: true,
+} as const
+/** A heavy lid, with its lashes. */
 const asleep: Glass = [
   {
     points: ellipse(0, 0, EYE.size, EYE.size * 0.9, 16),
-    colors: ["#8a68c0"],
-    light: 0.7,
+    colors: ["#b48ae4"],
+    light: 1.05,
     outer: 3.6,
-  },
-  {
-    points: limb([-10, 0, 0, 6, 10, 0], [2, 3.4, 2]),
-    colors: ["#241638"],
-    light: 0.3,
-    outer: 0.8,
+    painted: {
+      ...PLINTH,
+      strokes: [
+        line([-10, 1, 0, 8, 10, 1], 4, { width: [3, 4.4, 3] }),
+        line([-6, 5, -8, 9], 2.4, { width: [2.4] }),
+        line([6, 5, 8, 9], 2.4, { width: [2.4] }),
+      ],
+    },
   },
 ]
-const awake: Glass = [
-  {
-    points: ellipse(0, 0, EYE.size, EYE.size, 16),
-    colors: ["#fff4d8"],
-    light: 1.25,
-    outer: 3.6,
-  },
-  {
-    points: ellipse(0, 1, 5.5, 6.5, 12),
-    colors: ["#241638"],
-    light: 0.3,
-    outer: 0,
-  },
-]
+const awake = lampEye(eye, "wide")
 /** What it says in its sleep. */
 const snore: Glass = [
   {

@@ -2,13 +2,15 @@ import { Container } from "pixi.js"
 import { KEYHOLE } from "@/src/sim/furniture/keyhole"
 import { KEY_SHAPES } from "@/src/sim/secrets/strayKey"
 import { secretOf } from "@/src/sim/secrets/secret"
-import { fan, strips } from "../glass/cuts"
+import { fan } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { arch } from "../glass/shapes"
 import { easeOut } from "../pose"
 import { holeOf } from "../secrets/keys"
+import { line, ring } from "../glass/brush"
+import { GILT, MILK, PLINTH } from "../secrets/paint"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 
 const W = KEYHOLE.width
@@ -19,9 +21,11 @@ const frame: Glass = [
   {
     points: arch(0, 7, W + 24, H + 20),
     colors: ["#c9963a", "#b8852e", "#dcae54"],
-    light: 0.74,
+    light: 1,
     outer: 5,
-    cut: fan(0, -H / 2, 15),
+    inner: 2.4,
+    cut: fan(0, -H / 2, 11),
+    painted: { ...GILT, round: 8 },
   },
   {
     points: arch(0, 0, W, H),
@@ -29,15 +33,30 @@ const frame: Glass = [
     light: 1.15,
     outer: 4,
     cut: fan(0, -H * 0.4, 9),
+    painted: MILK,
   },
 ]
 const doors = Array.from({ length: KEY_SHAPES }, (_, shape): Glass => [
   {
     points: arch(0, 0, W, H),
-    colors: ["#5c4a9c", "#6a56ac", "#50408c"],
-    light: 0.68,
-    outer: 4.6,
-    cut: strips(0, 21),
+    colors: ["#6a50b0"],
+    light: 0.9,
+    outer: 5,
+    painted: {
+      ...PLINTH,
+      round: 12,
+      strokes: [
+        // Its boards, and the nails in them
+        ...[-0.22, 0.22].map((part) =>
+          line([W * part, -4, W * part + 1, -H / 2, W * part, -H + 6], 2.4, {
+            strength: 0.65,
+          }),
+        ),
+        ...[-0.36, 0, 0.36].map((part) =>
+          line(ring(W * part, -9, 1.4), 3, { paint: "#e8b84c" }),
+        ),
+      ],
+    },
   },
   ...holeOf(shape, 0.92).map((hole) => ({
     ...hole,
