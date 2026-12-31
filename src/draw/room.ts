@@ -1,3 +1,4 @@
+import { isWon as isRoomWon } from "@/src/sim/room"
 import {
   AlphaFilter,
   Container,
@@ -401,7 +402,7 @@ export const createRoomView = (): RoomView => {
       if (shown.isClear) shown.level = Math.min(1, shown.level + LEVEL_SPEED)
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
       ground.visible = shown.part < 1
-      const isCalm = run.rooms[run.at].foes.length === 0
+      const isCalm = isRoomWon(run.rooms[run.at])
       calm += ((isCalm ? 1 : FIGHT_CALM) - calm) * CALM_SPEED
       // In a still room all of the light breathes.
       const breath = 1 + Math.sin(time / 95) * 0.07 * calm

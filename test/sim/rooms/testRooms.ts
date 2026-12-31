@@ -19,7 +19,6 @@ import { propByMark } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
-  type Kind,
   type Plan,
   readPicture,
   type Side,
@@ -126,12 +125,13 @@ const createSearch = (plan: Plan, avoidsSpikes = true) => {
     trips.set(key, found)
     return found
   }
-  return (from: Spot): Found => {
+  return (from: Spot, mostDoors = Infinity): Found => {
     const reached = new Set<Side>()
     const seen = new Set([keyOf(from)])
     const open = [from]
     const spots: Spot[] = []
     for (let spot = open.pop(); spot; spot = open.pop()) {
+      if (reached.size >= mostDoors) break
       spots.push(spot)
       for (const { doors, stop } of tripsFrom(spot)) {
         for (const door of doors) reached.add(door)
@@ -177,12 +177,12 @@ const entrances = (name: string, plan: Plan, side: Side) =>
     return { hero: run.hero, foes: run.rooms[room].foes }
   })
 
-/**
- * Tests all rooms of these kinds. It takes a while, so the halls have a file of
- * their own, and the two run at once.
- */
-export const testRooms = (isKind: (kind: Kind) => boolean) => {
-  const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
+/** A room takes a while, so each of this many files tests its share of them. */
+const FILES = 4
+
+/** Tests the rooms that are for this file, from 0 on. The files run at once. */
+export const testRooms = (file: number) => {
+  const templates = Object.entries(rooms).filter((_, i) => i % FILES === file)
   describe.each(templates)("the room %s", (name, template) => {
     const plan = readPicture(template.picture)
     // A search takes a while, so those that would find the same are one.
@@ -241,7 +241,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     it("has a way out of every place that a hero can fall into", () => {
       const [side] = doorsOf(bare)
       for (const spot of inSpikes(standAt(bare, side)).spots) {
-        const { reached } = inSpikes(spot)
+        const { reached } = inSpikes(spot, 1)
         const { x, y } = spot
         expect(reached.size, `from ${x / CELL}, ${y / CELL}`).toBeGreaterThan(0)
       }

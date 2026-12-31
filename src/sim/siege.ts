@@ -61,6 +61,7 @@ const APART = 1.5 * CELL
 /** So high over a floor is what flies. */
 const FLIES_AT = 2 * CELL
 const HOARD_FROM = 3 * CELL
+const FROM_OTHERS = 2.5 * CELL
 
 const WAYS = [
   [-1, 0],
@@ -277,14 +278,20 @@ const open = (run: Run, room: Room, siege: Siege) => {
   for (const { column, row, was } of siege.bars) room.grid[row][column] = was
   siege.bars = []
   const { hero } = run
-  // Next to the hero, but not on it.
-  const [{ x, y }] = floorsOf(room, siege)
-    .filter((place) => between(place, hero) > APART)
-    .toSorted(
-      (a, b) =>
-        Math.abs(between(a, hero) - HOARD_FROM) -
-        Math.abs(between(b, hero) - HOARD_FROM),
-    )
+  const { seller } = run.finds
+  const others = [...room.stands, ...(seller?.room === run.at ? [seller] : [])]
+  // Next to the hero, but not on it, nor in front of what else there is.
+  const places = floorsOf(room, siege).filter(
+    (place) => between(place, hero) > APART,
+  )
+  const free = places.filter((place) =>
+    others.every((other) => between(place, other) > FROM_OTHERS),
+  )
+  const [{ x, y }] = (free.length > 0 ? free : places).toSorted(
+    (a, b) =>
+      Math.abs(between(a, hero) - HOARD_FROM) -
+      Math.abs(between(b, hero) - HOARD_FROM),
+  )
   room.props.push({
     kind: "hoard",
     id: nextIdIn(room),

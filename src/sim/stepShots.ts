@@ -126,7 +126,7 @@ export const stepShots = (run: Run) => {
     else if (isInWall(run, shot)) {
       meetWall(run, shot)
       burst(run, shot)
-    } else if (!shot.isFriendly && isGone(run, shot)) {
+    } else if (isGone(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
     } else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)

@@ -5,6 +5,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp, PROPS } from "@/src/sim/props"
+import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import { SIDES } from "@/src/sim/rooms/template"
 import type { Siege } from "@/src/sim/siege"
@@ -220,5 +221,46 @@ describe("the hoard", () => {
     }
     expect(PROPS.hoard.gold).toBeGreaterThan(PROPS.chest.gold)
     expect(PROPS.hoard.cakeOdds).toBe(1)
+  })
+
+  it("is won only when its last wave has fallen", () => {
+    for (const of of HELD.slice(0, 12)) {
+      const { run, room, siege } = besieged(of)
+      while (siege.waves.length > 0) {
+        fellAll(run)
+        expect(isWon(room)).toBe(false)
+        playUntil(run, () => room.foes.length > 0)
+      }
+      fellAll(run)
+      expect(isWon(room)).toBe(true)
+    }
+  })
+
+  it("keeps the seller under her umbrella until then", () => {
+    const { run, siege } = besieged(HELD[0])
+    const { x, y } = siege.homes[0]
+    const seller = { room: run.at, x, y, stock: [], sold: 0, openSteps: 0 }
+    run.finds.seller = seller
+    fellAll(run)
+    playUntil(run, () => siege.coming.length > 0)
+    expect(seller.openSteps).toBe(0)
+  })
+
+  it("puts the hoard where it is not in front of the seller", () => {
+    for (const of of HELD.slice(0, 12)) {
+      const { run, room, siege } = besieged(of)
+      siege.waves = []
+      const { x, y } = run.hero
+      const seller = { room: run.at, x: x + 3 * CELL, y }
+      run.finds.seller = { ...seller, stock: [], sold: 0, openSteps: 0 }
+      fellAll(run)
+      playUntil(run, () => siege.state === "won")
+      const hoard = room.props.find(({ kind }) => kind === "hoard")
+      const away = Math.hypot(
+        (hoard?.x ?? 0) - seller.x,
+        (hoard?.y ?? 0) - seller.y,
+      )
+      expect(away).toBeGreaterThan(2 * CELL)
+    }
   })
 })

@@ -8,6 +8,10 @@ import { createFoe, foeByMark } from "./stepFoes"
 export const nextIdIn = ({ foes, props }: Room) =>
   Math.max(-1, ...[...foes, ...props].map(({ id }) => id)) + 1
 
+/** Whether no foe is left in a room, and none is still to come. */
+export const isWon = ({ foes, siege }: Room): boolean =>
+  foes.length === 0 && !siege?.waves.length && !siege?.coming.length
+
 export const createRoom = (
   plan: Plan,
   open: readonly Side[],
