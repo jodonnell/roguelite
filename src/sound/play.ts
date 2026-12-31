@@ -1,4 +1,3 @@
-import { anticSounds } from "./antics"
 import type { Cue } from "./cues"
 import { strikeOut, voiceOf, windUp } from "./foes"
 import { verdictFalls } from "./foes/gavelkind"
@@ -127,10 +126,7 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
-  antic(synth, { foe, what }) {
-    const own = voiceOf(foe).antics?.[what] ?? anticSounds[foe]?.[what]
-    own?.(synth)
-  },
+  antic: (synth, { foe, what }) => voiceOf(foe).antics?.[what]?.(synth),
   ...FIGHTS,
   knock(synth, { isHit }) {
     if (!isHit) {

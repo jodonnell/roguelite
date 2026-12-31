@@ -66,6 +66,15 @@ export const slipsmith: Partial<FoeVoice> = {
       gulp(synth, { from: 260 + i * 50, to: 560 + i * 80, after, loud: 0.15 })
     }
   },
+  antics: {
+    // Tin on oil: a squeal that slides down.
+    skids(synth) {
+      const wobble = { rate: 27, depth: 60 }
+      const squeal = { length: 0.36, loud: 0.13, cutoff: 2600, wobble }
+      tone(synth, { type: "sawtooth", from: vary(980), to: 330, ...squeal })
+      noise(synth, { from: 2400, to: 700, length: 0.4, loud: 0.16, q: 2 })
+    },
+  },
 }
 
 /** Somebody goes twice as fast now, and shines. */
