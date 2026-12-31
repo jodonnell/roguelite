@@ -169,10 +169,18 @@ const drawThreads = (threads: Graphics, run: Run, part: number) => {
   }
 }
 
-/** How long the drops of honey are, one beside the other, as parts of the longest. */
-const DROPS = [0.5, 1, 0.35, 0.8, 0.45]
+/** Where on a foe honey runs down, from its left to its right, and how far. */
+const DRIPS = [
+  { at: -0.62, long: 0.5 },
+  { at: -0.16, long: 1 },
+  { at: 0.3, long: 0.35 },
+  { at: 0.7, long: 0.75 },
+]
 
-/** Honey runs down whoever she has touched, and there is less of it all the time. */
+/**
+ * Honey runs down whoever she has touched, and there is less of it all the time. It
+ * stays on the edge of the head, so that the foe and its warning are seen as before.
+ */
 const drawHoney = (honey: Graphics, run: Run, time: number, part: number) => {
   honey.clear()
   const { knack } = run.hero
@@ -181,41 +189,33 @@ const drawHoney = (honey: Graphics, run: Run, time: number, part: number) => {
     const left = ((knack.honey[foe.id] ?? 0) - time) / HONEY_STEPS
     if (left <= 0) continue
     const { x, y } = placeOf(foe, part)
-    const wide = Math.min(foe.width * 0.8, 120)
-    const top = y - foe.height * 0.94
-    const deep = 18 + Math.min(50, foe.height * 0.42) * Math.min(1, left * 1.3)
-    const half = wide / DROPS.length / 2
-    const outline = (more: number) => {
-      honey.moveTo(x - wide / 2 - more, top - more)
-      DROPS.forEach((long, i) => {
-        const from = x - wide / 2 + i * half * 2
-        const sway = Math.sin(time * 0.07 + i * 1.9) * 3
-        const low = top + deep * long + sway + more
+    const half = Math.min(foe.width * 0.36, 70)
+    const top = y - foe.height
+    const deep = Math.min(44, foe.height * 0.42) * Math.min(1, left * 1.5)
+    const drips = DRIPS.map(({ at, long }, i) => ({
+      // The head is round.
+      from: { x: x + at * half, y: top + at * at * 9 },
+      to: top + at * at * 9 + deep * long + Math.sin(time * 0.07 + i * 2) * 2,
+    }))
+    const paint = (more: number, color: string) => {
+      honey
+        .moveTo(x - half, top + 9)
+        .quadraticCurveTo(x, top - 9, x + half, top + 9)
+        .stroke({ width: 5 + more, color, cap: "round" })
+      for (const { from, to } of drips) {
         honey
-          .lineTo(from - (i === 0 ? more : 0), low - half)
-          .quadraticCurveTo(
-            from + half,
-            low + half,
-            from + half * 2,
-            low - half,
-          )
-          .lineTo(from + half * 2, top + deep * 0.22)
-      })
-      honey.lineTo(x + wide / 2 + more, top - more)
-      honey.quadraticCurveTo(
-        x,
-        top - 16 - more,
-        x - wide / 2 - more,
-        top - more,
-      )
+          .moveTo(from.x, from.y)
+          .lineTo(from.x, to)
+          .stroke({ width: 4 + more, color, cap: "round" })
+          .circle(from.x, to, 4.5 + more / 2)
+          .fill({ color })
+      }
     }
-    outline(4)
-    honey.fill({ color: INK })
-    outline(0)
-    honey.fill({ color: "#ffb52a" })
-    honey
-      .ellipse(x - wide * 0.24, top + 2, wide * 0.13, 4)
-      .fill({ color: "#fff2b8", alpha: 0.9 })
+    paint(4, INK)
+    paint(0, "#ffb52a")
+    for (const { from, to } of drips) {
+      honey.circle(from.x - 1.5, to - 1.5, 1.8).fill({ color: "#fff2b8" })
+    }
   }
 }
 

@@ -106,7 +106,7 @@ const LANCE_BOTTOM = 14
 const RIDDEN_STEPS = 24
 
 /** How deep under it its hooves get in a leap, and how far to each side. */
-const LEAP_DEEP = 150
+const LEAP_DEEP = 100
 const LEAP_ASIDE = 56
 /** What they take, as a part of a blow. */
 export const LEAP_DAMAGE = 2.4

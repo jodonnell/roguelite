@@ -165,8 +165,8 @@ export const warhorse: KnackLook = {
             break
           case "trample":
             sparks.crack(
-              { x: hero.x, y: hero.y + 24 },
-              { reach: 110, colors: [CREAM, "#ffffff"] },
+              { x: hero.x, y: hero.y + 40 },
+              { reach: 120, colors: [CREAM, "#ffffff"] },
             )
             sparks.burst(feet, { count: 10, colors: DUST, vy: 5, speed: 7 })
             break
