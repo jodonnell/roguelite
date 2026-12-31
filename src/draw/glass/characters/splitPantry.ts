@@ -221,12 +221,14 @@ const looseHalf = (cut: Cutter) => {
   }
   // Under her door: a heap that nobody may touch
   sack(cut, 26.2, 16, 1.15)
-  jar(cut, [25, 11], 0.8, JAMS[3], 0.16)
+  jar(cut, [27, 10], 0.8, JAMS[3], 0.16)
   sack(cut, 23.9, 16, 0.8)
   // Shelves on a prop that is a ladle, and on books
-  beam(cut, [26.7, 15.9, 27.2, 11.2], 0.2, { colors: ["#b8a880"], light: 0.46 })
-  board(cut, [26, 11, 5, 0.4], { ...LOOSE, light: 0.52 })
-  jar(cut, [29.9, 11], 1.1, JAMS[4], -0.12)
+  beam(cut, [26.7, 15.9, 27.2, 10.2], 0.2, { colors: ["#b8a880"], light: 0.46 })
+  board(cut, [26, 10, 5, 0.4], { ...LOOSE, light: 0.52 })
+  // The way out, which one also jumps up through.
+  board(cut, [26, 7, 5, 0.42], { ...LOOSE, light: 0.52 })
+  jar(cut, [29.9, 10], 1.1, JAMS[4], -0.12)
   for (const [i, y] of [16, 15.6, 15.2].entries()) {
     board(cut, [28.05 + i * 0.12, y - 0.4, 1.9 - i * 0.2, 0.38], {
       colors: [JAMS[(i * 2 + 1) % 5]],
