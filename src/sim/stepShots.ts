@@ -3,6 +3,7 @@ import { hitBack } from "./chick"
 import { cutThread } from "./foes/eiderdowagerFalls"
 import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
+import { serveBack } from "./finds/cheatingRacket"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import { ownWays } from "./ownWays"
@@ -60,10 +61,14 @@ export const cutShots = (run: Run, box: Box) => {
     else if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
-    } else if (!sendBack(run, shot) && !UNCUT.includes(shot.look)) {
+    } else if (UNCUT.includes(shot.look)) sendBack(run, shot)
+    else if (shot.look === "button") {
+      // It holds a thread that has to be cut, so it isn't sent back.
+      burst(run, shot)
+      cutThread(run)
+    } else if (!serveBack(run, shot) && !sendBack(run, shot)) {
       if (run.stats.returnsShots) returnShot(run, shot)
       else burst(run, shot)
-      if (shot.look === "button") cutThread(run)
     }
   }
 }

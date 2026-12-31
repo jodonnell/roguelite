@@ -178,6 +178,8 @@ export type GameEvent = Readonly<
     | { type: "upgrade"; upgrade: UpgradeName; what: string; reach: number }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
+    /** A find is gone for good: another one has eaten it. */
+    | { type: "eaten"; find: FindName }
     /**
      * What one of the folk did, in a word of its own, and the gold and the health that
      * came of it.

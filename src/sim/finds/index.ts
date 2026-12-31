@@ -1,4 +1,5 @@
 import { bottledSunset } from "./bottledSunset"
+import { cheatingRacket } from "./cheatingRacket"
 import { cometOnALeash } from "./cometOnALeash"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
@@ -11,6 +12,9 @@ import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
 import { lateClock } from "./lateClock"
 import { leftBehindShadow } from "./leftBehindShadow"
+import { librariansShush } from "./librariansShush"
+import { moonInABucket } from "./moonInABucket"
+import { movingGhost } from "./movingGhost"
 import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { purseWithTeeth } from "./purseWithTeeth"
@@ -23,6 +27,7 @@ import { threeLeggedMetronome } from "./threeLeggedMetronome"
 /** Every find that can turn up in a run. */
 const finds = {
   bottledSunset,
+  cheatingRacket,
   cometOnALeash,
   dragonsLeftovers,
   duchessCushion,
@@ -34,6 +39,9 @@ const finds = {
   lastCandleEnd,
   lateClock,
   leftBehindShadow,
+  librariansShush,
+  moonInABucket,
+  movingGhost,
   pickledBees,
   pottersApology,
   purseWithTeeth,

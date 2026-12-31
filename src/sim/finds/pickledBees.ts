@@ -13,7 +13,7 @@ import {
 } from "./harm"
 
 const MOST_BEES = 9
-const BEES = { jar: 2, chest: 4, trove: 6, hoard: 4 }
+const BEES = { jar: 3, chest: 4, trove: 6, hoard: 4 }
 const SEES = 480
 /** One sets off after the other. */
 const EVERY_STEPS = 9
@@ -28,6 +28,7 @@ export const pickledBees: Find = {
   name: "Pickled Bees",
   line: "They have been in the vinegar for years, and blame everybody.",
   does: "Whatever you break has bees in it. They stay with you until they see a foe, and each stings once.",
+  about: "jars",
   on: {
     propHit(run, { prop, isBroken, x, y }) {
       if (!isBroken) return

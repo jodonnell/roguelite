@@ -5,8 +5,8 @@ import { bounce, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { sendBack } from "@/src/sim/shotWays"
-import { burst, ON_FLOOR } from "@/src/sim/stepShots"
+import { burst } from "@/src/sim/stepShots"
+import { turnBack } from "@/src/sim/turnBack"
 import { hitIn, hitProp } from "@/src/sim/hits"
 import { awayFrom } from "@/src/sim/strike"
 import { ringBack } from "@/src/sim/tricks"
@@ -80,9 +80,7 @@ const RINGS_BACK = 0.5
 const RING_FREEZE = 8
 const RING_SAFE_STEPS = 12
 const STUN_STEPS = 64
-/** What is turned back flies at least this fast. */
-const TURNED_SPEED = 17
-/** And hits so much harder than it would have hit him. */
+/** What is turned back hits so much harder than it would have hit him. */
 const TURNED_DAMAGE = 1.1
 
 /** How much harder a blow is by how much light goes into it. */
@@ -154,36 +152,10 @@ const rise = (state: BellguardKnack, run: Run) => {
   tell(run, "rise", 0)
 }
 
-/** Sends a shot at the nearest foe, or back to where it came from. */
-const turnBack = (run: Run, shot: Shot) => {
-  const from = middleOf(shot)
-  const [target] = run.rooms[run.at].foes
-    .map(middleOf)
-    .sort((a, b) => farFrom(a, from) - farFrom(b, from))
-  const way = target
-    ? { x: target.x - from.x, y: target.y - from.y }
-    : { x: -shot.vx || run.hero.facing, y: -shot.vy }
-  // What a sword can send back as well goes back as hard, and no harder.
-  if (!sendBack(run, shot, way.x < 0 ? -1 : 1)) shot.damage *= TURNED_DAMAGE
-  const speed = Math.max(TURNED_SPEED, Math.hypot(shot.vx, shot.vy))
-  if (ON_FLOOR.includes(shot.look)) way.y = 0
-  const far = Math.hypot(way.x, way.y) || 1
-  shot.vx = (way.x / far) * speed
-  shot.vy = (way.y / far) * speed
-  shot.gravity = 0
-  shot.age = 0
-  shot.isFriendly = true
-  shot.seeks = !ON_FLOOR.includes(shot.look)
-  delete shot.lasts
-  delete shot.drift
-  delete shot.waits
-  delete shot.goesOn
-}
-
 /** Burning wax can only be put out, and a sound be silenced. */
 const sendOff = (run: Run, shot: Shot) => {
   if (shot.look === "puddle" || shot.look === "knell") burst(run, shot)
-  else turnBack(run, shot)
+  else turnBack(run, shot, TURNED_DAMAGE)
 }
 
 const ringOut = (run: Run, from: Place, reach: number) => {

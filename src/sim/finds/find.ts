@@ -1,8 +1,27 @@
 import type { Direction } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
-import type { Stats } from "@/src/sim/stats"
 import type { FindName } from "./index"
+
+/**
+ * What one does to get something out of a find. Of the cards that are offered, no
+ * two are about the same.
+ */
+type About =
+  | "blows"
+  | "cakes"
+  | "dashes"
+  | "falls"
+  | "gold"
+  | "jars"
+  | "knack"
+  | "luck"
+  | "plunges"
+  | "shots"
+  | "spells"
+  | "unhurt"
+  | "wins"
+  | "wounds"
 
 type Heard<Type extends GameEvent["type"]> = GameEvent & { type: Type }
 
@@ -16,8 +35,9 @@ export type Find = Readonly<{
   line: string
   /** What it does, in plain words. If it has a price, that is in here too. */
   does: string
-  /** Changes the hero's stats, once, when it is found. */
-  change?: (stats: Stats) => void
+  about: About
+  /** Does something once, when it is found. */
+  found?: (run: Run) => void
   /** Does something when this happens. `isOwn` says that no find did it. */
   on?: Readonly<{
     [Type in GameEvent["type"]]?: (
@@ -32,8 +52,8 @@ export type Find = Readonly<{
   move?: (run: Run, thing: Thing) => void
   /** How many of something it has ready, to be shown with it. */
   count?: (run: Run) => number
-  /** It has done all it can do in this run. */
-  isSpent?: (run: Run) => boolean
+  /** It can do nothing just now, and is shown dark. */
+  isOut?: (run: Run) => boolean
 }>
 
 /** Something that a find has put into the room, such as steam or an egg. */
@@ -56,6 +76,8 @@ export type Thing = {
   damage: number
   /** Whom it has hit already, by number. */
   struck: number[]
+  /** How old it was when it began what it is about now, if it is about anything. */
+  since: number | null
 }
 
 /** What a chest or a boss had in it: finds, to choose one from. */
@@ -102,11 +124,15 @@ export type Offer = {
 export type Finds = {
   /** The bag, in the order in which they were found. */
   has: FindName[]
-  /** The stats that they have changed: other ones have to be changed again. */
-  changed: Stats | null
+  /**
+   * How much harder and farther the hero's own blows hit now. Finds multiply these
+   * in each step, as they are 1 again before it.
+   */
+  force: number
+  stretch: number
   /** What each of them counts. */
   tallies: Partial<Record<FindName, number>>
-  /** The harm that some of them save up, to do it all at once. */
+  /** What some of them save up, such as harm to do it all at once. */
   saved: Partial<Record<FindName, number>>
   /** The step of the run from which on those that rest can act again. */
   restsUntil: Partial<Record<FindName, number>>

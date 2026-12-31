@@ -7,47 +7,71 @@ type Pair = Readonly<{
   line: string
 }>
 
-/** None of these is a rule of its own: it all comes from what the two do. */
+/** Some have a rule for it, in the file of one of them. With others it only happens. */
 export const pairs: readonly Pair[] = [
   {
     both: ["quarrelsomeKettle", "sockThunder"],
-    line: "Lightning strikes twice as hard in steam.",
+    line: "Steam is a thundercloud. It strikes by itself, twice as hard.",
   },
   {
-    both: ["quarrelsomeKettle", "leftBehindShadow"],
-    line: "One dash leaves both, and nobody likes a shadow in a fog.",
+    both: ["cometOnALeash", "quarrelsomeKettle"],
+    line: "The comet drags the steam along when it runs.",
   },
   {
-    both: ["sockThunder", "duchessCushion"],
-    line: "A bounce bursts below you and strikes from above.",
+    both: ["leftBehindShadow", "duchessCushion"],
+    line: "You can plunge onto your own shadow, and bounce.",
   },
   {
     both: ["pottersApology", "pickledBees"],
-    line: "Foes leave jars, and jars have bees for the next foe.",
+    line: "Foes leave jars, and the jars have bees in them.",
   },
   {
     both: ["pottersApology", "gandersCough"],
-    line: "Jars are gold, and gold is eggs.",
+    line: "A jar that flies bursts like an egg.",
   },
   {
-    both: ["jamJarEcho", "threeLeggedMetronome"],
-    line: "An echo is a hit too, so the third one comes sooner.",
+    both: ["threeLeggedMetronome", "sockThunder"],
+    line: "A blow on the tick brings down lightning.",
   },
   {
     both: ["tableForOne", "dragonsLeftovers"],
-    line: "Each room you win fills you with fire for the next.",
-  },
-  {
-    both: ["spareTomorrow", "lastCandleEnd"],
-    line: "You get up with so little health that you burn at once.",
+    line: "While you are large, every swing breathes fire.",
   },
   {
     both: ["eggshellCrown", "lastCandleEnd"],
-    line: "It never takes long until you burn, and you burn hotter.",
+    line: "The crown takes the wound, and the flames stay lit.",
+  },
+  {
+    both: ["eggshellCrown", "lateClock"],
+    line: "A wound that never comes mends the crown.",
+  },
+  {
+    both: ["spareTomorrow", "greedyWishbone"],
+    line: "One grabs what the other eats.",
   },
   {
     both: ["bottledSunset", "jestersApplause"],
-    line: "If the light fells one, all the others stop to clap.",
+    line: "Until the sun is down, they throw three times as many coins.",
+  },
+  {
+    both: ["purseWithTeeth", "gandersCough"],
+    line: "The purse lays an egg with every third bite.",
+  },
+  {
+    both: ["movingGhost", "pottersApology"],
+    line: "Every foe leaves a jar, and every jar calls the ghost.",
+  },
+  {
+    both: ["cheatingRacket", "librariansShush"],
+    line: "Shots that are hushed fly back at them.",
+  },
+  {
+    both: ["movingGhost", "moonInABucket"],
+    line: "Whoever is hit by a chair floats up as well.",
+  },
+  {
+    both: ["jamJarEcho", "librariansShush"],
+    line: "A spell lets the echoes out too.",
   },
 ]
 

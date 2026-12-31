@@ -263,8 +263,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const keen = isFirst ? 1 + run.stats.keen : 1
   const isTurn = isInTurn(run, blow)
   if (isTurn) blow.damage *= 1 + run.stats.duet
-  const dealt =
-    blow.damage * run.odd.blow * (softness?.(foe) ?? 1) * through * keen
+  const force = kind === "find" ? 1 : run.finds.force
+  const soft = (softness?.(foe) ?? 1) * through
+  const dealt = blow.damage * run.odd.blow * force * soft * keen
   foe.health -= dealt
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
