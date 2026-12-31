@@ -2,7 +2,7 @@ import { Container } from "pixi.js"
 import { ceilingAbove } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import { trapsOf } from "@/src/sim/rooms/template"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import type { Trap } from "@/src/sim/traps/trap"
 import { mix } from "./between"
 import type { Light } from "./glass/filter"
@@ -19,20 +19,32 @@ type TrapsView = Readonly<{
   lights: () => readonly Light[]
 }>
 
-/** A trap that sleeps is there to be seen, but dark. */
-const ASLEEP = 0x8088a8
+/** How bright a trap is that sleeps: it is there to be seen, but dark. */
+const ASLEEP = 0.5
+/** And one that does nothing, while there are foes: they are the brightest. */
+const CALM = 0.66
+/** So much of the way to how bright it is to be goes in a step. */
+const DIMMING = 0.12
 
-const add = (to: Container, trap: Trap) => {
-  const holder = new Container()
-  holder.tint = trap.isAsleep ? ASLEEP : 0xffffff
-  return to.addChild(holder)
+const brightnessOf = ({ isAsleep, mood }: Trap, { foes }: Room) => {
+  if (isAsleep) return ASLEEP
+  const isCalm = mood === "idle" || mood === "rest"
+  return isCalm && foes.length > 0 ? CALM : 1
 }
+/** What is dark is bluish too. */
+const tintOf = (bright: number) => {
+  const red = Math.round(255 * bright)
+  const blue = Math.round(255 * (bright + (1 - bright) * 0.3))
+  return (red << 16) | (Math.round(255 * (bright * 0.95 + 0.05)) << 8) | blue
+}
+
+type Shown = { figure: TrapFigure; holders: Container[]; bright: number }
 
 export const createTrapsView = (): TrapsView => {
   const view = new Container()
   const front = new Container()
   let shown: readonly Trap[] | null = null
-  let figures: { figure: TrapFigure; holders: Container[] }[] = []
+  let figures: Shown[] = []
 
   const enter = (run: Run) => {
     for (const { holders } of figures) {
@@ -42,11 +54,12 @@ export const createTrapsView = (): TrapsView => {
     const ceiling = (x: number, y: number) => ceilingAbove(grid, x, y)
     figures = run.rooms[run.at].traps.map((trap) => {
       const figure = trapLooks[trap.kind].create(trap, ceiling)
-      const behind = add(view, trap)
+      const behind = view.addChild(new Container())
       behind.addChild(figure.view)
-      const before = add(front, trap)
+      const before = front.addChild(new Container())
       if (figure.front) before.addChild(figure.front)
-      return { figure, holders: [behind, before] }
+      const bright = brightnessOf(trap, run.rooms[run.at])
+      return { figure, holders: [behind, before], bright }
     })
     // What waits behind the doors is painted before the hero gets there.
     const { exits } = run.castle.rooms[run.at]
@@ -65,9 +78,14 @@ export const createTrapsView = (): TrapsView => {
       const { traps } = run.rooms[run.at]
       if (traps !== shown) enter(run)
       shown = traps
-      traps.forEach(({ isAsleep }, i) => {
-        for (const holder of figures[i].holders) {
-          holder.tint = isAsleep ? ASLEEP : 0xffffff
+      traps.forEach((trap, i) => {
+        const shownAs = figures[i]
+        const goal = brightnessOf(trap, run.rooms[run.at])
+        // It is bright at once when it warns.
+        const part = goal === 1 ? 0.5 : DIMMING
+        shownAs.bright += (goal - shownAs.bright) * part
+        for (const holder of shownAs.holders) {
+          holder.tint = tintOf(shownAs.bright)
         }
       })
     },
