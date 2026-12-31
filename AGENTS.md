@@ -58,8 +58,6 @@ a second file and line, under the same name, in `src/draw/`.
     `readPicture(room)`, not `readPicture(room.picture)`, or its own marks are lost.
   - The tests find out whether every door can be reached with a basic jump: what is stood on is at most 3 cells above the last.
   - Something in a room may be far out of sight. Foes a screen away rest, and `castle.ts` counts screens, not rooms.
-- **A mood** of a part of the castle, for the drawing alone: one file and one line in `src/draw/moods/`. It says its colors, what is
-  seen outside and what its rooms are furnished with. No red in it.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
 - **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in the file of its
   kind in `src/draw/effects/`, and give it a sound in `src/sound/play.ts`.
