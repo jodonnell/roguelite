@@ -192,7 +192,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       paintAhead(app.renderer, isWaiting(screen))
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
-      seenFor += seconds
+      // Whoever waits does so by the clock, however slow the frames are.
+      seenFor += app.ticker.elapsedMS / 1000
       const isEnding = screen.name === "summary" && !screens.isCovering()
       const stays = isWaiting(screen)
       run.visible = (screen.name === "run" && !stays) || isEnding
