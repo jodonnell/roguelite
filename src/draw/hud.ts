@@ -4,6 +4,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
+import { createDeedsNote } from "./hud/deeds"
 import { createCandleRow } from "./hud/candles"
 import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
@@ -153,6 +154,7 @@ export const createHud = (hands: Hands): Hud => {
     alpha: 0,
   })
 
+  const deeds = createDeedsNote()
   const candles = createCandleRow()
   candles.view.position.set(LEFT + 8, TOP + 142)
   own.addChild(bar.view, amount, coin, gold, firefly, egg, candles.view)
@@ -213,11 +215,20 @@ export const createHud = (hands: Hands): Hud => {
 
   return {
     view: new Container({
-      children: [danger, own, map.view, found.view, lordly, coaching],
+      children: [
+        danger,
+        own,
+        map.view,
+        found.view,
+        lordly,
+        coaching,
+        deeds.view,
+      ],
     }),
     step(run, seen) {
       coach.step(run)
       found.step(run, seen)
+      deeds.step(run)
     },
     draw(game, seconds, seen) {
       const { screen } = game
@@ -248,6 +259,7 @@ export const createHud = (hands: Hands): Hud => {
       drawFirefly(run)
       drawEgg(run)
       candles.draw(run)
+      deeds.draw(seconds)
       map.draw(run, seconds)
       found.draw(run, seconds, seen)
       clearMap(run, map.box(), seconds, seen)

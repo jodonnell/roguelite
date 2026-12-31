@@ -7,6 +7,7 @@ import { growWords } from "./src/draw/words"
 import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
+import { dayOf } from "./src/session/day"
 import { createFullScreen } from "./src/session/fullScreen"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
@@ -25,6 +26,7 @@ const startGame = async () => {
   const game = createGame({
     storage,
     seed: Number(query.get("seed") ?? Date.now()),
+    today: () => dayOf(new Date()),
   })
   const bindings = createBindings(storage)
   const names = createKeyNames(storage)
@@ -44,6 +46,7 @@ const startGame = async () => {
     fullScreen,
     setListener: buttonReader.setListener,
     showRumble: rumble.show,
+    open: game.open,
   })
   const view = createView(stage, {
     device: buttonReader.device,

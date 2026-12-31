@@ -1,7 +1,11 @@
 import { bindingsPlate } from "./bindings"
 import { cardsPlate } from "./cards"
+import { chroniclePlate } from "./chronicle"
+import { dailyPlate } from "./daily"
 import { emblems } from "./emblems"
+import { endingPlate } from "./ending"
 import { family } from "./family"
+import { gatePlate } from "./gate"
 import { heirsPlate } from "./heirs"
 import { optionsPlate } from "./options"
 import { pause } from "./pause"
@@ -20,6 +24,10 @@ export const plates = {
   cards: cardsPlate,
   options: optionsPlate,
   bindings: bindingsPlate,
+  gate: gatePlate,
+  chronicle: chroniclePlate,
+  daily: dailyPlate,
+  ending: endingPlate,
 } satisfies Record<string, Plate>
 
 export type PlateName = keyof typeof plates

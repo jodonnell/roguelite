@@ -1,4 +1,4 @@
-import { pitchOf } from "./scale"
+import { pitchOf, rising } from "./scale"
 import { bell, later, noise, type Synth, tone, vary } from "./synth"
 
 /*
@@ -78,6 +78,20 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
 /** What a candle does, by its name and its word for it. Some of it is silent. */
 export const playCandle = (synth: Synth, candle: string, what: string) =>
   SOUNDS[`${candle} ${what}`]?.(synth)
+
+/** Each candle at the gate is a step higher than the last. */
+export const playCandleLit = (
+  synth: Synth,
+  { count, isOut }: Readonly<{ count: number; isOut: boolean }>,
+) => {
+  if (isOut) {
+    noise(synth, { from: 1500, to: 500, length: 0.18, loud: 0.2, q: 1.2 })
+    return
+  }
+  noise(synth, { from: 900, to: 2600, length: 0.14, loud: 0.2, q: 1 })
+  const pitch = rising(count) / 2
+  bell(later(synth, 0.05), { pitch, length: 0.9, loud: 0.2, bent: 0.01 })
+}
 
 /** Something for the chronicle: a pane is set into its lead. */
 export const playDeed = (synth: Synth) => {

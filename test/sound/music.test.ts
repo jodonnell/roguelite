@@ -67,7 +67,7 @@ describe("what is played", () => {
   it("is one piece for the pages, and another for the title", () => {
     const game = newGame()
     const { heir } = toRun(game)
-    const title = { name: "title" } as const
+    const title = { name: "title", choices: [] } as const
     expect(scoreOf(title)?.piece).toBe("daybreak")
     const page: Screen = { name: "upgrades", heir, chosen: "go", refusals: 0 }
     expect(scoreOf(page)?.piece).toBe("pages")

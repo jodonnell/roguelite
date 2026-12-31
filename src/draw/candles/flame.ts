@@ -7,7 +7,7 @@ const small = (flame: string): Glass => [
     points: [-6, 0, -6, -17, 6, -17, 6, 0],
     colors: ["#fff3dc"],
     isSharp: true,
-    light: 1,
+    light: 1.35,
     outer: 3.6,
   },
   {
