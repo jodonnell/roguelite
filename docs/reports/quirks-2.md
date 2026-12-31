@@ -25,8 +25,12 @@ mid-air (it leaves a hole in the wall now); socks looked like straw hats, and th
 - Filmed only with the bellguard, in one room. Giant and Birthday may be too busy in small rooms, or with a crowd.
 - The mice walk where the hero walked, also through the air after a jump. On ladders and slopes I didn't look.
 
-**Tests:** all unit tests pass, also the bots in `test/sim/quirks/castle`: none got lost. The 17 browser tests pass too, but on this
-VM only with a config of my own, as the pinned Playwright looks for a browser that isn't there.
+**Tests:** after the merge with main, two of about 10,600 unit tests fail, both in `test/sim/quirks/castle/second.test.ts`, which I
+left alone. Five more quirks give other pairs there, and none of the two has a new quirk. On main without my work the same heirs
+do the same in the same castles: the beekeeper (`exaggerates`, `mightySneeze`) loses castles 1, 51 and 101, but wins 201. The foxglove
+(`lateShadow`) loses 13 and 63 and wins 113, which takes 63 s of a processor, and 60 are allowed. Lines in `BEGINS_AT` would mend it:
+4 for `exaggerates`, 2 for `lateShadow`. Before the merge all passed. So did the 17 browser tests, on this VM only with a
+config of my own, as the pinned Playwright looks for a browser that isn't there.
 
 **Shared files with new lines:** the index and event files of quirks, `odd.ts`, `carry.ts`, `tales.ts`, `almanac.ts`,
 `oddities.ts`, `effects/quirks.ts`, `sound/quirks.ts`, `scripts/film/scenes.ts` (exports `inRoom`) and `PAYING` in
