@@ -1,6 +1,6 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { swingPhase } from "@/src/sim/hero"
 import {
   farBetween,
@@ -60,16 +60,21 @@ const LUNGE_HEIGHTS = [47, 84, 30]
 const yarnOf = ({ hero }: Run): Yarn | null =>
   hero.knack?.of === "grandmother" ? hero.knack : null
 
-/** A thread that hangs down as far as the floor lies on it. */
+/** A thread that hangs down onto a floor or a platform lies on it. */
 const layDown = (run: Run, points: PointData[]) => {
   const { grid } = run.rooms[run.at]
-  return points.map(({ x, y }) => {
+  const [first, last] = [points[0], points[points.length - 1]]
+  return points.map(({ x, y }, i) => {
+    /** Where it would be if it were tight. What is above that is over it. */
+    const tight = mix(first.y, last.y, i / (points.length - 1))
     const column = Math.floor(x / CELL)
-    const isSolid = (row: number) => cellAt(grid, column, row) === "solid"
-    const row = Math.floor((y + 6) / CELL)
-    if (!isSolid(row)) return { x, y }
-    const top = [row, row - 1].find((one) => !isSolid(one - 1))
-    return { x, y: top === undefined ? y : top * CELL - 6 }
+    for (let row = Math.ceil(tight / CELL); row * CELL < y + 6; row += 1) {
+      const cell = cellAt(grid, column, row)
+      const isOnTop = cellAt(grid, column, row - 1) !== "solid"
+      if (isOnTop && (cell === "solid" || isThin(cell)))
+        return { x, y: Math.max(tight, row * CELL - 6) }
+    }
+    return { x, y }
   })
 }
 
@@ -127,6 +132,8 @@ const createView = (): KnackView => {
   /** What hangs between her hand and the end of the thread that is nearest. */
   const inHand = createHang()
   let isFirstNear = false
+  /** Where she let go of the ground to fly along her thread. */
+  let flownFrom: PointData | null = null
   let time = 0
   let isStill = false
   let bagSize = 1
@@ -191,6 +198,16 @@ const createView = (): KnackView => {
         })
         break
       case "arrive":
+        // The light that she leaves on her way there.
+        if (flownFrom) {
+          const { x, y } = event
+          lunges.add({
+            from: flownFrom,
+            to: { x, y },
+            wide: 15,
+            colors: YARN_LIGHT,
+          })
+        }
         rings.ring(event, 80, YARN_LIGHT)
         shards.burst(event, {
           count: 8,
@@ -268,6 +285,8 @@ const createView = (): KnackView => {
     time += 1
     const { hero } = run
     const isTight = !!yarn.pull && yarn.pull.kind !== "through"
+    if (yarn.pull?.kind !== "fly") flownFrom = null
+    else flownFrom ??= { x: hero.x, y: hero.y - hero.height / 2 }
     lit = mix(lit, isTight ? 1 : 0, 0.3)
     const to = HANDS[holdOf(run, yarn)]
     hand = { x: mix(hand.x, to.x, 0.4), y: mix(hand.y, to.y, 0.4) }

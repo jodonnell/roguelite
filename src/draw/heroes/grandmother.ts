@@ -89,10 +89,12 @@ const wide: Change = {
 /** The needle has just left her hand. */
 const thrown = (up: number): Change => ({
   lean: 0.12 - up * 0.2,
-  bodyX: 14,
-  ...hold(-14, -96, -2.2),
-  farHandX: 82 - up * 40,
-  farHandY: -88 - up * 50,
+  bodyX: 26,
+  // Side on, so that the arm that has thrown is all seen.
+  bodyTurn: 0.1,
+  ...hold(-34, -88, -2.4),
+  farHandX: 96 - up * 50,
+  farHandY: -66 - up * 70,
   ...wide,
 })
 /** She sits back into it before she pulls, with both hands on the thread. */
