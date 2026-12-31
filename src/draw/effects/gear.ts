@@ -1,11 +1,9 @@
 import { sets, WHOLE } from "@/src/sim/gear"
 import { MATERIAL_COLORS, SET_COLORS, TIER_COLORS } from "../gear/colors"
+import { POUCH } from "../hud/sets"
 import { mustBeSeen } from "../sparks/place"
 import { middleOf } from "./look"
 import type { Shows } from "./show"
-
-/** Scraps fly to where they are counted. */
-const POUCH = { x: 50, y: 150 }
 
 /** Gear that is found and worn, and what whole sets do. */
 export const gear = {

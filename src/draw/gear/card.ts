@@ -229,14 +229,16 @@ export const createCard = (run: Run, item: Item): Card => {
   }
   const wakes = wakesOf(comparison)
   if (wakes) {
-    const words = say(wakes.text, WIDE / 2, y + WAKES / 2 - 18, {
+    const words = say(wakes.text, WIDE / 2, y, {
       size: 24,
       color: wakes.color,
       wrap: WIDE - PAD * 2,
       isBare: true,
     })
     children.push(words)
-    y += Math.max(WAKES, words.height + 14) - 6
+    const high = Math.max(WAKES, words.height + 24)
+    words.y = y + high / 2 - 16
+    y += high
   }
   const height = Math.round(y - SET_ROW / 2 + FOOT + 12)
   const view = new Container({

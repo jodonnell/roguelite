@@ -8,7 +8,7 @@ import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
-import { createSetsRow } from "./hud/sets"
+import { createPouch, createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
@@ -125,8 +125,9 @@ export const createHud = (hands: Hands): Hud => {
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
   const sign = createSpellSign()
+  const pouch = createPouch()
   const worn = createSetsRow()
-  worn.view.position.set(LEFT + 190, TOP + 66)
+  worn.view.position.set(LEFT + 246, TOP + 66)
   sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
   const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
   const shell = [
@@ -160,7 +161,17 @@ export const createHud = (hands: Hands): Hud => {
     alpha: 0,
   })
 
-  own.addChild(bar.view, amount, coin, gold, firefly, egg, sign.view, worn.view)
+  own.addChild(
+    bar.view,
+    amount,
+    coin,
+    gold,
+    firefly,
+    egg,
+    sign.view,
+    pouch.view,
+    worn.view,
+  )
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
@@ -223,6 +234,7 @@ export const createHud = (hands: Hands): Hud => {
     step(run, seen) {
       coach.step(run)
       found.step(run, seen)
+      pouch.step(run)
       worn.step(run)
     },
     draw(game, seconds, seen) {
@@ -256,6 +268,7 @@ export const createHud = (hands: Hands): Hud => {
       drawEgg(run)
       map.draw(run, seconds)
       found.draw(run, seconds, seen)
+      pouch.draw()
       worn.draw()
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)

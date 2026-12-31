@@ -144,7 +144,7 @@ export const createAuraView = (): AuraView => {
       for (let i = 0; i < count; i += 1) {
         // They go round the hero, and one sees how many there are.
         const way = now * 0.035 + (i / MOST_READY) * Math.PI * 2
-        const [cx, cy] = [Math.cos(way) * 52, -78 + Math.sin(way) * 20]
+        const [cx, cy] = [Math.cos(way) * 80, -74 + Math.sin(way) * 24]
         const wide = 7 * Math.abs(Math.cos(now * 0.07 + i)) + 2
         coins.ellipse(cx, cy, wide + 3, 10).fill(INK)
         coins.ellipse(cx, cy, wide, 7).fill("#ffc93c")

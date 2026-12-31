@@ -31,6 +31,11 @@ const READ_WITHIN = 210
 const READ_UP = 150
 /** A card is over the head of whoever stands there, hat and all. */
 const TALLEST_HERO = 205
+/** A card lets whoever jumps up behind it be seen. */
+const BEHIND = 0.2
+/** What was just taken off is not told of for so long, unless one comes back to it. */
+const LEFT_FOR = 150
+const LEFT_BEHIND = 120
 /** It keeps clear of the edges of the picture, and of what is written there. */
 const EDGE = { x: 24, top: 24, bottom: 74 }
 /** While somebody is still to be fought, it is hardly lit. */
@@ -40,7 +45,8 @@ const DIM = 0.3
 const drawBeam = (tier: number): Graphics => {
   const [bright, pale] = TIER_COLORS[tier]
   const high = 190 + tier * 75
-  const beam = new Graphics()
+  // It is light, so it adds to what is behind it.
+  const beam = new Graphics({ blendMode: "add" })
   for (let i = 0; i < 4; i += 1) {
     const wide = (34 + tier * 7) * (1 - i * 0.22)
     const top = high * (1 - i * 0.13)
@@ -97,6 +103,8 @@ export const createLyingView = (hands: Hands): LyingView => {
   let seen: { run: Run; at: number; worn: unknown; weapon: unknown } | null =
     null
   let readable: One | null = null
+  /** What was taken off a moment ago, so that the new thing has its moment. */
+  let left: { item: unknown; until: number } | null = null
 
   const here = ({ gear, at }: Run) =>
     gear.lying.filter(({ room }) => room === at)
@@ -112,6 +120,12 @@ export const createLyingView = (hands: Hands): LyingView => {
     )
   }
   const show = (run: Run) => {
+    if (seen?.run === run && seen.at === run.at) {
+      const before = shown.map(({ item }) => item)
+      const now = here(run).find(({ item }) => !before.includes(item))
+      const isSwapped = seen.worn !== run.gear.worn && now
+      if (isSwapped) left = { item: now.item, until: run.step + LEFT_FOR }
+    }
     for (const { view: one, card } of shown) {
       if (hints.view.parent === card.view) card.view.removeChild(hints.view)
       one.destroy({ children: true })
@@ -133,12 +147,29 @@ export const createLyingView = (hands: Hands): LyingView => {
     const awayOf = ({ x }: One) => Math.abs(x - hero.x)
     const near = shown.filter(
       (one) =>
+        left?.item !== one.item &&
+        // Nobody reads in the middle of a jump, but may go on reading.
+        (hero.isGrounded || one === readable) &&
         one.lying.age >= PIECE_FALLS &&
         awayOf(one) < READ_WITHIN &&
         Math.abs(one.y - hero.y) < READ_UP,
     )
     return near.sort((a, b) => awayOf(a) - awayOf(b))[0] ?? null
   }
+
+  const forget = ({ step, hero }: Run) => {
+    const one = shown.find(({ item }) => item === left?.item)
+    const isAway = !one || Math.abs(one.x - hero.x) > LEFT_BEHIND
+    if (left && (isAway || step > left.until)) left = null
+  }
+
+  const isBehind = (
+    { card: { view: card, width, height } }: One,
+    { hero }: Run,
+  ) =>
+    Math.abs(hero.x - card.x - width / 2) < (width + hero.width) / 2 &&
+    hero.y - TALLEST_HERO * 0.8 < card.y + height &&
+    hero.y > card.y
 
   const placeCard = ({ card, x, y }: One, run: Run, corner: Corner) => {
     const wide = run.rooms[run.at].grid[0].length * CELL
@@ -169,11 +200,14 @@ export const createLyingView = (hands: Hands): LyingView => {
     cards,
     step(run) {
       if (!isShown(run)) show(run)
+      forget(run)
       readable = findReadable(run)
       for (const one of shown) {
         const { alpha } = one.card.view
-        const by = one === readable ? 0.16 : -0.22
-        one.card.view.alpha = Math.max(0, Math.min(1, alpha + by))
+        const most = isBehind(one, run) ? BEHIND : 1
+        const wanted = one === readable ? most : 0
+        const by = Math.max(-0.22, Math.min(0.16, wanted - alpha))
+        one.card.view.alpha = alpha + by
         one.card.view.visible = one.card.view.alpha > 0
       }
       if (!readable) return
