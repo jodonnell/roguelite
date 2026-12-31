@@ -1,29 +1,28 @@
 import type { Container } from "pixi.js"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPart, type Part } from "@/src/draw/glass/part"
-import { spansOf } from "@/src/draw/glass/shapes"
 import type { Worn } from "@/src/sim/gear"
 import type { Slot } from "@/src/sim/gear/piece"
 import { pictureOf } from "./index"
+import { seenOf } from "./seen"
 
 /*
  * How a hero wears its gear: small, and on top of what it has on anyway, so that one
- * sees at once who it is, and then what it found.
+ * sees at once who it is, and then what it found. What is seen at all is in `seen.ts`.
  */
 
 /** What a hero wears, by where. */
-export type Dress = Readonly<Partial<Record<Slot, Glass>>>
+export type Dress = Readonly<Partial<Record<Exclude<Slot, "head">, Glass>>>
 
-export const dressOf = (worn: Worn): Dress =>
+export const dressOf = (worn: Worn, seen = seenOf(worn)): Dress =>
   Object.fromEntries(
-    Object.entries(worn).map(([slot, item]) => [slot, pictureOf(item)]),
+    Object.entries(worn)
+      .filter(([slot]) => (seen as ReadonlySet<string>).has(slot))
+      .map(([slot, item]) => [slot, pictureOf(item)]),
   )
 
 /** The parts of a hero that something can be put on, and their glass. */
 type Body = Readonly<{
-  /** Its hat, or its head if it has none. */
-  head: Container
-  headGlass: Glass | undefined
   body: Container
   bodyGlass: Glass
   arm: Container | null
@@ -33,23 +32,7 @@ type Body = Readonly<{
   foot: number
 }>
 
-const SIZE = { head: 0.4, body: 0.3, hand: 0.3, feet: 0.27, keepsake: 0.3 }
-/** How far down on a head a hat is put. */
-const DEEP = 8
-/** How wide what it sits on is at least: a feather is no place for one. */
-const SEAT = 46
-
-/** The highest place in some glass where there is room to put a hat. */
-const seatOf = (glass: Glass) => {
-  const { top, bottom } = boxOf(glass)
-  const all = glass.map(({ points }) => spansOf(points))
-  for (let y = Math.ceil(top) + 0.5; y < bottom; y += 2) {
-    const edges = all.flatMap((spans) => spans.at(y))
-    const [left, right] = [Math.min(...edges), Math.max(...edges)]
-    if (right - left >= SEAT) return { x: (left + right) / 2, y }
-  }
-  return { x: 0, y: top }
-}
+const SIZE = { body: 0.3, hand: 0.3, feet: 0.27, keepsake: 0.3 }
 const boxOf = (glass: Glass) => {
   const all = glass.flatMap(({ points }) => points)
   const across = all.filter((_, i) => i % 2 === 0)
@@ -86,11 +69,6 @@ export const dress = (gear: Dress, on: Body): Dressed => {
     where.addChild(part.view)
     parts.push(part)
     return part.view
-  }
-  if (gear.head && on.headGlass) {
-    const { x, y } = seatOf(on.headGlass)
-    const low = boxOf(gear.head).bottom * SIZE.head
-    put(gear.head, SIZE.head, on.head, x, y + DEEP - low, -0.12)
   }
   const { left, right, top, bottom } = boxOf(on.bodyGlass)
   const high = bottom - top

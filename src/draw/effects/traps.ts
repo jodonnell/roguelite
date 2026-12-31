@@ -21,6 +21,8 @@ export const traps = {
     } else if (act === "woke") {
       glow(event, 240, "#ff3a1e")
       shakeBy(16)
+    } else if (act === "tick") {
+      ring(event, 90, GOLD)
     } else if (act === "strike") {
       burst(event, { count: 9, colors: splinters, speed: 9, size: 22 })
       shakeBy(9)

@@ -3,8 +3,8 @@ import { arch, box, ellipse, limb } from "@/src/draw/glass/shapes"
 import { type Plate, turnAt } from "./plate"
 import { cutFrame, cutPanel, cutWall, within } from "./wall"
 
-/** The middle of a sign over the way up. */
-export const TITLE_SIGN = { x: 960, top: 742 }
+/** The sill of the window, with the ways on in a row: nothing stands behind it. */
+export const TITLE_SILL = { x: 960, y: 1006, width: 1270, height: 54 }
 
 const SUN = { x: 960, y: 660 }
 /** The sky, from the outside to the sun. */
@@ -317,7 +317,7 @@ export const title: Plate = {
         isSoft: true,
       },
     )
-    // Where the ways on are written, so that they can be read before the meadow
-    cutPanel(on, "land", box(TITLE_SIGN.x - 190, TITLE_SIGN.top, 380, 262))
+    const { x, y, width, height } = TITLE_SILL
+    cutPanel(on, "land", box(x - width / 2, y - height / 2, width, height))
   },
 }
