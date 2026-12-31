@@ -45,7 +45,8 @@ Castles won by the bots of a decent player, on this branch:
 | Magpie        | 1 of 16      | 2 of 10       |
 | Foxglove      | 0 of 16      | 0 of 10       |
 
-This was before the gear and the new foes came into `main`. With them, for 600 gold, he won 3 of 18, and the Bellguard 1 of 19.
+This was before the gear, the harder castle and the new boss fights came into `main`. With those, for 600 gold, he won 1 of 16, the
+Bellguard 4 and the Grandmother 2.
 
 So he is no longer far ahead for little gold. For much gold he may still be, but ten castles are few. The others are as in `main`,
 without their new styles, so all five should be played against each other once those are merged. The Eiderdowager is his easiest boss.
