@@ -112,6 +112,7 @@ export type Run = {
   /** What the tricks of upgrades keep: see `tricks/bought/`. */
   tricks: Partial<Record<UpgradeName, object>>
   help: Help
+  /** This part of the castle, as is all below that speaks of one. */
   castle: Castle
   /** What there is to it besides its rooms and foes: see `attractions.ts`. */
   holds: readonly Attraction[]
@@ -119,7 +120,7 @@ export type Run = {
   candles: Candles
   /** What is done in it, and what was done before it. */
   deeds: RunDeeds
-  /** One for each room of the castle. */
+  /** One for each room of this part. */
   rooms: Room[]
   /** The number of the room that the hero is in. */
   at: number
@@ -132,7 +133,7 @@ export type Run = {
   weapon: WeaponName | null
   /** The first of the family has to find the map. All others have it. */
   hasMap: boolean
-  /** Those that this castle has not offered yet. */
+  /** Those that this part has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]
   /** What the quirks of its heir are up to. */
@@ -140,7 +141,7 @@ export type Run = {
   /** The spell that it has found, if it has, and one more: see `conjure.ts`. */
   spell: HeldSpell | null
   pocket: HeldSpell | null
-  /** Those that this castle has not offered yet. */
+  /** Those that this part has not offered yet. */
   unread: readonly SpellName[]
   /** What found spells have put into the room. */
   conjured: Conjured[]

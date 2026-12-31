@@ -145,7 +145,7 @@ export const sinceOf = <One extends Sort>(
   sort: One,
   name: Names[One],
 ): number => {
-  // There is a lord in every castle.
+  // There is a lord in every part.
   if (sort === "foe" && (foes[name as FoeName] as FoeKind).isBoss) return 0
   const page = PAGES.findIndex((one) =>
     (one[sort] as readonly string[] | undefined)?.includes(name),

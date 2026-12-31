@@ -109,7 +109,7 @@ const say = (run: Run, spell: HeldSpell["name"], deed: Deed, { x, y }: Place) =>
   run.events.push({ type: "spell", spell, deed, x, y, reach: 0 })
 
 /**
- * What a castle has to offer from the start, if it has spells: one in each treasure
+ * What a part of a castle has to offer from the start, if it has spells: one in each treasure
  * room, at one side, down on the floor.
  */
 export const placeSpells = (run: Run) => {

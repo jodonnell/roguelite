@@ -15,7 +15,7 @@ import { countOf, pieceOf, setOf, SOME, WHOLE, type Worn } from "./index"
 /*
  * Where pieces come from. One waits in each treasure room. The last foe of a room
  * leaves one now and then, and surely if there was a champion among them, so that
- * nothing to look at ever comes into a fight. In a castle without gear, only champions
+ * nothing to look at ever comes into a fight. In a part without gear, only champions
  * and the lord have some.
  */
 

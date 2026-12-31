@@ -148,7 +148,7 @@ const leaveWeapon = (run: Run, { weapon, of, far }: Lost) => {
   found.room.stands.push({ weapon, ...pick(run, found.places), of })
 }
 
-/** What a castle has to offer from the start, if it has weapons. */
+/** What a part of a castle has to offer from the start, if it has weapons. */
 export const placeWeapons = (run: Run, left?: Left) => {
   if (!holds(run, "weapons")) return
   if (left?.lost) leaveWeapon(run, left.lost)

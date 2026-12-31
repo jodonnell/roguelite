@@ -14,7 +14,7 @@ import { greatThings } from "./great"
 import { HIDDEN_NAMES, type HiddenName, NEXT_DOOR } from "./names"
 import { hiddenRooms } from "./ways"
 
-/** So many are in one castle at most, with the room behind a room. */
+/** So many are in one part at most, with the room behind a room. */
 const MOST = 2
 
 const kindIn = ({ castle }: Run, room: number): RoomTemplate["kind"] =>
@@ -158,7 +158,7 @@ const beginSmall = (run: Run) => {
 }
 
 /**
- * Hides one or two rooms in the castle, if there is anybody who could tell of them, and
+ * Hides one or two rooms in this part, if there is anybody who could tell of them, and
  * all else that a family finds out in the course of many heirs.
  */
 export const placeHidden = (run: Run, isBySmallDoor = false) => {
