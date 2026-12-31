@@ -128,7 +128,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 export const hurtFoe = (
   run: Run,
   foe: Foe,
-  force: number,
+  damage: number,
   direction: Direction,
   push = run.stats.push,
 ) => {
@@ -137,8 +137,8 @@ export const hurtFoe = (
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, softness } = kindOf(foe.kind)
-  if (guards?.(foe, run, direction)) {
+  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  if (foe.heldSteps === 0 && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })
@@ -150,7 +150,6 @@ export const hurtFoe = (
     run.events.push({ type: "wardBroke", x, y })
     return
   }
-  const damage = force * (softness?.(foe) ?? 1)
   foe.health -= damage
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -203,7 +202,7 @@ export const touchFoes = (run: Run) => {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
     const { touch, steals, isHarmless } = kindOf(foe.kind)
-    if (isHarmless?.(foe) || foe.dazedSteps > 0) continue
+    if (isHarmless?.(foe) || foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, fellerOf(foe))
     // A hit that a moth took for the hero costs it no gold. Nor does its last:
