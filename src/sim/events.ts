@@ -144,6 +144,14 @@ export type GameEvent = Readonly<
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** The first who fell is swept out. */
     | { type: "sweep"; what: Sweep }
+    /** A gong sounds, for all in sight. What helps in a fight does so again. */
+    | { type: "bong" | "readied" }
+    /** Something heavy has come down, and shakes the floor as far as this. */
+    | { type: "slammed"; reach: number }
+    /** A ram has run into a wall. */
+    | { type: "butted"; way: Direction }
+    /** A great thing in the room has hit a foe, and took this much of its health. */
+    | { type: "crushed"; foe: number; harm: number; direction: Direction }
     | { type: "trap"; trap: TrapName; act: TrapAct }
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }

@@ -30,19 +30,18 @@ Played by the bots, with upgrades for 1800 gold:
 
 | Hero        | Whole castles won (of 16) | Boss fights won (of 24) |
 | ----------- | ------------------------- | ----------------------- |
-| Magpie      | 38%                       | 50%                     |
-| Bellguard   | 19%                       | 29%                     |
-| Miller      | 56%                       | 67%                     |
+| Magpie      | 25%                       | 50%                     |
+| Bellguard   | 25%                       | 29%                     |
+| Miller      | 38%                       | 67%                     |
 | Grandmother | not run                   | 29%                     |
 | Foxglove    | not run                   | 0%                      |
 
 - These are few runs: a win more or less is 6% in the first column. The other four are as they were on `claude/styles`, before their
   own new styles, so **compare all five again once they are joined**.
-- The castles of the magpie and the bellguard were played last, with the newest main and 56 health. Before that main, both won 25%. The
-  miller's castles and all boss fights are from before it.
+- The castles were played last, in the harder castle with its new foes. The boss fights are from before it.
 - It has 56 health and not 55, as no trap may take more than a quarter of the frailest hero's health.
-- The bot gets the magpie to the boss less often (63% of the castles) than the bellguard (75%), and wins more often once there. Traps
-  cost it most: spikes take as much as the worst foe does.
+- The bot gets the magpie to the boss in only 38% of the castles, where the bellguard gets there in 81%. It falls on the way, and wins more
+  often once there. That suits the acrobat, but **if it feels too frail between the bosses, give it health first.**
 
 ## Please judge by hand
 
@@ -76,11 +75,6 @@ Played by the bots, with upgrades for 1800 gold:
 
 "The music leaves no gaps when frames are slow" failed once at GitHub (a gap of 1.05 seconds, where 1 is allowed). It passes 6 times of 6
 here, and fails on `claude/slow-music` too, so I take it for a slow machine. I left it as it is.
-
-"The keys lead into the castle" and "it stays small, and does little in a frame" ran out of time at GitHub too. They pass here, and fail in
-the same way on `claude/secrets-2`, which has nothing of this. Side by side on one computer this
-branch is as fast as main in both. In main the first takes 24 of its 30 seconds there, so **they
-need more time, or less to do.**
 
 ## For AGENTS.md
 

@@ -33,7 +33,10 @@ export type Glass = readonly Shape[]
 export type Painting = Readonly<{
   /** Four bytes to a pixel, with the alpha already in the colors. */
   normal: Uint8Array<ArrayBuffer>
-  /** The same, with a glare behind it for when it is hit. */
+  /**
+   * The same, with a glare behind it for when it is hit. `paintCuts` makes it half as
+   * wide and as high.
+   */
   flash: Uint8Array<ArrayBuffer>
   /** In pixels. */
   width: number
@@ -379,7 +382,12 @@ const tones = Float32Array.from(
 )
 const toneOf = (light: number) =>
   tones[Math.min(TONE_STEPS, (light * TONE_STEPS) / MOST_LIGHT) | 0]
-const byteOf = (value: number) => 255 * clamp(value) ** 0.95
+const bytes = Float32Array.from(
+  { length: TONE_STEPS + 1 },
+  (_, i) => 255 * (i / TONE_STEPS) ** 0.95,
+)
+const byteOf = (value: number) =>
+  bytes[Math.max(0, Math.min(TONE_STEPS, value * TONE_STEPS + 0.5)) | 0]
 
 /** Turns light into a color of the screen, a little richer than it is. */
 export const develop = (
