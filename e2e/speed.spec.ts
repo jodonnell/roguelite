@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test"
+import type { Game } from "../src/session/game"
+
+declare const game: Game
+declare const probe: {
+  mostTextureBytes: number
+  frames: { draws: number; sent: number }[]
+}
+
+/*
+ * None of these depends on how fast a computer is. If one is passed, find out why
+ * with `npm run speed` before it is raised.
+ */
+/** All that is loaded at the start, not packed. It was 0.93 MB. */
+const MOST_LOADED = 2e6
+/** What a frame draws in a room where nothing happens. It was 18. */
+const MOST_DRAWS = 60
+/** What such a frame sends to the graphics card. It was 0.1 MB. */
+const MOST_SENT = 1e6
+/** What the graphics card holds. It was 240 MB. */
+const MOST_TEXTURES = 450e6
+
+test("it stays small, and does little in a frame", async ({ page }) => {
+  // Small, as the frames of a computer without a graphics card are slow.
+  await page.setViewportSize({ width: 320, height: 180 })
+  test.setTimeout(100_000)
+  await page.addInitScript({ path: "scripts/speed/probe.js" })
+  await page.goto("/?debug&seed=5")
+  await expect(page.locator("html[data-started]")).toBeAttached()
+  const loaded = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .reduce(
+        (sum, entry) =>
+          sum + (entry as PerformanceResourceTiming).decodedBodySize,
+        0,
+      ),
+  )
+  expect(loaded).toBeGreaterThan(0)
+  expect(loaded).toBeLessThan(MOST_LOADED)
+
+  await expect(async () => {
+    await page.keyboard.press("Enter", { delay: 80 })
+    expect(await page.evaluate(() => game.screen.name)).toBe("run")
+  }).toPass()
+  // Until all is painted there is more to do. Then no frame does much.
+  const mostOf = (what: "draws" | "sent") =>
+    page.evaluate(
+      (key) => Math.max(...probe.frames.slice(-30).map((frame) => frame[key])),
+      what,
+    )
+  await expect
+    .poll(() => mostOf("sent"), { timeout: 40_000 })
+    .toBeLessThan(MOST_SENT)
+  // What isn't painted yet is drawn shape by shape.
+  await expect
+    .poll(() => mostOf("draws"), { timeout: 40_000 })
+    .toBeLessThan(MOST_DRAWS)
+  const most = await page.evaluate(() => probe.mostTextureBytes)
+  expect(most).toBeGreaterThan(0)
+  expect(most).toBeLessThan(MOST_TEXTURES)
+})
