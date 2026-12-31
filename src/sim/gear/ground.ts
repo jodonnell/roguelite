@@ -14,7 +14,6 @@ import { kindOf } from "@/src/sim/stepFoes"
 import type { Lying } from "./bag"
 import { drawItem } from "./draws"
 import { countOf, pieceOf, setOf, SOME, WHOLE, type Worn } from "./index"
-import { leftBy } from "./materials"
 
 /*
  * Where pieces come from. One waits in each treasure room. The last foe of a room
@@ -114,12 +113,11 @@ const gather = (run: Run) => {
   for (const event of events) {
     if (event.type !== "foeFell") continue
     const { x, y, kind } = event
-    const material = leftBy(kind)
     const { isBoss } = kindOf(kind)
     if (!isBoss && draw(gear, SCRAP_ODDS) > 0) continue
     const count = isBoss ? SCRAPS_OF_LORD : 1
-    gear.scraps[material] += count
-    run.events.push({ type: "scrap", material, count, x, y })
+    gear.scraps += count
+    run.events.push({ type: "scrap", count, x, y })
     if (!isBoss || run.ending !== "won") continue
     const { away } = run.castle.rooms[run.at]
     const item = drawItem(gear, { away, better: BETTER.lord })

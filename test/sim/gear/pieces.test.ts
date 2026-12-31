@@ -10,7 +10,6 @@ import {
   wear,
   type Worn,
 } from "@/src/sim/gear"
-import { MATERIALS } from "@/src/sim/gear/materials"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { MIGHT, TIERS } from "@/src/sim/gear/tiers"
 import { statsOf } from "@/src/sim/heirs"
@@ -48,13 +47,11 @@ describe("the pieces", () => {
     }
   })
 
-  it("are made of something that can be had, and have words", () => {
+  it("have names of their own, and words", () => {
     const names = pieceNames.map((name) => pieceOf(name).name)
     expect(new Set(names).size).toBe(names.length)
     for (const name of pieceNames) {
-      const { blurb, made } = pieceOf(name)
-      expect(blurb).not.toBe("")
-      for (const one of made) expect(MATERIALS).toContain(one)
+      expect(pieceOf(name).blurb).not.toBe("")
     }
   })
 

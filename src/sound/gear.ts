@@ -83,14 +83,9 @@ export const gearSounds = {
         }
     }
   },
-  scrap(synth: Synth, { material }: Of<"scrap">) {
-    const pitch = {
-      glass: 1760,
-      lead: 660,
-      wax: 880,
-      brass: 1320,
-      thread: 1100,
-    }
-    bell(synth, { pitch: pitch[material], length: 0.18, loud: 0.14 })
+  scrap(synth: Synth) {
+    // Two splinters in a pouch.
+    bell(synth, { pitch: 1320, length: 0.18, loud: 0.12 })
+    bell(later(synth, 0.05), { pitch: 1760, length: 0.14, loud: 0.09 })
   },
 }

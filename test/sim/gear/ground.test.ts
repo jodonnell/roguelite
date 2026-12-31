@@ -4,7 +4,6 @@ import { freshSpell } from "@/src/sim/conjure"
 import { createGear } from "@/src/sim/gear/bag"
 import { drawItem } from "@/src/sim/gear/draws"
 import { pieceNear, PIECE_FALLS } from "@/src/sim/gear/ground"
-import { MATERIALS } from "@/src/sim/gear/materials"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
@@ -230,8 +229,7 @@ describe("the pieces of a castle", () => {
 })
 
 describe("what foes are made of", () => {
-  const scrapsOf = ({ gear }: Run) =>
-    MATERIALS.reduce((sum, one) => sum + gear.scraps[one], 0)
+  const scrapsOf = ({ gear }: Run) => gear.scraps
 
   it("is gathered as they fall", () => {
     const run = bare()

@@ -9,7 +9,6 @@ import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
-import type { Material } from "./gear/materials"
 import type { PropName } from "./props"
 import type { SecretName } from "./secrets/names"
 import type { QuirkEvent } from "./quirks/events"
@@ -206,7 +205,7 @@ export type GameEvent = Readonly<
     /** What a set did, in a word of its own, and how far it got. */
     | { type: "power"; set: SetName; what: string; reach: number }
     /** A foe has left something that gear is made of. */
-    | { type: "scrap"; material: Material; count: number }
+    | { type: "scrap"; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     | QuirkEvent

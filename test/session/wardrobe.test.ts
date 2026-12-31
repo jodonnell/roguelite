@@ -4,7 +4,6 @@ import { nextPlace } from "@/src/session/feathers"
 import { createGame, type Game, MELT_STEPS } from "@/src/session/game"
 import { wardrobePlaces } from "@/src/session/wardrobe"
 import type { Item } from "@/src/sim/gear"
-import { MATERIALS } from "@/src/sim/gear/materials"
 import type { Wardrobe } from "@/src/sim/gear/wardrobe"
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
 import { createOldFamily } from "@/test/sim/family"
@@ -51,9 +50,6 @@ const toWardrobe = (game: Game) => {
   press(game, "confirm")
   expect(game.screen.name).toBe("wardrobe")
 }
-const plenty = Object.fromEntries(
-  MATERIALS.map((one) => [one, 500]),
-) as Wardrobe["materials"]
 const found: Item[] = [
   { piece: "knockerCap", tier: 0 },
   { piece: "quoitCuff", tier: 2 },
@@ -137,10 +133,7 @@ describe("the wardrobe", () => {
   })
 
   it("makes what is missing with a yes, and finer what is there", () => {
-    const game = open(
-      { has, known, materials: plenty },
-      { gold: 1000, bosses: 1 },
-    )
+    const game = open({ has, known, scraps: 500 }, { gold: 1000, bosses: 1 })
     toWardrobe(game)
     choose(game, "wrongKeys")
     press(game, "confirm")
@@ -155,7 +148,7 @@ describe("the wardrobe", () => {
   it("counts what can't be done, so that it can be shown", () => {
     const game = open({ has, known })
     toWardrobe(game)
-    for (const what of ["wrongKeys", "peg", "jarOfDusk"] as const) {
+    for (const what of ["wrongKeys", "jarOfDusk", "wrongKeys"] as const) {
       choose(game, what)
       press(game, "confirm")
     }
@@ -171,7 +164,7 @@ describe("the wardrobe", () => {
   })
 
   it("can be gone through with the arrows, from anywhere to anywhere", () => {
-    const places = wardrobePlaces(2)
+    const places = wardrobePlaces(2, true)
     for (const start of places.keys()) {
       const seen = new Set([start])
       for (const from of seen) {

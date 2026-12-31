@@ -11,7 +11,6 @@ export const lastFair = {
       name: "Paper Crown",
       blurb: "Won at the third throw. The king has asked for it back.",
       slot: "head",
-      made: ["thread", "glass"],
       change(stats, might) {
         stats.health += Math.round(6 * might)
         stats.goldShare += 0.06 * might
@@ -21,7 +20,6 @@ export const lastFair = {
       name: "Barker's Waistcoat",
       blurb: "It has seven pockets, and tells everybody about them.",
       slot: "body",
-      made: ["thread", "brass"],
       change(stats, might) {
         stats.health += Math.round(9 * might)
         stats.goldShare += 0.05 * might
@@ -31,7 +29,6 @@ export const lastFair = {
       name: "Quoit Cuff",
       blurb: "It always lands on somebody.",
       slot: "hand",
-      made: ["brass", "wax"],
       change(stats, might) {
         stats.damage *= 1 + 0.065 * might
         stats.goldShare += 0.03 * might
@@ -42,7 +39,6 @@ export const lastFair = {
       blurb:
         "The fish is glad about each foe that falls. So are you, a little.",
       slot: "keepsake",
-      made: ["glass", "lead"],
       change(stats, might) {
         stats.goldShare += 0.04 * might
         stats.healthPerFoe += Math.round(might)

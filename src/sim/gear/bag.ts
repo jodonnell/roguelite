@@ -1,8 +1,6 @@
 import { type Keeper, seedRandom } from "@/src/sim/random"
 import type { Stats } from "@/src/sim/stats"
 import type { Item, PieceName, Worn } from "./index"
-import type { Materials } from "./materials"
-import { noMaterials } from "./materials"
 import type { Powers } from "./powers/power"
 
 /** A piece that lies in a room, and can be put on. */
@@ -25,7 +23,7 @@ export type Gear = Keeper & {
   /** What the lord of the castle had, for the family. */
   spoils: Item[]
   /** What foes have left of themselves. */
-  scraps: Materials
+  scraps: number
   /** How far the family has come: see `renownOf` in `wardrobe.ts`. */
   renown: number
   /** Nothing lies about in this castle. Only its lord has something. */
@@ -65,7 +63,7 @@ export const createGear = (
   lying: [],
   seen: Object.values(worn).map(({ piece }) => piece),
   spoils: [],
-  scraps: noMaterials(),
+  scraps: 0,
   renown,
   isBare,
   isUnknown,

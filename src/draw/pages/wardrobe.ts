@@ -1,13 +1,9 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import { changeRow, setRow, SLOT_WORDS } from "@/src/draw/gear/card"
-import {
-  MATERIAL_COLORS,
-  SET_COLORS,
-  TIER_COLORS,
-} from "@/src/draw/gear/colors"
+import { SCRAP_COLORS, SET_COLORS, TIER_COLORS } from "@/src/draw/gear/colors"
 import { createFramed } from "@/src/draw/gear/framed"
 import { badgeOf, pictureOf } from "@/src/draw/gear/index"
-import { materialGlass } from "@/src/draw/gear/materials"
+import { scrapGlass } from "@/src/draw/gear/scrap"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart, preloadGlass } from "@/src/draw/glass/part"
 import { createShards } from "@/src/draw/glass/shards"
@@ -25,7 +21,6 @@ import {
   type WardrobeChoice,
   wardrobePlaces,
 } from "@/src/session/wardrobe"
-import { foes } from "@/src/sim/foes"
 import {
   countOf,
   type PieceName,
@@ -37,11 +32,11 @@ import {
   SOME,
 } from "@/src/sim/gear"
 import { compare } from "@/src/sim/gear/compare"
-import { leaversOf, type Material, MATERIALS } from "@/src/sim/gear/materials"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { TIERS } from "@/src/sim/gear/tiers"
 import {
   goalOfGear,
+  hasPegs,
   MOST_PEGS,
   type Order,
   orderOf,
@@ -76,7 +71,7 @@ const OPEN = [["empty"]] as const
 const BAR = { width: 108, height: 12, y: 53 }
 /** So nearly there, a bar is worth looking at. */
 const NEARLY = 0.6
-const POUCH = { x: 892, y: 966, apart: 92 }
+const POUCH = { x: 1050, y: 960 }
 const bare = { isBare: true }
 
 /** How much of what it takes is there: a bar that fills, and is gold when full. */
@@ -184,39 +179,23 @@ const createSign = (column: number) => {
   return { view, name, set }
 }
 
-const createPouch = (material: Material, i: number) => {
-  const picture = createPart(materialGlass[material]).view
-  picture.scale.set(0.27)
-  picture.y = -12
-  const [, pale] = MATERIAL_COLORS[material]
-  const count = say("", 0, 32, { size: 28, color: pale })
-  const view = new Container({
-    x: POUCH.x + i * POUCH.apart,
-    y: POUCH.y,
-    children: [picture, count],
-  })
-  return { view, count, material }
-}
-
-/** Has everybody who leaves this in a few words. */
-const whoLeaves = (material: Material): string => {
-  if (material === "glass") return "Nearly everybody leaves glass."
-  const names = leaversOf(material)
-    .filter((name) => !("isBoss" in foes[name] && foes[name].isBoss))
-    .map((name) => foes[name].name)
-  const last = names.pop()
-  const all = names.length > 0 ? `${names.join(", ")} or ${last}` : last
-  return `More ${material}: ${all}.`
+const createPouch = () => {
+  const picture = createPart(scrapGlass).view
+  picture.scale.set(0.34)
+  const count = say("", 44, 0, { size: 38, color: SCRAP_COLORS[1] })
+  count.anchor.set(0, 0.5)
+  const view = new Container({ ...POUCH, children: [picture, count] })
+  return { view, count }
 }
 
 /** Where the family's things hang, and get finer. */
 export const createWardrobePage = (hands: Hands): Page => {
   const surface = createSurface("wardrobe")
-  preloadGlass(Object.values(materialGlass))
+  preloadGlass([scrapGlass])
   const purse = createPurse(PANEL.x, 76, 58)
   const cells = new Map(pieceNames.map((name) => [name, createCell(name)]))
   const signs = setNames.map((_, i) => createSign(i))
-  const pouches = MATERIALS.map(createPouch)
+  const pouch = createPouch()
   const shelves = SLOTS.map((slot) =>
     say(
       {
@@ -258,7 +237,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       pegs,
       pegWords,
       pegBar.view,
-      ...pouches.map(({ view }) => view),
+      pouch.view,
       say("Hen", HEN_PLACE.x, HEN_PLACE.y + 4, { size: 29 }),
       ring,
       panel,
@@ -318,7 +297,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   }
   const { width, height } = CABINET
   const cellBox = new Rectangle(-width / 2, -height / 2, width, height)
-  for (const [name, { x, y }] of wardrobePlaces(0)) {
+  for (const [name, { x, y }] of wardrobePlaces(0, true)) {
     if (name === "go") aim(name, x, y, new Rectangle(-220, -98, 440, 190))
     else if (name === "hen") aim(name, x, y, new Rectangle(-50, -60, 100, 120))
     else if (name !== "peg") aim(name, x, y, cellBox)
@@ -394,14 +373,9 @@ export const createWardrobePage = (hands: Hands): Page => {
   /** What it costs: each thing with how much of it there is. */
   const addOrder = (legacy: Legacy, order: Order, y: number) => {
     const wanted = [
-      ...MATERIALS.flatMap((what) => {
-        const need = order.materials[what] ?? 0
-        return need > 0
-          ? [{ what, need, have: legacy.gear.materials[what] }]
-          : []
-      }),
-      { what: "gold" as const, need: order.gold, have: legacy.gold },
-    ]
+      { what: "scraps", need: order.scraps, have: legacy.gear.scraps },
+      { what: "gold", need: order.gold, have: legacy.gold },
+    ] as const
     const apart = PANEL.width / wanted.length
     wanted.forEach(({ what, need, have }, i) => {
       const x = PANEL.left + (i + 0.5) * apart
@@ -411,7 +385,7 @@ export const createWardrobePage = (hands: Hands): Page => {
         drawCoin(coin, 0, 0, 19)
         panel.addChild(coin)
       } else {
-        const picture = createPart(materialGlass[what]).view
+        const picture = createPart(scrapGlass).view
         picture.scale.set(0.24)
         picture.position.set(x - 38, y)
         panel.addChild(picture)
@@ -459,7 +433,9 @@ export const createWardrobePage = (hands: Hands): Page => {
       ),
       say(heroes[heir.hero].name, PANEL.x, 586, { ...bare, size: 27 }),
       say(
-        gains.length > 0 ? gains.join("   ") : "Nothing hangs on the pegs.",
+        gains.length > 0
+          ? gains.join("   ")
+          : "In nothing of the family's yet.",
         PANEL.x,
         640,
         { ...bare, size: 27, color: gains.length > 0 ? SEA : PALE },
@@ -480,7 +456,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     panel.addChild(
       say("One more peg", PANEL.x, 330, { ...bare, size: 44, color: GOLD }),
       say(
-        `An heir can set out in as many pieces as there are pegs. Now that is ${count}.`,
+        `A set is whole. With one more peg, ${count + 1} things of the family go along with an heir.`,
         PANEL.x,
         440,
         { ...bare, size: 28, wrap: PANEL.width - 30 },
@@ -557,12 +533,10 @@ export const createWardrobePage = (hands: Hands): Page => {
       return
     }
     addOrder(legacy, order, 672)
-    const [lacks] = MATERIALS.filter(
-      (one) => (order.materials[one] ?? 0) > gear.materials[one],
-    )
-    if (lacks) {
+    if (order.scraps > gear.scraps) {
+      const words = "Every foe leaves scraps, and so does all that is melted."
       panel.addChild(
-        say(whoLeaves(lacks), x, isMade ? 764 : 738, {
+        say(words, x, isMade ? 764 : 738, {
           ...bare,
           size: 21,
           color: PALE,
@@ -692,7 +666,10 @@ export const createWardrobePage = (hands: Hands): Page => {
         isLit = true
         light(legacy, { x: 740, y: 1000 })
       } else if (isLit) {
-        light(legacy, wardrobePlaces(gear.pegs).get(chosen) ?? GO_PLACE)
+        light(
+          legacy,
+          wardrobePlaces(gear.pegs, hasPegs(gear)).get(chosen) ?? GO_PLACE,
+        )
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
@@ -709,7 +686,8 @@ export const createWardrobePage = (hands: Hands): Page => {
       })
       surface.glow()?.turn("hen", chosen === "hen" ? 1 : 0.45)
 
-      const place = wardrobePlaces(gear.pegs).get(chosen) ?? GO_PLACE
+      const place =
+        wardrobePlaces(gear.pegs, hasPegs(gear)).get(chosen) ?? GO_PLACE
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
         springs[0].step(place.x)
         springs[1].step(place.y)
@@ -733,11 +711,9 @@ export const createWardrobePage = (hands: Hands): Page => {
         sign.alpha = isKnown ? 1 : 0.4
         name.text = isKnown ? sets[set].name : "?"
       }
-      for (const { count, material } of pouches) {
-        count.text = String(gear.materials[material])
-      }
+      pouch.count.text = String(gear.scraps)
       drawPegs(legacy)
-      const isMore = gear.pegs < MOST_PEGS
+      const isMore = hasPegs(gear) && gear.pegs < MOST_PEGS
       const next = placeOfPeg(gear.pegs)
       pegWords.text = isMore ? "+" : ""
       pegWords.position.set(next.x, next.y - 6)
@@ -779,7 +755,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       const wearing = isWorn
         ? "Leave it here"
         : isFull
-          ? "No peg is free"
+          ? `Only ${gear.pegs} things go along`
           : "Take it along"
       wearHint.draw(
         isOwned
