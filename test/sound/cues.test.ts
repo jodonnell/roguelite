@@ -7,6 +7,7 @@ import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
 import { miller } from "@/src/sim/heroes/knacks/miller"
 import { upgrades } from "@/src/sim/upgrades"
+import { lordDoorIn } from "@/src/sim/lordDoors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -644,6 +645,34 @@ describe("what is heard of the pages", () => {
       const there = { ...screen, hasLight: true, opened: [] }
       const cues = listen({ ...game, screen: there })
       expect(typesOf(cues)).toEqual(["hush", "lightCame"])
+    })
+  })
+
+  describe("the great door of a lord", () => {
+    /** Alone in the room before the hall of the lord. */
+    const beforeDoor = () => {
+      const run = toRun()
+      const { castle } = run
+      run.at = castle.rooms[castle.boss].exits[0].to
+      const door = lordDoorIn(run)
+      if (!door) throw new Error("There is no great door")
+      Object.assign(run.rooms[run.at], { foes: [], siege: null })
+      const { left, right, bottom } = door.box
+      const x = door.side === "left" ? right + 2 * CELL : left - 2 * CELL
+      Object.assign(run.hero, { x, wasX: x, y: bottom, wasY: bottom })
+      return { door }
+    }
+
+    it("lets the lord be heard again and again, until it opens", () => {
+      const { door } = beforeDoor()
+      const heard = play(STEPS_PER_SECOND * 10).filter(
+        (cue) => cue.type === "throughDoor",
+      )
+      expect(heard.length).toBeGreaterThan(1)
+      expect(heard.map(({ lord }) => lord)).toContain(door.lord)
+      expect(heard.map(({ beat }) => beat)).toEqual(heard.map((_, i) => i))
+      expect(typesOf(play(10, { up: true }))).toContain("lordDoor")
+      expect(typesOf(play(20))).not.toContain("throughDoor")
     })
   })
 

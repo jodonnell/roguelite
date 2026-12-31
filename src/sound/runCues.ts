@@ -6,6 +6,7 @@ import { paceOf } from "./foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
+import { lordDoorIn, sillOf } from "@/src/sim/lordDoors"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { isRefused } from "@/src/sim/refusal"
 import type { Shot } from "@/src/sim/shots"
@@ -25,6 +26,11 @@ const ROW_STEPS = STEPS_PER_SECOND * 0.7
 
 /** A foe that waits is asked for a sound this often. */
 const BEAT_STEPS = STEPS_PER_SECOND * 0.75
+
+/** A lord is heard through its door this often, and from this far. */
+const DOOR_BEAT_STEPS = STEPS_PER_SECOND * 4
+const DOOR_FIRST_STEPS = STEPS_PER_SECOND * 0.8
+const DOOR_HEARD_WITHIN = 1.2 * SCREEN_WIDTH
 
 /** On which side of the picture something is, which is around the hero. */
 const sideIn = ({ hero, rooms, at }: Run, x: number) => {
@@ -104,6 +110,8 @@ export const createRunListener = () => {
   let seen: Seen | null = null
   let row = 0
   let sinceCoin = Infinity
+  /** For how long the hero has been in a room with a great door. */
+  let doorSteps = 0
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
   const readyNow = createReadiness()
@@ -272,6 +280,23 @@ export const createRunListener = () => {
     return [{ type: "hunterNears", side, near }]
   }
 
+  /** What is heard of a lord through its door, while nobody has opened that. */
+  const ofLordDoor = (run: Run, before: Seen): Cue[] => {
+    const door = lordDoorIn(run)
+    if (run.at !== before.at) doorSteps = 0
+    if (door?.state !== "shut" || run.ending) return []
+    doorSteps += 1
+    const { hero } = run
+    const x = sillOf(door)
+    const far = Math.hypot(hero.x - x, hero.y - door.box.bottom)
+    const near = 1 - far / DOOR_HEARD_WITHIN
+    const since = doorSteps - DOOR_FIRST_STEPS
+    if (near < 0 || since < 0 || since % DOOR_BEAT_STEPS !== 0) return []
+    const beat = since / DOOR_BEAT_STEPS
+    const side = sideIn(run, x)
+    return [{ type: "throughDoor", side, lord: door.lord, beat, near }]
+  }
+
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
     if (ending === "won") {
@@ -334,6 +359,7 @@ export const createRunListener = () => {
       ...ofEchoes(run),
       ...ofHunter(run),
       ...ofRoom(run, before),
+      ...ofLordDoor(run, before),
     )
     seen = see(run)
     return cues

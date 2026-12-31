@@ -75,6 +75,7 @@ export const createRoom = (
     traps: createTraps(traps, grid),
     lecterns: [],
     siege: null,
+    threshold: null,
     spikes: grid.flatMap((cells, row) =>
       cells.flatMap((cell, column) =>
         cell === "spikes" ? [{ column, row }] : [],

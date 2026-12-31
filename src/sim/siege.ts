@@ -9,6 +9,7 @@ import type { Foe } from "./foes/foe"
 import { holdersOf, isHere } from "./hunter/hunter"
 import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
+import { isGoingIn } from "./lordDoors"
 import { type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import { rooms } from "./rooms"
@@ -16,6 +17,7 @@ import { type Plan } from "./rooms/template"
 import { isInFullSight } from "./sight"
 import type { Room, Run } from "./state"
 import { createFoe, fitsAt, kindOf } from "./stepFoes"
+import { isOnThreshold } from "./threshold"
 
 /*
  * A room that shuts its gates behind the hero, and opens them when two or three
@@ -214,6 +216,11 @@ const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {
 const shut = (run: Run, { grid }: Room, siege: Siege) => {
   siege.state = "shut"
   siege.steps = 0
+  // The great door of a lord is shut anyway.
+  siege.gates = siege.gates.filter(
+    ({ left, bottom }) =>
+      cellAt(grid, left / CELL, bottom / CELL - 1) !== "solid",
+  )
   for (const { left, right, top, bottom } of siege.gates) {
     for (let row = top / CELL; row < bottom / CELL; row += 1) {
       for (let column = left / CELL; column < right / CELL; column += 1) {
@@ -314,12 +321,12 @@ export const floorsIn = (
 
 const between = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 
-const floorsOf = ({ grid }: Room, { doors, homes }: Siege) =>
+const floorsOf = (room: Room, { doors, homes }: Siege) =>
   floorsIn(
-    grid,
+    room.grid,
     doors,
     homes.map(({ homeX: x, homeY: y }) => ({ x, y })),
-  )
+  ).filter((place) => !isOnThreshold(room, place))
 
 /** What flies has some air over it too, and is seen well. */
 const withAir = (foe: Foe): Box => {
@@ -438,7 +445,8 @@ export const stepSiege = (run: Run) => {
   const hasGates = siege.gates.length > 0
   if (hasGates && siege.state === "open") {
     // Nobody is locked in with the hunter.
-    if (isClearOfDoors(run, siege) && !isHere(run)) shut(run, room, siege)
+    const isLetBe = isGoingIn(run) || isHere(run)
+    if (isClearOfDoors(run, siege) && !isLetBe) shut(run, room, siege)
     return
   }
   if (siege.coming.length > 0) {

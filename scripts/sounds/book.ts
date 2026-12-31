@@ -8,6 +8,7 @@ import { ATTACKS as STENOTAPH_ATTACKS } from "@/src/sim/foes/stenotaphAttacks"
 import { ATTACKS as TOLLCRAB_ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type PairName, pairs } from "@/src/sim/pairs"
+import { parts } from "@/src/sim/parts"
 import { spells } from "@/src/sim/spells"
 import { traps } from "@/src/sim/traps"
 import { weapons } from "@/src/sim/weapons"
@@ -71,6 +72,8 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
   vespergilt: ["dons", "rush", "purse", "drop"],
 }
+/** The halls of the lords, each of which has a door that is heard. */
+const LORDS_HALLS = parts.map(({ boss }) => boss)
 const foeNames = keysOf(foes)
 const isLord = (foe: FoeName) => !!(foes[foe] as FoeKind).isBoss
 
@@ -213,6 +216,23 @@ export const readBook = (): Book => ({
       entry(`floored ${how}`, { type: "floored", how }),
     ),
     ...alone(["quarrel", "wary", "flat", "pump", "seam", "honk"]),
+    ...LORDS_HALLS.flatMap((lord) => [
+      ...[0, 1, 2].map((beat) =>
+        entry(`through the door of ${lord} ${beat + 1}`, {
+          type: "throughDoor",
+          lord,
+          beat,
+          near: 1,
+        }),
+      ),
+      ...[false, true].map((isKnown) =>
+        entry(`the door of ${lord}${isKnown ? ", known" : ""}`, {
+          type: "lordDoor",
+          lord,
+          isKnown,
+        }),
+      ),
+    ]),
   ],
   champions: [
     ...tricks("foeWindup"),

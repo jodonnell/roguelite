@@ -10,6 +10,7 @@ import { chime, thump } from "../materials"
 import { bossFalls, burstOfLight, lightRuns, windowBursts } from "../moments"
 import { pitchOf, rising } from "../scale"
 import { bell, later, noise, tone } from "../synth"
+import { playLordDoor, playThroughDoor } from "../lordDoors"
 import type { Sounds } from "./sounds"
 
 /** Rooms, from the door to the last of the color. */
@@ -30,6 +31,9 @@ export const soundsOfRooms: Sounds = {
     }
   },
   roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.2), foes),
+  lordDoor: (synth, { lord, isKnown }) => playLordDoor(synth, lord, isKnown),
+  throughDoor: (synth, { lord, beat, near }) =>
+    playThroughDoor(synth, lord, beat, near),
   bossWoke(synth, { falls }) {
     if (falls) {
       bossFalls(synth)

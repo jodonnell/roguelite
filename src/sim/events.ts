@@ -10,6 +10,7 @@ import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
 import type { PropName } from "./props"
+import type { RoomName } from "./rooms"
 import type { OddmentName, SecretName } from "./secrets/names"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
@@ -105,6 +106,8 @@ export type GameEvent = Readonly<
     | { type: "floored"; how: Fall }
     /** The Tollcrab has come to grief by its own doing, and lies there open. */
     | { type: "grief"; what: Bonk }
+    /** The great door of a lord begins to open, for one who knows that lord or not. */
+    | { type: "lordDoor"; lord: RoomName; isKnown: boolean }
     /** What a found spell does, and how far around that place. */
     | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */

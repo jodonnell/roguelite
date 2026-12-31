@@ -5,6 +5,7 @@ import { draw, type Keeper } from "@/src/sim/random"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { askedOf, holdOnLedges, strikeFurniture } from "@/src/sim/stepFurniture"
+import { pressAt } from "../bot/lordDoor"
 import { type Ways, waysThrough } from "../bot/ways"
 
 /*
@@ -131,7 +132,8 @@ const leaveBy = (keeper: Keeper, run: Run, door: number): number | null => {
       ? inside[draw(keeper, inside.length)]
       : all.reduce((best, other) => (other.far < best.far ? other : best))
     for (let step = 0; ; step += 1) {
-      stepSafely(run, inputOf(one, step))
+      const press = pressAt(run, door)
+      stepSafely(run, press ?? inputOf(one, step))
       left -= 1
       if (run.at !== at) {
         const by = exits.find(
@@ -139,7 +141,7 @@ const leaveBy = (keeper: Keeper, run: Run, door: number): number | null => {
         )
         return by?.door ?? null
       }
-      if (isDone(one, step, run.hero)) break
+      if (!press && isDone(one, step, run.hero)) break
     }
   }
   return null
