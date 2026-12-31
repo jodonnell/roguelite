@@ -1,11 +1,12 @@
 import { keepChanged } from "@/src/sim/finds/bag"
 import { floorUnder } from "@/src/sim/finds/harm"
 import { statsOf } from "@/src/sim/heirs"
+import { CELL } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
-import { placesIn, standNear } from "@/src/sim/stands"
-import type { Run } from "@/src/sim/state"
+import { placesIn as placesForStands, standNear } from "@/src/sim/stands"
+import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Lying } from "./bag"
 import { drawItem } from "./draws"
@@ -30,7 +31,17 @@ export const PIECE_FALLS = 30
 /** How near to it one has to be to take it. */
 const TAKEN_WITHIN = 60
 
+/** So far from a lectern, both can be read without standing at both. */
+const FROM_LECTERN = 3 * CELL
+
 type Place = Readonly<{ x: number; y: number }>
+
+const placesIn = (room: Room): Place[] =>
+  placesForStands(room).filter(({ x, y }) =>
+    room.lecterns.every(
+      (lectern) => lectern.y !== y || Math.abs(lectern.x - x) >= FROM_LECTERN,
+    ),
+  )
 
 const lay = (run: Run, room: number, better: number, { x, y }: Place) => {
   const { gear, castle } = run
@@ -115,8 +126,8 @@ export const stepGround = (run: Run) => {
 
 /** The piece that the hero is near enough to take, once nobody is left to fight. */
 export const pieceNear = (run: Run): Lying | undefined => {
-  const { hero, gear, at } = run
-  if (!hero.isGrounded || !isWon(run.rooms[at])) return undefined
+  const { hero, gear, at, rooms } = run
+  if (!hero.isGrounded || !isWon(rooms[at])) return undefined
   const awayOf = ({ x }: Place) => Math.abs(x - hero.x)
   const [piece] = gear.lying
     .filter(
@@ -127,8 +138,16 @@ export const pieceNear = (run: Run): Lying | undefined => {
         awayOf(one) < TAKEN_WITHIN,
     )
     .sort((a, b) => awayOf(a) - awayOf(b))
-  const stand = standNear(run)
-  return piece && stand && awayOf(stand) < awayOf(piece) ? undefined : piece
+  if (!piece) return undefined
+  // Up is for whatever is nearest: a weapon or a spell to be read may be that.
+  const lecterns = rooms[at].lecterns.filter(
+    ({ held, y }) => held && y === hero.y,
+  )
+  const others = [standNear(run), ...lecterns]
+  const isNearest = others.every(
+    (other) => !other || awayOf(other) >= awayOf(piece),
+  )
+  return isNearest ? piece : undefined
 }
 
 /**

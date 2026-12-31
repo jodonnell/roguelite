@@ -1,7 +1,7 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { countOf, type SetName, setNames, SOME } from "@/src/sim/gear"
 import type { Run } from "@/src/sim/state"
-import { candleEnd } from "./candleEnd"
+import { smallHours } from "./smallHours"
 import { lamplighter } from "./lamplighter"
 import { lastFair } from "./lastFair"
 import { latePost } from "./latePost"
@@ -17,7 +17,7 @@ const powerOf = (set: SetName): Power =>
     sundayBell,
     lamplighter,
     lastFair,
-    candleEnd,
+    smallHours,
   })[set]
 
 /** The sets that do something now, and how much of each is worn. */

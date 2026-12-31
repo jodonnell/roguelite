@@ -5,6 +5,7 @@ import { MOST_FEATHERS } from "@/src/sim/gear/powers/latePost"
 import { DOOR_REST, DOOR_SHUTS } from "@/src/sim/gear/powers/nightPorter"
 import { HELD_STEPS } from "@/src/sim/gear/powers/sundayBell"
 import { LAMP_REACH, LAMP_STEPS } from "@/src/sim/gear/powers/lamplighter"
+import { freshSpell } from "@/src/sim/conjure"
 import { hurtHero } from "@/src/sim/hurt"
 import { spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
@@ -207,6 +208,13 @@ describe("the Lamplighter", () => {
     play(run, {}, LAMP_STEPS)
     expect(count(swing(run))).toHaveLength(0)
   })
+
+  it("leaves one for a found spell too", () => {
+    const run = inField("lamplighter", WHOLE)
+    run.spell = freshSpell("springCabbage")
+    play(run, { conjure: true }, 2)
+    expect(run.gear.powers.lamp).not.toBeNull()
+  })
 })
 
 describe("the Last Fair", () => {
@@ -236,22 +244,22 @@ describe("the Last Fair", () => {
   })
 })
 
-describe("the Candle End", () => {
+describe("the Small Hours", () => {
   it("strikes harder with little health left", () => {
-    const run = inField("candleEnd", SOME)
+    const run = inField("smallHours", SOME)
     expect(blowOf(run)).toBeCloseTo(plain)
-    const other = inField("candleEnd", SOME)
+    const other = inField("smallHours", SOME)
     other.hero.health = other.stats.health * 0.4
     expect(blowOf(other)).toBeGreaterThan(plain)
   })
 
   it("gets some back with a hit, but only then", () => {
-    const run = inField("candleEnd", WHOLE)
+    const run = inField("smallHours", WHOLE)
     run.hero.health = 10
     putFoe(run, 90)
     swing(run)
     expect(run.hero.health).toBeGreaterThan(10)
-    const other = inField("candleEnd", WHOLE)
+    const other = inField("smallHours", WHOLE)
     const { health } = other.stats
     other.hero.health = health * 0.9
     putFoe(other, 90)
@@ -260,7 +268,7 @@ describe("the Candle End", () => {
   })
 
   it("lives through one blow in each room that would fell it", () => {
-    const run = inField("candleEnd", WHOLE)
+    const run = inField("smallHours", WHOLE)
     hurt(run, 10_000)
     expect(run.ending).toBeNull()
     expect(run.hero.health).toBe(1)

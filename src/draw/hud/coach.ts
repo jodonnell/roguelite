@@ -2,6 +2,7 @@ import type { Container } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import type { Game } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
+import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createHints, type Deed } from "@/src/draw/pages/keys"
@@ -26,6 +27,9 @@ const FIRST: readonly [Deed, string][] = [
   ["jump", "Jump"],
   ["attack", "Attack"],
 ]
+/** Whether a found spell has just been cast. */
+const isConjuring = (event: GameEvent) =>
+  event.type === "spell" && event.deed === "cast"
 /** How far the hero has to walk, to know how. */
 const WALKED = 60
 
@@ -37,7 +41,7 @@ export const createCoach = (): Coach => {
   let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = ({ stats, finds }: Run, isFirst: boolean) => {
+  const wantedFor = ({ stats, finds, spell }: Run, isFirst: boolean) => {
     // The cards say themselves what to press.
     if (finds.offer) return []
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
@@ -47,6 +51,7 @@ export const createCoach = (): Coach => {
     if (isFirst) more.push(["plunge", "Plunge, in the air"])
     if (stats.dashes > 0) more.push(["dash", "Dash"])
     if (stats.fireflies > 0) more.push(["spell", "Send out fireflies"])
+    if (spell) more.push(["conjure", spells[spell.name].name])
     return more.filter(isNew)
   }
 
@@ -59,6 +64,7 @@ export const createCoach = (): Coach => {
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
       }
+      if (run.events.some(isConjuring)) done.add("conjure")
     },
     draw({ screen, legacy }, device, seconds) {
       if (screen.name !== "run") return

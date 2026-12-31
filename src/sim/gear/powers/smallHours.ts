@@ -11,7 +11,7 @@ const WARM_REST = 18
 
 const isLow = ({ hero, stats }: Run) => hero.health < stats.health * HALF
 
-export const candleEnd: Power = {
+export const smallHours: Power = {
   step({ gear: { powers } }) {
     powers.warmRest = Math.max(0, powers.warmRest - 1)
   },
@@ -21,7 +21,7 @@ export const candleEnd: Power = {
     if (count < WHOLE || lost < run.hero.health) return lost
     if (powers.breaths.includes(run.at) || run.hero.health <= 1) return lost
     powers.breaths.push(run.at)
-    tellPower(run, "candleEnd", "breath")
+    tellPower(run, "smallHours", "breath")
     return run.hero.health - 1
   },
   hear(run, count) {
@@ -33,6 +33,6 @@ export const candleEnd: Power = {
     gear.powers.warmRest = WARM_REST
     const warmth = Math.max(1, Math.round(stats.health * WARMTH))
     hero.health = Math.min(stats.health, hero.health + warmth)
-    tellPower(run, "candleEnd", "warm")
+    tellPower(run, "smallHours", "warm")
   },
 }

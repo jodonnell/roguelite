@@ -1,8 +1,8 @@
 import type { GearSet } from "@/src/sim/gear/piece"
 
 /** For who has little left, and likes it that way. */
-export const candleEnd = {
-  name: "Candle End",
+export const smallHours = {
+  name: "Small Hours",
   aim: "living on little",
   two: "Below half of your health, your blows are a third harder.",
   four: "Below half, your hits give a little health back. And once in each room, a blow that would fell you leaves you one breath.",

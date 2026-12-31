@@ -1,4 +1,4 @@
-import { candleEnd } from "./candleEnd"
+import { smallHours } from "./smallHours"
 import { lamplighter } from "./lamplighter"
 import { lastFair } from "./lastFair"
 import { latePost } from "./latePost"
@@ -13,5 +13,5 @@ export const sets = {
   sundayBell,
   lamplighter,
   lastFair,
-  candleEnd,
+  smallHours,
 } satisfies Record<string, GearSet>

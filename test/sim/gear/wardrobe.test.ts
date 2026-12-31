@@ -252,7 +252,7 @@ describe("the workshop", () => {
 
   it("has a goal for a family that has nothing yet but one set in mind", () => {
     const legacy = createLegacy(1)
-    legacy.gear.known = ["candleEnd"]
+    legacy.gear.known = ["smallHours"]
     expect(goalOfGear(legacy)).not.toBeNull()
   })
 })

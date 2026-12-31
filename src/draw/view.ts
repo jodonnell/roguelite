@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { createPlate } from "./champions/plate"
 import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
+import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
@@ -19,6 +20,7 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
+import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
@@ -88,6 +90,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     siege,
     stands,
     things,
+    createLecternsView(),
     trade,
     {
       ...lying,
@@ -96,6 +99,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     foes,
+    createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     { view: aura.back, step: aura.step, draw: aura.draw },

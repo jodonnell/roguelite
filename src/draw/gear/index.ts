@@ -3,7 +3,7 @@ import type { Item, PieceName, SetName } from "@/src/sim/gear"
 import { setNames } from "@/src/sim/gear"
 import { frames } from "./frames"
 import type { Metal } from "./look"
-import { candleEnd } from "./sets/candleEnd"
+import { smallHours } from "./sets/smallHours"
 import { lamplighter } from "./sets/lamplighter"
 import { lastFair } from "./sets/lastFair"
 import { latePost } from "./sets/latePost"
@@ -16,7 +16,7 @@ const looks = {
   sundayBell,
   lamplighter,
   lastFair,
-  candleEnd,
+  smallHours,
 } satisfies Record<SetName, unknown>
 
 const pictures: Readonly<Record<PieceName, (metal: Metal) => Glass>> = {
@@ -25,7 +25,7 @@ const pictures: Readonly<Record<PieceName, (metal: Metal) => Glass>> = {
   ...sundayBell.pieces,
   ...lamplighter.pieces,
   ...lastFair.pieces,
-  ...candleEnd.pieces,
+  ...smallHours.pieces,
 }
 
 export const badgeOf = (set: SetName): Glass => looks[set].badge

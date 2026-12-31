@@ -60,7 +60,7 @@ export const createAuraView = (): AuraView => {
   bellHalo.tint = SET_COLORS.sundayBell[0]
   const bellView = new Container({ children: [bellHalo, held, bell] })
   const coins = new Graphics()
-  const breath = createPart(badgeOf("candleEnd")).view
+  const breath = createPart(badgeOf("smallHours")).view
   const near = new Container({ children: [fan, bellView, coins, breath] })
   const pool = new Graphics()
   const lampHalo = createHalo(badgeOf("lamplighter"), 60)
@@ -152,7 +152,7 @@ export const createAuraView = (): AuraView => {
       coins.alpha = 0.8
 
       const hasBreath =
-        countOf(worn, "candleEnd") >= WHOLE && !powers.breaths.includes(at)
+        countOf(worn, "smallHours") >= WHOLE && !powers.breaths.includes(at)
       breath.visible = hasBreath
       breath.position.set(-side * 46, -112 + 4 * Math.sin(now * 0.05))
       breath.scale.set(0.19 + 0.008 * Math.sin(now * 0.31))

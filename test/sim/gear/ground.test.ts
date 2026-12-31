@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { setNames, setOf, SOME, WHOLE } from "@/src/sim/gear"
+import { freshSpell } from "@/src/sim/conjure"
 import { createGear } from "@/src/sim/gear/bag"
 import { drawItem } from "@/src/sim/gear/draws"
 import { pieceNear, PIECE_FALLS } from "@/src/sim/gear/ground"
@@ -63,6 +64,21 @@ describe("a piece that lies in a room", () => {
     expect(run.gear.lying.map(({ item }) => item.piece)).toEqual(["knockerCap"])
     pressUp(run)
     expect(run.gear.worn.head).toMatchObject({ piece: "knockerCap", tier: 2 })
+  })
+
+  it("leaves up to a lectern that is nearer", () => {
+    const run = bare()
+    lie(run, "knockerCap")
+    const { x, y } = run.hero
+    const held = freshSpell("paperDart")
+    run.rooms[run.at].lecterns.push({ held, x: x + 50, y })
+    run.hero.x += 40
+    pressUp(run)
+    expect(run.spell?.name).toBe("paperDart")
+    expect(run.gear.worn).toEqual({})
+    run.hero.x = x
+    pressUp(run)
+    expect(run.gear.worn.head?.piece).toBe("knockerCap")
   })
 
   it("doesn't heal who puts it on and off", () => {

@@ -48,7 +48,13 @@ export const lamplighter: Power = {
     if (events.some(({ type }) => type === "foeHit")) {
       hero.spellRest = Math.max(0, hero.spellRest - SOONER)
     }
-    if (count < WHOLE || !events.some(({ type }) => type === "cast")) return
+    // Found spells light one just as well as the hero's own.
+    const hasCast = events.some(
+      (event) =>
+        event.type === "cast" ||
+        (event.type === "spell" && event.deed === "cast"),
+    )
+    if (count < WHOLE || !hasCast) return
     const { x } = hero
     const y = floorUnder(run.rooms[run.at].grid, x, hero.y - hero.height / 2)
     if (y === null) return

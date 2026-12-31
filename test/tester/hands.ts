@@ -45,6 +45,7 @@ const mashingHands = (keeper: Keeper): Hands => {
       jump: draw(keeper, 3) === 0,
       dash: draw(keeper, 3) === 0,
       spell: !isOn,
+      conjure: !isOn,
     }
   }
 }
@@ -138,6 +139,7 @@ const wanderingHands = (keeper: Keeper): Hands => {
         ((isNear || draw(keeper, 30) === 0) && run.step % 6 === 0),
       dash: draw(keeper, 60) === 0,
       spell: isNear && run.step % 40 === 0,
+      conjure: isNear && run.step % 40 === 20,
     }
   }
 }

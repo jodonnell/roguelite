@@ -9,6 +9,7 @@ import {
   type Cell,
   type Grid,
   hasSpikes,
+  isSlope,
   isStoneAt,
   SCREEN_COLUMNS,
   SCREEN_ROWS,
@@ -419,6 +420,16 @@ export const testRooms = (file: number) => {
       }
     })
 
+    it("has stone under its slopes, so that nobody gets into them from below", () => {
+      plan.grid.forEach((cells, row) =>
+        cells.forEach((cell, column) => {
+          if (!isSlope(cell)) return
+          const below = cellAt(plan.grid, column, row + 1)
+          expect(below, `under ${column}, ${row}`).toBe("solid")
+        }),
+      )
+    })
+
     it("has no foe that stands in a wall", () => {
       const { grid, foes } = createRoom(plan, [], 0)
       for (const foe of foes) {
@@ -455,6 +466,17 @@ export const testRooms = (file: number) => {
           expect(isPricked, nameOf(plan, door)).toBe(false)
         }
       }
+    })
+
+    it("has one door at most at each side of a screen, all of it open", () => {
+      plan.doors.forEach(({ box: { left, right, top, bottom } }, door) => {
+        for (let y = top; y < bottom; y += CELL) {
+          for (let x = left; x < right; x += CELL) {
+            const isShut = isStoneAt(plan.grid, x + CELL / 2, y + CELL / 2)
+            expect(isShut, `${nameOf(plan, door)} at ${x / CELL}`).toBe(false)
+          }
+        }
+      })
     })
 
     it("has side doors that are three cells high", () => {

@@ -25,7 +25,7 @@ const flame = (x: number, y: number, size: number) => [
   ),
 ]
 
-export const candleEnd: SetLook<
+export const smallHours: SetLook<
   "snufferHat" | "drippingCloak" | "burntMitten" | "coldSlippers"
 > = {
   badge: [

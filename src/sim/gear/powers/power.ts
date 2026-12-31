@@ -19,7 +19,7 @@ export type Powers = {
   lampRest: number
   /** Last Fair: the coins that are ready to be thrown. */
   coins: number
-  /** Candle End: the rooms in which the last breath was spent. */
+  /** Small Hours: the rooms in which the last breath was spent. */
   warmRest: number
   breaths: number[]
 }
