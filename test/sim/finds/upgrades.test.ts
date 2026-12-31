@@ -108,20 +108,3 @@ describe("the careless match", () => {
     })
   }
 })
-
-describe("the third swing that flies on", () => {
-  it("is one more hit for the metronome, and no more than that", () => {
-    const swing = (_: Run, wait: Wait) => {
-      wait({ attack: true }, 1)
-      wait({}, 60)
-    }
-    const { lit, found, both } = compare(
-      { thirdCharm: 1 },
-      "threeLeggedMetronome",
-      swing,
-    )
-    expect(lit).toBeGreaterThan(0)
-    expect(found).toBeGreaterThan(0)
-    expect(both).toBeCloseTo(lit + found)
-  })
-})

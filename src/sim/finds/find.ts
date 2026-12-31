@@ -12,10 +12,12 @@ type Heard<Type extends GameEvent["type"]> = GameEvent & { type: Type }
  */
 export type Find = Readonly<{
   name: string
-  /** One funny line about it. */
+  /** One funny line about it, which never says what it does. */
   line: string
-  /** What it does, in plain words. If it has a price, that is in here too. */
+  /** What it does, in at most 8 plain words. */
   does: string
+  /** One more thing that is worth knowing, as short as that. */
+  more?: string
   /** The direction that it takes a run into, together with others. */
   theme: Theme
   /** Does something once, when it is found. */
@@ -28,6 +30,8 @@ export type Find = Readonly<{
       isOwn: boolean,
     ) => void
   }>
+  /** Does something when the hero has come into another room. */
+  enter?: (run: Run) => void
   /** Does something in every step. */
   step?: (run: Run) => void
   /** Moves one of the things it has put into the room by a step. */
@@ -102,6 +106,17 @@ export type Offer = {
   steps: number
 }
 
+/** Which blows are crits now, and how many times as much these do. */
+type Luck = {
+  harm: number
+  isSure: boolean
+  /** One of three blows is one: which of these three it is, and how many are over. */
+  isOneInThree: boolean
+  lucky: number
+  struck: number
+  random: number
+}
+
 /** All that a run's finds have to remember. */
 export type Finds = {
   /** The bag, in the order in which they were found. */
@@ -112,6 +127,7 @@ export type Finds = {
    */
   force: number
   stretch: number
+  crit: Luck
   /** What each of them counts. */
   tallies: Partial<Record<FindName, number>>
   /** What some of them save up, such as harm to do it all at once. */

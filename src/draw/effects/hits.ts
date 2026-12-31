@@ -11,6 +11,9 @@ import type { Shows } from "./show"
 
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
+/** Of a crit. */
+const CRIT = ["#fff6c0", "#ffc928", "#b98aff"]
+
 /** How many blows were boasted of, as no two are told alike. */
 let told = 0
 const healthOf = ({ kind, reign }: Foe) =>
@@ -19,8 +22,17 @@ const healthOf = ({ kind, reign }: Foe) =>
 /** Blows that land. */
 export const hits = {
   foeHit(
-    { x, y, foe: id, damage, direction, isMuffled = false, isLight = false },
-    { burst, crack, glow, glint, numbers, say, shakeBy, before, comfort },
+    {
+      x,
+      y,
+      foe: id,
+      damage,
+      direction,
+      isMuffled = false,
+      isLight = false,
+      isCrit = false,
+    },
+    { burst, crack, ring, glow, glint, numbers, say, shakeBy, before, comfort },
     run,
   ) {
     const { foes } = run.rooms[run.at]
@@ -41,6 +53,7 @@ export const hits = {
       colors: splinters,
       busy: mustBeSeen(run),
       isQuiet: isMuffled,
+      isCrit,
     }
     if (hasQuirk(run.heir, "exaggerates")) {
       told += 1
@@ -53,6 +66,13 @@ export const hits = {
       burst(edge, { count: 3, colors: PAPER, speed: 5, size: 16, life: 16 })
       shakeBy(2)
       return
+    }
+    if (isCrit) {
+      // A star that no other blow has.
+      ring({ x, y }, Math.max(width, height) * 0.9, CRIT)
+      glow({ x, y }, 260, CRIT[1], 14)
+      glint({ x, y }, 2.6, CRIT[0])
+      burst({ x, y }, { count: 8, colors: CRIT, speed: 13, size: 26 })
     }
     // Many small hits, one after the other, must not hide what is hit.
     if (run.stats.repeats || isLight) {

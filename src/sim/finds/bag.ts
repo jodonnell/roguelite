@@ -1,11 +1,20 @@
 import type { Run } from "@/src/sim/state"
+import { CRIT } from "./crits"
 import type { Finds } from "./find"
 import { type FindName, findOf } from "./index"
 
-export const createFinds = (at: number): Finds => ({
+export const createFinds = (at: number, random: number): Finds => ({
   has: [],
   force: 1,
   stretch: 1,
+  crit: {
+    harm: CRIT,
+    isSure: false,
+    isOneInThree: false,
+    lucky: 0,
+    struck: 0,
+    random,
+  },
   tallies: {},
   saved: {},
   restsUntil: {},

@@ -123,6 +123,8 @@ export type GameEvent = Readonly<
         isMuffled?: true
         /** It was a pinprick, which the foe hardly notices. */
         isLight?: boolean
+        /** It did twice as much, or more. */
+        isCrit?: true
       }
     | {
         type: "foeFell"

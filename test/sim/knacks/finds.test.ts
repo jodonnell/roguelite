@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
 import { isKnackUsed } from "@/src/sim/finds/knackUse"
-import { BEAT_STEPS } from "@/src/sim/finds/threeLeggedMetronome"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { createKnack } from "@/src/sim/knack"
@@ -32,7 +31,7 @@ const amongFoes = (hero: HeroName, finds: readonly FindName[]): Run => {
 const fight = (run: Run, steps: number) => {
   const keeper: Keeper = { random: seedRandom(3) }
   const { x: middle } = run.hero
-  const seen = { hits: 0, uses: 0, echoes: 0, beats: 0, frozen: 0 }
+  const seen = { hits: 0, uses: 0, echoes: 0, frozen: 0 }
   let [spell, holds] = [false, false]
   for (let i = 0; i < steps; i += 1) {
     if (draw(keeper, 14) === 0) spell = !spell
@@ -52,8 +51,6 @@ const fight = (run: Run, steps: number) => {
       if (isKnackUsed(event)) seen.uses += 1
       if (event.type !== "find") continue
       if (event.find === "jamJarEcho") seen.echoes += 1
-      if (event.find === "threeLeggedMetronome" && event.reach > 0)
-        seen.beats += 1
     }
   }
   return seen
@@ -61,14 +58,13 @@ const fight = (run: Run, steps: number) => {
 
 describe.each(heroNames)("the %s", (hero) => {
   it.each([...HEAR_HITS.map((find) => [find]), HEAR_HITS])(
-    "hits no more than it should with %s %s",
+    "hits no more than it should with %s %s %s",
     (...finds) => {
       const steps = 2000
       const run = amongFoes(hero, finds)
-      const { hits, uses, echoes, beats, frozen } = fight(run, steps)
+      const { hits, uses, echoes, frozen } = fight(run, steps)
       expect(hits).toBeGreaterThan(0)
       expect(echoes).toBeLessThanOrEqual(uses)
-      expect(beats).toBeLessThanOrEqual(steps / BEAT_STEPS + 1)
       expect(frozen / steps).toBeLessThan(0.6)
 
       run.rooms[run.at].foes = []

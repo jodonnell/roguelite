@@ -244,15 +244,20 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     bell(synth, { pitch: pitchOf("F5"), length: 0.5, loud: 0.16 })
     knock(later(synth, 0.12), 520, 0.1)
   },
-  threeLeggedMetronome(synth, reach) {
-    if (reach === 0) {
-      knock(synth, 1050, 0.1)
-      return
-    }
-    bar(synth, { pitch: pitchOf("D5"), length: 0.35, loud: 0.24 })
-    bar(synth, { pitch: pitchOf("A5"), length: 0.3, loud: 0.13 })
-    boom(synth, 95, 0.22, 0.14)
+
+  threeLeggedMetronome(synth) {
+    knock(synth, 1050, 0.1)
+    knock(later(synth, 0.07), 780, 0.08)
   },
+}
+
+/** A blow that does twice as much: a bright stroke on top of it. */
+export const playCrit = (synth: Synth) => {
+  noise(synth, { from: 3200, to: 5200, length: 0.06, loud: 0.12 })
+  for (const [i, note] of ["A5", "E6"].entries()) {
+    const after = 0.01 + i * 0.045
+    bell(synth, { pitch: pitchOf(note), length: 0.35, loud: 0.16, after })
+  }
 }
 
 export const playFind = (synth: Synth, find: FindName, reach: number) =>

@@ -17,26 +17,6 @@ const holding = (weapon: WeaponName, finds: readonly FindName[]) => {
   return run
 }
 
-/** Pecks at one foe for so long, and tells what came of it. */
-const peckWith = (finds: readonly FindName[], steps = 300) => {
-  const run = holding("woodpecker", finds)
-  const foe = putFoe(run, 80)
-  const { y } = foe
-  const events = Array.from({ length: steps }, () => {
-    // It stands its ground.
-    Object.assign(foe, { x: run.hero.x + 80, y, vx: 0, vy: 0 })
-    return play(run, { attack: true }, 1)
-  }).flat()
-  const does = finds.length > 0 ? finds[0] : null
-  return {
-    run,
-    loss: lossOf(foe),
-    did: events.filter((one) => one.type === "find" && one.find === does)
-      .length,
-  }
-}
-const alone = peckWith([])
-
 /** Comes down on a foe so many times, and bounces off it each time. */
 const bounceOn = (finds: readonly FindName[], times: number) => {
   const run = holding("steeple", finds)
@@ -57,16 +37,21 @@ const bounceOn = (finds: readonly FindName[], times: number) => {
 }
 
 describe("finds with a weapon that pecks", () => {
-  it.each(["threeLeggedMetronome"] as const)(
-    "%s makes it no weaker, and doesn't act at every peck",
-    (find) => {
-      const { loss, did } = peckWith([find])
-      expect(loss).toBeGreaterThan(alone.loss)
-      expect(did).toBeGreaterThan(1)
-      // A foe that is pecked at feels far more than so many blows.
-      expect(did).toBeLessThan(300 / 20)
-    },
-  )
+  it("has thunder rest between one crit and the next", () => {
+    const run = holding("woodpecker", ["sockThunder", "eggshellCrown"])
+    const foe = putFoe(run, 80)
+    const events = Array.from({ length: 300 }, () => {
+      // It stands its ground.
+      Object.assign(foe, { x: run.hero.x + 80, vx: 0, vy: 0 })
+      return play(run, { attack: true }, 1)
+    }).flat()
+    const bolts = events.filter(
+      (one) => one.type === "find" && one.find === "sockThunder",
+    )
+    expect(bolts.length).toBeGreaterThan(1)
+    // A foe that is pecked at feels far more than so many blows.
+    expect(bolts.length).toBeLessThan(300 / 12)
+  })
 
   it("has the dragon breathe once at a time", () => {
     const run = holding("woodpecker", ["dragonsLeftovers"])
@@ -128,9 +113,7 @@ describe("what finds do by themselves", () => {
       }
       return frozen
     }
-    expect(frozenWith(["threeLeggedMetronome", "cometOnALeash"])).toBe(
-      frozenWith([]),
-    )
+    expect(frozenWith(["cometOnALeash"])).toBe(frozenWith([]))
   })
 })
 
@@ -146,7 +129,7 @@ describe("finds with a boss that is worn out", () => {
     }
     return lossOf(boss)
   }
-  it.each(["threeLeggedMetronome", "cometOnALeash"] as const)(
+  it.each(["eggshellCrown", "cometOnALeash"] as const)(
     "%s harms it then, and also while it has breath",
     (find) => {
       expect(lossIn("rest", [find])).toBeGreaterThan(lossIn("rest", []))

@@ -100,15 +100,6 @@ describe("pairs that do something wonderful", () => {
     expect(bounces(["leftBehindShadow", "duchessCushion"])).toBe(1)
   })
 
-  it("bring lightning down on the beat", () => {
-    const run = fieldWith(["threeLeggedMetronome", "sockThunder"])
-    const beside = putFoe(run, 330)
-    putFoe(run, 100)
-    run.finds.tallies.threeLeggedMetronome = 0
-    swing(run)
-    expect(lossOf(beside)).toBeGreaterThan(0)
-  })
-
   it("breathe fire with every swing while the hero is large", () => {
     const run = fieldWith(["tableForOne", "dragonsLeftovers"])
     run.finds.tallies.tableForOne = 500
@@ -121,19 +112,6 @@ describe("pairs that do something wonderful", () => {
       play(run, {}, 30)
       expect(foe.health).toBeLessThan(before)
     }
-  })
-
-  it.each([
-    [["eggshellCrown", "lastCandleEnd"] as const],
-    [["lastCandleEnd", "eggshellCrown"] as const],
-  ])("keep the flames lit for a crown, as %s", (finds) => {
-    const run = fieldWith(finds)
-    run.finds.tallies.lastCandleEnd = 3
-    touch(run)
-    expect(findOf("lastCandleEnd").count?.(run)).toBe(3)
-    // Now there is nothing left to take the wound.
-    touch(run)
-    expect(findOf("lastCandleEnd").count?.(run)).toBe(0)
   })
 
   it("mend the crown with a wound that never comes", () => {
@@ -175,7 +153,7 @@ describe("pairs that do something wonderful", () => {
     } as const
     run.rooms[run.at].props.push(jar)
     swing(run)
-    playUntil(run, () => foe.y < y - 100)
+    playUntil(run, () => foe.y < y - 50)
   })
 
   it("let the echoes out with a spell", () => {

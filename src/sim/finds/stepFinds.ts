@@ -1,8 +1,10 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { CRIT } from "./crits"
 import { findOf } from "./index"
 import { isKnackDash } from "./knackUse"
 import { stepOffers } from "./offers"
+import { gainOf } from "./themes"
 
 /**
  * What finds do is heard by other finds, which may do something in turn. Of a step
@@ -50,9 +52,15 @@ export const holdFinds = ({ finds: { things } }: Run) => {
 export const stepFinds = (run: Run) => {
   run.finds.force = 1
   run.finds.stretch = 1
+  Object.assign(run.finds.crit, {
+    isSure: false,
+    isOneInThree: false,
+    harm: CRIT + gainOf(run, "crits"),
+  })
   if (run.finds.at !== run.at) {
     run.finds.at = run.at
     run.finds.things = []
+    for (const name of run.finds.has) findOf(name).enter?.(run)
   }
   const { freeze } = run
   const { length: own } = run.events

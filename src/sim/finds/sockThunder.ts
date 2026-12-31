@@ -1,12 +1,13 @@
 import type { Run } from "@/src/sim/state"
 import type { Find } from "./find"
-import { foesNear, heroMiddle, isRested, rest } from "./harm"
+import { foeOf, foesNear, heroMiddle, isRested, rest } from "./harm"
 import { strikeLightning } from "./lightning"
 
 const REACH = 620
 const MOST_BOLTS = 3
-/** Until there is thunder in the sock again. */
+/** Until there is thunder in the sock again, after a plunge and after a crit. */
 const GATHERS = 60
+const CRACKLES = 14
 
 const thunder = (run: Run) => {
   if (!isRested(run, "sockThunder")) return
@@ -18,7 +19,17 @@ const thunder = (run: Run) => {
 export const sockThunder: Find = {
   name: "Thunder in a Sock",
   line: "Somebody darned it shut. Somebody else keeps jumping on it.",
-  does: "Come down on a foe or the floor with a plunge, and lightning strikes three foes.",
+  does: "Plunges and crits call down lightning.",
   theme: "crits",
-  on: { slam: thunder, bounce: thunder },
+  on: {
+    slam: thunder,
+    bounce: thunder,
+    foeHit(run, { foe: id, isCrit, x, y }) {
+      if (!isCrit || !isRested(run, "sockThunder")) return
+      const foe = foeOf(run, id) ?? foesNear(run, { x, y }, REACH)[0]
+      if (!foe) return
+      rest(run, "sockThunder", CRACKLES)
+      strikeLightning(run, foe)
+    },
+  },
 }

@@ -12,6 +12,7 @@ import {
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
 import { fellerBy } from "./feller"
+import { isCrit } from "./finds/crits"
 import { type Foe, setMood } from "./foes/foe"
 import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
@@ -275,7 +276,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   if (isTurn) blow.damage *= 1 + run.stats.duet
   const force = kind === "find" ? 1 : run.finds.force
   const soft = (softness?.(foe) ?? 1) * through
-  const dealt = blow.damage * run.odd.blow * force * soft * keen
+  const isBig = isCrit(run, blow)
+  const crit = isBig ? run.finds.crit.harm : 1
+  const dealt = blow.damage * run.odd.blow * force * crit * soft * keen
   foe.health -= dealt
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
@@ -293,6 +296,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     direction,
     ...(isMuffled && { isMuffled }),
     ...(isLight && { isLight }),
+    ...(isBig && { isCrit: true }),
   })
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {

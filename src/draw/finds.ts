@@ -4,7 +4,6 @@ import { isWhole } from "@/src/sim/finds/eggshellCrown"
 import type { Thing } from "@/src/sim/finds/find"
 import { LATE_STEPS, lateFor } from "@/src/sim/finds/lateClock"
 import { SHADOW_WAITS } from "@/src/sim/finds/leftBehindShadow"
-import { BEAT_STEPS, isOnBeat } from "@/src/sim/finds/threeLeggedMetronome"
 import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
@@ -56,15 +55,12 @@ const FLAME_HIGH = 72
 const SINKS = 330
 /** The middle of a jar is so far over its foot. */
 const JAR_MIDDLE = 33
-/** How far the hand of the metronome goes to each side, and how long it is. */
-const HAND = { turn: 0.72, long: 58, over: 176 }
 /** For so long the dragon's fire is there once it has come. */
 const FIRE_STEPS = 18
 /** Bees that wait fly around the hero this far off. */
 const SWARM = { wide: 62, high: 26, up: 96 }
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
-const hasFoes = ({ rooms, at }: Run) => rooms[at].foes.length > 0
 /** The same number for the same two each time, from 0 to 1. */
 const scatter = (a: number, b: number) => {
   const wild = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453
@@ -344,43 +340,6 @@ export const createFindsView = (): FindsView => {
     }
   }
 
-  /** It swings over the hero's head, and is lit while a blow would be on the beat. */
-  const drawHand = ({ run, alpha }: Moment) => {
-    const { hero } = run
-    const beat = (run.finds.tallies.threeLeggedMetronome ?? 0) + alpha
-    const turn = HAND.turn * Math.cos((beat / BEAT_STEPS) * Math.PI)
-    const { x, y } = placeOf(hero, alpha)
-    const foot = { x, y: y - HAND.over + HAND.long / 2 }
-    const end = {
-      x: foot.x + Math.sin(turn) * HAND.long,
-      y: foot.y - Math.cos(turn) * HAND.long,
-    }
-    const isLit = isOnBeat(run)
-    for (const side of [-1, 1]) {
-      over
-        .circle(
-          foot.x + Math.sin(HAND.turn) * HAND.long * side,
-          foot.y - Math.cos(HAND.turn) * HAND.long,
-          13,
-        )
-        .stroke({
-          color: isLit ? "#fff0c8" : "#ffb85a",
-          width: 3,
-          alpha: isLit ? 0.9 : 0.4,
-        })
-    }
-    for (const [width, color] of [
-      [8, INK],
-      [3.5, "#e8a45a"],
-    ] as const) {
-      over.moveTo(foot.x, foot.y).lineTo(end.x, end.y).stroke({ color, width })
-    }
-    over
-      .circle(end.x, end.y, isLit ? 10 : 7)
-      .fill(isLit ? "#fffbe0" : "#ffb85a")
-      .stroke({ color: INK, width: 3 })
-  }
-
   /** What hangs at the hero, or flies along with it. */
   const drawAlong = (moment: Moment) => {
     const { run, alpha, now } = moment
@@ -411,9 +370,6 @@ export const createFindsView = (): FindsView => {
       over
         .arc(at.x, at.y, 33, -Math.PI / 2, -Math.PI / 2 + TURN * (1 - hurry))
         .stroke({ color: "#ffe9a8", width: 5 })
-    }
-    if (finds.has.includes("threeLeggedMetronome") && hasFoes(run)) {
-      drawHand(moment)
     }
     if (!finds.has.includes("librariansShush")) return
     for (const foe of run.rooms[run.at].foes) {

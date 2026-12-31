@@ -1,5 +1,4 @@
 import type { Find } from "./find"
-import { isShielded } from "./eggshellCrown"
 import {
   foesNear,
   heroMiddle,
@@ -30,7 +29,7 @@ export const lastCandleEnd: Find = {
       tell(run, "lastCandleEnd", { x, y }, 60)
     },
     heroHurt(run) {
-      if (tallyOf(run, "lastCandleEnd") === 0 || isShielded(run)) return
+      if (tallyOf(run, "lastCandleEnd") === 0) return
       setTally(run, "lastCandleEnd", 0)
       tell(run, "lastCandleEnd", heroMiddle(run), 0)
     },

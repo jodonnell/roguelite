@@ -27,15 +27,11 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["threeLeggedMetronome", "sockThunder"],
-    line: "A blow on the tick brings down lightning.",
+    line: "Every crit calls down lightning.",
   },
   {
     both: ["tableForOne", "dragonsLeftovers"],
     line: "While you are large, every swing breathes fire.",
-  },
-  {
-    both: ["eggshellCrown", "lastCandleEnd"],
-    line: "The crown takes the wound, and the flames stay lit.",
   },
   {
     both: ["eggshellCrown", "lateClock"],
@@ -48,6 +44,10 @@ export const pairs: readonly Pair[] = [
   {
     both: ["movingGhost", "pottersApology"],
     line: "Every foe leaves a jar, and every jar calls the ghost.",
+  },
+  {
+    both: ["eggshellCrown", "sockThunder"],
+    line: "Every crit calls down lightning.",
   },
   {
     both: ["movingGhost", "moonInABucket"],

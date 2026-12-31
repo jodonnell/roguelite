@@ -11,16 +11,11 @@ const WIDE_RING = 500
 
 /** Finds that do something, and those that are found. */
 export const finds = {
-  find(event, { burst, ring, glow, glint, pops }) {
-    const { colors, isBlow } = findLooks[event.find]
+  find(event, { burst, ring, glow, pops }) {
+    const { colors } = findLooks[event.find]
     const { reach } = event
     // It is only heard.
     if (reach === 0) return
-    if (isBlow) {
-      burst(event, { count: 3, colors, vy: -5, speed: 6, size: 18 })
-      glint(event, 1.2, colors[0])
-      return
-    }
     ring(event, reach, colors)
     if (reach > WIDE_RING) {
       for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
