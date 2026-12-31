@@ -75,6 +75,7 @@ describe("the sand", () => {
     const { picture, furniture } = eggTimer
     const run = runIn(picture, { furniture })
     const { grid } = run.rooms[run.at]
+    run.rooms[run.at].foes = []
     strikeAt(run)
     const floor = { x: column * CELL, y: ledgeOf(run, 1).y }
     Object.assign(run.hero, floor, { vx: 0, vy: 0, isGrounded: true })
