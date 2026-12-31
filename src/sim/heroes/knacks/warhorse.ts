@@ -54,7 +54,7 @@ export const RUN_UP_STEPS = 44
 const WALK_STEPS = 22
 /** Below this part of its speed it isn't running. */
 const LEAST_SPEED = 0.8
-const GALLOP_PACE = 2
+export const GALLOP_PACE = 2
 /** Above this part of its walk it slides, and in the air it never does. */
 const SLIDES_FROM = 1.45
 /** Each foe in a row makes it so much faster. */

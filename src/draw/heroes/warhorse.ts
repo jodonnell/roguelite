@@ -1,4 +1,8 @@
-import { isAtFullTilt, isGalloping } from "@/src/sim/heroes/knacks/warhorse"
+import {
+  GALLOP_PACE,
+  isAtFullTilt,
+  isGalloping,
+} from "@/src/sim/heroes/knacks/warhorse"
 import { along, between, line, ring, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
@@ -88,9 +92,10 @@ const rearing = (time: number): Change => {
     tall: 1.1,
     helmTurn: -0.1,
     helmY: -4,
-    ...hold(48 + paw * 8, -122 - paw * 8, -0.7),
-    farHandX: 56 - paw * 8,
-    farHandY: -108 + paw * 10,
+    // Both low enough to leave its face free.
+    ...hold(66 + paw * 8, -72 - paw * 8, -0.7),
+    farHandX: 72 - paw * 8,
+    farHandY: -58 + paw * 10,
     nearLegX: 24,
     nearLegTurn: 0.35,
     farLegX: -14,
@@ -353,7 +358,17 @@ const moves: Partial<Moves> = {
     if (knack.isSliding && hero.isGrounded) {
       return aim("skid", 4, easeOut, skidding(time))
     }
-    if (!isGalloping(knack)) return null
+    if (!isGalloping(knack)) {
+      // The faster it gets, the lower come its nose and its lance.
+      const near = (knack.pace - 1) / (GALLOP_PACE - 1)
+      if (near <= 0 || !hero.isGrounded) return null
+      const slow = running(stride)
+      return aim("trot", 5, swingOver, slow, {
+        lean: 0.1 + near * 0.16,
+        helmTurn: (slow.helmTurn ?? 0) - near * 0.1,
+        ...hold(56 - near * 4, -72, -0.92 + near * 0.55),
+      })
+    }
     // In the air it stretches out, as over a fence.
     const at = hero.isGrounded ? stride : Math.PI / 2
     return aim(
@@ -576,7 +591,7 @@ export const warhorse: HeroGlass = {
     eyes: { x: 25, y: -64 },
     nearShoulder: { x: 26, y: -70 },
     farShoulder: { x: -22, y: -74 },
-    cape: { x: -42, y: -50 },
+    cape: { x: -42, y: -64 },
     hanging: [1.25, 0.8, 0.45, 0.2, 0.05].map((by) => Math.PI / 2 + by),
   },
   helm: head,
