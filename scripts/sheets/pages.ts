@@ -68,7 +68,7 @@ export const layPages = async (
     picks: 1,
     bundle: null,
     isShop: false,
-    gold: 40,
+    health: 40,
     refusals: 0,
     steps: 200,
     cards: findNames.slice(0, 3),

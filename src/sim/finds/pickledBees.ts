@@ -17,7 +17,7 @@ const MOST_BEES = 9
 /** However fast the hero hits, one leaves the jar after the other. */
 const RESTS = 10
 /** First it gets out of there, and is angry then. */
-const RISES = 14
+const RISES = 20
 const SEES = 700
 const SPEED = 15
 const FLIES_FOR = 200
@@ -52,8 +52,8 @@ export const pickledBees: Find = {
   },
   move(run, bee) {
     if (bee.age <= RISES) {
-      bee.x += (bee.reach - 1) * 9
-      bee.y -= 7
+      bee.x += (bee.reach - 1) * 7
+      bee.y -= 6
       return
     }
     const near = () =>

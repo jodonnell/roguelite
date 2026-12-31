@@ -103,8 +103,8 @@ export type Offer = {
   /** The bundle that they come from, unless they are for sale. */
   bundle: Bundle | null
   isShop: boolean
-  /** What there is instead of a card. */
-  gold: number
+  /** What the cake gives back that there is instead of a card. */
+  health: number
   /** How often one was too dear. */
   refusals: number
   /** For how many steps they have been seen like this. */

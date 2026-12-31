@@ -138,19 +138,15 @@ describe("three cards", () => {
     expect(run.hero.move).toBe("free")
   })
 
-  it("can be left for a little gold, which is below them", () => {
+  it("can be left for a cake, which is below them", () => {
     const run = atChest()
-    const { gold: instead } = openBundle(run)
-    /** All there is, on the hero and on the floor. */
-    const goldThere = () =>
-      run.rooms[run.at].loot
-        .filter(({ look }) => look === "coin")
-        .reduce((sum, { value }) => sum + value, run.gold)
-    const before = goldThere()
+    run.hero.health = 1
+    const { health } = openBundle(run)
     press(run, "down")
     press(run, "jump")
-    expect(goldThere()).toBe(before + instead)
-    expect(instead).toBeGreaterThan(0)
+    const cakes = run.rooms[run.at].loot.filter(({ look }) => look === "cake")
+    expect(cakes.map(({ value }) => value)).toEqual([health])
+    expect(health).toBeGreaterThan(0)
     expect(run.finds.has).toHaveLength(0)
     expect(run.finds.bundles).toHaveLength(0)
   })

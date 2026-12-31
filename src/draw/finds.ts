@@ -75,6 +75,8 @@ const FIRES = 5
 const FIRE_STEPS = 18
 /** How large the ghost of the removal trade is, beside his picture. */
 const MOVER_SIZE = 0.8
+/** Bees are few and small, and still they have to be seen. */
+const BEE_SIZE = 1.5
 /** So long a guest takes to get up, and to go. */
 const GUEST_FADES = 30
 
@@ -90,14 +92,13 @@ export const createFindsView = (): FindsView => {
   const applause = findLooks.jestersApplause.emblem
   const clock = findLooks.lateClock.emblem
   const hush = findLooks.librariansShush.emblem
-  const clouds = createCrowd([sun, moon, puff, coldFlame, flame, slash])
+  const clouds = createCrowd([mover, sun, moon, puff, coldFlame, flame, slash])
   const shadows = new Container()
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
   const bolts = new Graphics()
   const small = createCrowd([
     applause,
-    mover,
     clock,
     hush,
     foeFire,
@@ -284,7 +285,8 @@ export const createFindsView = (): FindsView => {
     small.put(bee, {
       x: at.x,
       y: at.y + Math.sin(age * 0.9) * 5,
-      wide: facing,
+      wide: facing * BEE_SIZE,
+      high: BEE_SIZE,
       angle: facing * 0.25,
     })
   }
@@ -473,10 +475,10 @@ export const createFindsView = (): FindsView => {
     if (isLit(run)) {
       for (let i = 0; i < COLD_FLAMES; i += 1) {
         const way = (i / COLD_FLAMES) * TURN + now * 0.03
-        const high = 0.7 + 0.14 * Math.sin(now * 0.21 + i * 2.4)
+        const high = 1.05 + 0.16 * Math.sin(now * 0.21 + i * 2.4)
         clouds.put(coldFlame, {
-          x: x + Math.cos(way) * 62,
-          y: y - 30 + Math.sin(way) * 22,
+          x: x + Math.cos(way) * 74,
+          y: y - 34 + Math.sin(way) * 26,
           wide: high,
           high,
           angle: Math.sin(now * 0.13 + i) * 0.1,

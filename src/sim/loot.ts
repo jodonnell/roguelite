@@ -89,8 +89,11 @@ export const dropGold = (run: Run, part: number) => {
   scatterGold(run, dropped, hero.x, hero.y - hero.height / 2)
 }
 
+/** What a cake gives back in this run. */
+export const cakeHealth = (run: Run): number => cakeWorth(run, CAKE_HEALTH)
+
 export const spillCake = (run: Run, x: number, y: number) =>
-  spill(run, { look: "cake", value: cakeWorth(run, CAKE_HEALTH) }, x, y)
+  spill(run, { look: "cake", value: cakeHealth(run) }, x, y)
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
   if (look === "coin") run.gold += value

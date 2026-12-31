@@ -2,7 +2,7 @@ import { almanacFor } from "@/src/sim/almanac"
 import { isWon } from "@/src/sim/room"
 import { pieceNear } from "@/src/sim/gear/ground"
 import type { Input } from "@/src/sim/input"
-import { scatterGold } from "@/src/sim/loot"
+import { cakeHealth, spillCake } from "@/src/sim/loot"
 import { draw, pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { standNear } from "@/src/sim/stands"
@@ -28,8 +28,6 @@ export const BUNDLE_FALLS = 30
 /** How near one has to be. */
 const BUNDLE_WITHIN = 75
 const SELLER_WITHIN = 130
-/** What there is instead of a card that nobody likes. */
-const GOLD_INSTEAD = 25
 /** What she wants for the first, and for the next. Then she has sold enough. */
 const PRICES = [60, 110]
 /** Nothing hurts the hero just after it has read a card. */
@@ -126,7 +124,7 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
     ...offer,
     chosen: 0,
     picks: 1,
-    gold: Math.round(GOLD_INSTEAD * run.stats.goldShare),
+    health: cakeHealth(run),
     refusals: 0,
     steps: 0,
   }
@@ -201,9 +199,9 @@ const close = (run: Run) => {
   hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
 }
 
-/** Takes what is below the cards: a little gold, or the way out of the shop. */
-const decline = (run: Run, { bundle, gold }: Offer) => {
-  if (bundle) scatterGold(run, gold, bundle.x, bundle.y - 40)
+/** Takes what is below the cards: a cake, or the way out of the shop. */
+const decline = (run: Run, { bundle }: Offer) => {
+  if (bundle) spillCake(run, bundle.x, bundle.y - 40)
   close(run)
 }
 
