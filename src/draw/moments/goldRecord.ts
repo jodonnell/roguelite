@@ -2,12 +2,13 @@ import { Container } from "pixi.js"
 import { isRecord } from "@/src/session/record"
 import type { Legacy } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
+import { turns } from "../turns"
 import { words } from "../words"
 import { createRays } from "./rays"
 
 /*
  * More gold than anybody of the family ever had: the coin shines, and a word under it
- * says why. It is told once in a run.
+ * says why. It is told once in a run, when the fight is over and nobody else speaks.
  */
 
 const COMES = 0.3
@@ -44,8 +45,11 @@ export const createGoldRecord = () => {
         age = 0
         hadRecord = true
       }
-      age += seconds
-      view.visible = age < ALL && !run.ending
+      const mayTell =
+        age < ALL && !run.ending && turns.ask("record", "find", says.text)
+      // Until it has begun, it waits for its turn.
+      if (mayTell || age > 0) age += seconds
+      view.visible = mayTell
       if (!view.visible) return
       const come = 1 - (1 - Math.min(1, age / COMES)) ** 3
       const go = Math.min(1, (ALL - age) / GOES)

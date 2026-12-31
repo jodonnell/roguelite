@@ -44,6 +44,8 @@ export type Foe = Body & {
   stunSteps: number
   /** Steps for which it is held quite still, and does no harm. */
   heldSteps: number
+  /** Something has hurt it since it was last at home. */
+  isNicked: boolean
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
   /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */

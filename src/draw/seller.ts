@@ -26,6 +26,7 @@ import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
 import { say } from "./pages/text"
 import { createSpring } from "./spring"
+import { turns } from "./turns"
 
 type TradeView = Readonly<{
   view: Container
@@ -61,7 +62,8 @@ const createHint = (hands: Hands, text: string) => {
   hints.view.alpha = 0
   return {
     view: hints.view,
-    show(isShown: boolean, x: number, y: number) {
+    show(isWanted: boolean, x: number, y: number) {
+      const isShown = isWanted && turns.ask(text, "find", text)
       hints.draw([["take", text]], hands.device())
       // Near the ceiling, it is still in the picture.
       hints.view.position.set(x, Math.max(HIGHEST, y))
@@ -127,12 +129,16 @@ const createDrizzle = () => {
       wide.step(isOpen ? 1 : 0)
       nods = isOpen ? nods + 1 : 0
       const isNear = Math.abs(hero.x - seller.x) < TALKS_WITHIN
-      const isTalking = isOpen && isNear && seller.openSteps > 24
+      const line = lineOf(seller)
+      const isTalking =
+        isOpen &&
+        isNear &&
+        seller.openSteps > 24 &&
+        turns.ask("seller", "joke", line)
       words.alpha = Math.max(
         0,
         Math.min(1, words.alpha + (isTalking ? 0.08 : -0.08)),
       )
-      const line = lineOf(seller)
       if (words.text !== line) words.text = line
       words.position.set(seller.x, Math.max(HIGHEST + 40, seller.y - 268))
     },

@@ -196,7 +196,7 @@ export const startRun = ({
     help: NO_HELP,
     castle,
     candles: createCandles(candles, castle),
-    deeds: createDeeds(deeds, boons, castle.start, stats.health),
+    deeds: createDeeds(deeds, boons, castle.start),
     rooms: inside,
     at: castle.start,
     enteredBy: null,

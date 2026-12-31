@@ -1,3 +1,4 @@
+import { withEyes } from "./dimmed"
 import { Container } from "pixi.js"
 import { URN } from "@/src/sim/furniture/urn"
 import { partsOf, secretOf } from "@/src/sim/secrets/secret"
@@ -155,54 +156,56 @@ const light: Glass = [
 ]
 const SNEEZE = 34
 
-export const urn = secretLook({
-  glasses: [...pots, ...lids, awake, cross],
-  create(piece, run) {
-    const laid = secretOf(run, piece)
-    const which = laid ? partsOf(run, laid).indexOf(piece) : 0
-    const body = createPart(pots[which % pots.length]).view
-    const cover = createPart(lids[which % lids.length]).view
-    const open = createPart(awake).view
-    const shut = createPart(cross).view
-    const beam = createHalo(light, 26)
-    beam.blendMode = "add"
-    beam.y -= RIM
-    const pot = new Container({ children: [beam, body, open, shut, cover] })
-    pot.position.set(piece.x, piece.y)
-    let blink = (piece.id * 47) % 200
-    let glows = piece.state === "open" ? 1 : 0
-    return {
-      view: pot,
-      step() {
-        blink = (blink + 1) % 230
-        glows += (Number(piece.state === "open") - glows) * 0.1
-      },
-      draw({ step }, alpha) {
-        const { state, steps } = piece
-        const isCross = state === "sulks" || state === "sneezes"
-        const time = steps + alpha
-        const sneeze =
-          state === "sneezes" && time < SNEEZE ? 1 - time / SNEEZE : 0
-        // In, and then all of it out at once
-        const swell = Math.sin(time * 0.75) * sneeze
-        pot.scale.set(1 - swell * 0.12, 1 + swell * 0.16)
-        open.visible = !isCross && blink > 7
-        shut.visible = isCross || blink <= 7
-        const lifts = easeOut(glows)
-        cover.position.set(
-          lifts * W * 1.15,
-          -RIM - Math.abs(swell) * 26 + lifts * (RIM - 8),
-        )
-        cover.rotation = lifts * 1.15 + swell * 0.4
-        // Those that sulk turn a little away.
-        pot.skew.x = state === "sulks" ? Math.min(1, time / 20) * 0.05 : 0
-        beam.visible = glows > 0.02
-        beam.tint = opalTint(step)
-        beam.alpha = glows * 0.42
-      },
-      lights: () => [
-        opalLight(piece.x, piece.y - H, glows * 0.9, piece.steps, 360),
-      ],
-    }
-  },
-})
+export const urn = withEyes(
+  secretLook({
+    glasses: [...pots, ...lids, awake, cross],
+    create(piece, run) {
+      const laid = secretOf(run, piece)
+      const which = laid ? partsOf(run, laid).indexOf(piece) : 0
+      const body = createPart(pots[which % pots.length]).view
+      const cover = createPart(lids[which % lids.length]).view
+      const open = createPart(awake).view
+      const shut = createPart(cross).view
+      const beam = createHalo(light, 26)
+      beam.blendMode = "add"
+      beam.y -= RIM
+      const pot = new Container({ children: [beam, body, open, shut, cover] })
+      pot.position.set(piece.x, piece.y)
+      let blink = (piece.id * 47) % 200
+      let glows = piece.state === "open" ? 1 : 0
+      return {
+        view: pot,
+        step() {
+          blink = (blink + 1) % 230
+          glows += (Number(piece.state === "open") - glows) * 0.1
+        },
+        draw({ step }, alpha) {
+          const { state, steps } = piece
+          const isCross = state === "sulks" || state === "sneezes"
+          const time = steps + alpha
+          const sneeze =
+            state === "sneezes" && time < SNEEZE ? 1 - time / SNEEZE : 0
+          // In, and then all of it out at once
+          const swell = Math.sin(time * 0.75) * sneeze
+          pot.scale.set(1 - swell * 0.12, 1 + swell * 0.16)
+          open.visible = !isCross && blink > 7
+          shut.visible = isCross || blink <= 7
+          const lifts = easeOut(glows)
+          cover.position.set(
+            lifts * W * 1.15,
+            -RIM - Math.abs(swell) * 26 + lifts * (RIM - 8),
+          )
+          cover.rotation = lifts * 1.15 + swell * 0.4
+          // Those that sulk turn a little away.
+          pot.skew.x = state === "sulks" ? Math.min(1, time / 20) * 0.05 : 0
+          beam.visible = glows > 0.02
+          beam.tint = opalTint(step)
+          beam.alpha = glows * 0.42
+        },
+        lights: () => [
+          opalLight(piece.x, piece.y - H, glows * 0.9, piece.steps, 360),
+        ],
+      }
+    },
+  }),
+)

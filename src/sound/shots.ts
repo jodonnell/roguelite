@@ -87,6 +87,11 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   knell: (synth) =>
     bell(synth, { pitch: 196, length: 0.7, loud: 0.24, bent: 0.03 }),
   letter: (synth) => letterLands(synth),
+  /** A stone that was part of the ceiling. */
+  masonry(synth) {
+    thump(synth, vary(62, 0.08), 0.56, 0.24, 0.6)
+    noise(synth, { from: 1100, to: 220, length: 0.3, loud: 0.34, q: 0.6 })
+  },
   note: (synth) =>
     bar(synth, { pitch: pitchOf("A5"), length: 0.13, loud: 0.09 }),
   horseshoe(synth) {
@@ -108,6 +113,11 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   // It has burned down.
   puddle: (synth) =>
     noise(synth, { from: 1300, to: 500, length: 0.18, loud: 0.07 }),
+  /** It goes into the soil. */
+  pip(synth) {
+    pop(synth, { pitch: vary(262, 0.08), loud: 0.26 })
+    noise(synth, { from: 700, to: 300, length: 0.07, loud: 0.17 })
+  },
   puff: (synth) => pop(synth, { pitch: vary(196, 0.05), loud: 0.3 }),
   quaver(synth) {
     const from = pitchOf("D5") * vary(1, 0.01)
@@ -123,6 +133,10 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     flick(synth, { pitch: 1500, loud: 0.34 })
     knock(synth, { pitch: 520, loud: 0.17, length: 0.03 })
   },
+  rubble(synth) {
+    thump(synth, vary(110, 0.08), 0.34, 0.12, 0.5)
+    noise(synth, { from: 1500, to: 380, length: 0.26, loud: 0.3, q: 0.6 })
+  },
   seed(synth) {
     pop(synth, { pitch: vary(523, 0.08), loud: 0.17 })
     flap(synth, { pitch: 1100, loud: 0.13, length: 0.05 })
@@ -136,6 +150,12 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     thump(synth, 90, 0.4, 0.14, 0.2)
   },
   spark: (synth) => flick(synth, { pitch: vary(2000, 0.1), loud: 0.3 }),
+  /** A stalk is cut, and lets go of what it had. */
+  sprout(synth) {
+    flick(synth, { pitch: 1700, loud: 0.34 })
+    flap(synth, { pitch: 900, loud: 0.26, after: 0.03, length: 0.1 })
+    pop(synth, { pitch: vary(392, 0.08), loud: 0.2, after: 0.03 })
+  },
   squeal: (synth) =>
     squeak(synth, { from: 660, to: 494, length: 0.13, loud: 0.2 }),
   star(synth) {

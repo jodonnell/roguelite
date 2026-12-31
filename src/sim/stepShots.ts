@@ -13,6 +13,7 @@ import { goItsWay, meetWall, returnShot, sendBack, SUNG } from "./shotWays"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
+import { mow } from "./weeds"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
@@ -33,7 +34,9 @@ export const UNCUT: readonly ShotLook[] = [
   "honk",
   "hoot",
   "knell",
+  "masonry",
   "puddle",
+  "rubble",
   "squeal",
   "wave",
 ]
@@ -59,7 +62,10 @@ export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
     if (shot.look === "chick") hitBack(run, shot)
-    else if (meetByCraft(run, shot)) continue
+    else if (shot.look === "sprout") {
+      burst(run, shot)
+      mow(run, shot)
+    } else if (meetByCraft(run, shot)) continue
     else if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)

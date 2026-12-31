@@ -65,6 +65,10 @@ export const scatterGold = (run: Run, total: number, x: number, y: number) => {
   }
 }
 
+/** How much of this gold this hero finds in this room, all in all. */
+export const goldFor = (run: Run, gold: number): number =>
+  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
+
 /**
  * Spills what a foe or a jar has in it, or as much of it as this hero finds. There
  * is more of it the further the room is from the start. Tells how much it was.
@@ -75,8 +79,7 @@ export const spillGold = (
   x: number,
   y: number,
 ): number => {
-  const { riches } = run.rooms[run.at]
-  const total = Math.max(1, Math.round(gold * run.stats.goldShare * riches))
+  const total = goldFor(run, gold)
   scatterGold(run, total, x, y)
   return total
 }

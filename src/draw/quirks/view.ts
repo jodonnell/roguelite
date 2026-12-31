@@ -13,6 +13,8 @@ import { createSayings } from "./sayings"
 
 type QuirksView = Readonly<{
   behind: Container
+  /** What flies before the foes, but never before the hero. */
+  sparks: Container
   before: Container
   /** Has painted what will be seen of them, before the run begins. */
   prepare: (run: Run) => void
@@ -43,9 +45,7 @@ export const createQuirksView = (
   const under = new Container()
   const behind = new Container({ children: [sparks.behind, under] })
   const things = new Container()
-  const before = new Container({
-    children: [things, sparks.front, sayings.view],
-  })
+  const before = new Container({ children: [things, sayings.view] })
   let shown: { run: Run; views: QuirkView[] } | null = null
   let time = 0
   let isStill = false
@@ -75,6 +75,7 @@ export const createQuirksView = (
 
   return {
     behind,
+    sparks: sparks.front,
     before,
     prepare(run) {
       // Their glass is painted once it is wanted, also if nobody is left to show it.

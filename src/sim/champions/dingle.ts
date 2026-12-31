@@ -12,9 +12,10 @@ const PEALS = 2
  */
 export const dingle: Champion = {
   name: "Madam Carillon",
+  greeting: "Silence! I'm about to be loud.",
   size: 1.55,
   crown: 14,
-  health: 4,
+  health: 10,
   gold: 45,
   wants(_, run) {
     // Alone, it has nobody to ring for.

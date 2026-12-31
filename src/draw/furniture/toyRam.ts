@@ -14,6 +14,7 @@ import { fan, shards, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
 import { cutGlass } from "./cutGlass"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { createHop, drawDanger, dullOf, lightOf } from "./ready"
 
@@ -107,7 +108,7 @@ const wheel = cutGlass((cut) => {
   cut(ellipse(0, 0, 5, 5, 10), { colors: GOLD, light: 0.9, lead: 2 })
 })
 
-export const toyRam: FurnitureLook = {
+export const toyRam: FurnitureLook = dimmed({
   glasses: [body, head, key, wheel],
   create(piece, run) {
     const danger = new Graphics()
@@ -187,4 +188,4 @@ export const toyRam: FurnitureLook = {
       lights: () => lightOf(piece, piece.x, piece.y - 70, readyPart(piece) < 1),
     }
   },
-}
+})

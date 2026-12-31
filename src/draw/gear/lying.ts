@@ -10,10 +10,12 @@ import type { Lying } from "@/src/sim/gear/bag"
 import { PIECE_FALLS, pieceNear } from "@/src/sim/gear/ground"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
+import { createLinger, turns } from "../turns"
+import { textIn } from "../words"
 import { createCard } from "./card"
 import { TIER_COLORS } from "./colors"
 import { badgeOf, pictureOf } from "./index"
-import { setOf } from "@/src/sim/gear"
+import { type Item, setOf } from "@/src/sim/gear"
 
 type LyingView = Readonly<{
   view: Container
@@ -90,7 +92,9 @@ const createOne = (lying: Lying, run: Run) => {
   view.position.set(x, y)
   const card = createCard(run, item)
   card.view.alpha = 0
-  return { lying, item, view, beam, halo, picture, badge, glints, card, x, y }
+  const said = textIn(card.view)
+  const seen = { view, beam, halo, picture, badge, glints }
+  return { ...seen, lying, item, card, said, x, y }
 }
 type One = ReturnType<typeof createOne>
 
@@ -105,6 +109,8 @@ export const createLyingView = (hands: Hands): LyingView => {
   let readable: One | null = null
   /** What was taken off a moment ago, so that the new thing has its moment. */
   let left: { item: unknown; until: number } | null = null
+  const lingers = createLinger()
+  const read = new WeakSet<Item>()
 
   const here = ({ gear, at }: Run) =>
     gear.lying.filter(({ room }) => room === at)
@@ -145,8 +151,11 @@ export const createLyingView = (hands: Hands): LyingView => {
     const { hero, finds, rooms, at } = run
     if (finds.offer || run.ending || !isWon(rooms[at])) return null
     const awayOf = ({ x }: One) => Math.abs(x - hero.x)
+    const within = Math.abs(hero.vx) < 1 ? pieceNear(run) : undefined
     const near = shown.filter(
       (one) =>
+        // Known already, it is read again only by whoever stops in front of it.
+        (!read.has(one.item) || one === readable || one.lying === within) &&
         left?.item !== one.item &&
         // Nobody reads in the middle of a jump, but may go on reading.
         (hero.isGrounded || one === readable) &&
@@ -205,7 +214,13 @@ export const createLyingView = (hands: Hands): LyingView => {
     step(run) {
       if (!isShown(run)) show(run)
       forget(run)
-      readable = findReadable(run)
+      const near = findReadable(run)
+      const isRead =
+        lingers(near?.item, run.step) &&
+        !!near &&
+        turns.ask("lying", "find", near.said)
+      if (readable && !isRead) read.add(readable.item)
+      readable = isRead ? near : null
       for (const one of shown) {
         const { alpha } = one.card.view
         const most = isBehind(one, run) ? BEHIND : 1

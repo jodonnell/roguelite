@@ -6,6 +6,7 @@ import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { INK } from "../look"
 import { oval, slices } from "../things/shapes"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -127,7 +128,7 @@ const wheel: Glass = [
   { points: oval(0, 0, 26), colors: ["#ffcf4a"], light: 0.95, outer: 5 },
 ]
 
-export const twinBells: FurnitureLook = {
+export const twinBells: FurnitureLook = withEyes({
   glasses: [low, high, wheel],
   create(piece) {
     const rope = new Graphics()
@@ -164,4 +165,4 @@ export const twinBells: FurnitureLook = {
       },
     }
   },
-}
+})

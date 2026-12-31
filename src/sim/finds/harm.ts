@@ -12,7 +12,7 @@ import {
 import { heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { boxesOf, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, natureOf } from "@/src/sim/stepFoes"
 import { weapons } from "@/src/sim/weapons"
 import { wield } from "@/src/sim/weapons/wield"
 import type { Thing } from "./find"
@@ -78,12 +78,13 @@ export const hit = (run: Run, foe: Foe, damage: number, fromX: number) => {
 export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
   if (foe.safeSteps > 0) return
   const way: Direction = foe.x < fromX ? -1 : 1
-  if (kindOf(foe.kind).guards?.(foe, run, way)) return
+  if (natureOf(foe).guards?.(foe, run, way)) return
   if (foe.isWarded || foe.health <= damage) {
     hurtFoe(run, foe, damage, way, { kind: "find" })
     return
   }
   foe.health -= damage
+  foe.isNicked = true
   const { x, y } = middleOf(foe)
   run.events.push({ type: "nip", x, y, foe: foe.id, damage })
 }
