@@ -11,7 +11,7 @@ import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
 import type { Material } from "./gear/materials"
 import type { PropName } from "./props"
-import type { SecretName } from "./secrets/names"
+import type { OddmentName, SecretName } from "./secrets/names"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
 import type { Sweep } from "./sweep"
@@ -183,6 +183,15 @@ export type GameEvent = Readonly<
         secret: SecretName | null
         /** Which of the two panes of its chapter it is, from 0. */
         pane: number
+      }
+    /**
+     * A small secret is answered. It has a new line of the recipe, or that is whole, and
+     * from then on each comes with a spoonful of soup.
+     */
+    | {
+        type: "oddment"
+        what: "opens" | "line" | "whole" | "spoon"
+        secret: OddmentName
       }
     /** What the one who came along from the quilt hills does. */
     | { type: "friend"; what: "inhales" | "yawns" }

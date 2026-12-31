@@ -28,6 +28,7 @@ const LEFT_BY: Partial<Record<FoeName, Material>> = {
   overdue: "thread",
   puddlewick: "wax",
   sloshpot: "glass",
+  stenotaph: "lead",
   tollcrab: "brass",
   treble: "brass",
 }

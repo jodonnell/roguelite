@@ -3,6 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { houseIn } from "@/src/sim/foes/tollcrabAttacks"
 import { scalesIn } from "@/src/sim/foes/hundredwightHeft"
 import { ownHouse } from "@/src/sim/furniture/ownHouse"
+import { recordIn } from "@/src/sim/record"
 import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Room, Run } from "@/src/sim/state"
@@ -21,6 +22,12 @@ const houseBoxIn = (run: Run): Box | null => {
   const house = houseIn(run)
   if (house?.state !== "swings") return null
   return (house && ownHouse.boxes?.(house, run)[0]) ?? null
+}
+
+/** So much health is left in thought to those whom their own doing may fell. */
+const KEPT: Partial<Record<Foe["kind"], number>> = {
+  hundredwight: 150,
+  stenotaph: 600,
 }
 
 /** What is thought of a foe must not change the foe itself. */
@@ -72,19 +79,19 @@ export const forecast = (
   const { fallen, loot, ...here } = run.rooms[run.at]
   const room: Room = {
     ...here,
-    // His own weight may fell him: that isn't for a thought to do.
+    // His own words or weight may fell him: that isn't for a thought to do.
     foes: sight.foes
       .map(copyFoe)
       .map((foe) =>
-        foe.kind === "hundredwight"
-          ? { ...foe, health: Math.max(foe.health, 150) }
+        KEPT[foe.kind]
+          ? { ...foe, health: Math.max(foe.health, KEPT[foe.kind] ?? 0) }
           : foe,
       ),
     pieces: here.pieces.map((piece) => ({ ...piece })),
     fallen: [...fallen],
     loot: loot.map((one) => ({ ...one })),
   }
-  const isWithHouse = !!houseIn(run) || !!scalesIn(run)
+  const isWithHouse = !!houseIn(run) || !!scalesIn(run) || !!recordIn(run)
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {
@@ -92,6 +99,7 @@ export const forecast = (
     finds: structuredClone(run.finds),
     odd: structuredClone(run.odd),
     secrets: structuredClone(run.secrets),
+    hidden: structuredClone(run.hidden),
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,

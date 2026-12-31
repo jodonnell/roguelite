@@ -10,8 +10,9 @@ import type { Tools } from "../effects/show"
 
 /** So long it stands there after the blow. */
 export const BOSS_STANDS = 20
-/** One that nothing breaks: it goes where it belongs at once. */
-export const isUnbroken = (kind: FoeName) => kind === "hundredwight"
+/** Those that nothing breaks: one goes where it belongs at once, one is written about. */
+const UNBROKEN: readonly FoeName[] = ["hundredwight", "stenotaph"]
+export const isUnbroken = (kind: FoeName) => UNBROKEN.includes(kind)
 /** The finale goes on bursting for so long after that. */
 const FINALE_STEPS = 54
 /** Light gets out at these steps, faster and faster. */

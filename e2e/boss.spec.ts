@@ -3,7 +3,7 @@ import type { Game } from "../src/session/game"
 import { errorsOf } from "./errors"
 import { paintPages } from "./paintPages"
 import { beginRun, goToBoss, seeRoom, winRoom } from "./playRun"
-import { pressUntil } from "./press"
+import { doUntil, press, pressUntil } from "./press"
 
 declare const game: Game
 
@@ -14,7 +14,14 @@ test("whoever wins against the boss sees the end, and the next heir", async ({
   test.setTimeout(90_000)
   const errors = errorsOf(page)
   // Only what comes after the run is looked at here.
-  await paintPages(page, ["emblems", "ending", "summary", "chronicle", "heirs"])
+  await paintPages(page, [
+    "emblems",
+    "ending",
+    "summary",
+    "chronicle",
+    "keep",
+    "heirs",
+  ])
   await beginRun(page)
   // The rooms on the way are looked at in `castle.spec.ts`.
   const name = await goToBoss(page, async () => {})
@@ -27,6 +34,11 @@ test("whoever wins against the boss sees the end, and the next heir", async ({
     .toBe("ending")
   // The first win tells the first part of the end of the story.
   await pressUntil(page, "summary")
-  await pressUntil(page, "heirs")
+  // Of what a winner brings home, the family may keep two: Enter alone would only take
+  // the same one and put it back.
+  await doUntil(page, "heirs", async () => {
+    await press(page, "ArrowRight")
+    await press(page, "Enter")
+  })
   expect(errors).toEqual([])
 })

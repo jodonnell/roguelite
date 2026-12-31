@@ -2,7 +2,7 @@ import { type CandleName, candleNames } from "./candles"
 import { drawHeirs, type Heir } from "./heirs"
 import type { Legacy } from "./legacy"
 import { draw, pick, seedRandom } from "./random"
-import { SECRET_NAMES } from "./secrets/names"
+import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import type { Upgrade } from "./upgrades/upgrade"
@@ -92,6 +92,9 @@ export const endDaily = (legacy: Legacy, day: string, run: Run) => {
     const most = Math.max(legacy.panes[name] ?? 0, run.panes[name] ?? 0)
     if (most > 0) legacy.panes = { ...legacy.panes, [name]: most }
   }
+  legacy.recipe = ODDMENT_NAMES.filter(
+    (name) => legacy.recipe.includes(name) || run.recipe.includes(name),
+  )
   const before = legacy.days.find((one) => one.day === day)
   if (!before) {
     legacy.gold += run.gold
