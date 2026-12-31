@@ -466,6 +466,27 @@ const pillow: Glass = [
   },
 ]
 
+/** As large as a saucer, and with four holes. */
+const button: Glass = [
+  {
+    points: oval(0, 0, 25),
+    colors: ["#f0b83c"],
+    light: 1.3,
+    outer: 6,
+    painted: {
+      deep: "#8a3f2c",
+      high: "#fff0a0",
+      round: 14,
+      strokes: [
+        spot(oval(0, 0, 15), "#ffe08a"),
+        ...[-5.5, 5.5].flatMap((x) =>
+          [-5.5, 5.5].map((y) => spot(oval(x, y, 3.4), "#4a2438")),
+        ),
+      ],
+    },
+  },
+]
+
 /** A curled feather with a fluffy end. */
 const tuft: Glass = [
   {
@@ -673,6 +694,20 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       },
     }
   },
+  button(glow) {
+    const view = withHalo(button, glow)
+    return {
+      view,
+      draw(shot, age) {
+        // It trembles once the thread is pulled, and spins as it goes.
+        const isPulled = shot.vx !== 0 || shot.vy !== 0
+        const isGoing = age > (shot.waits ?? 0)
+        const shake = isPulled && !isGoing ? Math.sin(age * 2.2) * 0.12 : 0
+        view.rotation = isGoing ? age * 0.4 : Math.sin(age * 0.12) * 0.2
+        view.scale.set(SCALE * (Math.min(1, age / 5) + shake))
+      },
+    }
+  },
   down(glow) {
     const view = withHalo(tuft, glow)
     return {
@@ -827,6 +862,7 @@ export const createShotsView = (): ShotsView => {
     quill,
     pillow,
     tuft,
+    button,
     honk,
   ]
   preloadGlass([

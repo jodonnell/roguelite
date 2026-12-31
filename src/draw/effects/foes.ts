@@ -131,6 +131,27 @@ export const foes = {
     )
     shakeBy(24)
   },
+  floored(event, { burst, ring, glow, say, shakeBy }, run) {
+    const { x, y, how } = event
+    ring(event, 220, DOWN, 20)
+    glow(event, 260, "#fff0d0", 14)
+    burst(event, {
+      count: 18,
+      colors: DOWN,
+      vy: -4,
+      speed: 13,
+      size: 32,
+      gravity: 0.08,
+      life: 60,
+    })
+    const word = { tangled: "flump!", stuffed: "gulp!" }
+    const said = how === "snapped" || how === "batted" ? "" : word[how]
+    if (said) {
+      const busy = mustBeSeen(run)
+      say(said, { x, y: y - 170 }, { color: WHITE, busy })
+    }
+    shakeBy(16)
+  },
   hiccup(event, { say }) {
     const { x, y } = event
     say("hic!", { x, y: y - 160 }, { color: WHITE })

@@ -1,5 +1,6 @@
 import type { FurnitureName } from "@/src/sim/furniture"
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
@@ -44,6 +45,7 @@ import { whaleTail } from "./whaleTail"
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   aunt,
+  bedsheet,
   bellows,
   boards,
   bookLift,

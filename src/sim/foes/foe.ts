@@ -1,8 +1,10 @@
 import type { Body, Box, Direction } from "@/src/sim/body"
 import type { Reign } from "@/src/sim/champions/champion"
 import type { Bond } from "@/src/sim/pairs/pair"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import type { ShotLook } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
@@ -81,6 +83,14 @@ export type Part = Readonly<{
   isHard?: boolean
 }>
 
+/** What a foe notices of a blow. */
+export type Felt = Readonly<{
+  kind: BlowKind
+  direction: Direction
+  /** What flew into it, if that was it. */
+  look?: ShotLook
+}>
+
 /** One kind of foe. Speeds are in pixels per step. */
 export type FoeKind = Readonly<{
   name: string
@@ -121,6 +131,8 @@ export type FoeKind = Readonly<{
   softness?: (foe: Foe) => number
   /** What a blow that got through does beside hurting it. Its mood is still as it was. */
   onHit?: (foe: Foe, run: Run, direction: Direction) => void
+  /** What a blow that has hit it does to it besides, as with nothing else. */
+  feels?: (foe: Foe, run: Run, blow: Felt) => void
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

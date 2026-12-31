@@ -2,6 +2,7 @@ import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
+import type { Fall } from "./foes/eiderdowagerFalls"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
@@ -89,6 +90,8 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** The hero has answered the eiderdowager so well that she is down. */
+    | { type: "floored"; how: Fall }
     /** What a found spell does, and how far around that place. */
     | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */
