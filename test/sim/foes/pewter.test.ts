@@ -97,6 +97,22 @@ describe("the pewter", () => {
     expect(isHurt(run)).toBe(true)
   })
 
+  it("stays there, however often it is hit", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 1000
+    playUntil(run, () => mood(run) === "rest")
+    const healths = [1, 2].map(() => {
+      standBy(run, "front")
+      swing(run)
+      expect(mood(run)).toBe("rest")
+      const { health } = pewOf(run)
+      // Until the next swing can begin.
+      play(run, {}, 20)
+      return health
+    })
+    expect(healths[1]).toBeLessThan(healths[0])
+  })
+
   it("harms nobody while it lies there", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 1000

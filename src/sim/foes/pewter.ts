@@ -108,7 +108,8 @@ export const pewter: FoeKind = {
   width: LENGTH,
   height: HEIGHT,
   health: 36,
-  weight: 2.2,
+  // So heavy that no blow gets it back onto its feet, nor stops it.
+  weight: 5,
   touch: 16,
   gold: 13,
   // One that makes heroes jump, and one that comes from above. Burning wax would
