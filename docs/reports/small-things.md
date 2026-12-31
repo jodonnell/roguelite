@@ -19,16 +19,16 @@ Five findings of the critic's second round, each in a commit of its own. Picture
 `npm run balance bosses` has no found spells in it. So there is `npm run balance spells` now: each spell against each boss, 120 fights,
 2500 gold spent. With the name of a spell after it, only that one, in 20 seconds.
 
-| Fights won with                    | On the `main` I began with | With gear, folk and new foes | With the new bosses |
-| ---------------------------------- | -------------------------- | ---------------------------- | ------------------- |
-| no spell                           | 35%                        | 30%                          | 44%                 |
-| the six others                     | 38 to 53%                  | 38 to 51%                    | 48 to 63%           |
-| Take It Back, as it was            | 73%                        | not measured                 | not measured        |
-| half at once, half by the splinter | 73%                        | not measured                 | 87%                 |
-| the same, and twice the effort     | 58%                        | 63%                          | **76%**             |
+| Fights won with                    | On the `main` I began with | With the new bosses | On the newest `main` |
+| ---------------------------------- | -------------------------- | ------------------- | -------------------- |
+| no spell                           | 35%                        | 44%                 | 46%                  |
+| the six others                     | 38 to 53%                  | 48 to 63%           | 47 to 62%            |
+| Take It Back, as it was            | 73%                        | not measured        | not measured         |
+| half at once, half by the splinter | 73%                        | 87%                 | not measured         |
+| the same, and twice the effort     | 58%                        | 76%                 | **73%**              |
 
-- **It is nearer to the others, but still clearly the best of them:** 13 more fights in 100 than the next, Encore, and every one of the 40 against
-  the new Tollcrab. 120 fights are good to about 5% either way.
+- **It is nearer to the others, but still clearly the best of them:** 11 more fights in 100 than the next, Somebody's Bathtub. 120 fights are
+  good to about 5% either way.
 - **Halving alone did nothing:** the splinter flies through walls and always hits a boss. So I also doubled what the spell takes to be ready,
   from 170 to 340, which was the critic's other proposal. More than that changed little (500: 59% where 340 had 63%).
 - **For you to decide:** what is left of its lead is that it undoes a whole hit, once at least in each fight. To take that away, the splinter has to
@@ -39,10 +39,6 @@ Five findings of the critic's second round, each in a commit of its own. Picture
 
 ## Mended on the way
 
-**`npm run balance` bought next to nothing on the newest `main`.** Upgrades open as a family grows, and the bot shopped for a family that had
-nobody in it: 6000 gold gave the same fights as 2500. So the tables by gold spent that were made since that merge are wrong. It shops for an
-old family now, for which all upgrades are open.
-
 **The game could stand still for good** in what `main` has for loot on spikes: beside a wall that reaches the ceiling, looking for ground never
 ended. I didn't see it in a room that there is, only in one of a test. And what finds no ground beside the spikes now comes to the hero, where it
 stayed lying before.
@@ -50,6 +46,9 @@ stayed lying before.
 ## To know
 
 - The commit "Take back only half..." fails one test by itself: the limit of blows is raised in the commit after it.
+- The bots of `npm run balance` shop for a family whose heirs were all bellguards and never beat a boss. So the upgrades that wait for another
+  hero or for a boss (Back Pocket, Long Look, Second Helpings, Sourdough Spine, Firefly Jar, Third Charm) are never bought. I left that as it is
+  in `main`, so that the balancer's numbers stay comparable.
 - While there are foes, a weapon doesn't say its name, nor that Up takes it.
 - The gate on the map has no words. Whether it is understood has to be played. The new arrow of an open way touches it while it pulses.
 - The small map has to be found first, so the gate isn't at the top of the screen before that. On the pause page it is.
