@@ -30,7 +30,7 @@ Pictures are in `docs/shots/boss-c/`. `fight.mp4` has four pieces of one fight: 
 
 A bot (`test/sim/foes/duetBot.ts`) plays without upgrades. It looks 46 steps ahead, which is less than any attack takes.
 
-- Playing as well as it can, it won 25 of 25 fights, five with each hero, and was never hit: 33 to 49 seconds. One fight for each
+- Playing as well as it can, it won 25 of 25 fights, five with each hero, and was never hit: 33 to 49 seconds. Ten more on the last main took 32 to 45. One fight for each
   hero is in the tests.
 - Doing 35% of its moves without thinking, it took 43 to 69 seconds, but was hit 4 to 10 times in each. **It couldn't die in that
   measurement**, so it tells how long a fight takes, and not that such a player would win. Many would fall without upgrades.
