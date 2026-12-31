@@ -92,6 +92,30 @@ const sky = (cut: Cutter) => {
   }
 }
 
+/** It brought up the suppers, until somebody thought of the cannon. */
+const hoist = (cut: Cutter) => {
+  const wood = { colors: ["#6a5058", "#745a62"], light: 0.5, lead: 6 }
+  const rope = { colors: ["#a08c70"], light: 0.48, lead: 4 }
+  cut(box(at(36.92), at(12.6), at(0.16), at(6.6)), rope)
+  for (const x of [34.3, 39.7]) {
+    cut(cells([36.92, 19.1, 37.08, 19.1, x + 0.08, 22.1, x - 0.08, 22.1]), rope)
+  }
+  cut(ellipse(at(37), at(13.1), at(0.55), at(0.55), 16), {
+    ...wood,
+    cut: fan(at(37), at(13.1), 8),
+  })
+  cut(ellipse(at(37), at(19), at(0.26), at(0.26), 12), {
+    colors: ["#8a86a8"],
+    light: 0.52,
+    lead: 5,
+  })
+  cut(box(at(34), at(22), at(6), at(0.5)), {
+    ...wood,
+    cut: strips(0, 62),
+  })
+  cut(cells([34.6, 22.5, 39.4, 22.5, 38.8, 22.9, 35.2, 22.9]), wood)
+}
+
 /** The bell for supper hangs on it. When it rang, one ducked. */
 const post = (cut: Cutter) => {
   const wood = { colors: ["#6a5058", "#745a62"], light: 0.48, lead: 6 }
@@ -341,6 +365,7 @@ export const twinTowers: Character = {
     sky(cut)
     town(cut)
     post(cut)
+    hoist(cut)
     tower(cut)
     hall(cut)
     block(cut)
