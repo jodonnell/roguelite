@@ -74,10 +74,7 @@ export const testCastles = (file: number) => {
       "by a $hero with $quirk and $second",
       ({ random, ...heir }) => {
         const named = { name: "Wren Vellum", ...heir }
-        const tries = Array.from(
-          { length: CASTLES },
-          (_, i) => random + i * 50,
-        )
+        const tries = Array.from({ length: CASTLES }, (_, i) => random + i * 50)
         expect(tries.some((castle) => canWin(named, castle))).toBe(true)
       },
     )
