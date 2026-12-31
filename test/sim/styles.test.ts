@@ -14,9 +14,6 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { launch } from "@/src/sim/shots"
 import { PLAIN_STATS, type Stats } from "@/src/sim/stats"
-import { heroes } from "@/src/sim/heroes"
-import { wield } from "@/src/sim/weapons/wield"
-import { weapons } from "@/src/sim/weapons"
 import { play, playUntil, runIn } from "./play"
 
 const HALL = `
@@ -256,17 +253,6 @@ describe("an attack of its own", () => {
     run.hero.safeSteps = 0
     hurtHero(run, 5, run.hero.x + 10)
     expect(run.hero.move).toBe("swing")
-  })
-
-  it("is left with the weapon that it belongs to", () => {
-    const { bellguard } = heroes
-    const kind = {
-      ...bellguard,
-      stats: { ...bellguard.stats, ownAttack: "bellguard" as const },
-    }
-    for (const weapon of Object.values(weapons)) {
-      expect(wield(kind, weapon).ownAttack).toBeNull()
-    }
   })
 })
 

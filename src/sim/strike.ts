@@ -13,6 +13,7 @@ import {
   isPlunging,
   swingPhase,
 } from "./hero"
+import { hasPointed } from "./heroes/knacks/bees/order"
 import { hitIn } from "./hits"
 import { fillLadle, serveSoup } from "./soup"
 import type { Run } from "./state"
@@ -42,7 +43,8 @@ const AIR_LIFT = 3
 /** Where the weapon hits now, if it does. */
 export const swingBox = (hero: Hero, usual: Stats): Box | null => {
   const stats = blowStats(hero, usual)
-  if (stats.isThrown || stats.isLoose) return null
+  const isElsewhere = stats.isThrown || stats.isLoose
+  if (isElsewhere && !stats.isByBody) return null
   if (swingPhase(hero, stats) !== "active") return null
   if (hero.isHigh) {
     const middle = hero.y - hero.height / 2
@@ -162,6 +164,7 @@ export const strike = (run: Run) => {
       run.events.push({ type: "toll", x, y: hero.y })
     }
   }
+  if (hasPointed(run)) serveSoup(run)
   const { stretch } = run.finds
   const box = swingBox(hero, { ...stats, reach: stats.reach * stretch })
   if (!box) return

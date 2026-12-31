@@ -13,7 +13,8 @@ export type Output = Readonly<{
 }>
 
 const EFFECTS_ECHO = 0.16
-const MUSIC_ECHO = 0.42
+/** The music has a hall of its own, in `music/stage.ts`. */
+const MUSIC_ECHO = 0
 /** The music stays behind the blows, which have to be heard first. */
 const MUSIC_LEVEL = 0.5
 const ECHO_SECONDS = 2.2

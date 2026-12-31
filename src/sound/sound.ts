@@ -10,6 +10,7 @@ import { rankOf } from "./first"
 import { createOutput, makeWay, type Output, synthAt, turnTo } from "./output"
 import { createMenuListener } from "./menuCues"
 import { playCue } from "./play"
+import { createStrings } from "./strings"
 import { createVoices } from "./voices"
 
 type Sound = Readonly<{
@@ -30,20 +31,36 @@ const MUSIC_TURN_MS = 50
 /** What was missed for no longer than this is still heard, a little late. */
 const WAKING_STEPS = 20
 
-/** The music, which makes way for a blow to the hero. */
+/** For so many seconds the music makes way for a warning, a strike, and a hit. */
+const WAYS: Partial<Record<Cue["type"], number>> = {
+  foeWindup: 0.6,
+  foeStrike: 0.2,
+  foeHit: 0.12,
+}
+const waysOf = (cue: Cue) =>
+  cue.type === "trap" && cue.act === "windup" ? WAYS.foeWindup : WAYS[cue.type]
+
+/** The music, which makes way for what the hero has to hear. */
 const createBand = (context: AudioContext, { music }: Output) => {
   const seat = context.createGain()
   seat.connect(music)
-  const conductor = createConductor(context, seat)
+  let conductor: ReturnType<typeof createConductor> | null = null
   let dippedUntil = 0
   let loud = 1
   let score: Score | null = null
+  void createStrings(context).then((strings) => {
+    conductor = createConductor(context, strings, seat)
+  })
   setInterval(() => {
-    if (context.state === "running") conductor.play(score)
+    if (context.state === "running") conductor?.play(score)
   }, MUSIC_TURN_MS)
   return {
-    dip() {
-      dippedUntil = context.currentTime + DIP_SECONDS
+    hear(cue: Cue) {
+      if (cue.type === "heroHurt") {
+        dippedUntil = context.currentTime + DIP_SECONDS
+      }
+      const seconds = waysOf(cue)
+      if (seconds) conductor?.makeWay(seconds)
     },
     step(screen: Screen) {
       const isPaused = screen.name === "run" && screen.isPaused
@@ -137,9 +154,8 @@ export const createSound = (
         const rank = rankOf(cue)
         const synth = synthAt(context, output, cue.side, { crowd, rank })
         playCue("voices" in cue ? voices.of(cue.voices, synth) : synth, cue)
-        if (cue.type !== "heroHurt") continue
-        band?.dip()
-        makeWay(output, context.currentTime)
+        band?.hear(cue)
+        if (cue.type === "heroHurt") makeWay(output, context.currentTime)
       }
       band?.step(now.screen)
     },

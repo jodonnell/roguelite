@@ -30,7 +30,8 @@ const LONGEST_SHOT = 10 * 60
 /** What was thrown is home by then, wherever the hero ran. */
 const LONGEST_THROW = 5 * 60
 /** A swing lasts no longer than this, if it isn't held back. */
-const LONGEST_SWING = 60
+/** The third blow of the guard is that slow with the tongue of a bell. */
+const LONGEST_SWING = 110
 const LONGEST_HANG = 30
 /** All the china that two bedsheets smash in a row is over 70 by itself. */
 const MOST_SHOTS = 120

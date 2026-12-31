@@ -29,7 +29,7 @@ import { createThingsView } from "@/src/draw/things"
 import { createTricksView } from "../tricks"
 import { createWornView } from "../worn"
 import type { Demo } from "./demo"
-import { arrivals, plays } from "./plays"
+import { arrivalOf, plays } from "./plays"
 
 /*
  * A small window in which a hero shows an upgrade: a run of its own in a room of its
@@ -60,7 +60,7 @@ const wall = cutGlass((cut) =>
 
 const demoOf = (name: UpgradeName): Demo | undefined => {
   const { hatches, branch }: Upgrade = upgrades[name]
-  return hatches ? arrivals[branch as HeroName] : plays[name]
+  return hatches ? arrivalOf(branch as HeroName) : plays[name]
 }
 
 /** The room is wider than the window, whose edges nobody walks into. */

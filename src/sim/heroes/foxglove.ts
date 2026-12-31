@@ -3,14 +3,13 @@ import type { HeroKind } from "./hero"
 
 export const foxglove: HeroKind = {
   name: "Foxglove Witch",
-  blurb:
-    "Throws light from afar, best through her own foxgloves. Frail, and lost in a corner.",
+  blurb: "Throws light through her own flowers.",
   knack: "Plant, or hold to change places",
   attack: "Throw or gather light",
   dash: "Blink, or into a flower",
   stats: {
     ...PLAIN_STATS,
-    health: 65,
+    health: 70,
     speed: 9,
     weight: 0.8,
     // She comes down slowly, and most of all under her staff, as under a parasol.
@@ -21,8 +20,8 @@ export const foxglove: HeroKind = {
     ownDash: "foxglove",
     dashSteps: 7,
     dashRest: 46,
-    // A push takes a quarter of it, a small light somewhat more than all of it, and a
-    // large one six times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
+    // A push takes a quarter of it, a small light half as much again, and a
+    // large one seven times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
     damage: 8,
     plunge: 0.8,
     lunge: 0,

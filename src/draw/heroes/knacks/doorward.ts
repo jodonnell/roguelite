@@ -1,6 +1,12 @@
 import { Container } from "pixi.js"
 import { boxOf } from "@/src/sim/body"
-import { MOST_TURNS, reachOf } from "@/src/sim/heroes/knacks/doorward"
+import { reachOf } from "@/src/sim/heroes/knacks/doorward"
+import {
+  BANG_STEPS,
+  CREAK_STEPS,
+  MOST_TURNS,
+  SLAM_REACH,
+} from "@/src/sim/heroes/knacks/door/slam"
 import type { GameEvent } from "@/src/sim/events"
 import type { Door } from "@/src/sim/heroes/knacks/door/door"
 import type { Run } from "@/src/sim/state"
@@ -41,6 +47,85 @@ const doorway: Glass = [
     outer: 0,
   },
 ]
+/** From the middle of the door to its hinges on either side. */
+const HINGE = 34
+/** One of two leaves, from its hinge at 0, 0 out to where it hits. */
+const LONG = SLAM_REACH - HINGE
+const leaf: Glass = [
+  {
+    points: [0, 0, 0, -84, 24, -108, 62, -124, LONG, -130, LONG, 0],
+    colors: ["#6a4a9c"],
+    isSharp: true,
+    outer: 5,
+    painted: { deep: "#241050", high: "#c8a8ff", round: 10 },
+  },
+  {
+    points: [9, -7, 9, -80, 30, -100, 64, -114, LONG - 9, -119, LONG - 9, -7],
+    colors: ["#2c9c8c"],
+    isSharp: true,
+    light: 1.15,
+    outer: 3.4,
+    inner: 2.4,
+    cut: (x) => Math.floor(x / 38),
+    painted: { deep: "#1c2468", high: "#a8f4c0", round: 16 },
+  },
+  ...[-30, -78].map((y) => ({
+    points: [0, y - 6, 74, y - 4, 86, y, 74, y + 4, 0, y + 6],
+    colors: ["#e8b84a"],
+    isSharp: true,
+    outer: 3.2,
+    painted: { deep: "#7a3a30", high: "#fff2a8" },
+  })),
+]
+/** What is behind it, that wants out. */
+const beyond: Glass = [
+  {
+    points: [-34, 0, -34, -84, -24, -112, 0, -124, 24, -112, 34, -84, 34, 0],
+    colors: ["#ffe9a0"],
+    light: 1.8,
+    outer: 5,
+    painted: { deep: "#ffae4a", high: "#fffbe0", round: 20 },
+  },
+]
+
+/** How far the leaves are open after so many steps: from -1, shut, to 1. */
+const openAt = (steps: number) => {
+  if (steps < CREAK_STEPS) {
+    const part = Math.max(0, steps / CREAK_STEPS)
+    return -1 + part * 0.5 + Math.sin(steps * 2.4) * 0.05 * part
+  }
+  const since = steps - CREAK_STEPS
+  if (since < BANG_STEPS) return Math.min(1, 0.85 + since * 0.1)
+  return 1 - 2 * Math.min(1, (since - BANG_STEPS) / 12) ** 1.6
+}
+
+const createLeaves = () => {
+  const halo = createHalo(beyond, 30)
+  halo.tint = "#ffd45a"
+  const light = new Container({ children: [halo, createPart(beyond).view] })
+  const leaves = [-1, 1].map((side) => {
+    const one = createPart(leaf).view
+    one.x = side * HINGE
+    return { side, one }
+  })
+  const view = new Container({
+    children: [light, ...leaves.map(({ one }) => one)],
+  })
+  return {
+    view,
+    draw(steps: number) {
+      const open = openAt(steps)
+      for (const { side, one } of leaves) {
+        // Shut, each covers half of the way: open, it gets as far as it hits.
+        const wide = open < 0 ? (open * HINGE) / LONG : open
+        one.scale.x = side * (Math.abs(wide) < 0.03 ? 0.03 : wide)
+        one.skew.y = side * (1 - Math.abs(open)) * 0.12
+      }
+      halo.alpha = 0.4 + (open + 1) * 0.5
+    },
+  }
+}
+
 /** So much is left of the door when a foe is behind it. */
 const THIN = 0.45
 
@@ -81,7 +166,8 @@ const createDoor = () => {
     )
     return one
   })
-  const view = new Container({ children: [upright, ...lamps] })
+  const leaves = createLeaves()
+  const view = new Container({ children: [upright, leaves.view, ...lamps] })
   view.visible = false
 
   return {
@@ -90,7 +176,11 @@ const createDoor = () => {
       const door = doorOf(run)
       view.visible = door !== null
       if (!door) return
-      const { x, y, turns } = door
+      const { x, y, turns, slam } = door
+      upright.visible = !slam
+      leaves.view.visible = slam !== null
+      leaves.view.scale.set(1 / SCALE)
+      if (slam) leaves.draw(slam.steps + alpha)
       const time = run.step + alpha
       const wound = turns / MOST_TURNS
       view.position.set(x, y)
@@ -155,7 +245,7 @@ const sledge: Glass = [
 ]
 
 export const doorward: KnackLook = {
-  pictures: [lamp, doorway, sledge],
+  pictures: [lamp, doorway, sledge, leaf, beyond],
   create(sparks) {
     const door = createDoor()
     const gauge = createGauge()
@@ -191,7 +281,20 @@ export const doorward: KnackLook = {
           return
         case "slam":
           flare = 1
-          sparks.crack(middle, { reach: 110, colors: LIGHT })
+          sparks.glow(middle, SLAM_REACH, "#ffd45a")
+          for (const side of [-1, 1]) {
+            const end = { x: x + side * SLAM_REACH, y }
+            const gust = { vx: side * 9, vy: -3, speed: 5, headStart: 3 }
+            sparks.dust(end, { count: 6, size: 20, speed: 7 })
+            sparks.burst(
+              { x: end.x - side * 20, y: y - 70 },
+              { count: 7, size: 22, colors: LIGHT, ...gust },
+            )
+          }
+          return
+        case "creak":
+          flare = 1
+          sparks.dust({ x, y }, { count: 5, size: 14, speed: 4 })
           return
         // The dark of a doorway, where they go in and where they come out.
         case "let":

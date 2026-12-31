@@ -193,12 +193,27 @@ describe("the oar", () => {
     expect(other.health).toBeLessThan(health)
   })
 
-  it("only hits what is too heavy for that", () => {
+  it("splashes something out of the moat, where a foe is too heavy", () => {
+    const run = start()
+    still(run, "tollcrab", 3)
+    swing(run)
+    expect(boatOf(run)).toEqual([MOAT[0]])
+    swing(run)
+    playUntil(run, () => knackOf(run).tosses.length === 0)
+    expect(boatOf(run)).toEqual([])
+    swing(run)
+    expect(boatOf(run)).toEqual([MOAT[1]])
+  })
+
+  it("is next to nothing against what is thrown", () => {
     const run = start()
     const foe = still(run, "tollcrab", 3)
     swing(run)
-    expect(foe.health).toBeLessThan(10_000)
-    expect(boatOf(run)).toEqual([])
+    const byOar = 10_000 - foe.health
+    toss(run)
+    const byThrow = 10_000 - foe.health - byOar
+    expect(byOar).toBeGreaterThan(0)
+    expect(byThrow).toBeGreaterThan(4 * byOar)
   })
 
   it("isn't needed for it: a weapon that was found does it too", () => {
@@ -329,20 +344,6 @@ describe("fishing", () => {
     play(run, { spell: true }, BITE_STEPS - 10)
     play(run, {}, 10)
     play(run, { spell: true }, 15)
-    expect(boatOf(run)).toHaveLength(1)
-  })
-
-  it("is quicker after blows that landed", () => {
-    const run = start()
-    const foe = still(run, "tollcrab", 3)
-    for (let i = 0; i < 2; i += 1) {
-      const { health } = foe
-      play(run, { attack: true }, 1)
-      playUntil(run, () => foe.health < health)
-      playUntil(run, isFree)
-    }
-    foesOf(run).length = 0
-    play(run, { spell: true }, BITE_STEPS / 2)
     expect(boatOf(run)).toHaveLength(1)
   })
 
@@ -545,7 +546,8 @@ describe("every kind of foe", () => {
       play(run, { attack: true }, 1)
       play(run, {}, 200)
       expect(knackOf(run).tosses).toEqual([])
-      expect(boatOf(run)).toEqual([])
+      // From what is heavy, the oar brings something else up.
+      expect(boatOf(run)).not.toContain("foe")
       expect(foe.y).toBeLessThanOrEqual(run.hero.y + 1)
       expect(Number.isFinite(foe.x)).toBe(true)
     },

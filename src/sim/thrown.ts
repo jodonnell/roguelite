@@ -1,5 +1,6 @@
 import { type Body, boxOf, createBody, holdStill } from "./body"
 import { isStoneAt } from "./grid"
+import type { Hero } from "./hero"
 import type { Run } from "./state"
 import { cutShots } from "./stepShots"
 import { callBack } from "./callBack"
@@ -12,6 +13,10 @@ export type Thrown = Body & {
   age: number
   /** What it has hit on this way already, by number. */
   struck: number[]
+  /** What the blow that has thrown it does otherwise than the hero's stats. */
+  blow: Hero["blow"]
+  /** Which one in a row that was. */
+  chain: number
 }
 
 const SIZE = 66
@@ -27,6 +32,7 @@ const HUNGER = 1.5
 
 /** Throws the weapon the way that the hero looks. */
 export const throwWeapon = ({ hero, stats }: Run) => {
+  if (hero.thrown) return
   const { x, y, height, facing, isHigh } = hero
   const speed = (2 * stats.reach) / OUT_STEPS
   const up = isHigh ? HIGH : 0
@@ -37,6 +43,8 @@ export const throwWeapon = ({ hero, stats }: Run) => {
     isReturning: false,
     age: 0,
     struck: [],
+    blow: hero.blow,
+    chain: hero.chain,
   }
 }
 
@@ -81,12 +89,16 @@ export const stepThrown = (run: Run) => {
   if (!thrown.isReturning) flyOut(run, thrown)
   const box = boxOf(thrown)
   cutShots(run, box)
-  const damage = stats.damage * (thrown.isReturning ? HUNGER : 1)
+  const { damage, push, tipFrom, nearDamage } = { ...stats, ...thrown.blow }
+  const isFar = Math.abs(thrown.x - hero.x) >= stats.reach * tipFrom
+  const hunger = thrown.isReturning ? HUNGER : 1
+  const takes = damage * hunger * (isFar ? 1 : nearDamage)
   const way = thrown.vx < 0 ? -1 : 1
-  hitIn(run, box, () => damage, {
+  hitIn(run, box, () => takes, {
     kind: "throw",
     struck: thrown.struck,
     wayTo: () => way,
+    pushTo: () => push,
   })
   if (!isHome) return
   hero.thrown = null

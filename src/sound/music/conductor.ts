@@ -1,10 +1,15 @@
-import { type PieceName, pieces } from "./index"
-import { BARS, BEATS, type Part, type Phrase, type Piece } from "./piece"
+import { pitchOf } from "../scale"
+import type { Strings } from "../strings"
+import { type Leg, type Piece, type PieceName, pieces } from "./index"
 import type { Score } from "./score"
+import { createStage } from "./stage"
+import { type Line, push, type Written } from "./written"
 
 type Conductor = Readonly<{
   /** Called often. It has the notes played that are due soon. */
   play: (score: Score | null) => void
+  /** Something is to be heard over the music for so many seconds. */
+  makeWay: (seconds: number) => void
 }>
 
 /** How far ahead notes are played, and how far at most if the page is slow. */
@@ -14,41 +19,59 @@ const MOST_AHEAD_SECONDS = 2
 const AHEAD_OF_WAIT = 1.5
 /** What is left of that at each turn once the page is quicker again. */
 const AHEAD_FADE = 0.98
-/** A little breath before a piece begins. */
+/** A breath before the first note after silence, and between two pieces. */
 const BREATH_SECONDS = 0.12
-/** How slowly the first of a piece get loud. */
-const BEGIN_SECONDS = 0.02
-/** How slowly those who play get louder and softer later on. */
-const SWELL_SECONDS = 0.7
-const HUSH_SECONDS = 0.35
+const BETWEEN_SECONDS = 0.6
+/** So slowly bows are lifted for silence, for another piece, or as a boss turns. */
+const HUSH_SECONDS = 1.4
+const CHANGE_SECONDS = 1
+const TURN_SECONDS = 0.5
+/** How slowly a leg gets as loud as it is to be. */
+const SWELL_SECONDS = 1.5
+const PAINT_SECONDS = 2.5
+/** Beats are counted by halves, on which the weight of a fight falls. */
+const HALF = 0.5
+/** In so many half beats the weight comes in fully, and goes again. */
+const WEIGHT_COMES = 4
+const WEIGHT_GOES = 20
+/** How loudly it is pushed, and how loud the tone below that is. */
+const PUSHED = 0.34
+const HUMMED = 0.5
+/** That tone is held for so many beats at a time. */
+const HUM_BEATS = 4
+/** What is below this is too deep for most speakers. */
+const DEEPEST = 38
+/** A breath belongs to a note that comes no later than this many beats after it. */
+const BREATH_BEATS = 2
+const BREATH_LOUD = 0.07
 
-/** Every other phrase is the first, and those between are never the last again. */
-const nextPhrase = (
-  { phrases: [home, ...rest] }: Piece,
-  now: Phrase | null,
-  lastRest: Phrase | null,
-): Phrase => {
-  if (now !== home) return home
-  const others = rest.filter((phrase) => phrase !== lastRest)
-  const from = others.length > 0 ? others : rest
-  return from[Math.floor(Math.random() * from.length)] ?? home
+const PLAIN = { group: null, times: 1 }
+
+/** Nobody counts evenly: the beat leans on, and holds back. */
+const lean = (beat: number) =>
+  beat + 0.09 * Math.sin((beat * Math.PI) / 8) + 0.05 * Math.sin(beat * 0.61)
+
+/** Where a piece has got to. It goes on from there when it comes again. */
+type Place = {
+  /** Which of its ways it goes. */
+  way: number
+  /** Which leg of that, how many beats of it are over, and how often it was around. */
+  leg: number
+  beats: number
+  round: number
 }
 
 export const createConductor = (
   context: BaseAudioContext,
+  strings: Strings,
   out: AudioNode,
 ): Conductor => {
-  const seats = new Map<Part, { gain: GainNode; loud: number }>()
+  const stage = createStage(context, strings, out)
+  const places = new Map<PieceName, Place>()
   let playing: PieceName | null = null
-  let phrase: Phrase | null = null
-  let lastRest: Phrase | null = null
-  /** The beats of this phrase that were played. */
-  let place = 0
+  let color = -1
+  let weight = 0
   let nextAt = 0
-  /** How many bars of the piece have begun. */
-  let bars = 0
-  /** How long the beats of this bar last. */
-  let pace = 0
   let ahead = AHEAD_SECONDS
   let lastTurn = context.currentTime
 
@@ -60,96 +83,148 @@ export const createConductor = (
     ahead = Math.max(AHEAD_SECONDS, Math.min(MOST_AHEAD_SECONDS, wanted))
   }
 
-  const seatOf = (part: Part) => {
-    let seat = seats.get(part)
-    if (!seat) {
-      const gain = context.createGain()
-      gain.gain.value = 0
-      gain.connect(out)
-      seat = { gain, loud: 0 }
-      seats.set(part, seat)
-    }
-    return seat
+  const legOf = (name: PieceName, { way, leg }: Place): Leg => {
+    const { ways }: Piece = pieces[name]
+    return ways[way].legs[leg]
   }
-  const setLoud = (part: Part, loud: number, at: number, seconds: number) => {
-    const seat = seatOf(part)
-    if (seat.loud === loud) return
-    seat.loud = loud
-    seat.gain.gain.setTargetAtTime(loud, at, seconds)
+  const goOn = (name: PieceName, place: Place) => {
+    const { ways }: Piece = pieces[name]
+    const { legs, again } = ways[place.way]
+    place.beats = 0
+    place.leg += 1
+    if (place.leg < legs.length) return
+    place.leg = again
+    place.round += 1
   }
 
-  const stop = () => {
+  /** What was broken off isn't taken up in the middle: the next leg comes. */
+  const breakOff = () => {
     if (!playing) return
-    const { currentTime } = context
-    for (const part of pieces[playing].parts) {
-      const seat = seatOf(part)
-      seat.loud = 0
-      // Some of them may have been about to join in.
-      seat.gain.gain.cancelScheduledValues(currentTime)
-      seat.gain.gain.setTargetAtTime(0, currentTime, HUSH_SECONDS)
-    }
+    const place = places.get(playing)
+    if (place && place.beats > 0) goOn(playing, place)
+    // The boss begins from the start each time, and so does the way home.
+    if (playing === "boss" || playing === "home") places.delete(playing)
     playing = null
   }
 
-  /** Between two bars: only here another piece begins, or others play along. */
-  const beginBar = ({ piece: name, feeling: wanted }: Score) => {
-    const isNew = name !== playing
-    if (isNew) {
-      if (playing) {
-        for (const part of pieces[playing].parts) {
-          setLoud(part, 0, nextAt, HUSH_SECONDS)
-        }
-      }
-      playing = name
-      phrase = null
-      lastRest = null
-      place = BARS * BEATS
-      bars = 0
+  const begin = ({ piece: name, part }: Score) => {
+    if (playing) {
+      stage.lift(nextAt, CHANGE_SECONDS)
+      nextAt += BETWEEN_SECONDS
     }
-    const { pace: usual, hurries, dawns }: Piece = pieces[name]
-    const feeling = dawns ? wanted * Math.min(1, bars / dawns) : wanted
-    bars += 1
-    pace = usual * (hurries?.(feeling) ?? 1)
-    // The first note of a piece is to be heard.
-    const seconds = isNew ? BEGIN_SECONDS : SWELL_SECONDS
-    for (const part of pieces[name].parts) {
-      setLoud(part, part.heard(feeling), nextAt, seconds)
+    breakOff()
+    playing = name
+    if (!places.has(name)) {
+      places.set(name, { way: part, leg: 0, beats: 0, round: 0 })
     }
   }
 
-  const playBeat = (score: Score) => {
-    if (place % BEATS === 0) beginBar(score)
-    if (!playing) return
-    const piece: Piece = pieces[playing]
-    if (!phrase || place >= BARS * BEATS) {
-      phrase = nextPhrase(piece, phrase, lastRest)
-      if (phrase !== piece.phrases[0]) lastRest = phrase
-      place = 0
+  const noteOf = (
+    [beat, note, beats, loud, how]: Written,
+    from: number,
+    pace: number,
+  ) => {
+    const at = nextAt + (lean(beat) - lean(from)) * pace
+    const seconds = (lean(beat + beats) - lean(beat)) * pace
+    return { ...how, at, seconds, pitch: pitchOf(note), loud }
+  }
+
+  /** What begins in this half beat. */
+  const playLines = (piece: Piece, place: Place, from: number) => {
+    const { lines, deep, pace } = piece.music
+    const isDue = ([beat]: Written) => beat >= from && beat < from + HALF
+    const isSwapped = place.round % 2 === 1
+    for (const [name, line] of Object.entries<Line>(lines)) {
+      const swap = (isSwapped && piece.swaps?.[name]) || PLAIN
+      for (const one of line.notes.filter(isDue)) {
+        const breathes = line.breaths?.some(
+          (beat) => beat <= one[0] && beat > one[0] - BREATH_BEATS,
+        )
+        const note = noteOf(one, from, 60 / pace)
+        stage.play(swap.group ?? line.group, name, {
+          ...note,
+          pitch: note.pitch * swap.times,
+          level: line.level,
+          breath: breathes ? BREATH_LOUD : 0,
+        })
+      }
     }
-    const bar = Math.floor(place / BEATS)
-    const moment = { phrase, bar, beat: place % BEATS, pace }
-    for (const part of piece.parts) {
-      const { gain, loud } = seatOf(part)
-      if (loud > 0) part.play({ context, out: gain, at: nextAt }, moment)
+    for (const one of deep.filter(isDue))
+      stage.hum(noteOf(one, from, 60 / pace))
+  }
+
+  /** The celli push below what is played, on the note that it stands on. */
+  const playWeight = (piece: Piece, half: number, from: number) => {
+    if (weight <= 0) return
+    const { ground, pace } = piece.music
+    const [, name] = ground.findLast(([beat]) => beat <= from) ?? ground[0]
+    const pushed = push(half, name, weight * PUSHED)
+    const seconds = 60 / pace
+    const note = noteOf(pushed, half / 2, seconds)
+    stage.play("celli", "weight", { ...note, level: 1.15 })
+    if (half % (HUM_BEATS * 2) !== 0) return
+    const loud = [weight * HUMMED, weight * HUMMED, weight * HUMMED * 0.7]
+    const low = note.pitch / 2
+    const pitch = low < DEEPEST ? note.pitch : low
+    stage.hum({ ...note, pitch, seconds: HUM_BEATS * seconds, loud })
+  }
+
+  const playHalf = (score: Score) => {
+    const isOther = score.piece !== playing
+    const follows = (pieces[score.piece] as Piece).follows
+    // In the middle of a castle one piece hands over to the other between two legs.
+    const waits = isOther && playing !== null && follows === playing
+    const isOver = (places.get(playing ?? score.piece)?.beats ?? 0) === 0
+    if (isOther && (!waits || isOver)) begin(score)
+    const name = playing!
+    const piece: Piece = pieces[name]
+    const place = places.get(name)!
+    if (name === score.piece && score.part > place.way) {
+      // The boss has cracked, and there is no way back.
+      stage.lift(nextAt, TURN_SECONDS)
+      Object.assign(place, { way: score.part, leg: 0, beats: 0 })
     }
-    place += 1
-    nextAt += pace
+    const leg = legOf(name, place)
+    if (place.beats === 0) {
+      const loud = "rest" in leg ? 1 : leg.loud
+      stage.turn(nextAt, loud, piece.music.far, SWELL_SECONDS)
+    }
+    const change = score.weight - weight
+    weight += Math.max(-1 / WEIGHT_GOES, Math.min(1 / WEIGHT_COMES, change))
+    const isRest = "rest" in leg
+    const from = (isRest ? 0 : leg.from) + place.beats
+    if (!isRest) playLines(piece, place, from)
+    // Pushes are counted from the start of the leg, for the first to be a heavy one.
+    playWeight(piece, place.beats * 2, from)
+    const until = from + HALF
+    nextAt += ((lean(until) - lean(from)) * 60) / piece.music.pace
+    place.beats += HALF
+    if (place.beats >= (isRest ? leg.rest : leg.to - leg.from))
+      goOn(name, place)
   }
 
   return {
     play(score) {
       lookAhead()
       if (!score) {
-        stop()
+        if (playing) stage.lift(context.currentTime, HUSH_SECONDS)
+        breakOff()
+        weight = 0
         return
       }
-      if (!playing) {
-        place = 0
-        nextAt = context.currentTime + BREATH_SECONDS
+      if (score.color !== color) {
+        // A piece that begins has the color of its room at once.
+        stage.paint(score.color, playing ? PAINT_SECONDS : 0.01)
+        color = score.color
       }
+      const now = context.currentTime
+      if (!playing) nextAt = Math.max(nextAt, now + BREATH_SECONDS)
       // After a stall it goes on from here, instead of catching up on it all.
-      nextAt = Math.max(nextAt, context.currentTime)
-      while (nextAt < context.currentTime + ahead) playBeat(score)
+      nextAt = Math.max(nextAt, now)
+      while (nextAt < now + ahead) playHalf(score)
+    },
+    makeWay(seconds) {
+      stage.carve(context.currentTime, seconds)
     },
   }
 }

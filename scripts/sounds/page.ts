@@ -3,6 +3,7 @@ import { createConductor } from "@/src/sound/music/conductor"
 import { rankOf } from "@/src/sound/first"
 import { createOutput, makeWay, synthAt, turnTo } from "@/src/sound/output"
 import { playCue } from "@/src/sound/play"
+import { createStrings } from "@/src/sound/strings"
 import { readBook } from "./book"
 import { type Heard, measure, soundPrint } from "./measure"
 
@@ -38,10 +39,11 @@ const render = async (
     if (cue.type === "heroHurt") makeWay(output, at + LEAD)
   }
   if (hasMusic) {
-    const conductor = createConductor(context, output.music)
+    const strings = await createStrings(context)
+    const conductor = createConductor(context, strings, output.music)
     for (let at = 0; at < seconds; at += TURN_SECONDS) {
       void context.suspend(at).then(() => {
-        conductor.play({ piece: "castle", feeling: 1 })
+        conductor.play({ piece: "castle", part: 0, weight: 1, color: 1 })
         void context.resume()
       })
     }

@@ -13,6 +13,7 @@ import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
+import { fittingRoom } from "./fittingRoom"
 import { flueClimb } from "./flueClimb"
 import { galleryOfOne } from "./galleryOfOne"
 import { giantTable } from "./giantTable"
@@ -93,6 +94,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   danceFloor,
   eggTimer,
   fineDesk,
+  fittingRoom,
   flueClimb,
   galleryOfOne,
   giantTable,

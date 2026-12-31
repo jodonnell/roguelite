@@ -263,7 +263,7 @@ export const hurtFoe = (
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, kind, direction, isMighty, isLight } = blow
+  const { foe, kind, direction, isMighty, isLight, isPiercing } = blow
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -271,7 +271,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
-  if (isGuarding && guards?.(foe, run, direction)) {
+  if (isGuarding && !isPiercing && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })

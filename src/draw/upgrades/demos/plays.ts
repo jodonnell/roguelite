@@ -1,3 +1,4 @@
+import { shows } from "@/src/draw/shows"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { HeroName } from "@/src/sim/heroes"
@@ -140,8 +141,8 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   sourdoughSpine: {
     floor: "...@.c.....",
-    beats: [[STANDS], [1, "attack"], [100]],
-    happens: { 30: hurt },
+    beats: [[STANDS], [44, "attack"], [80]],
+    happens: { 50: hurt },
   },
   backPocket: {
     floor: "...@.c.....",
@@ -173,52 +174,23 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
 }
 
-/** How each hero shows itself while it is still in its egg. */
-export const arrivals: Readonly<Record<HeroName, Demo>> = {
-  grandmother: {
-    floor: "..@...c....",
-    beats: [
-      [STANDS],
-      [1, "spell"],
-      [30],
-      [1, "spell"],
-      [30],
-      [1, "attack"],
-      [60],
-    ],
-  },
+/** What they have who are hit by a hero that is still in its egg: they stay to the end. */
+const ARRIVAL_HEALTH = 400
+
+/** These two would run out of this window, which stays where it is. */
+const STAYING: Partial<Record<HeroName, Pick<Demo, "floor" | "beats">>> = {
   beekeeper: {
     floor: "..@....c...",
-    beats: [[STANDS], [14, "right"], [1, "attack"], [50], [1, "spell"], [60]],
-    health: 60,
-  },
-  doorward: {
-    floor: "...@.c.....",
-    beats: [[STANDS], [1, "spell"], [40], [1, "spell"], [70]],
-    health: 60,
+    beats: [[20], [40, "attack"], [60]],
   },
   warhorse: {
-    floor: ".@....c....",
-    beats: [[STANDS], [40, "spell", "right"], [8, "right"], [14]],
+    floor: ".......@.c.",
+    beats: [[20], [3, "attack"], [22], [56, "right"], [10]],
   },
-  angler: {
-    floor: "..@..c.....",
-    beats: [[STANDS], [1, "spell"], [60], [1, "attack"], [90]],
-  },
-  bellguard: {
-    floor: "..@..c.....",
-    beats: [[STANDS], [1, "attack"], [40], [1, "spell"], [60]],
-  },
-  foxglove: {
-    floor: "..@...c....",
-    beats: [[STANDS], [1, "attack"], [40], [1, "spell"], [90]],
-  },
-  magpie: {
-    floor: "...@.c.....",
-    beats: [[STANDS], [1, "attack"], [30], [1, "spell"], [70]],
-  },
-  miller: {
-    floor: "..@..c.....",
-    beats: [[STANDS], [1, "spell"], [40], [1, "attack"], [90]],
-  },
+}
+
+/** A hero in its egg shows how it strikes, as on the page where heirs are picked. */
+export const arrivalOf = (hero: HeroName): Demo => {
+  const { row, beats } = shows[hero].attack
+  return { floor: `.${row}.`, beats, health: ARRIVAL_HEALTH, ...STAYING[hero] }
 }

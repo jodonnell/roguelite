@@ -322,6 +322,21 @@ describe("a flower in the way of a light", () => {
     expect(flower.isOpen).toBe(true)
   })
 
+  it("has a large one get through any guard", () => {
+    const hurt = (hasFlower: boolean) => {
+      const run = witch()
+      const { x, y } = run.hero
+      if (hasFlower) plantAt(run, { x: x + 3 * CELL, y })
+      const foe = calm(run, 7, 0, "buttress")
+      Object.assign(foe, { facing: -1, mood: "idle", stunSteps: 1e6 })
+      gather(run)
+      settle(run)
+      return lost(foe)
+    }
+    expect(hurt(false)).toBe(0)
+    expect(hurt(true)).toBeGreaterThan(0)
+  })
+
   it("has it fly farther", () => {
     const reaches = (hasFlower: boolean) => {
       const { run } = withFlower()
@@ -438,7 +453,7 @@ describe("her dash", () => {
 })
 
 describe("a weapon that she has found", () => {
-  it("throws no light, but sends the fireflies from flower to flower", () => {
+  it("throws light as well, and sends the fireflies from flower to flower", () => {
     const run = witch()
     const { x, y } = run.hero
     run.weapon = "ladle"
@@ -446,7 +461,7 @@ describe("a weapon that she has found", () => {
     plantAt(run, { x: x + 4 * CELL, y })
     const events = tap(run)
     events.push(...play(run, {}, 20))
-    expect(boltsOf(run)).toHaveLength(0)
+    expect(whatOf(events)).toContain("light")
     expect(whatOf(events)).toContain("send")
   })
 })
