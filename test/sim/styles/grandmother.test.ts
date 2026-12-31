@@ -216,6 +216,16 @@ describe("a riposte", () => {
   })
 })
 
+it("lets each third lunge fly on with a charm, also if that is a riposte", () => {
+  const { run } = facing(9 * CELL)
+  Object.assign(run, { stats: { ...run.stats, charm: 1 } })
+  run.hero.swings = 2
+  step(run)
+  play(run, { attack: true }, 1)
+  play(run, {}, 3)
+  expect(run.shots.map(({ look }) => look)).toContain("charm")
+})
+
 describe("the puppeteer's thread", () => {
   it("fetches a foe to where the tip of her rapier is", () => {
     const { run, foe } = facing(9 * CELL)
