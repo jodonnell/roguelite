@@ -47,7 +47,10 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   sounds: ["Sounds", "Blows, steps, and the warnings of foes."],
   shake: ["Shaking", "How much the picture shakes when something hits hard."],
   flashes: ["Flashes", "How brightly glass flares up when it is hit."],
-  danger: ["Danger", "Thorns grow on all that is about to hurt you."],
+  danger: [
+    "Danger",
+    "What is about to hurt you is red, and can grow thorns too.",
+  ],
   words: ["Words", "The size of small words, and of the numbers in a fight."],
   numbers: ["Numbers", "What each blow takes, as a number."],
   screen: ["Screen", "In its window, or over the whole screen."],

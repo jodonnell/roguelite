@@ -1,10 +1,11 @@
 import type { Box } from "@/src/sim/body"
+import { THORN_LONG } from "./thorn"
 
 /** Where a thorn stands, and which way it points: up at 0, and to the right after that. */
 type ThornPlace = Readonly<{ x: number; y: number; angle: number }>
 
 /** About so far they are from each other. */
-const APART = 27
+const APART = 31
 const FEWEST = 6
 /** How round the corners are, as a part of the shorter side, and at most. */
 const ROUND = 0.5
@@ -49,13 +50,25 @@ const aroundBox = ({ left, right, top, bottom }: Box): ThornPlace[] => {
   })
 }
 
-const isWithin = (x: number, y: number, { left, right, top, bottom }: Box) =>
-  x > left && x < right && y > top && y < bottom
+/** A thorn whose tip is nearer than this to something else that hurts is left out. */
+const NEAR = 14
 
-/** Around all that belongs together, with none between two parts of it. */
-export const thornsAround = (boxes: readonly Box[]): ThornPlace[] =>
-  boxes.flatMap((box) =>
-    aroundBox(box).filter(({ x, y }) =>
-      boxes.every((other) => other === box || !isWithin(x, y, other)),
+const isNear = (
+  { x, y, angle }: ThornPlace,
+  { left, right, top, bottom }: Box,
+): boolean => {
+  const [px, py] = [
+    x + Math.sin(angle) * THORN_LONG,
+    y - Math.cos(angle) * THORN_LONG,
+  ]
+  const isBeside = px > left - NEAR && px < right + NEAR
+  return isBeside && py > top - NEAR && py < bottom + NEAR
+}
+
+/** Around all of these as if they were one thing, with none between two of them. */
+export const thornsAround = (boxes: readonly Box[]): ThornPlace[][] =>
+  boxes.map((box) =>
+    aroundBox(box).filter((place) =>
+      boxes.every((other) => other === box || !isNear(place, other)),
     ),
   )

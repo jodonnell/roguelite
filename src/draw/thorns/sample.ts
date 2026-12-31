@@ -20,7 +20,7 @@ export const createThornsSample = (): Sample => {
   const crowd = createCrowd([thorn])
   const view = new Container({ children: [ink, crowd.view] })
   const box = { left: -HALF, right: HALF, top: -HALF, bottom: HALF }
-  const places = thornsAround([box])
+  const [places] = thornsAround([box])
   const out = { far: 0, speed: 0 }
   let time = 0
   let late = 0

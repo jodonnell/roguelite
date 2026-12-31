@@ -78,7 +78,7 @@ describe("the thorns", () => {
 
   it("stand on the edge of what hurts, and point away from it", () => {
     const [x, y] = [160, 90]
-    for (const thorn of thornsAround([box])) {
+    for (const thorn of thornsAround([box])[0]) {
       expect(thorn.x).toBeGreaterThanOrEqual(box.left - 0.01)
       expect(thorn.x).toBeLessThanOrEqual(box.right + 0.01)
       expect(thorn.y).toBeGreaterThanOrEqual(box.top - 0.01)
@@ -95,14 +95,28 @@ describe("the thorns", () => {
 
   it("are enough to be seen around the smallest thing", () => {
     const small = { left: 0, right: 14, top: 0, bottom: 14 }
-    expect(thornsAround([small]).length).toBeGreaterThanOrEqual(6)
+    expect(thornsAround([small])[0].length).toBeGreaterThanOrEqual(6)
+  })
+
+  it("stand on top of a row of flames, and not between them", () => {
+    const row = [0, 60, 120].map((left) => ({
+      left,
+      right: left + 40,
+      top: 0,
+      bottom: 40,
+    }))
+    const places = thornsAround(row)
+    for (const own of places) expect(own.some(({ y }) => y === 0)).toBe(true)
+    // There is a gap, but no thorn reaches across it.
+    const isSideways = places[1].some(({ y }) => y > 10 && y < 30)
+    expect(isSideways).toBe(false)
   })
 
   it("don't stand between two parts of one thing", () => {
     const next = { ...box, left: 200, right: 320 }
-    const inside = thornsAround([box, next]).filter(
-      ({ x, y }) => x > 200 && x < 220 && y > 60 && y < 120,
-    )
+    const inside = thornsAround([box, next])
+      .flat()
+      .filter(({ x, y }) => x > 200 && x < 220 && y > 60 && y < 120)
     expect(inside).toEqual([])
   })
 })

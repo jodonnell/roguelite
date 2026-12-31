@@ -51,17 +51,21 @@ export const createThornsView = (
     draw(run, alpha) {
       const { grid } = run.rooms[run.at]
       if (comfort.hasThorns) {
-        for (const { by, boxes } of dangersIn(run, alpha)) {
-          const far = all.get(by)?.far ?? 0
-          if (far <= 0.05) continue
-          for (const { x, y, angle } of thornsAround(boxes)) {
+        const dangers = dangersIn(run, alpha)
+        const parts = dangers.flatMap(({ by, boxes }) =>
+          boxes.map((box) => ({ box, far: all.get(by)?.far ?? 0 })),
+        )
+        const places = thornsAround(parts.map(({ box }) => box))
+        parts.forEach(({ far }, part) => {
+          if (far <= 0.05) return
+          for (const { x, y, angle } of places[part]) {
             const [ahead, down] = [Math.sin(angle), -Math.cos(angle)]
             const half = THORN_LONG / 2
             // None grows into the floor or a wall.
             if (isStoneAt(grid, x + ahead * half, y + down * half)) continue
             crowd.put(thorn, { x, y, angle, high: far })
           }
-        }
+        })
       }
       crowd.finish()
     },

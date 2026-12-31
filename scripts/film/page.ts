@@ -45,7 +45,9 @@ const film = async (name: string, isCalm: boolean) => {
     skips = 0,
     before,
     isFirst = false,
+    hasThorns = false,
   } = scenes[name]()
+  hands.comfort.choose("danger", Number(hasThorns))
   const draw = () => {
     view.draw(game, 1)
     app.render()
