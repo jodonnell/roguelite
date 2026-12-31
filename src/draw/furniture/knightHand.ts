@@ -11,11 +11,11 @@ const STEEL = ["#7f95b4", "#6f86a8", "#8fa4c0", "#647a9c"]
 const TRIM = ["#c9963a", "#b8852e"]
 const W = HAND_WIDTH / 2
 /** His shoulder, from where his hand lies on his knee. */
-const SHOULDER = { x: 400, y: -330 }
+const SHOULDER = { x: -262, y: -470 }
 const UPPER = 330
 const FORE = 330
 
-/** The palm, held flat, with its fingers out to the left and curled up at the tips. */
+/** The palm, held flat, with its fingers out, away from him, and curled up at the tips. */
 const palm: Glass = [
   ...[0, 1, 2].map((i) => ({
     points: [
@@ -109,6 +109,7 @@ export const knightHand: FurnitureLook = {
     const fore = createPart(foreArm).view
     const elbow = createPart(joint).view
     const hand = createPart(palm).view
+    hand.scale.x = -1
     const view = new Container({ children: [upper, fore, elbow, hand] })
     const shoulder = {
       x: piece.homeX + SHOULDER.x,
@@ -122,7 +123,7 @@ export const knightHand: FurnitureLook = {
         const shake = trembles ? Math.sin(piece.steps * 1.7) * 1.2 : 0
         hand.position.set(at.x + shake, at.y)
         // Two bones from the shoulder to the wrist, with the elbow out behind.
-        const wrist = { x: at.x + W - 20 + shake, y: at.y + 38 }
+        const wrist = { x: at.x - W + 20 + shake, y: at.y + 38 }
         const x = wrist.x - shoulder.x
         const y = wrist.y - shoulder.y
         const far = Math.min(UPPER + FORE - 1, Math.hypot(x, y))
