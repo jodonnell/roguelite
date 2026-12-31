@@ -125,3 +125,16 @@ test("painters end once there is nothing to paint, and come back for more", () =
   expect(isPainted(studio, third)).toBe(true)
   vi.useRealTimers()
 })
+
+test("painters end too if what is painted is asked for in each frame", () => {
+  vi.useFakeTimers()
+  const studio = createStudio()
+  studio.painters.want([first])
+  studio.at(first)?.finish()
+  for (let part = 0; part < 4; part += 1) {
+    vi.advanceTimersByTime(RESTS_AFTER_MS / 3)
+    studio.painters.want([first])
+  }
+  expect(studio.running()).toBe(0)
+  vi.useRealTimers()
+})

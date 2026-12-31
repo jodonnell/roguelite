@@ -10,14 +10,16 @@ export type Thread = Pick<
  */
 export const RESTS_AFTER_MS = 4000
 
-/** Calls `end` once nothing was begun for a while. */
+/** Calls `end` once nothing was begun for a while. It may hear of its rest often. */
 export const createRest = (end: () => void) => {
   let timer: ReturnType<typeof setTimeout> | undefined
   return {
-    begin: () => clearTimeout(timer),
-    rest() {
+    begin() {
       clearTimeout(timer)
-      timer = setTimeout(end, RESTS_AFTER_MS)
+      timer = undefined
+    },
+    rest() {
+      timer ??= setTimeout(end, RESTS_AFTER_MS)
     },
   }
 }

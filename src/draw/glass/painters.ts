@@ -83,8 +83,8 @@ export const createPainters = (
     (failures.get(nameOf(job)) ?? 0) >= MOST_TRIES
 
   const start = () => {
-    rest.begin()
-    if (waiting.length === 0 && busy.size === 0) rest.rest()
+    if (waiting.length > 0) rest.begin()
+    else if (busy.size === 0) rest.rest()
     while (waiting.length > 0) {
       const worker = idle.pop() ?? (busy.size < atOnce ? createWorker() : null)
       if (!worker) return
