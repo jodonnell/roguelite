@@ -9,6 +9,7 @@ import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
 import type { Room } from "./state"
 import { createFoe, fitsAt, kindOf } from "./stepFoes"
+import { isOnThreshold } from "./threshold"
 
 /*
  * The further a room is from the start, the more foes are in it than its picture
@@ -82,7 +83,7 @@ const placesNear = (
     const isTaken = room.foes.some((foe) =>
       overlaps(widen(box, CLEAR_OF_FOES), boxOf(foe)),
     )
-    if (!isAtDoor && !isTaken) places.push(place)
+    if (!isAtDoor && !isTaken && !isOnThreshold(room, place)) places.push(place)
   }
   for (const way of [1, -1]) {
     const floor = floorUnder(room, column, row)

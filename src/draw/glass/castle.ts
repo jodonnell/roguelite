@@ -2,7 +2,8 @@ import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
-import type { Cell, Grid } from "@/src/sim/grid"
+import type { Box } from "@/src/sim/body"
+import { CELL, type Cell, type Grid } from "@/src/sim/grid"
 import {
   gridWith,
   type Picture,
@@ -180,6 +181,15 @@ const windowAt = (run: Run, room: number, count: number): number => {
   return chosen[room]
 }
 
+/** How high the great door at this way out is, if there is one. */
+const greatOf = ({ lordDoors }: Run, room: number, { left, bottom }: Box) => {
+  const door = lordDoors.find(
+    (one) =>
+      one.room === room && one.box.left === left && one.box.bottom === bottom,
+  )
+  return door && { greatHeight: door.rows * CELL }
+}
+
 /** What a room is painted from. Rooms with a door between them have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
@@ -209,6 +219,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
       box,
       to: moodOf(run, seed, exits[i]?.to ?? room),
       isShut,
+      ...greatOf(run, room, box),
     })),
     looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),

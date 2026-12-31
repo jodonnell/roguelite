@@ -192,6 +192,33 @@ const drawGate = (g: Graphics, { x, y }: { x: number; y: number }) => {
   }
 }
 
+/**
+ * The mark of the hall of a lord: its great door, which looks at one for as long as it
+ * is shut, and is dark within once it has been opened.
+ */
+const drawGreatDoor = (g: Graphics, screen: Screen, isOpen: boolean) => {
+  const { x, y } = cornerOf(screen)
+  const across = x + CELL.width / 2
+  const foot = y + CELL.height - 2
+  const arch = (half: number, top: number, color: string) =>
+    g
+      .moveTo(across - half, foot)
+      .lineTo(across - half, top + half)
+      .arc(across, top + half, half, Math.PI, 0)
+      .lineTo(across + half, foot)
+      .closePath()
+      .fill(color)
+  arch(12, y - 5, LEAD)
+  arch(10, y - 3, "#ffe9b0")
+  arch(7, y, LEAD)
+  if (isOpen) return
+  arch(5.5, y + 1.5, "#ffc83e")
+  g.rect(across - 0.9, y + 2, 1.8, foot - y - 2).fill(LEAD)
+  for (const way of [-1, 1]) {
+    g.circle(across + way * 3.1, y + 10.5, 1.7).fill(LEAD)
+  }
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
@@ -225,7 +252,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     const screens = screensOf(run, room)
     const { isVisited, color } = rooms[room]
     const isLords = room === castle.boss || room === castle.lodger
-    if (isLords) drawPane(g, screens, ["#c8324a", "#e0566a"])
+    if (isLords && color < 1) drawPane(g, screens, ["#c8324a", "#e0566a"])
     else if (!isVisited) drawPane(g, screens, ["#383472", "#423e82"])
     else if (color >= 1) drawPane(g, screens, ["#ffc83e", "#ffe08a"])
     else drawPane(g, screens, ["#6c78b4", "#8a96cc"])
@@ -242,14 +269,9 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     // Where the hero is, its own mark is enough.
     if (isLocked(rooms[room]) && room !== run.at)
       drawGate(g, cornerOf(screens[0]))
-    if (!isLords) continue
-    // The bell that hangs there
-    g.poly(
-      [-9, 6, -6, 2, -5, -5, 0, -9, 5, -5, 6, 2, 9, 6].map(
-        (at, i) => at + (i % 2 ? down : across),
-      ),
-    ).fill("#ffe9b0")
-    g.circle(across, down + 8, 2.5).fill("#ffe9b0")
+    if (!isLords || room === run.at) continue
+    const door = run.lordDoors.find(({ to }) => to === room)
+    drawGreatDoor(g, screensOf(run, room)[0], door?.state === "open")
   }
 }
 
@@ -324,6 +346,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
         ...run.rooms.map(isLocked),
+        ...run.lordDoors.map(({ state }) => state),
       ].join()
       if (isNew || drawnFor !== now) {
         drawnFor = now
