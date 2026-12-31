@@ -14,7 +14,7 @@ import {
   playSplash,
   playWaveComes,
 } from "./champions"
-import { crackOpen } from "./foes/tollcrab"
+import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
@@ -286,6 +286,7 @@ const SOUNDS: {
   foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
   crack: (synth, { cracks }) => crackOpen(synth, cracks),
+  bonk: (synth, { what }) => comeToGrief(synth, what),
   wax(synth) {
     const from = vary(250, 0.08)
     tone(synth, { from, to: from * 1.5, length: 0.05, loud: 0.13 })

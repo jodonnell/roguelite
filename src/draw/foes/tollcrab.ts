@@ -92,8 +92,8 @@ const cracks = (points: Shape["points"]) => ({
   strike: crack(points, "#fff0a0", 1.8),
 })
 
-/** Its bell alone, when it flings it. */
-export const flungBell: Glass = [...bell, ...cracks(GREAT_CRACK).strike]
+/** Its bell alone, once it has lost it. */
+export const lostBell: Glass = [...bell, ...cracks(GREAT_CRACK).strike]
 
 /** The rope of light that it hauls itself up by. */
 const HAUL_LENGTH = 300
@@ -195,12 +195,18 @@ const eye = (which: 0 | 1) => {
     "windup hang": look("wide"),
     "windup drop": look("wide"),
     "strike drop": look("wide"),
-    "strike fling": look("wide"),
+    "strike clapper": look("wide"),
     strike: look("angry"),
     rest: look("tired"),
     "rest scuttle": look("dazed"),
     "rest drop": look("dazed"),
     "rest crack": look("dazed"),
+    "rest rebound": look("dazed"),
+    "rest toll": look("dazed"),
+    "rest hang": look("dazed"),
+    "rest clapper": look("dazed"),
+    "rest trip": look("dazed"),
+    "rest stars": look("dazed"),
   }
 }
 
@@ -230,6 +236,7 @@ const allLegs = (
   )
 
 const SCALE = 0.57
+const RUNS: readonly string[] = ["scuttle", "rebound", "nip", "nipAgain"]
 /** Its claws fill the boxes that the rules have for them. */
 const CLAW_SIZE = 1.3
 /** Where an arm begins on each side, from the middle of its feet. */
@@ -260,6 +267,72 @@ const reachOut = (foe: Foe, which: 0 | 1) => {
     },
     hand: { turn: 2 * bent * way },
   }
+}
+
+/** Not there, as something has become of it. */
+const GONE = { wide: -1, tall: -1 }
+
+/** It leans back, with both claws out ahead of it. */
+const COCKED = {
+  pose: {
+    all: { turn: -0.02 },
+    body: { y: 4 },
+    bell: { turn: -0.06, x: 4 },
+    farStalk: { turn: 0.3 },
+    nearStalk: { turn: 0.4 },
+    frontPincer: { turn: -0.75 },
+    backPincer: { turn: 0.6 },
+    ...allLegs((_, way) => ({ turn: way * 0.12 })),
+  },
+  steps: 30,
+  ease: creep,
+}
+const RUNNING = {
+  pose: {
+    all: { turn: 0.02 },
+    body: { x: 4 },
+    bell: { turn: 0.04, x: 6 },
+    farStalk: { turn: -0.4 },
+    nearStalk: { turn: -0.3 },
+    frontPincer: { turn: -0.5 },
+  },
+  steps: 5,
+}
+/** It has come to grief, and doesn't know which way is up. */
+const DIZZY = {
+  pose: {
+    body: { y: 12, turn: 0.05 },
+    bell: { y: -30, turn: 0.16, tall: -0.05 },
+    curl: { tall: 0.1 },
+    farStalk: { turn: -0.6 },
+    nearStalk: { turn: 0.8 },
+    frontPincer: { turn: -0.3 },
+    ...allLegs((_, way) => ({ turn: way * -0.35, y: 10 })),
+  },
+  steps: 8,
+  ease: easeOut,
+}
+/** It sits down on its legs like a spring, and then they let go. */
+const CROUCHED = {
+  pose: {
+    body: { y: 22, tall: -0.12, wide: 0.05 },
+    farStalk: { turn: -0.3 },
+    nearStalk: { turn: -0.1 },
+    ...allLegs((_, way) => ({ turn: way * -0.4, y: 14 })),
+  },
+  steps: 22,
+  ease: creep,
+}
+const LEAPING = {
+  pose: {
+    body: { y: -8, tall: 0.05 },
+    farStalk: { turn: 0.5 },
+    nearStalk: { turn: 0.8 },
+    frontPincer: { turn: 0 },
+    backPincer: { turn: 0 },
+    ...allLegs((i, way) => ({ turn: way * (0.35 - i * 0.1), y: -10 })),
+  },
+  steps: 4,
 }
 
 /** The top of its bell is so far over its feet, in the room. */
@@ -456,40 +529,6 @@ export const tollcrab: FoeGlass = {
     },
   },
   poses: {
-    // It hums, with its claws at both sides of the bell, and listens.
-    "windup echo": {
-      pose: {
-        body: { y: 6 },
-        bell: { y: -10, tall: -0.05 },
-        farStalk: { turn: -0.7 },
-        nearStalk: { turn: 0.6 },
-      },
-      steps: 52,
-      ease: creep,
-    },
-    "strike echo": {
-      pose: {
-        body: { y: 10 },
-        bell: { y: 2, wide: 0.05, tall: -0.04 },
-        farStalk: { turn: -0.5 },
-        nearStalk: { turn: 0.5 },
-        frontPincer: { turn: -0.6 },
-        backPincer: { turn: 0.6 },
-      },
-      steps: 4,
-    },
-    // One claw behind an ear that it doesn't have.
-    "rest echo": {
-      pose: {
-        body: { y: 8 },
-        bell: { y: -14, turn: 0.08, tall: -0.06 },
-        farStalk: { turn: 0.1 },
-        nearStalk: { turn: 0.35 },
-        frontPincer: { turn: -0.5 },
-      },
-      steps: 16,
-      ease: easeOut,
-    },
     // It crouches, looks up, and takes hold of its rope.
     "windup hang": {
       pose: {
@@ -553,72 +592,89 @@ export const tollcrab: FoeGlass = {
       steps: 7,
       ease: easeOut,
     },
-    // It takes its own house by the brim, and leans back with it.
-    "windup fling": {
+    // It leans back with the clapper in its claw.
+    "windup clapper": {
       pose: {
         body: { y: 6, turn: -0.06 },
-        bell: { y: -26, turn: -0.16, x: -4, tall: -0.12 },
+        bell: { y: -14, turn: -0.1, tall: -0.06 },
+        clapper: GONE,
         farStalk: { turn: 0.4 },
         nearStalk: { turn: 0.6 },
+        frontPincer: { turn: -0.3 },
       },
-      steps: 50,
+      steps: 40,
       ease: creep,
     },
-    // Now it sits there with nothing on, and is ashamed of it.
-    "strike fling": {
+    // It looks after it, with an open claw to catch it.
+    "strike clapper": {
       pose: {
-        body: { y: 8 },
-        bell: { wide: -1, tall: -1 },
-        curl: { tall: 0.08 },
-        farStalk: { turn: 0.2 },
-        nearStalk: { turn: 0.45 },
+        body: { y: 6 },
+        bell: { y: -4, turn: 0.05 },
+        clapper: GONE,
+        farStalk: { turn: 0.1 },
+        nearStalk: { turn: 0.3 },
+        frontPincer: { turn: -0.2 },
       },
-      steps: 3,
+      steps: 5,
     },
-    "rest fling": {
+    "rest clapper": DIZZY,
+    "rest toll": DIZZY,
+    "rest hang": DIZZY,
+    "rest rebound": DIZZY,
+    // Over it goes, with its legs in the air, and its soft pink back for all to see.
+    "rest trip": {
       pose: {
-        body: { y: 10 },
-        bell: { y: -8, turn: 0.13, tall: -0.05 },
+        body: { y: 4, turn: -0.1, tall: -0.1 },
+        bell: { y: -2, turn: -0.2, x: -20 },
+        curl: { tall: 0.15 },
+        farStalk: { turn: -0.7 },
+        nearStalk: { turn: 0.9 },
+        frontPincer: { turn: -0.8 },
+        backPincer: { turn: 0.2 },
+        ...allLegs((i, way) => ({ turn: way * (-2.3 - i * 0.15), y: 4 })),
+      },
+      steps: 6,
+      ease: easeOut,
+    },
+    "rest stars": {
+      pose: {
+        body: { y: 16, tall: -0.14, wide: 0.06 },
+        farStalk: { turn: -0.8 },
+        nearStalk: { turn: 0.9 },
+        frontPincer: { turn: -0.8 },
+        backPincer: { turn: 0.8 },
+        ...allLegs((_, way) => ({ turn: way * -0.5, y: 14 })),
+      },
+      steps: 4,
+    },
+    "windup nip": COCKED,
+    "windup nipAgain": COCKED,
+    "strike nip": RUNNING,
+    "strike nipAgain": RUNNING,
+    "windup pounce": CROUCHED,
+    "windup pounceAgain": CROUCHED,
+    "strike pounce": LEAPING,
+    "strike pounceAgain": LEAPING,
+    // It hangs from the rope of its own house, and hauls.
+    "windup pull": {
+      pose: {
+        body: { y: 10, turn: -0.12 },
+        farStalk: { turn: -0.2 },
+        nearStalk: { turn: 0.1 },
+        ...allLegs((_, way) => ({ turn: way * 0.2 })),
+      },
+      steps: 38,
+      ease: creep,
+    },
+    "strike pull": {
+      pose: {
+        body: { y: -4, turn: 0.1 },
         farStalk: { turn: 0.3 },
         nearStalk: { turn: 0.5 },
-        ...allLegs((_, way) => ({ turn: way * -0.1, y: 4 })),
-      },
-      steps: 9,
-      ease: easeOut,
-    },
-    // It has had enough of being bounced on: it ducks, and hums.
-    "windup shrug": {
-      pose: {
-        body: { y: 18, tall: -0.08 },
-        bell: { y: 12, tall: -0.14, wide: 0.05 },
-        farStalk: { turn: -0.5 },
-        nearStalk: { turn: 0.5 },
-        ...allLegs((_, way) => ({ turn: way * -0.35, y: 12 })),
-      },
-      steps: 34,
-      ease: creep,
-    },
-    "strike shrug": {
-      pose: {
-        body: { y: 0 },
-        bell: { y: -14, tall: 0, wide: -0.04 },
-        farStalk: { turn: -0.8 },
-        nearStalk: { turn: 0.8 },
-        frontPincer: { turn: -0.7 },
-        backPincer: { turn: 0.7 },
+        frontPincer: { turn: -0.8 },
+        backPincer: { turn: 0.8 },
       },
       steps: 3,
-    },
-    "rest shrug": {
-      pose: {
-        body: { y: 10 },
-        bell: { y: -10, turn: -0.08, tall: -0.05 },
-        farStalk: { turn: 0.4 },
-        nearStalk: { turn: 0.6 },
-        ...allLegs((_, way) => ({ turn: way * -0.2, y: 6 })),
-      },
-      steps: 14,
-      ease: easeOut,
     },
     // Its house has cracked: it holds it together with both claws.
     "rest crack": {
@@ -644,7 +700,7 @@ export const tollcrab: FoeGlass = {
       pose: {
         body: { y: 16 },
         curl: { tall: 0.1 },
-        bell: { y: -40, turn: -0.04, tall: -0.07 },
+        bell: { y: -58, turn: -0.04, tall: -0.07 },
         clapper: { y: 6 },
         farStalk: { turn: -0.35 },
         nearStalk: { turn: -0.2 },
@@ -652,8 +708,8 @@ export const tollcrab: FoeGlass = {
         backPincer: { turn: 0.4 },
         ...allLegs(() => ({ y: 0 })),
       },
-      steps: 50,
-      ease: creep,
+      steps: 24,
+      ease: easeOut,
     },
     "strike toll": {
       pose: {
@@ -665,43 +721,10 @@ export const tollcrab: FoeGlass = {
       },
       steps: 2,
     },
-    "rest toll": {
-      pose: {
-        body: { y: 10 },
-        bell: { y: 6, turn: 0.05 },
-        farStalk: { turn: 0.5 },
-        nearStalk: { turn: 0.65 },
-        ...allLegs((_, way) => ({ turn: way * -0.2, y: 6 })),
-      },
-      steps: 16,
-      ease: easeOut,
-    },
-    // It leans back, with both claws out ahead of it.
-    "windup scuttle": {
-      pose: {
-        all: { turn: -0.02 },
-        body: { y: 4 },
-        bell: { turn: -0.06, x: 4 },
-        farStalk: { turn: 0.3 },
-        nearStalk: { turn: 0.4 },
-        frontPincer: { turn: -0.75 },
-        backPincer: { turn: 0.6 },
-        ...allLegs((_, way) => ({ turn: way * 0.12 })),
-      },
-      steps: 42,
-      ease: creep,
-    },
-    "strike scuttle": {
-      pose: {
-        all: { turn: 0.02 },
-        body: { x: 4 },
-        bell: { turn: 0.04, x: 6 },
-        farStalk: { turn: -0.4 },
-        nearStalk: { turn: -0.3 },
-        frontPincer: { turn: -0.5 },
-      },
-      steps: 5,
-    },
+    "windup scuttle": COCKED,
+    "windup rebound": COCKED,
+    "strike scuttle": RUNNING,
+    "strike rebound": RUNNING,
     // It ran into a wall, and its house came down over its ears.
     "rest scuttle": {
       pose: {
@@ -737,19 +760,6 @@ export const tollcrab: FoeGlass = {
       },
       steps: 3,
     },
-    "rest peal": {
-      pose: {
-        body: { y: 8 },
-        bell: { turn: -0.04, y: 4 },
-        farStalk: { turn: 0.35 },
-        nearStalk: { turn: 0.5 },
-        frontPincer: { turn: -0.2 },
-        backPincer: { turn: 0.2 },
-        ...allLegs((_, way) => ({ turn: way * -0.1, y: 4 })),
-      },
-      steps: 16,
-      ease: easeOut,
-    },
   },
   stirs({ foe, time, walked }) {
     const { mood, attack, moodSteps, cracks: opened } = foe
@@ -758,7 +768,7 @@ export const tollcrab: FoeGlass = {
     const pace = walked / (mood === "strike" ? 26 : 13)
     const breath = Math.sin(time * 0.06)
     const isCalm = mood === "idle"
-    const isRunning = mood === "strike" && attack === "scuttle"
+    const isRunning = mood === "strike" && RUNS.includes(attack)
     /** Its claws go click, click, and then nothing for a while. */
     const click = (at: number) => {
       const when = (time + at) % 96
@@ -767,7 +777,7 @@ export const tollcrab: FoeGlass = {
         : 0
     }
     const snap =
-      isRunning || (mood === "windup" && attack === "scuttle")
+      isRunning || (mood === "windup" && RUNS.includes(attack))
         ? Math.abs(Math.sin(moodSteps * 0.4)) * 0.5
         : 0
     /** The bell still rings for a while after a blow on it. */
@@ -783,10 +793,6 @@ export const tollcrab: FoeGlass = {
       mood === "windup" && attack === "hang" ? Math.min(1, moodSteps / 26) : 1
     const toCeiling = Math.max(0, foe.y - BELL_TOP - CELL) / SCALE / HAUL_LENGTH
     const isHauling = isUp && mood !== "rest" && mood !== "idle"
-    const hum =
-      (attack === "echo" || attack === "shrug") && mood === "windup"
-        ? Math.sin(moodSteps * 1.1) * 0.035 * Math.min(1, moodSteps / 20)
-        : 0
     /** A crack is not to be seen before it is there. */
     const crackedBy = (count: number) => (opened >= count ? 0 : -1)
     const dangle = isHauling && mood === "strike" ? Math.sin(time * 0.16) : 0
@@ -800,11 +806,13 @@ export const tollcrab: FoeGlass = {
         tall: isHauling ? toCeiling * thrown - 1 : -1,
       },
       bell: {
-        turn: ringing + strain + hum + dangle * 0.03 + Math.sin(pace) * 0.02,
+        // Its last crack leaves it with nothing on.
+        ...(opened > 1 ? GONE : {}),
+        turn: ringing + strain + dangle * 0.03 + Math.sin(pace) * 0.02,
       },
       curl: { tall: breath * 0.02 },
       leftCrack: { wide: crackedBy(1), tall: crackedBy(1) },
-      rightCrack: { wide: crackedBy(2), tall: crackedBy(2) },
+      rightCrack: { wide: crackedBy(1), tall: crackedBy(1) },
       farStalk: { turn: Math.sin(time * 0.045) * 0.1 + reel },
       nearStalk: { turn: Math.sin(time * 0.051 + 1) * 0.1 - reel },
       frontArm: front.arm,

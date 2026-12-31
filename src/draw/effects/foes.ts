@@ -1,3 +1,4 @@
+import type { Bonk } from "@/src/sim/foes/tollcrabMind"
 import { mustBeSeen } from "../sparks/place"
 import {
   DOWN,
@@ -14,6 +15,16 @@ import type { Shows } from "./show"
 
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
+
+/** What is said when the Tollcrab comes to grief by its own doing. */
+const SAYS: Readonly<Record<Bonk, string>> = {
+  bell: "clonk!",
+  clapper: "BONG!",
+  house: "home again!",
+  robbed: "hey!",
+  shard: "whoops!",
+  wall: "stuck!",
+}
 
 /** What foes do, and what becomes of what they throw. */
 export const foes = {
@@ -197,6 +208,23 @@ export const foes = {
     })
     say("bonk!", { x, y: y - 90 }, { color: "#ffe08a", size: 0.9 })
     shakeBy(24)
+  },
+  bonk(event, { burst, ring, glow, say, shakeBy }, run) {
+    const { x, y, what } = event
+    ring(event, 240, GOLD)
+    glow(event, 240, GOLD[0])
+    burst(event, {
+      count: 18,
+      colors: [...GOLD, WHITE],
+      vy: -8,
+      speed: 14,
+      size: 34,
+      inFront: 6,
+    })
+    const words = SAYS[what]
+    const at = { x, y: y - 130 }
+    say(words, at, { color: "#ffe08a", size: 1, busy: mustBeSeen(run) })
+    shakeBy(what === "robbed" ? 6 : 24)
   },
   chime(event, { ring }) {
     ring(event, 90, GOLD)

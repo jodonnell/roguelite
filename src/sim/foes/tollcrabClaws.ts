@@ -29,8 +29,6 @@ const both = (ahead: number, up: number): Pose => [
 ]
 
 const CALM = both(150, 50)
-/** Behind its bell, where nothing gets at them. */
-const TUCKED = both(50, 60)
 const ON_ROPE = both(45, 225)
 const SPREAD = both(185, HEIGHT / 2)
 const STRETCHED: Pose = [
@@ -38,41 +36,61 @@ const STRETCHED: Pose = [
   { ahead: -140, up: 45 },
 ]
 
+const RUNNING: Moves = {
+  windup: [
+    { ahead: 165, up: 90 },
+    { ahead: -140, up: 45 },
+  ],
+  strike: STRETCHED,
+  rest: STRETCHED,
+}
+
+const LEAPING: Moves = {
+  windup: SPREAD,
+  strike: both(130, 195),
+  rest: SPREAD,
+}
+
 const MOVES: Readonly<Record<string, Moves>> = {
   /** They heave the bell up, and beat the floor along with it. */
-  toll: { windup: both(130, 175), strike: SPREAD, rest: SPREAD },
+  toll: { windup: both(130, 205), strike: SPREAD, rest: SPREAD, hurtsFor: 5 },
   /** One stays stuck in the wall. */
-  scuttle: {
-    windup: [
-      { ahead: 165, up: 90 },
-      { ahead: -140, up: 45 },
-    ],
-    strike: STRETCHED,
-    rest: STRETCHED,
-  },
+  scuttle: RUNNING,
+  rebound: { ...RUNNING, from: STRETCHED, rest: SPREAD },
   /** They toss the chips up, and sink down. */
-  peal: { windup: both(150, 60), strike: both(110, 230), rest: SPREAD },
-  /** They are held to where its ears would be, and hurt nobody. */
-  echo: {
-    windup: both(130, 130),
-    strike: both(130, 130),
-    rest: both(130, 130),
+  peal: {
+    windup: both(150, 60),
+    strike: both(110, 230),
+    rest: SPREAD,
     hurtsFor: 0,
   },
-  hang: { windup: ON_ROPE, strike: ON_ROPE, rest: ON_ROPE, hurtsFor: 0 },
-  /** It lands with them flat on the floor. */
-  drop: { from: ON_ROPE, windup: SPREAD, strike: SPREAD, rest: SPREAD },
-  /** One throws the bell, and stays stretched out after it. */
-  fling: {
+  /** One swings the clapper, and waits to catch it. */
+  clapper: {
     windup: [
       { ahead: -60, up: 200 },
       { ahead: -150, up: 50 },
     ],
     strike: STRETCHED,
-    rest: STRETCHED,
-    hurtsFor: 16,
+    rest: SPREAD,
+    hurtsFor: 0,
   },
-  shrug: { windup: TUCKED, strike: TUCKED, rest: TUCKED, hurtsFor: 0 },
+  hang: { windup: ON_ROPE, strike: ON_ROPE, rest: SPREAD, hurtsFor: 0 },
+  /** It lands with them flat on the floor. */
+  drop: { from: ON_ROPE, windup: SPREAD, strike: SPREAD, rest: SPREAD },
+  nip: RUNNING,
+  nipAgain: RUNNING,
+  pounce: LEAPING,
+  pounceAgain: LEAPING,
+  /** It hauls at a rope. */
+  pull: {
+    windup: both(60, 215),
+    strike: both(140, 70),
+    rest: both(140, 70),
+    hurtsFor: 0,
+  },
+  /** On its back, or seeing stars. */
+  trip: { windup: CALM, strike: STRETCHED, rest: both(150, 120) },
+  stars: { windup: CALM, strike: CALM, rest: both(130, 130) },
 }
 
 const between = (a: Place, b: Place, part: number): Place => ({

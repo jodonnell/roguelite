@@ -6,6 +6,7 @@ import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
+import type { Mind } from "./tollcrabMind"
 
 /**
  * Every attack goes through these in turn, so that it can always be seen coming:
@@ -66,6 +67,8 @@ export type Foe = Body & {
   turns: number
   /** The last one that it did by itself. */
   solo: string
+  /** What a Tollcrab keeps in mind of what it does. */
+  mind?: Mind
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -111,6 +114,8 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
+  /** What part of a blow gets through to it now, if not all of it. */
+  yields?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

@@ -1,6 +1,7 @@
 import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
@@ -73,6 +74,8 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** The Tollcrab has come to grief by its own doing, and lies there open. */
+    | { type: "bonk"; what: Bonk }
     /** What a found spell does, and how far around that place. */
     | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */

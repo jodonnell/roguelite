@@ -1,3 +1,4 @@
+import { createPiece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
@@ -11,6 +12,7 @@ import {
 } from "./foe"
 import { ATTACKS, thud } from "./tollcrabAttacks"
 import { clawsOf } from "./tollcrabClaws"
+import { bonk, mindOf } from "./tollcrabMind"
 
 /** How it is after each crack. */
 type Phase = Readonly<{
@@ -18,32 +20,50 @@ type Phase = Readonly<{
   from: number
   /** Its times are this much of what they are at first. */
   pace: number
+  /** Each is shown alone and in this order, before it does as it likes. */
   attacks: readonly string[]
+  /** For so long it moves about before the next. */
+  idle: number
+  /** For so much longer it does nothing before it begins with that. */
+  breath: number
   /** How it moves between two attacks. */
   move: (foe: Foe, run: Run) => void
 }>
 
-const HEALTH = 1500
-const IDLE_STEPS = 34
+const HEALTH = 1700
 /** After it has come down it stays still for so long. */
 const ENTRANCE_STEPS = 64
-/** It bears so many bounces in a row, then it rings the hero off. */
-const BEARS_BOUNCES = 3
-/** For so long it does nothing after a crack. */
-const CRACK_STEPS = 60
+/** So long it lies there after what is no attack of its own. */
+const LIES: Readonly<Record<string, number>> = { trip: 58, stars: 46 }
+/** After a crack it does nothing for so long, and for the breath of its phase. */
+const CRACK_STEPS = 35
+/** In one go it loses no more than this part of its health, and shuts. */
+const MOST_AT_ONCE = 0.1
+/** What part of a blow gets at it as it takes aim. */
+const PEEPS_OUT = 0.5
+/** The last crack leaves it with nothing to hide in. */
+const BARE = 2
 
 const CREEP_SPEED = 2.4
-const SIDLE_SPEED = 5
-const NEAREST = 5.5 * CELL
+const SIDLE_SPEED = 4
+const NEAREST = 5 * CELL
 const FARTHEST = 8 * CELL
-const HOP_SPEED = 7
-const HOP_UP = 10
+
+/** It sidles off to where no weapon gets. */
+const sidle = (foe: Foe, run: Run) => {
+  turnToHero(foe, run)
+  const distance = Math.abs(wayToHero(foe, run).x)
+  const way = distance < NEAREST ? -1 : distance > FARTHEST ? 1 : 0
+  foe.vx = way * foe.facing * SIDLE_SPEED
+}
 
 const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    attacks: ["toll", "scuttle", "peal"],
+    attacks: ["clapper", "scuttle", "toll", "peal"],
+    idle: 18,
+    breath: 0,
     /** It creeps nearer. */
     move(foe, run) {
       turnToHero(foe, run)
@@ -52,38 +72,51 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.68,
-    pace: 0.86,
-    attacks: ["toll", "scuttle", "peal", "echo", "hang"],
-    /** It sidles off to where no weapon gets. */
-    move(foe, run) {
-      turnToHero(foe, run)
-      const distance = Math.abs(wayToHero(foe, run).x)
-      const way = distance < NEAREST ? -1 : distance > FARTHEST ? 1 : 0
-      foe.vx = way * foe.facing * SIDLE_SPEED
-    },
+    pace: 0.74,
+    attacks: ["hang", "toll", "clapper", "scuttle", "peal"],
+    idle: 8,
+    breath: 35,
+    move: sidle,
   },
   {
     from: 0.34,
-    pace: 0.72,
-    attacks: ["scuttle", "echo", "hang", "fling"],
-    /** It hops at the hero, bell and all. */
-    move(foe, run) {
-      if (!foe.isGrounded) return
-      turnToHero(foe, run)
-      foe.vx = foe.facing * HOP_SPEED
-      foe.vy = -HOP_UP
-    },
+    pace: 0.62,
+    attacks: ["nip", "pull", "pounce"],
+    idle: 4,
+    breath: 45,
+    move: sidle,
   },
 ]
 
+/** What it does after a peal: all of it can end on a shard. */
+const TREADS = ["scuttle", "hang"]
+
 const paceOf = ({ cracks }: Foe) => PHASES[cracks].pace
+
+/** Its bell flies up on its rope, and stays there. */
+const loseHouse = (foe: Foe, run: Run) => {
+  const room = run.rooms[run.at]
+  const others = [...room.foes, ...room.props, ...room.pieces]
+  const id = Math.max(...others.map((one) => one.id)) + 1
+  const middle = (room.grid[0].length * CELL) / 2
+  const house = createPiece("ownHouse", id, middle, foe.homeY)
+  const { x, y } = foe
+  Object.assign(house, { x, y, wasX: x, wasY: y, state: "rises" })
+  // A new list, as whoever draws them looks for that.
+  room.pieces = [...room.pieces, house]
+}
 
 /** It cracks further, and is dazed by it, whatever it was about to do. */
 const crack = (foe: Foe, run: Run) => {
   foe.cracks += 1
   foe.attack = "crack"
+  foe.turns = 0
+  mindOf(foe).opened = foe.health
   setMood(foe, "rest")
+  // Everybody gets to breathe.
+  run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
+  if (foe.cracks === BARE) loseHouse(foe, run)
 }
 
 /** Comes down from the ceiling, and lets itself be looked at. */
@@ -96,14 +129,28 @@ const enter = (foe: Foe, run: Run) => {
   } else if (foe.moodSteps === 1) thud(foe, run)
 }
 
-const begin = (foe: Foe, attack: string) => {
-  foe.attack = attack
-  setMood(foe, "windup")
+/** What it does next: at first one after the other, then what it likes. */
+const choose = (foe: Foe, run: Run): string => {
+  const { attacks } = PHASES[foe.cracks]
+  const { attack: last, turns } = foe
+  if (turns < attacks.length) return attacks[turns]
+  const isLast = (name: string) =>
+    name === last ||
+    `${name}Again` === last ||
+    (name === "hang" && last === "drop") ||
+    (name === "scuttle" && (last === "rebound" || last === "trip"))
+  const after = last === "peal" ? TREADS : attacks
+  return pick(
+    run,
+    attacks.filter((name) => after.includes(name) && !isLast(name)),
+  )
 }
 
 /**
- * The boss: an old crab that lives in a cracked bell. It cracks twice more as it is
- * beaten, and moves otherwise and knows more each time.
+ * The boss: an old crab that lives in a cracked bell. Nothing gets at it in there, so
+ * it has to be made to come to grief by its own doing: each attack has an answer that
+ * leaves it lying open, and it looks out a little in each wind-up. It cracks twice as it is beaten. After the first, what goes out
+ * comes back. After the second it is out of its house, and that hangs in the room.
  */
 export const tollcrab: FoeKind = {
   name: "Tollcrab",
@@ -118,57 +165,73 @@ export const tollcrab: FoeKind = {
   fallsIn: 11 * CELL,
   pace: paceOf,
   parts: clawsOf,
-  guards({ mood, attack, y, height }, { hero }) {
-    // While it moves, or cracks, it has its bell pulled down over all of it.
-    if (mood === "idle" || attack === "crack") return true
-    if (attack === "scuttle") return mood === "strike"
-    return attack === "shrug" && hero.y <= y - height / 2
+  isHarmless: ({ mood, attack }) =>
+    mood !== "strike" || !!ATTACKS[attack]?.isHarmless,
+  guards({ mood, attack, cracks }) {
+    if (attack === "crack") return true
+    // It has to look out to take aim, so whoever dares can hit it then.
+    if (cracks === BARE || mood === "rest" || mood === "windup") return false
+    return mood !== "strike" || attack !== "hang"
   },
+  /** As it peeps out in a wind-up, its bell takes half. One that is lifted takes none. */
+  yields: ({ mood, attack, cracks }) =>
+    cracks < BARE && mood === "windup" && !ATTACKS[attack]?.bears
+      ? PEEPS_OUT
+      : 1,
   act(foe, run) {
+    const mind = mindOf(foe)
+    if (foe.health < mind.health) mind.blows += 1
+    mind.health = foe.health
+    if (foe.moodSteps === 1) {
+      if (foe.mood === "rest") mind.opened = foe.health
+      // It goes on with the same up there.
+      else if (foe.mood === "windup" && foe.attack !== "drop") mind.blows = 0
+    }
     const next = PHASES.at(foe.cracks + 1)
     if (next && foe.health <= next.from * HEALTH) crack(foe, run)
-    const isUp = foe.attack === "drop" && foe.mood === "windup"
-    const isDazed =
-      foe.mood !== "idle" && (foe.attack === "shrug" || foe.attack === "crack")
-    const isBusy = foe.mood === "strike" || isUp || isDazed
-    if (foe.bounces >= BEARS_BOUNCES && !isBusy) begin(foe, "shrug")
     const phase = PHASES[foe.cracks]
     const attack = ATTACKS[foe.attack]
+    const isLifted =
+      foe.mood === "windup" || (foe.mood === "strike" && foe.attack === "hang")
+    if (isLifted && attack?.bears && mind.blows >= attack.bears + foe.cracks) {
+      bonk(run, foe, "bell")
+    }
     switch (foe.mood) {
-      case "idle":
+      case "idle": {
         // It has not attacked yet.
         if (!foe.attack) {
           enter(foe, run)
           if (foe.moodSteps < ENTRANCE_STEPS) break
         } else phase.move(foe, run)
-        if (foe.moodSteps < IDLE_STEPS * phase.pace || !foe.isGrounded) break
-        begin(
-          foe,
-          pick(
-            run,
-            phase.attacks.filter(
-              (name) =>
-                name !== foe.attack && ATTACKS[name].next !== foe.attack,
-            ),
-          ),
-        )
+        // It runs after its chips while they still fly, once it has cracked.
+        const idle = foe.attack === "peal" && foe.cracks > 0 ? 1 : phase.idle
+        if (foe.moodSteps < idle || !foe.isGrounded) break
+        foe.attack = choose(foe, run)
+        foe.turns += 1
+        setMood(foe, "windup")
         break
+      }
       case "windup":
         foe.vx = 0
         if (attack.hangs) foe.vy = -FOE_GRAVITY
+        attack.windup?.(foe, run)
         if (foe.moodSteps >= attack.windupSteps * phase.pace) {
           setMood(foe, "strike")
         }
         break
       case "strike":
-        if (!attack.strike(foe, run)) break
-        if (attack.next) begin(foe, attack.next)
-        else setMood(foe, "rest")
+        if (attack.strike(foe, run)) {
+          foe.vx = 0
+          setMood(foe, "idle")
+        }
         break
       case "rest": {
         foe.vx = 0
-        const steps = attack ? attack.restSteps * phase.pace : CRACK_STEPS
-        if (foe.moodSteps >= steps) setMood(foe, "idle")
+        const steps =
+          attack?.restSteps ?? LIES[foe.attack] ?? CRACK_STEPS + phase.breath
+        const lost = mind.opened - foe.health
+        const isEnough = foe.cracks < BARE && lost > MOST_AT_ONCE * HEALTH
+        if (foe.moodSteps >= steps || isEnough) setMood(foe, "idle")
         break
       }
     }

@@ -268,7 +268,7 @@ describe("what is heard of a run", () => {
 
     it("is hushed when another attack comes in between", () => {
       const { run, foe } = withMood("tollcrab", "windup")
-      foe.attack = "shrug"
+      foe.attack = "toll"
       const cues = typesOf(listen(game))
       expect(cues).toContain("foeWindup")
       expect(cues.indexOf("hush")).toBe(0)

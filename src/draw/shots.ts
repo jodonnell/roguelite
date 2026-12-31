@@ -4,7 +4,7 @@ import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { disc, NO_LEAD } from "./foes/pieces"
-import { flungBell } from "./foes/tollcrab"
+import { lostBell } from "./foes/tollcrab"
 import { strips } from "./glass/cuts"
 import { preloadHalos } from "./glass/halo"
 import { ellipse, limb } from "./glass/shapes"
@@ -58,6 +58,34 @@ const chip: Glass = [
     isSharp: true,
     light: 1.3,
     cut: strips(0.6, 22),
+  },
+]
+
+/** One that has stuck in the floor, point up. Its foot is in the middle. */
+const shard: Glass = [
+  {
+    points: [-34, 4, -26, -26, -12, -14, 2, -58, 14, -22, 28, -36, 36, 4],
+    colors: ["#ffcf4a", "#e39a35", "#2fb0a0"],
+    isSharp: true,
+    light: 1.25,
+    cut: strips(0.5, 18),
+  },
+]
+
+/** The clapper of the Tollcrab's bell, with a bit of its chain. */
+const clapper: Glass = [
+  ...[0, 1, 2].map((i) => ({
+    points: ellipse(-46 - i * 15, 0, 10, 6),
+    colors: ["#ffcf4a"],
+    light: 1,
+    outer: 4,
+  })),
+  {
+    points: ellipse(0, 0, 38, 36),
+    colors: ["#ff6a5a", "#ff8a6a", "#f05a3c"],
+    light: 1.3,
+    cut: strips(0.4, 26),
+    outer: 6,
   },
 ]
 
@@ -387,7 +415,7 @@ const honk: Glass = [
 const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...championShots,
   bell(glow) {
-    const inner = withHalo(flungBell, glow)
+    const inner = withHalo(lostBell, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -446,6 +474,34 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       view,
       draw(shot, age) {
         view.rotation = age * 0.16 * Math.sign(shot.vx || 1)
+        view.scale.set(SCALE)
+      },
+    }
+  },
+  shard(glow) {
+    const inner = withHalo(shard, glow)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        inner.y = shot.height / 2
+        const left = (shot.lasts ?? 1e3) - age
+        // It springs up as it lands, and rattles before it falls apart.
+        const up = Math.min(1, 0.3 + age / 6)
+        inner.scale.set(SCALE, SCALE * up)
+        inner.rotation = left < DYING_STEPS ? Math.sin(age * 1.2) * 0.08 : 0
+        view.alpha = Math.max(0.3, Math.min(1, left / DYING_STEPS))
+      },
+    }
+  },
+  clapper(glow) {
+    const view = withHalo(clapper, glow)
+    return {
+      view,
+      draw(shot, age) {
+        // Its chain trails behind it.
+        turnAhead(view, shot)
+        view.y += Math.sin(age * 0.4) * 2
         view.scale.set(SCALE)
       },
     }
@@ -668,11 +724,13 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
   const glowing = [
-    flungBell,
+    lostBell,
     knell,
     blot,
     charm,
     chip,
+    clapper,
+    shard,
     wave,
     flame,
     kindFlame,

@@ -1,3 +1,4 @@
+import type { Bonk } from "@/src/sim/foes/tollcrabMind"
 import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
@@ -9,12 +10,20 @@ const creak = (synth: Synth, after: number, from: number, to: number) => {
   tone(synth, { type: "sawtooth", ...strain, ...shape })
 }
 
+/** Its claws tap the floor, higher each time. */
+const taps = (synth: Synth, at: readonly number[]) =>
+  at.forEach((after, i) => {
+    const from = 560 + i * 110
+    const shape = { after, length: 0.05, loud: 0.26, cutoff: 2600 }
+    tone(synth, { type: "square", from, to: from / 2, ...shape })
+  })
+
 /** Each of its attacks has a warning of its own, to be known by ear. */
 const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   /** It heaves its bell up: a groan that rises, and the creak of a yoke. */
   toll(synth) {
     const wobble = { rate: 7, depth: 7 }
-    const shape = { attack: 0.6, length: 0.2, loud: 0.28, cutoff: 700 }
+    const shape = { attack: 0.7, length: 0.22, loud: 0.28, cutoff: 700 }
     tone(synth, { type: "sawtooth", from: 55, to: 165, wobble, ...shape })
     for (let i = 0; i < 4; i += 1) {
       const after = i * 0.18
@@ -29,27 +38,15 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       const from = 520 + i * 55
       const shape = { after, length: 0.04, loud: 0.2 + i * 0.015, cutoff: 2400 }
       tone(synth, { type: "square", from, to: from / 2, ...shape })
-      after += 0.1 - i * 0.007
+      after += 0.084 - i * 0.0055
     }
   },
   /** Chips rattle in the crack: small bells, going up. */
   peal(synth) {
     ;[587, 698, 784, 880, 1047, 1175].forEach((pitch, i) => {
-      const after = i * 0.11
+      const after = i * 0.075
       bell(synth, { pitch, after, length: 0.3, loud: 0.2, bent: 0.02 })
     })
-  },
-  /** It hums with its mouth shut: smooth and level, with nothing struck in it. */
-  echo(synth) {
-    const hum = { attack: 0.6, hold: 0.08, length: 0.18 }
-    for (const [from, loud] of [
-      [146.8, 0.2],
-      [149.6, 0.2],
-      [293.7, 0.12],
-      [440, 0.07],
-    ]) {
-      tone(synth, { from, loud, ...hum })
-    }
   },
   /** Hand over hand up its rope: three heaves, with its bell knocking along. */
   hang(synth) {
@@ -67,43 +64,72 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     tone(synth, { type: "sawtooth", wobble, ...strain, ...thread })
     noise(synth, { from: 1300, to: 900, q: 11, loud: 0.4, ...thread })
   },
-  /** It whirls its bell round and round over its head. */
-  fling(synth) {
-    ;[0, 0.25, 0.46, 0.63].forEach((after, i) => {
-      const round = { after, attack: 0.09 - i * 0.015, length: 0.09 }
+  /** It whirls its clapper round and round over its head. */
+  clapper(synth) {
+    ;[0, 0.2, 0.36, 0.5].forEach((after, i) => {
+      const round = { after, attack: 0.08 - i * 0.012, length: 0.08 }
       const from = 420 + i * 130
       noise(synth, { from, to: from * 1.9, q: 2, loud: 0.3, ...round })
       tone(synth, { from: from / 2, to: from * 0.8, loud: 0.16, ...round })
     })
   },
-  /** Its bell shivers under the hero's feet: one note, ever louder and denser. */
-  shrug(synth) {
-    let after = 0
-    for (let i = 0; i < 10; i += 1) {
-      const loud = 0.06 + i * 0.022
-      bar(synth, { pitch: 392, after, length: 0.07, loud })
-      after += 0.078 - i * 0.005
-    }
+  /** It scrapes round on its heels, and taps twice. */
+  rebound(synth) {
+    const scrape = { attack: 0.08, length: 0.18, loud: 0.34, q: 2 }
+    noise(synth, { from: 900, to: 380, ...scrape })
+    taps(synth, [0.24, 0.35])
   },
+  /** Out of its house there is no more bell to it: only claws. */
+  nip(synth) {
+    taps(synth, [0, 0.16, 0.29, 0.39, 0.46])
+  },
+  nipAgain(synth) {
+    taps(synth, [0, 0.12, 0.22, 0.31])
+  },
+  /** A spring is pressed down, and creaks. */
+  pounce(synth) {
+    creak(synth, 0, 520, 380)
+    creak(synth, 0.16, 440, 320)
+    const press = { attack: 0.4, length: 0.17, loud: 0.24, cutoff: 900 }
+    tone(synth, { type: "triangle", from: 260, to: 90, ...press })
+  },
+  pounceAgain(synth) {
+    creak(synth, 0, 480, 340)
+    const press = { attack: 0.24, length: 0.14, loud: 0.24, cutoff: 900 }
+    tone(synth, { type: "triangle", from: 260, to: 100, ...press })
+  },
+  /** It hauls at the rope of its house, which hums as it is drawn aside. */
+  pull(synth) {
+    ;[0, 0.26, 0.52].forEach((after, i) => {
+      creak(synth, after, 420 + i * 120, 620 + i * 160)
+    })
+    const hum = { attack: 0.7, length: 0.2, loud: 0.2 }
+    tone(synth, { from: 147, to: 196, ...hum })
+  },
+}
+
+const run = (synth: Synth) => {
+  const shape = { attack: 0.08, hold: 0.35, length: 0.4, loud: 0.4 }
+  noise(synth, { filter: "lowpass", from: 260, to: 520, ...shape })
+}
+const snap = (synth: Synth) => {
+  const jaw = { length: 0.05, loud: 0.34, cutoff: 2800 }
+  tone(synth, { type: "square", from: 900, to: 360, ...jaw })
+  noise(synth, { from: 700, to: 1900, attack: 0.03, length: 0.25, loud: 0.26 })
+}
+const leap = (synth: Synth) => {
+  const up = { attack: 0.04, length: 0.32, loud: 0.26 }
+  tone(synth, { type: "triangle", from: 130, to: 420, ...up })
+  noise(synth, { from: 400, to: 1200, ...up })
 }
 
 const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
   toll: (synth) =>
     bell(synth, { pitch: 147, length: 2.6, loud: 0.62, bent: 0.018 }),
-  scuttle(synth) {
-    const shape = { attack: 0.08, hold: 0.35, length: 0.4, loud: 0.4 }
-    noise(synth, { filter: "lowpass", from: 260, to: 520, ...shape })
-  },
+  scuttle: run,
   peal(synth) {
     bell(synth, { pitch: 392, length: 1.2, loud: 0.4, bent: 0.03 })
     noise(synth, { from: 700, to: 2600, length: 0.3, loud: 0.3 })
-  },
-  /** The walls send its toll back, first the near one and then the far one. */
-  echo(synth) {
-    bell(synth, { pitch: 147, length: 1.5, loud: 0.3, bent: 0.018 })
-    bell(synth, { pitch: 147, after: 0.16, length: 1.6, loud: 0.2, bent: 0.03 })
-    const wall = { attack: 0.12, length: 0.35, loud: 0.26 }
-    noise(synth, { from: 260, to: 520, ...wall })
   },
   /** Up it goes, and then its rope complains at each end of its swing. */
   hang(synth) {
@@ -119,18 +145,23 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
     const fall = { after: 0.03, attack: 0.05, hold: 0.15, length: 0.2 }
     tone(synth, { from: 620, to: 130, loud: 0.22, ...fall })
   },
-  /** The bell grinds along the floor, turns round, and comes back. */
-  fling(synth) {
-    bell(synth, { pitch: 196, length: 0.7, loud: 0.36, bent: 0.04 })
-    const out = { attack: 0.04, hold: 0.35, length: 0.5, loud: 0.34 }
-    noise(synth, { from: 620, to: 250, q: 1.4, ...out })
-    const back = { after: 0.95, attack: 0.6, hold: 0.2, length: 0.12 }
-    noise(synth, { from: 250, to: 620, q: 1.4, loud: 0.34, ...back })
+  /** Something heavy on a chain goes out, and comes back. */
+  clapper(synth) {
+    const out = { attack: 0.03, hold: 0.2, length: 0.4, loud: 0.34 }
+    noise(synth, { from: 900, to: 300, q: 1.4, ...out })
+    const back = { after: 0.75, attack: 0.45, hold: 0.1, length: 0.1 }
+    noise(synth, { from: 300, to: 900, q: 1.4, loud: 0.32, ...back })
   },
-  shrug(synth) {
-    bell(synth, { pitch: 196, length: 1.4, loud: 0.5, bent: 0.03 })
-    const ring = { attack: 0.03, length: 0.3, loud: 0.3 }
-    noise(synth, { from: 400, to: 1500, ...ring })
+  rebound: run,
+  nip: snap,
+  nipAgain: snap,
+  pounce: leap,
+  pounceAgain: leap,
+  /** The house comes, and it rings by itself as it does. */
+  pull(synth) {
+    bell(synth, { pitch: 131, length: 2.4, loud: 0.5, bent: 0.05 })
+    const rush = { attack: 0.3, hold: 0.2, length: 0.4, loud: 0.3 }
+    noise(synth, { from: 260, to: 700, ...rush })
   },
 }
 
@@ -141,20 +172,6 @@ const RESTS: Readonly<Record<string, (synth: Synth) => void>> = {
     for (const [i, after] of [0.3, 0.55, 0.95, 1.12].entries()) {
       const tug = { after, attack: 0.03, length: 0.07, loud: 0.26, q: 6 }
       noise(synth, { from: 900 + (i % 2) * 260, to: 1300, ...tug })
-    }
-  },
-  /** The crab has its bell on again, and is dizzy in there. */
-  fling(synth) {
-    bar(synth, { pitch: 196, length: 0.25, loud: 0.36 })
-    bar(synth, { pitch: 233, after: 0.22, length: 0.12, loud: 0.16 })
-    bar(synth, { pitch: 208, after: 0.4, length: 0.12, loud: 0.1 })
-  },
-  /** Its bell is stuck in the floor: whatever it does in there sounds dull. */
-  drop(synth) {
-    bar(synth, { pitch: 110, length: 0.5, loud: 0.42 })
-    for (const after of [0.6, 0.78, 1.25, 1.43]) {
-      const knock = { after, length: 0.07, loud: 0.24 }
-      tone(synth, { type: "triangle", from: 175, to: 120, ...knock })
     }
   },
 }
@@ -182,6 +199,24 @@ export const tollcrab: Partial<FoeVoice> = {
     bar(synth, { pitch: vary(165, 0.03), length: 0.2, loud: 0.4 })
     noise(synth, { from: 1200, q: 0.8, length: 0.03, loud: 0.22 })
   },
+}
+
+/** It has hurt itself. What rang, and then the stars that it sees. */
+export const comeToGrief = (synth: Synth, what: Bonk) => {
+  if (what === "robbed") {
+    // It gropes for what isn't there: one note that asks.
+    tone(synth, { from: 260, to: 420, attack: 0.03, length: 0.2, loud: 0.26 })
+    return
+  }
+  const pitch = { bell: 175, clapper: 131, house: 117, shard: 330, wall: 208 }
+  const isBell = what === "bell" || what === "clapper" || what === "house"
+  const length = isBell ? 2 : 0.4
+  bell(synth, { pitch: pitch[what], length, loud: 0.6, bent: 0.04 })
+  tone(synth, { from: 190, to: 60, length: 0.2, loud: 0.45 })
+  ;[1568, 1319, 1760, 1397].forEach((star, i) => {
+    const after = 0.18 + i * 0.13
+    tone(synth, { from: star, after, length: 0.16, loud: 0.1 })
+  })
 }
 
 /** Its bell cracks further. After that it is deeper, and more out of tune. */

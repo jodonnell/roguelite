@@ -1,197 +1,274 @@
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import type { Piece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
-import { launch } from "@/src/sim/shots"
+import { launch, type Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { CLAW_REACH } from "./tollcrabClaws"
-import { FOE_GRAVITY, type Foe, turnToHero } from "./foe"
+import { FOE_GRAVITY, type Foe, setMood, turnToHero } from "./foe"
+import { CLAW_REACH, clawsOf } from "./tollcrabClaws"
+import { bonk, mindOf } from "./tollcrabMind"
 
 type Attack = Readonly<{
   windupSteps: number
+  /** So long it is open, once the hero has earned that. */
   restSteps: number
   /** It hangs in the air during the wind-up. */
   hangs?: boolean
-  /** Another attack that it goes on with, instead of a rest. */
-  next?: string
-  /** Does a step of the strike. Tells whether it is over. */
+  /**
+   * What is under its bell can be hit in the wind-up: so many blows, and it falls.
+   * It holds on for one more after it has cracked.
+   */
+  bears?: number
+  /** Its touch does no harm, not even in the strike. */
+  isHarmless?: boolean
+  windup?: (foe: Foe, run: Run) => void
+  /** Does a step of the strike. Tells whether it is over, and it is shut again. */
   strike: (foe: Foe, run: Run) => boolean
 }>
 
-const WAVE_SPEED = 11
-const ECHO_SPEED = 10
-const ECHO_CLEAR = 4 * CELL
-const SCUTTLE_SPEED = 17
+const WAVE_SIZE = 62
+const WAVE_SPEED = 12
+/** So long they last that a leap makes. */
+const SPLASH_STEPS = 26
+const SCUTTLE_SPEED = 20
+const REBOUND_SPEED = 18
+/** So far it runs on behind a hero that it has missed, and comes back from a wall. */
+const RUNS_PAST = 2.5 * CELL
+const REBOUNDS = 11 * CELL
 /** It hauls itself up so high, follows the hero for so long, and no faster. */
-const HANGS_AT = 8.5 * CELL
-const HANG_STEPS = 95
+const HANGS_AT = 4.7 * CELL
+const HANG_STEPS = 85
 const HAUL_SPEED = 20
-const FOLLOW_SPEED = 9
-const BELL_SIZE = 104
+const FOLLOW_SPEED = 8
+const CLAPPER_SIZE = 58
 /** It is out for so long, and as long on its way back. */
-const BELL_STEPS = 60
-const BELL_PAST = 2.5 * CELL
-const BELL_FARTHEST = 13 * CELL
-const CHIPS = 5
+const CLAPPER_STEPS = 42
+const CLAPPER_PAST = 2.5 * CELL
+const CLAPPER_FARTHEST = 13 * CELL
+const CHIPS = 7
 const CHIP_GRAVITY = 0.42
 const CHIP_FLIGHT = 74
-
-const KNELL_SIZE = 330
-const KNELL_STEPS = 18
+const NIP_SPEED = 19
+const NIP_STEPS = 24
+const POUNCE_UP = 19
+const POUNCE_SPEED = 17
+/** Its house is drawn so far aside, in radians, before it is let go. */
+const DRAWN = 0.62
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
+const widthOf = (run: Run) => gridOf(run)[0].length * CELL
 
 export const thud = (foe: Foe, run: Run) =>
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
 
-/** All that the boss can do. Each has a warning of its own, and an opening after. */
+const begin = (foe: Foe, attack: string) => {
+  foe.attack = attack
+  setMood(foe, "windup")
+}
+
+/** Takes away what is left of its own bell under it. Tells whether there was any. */
+const treadOnShard = (run: Run, box: Box): boolean => {
+  const shard = run.shots.find(
+    (shot) =>
+      shot.look === "shard" && !shot.isFriendly && overlaps(box, boxOf(shot)),
+  )
+  if (!shard) return false
+  run.shots = run.shots.filter((shot) => shot !== shard)
+  const { x, y, look } = shard
+  run.events.push({ type: "burst", x, y, shot: look })
+  return true
+}
+
+/**
+ * Runs claw first to where it is bound. It trips over shards, and a wall that it
+ * runs into catches its claw. Tells what became of it.
+ */
+const runOn = (foe: Foe, run: Run, speed: number) => {
+  if (treadOnShard(run, boxOf(foe))) {
+    bonk(run, foe, "shard", "trip")
+    return "tripped"
+  }
+  const wall = foe.facing > 0 ? widthOf(run) - CELL : CELL
+  const toWall = (wall - foe.x) * foe.facing - CLAW_REACH
+  if (toWall <= 0 || (foe.moodSteps > 2 && foe.hitWall)) return "wall"
+  const left = (mindOf(foe).goal - foe.x) * foe.facing
+  if (left <= 0) return "there"
+  foe.vx = foe.facing * Math.min(speed, Math.max(4, left / 5))
+  return "runs"
+}
+
+/** A wave runs along the floor each way. */
+const sendWaves = (
+  foe: Foe,
+  run: Run,
+  how: Readonly<{ bounces?: number; lasts?: number }>,
+) => {
+  for (const way of [1, -1]) {
+    launch(run, {
+      look: "wave",
+      size: WAVE_SIZE,
+      damage: 21,
+      gravity: 0,
+      x: foe.x + (way * foe.width) / 2,
+      y: foe.y,
+      vx: way * WAVE_SPEED,
+      vy: 0,
+      ...how,
+    })
+  }
+}
+
+/** Tells whether it is through with a run at the hero. */
+const nipOn = (foe: Foe): boolean => {
+  foe.vx = foe.facing * NIP_SPEED
+  return foe.moodSteps > NIP_STEPS || foe.hitWall
+}
+
+/** Leaps to where the hero was as it began. Tells whether it is down again. */
+const leapOn = (foe: Foe, run: Run): boolean => {
+  if (foe.moodSteps === 1) {
+    const steps = (2 * POUNCE_UP) / FOE_GRAVITY
+    const speed = (run.hero.x - foe.x) / steps
+    foe.vx = Math.max(-POUNCE_SPEED, Math.min(POUNCE_SPEED, speed))
+    foe.vy = -POUNCE_UP
+    return false
+  }
+  if (foe.isGrounded) {
+    thud(foe, run)
+    sendWaves(foe, run, { lasts: SPLASH_STEPS })
+  }
+  return foe.isGrounded
+}
+
+const isClapper = ({ look }: Shot) => look === "clapper"
+
+/** Throws the clapper, or what is left of its flight, at the hero. It comes back. */
+const throwClapper = (foe: Foe, run: Run, steps: number) => {
+  turnToHero(foe, run)
+  const { x, facing } = foe
+  const wall = facing > 0 ? widthOf(run) - CELL : CELL
+  const far = Math.min(
+    Math.abs(run.hero.x - x) + CLAPPER_PAST,
+    Math.abs(wall - x) - CLAPPER_SIZE,
+    CLAPPER_FARTHEST,
+  )
+  const speed = (2 * far) / steps
+  launch(run, {
+    look: "clapper",
+    size: CLAPPER_SIZE,
+    damage: 21,
+    gravity: 0,
+    x,
+    y: foe.y - 22,
+    vx: facing * speed,
+    vy: 0,
+    drift: (-facing * speed) / steps,
+    lasts: 2 * steps + 20,
+    goesOn: true,
+  })
+}
+
+const isAtCrab = (foe: Foe, shot: Shot) => {
+  const { left, right, top, bottom } = boxOf(shot)
+  // It moves on before it hits, so look a little ahead.
+  const ahead = {
+    left: left + Math.min(0, 2 * shot.vx),
+    right: right + Math.max(0, 2 * shot.vx),
+    top,
+    bottom,
+  }
+  return [boxOf(foe), ...clawsOf(foe).map(({ box }) => box)].some((box) =>
+    overlaps(box, ahead),
+  )
+}
+
+export const houseIn = ({ rooms, at }: Run): Piece | undefined =>
+  rooms[at].pieces.find(({ kind }) => kind === "ownHouse")
+
+/**
+ * All that the boss can do. Each has a warning of its own, and an answer. Its bell is
+ * shut after it, but for who has found that answer.
+ */
 export const ATTACKS: Readonly<Record<string, Attack>> = {
-  /** Slams its bell down: a wave runs along the floor each way. Jump. */
+  /**
+   * Heaves its bell up high, and then down: a wave runs along the floor each way.
+   * Jump. Or dare to go under it, and hit the crab until it lets the bell fall on
+   * its own head.
+   */
   toll: {
-    windupSteps: 50,
-    restSteps: 50,
+    windupSteps: 62,
+    restSteps: 46,
+    bears: 3,
     strike(foe, run) {
-      if (foe.moodSteps > 1) return foe.moodSteps > 16
-      for (const way of [1, -1]) {
-        launch(run, {
-          look: "wave",
-          size: 62,
-          damage: 20,
-          gravity: 0,
-          x: foe.x + (way * foe.width) / 2,
-          y: foe.y,
-          vx: way * WAVE_SPEED,
-          vy: 0,
-        })
-      }
+      if (foe.moodSteps > 1) return foe.moodSteps > 14
+      // Once it has cracked, the walls send them back.
+      sendWaves(foe, run, { bounces: Math.min(1, foe.cracks) })
       thud(foe, run)
       return false
     },
   },
   /**
-   * Hums, and the walls send its toll back: a wave from each side. Jump them one
-   * by one, or stand where they meet, and jump once. It listens for long after.
-   */
-  echo: {
-    windupSteps: 52,
-    restSteps: 100,
-    strike(foe, run) {
-      if (foe.moodSteps > 1) return foe.moodSteps > 20
-      const size = 62
-      for (const way of [1, -1]) {
-        const edge = CELL + size / 2 + 1
-        const x = way > 0 ? edge : gridOf(run)[0].length * CELL - edge
-        // Nobody could jump one that begins at their feet.
-        if (Math.abs(run.hero.x - x) < ECHO_CLEAR) continue
-        launch(run, {
-          look: "wave",
-          size,
-          damage: 17,
-          gravity: 0,
-          x,
-          y: foe.y,
-          vx: way * ECHO_SPEED,
-          vy: 0,
-        })
-      }
-      return false
-    },
-  },
-  /**
-   * Hauls itself up by its own rope, as a bell should hang, and swings along over
-   * the hero. It does no harm up there but to who jumps into it.
-   */
-  hang: {
-    windupSteps: 44,
-    restSteps: 0,
-    next: "drop",
-    strike(foe, { hero }) {
-      const rise = foe.homeY - HANGS_AT - foe.y
-      foe.vy = Math.max(-HAUL_SPEED, Math.min(HAUL_SPEED, rise / 6))
-      foe.vy -= FOE_GRAVITY
-      const aside = (hero.x - foe.x) / 8
-      foe.vx = Math.max(-FOLLOW_SPEED, Math.min(FOLLOW_SPEED, aside))
-      return foe.moodSteps > HANG_STEPS
-    },
-  },
-  /** Its rope creaks, and it moves no more: then it lets go. Its bell is stuck. */
-  drop: {
-    windupSteps: 34,
-    restSteps: 120,
-    hangs: true,
-    strike(foe, run) {
-      foe.vx = 0
-      if (foe.moodSteps < 2 || !foe.isGrounded) return false
-      thud(foe, run)
-      return true
-    },
-  },
-  /**
-   * Flings its whole bell along the floor, past the hero, and it comes sliding back.
-   * Jump it, hit the crab that sits there bare, and mind your back.
-   */
-  fling: {
-    windupSteps: 50,
-    restSteps: 56,
-    strike(foe, run) {
-      foe.vx = 0
-      if (foe.moodSteps > 1) return foe.moodSteps > 2 * BELL_STEPS
-      turnToHero(foe, run)
-      const { x, facing } = foe
-      const wall = facing > 0 ? (gridOf(run)[0].length - 1) * CELL : CELL
-      const far = Math.min(
-        Math.abs(run.hero.x - x) + BELL_PAST,
-        Math.abs(wall - x) - BELL_SIZE / 2 - 1,
-        BELL_FARTHEST,
-      )
-      const speed = (2 * far) / BELL_STEPS
-      launch(run, {
-        look: "bell",
-        size: BELL_SIZE,
-        damage: 19,
-        gravity: 0,
-        x,
-        y: foe.y,
-        vx: facing * speed,
-        vy: 0,
-        drift: (-facing * speed) / BELL_STEPS,
-        lasts: 2 * BELL_STEPS - 2,
-        goesOn: true,
-      })
-      return false
-    },
-  },
-  /**
-   * Runs straight into the far wall, claw first, and the claw gets stuck in it.
-   * Jump over it, then hit it.
+   * Runs at the hero, and past. It gets a claw stuck in the wall, if that is what is
+   * behind the hero. Stand there, and jump over it. Once it has cracked, it
+   * always comes back.
    */
   scuttle: {
-    windupSteps: 42,
-    restSteps: 84,
+    windupSteps: 38,
+    restSteps: 52,
+    windup(foe, run) {
+      turnToHero(foe, run)
+      mindOf(foe).goal = run.hero.x + foe.facing * RUNS_PAST
+    },
     strike(foe, run) {
-      const wall = foe.facing > 0 ? (gridOf(run)[0].length - 1) * CELL : CELL
-      const left = (wall - foe.x) * foe.facing - CLAW_REACH
-      if (left <= 0 || (foe.moodSteps > 2 && foe.hitWall)) {
-        foe.vx = 0
+      const state = runOn(foe, run, SCUTTLE_SPEED)
+      if (state === "wall") {
         thud(foe, run)
-        return true
+        if (foe.cracks === 0) bonk(run, foe, "wall")
       }
-      foe.vx = foe.facing * SCUTTLE_SPEED
+      if (foe.mood !== "strike" || state === "runs") return false
+      if (foe.cracks === 0) return true
+      mindOf(foe).isDizzy = state === "wall"
+      begin(foe, "rebound")
       return false
     },
   },
-  /** Throws chips of its bell high up, to come down around the hero. */
+  /** It turns round, and runs back. Jump again: off a wall it is dizzy once it stops. */
+  rebound: {
+    windupSteps: 26,
+    restSteps: 52,
+    windup(foe, run) {
+      if (foe.moodSteps > 1) return
+      const mind = mindOf(foe)
+      if (mind.isDizzy) foe.facing = foe.x < widthOf(run) / 2 ? 1 : -1
+      else turnToHero(foe, run)
+      mind.goal = foe.x + foe.facing * REBOUNDS
+    },
+    strike(foe, run) {
+      const state = runOn(foe, run, REBOUND_SPEED)
+      if (state !== "there" && state !== "wall") return false
+      if (!mindOf(foe).isDizzy && state === "there") return true
+      bonk(run, foe, "wall")
+      return false
+    },
+  },
+  /**
+   * Throws chips of its bell high up. They stay in the floor for a while. Clear them
+   * away with a blow, or leave them there for it to trip over.
+   */
   peal: {
-    windupSteps: 46,
-    restSteps: 56,
+    windupSteps: 38,
+    restSteps: 0,
+    isHarmless: true,
     strike(foe, run) {
       if (foe.moodSteps > 1) return foe.moodSteps > 24
       const y = foe.y - foe.height
       const down = run.hero.y - run.hero.height / 2 - y
       for (let i = 0; i < CHIPS; i += 1) {
-        const aside = (i - (CHIPS - 1) / 2) * 230 + draw(run, 60) - 30
+        const aside = (i - (CHIPS - 1) / 2) * 180 + draw(run, 60) - 30
         launch(run, {
           look: "chip",
           size: 36,
-          damage: 17,
+          damage: 18,
           gravity: CHIP_GRAVITY,
           x: foe.x,
           y,
@@ -203,26 +280,141 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
   },
   /**
-   * Its answer to a hero that bounces on it again and again: its bell hums, then
-   * rings all that is over it away. Get down and aside, and hit it from there.
+   * Throws its clapper along the floor, and it comes back. Jump it twice, or hit it
+   * back: that rings the bell with the crab in it. Once it has cracked, it hits it
+   * back at the hero first.
    */
-  shrug: {
-    windupSteps: 34,
-    restSteps: 66,
+  clapper: {
+    windupSteps: 40,
+    restSteps: 46,
+    isHarmless: true,
+    windup: turnToHero,
     strike(foe, run) {
-      if (foe.moodSteps > 1) return foe.moodSteps > KNELL_STEPS
-      launch(run, {
-        look: "knell",
-        size: KNELL_SIZE,
-        damage: 14,
-        gravity: 0,
-        x: foe.x,
-        y: foe.y - foe.height * 0.75,
-        vx: 0,
-        vy: 0,
-        lasts: KNELL_STEPS,
-        goesOn: true,
-      })
+      if (foe.moodSteps === 1) {
+        throwClapper(foe, run, CLAPPER_STEPS)
+        return false
+      }
+      const thrown = run.shots.find(isClapper)
+      if (!thrown) {
+        // Somebody has it, and that isn't the crab.
+        bonk(run, foe, "robbed")
+        return false
+      }
+      const mind = mindOf(foe)
+      const isHome = isAtCrab(foe, thrown)
+      const isOnWayBack = thrown.vx * foe.facing < 0
+      if (!isHome || !isOnWayBack) return false
+      run.shots = run.shots.filter((shot) => shot !== thrown)
+      if (!thrown.isFriendly) return true
+      if (mind.blows < foe.cracks) {
+        mind.blows += 1
+        thud(foe, run)
+        throwClapper(foe, run, CLAPPER_STEPS - 8)
+      } else bonk(run, foe, "clapper")
+      return false
+    },
+  },
+  /**
+   * Hauls itself up by its own rope, as a bell should hang, and swings along over the
+   * hero. Its bell is open below: who gets at it from there brings it down.
+   */
+  hang: {
+    windupSteps: 44,
+    restSteps: 46,
+    bears: 3,
+    isHarmless: true,
+    strike(foe, { hero }) {
+      const rise = foe.homeY - HANGS_AT - foe.y
+      foe.vy = Math.max(-HAUL_SPEED, Math.min(HAUL_SPEED, rise / 6))
+      foe.vy -= FOE_GRAVITY
+      const aside = (hero.x - foe.x) / 8
+      foe.vx = Math.max(-FOLLOW_SPEED, Math.min(FOLLOW_SPEED, aside))
+      if (foe.moodSteps > HANG_STEPS) begin(foe, "drop")
+      return false
+    },
+  },
+  /** Its rope creaks, and it moves no more: then it lets go, with a wave each way.
+   * Get out from under it, and jump. Or have it come down on what lies there. */
+  drop: {
+    windupSteps: 34,
+    restSteps: 46,
+    hangs: true,
+    bears: 3,
+    strike(foe, run) {
+      foe.vx = 0
+      if (foe.moodSteps < 2 || !foe.isGrounded) return false
+      thud(foe, run)
+      if (treadOnShard(run, boxOf(foe))) bonk(run, foe, "shard", "trip")
+      else sendWaves(foe, run, {})
+      return foe.mood === "strike"
+    },
+  },
+  /** Out of its house, it runs at the hero with a claw out. Jump, or get away. */
+  nip: {
+    windupSteps: 30,
+    restSteps: 0,
+    windup: turnToHero,
+    strike(foe) {
+      if (nipOn(foe)) begin(foe, "nipAgain")
+      return false
+    },
+  },
+  /** And it turns round, and does it again. */
+  nipAgain: {
+    windupSteps: 22,
+    restSteps: 14,
+    windup: turnToHero,
+    strike(foe) {
+      if (nipOn(foe)) setMood(foe, "rest")
+      return false
+    },
+  },
+  /** Leaps at where the hero is, with a short wave each way. Go under it, and jump. */
+  pounce: {
+    windupSteps: 36,
+    restSteps: 0,
+    windup: turnToHero,
+    strike(foe, run) {
+      if (leapOn(foe, run)) begin(foe, "pounceAgain")
+      return false
+    },
+  },
+  /** And once more, from where it has come down. */
+  pounceAgain: {
+    windupSteps: 24,
+    restSteps: 18,
+    windup: turnToHero,
+    strike(foe, run) {
+      if (leapOn(foe, run)) setMood(foe, "rest")
+      return false
+    },
+  },
+  /**
+   * Draws its own house aside by the rope, and lets it go: it swings through the room
+   * until it is tired. Get out of its way, or send it back.
+   */
+  pull: {
+    windupSteps: 56,
+    restSteps: 1,
+    isHarmless: true,
+    windup(foe, run) {
+      turnToHero(foe, run)
+      const house = houseIn(run)
+      if (!house) return
+      if (foe.moodSteps === 1) {
+        // Away from the hero, so that there is time to see it come.
+        mindOf(foe).goal = run.hero.x < house.homeX ? -1 : 1
+        Object.assign(house, { state: "drawn", steps: 0, spin: 0 })
+      }
+      const goal = mindOf(foe).goal * DRAWN
+      house.turn += (goal - house.turn) / 12
+    },
+    strike(foe, run) {
+      const house = houseIn(run)
+      if (house?.state === "drawn") {
+        Object.assign(house, { state: "swings", steps: 0 })
+      }
+      if (foe.moodSteps > 10) setMood(foe, "rest")
       return false
     },
   },
