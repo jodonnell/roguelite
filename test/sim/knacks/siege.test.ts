@@ -6,6 +6,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
+import { isSameScreen, screenAt } from "@/src/sim/rooms/template"
 import { floorsIn, type Siege } from "@/src/sim/siege"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -44,6 +45,10 @@ const besieged = (hero: HeroName, seed: number): Run => {
   playUntil(run, () => siegeIn(run).state === "shut")
   return run
 }
+
+/** Nothing takes root under a hatch in the floor, nor stands behind a gate. */
+const isInRoom = (run: Run, { x, y }: Readonly<{ x: number; y: number }>) =>
+  run.rooms[run.at].screens.some((one) => isSameScreen(one, screenAt(x, y)))
 
 /** Nobody is in stone, or outside of the room. */
 const checkAll = (run: Run, at: number) => {
@@ -102,10 +107,10 @@ describe.each(names)("shut in with a %s", (hero) => {
     mashAtGates(run, 500, seed + 7)
     play(run, {}, 90)
     const { grid } = run.rooms[run.at]
-    const { homes, doors } = siegeIn(run)
-    const floors = floorsIn(grid, doors, homes)
-    for (const { x, y, isGrounded, kind } of foesOf(run)) {
-      if (!isGrounded || kindOf(kind).flies) continue
+    // Nobody arrives at a door, but a foe may well stand there.
+    const floors = floorsIn(grid, [], siegeIn(run).homes)
+    for (const { x, y, isGrounded, kind, tilt } of foesOf(run)) {
+      if (!isGrounded || tilt !== 0 || kindOf(kind).flies) continue
       const isNear = floors.some(
         (floor) =>
           Math.abs(floor.x - x) <= 5 * CELL && floor.y - y <= 3 * CELL + 1,
@@ -128,8 +133,7 @@ describe("the witch in a locked room", () => {
         { x: gate.left - CELL / 2, y: gate.bottom },
         { x: gate.right + CELL / 2, y: gate.bottom },
       ]) {
-        // Nothing takes root under a hatch in the floor.
-        if (root.y >= run.rooms[at].grid.length * CELL) continue
+        if (!isInRoom(run, root)) continue
         const garden = knackIn(run, "foxglove")
         Object.assign(hero, { x, y, vx: 0, vy: 0 })
         Object.assign(garden, { flowers: [], seeds: [], swapRest: 0, rest: 0 })
@@ -191,7 +195,7 @@ describe("the miller in a locked room", () => {
         const y = bottom - top > CELL ? bottom : under
         if (x < CELL || isStoneAt(grid, x, y - 40)) continue
         Object.assign(hero, { x, y, vx: 0, vy: 0 })
-        if (isInWall(hero, grid)) continue
+        if (isInWall(hero, grid) || !isInRoom(run, hero)) continue
         for (const down of [0, 60]) {
           const from = { x: x + way * 60, y: y - 40 + down, vx: 0, vy: 0 }
           const cloud = createCloud(1, from)
