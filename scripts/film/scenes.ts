@@ -21,6 +21,7 @@ import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
+import { lowSecretScenes } from "./lowSecrets"
 import { runInRoom } from "../sheets/runs"
 
 /** Something that happens in the game, from a little before to a little after. */
@@ -508,6 +509,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "same-well-attic": same("spikeWell", 2, 5, 16),
   "same-well-roofs": same("spikeWell", 3, 5, 16),
   "entrance-quiet": entrance(1, "foxglove"),
+  ...lowSecretScenes,
   "entrance-attic": entrance(2, "beekeeper"),
   "entrance-roofs": entrance(3, "miller"),
   "entrance-written": entrance(4, "warhorse"),

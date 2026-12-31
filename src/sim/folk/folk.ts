@@ -31,7 +31,13 @@ export type Saying = Readonly<{
 
 /** A change of the hero's stats that lasts until it falls. */
 export type Boon = Readonly<{
-  stat: "health" | "damage" | "goldShare"
+  stat:
+    | "health"
+    | "damage"
+    | "goldShare"
+    | "airJumps"
+    | "healthPerFoe"
+    | "eggHealth"
   times?: number
   plus?: number
 }>

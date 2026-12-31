@@ -67,6 +67,7 @@ import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { type RoomName, rooms } from "./rooms"
 import { placeSecrets } from "./secrets/lay"
+import { placeLow } from "./secrets/low/lay"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
@@ -331,6 +332,7 @@ export const startRun = ({
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
   placeHidden(run, isBySmallDoor)
+  placeLow(run)
   layToSleep(run)
   beginTricks(run)
   return run
