@@ -2,6 +2,7 @@ import { fallOut } from "@/src/sim/foes/duet"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
+import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
@@ -116,6 +117,45 @@ const alone = (run: Run) => {
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
+
+/** A lord falls, and the hero walks on into the next part. */
+const deeper = (): Scene => {
+  const taken = inRoom({ room: "bellChamber", ...OF_BOSS, column: 13 })
+  const { screen } = taken.game
+  if (screen.name !== "run") throw new Error("There is no run")
+  // One that naps would sleep through it.
+  const heir = { ...screen.run.heir, quirk: "storyteller" } as const
+  Object.assign(screen.run, { heir, last: 4, gold: 412 })
+  const isAt = () => screen.run.way?.isOpen && screen.run.hero.isGrounded
+  let since = 0
+  return {
+    ...taken,
+    skips: 110,
+    steps: 1000,
+    before() {
+      const [lord] = screen.run.rooms[screen.run.at].foes
+      Object.assign(lord, { health: 1, cracks: 2, safeSteps: 0, stunSteps: 60 })
+      Object.assign(screen.run.hero, {
+        x: lord.x - lord.width / 2 - 50,
+        facing: 1,
+        safeSteps: 999,
+        health: 38,
+      })
+    },
+    step(buttons, at) {
+      const { run } = screen
+      if (isAt()) since += 1
+      const side = run.way?.side ?? "right"
+      const goes = since > 90 && run.began === 0 ? { [side]: true } : {}
+      stepRun(run, {
+        ...buttons,
+        attack: at % 24 >= 4 && at % 24 < 7 && at < 90,
+        ...goes,
+      })
+      screen.run = onward(run)
+    },
+  }
+}
 
 const kinds = (Object.keys(foes) as FoeName[]).filter(
   (kind) => !(foes[kind] as FoeKind).isBoss,
@@ -286,6 +326,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
   last: () => fallOf("candleback", true),
+  deeper,
   champion: () =>
     inRoom({
       stage(run) {
