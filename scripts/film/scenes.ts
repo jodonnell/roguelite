@@ -11,6 +11,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
 import type { RoomName } from "@/src/sim/rooms"
+import { createPiece } from "@/src/sim/furniture/piece"
 import { stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
@@ -321,12 +322,47 @@ const enterRealRoom = (): Scene => {
   }
 }
 
+/** Somebody gets into the washing. What happens then is up to `after`. */
+const basket = (take: Partial<Take>): Scene =>
+  inRoom({
+    stage(run) {
+      alone(run)
+      const { hero, rooms, at } = run
+      const piece = createPiece("washBasket", 9, hero.x + 120, hero.y)
+      rooms[at].pieces.push(piece)
+      run.homeward = { ways: [{ room: at, piece: 9 }], ride: null }
+      run.gold = 412
+    },
+    press: (at) => ({ right: at < 12, up: at > 30 && at < 34 }),
+    ...take,
+  })
+
+/** The page after a run that ends so. */
+const endOf = (ending: "home" | "fallen"): Scene => {
+  const game = realGame(230)
+  goTo(game, "run")
+  if (game.screen.name === "run") {
+    const { run } = game.screen
+    Object.assign(run, { gold: 412, ending, endingSteps: 129 })
+  }
+  return { game, steps: 220, step: (buttons) => game.step(buttons) }
+}
+
 export const scenes: Readonly<Record<string, () => Scene>> = {
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
   last: () => fallOf("candleback", true),
   deeper,
+  homeward: () => basket({ steps: 400 }),
+  "homeward-hit": () =>
+    basket({
+      steps: 220,
+      after(at, run) {
+        if (at !== 130) return
+        put(run, "candleback", { away: 2, health: 40 }).stunSteps = 0
+      },
+    }),
   champion: () =>
     inRoom({
       stage(run) {
@@ -405,17 +441,8 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         ),
     }
   },
-  summary() {
-    const game = realGame(0)
-    goTo(game, "run")
-    if (game.screen.name === "run") {
-      const { run } = game.screen
-      run.gold = 400
-      run.ending = "fallen"
-      run.endingSteps = 109
-    }
-    return { game, steps: 220, step: (buttons) => game.step(buttons) }
-  },
+  summary: () => endOf("fallen"),
+  "summary-home": () => endOf("home"),
   /** A coin makes it more than anybody before had. */
   record: () => {
     const game = realGame(0)
