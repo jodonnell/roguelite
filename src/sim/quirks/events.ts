@@ -42,4 +42,9 @@ export type QuirkEvent = Readonly<
   | { type: "band"; plays: Piece; note: number }
   /** A soap bubble has caught a shot. */
   | { type: "caught" }
+  /** Someone small sets down a foot like a giant, or both, which is felt so far. */
+  | { type: "tramp" }
+  | { type: "quake"; reach: number }
+  /** A stone that this shook loose has come down. */
+  | { type: "stoneBroke" }
 >

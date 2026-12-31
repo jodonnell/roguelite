@@ -227,4 +227,27 @@ export const QUIRK_SOUNDS: {
     const wobble = { rate: 11, depth: 30 }
     tone(synth, { from: 1175, after: 0.08, length: 0.3, loud: 0.07, wobble })
   },
+  tramp(synth) {
+    // Far too low and far too large for whoever makes it.
+    tone(synth, { from: vary(74), to: 38, length: 0.2, loud: 0.3 })
+    noise(synth, { from: 190, filter: "lowpass", length: 0.12, loud: 0.12 })
+  },
+  quake(synth) {
+    tone(synth, { from: 92, to: 30, length: 0.55, loud: 0.5 })
+    noise(synth, {
+      ...{ from: 420, to: 70, filter: "lowpass" as const },
+      ...{ length: 0.6, loud: 0.34 },
+    })
+    // What was on the shelves is still rattling, and something is coming down.
+    for (const after of [0.09, 0.16, 0.21, 0.29])
+      tone(synth, { from: vary(1500, 0.3), after, length: 0.05, loud: 0.05 })
+    noise(synth, {
+      ...{ from: 2400, to: 3400, q: 2, after: 0.2, attack: 0.3 },
+      ...{ length: 0.4, loud: 0.05 },
+    })
+  },
+  stoneBroke(synth) {
+    tone(synth, { from: 170, to: 52, length: 0.22, loud: 0.36 })
+    noise(synth, { from: 1500, to: 260, length: 0.3, loud: 0.26 })
+  },
 }

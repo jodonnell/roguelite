@@ -97,7 +97,7 @@ const PAGES: readonly Page[] = [
     custom: ["siege"],
   },
   {
-    quirk: ["goodNapper", "lateShadow"],
+    quirk: ["goodNapper", "lateShadow", "giantSteps"],
     foe: ["buttress"],
     weapon: ["ladle"],
     upgrade: ["dogEar"],

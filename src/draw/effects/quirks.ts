@@ -28,4 +28,25 @@ export const quirks = {
   given: nothing,
   band: nothing,
   caught: nothing,
+  tramp(event, { dust, shakeBy }) {
+    dust(event, { count: 4, speed: 3, size: 17 })
+    shakeBy(3)
+  },
+  quake(event, { dust, shakeBy }) {
+    dust(event, { count: 18, speed: 11, size: 30, life: 34 })
+    shakeBy(15)
+  },
+  stoneBroke(event, { burst, dust, shakeBy }) {
+    const colors = ["#a59ad0", "#6a5fa8", "#efe6ff"]
+    burst(event, {
+      count: 15,
+      colors,
+      speed: 8,
+      vy: -4,
+      size: 26,
+      gravity: 0.5,
+    })
+    dust({ x: event.x, y: event.y + 30 }, { count: 9, speed: 6, size: 24 })
+    shakeBy(11)
+  },
 } satisfies Partial<Shows>

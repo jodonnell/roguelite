@@ -97,6 +97,11 @@ const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
     "left the garden by kite",
     "fears a breeze",
   ],
+  giantSteps: [
+    "is heard from the next valley",
+    "has broken every cup upstairs",
+    "tiptoes, and the roof falls in",
+  ],
   goodNapper: ["slept through two wars", "is up by noon", "owns nine pillows"],
   goose: [
     "owes a goose an apology",

@@ -52,6 +52,10 @@ export const ODD_LINES: Readonly<
     "It was a clean fight, on one side.",
     "% had not been dried properly.",
   ],
+  quake: [
+    "The hero came down. So did some of the castle.",
+    "Somewhere below, a plate fell off a wall.",
+  ],
   given: [
     "The jar was a better listener than most.",
     "All it took was a kind word, and an hour.",

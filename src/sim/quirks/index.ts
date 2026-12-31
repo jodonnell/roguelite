@@ -2,6 +2,7 @@ import { brassBand } from "./brassBand"
 import { clockwork } from "./clockwork"
 import { exaggerates } from "./exaggerates"
 import { featherlight } from "./featherlight"
+import { giantSteps } from "./giantSteps"
 import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
 import { greatAunt } from "./greatAunt"
@@ -51,6 +52,7 @@ export const quirks = {
   wellMannered,
   brassBand,
   neverRinsed,
+  giantSteps,
 } satisfies Record<string, Quirk>
 
 export type QuirkName = keyof typeof quirks

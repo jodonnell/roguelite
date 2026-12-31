@@ -29,6 +29,19 @@ const shown: Partial<Record<QuirkName, Shown>> = {
     }),
     steps: 260,
   },
+  giantSteps: {
+    foes: [
+      ["candleback", 6],
+      ["biter", 4],
+      ["puddlewick", 8],
+    ],
+    press: (at) => ({
+      right: (at > 8 && at < 30) || (at > 75 && at < 105),
+      jump: (at > 30 && at < 44) || (at > 100 && at < 112),
+      left: at > 125 && at < 160,
+    }),
+    steps: 200,
+  },
   neverRinsed: {
     foes: [["puddlewick", 8]],
     press: (at) => ({ attack: at > 10 && at % 40 < 3 }),

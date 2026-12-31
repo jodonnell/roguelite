@@ -1,4 +1,5 @@
 import type { Band } from "./brassBand"
+import type { Stone } from "./giantSteps"
 import type { Nap } from "./goodNapper"
 import type { Goose } from "./goose"
 import type { Flower } from "./greenFingers"
@@ -40,6 +41,12 @@ export type Odd = {
   chat?: Chat
   band?: Band
   bubbles?: Bubble[]
+  stones?: Stone[]
+  /** The step from which on another comes loose, and until when nobody shakes a foe. */
+  nextStone?: number
+  shaken?: Record<number, number>
+  /** How far a giant has got with its step. */
+  strode?: number
 }
 
 export const createOdd = (): Odd => ({
