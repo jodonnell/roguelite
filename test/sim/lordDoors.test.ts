@@ -13,8 +13,8 @@ import {
 } from "@/src/sim/lordDoors"
 import { parts } from "@/src/sim/parts"
 import { draw, seedRandom } from "@/src/sim/random"
-import { rooms } from "@/src/sim/rooms"
-import { readPicture } from "@/src/sim/rooms/template"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { statsOf } from "@/src/sim/heirs"
@@ -122,6 +122,33 @@ describe("the way into the hall of a lord", () => {
           expect(isOnThreshold(run.rooms[room], thing)).toBe(false)
         }
       }
+    }
+  })
+})
+
+describe("a run through all parts", () => {
+  const hallsOf = ({ rooms: all }: Castle) =>
+    all.flatMap(({ template }) =>
+      (rooms[template] as RoomTemplate).kind === "hall" ? [template] : [],
+    )
+
+  it("finds a hall with room for a great door, whatever it has had before", () => {
+    let lately: RoomName[] | undefined
+    for (let heir = 0; heir < 10; heir += 1) {
+      const keeper = { random: seedRandom(heir) }
+      const seen: RoomName[] = []
+      for (const part of parts.keys()) {
+        const halls = { seen: [...seen], lately }
+        const hasLodger = heir % 2 === 0
+        const castle = buildCastle(keeper, undefined, {
+          part,
+          halls,
+          hasLodger,
+        })
+        expect(hallsOf(castle).length).toBeGreaterThan(0)
+        seen.push(...hallsOf(castle))
+      }
+      lately = seen
     }
   })
 })
