@@ -60,13 +60,18 @@ export const stepFurniture = (run: Run): { x: number; y: number } => {
   return ride
 }
 
-/** Holds a hero that has come down on a ledge in this step. */
+/**
+ * Holds a hero that has come down on a ledge in this step. Tells whether it was in
+ * the air until then.
+ */
 export const holdOnLedges = (
   run: Run,
   wasGrounded: boolean,
   ride: Readonly<{ x: number; y: number }>,
-) => {
+): boolean => {
   const { hero, stats, events } = run
+  // The floor may have caught it already.
+  const isInAir = !hero.isGrounded
   const under = ledgesOf(run)
     .filter(
       (ledge) =>
@@ -90,6 +95,7 @@ export const holdOnLedges = (
   // It is seen to go along all the way.
   hero.wasX -= ride.x
   hero.wasY -= ride.y
+  return !!under && isInAir && !wasGrounded
 }
 
 /** Strikes the pieces that a blow meets, each only once. Tells whether any was. */

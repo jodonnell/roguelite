@@ -123,7 +123,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepHero(hero, run.stats, held, grid, run.events, (what) =>
     tellKnack(run, what),
   )
-  holdOnLedges(run, wasGrounded, ride)
+  if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
