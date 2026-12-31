@@ -32,6 +32,8 @@ const NAMES: Readonly<Record<VolumeRow, string>> = {
 const LEFT = 760
 const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
+/** Five rows are closer, so that the lines under the last end above the bar. */
+const KEYS_CLOSER = 52
 const LABEL_WIDTH = 270
 const BLURB = { sizes: [21, 20, 19, 18, 17, 16], wrap: 262, high: 52 }
 
@@ -101,7 +103,8 @@ const createKeys = (run: Run, device: Device) => {
   const deeds = deedsOf(run)
   const rows = Math.ceil(deeds.length / 2)
   // Fewer of them stand in the middle of the same place.
-  const top = KEYS_TOP + ((4 - rows) * KEYS_HEIGHT) / 2
+  const high = rows > 4 ? KEYS_CLOSER : KEYS_HEIGHT
+  const top = KEYS_TOP + ((4 - rows) * high) / 2
   const labels = deeds.map(({ text }) =>
     fitTo(say(text, 0, 0, { size: 25, isBare: true }), LABEL_WIDTH),
   )
@@ -109,7 +112,7 @@ const createKeys = (run: Run, device: Device) => {
   const scale = Math.min(...labels.map((label) => label.scale.x))
   return new Container({
     children: deeds.flatMap<Container>(({ deed, blurb }, i) => {
-      const y = top + (i % rows) * KEYS_HEIGHT
+      const y = top + (i % rows) * high
       // The keys end where their words begin.
       const middle = i < rows ? 920 : 1290
       const keys = keysOf(deed, device)
