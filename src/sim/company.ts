@@ -18,6 +18,8 @@ import { createFoe, kindOf } from "./stepFoes"
 const AS_DRAWN = 1
 const ROOMS_PER_FOE = 1
 const MOST_COMPANY = 5
+/** There are many fights in a castle, and so there is a little less in each. */
+const RICHES = 0.7
 /** How much more gold there is with each room. */
 const RICHER = 0.06
 
@@ -102,7 +104,7 @@ export const addCompany = (
   plan: Plan,
   away: number,
 ) => {
-  room.riches = 1 + RICHER * Math.max(0, away - AS_DRAWN)
+  room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )

@@ -51,6 +51,8 @@ const ODDS = 75
 const LEAST_AWAY = 2
 const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
+/** One more comes far from the start, and one more to a hall that is larger. */
+const SECOND_LEAST = 2
 /** From here on there are three waves, and a champion comes with the last. */
 const FAR = 4
 /** The hero is this far away from all doors when the gates come down. */
@@ -168,7 +170,10 @@ export const sendMore = (
   for (const i of halls) {
     const room = built[i]
     if (room.siege || room.screens.length < SECOND_LEAST_SCREENS) continue
-    const count = places[i].away >= FAR ? 3 : 2
+    const count =
+      SECOND_LEAST +
+      (places[i].away >= FAR ? 1 : 0) +
+      (room.screens.length > SECOND_LEAST_SCREENS ? 1 : 0)
     const second = drawGuests(keeper, room, count)
     prepare(room, plans[i], { gates: [], waves: [second], hasLord: false })
   }
