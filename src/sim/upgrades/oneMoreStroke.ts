@@ -6,7 +6,7 @@ export const oneMoreStroke: Upgrade = {
   joke: "On the whetstone. There is always one more.",
   shows: "damage",
   branch: "strike",
-  place: 5,
+  place: 6,
   levels: Infinity,
   cost: 900,
   growth: 1.14,

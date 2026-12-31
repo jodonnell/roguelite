@@ -31,6 +31,7 @@ import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf, natureOf } from "./stepFoes"
 import { show } from "./tricks/around"
 import {
+  isMetBy,
   sharpen,
   tellGone,
   tellLanded,
@@ -107,6 +108,7 @@ export const hurtHero = (
     tellSlipped(run, harm)
     return false
   }
+  if (isMetBy(run, harm)) return false
   // Whatever becomes of the hit, nobody gets away in the middle of one.
   breakRide(run)
   if (takesHarm(run, harm)) return true

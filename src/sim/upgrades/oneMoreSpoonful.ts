@@ -6,7 +6,7 @@ export const oneMoreSpoonful: Upgrade = {
   joke: "For grandmother. And one for the cat.",
   shows: "health",
   branch: "life",
-  place: 5,
+  place: 6,
   levels: Infinity,
   cost: 900,
   growth: 1.14,
