@@ -25,6 +25,8 @@ export type Blow = {
   isMighty: boolean
   /** A knack is in it, though the weapon strikes it. */
   isOfKnack?: boolean
+  /** It takes health, but neither moves the foe nor stops what it is doing. */
+  isLight: boolean
 }
 
 /** What is about to hurt the hero, and from which side it comes. */

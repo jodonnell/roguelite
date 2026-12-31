@@ -12,7 +12,7 @@ import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf } from "./help"
-import { startMove } from "./hero"
+import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
@@ -91,8 +91,9 @@ export const hurtHero = (
   }
   // The stone that a knack turns is swung as well.
   const isSwinging = hero.move === "swing" || hero.move === "knack"
-  const isSteady = stats.steadiness > 0 && isSwinging
-  const steady = isSteady ? damage * (1 - stats.steadiness) : damage
+  const { steadiness } = blowStats(hero, stats)
+  const isSteady = steadiness > 0 && isSwinging
+  const steady = isSteady ? damage * (1 - steadiness) : damage
   const lost = sparedOf(run, harmOf(run, soften(run, steady)))
   hero.health = Math.max(0, hero.health - spendHoney(run, lost))
   dropGold(run, stats.goldDropped)
@@ -167,7 +168,7 @@ export const hurtFoe = (
   direction: Direction,
   {
     kind = "find",
-    push = run.stats.push,
+    push = blowStats(run.hero, run.stats).push,
     isMighty = false,
     look,
   }: HurtOptions = {},
@@ -181,6 +182,7 @@ export const hurtFoe = (
     direction,
     push: 1,
     isMighty: isMighty || isMeant(run, kind),
+    isLight: false,
   }
   changeBlow(run, blow)
   land(run, blow, push)
@@ -190,7 +192,7 @@ export const hurtFoe = (
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, kind, direction, isMighty } = blow
+  const { foe, kind, direction, isMighty, isLight } = blow
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -221,12 +223,12 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     blow.damage * run.odd.blow * (softness?.(foe) ?? 1) * through * keen
   foe.health -= dealt
   foe.isNicked = true
-  if (!isAtTrick(foe)) {
+  if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
     foe.vy = -FOE_THROW_UP / heft
   }
-  run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
+  run.freeze = Math.max(run.freeze, blowStats(run.hero, run.stats).hitFreeze)
   run.events.push({
     type: "foeHit",
     x,
@@ -235,9 +237,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     damage: dealt,
     direction,
     ...(isMuffled && { isMuffled }),
+    ...(isLight && { isLight }),
   })
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
-  if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
+  if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
     // One that is stunned for longer already stays so.
     const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
     foe.stunSteps = Math.max(foe.stunSteps, steps)

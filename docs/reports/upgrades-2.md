@@ -61,7 +61,8 @@ Which heir they wait for is in `src/sim/almanac.ts`, on pages that had no upgrad
 
 - All tricks have tests that failed first, in `test/sim/tricks/`. The unit tests pass here, and the browser tests at GitHub.
 - I looked at the effects in a browser, one staged picture each, not in motion.
-- The bot of `npm run balance` played 24 runs for each row, before the last merge of `main` and before the attic's things were moved apart:
+- The bot of `npm run balance` played 24 runs for each row, before the last two merges of `main` (the pair that can be answered, the
+  acrobat) and before the attic's things were moved apart:
 
 | Two levels of it, nothing else | `main`: won, at the boss | here: won, at the boss |
 | ------------------------------ | ------------------------ | ---------------------- |
@@ -85,6 +86,8 @@ are the same as without, so **that one isn't measured at all**. Levels 3 to 6, w
 
 - **The sounds were never heard** by anybody. They are short and quiet on purpose.
 - **Last levels have not been measured**, only tested one by one. They are the first thing for claude/balance to look at.
+- **The new Magpie** came last. The tricks are as strong with its small stabs as with other heroes, which one test checks for the egg.
+  Nobody has played it with them, and Nimble Wrists is the one to try first.
 - **Attic Key:** by some doors of the scullery there is little free floor. Then a thing stands on a shelf near by, and has to be climbed to.
 - **The Deep Purse** is still the least felt of all before its third level.
 - **The Swallow Ribbon and the Loose Lid's first levels** I left as they were.
@@ -102,6 +105,7 @@ are the same as without, so **that one isn't measured at all**. Levels 3 to 6, w
 - What it does in a fight is in `src/sim/tricks/`, one file each, with what they share in `around.ts`.
 - It tells of itself with `show(...)`, an "upgrade" event with a `what` of its own. How that looks is in `src/draw/effects/upgrades.ts`,
   how it sounds in `src/sound/upgrades.ts`, and what is worn all the time is in `src/draw/upgrades/worn.ts`.
+- A trick that hurts takes `usualDamage(stats)`, not `stats.damage`, or it is nothing with the Magpie.
 - When it opens is a line in `src/sim/almanac.ts`.
 - Add its name to `UPGRADES` in `scripts/balance.mjs`, or it isn't measured.
 - State that is copied for looking ahead: give a list in `hero` or in a foe a new list, don't push into the old one.

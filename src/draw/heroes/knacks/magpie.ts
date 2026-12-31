@@ -272,6 +272,35 @@ const createMissing = () => {
   }
 }
 
+/** So near the end of its time a mark flickers. */
+const MARK_FADES = 40
+/** A feather of its own in whoever it went through: here the knives go deep. */
+const drawMark = (g: Graphics, { x, y }: PointData, left: number) => {
+  if (left < MARK_FADES && left % 8 < 3) return
+  const sway = Math.sin(left * 0.16) * 0.22
+  const at = (aside: number, up: number) => [
+    x + Math.cos(sway) * aside + Math.sin(sway) * up,
+    y + Math.sin(sway) * aside - Math.cos(sway) * up,
+  ]
+  const vane = [
+    ...at(0, 0),
+    ...at(17, 24),
+    ...at(18, 50),
+    ...at(0, 80),
+    ...at(-18, 50),
+    ...at(-17, 24),
+  ]
+  const tip = [...at(18, 50), ...at(0, 80), ...at(-18, 50), ...at(0, 42)]
+  g.poly(vane)
+    .fill(COLORS[2])
+    .stroke({ color: INK, width: 6, join: "round" })
+    .poly(tip)
+    .fill("#ffffff")
+    .moveTo(...(at(0, -12) as [number, number]))
+    .lineTo(...(at(0, 68) as [number, number]))
+    .stroke({ color: GOLD, width: 5, cap: "round" })
+}
+
 /** Green seals for as many blows as a foe still pays for. */
 const drawDebt = (g: Graphics, { x, y }: PointData, owed: number) => {
   for (let i = 0; i < owed; i += 1) {
@@ -346,6 +375,17 @@ const create = (sparks: Sparks): KnackView => {
         })
         break
       }
+      case "marked":
+        sparks.crack(event, { reach: 60, colors: PALE })
+        sparks.burst(event, {
+          count: 5,
+          colors: COLORS,
+          vx: Math.sign(hero.vx) * 6,
+          vy: -5,
+          speed: 5,
+          gravity: 0.2,
+        })
+        break
       case "grab":
         sparks.burst(event, {
           count: 3,
@@ -443,9 +483,10 @@ const create = (sparks: Sparks): KnackView => {
     }
   }
 
-  /** The light that it leaves behind on its way through a foe. */
+  /** The light that it leaves behind, on its way through a foe above all. */
   const leaveLight = (hero: Hero, { act }: MagpieKnack) => {
-    const isFast = act?.what === "flit" || act?.what === "pulled"
+    const isFast =
+      act?.what === "flit" || act?.what === "pulled" || hero.move === "dash"
     if (!isFast) {
       if (streakOf === "hero") streakOf = null
       return
@@ -489,16 +530,17 @@ const create = (sparks: Sparks): KnackView => {
     }
   }
 
-  /** Its knife leaves a scratch of light in the wall that it slides down. */
+  /** Its knife leaves a scratch of light in the wall that it is on. */
   const scratch = ({ x, y, vy, width, cling }: Hero) => {
-    if (cling === 0 || vy <= 0 || time % 3 !== 0) return
+    if (cling === 0 || time % 3 !== 0) return
     sparks.burst(
-      { x: x + cling * (width / 2), y: y - 112 },
+      // Its hands scratch on the way down, and its feet on the way up.
+      { x: x + cling * (width / 2), y: y - (vy > 0 ? 112 : 8) },
       {
         count: 1,
         colors: ["#e4f6ff", GOLD],
         vx: cling * 2,
-        vy: -5,
+        vy: vy > 0 ? -5 : 3,
         speed: 2,
         size: 18,
         life: 16,
@@ -608,6 +650,12 @@ const create = (sparks: Sparks): KnackView => {
       const { x, y } = placeOf(foe, alpha)
       const top = y - foe.height - 34
       const owed = state.debts[foe.id]?.blows ?? 0
+      const marked = state.marks[foe.id] ?? 0
+      if (marked > 0) {
+        // Beside what was stolen, if anything was.
+        const aside = (state.robbed[foe.id]?.steps ?? 0) > 0 ? 40 : 0
+        drawMark(seals, { x: x + aside, y: top + 22 }, marked)
+      }
       if (owed > 0) drawDebt(seals, { x, y: y + 13 }, owed)
       const robbed = state.robbed[foe.id]
       if (!robbed || robbed.steps === 0) continue

@@ -224,6 +224,12 @@ const SOUNDS: {
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
   },
+  secret(synth) {
+    // Three notes that rise, until secrets have voices of their own.
+    for (const [i, from] of [660, 880, 1320].entries()) {
+      tone(synth, { from, after: i * 0.09, length: 0.4, loud: 0.13 })
+    }
+  },
   sweep(synth, { what }) {
     // Plain bristles, and a whistle for who flies away, until it has a voice.
     const brush = { length: 0.12, loud: 0.16, q: 0.9 }

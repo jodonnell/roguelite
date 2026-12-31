@@ -1,3 +1,4 @@
+import { usualDamage } from "@/src/sim/stats"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { middleOf, show } from "./around"
@@ -35,7 +36,7 @@ export const endHops = (run: Run) => {
       look: "gust",
       isFriendly: true,
       size: GUST_SIZE,
-      damage: stats.damage * GUST_PART,
+      damage: usualDamage(stats) * GUST_PART,
       gravity: 0,
       x: x + way * GUST_SIZE,
       y,

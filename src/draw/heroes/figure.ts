@@ -2,7 +2,7 @@ import { isWon } from "@/src/sim/room"
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
-import { type Hero, isCharged } from "@/src/sim/hero"
+import { blowStats, type Hero, isCharged } from "@/src/sim/hero"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
@@ -192,7 +192,8 @@ type WeaponState = Readonly<{
   full: number
 }>
 
-const weaponStateOf = ({ hero, stats }: Run): WeaponState => {
+const weaponStateOf = ({ hero, stats: usual }: Run): WeaponState => {
+  const stats = blowStats(hero, usual)
   const { chargeSteps, streakMost, ladleful } = stats
   const isHeld = hero.move === "swing" && isCharged(hero, stats)
   return {

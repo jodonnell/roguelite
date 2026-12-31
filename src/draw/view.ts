@@ -33,6 +33,7 @@ import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
+import { createSecretsView } from "./secrets"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { createSiegeView } from "./siege"
@@ -90,6 +91,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const worn = createWornView()
+  const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes)
@@ -132,11 +134,16 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
+    { view: secrets.back },
     { view: quirks.behind },
     foes,
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
+    {
+      ...secrets,
+      step: (now) => secrets.step(now, seen),
+    },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
@@ -165,7 +172,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
-    children: [hud.view, plate.view, siege.banner, folk.slate, story.view],
+    children: [
+      hud.view,
+      plate.view,
+      siege.banner,
+      secrets.page,
+      folk.slate,
+      story.view,
+    ],
   })
   /** The room, from the world outside to what is nearer than the hero. */
   const scene = new Container({

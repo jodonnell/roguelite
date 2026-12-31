@@ -146,6 +146,21 @@ describe("the last level", () => {
     expect(last[0]).toBeGreaterThan(0)
   })
 
+  it("of the spare egg is no weaker with a hero of many small stabs", () => {
+    const run = wearing("spareEgg", {
+      hero: "magpie",
+      level: 2,
+      floor: "#......@.c.....#",
+    })
+    foesOf(run)[0].health = 1000
+    const [lost] = lostBy(run, () => {
+      hurtHero(run, run.hero.health, run.hero.x - CELL)
+      play(run, {}, 60)
+    })
+    // As much as when the foe is open to the stabs.
+    expect(lost).toBeGreaterThan(run.stats.damage * run.stats.edge)
+  })
+
   it("of the helm sends shots back as it rings", () => {
     const { last, before } = atTheEnd("politeHelm", (level) => {
       const run = wearing("politeHelm", { level })

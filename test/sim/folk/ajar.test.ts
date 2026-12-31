@@ -141,6 +141,8 @@ describe("Ajar", () => {
       const guest = createGuest(run, "ajar", { room: run.at, x: 0, y: 0 })
       const home = homeOf(guest)
       for (let room = 0; room < run.castle.rooms.length; room += 1) {
+        // A room behind a room has no way out until one gets into it.
+        if (run.rooms[room].doors.length === 0) continue
         let at = room
         for (let doors = 0; at !== home.room; doors += 1) {
           expect(doors).toBeLessThan(run.castle.rooms.length)

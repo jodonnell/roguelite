@@ -3,12 +3,14 @@ import type { Foe } from "./foes/foe"
 import { mightOf } from "./finds/harm"
 import { strengthen } from "./gear/powers"
 import { CELL, cellAt } from "./grid"
+import { blowStats } from "./hero"
 import { spillGold } from "./loot"
 import { powerOf } from "./strike"
 import { launch } from "./shots"
 import { returnShot } from "./shotWays"
 import { sendFireflies } from "./spell"
 import type { Run } from "./state"
+import { usualDamage } from "./stats"
 import { kindOf } from "./stepFoes"
 import { canCut } from "./stepShots"
 import { hitIn } from "./hits"
@@ -57,7 +59,7 @@ export const ringBack = (run: Run, part: number) => {
   if (stats.answer === 0 || run.ending) return
   const y = hero.y - hero.height / 2
   events.push({ type: "helm", x: hero.x, y })
-  hitAround(run, HELM_REACH, stats.damage * stats.answer * part)
+  hitAround(run, HELM_REACH, usualDamage(stats) * stats.answer * part)
   if (!stats.answersShots) return
   for (const shot of run.shots.filter(canCut)) {
     const far = Math.hypot(shot.x - hero.x, shot.y - shot.height / 2 - y)
@@ -80,7 +82,9 @@ const scratch = (run: Run) => {
   const { left, right, top, bottom } = boxOf(hero)
   const around = { left: left - AROUND, right: right + AROUND, top, bottom }
   const before = [...hero.struck]
-  hitIn(run, around, () => stats.damage * stats.dashDamage, { kind: "find" })
+  hitIn(run, around, () => usualDamage(stats) * stats.dashDamage, {
+    kind: "find",
+  })
   if (stats.thornSteps === 0) return
   for (const foe of run.rooms[run.at].foes) {
     if (before.includes(foe.id) || !hero.struck.includes(foe.id)) continue
@@ -107,7 +111,7 @@ const kindle = (run: Run) => {
         look: "flame",
         isFriendly: true,
         size: FLAME_SIZE,
-        damage: stats.damage * FLAME_PART,
+        damage: usualDamage(stats) * FLAME_PART,
         gravity: 0,
         x,
         y: hero.y,
@@ -120,11 +124,14 @@ const kindle = (run: Run) => {
   }
 }
 
+/** Whether a swing begins to hit in this step. */
+export const isCutting = ({ hero, stats }: Run) =>
+  hero.move === "swing" && hero.moveSteps === blowStats(hero, stats).windup
+
 /** Lets every third swing fly on by itself. */
 const flyOn = (run: Run) => {
   const { hero, stats } = run
-  const isCutting = hero.move === "swing" && hero.moveSteps === stats.windup
-  if (!isCutting || stats.charm === 0 || hero.swings % 3 !== 0) return
+  if (!isCutting(run) || stats.charm === 0 || hero.swings % 3 !== 0) return
   launch(run, {
     look: "charm",
     isFriendly: true,
@@ -144,8 +151,7 @@ const flyOn = (run: Run) => {
 const shakeJar = (run: Run) => {
   const { hero, stats, events } = run
   hero.strayRest = Math.max(0, hero.strayRest - 1)
-  const isCutting = hero.move === "swing" && hero.moveSteps === stats.windup
-  if (!isCutting || stats.strays === 0 || hero.strayRest > 0) return
+  if (!isCutting(run) || stats.strays === 0 || hero.strayRest > 0) return
   // They stay in while there is nobody to fly to.
   if (run.rooms[run.at].foes.length === 0) return
   hero.strayRest = STRAY_REST
@@ -222,7 +228,7 @@ const kick = (run: Run) => {
     bottom: hero.y + KICK_UNDER,
   }
   show(run, "cloudBoots", "kick", hero, KICK_UNDER)
-  const damage = stats.damage * stats.airKick
+  const damage = usualDamage(stats) * stats.airKick
   hitIn(run, under, () => damage, { kind: "find", struck: [] })
 }
 
@@ -235,11 +241,11 @@ const burstOut = (run: Run) => {
   if (run.ending) return
   if (owed.includes("scald")) {
     show(run, "porridge", "scald", middleOf(hero), SCALD_REACH)
-    hitAround(run, SCALD_REACH, stats.damage * stats.scald)
+    hitAround(run, SCALD_REACH, usualDamage(stats) * stats.scald)
   }
   if (owed.includes("shell")) {
     show(run, "spareEgg", "shell", middleOf(hero), SHELL_REACH)
-    hitAround(run, SHELL_REACH, stats.damage * stats.shellDamage)
+    hitAround(run, SHELL_REACH, usualDamage(stats) * stats.shellDamage)
   }
   if (owed.includes("pot")) breakPot(run)
 }
