@@ -4,6 +4,7 @@ import {
   HEARS,
   HONEY_STEPS,
 } from "@/src/sim/heroes/knacks/bees/bee"
+import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
@@ -22,8 +23,8 @@ const bees = ({ hero }: Run) => (hero.knack as BeekeeperKnack).bees
 const areDown = (run: Run) => bees(run).filter(({ task }) => task === "down")
 
 /** A foe that only stands there, so far from a keeper with one bee. */
-const sentTo = (away: number) => {
-  const run = runIn(FIELD, {
+const sentTo = (away: number, field = FIELD) => {
+  const run = runIn(field, {
     heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
     stats: { ...heroes.beekeeper.stats, bees: 1 },
   })
@@ -84,5 +85,16 @@ describe("a bee on a foe without honey", () => {
     Object.assign(run.hero, { facing: 1 })
     play(run, { attack: true }, 1)
     playUntil(run, () => areDown(run).length === 1)
+  })
+
+  it("lies on a shelf if that is where it was swatted", () => {
+    const shelves = FIELD.replace(
+      "#..@.c.............#",
+      "#..@.c.............#\n#------------------#\n#..................#\n#..................#\n#..................#",
+    )
+    const { run } = sentTo(FAR, shelves)
+    playUntil(run, () => areDown(run).length === 1)
+    play(run, {}, 60)
+    expect(Math.abs(bees(run)[0].y - run.hero.y)).toBeLessThan(CELL / 2)
   })
 })

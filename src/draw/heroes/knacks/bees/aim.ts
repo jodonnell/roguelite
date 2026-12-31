@@ -1,7 +1,7 @@
 import type { Graphics } from "pixi.js"
 import { INK } from "@/src/draw/look"
 import { foeWith } from "@/src/sim/foes/foe"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import {
   CRASH_ASIDE,
   FLING_SPEED,
@@ -31,7 +31,13 @@ const drawWay = (
   const { grid } = run.rooms[run.at]
   let [x, y] = [from.x, from.y]
   let gone = 0
+  /** Its feet come through the top of a shelf there, which holds it. */
+  const isOnShelf = () =>
+    way.y > 0 &&
+    (y + half) % CELL < 8 &&
+    isThin(cellAt(grid, Math.floor(x / CELL), Math.floor((y + half) / CELL)))
   const isIn = () =>
+    isOnShelf() ||
     isStoneAt(grid, x + Math.sign(way.x) * half, y) ||
     isStoneAt(grid, x, y + (way.y > 0 ? half : 0))
   while (gone < far && !isIn()) {
