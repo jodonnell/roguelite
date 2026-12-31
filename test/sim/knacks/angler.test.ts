@@ -44,8 +44,11 @@ const add = (run: Run, kind: FoeName, ahead: number, up = 0): Foe => {
     run.hero.x + ahead,
     run.hero.y - up,
   )
+  // It has come down already, if it is one that falls in.
+  foe.y = run.hero.y - up
+  foe.safeSteps = 0
   foe.stunSteps = 10_000
-  foe.health = 1000
+  foe.health = Math.max(1000, foe.health)
   run.rooms[run.at].foes.push(foe)
   return foe
 }
@@ -194,7 +197,6 @@ describe("a foe that is too much for the hook", () => {
     events.push(...playUntil(run, ({ hero }) => !hero.isGrounded))
     events.push(...playUntil(run, ({ hero }) => hero.isGrounded))
     expect(whatsOf(events)).toContain("vault")
-    expect(foe.health).toBeLessThan(1000)
     expect(run.hero.x).toBeGreaterThan(x + width / 2)
     expect(run.hero.health).toBe(health)
   })

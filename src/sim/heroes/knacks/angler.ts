@@ -1,11 +1,11 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, FOE_GRAVITY } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { type Hero, startMove } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { hitProp } from "@/src/sim/strike"
 import type { Knack } from "./knack"
 
@@ -98,9 +98,8 @@ const VAULT_MOST = 330
 const RISE_GRAVITY = 1
 const FALL_GRAVITY = 1.35
 
-/** What stops a stunned foe, and pulls it down, as in `stepFoes.ts`. */
+/** What stops a stunned foe, as in `stepFoes.ts`. */
 const STUN_BRAKING = 0.86
-const FOE_GRAVITY = 1.2
 
 const tell = (
   { events }: Run,
@@ -282,7 +281,9 @@ const flyHook = (state: AnglerKnack, run: Run) => {
     const prop = room.props.find((one) => overlaps(box, boxOfProp(one)))
     if (prop) hitProp(run, prop)
     const foe = room.foes.find(
-      (one) => one.safeSteps === 0 && overlaps(box, boxOf(one)),
+      (one) =>
+        one.safeSteps === 0 &&
+        boxesOf(one).some((other) => overlaps(box, other)),
     )
     if (foe) {
       hook(state, run, foe)
@@ -327,7 +328,8 @@ const bowlOver = (run: Run, toss: Toss, foe: Foe, around: number) => {
   const room = run.rooms[run.at]
   for (const other of room.foes) {
     if (other === foe || toss.hits.includes(other.id)) continue
-    if (other.safeSteps > 0 || !overlaps(box, boxOf(other))) continue
+    if (other.safeSteps > 0) continue
+    if (!boxesOf(other).some((met) => overlaps(box, met))) continue
     toss.hits.push(other.id)
     const way: Direction = toss.vx < 0 ? -1 : 1
     hurtFoe(run, other, run.stats.damage * CRASH_PART, way, "knack")

@@ -4,7 +4,7 @@ import { type Hero, startMove } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/strike"
 import type { Knack } from "./knack"
@@ -182,7 +182,8 @@ const rideDown = (state: WarhorseKnack, run: Run) => {
   }
   for (const foe of room.foes) {
     if (state.ridden.includes(foe.id) || foe.safeSteps > 0) continue
-    if (overlaps(lance, boxOf(foe)) && ride(state, run, foe)) {
+    const isMet = boxesOf(foe).some((box) => overlaps(lance, box))
+    if (isMet && ride(state, run, foe)) {
       stumble(state, run)
       return
     }
@@ -193,7 +194,8 @@ const rideDown = (state: WarhorseKnack, run: Run) => {
 const passThrough = ({ ridden }: WarhorseKnack, run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
-    if (!ridden.includes(foe.id) || !overlaps(box, boxOf(foe))) continue
+    if (!ridden.includes(foe.id)) continue
+    if (!boxesOf(foe).some((other) => overlaps(box, other))) continue
     foe.safeSteps = Math.max(foe.safeSteps, 3)
   }
 }
