@@ -1,9 +1,14 @@
 import { hold } from "../heroes/moves"
+import { between, line } from "../glass/brush"
+import { lampEye } from "../glass/gaze"
 import { oval } from "../things/shapes"
 import { snap } from "./swings"
 import type { WeaponLook } from "./weapon"
 
-const WING = ["#1f9a8a", "#2bb5a0", "#187a78"]
+const TEAL = "#1c8a86"
+const WING = { deep: "#14205c", high: "#8af0d0" }
+const CORAL = "#d0604a"
+const CREST = { deep: "#5c1840", high: "#ffc090" }
 const peck = (y: number, turn: number) => ({
   windup: {
     lean: 0.05,
@@ -30,40 +35,87 @@ export const woodpecker: WeaponLook = {
   glass: [
     {
       points: [-18, -4, -58, -20, -66, -4, -52, 2, -62, 14, -20, 14],
-      colors: WING,
+      colors: [TEAL],
       isSharp: true,
-      light: 1.1,
-      cut: (_, y) => (y < -3 ? 0 : y < 5 ? 1 : 2),
+      painted: {
+        ...WING,
+        strokes: between([-22, -2, -58, -12], [-22, 10, -56, 11], 3, (at) =>
+          line(at, 2.4, { strength: 0.6 }),
+        ),
+      },
     },
     {
       points: [-26, 2, -14, -20, 14, -25, 36, -12, 34, 14, 12, 27, -14, 21],
-      colors: ["#fff2d2", "#ffe2a4"],
-      light: 1.2,
-      cut: (x) => (x < 8 ? 0 : 1),
+      colors: ["#ecd4a0"],
+      light: 1.08,
+      outer: 6,
+      painted: {
+        deep: "#85508a",
+        high: "#fffbe0",
+        round: 20,
+        strokes: [
+          [2, 17],
+          [14, 8],
+          [16, 19],
+          [26, 11],
+        ].map(([x, y]) => line([x - 3, y - 2, x, y + 2, x + 3, y - 2], 2.4)),
+      },
     },
     {
       points: [-34, -8, -14, -25, 12, -24, 16, -8, -6, 5, -30, 6],
-      colors: WING,
-      light: 1.15,
-      cut: (x) => (x < -14 ? 2 : x < 2 ? 1 : 0),
+      colors: [TEAL],
+      light: 1.08,
+      painted: {
+        ...WING,
+        round: 14,
+        strokes: [
+          line([10, -16, -8, -8, -28, -4], 2.6, { strength: 0.7 }),
+          line([8, -8, -8, -1, -24, 2], 2.4, { strength: 0.6 }),
+        ],
+      },
     },
     {
       points: [18, -20, -12, -50, 14, -44, 14, -58, 32, -46, 40, -54, 50, -20],
-      colors: ["#ff3a34", "#ff5a3c"],
-      light: 1.4,
+      colors: [CORAL],
+      light: 1.12,
       isSharp: true,
-      cut: (x) => (x < 18 ? 0 : 1),
+      painted: {
+        ...CREST,
+        strokes: [
+          line([30, -22, 14, -36, -2, -44], 2.6, { strength: 0.6 }),
+          line([38, -26, 30, -38, 20, -50], 2.6, { strength: 0.6 }),
+        ],
+      },
     },
-    { points: oval(36, -13, 21, 18), colors: ["#ff4a3a"], light: 1.3 },
     {
-      points: [50, -20, 92, -4, 50, 0],
-      colors: ["#ffd23a", "#ffb01e"],
-      light: 1.35,
-      isSharp: true,
-      cut: (_, y) => (y < -8 ? 0 : 1),
+      points: oval(36, -13, 21, 18),
+      colors: [CORAL],
+      light: 1.1,
+      painted: { ...CREST, round: 16 },
     },
-    { points: oval(40, -16, 8.5), colors: ["#ffffff"], light: 1.7, outer: 3 },
-    { points: oval(42, -16, 3.4), colors: ["#2b2433"], light: 0.3, outer: 1 },
+    {
+      points: [50, -21, 92, -4, 50, 1],
+      colors: ["#f0b83c"],
+      light: 1.2,
+      isSharp: true,
+      painted: {
+        deep: "#8a3f2c",
+        high: "#fff6b8",
+        strokes: [line([52, -9, 68, -7, 82, -5], 2.6)],
+      },
+    },
+    ...lampEye(
+      {
+        x: 40,
+        y: -15,
+        size: 7.5,
+        color: "#ffd84a",
+        high: "#fffbd0",
+        inward: 1,
+        dark: "#2a0c34",
+      },
+      "sly",
+    ),
   ],
   length: 90,
   bladeLight: ["#fff2b8", "#ff8a5c", "#8fe8d8"],
