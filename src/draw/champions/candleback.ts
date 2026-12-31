@@ -68,7 +68,6 @@ export const candleback = dress("candleback", {
       at: [78, 10],
       light: "#fff0c4",
       looks: {
-        idle: [],
         "strike trick": [
           {
             points: [0, -5, 40, -24, 58, -8, 50, 4, 60, 20, 36, 22, 0, 6],

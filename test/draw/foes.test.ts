@@ -4,6 +4,7 @@ import {
   ALL,
   createFoeFigure,
   type FoeGlass,
+  picturesOf,
   STRIKING,
   WARNING,
 } from "@/src/draw/foes/figure"
@@ -37,6 +38,10 @@ describe.each(glasses)("the glass of a %s", (_, glass) => {
     for (const { pose } of Object.values(glass.poses)) {
       expect(names).toEqual(expect.arrayContaining(Object.keys(pose)))
     }
+  })
+
+  it("has something in each of its pictures", () => {
+    for (const picture of picturesOf(glass)) expect(picture).not.toEqual([])
   })
 
   it("fastens parts to those before them", () => {
