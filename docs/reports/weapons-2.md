@@ -104,6 +104,11 @@ Under **A weapon**, add:
 
 And under **Tests**: a bot that thinks ahead does it on a copy of the run. Whatever new state a hero gets has to be copied in `test/bot/forecast.ts` and `bot.ts`.
 
+## For the ci job
+
+`e2e/castle.spec.ts`, "a run goes from room to room", has 90 seconds and is close to its limit. At GitHub it took between 36 and 90 seconds on
+`main` without these weapons, and between 53 and 90 with them. It ran out of time once here, on its last page.
+
 ## For a person to judge
 
 Bots and scripts have played these, nobody by hand yet.
