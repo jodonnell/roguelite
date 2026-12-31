@@ -107,8 +107,6 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
-  /** How many times over a blow counts now. Once, if nothing is said. */
-  softness?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
