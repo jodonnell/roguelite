@@ -2,7 +2,7 @@ import { fan, shards, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#8a6248", "#966c50", "#7c563e"] }
 const BRASS = { colors: ["#b08a44", "#a07c3a"], light: 0.54 }
@@ -302,7 +302,7 @@ export const toothyPassage: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     cut(box(0, 0, at(96), at(18)), {
       colors: ["#472f66", "#4f356f", "#3f2a5c", "#553b78"],
       light: 0.4,
@@ -335,5 +335,5 @@ export const toothyPassage: Character = {
     pocket(cut)
     hole(cut)
     buttons(cut)
-  },
+  }),
 }

@@ -2,7 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { arch, box, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 /** The one half is scrubbed and labeled, and the other is as it comes. */
 const NEAT = { colors: ["#3c6a78", "#447482", "#365f70"] }
@@ -252,7 +252,7 @@ export const splitPantry: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     tidyHalf(cut)
     looseHalf(cut)
     // The line between them, in chalk
@@ -262,8 +262,8 @@ export const splitPantry: Character = {
         light: 0.6,
       })
     }
-  },
-  front(cut) {
+  }),
+  front: waking((cut) => {
     // Whose it is, on each side of the wall: a T of brass, and a scrawl
     for (const [i, x] of [PIER[0] + 1, PIER[1] - 1].entries()) {
       cut(ellipse(at(x), at(6.4), at(0.66), at(0.66), 20), {
@@ -274,5 +274,5 @@ export const splitPantry: Character = {
         lead: 5,
       })
     }
-  },
+  }),
 }

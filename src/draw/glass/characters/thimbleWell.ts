@@ -2,7 +2,7 @@ import { fan, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const ROPE = { colors: ["#a8946c"], light: 0.46 }
 const WOOD = { colors: ["#6a5470", "#745e7a", "#5e4a66"] }
@@ -216,7 +216,7 @@ export const thimbleWell: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     cut(box(0, 0, at(32), at(18)), {
       colors: ["#28264c"],
       light: 0.3,
@@ -242,5 +242,5 @@ export const thimbleWell: Character = {
       },
     )
     table(cut)
-  },
+  }),
 }

@@ -2,7 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells, shelf } from "./joinery"
+import { at, beam, board, cells, shelf, waking } from "./joinery"
 
 const WOOD = { colors: ["#7a5644", "#86604c", "#6c4c3c"] }
 const PLASTER = ["#8a86a0", "#9490aa", "#807c96"]
@@ -268,11 +268,11 @@ export const twoStairs: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     parlour(cut)
     windows(cut)
     balconies(cut)
     garden(cut)
-  },
-  front: house,
+  }),
+  front: waking(house),
 }

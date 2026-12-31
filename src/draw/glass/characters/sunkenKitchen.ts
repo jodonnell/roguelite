@@ -2,7 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#6a4a44", "#74524a", "#5e403c"] }
 const COPPER = ["#b0703c", "#be7c46", "#a06434"]
@@ -283,7 +283,7 @@ export const sunkenKitchen: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     // Where the kitchen was, there are tiles.
     cut(box(0, 0, at(64), at(OLD)), {
       colors: ["#38507a", "#3e5682", "#334a72", "#465e8a"],
@@ -338,5 +338,5 @@ export const sunkenKitchen: Character = {
     crane(cut)
     larder(cut)
     table(cut)
-  },
+  }),
 }

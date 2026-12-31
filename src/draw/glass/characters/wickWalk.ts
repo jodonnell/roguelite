@@ -2,7 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { arch, box, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#74564e", "#805f56", "#684a44"] }
 const IRON = { colors: ["#7a7694"], light: 0.46 }
@@ -323,7 +323,7 @@ export const wickWalk: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     cut(box(0, 0, at(64), at(18)), {
       colors: ["#3c3664", "#423c6c", "#35305a", "#4a4476"],
       light: (_, y) => 0.42 - (y / at(18)) * 0.08,
@@ -352,5 +352,5 @@ export const wickWalk: Character = {
     cake(cut)
     lofts(cut)
     stacks(cut)
-  },
+  }),
 }

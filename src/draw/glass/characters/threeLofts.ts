@@ -2,7 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#5c4a5e", "#665268", "#524256"] }
 const HAY = ["#9a7a3c", "#a88644", "#8a6c36", "#b49250"]
@@ -210,7 +210,7 @@ export const threeLofts: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     cut(box(0, at(12), at(32), at(24)), {
       colors: ["#26305c", "#2c3664", "#222a54", "#303a6a"],
       light: 0.36,
@@ -232,8 +232,8 @@ export const threeLofts: Character = {
     }
     straws(cut, 1.2, 6.8, 26)
     straws(cut, 21, 26, 11)
-  },
-  front(cut) {
+  }),
+  front: waking((cut) => {
     // The heap at the wall is hay, as deep as one likes.
     cut(cells([1, 29.27, 3.95, 29.27, 8.68, 34, 1, 34]), {
       colors: HAY,
@@ -247,5 +247,5 @@ export const threeLofts: Character = {
       lead: 6,
       inner: 2.4,
     })
-  },
+  }),
 }

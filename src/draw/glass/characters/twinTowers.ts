@@ -3,7 +3,7 @@ import { scatter } from "../noise"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#6a5058", "#745a62", "#5e464e"] }
 const PALE = ["#5a6088", "#646a92", "#50567e"]
@@ -361,7 +361,7 @@ export const twinTowers: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     sky(cut)
     town(cut)
     post(cut)
@@ -369,5 +369,5 @@ export const twinTowers: Character = {
     tower(cut)
     hall(cut)
     block(cut)
-  },
+  }),
 }

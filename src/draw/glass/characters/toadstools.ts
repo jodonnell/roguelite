@@ -2,7 +2,7 @@ import { fan, shards, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, board, cells } from "./joinery"
+import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#5a4a50", "#64545a", "#504248"] }
 const BRASS = { colors: ["#a07a3c", "#ae8844", "#927034"], light: 0.54 }
@@ -306,7 +306,7 @@ export const toadstools: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  back(cut) {
+  back: waking((cut) => {
     // Paper on the wall, as green as if somebody had chosen it
     cut(box(0, 0, at(64), at(14)), {
       colors: ["#24444a", "#294c50", "#203c44", "#2e5254"],
@@ -382,5 +382,5 @@ export const toadstools: Character = {
     reeds(cut, 11.6, 16, 4)
     reeds(cut, 40, 14, 1)
     reeds(cut, 60.8, 14, 3)
-  },
+  }),
 }
