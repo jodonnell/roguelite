@@ -37,6 +37,10 @@ stage.app.ticker.add(() => {
   volumeView.draw(volume, game.screen)
 })
 loop.start()
+// Another window is used, or a gamepad was pulled out.
+for (const type of ["blur", "gamepaddisconnected"]) {
+  window.addEventListener(type, game.goAway)
+}
 
 // With ?debug the game can be looked into and changed from the console.
 if (query.has("debug")) Object.assign(window, { game })

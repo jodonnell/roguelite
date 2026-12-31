@@ -21,6 +21,8 @@ export type Game = Readonly<{
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
   step: (buttons: Buttons) => void
+  /** Pauses a run, as nobody is there to play it. */
+  goAway: () => void
 }>
 
 type GameOptions = Readonly<{ storage: SaveStorage; seed: number }>
@@ -149,6 +151,9 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       shownSteps += 1
       const takesPresses = isSettled()
       stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
+    },
+    goAway() {
+      if (screen.name === "run") screen.isPaused = true
     },
   }
 }
