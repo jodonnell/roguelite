@@ -104,6 +104,10 @@ type Result = Readonly<{
   visits: readonly Visit[]
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
+  /** Which of the things that only some castles hold were in this one. */
+  holds: readonly string[]
+  /** It fell while gates were shut. */
+  fellBesieged: boolean
   givenUp: readonly RoomName[]
   upgrades: number
   /** What it wore at the end, by name and tier. */
@@ -326,6 +330,9 @@ export const playRun = (setting: Setting) => {
         : "",
     health: run.stats.health,
     visits: [...visits.values()],
+    holds: run.holds,
+    fellBesieged:
+      run.ending === "fallen" && run.rooms[run.at].siege?.state === "shut",
     hurts,
     met,
     givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
@@ -617,6 +624,7 @@ export const playLegacy = (
       renown: renownOf(legacy),
       gone,
       left: leftOf(legacy),
+      known: gone > 0 ? legacy.folk : undefined,
       boss,
       color: startColorOf(legacy),
     })

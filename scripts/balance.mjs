@@ -358,6 +358,23 @@ if (isWanted("legacies")) {
         .map((win) => (win === Infinity ? `over ${MOST_HEIRS}` : win))
         .join(", ")}. In the middle: ${middle(wins)}.`,
     )
+    // The first heir has a castle of its own.
+    const later = legacies.flatMap((heirs) => heirs.slice(1))
+    print(
+      "Heirs from the second on, by what their castles held",
+      [...new Set(later.flatMap(({ holds }) => holds))].sort().map((name) => {
+        const having = later.filter(({ holds }) => holds.includes(name))
+        const others = later.filter(({ holds }) => !holds.includes(name))
+        const atBoss = (list) => percent(part(list, (run) => run.isAtBoss))
+        return {
+          name,
+          heirs: having.length,
+          "at the boss": atBoss(having),
+          "of the others": atBoss(others),
+          "fell besieged": percent(part(having, (run) => run.fellBesieged)),
+        }
+      }),
+    )
     const fights = legacies.map((heirs) => heirs.at(-1)).filter(didWin)
     const seconds = fights.map((run) => Math.round(run.bossSteps / 60))
     const byHero = countBy(legacies.flat(), ({ hero }) => hero)
