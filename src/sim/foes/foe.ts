@@ -9,6 +9,7 @@ import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Heft } from "./hundredwightHeft"
 import type { FoeName } from "./index"
+import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
 /**
@@ -44,10 +45,6 @@ export type Foe = Body & {
   stunSteps: number
   /** Steps for which it is held quite still, and does no harm. */
   heldSteps: number
-  /** It is honey that holds it. */
-  isSticky: boolean
-  /** Which hand of the hero has hit it last, and in which step. */
-  touch: Readonly<{ hand: "knack" | "weapon"; step: number }> | null
   /** Something has hurt it since it was last at home. */
   isNicked: boolean
   /** Steps for which nothing can hurt it, and its touch does no harm. */
@@ -62,8 +59,6 @@ export type Foe = Body & {
   isWarded: boolean
   /** The hero's gold that it has on it. */
   purse: number
-  /** Its pocket has been emptied from behind. */
-  isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
   /** In flour, a step takes it two: this far it has yet to go in the second. */
@@ -93,6 +88,8 @@ export type Foe = Body & {
   mind?: Mind
   /** What the Hundredwight does. It is never changed in place. */
   heft?: Heft
+  /** What the Stenotaph is up to. It is never changed in place. */
+  clerk?: Clerk
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -130,6 +127,8 @@ export type FoeKind = Readonly<{
   parts?: (foe: Foe) => readonly Part[]
   /** Whether its touch does nothing now. */
   isHarmless?: (foe: Foe) => boolean
+  /** Whether only its parts do harm now, and its body doesn't. */
+  isBodyHarmless?: (foe: Foe) => boolean
   /** What it hurts of the other foes now, as it doesn't look who is there. */
   tramples?: (foe: Foe) => Readonly<{ box: Box; damage: number }> | null
   /** What it leaves behind when it falls. */
@@ -185,6 +184,8 @@ export type FoeKind = Readonly<{
    * themselves is a "find".
    */
   yields?: (foe: Foe, kind: BlowKind) => number
+  /** It is no guard that it holds up: not even a mighty blow gets more through to it. */
+  isStone?: boolean
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

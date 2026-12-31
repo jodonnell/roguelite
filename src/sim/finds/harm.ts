@@ -28,12 +28,13 @@ const PLAIN_DAMAGE = 10
 /**
  * What a find takes that is as strong as a plain blow. It is the same for all
  * heroes and weapons, as a slow one would gain too much by it, and grows with
- * their upgrades.
+ * their upgrades. However weak a family begins, it isn't less: what is found is to
+ * be felt at once.
  */
 export const mightOf = ({ heir, stats, weapon }: Run): number => {
   const hero = heroes[heir.hero]
   const { damage } = weapon ? wield(hero, weapons[weapon]) : hero.stats
-  return (PLAIN_DAMAGE * stats.damage) / damage
+  return PLAIN_DAMAGE * Math.max(1, stats.damage / damage)
 }
 
 /** The same for whoever helps the hero, as they spur each other on. */

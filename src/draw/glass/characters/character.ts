@@ -18,6 +18,8 @@ export type Character = Readonly<{
   stoneCut?: Cut
   /** Which great window it has, or none. */
   window?: WindowName | null
+  /** Both of its sides are alike, so its window is right in the middle. */
+  isEven?: boolean
   /** Where the light that pours in comes from, and what it seems to come through. */
   sun?: Place
   /** The middle of what shines: a window of its own, a stove, a hole in the roof. */

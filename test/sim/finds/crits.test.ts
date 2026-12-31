@@ -52,6 +52,20 @@ describe("a crit", () => {
     expect(loss).toBeCloseTo(2 * plain)
   })
 
+  it("is what a lucky blow is, for whoever has a lucky penny", () => {
+    const run = plainRun()
+    run.stats.luck = 1
+    const [{ loss, isCrit }] = blows(run, 1)
+    expect(isCrit).toBe(true)
+    expect(loss).toBeCloseTo(2 * plain)
+  })
+
+  it("isn't doubled twice if it is lucky as well", () => {
+    const run = plainRun(["eggshellCrown"])
+    run.stats.luck = 1
+    expect(blows(run, 1)[0].loss).toBeCloseTo(2 * plain)
+  })
+
   it("does more with each find that has to do with crits", () => {
     const [{ loss: once }] = blows(plainRun(["eggshellCrown"]), 1)
     const both = plainRun(["eggshellCrown", "threeLeggedMetronome"])

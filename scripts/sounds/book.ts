@@ -4,6 +4,7 @@ import { findNames } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { ATTACKS as HUNDREDWIGHT_ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
+import { ATTACKS as STENOTAPH_ATTACKS } from "@/src/sim/foes/stenotaphAttacks"
 import { ATTACKS as TOLLCRAB_ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type PairName, pairs } from "@/src/sim/pairs"
@@ -64,6 +65,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   puddlewick: ["", "round"],
   slipsmith: ["oil", "squirt"],
   sloshpot: ["", "lead"],
+  stenotaph: Object.keys(STENOTAPH_ATTACKS),
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB_ATTACKS),
   treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
@@ -393,40 +395,26 @@ export const readBook = (): Book => ({
   ),
   finds: [
     ...findNames.map((find) => entry(find, { type: "find", find, reach: 90 })),
-    ...alone([
-      "nip",
-      "bundle",
-      "cards",
-      "browse",
-      "gained",
-      "umbrella",
-      "pocket",
-    ]),
+    ...alone(["nip", "bundle", "cards", "browse", "gained", "umbrella"]),
     entry("coin", { type: "coin", row: 0 }),
     entry("coin 5", { type: "coin", row: 5 }),
     entry("cake", { type: "cake" }),
     entry("jar", { type: "propHit", prop: "jar", isBroken: true }),
     entry("chest", { type: "propHit", prop: "chest", isBroken: true }),
     ...[
-      ["porridge", "skin"],
-      ["porridge", "scald"],
-      ["porridge", "stand"],
-      ["whetstone", "keen"],
-      ["deepPurse", "pays"],
-      ["nimbleWrists", "dashCut"],
+      ["luckyPenny", "lucky"],
       ["nimbleWrists", "round"],
-      ["honeyThimble", "stick"],
-      ["honeyThimble", "pot"],
       ["cloudBoots", "kick"],
       ["heavyHeels", "heave"],
       ["brambleGarters", "thorns"],
       ["spareEgg", "shell"],
       ["sourdoughSpine", "rises"],
-      ["duet", "answer"],
-      ["dogEar", "pages"],
-      ["goodChina", "smash"],
-      ["hopscotch", "hop"],
-      ["hopscotch", "home"],
+      ["doorKnocker", "knocks"],
+      ["fallingPiano", "lands"],
+      ["helpingHand", "comes"],
+      ["helpingHand", "sweeps"],
+      ["secondWave", "rolls"],
+      ["thunderHooves", "strikes"],
     ].map(([upgrade, what]) =>
       entry(`${upgrade} ${what}`, { type: "upgrade", upgrade, what, reach: 1 }),
     ),

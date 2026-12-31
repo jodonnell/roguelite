@@ -21,7 +21,6 @@ import { cutShots } from "./stepShots"
 import { throwWeapon } from "./thrown"
 import { middleOf, show } from "./tricks/around"
 import { heave } from "./tricks/heels"
-import { countHop, hopping } from "./tricks/hops"
 
 /** A swing also gets what is close behind the hand. */
 const SWING_BEHIND = 20
@@ -87,11 +86,9 @@ const plunge = (run: Run) => {
   const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  const damageTo = () =>
-    stats.damage * stats.plunge * angerOf(run) * hopping(run)
+  const damageTo = () => stats.damage * stats.plunge * angerOf(run)
   if (hitIn(run, under, damageTo, { kind: "plunge" }) || isOnSpikes) {
     bounce(hero, stats, events)
-    countHop(run)
     for (const foe of run.rooms[run.at].foes) {
       if (hero.struck.includes(foe.id)) foe.bounces += 1
     }

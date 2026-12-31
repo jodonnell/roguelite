@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Input } from "@/src/sim/input"
+import { isClear } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -258,6 +259,25 @@ describe("a bell with a foe's likeness", () => {
     run.rooms[run.at].foes = [near]
     standBefore(run, bell, 90)
     playUntil(run, isSolved(laid), { attack: true }, 60)
+  })
+
+  it("calls another one, without a coin on it, once the last has fallen", () => {
+    const { run, bell, foe } = before()
+    const room = run.rooms[run.at]
+    for (let i = 0; i < 3; i += 1) {
+      expect(room.foes).toEqual([])
+      strikeAt(run, bell)
+      play(run, {}, 30)
+    }
+    expect(room.foes.map(({ kind, isCopy }) => [kind, isCopy])).toEqual([
+      [foe, true],
+    ])
+    const [called] = room.foes
+    expect(isClear(called, room.grid)).toBe(true)
+    // It isn't rung by whoever has just come.
+    expect(Math.abs(called.x - bell.x)).toBeGreaterThan(2 * CELL)
+    for (let i = 0; i < 3; i += 1) strikeAt(run, bell)
+    expect(room.foes).toHaveLength(1)
   })
 
   it("doesn't ring for anybody else", () => {

@@ -124,17 +124,6 @@ describe("the clock that runs late", () => {
     expect(run.hero.health).toBe(health)
   })
 
-  it("gives back no more than honey has let through", () => {
-    const run = plainRun(["lateClock"])
-    run.hero.honey = lostBy(plain) / 2
-    run.hero.health = run.stats.health / 2
-    const { health } = run.hero
-    touch(run)
-    expect(run.hero.health).toBe(health - lostBy(plain) / 2)
-    fellOne(run)
-    expect(run.hero.health).toBe(health)
-  })
-
   it("leaves the last blow as it was", () => {
     const run = plainRun(["lateClock"])
     run.hero.health = 2

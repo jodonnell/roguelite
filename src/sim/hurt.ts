@@ -24,10 +24,15 @@ import type { ShotLook } from "./shots"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf, natureOf } from "./stepFoes"
 import { middleOf, show } from "./tricks/around"
-import { isInTurn, ringDuet } from "./tricks/duet"
-import { drip, feed, spendHoney } from "./tricks/honey"
-import { soften, stand } from "./tricks/porridge"
-import { isKeen, strikeSparks } from "./tricks/whetstone"
+import {
+  sharpen,
+  tellGone,
+  tellLanded,
+  tellSlipped,
+  tellWounded,
+} from "./tricks/bought"
+import { feed } from "./tricks/honey"
+import { isLucky } from "./tricks/luck"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -81,8 +86,11 @@ export const hurtHero = (
 ): boolean => {
   const { hero, stats } = run
   if (run.ending || hero.safeSteps > 0) return false
-  if (stats.dashIsSafe && hero.move === "dash") return false
   const harm: Harm = { damage, fromX, by }
+  if (stats.dashIsSafe && hero.move === "dash") {
+    tellSlipped(run, harm)
+    return false
+  }
   if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {
@@ -100,8 +108,9 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
-  const spared = harmOf(run, softenByCraft(run, soften(run, steady)))
-  const lost = spendHoney(run, spared * (1 - gainOf(run, "thorns")))
+  const softened = softenByCraft(run, steady * stats.harm)
+  const lost = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
+  const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
@@ -129,7 +138,8 @@ export const hurtHero = (
     foe: foeBehind(run, by)?.id,
   })
   tellHurt(run, harm)
-  if (hero.health === 0 && !stand(run) && !hatch(run)) {
+  tellWounded(run, before - hero.health)
+  if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
     run.felledBy = fellerBy(by)
     run.freeze = LAST_FREEZE
@@ -162,7 +172,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 }
 
 /** A foe has no health left. */
-const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
+const fell = (run: Run, foe: Foe, direction: Direction) => {
   if (hasLastWord(run, foe)) return
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -173,10 +183,8 @@ const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
   if (!foe.isCopy) leaveGlimmer(run, foe)
   colorRoom(room)
   room.foes = room.foes.filter((other) => other !== foe)
-  strikeSparks(run, foe, { isKeen, hasFelled: true })
   if (!foe.isCopy) {
     feed(run, run.stats.healthPerFoe)
-    drip(run, foe)
   }
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
@@ -196,6 +204,7 @@ const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
   const rank = foe.reign ? "champion" : foe.isCopy ? "copy" : undefined
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
+  if (!foe.isCopy) tellGone(run, foe)
   if (!foe.isCopy) spillGold(run, payOf(foe, gold), x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
@@ -246,6 +255,7 @@ export const hurtFoe = (
     isLight,
   }
   changeBlow(run, blow)
+  sharpen(run, blow)
   land(run, blow, push)
   if (foe.health > 0) {
     natureOf(foe).feels?.(foe, run, { kind, direction, look })
@@ -257,7 +267,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const { weight, guards, yields, softness, onHit, counter } = natureOf(foe)
+  const { weight, guards, yields, isStone, softness, onHit, counter } =
+    natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
@@ -272,17 +283,15 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const through = (isGuarding && yields?.(foe, kind)) || 1
+  const isHard = isGuarding || !!isStone
+  const through = (isHard && yields?.(foe, kind)) || 1
   const isMuffled = through < 1
-  const isFirst = isKeen(run, blow)
-  const keen = isFirst ? 1 + run.stats.keen : 1
-  const isTurn = isInTurn(run, blow)
-  if (isTurn) blow.damage *= 1 + run.stats.duet
+  const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
   const soft = (softness?.(foe) ?? 1) * through
-  const isBig = isCrit(run, blow)
+  const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
-  const dealt = blow.damage * run.odd.blow * force * crit * soft * keen
+  const dealt = blow.damage * run.odd.blow * force * soft * crit
   foe.health -= dealt
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
@@ -302,6 +311,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
   })
+  if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
     // One that is stunned for longer already stays so.
@@ -312,13 +322,12 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     }
   }
   tellHit(run, blow)
-  if (isTurn) ringDuet(run, blow)
+  tellLanded(run, blow)
   if (foe.health <= 0) {
-    fell(run, foe, direction, isFirst)
+    fell(run, foe, direction)
     return
   }
   if (isAnswer) counter?.answer(foe, run)
-  strikeSparks(run, foe, { isKeen: isFirst, hasFelled: false })
 }
 
 /**
@@ -328,7 +337,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
   foe.health -= damage
-  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1, false)
+  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }
 

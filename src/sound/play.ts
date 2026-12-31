@@ -9,7 +9,7 @@ import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
 import { championSounds } from "./champions"
 import { playFolk } from "./folk"
-import { playSecret } from "./secrets"
+import { playOddment, playSecret } from "./secrets"
 import { SHOTS } from "./shots"
 import { playSweep } from "./sweep"
 import { pageSounds, turnPage } from "./pages/turns"
@@ -161,6 +161,7 @@ const SOUNDS: {
   },
   friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
+  oddment: (synth, { what }) => playOddment(synth, what),
   sweep: (synth, { what }) => playSweep(synth, what),
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
   dash(synth, { hero }) {
@@ -252,13 +253,6 @@ const SOUNDS: {
   },
   calm(synth) {
     chimes(synth, ["A5", "E6"], 0.06, 0.12, 0.5)
-  },
-  pocket(synth) {
-    // A button gives way, and coins knock against each other.
-    tone(synth, { from: 520, to: 1300, length: 0.06, loud: 0.2 })
-    ;[0, 2, 1].forEach((step, i) =>
-      chime(later(synth, 0.05 + i * 0.04), rising(step + 4), 0.1, 0.16),
-    )
   },
   upgrade: (synth, { upgrade, what, reach }) =>
     soundOfUpgrade(synth, upgrade, what, reach),

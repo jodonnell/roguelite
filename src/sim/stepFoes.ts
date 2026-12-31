@@ -47,11 +47,15 @@ export const boxesOf = (foe: Foe): Box[] => {
   return [boxOf(foe), ...soft.map(({ box }) => box)]
 }
 
+/** Where nobody is. The body comes first, also if it does no harm. */
+const NOWHERE: Box = { left: -1e6, right: -1e6, top: -1e6, bottom: -1e6 }
+
 /** All of it that hurts now who touches it, if its touch does harm at all. */
 export const harmsOf = (foe: Foe): Box[] => {
   const parts = natureOf(foe).parts?.(foe) ?? []
   const harmful = parts.filter(({ hurts }) => hurts)
-  return [boxOf(foe), ...harmful.map(({ box }) => box)]
+  const isSoft = kindOf(foe.kind).isBodyHarmless?.(foe)
+  return [isSoft ? NOWHERE : boxOf(foe), ...harmful.map(({ box }) => box)]
 }
 
 // Some foes need this file themselves, so they may not be there yet when it is read.
@@ -83,17 +87,14 @@ export const createFoe = (
     aimY: 0,
     stunSteps: 0,
     heldSteps: 0,
-    isSticky: false,
-    touch: null,
-    isNicked: false,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
     oilSteps: 0,
     alight: 0,
     isInked: false,
+    isNicked: false,
     isWarded: false,
     purse: 0,
-    isPicked: false,
     hitWall: false,
     waited: 0,
     reign: null,
@@ -120,10 +121,10 @@ export const fitsAt = (kind: FoeName, grid: Grid, x: number, y: number) =>
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
   foesHere.map((left) => {
-    const { kind, id, homeX, homeY, purse, isPicked, isCopy, reign } = left
+    const { kind, id, homeX, homeY, purse, isCopy, reign } = left
     const foe = createFoe(kind, id, homeX, homeY)
     const { isSore, rises, hasRisen } = left
-    Object.assign(foe, { purse, isPicked, isCopy, isSore, rises })
+    Object.assign(foe, { purse, isCopy, isSore, rises })
     if (hasRisen) return weaken(foe)
     if (isCopy) foe.health = left.health
     if (!reign) return foe
@@ -228,7 +229,6 @@ const stepFoe = (run: Run, foe: Foe) => {
   foe.safeSteps = Math.max(0, foe.safeSteps - 1)
   if (foe.heldSteps > 0) {
     foe.heldSteps -= 1
-    foe.isSticky &&= foe.heldSteps > 0
     holdStill(foe)
     return
   }

@@ -20,6 +20,7 @@ import {
   affordable,
   buy,
   endRun,
+  isGrown,
   isOpen,
   leftOf,
   type Legacy,
@@ -33,7 +34,7 @@ import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
-import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
+import { nextFeather, nextPlace } from "./feathers"
 import type { TitleChoice, TitlePage } from "./menu"
 import { deedPlaces, gatePlaces } from "./places"
 import { OPENING } from "./opening"
@@ -186,13 +187,8 @@ const firstOf = (legacy: Legacy) =>
     ? FIRST_UPGRADE
     : null
 
-/** Where everything is that can be chosen on the page of upgrades. */
-const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
-  ["go", GO_PLACE],
-  ...names.map(
-    (name) => [name, placeOfFeather(upgrades[name].feather)] as const,
-  ),
-])
+const isUpgrade = (what: unknown): what is UpgradeName =>
+  (names as readonly unknown[]).includes(what)
 
 const isOneOf = <Name>(
   places: ReadonlyMap<Name, unknown>,
@@ -221,6 +217,8 @@ export const createGame = ({
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
   let bought: UpgradeName[] = []
+  /** Where one was on the hen, for the way back to it. */
+  let lastFeather: UpgradeName | null = null
 
   const isSettled = () => shownSteps > SETTLE_STEPS[screen.name]
   const show = (next: Screen) => {
@@ -233,6 +231,7 @@ export const createGame = ({
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
       panes: run?.panes ?? legacy.panes,
+      recipe: run?.recipe ?? legacy.recipe,
       lore: run?.hidden.lore ?? legacy.lore,
     })
   /** The three heirs, once it is settled what was found by the last one. */
@@ -270,6 +269,7 @@ export const createGame = ({
       candles: from.lit,
       deeds: from.deeds,
       panes: from.panes,
+      recipe: from.recipe,
       // The first of the family meets nobody yet: there is enough to find out.
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
@@ -406,7 +406,9 @@ export const createGame = ({
             ? nextDoor(openDoors(legacy), chosen, ...way)
             : null
           const from = isAtDoor ? "go" : chosen
-          screen.chosen = door ?? nextPlace(PLACES, from, ...way)
+          const next = door ?? nextFeather(legacy, from, ...way, lastFeather)
+          if (next !== "go" && !isHenDoor(next)) lastFeather = next
+          screen.chosen = next
         }
         if (!isConfirmed) break
         if (screen.chosen === "go") setOut(nextRun(screen.heir))
@@ -501,7 +503,8 @@ export const createGame = ({
             : buttons,
         )
         const isKept = run.events.some(
-          ({ type }) => type === "room" || type === "secret",
+          ({ type }) =>
+            type === "room" || type === "secret" || type === "oddment",
         )
         if (!day && isKept) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
@@ -601,7 +604,11 @@ export const createGame = ({
       }
       if (screen.name === "upgrades") {
         const isDoor = isHenDoor(what) && openDoors(legacy).includes(what)
-        if (isDoor || isOneOf(PLACES, what)) screen.chosen = what
+        if (isDoor || what === "go") screen.chosen = what
+        else if (isUpgrade(what) && isGrown(legacy, what)) {
+          screen.chosen = what
+          lastFeather = what
+        }
       } else if (screen.name === "wardrobe") {
         const places = wardrobePlaces(legacy.gear.pegs)
         if (isOneOf(places, what)) screen.chosen = what

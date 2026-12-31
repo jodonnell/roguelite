@@ -17,7 +17,7 @@ import { fieldWith, lossOf, putFoe } from "./field"
 const statsWith = (levels: Levels): Stats => {
   const stats: Stats = { ...PLAIN_STATS, ...bellguard.stats }
   for (const [name, level] of Object.entries(levels)) {
-    upgrades[name as UpgradeName].change(stats, level)
+    upgrades[name as UpgradeName].change?.(stats, level)
   }
   return stats
 }

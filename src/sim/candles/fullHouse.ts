@@ -10,6 +10,6 @@ export const CROWNED_SOONER = 2
 export const fullHouse: Candle = {
   name: "The Full House",
   rule: "More enemies attack at once. Champions come sooner, too.",
-  riches: 0.1,
+  riches: 0.05,
   flame: "#ffd45a",
 }

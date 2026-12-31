@@ -22,7 +22,6 @@ export const lateClock: Find = {
   theme: "thorns",
   on: {
     heroHurt(run, { damage }) {
-      // Honey may have taken all of it.
       if (run.ending || damage === 0) return
       setTally(run, "lateClock", damage)
       run.finds.saved.lateClock = LATE_STEPS

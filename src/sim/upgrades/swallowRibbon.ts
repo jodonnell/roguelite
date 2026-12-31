@@ -2,14 +2,20 @@ import type { Upgrade } from "./upgrade"
 
 export const swallowRibbon: Upgrade = {
   name: "Swallow Ribbon",
-  blurb: "Dash through harm as if it weren't there.",
-  brings: ["Nothing hurts in a dash.", "Dash twice before landing."],
-  feather: 14,
-  levels: 2,
-  cost: 240,
-  growth: 2.5,
+  does: "Nothing hurts you while you dash.",
+  joke: "The swallow would like it back by autumn.",
+  brings: [
+    "You are safe for a whole dash.",
+    "You can also dash again sooner.",
+    "You can dash again even sooner.",
+  ],
+  branch: "dash",
+  place: 0,
+  levels: 3,
+  cost: 150,
+  growth: 1.5,
   change(stats, level) {
     stats.dashIsSafe = true
-    if (level >= 2) stats.dashes += 1
+    stats.dashRest = Math.round(stats.dashRest * (1.2 - 0.2 * level))
   },
 }

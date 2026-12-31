@@ -1,19 +1,19 @@
 import type { Upgrade } from "./upgrade"
 
 export const longLook: Upgrade = {
-  name: "Grandmother's Long Look",
-  blurb: "Stand still for a moment. The thrust that follows is meant.",
+  name: "Grandmother’s Long Look",
+  does: "Stand still, and your next thrust hits harder.",
+  joke: "One doesn’t hurry a sentence like that.",
   brings: [
-    "The thrust hits more than twice as hard.",
-    "It hits three times as hard.",
-    "Four times as hard, and no shell, shield or ward stops it.",
+    "More than twice as hard.",
+    "Three times as hard.",
+    "Four times as hard. No guard helps.",
   ],
-  feather: 3,
+  branch: "grandmother",
+  place: 1,
   levels: 3,
-  cost: 260,
-  growth: 2.3,
-  needs: { type: "gone", hero: "grandmother" },
-  onlyFor: "grandmother",
+  cost: 500,
+  growth: 1.5,
   change(stats, level) {
     stats.patience = 0.6 + 0.8 * level
     if (level >= 3) stats.isMeant = true

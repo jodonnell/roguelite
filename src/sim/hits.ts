@@ -5,13 +5,13 @@ import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
+import { takeDown } from "./record"
 import type { Run } from "./state"
 import { isPlunging } from "./hero"
 import { boxesOf } from "./stepFoes"
 import { strikeFurniture } from "./stepFurniture"
 import { hitTraps } from "./stepTraps"
 import { blowOn } from "./tricks"
-import { smash } from "./tricks/china"
 
 const PROP_FREEZE = 3
 
@@ -27,7 +27,6 @@ export const hitProp = (run: Run, prop: Prop) => {
   if (!isBroken) return
   room.props = room.props.filter((other) => other !== prop)
   spillGold(run, gold, x, y)
-  if (kind === "jar") smash(run, run.stats.jarShards, { x, y })
   if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
 }
 
@@ -60,6 +59,7 @@ export const hitIn = (
     isLight,
   }: HitOptions,
 ): boolean => {
+  if (kind !== "find") takeDown(run, box)
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
   const isNew = (id: number) => !struck.includes(id)

@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { MANY_GONE } from "@/src/sim/almanac"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import { heroes } from "@/src/sim/heroes"
+import { heroes, type HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Ancestor } from "@/src/sim/legacy"
 import { quirks, type QuirkName } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
 import { LONGEST_TALE } from "@/src/sim/tales"
 import type { Run } from "@/src/sim/state"
+import type { Levels } from "@/src/sim/upgrades"
+import { FIRST_HEROES } from "@/src/sim/upgrades/eggs"
 import { play, playUntil, runIn } from "./play"
 
 describe("the heirs to choose from", () => {
@@ -34,6 +36,38 @@ describe("the heirs to choose from", () => {
     expect(new Set(all.map(({ quirk }) => quirk)).size).toBe(
       Object.keys(quirks).length,
     )
+  })
+})
+
+describe("the kinds of heirs", () => {
+  const draws = (levels: Levels, family: readonly Ancestor[] = []) =>
+    Array.from({ length: 100 }, (_, seed) =>
+      drawHeirs({ random: seedRandom(seed), family, levels }, MANY_GONE).map(
+        ({ hero }) => hero,
+      ),
+    )
+  const of = (hero: HeroName): Ancestor => ({
+    name: "Wren Underbell",
+    hero,
+    quirk: "goose",
+    gold: 30,
+    rooms: 4,
+    hasWon: false,
+  })
+
+  it("are four for a new family, and more once their eggs have hatched", () => {
+    expect(new Set(draws({}).flat())).toEqual(new Set(FIRST_HEROES))
+    const more = draws({ anglerComes: 1 }).flat()
+    expect(new Set(more)).toEqual(new Set([...FIRST_HEROES, "angler"]))
+  })
+
+  it("have whoever has just hatched among the next three", () => {
+    const family = FIRST_HEROES.map(of)
+    for (const heirs of draws({ anglerComes: 1 }, family)) {
+      expect(heirs).toContain("angler")
+    }
+    const known = draws({ anglerComes: 1 }, [...family, of("angler")])
+    expect(known.some((heirs) => !heirs.includes("angler"))).toBe(true)
   })
 })
 

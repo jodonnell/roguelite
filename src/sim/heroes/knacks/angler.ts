@@ -9,7 +9,14 @@ import {
 import { type Foe, FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
-import { type Hero, refresh, startMove, swingPhase } from "@/src/sim/hero"
+import {
+  canDash,
+  type Hero,
+  refresh,
+  spendDash,
+  startMove,
+  swingPhase,
+} from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import { hurtFoe } from "@/src/sim/hurt"
 import { daze } from "@/src/sim/pairs/pair"
@@ -248,10 +255,8 @@ const letGo = (state: AnglerKnack, hero: Hero) => {
 /** Head first into the moat, which is right under every floor. */
 const useDash = (state: AnglerKnack, run: Run) => {
   const { hero } = run
-  if (hero.dashWait === 0 || hero.dashes === 0 || hero.dashRest > 0) return
-  hero.dashWait = 0
-  hero.dashes -= 1
-  hero.dashRest = run.stats.dashRest + DIVE_STEPS
+  if (hero.dashWait === 0 || !canDash(hero, run.stats)) return
+  spendDash(hero, run.stats, DIVE_STEPS)
   hero.struck = []
   hero.isJumping = false
   turn(hero)

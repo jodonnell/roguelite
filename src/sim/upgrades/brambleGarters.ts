@@ -2,17 +2,18 @@ import type { Upgrade } from "./upgrade"
 
 export const brambleGarters: Upgrade = {
   name: "Bramble Garters",
-  blurb: "Dash through foes to hurt them.",
+  does: "Dash through enemies to hurt them.",
+  joke: "Not to be worn at dances. Not again.",
   brings: [
-    "A dash hurts all that it goes through.",
-    "The thorns are longer: they hurt half as much again.",
-    "Longer still, and whoever you dash through is caught in them.",
+    "Every dash hurts who is in its way.",
+    "Your dash hurts half as much more.",
+    "It hurts more, and holds them fast.",
   ],
-  feather: 15,
+  branch: "dash",
+  place: 1,
   levels: 3,
-  cost: 240,
-  growth: 2.4,
-  needs: { type: "lit", upgrade: "swallowRibbon", level: 1 },
+  cost: 280,
+  growth: 1.5,
   change(stats, level) {
     stats.dashDamage = 0.4 + 0.4 * level
     if (level >= 3) stats.thornSteps = 50

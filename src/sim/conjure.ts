@@ -11,7 +11,6 @@ import {
   type Spell,
 } from "./spells/spell"
 import type { Run } from "./state"
-import { blowPages, isGiven } from "./tricks/pages"
 
 /*
  * Casts the spells that heroes find on their way. They come on top of what a hero can
@@ -68,17 +67,14 @@ const castHeld = (run: Run, held: HeldSpell): boolean => {
   const { hero } = run
   // A hurt and a knack leave the hands free for no more than a reflex.
   if (hero.move !== "free" && !isReflex) return false
-  const isFree = isGiven(run)
-  if (!isFree && held.effort < cost) return false
+  if (held.effort < cost) return false
   const isInPocket = held === run.pocket
   if (isInPocket) turnOver(run)
   if (!cast(run)) {
     if (isInPocket) turnOver(run)
     return false
   }
-  if (!isFree) held.effort -= cost
-  hero.hasCast = true
-  blowPages(run)
+  held.effort -= cost
   hero.conjuring = CONJURING_STEPS
   say(run, held.name, "cast")
   turnOver(run)
@@ -97,7 +93,7 @@ export const aimsNow = (
   run: Run,
 ): Readonly<{ name: SpellName; places: readonly Place[] }> | null => {
   if (run.ending) return null
-  const held = inOrder(run).find((one) => castsIn(one) >= 1 || isGiven(run))
+  const held = inOrder(run).find((one) => castsIn(one) >= 1)
   if (!held) return null
   return { name: held.name, places: spellOf(held.name).aims(run) }
 }
