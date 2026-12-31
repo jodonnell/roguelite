@@ -7,6 +7,7 @@ import { type FindLook, pane } from "./look"
 /** A lamp of a face over a high collar, and one long finger. */
 export const librariansShush: FindLook = {
   colors: ["#b8a8ff", "#fff4dc", "#5ac8c0"],
+  pops: 60,
   emblem: [
     pane(
       [-66, 88, -58, 48, -26, 30, 26, 30, 58, 48, 66, 88],

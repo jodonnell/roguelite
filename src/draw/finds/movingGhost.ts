@@ -6,6 +6,7 @@ import { type FindLook, pane } from "./look"
 /** With a cap for work, and somebody's best chair. */
 export const movingGhost: FindLook = {
   colors: ["#c8f0dc", "#ffffff", "#e8a868"],
+  pops: 56,
   emblem: [
     pane(
       [

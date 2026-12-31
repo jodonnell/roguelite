@@ -9,6 +9,7 @@ const STRINGS = [-24, -8, 8, 24]
 /** It keeps one eye on the ball, and the other on the umpire. */
 export const cheatingRacket: FindLook = {
   colors: ["#ffd86a", "#f4ffd8", "#7ad86a"],
+  pops: 34,
   emblem: [
     pane(limb([-22, 30, -50, 82], [9, 10]), ["#8a4a6a", "#a45c7c"], {
       cut: strips(1.1, 15),

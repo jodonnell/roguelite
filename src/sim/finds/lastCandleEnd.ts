@@ -12,7 +12,7 @@ import {
 } from "./harm"
 
 const REACH = 170
-export const MOST_FLAMES = 8
+const MOST_FLAMES = 8
 const BURN_STEPS = 24
 /** What each flame adds to a burn, as a part of a blow. */
 const BURN = 0.1

@@ -73,7 +73,7 @@ export const movingGhost: Find = {
     chair.y += y * part
     if (away > SPEED) return
     chair.lasts = 0
-    tell(run, "movingGhost", chair, 50)
+    tell(run, "movingGhost", chair, 36)
     hit(run, foe, mightOf(run) * BLOW, chair.x - chair.facing)
     if (hasFind(run, "moonInABucket")) floatUp(run, foe)
   },

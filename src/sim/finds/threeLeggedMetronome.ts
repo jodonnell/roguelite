@@ -37,9 +37,11 @@ export const threeLeggedMetronome: Find = {
   about: "blows",
   step(run) {
     if (run.rooms[run.at].foes.length === 0) return
-    const beat = (tallyOf(run, "threeLeggedMetronome") + 1) % BEAT_STEPS
+    // It counts to there and back.
+    const beat = (tallyOf(run, "threeLeggedMetronome") + 1) % (BEAT_STEPS * 2)
     setTally(run, "threeLeggedMetronome", beat)
-    if (beat === 0) tell(run, "threeLeggedMetronome", heroMiddle(run), 0)
+    if (beat % BEAT_STEPS === 0)
+      tell(run, "threeLeggedMetronome", heroMiddle(run), 0)
   },
   on: {
     foeHit(run, { x, y, foe, damage }, isOwn) {

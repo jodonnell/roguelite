@@ -104,7 +104,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
-    { view: finds.front },
+    {
+      view: finds.front,
+      draw: (now) => finds.wear(now, hero.spots()),
+    },
     {
       view: quirks.before,
       step: quirks.step,

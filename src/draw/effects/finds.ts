@@ -3,6 +3,9 @@ import type { Shows } from "./show"
 
 const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
 
+/** What reaches less far than this isn't worth a picture of the find. */
+const POPS_FROM = 40
+
 /** Rings wider than this are followed by others. */
 const WIDE_RING = 500
 
@@ -30,7 +33,7 @@ export const finds = {
       size: 22,
       inFront: 2,
     })
-    pops.add(event, event.find)
+    if (reach >= POPS_FROM) pops.add(event, event.find)
   },
   bundle(event, { burst, glow }) {
     glow(event, 150, PRESENT[0])
