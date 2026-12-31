@@ -27,6 +27,25 @@ The poses were set up by hand in an empty room. The last picture is from a scrip
 - Effects are splinters, rings of panes and flashes of light. There are no square bits left.
 - Shots and burning wax are glass. What hurts the hero glows red as a wind-up does, and a friendly firefly glows green.
 
+## The ten weakest moves
+
+I laid out every move of every foe step by step, in the real rules. These were the weakest, and are fixed:
+
+1. Every wind-up was in its pose after 8 steps and then stood still. Now it gathers until it lets go.
+2. Foes at rest were statues. They pant.
+3. They popped out of a rest. Now they stretch, and shake themselves.
+4. The candleback and the buttress slid when they charged, with feet that went round in 5 steps and so only flickered. They
+   gallop, with slower feet.
+5. The tollcrab's claws lay over each other as one lump when it beat its bell. They beat in turn.
+6. The tollcrab was lifted by its own claws when it came to rest.
+7. The biter's lunge looked like its flight. It stretches, and snaps wider.
+8. The omnibus and the leaflet were stiff in the air. Its books flap and its boots kick, and the leaflet points where it flies.
+9. The overdue held one pose for a whole sweep, and the sloshpot spat without being moved by it. One swats all the way, the
+   other is thrown back.
+10. The flame of a puddlewick whipped through every direction, and the moonbob's face didn't notice its own swing.
+
+I checked them in still pictures of each step. I made a clip at full speed too, but can only look at its frames.
+
 ## What it costs
 
 Script time of the frames that did any work, with six foes in one room, in runs of 9 s each in the cloud:
