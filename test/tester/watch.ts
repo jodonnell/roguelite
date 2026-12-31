@@ -158,7 +158,10 @@ export const watch = (run: Run) => {
     const { hero, stats, events } = run
     let most = health
     // Late wounds come one by one.
-    let least = health - (run.finds.has.includes("lateClock") ? 1 : 0)
+    // And some finds are paid for with a part of all the health there is.
+    let least =
+      Math.min(health, stats.health) -
+      (run.finds.has.includes("lateClock") ? 1 : 0)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
       if (event.type === "cake" || event.type === "hatch") most += event.value
