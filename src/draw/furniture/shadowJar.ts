@@ -4,14 +4,14 @@ import { line, wash } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { box, ellipse, limb } from "../glass/shapes"
+import { box, limb } from "../glass/shapes"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { GILT, MILK } from "../secrets/paint"
 
 const W = JAR.width / 2
 const H = JAR.height
 /** How long the shadow is, and how much further it is than the jar is high. */
-const LEANS = 1.15
+const LEANS = 0.8
 const SHADE = "#130a30"
 
 /** Hangs at 0 from an arm, with the wall to its right. */
@@ -53,10 +53,18 @@ const lamp: Glass = [
     painted: GILT,
   },
 ]
-/** Where its light falls on the wall. */
-const pool: Glass = [
-  { points: ellipse(0, 0, 190, 86, 30), colors: ["#ffffff"], outer: 0 },
-]
+/** Where its light falls on the wall, brighter towards its middle. */
+const POOL = { wide: 215, high: 112, rings: 16 }
+const createPool = () => {
+  const pool = new Graphics({ blendMode: "add" })
+  for (let i = POOL.rings; i > 0; i -= 1) {
+    const part = i / POOL.rings
+    pool
+      .ellipse(0, 0, POOL.wide * part, POOL.high * part)
+      .fill({ color: "#ffd890", alpha: 0.026 })
+  }
+  return pool
+}
 /** The splinters that are to be seen once they are somewhere. */
 const shard: Glass = [
   {
@@ -107,7 +115,7 @@ const JAR_OUTLINE = [
 ]
 
 export const shadowJar = secretLook({
-  glasses: [lamp, pool, shard],
+  glasses: [lamp, shard],
   create(piece) {
     const way = piece.vx || 1
     const light = createPart(lamp).view
@@ -115,11 +123,8 @@ export const shadowJar = secretLook({
     light.scale.x = way
     const glow = createHalo(lamp.slice(2, 3), 40)
     glow.blendMode = "add"
-    const warm = createHalo(pool, 120)
-    warm.blendMode = "add"
-    warm.position.set(0, 0)
-    const wall = new Container({ children: [warm] })
-    wall.position.set(-way * 26, -86)
+    const wall = createPool()
+    wall.position.set(-way * 26, -88)
     // Away from the lamp, up the wall
     const shade = new Graphics()
       .poly(
@@ -169,8 +174,7 @@ export const shadowJar = secretLook({
         rim.alpha = rings / 30
         rim.tint = opalTint(time * 6)
         pieces.visible = isBroken
-        wall.alpha = 0.3 + Math.sin(time / 23) * 0.02
-        wall.tint = "#ffe2a0"
+        wall.alpha = 1 + Math.sin(time / 23) * 0.06
         glow.tint = opalTint(time)
         glow.alpha = 0.6
       },

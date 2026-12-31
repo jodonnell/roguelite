@@ -184,8 +184,10 @@ export const frontRow = secretLook({
       one.y = 26
       return one
     })
+    const chair = createPart(seat).view
+    chair.y = 26
     const front = new Container({
-      children: [owl, createPart(seat).view, ...flowers],
+      children: [owl, chair, ...flowers],
     })
     front.position.set(piece.x, piece.y + DEEP)
     let look = 0

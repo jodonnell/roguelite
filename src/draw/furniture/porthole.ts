@@ -37,21 +37,8 @@ const night: Glass = [
 ]
 const rim: Glass = [
   {
-    points: [
-      ...ellipse(0, 0, R, R, 40),
-      R,
-      0,
-      ...ellipse(0, 0, INSIDE, INSIDE, 40)
-        .toReversed()
-        .reduce<number[]>(
-          (all, _, i, list) => (i % 2 ? all : [...all, list[i + 1], list[i]]),
-          [],
-        ),
-      INSIDE,
-      0,
-    ],
+    points: ellipse(0, 0, R, R, 40),
     colors: ["#ffd564", "#f0b040", "#ffc23e", "#e8a838"],
-    isSharp: true,
     light: 1,
     outer: 5,
     inner: 2.4,
@@ -165,7 +152,7 @@ export const porthole = secretLook({
       one.position.set((i - (LAMPS - 1) / 2) * 27, R + 20)
       return { one, lit, halo }
     })
-    const stalks = [-24, -14].map((x) => {
+    const stalks = [-26, -8].map((x) => {
       const one = createPart(stalk).view
       one.position.set(x, -14)
       return one
@@ -185,10 +172,10 @@ export const porthole = secretLook({
     const view = new Container({
       children: [
         halo,
+        createPart(rim).view,
         out,
         mask,
         ripple,
-        createPart(rim).view,
         ...lamps.map(({ one }) => one),
       ],
     })
@@ -234,8 +221,9 @@ export const porthole = secretLook({
         const leaves = isOpen ? Math.max(0, steps - 40) / LEAVES : 0
         snail.position.set(
           no + listens + leaves * 120,
-          10 + Math.sin(time / 29) * 1.6 + (isOpen ? 6 : 0),
+          -3 + Math.sin(time / 29) * 1.6 + (isOpen ? 6 : 0),
         )
+        snail.scale.set(0.9)
         snail.rotation = state === "listens" ? -0.1 : 0
         ripple.visible = taps > 0
         ripple.position.set(-34, -14)

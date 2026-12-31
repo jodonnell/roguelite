@@ -9,7 +9,7 @@ import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { GILT, MILK, TIMBER } from "../secrets/paint"
 
 const HALF = 17
-const HIGH = TALLEST + 34
+const HIGH = TALLEST
 
 /** The children, and how tall each was. The last of them has been very proud since. */
 const MARKS = [70, 96, 112, 141, 158, 186, 214, 238] as const
