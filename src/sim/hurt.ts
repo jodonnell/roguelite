@@ -15,11 +15,10 @@ import { type Foe, setMood } from "./foes/foe"
 import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
-import { harmOf } from "./help"
+import { harmOf, lossOf } from "./help"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
-import { mettleOf } from "./mettle"
 import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
@@ -50,6 +49,8 @@ const THROW_UP = 10
 const SPIKES_DAMAGE = 15
 
 const WARD_FREEZE = 5
+/** One hit takes no more than this part of all health, but for what candles add. */
+const MOST_AT_ONCE = 0.8
 const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
@@ -110,7 +111,10 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
-  const softened = softenByCraft(run, steady * stats.harm)
+  // No foe or trap fells a hero who is unhurt, however weak the family begins.
+  const whole = steady * stats.harm * stats.tender
+  const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
+  const softened = softenByCraft(run, Math.min(whole, most))
   const lost = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
@@ -295,7 +299,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit
-  foe.health -= dealt / mettleOf(run).toughness
+  foe.health -= lossOf(run, dealt)
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -330,7 +334,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     fell(run, foe, direction)
     return
   }
-  if (isAnswer) counter?.answer(foe, run)
+  if (isAnswer) counter?.answer(foe, run, kind)
 }
 
 /**
@@ -339,7 +343,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
-  foe.health -= damage / mettleOf(run).toughness
+  foe.health -= lossOf(run, damage)
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }

@@ -10,6 +10,7 @@ import type { Room, Run } from "@/src/sim/state"
 import { stepFoes } from "@/src/sim/stepFoes"
 import { stepFurniture } from "@/src/sim/stepFurniture"
 import { stepShots } from "@/src/sim/stepShots"
+import { stepTraps, trapKind } from "@/src/sim/stepTraps"
 
 /** What a player saw at some moment. */
 export type Sight = Readonly<{
@@ -46,13 +47,27 @@ export const see = (run: Run): Sight => ({
   shots: run.shots.filter((s) => !s.isFriendly).map(copyShot),
 })
 
+/** Where a trap hurts, and how much. */
+type Danger = Box & Readonly<{ damage: number }>
+
 /** Where all foes and shots are thought to be, for each step from now on. */
 export type Forecast = readonly Readonly<{
   foes: readonly Foe[]
   shots: readonly Shot[]
+  dangers?: readonly Danger[]
   /** The bell that a Tollcrab has lost, if it hangs there. */
-  house: Box | null
+  house?: Box | null
 }>[]
+
+const dangersIn = ({ traps }: Room): Danger[] =>
+  traps
+    .filter(({ mood }) => mood === "strike")
+    .flatMap((trap) => {
+      const { harms, damage } = trapKind(trap.kind)
+      return harms(trap)
+        .filter(({ spares }) => spares !== "hero")
+        .map((box) => ({ ...box, damage }))
+    })
 
 type Options = Readonly<{
   sight: Sight
@@ -75,10 +90,17 @@ export const forecast = (
   const knack = structuredClone(run.hero.knack)
   const craft = structuredClone(run.hero.craft)
   const hero: Hero = { ...run.hero, knack, craft, safeSteps: 1e9 }
-  // Foes hit each other too. One that would fall leaves nothing in the real room.
-  const { fallen, loot, ...here } = run.rooms[run.at]
+  const here = run.rooms[run.at]
+  const hasTraps = here.traps.length > 0
   const room: Room = {
     ...here,
+    // Traps change it, and they are seen as they are now.
+    grid: hasTraps ? here.grid.map((row) => [...row]) : here.grid,
+    traps: structuredClone(here.traps),
+    props: here.props.map((prop) => ({ ...prop })),
+    // Foes hit each other too. One that would fall leaves nothing in the real room.
+    loot: [],
+    fallen: [],
     // His own words or weight may fell him: that isn't for a thought to do.
     foes: sight.foes
       .map(copyFoe)
@@ -88,8 +110,6 @@ export const forecast = (
           : foe,
       ),
     pieces: here.pieces.map((piece) => ({ ...piece })),
-    fallen: [...fallen],
-    loot: loot.map((one) => ({ ...one })),
   }
   const isWithHouse = !!houseIn(run) || !!scalesIn(run) || !!recordIn(run)
   const rooms: Room[] = []
@@ -109,7 +129,7 @@ export const forecast = (
   }
   const still = room.foes.filter(({ id }) => overlooked.has(id))
   const others = room.foes.filter(({ id }) => !overlooked.has(id))
-  const seen: { foes: Foe[]; shots: Shot[]; house: Box | null }[] = []
+  const seen: Forecast[number][] = []
   for (let step = sight.step + 1; step <= run.step + steps; step += 1) {
     const at = path.get(step)
     if (at) Object.assign(hero, at)
@@ -119,6 +139,7 @@ export const forecast = (
     if (isWithHouse && step > run.step) stepFurniture(world)
     stepFoes(world)
     stepShots(world)
+    if (hasTraps && step > run.step) stepTraps(world)
     for (const foe of still) {
       foe.x += foe.vx * 0.5
     }
@@ -126,6 +147,7 @@ export const forecast = (
     seen.push({
       foes: [...others, ...still].map(copyFoe),
       shots: world.shots.map(copyShot),
+      dangers: hasTraps ? dangersIn(room) : [],
       house: houseBoxIn(world),
     })
   }

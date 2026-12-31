@@ -7,6 +7,7 @@ import {
 } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { attackOf } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { type Stats, usualDamage } from "@/src/sim/stats"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
@@ -112,8 +113,10 @@ const PLAIN_SWING = 19
  * How hard a spell hits: like a plain blow of a hero that is as strong and as fast.
  * So all that makes blows better is good for spells as well.
  */
-const mightOf = (stats: Stats) =>
-  (usualDamage(stats) * stats.cuts * PLAIN_SWING) / effortSteps(stats)
+const mightOf = (stats: Stats) => {
+  const damage = usualDamage(stats) * (attackOf(stats)?.usual ?? 1)
+  return (damage * stats.cuts * PLAIN_SWING) / effortSteps(stats)
+}
 
 type Conjuring = Pick<Conjured, "spell" | "look" | "x" | "y"> &
   Partial<Conjured> &

@@ -1,6 +1,8 @@
-import { harmBy } from "./candles/candles"
+import { harmBy, sturdinessBy } from "./candles/candles"
+import { byBoldness } from "./climb"
 import { mettleOf } from "./mettle"
 import type { Run } from "./state"
+import { kindOf } from "./stepFoes"
 
 /** An easier way, for those who want one. It can change in the middle of a run. */
 export type Help = Readonly<{
@@ -12,14 +14,36 @@ export type Help = Readonly<{
 
 export const NO_HELP: Help = { harm: 1, pace: 1 }
 
+/** So many times as much all hurts in the last rooms before the boss. */
+const BOLD_HARM = 1.6
+
+/** How much more all hurts by the rage of a boss that is there. */
+const furyIn = ({ rooms, at }: Run): number =>
+  Math.max(1, ...rooms[at].foes.map((foe) => kindOf(foe.kind).fury?.(foe) ?? 1))
+
+/**
+ * Neither rage nor boldness makes a hit take more than this part of all its health
+ * from the hero, or the frail ones would fall at once.
+ */
+const MOST_PART = 0.6
+
 /** What a hit of this much takes from the hero. It is never nothing. */
-export const harmOf = (run: Run, damage: number): number =>
-  Math.ceil(
-    damage *
-      run.help.harm *
-      harmBy(run.candles.lit.length) *
-      mettleOf(run).harm,
-  )
+export const harmOf = (run: Run, damage: number): number => {
+  const { help, candles, stats } = run
+  const { boldness } = run.rooms[run.at]
+  const bold = byBoldness(boldness, 1, BOLD_HARM) * mettleOf(run).harm
+  const harder = damage * furyIn(run) * bold
+  const most = Math.max(damage, stats.health * MOST_PART)
+  const harm = Math.min(harder, most)
+  return Math.ceil(harm * help.harm * harmBy(candles.lit.length))
+}
+
+/**
+ * What a hit of this much takes from a foe. It is told as if it were all, and the
+ * phases of bosses stay where they are.
+ */
+export const lossOf = (run: Run, damage: number): number =>
+  damage / sturdinessBy(run.candles.lit.length) / mettleOf(run).toughness
 
 /**
  * Whether foes think in this step. Slower ones do so in only some steps, and count

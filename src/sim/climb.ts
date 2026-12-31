@@ -5,7 +5,7 @@ import { LAST_PART } from "./parts"
  * How bold the foes of a room are: from 0 in the first ones, which teach, to 1 in the
  * last before the boss. It is by how far the hero has come, not by how large the
  * castle is. The bolder they are, the more of them there are, the shorter they wait
- * for each other, and the more often they do something together. None of them has more
+ * for each other, the more often they do something together, and the more they hurt. None of them has more
  * health for it, and each still warns for as long.
  */
 

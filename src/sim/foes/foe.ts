@@ -167,7 +167,7 @@ export type FoeKind = Readonly<{
   counter?: Readonly<{
     isMet: (foe: Foe, kind: BlowKind, isMighty: boolean) => boolean
     /** What becomes of the foe then, if it hasn't fallen. */
-    answer: (foe: Foe, run: Run) => void
+    answer: (foe: Foe, run: Run, kind: BlowKind) => void
   }>
   /** It is in flour. Tells whether it breathes that in, so that it is gone. */
   inhales?: (foe: Foe, run: Run) => boolean
@@ -184,6 +184,8 @@ export type FoeKind = Readonly<{
    * themselves is a "find".
    */
   yields?: (foe: Foe, kind: BlowKind) => number
+  /** How many times as much all hurts by now while it is there. Once, if nothing is said. */
+  fury?: (foe: Foe) => number
   /** It is no guard that it holds up: not even a mighty blow gets more through to it. */
   isStone?: boolean
   /** How long its moods last now, as a part of what they usually do. */

@@ -14,6 +14,8 @@ import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { statsOf } from "@/src/sim/heirs"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
+import { boldnessAt } from "@/src/sim/climb"
+import { harmOf } from "@/src/sim/help"
 import { mettleOf } from "@/src/sim/mettle"
 import { comeInto, newRun, play, playUntil } from "./play"
 
@@ -364,6 +366,25 @@ describe("an heir that sets out further in", () => {
     }
     expect(lostIn(1)).toBeGreaterThan(lostIn(0))
     expect(lostIn(2)).toBeGreaterThan(lostIn(1))
+  })
+
+  it("begins a part gentler than the last has ended, but harder than that began", () => {
+    /** What a blow takes in the rooms of a part, from the first to the last. */
+    const harms = parts.map((_, part) => {
+      const run = runAt(part)
+      const harmWith = (away: number) => {
+        run.at = run.castle.start
+        run.rooms[run.at].boldness = boldnessAt(away, run.castle, 20, part)
+        return harmOf(run, 100)
+      }
+      const last = run.castle.rooms[run.castle.boss].away - 1
+      return { first: harmWith(1), last: harmWith(last) }
+    })
+    harms.slice(1).forEach(({ first, last }, i) => {
+      expect(first).toBeGreaterThan(harms[i].first)
+      expect(first).toBeLessThan(harms[i].last)
+      expect(last).toBeGreaterThan(harms[i].last)
+    })
   })
 
   it("needs more blows for the same foe", () => {

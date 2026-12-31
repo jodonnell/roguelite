@@ -12,12 +12,15 @@ type Mettle = Readonly<{
   toughness: number
 }>
 
-/** In the first part, and so much more in each one behind it. */
+/**
+ * In the first part, and so much more in each one behind it. Bold foes hurt more as
+ * well, see `help.ts`, and they get bolder from part to part.
+ */
 const FOES = { harm: 1, toughness: 1 }
-const FOES_EACH = { harm: 0.2, toughness: 0.22 }
+const FOES_EACH = { harm: 0.1, toughness: 0.22 }
 /** The first lord is one that a young family can beat. The last asks for all it has. */
-const LORDS = { harm: 0.85, toughness: 0.78 }
-const LORDS_EACH = { harm: 0.17, toughness: 0.28 }
+const LORDS = { harm: 1, toughness: 0.92 }
+const LORDS_EACH = { harm: 0.13, toughness: 0.24 }
 
 export const mettleOf = ({
   part,

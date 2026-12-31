@@ -20,6 +20,8 @@ type Phase = Readonly<{
   from: number
   /** Its times are this much of what they are at first. */
   pace: number
+  /** All hurts so many times as much. */
+  fury: number
   /** Each is shown alone and in this order, before it does as it likes. */
   attacks: readonly string[]
   /** For so long it moves about before the next. */
@@ -30,7 +32,7 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run) => void
 }>
 
-const HEALTH = 1700
+const HEALTH = 1450
 /** After it has come down it stays still for so long. */
 const ENTRANCE_STEPS = 64
 /** So long it lies there after what is no attack of its own. */
@@ -62,8 +64,9 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
+    fury: 1,
     attacks: ["clapper", "scuttle", "toll", "peal"],
-    idle: 18,
+    idle: 22,
     breath: 0,
     /** It creeps nearer. */
     move(foe, run) {
@@ -74,16 +77,18 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.68,
     pace: 0.74,
+    fury: 1.1,
     attacks: ["hang", "toll", "clapper", "scuttle", "peal"],
-    idle: 8,
+    idle: 13,
     breath: 35,
     move: sidle,
   },
   {
     from: 0.34,
     pace: 0.62,
+    fury: 1.25,
     attacks: ["nip", "pull", "pounce"],
-    idle: 4,
+    idle: 9,
     breath: 45,
     move: sidle,
   },
@@ -93,6 +98,7 @@ const PHASES: readonly Phase[] = [
 const TREADS = ["scuttle", "hang"]
 
 const paceOf = ({ cracks }: Foe) => PHASES[cracks].pace
+const furyOf = ({ cracks }: Foe) => PHASES[cracks].fury
 
 /** Its bell flies up on its rope, and stays there. */
 const loseHouse = (foe: Foe, run: Run) => {
@@ -165,11 +171,12 @@ export const tollcrab: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 40,
-  touch: 22,
+  touch: 18,
   gold: 220,
   isBoss: true,
   fallsIn: 11 * CELL,
   pace: paceOf,
+  fury: furyOf,
   parts: clawsOf,
   isHarmless: ({ mood, attack }) =>
     mood !== "strike" || !!ATTACKS[attack]?.isHarmless,

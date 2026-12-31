@@ -1,4 +1,8 @@
+import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
+import { isGathered } from "@/src/sim/heroes/styles/foxglove"
+import { type Input, NO_INPUT } from "@/src/sim/input"
+import type { Stats } from "@/src/sim/stats"
 
 /** What it may hold from now on. */
 export type Plan = Readonly<{
@@ -18,7 +22,13 @@ export type Plan = Readonly<{
   /** It holds up for as long as it holds the attack. */
   up: boolean
   dashAt: number
+  /** For how many steps it holds that, and the key of its knack from which step on. */
+  dashFor: number
   castAt: number
+  castFor: number
+  conjureAt: number
+  /** It aims up, or down, as it casts. */
+  aims: "up" | "down" | null
 }>
 
 export const NEVER = 1000
@@ -34,7 +44,11 @@ export const plan = (what: Partial<Plan>): Plan => ({
   gathers: false,
   up: false,
   dashAt: NEVER,
+  dashFor: 1,
   castAt: NEVER,
+  castFor: 1,
+  conjureAt: NEVER,
+  aims: null,
   ...what,
 })
 
@@ -181,3 +195,82 @@ export const OWN_PLANS: Partial<
   miller: { ground: held, air: held },
   warhorse: { ground: rides, air: [] },
 }
+
+const WAYS = [1, -1, 0] as const
+/** All that may come to its mind besides running, jumping and hitting. */
+export const TRICKS = [
+  ...WAYS.flatMap((way) => [
+    plan({ way, castAt: 0, castFor: 2 }),
+    plan({ way, castAt: 5, castFor: 2 }),
+    plan({ way, castAt: 0, castFor: 2, aims: "up" }),
+    plan({ way, castAt: 0, castFor: 2, aims: "down" }),
+    plan({ way, castAt: 0, castFor: 2, attackAt: 12 }),
+    plan({ way, castAt: 8, castFor: 2, jumpAt: 1 }),
+    plan({ way, castAt: 0, castFor: 18 }),
+    plan({ way, castAt: 0, castFor: 50 }),
+    plan({ way, attackAt: 0, attackFor: 24 }),
+    plan({ way, attackAt: 0, attackFor: 60 }),
+    // What some do with this key is no dash, and is held.
+    plan({ way, dashAt: 0 }),
+    plan({ way, dashAt: 0, dashFor: 24 }),
+    plan({ way, dashAt: 0, dashFor: 50, attackAt: 14 }),
+  ]),
+  plan({ castAt: 0, castFor: 2, attackAt: 20 }),
+  plan({ castAt: 8, castFor: 2 }),
+]
+export const CONJURES = WAYS.flatMap((way) => [
+  plan({ way, conjureAt: 0 }),
+  plan({ way, conjureAt: 8, jumpAt: 1 }),
+])
+
+export const inputOf = (
+  p: Plan,
+  step: number,
+  hero: Hero,
+  stats: Stats,
+): Input => {
+  const isFull = hero.move === "swing" && isGathered(hero, stats)
+  const turns = p.gathers && p.turnAt === NEVER ? isFull : step >= p.turnAt
+  const way = turns ? p.after : p.way
+  const attackFor = p.gathers ? (isFull ? 0 : NEVER) : p.attackFor
+  // Down is held to drop at once, and in a plunge only as it begins.
+  const isPlunge = p.down && p.attackAt < NEVER
+  return {
+    ...NO_INPUT,
+    left: way < 0,
+    right: way > 0,
+    up:
+      p.aims === "up" ||
+      (p.up &&
+        step >= p.attackAt &&
+        (p.gathers || step <= p.attackAt + p.attackFor)),
+    jump: step >= p.jumpAt && step < p.jumpAt + p.jumpFor,
+    down:
+      p.aims === "down" ||
+      (p.down && (isPlunge ? step >= p.attackAt : step < 4)),
+    attack:
+      step >= p.attackAt &&
+      step < p.attackAt + attackFor &&
+      // What is held already can only be held on.
+      (attackFor > 1 || !hero.held.attack),
+    dash: step >= p.dashAt && step < p.dashAt + p.dashFor,
+    spell: step >= p.castAt && step < p.castAt + p.castFor,
+    conjure: step === p.conjureAt,
+  }
+}
+
+/** The rest of a plan that was begun so many steps ago. */
+export const restOf = (p: Plan, steps: number): Plan => {
+  const earlier = (at: number) => (at === NEVER ? NEVER : at - steps)
+  return {
+    ...p,
+    turnAt: earlier(p.turnAt),
+    jumpAt: earlier(p.jumpAt),
+    attackAt: earlier(p.attackAt),
+    dashAt: earlier(p.dashAt),
+    castAt: earlier(p.castAt),
+    conjureAt: earlier(p.conjureAt),
+  }
+}
+export const isTrick = (p: Plan) =>
+  p.castAt < NEVER || p.conjureAt < NEVER || p.attackFor > 1 || p.dashFor > 1
