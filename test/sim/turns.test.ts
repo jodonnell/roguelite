@@ -36,6 +36,9 @@ const foesOf = (run: Run) => run.rooms[run.at].foes
 
 type Begun = Readonly<{ foe: Foe; step: number }>
 
+/** Two that do something together have one turn between them. */
+const isLed = ({ bond }: Foe) => !!bond && !bond.isLead
+
 /** Notes when each foe begins its wind-ups and its strikes. */
 const watch = (run: Run, steps: number) => {
   const windups: Begun[] = []
@@ -45,13 +48,13 @@ const watch = (run: Run, steps: number) => {
     const before = foesOf(run).map(({ mood }) => mood)
     play(run, {}, 1)
     foesOf(run).forEach((foe, i) => {
-      if (foe.mood === before[i]) return
+      if (foe.mood === before[i] || isLed(foe)) return
       if (foe.mood === "windup") windups.push({ foe, step })
       if (foe.mood === "strike") strikes.push({ foe, step })
     })
     most = Math.max(
       most,
-      foesOf(run).filter(({ mood }) => mood === "windup").length,
+      foesOf(run).filter((foe) => foe.mood === "windup" && !isLed(foe)).length,
     )
   }
   return { windups, strikes, most }

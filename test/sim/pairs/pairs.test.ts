@@ -1,0 +1,203 @@
+import { describe, expect, it } from "vitest"
+import type { FoeName } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
+import { type PairName, pairs } from "@/src/sim/pairs"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
+import { dodges } from "../dodger"
+import { play, playUntil, runIn } from "../play"
+
+const HALL = `
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............@...............#
+################################
+`
+
+type Placed = readonly [kind: FoeName, aside: number, above: number]
+const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
+  airMail: [
+    ["biter", 8, 4],
+    ["sloshpot", 6, 0],
+  ],
+  bellwether: [
+    ["buttress", 6, 0],
+    ["dingle", 9, 4],
+  ],
+  pincers: [
+    ["candleback", -5, 0],
+    ["buttress", 5, 0],
+  ],
+  torch: [
+    ["biter", 6, 5],
+    ["candleback", 7, 0],
+  ],
+}
+const names = Object.keys(pairs) as PairName[]
+
+const foesOf = (run: Run) => run.rooms[run.at].foes
+
+/** A hero with two foes, that are about to do something together. */
+const meet = (name: PairName, others: readonly Placed[] = []) => {
+  const run = runIn(HALL)
+  const { hero } = run
+  foesOf(run).push(
+    ...[...TEAMS[name], ...others].map(([kind, aside, above], i) => {
+      const x = hero.x + aside * CELL
+      const foe = createFoe(kind, i + 1, x, hero.y - above * CELL)
+      foe.moodSteps = 25
+      return foe
+    }),
+  )
+  const [lead, mate] = foesOf(run)
+  for (const foe of [lead, mate]) {
+    foe.facing = foe.x < hero.x ? 1 : -1
+    foe.isGrounded = true
+  }
+  play(run, {}, 1)
+  return { run, hero, lead, mate }
+}
+
+const isAtRest = (run: Run) =>
+  foesOf(run).every(({ bond, mood }) => !bond && mood !== "strike") &&
+  run.shots.length === 0
+/** Plays on until the two of them have struck. */
+const untilStrike = (name: PairName) => {
+  const met = meet(name)
+  met.hero.safeSteps = 1e6
+  let warned = 0
+  playUntil(met.run, () => {
+    if (met.lead.mood === "windup") warned += 1
+    return met.lead.mood === "strike"
+  })
+  return { ...met, warned }
+}
+
+describe.each(names)("two foes at %s", (name) => {
+  it("begin when they are at ease and stand right for it", () => {
+    const { lead, mate } = meet(name)
+    expect(lead.bond?.pair).toBe(name)
+    expect(mate.bond?.pair).toBe(name)
+  })
+
+  it("warn for long", () => {
+    expect(untilStrike(name).warned).toBeGreaterThan(STEPS_PER_SECOND * 0.7)
+  })
+
+  it("hurt a hero that stands still", () => {
+    const { run, hero } = meet(name)
+    playUntil(run, isAtRest)
+    expect(hero.health).toBeLessThan(run.stats.health)
+  })
+
+  it("miss one that only runs and jumps, if it does so well", () => {
+    const { run } = meet(name)
+    expect(dodges(run, isAtRest)).toBe(true)
+  })
+
+  it("are stopped by a blow", () => {
+    const { run, lead, mate, hero } = meet(name)
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.mood === "windup" && lead.moodSteps > 6)
+    hurtFoe(run, mate, 1, mate.facing)
+    // Its stun wears off while the hero feels the blow.
+    playUntil(run, () => run.freeze === 0)
+    play(run, {}, 1)
+    expect([lead.bond, mate.bond]).toEqual([null, null])
+    expect(lead.mood).toBe("idle")
+  })
+
+  it("don't do it again at once", () => {
+    const { run, hero } = meet(name)
+    hero.safeSteps = 1e6
+    playUntil(run, () => foesOf(run).every(({ bond }) => !bond))
+    let steps = 0
+    playUntil(
+      run,
+      () => {
+        steps += 1
+        return foesOf(run).some(({ bond }) => bond) || steps > 200
+      },
+      {},
+      1200,
+    )
+    expect(steps).toBeGreaterThan(200)
+  })
+})
+
+describe("a third foe", () => {
+  it("doesn't strike at the same time as two together", () => {
+    const { run, hero, lead } = meet("pincers", [["sloshpot", 9, 0]])
+    hero.safeSteps = 1e6
+    const [, , other] = foesOf(run)
+    while (lead.bond) {
+      play(run, {}, 1)
+      if (lead.mood === "strike") expect(other.mood).not.toBe("strike")
+    }
+  })
+})
+
+describe("Air Mail", () => {
+  it("brings the pot down where the book hangs still", () => {
+    const { run, hero, mate } = untilStrike("airMail")
+    const { x } = mate
+    hero.x += 6 * CELL
+    const events = playUntil(run, () => mate.isGrounded && mate.moodSteps < 0)
+    expect(mate.x).toBeCloseTo(x)
+    expect(mate.mood).toBe("rest")
+    expect(events.map(({ type }) => type)).toContain("splash")
+  })
+
+  it("lets the pot fall on its head when the book is hit", () => {
+    const { run, hero, lead, mate } = meet("airMail")
+    hero.safeSteps = 1e6
+    playUntil(run, () => mate.y < hero.y - CELL)
+    hurtFoe(run, lead, 1, 1)
+    playUntil(run, () => mate.isGrounded)
+    expect(mate.mood).toBe("rest")
+    expect(run.shots).toEqual([])
+  })
+})
+
+describe("Pincers", () => {
+  it("run into each other, if the hero is out of the way", () => {
+    const { run, hero, lead, mate } = untilStrike("pincers")
+    hero.y -= 6 * CELL
+    const [first, second] = [lead.health, mate.health]
+    const events = playUntil(run, () => lead.mood === "rest")
+    expect(events.map(({ type }) => type)).toContain("crash")
+    expect(lead.health).toBeLessThan(first)
+    expect(mate.health).toBeLessThan(second)
+  })
+
+  it("never fell each other", () => {
+    const { run, lead, mate } = untilStrike("pincers")
+    lead.health = 1
+    mate.health = 1
+    playUntil(run, () => lead.mood === "rest")
+    expect(foesOf(run)).toHaveLength(2)
+    expect(lead.health).toBe(1)
+  })
+})
+
+describe("Bellwether", () => {
+  it("doesn't take a blow on the brow, but one from behind", () => {
+    const { run, hero, lead } = untilStrike("bellwether")
+    hero.x = lead.x + lead.facing * 3 * CELL
+    const { health } = lead
+    hurtFoe(run, lead, 5, lead.facing > 0 ? -1 : 1)
+    expect(lead.health).toBe(health)
+    hurtFoe(run, lead, 5, lead.facing)
+    expect(lead.health).toBe(health - 5)
+  })
+})

@@ -13,6 +13,7 @@ import {
 } from "./foes/signs"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
+import { createPairsView } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 
 type FoesView = Readonly<{
@@ -97,7 +98,9 @@ export const createFoesView = (): FoesView => {
   }
   const view = new Container()
   const pendulums = createPendulumsView()
-  view.addChild(pendulums.view)
+  const pairs = createPairsView()
+  const all = new Container()
+  view.addChild(pendulums.view, pairs.behind, all, pairs.before)
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
   let fallen: FoeView[] = []
@@ -108,7 +111,7 @@ export const createFoesView = (): FoesView => {
     if (known) return known
     const added = createFoeView(foe)
     views.set(foe, added)
-    view.addChild(added.view)
+    all.addChild(added.view)
     return added
   }
 
@@ -155,6 +158,7 @@ export const createFoesView = (): FoesView => {
     },
     draw(run, alpha) {
       pendulums.draw(run, alpha)
+      pairs.draw(run, alpha)
       for (const foe of run.rooms[run.at].foes) viewOf(foe).draw(foe, alpha)
     },
   }

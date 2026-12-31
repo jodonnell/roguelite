@@ -64,3 +64,25 @@ export const playCrownFell = (synth: Synth) => {
     bell(synth, { pitch, after, length: 0.12, loud: 0.12 - i * 0.015 })
   }
 }
+
+/** A full pot comes down hard, and is empty. */
+export const playSplash = (synth: Synth) => {
+  tone(synth, { from: 170, to: 52, length: 0.2, loud: 0.55, attack: 0.002 })
+  noise(synth, { from: 1100, to: 240, length: 0.36, loud: 0.45, q: 1.1 })
+}
+
+/** Two hard heads. */
+export const playCrash = (synth: Synth) => {
+  tone(synth, { from: 260, to: 60, length: 0.22, loud: 0.6, attack: 0.002 })
+  for (const [after, pitch] of [
+    [0, 196],
+    [0.05, 293],
+  ] as const) {
+    bell(synth, { pitch, after, length: 0.7, loud: 0.26, bent: 0.05 })
+  }
+}
+
+export const playChime = (synth: Synth) => {
+  const pitch = pitchOf("E5")
+  bell(synth, { pitch, length: 0.4, loud: 0.2, bent: 0.02 })
+}

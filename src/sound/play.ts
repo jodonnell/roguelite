@@ -4,8 +4,11 @@ import { trill } from "./foes/dingle"
 import {
   CHAMPION_SHOTS,
   playBounce,
+  playChime,
+  playCrash,
   playCrownFell,
   playSentBack,
+  playSplash,
 } from "./champions"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
@@ -243,6 +246,9 @@ const SOUNDS: {
   },
   crownFell: playCrownFell,
   bounced: playBounce,
+  splash: playSplash,
+  crash: playCrash,
+  chime: playChime,
   sentBack: playSentBack,
   burst: (synth, { shot }) => SHOTS[shot]?.(synth),
   thud(synth) {

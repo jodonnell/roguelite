@@ -10,6 +10,7 @@ import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
+import { stepPairs } from "./pairs/stepPairs"
 import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { seedRandom } from "./random"
@@ -64,6 +65,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
     shots: [],
+    pairRest: 0,
     gold: 0,
     freeze: 0,
     ending: null,
@@ -95,6 +97,7 @@ export const stepRun = (run: Run, input: Input) => {
   castSpell(run)
   strike(run)
   stepLeaves(run)
+  stepPairs(run)
   stepFoes(run)
   stepShots(run)
   stepLoot(run)

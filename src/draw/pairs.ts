@@ -1,0 +1,158 @@
+import { Container, Graphics } from "pixi.js"
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import { placeOf } from "./between"
+import { NO_LEAD } from "./foes/pieces"
+import { createHalo } from "./glass/halo"
+import type { Glass } from "./glass/paintPart"
+import { createPart, preloadGlass } from "./glass/part"
+import { INK } from "./look"
+
+type PairsView = Readonly<{
+  /** What lies behind the two, and what is before them. */
+  behind: Container
+  before: Container
+  draw: (run: Run, alpha: number) => void
+}>
+
+const DANGER = "#ff3a1e"
+const GOLD = "#ffcf4a"
+
+/** What burns on the pages of a book. */
+const fire: Glass = [
+  {
+    points: [
+      -34, 4, -40, -14, -28, -30, -24, -14, -12, -44, 0, -20, 8, -58, 20, -22,
+      28, -36, 38, -8, 30, 6, 0, 10,
+    ],
+    colors: ["#ff9a2e", "#ffb93a"],
+    light: 1.7,
+    outer: NO_LEAD,
+    cut: (x) => (x < 0 ? 0 : 1),
+  },
+  {
+    points: [-18, 4, -18, -10, -8, -24, 2, -10, 8, -30, 18, -8, 16, 5, 0, 8],
+    colors: ["#fff6c0"],
+    light: 1.8,
+    outer: NO_LEAD,
+  },
+]
+
+/** The first floor under a place. */
+const floorUnder = (grid: Grid, x: number, y: number) => {
+  const column = Math.floor(x / CELL)
+  let row = Math.floor(y / CELL)
+  while (row < grid.length) {
+    const cell = cellAt(grid, column, row)
+    if (cell === "solid" || isThin(cell)) break
+    row += 1
+  }
+  return row * CELL
+}
+
+type Place = Readonly<{ x: number; y: number }>
+
+/** A strap of gilt leather between two places. */
+const drawStrap = (g: Graphics, from: Place, to: Place) => {
+  g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color: INK, width: 13 })
+  g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color: GOLD, width: 6 })
+}
+
+/** Panes of red glass on the floor, where a pot is going to come down. */
+const drawTarget = (g: Graphics, at: Place, wide: number, isSure: boolean) => {
+  const panes = 6
+  for (let i = 0; i < panes; i += 1) {
+    const [from, to] = [i / panes - 0.5, (i + 1) / panes - 0.5]
+    const pane = [
+      at.x + from * wide,
+      at.y - 3,
+      at.x + to * wide,
+      at.y - 3,
+      at.x + to * wide * 0.8,
+      at.y - 15,
+      at.x + from * wide * 0.8,
+      at.y - 15,
+    ]
+    g.poly(pane)
+      .fill({ color: isSure ? DANGER : "#c8402e", alpha: isSure ? 0.95 : 0.55 })
+      .stroke({ color: INK, width: 4, join: "round" })
+  }
+}
+
+/** Red arrows along the floor, that run ahead of who is about to charge. */
+const drawArrows = (
+  g: Graphics,
+  from: Place,
+  way: number,
+  to: number,
+  steps: number,
+) => {
+  const count = Math.max(1, Math.floor((Math.abs(to - from.x) - 70) / 46))
+  for (let i = 0; i < count; i += 1) {
+    const x = from.x + way * (74 + i * 46)
+    const isLit = Math.floor(steps / 5) % 4 === i % 4
+    g.poly([x, from.y - 34, x + way * 24, from.y - 20, x, from.y - 6])
+      .fill({ color: DANGER, alpha: isLit ? 1 : 0.4 })
+      .stroke({ color: INK, width: 4, join: "round" })
+  }
+}
+
+/** What two foes have between them while they do something together. */
+export const createPairsView = (): PairsView => {
+  preloadGlass([fire])
+  const lines = new Graphics()
+  const flames = new Container({
+    children: [createHalo(fire), createPart(fire).view],
+  })
+  flames.children[0].tint = "#ffa92e"
+  flames.visible = false
+  let time = 0
+
+  const middleOf = (foe: Foe, alpha: number) => {
+    const { x, y } = placeOf(foe, alpha)
+    return { x, y, top: y - foe.height }
+  }
+
+  return {
+    behind: new Container({ children: [lines] }),
+    before: new Container({ children: [flames] }),
+    draw(run, alpha) {
+      const { foes, grid } = run.rooms[run.at]
+      lines.clear()
+      flames.visible = false
+      const lead = foes.find(({ bond }) => bond?.isLead)
+      const mate = foes.find(({ id }) => id === lead?.bond?.mate)
+      if (!lead?.bond || !mate) return
+      time += 1
+      const { pair, beat } = lead.bond
+      const [a, b] = [middleOf(lead, alpha), middleOf(mate, alpha)]
+      if (pair === "airMail" && beat > 0) {
+        const floor = floorUnder(grid, b.x, b.y)
+        drawTarget(lines, { x: b.x, y: floor }, mate.width * 1.5, beat > 1)
+        if (beat > 2) return
+        for (const way of [-1, 1]) {
+          const top = { x: a.x + way * 14, y: a.y - 20 }
+          drawStrap(lines, top, { x: b.x + way * 26, y: b.top + 12 })
+        }
+      }
+      if (pair === "pincers" && beat < 2 && lead.mood === "windup") {
+        const middle = (a.x + b.x) / 2
+        drawArrows(lines, a, lead.facing, middle, lead.moodSteps)
+        drawArrows(lines, b, mate.facing, middle, lead.moodSteps)
+      }
+      if (pair === "bellwether" && beat > 0) {
+        const neck = { x: a.x + lead.facing * 14, y: a.y - lead.height * 0.35 }
+        drawStrap(lines, { x: b.x, y: b.y - 6 }, neck)
+      }
+      if (pair === "torch" && beat > 0) {
+        const flicker = Math.sin(time * 0.6) * 0.12
+        const small = beat === 1 ? Math.min(1, lead.moodSteps / 20) : 1
+        flames.visible = true
+        flames.position.set(a.x - lead.facing * 14, a.top + 26)
+        flames.skew.x = lead.vx * 0.05
+        flames.scale.set(small * (0.95 - flicker), small * (1 + flicker))
+      }
+    },
+  }
+}

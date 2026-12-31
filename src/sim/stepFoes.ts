@@ -62,6 +62,7 @@ export const createFoe = (
     hitWall: false,
     waited: 0,
     reign: null,
+    bond: null,
   }
 }
 
@@ -111,7 +112,8 @@ export const stepFoes = (run: Run) => {
       if (kind.flies) foe.vy *= STUN_BRAKING
     } else {
       foe.moodSteps += 1
-      actInTurn(foe, run, actOf(foe))
+      // Two that do something together are led by `stepPairs`.
+      if (!foe.bond) actInTurn(foe, run, actOf(foe))
     }
     if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall

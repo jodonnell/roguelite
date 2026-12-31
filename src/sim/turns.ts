@@ -22,6 +22,9 @@ const STRIKES_FOR = 30
 export const turnsIn = (foes: number) =>
   Math.min(MOST_TURNS, Math.ceil(foes / FOES_PER_TURN))
 
+/** Two that do something together have one turn between them. */
+const isFollower = ({ bond }: Foe) => !!bond && !bond.isLead
+
 /** A boss does as it likes, and a foe that harms nobody needs no turn. */
 const isFree = ({ kind, attack }: Foe) => {
   const { isBoss, helps } = kindOf(kind)
@@ -34,7 +37,9 @@ const isAttacking = (foe: Foe) =>
 
 const mayBegin = (foe: Foe, foes: readonly Foe[]): boolean => {
   const others = foes.filter((other) => other !== foe && !isFree(other))
-  const attacking = others.filter(isAttacking)
+  const attacking = others.filter(
+    (other) => isAttacking(other) && !isFollower(other),
+  )
   if (attacking.length >= turnsIn(others.length + 1)) return false
   if (
     attacking.some(
@@ -47,10 +52,11 @@ const mayBegin = (foe: Foe, foes: readonly Foe[]): boolean => {
 }
 
 /** Whether another has just struck, or is just done, so that this one holds back. */
-const isTooSoon = (foe: Foe, foes: readonly Foe[]) =>
+export const isTooSoon = (foe: Foe, foes: readonly Foe[]) =>
   foes.some(
     (other) =>
       other !== foe &&
+      other.id !== foe.bond?.mate &&
       !isFree(other) &&
       (other.mood === "strike" || other.mood === "rest") &&
       other.moodSteps < LANDS_APART,

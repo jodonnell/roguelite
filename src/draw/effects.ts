@@ -176,6 +176,35 @@ export const createEffects = (): Effects => {
           size: 9,
         })
         break
+      case "splash":
+        ring(event, 170, INK_COLORS)
+        dust(event, 8, 9)
+        burst(event, {
+          count: 26,
+          colors: INK_COLORS,
+          vy: -9,
+          speed: 13,
+          size: 16,
+        })
+        shakeBy(18)
+        break
+      case "crash":
+        ring(event, 210, GOLD)
+        glow(event, 260, "#ffd45a")
+        burst(event, {
+          count: 30,
+          colors: [...GOLD, WHITE],
+          vy: -6,
+          speed: 16,
+          size: 16,
+          headStart: 2,
+        })
+        tag(x, y - 90, "bonk!", "#ffe08a", 44)
+        shakeBy(24)
+        break
+      case "chime":
+        ring(event, 90, GOLD)
+        break
       case "ring":
         for (const reach of [120, 260, 420]) ring(event, reach, GOLD)
         glow(event, 240, "#ffd45a")

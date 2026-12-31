@@ -22,6 +22,12 @@ export type GameEvent = Readonly<
           | "room"
           /** A ball of ink hits the floor, and goes on. */
           | "bounced"
+          /** Two that charged have run into each other. */
+          | "crash"
+          /** A bell rings on the back of another foe. */
+          | "chime"
+          /** A whole pot of ink has come down. */
+          | "splash"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

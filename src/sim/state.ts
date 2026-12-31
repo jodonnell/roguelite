@@ -49,6 +49,8 @@ export type Run = {
   enteredBy: Side | null
   hero: Hero
   shots: Shot[]
+  /** For so many steps no two foes begin something together. */
+  pairRest: number
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

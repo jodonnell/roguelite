@@ -1,5 +1,6 @@
 import type { Body, Box, Direction } from "@/src/sim/body"
 import type { Reign } from "@/src/sim/champions/champion"
+import type { Bond } from "@/src/sim/pairs/pair"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -48,6 +49,8 @@ export type Foe = Body & {
   waited: number
   /** It is a champion: see `champions/`. */
   reign: Reign | null
+  /** It does something together with another: see `pairs/`. */
+  bond: Bond | null
 }
 
 /** Something beside its body that belongs to it, such as a claw. */
