@@ -47,6 +47,7 @@ const describe = ({
   seed,
   window,
   mood,
+  home,
   name,
 }: RoomPlan): string =>
   [
@@ -54,6 +55,7 @@ const describe = ({
     name,
     seed,
     mood,
+    home,
     leaves.map(({ column, row, length }) => [column, row, length]),
     ways.map(({ side, box, to, isShut }) => [
       side,

@@ -17,6 +17,7 @@ import { findLeaves } from "@/src/sim/leaves"
 import type { MoodName } from "@/src/draw/moods"
 import { looksOf } from "@/src/draw/parts"
 import { isSlant } from "./cells"
+import { homeOf } from "./homes"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
@@ -223,6 +224,11 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     })),
     looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),
+    // The lords have a storm of their own.
+    ...(room !== run.castle.boss && {
+      home: run.part,
+      outside: homeOf(run.part).outside,
+    }),
     seed: seed + room * 17,
     name: template,
     window: BOSS_WINDOWS[template] ?? names[windowAt(run, room, names.length)],
