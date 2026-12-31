@@ -13,14 +13,15 @@ import type { WeaponName } from "./weapons"
  */
 
 /*
- * From the second heir on, there is one new thing of this kind for each at most. A gift
- * and a danger take turns. What changes a fight that one knows comes before what is a
- * game of its own, and who sells something comes last, when there is gold to spend:
+ * From the second heir on, there is one new thing of this kind for each at most. A family
+ * begins weak, so what helps it comes first, and then a danger and a gift take turns.
+ * What changes a fight that one knows comes before what is a game of its own, and who
+ * sells something comes last, when there is gold to spend:
  *
+ * - things to wear, as they stay in the family, and the next one has them too
  * - finds, as they change how a hero plays, and make up for all that isn't there yet
  * - halls that shut: known foes, but one can't walk away
- * - things to wear, once there is somebody to dress for the next fight
- * - champions, who leave some of those
+ * - champions, who leave something to wear
  * - somebody to talk to, after four castles full of foes
  * - foes that work together, which asks for eyes on two of them
  * - found spells, with a key of their own
@@ -77,21 +78,21 @@ const PAGES: readonly Page[] = [
     weapon: ["clapper", "steeple"],
     room: ["giantTable"],
     upgrade: ["cloudBoots", "whetstone", "porridge", "quiltedVest"],
-    custom: ["finds"],
+    custom: ["gear"],
   },
   {
     quirk: ["mothFriend", "goose"],
     foe: ["leaflet"],
     room: ["paperBridge"],
     upgrade: ["deepPurse"],
-    custom: ["siege"],
+    custom: ["finds"],
   },
   {
     quirk: ["exaggerates", "hatLover"],
     foe: ["moonbob"],
     room: ["organLoft"],
     upgrade: ["swallowRibbon"],
-    custom: ["gear"],
+    custom: ["siege"],
   },
   {
     quirk: ["goodNapper", "lateShadow"],
