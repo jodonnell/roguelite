@@ -23,7 +23,7 @@ const MOST_TEXTURES = 450e6
 test("it stays small, and does little in a frame", async ({ page }) => {
   // Small, as the frames of a computer without a graphics card are slow.
   await page.setViewportSize({ width: 320, height: 180 })
-  test.setTimeout(60_000)
+  test.setTimeout(100_000)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
@@ -52,7 +52,10 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   await expect
     .poll(() => mostOf("sent"), { timeout: 40_000 })
     .toBeLessThan(MOST_SENT)
-  expect(await mostOf("draws")).toBeLessThan(MOST_DRAWS)
+  // What isn't painted yet is drawn shape by shape.
+  await expect
+    .poll(() => mostOf("draws"), { timeout: 40_000 })
+    .toBeLessThan(MOST_DRAWS)
   const most = await page.evaluate(() => probe.mostTextureBytes)
   expect(most).toBeGreaterThan(0)
   expect(most).toBeLessThan(MOST_TEXTURES)
