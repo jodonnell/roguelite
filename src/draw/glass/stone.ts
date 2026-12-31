@@ -5,6 +5,7 @@ import { bricks, type Cut, fan, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { cutSlants, stoneOf } from "./slants"
 import { cornerVault, windowShape } from "./ribs"
+import { receding } from "./recede"
 import { box, ellipse, limb } from "./shapes"
 import type { Cutter, Sheet } from "./sheet"
 
@@ -411,7 +412,7 @@ const findNiches = ({ isSolid, rows, columns }: Cells) => {
 
 /** What was let into thick stone: a blind window, or a niche with a candle. */
 const cutNiches = ({ sheet, cells, mood, seed }: StoneOptions) => {
-  const { cut } = sheet
+  const cut = receding(sheet.cut)
   const dim = { unlit: 0.7, inner: 2.2, lead: 5 }
   for (const [i, niche] of findNiches(cells).entries()) {
     const x = niche.x * CELL

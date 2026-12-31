@@ -6,18 +6,20 @@ import { type Footing, HOLD_INSET } from "./footing"
 import { ledges } from "./ledges"
 import { scatter } from "./noise"
 import { post, rib } from "./ribs"
+import { receding } from "./recede"
 import { box, ellipse, limb } from "./shapes"
 import type { Cutter } from "./sheet"
 import { LIP, LIP_TOP, OVERHANG } from "./stone"
 
 /*
  * Platforms are things: shelves, tables, balconies, beams on ropes. The gold on
- * top is what holds, and all below it is darker, and lies behind the hero.
+ * top is what holds, with a front board right under it. All else is darker, and lies
+ * behind the hero.
  */
 
 /** What holds a platform is lit so much, and what is under its gold. */
 const PROP = { light: 0.38, unlit: 0.68 }
-const DECK = { light: 0.6, unlit: 0.7 }
+const DECK = { light: 0.92, unlit: 0.94, lead: 7 }
 
 type DeckOptions = Readonly<{
   cut: Cutter
@@ -68,7 +70,7 @@ const cutGoods = (
 }
 
 /** Something that stands on the floor: a case of shelves, a table, a crate. */
-const cutStand = (
+const cutStandUnder = (
   { cut, mood, seed, footing }: DeckOptions,
   { left, right, y, chance }: Place,
 ) => {
@@ -164,6 +166,16 @@ const cutStand = (
   }
 }
 
+const cutStand = (options: DeckOptions, place: Place) => {
+  cutStandUnder(options, place)
+  const { left, right, y } = place
+  options.cut(box(left, y + 14, right - left, 15), {
+    ...DECK,
+    colors: options.mood.deck,
+    cut: strips(0, 74),
+  })
+}
+
 /** Pillars down to the ground, with arches between them. */
 const cutPillars = (
   { cut, mood, footing }: DeckOptions,
@@ -205,7 +217,6 @@ const cutPillars = (
     ...DECK,
     colors: mood.deck,
     cut: strips(0, 62),
-    lead: 4.6,
   })
 }
 
@@ -254,7 +265,6 @@ const cutArms = (
     ...DECK,
     colors: mood.deck,
     cut: strips(0, 58),
-    lead: 4.6,
   })
   if (chance > 0.5 && wide > CELL * 2) {
     // Pots hang from hooks below it.
@@ -377,7 +387,6 @@ const cutSpan = ({ cut, mood }: DeckOptions, { left, right, y }: Place) => {
     ...DECK,
     colors: mood.deck,
     cut: strips(0, 44),
-    lead: 4.6,
   })
   for (const [x, way] of [
     [left, 1],
@@ -410,8 +419,15 @@ export const cutDeck = (options: DeckOptions) => {
   const right = to * CELL
   const y = row * CELL
   const place = { left, right, y, chance: scatter(key, seed + 77) }
-  if (isOnGreat) cutSpan(options, place)
-  else if (hasSlabs) HOLDS[hold](options, place)
+  const behind = receding(cut)
+  /** Only its board is something to stand on. */
+  const held: DeckOptions = {
+    ...options,
+    cut: (points, glass) =>
+      (glass.colors === mood.deck ? cut : behind)(points, glass),
+  }
+  if (isOnGreat) cutSpan(held, place)
+  else if (hasSlabs) HOLDS[hold](held, place)
   if (word) {
     ledges[word]?.({
       cut,

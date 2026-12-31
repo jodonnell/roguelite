@@ -198,7 +198,7 @@ const cutWindow = (
 ) => {
   const { x, y, scale } = place
   const { width, height } = picture
-  const cutFrame = sheet.cutterAt({ x, y, scale })
+  const cutFrame = receding(sheet.cutterAt({ x, y, scale }))
   cutFrame(outlineOf(picture, 26), {
     colors: mood.column,
     light: 0.6,
@@ -214,7 +214,7 @@ const cutWindow = (
   const clip = spansOf(
     outline.map((value, i) => value * scale + (i % 2 ? y : x)),
   )
-  const cutPicture = sheet.cutterAt({ x, y, scale, clip })
+  const cutPicture = receding(sheet.cutterAt({ x, y, scale, clip }))
   picture.draw(
     (points, glass) => cutPicture(points, { ...WINDOW_GLASS, ...glass }),
     outline,
@@ -445,6 +445,7 @@ export const cutRoom = ({
     cut: shards(118, seed),
     inner: 2,
   })
+  const behind = receding(wall.cut)
   if (hasNave) {
     const bays = findBays(cells, isAtWindow).map((bay) => {
       const from = toLayer("wall", cells, bay.x - bay.width / 2, bay.ceiling)
@@ -457,7 +458,7 @@ export const cutRoom = ({
       }
     })
     cutWall({
-      cut: (points, glass) => wall.cut(points, { unlit: 0.62, ...glass }),
+      cut: (points, glass) => behind(points, { unlit: 0.62, ...glass }),
       mood,
       seed: Math.floor(scatter(seed, 2) * 997),
       bays,
@@ -472,10 +473,10 @@ export const cutRoom = ({
     })
   }
 
+  const inHall = receding(sheets.hall.cut)
   if (hasNave)
     cutHall({
-      cut: (points, glass) =>
-        sheets.hall.cut(points, { unlit: 0.62, ...glass }),
+      cut: (points, glass) => inHall(points, { unlit: 0.62, ...glass }),
       mood,
       seed,
       cells,
@@ -493,7 +494,7 @@ export const cutRoom = ({
   const lamps = hasLamps ? placeLamps(cells, seed, isLampInWay) : []
   for (const { word, box: at } of great) {
     greats[word]({
-      cut: ground.cutterAt({ x: at.left, y: at.top, scale: 1 }),
+      cut: receding(ground.cutterAt({ x: at.left, y: at.top, scale: 1 })),
       hues: mood,
       seed,
       width: at.right - at.left,
