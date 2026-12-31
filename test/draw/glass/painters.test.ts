@@ -1,38 +1,42 @@
-import type { Painted } from "@/src/draw/glass/paint"
+import { type Job, nameOf, type Result } from "@/src/draw/glass/jobs"
 import { createPainters, keyOf } from "@/src/draw/glass/painters"
 import type { RoomPlan } from "@/src/draw/glass/room"
 
-const planOf = (seed: number): RoomPlan => ({
-  grid: [["empty"]],
-  screen: { column: 0, row: 0 },
-  doors: [],
-  seed,
-  window: "bellTree",
-})
-const PAINTED = {} as Painted
+const jobFor = (seed: number): Job => {
+  const plan: RoomPlan = {
+    grid: [["empty"]],
+    leaves: [],
+    ways: [],
+    seed,
+    window: "bellTree",
+    mood: "night",
+  }
+  return { kind: "frame", plan, key: keyOf(plan) }
+}
+const PAINTED = {} as Result
 
-/** Workers that paint or fail only when they are told to. */
+/** Two workers that paint or fail only when they are told to. */
 const createStudio = () => {
   const workers: ReturnType<typeof createWorker>[] = []
   const createWorker = () => {
     const worker = {
-      plan: null as RoomPlan | null,
+      job: null as Job | null,
       isEnded: false,
-      onmessage: null as ((event: MessageEvent<Painted>) => void) | null,
+      onmessage: null as ((event: MessageEvent<Result>) => void) | null,
       onerror: null as ((event: ErrorEvent) => void) | null,
-      postMessage: (plan: RoomPlan) => {
-        worker.plan = plan
+      postMessage: (job: Job) => {
+        worker.job = job
       },
       terminate: () => {
         worker.isEnded = true
-        worker.plan = null
+        worker.job = null
       },
       finish: () => {
-        worker.plan = null
-        worker.onmessage?.({ data: PAINTED } as MessageEvent<Painted>)
+        worker.job = null
+        worker.onmessage?.({ data: PAINTED } as MessageEvent<Result>)
       },
       fail: () => {
-        worker.plan = null
+        worker.job = null
         worker.onerror?.({} as ErrorEvent)
       },
     }
@@ -42,19 +46,17 @@ const createStudio = () => {
     const worker = createWorker()
     workers.push(worker)
     return worker
-  })
+  }, 2)
   /** The one that paints this room now. */
-  const at = (plan: RoomPlan) =>
-    workers.find((worker) => worker.plan?.seed === plan.seed)
+  const at = (job: Job) =>
+    workers.find((worker) => worker.job && nameOf(worker.job) === nameOf(job))
   const running = () => workers.filter(({ isEnded }) => !isEnded).length
   return { painters, at, running }
 }
 
-const [first, second, third] = [1, 2, 3].map(planOf)
-const isPainted = (
-  { painters }: ReturnType<typeof createStudio>,
-  plan: RoomPlan,
-) => painters.get(keyOf(plan)) !== undefined
+const [first, second, third] = [1, 2, 3].map(jobFor)
+const isPainted = ({ painters }: ReturnType<typeof createStudio>, job: Job) =>
+  painters.has(job)
 
 test("rooms are painted one after another, the most urgent first", () => {
   const studio = createStudio()
@@ -97,4 +99,12 @@ test("what fails for a castle that is over isn't tried again", () => {
   worker?.fail()
   expect(studio.at(first)).toBeUndefined()
   expect(studio.running()).toBe(0)
+})
+
+test("what is taken is gone", () => {
+  const { painters, at } = createStudio()
+  painters.want([first])
+  at(first)?.finish()
+  expect(painters.take(first)).toBe(PAINTED)
+  expect(painters.take(first)).toBeUndefined()
 })

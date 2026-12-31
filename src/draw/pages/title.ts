@@ -99,6 +99,7 @@ export const createTitlePage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter() {},
     draw(_, { seconds, shown }) {
       const glow = surface.glow()

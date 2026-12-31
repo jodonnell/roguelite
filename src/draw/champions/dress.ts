@@ -3,6 +3,7 @@ import { champions } from "@/src/sim/champions"
 import type { FoeGlass } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
+import type { Painted, Stroke } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 
 /*
@@ -21,16 +22,33 @@ type Dress = Readonly<{
   poses?: Poses
   /** How large it is drawn, if not as much larger as it is. */
   fits?: number
+  /** The light that it throws, if not that of its kind. */
+  glow?: FoeGlass["glow"]
   splinters: readonly string[]
 }>
+
+/** Its shadow, its light and its brushwork have other colors as well. */
+const repaint = (
+  { deep, high, strokes, ...painted }: Painted,
+  colors: Dress["colors"],
+): Painted => ({
+  ...painted,
+  deep: deep && (colors[deep] ?? deep),
+  high: high && (colors[high] ?? high),
+  strokes: strokes?.map((stroke) => ({
+    ...stroke,
+    paint: (colors[stroke.paint] as Stroke["paint"]) ?? stroke.paint,
+  })),
+})
 
 const recolor = (
   glass: Glass | undefined,
   colors: Dress["colors"],
 ): Glass | undefined =>
-  glass?.map((shape) => ({
+  glass?.map(({ painted, ...shape }) => ({
     ...shape,
     colors: shape.colors.map((color) => colors[color] ?? color),
+    ...(painted && { painted: repaint(painted, colors) }),
   }))
 
 /** The poses of its kind, with more in them. */
@@ -50,7 +68,7 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
 
 export const dress = (
   kind: FoeName,
-  { colors, parts, poses = {}, fits = 1, splinters }: Dress,
+  { colors, parts, poses = {}, fits = 1, glow, splinters }: Dress,
 ): FoeGlass => {
   const plain = foeGlasses[kind]
   const recolored = Object.fromEntries(
@@ -77,6 +95,7 @@ export const dress = (
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
     poses: mergePoses(plain.poses, poses),
+    glow: glow ?? plain.glow,
     splinters,
   }
 }
@@ -85,8 +104,20 @@ export const GOLD = "#ffcf4a"
 export const DARK_GOLD = "#e39a35"
 export const PEARL = "#fff6dc"
 
+/** How gold is painted, with whatever is engraved in it. */
+export const gilded = (strokes: readonly Stroke[] = []): Painted => ({
+  deep: "#8a3a3c",
+  high: "#fff2a8",
+  round: 9,
+  strokes,
+})
+
 export const gem = (x: number, y: number, r: number, color: string): Shape =>
-  disc(x, y, r, r, color, { light: 1.5, outer: 2.6 })
+  disc(x, y, r, r, color, {
+    light: 1.4,
+    outer: 3,
+    painted: { high: "#fffbe8", round: r },
+  })
 
 /** A crown with so many points that stands on 0, 0. */
 export const coronet = (
@@ -105,11 +136,11 @@ export const coronet = (
   return [
     {
       points: [-half, 0, ...zigzag.flat(), half, 0],
-      colors: [GOLD, "#ffe07a", DARK_GOLD],
+      colors: [GOLD],
       isSharp: true,
-      light: 1.3,
+      light: 1.15,
       outer: 5,
-      cut: (x) => Math.floor((x + wide) / (wide / tips)),
+      painted: gilded(),
     },
     ...zigzag
       .filter((_, i) => i % 2 === 0)
