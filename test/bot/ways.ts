@@ -1,5 +1,14 @@
+import { createHash } from "node:crypto"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs"
+import { threadId } from "node:worker_threads"
 import { doorPassed } from "@/src/sim/doors"
-import type { Piece } from "@/src/sim/furniture/piece"
+import type { Ledge } from "@/src/sim/furniture/piece"
 import { CELL, cellAt, hasSpikes, isStoneAt } from "@/src/sim/grid"
 import { createHero, type Hero, stepHero } from "@/src/sim/hero"
 import { NO_INPUT } from "@/src/sim/input"
@@ -20,6 +29,7 @@ import type { Stats } from "@/src/sim/stats"
 import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
 import { standAt, type Trip, triesFrom } from "../sim/rooms/tries"
+import { holdOn, keyOf, ledgesNow } from "./ledges"
 
 /*
  * All the ways through a room, found by trying out real jumps, as the tests of the
@@ -138,43 +148,37 @@ const hasHole = ({ grid }: Plan, from: number, to: number, y: number) => {
   return column < last
 }
 
-const findWays = (
+/** What `findNet` finds, as it can be written down. */
+type Net = Readonly<{
+  spots: Spot[]
+  exits: readonly (readonly [spot: number, steps: number])[][]
+}>
+
+/** How what stands in a room holds a hero, or throws it up again. */
+type Hold = (hero: Hero, wasGrounded: boolean) => void
+
+const findNet = (
   stats: Stats,
   plan: Plan,
-  { furniture }: RoomTemplate,
-  pieces?: readonly Piece[],
+  hold: Hold,
   hasDashes = false,
-): Ways => {
-  const run = newRun()
-  const room = createRoom(plan, plan.doors, 0, furniture)
-  if (pieces) room.pieces = pieces.map((piece) => ({ ...piece }))
-  run.rooms[run.at] = room
-  // Nothing moves them here.
-  const ledges = ledgesOf(run)
+): Net => {
   const ground = {
     stats,
     plan,
-    /** Its furniture at rest may hold the hero. */
-    hold(hero: Hero, wasGrounded: boolean) {
-      run.hero = hero
-      holdOnLedges(run, wasGrounded, NO_RIDE, ledges)
-    },
+    hold,
     touchesSpikes({ x, y, width }: Hero) {
       return hasSpikes(plan.grid, x - width / 2, x + width / 2, y - 1)
     },
   }
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
-  const levels = new Map<number, number[]>()
   const exits = plan.doors.map(() => new Map<number, number>())
   const numberOf = (x: number, y: number) => {
     const key = `${Math.round(x / APART)},${levelOf(y)}`
     const known = numbers.get(key)
     if (known !== undefined) return known
     numbers.set(key, spots.length)
-    const level = levels.get(levelOf(y))
-    if (level) level.push(spots.length)
-    else levels.set(levelOf(y), [spots.length])
     return spots.push({ x, y, rise: riseAt(stats, plan, x, y), back: [] }) - 1
   }
   for (const door of plan.doors) {
@@ -201,10 +205,18 @@ const findWays = (
     }
     for (const [to, steps] of best) spots[to].back.push({ to: from, steps })
   }
+  return { spots, exits: exits.map((spots) => [...spots]) }
+}
+
+const waysFrom = (stats: Stats, plan: Plan, { spots, exits }: Net): Ways => {
+  const levels = new Map<number, number[]>()
+  spots.forEach(({ y }, spot) => {
+    levels.set(levelOf(y), [...(levels.get(levelOf(y)) ?? []), spot])
+  })
   return {
     plan,
     spots,
-    exits,
+    exits: exits.map((found) => new Map(found)),
     stepsTo(goals) {
       const steps = new Float64Array(spots.length).fill(FAR_AWAY)
       const buckets: number[][] = []
@@ -241,6 +253,55 @@ const findWays = (
   }
 }
 
+/** Furniture that nobody has touched: a drum throws up whoever comes down on it. */
+const createHold = (run: Run): Hold => {
+  const { pieces } = run.rooms[run.at]
+  const rest = structuredClone(pieces)
+  const ledges = ledgesOf(run)
+  return (hero, wasGrounded) => {
+    pieces.forEach((piece, i) => Object.assign(piece, rest[i]))
+    run.hero = hero
+    run.events = []
+    holdOnLedges(run, wasGrounded, NO_RIDE, ledges)
+  }
+}
+
+/** Ledges that have moved are taken to have moved by whole steps of this. */
+const MOVES_BY = 2 * CELL
+
+/**
+ * Where ledges are now, but only roughly. So a room with something that always
+ * moves has a few ways through it, and not a new one each time that it is asked.
+ */
+const roughly = (rest: readonly Ledge[], now: readonly Ledge[]): Ledge[] =>
+  now.map((ledge, i) => {
+    const at = rest[i] ?? ledge
+    const round = (by: number) => Math.round(by / MOVES_BY) * MOVES_BY
+    const left = at.left + round(ledge.left - at.left)
+    const right = left + ledge.right - ledge.left
+    return { left, right, y: at.y + round(ledge.y - at.y) }
+  })
+
+/**
+ * Where nets are written down for the next time, as they take a second each. The
+ * name of the folder changes with all that they come from: see `scripts/balance.mjs`.
+ */
+const FOLDER = process.env.BOT_WAYS
+
+const kept = (key: string, find: () => Net): Net => {
+  if (!FOLDER) return find()
+  const name = createHash("sha1").update(key).digest("hex")
+  const path = `${FOLDER}/${name}.json`
+  if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8")) as Net
+  const net = find()
+  mkdirSync(FOLDER, { recursive: true })
+  // Others may write or read the same one just now.
+  const own = `${path}.${process.pid}.${threadId}`
+  writeFileSync(own, JSON.stringify(net))
+  renameSync(own, path)
+  return net
+}
+
 const known = new Map<string, Ways>()
 
 const planOf = (room: RoomName): Plan => {
@@ -252,13 +313,38 @@ const planOf = (room: RoomName): Plan => {
 
 /**
  * The ways of a hero by its own jumps: one that floats lands elsewhere than one that
- * drops, and wouldn't find the places of another. All of the furniture is where it is
- * at first.
+ * drops, and wouldn't find the places of another. They are with the furniture as it is
+ * now, or else as it is when nobody has touched it.
  */
-export const waysThrough = (room: RoomName, hero: HeroName): Ways => {
-  const key = `${room} ${hero}`
+export const waysThrough = (
+  room: RoomName,
+  hero: HeroName,
+  now?: readonly Ledge[],
+): Ways => {
   const { stats } = plain(hero)
-  const ways = known.get(key) ?? findWays(stats, planOf(room), rooms[room])
+  const name = `${room} ${hero}`
+  if (!now) {
+    const found = known.get(name)
+    if (found) return found
+  }
+  const { furniture }: RoomTemplate = rooms[room]
+  const open = planOf(room)
+  const run = newRun()
+  run.rooms[run.at] = createRoom(open, open.doors, 0, furniture)
+  const rest = ledgesNow(run)
+  const ledges = now ? roughly(rest, now) : rest
+  const isAtRest = keyOf(ledges) === keyOf(rest)
+  const hold: Hold = isAtRest
+    ? createHold(run)
+    : (one, wasGrounded) => holdOn(ledges, one, stats, wasGrounded)
+  const key = isAtRest ? name : `${name} ${keyOf(ledges)}`
+  const ways =
+    known.get(key) ??
+    waysFrom(
+      stats,
+      open,
+      kept(key, () => findNet(stats, open, hold)),
+    )
   known.set(key, ways)
   return ways
 }
@@ -267,9 +353,17 @@ export const waysThrough = (room: RoomName, hero: HeroName): Ways => {
 export const waysNow = ({ castle, rooms: all, at, heir }: Run): Ways => {
   const { template } = castle.rooms[at]
   const { pieces, siege } = all[at]
+  const { stats } = plain(heir.hero)
   const grid = all[at].grid.map((cells) => [...cells])
   // Gates open again.
   for (const { column, row, was } of siege?.bars ?? []) grid[row][column] = was
   const plan = { ...planOf(template), grid }
-  return findWays(plain(heir.hero).stats, plan, rooms[template], pieces, true)
+  const run = newRun()
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0, undefined)
+  run.rooms[run.at].pieces = pieces.map((piece) => ({ ...piece }))
+  // The same castle comes again each time that something is measured.
+  const { doors } = plan
+  const key = `now ${heir.hero} ${JSON.stringify({ grid, doors, pieces })}`
+  const find = () => findNet(stats, plan, createHold(run), true)
+  return waysFrom(stats, plan, kept(key, find))
 }

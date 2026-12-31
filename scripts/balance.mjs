@@ -1,9 +1,10 @@
 /*
  * Has bots play whole runs by the rules of the game, and tells how they fared.
  *
- *   npm run balance                 all of it, in two or three minutes
+ *   npm run balance                 all of it, which takes long: rather ask for a part
  *   npm run balance legacies        heir after heir, until the boss is beaten
- *   npm run balance climb           how hard each fight on the way to the boss is
+ *   npm run balance climb           how hard each fight on the way to the boss is, and
+ *                                   what the castle and the boss cost in all
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance matches         each hero against each boss, from its door on
@@ -25,14 +26,15 @@
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
- * that boss.
+ * that boss, and `bosses` and `matches` are only about that one.
  * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
+import { createHash } from "node:crypto"
+import { readdirSync, readFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
-import { readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
@@ -174,6 +176,25 @@ await build({
   logLevel: "error",
   build: { ssr: "test/bot/worker.ts", outDir, emptyOutDir: true },
 })
+/** Whatever the ways through rooms come from: they are kept while it is the same. */
+const WAYS_FROM = [
+  ...["body", "grid", "hero", "slopes", "stepFurniture"].map(
+    (name) => `src/sim/${name}.ts`,
+  ),
+  ...["src/sim/rooms", "src/sim/furniture", "src/sim/heroes"].flatMap((dir) =>
+    readdirSync(`${root}${dir}`)
+      .filter((name) => name.endsWith(".ts"))
+      .map((name) => `${dir}/${name}`),
+  ),
+  "test/bot/ways.ts",
+  "test/bot/ledges.ts",
+  "test/sim/rooms/tries.ts",
+  "test/sim/movers.ts",
+]
+const mark = createHash("sha1")
+for (const file of WAYS_FROM) mark.update(readFileSync(`${root}${file}`))
+process.env.BOT_WAYS = `${root}node_modules/.cache/bot-ways/${mark.digest("hex")}`
+
 const workers = Array.from(
   { length: availableParallelism() },
   // One that fails takes everything down with it, and says why.
@@ -296,9 +317,9 @@ const summary = (list) => ({
 
 if (isWanted("legacies")) {
   const levels = [
-    ["beginner", 8],
-    ["decent", 20],
-    ["expert", 12],
+    ["beginner", 4],
+    ["decent", 8],
+    ["expert", 4],
   ]
   const named = levels.filter(([level]) => process.argv.includes(level))
   for (const [level, count] of named.length > 0 ? named : levels) {
@@ -337,8 +358,33 @@ if (isWanted("legacies")) {
         .map((win) => (win === Infinity ? `over ${MOST_HEIRS}` : win))
         .join(", ")}. In the middle: ${middle(wins)}.`,
     )
+    // The first heir has a castle of its own.
+    const later = legacies.flatMap((heirs) => heirs.slice(1))
+    print(
+      "Heirs from the second on, by what their castles held",
+      [...new Set(later.flatMap(({ holds }) => holds))].sort().map((name) => {
+        const having = later.filter(({ holds }) => holds.includes(name))
+        const others = later.filter(({ holds }) => !holds.includes(name))
+        const atBoss = (list) => percent(part(list, (run) => run.isAtBoss))
+        return {
+          name,
+          heirs: having.length,
+          "at the boss": atBoss(having),
+          "of the others": atBoss(others),
+          "fell besieged": percent(part(having, (run) => run.fellBesieged)),
+        }
+      }),
+    )
     const fights = legacies.map((heirs) => heirs.at(-1)).filter(didWin)
     const seconds = fights.map((run) => Math.round(run.bossSteps / 60))
+    const byHero = countBy(legacies.flat(), ({ hero }) => hero)
+    console.log(
+      `Won, of all that went as each hero: ${byHero
+        .map(
+          ([hero, all]) => `${hero} ${all.filter(didWin).length}/${all.length}`,
+        )
+        .join(", ")}.`,
+    )
     console.log(
       `Seconds that a won fight took: ${[...seconds].sort((a, b) => a - b).join(", ")}. In the middle: ${middle(seconds)}.`,
     )
@@ -346,8 +392,14 @@ if (isWanted("legacies")) {
 }
 
 if (isWanted("climb")) {
-  for (const spent of [0, 700, 1800]) {
-    const all = (await playAll(runs(60, { spent }))).flat()
+  const totals = []
+  for (const [level, spent] of [
+    ["decent", 0],
+    ["decent", 2000],
+    ["expert", 0],
+    ["expert", 2000],
+  ]) {
+    const all = (await playAll(runs(40, { spent, level }))).flat()
     // One that stands before a foe for minutes would tell nothing of the fights.
     const list = all.filter((run) => run.ending !== "lost")
     const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((fight) => {
@@ -377,13 +429,33 @@ if (isWanted("climb")) {
       return run.isAtBoss ? [{ lost, minutes: run.bossSteps / 3600 }] : []
     })
     const costs = ({ lost }) => lost
-    print(`The way to the boss, with ${spent} gold spent`, rows)
+    print(`The way to the boss, ${level}, with ${spent} gold spent`, rows)
     console.log(`\nOf all: ${JSON.stringify(summary(list))}`)
     console.log(
       `Lost in a minute with the boss: ${percent(sum(lords.map(costs)) / sum(lords.map(({ minutes }) => minutes)))}`,
     )
     console.log(`Got stuck: ${percent(1 - list.length / all.length)}`)
+    const each = (sumOf) => percent(mean(list.map((r) => sumOf(r) / r.health)))
+    const costOf = (r, isBoss, what) =>
+      sum(r.visits.filter((one) => one.isBoss === isBoss).map((v) => v[what]))
+    const atBoss = list.filter(({ isAtBoss }) => isAtBoss)
+    totals.push({
+      level,
+      "gold spent": spent,
+      "castle, all": each((r) => costOf(r, false, "lost")),
+      healed: each((r) => costOf(r, false, "healed")),
+      boss: percent(
+        mean(atBoss.map((r) => costOf(r, true, "lost") / r.health)),
+      ),
+      "fell before the boss": percent(1 - atBoss.length / list.length),
+      "health at boss": percent(mean(atBoss.map((r) => r.healthAtBoss))),
+      won: percent(part(list, didWin)),
+      seconds: round(
+        mean(list.filter(didWin).map((run) => run.bossSteps / 60)),
+      ),
+    })
   }
+  print("What the castle and the boss cost, as a part of all health", totals)
 }
 
 if (isWanted("heroes")) {
@@ -399,10 +471,15 @@ if (isWanted("heroes")) {
 
 if (isWanted("bosses")) {
   const rows = []
-  for (const hands of ["decent", "mashing"]) {
-    for (const spent of [0, 700, 2500, 8000]) {
-      for (const room of BOSSES) {
-        const jobs = runs(40, { spent }).map((job) => ({
+  const wanted = {
+    decent: [0, 700, 2500, 8000],
+    expert: [0, 2500],
+    mashing: [2500],
+  }
+  for (const [hands, golds] of Object.entries(wanted)) {
+    for (const spent of golds) {
+      for (const room of BOSSES.filter((one) => one === (boss ?? one))) {
+        const jobs = runs(30, { spent }).map((job) => ({
           ...job,
           kind: "boss",
           hands,
@@ -411,6 +488,12 @@ if (isWanted("bosses")) {
         const list = (await playAll(jobs)).flat()
         const won = list.filter(({ isWon }) => isWon)
         const seconds = ({ steps }) => steps / 60
+        const byHero = HEROES.map((hero, i) => {
+          const his = list.filter((_, at) => at % HEROES.length === i)
+          const wins = percent(part(his, ({ isWon }) => isWon))
+          const left = percent(mean(his.map((fight) => fight.left)))
+          return `${hero.slice(0, 2)} ${wins}/${left}`
+        })
         rows.push({
           hands,
           "gold spent": spent,
@@ -420,6 +503,7 @@ if (isWanted("bosses")) {
           hits: round(mean(list.map(({ hits }) => hits)), 1),
           seconds: round(mean(list.map(seconds))),
           "seconds, won": round(mean(won.map(seconds))),
+          "won/left, by hero": byHero.join(", "),
         })
       }
     }
@@ -428,12 +512,17 @@ if (isWanted("bosses")) {
 }
 
 if (isWanted("matches")) {
-  const spents = [0, 1800]
+  // As much as a family has when it first wins, and long after that.
+  const spents = [2000, 10000]
   const cases = PLAYED.flatMap((hero) =>
-    spents.flatMap((spent) => BOSSES.map((room) => ({ hero, spent, room }))),
+    spents.flatMap((spent) =>
+      BOSSES.filter((one) => one === (boss ?? one)).map((room) => {
+        return { hero, spent, room }
+      }),
+    ),
   )
   const each = cases.map(({ hero, spent, room }) =>
-    runs(12, { hero, spent }).map((job) => ({
+    runs(8, { hero, spent }).map((job) => ({
       ...job,
       kind: "boss",
       hands: "decent",
@@ -444,22 +533,52 @@ if (isWanted("matches")) {
   const played = await playAll(each.flat())
   const listOf = (at) =>
     played.slice(at * each[0].length, (at + 1) * each[0].length).flat()
-  const rows = PLAYED.map((hero) => {
-    const row = { hero }
-    cases.forEach((one, at) => {
-      if (one.hero !== hero) return
-      const list = listOf(at)
-      const won = percent(part(list, ({ isWon }) => isWon))
-      const left = percent(mean(list.map((fight) => fight.left)))
-      const wins = list.filter(({ isWon }) => isWon)
-      const took = wins.length
-        ? `${Math.round(mean(wins.map(({ steps }) => steps)) / 60)} s`
-        : "never"
-      row[`${one.room}, ${one.spent} gold`] = `${won} (${took}, ${left} left)`
+  const rowsOf = (tell) =>
+    PLAYED.map((hero) => {
+      const row = { hero }
+      cases.forEach((one, at) => {
+        if (one.hero !== hero) return
+        row[`${one.room}, ${one.spent} gold`] = tell(listOf(at))
+      })
+      return row
     })
-    return row
-  })
-  print("Each hero against each boss: won, in how long, what was left", rows)
+  const wonAndLeft = (list) => {
+    const won = percent(part(list, ({ isWon }) => isWon))
+    return `${won} (${percent(mean(list.map(({ left }) => left)))} left)`
+  }
+  print(
+    "Each hero against each boss, won, and what was left of it",
+    rowsOf(wonAndLeft),
+  )
+  // This says more than who won, when there are few fights.
+  print(
+    "How far ahead each hero is: its health left, less that of the boss",
+    PLAYED.map((hero) => {
+      const row = { hero }
+      for (const spent of spents) {
+        const lists = cases.flatMap((one, at) =>
+          one.hero === hero && one.spent === spent ? [listOf(at)] : [],
+        )
+        const aheads = lists.map((list) =>
+          mean(list.map(({ kept, left }) => kept - left)),
+        )
+        const won = percent(part(lists.flat(), ({ isWon }) => isWon))
+        row[`${spent} gold`] =
+          `${percent(mean(aheads))} (won ${won}, by boss ${aheads.map(percent).join(" ")})`
+      }
+      return row
+    }),
+  )
+  const keptAndTime = (list) => {
+    const won = list.filter(({ isWon }) => isWon)
+    if (won.length === 0) return "-"
+    const kept = percent(mean(won.map((fight) => fight.kept)))
+    return `${kept}, ${Math.round(mean(won.map(({ steps }) => steps)) / 60)} s`
+  }
+  print(
+    "The health that was left once it was won, and how long it took",
+    rowsOf(keptAndTime),
+  )
 }
 
 if (isWanted("spells")) {

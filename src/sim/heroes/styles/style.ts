@@ -19,6 +19,8 @@ export type Moving = Readonly<{
  * by how much it differs from `stats`, and leaves alone what it knows nothing of.
  */
 export type Attack = Readonly<{
+  /** What a blow usually takes, as a part of the damage in the stats, if not that. */
+  usual?: number
   /**
    * In each step in which it could begin a blow: while it is free, and all through a
    * swing. `isAsked` says whether there is to be one, `goesDown` whether that is a

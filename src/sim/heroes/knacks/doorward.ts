@@ -79,11 +79,12 @@ const lentOf = (stats: Stats): Lent => {
 const lend = ({
   stats,
   weapon,
-}: Run): Pick<Door, "before" | "since" | "weapon"> => {
+  gear: { worn },
+}: Run): Pick<Door, "before" | "since" | "weapon" | "worn"> => {
   const before = lentOf(stats)
   const since = withoutDoor(stats)
   Object.assign(stats, since)
-  return { before, since, weapon }
+  return { before, since, weapon, worn }
 }
 
 const setDown = (state: DoorwardKnack, run: Run) => {
@@ -94,14 +95,17 @@ const setDown = (state: DoorwardKnack, run: Run) => {
 }
 
 /** Gives him the door back, and whatever else he has gained since stays his. */
-const takeDoor = (state: DoorwardKnack, { stats, weapon }: Run) => {
+/** With another weapon or another piece on, he has other stats already. */
+const isAsBefore = (door: Door, { weapon, gear }: Run) =>
+  door.weapon === weapon && door.worn === gear.worn
+
+const takeDoor = (state: DoorwardKnack, run: Run) => {
   const { door } = state
   if (!door) return
   state.door = null
-  // With another weapon, he has other stats already.
-  if (door.weapon !== weapon) return
+  if (!isAsBefore(door, run)) return
   for (const name of NAMES) {
-    stats[name] += door.before[name] - door.since[name]
+    run.stats[name] += door.before[name] - door.since[name]
   }
 }
 
@@ -153,7 +157,7 @@ export const doorward: Knack<DoorwardKnack> = {
     if (door) {
       door.age += 1
       door.turnRest = Math.max(0, door.turnRest - 1)
-      if (door.weapon !== run.weapon) Object.assign(door, lend(run))
+      if (!isAsBefore(door, run)) Object.assign(door, lend(run))
     }
     tryRide(state, run)
     letShotsIn(state, run)

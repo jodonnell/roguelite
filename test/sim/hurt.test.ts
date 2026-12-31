@@ -81,7 +81,7 @@ describe("a hero that is hit", () => {
   it("doesn't win after it has fallen, by a firefly still in the air", () => {
     const run = runIn(WITH_BEETLE.replace("c", "X"))
     const [boss] = run.rooms[run.at].foes
-    hurtHero(run, run.hero.health, 0)
+    hurtHero(run, run.hero.health * 2, 0)
     hurtFoe(run, boss, boss.health, 1)
     expect(run.ending).toBe("fallen")
     expect(run.rooms[run.at].foes).toContain(boss)

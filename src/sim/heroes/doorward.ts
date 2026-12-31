@@ -10,6 +10,8 @@ export const doorward: HeroKind = {
   stats: {
     ...PLAIN_STATS,
     health: 108,
+    // He is broad, and used to doors.
+    tender: 0.88,
     speed: 7,
     dashRest: 40,
     weight: 1.7,

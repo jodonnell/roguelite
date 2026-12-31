@@ -3,6 +3,7 @@ import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { MOST_TURNS, SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
 import { CELL } from "@/src/sim/grid"
+import { putOn } from "@/src/sim/gear/ground"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
@@ -511,6 +512,18 @@ describe("a door that is carried along", () => {
       expect(run.stats.speed).toBeGreaterThan(found.speed)
       press(run)
       expect(run.stats).toEqual(found)
+    })
+
+    it("gets no stronger by a piece that he puts on while the door is away", () => {
+      const run = start()
+      const worn = { hand: { piece: "doorstopFist", tier: 0 } } as const
+      const dressed = statsOf(heir, {}, null, worn)
+      press(run)
+      putOn(run, worn)
+      play(run, {}, 1)
+      expect(run.stats.speed).toBeGreaterThan(dressed.speed)
+      press(run)
+      expect(run.stats).toEqual(dressed)
     })
 
     it("still only calls it while he is out", () => {

@@ -9,6 +9,7 @@ import {
   SLOPES,
 } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
+import { lossOf } from "@/src/sim/help"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, natureOf } from "@/src/sim/stepFoes"
@@ -91,11 +92,12 @@ export const nip = (
   if (foe.safeSteps > 0) return
   const way: Direction = foe.x < fromX ? -1 : 1
   if (!isSure && natureOf(foe).guards?.(foe, run, way)) return
-  if (foe.isWarded || foe.health <= damage) {
+  const loss = lossOf(run, damage)
+  if (foe.isWarded || foe.health <= loss) {
     hurtFoe(run, foe, damage, way, { kind: "find" })
     return
   }
-  foe.health -= damage
+  foe.health -= loss
   foe.isNicked = true
   const { x, y } = middleOf(foe)
   run.events.push({ type: "nip", x, y, foe: foe.id, damage })

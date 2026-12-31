@@ -50,7 +50,7 @@ it("brings nothing to a hero who has fallen meanwhile", () => {
   cast(run)
   playUntil(run, () => lostBy(run) > 0)
   run.hero.safeSteps = 0
-  hurtHero(run, LONG_HEALTH, run.hero.x, "spikes")
+  hurtHero(run, LONG_HEALTH * 9, run.hero.x)
   expect(run.ending).toBe("fallen")
   play(run, {}, 60)
   expect(run.hero.health).toBeLessThanOrEqual(0)

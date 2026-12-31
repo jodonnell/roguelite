@@ -145,10 +145,13 @@ const wanderingHands = (keeper: Keeper): Hands => {
   }
 }
 
+/** Without its tricks, as each of those is tried out by the real rules. */
+const HURRIED = { ...LEVELS.expert, tricks: 0 }
+
 /** Sees what comes, plays to win, and takes all that there is. */
 const expertHands = (keeper: Keeper, run: Run): Hands => {
   const greed = createGreed(run, keeper)
-  const bot = createBot(run, LEVELS.expert, keeper, false, greed.wants)
+  const bot = createBot(run, HURRIED, keeper, false, greed.wants)
   return () => greed.add(bot.input())
 }
 

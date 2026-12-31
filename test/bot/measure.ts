@@ -9,6 +9,7 @@ import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import { mostLit } from "@/src/sim/gate"
 import { CELL } from "@/src/sim/grid"
+import { harmOf } from "@/src/sim/help"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
@@ -19,6 +20,7 @@ import {
   endRun,
   leftOf,
   type Legacy,
+  startColorOf,
 } from "@/src/sim/legacy"
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
@@ -41,6 +43,7 @@ import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
+import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { comeHome, dressUp, visitWorkshop } from "./dress"
 import { HANDS } from "../tester/hands"
@@ -50,6 +53,10 @@ type Visit = {
   room: RoomName
   steps: number
   lost: number
+  healed: number
+  /** How many screens it is from the start. */
+  away: number
+  isBoss: boolean
   isCleared: boolean
   /** Which of the rooms with foes it was: 1 is the first. The boss has none. */
   fight: number
@@ -97,6 +104,10 @@ type Result = Readonly<{
   visits: readonly Visit[]
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
+  /** Which of the things that only some castles hold were in this one. */
+  holds: readonly string[]
+  /** It fell while gates were shut. */
+  fellBesieged: boolean
   givenUp: readonly RoomName[]
   upgrades: number
   /** What it wore at the end, by name and tier. */
@@ -135,14 +146,16 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
 /** What has just hurt the hero. */
 const culpritOf = (run: Run, damage: number): string => {
   const box = boxOf(run.hero)
+  const more = run.stats.harm * run.stats.tender
+  const isIt = (harm: number) => harmOf(run, harm * more) === damage
   const foe = run.rooms[run.at].foes.find(
     (one) =>
-      kindOf(one.kind).touch === damage &&
+      isIt(kindOf(one.kind).touch) &&
       harmsOf(one).some((harm) => overlaps(box, harm)),
   )
   if (foe) return foe.kind
   const still = run.shots.find(
-    (shot) => shot.damage === damage && overlaps(box, boxOf(shot)),
+    (shot) => isIt(shot.damage) && overlaps(box, boxOf(shot)),
   )
   if (still) return THROWN_BY[still.look] ?? still.look
   for (const event of run.events) {
@@ -150,6 +163,10 @@ const culpritOf = (run: Run, damage: number): string => {
     const thrower = THROWN_BY[event.shot]
     if (thrower) return thrower
   }
+  const trap = run.rooms[run.at].traps.find(
+    ({ kind, mood }) => mood === "strike" && isIt(trapKind(kind).damage),
+  )
+  if (trap) return trap.kind
   return "spikes"
 }
 
@@ -166,7 +183,8 @@ export type Setting = Readonly<{
   /** How many heirs went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
-  /** Only castles with this boss room, if it is said. */
+  color?: number
+  /** Only castles with this boss room, if it is said. All is open in these. */
   boss?: RoomName
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
@@ -194,6 +212,7 @@ const startWith = ({
   renown = 0,
   gone,
   left,
+  color = 0,
   known,
 }: Setting): Run => {
   for (let i = 0; ; i += 1) {
@@ -202,12 +221,11 @@ const startWith = ({
       heir,
       levels,
       stats: statsOf(heir, levels, null, worn),
-      color: 0,
+      color,
       candles,
       gear: { worn, renown },
-      gone,
-      left,
-      known,
+      // One that isn't open yet would never be found.
+      ...(boss ? {} : { gone, left, known }),
     })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
@@ -243,6 +261,9 @@ export const playRun = (setting: Setting) => {
         room: templateAt(),
         steps: 0,
         lost: 0,
+        healed: 0,
+        away: run.castle.rooms[at].away,
+        isBoss: at === run.castle.boss,
         isCleared: false,
         fight: isFight ? fightsFound : 0,
         foes: run.rooms[at].lostFoes,
@@ -266,12 +287,18 @@ export const playRun = (setting: Setting) => {
       visit.fought += 1
       fights.add(at)
     }
+    let left = health
     for (const event of run.events) {
       if (event.type !== "heroHurt") continue
       const damage = Math.min(event.damage, health)
+      left -= damage
       visit.lost += damage
-      hurts.push({ by: culpritOf(run, event.damage), room: visit.room, damage })
+      const foe = run.rooms[at].foes.find(({ id }) => id === event.foe)
+      const by = foe?.kind ?? culpritOf(run, event.damage)
+      hurts.push({ by, room: visit.room, damage })
     }
+    // The last blow often takes more than there was.
+    visit.healed += Math.max(0, run.hero.health - Math.max(0, left))
     health = run.hero.health
   }
   // What the boss leaves is gathered while the end is shown.
@@ -295,9 +322,17 @@ export const playRun = (setting: Setting) => {
     bossSteps,
     bossLeft: isAtBoss ? healthOfBosses(run) / bossHealth : 0,
     healthAtBoss,
-    killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
+    killer:
+      run.ending === "fallen"
+        ? run.felledBy && "kind" in run.felledBy
+          ? run.felledBy.kind
+          : (hurts.at(-1)?.by ?? "")
+        : "",
     health: run.stats.health,
     visits: [...visits.values()],
+    holds: run.holds,
+    fellBesieged:
+      run.ending === "fallen" && run.rooms[run.at].siege?.state === "shut",
     hurts,
     met,
     givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
@@ -373,7 +408,9 @@ type Fight = Readonly<{
   isWon: boolean
   steps: number
   hits: number
+  /** What was left of the boss, and of the hero. */
   left: number
+  kept: number
 }>
 
 /** Nobody hammers on for longer than this. */
@@ -426,16 +463,18 @@ export const playBoss = (
     hits += run.events.filter(({ type }) => type === "heroHurt").length
   }
   const left = healthOfBosses(run) / health
-  return { isWon: run.ending === "won", steps: run.step, hits, left }
+  const kept = Math.max(0, run.hero.health / run.stats.health)
+  return { isWon: run.ending === "won", steps: run.step, hits, left, kept }
 }
 
 const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
 const namesOf = (all: typeof upgrades) => Object.keys(all) as UpgradeName[]
 
 /** Buys as somebody does who takes what can be had, and likes some more. */
-export const shop = (legacy: Legacy) => {
+export const shop = (legacy: Legacy, takesEggs = true) => {
   for (;;) {
     const names = namesOf(upgrades).filter((name) => {
+      if (!takesEggs && name.endsWith("Comes")) return false
       const cost = costOf(legacy, name)
       return cost !== null && cost <= legacy.gold
     })
@@ -469,7 +508,8 @@ export const outfitFor = (gold: number, seed: number): Levels => {
   }))
   legacy.bosses = 1
   legacy.gold = gold
-  shop(legacy)
+  // Another hero makes this one no stronger.
+  shop(legacy, false)
   return legacy.levels
 }
 
@@ -584,7 +624,9 @@ export const playLegacy = (
       renown: renownOf(legacy),
       gone,
       left: leftOf(legacy),
+      known: gone > 0 ? legacy.folk : undefined,
       boss,
+      color: startColorOf(legacy),
     })
     endRun(legacy, run)
     if (!isPlain) comeHome(legacy)

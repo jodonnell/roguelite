@@ -135,6 +135,7 @@ describe("a knack", () => {
 
   it("can take what would hurt the hero, and hears of what did", () => {
     const run = runIn(HALL)
+    run.stats.tender = 1
     const { hero } = run
     const { health } = hero
     probe.takes = () => true
