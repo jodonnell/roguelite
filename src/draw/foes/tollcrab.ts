@@ -92,6 +92,9 @@ const cracks = (points: Shape["points"]) => ({
   strike: crack(points, "#fff0a0", 1.8),
 })
 
+/** Its bell alone, when it flings it. */
+export const flungBell: Glass = [...bell, ...cracks(GREAT_CRACK).strike]
+
 /** The rope of light that it hauls itself up by. */
 const HAUL_LENGTH = 300
 const haul: Glass = Array.from({ length: 10 }, (_, i) => {
