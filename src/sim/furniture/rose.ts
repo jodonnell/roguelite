@@ -40,6 +40,7 @@ export const rose: FurnitureKind = {
       tell(run, piece, "opens")
     } else if (piece.state === "opens" && piece.steps >= OPEN_STEPS) {
       setState(piece, "open")
+      tell(run, piece, "spills")
       spillGold(run, GOLD, piece.x, piece.y - CELL / 2)
       spillCake(run, piece.x, piece.y - CELL / 2)
     }

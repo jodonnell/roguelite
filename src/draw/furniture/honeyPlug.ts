@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { PLUG } from "@/src/sim/furniture/honeyPlug"
+import type { Piece } from "@/src/sim/furniture/piece"
 import { cellAt, CELL } from "@/src/sim/grid"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
@@ -72,6 +73,42 @@ const hole: Glass = [
   },
 ]
 
+/** So long after one drop comes the next. Once it has cracks, more come. */
+const DROP_EVERY = 110
+const honey = (g: Graphics, x: number, y: number, r: number, long: number) => {
+  for (const [grow, color] of [
+    [4, INK],
+    [0, "#ffb52e"],
+  ] as const) {
+    const half = r + grow
+    g.roundRect(x - half, y - long - half, half * 2, long + half * 2, half)
+    g.fill(color)
+  }
+  g.circle(x - r * 0.3, y - r * 0.2, r * 0.34).fill("#ffe9a8")
+}
+/** What gets out past the plug, and tells what is behind it. */
+const seep = (
+  g: Graphics,
+  { x, y, id, hits }: Piece,
+  floor: number,
+  time: number,
+) => {
+  g.ellipse(x, floor + 1, 46 + hits * 16, 9).fill(INK)
+  g.ellipse(x, floor, 41 + hits * 16, 6).fill("#e89f28")
+  const every = DROP_EVERY / (1 + hits)
+  const age = (time + id * 37) % every
+  const swells = every * 0.6
+  const lip = y - 6
+  const long = Math.min(1, age / swells)
+  if (age < swells) {
+    honey(g, x + 9, lip + long * 24, 5 + long * 4, 12 + long * 20)
+    return
+  }
+  honey(g, x + 9, lip + 6, 5, 12)
+  const fall = lip + 24 + (age - swells) ** 2 * 0.42
+  if (fall < floor) honey(g, x + 9, fall, 9, 4)
+}
+
 export const honeyPlug: FurnitureLook = {
   glasses: [plug, crack, hole],
   create(piece, run) {
@@ -83,18 +120,39 @@ export const honeyPlug: FurnitureLook = {
       (glass) => createPart(glass).view,
     )
     const stream = new Graphics()
+    let near = 0
+    let jolt = 0
+    let hits = piece.hits
     const view = new Container({ children: [open, whole, broken, stream] })
     for (const one of [whole, broken, open]) one.position.set(piece.x, piece.y)
     return {
       view,
-      draw(_, alpha) {
+      step({ hero }) {
+        const isNear =
+          Math.hypot(hero.x - piece.x, hero.y - 60 - piece.y) < 4 * CELL
+        near += (Number(isNear) - near) * 0.08
+        jolt *= 0.86
+        if (piece.hits > hits) jolt = 1
+        hits = piece.hits
+      },
+      draw(now, alpha) {
         whole.visible = piece.state === ""
+        // There is a lot behind it: it bulges, and more so if somebody is near.
+        const push = Math.sin((now.step + alpha) * 0.075 + piece.id * 2)
+        const bulge = 1.04 + push * (0.03 + near * 0.05) + piece.hits * 0.06
+        whole.pivot.y = -R
+        whole.y = piece.y - R
+        whole.scale.set(bulge)
+        whole.rotation = jolt * Math.sin((now.step + alpha) * 1.4) * 0.2
         broken.visible = whole.visible && piece.hits > 0
         broken.scale.set(piece.hits > 1 ? 1.5 : 1)
         broken.pivot.y = piece.hits > 1 ? -8 : 0
         open.visible = !whole.visible
         stream.clear()
-        if (whole.visible) return
+        if (whole.visible) {
+          seep(stream, piece, floor, now.step + alpha)
+          return
+        }
         const time = piece.steps + alpha
         const from = piece.y - R + 4
         const isDry = piece.state === "dry"

@@ -27,6 +27,15 @@ type ShotsView = Readonly<{
 }>
 
 const SOUP_GLOW = "#ffd45a"
+/** What the hero has turned back has a glow of its own. */
+const TURNED = "#ffe27a"
+/** And so has what it sends itself. */
+const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
+  charm: FRIENDLY,
+  firefly: FRIENDLY,
+  flame: FRIENDLY,
+  soup: SOUP_GLOW,
+}
 
 /** Ink that flies to the right, with a tail behind it. */
 const blot: Glass = [
@@ -376,11 +385,11 @@ const honk: Glass = [
   outer: 4.5,
 }))
 
-const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
+const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...championShots,
   candle: candleShot,
-  bell() {
-    const inner = withHalo(flungBell, DANGER)
+  bell(glow) {
+    const inner = withHalo(flungBell, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -394,8 +403,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  knell() {
-    const waves = [0, 1, 2].map(() => withHalo(knell, DANGER))
+  knell(glow) {
+    const waves = [0, 1, 2].map(() => withHalo(knell, glow))
     const view = new Container({ children: waves })
     return {
       view,
@@ -409,8 +418,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  blot() {
-    const view = withHalo(blot, DANGER)
+  blot(glow) {
+    const view = withHalo(blot, glow)
     return {
       view,
       draw(shot, age) {
@@ -420,8 +429,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  charm() {
-    const view = withHalo(charm, FRIENDLY)
+  charm(glow) {
+    const view = withHalo(charm, glow)
     return {
       view,
       draw(shot, age) {
@@ -433,8 +442,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  chip() {
-    const view = withHalo(chip, DANGER)
+  chip(glow) {
+    const view = withHalo(chip, glow)
     return {
       view,
       draw(shot, age) {
@@ -443,8 +452,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  wave() {
-    const inner = withHalo(wave, DANGER)
+  wave(glow) {
+    const inner = withHalo(wave, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -458,9 +467,9 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  puddle() {
+  puddle(glow) {
     const flames = FLAMES.map(({ x }) => {
-      const one = withHalo(flame, DANGER)
+      const one = withHalo(flame, glow)
       one.position.set(x, -8)
       return one
     })
@@ -486,8 +495,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  flame() {
-    const inner = withHalo(kindFlame, FRIENDLY)
+  flame(glow) {
+    const inner = withHalo(kindFlame, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -501,8 +510,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  quill() {
-    const view = withHalo(quill, DANGER)
+  quill(glow) {
+    const view = withHalo(quill, glow)
     return {
       view,
       draw(shot, age) {
@@ -511,8 +520,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  pillow() {
-    const view = withHalo(pillow, DANGER)
+  pillow(glow) {
+    const view = withHalo(pillow, glow)
     return {
       view,
       draw(shot, age) {
@@ -524,8 +533,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  down() {
-    const view = withHalo(tuft, DANGER)
+  down(glow) {
+    const view = withHalo(tuft, glow)
     return {
       view,
       draw(shot, age) {
@@ -534,8 +543,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  honk() {
-    const inner = withHalo(honk, DANGER)
+  honk(glow) {
+    const inner = withHalo(honk, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -548,8 +557,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  groan() {
-    const inner = withHalo(groan, DANGER)
+  groan(glow) {
+    const inner = withHalo(groan, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -564,8 +573,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  squeal() {
-    const view = withHalo(squeal, DANGER)
+  squeal(glow) {
+    const view = withHalo(squeal, glow)
     return {
       view,
       draw(shot, age) {
@@ -578,8 +587,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  puff() {
-    const view = withHalo(puff, DANGER)
+  puff(glow) {
+    const view = withHalo(puff, glow)
     return {
       view,
       draw({ vx }, age) {
@@ -593,16 +602,16 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  quaver() {
-    const note = withHalo(quaver, DANGER)
+  quaver(glow) {
+    const note = withHalo(quaver, glow)
     const thread = new Graphics()
       .rect(-1.5, -200, 3, 200)
       .fill({ color: "#ffe9c9", alpha: 0.7 })
     const way = new Graphics()
       .rect(-22, 0, 44, FAR_DOWN)
-      .fill({ color: DANGER, alpha: 0.1 })
+      .fill({ color: glow, alpha: 0.1 })
       .rect(-2, 0, 4, FAR_DOWN)
-      .fill({ color: DANGER, alpha: 0.55 })
+      .fill({ color: glow, alpha: 0.55 })
     const view = new Container({ children: [way, thread, note] })
     return {
       view,
@@ -627,8 +636,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  soup() {
-    const view = withHalo(soup, SOUP_GLOW)
+  soup(glow) {
+    const view = withHalo(soup, glow)
     return {
       view,
       draw(shot, age) {
@@ -638,10 +647,10 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  firefly() {
+  firefly(glow) {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
-      children: [wings[0], withHalo(firefly, FRIENDLY), wings[1]],
+      children: [wings[0], withHalo(firefly, glow), wings[1]],
     })
     return {
       view,
@@ -684,20 +693,24 @@ export const createShotsView = (): ShotsView => {
   preloadGlass([...glowing, pool, wing, ...championShotGlass])
   preloadHalos(glowing)
   const view = new Container()
-  const views = new Map<Shot, ShotView>()
+  const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 
   return {
     view,
     draw({ shots }, alpha) {
       for (const [shot, shown] of views) {
-        if (shots.includes(shot)) continue
+        // One that was turned back is a danger no more, and looks so.
+        const isSame = shot.isFriendly === shown.isFriendly
+        if (isSame && shots.includes(shot)) continue
         shown.view.destroy({ children: true })
         views.delete(shot)
       }
       for (const shot of shots) {
         let shown = views.get(shot)
         if (!shown) {
-          shown = createShotView[shot.look]()
+          const { isFriendly, look } = shot
+          const glow = isFriendly ? (SENT[look] ?? TURNED) : DANGER
+          shown = { ...createShotView[look](glow), isFriendly }
           views.set(shot, shown)
           view.addChild(shown.view)
         }

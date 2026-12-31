@@ -15,6 +15,7 @@ const DEEDS = {
   drop: ["down", "+", "jump"],
   dash: ["dash"],
   spell: ["spell"],
+  conjure: ["conjure"],
   take: ["up"],
   confirm: ["confirm"],
   back: ["back"],

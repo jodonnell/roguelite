@@ -172,6 +172,7 @@ const ENTRANCE = { waits: 96, sings: 112 }
 export const treble: FoeGlass = {
   scale: SCALE,
   scatters: 2,
+  trick: ["lip"],
   parts: {
     backShoe: { at: [-17, 0], glass: shoe },
     frontShoe: { at: [12, 0], glass: shoe },

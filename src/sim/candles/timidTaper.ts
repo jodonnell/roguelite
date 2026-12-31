@@ -34,7 +34,9 @@ export const cakeWorth = (run: Run, health: number): number =>
 export const isTimid = (run: Run, { look }: Loot): boolean =>
   look === "cake" && isLit(run, "timidTaper") && run.ending === null
 
-export const isCaught = (distance: number) => distance < CAUGHT_WITHIN
+/** Nobody catches it before it has had a start. */
+export const isCaught = ({ age }: Loot, distance: number) =>
+  age > FROM_AGE && distance < CAUGHT_WITHIN
 
 /** Whether it has no breath left just now. */
 export const isPanting = ({ age }: Loot): boolean =>

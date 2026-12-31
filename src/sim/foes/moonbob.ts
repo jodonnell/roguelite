@@ -14,6 +14,7 @@ const HOLD_STEPS = 16
 export const ACROSS_STEPS = 78
 const BACK_STEPS = 56
 const DIZZY_STEPS = 130
+const SETTLING = 0.12
 
 type Place = Readonly<{ x: number; y: number }>
 
@@ -55,6 +56,8 @@ export const moonbob: FoeKind = {
     const { moodSteps, height } = foe
     const angle = Math.atan2(foe.x - pivot.x, foe.y - height / 2 - pivot.y)
 
+    /** If something stopped it in its swing, it comes down from there. */
+    const settle = (to: number) => angle + (to - angle) * SETTLING
     /** Which way its rod is to point now. */
     const next = (): number => {
       // Its first swing goes the way that it faces.
@@ -69,7 +72,7 @@ export const moonbob: FoeKind = {
             foe.facing = hero.x < pivot.x ? -1 : 1
             setMood(foe, "windup")
           }
-          return Math.sin(moodSteps / 50) * 0.015
+          return settle(Math.sin(moodSteps / 50) * 0.015)
         }
         case "windup": {
           if (moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
@@ -86,7 +89,7 @@ export const moonbob: FoeKind = {
         }
         case "rest":
           if (moodSteps >= DIZZY_STEPS) setMood(foe, "idle")
-          return Math.sin(moodSteps / 7) * 0.02
+          return settle(Math.sin(moodSteps / 7) * 0.02)
       }
     }
 

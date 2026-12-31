@@ -37,10 +37,14 @@ const isAttacking = (foe: Foe) =>
   foe.mood === "windup" ||
   (foe.mood === "strike" && foe.moodSteps < STRIKES_FOR)
 
-/** Those that a foe takes turns with. What nobody sees has no part in that. */
+/** Those that a foe takes turns with. Neither what nobody sees nor what is held does. */
 const othersThan = (foe: Foe, run: Run) =>
   run.rooms[run.at].foes.filter(
-    (other) => other !== foe && !isFree(other) && isInSight(other, run),
+    (other) =>
+      other !== foe &&
+      other.heldSteps === 0 &&
+      !isFree(other) &&
+      isInSight(other, run),
   )
 
 export const mayBegin = (foe: Foe, run: Run): boolean => {
@@ -56,8 +60,10 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
     )
   )
     return false
-  // Whoever has waited longest is next.
-  return !others.some(({ waited }) => waited > foe.waited + 1)
+  // Whoever has waited longest is next, unless something has stopped it.
+  return !others.some(
+    ({ waited, stunSteps }) => stunSteps === 0 && waited > foe.waited + 1,
+  )
 }
 
 /** Whether another has just struck, or is just done, so that this one holds back. */

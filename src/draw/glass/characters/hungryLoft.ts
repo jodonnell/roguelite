@@ -16,11 +16,12 @@ const roofAt = (x: number) =>
 /** The front of the loft, with a round window that a giant's face would fill. */
 const gable = (cut: Cutter) => {
   cut(box(0, 0, at(64), at(16)), {
-    colors: ["#2e2c50", "#343056", "#2a2a4a", "#3a345a"],
+    colors: ["#3a3a6c", "#403e72", "#363666", "#464276"],
     light: (x, y) =>
-      0.34 +
-      0.2 * Math.exp(-((x - MOON.x) ** 2 / 500000 + (y - MOON.y) ** 2 / 90000)),
-    unlit: 0.62,
+      0.46 +
+      0.12 *
+        Math.exp(-((x - MOON.x) ** 2 / 500000 + (y - MOON.y) ** 2 / 90000)),
+    unlit: 0.94,
     cut: strips(Math.PI / 2 + 0.0001, 74),
     inner: 2.6,
   })
@@ -72,7 +73,7 @@ const rafters = (cut: Cutter) => {
     beam(cut, [32 - way * 9.5, 8, 32 - way * 4, 2.4], 0.44, DARK)
   }
   // The tie beam, from one side of the roof to the other
-  board(cut, [15, 8, 34, 0.75], { ...BEAM, light: 0.5 })
+  board(cut, [15, 8, 34, 0.75], { ...BEAM, light: 0.54, unlit: 0.98 })
   for (let x = 17; x < 49; x += 5) {
     cut(ellipse(at(x), at(8.38), 9, 9, 10), {
       colors: ["#8a7a5c"],
@@ -86,7 +87,7 @@ const rafters = (cut: Cutter) => {
     beam(cut, [x, 1.9, x, 6.5], 0.14, rope)
     cut(ellipse(at(x), at(6.6), 10, 12, 10), { ...rope, lead: 3 })
   }
-  board(cut, [27, 6, 4, 0.34], { ...BEAM, light: 0.54 })
+  board(cut, [27, 6, 4, 0.34], { ...BEAM, light: 0.54, unlit: 0.98 })
   cut(
     cells([
       33, 4, 39, 4, 39, 4.6, 38.7, 5.15, 37.8, 5.45, 36.9, 5.35, 36.2, 4.95,
@@ -104,7 +105,7 @@ const rafters = (cut: Cutter) => {
     beam(cut, [x, 1.4, x, 4], 0.14, rope)
     board(cut, [x - 0.16, 4, 0.32, 1.3], { colors: ["#a8823c"], light: 0.5 })
   }
-  board(cut, [33, 4, 6, 0.32], { ...BEAM, light: 0.54 })
+  board(cut, [33, 4, 6, 0.32], { ...BEAM, light: 0.54, unlit: 0.98 })
 }
 
 const trunks = (cut: Cutter) => {
@@ -118,7 +119,7 @@ const trunks = (cut: Cutter) => {
       lead: 4,
     })
   }
-  board(cut, [12, 10, 5, 0.42], { ...BEAM, light: 0.54 })
+  board(cut, [12, 10, 5, 0.42], { ...BEAM, light: 0.54, unlit: 0.98 })
   cut(cells([8, 13, 12, 13, 12, 16, 8, 16]), {
     colors: ["#4e5a80", "#58648a", "#465274"],
     light: 0.42,
@@ -129,7 +130,7 @@ const trunks = (cut: Cutter) => {
   for (const x of [8.7, 11]) {
     board(cut, [x, 13, 0.34, 3], { colors: ["#a8823c"], light: 0.46 })
   }
-  board(cut, [8, 13, 4, 0.36], { ...BEAM, light: 0.54 })
+  board(cut, [8, 13, 4, 0.36], { ...BEAM, light: 0.54, unlit: 0.98 })
   // Straw, for guests
   cut(limb(cells([2, 16, 4, 15.4, 6.4, 15.6, 7.4, 16]), [10, 32, 26, 8]), {
     colors: STRAW,
@@ -158,8 +159,8 @@ const trunks = (cut: Cutter) => {
 const parlor = (cut: Cutter) => {
   cut(cells([50.4, 9, 62.8, 9, 62.8, 12, 50.4, 12]), {
     colors: ["#6a3e50", "#744656", "#60384c"],
-    light: 0.46,
-    unlit: 0.62,
+    light: 0.5,
+    unlit: 0.9,
     cut: strips(0, 62),
     lead: 6,
   })
@@ -199,7 +200,7 @@ const parlor = (cut: Cutter) => {
   })
   // A cotton reel, to climb up by
   board(cut, [46.6, 14.4, 2.8, 1.2], { colors: ["#a84a5c"], light: 0.48 })
-  board(cut, [46, 14, 4, 0.4], { ...BEAM, light: 0.54 })
+  board(cut, [46, 14, 4, 0.4], { ...BEAM, light: 0.54, unlit: 0.98 })
   board(cut, [46, 15.6, 4, 0.4], { ...BEAM, light: 0.5 })
   board(cut, [51, 10, 3, 0.24], { ...BEAM, light: 0.52 })
 }
@@ -248,10 +249,14 @@ export const hungryLoft: Character = {
       }
     }
     // The floor of the mouse is the giant's skirting board.
-    board(cut, [50, 12, 13, 0.4], { ...BEAM, light: 0.56 })
+    board(cut, [50, 12, 13, 0.4], { ...BEAM, light: 0.56, unlit: 0.98 })
     board(cut, [50, 12.4, 13, 0.6], { ...BEAM, light: 0.42 })
     // The board of the trap: one step up, and rather too clean
-    board(cut, [24, 15, 16, 0.3], { colors: ["#a87c4c"], light: 0.56 })
+    board(cut, [24, 15, 16, 0.3], {
+      colors: ["#a87c4c"],
+      light: 0.56,
+      unlit: 0.98,
+    })
     board(cut, [24, 15.3, 16, 0.7], {
       colors: ["#8a6040", "#966844"],
       light: 0.46,

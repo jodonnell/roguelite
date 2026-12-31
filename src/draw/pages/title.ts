@@ -8,7 +8,7 @@ import type { TitleChoice } from "@/src/session/menu"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
-import { PALE, say } from "./text"
+import { HOW_TO_CLOSE, PALE, say } from "./text"
 import { createTurner } from "./turner"
 
 const MIDDLE = STAGE_WIDTH / 2
@@ -41,8 +41,9 @@ const CHOICES: Readonly<Record<TitleChoice, string>> = {
   daily: "Castle of the day",
   chronicle: "Chronicle",
   options: "Options",
+  quit: "Quit",
 }
-const CHOICE = { bottom: 994, height: 58, most: 212 }
+const CHOICE = { bottom: 1000, height: 54, most: 216 }
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
@@ -77,11 +78,13 @@ export const createTitlePage = (hands: Hands): Page => {
     })
     return { choice, text, label, target }
   })
+  const refused = say(HOW_TO_CLOSE, MIDDLE, 268, { size: 30 })
   const text = new Container({
     children: [
       name,
       ...others.flatMap(({ label, target }) => [label, target]),
       hints.view,
+      refused,
     ],
   })
   const view = new Container({
@@ -118,6 +121,7 @@ export const createTitlePage = (hands: Hands): Page => {
       family.tint = tintAt(day)
       family.alpha = shown * smooth(0, 0.8, time)
       text.alpha = shown
+      refused.visible = hands.menu.quitting === "refused"
       name.alpha = smooth(0.5, 2, time)
       name.y = mix(196, 178, smooth(0.5, 2.4, time))
       const { bottom, height, most } = CHOICE

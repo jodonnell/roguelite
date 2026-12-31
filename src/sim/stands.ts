@@ -1,3 +1,6 @@
+import { type Box, overlaps } from "./body"
+import { allFurniture } from "./furniture"
+import type { FurnitureKind } from "./furniture/piece"
 import { isWon } from "./room"
 import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
@@ -27,8 +30,30 @@ const FROM_WALL = 4
 /** How near to it one has to be to take it. */
 const TAKEN_WITHIN = 60
 
+/** How much room it takes, with the light around it. */
+const WIDTH = 1.5 * CELL
+const HEIGHT = 2 * CELL
+
+/** All in a room that can be struck or stood on, and so has to be seen. */
+const thingsIn = (run: Run, at: number): Box[] =>
+  run.rooms[at].pieces.flatMap((piece) => {
+    const kind: FurnitureKind = allFurniture()[piece.kind]
+    // As if the hero were there: it may look around in the room that this is.
+    const there = { ...run, at }
+    return [
+      ...(kind.boxes?.(piece, there) ?? []),
+      ...(kind.ledges?.(piece, there) ?? []).map(({ left, right, y }) => ({
+        left,
+        right,
+        top: y - CELL / 2,
+        bottom: y + CELL,
+      })),
+    ]
+  })
+
 const canStand = (
   { grid, props, stands }: Room,
+  things: readonly Box[],
   column: number,
   row: number,
 ) => {
@@ -38,24 +63,32 @@ const canStand = (
     if (cellAt(grid, column, row - up) !== "empty") return false
   }
   const x = (column + 0.5) * CELL
+  const y = row * CELL
+  const place = {
+    left: x - WIDTH / 2,
+    right: x + WIDTH / 2,
+    top: y - HEIGHT,
+    bottom: y,
+  }
+  if (things.some((thing) => overlaps(place, thing))) return false
   return ![...props, ...stands].some(
-    (other) => other.y === row * CELL && Math.abs(other.x - x) < 1.5 * CELL,
+    (other) => other.y === y && Math.abs(other.x - x) < 1.5 * CELL,
   )
 }
 
 /** Not in the doorway beyond a door, where a part of the room isn't there. */
-const isInRoom = ({ screens }: Room, column: number, row: number) =>
+export const isInRoom = ({ screens }: Room, column: number, row: number) =>
   screens.some((screen) =>
     isSameScreen(screen, screenAt(column * CELL, row * CELL)),
   )
 
-const placesIn = (room: Room): Place[] =>
+const placesIn = (room: Room, things: readonly Box[]): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) => {
       const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
       return isInside &&
         isInRoom(room, column, row) &&
-        canStand(room, column, row)
+        canStand(room, things, column, row)
         ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
         : []
     }),
@@ -71,7 +104,9 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
   const room = run.rooms[at]
   const { x, y } = near ?? middleOf(room.grid)
   const awayOf = (place: Place) => Math.hypot(place.x - x, place.y - y)
-  const [place] = placesIn(room).sort((a, b) => awayOf(a) - awayOf(b))
+  const [place] = placesIn(room, thingsIn(run, at)).sort(
+    (a, b) => awayOf(a) - awayOf(b),
+  )
   if (!place || run.unfound.length === 0) return
   const weapon = pick(run, run.unfound)
   run.unfound = run.unfound.filter((other) => other !== weapon)

@@ -11,6 +11,7 @@ import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
 import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
+import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
@@ -68,6 +69,7 @@ export const createFoe = (
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
+    heldSteps: 0,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
     isWarded: false,
@@ -76,6 +78,7 @@ export const createFoe = (
     hitWall: false,
     waited: 0,
     reign: null,
+    isCopy: false,
     dazedSteps: 0,
     bond: null,
     turns: 0,
@@ -93,10 +96,10 @@ export const createFoe = (
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
   foesHere.map((left) => {
-    const { kind, id, homeX, homeY, purse, isPicked, reign } = left
+    const { kind, id, homeX, homeY, purse, isPicked, isCopy, reign } = left
     const foe = createFoe(kind, id, homeX, homeY)
     const { isSore, rises, hasRisen } = left
-    Object.assign(foe, { purse, isPicked, isSore, rises })
+    Object.assign(foe, { purse, isPicked, isCopy, isSore, rises })
     if (hasRisen) return weaken(foe)
     return reign ? crown(foe) : foe
   })
@@ -142,6 +145,16 @@ const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
   return champion ? actAs(champion, act) : act
 }
 
+/** If something fools a foe, it goes for that, and not for the hero. */
+const ifFooled =
+  (act: FoeKind["act"]): FoeKind["act"] =>
+  (foe, run) => {
+    const { hero, lure } = run
+    if (lure) run.hero = { ...hero, ...lure }
+    act(foe, run)
+    run.hero = hero
+  }
+
 /** Nothing that is out of sight begins an attack. */
 const ifSeen =
   (act: FoeKind["act"]): FoeKind["act"] =>
@@ -154,7 +167,8 @@ const ifSeen =
 
 const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
-  const isTurn = isTurnOfFoes(run)
+  if (lagsInFlour(foe)) return
+  const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
   const kind = kindOf(foe.kind)
   const isHeld = kind.flies || foe.isGrounded
   if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
@@ -166,6 +180,11 @@ const stepFoe = (run: Run, foe: Foe) => {
   const hadWall = !isTurn && foe.hitWall
   if (run.hero.isGrounded) foe.bounces = 0
   foe.safeSteps = Math.max(0, foe.safeSteps - 1)
+  if (foe.heldSteps > 0) {
+    foe.heldSteps -= 1
+    holdStill(foe)
+    return
+  }
   if (foe.stunSteps > 0) {
     foe.stunSteps -= 1
     foe.vx *= STUN_BRAKING
@@ -179,7 +198,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   } else if (isTurn) {
     foe.moodSteps += 1
     // Two that do something together are led by `stepPairs`.
-    if (!foe.bond) actInTurn(foe, run, ifSeen(actOf(foe)))
+    if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
   }
   if (!kind.flies) {
     foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
@@ -187,6 +206,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   const move = () => moveBody(foe, grid, kind.flies)
   foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
   keepInside(foe, grid, doors)
+  slowInFlour(run, foe)
 }
 
 export const stepFoes = (run: Run) => {

@@ -86,6 +86,8 @@ export type Game = Readonly<{
   goAway: () => void
   /** Turns to a page that the title leads to. */
   open: (page: "daily" | "chronicle") => void
+  /** Keeps the gold of a run that is left for good. */
+  leave: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
@@ -138,8 +140,8 @@ export const createGame = ({
     name: "title",
     choices:
       legacy.family.length > 0
-        ? ["begin", "daily", "chronicle", "options"]
-        : ["begin", "options"],
+        ? ["begin", "daily", "chronicle", "options", "quit"]
+        : ["begin", "options", "quit"],
   })
   let screen: Screen = titleNow()
   /** What was done since the chronicle was last shown. */
@@ -360,6 +362,10 @@ export const createGame = ({
     },
     goAway() {
       if (screen.name === "run") screen.isPaused = true
+    },
+    leave() {
+      // What is found in the castle of the day only counts at its end.
+      if (screen.name === "run" && !screen.day) save(screen.run)
     },
     choose(what) {
       if (!isSettled()) return

@@ -10,6 +10,7 @@ import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
+import { createSpellSign, SIGN_REACH } from "./hud/spell"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -40,6 +41,8 @@ const FIREFLY = {
   ready: "#dcff7a",
 }
 const LEAD = "#120e24"
+/** The found spell is under the gold. */
+const SIGN_Y = TOP + 156
 const MAP_SCALE = 0.72
 const COACH_BOX = {
   left: STAGE_WIDTH / 2 - 300,
@@ -59,11 +62,11 @@ const panesOf = (most: number) =>
   Math.max(4, Math.min(HEALTH.most, Math.round(most / 16)))
 
 /** Where the hero's own health and gold are. */
-const ownBox = ({ stats }: Run) => ({
+const ownBox = ({ stats, spell }: Run) => ({
   left: 0,
   right: LEFT + panesOf(stats.health) * HEALTH.width + 140,
   top: 0,
-  bottom: TOP + 88,
+  bottom: spell ? SIGN_Y + SIGN_REACH : TOP + 110,
 })
 
 /** Red at the edges of the picture, and nothing in its middle. */
@@ -108,7 +111,8 @@ const createLordBar = (look: typeof BOSS, x: number) => {
 }
 
 /** What has to be known in a fight, around the edge of the picture. */
-export const createHud = (hands: Hands): Hud => {
+/** `gauge` shows how it stands with the knack of the hero. */
+export const createHud = (hands: Hands, gauge: Container): Hud => {
   const danger = createDanger()
   const bar = createBar({ ...HEALTH, colors: HEALTH_COLORS })
   bar.view.position.set(LEFT, TOP)
@@ -122,6 +126,8 @@ export const createHud = (hands: Hands): Hud => {
   const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
+  const sign = createSpellSign()
+  sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
   const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
   const shell = [
     0, -22, 10, -14, 16, 2, 12, 15, 0, 20, -12, 15, -16, 2, -10, -14,
@@ -157,7 +163,17 @@ export const createHud = (hands: Hands): Hud => {
   const deeds = createDeedsNote()
   const candles = createCandleRow()
   candles.view.position.set(LEFT + 8, TOP + 142)
-  own.addChild(bar.view, amount, coin, gold, firefly, egg, candles.view)
+  own.addChild(
+    bar.view,
+    amount,
+    coin,
+    gold,
+    firefly,
+    egg,
+    gauge,
+    sign.view,
+    candles.view,
+  )
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
@@ -257,6 +273,7 @@ export const createHud = (hands: Hands): Hud => {
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
+      sign.draw(run, hands.device(), seconds)
       drawEgg(run)
       candles.draw(run)
       deeds.draw(seconds)

@@ -163,7 +163,9 @@ describe("the way through the game", () => {
   })
 
   it("leads from the title to the chronicle and to the castle of the day", () => {
-    expect(openGame().screen).toMatchObject({ choices: ["begin", "options"] })
+    expect(openGame().screen).toMatchObject({
+      choices: ["begin", "options", "quit"],
+    })
     const first = newGame()
     toRun(first)
     die(first)
@@ -360,6 +362,16 @@ describe("the save", () => {
     expect(again.legacy.gold).toBe(game.legacy.gold)
     expect(again.legacy.levels).toEqual(game.legacy.levels)
     expect(Object.keys(again.legacy.levels)).not.toEqual([])
+  })
+
+  it("has the gold of a run that was left, and only once if it goes on", () => {
+    const game = newGame()
+    toRun(game).gold = 100
+    game.leave()
+    expect(newGame().legacy.gold).toBe(100)
+    // The browser kept its window.
+    die(game)
+    expect(newGame().legacy.gold).toBe(100)
   })
 
   it("keeps the color that a beaten boss leaves to the next castle", () => {
