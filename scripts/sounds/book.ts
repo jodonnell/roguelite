@@ -395,15 +395,7 @@ export const readBook = (): Book => ({
   ),
   finds: [
     ...findNames.map((find) => entry(find, { type: "find", find, reach: 90 })),
-    ...alone([
-      "eaten",
-      "nip",
-      "bundle",
-      "cards",
-      "browse",
-      "gained",
-      "umbrella",
-    ]),
+    ...alone(["nip", "bundle", "cards", "browse", "gained", "umbrella"]),
     entry("coin", { type: "coin", row: 0 }),
     entry("coin 5", { type: "coin", row: 5 }),
     entry("cake", { type: "cake" }),

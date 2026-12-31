@@ -1,7 +1,9 @@
 import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
 import { CELL, SCREEN_COLUMNS } from "../src/sim/grid"
+import { errorsOf } from "./errors"
 import { bringOldFamily } from "./oldFamily"
+import { paintPages } from "./paintPages"
 import { pressUntil } from "./press"
 
 declare const game: Game
@@ -13,11 +15,8 @@ const LONGEST_WAIT_MS = 6000
 const LEAST_COLORS = 20
 
 const startRun = async (page: Page) => {
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(error.message))
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text())
-  })
+  const errors = errorsOf(page)
+  await paintPages(page, [])
   await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
@@ -81,9 +80,11 @@ test("the room turns into glass once a worker has painted it", async ({
   page,
 }) => {
   const errors = await startRun(page)
-  await expect
-    .poll(() => colorsOfWall(page), { timeout: 20_000 })
-    .toBeGreaterThan(LEAST_COLORS)
+  // It also is when a worker has failed at it, which is an error by then.
+  await page.waitForFunction(
+    () => performance.getEntriesByName("room painted").length > 0,
+  )
+  await expect.poll(() => colorsOfWall(page)).toBeGreaterThan(LEAST_COLORS)
   expect(errors).toEqual([])
 })
 
@@ -93,7 +94,7 @@ test("it is all there again after the graphics card was taken away", async ({
   const errors = await startRun(page)
   const stepNow = () =>
     page.evaluate(() => (game.screen.name === "run" ? game.screen.run.step : 0))
-  await expect.poll(stepNow, { timeout: 20_000 }).toBeGreaterThan(0)
+  await expect.poll(stepNow).toBeGreaterThan(0)
   const giveBack = await page.evaluateHandle(() => {
     const context = document.querySelector("canvas")?.getContext("webgl2")
     const extension = context?.getExtension("WEBGL_lose_context")
@@ -108,9 +109,7 @@ test("it is all there again after the graphics card was taken away", async ({
 
   await giveBack.evaluate((restore) => restore())
   await expect.poll(stepNow).toBeGreaterThan(lostAt)
-  await expect
-    .poll(() => colorsOfWall(page), { timeout: 20_000 })
-    .toBeGreaterThan(LEAST_COLORS)
+  await expect.poll(() => colorsOfWall(page)).toBeGreaterThan(LEAST_COLORS)
   expect(errors).toEqual([])
 })
 

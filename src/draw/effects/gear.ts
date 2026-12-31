@@ -46,7 +46,7 @@ export const gear = {
       { color: colors[1], size: 0.8 },
     )
   },
-  power(event, { ring, glow, burst, glint, beams, say, shakeBy }, run) {
+  power(event, { ring, glow, burst, glint, say, shakeBy }, run) {
     const { x, y, set, what, reach } = event
     const colors = SET_COLORS[set]
     const over = { x, y: y - 120 }
@@ -70,12 +70,6 @@ export const gear = {
         burst(event, { count: 10, colors, speed: 8, size: 24 })
         say("knock", over, { color: colors[1], busy })
         shakeBy(6)
-        break
-      case "breath":
-        ring(event, 190, colors, 26)
-        glow(event, 320, colors[1], 30)
-        beams(event, 220, colors, 30)
-        say("not yet", over, { color: colors[1], busy })
         break
       case "lost":
         burst(event, { count: 12, colors, vy: -5, speed: 8, size: 22 })

@@ -7,8 +7,8 @@ const MOST_STEADY = 0.8
 export const nightPorter = {
   name: "Night Porter",
   aim: "blocking and patience",
-  two: "Stand still for a moment, and a door shuts before you. It takes one blow.",
-  four: "The door is thrown open when it is struck. It hits all who are near, and your next blow is twice as hard.",
+  two: "Stand still: a door blocks the next hit.",
+  four: "A blocked hit blasts all enemies nearby.",
   pieces: {
     knockerCap: {
       name: "Knocker Cap",

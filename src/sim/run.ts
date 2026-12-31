@@ -242,7 +242,7 @@ export const startRun = ({
     conjured: [],
     pairRest: 0,
     odd: createOdd(),
-    finds: createFinds(castle.start),
+    finds: createFinds(castle.start, random),
     secrets: { ...NO_SECRETS, laid: [] },
     panes,
     recipe,

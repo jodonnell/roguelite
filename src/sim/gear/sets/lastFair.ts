@@ -3,9 +3,9 @@ import type { GearSet } from "@/src/sim/gear/piece"
 /** For who is in it for the money, and throws it about. */
 export const lastFair = {
   name: "Last Fair",
-  aim: "gold and luck",
-  two: "A quarter more gold, and luck: better pieces wait for you.",
-  four: "The coins you pick up are thrown with your next swings, one with each.",
+  aim: "coins that hit",
+  two: "Coins you pick up fly at enemies.",
+  four: "Every hit also throws a coin.",
   pieces: {
     paperCrown: {
       name: "Paper Crown",
@@ -13,7 +13,7 @@ export const lastFair = {
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(6 * might)
-        stats.goldShare += 0.06 * might
+        stats.damage *= 1 + 0.03 * might
       },
     },
     barkersWaistcoat: {
@@ -30,8 +30,7 @@ export const lastFair = {
       blurb: "It always lands on somebody.",
       slot: "hand",
       change(stats, might) {
-        stats.damage *= 1 + 0.065 * might
-        stats.goldShare += 0.03 * might
+        stats.damage *= 1 + 0.08 * might
       },
     },
     goldfishBowl: {
@@ -40,12 +39,9 @@ export const lastFair = {
         "The fish is glad about each foe that falls. So are you, a little.",
       slot: "keepsake",
       change(stats, might) {
-        stats.goldShare += 0.04 * might
+        stats.dashDamage += 0.2 * might
         stats.healthPerFoe += Math.round(might)
       },
     },
-  },
-  change(stats) {
-    stats.goldShare += 0.25
   },
 } satisfies GearSet

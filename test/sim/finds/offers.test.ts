@@ -126,8 +126,7 @@ describe("three cards", () => {
   it("give the one that is chosen, and the bundle is gone", () => {
     const run = atChest()
     const { cards } = openBundle(run)
-    // That one gives another choice.
-    const last = cards.findLastIndex((card) => card !== "greedyWishbone")
+    const last = cards.length - 1
     for (let i = 0; i < last; i += 1) press(run, "right")
     press(run, "attack")
     expect(run.finds.has).toEqual([cards[last]])
@@ -139,53 +138,47 @@ describe("three cards", () => {
     expect(run.hero.move).toBe("free")
   })
 
-  it("can be left for a little gold, which is below them", () => {
+  it("can be left for a cake, which is below them", () => {
     const run = atChest()
-    const { gold: instead } = openBundle(run)
-    /** All there is, on the hero and on the floor. */
-    const goldThere = () =>
-      run.rooms[run.at].loot
-        .filter(({ look }) => look === "coin")
-        .reduce((sum, { value }) => sum + value, run.gold)
-    const before = goldThere()
+    run.hero.health = 1
+    const { health } = openBundle(run)
     press(run, "down")
     press(run, "jump")
-    expect(goldThere()).toBe(before + instead)
-    expect(instead).toBeGreaterThan(0)
+    const cakes = run.rooms[run.at].loot.filter(({ look }) => look === "cake")
+    expect(cakes.map(({ value }) => value)).toEqual([health])
+    expect(health).toBeGreaterThan(0)
     expect(run.finds.has).toHaveLength(0)
     expect(run.finds.bundles).toHaveLength(0)
   })
 
-  it("are about three different things, so that there is a choice", () => {
+  it("go in three directions, so that there is a choice", () => {
     for (let seed = 1; seed <= 40; seed += 1) {
       const run = atChest(seed)
-      const about = openBundle(run).cards.map((name) => findOf(name).about)
-      expect(new Set(about).size).toBe(3)
+      const themes = openBundle(run).cards.map((name) => findOf(name).theme)
+      expect(new Set(themes).size).toBe(3)
     }
+  })
+
+  it("have one among them that goes along with what the hero has", () => {
+    const places = new Set<number>()
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const run = atChest(seed)
+      run.finds.has = ["pickledBees"]
+      const { cards } = openBundle(run)
+      const theme = findOf("pickledBees").theme
+      const at = cards.findIndex((name) => findOf(name).theme === theme)
+      expect(at).toBeGreaterThanOrEqual(0)
+      places.add(at)
+    }
+    expect(places.size).toBe(3)
   })
 
   it("are still three if only finds are left that are alike", () => {
     const run = atChest()
-    const jars = findNames.filter((name) => findOf(name).about === "jars")
-    const others = jars.slice(0, 3)
+    const alike = findNames.filter((name) => findOf(name).theme === "fire")
+    const others = alike.slice(0, 3)
     run.finds.has = findNames.filter((name) => !others.includes(name))
     expect(openBundle(run).cards.toSorted()).toEqual(others.toSorted())
-  })
-
-  it("lose one more to the wishbone, now and later", () => {
-    const run = atChest()
-    const offer = openBundle(run)
-    offer.cards = ["greedyWishbone", "lateClock", "pickledBees"]
-    press(run, "attack")
-    expect(run.finds.has).toHaveLength(2)
-    expect(run.finds.offer).toBeNull()
-
-    const later = atChest()
-    later.finds.has = ["greedyWishbone"]
-    openBundle(later)
-    press(later, "attack")
-    expect(later.finds.has).toHaveLength(3)
-    expect(later.finds.offer).toBeNull()
   })
 })
 

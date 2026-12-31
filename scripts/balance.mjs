@@ -101,10 +101,11 @@ const OF_HEROES = {
 const UPGRADES = readdirSync(`${root}src/sim/upgrades`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !["index", "tree", "upgrade"].includes(name))
-/** Each has a picture under its own name. */
+/** Each has a picture under its own name. These beside them are of all. */
+const NO_FINDS = ["colors", "index", "look", "scenes", "stage"]
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
-  .filter((name) => name !== "index" && name !== "look")
+  .filter((name) => !NO_FINDS.includes(name))
 const SPELLS = [
   "downToTheWick",
   "paperDart",

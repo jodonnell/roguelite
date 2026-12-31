@@ -63,7 +63,7 @@ const strikeAgain = (run: Run, { box, damage, facing, x, y }: Echo) => {
 
 export const backtalker: Candle = {
   name: "The Backtalker",
-  rule: "Every blow comes back a moment later, and hits whoever stands there. You too.",
+  rule: "Your attacks come back and hit you. They hit your enemies, too.",
   riches: 0.05,
   flame: "#c9a2ff",
   step(run) {

@@ -1,11 +1,8 @@
 import { expect, test } from "@playwright/test"
+import { errorsOf } from "./errors"
 
 test("the game starts without errors", async ({ page }) => {
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(error.message))
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text())
-  })
+  const errors = errorsOf(page)
 
   await page.goto("/")
 

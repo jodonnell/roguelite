@@ -6,7 +6,7 @@ import { cutFrame, growBy, PANEL_GLASS, within } from "./wall"
 /** Three windows, by the middle of their sills, with a card in each. */
 export const CARD_WINDOWS = [404, 960, 1516].map((x) => ({ x, y: 900 }))
 export const CARD_WIDTH = 460
-const HEIGHT = 806
+export const CARD_HIGH = 806
 /** So far over the sill the words begin, and so far the picture's middle is. */
 export const CARD_PANEL = 372
 export const CARD_PICTURE = 540
@@ -20,7 +20,7 @@ const SKIES = [
 ]
 
 const frameOf = (x: number, y: number) =>
-  lancet(x, y + 24, CARD_WIDTH + 48, HEIGHT + 62)
+  lancet(x, y + 24, CARD_WIDTH + 48, CARD_HIGH + 62)
 const pane = box(
   INSTEAD.x - INSTEAD.width / 2,
   INSTEAD.y - INSTEAD.height / 2,
@@ -38,7 +38,7 @@ export const cardsPlate: Plate = {
   sun: { x: 960, y: -700 },
   draw(on) {
     CARD_WINDOWS.forEach(({ x, y }, i) => {
-      const outline = lancet(x, y, CARD_WIDTH, HEIGHT)
+      const outline = lancet(x, y, CARD_WIDTH, CARD_HIGH)
       cutFrame(on, `frame ${i}`, frameOf(x, y))
       const inside = within(on, outline)
       const middle = y - CARD_PICTURE
