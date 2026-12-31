@@ -40,6 +40,8 @@ export type Foe = Body & {
   stunSteps: number
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
+  /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
+  oilSteps: number
   /** The next blow does nothing but break the ward. */
   isWarded: boolean
   /** The hero's gold that it has on it. */

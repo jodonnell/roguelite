@@ -366,6 +366,13 @@ const SOUNDS: {
   bonk(synth) {
     thump(synth, 62, 0.55, 0.24)
   },
+  oiled(synth) {
+    tone(synth, { from: 300, to: 900, length: 0.16, loud: 0.2 })
+  },
+  slip(synth) {
+    tone(synth, { from: 1300, to: 260, length: 0.3, loud: 0.2 })
+    thump(later(synth, 0.28), 90, 0.4, 0.16)
+  },
   peep(synth, { value }) {
     // Each eye is a step higher, and so it is heard how many there are.
     chime(synth, rising(value * 2), 0.16, 0.2)

@@ -4,13 +4,16 @@ import type { Run } from "@/src/sim/state"
 import { crumbailiff } from "./crumbailiff"
 import { gavelkind } from "./gavelkind"
 import type { Ground } from "./ground"
+import { drawOil } from "./oil"
 import { pewter } from "./pewter"
+import { slipsmith } from "./slipsmith"
 
 /** Those that do something to the floor. */
 const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
   gavelkind,
   pewter,
+  slipsmith,
 }
 
 type GroundsView = Readonly<{
@@ -36,6 +39,7 @@ export const createGroundsView = (): GroundsView => {
       paint.clear()
       for (const ground of known.values()) ground.keep?.(foes)
       for (const foe of foes) {
+        if (foe.oilSteps > 0) drawOil(foe, scene)
         known.get(foe.kind)?.draw(foe, scene)
       }
     },

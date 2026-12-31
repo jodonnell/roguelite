@@ -11,6 +11,7 @@ import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
+import { stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
@@ -69,6 +70,7 @@ export const createFoe = (
     stunSteps: 0,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
+    oilSteps: 0,
     isWarded: false,
     purse: 0,
     isPicked: false,
@@ -172,6 +174,7 @@ export const stepFoes = (run: Run) => {
       if (kind.flies) foe.vy *= DAZED_BRAKING
     } else if (isTurn) {
       foe.moodSteps += 1
+      stepOil(foe, run)
       // Two that do something together are led by `stepPairs`.
       if (!foe.bond) actInTurn(foe, run, ifSeen(actOf(foe)))
     }
