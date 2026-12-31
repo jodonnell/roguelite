@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
+import type { DoorwardKnack } from "@/src/sim/heroes/knacks/doorward"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { upgrades } from "@/src/sim/upgrades"
-import { play, playUntil, runIn } from "./play"
+import { play, playUntil, runIn } from "../play"
 
+const doorOf = (run: Run) => (run.hero.knack as DoorwardKnack).door
 const foesOf = (run: Run) => run.rooms[run.at].foes
 const isFree = ({ hero }: Run) => hero.move === "free"
 
 /** Foes that only stand there, and a hero with a door to set down. */
-const facing = (floor = "#..@.c...........#", doorDamage = 10) => {
+const facing = (floor = "#..@.c...........#") => {
   const run = runIn(
     `
 ##################
@@ -22,7 +24,7 @@ ${floor}
 `,
     {
       heir: { name: "Wren", hero: "doorward", quirk: "storyteller" },
-      stats: { doorDamage },
+      stats: { doorDamage: 10 },
     },
   )
   run.hero.safeSteps = 10_000
@@ -34,7 +36,8 @@ ${floor}
   return run
 }
 type Events = ReturnType<typeof play>
-const typesOf = (events: Events) => events.map(({ type }) => type)
+const whatOf = (events: Events) =>
+  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 const press = (run: Run) => {
   playUntil(run, ({ hero, freeze }) => hero.spellRest === 0 && freeze === 0)
   return play(run, { spell: true }, 1)
@@ -48,10 +51,10 @@ describe("a door that is carried along", () => {
   it("is set down where its bearer is, and stays there", () => {
     const run = facing("#......@.........#")
     const { x, y } = run.hero
-    expect(run.door).toBe(null)
+    expect(doorOf(run)).toBe(null)
     press(run)
     play(run, { right: true }, 30)
-    expect(run.door).toMatchObject({ x, y })
+    expect(doorOf(run)).toMatchObject({ x, y })
     expect(run.hero.x).toBeGreaterThan(x)
   })
 
@@ -59,17 +62,11 @@ describe("a door that is carried along", () => {
     const run = facing("#......@.........#")
     play(run, { jump: true }, 15)
     play(run, { jump: true, spell: true }, 1)
-    const { door } = run
+    const door = doorOf(run)
     expect(door?.y).toBeLessThan(run.hero.y + run.hero.height)
     playUntil(run, ({ hero }) => hero.isGrounded)
-    expect(run.door).toEqual(door)
-    expect(run.door?.y).toBeLessThan(run.hero.y)
-  })
-
-  it("is nothing that others have", () => {
-    const run = facing(undefined, 0)
-    press(run)
-    expect(run.door).toBe(null)
+    expect(doorOf(run)).toEqual(door)
+    expect(doorOf(run)?.y).toBeLessThan(run.hero.y)
   })
 
   it("leaves a key to fight with: quicker, and not as hard", () => {
@@ -92,10 +89,10 @@ describe("a door that is carried along", () => {
       press(run)
       play(run, { right: true }, 60)
       const events = press(run)
-      expect(typesOf(events)).toContain("doorBurst")
+      expect(whatOf(events)).toContain("burst 0")
       expect(run.hero).toMatchObject({ x, wasX: x })
       expect(run.hero.y).toBeLessThanOrEqual(y)
-      expect(run.door).toBe(null)
+      expect(doorOf(run)).toBe(null)
     })
 
     it("and throws back what is near it, to both sides", () => {
@@ -120,7 +117,7 @@ describe("a door that is carried along", () => {
           foe.x = run.hero.x + 100
           swing(run)
         }
-        expect(run.door?.turns).toBe(hits)
+        expect(doorOf(run)?.turns).toBe(hits)
         foe.x = run.hero.x + 100
         const { health } = foe
         press(run)
@@ -138,7 +135,7 @@ describe("a door that is carried along", () => {
       hurtHero(run, 1, 0)
       playUntil(run, ({ freeze }) => freeze === 0)
       play(run, { spell: true }, 1)
-      expect(run.door).not.toBe(null)
+      expect(doorOf(run)).not.toBe(null)
     })
   })
 
@@ -146,12 +143,12 @@ describe("a door that is carried along", () => {
     const run = facing()
     press(run)
     swing(run)
-    expect(run.door?.turns).toBe(1)
+    expect(doorOf(run)?.turns).toBe(1)
     run.hero.safeSteps = 0
     hurtHero(run, 1, 0)
     playUntil(run, ({ freeze }) => freeze === 0)
     play(run, {}, 1)
-    expect(run.door?.turns).toBe(0)
+    expect(doorOf(run)?.turns).toBe(0)
   })
 
   it("comes along into the next room", () => {
@@ -159,7 +156,7 @@ describe("a door that is carried along", () => {
     const { damage } = run.stats
     press(run)
     enterRoom(run, run.castle.boss, "left")
-    expect(run.door).toBe(null)
+    expect(doorOf(run)).toBe(null)
     expect(run.stats.damage).toBe(damage)
   })
 

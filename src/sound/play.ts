@@ -183,18 +183,6 @@ const SOUNDS: {
     }
   },
 
-  doorSet(synth) {
-    thump(synth, vary(95), 0.34, 0.1)
-    const latch = { after: 0.07, length: 0.04, loud: 0.16, cutoff: 1800 }
-    tone(synth, { type: "square", from: 620, to: 420, ...latch })
-  },
-  doorBurst(synth, { turns }) {
-    thump(synth, 62 - turns * 4, 0.5 + turns * 0.04, 0.3)
-    const wood = { length: 0.1, loud: 0.25, cutoff: 1300 }
-    tone(synth, { type: "square", from: 260, to: 120, ...wood })
-    tinkle(later(synth, 0.05), 2 + turns, 0.05)
-  },
-
   knack: playKnack,
 
   // Foes.

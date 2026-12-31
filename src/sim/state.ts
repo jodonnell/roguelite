@@ -1,5 +1,4 @@
 import type { Castle } from "./castle"
-import type { Door } from "./door"
 import type { GameEvent } from "./events"
 import type { Foe } from "./foes/foe"
 import type { Cell } from "./grid"
@@ -48,8 +47,6 @@ export type Run = {
   enteredBy: Side | null
   hero: Hero
   shots: Shot[]
-  /** Where its bearer has set it down, if he has. */
-  door: Door | null
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

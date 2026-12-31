@@ -108,8 +108,8 @@ export type HeroGlass = Readonly<{
   weaponGlow?: Readonly<{ color: string; much: (run: Run) => number }>
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
-  /** What it is like while its door stands somewhere else. */
-  withKey?: HeroGlass
+  /** What it is like at other times, as when it has put its weapon down. */
+  other?: Readonly<{ glass: HeroGlass; isNow: (run: Run) => boolean }>
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
   ownColors: readonly string[]

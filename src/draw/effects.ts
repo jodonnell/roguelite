@@ -36,7 +36,6 @@ const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
 const DUST = ["#cfd6ff", "#9aa6e0"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
-const DOOR = ["#4fdcb2", "#b8ffe8", "#ffcf4a", "#9a6ad8"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 const SHOT_COLORS = {
@@ -90,7 +89,7 @@ export const createEffects = (): Effects => {
   }
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhism", WHITE)
+  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -171,30 +170,6 @@ export const createEffects = (): Effects => {
         }
         tag(x, y - 60, String(Math.round(event.damage)), WHITE)
         shakeBy(8)
-        break
-      }
-      case "doorSet":
-        dust(event, 8, 6)
-        ring({ x, y: y - 70 }, 80, DOOR)
-        shakeBy(4)
-        break
-      case "doorBurst": {
-        const from = { x, y: y - 65 }
-        ring(from, event.reach, DOOR)
-        glow(from, event.reach * 0.8, "#8affdc")
-        for (const vx of [-14, 14]) {
-          burst(from, {
-            count: 8 + event.turns * 2,
-            colors: DOOR,
-            vx,
-            vy: -4,
-            speed: 9,
-            size: 15,
-            headStart: 5,
-          })
-        }
-        tag(x, y - 190, "slam!", "#b8ffe8", 34 + event.turns * 4)
-        shakeBy(9 + event.turns * 3)
         break
       }
       case "foeFell": {

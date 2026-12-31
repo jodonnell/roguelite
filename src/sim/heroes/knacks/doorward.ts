@@ -1,7 +1,152 @@
+import type { Box } from "@/src/sim/body"
+import { startMove } from "@/src/sim/hero"
+import type { Run } from "@/src/sim/state"
+import type { Stats } from "@/src/sim/stats"
+import { hitIn } from "@/src/sim/strike"
 import type { Knack } from "./knack"
 
-export type DoorwardKnack = { of: "doorward" }
+/*
+ * A door that its bearer sets down, and comes out of again from wherever he is.
+ * It is his weapon too: while it stands there, he has only its key to fight with.
+ */
+
+type Place = Readonly<{ x: number; y: number }>
+
+/** What a hero is otherwise at while the door is out of his hands. */
+type Lent = Pick<
+  Stats,
+  "damage" | "push" | "reach" | "windup" | "active" | "recovery" | "speed"
+>
+
+/** A door that stands somewhere, or hangs in the air. */
+export type Door = {
+  /** The middle of its foot. */
+  x: number
+  y: number
+  /** For how many steps it has stood there. */
+  age: number
+  /** How far it is wound up: once for each blow of the key that landed. */
+  turns: number
+  /** What its bearer was with it, and what he is with the key. */
+  before: Lent
+  since: Lent
+}
+
+export type DoorwardKnack = {
+  of: "doorward"
+  /** Where he has set it down, if he has. */
+  door: Door | null
+}
+
+export const MOST_TURNS = 5
+/** Until the door can be used again: a press isn't to do both. */
+const DOOR_REST = 10
+const SAFE_STEPS = 24
+/** A little up, so that he comes out over what is there. */
+const HOP = 9
+
+const BURST_REACH = 130
+const REACH_PER_TURN = 18
+const DAMAGE_PER_TURN = 0.3
+const BURST_ABOVE = 60
+const BURST_BELOW = 30
+
+const withKey = (stats: Stats): Lent => ({
+  damage: stats.damage * 0.45,
+  push: stats.push * 0.45,
+  reach: stats.reach * 0.86,
+  windup: Math.max(1, Math.round(stats.windup * 0.4)),
+  active: stats.active,
+  recovery: Math.round(stats.recovery * 0.5),
+  speed: stats.speed * 1.25,
+})
+
+const NAMES = [
+  "damage",
+  "push",
+  "reach",
+  "windup",
+  "active",
+  "recovery",
+  "speed",
+] as const
+
+const tell = (run: Run, what: string, force: number, { x, y }: Place) => {
+  run.events.push({ type: "knack", hero: "doorward", what, force, x, y })
+}
+
+const setDown = (state: DoorwardKnack, run: Run) => {
+  const { hero, stats } = run
+  const { x, y } = hero
+  const since = withKey(stats)
+  const { damage, push, reach, windup, active, recovery, speed } = stats
+  const before = { damage, push, reach, windup, active, recovery, speed }
+  state.door = { x, y, age: 0, turns: 0, before, since }
+  Object.assign(stats, since)
+  tell(run, "set down", 0, hero)
+}
+
+/** Gives him the door back, and whatever else he has gained since stays his. */
+const takeDoor = (state: DoorwardKnack, { stats }: Run) => {
+  const { door } = state
+  if (!door) return
+  state.door = null
+  for (const name of NAMES) {
+    stats[name] += door.before[name] - door.since[name]
+  }
+}
+
+/** How far to each side he bursts out, after so many turns. */
+export const reachOf = (turns: number) => BURST_REACH + turns * REACH_PER_TURN
+
+const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
+  const { hero, stats } = run
+  takeDoor(state, run)
+  Object.assign(hero, { x, y, wasX: x, wasY: y, vx: 0, vy: -HOP })
+  hero.isGrounded = false
+  hero.isJumping = false
+  hero.airJumps = stats.airJumps
+  hero.dashes = stats.dashes
+  hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
+  hero.struck = []
+  const reach = reachOf(turns)
+  tell(run, `burst ${turns}`, 0.25 + turns * 0.08, { x, y })
+  const around: Box = {
+    left: x - reach,
+    right: x + reach,
+    top: y - hero.height - BURST_ABOVE,
+    bottom: y + BURST_BELOW,
+  }
+  const damage = stats.doorDamage * (1 + turns * DAMAGE_PER_TURN)
+  hitIn(run, around, damage, "knack", (foe) => (foe.x < x ? -1 : 1))
+}
 
 export const doorward: Knack<DoorwardKnack> = {
-  create: () => ({ of: "doorward" }),
+  create: () => ({ of: "doorward", door: null }),
+
+  step(state, run) {
+    const { hero } = run
+    const { door } = state
+    if (door) door.age += 1
+    if (hero.spellWait === 0 || hero.spellRest > 0) return
+    if (hero.move === "hurt" || (hero.move === "plunge" && !door)) return
+    hero.spellWait = 0
+    hero.spellRest = DOOR_REST
+    startMove(hero, "free")
+    if (door) comeOut(state, run, door)
+    else setDown(state, run)
+  },
+
+  // Each blow of the key that lands winds up the door, wherever it is.
+  hit({ door }, _, { kind }) {
+    if (door && kind !== "other")
+      door.turns = Math.min(MOST_TURNS, door.turns + 1)
+  },
+
+  // A blow to him, and the lock springs back.
+  hurt({ door }) {
+    if (door) door.turns = 0
+  },
+
+  enteredRoom: takeDoor,
 }

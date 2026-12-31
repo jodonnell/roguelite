@@ -1,4 +1,3 @@
-import { turnKey } from "./door"
 import { type Box, boxOf, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
@@ -75,10 +74,7 @@ export const hitIn = (
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
-    const { health } = foe
     hurtFoe(run, foe, damage, wayTo(foe), kind)
-    if (foe.health >= health) continue
-    turnKey(run)
   }
   for (const prop of propsMet) {
     hero.struck.push(prop.id)

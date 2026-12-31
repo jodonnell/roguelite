@@ -567,7 +567,10 @@ const withKey: HeroGlass = {
 export const doorward: HeroGlass = {
   ...man,
   moves,
-  withKey,
+  other: {
+    glass: withKey,
+    isNow: ({ hero }) => hero.knack?.of === "doorward" && !!hero.knack.door,
+  },
   isWeaponAtBack: true,
   weapon: door,
   weaponLength: OVER,

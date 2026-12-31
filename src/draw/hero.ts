@@ -22,16 +22,17 @@ type HeroView = HeroFigure &
 type Shown = Readonly<{
   run: Run
   figure: HeroFigure
-  /** What is seen of it while its door stands somewhere else. */
-  keyed?: HeroFigure
+  /** What is seen of it at other times. */
+  other?: HeroFigure
   knack: KnackView
 }>
 
-const figureOf = ({ figure, keyed }: Shown, { door }: Run): HeroFigure => {
-  if (!keyed) return figure
-  figure.view.visible = !door
-  keyed.view.visible = !!door
-  return door ? keyed : figure
+const figureOf = ({ figure, other }: Shown, run: Run): HeroFigure => {
+  if (!other) return figure
+  const isOther = !!heroLooks[run.heir.hero].other?.isNow(run)
+  figure.view.visible = !isOther
+  other.view.visible = isOther
+  return isOther ? other : figure
 }
 
 const GAUGE_PLACE = { x: 290, y: 126 }
@@ -40,7 +41,7 @@ const GAUGE_PLACE = { x: 290, y: 126 }
 export const createHeroView = (): HeroView => {
   for (const look of Object.values(heroLooks)) {
     preloadGlass(picturesOf(look))
-    if (look.withKey) preloadGlass(picturesOf(look.withKey))
+    if (look.other) preloadGlass(picturesOf(look.other.glass))
   }
   for (const { pictures } of Object.values(knackLooks)) preloadGlass(pictures)
   const view = new Container()
@@ -54,21 +55,21 @@ export const createHeroView = (): HeroView => {
   const show = (run: Run): Shown => {
     if (shown?.run !== run) {
       if (shown) {
-        const { figure, keyed, knack } = shown
+        const { figure, other, knack } = shown
         const views = [knack.behind, knack.before, knack.gauge, figure.view]
-        if (keyed) views.push(keyed.view)
+        if (other) views.push(other.view)
         for (const one of views) one.destroy({ children: true })
       }
-      const { withKey, ...look } = heroLooks[run.heir.hero]
+      const look = heroLooks[run.heir.hero]
       const figure = createFigure(look)
-      const keyed = withKey && createFigure(withKey)
+      const other = look.other && createFigure(look.other.glass)
       const knack = knackLooks[run.heir.hero].create()
       view.addChildAt(knack.before, 0)
-      if (keyed) view.addChildAt(keyed.view, 0)
+      if (other) view.addChildAt(other.view, 0)
       view.addChildAt(figure.view, 0)
       view.addChildAt(knack.behind, 0)
       gauge.addChild(knack.gauge)
-      shown = { run, figure, keyed, knack }
+      shown = { run, figure, other, knack }
     }
     return shown
   }

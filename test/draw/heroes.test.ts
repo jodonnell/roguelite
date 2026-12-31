@@ -58,8 +58,8 @@ const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
 /** Follows a hero with its own times and moves, one step after the other. */
 const follow = (name: Look, clock = LONG_AGO) => {
   const hero = heroOf(name)
-  const { withKey, ...own }: HeroGlass = heroLooks[hero]
-  const glass = name === KEYED && withKey ? withKey : own
+  const own: HeroGlass = heroLooks[hero]
+  const glass = (name === KEYED && own.other?.glass) || own
   const moves = { ...MOVES, ...glass.moves }
   const run = runIn(FLOOR, {
     heir: { name: "Wren", hero, quirk: "storyteller" },
