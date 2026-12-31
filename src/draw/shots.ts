@@ -17,7 +17,15 @@ type ShotsView = Readonly<{
 const SCALE = 0.7
 /** Whatever hurts the hero has the glow of a warning around it. */
 const DANGER = "#ff3a1e"
-const FRIENDLY = "#d9ff7a"
+/** And what the hero sends has one of its own. */
+const TURNED = "#ffe27a"
+const FRIENDLY: Readonly<Record<ShotLook, string>> = {
+  blot: TURNED,
+  chip: TURNED,
+  wave: TURNED,
+  puddle: TURNED,
+  firefly: "#d9ff7a",
+}
 
 /** Ink that flies to the right, with a tail behind it. */
 const blot: Glass = [
@@ -125,9 +133,10 @@ const FLAMES = [
 /** It goes out over so many steps, so that it is seen when that will be. */
 const DYING_STEPS = 50
 
-const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
-  blot() {
-    const view = withHalo(blot, DANGER)
+/** `glow` is the color of the light around it. */
+const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
+  blot(glow) {
+    const view = withHalo(blot, glow)
     return {
       view,
       draw(shot, age) {
@@ -137,8 +146,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  chip() {
-    const view = withHalo(chip, DANGER)
+  chip(glow) {
+    const view = withHalo(chip, glow)
     return {
       view,
       draw(shot, age) {
@@ -147,8 +156,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  wave() {
-    const inner = withHalo(wave, DANGER)
+  wave(glow) {
+    const inner = withHalo(wave, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -162,9 +171,9 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  puddle() {
+  puddle(glow) {
     const flames = FLAMES.map(({ x }) => {
-      const one = withHalo(flame, DANGER)
+      const one = withHalo(flame, glow)
       one.position.set(x, -8)
       return one
     })
@@ -190,10 +199,10 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
-  firefly() {
+  firefly(glow) {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
-      children: [wings[0], withHalo(firefly, FRIENDLY), wings[1]],
+      children: [wings[0], withHalo(firefly, glow), wings[1]],
     })
     return {
       view,
@@ -214,20 +223,24 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 export const createShotsView = (): ShotsView => {
   preloadGlass([blot, chip, wave, pool, flame, firefly, wing])
   const view = new Container()
-  const views = new Map<Shot, ShotView>()
+  const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 
   return {
     view,
     draw({ shots }, alpha) {
       for (const [shot, shown] of views) {
-        if (shots.includes(shot)) continue
+        // One that was turned back is a danger no more, and looks so.
+        const isSame = shot.isFriendly === shown.isFriendly
+        if (isSame && shots.includes(shot)) continue
         shown.view.destroy({ children: true })
         views.delete(shot)
       }
       for (const shot of shots) {
         let shown = views.get(shot)
         if (!shown) {
-          shown = createShotView[shot.look]()
+          const { isFriendly, look } = shot
+          const glow = isFriendly ? FRIENDLY[look] : DANGER
+          shown = { ...createShotView[look](glow), isFriendly }
           views.set(shot, shown)
           view.addChild(shown.view)
         }

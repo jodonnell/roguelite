@@ -46,7 +46,7 @@ const LEAST_STEPS = 15
 const MOST_STEPS = 45
 const REST_STEPS = 14
 /** For so long he stumbles about, and nothing hurts him at first. */
-const OVER_STEPS = 48
+export const OVER_STEPS = 48
 const OVER_SAFE_STEPS = 34
 const OVER_SPEED = 0.35
 const KNOCK_BACK = 9
@@ -63,8 +63,8 @@ const STUN_PUSH = 9
 /** What is turned back flies at least this fast. */
 const TURNED_SPEED = 17
 
-const MOST_TOLLS = 3
-const TOLL_STEPS = 360
+export const MOST_TOLLS = 3
+export const TOLL_STEPS = 360
 /** By how many tolls are in it. */
 const MIGHT = [1, 1.7, 2.3, 3]
 const MIGHTY_PUSH = 1.6
@@ -211,15 +211,23 @@ const ring = (
   if (isBlow) tell(run, `toll ${state.tolls}`, 0)
 }
 
-const knock = (state: BellguardKnack, run: Run, { fromX, by }: Harm) => {
+/** Where on the bell something hits it. */
+const sideOf = (hero: Hero, { fromX, by }: Harm): Place => {
+  const { x, y } = middleOf(hero)
+  if (by === "spikes") return { x, y: hero.y }
+  return { x: x + (fromX < x ? -1 : 1) * hero.width * 0.7, y }
+}
+
+const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
   const { hero, stats } = run
+  const { fromX, by } = harm
+  tell(run, "knocked", 0.3, sideOf(hero, harm))
   hero.vx = ((hero.x < fromX ? -1 : 1) * KNOCK_BACK) / stats.weight
   if (by === "spikes") hero.vy = -KNOCK_UP
   hero.safeSteps = OVER_SAFE_STEPS
   state.tolls = 0
   moveBell(state, "over")
   run.freeze = Math.max(run.freeze, RING_FREEZE / 2)
-  tell(run, "knocked", 0.3)
 }
 
 const canDuck = ({ rest, bell }: BellguardKnack, { move, spellWait }: Hero) =>
@@ -290,6 +298,7 @@ export const bellguard: Knack<BellguardKnack> = {
     // Whoever is only run into has struck no blow.
     const isBlow = foe ? foe.mood === "strike" : !isSpiky
     state.caught = { isBlow, isSpiky }
+    tell(run, "caught", 0, sideOf(run.hero, harm))
     if (typeof by === "object" && "shot" in by) sendOff(run, by.shot)
     return true
   },
