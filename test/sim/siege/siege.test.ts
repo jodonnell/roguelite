@@ -12,7 +12,9 @@ import { newRun, play, playUntil } from "../play"
 
 const RUNS = Array.from({ length: 80 }, (_, seed) => newRun({ seed }))
 const siegesIn = (run: Run) =>
-  run.rooms.flatMap(({ siege }, room) => (siege ? { siege, room } : []))
+  run.rooms.flatMap(({ siege }, room) =>
+    siege && siege.gates.length > 0 ? { siege, room } : [],
+  )
 const HELD = RUNS.flatMap((run, seed) =>
   siegesIn(run).map(({ siege, room }) => ({ run, seed, siege, room })),
 )

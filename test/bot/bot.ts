@@ -4,6 +4,7 @@ import { type Grid, hasSpikes } from "@/src/sim/grid"
 import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
+import { isWon } from "@/src/sim/room"
 import { draw, type Keeper } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
@@ -285,6 +286,10 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         !run.hero.isGrounded
       )
         return { steps, side: null }
+    }
+    // More are on their way. It would rather not turn its back on them.
+    if (!isLeft && !isWon(roomNow())) {
+      return { steps: new Float64Array(ways.spots.length), side: null }
     }
     onwards ??= sideOnwards()
     if (onwards === null) return { steps: ways.stepsTo(new Map()), side: null }

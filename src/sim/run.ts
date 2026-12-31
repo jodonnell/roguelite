@@ -22,7 +22,7 @@ import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate } from "./rooms/template"
-import { besiegeOne, stepSiege } from "./siege"
+import { sendMore, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -75,7 +75,7 @@ export const startRun = ({
     addCompany(keeper, room, plans[i], away)
     crownSome(court, room, plans[i], away)
   })
-  besiegeOne(court, castle, built, plans)
+  sendMore(court, castle, built, plans)
   const run: Run = {
     random: keeper.random,
     step: 0,

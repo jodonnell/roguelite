@@ -218,8 +218,10 @@ export const createSiegeView = (): SiegeView => {
         if (type === "gatesOpened") say("The hoard is yours!")
         if (type === "waveComes") {
           const isLast = siege.waves.length === 0
+          const isSecond = siege.gates.length === 0
           const wave = ORDER[siege.count - siege.waves.length - 1]
-          say(isLast ? "The last wave" : `The ${wave} wave`)
+          if (isSecond) say("Here come their friends!")
+          else say(isLast ? "The last wave" : `The ${wave} wave`)
         }
       }
       const isDown = siege.state === "shut"
