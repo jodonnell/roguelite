@@ -1,5 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { startMove } from "@/src/sim/hero"
+import { cutShots } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { hitIn } from "@/src/sim/strike"
@@ -44,6 +45,9 @@ const DOOR_REST = 10
 const SAFE_STEPS = 24
 /** A little up, so that he comes out over what is there. */
 const HOP = 9
+/** As much of the door as stops what is thrown. */
+const DOOR_HALF = 36
+const DOOR_HEIGHT = 128
 
 const BURST_REACH = 130
 const REACH_PER_TURN = 18
@@ -101,6 +105,8 @@ export const reachOf = (turns: number) => BURST_REACH + turns * REACH_PER_TURN
 
 const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   const { hero, stats } = run
+  // Whoever looks where he was sees him gone.
+  tell(run, "leave", 0, hero)
   takeDoor(state, run)
   Object.assign(hero, { x, y, wasX: x, wasY: y, vx: 0, vy: -HOP })
   hero.isGrounded = false
@@ -138,14 +144,31 @@ export const doorward: Knack<DoorwardKnack> = {
   },
 
   // Each blow of the key that lands winds up the door, wherever it is.
-  hit({ door }, _, { kind }) {
-    if (door && kind !== "other")
-      door.turns = Math.min(MOST_TURNS, door.turns + 1)
+  hit({ door }, run, { kind }) {
+    if (!door || kind === "other" || door.turns === MOST_TURNS) return
+    door.turns += 1
+    tell(run, `turn ${door.turns}`, 0, door)
   },
 
   // A blow to him, and the lock springs back.
-  hurt({ door }) {
-    if (door) door.turns = 0
+  hurt({ door }, run) {
+    if (!door || door.turns === 0) return
+    tell(run, `unwind ${door.turns}`, 0, door)
+    door.turns = 0
+  },
+
+  // It is a door: what is thrown at it stays outside.
+  after({ door }, run) {
+    if (!door) return
+    const { x, y } = door
+    const count = run.shots.length
+    cutShots(run, {
+      left: x - DOOR_HALF,
+      right: x + DOOR_HALF,
+      top: y - DOOR_HEIGHT,
+      bottom: y,
+    })
+    if (run.shots.length < count) tell(run, "knock", 0, door)
   },
 
   enteredRoom: takeDoor,

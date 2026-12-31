@@ -18,6 +18,7 @@ import { oval } from "../faces"
 import type { KnackLook } from "./look"
 
 const COLORS = ["#4fdcb2", "#b8ffe8", "#ffcf4a", "#9a6ad8"]
+const LIGHT = ["#fff2b8", "#ffd45a", "#ffffff"]
 const DUST = ["#cfd6ff", "#9aa6e0"]
 
 /** A lamp over the door for each turn of the key. */
@@ -28,6 +29,22 @@ const lamp: Glass = [
 const LAMPS_AT = { y: -134, across: 54, up: 54 }
 const SCALE = 0.7
 const POP_STEPS = 8
+/** What is left of him where he was, for so long: a way out that closes. */
+const GONE_STEPS = 13
+const doorway: Glass = [
+  {
+    points: [-34, 0, -34, -84, -24, -112, 0, -124, 24, -112, 34, -84, 34, 0],
+    colors: ["#1b2a4a"],
+    light: 0.8,
+    outer: 5,
+  },
+  {
+    points: [-18, 0, -18, -80, 0, -100, 18, -80, 18, 0],
+    colors: ["#8affdc"],
+    light: 1.6,
+    outer: 0,
+  },
+]
 /** So much is left of the door when a foe is behind it. */
 const THIN = 0.45
 
@@ -70,7 +87,7 @@ const createDoor = () => {
 
   return {
     view,
-    draw(run: Run, alpha: number) {
+    draw(run: Run, alpha: number, flare: number) {
       const door = doorOf(run)
       view.visible = door !== null
       if (!door) return
@@ -83,23 +100,26 @@ const createDoor = () => {
       const pop = Math.max(0, 1 - (door.age + alpha) / POP_STEPS)
       view.scale.set(SCALE * (1 + pop * 0.22), SCALE * (1 - pop * 0.2))
       view.alpha = mix(view.alpha, isBefore(run, door) ? THIN : 1, 0.25)
-      halo.alpha = 0.3 + wound * 0.45 + Math.sin(time * 0.11) * 0.1
+      halo.alpha =
+        0.3 + wound * 0.45 + Math.sin(time * 0.11) * 0.1 + flare * 0.5
       lamps.forEach((one, i) => {
         one.visible = i < turns
+        const isNew = i === turns - 1
+        one.scale.set(1 + flare * (isNew || turns === MOST_TURNS ? 0.9 : 0))
       })
     },
   }
 }
-
-const GAUGE_APART = 21
 
 /** Five lamps for five turns. They are faint while he has the door himself. */
 const createGauge = () => {
   const view = new Container()
   const lamps = Array.from({ length: MOST_TURNS }, (_, i) => {
     const one = view.addChild(createPart(lamp).view)
-    one.x = (i - (MOST_TURNS - 1) / 2) * GAUGE_APART
-    one.scale.set(0.8)
+    // Along an arch, as over the door itself.
+    const turn = Math.PI * (1 - (i + 0.5) / MOST_TURNS)
+    one.position.set(Math.cos(turn) * 40, 16 - Math.sin(turn) * 34)
+    one.scale.set(1.05)
     return one
   })
   return {
@@ -114,23 +134,49 @@ const createGauge = () => {
 }
 
 export const doorward: KnackLook = {
-  pictures: [lamp],
+  pictures: [lamp, doorway],
   create() {
     const rings = createRings()
     const shards = createShards()
     const door = createDoor()
     const gauge = createGauge()
+    const way = createPart(doorway).view
+    way.visible = false
     let isStill = false
+    let gone: { x: number; y: number; age: number } | null = null
+    /** How much the door lights up, after what has just been done to it. */
+    let flare = 0
 
     const show = ({ x, y, what }: GameEvent & { type: "knack" }) => {
       const middle = { x, y: y - 65 }
-      if (what === "set down") {
-        const dust = { colors: DUST, speed: 6, gravity: -0.03, life: 22 }
-        shards.burst({ x, y }, { count: 8, size: 6, ...dust })
-        rings.ring(middle, 80, COLORS)
-        return
+      const dust = { colors: DUST, speed: 6, gravity: -0.03, life: 22 }
+      const [name, much] = what.split(" ")
+      const turns = Number(much)
+      switch (name) {
+        case "set":
+          shards.burst({ x, y }, { count: 8, size: 6, ...dust })
+          rings.ring(middle, 80, COLORS)
+          return
+        case "leave":
+          // The dark behind a door, for a moment, where he was.
+          gone = { x, y, age: 0 }
+          shards.burst(middle, { count: 10, size: 8, ...dust })
+          return
+        case "knock":
+          shards.burst(middle, { count: 8, size: 9, colors: COLORS, speed: 7 })
+          flare = 1
+          return
+        case "turn":
+          flare = 1
+          if (turns === MOST_TURNS) rings.ring(middle, 120, LIGHT)
+          return
+        case "unwind":
+          shards.burst(
+            { x, y: y - 130 },
+            { count: turns * 3, colors: LIGHT, vy: -5, speed: 6, size: 8 },
+          )
+          return
       }
-      const turns = Number(what.split(" ")[1])
       const reach = reachOf(turns)
       rings.ring(middle, reach, COLORS)
       rings.glow(middle, reach * 0.8, "#8affdc")
@@ -148,24 +194,32 @@ export const doorward: KnackLook = {
     }
 
     return {
-      behind: new Container({ children: [door.view, rings.view] }),
+      behind: new Container({ children: [way, door.view, rings.view] }),
       before: shards.view,
       gauge: gauge.view,
       step(run) {
         for (const event of run.events) {
           if (event.type === "knack") show(event)
           if (event.type !== "room") continue
+          gone = null
           rings.clear()
           shards.clear()
         }
         isStill = run.freeze > 0
         if (isStill) return
+        flare *= 0.86
+        if (gone) gone.age += 1
         rings.step()
         shards.step(run.rooms[run.at].grid)
       },
       draw(run, alpha) {
         const part = isStill ? 0 : alpha
-        door.draw(run, part)
+        door.draw(run, part, flare)
+        const left = gone ? 1 - (gone.age + part) / GONE_STEPS : 0
+        way.visible = left > 0
+        if (gone) way.position.set(gone.x, gone.y)
+        // It closes from both sides.
+        way.scale.set(Math.max(0, left) ** 0.7, 1)
         gauge.draw(doorOf(run))
         rings.draw(part)
         shards.draw(part)

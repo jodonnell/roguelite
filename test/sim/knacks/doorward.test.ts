@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import type { DoorwardKnack } from "@/src/sim/heroes/knacks/doorward"
+import {
+  type DoorwardKnack,
+  MOST_TURNS,
+} from "@/src/sim/heroes/knacks/doorward"
 import { hurtHero } from "@/src/sim/hurt"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
@@ -137,6 +141,33 @@ describe("a door that is carried along", () => {
       play(run, { spell: true }, 1)
       expect(doorOf(run)).not.toBe(null)
     })
+  })
+
+  it("stops what is thrown at it, but not what is on his side", () => {
+    const run = facing("#......@.........#")
+    press(run)
+    const { x, y } = run.hero
+    play(run, { left: true }, 20)
+    const throwIt = (isFriendly: boolean) => {
+      const at = { x: x + 200, y: y - 60, vx: -10, vy: 0 }
+      const shot = { look: "blot", size: 20, damage: 9, gravity: 0 } as const
+      launch(run, { ...shot, ...at, isFriendly })
+      return play(run, {}, 25)
+    }
+    expect(whatOf(throwIt(false))).toContain("knock")
+    expect(run.shots).toHaveLength(0)
+    expect(whatOf(throwIt(true))).not.toContain("knock")
+  })
+
+  it("tells of each turn, and when it is wound up all the way", () => {
+    const run = facing()
+    press(run)
+    const heard: string[] = []
+    for (let i = 0; i < MOST_TURNS + 1; i += 1) {
+      foesOf(run)[0].x = run.hero.x + 100
+      heard.push(...whatOf(swing(run)))
+    }
+    expect(heard).toEqual([1, 2, 3, 4, 5].map((turn) => `turn ${turn}`))
   })
 
   it("springs back to no turns when its bearer is hurt", () => {
