@@ -189,6 +189,14 @@ describe("bees", () => {
     expect(outOf(run)[1].foe).toBe(foesOf(run)[0].id)
   })
 
+  it("are soon home again if nobody sends them once more", () => {
+    const run = facing()
+    withBeeOn(run)
+    const { step } = run
+    playUntil(run, () => outOf(run).length === 0)
+    expect(run.step - step).toBeLessThan(2 * STEPS_PER_SECOND)
+  })
+
   it("only hear her from near, and come home from farther away", () => {
     const run = facing("#..@.............#")
     const far = createFoe("candleback", 70, run.hero.x + HEARS + 4 * CELL, 0)

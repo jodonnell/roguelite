@@ -19,7 +19,8 @@ import {
  * But whoever it touches has honey on, and there they sting much harder.
  */
 
-const STINGS = 8
+/** They go home soon if she doesn't send them again: none of them fights alone. */
+const STINGS = 4
 /** So long until she can point again. */
 export const POINT_STEPS = 14
 const POINTS_FAR = 900
