@@ -7,66 +7,107 @@
 
 Both fight in [fights.mp4](../shots/heroes-b/fights.mp4), first she, then he. It has no sound, and its foes were calmed.
 
-## What there is
+Both were made anew after you had said that the heroes are too much alike: each now has an attack, a dash and a defence that no
+other has, and neither fights by standing next to a foe and swinging. Both are painted.
 
-- **The beekeeper** has five bees. Each blow of her dipper that lands sends one of them to that foe, where it stings on and on,
-  also through a guard. The spell key whistles them home, and on their way they go through everything between the foe and her,
-  and put out shots. So she hits, goes to where the line is good, and whistles.
-  - _Strength:_ she hurts from afar, and what guards itself is stung too. _Weakness:_ her dipper is weak, and a blow to her
-    scatters the bees. Without them she has little.
-- **The doorward** carries a door, which hits hard and slowly. The spell key sets it down. With only its key in his hand he is
-  quick and weak, and each blow of the key winds the door up, wherever it is: a lamp lights on it for each, five at most. The
-  spell key again, and he bursts out of the door, from wherever he was. Wound up five times, nothing keeps it out.
-  - _Strength:_ he is in two places, and the door stops shots. _Weakness:_ a blow to him unwinds it all, and he has to choose
-    where he will want to be before he knows.
-- At the health bar are the bees that are home, over those that are away, or the five lamps.
-- **With a found weapon**, the bees follow whatever she hits with. He wears the door on his back. Set down, it leaves the weapon
-  as it is and makes him quicker, and the weapon winds it up.
-- Standing still, she has a lick of her own honey, and he knocks at his own door and listens. Without it, he wonders where he
-  left it. When a run is over, the bees circle over her.
+## The beekeeper commands, and her bees fight
+
+Her dipper does next to no harm. All she decides is where her five bees are.
+
+|               |                                                                                                                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Attack**    | Each stroke sends one bee at whom she points at, up to half a screen away, and turns all that are out to that foe. Held, it sends one after the other. They sting on, also through a guard |
+| **Spell key** | The bees lift the foe that they are on. Held, it hangs there and stops shots. Let go, it is flung where the arrows point, and hits all it meets. Those too heavy get one strong last sting |
+| **Dash**      | Held, the bees at home carry her through the air, the longer the more there are. Without any she only stumbles                                                                             |
+| **Defence**   | Three bees at home take a blow for her. They lie on the floor then, until she picks them up                                                                                                |
+
+- _Strength:_ she hurts from afar and needn't stand still for it. _Weakness:_ the bees that sting can't guard or carry. With more
+  than two sent out, the next blow is hers, and she has 80 health.
+- The comb at the health bar shows who is home. Its upper row of three is what it takes to guard her.
+
+## The doorward is two heroes, with and without his door
+
+|               | With the door: slow, heavy and safe                                                                                    | Without it: fast, light and bare                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Attack**    | It opens. Light foes go in at the front and fly out behind him, into whoever is there. Shots go through, and are his   | The key: quick and weak. It knocks foes against the door, which throws them back                              |
+| **Dash**      | He rides the door as a sledge for as long as the key is held, and bowls light foes over. A jump off it keeps its speed | A plain dash, twice before he lands, and sooner again                                                         |
+| **Defence**   | Nothing gets at his back                                                                                               | The door that stands there stops shots. He leaves for it at any time                                          |
+| **Spell key** | Sets the door down, also in the air                                                                                    | He bursts out of the door, wherever he was. Each blow of the key winds it up before, and five break any guard |
+
+- _Weakness:_ with the door he is the slowest of all. Without it a blow to him unwinds the door.
+- The five lamps at the health bar are those on the door.
+
+**With a found weapon**, each of its swings sends a bee as well. The doorward wears his door on his back and sets it down as
+before, but no longer lets anybody in.
+
+Standing still, she has a lick of her own honey, and he knocks at his own door and listens. Without it, he wonders where he left
+it. When a run is over, the bees circle over her.
 
 ## What I chose
 
-- The second hero had to be no animal and like no other. All others hit from where they stand, so he hits from where he stood.
-- The door doesn't wait: he can come out at once, with a small burst. The bees never fight unless she has hit something.
-- He only ever fetches the door by going through it. Picking it up again would have been a second rule for the same key.
-- More than one foe hit at once turns the lock only once. Else a crowd would wind it up in two blows.
-- The approved heroes' times, reach and damage are untouched. `own.test.ts` holds them fast, so I dropped my own test of that.
-- I pushed only `claude/heroes-b`, as the task says, although the cloud session names another branch of its own.
+- **The whistle is gone as her main trick.** The first beekeeper hit, went to where the line was good, and whistled the bees home
+  through the foe. The magpie's knack in `main` calls back what it threw in the same way, so hers had to go.
+- **Three bees guard, or none.** While any one could, bots came to the boss unhurt. Now the third bee she sends is a decision.
+- **Nobody is flung higher than she can follow**, or a foe could lie where a shut room never opens again.
+- **With the door he jumps as all do**, and only falls harder. With a heavier jump he didn't get through six rooms.
+- **The door comes back only by going through it.** Picking it up would have been a second rule for the same key.
+- The second hero had to be no animal. All others are where they hit. He is where he was, and that is what the door is for.
+- Both use the frame for knacks for all this, not `heroes/styles/`: their attacks and dashes hang together with the bees and the
+  door. The numbers for falling, steering and dashing are from the styles.
 
 ## What is weak
 
-- Bots played 20 runs with each hero, in the way of `npm run balance`, with the pair of bosses in the game:
+- **Balance is only sketched.** Bots of the family "decent" played 8 runs each, which is few. They don't know the sledge, letting
+  in, or flying, so both heroes should be stronger in good hands:
 
   |           | At the boss, no gold | Won, no gold | At the boss, 600 gold | Won, 600 gold |
   | --------- | -------------------- | ------------ | --------------------- | ------------- |
-  | Beekeeper | 40%                  | 15%          | 65%                   | 25%           |
-  | Doorward  | 55%                  | 10%          | 60%                   | 25%           |
-  | Bellguard | 65%                  | 30%          | 90%                   | 35%           |
-  | Miller    | 95%                  | 10%          | 100%                  | 40%           |
+  | Beekeeper | 88%                  | 38%          | 88%                   | 38%           |
+  | Doorward  | 88%                  | 25%          | 88%                   | 13%           |
+  | Bellguard | 100%                 | 0%           | 88%                   | 13%           |
+  | Miller    | 88%                  | 38%          | 100%                  | 13%           |
 
-  Both come to the boss less often than the others. The bots whistle and burst by simple rules, and 20 runs say little. I'd
-  rather have a person play them than raise the numbers for bots.
-
-- With many foes close together, it is hard to see which of them a bee is on.
-- The doorward's burst goes to both sides alike, and doesn't show beforehand how far it will reach.
+- The beekeeper reaches the boss nearly unhurt with bots. If she is too safe, let `DOWN_STEPS` in `bees/guard.ts` be longer.
+- The doorward has 128 health, as a test says that the miller has the most, with 130. Once the miller has more, give him 160 or so.
+- Letting in and lifting work on light foes only. With a boss, she has the parting sting and he has the burst: fewer choices.
+- Neither has an upgrade that is only for them.
 - I have heard none of the sounds, only seen that they are made.
 
 ## What a person should judge
 
-- Is it understood within ten seconds what the spell key does? A hint says it until it was used once.
-- Is it fun to whistle, or is it a chore? Is five turns too long to wait with a boss?
-- Is it clear where he is after a burst? The doorway that closes where he left is there for that.
-- Is he too slow with the door in his hands, for whoever forgets the spell key?
+- Do these two feel unlike each other and unlike the five, within ten seconds?
+- Is it clear why a blow got through to her? The comb says it, but does anybody look there in a fight?
+- Is it a joy or a surprise that a foe comes out behind him?
+- Is the sledge easy to stop in time?
+- Is he too slow with his door, for whoever never sets it down?
 
 ## The sounds
 
-They are in `src/sound/knacks/` and `src/sound/heroes/`, and should sound like this:
+They are in `src/sound/knacks/` and `src/sound/heroes/`. This is what each `what` of the knacks should sound like.
 
-| `what`                   | Meant to sound like                                                    |
+| The beekeeper | Meant to sound like                                            |
+| ------------- | -------------------------------------------------------------- |
+| `send`        | "There!": one short buzz that darts up                         |
+| `sting`       | A tiny buzz. It is soft, as there are many                     |
+| `guard`       | A swarm thrown into something heavy, and a dull thud           |
+| `picked`      | Two small notes up: thank you                                  |
+| `lift`        | A swarm that strains, and then has it off the floor            |
+| `fling`       | A big swish, and the hum falls away                            |
+| `crash`       | A body on stone, and then the smack of honey                   |
+| `carry`       | The swarm of `lift`, higher and glad                           |
+| `tired`       | The hum sinks                                                  |
+| `whistle`     | Two fingers in the mouth: up, and a little down again. "Home!" |
+| `part`        | A sting with all its might: one short note, down               |
+
+| The doorward             | Meant to sound like                                                    |
 | ------------------------ | ---------------------------------------------------------------------- |
-| `whistle`                | Two fingers in the mouth: up, and a little down again                  |
-| `sting`                  | A tiny buzz that goes up. It is soft, as there are many                |
+| `let in`                 | Hinges, and a gust of air                                              |
+| `let out`                | A door that falls shut behind somebody                                 |
+| `back`                   | A blow on heavy boards, from behind                                    |
+| `sledge`                 | Boards thrown on stone, and then sliding                               |
+| `bowl`                   | Skittles                                                               |
+| `bump`                   | The sledge stops at a wall, and all that is in his pockets goes on     |
+| `slam`                   | Somebody flies against the door, and the lock rattles                  |
 | `set down`               | Heavy boards on stone, and the latch falls shut                        |
 | `knock`                  | Something thrown hits the wood                                         |
 | `turn 1` to `turn 5`     | A lock that clicks, higher each time. The fifth rings out: it is ready |
@@ -78,12 +119,14 @@ Hurt, she gives a short "oh!", and the hive hums angrily. He grumbles "hrmpf" th
 
 ## Outside of my job
 
+- **`claude/styles` is merged into this branch**, at "Ready: styles" and the merge of `main` after it. It isn't in `main` yet, so
+  it comes along with this branch.
 - **Rules:** `stats.ts` has `bees`, `beeDamage` and `doorDamage`, and the whetstone raises both. `hurt.ts` can sting past a guard
   (`stingFoe`), and what happens when a foe falls is now a function of its own. A run has a copy of its stats, as the door
-  changes them.
+  changes them. `tales.ts` has lines about both.
 - **Drawing:** a hero can have a second look for some of the time (`other`), and one for when it has found a weapon (`armed`).
   Both are in `figure.ts`, `hero.ts` and `weapons/weapon.ts`.
-- **From the bellguard's knack:** I built on `claude/knack-bellguard`, and have merged it as it was when it was done.
-- **Bots:** they use both knacks (`test/bot/knacks.ts`), and the balance lists both heroes.
-- **Not mine, but seen:** the browser test of the long fight once ran out of its 30 s on a slow machine at GitHub, and passed
-  in the runs before and after.
+- **Tests:** the bots use both knacks (`test/bot/knacks.ts`), and the balance lists both heroes. The one for the jar with a loose
+  lid gives its foe more health, as bees felled it from afar.
+- **Seen once:** a long soak had a hero and a biter in a wall, before I merged the traps and the newest `main`. The same castles
+  pass since. I haven't found out what mended it.

@@ -23,7 +23,7 @@ export const doorward: HeroKind = {
     windup: 11,
     active: 5,
     recovery: 15,
-    doorDamage: 16,
+    doorDamage: 19,
   },
   // The door itself he never leaves. It is on his back then.
   weapon: {
