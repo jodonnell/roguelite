@@ -13,7 +13,7 @@
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
- * that boss.
+ * that boss, and `bosses` is only about that one.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -327,7 +327,7 @@ if (isWanted("bosses")) {
   }
   for (const [hands, golds] of Object.entries(wanted)) {
     for (const spent of golds) {
-      for (const room of BOSSES) {
+      for (const room of BOSSES.filter((one) => one === (boss ?? one))) {
         const jobs = runs(30, { spent }).map((job) => ({
           ...job,
           kind: "boss",
@@ -339,7 +339,9 @@ if (isWanted("bosses")) {
         const seconds = ({ steps }) => steps / 60
         const byHero = HEROES.map((hero, i) => {
           const his = list.filter((_, at) => at % HEROES.length === i)
-          return `${hero.slice(0, 2)} ${percent(mean(his.map(({ left }) => left)))}`
+          const wins = percent(part(his, ({ isWon }) => isWon))
+          const left = percent(mean(his.map((fight) => fight.left)))
+          return `${hero.slice(0, 2)} ${wins}/${left}`
         })
         rows.push({
           hands,
@@ -350,7 +352,7 @@ if (isWanted("bosses")) {
           hits: round(mean(list.map(({ hits }) => hits)), 1),
           seconds: round(mean(list.map(seconds))),
           "seconds, won": round(mean(won.map(seconds))),
-          "left, by hero": byHero.join(", "),
+          "won/left, by hero": byHero.join(", "),
         })
       }
     }
