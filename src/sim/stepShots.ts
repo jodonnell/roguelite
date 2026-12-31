@@ -68,8 +68,10 @@ const isInWall = ({ rooms, at }: Run, { x, y, height }: Shot) =>
 /** Whether it has left by a door, and won't fall back in as from the ceiling. */
 const isGone = (run: Run, shot: Shot) => {
   const { grid } = run.rooms[run.at]
-  const { left, right, top } = boxOf(shot)
-  return right < 0 || left > grid[0].length * CELL || top > grid.length * CELL
+  const { left, right, top, bottom } = boxOf(shot)
+  const isOver = bottom < 0 && shot.gravity === 0 && shot.vy <= 0
+  const wide = grid[0].length * CELL
+  return isOver || right < 0 || left > wide || top > grid.length * CELL
 }
 
 const FULL_TURN = 1
