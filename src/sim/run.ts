@@ -1,6 +1,6 @@
 import { almanacFor, MANY_GONE } from "./almanac"
 import { holdStill } from "./body"
-import { buildCastle } from "./castle"
+import { arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
@@ -8,6 +8,7 @@ import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
+import { FIRST_CASTLE, MOST_AT_FIRST } from "./firstCastle"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
 import { NO_HELP } from "./help"
@@ -20,7 +21,7 @@ import { stepPairs } from "./pairs/stepPairs"
 import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { seedRandom } from "./random"
-import { crownOne, introduce, replaceClosed } from "./newcomers"
+import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate } from "./rooms/template"
@@ -60,7 +61,7 @@ export const startRun = ({
 }: RunOptions): Run => {
   const keeper = { random }
   const almanac = almanacFor(gone)
-  const castle = buildCastle(keeper, almanac)
+  const castle = gone > 0 ? buildCastle(keeper, almanac) : arrange(FIRST_CASTLE)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
@@ -76,6 +77,7 @@ export const startRun = ({
   )
   for (const room of built) replaceClosed(keeper, room, almanac)
   introduce(keeper, built, almanac)
+  if (gone === 0) for (const room of built) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const court = { random: seedRandom(random + 1) }
   built.forEach((room, i) => {
@@ -101,6 +103,7 @@ export const startRun = ({
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
     weapon: null,
+    hasMap: gone > 0,
     unfound: (Object.keys(weapons) as WeaponName[]).filter((name) =>
       almanac.has("weapon", name),
     ),

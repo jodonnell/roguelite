@@ -72,6 +72,15 @@ export const introduce = (
   }
 }
 
+/** Leaves only so many foes in a room, from all over it. */
+export const thinOut = (room: Room, most: number) => {
+  const every = Math.max(1, room.foes.length / most)
+  room.foes = room.foes.filter(
+    (_, i) => Math.floor(i / every) !== Math.floor((i - 1) / every),
+  )
+  room.lostFoes = room.foes.length
+}
+
 /** Crowns one foe of a castle, if none is crowned yet. */
 export const crownOne = (
   keeper: Keeper,

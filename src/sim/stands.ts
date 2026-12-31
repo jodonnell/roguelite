@@ -4,7 +4,7 @@ import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
-import { isSameScreen, screenAt } from "./rooms/template"
+import { isSameScreen, type RoomTemplate, screenAt } from "./rooms/template"
 import type { Room, Run } from "./state"
 import type { WeaponName } from "./weapons"
 
@@ -86,9 +86,12 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
 export const placeWeapons = (run: Run) => {
   const { castle } = run
   const all = castle.rooms.map((_, room) => room)
-  const treasures = all.filter(
-    (room) => rooms[castle.rooms[room].template].kind === "treasure",
-  )
+  const templateOf = (room: number): RoomTemplate =>
+    rooms[castle.rooms[room].template]
+  const sure = all.filter((room) => templateOf(room).hasWeapon)
+  for (const room of sure) offerWeapon(run, room)
+  const treasures = all.filter((room) => templateOf(room).kind === "treasure")
+  if (treasures.length === 0) return
   const first = pick(run, treasures)
   for (const room of treasures) {
     if (room === first || draw(run, SECOND_ODDS) === 0) offerWeapon(run, room)

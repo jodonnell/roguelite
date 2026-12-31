@@ -1,3 +1,4 @@
+import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
   buy,
@@ -97,7 +98,11 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       gold: legacy.gold + (run?.gold ?? 0),
     })
   const showHeirs = () =>
-    show({ name: "heirs", heirs: drawHeirs(legacy), chosen: 0 })
+    show({
+      name: "heirs",
+      heirs: drawHeirs(legacy, legacy.family.length),
+      chosen: 0,
+    })
 
   const setOut = (heir: Heir) => {
     const stats = statsOf(heir, legacy.levels)
@@ -109,6 +114,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       levels: { ...legacy.levels },
       stats,
       color: startColorOf(legacy),
+      gone: legacy.family.length,
     })
     show({ name: "run", run, isPaused: false })
   }
@@ -125,7 +131,9 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       case "title": {
         const keys = Object.keys(buttons) as (keyof Buttons)[]
         if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
-          showHeirs()
+          // The first of the family is chosen by where it stood.
+          if (legacy.family.length === 0) setOut(FIRST_HEIR)
+          else showHeirs()
         }
         break
       }

@@ -10,6 +10,7 @@ import {
   OPTION_ROWS,
 } from "@/src/session/menu"
 import { createVolume } from "@/src/session/volume"
+import { createOldFamily } from "../sim/family"
 import { fakeStorage } from "./fakeStorage"
 
 const setup = () => {
@@ -31,6 +32,7 @@ const setup = () => {
     showRumble,
   })
   const game = createGame({ storage, seed: 5 })
+  game.legacy.family.push(...createOldFamily().family)
   /** Goes one step with these held, as the game's loop does. */
   const step = (held: Partial<Buttons> = {}) =>
     game.step(menu.step({ ...NO_BUTTONS, ...held }, game.screen))

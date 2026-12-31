@@ -40,7 +40,13 @@ import {
  * leads nowhere is walled up. Over a door in the floor goes a row of platforms, to
  * stand on. Side doors are three cells high.
  */
-export type Kind = "start" | "hall" | "treasure" | "boss"
+export type Kind =
+  | "start"
+  | "hall"
+  | "treasure"
+  | "boss"
+  /** Only for the first heir of the family: see `firstCastle.ts`. */
+  | "first"
 
 type Words = Readonly<Record<string, string>>
 /** A picture, and what marks of its own in it are to be drawn as. */
@@ -60,6 +66,8 @@ export type RoomTemplate = Picture &
     tale?: string
     /** Which piece of furniture each number in the picture is. */
     furniture?: Readonly<Record<number, FurnitureName>>
+    /** Whether a weapon is always there to be taken. */
+    hasWeapon?: boolean
   }>
 
 export type Side = "left" | "right" | "top" | "bottom"

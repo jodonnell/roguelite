@@ -180,6 +180,24 @@ const addRoom = (
   return true
 }
 
+/** The room on the other side of a door, and its door there. */
+const meetingAt = (
+  places: readonly Place[],
+  map: ReadonlyMap<string, number>,
+  gap: Gap,
+) => {
+  const door = places[gap.from].template.plan.doors[gap.door]
+  const to = behind(places[gap.from], door)
+  const room = map.get(keyOf(to))
+  if (room === undefined) return null
+  const by = places[room].template.plan.doors.findIndex(
+    (other) =>
+      other.side === OPPOSITE[door.side] &&
+      isSameScreen(add(places[room], other.screen), to),
+  )
+  return by < 0 ? null : { room, by }
+}
+
 /** Opens some of the doors that meet, for ways round. */
 const addShortcuts = (keeper: Keeper, places: Place[]) => {
   const map = mapOf(places)
@@ -190,17 +208,10 @@ const addShortcuts = (keeper: Keeper, places: Place[]) => {
     const { template, exits } = places[gap.from]
     const door = template.plan.doors[gap.door]
     if (exits.some((exit) => exit.door === gap.door)) continue
-    const to = behind(places[gap.from], door)
-    const room = map.get(keyOf(to))
-    if (room === undefined) continue
-    const by = places[room].template.plan.doors.findIndex(
-      (other) =>
-        other.side === OPPOSITE[door.side] &&
-        isSameScreen(add(places[room], other.screen), to),
-    )
+    const met = meetingAt(places, map, gap)
     // Each pair is met from both sides, and only one of them counts.
-    if (by < 0 || door.side === "left" || door.side === "top") continue
-    if (draw(keeper, SHORTCUT_ODDS) === 0) link(places, gap, room, by)
+    if (!met || door.side === "left" || door.side === "top") continue
+    if (draw(keeper, SHORTCUT_ODDS) === 0) link(places, gap, met.room, met.by)
   }
 }
 
@@ -247,6 +258,21 @@ const awayOf = (places: readonly Place[]): number[] => {
   )
 }
 
+/** Links all doors that meet, and none else. */
+const linkAll = (places: Place[]) => {
+  const map = mapOf(places)
+  for (const gap of gapsOf(
+    places,
+    places.map((_, room) => room),
+  )) {
+    const { template } = places[gap.from]
+    const { side } = template.plan.doors[gap.door]
+    if (side === "left" || side === "top") continue
+    const met = meetingAt(places, map, gap)
+    if (met) link(places, gap, met.room, met.by)
+  }
+}
+
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
 const layOut = (
   keeper: Keeper,
@@ -282,13 +308,8 @@ const layOut = (
   return hasBoss ? places : null
 }
 
-export const buildCastle = (
-  keeper: Keeper,
-  almanac: Almanac = ALL_OPEN,
-): Castle => {
-  const open = openIn(almanac)
-  let places = layOut(keeper, open)
-  while (!places) places = layOut(keeper, open)
+/** A castle of these places, the start first and the boss last. */
+const finish = (places: readonly Place[]): Castle => {
   const away = awayOf(places)
   return {
     rooms: places.map(({ template, column, row, exits }, room) => ({
@@ -301,4 +322,27 @@ export const buildCastle = (
     start: 0,
     boss: places.length - 1,
   }
+}
+
+export type Spot = Readonly<{ template: RoomName; column: number; row: number }>
+
+/** A castle that is always the same. All doors that meet are open. */
+export const arrange = (spots: readonly Spot[]): Castle => {
+  const all = openIn(ALL_OPEN)
+  const places = spots.flatMap(({ template: name, column, row }): Place[] => {
+    const template = all.find((one) => one.name === name)
+    return template ? [{ template, column, row, exits: [] }] : []
+  })
+  linkAll(places)
+  return finish(places)
+}
+
+export const buildCastle = (
+  keeper: Keeper,
+  almanac: Almanac = ALL_OPEN,
+): Castle => {
+  const open = openIn(almanac)
+  let places = layOut(keeper, open)
+  while (!places) places = layOut(keeper, open)
+  return finish(places)
 }

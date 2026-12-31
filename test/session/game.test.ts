@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { hurtHero } from "@/src/sim/hurt"
-import { isOpen } from "@/src/sim/legacy"
+import { affordable, isOpen } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
+import { createOldFamily } from "../sim/family"
 
 let saved: string | null
 const storage = {
@@ -15,6 +16,13 @@ const storage = {
   },
 }
 const openGame = () => createGame({ storage, seed: 5 })
+/** A game of a family that has sent others before. */
+const openOldGame = () => {
+  const game = openGame()
+  const { family } = game.legacy
+  if (family.length === 0) family.push(...createOldFamily().family)
+  return game
+}
 
 const wait = (game: Game, steps: number) => {
   for (let i = 0; i < steps; i += 1) game.step(NO_BUTTONS)
@@ -32,7 +40,7 @@ const choose = (game: Game, what: Parameters<Game["choose"]>[0]) => {
 }
 /** A game that is past its title. */
 const newGame = () => {
-  const game = openGame()
+  const game = openOldGame()
   press(game, "confirm")
   return game
 }
@@ -71,7 +79,7 @@ beforeEach(() => {
 describe("the way through the game", () => {
   it("begins with the title, and any button leads on", () => {
     for (const button of ["confirm", "jump", "right", "pause"] as const) {
-      const game = openGame()
+      const game = openOldGame()
       wait(game, 60)
       expect(game.screen.name).toBe("title")
       press(game, button)
@@ -154,12 +162,14 @@ describe("the way through the game", () => {
 
   it("tells at the end of a run what it has opened in the tail", () => {
     const game = newGame()
+    // Others open for the second heir, whoever that is.
+    game.legacy.family.length = 1
     const { hero } = toRun(game).heir
     const others = names.filter((name) => !isOpen(game.legacy, name))
     die(game)
     const { opened } = summaryOf(game)
     expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
-    // Some wait for a hero like this one, and others only for the first heir.
+    // Some wait for a hero like this one, and others only for more heirs.
     const waited = opened.filter((name) => (upgrades[name] as Upgrade).needs)
     expect(waited).not.toEqual([])
     expect(waited.length).toBeLessThan(opened.length)
@@ -250,6 +260,23 @@ describe("the way through the game", () => {
     expect(run.step).toBe(step)
     press(game, "pause")
     expect(run.step).toBeGreaterThan(step)
+  })
+})
+
+describe("the first run of a family", () => {
+  it("leads from the title right into the castle", () => {
+    const game = openGame()
+    press(game, "confirm")
+    expect(runOf(game).gone).toBe(0)
+  })
+
+  it("brings home enough for a first upgrade, however early it ends", () => {
+    const game = openGame()
+    press(game, "confirm")
+    die(game)
+    expect(affordable(game.legacy)).not.toEqual([])
+    turnPage(game)
+    expect(game.screen.name).toBe("heirs")
   })
 })
 

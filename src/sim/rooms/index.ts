@@ -39,6 +39,12 @@ import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
 import { wickWalk } from "./wickWalk"
+import { cloakroom } from "./cloakroom"
+import { longWelcome } from "./longWelcome"
+import { pantryDrop } from "./pantryDrop"
+import { bandRoom } from "./bandRoom"
+import { spareRoom } from "./spareRoom"
+import { guardRoom } from "./guardRoom"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -84,6 +90,12 @@ export const rooms = {
   twoStairs,
   pendulumLoft,
   wickWalk,
+  cloakroom,
+  longWelcome,
+  pantryDrop,
+  bandRoom,
+  spareRoom,
+  guardRoom,
 } satisfies Record<string, RoomTemplate>
 
 export type RoomName = keyof typeof rooms

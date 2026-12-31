@@ -4,6 +4,7 @@ import type { Comfort } from "../src/session/comfort"
 import type { Game } from "../src/session/game"
 import type { Menu } from "../src/session/menu"
 import { paintNothing } from "./paintNothing"
+import { bringOldFamily } from "./oldFamily"
 
 declare const game: Game
 declare const menu: Menu
@@ -87,6 +88,7 @@ const heroX = (page: Page) =>
 const start = async (page: Page) => {
   await paintNothing(page)
   await page.addInitScript(makePads)
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
 }

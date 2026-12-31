@@ -82,7 +82,7 @@ export const rooms = {
   furniture(event, { ring, dust, shakeBy }) {
     // Dust, wherever something moves. What else there is to see is its own.
     dust(event, { count: 8, speed: 5 })
-    if (event.what === "crash" || event.what === "breaks") {
+    if (["crash", "breaks", "booms"].includes(event.what)) {
       ring(event, 190, GOLD)
       dust(event, { count: 14, speed: 12 })
       shakeBy(18)
