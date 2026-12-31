@@ -70,6 +70,18 @@ const beads = cutGlass((cut) => {
         lead: 6,
       },
     )
+    // They are of polished wood: a light above, and the hole that the rod goes in by.
+    cut(ellipse(x - a * 0.3, -H / 2 - b * 0.56, a * 0.4, b * 0.17, 14), {
+      colors: ["#fffaf0"],
+      light: 1,
+      lead: 2,
+    })
+    cut(ellipse(x, -H / 2, a * 0.36, b * 0.24, 14), {
+      colors: BRASS,
+      light: 0.8,
+      cut: fan(x, -H / 2, 5),
+      lead: 4,
+    })
   }
 })
 

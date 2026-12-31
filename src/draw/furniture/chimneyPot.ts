@@ -2,6 +2,7 @@ import { Container } from "pixi.js"
 import {
   POT_HALF as W,
   POT_HIGH as H,
+  CHOKE_STEPS as LAST,
   PUFF_STEPS,
   SOOT,
   SWELL_STEPS,
@@ -19,6 +20,8 @@ const RIM = ["#e8b060", "#dca050", "#f2c274"]
 const STONE = ["#6a6c98", "#5f628c", "#7678a4"]
 const DARK = ["#2a1e48"]
 /** Not black: a cloud that is lit from within. */
+const SHADE = ["#8d7bb8", "#9a88c2"]
+const SOOTY = ["#4a3c6c", "#584878", "#40345e"]
 const SMOKE = ["#e8dcf0", "#cdbfe2", "#f6ecd8", "#b8a8d6"]
 
 /** 0, 0 is the middle of its foot. */
@@ -67,19 +70,48 @@ const cloud = cutGlass((cut) => {
       cut: big > 0.5 ? fan(cx, cy, 7, [r * 0.5]) : shards(34, 3),
       lead: 5,
     })
+    // Each is round: light from above lies on it, and its own shade under it.
+    cut(ellipse(cx + r * 0.18, cy + r * 0.42, r * 0.62, r * 0.32, 16), {
+      colors: SHADE,
+      light: 0.7,
+      isSoft: true,
+      lead: 2,
+    })
+    cut(ellipse(cx - r * 0.26, cy - r * 0.34, r * 0.42, r * 0.28, 14), {
+      colors: ["#fffaf0"],
+      light: 1.05,
+      isSoft: true,
+      lead: 2,
+    })
+  }
+})
+/** What is stuck in the one that was struck. */
+const plug = cutGlass((cut) => {
+  for (const [x, r] of [
+    [-W * 0.42, 22],
+    [W * 0.44, 20],
+    [0, 29],
+  ]) {
+    cut(ellipse(x, -r * 0.5, r, r * 0.86, 18), {
+      colors: SOOTY,
+      light: 0.6,
+      cut: fan(x, -r * 0.5, 6),
+      lead: 5,
+    })
   }
 })
 
 export const chimneyPot: FurnitureLook = dimmed({
-  glasses: [pot, cloud],
+  glasses: [pot, cloud, plug],
   create(piece) {
     const { homeX, homeY } = piece
     const clay = createPart(pot).view
     const smoke = createPart(cloud).view
+    const stuck = createPart(plug).view
     clay.position.set(homeX, homeY)
     smoke.position.set(homeX, homeY - H + 14)
     return {
-      view: new Container({ children: [smoke, clay] }),
+      view: new Container({ children: [smoke, stuck, clay] }),
       trembling: [clay],
       draw(_, alpha) {
         const { state } = piece
@@ -96,6 +128,12 @@ export const chimneyPot: FurnitureLook = dimmed({
           1 - swells * 0.07 - gulp * 0.06,
         )
         clay.rotation = Math.sin(steps * 1.9) * swells * 0.05
+        // The plug pops up, sits there, and goes down as soon as all have coughed.
+        const isStuck = state === "chokes"
+        const up = Math.min(1, steps / 5) * Math.min(1, (LAST - steps) / 12)
+        stuck.visible = isStuck && up > 0
+        stuck.position.set(homeX, homeY - H + 10 + gulp * 6)
+        stuck.scale.set(1, Math.max(0.05, up))
         smoke.visible = puffs > 0 || swells > 0.35
         const rises = puffs > 0 ? Math.min(1, steps / 8) : swells * 0.16
         smoke.scale.set(0.35 + rises * 0.65, Math.max(0.05, rises))

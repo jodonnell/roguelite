@@ -9,7 +9,7 @@ export const POT_HIGH = 2.1 * CELL
 export const SOOT = { half: 1.4 * CELL, high: 4.6 * CELL }
 export const SWELL_STEPS = 30
 export const PUFF_STEPS = 24
-const CHOKE_STEPS = SWELL_STEPS + PUFF_STEPS + 40
+export const CHOKE_STEPS = SWELL_STEPS + PUFF_STEPS + 40
 const DAMAGE = 36
 
 const boxes = ({ homeX, homeY }: Piece): Box[] => [
