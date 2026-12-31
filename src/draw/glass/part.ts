@@ -81,10 +81,17 @@ const preloader = createPreloader(makeTextures)
 
 /** So many pixels are large. */
 const LARGE = 200_000
-/** What is near has so many bytes on the graphics card. Rooms have more. */
-const MOST_NEAR = 70e6
+/**
+ * What is near has so many bytes. Rooms have more on the graphics card. What stands in
+ * a room and behind all of its doors takes 20 MB, or 70 at most, and mustn't be
+ * forgotten: the rest is for those who go back.
+ */
+const MOST_NEAR = { card: 70e6, memory: 120e6 }
 /** With all of its smaller sizes, a picture takes so much more. */
 const SIZES = 4 / 3
+
+/** What may be needed at any moment, and so is never forgotten. */
+const lasting = new WeakSet<Glass>()
 
 const near = createNear<Glass>((glass) => {
   const known = preloader.get(glass)
@@ -107,12 +114,18 @@ const near = createNear<Glass>((glass) => {
     keep(isKept) {
       for (const source of sources) source.autoGarbageCollect = !isKept
     },
+    forget() {
+      if (!lasting.has(glass)) preloader.forget(glass)
+    },
   }
 }, MOST_NEAR)
 /** Where the pictures go, so that they are there before they are shown. */
 let renderer: Renderer | null = null
 
-/** Has pictures painted that will be needed later, or that may be seen next. */
+/**
+ * Has pictures painted that will be needed later, and are kept from then on, or that may
+ * be seen next. Those are kept for a while: they are to be asked for each time.
+ */
 export const preloadGlass = (
   pictures: readonly Glass[],
   when: "later" | "next" = "later",
@@ -120,6 +133,7 @@ export const preloadGlass = (
   for (const glass of pictures) {
     preloader.want(glass, when)
     if (when === "next") near.want(glass)
+    else lasting.add(glass)
   }
 }
 

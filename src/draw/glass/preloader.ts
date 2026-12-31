@@ -25,6 +25,8 @@ type Preloader<Key, Result> = Readonly<{
   ) => void
   /** It, if it is made. */
   get: (key: Key) => Result | undefined
+  /** It is made again if it is wanted again. */
+  forget: (key: Key) => void
   /** Works for a part of a frame, if there is anything to do. */
   work: (most: Work) => void
 }>
@@ -82,6 +84,7 @@ export const createPreloader = <Key, Result>(
       jobs = [job, ...jobs.filter((other) => other !== job)]
     },
     get: (key) => made.get(key),
+    forget: (key) => made.delete(key),
     work({ ms, unseenMs = ms, mostSent = Infinity }) {
       const from = now()
       let sent = 0
