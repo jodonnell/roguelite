@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Castle } from "@/src/sim/castle"
-import { foes } from "@/src/sim/foes"
+import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
@@ -12,6 +12,8 @@ type Hud = Readonly<{ view: Container; draw: (run: Run) => void }>
 
 const HEALTH_WIDTH = 380
 const BOSS_WIDTH = 900
+/** Between the bars of two that fight together. */
+const BOSS_GAP = 60
 const MAP_CELL = { width: 40, height: 26, gap: 8 }
 /** How fast the pale part of a bar follows, so that the loss is seen. */
 const FOLLOW = 0.06
@@ -84,15 +86,21 @@ export const createHud = (): Hud => {
   const name = words("", 34, 26, { ...light, size: 28 })
   const health = words("", 34 + HEALTH_WIDTH / 2, 80, { ...light, size: 24 })
   const gold = words("", 78, 128, { ...light, size: 38 })
-  const boss = words("", STAGE_WIDTH / 2, 968, { ...light, size: 32 })
+  const titles = [0, 1].map(() =>
+    words("", STAGE_WIDTH / 2, 968, { ...light, size: 32 }),
+  )
   name.anchor.set(0, 0.5)
   gold.anchor.set(0, 0.5)
   let healthBefore = 1
-  let bossBefore = 1
+  /** The lords of this room, and how much of each was left before. */
+  let lords = new Map<FoeName, number>()
+  let lordsAt = -1
   let mapKey = ""
 
   return {
-    view: new Container({ children: [bars, map, name, health, gold, boss] }),
+    view: new Container({
+      children: [bars, map, name, health, gold, ...titles],
+    }),
     draw(run) {
       const { hero, stats, heir } = run
       const part = hero.health / stats.health
@@ -115,21 +123,29 @@ export const createHud = (): Hud => {
       }
 
       const isBoss = (kind: FoeKind) => !!kind.isBoss
-      const lord = run.rooms[run.at].foes.find(({ kind }) => isBoss(foes[kind]))
-      boss.visible = !!lord
-      if (lord) {
-        const { name: title, health: most } = foes[lord.kind]
-        const left = lord.health / most
-        bossBefore = Math.max(left, bossBefore + (left - bossBefore) * FOLLOW)
-        const place = [
-          (STAGE_WIDTH - BOSS_WIDTH) / 2,
-          1006,
-          BOSS_WIDTH,
-          28,
-        ] as const
-        drawBar(bars, place, left, bossBefore, "#e08a3a")
-        boss.text = title
-      } else bossBefore = 1
+      const here = run.rooms[run.at].foes.filter(({ kind }) =>
+        isBoss(foes[kind]),
+      )
+      if (lordsAt !== run.at || here.length === 0) lords = new Map()
+      lordsAt = run.at
+      for (const { kind } of here) {
+        if (!lords.has(kind)) lords.set(kind, 1)
+      }
+      const width = (BOSS_WIDTH - BOSS_GAP * (lords.size - 1)) / lords.size
+      for (const title of titles) title.visible = false
+      ;[...lords].forEach(([kind, before], i) => {
+        const { name: title, health: most } = foes[kind]
+        const lord = here.find((foe) => foe.kind === kind)
+        const left = (lord?.health ?? 0) / most
+        const now = Math.max(left, before + (left - before) * FOLLOW)
+        lords.set(kind, now)
+        const x = (STAGE_WIDTH - BOSS_WIDTH) / 2 + i * (width + BOSS_GAP)
+        drawBar(bars, [x, 1006, width, 28], left, now, "#e08a3a")
+        titles[i].text = title
+        titles[i].x = x + width / 2
+        titles[i].visible = true
+        titles[i].alpha = lord ? 1 : 0.45
+      })
 
       const key = run.rooms
         .map(({ isVisited, color }) => (isVisited ? color : ""))

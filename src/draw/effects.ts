@@ -1,5 +1,7 @@
 import { BitmapText, Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
+import { foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { foeGlasses } from "./foes/index"
@@ -18,6 +20,12 @@ type Effects = Readonly<{
   draw: (alpha: number) => void
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
+}>
+
+type Finale = Readonly<{
+  at: PointData
+  colors: readonly string[]
+  steps: number
 }>
 
 type Tag = { text: BitmapText; vy: number; age: number }
@@ -57,7 +65,7 @@ export const createEffects = (): Effects => {
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
-  let finale: { at: PointData; steps: number } | null = null
+  let finale: Finale | null = null
 
   const shakeBy = (much: number) => {
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
@@ -174,7 +182,7 @@ export const createEffects = (): Effects => {
       }
       case "foeFell": {
         const colors = foeGlasses[event.kind].splinters
-        const isBoss = event.kind === "tollcrab"
+        const { isBoss }: FoeKind = foes[event.kind]
         ring(event, isBoss ? 420 : 170, [...colors, WHITE])
         glow(event, isBoss ? 620 : 230, colors[0])
         burst(event, {
@@ -187,7 +195,7 @@ export const createEffects = (): Effects => {
           life: isBoss ? 60 : 36,
           headStart: 2,
         })
-        if (isBoss) finale = { at: { x, y }, steps: FINALE_STEPS }
+        if (isBoss) finale = { at: { x, y }, colors, steps: FINALE_STEPS }
         shakeBy(isBoss ? MOST_SHAKE : 15)
         break
       }
@@ -299,14 +307,13 @@ export const createEffects = (): Effects => {
     }
   }
 
-  /** The great bell bursts again and again, here and there. */
-  const goOn = ({ at, steps }: { at: PointData; steps: number }) => {
+  /** What is left of the boss bursts again and again, here and there. */
+  const goOn = ({ at, colors, steps }: Finale) => {
     if (steps % 9 !== 0) return
-    const { splinters } = foeGlasses.tollcrab
     const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
     ring(from, chance(90, 210), GOLD)
     glow(from, 260, GOLD[(steps / 9) % GOLD.length])
-    burst(from, { count: 14, colors: splinters, vy: -6, speed: 15, size: 19 })
+    burst(from, { count: 14, colors, vy: -6, speed: 15, size: 19 })
     shakeBy(16)
   }
 

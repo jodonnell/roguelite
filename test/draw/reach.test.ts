@@ -49,7 +49,6 @@ const watch = (
 ) => {
   const run = runIn(HALL)
   const room = run.rooms[run.at]
-  const { height } = kindOf(kind)
   const y = kind === "moonbob" || kindOf(kind).flies ? 700 : FLOOR
   const foe = createFoe(kind, 1, 900, y)
   foe.purse = purse
@@ -69,7 +68,7 @@ const watch = (
       {
         ahead: isRight ? toRight : toLeft,
         behind: isRight ? toLeft : toRight,
-        above: foe.y - height - top,
+        above: foe.y - foe.height - top,
         below: bottom - foe.y,
       },
       bottom,

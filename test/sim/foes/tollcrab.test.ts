@@ -1,24 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { enterRoom } from "@/src/sim/doors"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
-import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { newRun, play, playUntil } from "../play"
+import { atBoss, play, playUntil } from "../play"
 
 const bossOf = (run: Run) => run.rooms[run.at].foes[0]
 
-/** A run in which the hero has just walked in on the boss. */
-const atBoss = (seed = 1) => {
-  const run = newRun({ seed })
-  const { boss, rooms } = run.castle
-  const [side, before] = Object.entries(rooms[boss].exits)[0]
-  run.at = before
-  enterRoom(run, boss, side as Side)
-  return run
-}
 /** Lets the boss get on with it, against a hero that nothing hurts. */
 const watch = (run: Run, steps: number, each: () => void) => {
   for (let i = 0; i < steps; i += 1) {
@@ -30,7 +19,7 @@ const watch = (run: Run, steps: number, each: () => void) => {
 
 describe("the tollcrab", () => {
   it("shuts the doors behind the hero", () => {
-    const run = atBoss()
+    const run = atBoss("bellChamber")
     for (const way of [{ left: true }, { right: true }]) {
       run.hero.safeSteps = 10_000
       play(run, way, 400)
@@ -39,7 +28,7 @@ describe("the tollcrab", () => {
   })
 
   it("has several attacks, and never the same twice in a row", () => {
-    const run = atBoss()
+    const run = atBoss("bellChamber")
     const attacks: string[] = []
     let last = ""
     watch(run, 4000, () => {
@@ -53,7 +42,7 @@ describe("the tollcrab", () => {
 
   it("tells how much shorter its wind-ups are once it hurries", () => {
     const windupSteps = (health: number) => {
-      const run = atBoss()
+      const run = atBoss("bellChamber")
       const boss = bossOf(run)
       Object.assign(boss, { health, mood: "windup", attack: "toll" })
       let steps = 0
@@ -68,7 +57,7 @@ describe("the tollcrab", () => {
   })
 
   it("tolls waves along the floor, which a jump clears", () => {
-    const run = atBoss()
+    const run = atBoss("bellChamber")
     const boss = bossOf(run)
     boss.x = (ROOM_COLUMNS * CELL) / 2
     boss.mood = "windup"
@@ -84,7 +73,7 @@ describe("the tollcrab", () => {
   })
 
   it("isn't thrown about or stopped by blows", () => {
-    const run = atBoss()
+    const run = atBoss("bellChamber")
     const boss = bossOf(run)
     boss.mood = "windup"
     boss.attack = "peal"
@@ -93,18 +82,19 @@ describe("the tollcrab", () => {
   })
 
   it("has not lost the castle while there is another", () => {
-    const run = atBoss()
+    const run = atBoss("bellChamber")
     const { foes } = run.rooms[run.at]
     const other = createFoe("tollcrab", 99, bossOf(run).x, bossOf(run).y)
     foes.push(other)
     hurtFoe(run, bossOf(run), 10_000, 1)
     expect(run.ending).toBeNull()
+    playUntil(run, () => other.safeSteps === 0)
     hurtFoe(run, other, 10_000, 1)
     expect(run.ending).toBe("won")
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {
-    const run = atBoss()
+    const run = atBoss("bellChamber")
     const boss = bossOf(run)
     hurtFoe(run, boss, boss.health, 1)
     expect(run.ending).toBe("won")
