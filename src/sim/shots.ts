@@ -18,6 +18,7 @@ export type ShotLook =
   | "groan"
   | "gust"
   | "honk"
+  | "hoot"
   | "knell"
   | "note"
   | "pillow"
@@ -64,6 +65,8 @@ export type Shot = Body & {
   rally?: number
   /** It lies there, and hurts nobody. */
   isDown?: boolean
+  /** It has met a wall, and is on its way back. */
+  isEcho?: boolean
 }
 
 type Launch = Readonly<

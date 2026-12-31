@@ -21,6 +21,7 @@ export const SHOT_COLORS = {
   blot: INK_COLORS,
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   fluff: ["#ffffff", "#cfeaff"],
+  hoot: ["#ffd45a", "#fff8e0"],
   seed: ["#ffffff", "#cfeaff", "#c88a4a"],
   chick: ["#ffe04a", "#ffffff", "#d8f0ff"],
   chip: ["#ffcf4a", "#e39a35"],

@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
+import { beamOf } from "@/src/sim/foes/eavesdropper"
 import { hookOf } from "@/src/sim/foes/lonesole"
 import type { Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -18,6 +19,9 @@ const BRASS = "#e39a35"
 /** Its bow is so far under the top of the boot. */
 const BOW = 4
 const CHALK = "#ff5a3c"
+const WOOL = ["#7fd4ff", "#fff8e0", "#4a8ae8"]
+/** So much of a bell rope hangs out under whoever holds it. */
+const ROPE_END = 34
 const DASH = 44
 const CHALK_SPEED = 45
 /** This much of a lace that isn't pulled tight lies in loops. */
@@ -85,6 +89,38 @@ const drawChalk = (g: Graphics, foe: Foe, alpha: number) => {
   g.stroke({ color: CHALK, width: 6, cap: "round" })
 }
 
+/** A bell rope, with wool where hands go. It hangs there also if nobody hangs on it. */
+const drawBellRope = (g: Graphics, foe: Foe, grid: Grid, alpha: number) => {
+  const { x, y } = placeOf(foe, alpha)
+  const beam = beamOf(foe, grid)
+  const isLeft = foe.attack === "startled"
+  const low = isLeft ? foe.homeY : y + ROPE_END
+  const swing = isLeft ? Math.sin(foe.moodSteps * 0.09) * 16 : 0
+  const bottom = isLeft ? beam.x + swing : x
+  const at = (part: number): Place => ({
+    x: beam.x + (bottom - beam.x) * part * part,
+    y: beam.y + (low - beam.y) * part,
+  })
+  const line = (first: number, last: number) => {
+    const [a, b, c] = [at(first), at((first + last) / 2), at(last)]
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).lineTo(c.x, c.y)
+  }
+  line(0, 1)
+  g.stroke({ color: INK, width: 14, cap: "round", join: "round" })
+  line(0, 1)
+  g.stroke({ color: LACE[1], width: 7, cap: "round" })
+  const wool = Math.min(1, 150 / (low - beam.y))
+  for (let i = 0; i < 6; i += 1) {
+    line(1 - wool + (wool * i) / 6, 1 - wool + (wool * (i + 1)) / 6)
+    g.stroke({ color: INK, width: 21 })
+    line(1 - wool + (wool * i) / 6, 1 - wool + (wool * (i + 1)) / 6)
+    g.stroke({ color: WOOL[i % 3], width: 13 })
+  }
+  g.circle(beam.x, beam.y + 4, 13)
+    .fill(BRASS)
+    .stroke({ color: INK, width: 5 })
+}
+
 /** What some foes hang by, behind all of them. */
 export const createRopesView = (): RopesView => {
   const view = new Graphics()
@@ -95,6 +131,7 @@ export const createRopesView = (): RopesView => {
       const { foes, grid } = run.rooms[run.at]
       for (const foe of foes) {
         if (foe.kind === "lonesole") drawLonesole(view, foe, grid, alpha)
+        if (foe.kind === "eavesdropper") drawBellRope(view, foe, grid, alpha)
         if (foe.kind === "tapewyrm") drawChalk(view, foe, alpha)
       }
     },

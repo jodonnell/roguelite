@@ -4,6 +4,7 @@ import type { Shows, Tools } from "./show"
 
 const CHICK = SHOT_COLORS.chick
 
+const ECHO = SHOT_COLORS.hoot
 const HAIR = SHOT_COLORS.seed.slice(0, 2)
 const TAPE = ["#ffe04a", "#fff3b8"]
 
@@ -41,6 +42,18 @@ const antics: Readonly<
         { x: at.x, y: at.y - 66 },
         { color: "#cfeaff", size: 0.7 },
       )
+    },
+  },
+  eavesdropper: {
+    echoes(at, { ring }) {
+      ring(at, 80, ECHO, 16)
+    },
+    startled(at, { ring, burst, glow, say, shakeBy }) {
+      ring(at, 120, ECHO, 14)
+      glow(at, 130, ECHO[0], 12)
+      burst(at, { count: 8, colors: ECHO, speed: 9, size: 18, life: 28 })
+      say("WHAT?!", { x: at.x, y: at.y - 74 }, { color: ECHO[0], size: 0.9 })
+      shakeBy(7)
     },
   },
   lonesole: {

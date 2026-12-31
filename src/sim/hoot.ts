@@ -1,0 +1,85 @@
+import { boxOf, holdStill, overlaps } from "./body"
+import { isStoneAt } from "./grid"
+import { hurtFoe, hurtHero } from "./hurt"
+import type { Shot } from "./shots"
+import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
+
+/*
+ * What an eavesdropper shouts. It flies until it meets a wall, and then comes back as
+ * an echo to whoever shouted it.
+ */
+
+/** Without a wall it comes back from as far as this. */
+const FAR_STEPS = 80
+/** It takes a moment to turn round, so that one sees that it will come back. */
+const TURN_STEPS = 16
+const ECHO_SPEED = 7.4
+const ECHO_DAMAGE = 9
+
+const remove = (run: Run, shot: Shot) => {
+  run.shots = run.shots.filter((other) => other !== shot)
+}
+
+export const stepHoot = (run: Run, shot: Shot) => {
+  holdStill(shot)
+  shot.age += run.help.pace
+  const foesHere = run.rooms[run.at].foes
+  const owner = foesHere.find(({ id }) => id === shot.by)
+  const middle = shot.y - shot.height / 2
+  const at = { x: shot.x, y: middle }
+  if (shot.isEcho) {
+    if (!owner) {
+      remove(run, shot)
+      return
+    }
+    if (shot.age > TURN_STEPS) {
+      const x = owner.x - shot.x
+      const y = owner.y - owner.height / 2 - middle
+      const distance = Math.hypot(x, y) || 1
+      shot.vx = (x / distance) * ECHO_SPEED
+      shot.vy = (y / distance) * ECHO_SPEED
+    }
+  }
+  shot.x += shot.vx * run.help.pace
+  shot.y += shot.vy * run.help.pace
+  const box = boxOf(shot)
+  if (overlaps(boxOf(run.hero), box) && hurtHero(run, shot.damage, shot.wasX)) {
+    run.events.push({ type: "burst", shot: shot.look, ...at })
+    remove(run, shot)
+    return
+  }
+  if (!shot.isEcho) {
+    const isAtWall = isStoneAt(run.rooms[run.at].grid, shot.x, middle)
+    if (!isAtWall && shot.age < FAR_STEPS) return
+    shot.x = shot.wasX
+    shot.y = shot.wasY
+    Object.assign(shot, { isEcho: true, age: 0, vx: 0, vy: 0, struck: [] })
+    run.events.push({
+      type: "antic",
+      foe: "eavesdropper",
+      what: "echoes",
+      ...at,
+    })
+    return
+  }
+  for (const foe of foesHere) {
+    if (shot.struck.includes(foe.id)) continue
+    if (!boxesOf(foe).some((one) => overlaps(one, box))) continue
+    shot.struck.push(foe.id)
+    if (foe !== owner) {
+      hurtFoe(run, foe, ECHO_DAMAGE, shot.vx < 0 ? -1 : 1)
+      continue
+    }
+    foe.attack = "startled"
+    foe.mood = "rest"
+    foe.moodSteps = 0
+    run.events.push({
+      type: "antic",
+      foe: "eavesdropper",
+      what: "startled",
+      ...at,
+    })
+    remove(run, shot)
+  }
+}

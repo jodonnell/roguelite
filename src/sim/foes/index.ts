@@ -5,6 +5,7 @@ import { candleback } from "./candleback"
 import type { FoeKind } from "./foe"
 import { dandelord } from "./dandelord"
 import { dingle } from "./dingle"
+import { eavesdropper } from "./eavesdropper"
 import { eiderdowager } from "./eiderdowager"
 import { huffkin } from "./huffkin"
 import { leaflet } from "./leaflet"
@@ -26,6 +27,7 @@ export const foes = {
   candleback,
   dandelord,
   dingle,
+  eavesdropper,
   eiderdowager,
   huffkin,
   leaflet,

@@ -22,6 +22,7 @@ const UNCUT: readonly ShotLook[] = [
   "groan",
   "gust",
   "honk",
+  "hoot",
   "knell",
   "puddle",
   "squeal",
