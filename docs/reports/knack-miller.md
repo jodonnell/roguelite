@@ -51,8 +51,9 @@ is ground by how hard he hits, so the woodpecker doesn't fill the sack in a seco
 - When the bell turns the shots of the duo back, they glow like friends.
 - **The finds:** no knack hears what a find strikes. Before, an echo in the turning stone ground flour as if the stone had hit.
   `test/sim/knacks/finds.test.ts` plays each hero with the echo, the purse and the metronome, alone and all three: they answer no more
-  than once to each hit of flour, yarn, fireflies and the bell, and it comes to an end. With yarn they pay best: all three gave the grandmother nearly
-  three times the harm in a rough trial, as each foe on the thread counts. The purse then eats its 2 gold for every one of them, too.
+  than once to each hit of flour, yarn, fireflies and the bell, and it comes to an end. With yarn
+  they paid best, nearly three times the harm in a rough trial, as each foe on the thread counts. That was before the second round of finds,
+  which lets them rest between quick hits.
 - **The sparks:** all knacks draw with `src/draw/sparks/`. `glass/rings.ts` is gone. Their harm shows in the same numbers.
 - **Slopes and large rooms:** what is thrown lands on slopes, hangs in them or bursts there, and flour, thread and the magpie's fire
   lie along them (`slopes.test.ts`).
