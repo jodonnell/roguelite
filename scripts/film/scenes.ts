@@ -1,3 +1,4 @@
+import { fallOut } from "@/src/sim/foes/duet"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
@@ -43,6 +44,8 @@ type Take = Readonly<{
   steps?: number
   skips?: number
   before?: (run: Run) => void
+  /** What is done to it after a step. */
+  after?: (at: number, run: Run) => void
   /** It is told that the hero has just come in. */
   isEntry?: boolean
 }>
@@ -61,6 +64,7 @@ const inRoom = ({
   steps = 100,
   skips = 0,
   before,
+  after,
   isEntry = false,
 }: Take): Scene => {
   const run = runInRoom(room, hero, 3)
@@ -77,6 +81,7 @@ const inRoom = ({
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
     step(buttons, at) {
       stepRun(run, { ...buttons, ...press(at, run) })
+      after?.(at, run)
       if (isEntry && !isIn) {
         isIn = true
         run.events.push({ type: "room", x, y })
@@ -140,8 +145,10 @@ const break_ = (kind: PropName, hits: number) =>
         { kind, id: 9, x: run.hero.x + 2 * CELL, y: run.hero.y, hits },
       ]
     },
-    press: (at) => ({ attack: at % 34 >= 4 && at % 34 < 7 && at < 34 * hits }),
-    steps: 34 * hits + 50,
+    press: (at) => ({
+      attack: at % 34 >= 4 && at % 34 < 7 && at < 34 * hits + 34,
+    }),
+    steps: 34 * hits + 84,
   })
 
 /** The real game, with a family that has this much gold. */
@@ -202,6 +209,11 @@ const bossesFilms = Object.fromEntries(
               run.hero.facing = 1
             }
             return { attack: at % 24 < 3 }
+          },
+          after(at, run) {
+            // The pair turns on each other instead, if one is lured to.
+            if (at !== 30 || kind !== "huffkin") return
+            fallOut(run.rooms[run.at].foes[0], run)
           },
         }),
     ],

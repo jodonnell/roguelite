@@ -396,6 +396,8 @@ export type FoeFigure = Readonly<{
   /** How far it reaches in the room, as it is drawn, with its light or without. */
   edges: (hasLight: boolean) => Edges
   /** It has fallen: from now on its parts fly about, each by itself. */
+  /** It can do no more harm, so nothing of it is red from now on. */
+  cool: () => void
   shatter: (fall: Fall) => void
   /** One step of falling apart. Tells whether there is anything left of it. */
   scatter: (grid: Grid) => boolean
@@ -557,6 +559,13 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     return all
   }
 
+  /** It can do no more harm, so nothing of it is red. */
+  const cool = () => {
+    for (const { halos } of joints) {
+      for (const place of halos) place.visible = false
+    }
+  }
+
   return {
     view,
     hit(direction, isSmall = false, isFlashing = true) {
@@ -616,14 +625,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
     },
     edges,
+    cool,
     shatter({ direction, isFlashing = true, kind, height = 0 }) {
       glow.detachAll()
       spill?.view.destroy({ children: true })
       spill = null
-      // It can do no more harm, so nothing of it is red.
-      for (const { halos } of joints) {
-        for (const place of halos) place.visible = false
-      }
+      cool()
       // What hangs on something comes off before that does.
       const parts = joints
         .toReversed()

@@ -132,7 +132,7 @@ export const falls = {
         say(
           `${name} is no more`,
           { x, y: Math.max(corner().y + 200, y - TOLD_ABOVE) },
-          { color: "#ffe08a", busy: mustBeSeen(run) },
+          { color: "#ffe08a", size: 0.85, busy: mustBeSeen(run) },
         ),
       )
     }

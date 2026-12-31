@@ -108,6 +108,7 @@ const createFoeView = (foe: Foe) => {
     },
     /** It has fallen, but still stands: `part` of that is over. */
     falter(part: number) {
+      figure.cool()
       warning.visible = false
       ward.visible = false
       const far = 2 + part * 6
@@ -188,7 +189,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           const { direction } = fall
           const isEnd = kindOf(foe.kind).isBoss && isWon(run.rooms[run.at])
           fallen.push({ foeView, direction, stands: isEnd ? BOSS_STANDS : 0 })
-          if (!isEnd) foeView.shatter(direction, isFlashing())
+          if (isEnd) foeView.falter(0)
+          else foeView.shatter(direction, isFlashing())
         } else foeView.destroy()
       }
       if (!isHere) {
