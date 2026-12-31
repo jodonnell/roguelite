@@ -77,7 +77,7 @@ export const oddments: Sounds = {
     chime(synth, vary(587, 0.01), 0.14, 0.2)
   },
   "porthole frowns": (synth) =>
-    mumble(synth, { pitch: 147, syllables: 2, loud: 0.3, cutoff: 800 }),
+    mumble(synth, { pitch: 147, syllables: 2, loud: 0.5, cutoff: 800 }),
   "porthole opens"(synth) {
     squeak(synth, { from: 440, to: 740, attack: 0.16, loud: 0.24 })
     thump(later(synth, 0.34), 82, 0.5, 0.16, 0.3)
@@ -159,8 +159,8 @@ export const oddments: Sounds = {
     jingle(later(synth, 0.3), 5, 0.08)
   },
   "guestClock ticks"(synth) {
-    flick(synth, { pitch: 1500, loud: 0.34 })
-    flick(synth, { pitch: 1100, loud: 0.3, after: 0.3 })
+    flick(synth, { pitch: 1500, loud: 0.6 })
+    flick(synth, { pitch: 1100, loud: 0.54, after: 0.3 })
   },
   "guestClock strikes"(synth) {
     for (const i of [0, 1, 2]) {
