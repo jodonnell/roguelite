@@ -117,6 +117,11 @@ const alone = (run: Run) => {
   run.rooms[run.at].props = []
   run.rooms[run.at].pieces = []
 }
+/** It doesn't stand so still that it falls asleep. */
+const stirring = (at: number): Partial<Input> => ({
+  left: at % 60 === 40,
+  right: at % 60 === 41,
+})
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
@@ -481,7 +486,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         for (const foe of run.rooms[run.at].foes) foe.facing = -1
         run.spell = freshSpell("afraidOfItsShadow")
       },
-      press: (at) => ({ conjure: at === 26 }),
+      press: (at) => ({ conjure: at === 26, ...stirring(at) }),
       after: (_, run) => {
         run.hero.safeSteps = 2
       },
@@ -497,7 +502,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         for (const foe of run.rooms[run.at].foes) foe.stunSteps = 900
         run.spell = freshSpell("secondBestTeeth")
       },
-      press: (at) => ({ conjure: at === 12 }),
+      press: (at) => ({ conjure: at === 12, ...stirring(at) }),
       steps: 270,
     }),
   upgrade() {
