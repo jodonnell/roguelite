@@ -1,0 +1,353 @@
+import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import { createGame, type Game } from "@/src/session/game"
+import { crown } from "@/src/sim/champions/crown"
+import { enterRoom } from "@/src/sim/doors"
+import { type FoeName, foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
+import { CELL } from "@/src/sim/grid"
+import type { HeroName } from "@/src/sim/heroes"
+import type { Input } from "@/src/sim/input"
+import type { PropName } from "@/src/sim/props"
+import type { RoomName } from "@/src/sim/rooms"
+import { stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
+import { createOldFamily } from "../../test/sim/family"
+import { gameWith } from "../sheets/hands"
+import { runInRoom } from "../sheets/runs"
+
+/** Something that happens in the game, from a little before to a little after. */
+export type Scene = Readonly<{
+  game: Game
+  step: (buttons: Buttons, at: number) => void
+  steps: number
+  /** So many steps go by before the film begins. */
+  skips?: number
+  /** It shows the first steps of an heir, that begin in the dark. */
+  isFirst?: boolean
+  /** Called as it begins. */
+  before?: () => void
+}>
+
+type Press = (at: number, run: Run) => Partial<Input>
+
+type Take = Readonly<{
+  room?: RoomName
+  hero?: HeroName
+  /** The hero stands in this column, on this row. */
+  column?: number
+  floor?: number
+  stage?: (run: Run) => void
+  press?: Press
+  steps?: number
+  skips?: number
+  before?: (run: Run) => void
+  /** It is told that the hero has just come in. */
+  isEntry?: boolean
+}>
+
+/** Where there is much room on a flat floor. */
+const HALL = { room: "bookStairs", floor: 34, column: 36 } as const
+const OF_BOSS = { floor: 15 } as const
+
+const inRoom = ({
+  room = HALL.room,
+  hero = "bellguard",
+  column = HALL.column,
+  floor = HALL.floor,
+  stage,
+  press = () => ({}),
+  steps = 100,
+  skips = 0,
+  before,
+  isEntry = false,
+}: Take): Scene => {
+  const run = runInRoom(room, hero, 3)
+  run.heir = { ...run.heir, quirk: "hatLover" }
+  const x = (column + 0.5) * CELL
+  const y = floor * CELL
+  Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
+  run.hero.isGrounded = true
+  stage?.(run)
+  const { foes: here } = run.rooms[run.at]
+  run.rooms[run.at].lostFoes = here.length
+  let isIn = false
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    step(buttons, at) {
+      stepRun(run, { ...buttons, ...press(at, run) })
+      if (isEntry && !isIn) {
+        isIn = true
+        run.events.push({ type: "room", x, y })
+      }
+    },
+    steps,
+    skips,
+    before: () => before?.(run),
+  }
+}
+
+/** It stands so near to the hero that the next blow fells it. */
+const put = (
+  run: Run,
+  kind: FoeName,
+  { away = 2, health = 1, up = 0 } = {},
+) => {
+  const room = run.rooms[run.at]
+  const y = run.hero.y - up * CELL
+  const x = run.hero.x + away * CELL
+  const foe = createFoe(kind, 50 + room.foes.length, x, y)
+  Object.assign(foe, { health, stunSteps: 30, wasY: y })
+  room.foes.push(foe)
+  return foe
+}
+const alone = (run: Run) => {
+  run.rooms[run.at].foes = []
+  run.rooms[run.at].props = []
+  run.rooms[run.at].pieces = []
+}
+const strikeAt =
+  (when: number): Press =>
+  (at) => ({ attack: at >= when && at < when + 3 })
+
+const kinds = (Object.keys(foes) as FoeName[]).filter(
+  (kind) => !(foes[kind] as FoeKind).isBoss,
+)
+const bosses: readonly [FoeName, RoomName][] = [
+  ["tollcrab", "bellChamber"],
+  ["eiderdowager", "dryingLoft"],
+  ["huffkin", "organLoft"],
+]
+
+const fallOf = (kind: FoeName, isLast: boolean) =>
+  inRoom({
+    stage(run) {
+      alone(run)
+      put(run, kind, { up: (foes[kind] as FoeKind).flies ? 1 : 0 })
+      if (!isLast) put(run, "candleback", { away: 12, health: 40 })
+    },
+    press: strikeAt(4),
+    steps: isLast ? 170 : 75,
+  })
+
+const break_ = (kind: PropName, hits: number) =>
+  inRoom({
+    stage(run) {
+      alone(run)
+      run.rooms[run.at].props = [
+        { kind, id: 9, x: run.hero.x + 2 * CELL, y: run.hero.y, hits },
+      ]
+    },
+    press: (at) => ({ attack: at % 26 >= 4 && at % 26 < 7 && at < 26 * hits }),
+    steps: 26 * hits + 60,
+  })
+
+/** The real game, with a family that has this much gold. */
+const realGame = (gold: number) => {
+  const legacy = { ...createOldFamily(5), gold }
+  legacy.family.forEach((one, i) => Object.assign(one, { gold: 40 + i * 9 }))
+  const saved = new Map([["legacy", JSON.stringify(legacy)]])
+  return createGame({
+    seed: 5,
+    storage: {
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => void saved.set(key, value),
+    },
+  })
+}
+const pressed = (buttons: Buttons, more: Partial<Buttons>): Buttons => ({
+  ...NO_BUTTONS,
+  ...buttons,
+  ...more,
+})
+const goTo = (game: Game, name: string) => {
+  for (let i = 0; i < 600 && game.screen.name !== name; i += 1) {
+    game.step(pressed(NO_BUTTONS, { confirm: i % 20 === 0 }))
+  }
+}
+
+const bossesFilms = Object.fromEntries(
+  bosses.flatMap(([kind, room]) => [
+    [
+      `boss-comes-${kind}`,
+      () => inRoom({ room, ...OF_BOSS, column: 3, steps: 130, isEntry: true }),
+    ],
+    [
+      `boss-turns-${kind}`,
+      () =>
+        inRoom({
+          room,
+          ...OF_BOSS,
+          column: 13,
+          skips: 110,
+          steps: 110,
+          before(run) {
+            for (const foe of run.rooms[run.at].foes) {
+              foe.health = foes[foe.kind].health * 0.68 + 1
+            }
+            const [first] = run.rooms[run.at].foes
+            first.safeSteps = 0
+            Object.assign(run.hero, {
+              x: first.x - 130,
+              facing: 1,
+              safeSteps: 99,
+            })
+          },
+          press: (at, run) => {
+            const [first] = run.rooms[run.at].foes
+            if (run.step > 110 && first?.cracks === 0) {
+              run.hero.x = first.x - first.width / 2 - 50
+              run.hero.facing = 1
+            }
+            return { attack: at % 24 < 3 }
+          },
+        }),
+    ],
+    [
+      `boss-ends-${kind}`,
+      () =>
+        inRoom({
+          room,
+          ...OF_BOSS,
+          column: 13,
+          skips: 110,
+          steps: 250,
+          before(run) {
+            const room = run.rooms[run.at]
+            room.foes = room.foes.slice(0, 1)
+            const [first] = room.foes
+            Object.assign(first, { health: 1, cracks: 2, safeSteps: 0 })
+            first.stunSteps = 30
+            Object.assign(run.hero, {
+              x: first.x - first.width / 2 - 50,
+              facing: 1,
+              safeSteps: 99,
+            })
+          },
+          press: (at) => ({ attack: at % 24 >= 4 && at % 24 < 7 && at < 90 }),
+        }),
+    ],
+  ]),
+)
+
+const enterRealRoom = (): Scene => {
+  const game = realGame(0)
+  goTo(game, "run")
+  if (game.screen.name !== "run") throw new Error("It never began")
+  const { run } = game.screen
+  const [exit] = run.castle.rooms[run.at].exits
+  let isIn = false
+  return {
+    game,
+    steps: 90,
+    step(buttons, at) {
+      const side = run.rooms[run.at].doors[0].side
+      if (at === 40 && !isIn) {
+        isIn = true
+        enterRoom(run, exit.to, exit.by)
+        return
+      }
+      game.step(
+        pressed(buttons, { right: side === "right", left: side === "left" }),
+      )
+    },
+  }
+}
+
+export const scenes: Readonly<Record<string, () => Scene>> = {
+  ...Object.fromEntries(
+    kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
+  ),
+  last: () => fallOf("candleback", true),
+  champion: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        const foe = crown(put(run, "candleback"))
+        foe.health = 1
+      },
+      press: strikeAt(4),
+      steps: 170,
+    }),
+  ...bossesFilms,
+  hurt: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "biter", { away: 1, health: 90 })
+        put(run, "candleback", { away: 12, health: 90 })
+      },
+      steps: 70,
+    }),
+  "hero-falls": () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "biter", { away: 1, health: 90 })
+        run.hero.health = 1
+      },
+      steps: 112,
+    }),
+  chest: () => break_("chest", 3),
+  trove: () => break_("trove", 5),
+  jar: () => break_("jar", 1),
+  find: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        const { x, y } = run.hero
+        run.finds.bundles.push({ room: run.at, x, y, age: 40 })
+      },
+      press: (at) => ({ up: at > 4 && at < 8, attack: at > 60 && at < 63 }),
+      steps: 150,
+    }),
+  weapon: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        run.rooms[run.at].stands = [
+          { weapon: "steeple", x: run.hero.x + 30, y: run.hero.y },
+        ]
+      },
+      press: (at) => ({ up: at > 12 && at < 16 }),
+      steps: 90,
+    }),
+  upgrade() {
+    const game = realGame(5000)
+    goTo(game, "upgrades")
+    return {
+      game,
+      steps: 110,
+      skips: 20,
+      step: (buttons, at) =>
+        game.step(
+          pressed(buttons, {
+            up: at === 1 || at === 4,
+            confirm: at === 16,
+          }),
+        ),
+    }
+  },
+  summary() {
+    const game = realGame(0)
+    goTo(game, "run")
+    if (game.screen.name === "run") {
+      const { run } = game.screen
+      run.gold = 400
+      run.ending = "fallen"
+      run.endingSteps = 109
+    }
+    return { game, steps: 220, step: (buttons) => game.step(buttons) }
+  },
+  door: enterRealRoom,
+  "first-step"() {
+    const game = realGame(0)
+    goTo(game, "run")
+    return {
+      game,
+      isFirst: true,
+      steps: 130,
+      step: (buttons, at) => game.step(pressed(buttons, { right: at > 60 })),
+    }
+  },
+}
