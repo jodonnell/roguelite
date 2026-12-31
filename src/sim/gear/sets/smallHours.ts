@@ -4,8 +4,8 @@ import type { GearSet } from "@/src/sim/gear/piece"
 export const smallHours = {
   name: "Small Hours",
   aim: "living on little",
-  two: "Below half of your health, your blows are a quarter harder.",
-  four: "Below half, your hits give a little health back. And once in each room, a blow that would fell you leaves you one breath.",
+  two: "Below half health: 50% more damage.",
+  four: "Below half health, your hits heal you.",
   pieces: {
     snufferHat: {
       name: "Snuffer Hat",

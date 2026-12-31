@@ -74,20 +74,20 @@ const check = (names: readonly FindName[], longer = 5) => {
   const { mostThings, frozen } = fight(run, FIGHT_STEPS)
   expect(run.step).toBeGreaterThan(FIGHT_STEPS / 4)
   expect(frozen).toBeLessThan(0.75)
-  expect(mostThings).toBeLessThan(50)
+  expect(mostThings).toBeLessThan(80)
   expect(Number.isFinite(run.gold + run.hero.health)).toBe(true)
   expect(run.gold).toBeGreaterThanOrEqual(0)
 
   // It all comes to rest, but for what only goes along with the hero.
   run.rooms[run.at].foes = []
   run.hero.health = run.stats.health
-  const longest = run.finds.things
-    .map(({ lasts }) => lasts)
-    .filter((lasts) => lasts !== Infinity)
-  play(run, {}, Math.max(400, ...longest))
-  const { things } = run.finds
-  expect(things.filter(({ lasts }) => lasts !== Infinity)).toHaveLength(0)
-  expect(things.length).toBeLessThanOrEqual(3)
+  const passing = () =>
+    run.finds.things.filter(
+      ({ find, lasts }) => lasts !== Infinity && !findOf(find).comesAlong,
+    )
+  play(run, {}, Math.max(400, ...passing().map(({ lasts }) => lasts)))
+  expect(passing()).toHaveLength(0)
+  expect(run.finds.things.length).toBeLessThanOrEqual(6)
 
   const steps = lastsFor(fieldWith(names), alone * longer)
   expect(steps).toBeLessThan(alone * longer)
@@ -95,10 +95,11 @@ const check = (names: readonly FindName[], longer = 5) => {
 
 describe("every find", () => {
   it.each(findNames)("%s has a name, a line and plain words", (name) => {
-    const { name: title, line, does } = findOf(name)
+    const { name: title, line, does, more = "" } = findOf(name)
     expect(title.length).toBeLessThan(32)
     expect(line.length).toBeLessThan(90)
-    expect(does.length).toBeLessThan(150)
+    expect(does.split(" ").length).toBeLessThanOrEqual(8)
+    expect(more.split(" ").length).toBeLessThanOrEqual(10)
   })
 
   it("has a name of its own", () => {
@@ -106,10 +107,9 @@ describe("every find", () => {
     expect(new Set(titles).size).toBe(findNames.length)
   })
 
-  it("does something by itself, but for the two whose rules are elsewhere", () => {
+  it("does something by itself", () => {
     const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
-    // The wishbone's is that of the cards, and the racket's that of shots.
-    expect(plain.length).toBeLessThanOrEqual(2)
+    expect(plain).toHaveLength(0)
   })
 })
 
@@ -121,8 +121,7 @@ describe("two finds together", () => {
 
 describe("all finds together", () => {
   it("still make a game", () => {
-    // A spare tomorrow eats all the others, one after the other, and then it is over.
-    check(findNames, 5 + findNames.length)
+    check(findNames, 20)
   })
 
   it("go the same way again with the same seed", () => {

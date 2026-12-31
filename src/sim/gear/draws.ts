@@ -6,7 +6,6 @@ import {
   pieceNames,
   pieceOf,
   setOf,
-  SOME,
 } from "./index"
 import type { Gear } from "./bag"
 import { TIERS } from "./tiers"
@@ -15,8 +14,6 @@ import { TIERS } from "./tiers"
 const SCREENS_A_TIER = 8
 /** The last bit is luck, in steps as small as this. */
 const LUCK_STEPS = 100
-/** What the Last Fair adds to that. */
-const FAIR_LUCK = 0.5
 /** How much likelier a piece is that goes with what is worn, or fills a gap. */
 const OF_A_SET = 3
 const FILLS_GAP = 2
@@ -26,9 +23,8 @@ const FILLS_GAP = 2
  * or a foe that has better ones.
  */
 const drawTier = (gear: Gear, away: number, better: number): number => {
-  const luck = countOf(gear.worn, "lastFair") >= SOME ? FAIR_LUCK : 0
   const chance = draw(gear, LUCK_STEPS) / LUCK_STEPS
-  const tier = away / SCREENS_A_TIER + gear.renown + better + luck + chance
+  const tier = away / SCREENS_A_TIER + gear.renown + better + chance
   return Math.min(TIERS.length - 1, Math.floor(tier))
 }
 

@@ -13,7 +13,7 @@ const HEALS = 0.05
 
 export const greenFingers: Quirk = {
   name: "Green Fingers",
-  blurb: "Flowers grow where foes fall, and do it good. Too kind to hit hard.",
+  blurb: "Dead enemies leave flowers that heal. 10% less damage.",
   change(stats) {
     stats.damage *= 0.9
   },

@@ -1,4 +1,3 @@
-import { isWon } from "@/src/sim/room"
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
@@ -17,6 +16,7 @@ import { weapons } from "@/src/sim/weapons"
 import { wield } from "@/src/sim/weapons/wield"
 import type { Thing } from "./find"
 import type { FindName } from "./index"
+import { gainOf } from "./themes"
 
 /*
  * What finds have in common: how they hurt foes, count, and put things down.
@@ -28,15 +28,20 @@ const PLAIN_DAMAGE = 10
 /**
  * What a find takes that is as strong as a plain blow. It is the same for all
  * heroes and weapons, as a slow one would gain too much by it, and grows with
- * their upgrades.
+ * their upgrades. However weak a family begins, it isn't less: what is found is to
+ * be felt at once.
  */
 export const mightOf = ({ heir, stats, weapon }: Run): number => {
   const hero = heroes[heir.hero]
   const { damage } = weapon ? wield(hero, weapons[weapon]) : hero.stats
-  return (PLAIN_DAMAGE * stats.damage) / damage
+  return PLAIN_DAMAGE * Math.max(1, stats.damage / damage)
 }
 
-type Place = Readonly<{ x: number; y: number }>
+/** The same for whoever helps the hero, as they spur each other on. */
+export const helpOf = (run: Run): number =>
+  mightOf(run) * (1 + gainOf(run, "helpers"))
+
+export type Place = Readonly<{ x: number; y: number }>
 
 const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
 
@@ -75,10 +80,17 @@ export const hit = (run: Run, foe: Foe, damage: number, fromX: number) => {
  * Takes health and nothing else, for what goes on and on: a foe that was thrown
  * or stopped by it could never strike again.
  */
-export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
+export const nip = (
+  run: Run,
+  foe: Foe,
+  damage: number,
+  fromX: number,
+  /** No guard stops it. */
+  { isSure = false } = {},
+) => {
   if (foe.safeSteps > 0) return
   const way: Direction = foe.x < fromX ? -1 : 1
-  if (natureOf(foe).guards?.(foe, run, way)) return
+  if (!isSure && natureOf(foe).guards?.(foe, run, way)) return
   if (foe.isWarded || foe.health <= damage) {
     hurtFoe(run, foe, damage, way, { kind: "find" })
     return
@@ -88,10 +100,6 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
   const { x, y } = middleOf(foe)
   run.events.push({ type: "nip", x, y, foe: foe.id, damage })
 }
-
-/** Whether the foe that has just fallen was the last one of its room. */
-export const hasJustWon = ({ rooms, at, ending }: Run): boolean =>
-  isWon(rooms[at]) && !ending
 
 export const hasFind = ({ finds }: Run, find: FindName): boolean =>
   finds.has.includes(find)
@@ -114,13 +122,6 @@ export const rest = ({ finds, step }: Run, find: FindName, steps: number) => {
   finds.restsUntil[find] = step + steps
 }
 
-/** Puts harm aside, and tells how much that is by now. */
-export const save = ({ finds }: Run, find: FindName, harm: number): number => {
-  const all = (finds.saved[find] ?? 0) + harm
-  finds.saved[find] = all
-  return all
-}
-
 type NewThing = Place &
   Pick<Thing, "find" | "lasts"> &
   Partial<Omit<Thing, "wasX" | "wasY" | "age" | "struck" | "since">>
@@ -130,6 +131,7 @@ export const putThing = (run: Run, thing: NewThing) => {
     reach: 0,
     facing: run.hero.facing,
     foe: null,
+    kind: null,
     damage: 0,
     ...thing,
     wasX: thing.x,
@@ -157,5 +159,11 @@ export const floorUnder = (grid: Grid, x: number, y: number): number | null => {
 }
 
 /** Shows that a find does something here, as far as this. */
-export const tell = (run: Run, find: FindName, { x, y }: Place, reach = 60) =>
-  run.events.push({ type: "find", find, x, y, reach })
+export const tell = (
+  run: Run,
+  find: FindName,
+  { x, y }: Place,
+  reach = 60,
+  /** The health that it gives. */
+  value = 0,
+) => run.events.push({ type: "find", find, x, y, reach, value })

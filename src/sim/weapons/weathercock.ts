@@ -6,7 +6,7 @@ import type { Weapon } from "./weapon"
  */
 export const weathercock: Weapon = {
   name: "Weathercock",
-  blurb: "Hit with the beak and peck again at once. Up: peck overhead.",
+  blurb: "Hits with the beak let you attack again. Up: peck overhead.",
   stats: {
     damage: 12,
     nearDamage: 0.3,

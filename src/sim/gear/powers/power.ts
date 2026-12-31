@@ -5,11 +5,10 @@ import type { Run } from "@/src/sim/state"
 export type Powers = {
   /** A blow of the hero's has met a foe in this step. */
   hasStruck: boolean
-  /** Night Porter: standing still, the door, and what follows when it opens. */
+  /** Night Porter: standing still, and the door. */
   stillSteps: number
   hasDoor: boolean
   doorRest: number
-  flungSteps: number
   /** Late Post. */
   feathers: number
   /** Sunday Bell: for how many steps no blow was struck. */
@@ -19,11 +18,11 @@ export type Powers = {
   lampRest: number
   /** The spell key, as it was a step ago. */
   key: { isDown: boolean; wait: number }
-  /** Last Fair: the coins that are ready to be thrown. */
+  /** Last Fair: the coins that are ready to be thrown, and a rest between them. */
   coins: number
-  /** Small Hours: the rooms in which the last breath was spent. */
+  coinRest: number
+  /** Small Hours: for how long no hit gives any health back. */
   warmRest: number
-  breaths: number[]
 }
 
 /**
@@ -37,8 +36,6 @@ export type Power = Readonly<{
   blow?: (run: Run, foe: Foe, count: number) => number
   /** Whether it takes a hit for the hero. */
   takes?: (run: Run, count: number) => boolean
-  /** What is left of the health that a hit would take. */
-  spare?: (run: Run, lost: number, count: number) => number
   /** Hears what has happened, once all have moved and hit. */
   hear?: (run: Run, count: number) => void
 }>

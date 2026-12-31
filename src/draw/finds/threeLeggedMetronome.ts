@@ -6,7 +6,6 @@ import { type FindLook, pane } from "./look"
 /** The fourth leg was never found. */
 export const threeLeggedMetronome: FindLook = {
   colors: ["#ffb85a", "#fff0c8", "#e08a3a"],
-  isBlow: true,
   emblem: [
     pane(limb([-34, 50, -52, 86], [9, 6]), "#a8683a"),
     pane(limb([0, 52, 2, 88], [9, 6]), "#a8683a"),

@@ -1,7 +1,10 @@
-import { Container, Graphics, Rectangle } from "pixi.js"
+import { Container, Graphics, Rectangle, type Text } from "pixi.js"
 import { mix } from "@/src/draw/between"
 import { findLooks } from "@/src/draw/finds/index"
+import { THEME_COLORS } from "@/src/draw/finds/colors"
+import { createFindStage } from "@/src/draw/finds/stage"
 import { createPart } from "@/src/draw/glass/part"
+import { lancet } from "@/src/draw/glass/shapes"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
@@ -9,11 +12,14 @@ import { type FindName, findOf } from "@/src/sim/finds"
 import type { Offer } from "@/src/sim/finds/find"
 import { priceOf } from "@/src/sim/finds/offers"
 import { pairOf } from "@/src/sim/finds/pairs"
+import { countOfTheme, themes } from "@/src/sim/finds/themes"
 import type { Run } from "@/src/sim/state"
+import { lootGlass } from "../things/loot"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import {
   CARD_OUTLINES,
+  CARD_HIGH,
   CARD_PANEL,
   CARD_PICTURE,
   CARD_WIDTH,
@@ -36,43 +42,67 @@ import {
 
 const MIDDLE = STAGE_WIDTH / 2
 const WIDTH = CARD_WIDTH - 60
-const PICTURE_SIZE = 1.42
+/** Small and over all, as it is among those that the hero has. */
+const EMBLEM = { y: -160, size: 0.8 }
+/** How large the stage is on which the hero shows what a find does. */
+const STAGE_SCALE = 0.72
 
-/** What a find is, from its name down. The pair is with one the hero has. */
-const createWords = (name: FindName, has: readonly FindName[]) => {
-  const { name: title, line, does } = findOf(name)
+/** First, second and so on, as far as anybody gets. */
+const NTH = ["1st", "2nd", "3rd", "4th", "5th"]
+
+/** What comes of this one together with those that the hero has. */
+const goesWith = (name: FindName, has: readonly FindName[]): string[] => {
   const pair = pairOf(name, has)
-  const bare = { isBare: true, wrap: WIDTH }
-  const parts = [
-    {
-      text: fitTo(
-        say(title, 0, 0, { size: 38, color: GOLD, isBare: true }),
-        WIDTH,
-      ),
-      after: 6,
-    },
-    { text: say(does, 0, 0, { ...bare, size: 27, color: CREAM }), after: 16 },
+  const other = pair?.both.find((one) => one !== name)
+  const { theme } = findOf(name)
+  const { name: called, more } = themes[theme]
+  const before = countOfTheme(has, theme)
+  return [
+    ...(pair && other ? [`With ${findOf(other).name}: ${pair.line}`] : []),
+    ...(before > 0
+      ? [`${NTH[before] ?? "Another"} of ${called}: ${more}`]
+      : []),
   ]
-  if (pair) {
-    const other = pair.both.find((one) => one !== name) ?? name
-    const text = `With ${findOf(other).name}: ${pair.line}`
+}
+
+/** What a find does comes first. What it is called and says of itself is below. */
+const createWords = (name: FindName, has: readonly FindName[]) => {
+  const { name: title, line, does, more } = findOf(name)
+  const small = { isBare: true, wrap: WIDTH }
+  const parts = [
+    { text: say(does, 0, 0, { ...small, size: 38, color: CREAM }), after: 8 },
+  ]
+  if (more) {
     parts.push({
-      text: say(text, 0, 0, { ...bare, size: 24, color: SEA }),
-      after: 16,
+      text: say(more, 0, 0, { ...small, size: 25, color: CREAM }),
+      after: 8,
     })
   }
-  parts.push({
-    text: say(line, 0, 0, { ...bare, size: 23, color: PALE }),
-    after: 0,
-  })
+  parts[parts.length - 1].after = 14
+  for (const together of goesWith(name, has)) {
+    parts.push({
+      text: say(together, 0, 0, { ...small, size: 25, color: SEA }),
+      after: 14,
+    })
+  }
+  parts.push(
+    {
+      text: fitTo(
+        say(title, 0, 0, { size: 26, color: GOLD, isBare: true }),
+        WIDTH,
+      ),
+      after: 3,
+    },
+    { text: say(line, 0, 0, { ...small, size: 21, color: PALE }), after: 0 },
+  )
   const high = parts.reduce(
     (sum, { text, after }) => sum + text.height + after,
     0,
   )
   // It is as much in the middle of its pane as it can be.
-  const scale = Math.min(1, (CARD_PANEL - 40) / high)
+  const scale = Math.min(1, (CARD_PANEL - 84) / high)
   const view = new Container({ scale })
-  let y = Math.max(22, (CARD_PANEL - high * scale) / 2 - 8)
+  let y = Math.max(68, (CARD_PANEL - high * scale) / 2 + 22)
   view.y = y
   y = 0
   for (const { text, after } of parts) {
@@ -84,36 +114,63 @@ const createWords = (name: FindName, has: readonly FindName[]) => {
   return view
 }
 
-/** One card, from where its picture is. */
+/** Something short on a plate of its own, as wide as it has to be. */
+const createTag = (words: Text, color: string, coin?: Container) => {
+  const room = coin ? 46 : 0
+  const wide = words.width + room + 40
+  const back = new Graphics().roundRect(-wide / 2, -25, wide, 50, 25)
+  back.fill("#1b1533").stroke({ color, width: 4 })
+  words.x = room / 2
+  if (coin) coin.x = -wide / 2 + 32
+  return new Container({ children: [back, ...(coin ? [coin] : []), words] })
+}
+
+/** One card, from where the middle of its sky is. */
 const createCard = (
   name: FindName,
   slot: number,
-  { finds: { has } }: Run,
+  { run, stage }: { run: Run; stage: ReturnType<typeof createFindStage> },
   price: number | null,
   isNew: boolean,
 ) => {
   const { x, y } = CARD_WINDOWS[slot]
   const picture = new Container({
+    y: EMBLEM.y,
     children: [createPart(findLooks[name].emblem).view],
   })
-  const words = createWords(name, has)
+  const words = createWords(name, run.finds.has)
   words.y += CARD_PICTURE - CARD_PANEL
-  const view = new Container({
-    x,
-    y: y - CARD_PICTURE,
-    children: [picture, words],
+  const middle = new Container({ x, y: y - CARD_PICTURE })
+  const foot = CARD_PICTURE - CARD_PANEL
+  const shape = new Graphics()
+    // Nothing flies over the words.
+    .poly([...lancet(0, foot + 6, CARD_WIDTH, CARD_HIGH - CARD_PANEL + 6)])
+    .fill("#ffffff")
+  const show = new Container({
+    children: [stage.view],
+    scale: STAGE_SCALE,
+    x: -stage.middle.x * STAGE_SCALE,
+    y: foot - 8 - stage.middle.y * STAGE_SCALE,
   })
-  const tag = price === null ? null : say(String(price), 14, 0, { size: 36 })
+  const seen = new Container({ children: [shape, show], mask: shape })
+  stage.show(name, run)
+  const { theme } = findOf(name)
+  const called = say(themes[theme].name, 0, -1, {
+    size: 27,
+    color: THEME_COLORS[theme],
+    isBare: true,
+  })
+  const kind = createTag(called, THEME_COLORS[theme])
+  kind.y = foot + 34
+  middle.addChild(seen, picture, words, kind)
+  const tag = price === null ? null : say(String(price), 0, 0, { size: 34 })
   if (tag) {
     const coin = new Graphics()
     drawCoin(coin, 0, 0, 19)
-    const plate = new Container({ y: CARD_PICTURE - CARD_PANEL - 4 })
-    const wide = tag.width + 78
-    const back = new Graphics().roundRect(-wide / 2, -27, wide, 54, 27)
-    back.fill("#1b1533").stroke({ color: "#ffc23e", width: 4 })
-    coin.x = -wide / 2 + 32
-    plate.addChild(back, coin, tag)
-    view.addChild(plate)
+    const plate = createTag(tag, "#ffc23e", coin)
+    plate.position.set(96, foot + 34)
+    kind.x = -84
+    middle.addChild(plate)
   }
   const hop = createSpring(0, { stiffness: 0.16, damping: 0.76 })
   let near = 0
@@ -122,23 +179,31 @@ const createCard = (
   return {
     name,
     slot,
-    view,
+    view: middle,
     hop: () => hop.kick(7),
-    step: () => hop.step(0),
+    /** Only on the one that is looked at does anything happen. */
+    step(isChosen: boolean) {
+      hop.step(0)
+      if (isChosen && age > 0.3) stage.step()
+    },
+    /** The stage is there for the next card as well. */
+    leave: () => show.removeChildren(),
     draw(isChosen: boolean, time: number, seconds: number, gold: number) {
       near += ((isChosen ? 1 : 0) - near) * (1 - Math.exp(-seconds * 12))
       const up = hop.now()
       age += seconds
       const grown = Math.max(0, Math.min(1, age / 0.26))
       const over = grown * (1 + 0.28 * Math.sin(grown * Math.PI))
-      const size = PICTURE_SIZE * mix(0.84, 1, near) * over
-      picture.y = -up - near * 5 * Math.sin(time * 2.2)
+      const size = EMBLEM.size * mix(0.88, 1, near) * over
+      picture.y = EMBLEM.y - up - near * 4 * Math.sin(time * 2.2)
       picture.scale.set(size * (1 - up * 0.003), size * (1 + up * 0.004))
       picture.rotation = near * 0.035 * Math.sin(time * 1.4)
       const light = Math.round(mix(150, 255, near))
       const blue = Math.round(mix(186, 255, near))
       picture.tint = (light << 16) | (light << 8) | blue
+      show.tint = picture.tint
       words.alpha = mix(0.66, 1, near)
+      stage.draw(1)
       if (tag && price !== null)
         tag.style.fill = gold < price ? ROSE : "#ffe9a8"
     },
@@ -159,9 +224,7 @@ const titleOf = (offer: Offer, has: readonly FindName[]): string => {
     if (offer.refusals > 0) return "“That one is dear, dear.”"
     return "What Auntie Drizzle has"
   }
-  return has.includes("greedyWishbone")
-    ? "One of these is yours, and one is the wishbone's"
-    : "One of these is yours"
+  return "One of these is yours"
 }
 
 /** Three cards of glass over the run, and one to be chosen. */
@@ -181,13 +244,13 @@ export const createCardsPage = (hands: Hands): Page => {
   const stand = new Container()
   const title = say("", MIDDLE, 46, { size: 52 })
   const instead = say("", INSTEAD.x, INSTEAD.y - 1, { size: 31, isBare: true })
-  const coin = new Graphics()
-  drawCoin(coin, 0, 0, 16)
-  coin.y = INSTEAD.y
+  const cake = createPart(lootGlass.cake).view
+  cake.scale.set(0.9)
+  cake.y = INSTEAD.y + 16
   const purse = createPurse(1764, 52, 46)
   const hints = createHints(MIDDLE, 1046)
   const content = new Container({
-    children: [title, stand, instead, coin, purse.view, hints.view],
+    children: [title, stand, instead, cake, purse.view, hints.view],
   })
   const glass = new Container({
     children: [surface.view, shape, edge, content],
@@ -203,6 +266,10 @@ export const createCardsPage = (hands: Hands): Page => {
   let heard = 0
   let time = 0
   const stepsIn = createSteps()
+  /** One for each window, made when there are cards for the first time. */
+  const stages: ReturnType<typeof createFindStage>[] = []
+  const stageOf = (slot: number) =>
+    (stages[slot] ??= createFindStage(hands.comfort))
 
   /** A window whose card is gone can't be pointed at. */
   const pointAt = (slot: number) => {
@@ -235,6 +302,7 @@ export const createCardsPage = (hands: Hands): Page => {
     chosen = ""
     refusals = now.refusals
     heard = now.refusals
+    for (const card of cards) card.leave()
     for (const child of stand.removeChildren()) {
       child.destroy({ children: true })
     }
@@ -242,9 +310,16 @@ export const createCardsPage = (hands: Hands): Page => {
     const slots = now.cards.length === 2 ? [0, 2] : [0, 1, 2]
     const one = now.cards.length === 1
     const price = now.isShop ? priceOf(of) : null
-    cards = now.cards.map((name, i) =>
-      createCard(name, one ? 1 : slots[i], of, price, true),
-    )
+    cards = now.cards.map((name, i) => {
+      const slot = one ? 1 : slots[i]
+      return createCard(
+        name,
+        slot,
+        { run: of, stage: stageOf(slot) },
+        price,
+        true,
+      )
+    })
     stand.addChild(...cards.map((card) => card.view))
   }
 
@@ -253,9 +328,12 @@ export const createCardsPage = (hands: Hands): Page => {
     const left = cards.filter(({ name }) => now.cards.includes(name))
     if (left.length === cards.length) return
     const price = now.isShop ? priceOf(of) : null
-    for (const { view: gone } of cards) gone.destroy({ children: true })
+    for (const card of cards) {
+      card.leave()
+      card.view.destroy({ children: true })
+    }
     cards = left.map(({ name, slot }) =>
-      createCard(name, slot, of, price, false),
+      createCard(name, slot, { run: of, stage: stageOf(slot) }, price, false),
     )
     if (cards.length > 0) stand.addChild(...cards.map((card) => card.view))
   }
@@ -314,14 +392,14 @@ export const createCardsPage = (hands: Hands): Page => {
         ? "Nothing today, thank you"
         : isFromBox(offer)
           ? "Leave the box alone"
-          : `${offer.gold} gold instead`
+          : `${Math.round(offer.health)} health instead`
       if (instead.text !== words) instead.text = words
       instead.style.fill = isBelow ? GOLD : PALE
-      coin.visible = offer.bundle !== null
-      instead.x = INSTEAD.x + (coin.visible ? 20 : 0)
-      coin.x = instead.x - instead.width / 2 - 28
+      cake.visible = offer.bundle !== null
+      instead.x = INSTEAD.x + (cake.visible ? 20 : 0)
+      cake.x = instead.x - instead.width / 2 - 28
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
-        for (const card of cards) card.step()
+        for (const card of cards) card.step(card.name === chosen)
       }
       for (const card of cards) {
         card.draw(card.name === chosen, time, seconds, run.gold)

@@ -4,14 +4,14 @@ import { WHOLE } from "@/src/sim/gear"
 import { sendFireflies } from "@/src/sim/spell"
 import type { Run } from "@/src/sim/state"
 import type { Power } from "./power"
-import { isCutting, tellPower } from "./tell"
+import { tellPower } from "./tell"
 
 export const LAMP_STEPS = 420
 /** How far its light gets. */
 export const LAMP_REACH = 270
 /** What a firefly from the lamp takes, and how long none comes after it. */
 const LAMP_PART = 0.85
-const LAMP_REST = 16
+const LAMP_REST = 28
 /** How high over its foot it burns. */
 const LAMP_HEIGHT = 96
 /** It stands so far behind the hero, or nobody would see it. */
@@ -47,8 +47,7 @@ export const lamplighter: Power = {
       return
     }
     // They stay in the light while there is nobody to fly to.
-    const isWanted = run.rooms[run.at].foes.length > 0 && powers.lampRest === 0
-    if (!isWanted || !isInLight(run) || !isCutting(run)) return
+    if (powers.lampRest > 0 || run.rooms[run.at].foes.length === 0) return
     powers.lampRest = LAMP_REST
     const from = { x: lamp.x, y: lamp.y - LAMP_HEIGHT }
     sendFireflies(run, 1, mightOf(run) * LAMP_PART, from)
