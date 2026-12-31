@@ -7,6 +7,7 @@
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
  *
+ * With `decent`, `beginner` or `expert` after it, only those families play.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -163,11 +164,13 @@ const summary = (list) => ({
 })
 
 if (isWanted("legacies")) {
-  for (const [level, count] of [
+  const levels = [
     ["beginner", 8],
     ["decent", 20],
     ["expert", 12],
-  ]) {
+  ]
+  const named = levels.filter(([level]) => process.argv.includes(level))
+  for (const [level, count] of named.length > 0 ? named : levels) {
     const jobs = Array.from({ length: count * times }, (_, i) => ({
       kind: "legacy",
       seed: 100 + i * 104729,
@@ -187,6 +190,12 @@ if (isWanted("legacies")) {
           heir,
           families: list.length,
           upgrades: round(mean(list.map((run) => run.upgrades)), 1),
+          "bought some": percent(
+            part(
+              legacies.filter((l) => l[heir - 1]),
+              (l) => l[heir - 1].upgrades > (l[heir - 2]?.upgrades ?? 0),
+            ),
+          ),
           ...summary(list),
         })),
     )
@@ -195,6 +204,11 @@ if (isWanted("legacies")) {
         .sort((a, b) => a - b)
         .map((win) => (win === Infinity ? `over ${MOST_HEIRS}` : win))
         .join(", ")}. In the middle: ${middle(wins)}.`,
+    )
+    const fights = legacies.map((heirs) => heirs.at(-1)).filter(didWin)
+    const seconds = fights.map((run) => Math.round(run.bossSteps / 60))
+    console.log(
+      `Seconds that a won fight took: ${[...seconds].sort((a, b) => a - b).join(", ")}. In the middle: ${middle(seconds)}.`,
     )
   }
 }

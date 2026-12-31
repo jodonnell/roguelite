@@ -68,6 +68,10 @@ const culpritOf = (run: Run, damage: number): string => {
     (one) => kindOf(one.kind).touch === damage && overlaps(box, boxOf(one)),
   )
   if (foe) return foe.kind
+  const still = run.shots.find(
+    (shot) => shot.damage === damage && overlaps(box, boxOf(shot)),
+  )
+  if (still) return THROWN_BY[still.look] ?? still.look
   for (const event of run.events) {
     if (event.type !== "burst") continue
     const thrower = THROWN_BY[event.shot]
