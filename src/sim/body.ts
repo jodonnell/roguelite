@@ -202,19 +202,24 @@ const slipPastCorner = (body: Body, grid: Grid): boolean => {
     if (hasSolid(grid, box, groundUnder(grid, box, body.y))) continue
     const edge = shift > 0 ? firstCell(box.left) : lastCell(box.right) + 1
     // Just as far as it has to, so that it doesn't jump aside.
-    body.x = edge * CELL + (shift > 0 ? body.width : -body.width) / 2
+    const x = edge * CELL + (shift > 0 ? body.width : -body.width) / 2
+    // A slanting ceiling has no corner there, but more stone.
+    if (roofIntoBox(grid, boxOf({ ...body, x })) !== null) continue
+    body.x = x
     return true
   }
   return false
 }
 
 const rise = (body: Body, grid: Grid) => {
+  const from = body.y
   body.y += body.vy
   const box = boxOf(body)
   const ground = groundUnder(grid, box, body.y)
   if (duck(body, grid)) return
   if (!hasSolid(grid, box, ground) || slipPastCorner(body, grid)) return
-  body.y = (firstCell(box.top) + 1) * CELL + body.height
+  const isAtRoof = roofIntoBox(grid, box) !== null
+  body.y = isAtRoof ? from : (firstCell(box.top) + 1) * CELL + body.height
   body.vy = 0
 }
 
