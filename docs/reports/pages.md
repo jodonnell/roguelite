@@ -86,15 +86,27 @@ Pictures: `docs/shots/pages/room-names.jpg` and `docs/shots/pages/family.jpg`.
 - **`AGENTS.md`:** the line on adding an upgrade.
 - **Tests:** those that began on the page of heirs now go past the title first.
 
+## A second look at all pages
+
+- **From a death into the next fight** took six to nine presses and long waits. Now a press goes on from a fall once 50 steps of
+  it were seen, the summary takes presses sooner, and the spell key leads straight in from the hen, the wardrobe or the gate.
+  The hen tells of that key when there is something on the way. Played in a browser by a script that presses at once, past
+  a new page in the chronicle, it took 171 steps: about 3 seconds at full speed. Nobody has timed a person at it yet.
+  A key that is still held on the way in does nothing there until it is pressed again.
+- **The summary** says large what the family can light next, with a bar for how near that is. It says so if little was left of the
+  lord, or if nobody had come as far. A win has a line of its own, where there was a hole.
+  The window of the family has three rows instead of four, to make room for that.
+- **The title** has its menu on dark glass, larger, with the chosen line in gold. It lay on the bright path before.
+- **Pause:** all keys are told in one size. **Chronicle:** its keys are in the middle, below the window.
+- **All that can fell an heir** by now has its words and its picture: foes, champions, furniture, traps, candles and spikes.
+- **Names of rooms** were looked at in a fight (small), in a room that was won (large) and while somebody talks (none).
+- Upgrades, wardrobe, keep, cards, options, keys, gate, endings and the castle of the day were looked at, and only the hen's got
+  the new hint. The page of heirs was left to `claude/play-9`.
+
+Still weak: the wardrobe and the gate don't tell of the key that leads straight in. The great name of a room lies behind its
+ledges, and can be hard to read there. The second line of a pair on the summary gets smaller when both are long.
+
 ## For whoever merges
 
-- `claude/quirks` and this one both change `src/draw/pages/summary.ts`. Keep this side, but with its `oddnessOf(heir).name`
-  in place of the quirk's name, and its import.
 - What hurts the hero is told to `hurtHero` as a knack needs it, and `fellerBy` in `src/sim/feller.ts` makes of that who
   felled it. Furniture says `{ piece: piece.kind }`.
-- `claude/bellguard` and this one both change the start of `draw` in `view.ts`. Keep its `paintAhead(…, "run" or "page")`, and
-  the `seconds` and `isEnding` lines from here.
-- `claude/backgrounds` has taken over the commit from here that made `air.ts`, and has built on it. Where the glass conflicts,
-  keep its side. `view.ts` and `main.ts` need both. I haven't tried that merge.
-- `claude/foes` and `claude/bellguard` don't fit each other yet, without this branch having a part in it: a foe uses `easeIn`
-  from `pose.ts`, which `claude/bellguard` removed.
