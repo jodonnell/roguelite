@@ -1,51 +1,62 @@
 import { describe, expect, it } from "vitest"
 import { createGame, type Game, type Screen } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
-import { hurtFoe } from "@/src/sim/hurt"
-import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
-import { pieces } from "@/src/sound/music"
-import { BARS, BEATS, noteAt, type Piece } from "@/src/sound/music/piece"
+import { type Piece, pieces } from "@/src/sound/music"
 import { scoreOf } from "@/src/sound/music/score"
+import type { Line } from "@/src/sound/music/written"
+import { pitchOf } from "@/src/sound/scale"
+import type { GroupName } from "@/src/sound/strings/orchestra"
+import { createFoe } from "@/src/sim/stepFoes"
 import { createOldFamily } from "@/test/sim/family"
 import { enterBoss } from "@/test/sim/play"
 
-const countHeard = (piece: Piece, feeling: number) =>
-  piece.parts.filter(({ heard }) => heard(feeling) > 0).length
-
-describe.each(["castle", "loft"] as const)("the castle's %s", (name) => {
-  it("is sparse in charcoal, and gains instruments as color returns", () => {
-    const piece = pieces[name]
-    const counts = [0, 1 / 3, 2 / 3, 1].map((color) => countHeard(piece, color))
-    expect(counts[0]).toBeLessThanOrEqual(piece.parts.length / 3)
-    for (let i = 1; i < counts.length; i += 1) {
-      expect(counts[i]).toBeGreaterThan(counts[i - 1])
-    }
-    expect(counts.at(-1)).toBe(piece.parts.length)
-  })
-})
-
-describe("the boss's music", () => {
-  it("gains instruments with each crack in the bell", () => {
-    const [first, second, third] = [0, 0.5, 0.9].map((gone) =>
-      countHeard(pieces.boss, gone),
-    )
-    expect(second).toBeGreaterThan(first)
-    expect(third).toBeGreaterThan(second)
-  })
-})
-
 describe.each(Object.entries<Piece>(pieces))("the piece %s", (_, piece) => {
-  it("has notes that can be played, for every beat of its bars", () => {
-    for (const { tune, over, chords } of piece.phrases) {
-      expect(chords).toHaveLength(BARS)
-      for (const lines of [tune, over ?? tune]) {
-        for (const line of lines) expect(line.split(" ")).toHaveLength(BEATS)
-        for (let place = 0; place < BARS * BEATS; place += 1) {
-          const moment = { bar: Math.floor(place / BEATS), beat: place % BEATS }
-          const note = noteAt(lines, moment)
-          if (note) expect(note.pitch).toBeGreaterThan(20)
+  const { music, ways } = piece
+  it("has only notes that there are, within what its players can reach", () => {
+    // The lowest string of each, and nothing so high that it would be shrill.
+    const LOWEST: Readonly<Record<GroupName, string>> = {
+      violins: "G3",
+      violin: "G3",
+      violas: "C3",
+      viola: "C3",
+      celli: "C2",
+      cello: "C2",
+    }
+    for (const [name, { group, notes }] of Object.entries<Line>(music.lines)) {
+      const swap = piece.swaps?.[name]
+      for (const [, note] of notes) {
+        for (const [who, times] of [
+          [group, 1],
+          [swap?.group ?? group, swap?.times ?? 1],
+        ] as const) {
+          const pitch = pitchOf(note) * times
+          expect(pitch).toBeGreaterThan(pitchOf(LOWEST[who]) * 0.99)
+          expect(pitch).toBeLessThan(pitchOf("F6"))
         }
+      }
+    }
+  })
+
+  it("has its lines in the order of time, and nobody plays two notes at once", () => {
+    for (const { notes } of Object.values<Line>(music.lines)) {
+      for (const [i, [beat]] of notes.slice(1).entries()) {
+        const [before, , beats] = notes[i]
+        expect(beat).toBeGreaterThan(before)
+        expect(beat).toBeGreaterThan(before + beats - 1)
+      }
+    }
+  })
+
+  it("goes only over beats that it has", () => {
+    const lines = Object.values<Line>(music.lines)
+    const ends = lines.flatMap(({ notes }) => notes.map(([beat]) => beat))
+    for (const { legs, again } of ways) {
+      expect(legs[again]).toBeDefined()
+      for (const leg of legs) {
+        if ("rest" in leg) continue
+        expect(leg.to).toBeGreaterThan(leg.from)
+        expect(leg.from).toBeLessThan(Math.max(...ends))
       }
     }
   })
@@ -66,83 +77,86 @@ describe("what is played", () => {
     return game.screen.run
   }
 
-  it("is one piece for the pages, and another for the title", () => {
+  /** The rooms that are not the boss's, from the nearest to the farthest. */
+  const byDistance = ({ castle }: Run) =>
+    castle.rooms
+      .map((_, room) => room)
+      .filter((room) => room !== castle.boss && room !== castle.lodger)
+      .toSorted((a, b) => castle.rooms[a].away - castle.rooms[b].away)
+  const enter = (run: Run, room: number) => {
+    run.at = room
+    run.rooms[room].isVisited = true
+  }
+
+  it("is the same on the title and on the pages", () => {
     const game = newGame()
     const { heir } = toRun(game)
     const title = { name: "title", choices: [] } as const
-    expect(scoreOf(title)?.piece).toBe("daybreak")
     const page: Screen = { name: "upgrades", heir, chosen: "go", refusals: 0 }
-    expect(scoreOf(page)?.piece).toBe("pages")
+    expect(scoreOf(title)).toEqual(scoreOf(page))
   })
 
   it("goes by the color of the room", () => {
     const game = newGame()
     const run = toRun(game)
     run.rooms[run.at].color = 0.25
-    expect(scoreOf(game.screen)?.feeling).toBe(0.25)
+    expect(scoreOf(game.screen)?.color).toBe(0.25)
   })
 
-  it("stays the same all through a castle, but not in every castle", () => {
-    const heard = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => {
-      const game = newGame(seed)
-      const run = toRun(game)
-      const halls = run.castle.rooms.flatMap(({ template }, room) =>
-        rooms[template].kind === "hall" ? room : [],
-      )
-      const names = halls.map((room) => {
-        run.at = room
-        return scoreOf(game.screen)?.piece
-      })
-      expect(new Set(names).size).toBe(1)
-      return names[0]
-    })
-    expect(new Set(heard)).toEqual(new Set(["castle", "loft"]))
-  })
-
-  it("is calm where there is treasure", () => {
+  it("is another piece deep in the castle, and stays that on the way back", () => {
     const game = newGame()
     const run = toRun(game)
-    run.at = run.castle.rooms.findIndex(
-      ({ template }) => rooms[template].kind === "treasure",
-    )
-    expect(scoreOf(game.screen)?.piece).toBe("treasure")
+    const rooms = byDistance(run)
+    expect(scoreOf(game.screen)?.piece).toBe("castle")
+    enter(run, rooms.at(-1)!)
+    expect(scoreOf(game.screen)?.piece).toBe("deeper")
+    enter(run, rooms[0])
+    expect(scoreOf(game.screen)?.piece).toBe("deeper")
   })
 
-  it("rises as the boss weakens, then makes way for the light", () => {
+  it("has more weight the more foes there are, and none once they fell", () => {
+    const game = newGame()
+    const run = toRun(game)
+    const room = run.rooms[run.at]
+    const { x, y } = run.hero
+    const weightWith = (count: number) => {
+      room.foes = Array.from({ length: count }, (_, id) =>
+        createFoe("biter", id, x, y),
+      )
+      return scoreOf(game.screen)?.weight ?? 0
+    }
+    const [none, one, three] = [0, 1, 3].map(weightWith)
+    expect(none).toBe(0)
+    expect(one).toBeGreaterThan(none)
+    expect(three).toBeGreaterThan(one)
+  })
+
+  it.each(["bellChamber", "dryingLoft"] as const)(
+    "goes on with each crack of the boss of the %s, and then goes home",
+    (room) => {
+      const game = newGame()
+      const run = toRun(game)
+      enterBoss(run, room)
+      const [lord] = run.rooms[run.at].foes
+      const parts = [0, 1, 2].map((cracks) => {
+        lord.cracks = cracks
+        return scoreOf(game.screen)?.part
+      })
+      expect(scoreOf(game.screen)?.piece).toBe("boss")
+      expect(parts).toEqual([0, 1, 2])
+      run.ending = "won"
+      expect(scoreOf(game.screen)?.piece).toBe("home")
+    },
+  )
+
+  it("keeps the last part for the last lord, if another lodges on the way", () => {
     const game = newGame()
     const run = toRun(game)
     enterBoss(run, "bellChamber")
-    expect(scoreOf(game.screen)).toEqual({ piece: "boss", feeling: 0 })
-    const [lord] = run.rooms[run.at].foes
-    // As if it had landed
-    lord.safeSteps = 0
-    lord.mood = "rest"
-    hurtFoe(run, lord, lord.health / 5, 1)
-    expect(scoreOf(game.screen)?.feeling).toBeGreaterThan(0)
-    hurtFoe(run, lord, lord.health, 1)
-    expect(scoreOf(game.screen)).toBeNull()
-  })
-
-  it.each([
-    ["its bell cracks", "bellChamber"],
-    ["a seam of hers bursts", "dryingLoft"],
-  ] as const)("turns to the boss's next part when %s", (_, room) => {
-    const game = newGame()
-    const run = toRun(game)
-    enterBoss(run, room)
-    const [lord] = run.rooms[run.at].foes
-    const playing = () => {
-      const { feeling } = scoreOf(game.screen) ?? { feeling: 0 }
-      return countHeard(pieces.boss, feeling)
-    }
-    const first = playing()
-    lord.health = lord.health / 10
-    expect(playing()).toBe(first)
-    lord.cracks = 1
-    const second = playing()
-    expect(second).toBeGreaterThan(first)
-    lord.cracks = 2
-    expect(playing()).toBeGreaterThan(second)
+    run.rooms[run.at].foes[0].cracks = 2
+    const last = scoreOf(game.screen)!.part
+    run.castle = { ...run.castle, lodger: run.at }
+    expect(scoreOf(game.screen)!.part).toBeLessThan(last)
   })
 
   it("falls silent with the hero", () => {
