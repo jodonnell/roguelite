@@ -98,8 +98,8 @@ export const loft: Piece = {
           lute(synth, top, pace * 1.3, 0.05)
           return
         }
-        lute(synth, fifth, pace * 2.5, beat === 0 ? 0.1 : 0.07)
-        lute(synth, third, pace * 2.5, 0.07)
+        lute(synth, fifth, pace * 2.5, beat === 0 ? 0.13 : 0.1)
+        lute(synth, third, pace * 2.5, 0.1)
       },
     },
     {
@@ -140,7 +140,7 @@ export const loft: Piece = {
       heard: between(0.7, 1),
       play(synth, moment) {
         const note = noteAt(moment.phrase.tune, moment)
-        if (note) fiddle(synth, note.pitch, note.beats * moment.pace, 0.1)
+        if (note) fiddle(synth, note.pitch, note.beats * moment.pace, 0.12)
       },
     },
   ],

@@ -13,7 +13,7 @@ export const clapper: WeaponVoice = {
     bar(synth, { pitch: vary(220, 0.04), length: 0.2, loud: 0.3 })
   },
   taken(synth) {
-    bar(synth, { pitch: 147, length: 0.3, loud: 0.3 })
-    bell(synth, { pitch: 147, after: 0.12, length: 1.5, loud: 0.26 })
+    bar(synth, { pitch: 147, length: 0.3, loud: 0.38 })
+    bell(synth, { pitch: 147, after: 0.12, length: 1.5, loud: 0.38 })
   },
 }

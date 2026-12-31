@@ -4,8 +4,8 @@ import type { FoeVoice } from "./voice"
 /** The creak of a rope that something heavy hangs from. */
 const creak = (synth: Synth, after: number, from: number, to: number) => {
   const shape = { after, attack: 0.05, length: 0.08 }
-  noise(synth, { from, to, loud: 0.42, q: 15, ...shape })
-  const strain = { from: from / 4, to: to / 4, cutoff: 1200, loud: 0.07 }
+  noise(synth, { from, to, loud: 0.6, q: 15, ...shape })
+  const strain = { from: from / 4, to: to / 4, cutoff: 1200, loud: 0.11 }
   tone(synth, { type: "sawtooth", ...strain, ...shape })
 }
 
@@ -56,7 +56,7 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     ;[0, 0.23, 0.46].forEach((after, i) => {
       creak(synth, after, 380 + i * 170, 640 + i * 230)
       const pitch = 294 + i * 55
-      bar(synth, { pitch, after: after + 0.13, length: 0.1, loud: 0.2 })
+      bar(synth, { pitch, after: after + 0.13, length: 0.1, loud: 0.3 })
     })
   },
   /** The rope is near to tearing: one thin, trembling creak, going down. */
