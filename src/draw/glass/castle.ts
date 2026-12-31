@@ -46,7 +46,7 @@ const isBossRoom = (run: Run, room: number) => {
   return run.rooms[room].foes.some(({ kind }) => isBoss(foes[kind]))
 }
 
-const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
+const PAINTED: readonly string[] = ["solid", "platform"]
 const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */

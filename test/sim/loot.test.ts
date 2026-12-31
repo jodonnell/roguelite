@@ -88,6 +88,7 @@ describe("loot", () => {
       value: 20,
       age: 0,
       isTaken: false,
+      over: null,
     })
     playUntil(run, ({ hero }) => hero.health > 10)
   })

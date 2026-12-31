@@ -65,6 +65,11 @@ export const createRoom = (
     pieces: findPieces(plan, furniture),
     loot: [],
     siege: null,
+    spikes: grid.flatMap((cells, row) =>
+      cells.flatMap((cell, column) =>
+        cell === "spikes" ? [{ column, row }] : [],
+      ),
+    ),
     stands: [],
   }
 }

@@ -23,6 +23,7 @@ import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate } from "./rooms/template"
 import { sendMore, stepSiege } from "./siege"
+import { foldSpikes } from "./spikes"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -143,6 +144,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepFoes(run)
   stepShots(run)
   rewardRoom(run)
+  foldSpikes(run)
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)

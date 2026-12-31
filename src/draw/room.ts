@@ -147,9 +147,6 @@ const drawGround = (g: Graphics, grid: Grid) => {
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
         g.rect(x, y + 2, CELL + 0.5, 14).fill("#c99a35")
-      } else if (cell === "spikes") {
-        g.poly([x, y + CELL, x + CELL / 2, y + 18, x + CELL, y + CELL])
-        g.fill("#c92c55")
       }
     }),
   )

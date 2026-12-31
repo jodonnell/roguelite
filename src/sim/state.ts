@@ -46,6 +46,8 @@ export type Room = {
   loot: Loot[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
+  /** The cells that have spikes, until those fold away. */
+  spikes: readonly Readonly<{ column: number; row: number }>[]
   stands: Stand[]
 }
 

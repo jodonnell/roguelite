@@ -59,7 +59,6 @@ const GOLD = ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"]
 const STONE = ["#282355", "#312662", "#232c59", "#392a5e"]
 const RIM = ["#7a6cc0", "#6a72c4", "#8a6cb8"]
 const SEA = ["#1f9a94", "#2fb5a0", "#1a7f92"]
-const ROSE = ["#e8405f", "#f0607a", "#c92c55"]
 
 /** From one column up to, not including, another. */
 type Stretch = Readonly<{ from: number; to: number; row: number }>
@@ -392,10 +391,7 @@ const cutLips = (sheet: Sheet, cells: Cells) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
-      row > 0 &&
-      at(column, row) === "solid" &&
-      !isStone(column, row - 1) &&
-      at(column, row - 1) !== "spikes",
+      row > 0 && at(column, row) === "solid" && !isStone(column, row - 1),
   )
   for (const { from, to, row } of tops) {
     const left =
@@ -478,43 +474,6 @@ const cutPlatforms = (sheet: Sheet, cells: Cells, isPlain: IsPlain) => {
       ...LIP,
       cut: strips(0, 60),
     })
-  }
-}
-
-const cutSpikes = (sheet: Sheet, cells: Cells) => {
-  for (const { from, to, row } of cells.stretches(
-    (column, on) => cells.at(column, on) === "spikes",
-  )) {
-    const bottom = (row + 1) * CELL
-    sheet.cut(box(from * CELL, bottom - 12, (to - from) * CELL, 12), {
-      colors: ["#5a1c44"],
-      light: 0.5,
-      unlit: 0.8,
-      lead: 4,
-    })
-    for (let i = 0; i < (to - from) * 3; i += 1) {
-      const x = from * CELL + 10 + i * 20
-      const tip = bottom - 38 - scatter(i, row + from) * 10
-      const lean = x + (scatter(i, 7) - 0.5) * 8
-      sheet.cut([x - 10, bottom, lean, tip, x + 10, bottom], {
-        colors: ROSE,
-        light: 1.05,
-        unlit: 0.9,
-        cut: (px) => (px < x ? 0 : 1),
-        inner: 2.2,
-        lead: 4,
-      })
-      // Red is as dark as the wall for some eyes, and a pale tip isn't for any.
-      const down = tip + 17
-      const half = (10 * (down - tip)) / (bottom - tip)
-      const middle = lean + ((x - lean) * (down - tip)) / (bottom - tip)
-      sheet.cut([middle - half, down, lean, tip, middle + half, down], {
-        colors: ["#fff0d4"],
-        light: 1.5,
-        unlit: 1,
-        lead: 3,
-      })
-    }
   }
 }
 
@@ -705,7 +664,6 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
             Math.abs(x - place.x) < halfWindow ||
             chains.some((chain) => Math.abs(x - chain.x) < 50),
         )
-  cutSpikes(sheet, cells)
   cutStone(sheet, cells, screen, hasStairs, character)
   for (const { x, y, reach } of (character.hasRoses ?? true)
     ? findRoses(cells)

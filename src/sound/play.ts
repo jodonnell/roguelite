@@ -11,6 +11,7 @@ import {
   playGatesOpened,
   playGatesShut,
   playSentBack,
+  playSpikesFold,
   playSplash,
   playWaveComes,
 } from "./champions"
@@ -338,6 +339,7 @@ const SOUNDS: {
   gatesShut: playGatesShut,
   gatesOpened: playGatesOpened,
   waveComes: playWaveComes,
+  spikesFold: playSpikesFold,
   arrived: playArrived,
   sentBack: playSentBack,
   burst: (synth, { shot }) => SHOTS[shot]?.(synth),
