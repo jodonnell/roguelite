@@ -5,12 +5,12 @@ export const bellguard: HeroKind = {
   name: "Bellguard",
   blurb:
     "Stands in the way. What his bell catches is light, for one great blow.",
-  knack: "Duck just before a blow. Then attack: toll",
-  attack: "Three blows. The third spends the light",
+  knack: "Duck into the bell, just before a blow",
+  attack: "Three blows. In the bell: toll it",
   dash: "Charge, and push foes into walls",
   stats: {
     ...PLAIN_STATS,
-    health: 135,
+    health: 125,
     damage: 10,
     reach: 165,
     windup: 5,

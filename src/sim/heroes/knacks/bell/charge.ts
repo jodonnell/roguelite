@@ -25,7 +25,7 @@ const BELL_AHEAD = 36
 /** What it does as a part of a blow: to push, to crush on a wall, and to break. */
 export const RAM_PART = 0.25
 export const CRUSH_PART = 1.5
-export const BREAK_PART = 1.8
+export const BREAK_PART = 1.3
 const RAM_PUSH = 0.5
 const PUSHED_STEPS = 24
 const CRUSHED_STEPS = 70

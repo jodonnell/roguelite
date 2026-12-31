@@ -66,7 +66,7 @@ export const RING_WITHIN = 11
 const LEAST_STEPS = 15
 const MOST_STEPS = 45
 /** Until he can duck again. The bell is no place to live in. A ring frees him at once. */
-const REST_STEPS = 45
+const REST_STEPS = 30
 /** For so long he stumbles about, and nothing hurts him at first. */
 export const OVER_STEPS = 48
 const OVER_SAFE_STEPS = 34
@@ -83,15 +83,15 @@ const STUN_STEPS = 64
 /** What is turned back flies at least this fast. */
 const TURNED_SPEED = 17
 /** And hits so much harder than it would have hit him. */
-const TURNED_DAMAGE = 1.4
+const TURNED_DAMAGE = 1.1
 
 /** How much harder a blow is by how much light goes into it. */
-export const MIGHT = [1, 1.4, 1.8, 2.3]
+export const MIGHT = [1, 1.3, 1.6, 2]
 /** After a ring he answers: his next blow is the third, if it comes so soon. */
 const ANSWER_STEPS = 45
 /** How far a toll gets, and what it does as a part of a blow, by the light in it. */
 export const TOLL_REACH = [0, 230, 320, 430]
-export const TOLL_DAMAGE = [0, 0.9, 1.7, 2.6]
+export const TOLL_DAMAGE = [0, 0.7, 1.4, 2.2]
 const TOLL_PUSH = 1.5
 const TOLL_FREEZE = 9
 const TOLL_SAFE_STEPS = 16

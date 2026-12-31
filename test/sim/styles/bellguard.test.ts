@@ -140,7 +140,9 @@ describe("the three blows of the bellguard", () => {
     })
     expect(whatOf(play(run, { spell: true }, 1))).toContain("ring")
     playUntil(run, () => run.freeze === 0 && run.shots.length === 0)
-    expect(blow(run).taken).toBeGreaterThan(2 * run.stats.damage)
+    const plain = inHall()
+    const [, , third] = [blow(plain), blow(plain), blow(plain)]
+    expect(blow(run).taken).toBeGreaterThan(third.taken)
   })
 })
 
