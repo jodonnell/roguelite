@@ -3,7 +3,9 @@ import {
   type AnglerKnack,
   BITE_STEPS,
   CARRY_STEPS,
+  KICK_STEPS,
   MOST_ON_BOAT,
+  nextUp,
 } from "@/src/sim/heroes/knacks/angler"
 import { bodyOf, type Load, type Toss } from "@/src/sim/heroes/knacks/boat/load"
 import type { Body } from "@/src/sim/body"
@@ -85,6 +87,10 @@ const drawPool = (
     .stroke({ color: INK, width: 3.5 })
 }
 
+/** From this part of the wait on, what bites is seen to come up. */
+const PEEKS_FROM = 0.3
+const PEEK_HIGH = 30
+
 /** How deep it lies, and how much of the size that it has on the head. */
 const AFLOAT = { y: -9, scale: 0.7 }
 /** By then it has gone under. */
@@ -152,9 +158,11 @@ const createGauge = () => {
       // A foe has two eyes, and only so much patience.
       const left = 1 - load.steps / CARRY_STEPS
       const from = -Math.PI / 2
+      const isKicking = load.steps > CARRY_STEPS - KICK_STEPS
+      const jolt = isKicking ? Math.sin(load.steps * 0.9) * 3 : 0
       drawing
-        .circle(place - 4.5, -10, 3)
-        .circle(place + 4.5, -10, 3)
+        .circle(place - 4.5 + jolt, -10, isKicking ? 4 : 3)
+        .circle(place + 4.5 + jolt, -10, isKicking ? 4 : 3)
         .fill(GOLD)
         .moveTo(place, -9 - SLOT_SIZE)
         .arc(place, -9, SLOT_SIZE, from, from + left * Math.PI * 1.999)
@@ -171,13 +179,18 @@ const createGauge = () => {
         slot.spring.step(1)
       }
     },
-    draw({ boat, bite }: AnglerKnack) {
+    draw(state: AnglerKnack) {
+      const { boat, bite } = state
+      const next = nextUp(state)
       dial.clear()
       for (const [i, { place, signs, spring }] of slots.entries()) {
         const load = boat[i]
         drawSlot(load, place)(dial)
         for (const { look, sign } of signs) {
-          sign.visible = load?.look === look
+          // What comes out of the moat next is dimly seen where it will be.
+          const isNext = i === boat.length && look === next
+          sign.visible = load?.look === look || isNext
+          sign.alpha = isNext ? 0.4 : 1
           sign.scale.set(0.32 * Math.max(0.4, spring.now()))
         }
       }
@@ -241,6 +254,20 @@ const feel = (run: Run, sparks: Sparks) => {
         sparks.crack(chest, { reach: 90, colors: [FOAM, GOLD] })
         sparks.burst(chest, { count: 14, colors: SPLASH, vy: -5, speed: 10 })
         break
+      case "kick":
+        sparks.burst(
+          { x, y: y - 10 },
+          {
+            count: 3 + Math.round(event.force * 5),
+            colors: [GOLD, FOAM],
+            vy: -4,
+            speed: 8,
+          },
+        )
+        break
+      case "turn":
+        sparks.ring({ x, y: y - 20 }, 80, [FOAM, AQUA])
+        break
       case "slip":
         sparks.burst(
           { x, y: y - 120 },
@@ -262,6 +289,17 @@ export const angler: KnackLook = {
     const afloat = createPart(boat).view
     afloat.visible = false
     let time = 0
+    /** What is about to bite looks out of the water. */
+    const rim = new Graphics()
+    const peeks = Object.entries(MOAT_GLASS).map(([look, glass]) => ({
+      look,
+      view: createPart(glass).view,
+    }))
+    const peeking = new Container({
+      children: [rim, ...peeks.map(({ view }) => view)],
+      visible: false,
+    })
+    peeking.mask = rim
     const things = new Container()
     const flying = new Container()
     /** Each thing has a picture for as long as it is there. */
@@ -269,8 +307,8 @@ export const angler: KnackLook = {
     /** Whatever flies leaves light behind. */
     const trails = new Map<Toss, Trail>()
     const gauge = createGauge()
-    const shaken = new Container({ children: [gauge.view] })
-    let shaking = 0
+    const turned = new Container({ children: [gauge.view] })
+    let turning = 0
     let lastStep = -1
     let isStill = false
 
@@ -304,6 +342,32 @@ export const angler: KnackLook = {
         if (mine.gone < TRAIL_STEPS) continue
         mine.streaks.view.destroy({ children: true })
         trails.delete(toss)
+      }
+    }
+
+    const peek = (
+      run: Run,
+      state: AnglerKnack,
+      at: Readonly<{ x: number; y: number }>,
+    ) => {
+      const near = 1 - state.bite / BITE_STEPS
+      peeking.visible = state.phase === "fish" && near > PEEKS_FROM
+      if (!peeking.visible) return
+      const { facing } = run.hero
+      const x = at.x + facing * CELL
+      const up = (near - PEEKS_FROM) / (1 - PEEKS_FROM)
+      rim
+        .clear()
+        .rect(x - 60, at.y - 120, 120, 120)
+        .fill("#ffffff")
+      const next = nextUp(state)
+      for (const { look, view } of peeks) {
+        view.visible = look === next
+        view.position.set(x, at.y + PEEK_HIGH * (0.8 - up * 1.1))
+        view.scale.set(facing * 0.85, 0.85)
+        // It comes nose first, and has a look round.
+        view.rotation =
+          (look === "pike" ? -facing * 1.1 : 0) + Math.sin(time * 0.3) * 0.1
       }
     }
 
@@ -347,21 +411,21 @@ export const angler: KnackLook = {
     return {
       hides,
       behind: flying,
-      before: new Container({ children: [afloat, pool, things] }),
-      gauge: shaken,
+      before: new Container({ children: [afloat, pool, peeking, things] }),
+      gauge: turned,
       step(run) {
         const state = run.hero.knack
         if (state?.of !== "angler") return
         feel(run, sparks)
         for (const event of run.events) {
           if (event.type === "room") clear()
-          if (event.type === "knack" && event.what === "full") shaking = 12
+          if (event.type === "knack" && event.what === "turn") turning = 12
         }
         if (run.step !== lastStep) follow(run, state)
         isStill = run.step === lastStep || run.freeze > 0
         lastStep = run.step
         time += 1
-        shaking = Math.max(0, shaking - 1)
+        turning = Math.max(0, turning - 1)
         gauge.step(state)
       },
       draw(run, alpha) {
@@ -371,6 +435,7 @@ export const angler: KnackLook = {
         pool.clear()
         const at = placeOf(run.hero, part)
         if (state.phase === "fish") drawPool(pool, run, state, at)
+        peek(run, state, at)
         const isUnder = hides(run)
         afloat.visible = isUnder
         if (isUnder) {
@@ -383,7 +448,7 @@ export const angler: KnackLook = {
         drawThings(run, state, part)
         for (const { streaks } of trails.values()) streaks.draw(part)
         gauge.draw(state)
-        shaken.x = Math.sin(shaking * 1.7) * shaking * 0.4
+        turned.y = -Math.sin((turning / 12) * Math.PI) * 7
       },
     }
   },

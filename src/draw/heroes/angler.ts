@@ -1,4 +1,9 @@
-import { BITE_STEPS } from "@/src/sim/heroes/knacks/angler"
+import {
+  type AnglerKnack,
+  BITE_STEPS,
+  CARRY_STEPS,
+  KICK_STEPS,
+} from "@/src/sim/heroes/knacks/angler"
 import {
   along,
   alongLines,
@@ -128,15 +133,23 @@ const surfacing: Change = {
 }
 const SURFACED_STEPS = 9
 /** What somebody looks like who has a foe on the boat, and it kicks. */
-const loaded = (time: number): Change => ({
+const loaded = (time: number, unrest = 0): Change => ({
   ...stowed,
-  tall: 0.94,
+  tall: 0.94 - unrest * 0.05,
   bodyY: 5,
-  helmY: 7 + Math.sin(time * 0.55) * 1.5,
-  helmTurn: Math.sin(time * 0.38) * 0.07,
+  helmY: 7 + Math.sin(time * 0.55) * 1.5 + unrest * 4,
+  helmTurn: Math.sin(time * 0.38) * 0.07 + Math.sin(time * 0.9) * unrest * 0.24,
   nearHandX: 40,
   nearHandY: -128 + Math.sin(time * 0.55) * 2,
 })
+/** How near one of them is to hopping off, from 0 to 1. */
+const unrestOn = ({ boat }: AnglerKnack) =>
+  Math.max(
+    0,
+    ...boat
+      .filter(({ look }) => look === "foe")
+      .map(({ steps }) => 1 - (CARRY_STEPS - steps) / KICK_STEPS),
+  )
 const thrown: Change = {
   ...stowed,
   lean: 0.34,
@@ -338,9 +351,10 @@ const moves: Partial<Moves> = {
     }
     if (sinceThrow < THROWN_STEPS) return aim("throw", 4, overshoot, thrown)
     if (boat.length === 0) return null
+    const unrest = unrestOn(knack)
     return isRunning
-      ? aim("lug", 7, swingOver, running(stride), loaded(time))
-      : aim("load", 7, swingOver, loaded(time))
+      ? aim("lug", 7, swingOver, running(stride), loaded(time, unrest))
+      : aim("load", 7, swingOver, loaded(time, unrest))
   },
 }
 

@@ -80,6 +80,10 @@ const SCOOP_PART = 0.5
 
 /** For so long a foe stays on the boat. */
 export const CARRY_STEPS = 230
+/** For so long before that it kicks, harder and harder, which is seen and heard. */
+export const KICK_STEPS = 75
+const KICKS_APART = 25
+const KICKS_ASIDE = 20
 /** How high the boat is over the feet. */
 const BOAT_HEIGHT = 121
 /** The same while no more than the boat is seen of the angler. */
@@ -223,11 +227,22 @@ const turn = (hero: Hero) => {
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
 }
 
+/** What is on top goes to the bottom, so that one chooses what is thrown next. */
+const turnLoad = (state: AnglerKnack, run: Run) => {
+  const top = state.boat.pop()
+  if (!top) return
+  state.boat.unshift(top)
+  tell(run, "turn", 0.1, bodyOf(run, top) ?? run.hero)
+}
+
+/** What comes up out of the moat next. */
+export const nextUp = ({ fished }: AnglerKnack) => MOAT[fished % MOAT.length]
+
 const useBoat = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   if (state.boat.length >= MOST_ON_BOAT) {
     hero.spellWait = 0
-    tell(run, "full", 0, hero)
+    turnLoad(state, run)
     return
   }
   turn(hero)
@@ -303,8 +318,7 @@ const dive = (state: AnglerKnack, run: Run) => {
 /** The next thing out of the moat comes up here, and lands on the boat. */
 const bringUp = (state: AnglerKnack, run: Run, x: number) => {
   const { y } = run.hero
-  const look = MOAT[state.fished % MOAT.length]
-  state.boat.push(fishUp(look, x, y))
+  state.boat.push(fishUp(nextUp(state), x, y))
   state.fished += 1
   tell(run, "bite", 0.1, { x, y })
 }
@@ -389,6 +403,14 @@ const jumpOff = (run: Run, id: number) => {
   dazeIfLight(foe, SLIPPED_STEPS)
 }
 
+/** How far aside a foe kicks that has had nearly enough of it. */
+const kick = (run: Run, { look, steps }: Load, body: Body) => {
+  const since = steps - (CARRY_STEPS - KICK_STEPS)
+  if (look !== "foe" || since < 0) return 0
+  if (since % KICKS_APART === 0) tell(run, "kick", since / KICK_STEPS, body)
+  return Math.sin(since * 0.9) * KICKS_ASIDE * (0.3 + since / KICK_STEPS)
+}
+
 /** Holds all of the load in its place, where it sways, and loses what won't stay. */
 const carry = (state: AnglerKnack, run: Run) => {
   const { hero } = run
@@ -399,7 +421,8 @@ const carry = (state: AnglerKnack, run: Run) => {
     if (!body) return false
     load.steps += 1
     place += 1
-    const x = hero.x + hero.vx * (1 - SWAY * place) - body.x
+    const aside = kick(run, load, body)
+    const x = hero.x + aside + hero.vx * (1 - SWAY * place) - body.x
     const y = hero.y + hero.vy - high - body.y
     high += body.height * SQUEEZED
     const far = Math.hypot(x, y)
