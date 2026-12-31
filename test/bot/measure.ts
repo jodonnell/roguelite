@@ -126,7 +126,7 @@ type Result = Readonly<{
 }>
 
 /** A run that isn't over by then has got stuck. */
-const LONGEST = 60 * 60 * 60
+const LONGEST = 12 * 60 * 60
 
 const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
@@ -259,7 +259,7 @@ export const playRun = (setting: Setting) => {
     let sinceBlow = Infinity
     let healthAtBoss = 0
     let next = run
-    while (!run.ending && next === run && run.step < LONGEST) {
+    while (!run.ending && next === run && run.step - began < LONGEST) {
       const { at } = run
       const isLords = at === run.castle.boss
       let visit = here.get(at)
