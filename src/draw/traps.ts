@@ -14,7 +14,8 @@ type TrapsView = Readonly<{
   /** Behind the hero, and before it. */
   view: Container
   front: Container
-  step: (run: Run) => void
+  /** What hangs where the name of the room is written waits until that is gone. */
+  step: (run: Run, isNamed: boolean) => void
   draw: (run: Run, alpha: number) => void
   lights: () => readonly Light[]
 }>
@@ -25,6 +26,7 @@ const ASLEEP = 0.5
 const CALM = 0.66
 /** So much of the way to how bright it is to be goes in a step. */
 const DIMMING = 0.12
+const SIGN_COMES = 0.05
 
 const brightnessOf = ({ isAsleep, mood }: Trap, { foes }: Room) => {
   if (isAsleep) return ASLEEP
@@ -58,6 +60,7 @@ export const createTrapsView = (): TrapsView => {
       behind.addChild(figure.view)
       const before = front.addChild(new Container())
       if (figure.front) before.addChild(figure.front)
+      if (figure.sign) figure.sign.alpha = 0
       const bright = brightnessOf(trap, run.rooms[run.at])
       return { figure, holders: [behind, before], bright }
     })
@@ -74,12 +77,16 @@ export const createTrapsView = (): TrapsView => {
   return {
     view,
     front,
-    step(run) {
+    step(run, isNamed) {
       const { traps } = run.rooms[run.at]
       if (traps !== shown) enter(run)
       shown = traps
       traps.forEach((trap, i) => {
         const shownAs = figures[i]
+        const { sign } = shownAs.figure
+        if (sign) {
+          sign.alpha = isNamed ? 0 : sign.alpha + (1 - sign.alpha) * SIGN_COMES
+        }
         const goal = brightnessOf(trap, run.rooms[run.at])
         // It is bright at once when it warns.
         const part = goal === 1 ? 0.5 : DIMMING

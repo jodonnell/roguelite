@@ -289,17 +289,13 @@ export const choir: TrapLook = {
       y,
       visible: !!trap.plan.far,
     })
+    const sign = new Container({ children: [holds, song] })
     let before = 0
     return {
       view: new Container({
-        children: [
-          holds,
-          song,
-          danger,
-          ropes,
-          ...singers.map(({ view }) => view),
-        ],
+        children: [sign, danger, ropes, ...singers.map(({ view }) => view)],
       }),
+      sign,
       draw(now, at, time) {
         const passed = Math.max(0, Math.min(3, time - before))
         before = time

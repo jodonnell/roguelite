@@ -133,7 +133,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       // The room is lit by what stands in it.
       furniture.step(now)
-      traps.step(now)
+      traps.step(now, roomName.isShown())
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)

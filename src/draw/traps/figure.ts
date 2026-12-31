@@ -12,6 +12,8 @@ export type TrapFigure = Readonly<{
   view: Container
   /** Before them, for what they stand in. */
   front?: Container
+  /** What tells something, and comes only once the name of the room is gone. */
+  sign?: Container
   /** `at` is where its moving part is in this frame, and `time` goes on in steps. */
   draw: (trap: Trap, at: number, time: number) => void
   /** What it throws light on. */
