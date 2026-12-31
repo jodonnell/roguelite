@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
 import type { Flashes } from "./flashes"
@@ -55,6 +56,7 @@ const createFoeView = (foe: Foe) => {
   return {
     view,
     hit: figure.hit,
+    strip: figure.strip,
     step(foe: Foe, isFrozen: boolean) {
       if (!isFrozen) time += 1
       figure.step(foe, isFrozen)
@@ -186,6 +188,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       pairs.draw(run, alpha)
       for (const foe of run.rooms[run.at].foes) {
         const foeView = viewOf(foe)
+        foeView.strip(isRobbed(run, foe))
         foeView.draw(foe, alpha)
         foeView.light(1)
       }

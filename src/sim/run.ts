@@ -25,6 +25,7 @@ import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
+import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
@@ -108,7 +109,8 @@ export const startRun = ({
     rooms: inside,
     at: castle.start,
     enteredBy: null,
-    hero: createHero(start.x, start.y, stats),
+    hero: createHero(start.x, start.y, stats, createKnack(heir.hero, stats)),
+    lure: null,
     weapon: null,
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
@@ -167,8 +169,10 @@ export const stepRun = (run: Run, input: Input) => {
   }
   const ride = stepFurniture(run)
   const wasGrounded = hero.isGrounded
-  stepHero(hero, run.stats, held, grid, run.events)
-  holdOnLedges(run, wasGrounded, ride)
+  stepHero(hero, run.stats, held, grid, run.events, (what) =>
+    tellKnack(run, what),
+  )
+  if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
@@ -191,6 +195,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  tellKnack(run, "after")
   watchSpell(run)
   rewardWithSpell(run)
   stepFinds(run)

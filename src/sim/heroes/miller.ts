@@ -3,7 +3,8 @@ import type { HeroKind } from "./hero"
 
 export const miller: HeroKind = {
   name: "Miller",
-  blurb: "Swings a millstone on a stick. Slow, heavy and hard to fell.",
+  blurb: "Fills the air with flour and sets it off. His stone is hard to stop.",
+  knack: "Throw flour, then hit it",
   stats: {
     ...PLAIN_STATS,
     health: 130,

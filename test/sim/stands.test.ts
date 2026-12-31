@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Box } from "@/src/sim/body"
 import { overlaps } from "@/src/sim/body"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { createRoom } from "@/src/sim/room"
@@ -27,7 +27,7 @@ describe("a weapon that is offered", () => {
       const room = createRoom(plan, plan.doors, 0, template.furniture)
       run.rooms[at] = room
       const things = room.pieces.flatMap((piece): readonly Box[] => {
-        const kind: FurnitureKind = furniture[piece.kind]
+        const kind: FurnitureKind = allFurniture()[piece.kind]
         return kind.boxes?.(piece, { ...run, at }) ?? []
       })
       for (const { x: left, y: foot } of room.pieces) {
