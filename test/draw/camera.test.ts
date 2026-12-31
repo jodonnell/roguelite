@@ -1,0 +1,171 @@
+import { createCamera } from "@/src/draw/camera"
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
+import type { Screen } from "@/src/sim/rooms/template"
+import type { Run } from "@/src/sim/state"
+import { newRun } from "../sim/play"
+
+/** A room of these screens: `O` is there, and a space isn't. */
+const runIn = (picture: readonly string[]): Run => {
+  const run = newRun()
+  const screens = picture.flatMap((line, row) =>
+    [...line].flatMap((mark, column) =>
+      mark === "O" ? [{ column, row }] : [],
+    ),
+  )
+  run.rooms[run.at] = { ...run.rooms[run.at], screens }
+  Object.assign(run.hero, { vx: 0, vy: 0, isGrounded: true })
+  return run
+}
+
+const seesOnly = (screens: readonly Screen[], x: number, y: number) =>
+  [0, SCREEN_WIDTH - 1].every((aside) =>
+    [0, SCREEN_HEIGHT - 1].every((down) =>
+      screens.some(
+        ({ column, row }) =>
+          column === Math.floor((x + aside) / SCREEN_WIDTH) &&
+          row === Math.floor((y + down) / SCREEN_HEIGHT),
+      ),
+    ),
+  )
+
+type Place = readonly [number, number]
+/** Leads the hero along these places, given in screens, this far in a step. */
+const lead = (run: Run, places: readonly Place[], speed: number) => {
+  const camera = createCamera()
+  const { hero } = run
+  const { screens } = run.rooms[run.at]
+  const seen: { x: number; y: number }[] = []
+  ;[hero.x, hero.y] = [
+    places[0][0] * SCREEN_WIDTH,
+    places[0][1] * SCREEN_HEIGHT,
+  ]
+  for (const [column, row] of places) {
+    const to = { x: column * SCREEN_WIDTH, y: row * SCREEN_HEIGHT }
+    for (;;) {
+      const far = Math.hypot(to.x - hero.x, to.y - hero.y)
+      const part = far > speed ? speed / far : 1
+      hero.vy = (to.y - hero.y) * part
+      hero.isGrounded = hero.vy === 0
+      if (to.x !== hero.x) hero.facing = to.x > hero.x ? 1 : -1
+      hero.x += (to.x - hero.x) * part
+      hero.y += (to.y - hero.y) * part
+      camera.step(run)
+      const { x, y } = camera.at(1)
+      seen.push({ x, y })
+      expect(seesOnly(screens, x, y), `${x}, ${y}`).toBe(true)
+      expect(hero.x - x).toBeGreaterThan(0)
+      expect(hero.x - x).toBeLessThan(SCREEN_WIDTH)
+      expect(hero.y - hero.height - y).toBeGreaterThanOrEqual(0)
+      expect(hero.y - y).toBeLessThanOrEqual(SCREEN_HEIGHT)
+      if (part === 1) break
+    }
+  }
+  return seen
+}
+
+const FASTEST = 27
+
+test("a room of one screen never moves", () => {
+  const seen = lead(
+    runIn(["O"]),
+    [
+      [0.1, 0.9],
+      [0.9, 0.9],
+      [0.5, 0.2],
+    ],
+    FASTEST,
+  )
+  for (const place of seen) expect(place).toEqual({ x: 0, y: 0 })
+})
+
+test.each([
+  [
+    "a wide room",
+    ["OO"],
+    [
+      [0.1, 0.9],
+      [1.9, 0.9],
+      [0.1, 0.4],
+    ],
+  ],
+  [
+    "a high room",
+    ["O", "O"],
+    [
+      [0.5, 1.9],
+      [0.5, 0.2],
+      [0.5, 1.9],
+    ],
+  ],
+  [
+    "a square",
+    ["OO", "OO"],
+    [
+      [0.1, 0.9],
+      [1.9, 0.9],
+      [1.5, 1.9],
+      [0.1, 0.3],
+    ],
+  ],
+  [
+    "an L",
+    ["O ", "OO"],
+    [
+      [0.8, 0.3],
+      [0.8, 1.9],
+      [1.9, 1.9],
+      [0.7, 1.5],
+      [0.2, 0.2],
+    ],
+  ],
+  [
+    "a ring",
+    ["OOO", "O O", "OOO"],
+    [
+      [0.5, 0.9],
+      [2.9, 0.9],
+      [2.1, 1.5],
+      [2.5, 2.9],
+      [0.1, 2.9],
+      [0.9, 1.5],
+      [0.5, 0.2],
+    ],
+  ],
+] as [string, string[], Place[]][])(
+  "in %s, the hero is seen, and nothing outside",
+  (_, picture, places) => {
+    for (const speed of [3, 10, FASTEST]) {
+      const seen = lead(runIn(picture), places, speed)
+      const jumps = seen
+        .slice(1)
+        .map(({ x, y }, i) => Math.hypot(x - seen[i].x, y - seen[i].y))
+      expect(Math.max(...jumps)).toBeLessThan(120)
+    }
+  },
+)
+
+test("it looks ahead of a hero that stands", () => {
+  const run = runIn(["OOO"])
+  const camera = createCamera()
+  Object.assign(run.hero, { x: 1.5 * SCREEN_WIDTH, y: 0.9 * SCREEN_HEIGHT })
+  for (const facing of [1, -1] as const) {
+    run.hero.facing = facing
+    for (let i = 0; i < 300; i += 1) camera.step(run)
+    const middle = camera.at(1).x + SCREEN_WIDTH / 2
+    expect((middle - run.hero.x) * facing).toBeGreaterThan(60)
+  }
+})
+
+test("a jump doesn't shake the picture", () => {
+  const run = runIn(["O", "O"])
+  const camera = createCamera()
+  Object.assign(run.hero, { x: 900, y: SCREEN_HEIGHT })
+  for (let i = 0; i < 200; i += 1) camera.step(run)
+  const before = camera.at(1).y
+  run.hero.isGrounded = false
+  for (let i = 0; i < 40; i += 1) {
+    run.hero.y = SCREEN_HEIGHT - 200 * Math.sin((i / 40) * Math.PI)
+    camera.step(run)
+    expect(camera.at(1).y).toBeCloseTo(before, 0)
+  }
+})

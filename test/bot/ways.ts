@@ -1,20 +1,14 @@
-import type { Box } from "@/src/sim/body"
-import {
-  CELL,
-  cellAt,
-  hasSpikes,
-  ROOM_COLUMNS,
-  ROOM_ROWS,
-} from "@/src/sim/grid"
-import { createHero, type Hero, stepHero } from "@/src/sim/hero"
+import { doorPassed } from "@/src/sim/doors"
+import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
+import { createHero, stepHero } from "@/src/sim/hero"
 import { heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
+  type Door,
+  gridWith,
   type Plan,
   readPicture,
-  type Side,
-  SIDES,
 } from "@/src/sim/rooms/template"
 import type { Stats } from "@/src/sim/stats"
 
@@ -31,19 +25,10 @@ const SLOW: Stats = {
 }
 /** Spots this near to each other are one. */
 const APART = 30
-const LONGEST_TRY = 90
+const LONGEST_TRY = 300
 /** A way over spikes counts as so many steps more. */
 const SPIKES_STEPS = 240
 const FAR_AWAY = 1e6
-
-export const doorAt = (hero: Hero): Side | null => {
-  const middle = hero.y - hero.height / 2
-  if (hero.x < 0) return "left"
-  if (hero.x > ROOM_COLUMNS * CELL) return "right"
-  if (middle < 0) return "top"
-  if (middle > ROOM_ROWS * CELL) return "bottom"
-  return null
-}
 
 type Link = { to: number; steps: number }
 type Spot = { x: number; y: number; rise: number; back: Link[] }
@@ -55,7 +40,7 @@ export type Ways = Readonly<{
   /** How many steps it is from each spot to the nearest of these. */
   stepsTo: (goals: ReadonlyMap<number, number>) => Float64Array
   /** Spots from which a door is one try away, and how long that takes. */
-  exits: Readonly<Record<Side, ReadonlyMap<number, number>>>
+  exits: readonly ReadonlyMap<number, number>[]
   /** The steps from a place on the floor, by those from the spots around it. */
   from: (steps: Float64Array, x: number, y: number) => number
 }>
@@ -93,20 +78,20 @@ const attempt = (
       down: down && step < turnAt,
     }
     stepHero(hero, SLOW, input, plan.grid, [])
-    const door = doorAt(hero)
-    if (door) return { door, hero, steps: step + extra }
+    const door = doorPassed(plan.doors, hero)
+    if (door >= 0) return { door, hero, steps: step + extra }
     const half = hero.width / 2
     if (hasSpikes(plan.grid, hero.x - half, hero.x + half, hero.y - 1)) {
       extra = SPIKES_STEPS
     }
     if (step > turnAt && hero.isGrounded) {
-      return { door: null, hero, steps: step + extra }
+      return { door: -1, hero, steps: step + extra }
     }
   }
   return null
 }
 
-const placeAt = (plan: Plan, box: Box, side: Side) => {
+const placeAt = (plan: Plan, { box, side }: Door) => {
   const middle = (box.left + box.right) / 2
   if (side === "left") return { x: box.right + CELL, y: box.bottom }
   if (side === "right") return { x: box.left - CELL, y: box.bottom }
@@ -131,12 +116,7 @@ const findWays = (plan: Plan): Ways => {
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
   const levels = new Map<number, number[]>()
-  const exits: Record<Side, Map<number, number>> = {
-    left: new Map(),
-    right: new Map(),
-    top: new Map(),
-    bottom: new Map(),
-  }
+  const exits = plan.doors.map(() => new Map<number, number>())
   const numberOf = (x: number, y: number) => {
     const key = `${Math.round(x / APART)},${Math.round(y)}`
     const known = numbers.get(key)
@@ -147,10 +127,8 @@ const findWays = (plan: Plan): Ways => {
     else levels.set(Math.round(y), [spots.length])
     return spots.push({ x, y, rise: riseAt(plan, x, y), back: [] }) - 1
   }
-  for (const side of SIDES) {
-    const box = plan.doors[side]
-    if (!box) continue
-    const { x, y } = placeAt(plan, box, side)
+  for (const door of plan.doors) {
+    const { x, y } = placeAt(plan, door)
     numberOf(x, y)
   }
   // The list grows as it is gone through.
@@ -161,7 +139,7 @@ const findWays = (plan: Plan): Ways => {
       const found = attempt(plan, x, y, what)
       if (!found) continue
       const { door, hero, steps } = found
-      if (door) {
+      if (door >= 0) {
         const known = exits[door].get(from) ?? Infinity
         exits[door].set(from, Math.min(known, steps))
         continue
@@ -211,7 +189,9 @@ const findWays = (plan: Plan): Ways => {
 const known = new Map<RoomName, Ways>()
 
 export const waysThrough = (room: RoomName): Ways => {
-  const ways = known.get(room) ?? findWays(readPicture(rooms[room].picture))
+  const plan = readPicture(rooms[room].picture)
+  const open = { ...plan, grid: gridWith(plan, plan.doors) }
+  const ways = known.get(room) ?? findWays(open)
   known.set(room, ways)
   return ways
 }

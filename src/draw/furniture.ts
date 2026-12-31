@@ -2,7 +2,6 @@ import { Container } from "pixi.js"
 import { rooms } from "@/src/sim/rooms"
 import type { Piece } from "@/src/sim/furniture/piece"
 import type { Run } from "@/src/sim/state"
-import { roomsAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
 import { preloadGlass } from "./glass/part"
 import { furnitureLooks } from "./furniture/index"
@@ -40,7 +39,8 @@ export const createFurnitureView = (): FurnitureView => {
       if (figure.front) front.addChild(figure.front)
     }
     // What stands behind the doors is painted before the hero gets there.
-    for (const room of roomsAround(run, 1)) {
+    const { exits } = run.castle.rooms[run.at]
+    for (const room of [run.at, ...exits.map(({ to }) => to)]) {
       const { furniture = {} } = rooms[run.castle.rooms[room].template] as {
         furniture?: Record<number, keyof typeof furnitureLooks>
       }

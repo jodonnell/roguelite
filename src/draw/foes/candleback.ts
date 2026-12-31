@@ -1,6 +1,6 @@
 import { fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, creep } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NO_LEAD } from "./pieces"
 
@@ -184,12 +184,12 @@ export const candleback: FoeGlass = {
         ...allFlames(() => ({ tall: 1.15, wide: 0.35 })),
         ...allLegs((i) => ({ turn: i < 2 ? 0.35 : -0.3 })),
       },
-      steps: 14,
-      ease: overshoot,
+      steps: 32,
+      ease: creep,
     },
     strike: {
       pose: {
-        all: { turn: 0.05 },
+        all: { turn: 0.05, x: -5, wide: 0.05, tall: -0.04 },
         head: { x: -6, y: 12, turn: 0.36 },
         ...allFlames(() => ({ tall: 0.75, wide: 0.1 })),
       },
@@ -199,7 +199,7 @@ export const candleback: FoeGlass = {
     rest: {
       pose: {
         shell: { y: 20 },
-        head: { x: -18, y: 18, turn: 0.2 },
+        head: { x: -21, y: 18, turn: 0.2 },
         ...allFlames(() => ({ tall: -0.62, wide: -0.35 })),
         ...allLegs((i) => ({ turn: i < 2 ? 0.95 : -0.95, x: i < 2 ? -8 : 8 })),
       },
@@ -209,10 +209,16 @@ export const candleback: FoeGlass = {
   },
   stirs({ foe: { mood, moodSteps }, time, walked }) {
     const isCalm = mood === "idle"
-    const pace = walked / 9
+    // Its feet would flicker if they kept up with its charge.
+    const isCharging = mood === "strike"
+    const pace = walked / (isCharging ? 28 : 9)
     const scrape = mood === "windup" ? Math.sin(moodSteps * 0.9) * 0.3 : 0
     const breath = Math.sin(time * (mood === "rest" ? 0.16 : 0.07))
     return {
+      all: {
+        turn: isCharging ? Math.cos(pace * 2) * 0.05 : 0,
+        y: isCharging ? -Math.abs(Math.sin(pace)) * 14 : 0,
+      },
       shell: { tall: breath * (mood === "rest" ? 0.035 : 0.015) },
       head: { turn: breath * 0.04, y: isCalm ? Math.sin(pace) * 2 : 0 },
       ...allLegs((i) => ({

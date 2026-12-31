@@ -42,6 +42,11 @@ type Choice = Extract<Screen, { name: "upgrades" }>["chosen"]
 const names = Object.keys(upgrades) as UpgradeName[]
 const PANEL = { x: 1640, width: 380 }
 const EYE_REACH = 68
+/**
+ * A mouse has to stay on a feather for so long to choose it. The way to what the
+ * panel says goes over other feathers.
+ */
+const POINTING_SECONDS = 0.09
 /** How long the light of a purchase takes to go. */
 const FLARE_SECONDS = 0.9
 /** Splinters fall through the page without landing. */
@@ -114,6 +119,9 @@ export const createUpgradesPage = (
   const setsOut = say("", GO_PLACE.x, GO_PLACE.y + 34, { size: 27 })
   const goHint = createHints(GO_PLACE.x, GO_PLACE.y + 36, 27)
   const buyHint = createHints(PANEL.x, 756)
+  buyHint.view.hitArea = new Rectangle(-130, -36, 260, 72)
+  buyHint.view.cursor = "pointer"
+  buyHint.view.on("pointertap", () => hands.press("confirm"))
   const hints = createHints(700, 1006, 25)
   const content = new Container({
     children: [
@@ -150,6 +158,9 @@ export const createUpgradesPage = (
     createSpring(start, { stiffness: 0.3, damping: 0.62 }),
   )
 
+  /** What the mouse is on, and for how long. */
+  let pointed: { choice: Choice; seconds: number } | null = null
+
   for (const choice of [...names, "go"] as const) {
     const { x, y } = choice === "go" ? GO_PLACE : placeOf(choice)
     const target = new Container({
@@ -167,7 +178,12 @@ export const createUpgradesPage = (
             EYE_REACH * 2,
             EYE_REACH * 2 + 34,
           )
-    target.on("pointerover", () => hands.choose(choice))
+    target.on("pointerover", () => {
+      pointed = { choice, seconds: 0 }
+    })
+    target.on("pointerout", () => {
+      if (pointed?.choice === choice) pointed = null
+    })
     target.on("pointertap", () => {
       hands.choose(choice)
       hands.press("confirm")
@@ -401,6 +417,7 @@ export const createUpgradesPage = (
       isLit = false
       levels = { ...legacy.levels }
       refusals = 0
+      pointed = null
       shown = null
       shards.clear()
       flare = null
@@ -410,6 +427,14 @@ export const createUpgradesPage = (
       time += seconds
       if (game.screen.name === "upgrades") screen = game.screen
       if (!screen) return
+      if (pointed) {
+        // One slow picture alone is no reason.
+        pointed.seconds += Math.min(seconds, POINTING_SECONDS / 3)
+        if (pointed.seconds >= POINTING_SECONDS) {
+          hands.choose(pointed.choice)
+          pointed = null
+        }
+      }
       const { chosen, heir } = screen
       const { legacy } = game
       if (!isLit && surface.glow()) {
@@ -469,6 +494,7 @@ export const createUpgradesPage = (
 
       const cost = isGoing ? null : costOf(legacy, chosen)
       const canPay = cost !== null && cost <= legacy.gold
+      buyHint.view.eventMode = canPay ? "static" : "none"
       buyHint.draw(canPay ? [["confirm", "Buy"]] : [], hands.device())
       hints.draw([["look", "Look around"]], hands.device())
       content.alpha = part
