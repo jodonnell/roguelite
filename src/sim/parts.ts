@@ -45,6 +45,7 @@ export const parts: readonly Part[] = [
       "twoMinds",
       "goldenNook",
       "honeyCellar",
+      "ovenDoor",
       "jarPantry",
     ],
     foes: [
