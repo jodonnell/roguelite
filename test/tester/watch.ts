@@ -38,6 +38,8 @@ const LONGEST_SWING = 60
 const MOST_SHOTS = 120
 /** As many things of spells or finds at once are far more than any of them makes. */
 const MOST_THINGS = 60
+/** For how long loot may stick in a wall. */
+const LONGEST_STUCK = 60
 /** Gates open, or somebody comes, long before there has been peace for this long. */
 const LONGEST_PEACE = 5 * 60
 const MOST_OUT = 20 * CELL
@@ -193,8 +195,8 @@ export const watch = (run: Run) => {
   const allWeapons = weaponsOf(run)
   const allSpells = spellsOf(run)
   let peaceFor = 0
-  /** Loot that was in a wall a step ago. */
-  const stuck = new Set<object>()
+  /** Loot that is in a wall, and since when. */
+  const stuck = new Map<object, number>()
   let swungFor = 0
   /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
@@ -388,11 +390,17 @@ export const watch = (run: Run) => {
         tell(`${one.look} outside`)
       // A gate that shuts on a coin pushes it out again.
       const isStuck = !isDrawn && !one.isTaken && isInWall(one, grid)
-      if (isStuck && stuck.has(one)) tell(`${one.look} in a wall`)
-      if (isStuck) stuck.add(one)
+      // It is pushed out of a ledge, or comes by itself, but not at once.
+      const since = stuck.get(one) ?? run.step
+      if (!isStuck) stuck.delete(one)
+      else stuck.set(one, since)
+      if (isStuck && run.step - since > LONGEST_STUCK)
+        tell(`${one.look} in a wall`)
     }
     for (const shot of shots) {
-      if (shot.age > LONGEST_SHOT) tell(`${shot.look} never ends`)
+      // A chick waits on the floor for as long as its racket is out of sight.
+      const isWaiting = shot.look === "chick" && shot.isDown
+      if (shot.age > LONGEST_SHOT && !isWaiting) tell(`${shot.look} never ends`)
       if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }
     if (shots.length > MOST_SHOTS) tell("too many shots")
