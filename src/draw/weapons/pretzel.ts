@@ -1,42 +1,67 @@
 import { hold } from "../heroes/moves"
+import { line, spot } from "../glass/brush"
+import type { Shape } from "../glass/paintPart"
+import { limb } from "../glass/shapes"
 import { oval } from "../things/shapes"
 import { snap } from "./swings"
 import type { WeaponLook } from "./weapon"
 
-const CRUST = ["#e08a34", "#c86f24", "#f0a044", "#d67c2a"]
-const HOLE = { colors: ["#3a2c56"], light: 0.45, outer: 5 }
-const salt = (x: number, y: number) => ({
-  points: oval(x, y, 4.5, 3.6, 6),
-  colors: ["#ffffff"],
-  light: 1.7,
-  outer: 1.6,
+const CRUST = "#c47428"
+const BAKED = { deep: "#5a1c34", high: "#ffcf78", round: 13, hatch: 0.1 }
+
+/** Where its salt lies. */
+const SALT = [
+  [-3, -31],
+  [22, -47],
+  [55, -43],
+  [83, -24],
+  [87, 14],
+  [70, 38],
+  [36, 47],
+  [6, 41],
+] as const
+
+/** One end of the dough, which goes over the other. */
+const end = (side: 1 | -1): Shape => ({
+  points: limb(
+    [-1, -25, 6, -14, 21, -5, 43, 4, 64, 16, 79, 31].map((value, i) =>
+      i % 2 ? value * side : value,
+    ),
+    [9, 10, 10, 10, 9, 7],
+  ),
+  colors: [CRUST],
+  outer: 5,
+  painted: BAKED,
 })
 
 /** Baked in the castle, and it would rather be there. */
 export const pretzel: WeaponLook = {
   glass: [
     {
-      points: [
-        4, 0, -8, -30, 10, -54, 42, -58, 76, -44, 100, -16, 100, 16, 76, 44, 42,
-        58, 10, 54, -8, 30,
-      ],
-      colors: CRUST,
-      light: 1.15,
+      // Its back, and a great bend to each side.
+      points: limb(
+        [
+          0, -20, 0, -30, 5, -41, 22, -47, 52, -44, 78, -28, 86, 0, 78, 28, 52,
+          44, 22, 47, 5, 41, 0, 30, 0, 20,
+        ],
+        [8, 9, 10, 11, 12, 14, 14, 14, 12, 11, 10, 9, 8],
+      ),
+      colors: [CRUST],
+      light: 1.05,
       outer: 6,
-      cut: (x, y) => (x < 34 ? 0 : 2) + (y < 0 ? 0 : 1),
+      painted: {
+        ...BAKED,
+        strokes: [
+          // It has burst open in the oven, where it is thickest.
+          line([84, -17, 90, 0, 84, 17], 9, { paint: "#ffe6ae", strength: 1 }),
+          ...SALT.map(([x, y], i) =>
+            spot(oval(x, y, 4, 3.4, 5 + (i % 2)), "#fffaf0"),
+          ),
+        ],
+      },
     },
-    { points: [16, -14, 14, -34, 34, -40, 50, -28, 36, -12], ...HOLE },
-    { points: [16, 14, 14, 34, 34, 40, 50, 28, 36, 12], ...HOLE },
-    { points: [58, 0, 70, -20, 82, -10, 82, 10, 70, 20], ...HOLE },
-    salt(-1, -30),
-    salt(24, -49),
-    salt(58, -42),
-    salt(91, -12),
-    salt(88, 20),
-    salt(54, 45),
-    salt(18, 47),
-    salt(0, 28),
-    salt(48, 0),
+    end(1),
+    end(-1),
   ],
   length: 100,
   bladeLight: ["#ffe2b0", "#ffb45e", "#fff6de"],
