@@ -85,3 +85,4 @@ here, all screens of a room are kept at once. What could be better there:
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 068f7d5 | 1.7 s | 4.1 to 5.6 s | 3.9 and 11.6 ms | 448 MB | all of the above |
 | 2 | aa0208e | 1.7 s | 4.2 s | 4.3 and 11.5 ms | not looked at | nothing: no slower |
+| 3 | 4120999 | 1.8 s | 4.5 to 5.7 s | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at | nothing: more to draw, and no part of it stands out |
