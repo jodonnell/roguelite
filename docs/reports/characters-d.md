@@ -110,6 +110,9 @@ All of them push an event, and have the plain knock until then. The words are th
 - Two tests of furniture (`offers`, `doorstop`) relied on which castle seed 1 builds, and now set up their own.
 - `src/draw/glass/castle.ts` shows new pieces as it did the others. `piece.ts` and `boards.ts` had small changes to share.
 - `dimmed` in `src/draw/furniture/dimmed.ts` darkens a great thing during a fight. Only mine use it, but others could.
+- `test/sim/rooms/fights.test.ts`: `main` has put an iron, a gong or a ram into each hall, and wants just one such thing in each. My eight
+  halls keep their own great thing for that, without a second one. All eight hurt foes, again and again. The bot of
+  `npm run balance` knows how to lure to the gong, the iron and the ram (`test/bot/lures.ts`), but not yet to these.
 - `poses.ts` of the tests of rooms has a line for the fuse.
 - New in `joinery.ts`: `waking`, which lights up a wall once its room is won. Other dark rooms can use it: `back: waking((cut) => …)`.
 
