@@ -202,6 +202,15 @@ const antics: Readonly<
       ring(at, 26, SHOT_COLORS.quaver, 8)
       burst(at, { count: 2, colors: SHOT_COLORS.quaver, vy: -5, size: 12 })
     },
+    // What little breath he had got back goes out of him again.
+    gasps(at, { dust }) {
+      dust(at, { count: 5, speed: 4, size: 24, vy: -5 })
+    },
+  },
+  treble: {
+    gasps(at, { dust }) {
+      dust(at, { count: 4, speed: 3, size: 18, vy: -6 })
+    },
   },
   leaflet: {
     kindled(at, { ring, burst, glow, say }) {
