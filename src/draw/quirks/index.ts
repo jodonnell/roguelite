@@ -1,5 +1,7 @@
 import type { QuirkName } from "@/src/sim/quirks"
 import { goose } from "./goose"
+import { greatAunt } from "./greatAunt"
+import { jarTalker } from "./jarTalker"
 import { lateShadow } from "./lateShadow"
 import type { QuirkLook } from "./look"
 import { onStage } from "./onStage"
@@ -11,4 +13,6 @@ export const quirkLooks: Partial<Record<QuirkName, QuirkLook>> = {
   goose,
   lateShadow,
   ownCloud,
+  greatAunt,
+  jarTalker,
 }
