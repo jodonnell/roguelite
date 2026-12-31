@@ -29,7 +29,8 @@ const LONGEST_SHOT = 10 * 60
 const LONGEST_THROW = 5 * 60
 /** A swing lasts no longer than this, if it isn't held back. */
 const LONGEST_SWING = 60
-const MOST_SHOTS = 80
+/** All the china that two bedsheets smash in a row is over 70 by itself. */
+const MOST_SHOTS = 120
 /** As many things of spells or finds at once are far more than any of them makes. */
 const MOST_THINGS = 60
 /** Gates open, or somebody comes, long before there has been peace for this long. */
