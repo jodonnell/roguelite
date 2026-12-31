@@ -80,8 +80,8 @@ import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
 import { trampleFoes } from "./trample"
-import { settleTricks, stepTricks } from "./tricks"
-import { openAttic } from "./tricks/attic"
+import { stepTricks } from "./tricks"
+import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -216,6 +216,8 @@ export const startRun = ({
     levels,
     gone,
     stats: own,
+    tricks: {},
+    grudges: left?.grudges ?? [],
     help: NO_HELP,
     castle,
     holds,
@@ -270,8 +272,8 @@ export const startRun = ({
   placePieces(run)
   placeSecrets(run)
   // Last, so that the castle is the same without it.
-  openAttic(run)
   placeHidden(run, isBySmallDoor)
+  beginTricks(run)
   return run
 }
 
@@ -331,6 +333,7 @@ export const stepRun = (run: Run, input: Input) => {
   castFound(run)
   stepTricks(run)
   stepPowers(run)
+  stepBought(run)
   const before = run.events.length
   strike(run)
   stepThrown(run)
@@ -344,12 +347,12 @@ export const stepRun = (run: Run, input: Input) => {
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)
-  settleTricks(run)
   foldSpikes(run)
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
   tellKnack(run, "after")
+  hearBought(run)
   watchSpells(run)
   rewardWithSpell(run)
   stepFinds(run)

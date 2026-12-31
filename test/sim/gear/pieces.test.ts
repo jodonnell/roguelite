@@ -12,7 +12,7 @@ import {
 } from "@/src/sim/gear"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { MIGHT, TIERS } from "@/src/sim/gear/tiers"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Stats } from "@/src/sim/stats"
 

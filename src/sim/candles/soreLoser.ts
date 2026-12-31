@@ -21,7 +21,7 @@ const lastOf = ({ foes, lostFoes, siege }: Room): Foe | null => {
 export const soreLoser: Candle = {
   name: "The Sore Loser",
   rule: "The last foe of a room takes it badly. It is much quicker, and pays double.",
-  riches: 0.1,
+  riches: 0.05,
   flame: "#ffb03a",
   step(run) {
     const last = lastOf(run.rooms[run.at])

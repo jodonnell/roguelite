@@ -126,7 +126,7 @@ describe("what is handed down", () => {
     const { name } = run.heir
     const castle = castleOf(run)
     const lost = { weapon: "ladle", of: name, far: castle.far }
-    expect(leftOf(legacy)).toEqual({ hasWon: false, castle, lost })
+    expect(leftOf(legacy)).toMatchObject({ hasWon: false, castle, lost })
     endRun(legacy, ended("won"))
     expect(leftOf(legacy)).toMatchObject({ hasWon: true, lost: null })
   })
@@ -151,9 +151,26 @@ describe("what is handed down", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen", 3))
     expect(affordable(legacy)).not.toEqual([])
-    const { gold } = legacy
+  })
+
+  it("is enough for one more upgrade, as long as the family is young", () => {
+    const legacy = createLegacy(1)
+    for (let gone = 1; gone < 12; gone += 1) {
+      legacy.gold = 0
+      endRun(legacy, ended("fallen", 3))
+      expect(affordable(legacy), `after ${gone}`).not.toEqual([])
+      // Whoever has bought the cheap ones finds that the next cost more.
+      for (const name of affordable(legacy)) buy(legacy, name)
+    }
+  })
+
+  it("is only what was found, once upgrades have become dear", () => {
+    const legacy = createLegacy(1)
+    endRun(legacy, ended("fallen"))
+    for (const name of names) legacy.levels[name] = 3
+    legacy.gold = 0
     endRun(legacy, ended("fallen", 3))
-    expect(legacy.gold).toBe(gold + 3)
+    expect(legacy.gold).toBe(3)
   })
 
   it("has no color at first, nor from an heir that only fell", () => {

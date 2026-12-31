@@ -1,3 +1,4 @@
+import type { FoeName } from "./foes"
 import { CELL } from "./grid"
 import type { Keeper } from "./random"
 import { draw } from "./random"
@@ -30,6 +31,8 @@ export type Left = Readonly<{
   castle?: LastCastle
   /** It waits for a castle that has weapons. */
   lost?: Lost | null
+  /** The kinds of foes that have felled one of them, the last of all first. */
+  grudges?: readonly FoeName[]
 }>
 
 type Place = Readonly<{ x: number; y: number }>

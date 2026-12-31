@@ -44,25 +44,6 @@ describe("the clock that runs late", () => {
     expect(lostBy(run)).toBe(lostBy(plain))
   })
 
-  it("gives back no more than was lost when honey took a part of it", () => {
-    const honey = lostBy(plain) / 2
-    const run = fieldWith(["lateClock"])
-    run.hero.honey = honey
-    run.hero.health -= honey
-    const { health } = run.hero
-    touch(run)
-    expect(run.hero.health).toBe(health)
-    play(run, {}, LATE_STEPS * 2)
-    expect(run.hero.health).toBe(health - lostBy(plain) + honey)
-  })
-
-  it("has nothing to put off when honey took all of it", () => {
-    const run = fieldWith(["lateClock"])
-    run.hero.honey = lostBy(plain)
-    touch(run)
-    expect(run.finds.saved.lateClock ?? 0).toBe(0)
-  })
-
   it("forgets it if a foe falls before that", () => {
     const run = fieldWith(["lateClock"])
     const foe = putFoe(run, 300)

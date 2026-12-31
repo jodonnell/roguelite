@@ -10,7 +10,7 @@ import { giveFind } from "@/src/sim/finds/bag"
 import { mostLit } from "@/src/sim/gate"
 import { CELL } from "@/src/sim/grid"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import type { HeroName } from "@/src/sim/heroes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
   type Ancestor,
   buy,
@@ -301,7 +301,7 @@ export const playRun = (setting: Setting) => {
     hurts,
     met,
     givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
-    upgrades: Object.values(levels).reduce((sum, one) => sum + one, 0),
+    upgrades: sum(Object.values(levels)),
     worn: Object.values(run.gear.worn).map(
       ({ piece, tier }) => `${piece} ${tier}`,
     ),
@@ -429,10 +429,13 @@ export const playBoss = (
   return { isWon: run.ending === "won", steps: run.step, hits, left }
 }
 
+const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
+const namesOf = (all: typeof upgrades) => Object.keys(all) as UpgradeName[]
+
 /** Buys as somebody does who takes what can be had, and likes some more. */
 export const shop = (legacy: Legacy) => {
   for (;;) {
-    const names = (Object.keys(upgrades) as UpgradeName[]).filter((name) => {
+    const names = namesOf(upgrades).filter((name) => {
       const cost = costOf(legacy, name)
       return cost !== null && cost <= legacy.gold
     })
@@ -443,10 +446,9 @@ export const shop = (legacy: Legacy) => {
 
 /** So many have to go before one for whom all upgrades are open. */
 const GONE_FOR_ALL = Math.max(
-  ...(Object.keys(upgrades) as UpgradeName[]).map((name) =>
-    sinceOf("upgrade", name),
-  ),
+  ...namesOf(upgrades).map((name) => sinceOf("upgrade", name)),
 )
+const HERO_NAMES = Object.keys(heroes) as HeroName[]
 const ANCESTOR: Ancestor = {
   name: "Bot",
   hero: "bellguard",
@@ -460,7 +462,12 @@ const ANCESTOR: Ancestor = {
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
   // Nobody buys anything before the first heir has fallen.
-  legacy.family = Array.from({ length: GONE_FOR_ALL }, () => ANCESTOR)
+  // One of each kind is among them, so that every branch is there.
+  legacy.family = Array.from({ length: GONE_FOR_ALL }, (_, i) => ({
+    ...ANCESTOR,
+    hero: HERO_NAMES[i % HERO_NAMES.length],
+  }))
+  legacy.bosses = 1
   legacy.gold = gold
   shop(legacy)
   return legacy.levels
@@ -492,6 +499,60 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
     comeHome(legacy)
     chronicle(legacy, run.deeds.done)
     heirs.push({ lit: candles.length, upgrades: result.upgrades, result })
+  }
+  return heirs
+}
+
+/**
+ * Heir after heir, for as long as there is something to buy, or until this many are
+ * gone. Tells what each brought home, how long that took, and what could be bought.
+ */
+export const playHen = (seed: number, level: LevelName, most: number) => {
+  const legacy = createLegacy(seed)
+  const heirs: {
+    gold: number
+    steps: number
+    hasWon: boolean
+    lit: number
+    bought: number
+    levels: number
+    /** What the cheapest thing costs that is left to buy. */
+    next: number
+  }[] = []
+  const levelsOf = () => sum(Object.values(legacy.levels))
+  while (heirs.length < most) {
+    const gone = legacy.family.length
+    const heir =
+      gone > 0 ? drawHeirs(legacy, undefined, legacy.deeds)[0] : FIRST_HEIR
+    visitWorkshop(legacy)
+    const had = levelsOf()
+    shop(legacy)
+    const levels = levelsOf()
+    const candles = candleNames.slice(0, mostLit(legacy))
+    const { run, result } = playRun({
+      random: draw(legacy, 2 ** 32),
+      heir,
+      levels: legacy.levels,
+      level,
+      candles,
+      worn: outfitOf(legacy.gear),
+      renown: renownOf(legacy),
+      gone,
+      left: leftOf(legacy),
+    })
+    endRun(legacy, run)
+    comeHome(legacy)
+    chronicle(legacy, run.deeds.done)
+    const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
+    heirs.push({
+      gold: run.gold,
+      steps: result.steps,
+      hasWon: run.ending === "won",
+      lit: candles.length,
+      bought: levels - had,
+      levels,
+      next: Math.min(...costs.map((cost) => cost ?? Infinity)),
+    })
   }
   return heirs
 }

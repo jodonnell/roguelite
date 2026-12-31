@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { CALM_STEPS } from "@/src/sim/tricks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { play, playUntil } from "@/test/sim/play"
-import { doneBy, foesOf, isFree, typesOf, wearing } from "./wearing"
+import { doneBy, foesOf, isFree, wearing } from "./wearing"
 
 /*
  * The last level of each upgrade is worth saving for: it does something that the
@@ -120,8 +120,8 @@ describe("the last level", () => {
   })
 
   it("of the charm goes through all that is in its way", () => {
-    const { last, before } = atTheEnd("thirdCharm", (level) => {
-      const run = wearing("thirdCharm", { level, floor: "#..@....c.c....#" })
+    const { last, before } = atTheEnd("partingWord", (level) => {
+      const run = wearing("partingWord", { level, floor: "#..@....c.c....#" })
       for (const foe of foesOf(run)) foe.health = 1000
       run.hero.swings = 2
       return lostBy(run, () => {
@@ -216,26 +216,6 @@ describe("the last level", () => {
     })
     expect(before).toEqual([0])
     expect(last[0]).toBeGreaterThan(0)
-  })
-
-  it("of the pocket gives the dash back", () => {
-    const { last, before } = atTheEnd("backPocket", (level) => {
-      const run = wearing("backPocket", {
-        hero: "magpie",
-        level,
-        floor: "#......@.c.....#",
-      })
-      foesOf(run)[0].facing = 1
-      run.hero.dashRest = 30
-      const events = play(run, { attack: true }, 1)
-      const isPicked = ({ events: now }: Run) =>
-        now.some(({ type }) => type === "pocket")
-      events.push(...playUntil(run, isPicked))
-      expect(typesOf(events)).toContain("pocket")
-      return run.hero.dashRest
-    })
-    expect(before).toBeGreaterThan(0)
-    expect(last).toBe(0)
   })
 
   it("of the spine puts what hits the stone into its blow", () => {

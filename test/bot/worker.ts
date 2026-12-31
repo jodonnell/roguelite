@@ -9,6 +9,7 @@ import {
   outfitFor,
   playBoss,
   playCandles,
+  playHen,
   playLegacy,
   playRoom,
   playRun,
@@ -35,7 +36,7 @@ type Job =
       isPlain?: boolean
       boss?: RoomName
     }
-  | { kind: "candles"; seed: number; level: LevelName; most: number }
+  | { kind: "candles" | "hen"; seed: number; level: LevelName; most: number }
   | { kind: "castles"; seed: number; heirs: number }
   | { kind: "family"; seed: number; level: LevelName; heirs: number }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
@@ -63,6 +64,8 @@ const play = (job: Job) => {
       return lookAtFamily(job.seed, job.heirs)
     case "family":
       return playFamily(job.seed, job.level, job.heirs)
+    case "hen":
+      return playHen(job.seed, job.level, job.most)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }

@@ -149,8 +149,6 @@ export type GameEvent = Readonly<
     | { type: "peep"; value: number }
     /** The hero gets up again where it would have fallen, with this much health. */
     | { type: "hatch"; value: number }
-    /** A foe was hit from behind, and this much gold falls out of its pocket. */
-    | { type: "pocket"; value: number }
     | { type: "burst"; shot: ShotLook }
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
@@ -208,7 +206,14 @@ export type GameEvent = Readonly<
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }
     /** An upgrade does something here, as far as this, in a word of its own. */
-    | { type: "upgrade"; upgrade: UpgradeName; what: string; reach: number }
+    | {
+        type: "upgrade"
+        upgrade: UpgradeName
+        what: string
+        reach: number
+        /** Where it goes to from there, if it goes anywhere. */
+        to?: Readonly<{ x: number; y: number }>
+      }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A find is gone for good: another one has eaten it. */

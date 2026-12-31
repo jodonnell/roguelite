@@ -104,7 +104,7 @@ const eat = (run: Run, guest: Guest) => {
 export const hungryRoom: Candle = {
   name: "The Hungry Room",
   rule: "One of the rooms is hungry, and comes after you. Don’t dawdle, and mind its teeth.",
-  riches: 0.15,
+  riches: 0.07,
   flame: "#b4f07a",
   step(run) {
     const { guest, at } = run.candles
