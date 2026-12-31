@@ -113,6 +113,8 @@ export type Stats = {
   eggHealth: number
   /** The part that hits lose while it swings, and then they don't stop it either. */
   steadiness: number
+  /** Hits that take no more than this don't stop it in a blow, a dash or a plunge. */
+  poise: number
   /** What each hit on it takes from the foes around it, as a part of its damage. */
   answer: number
   /** What a dash takes from all it goes through, as a part of the damage. */
@@ -197,6 +199,7 @@ export const PLAIN_STATS = {
   eggs: 0,
   eggHealth: 0,
   steadiness: 0,
+  poise: 0,
   answer: 0,
   dashDamage: 0,
   flames: 0,

@@ -84,7 +84,8 @@ export const hurtHero = (
   const lost = harmOf(run, isSteady ? damage * (1 - steadiness) : damage)
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
-  if (!isSteady) {
+  const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
+  if (!isSteady && !(isBusy && damage <= stats.poise)) {
     hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
     hero.vy = -THROW_UP / stats.weight
     hero.isJumping = false
