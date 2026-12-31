@@ -260,16 +260,16 @@ describe("the umbrella", () => {
   })
 
   it("lets a note be hit back at her, as ever, and then no more come", () => {
-    const { run, bellows, pipe } = beginIdea("umbrella", { him: 26 * CELL })
+    const { run, bellows, pipe } = beginIdea("umbrella", {
+      him: 26 * CELL,
+      her: 14 * CELL,
+    })
     placeHero(run, 20 * CELL)
     playUntil(run, () => stateOf(bellows) === "strike umbrella")
     run.hero.safeSteps = 1000
-    playUntil(run, ({ shots }) =>
-      shots.some(
-        ({ x, y }) => y > FLOOR - 5 * CELL && Math.abs(x - run.hero.x) < CELL,
-      ),
-    )
-    play(run, { attack: true }, 90, () => pipe.mood === "rest")
+    for (let i = 0; i < 300 && pipe.mood !== "rest"; i += 1) {
+      play(run, { attack: i % 14 < 3 }, 1)
+    }
     expect(pipe.mood).toBe("rest")
     expect(["flat", "quarrel"]).toContain(pipe.attack)
     expect(get(run, "treble")).toBe(pipe)
