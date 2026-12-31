@@ -92,6 +92,9 @@ export type Hero = Body & {
   swings: number
   /** For how many steps it has held this swing back. */
   charge: number
+  /** How many hits in a row it has had, and for how long they still count. */
+  streak: number
+  streakLeft: number
   /** What it has hit in this swing already, by number. */
   struck: number[]
   /** A plunge has just landed. */
@@ -119,6 +122,8 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   spellRest: 0,
   swings: 0,
   charge: 0,
+  streak: 0,
+  streakLeft: 0,
   struck: [],
   hasSlammed: false,
 })
@@ -268,8 +273,9 @@ const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
 }
 
 /** Swings, or plunges if it is in the air and down is held. */
-const tryAttack = (hero: Hero, events: GameEvent[]) => {
-  if (hero.attackWait === 0 || hero.move !== "free") return
+const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
+  const isWanted = hero.attackWait > 0 || (stats.repeats && hero.held.attack)
+  if (!isWanted || hero.move !== "free") return
   faceWay(hero)
   hero.attackWait = 0
   hero.struck = []
@@ -326,7 +332,7 @@ const MOVES: Record<
     jump(hero, grid, events)
     cutJump(hero)
     if (!phase) startMove(hero, "free")
-    tryAttack(hero, events)
+    tryAttack(hero, stats, events)
     tryDash(hero, events)
   },
   plunge(hero, stats, _, events) {
@@ -340,7 +346,7 @@ const MOVES: Record<
     run(hero, stats.speed)
     jump(hero, grid, events)
     cutJump(hero)
-    tryAttack(hero, events)
+    tryAttack(hero, stats, events)
     tryDash(hero, events)
   },
 }
@@ -384,6 +390,8 @@ export const stepHero = (
   hero.safeSteps = countDown(hero.safeSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
+  hero.streakLeft = countDown(hero.streakLeft)
+  if (hero.streakLeft === 0) hero.streak = 0
   MOVES[hero.move](hero, stats, grid, events)
   move(hero, grid, stats, events)
 }

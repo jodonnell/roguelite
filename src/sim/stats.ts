@@ -34,6 +34,17 @@ export type Stats = {
   /** For how many steps a swing can be held back, and how much harder it gets. */
   chargeSteps: number
   chargeDamage: number
+  /** For how long a hit stops everything. */
+  hitFreeze: number
+  /** It swings on and on while the key is held. */
+  repeats: boolean
+  /**
+   * How much harder each hit in a row makes the next one, how many of them count,
+   * and the steps until they are forgotten.
+   */
+  streakDamage: number
+  streakMost: number
+  streakSteps: number
   speed: number
   /** Fireflies sent out by one spell, and the steps until the next. */
   fireflies: number
@@ -69,6 +80,11 @@ export const PLAIN_WEAPON = {
   nearDamage: 1,
   chargeSteps: 0,
   chargeDamage: 1,
+  hitFreeze: 5,
+  repeats: false,
+  streakDamage: 0,
+  streakMost: 0,
+  streakSteps: 0,
 } satisfies Partial<Stats>
 
 /**

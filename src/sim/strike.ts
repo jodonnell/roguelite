@@ -63,7 +63,7 @@ const hitIn = (
   damageTo: (foe: Foe) => number,
   wayTo: (foe: Foe) => Direction = () => run.hero.facing,
 ): boolean => {
-  const { hero } = run
+  const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
   const isMet = (id: number, other: Box) =>
     !hero.struck.includes(id) && overlaps(box, other)
@@ -76,6 +76,10 @@ const hitIn = (
   for (const prop of propsMet) {
     hero.struck.push(prop.id)
     hitProp(run, prop)
+  }
+  if (foesMet.length > 0) {
+    hero.streak = Math.min(stats.streakMost, hero.streak + 1)
+    hero.streakLeft = stats.streakSteps
   }
   return foesMet.length + propsMet.length > 0
 }
@@ -119,10 +123,12 @@ const slam = (run: Run) => {
 const swingDamage = ({ hero, stats }: Run, foe: Foe): number => {
   const gap = Math.abs(foe.x - hero.x) - foe.width / 2
   const isAtTip = gap >= stats.reach * stats.tipFrom
+  const angry = 1 + stats.streakDamage * hero.streak
   const held = hero.charge / Math.max(1, stats.chargeSteps)
   return (
     stats.damage *
     (isAtTip ? 1 : stats.nearDamage) *
+    angry *
     (1 + (stats.chargeDamage - 1) * held)
   )
 }
