@@ -1,7 +1,9 @@
+import { isAtFullTilt, isGalloping } from "@/src/sim/heroes/knacks/warhorse"
 import type { Glass } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
-import { type Change, fallenWith, hold, type Moves, once } from "./moves"
+import { easeOut, overshoot, swingOver } from "../pose"
+import { aim, type Change, fallenWith, hold, type Moves, once } from "./moves"
 
 const COAT = ["#c8642c", "#b9561f"]
 const DARK_COAT = "#8f3f1a"
@@ -40,6 +42,82 @@ const running = (stride: number): Change => {
     farLegY: -Math.max(0, -lift) * 22,
     farLegTurn: swing * 0.7 - Math.max(0, -lift) * 0.4,
   }
+}
+
+/**
+ * Nose down and lance level: both forelegs reach out, and then both are under it.
+ * At full tilt it lies even lower.
+ */
+const galloping = (stride: number, low: number): Change => {
+  const swing = Math.sin(stride)
+  const lift = Math.cos(stride)
+  const lean = 0.3 + low * 0.1
+  return {
+    lean,
+    tall: 0.96 + lift * 0.05,
+    y: -Math.max(0, lift) * 16,
+    bodyX: 6,
+    bodyTurn: 0.04,
+    helmX: 5 + swing * 4,
+    helmTurn: -0.16 + swing * 0.08,
+    // The lance stays level, whatever goes on under it.
+    ...hold(50, -66, -lean - 0.04),
+    farHandX: 40 + swing * 12,
+    farHandY: -86,
+    nearLegX: 14 + swing * 24,
+    nearLegY: -8 - Math.max(0, lift) * 10,
+    nearLegTurn: -swing * 1.15,
+    farLegX: -8 + swing * 22,
+    farLegY: -6 - Math.max(0, lift) * 8,
+    farLegTurn: 0.3 - swing * 1.15,
+  }
+}
+/** It stands on its hind legs and strikes the air with the others. */
+const rearing = (time: number): Change => {
+  const paw = Math.sin(time * 0.8)
+  return {
+    lean: -0.42,
+    tall: 1.1,
+    helmTurn: -0.1,
+    helmY: -4,
+    ...hold(48 + paw * 8, -122 - paw * 8, -0.7),
+    farHandX: 56 - paw * 8,
+    farHandY: -108 + paw * 10,
+    nearLegX: 24,
+    nearLegTurn: 0.35,
+    farLegX: -14,
+    farLegTurn: 0.45,
+  }
+}
+/** It already looks the other way, and slides on with its hooves dug in. */
+const wheeling: Change = {
+  lean: 0.44,
+  tall: 0.86,
+  bodyY: 8,
+  helmTurn: -0.3,
+  ...hold(48, -76, -0.5),
+  farHandX: 30,
+  farHandY: -98,
+  nearLegX: 6,
+  nearLegTurn: 0.7,
+  farLegX: -34,
+  farLegTurn: 0.95,
+}
+/** On its hind parts, with all four in the air. */
+const stumbling: Change = {
+  lean: -0.52,
+  tall: 0.9,
+  bodyY: 10,
+  helmTurn: 0.3,
+  ...hold(56, -96, -1.3),
+  farHandX: 46,
+  farHandY: -118,
+  nearLegX: 34,
+  nearLegY: -10,
+  nearLegTurn: -1.2,
+  farLegX: 6,
+  farLegY: -6,
+  farLegTurn: -0.8,
 }
 
 /** Nearly there at once, and then it leans on it. */
@@ -220,6 +298,27 @@ const moves: Partial<Moves> = {
     }
   },
   boredSteps: 140,
+  knack({ hero }, { time, stride }) {
+    const { knack } = hero
+    if (knack?.of !== "warhorse") return null
+    if (hero.move === "knack") {
+      if (knack.phase === "rear") {
+        return aim("rear", 9, overshoot, rearing(time))
+      }
+      return knack.phase === "wheel"
+        ? aim("wheel", 5, easeOut, wheeling)
+        : aim("stumble", 7, overshoot, stumbling)
+    }
+    if (!isGalloping(knack) || hero.move !== "free") return null
+    // In the air it stretches out, as over a fence.
+    const at = hero.isGrounded ? stride : Math.PI / 2
+    return aim(
+      "gallop",
+      7,
+      swingOver,
+      galloping(at, isAtFullTilt(knack) ? 1 : 0),
+    )
+  },
 }
 
 /** A leg with a tuft of cream over a dark hoof. */

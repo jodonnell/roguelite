@@ -71,7 +71,7 @@ const LANCE_BOTTOM = 14
 const RIDDEN_STEPS = 24
 
 export const isGalloping = ({ phase }: WarhorseKnack) => phase === "gallop"
-const isAtFullTilt = ({ row }: WarhorseKnack) => row >= FULL_TILT
+export const isAtFullTilt = ({ row }: WarhorseKnack) => row >= FULL_TILT
 
 const tell = ({ hero, events }: Run, what: string, force: number) => {
   const { x, y } = hero

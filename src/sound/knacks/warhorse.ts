@@ -1,3 +1,52 @@
+import { bar, later, noise, tone, vary } from "../synth"
+import type { Synth } from "../synth"
 import type { KnackSounds } from "./sounds"
 
-export const warhorse: KnackSounds = {}
+/** One hoof on stone. */
+const hoof = (synth: Synth, loud: number) => {
+  const from = vary(210, 0.08)
+  tone(synth, { from, to: from * 0.5, length: 0.07, loud, attack: 0.002 })
+  noise(synth, { from: vary(1500, 0.1), length: 0.03, loud: loud * 0.5, q: 2 })
+}
+/** Hooves that come down one after the other. */
+const hooves = (synth: Synth, after: readonly number[], loud: number) => {
+  for (const seconds of after) hoof(later(synth, seconds), loud)
+}
+
+/** A neigh: it goes up, shivers, and comes down again. */
+const neigh = (synth: Synth, pitch: number, loud: number) => {
+  const wobble = { rate: 17, depth: pitch * 0.09 }
+  const shape = { type: "sawtooth", cutoff: 2400, wobble } as const
+  tone(synth, { ...shape, from: pitch, to: pitch * 1.7, length: 0.16, loud })
+  tone(later(synth, 0.13), {
+    ...shape,
+    from: pitch * 1.7,
+    to: pitch * 0.8,
+    length: 0.34,
+    loud,
+  })
+}
+
+export const warhorse: KnackSounds = {
+  gallop: (synth) => hooves(synth, [0, 0.07, 0.14, 0.3, 0.37, 0.44], 0.3),
+  ride(synth) {
+    hoof(synth, 0.35)
+    bar(synth, { pitch: vary(620, 0.03), length: 0.35, loud: 0.2 })
+  },
+  // The lance rings, and it is heard that nothing stops it now.
+  fullTilt(synth) {
+    bar(synth, { pitch: 830, length: 0.6, loud: 0.24 })
+    bar(later(synth, 0.07), { pitch: 1245, length: 0.7, loud: 0.2 })
+    neigh(synth, 520, 0.1)
+  },
+  rear: (synth) => neigh(synth, vary(430), 0.13),
+  wheel(synth) {
+    noise(synth, { from: 2600, to: 900, length: 0.17, loud: 0.26, q: 1.4 })
+    hooves(synth, [0.1, 0.16], 0.28)
+  },
+  stumble(synth) {
+    neigh(synth, 340, 0.1)
+    hooves(synth, [0, 0.09, 0.15, 0.27], 0.34)
+  },
+  noShoe: (synth) => hoof(synth, 0.16),
+}
