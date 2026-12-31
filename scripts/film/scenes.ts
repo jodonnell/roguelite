@@ -125,6 +125,25 @@ const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
 
+/** The foes of the last roofs but one, on an even floor there. */
+const roofs = (stage: (run: Run) => void, press?: Press) => () =>
+  inRoom({
+    room: "bellRopes",
+    part: 3,
+    column: 9,
+    floor: 24,
+    stage(run) {
+      alone(run)
+      stage(run)
+      // It is about to begin.
+      for (const foe of run.rooms[run.at].foes) {
+        Object.assign(foe, { stunSteps: 0, moodSteps: 74, facing: -1 })
+      }
+    },
+    press,
+    steps: 210,
+  })
+
 /** One that is new to the family begins in the entrance of a part further in. */
 const entrance = (part: number, hero: HeroName) => (): Scene => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
@@ -511,6 +530,22 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "entrance-attic": entrance(2, "beekeeper"),
   "entrance-roofs": entrance(3, "miller"),
   "entrance-written": entrance(4, "warhorse"),
+  "roofs-rod-hero": roofs(
+    (run) => {
+      put(run, "rodomontade", { away: 5, health: 40 })
+    },
+    (at) => ({ right: at > 70 && at < 84 }),
+  ),
+  "roofs-rod-struck": roofs(
+    (run) => {
+      put(run, "rodomontade", { away: 2, health: 40 })
+    },
+    (at) => ({ attack: at >= 58 && at < 60, left: at > 76 && at < 100 }),
+  ),
+  "roofs-rod-other": roofs((run) => {
+    put(run, "rodomontade", { away: 5, health: 40 })
+    put(run, "dandelord", { away: 9, up: 4, health: 12 })
+  }),
   upgrade() {
     const game = realGame(5000)
     goTo(game, "upgrades")

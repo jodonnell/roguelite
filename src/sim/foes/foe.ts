@@ -9,6 +9,7 @@ import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Heft } from "./hundredwightHeft"
 import type { FoeName } from "./index"
+import type { Bolt } from "./rodomontade"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
@@ -92,6 +93,8 @@ export type Foe = Body & {
   heft?: Heft
   /** What the Stenotaph is up to. It is never changed in place. */
   clerk?: Clerk
+  /** The lightning that a Rodomontade calls. It is never changed in place. */
+  bolt?: Bolt | null
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }

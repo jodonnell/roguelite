@@ -18,6 +18,9 @@ const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
+const BOLT = ["#fff6c8", "#ffd45a", "#bff4ff"]
+const SOOT = ["#6a5a8a", "#a89ac0", "#4a3a6a"]
+
 type At = Readonly<{ x: number; y: number }>
 
 /** What foes do beside their moods, by the word that they have for it. */
@@ -231,6 +234,29 @@ const antics: Readonly<
     wakes(at, { ring, burst }) {
       ring(at, 70, INK_COLORS, 12)
       burst(at, { count: 6, colors: INK_COLORS, vy: -6, speed: 4, size: 14 })
+    },
+  },
+  rodomontade: {
+    startled(at, { ring, say }) {
+      ring(at, 60, GOLD, 10)
+      say("eek!", { x: at.x, y: at.y - 24 }, { color: "#bff4ff", size: 0.8 })
+    },
+    strikes(at, { ring, burst, glow, crack, shakeBy }) {
+      glow(at, 300, "#fff0b0", 12)
+      ring(at, 120, BOLT, 12)
+      crack(at, { way: Math.PI / 2, reach: 110, colors: BOLT, count: 7 })
+      burst(at, { count: 9, colors: BOLT, speed: 11, size: 20, life: 26 })
+      shakeBy(14)
+    },
+    struck(at, { ring, burst, after }) {
+      ring(at, 90, BOLT, 16)
+      for (let i = 0; i < 4; i += 1) {
+        const from = { x: at.x, y: at.y + 60 }
+        const smoke = { colors: SOOT, inFront: 1, gravity: -0.05, life: 54 }
+        after(8 + i * 14, () =>
+          burst(from, { count: 3, vy: -2.4, speed: 1, size: 26, ...smoke }),
+        )
+      }
     },
   },
   slipsmith: {

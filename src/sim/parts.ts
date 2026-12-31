@@ -151,6 +151,7 @@ export const parts: readonly Part[] = [
     foes: [
       "moonbob",
       "dandelord",
+      "rodomontade",
       "buttress",
       "omnibus",
       "sloshpot",

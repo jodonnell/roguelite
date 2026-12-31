@@ -6,6 +6,7 @@ import { gavelkind } from "./gavelkind"
 import type { Ground } from "./ground"
 import { drawOil } from "./oil"
 import { pewter } from "./pewter"
+import { rodomontade } from "./rodomontade"
 import { slipsmith } from "./slipsmith"
 
 /** Those that do something to the floor. */
@@ -13,6 +14,7 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
   gavelkind,
   pewter,
+  rodomontade,
   slipsmith,
 }
 

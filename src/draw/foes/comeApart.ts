@@ -210,6 +210,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     apart: 3,
     isFromBelow: true,
   },
+  // It shuts up like a telescope, and then doesn't.
+  rodomontade: {
+    most: "springs",
+    but: { topples: ["skirt"], clatters: ["nearArm", "farArm"] },
+    apart: 3,
+  },
   slipsmith: {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },
