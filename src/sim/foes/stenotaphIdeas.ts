@@ -46,10 +46,14 @@ export const remember = (foe: Foe, run: Run) => {
   antic(foe, run, "has an idea", { x: foe.x, y: foe.y - foe.height })
 }
 
+/** He is proud of it: it comes at least so often, and for every cross. */
+const EVERY = 4
+
 /** What he does instead of what he always did. */
 export const ownWay = (foe: Foe, run: Run, attack: string): string => {
   const { idea } = clerkOf(foe)
-  if (!idea || attack !== "cross") return attack
+  const isDue = attack === "cross" || foe.turns % EVERY === EVERY - 1
+  if (!idea || !isDue) return attack
   // On that page the echo is far away, on the other side.
   return idea === "stays" && bookIn(run)?.isMirrored ? attack : idea
 }
@@ -93,9 +97,12 @@ const sayAll = (book: Book): Book => {
   return { ...book, lines }
 }
 
+/** He took his time before it, and goes right on after it. */
+const RESTS = 16
+
 const stop: Attack = {
   windupSteps: 62,
-  restSteps: 44,
+  restSteps: RESTS,
   aim(foe, { hero }, stepsLeft) {
     if (stepsLeft < PEN_RESTS) return
     foe.aimX = hero.x
@@ -121,7 +128,7 @@ const STAYS_STEPS = 14
 const stays: Attack = {
   windupSteps: STAYS_WINDUP,
   isSteady: true,
-  restSteps: 44,
+  restSteps: RESTS,
   aim(foe, run) {
     if (foe.moodSteps > 1) return
     const book = bookIn(run)

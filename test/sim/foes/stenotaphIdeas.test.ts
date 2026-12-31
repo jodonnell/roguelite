@@ -91,6 +91,25 @@ describe("the Stenotaph, who thinks about a family", () => {
   })
 })
 
+it.each(IDEAS)("has him do it again and again: %s", (idea) => {
+  const run = thinking(idea)
+  const foe = him(run)
+  const seen: string[] = []
+  foe.attack = "ready"
+  setMood(foe, "idle")
+  let { turns } = foe
+  for (let i = 0; i < 4000 && seen.length < 12; i += 1) {
+    run.hero.safeSteps = 99
+    play(run, {}, 1)
+    if (foe.turns !== turns) seen.push(foe.attack)
+    turns = foe.turns
+  }
+  for (let i = 0; i + 4 <= seen.length; i += 1) {
+    expect(seen.slice(i, i + 4)).toContain(idea)
+  }
+  expect(new Set(seen).size).toBeGreaterThan(2)
+})
+
 describe("his full stop", () => {
   it.each(NAMES)("says at once what a %s has just written", (hero) => {
     const run = thinking("stop", hero)

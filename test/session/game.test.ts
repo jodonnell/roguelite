@@ -97,6 +97,13 @@ beforeEach(() => {
   saved = null
 })
 
+it("tells the last lord how many times the family has beaten him", () => {
+  const game = newGame()
+  win(game)
+  win(game)
+  expect(toRun(game).wins).toBe(2)
+})
+
 describe("the great window", () => {
   it("keeps a pane from the moment it is found, though the page is closed", () => {
     const game = newGame()
