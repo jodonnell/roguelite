@@ -24,11 +24,11 @@ export type Bee = Body & {
 }
 
 const BEE_SIZE = 26
-const STINGS = 3
+const STINGS = 5
 const FIRST_STING = 12
 const STING_EVERY = 30
 /** What one that is called does to all on its way, in stings. */
-const CALLED_STINGS = 2.5
+const CALLED_STINGS = 5
 const CALL_REST = 18
 /** They pull what they hit along a little, but not into their keeper. */
 const CALLED_PULL = 0.35
@@ -43,8 +43,9 @@ const THERE_WITHIN = 34
 const NEXT_WITHIN = 460
 
 /** They circle around the hive on their keeper's back. */
-const CIRCLE_ACROSS = 66
-const CIRCLE_DOWN = 22
+const CIRCLE_BEHIND = 54
+const CIRCLE_ACROSS = 46
+const CIRCLE_DOWN = 26
 const CIRCLE_STEPS = 15
 
 export const createBees = ({ x, y }: Hero, { bees }: Stats): Bee[] =>
@@ -67,8 +68,8 @@ const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
 const placeAtHome = ({ hero, step, bees }: Run, i: number) => {
   const turn = step / CIRCLE_STEPS + (i / bees.length) * Math.PI * 2
   return {
-    x: hero.x - hero.facing * 26 + Math.cos(turn) * CIRCLE_ACROSS,
-    y: hero.y - hero.height * 0.72 + Math.sin(turn * 2) * CIRCLE_DOWN,
+    x: hero.x - hero.facing * CIRCLE_BEHIND + Math.cos(turn) * CIRCLE_ACROSS,
+    y: hero.y - hero.height * 0.74 + Math.sin(turn) * CIRCLE_DOWN,
   }
 }
 

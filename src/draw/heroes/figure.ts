@@ -83,6 +83,10 @@ export type HeroGlass = Readonly<{
   farArm?: Glass
   /** Whether the near arm is seen before the head, as it would be behind a beard. */
   isArmInFront?: boolean
+  /** Whether the far arm is seen before a weapon as broad as a door. */
+  isWeaponAtBack?: boolean
+  /** Whether it brings the weapon to its face when it is bored. */
+  isBoredInFront?: boolean
   /** Stands on the hips. */
   body: Glass
   /** Lies around the neck, over the shoulders, and ruffles in the air. */
@@ -99,6 +103,8 @@ export type HeroGlass = Readonly<{
   weaponLength: number
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
+  /** What it is like while its door stands somewhere else. */
+  withKey?: HeroGlass
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
   ownColors: readonly string[]
@@ -192,7 +198,9 @@ const joinParts = (glass: HeroGlass) => {
     ? [collar, helm, nearArm]
     : [nearArm, collar, helm]
   const orders = {
-    behind: [farWeapon, farArm, weapon, body, ...front],
+    behind: glass.isWeaponAtBack
+      ? [farWeapon, weapon, farArm, body, ...front]
+      : [farWeapon, farArm, weapon, body, ...front],
     before: [body, farWeapon, weapon, farArm, ...front],
     foremost: [farWeapon, farArm, body, collar, helm, weapon, nearArm],
   }
@@ -728,7 +736,11 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)
       if (hero.move === "plunge") parts.layer("before")
-      else parts.layer(doing === "slam" ? "foremost" : "behind")
+      else {
+        const isInFront =
+          doing === "slam" || (doing === "bored" && glass.isBoredInFront)
+        parts.layer(isInFront ? "foremost" : "behind")
+      }
       parts.look(gaze)
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),

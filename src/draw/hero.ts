@@ -15,21 +15,33 @@ export const drawHero = (name: HeroName): Container =>
 export const createHeroView = (): HeroFigure => {
   for (const look of Object.values(heroLooks)) {
     preloadGlass(picturesOf(look))
+    if (look.withKey) preloadGlass(picturesOf(look.withKey))
   }
   const view = new Container()
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
   moth.fill("#f5ecd2").stroke({ color: INK, width: 3 })
   view.addChild(moth)
-  let shown: { run: Run; figure: HeroFigure } | null = null
+  let shown: { run: Run; figure: HeroFigure; keyed?: HeroFigure } | null = null
 
   /** Each run begins with a new one, so that nothing is left of the last. */
   const show = (run: Run): HeroFigure => {
-    if (shown?.run === run) return shown.figure
-    shown?.figure.view.destroy({ children: true })
-    const figure = createFigure(heroLooks[run.heir.hero])
-    view.addChildAt(figure.view, 0)
-    shown = { run, figure }
-    return figure
+    if (shown?.run !== run) {
+      shown?.figure.view.destroy({ children: true })
+      shown?.keyed?.view.destroy({ children: true })
+      const { withKey, ...look } = heroLooks[run.heir.hero]
+      shown = {
+        run,
+        figure: createFigure(look),
+        keyed: withKey && createFigure(withKey),
+      }
+      if (shown.keyed) view.addChildAt(shown.keyed.view, 0)
+      view.addChildAt(shown.figure.view, 0)
+    }
+    const { figure, keyed } = shown
+    if (!keyed) return figure
+    figure.view.visible = !run.door
+    keyed.view.visible = !!run.door
+    return run.door ? keyed : figure
   }
 
   return {
