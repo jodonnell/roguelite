@@ -73,9 +73,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.view },
+    laundry,
     { view: furniture.view, draw: furniture.draw },
     { ...roomName, draw: () => roomName.draw(world) },
-    laundry,
     leaves,
     stands,
     things,
@@ -86,8 +86,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
-    { view: furniture.front },
     { view: finds.front },
+    { view: furniture.front },
     {
       view: effects.front,
       step: (now) => effects.step(now, camera.at(1)),
@@ -119,8 +119,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       // The room is lit by what stands in it.
       furniture.step(now)
-      room.step(now, furniture.lights())
       flashes.step()
+      room.step(now, furniture.lights())
       for (const { step } of layers) step?.(now)
       hud.step(now, camera.at(1))
       story.step(now)

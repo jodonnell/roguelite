@@ -29,6 +29,7 @@ import {
   screenAt,
 } from "@/src/sim/rooms/template"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
+import { stepFurniture, strikeFurniture } from "@/src/sim/stepFurniture"
 import { offerWeapon } from "@/src/sim/stands"
 import type { Ledge } from "@/src/sim/furniture/piece"
 import type { Stats } from "@/src/sim/stats"
@@ -109,6 +110,24 @@ const restingIn = (
     run.rooms[run.at].pieces.forEach(pose)
     return ledgesOf(run)
   })
+
+/** So long after a blow, all furniture is at rest again. */
+const SETTLED = 20 * 60
+/** The room, and the same of its furniture, after all there is to be struck was struck. */
+const struckIn = (plan: Plan, furniture: RoomTemplate["furniture"]) => {
+  const run = newRun()
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
+  run.hero.x = -SCREEN_WIDTH
+  const [right, bottom] = [plan.grid[0].length * CELL, plan.grid.length * CELL]
+  strikeFurniture(run, { left: 0, right, top: 0, bottom }, [])
+  for (let step = 0; step < SETTLED; step += 1) stepFurniture(run)
+  const { grid, pieces } = run.rooms[run.at]
+  const poses = posesOf(Object.values(furniture ?? {})).map((pose) => {
+    pieces.forEach(pose)
+    return ledgesOf(run)
+  })
+  return { now: { ...plan, grid }, poses }
+}
 
 /** Holds a hero that has come down on one of them, as the rules do. */
 const holdOn = (ledges: readonly Ledge[], hero: Hero) => {
@@ -322,8 +341,7 @@ export const testRooms = (file: number) => {
       }
     })
 
-    it("has every jar and chest in reach", () => {
-      const { spots } = playing(standAt(plan, 0))
+    const expectPropsInReach = (spots: readonly Spot[]) => {
       for (const { mark, x, y } of plan.marks) {
         if (!propByMark(mark)) continue
         const isNear = spots.some(
@@ -332,6 +350,15 @@ export const testRooms = (file: number) => {
         )
         expect(isNear, `${mark} at ${x / CELL}, ${y / CELL}`).toBe(true)
       }
+    }
+    it("has every jar and chest in reach", () => {
+      expectPropsInReach(playing(standAt(plan, 0)).spots)
+    })
+
+    it.runIf(furniture)("has them in reach after all in it was struck", () => {
+      const { now, poses: left } = struckIn(plan, furniture)
+      const after = createSearch(now, left)
+      expectPropsInReach(after(standAt(now, 0)).spots)
     })
 
     it("has every weapon that it offers in reach", () => {
