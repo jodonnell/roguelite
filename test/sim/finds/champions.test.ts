@@ -3,8 +3,8 @@ import { isAtTrick, TRICK } from "@/src/sim/champions/champion"
 import { crown } from "@/src/sim/champions/crown"
 import type { FindName } from "@/src/sim/finds"
 import type { FoeName } from "@/src/sim/foes"
-import { stepFinds } from "@/src/sim/finds/stepFinds"
-import { hurtFoe } from "@/src/sim/hurt"
+import { freshSpell } from "@/src/sim/conjure"
+import { letOut } from "@/src/sim/finds/pickledBees"
 import { play } from "../play"
 import { fieldWith, putFoe } from "./field"
 
@@ -20,22 +20,20 @@ const facing = (find: FindName, kind: FoeName) => {
 const KINDS: readonly FoeName[] = ["puddlewick", "sloshpot", "candleback"]
 
 describe("a find against the trick of a champion", () => {
-  it.each(KINDS)("doesn't have a %s clap in the middle of it", (kind) => {
-    const { run, lord } = facing("jestersApplause", kind)
-    const other = putFoe(run, -240, { health: 1 })
-    const third = putFoe(run, -300, { isStill: false })
-    hurtFoe(run, other, 10, -1)
-    stepFinds(run)
-    expect(third.stunSteps).toBeGreaterThan(0)
-    expect(run.rooms[run.at].foes).not.toContain(other)
+  it.each(KINDS)("holds a %s, but lets it end what it was at", (kind) => {
+    const { run, lord } = facing("librariansShush", kind)
+    const other = putFoe(run, -240, { isStill: false })
+    run.spell = freshSpell("springCabbage")
+    play(run, { conjure: true }, 2)
+    expect(other.heldSteps).toBeGreaterThan(0)
+    expect(lord.heldSteps).toBeGreaterThan(0)
     expect(isAtTrick(lord)).toBe(true)
-    expect(lord.stunSteps).toBe(0)
   })
 
   it.each(KINDS)("stings a %s, but doesn't break it off", (kind) => {
     const { run, lord } = facing("pickledBees", kind)
-    run.finds.tallies.pickledBees = 9
-    for (let i = 0; i < 40 && lord.health === 10_000; i += 1) {
+    letOut(run, { x: lord.x, y: lord.y - 200 }, 9)
+    for (let i = 0; i < 90 && lord.health === 10_000; i += 1) {
       const { moodSteps } = lord
       play(run, {}, 1)
       expect(isAtTrick(lord)).toBe(true)

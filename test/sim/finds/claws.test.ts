@@ -27,7 +27,6 @@ it("hits claws as well as bodies", () => {
   expect(lossOf(kettle.foe)).toBeGreaterThan(0)
 
   const dragon = besideClaw("dragonsLeftovers", 260)
-  dragon.run.finds.tallies.dragonsLeftovers = 1
   dragon.run.hero.facing = 1
   play(dragon.run, { attack: true }, 1)
   play(dragon.run, {}, 30)

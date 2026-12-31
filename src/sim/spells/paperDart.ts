@@ -104,7 +104,7 @@ export const isDart = ({ conjured }: Run): boolean =>
 
 export const paperDart: Spell = {
   name: "Paper Dart",
-  blurb: "Fly as a dart. Strike out of it, and it hits hard.",
+  blurb: "Fly through enemies. Attack in flight for a hard hit.",
   cost: 85,
   aims(run) {
     const near = foesInSight(run, run.hero, DANGER)

@@ -3,7 +3,7 @@ import type { Weapon } from "./weapon"
 /** The top of a tower, on a spring. Whoever holds it is hardly ever down. */
 export const steeple: Weapon = {
   name: "Springy Steeple",
-  blurb: "Attack to spring up, attack to come down. Never stop bouncing.",
+  blurb: "Attack to jump, attack again to dive. Never stop bouncing.",
   stats: {
     damage: 6,
     push: 0.8,

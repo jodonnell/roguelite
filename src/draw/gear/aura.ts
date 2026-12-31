@@ -8,10 +8,11 @@ import { createPart, preloadGlass } from "@/src/draw/glass/part"
 import { arch, box, ellipse } from "@/src/draw/glass/shapes"
 import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
-import { countOf, WHOLE } from "@/src/sim/gear"
+import { countOf, SOME } from "@/src/sim/gear"
 import { LAMP_REACH, LAMP_STEPS } from "@/src/sim/gear/powers/lamplighter"
 import { MOST_READY } from "@/src/sim/gear/powers/lastFair"
 import { MOST_FEATHERS } from "@/src/sim/gear/powers/latePost"
+import { isLow } from "@/src/sim/gear/powers/smallHours"
 import { HELD_STEPS } from "@/src/sim/gear/powers/sundayBell"
 import type { Run } from "@/src/sim/state"
 import { SET_COLORS } from "./colors"
@@ -60,8 +61,8 @@ export const createAuraView = (): AuraView => {
   bellHalo.tint = SET_COLORS.sundayBell[0]
   const bellView = new Container({ children: [bellHalo, held, bell] })
   const coins = new Graphics()
-  const breath = createPart(badgeOf("smallHours")).view
-  const near = new Container({ children: [fan, bellView, coins, breath] })
+  const low = createPart(badgeOf("smallHours")).view
+  const near = new Container({ children: [fan, bellView, coins, low] })
   const pool = new Graphics()
   const lampHalo = createHalo(badgeOf("lamplighter"), 60)
   lampHalo.tint = SET_COLORS.lamplighter[0]
@@ -151,12 +152,10 @@ export const createAuraView = (): AuraView => {
       }
       coins.alpha = 0.8
 
-      const hasBreath =
-        countOf(worn, "smallHours") >= WHOLE && !powers.breaths.includes(at)
-      breath.visible = hasBreath
-      breath.position.set(-side * 46, -112 + 4 * Math.sin(now * 0.05))
-      breath.scale.set(0.19 + 0.008 * Math.sin(now * 0.31))
-      breath.alpha = 0.8
+      // It burns over the hero for as long as there is little health left.
+      low.visible = countOf(worn, "smallHours") >= SOME && isLow(run) && !ending
+      low.position.set(-side * 46, -112 + 4 * Math.sin(now * 0.05))
+      low.scale.set(0.24 + 0.02 * Math.sin(now * 0.31))
 
       const stands = powers.lamp
       lamp.visible = stands?.room === at
