@@ -14,20 +14,20 @@ const CAP = ["#3fb0a4", "#58c0ac", "#2f9c98"]
 
 /**
  * Under the castle the bees dug on until they came out in a cave with a sky of
- * its own. No sun has been here: what is light glows. Olive and wax, with teal.
+ * its own. No sun has been here: what is light glows. Honey and wax, with teal.
  */
 export const honeydeep: Mood = {
-  wall: ["#3a3c1a", "#44441e", "#30381e", "#4c4a20", "#363e24"],
-  column: ["#6c6a30", "#787236", "#5e6434", "#807a40"],
-  niche: ["#5c5e26", "#6a662a", "#4c5c34", "#726c2e"],
-  deep: ["#262a14", "#2e3018"],
-  stone: ["#2c2e1a", "#35341d", "#262c1e", "#3c3a20"],
-  rim: ["#949050", "#888a50", "#a09a58"],
+  wall: ["#5a4a14", "#66521a", "#4c4416", "#705a1c", "#54481c"],
+  column: ["#8c7428", "#9a7e2e", "#7a6c2c", "#a48a38"],
+  niche: ["#86701c", "#967a20", "#6e6428", "#a08426"],
+  deep: ["#30290e", "#3a3012"],
+  stone: ["#3e3414", "#4a3c18", "#352f16", "#54441a"],
+  rim: ["#b89c48", "#a89048", "#c4a850"],
   deck: ["#4a7a70", "#58887a", "#406c68"],
   prop: ["#585828", "#64602c", "#4c5028"],
   trinket: ["#4c9088", "#a09448", "#6a9c78", "#88803c"],
   way: ["#58b8a8", "#68c4b0", "#4caca4"],
-  light: 0.27,
+  light: 0.3,
   outline: "round",
   nave: "combs",
   edge: "drips",

@@ -450,7 +450,9 @@ export const cutHall = (options: HallOptions) => {
           stoneAbove(Math.floor(left) + n, row),
         ),
       )
-      if (rows < ARCH_ROWS) continue
+      const feet = [left, left + wide].map((column) => column * CELL)
+      const isInWay = feet.some((x) => isTaken(x, (row - rows / 2) * CELL))
+      if (rows < ARCH_ROWS || isInWay) continue
       const a = place(left * CELL + 34, row * CELL)
       const b = place((left + wide) * CELL - 34, (row - rows) * CELL)
       const rise = Math.min((b.x - a.x) * 0.5, (a.y - b.y) * 0.5)

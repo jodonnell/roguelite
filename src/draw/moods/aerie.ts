@@ -4,7 +4,7 @@ import type { Cutter } from "@/src/draw/glass/sheet"
 import type { Mood } from "./mood"
 import { cloud, fillSky, ridge, tower } from "./shapes"
 
-const CLOUD = ["#e8eef4", "#d8e2ee", "#f4f2ea", "#c8d6e6"]
+const CLOUD = ["#fbeedd", "#f4e0cf", "#fdf6e6", "#efd8cc"]
 
 const placed = (points: Points, x: number, y: number, size: number) =>
   points.map((value, i) => value * size + (i % 2 ? y : x))
@@ -77,16 +77,16 @@ export const aerie: Mood = {
   sky(cut) {
     fillSky(
       cut,
-      ["#8ab8dc", "#98c4e4", "#7cacd4", "#a8cce4", "#84b4e0"],
-      { x: 700, y: 120, glow: 0.36 },
+      ["#58a0dc", "#6cb0e6", "#4a90d2", "#7cbce8", "#5698e0"],
+      { x: 700, y: 120, glow: 0.42 },
       280,
     )
     for (const [x, y, size] of [
-      [340, 420, 230],
-      [1180, 300, 260],
-      [1960, 460, 280],
-      [2440, 240, 170],
-      [800, 640, 200],
+      [340, 380, 130],
+      [1120, 520, 150],
+      [1760, 330, 120],
+      [2240, 520, 150],
+      [760, 620, 110],
     ]) {
       cloud(cut, x, y, size, CLOUD, 0.72)
     }
@@ -98,7 +98,7 @@ export const aerie: Mood = {
       [1650, 930, 360],
       [2380, 910, 320],
     ]) {
-      cloud(cut, x, y, size, ["#b8c8dc", "#c4d0e0", "#acbed4"], 0.62)
+      cloud(cut, x, y, size, ["#e8c8b8", "#f0d4c0", "#dcc0bc"], 0.66)
     }
     // Only the tips of the towers reach up to here.
     for (const [x, width, height, roof] of [
