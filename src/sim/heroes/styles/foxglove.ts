@@ -29,7 +29,7 @@ const FULL_PUSH = 2.6
 /** After so many small lights in a row the lantern catches its breath. */
 const IN_A_ROW = 3
 const ROW_STEPS = 34
-const BREATH = 3
+const BREATH = 2.5
 const FULL_RECOVERY = 1.8
 /** How fast she walks while she gathers, as a part of how fast others swing. */
 const WADING = 1.6
