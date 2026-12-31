@@ -55,7 +55,7 @@ export type BellguardKnack = {
   /** Whom this charge has met, whom it pushes, and whom it breaks just now, by number. */
   rammed: number[]
   pushed: number[]
-  breaking: number | null
+  breaking: number[]
   /** All that is hit just now is hit by a toll. */
   isTolling: boolean
 }
@@ -310,7 +310,7 @@ export const bellguard: Knack<BellguardKnack> = {
     echo: null,
     rammed: [],
     pushed: [],
-    breaking: null,
+    breaking: [],
     isTolling: false,
   }),
 
@@ -392,7 +392,7 @@ export const bellguard: Knack<BellguardKnack> = {
 
   strike(state, run, blow) {
     if (blow.kind === "knack") {
-      blow.isMighty ||= state.isTolling || state.breaking === blow.foe.id
+      blow.isMighty ||= state.isTolling || state.breaking.includes(blow.foe.id)
       return
     }
     if (!CHARGED.includes(blow.kind) || savesLight(run, blow)) return
