@@ -7,8 +7,8 @@ export const steeple: Weapon = {
   stats: {
     damage: 6,
     push: 0.8,
-    plunge: 1.6,
-    bounce: 21,
+    plunge: 1.5,
+    bounce: 18,
     reach: 112,
     windup: 4,
     active: 4,
@@ -17,7 +17,7 @@ export const steeple: Weapon = {
     recoil: 0,
     vault: 23,
     streakDamage: 0.2,
-    streakMost: 4,
+    streakMost: 3,
     streakSteps: 14,
   },
 }
