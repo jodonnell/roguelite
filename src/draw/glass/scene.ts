@@ -432,7 +432,11 @@ export const createScene = () => {
     isFar: (source: TextureSource) => Object.values(farShown).includes(source),
     showFar(part: FarPart, source: TextureSource) {
       farShown[part] = source
-      farMeshes[part]?.destroy()
+      const last = farMeshes[part]
+      // It would hold on to the glass of a sky that is given back.
+      const lastShader = last?.shader
+      last?.destroy()
+      lastShader?.destroy()
       const layer = outsides[part]
       const area = { x: 0, y: 0, width: FAR.width, height: FAR.height }
       const mesh = new Mesh<Geometry, Shader>({
