@@ -164,6 +164,36 @@ const roundCap = ({ round, color = FACE }: Exclude<Sign, string>) => {
   return cap
 }
 
+/** Which button of a mouse each of these names lights. */
+const CLICKS: Readonly<Record<string, number>> = {
+  "Left click": -1,
+  "Middle click": 0,
+  "Right click": 1,
+}
+
+/** A mouse from above, with the button that is meant in gold. */
+const mouseCap = (side: number) => {
+  const { cap, g } = emptyCap()
+  const half = 14
+  g.roundRect(MIDDLE - half - 3, -23, half * 2 + 6, 46, 17).fill(INK)
+  g.roundRect(MIDDLE - half, -20, half * 2, 40, 14).fill(FACE)
+  if (side !== 0) {
+    // One quarter of it, round at the outer corner
+    const outer = MIDDLE + side * half
+    g.moveTo(MIDDLE, -20)
+      .arcTo(outer, -20, outer, -2, 14)
+      .lineTo(outer, -2)
+      .lineTo(MIDDLE, -2)
+      .fill("#f2a93b")
+  }
+  g.rect(MIDDLE - half, -3, half * 2, 3).fill(INK)
+  g.rect(MIDDLE - 1.5, -20, 3, 18).fill(INK)
+  const wheel = side === 0 ? "#f2a93b" : LIP
+  g.roundRect(MIDDLE - 5, -16, 10, 12, 5).fill(INK)
+  g.roundRect(MIDDLE - 3, -14, 6, 8, 3).fill(wheel)
+  return cap
+}
+
 /** The cross of a gamepad, with the arm that is meant in light. */
 const crossCap = (lit?: string) => {
   const { cap, g } = emptyCap()
@@ -211,7 +241,9 @@ export const capOf = (
   { kind, family }: Pick<Device, "kind" | "family">,
 ): Cap => {
   if (mark === "+") return plusCap()
-  if (kind === "keys") return boxCap(mark, true)
+  if (kind === "keys") {
+    return mark in CLICKS ? mouseCap(CLICKS[mark]) : boxCap(mark, true)
+  }
   if (mark === "stick") return stickCap()
   if (mark === "cross") return crossCap()
   if (CROSS[mark]) return crossCap(CROSS[mark])

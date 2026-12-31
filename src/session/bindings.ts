@@ -3,7 +3,8 @@ import type { SaveStorage } from "./save"
 
 /*
  * Which key or button does what. Keys go by their place, as `code` in the browser,
- * and the buttons of a gamepad by their number in the standard one: "Pad0".
+ * and the buttons of a gamepad by their number in the standard one: "Pad0". Those of a
+ * mouse count as keys: "Mouse0" is the left one, and "Mouse2" the right one.
  */
 
 /** All that a key can be set for. */
@@ -23,16 +24,21 @@ const FIRST: Readonly<Record<Action, Bound>> = {
   up: { keys: ["ArrowUp", "KeyW"], pad: ["Pad12"] },
   down: { keys: ["ArrowDown", "KeyS"], pad: ["Pad13"] },
   jump: { keys: ["Space", "KeyZ", "KeyK"], pad: ["Pad0"] },
-  attack: { keys: ["KeyX", "KeyJ"], pad: ["Pad2"] },
+  attack: { keys: ["KeyX", "KeyJ", "Mouse0"], pad: ["Pad2"] },
   // Shift comes last: pressed five times, it brings up a question from Windows.
   dash: { keys: ["KeyC", "KeyL", "ShiftLeft"], pad: ["Pad1", "Pad5", "Pad7"] },
-  spell: { keys: ["KeyV", "KeyI"], pad: ["Pad3"] },
-  conjure: { keys: ["KeyF", "KeyO"], pad: ["Pad4", "Pad6"] },
+  spell: { keys: ["KeyV", "KeyI", "Mouse2"], pad: ["Pad3"] },
+  conjure: { keys: ["KeyF", "KeyO", "KeyE"], pad: ["Pad4", "Pad6"] },
   pause: { keys: ["KeyP"], pad: [] },
   mute: { keys: ["KeyM"], pad: [] },
   louder: { keys: ["Equal", "NumpadAdd"], pad: [] },
   quieter: { keys: ["Minus", "NumpadSubtract"], pad: [] },
 }
+/** What lies under the hands of somebody who holds a mouse, the best of it first. */
+const BESIDE_MOUSE: Slots = (
+  "Mouse0 Mouse2 Mouse1 Mouse3 Mouse4 " +
+  "KeyW KeyA KeyS KeyD Space ShiftLeft KeyE KeyQ KeyF KeyR"
+).split(" ")
 export const ACTIONS = Object.keys(FIRST) as readonly Action[]
 
 /** The game can be played without these, or they have a key that is always theirs. */
@@ -60,6 +66,8 @@ type Outcome =
 export type Bindings = Readonly<{
   /** The keys or buttons for an action, the first of which is shown. */
   of: (action: Action, kind: Kind) => Slots
+  /** The key for an action that is to be named to somebody who holds a mouse. */
+  besideMouse: (action: Action) => string | undefined
   actionOf: (code: string) => Action | undefined
   /** Whether all is as it was at the start. */
   readonly isFirst: boolean
@@ -124,6 +132,10 @@ export const createBindings = (storage: SaveStorage): Bindings => {
 
   return {
     of: (action, kind) => all[action][kind],
+    besideMouse(action) {
+      const { keys } = all[action]
+      return BESIDE_MOUSE.find((code) => keys.includes(code)) ?? keys[0]
+    },
     actionOf,
     get isFirst() {
       return JSON.stringify(all) === JSON.stringify(FIRST)

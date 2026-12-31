@@ -102,7 +102,7 @@ export const createBindingsPage = (hands: Hands): Page => {
   })
   content.addChild(
     say("Keys and buttons", MIDDLE, 122, { size: 48, isBare: true }),
-    headOf("Keys", 0),
+    headOf("Keys and mouse", 0),
     headOf("Gamepad", SLOTS),
     ...names.map(({ name }) => name),
     ...slots.map(({ target }) => target),
@@ -175,12 +175,13 @@ export const createBindingsPage = (hands: Hands): Page => {
       }
       const kind = kindOfColumn(binding.column)
       waiting.visible = isListening
-      waiting.text = kind === "keys" ? "Press a key" : "Press"
+      waiting.text = kind === "keys" ? "Key or click" : "Press"
       waiting.style.fill = "#ffffff"
       waiting.position.set(x + width / 2, y + height / 2 - 1)
       const said = lineOf(note)
       const name = binding.row === "reset" ? "" : NAMES[binding.row]
-      const what = kind === "keys" ? "key" : "button of the gamepad"
+      const what =
+        kind === "keys" ? "key or mouse button" : "button of the gamepad"
       line.text =
         said ??
         (isListening ? `Press the ${what} that is to be “${name}”.` : ALWAYS)
