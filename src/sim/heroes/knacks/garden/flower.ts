@@ -70,8 +70,8 @@ export const isClear = (hero: Body, grid: Grid, { x, y }: Place) => {
   // On a slope she stands on the middle of her feet.
   const isInSlant =
     isStoneAt(grid, x, bottom - 1) ||
-    isStoneAt(grid, left + 1, top + 1) ||
-    isStoneAt(grid, right - 1, top + 1)
+    isStoneAt(grid, left, top) ||
+    isStoneAt(grid, right, top)
   return (
     !isInSlant &&
     !isOutside(grid, { x: left, y: top }) &&
