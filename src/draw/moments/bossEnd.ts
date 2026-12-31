@@ -1,0 +1,74 @@
+import type { PointData } from "pixi.js"
+import type { FoeName } from "@/src/sim/foes"
+import { GOLD, MOST_SHAKE, WHITE, wayTo } from "../effects/look"
+import type { Tools } from "../effects/show"
+
+/*
+ * The last blow of a run: the boss still stands for a breath, with light breaking out
+ * of it at more and more places, and only then falls apart.
+ */
+
+/** So long it stands there after the blow. */
+export const BOSS_STANDS = 20
+/** One that nothing breaks: it goes where it belongs at once. */
+export const isUnbroken = (kind: FoeName) => kind === "hundredwight"
+/** The finale goes on bursting for so long after that. */
+const FINALE_STEPS = 54
+/** Light gets out at these steps, faster and faster. */
+const LEAKS = [1, 8, 13, 17]
+
+type How = Readonly<{ colors: readonly string[]; direction: number }>
+
+/** All of it flies, and what is left bursts again and again. */
+export const burstBoss = (
+  at: PointData,
+  { colors, direction }: How,
+  { ring, glow, beams, burst, celebrate, shakeBy }: Tools,
+) => {
+  ring(at, 420, [...colors, WHITE], 30)
+  glow(at, 620, colors[0], 34)
+  beams(at, 760, GOLD, 60)
+  burst(at, {
+    count: 54,
+    // The other one of a pair may still be fighting.
+    inFront: 8,
+    colors,
+    vx: direction * 7,
+    vy: -8,
+    speed: 24,
+    size: 52,
+    spread: 110,
+    life: 60,
+    headStart: 2,
+  })
+  celebrate({ at, colors, steps: FINALE_STEPS })
+  shakeBy(MOST_SHAKE)
+}
+
+export const showBossEnd = (at: PointData, how: How, tools: Tools) => {
+  const { crack, ring, glow, beams, after, shakeBy, burst } = tools
+  const { colors, direction } = how
+  const way = wayTo(direction)
+  crack(at, {
+    way,
+    reach: 260,
+    colors: [WHITE, ...colors],
+    count: 13,
+    life: 18,
+  })
+  glow(at, 300, colors[0], 20)
+  shakeBy(20)
+  for (const [i, wait] of LEAKS.entries()) {
+    after(wait, () => {
+      const from = { x: at.x + (i % 2 ? 46 : -46), y: at.y + (i - 1.5) * 26 }
+      beams(from, 240 + i * 130, GOLD, 24)
+      ring(from, 70 + i * 34, [...GOLD, WHITE], 12)
+      burst(from, { count: 5, colors, vy: -4, speed: 9, size: 24, inFront: 3 })
+      shakeBy(8 + i * 5)
+    })
+  }
+  after(BOSS_STANDS, () => {
+    burstBoss(at, how, tools)
+    after(9, () => ring(at, 700, [...GOLD, WHITE], 40))
+  })
+}

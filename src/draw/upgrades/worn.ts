@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "../between"
+import { seenOf } from "../gear/seen"
 import { INK, type Spots } from "../look"
 
 type WornView = Readonly<{
@@ -26,6 +27,8 @@ const GLINT_STEPS = 16
 /** How high the wisps of steam rise. */
 const STEAM_HIGH = 62
 const WISPS = 3
+/** What is there at all times, and so only if it is among the finest. */
+const HANGS: readonly string[] = ["deepPurse", "nimbleWrists"]
 
 /** What the family bought, where it is seen on the hero, and on foes. */
 export const createWornView = (): WornView => {
@@ -115,6 +118,7 @@ export const createWornView = (): WornView => {
       .stroke({ color: "#ffd45a", width: 4, cap: "round" })
   }
 
+  /** In the order in which they lie over each other. */
   const wears = {
     deepPurse,
     porridge,
@@ -132,7 +136,9 @@ export const createWornView = (): WornView => {
       const now = run.step + alpha
       if (run.ending) return
       const { x, y } = placeOf(run.hero, alpha)
+      const seen: ReadonlySet<string> = seenOf(run.gear.worn, run.levels)
       for (const [name, wear] of Object.entries(wears)) {
+        if (HANGS.includes(name) && !seen.has(name)) continue
         const level = run.levels[name as keyof typeof wears] ?? 0
         if (level > 0) wear({ run, x, y, now, spots }, level)
       }

@@ -33,6 +33,8 @@ import { createLecternsView } from "./lecterns"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { INK } from "./look"
+import { createBossName } from "./moments/bossName"
+import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
@@ -93,6 +95,7 @@ export const createView = (
   const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
+  const bossName = createBossName()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const finds = createFindsView()
@@ -102,17 +105,17 @@ export const createView = (
   const friend = createFriendView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView()
+  const stands = createStandsView(hands)
   const worn = createWornView()
   const tricks = createTricksView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
-  const effects = createEffects(hands.comfort, flashes)
+  const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
-  const candles = createCandlesView(() => seen)
+  const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands, hasFamily)
@@ -138,6 +141,11 @@ export const createView = (
       step: roomName.step,
       draw: () => roomName.draw(world),
     },
+    {
+      view: bossName.view,
+      step: bossName.step,
+      draw: () => bossName.draw(world),
+    },
     { view: traps.view, draw: traps.draw },
     leaves,
     createGiveView(),
@@ -146,13 +154,14 @@ export const createView = (
     stands,
     things,
     { view: hero.far },
-    createLecternsView(),
+    createLecternsView(hands),
     trade,
     folk,
     {
       ...lying,
       draw: (now, alpha) => lying.draw(now, alpha, seen),
     },
+    candles.night,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     candles.back,
@@ -185,6 +194,7 @@ export const createView = (
     candles.front,
     { view: aura.front },
     sweep,
+    createPrizeView(),
     gifts,
     {
       view: finds.front,

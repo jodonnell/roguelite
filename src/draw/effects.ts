@@ -19,6 +19,9 @@ import type { Finale, Tools } from "./effects/show"
 import type { Flashes } from "./flashes"
 import type { Corner } from "./hud/clear"
 import { heroLooks } from "./heroes"
+import { createCrowns } from "./moments/crowns"
+import { showSoul } from "./moments/soul"
+import { createTurns } from "./moments/turns"
 import { createNumbers } from "./sparks/numbers"
 import { createSparks, type Sparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
@@ -53,6 +56,7 @@ const GLINT_EVERY = 50
 export const createEffects = (
   comfort: Pick<Comfort, "shake" | "flashes" | "numbers" | "words">,
   flashes: Flashes,
+  window: Tools["window"],
 ): Effects => {
   const sparks = createSparks(FONT, {
     small: () => comfort.flashes,
@@ -66,7 +70,9 @@ export const createEffects = (
   let corner: Corner = { x: 0, y: 0, scale: 1 }
   const { say } = numbers
   const pops = createPops()
-  sparks.front.addChild(pops.view, numbers.view)
+  const crowns = createCrowns()
+  const showTurns = createTurns()
+  sparks.front.addChild(crowns.view, pops.view, numbers.view)
   let shaking = 0
   let isStill = false
   let finale: Finale | null = null
@@ -90,11 +96,14 @@ export const createEffects = (
     corner: () => corner,
     comfort,
     pops,
+    crowns,
+    window,
     celebrate(boss) {
       finale = boss
     },
     clear() {
       pops.clear()
+      crowns.clear()
       sparks.clear()
       wrecks.clear()
       numbers.clear()
@@ -177,6 +186,7 @@ export const createEffects = (
     step(run, seen) {
       corner = seen
       for (const event of run.events) showEvent(event, tools, run)
+      showTurns(run, tools)
       const { foes, props, grid } = run.rooms[run.at]
       before.foes = foes
       before.props = props
@@ -202,6 +212,8 @@ export const createEffects = (
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }
       pops.step()
+      crowns.step(run, tools)
+      showSoul(run, tools)
     },
     draw(alpha) {
       sparks.draw(isStill ? 0 : alpha)

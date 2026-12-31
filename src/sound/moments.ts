@@ -56,6 +56,15 @@ export const nightfall = (synth: Synth) => {
   tone(last, { from: pitchOf("A2"), to: pitchOf("D2"), ...dark })
 }
 
+/** More gold than ever: a few coins run up a small stair, and the last one rings on. */
+export const goldRecord = (synth: Synth) => {
+  ;["A5", "D6", "F6", "A6"].forEach((note, i) => {
+    const isLast = i === 3
+    const shape = { length: isLast ? 1.1 : 0.3, loud: isLast ? 0.15 : 0.1 }
+    bell(synth, { pitch: pitchOf(note), after: 0.08 + i * 0.075, ...shape })
+  })
+}
+
 /** The boss is about to come down from the ceiling. */
 export const bossFalls = (synth: Synth) => {
   const door = { attack: 0.2, length: 0.25, loud: 0.3 }

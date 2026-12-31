@@ -118,7 +118,7 @@ export const createDemoStage = (
   comfort: Pick<Comfort, "shake" | "flashes" | "numbers" | "words">,
 ) => {
   const flashes = createFlashes(comfort)
-  const effects = createEffects(comfort, flashes)
+  const effects = createEffects(comfort, flashes, () => null)
   const hero = createHeroView(effects.sparks)
   const foes = createFoesView(flashes)
   const shots = createShotsView()

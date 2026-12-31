@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js"
 import type { Game } from "@/src/session/game"
+import { createGoldRecord } from "./moments/goldRecord"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
@@ -125,6 +126,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   drawCoin(coin, 0, 0, 17)
   const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
+  const record = createGoldRecord()
+  record.view.position.set(coin.x, coin.y)
   const firefly = new Graphics()
   const sign = createSpellSign()
   const pouch = createPouch()
@@ -171,6 +174,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     bar.view,
     honey,
     amount,
+    record.view,
     coin,
     gold,
     firefly,
@@ -294,6 +298,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         jump = 1
       }
       jump = Math.max(0, jump - seconds * 5)
+      record.draw(run, game.legacy, seconds)
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
