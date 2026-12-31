@@ -100,7 +100,11 @@ export const createSound = (game: Game, volume: Volume): Sound => {
       // While it sleeps its clock stands still, and all would sound at once later.
       if (!context || !output || context.state !== "running") return
       if (volume.sinceChange === 0) {
-        playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
+        playCue(synthAt(context, output, 0), {
+          type: "chose",
+          side: 0,
+          heir: null,
+        })
       }
       const merged = mergeCues(cues)
       for (const cue of merged) {

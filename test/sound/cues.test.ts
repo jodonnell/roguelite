@@ -4,6 +4,7 @@ import { createGame, type Game } from "@/src/session/game"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
+import { upgrades } from "@/src/sim/upgrades"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
@@ -479,6 +480,46 @@ describe("what is heard of the pages", () => {
     expect(play(1, { confirm: true })).toEqual([])
     play(60)
     expect(typesOf(play(1, { confirm: true }))).toEqual(["tooDear"])
+  })
+
+  it("knows which heir is looked at, by its place", () => {
+    const [cue] = press("right")
+    const { screen } = game
+    if (screen.name !== "heirs") throw new Error("There are no heirs")
+    expect(cue).toMatchObject({ type: "chose", heir: screen.chosen })
+  })
+
+  it("hears that a purchase was the last there is of it", () => {
+    press("confirm")
+    if (game.screen.name !== "upgrades") throw new Error("There is no page")
+    game.screen.chosen = "whetstone"
+    game.legacy.gold = 100_000
+    const heard = Array.from({ length: upgrades.whetstone.levels }).flatMap(
+      () => press("confirm"),
+    )
+    const isFull = heard.map((cue) => cue.type === "bought" && cue.isFull)
+    expect(isFull.indexOf(true)).toBe(upgrades.whetstone.levels - 1)
+  })
+
+  describe("the light that flies to the window", () => {
+    /** The page after a run, as it will be on claude/pages. */
+    const summary = (hasLight: boolean) => {
+      const run = toRun()
+      return { name: "summary" as const, run, hasLight }
+    }
+
+    it("is heard to leave, and to come", () => {
+      const screen = summary(false)
+      expect(typesOf(listen({ ...game, screen }, NO_BUTTONS))).toEqual([
+        "hush",
+        "turnedPage",
+        "lightLeft",
+      ])
+      expect(listen({ ...game, screen }, NO_BUTTONS)).toEqual([])
+      const there = { ...screen, hasLight: true }
+      const cues = listen({ ...game, screen: there }, NO_BUTTONS)
+      expect(typesOf(cues)).toEqual(["hush", "lightCame"])
+    })
   })
 
   it("tells an upgrade that is bought from one that is too dear", () => {
