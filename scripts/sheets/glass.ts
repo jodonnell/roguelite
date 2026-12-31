@@ -83,12 +83,11 @@ const isRed = (color: string) => {
 
 /** What a strict eye would say of it, without looking. */
 const remarksOn = (glass: Glass): string => {
-  // As soon as one shape is painted, all of the picture is.
-  const isFlat = glass.every(({ painted }) => !painted)
+  const isPlain = glass.every(({ painted }) => !painted)
   const colors = glass.flatMap((shape) => shape.colors)
   const red = colors.filter(isRed).length
   return [
-    isFlat ? " · flat" : "",
+    isPlain ? " · plain" : "",
     red > colors.length / 3 ? " · red" : "",
   ].join("")
 }

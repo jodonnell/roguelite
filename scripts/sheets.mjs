@@ -8,8 +8,8 @@
  *
  * Every picture is drawn by the game itself. "things" finds each piece of glass in
  * src/draw/, and the others go through the lists of the game: so new ones come onto
- * their sheet without being told. `flat` beside a name says that it isn't
- * painted, `red` that much of it has the color of danger.
+ * their sheet without being told. `plain` beside a name says that its glass says
+ * nothing of paint, `red` that much of it has the color of danger.
  * They land in node_modules/.cache/sheets, or in the folder that OUT names.
  */
 import { chromium } from "@playwright/test"
