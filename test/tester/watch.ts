@@ -272,8 +272,8 @@ export const watch = (run: Run) => {
       }
     }
     const now = goldOf(run)
-    // Some furniture has gold in it, and says so when it comes out.
-    const gives = run.events.some(({ type }) => type === "furniture")
+    // Some furniture has gold in it, and says so each time that it comes out.
+    const gives = run.events.filter(({ type }) => type === "furniture").length
     const pays = PAYING.some((name) => hasQuirk(run.heir, name))
     const felled = run.events.reduce(
       (sum, event) =>
@@ -285,7 +285,7 @@ export const watch = (run: Run) => {
       (hasQuirk(run.heir, "hatLover")
         ? paid(run, room, felled * MOST_BY_HATS)
         : 0) +
-      (gives ? paid(run, room, MOST_GIVEN) : 0) +
+      gives * paid(run, room, MOST_GIVEN) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     // With other things on, the hero's share of gold is another one at once.
     const isAnother = run.events.some(({ type }) => type === "pieceWorn")
