@@ -146,8 +146,7 @@ const isWalking = ({ isKnown, steps }: LordDoor) =>
   isKnown || steps >= OPENING_STEPS
 
 /** Whether a key of the Turnkey is still missing for this door: see `candles/`. */
-const isLocked = (run: Run, { to }: LordDoor): boolean =>
-  isLockedTo(run, to)
+const isLocked = (run: Run, { to }: LordDoor): boolean => isLockedTo(run, to)
 
 /**
  * Whether the hero stands where it can open the door of this room. Whoever has pressed

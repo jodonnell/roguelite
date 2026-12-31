@@ -176,8 +176,8 @@ export const candleFilms = {
       },
       press: (at) => ({
         attack: at >= 40 && at < 43,
-        jump: at >= 56 && at < 80,
-        right: at >= 56 && at < 100,
+        jump: at >= 92 && at < 112,
+        right: at >= 58 && at < 116,
       }),
       steps: 160,
     }),

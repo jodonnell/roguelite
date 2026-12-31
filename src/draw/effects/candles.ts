@@ -33,7 +33,7 @@ const showFound = (
   ring(event, 200, TEAL, 26)
   glow(event, 280, TEAL[0])
   burst(event, { count: 16, colors: TEAL, vy: -7, speed: 9, size: 24 })
-  const over = { x, y: Math.max(150, y - 110) }
+  const over = { x, y: Math.max(150, y - 190) }
   say(words, over, { color: TEAL[1], size: 0.62 })
 }
 
