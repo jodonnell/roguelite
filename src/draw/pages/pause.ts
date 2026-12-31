@@ -2,12 +2,12 @@ import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
 import { heroes } from "@/src/sim/heroes"
-import { quirks } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createMap } from "@/src/draw/hud/map"
 import { createHints, type Deed, keysOf } from "./keys"
+import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
 import { PAUSE_OUTLINE, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
 import { createPortrait } from "./portrait"
@@ -72,14 +72,20 @@ const createHead = ({ heir }: Run) => {
   })
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
   const name = say(heir.name, LEFT, 268, { ...bare, size: 48, color: GOLD })
-  const quirk = quirks[heir.quirk]
-  const kind = `${heroes[heir.hero].name}, ${quirk.name}`
+  const odd = oddnessOf(heir)
+  const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
       hero.view,
       fromLeft(fitTo(name, 740)),
-      fromLeft(say(kind, LEFT, 318, { ...bare, size: 28, color: SEA })),
-      fromLeft(fitTo(say(quirk.blurb, LEFT, 360, { ...bare, size: 25 }), 740)),
+      fromLeft(
+        fitTo(say(kind, LEFT, 318, { ...bare, size: 28, color: SEA }), 740),
+      ),
+      odd.isDouble
+        ? fromLeft(say(odd.blurb, LEFT, 372, { ...bare, size: 23, wrap: 740 }))
+        : fromLeft(
+            fitTo(say(odd.blurb, LEFT, 360, { ...bare, size: 25 }), 740),
+          ),
     ],
   })
   return { view, fit: hero.fit }
