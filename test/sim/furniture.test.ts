@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { ledgeOf, pieceOf, roomWith } from "./furniture/roomWith"
 import { play, playUntil } from "./play"
@@ -43,6 +44,15 @@ describe("furniture", () => {
       places.add(Math.round(run.hero.x))
     }
     expect(places.size).toBeGreaterThan(5)
+  })
+
+  it("is one piece where its marks touch, in the middle of them", () => {
+    const run = roomWith("drawer", { 4: "11...1" })
+    const { pieces } = run.rooms[run.at]
+    expect(pieces).toHaveLength(2)
+    const [wide, single] = pieces
+    expect(wide.x % CELL).toBe(0)
+    expect(single.x % CELL).toBe(CELL / 2)
   })
 
   it("stays as it was left when the hero comes back", () => {
