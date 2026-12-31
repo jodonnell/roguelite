@@ -32,7 +32,7 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run) => void
 }>
 
-const HEALTH = 1700
+const HEALTH = 1450
 /** After it has come down it stays still for so long. */
 const ENTRANCE_STEPS = 64
 /** So long it lies there after what is no attack of its own. */
@@ -66,7 +66,7 @@ const PHASES: readonly Phase[] = [
     pace: 1,
     fury: 1,
     attacks: ["clapper", "scuttle", "toll", "peal"],
-    idle: 18,
+    idle: 22,
     breath: 0,
     /** It creeps nearer. */
     move(foe, run) {
@@ -79,7 +79,7 @@ const PHASES: readonly Phase[] = [
     pace: 0.74,
     fury: 1.1,
     attacks: ["hang", "toll", "clapper", "scuttle", "peal"],
-    idle: 8,
+    idle: 13,
     breath: 35,
     move: sidle,
   },
@@ -88,7 +88,7 @@ const PHASES: readonly Phase[] = [
     pace: 0.62,
     fury: 1.25,
     attacks: ["nip", "pull", "pounce"],
-    idle: 4,
+    idle: 9,
     breath: 45,
     move: sidle,
   },
@@ -171,7 +171,7 @@ export const tollcrab: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 40,
-  touch: 22,
+  touch: 18,
   gold: 220,
   isBoss: true,
   fallsIn: 11 * CELL,
