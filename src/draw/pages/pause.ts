@@ -140,7 +140,7 @@ export const createPausePage = (hands: Hands): Page => {
     }
     return { row, name, target, y: y - 20 }
   })
-  const muted = say("Muted", 630, 893, {
+  const muted = say("Muted", 1502, rows[0].y, {
     size: 25,
     isBare: true,
     color: PALE,
