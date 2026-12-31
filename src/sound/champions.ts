@@ -1,154 +1,150 @@
+import { glow, tinkle } from "./glass"
+import {
+  beats,
+  boing,
+  breath,
+  chime,
+  click,
+  creak,
+  flick,
+  gulp,
+  knock,
+  pop,
+  thump,
+} from "./materials"
 import { pitchOf } from "./scale"
-import { bell, later, noise, type Synth, tone, vary } from "./synth"
+import { bar, bell, later, noise, type Synth, tone, vary } from "./synth"
 
-/*
- * Plain sounds for what champions do, until they get voices of their own.
- */
+/* What champions do beside their tricks, which are in `foes/tricks.ts`. */
 
-/** What is heard when something that they throw bursts. */
-export const CHAMPION_SHOTS: Readonly<Record<string, (synth: Synth) => void>> =
-  {
-    ball(synth) {
-      noise(synth, { from: 700, to: 160, length: 0.3, loud: 0.42, q: 1.2 })
-      tone(synth, { from: 260, to: 70, length: 0.2, loud: 0.3 })
-    },
-    drop(synth) {
-      noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })
-      tone(synth, { from: 210, to: 90, length: 0.1, loud: 0.2 })
-    },
-    ember(synth) {
-      const from = vary(2600, 0.15)
-      noise(synth, { from, to: 900, length: 0.12, loud: 0.14, q: 0.8 })
-    },
-    note(synth) {
-      const from = pitchOf("A5") * vary(1, 0.01)
-      tone(synth, { from, length: 0.16, loud: 0.05 })
-    },
-    star(synth) {
-      const pitch = vary(pitchOf("E6"), 0.03)
-      bell(synth, { pitch, length: 0.35, loud: 0.12, bent: 0.03 })
-    },
-    masonry(synth) {
-      tone(synth, { from: vary(130, 0.1), to: 45, length: 0.22, loud: 0.42 })
-      noise(synth, { from: 1100, to: 220, length: 0.3, loud: 0.34, q: 0.6 })
-    },
-    rubble(synth) {
-      noise(synth, { from: 1500, to: 380, length: 0.26, loud: 0.3, q: 0.6 })
-      tone(synth, { from: 210, to: 70, length: 0.12, loud: 0.26 })
-    },
-    pip(synth) {
-      const from = vary(420, 0.12)
-      tone(synth, { from, to: from * 1.7, length: 0.09, loud: 0.16 })
-      noise(synth, { from: 900, to: 400, length: 0.08, loud: 0.12, q: 0.8 })
-    },
-    sprout(synth) {
-      noise(synth, { from: 3000, to: 900, length: 0.14, loud: 0.22, q: 1 })
-      const from = vary(620, 0.08)
-      tone(synth, { from, to: from * 1.5, length: 0.1, loud: 0.18 })
-    },
-    gust(synth) {
-      noise(synth, { from: 1200, to: 380, length: 0.2, loud: 0.12, q: 0.7 })
-    },
-  }
-
-/** An elastic thing of ink comes down, and is off again. */
-export const playBounce = (synth: Synth) => {
-  const from = vary(150, 0.06)
-  tone(synth, { from, to: from * 1.9, length: 0.13, loud: 0.3 })
-  noise(synth, { from: 600, length: 0.05, loud: 0.16 })
-}
-
-/** Well hit: it goes back faster than it came. */
-export const playSentBack = (synth: Synth) => {
-  tone(synth, { from: 180, to: 620, length: 0.2, loud: 0.4 })
-  noise(synth, { from: 900, to: 3200, length: 0.18, loud: 0.3 })
-  bell(later(synth, 0.03), {
-    pitch: pitchOf("A5"),
-    length: 0.5,
-    loud: 0.2,
-    bent: 0.01,
-  })
-}
-
-/** A crown rolls over the floor, and there is a flourish for whoever won it. */
-export const playCrownFell = (synth: Synth) => {
-  ;["D5", "A5", "D6", "F6", "A6"].forEach((note, i) => {
-    const pitch = pitchOf(note)
-    bell(synth, { pitch, after: 0.12 + i * 0.07, length: 1.1, loud: 0.16 })
-  })
-  for (let i = 0; i < 6; i += 1) {
-    const after = 0.55 + i * 0.09 * (1 - i * 0.07)
-    const pitch = vary(1320, 0.05)
-    bell(synth, { pitch, after, length: 0.12, loud: 0.12 - i * 0.015 })
-  }
-}
-
-/** A full pot comes down hard, and is empty. */
-export const playSplash = (synth: Synth) => {
-  tone(synth, { from: 170, to: 52, length: 0.2, loud: 0.55, attack: 0.002 })
-  noise(synth, { from: 1100, to: 240, length: 0.36, loud: 0.45, q: 1.1 })
-}
-
-/** Two hard heads. */
-export const playCrash = (synth: Synth) => {
-  tone(synth, { from: 260, to: 60, length: 0.22, loud: 0.6, attack: 0.002 })
-  for (const [after, pitch] of [
-    [0, 196],
-    [0.05, 293],
-  ] as const) {
-    bell(synth, { pitch, after, length: 0.7, loud: 0.26, bent: 0.05 })
-  }
-}
-
-export const playChime = (synth: Synth) => {
-  const pitch = pitchOf("E5")
-  bell(synth, { pitch, length: 0.4, loud: 0.2, bent: 0.02 })
-}
-
-/** Iron on stone, on all sides at once. */
-export const playGatesShut = (synth: Synth) => {
-  tone(synth, { from: 120, to: 42, length: 0.35, loud: 0.65, attack: 0.002 })
-  noise(synth, { from: 2400, to: 300, length: 0.28, loud: 0.42, q: 0.8 })
-  bell(synth, { pitch: 147, length: 0.8, loud: 0.22, bent: 0.08 })
-}
-
-export const playGatesOpened = (synth: Synth) => {
-  noise(synth, { from: 300, to: 1400, length: 0.5, loud: 0.24, q: 0.9 })
-  for (const [i, note] of (["D5", "F#5", "A5", "D6"] as const).entries()) {
-    const after = 0.12 + i * 0.09
-    bell(synth, { pitch: pitchOf(note), after, length: 0.9, loud: 0.24 })
-  }
-}
-
-/** Two low calls: the next ones are at the gate. */
-export const playWaveComes = (synth: Synth) => {
-  for (const [after, note] of [
-    [0, "D3"],
-    [0.24, "A3"],
-  ] as const) {
-    tone(synth, {
-      type: "sawtooth",
-      from: pitchOf(note),
-      length: 0.42,
-      loud: 0.26,
-      attack: 0.04,
-      cutoff: 900,
-      after,
+export const championSounds = {
+  /** A wet rubber ball comes down, and is off again. */
+  bounced(synth: Synth) {
+    const from = vary(147, 0.06)
+    boing(synth, { from, to: from * 2, length: 0.2, loud: 0.46, rate: 14 })
+    gulp(synth, { from: 330, to: 175, loud: 0.26 })
+  },
+  /** A stroke of a racket, with ink in it: it goes back faster than it came. */
+  sentBack(synth: Synth) {
+    thump(synth, 147, 0.62, 0.12, 0.5)
+    boing(synth, { from: 330, to: 587, length: 0.14, loud: 0.34, rate: 38 })
+    noise(synth, {
+      from: 700,
+      to: 1700,
+      after: 0.03,
+      attack: 0.02,
+      length: 0.17,
+      loud: 0.42,
     })
-  }
-}
-
-export const playArrived = (synth: Synth) => {
-  bell(synth, { pitch: pitchOf("A4"), length: 0.5, loud: 0.18, bent: 0.03 })
-  noise(synth, { from: 500, to: 1800, length: 0.16, loud: 0.16, q: 1 })
-}
-
-/** Many small blades slide home, one after the other. */
-export const playSpikesFold = (synth: Synth) => {
-  for (let i = 0; i < 6; i += 1) {
-    const after = 0.1 + i * 0.05
-    const from = 3400 - i * 260
-    noise(synth, { from, to: from / 2, length: 0.09, loud: 0.14, q: 4, after })
-  }
-  bell(synth, { pitch: pitchOf("D5"), after: 0.42, length: 0.6, loud: 0.12 })
+  },
+  /** A small crown spins on the stone until it lies still. Then it is yours. */
+  crownFell(synth: Synth) {
+    beats(15, 1, 1.9).forEach((after, i) => {
+      const pitch = vary(740 + (i % 2) * 90, 0.015)
+      bar(synth, { pitch, after, length: 0.07, loud: 0.24 - i * 0.008 })
+    })
+    for (const [i, note] of ["D4", "A4", "D5", "F5", "A5"].entries()) {
+      const at = later(synth, 1.02 + i * 0.06)
+      chime(at, pitchOf(note), 0.24, 1.3)
+      glow(at, pitchOf(note), 0.1, 1)
+    }
+  },
+  /** A pot of ink, with the pot. */
+  splash(synth: Synth) {
+    thump(synth, 52, 0.62, 0.2, 0.2)
+    noise(synth, { from: 1100, to: 240, length: 0.36, loud: 0.5, q: 0.8 })
+    for (const [i, after] of [0.1, 0.17, 0.27].entries()) {
+      bell(synth, {
+        pitch: 620 - i * 90,
+        after,
+        length: 0.14,
+        loud: 0.17,
+        bent: 0.07,
+      })
+    }
+    gulp(synth, { from: 147, to: 294, after: 0.24, length: 0.12, loud: 0.34 })
+  },
+  /** A cake and a bookend: dull, and then crumbs. */
+  crash(synth: Synth) {
+    thump(synth, 60, 0.72, 0.22, 0.3)
+    knock(synth, { pitch: 196, loud: 0.5, length: 0.12 })
+    for (const after of beats(8, 0.42, 0.7)) {
+      flick(synth, { pitch: vary(1000, 0.2), loud: 0.24, after: 0.12 + after })
+    }
+  },
+  /** The bell of a sheep, in a hurry. */
+  chime(synth: Synth) {
+    for (const [i, after] of [0, 0.08, 0.15].entries()) {
+      bell(synth, {
+        pitch: vary(587, 0.02),
+        after,
+        length: 0.17,
+        loud: 0.26 - i * 0.05,
+        bent: 0.05,
+      })
+    }
+  },
+  /** Heavy glass comes down on its chains, and one lock after the other falls shut. */
+  gatesShut(synth: Synth) {
+    for (const after of beats(7, 0.24)) {
+      bar(synth, { pitch: vary(494, 0.06), after, length: 0.04, loud: 0.2 })
+    }
+    thump(later(synth, 0.24), 44, 0.72, 0.36, 0.4)
+    bell(synth, {
+      pitch: 147,
+      after: 0.24,
+      length: 0.7,
+      loud: 0.26,
+      bent: 0.05,
+    })
+    for (const [i, after] of [0.46, 0.58, 0.68].entries()) {
+      click(synth, { pitch: 330 - i * 45, loud: 0.5, after, length: 0.07 })
+    }
+  },
+  /** And up again, relieved. */
+  gatesOpened(synth: Synth) {
+    click(synth, { pitch: 330, loud: 0.42, length: 0.06 })
+    beats(9, 0.5, 1.4).forEach((after, i) =>
+      bar(synth, { pitch: 440 + i * 26, after, length: 0.05, loud: 0.2 }),
+    )
+    breath(synth, { from: 420, to: 1300, attack: 0.3, length: 0.3, loud: 0.34 })
+    for (const [i, note] of ["D5", "A5", "D6"].entries()) {
+      chime(later(synth, 0.36 + i * 0.09), pitchOf(note), 0.24, 0.9)
+    }
+  },
+  /** The room draws in its breath: the next ones are at the gate. */
+  waveComes(synth: Synth) {
+    breath(synth, {
+      from: 260,
+      to: 1100,
+      attack: 0.46,
+      length: 0.07,
+      loud: 0.62,
+    })
+    const low = { attack: 0.42, length: 0.2, loud: 0.34 }
+    tone(synth, { from: 73, to: 110, ...low })
+    creak(synth, { from: 98, to: 131, attack: 0.4, length: 0.1, loud: 0.26 })
+  },
+  arrived(synth: Synth) {
+    pop(synth, { pitch: 262, loud: 0.42 })
+    bar(synth, { pitch: pitchOf("A5"), after: 0.05, length: 0.24, loud: 0.17 })
+  },
+  /** Small blades slide home, one after the other, and are content with it. */
+  spikesFold(synth: Synth) {
+    for (let i = 0; i < 7; i += 1) {
+      const after = 0.05 + i * 0.065
+      const from = 1700 - i * 130
+      noise(synth, {
+        from,
+        to: from * 0.6,
+        length: 0.05,
+        loud: 0.34,
+        q: 3,
+        after,
+      })
+      click(synth, { pitch: 520 - i * 30, loud: 0.17, after: after + 0.04 })
+    }
+    bar(synth, { pitch: pitchOf("D5"), after: 0.56, length: 0.5, loud: 0.2 })
+    tinkle(later(synth, 0.6), 2, 0.05)
+  },
 }

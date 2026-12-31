@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Sounds: antics</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; color: #e8dcc0; background: #1d1a24; font: 16px Georgia, serif }
+  audio { width: 100%; margin: 0 0 1rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit }
+  button.on { color: #1d1a24; background: #e0b85a }
+</style>
+<h1>antics</h1>
+<audio controls src="antics.mp3"></audio>
+<div>
+<button data-from="0.22" data-to="1.18">battledore returned</button>
+<button data-from="1.21" data-to="2.16">battledore swats</button>
+<button data-from="2.19" data-to="3.29">dandelord blown</button>
+<button data-from="3.32" data-to="4.15">dandelord puffs</button>
+<button data-from="4.18" data-to="5.14">eavesdropper echoes</button>
+<button data-from="5.17" data-to="6.14">eavesdropper startled</button>
+<button data-from="6.17" data-to="7.06">lonesole treads</button>
+<button data-from="7.09" data-to="8.10">tapewyrm hooks</button>
+<button data-from="8.13" data-to="9.10">tapewyrm snaps</button>
+<button data-from="9.13" data-to="10.14">verdict</button>
+<button data-from="10.17" data-to="11.09">bonk</button>
+<button data-from="11.12" data-to="12.08">oiled</button>
+<button data-from="12.11" data-to="13.24">slip</button>
+<button data-from="13.27" data-to="14.33">thud</button>
+<button data-from="14.36" data-to="15.23">peep 1</button>
+<button data-from="15.26" data-to="16.15">peep 2</button>
+<button data-from="16.18" data-to="21.15">peep 3</button>
+</div>
+<script>
+  const sound = document.querySelector("audio")
+  const all = [...document.querySelectorAll("button")]
+  let until = Infinity
+  for (const one of all) {
+    one.onclick = () => {
+      sound.currentTime = Number(one.dataset.from)
+      until = Number(one.dataset.to)
+      sound.play()
+    }
+  }
+  const watch = () => {
+    if (sound.currentTime > until) {
+      sound.pause()
+      until = Infinity
+    }
+    for (const { dataset, classList } of all) {
+      const { from, to } = dataset
+      const isOn = sound.currentTime >= from && sound.currentTime < to
+      classList.toggle("on", isOn && !sound.paused)
+    }
+    requestAnimationFrame(watch)
+  }
+  watch()
+</script>

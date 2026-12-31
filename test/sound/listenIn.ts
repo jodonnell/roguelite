@@ -1,8 +1,9 @@
 import type { Synth } from "@/src/sound/synth"
 
-/** Stands in for Web Audio. It notes when each source stops, and is as strict. */
+/** Stands in for Web Audio. It notes the pitches, and when each source stops, and is as strict. */
 export const listenIn = () => {
   const ends: number[] = []
+  const pitches: number[] = []
   const param = {
     value: 0,
     setValueAtTime() {},
@@ -13,7 +14,7 @@ export const listenIn = () => {
   }
   const node = () => ({
     gain: param,
-    frequency: param,
+    frequency: { ...param, setValueAtTime: (to: number) => pitches.push(to) },
     Q: param,
     connect: (to: unknown) => to,
     start() {},
@@ -28,5 +29,5 @@ export const listenIn = () => {
     createBuffer: () => ({ getChannelData: () => new Float32Array(1) }),
   }
   const synth = { context, out: node(), at: 0 }
-  return { ends, synth: synth as unknown as Synth }
+  return { ends, pitches, synth: synth as unknown as Synth }
 }
