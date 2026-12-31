@@ -9,7 +9,10 @@ const TRIES = 12
 const SPENT = 80_000
 
 /** Who loses the first fights, which take long, begins with a later one. */
-const BEGINS_AT: Partial<Record<HeroName, number>> = { grandmother: 4 }
+const BEGINS_AT: Partial<Record<HeroName, number>> = {
+  grandmother: 4,
+  magpie: 2,
+}
 
 const fight = (
   hero: HeroName,
