@@ -31,6 +31,7 @@ const LONGEST_SHOT = 10 * 60
 const LONGEST_THROW = 5 * 60
 /** A swing lasts no longer than this, if it isn't held back. */
 const LONGEST_SWING = 60
+const LONGEST_HANG = 30
 /** All the china that two bedsheets smash in a row is over 70 by itself. */
 const MOST_SHOTS = 120
 /** As many things of spells or finds at once are far more than any of them makes. */
@@ -177,6 +178,9 @@ export const watch = (run: Run) => {
   /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
 
+  /** For so many steps in a row a pancake hasn't moved, though it should fly. */
+  let hangsFor = 0
+
   const watchWeapons = () => {
     const { hero, stats, at } = run
     if (weaponsOf(run) !== allWeapons) tell("a weapon lost, or there twice")
@@ -194,6 +198,10 @@ export const watch = (run: Run) => {
     if (thrown && !stats.isThrown) tell("thrown, but never held")
     if (thrown && thrown.age > LONGEST_THROW) tell("never comes home")
     if (thrown && room !== at) tell("thrown into another room")
+    const cake = hero.craft?.of === "pancake" ? hero.craft.cake : null
+    const hangs = cake && !cake.isDown && cake.x === cake.wasX
+    hangsFor = hangs && !run.freeze && cake.y === cake.wasY ? hangsFor + 1 : 0
+    if (hangsFor > LONGEST_HANG) tell("a pancake that hangs in the air")
     room = at
   }
 
