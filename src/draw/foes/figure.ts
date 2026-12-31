@@ -6,6 +6,7 @@ import { bendSpine, createSpine } from "../glass/bend"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
+import { createPool, createSpot, createTrail } from "../glass/shine"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -103,6 +104,20 @@ export type FoeGlass = Readonly<{
   scatters?: number
   /** It falls apart into these colors. */
   splinters: readonly string[]
+  /** What shines on it, and what leaves light in the air behind it. */
+  lights?: readonly Light[]
+  /** The colors that it throws on the floor from back to front, and how wide. */
+  pool?: Readonly<{ colors: readonly string[]; width: number }>
+}>
+
+/** It is fastened to this part, at a place of it. */
+type Light = Readonly<{
+  on: string
+  at?: readonly [number, number]
+  color: string
+  /** How far it reaches, and how wide the light is that it leaves behind. */
+  reach?: number
+  trail?: number
 }>
 
 const SCALE = 0.7
@@ -398,7 +413,22 @@ const SHRINKING_STEPS = 14
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
   const { scale = SCALE, stirs, poses } = glass
-  const view = new Container({ children: [glow, root] })
+  const pool = glass.pool && createPool(glass.pool.colors, glass.pool.width)
+  const lights = (glass.lights ?? []).map(
+    ({ on, at = [0, 0], color, reach, trail }) => {
+      const place = new Container({ x: at[0], y: at[1] })
+      if (reach) place.addChild(createSpot(color, reach))
+      known[on].view.addChild(place)
+      return { place, trail: trail ? createTrail(color, trail) : null }
+    },
+  )
+  const trails = lights.flatMap(({ trail }) => (trail ? [trail] : []))
+  /** Light that it leaves on the floor and in the air. It is where the room is. */
+  const left = new Container({
+    children: [...(pool ? [pool.view] : []), ...trails.map(({ view }) => view)],
+  })
+  const view = new Container({ children: [left, glow, root] })
+  let ground = 0
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
   const squash = createSquash()
@@ -459,6 +489,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     glint += isDangerous ? RACING_LIGHT : RUNNING_LIGHT
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
+    for (const trail of trails) trail.step({ x: 0, y: -0.7 })
     if (facing !== foe.facing) {
       if (facing) {
         sinceTurn = 0
@@ -561,6 +592,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       // It stands on its feet, or on whatever else is lowest.
       root.y -= Math.max(0, edges(false).bottom - y)
+      left.position.set(-view.x, -view.y)
+      if (foe.isGrounded) ground = y
+      pool?.lie({ x, y: ground }, Math.abs(ground - y), foe.facing)
+      for (const { place, trail } of lights) {
+        trail?.draw(left.toLocal({ x: 0, y: 0 }, place))
+      }
       const shade = Math.round(255 * light)
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
@@ -577,6 +614,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     edges,
     shatter(direction) {
       glow.detachAll()
+      left.visible = false
       // It can do no more harm, so nothing of it is red.
       for (const { halos } of joints) {
         for (const place of halos) place.visible = false

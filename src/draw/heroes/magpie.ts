@@ -578,4 +578,7 @@ export const magpie: HeroGlass = {
   weaponLength: 112,
   bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
   ownColors: [BLUE, MOON, SHEEN, VIOLET],
+  lights: [{ on: "cape", color: "#3f6fd8", trail: 13 }],
+  pool: ["#5a3ab8", "#2a6cc0"],
+  sways: 0.3,
 }

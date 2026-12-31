@@ -523,4 +523,10 @@ export const foxglove: HeroGlass = {
   weaponLength: 143,
   bladeLight: ["#eaffae", "#c8ff5a", "#f6ffd6"],
   ownColors: [VIOLET, ORCHID, FIRE, BLUSH],
+  lights: [
+    { on: "weapon", at: [98, 35], color: "#a8e83c", reach: 62, trail: 22 },
+    { on: "cape", color: "#a03cc8", trail: 12 },
+  ],
+  pool: ["#8a30a8", "#7a9c2a"],
+  sways: 0.6,
 }

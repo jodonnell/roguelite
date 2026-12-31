@@ -9,6 +9,7 @@ import type { Glass } from "../glass/paintPart"
 import { bendSpine, createSpine } from "../glass/bend"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createShards } from "../glass/shards"
+import { createPool, createSpot, createTrail } from "../glass/shine"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose, unwindPose } from "../pose"
@@ -103,6 +104,22 @@ export type HeroGlass = Readonly<{
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
   ownColors: readonly string[]
+  /** What shines on it, and what leaves light in the air behind it. */
+  lights?: readonly Light[]
+  /** The colors that it throws on the floor, from back to front. */
+  pool?: readonly string[]
+  /** Its hat and its skirt bend a little as it moves: 1 is a lot. */
+  sways?: number
+}>
+
+/** It is fastened to a part at a place, or to the end of the cape. */
+type Light = Readonly<{
+  on: "helm" | "hat" | "weapon" | "cape"
+  at?: readonly [number, number]
+  color: string
+  /** How far it reaches, and how wide the light is that it leaves behind. */
+  reach?: number
+  trail?: number
 }>
 
 /** The pose, and how wide it is while it turns round. */
@@ -164,6 +181,7 @@ const joinParts = (glass: HeroGlass) => {
   const gleam = partOf(glass.gleam)
   const capePoints = createSpine(hanging.length)
   Object.assign(capePoints[0], anatomy.cape)
+  const capeTip = new Container()
   const cape = glass.cape
     ? createRibbon(glass.cape, capePoints)
     : createNothing()
@@ -180,7 +198,7 @@ const joinParts = (glass: HeroGlass) => {
   )
   hat.view.position.copyFrom(anatomy.hat)
   /** The cape is behind the legs, and yet moves with the upper body. */
-  const back = new Container({ children: [cape.view] })
+  const back = new Container({ children: [cape.view, capeTip] })
   const upper = new Container()
   const view = new Container({
     children: [back, farLeg.view, nearLeg.view, upper],
@@ -250,6 +268,7 @@ const joinParts = (glass: HeroGlass) => {
     })
     // It lies down on the ground rather than going through it.
     bendSpine(capePoints, bends, cape.length, -6)
+    capeTip.position.copyFrom(capePoints[capePoints.length - 1])
   }
 
   const face = (mood: Mood, isBlinking: boolean) => {
@@ -281,6 +300,13 @@ const joinParts = (glass: HeroGlass) => {
   return {
     view,
     anatomy,
+    /** What light can be fastened to. */
+    places: {
+      helm: helm.view,
+      hat: hat.view,
+      weapon: weapon.view,
+      cape: capeTip,
+    },
     weapon: weapon.view,
     farWeapon: glass.farWeapon ? farWeapon.view : weapon.view,
     layer,
@@ -329,6 +355,10 @@ const joinParts = (glass: HeroGlass) => {
       if (glass.hat) loose.position.copyFrom(anatomy.hat)
       loose.y += lift
       loose.rotation = turn + (glass.hat ? 0 : loose.rotation)
+      if (glass.sways) {
+        hat.view.skew.x = -turn * glass.sways
+        body.view.skew.x = turn * glass.sways * 0.8
+      }
       holdStiff(weapon.view, frame, isStopped, 1)
       // It is the other way up in the other hand.
       holdStiff(farWeapon.view, farHandOf(frame), isStopped, -1)
@@ -444,6 +474,8 @@ const TURNED_WIDTH = 0.85
 const EDGE_TURN = 0.15
 /** How far each piece of a cape can turn from the one before. */
 const MOST_BEND = 0.5
+/** How wide the light is that it throws on the floor. */
+const POOL_WIDTH = 120
 /** From where on the blade leaves light behind. */
 const LIGHT_FROM = 0.52
 const FLASH_STEPS = 5
@@ -458,8 +490,22 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const shards = createShards()
   /** All that is above the ground, where a weapon goes into it. */
   const above = new Graphics()
+  const pool = createPool(glass.pool ?? [], POOL_WIDTH)
+  const lights = (glass.lights ?? []).map(
+    ({ on, at = [0, 0], color, reach, trail }) => {
+      const place = new Container({ x: at[0], y: at[1] })
+      if (reach) place.addChild(createSpot(color, reach))
+      parts.places[on].addChild(place)
+      return { place, trail: trail ? createTrail(color, trail) : null }
+    },
+  )
+  const trails = lights.flatMap(({ trail }) => (trail ? [trail] : []))
+  /** Light that it leaves on the floor and in the air. */
+  const left = new Container({
+    children: [pool.view, ...trails.map((trail) => trail.view)],
+  })
   const view = new Container({
-    children: [streaks.view, parts.view, shards.view, above],
+    children: [left, streaks.view, parts.view, shards.view, above],
   })
   const { bladeLight, ownColors, weaponLength } = glass
   const moves = movesOf(glass)
@@ -648,6 +694,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       case "room":
         shards.clear()
         streaks.clear()
+        for (const trail of trails) trail.clear()
         streakOf = ""
         break
     }
@@ -663,6 +710,9 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     sinceTurn += 1
     stride +=
       ((hero.isGrounded ? hero.vx * hero.facing : 0) / moves.stride) * 6.283
+    for (const trail of trails) {
+      trail.step({ x: hero.facing * -0.5, y: -0.6 })
+    }
     was = now
     if (facing !== hero.facing) {
       if (facing) {
@@ -735,6 +785,12 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run))
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)
+      const ground = groundUnder(run, hero)
+      if (ground === null) pool.view.visible = false
+      else pool.lie({ x, y: ground }, ground - y, hero.facing)
+      for (const { place, trail } of lights) {
+        trail?.draw(view.toLocal({ x: 0, y: 0 }, place))
+      }
       if (hero.move === "plunge") parts.layer("before")
       else parts.layer(doing === "slam" ? "foremost" : "behind")
       parts.look(gaze)

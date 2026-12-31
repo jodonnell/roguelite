@@ -792,4 +792,5 @@ export const tollcrab: FoeGlass = {
     }
   },
   splinters: [SEA, GOLD, APRICOT, FOAM, BRONZE, PINK],
+  pool: { colors: ["#1f8a72", "#b87a28", "#1f8a72"], width: 330 },
 }

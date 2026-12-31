@@ -28,9 +28,9 @@ const FLOOR = `
 ################################
 `
 
-/** The lights are behind him, and the splinters and stars before him. */
-const lightsOf = ({ view }: HeroFigure) => view.children[0]
-const splintersOf = ({ view }: HeroFigure) => view.children[2]
+/** His streaks are behind him, and the splinters and stars before him. */
+const lightsOf = ({ view }: HeroFigure) => view.children[1]
+const splintersOf = ({ view }: HeroFigure) => view.children[3]
 
 const edgesOf = (container: Container) => {
   const { minX, maxX, minY, maxY } = container.getLocalBounds()

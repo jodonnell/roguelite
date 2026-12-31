@@ -337,4 +337,5 @@ export const candleback: FoeGlass = {
     }
   },
   splinters: [MULBERRY, WAX, GOLD, ROSE, FLAME],
+  pool: { colors: ["#a83c78", "#c08428"], width: 110 },
 }

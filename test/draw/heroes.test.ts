@@ -192,7 +192,7 @@ describe.each(names)("the %s", (name) => {
     step(true)
     while (hero.moveSteps < windup + active - 1) step(false)
     figure.draw(run, 1)
-    const { maxX } = figure.view.children[0].getLocalBounds()
+    const { maxX } = figure.view.children[1].getLocalBounds()
     const far = maxX - hero.x
     expect(far).toBeGreaterThan(reach * 0.85)
     // The glow around it counts as well.

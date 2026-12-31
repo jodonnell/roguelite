@@ -32,6 +32,10 @@ type Textures = Readonly<{
 /** Where the pictures go, so that they are there before they are shown. */
 let renderer: Renderer | null = null
 
+/** Without a graphics card nothing can bend, and trying to blanks everything. */
+export const canBend = () =>
+  renderer !== null && renderer.type !== RendererType.CANVAS
+
 function* makeTextures(glass: Glass): Pieces<Textures> {
   const { width, height, left, top, normal, flash, runs } =
     yield* paintGlass(glass)
@@ -150,8 +154,8 @@ export const createPart = (glass: Glass): Part => {
 
 /**
  * Glass that bends along points, as a cape or a tail does. Its shapes lie along
- * the x axis, and the first point is at their left end. Without a graphics card
- * nothing can bend, and trying to draws nothing at all: then it is left out.
+ * the x axis, and the first point is at their left end. It is left out where
+ * nothing can bend.
  */
 export const createRibbon = (
   glass: Glass,
@@ -159,11 +163,11 @@ export const createRibbon = (
 ): Part & Readonly<{ length: number }> => ({
   length: sizeOf(glass).width,
   ...createGlassView(glass, ({ normal }) =>
-    renderer?.type === RendererType.CANVAS
-      ? null
-      : new MeshRope({
+    canBend()
+      ? new MeshRope({
           texture: normal,
           points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
-        }),
+        })
+      : null,
   ),
 })
