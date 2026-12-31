@@ -151,7 +151,16 @@ describe("each spell", () => {
     foeOf(run).x = run.hero.x + 700
     const { health } = run.hero
     cast(run)
-    playUntil(run, ({ conjured }) => conjured.length === 0, {}, 3000)
+    playUntil(
+      run,
+      ({ conjured }) => {
+        // It isn't the foe that is asked about, which a blow may wake.
+        foeOf(run).stunSteps = 2
+        return conjured.length === 0
+      },
+      {},
+      3000,
+    )
     expect(run.hero.health).toBe(health)
   })
 })

@@ -12,6 +12,7 @@ import { stillLife } from "./stillLife"
 import { stitchInTime } from "./stitchInTime"
 import { suddenTree } from "./suddenTree"
 import { takeItBack } from "./takeItBack"
+import { theOtherOne } from "./theOtherOne"
 import { wrongWayUp } from "./wrongWayUp"
 
 /** How each spell looks that can be found. */
@@ -28,5 +29,6 @@ export const spellLooks: Readonly<Record<SpellName, SpellLook>> = {
   stitchInTime,
   suddenTree,
   takeItBack,
+  theOtherOne,
   wrongWayUp,
 }

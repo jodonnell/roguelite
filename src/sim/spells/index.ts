@@ -11,6 +11,7 @@ import { stillLife } from "./stillLife"
 import { stitchInTime } from "./stitchInTime"
 import { suddenTree } from "./suddenTree"
 import { takeItBack } from "./takeItBack"
+import { theOtherOne } from "./theOtherOne"
 import { wrongWayUp } from "./wrongWayUp"
 
 /** Every spell that can be found. */
@@ -27,6 +28,7 @@ export const spells = {
   stitchInTime,
   suddenTree,
   takeItBack,
+  theOtherOne,
   wrongWayUp,
 } satisfies Record<string, Spell>
 

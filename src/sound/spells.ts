@@ -21,6 +21,7 @@ const NOTES: Readonly<Record<SpellName, string>> = {
   stitchInTime: "E5",
   suddenTree: "C3",
   takeItBack: "F4",
+  theOtherOne: "G5",
   wrongWayUp: "F3",
 }
 
