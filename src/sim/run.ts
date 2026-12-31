@@ -19,8 +19,8 @@ import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
-import { quirks } from "./quirks"
-import type { Quirk } from "./quirks/quirk"
+import { quirksOf } from "./quirks"
+import { createOdd } from "./quirks/odd"
 import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
@@ -101,6 +101,7 @@ export const startRun = ({
     unread: Object.keys(spells) as SpellName[],
     conjured: [],
     pairRest: 0,
+    odd: createOdd(),
     finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
@@ -119,13 +120,16 @@ export const startRun = ({
 /** Plays one step with the buttons that are held. */
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
-  const { hero } = run
+  const { hero, odd } = run
   const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
-  const held = run.ending === "fallen" ? NO_INPUT : input
+  const isBusy = run.ending === "fallen" || odd.busySteps > 0
+  const held = isBusy ? NO_INPUT : input
+  odd.isTold = Object.values(input).some(Boolean)
   const { offer } = run.finds
   if (offer || run.freeze > 0) {
-    if (offer) chooseCard(run, offer, held)
+    // Whoever is busy can still choose.
+    if (offer) chooseCard(run, offer, run.ending ? held : input)
     else {
       run.freeze -= 1
       readInput(hero, held)
@@ -135,17 +139,19 @@ export const stepRun = (run: Run, input: Input) => {
     for (const piece of pieces) holdPiece(piece)
     holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
+    if (odd.goose) holdStill(odd.goose)
     return
   }
   const ride = stepFurniture(run)
   const wasGrounded = hero.isGrounded
-  stepHero(hero, run.stats, held, grid, run.events, (what) =>
-    tellKnack(run, what),
-  )
+  const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
+  stepHero(hero, paced, held, grid, run.events, (what) => tellKnack(run, what))
   if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
   run.step += 1
-  const { step }: Quirk = quirks[run.heir.quirk]
-  if (!run.ending) step?.(run)
+  Object.assign(odd, { blow: 1, pace: 1 })
+  odd.busySteps = Math.max(0, odd.busySteps - 1)
+  const quirks = quirksOf(run.heir)
+  if (!run.ending) for (const { step } of quirks) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
   readLectern(run)
@@ -171,4 +177,5 @@ export const stepRun = (run: Run, input: Input) => {
   stepFinds(run)
   goThroughDoors(run)
   stepSiege(run)
+  for (const { react } of quirks) react?.(run)
 }

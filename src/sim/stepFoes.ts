@@ -93,11 +93,14 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked, isCopy, reign }) => {
-    const foe = createFoe(kind, id, homeX, homeY)
-    Object.assign(foe, { purse, isPicked, isCopy })
-    return reign ? crown(foe) : foe
-  })
+  foesHere.map(
+    ({ kind, id, homeX, homeY, purse, isPicked, reign, isCopy, health }) => {
+      const foe = createFoe(kind, id, homeX, homeY)
+      Object.assign(foe, { purse, isPicked, isCopy })
+      if (isCopy) foe.health = health
+      return reign ? crown(foe) : foe
+    },
+  )
 
 /**
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
