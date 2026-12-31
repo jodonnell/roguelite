@@ -14,7 +14,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 import { chromium } from "@playwright/test"
-import { build, preview } from "vite"
+import { build, preview, runnerImport } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const words = process.argv.slice(2)
@@ -56,6 +56,13 @@ const server = await preview({
 })
 const url = server.resolvedUrls.local[0]
 
+/** A new family begins in a castle that teaches, where little happens. */
+const { module: families } = await runnerImport(`${root}test/sim/family.ts`, {
+  root,
+  resolve: { alias: { "@": root } },
+})
+const oldFamily = JSON.stringify(families.createOldFamily(5))
+
 /** In the cloud, one is installed that isn't the one Playwright looks for. */
 const installed = "/opt/pw-browsers/chromium"
 const browser = await chromium.launch({
@@ -80,6 +87,9 @@ const open = async (context) => {
     await client.send("Emulation.setCPUThrottlingRate", { rate: slow })
   }
   await page.addInitScript({ path: `${root}scripts/speed/probe.js` })
+  await page.addInitScript((saved) => {
+    if (!localStorage.getItem("legacy")) localStorage.setItem("legacy", saved)
+  }, oldFamily)
   return { page, client }
 }
 const start = async (context, query = "?debug&seed=5") => {

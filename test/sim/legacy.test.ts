@@ -65,6 +65,14 @@ describe("what is handed down", () => {
     expect(legacy.gold).toBe(800)
   })
 
+  it("is every pane of the great window that was found, however it ended", () => {
+    const legacy = createLegacy(1)
+    const run = ended("fallen")
+    run.panes = { inTurn: 1 }
+    endRun(legacy, run)
+    expect(legacy.panes).toEqual({ inTurn: 1 })
+  })
+
   it("is a family that remembers each heir, in the order they went", () => {
     const legacy = createLegacy(1)
     const first = ended("fallen", 300)

@@ -18,6 +18,8 @@ export type Stats = {
   bounce: number
   /** What it gets of the gold there is: 1 is all as it comes. */
   goldShare: number
+  /** How many times as much a blow takes from a foe that is open to it. */
+  edge: number
   /** How far a swing gets, from the middle of the body. */
   reach: number
   /** The steps of a swing: before it can hit, while it hits, and after. */
@@ -26,6 +28,8 @@ export type Stats = {
   recovery: number
   /** How far over the head a swing gets. Below 0 it stays under the top of it. */
   over: number
+  /** And how far under the feet, in the air. */
+  under: number
   /** How fast a swing takes the hero forward, and a hit throws it back. */
   lunge: number
   recoil: number
@@ -103,6 +107,8 @@ export type Stats = {
   floatSpeed: number | null
   /** It holds on to walls, slides down them slowly, and hops off them. */
   clings: boolean
+  /** For how many steps it runs up a wall, until it only clings to it. */
+  wallRun: number
   /** The part of its gold that it drops when it is hit. */
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
@@ -144,6 +150,7 @@ export const PLAIN_WEAPON = {
   cuts: 1,
   bounce: 18,
   over: 50,
+  under: 30,
   lunge: 8,
   recoil: 4,
   tipFrom: 0,
@@ -173,6 +180,7 @@ export const PLAIN_WEAPON = {
 export const PLAIN_STATS = {
   ...PLAIN_WEAPON,
   weight: 1,
+  edge: 1,
   jumpSpeed: 21,
   airControl: 1,
   gravity: 1,
@@ -194,6 +202,7 @@ export const PLAIN_STATS = {
   healthPerFoe: 0,
   floatSpeed: null,
   clings: false,
+  wallRun: 0,
   goldDropped: 0,
   moths: 0,
   eggs: 0,
@@ -210,3 +219,7 @@ export const PLAIN_STATS = {
   patience: 0,
   backstab: 0,
 } satisfies Partial<Stats>
+
+/** What a blow takes in the middle, whether the foe is open to it or not. */
+export const usualDamage = ({ damage, edge }: Stats) =>
+  (damage * (1 + edge)) / 2

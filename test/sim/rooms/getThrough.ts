@@ -54,6 +54,8 @@ type Errand = "take" | "solve" | "leave"
 type Node = Readonly<{ run: Run; errand: number; rank: number }>
 /** It gives up after so many tries. */
 const MOST_NODES = 6000
+/** Whoever has not landed after so many steps came in some other way. */
+const LANDING = 40
 
 /** A copy that can be played on. What never changes is shared. */
 const copy = (run: Run): Run => {
@@ -151,8 +153,16 @@ export const getThrough = (
     )
   }
 
+  // Who comes in from above lands before anything else.
+  const landing: Input[] = []
+  while (!first.hero.isGrounded && landing.length < LANDING) {
+    landing.push(NO_INPUT)
+    stepRun(first, NO_INPUT)
+    if (first.events.some(({ type }) => type === "heroHurt")) return null
+  }
+
   const inputs = new Map<Run, Readonly<{ from: Run | null; held: Input[] }>>()
-  inputs.set(first, { from: null, held: [] })
+  inputs.set(first, { from: null, held: landing })
   const open: Node[] = [{ run: first, errand: 0, rank: 0 }]
   const seen = new Set<string>()
   const wayTo = (last: Run, held: Input[]): Way => {

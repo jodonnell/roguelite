@@ -1,7 +1,16 @@
-import { boxOf, type Direction } from "@/src/sim/body"
-import type { Hero } from "@/src/sim/hero"
+import { boxOf, type Direction, overlaps } from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
+import { type Hero, refresh } from "@/src/sim/hero"
 import { COLLAR_SIZE } from "@/src/sim/heroes/knacks/magpie"
+import {
+  forget,
+  holdUp,
+  HOVER_STEPS,
+  isOpen,
+  mark,
+} from "@/src/sim/heroes/knacks/marks"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import { trinkets } from "@/src/sim/trinkets"
 import type { Forecast } from "./forecast"
 
@@ -14,6 +23,64 @@ const NEAR = 150
 const SHOT_NEAR = 180
 const THROW_REACH = 520
 const LEVEL = 110
+
+/** It would rather go through a foe than not, even if it strikes only later. */
+const MARK_WORTH = 1.5
+/** A hit holds the hero up in the air. */
+const AIR_LIFT = 3
+
+/** What the acrobat's own way to fight does in the thoughts of a bot. */
+type Acrobat = Readonly<{
+  /** How many times as strong a blow on this foe is. */
+  edgeOn: (foe: Foe) => number
+  /** Whether a blow like that stops nobody. */
+  isTickle: (edge: number) => boolean
+  isPassing: () => boolean
+  /** After each step, with the foes there are. Tells what that is worth. */
+  step: (foes: readonly Foe[]) => number
+  hit: () => void
+}>
+
+/** Gives the hero of a thought a knack of its own, which it can change. */
+export const acrobatIn = (run: Run, hero: Hero): Acrobat | null => {
+  const { knack } = hero
+  if (knack?.of !== "magpie") return null
+  const state = {
+    ...knack,
+    marks: { ...knack.marks },
+    passed: knack.passed && { ...knack.passed },
+  }
+  hero.knack = state
+  const isPassing = () => hero.move === "dash"
+  return {
+    edgeOn: (foe) =>
+      isOpen(foe, hero, hero.facing, state.marks) ? run.stats.edge : 1,
+    isTickle: (edge) => edge === 1 && !run.weapon,
+    isPassing,
+    step(foes) {
+      forget(state)
+      holdUp(state, hero)
+      if (!isPassing()) return 0
+      const box = boxOf(hero)
+      const passed = foes.filter((foe) =>
+        boxesOf(foe).some((one) => overlaps(box, one)),
+      )
+      state.isPassing = passed.length > 0
+      if (!state.isPassing) return 0
+      refresh(hero, run.stats)
+      hero.dashRest = 0
+      hero.safeSteps = Math.max(hero.safeSteps, 10)
+      const fresh = passed.filter(({ id }) => !(id in state.marks))
+      for (const foe of passed) mark(state, foe)
+      return fresh.length * MARK_WORTH
+    },
+    hit() {
+      if (hero.isGrounded) return
+      hero.vy = Math.min(hero.vy, -AIR_LIFT)
+      state.hover = HOVER_STEPS
+    },
+  }
+}
 
 type Cast = Readonly<{
   worth: number

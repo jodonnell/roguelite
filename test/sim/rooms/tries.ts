@@ -4,7 +4,6 @@ import { createHero, type Hero, stepHero } from "@/src/sim/hero"
 import { NO_INPUT } from "@/src/sim/input"
 import type { Door, Plan } from "@/src/sim/rooms/template"
 import type { Stats } from "@/src/sim/stats"
-import { movers } from "../movers"
 
 /*
  * What a hero may try from where it stands, by the real movement: one jump or run,
@@ -13,7 +12,7 @@ import { movers } from "../movers"
 
 export type Spot = Readonly<{ x: number; y: number }>
 type Ground = Readonly<{
-  /** How whoever tries it gets around. */
+  /** Of the hero that tries. */
   stats: Stats
   plan: Plan
   /** Holds a hero that has come down on something that isn't in the grid. */
@@ -51,7 +50,7 @@ const goOn = (
   if (trip.door < 0) trip.isPricked ||= touchesSpikes(hero)
 }
 
-const begin = ({ stats }: Ground, { x, y }: Spot): Try => {
+const begin = (stats: Stats, { x, y }: Spot): Try => {
   const hero = createHero(x, y, stats)
   hero.isGrounded = true
   return { hero, steps: 0, door: -1, isPricked: false }
@@ -65,9 +64,8 @@ const endOf = ({ hero, steps, door, isPricked }: Try): Trip => ({
 })
 
 /** Whether it stands on what it can drop through. If not, down changes nothing. */
-const canDrop = (ground: Ground, spot: Spot) => {
-  const { stats, plan } = ground
-  const { hero } = begin(ground, spot)
+const canDrop = ({ stats, plan }: Ground, spot: Spot) => {
+  const { hero } = begin(stats, spot)
   const input = { ...NO_INPUT, jump: true, down: true }
   stepHero(hero, stats, input, plan.grid, [])
   return hero.vy >= 0
@@ -84,7 +82,7 @@ export const triesFrom = (ground: Ground, spot: Spot): Trip[] => {
     keys.flatMap(({ jump, down }) => {
       const trips: Trip[] = []
       // They are all the same until they turn, so that is gone through once.
-      const line = begin(ground, spot)
+      const line = begin(ground.stats, spot)
       // One that stands has nothing to turn from.
       for (const turn of way === 0 ? [TURNS[0]] : TURNS) {
         while (line.steps < turn && line.door < 0) {
@@ -108,12 +106,15 @@ export const triesFrom = (ground: Ground, spot: Spot): Trip[] => {
 }
 
 /** Where a hero comes to stand after coming in by a door. */
-export const standAt = (plan: Plan, { side, box }: Door): Spot => {
+export const standAt = (
+  stats: Stats,
+  plan: Plan,
+  { side, box }: Door,
+): Spot => {
   const middle = (box.left + box.right) / 2
   if (side === "left") return { x: box.right + CELL, y: box.bottom }
   if (side === "right") return { x: box.left - CELL, y: box.bottom }
   if (side === "bottom") return { x: middle, y: box.top - CELL }
-  const [{ stats }] = movers
   const hero = createHero(middle, box.bottom + CELL, stats)
   while (!hero.isGrounded) stepHero(hero, stats, NO_INPUT, plan.grid, [])
   return { x: hero.x, y: hero.y }

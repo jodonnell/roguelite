@@ -20,8 +20,6 @@ import { throwWeapon } from "./thrown"
 
 /** A swing also gets what is close behind the hand. */
 const SWING_BEHIND = 20
-/** And in the air or on a slope, what is a little under the feet. */
-const SWING_UNDER = 30
 /** Jars and chests as near as this are hit too, as a swing carries the hero ahead. */
 const SWING_AROUND = 24
 /** What goes up hits what is this near to the line it goes along. */
@@ -57,7 +55,7 @@ export const swingBox = (hero: Hero, usual: Stats): Box | null => {
     left: Math.min(front, back),
     right: Math.max(front, back),
     top: hero.y - hero.height - stats.over,
-    bottom: hero.y + (hero.isGrounded && !hero.tilt ? 0 : SWING_UNDER),
+    bottom: hero.y + (hero.isGrounded && !hero.tilt ? 0 : stats.under),
   }
 }
 

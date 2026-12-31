@@ -88,20 +88,20 @@ exports[`what has been approved stays as it is > for the grandmother 1`] = `
 exports[`what has been approved stays as it is > for the magpie 1`] = `
 {
   "dashes": [
-    289,
+    276,
     0,
   ],
   "jumps": [
-    300,
+    337,
     212,
   ],
   "runs": [
-    312,
+    335,
     0,
   ],
   "strikes": {
-    "damage": 5,
-    "freeze": 5,
+    "damage": 2,
+    "freeze": 2,
     "landed": 3,
   },
 }

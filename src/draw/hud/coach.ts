@@ -83,9 +83,9 @@ export const createCoach = (): Coach => {
     if (gone === 0) return []
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
     // Each hero has another, so it is shown for each.
-    const { knack } = heroes[heir.hero]
+    const { knack, dash = "Dash" } = heroes[heir.hero]
     const more: [Deed, string][] = []
-    if (stats.dashes > 0) more.push(["dash", heroes[heir.hero].dash ?? "Dash"])
+    if (stats.dashes > 0) more.push(["dash", dash])
     // The dash first, as it helps the most, and is the easier one to understand.
     if (knack && !known.has(heir.hero) && more.filter(isNew).length === 0) {
       return [["spell", knack] as const]

@@ -1,7 +1,6 @@
 import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
 import { createHero, type Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
-import type { Stats } from "@/src/sim/stats"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
   gridWith,
@@ -13,6 +12,7 @@ import {
 import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
+import type { Stats } from "@/src/sim/stats"
 import { moverFor } from "../sim/movers"
 import { newRun } from "../sim/play"
 import { standAt, triesFrom } from "../sim/rooms/tries"
@@ -95,7 +95,7 @@ const findWays = (
     return spots.push({ x, y, rise: riseAt(stats, plan, x, y), back: [] }) - 1
   }
   for (const door of plan.doors) {
-    const { x, y } = standAt(plan, door)
+    const { x, y } = standAt(stats, plan, door)
     numberOf(x, y)
   }
   // The list grows as it is gone through.
