@@ -1,4 +1,5 @@
 import type { FoeName } from "@/src/sim/foes"
+import { STILL_COIN_WORTH } from "@/src/sim/furniture/lastingHour"
 import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
@@ -17,6 +18,9 @@ const WARMTH = 100
 
 /** The most that a piece of furniture gives away at once, before the hero's share. */
 const MOST_GIVEN = 40
+
+/** No room has more jars than this. All fall at once if its model is shaken. */
+const MOST_JARS = 14
 
 /** Something that must never be so, and since when it is. */
 export type Trouble = Readonly<{ what: string; step: number }>
@@ -110,11 +114,18 @@ const spellsOf = ({ spell, unread, rooms }: Run) =>
     .toSorted()
     .join()
 
-const goldIn = ({ loot, foes }: Room) =>
+/** Coins that hang in the air are there before they are taken. */
+const hanging = ({ pieces }: Pick<Room, "pieces">) =>
+  pieces.filter(({ kind, state }) => kind === "stillCoin" && state === "")
+    .length * STILL_COIN_WORTH
+
+const goldIn = ({ loot, foes, pieces }: Room) =>
   loot.reduce(
     (sum, { look, value }) => sum + (look === "coin" ? value : 0),
     0,
-  ) + foes.reduce((sum, { purse }) => sum + purse, 0)
+  ) +
+  foes.reduce((sum, { purse }) => sum + purse, 0) +
+  hanging({ pieces })
 /** What the cousin has flown off with is still his. */
 const goldOf = (run: Run) =>
   run.rooms.reduce(
@@ -236,6 +247,7 @@ export const watch = (run: Run) => {
 
   const watchGold = () => {
     let struck = -1
+    let shaken = 0
     for (const event of run.events) {
       if (event.type === "foeHit") struck = event.foe
       if (event.type === "foeFell" && copies.includes(struck)) continue
@@ -257,6 +269,9 @@ export const watch = (run: Run) => {
       if (event.type === "upgrade" && event.what === "pays") {
         gold += paid(run, room, run.stats.roomPay)
       }
+      if (event.type === "furniture" && event.what === "shakes") {
+        shaken += paid(run, room, PROPS.jar.gold * MOST_JARS)
+      }
       if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
@@ -274,6 +289,7 @@ export const watch = (run: Run) => {
       0,
     )
     const extra =
+      shaken +
       (hasQuirk(run.heir, "hatLover")
         ? paid(run, room, felled * MOST_BY_HATS)
         : 0) +

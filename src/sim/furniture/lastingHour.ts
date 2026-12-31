@@ -28,7 +28,7 @@ export const stillThing: FurnitureKind = {
 }
 
 export const STILL_COIN = 22
-const EACH = 2
+export const STILL_COIN_WORTH = 2
 /** A coin in the air that has forgotten to come down. */
 export const stillCoin: FurnitureKind = {
   step(piece, run) {
@@ -43,7 +43,7 @@ export const stillCoin: FurnitureKind = {
     }
     if (!overlaps(box, boxOf(run.hero))) return
     setState(piece, "taken")
-    run.gold += EACH
-    run.events.push({ type: "coin", x, y, value: EACH })
+    run.gold += STILL_COIN_WORTH
+    run.events.push({ type: "coin", x, y, value: STILL_COIN_WORTH })
   },
 }
