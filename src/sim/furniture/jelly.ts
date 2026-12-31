@@ -26,6 +26,11 @@ export const jelly: FurnitureKind = {
       bottom: y,
     },
   ],
+  /** Its top. */
+  asks: ({ x, y }) => {
+    const [half, top] = [JELLY_WIDTH / 2 - CELL / 2, y - JELLY_HEIGHT]
+    return [{ left: x - half, right: x + half, top, bottom: top + CELL }]
+  },
   // It only wobbles. `turn` is how much higher than at rest it is.
   struck(piece, run) {
     piece.spin += 0.03

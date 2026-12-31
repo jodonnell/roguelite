@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
@@ -16,6 +17,15 @@ export const plugOf = ({ homeX }: Piece) => homeX + CELL / 2
 
 const topOf = ({ y }: Piece) => y - LOW
 
+const boxes = (piece: Piece): readonly Box[] => [
+  {
+    left: plugOf(piece) + TAP.x - 1.4 * CELL,
+    right: plugOf(piece) + TAP.x + 0.5 * CELL,
+    top: piece.homeY + TAP.y - 0.8 * CELL,
+    bottom: piece.homeY + TAP.y + 0.9 * CELL,
+  },
+]
+
 /**
  * Dishwater that is mostly foam. A blow at the tap lets it rise, with whoever is on
  * it, and then it sinks again slowly.
@@ -28,14 +38,8 @@ export const suds: FurnitureKind = {
       y: topOf(piece),
     },
   ],
-  boxes: (piece) => [
-    {
-      left: plugOf(piece) + TAP.x - 1.4 * CELL,
-      right: plugOf(piece) + TAP.x + 0.5 * CELL,
-      top: piece.homeY + TAP.y - 0.8 * CELL,
-      bottom: piece.homeY + TAP.y + 0.9 * CELL,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "rises" ? [] : boxes(piece)),
   struck(piece, run) {
     if (piece.state === "rises") return
     setState(piece, "rises")

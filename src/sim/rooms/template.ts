@@ -11,6 +11,7 @@ import {
   SCREEN_ROWS,
   SCREEN_WIDTH,
 } from "@/src/sim/grid"
+import type { TrapPlan } from "@/src/sim/traps/trap"
 
 /*
  * A room is drawn as a picture. A screen of it is 32 by 18 marks, and it may be up
@@ -18,7 +19,7 @@ import {
  *
  *   .  empty            L R T B  a door at the left, right, top or bottom edge
  *   #  solid            @        where a new heir comes in
- *   -  platform         o $      a jar, a chest
+ *   -  platform         o $ *    a jar, a chest, a trove that wakes what guards it
  *   0 to 9          what `furniture` says: a piece that can be played with
  *   ^  spikes           others   a foe, by the mark in its file
  *   ~  leaf: a platform that gives way for a while when it is stood on. All
@@ -44,6 +45,7 @@ export type Kind =
   | "start"
   | "hall"
   | "treasure"
+  | "trap"
   | "boss"
   /** Only for the first heir of the family: see `firstCastle.ts`. */
   | "first"
@@ -68,7 +70,11 @@ export type RoomTemplate = Picture &
     furniture?: Readonly<Record<number, FurnitureName>>
     /** Whether a weapon is always there to be taken. */
     hasWeapon?: boolean
+    /** What the castle itself does in it: see `src/sim/traps/`. */
+    traps?: readonly TrapPlan[]
   }>
+
+export const trapsOf = ({ traps = [] }: RoomTemplate) => traps
 
 export type Side = "left" | "right" | "top" | "bottom"
 export const SIDES: readonly Side[] = ["left", "right", "top", "bottom"]

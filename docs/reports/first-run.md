@@ -34,7 +34,7 @@ One table in `src/sim/almanac.ts`. To change the order, move a name to another h
 | 2 | Foxglove, Miller, 2 quirks | Puddlewick | most rooms, 2 weapons | Cloud Boots, Whetstone, Porridge |
 | 3 | Magpie, 2 quirks | Leaflet | Paper Bridge, bundles of finds | Deep Purse, Heavy Heels |
 | 4 | Grandmother, 2 quirks | Moonbob | the pair of the organ loft, found spells | Swallow Ribbon |
-| 5 | 2 quirks | Buttress | the seller, the ladle | Honey Thimble |
+| 5 | 2 quirks | Buttress | rooms full of traps, the seller, the ladle | Honey Thimble |
 | 6 | 3 quirks | Dingle | the Eiderdowager, foes that work in pairs | Nimble Wrists |
 | 7 | 2 quirks | Omnibus | halls that lock, the weathercock | |
 | 8 | 3 quirks | Overdue | champions, the Sunken Kitchen | |

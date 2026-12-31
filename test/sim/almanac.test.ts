@@ -100,6 +100,8 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
         expect(run.unread).toEqual([])
         expect(built.flatMap(({ lecterns }) => lecterns)).toEqual([])
       }
+      const kinds = templatesIn(run).map((room) => rooms[room].kind)
+      expect(kinds.includes("trap")).toBe(has("custom", "traps"))
       const hasSiege = built.some(({ siege }) => siege)
       expect(hasSiege && !has("custom", "siege")).toBe(false)
       const hasLord = built.some((room) => room.foes.some((foe) => foe.reign))

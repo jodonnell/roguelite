@@ -30,7 +30,7 @@ const FROM_FURNITURE = 2 * CELL
 const OVER_FURNITURE = 4 * CELL
 
 const canStand = (
-  { grid, props, pieces, lecterns, stands, siege }: Room,
+  { grid, props, pieces, traps, lecterns, stands, siege }: Room,
   column: number,
   row: number,
 ) => {
@@ -63,8 +63,17 @@ const canStand = (
       Math.abs(homeX - x) >= (length * CELL) / 2 + FROM_FURNITURE ||
       Math.abs(homeY - row * CELL) >= OVER_FURNITURE,
   )
+  // Nobody reads where something may strike at any time.
+  const isCalm = traps.every(
+    ({ box }) =>
+      x + READ_WITHIN <= box.left ||
+      x - READ_WITHIN >= box.right ||
+      row * CELL <= box.top ||
+      (row - CELLS_OVER) * CELL >= box.bottom,
+  )
   return (
     isSafe &&
+    isCalm &&
     isApart &&
     isClear &&
     ![...props, ...lecterns].some(

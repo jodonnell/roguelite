@@ -28,7 +28,7 @@ import { seedRandom } from "./random"
 import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture, type RoomTemplate } from "./rooms/template"
+import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
 import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import { type SpellName, spells } from "./spells"
@@ -37,6 +37,7 @@ import { stepFoes } from "./stepFoes"
 import { holdPiece } from "./furniture/piece"
 import { holdOnLedges, stepFurniture } from "./stepFurniture"
 import { stepShots } from "./stepShots"
+import { holdTraps, stepTraps } from "./stepTraps"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
@@ -82,6 +83,7 @@ export const startRun = ({
       castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
       furnitureIn(room),
+      trapsOf(rooms[castle.rooms[room].template]),
     ),
   )
   for (const room of built) replaceClosed(keeper, room, almanac)
@@ -90,8 +92,9 @@ export const startRun = ({
   // Champions have numbers of their own, so that the rest of a run is as before.
   const court = { random: seedRandom(random + 1) }
   built.forEach((room, i) => {
-    const { away } = castle.rooms[i]
-    addCompany(keeper, room, plans[i], { away, gone })
+    const { template, away } = castle.rooms[i]
+    const isCrowded = rooms[template].kind === "trap"
+    addCompany(keeper, room, plans[i], { away, gone, isCrowded })
     if (almanac.has("custom", "champions")) {
       crownSome(court, room, plans[i], away)
     }
@@ -168,6 +171,7 @@ export const stepRun = (run: Run, input: Input) => {
     const moving = [hero, ...foes, ...run.shots, ...run.conjured, ...loot]
     for (const body of moving) holdStill(body)
     for (const piece of pieces) holdPiece(piece)
+    holdTraps(run.rooms[run.at])
     holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
     if (odd.goose) holdStill(odd.goose)
@@ -193,6 +197,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepThrown(run)
   chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
+  stepTraps(run)
   stepPairs(run)
   stepFoes(run)
   stepConjured(run)

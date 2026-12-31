@@ -18,6 +18,8 @@ type Custom =
   | "finds"
   /** Lecterns with a spell on them. */
   | "spells"
+  /** Rooms in which the castle itself is the foe. */
+  | "traps"
   /** Auntie Drizzle, who sells more of them. */
   | "seller"
   /** A hall that shuts its gates. */
@@ -78,7 +80,7 @@ const PAGES: readonly Page[] = [
     weapon: ["ladle"],
     room: ["dryDock"],
     upgrade: ["honeyThimble"],
-    custom: ["seller"],
+    custom: ["seller", "traps"],
   },
   {
     quirk: ["hiccups", "greenFingers", "magnetic"],
