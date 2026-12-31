@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
+import { isInHeap } from "./heap"
 import { type Dress, dressOf } from "./gear/dressed"
 import { seenOf } from "./gear/seen"
 import { heroLooks } from "./heroes"
@@ -30,7 +31,7 @@ export const drawHero = (name: HeroName, worn: Worn = {}): Container =>
   drawFigure({ ...heroLooks[name], gear: dressOf(worn) })
 
 const NOWHERE = { x: 0, y: 0, turn: 0 }
-type HeroView = HeroFigure &
+type HeroView = Omit<HeroFigure, "rim"> &
   Readonly<{
     /** Has the hero of a run painted before it begins. */
     prepare: (run: Run) => void
@@ -52,6 +53,8 @@ type Shown = Readonly<{
   scene?: Scene
 }>
 
+/** So much more of its light edge is there with each step in a heap. */
+const RIM_BY = 0.14
 /** For so many steps before the end a large hero wavers. */
 const WAVERS = 120
 
@@ -168,6 +171,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     return shown
   }
 
+  let rim = 0
   /** How large it is seen. It wavers before it is as small as ever again. */
   let size = 1
   const grow = (run: Run) => {
@@ -203,7 +207,12 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     gauge,
     step(run) {
       const now = show(run)
-      figureOf(now, run).step(run)
+      const figure = figureOf(now, run)
+      figure.step(run)
+      // It goes more slowly than it comes, so that it never flickers.
+      const change = isInHeap(run) ? RIM_BY : -RIM_BY / 4
+      rim = Math.max(0, Math.min(1, rim + change))
+      figure.rim(rim)
       now.knack.step(run)
       now.scene?.step(run)
       flying.step(run)
