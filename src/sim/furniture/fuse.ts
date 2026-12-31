@@ -40,8 +40,8 @@ const RISE_STEPS = 74
 const HANG_STEPS = 80
 const NEW_STEPS = 260
 export const SPRAY = { steps: 80, half: 0.8 * CELL, high: 4.4 * CELL }
-const SPARK_DAMAGE = 14
-const SPRAY_DAMAGE = 18
+const SPARK_DAMAGE = 28
+const SPRAY_DAMAGE = 40
 const GOLD = 40
 
 const legs = WAY.slice(1).map((to, i) => ({

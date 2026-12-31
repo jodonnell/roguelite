@@ -19,7 +19,7 @@ const TIP_STEPS = 34
 const WAVE_SPEED = 14
 const FILL_STEPS = 170
 const TILT = 1.15
-const DAMAGE = 24
+const DAMAGE = 40
 const GOLD = 12
 
 const isTilted = ({ state }: Piece) => state === "tips" || state === "pours"

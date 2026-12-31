@@ -17,7 +17,7 @@ export const HANDLE = 1.3 * CELL
 /** So far it goes to each side of where it was left. */
 const STROKE = 2.5 * CELL
 const SPEED = 11
-const DAMAGE = 24
+const DAMAGE = 32
 /** So many strokes, and it is through. */
 export const STROKES = 5
 /** What it saws off: so many cells to each side of its middle, and so many down. */

@@ -16,7 +16,7 @@ export const SLIDER = { half: 1.2 * CELL, high: 0.9 * CELL }
 /** Its tag stands up from it, so that who is on it can strike that. */
 const TAG = { half: 0.35 * CELL, high: 2.4 * CELL }
 const SPEED = 10
-const DAMAGE = 14
+const DAMAGE = 28
 
 const startOf = ({ homeX }: Piece) => homeX - CELL / 2
 /** Where the slider stops when all of it is open. */

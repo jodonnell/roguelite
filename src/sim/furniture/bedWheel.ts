@@ -13,7 +13,7 @@ export const BED_END = { wide: 0.9 * CELL, high: 1.1 * CELL }
 export const HUB_WIDTH = 4 * CELL
 const TURN_STEPS = 78
 const STEP = (Math.PI * 2) / BEDS
-const DAMAGE = 26
+const DAMAGE = 40
 
 const smooth = (part: number) => part * part * (3 - 2 * part)
 

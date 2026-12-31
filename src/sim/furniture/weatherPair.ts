@@ -22,7 +22,7 @@ const HOUSE = 3 * CELL
 /** The weight is a pine cone, on a chain. */
 export const CONE = { half: 0.8 * CELL, high: 2.2 * CELL }
 const TURN_STEPS = 44
-const DAMAGE = 26
+const DAMAGE = 40
 
 const smooth = (part: number) => part * part * (3 - 2 * part)
 
