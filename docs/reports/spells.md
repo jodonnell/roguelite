@@ -71,7 +71,7 @@ The hero's moves, how hits feel and the five heroes' numbers are as they were.
 - `src/sim/`: `input.ts` (the key), `hero.ts` (it waits for the key), `hurt.ts` and `stepFoes.ts` (a held foe does nothing,
   harms nobody and can't guard), `stats.ts` (`casts`), `heroes/foxglove.ts` (two casts), `run.ts`, `room.ts`, `doors.ts`,
   `state.ts`, `events.ts`, `foes/foe.ts`.
-- `src/draw/`: `view.ts`, `effects.ts`, `glass/lights.ts` (conjured things light the walls), `foes.ts` (held foes stand still),
+- `src/draw/`: `view.ts` (two layers), `effects/index.ts` (a line, for `effects/spells.ts`), `glass/lights.ts` (conjured things light the walls), `foes.ts` (held foes stand still),
   `hero.ts` (hidden as a dart), `heroes/moves.ts` (a pose), `hud.ts`, `hud/coach.ts`, `pages/keys.ts`, `pages/pause.ts`.
 - `src/session/bindings.ts` and `src/draw/pages/bindings.ts` (a line each, for the key), and `src/sound/play.ts`.
 - `test/tester/`: its hands cast found spells as well, and it counts what Take It Back mends.
