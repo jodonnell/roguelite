@@ -1,6 +1,7 @@
 import { bellows } from "./bellows"
 import { chandelier } from "./chandelier"
 import { drawer, stuckDrawer } from "./drawer"
+import { honeyPlug } from "./honeyPlug"
 import { jelly } from "./jelly"
 import { knightHand } from "./knightHand"
 import { moth } from "./moth"
@@ -12,6 +13,7 @@ import { readingPile } from "./readingPile"
 import { sand } from "./sand"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
+import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 
 /** Everything in rooms that can be played with. */
@@ -19,6 +21,7 @@ export const furniture = {
   bellows,
   chandelier,
   drawer,
+  honeyPlug,
   jelly,
   knightHand,
   moth,
@@ -30,6 +33,7 @@ export const furniture = {
   stuckDrawer,
   twinBells,
   visor,
+  waxLid,
   whaleTail,
 } satisfies Record<string, FurnitureKind>
 
