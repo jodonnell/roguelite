@@ -18,4 +18,9 @@ export const warhorse: HeroKind = {
     active: 4,
     recovery: 12,
   },
+  weapon: {
+    name: "The Knight's Lance",
+    blurb: "Longer than the knight was brave.",
+  },
+  hand: { strength: 1.1, tempo: 1.2, arm: 1.1 },
 }

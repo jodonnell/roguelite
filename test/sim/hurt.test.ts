@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { hurtHero } from "@/src/sim/hurt"
+import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -69,5 +69,14 @@ describe("a hero that is hit", () => {
     const { x } = run.hero
     play(run, { right: true }, 30)
     expect(run.hero.x).toBe(x)
+  })
+
+  it("doesn't win after it has fallen, by a firefly still in the air", () => {
+    const run = runIn(WITH_BEETLE.replace("c", "X"))
+    const [boss] = run.rooms[run.at].foes
+    hurtHero(run, run.hero.health, 0)
+    hurtFoe(run, boss, boss.health, 1)
+    expect(run.ending).toBe("fallen")
+    expect(run.rooms[run.at].foes).toContain(boss)
   })
 })

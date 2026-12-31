@@ -6,7 +6,7 @@ import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
-import { hitProp } from "@/src/sim/strike"
+import { hitProp } from "@/src/sim/hits"
 import type { Knack } from "./knack"
 
 /*
@@ -33,6 +33,8 @@ export type WarhorseKnack = {
   bolting: number
   /** How many times its usual speed it has now. */
   pace: number
+  /** What that has made of its speed. */
+  speed: number
   /** Those that this gallop has already ridden down, by number. */
   ridden: number[]
   /** The number of the swing that has a whole gallop in it. */
@@ -85,8 +87,11 @@ const setPhase = (state: WarhorseKnack, phase: WarhorseKnack["phase"]) => {
 
 /** Its speed is a stat, which finds may change too: so only its part is set. */
 const setPace = (state: WarhorseKnack, { stats }: Run, pace: number) => {
-  stats.speed *= pace / state.pace
+  // With another weapon come new stats, which know of no gallop.
+  const was = stats.speed === state.speed ? state.pace : 1
+  stats.speed *= pace / was
   state.pace = pace
+  state.speed = stats.speed
 }
 
 const calmDown = (state: WarhorseKnack, run: Run) => {
@@ -210,6 +215,7 @@ export const warhorse: Knack<WarhorseKnack> = {
     row: 0,
     bolting: 0,
     pace: 1,
+    speed: 0,
     ridden: [],
     heavySwing: 0,
   }),

@@ -17,4 +17,9 @@ export const angler: HeroKind = {
     active: 4,
     recovery: 10,
   },
+  weapon: {
+    name: "Oar",
+    blurb: "It never got the boat anywhere, but it lands.",
+  },
+  hand: { strength: 0.9, tempo: 0.9, arm: 1 },
 }

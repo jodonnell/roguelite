@@ -6,7 +6,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
-import { hitProp } from "@/src/sim/strike"
+import { hitProp } from "@/src/sim/hits"
 import type { Knack } from "./knack"
 
 /*
