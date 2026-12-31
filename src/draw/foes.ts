@@ -13,7 +13,7 @@ import {
 } from "./foes/signs"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
-import { createPairsView } from "./pairs"
+import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 
 type FoesView = Readonly<{
@@ -65,7 +65,7 @@ const createFoeView = (foe: Foe) => {
       ward.position.set(x, y - height / 2)
       ward.rotation = time * 0.03
       ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
-      warning.visible = foe.mood === "windup"
+      warning.visible = foe.mood === "windup" && isWarnedBy(foe)
       if (!warning.visible) {
         high = 0
         return
@@ -100,7 +100,7 @@ export const createFoesView = (): FoesView => {
   const pendulums = createPendulumsView()
   const pairs = createPairsView()
   const all = new Container()
-  view.addChild(pendulums.view, pairs.behind, all, pairs.before)
+  view.addChild(pendulums.view, pairs.view, all)
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
   let fallen: FoeView[] = []

@@ -89,4 +89,5 @@ export const propGlass: Readonly<Record<PropName, readonly Glass[]>> = {
     jar(["#ffb24a", "#f5a03c"], ["#ff8a5c", "#ffd9a0"]),
   ],
   chest: [chest],
+  hoard: [chest],
 }

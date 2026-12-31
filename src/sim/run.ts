@@ -17,6 +17,7 @@ import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
+import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -54,6 +55,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     addCompany(keeper, room, plans[i], away)
     crownSome(court, room, plans[i], away)
   })
+  besiegeOne(court, castle, built, plans)
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -104,4 +106,5 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   goThroughDoors(run)
+  stepSiege(run)
 }

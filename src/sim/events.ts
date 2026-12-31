@@ -28,6 +28,12 @@ export type GameEvent = Readonly<
           | "chime"
           /** A whole pot of ink has come down. */
           | "splash"
+          /** The gates of a room come down, and rise again. */
+          | "gatesShut"
+          | "gatesOpened"
+          /** More foes are about to come, and each of them has come. */
+          | "waveComes"
+          | "arrived"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

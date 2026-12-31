@@ -10,9 +10,8 @@ import { createPart, preloadGlass } from "./glass/part"
 import { INK } from "./look"
 
 type PairsView = Readonly<{
-  /** What lies behind the two, and what is before them. */
-  behind: Container
-  before: Container
+  /** It lies behind the two. */
+  view: Container
   draw: (run: Run, alpha: number) => void
 }>
 
@@ -75,7 +74,7 @@ const drawTarget = (g: Graphics, at: Place, wide: number, isSure: boolean) => {
       at.y - 15,
     ]
     g.poly(pane)
-      .fill({ color: isSure ? DANGER : "#c8402e", alpha: isSure ? 0.95 : 0.55 })
+      .fill({ color: DANGER, alpha: isSure ? 1 : 0.7 })
       .stroke({ color: INK, width: 4, join: "round" })
   }
 }
@@ -92,11 +91,17 @@ const drawArrows = (
   for (let i = 0; i < count; i += 1) {
     const x = from.x + way * (74 + i * 46)
     const isLit = Math.floor(steps / 5) % 4 === i % 4
-    g.poly([x, from.y - 34, x + way * 24, from.y - 20, x, from.y - 6])
-      .fill({ color: DANGER, alpha: isLit ? 1 : 0.4 })
+    g.poly([x, from.y - 44, x + way * 32, from.y - 24, x, from.y - 4])
+      .fill({ color: DANGER, alpha: isLit ? 1 : 0.55 })
       .stroke({ color: INK, width: 4, join: "round" })
   }
 }
+
+/** Of two that carry one another, only the one on top shows the warning. */
+export const isWarnedBy = ({ bond }: Foe) =>
+  bond?.pair === "airMail"
+    ? bond.isLead
+    : bond?.pair !== "bellwether" || !bond.isLead
 
 /** What two foes have between them while they do something together. */
 export const createPairsView = (): PairsView => {
@@ -115,8 +120,7 @@ export const createPairsView = (): PairsView => {
   }
 
   return {
-    behind: new Container({ children: [lines] }),
-    before: new Container({ children: [flames] }),
+    view: new Container({ children: [lines, flames] }),
     draw(run, alpha) {
       const { foes, grid } = run.rooms[run.at]
       lines.clear()
@@ -149,9 +153,9 @@ export const createPairsView = (): PairsView => {
         const flicker = Math.sin(time * 0.6) * 0.12
         const small = beat === 1 ? Math.min(1, lead.moodSteps / 20) : 1
         flames.visible = true
-        flames.position.set(a.x - lead.facing * 14, a.top + 26)
+        flames.position.set(a.x - lead.facing * 10, a.top + 30)
         flames.skew.x = lead.vx * 0.05
-        flames.scale.set(small * (0.95 - flicker), small * (1 + flicker))
+        flames.scale.set(small * (1.25 - flicker), small * (1.35 + flicker))
       }
     },
   }

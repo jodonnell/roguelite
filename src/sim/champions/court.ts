@@ -29,7 +29,11 @@ const isFree = ({ grid }: Room, { left, right, top, bottom }: Box) => {
 }
 
 /** The champion that a foe would be, if there is room for it where it stands. */
-const crowned = (foe: Foe, room: Room, doors: readonly Box[]): Foe | null => {
+export const crowned = (
+  foe: Foe,
+  room: Room,
+  doors: readonly Box[],
+): Foe | null => {
   if (!champions[foe.kind]) return null
   const lord = crown({ ...foe })
   const box = boxOf(lord)

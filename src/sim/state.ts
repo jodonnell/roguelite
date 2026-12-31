@@ -8,6 +8,7 @@ import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
+import type { Siege } from "./siege"
 import type { Shot } from "./shots"
 import type { Stats } from "./stats"
 
@@ -31,6 +32,8 @@ export type Room = {
   foes: Foe[]
   props: Prop[]
   loot: Loot[]
+  /** It has gates, and more foes come: see `siege.ts`. */
+  siege: Siege | null
 }
 
 /** One heir's way through one castle. Each step changes it in place. */

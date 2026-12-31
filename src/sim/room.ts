@@ -33,5 +33,6 @@ export const createRoom = (
       return kind ? [{ kind, id, x, y, hits: PROPS[kind].hits }] : []
     }),
     loot: [],
+    siege: null,
   }
 }
