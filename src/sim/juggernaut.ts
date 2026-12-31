@@ -27,7 +27,7 @@ const CRASH_SAFE_STEPS = 20
 const millerOf = ({ hero }: Run) =>
   hero.knack?.of === "miller" ? hero.knack : null
 
-const rollBox = (hero: Run["hero"]) => {
+export const rollBox = (hero: Run["hero"]) => {
   const { left, right, top, bottom } = boxOf(hero)
   return { left: left - ROLL_AROUND, right: right + ROLL_AROUND, top, bottom }
 }
@@ -60,7 +60,16 @@ export const runOver = (run: Run, stop: () => void) => {
 
 /** How far to each side the floor shakes. */
 export const QUAKE_REACH = 330
-const QUAKE = { height: 46, part: 0.4, up: 10, force: 0.8 }
+/** How hard that is, as a part of a heave. */
+export const QUAKE_PART = 0.4
+const QUAKE = { height: 46, up: 10, force: 0.8 }
+
+export const quakeBox = ({ x, y }: Run["hero"]) => ({
+  left: x - QUAKE_REACH,
+  right: x + QUAKE_REACH,
+  top: y - QUAKE.height,
+  bottom: y + 10,
+})
 
 /** The floor shakes on both sides, and lifts all that is light off its feet. */
 export const quake = (run: Run) => {
@@ -68,13 +77,7 @@ export const quake = (run: Run) => {
   const { x, y } = hero
   const { damage } = ownStats(run)
   const struck: number[] = []
-  const box = {
-    left: x - QUAKE_REACH,
-    right: x + QUAKE_REACH,
-    top: y - QUAKE.height,
-    bottom: y + 10,
-  }
-  hitIn(run, box, () => damage * QUAKE.part, {
+  hitIn(run, quakeBox(hero), () => damage * QUAKE_PART, {
     kind: "knack",
     struck,
     wayTo: awayFrom(hero),

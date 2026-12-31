@@ -15,6 +15,7 @@ import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
+import { weightOf } from "./miller"
 import { canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
@@ -318,7 +319,12 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     }
     const left = new Map<number, number>()
     const events: [] = []
-    const hitIn = (box: Box, plain: number, t: number): boolean => {
+    const hitIn = (
+      box: Box,
+      plain: number,
+      t: number,
+      { isMighty, stopAt }: Partial<ReturnType<typeof weightOf>> = {},
+    ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
       const damage = plain * might
@@ -331,7 +337,9 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         const kind = kindOf(foe.kind)
         const way: Direction = hero.facing
         const asIf = { ...run, hero }
-        const isGuarded = might === 1 && kind.guards?.(foe, asIf, way)
+        stopAt?.(foe)
+        const isGuarded =
+          !isMighty && might === 1 && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
         const dealt = Math.min(health, damage)
@@ -370,8 +378,10 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
           events.length = 0
         }
       }
+      const weight = weightOf(run, hero)
       const swing = swingBox(hero, stats)
-      if (swing) hitIn(swing, blowStats(hero, stats).damage, t)
+      if (swing) hitIn(swing, blowStats(hero, stats).damage, t, weight)
+      if (weight.blow) hitIn(weight.blow.box, weight.blow.damage, t, weight)
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
           left: hero.facing > 0 ? hero.x : hero.x - 700,
@@ -398,7 +408,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         for (const foe of sight?.foes ?? []) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
-          if (isHarmless?.(foe)) continue
+          if (isHarmless?.(foe) || weight.isRolledOver(foe)) continue
           if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
           hurt(touch, t, foe.mood === "strike")
           break
@@ -416,7 +426,9 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       ) {
         hurt(SPIKES_DAMAGE, t, false)
       }
-      if (t >= LOOKAHEAD && hero.isGrounded) break
+      // It thinks a blow that is held back through to its end.
+      const isHeld = p.attackFor > 1 && hero.move === "swing"
+      if (t >= LOOKAHEAD && hero.isGrounded && !isHeld) break
     }
     // One that doesn't know the way from there would rather not go.
     const rest = Math.min(3000, ways.from(goal.steps, hero.x, hero.y))

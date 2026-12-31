@@ -32,7 +32,16 @@ export const plan = (what: Partial<Plan>): Plan => ({
   ...what,
 })
 
+/**
+ * The miller holds his attack for a heave or a quake, and thinks anew meanwhile
+ * how much longer.
+ */
+const HOLDS = [6, 14, 24, 52]
+const held = [1, -1, 0].flatMap((way) =>
+  HOLDS.map((attackFor) => plan({ way, attackAt: 0, attackFor })),
+)
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
-> = {}
+> = { miller: { ground: held, air: held } }

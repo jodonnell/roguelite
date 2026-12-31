@@ -13,6 +13,7 @@
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
  * that boss.
+ * With the name of a hero after it, `heroes` and `unhurt` only play that one.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -57,6 +58,8 @@ const UPGRADES = [
   "thirdCharm",
   "whetstone",
 ]
+const isNamed = HEROES.some((hero) => process.argv.includes(hero))
+const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))
 const BOSSES = ["bellChamber", "organLoft", "dryingLoft"]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 const MOST_HEIRS = 25
@@ -234,7 +237,7 @@ if (isWanted("legacies")) {
 if (isWanted("heroes")) {
   const rows = []
   for (const spent of [0, 600, 1800]) {
-    for (const hero of HEROES) {
+    for (const hero of PLAYED) {
       const list = (await playAll(runs(14, { hero, spent }))).flat()
       rows.push({ hero, "gold spent": spent, ...summary(list) })
     }
@@ -330,7 +333,7 @@ if (isWanted("upgrades")) {
 if (isWanted("unhurt")) {
   const tries = 2 * times
   const jobs = ["tollcrab", "eiderdowager"].flatMap((boss) =>
-    HEROES.flatMap((hero) =>
+    PLAYED.flatMap((hero) =>
       Array.from({ length: tries }, (_, i) => ({
         kind: "unhurt",
         boss,
