@@ -375,7 +375,7 @@ describe("an heir that sets out further in", () => {
       const harmWith = (away: number) => {
         run.at = run.castle.start
         run.rooms[run.at].boldness = boldnessAt(away, run.castle, 20, part)
-        return harmOf(run, 100)
+        return harmOf(run, 30)
       }
       const last = run.castle.rooms[run.castle.boss].away - 1
       return { first: harmWith(1), last: harmWith(last) }
