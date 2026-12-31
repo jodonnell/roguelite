@@ -12,7 +12,7 @@ import {
   OPENING_STEPS,
 } from "@/src/sim/lordDoors"
 import { parts } from "@/src/sim/parts"
-import { seedRandom } from "@/src/sim/random"
+import { draw, seedRandom } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -149,6 +149,28 @@ describe("the great door", () => {
     play(run, {}, 60)
     expect(run.at).toBe(door.room)
     expect(door.state).toBe("shut")
+  })
+
+  it("isn't got past by anything that a hero can do but for the key", () => {
+    const names = Object.keys(heroes) as HeroName[]
+    names.forEach((hero, i) => {
+      const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+      const { run, door } = before({ seed: i + 1, part: i % 5, heir })
+      const luck = { random: seedRandom(i + 1) }
+      const maybe = (chance: number) => draw(luck, 100) < chance * 100
+      for (let tries = 0; tries < 60; tries += 1) {
+        const keys = {
+          [door.side]: maybe(0.8),
+          down: maybe(0.2),
+          jump: maybe(0.4),
+          dash: maybe(0.3),
+          attack: maybe(0.3),
+          spell: maybe(0.5),
+        }
+        play(run, keys, 1 + draw(luck, 14))
+      }
+      expect([hero, run.at, door.state]).toEqual([hero, door.room, "shut"])
+    })
   })
 
   it("lets in whoever presses up before it, and needs nothing else", () => {
