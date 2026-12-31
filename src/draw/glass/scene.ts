@@ -238,7 +238,12 @@ type Body = Readonly<{ x: number; y: number; width: number; height: number }>
 /** In so many steps a piece appears that comes late. */
 const APPEAR_STEPS = 24
 
-type Tile = { mesh: Mesh<Geometry, Shader>; shaders: Record<Quality, Shader> }
+type Tile = {
+  mesh: Mesh<Geometry, Shader>
+  shaders: Record<Quality, Shader>
+  layer: LayerName
+  area: Area
+}
 
 export const createScene = () => {
   const lights = new UniformGroup({
@@ -423,7 +428,7 @@ export const createScene = () => {
       })
       if (curtains.has(name)) mesh.alpha = 0
       layers[layer].view.addChild(mesh)
-      tiles.set(name, { mesh, shaders })
+      tiles.set(name, { mesh, shaders, layer, area })
     },
     dropTile: drop,
     setQuality(to: Quality) {
@@ -493,8 +498,11 @@ export const createScene = () => {
       }
       lights.update()
     },
-    /** Puts all layers where they are seen from here. */
-    look(camera: Camera) {
+    /**
+     * Puts all layers where they are seen from here. Pieces farther out of the
+     * picture than `around` are left out.
+     */
+    look(camera: Camera, around: number) {
       const wayX = Math.max(0, room.width - STAGE_WIDTH)
       const wayY = Math.max(0, room.height - STAGE_HEIGHT)
       for (const name of LAYER_NAMES) {
@@ -510,6 +518,16 @@ export const createScene = () => {
           x: STAGE_WIDTH / 2 + (camera.x - STAGE_WIDTH / 2) * pace,
           y: STAGE_HEIGHT / 2 + (camera.y - STAGE_HEIGHT / 2) * pace,
         })
+      }
+      for (const { mesh, layer, area } of tiles.values()) {
+        const { position, scale } = layers[layer].view
+        const left = area.x * scale.x + position.x
+        const top = area.y * scale.y + position.y
+        mesh.visible =
+          left < STAGE_WIDTH + around &&
+          top < STAGE_HEIGHT + around &&
+          left + area.width * scale.x > -around &&
+          top + area.height * scale.y > -around
       }
       for (const part of ["sky", "land"] as const) {
         // In a very wide room it goes slower, or it would end.

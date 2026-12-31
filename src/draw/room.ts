@@ -103,6 +103,8 @@ const NEAR_VIEW = 420
 const AWAITED_MAPS = 8
 /** After so many steps it is looked again at what should be painted next. */
 const LOOK_STEPS = 12
+/** A blow shakes the picture by less than this. */
+const SHAKEN = 60
 /**
  * On screens with more pixels than the maps have, the light is worked out for no
  * more than this many, and shown larger.
@@ -715,7 +717,8 @@ export const createRoomView = (): RoomView => {
         shown.hasNewLight = false
         scene.showAlight(shown.alight, shown.frame.airColumns)
       }
-      scene.look(seen)
+      // At the end the whole room is seen from afar, and a blow shakes it.
+      scene.look(seen, run.ending ? Infinity : SHAKEN)
       const light = shown?.isClear ? 1 : 0.55
       weather.draw(seen, light * castleLight(run))
       return seen
