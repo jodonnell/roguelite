@@ -11,7 +11,7 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { findNames } from "@/src/sim/finds"
 import { pieceNames } from "@/src/sim/gear"
 import { OPENING } from "@/src/session/opening"
-import { nextFrame, type Wanted } from "./glass"
+import { allGlass, nextFrame, paintAll, type Wanted } from "./glass"
 import { createHands, gameWith } from "./hands"
 import { cutOut, type Paper } from "./paper"
 import { emptyHall } from "./runs"
@@ -118,6 +118,12 @@ export const layPages = async (
   // Workers paint all of the pages first.
   const until = performance.now() + PAINT_MS
   while (performance.now() < until) await showFor(shown.title, 1)
+  await paintAll(
+    stage,
+    allGlass()
+      .filter(({ name }) => /^(pages|opening)\//.test(name))
+      .map(({ glass }) => glass),
+  )
   for (const [order, name] of Object.keys(plates).entries()) {
     if (!isMine(order)) continue
     if (name === "emblems" || !isWanted(name)) continue
