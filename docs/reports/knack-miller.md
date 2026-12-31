@@ -17,7 +17,8 @@ His blurb is now: "Fills the air with flour and sets it off. His stone is hard t
 - **Booms:** a swing, a plunge, the turning stone or burning wax lights a cloud, and a moment later it goes up. Clouds that touch
   follow. It gets behind a shield, breaks barrels and shots, and does him no harm: it carries him, and gives him back his jumps
   and dashes.
-- **The stone:** hold the attack after a blow. The stone hits all around, faster and harder with time, but he can hardly steer. Once it is
+- **The stone:** hold the attack. The blow comes as always, and then a ring closes around him pane by pane for a third of a second
+  (`holding.png`). Only when it is closed does the stone turn. Letting go before that costs nothing. The stone hits all around, faster and harder with time, but he can hardly steer. Once it is
   heavy no hit stops it, and landings hit the ground. Let go, and it flies out, hits hardest and drags him along. That is
   the risk: only a boom gets him out of it.
 - **Feeding on fights:** blows, turning and fallen foes grind new flour, and each new room fills the sack.
@@ -36,7 +37,22 @@ pretzel that means something else already, so he holds V on after a throw, and t
 Booms and turning are as strong as he is by himself, whatever the weapon does. Something longer than the stone hits a little less hard. Flour
 is ground by how hard he hits, so the woodpecker doesn't fill the sack in a second.
 
+## Together with the other knacks
+
+This branch joins the knacks of the bellguard, the foxglove and the grandmother with this one. The magpie's isn't finished.
+
+- **One way for blows:** `hitIn` and `hurtFoe` are told what struck: swing, plunge, slam, throw, shot or knack. Where `hurtFoe` is told nothing,
+  it is the knack's own doing, and no knack answers to that. `ownStats(run)` is how strong a hero is without what it has found.
+- **The duo of the organ loft:** `test/sim/knacks/duo.test.ts` plays all knacks against the two. It found three things, now mended:
+  - Foresight looked at one of them alone, who then took the other for fallen.
+  - A blow shared on the grandmother's thread could fell both at once. Now the one that is left always gets its last part of the fight.
+  - The bot of `duetBot.ts` tried things out with the real knack, and not with a copy.
+- When the bell turns the shots of the duo back, they glow like friends.
+- The coach at the top tells the key of each knack once: `knack` in the hero's file.
+
 ## Balance
+
+Measured before the stone waited for the ring, and before the other knacks were joined.
 
 The bot of `test/bot/` can't use a knack, so I taught it a little flour and stone in a copy that isn't here. It is a clumsy miller, over
 28 runs each:
@@ -58,13 +74,12 @@ back and took from the booms and the stone instead.
 - Nobody has played it with their hands yet, only scripts and the bot. How the haul feels is a guess.
 - In a big chain of booms it is hard to see foes for a third of a second.
 - The marks of what comes suppose that he stays where he is, so they move along with him. What a foe does by chance is a guess too.
-- The gauge hangs a little loose below the health bar. Its place is shared by all heroes.
 - That V turns some weapons and the attack key turns others has to be learned, and nothing in the game says so yet.
 
 ## For you to judge
 
 - Should his own blow go down from 20? The bot says that he is ahead of the others with it.
-- Is the stone fun to hold, or does it start too often when a key is held too long?
+- Is the ring long enough to let go in time, and not too long for whoever wants the stone?
 - Is the boom jump too good for getting around? It gets him about five cells up.
 - Red is kept for danger itself, so the marks of what comes are pale pink. Are they still clear enough as a warning?
 
@@ -79,6 +94,7 @@ All have the plain sound now, as "knack" events of "miller":
 | `ground` | a new handful is ready            | a short grind that ends on a small bright note          |
 | `kindle` | a cloud is lit                    | a spark, and a breath drawn in, rising until the boom   |
 | `boom`   | it goes up; `force` is its size   | a great soft whoomp, deep and round, with a glassy tail |
+| `ready`  | he holds the key, the ring begins | a low hum of stone that rises, and stops if he lets go  |
 | `round`  | the stone has gone round him once | a rumbling whoosh, lower and louder with `force`        |
 | `haul`   | he let go, and it drags him along | a rope pulled tight, then stone scraping over the floor |
 | `thump`  | he lands with a heavy stone       | a millstone dropped on wood                             |
@@ -88,9 +104,9 @@ All have the plain sound now, as "knack" events of "miller":
 - `stepFoes.ts`, `stepShots.ts`: flour slows what is in it. `foes/foe.ts`: a foe may have a `lag`.
 - `loot.ts`: a cake no longer starts inside a low ceiling. The soak test of `main` found that with a bellguard, once this was merged.
 - `hero.ts`, `strike.ts`, `hits.ts`: `refresh`, `awayFrom` and `hitProp` are exported. `hitIn` and `hurtFoe` are told what kind of blow it is,
-  as the knacks and the found weapons each had a version of them. The other knacks have to merge the same places.
+  as the knacks and the found weapons each had a version of them. The magpie has to merge the same places.
 - `src/draw/hero.ts`, `view.ts`, `heroes/knacks/look.ts`: a knack may show something behind the foes (`far`).
 - New files: `src/sim/flour.ts`, `stone.ts`, `foresee.ts` and `src/draw/flour/`. `foresee(run, foe)` is of use for others too.
-- The branch stands on `claude/knack-bellguard`, for the frame that all knacks share. Merge that one first.
+- The branch holds all of `claude/knack-bellguard`, `claude/knack-foxglove` and `claude/knack-grandmother`: only this one has to be merged.
 - One commit has a wrong name: `bcbd749`, "Let loot fly out of the middle of a jar", is also a merge of `main`. An abort of that merge
   had failed. All checks passed on it.
