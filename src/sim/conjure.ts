@@ -57,12 +57,18 @@ export const castFound = (run: Run) => {
   say(run, spell.name, "cast")
 }
 
+/** What one hit of the blow that the hero is at brings. One that is held back takes longer. */
+export const effortOfBlow = ({ hero, stats }: Run) =>
+  effortOf(blowStats(hero, stats)) + hero.charge / stats.cuts
+
 /** Counts the blows among what has just happened towards the next cast. */
-export const chargeSpell = (run: Run, events: readonly GameEvent[]) => {
-  const { hero, spell, stats } = run
+export const chargeSpell = (
+  run: Run,
+  events: readonly GameEvent[],
+  effort = effortOfBlow(run),
+) => {
+  const { spell, stats } = run
   if (!spell) return
-  // A blow that was held back has taken longer.
-  const effort = effortOf(blowStats(hero, stats)) + hero.charge / stats.cuts
   const hits = events.filter(({ type }) => type === "foeHit").length
   const before = Math.floor(castsOf(run))
   const most = spellOf(spell.name).cost * stats.casts

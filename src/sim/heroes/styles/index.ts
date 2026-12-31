@@ -1,5 +1,6 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { bellguard } from "./bellguard"
+import { foxglove } from "./foxglove"
 import { grandmother } from "./grandmother"
 import { magpie } from "./magpie"
 import { miller } from "./miller"
@@ -17,6 +18,7 @@ export const allStyles = (): Styles =>
   (styles ??= {
     angler: steeredByKnack,
     bellguard,
+    foxglove,
     grandmother,
     magpie,
     miller,

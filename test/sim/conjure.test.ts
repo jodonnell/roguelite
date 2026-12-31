@@ -100,7 +100,11 @@ describe("a spell that was found", () => {
   it("can be kept ready twice by the witch, and once by the others", () => {
     for (const name of Object.keys(heroes) as HeroName[]) {
       const run = holding("springCabbage", HALL, heroes[name].stats)
-      for (let i = 0; i < 40; i += 1) strikeOnce(run)
+      for (let i = 0; i < 40; i += 1) {
+        // The frail ones would fall to it before they are done.
+        run.hero.health = run.stats.health
+        strikeOnce(run)
+      }
       expect(castsOf(run)).toBe(name === "foxglove" ? 2 : 1)
     }
   })

@@ -28,7 +28,7 @@ const SPARK_STEPS = 12
 /** The witch's fireflies as they fly by, and her flowers that are open. */
 const gardenLights = ({ hero }: Run): Light[] => {
   if (hero.knack?.of !== "foxglove") return []
-  const { swarm, flowers } = hero.knack
+  const { swarm, flowers, bolts } = hero.knack
   const flying = swarm
     ? [{ x: swarm.x, y: swarm.y, reach: 250, color: SPELL, strength: 0.9 }]
     : []
@@ -41,7 +41,14 @@ const gardenLights = ({ hero }: Run): Light[] => {
       color: PETAL,
       strength: 0.6,
     }))
-  return [...flying, ...open]
+  const thrown = bolts.map(({ x, y, isFull, fed }) => ({
+    x,
+    y,
+    reach: isFull ? 380 : 210,
+    color: fed.length > 0 ? PETAL : SPELL,
+    strength: isFull ? 1.2 : 0.7,
+  }))
+  return [...flying, ...thrown, ...open]
 }
 
 /**

@@ -37,6 +37,8 @@ type HitOptions = Readonly<{
   propsIn?: Box
   /** What it has hit already, which is added to. */
   struck?: number[]
+  /** It neither moves a foe nor stops what it is doing. */
+  isLight?: boolean
 }>
 
 /**
@@ -53,6 +55,7 @@ export const hitIn = (
     pushTo,
     propsIn = box,
     kind,
+    isLight,
   }: HitOptions,
 ): boolean => {
   const { hero, stats } = run
@@ -75,7 +78,7 @@ export const hitIn = (
     struck.push(foe.id)
     const way = wayTo(foe)
     const damage = blowOn(run, foe, damageTo(foe), way)
-    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe) })
+    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe), isLight })
   }
   for (const prop of propsMet) {
     struck.push(prop.id)

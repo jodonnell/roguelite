@@ -19,13 +19,14 @@ const FELT = {
     plunge: 12,
     bounce: -18,
   },
+  // So near she only pushes. What her light does is in `styles/foxglove.test.ts`.
   foxglove: {
-    hits: [6, 7],
-    steps: 25,
+    hits: [4, 2],
+    steps: 21,
     frozen: 5,
-    thrown: 8.944,
-    reach: 216,
-    plunge: 8.399999999999636,
+    thrown: 20.124000000000002,
+    reach: 389,
+    plunge: 6.399999999999636,
     bounce: -18,
   },
   grandmother: {

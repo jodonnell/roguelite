@@ -22,7 +22,7 @@ const LOOKS_EVERY = 4
 const HOLDS = 8
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
-/** The witch takes longest: she plants no flowers here, so her fireflies stay in. */
+/** The witch takes longest: she plants no flowers here, and gathers no light. */
 const MOST_STEPS = 60 * 330
 
 type Plan = Readonly<{
@@ -94,13 +94,17 @@ const foesOf = (run: Run) => run.rooms[run.at].foes
 const placeWorth = (run: Run): number => {
   const { hero, stats, ending } = run
   if (ending) return MINDS_HITS / 2
+  // The witch hits from afar, and only pushes who is near.
+  const isCaster = stats.ownAttack === "foxglove"
+  const reach = stats.reach * (isCaster ? 3.5 : 1)
   const far = Math.min(
     ...foesOf(run).map(({ x, mood }) => {
       const away = Math.abs(x - hero.x)
       // It keeps its distance from one that may begin something.
-      if (mood === "rest") return Math.max(0, away - stats.reach * 0.6)
+      const isTooNear = isCaster && away < stats.reach * 1.4
+      if (mood === "rest" && !isTooNear) return Math.max(0, away - reach * 0.6)
       // It can't be hurt now, but soon.
-      return 200 + Math.abs(away - stats.reach * 1.1) * 0.5
+      return 200 + Math.abs(away - reach * 1.1) * 0.5
     }),
   )
   const middle = Math.abs(hero.x - 960)
