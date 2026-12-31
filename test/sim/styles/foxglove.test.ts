@@ -4,6 +4,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
+import { gatherSteps, isGathered } from "@/src/sim/heroes/styles/foxglove"
 import type { Input } from "@/src/sim/input"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -254,6 +255,27 @@ describe("whoever is close to her", () => {
     expect(pushed).toBeGreaterThan(0)
     expect(pushed).toBeLessThan(lost(foe))
   })
+
+  it("feels it more if a large light had gathered, but less than that light", () => {
+    const run = witch()
+    const foe = calm(run, 1.4)
+    tap(run)
+    const light = lost(foe)
+    settle(run)
+    foe.x = run.hero.x + 1.4 * CELL
+    foe.health = 10_000
+    const gathering = gatherSteps(run.stats) + run.stats.windup + 2
+    playUntil(
+      run,
+      ({ hero }) => isGathered(hero, run.stats),
+      { attack: true },
+      gathering,
+    )
+    play(run, {}, 3)
+    expect(boltsOf(run)).toHaveLength(0)
+    expect(lost(foe)).toBeGreaterThan(2 * light)
+    expect(lost(foe)).toBeLessThan(2 * run.stats.damage)
+  })
 })
 
 describe("a flower in the way of a light", () => {
@@ -347,6 +369,18 @@ describe("her dash", () => {
     plantAt(run, { x, y: y - 6 * CELL })
     blink(run, { up: true })
     expect(run.hero.y).toBeLessThan(y - 4 * CELL)
+  })
+
+  it("lets nothing hurt her for a moment, and longer with a ribbon", () => {
+    const safeFor = (dashIsSafe: boolean) => {
+      const run = witch()
+      run.hero.safeSteps = 0
+      run.stats = { ...run.stats, dashIsSafe }
+      blink(run)
+      return run.hero.safeSteps
+    }
+    expect(safeFor(false)).toBeGreaterThan(0)
+    expect(safeFor(true)).toBeGreaterThan(safeFor(false))
   })
 
   it("goes through no wall", () => {

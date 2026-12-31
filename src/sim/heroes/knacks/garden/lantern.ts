@@ -7,8 +7,8 @@ import { powerOf, swingBox } from "@/src/sim/strike"
 import { type Bolt, createBolt } from "./bolts"
 import { heartOf, type Place } from "./flower"
 
-/** How hard a light hits, as a part of what a push does. */
-const POWER = { small: 3.2, most: 6, full: 13 }
+/** How hard a light hits, as a part of her damage. */
+const POWER = { small: 1.1, most: 2, full: 4.75 }
 /** How far from her a light begins. */
 export const LIGHT_AHEAD = 52
 /** How much a light throws her back or up. */
@@ -65,7 +65,8 @@ export const castLight = (run: Run, { way, isFull, part }: Light) => {
       ...from,
       way,
       reach: stats.reach,
-      damage: powerOf(run) * power,
+      // Not of the push, which is the blow that she is at.
+      damage: powerOf({ ...run, hero: { ...hero, blow: null } }) * power,
       isFull,
       effort: effortOfBlow(run),
       helpings: stats.helpings,

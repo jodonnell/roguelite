@@ -20,9 +20,10 @@ import type { Moving, Style } from "./style"
  */
 
 /** So many times as long as she winds up, she gathers for a large light. */
-const GATHERS = 13
+const GATHERS = 11
 /** What a push takes, as a part of the damage, and how hard it throws. */
 const PUSH_PART = 0.25
+const FULL_PUSH_PART = 1.25
 const PUSH = 1.8
 const FULL_PUSH = 2.6
 /** After so many small lights in a row the lantern catches its breath. */
@@ -63,7 +64,7 @@ const blowOf = (now: Moving, isWaiting: boolean): Partial<Stats> => {
   const isTired = hero.chain >= IN_A_ROW
   const rest = isFull ? FULL_RECOVERY : isTired ? BREATH : 1
   return {
-    damage: damage * PUSH_PART,
+    damage: damage * (isFull ? FULL_PUSH_PART : PUSH_PART),
     push: push * (isFull ? FULL_PUSH : PUSH),
     recovery: Math.round(recovery * rest),
     // What is under her is for the light alone.
@@ -120,6 +121,9 @@ const SAME_WAY = 0.55
 const SHORT_WAY = 4.4 * CELL
 /** She looks so often whether there is room for her, and how far up a slope. */
 const STRIDE = 10
+/** For so long nothing hurts her as she comes out, and with a ribbon that keeps her safe. */
+const SAFE_STEPS = 12
+const RIBBON_STEPS = 28
 /** What is left of her speed as she comes out. */
 const COMES_OUT = 0.6
 
@@ -182,6 +186,8 @@ const blink = ({ hero, stats, grid }: Moving) => {
     const { x, y } = intoFlower(hero, grid) ?? ahead(hero, grid)
     hero.x = x
     hero.y = y
+    const safe = stats.dashIsSafe ? RIBBON_STEPS : SAFE_STEPS
+    hero.safeSteps = Math.max(hero.safeSteps, safe)
     // She was never between here and there.
     hero.wasX = x
     hero.wasY = y
