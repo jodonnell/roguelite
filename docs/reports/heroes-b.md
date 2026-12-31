@@ -72,6 +72,7 @@ it. When a run is over, the bees circle over her.
 
   So he loses his runs in the rooms, and she hers at the boss. Straight at each boss and unhurt, he is good against the tollcrab
   (nearly always won) and both are poor against the organ loft (at most one in ten), as the bellguard is.
+  All of this was measured before the newest Huffkin and Dame Treble came in.
 
 - The beekeeper reaches the boss nearly unhurt with bots. If she is too safe, let `DOWN_STEPS` in `bees/guard.ts` be longer.
 - The doorward has 128 health, as a test says that the miller has the most, with 130. Once the miller has more, give him 160 or so.
@@ -140,5 +141,7 @@ Hurt, she gives a short "oh!", and the hive hums angrily. He grumbles "hrmpf" th
 - **From `claude/style-magpie`** I took the tests of the rooms and the hints as they are there, where they had just been joined
   with the newest `main`.
 - **Gear** is worn in every look that a hero has, so also by the doorward without his door (`hero.ts`).
+- **Browser tests that fail now and then at GitHub:** "the music leaves no gaps", "the save lasts" and "it stays small" each failed
+  there once on this branch. They passed here each time, and at GitHub in later runs.
 - **Seen once:** a long soak had a hero and a biter in a wall, before I merged the traps and the newest `main`. The same castles
   pass since. I haven't found out what mended it.
