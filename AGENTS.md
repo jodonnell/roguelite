@@ -86,6 +86,7 @@ Big pieces of work can go to a cloud VM of their own. Do small jobs, merging and
 - **Read along** with `mcp__claude-code-remote__list_events`, and talk to it with `SendMessage`.
 - **Nobody is told when it is done.** Have it push an empty commit named `Done: ...` last, and wait for that in the background,
   for 75 minutes at most without a push. One can freeze: start another from what it had pushed, and tell the old one to stop.
+  With `[skip ci]` in the text of that commit, GitHub doesn't test the same files again: the run of the commit before counts.
 - **It never writes back.** A cloud session sends nothing to a session on this computer, also not in answer to a message, and
   asks the user nothing: that needs an approval each time. It pushes, and says the rest in its report and closing message.
 - **It runs nothing that waits for an approval,** as then it stands still until I come by. So it changes nothing inside `.git/`,
