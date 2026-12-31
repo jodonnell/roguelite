@@ -12,6 +12,7 @@ import {
 } from "./foes/signs"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
+import { createSpill } from "./glass/spill"
 import { createPendulumsView } from "./pendulums"
 
 type FoesView = Readonly<{
@@ -42,7 +43,10 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
   })
   const { width, height } = kindOf(kind)
   const reach = Math.max(width, height) * 0.72
-  const view = new Container({ children: [figure.view, ward, warning] })
+  const spill = createSpill(foeGlasses[kind].splinters, width * 1.2)
+  const view = new Container({
+    children: [spill.view, figure.view, ward, warning],
+  })
   let time = 0
   /** How high it has been drawn in this wind-up. */
   let high = 0
@@ -57,6 +61,7 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
     draw(foe: Foe, alpha: number) {
       figure.draw(foe, alpha)
       const { x, y } = placeOf(foe, alpha)
+      spill.draw(x, y, foe.isGrounded ? 0 : Infinity)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
       ward.rotation = time * 0.03
@@ -75,6 +80,7 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
     shatter(direction: number) {
       warning.visible = false
       ward.visible = false
+      spill.view.visible = false
       figure.shatter(direction)
     },
     scatter: figure.scatter,

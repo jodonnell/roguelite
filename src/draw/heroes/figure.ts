@@ -420,7 +420,7 @@ const GROUND_WITHIN = 3 * CELL
 const STUCK_STEPS = 24
 
 /** The height of the ground under a hero, or null if it is far away. */
-const groundUnder = ({ rooms, at }: Run, hero: Hero): number | null => {
+export const groundUnder = ({ rooms, at }: Run, hero: Hero): number | null => {
   if (hero.isGrounded) return hero.y
   const { grid } = rooms[at]
   const column = Math.floor(hero.x / CELL)
