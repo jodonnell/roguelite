@@ -150,12 +150,10 @@ const waist: Glass = [
       deep: PLUM_DEEP,
       high: "#a878e0",
       round: 16,
-      strokes: [
-        // Buttons, each of them a coin.
-        ...[-36, -14, 8, 32].map((y) =>
-          spot(ring(2, y, 5.5).slice(0, 24), GILT_LIGHT as `#${string}`),
-        ),
-      ],
+      // Buttons, each of them a coin.
+      strokes: [-36, -14, 8, 32].map((y) =>
+        spot(ring(2, y, 5.5).slice(0, 24), GILT_LIGHT as `#${string}`),
+      ),
     },
   },
 ]
@@ -313,7 +311,7 @@ const skull: Glass = [
 ]
 
 /** Eyes like two coins at the bottom of a well. */
-const eyesIn = (look: Look, pupil?: string): Glass => {
+export const eyesIn = (look: Look, pupil?: string): Glass => {
   const isRed = pupil !== undefined
   const eye = {
     color: isRed ? "#ff4a24" : "#ffc02e",

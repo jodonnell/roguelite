@@ -25,12 +25,12 @@ import {
  * takes its own shape. Only that can strike, and each strike is one that warns.
  */
 
-/** Its shapes: a bat, its own, and low as it rushes. */
+/** Its shapes: a bat, its own, which fits wherever a hero does, and low as it rushes. */
 const BAT = { width: 2 * BAT_HALF, height: 2 * BAT_HALF }
-const OWN = { width: 92, height: 184 }
+const OWN = { width: 92, height: 174 }
 const LOW = { width: 140, height: 96 }
 /** Its cloak and its ears can be hit too, but only it itself hurts. */
-const CLOAK = { width: 154, height: 256 }
+const CLOAK = { width: 154, height: 266 }
 const STOOPED = { width: 190, height: 172 }
 const SPREAD = { width: 256, height: 250 }
 const EARS = 22
@@ -140,7 +140,8 @@ export const foldUp = (foe: Foe) => {
 }
 
 /** Whether its own shape has room here, or right beside. */
-const canTurn = (foe: Foe, grid: Grid) => takeShape({ ...foe }, grid, OWN)
+export const canTurn = (foe: Foe, grid: Grid) =>
+  takeShape({ ...foe }, grid, OWN)
 
 const seesHero = (foe: Foe, { hero, rooms, at }: Run) =>
   isWayFree(

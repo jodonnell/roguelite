@@ -7,6 +7,8 @@ import {
   type Spot,
   wayThrough,
 } from "@/src/sim/hunter/flight"
+import { canTurn } from "@/src/sim/foes/vespergilt"
+import { createFoe } from "@/src/sim/stepFoes"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { gridWith, readPicture } from "@/src/sim/rooms/template"
 
@@ -81,6 +83,23 @@ describe("the way of the bat", () => {
       if (!last) continue
       expect(fly(grid, first, last, 20), name).toBeLessThan(Infinity)
     }
+  })
+
+  it.each(grounds)("ends where it can take its own shape, in %s", (name) => {
+    const { grid, doors } = doorsOf(name)
+    const bat = createFoe("vespergilt", 1, 0, 0)
+    // As it comes nearer, some place on its way has to do.
+    const turnsBefore = (spot: Spot) => {
+      let at = spot
+      for (let i = 0; i < 5; i += 1) {
+        const isNear = isWayFree(grid, at, spot, 10)
+        Object.assign(bat, { x: at.x, y: at.y + BAT_HALF })
+        if (isNear && canTurn(bat, grid)) return true
+        at = wayThrough(grid, at, doors[0]).next
+      }
+      return false
+    }
+    expect(standsIn(grid).filter((spot) => !turnsBefore(spot))).toEqual([])
   })
 
   it("is straight where nothing is in between", () => {
