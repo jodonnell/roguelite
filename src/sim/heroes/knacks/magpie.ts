@@ -9,6 +9,7 @@ import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
+import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { interrupt } from "@/src/sim/trinkets/startle"
 import { stepThings, throwTrinket } from "@/src/sim/trinkets/fly"
 import { FINE, FINE_REST } from "@/src/sim/trinkets/stamp"
@@ -344,9 +345,6 @@ const catchThrown = (state: MagpieKnack, run: Run) => {
   }
 }
 
-const isWithoutTrick = ({ robbed }: MagpieKnack, { id }: Foe) =>
-  (robbed[id]?.steps ?? 0) > 0
-
 /**
  * It darts through a foe and takes what shines on it. Without that the foe can't
  * do its trick for a while.
@@ -425,7 +423,7 @@ export const magpie: Knack<MagpieKnack> = {
   },
   after(state, run) {
     for (const foe of run.rooms[run.at].foes) {
-      if (!isWithoutTrick(state, foe)) continue
+      if (!isRobbed(run, foe)) continue
       interrupt(run, foe)
     }
     stepThings(run, state)
@@ -439,8 +437,8 @@ export const magpie: Knack<MagpieKnack> = {
       }
     }
   },
-  strike(state, _, blow) {
-    if (isWithoutTrick(state, blow.foe)) blow.isMighty = true
+  strike(_, run, blow) {
+    if (isRobbed(run, blow.foe)) blow.isMighty = true
   },
   hit(state, run, { foe }) {
     const debt = state.debts[foe.id]
@@ -451,13 +449,13 @@ export const magpie: Knack<MagpieKnack> = {
     spillGold(run, FINE, x, y)
     tellOf(run, "fine", 0, { x, y })
   },
-  takes(state, _, { by }) {
+  takes(_, run, { by }) {
     // Who was robbed and reels from it, or from a blow, does no harm.
     return (
       typeof by === "object" &&
       "foe" in by &&
       by.foe.stunSteps > 0 &&
-      isWithoutTrick(state, by.foe)
+      isRobbed(run, by.foe)
     )
   },
   hurt(state, run) {

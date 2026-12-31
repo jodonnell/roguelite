@@ -1,0 +1,109 @@
+import { expect } from "vitest"
+import type { Foe } from "@/src/sim/foes/foe"
+import { createCloud } from "@/src/sim/flour"
+import type { HeroName } from "@/src/sim/heroes"
+import { sew } from "@/src/sim/heroes/knacks/yarn/yarn"
+import { hurtFoe } from "@/src/sim/hurt"
+import { launch } from "@/src/sim/shots"
+import type { Run } from "@/src/sim/state"
+import { throwTrinket } from "@/src/sim/trinkets/fly"
+import { play, playUntil } from "../play"
+import { knackIn, put } from "./arena"
+
+/* What each hero does to foes with its knack, for the tests of what comes of it. */
+
+export const whatOf = (events: Run["events"]) =>
+  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
+
+/** Something flies at the hero, and gets there in the next step. */
+const shoot = (run: Run) => {
+  const { x, y } = run.hero
+  const at = { x: x + 10, y: y - 40, vx: -10, vy: 0 }
+  launch(run, { look: "blot", size: 30, damage: 9, gravity: 0, ...at })
+}
+
+export const sewn = (run: Run, ...foes: Foe[]) => {
+  const yarn = knackIn(run, "grandmother")
+  for (const foe of foes) {
+    sew(run, yarn, { x: foe.x, y: foe.y - foe.height / 2 }, foe.id)
+  }
+  return yarn
+}
+/** An open flower right where a foe stands. */
+export const plantAt = (run: Run, { x, y }: Foe) => {
+  const { flowers } = knackIn(run, "foxglove")
+  flowers.push({
+    id: flowers.length + 1,
+    x,
+    y,
+    upX: 0,
+    upY: -1,
+    steps: 0,
+    isOpen: true,
+    foe: null,
+    holdSteps: 0,
+    holdX: 0,
+    holdY: 0,
+  })
+}
+
+/** What each hero can do to a foe that is near, and stands on the floor. */
+export const DEEDS: Readonly<
+  Record<string, readonly [HeroName, (run: Run, foe: Foe) => unknown]>
+> = {
+  "the ring of the bell": [
+    "bellguard",
+    (run) => {
+      run.hero.safeSteps = 0
+      shoot(run)
+      expect(whatOf(play(run, { spell: true }, 1))).toContain("ring")
+      run.hero.safeSteps = 1e6
+    },
+  ],
+  "a mighty blow": [
+    "bellguard",
+    (run, foe) => {
+      Object.assign(knackIn(run, "bellguard"), { tolls: 3, tollSteps: 99 })
+      hurtFoe(run, foe, 10, 1, { kind: "swing" })
+    },
+  ],
+  "the clapper": [
+    "magpie",
+    (run, foe) => {
+      const way = foe.x < run.hero.x ? -1 : 1
+      throwTrinket(run, knackIn(run, "magpie"), "bell", 1, { x: way, y: 0 })
+    },
+  ],
+  theft: [
+    "magpie",
+    (run) => {
+      expect(whatOf(play(run, { spell: true }, 14))).toContain("stole")
+    },
+  ],
+  "the needle and a tug": [
+    "grandmother",
+    (run) => {
+      play(run, { spell: true }, 1)
+      const isSewn = () => knackIn(run, "grandmother").knots.length > 0
+      playUntil(run, () => isSewn() && run.freeze === 0)
+      expect(whatOf(play(run, { spell: true }, 1))).toContain("tug")
+    },
+  ],
+  "a tug at two": [
+    "grandmother",
+    (run, foe) => {
+      sewn(run, foe, put(run, "candleback", -4))
+      expect(whatOf(play(run, { spell: true }, 1))).toContain("tug")
+    },
+  ],
+  "an open foxglove": ["foxglove", plantAt],
+  "a boom": [
+    "miller",
+    (run, { x, y }) => {
+      const cloud = createCloud(1, { x, y: y - 40, vx: 0, vy: 0 })
+      cloud.reach = cloud.fullReach
+      cloud.fuse = 1
+      knackIn(run, "miller").clouds.push(cloud)
+    },
+  ],
+}

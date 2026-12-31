@@ -3,6 +3,7 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { isTooSoon, mayBegin } from "@/src/sim/turns"
 import { type PairName, pairs } from "./index"
 import type { Pair } from "./pair"
@@ -30,7 +31,9 @@ const isAtEase = ({ mood, moodSteps, stunSteps, reign, bond, purse }: Foe) =>
 /** Two of the foes here that can do something together now, by chance. */
 const form = (run: Run) => {
   const { foes } = run.rooms[run.at]
-  const ready = foes.filter((foe) => isAtEase(foe) && isInSight(foe, run))
+  const ready = foes.filter(
+    (foe) => isAtEase(foe) && !isRobbed(run, foe) && isInSight(foe, run),
+  )
   const teams = names.flatMap((pair) => {
     const { leads, mates, fits } = pairOf(pair)
     return ready

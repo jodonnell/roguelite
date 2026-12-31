@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
 import type { Flashes } from "./flashes"
@@ -100,10 +101,6 @@ const createFoeView = (foe: Foe) => {
     },
   }
 }
-/** Whether a thief has taken its trick from it. */
-const isRobbed = ({ hero: { knack } }: Run, { id }: Foe) =>
-  knack?.of === "magpie" && (knack.robbed[id]?.steps ?? 0) > 0
-
 /** Those of the next wave, whose places are shown. */
 const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
   rooms[at].siege?.coming ?? []
