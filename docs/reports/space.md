@@ -14,7 +14,7 @@
 
 On even ground nothing changed: `evenGround.test.ts` replays recorded runs there. A run is about as long as before: bots
 of the beginner family took 2.3 to 3.6 minutes for an heir, and 2.0 to 3.5 on main. That is 8 families, so a rough number,
-and it was measured before `cellarBend` was in.
+and it was measured before `cellarBend` and the finds were in.
 
 Pictures and a clip are in `docs/shots/space/`.
 
@@ -39,6 +39,7 @@ Pictures and a clip are in `docs/shots/space/`.
 - Read a room with `readPicture(room)`. `readPicture(room.picture)` still works, but loses its ledges, slopes and great things.
 - `exits` of a room in the castle is a list of `{ door, to, by }`, and `enterRoom(run, room, by)` takes the number of a door.
 - `ROOM_COLUMNS` and the like are gone: `SCREEN_COLUMNS` is one screen, and `grid` says how large the room is.
+- What is drawn over a room at a fixed place of the picture has to add `seen`, as `effects.ts` does for the purse.
 - Ask `isStoneAt(grid, x, y)` whether a point is in stone. `cellAt(...) === "solid"` doesn't know slopes. `body.tilt` says how
   steep the ground is that a body stands on.
 - **For claude/depth, when the two are merged:** `RoomPlan` has `looks`, with the words of the room. `glass/slants.ts` cuts
@@ -50,13 +51,10 @@ Pictures and a clip are in `docs/shots/space/`.
 - `castle.ts`: the odds for a shortcut are 1 in 2, as there are fewer rooms.
 - The bot and the tester: both know doors by number, and slopes. The tester lets a body on a slope reach into what rises
   beside it.
+- Finds and sparks: coins, numbers and new finds go by the part of the room that is seen (`seen`, the corner of it), and what
+  is put down or falls lies on slopes.
 - `test/draw/reach.test.ts` has a fixed random number for the boss. With others, its wind-up for the peal ahead is drawn 25
   to 29 pixels outside of where it hits, where 22 are allowed. That was so before: claude/foes should mend it.
-
-## Found, and not mended
-
-- `SOAK=40 FROM=100 npx vitest run test/tester -t random` finds "too much health" and "health lost without a hit". Main has
-  both too.
 
 ## Sounds
 

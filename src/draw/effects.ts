@@ -1,18 +1,20 @@
 import { Container, type PointData } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
+import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import type { FindName } from "@/src/sim/finds"
-import { CELL } from "@/src/sim/grid"
+import { CELL, type Grid } from "@/src/sim/grid"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
 import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import type { Flashes } from "./flashes"
+import { CALM_STEPS } from "@/src/sim/tricks"
 import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
 import { createPart } from "./glass/part"
 import { heroLooks } from "./heroes"
-import type { Door } from "@/src/sim/rooms/template"
 import { openDoors, shutDoor } from "./sparks/doors"
 import { createNumbers } from "./sparks/numbers"
 import { mustBeSeen } from "./sparks/place"
@@ -34,7 +36,8 @@ type Effects = Readonly<{
   /** What goes behind the foes and the hero, and what goes before them. */
   behind: Container
   front: Container
-  step: (run: Run) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: PointData) => void
   draw: (alpha: number) => void
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
@@ -71,6 +74,7 @@ const GLINT_EVERY = 50
 const WHITE = "#ffffff"
 const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
 const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
+const SHELL = ["#fff6e0", "#ffe9c0", "#c8e0ff"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
@@ -84,17 +88,25 @@ const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
   chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
 }
 
+const DOWN = ["#fff6dc", "#fff0e6", WHITE]
+
 const SHOT_COLORS = {
   bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
+  charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   chip: ["#ffcf4a", "#e39a35"],
+  down: DOWN,
   firefly: ["#d9ff7a", "#f4ffd0"],
+  flame: ["#ffd45a", "#8ff0d0", "#fff2b8"],
   groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
+  honk: GOLD,
   knell: GOLD,
+  pillow: DOWN,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
   quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
   squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
+  quill: ["#ffeec4", "#7ac8ff"],
   soup: SOUP,
   wave: GOLD,
 }
@@ -110,14 +122,19 @@ const bladeLightOf = ({ heir, weapon }: Run) =>
 const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 
 export const createEffects = (
-  comfort: Pick<Comfort, "shake" | "flashes">,
+  comfort: Pick<Comfort, "shake" | "flashes" | "numbers" | "words">,
+  flashes: Flashes,
 ): Effects => {
-  const sparks = createSparks(FONT, () => comfort.flashes)
+  const sparks = createSparks(FONT, {
+    small: () => comfort.flashes,
+    large: flashes.ask,
+  })
   const { burst, crack, ring, glow, beams, dust, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
-  const numbers = createNumbers(FONT)
+  const numbers = createNumbers(FONT, () => comfort.words)
+  let corner: PointData = { x: 0, y: 0 }
   const { say } = numbers
   /** The pictures of finds that have just done something. */
   const popping = new Container()
@@ -153,7 +170,7 @@ export const createEffects = (
     const foe = left ?? foesBefore.find((other) => other.id === id)
     if (!foe) return
     const { width, height, health } = kindOf(foe.kind)
-    numbers.hit({
+    const blow = {
       key: `foe ${id}`,
       damage,
       health,
@@ -163,7 +180,8 @@ export const createEffects = (
       to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
       colors: foeGlasses[foe.kind].splinters,
       busy: mustBeSeen(run),
-    })
+    }
+    if (comfort.numbers) numbers.hit(blow)
     // Many small hits, one after the other, must not hide what is hit.
     if (run.stats.repeats) {
       const peck = { x: x - (direction * width) / 3, y }
@@ -231,6 +249,23 @@ export const createEffects = (
       to: { x: x + side * 60, y: y - 30 },
       colors: foeGlasses[foe.kind].splinters,
       busy: mustBeSeen(run),
+    })
+  }
+
+  /** For as long as the next swing is a harder one, slivers of light rise around her. */
+  const showCalm = ({ step, hero }: Run) => {
+    if (hero.calmSteps <= CALM_STEPS || step % 5 > 0) return
+    const aside = Math.sin(step * 2.4) * 62
+    const from = { x: hero.x + aside, y: hero.y - 24 - (step % 5) * 12 }
+    burst(from, {
+      count: 1,
+      colors: AIR,
+      vy: -3,
+      speed: 0.4,
+      size: 30,
+      gravity: 0,
+      life: 34,
+      inFront: 1,
     })
   }
 
@@ -321,9 +356,9 @@ export const createEffects = (
     dust(prop, { count: kind === "chest" ? 9 : 5, speed: 5 })
   }
 
-  const shut = ({ side, box: { left, right, top, bottom } }: Door) => {
-    const isTall = side === "left" || side === "right"
-    const isLeft = side === "left"
+  const shut = ({ left, right, top, bottom }: Box, grid: Grid) => {
+    const isTall = bottom - top > right - left
+    const isLeft = left < (grid[0].length * CELL) / 2
     const inwards = isLeft ? 1 : -1
     // All of it comes from the edge that the hero sees.
     const edge = isLeft ? right : left
@@ -331,7 +366,7 @@ export const createEffects = (
     for (let at = CELL / 4; at < long; at += CELL / 2) {
       const from = isTall
         ? { x: edge, y: top + at }
-        : { x: left + at, y: side === "top" ? bottom : top }
+        : { x: left + at, y: top < (grid.length * CELL) / 2 ? bottom : top }
       burst(from, {
         count: 3,
         colors: STONE,
@@ -496,12 +531,14 @@ export const createEffects = (
           size: 28,
           headStart: 2,
         })
-        numbers.lose(
-          event.damage,
-          // It flies the way that the hero does, and off the foe.
-          { x: x + side * 90, y: y - 190 },
-          mustBeSeen(run),
-        )
+        if (comfort.numbers) {
+          numbers.lose(
+            event.damage,
+            // It flies the way that the hero does, and off the foe.
+            { x: x + side * 90, y: y - 190 },
+            mustBeSeen(run),
+          )
+        }
         shakeBy(20)
         break
       }
@@ -524,7 +561,7 @@ export const createEffects = (
       }
       case "coin":
         glint(event, 0.8, GOLD[1])
-        sparks.send(event, PURSE)
+        sparks.send(event, { x: corner.x + PURSE.x, y: corner.y + PURSE.y })
         break
       case "fine":
         glow(event, 120, "#ffd45a")
@@ -628,6 +665,11 @@ export const createEffects = (
         glow(event, 120, "#d9ff7a")
         glint(event, 1.1, "#f4ffd0")
         break
+      case "stray":
+        // The lid jumps.
+        ring(event, 44, SHOT_COLORS.firefly, 11)
+        glint(event, 0.8, "#f4ffd0")
+        break
       case "moth":
         burst(event, {
           count: 14,
@@ -639,6 +681,54 @@ export const createEffects = (
         say("flutter!", { x, y: y - 100 }, { color: "#f5ecd2" })
         shakeBy(6)
         break
+      case "hatch": {
+        const from = middleOf(hero)
+        for (const reach of [130, 260, 420]) ring(from, reach, SHELL, 26)
+        glow(from, 460, "#ffe2a0", 30)
+        beams(from, 380, PAPER, 34)
+        burst(from, {
+          count: 26,
+          inFront: 6,
+          colors: SHELL,
+          vy: -6,
+          speed: 15,
+          size: 40,
+          life: 50,
+          headStart: 2,
+        })
+        numbers.heal(event.value, { x, y: y - 170 })
+        say("crack!", { x, y: y - 230 }, { color: "#fff0c4", size: 0.8 })
+        break
+      }
+      case "helm":
+        for (const [i, reach] of [120, 190, 260].entries()) {
+          ring(event, reach, GOLD, 16 + i * 5)
+        }
+        glow(event, 320, "#ffd45a")
+        say(
+          "dong!",
+          { x, y: y - 120 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
+        shakeBy(10)
+        break
+      case "calm": {
+        // A glint, at the height of her eyes
+        const from = { x: x + hero.facing * 20, y: y - 96 }
+        ring(from, 70, AIR)
+        glow(from, 150, "#a9d8ff")
+        glint(from, 1.6, AIR[1])
+        break
+      }
+      case "pocket":
+        glow(event, 120, "#ffd45a")
+        burst(event, { count: 8, colors: GOLD, vy: -7, speed: 7, size: 22 })
+        say(
+          "yoink!",
+          { x, y: y - 110 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
+        break
       case "quarrel":
         ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
         burst(event, { count: 14, colors: QUARREL, vy: -6, speed: 9, size: 26 })
@@ -648,6 +738,39 @@ export const createEffects = (
         ring(event, 150, SHOT_COLORS.groan)
         glow(event, 200, "#5ad8d0")
         shakeBy(6)
+        break
+      case "honk":
+        ring(event, 66, GOLD)
+        glow(event, 130, "#ffd45a")
+        // Over her cap: her face has to be seen.
+        say(
+          "honk!",
+          { x, y: y - 190 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
+        shakeBy(6)
+        break
+      case "seam":
+        ring(event, 300, DOWN, 26)
+        glow(event, 420, "#fff0d0", 22)
+        // It comes down slowly, all over the room.
+        burst(event, {
+          count: 30,
+          colors: DOWN,
+          vy: -3,
+          speed: 15,
+          size: 38,
+          gravity: 0.05,
+          spread: 60,
+          life: 90,
+          inFront: 8,
+        })
+        say(
+          "rrrip!",
+          { x, y: y - 190 },
+          { color: WHITE, size: 0.8, busy: mustBeSeen(run) },
+        )
+        shakeBy(24)
         break
       case "hiccup":
         say("hic!", { x, y: y - 160 }, { color: WHITE })
@@ -741,7 +864,7 @@ export const createEffects = (
         const side = Math.sign(hero.vx)
         if (hero.isGrounded) dust(event, { count: 6, vx: side * 3, speed: 5 })
         const door = shutDoor(run)
-        if (door) after(SHUT_AFTER, () => shut(door))
+        if (door) after(SHUT_AFTER, () => shut(door, run.rooms[run.at].grid))
         break
       }
       case "swing":
@@ -791,23 +914,44 @@ export const createEffects = (
     shakeBy(16)
   }
 
+  /** Through its burst seams a quilt loses a feather now and then. */
+  const leak = ({ kind, cracks, x, y, height, vx }: Foe, step: number) => {
+    if (kind !== "eiderdowager" || cracks === 0) return
+    if (step % Math.round(14 / cracks) !== 0) return
+    burst(
+      { x: x + chance(-60, 60), y: y - height * chance(0.2, 0.6) },
+      {
+        count: 1,
+        colors: DOWN,
+        vx: vx * 0.3,
+        speed: 2,
+        size: 30,
+        gravity: 0.05,
+        life: 60,
+      },
+    )
+  }
+
   return {
     behind: sparks.behind,
     front: sparks.front,
-    step(run) {
+    step(run, seen) {
+      corner = seen
       for (const event of run.events) show(event, run)
       const { foes, props, grid } = run.rooms[run.at]
       foesBefore = foes
       propsBefore = props
       // They are read while all else stands still.
-      numbers.step({ width: grid[0].length * CELL, height: grid.length * CELL })
+      numbers.step(corner)
       shaking *= SHAKE_FADE
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
       if (isStill) return
+      for (const foe of foes) leak(foe, run.step)
       sparks.step(grid)
       wrecks.step(grid)
       trail(run)
+      showCalm(run)
       glitter(run)
       const due = later.filter(({ steps }) => steps <= 0)
       later = later.filter(({ steps }) => steps > 0)

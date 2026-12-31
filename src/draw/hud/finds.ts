@@ -11,7 +11,8 @@ import { type Corner, createClearing } from "./clear"
 
 type FindsRow = Readonly<{
   view: Container
-  step: (run: Run) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: Corner) => void
   draw: (run: Run, seconds: number, seen: Corner) => void
 }>
 
@@ -48,14 +49,17 @@ export const createFindsRow = (): FindsRow => {
   let items: Item[] = []
   let shownFor: Run | null = null
 
-  const add = (name: FindName, { hero }: Run, isNew: boolean) => {
+  const add = (name: FindName, { hero }: Run, seen: Corner, isNew: boolean) => {
     const back = new Graphics().circle(0, 0, RADIUS + 3).fill("#120e24")
     back.circle(0, 0, RADIUS).fill({ color: "#2a2c70", alpha: 0.9 })
     const picture = createPart(findLooks[name].emblem).view
     const count = say("", 19, 15, { size: 23, color: "#fff4d6" })
     const view = new Container({ children: [back, picture, count] })
     const from = isNew
-      ? { x: hero.x, y: Math.max(120, hero.y - HELD.over) }
+      ? {
+          x: hero.x - seen.x,
+          y: Math.max(120, hero.y - seen.y - HELD.over),
+        }
       : null
     const hop = createSpring(0, { stiffness: 0.2, damping: 0.72 })
     const x = LEFT + items.length * APART
@@ -65,7 +69,7 @@ export const createFindsRow = (): FindsRow => {
 
   return {
     view: new Container({ children: [row, flying] }),
-    step(run) {
+    step(run, seen) {
       if (shownFor !== run) {
         for (const { view } of items) view.destroy({ children: true })
         items = []
@@ -75,7 +79,7 @@ export const createFindsRow = (): FindsRow => {
         event.type === "gained" ? [event.find] : [],
       )
       for (const name of run.finds.has.slice(items.length)) {
-        add(name, run, gained.includes(name))
+        add(name, run, seen, gained.includes(name))
       }
       for (const event of run.events) {
         if (event.type !== "find") continue
@@ -119,8 +123,8 @@ export const createFindsRow = (): FindsRow => {
         const pop = grown * (1 + 0.35 * Math.sin(grown * Math.PI))
         const size = mix(HELD.size * pop, SIZE, part)
         view.position.set(
-          mix(from.x - seen.x + beside * 130, item.x, part),
-          mix(from.y - seen.y - 5 * Math.sin(age * 0.12), Y, part) -
+          mix(from.x + beside * 130, item.x, part),
+          mix(from.y - 5 * Math.sin(age * 0.12), Y, part) -
             90 * Math.sin(part * Math.PI),
         )
         picture.scale.set(size)

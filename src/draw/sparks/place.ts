@@ -10,7 +10,7 @@ const HERO = { width: 128, height: 152 }
 const EDGE = 12
 
 /** Middle and size of something that is put somewhere. */
-export type Size = Readonly<{ width: number; height: number }>
+type Size = Readonly<{ width: number; height: number }>
 type Place = Readonly<{ x: number; y: number }>
 
 export const boxAround = ({ x, y }: Place, { width, height }: Size): Box => ({
@@ -46,13 +46,14 @@ const COVERING = 40
 
 /**
  * The place nearest to where something should be at which it covers nothing. If
- * there is none, the one at which it covers least. It never leaves the room.
+ * there is none, the one at which it covers least. `seen` is the corner of the part
+ * of the room that is seen.
  */
 export const findPlace = (
   wanted: Place,
   size: Size,
   busy: readonly Box[],
-  room: Size = { width: STAGE_WIDTH, height: STAGE_HEIGHT },
+  seen: Place = { x: 0, y: 0 },
 ): Place => {
   let best = wanted
   let least = Infinity
@@ -62,12 +63,12 @@ export const findPlace = (
       const y = wanted.y - up * size.height * 0.7
       const place = {
         x: Math.max(
-          EDGE + size.width / 2,
-          Math.min(room.width - EDGE - size.width / 2, x),
+          seen.x + EDGE + size.width / 2,
+          Math.min(seen.x + STAGE_WIDTH - EDGE - size.width / 2, x),
         ),
         y: Math.max(
-          EDGE + size.height / 2,
-          Math.min(room.height - EDGE - size.height / 2, y),
+          seen.y + EDGE + size.height / 2,
+          Math.min(seen.y + STAGE_HEIGHT - EDGE - size.height / 2, y),
         ),
       }
       const box = boxAround(place, size)
