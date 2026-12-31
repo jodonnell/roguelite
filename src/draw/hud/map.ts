@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { follow } from "./follow"
+import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
@@ -14,7 +15,8 @@ export type Box = Readonly<{
 
 type MapView = Readonly<{
   view: Container
-  draw: (run: Run, seconds: number) => void
+  /** `pace` is how soon it follows the hero: in a second, or at once from 1 on. */
+  draw: (run: Run, seconds: number, pace?: number) => void
   /** What it covers of the stage. */
   box: () => Box
 }>
@@ -187,7 +189,8 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   here.stroke({ color: "#ffffff", width: 4 })
   here.circle(CELL.width / 2, CELL.height / 2, 6)
   here.fill("#ffffff").stroke({ color: LEAD, width: 3 })
-  const view = new Container({ children: [panes, here] })
+  const arrows = createArrows(CELL, STEP, !reach)
+  const view = new Container({ children: [panes, here, arrows.view] })
   let drawnFor = ""
   let castle: Castle | null = null
   let corner = { x: 0, y: 0 }
@@ -206,6 +209,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   const show = (run: Run) => {
     const known = knownOf(run).filter((room) => isNear(run, room))
     drawRooms(panes, run, known)
+    arrows.show(run, known)
     const places = known.flatMap((room) => screensOf(run, room).map(cornerOf))
     const left = Math.min(...places.map(({ x }) => x))
     const top = Math.min(...places.map(({ y }) => y))
@@ -225,7 +229,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   return {
     view,
     box: () => box,
-    draw(run, seconds) {
+    draw(run, seconds, wanted = seconds) {
       const isNew = castle !== run.castle
       castle = run.castle
       const now = [
@@ -237,9 +241,10 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
         drawnFor = now
         show(run)
       }
-      const pace = isNew ? 1 : seconds
+      const pace = isNew ? 1 : wanted
       follow(view, corner, pace)
       follow(here, cornerOf(placeOfHero(run)), pace)
+      arrows.draw(run, seconds)
     },
   }
 }

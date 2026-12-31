@@ -521,10 +521,7 @@ export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
-      row > 0 &&
-      at(column, row) === "solid" &&
-      !isStone(column, row - 1) &&
-      at(column, row - 1) !== "spikes",
+      row > 0 && at(column, row) === "solid" && !isStone(column, row - 1),
   )
   for (const { from, to, row } of tops) {
     const isOpenLeft = !isStone(from - 1, row) && !isStone(from - 1, row - 1)

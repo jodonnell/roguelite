@@ -45,6 +45,8 @@ const shows: Shows = {
   tooDear: nothing,
   // A banner says it, and rings show where.
   waveComes: nothing,
+  // The spikes show it themselves.
+  spikesFold: nothing,
 }
 
 export const showEvent = (event: GameEvent, tools: Tools, run: Run) => {
