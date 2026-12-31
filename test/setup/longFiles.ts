@@ -12,6 +12,7 @@ const LONG_FILES: Readonly<Record<string, number>> = {
   "test/sim/foes/hundredwightBot1.test.ts": 12,
   "test/sim/foes/hundredwightBot2.test.ts": 8,
   "test/sim/foes/stenotaphBot.test.ts": 20,
+  "test/sim/hidden/leave.test.ts": 14,
   "test/sim/knacks/siege.test.ts": 25,
   "test/sim/quirks/castle/first.test.ts": 27,
   "test/sim/quirks/castle/fourth.test.ts": 18,
@@ -41,7 +42,6 @@ const FULL_FILES: Readonly<Record<string, number>> = {
   "test/draw/reach.test.ts": 10,
   "test/sim/everySlant.test.ts": 9,
   "test/sim/finds/absurd.test.ts": 9,
-  "test/sim/hidden/leave.test.ts": 5,
   "test/sim/secrets/lay.test.ts": 4,
 }
 
