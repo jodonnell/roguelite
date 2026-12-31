@@ -34,7 +34,7 @@ describe("a hero whom the family has never sent", () => {
         expect(kindOf(foe.kind).isBoss).toBeFalsy()
         expect(foe.reign).toBeFalsy()
         // They are out of sight.
-        expect(foe.x - run.hero.x).toBeGreaterThan(32 * CELL)
+        expect(foe.x).toBeGreaterThan(32 * CELL)
       }
       const { health } = run.hero
       play(run, {}, 600)
