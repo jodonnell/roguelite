@@ -153,7 +153,7 @@ const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   gate: 12,
   run: 0,
   ending: 90,
-  summary: 40,
+  summary: 24,
   chronicle: 20,
   daily: 20,
   wardrobe: 12,
@@ -165,6 +165,8 @@ export const LIGHT_STEPS = 87
 export const MELT_STEPS = 80
 /** For how long a run is still shown after its end. */
 const FALLEN_STEPS = 110
+/** So much of a fall is always seen. After that, a press goes on. */
+const FALL_SEEN_STEPS = 50
 const WON_STEPS = 260
 
 /** These change how loud it is, and nothing on the title. */
@@ -192,6 +194,13 @@ const isOneOf = <Name>(
   places: ReadonlyMap<Name, unknown>,
   what: unknown,
 ): what is Name => (places as ReadonlyMap<unknown, unknown>).has(what)
+
+/** The pages between an heir and the castle, which can be left out. */
+type OnTheWay = Extract<Screen, { name: "upgrades" | "wardrobe" | "gate" }>
+const canGoStraight = (screen: Screen): screen is OnTheWay =>
+  screen.name === "upgrades" ||
+  screen.name === "wardrobe" ||
+  screen.name === "gate"
 
 export const createGame = ({
   storage,
@@ -274,6 +283,8 @@ export const createGame = ({
   const setOut = (run: Run) => {
     // Whoever comes after goes in at the gate again.
     isBySmallDoor = false
+    // The key that led here does nothing in there until it is pressed again.
+    run.hero.held = held
     show({ name: "run", run, isPaused: false, bought })
     bought = []
   }
@@ -340,6 +351,10 @@ export const createGame = ({
   ) => {
     const isConfirmed =
       isPressed("confirm") || isPressed("jump") || isPressed("attack")
+    if (isPressed("spell") && canGoStraight(screen)) {
+      setOut(nextRun(screen.heir))
+      return
+    }
     const right = Number(isPressed("right")) - Number(isPressed("left"))
     const down = Number(isPressed("down")) - Number(isPressed("up"))
     switch (screen.name) {
@@ -481,7 +496,12 @@ export const createGame = ({
         )
         if (!day && isKept) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
-        if (run.endingSteps < lastSteps) break
+        const isHurried =
+          run.ending === "fallen" &&
+          !isSwept(run) &&
+          isConfirmed &&
+          run.endingSteps >= FALL_SEEN_STEPS
+        if (run.endingSteps < lastSteps && !isHurried) break
         // Nobody has to wait until the first has been swept out.
         if (isSwept(run) && run.endingSteps < SWEEP.ends && !isConfirmed) break
         if (day) endVisit(run, day)

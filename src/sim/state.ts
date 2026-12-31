@@ -2,6 +2,7 @@ import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
 import type { RunDeeds } from "./deeds/stepDeeds"
 import type { GameEvent } from "./events"
+import type { Feller } from "./feller"
 import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
@@ -131,6 +132,8 @@ export type Run = {
   /** How it ended, and for how many steps it has been over. */
   ending: "fallen" | "won" | null
   endingSteps: number
+  /** Who or what brought the hero down, once anything has. */
+  felledBy: Feller | null
   /** What happened in the last step. */
   events: GameEvent[]
 }

@@ -8,17 +8,18 @@ import type { TitleChoice } from "@/src/session/menu"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
-import { HOW_TO_CLOSE, PALE, say } from "./text"
+import { TITLE_SIGN } from "./plates/title"
+import { CREAM, GOLD, HOW_TO_CLOSE, say } from "./text"
 import { createTurner } from "./turner"
 
 const MIDDLE = STAGE_WIDTH / 2
 const SUN = { x: MIDDLE, y: 660 }
 /** Where each of the family stands, on both sides of the way up. */
 const PLACES = [
-  { x: 1190, y: 948 },
-  { x: 742, y: 942 },
-  { x: 1352, y: 934 },
-  { x: 584, y: 930 },
+  { x: 1236, y: 948 },
+  { x: 690, y: 942 },
+  { x: 1376, y: 934 },
+  { x: 552, y: 930 },
   { x: 1494, y: 922 },
   { x: 424, y: 922 },
   { x: 1632, y: 914 },
@@ -51,7 +52,7 @@ const CHOICES: Readonly<Record<TitleChoice, string>> = {
   options: "Options",
   quit: "Quit",
 }
-const CHOICE = { bottom: 984, height: 52, most: 216 }
+const CHOICE = { middle: TITLE_SIGN.top + 131, height: 60, most: 246 }
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
@@ -73,10 +74,10 @@ export const createTitlePage = (hands: Hands): Page => {
     hasEdge: true,
   })
   name.style.stroke = { color: "#1b1533", width: 22, join: "round" }
-  const hints = createHints(MIDDLE, 0, 34)
+  const hints = createHints(MIDDLE, 0, 38, undefined, GOLD)
   const others = (Object.keys(CHOICES) as TitleChoice[]).map((choice) => {
     const text = CHOICES[choice]
-    const label = say(text, MIDDLE, 0, { size: 32, color: PALE })
+    const label = say(text, MIDDLE, 0, { size: 34, color: CREAM, isBare: true })
     const target = new Container({ eventMode: "static", cursor: "pointer" })
     const half = CHOICE.height / 2
     target.hitArea = new Rectangle(MIDDLE - 170, -half, 340, half * 2)
@@ -134,11 +135,11 @@ export const createTitlePage = (hands: Hands): Page => {
       refused.visible = hands.menu.quitting === "refused"
       name.alpha = smooth(0.5, 2, time)
       name.y = mix(196, 178, smooth(0.5, 2.4, time))
-      const { bottom, height, most } = CHOICE
+      const { middle, height, most } = CHOICE
       const apart = Math.min(height, most / choices.length)
       for (const { choice, text: says, label, target } of others) {
         const i = choices.indexOf(choice)
-        const y = bottom - (choices.length - 1 - i) * apart
+        const y = middle + (i - (choices.length - 1) / 2) * apart
         const isChosen = choice === hands.menu.title
         target.visible = i >= 0
         target.y = label.y = y
@@ -147,7 +148,6 @@ export const createTitlePage = (hands: Hands): Page => {
         hints.view.y = y
         hints.draw([["confirm", says]], hands.device())
       }
-      hints.view.alpha = 0.92 + 0.08 * Math.sin(time * 2.6)
       surface.draw(seconds, shown, [
         {
           ...SUN,

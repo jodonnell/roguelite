@@ -225,6 +225,7 @@ export const startRun = ({
     freeze: 0,
     ending: null,
     endingSteps: 0,
+    felledBy: null,
     events: [],
   }
   if (door)

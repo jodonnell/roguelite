@@ -8,7 +8,7 @@ import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
 import type { Room } from "./state"
-import { createFoe, kindOf } from "./stepFoes"
+import { createFoe, fitsAt, kindOf } from "./stepFoes"
 
 /*
  * The further a room is from the start, the more foes are in it than its picture
@@ -136,15 +136,21 @@ export const addCompany = (
   const count = Math.min(FOR_EACH_GONE * gone, bold) + more
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
-    const names = (kindOf(friend.kind).goesWith ?? []).filter((name) =>
-      has("foe", name),
-    )
+    const { goesWith = [], bestWith = [] } = kindOf(friend.kind)
+    const names = goesWith.filter((name) => has("foe", name))
     if (names.length === 0) continue
     const first = draw(keeper, names.length)
+    const inTurn = names.map((_, n) => names[(first + n) % names.length])
+    // Two that are more than twice one come first.
+    const isPaired = room.foes.some(({ kind }) => bestWith.includes(kind))
+    const isBest = (name: FoeName) => !isPaired && bestWith.includes(name)
+    const best = inTurn.filter(isBest)
+    const others = inTurn.filter((name) => !isBest(name))
     // If there is no place for the one, there may be for another.
-    for (let n = 0; n < names.length; n += 1) {
-      const name: FoeName = names[(first + n) % names.length]
-      const places = placesNear({ room, doors }, friend, foes[name])
+    for (const name of [...best, ...others]) {
+      const places = placesNear({ room, doors }, friend, foes[name]).filter(
+        ({ x, y }) => fitsAt(name, room.grid, x, y),
+      )
       if (places.length === 0) continue
       const { x, y } = pick(keeper, places)
       room.foes.push(createFoe(name, nextIdIn(room), x, y))

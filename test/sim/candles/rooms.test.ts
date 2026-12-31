@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { isFree } from "@/src/sim/champions/court"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { spillCake, scatterGold } from "@/src/sim/loot"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -97,6 +97,28 @@ describe("cousin Grabbeth", () => {
     run.candles.cousin.seen = []
     scatterGold(run, 10, run.hero.x + 620, run.hero.y - 40)
     playUntil(run, () => (cousinIn(run)?.purse ?? 0) >= 60)
+  })
+
+  it("comes in clear of a ceiling that slants", () => {
+    const run = withGold()
+    // It hangs where he would come in first.
+    const room = roomOf(run)
+    const [at, row] = [run.hero.x / CELL + 9, run.hero.y / CELL - 5]
+    const grid = room.grid.map((cells, y) =>
+      cells.map((cell, x) =>
+        y === Math.floor(row) && Math.abs(x - at) < 5 ? "roof up" : cell,
+      ),
+    )
+    room.grid = grid
+    playUntil(run, () => !!cousinIn(run))
+    const cousin = cousinIn(run)
+    if (!cousin) throw new Error()
+    const { left, right, top, bottom } = boxOf(cousin)
+    for (let x = left; x <= right; x += 1) {
+      for (let y = top; y < bottom; y += 1) {
+        expect(isStoneAt(grid, x, y)).toBe(false)
+      }
+    }
   })
 
   it("doesn't come where nobody has fallen", () => {

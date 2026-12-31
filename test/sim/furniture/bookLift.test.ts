@@ -37,6 +37,22 @@ describe("a book lift", () => {
     expect(ledgeOf(run).y).toBe(top)
   })
 
+  it("leaves behind who meets a wall with the head", () => {
+    const run = shaft()
+    setOn(run)
+    const { grid } = run.rooms[run.at]
+    const { right, y } = ledgeOf(run)
+    const column = right / CELL - 1
+    const roof = y / CELL - 5
+    // Only the edge of the lift is under it, so that goes on up.
+    for (let row = roof; row > roof - 4; row -= 1) grid[row][column] = "solid"
+    run.hero.x = right - CELL - run.hero.width / 2 + 4
+    playUntil(run, () => ledgeOf(run).y < run.hero.y - CELL)
+    expect(run.hero.y - run.hero.height).toBeGreaterThanOrEqual(
+      (roof + 1) * CELL,
+    )
+  })
+
   it("comes down again once nobody is on it", () => {
     const run = shaft()
     const { y } = ledgeOf(run)

@@ -1,5 +1,8 @@
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import type { CandleName } from "@/src/sim/candles"
+import type { TrapName } from "@/src/sim/traps"
+import type { FurnitureName } from "@/src/sim/furniture"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -33,7 +36,16 @@ export type Blow = {
 export type Harm = Readonly<{
   damage: number
   fromX: number
-  by: Readonly<{ foe: Foe } | { shot: Shot }> | "spikes" | "other"
+  by:
+    | Readonly<
+        | { foe: Foe }
+        | { shot: Shot }
+        | { piece: FurnitureName }
+        | { trap: TrapName }
+        | { candle: CandleName }
+      >
+    | "spikes"
+    | "other"
 }>
 
 /**

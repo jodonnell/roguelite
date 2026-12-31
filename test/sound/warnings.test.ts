@@ -32,8 +32,16 @@ const expectToLast = (kind: FoeName, attack: string, seconds: number) => {
 }
 
 const ATTACKS_OF_BOSS = Object.keys(ATTACKS)
+/** Those that have more than one. */
+const MORE: Partial<Record<FoeName, readonly string[]>> = {
+  dingle: ["", "drop"],
+  omnibus: ["", "snap"],
+  puddlewick: ["", "round"],
+  slipsmith: ["oil", "squirt"],
+  sloshpot: ["", "lead"],
+}
 const attacksOf = (kind: FoeName) =>
-  (foes[kind] as FoeKind).isBoss ? ATTACKS_OF_BOSS : [""]
+  (foes[kind] as FoeKind).isBoss ? ATTACKS_OF_BOSS : (MORE[kind] ?? [""])
 
 describe.each(names)("the warning of the %s", (kind) => {
   it.each(attacksOf(kind))("lasts as long as its wind-up %s", (attack) => {
