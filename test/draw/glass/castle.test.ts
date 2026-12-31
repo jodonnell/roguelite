@@ -57,7 +57,7 @@ test("a run goes through several moods, and the boss has its own", () => {
     const others = run.rooms.flatMap((_, room) =>
       room === boss ? [] : [moodAt(room)],
     )
-    expect(new Set(others).size).toBeGreaterThan(1)
+    expect(new Set(others).size).toBeGreaterThan(2)
     expect(others).not.toContain(moodAt(boss))
   }
 })

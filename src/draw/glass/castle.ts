@@ -48,12 +48,41 @@ export const doorsFrom = ({ castle }: Run, from: number) => {
 }
 
 const BOSS_MOOD: MoodName = "tempest"
-/** A part of the castle is so many doors deep. */
-const PART_DOORS = 2
+/** A part of the castle has so many rooms. A lone one goes with its neighbor. */
+const PART_ROOMS = 3
+const LEAST_ROOMS = 2
+
+/** All parts of the castle but the room of the boss, from the start on. */
+const partsOf = (run: Run) => {
+  const { rooms, start, boss } = run.castle
+  const beside = (room: number) =>
+    rooms[room].exits.map(({ to }) => to).filter((to) => to !== boss)
+  const parts: number[][] = []
+  const partAt = new Map<number, number[]>()
+  const put = (room: number, part: number[]) => {
+    part.push(room)
+    partAt.set(room, part)
+  }
+  for (const first of doorsFrom(run, start).keys()) {
+    if (first === boss || partAt.has(first)) continue
+    const part: number[] = []
+    put(first, part)
+    for (const room of part) {
+      for (const next of beside(room)) {
+        if (part.length < PART_ROOMS && !partAt.has(next)) put(next, part)
+      }
+    }
+    const near = beside(first).find((room) => partAt.get(room) !== part)
+    const other = near === undefined ? undefined : partAt.get(near)
+    if (part.length < LEAST_ROOMS && other) put(first, other)
+    else parts.push(part)
+  }
+  return parts
+}
 
 /**
- * Rooms that are as far in have the same mood, and the next one begins behind
- * them. Which part comes first differs from castle to castle.
+ * Rooms next to each other share a mood, and behind them begins another. Which
+ * comes first differs from castle to castle.
  */
 export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   if (room === run.castle.boss) return BOSS_MOOD
@@ -64,8 +93,8 @@ export const moodOf = (run: Run, seed: number, room: number): MoodName => {
         scatter(seed, a.charCodeAt(0) * 7 + a.length) -
         scatter(seed, b.charCodeAt(0) * 7 + b.length),
     )
-  const far = doorsFrom(run, run.castle.start).get(room) ?? 0
-  return names[Math.floor(far / PART_DOORS) % names.length]
+  const part = partsOf(run).findIndex((rooms) => rooms.includes(room))
+  return names[Math.max(0, part) % names.length]
 }
 
 /** What a room is painted from. Rooms near each other have other windows. */
