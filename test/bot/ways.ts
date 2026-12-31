@@ -149,11 +149,13 @@ const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
 const known = new Map<RoomName, Ways>()
 
 export const waysThrough = (room: RoomName): Ways => {
+  const found = known.get(room)
+  if (found) return found
   const { furniture }: RoomTemplate = rooms[room]
   const plan = readPicture(rooms[room])
   const grid = gridWith(plan, plan.doors)
   createTraps(trapsOf(rooms[room]), grid)
-  const ways = known.get(room) ?? findWays({ ...plan, grid }, furniture)
+  const ways = findWays({ ...plan, grid }, furniture)
   known.set(room, ways)
   return ways
 }
