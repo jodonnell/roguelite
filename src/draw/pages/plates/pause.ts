@@ -1,12 +1,18 @@
 import { fan, strips, whole } from "@/src/draw/glass/cuts"
 import { box, ellipse, type Points } from "@/src/draw/glass/shapes"
 import { MOST_VOLUME, VOLUME_ROWS } from "@/src/session/volume"
-import type { Plate } from "./plate"
-import { cutPanel, growBy, within } from "./wall"
+import { cutFound } from "./found"
+import type { On, Plate } from "./plate"
+import { cutPanel, growBy } from "./wall"
 
 const PANEL: Points = [
   350, 972, 350, 176, 560, 132, 960, 114, 1360, 132, 1570, 176, 1570, 972,
 ]
+/**
+ * In the glass, the panel stands so far aside, and what was found is next to it.
+ * All its places are said as if it stood in the middle: there it is if nothing was.
+ */
+export const PAUSE_ASIDE = -282
 /** The panel lies on the run, with its frame. Around it there is nothing. */
 export const PAUSE_OUTLINE = growBy(PANEL, 25)
 /** The round window that the hero stands in. */
@@ -27,7 +33,9 @@ export const placeOfLevel = (row: number, level: number) => ({
 /** How loud it is, as panes that are lit. */
 export const pause: Plate = {
   sun: { x: 960, y: -700 },
-  draw(on) {
+  draw(onStage) {
+    cutFound(onStage)
+    const on: On = (group) => onStage(group, { x: PAUSE_ASIDE, y: 0, scale: 1 })
     cutPanel(on, "panel", PANEL)
     const { x, y, radius } = PAUSE_ROUND
     on("frame")(ellipse(x, y, radius + 16, radius + 16, 48), {
@@ -37,16 +45,13 @@ export const pause: Plate = {
       cut: fan(x, y, 18),
       lead: 6,
     })
-    within(on, ellipse(x, y, radius, radius, 48))("round")(
-      ellipse(x, y, radius, radius, 48),
-      {
-        colors: ["#e0905a", "#d4785e", "#f0ac66"],
-        light: 0.8,
-        unlit: 0.4,
-        cut: fan(x, y, 12, [58]),
-        lead: 6,
-      },
-    )
+    on("round")(ellipse(x, y, radius, radius, 48), {
+      colors: ["#e0905a", "#d4785e", "#f0ac66"],
+      light: 0.8,
+      unlit: 0.4,
+      cut: fan(x, y, 12, [58]),
+      lead: 6,
+    })
     on("frame")(box(420, 700, 1080, 10), {
       colors: ["#c89a3c", "#e0b04a", "#b08434"],
       light: 0.8,
