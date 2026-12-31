@@ -74,6 +74,10 @@ const createHead = ({ heir }: Run) => {
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
   const name = say(heir.name, LEFT, 268, { ...bare, size: 48, color: GOLD })
   const odd = oddnessOf(heir)
+  const blurb = odd.isDouble
+    ? say(odd.blurb, LEFT, 372, { ...bare, size: 23, wrap: 740 })
+    : say(odd.blurb, LEFT, 360, { ...bare, size: 25 })
+  blurb.style.align = "left"
   const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
@@ -82,11 +86,7 @@ const createHead = ({ heir }: Run) => {
       fromLeft(
         fitTo(say(kind, LEFT, 318, { ...bare, size: 28, color: SEA }), 740),
       ),
-      odd.isDouble
-        ? fromLeft(say(odd.blurb, LEFT, 372, { ...bare, size: 23, wrap: 740 }))
-        : fromLeft(
-            fitTo(say(odd.blurb, LEFT, 360, { ...bare, size: 25 }), 740),
-          ),
+      fromLeft(fitTo(blurb, 740)),
     ],
   })
   return { view, fit: hero.fit }
