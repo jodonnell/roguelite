@@ -80,6 +80,9 @@ spend it here, or bring it home?
 - Castles are built again until there is a hall off the way. They are nearly as long as before: 6.3 screens to the lord instead of 6.5.
 - `atHand.ts` knows the basket, and weighs it against all else that the up key is for.
 - The film has the scenes `homeward`, `homeward-first`, `homeward-hit` and `summary-home`.
+- Three tests hung on one certain castle, which is another one now. The one on bolder foes takes the mean of twelve castles. The
+  grandmother begins with her fourth fight against the Stenotaph, as she loses the first two and that took too long. The soak test allows 160
+  shots at once instead of 120: a hall full of burning wax and paper had a few more for a moment, and 35 soon after.
 - The bots go home: `npm run balance legacies greedy` or `timid` changes when.
 
 ## The ten weakest things, twice
