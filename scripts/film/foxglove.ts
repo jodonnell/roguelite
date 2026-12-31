@@ -1,0 +1,120 @@
+import type { FindName } from "@/src/sim/finds"
+import { giveFind } from "@/src/sim/finds/bag"
+import type { FoeName } from "@/src/sim/foes"
+import type { Input } from "@/src/sim/input"
+import type { Run } from "@/src/sim/state"
+import { alone, inRoom, put, type Scene } from "./scenes"
+
+/* The witch with her garden: what only she can do, and what her own finds make of it. */
+
+type Beat = readonly [from: number, to: number, ...keys: (keyof Input)[]]
+type Who = readonly [kind: FoeName, away: number, isStill?: "still"]
+
+const witch = (
+  finds: readonly FindName[],
+  who: readonly Who[],
+  beats: readonly Beat[],
+  steps: number,
+): Scene =>
+  inRoom({
+    hero: "foxglove",
+    steps,
+    stage(run: Run) {
+      alone(run)
+      for (const find of finds) giveFind(run, find)
+      for (const [kind, away, isStill] of who) {
+        const foe = put(run, kind, { away, health: 150 })
+        foe.stunSteps = isStill ? 1e6 : 0
+      }
+    },
+    press: (at) =>
+      Object.fromEntries(
+        beats
+          .filter(([from, to]) => at >= from && at < to)
+          .flatMap(([, , ...keys]) => keys.map((key) => [key, true])),
+      ),
+  })
+
+const taps = (from: number, count: number, apart = 24): Beat[] =>
+  Array.from({ length: count }, (_, i): Beat => [
+    from + i * apart,
+    from + i * apart + 2,
+    "attack",
+  ])
+
+export const witchScenes = {
+  /** Somebody is after her, and finds an open hand where she stood. */
+  "witch-bait": () =>
+    witch(
+      [],
+      [["biter", 9]],
+      [
+        [6, 8, "left"],
+        [10, 12, "spell"],
+        [48, 50, "right"],
+        [96, 125, "left", "spell"],
+        [150, 152, "right"],
+        [154, 196, "attack"],
+      ],
+      250,
+    ),
+  /** Light fades as it flies, and a flower lights it anew. */
+  "witch-light": () =>
+    witch(
+      [],
+      [["sloshpot", 10, "still"]],
+      [
+        ...taps(8, 2, 34),
+        [80, 82, "spell"],
+        ...taps(130, 3),
+        [215, 258, "attack"],
+      ],
+      310,
+    ),
+  "witch-boots": () =>
+    witch(
+      ["bouquetBoots"],
+      [
+        ["sloshpot", 10, "still"],
+        ["candleback", -9, "still"],
+      ],
+      [
+        [8, 10, "spell"],
+        [40, 42, "left"],
+        [44, 46, "spell"],
+        [70, 72, "right"],
+        ...taps(200, 3),
+      ],
+      290,
+    ),
+  "witch-baton": () =>
+    witch(
+      ["conductorsBaton"],
+      [["sloshpot", 11, "still"]],
+      [
+        [6, 8, "spell"],
+        [40, 42, "spell", "up"],
+        [44, 46, "left"],
+        [48, 50, "spell"],
+        [76, 78, "right"],
+        ...taps(100, 3),
+        [180, 226, "attack"],
+      ],
+      280,
+    ),
+  "witch-cling": () =>
+    witch(
+      ["clingingSeed"],
+      [
+        ["biter", 5],
+        ["candleback", 10, "still"],
+      ],
+      [
+        [6, 8, "spell"],
+        ...taps(44, 2),
+        [100, 102, "spell"],
+        [130, 170, "spell"],
+      ],
+      260,
+    ),
+}
