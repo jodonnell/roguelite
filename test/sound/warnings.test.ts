@@ -49,18 +49,33 @@ const windupOf = (kind: FoeName, attack: string): number => {
   return run.step / STEPS_PER_SECOND
 }
 
+/**
+ * How many steps the boss winds up for what it learns on claude/rooms. When that is
+ * merged, these belong in `attacksOf`, where the real ones are measured.
+ */
+const COMING = { echo: 52, hang: 44, drop: 34, fling: 50, shrug: 34 }
+
 const names = Object.keys(ownVoices) as FoeName[]
+const expectToLast = (kind: FoeName, attack: string, seconds: number) => {
+  const { ends, synth } = listenIn()
+  ownVoices[kind]?.windup?.(synth, attack)
+  const heard = Math.max(...ends)
+  expect(heard).toBeGreaterThan(seconds * 0.85)
+  // The last of it may ring on a little into the strike.
+  expect(heard).toBeLessThan(seconds * 1.25)
+}
+
 const attacksOf = (kind: FoeName) =>
   (foes[kind] as FoeKind).isBoss ? ["toll", "scuttle", "peal"] : [""]
 
 describe.each(names)("the warning of the %s", (kind) => {
   it.each(attacksOf(kind))("lasts as long as its wind-up %s", (attack) => {
-    const { ends, synth } = listenIn()
-    ownVoices[kind]?.windup?.(synth, attack)
-    const seconds = windupOf(kind, attack)
-    const heard = Math.max(...ends)
-    expect(heard).toBeGreaterThan(seconds * 0.85)
-    // The last of it may ring on a little into the strike.
-    expect(heard).toBeLessThan(seconds * 1.25)
+    expectToLast(kind, attack, windupOf(kind, attack))
+  })
+})
+
+describe("the warning of the boss, once it cracks", () => {
+  it.each(Object.entries(COMING))("fits its attack %s", (attack, steps) => {
+    expectToLast("tollcrab", attack, steps / STEPS_PER_SECOND)
   })
 })
