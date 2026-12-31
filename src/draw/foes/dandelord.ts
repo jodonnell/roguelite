@@ -5,7 +5,6 @@ import {
   spot,
   type Stroke,
   turnedOver,
-  wash,
 } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -105,6 +104,96 @@ const leaf = (way: 1 | -1): Glass => [
   },
 ]
 
+/** A root that would be a leg, if it ever had to walk. */
+const root = (way: 1 | -1): Glass => [
+  {
+    points: limb(
+      [0, 0, way * 5, 12, way * 1, 22, way * 11, 28],
+      [5.5, 5, 4, 2.6],
+    ),
+    colors: ["#c8a06a"],
+    light: 1.3,
+    outer: 4.4,
+    painted: { deep: "#6a3a5a", high: "#ffe8b0", round: 5 },
+  },
+]
+
+/** A tail coat, cut from its two best leaves, with a waistcoat under it. */
+const coat: Glass = [
+  {
+    points: [-9, -10, 9, -10, 12, 10, 8, 30, 0, 37, -8, 30, -12, 10],
+    colors: [SILK],
+    light: 1.5,
+    outer: 4,
+    painted: {
+      deep: SILK_DEEP,
+      high: SILK_LIGHT,
+      round: 8,
+      strokes: [4, 14, 24].map((y) => spot(ring(0, y, 2.4).slice(0, 24), GOLD)),
+    },
+  },
+  ...([-1, 1] as const).map((way): Shape => ({
+    points: [4, -13, 17, -9, 23, 8, 25, 28, 21, 46, 13, 34, 9, 14, 3, 0].map(
+      (value, i) => (i % 2 ? value : value * way),
+    ),
+    colors: [LEAF],
+    light: 1.5,
+    outer: 5,
+    painted: {
+      deep: LEAF_DEEP,
+      high: LEAF_LIGHT,
+      round: 9,
+      strokes: [
+        line([way * 10, -6, way * 17, 14, way * 20, 38], 2.4, {
+          strength: 0.6,
+        }),
+        line([way * 15, 6, way * 21, 8], 2, { strength: 0.5 }),
+        line([way * 17, 18, way * 22, 22], 2, { strength: 0.5 }),
+      ],
+    },
+  })),
+]
+
+const bow: Glass = [
+  {
+    points: [
+      -2, -4, -15, -9, -17, 0, -15, 9, -2, 4, 2, 4, 15, 9, 17, 0, 15, -9, 2, -4,
+    ],
+    colors: ["#b05ad8"],
+    light: 1.4,
+    outer: 4,
+    painted: { deep: "#4a1a8a", high: "#f0b8ff", round: 6 },
+  },
+  {
+    points: ring(0, 0, 4.6).slice(0, 24),
+    colors: [GOLD],
+    light: 1.4,
+    outer: 2.6,
+    painted: { high: "#fff4b0" },
+  },
+]
+
+/** The only one that is left, when all others have flown. */
+const lastHair: Glass = [
+  {
+    points: [
+      -2, -3.6, 14, -3.4, 24, -8, 34, -8, 38, 0, 34, 8, 24, 8, 14, 3.4, -2, 3.6,
+    ],
+    colors: [SILK],
+    light: 1.6,
+    outer: 3.4,
+    painted: {
+      deep: SILK_DEEP,
+      high: SILK_LIGHT,
+      strokes: [
+        line([16, 0, 33, -5], 1.8, { paint: "#5a58c0" }),
+        line([16, 0, 35, 0], 1.8, { paint: "#5a58c0" }),
+        line([16, 0, 33, 5], 1.8, { paint: "#5a58c0" }),
+      ],
+    },
+  },
+]
+
 /** Curled up at both ends, and waxed each morning. */
 const moustache: Shape = {
   points: [
@@ -154,35 +243,34 @@ const facing = (look: Look, pupil?: string): Glass => [
   ...eyesIn(look, pupil),
 ]
 
+const NONE = { wide: -1, tall: -1 }
+
 /** A dandelion that has never yet been seen without its hair, as far as it knows. */
 export const dandelord: FoeGlass = {
   scale: 0.6,
   parts: {
-    stem: {
-      at: [0, -78],
-      late: 0.35,
+    farRoot: {
+      at: [5, -30],
+      late: 0.7,
       hangs: true,
       points: Math.PI / 2,
-      glass: [
-        {
-          points: limb([0, 0, 3, 34, -5, 58, 6, 74], [9, 8, 7, 4]),
-          colors: [LEAF],
-          light: 1.55,
-          outer: 5,
-          painted: {
-            deep: LEAF_DEEP,
-            high: LEAF_LIGHT,
-            round: 8,
-            strokes: [
-              line([-2, 14, 0, 34, -8, 58, 2, 70], 2.2, { strength: 0.6 }),
-              wash([0, 4, 1, 14], 9, 0.5),
-            ],
-          },
-        },
-      ],
+      glass: root(1),
     },
-    nearLeaf: { at: [-4, -62], late: 0.3, points: Math.PI, glass: leaf(-1) },
-    farLeaf: { at: [4, -62], late: 0.3, points: 0, glass: leaf(1) },
+    nearRoot: {
+      at: [-5, -30],
+      late: 0.75,
+      hangs: true,
+      points: Math.PI / 2,
+      glass: root(-1),
+    },
+    stem: {
+      at: [0, -70],
+      late: 0.22,
+      hangs: true,
+      points: Math.PI / 2,
+      glass: coat,
+    },
+    farLeaf: { at: [15, -64], late: 0.3, points: 0, glass: leaf(1) },
     head: { at: [0, -102], late: 0.06 },
     outerHair: { on: "head", isLost: true, glass: hair(17, 55, 0.1, 5) },
     innerHair: { on: "head", isLost: true, glass: hair(11, 38, 0.3, 2) },
@@ -233,6 +321,14 @@ export const dandelord: FoeGlass = {
         },
       ],
     },
+    lastHair: {
+      on: "head",
+      at: [3, -23],
+      late: 0.8,
+      bends: [-1.3, -1.0, -0.3],
+      isLost: true,
+      glass: lastHair,
+    },
     face: {
       on: "head",
       blinks: true,
@@ -241,6 +337,7 @@ export const dandelord: FoeGlass = {
         windup: facing("angry", "#e81c10"),
         strike: facing("shut"),
         rest: facing("tired"),
+        "idle preen": facing("sly"),
         "idle blown": eyesIn("wide"),
         "rest blown": eyesIn("wide"),
       },
@@ -249,12 +346,29 @@ export const dandelord: FoeGlass = {
       on: "head",
       looks: { idle: [moustache], "rest blown": moan, "idle blown": moan },
     },
+    // It does its hair with this one.
+    nearLeaf: { at: [-15, -64], late: 0.3, points: Math.PI, glass: leaf(-1) },
+    bow: { on: "head", at: [1, 33], late: 0.2, hops: 0.2, glass: bow },
   },
   poses: {
-    idle: { pose: { head: { turn: 0.06 } } },
+    idle: { pose: { head: { turn: 0.06 }, lastHair: NONE } },
+    // Look at it. It has all day.
+    "idle preen": {
+      pose: {
+        lastHair: NONE,
+        head: { turn: -0.13, y: -2 },
+        outerHair: { wide: 0.05, tall: 0.05 },
+        nearLeaf: { turn: 1.35, x: -8, y: -14 },
+        farLeaf: { turn: 0.45, x: -4 },
+        bow: { wide: 0.12, tall: 0.12 },
+      },
+      steps: 24,
+      ease: easeOut,
+    },
     // A breath that goes all the way down to its root.
     windup: {
       pose: {
+        lastHair: NONE,
         head: { y: -7, turn: -0.12 },
         outerHair: { wide: 0.14, tall: 0.14 },
         innerHair: { wide: 0.2, tall: 0.2 },
@@ -303,14 +417,17 @@ export const dandelord: FoeGlass = {
         head: { y: 10, tall: -0.05 },
         outerHair: { wide: -1, tall: -1 },
         innerHair: { wide: -1, tall: -1 },
-        nearLeaf: { y: -36, turn: 1.05, x: -22 },
-        farLeaf: { y: -36, turn: -1.05, x: 22 },
+        nearLeaf: { y: -36, turn: 1.05, x: -11 },
+        farLeaf: { y: -36, turn: -1.05, x: 11 },
       },
       steps: 9,
       ease: easeOut,
     },
   },
   stirs({ foe: { mood, moodSteps, attack }, time }) {
+    const isPreening = mood === "idle" && attack === "preen"
+    // It strokes its hair, a few times, and then has a rest from that.
+    const comb = isPreening ? Math.sin(time * 0.16) : 0
     const isBald = mood === "rest" && attack === "blown"
     const sway = Math.sin(time * 0.055)
     const shiver =
@@ -322,7 +439,9 @@ export const dandelord: FoeGlass = {
       },
       outerHair: { turn: sway * 0.12 },
       innerHair: { turn: -sway * 0.16 },
-      nearLeaf: { turn: mood === "idle" ? sway * 0.25 : 0 },
+      nearLeaf: {
+        turn: isPreening ? comb * 0.28 : mood === "idle" ? sway * 0.25 : 0,
+      },
       farLeaf: { turn: mood === "idle" ? -sway * 0.25 : 0 },
       beard: { turn: Math.sin(time * 0.13) * 0.05 },
     }

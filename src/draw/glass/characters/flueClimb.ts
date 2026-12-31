@@ -79,8 +79,24 @@ const fire = (cut: Cutter) => {
         ),
         { colors, light, unlit: 0.7, shines: true, isSoft: true, lead: 5 },
       )
-    flame(1, ["#a8562c", "#b46430"], 0.54)
-    flame(0.55, ["#ffc85a", "#ffd878"], 0.7)
+    flame(1, ["#c4642c", "#d07a34"], 0.72)
+    flame(0.55, ["#ffc85a", "#ffd878"], 1)
+  }
+}
+
+/** Sparks on their way up. They sleep until the room is won, and wake the whole flue. */
+const embers = (cut: Cutter) => {
+  for (const i of range(0, 33)) {
+    const y = 43 - i * 1.02
+    const x = 16 + Math.sin(i * 2.4) * (4.6 - i * 0.07)
+    const long = 0.42 - i * 0.007
+    cut(cells(x, y - long, x + long * 0.5, y, x, y + long, x - long * 0.5, y), {
+      colors: i % 3 ? ["#ff9a3c"] : ["#ffd070"],
+      light: 1.1 - i * 0.012,
+      unlit: 0.2,
+      shines: true,
+      lead: 4,
+    })
   }
 }
 
@@ -168,12 +184,14 @@ export const flueClimb: Character = {
     // The moon looks down it.
     cut(cells(13.4, 0, 18.6, 0, 20.6, 15, 11.4, 15), {
       colors: ["#5c6a9c", "#5466a0", "#6670a0"],
-      light: glow(16, 0, 9, 0.2, 0.5),
-      unlit: 0.62,
+      light: glow(16, 0, 12, 0.3, 0.7),
+      unlit: 0.4,
+      shines: true,
       cut: fan(at(16), at(-14), 90, [at(17), at(22), at(26)]),
       lead: 3,
       inner: 2,
     })
+    embers(cut)
     fire(cut)
     oven(cut)
     nest(cut)

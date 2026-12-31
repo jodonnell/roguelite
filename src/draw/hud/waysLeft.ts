@@ -3,8 +3,10 @@ import { wayOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 
 /*
- * The ways that weren't taken yet have an arrow on the map at any time. After a while
- * without anything new, the way to the nearest of them pulses softly.
+ * The ways that weren't taken yet have an arrow on the map at any time, and the room
+ * where the hero is has a large one at each of its exits, so that these are seen at a
+ * glance. After a while without anything new, the way to the nearest of those that
+ * weren't taken pulses softly.
  */
 
 /** An exit of a room, by its number among them. */
@@ -73,6 +75,9 @@ type Arrows = Readonly<{
 
 const LEAD = "#120e24"
 const PALE = "#fff6dc"
+/** The exits of the room where the hero is: to a new one, and to one it knows. */
+const HERE = { new: "#8dfff0", known: "#27a7ad" }
+const HERE_SIZE = 1.3
 const ARROW = [-6, -8, 8, 0, -6, 8]
 /** How long a pulse takes. It comes and goes as slowly as a breath. */
 const PULSE_SECONDS = 2.2
@@ -103,20 +108,25 @@ export const createArrows = (
       rotation: Math.atan2(down, right),
     }
   }
-  const drawArrow = (g: Graphics) =>
+  const drawArrow = (g: Graphics, color: string) =>
     g
       .poly(ARROW)
-      .fill(PALE)
+      .fill(color)
       .stroke({ color: LEAD, width: 4, join: "round", alignment: 0 })
-  drawArrow(next)
+  drawArrow(next, HERE.new)
 
   return {
     view,
     show(run, known) {
       for (const arrow of all.removeChildren()) arrow.destroy()
       for (const way of waysLeft(run)) {
-        if (!known.includes(way.room)) continue
-        all.addChild(drawArrow(new Graphics(placeOf(run, way))))
+        if (!known.includes(way.room) || way.room === run.at) continue
+        all.addChild(drawArrow(new Graphics(placeOf(run, way)), PALE))
+      }
+      for (const way of waysOf(run, run.at)) {
+        const color = isLeft(run, way) ? HERE.new : HERE.known
+        const arrow = new Graphics({ ...placeOf(run, way), scale: HERE_SIZE })
+        all.addChild(drawArrow(arrow, color))
       }
     },
     draw(run, seconds) {
@@ -126,7 +136,7 @@ export const createArrows = (
       time = pulse.alpha > 0 || isOn ? time + seconds : 0
       const part = (time / PULSE_SECONDS) % 1
       const wave = (1 - Math.cos(part * 2 * Math.PI)) / 2
-      next.scale.set(1.15 + 0.55 * wave)
+      next.scale.set(HERE_SIZE + 0.45 * wave)
       next.x = 5 * wave
       ring.clear()
       if (pulse.alpha > 0) {
