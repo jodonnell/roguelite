@@ -6,11 +6,11 @@ import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
 const SCALE = 0.6
-const TEAL = "#22b8a8"
-const MINT = "#6fe6c8"
+const ORCHID = "#e05ae6"
+const MINT = "#7cf0c0"
 const TAPE = "#ffe04a"
 const CREAM = "#fff3b8"
-const ROSE = "#ff6f9a"
+const ROSE = "#ffa040"
 const STEEL = "#d8e8ff"
 
 /** Its tape comes out in pieces of this length, in pixels of the room. */
@@ -133,7 +133,7 @@ export const tapewyrm: FoeGlass = {
       glass: [
         {
           points: ellipse(-6, 0, 43, 45, 22),
-          colors: [TEAL, "#2fd0bc"],
+          colors: [ORCHID, "#f48af0"],
           light: 1.15,
           outer: 6,
           cut: (x, y) =>
@@ -301,7 +301,7 @@ export const tapewyrm: FoeGlass = {
         /** It hums while it is taut. */
         const hum =
           attack === "reel" && mood === "windup"
-            ? Math.sin(moodSteps * 2.4 + i * 1.7) * 3
+            ? Math.sin(moodSteps * 2.4 + i * 0.6) * 2.5
             : 0
         return [`tape${i}`, { wide: part - 1, tall: part ? 0 : -1, y: hum }]
       }),
@@ -319,5 +319,5 @@ export const tapewyrm: FoeGlass = {
       body: { turn: step * 0.05 },
     }
   },
-  splinters: [TEAL, MINT, TAPE, ROSE, STEEL],
+  splinters: [ORCHID, MINT, TAPE, ROSE, STEEL],
 }

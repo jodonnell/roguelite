@@ -151,7 +151,7 @@ export const battledore: FoeGlass = {
       pose: {
         racket: { turn: -0.27, x: -6, y: 0 },
         head: { wide: 0.06, tall: 0.04 },
-        chick: { x: 8, y: -34, turn: -0.5 },
+        chick: { x: 14, y: -8, turn: -0.4 },
       },
       steps: 42,
       ease: creep,

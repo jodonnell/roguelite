@@ -3,8 +3,8 @@ import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
-const MOSS = "#5fb04a"
-const FERN = "#7cc85a"
+const MOSS = "#84d64e"
+const FERN = "#a8ee6a"
 const PLUM = "#a04ab0"
 const TAN = "#e8b060"
 const CREAM = "#fff0c4"
@@ -87,7 +87,7 @@ export const lonesole: FoeGlass = {
             -42, -132, -10, -136, 26, -132, 28, -98, 46, -80, 72, -66, 82, -44,
             80, -26, 20, -24, -60, -24, -62, -44, -48, -76,
           ],
-          colors: [MOSS, FERN, "#4c9440"],
+          colors: [MOSS, FERN, "#6cc244"],
           cut: (x, y) =>
             (y < -98 ? 0 : y < -60 ? 3 : 6) + Math.floor((x + 62) / 44),
         },
