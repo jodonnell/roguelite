@@ -16,12 +16,12 @@ const url = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: "e2e",
-  // Without a graphics card, drawing the game takes most of a core. At a third of
-  // its size, a small computer can do three at once, and has some of itself left.
-  fullyParallel: true,
-  workers: 3,
+  // Without a graphics card, drawing the game takes more than a core, even as small
+  // as this. With three at once, or two on a page of the usual size, tests run out of
+  // time at GitHub. There, two machines have half of the files each, by the alphabet.
+  workers: 2,
   forbidOnly: !!process.env.CI,
-  use: { baseURL: url, viewport: { width: 640, height: 360 } },
+  use: { baseURL: url, viewport: { width: 320, height: 180 } },
   webServer: {
     // The built game, as that is what players get. It fails if the port is taken.
     command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,

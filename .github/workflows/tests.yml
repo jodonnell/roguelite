@@ -33,6 +33,11 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - run: npm run check
   browser:
+    strategy:
+      # The other half may tell more about what is broken.
+      fail-fast: false
+      matrix:
+        half: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -50,4 +55,4 @@ jobs:
       # What Chromium needs of the system is on this machine already. "--with-deps" would
       # add only fonts for other scripts, and takes longer than Chromium itself.
       - run: npx playwright install --only-shell chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --shard=${{ matrix.half }}/2
