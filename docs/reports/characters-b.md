@@ -51,13 +51,14 @@ All of these are pushed as `furniture` events, and share one plain sound for now
 - **Draws furniture:** `draw/view.ts`, `room.ts`, `lights.ts`, `glass/castle.ts`, `glass/room.ts`, `painters.ts` and
   `characters/character.ts`. Paintings of a room are now in pixels of the whole room.
 - **`sim/loot.ts`:** coins stop at a door in the floor, as they fell out of it.
-- **Main's new things in large rooms:** `sparks/doors.ts`, `sparks/place.ts`, `sparks/numbers.ts`, `effects.ts`, `stands.ts`,
-  `hud.ts` and `hud/finds.ts` took each room for one screen.
+- **`draw/effects.ts`:** dust where furniture moves.
+- **`sim/hero.ts` and `thrown.ts`:** from `claude/characters-a`. Landing and calling back are functions of their own now, so that
+  furniture can use them. Nothing about them feels different, and main's tests of the hero and its weapons pass unchanged.
 - **Tests:** rooms are searched with their furniture in every pose. That a weapon is in reach is now tested there, for all rooms,
-  and `test/tester/stands.test.ts` is gone. The tester allows gold that furniture gives. `glass`, `fight` and `wholeRun` in `e2e/`
+  and `test/tester/stands.test.ts` is gone. The tester allows gold that furniture gives. `glass` and `fight` in `e2e/`
   no longer count on a first room of one screen, or on which foe is the first.
 
-`claude/space` and `claude/characters-a` are merged in, as these rooms need them. `claude/depth` isn't.
+`claude/characters-a` is merged in, as these rooms need its furniture, so its nine rooms come along. `claude/depth` isn't.
 
 ## For others
 
