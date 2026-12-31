@@ -1,60 +1,64 @@
+import { type Gem, gem } from "../glass/jewel"
 import type { Glass, Shape } from "../glass/paintPart"
-import { NIGHT } from "./faces"
+import { HOLLOW, lit, RAMPS } from "../glass/stones"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
+import { gemArm, gemLeg } from "./limbs"
 
-const BRONZE = "#e39a35"
-const DARK_BRONZE = "#b8702c"
-const GOLD = "#ffcf4a"
-const TEAL = "#23a59a"
-const LEATHER = "#7a3f2a"
-const STEEL = ["#e4f2ff", "#d3e6fa"]
-const HAND = "#a8683f"
-const GLOW = "#ffe27a"
+/** All of his lead is dark: only what is gold on him is gold. */
+const HELM: Gem = {
+  ramp: RAMPS.brass,
+  heart: [16, -66, 72, 0.32],
+  bevel: 5,
+  isPlain: true,
+}
+const LIP: Gem = { ramp: RAMPS.bronze, bevel: 4, isPlain: true }
+const GOLD: Gem = { ramp: RAMPS.gold, bevel: 3.5, isPlain: true }
+const TEAL: Gem = {
+  ramp: RAMPS.emerald,
+  heart: [6, -46, 44, 0.3],
+  isPlain: true,
+}
+const LEATHER: Gem = { ramp: RAMPS.smoke, bevel: 3, isPlain: true }
+const BOOT: Gem = { ...LEATHER, light: 0.62, bevel: 4 }
+const HAND: Gem = { ramp: RAMPS.flesh, style: "dome", light: 0.45 }
+const CAPE: Gem = { ramp: RAMPS.brass, light: 0.62, bevel: 4, isPlain: true }
+const STEEL: Gem = {
+  ramp: RAMPS.moon,
+  light: 0.62,
+  bevel: 5,
+  shine: 1.3,
+  isPlain: true,
+}
 
-const eye = (points: readonly number[]): Shape => ({
-  points,
-  colors: [GLOW],
-  isSharp: true,
-  light: 1.7,
-  outer: 2,
-})
+const eye = (points: readonly number[]): Shape =>
+  gem(points, lit(RAMPS.amber), { isSharp: true, outer: 2 })
 
-/** The big bronze bell that it wears, with a crack in it. */
+/** The big bronze bell that he wears, with a crack in it. */
 const helm: Glass = [
-  {
-    points: [
+  gem(
+    [
       -11, -104, -15, -126, 4, -138, 23, -126, 19, -104, 9, -104, 11, -121, 4,
       -126, -4, -121, -2, -104,
     ],
-    colors: [GOLD],
-  },
-  {
-    points: [-50, -14, -42, -60, -28, -96, 4, -108, 36, -96, 50, -60, 57, -14],
-    colors: [BRONZE],
-    light: 1.05,
-    cut: (x, y) => (y < -64 ? 0 : 3) + (x < -20 ? 0 : x < 30 ? 1 : 2),
-  },
-  {
-    points: [
+    GOLD,
+  ),
+  gem(
+    [-50, -14, -42, -60, -28, -96, 4, -108, 36, -96, 50, -60, 57, -14],
+    HELM,
+    { cut: (x, y) => (y < -64 ? 0 : 3) + (x < -20 ? 0 : x < 30 ? 1 : 2) },
+  ),
+  gem(
+    [
       -31, -88, -28, -87, -31, -78, -25, -72, -29, -63, -31, -64, -28, -72, -34,
       -78,
     ],
-    colors: [NIGHT],
-    isSharp: true,
-    light: 0.4,
-    outer: 2,
-  },
-  {
-    points: [-66, 4, -52, -17, 4, -10, 58, -17, 74, 4, 4, 12],
-    colors: [DARK_BRONZE],
+    HOLLOW,
+    { isSharp: true, outer: 2 },
+  ),
+  gem([-66, 4, -52, -17, 4, -10, 58, -17, 74, 4, 4, 12], LIP, {
     cut: (x) => Math.floor(x / 27),
-  },
-  {
-    points: [-6, -58, 56, -58, 58, -31, -8, -29],
-    colors: [NIGHT],
-    light: 0.5,
-  },
+  }),
+  gem([-6, -58, 56, -58, 58, -31, -8, -29], HOLLOW),
 ]
 
 export const bellguard: HeroGlass = {
@@ -78,63 +82,41 @@ export const bellguard: HeroGlass = {
     ],
   },
   body: [
-    {
-      points: [-34, -66, 34, -66, 42, -16, 34, 6, -32, 6, -40, -16],
-      colors: [TEAL],
+    gem([-34, -66, 34, -66, 42, -16, 34, 6, -32, 6, -40, -16], TEAL, {
       cut: (x) => (x < -8 ? 1 : 2),
-    },
-    {
-      points: [-41, -23, 41, -23, 40, -8, -40, -8],
-      colors: [LEATHER],
-      isSharp: true,
-    },
-    {
-      points: [-10, -27, 11, -27, 11, -4, -10, -4],
-      colors: [GOLD],
-      isSharp: true,
-      light: 1.1,
-    },
+    }),
+    gem([-41, -23, 41, -23, 40, -8, -40, -8], LEATHER, { isSharp: true }),
+    gem([-10, -27, 11, -27, 11, -4, -10, -4], GOLD, { isSharp: true }),
   ],
-  nearArm: armOf("#2bb5a6", HAND),
-  farArm: armOf("#1f8f8c", HAND),
-  nearLeg: legOf("#a55c3a"),
-  farLeg: legOf("#8a4a30"),
+  nearArm: gemArm(TEAL, HAND),
+  farArm: gemArm({ ...TEAL, light: 0.36 }, HAND),
+  nearLeg: gemLeg(BOOT),
+  farLeg: gemLeg({ ...BOOT, light: 0.42 }),
   cape: [
-    {
-      points: [
+    gem(
+      [
         0, -18, 26, -25, 54, -26, 92, -37, 82, -14, 108, -3, 84, 8, 95, 31, 57,
         24, 26, 23, 0, 16,
       ],
-      colors: ["#ffb52e", "#ffa51e"],
-      isSharp: true,
-      cut: (x, y) => Math.floor((x + y * 0.25) / 29),
-    },
+      CAPE,
+      { isSharp: true, cut: (x, y) => Math.floor((x + y * 0.25) / 29) },
+    ),
   ],
   weapon: [
-    { points: [-20, 0, -13, -9, -4, 0, -13, 9], colors: [GOLD], light: 1.1 },
-    {
-      points: [-8, -5, 16, -5, 16, 5, -8, 5],
-      colors: [LEATHER],
-      isSharp: true,
-    },
-    {
-      // A blade like a leaf, with a nick in it.
-      points: [
+    gem([-20, 0, -13, -9, -4, 0, -13, 9], GOLD),
+    gem([-8, -5, 16, -5, 16, 5, -8, 5], LEATHER, { isSharp: true }),
+    // A blade like a leaf, with a nick in it.
+    gem(
+      [
         22, -15, 60, -18, 92, -20, 98, -12, 106, -20, 126, -20, 150, -15, 170,
         4, 150, 17, 122, 21, 22, 19,
       ],
-      colors: STEEL,
-      isSharp: true,
-      light: 1.05,
-      cut: (_, y) => (y < 1 ? 1 : 2),
-    },
-    {
-      points: [12, -34, 26, -31, 26, 31, 12, 34],
-      colors: ["#ffc23a"],
-      isSharp: true,
-    },
+      STEEL,
+      { isSharp: true, cut: (_, y) => (y < 1 ? 1 : 2) },
+    ),
+    gem([12, -34, 26, -31, 26, 31, 12, 34], GOLD, { isSharp: true }),
   ],
   weaponLength: 170,
   bladeLight: ["#fff2b8", "#ffd45a", "#ffe48a"],
-  ownColors: [GOLD, TEAL, BRONZE, "#ffb52e"],
+  ownColors: ["#ffcf4a", "#23a59a", "#e39a35", "#ffb52e"],
 }

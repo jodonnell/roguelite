@@ -18,11 +18,15 @@ import {
 } from "./paintPart"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
+import { addLights, type Lights, texturesOf } from "./glints"
+import { isJewel, paintJewel } from "./jewel"
 import { createSketch } from "./sketch"
 
 type Textures = Readonly<{
   normal: Texture
   flash: Texture
+  /** What the room's light does on cut stones, and theirs in the room. */
+  lights?: Lights
   left: number
   top: number
 }>
@@ -31,6 +35,13 @@ type Textures = Readonly<{
 let renderer: Renderer | null = null
 
 function* makeTextures(glass: Glass): Pieces<Textures> {
+  if (isJewel(glass)) {
+    const jewel = yield* paintJewel(glass)
+    const made = texturesOf(jewel)
+    for (const source of made.sources) renderer?.texture.initSource(source)
+    yield
+    return { ...made, left: jewel.left, top: jewel.top }
+  }
   const { width, height, left, top, ...pixels } = yield* paintGlass(glass)
   // It is shown in the units of its shapes, and has more pixels than that.
   const orig = new Rectangle(
@@ -87,6 +98,7 @@ export type Part = Readonly<{
 const createGlassView = (
   glass: Glass,
   show: (textures: Textures) => Sprite | MeshRope | null,
+  isBent = false,
 ): Part => {
   const view = new Container()
   let isGlaring = false
@@ -100,6 +112,7 @@ const createGlassView = (
     }
     turnTo(isGlaring)
     view.addChildAt(picture, 0)
+    if (textures.lights && !isBent) addLights(view, picture, textures.lights)
   })
   return {
     view,
@@ -135,12 +148,17 @@ export const createRibbon = (
   points: PointData[],
 ): Part & Readonly<{ length: number }> => ({
   length: sizeOf(glass).width,
-  ...createGlassView(glass, ({ normal }) =>
-    renderer?.type === RendererType.CANVAS
-      ? null
-      : new MeshRope({
-          texture: normal,
-          points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
-        }),
+  ...createGlassView(
+    glass,
+    ({ normal }) =>
+      renderer?.type === RendererType.CANVAS
+        ? null
+        : new MeshRope({
+            texture: normal,
+            points: points as ConstructorParameters<
+              typeof MeshRope
+            >[0]["points"],
+          }),
+    true,
   ),
 })

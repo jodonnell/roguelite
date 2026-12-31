@@ -5,6 +5,8 @@
  * it painted goes on when there is time. It needs no page to run in.
  */
 
+import type { Gem } from "./jewel"
+
 /** Tells which pane a place in a shape belongs to: any number for each. */
 type Cut = (x: number, y: number) => number
 
@@ -21,6 +23,8 @@ export type Shape = Readonly<{
   outer?: number
   inner?: number
   cut?: Cut
+  /** It is a cut stone rather than a pane: `jewel.ts` paints it. */
+  gem?: Gem
 }>
 
 /** Later shapes lie on top of earlier ones. */
@@ -55,7 +59,7 @@ const GLARE = [1.5, 1.42, 1.22] as const
 const LEAD_TINT = [0.95, 0.86, 1.25] as const
 
 /** The same number every time for the same two, from 0 to 1. */
-const scatter = (a: number, b = 0): number => {
+export const scatter = (a: number, b = 0): number => {
   let h =
     Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^
     Math.imul(b + 0x7f4a7c15, 0xc2b2ae35)
@@ -104,7 +108,7 @@ function* paintClouds(
   return clouds
 }
 
-const cloudAt = (clouds: Float32Array, x: number, y: number) =>
+export const cloudAt = (clouds: Float32Array, x: number, y: number) =>
   clouds[(y & (NOISE_SIZE - 1)) * NOISE_SIZE + (x & (NOISE_SIZE - 1))]
 
 type Grain = Readonly<{
@@ -114,6 +118,14 @@ type Grain = Readonly<{
 }>
 /** The unevenness of all glass. It is painted once, with the first picture. */
 let grain: Grain | null = null
+export function* grainOf(): Pieces<Grain> {
+  grain ??= {
+    broad: yield* paintClouds(2, 6, 1),
+    streaks: yield* paintClouds(8, 4, 20),
+    fine: yield* paintClouds(64, 2, 40),
+  }
+  return grain
+}
 
 const channelsOf = (color: string) =>
   [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255)
@@ -151,7 +163,7 @@ type Outlines = Readonly<{
   top: number
 }>
 
-const outlinesOf = (glass: Glass): Outlines => {
+export const outlinesOf = (glass: Glass): Outlines => {
   const curves = glass.map(({ points, isSharp }) =>
     isSharp ? points : curveThrough(points),
   )
@@ -225,13 +237,13 @@ const crossingsAt = (curve: readonly number[], y: number): number[] => {
   return found.sort((a, b) => a - b)
 }
 
-type Cuts = Readonly<{
+export type Cuts = Readonly<{
   /** Which pane each pixel is in, where 0 is none. */
   places: Uint16Array
   panes: readonly (Pane | null)[]
 }>
 
-function* cutPanes(glass: Glass, outlines: Outlines): Pieces<Cuts> {
+export function* cutPanes(glass: Glass, outlines: Outlines): Pieces<Cuts> {
   const { curves, width, height, left, top } = outlines
   const places = new Uint16Array(width * height)
   const panes: (Pane | null)[] = [null]
@@ -437,15 +449,11 @@ function* shade(
 
 /** Paints one picture, row by row. */
 export function* paintGlass(glass: Glass): Pieces<Painting> {
-  grain ??= {
-    broad: yield* paintClouds(2, 6, 1),
-    streaks: yield* paintClouds(8, 4, 20),
-    fine: yield* paintClouds(64, 2, 40),
-  }
+  const clouds = yield* grainOf()
   const outlines = outlinesOf(glass)
   const { width, height, left, top } = outlines
   const cuts = yield* cutPanes(glass, outlines)
   const lead = yield* layLead(cuts, outlines)
-  const colors = yield* shade(cuts, lead, grain, width)
+  const colors = yield* shade(cuts, lead, clouds, width)
   return { ...colors, width, height, left, top }
 }
