@@ -3,7 +3,7 @@ import type { Pieces } from "./paintPart"
 type Preloader<Key, Result> = Readonly<{
   /**
    * It is made some time later. If it has an `onDone`, it is to be seen now, and
-   * goes before all that has none.
+   * goes before all that was wanted until then.
    */
   want: (key: Key, onDone?: (result: Result) => void) => void
   /**
@@ -35,8 +35,6 @@ export const createPreloader = <Key, Result>(
   const made = new Map<Key, Result>()
   let jobs: Job<Key, Result>[] = []
 
-  const isUrgent = ({ waiting }: Job<Key, Result>) => waiting.length > 0
-
   return {
     want(key, onDone) {
       const known = made.get(key)
@@ -47,14 +45,13 @@ export const createPreloader = <Key, Result>(
         waiting: [],
         isAway: false,
       }
-      if (!jobs.includes(job)) jobs.push(job)
-      if (!onDone) return
+      if (!onDone) {
+        if (!jobs.includes(job)) jobs.push(job)
+        return
+      }
       job.waiting.push(onDone)
-      // Those that are urgent keep their order, and so do the others.
-      jobs = [
-        ...jobs.filter(isUrgent),
-        ...jobs.filter((other) => !isUrgent(other)),
-      ]
+      // The page that wanted the others may have been left since.
+      jobs = [job, ...jobs.filter((other) => other !== job)]
     },
     work(ms, mostSent = Infinity) {
       const until = now() + ms
