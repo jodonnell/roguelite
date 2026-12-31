@@ -84,3 +84,4 @@ here, all screens of a room are kept at once. What could be better there:
 | Round | Main | Title | First room, hurried | Fight, middle and 1 in 100 | Most on the card | Mended |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 068f7d5 | 1.7 s | 4.1 to 5.6 s | 3.9 and 11.6 ms | 448 MB | all of the above |
+| 2 | aa0208e | 1.7 s | 4.2 s | 4.3 and 11.5 ms | not looked at | nothing: no slower |
