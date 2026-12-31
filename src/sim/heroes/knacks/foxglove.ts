@@ -18,6 +18,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
+import { type Bolt, stepBolts } from "./garden/bolts"
 import {
   boxOfFlower,
   type Flower,
@@ -31,9 +32,11 @@ import type { Knack } from "./knack"
 
 /*
  * The foxglove witch's garden. She throws seeds, which take root wherever they
- * land. A swing sends her fireflies out: from flower to flower, in the order she
- * planted them, and back to her, through all that is on their way. Flowers open
- * when they come from a sting, and when a foe falls. One that is open catches the
+ * land. The lights that she throws fly through them: see `garden/bolts.ts`. A swing
+ * with a weapon that she has found sends her fireflies out: from flower to flower,
+ * in the order she planted them, and back to her, through all that is on their way.
+ * A blink leaves them behind, and then they come after her. Flowers open when a
+ * large light or fireflies with a sting come to them, and when a foe falls. One that is open catches the
  * first foe or shot that comes by, and shuts. If the key is held, she changes places
  * with a flower, and leaves it where she stood.
  */
@@ -67,12 +70,19 @@ type Swarm = {
   /** Foes that they went on to for a second helping. They are at the last. */
   fed: number[]
   isFeeding: boolean
+  /** For how many more steps they hang where she has left them. */
+  waits: number
 }
 
 export type FoxgloveKnack = {
   of: "foxglove"
   flowers: Flower[]
   seeds: Seed[]
+  /** The lights that she has thrown, and the number that the next one gets. */
+  bolts: Bolt[]
+  nextBolt: number
+  /** Where she was at the start of this step, to leave fireflies there. */
+  stood: Place
   /** The number that the next flower gets. */
   nextId: number
   /** For how many steps the key has been held, or 0 if she aims at nothing. */
@@ -130,6 +140,9 @@ const SPROUT = 4
 export const LANTERN = { x: 60, y: 66 }
 const SWARM_SPEED = 21
 const SWARM_SIZE = 56
+/** So long they hang where she has blinked from, and so much room they take there. */
+const LINGER_STEPS = 45
+const LINGER_SIZE = 110
 /** How hard they sting on their way between two flowers, against elsewhere. */
 const BETWEEN_PART = 2
 /** What the pollen of one flower adds to their speed, so that a long way is no long wait. */
@@ -353,24 +366,41 @@ const throwSeed = (state: FoxgloveKnack, run: Run) => {
   tell(run, "throw", { x: hero.x + facing * HAND.x, y })
 }
 
+const createSwarm = ({ x, y }: Place, of: Partial<Swarm>): Swarm => ({
+  x,
+  y,
+  wasX: x,
+  wasY: y,
+  stops: [],
+  pollen: 0,
+  stung: [],
+  hasStung: false,
+  fed: [],
+  isFeeding: false,
+  waits: 0,
+  ...of,
+})
+
 const sendSwarm = (state: FoxgloveKnack, run: Run) => {
   const { hero } = run
-  const x = hero.x + hero.facing * LANTERN.x
-  const y = hero.y - LANTERN.y
-  const stops = state.flowers.map(({ id }) => id)
-  state.swarm = {
-    x,
-    y,
-    wasX: x,
-    wasY: y,
-    stops,
-    pollen: 0,
-    stung: [],
-    hasStung: false,
-    fed: [],
-    isFeeding: false,
+  const from = {
+    x: hero.x + hero.facing * LANTERN.x,
+    y: hero.y - LANTERN.y,
   }
-  tell(run, "send", { x, y })
+  const stops = state.flowers.map(({ id }) => id)
+  state.swarm = createSwarm(from, { stops })
+  tell(run, "send", from)
+}
+
+/** She is gone, and what comes after her finds only her fireflies. */
+const leaveSwarm = (state: FoxgloveKnack, run: Run) => {
+  const { hero, stats } = run
+  if (hero.move !== "dash" || hero.moveSteps !== 1) return
+  if (stats.ownDash !== "foxglove") return
+  const from = { ...state.stood, y: state.stood.y - hero.height / 2 }
+  tell(run, "left", from)
+  tell(run, "blink", heartOf(hero))
+  state.swarm ??= createSwarm(from, { waits: LINGER_STEPS })
 }
 
 /** Stings what they meet, each thing once on each part of the way. */
@@ -379,7 +409,7 @@ const sting = (run: Run, swarm: Swarm) => {
   // From one flower to another they are at their best.
   const isBetween = pollen > 0 && stops.length > 0
   const damage = run.stats.fireflyDamage * (isBetween ? BETWEEN_PART : 1)
-  const half = SWARM_SIZE / 2
+  const half = (swarm.waits > 0 ? LINGER_SIZE : SWARM_SIZE) / 2
   const box: Box = {
     left: x - half,
     right: x + half,
@@ -444,8 +474,18 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   const { swarm, flowers } = state
   if (!swarm) {
     state.swarmRest = Math.max(0, state.swarmRest - 1)
-    const isReady = state.swarmRest === 0 && flowers.length > 0
+    // Her own staff throws lights instead.
+    const isBorrowed = run.stats.ownAttack === null
+    const isReady = isBorrowed && state.swarmRest === 0 && flowers.length > 0
     if (isReady && isCutting(run)) sendSwarm(state, run)
+    return
+  }
+  if (swarm.waits > 0) {
+    swarm.waits -= 1
+    swarm.wasX = swarm.x
+    swarm.wasY = swarm.y
+    sting(run, swarm)
+    if (swarm.waits === 0) swarm.stung = []
     return
   }
   swarm.stops = swarm.stops.filter((stop) =>
@@ -523,18 +563,7 @@ const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
   hero.safeSteps = Math.max(hero.safeSteps, SWAP_SAFE_STEPS)
   state.swapRest = SWAP_REST
   // They were with her, and come after her.
-  if (!state.swarm) {
-    const { x, y } = heart
-    const way = {
-      stops: [],
-      pollen: 0,
-      stung: [],
-      hasStung: false,
-      fed: [],
-      isFeeding: false,
-    }
-    state.swarm = { x, y, wasX: x, wasY: y, ...way }
-  }
+  state.swarm ??= createSwarm(heart, {})
   tell(run, "swap", heartOf(run.hero), 0.2)
 }
 
@@ -551,6 +580,18 @@ const meetFlowers = (state: FoxgloveKnack, run: Run) => {
     if (!state.swarm) sendSwarm(state, run)
     tell(run, "spring", mouthOf(flower))
   }
+}
+
+const flyLights = (state: FoxgloveKnack, run: Run) => {
+  state.bolts = stepBolts(
+    run,
+    state.bolts,
+    state.flowers,
+    (what, at, flower) => {
+      tell(run, what, at)
+      if (what === "grow" && flower) open(run, flower)
+    },
+  )
 }
 
 const isBusy = ({ hero }: Run) => hero.move === "hurt" || hero.move === "plunge"
@@ -590,6 +631,9 @@ export const foxglove: Knack<FoxgloveKnack> = {
     of: "foxglove",
     flowers: [],
     seeds: [],
+    bolts: [],
+    nextBolt: 1,
+    stood: { x: 0, y: 0 },
     nextId: 1,
     aimSteps: 0,
     aim: null,
@@ -603,13 +647,18 @@ export const foxglove: Knack<FoxgloveKnack> = {
   step(state, run) {
     state.rest = Math.max(0, state.rest - 1)
     state.swapRest = Math.max(0, state.swapRest - 1)
+    if (run.hero.move !== "dash" || run.hero.moveSteps === 1) {
+      state.stood = { x: run.hero.x, y: run.hero.y }
+    }
     readKey(state, run)
   },
 
   after(state, run) {
     stepFlowers(state, run)
     stepSeeds(state, run)
+    leaveSwarm(state, run)
     meetFlowers(state, run)
+    flyLights(state, run)
     stepSwarm(state, run)
     stepCatching(state, run)
   },
@@ -624,6 +673,7 @@ export const foxglove: Knack<FoxgloveKnack> = {
   enteredRoom(state) {
     state.flowers = []
     state.seeds = []
+    state.bolts = []
     state.swarm = null
     state.swarmRest = 0
     state.aimSteps = 0

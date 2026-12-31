@@ -1,0 +1,83 @@
+import { type Direction, overlaps } from "@/src/sim/body"
+import { effortOfBlow } from "@/src/sim/conjure"
+import { isStoneAt } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
+import { powerOf, swingBox } from "@/src/sim/strike"
+import { type Bolt, createBolt } from "./bolts"
+import { heartOf, type Place } from "./flower"
+
+/** How hard a light hits, as a part of what a push does. */
+const POWER = { small: 3.2, most: 6, full: 13 }
+/** How far from her a light begins. */
+export const LIGHT_AHEAD = 52
+/** How much a light throws her back or up. */
+const FULL_KICK = 7
+const KICK_UP = 6
+/** While she throws she hardly falls. */
+const HANGS = 1
+
+type Light = Readonly<{
+  way: Place
+  isFull: boolean
+  /** How much of a large one has gathered, from 0 to 1. */
+  part: number
+}>
+
+const boltsOf = ({ hero }: Run): { bolts: Bolt[]; nextBolt: number } | null =>
+  hero.knack?.of === "foxglove" ? hero.knack : null
+
+/** Whoever is close enough to be pushed is too close for a light. */
+const isCrowded = (run: Run): boolean => {
+  const box = swingBox(run.hero, run.stats)
+  return (
+    !!box &&
+    run.rooms[run.at].foes.some(
+      (foe) =>
+        foe.safeSteps === 0 && boxesOf(foe).some((one) => overlaps(box, one)),
+    )
+  )
+}
+
+/** Lets a light out of the lantern, unless somebody stands right before it. */
+export const castLight = (run: Run, { way, isFull, part }: Light) => {
+  const { hero, stats, events } = run
+  const state = boltsOf(run)
+  if (!state) return
+  const heart = heartOf(hero)
+  const lantern = {
+    x: heart.x + way.x * LIGHT_AHEAD,
+    y: heart.y + way.y * LIGHT_AHEAD,
+  }
+  const tell = (what: string, force = 0) =>
+    events.push({ type: "knack", hero: "foxglove", what, force, ...lantern })
+  if (isCrowded(run)) {
+    tell("push", isFull ? 0.2 : 0)
+    return
+  }
+  const { small, most, full } = POWER
+  const power = isFull ? full : small + (most - small) * part
+  const { grid } = run.rooms[run.at]
+  const from = isStoneAt(grid, lantern.x, lantern.y) ? heart : lantern
+  state.bolts.push(
+    createBolt({
+      id: state.nextBolt,
+      ...from,
+      way,
+      reach: stats.reach,
+      damage: powerOf(run) * power,
+      isFull,
+      effort: effortOfBlow(run),
+      helpings: stats.helpings,
+    }),
+  )
+  state.nextBolt += 1
+  tell(isFull ? "full light" : "light", isFull ? 0.12 : 0)
+  if (!hero.isGrounded) {
+    hero.vy = Math.min(hero.vy, way.y > 0 ? -KICK_UP : HANGS)
+  }
+  if (!isFull) return
+  const back: Direction = way.x < 0 ? 1 : -1
+  if (way.x !== 0) hero.vx = back * FULL_KICK
+  if (way.y > 0) hero.vy = -KICK_UP * 2
+}

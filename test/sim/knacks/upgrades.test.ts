@@ -91,6 +91,8 @@ describe("second helpings", () => {
   /** Which foes the fireflies sting, with a flower that none of them is near. */
   const stung = (level: number, floor = "#.@......c..c..c....#") => {
     const run = wearing("secondHelpings", "foxglove", level, floor)
+    // At a swing with her own staff they stay in.
+    run.stats.ownAttack = null
     const knack = run.hero.knack as FoxgloveKnack
     play(run, { spell: true }, 1)
     playUntil(run, () => knack.flowers.length > 0)

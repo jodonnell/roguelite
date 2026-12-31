@@ -476,6 +476,8 @@ const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
   swing(now) {
     const { hero, grid, events } = now
     attackOf(now.stats)?.during?.(now)
+    // It may have made something else of it.
+    if (hero.move !== "swing") return
     const stats = blowStats(hero, now.stats)
     holdBack(hero, stats, events)
     const phase = swingPhase(hero, stats)

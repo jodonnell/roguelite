@@ -44,21 +44,21 @@ exports[`what has been approved stays as it is > for the bellguard 1`] = `
 exports[`what has been approved stays as it is > for the foxglove 1`] = `
 {
   "dashes": [
-    279,
+    280,
     0,
   ],
   "jumps": [
-    256,
-    212,
+    244,
+    237,
   ],
   "runs": [
-    263,
+    251,
     0,
   ],
   "strikes": {
-    "damage": 7,
+    "damage": 2,
     "freeze": 5,
-    "landed": 6,
+    "landed": 4,
   },
 }
 `;

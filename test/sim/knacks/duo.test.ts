@@ -221,8 +221,9 @@ it.each(names)(
   (hero) => {
     const run = facing(hero, 3)
     run.hero.dashes = 1
-    // They can only be hit while they are out of breath, so it takes a while.
-    mash(run, 60 * 300, 7)
+    // They can only be hit while they are out of breath, so it takes a while,
+    // and longest for whoever only pushes those who are near.
+    mash(run, 60 * 400, 7)
     expect(run.ending).toBe("won")
   },
 )

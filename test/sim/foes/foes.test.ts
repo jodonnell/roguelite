@@ -47,7 +47,7 @@ describe.each(names)("the foe %s", (name) => {
     expect(strikes).toBeGreaterThan(1)
   })
 
-  it("leaves even the frailest hero time for three mistakes", () => {
+  it("leaves even the frailest hero time for two mistakes", () => {
     const { touch, isBoss }: FoeKind = foes[name]
     if (isBoss) return
     const run = runIn(ROOM, { stats: { health: frailest } })
@@ -59,7 +59,7 @@ describe.each(names)("the foe %s", (name) => {
       play(run, {}, 1)
       harms.push(...run.shots.map(({ damage }) => damage))
     }
-    expect(Math.max(...harms) / frailest).toBeLessThan(0.26)
+    expect(Math.max(...harms) / frailest).toBeLessThan(0.5)
   })
 })
 

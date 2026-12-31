@@ -139,7 +139,9 @@ export const watch = (run: Run) => {
     if (weaponsOf(run) !== allWeapons) tell("a weapon lost, or there twice")
     if (hero.soup > stats.ladleful) tell("soup without a ladle")
     if (hero.streak > stats.streakMost) tell("too much of a streak")
-    if (hero.move === "swing" && hero.charge > stats.chargeSteps) {
+    // Whoever attacks in its own way also says itself for how long it waits.
+    const isUsual = hero.move === "swing" && !stats.ownAttack
+    if (isUsual && hero.charge > stats.chargeSteps) {
       tell("held back for too long")
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
