@@ -18,6 +18,7 @@ export const brass: Trinket = {
   meets(run, _, one, what) {
     if (what === "nothing" || one.bounces >= MOST_BOUNCES) return false
     one.bounces += 1
+    one.broken = []
     const { x, y, height } = run.hero
     if (what === "wall") {
       // Back the way it came, wherever the wall is.

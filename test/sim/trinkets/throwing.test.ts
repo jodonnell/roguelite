@@ -113,4 +113,13 @@ describe("the brass", () => {
     }
     expect(throws).toBeGreaterThan(2)
   })
+
+  it("breaks what stands in its way, once each time that it comes by", () => {
+    const run = magpieWith("#...@.....o........#", "stamp")
+    const { props } = run.rooms[run.at]
+    expect(props).toHaveLength(1)
+    pressKnack(run)
+    const events = playUntil(run, () => thrownOf(run).length === 0)
+    expect(events.filter(({ type }) => type === "propHit")).toHaveLength(1)
+  })
 })
