@@ -5,6 +5,7 @@
 ![A great book that writes along](../shots/secrets-low/book.jpg)
 
 A clip that gives one answer away: [secrets-low.mp4](../shots/secrets-low/secrets-low.mp4).
+
 **What there is.** Three secrets for Below Stairs and three for The Quiet Floor. Two of the three are in each of these parts, from
 the second castle on, besides all that was there. One goes over two rooms and one over three. Each asks for something else, and
 none asks for blows at a wall. None gives only coins, but for the page where no spells are out yet: there it is gold and a cake.
@@ -31,8 +32,7 @@ gifts are strong for so low a place. The films have no foes, so I saw none found
 ## Solutions
 
 - **Leak:** knock the dry pail along the floor until it stands under the drip, and wait. A frog gives one more jump in the air.
-- **Supper:** it goes off on its rope as you come near. Strike the rope while it is away, then go to the hatch next door. It heals
-  all, and each foe that falls feeds you.
+- **Supper:** it flees on its rope. Strike the rope while it is away, then go to the hatch next door. Each foe that falls feeds you.
 - **Soot:** stand so that your own shadow fills the clean shape, and keep still. Something to wear, or 2 wards.
 - **Page:** follow it, by the letters it drops, through three rooms to the torn book. A spell.
 - **Cat:** a blow sends the book before you to the end of the row. Put the cat together: a bundle of finds, or 2 moths.
