@@ -7,6 +7,8 @@ const CHICK = SHOT_COLORS.chick
 
 const ECHO = SHOT_COLORS.hoot
 const HAIR = SHOT_COLORS.seed.slice(0, 2)
+const MOON = ["#ffe27a", "#fff7d2"]
+const IRON = ["#7f96e8", "#e8ecff", "#ffc94a"]
 const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
 const TAPE = ["#ffe04a", "#fff3b8"]
@@ -63,6 +65,53 @@ const antics: Readonly<
       burst(at, { count: 8, colors: ECHO, speed: 9, size: 18, life: 28 })
       say("WHAT?!", { x: at.x, y: at.y - 74 }, { color: ECHO[0], size: 0.9 })
       shakeBy(7)
+    },
+  },
+  hundredwight: {
+    thrown(at, { dust, burst, shakeBy }) {
+      dust(at, { count: 10, speed: 9, size: 30, vy: -3 })
+      burst(at, { count: 6, colors: GOLD, vy: -9, speed: 6, size: 18 })
+      shakeBy(9)
+    },
+    hops(at, { dust }) {
+      dust(at, { count: 5, speed: 5, size: 22, vy: -1 })
+    },
+    jumps(at, { dust, shakeBy }) {
+      dust(at, { count: 9, speed: 8, size: 30, vy: -2 })
+      shakeBy(6)
+    },
+    flings(at, { ring, burst }) {
+      ring(at, 90, [WHITE, ...GOLD], 12)
+      burst(at, { count: 7, colors: GOLD, vy: -10, speed: 5, size: 18 })
+    },
+    met(at, { ring, burst, glow, crack, say, shakeBy }) {
+      ring(at, 190, MOON, 18)
+      glow(at, 260, MOON[0], 16)
+      crack(at, { way: 0, reach: 130, colors: MOON, count: 9 })
+      burst(at, { count: 16, colors: MOON, speed: 13, size: 24, life: 40 })
+      say("oof!", { x: at.x, y: at.y - 286 }, { color: MOON[0], size: 1.1 })
+      shakeBy(16)
+    },
+    lands(at, { dust, shakeBy }) {
+      dust(at, { count: 14, speed: 12, size: 34, vy: -1 })
+      shakeBy(15)
+    },
+    stands(at, { dust, shakeBy }) {
+      dust(at, { count: 9, speed: 9, size: 28, vy: -1 })
+      shakeBy(9)
+    },
+    over(at, { burst, dust, shakeBy }) {
+      dust(at, { count: 16, speed: 13, size: 36, vy: -2 })
+      burst(at, { count: 12, colors: IRON, vy: -8, speed: 9, size: 24 })
+      shakeBy(20)
+    },
+    catches(at, { crack, glow }) {
+      glow(at, 80, MOON[0], 10)
+      crack(at, { way: 0, reach: 50, colors: GOLD, count: 5 })
+    },
+    slips(at, { burst, say }) {
+      burst(at, { count: 5, colors: GOLD, speed: 6, size: 16 })
+      say("oh", { x: at.x, y: at.y - 220 }, { color: "#e8ecff", size: 0.8 })
     },
   },
   leaflet: {
