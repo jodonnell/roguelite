@@ -29,6 +29,8 @@ import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
+import { createFriendView } from "./friend"
+import { createIris } from "./iris"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
@@ -95,6 +97,7 @@ export const createView = (
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
+  const friend = createFriendView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const worn = createWornView()
@@ -109,6 +112,7 @@ export const createView = (
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands, hasFamily)
+  const iris = createIris()
   const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
@@ -152,6 +156,7 @@ export const createView = (
     createAimsView(),
     foes,
     createConjuredView(),
+    friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     candles.over,
     shots,
@@ -205,7 +210,9 @@ export const createView = (
   const scene = new Container({
     children: [room.castle, room.back, world, room.fall, room.front],
   })
-  const run = new Container({ children: [scene, room.note, veil, edge] })
+  const run = new Container({
+    children: [scene, room.note, iris.view, veil, edge],
+  })
   root.addChild(run, screens.view)
 
   /** Since when a run waits for its first room, in milliseconds. */
@@ -257,6 +264,7 @@ export const createView = (
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
+      iris.step(now)
       plate.step(now)
       hud.step(now, seen)
       story.step(now, seen)
@@ -308,6 +316,7 @@ export const createView = (
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
         for (const { draw } of layers) draw?.(screen.run, alpha)
+        iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)
         plate.draw()
         edge.alpha = edgeLight(screen.run, alpha)
