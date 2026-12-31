@@ -9,7 +9,7 @@ import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
 import { championSounds } from "./champions"
 import { playFolk } from "./folk"
-import { playSecret } from "./secrets"
+import { playOddment, playSecret } from "./secrets"
 import { SHOTS } from "./shots"
 import { playSweep } from "./sweep"
 import { pageSounds, turnPage } from "./pages/turns"
@@ -154,13 +154,7 @@ const SOUNDS: {
     boing(synth, { from: 110, to: 82, after: 0.08, loud: 0.2, rate: 9 })
   },
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
-  oddment(synth, { what }) {
-    // Two notes, until each has a voice of its own.
-    if (what === "line") return
-    for (const [i, from] of [784, 988].entries()) {
-      tone(synth, { from, after: i * 0.08, length: 0.3, loud: 0.12 })
-    }
-  },
+  oddment: (synth, { what }) => playOddment(synth, what),
   sweep: (synth, { what }) => playSweep(synth, what),
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
   dash(synth, { hero }) {
