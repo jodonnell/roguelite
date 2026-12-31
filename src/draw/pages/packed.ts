@@ -8,6 +8,11 @@ export type Parcel = Readonly<{
 }>
 
 let turn: ((parcel: Parcel) => Promise<Parcel>) | null = null
+/**
+ * A page is packed once it was away for so long. Some are soon turned back to, and as the
+ * game starts, the threads have the first room to paint.
+ */
+const PACKED_AFTER_MS = 10_000
 /** Browsers that are too old for it keep the pixels as they are. */
 const canPack = typeof CompressionStream === "function"
 
@@ -19,6 +24,7 @@ const canPack = typeof CompressionStream === "function"
 export const createPacked = (sources: readonly TextureSource[]) => {
   let packed: Promise<Parcel[]> | null = null
   let isAway = false
+  let timer = 0
   // Pixi keeps what they were made with, and the pixels with it.
   for (const source of sources) Object.assign(source, { options: null })
 
@@ -31,19 +37,23 @@ export const createPacked = (sources: readonly TextureSource[]) => {
     return Promise.all(parcels.map(other))
   }
 
+  const pack = async () => {
+    packed ??= turnAll(
+      sources.map(({ resource }) => ({ bytes: resource, isPacked: false })),
+    )
+    await packed
+    if (isAway) for (const source of sources) source.resource = null
+  }
+
   return {
-    async rest() {
+    rest() {
       isAway = true
-      if (!canPack) return
-      packed ??= turnAll(
-        sources.map(({ resource }) => ({ bytes: resource, isPacked: false })),
-      )
-      await packed
-      if (isAway) for (const source of sources) source.resource = null
+      if (canPack) timer = window.setTimeout(() => void pack(), PACKED_AFTER_MS)
     },
     /** Tells whether they are there, and still wanted. */
     async wake(): Promise<boolean> {
       isAway = false
+      window.clearTimeout(timer)
       if (packed && !sources.every(({ resource }) => resource)) {
         const parcels = await turnAll(await packed)
         if (isAway) return false

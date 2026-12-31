@@ -98,7 +98,7 @@ export const createSurface = (name: PlateName): Surface => {
       packed = createPacked(maps)
       // It is there as soon as it may be seen.
       isAway = true
-      void packed.rest()
+      packed.rest()
       filter.showRoom(sources)
       filter.setSun(painted.sun.x, painted.sun.y)
     },
@@ -108,7 +108,7 @@ export const createSurface = (name: PlateName): Surface => {
       if (isResting) {
         glass.visible = false
         for (const map of maps) map.unload()
-        void packed.rest()
+        packed.rest()
         return
       }
       void packed.wake().then((isThere) => {
