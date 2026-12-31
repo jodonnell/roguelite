@@ -21,7 +21,7 @@ The hatching as a clip: `docs/shots/tree/hatching.mp4`. The families in the pict
 - **Heroes are bought.** Four are at home from the start: bellguard, foxglove, magpie, miller. The other five are dark
   shapes in the grass with a price. Who is at home from the start is one line: `FIRST_HEROES` in
   `src/sim/upgrades/eggs.ts`. The almanac no longer decides who comes when.
-- **She still grows.** Eight feathers for a new family. Whoever completes one sees a dark shape behind it, and is told
+- **She still grows.** Seven feathers for a new family. Whoever completes one sees a dark shape behind it, and is told
   what opens it.
 - **A penny brings luck:** lucky blows hit twice as hard, and say so in gold.
 
