@@ -14,6 +14,8 @@ export type Heft = Readonly<{
   /** The pan that he is in, or that he comes down in: the left one, or the right. */
   side: Direction
   isUp: boolean
+  /** As soon as his pan is down on the floor, that shakes. */
+  shakes: boolean
   /** How he flies, whatever hits him meanwhile. */
   vx: number
   vy: number
@@ -71,6 +73,7 @@ export const heftOf = (foe: Foe): Heft =>
   foe.heft ?? {
     side: 1,
     isUp: false,
+    shakes: false,
     vx: 0,
     vy: 0,
     from: foe.y,

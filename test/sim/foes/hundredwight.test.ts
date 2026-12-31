@@ -3,6 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { hundredwight, WAKE_STEPS } from "@/src/sim/foes/hundredwight"
 import { ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
 import {
+  flip,
   heftOf,
   himIn,
   ouncesIn,
@@ -175,6 +176,8 @@ describe("the Hundredwight", () => {
     const side = freeSide(run)
     begin(run, "heave")
     playUntil(run, () => run.shots.length > 0)
+    const scales = scalesOf(run)
+    expect(panY(scales, flip(side))).toBeGreaterThan(scales.homeY - CELL / 4)
     expect(run.shots.map(({ vx }) => Math.sign(vx)).sort()).toEqual([-1, 1])
     wait(run)
     const { hero } = run

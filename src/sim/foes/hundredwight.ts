@@ -10,7 +10,7 @@ import {
   isWhirling,
   partsOf,
 } from "./hundredwightAttacks"
-import { antic, fly, footOf, sit } from "./hundredwightFlights"
+import { antic, fly, footOf, sit, shake } from "./hundredwightFlights"
 import {
   flip,
   heftOf,
@@ -43,10 +43,10 @@ const SKIPS_AFTER = 110
 const SKIPS_FROM = 24
 const CRACK_STEPS = 56
 /** How long he lies on his back. */
-export const OVER_STEPS = 66
+export const OVER_STEPS = 54
 /** What a plunge from high up does to him then: so much more for each pixel. */
 const DEEP = 0.0032
-const DEEPEST = 1.6
+const DEEPEST = 1.1
 /** Half of the time, whoever stands near him gets the ring. */
 const KEEPS_AWAY = 65
 
@@ -54,18 +54,18 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    idleSteps: 18,
+    idleSteps: 10,
     fresh: ["heave", "ounces", "whirl"],
     attacks: ["heave", "ounces", "heave"],
-    yields: 0.15,
+    yields: 0.1,
   },
   {
     from: 0.67,
-    pace: 0.9,
-    idleSteps: 14,
+    pace: 0.78,
+    idleSteps: 7,
     fresh: ["leap", "ounces", "leap", "heave"],
     attacks: ["leap", "ounces", "heave", "leap"],
-    yields: 0.15,
+    yields: 0.1,
   },
   {
     from: 0.34,
@@ -73,7 +73,7 @@ const PHASES: readonly Phase[] = [
     idleSteps: 5,
     fresh: ["leap", "leap", "hang", "leap"],
     attacks: ["leap", "leap", "leap", "hang", "ounces"],
-    yields: 0.35,
+    yields: 0.25,
   },
 ]
 
@@ -195,7 +195,7 @@ export const hundredwight: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 100,
-  touch: 30,
+  touch: 34,
   gold: 240,
   isBoss: true,
   flies: true,
@@ -212,6 +212,7 @@ export const hundredwight: FoeKind = {
     const { isUp: wasUp, vx, vy } = heftOf(foe)
     if (wasUp) Object.assign(foe, { vx, vy })
     act(foe, run)
+    shake(foe, run)
     if (heftOf(foe).isUp) setHeft(foe, { vx: foe.vx, vy: foe.vy })
   },
 }

@@ -49,7 +49,7 @@ const FLINGS_HIGHEST = 770
 
 const WAVE_SIZE = 56
 const WAVE_SPEED = 10.5
-const WAVE_DAMAGE = 24
+const WAVE_DAMAGE = 32
 
 export const antic = (foe: Foe, run: Run, what: string, y = foe.y) =>
   run.events.push({ type: "antic", foe: foe.kind, what, x: foe.x, y })
@@ -120,8 +120,14 @@ const fling = (run: Run, side: Direction, fallen: number) => {
   run.events.push({ type: "antic", foe: "hundredwight", what: "flings", x, y })
 }
 
-const sendWaves = (foe: Foe, run: Run) => {
-  const y = scalesIn(run)?.homeY ?? foe.y
+/** His pan has come down on the floor, and a wave goes each way from there. */
+export const shake = (foe: Foe, run: Run) => {
+  const { shakes, isUp, side } = heftOf(foe)
+  const scales = scalesIn(run)
+  if (!shakes || isUp) return
+  if (scales && panY(scales, side) < scales.homeY - 4) return
+  setHeft(foe, { shakes: false })
+  const y = scales?.homeY ?? foe.y
   for (const way of [1, -1]) {
     launch(run, {
       look: "wave",
@@ -167,7 +173,7 @@ const land = (foe: Foe, run: Run, foot: number) => {
   }
   if (!isThrown) {
     antic(foe, run, "lands")
-    sendWaves(foe, run)
+    setHeft(foe, { shakes: true })
     return
   }
   if (height < OVER_FROM) {
@@ -177,7 +183,7 @@ const land = (foe: Foe, run: Run, foot: number) => {
     return
   }
   // With the little ones on him he shakes the floor however he comes down.
-  if (foe.cracks > 0) sendWaves(foe, run)
+  if (foe.cracks > 0) setHeft(foe, { shakes: true })
   foe.attack = "over"
   setMood(foe, "rest")
   antic(foe, run, "over")
