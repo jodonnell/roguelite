@@ -118,7 +118,7 @@ describe("a piece that lies in a room", () => {
     pressUp(run)
     expect(run.gear.worn.head?.piece).toBe("knockerCap")
     expect(run.stats).toEqual(
-      statsOf(run.heir, {}, "weathercock", run.gear.worn),
+      statsOf(run.heir, {}, { weapon: "weathercock", worn: run.gear.worn }),
     )
   })
 

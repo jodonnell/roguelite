@@ -14,7 +14,7 @@ export const wield = (
   { hero = "bellguard", levels = {} }: Options = {},
 ): Run => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = runIn(picture, { heir, stats: statsOf(heir, levels, weapon) })
+  const run = runIn(picture, { heir, stats: statsOf(heir, levels, { weapon }) })
   run.weapon = weapon
   run.hero.safeSteps = 10_000
   for (const foe of run.rooms[run.at].foes) {

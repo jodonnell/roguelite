@@ -7,7 +7,7 @@ import { type WeaponName, weapons } from "@/src/sim/weapons"
 const names = Object.keys(weapons) as WeaponName[]
 const everyone = Object.keys(heroes) as HeroName[]
 const held = (hero: HeroName, weapon: WeaponName | null, levels: Levels = {}) =>
-  statsOf({ name: "Wren", hero, quirk: "storyteller" }, levels, weapon)
+  statsOf({ name: "Wren", hero, quirk: "storyteller" }, levels, { weapon })
 const stepsOf = ({ windup, recovery }: ReturnType<typeof held>) =>
   windup + recovery
 

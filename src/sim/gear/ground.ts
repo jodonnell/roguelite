@@ -1,5 +1,5 @@
 import { floorUnder } from "@/src/sim/finds/harm"
-import { statsOf } from "@/src/sim/heirs"
+import { freshStats } from "@/src/sim/heirs"
 import { CELL } from "@/src/sim/grid"
 import { roomsIn } from "@/src/sim/parts"
 import { draw } from "@/src/sim/random"
@@ -178,11 +178,11 @@ export const pieceNear = (run: Run): Lying | undefined => {
  * they took with them it loses again, so that nobody is healed by dressing.
  */
 export const putOn = (run: Run, worn: Worn) => {
-  const { hero, heir, levels, weapon, gear, deeds } = run
+  const { hero, gear } = run
   const { health } = hero
   const { health: before } = run.stats
   gear.worn = worn
-  run.stats = statsOf(heir, levels, weapon, worn, deeds.boons)
+  run.stats = freshStats(run)
   const most = run.stats.health
   hero.health = Math.max(1, Math.min(most, health + most - before))
 }

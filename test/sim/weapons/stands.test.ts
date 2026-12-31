@@ -30,7 +30,7 @@ describe("a weapon that stands in a room", () => {
     const run = beside()
     const events = play(run, { up: true }, 2)
     expect(run.weapon).toBe("weathercock")
-    expect(run.stats).toEqual(statsOf(run.heir, {}, "weathercock"))
+    expect(run.stats).toEqual(statsOf(run.heir, {}, { weapon: "weathercock" }))
     expect(standsOf(run).map(({ weapon }) => weapon)).toContain(null)
     expect(events.filter(({ type }) => type === "take")).toHaveLength(1)
   })
@@ -50,7 +50,7 @@ describe("a weapon that stands in a room", () => {
     run.levels = { whetstone: 2 }
     play(run, { up: true }, 1)
     expect(run.stats).toEqual(
-      statsOf(run.heir, { whetstone: 2 }, "weathercock"),
+      statsOf(run.heir, { whetstone: 2 }, { weapon: "weathercock" }),
     )
   })
 
@@ -59,10 +59,10 @@ describe("a weapon that stands in a room", () => {
     const { boons } = Object.assign(run.deeds, { boons: deedNames })
     play(run, { up: true }, 1)
     const { heir, weapon } = run
-    expect(run.stats).toEqual(statsOf(heir, {}, weapon, {}, boons))
-    expect(run.stats).not.toEqual(statsOf(heir, {}, weapon))
+    expect(run.stats).toEqual(statsOf(heir, {}, { weapon, deeds: boons }))
+    expect(run.stats).not.toEqual(statsOf(heir, {}, { weapon }))
     putOn(run, {})
-    expect(run.stats).toEqual(statsOf(heir, {}, weapon, {}, boons))
+    expect(run.stats).toEqual(statsOf(heir, {}, { weapon, deeds: boons }))
   })
 
   it("leaves nothing of the old one in the hand", () => {
@@ -75,7 +75,7 @@ describe("a weapon that stands in a room", () => {
   it("isn't taken while the old one is still in the air", () => {
     const run = beside()
     run.weapon = "pretzel"
-    run.stats = statsOf(run.heir, {}, "pretzel")
+    run.stats = statsOf(run.heir, {}, { weapon: "pretzel" })
     play(run, { attack: true }, 1)
     playUntil(run, ({ hero }) => hero.move === "free")
     play(run, { up: true }, 1)

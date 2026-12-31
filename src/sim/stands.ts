@@ -5,7 +5,7 @@ import { isWon } from "./room"
 import { almanacFor } from "./almanac"
 import { holds } from "./attractions"
 import { CELL, cellAt, type Grid } from "./grid"
-import { statsOf } from "./heirs"
+import { freshStats } from "./heirs"
 import type { Left, Lost } from "./leftBehind"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
@@ -200,8 +200,7 @@ export const takeWeapon = (run: Run) => {
   stand.weapon = run.weapon
   delete stand.of
   run.weapon = weapon
-  const { heir, levels, gear, deeds } = run
-  run.stats = statsOf(heir, levels, weapon, gear.worn, deeds.boons)
+  run.stats = freshStats(run)
   hero.takeWait = 0
   hero.charge = 0
   hero.streak = 0

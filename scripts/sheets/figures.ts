@@ -135,7 +135,7 @@ export const layHeroes = async (
         if (weapon && move !== "still") continue
         const run = emptyHall(hero)
         run.weapon = weapon
-        run.stats = statsOf(run.heir, {}, weapon)
+        run.stats = statsOf(run.heir, {}, { weapon })
         const glass = glassOf(run)
         paintStreaks()
         await paintAll(stage, picturesOfHero(glass))

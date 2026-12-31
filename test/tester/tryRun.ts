@@ -145,7 +145,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const lost = names[(seed + 3) % names.length]
   const start = () => {
     known = null
-    const stats = statsOf(heir, levels, null, worn)
+    const stats = statsOf(heir, levels, { worn })
     const run = startRun({
       random,
       heir,
