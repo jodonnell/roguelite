@@ -2,6 +2,154 @@
 
 A critic plays the newest `main` and says what would make it better. The newest round is on top.
 
+## Round 5, at 095fc37e
+
+**How it is now.** This is the best it has been: the way deeper gives a run a shape, every room is worth looking at, and the first castle teaches almost without a word.
+But the four new parts are new in name, lord and first room only: their halls and foes are those of all the others.
+And for a beginner the second and third evening are a step back from the first, just when they decide whether to go on.
+
+**Must not be lost**
+
+- The page between two parts, with the castle that is lit storey by storey, and the arch behind a fallen lord.
+- The scales of the Hundredwight and the Stenotaph that reads your own moves back to you. No foe before them made one think like that.
+- The windows that show a move with the keys of the hand that plays, and the page of the pause with the hero's own three.
+
+### What was asked
+
+- **Does a whole run drag? Is 20 to 30 minutes too long?** My bots took 13 and 14 minutes for four and five parts, the builders' about 19 for five, so a person may take 25 or more. Each part has its lord after 2 to 5 minutes, which is a good beat. I saw no part that drags. What tires is that nothing says where one is (finding 1), and that one can't stop halfway (finding 2).
+- **Is the second part a fair step up?** It is no step for whoever gets there. In the builders' table decent bots beat the first lord in 55% of fights, the second in 72%, the third in 85%. The wall is the first lord, and only the strong get past. I would leave the second as it is.
+- **Is half of the missing health right?** Yes. Families come into the later parts with 79% to 91% of their health, beginners too, and still feel a bad fight. More would make the lord before it not matter.
+- **Does each evening get stronger?** For a decent player, yes: of eight families, 0, 1, 3, 4, 2 and 6 got past the first lord with heirs one to six. For a beginner, evenings two and three are worse than the first (finding 4). Feathers are clear now, but the first whetstones aren't felt by the bellguard (finding 7).
+- **Do the parts look and play like places?** The rooms do, the parts don't (finding 1). Nothing new looked unfinished to me.
+
+### Ten findings, the most worth it first
+
+**1. "Over the roofs, and I'm in the nursery again."** (large)
+
+- **What happens:** by `src/sim/parts.ts`, of the 21, 19, 24 and 26 halls of parts two to five not one is their own, and not one of their foes. Only Below Stairs has seven halls of its own. In a run Over the Roofs I came through the toy train, the gold of the pantry and the egg timer. In Where It Is Written I stood in Supper for One, the same hall in the same glass as in the very first castle:
+  ![Supper for One, in part one and in part five](../shots/critic/r5-same-hall.jpg)
+- **How to see it:** `/?debug`, a family with all parts open, the door "Over the Roofs" at the gate.
+- **Why it matters:** the way deeper is the big promise of this version. A new part has to be known by its first hall, without its name.
+- **What to do:** share out what is there before anything new is built. Give each part six to eight halls that are in no other: the roofs have the slopes, the wheel, the bells and the dry dock, the Quiet Floor the shelves and the ink, the last part the paper and the clocks. Leave no more than a third shared. Give each part two foes that live nowhere else. Then one color of night and one thing outside the windows for each part. New halls only after that.
+- **Touches:** `src/sim/parts.ts` first, then `src/draw/glass/`.
+
+**2. "I have to go. Is it all gone?"** (middling)
+
+- **What happens:** I closed the page in the middle of a run and came back to the title. The hero, the castle and all finds are gone, without a word, and the family doesn't remember them either. The gold is kept, but only up to the last door.
+- **Why it matters:** it didn't, as long as a run took five minutes. Now it can take half an hour, and that is exactly the run one doesn't want to lose.
+- **What to do:** keep the whole run at each door, where the gold is kept already, as the state is plain data. The title then says "Go on with Briony, under the roof". It is taken away as it is opened, so that nobody can undo a death.
+- **Touches:** `src/session/save.ts`, `src/session/game.ts`, the title.
+
+**3. "I walk at him, I click, and I hit the air behind me."** (small)
+
+- **What happens:** a click strikes to the side where the mouse lies, also if it has lain there for a minute and I am walking the other way. In the film I hold D and click three times at the boxes on the right. The mouse, the red dot, rests on the left. All three blows go left.
+  [r5-resting-mouse.mp4](../shots/critic/r5-resting-mouse.mp4)
+- **How to see it:** seed 5, the Cloakroom, mouse at the left, walk to the boxes, click.
+- **Why it matters:** the room scrolls and the hero walks past the mouse all the time, so this comes up in every fight. It is the last thing that still fights a person with a mouse.
+- **What to do:** a way that is held wins. The mouse decides only while no way is held, or if it was moved in the last half second.
+- **Touches:** `src/session/buttons.ts` (`aim`).
+
+**4. "Last evening I got to the boss. Tonight I'm dead in the first room."** (small)
+
+- **What happens:** the first heir has a gentle castle and 63 health. The three heirs on offer after that are always other heroes. Two of the first four, the witch and the thief, begin with 45 health, and their first room has two Candlebacks. Mine had 55. Playing by hand I lost both there within nine seconds, to three hits each, with a page about their moves on the wall that I had no time to read.
+  Bots say the same, but only of beginners. How many heirs reached the first lord:
+
+  | Player   | Families | Heir 1 | Heir 2 | Heir 3 | Heir 4 |
+  | -------- | -------- | ------ | ------ | ------ | ------ |
+  | Beginner | 16       | 12     | 3      | 3      | 7      |
+  | Decent   | 8        | 8      | 6      | 7      | 7      |
+
+  ![The third evening, nine seconds long](../shots/critic/r5-second-evening.jpg)
+
+- **Why it matters:** the second evening is when one finds out what the feathers were for.
+- **What to do:** in the fitting room, one Candleback instead of two, and it wakes only when the first window is done. Until the family has met a lord twice, offer the hero that one just learned among the three.
+- **Touches:** the fitting room in `src/sim/rooms/`, `drawHeirs` in `src/sim/heirs.ts`.
+
+**5. "One, and then four at once?"** (small)
+
+- **What happens:** the first castle has one Candleback, then three rooms without a foe, then the Guard Room with four at once. Two kinds of them, the Biter in the air and the Sloshpot that throws, one has never seen. I went from 63 health to 0 in there, and lost half of it in the first two seconds.
+- **How to see it:** seed 5, first heir, the sixth room.
+- **Why it matters:** everything up to there teaches so well. This is the one step that is missing.
+- **What to do:** a Sloshpot alone on the shelf in the Pantry Drop, where the plunge that one just learned is the answer, and a Biter alone in the Spare Room, for the new weapon. The Guard Room can stay.
+- **Touches:** `src/sim/firstCastle.ts`, `src/sim/rooms/pantryDrop.ts`, `src/sim/rooms/spareRoom.ts`.
+
+**6. "Where am I?"** (middling)
+
+- **What happens:** better, as each foe has one number now. But later heroes still can't be seen. At the left the miller is inside the clouds, the arc and the lord. At the right a whale of a piano is drawn over him, and his double beside him looks nearly the same.
+  ![The miller before the last lord, twice](../shots/critic/r5-heap.jpg)
+- **Why it matters:** the Stenotaph is about knowing which of the two is you.
+- **What to do:** the hero is drawn over all of their own effects, with a thin light edge while anything overlaps them. Clouds and finds go to half their strength where they cover the hero or a foe that winds up. The double is of one color.
+- **Touches:** the order of the layers in `src/draw/`, `src/draw/effects/`, the double in `src/draw/foes/`.
+
+**7. "I bought a whetstone. What did it do?"** (small)
+
+- **What happens:** it depends on who comes next. The miller needs two blows for a Candleback instead of three after the first one, which is great. The bellguard hits for about 7, 13 and 9, and needs three blows before, and after one, two and three whetstones. By my reckoning only the fourth or fifth saves one. The vest is told as "Damage taken 113% ▸ 107%", which reads as if one were still being punished.
+- **Why it matters:** "felt at once" is the promise of every feather, and these are the first that one can pay for.
+- **What to do:** let the first whetstone be worth more and the later ones less, so that it saves the bellguard a blow. Tell the vest in hits: "A Candleback hits you for 16 ▸ 15", or count from 100%.
+- **Touches:** `src/sim/upgrades/whetstone.ts`, `src/sim/upgrades/numbers.ts`, the page of the hen.
+
+**8. "The same lord for the tenth time."** (middling)
+
+- **What happens:** the four families of beginner bots that I followed for up to 16 heirs first beat the Tollcrab with heir 13, in the middle. Until then they never saw anything but Below Stairs. For decent ones it is heir 4. Of twelve more, 3 of 72 heirs got past him in the first six evenings. Bots don't learn as people do.
+- **Why it matters:** four fifths of the game are behind that one fight. Whoever isn't good may never see them.
+- **What to do:** let a lost fight with a lord count. What was taken off him is paid in gold, and the page after the fall says how close it was. From the third fall to the same lord on, somebody in the castle tells what he fears, for nothing.
+- **Touches:** `src/sim/legacy.ts` (`endRun`), `src/draw/pages/summary.ts`, `src/sim/folk/`.
+
+**9. "Which door is the next one?"** (small)
+
+- **What happens:** at the gate the doors to the parts stand around the first one: the second at the bottom left, the third at the bottom right, the fourth at the top left, the fifth at the top right. Nothing says which is deeper. By the builders' own measuring, 19% got through the second part from its door with 6000 gold spent, and nobody through a later one.
+- **Why it matters:** a door that opens is a reward. This one mostly costs an evening.
+- **What to do:** put them one above the other, like the castle on the page between two parts, which is there already. Whoever goes straight in chooses one of three finds at the door for each part that was left out.
+- **Touches:** `src/draw/pages/gate.ts`, `src/session/doors.ts`, `src/sim/parts.ts`.
+
+**10. "I click, and nothing happens."** (small)
+
+- **What happens:** on every page a click counts only after the mouse has moved by 10 pixels. After a fall my hand lay still, and I clicked twice, a second apart, at a page that was long there. The line below says "Enter" and shows arrow keys, though I had played with the mouse.
+- **Why it matters:** this is the way from "dead" to "once more".
+- **What to do:** keep the rule for what lies under the mouse, but let any click after half a second turn a page that has nothing to choose. Show the sign of the mouse there, as in the castle.
+- **Touches:** `src/session/mouse.ts`, `src/draw/screens.ts`, `src/draw/pages/keys.ts`.
+
+### What became of the twenty from round 4
+
+| Finding                             | Now                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1. Can't lose any more              | **Mended.** Five parts, a weak start, and a decent bot can still fall to the last lord             |
+| 2. This room again                  | **Mended within a part**, not between them: finding 1                                              |
+| 3. A found weapon takes the class   | **Mended.** It adds its trick to the hero's own blow. I saw it with the miller only                |
+| 4. Every castle has everything      | **Mended**, by the builders' count: three special things in each                                   |
+| 5. Eight pages after a win          | **Mended.** Summary, heirs and hen                                                                 |
+| 6. Where am I?                      | **Half.** One number for each foe now, but still a heap: finding 6                                 |
+| 7. Too many words                   | **Mended.** 45 to 59 words a minute in two long runs, from 100 to 148                              |
+| 8. The dim candle                   | **Mended by the code:** foes and warnings glow, and a lit window clears the dark. I didn't play it |
+| 9. The wrong hero in the opening    | **Mended**                                                                                         |
+| 10. Supper for One is black         | **Mended.** It is one of the most beautiful now                                                    |
+| 11. Bought five, don't know which   | **Mended.** Each feather shows itself in a window, with before and after                           |
+| 12. Won already?                    | **Mended**                                                                                         |
+| 13. Five kinds of scrap             | **Mended.** One kind                                                                               |
+| 14. Plain rooms for the bosses      | **Mended.** The scales and the great book are among the best                                       |
+| 18. Keep this one?                  | **Mended**, by the code: it goes on to the next piece by itself                                    |
+| 16. The lasting hint                | **Mended**, as far as I saw: it was gone after the first rooms                                     |
+| 17. The same hat                    | **Mended.** Each hero I saw keeps a head of their own                                              |
+| 20. What are these little pictures? | **Better.** They go away in a fight. Those at the bottom left still say nothing                    |
+| 15 and 19                           | **Not looked at closely enough to say**: the moth, and the deeds                                   |
+
+### For the user to judge
+
+- How a blow, the dash on Q and E and the plunge on Shift feel in the hand, and all sound.
+- Whether 25 minutes are too long on a weekday evening. I can count them, but not feel them.
+
+### For the tester
+
+- "Take it" is shown from 200 pixels away, dimmed, but W only works within 60 (`src/draw/stands.ts`, `src/sim/stands.ts`). I pressed it beside the pretzel and nothing happened.
+- The page after a fall says "1 rooms seen".
+- After Tab, the page of the pause says "Esc: Go on". Tab works too.
+
+### How I played
+
+- By hand, keys and mouse, looking at pictures: four heirs of one family from seed 5, all of them fallen Below Stairs. For the later fights I let a simple helper walk, jump and click, which sees everything a quarter of a second late and dodges no better than a beginner.
+- Bots in the real browser: seven heirs of one family, and a miller with two of each feather through all parts, from the second and the fourth on, and in the fifth alone. My own bot got lost in a few rooms, and I left those runs out.
+- Bots without a browser: `npm run balance legacies` for four families of beginners, up to 16 heirs each, and twenty more families, eight of them decent, for six heirs each. The numbers about parts are from `descent.md`.
+
 ## Round 4, at b91dbe79
 
 Nearly everything is new since round 3. I played b91dbe79. While I wrote, d6ed41e9 came in and mended three of my findings, so I looked again there and wrote others in their place.
