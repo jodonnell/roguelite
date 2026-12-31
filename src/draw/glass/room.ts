@@ -1,12 +1,21 @@
+import {
+  CELL,
+  type Grid,
+  roofIn,
+  SCREEN_COLUMNS,
+  SCREEN_ROWS,
+} from "@/src/sim/grid"
 import type { Box } from "@/src/sim/body"
-import { CELL, type Grid, SCREEN_COLUMNS, SCREEN_ROWS } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
-import type { Screen } from "@/src/sim/rooms/template"
+import type { Ledge, Plan, Screen } from "@/src/sim/rooms/template"
 import { bricks, type Cut, shards, strips } from "./cuts"
 import { scatter } from "./noise"
-import { arch, box, ellipse, lancet, type Spans, spansOf } from "./shapes"
+import { arch, box, ellipse, lancet, spansOf } from "./shapes"
 import { createSheet, type Cutter, type Sheet } from "./sheet"
+import { greats } from "./greats"
+import { ledges } from "./ledges"
 import { type Bay, cutBlindRose, cutNave, HUES } from "./walls"
+import { cutSlants, isSlant, stoneOf } from "./slants"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
 import { type WindowName, windows } from "./windows"
@@ -42,6 +51,8 @@ export type RoomPlan = Readonly<{
   window: WindowName
   /** Which room it is, if it has a character of its own. */
   name?: RoomName
+  /** What is to be seen in the room as more than a platform or a ramp. */
+  looks?: Pick<Plan, "ledges" | "greats" | "slopes">
 }>
 
 const GOLD = ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"]
@@ -66,6 +77,9 @@ const createCells = (grid: Grid, screen: Screen) => {
     const cell = at(column, row)
     return cell === undefined || cell === "solid"
   }
+  /** Of stone, if only in a part of it. */
+  const isStone = (column: number, row: number) =>
+    isSolid(column, row) || isSlant(at(column, row))
   const stretches = (has: (column: number, row: number) => boolean) => {
     const found: Stretch[] = []
     for (let row = 0; row < SCREEN_ROWS; row += 1) {
@@ -85,7 +99,7 @@ const createCells = (grid: Grid, screen: Screen) => {
     }
     return found
   }
-  return { at, isSolid, stretches }
+  return { at, isSolid, isStone, stretches }
 }
 type Cells = ReturnType<typeof createCells>
 
@@ -120,7 +134,12 @@ const openingsIn = (cells: Cells, column: number) => {
  * The biggest place for a window with the least in front of it. Where the stone
  * leaves too little room, it is as high as the room, and goes on behind it.
  */
-const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
+const findWindowPlace = (
+  cells: Cells,
+  picture: Picture,
+  seed: number,
+  isHidden: (column: number, row: number) => boolean,
+) => {
   let best = { x: 0, y: 0, scale: 0, worth: -Infinity }
   const tryPlace = (
     middle: number,
@@ -138,7 +157,7 @@ const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
       for (let at = Math.ceil(middle - half); at < middle + half; at += 1) {
         const cell = cells.at(at, row)
         all += 1
-        if (cell === "solid") covered += 1.9
+        if (cell === "solid" || isHidden(at, row)) covered += 1.9
         else if (cell !== "empty") covered += 0.55
       }
     }
@@ -249,13 +268,23 @@ const cutWindow = (
 }
 const WINDOW_GLASS = { unlit: 0.24, shines: true, lead: 5.5, inner: 3 }
 
+/** A pale edge below and at the sides, so that stone is told from the wall. */
+const RIM_GLASS = {
+  colors: RIM,
+  light: 0.5,
+  unlit: 0.75,
+  inner: 2.4,
+  lead: 4,
+}
+
 const cutStone = (
   sheet: Sheet,
   cells: Cells,
   screen: Screen,
+  hasStairs: boolean,
   { stone: colors = STONE, stoneCut = bricks(118, CELL, 5) }: Character,
 ) => {
-  const { isSolid } = cells
+  const { isSolid, isStone } = cells
   /** How many cells it is to the open: deep stone is nearly black. */
   const depthAt = (x: number, y: number) => {
     const column = Math.floor(x / CELL)
@@ -269,17 +298,7 @@ const cutStone = (
     }
     return 4
   }
-  const rows = Array.from({ length: SCREEN_ROWS }, (_, row) =>
-    cells
-      .stretches((column, at) => at === row && isSolid(column, row))
-      .flatMap(({ from, to }) => [from * CELL, to * CELL]),
-  )
-  const spans: Spans = {
-    top: 0,
-    bottom: HEIGHT,
-    at: (y) => rows[Math.floor(y / CELL)] ?? [],
-  }
-  sheet.lay(spans, {
+  sheet.lay(stoneOf(cells.at, isSolid, hasStairs), {
     colors,
     light: (x, y) => [0, 0.5, 0.38, 0.3, 0.25][depthAt(x, y)],
     unlit: 0.72,
@@ -287,10 +306,9 @@ const cutStone = (
     inner: 3.4,
     lead: 7,
   })
-  // A pale edge below and at the sides, so that stone is told from the wall.
-  const rim = { colors: RIM, light: 0.5, unlit: 0.75, inner: 2.4, lead: 4 }
+  const rim = RIM_GLASS
   const runs = cells.stretches(
-    (column, row) => isSolid(column, row) && !isSolid(column, row + 1),
+    (column, row) => isSolid(column, row) && !isStone(column, row + 1),
   )
   for (const { from, to, row } of runs) {
     const y = (row + 1) * CELL - 10
@@ -304,7 +322,7 @@ const cutStone = (
       const isEdge = (row: number) =>
         row < SCREEN_ROWS &&
         isSolid(column, row) &&
-        !isSolid(column + side, row)
+        !isStone(column + side, row)
       for (let row = 0; row < SCREEN_ROWS; row += 1) {
         if (!isEdge(row) || isEdge(row - 1)) continue
         let to = row
@@ -371,17 +389,19 @@ const LIP_TOP = 2
 const LIP_HEIGHT = 15
 
 const cutLips = (sheet: Sheet, cells: Cells) => {
-  const { isSolid, at } = cells
+  const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
       row > 0 &&
       at(column, row) === "solid" &&
-      !isSolid(column, row - 1) &&
+      !isStone(column, row - 1) &&
       at(column, row - 1) !== "spikes",
   )
   for (const { from, to, row } of tops) {
-    const left = from * CELL - (isSolid(from - 1, row) ? 0 : 7)
-    const right = to * CELL + (isSolid(to, row) ? 0 : 7)
+    const left =
+      from * CELL -
+      (isStone(from - 1, row) || isStone(from - 1, row - 1) ? 0 : 7)
+    const right = to * CELL + (isStone(to, row) || isStone(to, row - 1) ? 0 : 7)
     const y = row * CELL + LIP_TOP
     sheet.cut(box(left, y, right - left, LIP_HEIGHT), {
       ...LIP,
@@ -390,26 +410,42 @@ const cutLips = (sheet: Sheet, cells: Cells) => {
   }
 }
 
-/** Free platforms hang on two chains, from the first thing above them. */
-const hangPlatforms = ({ at, isSolid, stretches }: Cells): Chain[] =>
-  stretches((column, on) => at(column, on) === "platform").flatMap(
-    ({ from, to, row }) => {
-      if (isSolid(from - 1, row) || isSolid(to, row)) return []
-      // One that goes on in the next screen has its other chain there.
-      const ends = [from * CELL + 26, to * CELL - 26]
-      const own = ends.filter((x) => x >= 0 && x < WIDTH)
-      return own.map((x) => {
-        const column = Math.floor(x / CELL)
-        let above = row - 1
-        while (at(column, above) === "empty") above -= 1
-        const isHeld = isSolid(column, above)
-        const under = isHeld ? 0 : 20
-        return { x, top: (above + 1) * CELL + under, bottom: row * CELL + 4 }
-      })
-    },
-  )
+/** Whether a platform is nothing that a room has a word for. */
+type IsPlain = (column: number, row: number) => boolean
 
-const cutPlatforms = (sheet: Sheet, cells: Cells, hasSlabs: boolean) => {
+/** Free platforms hang on two chains, from the first thing above them. */
+const hangPlatforms = (
+  { at, isSolid, stretches }: Cells,
+  isPlain: IsPlain,
+): Chain[] =>
+  stretches(
+    (column, on) => at(column, on) === "platform" && isPlain(column, on),
+  ).flatMap(({ from, to, row }) => {
+    if (isSolid(from - 1, row) || isSolid(to, row)) return []
+    // One that goes on in the next screen has its other chain there.
+    const ends = [from * CELL + 26, to * CELL - 26]
+    const own = ends.filter((x) => x >= 0 && x < WIDTH)
+    return own.map((x) => {
+      const column = Math.floor(x / CELL)
+      let above = row - 1
+      while (at(column, above) === "empty") above -= 1
+      const roof = roofIn(at(column, above) ?? "solid")
+      if (roof) {
+        const [left, right] = roof
+        const top = above * CELL + left + (right - left) * (x / CELL - column)
+        return { x, top, bottom: row * CELL + 4 }
+      }
+      const under = isSolid(column, above) ? 0 : 20
+      return { x, top: (above + 1) * CELL + under, bottom: row * CELL + 4 }
+    })
+  })
+
+const cutPlatforms = (
+  sheet: Sheet,
+  cells: Cells,
+  isPlain: IsPlain,
+  hasSlabs: boolean,
+) => {
   const { isSolid, at } = cells
   for (const { from, to, row } of cells.stretches(
     (column, on) => at(column, on) === "platform",
@@ -418,7 +454,7 @@ const cutPlatforms = (sheet: Sheet, cells: Cells, hasSlabs: boolean) => {
     const right = to * CELL
     const y = row * CELL
     const isFree = !isSolid(from - 1, row) && !isSolid(to, row)
-    if (isFree && hasSlabs) {
+    if (isFree && hasSlabs && isPlain(from, row)) {
       const middle = (left + right) / 2
       sheet.cut(
         [
@@ -566,15 +602,45 @@ const placeIn = ({ column, row }: Screen, { x, y }: Place): Place => ({
 
 /** Lays out all the glass of a screen. */
 export const cutRoom = (plan: RoomPlan): RoomGlass => {
-  const { grid, screen, doors, seed, window, name } = plan
+  const { grid, screen, doors, seed, window, name, looks } = plan
   const character: Character = (name && characters[name]) ?? {}
   const sheet = createSheet(WIDTH, HEIGHT)
   const cells = createCells(grid, screen)
+  /** The room's ledges and great things, from the corner of this screen. */
+  const own: Ledge[] = (looks?.ledges ?? []).map((ledge) => ({
+    ...ledge,
+    column: ledge.column - screen.column * SCREEN_COLUMNS,
+    row: ledge.row - screen.row * SCREEN_ROWS,
+  }))
+  const great = (looks?.greats ?? []).map(({ word, box: place }) => ({
+    word,
+    x: place.left - screen.column * WIDTH,
+    y: place.top - screen.row * HEIGHT,
+    width: place.right - place.left,
+    height: place.bottom - place.top,
+  }))
+  const isPlain: IsPlain = (column, row) =>
+    !own.some(
+      (ledge) =>
+        ledges[ledge.word] &&
+        ledge.row === row &&
+        column >= ledge.column &&
+        column < ledge.column + ledge.length,
+    )
+  const hasStairs = looks?.slopes === "stairs"
   const hues =
     character.hues ?? HUES[Math.floor(scatter(seed, 1) * HUES.length)]
   const hasWindow = character.window !== null
   const picture: Picture = windows[character.window ?? window]
-  const found = findWindowPlace(cells, picture, seed)
+  const isHidden = (column: number, row: number) =>
+    great.some(
+      ({ x, y, width, height }) =>
+        (column + 1) * CELL > x &&
+        column * CELL < x + width &&
+        (row + 1) * CELL > y &&
+        row * CELL < y + height,
+    )
+  const found = findWindowPlace(cells, picture, seed, isHidden)
   const shine = character.shine && placeIn(screen, character.shine)
   const place = shine ? { ...found, x: shine.x } : found
   const middleY = shine?.y ?? place.y - (picture.height * place.scale) / 2
@@ -609,11 +675,20 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
     })
   }
   if (hasWindow) cutWindow(sheet, picture, found)
+  for (const { word, x, y, width, height } of great) {
+    greats[word]?.({
+      cut: sheet.cutterAt({ x, y, scale: 1 }),
+      hues,
+      seed,
+      width,
+      height,
+    })
+  }
   character.back?.(cutOwn, seed)
 
   cutDoors(sheet, doors)
   const hasSlabs = character.hasSlabs ?? true
-  const chains = hasSlabs ? hangPlatforms(cells) : []
+  const chains = hasSlabs ? hangPlatforms(cells, isPlain) : []
   const lamps =
     character.hasLamps === false
       ? []
@@ -625,7 +700,7 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
             chains.some((chain) => Math.abs(x - chain.x) < 50),
         )
   cutSpikes(sheet, cells)
-  cutStone(sheet, cells, screen, character)
+  cutStone(sheet, cells, screen, hasStairs, character)
   for (const { x, y, reach } of (character.hasRoses ?? true)
     ? findRoses(cells)
     : []) {
@@ -638,8 +713,29 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
       reach: reach * CELL,
     })
   }
-  cutPlatforms(sheet, cells, hasSlabs)
+  for (const { word, column, row, length } of own) {
+    ledges[word]?.({
+      cut: sheet.cut,
+      hues,
+      seed: seed + column * 7 + row,
+      x: column * CELL,
+      y: row * CELL,
+      width: length * CELL,
+      isHeld: [
+        cells.isSolid(column - 1, row),
+        cells.isSolid(column + length, row),
+      ],
+    })
+  }
+  cutPlatforms(sheet, cells, isPlain, hasSlabs)
   cutLips(sheet, cells)
+  cutSlants(sheet, cells.at, {
+    lip: LIP,
+    rim: RIM_GLASS,
+    lipTop: LIP_TOP,
+    lipHeight: LIP_HEIGHT,
+    hasStairs,
+  })
   character.front?.(cutOwn, seed)
 
   // From one side, so that the beams cross the wall beside the window.
