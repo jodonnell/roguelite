@@ -9,11 +9,11 @@ import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
 import {
+  createEdges,
   type Edges,
-  NOWHERE,
+  includeGlass,
+  includeRibbon,
   placeOfView,
-  withGlass,
-  withRibbon,
 } from "./edges"
 
 /** What a part can do: be moved, turned, and made wider or taller. */
@@ -180,6 +180,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   view.addChild(under, pictures)
   const ribbon = [0, ...(bends ?? [])].map((_, i) => ({ x: i, y: 0 }))
   let length = 0
+  const width = bends && glass ? sizeOf(glass).height : 0
   const shown: Part[] = []
   const faces: Record<string, Container> = {}
   const halos: Container[] = []
@@ -324,17 +325,17 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         place.visible = face === look
       }
     },
-    /** These edges, and those of what is seen of it. `at` is where it is. */
-    reach(edges: Edges, at: Matrix): Edges {
-      if (bends && glass) {
-        return withRibbon(edges, ribbon, sizeOf(glass).height / 2, at)
+    /** Moves the edges out to what is seen of it. `at` is where it is. */
+    reach(edges: Edges, at: Matrix) {
+      if (bends) {
+        includeRibbon(edges, ribbon, width / 2, at)
+        return
       }
-      const face = shown.find(({ view: { label, visible } }) => {
-        return visible && label && label in looks
-      })
-      let all = glass ? withGlass(edges, glass, at) : edges
-      if (face) all = withGlass(all, looks[face.view.label], at)
-      return all
+      if (glass) includeGlass(edges, glass, at)
+      for (const { view: picture } of shown) {
+        const face = looks[picture.label]
+        if (face && picture.visible) includeGlass(edges, face, at)
+      }
     },
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
@@ -505,12 +506,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const edges = (hasLight: boolean): Edges => {
     const placed: Record<string, Matrix> = {}
     const at = placeOfView(root, placeOfView(view))
-    let all = NOWHERE
+    const all = createEdges()
     for (const joint of joints) {
       const { on, light: isLight } = joint.part
       placed[joint.name] = placeOfView(joint.view, on ? placed[on] : at)
       if (isLight && !hasLight) continue
-      all = joint.reach(all, placed[joint.name])
+      joint.reach(all, placed[joint.name])
     }
     return all
   }

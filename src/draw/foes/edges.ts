@@ -2,12 +2,12 @@ import { type Container, Matrix, type PointData } from "pixi.js"
 import { curveThrough, type Glass } from "../glass/paintPart"
 
 /** How far something reaches from a place, each way. */
-export type Edges = Readonly<{
+export type Edges = {
   left: number
   right: number
   top: number
   bottom: number
-}>
+}
 
 /** The corners of a shape, and how far the lead goes past them. */
 type Corners = Readonly<{ points: readonly number[]; lead: number }>
@@ -55,50 +55,57 @@ export const placeOfView = (view: Container, on?: Matrix): Matrix => {
   return on ? place.prepend(on) : place
 }
 
-export const NOWHERE: Edges = {
+export const createEdges = (): Edges => ({
   left: Infinity,
   right: -Infinity,
   top: Infinity,
   bottom: -Infinity,
-}
-
-const include = (
-  { left, right, top, bottom }: Edges,
-  { x, y }: PointData,
-  by: number,
-): Edges => ({
-  left: Math.min(left, x - by),
-  right: Math.max(right, x + by),
-  top: Math.min(top, y - by),
-  bottom: Math.max(bottom, y + by),
 })
 
-/** These edges, and all of a piece of glass that is at this place. */
-export const withGlass = (edges: Edges, glass: Glass, at: Matrix): Edges => {
-  const size = Math.sqrt(Math.abs(at.a * at.d - at.b * at.c))
-  // It is folded away.
-  if (size < 0.03) return edges
-  let all = edges
-  for (const { points, lead } of cornersOf(glass)) {
-    for (let i = 0; i < points.length; i += 2) {
-      const point = at.apply({ x: points[i], y: points[i + 1] })
-      all = include(all, point, lead * size)
-    }
-  }
-  return all
+/** How large a thing is shown at a place. */
+const sizeAt = ({ a, b, c, d }: Matrix) => Math.sqrt(Math.abs(a * d - b * c))
+/** Smaller than this it is folded away. */
+const LEAST = 0.03
+
+/*
+ * This is done for every foe in every frame, so nothing new is made for it: the
+ * edges themselves are moved.
+ */
+
+const include = (
+  edges: Edges,
+  { a, b, c, d, tx, ty }: Matrix,
+  x: number,
+  y: number,
+  by: number,
+) => {
+  const across = a * x + c * y + tx
+  const down = b * x + d * y + ty
+  if (across - by < edges.left) edges.left = across - by
+  if (across + by > edges.right) edges.right = across + by
+  if (down - by < edges.top) edges.top = down - by
+  if (down + by > edges.bottom) edges.bottom = down + by
 }
 
-/** These edges, and all of a ribbon that is half as wide as this. */
-export const withRibbon = (
+/** Moves the edges so that they have a piece of glass at this place in them. */
+export const includeGlass = (edges: Edges, glass: Glass, at: Matrix) => {
+  const size = sizeAt(at)
+  if (size < LEAST) return
+  for (const { points, lead } of cornersOf(glass)) {
+    for (let i = 0; i < points.length; i += 2) {
+      include(edges, at, points[i], points[i + 1], lead * size)
+    }
+  }
+}
+
+/** The same for a ribbon that is half as wide as this. */
+export const includeRibbon = (
   edges: Edges,
   points: readonly PointData[],
   half: number,
   at: Matrix,
-): Edges => {
-  const size = Math.sqrt(Math.abs(at.a * at.d - at.b * at.c))
-  if (size < 0.03) return edges
-  return points.reduce(
-    (all, point) => include(all, at.apply(point), half * size),
-    edges,
-  )
+) => {
+  const size = sizeAt(at)
+  if (size < LEAST) return
+  for (const { x, y } of points) include(edges, at, x, y, half * size)
 }
