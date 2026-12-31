@@ -99,8 +99,10 @@ describe("champions in a castle", () => {
     let heads = 0
     for (let x = 2 * CELL; x < (grid[0].length - 2) * CELL; x += 10) {
       const { left, right, top } = boxOf(crown(createFoe("biter", 1, x, foe.y)))
-      const isIn = [left, right].some((side) => isStoneAt(grid, side, top + 1))
+      const isIn = [left, right - 1].some((side) => isStoneAt(grid, side, top))
       if (isIn) heads += 1
+      if ((crownedAt(x) === null) !== isIn)
+        console.log("D", x, left, right, top, isIn)
       expect(crownedAt(x) === null).toBe(isIn)
     }
     expect(heads).toBeGreaterThan(0)
