@@ -1,10 +1,13 @@
 import type { Game, Screen } from "@/src/session/game"
 import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
+import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import { type FoeName, foes } from "@/src/sim/foes"
+import { paceOf } from "./foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
+import type { EndingPart } from "@/src/sim/endings"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { isRefused } from "@/src/sim/refusal"
@@ -13,6 +16,7 @@ import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
+import { createReadiness } from "./readiness"
 import type { Maker } from "./voices"
 
 /*
@@ -28,7 +32,14 @@ type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
 type Retold =
-  "ring" | "rustle" | "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
+  | "ring"
+  | "rustle"
+  | "dash"
+  | "swing"
+  | "clang"
+  | "foeHit"
+  | "heroHurt"
+  | "coin"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -40,7 +51,13 @@ export type Cue = Readonly<
         heft: number
         windupSeconds: number
         cuts: number
+        /** Whose own weapon it is, and which of its blows in a row. */
+        hero: HeroName
+        stage: number
       })
+    /** What only this hero can do is at hand again. */
+    | { type: "knackReady"; hero: HeroName }
+    | { type: "dash"; hero: HeroName }
     /** What found weapons do beside that. */
     | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
     | (Armed & { type: "take" })
@@ -53,6 +70,8 @@ export type Cue = Readonly<
         foe: FoeName
         damage: number
         streak: number
+        /** Whose own weapon it was, or null if something else has hit. */
+        hero: HeroName | null
       })
     /** It waits. This comes again and again, and `beat` counts it. */
     | (Voiced & {
@@ -60,10 +79,14 @@ export type Cue = Readonly<
         foe: FoeName
         beat: number
         isLaden: boolean
+        attack: string
       })
-    /** `pace` is how long it takes now, as a part of what it usually does. */
-    | ({ type: "foeWindup"; pace: number } & OfFoe)
-    | ({ type: "foeStrike" } & OfFoe)
+    /**
+     * `pace` is how long it takes now, as a part of what it usually does. `turn`
+     * counts, from 0, what a champion or a pair of foes gets ready for in a row.
+     */
+    | ({ type: "foeWindup"; pace: number; turn: number } & OfFoe)
+    | ({ type: "foeStrike"; turn: number } & OfFoe)
     /** It has done what it could. It may be that a wall has stopped it. */
     | ({ type: "foeRest"; hasRammed: boolean } & OfFoe)
     /** What these had begun to say has no more reason. */
@@ -102,6 +125,12 @@ export type Cue = Readonly<
     /** `level` counts all that was ever bought. This may be the last there is of it. */
     | { type: "bought"; level: number; isFull: boolean }
     | { type: "tooDear" }
+    /** A part of the end of the story is told. */
+    | { type: "told"; part: EndingPart }
+    /** The castle of the day, the chronicle and the wardrobe are opened. */
+    | { type: "dayBroke" | "chronicleOpened" | "wardrobeOpened" }
+    /** The options wait for a key, and what came of it. */
+    | { type: "waitsForKey" | "keySet" | "keyRefused" | "keysReset" }
     /** A candle at the gate was lit, or put out. So many burn now. */
     | { type: "candleLit"; count: number; isOut: boolean }
     /** A light flies to the family's window, and is there. */
@@ -223,6 +252,7 @@ const createRunListener = () => {
   let sinceCoin = Infinity
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
+  const readyNow = createReadiness()
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
     const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
@@ -231,7 +261,8 @@ const createRunListener = () => {
     const windupSeconds = windupSteps / STEPS_PER_SECOND
     const side = sideIn(run, run.hero.x)
     const weapon = weaponOf(run)
-    return { type: "swing", side, heft, windupSeconds, cuts, weapon }
+    const own = { hero: run.heir.hero, stage: run.hero.chain }
+    return { type: "swing", side, heft, windupSeconds, cuts, weapon, ...own }
   }
 
   /** The swing that was held back, in the step in which it is let go. */
@@ -258,6 +289,7 @@ const createRunListener = () => {
         )
         const weapon = byItself ? null : weaponOf(run)
         const streak = streakOf(run)
+        const isOwn = !byItself && !weapon && run.hero.move === "swing"
         return {
           type: "foeHit",
           side,
@@ -265,6 +297,7 @@ const createRunListener = () => {
           damage: event.damage,
           weapon,
           streak,
+          hero: isOwn ? heir.hero : null,
         }
       }
       case "crack": {
@@ -284,6 +317,8 @@ const createRunListener = () => {
         const hasWarded = run.rooms[run.at].foes.length > 1
         return { type: "ring", side, hasWarded }
       }
+      case "dash":
+        return { type: "dash", side, hero: heir.hero }
       case "clang":
         return { type: "clang", side, foe: guardAt(event, run) }
       case "heroHurt":
@@ -309,19 +344,24 @@ const createRunListener = () => {
         if (!isNew || moodSteps % BEAT_STEPS !== 0) return []
         const beat = moodSteps / BEAT_STEPS
         const isLaden = foe.purse > 0
-        return [{ type: "foeIdle", side, foe: kind, beat, isLaden, voices }]
+        return [
+          { type: "foeIdle", side, foe: kind, beat, isLaden, attack, voices },
+        ]
       }
-      if (mood === was?.mood && attack === was.attack) return []
+      // Two that do something together may get ready for one thing after the other.
+      const isAgain = mood === "windup" && moodSteps < (was?.moodSteps ?? 0) - 1
+      if (mood === was?.mood && attack === was.attack && !isAgain) return []
+      const turn = foe.reign?.beat ?? foe.bond?.beat ?? 0
+      const told = { side, foe: kind, attack, voices }
       if (mood === "windup") {
-        const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
-        return [{ type: "foeWindup", side, foe: kind, attack, pace, voices }]
+        return [{ type: "foeWindup", pace: paceOf(foe), turn, ...told }]
       }
       if (mood === "strike") {
-        return [{ type: "foeStrike", side, foe: kind, attack, voices }]
+        return [{ type: "foeStrike", turn, ...told }]
       }
       if (mood === "rest") {
         const hasRammed = !!was?.hitWall
-        return [{ type: "foeRest", side, foe: kind, attack, hasRammed, voices }]
+        return [{ type: "foeRest", hasRammed, ...told }]
       }
       return []
     })
@@ -356,6 +396,15 @@ const createRunListener = () => {
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
       .map(({ x }) => ({ type: "wax", side: sideIn(run, x) }))
+
+  /** A blow of the hero's own is about to come back: see `backtalker.ts`. */
+  const ofEchoes = (run: Run): Cue[] =>
+    run.candles.echoes
+      .filter(({ age }) => age === COMES_BACK - WARNS_FOR)
+      .map(({ x, y }) => {
+        const told = { candle: "backtalker", what: "warns", reach: 90 } as const
+        return { type: "candle", ...told, x, y, side: sideIn(run, x) }
+      })
 
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
@@ -403,6 +452,8 @@ const createRunListener = () => {
       cues.push(ofEvent(event, run, before))
       if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
     }
+    const ready = readyNow(run)
+    if (ready) cues.push({ type: "knackReady", side, hero: ready })
     cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })
@@ -414,6 +465,7 @@ const createRunListener = () => {
       ...ofFoes(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
+      ...ofEchoes(run),
       ...ofRoom(run, before),
     )
     seen = see(run)
@@ -432,6 +484,7 @@ const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
 const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
   lit: lit.length,
   name: screen.name,
+  part: screen.name === "ending" ? screen.part : null,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
   refusals: "refusals" in screen ? screen.refusals : 0,
@@ -446,6 +499,15 @@ const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
   tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 
+/** These don't turn like any other page. */
+const OPENED = {
+  daily: "dayBroke",
+  chronicle: "chronicleOpened",
+  wardrobe: "wardrobeOpened",
+} as Partial<
+  Record<Screen["name"], "dayBroke" | "chronicleOpened" | "wardrobeOpened">
+>
+
 /** Who makes the sound of the light that flies. */
 const LIGHT: readonly Maker[] = ["light"]
 
@@ -459,6 +521,9 @@ export const createListener = (first: Game) => {
     if (now.name !== before.name) {
       if (now.name === "run") return [{ type: "setOut", side }]
       const hush: Cue = { type: "hush", side, voices: "all" }
+      const opened = OPENED[now.name]
+      if (opened) return [hush, { type: opened, side }]
+      if (now.part) return [hush, { type: "told", part: now.part, side }]
       const turned: Cue = { type: "turnedPage", side }
       if (before.name === "title") return [{ type: "begun", side }]
       if (before.name !== "run") return [turned]

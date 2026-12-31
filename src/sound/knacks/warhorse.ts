@@ -35,18 +35,18 @@ export const warhorse: KnackSounds = {
   },
   // The lance rings, and it is heard that nothing stops it now.
   fullTilt(synth) {
-    bar(synth, { pitch: 830, length: 0.6, loud: 0.24 })
-    bar(later(synth, 0.07), { pitch: 1245, length: 0.7, loud: 0.2 })
+    bar(synth, { pitch: 830, length: 0.6, loud: 0.17 })
+    bar(later(synth, 0.07), { pitch: 1245, length: 0.7, loud: 0.13 })
     neigh(synth, 520, 0.1)
   },
   rear: (synth) => neigh(synth, vary(430), 0.13),
   wheel(synth) {
-    noise(synth, { from: 2600, to: 900, length: 0.17, loud: 0.26, q: 1.4 })
+    noise(synth, { from: 1500, to: 900, length: 0.17, loud: 0.26, q: 1.4 })
     hooves(synth, [0.1, 0.16], 0.28)
   },
   // Iron on stone, for as long as it takes.
   skid(synth) {
-    noise(synth, { from: 3200, to: 1100, length: 0.3, loud: 0.2, q: 2.2 })
+    noise(synth, { from: 1700, to: 800, length: 0.3, loud: 0.2, q: 2.2 })
     hoof(later(synth, 0.05), 0.2)
   },
   // A snort, and two hooves.
@@ -60,5 +60,5 @@ export const warhorse: KnackSounds = {
     neigh(synth, 340, 0.1)
     hooves(synth, [0, 0.09, 0.15, 0.27], 0.34)
   },
-  noShoe: (synth) => hoof(synth, 0.16),
+  noShoe: (synth) => hooves(synth, [0, 0.07], 0.42),
 }
