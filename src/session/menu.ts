@@ -308,8 +308,10 @@ export const createMenu = ({
       quitting = null
     }
     const down = Number(isPressed("down")) - Number(isPressed("up"))
-    if (screen.name === "title" && down) {
-      title = next(screen.choices, title, down)
+    const right = Number(isPressed("right")) - Number(isPressed("left"))
+    // They stand side by side, but up and down lead on too.
+    if (screen.name === "title" && (right || down)) {
+      title = next(screen.choices, title, right || down)
       touch()
     }
     const isConfirmed = isPressed("confirm", "jump", "attack")
@@ -405,7 +407,7 @@ export const createMenu = ({
       if (screen.name === "title") {
         // They choose there, and nothing begins while the options are chosen.
         const chosen: readonly (keyof Buttons)[] =
-          title === "begin" ? ["up", "down"] : names.filter(isOfGame)
+          title === "begin" ? WAYS : names.filter(isOfGame)
         for (const name of chosen) forGame[name] = false
       }
       return { ...forGame, back: false, clear: false }

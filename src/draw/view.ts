@@ -104,7 +104,7 @@ export const createView = (
   const friend = createFriendView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView()
+  const stands = createStandsView(hands)
   const worn = createWornView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
@@ -152,7 +152,7 @@ export const createView = (
     stands,
     things,
     { view: hero.far },
-    createLecternsView(),
+    createLecternsView(hands),
     trade,
     folk,
     {

@@ -9,6 +9,7 @@ import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { createLore, type Lore } from "./hidden/lore"
+import type { NewsPlace } from "./news"
 import { seedRandom } from "./random"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
@@ -58,6 +59,8 @@ export type Legacy = {
   gear: Wardrobe
   /** Whether it was told what happened to the castle. */
   hasHeard: boolean
+  /** What it has seen of where it needn't go: see `news.ts`. */
+  looked: Partial<Record<NewsPlace, string[]>>
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -76,6 +79,7 @@ export const createLegacy = (seed: number): Legacy => ({
   lore: createLore(),
   gear: createWardrobe(),
   hasHeard: false,
+  looked: {},
 })
 
 const names = Object.keys(upgrades) as UpgradeName[]

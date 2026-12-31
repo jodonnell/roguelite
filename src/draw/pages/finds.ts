@@ -1,4 +1,6 @@
-import { Container } from "pixi.js"
+import { Container, type Text } from "pixi.js"
+import { SET_COLORS } from "@/src/draw/gear/colors"
+import { badgeOf } from "@/src/draw/gear/index"
 import { findLooks } from "@/src/draw/finds/index"
 import { createPart } from "@/src/draw/glass/part"
 import { type FindName, findOf } from "@/src/sim/finds"
@@ -10,6 +12,7 @@ import {
   FOUND_WORDS,
   placeOfFound,
 } from "./plates/found"
+import { setsAtWork } from "./howTo"
 import { CREAM, fitTo, GOLD, PALE, say } from "./text"
 
 const PICTURE = 0.52
@@ -44,13 +47,16 @@ const headingOf = (run: Run, name: FindName, size: number, wide: number) => {
   return label
 }
 
-const createRow = (run: Run, name: FindName, row: number) => {
+/** One that has a row for itself, and says what it does. */
+const createRow = (
+  picture: Container,
+  label: Text,
+  does: string,
+  row: number,
+) => {
   const { x, y } = placeOfFound(row)
-  const { does } = findOf(name)
-  const picture = pictureOf(run, name)
   picture.position.set(x, y)
   picture.scale.set(PICTURE)
-  const label = headingOf(run, name, 28, WRAP)
   const bodyOf = (size: number) => {
     const body = say(does, 0, 0, {
       size,
@@ -91,10 +97,30 @@ const createShared = (run: Run, names: readonly FindName[], row: number) => {
   })
 }
 
+const createFindRow = (run: Run, name: FindName, row: number) =>
+  createRow(
+    pictureOf(run, name),
+    headingOf(run, name, 28, WRAP),
+    findOf(name).does,
+    row,
+  )
+const createSetRow = (
+  { set, name, does }: ReturnType<typeof setsAtWork>[number],
+  row: number,
+) => {
+  const [, color] = SET_COLORS[set]
+  const label = fitTo(say(name, 0, 0, { size: 28, color, isBare: true }), WRAP)
+  label.anchor.set(0, 0)
+  return createRow(createPart(badgeOf(set)).view, label, does, row)
+}
+
 /** If there are more than there are rows, the oldest share some: they are known best. */
-const rowsOf = (has: readonly FindName[]): (readonly FindName[])[] => {
-  const over = Math.max(0, has.length - FOUND_ROWS)
-  const sharing = Math.min(FOUND_ROWS, Math.ceil(over / (MOST_SHARED - 1)))
+const rowsOf = (
+  has: readonly FindName[],
+  most: number,
+): (readonly FindName[])[] => {
+  const over = Math.max(0, has.length - most)
+  const sharing = Math.min(most, Math.ceil(over / (MOST_SHARED - 1)))
   const shared = over + sharing
   return [
     ...Array.from({ length: sharing }, (_, row) =>
@@ -107,12 +133,13 @@ const rowsOf = (has: readonly FindName[]): (readonly FindName[])[] => {
   ]
 }
 
-/** What a hero has found, and what each of these does. Null if it has none. */
+/** What each find and each set does for a hero. Null if it has none. */
 export const createFindsList = (run: Run): FindsList | null => {
   const { has } = run.finds
-  if (has.length === 0) return null
-  const rows = rowsOf(has)
-  const head = say("What you found", FOUND_HEAD.x, FOUND_HEAD.y, {
+  const working = setsAtWork(run)
+  if (has.length + working.length === 0) return null
+  const rows = rowsOf(has, FOUND_ROWS - working.length)
+  const head = say("What you have", FOUND_HEAD.x, FOUND_HEAD.y, {
     size: 34,
     isBare: true,
   })
@@ -122,15 +149,19 @@ export const createFindsList = (run: Run): FindsList | null => {
       ...rows.flatMap((names, row) =>
         names.length > 1
           ? createShared(run, names, row)
-          : createRow(run, names[0], row),
+          : createFindRow(run, names[0], row),
       ),
+      ...working.flatMap((set, i) => createSetRow(set, rows.length + i)),
     ],
   })
   return {
     view,
     lights: Array.from({ length: FOUND_ROWS }, (_, row) => {
-      if (!rows[row]) return 0
-      return rows[row].every((name) => findOf(name).isOut?.(run)) ? 0.4 : 0.9
+      if (row >= rows.length + working.length) return 0
+      const names = rows[row] ?? []
+      const isOut = ({ isOut: is }: ReturnType<typeof findOf>) => is?.(run)
+      const isSpent = names.length > 0 && names.map(findOf).every(isOut)
+      return isSpent ? 0.4 : 0.9
     }),
   }
 }
