@@ -359,6 +359,8 @@ if (isWanted("lures")) {
     "threeLofts",
     "twoStairs",
     "wickWalk",
+    "hangingLamps",
+    "inkDrip",
   ]
   const jobs = [false, true].flatMap((hasLures) =>
     names.flatMap((room) =>

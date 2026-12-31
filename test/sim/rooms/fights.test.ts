@@ -18,8 +18,6 @@ const NOT_YET: readonly RoomName[] = [
   "crookedClimb",
   "danceFloor",
   "flueClimb",
-  "hangingLamps",
-  "inkDrip",
 ]
 
 const halls = (Object.keys(rooms) as RoomName[]).filter(
