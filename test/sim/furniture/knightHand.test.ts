@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { HAND_RISES } from "@/src/sim/furniture/knightHand"
+import { CELL } from "@/src/sim/grid"
 import { play, playUntil } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn } from "./roomWith"
 
-const high = () => roomWith("knightHand", { 16: "1" }, 18)
+const high = () => {
+  const run = roomWith("knightHand", { 16: "1" }, 18)
+  // Not over the hand
+  run.hero.x = 2 * CELL
+  return run
+}
 
 describe("the hand of the empty knight", () => {
   it("lies still until somebody stands on it for a moment", () => {
