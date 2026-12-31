@@ -36,7 +36,10 @@ export const layPages = async (
 ) => {
   const { app, root } = stage
   let menuPage: Menu["page"] = null
-  const screens = createScreens(createHands(() => menuPage))
+  const screens = createScreens(
+    createHands(() => menuPage),
+    false,
+  )
   root.addChild(screens.view)
 
   const legacy = createLegacy(7)
