@@ -69,6 +69,7 @@ export const createFoe = (
     stunSteps: 0,
     heldSteps: 0,
     isSticky: false,
+    touch: null,
     isNicked: false,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,

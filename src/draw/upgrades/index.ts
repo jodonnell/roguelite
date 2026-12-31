@@ -7,6 +7,7 @@ import { brambleGarters } from "./brambleGarters"
 import { carelessMatch } from "./carelessMatch"
 import { cloudBoots } from "./cloudBoots"
 import { deepPurse } from "./deepPurse"
+import { duet } from "./duet"
 import { fireflyJar } from "./fireflyJar"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
@@ -28,6 +29,7 @@ const emblems: Partial<Record<UpgradeName, Emblem>> = {
   carelessMatch,
   cloudBoots,
   deepPurse,
+  duet,
   fireflyJar,
   heavyHeels,
   honeyThimble,

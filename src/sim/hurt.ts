@@ -18,6 +18,7 @@ import { nextIdIn } from "./room"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf } from "./stepFoes"
 import { middleOf, show } from "./tricks/around"
+import { isAnswer, ringDuet } from "./tricks/duet"
 import { drip, feed, spendHoney } from "./tricks/honey"
 import { soften, stand } from "./tricks/porridge"
 import { isKeen, strikeSparks } from "./tricks/whetstone"
@@ -192,6 +193,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   }
   const isFirst = isKeen(run, blow)
   const keen = isFirst ? 1 + run.stats.keen : 1
+  const answers = isAnswer(run, blow)
+  if (answers) blow.damage *= 1 + run.stats.duet
   const dealt = blow.damage * run.odd.blow * keen
   foe.health -= dealt
   foe.isNicked = true
@@ -216,6 +219,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
+  if (answers) ringDuet(run, blow)
   const hasFelled = foe.health <= 0
   if (!hasFelled) {
     strikeSparks(run, foe, { isKeen: isFirst, hasFelled })

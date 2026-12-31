@@ -158,6 +158,17 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
       burst(event, { count: 8, colors: DOUGH, vy: -8, speed: 5, size: 22 })
     },
   },
+  duet: {
+    answer(event, { ring, glint, glow }) {
+      // Two rings, one for each hand, and a wide one if others hear it.
+      ring(event, 60, GOLD, 14)
+      ring({ x: event.x + 24, y: event.y }, 60, AIR, 18)
+      glint(event, 1.2, GOLD[1])
+      if (event.reach === 0) return
+      ring(event, event.reach, [...GOLD, ...AIR], 22)
+      glow(event, 150, GOLD[0], 12)
+    },
+  },
 }
 
 /** What upgrades do. */

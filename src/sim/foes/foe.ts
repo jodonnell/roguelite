@@ -42,6 +42,8 @@ export type Foe = Body & {
   heldSteps: number
   /** It is honey that holds it. */
   isSticky: boolean
+  /** Which hand of the hero has hit it last, and in which step. */
+  touch: Readonly<{ hand: "knack" | "weapon"; step: number }> | null
   /** Something has hurt it since it was last at home. */
   isNicked: boolean
   /** Steps for which nothing can hurt it, and its touch does no harm. */

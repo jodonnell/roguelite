@@ -112,6 +112,15 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       tone(synth, { type: "triangle", from: 130, to: 262, ...swell })
     },
   },
+  duet: {
+    answer(synth, reach) {
+      // The other hand answers a fifth higher.
+      pluck(synth, pitchOf("D5"), 0.13)
+      pluck(later(synth, 0.07), pitchOf("A5"), 0.13)
+      if (reach === 0) return
+      pluck(later(synth, 0.14), pitchOf("D6"), 0.11, 0.5)
+    },
+  },
 }
 
 export const soundOfUpgrade = (

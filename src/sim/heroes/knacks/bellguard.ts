@@ -400,6 +400,7 @@ export const bellguard: Knack<BellguardKnack> = {
     blow.damage *= MIGHT[state.mighty.tolls]
     blow.push *= MIGHTY_PUSH
     blow.isMighty = true
+    blow.isOfKnack = true
   },
 
   hit(state, run, blow) {
