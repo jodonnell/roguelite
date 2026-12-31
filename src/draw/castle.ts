@@ -61,6 +61,9 @@ type Tile = Readonly<{
   /** The same once more, for more light than one picture has. */
   bright: Sprite
   glow: Graphics
+  /** Where its room is, seen from the last one. */
+  x: number
+  y: number
   /** In which step of the ending it catches light. If it had, long ago. */
   start: number
 }>
@@ -96,73 +99,120 @@ const farOf = ({ castle }: Run): Camera => {
   }
 }
 
+/** A tile is drawn this small, for so many steps, as soon as it is made. */
+const PREVIEW = 1 / 200
+const PREVIEW_STEPS = 4
+
 export const createCastleView = () => {
   const glows = new Container()
   const pictures = new Container()
   const view = new Container({ children: [glows, pictures] })
   view.visible = false
   const glowShape = createGlowShape()
-  let tiles: Tile[] = []
+  const tiles = new Map<number, Tile>()
+  let preview: { tile: Tile; steps: number } | null = null
 
   const clear = () => {
-    for (const { picture, bright, glow } of tiles) {
+    for (const { picture, bright, glow } of tiles.values()) {
       bright.destroy()
       picture.destroy()
       glow.destroy()
     }
-    tiles = []
+    tiles.clear()
+    preview = null
     view.visible = false
   }
 
-  /** `pictureOf` has the small picture of a room, if it is painted. */
-  const build = (
-    run: Run,
-    pictureOf: (room: number) => TextureSource | undefined,
-  ) => {
-    clear()
+  /** Puts a tile where its room is, or all of it into the corner. */
+  const place = ({ picture, bright, glow, x, y }: Tile, scale: number) => {
+    const isSmall = scale < 1
+    for (const one of [picture, bright]) {
+      one.position.set(isSmall ? 0 : x, isSmall ? 0 : y)
+      one.setSize(STAGE_WIDTH * scale, STAGE_HEIGHT * scale)
+    }
+    glow.position.set(
+      (STAGE_WIDTH / 2) * scale + (isSmall ? 0 : x),
+      (STAGE_HEIGHT / 2) * scale + (isSmall ? 0 : y),
+    )
+    glow.scale.set(scale)
+  }
+
+  const build = (run: Run, room: number, source: TextureSource) => {
     const { rooms, boss } = run.castle
     const doors = doorsTo(run)
     const roomSteps = Math.min(
       ROOM_STEPS,
       (LIGHT_TO - LIGHT_FROM) / Math.max(...doors.values()),
     )
-    tiles = rooms.map(({ column, row }, room) => {
-      const source = pictureOf(room)
-      const picture = new Sprite(source ? new Texture({ source }) : undefined)
-      picture.position.set(
-        (column - rooms[boss].column) * STAGE_WIDTH,
-        (row - rooms[boss].row) * STAGE_HEIGHT,
-      )
-      picture.setSize(STAGE_WIDTH, STAGE_HEIGHT)
-      const bright = new Sprite(picture.texture)
-      bright.blendMode = "add"
-      bright.position.copyFrom(picture.position)
-      bright.setSize(STAGE_WIDTH, STAGE_HEIGHT)
-      const glow = new Graphics(glowShape)
-      glow.position.set(
-        picture.x + STAGE_WIDTH / 2,
-        picture.y + STAGE_HEIGHT / 2,
-      )
-      pictures.addChild(picture, bright)
-      glows.addChild(glow)
-      const { isVisited, fallen, lostFoes } = run.rooms[room]
-      const wasLit = isVisited && fallen.length >= lostFoes
-      const start =
+    const { isVisited, fallen, lostFoes } = run.rooms[room]
+    const wasLit = isVisited && fallen.length >= lostFoes
+    const picture = new Sprite(new Texture({ source }))
+    const bright = new Sprite(picture.texture)
+    bright.blendMode = "add"
+    const tile: Tile = {
+      picture,
+      bright,
+      glow: new Graphics(glowShape),
+      x: (rooms[room].column - rooms[boss].column) * STAGE_WIDTH,
+      y: (rooms[room].row - rooms[boss].row) * STAGE_HEIGHT,
+      start:
         wasLit || room === boss
           ? -Infinity
-          : LIGHT_FROM + (doors.get(room) ?? 0) * roomSteps
-      return { picture, bright, glow, start }
-    })
-    view.visible = true
+          : LIGHT_FROM + (doors.get(room) ?? 0) * roomSteps,
+    }
+    pictures.addChild(picture, bright)
+    glows.addChild(tile.glow)
+    tiles.set(room, tile)
+    return tile
+  }
+
+  const show = (tile: Tile, isShown: boolean) => {
+    for (const one of [tile.picture, tile.bright, tile.glow]) {
+      one.visible = isShown
+    }
+  }
+
+  /**
+   * Makes the tiles one by one while the hero is in the last room. Each is drawn
+   * once behind the room, or the graphics card would get all of them in the one
+   * frame in which the picture begins to draw back.
+   */
+  const prepare = (run: Run, pictures: ReadonlyMap<number, TextureSource>) => {
+    if (preview) {
+      preview.steps += 1
+      if (preview.steps < PREVIEW_STEPS) return
+      show(preview.tile, false)
+      preview = null
+      view.visible = false
+    }
+    for (const [room, source] of pictures) {
+      if (tiles.has(room)) continue
+      const tile = build(run, room, source)
+      place(tile, PREVIEW)
+      preview = { tile, steps: 0 }
+      view.visible = true
+      return
+    }
   }
 
   return {
     view,
     clear,
-    step(run: Run, pictureOf: (room: number) => TextureSource | undefined) {
-      if (run.ending !== "won" || run.endingSteps < BACK_FROM) return
-      if (tiles.length === 0) build(run, pictureOf)
-      for (const { picture, bright, glow, start } of tiles) {
+    /** `pictures` are the small pictures of the rooms that are painted. */
+    step(run: Run, pictures: ReadonlyMap<number, TextureSource>) {
+      if (run.ending !== "won" || run.endingSteps < BACK_FROM) {
+        prepare(run, pictures)
+        return
+      }
+      // One that is painted only now still comes in time to be seen.
+      const late = [...pictures].find(([room]) => !tiles.has(room))
+      if (late) build(run, ...late)
+      preview = null
+      view.visible = true
+      for (const tile of tiles.values()) {
+        const { picture, bright, glow, start } = tile
+        place(tile, 1)
+        show(tile, true)
         const lit = smooth(0, LIGHT_STEPS, run.endingSteps - start)
         const flash =
           lit * (1 - smooth(LIGHT_STEPS, 70, run.endingSteps - start))

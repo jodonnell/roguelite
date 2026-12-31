@@ -183,7 +183,8 @@ export const createRoomView = (): RoomView => {
     if (!painted) return
     const source = createSmallSource(painted)
     small.set(next.room, source)
-    toUpload.push(source)
+    // Its tile is drawn soon, so it must not wait behind the others.
+    toUpload.unshift(source)
     toShrink = toShrink.filter((one) => one !== next)
   }
 
@@ -381,7 +382,7 @@ export const createRoomView = (): RoomView => {
       }
       if (!shown) return
       if (toShrink.length > 0) shrinkNext()
-      castle.step(run, (room) => small.get(room))
+      castle.step(run, small)
       show(run, shown)
       hush.step(run)
       lights.step(run)
