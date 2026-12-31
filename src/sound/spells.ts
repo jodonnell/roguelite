@@ -20,6 +20,7 @@ const NOTES: Readonly<Record<SpellName, string>> = {
   stillLife: "C4",
   stitchInTime: "E5",
   takeItBack: "F4",
+  wrongWayUp: "F3",
 }
 
 const ping = (synth: Synth, pitch: number, loud: number, length = 0.4) => {

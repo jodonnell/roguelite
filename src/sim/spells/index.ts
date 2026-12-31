@@ -10,6 +10,7 @@ import { springCabbage } from "./springCabbage"
 import { stillLife } from "./stillLife"
 import { stitchInTime } from "./stitchInTime"
 import { takeItBack } from "./takeItBack"
+import { wrongWayUp } from "./wrongWayUp"
 
 /** Every spell that can be found. */
 export const spells = {
@@ -24,6 +25,7 @@ export const spells = {
   stillLife,
   stitchInTime,
   takeItBack,
+  wrongWayUp,
 } satisfies Record<string, Spell>
 
 export type SpellName = keyof typeof spells
