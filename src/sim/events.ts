@@ -53,6 +53,8 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** Fireflies get out by themselves. */
+    | { type: "stray" }
     | { type: "swing"; direction: Direction }
     /** Soup flies out of the ladle. */
     | { type: "serve"; direction: Direction }

@@ -80,6 +80,8 @@ export type Hero = Body & {
   calmSteps: number
   /** Steps for which its hits are harder, as it was calm before them. */
   meantSteps: number
+  /** For how many steps no more fireflies get out by themselves. */
+  strayRest: number
   /** What it is doing, and for how many steps. */
   move: Move
   moveSteps: number
@@ -130,6 +132,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   isStung: false,
   calmSteps: 0,
   meantSteps: 0,
+  strayRest: 0,
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,

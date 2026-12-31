@@ -199,6 +199,11 @@ const SOUNDS: {
       tone(synth, { from, to: from * 1.15, ...shape })
     })
   },
+  stray(synth) {
+    // A lid clicks, and one small light is off.
+    noise(synth, { from: 2600, length: 0.02, loud: 0.12 })
+    tone(synth, { from: 1568, to: 2093, after: 0.03, length: 0.16, loud: 0.07 })
+  },
   heroHurt(synth, { hero }) {
     thump(synth, 70, 0.62, 0.22)
     cryOf(hero)(synth)

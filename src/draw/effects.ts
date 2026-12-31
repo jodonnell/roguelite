@@ -640,6 +640,11 @@ export const createEffects = (
         glow(event, 120, "#d9ff7a")
         glint(event, 1.1, "#f4ffd0")
         break
+      case "stray":
+        // The lid jumps.
+        ring(event, 44, SHOT_COLORS.firefly, 11)
+        glint(event, 0.8, "#f4ffd0")
+        break
       case "moth":
         burst(event, {
           count: 14,

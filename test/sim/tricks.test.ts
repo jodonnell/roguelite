@@ -277,26 +277,61 @@ describe("the third time that is a charm", () => {
 })
 
 describe("the jar with a loose lid", () => {
-  const cast = (hero: HeroName, level: number) => {
-    const run = wearing("fireflyJar", { hero, level })
-    play(run, { spell: true }, 1)
-    return run.shots.filter(({ look }) => look === "firefly")
-  }
+  const flies = ({ shots }: Run) =>
+    shots.filter(({ look }) => look === "firefly")
+  /** How many come out of the jar with each of these swings. */
+  const swingFor = (run: Run, swings: number) =>
+    Array.from({ length: swings }, () => {
+      run.shots = []
+      play(run, { attack: true }, 1)
+      playUntil(run, isFree)
+      return flies(run).length
+    })
+  const FAR = "#.@..........c.#"
 
-  it("gives fireflies to every hero, and one more to the witch", () => {
+  it("lets fireflies out by itself, now and then as the hero swings", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
-      expect(cast(hero, 1).length, hero).toBe(cast(hero, 0).length + 1)
-      const [firefly] = cast(hero, 1)
-      expect(firefly.damage, hero).toBeGreaterThan(0)
+      const [first, ...others] = swingFor(
+        wearing("fireflyJar", { hero, floor: FAR }),
+        12,
+      )
+      expect(first, hero).toBe(1)
+      expect(others, hero).toContain(0)
+      expect(others, hero).toContain(1)
     }
+    const [more] = swingFor(wearing("fireflyJar", { level: 3, floor: FAR }), 1)
+    expect(more).toBe(3)
   })
 
-  it("lets them rest before they fly again", () => {
-    const run = wearing("fireflyJar")
-    play(run, { spell: true }, 1)
-    play(run, {}, 5)
+  it("needs no key, and leaves that of the fireflies alone", () => {
+    const run = wearing("fireflyJar", { floor: FAR })
     play(run, { spell: true }, 5)
-    expect(run.shots).toHaveLength(1)
+    expect(run.shots).toHaveLength(0)
+    const cast = (level: number) => {
+      const witch = wearing("fireflyJar", {
+        hero: "foxglove",
+        level,
+        floor: FAR,
+      })
+      play(witch, { spell: true }, 1)
+      return flies(witch).length
+    }
+    expect(cast(1)).toBe(cast(0))
+  })
+
+  it("keeps them in while there is nobody to fly to", () => {
+    expect(swingFor(wearing("fireflyJar"), 5)).not.toContain(1)
+  })
+
+  it("lets out no more of them by a faster weapon", () => {
+    const count = (weapon: WeaponName) => {
+      const run = wield(weapon, HALL, { levels: { fireflyJar: 1 } })
+      apart(run, 12 * CELL)
+      const events = play(run, { attack: true }, 600)
+      return typesOf(events).filter((type) => type === "stray").length
+    }
+    expect(count("woodpecker")).toBeGreaterThan(1)
+    expect(count("woodpecker")).toBeLessThan(10)
   })
 })
 

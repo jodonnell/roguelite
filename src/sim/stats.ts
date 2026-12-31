@@ -104,6 +104,8 @@ export type Stats = {
   charm: number
 
   charmSteps: number
+  /** How many fireflies get out by themselves, now and then as it swings. */
+  strays: number
   /** To how many more foes a firefly flies on after the first. */
   helpings: number
   /** How much harder it hits after it has stood still for a moment. */
@@ -166,6 +168,7 @@ export const PLAIN_STATS = {
   flames: 0,
   charm: 0,
   charmSteps: 0,
+  strays: 0,
   helpings: 0,
   patience: 0,
   backstab: 0,

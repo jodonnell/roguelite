@@ -1,10 +1,12 @@
 import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
+import { mightOf } from "./finds/harm"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe } from "./hurt"
 import { spillGold } from "./loot"
 import { powerOf } from "./strike"
 import { launch } from "./shots"
+import { sendFireflies } from "./spell"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
 import { hitIn } from "./hits"
@@ -32,6 +34,9 @@ const FLAME_SIZE = 46
 /** What a flame takes, as a part of the damage, and how long it burns. */
 const FLAME_PART = 0.7
 const FLAME_STEPS = 170
+/** So long a jar is quiet, whatever is swung, and what one that got out takes. */
+const STRAY_REST = 75
+const STRAY_PART = 0.8
 /** Thorns stand off a little on both sides. */
 const AROUND = 22
 
@@ -111,6 +116,20 @@ const flyOn = (run: Run) => {
   })
 }
 
+/** Shakes fireflies out of the jar with a swing, if they have rested. */
+const shakeJar = (run: Run) => {
+  const { hero, stats, events } = run
+  hero.strayRest = Math.max(0, hero.strayRest - 1)
+  const isCutting = hero.move === "swing" && hero.moveSteps === stats.windup
+  if (!isCutting || stats.strays === 0 || hero.strayRest > 0) return
+  // They stay in while there is nobody to fly to.
+  if (run.rooms[run.at].foes.length === 0) return
+  hero.strayRest = STRAY_REST
+  const from = { x: hero.x, y: hero.y - hero.height }
+  sendFireflies(run, stats.strays, mightOf(run) * STRAY_PART, from)
+  events.push({ type: "stray", ...from })
+}
+
 /** Gathers strength for as long as the hero stands still. A swing spends it. */
 const calmDown = (run: Run) => {
   const { hero, stats, events } = run
@@ -156,6 +175,7 @@ export const blowOn = (
 export const stepTricks = (run: Run) => {
   calmDown(run)
   flyOn(run)
+  shakeJar(run)
   kindle(run)
   scratch(run)
   answer(run)
