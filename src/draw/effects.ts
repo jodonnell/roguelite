@@ -50,9 +50,15 @@ const SHOT_COLORS = {
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
+  quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
+  squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
   wave: GOLD,
 }
+
+const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
@@ -280,6 +286,16 @@ export const createEffects = (): Effects => {
           gravity: -0.03,
         })
         tag(x, y - 100, "flutter!", "#f5ecd2", 30)
+        shakeBy(6)
+        break
+      case "quarrel":
+        ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
+        burst(event, { count: 14, colors: QUARREL, vy: -5, speed: 9, size: 10 })
+        shakeBy(9)
+        break
+      case "pump":
+        ring(event, 150, SHOT_COLORS.groan)
+        glow(event, 200, "#5ad8d0")
         shakeBy(6)
         break
       case "hiccup":

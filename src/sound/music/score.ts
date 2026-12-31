@@ -1,6 +1,6 @@
 import type { Screen } from "@/src/session/game"
 import { foes } from "@/src/sim/foes"
-import type { FoeKind } from "@/src/sim/foes/foe"
+import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import type { PieceName } from "./index"
 
 /** What is to be played now. The feeling, from 0 to 1, tells who plays along. */
@@ -12,9 +12,14 @@ export const scoreOf = (screen: Screen): Score | null => {
   const { at, rooms, ending } = screen.run
   if (ending === "fallen") return null
   const { foes: here, color } = rooms[at]
-  for (const { kind, health } of here) {
-    const { isBoss, health: most }: FoeKind = foes[kind]
-    if (isBoss) return { piece: "boss", feeling: 1 - health / most }
+  const kindOf = ({ kind }: Foe): FoeKind => foes[kind]
+  const lords = here.filter((foe) => kindOf(foe).isBoss)
+  if (lords.length > 0) {
+    // One that is alone has come half of the way, if there were two.
+    const lost = lords.map((foe) => 1 - foe.health / kindOf(foe).health)
+    const gone = lords.filter(({ isAlone }) => isAlone).length
+    const sum = lost.reduce((all, one) => all + one, gone)
+    return { piece: "boss", feeling: sum / (lords.length + gone) }
   }
   return { piece: "castle", feeling: color }
 }

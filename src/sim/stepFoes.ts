@@ -41,6 +41,9 @@ export const createFoe = (
     isWarded: false,
     purse: 0,
     hitWall: false,
+    turns: 0,
+    solo: "",
+    isAlone: false,
   }
 }
 
