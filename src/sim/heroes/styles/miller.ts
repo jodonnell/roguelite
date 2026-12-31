@@ -93,7 +93,7 @@ const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
 const wait = ({ hero, stats, events }: Moving) => {
   const windup = shoveSteps(stats)
   if (hero.move !== "swing" || hero.moveSteps > windup) return
-  const way = wayOf(hero)
+  const way = hero.aim || wayOf(hero)
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
   const before = stageOf(hero, stats)
   // What pecks by itself lets go by itself.

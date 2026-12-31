@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { gatherSteps, isGathered } from "@/src/sim/heroes/styles/foxglove"
@@ -39,6 +39,18 @@ const LONG_HALL = `
 #..............................................................#
 #......................@.......................................#
 ################################################################
+`
+const STAIRS = String.raw`
+############
+#..........#
+#..........#
+#..........#
+#..........#
+#....@../###
+#....../####
+#...../#####
+#..../######
+############
 `
 const witch = () => alone("foxglove", LONG_HALL)
 const gardenOf = (run: Run) => knackIn(run, "foxglove")
@@ -347,6 +359,24 @@ describe("her dash", () => {
     events.push(...play(run, keys, 1))
     return events
   }
+
+  it("never comes out with her feet in a slope", () => {
+    for (let off = 0; off < CELL; off += 0.5) {
+      const run = alone("foxglove", STAIRS)
+      const { hero } = run
+      const { grid } = run.rooms[run.at]
+      Object.assign(hero, {
+        y: hero.y - CELL + off,
+        isGrounded: false,
+        coyote: 0,
+      })
+      blink(run)
+      playUntil(run, () => {
+        expect(isStoneAt(grid, hero.x, hero.y - 1)).toBe(false)
+        return hero.isGrounded
+      })
+    }
+  })
 
   it("puts her a short way ahead at once, and past whoever is there", () => {
     const run = witch()

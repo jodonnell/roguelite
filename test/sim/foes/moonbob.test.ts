@@ -8,7 +8,7 @@ import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { stepFoes } from "@/src/sim/stepFoes"
+import { fitsAt, stepFoes } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil, runIn } from "../play"
 
 const bobOf = (run: Run) => {
@@ -214,5 +214,22 @@ describe("a moonbob that is stopped in its swing", () => {
     expect(Math.abs(foe.x - foe.homeX)).toBeGreaterThan(aside / 2)
     play(run, {}, 60)
     expect(Math.abs(foe.x - foe.homeX)).toBeLessThan(10)
+  })
+})
+
+describe("a moonbob in the place of another foe", () => {
+  const fits = (picture: string) => {
+    const run = runIn(picture)
+    const { homeX, homeY } = bobOf(run)
+    return fitsAt("moonbob", run.rooms[run.at].grid, homeX, homeY)
+  }
+
+  it("hangs where its whole swing is free", () => {
+    expect(fits(ROOM)).toBe(true)
+  })
+
+  it("hangs nowhere where it would swing into the stone", () => {
+    expect(fits(ROOM.replaceAll("#....", "#####"))).toBe(true)
+    expect(fits(ROOM.replaceAll("#..........", "###########"))).toBe(false)
   })
 })

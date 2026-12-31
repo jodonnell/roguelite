@@ -1,7 +1,7 @@
 import type { Application } from "pixi.js"
 import arrow from "@/assets/cursor.svg"
 
-/** An arrow of glass for the mouse. It isn't there in a run, which has no use for it. */
+/** An arrow of glass for the mouse. In a run it is only there for whoever strikes with it. */
 export const createCursor = ({ canvas, renderer }: Application) => {
   const { cursorStyles } = renderer.events
   const look = `url("${arrow}") 3 3, auto`

@@ -51,6 +51,23 @@ const highest = (run: Run) => {
 }
 
 describe("the Hundredwight", () => {
+  it("falls back into a pan if something stops him in the air", () => {
+    const run = facingHim(2)
+    begin(run, "leap")
+    playUntil(run, () => isUp(run) && him(run).vy > -2)
+    // As the last word does, which lets him get up again.
+    him(run).dazedSteps = 20
+    playUntil(run, () => him(run).dazedSteps === 0)
+    let fastest = 0
+    playUntil(run, () => {
+      fastest = Math.max(fastest, him(run).vy)
+      return isDown(run)
+    })
+    // In one step he would be there at once, and nobody could see it.
+    expect(fastest).toBeLessThan(him(run).height / 2)
+    playUntil(run, () => him(run).mood === "windup")
+  })
+
   it("sits in the scales of a hall of his own, far from the door", () => {
     const run = atHim()
     play(run, {}, 2)

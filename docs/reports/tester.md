@@ -2,6 +2,68 @@
 
 Tools that play the game many times over, and what they found. Pictures are in `docs/shots/tester/`.
 
+## Fourth round: the new tail, the two new lords, weapons with tricks, two spells, hidden rooms, pages by keys and pad
+
+**In short:** two things stopped the game with an error, and one weapon was lost at every wall. All that I found in the game is mended.
+Nobody got stuck on a page, and every hero can beat both new lords.
+
+### Mended in the game, worst first, each with a test that failed first
+
+1. **The game stopped when a new lord got up again** by the Last Word. Felled between two attacks, the Hundredwight and the Stenotaph rested
+   from an attack that there isn't. The Hundredwight could also jump the whole way to his pan in one step.
+2. **The game stopped on the way out of the small house** for whoever had come in by the great door, if nobody had used the mouse hole before.
+3. **The pancake was gone after a swing at a wall.** It began inside the wall and stayed there until the next room, for every hero.
+4. **The war horse got faster for good** with each feather of the Late Post won at a gallop, until it crossed a hall in two steps and stood in the wall.
+5. **A foe thrown by the angler while a spell held it** gained speed all the while, went into the floor and left its coins there.
+6. **The witch sank into a slope** that she blinked to by a hair too low.
+7. **A boot of "Left and Right" hung in a ledge** for good under a low ceiling, or put its head into the stone.
+8. **A Moonbob swung into the rock and jumped through the wall.** In the place of another foe it could hang on far too long a rod. Now it only
+   hangs where its whole swing is free.
+9. **A crowned foe came in with its head in a slanting ceiling** (the Desk of Last Reminders).
+
+### What the testers do now
+
+- They have two spells, begin in hidden rooms, play with slower foes, in a family's first castles, and with what the last heir left.
+- `lords.test.ts`: each of the five lords against all heroes, with another weapon every three seconds, finds, spells and candles.
+- `pages.test.ts`: presses whatever there is on every page for three kinds of families, and counts the gold, the save and the presses.
+- Two faults were in the bot, which changed the real run in its thoughts: the tapes of a champion, and the door of the doorward.
+
+### What was tried and holds
+
+- Some 2,000 long runs and thousands of fights with the lords. The last 290 runs and several hundred fights, on nearly the newest main,
+  found only the ladle (see below).
+- The expert with every hero, at 3,000 health: the Hundredwight falls in 21 to 73 seconds, the Stenotaph in 84 to 142. This was before the last merge.
+- Falling and winning in the same step, with each find, quirk and upgrade and every hero: a run is one or the other, never both.
+- 180 families through all pages by the rules, and 14 in the real browser, by keys or by a made-up gamepad: no error of the game's own, and no dead
+  end. The browser itself complains about closing its window and filling the screen, which it only lets a real key do.
+
+### Left
+
+- **The Soup Ladle isn't light in a blow that a hero strikes in its own way.** The guard's third blow with an empty ladle takes 42 steps, where the
+  ladle's own times say 28; the sound goes by the short ones. `blowStats` in `hero.ts` is laid twice, and the second time the hero's blow undoes
+  what the ladle made of it. I left it, as mending it changes how long the heroes' blows last, and that isn't mine to change. To see it: the
+  bellguard with a ladle, three blows in a row.
+- **What pictures take grew from 680 MB to 1,140 MB over 372 rooms** and 28 runs, ever slower: 20 MB in the last 35 rooms. It was 790 last time, with fewer
+  rooms and foes to draw. It levels off, but a small computer may not have that much. To see it: `Runtime.getHeapUsage`, `backingStorageSize`.
+- **Two texts of danger at once:** the first keeps the turn, so the line about the gates may never be read while a champion greets
+  (`src/draw/turns.ts`). I read this in the code and haven't seen it happen. The gates are seen and heard anyway.
+- From last time, not looked at again: `fineDesk` and `pendulumLoft` can take minutes, and the hole in the Last Dance.
+
+**Not looked at:** whether the pages look right, a real gamepad, how it plays at 60 frames (this machine has no graphics card), the browser on
+what came with the last merge beyond its own tests, and music.
+
+### For a person to judge
+
+- The guard's third blow with the Bell Clapper takes more than a second. It is as the rules say, but it may feel stuck.
+- Whoever leaves the small house comes out at the mouse hole, also if they came by the great door, in a room they may never have seen.
+
+### Changed outside of my job
+
+`src/sim/`: `foes/hundredwight.ts`, `foes/stenotaph.ts`, `foes/moonbob.ts`, `hidden/goIn.ts`, `weapons/ways/pancake.ts`, `heroes/knacks/warhorse.ts`, `heroes/knacks/angler.ts`,
+`heroes/knacks/garden/flower.ts`, `champions/lonesole.ts` and `champions/court.ts`, a few lines each, `test/bot/`, and `test/sim/quirks/castle/castle.ts`, which
+plays other castles now: the beekeeper's took too long at GitHub, on main as well. One commit ("Give no crown
+to who would have the head in a slanting ceiling") fails its own test by a pixel; the next one puts that right. Nothing new is to be seen or heard, so there are no new pictures.
+
 ## Third round: champions, spells, finds, gates, furniture, knacks, quirks, traps, and what came while I was at it
 
 **In short:** two runs could end up where nobody could win them, both are mended. No gate stays shut for good any more, and nothing

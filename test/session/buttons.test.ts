@@ -21,10 +21,10 @@ const padWith = (...pressed: number[]): Pad => ({
     pressed: pressed.includes(i),
   })),
 })
-let { read, press, device, bindings, setListener } = setup()
+let { read, press, device, aim, bindings, setListener } = setup()
 beforeEach(() => {
   window.dispatchEvent(new Event("blur"))
-  ;({ read, press, device, bindings, setListener } = setup())
+  ;({ read, press, device, aim, bindings, setListener } = setup())
 })
 
 it("holds a button for as long as its key is down", () => {
@@ -203,6 +203,21 @@ const mouse = (type: "mousedown" | "mouseup", button = 0) => {
 }
 
 describe("the mouse", () => {
+  it("has the keys that others have beside a mouse", () => {
+    for (const [code, button] of [
+      ["KeyQ", "dash"],
+      ["KeyE", "dash"],
+      ["KeyF", "conjure"],
+      ["KeyR", "up"],
+      ["Tab", "pause"],
+    ] as const) {
+      key("keydown", code)
+      expect(read()[button]).toBe(true)
+      key("keyup", code)
+      read()
+    }
+  })
+
   it("strikes with the left button, and does the hero's own thing with the right", () => {
     mouse("mousedown")
     expect(read().attack).toBe(true)
@@ -237,12 +252,35 @@ describe("the mouse", () => {
       jump: "Space",
       attack: "Left click",
       spell: "Right click",
-      dash: "Left Shift",
-      conjure: "E",
+      dash: "E",
+      conjure: "F",
+      plunge: "Left Shift",
     })
     key("keydown", "ArrowLeft")
     read()
-    expect(device().marks).toMatchObject({ left: "left", attack: "X" })
+    expect(device().marks).toMatchObject({
+      left: "left",
+      attack: "X",
+      plunge: "",
+    })
+  })
+
+  it("tells where it is when it strikes, and for a moment after", () => {
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 40 }))
+    read()
+    expect(aim()).toBeNull()
+    key("keydown", "KeyX")
+    read()
+    expect(aim()).toBeNull()
+    mouse("mousedown")
+    read()
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 70 }))
+    expect(aim()).toMatchObject({ x: 70 })
+    mouse("mouseup")
+    read()
+    expect(aim()).not.toBeNull()
+    for (let i = 0; i < 60; i += 1) read()
+    expect(aim()).toBeNull()
   })
 
   it("can be set for something, without the same click setting it again", () => {
@@ -258,5 +296,30 @@ describe("the mouse", () => {
     expect(read(true).confirm).toBe(false)
     press("confirm")
     expect(read(true).confirm).toBe(true)
+  })
+})
+
+describe("the plunge", () => {
+  it("is down and attack, by one key", () => {
+    key("keydown", "ShiftLeft")
+    expect(read()).toMatchObject({ down: true, attack: true })
+    key("keyup", "ShiftLeft")
+    expect(read()).toMatchObject({ down: true, attack: false })
+    expect(read()).toMatchObject({ down: false, attack: false })
+    mouse("mousedown", 1)
+    expect(read()).toMatchObject({ down: true, attack: true })
+  })
+
+  it("strikes anew while the attack is held already", () => {
+    mouse("mousedown")
+    read()
+    key("keydown", "ShiftLeft")
+    expect(read()).toMatchObject({ down: true, attack: false })
+    expect(read()).toMatchObject({ down: true, attack: true })
+  })
+
+  it("does nothing on a page", () => {
+    key("keydown", "ShiftLeft")
+    expect(read(true)).toEqual(NO_BUTTONS)
   })
 })
