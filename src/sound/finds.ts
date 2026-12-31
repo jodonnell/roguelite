@@ -78,6 +78,22 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     boom(later(synth, 0.09), 90, 0.2, 0.14)
   },
   ...crowdVoices,
+  bosunsWhistle(synth, reach) {
+    // Teeth, or whatever a boot has.
+    if (reach === 0) {
+      knock(synth, vary(700, 0.12), 0.09)
+      return
+    }
+    // Two short, one long, up and down again.
+    for (const [after, length] of [
+      [0, 0.09],
+      [0.14, 0.09],
+      [0.28, 0.42],
+    ]) {
+      const pipe = { attack: 0.01, length, loud: 0.12 }
+      tone(later(synth, after), { from: 1480, to: 2080, ...pipe })
+    }
+  },
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
@@ -184,6 +200,13 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       wobble: { rate: 6, depth: 12 },
     })
     glow(later(synth, 0.1), pitchOf("A4"), 0.1, 0.8)
+  },
+  // It is let out a little, and pulls.
+  homesickString(synth) {
+    const from = pitchOf("A4")
+    tone(synth, { from, to: from * 1.5, attack: 0.05, length: 0.2, loud: 0.14 })
+    const back = { attack: 0.02, length: 0.3, loud: 0.12 }
+    tone(later(synth, 0.2), { from: from * 1.5, to: from * 0.75, ...back })
   },
   jamJarEcho(synth) {
     // Everything, everything, all at once.
@@ -341,6 +364,13 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     tone(synth, { from: 150, to: 520, attack: 0.01, length: 0.2, loud: 0.26 })
     noise(synth, { from: 1100, to: 500, length: 0.08, loud: 0.26 })
     bar(later(synth, 0.05), { pitch: pitchOf("D5"), length: 0.2, loud: 0.12 })
+  },
+  // The reel runs, faster and faster.
+  wormWithAmbitions(synth) {
+    noise(synth, { from: 900, to: 2400, length: 0.26, loud: 0.14, q: 1.2 })
+    for (let i = 0; i < 6; i += 1) {
+      knock(later(synth, 0.05 * i - 0.003 * i * i), 900 + i * 90, 0.07)
+    }
   },
 }
 

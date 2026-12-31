@@ -3,6 +3,7 @@ import { answeringMirror } from "./answeringMirror"
 import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
 import { clingingDough } from "./clingingDough"
+import { bosunsWhistle } from "./bosunsWhistle"
 import { cometOnALeash } from "./cometOnALeash"
 import { darningNeedle } from "./darningNeedle"
 import { dragonsLeftovers } from "./dragonsLeftovers"
@@ -12,6 +13,7 @@ import type { Find } from "./find"
 import { flightyCarpet } from "./flightyCarpet"
 import { greedyWishbone } from "./greedyWishbone"
 import { guestBook } from "./guestBook"
+import { homesickString } from "./homesickString"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -37,11 +39,13 @@ import { upturnedPocket } from "./upturnedPocket"
 import { wrongMill } from "./wrongMill"
 import { welcomeMat } from "./welcomeMat"
 import { tuningFork } from "./tuningFork"
+import { wormWithAmbitions } from "./wormWithAmbitions"
 
 /** Every find that can turn up in a run. */
 const finds = {
   borrowedFace,
   answeringMirror,
+  bosunsWhistle,
   bottledSunset,
   cellarHatch,
   clingingDough,
@@ -53,6 +57,7 @@ const finds = {
   flightyCarpet,
   greedyWishbone,
   guestBook,
+  homesickString,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,
@@ -78,6 +83,7 @@ const finds = {
   wrongMill,
   welcomeMat,
   tuningFork,
+  wormWithAmbitions,
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds

@@ -1,6 +1,7 @@
 import type { FindName } from "@/src/sim/finds"
 import { borrowedFace } from "./borrowedFace"
 import { answeringMirror } from "./answeringMirror"
+import { bosunsWhistle } from "./bosunsWhistle"
 import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
 import { clingingDough } from "./clingingDough"
@@ -12,6 +13,7 @@ import { eggshellCrown } from "./eggshellCrown"
 import { flightyCarpet } from "./flightyCarpet"
 import { greedyWishbone } from "./greedyWishbone"
 import { guestBook } from "./guestBook"
+import { homesickString } from "./homesickString"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -37,12 +39,14 @@ import { upturnedPocket } from "./upturnedPocket"
 import { wrongMill } from "./wrongMill"
 import { welcomeMat } from "./welcomeMat"
 import { tuningFork } from "./tuningFork"
+import { wormWithAmbitions } from "./wormWithAmbitions"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
 export const findLooks: Readonly<Record<FindName, FindLook>> = {
   borrowedFace,
   answeringMirror,
+  bosunsWhistle,
   bottledSunset,
   cellarHatch,
   clingingDough,
@@ -54,6 +58,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   flightyCarpet,
   greedyWishbone,
   guestBook,
+  homesickString,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,
@@ -79,4 +84,5 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   wrongMill,
   welcomeMat,
   tuningFork,
+  wormWithAmbitions,
 }

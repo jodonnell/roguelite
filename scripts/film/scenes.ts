@@ -28,6 +28,7 @@ import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import { millerScenes } from "./miller"
+import { anglerFilms } from "./angler"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -67,7 +68,7 @@ type Take = Readonly<{
 const HALL = { room: "bookStairs", floor: 34, column: 36 } as const
 const OF_BOSS = { floor: 15 } as const
 
-const inRoom = ({
+export const inRoom = ({
   room = HALL.room,
   part,
   hero = "bellguard",
@@ -108,7 +109,7 @@ const inRoom = ({
 }
 
 /** It stands so near to the hero that the next blow fells it. */
-const put = (
+export const put = (
   run: Run,
   kind: FoeName,
   { away = 2, health = 1, up = 0 } = {},
@@ -122,7 +123,7 @@ const put = (
   room.foes.push(foe)
   return foe
 }
-const alone = (run: Run) => {
+export const alone = (run: Run) => {
   run.rooms[run.at].foes = []
   run.rooms[run.at].props = []
   run.rooms[run.at].pieces = []
@@ -759,6 +760,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       "bellguard",
       280,
     ),
+  ...anglerFilms,
   hurt: () =>
     inRoom({
       stage(run) {
