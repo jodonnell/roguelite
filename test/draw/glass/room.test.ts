@@ -46,10 +46,8 @@ describe.concurrent("the glass of a room", () => {
     (name, room, i) => {
       const { picture } = room as { picture: string }
       for (const plan of plansFor(picture, i as number)) {
-        const { ids, list } = cutRoom({
-          ...plan,
-          name: name as RoomName,
-        }).sheet.cutPanes(1)
+        const { sheet } = cutRoom({ ...plan, name: name as RoomName })
+        const { ids, list } = sheet.cutPanes(1)
         expect(ids.every((id) => id > 0)).toBe(true)
         expect(list.length).toBeLessThan(MOST_PANES)
       }

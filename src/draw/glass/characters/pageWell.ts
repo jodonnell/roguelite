@@ -190,7 +190,9 @@ export const pageWell: Character = {
     writing(cut, 1020, 1470, 940)
     // Her drawing of the well, with herself in it
     cut(ellipse(1110, 830, 64, 74, 26), {
-      ...{ colors: INK, light: 0.5, unlit: 0.6 },
+      colors: INK,
+      light: 0.5,
+      unlit: 0.6,
       cut: fan(1110, 830, 12, [44]),
       lead: 3,
     })

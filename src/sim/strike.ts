@@ -15,7 +15,7 @@ import { cutShots } from "./stepShots"
 /** A swing also gets what is just over the head, and close behind the hand. */
 const SWING_OVER = 50
 const SWING_BEHIND = 20
-/** And in the air, what is a little under the feet. */
+/** And in the air or on a slope, what is a little under the feet. */
 const SWING_UNDER = 30
 /** A plunge hits what is this near to the feet. */
 const PLUNGE_UNDER = 36
@@ -37,7 +37,7 @@ export const swingBox = (hero: Hero, stats: Stats): Box | null => {
     left: Math.min(front, back),
     right: Math.max(front, back),
     top: hero.y - hero.height - SWING_OVER,
-    bottom: hero.y + (hero.isGrounded ? 0 : SWING_UNDER),
+    bottom: hero.y + (hero.isGrounded && !hero.tilt ? 0 : SWING_UNDER),
   }
 }
 

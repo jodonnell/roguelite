@@ -125,13 +125,11 @@ describe("the moonbob", () => {
 })
 
 const withBob = (Object.keys(rooms) as RoomName[]).filter((name) =>
-  readPicture(rooms[name].picture).marks.some(
-    ({ mark }) => mark === foes.moonbob.mark,
-  ),
+  readPicture(rooms[name]).marks.some(({ mark }) => mark === foes.moonbob.mark),
 )
 
 describe.each(withBob)("the moonbob in the room %s", (name) => {
-  const plan = readPicture(rooms[name].picture)
+  const plan = readPicture(rooms[name])
 
   /** All the places that it swings through, to either side. */
   const places = (): Box[] => {

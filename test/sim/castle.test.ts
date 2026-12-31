@@ -8,7 +8,7 @@ const castleOf = (seed: number) => buildCastle({ random: seedRandom(seed) })
 const castles = Array.from({ length: 200 }, (_, seed) => castleOf(seed))
 
 const planAt = (castle: Castle, room: number) =>
-  readPicture(rooms[castle.rooms[room].template].picture)
+  readPicture(rooms[castle.rooms[room].template])
 
 /** Where the screens of a room are on the map. */
 const screensOf = (castle: Castle, room: number) =>

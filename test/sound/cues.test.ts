@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
-import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
@@ -358,7 +358,8 @@ describe("what is heard of a run", () => {
       return listen(game, NO_BUTTONS)[0].side
     }
     expect(sideAt(0)).toBe(-1)
-    expect(sideAt(SCREEN_COLUMNS * CELL)).toBe(1)
+    const { grid } = run.rooms[run.at]
+    expect(sideAt(grid[0].length * CELL)).toBe(1)
   })
 })
 

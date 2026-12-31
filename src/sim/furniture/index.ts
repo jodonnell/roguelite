@@ -1,9 +1,10 @@
 import { aunt } from "./aunt"
 import { bellows } from "./bellows"
+import { boards } from "./boards"
 import { bubble } from "./bubble"
 import { bud } from "./bud"
-import { boards } from "./boards"
 import { chandelier } from "./chandelier"
+import { cheese } from "./cheese"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
@@ -24,10 +25,11 @@ import { whaleTail } from "./whaleTail"
 export const furniture = {
   aunt,
   bellows,
+  boards,
   bubble,
   bud,
-  boards,
   chandelier,
+  cheese,
   diary,
   doorstop,
   drawer,
