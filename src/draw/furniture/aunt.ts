@@ -82,10 +82,28 @@ const pearl = cutGlass((cut) => {
     lead: 0.5,
   })
 })
+/** The largest of her toes. They are part of her that moves. */
+const toe = cutGlass((cut) => {
+  cut(ellipse(0, -22, 24, 34, 24), {
+    colors: ["#a9b9d0"],
+    light: 0.62,
+    lead: 5,
+  })
+  cut(ellipse(-3, -34, 13, 13, 16), {
+    colors: ["#c8a8b8"],
+    light: 0.66,
+    lead: 3,
+  })
+})
+const TOES = [0, 1, 2, 3, 4].map((i) => ({
+  x: (-69.15 + i * 0.52) * CELL,
+  y: (-4.6 - i * 0.12) * CELL,
+  size: 1 - i * 0.09,
+}))
 const STRING = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 export const aunt: FurnitureLook = {
-  glasses: [white, pupil, merry, brow, calm, laughing, pearl],
+  glasses: [white, pupil, merry, brow, calm, laughing, pearl, toe],
   create(piece, run) {
     const part = (glass: typeof white) => createPart(glass).view
     const eyes = EYES.map((at) => {
@@ -104,6 +122,12 @@ export const aunt: FurnitureLook = {
     mouths.calm.position.copyFrom(MOUTH)
     mouths.laughing.position.copyFrom(MOUTH)
     const pearls = STRING.map(() => part(pearl))
+    const toes = TOES.map(({ x, y, size }) => {
+      const view = part(toe)
+      view.position.set(x, y)
+      view.scale.set(size)
+      return view
+    })
     const face = new Container({
       children: [
         ...eyes.flatMap((eye) => [eye.white, eye.pupil, eye.merry, eye.brow]),
@@ -118,7 +142,7 @@ export const aunt: FurnitureLook = {
       view: new Container({
         x: piece.x,
         y: piece.y,
-        children: [face, ...pearls],
+        children: [face, ...pearls, ...toes],
       }),
       step({ hero }) {
         time += 1
@@ -148,6 +172,15 @@ export const aunt: FurnitureLook = {
           const up = laughs ? 14 : isWary && i === 0 ? 22 : 0
           eye.brow.position.set(eye.at.x, eye.at.y - 46 - up)
           eye.brow.scale.x = i === 0 ? -1 : 1
+        })
+        // They curl up one after the other when she laughs, and twitch before.
+        toes.forEach((one, i) => {
+          const curl = laughs
+            ? Math.sin(piece.steps * 0.5 - i * 0.7) * 0.42
+            : isWary
+              ? Math.sin(time * 0.09 - i * 0.5) * 0.09
+              : 0
+          one.rotation = curl
         })
         mouths.calm.visible = !laughs
         mouths.laughing.visible = laughs

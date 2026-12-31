@@ -253,15 +253,6 @@ export const lowGallery: Character = {
         lead: 5,
       },
     )
-    for (let i = 0; i < 5; i += 1) {
-      const [x, y] = [7.35 + i * 0.52, -4.95 - i * 0.13]
-      const size = 0.43 - i * 0.035
-      cut(ellipse(x * 60, (17 + y) * 60, size * 54, size * 78, 20), {
-        ...part,
-        colors: MARBLE,
-        lead: 5,
-      })
-    }
     scaffold(
       cut,
       [
