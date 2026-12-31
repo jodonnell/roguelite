@@ -5,7 +5,7 @@ const WOUND_BY_BLOW = 0.16
 const WOUND_BY_JAR = 0.25
 /** Run down, it is as slow as anybody. */
 const FASTER = 0.32
-const [WEAKEST, STRONGEST] = [0.85, 1.2]
+const [WEAKEST, STRONGEST] = [0.9, 1.25]
 
 export const clockwork: Quirk = {
   name: "Goes by Clockwork",
