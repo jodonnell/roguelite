@@ -7,10 +7,10 @@ export const whetstone: Upgrade = {
   shows: "damage",
   branch: "strike",
   place: 0,
-  levels: 6,
+  levels: 5,
   cost: 60,
   growth: 1.35,
   change(stats, level) {
-    stats.might += 0.055 * level
+    stats.might += 0.067 * level
   },
 }

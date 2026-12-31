@@ -7,10 +7,10 @@ export const porridge: Upgrade = {
   shows: "health",
   branch: "life",
   place: 0,
-  levels: 6,
+  levels: 5,
   cost: 50,
   growth: 1.35,
   change(stats, level) {
-    stats.health += 8 * level
+    stats.health += 10 * level
   },
 }
