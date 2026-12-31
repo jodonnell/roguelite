@@ -69,9 +69,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const world = new Container({
     children: [
       room.view,
+      laundry.view,
       furniture.view,
       roomName.view,
-      laundry.view,
       leaves.view,
       siege.view,
       stands.view,
@@ -83,8 +83,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       geese.view,
       shots.view,
       hero.view,
-      furniture.front,
       finds.front,
+      furniture.front,
       effects.front,
     ],
   })
@@ -114,9 +114,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         view.tint = light * 0x10101
       }
       furniture.step(now)
+      flashes.step()
       room.step(now, furniture.lights())
       roomName.step(now)
-      flashes.step()
       siege.step(now)
       laundry.step(now)
       trade.step(now)

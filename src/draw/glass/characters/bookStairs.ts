@@ -124,19 +124,30 @@ const armchair = (cut: Cutter) => {
 /** The reading lamp is on, as if for a minute. */
 const lamp = (cut: Cutter) => {
   const { x, y } = LAMP
-  beam(cut, [x, 33.6, x, y + 0.6], 7, { colors: OAK, light: 0.5 })
   cut(cells(x - 1.8, 34, x - 0.8, 33.3, x + 0.8, 33.3, x + 1.8, 34), {
     colors: OAK,
     light: 0.5,
   })
-  cut(cells(x - 2.4, y + 1, x - 6.4, 34, x + 6.4, 34, x + 2.4, y + 1), {
-    colors: ["#5a5284", "#625888", "#544e80"],
-    light: glow(x, y, 8, 0.34, 0.66),
-    unlit: 0.62,
-    cut: fan(at(x), at(y - 4), 44),
-    lead: 3,
-    inner: 2,
-  })
+  // Its light has no lead around it, and is weakest at the floor
+  for (const [part, light] of [
+    [1, 0.42],
+    [0.6, 0.52],
+  ]) {
+    const wide = (row: number) => (2.4 + (row - y - 1) * 0.48) * part
+    cut(
+      cells(x - 2.4, y + 1, x - wide(34), 34, x + wide(34), 34, x + 2.4, y + 1),
+      {
+        colors: ["#7e6c5c", "#8a7660", "#726258"],
+        light: glow(x, y, 10, 0.28, light),
+        unlit: 0.62,
+        cut: shards(170, 9),
+
+        lead: 0,
+        inner: 1.4,
+      },
+    )
+  }
+  beam(cut, [x, 33.6, x, y + 0.6], 7, { colors: OAK, light: 0.5 })
   cut(cells(x - 1.2, y - 2, x + 1.2, y - 2, x + 2.7, y + 1, x - 2.7, y + 1), {
     colors: ["#ffbe5c", "#ffca70", "#f4ae4c"],
     light: 0.72,

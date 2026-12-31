@@ -246,7 +246,7 @@ export const createEffects = (
     glint(at, 1.1 + share)
   }
 
-  /** The small harm that finds do. It adds up beside the number of the blows. */
+  /** The small harm that finds do. It goes to the number of the blows, if there is one. */
   const showNip = (
     { x, y, foe: id, damage }: Extract<GameEvent, { type: "nip" }>,
     run: Run,
@@ -256,14 +256,17 @@ export const createEffects = (
     const foe = left ?? foesBefore.find((other) => other.id === id)
     if (!foe) return
     const side = id % 2 ? 1 : -1
+    const { width, height } = foe
+    const { health } = kindOf(foe.kind)
     numbers.hit({
-      key: `nip ${id}`,
-      damage: Math.max(1, damage),
-      health: foe.reign ? healthOfChampion(foe.kind) : kindOf(foe.kind).health,
+      key: `foe ${id}`,
+      isQuiet: true,
+      damage,
+      health: foe.reign ? healthOfChampion(foe.kind) : health,
       hasFelled: false,
       from: { x, y },
       direction: side,
-      to: { x: x + side * 60, y: y - 30 },
+      to: { x: x + side * (width / 2 + 14), y: y - height / 2 - 24 },
       colors: glassOf(foe).splinters,
       busy: mustBeSeen(run),
     })
@@ -949,8 +952,13 @@ export const createEffects = (
         }
         break
       case "find": {
-        const { colors } = findLooks[event.find]
+        const { colors, isBlow } = findLooks[event.find]
         const { reach } = event
+        if (isBlow) {
+          burst(event, { count: 3, colors, vy: -5, speed: 6, size: 18 })
+          glint(event, 1.2, colors[0])
+          break
+        }
         ring(event, reach, colors)
         if (reach > WIDE_RING) {
           for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
