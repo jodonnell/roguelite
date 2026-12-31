@@ -1,8 +1,9 @@
 import { doorPassed } from "@/src/sim/doors"
-import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
+import { CELL, cellAt, hasSpikes, isStoneAt } from "@/src/sim/grid"
 import { createHero, stepHero } from "@/src/sim/hero"
 import { heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
+import type { Piece } from "@/src/sim/furniture/piece"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
   type Door,
@@ -63,6 +64,9 @@ const TRIES = ([1, -1, 0] as const).flatMap((way) =>
     ),
   ),
 )
+
+/** The top of a hero's head, or just about. */
+const HEAD = createHero(0, 0, SLOW).height - 2
 
 const NO_RIDE = { x: 0, y: 0 }
 
@@ -128,9 +132,26 @@ const riseAt = ({ grid }: Plan, x: number, y: number) => {
 const levelOf = (y: number) =>
   y % CELL === 0 ? y / CELL : Math.round(y / CELL) + 0.5
 
-const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
+/** Whether no wall or low ceiling is between two places on the same floor. */
+const isOpen = ({ grid }: Plan, from: number, to: number, y: number) => {
+  const way = Math.sign(to - from)
+  for (let x = from; (to - x) * way > 0; x += way * APART) {
+    if (isStoneAt(grid, x, y - HEAD) || isStoneAt(grid, x, y - CELL)) {
+      return false
+    }
+  }
+  return true
+}
+
+const findWays = (
+  plan: Plan,
+  { furniture }: RoomTemplate,
+  pieces?: readonly Piece[],
+): Ways => {
   const run = newRun()
-  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
+  const room = createRoom(plan, plan.doors, 0, furniture)
+  if (pieces) room.pieces = pieces.map((piece) => ({ ...piece }))
+  run.rooms[run.at] = room
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
   const levels = new Map<number, number[]>()
@@ -198,7 +219,8 @@ const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
       for (const spot of [...near].flatMap((at) => levels.get(at) ?? [])) {
         const aside = Math.abs(spots[spot].x - x)
         if (aside > 3 * CELL) continue
-        best = Math.min(best, steps[spot] + aside / SLOW.speed)
+        const all = steps[spot] + aside / SLOW.speed
+        if (all < best && isOpen(plan, x, spots[spot].x, y)) best = all
       }
       return best
     },
@@ -207,11 +229,24 @@ const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
 
 const known = new Map<RoomName, Ways>()
 
-export const waysThrough = (room: RoomName): Ways => {
-  const { furniture }: RoomTemplate = rooms[room]
+const planOf = (room: RoomName): Plan => {
   const plan = readPicture(rooms[room])
-  const open = { ...plan, grid: gridWith(plan, plan.doors) }
-  const ways = known.get(room) ?? findWays(open, furniture)
+  return { ...plan, grid: gridWith(plan, plan.doors) }
+}
+
+/** With all of the furniture where it is at first. */
+export const waysThrough = (room: RoomName): Ways => {
+  const ways = known.get(room) ?? findWays(planOf(room), rooms[room])
   known.set(room, ways)
   return ways
+}
+
+/** With the furniture, the floor and the leaves as they are now. */
+export const waysNow = ({ castle, rooms: all, at }: Run): Ways => {
+  const { template } = castle.rooms[at]
+  const { pieces, siege } = all[at]
+  const grid = all[at].grid.map((cells) => [...cells])
+  // Gates open again.
+  for (const { column, row, was } of siege?.bars ?? []) grid[row][column] = was
+  return findWays({ ...planOf(template), grid }, rooms[template], pieces)
 }
