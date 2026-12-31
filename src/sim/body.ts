@@ -1,4 +1,14 @@
-import { CELL, cellAt, type Grid, isThin } from "./grid"
+import {
+  type Cell,
+  CELL,
+  cellAt,
+  type Grid,
+  isSlope,
+  isThin,
+  roofIn,
+  slantsIn,
+} from "./grid"
+import { type Ground, groundUnder } from "./slopes"
 
 /** Something that moves. Speeds are in pixels per step. */
 export type Body = {
@@ -13,6 +23,8 @@ export type Body = {
   vx: number
   vy: number
   isGrounded: boolean
+  /** How the ground that it stands on rises to the right: 1 is steep, 0 even. */
+  tilt: number
 }
 
 export type Box = Readonly<{
@@ -39,6 +51,7 @@ export const createBody = (
   vx: 0,
   vy: 0,
   isGrounded: false,
+  tilt: 0,
 })
 
 export const boxOf = (body: Body): Box => ({
@@ -59,28 +72,123 @@ const CORNER_SLIP = 20
 const firstCell = (from: number) => Math.floor((from + TINY) / CELL)
 const lastCell = (to: number) => Math.floor((to - TINY) / CELL)
 
-const hasSolid = (grid: Grid, box: Box): boolean => {
+/** Nothing gets into a slope, but for who stands on it. */
+const isStone = (cell: Cell) => cell === "solid" || isSlope(cell)
+
+/** Whether a cell is in the way, and not the ground that a body walks on. */
+const isInWay = (
+  grid: Grid,
+  column: number,
+  row: number,
+  ground: Ground | null,
+) =>
+  isStone(cellAt(grid, column, row)) &&
+  row < (ground?.rows.get(column) ?? Infinity)
+
+/** How low a slanting ceiling comes down into a box, if it does. */
+const roofIntoBox = (grid: Grid, box: Box): number | null => {
+  if (!slantsIn(grid).roofs) return null
+  let lowest = box.top + TINY
   for (let row = firstCell(box.top); row <= lastCell(box.bottom); row += 1) {
     for (
       let column = firstCell(box.left);
       column <= lastCell(box.right);
       column += 1
     ) {
-      if (cellAt(grid, column, row) === "solid") return true
+      const roof = roofIn(cellAt(grid, column, row))
+      if (!roof) continue
+      const [left, right] = roof
+      // It is lowest at one of the ends of what is over the box.
+      for (const x of [box.left, box.right]) {
+        const part = Math.max(0, Math.min(1, x / CELL - column))
+        lowest = Math.max(lowest, row * CELL + left + (right - left) * part)
+      }
     }
+  }
+  return lowest > box.top + TINY ? lowest : null
+}
+
+const hasSolid = (
+  grid: Grid,
+  box: Box,
+  ground: Ground | null = null,
+): boolean => {
+  for (let row = firstCell(box.top); row <= lastCell(box.bottom); row += 1) {
+    for (
+      let column = firstCell(box.left);
+      column <= lastCell(box.right);
+      column += 1
+    ) {
+      if (isInWay(grid, column, row, ground)) return true
+    }
+  }
+  return roofIntoBox(grid, box) !== null
+}
+
+/** The slope under a body that has just gone aside by so much, if there is one. */
+const slopeUnder = (body: Body, grid: Grid, gone: number) =>
+  groundUnder(grid, boxOf(body), body.y - Math.abs(gone))
+
+/** Lifts a body onto the slope that it has walked into. Tells whether it fits. */
+const climb = (body: Body, grid: Grid, gone: number): boolean => {
+  const ground = slopeUnder(body, grid, gone)
+  if (ground) body.y = Math.min(body.y, ground.y)
+  return !hasSolid(grid, boxOf(body), ground)
+}
+
+const holds = (
+  body: Body,
+  grid: Grid,
+  row: number,
+  from: number,
+  isFlying: boolean,
+  ground: Ground | null,
+): boolean => {
+  const { left, right } = boxOf(body)
+  const isHeld = !isFlying && from <= row * CELL + TINY
+  for (let column = firstCell(left); column <= lastCell(right); column += 1) {
+    if (isInWay(grid, column, row, ground)) return true
+    if (isHeld && isThin(cellAt(grid, column, row))) return true
   }
   return false
 }
 
+/** Puts a body under a slanting ceiling that it got into. Tells whether it fits. */
+const duck = (body: Body, grid: Grid): boolean => {
+  const roof = roofIntoBox(grid, boxOf(body))
+  if (roof === null) return false
+  const { y } = body
+  body.y = roof + body.height
+  const ground = groundUnder(grid, boxOf(body), y)
+  // It doesn't go down through a platform that way.
+  const isFree =
+    !hasSolid(grid, boxOf(body), ground) &&
+    !holds(body, grid, lastCell(body.y), y, false, ground)
+  if (isFree) body.vy = Math.max(0, body.vy)
+  else body.y = y
+  return isFree
+}
+
 const moveAcross = (body: Body, grid: Grid): boolean => {
-  if (body.vx === 0) return false
-  body.x += body.vx
+  const { x, y, vx } = body
+  if (vx === 0) return false
+  body.x += vx
   const box = boxOf(body)
-  if (!hasSolid(grid, box)) return false
+  if (climb(body, grid, vx) || duck(body, grid)) return false
+  if (roofIntoBox(grid, boxOf(body)) !== null) {
+    Object.assign(body, { x, y, vx: 0 })
+    return true
+  }
+  body.y = y
   body.x =
-    body.vx > 0
+    vx > 0
       ? lastCell(box.right) * CELL - body.width / 2
       : (firstCell(box.left) + 1) * CELL + body.width / 2
+  // Under a low ceiling, a slope ends before the wall.
+  if (!climb(body, grid, vx) && slopeUnder(body, grid, vx)) {
+    body.x = x
+    body.y = y
+  }
   body.vx = 0
   return true
 }
@@ -88,7 +196,7 @@ const moveAcross = (body: Body, grid: Grid): boolean => {
 const slipPastCorner = (body: Body, grid: Grid): boolean => {
   for (const shift of [CORNER_SLIP, -CORNER_SLIP]) {
     const box = boxOf({ ...body, x: body.x + shift })
-    if (hasSolid(grid, box)) continue
+    if (hasSolid(grid, box, groundUnder(grid, box, body.y))) continue
     const edge = shift > 0 ? firstCell(box.left) : lastCell(box.right) + 1
     // Just as far as it has to, so that it doesn't jump aside.
     body.x = edge * CELL + (shift > 0 ? body.width : -body.width) / 2
@@ -100,33 +208,29 @@ const slipPastCorner = (body: Body, grid: Grid): boolean => {
 const rise = (body: Body, grid: Grid) => {
   body.y += body.vy
   const box = boxOf(body)
-  if (!hasSolid(grid, box) || slipPastCorner(body, grid)) return
+  const ground = groundUnder(grid, box, body.y)
+  if (duck(body, grid)) return
+  if (!hasSolid(grid, box, ground) || slipPastCorner(body, grid)) return
   body.y = (firstCell(box.top) + 1) * CELL + body.height
   body.vy = 0
 }
 
-const holds = (
+const fall = (
   body: Body,
   grid: Grid,
-  row: number,
-  from: number,
   isFlying: boolean,
-): boolean => {
-  const { left, right } = boxOf(body)
-  const isHeld = !isFlying && from <= row * CELL + TINY
-  for (let column = firstCell(left); column <= lastCell(right); column += 1) {
-    const cell = cellAt(grid, column, row)
-    if (cell === "solid" || (isThin(cell) && isHeld)) return true
-  }
-  return false
-}
-
-const fall = (body: Body, grid: Grid, isFlying: boolean) => {
+  /** How far down a slope it follows the ground that it stood on. */
+  follows: number,
+) => {
   const from = body.y
+  const ground = groundUnder(grid, boxOf(body), from)
   body.y += body.vy
   const row = lastCell(body.y)
-  if (!holds(body, grid, row, from, isFlying)) return
-  body.y = row * CELL
+  if (ground && body.y >= ground.y - follows - TINY) {
+    body.y = ground.y
+    body.tilt = ground.tilt
+  } else if (holds(body, grid, row, from, isFlying, ground)) body.y = row * CELL
+  else return
   body.vy = 0
   body.isGrounded = true
 }
@@ -145,10 +249,12 @@ export const moveBody = (
   isFlying = false,
 ): { hitWall: boolean } => {
   holdStill(body)
+  const stood = body.isGrounded && !isFlying
   body.isGrounded = false
+  body.tilt = 0
   const hitWall = moveAcross(body, grid)
   if (body.vy < 0) rise(body, grid)
-  else fall(body, grid, isFlying)
+  else fall(body, grid, isFlying, stood ? Math.abs(body.x - body.wasX) : 0)
   return { hitWall }
 }
 
@@ -157,7 +263,7 @@ export const dropThrough = (body: Body, grid: Grid): boolean => {
   const { left, right } = boxOf(body)
   const row = firstCell(body.y)
   for (let column = firstCell(left); column <= lastCell(right); column += 1) {
-    if (cellAt(grid, column, row) === "solid") return false
+    if (isStone(cellAt(grid, column, row))) return false
   }
   body.y += 1
   body.isGrounded = false
@@ -172,6 +278,13 @@ export const isLedgeAhead = (
 ): boolean => {
   const { left, right } = boxOf(body)
   const column = direction > 0 ? firstCell(right) : lastCell(left)
-  const below = cellAt(grid, column, firstCell(body.y))
-  return below !== "solid" && !isThin(below)
+  const row = firstCell(body.y)
+  const ground = groundUnder(grid, boxOf(body), body.y)
+  if (ground) {
+    const end = direction > 0 ? ground.last : ground.first
+    const isWalled = isStone(cellAt(grid, end + direction, row - 1))
+    return (column - end) * direction > 0 && !isWalled
+  }
+  const below = cellAt(grid, column, row)
+  return !isStone(below) && !isThin(below)
 }

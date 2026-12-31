@@ -11,7 +11,7 @@ const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 export const hits = {
   foeHit(
     { x, y, foe: id, damage, direction },
-    { burst, crack, glow, glint, numbers, shakeBy, before },
+    { burst, crack, glow, glint, numbers, shakeBy, before, comfort },
     run,
   ) {
     const { foes } = run.rooms[run.at]
@@ -19,7 +19,7 @@ export const hits = {
     const foe = left ?? before.foes.find((other) => other.id === id)
     if (!foe) return
     const { width, height, health } = kindOf(foe.kind)
-    numbers.hit({
+    const blow = {
       key: `foe ${id}`,
       damage,
       health,
@@ -29,7 +29,8 @@ export const hits = {
       to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
       colors: foeGlasses[foe.kind].splinters,
       busy: mustBeSeen(run),
-    })
+    }
+    if (comfort.numbers) numbers.hit(blow)
     // Many small hits, one after the other, must not hide what is hit.
     if (run.stats.repeats) {
       const peck = { x: x - (direction * width) / 3, y }
@@ -121,7 +122,11 @@ export const hits = {
     say("clang!", { x, y: y - 70 }, { color: "#ffe08a", busy: mustBeSeen(run) })
     shakeBy(5)
   },
-  heroHurt(event, { burst, crack, ring, glow, numbers, shakeBy }, run) {
+  heroHurt(
+    event,
+    { burst, crack, ring, glow, numbers, shakeBy, comfort },
+    run,
+  ) {
     const { x, y } = event
     const { hero } = run
     const { ownColors } = heroLooks[run.heir.hero]
@@ -141,12 +146,14 @@ export const hits = {
       size: 28,
       headStart: 2,
     })
-    numbers.lose(
-      event.damage,
-      // It flies the way that the hero does, and off the foe.
-      { x: x + side * 90, y: y - 190 },
-      mustBeSeen(run),
-    )
+    if (comfort.numbers) {
+      numbers.lose(
+        event.damage,
+        // It flies the way that the hero does, and off the foe.
+        { x: x + side * 90, y: y - 190 },
+        mustBeSeen(run),
+      )
+    }
     shakeBy(20)
   },
 } satisfies Partial<Shows>

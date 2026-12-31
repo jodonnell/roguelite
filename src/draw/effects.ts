@@ -1,12 +1,22 @@
-import type { Container } from "pixi.js"
+import type { Container, PointData } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
+import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
-import { MOST_SHAKE, GOLD, chance, bladeLightOf } from "./effects/look"
+import { CALM_STEPS } from "@/src/sim/tricks"
+import {
+  AIR,
+  DOWN,
+  MOST_SHAKE,
+  GOLD,
+  chance,
+  bladeLightOf,
+} from "./effects/look"
 import { goOn } from "./effects/falls"
 import { showEvent } from "./effects/index"
 import { createPops } from "./effects/pops"
 import type { Finale, Tools } from "./effects/show"
+import type { Flashes } from "./flashes"
 import { heroLooks } from "./heroes"
 import { createNumbers } from "./sparks/numbers"
 import { createSparks } from "./sparks/sparks"
@@ -25,7 +35,8 @@ type Effects = Readonly<{
   /** What goes behind the foes and the hero, and what goes before them. */
   behind: Container
   front: Container
-  step: (run: Run) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: PointData) => void
   draw: (alpha: number) => void
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
@@ -35,14 +46,19 @@ const SHAKE_FADE = 0.86
 const GLINT_EVERY = 50
 
 export const createEffects = (
-  comfort: Pick<Comfort, "shake" | "flashes">,
+  comfort: Pick<Comfort, "shake" | "flashes" | "numbers" | "words">,
+  flashes: Flashes,
 ): Effects => {
-  const sparks = createSparks(FONT, () => comfort.flashes)
-  const { glint } = sparks
+  const sparks = createSparks(FONT, {
+    small: () => comfort.flashes,
+    large: flashes.ask,
+  })
+  const { burst, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
-  const numbers = createNumbers(FONT)
+  const numbers = createNumbers(FONT, () => comfort.words)
+  let corner: PointData = { x: 0, y: 0 }
   const { say } = numbers
   const pops = createPops()
   sparks.front.addChild(pops.view, numbers.view)
@@ -66,6 +82,8 @@ export const createEffects = (
     shakeBy,
     after,
     before,
+    corner: () => corner,
+    comfort,
     pops,
     celebrate(boss) {
       finale = boss
@@ -78,6 +96,23 @@ export const createEffects = (
       later = []
       finale = null
     },
+  }
+
+  /** For as long as the next swing is a harder one, slivers of light rise around her. */
+  const showCalm = ({ step, hero }: Run) => {
+    if (hero.calmSteps <= CALM_STEPS || step % 5 > 0) return
+    const aside = Math.sin(step * 2.4) * 62
+    const from = { x: hero.x + aside, y: hero.y - 24 - (step % 5) * 12 }
+    burst(from, {
+      count: 1,
+      colors: AIR,
+      vy: -3,
+      speed: 0.4,
+      size: 30,
+      gravity: 0,
+      life: 34,
+      inFront: 1,
+    })
   }
 
   /** What a hero that is very fast leaves behind, all along its way. */
@@ -109,23 +144,44 @@ export const createEffects = (
     }
   }
 
+  /** Through its burst seams a quilt loses a feather now and then. */
+  const leak = ({ kind, cracks, x, y, height, vx }: Foe, step: number) => {
+    if (kind !== "eiderdowager" || cracks === 0) return
+    if (step % Math.round(14 / cracks) !== 0) return
+    burst(
+      { x: x + chance(-60, 60), y: y - height * chance(0.2, 0.6) },
+      {
+        count: 1,
+        colors: DOWN,
+        vx: vx * 0.3,
+        speed: 2,
+        size: 30,
+        gravity: 0.05,
+        life: 60,
+      },
+    )
+  }
+
   return {
     behind: sparks.behind,
     front: sparks.front,
-    step(run) {
+    step(run, seen) {
+      corner = seen
       for (const event of run.events) showEvent(event, tools, run)
       const { foes, props, grid } = run.rooms[run.at]
       before.foes = foes
       before.props = props
       // They are read while all else stands still.
-      numbers.step()
+      numbers.step(corner)
       shaking *= SHAKE_FADE
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
       if (isStill) return
+      for (const foe of foes) leak(foe, run.step)
       sparks.step(grid)
       wrecks.step(grid)
       trail(run)
+      showCalm(run)
       glitter(run)
       const due = later.filter(({ steps }) => steps <= 0)
       later = later.filter(({ steps }) => steps > 0)

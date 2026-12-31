@@ -66,7 +66,7 @@ const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
 const copy = (run: Run): Run => ({
   ...run,
   hero: { ...run.hero, struck: [...run.hero.struck] },
-  shots: run.shots.map((shot) => ({ ...shot })),
+  shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   rooms: run.rooms.map((room, i) =>
     i === run.at
       ? {

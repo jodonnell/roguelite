@@ -8,6 +8,7 @@ import { loot } from "./loot"
 import { moves } from "./moves"
 import { rooms } from "./rooms"
 import type { Shows, Tools } from "./show"
+import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
 
 const nothing = () => {}
@@ -20,6 +21,7 @@ const shows: Shows = {
   ...loot,
   ...moves,
   ...rooms,
+  ...upgrades,
   ...weapons,
   // They are heard, or seen in the hero and on the cards.
   swing: nothing,

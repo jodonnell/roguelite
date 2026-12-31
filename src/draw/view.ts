@@ -1,15 +1,19 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
+import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
+import { createFlashes } from "./flashes"
 import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
+import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
+import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
@@ -41,15 +45,19 @@ const VEIL_FADE = 0.86
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
+  const camera = createCamera()
   const room = createRoomView()
+  const laundry = createLaundryView()
   const leaves = createLeavesView()
   const things = createThingsView()
   const trade = createTradeView(hands)
   const finds = createFindsView()
-  const foes = createFoesView()
+  const flashes = createFlashes(hands.comfort)
+  const foes = createFoesView(flashes)
+  const geese = createGeeseView()
   const hero = createHeroView()
   const stands = createStandsView()
-  const effects = createEffects(hands.comfort)
+  const effects = createEffects(hands.comfort, flashes)
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
@@ -60,7 +68,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
 
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
-    room,
+    { view: room.view, step: room.step },
+    laundry,
     leaves,
     stands,
     things,
@@ -68,18 +77,19 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     foes,
+    { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
     { view: finds.front },
     {
       view: effects.front,
-      step: effects.step,
+      step: (now) => effects.step(now, camera.at(1)),
       draw: (_run, alpha) => effects.draw(alpha),
     },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({ children: [hud.view, story.view] })
-  const run = new Container({ children: [world, veil, edge] })
+  const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
   return {
@@ -88,13 +98,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       const { run: now } = screen
       if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      camera.step(now)
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [leaves, things, foes]) {
         view.tint = light * 0x10101
       }
+      flashes.step()
       for (const { step } of layers) step?.(now)
-      hud.step(now)
+      hud.step(now, camera.at(1))
       story.step(now)
     },
     draw(game, alpha) {
@@ -106,11 +118,16 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        const camera = room.camera(screen.run, alpha)
-        world.position.set(camera.x + x, camera.y + y)
-        world.scale.set(camera.scale)
+        // On whole pixels of the screen, or the glass would shimmer as it goes by.
+        const pixels = root.scale.x * app.renderer.resolution
+        const whole = (value: number) => Math.round(value * pixels) / pixels
+        const at = camera.at(alpha)
+        const seen = { x: whole(at.x), y: whole(at.y) }
+        const from = room.draw(screen.run, alpha, seen)
+        world.position.set(from.x + x, from.y + y)
+        world.scale.set(from.scale)
         for (const { draw } of layers) draw?.(screen.run, alpha)
-        hud.draw(game, seconds)
+        hud.draw(game, seconds, seen)
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }

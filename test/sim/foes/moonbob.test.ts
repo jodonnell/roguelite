@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { foes } from "@/src/sim/foes"
-import { CELL, cellAt, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, cellAt, SCREEN_WIDTH } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
-import { readPicture, SIDES } from "@/src/sim/rooms/template"
+import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { stepFoes } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil, runIn } from "../play"
@@ -125,18 +125,16 @@ describe("the moonbob", () => {
 })
 
 const withBob = (Object.keys(rooms) as RoomName[]).filter((name) =>
-  readPicture(rooms[name].picture).marks.some(
-    ({ mark }) => mark === foes.moonbob.mark,
-  ),
+  readPicture(rooms[name]).marks.some(({ mark }) => mark === foes.moonbob.mark),
 )
 
 describe.each(withBob)("the moonbob in the room %s", (name) => {
-  const plan = readPicture(rooms[name].picture)
+  const plan = readPicture(rooms[name])
 
   /** All the places that it swings through, to either side. */
   const places = (): Box[] => {
     const run = newRun()
-    run.rooms[run.at] = createRoom(plan, SIDES, 0)
+    run.rooms[run.at] = createRoom(plan, plan.doors, 0)
     const bob = bobOf(run)
     run.rooms[run.at].foes = [bob]
     return [1, -1].flatMap((way) => {
@@ -168,16 +166,14 @@ describe.each(withBob)("the moonbob in the room %s", (name) => {
 
   it("swings past no door, and nobody that comes in or drops in", () => {
     const arc = places()
-    for (const side of SIDES) {
-      const door = plan.doors[side]
-      if (!door) continue
-      for (const x of [0, ROOM_COLUMNS * CELL]) {
+    plan.doors.forEach(({ side, box: door }, by) => {
+      for (const x of [0, SCREEN_WIDTH - 1]) {
         const run = newRun()
         const room = run.castle.rooms.length - 1
         Object.assign(run.castle.rooms[room], { template: name })
-        run.rooms[room] = createRoom(plan, SIDES, 0)
+        run.rooms[room] = createRoom(plan, plan.doors, 0)
         run.hero.x = x
-        enterRoom(run, room, side)
+        enterRoom(run, room, by)
         run.rooms[room].foes = []
         run.hero.vx = 0
         // From the top it drops until it stands.
@@ -188,6 +184,6 @@ describe.each(withBob)("the moonbob in the room %s", (name) => {
           play(run, {}, 1)
         }
       }
-    }
+    })
   })
 })

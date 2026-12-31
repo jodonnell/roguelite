@@ -1,7 +1,6 @@
 import type { Box } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, type Grid } from "@/src/sim/grid"
 import { shutDoor } from "../sparks/doors"
-import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
 import { GOLD, PAPER, STONE } from "./look"
 import type { Shows, Tools } from "./show"
 
@@ -12,10 +11,11 @@ const SHUT_AFTER = 22
 
 const shut = (
   { left, right, top, bottom }: Box,
+  grid: Grid,
   { burst, dust, glint }: Tools,
 ) => {
   const isTall = bottom - top > right - left
-  const isLeft = left < STAGE_WIDTH / 2
+  const isLeft = left < (grid[0].length * CELL) / 2
   const inwards = isLeft ? 1 : -1
   // All of it comes from the edge that the hero sees.
   const edge = isLeft ? right : left
@@ -23,7 +23,7 @@ const shut = (
   for (let at = CELL / 4; at < long; at += CELL / 2) {
     const from = isTall
       ? { x: edge, y: top + at }
-      : { x: left + at, y: top < STAGE_HEIGHT / 2 ? bottom : top }
+      : { x: left + at, y: top < (grid.length * CELL) / 2 ? bottom : top }
     burst(from, {
       count: 3,
       colors: STONE,
@@ -50,7 +50,7 @@ export const rooms = {
     const side = Math.sign(hero.vx)
     if (hero.isGrounded) dust(event, { count: 6, vx: side * 3, speed: 5 })
     const door = shutDoor(run)
-    if (door) after(SHUT_AFTER, () => shut(door, tools))
+    if (door) after(SHUT_AFTER, () => shut(door, run.rooms[run.at].grid, tools))
   },
   rustle(event, { burst }) {
     burst(event, {

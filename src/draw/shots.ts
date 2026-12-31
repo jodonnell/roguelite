@@ -6,10 +6,10 @@ import { placeOf } from "./between"
 import { disc, NO_LEAD } from "./foes/pieces"
 import { flungBell } from "./foes/tollcrab"
 import { strips } from "./glass/cuts"
-import { ellipse } from "./glass/shapes"
 import { createHalo, preloadHalos } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
+import { ellipse, limb } from "./glass/shapes"
 
 type ShotsView = Readonly<{
   view: Container
@@ -84,6 +84,36 @@ const flame: Glass = [
     colors: ["#ffe27a"],
     light: 1.8,
     outer: 1.4,
+  },
+]
+
+/** A flame that is on the hero's side: green, with a heart of gold. */
+const kindFlame: Glass = [
+  {
+    points: [-13, 0, -14, -16, -4, -34, 2, -56, 9, -32, 15, -15, 12, 0, 0, 5],
+    colors: ["#3fd0a0"],
+    light: 1.6,
+    outer: 4,
+  },
+  {
+    points: [-6, 0, -6, -10, 1, -28, 7, -10, 6, 0, 0, 2],
+    colors: ["#ffe27a"],
+    light: 1.8,
+    outer: 1.4,
+  },
+]
+
+/** A swing with nobody behind it, which flies to the right. */
+const charm: Glass = [
+  {
+    points: [
+      -26, -72, 8, -56, 32, -26, 40, 0, 32, 26, 8, 56, -26, 72, -2, 34, 6, 0,
+      -2, -34,
+    ],
+    colors: ["#bfe8ff", "#ffffff", "#8fd0ff"],
+    light: 1.6,
+    outer: 4,
+    cut: (_, y) => Math.floor((y + 72) / 30) % 3,
   },
 ]
 
@@ -263,6 +293,101 @@ const BRIM = 170 * BELL_SCALE
 /** A ring of sound is as far as it goes after so many steps. */
 const RINGING_STEPS = 7
 
+/** One of her feathers, with a point to it. It flies to the right. */
+const quill: Glass = [
+  {
+    points: [
+      -46, -4, -38, -17, -8, -18, 20, -9, 48, 0, 20, 7, -10, 15, -36, 13,
+    ],
+    colors: ["#fff6dc", "#7ac8ff", "#ffeec4"],
+    light: 1.35,
+    cut: strips(0.35, 24),
+    outer: 5,
+  },
+  {
+    points: [-54, -2, 22, -1.6, 22, 1.6, -54, 2],
+    colors: ["#ffcf4a"],
+    light: 1.4,
+    outer: 1.4,
+  },
+]
+
+/** Plump in the middle, and with a tassel at each corner. */
+const pillow: Glass = [
+  ...[-1, 1].flatMap((side) =>
+    [-1, 1].flatMap((end) => [
+      {
+        points: limb(
+          [side * 46, end * 38, side * 56, end * 46, side * 62, end * 56],
+          [4, 7, 5],
+        ),
+        colors: ["#ffcf4a"],
+        light: 1.35,
+        outer: 4,
+      },
+    ]),
+  ),
+  {
+    points: [
+      -52, -44, -26, -33, 0, -38, 26, -33, 52, -44, 43, -20, 49, 0, 43, 20, 52,
+      44, 26, 33, 0, 38, -26, 33, -52, 44, -43, 20, -49, 0, -43, -20,
+    ],
+    colors: ["#fff6dc", "#ff9ccc", "#fff0e6", "#b79aff"],
+    light: 1.25,
+    cut: (x) => Math.floor((x + 60) / 24),
+    outer: 6,
+  },
+  disc(0, 0, 6, 6, "#ffcf4a", { light: 1.5, outer: 3 }),
+]
+
+/** A curled feather with a fluffy end. */
+const tuft: Glass = [
+  disc(-10, 13, 10, 9, "#fff0e6", { light: 1.35, outer: 4 }),
+  disc(9, 14, 10, 9, "#ffeec4", { light: 1.35, outer: 4 }),
+  {
+    points: [
+      -6, 22, -22, 6, -25, -12, -14, -26, 6, -33, 26, -30, 14, -24, 20, -14, 9,
+      -11, 15, 2, 7, 8, 4, 22,
+    ],
+    colors: ["#fff6dc", "#ffe8f0"],
+    light: 1.45,
+    cut: (x, y) => (x * 0.8 + y * 0.5 < -9 ? 0 : 1),
+    outer: 4.5,
+  },
+  {
+    points: limb([0, 30, -7, 4, 3, -20], [2.2, 2, 1.4]),
+    colors: ["#ffcf4a"],
+    light: 1.4,
+    outer: 1.6,
+  },
+]
+
+/** One honk: it opens to the right, as a mouth does. */
+const honk: Glass = [
+  [-34, 22],
+  [-6, 38],
+  [24, 54],
+].map(([x, r], i) => ({
+  points: limb(
+    [
+      x - r * 0.35,
+      -r,
+      x + r * 0.42,
+      -r * 0.55,
+      x + r * 0.62,
+      0,
+      x + r * 0.42,
+      r * 0.55,
+      x - r * 0.35,
+      r,
+    ],
+    [3, 9, 11, 9, 3],
+  ),
+  colors: [["#fff2b8", "#ffd45a", "#ffb93a"][i]],
+  light: 1.5,
+  outer: 4.5,
+}))
+
 const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
   bell() {
     const inner = withHalo(flungBell, DANGER)
@@ -302,6 +427,19 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
         turnAhead(view, shot)
         const wobble = Math.sin(age * 0.6) * 0.1
         view.scale.set(SCALE * (1 + wobble), SCALE * (1 - wobble))
+      },
+    }
+  },
+  charm() {
+    const view = withHalo(charm, FRIENDLY)
+    return {
+      view,
+      draw(shot, age) {
+        const left = shot.lasts ? (shot.lasts - age) / 8 : 1
+        view.alpha = Math.max(0, Math.min(1, left))
+        const wide = Math.min(1, 0.5 + age / 8)
+        view.rotation = Math.atan2(shot.vy, shot.vx)
+        view.scale.set(wide, 0.7 + Math.min(0.3, age / 30))
       },
     }
   },
@@ -355,6 +493,68 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
           )
           one.rotation = Math.sin(age / 7 + i * 1.7) * 0.12
         })
+      },
+    }
+  },
+  flame() {
+    const inner = withHalo(kindFlame, FRIENDLY)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        const left = shot.lasts ? (shot.lasts - age) / DYING_STEPS : 1
+        const big = Math.max(0.2, Math.min(1, age / 6, left))
+        const flicker = Math.sin(age / 4 + shot.x) * 0.12
+        inner.y = shot.height / 2 - 2
+        inner.scale.set(big * (1 - flicker * 0.5), big * (1 + flicker))
+        inner.rotation = Math.sin(age / 7 + shot.x) * 0.1
+      },
+    }
+  },
+  quill() {
+    const view = withHalo(quill, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        turnAhead(view, shot)
+        view.scale.set(SCALE, SCALE * (1 + Math.sin(age * 0.9) * 0.14))
+      },
+    }
+  },
+  pillow() {
+    const view = withHalo(pillow, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        // The faster it falls, the longer it gets.
+        const long = Math.min(0.16, shot.vy * 0.009)
+        const wobble = Math.sin(age * 0.45) * 0.05
+        view.rotation = Math.sin(shot.x + age * 0.12) * 0.16
+        view.scale.set(SCALE * (1 - long + wobble), SCALE * (1 + long - wobble))
+      },
+    }
+  },
+  down() {
+    const view = withHalo(tuft, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        view.rotation = Math.sin(shot.x + age * 0.11) * 0.5
+        view.scale.set(SCALE)
+      },
+    }
+  },
+  honk() {
+    const inner = withHalo(honk, DANGER)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        const swell = Math.min(1, 0.5 + age / 12) + Math.sin(age * 0.7) * 0.07
+        inner.scale.set(
+          SCALE * Math.sign(shot.vx) * swell,
+          SCALE * (2 - swell) * Math.min(1, 0.4 + age / 8),
+        )
       },
     }
   },
@@ -470,23 +670,28 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([flungBell, knell, blot, chip, wave, pool, flame, firefly, wing])
-  preloadGlass([groan, squeal, puff, quaver])
-  preloadHalos([flungBell, knell, blot, chip, wave, flame, firefly])
-  preloadHalos([groan, squeal, puff, quaver])
-  preloadGlass([
+  const glowing = [
     flungBell,
     knell,
     blot,
+    charm,
     chip,
     wave,
-    pool,
     flame,
+    kindFlame,
     firefly,
-    wing,
     soup,
-  ])
-  preloadHalos([flungBell, knell, blot, chip, wave, flame, firefly, soup])
+    groan,
+    squeal,
+    puff,
+    quaver,
+    quill,
+    pillow,
+    tuft,
+    honk,
+  ]
+  preloadGlass([...glowing, pool, wing])
+  preloadHalos(glowing)
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 

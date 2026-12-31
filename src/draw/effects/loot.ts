@@ -50,9 +50,10 @@ export const loot = {
     if (isBroken) wreck(prop, x, tools, run)
     shakeBy(isBroken ? 7 : 4)
   },
-  coin(event, { glint, send }) {
+  coin(event, { glint, send, corner }) {
     glint(event, 0.8, GOLD[1])
-    send(event, PURSE)
+    const { x, y } = corner()
+    send(event, { x: x + PURSE.x, y: y + PURSE.y })
   },
   fine(event, { burst, glow, numbers }) {
     const { x, y } = event

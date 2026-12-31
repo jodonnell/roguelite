@@ -1,4 +1,5 @@
 import type { PointData } from "pixi.js"
+import type { Comfort } from "@/src/session/comfort"
 import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Prop } from "@/src/sim/props"
@@ -32,6 +33,9 @@ export type Tools = Omit<
     after: (steps: number, show: () => void) => void
     /** What there was in the last step: whoever fell is missing in this one. */
     before: { foes: readonly Foe[]; props: readonly Prop[] }
+    /** The corner of the part of the room that is seen. */
+    corner: () => PointData
+    comfort: Pick<Comfort, "numbers">
     pops: ReturnType<typeof createPops>
     celebrate: (finale: Finale) => void
     /** Takes away all that is still to be seen of what happened before. */

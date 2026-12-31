@@ -1,4 +1,5 @@
-import { GOLD, MOST_SHAKE, SHOT_COLORS, SOUP, STONE, WHITE } from "./look"
+import { mustBeSeen } from "../sparks/place"
+import { DOWN, GOLD, MOST_SHAKE, SHOT_COLORS, SOUP, STONE, WHITE } from "./look"
 import type { Shows } from "./show"
 
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
@@ -48,6 +49,37 @@ export const foes = {
     ring(event, 150, SHOT_COLORS.groan)
     glow(event, 200, "#5ad8d0")
     shakeBy(6)
+  },
+  honk(event, { ring, glow, say, shakeBy }, run) {
+    const { x, y } = event
+    ring(event, 66, GOLD)
+    glow(event, 130, "#ffd45a")
+    // Over her cap: her face has to be seen.
+    say("honk!", { x, y: y - 190 }, { color: "#ffe08a", busy: mustBeSeen(run) })
+    shakeBy(6)
+  },
+  seam(event, { burst, ring, glow, say, shakeBy }, run) {
+    const { x, y } = event
+    ring(event, 300, DOWN, 26)
+    glow(event, 420, "#fff0d0", 22)
+    // It comes down slowly, all over the room.
+    burst(event, {
+      count: 30,
+      colors: DOWN,
+      vy: -3,
+      speed: 15,
+      size: 38,
+      gravity: 0.05,
+      spread: 60,
+      life: 90,
+      inFront: 8,
+    })
+    say(
+      "rrrip!",
+      { x, y: y - 190 },
+      { color: WHITE, size: 0.8, busy: mustBeSeen(run) },
+    )
+    shakeBy(24)
   },
   hiccup(event, { say }) {
     const { x, y } = event

@@ -44,7 +44,8 @@ type Numbers = Readonly<{
   /** Gold that is lost, with a coin beside it. */
   gold: (gold: number, at: PointData) => void
   say: (words: string, at: PointData, say: Say) => void
-  step: () => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (seen: PointData) => void
   draw: (alpha: number) => void
   clear: () => void
 }>
@@ -137,10 +138,15 @@ const flyAt = (age: number) => {
   return 1 + 2.6 * left ** 3 + 1.6 * left ** 2
 }
 
-export const createNumbers = (font: string): Numbers => {
+export const createNumbers = (
+  font: string,
+  /** How many times as large as usual they are. */
+  larger: () => number,
+): Numbers => {
   const sheet = sparkSheet(font)
   const pieces = createPieces(sheet.petal)
   let tags: Tag[] = []
+  let seen: PointData = { x: 0, y: 0 }
 
   const partOf = (
     piece: Piece,
@@ -201,7 +207,7 @@ export const createNumbers = (font: string): Numbers => {
     tag: Pick<Tag, "from" | "to"> & Partial<Tag>,
     busy: readonly Box[] = [],
   ) => {
-    const { size = 1 } = tag
+    const size = (tag.size ?? 1) * larger()
     const reach = parts.some(({ isRay }) => isRay) ? RAYS_REACH : 0
     const box = {
       width: Math.max(width * size + 8, reach * 2),
@@ -213,13 +219,13 @@ export const createNumbers = (font: string): Numbers => {
       share: 0,
       blows: 1,
       way: "burst",
-      size,
       snap: 0.5,
       tilt: 0,
       age: 0,
       holds: 24,
       ...tag,
-      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)]),
+      size,
+      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)], seen),
       width,
       parts,
     })
@@ -386,7 +392,8 @@ export const createNumbers = (font: string): Numbers => {
         busy,
       )
     },
-    step() {
+    step(corner) {
+      seen = corner
       for (const tag of tags) tag.age += 1
       const isOver = ({ age, holds }: Tag) => age >= holds + FALL_STEPS
       const over = tags.filter(isOver)
