@@ -155,13 +155,14 @@ export const createEffects = (
     // One blow that hits many is one blow: each of them gets a part of it.
     const many = run.events.filter(({ type }) => type === "foeHit").length
     const share = Math.min(1, damage / health)
-    const much = (0.7 + share * 0.9) / Math.sqrt(many)
+    const much = (0.95 + share * 0.75) / Math.sqrt(many)
     const { hero } = run
     // It lands on the side where the hero is, as a slam also hits behind him.
     const at = { x: x - Math.sign(x - hero.x) * width * 0.34, y }
     const bladeLight = bladeLightOf(run)
     const { splinters } = foeGlasses[foe.kind]
-    glow({ x, y }, 150 * much, bladeLight[1], 11)
+    glow({ x, y }, 170 * much, bladeLight[1], 12)
+    glow(at, 100 * much, WHITE, 5)
     crack(at, {
       way: wayTo(direction),
       reach: 92 * much,
@@ -178,7 +179,7 @@ export const createEffects = (
       inFront: 3,
       headStart: 2,
     })
-    glint(at, 0.7 + share)
+    glint(at, 1.1 + share)
   }
 
   const showFall = (

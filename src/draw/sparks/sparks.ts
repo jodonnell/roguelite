@@ -198,8 +198,10 @@ export const createSparks = (font: string, light: () => number): Sparks => {
         const out = far * easeOut(part)
         atX = x + Math.cos(turn) * out
         atY = y + Math.sin(turn) * out
-        across = wide * Math.min(1, 0.72 + age * 0.12) * (1 - part * 0.35)
-        down = high * (1 - part) ** 0.75
+        // Longest and sharpest in its first moments, so that a blow snaps.
+        const snap = 1 - Math.min(1, age / 3)
+        across = wide * (1 + snap * 0.35) * (1 - part * 0.35)
+        down = high * (1 + snap * 0.2) * (1 - part) ** 0.75
         break
       }
       case "ring": {
