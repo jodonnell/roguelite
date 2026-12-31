@@ -24,7 +24,7 @@ const startRun = async (page: Page) => {
 
 type Box = Readonly<{ x: number; y: number; width: number; height: number }>
 
-/** The pixels of a part of the room, as red, green and blue from 0 to 255. */
+/** The pixels of a part of the picture, as red, green and blue from 0 to 255. */
 const pixelsIn = async (page: Page, box: Box) => {
   const { width: shown } = page.viewportSize()!
   const scale = shown / (SCREEN_COLUMNS * CELL)
@@ -50,17 +50,10 @@ const pixelsIn = async (page: Page, box: Box) => {
   }, picture)
 }
 
-const heroPlace = (page: Page) =>
-  page.evaluate(() => {
-    if (game.screen.name !== "run") throw new Error("There is no run")
-    const { x, y } = game.screen.run.hero
-    return { x, y }
-  })
-
 /** How many colors there are, if those that are nearly the same count as one. */
 const colorsOfWall = async (page: Page) => {
-  const { x, y } = await heroPlace(page)
-  const wall = { x: x - 5 * CELL, y: y - 8 * CELL, width: 600, height: 300 }
+  // Wherever in its room the hero is, there is a wall in the middle of the picture.
+  const wall = { x: 660, y: 300, width: 600, height: 300 }
   const pixels = await pixelsIn(page, wall)
   const rough = pixels.map((color) => color.map((v) => v >> 4).join(" "))
   return new Set(rough).size

@@ -21,11 +21,13 @@ import type { Quirk } from "./quirks/quirk"
 import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture } from "./rooms/template"
+import { readPicture, type RoomTemplate } from "./rooms/template"
 import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
+import { holdPiece } from "./furniture/piece"
+import { holdOnLedges, stepFurniture } from "./stepFurniture"
 import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
@@ -54,6 +56,8 @@ export const startRun = ({
   const keeper = { random }
   const castle = buildCastle(keeper)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
+  const furnitureIn = (room: number): RoomTemplate["furniture"] =>
+    rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
   const built = plans.map((plan, room) =>
@@ -61,6 +65,7 @@ export const startRun = ({
       plan,
       castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
+      furnitureIn(room),
     ),
   )
   // Champions have numbers of their own, so that the rest of a run is as before.
@@ -105,7 +110,7 @@ export const startRun = ({
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
   const { hero } = run
-  const { grid, foes, loot } = run.rooms[run.at]
+  const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const held = run.ending === "fallen" ? NO_INPUT : input
   const { offer } = run.finds
@@ -116,11 +121,15 @@ export const stepRun = (run: Run, input: Input) => {
       readInput(hero, held)
     }
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    for (const piece of pieces) holdPiece(piece)
     holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
     return
   }
+  const ride = stepFurniture(run)
+  const wasGrounded = hero.isGrounded
   stepHero(hero, run.stats, held, grid, run.events)
+  holdOnLedges(run, wasGrounded, ride)
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)

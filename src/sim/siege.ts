@@ -3,7 +3,7 @@ import { crowned, isFree } from "./champions/court"
 import { colorRoom } from "./color"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
-import { CELL, type Cell, cellAt, type Grid } from "./grid"
+import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
@@ -149,7 +149,8 @@ const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {
     left: left - CLEAR,
     right: right + CLEAR,
     top: top - CLEAR / 2,
-    bottom: bottom + CLEAR,
+    // Who comes up through a hatch stands on the platforms right over it.
+    bottom: bottom + 2 * CLEAR,
   }
   return !gates.some((gate) => overlaps(about, gate))
 }
@@ -170,8 +171,13 @@ const shut = (run: Run, { grid }: Room, siege: Siege) => {
 
 type Place = Readonly<{ x: number; y: number }>
 
-const cellOf = ({ x, y }: Place) =>
-  [Math.floor(x / CELL), Math.floor((y - 1) / CELL)] as const
+/** The column and the row of a cell. */
+type Cells = readonly [number, number]
+
+const cellOf = ({ x, y }: Place): Cells => [
+  Math.floor(x / CELL),
+  Math.floor((y - 1) / CELL),
+]
 
 const isHeld = (grid: Grid, column: number, row: number) => {
   const under = cellAt(grid, column, row + 1)
@@ -195,13 +201,45 @@ const airOf = (grid: Grid, homes: readonly Place[]) => {
   return open
 }
 
+/** So far a hero gets with a basic jump, up and aside, in cells. */
+const JUMPS_UP = 3
+const JUMPS_ASIDE = 4
+
+/** The floors among these cells to which one can jump from where the first foes were. */
+const reachedIn = (
+  grid: Grid,
+  air: readonly Cells[],
+  homes: readonly Place[],
+): Set<Cells> => {
+  // Nobody arrives on a slope, but it is a way to other floors.
+  const floors = air.filter(
+    ([column, row]) =>
+      isHeld(grid, column, row) || isSlope(cellAt(grid, column, row + 1)),
+  )
+  const open = homes.flatMap((home) => {
+    const [at, high] = cellOf(home)
+    const under = floors.filter(([column, row]) => column === at && row >= high)
+    return under.toSorted((a, b) => a[1] - b[1]).slice(0, 1)
+  })
+  const reached = new Set(open)
+  for (const [column, row] of reached) {
+    for (const floor of floors) {
+      const isNear =
+        Math.abs(floor[0] - column) <= JUMPS_ASIDE && row - floor[1] <= JUMPS_UP
+      if (isNear) reached.add(floor)
+    }
+  }
+  return reached
+}
+
 /** Every place on a floor where there is room for a foe, and for a hero to follow. */
 export const floorsIn = (
   grid: Grid,
   doors: readonly Box[],
   homes: readonly Place[],
-): Place[] =>
-  airOf(grid, homes).flatMap(([column, row]) => {
+): Place[] => {
+  const reached = [...reachedIn(grid, airOf(grid, homes), homes)]
+  return reached.flatMap(([column, row]) => {
     const isRoomy = [-1, 0, 1].every((aside) =>
       [0, 1, 2].every(
         (up) => cellAt(grid, column + aside, row - up) === "empty",
@@ -218,6 +256,7 @@ export const floorsIn = (
     )
     return isAtDoor ? [] : [place]
   })
+}
 
 const between = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 
@@ -281,7 +320,11 @@ const open = (run: Run, room: Room, siege: Siege) => {
   siege.bars = []
   const { hero } = run
   const { seller } = run.finds
-  const others = [...room.stands, ...(seller?.room === run.at ? [seller] : [])]
+  const others = [
+    ...room.stands,
+    ...room.pieces,
+    ...(seller?.room === run.at ? [seller] : []),
+  ]
   // Next to the hero, but not on it, nor in front of what else there is.
   const places = floorsOf(room, siege).filter(
     (place) => between(place, hero) > APART,

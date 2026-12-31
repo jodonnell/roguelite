@@ -1,3 +1,6 @@
+import type { FurnitureName } from "./furniture"
+import { createPiece, type Piece } from "./furniture/piece"
+import { CELL } from "./grid"
 import { findLeaves } from "./leaves"
 import { PROPS, propByMark } from "./props"
 import { type Door, gridWith, type Plan } from "./rooms/template"
@@ -5,8 +8,28 @@ import type { Room } from "./state"
 import { createFoe, foeByMark } from "./stepFoes"
 
 /** A number that nothing in a room has yet. */
-export const nextIdIn = ({ foes, props }: Room) =>
-  Math.max(-1, ...[...foes, ...props].map(({ id }) => id)) + 1
+export const nextIdIn = ({ foes, props, pieces }: Room) =>
+  Math.max(-1, ...[...foes, ...props, ...pieces].map(({ id }) => id)) + 1
+
+/** The furniture of a room. Marks of a kind that touch are one piece, in their middle. */
+const findPieces = (
+  { marks }: Plan,
+  furniture: Readonly<Record<string, FurnitureName>>,
+): Piece[] => {
+  const isNext = (i: number) =>
+    i > 0 &&
+    marks[i - 1].mark === marks[i].mark &&
+    marks[i - 1].y === marks[i].y &&
+    marks[i - 1].x + CELL === marks[i].x
+  return marks.flatMap(({ mark, x, y }, id) => {
+    const kind = furniture[mark]
+    if (!kind || isNext(id)) return []
+    let last = id
+    while (last + 1 < marks.length && isNext(last + 1)) last += 1
+    const middle = (x + marks[last].x) / 2
+    return [createPiece(kind, id, middle, y, last - id + 1)]
+  })
+}
 
 /** Whether no foe is left in a room, and none is still to come. */
 export const isWon = ({ foes, siege }: Room): boolean =>
@@ -16,6 +39,7 @@ export const createRoom = (
   plan: Plan,
   open: readonly Door[],
   startColor: number,
+  furniture: Readonly<Record<string, FurnitureName>> = {},
 ): Room => {
   const foes = plan.marks.flatMap(({ mark, x, y }, id) => {
     const kind = foeByMark(mark)
@@ -38,6 +62,7 @@ export const createRoom = (
       const kind = propByMark(mark)
       return kind ? [{ kind, id, x, y, hits: PROPS[kind].hits }] : []
     }),
+    pieces: findPieces(plan, furniture),
     loot: [],
     siege: null,
     stands: [],

@@ -39,7 +39,10 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
         if (element instanceof HTMLCanvasElement) made.push(element)
         return element
       }) as typeof create
-      const foe = run.rooms.flatMap(({ foes }) => foes)[0]
+      // A buttress has a front that nothing gets through.
+      const foe = run.rooms
+        .flatMap(({ foes }) => foes)
+        .find(({ kind }) => kind !== "buttress")!
       run.rooms[run.at].foes = [foe]
       for (let landed = 0; landed < most;) {
         const { health } = foe
