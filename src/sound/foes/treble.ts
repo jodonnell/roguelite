@@ -4,7 +4,7 @@ import { bothWake, type Breath, pipe } from "./duet"
 import type { FoeVoice } from "./voice"
 
 /** The scale that she hangs from the ceiling, from the left or from the right. */
-const SCALE = ["D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5", "E5"].map(
+const SCALE = ["D4", "E4", "F4", "G4", "A4", "Bb4", "C5", "D5", "E5"].map(
   pitchOf,
 )
 

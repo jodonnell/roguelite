@@ -77,6 +77,6 @@ export const bothWake = (synth: Synth) => {
   pipe(at, { from: pitchOf("A4"), loud: 0.208, ...blow })
   pipe(at, { from: pitchOf("D3"), loud: 0.24, ...blow, after: 0.55 })
   // They go on at the same time, and neither gives way.
-  pipe(at, { from: pitchOf("B4"), loud: 0.192, ...blow, after: 0.95 })
+  pipe(at, { from: pitchOf("Bb4"), loud: 0.192, ...blow, after: 0.95 })
   pipe(at, { from: pitchOf("C3"), loud: 0.24, ...blow, after: 0.98 })
 }

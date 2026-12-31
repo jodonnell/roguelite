@@ -1,6 +1,6 @@
 /**
- * All that rings in the game is in tune with its music: in the mode on D that has
- * no sharps or flats.
+ * All that rings in the game is in tune with its music: in D minor, or in
+ * the keys next to it. The five notes of `RISING` are in all of those.
  */
 const SEMITONES: Readonly<Record<string, number>> = {
   C: 0,
