@@ -12,6 +12,7 @@ import { pageWell } from "./pageWell"
 import { paperVault } from "./paperVault"
 import { pendulumLoft } from "./pendulumLoft"
 import { porch } from "./porch"
+import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 
@@ -29,6 +30,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   paperVault,
   pendulumLoft,
   porch,
+  ribbonShelves,
   scullery,
   spikeWell,
 }
