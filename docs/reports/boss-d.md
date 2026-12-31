@@ -111,6 +111,11 @@ cells with nothing in front of it. The pans and the middle are taken by the scal
 - Two deeds: for him, and a folly for being thrown about. The husband has gossip of him.
 - `test/sound/warnings.test.ts`, `scripts/sounds/book.ts`: his attacks are in them.
 
+## Seen on the way
+
+`e2e/castle.spec.ts` ran out of its 90 seconds once on this branch, at the pages after the run, and passed in 60 when it was run again.
+It failed in the same place on main (38ca0de2), so I left it as it is. It is close to its limit.
+
 ## For AGENTS.md
 
 - **A boss** has no entry. It could say: a foe with `isBoss`, a room of the kind "boss", a line in `almanac.ts` and `WITH_ROOM`, a
