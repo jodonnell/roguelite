@@ -1,3 +1,4 @@
+import { windOf } from "@/src/sim/heroes/knacks/miller"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
@@ -353,6 +354,12 @@ const moves: Partial<Moves> = {
 /** A big man with a beard like a fire, and a millstone on a stick. */
 export const miller: HeroGlass = {
   moves,
+  // It glows as he holds on to it, until it turns.
+  weaponGlow: {
+    color: "#ffdf9a",
+    much: ({ hero: { knack } }) =>
+      knack?.of === "miller" ? windOf(knack) * 0.9 : 0,
+  },
   isArmInFront: true,
   anatomy: {
     scale: SCALE,

@@ -9,12 +9,14 @@ import {
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import type { Run } from "@/src/sim/state"
 import { heftOf, stoneAt, THUMP_REACH } from "@/src/sim/stone"
+import { placeOf } from "../../between"
 import { createBlooms } from "../../flour/bloom"
 import { createClouds } from "../../flour/clouds"
 import { createDust } from "../../flour/dust"
 import { createGauge, gaugePictures } from "../../flour/gauge"
 import { cloudGlass } from "../../flour/glass"
 import { createOmens } from "../../flour/omens"
+import { createPromise } from "../../flour/promise"
 import { createWake } from "../../flour/wake"
 import { createRings } from "../../glass/rings"
 import { createShards } from "../../glass/shards"
@@ -40,6 +42,7 @@ export const miller: KnackLook = {
     const clouds = createClouds()
     const omens = createOmens()
     const wake = createWake()
+    const promise = createPromise()
     const blooms = createBlooms()
     const dust = createDust()
     const rings = createRings()
@@ -190,6 +193,7 @@ export const miller: KnackLook = {
           clouds.near,
           blooms.view,
           omens.view,
+          promise.view,
           wake.view,
           dust.view,
           grit.view,
@@ -220,6 +224,7 @@ export const miller: KnackLook = {
         )
         if (isStill) return
         time += 1
+        promise.step(run)
         wake.step(run.hero, knack.turning)
         spray(run, knack)
         shed(knack)
@@ -236,6 +241,8 @@ export const miller: KnackLook = {
         // Clouds stay where they are while a blow holds all else.
         clouds.draw(knack.clouds, run.freeze > 0 ? 1 : alpha, time)
         omens.draw()
+        const { x, y } = placeOf(run.hero, now)
+        promise.draw(run, x, y)
         wake.draw()
         blooms.draw(now)
         rings.draw(now)

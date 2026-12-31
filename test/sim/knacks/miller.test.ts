@@ -4,9 +4,10 @@ import { CLOUD_STEPS, type Cloud, HANDFULS, THIN_STEPS } from "@/src/sim/flour"
 import type { Foe, Mood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
-import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
+import { type MillerKnack, windOf } from "@/src/sim/heroes/knacks/miller"
 import type { Input } from "@/src/sim/input"
 import type { Stats } from "@/src/sim/stats"
+import { hurtHero } from "@/src/sim/hurt"
 import { heftOf } from "@/src/sim/stone"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -339,14 +340,69 @@ describe("a boom", () => {
   })
 })
 
+describe("holding the key", () => {
+  const held = (run: Run) => windOf(knackOf(run))
+  const isTurning = ({ hero }: Run) => hero.move === "knack"
+
+  it("shows for a while that the stone is about to turn, and then it does", () => {
+    const run = start()
+    playUntil(run, () => held(run) > 0, { attack: true })
+    // The blow has been struck by then, as always.
+    expect(run.hero.moveSteps).toBeGreaterThan(run.stats.windup)
+    let warned = 0
+    while (!isTurning(run)) {
+      warned += 1
+      const before = held(run)
+      play(run, { attack: true }, 1)
+      if (!isTurning(run)) expect(held(run)).toBeGreaterThanOrEqual(before)
+    }
+    expect(warned).toBeGreaterThan(15)
+    expect(held(run)).toBe(0)
+  })
+
+  it("costs nothing if he lets go before that", () => {
+    const [tapped, long] = [start(), start()]
+    const keys = { right: true }
+    play(tapped, { ...keys, attack: true }, 1)
+    play(long, { ...keys, attack: true }, 1)
+    let steps = 0
+    while (held(long) < 0.9) {
+      play(tapped, keys, 1)
+      play(long, { ...keys, attack: true }, 1)
+      steps += 1
+    }
+    expect(steps).toBeGreaterThan(0)
+    play(tapped, keys, 30)
+    play(long, keys, 30)
+    expect(isTurning(long)).toBe(false)
+    expect(held(long)).toBe(0)
+    const { x, move, moveSteps, swings } = tapped.hero
+    expect(long.hero).toMatchObject({ x, move, moveSteps, swings })
+    expect(knackOf(long).handfuls).toBe(knackOf(tapped).handfuls)
+  })
+
+  it("begins anew after a hit", () => {
+    const run = start()
+    playUntil(run, () => held(run) > 0.9, { attack: true })
+    hurtHero(run, 1, run.hero.x + 1)
+    playUntil(run, ({ hero }) => hero.move === "free", { attack: true })
+    expect(held(run)).toBeLessThan(0.1)
+  })
+})
+
 describe("the turning stone", () => {
   const turn = (run: Run, steps: number, keys: Partial<Input> = {}) =>
     play(run, { ...keys, attack: true }, steps)
   const isTurning = ({ hero }: Run) => hero.move === "knack"
+  /** Holds the key until it turns, and for so many steps more. */
+  const begin = (run: Run, steps: number) => {
+    playUntil(run, isTurning, { attack: true })
+    return turn(run, steps)
+  }
 
   it("goes on after a blow for as long as attack is held", () => {
     const run = start()
-    turn(run, 60)
+    begin(run, 60)
     expect(isTurning(run)).toBe(true)
     const tapped = start()
     press(tapped, { attack: true })
@@ -375,17 +431,17 @@ describe("the turning stone", () => {
   it("is harder to stop the longer it has turned", () => {
     const stopping = (steps: number) => {
       const run = start()
-      turn(run, steps)
+      begin(run, steps)
       const from = run.step
       playUntil(run, ({ hero }) => hero.move === "free")
       return run.step - from
     }
-    expect(stopping(200)).toBeGreaterThan(stopping(30) * 1.6)
+    expect(stopping(200)).toBeGreaterThan(stopping(10) * 1.6)
   })
 
   it("drags him along when he lets it go", () => {
     const run = start()
-    turn(run, 200)
+    begin(run, 200)
     const from = run.hero.x
     playUntil(run, ({ hero }) => hero.move === "free")
     expect(run.hero.x).toBeGreaterThan(from + 2 * CELL)
@@ -394,13 +450,13 @@ describe("the turning stone", () => {
   it("grinds flour", () => {
     const run = start()
     knackOf(run).handfuls = 0
-    turn(run, 150)
+    begin(run, 150)
     expect(knackOf(run).handfuls).toBeGreaterThan(0)
   })
 
   it("lets him jump, and throw flour", () => {
     const run = start()
-    turn(run, 60)
+    begin(run, 60)
     turn(run, 1, { jump: true })
     turn(run, 6)
     expect(run.hero.isGrounded).toBe(false)
@@ -414,7 +470,7 @@ describe("the turning stone", () => {
       const run = start("#.....@.....c..........#")
       const [foe] = foesOf(run)
       calm(foe)
-      turn(run, steps)
+      begin(run, steps)
       foe.health = 1000
       foe.vx = 0
       foe.x = run.hero.x
@@ -434,14 +490,14 @@ describe("the turning stone", () => {
   it("strikes sparks", () => {
     const run = start()
     sow(run, { down: true })
-    turn(run, 60)
+    begin(run, 60)
     expect(cloudsOf(run)).toEqual([])
   })
 
   it("weighs nothing before it turns, and all it can after a while", () => {
     const run = start()
     expect(heftOf(knackOf(run).turning)).toBe(0)
-    turn(run, 400)
+    begin(run, 400)
     expect(heftOf(knackOf(run).turning)).toBe(1)
   })
 })

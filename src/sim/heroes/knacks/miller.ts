@@ -42,7 +42,7 @@ export type MillerKnack = {
   sinceThrow: number
   /** Steps until flour runs out of his hand again, in a dash. */
   sowing: number | null
-  /** For how many steps the key of the knack has been held. */
+  /** For how many steps he has held the key that makes the stone turn. */
   pressed: number
   /** The stone, while it goes round and round. */
   turning: Turning | null
@@ -60,8 +60,12 @@ const KEEPS = 0.6
 const SOW_EVERY = 4
 const SOWN_REACH = 68
 
-/** After so many steps he goes on from the throw, and turns what he holds. */
-const HOLD_STEPS = 14
+/**
+ * For so long he has to hold the key, once a blow or a throw is over, until he turns
+ * what he holds. After the first few it is seen that he is about to.
+ */
+const HOLD_STEPS = 30
+const TAP_STEPS = 8
 
 /**
  * What a blow grinds of a handful, if it is as hard as those of his stone, and a
@@ -194,19 +198,29 @@ const jump = ({ hero, events }: Run, turning: Turning) => {
   events.push({ type: "jump", x: hero.x, y: hero.y })
 }
 
-/** By which key he goes on to turn what he holds, if he does so now. */
-const holdsOn = (
-  { pressed }: MillerKnack,
-  { hero, stats }: Run,
-): Turning["key"] | null => {
-  if (!isFreeToHold(stats)) {
-    const isReady = hero.move === "free" && !hero.thrown
-    return isReady && pressed >= HOLD_STEPS ? "spell" : null
+/** How near he is to turning what he holds, from 0 to 1. Until then he can let go. */
+export const windOf = ({ pressed }: MillerKnack): number =>
+  Math.max(0, Math.min(1, (pressed - TAP_STEPS) / (HOLD_STEPS - TAP_STEPS)))
+
+/** Counts for how long he holds the key, and then lets the stone turn. */
+const holdKey = (state: MillerKnack, run: Run) => {
+  const { hero, stats } = run
+  const key = isFreeToHold(stats) ? "attack" : "spell"
+  const isStopped = hero.move === "hurt" || hero.move === "knack"
+  if (!hero.held[key] || isStopped || hero.thrown) {
+    state.pressed = 0
+    return
   }
-  // The blow is over, and he has not let go of the key yet.
-  const isStruck =
-    hero.move === "swing" && hero.moveSteps === stats.windup + stats.active
-  return isStruck && hero.held.attack ? "attack" : null
+  // In the middle of a blow or a dash it waits.
+  const isReady = hero.move === "free" || swingPhase(hero, stats) === "recovery"
+  if (isReady) state.pressed += 1
+  if (state.pressed === TAP_STEPS + 1 && isReady) tell(run, "ready", 0)
+  if (state.pressed < HOLD_STEPS || hero.move !== "free") return
+  startMove(hero, "knack")
+  hero.struck = []
+  hero.attackWait = 0
+  state.pressed = 0
+  state.turning = startTurning(run, key)
 }
 
 /** The stone hits what it passes, and strikes sparks. */
@@ -277,13 +291,7 @@ export const miller: Knack<MillerKnack> = {
         sow(state, run)
       }
     }
-    state.pressed = hero.held.spell ? state.pressed + 1 : 0
-    const key = holdsOn(state, run)
-    if (!key) return
-    startMove(hero, "knack")
-    hero.struck = []
-    hero.attackWait = 0
-    state.turning = startTurning(run, key)
+    holdKey(state, run)
   },
 
   move(state, run) {
