@@ -138,7 +138,7 @@ const SHORT_WAY = 4.4 * CELL
 /** She looks so often whether there is room for her, and how far up a slope. */
 const STRIDE = 10
 /** For so long nothing hurts her as she comes out, and with a ribbon that keeps her safe. */
-const SAFE_STEPS = 12
+const SAFE_STEPS = 20
 const RIBBON_STEPS = 28
 /** What is left of her speed as she comes out. */
 const COMES_OUT = 0.6

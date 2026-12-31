@@ -83,6 +83,7 @@ export type FoxgloveKnack = {
   /** The lights that she has thrown, and the number that the next one gets. */
   bolts: Bolt[]
   nextBolt: number
+  isBlazing: boolean
   /** Where she was at the start of this step, to leave fireflies there. */
   stood: Place
   /** The number that the next flower gets. */
@@ -610,6 +611,7 @@ const flyLights = (state: FoxgloveKnack, run: Run) => {
       tell(run, what, at)
       if (what === "grow" && flower) open(run, flower)
     },
+    state,
   )
 }
 
@@ -651,6 +653,7 @@ export const foxglove: Knack<FoxgloveKnack> = {
     flowers: [],
     seeds: [],
     bolts: [],
+    isBlazing: false,
     nextBolt: 1,
     stood: { x: 0, y: 0 },
     nextId: 1,
@@ -680,6 +683,10 @@ export const foxglove: Knack<FoxgloveKnack> = {
     flyLights(state, run)
     stepSwarm(state, run)
     stepCatching(state, run)
+  },
+
+  strike({ isBlazing }, _, blow) {
+    if (isBlazing) blow.isPiercing = true
   },
 
   felled(state, run, foe) {
