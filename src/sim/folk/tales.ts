@@ -24,6 +24,7 @@ export const endedOf = (known: Known): FolkName[] =>
 export const greetingOf = (folk: Folk, memory: Memory): Line => {
   const { met, did, fate } = memory
   if (met % 2 === 0 && folk.remembers[did]) return folk.remembers[did]
+  if (fate === "home") return folk.cameHome
   return fate === "won" ? folk.won : folk.fell
 }
 

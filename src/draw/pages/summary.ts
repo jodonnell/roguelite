@@ -2,12 +2,14 @@ import { Container, Graphics } from "pixi.js"
 import { ordinalOf } from "@/src/draw/parts"
 import { heroes } from "@/src/sim/heroes"
 import { parts } from "@/src/sim/parts"
-import type { Legacy } from "@/src/sim/legacy"
+import { isHome, type Legacy } from "@/src/sim/legacy"
 import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Feller } from "@/src/sim/feller"
 import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
+import { createPart } from "@/src/draw/glass/part"
+import { washing } from "@/src/draw/furniture/washBasket"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { createRays } from "@/src/draw/moments/rays"
@@ -22,7 +24,7 @@ import { preloadPictures } from "@/src/draw/upgrades/picture"
 import { createOutlook } from "./outlook"
 import { createFeller } from "./feller"
 import { featOf } from "./feat"
-import { lineOf, wonLine } from "./felledLines"
+import { homeLine, lineOf, wonLine } from "./felledLines"
 import type { Hands, Page } from "./page"
 import {
   FAMILY_PANES,
@@ -64,7 +66,7 @@ const countGone = (count: number) =>
   Math.max(0, Math.ceil((count - FAMILY_PANES) / FAMILY_ROW)) * FAMILY_ROW
 
 const createPane = (
-  { hero, name, hasWon, felledBy, lords = 0 }: Ancestor,
+  { hero, name, hasWon, cameHome, felledBy, lords = 0 }: Ancestor,
   pane: number,
 ) => {
   const { x, y } = placeOfPane(pane)
@@ -97,6 +99,17 @@ const createPane = (
     drop.stroke({ color: INK, width: 4 })
     view.addChild(drop)
   }
+  if (cameHome) {
+    // Whoever came home is alive, and there is a light on for it.
+    const mark = new Container({ x: 44, y: -20 })
+    const disc = new Graphics().circle(0, 0, BADGE).fill("#ffe2a0")
+    disc.stroke({ color: INK, width: 4 })
+    const basket = createPart(washing).view
+    basket.scale.set(0.3)
+    basket.y = 21
+    mark.addChild(disc, basket)
+    view.addChild(mark)
+  }
   if (felledBy) {
     // And what got the others, on a dark pane of its own
     const mark = new Container({ x: 44, y: -20 })
@@ -113,7 +126,8 @@ const createEnd = (by: Feller | null, says: string) => {
   const line = say(says, 0, 0, {
     size: 27,
     color: CREAM,
-    wrap: FELLED_WIDE,
+    // Without a picture beside it there is more room.
+    wrap: by ? FELLED_WIDE : WIDE,
     isBare: true,
   })
   const view = new Container({ y: 153 })
@@ -129,30 +143,73 @@ const createEnd = (by: Feller | null, says: string) => {
   return view
 }
 
+/** What became of its purse, in one line, and how much of it is told. */
+const purseOf = (run: Run, { family }: Legacy) => {
+  const { ending, gold: carried } = run
+  // This one is the last of the family by now.
+  const { gold, lost = 0 } = family[family.length - 1]
+  const isMost = isRecord(gold, family.slice(0, -1))
+  if (ending !== "fallen") {
+    // The first of all has something in its boots, so that there is a first upgrade.
+    const boots = gold - carried
+    const says =
+      boots > 0
+        ? `brought home, ${boots} of it in its boots`
+        : isMost
+          ? "The most that anybody ever brought home"
+          : gold > 0
+            ? "brought home, for all who come after"
+            : "Not a coin came along, but somebody did"
+    return { gold, isLost: false, isMost, says }
+  }
+  const boots = gold > 0 ? `. ${gold} more were in its boots` : ""
+  if (lost > 0) {
+    return {
+      gold: carried,
+      isLost: true,
+      isMost: false,
+      says: `lost in the castle, with all it had found${boots}`,
+    }
+  }
+  const says = boots ? `Only the ${gold} in its boots came back` : EMPTY
+  return { gold: 0, isLost: true, isMost: false, says }
+}
+const EMPTY = "It had not a coin to lose"
+
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
-  const { heir, gold, rooms, ending, felledBy, part, seenBefore } = run
+  const { heir, rooms, ending, felledBy, part, seenBefore } = run
   const hasWon = ending === "won"
-  const says = hasWon ? wonLine(heir.name) : lineOf(felledBy, heir.name)
+  const isSafe = ending === "home"
+  const says = hasWon
+    ? wonLine(heir.name)
+    : isSafe
+      ? homeLine(heir.name)
+      : lineOf(felledBy, heir.name)
   const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
   const seen = seenBefore + rooms.filter(({ isVisited }) => isVisited).length
+  const { where } = parts[part]
   const went = hasWon
     ? `Through all of the castle, by ${seen} rooms`
-    : `Fell ${parts[part].where}, the ${ordinalOf(part)} part`
+    : isSafe
+      ? `Came home by the washing basket`
+      : `Fell ${where}, the ${ordinalOf(part)} part`
   const more = feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const purse = createPurse(0, 274, 40)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
-  // This one is the last of the family by now.
-  const isMost = isRecord(gold, legacy.family.slice(0, -1))
+  const { gold, isLost, isMost, says: ofGold } = purseOf(run, legacy)
   const rays = createRays("#ffd45e")
   rays.view.position.set(0, 274)
+  // What is lost is a pale memory of gold, and struck out.
+  const strike = new Graphics({ y: 274, visible: isLost && gold > 0 })
+  if (isLost) purse.view.alpha = 0.6
   let age = 0
   const view = new Container({
     children: [
       fitTo(say(heir.name, 0, 48, { ...bare, size: 48, color: GOLD }), 450),
       fitTo(say(of, 0, 90, { ...bare, size: 27, color: SEA }), 450),
-      createEnd(hasWon ? null : felledBy, says),
+      createEnd(hasWon || isSafe ? null : felledBy, says),
       fitTo(say(went, 0, 206, { ...bare, size: 26, color: CREAM }), WIDE),
       fitTo(
         say(more, 0, 238, { ...bare, size: 23, color: feat ? SEA : PALE }),
@@ -160,15 +217,14 @@ const createTale = (run: Run, legacy: Legacy) => {
       ),
       ...(isMost ? [rays.view] : []),
       ...(gold > 0 ? [purse.view] : []),
-      say(
-        isMost
-          ? "The most that anybody ever brought home"
-          : gold > 0
-            ? "for those who come after"
-            : "Not a coin came back",
-        0,
-        gold > 0 ? 312 : 274,
-        { ...bare, size: isMost ? 27 : 24, color: isMost ? GOLD : PALE },
+      strike,
+      fitTo(
+        say(ofGold, 0, gold > 0 ? 312 : 274, {
+          ...bare,
+          size: isMost ? 27 : 24,
+          color: isMost ? GOLD : isLost ? CREAM : PALE,
+        }),
+        WIDE,
       ),
     ],
   })
@@ -177,6 +233,9 @@ const createTale = (run: Run, legacy: Legacy) => {
     draw(seconds: number) {
       age += seconds
       purse.draw(gold, seconds)
+      const half = purse.view.width / 2 + 12
+      strike.clear().moveTo(-half, 5).lineTo(half, -5)
+      strike.stroke({ color: CREAM, width: 5, cap: "round" })
       rays.draw(age, 84, Math.min(1, age * 2) * 0.8)
     },
   }
@@ -269,7 +328,9 @@ export const createSummaryPage = (hands: Hands): Page => {
       const { heir } = run
       title.text = hasWon
         ? "The castle is quiet at last"
-        : `Here ends the tale of ${heir.name}`
+        : run.ending === "home"
+          ? `${heir.name} is home again`
+          : `Here ends the tale of ${heir.name}`
       for (const child of stand.removeChildren())
         child.destroy({ children: true })
       last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
@@ -301,7 +362,7 @@ export const createSummaryPage = (hands: Hands): Page => {
       const hasLight = screen.name !== "summary" || screen.hasLight
       if (hasLight) time = Math.max(time, ARRIVES)
       else time = Math.min(time, ARRIVES - 0.01)
-      const hasWon = run.ending === "won"
+      const hasWon = isHome(run)
       const glow = surface.glow()
       if (glow && !isLit) {
         isLit = true

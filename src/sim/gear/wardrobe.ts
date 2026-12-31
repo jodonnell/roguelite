@@ -16,9 +16,9 @@ import type { Slot } from "./piece"
 /*
  * What the family has to wear, and the workshop where that gets finer.
  *
- * An heir wears what it finds until it falls. Then the family keeps one piece of
- * it, and melts the rest. So each run is about what is found in it, and still each
- * one leaves something. How many pieces the next heir may set out in is a matter of
+ * An heir wears what it finds until it falls, and then that is gone. Of what one brings
+ * home the family keeps one piece, and melts the rest. So each run is about what is
+ * found in it, and those that end well leave something. How many pieces the next heir may set out in is a matter of
  * pegs: a whole set from the start would leave nothing to look for in a castle.
  */
 
@@ -257,12 +257,16 @@ export const keep = (wardrobe: Wardrobe, kept: readonly number[]) => {
 /** Whether there is anything to be seen in the wardrobe. */
 export const hasWardrobe = ({ known }: Wardrobe): boolean => known.length > 0
 
-/** Brings what foes have left, what was learned of sets, and what was found. */
+/** Brings what foes have left, and what was found. */
 export const bringHome = (wardrobe: Wardrobe, run: Run) => {
-  const { gear, rooms } = run
   wardrobe.brought = finery(run)
   wardrobe.picks = Math.min(keepsOf(run), wardrobe.brought.length)
-  wardrobe.scraps += gear.scraps
+  wardrobe.scraps += run.gear.scraps
+}
+
+/** Learns of the sets that were seen, also from who doesn't come home. */
+export const learnSets = (wardrobe: Wardrobe, run: Run) => {
+  const { gear, rooms } = run
   const seen = [
     ...Object.values(gear.worn),
     ...gear.spoils,

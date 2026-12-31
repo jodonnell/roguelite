@@ -1,3 +1,4 @@
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import { isLit } from "@/src/sim/candles/candles"
 import type { Run } from "@/src/sim/state"
 
@@ -30,10 +31,11 @@ export const isInShare = (x: number, y: number, share: number): boolean =>
 
 /** The part of all foes of the room that have fallen, those included that still come. */
 export const shareOf = (run: Run): number => {
-  const { fallen, foes, siege, color } = run.rooms[run.at]
+  const room = run.rooms[run.at]
+  const { fallen, siege, color } = room
   if (color >= 1) return 1
   const waves = siege?.waves.reduce((sum, wave) => sum + wave.length, 0) ?? 0
-  const left = foes.length + waves + (siege?.coming.length ?? 0)
+  const left = holdersOf(room).length + waves + (siege?.coming.length ?? 0)
   const all = fallen.length + left
   return all === 0 ? 1 : fallen.length / all
 }

@@ -202,4 +202,9 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The fat pipes were spared. The tall one was not.",
     "Nobody asked for an encore.",
   ],
+  vespergilt: [
+    "The Vespergilt has been cashed in.",
+    "It had hunted gold for four hundred years. % found it in one.",
+    "The hunter was hunted, and turned out to be worth it.",
+  ],
 }

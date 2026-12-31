@@ -78,6 +78,8 @@ export const selvage: Folk = {
     out: "I let #last out. Went round corners like a curtain, they say.",
   },
   fell: "#last came back to me in pieces. Good pieces, love. I used them all.",
+  cameHome:
+    "#last went home with the washing, love. Clean, dry and in one piece.",
   won: "#last won in my stitching. The stitching held. I only mention it.",
   small: [
     "Don't pull at it, love.",

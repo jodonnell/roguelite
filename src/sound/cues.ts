@@ -92,6 +92,8 @@ export type Cue = Readonly<
     | { type: "crack"; cracks: number }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
+    /** The hunter is a room or two away: from 0, as far as it is heard, to 1. */
+    | { type: "hunterNears"; near: number }
     /** A blow on what guards this foe, which did nothing. */
     | { type: "clang"; foe: FoeName }
     | { type: "heroHurt"; hero: HeroName }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import type { FindName } from "@/src/sim/finds"
+import { type FindName, findNames, findOf } from "@/src/sim/finds"
 import { LATE_STEPS } from "@/src/sim/finds/lateClock"
+import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
@@ -42,6 +43,30 @@ const lostBy = (run: Run) => run.stats.health - run.hero.health
 const plain = plainRun([])
 const plainBlow = blowOf(plain)
 touch(plain)
+
+describe("all that is thorny at once", () => {
+  it("still leaves a part of a hit, instead of mending the hero", () => {
+    const thorny = findNames.filter((name) => findOf(name).theme === "thorns")
+    const run = plainRun(thorny)
+    touch(run)
+    expect(lostBy(run)).toBeGreaterThan(0)
+    expect(lostBy(run)).toBeLessThan(lostBy(plain))
+  })
+})
+
+describe("a stone that is swung steadier than steady", () => {
+  it("has no hit mend the hero", () => {
+    const run = plainRun([])
+    run.stats.steadiness = 1.5
+    playUntil(run, isReady)
+    run.hero.health = 10
+    play(run, { attack: true }, 1)
+    expect(run.hero.move).toBe("swing")
+    run.hero.safeSteps = 0
+    hurtHero(run, 8, run.hero.x + 50)
+    expect(run.hero.health).toBeLessThanOrEqual(10)
+  })
+})
 
 describe("the duchess's cushion", () => {
   it("throws needles at all around when the hero is hurt, once each", () => {

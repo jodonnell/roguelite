@@ -6,6 +6,7 @@ import { byBoldness } from "./climb"
 import { colorRoom } from "./color"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
+import { holdersOf, isHere } from "./hunter/hunter"
 import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
 import { isGoingIn } from "./lordDoors"
@@ -212,7 +213,7 @@ const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {
   return !gates.some((gate) => overlaps(about, gate))
 }
 
-const shut = (run: Run, { grid }: Room, siege: Siege) => {
+const shut = (run: Run, { grid, loot }: Room, siege: Siege) => {
   siege.state = "shut"
   siege.steps = 0
   // The great door of a lord is shut anyway.
@@ -226,6 +227,12 @@ const shut = (run: Run, { grid }: Room, siege: Siege) => {
         siege.bars.push({ column, row, was: grid[row][column] })
         grid[row][column] = "solid"
       }
+    }
+  }
+  // What lies in a doorway would be in the wall, so it comes to the hero.
+  for (const one of loot) {
+    if (siege.gates.some((gate) => overlaps(boxOf(one), gate))) {
+      one.isTaken = true
     }
   }
   run.events.push({ type: "gatesShut", x: run.hero.x, y: run.hero.y })
@@ -443,7 +450,9 @@ export const stepSiege = (run: Run) => {
   if (!siege || siege.state === "won" || run.ending) return
   const hasGates = siege.gates.length > 0
   if (hasGates && siege.state === "open") {
-    if (isClearOfDoors(run, siege) && !isGoingIn(run)) shut(run, room, siege)
+    // Nobody is locked in with the hunter.
+    const isLetBe = isGoingIn(run) || isHere(run)
+    if (isClearOfDoors(run, siege) && !isLetBe) shut(run, room, siege)
     return
   }
   if (siege.coming.length > 0) {
@@ -451,7 +460,7 @@ export const stepSiege = (run: Run) => {
     if (siege.steps >= COMING_STEPS) arrive(run, room, siege)
     return
   }
-  if (room.foes.length > 0) {
+  if (holdersOf(room).length > 0) {
     siege.steps = 0
     return
   }

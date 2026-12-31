@@ -52,6 +52,7 @@ import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { wallMap } from "./wallMap"
+import { washBasket } from "./washBasket"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
@@ -120,6 +121,14 @@ import { chimneyPot } from "./chimneyPot"
 import { oldVane } from "./oldVane"
 import { greatDoor } from "./greatDoor"
 import { greatRecord } from "./greatRecord"
+import { bookAhead } from "./bookAhead"
+import { catBooks } from "./catBooks"
+import { leak } from "./leak"
+import { pail } from "./pail"
+import { sootShape } from "./sootShape"
+import { strayPage } from "./strayPage"
+import { tornBook } from "./tornBook"
+import { supperHatch } from "./supperHatch"
 import { fallingStar } from "./fallingStar"
 import { farRoof } from "./farRoof"
 import { fullStop } from "./fullStop"
@@ -228,6 +237,7 @@ const everything = () =>
     twinBells,
     visor,
     wallMap,
+    washBasket,
     waxLid,
     weatherPair,
     weddingBells: dangler,
@@ -264,6 +274,15 @@ const everything = () =>
     shadowJar,
     shyPot,
     tableForTwo,
+    // And these are at home in the two lowest parts: see `src/sim/secrets/low/`.
+    bookAhead,
+    catBooks,
+    leak,
+    pail,
+    sootShape,
+    strayPage,
+    supperHatch,
+    tornBook,
     // These are high up: see `src/sim/secrets/high/`.
     fallingStar,
     farRoof,

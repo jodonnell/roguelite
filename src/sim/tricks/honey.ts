@@ -1,13 +1,13 @@
+import { bearsLikeLord } from "@/src/sim/champions/bearing"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import { isHeavy } from "./around"
 
 const HEAVY_PART = 0.4
 
 /** Holds a foe quite still. What it was about to do, it has to begin anew. */
 export const holdFast = (foe: Foe, steps: number): boolean => {
-  if (kindOf(foe.kind).isBoss || foe.safeSteps > 0) return false
+  if (bearsLikeLord(foe) || foe.safeSteps > 0) return false
   const lasts = Math.round(steps * (isHeavy(foe) ? HEAVY_PART : 1))
   foe.heldSteps = Math.max(foe.heldSteps, lasts)
   if (!isHeavy(foe)) {

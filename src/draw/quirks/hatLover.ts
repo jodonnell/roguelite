@@ -615,6 +615,18 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     disc(0, -7, 5, 5, "#6fd3ff", { outer: 3, light: 1.4 }),
   ],
+  /** Two tall ears, and the clasp of a purse between them. */
+  vespergilt: ([plum, gilt, ivory]) => [
+    {
+      points: [-22, 0, -30, -34, -10, -14, 0, -19, 10, -14, 30, -34, 22, 0],
+      colors: [plum],
+      outer: 4,
+      light: 1.2,
+      cut: half,
+    },
+    brim(gilt, 25),
+    disc(0, -6, 5.5, 5.5, ivory ?? gilt, { outer: 3, light: 1.2 }),
+  ],
   /** Three pipes of an organ, on a band. */
   treble: ([a, b, c]) => [
     {

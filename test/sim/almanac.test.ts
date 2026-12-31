@@ -4,6 +4,7 @@ import { almanacFor, type Custom, sinceOf, type Sort } from "@/src/sim/almanac"
 import { ATTRACTIONS } from "@/src/sim/attractions"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
+import { isHunter } from "@/src/sim/hunter/hunter"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -122,9 +123,13 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
   })
 
   it("has all of it that is new", () => {
+    // The hunter is in no room of its own.
     const newFoes = (Object.keys(foes) as FoeName[]).filter(
       (foe) =>
-        isNew("foe", foe) && !kindOf(foe).isBoss && !kindOf(foe).byCandle,
+        isNew("foe", foe) &&
+        !kindOf(foe).isBoss &&
+        !kindOf(foe).byCandle &&
+        !isHunter({ kind: foe }),
     )
     const newRooms = (Object.keys(rooms) as RoomName[]).filter((room) => {
       // Those without a page of their own are too many.

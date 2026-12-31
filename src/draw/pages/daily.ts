@@ -61,7 +61,7 @@ export const createDailyPage = (hands: Hands): Page => {
   const tellBest = ({ days }: Legacy, day: string) => {
     const best = days.find((one) => one.day === day)
     if (!best)
-      return "Nobody has been there yet. It has gold for the family, once."
+      return "Nobody has been there yet. It pays the first who comes home."
     const { hasWon, steps, rooms, of, tries } = best
     const what = hasWon
       ? `Won in ${timeOf(steps)}`
@@ -92,7 +92,9 @@ export const createDailyPage = (hands: Hands): Page => {
       run &&
       (run.ending === "won"
         ? `Won back in ${timeOf(run.step)}`
-        : "Not today. Or not yet.")
+        : run.ending === "home"
+          ? `Came home, with ${run.gold} gold`
+          : "Not today. Or not yet.")
     words.addChild(
       say(
         ending ?? `${parts[part].name} today, the same for everybody`,

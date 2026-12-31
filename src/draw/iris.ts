@@ -1,6 +1,8 @@
 import { Container, Graphics } from "pixi.js"
 import { GOING_STEPS } from "@/src/sim/hidden/goIn"
+import { wayHomeIn } from "@/src/sim/homeward"
 import type { Run } from "@/src/sim/state"
+import { smooth } from "./between"
 import type { Corner } from "./hud/clear"
 import { line } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
@@ -11,7 +13,7 @@ import { MILK } from "./secrets/paint"
 
 /*
  * What is seen on the way into a hidden room: a rose window closes around the hero, and
- * opens again on the other side.
+ * opens again on the other side. It closes around whoever is taken home, too.
  */
 
 /** The leaves of the window around a hole of this size. They grow and shrink with it. */
@@ -46,6 +48,8 @@ const leaves: Glass = Array.from({ length: LEAVES }, (_, i) => {
 })
 
 const OPENS_STEPS = 40
+/** The steps of the ending in which it closes around a basket that has gone up. */
+const HOME = { from: 64, to: 122 }
 const WIDEST = 1500
 
 export const createIris = () => {
@@ -72,7 +76,8 @@ export const createIris = () => {
     view,
     step(run: Run) {
       // It has to be there when somebody finds a way in.
-      if (run.hidden.ways.some(({ room }) => room === run.at)) {
+      const isNear = run.hidden.ways.some(({ room }) => room === run.at)
+      if (isNear || wayHomeIn(run)) {
         preloadGlass([leaves])
       }
       const isGoing = run.hidden.going !== null
@@ -83,13 +88,20 @@ export const createIris = () => {
     },
     draw(run: Run, alpha: number, { x, y, scale }: Corner) {
       const { going } = run.hidden
-      view.visible = going !== null || opening !== null
+      const isHome = run.ending === "home" && run.endingSteps >= HOME.from
+      view.visible = going !== null || opening !== null || isHome
       if (!view.visible) return
       const { hero } = run
       view.position.set(
         (hero.x - x) * scale,
         (hero.y - hero.height / 2 - y) * scale,
       )
+      if (isHome) {
+        const steps = run.endingSteps + alpha - HOME.from
+        const left = 1 - smooth(steps / (HOME.to - HOME.from))
+        drawHole(left ** 1.8 * WIDEST * 0.8, (1 - left) * 1.5)
+        return
+      }
       const part = going
         ? 1 - easeOut(Math.min(1, (going.steps + alpha) / (GOING_STEPS - 5)))
         : easeOut(Math.min(1, ((opening ?? 0) + alpha) / OPENS_STEPS)) ** 1.6

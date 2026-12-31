@@ -81,6 +81,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "rope",
     "umbrella",
   ],
+  vespergilt: ["dons", "rush", "purse", "drop"],
 }
 /** The halls of the lords, each of which has a door that is heard. */
 const LORDS_HALLS = parts.map(({ boss }) => boss)
@@ -319,6 +320,15 @@ export const readBook = (): Book => ({
         const [piece, what] = split(told)
         return entry(told, { type: "furniture", piece, what, id: 0 })
       }),
+    // What the way home tells is in the rules of going home.
+    ...["takes", "rings", "lets", "drops", "hoists"].map((what) =>
+      entry(`washBasket ${what}`, {
+        type: "furniture",
+        piece: "washBasket",
+        what,
+        id: 0,
+      }),
+    ),
     ...["dinnerGong", "flatIron", "toyRam"].map((piece) =>
       entry(`${piece} warns`, {
         type: "furniture",

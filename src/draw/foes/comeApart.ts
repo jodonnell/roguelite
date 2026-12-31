@@ -376,6 +376,15 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "clatters",
     but: { sails: ["cape"], sinks: ["inside"], topples: ["foot"] },
   },
+  vespergilt: {
+    most: "sails",
+    but: {
+      springs: ["nearCord", "farCord"],
+      topples: ["head", "skull"],
+    },
+    apart: 3,
+    isFromBelow: true,
+  },
 }
 
 const mannerOf = ({ most, but = {} }: Parting, name: string): Manner => {

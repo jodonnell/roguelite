@@ -30,6 +30,7 @@ const NAMES: Readonly<Record<Action, string>> = {
   dash: "Dash",
   spell: "Knack, or fireflies",
   conjure: "Found spell",
+  map: "Map, while held",
   pause: "Pause",
   mute: "Mute",
   louder: "Louder",

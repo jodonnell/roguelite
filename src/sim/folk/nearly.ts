@@ -108,6 +108,8 @@ export const nearly: Folk = {
     fooled: "#last has a button of mine. I want it back. I don't.",
   },
   fell: "#last is very well, I hear. That is a lie, but it is a kind one.",
+  cameHome:
+    "#last went home in the royal basket. I lent it. It is not my basket.",
   won: "#last won? I taught them all of it. Some of it. I waved.",
   small: [
     "The jars are empty now. That one is true, sadly.",
