@@ -28,7 +28,7 @@ computer, and all that waits for frames takes longer. The bot plays, and two run
 | Fights of a minute, middle and 1 in 100        | 10.1 and 32.9 ms        | 9.2 and 30.1 ms                                    |
 | The same with all ten candles                  | 7.1 and 26.7 ms         | 8.0 and 24.9 ms                                    |
 | With candles, first 12 seconds of play, draws  | 190                     | 82                                                 |
-| Graphics card, ten heirs in a row, most        | 782 MB, and growing     | 472 MB, and flat                                   |
+| Graphics card, ten heirs in a row, most        | 782 MB, and growing     | 450 to 472 MB, and flat from the eighth on         |
 | Graphics card, after 20 minutes on seed 7      | 738 MB, 840 at most     | 402 MB, 566 at most (before the pages were mended) |
 
 The first room in glass is the only wait that a player may still notice. It is 2.8 seconds of painting on two threads, and no part of it stands out.
@@ -56,7 +56,8 @@ after it was entered, before and after. Look at the two fish and at the large ha
 
 **What is weak**
 
-- **Memory of the computer:** painted pixels are kept, 0.6 to 0.7 GB after ten heirs, about as much as before. It is flat by then. To paint again what is far
+- **Memory of the computer:** painted pixels are kept, 0.6 to 0.7 GB after ten heirs, about as much as before. It was flat by then
+  in one run, and still grew by 15 MB for each heir in another. To paint again what is far
   away would halve it, and show plain glass now and then.
 - **`NEXT` in `screens.ts` has to know of a new page.** If it doesn't, the page still works, and takes one longer frame as it is first drawn.
 - Nobody has measured this on a real laptop.
