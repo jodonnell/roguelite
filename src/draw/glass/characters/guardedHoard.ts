@@ -279,6 +279,7 @@ export const guardedHoard: Character = {
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,
+  boards: ["#8fa2bc", "#9cafc6", "#8496b2"],
   hasRoses: false,
   back(cut) {
     // The niche: ribs that run together behind his head

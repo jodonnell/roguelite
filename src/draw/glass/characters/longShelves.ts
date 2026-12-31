@@ -1,7 +1,8 @@
-import { bricks, fan } from "../cuts"
+import { bricks, fan, strips } from "../cuts"
 import { box, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { block } from "./holding"
 import { at, beam, board, books, cells } from "./joinery"
 
 const WOOD = { colors: ["#5c4058", "#664660", "#523a52", "#704e60"] }
@@ -90,7 +91,7 @@ const vault = (cut: Cutter, middle: number, i: number) => {
 type Case = Readonly<{
   from: number
   to: number
-  /** Where its shelves are. Those on which one stands are among them. */
+  /** Where its shelves are. All of them can be stood on. */
   shelves: readonly number[]
   foot: number
 }>
@@ -119,20 +120,13 @@ const bookcase = (cut: Cutter, { from, to, shelves, foot }: Case) => {
   for (const x of [from, to - 0.36]) {
     board(cut, [x, top, 0.36, foot - top], { ...WOOD, light: 0.44 })
   }
-  for (const y of shelves) {
-    board(cut, [from, y, to - from, 0.36], {
-      ...WOOD,
-      light: 0.54,
-      unlit: 0.98,
-    })
-  }
 }
 
 const CASES: readonly Case[] = [
-  { from: 12, to: 21, shelves: [8, 11, 13.1], foot: FLOOR },
+  { from: 12, to: 21, shelves: [8, 11], foot: FLOOR },
   { from: 24, to: 29, shelves: [9, 12], foot: FLOOR },
   { from: 67, to: 72, shelves: [9, 12], foot: FLOOR },
-  { from: 75, to: 84, shelves: [8, 11, 13.1], foot: FLOOR },
+  { from: 75, to: 84, shelves: [8, 11], foot: FLOOR },
   { from: 35, to: 41, shelves: [25, 28, 31], foot: 34 },
   { from: 55, to: 61, shelves: [25, 28, 31], foot: 34 },
 ]
@@ -170,7 +164,6 @@ const lamp = (cut: Cutter, x: number, top: number, long: number) => {
 
 /** The rails go over a hole on a tower of beams, and its boards are the way down. */
 const trestle = (cut: Cutter) => {
-  board(cut, [42, 15.3, 12, 0.36], { ...WOOD, light: 0.54, unlit: 0.98 })
   for (const way of [-1, 1]) {
     const x = (v: number) => 48 + way * v
     // Two posts to a side, from the floor of the stacks to the rails
@@ -182,20 +175,7 @@ const trestle = (cut: Cutter) => {
     }
     beam(cut, [x(5), 24.4, x(7.6), 22.3], 0.28, { ...WOOD, light: 0.42 })
     beam(cut, [x(2.4), 33.6, x(4.6), 30.4], 0.24, { ...WOOD, light: 0.36 })
-    const [from, to] = way < 0 ? [40, 45] : [51, 56]
-    board(cut, [from, 22, to - from, 0.4], {
-      ...WOOD,
-      light: 0.56,
-      unlit: 0.98,
-    })
-    const [low, high] = way < 0 ? [43, 46] : [50, 53]
-    board(cut, [low, 19, high - low, 0.4], {
-      ...WOOD,
-      light: 0.56,
-      unlit: 0.98,
-    })
   }
-  board(cut, [46, 17, 4, 0.4], { ...WOOD, light: 0.56, unlit: 0.98 })
 }
 
 /** A gallery round the top of the wall, with a box on it to reach the hatch from. */
@@ -215,9 +195,6 @@ const gallery = (cut: Cutter, middle: number) => {
   }
   board(cut, [middle - 6, 3.75, 3.6, 0.2], BRASS)
   board(cut, [middle + 2.4, 3.75, 3.6, 0.2], BRASS)
-  board(cut, [middle - 6, 5, 12, 0.42], { ...WOOD, light: 0.56, unlit: 0.98 })
-  board(cut, [middle - 2, 4, 4, 1], { colors: ["#4c6a7a"], light: 0.44 })
-  board(cut, [middle - 2, 4, 4, 0.28], BRASS)
 }
 
 const stacks = (cut: Cutter) => {
@@ -296,6 +273,14 @@ export const longShelves: Character = {
     for (const middle of [16, 80]) gallery(cut, middle)
     for (const x of [6, 36, 60, 89]) lamp(cut, x, vaultAt(x), 2)
   },
+  holds(cut) {
+    for (const middle of [16, 80]) {
+      block(cut, [middle - 2, 4, 4, 1], {
+        colors: ["#4c8296", "#568ca0"],
+        cut: strips(0, 60),
+      })
+    }
+  },
   front(cut) {
     // Ribs of the vaults, and the columns that they come down on
     for (const x of [32, 64]) {
@@ -311,8 +296,8 @@ export const longShelves: Character = {
     }
     board(cut, [4, 15, 88, 0.22], { ...BRASS, light: 0.6, unlit: 1 })
     for (const x of [3, 92]) {
-      board(cut, [x, 14, 1, 1], { colors: ["#7c4a50"], light: 0.5 })
-      board(cut, [x, 14, 1, 0.24], BRASS)
+      block(cut, [x, 14, 1, 1], { colors: ["#b0705c"] })
+      board(cut, [x, 14, 1, 0.24], { ...BRASS, light: 0.9, unlit: 0.9 })
       cut(ellipse(at(x + 0.5), at(14.6), 17, 17, 16), { ...BRASS, light: 0.58 })
     }
   },

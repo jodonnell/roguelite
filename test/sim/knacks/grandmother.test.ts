@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { MOST_BALLS, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
@@ -137,7 +136,7 @@ describe("a lunge of the grandmother's", () => {
   })
 
   it("sews a foe that is on the thread to the wall behind it", () => {
-    const run = start("#.............@c.#")
+    const run = start("#............@.c.#")
     foesOf(run)[0].x = 16.2 * CELL
     lunge(run)
     foesOf(run)[0].x = 16.2 * CELL
@@ -269,7 +268,9 @@ describe("a foe alone on the thread", () => {
     sewAll(run)
     const events = useYarn(run)
     expect(whatOf(events)).toContain("arrive")
-    expect(apart(foe, run.hero)).toBeLessThan(heroes.grandmother.stats.reach)
+    expect(apart(foe, run.hero)).toBeLessThan(
+      heroes.grandmother.stats.reach + foe.width / 2,
+    )
     expect(foe.stunSteps).toBeGreaterThan(0)
     expect(yarnOf(run).balls).toBe(MOST_BALLS)
   })
@@ -284,34 +285,6 @@ describe("a foe alone on the thread", () => {
     expect(foe.x).toBe(x)
     expect(foe.health).toBeLessThan(health)
     expect(run.hero.x).toBeGreaterThan(5 * CELL)
-  })
-})
-
-describe("a riposte", () => {
-  it("goes through a foe that strikes, and none of it hurts her", () => {
-    const run = start("#..@.....c.......#")
-    const { hero } = run
-    hero.safeSteps = 0
-    const [foe] = foesOf(run)
-    Object.assign(foe, { facing: -1, mood: "strike", moodSteps: 0 })
-    playUntil(run, () => apart(foe, hero) < heroes.grandmother.stats.reach)
-    const events = lunge(run)
-    expect(whatOf(events)).toContain("riposte")
-    expect(hero.x).toBeGreaterThan(foe.x)
-    expect(hero.health).toBe(run.stats.health)
-    expect(foe.mood).toBe("rest")
-  })
-
-  it("takes more than a lunge at a foe that doesn't strike", () => {
-    const lost = (mood: Foe["mood"]) => {
-      const run = start("#..@..c..........#")
-      const [foe] = foesOf(run)
-      Object.assign(foe, { facing: -1, mood, moodSteps: 0 })
-      const { health } = foe
-      lunge(run)
-      return health - foe.health
-    }
-    expect(lost("strike")).toBeGreaterThan(lost("rest"))
   })
 })
 

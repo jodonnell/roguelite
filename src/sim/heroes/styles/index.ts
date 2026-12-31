@@ -1,4 +1,5 @@
 import type { HeroName } from "@/src/sim/heroes"
+import { grandmother } from "./grandmother"
 import { magpie } from "./magpie"
 import type { Style } from "./style"
 
@@ -9,4 +10,4 @@ let styles: Styles | null = null
  * The style of each hero that has one. They are put together only when one is
  * needed, as the knacks are: the rules call the styles, and the styles the rules.
  */
-export const allStyles = (): Styles => (styles ??= { magpie })
+export const allStyles = (): Styles => (styles ??= { grandmother, magpie })
