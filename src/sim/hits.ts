@@ -6,6 +6,7 @@ import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
+import { blowOn } from "./tricks"
 
 const PROP_FREEZE = 3
 
@@ -53,7 +54,8 @@ export const hitIn = (
   const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     struck.push(foe.id)
-    hurtFoe(run, foe, damageTo(foe), wayTo(foe), pushTo?.(foe))
+    const way = wayTo(foe)
+    hurtFoe(run, foe, blowOn(run, foe, damageTo(foe), way), way, pushTo?.(foe))
   }
   for (const prop of propsMet) {
     struck.push(prop.id)

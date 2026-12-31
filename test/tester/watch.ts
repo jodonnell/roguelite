@@ -1,3 +1,6 @@
+import type { FindName } from "@/src/sim/finds"
+import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
+import { TABLE_COST } from "@/src/sim/finds/tableForOne"
 import { type Body, boxOf } from "@/src/sim/body"
 import {
   CELL,
@@ -67,6 +70,12 @@ const goldIn = ({ loot, foes }: Room) =>
 const goldOf = (run: Run) =>
   run.rooms.reduce((sum, room) => sum + goldIn(room), run.gold)
 
+/** Finds that eat gold whenever they do something. */
+const COST: Partial<Record<FindName, number>> = {
+  purseWithTeeth: BITE_COST,
+  tableForOne: TABLE_COST,
+}
+
 /** What a jar or a foe pays here, by the hero's share. */
 const paid = (run: Run, gold: number) =>
   Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
@@ -105,27 +114,38 @@ export const watch = (run: Run) => {
     room = at
   }
 
+  /** Whether cards were looked at before this step: then finds are bought. */
+  let hadCards = false
+
   const watchGold = () => {
     for (const event of run.events) {
+      if (event.type === "find") gold -= COST[event.find] ?? 0
       if (event.type === "foeFell") gold += paid(run, kindOf(event.kind).gold)
+      if (event.type === "pocket") gold += event.value
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, PROPS[event.prop].gold)
       }
     }
     const now = goldOf(run)
-    if (now !== gold) tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
+    if (now !== gold && !hadCards)
+      tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
     gold = now
+    hadCards = run.finds.offer !== null
     if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")
   }
 
   const watchHealth = () => {
     const { hero, stats, events } = run
     let most = health
-    let least = health
+    // Late wounds come one by one.
+    let least = health - (run.finds.has.includes("lateClock") ? 1 : 0)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
-      if (event.type === "cake") most += event.value
+      if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
+      if (event.type === "find" && event.find === "spareTomorrow") {
+        most = stats.health
+      }
     }
     if (hero.health > most) tell("health out of nothing")
     if (hero.health < Math.max(0, least)) tell("health lost without a hit")

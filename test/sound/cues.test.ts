@@ -532,7 +532,7 @@ describe("what is heard of the pages", () => {
     /** The page after a run, as it will be on claude/pages. */
     const summary = (hasLight: boolean) => {
       const run = toRun()
-      return { name: "summary" as const, run, hasLight }
+      return { name: "summary" as const, run, hasLight, opened: [] }
     }
 
     it("is heard to leave, and to come", () => {
@@ -543,7 +543,7 @@ describe("what is heard of the pages", () => {
         "lightLeft",
       ])
       expect(listen({ ...game, screen })).toEqual([])
-      const there = { ...screen, hasLight: true }
+      const there = { ...screen, hasLight: true, opened: [] }
       const cues = listen({ ...game, screen: there })
       expect(typesOf(cues)).toEqual(["hush", "lightCame"])
     })
@@ -551,7 +551,9 @@ describe("what is heard of the pages", () => {
 
   it("tells an upgrade that is bought from one that is too dear", () => {
     press("confirm")
-    press("up")
+    if (game.screen.name !== "upgrades") throw new Error("There is no page")
+    game.screen.chosen = "porridge"
+    play(1)
     expect(typesOf(press("confirm"))).toEqual(["tooDear"])
     game.legacy.gold = 10_000
     expect(typesOf(press("confirm"))).toEqual(["bought"])

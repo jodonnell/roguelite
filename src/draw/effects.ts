@@ -10,6 +10,7 @@ import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Flashes } from "./flashes"
+import { CALM_STEPS } from "@/src/sim/tricks"
 import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
 import { createPart } from "./glass/part"
@@ -72,6 +73,7 @@ const GLINT_EVERY = 50
 const WHITE = "#ffffff"
 const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
 const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
+const SHELL = ["#fff6e0", "#ffe9c0", "#c8e0ff"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
@@ -88,8 +90,10 @@ const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
 const SHOT_COLORS = {
   bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
+  charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  flame: ["#ffd45a", "#8ff0d0", "#fff2b8"],
   groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
   knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
@@ -237,6 +241,23 @@ export const createEffects = (
       to: { x: x + side * 60, y: y - 30 },
       colors: foeGlasses[foe.kind].splinters,
       busy: mustBeSeen(run),
+    })
+  }
+
+  /** For as long as the next swing is a harder one, slivers of light rise around her. */
+  const showCalm = ({ step, hero }: Run) => {
+    if (hero.calmSteps <= CALM_STEPS || step % 5 > 0) return
+    const aside = Math.sin(step * 2.4) * 62
+    const from = { x: hero.x + aside, y: hero.y - 24 - (step % 5) * 12 }
+    burst(from, {
+      count: 1,
+      colors: AIR,
+      vy: -3,
+      speed: 0.4,
+      size: 30,
+      gravity: 0,
+      life: 34,
+      inFront: 1,
     })
   }
 
@@ -636,6 +657,11 @@ export const createEffects = (
         glow(event, 120, "#d9ff7a")
         glint(event, 1.1, "#f4ffd0")
         break
+      case "stray":
+        // The lid jumps.
+        ring(event, 44, SHOT_COLORS.firefly, 11)
+        glint(event, 0.8, "#f4ffd0")
+        break
       case "moth":
         burst(event, {
           count: 14,
@@ -646,6 +672,54 @@ export const createEffects = (
         })
         say("flutter!", { x, y: y - 100 }, { color: "#f5ecd2" })
         shakeBy(6)
+        break
+      case "hatch": {
+        const from = middleOf(hero)
+        for (const reach of [130, 260, 420]) ring(from, reach, SHELL, 26)
+        glow(from, 460, "#ffe2a0", 30)
+        beams(from, 380, PAPER, 34)
+        burst(from, {
+          count: 26,
+          inFront: 6,
+          colors: SHELL,
+          vy: -6,
+          speed: 15,
+          size: 40,
+          life: 50,
+          headStart: 2,
+        })
+        numbers.heal(event.value, { x, y: y - 170 })
+        say("crack!", { x, y: y - 230 }, { color: "#fff0c4", size: 0.8 })
+        break
+      }
+      case "helm":
+        for (const [i, reach] of [120, 190, 260].entries()) {
+          ring(event, reach, GOLD, 16 + i * 5)
+        }
+        glow(event, 320, "#ffd45a")
+        say(
+          "dong!",
+          { x, y: y - 120 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
+        shakeBy(10)
+        break
+      case "calm": {
+        // A glint, at the height of her eyes
+        const from = { x: x + hero.facing * 20, y: y - 96 }
+        ring(from, 70, AIR)
+        glow(from, 150, "#a9d8ff")
+        glint(from, 1.6, AIR[1])
+        break
+      }
+      case "pocket":
+        glow(event, 120, "#ffd45a")
+        burst(event, { count: 8, colors: GOLD, vy: -7, speed: 7, size: 22 })
+        say(
+          "yoink!",
+          { x, y: y - 110 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
         break
       case "quarrel":
         ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
@@ -807,6 +881,7 @@ export const createEffects = (
       sparks.step(grid)
       wrecks.step(grid)
       trail(run)
+      showCalm(run)
       glitter(run)
       const due = later.filter(({ steps }) => steps <= 0)
       later = later.filter(({ steps }) => steps > 0)

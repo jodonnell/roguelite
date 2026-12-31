@@ -98,7 +98,10 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     return run
   }
   const step = (run: Run, input: Input) => {
+    const { health } = run.hero
     stepRun(run, input)
+    // A foe that falls just as it takes a weapon heals it to what is real.
+    if (isSturdy && run.stats !== known) run.hero.health = health
     toughen(run)
   }
   return { heir, levels, keeper, start, step }

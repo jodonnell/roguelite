@@ -109,17 +109,16 @@ const isAtTip = ({ hero, stats }: Run, foe: Foe): boolean => {
   return gap >= stats.reach * stats.tipFrom
 }
 
-/** What a swing takes from a foe, by where it meets it. */
-const swingDamage = (run: Run, foe: Foe): number => {
+/** What a swing takes at its best, by all that went before it. */
+export const powerOf = (run: Run): number => {
   const { hero, stats } = run
   const held = hero.charge / Math.max(1, stats.chargeSteps)
-  return (
-    stats.damage *
-    (isAtTip(run, foe) ? 1 : stats.nearDamage) *
-    angerOf(run) *
-    (1 + (stats.chargeDamage - 1) * held)
-  )
+  return stats.damage * angerOf(run) * (1 + (stats.chargeDamage - 1) * held)
 }
+
+/** What it takes from a foe, by where it meets it. */
+const swingDamage = (run: Run, foe: Foe): number =>
+  powerOf(run) * (isAtTip(run, foe) ? 1 : run.stats.nearDamage)
 
 /** Hits whatever the hero's weapon is on. */
 export const strike = (run: Run) => {

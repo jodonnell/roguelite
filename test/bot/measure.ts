@@ -94,6 +94,7 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
     random,
     heir,
     stats: statsOf(heir, levels),
+    levels,
     color: 0,
   })
   const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })
