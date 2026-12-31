@@ -48,10 +48,10 @@ export type Painting = Readonly<{
 
 /**
  * Work that can be left after each of its steps. A step that gives a promise waits
- * for that, and other work can go on meanwhile. One that says "sent" has sent a
- * picture to the graphics card, of which few should go in one frame.
+ * for that, and other work can go on meanwhile. One that gives a number has sent
+ * so many bytes to the graphics card, of which few should go in one frame.
  */
-export type Pieces<Result> = Generator<Promise<unknown> | "sent" | void, Result>
+export type Pieces<Result> = Generator<Promise<unknown> | number | void, Result>
 
 /** Pixels for each unit: it is still sharp on the heirs' cards. */
 export const GLASS_RESOLUTION = 2
