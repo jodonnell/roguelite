@@ -32,7 +32,7 @@ const drawHouse = (g: Graphics) => {
 
 export const createPurseSign = () => {
   const coin = new Graphics()
-  drawCoin(coin, 0, 0, 17)
+  drawCoin(coin, 0, 0, 21)
   const eye = createPurseEye()
   const gold = say("0", AMOUNT_AT, -1, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)

@@ -3,8 +3,9 @@ import { hunterOf } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 import { INK } from "../look"
 
-const WIDE = 17
-const HIGH = 12
+/** It stays within the coin, or one wouldn't know what it is after. */
+const WIDE = 14
+const HIGH = 8
 /** Below this it is fast asleep, and only a line. */
 const ASLEEP = 0.08
 
@@ -30,7 +31,7 @@ export const createPurseEye = () => {
       const blink = Math.sin(time * (0.7 + open)) > 0.992 ? 0.1 : 1
       const high = HIGH * open * blink
       if (open < ASLEEP) {
-        view.moveTo(-WIDE, 0).quadraticCurveTo(0, 8, WIDE, 0)
+        view.moveTo(-WIDE, 0).quadraticCurveTo(0, 7, WIDE, 0)
         view.stroke({ color: INK, width: 4, cap: "round" })
         return
       }
@@ -41,12 +42,12 @@ export const createPurseEye = () => {
           .quadraticCurveTo(0, -y * 1.9, x, 0)
           .quadraticCurveTo(0, y * 1.9, -x, 0)
       }
-      lid(4).fill(INK)
+      lid(2.5).fill(INK)
       lid(0).fill(isHunting ? "#ff3a2a" : "#fff6dc")
       // It looks about, but at the hero once it is after that.
-      const look = isHunting ? 0 : Math.sin(time * 0.9) * 5
-      const tall = Math.min(high * 0.92, 11)
-      view.ellipse(look, 0, isHunting ? 3 : 4.6, tall).fill(INK)
+      const look = isHunting ? 0 : Math.sin(time * 0.9) * 4
+      const tall = Math.min(high * 0.92, 8)
+      view.ellipse(look, 0, isHunting ? 2.6 : 4, tall).fill(INK)
     },
   }
 }
