@@ -8,7 +8,7 @@ import type { TitleChoice } from "@/src/session/menu"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
-import { HOW_TO_CLOSE, PALE, say } from "./text"
+import { HOW_TO_CLOSE, say } from "./text"
 import { createTurner } from "./turner"
 
 const MIDDLE = STAGE_WIDTH / 2
@@ -41,7 +41,8 @@ const CHOICES: readonly Readonly<{ choice: TitleChoice; text: string }>[] = [
   { choice: "options", text: "Options" },
   { choice: "quit", text: "Quit" },
 ]
-const CHOICE = { y: 922, height: 54 }
+/** All of them lie on the meadow, and none on the frame under it. */
+const CHOICE = { y: 884, height: 50 }
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
@@ -65,7 +66,7 @@ export const createTitlePage = (hands: Hands): Page => {
   const hints = createHints(MIDDLE, 0, 34)
   const others = CHOICES.map(({ choice, text }, i) => {
     const y = CHOICE.y + i * CHOICE.height
-    const label = say(text, MIDDLE, y, { size: 32, color: PALE })
+    const label = say(text, MIDDLE, y, { size: 32 })
     const target = new Container({ y, eventMode: "static", cursor: "pointer" })
     const half = CHOICE.height / 2
     target.hitArea = new Rectangle(MIDDLE - 170, -half, 340, half * 2)
