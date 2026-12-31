@@ -529,7 +529,19 @@ export const cutRoom = ({
   cutWays(ground.cut, mood, ways)
 
   const front = layerArea("front", cells)
-  cutFront(sheets.front.cut, mood, seed, front, -front.x)
+  cutFront(
+    sheets.front.cut,
+    mood,
+    seed,
+    front,
+    -front.x,
+    ways.map((way) => {
+      const { left, right, top, bottom } = way.box
+      const from = toLayer("front", cells, left, top)
+      const to = toLayer("front", cells, right, bottom)
+      return { left: from.x, right: to.x, top: from.y, bottom: to.y }
+    }),
+  )
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1

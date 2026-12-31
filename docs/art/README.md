@@ -9,6 +9,7 @@ panes light up from where foes fall, and light pours through all of it once it i
 - **What is solid** has a thick lip of bright gold that lies on stone. The gold is for that alone.
 - **What one can drop and jump up through** has a slim edge of ice with a fringe of tabs, and no stone right below it.
 - What only stands behind is darker, grayer and has thinner lead. The far wall stays calm, also when it is lit.
+- Every way out has pale arrows that point through it, and light of the room beyond falls out of it.
 - Heroes and foes are glass too, always lit, with thicker lead than what is behind them.
 
 `paint.js`, `glass.js` and `chapel.js` made the pictures: load them in this order in a page with a canvas, and call

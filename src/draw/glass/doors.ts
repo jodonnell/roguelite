@@ -8,9 +8,9 @@ import { box, limb } from "./shapes"
 import type { Cutter } from "./sheet"
 
 /*
- * Every way out looks alike, wherever it is: one looks through frames, each
- * smaller than the last, into the light of the room beyond, and a lantern of the
- * same light hangs or stands at its side. If it is shut there are boards with
+ * Every way out looks alike, wherever it is: pale arrows point through it into the
+ * light of the room beyond, and a lantern of the same light hangs or stands at its
+ * side. No window or picture has such arrows. `exits.ts` lets the light fall out. If it is shut there are boards with
  * bars, and the lanterns are out.
  */
 
@@ -90,7 +90,37 @@ const mixed = (from: string, to: string, part: number) => {
   return `#${parts.join("")}`
 }
 
-const cutOpening = (cut: Cutter, { side, box: at, to }: Way) => {
+/** Places in an opening, from how far in they are and how far from its middle. */
+const placesIn = ({ side, box: at }: Way) => {
+  const middle = { x: (at.left + at.right) / 2, y: (at.top + at.bottom) / 2 }
+  return (points: readonly (readonly [number, number])[]) =>
+    points.flatMap(([inside, aside]) => {
+      if (side === "left") return [at.left + inside, middle.y + aside]
+      if (side === "right") return [at.right - inside, middle.y + aside]
+      if (side === "top") return [middle.x + aside, at.top + inside]
+      return [middle.x + aside, at.bottom - inside]
+    })
+}
+
+/** An arrow without a shaft that points outside. All ways out have some. */
+export const chevron = (
+  from: number,
+  half: number,
+  deep: number,
+  thick: number,
+): readonly (readonly [number, number])[] => [
+  [from, 0],
+  [from + deep, half],
+  [from + deep + thick, half],
+  [from + thick, 0],
+  [from + deep + thick, -half],
+  [from + deep, -half],
+]
+
+const ARROW = { half: 66, deep: 24, thick: 15, apart: 29 }
+
+const cutOpening = (cut: Cutter, way: Way) => {
+  const { side, box: at, to } = way
   const { left, right, top, bottom } = at
   const isAside = side === "left" || side === "right"
   // One looks to where the way leads, at the outer edge.
@@ -98,35 +128,30 @@ const cutOpening = (cut: Cutter, { side, box: at, to }: Way) => {
     x: side === "left" ? left : side === "right" ? right : (left + right) / 2,
     y: side === "top" ? top : side === "bottom" ? bottom : (top + bottom) / 2,
   }
-  const lay = (part: number) => {
-    const near = (from: number, to: number) => from + (to - from) * part
-    return box(
-      near(left, eye.x),
-      near(top, eye.y),
-      (right - left) * (1 - part),
-      (bottom - top) * (1 - part),
-    )
-  }
   const beyond = moods[to]
-  for (const part of [0, 0.2]) {
-    cut(lay(part), {
-      colors: beyond.way,
-      light: 0.5 + part * 1.5,
-      unlit: 0.76,
-      cut: strips(isAside ? Math.PI / 2 : 0, 68),
-      lead: 4,
-      inner: 1.4,
+  const reach = Math.max(right - left, bottom - top) * 0.62
+  cut(box(left, top, right - left, bottom - top), {
+    colors: beyond.way,
+    light: (x, y) => 0.74 - 0.3 * (Math.hypot(x - eye.x, y - eye.y) / reach),
+    unlit: 0.86,
+    cut: fan(eye.x, eye.y, 14),
+    lead: 4,
+    inner: 1.4,
+  })
+  const deep = isAside ? right - left : bottom - top
+  const places = placesIn(way)
+  const { half, deep: bend, thick, apart } = ARROW
+  for (let from = 4; from + thick < deep; from += apart) {
+    cut(places(chevron(from, half, bend, thick)), {
+      colors: beyond.way.map((color) => mixed(color, "#fffbe8", 0.72)),
+      light: 1.16,
+      unlit: 0.88,
+      cut: isAside ? strips(Math.PI / 2, 66) : strips(0, 66),
+      lead: 4.5,
+      inner: 1.6,
+      even: 0.5,
     })
   }
-  const reach = Math.max(right - left, bottom - top) * 0.62
-  cut(lay(0.4), {
-    colors: beyond.way.map((color) => mixed(color, "#fffbe8", 0.32)),
-    light: (x, y) => 1.24 - 0.5 * (Math.hypot(x - eye.x, y - eye.y) / reach),
-    unlit: 0.76,
-    cut: fan(eye.x, eye.y, 10),
-    lead: 3.4,
-    inner: 1,
-  })
 }
 
 const cutBoards = (cut: Cutter, mood: Mood, { side, box: at }: Way) => {
@@ -158,8 +183,8 @@ const cutFrame = (cut: Cutter, mood: Mood, { side, box: at }: Way) => {
   const { left, right, top, bottom } = at
   const stone = {
     colors: mood.rim,
-    light: 0.7,
-    unlit: 0.8,
+    light: 0.78,
+    unlit: 0.84,
     lead: 5,
     inner: 3,
   }

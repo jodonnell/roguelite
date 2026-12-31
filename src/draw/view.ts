@@ -7,6 +7,7 @@ import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
@@ -92,6 +93,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.middle },
+    createExitsView(),
     laundry,
     { view: furniture.view, draw: furniture.draw },
     { view: traps.view, draw: traps.draw },
