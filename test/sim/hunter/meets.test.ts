@@ -5,6 +5,8 @@ import { holdersOf, isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
 import { createLegacy, endRun } from "@/src/sim/legacy"
+import { sillOf } from "@/src/sim/lordDoors"
+import { CELL } from "@/src/sim/grid"
 import { isWon } from "@/src/sim/room"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
@@ -143,6 +145,32 @@ describe("the hunter in the room of the hero", () => {
   })
 })
 
+describe("the hunter at the great door of a lord", () => {
+  it("lets go of whoever has begun to open it", () => {
+    const run = emptyCastle()
+    const door = run.lordDoors.find(({ to }) => to === run.castle.boss)
+    if (!door) throw new Error("The last hall has no door")
+    const [{ door: by }] = run.castle.rooms[door.room].exits
+    enterRoom(run, door.room, by)
+    const { hero } = run
+    const way = door.side === "left" ? 1 : -1
+    Object.assign(hero, { x: sillOf(door) + way * CELL, y: door.box.bottom })
+    Object.assign(hero, { isGrounded: true, safeSteps: 0 })
+    const hunter = huntOf(run)
+    const { foe } = hunter
+    Object.assign(hunter, { room: run.at, mood: "hunts", hasSeen: true })
+    play(run, {}, 1)
+    Object.assign(foe, { x: hero.x + way * 200, y: hero.y - 60 })
+    playUntil(run, () => foe.mood === "windup" && foe.attack !== "dons")
+    const { health } = hero
+    const events = playUntil(run, () => run.at === door.to, { up: true })
+    expect(hero.health).toBe(health)
+    expect(hunter.mood).toBe("prowls")
+    expect(whats(events)).toContain("loses")
+    expect(run.rooms[run.at].foes).not.toContain(foe)
+  })
+})
+
 describe("the wounds of the hunter", () => {
   const met = () => {
     const run = chased()
@@ -174,14 +202,15 @@ describe("the wounds of the hunter", () => {
     play(run, {}, 5)
     expect(hunter.mood).toBe("hunts")
     // Once it has its own shape, it loses all that a blow takes.
-    playUntil(run, () => foe.attack === "stands")
+    const minute = 60 * STEPS_PER_SECOND
+    playUntil(run, () => foe.attack === "stands", {}, minute)
     hurtFoe(run, foe, vespergilt.health / 2, 1)
     expect(foe.health).toBeGreaterThan(0)
     const events = playUntil(run, () => hunter.mood === "prowls")
     expect(whats(events)).toContain("flees")
     expect(hunter.appetite).toBeLessThan(0.1)
     expect(run.rooms[run.at].loot.length).toBeGreaterThan(0)
-    playUntil(run, () => !isHere(run))
+    playUntil(run, () => !isHere(run), {}, minute)
     expect(hunter.isBeaten).toBe(false)
   })
 

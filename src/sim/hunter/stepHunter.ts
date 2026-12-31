@@ -3,6 +3,7 @@ import { spillHoard } from "./beaten"
 import { BAT_SPEED, foldUp, isBat, vespergilt } from "@/src/sim/foes/vespergilt"
 import { CELL } from "@/src/sim/grid"
 import { NO_WAY_BACK } from "@/src/sim/doors"
+import { isGoingIn } from "@/src/sim/lordDoors"
 import { draw } from "@/src/sim/random"
 import type { Door } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
@@ -336,7 +337,10 @@ export const stepHunter = (run: Run) => {
   const hunter = hunterOf(run)
   if (!hunter || run.ending) return
   hunter.steps += 1
-  if (hunter.mood === "prowls") {
+  // It doesn't visit lords, and nobody on the way in to one.
+  const isOutOfIt = isGoingIn(run)
+  if (isOutOfIt && hunter.mood === "hunts") loseTrail(run, hunter)
+  if (hunter.mood === "prowls" && !isOutOfIt) {
     hunter.appetite = Math.min(1, hunter.appetite + 1 / patienceFor(run.gold))
     if (hunter.appetite === 1 && canCome(run, hunter)) {
       setMood(hunter, "hunts")
