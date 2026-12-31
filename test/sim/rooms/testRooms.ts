@@ -25,6 +25,7 @@ import {
   type Side,
   SIDES,
 } from "@/src/sim/rooms/template"
+import { floorsIn } from "@/src/sim/siege"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
 
@@ -221,6 +222,20 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         )
         expect(isNear, `${mark} at ${x / CELL}, ${y / CELL}`).toBe(true)
       }
+    })
+
+    it("has every floor in reach on which foes of a later wave may stand", () => {
+      const [side] = doorsOf(plan)
+      const { spots } = search(standAt(plan, side))
+      const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
+      const floors = floorsIn(plan.grid, Object.values(plan.doors), homes)
+      const lost = floors.filter(
+        ({ x, y }) =>
+          !spots.some(
+            (spot) => spot.y === y && Math.abs(spot.x - x) < CELL * 2,
+          ),
+      )
+      expect(lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
     })
 
     it("has a way out of every place that a hero can fall into", () => {
