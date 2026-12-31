@@ -35,6 +35,21 @@ export const growWords = (by: number) => {
   for (const all of resizers.values()) for (const resize of all) resize()
 }
 
+/** Pixels of the screen for each unit: a TV with four times as many has 2. */
+let sharpness = 1
+const written = new Set<Text>()
+/** Sharper than this, nobody sees a difference. */
+const SHARPEST = 3
+
+/** Has all words drawn anew if there are more pixels for them, or fewer. */
+export const sharpenWords = (pixels: number) => {
+  // In halves, as a window that is pulled larger has another size in each frame.
+  const wanted = Math.max(1, Math.min(SHARPEST, Math.ceil(pixels * 2) / 2))
+  if (wanted === sharpness) return
+  sharpness = wanted
+  for (const text of written) text.resolution = wanted
+}
+
 /** Does this now, and again whenever the words get another size. */
 export const whenSized = (text: Text, resize: () => void) => {
   resizers.get(text)?.push(resize)
@@ -56,6 +71,7 @@ export const words = (
 ): Text => {
   const made = new Text({
     text,
+    resolution: sharpness,
     style: {
       fontFamily: FONT,
       fontSize: size,
@@ -67,9 +83,13 @@ export const words = (
   })
   made.anchor.set(0.5)
   made.position.set(x, y)
+  written.add(made)
+  made.once("destroyed", () => {
+    written.delete(made)
+    resizers.delete(made)
+  })
   if (isFixed) return made
   resizers.set(made, [])
-  made.once("destroyed", () => resizers.delete(made))
   whenSized(made, () => {
     made.style.fontSize = sizeOfWords(size)
   })

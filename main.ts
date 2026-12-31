@@ -5,7 +5,7 @@ import { createLostPad } from "./src/draw/lostPad"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
-import { growWords } from "./src/draw/words"
+import { growWords, sharpenWords } from "./src/draw/words"
 import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
@@ -110,6 +110,8 @@ const startGame = async () => {
       loop.advance()
       view.draw(game, loop.alpha())
       growWords(comfort.words)
+      const { resolution } = app.renderer
+      sharpenWords(resolution * Math.max(1, stage.root.scale.x))
       volumeView.draw(volume, game.screen)
       volumeView.view.visible &&= !menu.page
       const seconds = Math.min(0.1, app.ticker.elapsedMS / 1000)
