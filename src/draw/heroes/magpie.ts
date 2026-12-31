@@ -1,18 +1,37 @@
 import { mix } from "../between"
+import { type Gem, gem } from "../glass/jewel"
 import type { Glass, Shape } from "../glass/paintPart"
-import { eyesOf, line, NIGHT } from "./faces"
+import { stare } from "../glass/stares"
+import { HOLLOW, lit, RAMPS } from "../glass/stones"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
+import { gemArm, gemLeg } from "./limbs"
 import { type Change, fallenWith, hold, type Moves } from "./moves"
 
-const HOOD = ["#3466a8", "#2b5a9a"]
-const WHITE = "#f4faff"
-const TUNIC = "#4fae5a"
-const SKIN = "#f0a878"
-const RED = ["#ff4a36", "#e83a2c"]
-const GOLD = "#ffcf4a"
-const STEEL = ["#e4f6ff", "#cfeaf6"]
-const GLOVE = "#2a3552"
+const HOOD: Gem = { ramp: RAMPS.sapphire, heart: [14, -60, 66, 0.4], bevel: 6 }
+/** Black feathers shine green when light falls on them. */
+const SHEEN: Gem = { ramp: RAMPS.peacock, light: 0.44, bevel: 4 }
+const DEEP: Gem = { ramp: RAMPS.sapphire, light: 0.4, bevel: 5 }
+const WHITE: Gem = { ramp: RAMPS.moon, light: 0.66, bevel: 4 }
+const GOLD: Gem = { ramp: RAMPS.gold, bevel: 3, isPlain: true }
+const GLOVE: Gem = {
+  ramp: RAMPS.dusk,
+  style: "dome",
+  light: 0.36,
+  isPlain: true,
+}
+const BOOT: Gem = { ramp: RAMPS.smoke, light: 0.6, bevel: 4, isPlain: true }
+const HOSE: Gem = { ramp: RAMPS.dusk, light: 0.36, isPlain: true }
+
+const EYES = {
+  at: [
+    [-13, 0],
+    [13, 0],
+  ],
+  across: 8.5,
+  down: 9.5,
+  ramp: ["#5a9ae0", "#c4ecff", "#f4fdff", "#ffffff"],
+  calm: "sly",
+} as const
 
 /** The far hand and the knife in it. */
 const holdFar = (x: number, y: number, turn: number): Change => ({
@@ -257,27 +276,16 @@ const moves: Partial<Moves> = {
 
 /** A knife like the beak of a bird. */
 const knife: Glass = [
-  {
-    points: [-14, -6, 14, -6, 14, 6, -14, 6],
-    colors: ["#7a3f2a"],
-    isSharp: true,
-    outer: 4,
-  },
-  {
-    points: [
+  gem([-14, -6, 14, -6, 14, 6, -14, 6], HOSE, { isSharp: true, outer: 4 }),
+  gem(
+    [
       18, -9, 44, -7, 72, -13, 96, -26, 114, -30, 104, -8, 84, 8, 54, 15, 18,
       10,
     ],
-    colors: STEEL,
-    light: 1.1,
-    cut: (x) => (x < 62 ? 0 : 1),
-  },
-  {
-    points: [10, -18, 21, -17, 21, 18, 10, 18],
-    colors: [GOLD],
-    isSharp: true,
-    outer: 4,
-  },
+    { ...WHITE, bevel: 6, shine: 1.3 },
+    { cut: (x) => (x < 62 ? 0 : 1) },
+  ),
+  gem([10, -18, 21, -17, 21, 18, 10, 18], GOLD, { isSharp: true, outer: 4 }),
 ]
 
 /** One of seven in its collar, dark with a white tip. They hang like a fan. */
@@ -289,8 +297,8 @@ const feather = (at: number): Shape[] => {
   ]
   const long = 96 - Math.abs(at) * 3
   return [
-    {
-      points: [
+    gem(
+      [
         ...place(-9, 24),
         ...place(9, 24),
         ...place(14, long - 22),
@@ -298,26 +306,23 @@ const feather = (at: number): Shape[] => {
         ...place(-9, long - 8),
         ...place(-14, long - 22),
       ],
-      colors: [at % 2 ? "#2f7fb8" : "#264c94"],
-      isSharp: true,
-      outer: 4,
-    },
-    {
-      points: [
+      at % 2 ? SHEEN : DEEP,
+      { isSharp: true, outer: 4 },
+    ),
+    gem(
+      [
         ...place(-11, long - 14),
         ...place(0, long - 19),
         ...place(11, long - 14),
         ...place(0, long + 2),
       ],
-      colors: [WHITE],
-      isSharp: true,
-      light: 1.4,
-      outer: 3.5,
-    },
+      WHITE,
+      { isSharp: true, outer: 3.5 },
+    ),
   ]
 }
 
-/** A thief in a hood, with a collar of feathers, a red scarf and two knives. */
+/** A thief in a hood, with a collar of feathers, a long tail and two knives. */
 export const magpie: HeroGlass = {
   moves,
   anatomy: {
@@ -332,78 +337,77 @@ export const magpie: HeroGlass = {
   },
   collar: [-3, 3, -2, 2, -1, 1, 0].flatMap(feather),
   helm: [
-    {
-      points: [
+    gem(
+      [
         -30, 2, -52, -22, -54, -58, -34, -90, 4, -102, 40, -90, 58, -58, 56,
         -22, 38, 2, 4, 8,
       ],
-      colors: HOOD,
-      cut: (x, y) => (y < -76 ? 0 : x < -14 ? 1 : 2),
-    },
-    {
-      points: [-8, -62, 24, -70, 50, -62, 53, -36, 44, -14, 8, -12, -10, -34],
-      colors: [NIGHT],
-      light: 0.5,
-    },
-    {
-      points: [-4, -28, 24, -25, 50, -30, 43, -12, 24, -6, 6, -10],
-      colors: [SKIN],
-      outer: 3.5,
-    },
-    line([16, -17, 28, -14, 41, -20, 29, -11]),
+      HOOD,
+      // One great pane behind, and a small one over and under the face.
+      { cut: (x, y) => (x + (y + 45) ** 2 / 95 < 2 ? 0 : y < -45 ? 1 : 2) },
+    ),
+    gem([-16, -64, 24, -78, 54, -68, 59, -36, 47, -7, 8, -4, -17, -30], SHEEN, {
+      outer: 4,
+    }),
+    gem(
+      [-8, -62, 24, -70, 50, -62, 53, -36, 44, -14, 8, -12, -10, -34],
+      HOLLOW,
+    ),
+    // There is always a bit of a smile.
+    gem([17, -25, 27, -21, 41, -29, 33, -18, 23, -18], lit(RAMPS.moon, 0.7), {
+      outer: 1,
+    }),
   ],
   // The tip of the hood.
   hat: [
-    {
-      points: [
-        26, 6, 16, -16, -8, -28, -44, -24, -60, -12, -40, -12, -26, -2, -28, 8,
-      ],
-      colors: HOOD,
-      cut: (x) => (x < -18 ? 0 : 1),
-    },
+    gem(
+      [26, 6, 16, -16, -8, -28, -44, -24, -60, -12, -40, -12, -26, -2, -28, 8],
+      HOOD,
+    ),
+    gem([-60, -12, -44, -24, -28, -28, -29, -10, -40, -12], WHITE, {
+      outer: 3.5,
+    }),
   ],
-  eyes: eyesOf({ apart: 13, across: 9.5, down: 9.5, shut: WHITE }),
+  eyes: {
+    calm: stare(EYES, "calm"),
+    tired: stare(EYES, "tired"),
+    fierce: stare(EYES, "fierce"),
+    hurt: stare(EYES, "shut"),
+  },
   // Four thin points of light.
   gleam: [
-    {
-      points: [0, -19, 4, -4, 19, 0, 4, 4, 0, 19, -4, 4, -19, 0, -4, -4],
-      colors: ["#fff6b0"],
-      isSharp: true,
-      light: 1.9,
-      outer: 2.5,
-    },
+    gem(
+      [0, -19, 4, -4, 19, 0, 4, 4, 0, 19, -4, 4, -19, 0, -4, -4],
+      lit(RAMPS.amber),
+      { isSharp: true, outer: 2.5 },
+    ),
   ],
   body: [
-    {
-      points: [-26, -60, 26, -60, 30, -14, 26, 6, -26, 6, -30, -14],
-      colors: [TUNIC],
-      cut: (x) => (x < 0 ? 0 : 1),
-    },
-    {
-      points: [-31, -24, 31, -24, 31, -13, -31, -13],
-      colors: [GOLD],
+    gem([-26, -60, 26, -60, 30, -14, 26, 6, -26, 6, -30, -14], SHEEN),
+    gem([-31, -24, 31, -24, 31, -13, -31, -13], GOLD, {
       isSharp: true,
       outer: 4,
-    },
+    }),
   ],
-  nearArm: armOf("#5abc64", GLOVE, 0.85),
-  farArm: armOf("#2f7d44", GLOVE, 0.85),
-  nearLeg: legOf("#a06438", "#3a4f86"),
-  farLeg: legOf("#7a4a2a", "#2c3c68"),
+  nearArm: gemArm(DEEP, GLOVE, 0.85),
+  farArm: gemArm({ ...DEEP, light: 0.28 }, GLOVE, 0.85),
+  nearLeg: gemLeg(BOOT, HOSE),
+  farLeg: gemLeg({ ...BOOT, light: 0.42 }, HOSE),
+  // It has a tail like the bird: green, and white at its end.
   cape: [
-    {
-      points: [
+    gem(
+      [
         0, -11, 24, -16, 52, -13, 80, -22, 106, -20, 92, -4, 108, 14, 78, 14,
         50, 15, 24, 12, 0, 11,
       ],
-      colors: RED,
-      isSharp: true,
-      cut: (x, y) => Math.floor((x + y * 0.3) / 36),
-    },
+      { ...SHEEN, light: 0.55 },
+      { isSharp: true, cut: (x, y) => Math.floor((x + y * 0.3) / 36) },
+    ),
+    gem([76, -21, 106, -20, 92, -4, 108, 14, 76, 14], WHITE, { isSharp: true }),
   ],
   weapon: knife,
   farWeapon: knife,
   weaponLength: 112,
   bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
-  ownColors: [HOOD[0], WHITE, RED[0], TUNIC],
+  ownColors: ["#3683e6", "#e8f4ff", "#22b6b4", "#ffd35a"],
 }

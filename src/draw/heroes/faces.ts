@@ -1,7 +1,7 @@
 import type { Glass, Shape } from "../glass/paintPart"
 import type { Mood } from "./moves"
 
-export const NIGHT = "#1a1030"
+const NIGHT = "#1a1030"
 const WHITE = "#fff8ea"
 
 export const oval = (
