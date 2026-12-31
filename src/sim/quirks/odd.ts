@@ -24,6 +24,8 @@ export type Odd = {
   cloud?: Cloud
   sneezeIn?: number
   nap?: Nap
+  /** The rooms whose walls have no more loose change in them. */
+  emptied?: number[]
 }
 
 export const createOdd = (): Odd => ({
