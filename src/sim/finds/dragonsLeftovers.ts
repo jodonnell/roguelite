@@ -1,6 +1,7 @@
-import { overlaps, boxOf } from "@/src/sim/body"
+import { overlaps } from "@/src/sim/body"
 import { CELL, cellAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import type { Find } from "./find"
 import { heroMiddle, hit, mightOf, putThing, setTally, tallyOf } from "./harm"
 
@@ -60,7 +61,9 @@ export const dragonsLeftovers: Find = {
       bottom: y + HIGH / 2,
     }
     for (const foe of run.rooms[run.at].foes) {
-      if (overlaps(box, boxOf(foe))) hit(run, foe, mightOf(run) * FLAME, x)
+      if (boxesOf(foe).some((other) => overlaps(box, other))) {
+        hit(run, foe, mightOf(run) * FLAME, x)
+      }
     }
   },
   count: (run) => tallyOf(run, "dragonsLeftovers"),

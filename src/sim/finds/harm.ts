@@ -4,7 +4,7 @@ import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import type { Thing } from "./find"
 import type { FindName } from "./index"
 
@@ -27,11 +27,15 @@ type Place = Readonly<{ x: number; y: number }>
 const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
 
 /** How far a foe's edge is from a place: 0 if the place is in it. */
-const farFrom = ({ x, y }: Place, foe: Foe): number => {
-  const aside = Math.max(0, Math.abs(foe.x - x) - foe.width / 2)
-  const along = Math.max(0, Math.abs(middleOf(foe).y - y) - foe.height / 2)
-  return Math.hypot(aside, along)
-}
+const farFrom = ({ x, y }: Place, foe: Foe): number =>
+  Math.min(
+    ...boxesOf(foe).map(({ left, right, top, bottom }) =>
+      Math.hypot(
+        Math.max(0, left - x, x - right),
+        Math.max(0, top - y, y - bottom),
+      ),
+    ),
+  )
 
 /** The foes that are within reach of a place, the nearest first. */
 export const foesNear = (run: Run, at: Place, reach: number): Foe[] =>
