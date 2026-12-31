@@ -11,7 +11,6 @@ import { stepRun } from "@/src/sim/run"
 import { NO_INPUT } from "@/src/sim/input"
 import type { Screen } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { traps } from "@/src/sim/traps"
 import { allGlass, nextFrame, paintAll, type Wanted } from "./glass"
 import { createHands, gameWith } from "./hands"
 import { createPaper, cutOut, type Paper } from "./paper"
@@ -107,21 +106,22 @@ export const layRooms = async (
   // What is shown at the edge of the screen has nothing to do with the room.
   const [, ofRun, pages] = root.children
   for (const one of [...ofRun.children.slice(1), pages]) one.renderable = false
-  const isLeft = new Set([
-    ...Object.keys(allFurniture()),
-    ...Object.keys(traps),
-  ])
-
-  const names = (Object.keys(rooms) as RoomName[]).filter((name) => {
-    if (papers.rooms) return isWanted(name)
+  /** In which room each thing to play with is shown: in the first that has it. */
+  const shownIn = new Map<string, RoomName>()
+  for (const name of Object.keys(rooms) as RoomName[]) {
     const { furniture = {}, traps: here = [] } = rooms[name] as {
       furniture?: Record<number, string>
       traps?: { kind: string }[]
     }
-    return [...Object.values(furniture), ...here.map(({ kind }) => kind)].some(
-      isWanted,
-    )
-  })
+    const kinds = [
+      ...Object.values(furniture),
+      ...here.map(({ kind }) => kind),
+    ].filter((kind) => isWanted(kind) && !shownIn.has(kind))
+    for (const kind of kinds) shownIn.set(kind, name)
+  }
+  const names = (Object.keys(rooms) as RoomName[]).filter((name) =>
+    papers.rooms ? isWanted(name) : [...shownIn.values()].includes(name),
+  )
   if (names.length > 0) {
     await paintAll(
       stage,
@@ -242,7 +242,8 @@ export const layRooms = async (
       ...room.traps.map(({ kind, box }) => ({ kind: kind as string, box })),
     ]
     for (const { kind, box } of things) {
-      if (!isLeft.delete(kind) || !isWanted(kind)) continue
+      if (shownIn.get(kind) !== name) continue
+      shownIn.delete(kind)
       const left = Math.max(0, box.left - MARGIN)
       const top = Math.max(0, box.top - MARGIN)
       const frame = new Rectangle(
