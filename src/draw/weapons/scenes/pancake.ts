@@ -10,9 +10,9 @@ import type { Scene, WeaponLook } from "../weapon"
 import { cakeGlass } from "./pancakeGlass"
 
 const SCALE = 0.78
-const COOL = ["#fff0c0", "#ffd070", "#f0b050"]
+const COOL = ["#f2b04a", "#ffd884"]
 const HOT = ["#fff8d0", "#ffc040", "#ff9a30"]
-const HALF_TRAIL = 27
+const HALF_TRAIL = 22
 
 const create = (): Scene => {
   const behind = new Container()
