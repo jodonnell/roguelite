@@ -1,4 +1,9 @@
-import { Container, Graphics } from "pixi.js"
+import {
+  type ColorMatrix,
+  ColorMatrixFilter,
+  Container,
+  Graphics,
+} from "pixi.js"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Book } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
@@ -9,8 +14,26 @@ import { glassOf } from "./hero"
 import { createFigure } from "./heroes/figure"
 import type { HeroFigure } from "./look"
 
-/** They are all of ink. */
+/** His own is as if of ink. */
 const INKED = 0xb0c2ff
+/** That of the hero is nothing but ink: what has any other color is the hero. */
+const createInk = () => {
+  const row = (part: number, add: number) => [
+    0.35 * part,
+    0.45 * part,
+    0.2 * part,
+    0,
+    add,
+  ]
+  const ink = new ColorMatrixFilter()
+  ink.matrix = [
+    ...row(0.42, 0.03),
+    ...row(0.62, 0.05),
+    ...row(1.2, 0.24),
+    ...[0, 0, 0, 1, 0],
+  ] as unknown as ColorMatrix
+  return ink
+}
 const GLOW = "#6f86ff"
 const SEEN = 0.8
 /** Who stands in its own echo has to see itself, and not that. */
@@ -29,7 +52,7 @@ type Echoes = Readonly<{
 
 /** The echo of the hero, and later that of the Stenotaph, as they do it all once more. */
 export const createEchoes = (): Echoes => {
-  const heroes = new Container({ tint: INKED })
+  const heroes = new Container({ filters: [createInk()] })
   const his = new Container({ tint: INKED })
   /** Ink that shines, so that it isn't lost before a dark wall. */
   const glow = new Graphics()

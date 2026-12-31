@@ -198,6 +198,7 @@ export const createView = (
       ...secrets,
       step: (now) => secrets.step(now, seen, roomName.isShown()),
     },
+    { view: furniture.between },
     { view: tricks.behind },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
@@ -306,6 +307,7 @@ export const createView = (
       for (const { view } of [
         lessons,
         furniture,
+        { view: furniture.between },
         { view: furniture.front },
         traps,
         { view: traps.front },
