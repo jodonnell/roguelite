@@ -113,8 +113,11 @@ const setDown = (state: DoorwardKnack, run: Run) => {
 
 /** Gives him the door back, and whatever else he has gained since stays his. */
 /** With another weapon or another piece on, he has other stats already. */
-const isAsBefore = (door: Door, { weapon, gear }: Run) =>
-  door.weapon === weapon && door.worn === gear.worn
+const isAsBefore = (door: Door, { weapon, gear, stats }: Run) =>
+  door.weapon === weapon &&
+  door.worn === gear.worn &&
+  // Also with another one of the same kind. Nothing else gives this back to him.
+  stats.steadiness === door.since.steadiness
 
 const takeDoor = (state: DoorwardKnack, run: Run) => {
   const { door } = state
