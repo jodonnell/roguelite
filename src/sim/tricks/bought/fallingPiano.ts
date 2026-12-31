@@ -7,13 +7,13 @@ import { show } from "@/src/sim/tricks/around"
 import { holdFast } from "@/src/sim/tricks/honey"
 import { at, memoryOf, type Trick } from "./trick"
 
-/** From how high it has to be, in cells. */
-const PIANO_FROM = [5, 4, 3]
+/** From so many cells up it has to be, which is less than a jump. */
+const PIANO_FROM = 2.5
 /** Nobody has a second piano ready. */
 const REST_STEPS = 200
 export const PIANO_ASIDE = 190
 const PIANO_HIGH = 170
-const DAMAGE = [4.5, 5, 6]
+const DAMAGE = [3.5, 4.5, 6]
 /** For how long it is seen to fall apart. */
 export const PIANO_LASTS = 50
 const NOTES = [1, 2, 3]
@@ -28,12 +28,10 @@ export const pianoOf = memoryOf("fallingPiano", () => ({
 }))
 
 /** Whether it would come down with the hero from as high as this. */
-export const isHighEnough = (run: Run, level: number) => {
+export const isHighEnough = (run: Run) => {
   const { top, rests } = pianoOf(run)
   const { y } = run.hero
-  return (
-    top !== null && run.step >= rests && y - top >= at(level, PIANO_FROM) * CELL
-  )
+  return top !== null && run.step >= rests && y - top >= PIANO_FROM * CELL
 }
 
 const play = (run: Run, level: number) => {
@@ -66,7 +64,7 @@ export const fallingPiano: Trick = {
       memory.top = Math.min(memory.top ?? hero.y, hero.y)
       return
     }
-    const lands = hero.hasSlammed && isHighEnough(run, level)
+    const lands = hero.hasSlammed && isHighEnough(run)
     memory.top = null
     if (!lands) return
     const { x, y } = hero

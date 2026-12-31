@@ -2,15 +2,16 @@ import type { Upgrade } from "./upgrade"
 
 export const thunderHooves: Upgrade = {
   name: "Thunder Under the Hooves",
-  blurb: "At a gallop, the war horse strikes sparks off the floor.",
+  does: "Your gallop leaves fire behind you.",
+  joke: "It ran like that before there were roads.",
   brings: [
-    "They burn behind it for a moment.",
-    "They burn for longer.",
-    "At full tilt, they fly at those whom it has missed.",
+    "It burns for a moment.",
+    "It burns for longer.",
+    "At full tilt, it flies at those whom you missed.",
   ],
   branch: "warhorse",
-  place: 0,
+  place: 1,
   levels: 3,
-  cost: 520,
-  growth: 1.52,
+  cost: 500,
+  growth: 1.5,
 }

@@ -3,7 +3,8 @@ import type { CandleName } from "@/src/sim/candles"
 import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
-import { drawHeirs, statsOf } from "@/src/sim/heirs"
+import { drawHeirs } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { createLegacy } from "@/src/sim/legacy"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -186,7 +187,7 @@ describe("the chronicle", () => {
         expect(all[stat] / plain[stat]).toBeLessThan(1.35)
       }
       // As much is added for the frail as for the sturdy, as by an upgrade.
-      const fed = statsOf(heir, { porridge: 2 })
+      const fed = statsOf(heir, { porridge: 4 })
       expect(all.health).toBeLessThan(fed.health)
     }
   })

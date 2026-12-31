@@ -1,5 +1,6 @@
 import type { GameEvent } from "@/src/sim/events"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Heir } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"

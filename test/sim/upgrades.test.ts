@@ -4,6 +4,7 @@ import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
+import { spillCake } from "@/src/sim/loot"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import {
   beforeOf,
@@ -12,6 +13,7 @@ import {
   namesIn,
   needOf,
 } from "@/src/sim/upgrades/tree"
+import { sayNumber } from "@/src/sim/upgrades/numbers"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import { createOldFamily } from "./family"
 import { newRun, play, playUntil, runIn } from "./play"
@@ -41,7 +43,7 @@ const readyFor = (name: UpgradeName) => {
   if (need?.type === "gone") {
     endRun(legacy, { ...run, heir: { ...heir, hero: need.hero } })
   }
-  if (need?.type === "bosses") legacy.bosses = need.count
+  if (need?.type === "deep") legacy.bosses = need.count
   for (const other of others) legacy.levels[other] = 1
   const before = beforeOf(name)
   if (before && need?.type === "before") legacy.levels[before] = need.level
@@ -98,18 +100,12 @@ describe("an upgrade that is closed", () => {
     }
   })
 
-  it("opens a few to the first heirs, and more to each of the next", () => {
+  it("has something of each kind of strength open as soon as the first heir has gone", () => {
     const legacy = createLegacy(1)
-    const open = strangers().map((ancestor) => {
-      legacy.family.push(ancestor)
-      return names.filter((name) => isOpen(legacy, name)).length
-    })
-    expect(open[0]).toBeGreaterThan(2)
-    expect(open[0]).toBeLessThan(5)
-    expect(open[2]).toBeGreaterThan(open[1])
-    expect(open[1]).toBeGreaterThan(open[0])
-    const free = names.filter((name) => !closed.includes(name))
-    expect(open.at(-1)).toBe(free.length)
+    legacy.family = strangers().slice(0, 1)
+    for (const name of ["whetstone", "porridge", "quiltedVest"] as const) {
+      expect(isOpen(legacy, name), name).toBe(true)
+    }
   })
 })
 
@@ -123,13 +119,46 @@ describe("the upgrades", () => {
     }
   })
 
-  it("say what each level brings, in a line of its own", () => {
-    for (const { name, levels, brings, blurb } of Object.values(upgrades)) {
-      expect(brings, name).toHaveLength(levels < Infinity ? levels : 1)
-      // There is no room for more on the page.
-      for (const line of brings) expect(line.length, line).toBeLessThan(84)
-      expect(blurb.length, blurb).toBeLessThan(76)
+  it("say what they do in a few words that a player would use", () => {
+    for (const { name, does, joke } of Object.values(upgrades)) {
+      expect(does.split(" ").length, does).toBeLessThanOrEqual(8)
+      expect(does, name).not.toMatch(/\b(foe|foes|every \w+(th|rd)|chance)\b/)
+      expect(joke.length, joke).toBeLessThan(60)
     }
+  })
+
+  it("show a number that grows, or say what each level brings", () => {
+    for (const upgrade of Object.values(upgrades)) {
+      const { name, levels, brings, shows }: Upgrade = upgrade
+      expect(brings === undefined, name).toBe(shows !== undefined)
+      if (brings) expect(brings, name).toHaveLength(levels)
+      // There is no room for more on the page.
+      for (const line of brings ?? []) {
+        expect(line.length, line).toBeLessThan(70)
+      }
+    }
+  })
+
+  it("show another number at each level, if they are plain strength", () => {
+    for (const name of names) {
+      const { shows, levels }: Upgrade = upgrades[name]
+      if (!shows) continue
+      const said = Array.from({ length: Math.min(levels, 6) + 1 }, (_, level) =>
+        sayNumber(shows, statsOf(heir, { [name]: level })),
+      )
+      expect(new Set(said).size, `${name}: ${said}`).toBe(said.length)
+    }
+  })
+
+  it("pay gold in one place only", () => {
+    const plain = statsOf(heir, {})
+    const paying = names.filter(
+      (name) =>
+        statsOf(heir, { [name]: 1 }).goldShare !== plain.goldShare ||
+        statsOf(heir, { [name]: 1 }).coinReach !== plain.coinReach,
+    )
+    expect(paying).toEqual(["deepPurse"])
+    expect(namesIn("gold")).toEqual(["deepPurse"])
   })
 
   it.each(names)("%s changes its heroes at every level", (name) => {
@@ -193,7 +222,7 @@ describe("the upgrades", () => {
     expect(land(upgrades.heavyHeels.levels)).toBeGreaterThan(0)
   })
 
-  it("let the hero dash through harm, and later twice in the air", () => {
+  it("let the hero dash through harm", () => {
     const isHurtInDash = (level: number) => {
       const run = runWith("swallowRibbon", level)
       play(run, { dash: true }, 2)
@@ -202,10 +231,36 @@ describe("the upgrades", () => {
     }
     expect(isHurtInDash(0)).toBe(true)
     expect(isHurtInDash(1)).toBe(false)
+  })
 
-    const dashesAt = (level: number) =>
-      runWith("swallowRibbon", level).stats.dashes
-    expect(dashesAt(1)).toBe(dashesAt(0))
-    expect(dashesAt(2)).toBe(dashesAt(0) + 1)
+  it("let the hero dash twice in a row, and then no more for a while", () => {
+    /** How many there are before it has to rest for the first time. */
+    const dashesIn = (level: number) => {
+      const run = runWith("secondWind", level)
+      let count = 0
+      let last = 0
+      while (count === 0 || run.step - last < run.stats.dashRest / 2) {
+        const events = play(run, { dash: run.step % 2 === 0 }, 1)
+        if (!events.some(({ type }) => type === "dash")) continue
+        last = run.step
+        count += 1
+      }
+      return count
+    }
+    expect(dashesIn(0)).toBe(1)
+    expect(dashesIn(1)).toBe(2)
+    expect(dashesIn(2)).toBe(3)
+  })
+
+  it("make every cake heal more, with the pie", () => {
+    const healed = (level: number) => {
+      const run = runWith("warmPie", level)
+      run.hero.health = 1
+      spillCake(run, run.hero.x, run.hero.y)
+      playUntil(run, ({ hero }) => hero.health > 1)
+      return run.hero.health
+    }
+    expect(healed(3)).toBeGreaterThan(healed(1))
+    expect(healed(1)).toBeGreaterThan(healed(0))
   })
 })

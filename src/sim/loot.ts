@@ -94,7 +94,7 @@ export const spillCake = (run: Run, x: number, y: number) =>
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
   if (look === "coin") run.gold += value
-  else feed(run, value)
+  else feed(run, value * run.stats.cakeShare)
   run.events.push({ type: look, x, y, value })
 }
 

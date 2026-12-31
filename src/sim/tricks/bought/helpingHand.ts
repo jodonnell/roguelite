@@ -6,10 +6,8 @@ import type { Run } from "@/src/sim/state"
 import { show } from "@/src/sim/tricks/around"
 import { at, isByKnack, memoryOf, type Trick } from "./trick"
 
-/** So much the knack has to do, in plain blows, and a single hit counts for this most. */
-const ASKED = [12, 10, 8]
-const MOST_OF_ONE = 1.5
-const LEAST_OF_ONE = 0.35
+/** For how long it rests, until the knack can call it again. */
+const RESTS = [600, 480, 360]
 const DAMAGE = [4.5, 6, 6]
 const SPEED = 30
 const HAND_WIDE = 230
@@ -31,12 +29,12 @@ type Hand = {
 }
 
 export const handOf = memoryOf("helpingHand", () => ({
-  saved: 0,
+  rests: 0,
   hand: null as Hand | null,
 }))
 
 export const handReady = (run: Run, level: number) =>
-  Math.min(1, handOf(run).saved / at(level, ASKED))
+  1 - Math.max(0, handOf(run).rests) / at(level, RESTS)
 
 const boxOfHand = ({ x, y }: Hand) => ({
   left: x - HAND_WIDE / 2,
@@ -49,14 +47,11 @@ export const helpingHand: Trick = {
   hit(run, blow, level) {
     if (!isByKnack(blow)) return
     const memory = handOf(run)
-    if (memory.hand) return
-    const much = Math.min(MOST_OF_ONE, blow.damage / mightOf(run))
-    memory.saved += Math.max(LEAST_OF_ONE, much)
-    if (memory.saved < at(level, ASKED)) return
+    if (memory.hand || memory.rests > 0) return
     const { hero } = run
     const way = blow.foe.x < hero.x ? -1 : 1
     const x = hero.x - way * FAR
-    memory.saved = 0
+    memory.rests = at(level, RESTS)
     memory.hand = {
       x,
       wasX: x,
@@ -71,6 +66,7 @@ export const helpingHand: Trick = {
   step(run, level) {
     const memory = handOf(run)
     const { hand } = memory
+    if (memory.rests > 0) memory.rests -= 1
     if (!hand) return
     if (run.events.some(({ type }) => type === "room")) {
       memory.hand = null

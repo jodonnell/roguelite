@@ -11,7 +11,6 @@ import { boxesOf } from "./stepFoes"
 import { strikeFurniture } from "./stepFurniture"
 import { hitTraps } from "./stepTraps"
 import { blowOn } from "./tricks"
-import { smash } from "./tricks/china"
 
 const PROP_FREEZE = 3
 
@@ -27,7 +26,6 @@ export const hitProp = (run: Run, prop: Prop) => {
   if (!isBroken) return
   room.props = room.props.filter((other) => other !== prop)
   spillGold(run, gold, x, y)
-  if (kind === "jar") smash(run, run.stats.jarShards, { x, y })
   if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
 }
 

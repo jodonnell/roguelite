@@ -2,15 +2,16 @@ import type { Upgrade } from "./upgrade"
 
 export const oneMoreSpoonful: Upgrade = {
   name: "One More Spoonful",
-  blurb: "For grandmother. And one for the cat.",
-  brings: ["3 more health."],
+  does: "You have a little more health.",
+  joke: "For grandmother. And one for the cat.",
+  shows: "health",
   branch: "life",
   place: 5,
   levels: Infinity,
-  cost: 1500,
+  cost: 900,
   growth: 1.14,
   needs: { type: "whole" },
   change(stats, level) {
-    stats.health += 3 * level
+    stats.health += 4 * level
   },
 }

@@ -3,7 +3,7 @@ import { show } from "@/src/sim/tricks/around"
 import { toldBy } from "./ofKnack"
 import { at, memoryOf, type Trick } from "./trick"
 
-const PARTS = [1, 1.7, 1.7]
+const PARTS = [1.2, 1.9, 1.9]
 const COUNTS = [1, 1, 2]
 export const KNOCKS_AFTER = 22
 /** What each turn of the key adds to it, and to how far it is felt. */

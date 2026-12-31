@@ -1,32 +1,8 @@
-import { bakersDozen } from "./bakersDozen"
-import { barnacles } from "./barnacles"
-import { boilingOver } from "./boilingOver"
-import { butterKnife } from "./butterKnife"
-import { butterflyNet } from "./butterflyNet"
 import { doorKnocker } from "./doorKnocker"
-import { dripDrip } from "./dripDrip"
-import { evensong } from "./evensong"
 import { fallingPiano } from "./fallingPiano"
-import { gossip } from "./gossip"
-import { heldBreath } from "./heldBreath"
 import { helpingHand } from "./helpingHand"
-import { inkFingers } from "./inkFingers"
-import { interruption } from "./interruption"
-import { juggler } from "./juggler"
-import { looseShoe } from "./looseShoe"
-import { looseStitch } from "./looseStitch"
-import { lostProperty } from "./lostProperty"
-import { nestEgg } from "./nestEgg"
-import { oldGrudges } from "./oldGrudges"
-import { overripe } from "./overripe"
-import { readAloud } from "./readAloud"
-import { rudeFlowers } from "./rudeFlowers"
 import { secondWave } from "./secondWave"
-import { slipstream } from "./slipstream"
-import { spiltMilk } from "./spiltMilk"
 import { thunderHooves } from "./thunderHooves"
-import { welcomeMat } from "./welcomeMat"
-import { wholeFamily } from "./wholeFamily"
 import type { Foe } from "@/src/sim/foes/foe"
 import { levelFor } from "@/src/sim/heirs"
 import type { Blow, Harm } from "@/src/sim/heroes/knacks/knack"
@@ -36,35 +12,11 @@ import type { Trick } from "./trick"
 
 /** The upgrades that do more than their stats say. */
 const allTricks = (): Partial<Record<UpgradeName, Trick>> => ({
-  bakersDozen,
-  barnacles,
-  boilingOver,
-  butterKnife,
-  butterflyNet,
   doorKnocker,
-  dripDrip,
-  evensong,
   fallingPiano,
-  gossip,
-  heldBreath,
   helpingHand,
-  inkFingers,
-  interruption,
-  juggler,
-  looseShoe,
-  looseStitch,
-  lostProperty,
-  nestEgg,
-  oldGrudges,
-  overripe,
-  readAloud,
-  rudeFlowers,
   secondWave,
-  slipstream,
-  spiltMilk,
   thunderHooves,
-  welcomeMat,
-  wholeFamily,
 })
 
 /** It is only made when it is asked for, as some of them need files that need this. */

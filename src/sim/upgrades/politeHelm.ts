@@ -2,17 +2,18 @@ import type { Upgrade } from "./upgrade"
 
 export const politeHelm: Upgrade = {
   name: "The Helm That Answers",
-  blurb: "Hit the Bellguard, and the helm rings back at all who are near.",
+  does: "Hits on you hurt all enemies near.",
+  joke: "It only wants to be asked first.",
   brings: [
-    "The ring hits as hard as a good blow.",
+    "The helm rings back as hard as a good blow.",
     "It hits half as hard again.",
-    "It hits twice as hard as at first, and sends shots back.",
+    "Harder again, and it sends shots back.",
   ],
   branch: "bellguard",
-  place: 0,
+  place: 1,
   levels: 3,
-  cost: 520,
-  growth: 1.52,
+  cost: 500,
+  growth: 1.5,
   change(stats, level) {
     stats.answer = 0.6 + 0.6 * level
     if (level >= 3) stats.answersShots = true

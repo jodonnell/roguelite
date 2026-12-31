@@ -68,12 +68,12 @@ export const createFallingPiano = (): TrickView => {
   const behind = new Container({ children: [whole] })
   return {
     behind,
-    draw({ run, x, y, now }, level) {
+    draw({ run, x, y, now }) {
       const { piano } = pianoOf(run)
       const since = piano ? now - piano.at : Infinity
       const { hero } = run
       const comes =
-        hero.move === "plunge" && !hero.isGrounded && isHighEnough(run, level)
+        hero.move === "plunge" && !hero.isGrounded && isHighEnough(run)
       behind.visible = comes || since < PIANO_LASTS
       whole.alpha = 1
       if (comes) {

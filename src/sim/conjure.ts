@@ -4,7 +4,6 @@ import { blowStats } from "./hero"
 import { type SpellName, spells } from "./spells"
 import { type Deed, effortOf, type HeldSpell, type Spell } from "./spells/spell"
 import type { Run } from "./state"
-import { blowPages, isGiven } from "./tricks/pages"
 
 /*
  * Casts the spells that heroes find on their way, one at a time. They come on top
@@ -49,14 +48,11 @@ export const castFound = (run: Run) => {
     (isReflex && (hero.move === "hurt" || hero.move === "knack"))
   if (!isAble || run.ending) return
   hero.conjureWait = 0
-  const isFree = isGiven(run)
-  if ((!isFree && spell.effort < cost) || !cast(run)) {
+  if (spell.effort < cost || !cast(run)) {
     say(run, spell.name, "failed")
     return
   }
-  if (!isFree) spell.effort -= cost
-  hero.hasCast = true
-  blowPages(run)
+  spell.effort -= cost
   hero.conjuring = CONJURING_STEPS
   say(run, spell.name, "cast")
 }

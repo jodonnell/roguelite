@@ -95,7 +95,7 @@ const placesIn = (room: Room): Place[] =>
   )
 
 /** Puts a spell that hasn't been found yet as near to a place as it can be. */
-export const offerSpell = (run: Run, at: number, { x, y }: Place) => {
+const offerSpell = (run: Run, at: number, { x, y }: Place) => {
   const room = run.rooms[at]
   const awayOf = (place: Place) => Math.hypot(place.x - x, place.y - y)
   const [place] = placesIn(room).sort((a, b) => awayOf(a) - awayOf(b))

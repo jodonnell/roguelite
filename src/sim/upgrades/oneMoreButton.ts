@@ -2,15 +2,16 @@ import type { Upgrade } from "./upgrade"
 
 export const oneMoreButton: Upgrade = {
   name: "One More Button",
-  blurb: "In the jar with the others. One never knows.",
-  brings: ["You find a little more gold: 3 in 100."],
-  branch: "gold",
-  place: 5,
+  does: "Hits hurt you a little less.",
+  joke: "On the vest, with the others. One never knows.",
+  shows: "harm",
+  branch: "hide",
+  place: 3,
   levels: Infinity,
-  cost: 1500,
+  cost: 900,
   growth: 1.14,
   needs: { type: "whole" },
   change(stats, level) {
-    stats.goldShare += 0.03 * level
+    stats.harm *= 0.98 ** level
   },
 }

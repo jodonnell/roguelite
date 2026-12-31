@@ -134,7 +134,7 @@ describe("the third swing that flies on", () => {
       wait({}, 60)
     }
     const { lit, found, both } = compare(
-      { thirdCharm: 1 },
+      { partingWord: 1 },
       "threeLeggedMetronome",
       swing,
     )

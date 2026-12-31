@@ -249,13 +249,9 @@ export const watch = (run: Run) => {
       if (event.type === "crownFell") {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
       }
-      if (event.type === "pocket") gold += event.value
       if (event.type === "folk") gold += event.gold
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
-      }
-      if (event.type === "upgrade" && event.what === "pays") {
-        gold += paid(run, room, run.stats.roomPay)
       }
       if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {

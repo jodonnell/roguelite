@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { almanacFor, sinceOf, type Sort } from "@/src/sim/almanac"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -29,7 +28,6 @@ const runsOf = (gone: number) => SEEDS.map((seed) => runOf(gone, seed))
 const later = Array.from({ length: TEN - 1 }, (_, i) => i + 1)
 
 const names: { readonly [One in Sort]?: readonly string[] } = {
-  hero: Object.keys(heroes),
   quirk: Object.keys(quirks),
   foe: Object.keys(foes),
   weapon: Object.keys(weapons),
@@ -146,15 +144,9 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       const heirs = drawHeirs({ random: seedRandom(seed) }, gone)
       expect(new Set(heirs.map(({ hero }) => hero)).size).toBe(3)
       expect(new Set(heirs.map(({ quirk }) => quirk)).size).toBe(3)
-      for (const { hero, quirk } of heirs) {
-        expect(has("hero", hero), hero).toBe(true)
+      for (const { quirk } of heirs) {
         expect(has("quirk", quirk), quirk).toBe(true)
       }
-      const shown = heirs.map(({ hero }) => hero)
-      const fresh = (Object.keys(heroes) as HeroName[]).filter((hero) =>
-        isNew("hero", hero),
-      )
-      expect(shown).toEqual(expect.arrayContaining(fresh))
       const odd = (Object.keys(quirks) as QuirkName[]).filter((quirk) =>
         isNew("quirk", quirk),
       )

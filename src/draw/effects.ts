@@ -41,6 +41,8 @@ type Effects = Readonly<{
   /** `seen` is the corner of the part of the room that is seen. */
   step: (run: Run, seen: Corner) => void
   draw: (alpha: number) => void
+  /** Leaves nothing of what was to be seen. */
+  clear: () => void
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
 }>
@@ -168,6 +170,7 @@ export const createEffects = (
   }
 
   return {
+    clear: tools.clear,
     behind: sparks.behind,
     front: sparks.front,
     sparks,

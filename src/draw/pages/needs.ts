@@ -1,6 +1,6 @@
 import { sinceOf } from "@/src/sim/almanac"
 import { heroes } from "@/src/sim/heroes"
-import { type Legacy, lightsIn } from "@/src/sim/legacy"
+import { depthOf, type Legacy, lightsIn } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { beforeOf, branchOf, needOf } from "@/src/sim/upgrades/tree"
 import type { Need } from "@/src/sim/upgrades/upgrade"
@@ -33,9 +33,9 @@ export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
     }
     case "whole":
       return "Complete this branch"
-    case "bosses": {
-      const had = legacy.bosses
-      return `Win the castle back ${timesOf(need.count - had, had)}`
+    case "deep": {
+      const had = depthOf(legacy)
+      return `Beat the boss ${timesOf(need.count - had, had)}`
     }
     case "gone":
       return `Send a ${heroes[need.hero].name} into the castle`
@@ -48,7 +48,7 @@ const REASONS: Readonly<Record<Need["type"], string>> = {
   before: "It grows out of that one.",
   lights: "It is a great one, and needs their light.",
   whole: "After that, there is no end to it.",
-  bosses: "This one can’t sleep for the noise.",
+  deep: "This one can’t sleep for the noise.",
   gone: "Whatever happens there, something stays with the family.",
 }
 

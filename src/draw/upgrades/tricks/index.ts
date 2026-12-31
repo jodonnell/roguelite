@@ -3,47 +3,15 @@ import { placeOf } from "@/src/draw/between"
 import type { Spots } from "@/src/draw/look"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
-import { createButterKnife } from "./butterKnife"
+import { createDoorKnocker } from "./doorKnocker"
 import { createFallingPiano } from "./fallingPiano"
 import { createHelpingHand } from "./helpingHand"
-import { createJuggler } from "./juggler"
 import type { TrickView } from "./look"
-import {
-  createBakersDozen,
-  createGossip,
-  createOldGrudges,
-  createOverripe,
-} from "./onFoes"
-import {
-  createBoilingOver,
-  createDoorKnocker,
-  createEvensong,
-  createHeldBreath,
-  createInkFingers,
-  createReadAloud,
-} from "./onHero"
-import { createSpiltMilk } from "./spiltMilk"
-import { createWelcomeMat } from "./welcomeMat"
-import { createWholeFamily } from "./wholeFamily"
 
 /** What the trick of each puts into the room, from the back to the front. */
 const creators: Partial<Record<UpgradeName, () => TrickView>> = {
-  welcomeMat: createWelcomeMat,
-  spiltMilk: createSpiltMilk,
   fallingPiano: createFallingPiano,
-  overripe: createOverripe,
-  bakersDozen: createBakersDozen,
-  oldGrudges: createOldGrudges,
-  gossip: createGossip,
-  readAloud: createReadAloud,
-  heldBreath: createHeldBreath,
-  evensong: createEvensong,
-  inkFingers: createInkFingers,
-  boilingOver: createBoilingOver,
-  juggler: createJuggler,
   doorKnocker: createDoorKnocker,
-  wholeFamily: createWholeFamily,
-  butterKnife: createButterKnife,
   helpingHand: createHelpingHand,
 }
 

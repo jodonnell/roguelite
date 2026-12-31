@@ -218,21 +218,6 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     egg.x = LEFT + panesOf(stats.health) * HEALTH.width + after
   }
 
-  const drawHoney = ({ hero, stats }: Run) => {
-    honey.clear()
-    if (hero.honey <= 0) return
-    const most = panesOf(stats.health) * HEALTH.width
-    const wide = Math.min(most, (hero.honey / stats.health) * most)
-    const high = HEALTH.height * 0.42
-    honey.rect(0, 0, wide, high)
-    // It drips.
-    for (let x = 6; x < wide; x += 15) {
-      honey.circle(x, high, 5 + Math.sin(x + time * 1.5) * 2)
-    }
-    honey.fill("#ffb01e")
-    honey.rect(3, 3, Math.max(0, wide - 6), 3).fill("#fff0b0")
-  }
-
   const drawFirefly = ({ hero, stats }: Run) => {
     firefly.clear()
     if (stats.fireflies === 0) return
@@ -311,7 +296,6 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       jump = Math.max(0, jump - seconds * 5)
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
-      drawHoney(run)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)

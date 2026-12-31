@@ -5,7 +5,9 @@ import { heroes } from "@/src/sim/heroes"
 import { costOf, dearerBy, type Legacy, ownedBeside } from "@/src/sim/legacy"
 import { hasGate } from "@/src/sim/gate"
 import { hasWardrobe } from "@/src/sim/gear/wardrobe"
+import { statsOf } from "@/src/sim/heirs"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
 import { branchOf, heroOf, PLUMES } from "@/src/sim/upgrades/tree"
 import type { Plume, Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
@@ -14,6 +16,7 @@ import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
 import { BRANCH_COLORS } from "@/src/draw/upgrades/colors"
+import { createDemoStage } from "@/src/draw/upgrades/demos/stage"
 import { createPicture, SHADE } from "@/src/draw/upgrades/picture"
 import { createHenCamera, onPage, WINDOW } from "./hen/camera"
 import { EYE_REACH, type Feather } from "./hen/feather"
@@ -51,6 +54,28 @@ const FLARE_SECONDS = 0.9
 /** Splinters fall through the page without landing. */
 const OPEN = [["empty"]] as const
 
+/** The middle of the window in which it is shown what an upgrade does. */
+const DEMO_Y = 288
+
+/** A number as it is now, and as it would be: "Health 62 > 70". */
+const numbersOf = (word: string, now: string, next: string | null) => {
+  const { x } = PANEL
+  const bare = { isBare: true }
+  const label = say(word, x, 572, { ...bare, size: 24, color: PALE })
+  if (next === null) {
+    return [label, say(now, x, 612, { ...bare, size: 46, color: SEA })]
+  }
+  const arrow = new Graphics()
+    .poly([x - 9, 600, x + 11, 613, x - 9, 626])
+    .fill(CREAM)
+  return [
+    label,
+    say(now, x - 84, 612, { ...bare, size: 40, color: CREAM }),
+    arrow,
+    say(next, x + 88, 612, { ...bare, size: 50, color: GOLD }),
+  ]
+}
+
 /** The hen's tail, where the gold of those who fell goes. */
 export const createUpgradesPage = (hands: Hands): Page => {
   const surface = createSurface("upgrades")
@@ -68,12 +93,15 @@ export const createUpgradesPage = (hands: Hands): Page => {
   const rays = new Graphics()
   rays.blendMode = "add"
   const panel = new Container()
+  /** A hero does what the chosen one brings, over and over. */
+  const demo = createDemoStage(hands.comfort)
+  demo.view.position.set(PANEL.x, DEMO_Y)
   const doorName = say("Up to the belfry", GO_PLACE.x, GO_PLACE.y - 22, {
     size: 42,
   })
   const setsOut = say("", GO_PLACE.x, GO_PLACE.y + 34, { size: 27 })
   const goHint = createHints(GO_PLACE.x, GO_PLACE.y + 36, 27)
-  const buyHint = createHints(PANEL.x, 770)
+  const buyHint = createHints(PANEL.x, 782)
   buyHint.view.hitArea = new Rectangle(-130, -36, 260, 72)
   buyHint.view.cursor = "pointer"
   buyHint.view.on("pointertap", () => hands.press("confirm"))
@@ -103,6 +131,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     children: [
       land,
       edge,
+      demo.view,
       panel,
       doorName,
       setsOut,
@@ -267,6 +296,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     const { x, width } = PANEL
     const bare = { isBare: true }
     if (choice === "go") {
+      demo.show(null)
       const portrait = createPortrait(heir.hero, {
         width: 330,
         height: 230,
@@ -297,69 +327,102 @@ export const createUpgradesPage = (hands: Hands): Page => {
       )
       return
     }
-    const { name, blurb, brings, levels: most }: Upgrade = upgrades[choice]
+    const {
+      name,
+      does,
+      joke,
+      brings,
+      shows,
+      levels: most,
+    }: Upgrade = upgrades[choice]
     const onlyFor = heroOf(choice)
     const isClosed = tail.feathers.get(choice)?.isDark()
     const level = legacy.levels[choice] ?? 0
-    const picture = createPicture(choice, 186)
-    picture.position.set(x, 290)
-    panel.addChild(picture)
     const branch = onlyFor
-      ? `Only for the ${heroes[onlyFor].name}`
+      ? heroes[onlyFor].name
       : PLUMES[branchOf(choice) as Plume]
     const [, , branchColor] = BRANCH_COLORS[branchOf(choice)]
     panel.addChild(
       fitTo(
-        say(branch, x, 170, { ...bare, size: 27, color: branchColor }),
+        say(branch, x, 156, { ...bare, size: 27, color: branchColor }),
         300,
       ),
     )
+    const next = Math.min(level + 1, most)
+    const isShown = demo.show(isClosed ? null : choice, next)
+    if (!isShown) {
+      const picture = createPicture(choice, 186)
+      picture.position.set(x, DEMO_Y)
+      if (isClosed) picture.tint = SHADE
+      panel.addChild(picture)
+    }
     if (isClosed) {
-      picture.tint = SHADE
-      const hint = hintOf(legacy, choice)
       panel.addChild(
         say("Still in the dark", x, 440, { ...bare, size: 40, color: PALE }),
-        say(hint, x, 570, { ...bare, size: 29, wrap: width - 20 }),
+        say(hintOf(legacy, choice), x, 570, {
+          ...bare,
+          size: 29,
+          wrap: width - 20,
+        }),
       )
       return
     }
     panel.addChild(
-      fitTo(say(name, x, 424, { ...bare, size: 44, color: GOLD }), width),
+      fitTo(say(name, x, 430, { ...bare, size: 38, color: GOLD }), width),
     )
     if (most === Infinity) {
-      const often = level === 0 ? "There is no end to it" : `Lit ${level} times`
-      const said = level === 1 ? "Lit once" : often
-      panel.addChild(say(said, x, 472, { ...bare, size: 26, color: SEA }))
-    } else {
+      const often =
+        level === 0 ? "There is no end to it" : `Bought ${level} times`
+      const said = level === 1 ? "Bought once" : often
+      panel.addChild(say(said, x, 466, { ...bare, size: 24, color: SEA }))
+    } else if (most > 1) {
       const pips = new Graphics()
       for (let i = 0; i < most; i += 1) {
         const at = x + (i - (most - 1) / 2) * 38
-        pips.poly([at, 459, at + 13, 472, at, 485, at - 13, 472])
+        pips.poly([at, 453, at + 13, 466, at, 479, at - 13, 466])
         pips
           .fill(i < level ? "#ffd24a" : "#3a3a78")
           .stroke({ color: INK, width: 4, join: "round" })
       }
       panel.addChild(pips)
     }
-    const next = Math.min(level, brings.length - 1)
+    // What it does comes first, and as large as there is room for.
+    panel.addChild(say(does, x, 520, { ...bare, size: 34, wrap: width }))
+    if (shows) {
+      const { deeds } = legacy
+      const at = (one: number) =>
+        sayNumber(
+          shows,
+          statsOf(heir, { ...legacy.levels, [choice]: one }, null, {}, deeds),
+        )
+      panel.addChild(
+        ...numbersOf(NUMBERS[shows].word, at(level), cost ? at(next) : null),
+      )
+    } else if (brings) {
+      panel.addChild(
+        say(brings[next - 1], x, 602, {
+          ...bare,
+          size: 25,
+          color: cost === null ? PALE : GOLD,
+          wrap: width - 16,
+        }),
+      )
+    }
     panel.addChild(
-      say(blurb, x, 528, {
-        ...bare,
-        size: 25,
-        color: "#d9d2ee",
-        wrap: width - 20,
-      }),
-      // What is to be had for the price, or was last.
-      say(brings[next], x, 610, {
-        ...bare,
-        size: 27,
-        color: cost === null ? CREAM : GOLD,
-        wrap: width - 16,
-      }),
+      say(joke, x, 658, { ...bare, size: 21, color: PALE, wrap: width }),
     )
     if (cost === null) {
       panel.addChild(
-        say("Complete, for good", x, 716, { ...bare, size: 32, color: SEA }),
+        say(
+          upgrades[choice].hatches ? "Hatched" : "Complete, for good",
+          x,
+          726,
+          {
+            ...bare,
+            size: 32,
+            color: SEA,
+          },
+        ),
       )
       return
     }
@@ -372,18 +435,18 @@ export const createUpgradesPage = (hands: Hands): Page => {
     const coin = new Graphics()
     drawCoin(coin, 0, 2, 22)
     const long = 56 + price.width
-    coin.position.set(x - long / 2 + 22, 688)
-    price.position.set(x - long / 2 + 56, 688)
+    coin.position.set(x - long / 2 + 22, 706)
+    price.position.set(x - long / 2 + 56, 706)
     panel.addChild(coin, price)
     const owned = ownedBeside(legacy, choice)
     if (owned > 0) {
       const more = Math.round(dearerBy(legacy, choice) * 100)
       const text = `${more}% dearer for ${owned} that you own`
-      panel.addChild(say(text, x, 728, { ...bare, size: 22, color: PALE }))
+      panel.addChild(say(text, x, 744, { ...bare, size: 22, color: PALE }))
     }
     if (!canPay) {
       const text = `${cost - legacy.gold} more gold needed`
-      panel.addChild(say(text, x, 768, { ...bare, size: 26, color: ROSE }))
+      panel.addChild(say(text, x, 786, { ...bare, size: 26, color: ROSE }))
     }
   }
 
@@ -540,6 +603,8 @@ export const createUpgradesPage = (hands: Hands): Page => {
       purse.draw(legacy.gold, seconds)
       tell(game, chosen)
       fresh = Math.min(1, fresh + seconds * 7)
+      demo.draw(steps)
+      demo.view.alpha = fresh
       panel.alpha = fresh
       panel.y = (1 - fresh) * 14
       shown?.portrait?.fit()

@@ -41,7 +41,7 @@ export const createFeather = (
   name: UpgradeName,
   { x, y, angle }: Place,
 ) => {
-  const { levels: most, isGreat }: Upgrade = upgrades[name]
+  const { levels: most, isGreat, hatches }: Upgrade = upgrades[name]
   const size = isGreat ? GREAT : 1
   const long = heroOf(name) ? SHORT : 1
   const quill = {
@@ -154,9 +154,11 @@ export const createFeather = (
       // The eye goes out along with the feather.
       const out = 1 - Math.min(1.1, Math.max(0, grown.now()))
       eye.position.set(x + quill.x * out, y + quill.y * out)
-      vane.visible = waits <= 0
-      eye.visible = waits <= 0
-      tag.visible = waits <= 0
+      // What hatches a chick is on its egg, and is gone with it.
+      const isEmpty = hatches && (now.levels[name] ?? 0) > 0
+      vane.visible = waits <= 0 && !hatches
+      eye.visible = waits <= 0 && !isEmpty
+      tag.visible = waits <= 0 && !isEmpty
 
       const level = now.levels[name] ?? 0
       const cost = isDark ? null : costOf(now, name)
@@ -167,7 +169,9 @@ export const createFeather = (
       const isWhole = level >= most || most === Infinity
       vane.tint = isDark ? SHADE : level === 0 ? UNLIT : isWhole ? LIT : FAINT
       back.tint = isDark ? "#4a4486" : LIT
-      picture.tint = isDark ? SHADE : level === 0 ? PICTURE_UNLIT : LIT
+      // Who is in an egg is only seen as a shape.
+      const isShape = isDark || hatches
+      picture.tint = isShape ? SHADE : level === 0 ? PICTURE_UNLIT : LIT
       sign.visible = isDark
       ring.visible = !isDark
       drawRing(level)

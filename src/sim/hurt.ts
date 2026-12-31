@@ -32,10 +32,8 @@ import {
   tellSlipped,
   tellWounded,
 } from "./tricks/bought"
-import { isInTurn, ringDuet } from "./tricks/duet"
-import { drip, feed, spendHoney } from "./tricks/honey"
-import { soften, stand } from "./tricks/porridge"
-import { isKeen, strikeSparks } from "./tricks/whetstone"
+import { feed } from "./tricks/honey"
+import { isLucky } from "./tricks/luck"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -111,8 +109,7 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
-  const spared = sparedOf(run, harmOf(run, soften(run, steady)))
-  const lost = spendHoney(run, spared)
+  const lost = sparedOf(run, harmOf(run, steady * stats.harm))
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
@@ -136,7 +133,7 @@ export const hurtHero = (
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   tellHurt(run, harm)
   tellWounded(run, before - hero.health)
-  if (hero.health === 0 && !stand(run) && !hatch(run)) {
+  if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
     run.felledBy = fellerBy(by)
     run.freeze = LAST_FREEZE
@@ -169,7 +166,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 }
 
 /** A foe has no health left. */
-const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
+const fell = (run: Run, foe: Foe, direction: Direction) => {
   if (hasLastWord(run, foe)) return
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -180,10 +177,8 @@ const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
   if (!foe.isCopy) leaveGlimmer(run, foe)
   colorRoom(room)
   room.foes = room.foes.filter((other) => other !== foe)
-  strikeSparks(run, foe, { isKeen, hasFelled: true })
   if (!foe.isCopy) {
     feed(run, run.stats.healthPerFoe)
-    drip(run, foe)
   }
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
@@ -283,15 +278,11 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   }
   const through = (isGuarding && yields?.(foe, kind)) || 1
   const isMuffled = through < 1
-  const isFirst = isKeen(run, blow)
-  const keen = isFirst ? 1 + run.stats.keen : 1
-  const isTurn = isInTurn(run, blow)
-  if (isTurn) blow.damage *= 1 + run.stats.duet
+  const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
   const soft = (softness?.(foe) ?? 1) * through
-  const dealt = blow.damage * run.odd.blow * force * soft * keen
+  const dealt = blow.damage * run.odd.blow * force * soft * (isTwice ? 2 : 1)
   foe.health -= dealt
-  foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
@@ -308,6 +299,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     ...(isMuffled && { isMuffled }),
     ...(isLight && { isLight }),
   })
+  if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
     // One that is stunned for longer already stays so.
@@ -317,13 +309,11 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   }
   tellHit(run, blow)
   tellLanded(run, blow)
-  if (isTurn) ringDuet(run, blow)
   if (foe.health <= 0) {
-    fell(run, foe, direction, isFirst)
+    fell(run, foe, direction)
     return
   }
   if (isAnswer) counter?.answer(foe, run)
-  strikeSparks(run, foe, { isKeen: isFirst, hasFelled: false })
 }
 
 /**
@@ -333,7 +323,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
   foe.health -= damage
-  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1, false)
+  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }
 

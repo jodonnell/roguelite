@@ -3,7 +3,7 @@ import type { Stats } from "@/src/sim/stats"
 
 /** A way to play, for which a plume of the tail stands. */
 export type Plume =
-  "gold" | "finds" | "dash" | "strike" | "plunge" | "knack" | "life"
+  "gold" | "finds" | "dash" | "strike" | "plunge" | "hide" | "life"
 
 /** A plume of the tail, or a chick at the feet of the hen, which is one hero's. */
 export type Branch = Plume | HeroName
@@ -16,21 +16,31 @@ export type Need = Readonly<
   | { type: "lights"; count: number }
   /** All else in its branch is complete. Before that, it isn't even seen. */
   | { type: "whole" }
-  | { type: "bosses"; count: number }
+  /** The family has been so deep in the castle: see `depthOf`. */
+  | { type: "deep"; count: number }
   /** An heir that was this hero has gone before. */
   | { type: "gone"; hero: HeroName }
 >
 
+/** A number of a hero that is shown on the page: see `numbers.ts`. */
+export type Shown =
+  "damage" | "health" | "harm" | "lucky" | "mending" | "cakes" | "gold"
+
 /** Something to buy between two runs. It stays for all heirs to come. */
 export type Upgrade = Readonly<{
   name: string
-  /** What it is for, whichever level it has. */
-  blurb: string
+  /** What it does, in at most 8 words that a player would use. */
+  does: string
+  /** Something to smile at, small, under what it does. */
+  joke: string
   /**
-   * What each level brings, from the first on: one line for each of them. One without a
-   * last level says the same each time.
+   * What each level brings, from the first on: one line for each of them. One that is
+   * plain strength shows a number instead, as it is now and as it would be.
    */
-  brings: readonly string[]
+  brings?: readonly string[]
+  shows?: Shown
+  /** The hero of its branch hatches with it, and may be an heir from then on. */
+  hatches?: true
   /** The branch that it is on. On that of a hero, it changes only that hero. */
   branch: Branch
   /** Where on the branch it is: 0 is next to the hen, and no two are in one place. */

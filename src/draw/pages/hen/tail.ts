@@ -12,9 +12,9 @@ import { createSpring } from "@/src/draw/spring"
 import { BRANCH_COLORS } from "@/src/draw/upgrades/colors"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
-import type { UpgradeName } from "@/src/sim/upgrades"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { isFirst } from "@/src/sim/upgrades/eggs"
 import { beforeOf, branchOf, heroOf } from "@/src/sim/upgrades/tree"
-import { say } from "../text"
 import { createFeather, type Feather } from "./feather"
 import { chicks, egg, henBody, hill, HILL_SCALE } from "./glass"
 
@@ -24,14 +24,14 @@ const GROWS_APART = 0.22
 const HATCHES_AFTER = 0.6
 /** For so long after the last of them the page looks at what is new. */
 const LOOKS_ON = 1.1
-const CHICKS = Object.keys(heroes).length
+const heroNames = Object.keys(heroes) as HeroName[]
 const FEET = 228
 
 type Chick = Readonly<{
   hero: HeroName
   view: Container
   hatch: ReturnType<typeof createSpring>
-}> & { waits: number }
+}> & { waits: number; isNew: boolean }
 
 /** The hen with her tail and her chicks, as large as the family has made them. */
 export const createTail = (shards: ReturnType<typeof createShards>) => {
@@ -52,11 +52,18 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
   // She turns about her feet as she shakes herself.
   hen.pivot.y = FEET
   hen.y += FEET
-  const nextEgg = new Container({ children: [createPart(egg).view] })
-  const caption = say("", 0, 84, { size: 30, color: "#e6defa", wrap: 330 })
-  nextEgg.addChild(caption)
+  /** Each kind that hasn't hatched yet is an egg. */
+  const eggs = new Map(
+    heroNames.map((hero) => {
+      const view = new Container({
+        ...placeOfChick(hero),
+        children: [createPart(egg).view],
+      })
+      return [hero, view] as const
+    }),
+  )
   const back = new Container({
-    children: [ground, quills, vanes, hen, nextEgg, brood],
+    children: [ground, quills, vanes, hen, ...eggs.values(), brood],
   })
 
   const feathers = new Map<UpgradeName, Feather>()
@@ -76,8 +83,9 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       const before = beforeOf(name)
       const from = before && feathers.get(before)?.place
       const start = from ?? TAIL
-      const isOfChick = !from && heroOf(name) !== null
-      const [x, y] = isOfChick ? [place.x, place.y + 156] : [start.x, start.y]
+      const hero = heroOf(name)
+      if (upgrades[name].hatches) continue
+      const { x, y } = hero ? placeOfChick(hero) : start
       const [deep, , high] = BRANCH_COLORS[branchOf(name)]
       quills.moveTo(x, y).lineTo(place.x, place.y)
       quills.stroke({ color: INK, width: 17 })
@@ -90,7 +98,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
   }
 
   /** Puts in what has grown since it was last looked at. */
-  const fit = (legacy: Legacy, isFirst: boolean) => {
+  const fit = (legacy: Legacy, isOpening: boolean) => {
     const places = feathersOf(legacy)
     // A family that begins anew has another hen.
     for (const [name, { vane, eye, tag }] of feathers) {
@@ -105,7 +113,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       const place = places.get(name)
       if (!place) return
       const feather = createFeather(legacy, name, place)
-      if (!isFirst) feather.grow(GROWS_AFTER + i * GROWS_APART)
+      if (!isOpening) feather.grow(GROWS_AFTER + i * GROWS_APART)
       feathers.set(name, feather)
       eyes.addChild(feather.eye)
       tags.addChild(feather.tag)
@@ -116,37 +124,34 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       Math.hypot(place.x - TAIL.x, place.y - TAIL.y)
     const all = [...feathers.values()].sort((a, b) => far(b) - far(a))
     if (all.length > 0) vanes.addChild(...all.map(({ vane }) => vane))
-    if (!isFirst && added.length > 0) {
+    if (!isOpening && added.length > 0) {
       news = added
       newsLeft = GROWS_AFTER + added.length * GROWS_APART + LOOKS_ON
       shaking = 1
     }
 
-    const gone = chicksOf(legacy)
-    hatched = hatched.filter(({ hero, view }, i) => {
-      const stays = gone[i] === hero
+    const now = chicksOf(legacy)
+    for (const [hero, one] of eggs) one.visible = !now.includes(hero)
+    hatched = hatched.filter(({ hero, view }) => {
+      const stays = now.includes(hero)
       if (!stays) view.destroy({ children: true })
       return stays
     })
-    for (const hero of gone.slice(hatched.length)) {
-      const place = placeOfChick(hatched.length)
+    for (const hero of now) {
+      if (hatched.some((chick) => chick.hero === hero)) continue
+      const place = placeOfChick(hero)
       const view = new Container({
         x: place.x,
         y: place.y + 48,
         children: [createPart(chicks[hero]).view],
       })
       view.pivot.y = 48
-      const from = isFirst ? 1 : 0
+      const from = isOpening ? 1 : 0
       const hatch = createSpring(from, { stiffness: 0.2, damping: 0.8 })
-      hatched.push({ hero, view, hatch, waits: isFirst ? 0 : HATCHES_AFTER })
+      const waits = isOpening || !isFirst(hero) ? 0 : HATCHES_AFTER
+      hatched.push({ hero, view, hatch, waits, isNew: !isOpening })
       brood.addChild(view)
     }
-    nextEgg.visible = gone.length < CHICKS
-    nextEgg.position.copyFrom(placeOfChick(gone.length))
-    caption.text =
-      gone.length === 0
-        ? "Each kind of heir hatches one"
-        : `${CHICKS - gone.length} still to hatch`
   }
 
   return {
@@ -159,8 +164,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
     places: () => [
       ...[...feathers.values()].map(({ place }) => place),
       { x: TAIL.x, y: TAIL.y + FEET - 110 },
-      ...(nextEgg.visible ? [{ x: nextEgg.x, y: nextEgg.y }] : []),
-      ...hatched.map(({ view }) => ({ x: view.x, y: view.y - 48 })),
+      ...heroNames.map(placeOfChick),
     ],
     /** What has just grown, while that is being looked at. */
     news: () =>
@@ -202,9 +206,10 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       drawQuills()
       hatched.forEach((chick, i) => {
         const { view, hatch, hero } = chick
-        if (chick.waits > 0) {
+        if (chick.waits > 0 || chick.isNew) {
           chick.waits -= seconds
           if (chick.waits <= 0) {
+            chick.isNew = false
             shards.star(view, 130)
             shards.burst(view, {
               count: 26,
@@ -221,11 +226,13 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
         view.visible = chick.waits <= 0
         // Now and then one of them hops.
         const hop = Math.max(0, Math.sin(time * 1.1 + i * 2.1) - 0.93) * 260
-        view.y = placeOfChick(i).y + 48 - hop
+        view.y = placeOfChick(hero).y + 48 - hop
         view.scale.set(Math.max(0, hatch.now()))
       })
       const wobble = Math.max(0, Math.sin(time * 0.9)) ** 12
-      nextEgg.children[0].rotation = Math.sin(time * 26) * 0.09 * wobble
+      for (const { children } of eggs.values()) {
+        children[0].rotation = Math.sin(time * 26) * 0.09 * wobble
+      }
     },
   }
 }

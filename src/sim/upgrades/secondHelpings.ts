@@ -2,17 +2,18 @@ import type { Upgrade } from "./upgrade"
 
 export const secondHelpings: Upgrade = {
   name: "Second Helpings",
-  blurb: "One foe doesn't fill the witch's fireflies. They fly on to the next.",
+  does: "Your fireflies fly on to more enemies.",
+  joke: "One enemy is hardly a meal.",
   brings: [
-    "They fly on to a second foe.",
+    "They fly on to a second one.",
     "They fly on to a third.",
-    "They fly on to a fourth, and sting harder each time.",
+    "To a fourth, and they sting harder each time.",
   ],
   branch: "foxglove",
-  place: 0,
+  place: 1,
   levels: 3,
-  cost: 520,
-  growth: 1.52,
+  cost: 500,
+  growth: 1.5,
   change(stats, level) {
     stats.helpings = level
     if (level >= 3) stats.helpingGrows = 1.3

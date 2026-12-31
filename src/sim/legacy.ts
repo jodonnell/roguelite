@@ -96,6 +96,12 @@ const isWhole = (legacy: Legacy, name: UpgradeName) =>
   )
 
 /** Whether the family has done what an upgrade waits for. */
+/**
+ * How deep the family has been in the castle: how many of its bosses it has got past.
+ * All that opens with the depth asks here.
+ */
+export const depthOf = ({ bosses }: Pick<Legacy, "bosses">): number => bosses
+
 const isMet = (legacy: Legacy, name: UpgradeName): boolean => {
   const need = needOf(name)
   const before = beforeOf(name)
@@ -106,8 +112,8 @@ const isMet = (legacy: Legacy, name: UpgradeName): boolean => {
       return lightsIn(legacy, branchOf(name)) >= need.count
     case "whole":
       return isWhole(legacy, name)
-    case "bosses":
-      return legacy.bosses >= need.count
+    case "deep":
+      return depthOf(legacy) >= need.count
     case "gone":
       return legacy.family.some(({ hero }) => hero === need.hero)
     case undefined:

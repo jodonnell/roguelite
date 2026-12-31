@@ -10,7 +10,6 @@ import {
 } from "./furniture/piece"
 import { PLUNGE_SPEED, stand } from "./hero"
 import type { Run } from "./state"
-import { smash } from "./tricks/china"
 
 const furnitureOf = (kind: FurnitureName): FurnitureKind => allFurniture()[kind]
 
@@ -173,9 +172,6 @@ export const strikeFurniture = (
     piece.hits += 1
     knock(run, piece, box, all[which], true)
     struck(piece, run, run.hero.facing, which)
-    const { left, right, top, bottom } = all[which]
-    const middle = { x: (left + right) / 2, y: (top + bottom) / 2 }
-    smash(run, run.stats.splinters, middle)
     hasStruck = true
   }
   if (met.length === 0) shakeNear(run, box)

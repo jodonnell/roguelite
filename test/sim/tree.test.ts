@@ -46,7 +46,8 @@ describe("the branches", () => {
       )
       expect(new Set(places).size, branch).toBe(places.length)
       expect([...places].sort((a, b) => a - b)).toEqual(places)
-      if (places.length > 0) expect(places[0], branch).toBe(0)
+      // On that of a hero, the first place is for its egg, if it has one.
+      if (branch in PLUMES) expect(places[0], branch).toBe(0)
     }
   })
 
@@ -68,9 +69,17 @@ describe("the branches", () => {
 describe("the tail", () => {
   it("is small and clear for a new family", () => {
     const legacy = createLegacy(1)
-    expect(grownIn(legacy)).toHaveLength(Object.keys(PLUMES).length)
-    legacy.family.push(createOldFamily().family[0])
-    expect(grownIn(legacy).length).toBeLessThanOrEqual(9)
+    const plumes = grownIn(legacy).filter((name) => heroOf(name) === null)
+    expect(plumes).toHaveLength(Object.keys(PLUMES).length)
+  })
+
+  it("has the eggs of those heroes from the start who hatch when they are paid for", () => {
+    const legacy = createLegacy(1)
+    const eggs = names.filter((name) => upgrades[name].hatches)
+    expect(eggs).toHaveLength(5)
+    for (const name of eggs) expect(isOpen(legacy, name), name).toBe(true)
+    const others = grownIn(legacy).filter((name) => heroOf(name) !== null)
+    expect(others).toEqual(eggs)
   })
 
   it("has nothing that can be bought but isn't there", () => {
@@ -106,14 +115,17 @@ describe("the tail", () => {
     }
   })
 
-  it("grows a branch for a hero once an heir of its kind has gone", () => {
-    const legacy = createLegacy(1)
+  it("grows the great one of a hero once an heir of its kind has gone", () => {
     for (const hero of heroNames) {
-      const own = namesIn(hero)
-      if (own.length === 0) continue
-      expect(own.some((name) => isGrown(legacy, name))).toBe(false)
-      legacy.family.push({ ...createOldFamily().family[0], hero })
-      expect(isOpen(legacy, own[0]), hero).toBe(true)
+      const own = namesIn(hero).filter((name) => !upgrades[name].hatches)
+      expect(own, hero).toHaveLength(1)
+      const [great] = own
+      const legacy = { ...createLegacy(1), gold: 1e9 }
+      expect(isGrown(legacy, great)).toBe(false)
+      const egg = beforeOf(great)
+      if (egg) buy(legacy, egg)
+      else legacy.family.push({ ...createOldFamily().family[0], hero })
+      expect(isOpen(legacy, great), hero).toBe(true)
     }
   })
 

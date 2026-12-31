@@ -1,7 +1,13 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { isGrown, type Legacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { heroOf, namesIn, PLUMES } from "@/src/sim/upgrades/tree"
+import {
+  type EggName,
+  eggs,
+  FIRST_HEROES,
+  isFirst,
+} from "@/src/sim/upgrades/eggs"
+import { heroOf, isAtHome, namesIn, PLUMES } from "@/src/sim/upgrades/tree"
 import type { Plume, Upgrade } from "@/src/sim/upgrades/upgrade"
 
 /*
@@ -24,36 +30,49 @@ const FAR = [305, 452, 598, 744, 912, 1080]
 /** They don't stand quite in line, as nothing does that grew. */
 const ASTRAY = [0, 0.045, -0.04, 0.035, 0, 0]
 
-/** The chicks stand to both sides, in the order in which they hatched. */
-const FIRST_CHICK = 250
-const NEXT_CHICK = 178
+/** The chicks stand in a row at her feet, and the eggs of those to be bought beside them. */
+const CHICK_APART = 178
 const CHICK_DOWN = 456
-/** How high over a chick its feathers are. */
-const CHICK_FAR = [156, 304]
+/** How high over a chick its feather is. One that hatches it is on the egg. */
+const CHICK_FAR = 156
+/**
+ * From the left to the right: those whom a family begins with are in the middle, and
+ * the farther out one is, the dearer.
+ */
+const BROOD: readonly HeroName[] = [
+  ...FIRST_HEROES,
+  ...(Object.keys(eggs) as EggName[]).map((name) => upgrades[name].branch),
+].reduce<HeroName[]>(
+  (row, hero, i) =>
+    i % 2 ? [hero as HeroName, ...row] : [...row, hero as HeroName],
+  [],
+)
 
-/** Where the chick with this number stands, counted from 0. */
-export const placeOfChick = (number: number): Place => {
-  const side = number % 2 ? -1 : 1
-  const out = FIRST_CHICK + NEXT_CHICK * Math.floor(number / 2)
-  return { x: TAIL.x + side * out, y: TAIL.y + CHICK_DOWN }
-}
+/** Where the chick of this hero stands, or its egg. */
+export const placeOfChick = (hero: HeroName): Place => ({
+  x: TAIL.x + (BROOD.indexOf(hero) - (BROOD.length - 1) / 2) * CHICK_APART,
+  y: TAIL.y + CHICK_DOWN,
+})
 
-/** The heroes whose chicks have hatched, the first to hatch first. */
-export const chicksOf = ({ family }: Pick<Legacy, "family">): HeroName[] => [
-  ...new Set(family.map(({ hero }) => hero)),
-]
+/** The heroes whose chicks have hatched: those bought, and the first ones once seen. */
+export const chicksOf = ({
+  family,
+  levels,
+}: Pick<Legacy, "family" | "levels">): HeroName[] =>
+  BROOD.filter((hero) =>
+    !isFirst(hero)
+      ? isAtHome(levels, hero)
+      : family.some((ancestor) => ancestor.hero === hero),
+  )
 
 /** Where the eye of a feather is, and which way it points. */
-export const placeOfFeather = (
-  legacy: Pick<Legacy, "family">,
-  name: UpgradeName,
-): Feather => {
-  const { branch }: Upgrade = upgrades[name]
+export const placeOfFeather = (name: UpgradeName): Feather => {
+  const { branch, hatches }: Upgrade = upgrades[name]
   const place = namesIn(branch).indexOf(name)
   const hero = heroOf(name)
   if (hero) {
-    const { x, y } = placeOfChick(Math.max(0, chicksOf(legacy).indexOf(hero)))
-    return { x, y: y - CHICK_FAR[place], angle: -Math.PI / 2 }
+    const { x, y } = placeOfChick(hero)
+    return { x, y: hatches ? y : y - CHICK_FAR, angle: -Math.PI / 2 }
   }
   const number = plumes.indexOf(branch as Plume) - (plumes.length - 1) / 2
   const angle = -Math.PI / 2 + number * APART + ASTRAY[place]
@@ -71,7 +90,7 @@ export const feathersOf = (legacy: Legacy): ReadonlyMap<UpgradeName, Feather> =>
   new Map(
     names
       .filter((name) => isGrown(legacy, name))
-      .map((name) => [name, placeOfFeather(legacy, name)] as const),
+      .map((name) => [name, placeOfFeather(name)] as const),
   )
 
 /** The way into the castle, beside the window. It stays where it is on the page. */

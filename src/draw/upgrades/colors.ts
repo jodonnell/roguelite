@@ -12,7 +12,7 @@ export const BRANCH_COLORS: Readonly<
   dash: ["#15798a", "#2aa8b4", "#7ae8e0"],
   strike: ["#2a4fb4", "#3f78e0", "#8ac0ff"],
   plunge: ["#6a86b8", "#a4c0e4", "#ecf6ff"],
-  knack: ["#a03a98", "#d060c4", "#ff9eea"],
+  hide: ["#a03a98", "#d060c4", "#ff9eea"],
   life: ["#2a7a4a", "#46a85a", "#9ae68a"],
   angler: ["#1e7a8a", "#36a4ac", "#8ae4dc"],
   beekeeper: ["#c8861a", "#f4b02e", "#ffe07a"],

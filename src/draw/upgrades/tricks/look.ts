@@ -2,7 +2,7 @@ import type { Container, Graphics } from "pixi.js"
 import type { Spots } from "@/src/draw/look"
 import type { Run } from "@/src/sim/state"
 
-export type Moment = Readonly<{
+type Moment = Readonly<{
   run: Run
   /** How far it is from the last step to the next. */
   alpha: number

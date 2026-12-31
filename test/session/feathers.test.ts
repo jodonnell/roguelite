@@ -48,12 +48,13 @@ for (const name of names) {
 
 describe("the hen", () => {
   it("has only grown a few feathers at first, and all of them in the end", () => {
-    expect(feathersOf(createLegacy(1)).size).toBeLessThan(9)
+    // One for each way to play, and five eggs.
+    expect(feathersOf(createLegacy(1)).size).toBeLessThan(13)
     expect(feathersOf(whole).size).toBe(names.length)
   })
 
   it("has room for each of them", () => {
-    const all = names.map((name) => placeOfFeather(whole, name))
+    const all = names.map((name) => placeOfFeather(name))
     all.forEach((a, i) => {
       for (const b of all.slice(i + 1)) {
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(EYE)
@@ -61,14 +62,14 @@ describe("the hen", () => {
     })
   })
 
-  it("keeps each chick where it hatched, whoever comes after it", () => {
-    const [first, second, third] = allHeroes
-    const before = familyWith([second, first], 0)
-    const after = familyWith([second, first, second, third], 0)
-    expect(chicksOf(after)).toEqual([second, first, third])
-    for (const [name, place] of feathersOf(before)) {
-      expect(placeOfFeather(after, name)).toEqual(place)
-    }
+  it("has a chick for each kind of heir that has gone, or was bought", () => {
+    const legacy = createLegacy(1)
+    expect(chicksOf(legacy)).toEqual([])
+    legacy.family = familyOf(["miller"])
+    expect(chicksOf(legacy)).toEqual(["miller"])
+    legacy.levels.anglerComes = 1
+    expect(new Set(chicksOf(legacy))).toEqual(new Set(["miller", "angler"]))
+    expect(chicksOf(whole)).toHaveLength(allHeroes.length)
   })
 
   it("can be gone through with the arrows, from anywhere to anywhere", () => {

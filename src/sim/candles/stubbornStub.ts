@@ -60,7 +60,6 @@ export const leaveGlimmer = (run: Run, foe: Foe) => {
     homeX: foe.homeX,
     homeY: foe.homeY,
     rises: foe.kind,
-    isPicked: foe.isPicked,
     safeSteps: SAFE_STEPS,
   })
   makeRoom(room, glimmer)
@@ -77,7 +76,7 @@ export const weaken = (foe: Foe): Foe =>
 
 /** Lets the foe get up again of which this is the glimmer. */
 export const rise = (run: Run, glimmer: Foe) => {
-  const { rises, x, homeX, homeY, isPicked } = glimmer
+  const { rises, x, homeX, homeY } = glimmer
   if (!rises) return
   const room = run.rooms[run.at]
   const lift = kindOf(rises).height / 2 - glimmer.height / 2
@@ -85,7 +84,6 @@ export const rise = (run: Run, glimmer: Foe) => {
   Object.assign(foe, {
     homeX,
     homeY,
-    isPicked,
     safeSteps: RISING_STEPS,
     stunSteps: RISING_STEPS,
   })

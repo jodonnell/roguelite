@@ -1,5 +1,6 @@
+import { eggOf } from "./eggs"
 import type { HeroName } from "@/src/sim/heroes"
-import { type UpgradeName, upgrades } from "./index"
+import { type Levels, type UpgradeName, upgrades } from "./index"
 import type { Branch, Need, Plume, Upgrade } from "./upgrade"
 
 /*
@@ -9,13 +10,13 @@ import type { Branch, Need, Plume, Upgrade } from "./upgrade"
 
 /** The plumes of the tail from the left to the right, and what each stands for. */
 export const PLUMES: Readonly<Record<Plume, string>> = {
-  gold: "Gold and family",
-  finds: "Spells and finds",
+  gold: "Gold",
+  finds: "Spells",
   dash: "Dashing",
   strike: "Striking",
   plunge: "Jumping",
-  knack: "The knack",
-  life: "Staying alive",
+  hide: "Toughness",
+  life: "Health",
 }
 
 /** How far the one before it has to be lit for most. */
@@ -32,6 +33,12 @@ export const heroOf = (name: UpgradeName): HeroName | null => {
   return branch in PLUMES ? null : (branch as HeroName)
 }
 
+/** Whether an heir of this kind can be born into a family that has bought this. */
+export const isAtHome = (levels: Levels, hero: HeroName): boolean => {
+  const egg = eggOf(hero)
+  return egg === null || (levels[egg] ?? 0) > 0
+}
+
 /** The upgrades of a branch, the one that is next to the hen first. */
 export const namesIn = (branch: Branch): UpgradeName[] =>
   names
@@ -46,8 +53,9 @@ export const beforeOf = (name: UpgradeName): UpgradeName | null => {
 
 /** What it waits for, or null if it is open from the start. */
 export const needOf = (name: UpgradeName): Need | null => {
-  const { needs } = upgradeOf(name)
+  const { needs, hatches } = upgradeOf(name)
   if (needs) return needs
+  if (hatches) return null
   const before = beforeOf(name)
   if (before) {
     return {
