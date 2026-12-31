@@ -6,7 +6,15 @@ import {
   type Renderer,
   type TextureSource,
 } from "pixi.js"
-import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
+import {
+  CELL,
+  type Grid,
+  isSlope,
+  roofIn,
+  SCREEN_HEIGHT,
+  SCREEN_WIDTH,
+  SLOPES,
+} from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { createCastleView } from "./castle"
@@ -100,9 +108,33 @@ const drawGround = (g: Graphics, grid: Grid) => {
     cells.forEach((cell, column) => {
       const x = column * CELL
       const y = row * CELL
-      if (cell === "solid") {
+      const line = isSlope(cell) ? SLOPES[cell] : null
+      const roof = roofIn(cell)
+      if (line) {
+        const [left, right] = line
+        g.poly([
+          x,
+          y + left,
+          x + CELL,
+          y + right,
+          x + CELL,
+          y + CELL,
+          x,
+          y + CELL,
+        ])
+        g.fill("#17143a")
+        g.moveTo(x, y + left + 9).lineTo(x + CELL, y + right + 9)
+        g.stroke({ color: "#c99a35", width: 15 })
+      } else if (roof) {
+        const [left, right] = roof
+        g.poly([x, y, x + CELL, y, x + CELL, y + right, x, y + left])
+        g.fill("#17143a")
+      } else if (cell === "solid") {
         g.rect(x, y, CELL + 0.5, CELL + 0.5).fill("#17143a")
-        const isTop = row > 0 && grid[row - 1][column] !== "solid"
+        const isTop =
+          row > 0 &&
+          grid[row - 1][column] !== "solid" &&
+          !isSlope(grid[row - 1][column])
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
         g.rect(x, y + 2, CELL + 0.5, 14).fill("#c99a35")
