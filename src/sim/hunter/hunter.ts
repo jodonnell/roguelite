@@ -24,6 +24,8 @@ export type Hunter = {
   lost: number
   /** For how many steps nobody has hurt the other. */
   idle: number
+  /** Its health as it came after the hero this time. */
+  fresh: number
   /** Where it waits in the room that it is in, or flies to. */
   to: Readonly<{ x: number; y: number }> | null
   /** How often it has come after the hero, and how often that got away. */
@@ -34,14 +36,14 @@ export type Hunter = {
 }
 
 /** A purse of this much draws it half as strongly as it can be drawn. */
-const HALF_FULL = 900
+const HALF_FULL = 600
 
 /** How strongly the gold of the hero draws it: from 0 for none, near 1 for a great deal. */
 export const hungerFor = (gold: number): number => gold / (gold + HALF_FULL)
 
 const STEPS_PER_MINUTE = 60 * 60
 /** It takes about so many minutes to make up its mind, for no gold and for all there is. */
-const MINUTES = [16, 0.55] as const
+const MINUTES = [12, 0.7] as const
 
 /** How long it takes until it comes again, in steps. */
 export const patienceFor = (gold: number): number => {

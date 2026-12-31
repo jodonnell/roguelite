@@ -249,12 +249,19 @@ export type GameEvent = Readonly<
     | { type: "nip"; foe: number; damage: number }
     /**
      * What the hunter is up to: it has made up its mind, is a room away, comes in, is
-     * startled by who comes in, is off, has lost the trail, or was beaten.
+     * startled by who comes in, is off, has lost the trail, has had enough blows for now, or was beaten.
      */
     | {
         type: "hunter"
         what:
-          "calls" | "nears" | "comes" | "shies" | "leaves" | "loses" | "beaten"
+          | "calls"
+          | "nears"
+          | "comes"
+          | "shies"
+          | "leaves"
+          | "loses"
+          | "flees"
+          | "beaten"
       }
     | QuirkEvent
   )

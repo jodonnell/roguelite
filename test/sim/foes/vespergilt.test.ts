@@ -82,6 +82,18 @@ describe("the vespergilt as a bat", () => {
     hurtFoe(run, foe, 20, 1)
     expect(before - foe.health).toBeCloseTo(asBat * 2)
   })
+
+  it("loses hardly anything on its way out", () => {
+    const { run, foe } = meet(900)
+    const lostBy = () => {
+      const { health } = foe
+      hurtFoe(run, foe, 20, 1)
+      return health - foe.health
+    }
+    const asBat = lostBy()
+    foe.hunt = { to: { x: 0, y: 0 }, mayTurn: false, hunger: 1 }
+    expect(lostBy()).toBeLessThan(asBat / 2)
+  })
 })
 
 describe("the vespergilt itself", () => {
@@ -125,6 +137,24 @@ describe("the vespergilt itself", () => {
     expect(harm(stays.run, () => ({}), stays.foe)).toBeGreaterThan(0)
     const goes = at("drop", 250)
     expect(harm(goes.run, () => ({ left: true }), goes.foe)).toBe(0)
+  })
+
+  it.each([
+    ["in the open", 0],
+    ["with a wall behind", 1],
+  ])("stands before a hero who stays, not in it, %s", (_, byWall) => {
+    const { run, foe, hero } = meet(300)
+    if (byWall) hero.x = CELL + hero.width / 2
+    foe.x = hero.x + 300
+    let stood = 0
+    playUntil(run, () => {
+      const isStanding = foe.attack === "stands" && foe.moodSteps > 8
+      if (!isStanding) return stood > 2
+      if (foe.moodSteps === 9) stood += 1
+      const away = Math.abs(foe.x - hero.x)
+      expect(away).toBeGreaterThan((foe.width + hero.width) / 2)
+      return false
+    })
   })
 
   it("is a bat again once the hero is out of its reach", () => {

@@ -57,6 +57,9 @@ const CHANGED = 0.08
 /** It stands and looks for so long, until it knows what to do. */
 const LOOKS = [34, 16] as const
 const DRIFT_SPEED = 1.8
+/** It stands so far from a hero, and gets there this fast. */
+const KEEPS_OFF = 124
+const BACKS_OFF = 2.4
 
 /** The rush: it draws back low, and goes right through where the hero was. */
 const RUSH_WINDUP = 44
@@ -210,9 +213,21 @@ const slowDown = (foe: Foe, by = 0.85) => {
   foe.vy *= by
 }
 
+/** It backs out of a hero who stays where it is, to the side on which there is room. */
+const makeRoom = (foe: Foe, { hero, rooms, at }: Run): number => {
+  const x = foe.x - hero.x
+  if (Math.abs(x) >= KEEPS_OFF || foe.y < hero.y - hero.height) return 0
+  const { grid } = rooms[at]
+  const side = x === 0 ? -foe.facing : Math.sign(x)
+  const isFree = isClear({ ...foe, x: hero.x + side * KEEPS_OFF }, grid)
+  return isFree ? side : -side
+}
+
 /** Out of breath, it comes down to where a blow reaches it. */
-const sink = (foe: Foe, { hero }: Run) => {
-  foe.vx *= 0.9
+const sink = (foe: Foe, run: Run) => {
+  const { hero } = run
+  const off = makeRoom(foe, run) * BACKS_OFF
+  foe.vx += (off - foe.vx) * 0.1
   const left = hero.y - foe.y
   foe.vy += (Math.max(-1, Math.min(MOST_SINK, left / 12)) - foe.vy) * 0.15
 }
@@ -383,7 +398,10 @@ const WAYS: Readonly<Record<string, (foe: Foe, run: Run) => void>> = {
     }
     const { x, y } = wayToHero(foe, run)
     turnToHero(foe, run)
-    flyBy(foe, x, y, DRIFT_SPEED, 0.1)
+    const off = makeRoom(foe, run)
+    if (off !== 0) flyBy(foe, off * KEEPS_OFF, y, BACKS_OFF, 0.1)
+    else if (Math.abs(x) > KEEPS_OFF + 20) flyBy(foe, x, y, DRIFT_SPEED, 0.1)
+    else flyBy(foe, 0, y, DRIFT_SPEED, 0.1)
     if (foe.moodSteps >= between(LOOKS, huntOf(foe).hunger)) choose(foe, run)
   },
 }
@@ -414,7 +432,7 @@ export const vespergilt: FoeKind = {
   name: "The Vespergilt",
   mark: "V",
   ...BAT,
-  health: 800,
+  health: 1200,
   weight: 9,
   touch: 26,
   flies: true,
@@ -436,8 +454,8 @@ export const vespergilt: FoeKind = {
     const snaps = attack === "purse" && mood === "strike"
     return snaps ? [...parts, { box: purseBox(foe), hurts: true }] : parts
   },
-  // The bat is half smoke.
-  softness: (foe) => (isBat(foe) ? 0.5 : 1),
+  // The bat is half smoke, and nearly all of it once it is off.
+  softness: (foe) => (isBat(foe) ? (foe.hunt?.to ? 0.12 : 0.5) : 1),
   tramples: (foe) =>
     foe.mood === "strike"
       ? {

@@ -72,6 +72,12 @@ const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
     breath(synth, { from: 800, to: 260, length: 0.8, loud: 0.26 })
     for (const after of [0.5, 0.68, 0.79, 0.86]) coin(synth, 0.1, after, 1318)
   },
+  /** That was more than it had meant to spend. */
+  flees(synth) {
+    breath(synth, { from: 700, to: 2100, length: 0.34, loud: 0.42 })
+    for (const after of [0.12, 0.24, 0.35, 0.45]) wingbeat(synth, 0.5, after)
+    jingle(later(synth, 0.08), 7, 0.09, 0.05)
+  },
   beaten(synth) {
     vespergilt.fell?.(synth)
     jingle(later(synth, 0.5), 18, 0.1, 0.07)

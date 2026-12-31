@@ -22,6 +22,16 @@ export const hunter: Pick<Shows, "hunter"> = {
       case "leaves":
         burst(at, { count: 9, colors: PLUM, speed: 5, size: 13 })
         return
+      case "flees":
+        burst(at, {
+          count: 22,
+          colors: [...GOLD, ...PLUM],
+          speed: 11,
+          size: 17,
+        })
+        ring(at, 230, GOLD, 28)
+        shakeBy(6)
+        return
       case "beaten": {
         const colors = [...GOLD, ...PLUM]
         burst(at, { count: 60, colors, speed: 17, size: 24 })

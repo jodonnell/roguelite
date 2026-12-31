@@ -1,5 +1,6 @@
 import type { Hunt } from "@/src/sim/foes/foe"
-import { BAT_SPEED, foldUp, isBat } from "@/src/sim/foes/vespergilt"
+import { spillHoard } from "./beaten"
+import { BAT_SPEED, foldUp, isBat, vespergilt } from "@/src/sim/foes/vespergilt"
 import { CELL } from "@/src/sim/grid"
 import { NO_WAY_BACK } from "@/src/sim/doors"
 import { draw } from "@/src/sim/random"
@@ -33,6 +34,8 @@ const SHIES_WITHIN = 8 * CELL
 const SHIES_STEPS = 75
 /** It has had enough if so long neither of them has hurt the other. */
 const BORED_AFTER = 70 * STEPS_PER_SECOND
+/** After blows that took such a part of its health it calls that a bad bargain. */
+const ENOUGH = 0.34
 /** From here on it is a room away, and before that two. */
 const COMES_NEARER = 0.55
 /** With this much of an appetite it doesn't leave if somebody walks in on it. */
@@ -87,6 +90,7 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     hasSeen: false,
     lost: 0,
     idle: 0,
+    fresh: foe.health,
     to: null,
     hunts: before?.hunts ?? 0,
     shaken: before?.shaken ?? 0,
@@ -109,6 +113,7 @@ const setMood = (hunter: Hunter, mood: Hunter["mood"]) => {
     idle: 0,
     to: null,
     hasSeen: false,
+    fresh: hunter.foe.health,
   })
 }
 
@@ -183,6 +188,8 @@ const leaveRoom = (run: Run, hunter: Hunter) => {
 const comeIn = (run: Run, hunter: Hunter) => {
   hunter.here = 0
   hunter.hasSeen = true
+  // It flies its first step there before it knows what it is after.
+  hunter.foe.hunt = { to: null, mayTurn: false, hunger: hungerFor(run.gold) }
   run.rooms[run.at].foes.push(hunter.foe)
 }
 
@@ -247,10 +254,14 @@ const stepAway = (run: Run, hunter: Hunter) => {
   else if (isNear) tell(run, "nears")
 }
 
-const loseTrail = (run: Run, hunter: Hunter) => {
+const breakOff = (hunter: Hunter) => {
   setMood(hunter, "prowls")
   hunter.appetite = 0
   hunter.shaken += 1
+}
+
+const loseTrail = (run: Run, hunter: Hunter) => {
+  breakOff(hunter)
   tell(run, "loses")
 }
 
@@ -272,7 +283,10 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
     const { far } = isFighting ? { far: 0 } : wayThrough(grid, middle, heroAt)
     const isComing = far <= SMELLS_WITHIN || run.hero.vx === 0
     hunter.lost = isComing ? Math.max(0, hunter.lost - 2) : hunter.lost + 1
-    if (hunter.lost >= LOSES_AFTER || hunter.idle >= BORED_AFTER) {
+    if (hunter.fresh - foe.health > vespergilt.health * ENOUGH) {
+      breakOff(hunter)
+      spillHoard(run, foe)
+    } else if (hunter.lost >= LOSES_AFTER || hunter.idle >= BORED_AFTER) {
       loseTrail(run, hunter)
     } else {
       const isShy = here < SHIES_STEPS && hunter.to !== null

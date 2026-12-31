@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import { isBat, REACH } from "@/src/sim/foes/vespergilt"
+import { isBat, REACH, vespergilt } from "@/src/sim/foes/vespergilt"
 import { holdersOf, isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
@@ -61,6 +61,22 @@ describe("the hunter in the room of the hero", () => {
       expect(run.at).toBe(at)
       expect(steps).toBeGreaterThan(STEPS_PER_SECOND)
     }
+  })
+
+  it("stays a bat for a while, also if the hero stands by its door", () => {
+    const run = chased()
+    const { room, foe } = huntOf(run)
+    const { exits } = run.castle.rooms[run.at]
+    const by = exits.find(({ to }) => to === room)
+    if (!by) throw new Error("It isn't next door")
+    enterRoom(run, run.at, by.door)
+    playUntil(run, isHere)
+    expect(Math.abs(foe.x - run.hero.x)).toBeLessThan(REACH)
+    for (let i = 0; i < STEPS_PER_SECOND * 0.9; i += 1) {
+      play(run, {}, 1)
+      expect(foe.attack).toBe("")
+    }
+    playUntil(run, () => foe.attack === "dons")
   })
 
   it("gets out of the way of whoever comes in to it", () => {
@@ -149,6 +165,24 @@ describe("the wounds of the hunter", () => {
     const next = onward(run)
     expect(next).not.toBe(run)
     expect(huntOf(next).foe.health).toBe(left)
+  })
+
+  it("make it break off before long, lighter by some gold", () => {
+    const { run, hunter } = met()
+    const { foe } = hunter
+    hurtFoe(run, foe, vespergilt.health / 10, 1)
+    play(run, {}, 5)
+    expect(hunter.mood).toBe("hunts")
+    // Once it has its own shape, it loses all that a blow takes.
+    playUntil(run, () => foe.attack === "stands")
+    hurtFoe(run, foe, vespergilt.health / 2, 1)
+    expect(foe.health).toBeGreaterThan(0)
+    const events = playUntil(run, () => hunter.mood === "prowls")
+    expect(whats(events)).toContain("flees")
+    expect(hunter.appetite).toBeLessThan(0.1)
+    expect(run.rooms[run.at].loot.length).toBeGreaterThan(0)
+    playUntil(run, () => !isHere(run))
+    expect(hunter.isBeaten).toBe(false)
   })
 
   it("end in a hoard, and it is gone for the rest of the run", () => {
