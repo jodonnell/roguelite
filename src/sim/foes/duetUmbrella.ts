@@ -14,7 +14,7 @@ import type { Foe } from "./foe"
 /** Half of its width, and how high its rim and its tip are over the floor. */
 export const UMBRELLA = { half: 190, rim: 196, tip: 292 }
 
-const WINDUP_STEPS = 54
+const WINDUP_STEPS = 50
 /** He is never farther from the hero than this as he opens it: everybody gets there. */
 const NEAR = 540
 const HURRIES = 9
@@ -24,7 +24,7 @@ const STROLL = 3.2
 const TURNS_AT = 5.5 * CELL
 
 /** So many showers fall, so soon after each other. */
-const SHOWERS = 7
+const SHOWERS = 5
 const SHOWERS_APART = 16
 /** The first of them hangs there for so long, to be seen, and all others for as long as
  * keeps them apart. */
@@ -38,6 +38,7 @@ const DROP_DAMAGE = 16
 const LONGEST = 260
 
 const isSung = ({ look, isFriendly }: Shot) => look === "quaver" && !isFriendly
+const isRaining = ({ shots }: Run) => shots.some(isSung)
 
 /** How high over the floor it is, so far from its stick. */
 export const canopyAt = (aside: number): number => {
@@ -101,15 +102,19 @@ const HER_UMBRELLA: Turn = {
     const since = foe.moodSteps - 1
     const isDue = since % SHOWERS_APART === 0
     const nth = since / SHOWERS_APART
-    if (isDue) shower(run, nth === 0 ? FIRST_WAITS : LATER_WAITS)
-    return nth >= SHOWERS - 1
+    if (isDue && nth < SHOWERS) {
+      shower(run, nth === 0 ? FIRST_WAITS : LATER_WAITS)
+    }
+    // She holds her breath until all of it has come down.
+    return nth >= SHOWERS && !isRaining(run)
   },
 }
 
 /** And his. Whatever comes down on it pings off. */
 const HIS_UMBRELLA: Turn = {
   windupSteps: WINDUP_STEPS,
-  restSteps: 50,
+  // It takes him long to fold it up again.
+  restSteps: 80,
   approach: meet,
   windup(foe, run) {
     settle(foe)
@@ -135,9 +140,8 @@ const HIS_UMBRELLA: Turn = {
       run.shots = run.shots.filter((shot) => !caught.includes(shot))
       run.events.push({ type: "antic", foe: "huffkin", what: "pings", x, y })
     }
-    const isRaining = run.shots.some(isSung)
     const isSinging = otherOf(foe, run)?.mood === "strike"
-    return (!isRaining && !isSinging) || foe.moodSteps > LONGEST
+    return (!isRaining(run) && !isSinging) || foe.moodSteps > LONGEST
   },
 }
 

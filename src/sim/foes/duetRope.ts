@@ -7,66 +7,39 @@ import {
   isRoused,
   joins,
   otherOf,
-  quarrel,
   settle,
   thud,
   type Turn,
 } from "./duet"
 import { type Foe, setMood } from "./foe"
+import { ropeOf, SLAPS, TURN_STEPS } from "./ropeShape"
 
 /*
  * An idea of Huffkin and Dame Treble's, for a family that has beaten them before: each
  * goes to a wall, and they turn a skipping rope as long as the hall, with the hero in
  * it. Nobody gets out of it, but everybody can skip. Whoever does until they are done
- * has it wind around the two, and pull them together right there.
+ * has it wind around the two: it pulls them together right there, and they are bound.
  */
 
-const TO_WALL_SPEED = 15
+const TO_WALL_SPEED = 19
 const FROM_WALL = { huffkin: CELL + 78, treble: CELL + 66 }
 const THERE_WITHIN = 4
 
-/** One turn of the rope. A jump takes less than that, whoever jumps. */
-export const TURN_STEPS = 64
-const ROUSED_TURN_STEPS = 58
+const ROUSED_TURN_STEPS = 54
 const TURNS = 3
-/** The rope lies on the floor from so long before a turn is full until so long after. */
-const SLAPS = { before: 4, after: 3 }
 /** Whose feet are at least so high skips over it. */
 export const ROPE_THICK = 30
-/** So high its middle gets. */
-const ROPE_HIGH = 620
 const ROPE_DAMAGE = 18
 
 const TANGLE_SPEED = 38
 const TANGLED_APART = 132
+/** Both are bound for so long, which is more than any quarrel of theirs lasts. */
+const KNOT_STEPS = 92
 /** They get there in any case, whatever is in their way. */
 const TANGLE_STEPS = 60
 
 const turnSteps = (foe: Foe, run: Run) =>
   isRoused(foe, run) ? ROUSED_TURN_STEPS : TURN_STEPS
-
-/**
- * Where the rope is: how high its middle is over the floor, and whether it comes down
- * before all that stand there, or goes up behind them. It hurts while it is on the floor.
- */
-export const ropeAt = (steps: number, turn: number) => {
-  const part = steps / turn
-  const toFloor = Math.abs(part - Math.round(part)) * turn
-  const isEarly = Math.round(part) > part
-  const least = (isEarly ? SLAPS.before : SLAPS.after) / turn
-  const up = (at: number) => (1 - Math.cos(at * 2 * Math.PI)) / 2
-  const lifted = (up(toFloor / turn) - up(least)) / (1 - up(least))
-  return {
-    height: Math.max(0, lifted) * ROPE_HIGH,
-    isBefore: part - Math.floor(part) > 0.5,
-    /** From 0 to 1: how soon it is on the floor. */
-    comes: isEarly ? 1 - toFloor / (turn / 2) : 0,
-    isDown: Math.round(part) > 0 && lifted <= 0,
-  }
-}
-/** The same for the two as they are now. `aimY` of his is how long a turn takes. */
-export const ropeOf = ({ mood, moodSteps, aimY }: Foe, alpha = 0) =>
-  ropeAt(mood === "strike" ? moodSteps + alpha : 0, aimY || TURN_STEPS)
 
 /** Where one of them stands to turn it: whoever is on the left keeps to the left. */
 const placeOf = (foe: Foe, other: Foe) => {
@@ -159,9 +132,10 @@ const strikeTangle = (foe: Foe, run: Run): boolean => {
   const isTogether = Math.abs(other.x - foe.x) < TANGLED_APART + THERE_WITHIN
   if (!isTogether && foe.moodSteps < TANGLE_STEPS) return false
   thud(foe, run, (foe.x + other.x) / 2)
-  foe.aimY = 0
-  other.aimY = 0
-  quarrel(run, [foe, other])
+  for (const one of [foe, other]) {
+    Object.assign(one, { aimY: 0, vx: 0, attack: "knot" })
+    setMood(one, "rest")
+  }
   return false
 }
 
@@ -169,11 +143,12 @@ const strikeTangle = (foe: Foe, run: Run): boolean => {
 export const ROPE_TURNS: Readonly<Record<string, Turn>> = {
   /** Skip, each time that it comes down. Or jump on him, while he can't let go. */
   rope: {
-    windupSteps: 54,
+    windupSteps: 48,
     restSteps: 30,
     approach: toWall,
     strike: strikeRope,
   },
   /** It hurts nobody: they are only pulled. */
   tangle: { windupSteps: 0, restSteps: 0, strike: strikeTangle },
+  knot: { windupSteps: 0, restSteps: KNOT_STEPS, strike: () => true },
 }

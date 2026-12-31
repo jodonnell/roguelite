@@ -90,6 +90,8 @@ export type Foe = Body & {
   heft?: Heft
   /** What the Stenotaph is up to. It is never changed in place. */
   clerk?: Clerk
+  /** It has done what it has thought of since it was last beaten: see `ideas.ts`. */
+  hasTried?: boolean
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }

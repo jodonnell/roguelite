@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
-import { ropeOf } from "@/src/sim/foes/duetRope"
+import { ropeOf, TURN_STEPS } from "@/src/sim/foes/ropeShape"
 import { UMBRELLA } from "@/src/sim/foes/duetUmbrella"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
@@ -26,8 +26,9 @@ import {
 
 const HEROES = Object.keys(heroes) as HeroName[]
 const stateOf = ({ mood, attack }: Foe) => `${mood} ${attack}`
-const isQuarrel = (run: Run) =>
-  pairOf(run).every((foe) => stateOf(foe) === "rest quarrel")
+const areBoth = (run: Run, state: string) =>
+  pairOf(run).every((foe) => stateOf(foe) === state)
+const isKnot = (run: Run) => areBoth(run, "rest knot")
 
 /** Both are about to do this, from where they stand. */
 const beginIdea = (
@@ -79,7 +80,7 @@ describe("the skipping rope", () => {
   const skip = (run: Run, bellows: Foe, until: () => boolean, before = 14) => {
     let held = 0
     for (let i = 0; i < 900 && !until(); i += 1) {
-      const turn = bellows.aimY || 64
+      const turn = bellows.aimY || TURN_STEPS
       const left = turn - (bellows.moodSteps % turn)
       const isTurning = stateOf(bellows) === "strike rope"
       if (isTurning && left <= before && run.hero.isGrounded) held = 8
@@ -102,16 +103,16 @@ describe("the skipping rope", () => {
       const { run, bellows } = beginIdea("rope", { hero })
       if (roused) for (const foe of pairOf(run)) foe.health *= 0.6
       placeHero(run, 10 * CELL)
-      skip(run, bellows, () => isQuarrel(run))
+      skip(run, bellows, () => isKnot(run))
       expect(isUnhurt(run)).toBe(true)
-      expect(isQuarrel(run)).toBe(true)
+      expect(isKnot(run)).toBe(true)
     }
   })
 
   it("winds around the two in the end, and pulls them to the hero", () => {
     const { run, bellows } = beginIdea("rope")
     placeHero(run, 10 * CELL)
-    skip(run, bellows, () => isQuarrel(run))
+    skip(run, bellows, () => isKnot(run))
     for (const { x } of pairOf(run)) {
       expect(Math.abs(x - run.hero.x)).toBeLessThan(3 * CELL)
     }
@@ -145,7 +146,7 @@ describe("the skipping rope", () => {
     run.hero.y = FLOOR - 4 * CELL
     play(run, {}, 2)
     play(run, { down: true, attack: true }, 40, () => bellows.mood === "rest")
-    expect(isQuarrel(run)).toBe(true)
+    expect(areBoth(run, "rest quarrel")).toBe(true)
     expect(isUnhurt(run)).toBe(true)
   })
 

@@ -88,8 +88,8 @@ const LATER = [
   "chord",
 ] as const
 
-/** Something new comes so many turns sooner than what it takes the place of. */
-const SOONER = 2
+/** Something new comes after so many turns at the latest. */
+const TRIED_AFTER = 2
 
 /** What they have thought of, if this is their hall. */
 export const ideaOf = ({ idea, at, castle }: Run) =>
@@ -183,7 +183,7 @@ const hush = (run: Run) => {
 }
 
 /** Both have had enough of each other, and see nothing else. */
-export const quarrel = (run: Run, both: readonly Foe[]) => {
+const quarrel = (run: Run, both: readonly Foe[]) => {
   hush(run)
   for (const foe of both) {
     setMood(foe, "rest")
@@ -300,12 +300,23 @@ export const isHarmless = ({ mood, attack }: Foe) =>
 /** Full of air, it only gives way under a blow, which counts for so little. */
 const MUFFLED = 0.12
 /**
+ * An idea of theirs takes a while, and so a blow counts for more where it has gone wrong:
+ * bound by their own rope, and he with his umbrella over his ears.
+ */
+const HANDS_FULL = 0.45
+const OPEN: Partial<Record<string, number>> = { knot: 1.7, umbrella: 1.5 }
+/**
  * A blow always does something, so that nobody has to wait. But it only counts in full
  * once one of them is out of breath, and the good answers get them there. What finds
  * do goes by what a blow has done already.
  */
-export const yields = ({ mood }: Foe, kind: BlowKind) =>
-  mood === "rest" || kind === "find" ? 1 : MUFFLED
+export const yields = ({ kind: who, mood, attack }: Foe, kind: BlowKind) => {
+  // He has no hand left to hold his bellows shut.
+  const isFull = who === "huffkin" && attack === "umbrella"
+  if (isFull && mood === "strike" && kind !== "find") return HANDS_FULL
+  if (mood !== "rest") return kind === "find" ? 1 : MUFFLED
+  return (who === "huffkin" || attack === "knot" ? OPEN[attack] : null) ?? 1
+}
 
 /** Has nothing to do just now. */
 export const isFree = ({ mood, attack }: Foe) =>
@@ -350,14 +361,19 @@ const takeTurn = (
   const breath = isHasty ? HASTY_BREATH_STEPS : BREATH_STEPS
   if (foe.moodSteps < breath) return
   const order = isHasty ? LATER : AT_FIRST
-  const planned = order[(foe.turns + other.turns) % order.length]
-  // What they have thought of takes the place of what they did together before.
-  const next = (planned === "chord" && ideaOf(run)) || planned
+  const turns = foe.turns + other.turns
+  const planned = order[turns % order.length]
+  const idea = ideaOf(run)
+  // What they have thought of takes the place of what they did together before. They
+  // can't wait to try it, once each has had a word.
+  const isEager = !foe.hasTried && !other.hasTried && turns >= TRIED_AFTER
+  const next = idea && (isEager || planned === "chord") ? idea : planned
   const isOtherFree = isFree(other) && other.moodSteps >= breath
   if (AS_ONE.includes(next)) {
     if (!isOtherFree) return
     begin(foe, next)
     begin(other, next)
+    foe.hasTried ||= next === idea
     foe.turns += 1
     return
   }
@@ -415,9 +431,7 @@ const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
     foe.attack = "ready"
     setMood(foe, "idle")
     // One of the two has the first word.
-    if (foe.kind === "huffkin") {
-      foe.turns = draw(run, 2) + (ideaOf(run) ? SOONER : 0)
-    }
+    if (foe.kind === "huffkin") foe.turns = draw(run, 2)
     return
   }
   if (foe.attack === "grief") {
