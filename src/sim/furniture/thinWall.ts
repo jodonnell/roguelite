@@ -46,13 +46,14 @@ const open = (piece: Piece, run: Run) => {
 }
 
 /**
- * A wall that is no thicker than its glass. A dash goes right through it, and a few
- * blows do as well. Behind it is a hollow, or a way that was walled up.
+ * A wall that is no thicker than its glass. A dash goes right through it, a
+ * plunge breaks it, and a few blows do as well. Behind it is a hollow, or a way that was walled up.
  */
 const wall: FurnitureKind = {
   boxes: (piece) => (piece.state === "" ? [faceBox(piece, BEFORE)] : []),
   struck(piece, run) {
-    if (piece.hits >= BLOWS) open(piece, run)
+    const isPlunge = run.hero.move === "plunge"
+    if (isPlunge || piece.hits >= BLOWS) open(piece, run)
     else tell(run, piece, "cracks", { x: piece.x, y: piece.y - CELL })
   },
   step(piece, run) {

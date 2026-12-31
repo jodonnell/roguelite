@@ -58,6 +58,14 @@ describe("a wall with a crack in it", () => {
     playUntil(run, () => (run.panes.thinWall ?? 0) > 0, held)
   })
 
+  it("gives way to a single plunge", () => {
+    const { run, laid, wall } = before()
+    standAt(run, wall.x - wall.vx * 40, wall.y - 0.9 * CELL)
+    run.hero.isGrounded = false
+    play(run, { down: true, attack: true }, 40)
+    expect(laid.isSolved).toBe(true)
+  })
+
   it("gives way to some blows as well, and one gets out of the hollow", () => {
     const { run, laid, wall, way } = before()
     let blows = 0
