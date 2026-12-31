@@ -1,26 +1,55 @@
-import { BitmapText, Container, type PointData, TextStyle } from "pixi.js"
+import type { Corner } from "./hud/clear"
+import { Container, type PointData } from "pixi.js"
+import type { Comfort } from "@/src/session/comfort"
+import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
-import { foes } from "@/src/sim/foes"
-import type { FoeKind } from "@/src/sim/foes/foe"
-import { CELL } from "@/src/sim/grid"
+import type { FindName } from "@/src/sim/finds"
+import { CELL, type Grid } from "@/src/sim/grid"
+import type { Foe } from "@/src/sim/foes/foe"
+import { isPlunging } from "@/src/sim/hero"
+import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
-import { createRings } from "./glass/rings"
-import { createShards } from "./glass/shards"
+import { createPart } from "./glass/part"
+import { heroLooks } from "./heroes"
+import { openDoors, shutDoor } from "./sparks/doors"
+import { createNumbers } from "./sparks/numbers"
+import { mustBeSeen } from "./sparks/place"
+import { createSparks } from "./sparks/sparks"
+import { createWrecks } from "./sparks/wrecks"
 import { FONT } from "./stage"
+import { propGlass } from "./things/props"
+import { weaponLooks } from "./weapons"
 
 /*
- * What is only there to be felt: splinters, rings of glass, light, numbers and the
- * shaking of the screen. It goes by the game's steps, but nothing in the game depends on it.
+ * What is only there to be felt: splinters, light, numbers and the shaking of the
+ * screen. It goes by the game's steps, but nothing in the game depends on it.
+ *
+ * What happens all the time is small. Only what is rare may be large, and then it
+ * is behind the hero and the foes, so that nobody loses sight of them.
  */
 
 type Effects = Readonly<{
-  view: Container
-  step: (run: Run) => void
+  /** What goes behind the foes and the hero, and what goes before them. */
+  behind: Container
+  front: Container
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: Corner) => void
   draw: (alpha: number) => void
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
 }>
+
+/** A small picture of the find that did something. */
+type Pop = { picture: Container; age: number; steps: number }
+const POP_SIZE = 0.42
+const POP_OVER = 78
+const POP_RISES = 34
+
+/** Rings wider than this are followed by others. */
+const WIDE_RING = 500
 
 type Finale = Readonly<{
   at: PointData
@@ -28,26 +57,34 @@ type Finale = Readonly<{
   steps: number
 }>
 
-type Tag = { text: BitmapText; vy: number; age: number; isPeck?: boolean }
-
-const TAG_LIFE = 42
-const FAR_OUTSIDE = -4000
 const SHAKE_FADE = 0.86
 const MOST_SHAKE = 34
 
 /** The finale goes on bursting for so long after the last blow. */
 const FINALE_STEPS = 54
+/** Coins fly to where the gold is counted. */
+const PURSE = { x: 50, y: 102 }
+/** A door shuts when the hero can be seen again. */
+const SHUT_AFTER = 22
+/** A room that is won shows its doors after the last blow was seen. */
+const DOORS_AFTER = 40
+const GLINT_EVERY = 50
 
 const WHITE = "#ffffff"
 const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
 const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
-const DUST = ["#cfd6ff", "#9aa6e0"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
+const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
+const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 const SOUP = ["#ff8a2a", "#ffc27a", "#9be04a"]
-
-const PECK_SIZE = 48
+const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
+const STONE = ["#8f86c4", "#6a62a0", "#c99a35"]
+const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
+  jar: ["#ff9a2e", "#ffb84a", "#a55c3a"],
+  chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
+}
 
 const SHOT_COLORS = {
   bell: GOLD,
@@ -67,317 +104,550 @@ const SHOT_COLORS = {
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
+const middleOf = ({ x, y, height }: Run["hero"]) => ({ x, y: y - height / 2 })
+/** The light of what the hero holds now. */
+const bladeLightOf = ({ heir, weapon }: Run) =>
+  (weapon ? weaponLooks[weapon] : heroLooks[heir.hero]).bladeLight
+/** Which way something is thrown that goes to a side, and a little up. */
+const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 
-export const createEffects = (): Effects => {
-  const shards = createShards()
-  const rings = createRings()
-  const tags = new Container()
-  const view = new Container({ children: [rings.view, shards.view, tags] })
-  let shown: Tag[] = []
+export const createEffects = (
+  comfort: Pick<Comfort, "shake" | "flashes">,
+): Effects => {
+  const sparks = createSparks(FONT, () => comfort.flashes)
+  const { burst, crack, ring, glow, beams, dust, glint } = sparks
+  const wrecks = createWrecks()
+  // They fall behind the hero, who has to be seen.
+  sparks.behind.addChild(wrecks.view)
+  const numbers = createNumbers(FONT)
+  let corner: Corner = { x: 0, y: 0, scale: 1 }
+  const { say } = numbers
+  /** The pictures of finds that have just done something. */
+  const popping = new Container()
+  let pops: Pop[] = []
+  sparks.front.addChild(popping, numbers.view)
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
   let finale: Finale | null = null
+  /** What is to be seen only after some steps. */
+  let later: { steps: number; show: () => void }[] = []
 
   const shakeBy = (much: number) => {
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
   }
-  /**
-   * One for each color and size. Pixi makes a font, and a picture of all its
-   * letters, for every new one, and never throws them away.
-   */
-  const styles = new Map<string, TextStyle>()
-  const styleOf = (color: string, size: number) => {
-    const key = `${color} ${size}`
-    const known = styles.get(key)
-    if (known) return known
-    const style = new TextStyle({
-      fontFamily: FONT,
-      fontSize: size,
-      fill: color,
-      stroke: { color: "#2b2433", width: 7 },
-    })
-    styles.set(key, style)
-    return style
-  }
-  const { burst } = shards
-  const { ring, glow } = rings
-  const dust = (at: PointData, count: number, speed: number) =>
-    burst(at, { count, colors: DUST, speed, size: 6, gravity: -0.03, life: 22 })
-  const tag = (
-    x: number,
-    y: number,
-    words: string,
-    color: string,
-    size = 38,
+  const after = (steps: number, show: () => void) => later.push({ steps, show })
+  /** What there was in the last step: whoever fell is missing in this one. */
+  let foesBefore: readonly Foe[] = []
+  let propsBefore: readonly Prop[] = []
+
+  const showHit = (
+    {
+      x,
+      y,
+      foe: id,
+      damage,
+      direction,
+    }: Extract<GameEvent, { type: "foeHit" }>,
+    run: Run,
   ) => {
-    const text = new BitmapText({ text: words, style: styleOf(color, size) })
-    text.anchor.set(0.5)
-    text.position.set(x + chance(-16, 16), y)
-    tags.addChild(text)
-    shown.push({ text, vy: -5, age: 0 })
+    const { foes } = run.rooms[run.at]
+    const left = foes.find((foe) => foe.id === id)
+    const foe = left ?? foesBefore.find((other) => other.id === id)
+    if (!foe) return
+    const { width, height, health } = kindOf(foe.kind)
+    numbers.hit({
+      key: `foe ${id}`,
+      damage,
+      health,
+      hasFelled: !left,
+      from: { x: x - (direction * width) / 4, y },
+      direction,
+      to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
+      colors: foeGlasses[foe.kind].splinters,
+      busy: mustBeSeen(run),
+    })
+    // Many small hits, one after the other, must not hide what is hit.
+    if (run.stats.repeats) {
+      const peck = { x: x - (direction * width) / 3, y }
+      burst(peck, {
+        count: 3,
+        colors: foeGlasses[foe.kind].splinters,
+        vx: direction * 9,
+        vy: -4,
+        speed: 5,
+        size: 18,
+        inFront: 1,
+      })
+      glint(peck, 0.6)
+      shakeBy(2)
+      return
+    }
+    shakeBy(8)
+    // One blow that hits many is one blow: each of them gets a part of it.
+    const many = run.events.filter(({ type }) => type === "foeHit").length
+    const share = Math.min(1, damage / health)
+    const much = (0.95 + share * 0.75) / Math.sqrt(many)
+    const { hero } = run
+    // It lands on the side where the hero is, as a slam also hits behind him.
+    const at = { x: x - Math.sign(x - hero.x) * width * 0.34, y }
+    const bladeLight = bladeLightOf(run)
+    const { splinters } = foeGlasses[foe.kind]
+    glow({ x, y }, 170 * much, bladeLight[1], 12)
+    glow(at, 100 * much, WHITE, 5)
+    crack(at, {
+      way: wayTo(direction),
+      reach: 92 * much,
+      colors: [bladeLight[1], WHITE],
+      count: many > 2 ? 7 : 9,
+    })
+    burst(at, {
+      count: Math.round(3 + 7 * much),
+      colors: splinters,
+      vx: direction * 11,
+      vy: -5,
+      speed: 7,
+      size: 20 + 12 * share,
+      inFront: 3,
+      headStart: 2,
+    })
+    glint(at, 1.1 + share)
   }
 
-  // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789", WHITE)
-  tag(FAR_OUTSIDE, 0, "-0123456789", "#ff8a70")
+  /** The small harm that finds do. It adds up beside the number of the blows. */
+  const showNip = (
+    { x, y, foe: id, damage }: Extract<GameEvent, { type: "nip" }>,
+    run: Run,
+  ) => {
+    const { foes } = run.rooms[run.at]
+    const left = foes.find((foe) => foe.id === id)
+    const foe = left ?? foesBefore.find((other) => other.id === id)
+    if (!foe) return
+    const side = id % 2 ? 1 : -1
+    numbers.hit({
+      key: `nip ${id}`,
+      damage: Math.max(1, damage),
+      health: kindOf(foe.kind).health,
+      hasFelled: false,
+      from: { x, y },
+      direction: side,
+      to: { x: x + side * 60, y: y - 30 },
+      colors: foeGlasses[foe.kind].splinters,
+      busy: mustBeSeen(run),
+    })
+  }
 
-  /** Many small hits, one after the other, that must not hide what is hit. */
-  const showPeck = ({
-    x,
-    y,
-    damage,
-  }: Extract<GameEvent, { type: "foeHit" }>) => {
-    // One number stands for all of them, and grows.
-    for (const one of shown) {
-      if (one.isPeck) one.age = Math.max(one.age, TAG_LIFE - 3)
+  const showFall = (
+    { x, y, kind, direction }: Extract<GameEvent, { type: "foeFell" }>,
+    run: Run,
+  ) => {
+    const colors = foeGlasses[kind].splinters
+    const at = { x, y }
+    if (kindOf(kind).isBoss) {
+      ring(at, 420, [...colors, WHITE], 30)
+      glow(at, 620, colors[0], 34)
+      beams(at, 760, GOLD, 60)
+      burst(at, {
+        count: 54,
+        // The other one of a pair may still be fighting.
+        inFront: 8,
+        colors,
+        vx: direction * 7,
+        vy: -8,
+        speed: 24,
+        size: 52,
+        spread: 110,
+        life: 60,
+        headStart: 2,
+      })
+      finale = { at, colors, steps: FINALE_STEPS }
+      shakeBy(MOST_SHAKE)
+      return
     }
-    tag(x, y - 60, String(Math.round(damage)), GOLD[0], PECK_SIZE)
-    const peck = shown[shown.length - 1]
-    // Each size of its own would need a font of its own.
-    peck.text.scale.set((24 + damage * 2.5) / PECK_SIZE)
-    peck.isPeck = true
-    shakeBy(2)
+    const isLast = run.rooms[run.at].foes.length === 0
+    const { width, height } = kindOf(kind)
+    const large = Math.min(1.5, 0.6 + (width + height) / 300)
+    crack(at, {
+      way: wayTo(direction),
+      reach: 150 * large,
+      colors: [WHITE, ...colors],
+      count: 11,
+      life: 15,
+      // Those who still fight are seen before it.
+      isBehind: !isLast,
+    })
+    glow(at, 210 * large, colors[0], 18)
+    burst(at, {
+      count: 14,
+      inFront: isLast ? 14 : 4,
+      colors,
+      vx: direction * 9,
+      vy: -8,
+      speed: 11,
+      size: 34 * large,
+      spread: height / 4,
+      life: 38,
+      headStart: 2,
+    })
+    shakeBy(15)
+    if (!isLast) {
+      ring(at, 130 * large, colors)
+      return
+    }
+    // The last blow of a room: all of it is about to light up from here.
+    ring(at, 170, [...colors, WHITE], 20)
+    ring(at, 330, GOLD, 30)
+    beams(at, 430, GOLD, 38)
+    burst(at, { count: 10, colors: GOLD, vy: -9, speed: 12, headStart: 2 })
+    after(DOORS_AFTER, () => {
+      for (const { left, right, top, bottom } of openDoors(run)) {
+        const door = { x: (left + right) / 2, y: (top + bottom) / 2 }
+        glow(door, 190, GOLD[0], 40)
+        for (let i = 0; i < 4; i += 1) {
+          after(i * 5, () =>
+            glint({ x: chance(left, right), y: chance(top, bottom) }, 1.2),
+          )
+        }
+      }
+    })
+  }
+
+  /** The jar or chest that stood there in the last step breaks into its panes. */
+  const wreck = (kind: PropName, x: number, run: Run) => {
+    const { props } = run.rooms[run.at]
+    const prop = propsBefore.find(
+      (one) => one.kind === kind && one.x === x && !props.includes(one),
+    )
+    if (!prop) return
+    const looks = propGlass[kind]
+    wrecks.shatter(looks[prop.id % looks.length], prop, run.hero.facing)
+    dust(prop, { count: kind === "chest" ? 9 : 5, speed: 5 })
+  }
+
+  const shut = ({ left, right, top, bottom }: Box, grid: Grid) => {
+    const isTall = bottom - top > right - left
+    const isLeft = left < (grid[0].length * CELL) / 2
+    const inwards = isLeft ? 1 : -1
+    // All of it comes from the edge that the hero sees.
+    const edge = isLeft ? right : left
+    const long = isTall ? bottom - top : right - left
+    for (let at = CELL / 4; at < long; at += CELL / 2) {
+      const from = isTall
+        ? { x: edge, y: top + at }
+        : { x: left + at, y: top < (grid.length * CELL) / 2 ? bottom : top }
+      burst(from, {
+        count: 3,
+        colors: STONE,
+        vx: isTall ? inwards * 8 : 0,
+        vy: -3,
+        speed: 5,
+        size: 36,
+        life: 40,
+      })
+    }
+    const foot = isTall
+      ? { x: edge, y: bottom }
+      : { x: (left + right) / 2, y: top }
+    dust(foot, { count: 16, vx: isTall ? inwards * 3 : 0, speed: 9, size: 34 })
+    glint({ x: foot.x, y: (top + bottom) / 2 }, 2, GOLD[1])
+  }
+
+  const pop = ({ x, y }: PointData, name: FindName) => {
+    const { emblem, pops: steps } = findLooks[name]
+    if (!steps) return
+    const picture = createPart(emblem).view
+    // Over whoever it happens to, so that nobody is hidden by it.
+    picture.position.set(x, y - POP_OVER)
+    picture.scale.set(0)
+    popping.addChild(picture)
+    pops.push({ picture, age: 0, steps })
   }
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
+    const { hero } = run
+    const bladeLight = bladeLightOf(run)
+    const { ownColors } = heroLooks[run.heir.hero]
     switch (event.type) {
       case "jump":
+        dust(event, { count: 4, speed: 3, size: 20 })
+        break
       case "land":
-        dust(event, 6, 4)
+        dust(event, { count: 6, speed: 5, size: 22 })
         break
       case "airJump":
-        ring(event, 46, AIR)
-        burst(event, { count: 6, colors: AIR, vy: 4, speed: 4, size: 8 })
+        burst(event, {
+          count: 5,
+          colors: AIR,
+          vy: 5,
+          speed: 4,
+          size: 18,
+          life: 18,
+        })
+        dust(event, { count: 6, speed: 5, vy: 1 })
         break
       case "dash":
-        burst(
-          { x, y: y - 60 },
-          {
-            count: 7,
-            colors: AIR,
-            vx: -event.direction * 8,
-            speed: 4,
-            size: 8,
-            gravity: 0,
-            life: 20,
-          },
-        )
+        dust(event, { count: 7, vx: -event.direction * 4, speed: 6 })
         break
       case "bounce":
-        ring(event, 90, PAPER)
-        glow(event, 130, "#ffe2a0")
+        crack(event, {
+          way: -Math.PI / 2,
+          reach: 74,
+          colors: [WHITE, ...bladeLight],
+          count: 7,
+        })
+        glow(event, 110, bladeLight[1], 10)
+        burst(event, { count: 5, colors: bladeLight, vy: -7, size: 36 })
         shakeBy(7)
         break
-      case "slam":
-        ring(event, 130, GOLD)
-        dust(event, 12, 10)
+      case "slam": {
+        dust(event, { count: 10, speed: 10, size: 31 })
         shakeBy(11)
-        break
-      case "clang":
-        ring(event, 60, GOLD)
-        glow(event, 110, "#ffd45a")
+        const { slamReach } = run.stats
         burst(event, {
-          count: 9,
-          colors: GOLD,
-          vx: -event.direction * 12,
-          vy: -3,
+          count: slamReach > 0 ? 10 : 5,
+          colors: bladeLight,
+          vy: -7,
           speed: 6,
-          size: 9,
-          headStart: 2,
+          size: 22,
         })
-        tag(x, y - 70, "clang!", "#ffe08a", 30)
+        // The ground breaks open just as far as it hurts those who stand on it.
+        for (let far = 40; far < slamReach; far += 40) {
+          for (const side of [-1, 1]) {
+            after(Math.floor(far / 45), () => {
+              const from = { x: x + side * far, y: y - 4 }
+              crack(from, {
+                way: -Math.PI / 2 + side * 0.4,
+                reach: 58,
+                colors: bladeLight,
+                count: 3,
+              })
+              dust(from, { count: 2, vx: side * 2, vy: -2 })
+            })
+          }
+        }
+        break
+      }
+      case "clang": {
+        crack(event, {
+          way: -Math.PI / 2 - event.direction * 0.5,
+          reach: 56,
+          colors: GOLD,
+          count: 6,
+          life: 9,
+          isBehind: true,
+        })
+        burst(event, {
+          count: 6,
+          colors: GOLD,
+          vx: -event.direction * 13,
+          vy: -4,
+          speed: 5,
+          size: 18,
+          headStart: 2,
+          inFront: 1,
+        })
+        glint(event, 1.3)
+        say(
+          "clang!",
+          { x, y: y - 70 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
         shakeBy(5)
         break
+      }
       case "ring":
-        for (const reach of [120, 260, 420]) ring(event, reach, GOLD)
+        for (const [i, reach] of [120, 260, 420].entries()) {
+          ring(event, reach, GOLD, 18 + i * 7)
+        }
         glow(event, 240, "#ffd45a")
-        tag(x, y - 80, "ding!", "#ffe08a", 34)
+        say("ding!", { x, y: y - 80 }, { color: "#ffe08a" })
         shakeBy(4)
         break
       case "wardBroke":
         ring(event, 110, MINT)
         glow(event, 170, "#5ad8d0")
-        burst(event, { count: 18, colors: MINT, speed: 11, headStart: 2 })
-        shakeBy(7)
-        break
-      case "foeHit": {
-        if (run.stats.repeats) {
-          showPeck(event)
-          break
-        }
-        const foe = run.rooms[run.at].foes.find(({ id }) => id === event.foe)
-        ring(event, 74, PAPER)
-        glow(event, 120, "#fff0c4")
-        if (foe) {
-          burst(event, {
-            count: 7,
-            colors: foeGlasses[foe.kind].splinters,
-            vx: event.direction * 11,
-            vy: -4,
-            speed: 8,
-            size: 11,
-            headStart: 2,
-          })
-        }
-        tag(x, y - 60, String(Math.round(event.damage)), WHITE)
-        shakeBy(8)
-        break
-      }
-      case "foeFell": {
-        const colors = foeGlasses[event.kind].splinters
-        const { isBoss }: FoeKind = foes[event.kind]
-        ring(event, isBoss ? 420 : 170, [...colors, WHITE])
-        glow(event, isBoss ? 620 : 230, colors[0])
         burst(event, {
-          count: isBoss ? 60 : 26,
-          colors,
-          vx: event.direction * 7,
-          vy: -7,
-          speed: isBoss ? 22 : 13,
-          size: isBoss ? 24 : 17,
-          life: isBoss ? 60 : 36,
+          count: 14,
+          colors: MINT,
+          speed: 12,
+          size: 32,
           headStart: 2,
         })
-        if (isBoss) finale = { at: { x, y }, colors, steps: FINALE_STEPS }
-        shakeBy(isBoss ? MOST_SHAKE : 15)
+        shakeBy(7)
         break
-      }
-      case "heroHurt":
-        ring({ x, y: y - 60 }, 150, HURT)
-        glow({ x, y: y - 60 }, 210, "#ff3a1e")
-        burst(
-          { x, y: y - 60 },
-          { count: 9, colors: HURT, speed: 12, headStart: 2 },
+      case "foeHit":
+        showHit(event, run)
+        break
+      case "foeFell":
+        showFall(event, run)
+        break
+      case "heroHurt": {
+        const chest = middleOf(hero)
+        const side = Math.sign(hero.vx)
+        ring(chest, 130, HURT, 18)
+        glow(chest, 230, "#ff3a1e", 20)
+        // Off him, where the blow came from. He himself has to be seen.
+        const from = { x: chest.x - side * 34, y: chest.y }
+        crack(from, { way: wayTo(-side), reach: 84, colors: HURT, count: 7 })
+        burst(from, {
+          count: 12,
+          colors: [...ownColors, HURT[0]],
+          vx: hero.vx * 0.8,
+          vy: -6,
+          speed: 10,
+          size: 28,
+          headStart: 2,
+        })
+        numbers.lose(
+          event.damage,
+          // It flies the way that the hero does, and off the foe.
+          { x: x + side * 90, y: y - 190 },
+          mustBeSeen(run),
         )
-        tag(x, y - 160, `-${event.damage}`, "#ff8a70")
         shakeBy(20)
         break
-      case "propHit":
+      }
+      case "propHit": {
+        const { prop, isBroken } = event
+        const colors = PROP_COLORS[prop]
+        const way = wayTo(hero.facing)
+        crack(event, { way, reach: isBroken ? 70 : 52, colors, count: 7 })
         burst(event, {
-          count: event.isBroken ? 13 : 5,
-          colors: ["#ff9a2e", "#c9743a", "#fff0c4"],
-          vy: -5,
-          speed: 9,
-          size: 12,
+          count: isBroken ? 7 : 4,
+          colors,
+          vx: hero.facing * 5,
+          vy: -6,
+          speed: 8,
+          size: 20,
         })
-        shakeBy(event.isBroken ? 7 : 4)
+        if (isBroken) wreck(prop, x, run)
+        shakeBy(isBroken ? 7 : 4)
         break
+      }
       case "coin":
-        glow(event, 46, "#ffd45a")
-        burst(event, { count: 3, colors: GOLD, speed: 4, size: 6, life: 18 })
+        glint(event, 0.8, GOLD[1])
+        sparks.send(event, {
+          x: corner.x + PURSE.x / corner.scale,
+          y: corner.y + PURSE.y / corner.scale,
+        })
         break
       case "fine":
         glow(event, 120, "#ffd45a")
-        burst(event, { count: 14, colors: GOLD, vy: -4, speed: 8, size: 10 })
-        tag(x, y - 74, `-${event.value} gold`, "#ffd24d", 34)
+        burst(event, { count: 10, colors: GOLD, vy: -5, speed: 8, size: 20 })
+        numbers.gold(event.value, { x, y: y - 74 })
         break
       case "cake":
-        glow(event, 130, "#ff9ab0")
-        burst(event, {
-          count: 12,
-          colors: ["#ff9ab0", "#fff0c4", "#a5f08a"],
-          speed: 7,
-          size: 9,
-          gravity: -0.08,
-        })
-        tag(x, y - 60, `+${event.value}`, "#a5f08a")
+        glow(middleOf(hero), 170, "#a5f08a", 26)
+        burst(event, { count: 8, colors: CAKE, vy: -4, speed: 5, size: 18 })
+        // It does good: small lights rise from him.
+        for (let i = 0; i < 6; i += 1) {
+          const from = {
+            x: x + (i % 2 ? 1 : -1) * chance(34, 66),
+            y: hero.y - chance(10, hero.height),
+          }
+          after(i * 4, () => glint(from, chance(0.6, 1.1), "#c8ffb0"))
+        }
+        numbers.heal(event.value, { x, y: y - 100 })
         break
       case "burst": {
         const colors = SHOT_COLORS[event.shot]
-        glow(event, 90, colors[0])
-        burst(event, { count: 10, colors, speed: 7, size: 11 })
+        glow(event, 80, colors[0], 10)
+        burst(event, { count: 7, colors, speed: 7, size: 20, life: 22 })
         if (event.shot === "soup") {
           ring(event, 130, SOUP)
-          burst(event, { count: 14, colors, vy: -5, speed: 12 })
+          burst(event, { count: 8, colors, vy: -6, speed: 11, size: 24 })
         }
         break
       }
       case "found":
-        ring({ x, y: y - 70 }, 170, GOLD)
-        glow({ x, y: y - 70 }, 230, GOLD[0])
+        ring({ x, y: y - 70 }, 170, GOLD, 24)
+        glow({ x, y: y - 70 }, 230, GOLD[0], 24)
         burst(
           { x, y: y - 40 },
-          { count: 14, colors: [...GOLD, ...AIR], vy: -5, speed: 9 },
+          { count: 12, colors: [...GOLD, ...AIR], vy: -6, speed: 9, size: 24 },
         )
         break
       case "take":
-        ring({ x, y: y - 70 }, 110, GOLD)
-        burst(
-          { x, y: y - 20 },
-          { count: 10, colors: GOLD, vy: -8, speed: 6, size: 9 },
-        )
+        ring({ x, y: y - 70 }, 110, [...bladeLight, ...GOLD])
+        dust(event, { count: 6, speed: 5 })
+        glint({ x, y: y - 120 }, 1.4)
         shakeBy(5)
         break
       case "charged":
-        ring({ x, y: y - 70 }, 120, GOLD)
+        // It glares by itself. This only says that now is the time.
+        ring({ x, y: y - 70 }, 120, GOLD, 13)
         glow({ x, y: y - 70 }, 200, GOLD[0])
         shakeBy(5)
         break
       case "toll":
-        ring({ x, y: y - 30 }, 270, GOLD)
+        ring({ x, y: y - 30 }, 270, GOLD, 22)
         glow({ x, y: y - 30 }, 170, GOLD[2])
-        dust(event, 14, 13)
+        dust(event, { count: 14, speed: 13, size: 32 })
         shakeBy(18)
         break
       case "catch":
-        burst(event, { count: 4, colors: GOLD, speed: 5, size: 7 })
+        glint(event, 1, GOLD[1])
         break
       case "scoop":
-        ring(event, 70, SOUP)
-        tag(x, y - 110, "soup!", SOUP[1], 30)
+        ring(event, 70, SOUP, 13)
+        say("soup!", { x, y: y - 110 }, { color: SOUP[1] })
         break
       case "serve":
         burst(event, {
-          count: 7,
+          count: 6,
           colors: SOUP,
           vx: event.direction * 10,
-          vy: -2,
+          vy: -3,
           speed: 5,
+          size: 20,
         })
         shakeBy(5)
         break
       case "rustle":
         burst(event, {
-          count: 3 * event.length,
+          count: 2 * event.length,
           colors: PAPER,
-          speed: 4,
-          size: 7,
+          vy: 1,
+          speed: 3,
+          size: 14,
+          gravity: 0.12,
         })
         break
       case "tear":
         for (let cell = 0.5; cell < event.length; cell += 1) {
           const from = { x: x + (cell - event.length / 2) * CELL, y }
           burst(from, {
-            count: 6,
+            count: 4,
             colors: PAPER,
-            vy: 3,
+            vy: 2,
             speed: 6,
-            size: 14,
-            gravity: 0.25,
+            size: 34,
+            gravity: 0.2,
+            life: 44,
           })
         }
         shakeBy(4)
         break
       case "cast":
-        ring(event, 60, SHOT_COLORS.firefly)
+        ring(event, 60, SHOT_COLORS.firefly, 13)
         glow(event, 120, "#d9ff7a")
+        glint(event, 1.1, "#f4ffd0")
         break
       case "moth":
         burst(event, {
-          count: 16,
+          count: 14,
           colors: ["#f5ecd2", "#c9b98d"],
           speed: 6,
-          size: 8,
+          size: 20,
           gravity: -0.03,
         })
-        tag(x, y - 100, "flutter!", "#f5ecd2", 30)
+        say("flutter!", { x, y: y - 100 }, { color: "#f5ecd2" })
         shakeBy(6)
         break
       case "quarrel":
         ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
-        burst(event, { count: 14, colors: QUARREL, vy: -5, speed: 9, size: 10 })
+        burst(event, { count: 14, colors: QUARREL, vy: -6, speed: 9, size: 26 })
         shakeBy(9)
         break
       case "pump":
@@ -386,40 +656,125 @@ export const createEffects = (): Effects => {
         shakeBy(6)
         break
       case "hiccup":
-        tag(x, y - 160, "hic!", WHITE, 34)
+        say("hic!", { x, y: y - 160 }, { color: WHITE })
         break
       case "thud":
-        ring(event, 190, GOLD)
-        dust(event, 12, 12)
+        ring(event, 190, GOLD, 20)
+        dust(event, { count: 16, speed: 15, size: 40, vy: -1.4 })
         burst(event, {
           count: 14,
-          colors: GOLD,
-          vy: -8,
+          colors: [...STONE, ...GOLD],
+          vy: -9,
           speed: 13,
-          size: 12,
+          size: 32,
         })
         shakeBy(26)
         break
       case "crack":
         // A piece of its house comes off.
-        glow(event, 300, "#ffd45a")
-        ring(event, 330, GOLD)
+        ring(event, 330, GOLD, 26)
+        glow(event, 300, "#ffd45a", 22)
         burst(event, {
-          count: 34,
+          count: 24,
           colors: ["#d9923a", "#ffcf4a", "#e8a848", "#2fb0a0"],
-          vy: -5,
+          vy: -7,
           speed: 17,
-          size: 22,
+          size: 46,
+          spread: 60,
+          life: 46,
+          inFront: 8,
         })
         shakeBy(MOST_SHAKE)
         break
-      case "room":
-        shards.clear()
-        rings.clear()
+      case "find": {
+        const { colors } = findLooks[event.find]
+        const { reach } = event
+        ring(event, reach, colors)
+        if (reach > WIDE_RING) {
+          for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
+        }
+        glow(event, reach * 1.2, colors[0])
+        burst(event, {
+          count: Math.min(12, 3 + Math.round(reach / 40)),
+          colors,
+          speed: 4 + reach / 50,
+          size: 22,
+          inFront: 2,
+        })
+        pop(event, event.find)
+        break
+      }
+      case "nip":
+        burst(event, { count: 2, colors: PAPER, speed: 5, size: 16, life: 16 })
+        showNip(event, run)
+        break
+      case "bundle":
+        glow(event, 150, PRESENT[0])
+        burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
+        break
+      case "umbrella":
+        ring({ x, y: y - 130 }, 130, RAIN)
+        burst(
+          { x, y: y - 140 },
+          { count: 14, colors: RAIN, vy: -3, speed: 9, size: 20 },
+        )
+        break
+      case "gained": {
+        const { colors } = findLooks[event.find]
+        const over = { x, y: y - 150 }
+        for (const reach of [90, 170]) ring(over, reach, colors)
+        glow(over, 240, colors[0])
+        burst(over, { count: 14, colors, speed: 9, size: 24, gravity: 0.1 })
+        break
+      }
+      case "room": {
+        for (const { picture } of pops) picture.destroy()
+        pops = []
+        sparks.clear()
+        wrecks.clear()
+        numbers.clear()
+        later = []
         finale = null
+        const side = Math.sign(hero.vx)
+        if (hero.isGrounded) dust(event, { count: 6, vx: side * 3, speed: 5 })
+        const door = shutDoor(run)
+        if (door) after(SHUT_AFTER, () => shut(door, run.rooms[run.at].grid))
         break
+      }
       case "swing":
+      case "cards":
+      case "browse":
+      case "tooDear":
         break
+    }
+  }
+
+  /** What a hero that is very fast leaves behind, all along its way. */
+  const trail = (run: Run) => {
+    const { hero, heir } = run
+    const isFalling = isPlunging(hero)
+    if (hero.move !== "dash" && !isFalling) return
+    const colors = [...bladeLightOf(run), heroLooks[heir.hero].ownColors[0]]
+    const { x, y, height, width } = hero
+    for (let i = 0; i < 2; i += 1) {
+      // Each in a part of its own, so that they never lie in a heap.
+      const part = (i + Math.random()) / 2
+      const at = isFalling
+        ? { x: x + (part - 0.5) * width * 1.3, y: y - height - 20 }
+        : { x: x - hero.facing * 30, y: y - 12 - part * (height - 16) }
+      const color = colors[Math.floor(Math.random() * colors.length)]
+      sparks.streak(at, isFalling ? Math.PI / 2 : 0, chance(46, 104), color)
+    }
+  }
+
+  /** Coins ring when they touch the floor, and catch the light where they lie. */
+  const glitter = (run: Run) => {
+    for (const { look, age, x, y, vy, isGrounded, isTaken } of run.rooms[run.at]
+      .loot) {
+      if (look !== "coin" || isTaken) continue
+      const hasBounced = isGrounded && vy < -3
+      const isLit = isGrounded && (age + Math.floor(x)) % GLINT_EVERY === 0
+      if (hasBounced || isLit) glint({ x: x + 5, y: y - 20 }, 0.6, GOLD[1])
     }
   }
 
@@ -429,41 +784,60 @@ export const createEffects = (): Effects => {
     const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
     ring(from, chance(90, 210), GOLD)
     glow(from, 260, GOLD[(steps / 9) % GOLD.length])
-    burst(from, { count: 14, colors, vy: -6, speed: 15, size: 19 })
+    burst(from, { count: 12, inFront: 2, colors, vy: -7, speed: 15, size: 42 })
     shakeBy(16)
   }
 
   return {
-    view,
-    step(run) {
+    behind: sparks.behind,
+    front: sparks.front,
+    step(run, seen) {
+      corner = seen
       for (const event of run.events) show(event, run)
+      const { foes, props, grid } = run.rooms[run.at]
+      foesBefore = foes
+      propsBefore = props
+      // They are read while all else stands still.
+      numbers.step(corner)
       shaking *= SHAKE_FADE
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
       if (isStill) return
-      shards.step(run.rooms[run.at].grid)
-      rings.step()
+      sparks.step(grid)
+      wrecks.step(grid)
+      trail(run)
+      glitter(run)
+      const due = later.filter(({ steps }) => steps <= 0)
+      later = later.filter(({ steps }) => steps > 0)
+      for (const one of later) one.steps -= 1
+      for (const one of due) one.show()
       if (finale) {
         goOn(finale)
         finale =
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }
-      for (const one of shown) {
+      for (const one of pops) {
         one.age += 1
-        one.vy *= 0.88
-        one.text.y += one.vy
-        one.text.alpha = Math.min(1, (TAG_LIFE - one.age) / 12)
-        if (one.age >= TAG_LIFE) one.text.destroy()
+        const part = one.age / one.steps
+        // It springs up, hangs there, and shrinks away.
+        const grown = Math.min(1, one.age / 7)
+        const over = 1 + 0.5 * Math.sin(grown * Math.PI)
+        const left = Math.min(1, (one.steps - one.age) / 8)
+        one.picture.scale.set(POP_SIZE * grown * over * left)
+        one.picture.y -= (POP_RISES / one.steps) * 2 * (1 - part)
+        one.picture.rotation = Math.sin(one.age * 0.5) * 0.14 * (1 - part)
+        if (one.age >= one.steps) one.picture.destroy()
       }
-      shown = shown.filter(({ age }) => age < TAG_LIFE)
+      pops = pops.filter(({ age, steps }) => age < steps)
     },
     draw(alpha) {
-      rings.draw(isStill ? 0 : alpha)
-      shards.draw(isStill ? 0 : alpha)
+      sparks.draw(isStill ? 0 : alpha)
+      wrecks.draw(isStill ? 0 : alpha)
+      numbers.draw(alpha)
     },
     shake: () => ({
-      x: chance(-shaking, shaking) * 0.7,
-      y: chance(-shaking, shaking) * 0.7,
+      x: chance(-shaking, shaking) * 0.7 * comfort.shake,
+      y: chance(-shaking, shaking) * 0.7 * comfort.shake,
     }),
   }
 }

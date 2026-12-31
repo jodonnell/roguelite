@@ -3,16 +3,19 @@ import type { Game, Screen } from "@/src/session/game"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
+import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
+import type { Corner } from "./hud/clear"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
+import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
@@ -34,10 +37,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
+  const trade = createTradeView(hands)
+  const finds = createFindsView()
   const foes = createFoesView()
   const hero = createHeroView()
   const stands = createStandsView()
-  const effects = createEffects()
+  const effects = createEffects(hands.comfort)
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
@@ -53,10 +58,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       leaves.view,
       stands.view,
       things.view,
+      trade.view,
+      effects.behind,
+      finds.back,
       foes.view,
       shots.view,
       hero.view,
-      effects.view,
+      finds.front,
+      effects.front,
     ],
   })
   const edge = new Container({ children: [hud.view, story.view] })
@@ -66,6 +75,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   })
   const run = new Container({ children: [scene, room.note, veil, edge] })
   root.addChild(run, screens.view)
+  let seen: Corner = { x: 0, y: 0, scale: 1 }
 
   return {
     step(screen) {
@@ -79,10 +89,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         view.tint = light * 0x10101
       }
       room.step(now)
+      trade.step(now)
       foes.step(now)
       hero.step(now)
-      effects.step(now)
-      hud.step(now)
+      effects.step(now, seen)
+      hud.step(now, seen)
       story.step(now)
     },
     draw(game, alpha) {
@@ -96,6 +107,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const { x, y } = effects.shake()
         const pixels = root.scale.x * app.renderer.resolution
         const camera = room.draw(screen.run, alpha, pixels)
+        seen = {
+          x: camera.x - STAGE_WIDTH / 2 / camera.scale,
+          y: camera.y - STAGE_HEIGHT / 2 / camera.scale,
+          scale: camera.scale,
+        }
         const ending = room.ending(screen.run, alpha)
         scene.position.set(ending.x + x, ending.y + y)
         scene.scale.set(ending.scale)
@@ -107,19 +123,19 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         leaves.draw(screen.run, alpha)
         stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
+        trade.draw(screen.run, alpha)
+        finds.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
-        hud.draw(game, seconds, {
-          x: camera.x - STAGE_WIDTH / 2 / camera.scale,
-          y: camera.y - STAGE_HEIGHT / 2 / camera.scale,
-          scale: camera.scale,
-        })
+        hud.draw(game, seconds, seen)
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }
-      showCursor(screen.name !== "run" || screen.isPaused)
+      showCursor(
+        screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
+      )
       screens.draw(game, seconds)
     },
   }

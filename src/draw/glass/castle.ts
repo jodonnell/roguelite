@@ -114,6 +114,9 @@ export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   return names[Math.max(0, part) % names.length]
 }
 
+/** The map has places below 0, and this many aren't enough to get there. */
+const FAR_OFF = 6000
+
 /** What a room is painted from. Rooms near each other have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
@@ -123,7 +126,9 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const { template } = run.castle.rooms[room]
+  const { template, column, row } = run.castle.rooms[room]
+  // By its place on the map, no two that touch have the same.
+  const at = FAR_OFF + column + 2 * row
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
   const willShut = room !== run.at && isShut
@@ -145,7 +150,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),
     seed: seed + room * 17,
-    window: BOSS_WINDOWS[template] ?? names[room % names.length],
+    window: BOSS_WINDOWS[template] ?? names[at % names.length],
   }
 }
 
