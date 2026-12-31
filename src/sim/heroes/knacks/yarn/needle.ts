@@ -130,11 +130,14 @@ export const stepNeedle = (run: Run, yarn: Yarn) => {
       (one) => isOn(one, needle) && !isSewn(yarn, one),
     )
     if (foe) {
-      yarn.needle = null
-      sew(run, yarn, middleOf(foe), foe.id)
+      // It goes right through the copy of a page, which nothing holds in.
+      if (!foe.isCopy) {
+        yarn.needle = null
+        sew(run, yarn, middleOf(foe), foe.id)
+      }
       const way = needle.vx === 0 ? run.hero.facing : needle.vx < 0 ? -1 : 1
       hurtFoe(run, foe, ownStats(run).damage * PRICK, way, { kind: "knack" })
-      return
+      if (!foe.isCopy) return
     }
     if (isStuck(run, needle, y)) {
       yarn.needle = null

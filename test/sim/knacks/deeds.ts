@@ -30,7 +30,7 @@ export const sewn = (run: Run, ...foes: Foe[]) => {
   return yarn
 }
 /** An open flower right where a foe stands. */
-export const plantAt = (run: Run, { x, y }: Foe) => {
+export const plantAt = (run: Run, { x, y }: Pick<Foe, "x" | "y">) => {
   const { flowers } = knackIn(run, "foxglove")
   flowers.push({
     id: flowers.length + 1,

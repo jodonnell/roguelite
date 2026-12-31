@@ -293,9 +293,13 @@ const hold = (flower: Flower, foe: Foe) => {
   foe.stunSteps = Math.max(foe.stunSteps, 2)
 }
 
-/** A champion tears loose, and isn't caught again before it has attacked. */
+/**
+ * A champion tears loose, and isn't caught again before it has attacked. A copy of
+ * a page isn't worth it.
+ */
 const canHold = ({ wary, flowers }: FoxgloveKnack, foe: Foe) =>
   foe.safeSteps === 0 &&
+  !foe.isCopy &&
   heftOf(foe) < STEADY_WEIGHT &&
   !isAtTrick(foe) &&
   (!foe.reign || wary[foe.id] !== foe.reign.attacks) &&
@@ -420,7 +424,7 @@ const sting = (run: Run, swarm: Swarm) => {
   const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     stung.push(foe.id)
-    swarm.hasStung = true
+    if (!foe.isCopy) swarm.hasStung = true
     const { freeze } = run
     hurtFoe(run, foe, damage, x < wasX ? -1 : 1, { kind: "knack" })
     const isThere = run.rooms[run.at].foes.includes(foe)

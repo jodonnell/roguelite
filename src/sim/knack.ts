@@ -37,13 +37,15 @@ export const changeBlow = (run: Run, blow: Blow) => {
   now?.knack.strike?.(now.state, run, blow)
 }
 
+/** Nor is a knack told of what comes of a blow to a copy, as that is worth nothing. */
 export const tellHit = (run: Run, blow: Blow) => {
-  if (blow.kind === "find") return
+  if (blow.kind === "find" || blow.foe.isCopy) return
   const now = active(run)
   now?.knack.hit?.(now.state, run, blow)
 }
 
 export const tellFelled = (run: Run, foe: Foe) => {
+  if (foe.isCopy) return
   const now = active(run)
   now?.knack.felled?.(now.state, run, foe)
 }

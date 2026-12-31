@@ -196,7 +196,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   room.fallen.push({ x, y })
   split(run, foe, direction)
   colorRoom(room)
-  heal(run, run.stats.healthPerFoe)
+  if (!foe.isCopy) heal(run, run.stats.healthPerFoe)
   room.foes = room.foes.filter((other) => other !== foe)
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
@@ -214,7 +214,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
   tellFelled(run, foe)
-  spillGold(run, gold, x, y)
+  if (!foe.isCopy) spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }

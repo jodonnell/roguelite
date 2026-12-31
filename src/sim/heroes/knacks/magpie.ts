@@ -116,7 +116,9 @@ const findPrey = (state: MagpieKnack, run: Run): Foe | null => {
   const from = middleOf(hero)
   const aim = aimOfHero(hero)
   const near = run.rooms[run.at].foes
-    .filter(({ id, safeSteps }) => !(id in state.robbed) && safeSteps === 0)
+    .filter(({ id, safeSteps, isCopy }) => {
+      return !(id in state.robbed) && safeSteps === 0 && !isCopy
+    })
     .map((foe) => {
       const to = middleOf(foe)
       const [x, y] = [to.x - from.x, to.y - from.y]
