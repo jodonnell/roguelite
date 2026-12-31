@@ -16,7 +16,7 @@ import type { FurnitureLook } from "./figure"
 
 const WICKER = ["#c98a4c", "#dba05c", "#b87a42", "#e4b06c"]
 const LINEN = ["#fff2dc", "#f4e4cc", "#fffaf0", "#e8dcd4"]
-const STRIPE = ["#a8e4d0", "#94d4c4"]
+const STRIPE = ["#cfc6f4", "#bdb2ea"]
 const COPPER = ["#e09458", "#eca86c", "#cc8048"]
 const WICKER_PAINT = { ...PLINTH, high: "#ffe2a8", round: 14 }
 

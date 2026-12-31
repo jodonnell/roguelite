@@ -120,3 +120,7 @@ export const wonLine = (name: string): string =>
 /** One line about how an heir with this name met its end. */
 export const lineOf = (by: Feller | null, name: string): string =>
   templateOf(by).replaceAll("#", name.split(" ")[0])
+
+/** And about one that took a way home. */
+export const homeLine = (name: string): string =>
+  `${name.split(" ")[0]} was taken in with the sheets, folded, and given soup.`
