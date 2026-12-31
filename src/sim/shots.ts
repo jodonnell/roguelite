@@ -1,4 +1,5 @@
 import { type Body, createBody } from "./body"
+import type { Feller } from "./feller"
 import type { Run } from "./state"
 
 /** What a shot is drawn as. */
@@ -67,6 +68,8 @@ export type Shot = Body & {
   drift?: number
   /** It goes on after it has hit. */
   goesOn?: boolean
+  /** Whose it is, if it isn't the hero's. */
+  thrower?: Feller
   /** Its hits don't hold everything still. */
   isLight?: boolean
   /** The number of the foe that it comes back to: see `ownWays.ts`. */
@@ -91,6 +94,7 @@ type Launch = Readonly<
     splash?: number
     drift?: number
     goesOn?: boolean
+    thrower?: Feller
     isLight?: boolean
     /** Whom it doesn't hit, by number. */
     struck?: number[]

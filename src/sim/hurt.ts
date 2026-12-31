@@ -11,6 +11,7 @@ import {
 } from "./champions/champion"
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
+import { fellerBy } from "./feller"
 import { type Foe, setMood } from "./foes/foe"
 import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
@@ -124,6 +125,7 @@ export const hurtHero = (
   tellHurt(run, harm)
   if (hero.health === 0 && !stand(run) && !hatch(run)) {
     run.ending = "fallen"
+    run.felledBy = fellerBy(by)
     run.freeze = LAST_FREEZE
   }
   return true

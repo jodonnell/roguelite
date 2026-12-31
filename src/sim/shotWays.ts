@@ -54,7 +54,7 @@ const groundAt = (grid: Grid, x: number, y: number): number | null => {
 /** What comes down here lies on the floor from then on. */
 const lieDown = (
   run: Run,
-  { x, y, height }: Shot,
+  { x, y, height, thrower }: Shot,
   what: Readonly<{
     look: ShotLook
     size: number
@@ -64,7 +64,7 @@ const lieDown = (
 ) => {
   const floor = groundAt(gridOf(run), x, y - height / 2)
   if (floor === null) return
-  launch(run, { ...what, gravity: 0, x, y: floor, vx: 0, vy: 0 })
+  launch(run, { ...what, gravity: 0, x, y: floor, vx: 0, vy: 0, thrower })
 }
 
 /** A shot has gone into something solid. */
