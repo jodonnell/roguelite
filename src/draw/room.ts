@@ -211,6 +211,7 @@ export const createRoomView = (): RoomView => {
   const hush = createHush()
   const hangings = createHangings()
   const castle = createCastleView()
+  const edge = new Graphics()
   const middle = new Container({ children: [hangings.view, hush.view] })
 
   /** It shows the light larger if that was worked out for fewer pixels. */
@@ -538,7 +539,7 @@ export const createRoomView = (): RoomView => {
     back,
     middle,
     front,
-    castle: castle.view,
+    castle: new Container({ children: [castle.view, edge] }),
     note,
     ending(run, alpha) {
       const { x, y, scale } = seen
@@ -550,6 +551,18 @@ export const createRoomView = (): RoomView => {
       castle.view.scale.set(scale)
       castle.view.position.set(near.x, near.y)
       const from = castle.camera(run, alpha, near)
+      // From afar nothing is seen around the last room but the other rooms.
+      const isFar = from.scale < 1
+      if (isFar && shown) {
+        const { width, height } = shown.size
+        const [x0, y0] = [near.x, near.y]
+        edge
+          .clear()
+          .rect(x0, y0, width * scale, height * scale)
+          .fill("#fff")
+      }
+      edge.visible = isFar
+      back.mask = isFar ? edge : null
       const nearness = castle.nearness(from.scale)
       for (const one of [back, middle, front]) {
         one.alpha = nearness
