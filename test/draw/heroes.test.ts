@@ -10,6 +10,7 @@ import {
   farHandOf,
   type HeroNumber,
   type HeroPose,
+  LONG_AGO,
   MOVES,
   placeOnWeapon,
   standingAs,
@@ -43,6 +44,7 @@ const FLOOR = `
 `
 /** The lead around the glass is about this wide. */
 const LEAD = 8
+const HIP = 30
 const names = Object.keys(heroes) as HeroName[]
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
@@ -50,7 +52,7 @@ const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
   Math.cos(lean + bodyTurn + (isFar ? pose.farWeaponTurn : pose.weaponTurn))
 
 /** Follows a hero with its own times and moves, one step after the other. */
-const follow = (name: HeroName) => {
+const follow = (name: HeroName, clock = LONG_AGO) => {
   const glass: HeroGlass = heroLooks[name]
   const moves = { ...MOVES, ...glass.moves }
   const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
@@ -59,15 +61,18 @@ const follow = (name: HeroName) => {
     "farWeaponTurn",
   ])
   let pose = standingAs(moves)
+  let doing = ""
   return {
     run,
     glass,
     phase: () => swingPhase(run.hero, run.stats),
     pose: () => pose,
+    doing: () => doing,
     step(keys: Partial<Input> = {}) {
       play(run, keys, 1)
-      const clock = { time: 0, stride: 0, sinceSlam: 1000 }
-      pose = poser(aimOf(run, clock, moves))
+      const aim = aimOf(run, clock, moves)
+      doing = aim.key
+      pose = poser(aim)
     },
   }
 }
@@ -121,6 +126,32 @@ describe.each(names)("the %s", (name) => {
       }
       while (phase()) step()
     }
+  })
+
+  it.each([
+    ["bored", { still: 330 }],
+    ["proud", { sinceWon: 10 }],
+    ["tired", {}],
+  ])("strikes as it always does when it is %s", (what, since) => {
+    const usual = follow(name)
+    const other = follow(name, { ...LONG_AGO, ...since })
+    if (what === "tired") other.run.hero.health = 1
+    for (let i = 0; i < 20; i += 1) {
+      usual.step()
+      other.step()
+    }
+    expect(other.doing()).toBe(what)
+    usual.step({ attack: true })
+    other.step({ attack: true })
+    expect(other.doing()).toBe(usual.doing())
+    while (usual.phase() !== "active") {
+      usual.step()
+      other.step()
+    }
+    const at = placeOnWeapon(other.pose(), HIP, 100)
+    const expected = placeOnWeapon(usual.pose(), HIP, 100)
+    // It comes from elsewhere, and yet is nearly there in the first step.
+    expect(Math.hypot(at.x - expected.x, at.y - expected.y)).toBeLessThan(20)
   })
 
   it("falls, and its weapons lie on the ground and not in it", () => {

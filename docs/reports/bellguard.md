@@ -4,7 +4,7 @@
 ![A hit, held still](../shots/bellguard/hit.jpg)
 ![The foe bursts](../shots/bellguard/shatter.jpg)
 
-In order: idle, run, jump, fall, wind-up, down swing, up swing, plunge, slam, dash, hurt, dead.
+In order: idle, run, jump, fall, wind-up, down swing, wind-up, up swing, plunge, dash, hurt, dead.
 
 ## What works
 
@@ -72,7 +72,6 @@ called `glass/paintPart.ts`. They come from the same recipe.
   heroes need them. When all is glass, `createShards` can take over from them.
 - Splinters of a foe have the same five colors for every foe, until foes have glass of their own.
 - The far arm and the hilt are behind the helm in a wind-up, so it is read from the blade alone.
-- Up in a jump, much of the sword is behind the helm.
 - In the short turn from standing to running, the sword goes over the head each time. It may be too much with many small steps.
 - I looked at every move step by step, not on a real screen at full speed: how it feels is yours to judge.
 - `npm run test:e2e` can't start in the cloud, as the browser that its Playwright looks for isn't there. Both tests pass with the

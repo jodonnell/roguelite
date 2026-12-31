@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
-import { paintAhead, preloadGlass } from "./glass/part"
+import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
@@ -10,9 +10,10 @@ import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
+import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStory } from "./story"
-import { createThingsView, dangerGlass } from "./things"
+import { createThingsView } from "./things"
 
 type View = Readonly<{
   /** Called after each step of the game, to show what happened in it. */
@@ -24,7 +25,8 @@ type View = Readonly<{
 const VEIL_FADE = 0.86
 
 export const createView = ({ app, root }: Stage): View => {
-  preloadGlass(dangerGlass)
+  // What hurts comes first, so that its glass is painted before all else.
+  const shots = createShotsView()
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
@@ -44,6 +46,7 @@ export const createView = ({ app, root }: Stage): View => {
       leaves.view,
       things.view,
       foes.view,
+      shots.view,
       hero.view,
       effects.view,
     ],
@@ -80,6 +83,7 @@ export const createView = ({ app, root }: Stage): View => {
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
+        shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
         hud.draw(screen.run)

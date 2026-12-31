@@ -1,11 +1,18 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "./between"
-import { foeLooks } from "./foes/index"
-import { INK, plain, white } from "./look"
+import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
+import { foeGlasses } from "./foes/index"
+import {
+  ward as wardGlass,
+  WARD_REACH,
+  warning as warningGlass,
+} from "./foes/signs"
+import { createHalo, preloadHalos } from "./glass/halo"
+import { createPart, preloadGlass } from "./glass/part"
 import { createPendulumsView } from "./pendulums"
-import { createSquash } from "./squash"
 
 type FoesView = Readonly<{
   view: Container
@@ -13,99 +20,90 @@ type FoesView = Readonly<{
   draw: (run: Run, alpha: number) => void
 }>
 
-/** For how many steps a foe is white after it is hit. */
-const FLASH_STEPS = 6
 /** The sign of a warning is never higher than this on the screen. */
-const WARNING_FROM = 60
-const WARNING_UNDER = 62
+const WARNING_FROM = 78
+const WARNING_UNDER = 70
+/** So far over all that is drawn of the foe. */
+const WARNING_GAP = 13
 
-/** A ring of light that turns around a foe that is kept from harm. */
-const drawWard = (g: Graphics, { width, height }: Foe, time: number) => {
-  const reach = Math.max(width, height) * 0.72 + Math.sin(time * 0.1) * 3
-  const y = -height / 2
-  g.circle(0, y, reach)
-    .fill({ color: "#aef0e4", alpha: 0.12 })
-    .stroke({ color: INK, width: 13 })
-  g.circle(0, y, reach).stroke({ color: "#aef0e4", width: 6 })
-  for (let i = 0; i < 4; i += 1) {
-    const angle = time * 0.04 + (i * Math.PI) / 2
-    g.circle(Math.cos(angle) * reach, y + Math.sin(angle) * reach, 8)
-      .fill("#ffe08a")
-      .stroke({ color: INK, width: 4 })
-  }
-}
-
-const createFoeView = () => {
-  const view = new Container()
-  const normal = new Graphics()
-  const flash = new Graphics()
-  const warning = new Graphics()
-    .roundRect(-6, -46, 12, 30, 5)
-    .circle(0, -6, 7)
-    .fill("#ff4b2e")
-    .stroke({ color: "#ffffff", width: 4 })
-  const body = new Container({ children: [normal, flash] })
-  const ward = new Graphics()
-  view.addChild(body, ward, warning)
-  const squash = createSquash()
-  let pose = ""
-  let flashSteps = 0
+const createFoeView = (kind: Foe["kind"], id: number) => {
+  const figure = createFoeFigure(foeGlasses[kind], id)
+  // It has to be seen before any wall, so there is white around it.
+  const warning = new Container({
+    children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
+  })
+  const ward = new Container({
+    children: [
+      new Graphics()
+        .circle(0, 0, WARD_REACH)
+        .fill({ color: "#aef0e4", alpha: 0.13 }),
+      createPart(wardGlass).view,
+    ],
+  })
+  const { width, height } = kindOf(kind)
+  const reach = Math.max(width, height) * 0.72
+  const view = new Container({ children: [figure.view, ward, warning] })
   let time = 0
+  /** How high it has been drawn in this wind-up. */
+  let high = 0
 
   return {
     view,
-    hit() {
-      flashSteps = FLASH_STEPS
-      squash.hit(-0.22)
-    },
-    step(isFrozen: boolean) {
-      if (isFrozen) return
-      time += 1
-      flashSteps = Math.max(0, flashSteps - 1)
-      squash.step()
+    hit: figure.hit,
+    step(foe: Foe, isFrozen: boolean) {
+      if (!isFrozen) time += 1
+      figure.step(foe, isFrozen)
     },
     draw(foe: Foe, alpha: number) {
-      const now = `${foe.mood} ${foe.attack}`
-      if (pose !== now) {
-        foeLooks[foe.kind](normal.clear(), plain, foe)
-        foeLooks[foe.kind](flash.clear(), white, foe)
-        // Each mood begins with a jolt, so that the change is seen.
-        if (pose && foe.mood !== "idle") {
-          squash.hit(foe.mood === "strike" ? 0.18 : -0.14)
-        }
-        pose = now
-      }
+      figure.draw(foe, alpha)
       const { x, y } = placeOf(foe, alpha)
-      const isWarning = foe.mood === "windup"
-      view.position.set(x + (isWarning ? Math.sin(time * 1.9) * 3 : 0), y)
-      const tall = squash.scale()
-      body.scale.set(foe.facing / tall, tall)
-      const isWalking = foe.isGrounded && Math.abs(foe.vx) > 0.5
-      body.rotation = isWalking ? Math.sin(time * 0.35) * 0.04 : 0
-      flash.visible = flashSteps > 0
-      normal.visible = !flash.visible
-      warning.visible = isWarning
       ward.visible = foe.isWarded
-      if (foe.isWarded) drawWard(ward.clear(), foe, time)
+      ward.position.set(x, y - height / 2)
+      ward.rotation = time * 0.03
+      ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
+      warning.visible = foe.mood === "windup"
+      if (!warning.visible) {
+        high = 0
+        return
+      }
+      high = Math.max(high, y - figure.edges(true).top)
+      const over = y - high - WARNING_GAP
       // Under a foe that hangs right below the edge of the screen.
-      const over = -foe.height - 44
-      warning.y = y + over < WARNING_FROM ? WARNING_UNDER : over
-      warning.scale.set(1 + Math.sin(time * 0.5) * 0.15)
+      warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
+      warning.scale.set(0.95 + Math.sin(time * 0.5) * 0.15)
+    },
+    shatter(direction: number) {
+      warning.visible = false
+      ward.visible = false
+      figure.shatter(direction)
+    },
+    scatter: figure.scatter,
+    destroy() {
+      figure.destroy()
+      view.destroy({ children: true })
     },
   }
 }
 type FoeView = ReturnType<typeof createFoeView>
 
 export const createFoesView = (): FoesView => {
+  preloadGlass([warningGlass, wardGlass])
+  for (const look of Object.values(foeGlasses)) {
+    preloadGlass(picturesOf(look))
+    preloadHalos(glowingOf(look))
+  }
   const view = new Container()
   const pendulums = createPendulumsView()
   view.addChild(pendulums.view)
   const views = new Map<Foe, FoeView>()
+  /** Those that are falling apart. */
+  let fallen: FoeView[] = []
+  let shown: Readonly<{ run: Run; at: number }> | null = null
 
   const viewOf = (foe: Foe): FoeView => {
     const known = views.get(foe)
     if (known) return known
-    const added = createFoeView()
+    const added = createFoeView(foe.kind, foe.id)
     views.set(foe, added)
     view.addChild(added.view)
     return added
@@ -114,18 +112,33 @@ export const createFoesView = (): FoesView => {
   return {
     view,
     step(run) {
-      const { foes } = run.rooms[run.at]
+      const { foes, grid } = run.rooms[run.at]
+      const isHere = shown?.run === run && shown.at === run.at
+      shown = { run, at: run.at }
       for (const [foe, foeView] of views) {
         if (foes.includes(foe)) continue
-        foeView.view.destroy({ children: true })
         views.delete(foe)
+        const fall = run.events.find(
+          (event) => event.type === "foeFell" && event.kind === foe.kind,
+        )
+        if (isHere && fall?.type === "foeFell") {
+          foeView.shatter(fall.direction)
+          fallen.push(foeView)
+        } else foeView.destroy()
+      }
+      if (!isHere || run.freeze === 0) {
+        fallen = fallen.filter((foeView) => {
+          if (isHere && foeView.scatter(grid)) return true
+          foeView.destroy()
+          return false
+        })
       }
       for (const event of run.events) {
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
-        if (foe) viewOf(foe).hit()
+        if (foe) viewOf(foe).hit(event.direction)
       }
-      for (const foe of foes) viewOf(foe).step(run.freeze > 0)
+      for (const foe of foes) viewOf(foe).step(foe, run.freeze > 0)
     },
     draw(run, alpha) {
       pendulums.draw(run, alpha)

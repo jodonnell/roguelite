@@ -1,64 +1,173 @@
-import { INK } from "../look"
-import type { FoeLook } from "./look"
+import { fan } from "../glass/cuts"
+import type { Glass, Shape } from "../glass/paintPart"
+import { ellipse } from "../glass/shapes"
+import { easeOut, overshoot } from "../pose"
+import type { FoeGlass } from "./figure"
+import { disc, eyes, NIGHT } from "./pieces"
+
+const BRASS = "#e39a35"
+const GOLD = "#ffcf4a"
+const SKY = "#3a4fc0"
+const MOON = "#ffe9a0"
 
 /** The middle of the bob, over its foot. */
-const MIDDLE = -56
+const MIDDLE = -80
 
-export const moonbob: FoeLook = (g, paint, { mood }) => {
-  const ink = { color: paint(INK), width: 5, join: "round" } as const
-  const line = { color: paint(INK), width: 5, cap: "round" } as const
-  const isAwake = mood === "windup" || mood === "strike"
-  // A round of brass, half of it night, and a moon's face in the other half.
-  g.circle(0, MIDDLE, 55)
-    .fill(paint("#d9983f"))
-    .stroke({ ...ink, width: 6 })
-  g.circle(0, MIDDLE, 45)
-    .fill(paint("#3f4a86"))
-    .stroke({ ...ink, width: 4 })
-  for (const [x, y, size] of [
-    [-31, -14, 4],
-    [-24, 14, 3],
-    [-35, 2, 2.5],
-  ]) {
-    g.star(x, MIDDLE + y, 4, size * 2, size * 0.8).fill(paint("#fff3b0"))
-  }
-  g.moveTo(-8, MIDDLE - 43)
-    .quadraticCurveTo(44, MIDDLE - 44, 44, MIDDLE)
-    .quadraticCurveTo(44, MIDDLE + 44, -8, MIDDLE + 43)
-    .quadraticCurveTo(-22, MIDDLE + 26, -12, MIDDLE + 12)
-    .quadraticCurveTo(-30, MIDDLE + 6, -14, MIDDLE - 8)
-    .quadraticCurveTo(-22, MIDDLE - 26, -8, MIDDLE - 43)
-    .closePath()
-    .fill(paint(mood === "rest" ? "#e6d9b0" : "#ffe9a8"))
-    .stroke({ ...ink, width: 4 })
-  g.circle(24, MIDDLE + 14, 8).fill(paint("#f6b98a"))
-  // The little weight below, that the clockmaker turned to set the time.
-  g.roundRect(-9, -8, 18, 12, 4)
-    .fill(paint("#d9983f"))
-    .stroke({ ...ink, width: 4 })
+const star = (r: number): Glass => [
+  {
+    points: Array.from({ length: 8 }, (_, i) => {
+      const way = (i * Math.PI) / 4 - Math.PI / 2
+      const far = i % 2 ? r * 0.4 : r
+      return [Math.cos(way) * far, Math.sin(way) * far]
+    }).flat(),
+    colors: ["#fff3b0"],
+    isSharp: true,
+    light: 1.7,
+    outer: 2.6,
+  },
+]
 
-  for (const x of [2, 26]) {
-    const y = MIDDLE - 10
-    if (isAwake) {
-      g.circle(x, y, 9)
-        .fill(paint("#ffffff"))
-        .stroke({ ...ink, width: 4 })
-      g.circle(x + 2, y + 1, 4).fill(paint(INK))
-    } else if (mood === "rest") {
-      // Its eyes go round.
-      g.arc(x, y, 8, 0, Math.PI * 1.6).stroke({ ...line, width: 4 })
-      g.circle(x, y, 2.5).fill(paint(INK))
-    } else {
-      g.moveTo(x - 8, y)
-        .quadraticCurveTo(x, y + 9, x + 8, y)
-        .stroke(line)
+/** The face of a moon in its last quarter, with a nose and a chin. */
+const moon = (color: string, light: number): Glass => [
+  {
+    points: [
+      -8, -60, 26, -58, 54, -32, 60, 0, 54, 32, 26, 57, -8, 59, -24, 44, -14,
+      28, -30, 18, -36, 6, -18, -8, -24, -34,
+    ],
+    colors: [color, "#ffd98a"],
+    light,
+    outer: 4.5,
+    cut: fan(14, 6, 5, [30]),
+  },
+  disc(34, 20, 10, 9, "#ff9a7a", { light: 1.1, outer: 2 }),
+]
+
+const EYES = {
+  at: [
+    [-2, -14],
+    [32, -14],
+  ],
+  size: 13,
+} as const
+
+const gape = (a: number, b: number): Shape =>
+  disc(8, 28, a, b, NIGHT, { light: 0.4, outer: 2.6 })
+
+/** The weight of a great clock, with a moon asleep in it. */
+export const moonbob: FoeGlass = {
+  scale: 0.68,
+  parts: {
+    weight: {
+      at: [0, -12],
+      late: 0.3,
+      points: Math.PI / 2,
+      glass: [
+        {
+          points: [-10, -8, 10, -8, 14, 6, 0, 18, -14, 6],
+          colors: [GOLD],
+          isSharp: true,
+          cut: (x) => (x < 0 ? 0 : 1),
+        },
+      ],
+    },
+    bob: {
+      at: [0, MIDDLE],
+      glass: [
+        {
+          points: ellipse(0, 0, 77, 77, 32),
+          colors: [BRASS, "#d08a2e", GOLD],
+          cut: fan(0, 0, 14),
+          inner: 3.4,
+          outer: 7,
+        },
+        {
+          points: ellipse(0, 0, 61, 61, 28),
+          colors: [SKY, "#2f3a9a", "#4a4ad0"],
+          cut: fan(20, 0, 9, [40]),
+          light: 0.85,
+          outer: 5,
+        },
+      ],
+    },
+    starA: { on: "bob", at: [-42, -20], glass: star(10) },
+    starB: { on: "bob", at: [-46, 14], glass: star(7) },
+    starC: { on: "bob", at: [-28, 40], glass: star(8) },
+    // The moon sits loose in there, and rocks.
+    moon: {
+      on: "bob",
+      late: 0.45,
+      points: Math.PI / 2,
+      hops: 0.15,
+      looks: {
+        idle: moon(MOON, 0.95),
+        windup: moon("#fff0b0", 1.35),
+        strike: moon("#fff0b0", 1.35),
+        rest: moon("#d8d0c0", 0.8),
+      },
+    },
+    eyes: {
+      on: "moon",
+      looks: {
+        idle: eyes(EYES, "shut"),
+        windup: eyes(EYES, "wide"),
+        strike: eyes(EYES, "wide"),
+        rest: eyes(EYES, "dazed"),
+      },
+    },
+    mouth: {
+      on: "moon",
+      looks: {
+        idle: [gape(5, 4)],
+        windup: [gape(9, 11)],
+        strike: [gape(13, 14), disc(9, 36, 7, 5, "#ff5a5a", { outer: 1.6 })],
+        rest: [
+          {
+            points: [
+              -8, 28, 0, 22, 8, 30, 16, 22, 24, 28, 23, 33, 16, 28, 8, 36, 0,
+              28, -7, 33,
+            ],
+            colors: [NIGHT],
+            light: 0.4,
+            outer: 2,
+          },
+        ],
+      },
+    },
+  },
+  poses: {
+    idle: { pose: {} },
+    // It starts up, wide awake.
+    windup: {
+      pose: {
+        bob: { wide: 0.07, tall: 0.07 },
+        moon: { turn: -0.2 },
+        eyes: { y: -4 },
+      },
+      steps: 12,
+      ease: overshoot,
+    },
+    strike: { pose: { moon: { turn: 0.1 } }, steps: 8 },
+    rest: { pose: { moon: { turn: 0.35, y: 3 } }, steps: 20, ease: easeOut },
+  },
+  stirs({ foe: { mood }, time }) {
+    const breath = Math.sin(time * 0.05)
+    const reel = mood === "rest" ? Math.sin(time * 0.11) : 0
+    const twinkle = (i: number) => ({
+      wide: Math.sin(time * 0.09 + i * 2) * 0.22,
+      tall: Math.sin(time * 0.09 + i * 2) * 0.22,
+      turn: Math.sin(time * 0.02 + i) * 0.4,
+    })
+    return {
+      moon: { turn: (mood === "idle" ? breath * 0.06 : 0) + reel * 0.3 },
+      mouth: {
+        tall: mood === "idle" ? breath * 0.35 : 0,
+        wide: mood === "idle" ? breath * 0.2 : 0,
+      },
+      eyes: { turn: 0 },
+      starA: twinkle(0),
+      starB: twinkle(1),
+      starC: twinkle(2),
     }
-  }
-  if (isAwake) g.ellipse(12, MIDDLE + 18, 8, 11).fill(paint(INK))
-  else if (mood === "rest") {
-    g.moveTo(2, MIDDLE + 18)
-      .quadraticCurveTo(7, MIDDLE + 11, 12, MIDDLE + 18)
-      .quadraticCurveTo(17, MIDDLE + 25, 22, MIDDLE + 18)
-      .stroke(line)
-  } else g.ellipse(12, MIDDLE + 16, 5, 4).fill(paint(INK))
+  },
+  splinters: [BRASS, SKY, MOON, GOLD, "#ffffff"],
 }

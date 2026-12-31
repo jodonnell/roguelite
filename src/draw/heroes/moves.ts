@@ -3,10 +3,13 @@ import type { Run } from "@/src/sim/state"
 import {
   type Aim,
   type Ease,
-  easeIn,
+  creep,
   easeOut,
+  followThrough,
   type Numbers,
   overshoot,
+  swingOver,
+  thump,
 } from "../pose"
 
 /*
@@ -126,9 +129,14 @@ const running = (stride: number): Change => {
 const rising: Change = {
   lean: 0.05,
   bodyTurn: -0.04,
-  ...hold(48, -70, -2.5),
-  farHandX: -46,
-  farHandY: -50,
+  // The sword trails behind him, clear of the bell.
+  weaponX: -40,
+  weaponY: -62,
+  weaponTurn: -3.72,
+  farHandX: -40,
+  farHandY: -62,
+  nearHandX: 50,
+  nearHandY: -92,
   nearLegX: 24,
   nearLegY: -12,
   nearLegTurn: -0.55,
@@ -136,7 +144,7 @@ const rising: Change = {
   farLegY: -2,
   farLegTurn: 0.75,
 }
-const falling: Change = {
+const drifting: Change = {
   lean: 0.04,
   bodyTurn: 0.06,
   ...hold(60, -92, -1.3),
@@ -149,6 +157,16 @@ const falling: Change = {
   farLegY: -9,
   farLegTurn: 0.3,
 }
+
+/** The legs look for the ground. */
+const paddle = (time: number, by: number): Change => ({
+  nearLegTurn: -0.35 + Math.sin(time * 0.32) * by,
+  farLegTurn: 0.35 + Math.sin(time * 0.32) * by,
+})
+const falling = (time: number): Change => ({
+  ...drifting,
+  ...paddle(time, 0.16),
+})
 
 /**
  * One way to swing a weapon. A hero goes through its own, one after the other.
@@ -235,6 +253,21 @@ const slammed: Change = {
   farHandY: -84,
 }
 
+/** The knees give way, and all that it holds comes down late. */
+const landed = ({ bodyY = 0, ...still }: Change): Change => ({
+  tall: 0.96,
+  bodyY: bodyY + 11,
+  helmY: 5,
+  helmTurn: 0.06,
+  weaponY: (still.weaponY ?? STAND.weaponY) + 5,
+  nearHandY: (still.nearHandY ?? STAND.nearHandY) + 5,
+  farHandY: (still.farHandY ?? STAND.farHandY) - 12,
+  nearLegX: 28,
+  nearLegTurn: -0.3,
+  farLegX: -27,
+  farLegTurn: 0.3,
+})
+
 const dashing: Change = {
   lean: 0.42,
   tall: 0.84,
@@ -288,6 +321,8 @@ const onGround = (x: number, y: number, turn: number) => {
 export const fallenWith = (
   weapon: readonly [x: number, y: number, turn: number],
   far?: readonly [x: number, y: number, turn: number],
+  /** How far the chin is on the chest, so that a hat stays above the ground. */
+  nod = 0,
 ): Change => {
   const near = onGround(...weapon)
   const farHand = { farHandX: -50, farHandY: -104 }
@@ -300,7 +335,7 @@ export const fallenWith = (
       farSlipY: other.y - farHand.farHandY,
       farWeaponTurn: other.turn,
     }),
-    helmTurn: -0.1,
+    helmTurn: nod - 0.1,
     helmY: 6,
     weaponX: near.x,
     weaponY: near.y,
@@ -330,6 +365,41 @@ const cheering = (time: number): Change => {
   }
 }
 
+/** The sword goes up, and he looks up at it. */
+const proud = (time: number): Change => ({
+  tall: 1.04,
+  bodyTurn: -0.05,
+  helmTurn: -0.16,
+  ...hold(48, -122, -1.5 + Math.sin(time * 0.16) * 0.05),
+  farHandX: -52,
+  farHandY: -52,
+})
+
+/** Rises and falls again, once from 0 to 1. */
+export const once = (part: number) =>
+  Math.sin(Math.min(1, Math.max(0, part)) * Math.PI)
+
+/** He pushes the bell up to get some air, and it drops back and rings. */
+const bored = (time: number): Change => {
+  const isUp = time > 12 && time < 84
+  const ringing = Math.max(0, 1 - Math.abs(time - 92) / 30)
+  return {
+    bodyY: 3,
+    helmY: isUp ? -30 : 0,
+    helmTurn: isUp
+      ? -0.2 + Math.sin(time * 0.3) * 0.04
+      : Math.sin(time * 0.9) * ringing * 0.12,
+    // The sword goes into the other hand, down behind him.
+    weaponX: -46,
+    weaponY: -58,
+    weaponTurn: -3.5,
+    farHandX: -46,
+    farHandY: -58,
+    nearHandX: 52,
+    nearHandY: isUp ? -108 : -78,
+  }
+}
+
 /** With the weapon held up, as something flies out of it. */
 const casting: Change = {
   tall: 1.05,
@@ -345,7 +415,8 @@ export type Moves = Readonly<{
   /** How many pixels it gets in one stride. */
   stride: number
   rising: Change
-  falling: Change
+  /** It changes with the time, as nobody hangs still in the air. */
+  falling: (time: number) => Change
   dashing: Change
   /** One after the other. */
   swings: readonly Swing[]
@@ -356,6 +427,11 @@ export type Moves = Readonly<{
   /** Flat on its back, with its weapon beside it. */
   fallen: Change
   cheering: (time: number) => Change
+  /** For a moment after a room is won. */
+  proud: (time: number) => Change
+  /** What it does when it has stood still for a while, and for how long. */
+  bored: (time: number) => Change
+  boredSteps: number
 }>
 
 /** How a hero moves that does not say otherwise: as the bellguard does. */
@@ -373,6 +449,9 @@ export const MOVES: Moves = {
   casting,
   fallen: fallenWith([50, -33, 0.1]),
   cheering,
+  proud,
+  bored,
+  boredSteps: 130,
 }
 
 /** Standing still, as in a picture. */
@@ -405,11 +484,47 @@ const CUT_AHEAD = 1.5
 export type Clock = Readonly<{
   time: number
   stride: number
-  /** Steps since a plunge has landed. */
+  /** Steps since a plunge has landed, and since a jump has. */
   sinceSlam: number
+  sinceLand: number
+  /** Steps since the last foe of a room has fallen. */
+  sinceWon: number
+  /** Steps for which it has stood still, with nothing to do. */
+  still: number
 }>
+/** As if nothing had happened for a long time. */
+export const LONG_AGO: Clock = {
+  time: 0,
+  stride: 0,
+  sinceSlam: 1000,
+  sinceLand: 1000,
+  sinceWon: 1000,
+  still: 0,
+}
 
 const SLAM_STEPS = 14
+const LAND_STEPS = 6
+/** How long it is proud of a room that it has won, if it stands still. */
+const PROUD_STEPS = 80
+/** What it does out of boredom comes after so long, and then again. */
+const BORED_AFTER = 300
+const BORED_EVERY = 480
+/** At this part of its health or less it is tired. */
+const TIRED_AT = 0.3
+
+const isTired = ({ hero, stats }: Run) => hero.health <= stats.health * TIRED_AT
+
+/** It lets its head and shoulders hang, and breathes hard. */
+const tired = (still: Change, time: number): Change => {
+  const breath = Math.sin(time * 0.17)
+  return {
+    ...still,
+    bodyY: (still.bodyY ?? 0) + 5 + breath * 2.5,
+    bodyTurn: 0.07 + breath * 0.02,
+    helmY: 4 + breath * 1.5,
+    helmTurn: 0.12,
+  }
+}
 const CASTING_STEPS = 9
 
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
@@ -463,9 +578,12 @@ const swingAim = (
     }
   }
   return phase === "windup"
-    ? aim(`windup ${number}`, stats.windup, easeOut, windup, legs)
-    : aim(`recovery ${number}`, stats.recovery, easeIn, idle(0), legs)
+    ? aim(`windup ${number}`, stats.windup, creep, windup, legs)
+    : aim(`recovery ${number}`, stats.recovery, followThrough, idle(0), legs)
 }
+
+/** Off at once, and then further and further into it. */
+const dart: Ease = (part) => 0.88 * easeOut(Math.min(1, part * 4)) + 0.12 * part
 
 /** What the hero is up to in this step. */
 export const aimOf = (
@@ -474,12 +592,11 @@ export const aimOf = (
   moves: Moves = MOVES,
 ): Aim<HeroNumber> => {
   const { hero, ending, endingSteps } = run
-  const { time, stride, sinceSlam } = clock
+  const { time, stride, sinceSlam, sinceLand, sinceWon, still } = clock
   const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
     if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, hurt)
-    if (endingSteps < LYING_STEPS)
-      return aim("lying", 15, overshoot, moves.fallen)
+    if (endingSteps < LYING_STEPS) return aim("lying", 24, thump, moves.fallen)
     return aim("dark", DARK_STEPS, (part) => part, moves.fallen, {
       light: 0.32,
     })
@@ -488,7 +605,7 @@ export const aimOf = (
     return aim("cheering", 10, overshoot, moves.cheering(time))
   }
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
-  if (hero.move === "dash") return aim("dash", 3, easeOut, moves.dashing)
+  if (hero.move === "dash") return aim("dash", 12, dart, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
       ? aim("plunge", 3, overshoot, moves.plunging)
@@ -496,7 +613,7 @@ export const aimOf = (
   }
 
   const ways = running(stride)
-  const air = blend(rising, falling, smooth(-7, 9, hero.vy))
+  const air = blend(rising, falling(time), smooth(-7, 9, hero.vy))
   const legsOf = (change: Change): Change => ({
     nearLegX: change.nearLegX,
     nearLegY: change.nearLegY,
@@ -521,17 +638,28 @@ export const aimOf = (
   if (sinceSlam < (isRunning(hero) ? 4 : SLAM_STEPS)) {
     return aim("slam", 4, overshoot, moves.slammed)
   }
-  return isRunning(hero)
-    ? aim("run", 9, overshoot, ways)
-    : aim("idle", 10, overshoot, idle(time))
+  if (isRunning(hero)) return aim("run", 9, swingOver, ways)
+  if (sinceLand < LAND_STEPS) {
+    return aim("land", 3, easeOut, idle(time), landed(idle(time)))
+  }
+  if (sinceWon < PROUD_STEPS) {
+    return aim("proud", 9, overshoot, idle(time), moves.proud(sinceWon))
+  }
+  if (isTired(run)) return aim("tired", 14, easeOut, tired(idle(time), time))
+  const bored = still < BORED_AFTER ? -1 : (still - BORED_AFTER) % BORED_EVERY
+  return bored >= 0 && bored < moves.boredSteps
+    ? aim("bored", 10, easeOut, idle(time), moves.bored(bored))
+    : aim("idle", 10, swingOver, idle(time))
 }
 
 /** What its eyes show. */
-export type Mood = "calm" | "fierce" | "hurt"
+export type Mood = "calm" | "tired" | "fierce" | "hurt"
 
-export const moodOf = ({ hero, ending }: Run): Mood => {
+export const moodOf = (run: Run): Mood => {
+  const { hero, ending } = run
   if (hero.move === "hurt" || ending === "fallen") return "hurt"
-  return hero.move === "free" ? "calm" : "fierce"
+  if (hero.move !== "free") return "fierce"
+  return isTired(run) ? "tired" : "calm"
 }
 
 /**
