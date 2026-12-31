@@ -79,6 +79,7 @@ export const greenFingers: QuirkLook = ({ shout, burst, glow }) => {
   const views = new Map<Flower, Container>()
   let tufts: Tuft[] = []
   let lastX = 0
+  let planted = 0
 
   const plantTuft = (x: number, y: number) => {
     const { view } = createPart(tuft)
@@ -142,9 +143,8 @@ export const greenFingers: QuirkLook = ({ shout, burst, glow }) => {
         const { x, y, age } = flower
         let view = views.get(flower)
         if (!view) {
-          view = createPart(
-            FLOWERS[Math.abs(Math.round(x * 7 + y)) % FLOWERS.length],
-          ).view
+          view = createPart(FLOWERS[planted % FLOWERS.length]).view
+          planted += 1
           behind.addChild(view)
           views.set(flower, view)
         }

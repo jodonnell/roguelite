@@ -45,7 +45,7 @@ const eyes = (isCross: boolean): Glass => [
   disc(20, -1, 8, 9, "#fff8ea", { light: 1.3, outer: 3 }),
   disc(-13, 1, 3.2, 4, "#1a1030", { light: 0.3, outer: 1 }),
   disc(23, 1, 3.2, 4, "#1a1030", { light: 0.3, outer: 1 }),
-  ...(isCross ? [lid(-16, -1), lid(20, 1)] : []),
+  ...(isCross ? [lid(-16, 1), lid(20, -1)] : []),
 ]
 const calmEyes = eyes(false)
 const crossEyes = eyes(true)

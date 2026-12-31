@@ -45,8 +45,10 @@ const twig: Glass = [
     light: 1.2,
   },
 ]
-const PLACES = [-52, 0, 54] as const
+const PLACES = [-60, -8, 54] as const
 const OVER = 32
+/** They stay on the screen. */
+const HIGHEST = 26
 
 export const hearsWaltz: QuirkLook = ({ ring, burst }) => {
   const bells = PLACES.map((x, i) => {
@@ -87,7 +89,10 @@ export const hearsWaltz: QuirkLook = ({ ring, burst }) => {
       const { beat, passed } = beatAt(step)
       const part = passed / BEAT_STEPS
       before.visible = ending !== "fallen"
-      before.position.set(x, Math.min(crown.y - 34, y - 190) - OVER)
+      before.position.set(
+        x,
+        Math.max(HIGHEST, Math.min(crown.y - 34, y - 190) - OVER),
+      )
       bells.forEach(({ view, lit }, i) => {
         const isOn = i === beat
         // It is lit for as long as the beat counts, and swings out after it.

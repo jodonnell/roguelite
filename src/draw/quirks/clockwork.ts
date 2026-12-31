@@ -1,4 +1,5 @@
 import { Container } from "pixi.js"
+import { disc } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import type { QuirkLook } from "./look"
@@ -14,19 +15,21 @@ const stem: Glass = [
     cut: (x) => (x < -15 ? 0 : 1),
   },
 ]
+const HOLE = "#241a3c"
 const loops: Glass = [
   {
     points: [
-      0, -5, -10, -24, -6, -44, 6, -44, 12, -24, 5, 0, 12, 24, 6, 44, -6, 44,
-      -10, 24, 0, 5,
+      0, -7, -13, -14, -17, -32, -10, -48, 0, -53, 10, -48, 17, -32, 13, -14, 7,
+      0, 13, 14, 17, 32, 10, 48, 0, 53, -10, 48, -17, 32, -13, 14, -7, 0,
     ],
     colors: ["#ffcf4a", "#ffbf38"],
     outer: 5,
     light: 1.2,
-    cut: (_, y) => Math.floor((y + 44) / 22),
+    cut: (_, y) => Math.floor((y + 53) / 26),
   },
+  disc(0, -31, 7, 10, HOLE, { outer: 3, light: 0.4 }),
+  disc(0, 31, 7, 10, HOLE, { outer: 3, light: 0.4 }),
 ]
-
 const SIZE = 1.1
 
 export const clockwork: QuirkLook = ({ shout, burst, ring }) => {
