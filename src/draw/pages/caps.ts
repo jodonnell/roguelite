@@ -82,6 +82,7 @@ const drawArrow = (
   y: number,
   turn: number,
   size: number,
+  color = INK,
 ) => {
   const cos = Math.cos(turn)
   const sin = Math.sin(turn)
@@ -92,7 +93,7 @@ const drawArrow = (
   ].map(([u, v]) => [u * size, v * size])
   g.poly(
     corners.flatMap(([u, v]) => [x + u * cos - v * sin, y + u * sin + v * cos]),
-  ).fill(INK)
+  ).fill(color)
 }
 
 /** The shapes that some gamepads have in place of letters. */
@@ -185,9 +186,19 @@ const crossCap = (lit?: string) => {
 
 const stickCap = () => {
   const { cap, g } = emptyCap()
-  g.circle(MIDDLE, 0, MIDDLE).fill(INK)
-  g.circle(MIDDLE, 0, MIDDLE - 4).fill(FACE)
-  g.circle(MIDDLE, 0, 8).fill(INK)
+  // Arrows beside it, as a round button looks much like it from above.
+  const middle = 32
+  for (const [side, turn] of [
+    [-1, ARROWS.left],
+    [1, ARROWS.right],
+  ]) {
+    drawArrow(g, middle + side * 25, 0, turn, 10, INK)
+    drawArrow(g, middle + side * 25, 0, turn, 6, FACE)
+  }
+  g.circle(middle, 0, 17).fill(INK)
+  g.circle(middle, 0, 13).fill(LIP)
+  g.circle(middle, -2, 11).fill(FACE)
+  cap.long = middle * 2
   return cap
 }
 

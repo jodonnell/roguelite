@@ -133,7 +133,7 @@ export const createBindingsPage = (hands: Hands): Page => {
       if (!wanted[i] || (isPointed && isListening)) return
       const { x, y, width, height } = placeOfSlot(row, column)
       const cap = capOf(wanted[i], { kind: kindOfColumn(column), family })
-      cap.scale.set(Math.min(0.88, (width - 16) / cap.long))
+      cap.scale.set(Math.min(0.96, (width - 16) / cap.long))
       const left = x + (width - cap.long * cap.scale.x) / 2
       cap.position.set(left, y + height / 2)
       caps.addChild(cap)
@@ -154,7 +154,12 @@ export const createBindingsPage = (hands: Hands): Page => {
       for (const { row, column } of slots) {
         const isPointed = row === binding.row && column === binding.column
         const isWaiting = isPointed && isListening
-        glow?.turn(`${row} ${column}`, isWaiting ? 1 : isPointed ? 0.62 : 0.12)
+        // Where the old one went, or what is still in need of it, lights up too.
+        const other = note && "other" in note ? note.other : null
+        const isOther =
+          row === other && kindOfColumn(column) === kindOfColumn(binding.column)
+        const lit = isWaiting ? 1 : isPointed ? 0.62 : isOther ? 0.45 : 0.12
+        glow?.turn(`${row} ${column}`, lit)
       }
       const place = placeOfSlot(binding.row, binding.column)
       const { x, y, width, height } = place
