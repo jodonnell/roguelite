@@ -16,6 +16,7 @@ import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, limb } from "../glass/shapes"
 import { oval, slices } from "../things/shapes"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -288,7 +289,7 @@ type Fly = {
   life: number
 }
 
-export const fuse: FurnitureLook = {
+export const fuse: FurnitureLook = dimmed({
   glasses: [rocket, flame, flint, whole, burnt, spark, pot, ...stars, wheel],
   create(piece) {
     const { homeX, homeY } = piece
@@ -347,6 +348,7 @@ export const fuse: FurnitureLook = {
     }
     return {
       view,
+      trembling: [dragon],
       told({ what, x, y }) {
         if (what === "lights") snap = 1
         if (what !== "bursts") return
@@ -469,4 +471,4 @@ export const fuse: FurnitureLook = {
       },
     }
   },
-}
+})

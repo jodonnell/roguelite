@@ -7,6 +7,7 @@ import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, ellipse, limb } from "../glass/shapes"
 import { oval } from "../things/shapes"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -263,7 +264,7 @@ const wave: Glass = [
   lip(-W, W, -TALL),
 ]
 
-export const cauldron: FurnitureLook = {
+export const cauldron: FurnitureLook = dimmed({
   glasses: [pot, rim, soup, bubble, link, bail, flame, stream, wave],
   create(piece) {
     const chain = Array.from(
@@ -299,6 +300,7 @@ export const cauldron: FurnitureLook = {
     let level = 1
     return {
       view,
+      trembling: [hung],
       step() {
         const isEmpty = piece.state === "pours"
         if (isEmpty) level = Math.max(0, level - 0.032)
@@ -348,4 +350,4 @@ export const cauldron: FurnitureLook = {
       },
     }
   },
-}
+})

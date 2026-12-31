@@ -12,6 +12,7 @@ import { bricks, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, oval } from "../things/shapes"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -152,7 +153,7 @@ const rubble: Glass = [
   cut: strips(0, 40),
 }))
 
-export const saw: FurnitureLook = {
+export const saw: FurnitureLook = dimmed({
   glasses: [blade, ...handles, cupboard, bridge, kerf, rubble],
   create(piece) {
     const steel = new Container({ children: [createPart(blade).view] })
@@ -174,6 +175,7 @@ export const saw: FurnitureLook = {
     let ring = 0
     return {
       view,
+      trembling: [steel],
       step() {
         ring *= 0.88
       },
@@ -201,4 +203,4 @@ export const saw: FurnitureLook = {
       },
     }
   },
-}
+})

@@ -8,6 +8,7 @@ import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, limb } from "../glass/shapes"
 import { oval, slices } from "../things/shapes"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -195,7 +196,7 @@ const placesOf = (piece: Piece, time: number): Place[] => {
   return waits
 }
 
-export const thimbles: FurnitureLook = {
+export const thimbles: FurnitureLook = dimmed({
   glasses: [thimble, coin, glove, dark, lit],
   create(piece) {
     const cups = [0, 1, 2].map(() => createPart(thimble).view)
@@ -268,4 +269,4 @@ export const thimbles: FurnitureLook = {
       },
     }
   },
-}
+})

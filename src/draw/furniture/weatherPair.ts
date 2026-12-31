@@ -14,6 +14,7 @@ import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, limb } from "../glass/shapes"
 import { oval, slices } from "../things/shapes"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -281,7 +282,7 @@ const scatter = (i: number) => {
 const DROPS = 60
 const RAYS = 8
 
-export const weatherPair: FurnitureLook = {
+export const weatherPair: FurnitureLook = dimmed({
   glasses: [
     plank,
     rod,
@@ -354,6 +355,7 @@ export const weatherPair: FurnitureLook = {
     let speed = 0
     return {
       view,
+      trembling: [weight],
       told({ what }) {
         if (what === "turns") speed += 0.14
       },
@@ -412,4 +414,4 @@ export const weatherPair: FurnitureLook = {
       ],
     }
   },
-}
+})

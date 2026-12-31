@@ -6,6 +6,7 @@ import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, limb } from "../glass/shapes"
 import { oval, slices } from "../things/shapes"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -191,7 +192,7 @@ const puff: Glass = [
 
 type Bit = { x: number; y: number; vx: number; vy: number; age: number }
 
-export const cannon: FurnitureLook = {
+export const cannon: FurnitureLook = dimmed({
   glasses: [barrel, cart, wheel, fuse, spark, pudding, cherry, crumb, puff],
   create(piece, run) {
     const way = wayOf(piece, run)
@@ -232,6 +233,7 @@ export const cannon: FurnitureLook = {
     let roll = 0
     return {
       view,
+      trembling: [body],
       told({ what, x, y }) {
         if (what === "fires" || what === "carries") {
           kick = 1
@@ -313,4 +315,4 @@ export const cannon: FurnitureLook = {
       },
     }
   },
-}
+})

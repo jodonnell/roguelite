@@ -7,6 +7,7 @@ import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box } from "../glass/shapes"
 import { oval, slices } from "../things/shapes"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -143,7 +144,7 @@ const tag: Glass = [
   },
 ]
 
-export const zip: FurnitureLook = {
+export const zip: FurnitureLook = dimmed({
   glasses: [shut, open, slider, tag],
   create(piece) {
     const [{ row, from }] = zipCells(piece)
@@ -164,6 +165,7 @@ export const zip: FurnitureLook = {
     let speed = 0
     return {
       view,
+      trembling: [runner],
       told({ what }) {
         if (what === "stops")
           speed += Math.sign(piece.x - piece.homeX || -1) * 0.1
@@ -191,4 +193,4 @@ export const zip: FurnitureLook = {
       },
     }
   },
-}
+})
