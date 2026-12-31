@@ -3,6 +3,8 @@
  *
  *   npm run balance                 all of it, which takes long: rather ask for a part
  *   npm run balance legacies        heir after heir, until the boss is beaten
+ *   npm run balance evenings        only the first six heirs of many families, and which
+ *                                   of them get to the first lord
  *   npm run balance parts           how each part of the castle goes, on a way from the
  *                                   top, and for whoever sets out right there
  *   npm run balance climb           how hard each fight on the way to the boss is, and
@@ -45,6 +47,7 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
 const sections = [
   "legacies",
+  "evenings",
   "parts",
   "climb",
   "heroes",
@@ -349,6 +352,62 @@ const summary = (list) => ({
   )} s`,
   "felled by": killersOf(list),
 })
+
+if (isWanted("evenings")) {
+  const levels = [
+    ["beginner", 32],
+    ["decent", 16],
+  ]
+  const EVENINGS = [1, 2, 3, 4, 5, 6]
+  const named = levels.filter(([level]) => process.argv.includes(level))
+  for (const [level, count] of named.length > 0 ? named : levels) {
+    const jobs = Array.from({ length: count * times }, (_, i) => ({
+      kind: "legacy",
+      seed: 100 + i * 104729,
+      level,
+      most: EVENINGS.length,
+    }))
+    const legacies = await playAll(jobs)
+    const byHeir = EVENINGS.map((heir) =>
+      legacies.map((heirs) => heirs[heir - 1]).filter(Boolean),
+    )
+    print(
+      `${level}: the first evenings of ${legacies.length} families`,
+      byHeir.map((list, i) => ({
+        heir: i + 1,
+        families: list.length,
+        "at the first lord": percent(
+          part(list, ({ legs }) => legs[0].isAtBoss),
+        ),
+        "past it": percent(part(list, ({ legs }) => legs[0].hasBeaten)),
+        "fell in the first room": percent(
+          part(list, (run) => run.roomsSeen < 2 && run.ending === "fallen"),
+        ),
+        "fell within a minute": percent(
+          part(list, (run) => run.steps < 3600 && run.ending === "fallen"),
+        ),
+        "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+        upgrades: round(mean(list.map((run) => run.upgrades)), 1),
+        gold: round(mean(list.map((run) => run.gold))),
+        "felled by": killersOf(list),
+      })),
+    )
+    const early = legacies.flat()
+    print(
+      `${level}: the same, by hero`,
+      countBy(early, ({ hero }) => hero).map(([hero, list]) => ({
+        hero,
+        heirs: list.length,
+        "at the first lord": percent(
+          part(list, ({ legs }) => legs[0].isAtBoss),
+        ),
+        "fell within a minute": percent(
+          part(list, (run) => run.steps < 3600 && run.ending === "fallen"),
+        ),
+      })),
+    )
+  }
+}
 
 if (isWanted("legacies")) {
   const levels = [

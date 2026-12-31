@@ -45,7 +45,7 @@ export const createLessonsView = (device: () => Device) => {
   const showsIn = (run: Run): Shown[] =>
     trialsIn(run).map((trial, i) => {
       const name = `trial ${i}`
-      const hung = { ...trial, wide: BROAD } as const
+      const hung = { ...trial, wide: BROAD, scale: trial.size } as const
       const window = createWindow(hung, trial.create(), done.has(name))
       return { name, isDone: trial.isDone, window }
     })

@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { feathersOf } from "@/src/session/feathers"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
+import { gateDoors } from "@/src/session/places"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
 import { hurtHero } from "@/src/sim/hurt"
 import { createPiece } from "@/src/sim/furniture/piece"
 import { gainPane } from "@/src/sim/secrets/gain"
@@ -355,6 +357,23 @@ describe("the way through the game", () => {
     expect(game.screen.name).toBe("upgrades")
   })
 
+  it("has the doors at the gate one above the other, the deepest at the top", () => {
+    const game = newGame()
+    win(game)
+    game.legacy.deepest = parts.length - 1
+    press(game, "confirm")
+    choose(game, "gate")
+    press(game, "confirm")
+    for (const door of gateDoors.slice(1)) {
+      press(game, "up")
+      expect(game.screen).toMatchObject({ name: "gate", chosen: door })
+    }
+    for (const door of gateDoors.slice(0, -1).toReversed()) {
+      press(game, "down")
+      expect(game.screen).toMatchObject({ name: "gate", chosen: door })
+    }
+  })
+
   it("tells the end of the story, and then who goes next", () => {
     const game = newGame()
     toRun(game)
@@ -482,7 +501,13 @@ describe("the way through the game", () => {
     const game = newGame()
     // Others open for the second heir, whoever that is.
     game.legacy.family.length = 1
-    const { hero } = toRun(game).heir
+    // The first on offer is of the same kind as the one before.
+    press(game, "confirm")
+    game.step({ ...NO_BUTTONS, right: true })
+    choose(game, 1)
+    press(game, "confirm")
+    press(game, "confirm")
+    const { hero } = runOf(game).heir
     const others = names.filter((name) => !isOpen(game.legacy, name))
     die(game)
     const { opened } = summaryOf(game)

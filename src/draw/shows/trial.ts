@@ -9,27 +9,40 @@ import { isDone, PARTS } from "./scene"
 import { createShow, SEEN_WIDE } from "./view"
 
 /*
- * Whoever is sent for the first time finds what it can do in three windows of the Fitting
- * Room, with the keys for it. Two easy foes are there to try it on.
+ * Whoever is sent for the first time finds what it can do in three windows of the room
+ * that it begins in, with the keys for it. In the first part that is the Fitting Room,
+ * where two easy foes are to try it on, and further in it is the entrance.
  */
 
-const ROOM: RoomName = "fittingRoom"
+type Hook = Readonly<{ x: number; y: number; size?: number }>
+/** An entrance has ledges, and room for smaller ones between them. */
+const SMALL = 0.72
+const small = (x: number, y: number): Hook => ({ x, y, size: SMALL })
 /** Where they hang, in cells: the first is right before whoever comes in. */
-const HOOKS = [7, 15.6, 24.2].map((x) => ({ x, y: 13.4 }))
+const HOOKS: Partial<Record<RoomName, readonly Hook[]>> = {
+  fittingRoom: [7, 15.6, 24.2].map((x) => ({ x, y: 13.4 })),
+  landing: [small(16, 9), small(26.4, 11.9), small(5.6, 11.9)],
+  dumbwaiter: [small(14, 12.6), small(4, 9), small(21.6, 9)],
+  ridge: [small(27.4, 12.6), small(16, 9), small(4.4, 12.6)],
+  margin: [small(17.4, 13), small(23.4, 13), small(28, 6.6)],
+}
 
 const SCALE = BROAD / (SEEN_WIDE * CELL)
 
-export type Trial = Pick<Lesson, "x" | "y" | "keys" | "isDone"> &
+export type Trial = Hook &
+  Pick<Lesson, "keys" | "isDone"> &
   Readonly<{ create: () => Scenery }>
 
 /** The windows of the room that this run is in. */
 export const trialsIn = (run: Run): readonly Trial[] => {
-  if (run.castle.rooms[run.at].template !== ROOM) return []
+  if (!run.isNew || run.at !== run.castle.start) return []
+  const hooks = HOOKS[run.castle.rooms[run.at].template]
+  if (!hooks) return []
   const { hero } = run.heir
   return PARTS.map((part, i) => {
     const scene = shows[hero][part]
     return {
-      ...HOOKS[i],
+      ...hooks[i],
       keys: scene.keys,
       isDone: (now) => isDone(scene, now),
       create() {
