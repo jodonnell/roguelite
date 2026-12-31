@@ -90,7 +90,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   cloudBoots: {
     floor: "....@......",
-    beats: [[STANDS], [6, "jump", "right"], [8], [8, "jump", "right"], [60]],
+    beats: [[STANDS], [3, "jump", "right"], [12, "right"], [3, "jump"], [70]],
   },
   heavyHeels: { floor: "..c..@..c..", beats: [...PLUNGE, [90]] },
   carelessMatch: {
@@ -134,8 +134,9 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     happens: { 1: spare, 30: hurt },
   },
   secondHelpings: {
-    floor: ".@..c..c.c.",
-    beats: [[STANDS], [1, "spell"], [50], [1, "attack"], [130]],
+    floor: ".@....c..c.",
+    beats: [[STANDS], [1, "attack"], [54], [1, "attack"], [70]],
+    health: 60,
   },
   sourdoughSpine: {
     floor: "...@.c.....",
@@ -164,7 +165,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   thunderHooves: {
     floor: ".@.......c.",
-    beats: [[STANDS], [40, "spell", "right"], [40, "right"], [20]],
+    beats: [[STANDS], [40, "spell", "right"], [16, "right"], [22]],
   },
   secondWave: {
     floor: ".c..@....c.",
@@ -198,7 +199,7 @@ export const arrivals: Readonly<Record<HeroName, Demo>> = {
   },
   warhorse: {
     floor: ".@....c....",
-    beats: [[STANDS], [40, "spell", "right"], [30, "right"], [10]],
+    beats: [[STANDS], [40, "spell", "right"], [8, "right"], [14]],
   },
   angler: {
     floor: "..@..c.....",

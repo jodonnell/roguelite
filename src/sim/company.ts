@@ -23,7 +23,7 @@ const FOR_EACH_GONE = 2
 /** So many come along in the first room after those, and in the last one. */
 const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
-const RICHES = 0.45
+const RICHES = 0.55
 /** How much more gold there is with each room. */
 const RICHER = 0.04
 
