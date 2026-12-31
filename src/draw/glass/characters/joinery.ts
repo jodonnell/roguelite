@@ -1,5 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import { strips } from "../cuts"
+import { scatter } from "../noise"
 import { box, limb, type Points } from "../shapes"
 import type { Cutter } from "../sheet"
 
@@ -63,4 +64,32 @@ export const shelf = (
     })
   }
   board(cut, [from, y, to - from, 0.36], { light: 0.5, ...wood })
+}
+
+/** Books that stand on something, and lean on each other here and there. */
+export const books = (
+  cut: Cutter,
+  [from, to, y]: readonly [number, number, number],
+  high: number,
+  colors: readonly string[],
+  light = 0.36,
+) => {
+  const seed = Math.round(from * 7 + y * 13)
+  let x = at(from)
+  for (let i = 0; ; i += 1) {
+    const wide = 24 + scatter(i, seed) * 26
+    const lean = scatter(i, seed + 1) > 0.86 ? 18 : 0
+    if (x + wide + lean > at(to)) return
+    const top = at(y) - at(high) * (0.68 + 0.32 * scatter(i, seed + 2))
+    const color = colors[Math.floor(scatter(i, seed + 3) * colors.length)]
+    cut([x + lean, top, x + lean + wide, top, x + wide, at(y), x, at(y)], {
+      colors: [color],
+      light,
+      unlit: 0.66,
+      cut: (_, row) => (row < top + 26 ? 1 : row > at(y) - 30 ? 1 : 0),
+      lead: 3.8,
+      inner: 2.2,
+    })
+    x += wide + lean + 3
+  }
 }
