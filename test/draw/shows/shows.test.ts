@@ -17,3 +17,8 @@ describe.each(names)("the scenes of the %s", (name) => {
     expect(wasDone).toBe(true)
   })
 })
+
+it("leads nowhere, as whoever draws a room looks into those next to it", () => {
+  const { castle } = createPlay("miller", shows.miller.attack).run()
+  expect(castle.rooms.flatMap(({ exits }) => exits)).toEqual([])
+})

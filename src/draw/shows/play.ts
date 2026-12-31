@@ -50,7 +50,9 @@ export const createPlay = (name: HeroName, { row, beats, isFight }: Scene) => {
     const start = plan.marks.find(({ mark }) => mark === "@")
     if (!start) throw new Error(`Nobody stands in the scene of ${name}`)
     run.rooms = [room]
-    run.castle = { ...run.castle, rooms: [run.castle.rooms[run.at]] }
+    // It leads nowhere, as there is no other room.
+    const here = { ...run.castle.rooms[run.at], exits: [] }
+    run.castle = { ...run.castle, rooms: [here] }
     run.at = 0
     run.hero = createHero(
       start.x,
