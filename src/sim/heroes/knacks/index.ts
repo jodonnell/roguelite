@@ -1,5 +1,4 @@
 import type { HeroName } from "@/src/sim/heroes"
-import { angler, type AnglerKnack } from "./angler"
 import { bellguard, type BellguardKnack } from "./bellguard"
 import { foxglove, type FoxgloveKnack } from "./foxglove"
 import { grandmother, type GrandmotherKnack } from "./grandmother"
@@ -10,7 +9,6 @@ import type { Knack } from "./knack"
 
 /** What a hero's knack keeps. `of` tells whose it is, and so what there is. */
 export type KnackState =
-  | AnglerKnack
   | BellguardKnack
   | FoxgloveKnack
   | GrandmotherKnack
@@ -30,7 +28,6 @@ let knacks: Knacks | null = null
  */
 export const allKnacks = (): Knacks =>
   (knacks ??= {
-    angler,
     bellguard,
     foxglove,
     grandmother,
