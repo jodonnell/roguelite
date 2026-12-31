@@ -1,0 +1,88 @@
+import { type Body, createBody } from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
+import type { Run } from "@/src/sim/state"
+import type { Lift } from "./lift"
+
+export type Bee = Body & {
+  /** With its keeper, on its way out, on a foe, or carrying somebody. */
+  task: "home" | "out" | "sting" | "carry"
+  /** The number of the foe it was sent to. */
+  foe: number
+  /** For how many steps it has been at its task. */
+  taskSteps: number
+  /** How many more times it stings. */
+  stings: number
+}
+
+/** A foe on its way through the air, until it hits something. */
+export type Flung = {
+  foe: number
+  steps: number
+  vx: number
+  vy: number
+  damage: number
+  /** Whom it has hit on its way already, by number. */
+  struck: number[]
+}
+
+export type BeekeeperKnack = {
+  of: "beekeeper"
+  /** None until the first step, as they need their keeper to fly around. */
+  bees: Bee[]
+  /** Whom they carry, if they do. */
+  lift: Lift | null
+  flung: Flung | null
+  /** They have carried her since she last stood, or last hit something. */
+  hasFlown: boolean
+}
+
+export type Place = Readonly<{ x: number; y: number }>
+
+const BEE_SIZE = 26
+/** How sharply a bee turns to where it wants to be. */
+const TURN = 0.22
+const THERE_WITHIN = 34
+
+export const createBees = ({ hero, stats }: Run): Bee[] =>
+  Array.from({ length: stats.bees }, () => ({
+    ...createBody(hero.x, hero.y, BEE_SIZE, BEE_SIZE),
+    task: "home",
+    foe: -1,
+    taskSteps: 0,
+    stings: 0,
+  }))
+
+export const tell = (run: Run, what: string, { x, y }: Place, force = 0) => {
+  run.events.push({ type: "knack", hero: "beekeeper", what, force, x, y })
+}
+
+export const setTask = (bee: Bee, task: Bee["task"]) => {
+  bee.task = task
+  bee.taskSteps = 0
+}
+
+export const middleOf = ({ x, y, height }: Body): Place => ({
+  x,
+  y: y - height / 2,
+})
+
+export const foeWith = (run: Run, id: number): Foe | undefined =>
+  run.rooms[run.at].foes.find((foe) => foe.id === id)
+
+/** Flies on. Tells whether it is there. */
+export const flyTo = (
+  bee: Bee,
+  to: Place,
+  speed: number,
+  turn = TURN,
+): boolean => {
+  const x = to.x - bee.x
+  const y = to.y - bee.y
+  const far = Math.hypot(x, y)
+  const part = Math.min(speed, far * 0.4) / (far || 1)
+  bee.vx += (x * part - bee.vx) * turn
+  bee.vy += (y * part - bee.vy) * turn
+  bee.x += bee.vx
+  bee.y += bee.vy
+  return far < THERE_WITHIN
+}

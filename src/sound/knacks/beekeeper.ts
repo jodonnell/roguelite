@@ -1,7 +1,15 @@
-import { tone, vary } from "../synth"
+import { later, noise, type Synth, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
-/** Plain sounds, until the bees get voices of their own. */
+/** Many wings at once, that get to this pitch. */
+const swarm = (synth: Synth, from: number, to: number, length: number) => {
+  for (const apart of [1, 1.12, 1.27]) {
+    const hum = { attack: 0.04, length, loud: 0.08, cutoff: 1400 }
+    const pitch = vary(from * apart)
+    tone(synth, { type: "sawtooth", from: pitch, to: to * apart, ...hum })
+  }
+}
+
 export const beekeeper: KnackSounds = {
   whistle(synth) {
     const breath = { attack: 0.015, loud: 0.15 }
@@ -12,5 +20,28 @@ export const beekeeper: KnackSounds = {
     const from = vary(420, 0.12)
     const buzz = { length: 0.06, loud: 0.07, cutoff: 1500 }
     tone(synth, { type: "sawtooth", from, to: from * 1.5, ...buzz })
+  },
+  // They strain, and it comes off the floor.
+  lift(synth) {
+    swarm(synth, 130, 260, 0.45)
+    tone(synth, { from: 300, to: 620, after: 0.08, length: 0.2, loud: 0.12 })
+  },
+  carry(synth) {
+    swarm(synth, 190, 330, 0.5)
+    tone(synth, { from: 520, to: 1040, after: 0.05, length: 0.2, loud: 0.12 })
+  },
+  fling(synth) {
+    noise(synth, { from: 900, to: 2600, length: 0.16, loud: 0.24 })
+    swarm(synth, 330, 170, 0.18)
+  },
+  tired(synth) {
+    swarm(synth, 260, 90, 0.4)
+  },
+  crash(synth) {
+    tone(synth, { from: 120, to: 45, length: 0.24, loud: 0.5 })
+    noise(synth, { from: 800, to: 300, length: 0.14, loud: 0.3 })
+    // It was honey, after all.
+    const smack = { length: 0.1, loud: 0.14 }
+    tone(later(synth, 0.06), { from: 300, to: 520, ...smack })
   },
 }

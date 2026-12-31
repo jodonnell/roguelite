@@ -1,11 +1,14 @@
-import { Container } from "pixi.js"
-import type { Bee } from "@/src/sim/heroes/knacks/beekeeper"
+import { Container, Graphics } from "pixi.js"
+import type { Bee } from "@/src/sim/heroes/knacks/bees/bee"
+import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
 import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
 import { oval } from "../faces"
+import { INK } from "../../look"
+import { GRIP_STEPS } from "@/src/sim/heroes/knacks/bees/lift"
 import type { KnackLook } from "./look"
 
 const NIGHT = "#2a1a30"
@@ -65,10 +68,8 @@ const createBeeView = () => {
       const to = isFast ? Math.atan2(vy, Math.abs(vx)) : 0.12
       turn += (to - turn) * 0.4
       view.position.set(x, y - bee.height / 2 + Math.sin(time * 0.5) * 2)
-      // Drawn out long as it darts.
-      const long = task === "called" ? 1.45 : 1
-      halo.alpha = task === "called" ? 0.95 : 0
-      view.scale.set(ahead * SCALE * long, SCALE / long)
+      halo.alpha = task === "carry" ? 0.8 : 0
+      view.scale.set(ahead * SCALE, SCALE)
       view.rotation = ahead * turn
       wings.forEach((one, i) => {
         one.position.set(-2 + i * 5, -10)
@@ -114,6 +115,32 @@ const createGauge = () => {
   }
 }
 
+/** Threads of honey, from the bees to whom they carry. */
+const drawThreads = (threads: Graphics, run: Run, part: number) => {
+  threads.clear()
+  const { knack } = run.hero
+  const lift = knack?.of === "beekeeper" ? knack.lift : null
+  if (!lift) return
+  const foe = run.rooms[run.at].foes.find(({ id }) => id === lift.foe)
+  const to = foe ?? run.hero
+  const { x, y } = placeOf(to, part)
+  // To her collar, and all around a foe.
+  const top = foe ? y - to.height * 0.8 : y - to.height * 0.62
+  const tight = Math.min(1, lift.steps / GRIP_STEPS)
+  for (const bee of beesOf(run)) {
+    if (bee.task !== "carry") continue
+    const from = placeOf(bee, part)
+    const aside = foe ? (from.x - x) * 0.55 : 0
+    threads
+      .moveTo(from.x, from.y - bee.height / 2)
+      .lineTo(x + aside, top)
+      .stroke({ color: INK, width: 7 * tight })
+      .moveTo(from.x, from.y - bee.height / 2)
+      .lineTo(x + aside, top)
+      .stroke({ color: "#ffcf4a", width: 3.5 * tight })
+  }
+}
+
 /** When the run is over they come and circle over their keeper. */
 const LAST_CIRCLE = { x: 64, y: 16, above: 128, steps: 24 }
 
@@ -121,14 +148,55 @@ export const beekeeper: KnackLook = {
   pictures: [body, wing],
   create(sparks) {
     const flying = new Container()
+    const threads = new Graphics()
     const gauge = createGauge()
     const views: ReturnType<typeof createBeeView>[] = []
     /** Where they are once the rules have nothing more to say of them. */
     let after: Bee[] | null = null
     let isStill = false
 
+    const show = ({ what, x, y }: GameEvent & { type: "knack" }) => {
+      const at = { x, y }
+      const honey = { colors: HONEY, speed: 6 }
+      switch (what) {
+        case "sting":
+          sparks.burst(at, { count: 4, size: 16, life: 18, ...honey })
+          return
+        case "whistle":
+          sparks.ring(at, 90, HONEY)
+          return
+        case "lift":
+        case "carry":
+          sparks.ring(at, 110, HONEY)
+          return
+        case "fling":
+          sparks.crack(at, { reach: 90, colors: HONEY })
+          sparks.burst(at, { count: 10, size: 20, vy: -2, ...honey })
+          return
+        case "tired":
+          sparks.burst(at, { count: 6, size: 14, vy: 3, ...honey })
+          return
+        case "crash":
+          sparks.dust(at, { count: 14, size: 22, speed: 7 })
+          sparks.ring({ x, y: y - 30 }, 130, HONEY)
+          sparks.crack({ x, y: y - 20 }, { reach: 120, colors: HONEY })
+      }
+    }
+
+    /** What is flung leaves honey behind it. */
+    const trail = (run: Run) => {
+      const { knack } = run.hero
+      const flung = knack?.of === "beekeeper" ? knack.flung : null
+      const foe = run.rooms[run.at].foes.find(({ id }) => id === flung?.foe)
+      if (!foe) return
+      const middle = { x: foe.x, y: foe.y - foe.height / 2 }
+      const spread = foe.width * 0.3
+      const drops = { colors: HONEY, speed: 1.5, size: 24, gravity: 0.08 }
+      sparks.burst(middle, { count: 3, life: 18, spread, ...drops })
+    }
+
     return {
-      behind: new Container(),
+      behind: new Container({ children: [threads] }),
       before: flying,
       gauge: gauge.view,
       step(run) {
@@ -139,37 +207,11 @@ export const beekeeper: KnackLook = {
           flying.addChild(one.view)
         }
         for (const event of run.events) {
-          if (event.type !== "knack") continue
-          if (event.what === "sting") {
-            sparks.burst(event, {
-              count: 4,
-              colors: HONEY,
-              speed: 6,
-              size: 16,
-              life: 18,
-            })
-          }
-          if (event.what === "whistle") {
-            sparks.ring(event, 70, HONEY)
-            sparks.ring(event, 120, HONEY)
-          }
+          if (event.type === "knack") show(event)
         }
         isStill = run.freeze > 0
         if (isStill) return
-        for (const bee of bees) {
-          if (bee.task !== "called") continue
-          sparks.burst(
-            { x: bee.x, y: bee.y - bee.height / 2 },
-            {
-              count: 2,
-              colors: HONEY,
-              speed: 1.5,
-              size: 26,
-              gravity: 0.08,
-              life: 18,
-            },
-          )
-        }
+        trail(run)
         if (!run.ending) return
         after = (after ?? bees).map((bee, i) => {
           const turn = run.step / LAST_CIRCLE.steps + (i / bees.length) * 6.283
@@ -187,6 +229,7 @@ export const beekeeper: KnackLook = {
         const time = run.step + (isStill ? 0 : alpha)
         const bees = after ?? beesOf(run)
         bees.forEach((bee, i) => views[i]?.draw(bee, time + i * 7, part))
+        drawThreads(threads, run, part)
         gauge.draw(bees)
       },
     }

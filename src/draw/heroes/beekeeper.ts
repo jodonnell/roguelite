@@ -1,9 +1,14 @@
+import type { Hero } from "@/src/sim/hero"
+import type { Run } from "@/src/sim/state"
 import type { Shape } from "../glass/paintPart"
+import { easeOut, overshoot } from "../pose"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
 import {
+  aim,
   type Change,
+  type Clock,
   fallenWith,
   hold,
   holdBoth,
@@ -50,7 +55,81 @@ const running = (stride: number): Change => {
 
 const smack = (part: number) => 1 - (1 - part) ** 4.6
 
+const legsOf = (change: Change): Change => {
+  const { nearLegX, nearLegY, nearLegTurn } = change
+  const { farLegX, farLegY, farLegTurn } = change
+  return { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn }
+}
+
+const kicking = (time: number): Change => ({
+  nearLegX: 16,
+  nearLegY: -8 + Math.sin(time * 0.34) * 5,
+  nearLegTurn: -0.2 + Math.sin(time * 0.34) * 0.45,
+  farLegX: -14,
+  farLegY: -8 - Math.sin(time * 0.34) * 5,
+  farLegTurn: 0.2 + Math.sin(time * 0.34) * 0.45,
+})
+
+const legsNow = (hero: Hero, { time, stride }: Clock): Change => {
+  if (!hero.isGrounded) return kicking(time)
+  return Math.abs(hero.vx) > 1
+    ? legsOf(running(stride))
+    : { nearLegX: 24, nearLegTurn: -0.15, farLegX: -24, farLegTurn: 0.15 }
+}
+
+/** The dipper is up at whatever hangs there, and leads it about. */
+const conducting = ({ held }: Hero, time: number): Change => {
+  const sway = Math.sin(time * 0.2)
+  const turn = held.up ? -1.75 : held.down ? -0.35 : -1.25
+  return {
+    tall: held.up ? 1.08 : held.down ? 0.94 : 1.03,
+    lean: -0.08,
+    helmTurn: held.down ? 0.02 : -0.22,
+    ...hold(58, held.down ? -78 : -120, turn + sway * 0.12),
+    farHandX: -52,
+    farHandY: -112 + sway * 8,
+  }
+}
+
+/** They have her by the collar, and she only hangs there. */
+const dangling = ({ vx, facing }: Hero, time: number): Change => ({
+  lean: Math.max(-0.35, Math.min(0.35, vx * facing * 0.03)),
+  tall: 1.07,
+  helmTurn: -0.1,
+  ...hold(70, -84, -0.7 + Math.sin(time * 0.3) * 0.12),
+  farHandX: -46,
+  farHandY: -140,
+  ...kicking(time),
+})
+
+const flinging: Change = {
+  lean: 0.2,
+  tall: 0.93,
+  bodyX: 12,
+  bodyTurn: 0.12,
+  helmTurn: 0.08,
+  ...hold(88, -52, 0.25),
+  farHandX: -56,
+  farHandY: -100,
+}
+
+const byKnack = (run: Run, clock: Clock) => {
+  const { hero } = run
+  if (hero.knack?.of !== "beekeeper") return null
+  const { lift, flung } = hero.knack
+  if (hero.move === "knack") {
+    return aim("dangling", 5, overshoot, dangling(hero, clock.time))
+  }
+  if (hero.move !== "free") return null
+  const legs = legsNow(hero, clock)
+  if (flung) return aim("flinging", 3, easeOut, flinging, legs)
+  return lift
+    ? aim("conducting", 5, overshoot, conducting(hero, clock.time), legs)
+    : null
+}
+
 const moves: Partial<Moves> = {
+  knack: byKnack,
   idle: (time) => {
     const breath = Math.sin(time * 0.055)
     return {

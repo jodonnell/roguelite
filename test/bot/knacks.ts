@@ -1,4 +1,5 @@
 import type { KnackState } from "@/src/sim/heroes/knacks"
+import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import type { Run } from "@/src/sim/state"
 
 /** Whether a decent player would use this knack just now. */
@@ -8,9 +9,14 @@ const wants: {
     run: Run,
   ) => boolean
 } = {
-  // Once most of them are where they hurt, and before they come by themselves.
-  beekeeper: ({ bees }) =>
-    bees.filter(({ task }) => task === "sting").length >= 3,
+  // A foe that is stung is lifted, and flung with the next press. Nobody flies
+  // for fun.
+  beekeeper: ({ bees }, { rooms, at }) =>
+    rooms[at].foes.some(
+      (foe) =>
+        !isHeavy(foe) &&
+        bees.some(({ task, foe: id }) => task === "sting" && id === foe.id),
+    ),
 
   // The door is put down in front of a foe, and is come out of when it is wound
   // up, or sooner from under a blow.

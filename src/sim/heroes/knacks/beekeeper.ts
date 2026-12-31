@@ -1,57 +1,33 @@
-import {
-  type Body,
-  boxOf,
-  createBody,
-  holdStill,
-  overlaps,
-} from "@/src/sim/body"
+import { holdStill } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { hurtFoe, stingFoe } from "@/src/sim/hurt"
-import { cutShots } from "@/src/sim/stepShots"
+import { stingFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import {
+  type Bee,
+  type BeekeeperKnack,
+  createBees,
+  flyTo,
+  foeWith,
+  middleOf,
+  setTask,
+  tell,
+} from "./bees/bee"
+import { afterLift, flyKeeper, stepLift, tryLift } from "./bees/lift"
 import type { Knack } from "./knack"
 
 /*
  * Bees that fight along. A blow that lands sends one of them out to what it hit,
- * and a whistle calls all of them back, through whatever is on their way.
+ * and with the key, they carry whoever is the lighter one: that foe, or her.
  */
 
-export type Bee = Body & {
-  /** It is with its keeper, on its way out, on a foe, or called back. */
-  task: "home" | "out" | "sting" | "called"
-  /** The number of the foe it was sent to. */
-  foe: number
-  /** For how many steps it has been at its task. */
-  taskSteps: number
-  /** How many more times it stings. */
-  stings: number
-  /** What it has hit on its way back already, by number. */
-  struck: number[]
-}
-
-export type BeekeeperKnack = {
-  of: "beekeeper"
-  /** None until the first step, as they need their keeper to fly around. */
-  bees: Bee[]
-}
-
-const BEE_SIZE = 26
-const STINGS = 5
+const STINGS = 7
 const FIRST_STING = 12
 const STING_EVERY = 30
-/** What one that is called does to all on its way, in stings. */
-const CALLED_STINGS = 5
-const CALL_REST = 18
-/** They pull what they hit along a little, but not into their keeper. */
-const CALLED_PULL = 0.35
 
 const OUT_SPEED = 21
-const CALLED_SPEED = 30
+const CARRY_SPEED = 34
 const HOME_SPEED = 26
-/** How sharply a bee turns to where it wants to be. */
-const TURN = 0.22
 const SCATTER_SPEED = 26
-const THERE_WITHIN = 34
 /** From where its foe fell, it goes on to another that is as near as this. */
 const NEXT_WITHIN = 460
 
@@ -61,28 +37,6 @@ const CIRCLE_ACROSS = 46
 const CIRCLE_DOWN = 26
 const CIRCLE_STEPS = 15
 
-const createBees = ({ hero, stats }: Run): Bee[] =>
-  Array.from({ length: stats.bees }, () => ({
-    ...createBody(hero.x, hero.y, BEE_SIZE, BEE_SIZE),
-    task: "home",
-    foe: -1,
-    taskSteps: 0,
-    stings: 0,
-    struck: [],
-  }))
-
-const tell = (run: Run, what: string, at: { x: number; y: number }) => {
-  const { x, y } = at
-  run.events.push({ type: "knack", hero: "beekeeper", what, force: 0, x, y })
-}
-
-const setTask = (bee: Bee, task: Bee["task"]) => {
-  bee.task = task
-  bee.taskSteps = 0
-}
-
-const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
-
 const placeAtHome = ({ hero, step, stats }: Run, i: number) => {
   const turn = step / CIRCLE_STEPS + (i / stats.bees) * Math.PI * 2
   return {
@@ -91,7 +45,16 @@ const placeAtHome = ({ hero, step, stats }: Run, i: number) => {
   }
 }
 
-/** Has them all with their keeper at once, as in a new room. */
+/** Side by side over whom they carry. */
+const placeOver = (run: Run, i: number, foe: Foe | undefined) => {
+  const { x, y, width, height } = foe ?? run.hero
+  const { bees } = run.stats
+  const aside = bees > 1 ? (i / (bees - 1) - 0.5) * (width + 44) : 0
+  const bob = Math.sin(run.step * 0.5 + i * 2) * 4
+  return { x: x + aside, y: y - height - 14 - (i % 2) * 14 + bob }
+}
+
+/** Has them all with their keeper at once. */
 const gather = ({ bees }: BeekeeperKnack, run: Run) => {
   bees.forEach((bee, i) => {
     setTask(bee, "home")
@@ -109,38 +72,6 @@ const send = ({ bees }: BeekeeperKnack, foe: Foe) => {
   setTask(bee, "out")
 }
 
-const call = ({ bees }: BeekeeperKnack, run: Run) => {
-  const { hero } = run
-  if (hero.spellWait === 0 || hero.spellRest > 0 || hero.move === "hurt") return
-  const away = bees.filter(({ task }) => task === "out" || task === "sting")
-  if (away.length === 0) return
-  hero.spellWait = 0
-  hero.spellRest = CALL_REST
-  for (const bee of away) {
-    bee.struck = []
-    setTask(bee, "called")
-  }
-  tell(run, "whistle", { x: hero.x, y: hero.y - hero.height })
-}
-
-/** Flies on. Tells whether it is there. */
-const flyTo = (
-  bee: Bee,
-  to: Readonly<{ x: number; y: number }>,
-  speed: number,
-  turn = TURN,
-): boolean => {
-  const x = to.x - bee.x
-  const y = to.y - bee.y
-  const far = Math.hypot(x, y)
-  const part = Math.min(speed, far * 0.4) / (far || 1)
-  bee.vx += (x * part - bee.vx) * turn
-  bee.vy += (y * part - bee.vy) * turn
-  bee.x += bee.vx
-  bee.y += bee.vy
-  return far < THERE_WITHIN
-}
-
 const nextFoe = ({ rooms, at }: Run, bee: Bee): Foe | undefined => {
   const awayOf = (foe: Foe) => {
     const { x, y } = middleOf(foe)
@@ -153,7 +84,7 @@ const nextFoe = ({ rooms, at }: Run, bee: Bee): Foe | undefined => {
 
 /** Its foe, or the next one if that has fallen. */
 const foeOf = (run: Run, bee: Bee): Foe | undefined => {
-  const foe = run.rooms[run.at].foes.find(({ id }) => id === bee.foe)
+  const foe = foeWith(run, bee.foe)
   if (foe) return foe
   const next = nextFoe(run, bee)
   if (!next) return undefined
@@ -188,67 +119,67 @@ const attack = (run: Run, bee: Bee, i: number) => {
   if (bee.stings === 0) setTask(bee, "home")
 }
 
-/** They put out what flies. Those that hit the same foe at once are one blow. */
-const hitOnTheWay = ({ bees }: BeekeeperKnack, run: Run) => {
-  const { stats, rooms, at, hero } = run
-  const called = bees.filter(({ task }) => task === "called")
-  for (const bee of called) cutShots(run, boxOf(bee))
-  for (const foe of rooms[at].foes) {
-    const met = called.filter(
-      (bee) => !bee.struck.includes(foe.id) && overlaps(boxOf(bee), boxOf(foe)),
-    )
-    if (met.length === 0) continue
-    for (const bee of met) bee.struck.push(foe.id)
-    const damage = met.length * stats.beeDamage * CALLED_STINGS
-    hurtFoe(run, foe, damage, hero.x < foe.x ? -1 : 1, {
-      kind: "knack",
-    })
-  }
-}
-
 export const beekeeper: Knack<BeekeeperKnack> = {
-  create: () => ({ of: "beekeeper", bees: [] }),
+  create: () => ({
+    of: "beekeeper",
+    bees: [],
+    lift: null,
+    flung: null,
+    hasFlown: false,
+  }),
 
   step(state, run) {
     if (state.bees.length === 0) {
       state.bees = createBees(run)
       gather(state, run)
     }
-    call(state, run)
+    if (run.hero.isGrounded) state.hasFlown = false
+    tryLift(state, run)
+    stepLift(state, run)
   },
 
-  strike(_, __, blow) {
-    if (blow.kind === "knack") blow.push = CALLED_PULL
+  move: flyKeeper,
+
+  // No shield is of use against the floor.
+  strike({ flung, lift }, _, blow) {
+    if (blow.kind !== "knack") return
+    const isOwn = flung?.struck[0] === blow.foe.id || lift?.foe === blow.foe.id
+    if (isOwn || !flung) blow.isMighty = true
   },
 
   hit(state, _, { kind, foe }) {
-    if (kind !== "knack") send(state, foe)
+    if (kind === "knack") return
+    state.hasFlown = false
+    send(state, foe)
   },
 
   after(state, run) {
+    afterLift(state, run)
     const { bees } = state
-    hitOnTheWay(state, run)
     bees.forEach((bee, i) => {
       holdStill(bee)
       bee.taskSteps += 1
-      if (bee.task === "home") {
-        flyTo(bee, placeAtHome(run, i), HOME_SPEED)
-      } else if (bee.task === "called") {
-        const isHome = flyTo(bee, middleOf(run.hero), CALLED_SPEED, 0.5)
-        if (isHome) setTask(bee, "home")
+      if (bee.task === "home") flyTo(bee, placeAtHome(run, i), HOME_SPEED)
+      else if (bee.task === "carry") {
+        flyTo(bee, placeOver(run, i, foeWith(run, bee.foe)), CARRY_SPEED, 0.6)
       } else attack(run, bee, i)
     })
   },
 
   // A blow to their keeper scatters them, wherever they are.
-  hurt({ bees }) {
-    bees.forEach((bee, i) => {
-      const way = (i / bees.length) * Math.PI * 2
+  hurt(state) {
+    state.lift = null
+    state.bees.forEach((bee, i) => {
+      const way = (i / state.bees.length) * Math.PI * 2
       bee.vx += Math.cos(way) * SCATTER_SPEED
       bee.vy += Math.sin(way) * SCATTER_SPEED
       setTask(bee, "home")
     })
   },
 
-  enteredRoom: gather,
+  enteredRoom(state, run) {
+    state.lift = null
+    state.flung = null
+    gather(state, run)
+  },
 }

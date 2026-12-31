@@ -1,5 +1,6 @@
 import type { HeroName } from "@/src/sim/heroes"
-import { beekeeper, type BeekeeperKnack } from "./beekeeper"
+import { beekeeper } from "./beekeeper"
+import type { BeekeeperKnack } from "./bees/bee"
 import { bellguard, type BellguardKnack } from "./bellguard"
 import { doorward, type DoorwardKnack } from "./doorward"
 import { foxglove, type FoxgloveKnack } from "./foxglove"
