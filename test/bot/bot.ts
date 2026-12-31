@@ -1,6 +1,7 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { doorPassed } from "@/src/sim/doors"
 import { allFurniture } from "@/src/sim/furniture"
+import type { FurnitureKind, Piece } from "@/src/sim/furniture/piece"
 import { type Grid, hasSpikes } from "@/src/sim/grid"
 import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -195,12 +196,26 @@ export type Bot = Readonly<{
   givenUp: ReadonlySet<number>
 }>
 
-const placesOf = ({ pieces }: Room) =>
+/** Where something of the furniture holds a hero now, or did before it broke. */
+const placesOf = (run: Run, pieces: readonly Piece[]) =>
   pieces
-    .map(({ kind, state, x, y }) =>
-      [kind, state, Math.round(x / 30), Math.round(y / 30)].join(),
-    )
+    .map((piece) => {
+      const { ledges }: FurnitureKind = allFurniture()[piece.kind]
+      const places = (ledges?.(piece, run) ?? []).map(({ left, y }) =>
+        [left, y].map((at) => Math.round(at / 30)).join(),
+      )
+      return ledges || piece.kind === "boards" ? [piece.state, ...places] : ""
+    })
     .join(" ")
+
+/** As it is when nobody has touched it, which is how a room is known. */
+const atRest = (piece: Piece): Piece => ({
+  ...piece,
+  x: piece.homeX,
+  y: piece.homeY,
+  state: "",
+  steps: 0,
+})
 
 export const createBot = (
   run: Run,
@@ -241,7 +256,7 @@ export const createBot = (
     path.clear()
     attacks = new Map()
     ways = waysThrough(run.castle.rooms[at].template)
-    knownPlaces = ""
+    knownPlaces = placesOf(run, roomNow().pieces.map(atRest))
     progress = { foes: -1, health: 0, props: 0, step: run.step }
     nearest = { steps: Infinity, step: run.step }
     triesUntil = 0
@@ -256,7 +271,9 @@ export const createBot = (
     if (run.hero.isGrounded && left < nearest.steps - 5) {
       nearest = { steps: left, step: run.step }
     } else if (run.step - nearest.step > LOST_AFTER) {
-      const places = placesOf(roomNow())
+      // To look again takes long, so it is done only if tries were in vain too.
+      const places =
+        triesUntil > 0 ? placesOf(run, roomNow().pieces) : knownPlaces
       if (places !== knownPlaces) ways = waysNow(run)
       knownPlaces = places
       nearest = { steps: Infinity, step: run.step }
@@ -383,7 +400,11 @@ export const createBot = (
       loot: [],
     }
     const world: Run = { ...run, hero, rooms, events: [] }
-    const isFighting = goal.side === null
+    /** One that doesn't know the way from there would rather not go. */
+    const costOf = (x: number, y: number, steps = 0) => {
+      const rest = Math.min(3000, ways.from(goal.steps, x, y))
+      return (steps + rest) * STEP_COST * (goal.side === null ? 1 : 1.5)
+    }
     let worth = 0
     let isSafeFrom = 0
     let plucked: Forecast[number]["shots"][number] | null = null
@@ -448,13 +469,16 @@ export const createBot = (
       if (t === p.castAt) bell?.duck(hero, t)
       bell?.step(hero, t)
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
-      if (pieces.length > 0) holdOnLedges(world, wasGrounded, NO_RIDE)
+      if (pieces.length > 0 && hero.vy >= 0) {
+        holdOnLedges(world, wasGrounded, NO_RIDE)
+      }
       world.events.length = 0
       events.length = 0
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
-        return worth - 60
+        // The way that it had before is still before it then.
+        return worth - 60 - costOf(run.hero.x, run.hero.y)
       }
       if (isPlunging(hero)) {
         if (hitIn(plungeBox(hero), stats.damage * stats.plunge, t)) {
@@ -510,11 +534,9 @@ export const createBot = (
       }
       if (t >= LOOKAHEAD && hero.isGrounded) break
     }
-    // One that doesn't know the way from there would rather not go.
-    const rest = Math.min(3000, ways.from(goal.steps, hero.x, hero.y))
     // A plan that only stands there gets nowhere.
     if (isInVain) worth -= IN_VAIN_COST
-    return worth - (t + rest) * STEP_COST * (isFighting ? 1 : 1.5)
+    return worth - costOf(hero.x, hero.y, t)
   }
 
   /** Decides for each attack, as it begins, whether it is seen coming. */
@@ -538,7 +560,10 @@ export const createBot = (
     const { hero, stats } = run
     const { foes, pieces } = roomNow()
     let { grid } = roomNow()
-    if (pieces.length > 0) grid = grid.map((cells) => [...cells])
+    // Only boards break the floor as they are trodden on.
+    if (pieces.some(({ kind }) => kind === "boards")) {
+      grid = grid.map((cells) => [...cells])
+    }
     watchProgress()
     sights.push(see(run))
     while (sights.length > 1 && sights[1].step <= run.step - level.reaction) {

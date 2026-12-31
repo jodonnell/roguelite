@@ -93,7 +93,8 @@ const attempt = (
     }
     const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
-    holdOnLedges(run, wasGrounded, NO_RIDE)
+    // Nothing holds a hero that rises.
+    if (hero.vy >= 0) holdOnLedges(run, wasGrounded, NO_RIDE)
     const door = doorPassed(plan.doors, hero)
     if (door >= 0) return { door, hero, steps: step + extra }
     const half = hero.width / 2
