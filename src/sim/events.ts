@@ -88,7 +88,14 @@ export type GameEvent = Readonly<
     | { type: "clang"; direction: Direction }
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
-    | { type: "foeHit"; foe: number; damage: number; direction: Direction }
+    /** A muffled one counts only a little, as the foe was ready for it. */
+    | {
+        type: "foeHit"
+        foe: number
+        damage: number
+        direction: Direction
+        isMuffled?: true
+      }
     | { type: "foeFell"; kind: FoeName; direction: Direction }
     /** A champion has fallen. A "foeFell" comes with it. */
     | { type: "crownFell"; kind: FoeName }

@@ -62,7 +62,8 @@ export const foes = {
     const { x, y } = event
     ring(event, 170, ["#ffe08a", WHITE])
     burst(event, { count: 10, colors: QUARREL, vy: -6, speed: 8, size: 22 })
-    say("flat!", { x, y: y - 40 }, { color: "#ffe08a" })
+    // Above "back!", which may have led to it.
+    say("flat!", { x, y: y - 130 }, { color: "#ffe08a" })
     shakeBy(8)
   },
   pump(event, { ring, glow, shakeBy }) {

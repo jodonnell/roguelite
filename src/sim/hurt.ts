@@ -181,8 +181,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const isMuffled = isGuarding && kind !== "find"
-  const damage = blow.damage * ((isMuffled && muffles?.(foe)) || 1)
+  const part = (isGuarding && kind !== "find" && muffles?.(foe)) || 1
+  const isMuffled = part < 1
+  const damage = blow.damage * part
   foe.health -= damage
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -190,7 +191,15 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     foe.vy = -FOE_THROW_UP / heft
   }
   run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
-  run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
+  run.events.push({
+    type: "foeHit",
+    x,
+    y,
+    foe: foe.id,
+    damage,
+    direction,
+    ...(isMuffled && { isMuffled }),
+  })
   if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
     // One that is stunned for longer already stays so.
     const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS

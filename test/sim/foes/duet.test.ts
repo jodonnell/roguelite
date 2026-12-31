@@ -135,6 +135,20 @@ describe("the pair", () => {
     expect(lose("rest", "quarrel")).toBe(10)
   })
 
+  it("tells which blows were muffled", () => {
+    const isTold = (mood: Foe["mood"]) => {
+      const run = inFight()
+      const bellows = get(run, "huffkin")
+      Object.assign(bellows, { mood, attack: "puffs" })
+      hurtFoe(run, bellows, 10, 1, { kind: "swing" })
+      return run.events.some(
+        (event) => event.type === "foeHit" && event.isMuffled,
+      )
+    }
+    expect(isTold("windup")).toBe(true)
+    expect(isTold("rest")).toBe(false)
+  })
+
   it("covers the one that is out of breath with an attack of its own", () => {
     const run = inFight()
     const covered = new Set<string>()
