@@ -2,7 +2,8 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, setState, tell } from "./piece"
+import { lightLamp } from "./nightLamp"
+import { type FurnitureKind, isOn, type Piece, setState, tell } from "./piece"
 
 /** Its back, on which there is room for one. */
 export const BACK_WIDTH = 3.4 * CELL
@@ -15,6 +16,8 @@ const MOST_SPEED = 9
 /** From this speed on it knocks foes over. */
 const KNOCKS_FROM = 4
 const DAMAGE = 24
+/** With somebody on its back, it stays at a lamp for so long. */
+const TIRES_AFTER = 55
 
 /** Where it rests when a lamp is lit: at the side of it where there is more room. */
 const restBy = (lamp: Piece, run: Run) => {
@@ -26,6 +29,20 @@ const restBy = (lamp: Piece, run: Run) => {
   }
 }
 
+const ledgeOf = ({ x, y }: Piece) => ({
+  left: x - BACK_WIDTH / 2,
+  right: x + BACK_WIDTH / 2,
+  y,
+})
+
+/** The next lamp up from here, or the lowest one from the top. */
+const lampAfter = (lamp: Piece, run: Run) => {
+  const lamps = run.rooms[run.at].pieces
+    .filter(({ kind }) => kind === "nightLamp")
+    .toSorted((a, b) => b.homeY - a.homeY)
+  return lamps[(lamps.indexOf(lamp) + 1) % lamps.length]
+}
+
 const bodyOf = ({ x, y }: Piece): Box => ({
   left: x - BACK_WIDTH / 2,
   right: x + BACK_WIDTH / 2,
@@ -33,11 +50,12 @@ const bodyOf = ({ x, y }: Piece): Box => ({
   bottom: y + BODY_HEIGHT,
 })
 
-/** A moth as big as a cart. It flies to the lamp that is lit, whoever is on its back. */
+/**
+ * A moth as big as a cart. It flies to the lamp that is lit, whoever is on its back.
+ * Whoever stays there is taken on, from lamp to lamp, as each lights up for it.
+ */
 export const moth: FurnitureKind = {
-  ledges: ({ x, y }) => [
-    { left: x - BACK_WIDTH / 2, right: x + BACK_WIDTH / 2, y },
-  ],
+  ledges: (piece) => [ledgeOf(piece)],
   step(piece, run) {
     const { pieces, foes } = run.rooms[run.at]
     const lamp = pieces.find(
@@ -54,6 +72,8 @@ export const moth: FurnitureKind = {
       piece.vx = 0
       piece.vy = 0
       if (piece.state !== "rests") setState(piece, "rests")
+      if (!isOn(run, ledgeOf(piece))) piece.steps = 0
+      if (piece.steps >= TIRES_AFTER) lightLamp(run, lampAfter(lamp, run))
       return
     }
     if (piece.state !== "flies") {

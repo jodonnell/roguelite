@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { furniture } from "@/src/sim/furniture"
 import type { Piece } from "@/src/sim/furniture/piece"
+import { CELL } from "@/src/sim/grid"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
@@ -88,6 +89,30 @@ describe("the moth", () => {
     playUntil(run, () => moth.state === "rests")
     expect(run.hero.y).toBeCloseTo(backOf(moth, run).y)
     expect(from - run.hero.y).toBeGreaterThan(5 * 60)
+  })
+
+  it("tires of its lamp once somebody rides it, and goes on to the next one up", () => {
+    const { run, high, low, moth, light } = shaft()
+    const ride = () => {
+      const { left, right, y } = backOf(moth, run)
+      const x = (left + right) / 2
+      Object.assign(run.hero, { x, y: y - 1, vy: 1, isGrounded: false })
+      play(run, {}, 2)
+    }
+    // Down in a corner, away from the moth
+    Object.assign(run.hero, { x: 2 * CELL, y: 20 * CELL })
+    light(low)
+    playUntil(run, () => moth.state === "rests")
+    play(run, {}, 200)
+    expect(low.state).toBe("lit")
+    ride()
+    playUntil(run, () => high.state === "lit")
+    play(run, {}, 1)
+    playUntil(run, () => moth.state === "rests")
+    expect(far(moth, high)).toBeLessThan(far(moth, low))
+    expect(run.hero.y).toBeCloseTo(backOf(moth, run).y)
+    // From the last one it goes down again to the first.
+    playUntil(run, () => low.state === "lit")
   })
 
   it("knocks over a foe that is in its way", () => {
