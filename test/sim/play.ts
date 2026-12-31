@@ -1,7 +1,9 @@
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
-import { readPicture, SIDES } from "@/src/sim/rooms/template"
+import { enterRoom } from "@/src/sim/doors"
+import { type RoomName, rooms as templates } from "@/src/sim/rooms"
+import { readPicture, type Side, SIDES } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -39,6 +41,25 @@ export const runIn = (picture: string, options?: Options): Run => {
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true
+  return run
+}
+
+/** Has the hero walk in on the boss of this room, whichever the seed chose. */
+export const enterBoss = (run: Run, template: RoomName) => {
+  const { castle, rooms } = run
+  const { exits, ...place } = castle.rooms[castle.boss]
+  const [side, before] = Object.entries(exits)[0]
+  Object.assign(castle.rooms[castle.boss], { ...place, template })
+  const plan = readPicture(templates[template].picture)
+  rooms[castle.boss] = createRoom(plan, [side as Side], 0)
+  run.at = before
+  enterRoom(run, castle.boss, side as Side)
+}
+
+/** A run in which the hero has just walked in on the boss of this room. */
+export const atBoss = (template: RoomName, options?: Options): Run => {
+  const run = newRun(options)
+  enterBoss(run, template)
   return run
 }
 

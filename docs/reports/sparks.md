@@ -43,7 +43,8 @@ It was measured in a cloud machine without a graphics card, so the card's own wo
 - The door of the boss's room has no moving picture: it is just shut, and splinters fly.
 - The purse is a fixed place in `effects.ts` (`PURSE`), which has to follow if the page moves it.
 - Numbers can lie over a foe for a moment, if many are hit at once.
-- The end of the boss's new fight has not been watched with these sparks.
+- The end of the tollcrab's new fight has not been watched with these sparks. That of one of the pair
+  in the organ loft has.
 - If the hero is hurt in the same moment as a room's last blow, the two bursts overlap.
 
 ## What a person should judge

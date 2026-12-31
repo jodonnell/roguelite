@@ -37,6 +37,12 @@ type Effects = Readonly<{
   shake: () => { x: number; y: number }
 }>
 
+type Finale = Readonly<{
+  at: PointData
+  colors: readonly string[]
+  steps: number
+}>
+
 const SHAKE_FADE = 0.86
 const MOST_SHAKE = 34
 
@@ -69,11 +75,17 @@ const SHOT_COLORS = {
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
   knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
+  quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
+  squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
   soup: SOUP,
   wave: GOLD,
 }
+
+const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
 const middleOf = ({ x, y, height }: Run["hero"]) => ({ x, y: y - height / 2 })
@@ -97,7 +109,7 @@ export const createEffects = (
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
-  let finale: { at: PointData; steps: number } | null = null
+  let finale: Finale | null = null
   /** What is to be seen only after some steps. */
   let later: { steps: number; show: () => void }[] = []
 
@@ -194,6 +206,8 @@ export const createEffects = (
       beams(at, 760, GOLD, 60)
       burst(at, {
         count: 54,
+        // The other one of a pair may still be fighting.
+        inFront: 8,
         colors,
         vx: direction * 7,
         vy: -8,
@@ -203,7 +217,7 @@ export const createEffects = (
         life: 60,
         headStart: 2,
       })
-      finale = { at, steps: FINALE_STEPS }
+      finale = { at, colors, steps: FINALE_STEPS }
       shakeBy(MOST_SHAKE)
       return
     }
@@ -574,6 +588,16 @@ export const createEffects = (
         say("flutter!", { x, y: y - 100 }, { color: "#f5ecd2" })
         shakeBy(6)
         break
+      case "quarrel":
+        ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
+        burst(event, { count: 14, colors: QUARREL, vy: -6, speed: 9, size: 26 })
+        shakeBy(9)
+        break
+      case "pump":
+        ring(event, 150, SHOT_COLORS.groan)
+        glow(event, 200, "#5ad8d0")
+        shakeBy(6)
+        break
       case "hiccup":
         say("hic!", { x, y: y - 160 }, { color: WHITE })
         break
@@ -651,14 +675,13 @@ export const createEffects = (
     }
   }
 
-  /** The great bell bursts again and again, here and there. */
-  const goOn = ({ at, steps }: { at: PointData; steps: number }) => {
+  /** What is left of the boss bursts again and again, here and there. */
+  const goOn = ({ at, colors, steps }: Finale) => {
     if (steps % 9 !== 0) return
-    const { splinters } = foeGlasses.tollcrab
     const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
     ring(from, chance(90, 210), GOLD)
     glow(from, 260, GOLD[(steps / 9) % GOLD.length])
-    burst(from, { count: 12, colors: splinters, vy: -7, speed: 15, size: 42 })
+    burst(from, { count: 12, inFront: 2, colors, vy: -7, speed: 15, size: 42 })
     shakeBy(16)
   }
 
