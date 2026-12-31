@@ -68,7 +68,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 1 | 8927cb4 | 1332 | 73 s | the long runs of the tester, the pages; the whole run is new |
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
-| 4 | 13b0310c | 6703 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
+| 4 | a94f8a30 | 6810 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -118,6 +118,8 @@ run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than
 - **Node loads the game itself.** Vite wraps each use of an import, and that cost a quarter of all long tests. It takes two lines in
   `vite.config.ts`, and `test/setup/load.ts` to say where `@/` leads to. No test was changed for it. Vitest still calls this
   experimental: if an update breaks it, take the two lines out, and all runs as before, only slower.
+- **`import.meta.glob`** is Vite's own, and the book of sounds uses it. In the tests `test/setup/glob.ts` reads files as text in its
+  place, with the very same words. It refuses any other use with an error that says so.
 - **The ways through a room**, which rooms, bots and walkers ask for, take half as long. The ledges of furniture were looked for in
   each step, though nothing moves there. Three small changes in `src/sim/` go with it (`grid.ts`, `slopes.ts`,
   `stepFurniture.ts`): fights, soaks and walks were the same step by step, before and after.
@@ -133,8 +135,8 @@ run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than
   `wholeRun` is called `castle` and `speed` is called `limits`.
 - **The gates** (`test/tester/gates.test.ts`, new) are a test for each room, as all in one took up to 10 s at GitHub.
 
-The first row above is from before the last merges of `main`. With those, all unit tests take 541 s here, but files that nobody
-changed took about 15% longer in that round too, so part of it is this computer.
+The first row above is from before the last merges of `main`. With those, all unit tests took between 504 and 623 s here. The same
+game code took both, so this computer is not to be trusted for less than a quarter.
 
 At GitHub the three parts of the unit tests ran for 69, 72 and 75 s, and for 58, 106 and 114 s in the last run. Before, they ran
 for 108, 128 and 282 s.
