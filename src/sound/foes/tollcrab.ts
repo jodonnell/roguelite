@@ -126,8 +126,6 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 620, to: 250, q: 1.4, ...out })
     const back = { after: 0.95, attack: 0.6, hold: 0.2, length: 0.12 }
     noise(synth, { from: 250, to: 620, q: 1.4, loud: 0.34, ...back })
-    // And it is on again.
-    bar(synth, { pitch: 196, after: 1.98, length: 0.25, loud: 0.34 })
   },
   shrug(synth) {
     bell(synth, { pitch: 196, length: 1.4, loud: 0.5, bent: 0.03 })
@@ -144,6 +142,12 @@ const RESTS: Readonly<Record<string, (synth: Synth) => void>> = {
       const tug = { after, attack: 0.03, length: 0.07, loud: 0.26, q: 6 }
       noise(synth, { from: 900 + (i % 2) * 260, to: 1300, ...tug })
     }
+  },
+  /** The crab has its bell on again, and is dizzy in there. */
+  fling(synth) {
+    bar(synth, { pitch: 196, length: 0.25, loud: 0.36 })
+    bar(synth, { pitch: 233, after: 0.22, length: 0.12, loud: 0.16 })
+    bar(synth, { pitch: 208, after: 0.4, length: 0.12, loud: 0.1 })
   },
   /** Its bell is stuck in the floor: whatever it does in there sounds dull. */
   drop(synth) {
