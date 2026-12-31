@@ -330,8 +330,14 @@ export const washBasket: FurnitureLook = {
         for (const wide of [1, 0.62]) {
           shaft
             .poly([
-              ...[piece.x - 92 * wide, top + 68, piece.x + 92 * wide, top + 68],
-              ...[piece.x + 128 * wide, foot, piece.x - 128 * wide, foot],
+              piece.x - 92 * wide,
+              top + 68,
+              piece.x + 92 * wide,
+              top + 68,
+              piece.x + 128 * wide,
+              foot,
+              piece.x - 128 * wide,
+              foot,
             ])
             .fill({ color: "#ffdf9c", alpha: 0.035 + along * 0.075 })
         }
