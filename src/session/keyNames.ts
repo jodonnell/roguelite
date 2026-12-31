@@ -23,6 +23,11 @@ const NAMES: Readonly<Record<string, string>> = {
   NumpadMultiply: "Num *",
   NumpadDivide: "Num /",
   NumpadDecimal: "Num .",
+  Mouse0: "Left click",
+  Mouse1: "Middle click",
+  Mouse2: "Right click",
+  Mouse3: "Mouse 4",
+  Mouse4: "Mouse 5",
   // As on an American keyboard, until it is known better.
   Minus: "-",
   Equal: "=",
