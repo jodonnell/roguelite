@@ -124,7 +124,8 @@ export const hurtFoe = (
   direction: Direction,
   kind: BlowKind = "other",
 ) => {
-  if (foe.safeSteps > 0) return
+  // Nor does a fallen hero win by what it still has in the air.
+  if (foe.safeSteps > 0 || run.ending === "fallen") return
   const blow: Blow = {
     foe,
     kind,
