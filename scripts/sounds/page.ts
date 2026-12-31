@@ -1,6 +1,6 @@
 import type { Cue } from "@/src/sound/cues"
 import { createConductor } from "@/src/sound/music/conductor"
-import { comesFirst } from "@/src/sound/first"
+import { rankOf } from "@/src/sound/first"
 import { createOutput, makeWay, synthAt, turnTo } from "@/src/sound/output"
 import { playCue } from "@/src/sound/play"
 import { readBook } from "./book"
@@ -32,7 +32,7 @@ const render = async (
   })
   // It takes a moment to be turned up.
   for (const { at, cue } of moments) {
-    const place = { isFirst: comesFirst(cue) }
+    const place = { rank: rankOf(cue) }
     const synth = synthAt(context, output, cue.side, place)
     playCue({ ...synth, at: at + LEAD }, cue)
     if (cue.type === "heroHurt") makeWay(output, at + LEAD)

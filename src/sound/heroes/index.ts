@@ -40,9 +40,11 @@ const EVENED: Readonly<Record<HeroName, number>> = {
   miller: 1.3,
   warhorse: 1.9,
 }
+const OVER_ALL = 1.3
+
 /** A blow to the hero, and its cry. */
 export const hurt = (synth: Synth, hero: HeroName) => {
-  const evened = softer(synth, EVENED[hero])
+  const evened = softer(synth, EVENED[hero] * OVER_ALL)
   thump(evened, 70, 0.62, 0.22, 0.4)
   cryOf(hero)(evened)
 }

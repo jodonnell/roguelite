@@ -1,3 +1,4 @@
+import type { Rank } from "./first"
 import { MOST_VOLUME, type Volume } from "@/src/session/volume"
 import type { Synth } from "./synth"
 
@@ -6,8 +7,8 @@ export type Output = Readonly<{
   /** How loud all of it is, and how loud the music is within it. */
   all: GainNode
   effects: GainNode
-  /** The part of the effects that makes way for a blow to the hero. */
-  others: GainNode
+  /** The parts of the effects, by what makes way for what. */
+  ranks: Readonly<Record<Rank, GainNode>>
   music: GainNode
 }>
 
@@ -99,12 +100,19 @@ export const createOutput = (context: BaseAudioContext): Output => {
     return bus
   }
   const effects = busWith(1, EFFECTS_ECHO)
-  const others = context.createGain()
-  others.connect(effects)
+  const partOfEffects = () => {
+    const part = context.createGain()
+    part.connect(effects)
+    return part
+  }
   return {
     all,
     effects,
-    others,
+    ranks: {
+      hurt: partOfEffects(),
+      warning: partOfEffects(),
+      other: partOfEffects(),
+    },
     music: busWith(MUSIC_LEVEL, MUSIC_ECHO),
   }
 }
@@ -124,32 +132,37 @@ export const turnTo = (
   effects.gain.setTargetAtTime(gainOf(levels.sounds), now, TURN_SECONDS)
 }
 
-/** What is left of all else while the hero cries out, and for how long. */
-const LEFT_OF_OTHERS = 0.3
-const MAKES_WAY_SECONDS = 0.28
+/**
+ * What is left of them while the hero cries out. A warning is only a little softer, and
+ * goes on right after it.
+ */
+const LEFT = { warning: 0.4, other: 0.25 } as const
+const MAKES_WAY_SECONDS = 0.22
 
-/** All that doesn't come first is turned down for a moment. */
-export const makeWay = ({ others }: Output, at: number) => {
-  others.gain.cancelScheduledValues(at)
-  others.gain.setTargetAtTime(LEFT_OF_OTHERS, at, 0.012)
-  others.gain.setTargetAtTime(1, at + MAKES_WAY_SECONDS, 0.12)
+/** All others are turned down for a moment. */
+export const makeWay = ({ ranks }: Output, at: number) => {
+  for (const rank of ["warning", "other"] as const) {
+    const { gain } = ranks[rank]
+    gain.cancelScheduledValues(at)
+    gain.setTargetAtTime(LEFT[rank], at, 0.012)
+    gain.setTargetAtTime(1, at + MAKES_WAY_SECONDS, 0.08)
+  }
 }
 
 /**
  * A place to make one sound now, from -1, the left edge, to 1, the right one. It is
- * one of `crowd` that come at once, which together get only a little louder. What
- * `isFirst` never makes way for anything.
+ * one of `crowd` that come at once, which together get only a little louder.
  */
 export const synthAt = (
   context: BaseAudioContext,
-  { effects, others }: Output,
+  { ranks }: Output,
   side: number,
-  { crowd = 1, isFirst = false }: { crowd?: number; isFirst?: boolean } = {},
+  { crowd = 1, rank = "other" }: { crowd?: number; rank?: Rank } = {},
 ): Synth => {
   const panner = context.createStereoPanner()
   panner.pan.value = Math.max(-1, Math.min(1, side)) * PAN_REACH
   const share = context.createGain()
   share.gain.value = 1 / Math.sqrt(crowd)
-  panner.connect(share).connect(isFirst ? effects : others)
+  panner.connect(share).connect(ranks[rank])
   return { context, out: panner, at: context.currentTime }
 }

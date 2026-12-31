@@ -1,14 +1,11 @@
 import type { Cue } from "./cues"
 import { isTell } from "./fights"
 
-/**
- * Whether this has to be heard over everything else: the hero is hurt, or is about to
- * be. All that isn't makes way for it.
- */
-export const comesFirst = (cue: Cue): boolean => {
+/** What makes way for what: all others for warnings, and all for a hurt hero. */
+export type Rank = "hurt" | "warning" | "other"
+
+const isWarning = (cue: Cue): boolean => {
   switch (cue.type) {
-    case "heroHurt":
-    case "heroFell":
     case "foeWindup":
       return true
     case "trap":
@@ -20,4 +17,9 @@ export const comesFirst = (cue: Cue): boolean => {
     default:
       return false
   }
+}
+
+export const rankOf = (cue: Cue): Rank => {
+  if (cue.type === "heroHurt" || cue.type === "heroFell") return "hurt"
+  return isWarning(cue) ? "warning" : "other"
 }
