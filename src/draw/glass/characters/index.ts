@@ -9,6 +9,7 @@ import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
 import { giantTable } from "./giantTable"
 import { pageWell } from "./pageWell"
+import { paperBridge } from "./paperBridge"
 import { paperVault } from "./paperVault"
 import { pendulumLoft } from "./pendulumLoft"
 import { porch } from "./porch"
@@ -27,6 +28,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   flueClimb,
   giantTable,
   pageWell,
+  paperBridge,
   paperVault,
   pendulumLoft,
   porch,

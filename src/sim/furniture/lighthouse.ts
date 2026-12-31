@@ -4,7 +4,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** From the lamp, how far its beam goes, and how wide it is to each side. */
-export const BEAM_LONG = 44 * CELL
+export const BEAM_LONG = 62 * CELL
 export const BEAM_WIDE = 0.1
 const BEAM_STEPS = 330
 /** It goes down over the deck and up again, twice. */
