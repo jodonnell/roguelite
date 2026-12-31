@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest"
+import { CELL } from "@/src/sim/grid"
+import { hurtHero } from "@/src/sim/hurt"
 import { enterRoom } from "@/src/sim/doors"
 import { heroes } from "@/src/sim/heroes"
 import {
   isGalloping,
+  LUCKY,
   MOST_SHOES,
   RUN_UP_STEPS,
   type WarhorseKnack,
@@ -43,6 +46,55 @@ const whatsOf = (events: ReturnType<typeof play>) =>
   events.map((event) => (event.type === "knack" ? event.what : event.type))
 
 describe("the gallop of the war horse", () => {
+  it("builds up slowly: it gets faster with every stretch that it runs", () => {
+    const run = runWith(EMPTY)
+    play(run, RIGHT, 10)
+    const walk = run.hero.vx
+    play(run, RIGHT, RUN_UP_STEPS / 2)
+    const trot = run.hero.vx
+    playUntil(run, gallops, RIGHT)
+    play(run, RIGHT, 5)
+    expect(trot).toBeGreaterThan(walk)
+    expect(run.hero.vx).toBeGreaterThan(trot)
+    expect(run.hero.vx).toBeGreaterThan(walk * 1.7)
+  })
+
+  it("can't be stopped at once: it slides on", () => {
+    const slide = (isFast: boolean) => {
+      const run = runWith(EMPTY)
+      if (isFast) playUntil(run, gallops, RIGHT)
+      else play(run, RIGHT, 6)
+      const { x } = run.hero
+      const events = playUntil(run, ({ hero }) => hero.vx <= 0, { left: true })
+      expect(whatsOf(events).includes("skid")).toBe(isFast)
+      return run.hero.x - x
+    }
+    expect(slide(true)).toBeGreaterThan(3 * slide(false))
+  })
+
+  it("isn't broken off by a hit, which takes less than at a stand", () => {
+    const lossOf = (isFast: boolean) => {
+      const run = runWith(EMPTY)
+      if (isFast) playUntil(run, gallops, RIGHT)
+      const { health, vx } = run.hero
+      hurtHero(run, 20, run.hero.x + 10)
+      expect(gallops(run)).toBe(isFast)
+      if (isFast) expect(run.hero.vx).toBe(vx)
+      else expect(run.hero.move).toBe("hurt")
+      return health - run.hero.health
+    }
+    expect(lossOf(true)).toBeGreaterThan(0)
+    expect(lossOf(true)).toBeLessThan(lossOf(false) / 2)
+  })
+
+  it("can end with a last hit all the same", () => {
+    const run = runWith(EMPTY)
+    playUntil(run, gallops, RIGHT)
+    run.hero.health = 1
+    hurtHero(run, 50, run.hero.x + 10)
+    expect(run.ending).toBe("fallen")
+  })
+
   it("comes from running on, and is faster than its run", () => {
     const run = runWith(EMPTY)
     const events = playUntil(run, gallops, RIGHT)
@@ -60,6 +112,7 @@ describe("the gallop of the war horse", () => {
     play(run, RIGHT, 10)
     play(run, keys, 20)
     expect(gallops(run)).toBe(false)
+    play(run, {}, 40)
     expect(run.stats.speed).toBeCloseTo(heroes.warhorse.stats.speed)
   })
 
@@ -79,16 +132,6 @@ describe("the gallop of the war horse", () => {
     play(run, { ...RIGHT, jump: true }, 3)
     playUntil(run, ({ hero }) => hero.isGrounded, RIGHT)
     expect(gallops(run)).toBe(true)
-  })
-
-  it("comes at once out of a dash", () => {
-    const run = runWith(EMPTY)
-    run.stats.dashes = 1
-    run.hero.dashes = 1
-    play(run, { ...RIGHT, dash: true }, 1)
-    const from = run.step
-    playUntil(run, gallops, RIGHT)
-    expect(run.step - from).toBeLessThan(RUN_UP_STEPS / 2)
   })
 
   it("rides a foe down once, and goes on unhurt through it", () => {
@@ -141,6 +184,68 @@ describe("the gallop of the war horse", () => {
   })
 })
 
+describe("the dash key", () => {
+  it("wheels it round at full speed, even with the old way still held", () => {
+    const run = runWith("#..............@...............#")
+    playUntil(run, gallops, RIGHT)
+    play(run, { ...RIGHT, dash: true }, 1)
+    playUntil(run, gallops, RIGHT)
+    play(run, RIGHT, 8)
+    expect(run.hero.facing).toBe(-1)
+    expect(run.hero.vx).toBeLessThan(-heroes.warhorse.stats.speed * 1.5)
+    expect(knackOf(run).shoes).toBe(MOST_SHOES)
+  })
+
+  it("kicks at who is before it as it shies", () => {
+    const run = runWith("#..............@.c.............#")
+    const foe = foeOf(run)
+    foe.health = 1000
+    run.hero.facing = 1
+    const { x } = foe
+    play(run, { dash: true }, 1)
+    play(run, {}, 30)
+    expect(foe.health).toBeLessThan(1000)
+    expect(foe.x).toBeGreaterThan(x + 2 * CELL)
+  })
+
+  it("never is a common dash, not even out of a blow", () => {
+    const run = runWith("#..............@...............#")
+    play(run, { attack: true }, 3)
+    play(run, { attack: true, dash: true }, 1)
+    expect(run.hero.move).toBe("knack")
+  })
+
+  it("only makes it shy back from a stand, which isn't far", () => {
+    const run = runWith("#..............@...............#")
+    const { x } = run.hero
+    run.hero.facing = 1
+    play(run, { dash: true }, 1)
+    expect(run.hero.move).not.toBe("dash")
+    playUntil(run, ({ hero }) => hero.move === "free" && hero.isGrounded)
+    expect(run.hero.facing).toBe(1)
+    expect(run.hero.x).toBeLessThan(x - run.hero.width)
+    expect(gallops(run)).toBe(false)
+  })
+})
+
+describe("the lance at a stand", () => {
+  it("hardly hurts, but sends off who is near", () => {
+    const run = runWith("#...............@..c...........#")
+    const foe = foeOf(run)
+    foe.health = 1000
+    run.hero.facing = 1
+    const { x } = foe
+    play(run, { attack: true }, 1)
+    play(run, {}, 60)
+    const lost = 1000 - foe.health
+    expect(lost).toBeGreaterThan(0)
+    for (const { stats } of Object.values(heroes)) {
+      expect(stats.damage * stats.cuts).toBeGreaterThanOrEqual(lost)
+    }
+    expect(foe.x).toBeGreaterThan(x + 3 * CELL)
+  })
+})
+
 describe("the horseshoes", () => {
   it("take the horse from standing into a gallop", () => {
     const run = runWith(EMPTY)
@@ -153,14 +258,16 @@ describe("the horseshoes", () => {
     expect(knackOf(run).shoes).toBe(MOST_SHOES - 1)
   })
 
-  it("wheel it round at full speed, even with the old way still held", () => {
-    const run = runWith("#..............@...............#")
+  it("take it to full tilt at once, if it gallops already", () => {
+    const run = runWith("#.@................g...........#")
+    foeOf(run).health = 1000
+    foeOf(run).facing = -1
     playUntil(run, gallops, RIGHT)
-    play(run, { ...RIGHT, spell: true }, 1)
-    playUntil(run, gallops, RIGHT)
-    play(run, RIGHT, 8)
-    expect(run.hero.facing).toBe(-1)
-    expect(run.hero.vx).toBeLessThan(-heroes.warhorse.stats.speed * 1.2)
+    const { speed } = run.stats
+    play(run, { ...RIGHT, spell: true }, 2)
+    expect(run.stats.speed).toBeGreaterThan(speed)
+    const events = playUntil(run, () => foeOf(run).health < 1000, RIGHT)
+    expect(whatsOf(events)).not.toContain("clang")
   })
 
   it("are gone when they are gone, until the lance hits again", () => {
@@ -171,6 +278,22 @@ describe("the horseshoes", () => {
     play(run, {}, 30)
     expect(gallops(run)).toBe(false)
     playUntil(run, () => foeOf(run).health < 1000, RIGHT)
+    expect(knackOf(run).shoes).toBe(1)
+  })
+
+  it("are won by blows from a stand too, though not by each", () => {
+    const run = runWith("#..............@..c............#")
+    foeOf(run).health = 1000
+    const { x, y } = foeOf(run)
+    run.hero.facing = 1
+    run.hero.safeSteps = 1e6
+    knackOf(run).shoes = 0
+    for (let i = 0; i < LUCKY; i += 1) {
+      expect(knackOf(run).shoes).toBe(0)
+      Object.assign(foeOf(run), { x, y, vx: 0 })
+      play(run, { attack: true }, 1)
+      playUntil(run, ({ hero, freeze }) => hero.move === "free" && !freeze)
+    }
     expect(knackOf(run).shoes).toBe(1)
   })
 

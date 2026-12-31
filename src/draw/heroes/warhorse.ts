@@ -111,6 +111,37 @@ const wheeling: Change = {
   farLegX: -34,
   farLegTurn: 0.95,
 }
+/** Off it hops, and both forehooves say what it thinks of that. */
+const shying: Change = {
+  lean: -0.3,
+  tall: 1.04,
+  helmTurn: 0.12,
+  helmX: -8,
+  ...hold(70, -92, -0.95),
+  farHandX: 74,
+  farHandY: -74,
+  nearLegX: 34,
+  nearLegY: -14,
+  nearLegTurn: -0.9,
+  farLegX: -6,
+  farLegY: -4,
+  farLegTurn: -0.3,
+}
+/** All hooves against it, and yet it goes on. */
+const skidding = (time: number): Change => ({
+  lean: -0.3,
+  tall: 0.88,
+  bodyY: 8,
+  helmTurn: -0.2 + Math.sin(time * 1.1) * 0.04,
+  helmX: -6,
+  ...hold(56, -92, -0.9),
+  farHandX: -50,
+  farHandY: -104,
+  nearLegX: 40,
+  nearLegTurn: -0.5,
+  farLegX: 8,
+  farLegTurn: -0.4,
+})
 /** On its hind parts, with all four in the air. */
 const stumbling: Change = {
   lean: -0.52,
@@ -313,11 +344,16 @@ const moves: Partial<Moves> = {
       if (knack.phase === "rear") {
         return aim("rear", 9, overshoot, rearing(time))
       }
+      if (knack.phase === "shy") return aim("shy", 4, overshoot, shying)
       return knack.phase === "wheel"
         ? aim("wheel", 5, easeOut, wheeling)
         : aim("stumble", 7, overshoot, stumbling)
     }
-    if (!isGalloping(knack) || hero.move !== "free") return null
+    if (hero.move !== "free") return null
+    if (knack.isSliding && hero.isGrounded) {
+      return aim("skid", 4, easeOut, skidding(time))
+    }
+    if (!isGalloping(knack)) return null
     // In the air it stretches out, as over a fence.
     const at = hero.isGrounded ? stride : Math.PI / 2
     return aim(

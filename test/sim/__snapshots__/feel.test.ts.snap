@@ -154,19 +154,19 @@ exports[`what has been approved stays as it is > for the miller 1`] = `
 exports[`what has been approved stays as it is > for the warhorse 1`] = `
 {
   "dashes": [
-    299,
-    0,
+    -183,
+    28,
   ],
   "jumps": [
-    239,
+    201,
     212,
   ],
   "runs": [
-    245,
+    262,
     0,
   ],
   "strikes": {
-    "damage": 9,
+    "damage": 7,
     "freeze": 5,
     "landed": 10,
   },

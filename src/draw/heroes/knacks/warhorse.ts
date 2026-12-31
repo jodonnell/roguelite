@@ -111,6 +111,8 @@ export const warhorse: KnackLook = {
       return { view, shoe: shoe.view, spring }
     })
     let left = MOST_SHOES
+    /** One that is half won is seen through. */
+    let isHalfWon = false
     let shaking = 0
     let time = 0
     let lastStep = -1
@@ -161,6 +163,16 @@ export const warhorse: KnackLook = {
               speed: 7,
             })
             break
+          case "skid":
+          case "shy":
+            sparks.burst(feet, {
+              count: event.what === "skid" ? 12 : 7,
+              colors: DUST,
+              vx: Math.sign(hero.vx) * 7,
+              vy: -4,
+              speed: 5,
+            })
+            break
           case "stumble":
             sparks.crack(
               {
@@ -204,7 +216,11 @@ export const warhorse: KnackLook = {
       covered += Math.abs(hero.x - lastX)
       lastX = hero.x
       const ready = isFast ? 1 : state.runUp / RUN_UP_STEPS
-      if (hero.isGrounded && ready > 0.25 && covered > HOOF_EVERY) {
+      if (
+        hero.isGrounded &&
+        (ready > 0.25 || state.isSliding) &&
+        covered > HOOF_EVERY
+      ) {
         covered = 0
         sparks.burst(
           { x: hero.x - hero.facing * 20, y: hero.y - 4 },
@@ -244,6 +260,7 @@ export const warhorse: KnackLook = {
           spring.step(1)
         })
         left = state.shoes
+        isHalfWon = state.luck > 0
       },
       draw(run, alpha) {
         const { hero, stats } = run
@@ -260,7 +277,8 @@ export const warhorse: KnackLook = {
         for (const { streaks } of trails) streaks.draw(isStill ? 1 : alpha)
         gauge.x = Math.sin(shaking * 1.7) * shaking * 0.4
         shoes.forEach(({ view, shoe, spring }, i) => {
-          shoe.visible = i < left
+          shoe.visible = i < left || (i === left && isHalfWon)
+          shoe.alpha = i < left ? 1 : 0.35
           view.scale.set(SHOE_SIZE * Math.max(0.4, spring.now()))
         })
       },

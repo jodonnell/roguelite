@@ -44,6 +44,18 @@ export const warhorse: KnackSounds = {
     noise(synth, { from: 2600, to: 900, length: 0.17, loud: 0.26, q: 1.4 })
     hooves(synth, [0.1, 0.16], 0.28)
   },
+  // Iron on stone, for as long as it takes.
+  skid(synth) {
+    noise(synth, { from: 3200, to: 1100, length: 0.3, loud: 0.2, q: 2.2 })
+    hoof(later(synth, 0.05), 0.2)
+  },
+  // A snort, and two hooves.
+  shy(synth) {
+    noise(synth, { from: 900, to: 380, length: 0.14, loud: 0.26, q: 0.9 })
+    hooves(synth, [0.05, 0.1], 0.32)
+  },
+  shoe: (synth) =>
+    bar(synth, { pitch: vary(980, 0.02), length: 0.3, loud: 0.16 }),
   stumble(synth) {
     neigh(synth, 340, 0.1)
     hooves(synth, [0, 0.09, 0.15, 0.27], 0.34)
