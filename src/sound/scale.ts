@@ -1,6 +1,6 @@
 /**
- * All that rings in the game is in tune with its music: in the mode on D that has
- * no sharps or flats.
+ * All that rings in the game is in tune with its music, which is in G minor, with a Bb and
+ * an Eb.
  */
 const SEMITONES: Readonly<Record<string, number>> = {
   C: 0,
@@ -25,7 +25,7 @@ export const pitchOf = (note: string): number => {
   return 440 * 2 ** ((semitone - 9) / 12 + Number(octave) - 4)
 }
 
-/** Five notes of the mode that sound well in any order, going up. */
+/** Five of its notes that sound well in any order, going up. */
 const RISING = ["D5", "F5", "G5", "A5", "C6"].map(pitchOf)
 
 /** The note this many steps up from the first. */
