@@ -1,4 +1,5 @@
 import { type Box, overlaps } from "@/src/sim/body"
+import { homeOf } from "@/src/sim/folk/ajar"
 import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { CELL, cellAt, type Grid, isSlope } from "@/src/sim/grid"
@@ -162,6 +163,12 @@ const taken = (run: Run, at: number): Box[] => {
         ? [grow({ left: x, right: x, top: y, bottom: y }, CELL)]
         : []
       return [trap.box, ...own]
+    }),
+    ...run.folk.guests.flatMap((guest) => {
+      const home = guest.name === "ajar" ? homeOf(guest) : null
+      return home?.room === at
+        ? [grow(around(home, CELL, 3 * CELL), FROM_OTHERS)]
+        : []
     }),
     ...(seller?.room === at
       ? [grow(around(seller, 2 * CELL, 4 * CELL), FROM_OTHERS)]

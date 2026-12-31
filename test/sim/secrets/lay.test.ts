@@ -12,6 +12,7 @@ import {
 } from "@/src/sim/secrets/window"
 import { FAMILY_STEPS } from "@/src/sim/secrets/family"
 import { createFoe } from "@/src/sim/stepFoes"
+import { homeOf } from "@/src/sim/folk/ajar"
 import { hurtHero } from "@/src/sim/hurt"
 import { newRun, play, playUntil } from "../play"
 import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
@@ -166,6 +167,26 @@ describe("the secrets of a castle", () => {
       }
     }
     expect(homes).toBeGreaterThan(0)
+  })
+
+  it("keep clear of the wall that Ajar belongs in", () => {
+    let near = 0
+    for (let seed = 1; seed <= 300; seed += 1) {
+      const run = newRun({ seed, known: {} })
+      const ajar = run.folk.guests.find(({ name }) => name === "ajar")
+      if (!ajar) continue
+      const home = homeOf(ajar)
+      for (const laid of run.secrets.laid) {
+        if (laid.room !== home.room) continue
+        near += 1
+        for (const part of partsOf(run, laid)) {
+          const isBeside =
+            part.y === home.y && Math.abs(part.x - home.x) <= 2 * CELL
+          expect(isBeside, `${laid.kind}, seed ${seed}`).toBe(false)
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(0)
   })
 
   it("don't hide what lies there to be worn", () => {
