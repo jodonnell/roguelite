@@ -20,13 +20,20 @@ const BOLD_HARM = 1.6
 const furyIn = ({ rooms, at }: Run): number =>
   Math.max(1, ...rooms[at].foes.map((foe) => kindOf(foe.kind).fury?.(foe) ?? 1))
 
+/**
+ * Neither rage nor boldness makes a hit take more than this part of all its health
+ * from the hero, or the frail ones would fall at once.
+ */
+const MOST_PART = 0.6
+
 /** What a hit of this much takes from the hero. It is never nothing. */
 export const harmOf = (run: Run, damage: number): number => {
-  const { help, candles } = run
+  const { help, candles, stats } = run
   const { boldness } = run.rooms[run.at]
-  const bold = byBoldness(boldness, 1, BOLD_HARM)
-  const harder = harmBy(candles.lit.length) * furyIn(run) * bold
-  return Math.ceil(damage * help.harm * harder)
+  const harder = damage * furyIn(run) * byBoldness(boldness, 1, BOLD_HARM)
+  const most = Math.max(damage, stats.health * MOST_PART)
+  const harm = Math.min(harder, most)
+  return Math.ceil(harm * help.harm * harmBy(candles.lit.length))
 }
 
 /**

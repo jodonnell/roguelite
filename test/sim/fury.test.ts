@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
+import { harmOf } from "@/src/sim/help"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { runIn } from "./play"
 import { HALL } from "./spells/cast"
 
@@ -18,7 +21,7 @@ const costWith = (
 }
 
 describe("the fury of a boss", () => {
-  it.each(["tollcrab", "eiderdowager"] as const)(
+  it.each(["tollcrab", "eiderdowager", "hundredwight"] as const)(
     "makes all that a %s does hurt more each time that it breaks",
     (kind) => {
       const [first, second, last] = [0, 1, 2].map((cracks) =>
@@ -35,6 +38,19 @@ describe("the fury of a boss", () => {
     (kind) => {
       const both = costWith(kind, { isAlone: false })
       expect(costWith(kind, { isAlone: true })).toBeGreaterThan(both)
+    },
+  )
+
+  it.each(Object.keys(heroes) as HeroName[])(
+    "never fells a %s who is unhurt with one blow",
+    (hero) => {
+      for (const kind of ["eiderdowager", "hundredwight"] as const) {
+        const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+        const run = runIn(HALL, { heir, stats: heroes[hero].stats })
+        run.rooms[run.at].boldness = 1
+        Object.assign(run.rooms[run.at].foes[0], { kind, cracks: 2 })
+        expect(harmOf(run, kindOf(kind).touch)).toBeLessThan(run.hero.health)
+      }
     },
   )
 

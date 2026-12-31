@@ -35,6 +35,8 @@ type Phase = Readonly<{
   attacks: readonly string[]
   /** What gets through to him while he is on his feet. */
   yields: number
+  /** He hits so many times as hard. */
+  fury: number
 }>
 
 const HEALTH = 700
@@ -56,6 +58,7 @@ const PHASES: readonly Phase[] = [
     fresh: ["heave", "ounces", "whirl"],
     attacks: ["heave", "ounces", "heave"],
     yields: 0.1,
+    fury: 1.2,
   },
   {
     from: 0.67,
@@ -64,6 +67,7 @@ const PHASES: readonly Phase[] = [
     fresh: ["leap", "ounces", "leap", "heave"],
     attacks: ["leap", "ounces", "heave", "leap"],
     yields: 0.1,
+    fury: 1.4,
   },
   {
     from: 0.34,
@@ -72,6 +76,7 @@ const PHASES: readonly Phase[] = [
     fresh: ["leap", "leap", "hang", "leap"],
     attacks: ["leap", "leap", "leap", "hang", "ounces"],
     yields: 0.25,
+    fury: 1.7,
   },
 ]
 
@@ -192,6 +197,7 @@ export const hundredwight: FoeKind = {
   width: 180,
   height: 190,
   health: HEALTH,
+  fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
   touch: 38,
   gold: 240,
