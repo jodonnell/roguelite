@@ -11,6 +11,8 @@ const PROVOKED: Partial<
   crumbailiff: { away: 200 },
   // It wakes up from noise.
   fortywink: { isLoud: true },
+  // It springs at who jumps.
+  hatboa: { away: 250, isJumpy: true },
   // It jumps when the hero does.
   yolkel: { isJumpy: true },
 }
@@ -24,5 +26,5 @@ export const awayFor = (name: FoeName) => PROVOKED[name]?.away ?? FAR
 export const provoke = ({ kind, mood }: Foe, step: number) => ({
   attack:
     !!PROVOKED[kind]?.isLoud && mood === "idle" && step % SWING_EVERY === 0,
-  jump: !!PROVOKED[kind]?.isJumpy && mood === "idle" && step % SWING_EVERY < 4,
+  jump: !!PROVOKED[kind]?.isJumpy && mood === "idle" && step % SWING_EVERY < 9,
 })

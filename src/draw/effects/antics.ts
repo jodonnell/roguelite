@@ -220,6 +220,14 @@ const antics: Readonly<
       shakeBy(13)
     },
   },
+  skylurk: {
+    blinks(at, { ring, burst, say }) {
+      const eye = { x: at.x, y: at.y - 62 }
+      ring(eye, 120, ["#bfe8ff", WHITE], 14)
+      burst(eye, { count: 8, colors: HAIR, vy: -3, speed: 7, size: 18 })
+      say("ow!", { x: at.x, y: at.y - 120 }, { color: "#bfe8ff", size: 0.8 })
+    },
+  },
   stenotaph: {
     "looks up"(at, { ring, say, shakeBy }) {
       ring({ x: at.x, y: at.y + 120 }, 210, INKED, 18)

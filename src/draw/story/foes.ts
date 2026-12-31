@@ -72,6 +72,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Nobody was in it. % looked twice.",
     "Shh, it said, and for once it was speaking to itself.",
   ],
+  hatboa: [
+    "The Hatboa has been put back in its box.",
+    "It looked down on everybody, and then up at %.",
+    "There were feathers. There was no hat.",
+  ],
   leaflet: [
     "The Leaflet had nothing on the back.",
     "% turned over a new leaf, firmly.",
@@ -121,6 +126,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Rubric rubbed % up the wrong way.",
     "It was a mistake, and it was rubbed out.",
     "Nothing was left of it but crumbs.",
+  ],
+  skylurk: [
+    "The Skylurk was shown the door, and took it badly.",
+    "One of its eyes was the moon. It has gone home.",
+    "% shut that window for good. There was a draft.",
   ],
   slipsmith: [
     "The Slipsmith slipped up.",

@@ -158,6 +158,7 @@ export const anticWords = (): string[] => [
   "rubric aghast",
   "rubric flops",
   "rubric hops",
+  "skylurk blinks",
   "tapewyrm hooks",
   "tapewyrm snaps",
 ]

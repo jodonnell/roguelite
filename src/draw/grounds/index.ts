@@ -9,8 +9,10 @@ import { lumbago } from "./lumbago"
 import type { Ground } from "./ground"
 import { drawOil } from "./oil"
 import { inglecrook } from "./inglecrook"
+import { hatboa } from "./hatboa"
 import { pewter } from "./pewter"
 import { rubric } from "./rubric"
+import { skylurk } from "./skylurk"
 import { slipsmith } from "./slipsmith"
 import { yolkel } from "./yolkel"
 
@@ -22,8 +24,10 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   inglecrook,
   hushpuppet,
   lumbago,
+  hatboa,
   pewter,
   rubric,
+  skylurk,
   slipsmith,
   yolkel,
 }

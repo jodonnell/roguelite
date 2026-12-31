@@ -277,6 +277,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   glimmer: { most: "rises" },
   // It stays whole: see `moonrise.ts`.
   hundredwight: PLAIN,
+  hatboa: {
+    most: "sails",
+    but: { springs: ["lid"], topples: ["box"], sinks: ["gap"] },
+  },
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
   inglecrook: {
     most: "topples",
@@ -333,6 +337,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   // Its sleeve sails off, and what was in it bounces.
   rubric: { most: "springs", but: { sails: ["sleeve"] } },
+  // Its eye goes back to where it came from.
+  skylurk: {
+    most: "clatters",
+    but: { rises: ["eye"], topples: ["frame"] },
+    apart: 2,
+  },
   slipsmith: {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },

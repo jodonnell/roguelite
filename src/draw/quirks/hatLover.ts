@@ -371,6 +371,47 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(cream, 24),
   ],
+  /** The lid of its box, with the bow. Nobody has seen the hat. */
+  hatboa: ([down, a, , ribbon]) => [
+    {
+      points: [-25, 0, -22, -17, -10, -21, 10, -21, 22, -17, 25, 0],
+      colors: [a],
+      outer: 4,
+      light: 1.1,
+    },
+    {
+      points: [-4, 0, -4, -21, 4, -21, 4, 0],
+      colors: [ribbon],
+      isSharp: true,
+      outer: 3,
+      light: 1.2,
+    },
+    {
+      points: [0, -23, -15, -33, -14, -20, 0, -23, 14, -20, 15, -33],
+      colors: [ribbon],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.25,
+    },
+    brim(down, 27),
+  ],
+  /** Half a window. It lets the rain in. */
+  skylurk: ([cream, copper, moon]) => [
+    {
+      points: [-24, 0, -22, -17, -12, -29, 0, -33, 12, -29, 22, -17, 24, 0],
+      colors: [copper],
+      outer: 4,
+      light: 1.1,
+    },
+    {
+      points: [-16, -2, -14, -14, -7, -23, 0, -25, 7, -23, 14, -14, 16, -2],
+      colors: [moon, cream],
+      outer: 3,
+      light: 1.3,
+      cut: half,
+    },
+    brim(copper, 27),
+  ],
   /** A small stone with a round top, and a daisy that has come up on it. */
   stenotaph: ([a, b, gold, white]) => [
     {

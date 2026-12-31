@@ -14,6 +14,7 @@ import { eiderdowager } from "./eiderdowager"
 import { glimmer } from "./glimmer"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
+import { hatboa } from "./hatboa"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
 import { inglecrook } from "./inglecrook"
@@ -27,6 +28,7 @@ import { overdue } from "./overdue"
 import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
 import { rubric } from "./rubric"
+import { skylurk } from "./skylurk"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
@@ -50,6 +52,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   glimmer,
   fortywink,
   gavelkind,
+  hatboa,
   huffkin,
   hundredwight,
   inglecrook,
@@ -63,6 +66,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   pewter,
   puddlewick,
   rubric,
+  skylurk,
   slipsmith,
   sloshpot,
   stenotaph,

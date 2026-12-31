@@ -17,6 +17,7 @@ import { eiderdowager } from "./eiderdowager"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
 import { glimmer } from "./glimmer"
+import { hatboa } from "./hatboa"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
 import { inglecrook } from "./inglecrook"
@@ -31,6 +32,7 @@ import { pewter } from "./pewter"
 import { plainVoice } from "./plain"
 import { puddlewick } from "./puddlewick"
 import { rubric } from "./rubric"
+import { skylurk } from "./skylurk"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
@@ -59,6 +61,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   fortywink,
   gavelkind,
   glimmer,
+  hatboa,
   huffkin,
   hundredwight,
   inglecrook,
@@ -72,6 +75,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   pewter,
   puddlewick,
   rubric,
+  skylurk,
   slipsmith,
   sloshpot,
   stenotaph,
