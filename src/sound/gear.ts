@@ -3,7 +3,6 @@ import { glow, tinkle } from "./glass"
 import {
   beats,
   boing,
-  breath,
   chimes,
   click,
   creak,
@@ -175,26 +174,6 @@ const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
   "smallHours warm"(synth) {
     noise(synth, { from: 520, to: 420, attack: 0.05, length: 0.12, loud: 0.17 })
     tone(synth, { from: 262, to: 330, attack: 0.04, length: 0.16, loud: 0.13 })
-  },
-  /** One breath in, and a heart that decides to go on. */
-  "smallHours breath"(synth) {
-    breath(synth, {
-      from: 420,
-      to: 1500,
-      attack: 0.42,
-      length: 0.07,
-      loud: 0.46,
-    })
-    for (const after of [0.56, 0.74])
-      thump(later(synth, after), 48, 0.46, 0.16, 0.05)
-    tone(synth, {
-      from: 220,
-      to: 294,
-      after: 0.6,
-      attack: 0.1,
-      length: 0.7,
-      loud: 0.2,
-    })
   },
 }
 

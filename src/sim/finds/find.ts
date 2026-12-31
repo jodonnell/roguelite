@@ -1,27 +1,9 @@
 import type { Direction } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
+import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import type { FindName } from "./index"
-
-/**
- * What one does to get something out of a find. Of the cards that are offered, no
- * two are about the same.
- */
-type About =
-  | "blows"
-  | "cakes"
-  | "dashes"
-  | "falls"
-  | "gold"
-  | "jars"
-  | "knack"
-  | "luck"
-  | "plunges"
-  | "shots"
-  | "spells"
-  | "unhurt"
-  | "wins"
-  | "wounds"
+import type { Theme } from "./themes"
 
 type Heard<Type extends GameEvent["type"]> = GameEvent & { type: Type }
 
@@ -31,11 +13,14 @@ type Heard<Type extends GameEvent["type"]> = GameEvent & { type: Type }
  */
 export type Find = Readonly<{
   name: string
-  /** One funny line about it. */
+  /** One funny line about it, which never says what it does. */
   line: string
-  /** What it does, in plain words. If it has a price, that is in here too. */
+  /** What it does, in at most 8 plain words. */
   does: string
-  about: About
+  /** One more thing that is worth knowing, as short as that. */
+  more?: string
+  /** The direction that it takes a run into, together with others. */
+  theme: Theme
   /** Does something once, when it is found. */
   found?: (run: Run) => void
   /** Does something when this happens. `isOwn` says that no find did it. */
@@ -46,6 +31,10 @@ export type Find = Readonly<{
       isOwn: boolean,
     ) => void
   }>
+  /** Does something when the hero has come into another room. */
+  enter?: (run: Run) => void
+  /** What it has put into a room comes along into the next. */
+  comesAlong?: true
   /** Does something in every step. */
   step?: (run: Run) => void
   /** Moves one of the things it has put into the room by a step. */
@@ -70,6 +59,8 @@ export type Thing = {
   /** For how many steps it has been there, and after how many it is gone. */
   age: number
   lasts: number
+  /** What it was, if it was a foe. */
+  kind: FoeName | null
   /** The foe that it is meant for, by number. */
   foe: number | null
   /** What it takes from a foe, if that was settled when it was made. */
@@ -114,12 +105,23 @@ export type Offer = {
   /** The bundle that they come from, unless they are for sale. */
   bundle: Bundle | null
   isShop: boolean
-  /** What there is instead of a card. */
-  gold: number
+  /** What the cake gives back that there is instead of a card. */
+  health: number
   /** How often one was too dear. */
   refusals: number
   /** For how many steps they have been seen like this. */
   steps: number
+}
+
+/** Which blows are crits now, and how many times as much these do. */
+type Luck = {
+  harm: number
+  isSure: boolean
+  /** One of three blows is one: which of these three it is, and how many are over. */
+  isOneInThree: boolean
+  lucky: number
+  struck: number
+  random: number
 }
 
 /** All that a run's finds have to remember. */
@@ -132,12 +134,15 @@ export type Finds = {
    */
   force: number
   stretch: number
+  crit: Luck
   /** What each of them counts. */
   tallies: Partial<Record<FindName, number>>
   /** What some of them save up, such as harm to do it all at once. */
   saved: Partial<Record<FindName, number>>
   /** The step of the run from which on those that rest can act again. */
   restsUntil: Partial<Record<FindName, number>>
+  /** The foes that burn, by number, and for how long they still do. */
+  burning: { foe: number; steps: number }[]
   /** What is in the room of this number. */
   things: Thing[]
   at: number

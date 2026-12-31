@@ -2,8 +2,10 @@ import { Container, type Text } from "pixi.js"
 import { SET_COLORS } from "@/src/draw/gear/colors"
 import { badgeOf } from "@/src/draw/gear/index"
 import { findLooks } from "@/src/draw/finds/index"
+import { THEME_COLORS } from "@/src/draw/finds/colors"
 import { createPart } from "@/src/draw/glass/part"
 import { type FindName, findOf } from "@/src/sim/finds"
+import { themes } from "@/src/sim/finds/themes"
 import type { Run } from "@/src/sim/state"
 import {
   FOUND_HEAD,
@@ -97,13 +99,19 @@ const createShared = (run: Run, names: readonly FindName[], row: number) => {
   })
 }
 
-const createFindRow = (run: Run, name: FindName, row: number) =>
-  createRow(
-    pictureOf(run, name),
-    headingOf(run, name, 28, WRAP),
-    findOf(name).does,
-    row,
-  )
+const createFindRow = (run: Run, name: FindName, row: number) => {
+  const { does, theme } = findOf(name)
+  const kind = say(themes[theme].name, WORDS_X + WRAP, 0, {
+    size: 21,
+    color: THEME_COLORS[theme],
+    isBare: true,
+  })
+  kind.anchor.set(1, 0)
+  const label = headingOf(run, name, 28, WRAP - kind.width - 14)
+  const parts = createRow(pictureOf(run, name), label, does, row)
+  kind.y = label.y + 5
+  return [...parts, kind]
+}
 const createSetRow = (
   { set, name, does }: ReturnType<typeof setsAtWork>[number],
   row: number,

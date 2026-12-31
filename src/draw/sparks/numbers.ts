@@ -23,6 +23,8 @@ type Hit = Readonly<{
   hasFelled: boolean
   /** Small harm goes on and on: its number doesn't hop, and is small if alone. */
   isQuiet?: boolean
+  /** It is larger, and has a mark behind it. */
+  isCrit?: boolean
   /** Where the blow lands, which way it goes, and where the number should go. */
   from: PointData
   direction: number
@@ -90,6 +92,8 @@ type Tag = {
   width: number
   /** The greatest part of the foe's health that one of its blows took. */
   share: number
+  /** One of its blows was a crit. */
+  isCrit?: boolean
   /** How many blows it adds up. */
   blows: number
   /** A word, or the star behind a number, that had to make way for something newer. */
@@ -123,6 +127,8 @@ const LOST = "#ff3b30"
 const HEALED = "#8df58a"
 const GOLD = "#ffd24a"
 
+/** Of a crit, and one can't miss it. */
+const CRIT_SIZE = 1.5
 /** Of harm that no blow came with. */
 const QUIET_SIZE = 0.62
 
@@ -277,6 +283,7 @@ export const createNumbers = (
     health,
     hasFelled,
     isQuiet = false,
+    isCrit: isNewCrit = false,
     from,
     direction,
     to,
@@ -287,7 +294,8 @@ export const createNumbers = (
     const value = damage + (known?.value ?? 0)
     // It looks like the greatest of the blows that it adds up.
     const share = Math.max(damage / health, known?.share ?? 0)
-    const isMighty = share >= MIGHTY_FROM
+    const isCrit = isNewCrit || (known?.isCrit ?? false)
+    const isMighty = isCrit || share >= MIGHTY_FROM
     const isScratch = share < PLAIN_FROM
     const color = hasFelled
       ? WHITE
@@ -300,7 +308,8 @@ export const createNumbers = (
     const blows = (known?.blows ?? 0) + (isQuiet ? 0 : 1)
     const grown = Math.min(MOST_GROWN, Math.max(0, blows - 1) * GROWN_BY)
     const plain = 0.8 + 0.28 * clamp((share - PLAIN_FROM) / 0.6)
-    const loud = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
+    const usual = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
+    const loud = isCrit ? CRIT_SIZE : usual
     const size = blows === 0 ? QUIET_SIZE : loud
     const holds = hasFelled || isMighty ? 32 : 24
     // One that is there already only counts on, where it is.
@@ -315,7 +324,7 @@ export const createNumbers = (
         )
       : []
     const letters = spell(
-      String(Math.max(1, Math.round(value))),
+      `${Math.max(1, Math.round(value))}${isCrit ? "!" : ""}`,
       color,
       hasFelled || isMighty,
     )
@@ -325,6 +334,7 @@ export const createNumbers = (
         key,
         value,
         share,
+        isCrit,
         blows,
         // The next blow makes it jump where it is.
         from: known ? placeOf(known, 0) : from,

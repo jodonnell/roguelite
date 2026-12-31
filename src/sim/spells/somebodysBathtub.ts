@@ -120,7 +120,7 @@ const slide = (run: Run, tub: Conjured): boolean => {
 
 export const somebodysBathtub: Spell = {
   name: "Somebody's Bathtub",
-  blurb: "Drops a bathtub ahead. Hit it, and it slides into everyone.",
+  blurb: "Drop a bathtub on enemies. Hit it, and it slides into the rest.",
   cost: 130,
   aims(run) {
     const { x, y, way } = placeFor(run)

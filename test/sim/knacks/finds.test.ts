@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
-import { isKnackUsed } from "@/src/sim/finds/knackUse"
-import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
-import { BEAT_STEPS } from "@/src/sim/finds/threeLeggedMetronome"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { createKnack } from "@/src/sim/knack"
@@ -17,12 +14,7 @@ import { play } from "../play"
  * as well. That must not go on for ever, and no knack may answer to them.
  */
 
-const HEAR_HITS = [
-  "jamJarEcho",
-  "purseWithTeeth",
-  "threeLeggedMetronome",
-] as const
-const GOLD = 10_000
+const HEAR_HITS = ["pickledBees", "threeLeggedMetronome"] as const
 const heroNames = Object.keys(heroes) as HeroName[]
 
 /** A hero with its knack and these finds, among foes. */
@@ -30,7 +22,6 @@ const amongFoes = (hero: HeroName, finds: readonly FindName[]): Run => {
   const run = fieldWith(finds, heroes[hero].stats)
   Object.assign(run, { heir: { ...run.heir, hero } })
   run.hero.knack = createKnack(hero, run.stats)
-  run.gold = GOLD
   for (const away of [-250, 150, 320]) putFoe(run, away, { isStill: false })
   return run
 }
@@ -39,7 +30,7 @@ const amongFoes = (hero: HeroName, finds: readonly FindName[]): Run => {
 const fight = (run: Run, steps: number) => {
   const keeper: Keeper = { random: seedRandom(3) }
   const { x: middle } = run.hero
-  const seen = { hits: 0, uses: 0, bites: 0, echoes: 0, beats: 0, frozen: 0 }
+  const seen = { hits: 0, bees: 0, frozen: 0 }
   let [spell, holds] = [false, false]
   for (let i = 0; i < steps; i += 1) {
     if (draw(keeper, 14) === 0) spell = !spell
@@ -56,12 +47,8 @@ const fight = (run: Run, steps: number) => {
     })
     for (const event of run.events) {
       if (event.type === "foeHit") seen.hits += 1
-      if (isKnackUsed(event)) seen.uses += 1
       if (event.type !== "find") continue
-      if (event.find === "purseWithTeeth") seen.bites += 1
-      if (event.find === "jamJarEcho") seen.echoes += 1
-      if (event.find === "threeLeggedMetronome" && event.reach > 0)
-        seen.beats += 1
+      if (event.find === "pickledBees") seen.bees += 1
     }
   }
   return seen
@@ -73,18 +60,15 @@ describe.each(heroNames)("the %s", (hero) => {
     (...finds) => {
       const steps = 2000
       const run = amongFoes(hero, finds)
-      const { hits, uses, bites, echoes, beats, frozen } = fight(run, steps)
+      const { hits, bees, frozen } = fight(run, steps)
       expect(hits).toBeGreaterThan(0)
-      expect(echoes).toBeLessThanOrEqual(uses)
-      expect(beats).toBeLessThanOrEqual(steps / BEAT_STEPS + 1)
-      expect(bites).toBeLessThanOrEqual(steps / 20)
-      expect(run.gold).toBe(GOLD - bites * BITE_COST)
+      expect(bees).toBeLessThan(steps / 8)
       expect(frozen / steps).toBeLessThan(0.6)
 
       run.rooms[run.at].foes = []
       play(run, {}, 400)
       const { things } = run.finds
-      expect(things.filter(({ lasts }) => lasts < Infinity)).toHaveLength(0)
+      expect(things).toHaveLength(0)
     },
   )
 
@@ -98,11 +82,5 @@ describe.each(heroNames)("the %s", (hero) => {
     }
     expect(left()).toEqual(expect.arrayContaining([...names]))
     expect(left().filter((find) => find === "leftBehindShadow")).toHaveLength(1)
-  })
-
-  it("lets the echoes out of the jar with its knack", () => {
-    const run = amongFoes(hero, ["jamJarEcho"])
-    // The miller hits seldom, and has flour for a throw as seldom.
-    expect(fight(run, 6000).echoes).toBeGreaterThan(0)
   })
 })

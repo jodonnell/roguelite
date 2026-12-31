@@ -3,7 +3,7 @@ import type { Weapon } from "./weapon"
 /** Off its hook at last, and it won't stop for anybody. */
 export const chandelier: Weapon = {
   name: "Runaway Chandelier",
-  blurb: "Push it round and round you. It is slow to start, and slow to turn.",
+  blurb: "Each attack spins it around you faster. It is slow to turn.",
   stats: {
     damage: 10,
     push: 1.1,

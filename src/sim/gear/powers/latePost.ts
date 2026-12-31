@@ -29,10 +29,9 @@ const hasten = ({ gear, stats }: Run) => {
 
 export const latePost: Power = {
   step(run, count) {
-    const { gear, hero } = run
+    const { hero } = run
     hasten(run)
-    if (count < WHOLE || gear.powers.feathers < MOST_FEATHERS) return
-    if (!isCutting(run)) return
+    if (count < WHOLE || !isCutting(run)) return
     launch(run, {
       look: "letter",
       isFriendly: true,
