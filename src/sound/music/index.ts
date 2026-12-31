@@ -1,19 +1,17 @@
-import { ashes } from "./ashes"
-import { below } from "./below"
-import { breathing } from "./breathing"
+import { boss } from "./boss"
+import { castle } from "./castle"
 import { daybreak } from "./daybreak"
-import { duel } from "./duel"
+import { loft } from "./loft"
 import { pages } from "./pages"
 import type { Piece } from "./piece"
 import { treasure } from "./treasure"
 
 /** All the music there is. */
 export const pieces = {
-  ashes,
-  below,
-  breathing,
+  boss,
+  castle,
   daybreak,
-  duel,
+  loft,
   pages,
   treasure,
 } satisfies Record<string, Piece>

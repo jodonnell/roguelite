@@ -1,3 +1,7 @@
+import { claimShots } from "@/src/sim/feller"
+import { isLit } from "@/src/sim/candles/candles"
+import { almanacFor } from "@/src/sim/almanac"
+import { byBoldness } from "@/src/sim/climb"
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
@@ -11,8 +15,12 @@ import type { Pair } from "./pair"
 /** Between two times that foes do something together, so that it stays special. */
 const LEAST_REST = 200
 const REST_VARIES = 160
+/** Where foes are bold, it is only so much of that. */
+const BOLD_REST = 0.45
 /** Among more foes than this, two find each other sooner. */
 const CROWD = 3
+/** What is left of that rest in a castle that is full. */
+const HOUSE_IS_FULL = 0.5
 /** They have been at ease for so long before. */
 const EASE_STEPS = 8
 const STARTLED_STEPS = 18
@@ -73,8 +81,10 @@ const part = (run: Run, team: readonly Foe[]) => {
     if (foe.mood !== "rest") setMood(foe, "idle")
   }
   const { length } = run.rooms[run.at].foes
-  const rest = LEAST_REST + draw(run, REST_VARIES)
-  run.pairRest = Math.round(rest * Math.min(1, CROWD / length))
+  const wait = byBoldness(run.rooms[run.at].boldness, 1, BOLD_REST)
+  const rest = (LEAST_REST + draw(run, REST_VARIES)) * wait
+  const sooner = isLit(run, "fullHouse") ? HOUSE_IS_FULL : 1
+  run.pairRest = Math.round(rest * Math.min(1, CROWD / length) * sooner)
 }
 
 /** Goes on with what two foes do together, or has two of them begin. */
@@ -84,7 +94,8 @@ export const stepPairs = (run: Run) => {
   const bound = foes.filter(({ bond }) => bond)
   if (bound.length === 0) {
     run.pairRest = Math.max(0, run.pairRest - 1)
-    if (run.pairRest === 0 && !run.ending) form(run)
+    const isKnown = almanacFor(run.gone).has("custom", "pairs")
+    if (run.pairRest === 0 && !run.ending && isKnown) form(run)
     return
   }
   const lead = bound.find(({ bond }) => bond?.isLead)
@@ -98,10 +109,12 @@ export const stepPairs = (run: Run) => {
     for (const foe of bound)
       foe.stunSteps = Math.max(foe.stunSteps, STARTLED_STEPS)
     pair.breaks?.({ lead, mate }, run)
+    claimShots(run, bound)
     return
   }
   const { mood, moodSteps } = lead
   const next = pair.act({ lead, mate }, run, lead.bond.beat)
+  claimShots(run, bound)
   const isEarly =
     lead.mood !== mood &&
     ((lead.mood === "windup" && !mayBegin(lead, run)) ||

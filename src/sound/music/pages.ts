@@ -1,55 +1,30 @@
-import { hold, tune } from "./hands"
-import type { Piece } from "./piece"
-import { DOWN, LATE, ROUND } from "./theme"
+import { pitchOf } from "../scale"
+import { PHRASES } from "./castle"
+import { lute, musicBox } from "./instruments"
+import { BEATS, noteAt, type Piece } from "./piece"
 
-const always = () => 1
-
-/** The family's window. Somebody plays next door, and after a while isn't alone. */
+/** The castle's tune, slowly, on a music box that stands beside the book. */
 export const pages: Piece = {
-  pace: 60 / 58 / 4,
-  sway: [1.02, 1, 1, 1.04],
-  fights: [0],
-  landing: 0,
-  round: ROUND,
-  chords: DOWN,
+  pace: 0.3,
+  phrases: PHRASES,
   parts: [
-    tune({
-      name: "piano round",
-      on: "piano",
-      line: ROUND,
-      loud: 0.42,
-      rings: 3.5,
-      breath: [0.9, 1, 1, 0.85],
-      heard: always,
-      // Every third time only the chords are left.
-      plays: (bar) => bar % 36 < 24,
-    }),
-    hold({
-      name: "piano left",
-      on: "piano",
-      chords: DOWN,
-      which: [0, 1],
-      loud: 0.36,
-      heard: always,
-    }),
-    hold({
-      name: "violas",
-      on: "violas",
-      chords: DOWN,
-      which: [3],
-      loud: 0.34,
-      joins: [7, 12],
-      heard: always,
-    }),
-    tune({
-      name: "cello",
-      on: "cello",
-      line: LATE,
-      part: 0.5,
-      loud: 0.42,
-      joins: [11, 14],
-      heard: always,
-      plays: (bar) => bar % 24 >= 12,
-    }),
+    {
+      name: "music box",
+      heard: () => 1,
+      play(synth, moment) {
+        const note = noteAt(moment.phrase.tune, moment)
+        if (note) musicBox(synth, note.pitch, 1.3, 0.11)
+      },
+    },
+    {
+      name: "lute",
+      heard: () => 1,
+      play(synth, { phrase, bar, beat, pace }) {
+        // One string after the other, over the whole of the bar.
+        if (beat % 2 > 0) return
+        const pitch = pitchOf(phrase.chords[bar][beat / 2])
+        lute(synth, pitch, pace * (BEATS - beat), 0.07)
+      },
+    },
   ],
 }

@@ -73,6 +73,7 @@ export const spikeWell: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: ["#a89cc0", "#b4a8ca", "#9c90b6"],
   shine: { x: 1920, y: 260 },
   sun: { x: 1620, y: -560 },
   back(cut) {
@@ -87,7 +88,7 @@ export const spikeWell: Character = {
     // The open sky over the court, and the far side of the cloister below it
     cut(box(1230, 60, 1380, 1560), {
       colors: SKY,
-      light: 0.8,
+      light: 0.5,
       unlit: 0.4,
       cut: (x, y) => {
         const far = Math.hypot(x - 1700, (y + 200) * 0.9)
@@ -96,7 +97,7 @@ export const spikeWell: Character = {
           Math.floor(Math.atan2(y + 200, x - 1700) * 7)
         )
       },
-      // It would throw its light only as far as the screen that it is in.
+      shines: true,
       inner: 2.6,
     })
     for (const [x, y, size] of [
@@ -236,8 +237,6 @@ export const spikeWell: Character = {
         leaves(cut, points[at * 2], points[at * 2 + 1], i + at * 2.4)
       }
     })
-  },
-  front(cut) {
     // What holds the galleries
     const spots = [
       [8, 12, 24],
@@ -309,6 +308,8 @@ export const spikeWell: Character = {
         cut: strips(0.4, 60),
       })
     }
+  },
+  front(cut) {
     // Ivy over the edges of the banks
     for (const [x, y] of [
       [1200, 1440],

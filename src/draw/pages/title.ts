@@ -8,18 +8,26 @@ import type { TitleChoice } from "@/src/session/menu"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
-import { HOW_TO_CLOSE, PALE, say } from "./text"
+import { TITLE_SIGN } from "./plates/title"
+import { CREAM, GOLD, HOW_TO_CLOSE, say } from "./text"
 import { createTurner } from "./turner"
 
 const MIDDLE = STAGE_WIDTH / 2
 const SUN = { x: MIDDLE, y: 660 }
 /** Where each of the family stands, on both sides of the way up. */
 const PLACES = [
-  { x: 1190, y: 948 },
-  { x: 742, y: 942 },
-  { x: 1352, y: 934 },
-  { x: 584, y: 930 },
-  { x: 1500, y: 922 },
+  { x: 1236, y: 948 },
+  { x: 690, y: 942 },
+  { x: 1376, y: 934 },
+  { x: 552, y: 930 },
+  { x: 1494, y: 922 },
+  { x: 424, y: 922 },
+  { x: 1632, y: 914 },
+  // These stand behind the others, where the meadow is farther away.
+  { x: 508, y: 806, size: 0.8 },
+  { x: 1426, y: 806, size: 0.8 },
+  { x: 340, y: 806, size: 0.8 },
+  { x: 1574, y: 806, size: 0.8 },
 ]
 
 /** How long the sun takes to rise over all of the window, in seconds. */
@@ -35,13 +43,15 @@ const tintAt = (light: number) =>
   (Math.round(mix(28, 255, light)) << 8) |
   Math.round(mix(66, 255, light))
 
-/** The ways on, one above the other. */
-const CHOICES: readonly Readonly<{ choice: TitleChoice; text: string }>[] = [
-  { choice: "begin", text: "Begin" },
-  { choice: "options", text: "Options" },
-  { choice: "quit", text: "Quit" },
-]
-const CHOICE = { y: 922, height: 54 }
+/** The ways on, one above the other. A family that has just begun has fewer. */
+const CHOICES: Readonly<Record<TitleChoice, string>> = {
+  begin: "Begin",
+  daily: "Castle of the day",
+  chronicle: "Chronicle",
+  options: "Options",
+  quit: "Quit",
+}
+const CHOICE = { middle: TITLE_SIGN.top + 131, height: 60, most: 246 }
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
@@ -50,11 +60,12 @@ export const createTitlePage = (hands: Hands): Page => {
   const names = Object.keys(heroes) as HeroName[]
   names.slice(0, PLACES.length).forEach((name, i) => {
     const hero = drawHero(name)
-    const { x, y } = PLACES[i]
+    const { x, y, size = 1 } = PLACES[i]
     hero.position.set(x, y)
     // All look to the castle.
-    hero.scale.set(x < MIDDLE ? 1 : -1, 1)
-    family.addChild(hero)
+    hero.scale.set(x < MIDDLE ? size : -size, size)
+    if (size < 1) family.addChildAt(hero, 0)
+    else family.addChild(hero)
   })
   const name = words("Game Name", MIDDLE, 178, {
     size: 160,
@@ -62,11 +73,11 @@ export const createTitlePage = (hands: Hands): Page => {
     hasEdge: true,
   })
   name.style.stroke = { color: "#1b1533", width: 22, join: "round" }
-  const hints = createHints(MIDDLE, 0, 34)
-  const others = CHOICES.map(({ choice, text }, i) => {
-    const y = CHOICE.y + i * CHOICE.height
-    const label = say(text, MIDDLE, y, { size: 32, color: PALE })
-    const target = new Container({ y, eventMode: "static", cursor: "pointer" })
+  const hints = createHints(MIDDLE, 0, 38, undefined, GOLD)
+  const others = (Object.keys(CHOICES) as TitleChoice[]).map((choice) => {
+    const text = CHOICES[choice]
+    const label = say(text, MIDDLE, 0, { size: 34, color: CREAM, isBare: true })
+    const target = new Container({ eventMode: "static", cursor: "pointer" })
     const half = CHOICE.height / 2
     target.hitArea = new Rectangle(MIDDLE - 170, -half, 340, half * 2)
     target.on("pointerover", () => hands.menu.pointAtTitle(choice))
@@ -74,7 +85,7 @@ export const createTitlePage = (hands: Hands): Page => {
       hands.menu.pointAtTitle(choice)
       hands.press("confirm")
     })
-    return { choice, text, y, label, target }
+    return { choice, text, label, target }
   })
   const refused = say(HOW_TO_CLOSE, MIDDLE, 268, { size: 30 })
   const text = new Container({
@@ -95,12 +106,15 @@ export const createTitlePage = (hands: Hands): Page => {
   })
   let time = 0
   let isRising = false
+  let choices: readonly TitleChoice[] = []
 
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter() {},
-    draw(_, { seconds, shown }) {
+    draw({ screen }, { seconds, shown }) {
+      if (screen.name === "title") choices = screen.choices
       const glow = surface.glow()
       if (glow) time += seconds
       if (glow && !isRising) {
@@ -120,14 +134,19 @@ export const createTitlePage = (hands: Hands): Page => {
       refused.visible = hands.menu.quitting === "refused"
       name.alpha = smooth(0.5, 2, time)
       name.y = mix(196, 178, smooth(0.5, 2.4, time))
-      for (const { choice, text: says, label, y } of others) {
+      const { middle, height, most } = CHOICE
+      const apart = Math.min(height, most / choices.length)
+      for (const { choice, text: says, label, target } of others) {
+        const i = choices.indexOf(choice)
+        const y = middle + (i - (choices.length - 1) / 2) * apart
         const isChosen = choice === hands.menu.title
-        label.visible = !isChosen
+        target.visible = i >= 0
+        target.y = label.y = y
+        label.visible = i >= 0 && !isChosen
         if (!isChosen) continue
         hints.view.y = y
         hints.draw([["confirm", says]], hands.device())
       }
-      hints.view.alpha = 0.92 + 0.08 * Math.sin(time * 2.6)
       surface.draw(seconds, shown, [
         {
           ...SUN,

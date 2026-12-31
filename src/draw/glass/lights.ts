@@ -1,7 +1,7 @@
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { spellLooks } from "../spells"
 import type { Light } from "./filter"
+import type { Lantern } from "./room"
 import { castleLight, heroLight } from "./nightfall"
 
 type Color = Light["color"]
@@ -12,13 +12,23 @@ const SPELL: Color = [0.8, 1, 0.45]
 const PETAL: Color = [0.75, 0.4, 1]
 const SPARK: Color = [1, 0.9, 0.7]
 
+/** There is room for a few lights, and the nearest are seen best. */
+const NEAR_LANTERNS = 3
+
+const partsOf = (color: string): Color => {
+  const all = parseInt(color.slice(1), 16)
+  return [all >> 16, (all >> 8) & 255, all & 255].map(
+    (part) => part / 255,
+  ) as unknown as Color
+}
+
 /** A blow lights the glass up for this many steps. */
 const SPARK_STEPS = 12
 
 /** The witch's fireflies as they fly by, and her flowers that are open. */
 const gardenLights = ({ hero }: Run): Light[] => {
   if (hero.knack?.of !== "foxglove") return []
-  const { swarm, flowers } = hero.knack
+  const { swarm, flowers, bolts } = hero.knack
   const flying = swarm
     ? [{ x: swarm.x, y: swarm.y, reach: 250, color: SPELL, strength: 0.9 }]
     : []
@@ -31,7 +41,14 @@ const gardenLights = ({ hero }: Run): Light[] => {
       color: PETAL,
       strength: 0.6,
     }))
-  return [...flying, ...open]
+  const thrown = bolts.map(({ x, y, isFull, fed }) => ({
+    x,
+    y,
+    reach: isFull ? 380 : 210,
+    color: fed.length > 0 ? PETAL : SPELL,
+    strength: isFull ? 1.2 : 0.7,
+  }))
+  return [...flying, ...thrown, ...open]
 }
 
 /**
@@ -53,18 +70,20 @@ export const createLights = () => {
     all(
       run: Run,
       lamps: readonly { x: number; y: number }[],
+      lanterns: readonly Lantern[],
       time: number,
-      /** The corner of the screen that they are for. */
-      corner: { x: number; y: number },
       /** What shines from the furniture. */
       furniture: readonly Light[] = [],
     ): Light[] {
       const { hero, shots, conjured } = run
       const middle = hero.y - hero.height / 2
+      const farFrom = ({ x, y }: { x: number; y: number }) =>
+        Math.hypot(x - hero.x, y - hero.y)
       const flicker = (i: number) =>
         0.92 + 0.08 * Math.sin(time * (0.2 + i * 0.05) + i * 2)
       const warnings = run.rooms[run.at].foes
         .filter(({ mood }) => mood === "windup")
+        .toSorted((a, b) => farFrom(a) - farFrom(b))
         .map(({ x, y, height }) => ({
           x,
           y: y - height / 2,
@@ -72,11 +91,9 @@ export const createLights = () => {
           color: DANGER,
           strength: 0.9,
         }))
-      const nearLamps = lamps.toSorted(
-        (a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x),
-      )
+      const nearLamps = lamps.toSorted((a, b) => farFrom(a) - farFrom(b))
       const left = castleLight(run)
-      const others: Light[] = [
+      const others = [
         ...sparks.toReversed().map(({ x, y, steps, big }) => ({
           x,
           y,
@@ -104,6 +121,16 @@ export const createLights = () => {
           }
         }),
         ...furniture,
+        ...lanterns
+          .toSorted((a, b) => farFrom(a) - farFrom(b))
+          .slice(0, NEAR_LANTERNS)
+          .map(({ x, y, color }) => ({
+            x,
+            y,
+            reach: 210,
+            color: partsOf(color),
+            strength: 0.42,
+          })),
         ...nearLamps.map(({ x, y }, i) => ({
           x,
           y,
@@ -112,7 +139,7 @@ export const createLights = () => {
           strength: 0.95 * flicker(i),
         })),
       ]
-      const thrown: Light[] = [
+      return [
         {
           x: hero.x + hero.facing * 20,
           y: middle - 20,
@@ -125,20 +152,6 @@ export const createLights = () => {
           strength: light.strength * left,
         })),
       ]
-      // There is room for a few only, so those that don't get here don't count.
-      return thrown
-        .map((light) => ({
-          ...light,
-          x: light.x - corner.x,
-          y: light.y - corner.y,
-        }))
-        .filter(
-          ({ x, y, reach }) =>
-            x > -reach &&
-            x < SCREEN_WIDTH + reach &&
-            y > -reach &&
-            y < SCREEN_HEIGHT + reach,
-        )
     },
   }
 }

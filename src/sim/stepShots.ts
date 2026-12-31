@@ -1,10 +1,14 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
+import { hitBack } from "./chick"
+import { cutThread } from "./foes/eiderdowagerFalls"
 import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
+import { serveBack } from "./finds/cheatingRacket"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
+import { ownWays } from "./ownWays"
 import type { Shot, ShotLook } from "./shots"
-import { goItsWay, meetWall, sendBack } from "./shotWays"
+import { goItsWay, meetWall, returnShot, sendBack, SUNG } from "./shotWays"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
@@ -16,11 +20,17 @@ const SEEK_TURN = 0.14
 /** What a splash takes, as a part of what the shot does. */
 const SPLASH_PART = 0.5
 
-const UNCUT: readonly ShotLook[] = [
+/** Whether a blade gets through this shot, and turns it. */
+export const canCut = ({ look, isFriendly }: Shot) =>
+  !isFriendly && !UNCUT.includes(look)
+
+/** No blade and no bell stops these. */
+export const UNCUT: readonly ShotLook[] = [
   "bell",
   "groan",
   "gust",
   "honk",
+  "hoot",
   "knell",
   "puddle",
   "squeal",
@@ -47,11 +57,19 @@ const canScoop = (run: Run, { look }: Shot) =>
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
-    if (canScoop(run, shot)) {
+    if (shot.look === "chick") hitBack(run, shot)
+    else if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
-    } else if (!UNCUT.includes(shot.look) && !sendBack(run, shot))
+    } else if (UNCUT.includes(shot.look)) sendBack(run, shot)
+    else if (shot.look === "button") {
+      // It holds a thread that has to be cut, so it isn't sent back.
       burst(run, shot)
+      cutThread(run)
+    } else if (!serveBack(run, shot) && !sendBack(run, shot)) {
+      if (run.stats.returnsShots) returnShot(run, shot)
+      else burst(run, shot)
+    }
   }
 }
 
@@ -61,8 +79,10 @@ const isInWall = ({ rooms, at }: Run, { x, y, height }: Shot) =>
 /** Whether it has left by a door, and won't fall back in as from the ceiling. */
 const isGone = (run: Run, shot: Shot) => {
   const { grid } = run.rooms[run.at]
-  const { left, right, top } = boxOf(shot)
-  return right < 0 || left > grid[0].length * CELL || top > grid.length * CELL
+  const { left, right, top, bottom } = boxOf(shot)
+  const isOver = bottom < 0 && shot.gravity === 0 && shot.vy <= 0
+  const wide = grid[0].length * CELL
+  return isOver || right < 0 || left > wide || top > grid.length * CELL
 }
 
 const FULL_TURN = 1
@@ -100,6 +120,7 @@ const flyOn = (run: Run, shot: Shot): boolean => {
   if (shot.helpings === 0) return false
   if (!seekFoe(run, shot, FULL_TURN, () => true)) return false
   shot.helpings -= 1
+  shot.damage *= run.stats.helpingGrows
   shot.age = 0
   return true
 }
@@ -129,7 +150,14 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
   shot.struck.push(foe.id)
   // What stands still throws a foe back to where it came from.
   const way = shot.vx || foe.x - shot.x
-  hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1, { kind: "shot" })
+  const { freeze } = run
+  const { damage, look } = shot
+  // What came out of the pair goes down the throat of who made it.
+  const isMighty = look === "puff" || SUNG.includes(look)
+  const how = { kind: "shot", look, isMighty } as const
+  hurtFoe(run, foe, damage, way < 0 ? -1 : 1, how)
+  const isThere = run.rooms[run.at].foes.includes(foe)
+  if (shot.isLight && isThere) run.freeze = freeze
   splash(run, shot, foe)
   return !flyOn(run, shot)
 }
@@ -139,6 +167,11 @@ const hitHero = (run: Run, shot: Shot): boolean =>
 
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
+    const ownWay = ownWays[shot.look]
+    if (ownWay) {
+      ownWay(run, shot)
+      continue
+    }
     holdStill(shot)
     const usual = shot.isFriendly ? 1 : run.help.pace
     shot.age += usual

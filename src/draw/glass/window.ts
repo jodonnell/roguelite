@@ -8,7 +8,6 @@ import {
   channelsOf,
   clamp,
   cloudAt,
-  colorGlass,
   crossingsAt,
   type Cuts,
   develop,
@@ -400,6 +399,8 @@ const tonesOf = ({ red, green, blue }: Pane, painted: Painted): Tones => {
 /** How far each pixel is from the edge of the lead, and how the lead shines. */
 type Lines = Readonly<{ far: Float32Array; shine: Float32Array }>
 
+const OUTSIDE = 6
+
 /** Draws the lead as a pen would, with a line that swells and thins. */
 const drawLines = (
   { places, panes, width }: Cuts,
@@ -432,13 +433,20 @@ const drawLines = (
     rough[i] = Math.min(40, long - half)
     shine[i] = Math.max(0, (toX * 0.5 - toY * 0.8) / half)
   }
-  // Pixels make steps in it, which are smoothed away.
+  // Pixels make steps in it, which are smoothed away. Nothing is seen of those
+  // that lie well outside.
   let far = rough
+  const last = places.length - 1
   for (const step of [1, width, 1, width]) {
-    const made = new Float32Array(places.length)
-    for (let i = 0; i < places.length; i += 1) {
-      const at = (by: number) => far[i + by * step] ?? far[i]
-      made[i] = (at(-2) + at(2) + (at(-1) + at(1)) * 4 + far[i] * 6) / 16
+    const made = far.slice()
+    for (let i = 2 * step; i <= last - 2 * step; i += 1) {
+      if (places[i] === 0 && far[i] > OUTSIDE) continue
+      made[i] =
+        (far[i - 2 * step] +
+          far[i + 2 * step] +
+          (far[i - step] + far[i + step]) * 4 +
+          far[i] * 6) /
+        16
     }
     far = made
   }
@@ -555,6 +563,43 @@ const paintWindow = (cuts: Cuts, shapes: readonly PaintedShape[]): Painting => {
   return { normal, flash, width, height, left, top }
 }
 
-/** Paints what is cut. It takes long, so it is done on another thread. */
-export const paintCuts = (cuts: Cuts): Painting =>
-  cuts.shapes ? paintWindow(cuts, cuts.shapes) : colorGlass(cuts)
+/** The same picture, half as wide and half as high. */
+const halve = (
+  pixels: Uint8Array,
+  width: number,
+  height: number,
+): Uint8Array<ArrayBuffer> => {
+  const wide = Math.ceil(width / 2)
+  const high = Math.ceil(height / 2)
+  const half = new Uint8Array(wide * high * 4)
+  for (let row = 0; row < high; row += 1) {
+    const above = row * 2 * width
+    const below = Math.min(row * 2 + 1, height - 1) * width
+    for (let column = 0; column < wide; column += 1) {
+      const left = column * 2
+      const right = Math.min(left + 1, width - 1)
+      const to = (row * wide + column) * 4
+      for (let i = 0; i < 4; i += 1) {
+        half[to + i] =
+          (pixels[(above + left) * 4 + i] +
+            pixels[(above + right) * 4 + i] +
+            pixels[(below + left) * 4 + i] +
+            pixels[(below + right) * 4 + i] +
+            2) >>
+          2
+      }
+    }
+  }
+  return half
+}
+
+/**
+ * Paints what is cut. It takes long, so it is done on another thread. The glare is
+ * seen for a moment only, so a quarter of its pixels will do: all that is painted
+ * for a run lies on the graphics card.
+ */
+export const paintCuts = (cuts: Cuts): Painting => {
+  const painting = paintWindow(cuts, cuts.shapes)
+  const { flash, width, height } = painting
+  return { ...painting, flash: halve(flash, width, height) }
+}

@@ -6,7 +6,7 @@ export type Maker = number | string
 /** How quickly a voice breaks off: at once, but without a click. */
 const FADE_SECONDS = 0.025
 /** After this long, any voice has ended by itself. */
-const LONGEST_SECONDS = 11
+const LONGEST_SECONDS = 4
 
 type Voice = Readonly<{ makers: Set<Maker>; gain: GainNode; until: number }>
 

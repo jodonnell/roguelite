@@ -1,3 +1,6 @@
+import { applyBoons, type DeedName, namesFrom } from "./deeds"
+import { wear, type Worn } from "./gear"
+import { almanacFor, MANY_GONE } from "./almanac"
 import { type HeroName, heroes } from "./heroes"
 import type { Ancestor } from "./legacy"
 import { FIRST_NAMES, LAST_NAMES } from "./names"
@@ -37,42 +40,63 @@ const lastNameOf = ({ name }: Heir) => name.split(" ").slice(1).join(" ")
 
 /**
  * Draws a few heirs that have nothing in common with each other, though some have
- * something of those who went before them.
+ * something of those who went before them, and some are named after what the family
+ * has done. Whoever is new to the family is one of them.
  */
-export const drawHeirs = (keeper: Family): Heir[] => {
+export const drawHeirs = (
+  keeper: Family,
+  gone = keeper.family?.length ?? MANY_GONE,
+  deeds: readonly DeedName[] = [],
+): Heir[] => {
   const { family = [] } = keeper
+  const firstNames = [...FIRST_NAMES, ...namesFrom(deeds, "first")]
+  const lastNames = [...LAST_NAMES, ...namesFrom(deeds, "last")]
+  // The very first isn't drawn: see `firstCastle.ts`.
+  const { has, isNew: isFresh } = almanacFor(Math.max(1, gone))
   const last = family.at(-1)
   const heirs: Heir[] = []
   const recent = family.slice(-REMEMBERED)
   const used: string[] = recent.map(({ name }) => name.split(" ")[0])
   // Who has the name of somebody from the family takes after that one.
   const taken = recent.map(lastNameOf)
-  const otherNames = LAST_NAMES.filter((name) => !taken.includes(name))
+  const otherNames = lastNames.filter((name) => !taken.includes(name))
   const isNew = (item: string) => !used.includes(item)
   const pickNew = <Item extends string>(items: readonly Item[]) =>
     pick(keeper, items.filter(isNew))
+  const open = {
+    hero: (Object.keys(heroes) as HeroName[]).filter((one) => has("hero", one)),
+    quirk: (Object.keys(quirks) as QuirkName[]).filter((one) =>
+      has("quirk", one),
+    ),
+  }
+  const freshOf = {
+    hero: () => open.hero.filter((one) => isFresh("hero", one) && isNew(one)),
+    quirk: () =>
+      open.quirk.filter((one) => isFresh("quirk", one) && isNew(one)),
+  }
+  /** What has just opened comes first, and then any that is open. */
+  const pickHero = () =>
+    pickNew(freshOf.hero().length > 0 ? freshOf.hero() : open.hero)
+  const pickQuirk = () =>
+    pickNew(freshOf.quirk().length > 0 ? freshOf.quirk() : open.quirk)
 
   for (let i = 0; i < HEIRS; i += 1) {
     const isLike = last && draw(keeper, TAKES_AFTER) === 0
+    // Nobody takes after an elder in what the last heirs are needed to show.
+    const isFree = (way: "hero" | "quirk") => freshOf[way]().length < HEIRS - i
     const likeness = isLike
-      ? likenessTo(keeper, i === 0 ? last : pick(keeper, family), isNew)
+      ? likenessTo(keeper, i === 0 ? last : pick(keeper, family), isNew, isFree)
       : null
-    const hero =
-      likeness?.in === "hero"
-        ? likeness.of.hero
-        : pickNew(Object.keys(heroes) as HeroName[])
+    const hero = likeness?.in === "hero" ? likeness.of.hero : pickHero()
     used.push(hero)
-    const quirk =
-      likeness?.in === "quirk"
-        ? likeness.of.quirk
-        : pickNew(Object.keys(quirks) as QuirkName[])
+    const quirk = likeness?.in === "quirk" ? likeness.of.quirk : pickQuirk()
     used.push(quirk)
     const isOdder =
       family.length >= OLD_FAMILY && draw(keeper, HAS_SECOND) === 0
     const second = isOdder
-      ? pickNew(Object.keys(quirks) as QuirkName[])
+      ? pickNew(open.quirk.filter((one) => !isFresh("quirk", one)))
       : undefined
-    const first = pickNew(FIRST_NAMES)
+    const first = pickNew(firstNames)
     const surname = likeness ? lastNameOf(likeness.of) : pickNew(otherNames)
     used.push(first, surname)
     if (second) used.push(second)
@@ -93,21 +117,26 @@ const likenessTo = (
   keeper: Keeper,
   of: Ancestor,
   isNew: (item: string) => boolean,
+  isFree: (way: "hero" | "quirk") => boolean,
 ): Likeness | null => {
   if (!isNew(lastNameOf(of))) return null
-  const ways = (["hero", "quirk"] as const).filter((way) => isNew(of[way]))
+  const ways = (["hero", "quirk"] as const).filter(
+    (way) => isNew(of[way]) && isFree(way),
+  )
   return ways.length > 0 ? { of, in: pick(keeper, ways) } : null
 }
 
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades and by its quirks. The weapon is one that it has found, or null for the
- * one that it sets out with.
+ * upgrades, by what the family has done, by what it wears and by its quirks. The
+ * weapon is one that it has found, or null for the one that it sets out with.
  */
 export const statsOf = (
   heir: Heir,
   levels: Levels,
   weapon: WeaponName | null = null,
+  worn: Worn = {},
+  deeds: readonly DeedName[] = [],
 ): Stats => {
   const kind = heroes[heir.hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
@@ -117,6 +146,8 @@ export const statsOf = (
     const level = levels[name] ?? 0
     if (level > 0 && (onlyFor ?? heir.hero) === heir.hero) change(stats, level)
   }
+  applyBoons(stats, deeds, heir.hero)
+  wear(stats, worn)
   for (const { change } of quirksOf(heir)) change?.(stats)
   return stats
 }

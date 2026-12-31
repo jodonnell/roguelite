@@ -51,6 +51,7 @@ export const createRoom = (
   const grid = gridWith(plan, open)
   return {
     grid,
+    painted: null,
     screens: plan.screens,
     doors: open,
     leaves: findLeaves(grid),
@@ -60,6 +61,7 @@ export const createRoom = (
     lostFoes: foes.length,
     fallen: [],
     riches: 1,
+    boldness: 0,
     foes,
     props: plan.marks.flatMap(({ mark, x, y }, id) => {
       const kind = propByMark(mark)
@@ -70,6 +72,11 @@ export const createRoom = (
     traps: createTraps(traps, grid),
     lecterns: [],
     siege: null,
+    spikes: grid.flatMap((cells, row) =>
+      cells.flatMap((cell, column) =>
+        cell === "spikes" ? [{ column, row }] : [],
+      ),
+    ),
     stands: [],
   }
 }

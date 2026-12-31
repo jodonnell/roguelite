@@ -84,6 +84,8 @@ describe("Auntie Drizzle", () => {
   it("has sold enough after two", () => {
     const { run } = beside(5000)
     clear(run)
+    if (!run.finds.seller) throw new Error("She isn't there")
+    run.finds.seller.stock = ["lateClock", "pickledBees", "sockThunder"]
     press(run, "up")
     press(run, "attack")
     press(run, "attack")

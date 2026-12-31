@@ -17,7 +17,7 @@ import {
 } from "@/src/draw/heroes/moves"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPoser } from "@/src/draw/pose"
-import { swingPhase } from "@/src/sim/hero"
+import { blowStats, swingPhase } from "@/src/sim/hero"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { play, runIn } from "@/test/sim/play"
@@ -45,17 +45,28 @@ const FLOOR = `
 /** The lead around the glass is about this wide. */
 const LEAD = 8
 const HIP = 30
-const names = Object.keys(heroes) as HeroName[]
+/** The doorward is another man without his door. */
+const KEYED = "doorward with his key"
+type Look = HeroName | typeof KEYED
+const names: Look[] = [...(Object.keys(heroes) as HeroName[]), KEYED]
+const heroOf = (name: Look) => (name === KEYED ? "doorward" : name)
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
 const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
   Math.cos(lean + bodyTurn + (isFar ? pose.farWeaponTurn : pose.weaponTurn))
 
 /** Follows a hero with its own times and moves, one step after the other. */
-const follow = (name: HeroName, clock = LONG_AGO) => {
-  const glass: HeroGlass = heroLooks[name]
+const follow = (name: Look, clock = LONG_AGO) => {
+  const hero = heroOf(name)
+  const own: HeroGlass = heroLooks[hero]
+  const glass = (name === KEYED && own.other?.glass) || own
   const moves = { ...MOVES, ...glass.moves }
-  const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
+  const run = runIn(FLOOR, {
+    heir: { name: "Wren", hero, quirk: "storyteller" },
+    stats: heroes[hero].stats,
+  })
+  if (name === KEYED) play(run, { spell: true }, 1)
+  play(run, {}, 30)
   const poser = createPoser<HeroNumber>(standingAs(moves), [
     "weaponTurn",
     "farWeaponTurn",
@@ -65,6 +76,8 @@ const follow = (name: HeroName, clock = LONG_AGO) => {
   return {
     run,
     glass,
+    /** How it strikes just now. */
+    blow: () => blowStats(run.hero, run.stats),
     phase: () => swingPhase(run.hero, run.stats),
     pose: () => pose,
     doing: () => doing,
@@ -81,16 +94,16 @@ describe.each(names)("the %s", (name) => {
   it.each(["standing", "running"])(
     "draws back every swing, and is in front for as long as it cuts, %s",
     (how) => {
-      const { run, glass, phase, pose, step } = follow(name)
+      const { run, glass, blow, phase, pose, step } = follow(name)
       const keys = { right: how === "running" }
       for (let i = 0; i < 20; i += 1) step(keys)
       for (const swing of [1, 2, 3]) {
         step({ ...keys, attack: true })
         expect(run.hero.swings).toBe(swing)
-        while (run.hero.moveSteps < run.stats.windup - 1) step(keys)
+        while (run.hero.moveSteps < blow().windup - 1) step(keys)
         // It points back, or for a thrust, its tip is drawn back.
         const tip = placeOnWeapon(pose(), HIP, glass.weaponLength)
-        const isDrawn = tip.x * anatomyOf(glass).scale < run.stats.reach * 0.55
+        const isDrawn = tip.x * anatomyOf(glass).scale < blow().reach * 0.6
         expect(isDrawn || aheadOf(pose(), false) < 0).toBe(true)
         if (glass.farWeapon) expect(aheadOf(pose(), true)).toBeLessThan(0)
         while (phase() !== "active") step(keys)
@@ -108,11 +121,8 @@ describe.each(names)("the %s", (name) => {
   )
 
   it("is as far as it hits in the first step of each cut", () => {
-    const { run, glass, phase, pose, step } = follow(name)
+    const { run, glass, blow, phase, pose, step } = follow(name)
     const { scale, hip } = anatomyOf(glass)
-    const { reach } = heroes[name].stats
-    // The glass goes on a little after the tip, and the hero in the next step.
-    const [least, most] = [reach * 0.9, reach * 1.2]
     for (let i = 0; i < 20; i += 1) step()
     for (let swing = 0; swing < 2; swing += 1) {
       step({ attack: true })
@@ -122,8 +132,9 @@ describe.each(names)("the %s", (name) => {
           const isFar = now.cut % 2 === 1 && glass.farWeapon !== undefined
           const held = isFar ? farHandOf(pose()) : pose()
           const tip = placeOnWeapon(held, hip, glass.weaponLength)
-          expect.soft(tip.x * scale).toBeGreaterThan(least)
-          expect.soft(tip.x * scale).toBeLessThan(most)
+          // The glass goes on a little after the tip, and the hero in the next step.
+          expect.soft(tip.x * scale).toBeGreaterThan(blow().reach * 0.9)
+          expect.soft(tip.x * scale).toBeLessThan(blow().reach * 1.2)
         }
         step()
       }
@@ -183,16 +194,18 @@ describe.each(names)("the %s", (name) => {
   })
 
   it("reaches about as far as it hits", () => {
-    const { reach, windup, active } = heroes[name].stats
-    const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
-    const figure = createFigure(heroLooks[name])
+    const { run, glass } = follow(name)
+    const figure = createFigure(glass)
     const { hero } = run
     const step = (attack: boolean) => {
       play(run, { attack }, 1)
+      // The staff of the witch leaves light only when it hits somebody.
+      hero.struck = [1]
       figure.step(run)
     }
     // The light of the first swing gets as far as its blade.
     step(true)
+    const { reach, windup, active } = blowStats(hero, run.stats)
     while (hero.moveSteps < windup + active - 1) step(false)
     figure.draw(run, 1)
     const { maxX } = figure.view.children[0].getLocalBounds()

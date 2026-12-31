@@ -1,8 +1,10 @@
 import { holdStill } from "./body"
 import type { GameEvent } from "./events"
+import { blowStats } from "./hero"
 import { type SpellName, spells } from "./spells"
 import { type Deed, effortOf, type HeldSpell, type Spell } from "./spells/spell"
 import type { Run } from "./state"
+import { blowPages, isGiven } from "./tricks/pages"
 
 /*
  * Casts the spells that heroes find on their way, one at a time. They come on top
@@ -47,21 +49,30 @@ export const castFound = (run: Run) => {
     (isReflex && (hero.move === "hurt" || hero.move === "knack"))
   if (!isAble || run.ending) return
   hero.conjureWait = 0
-  if (spell.effort < cost || !cast(run)) {
+  const isFree = isGiven(run)
+  if ((!isFree && spell.effort < cost) || !cast(run)) {
     say(run, spell.name, "failed")
     return
   }
-  spell.effort -= cost
+  if (!isFree) spell.effort -= cost
+  hero.hasCast = true
+  blowPages(run)
   hero.conjuring = CONJURING_STEPS
   say(run, spell.name, "cast")
 }
 
+/** What one hit of the blow that the hero is at brings. One that is held back takes longer. */
+export const effortOfBlow = ({ hero, stats }: Run) =>
+  effortOf(blowStats(hero, stats)) + hero.charge / stats.cuts
+
 /** Counts the blows among what has just happened towards the next cast. */
-export const chargeSpell = (run: Run, events: readonly GameEvent[]) => {
-  const { hero, spell, stats } = run
+export const chargeSpell = (
+  run: Run,
+  events: readonly GameEvent[],
+  effort = effortOfBlow(run),
+) => {
+  const { spell, stats } = run
   if (!spell) return
-  // A blow that was held back has taken longer.
-  const effort = effortOf(stats) + hero.charge / stats.cuts
   const hits = events.filter(({ type }) => type === "foeHit").length
   const before = Math.floor(castsOf(run))
   const most = spellOf(spell.name).cost * stats.casts

@@ -89,6 +89,27 @@ describe("a slanting ceiling", () => {
     }
   })
 
+  it("stops a head also where the feet have just passed a ledge", () => {
+    const porch = readPicture(String.raw`
+################
+######//........
+####//..........
+################
+`).grid.slice(0, 3)
+    const ledge = porch[0].map(() => "platform" as const)
+    const air = porch[0].map(() => "empty" as const)
+    const room = [...porch, air, ledge, air, air]
+    for (let from = 4.6; from < 8; from += 0.05) {
+      for (let low = 1; low < 30; low += 3) {
+        const body = createBody(from * CELL, 4 * CELL + low, 56, 126)
+        if (isIn(body, room)) continue
+        body.vy = -20
+        moveBody(body, room)
+        expect(isIn(body, room), `from ${from}, ${low} under`).toBe(false)
+      }
+    }
+  })
+
   it("lets one walk under it as far as the head goes", () => {
     const low = readPicture(String.raw`
 ################

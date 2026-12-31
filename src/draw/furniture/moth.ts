@@ -1,3 +1,4 @@
+import { EYE_LIGHT, lampEye } from "@/src/draw/glass/gaze"
 import { Container } from "pixi.js"
 import { BACK_WIDTH } from "@/src/sim/furniture/moth"
 import { placeOf } from "../between"
@@ -59,9 +60,18 @@ const head: Glass = [
     outer: 6,
     cut: (x) => (x < 24 ? 0 : 1),
   },
-  { points: oval(40, 2, 21, 23), colors: ["#fff4d8"], light: 1, outer: 5 },
-  { points: oval(47, 2, 10, 13), colors: ["#3a2458"], light: 0.35, outer: 2 },
-  { points: oval(50, -4, 4), colors: ["#ffffff"], light: 1.1, outer: 0 },
+  ...lampEye(
+    {
+      x: 41,
+      y: 2,
+      size: 19,
+      color: EYE_LIGHT,
+      high: "#fff8c0",
+      dark: "#3a2458",
+      inward: 1,
+    },
+    "calm",
+  ),
   {
     points: [48, 30, 60, 34, 52, 42, 40, 38],
     colors: ["#8a5a5a"],

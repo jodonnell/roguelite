@@ -1,15 +1,17 @@
+import { almanacFor } from "@/src/sim/almanac"
 import { isWon } from "@/src/sim/room"
+import { pieceNear } from "@/src/sim/gear/ground"
 import type { Input } from "@/src/sim/input"
 import { scatterGold } from "@/src/sim/loot"
-import { draw } from "@/src/sim/random"
+import { pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { giveFind } from "./bag"
 import type { Bundle, Offer, Seller } from "./find"
-import { floorUnder } from "./harm"
-import { type FindName, findNames } from "./index"
+import { floorUnder, hasFind, heroMiddle, tell } from "./harm"
+import { type FindName, findNames, findOf } from "./index"
 
 /*
  * Where finds come from. The first chest that breaks in a treasure room has a
@@ -37,15 +39,25 @@ export const priceOf = ({ finds: { seller } }: Run): number =>
 
 export const hasSoldOut = ({ sold }: Seller) => sold >= PRICES.length
 
-/** Finds that the hero neither has nor could buy already. */
+/**
+ * Finds that the hero neither has nor could buy already. As long as there are others,
+ * no two are about the same, so that there is something to choose.
+ */
 const drawCards = (run: Run): FindName[] => {
   const { has, seller } = run.finds
-  const left = findNames.filter(
-    (name) => !has.includes(name) && !seller?.stock.includes(name),
-  )
   const cards: FindName[] = []
-  while (cards.length < CARDS && left.length > 0) {
-    cards.push(...left.splice(draw(run, left.length), 1))
+  const left = () =>
+    findNames.filter(
+      (name) =>
+        !has.includes(name) &&
+        !seller?.stock.includes(name) &&
+        !cards.includes(name),
+    )
+  const isNew = (name: FindName) =>
+    cards.every((other) => findOf(other).about !== findOf(name).about)
+  while (cards.length < CARDS && left().length > 0) {
+    const others = left().filter(isNew)
+    cards.push(pick(run, others.length > 0 ? others : left()))
   }
   return cards
 }
@@ -56,9 +68,9 @@ const isAt = (
   within: number,
 ) => hero.isGrounded && hero.y === y && Math.abs(hero.x - x) < within
 
-/** Up takes weapons as well: it is for whatever is nearer. */
-const isWeaponNearer = (run: Run, x: number): boolean => {
-  const stand = standNear(run)
+/** Up takes weapons and gear as well: it is for whatever is nearer. */
+const isOtherNearer = (run: Run, x: number): boolean => {
+  const stand = pieceNear(run) ?? standNear(run)
   const { hero } = run
   return (
     stand !== undefined && Math.abs(stand.x - hero.x) < Math.abs(x - hero.x)
@@ -72,7 +84,7 @@ export const bundleNear = (run: Run): Bundle | undefined =>
       bundle.room === run.at &&
       bundle.age >= BUNDLE_FALLS &&
       isAt(run, bundle, BUNDLE_WITHIN) &&
-      !isWeaponNearer(run, bundle.x),
+      !isOtherNearer(run, bundle.x),
   )
 
 /** Whether she is there, with her umbrella open and something to sell. */
@@ -83,7 +95,7 @@ export const canBuy = (run: Run): boolean => {
     seller.openSteps > 0 &&
     !hasSoldOut(seller) &&
     isAt(run, seller, SELLER_WITHIN) &&
-    !isWeaponNearer(run, seller.x)
+    !isOtherNearer(run, seller.x)
   )
 }
 
@@ -92,11 +104,10 @@ export const canOpen = (run: Run): boolean =>
   bundleNear(run) !== undefined || canBuy(run)
 
 const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
-  const isGreedy = run.finds.has.includes("greedyWishbone")
   run.finds.offer = {
     ...offer,
     chosen: 0,
-    picks: isGreedy && !offer.isShop ? 2 : 1,
+    picks: 1,
     gold: Math.round(GOLD_INSTEAD * run.stats.goldShare),
     refusals: 0,
     steps: 0,
@@ -115,6 +126,7 @@ const putBundle = (run: Run, x: number, y: number) => {
 /** Has bundles come out of what broke or fell in this step. */
 const findBundles = (run: Run) => {
   const { finds, castle, at } = run
+  if (!almanacFor(run.gone).has("custom", "finds")) return
   // One of a pair may fall while the other still fights.
   const isLordless = !run.rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
   const isTreasure = rooms[castle.rooms[at].template].kind === "treasure"
@@ -177,6 +189,18 @@ const decline = (run: Run, { bundle, gold }: Offer) => {
   close(run)
 }
 
+/** Puts a card into the bag, and leaves the others. */
+const giveCard = (run: Run, offer: Offer, name: FindName) => {
+  const { x, y } = run.hero
+  giveFind(run, name)
+  run.events.push({ type: "gained", find: name, x, y })
+  offer.cards = offer.cards.filter((other) => other !== name)
+  const { seller } = run.finds
+  if (offer.isShop && seller) {
+    seller.stock = seller.stock.filter((other) => other !== name)
+  }
+}
+
 const take = (run: Run, offer: Offer) => {
   const { finds, hero } = run
   const name = offer.cards[offer.chosen]
@@ -190,12 +214,14 @@ const take = (run: Run, offer: Offer) => {
     }
     run.gold -= price
     finds.seller.sold += 1
-    finds.seller.stock = finds.seller.stock.filter((other) => other !== name)
     offer.picks = hasSoldOut(finds.seller) ? 1 : 2
-  } else if (name === "greedyWishbone") offer.picks += 1
-  giveFind(run, name)
-  run.events.push({ type: "gained", find: name, x, y })
-  offer.cards = offer.cards.filter((other) => other !== name)
+  }
+  giveCard(run, offer, name)
+  if (hasFind(run, "greedyWishbone") && offer.cards.length > 0) {
+    // It asks neither which one, nor what it costs.
+    giveCard(run, offer, pick(run, offer.cards))
+    tell(run, "greedyWishbone", heroMiddle(run), 80)
+  }
   offer.chosen = Math.min(offer.chosen, Math.max(0, offer.cards.length - 1))
   offer.picks -= 1
   offer.steps = 0

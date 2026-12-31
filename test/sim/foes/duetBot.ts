@@ -16,11 +16,13 @@ import { atBoss } from "../play"
 
 /** Looking ahead: a jump and a bit, so that it isn't caught as it lands. */
 const LOOKS_AHEAD = 46
-/** It holds on to what it has begun for so many steps. */
-const HOLDS = 4
+/** After so many steps it looks again whether what it does is still safe. */
+const LOOKS_EVERY = 4
+/** It weighs all that it could do after so many, or as soon as it isn't: that is slow. */
+const HOLDS = 8
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
-/** The witch takes longest: she plants no flowers here, so her fireflies stay in. */
+/** The witch takes longest: she plants no flowers here, and gathers no light. */
 const MOST_STEPS = 60 * 330
 
 type Plan = Readonly<{
@@ -92,13 +94,17 @@ const foesOf = (run: Run) => run.rooms[run.at].foes
 const placeWorth = (run: Run): number => {
   const { hero, stats, ending } = run
   if (ending) return MINDS_HITS / 2
+  // The witch hits from afar, and only pushes who is near.
+  const isCaster = stats.ownAttack === "foxglove"
+  const reach = stats.reach * (isCaster ? 3.5 : 1)
   const far = Math.min(
     ...foesOf(run).map(({ x, mood }) => {
       const away = Math.abs(x - hero.x)
       // It keeps its distance from one that may begin something.
-      if (mood === "rest") return Math.max(0, away - stats.reach * 0.6)
+      const isTooNear = isCaster && away < stats.reach * 1.4
+      if (mood === "rest" && !isTooNear) return Math.max(0, away - reach * 0.6)
       // It can't be hurt now, but soon.
-      return 200 + Math.abs(away - stats.reach * 1.1) * 0.5
+      return 200 + Math.abs(away - reach * 1.1) * 0.5
     }),
   )
   const middle = Math.abs(hero.x - 960)
@@ -163,13 +169,14 @@ export const playFight = (
   let held = 0
   let sinceThought = HOLDS
   while (!run.ending && steps < MOST_STEPS) {
-    if (sinceThought >= HOLDS && run.freeze === 0) {
-      sinceThought = 0
+    if (sinceThought % LOOKS_EVERY === 0 && run.freeze === 0) {
       const isSlip = slips > 0 && draw(keeper, 1000) < slips * 1000
       const judge = (one: Plan, from: number) =>
         isSlip ? draw(keeper, 100) : worthOf(run, one, from, canCast)
       let best = judge(plan, held)
-      for (const one of PLANS) {
+      const weighsAll = sinceThought >= HOLDS || best < -MINDS_HITS / 2
+      if (weighsAll) sinceThought = 0
+      for (const one of weighsAll ? PLANS : []) {
         const worth = judge(one, 0)
         if (worth <= best) continue
         best = worth

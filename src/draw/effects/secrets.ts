@@ -1,0 +1,37 @@
+import { OPAL } from "../secrets/opal"
+import type { Shows } from "./show"
+
+/** What is found out, and what the family does once its window is whole. */
+export const secrets = {
+  secret(event, { burst, ring, glow, glint, shakeBy }) {
+    switch (event.what) {
+      case "opens":
+        ring(event, 150, OPAL)
+        glow(event, 260, OPAL[1])
+        burst(event, { count: 14, colors: OPAL, vy: -4, speed: 8, size: 20 })
+        break
+      case "pane":
+      case "again":
+        glint(event, 2.4, OPAL[0])
+        ring(event, 110, OPAL)
+        burst(event, { count: 10, colors: OPAL, vy: -7, speed: 6, size: 16 })
+        break
+      case "whole":
+        for (const reach of [240, 460, 720]) ring(event, reach, OPAL)
+        glow(event, 700, OPAL[3])
+        burst(event, { count: 30, colors: OPAL, vy: -6, speed: 15, size: 26 })
+        shakeBy(10)
+        break
+      case "family":
+        for (const reach of [300, 560]) ring(event, reach, OPAL)
+        glow(event, 800, OPAL[3])
+        shakeBy(16)
+        break
+      case "strikes":
+        ring(event, 420, OPAL)
+        burst(event, { count: 12, colors: OPAL, vx: 8, speed: 14, size: 24 })
+        shakeBy(9)
+        break
+    }
+  },
+} satisfies Partial<Shows>

@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import { middleOf } from "@/src/sim/traps/trap"
+import { glassOf, HALF } from "@/src/sim/traps/lens"
 import { disc } from "../foes/pieces"
 import { ellipse } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
@@ -14,9 +14,6 @@ import {
   warningOf,
   WARM,
 } from "./figure"
-
-const GLASS = 62
-const HALF = 30
 
 /** The lens from the side of the room, with its handle up. */
 const ring: Glass = [
@@ -65,8 +62,7 @@ export const lens: TrapLook = {
   glasses: [ring, fork],
   splinters: ["#d8f4ff", "#9ad4f8", "#ffcf4a"],
   create({ box }, ceiling) {
-    const x = middleOf(box)
-    const y = box.top + GLASS
+    const { x, y } = glassOf({ box })
     const beam = new Graphics()
     const halo = redHalo(ring)
     const glass = new Container({

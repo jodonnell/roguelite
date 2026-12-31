@@ -4,17 +4,24 @@ import type { HeroKind } from "./hero"
 export const bellguard: HeroKind = {
   name: "Bellguard",
   blurb:
-    "Ducks into the bell. Just in time, it rings, and the next blow is mighty.",
+    "Stands in the way. What his bell catches is light, for one great blow.",
   knack: "Duck into the bell, just before a blow",
+  attack: "Three blows. In the bell: toll it",
+  dash: "Charge, and push foes into walls",
   stats: {
     ...PLAIN_STATS,
-    health: 110,
+    health: 125,
     damage: 10,
     reach: 165,
     windup: 5,
     active: 5,
     recovery: 9,
     speed: 9.5,
+    ownAttack: "bellguard",
+    ownDash: "bellguard",
+    dashSpeed: 18,
+    dashSteps: 18,
+    dashRest: 64,
   },
   weapon: {
     name: "Old Sword",

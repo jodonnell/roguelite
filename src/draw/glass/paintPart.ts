@@ -33,7 +33,10 @@ export type Glass = readonly Shape[]
 export type Painting = Readonly<{
   /** Four bytes to a pixel, with the alpha already in the colors. */
   normal: Uint8Array<ArrayBuffer>
-  /** The same, with a glare behind it for when it is hit. */
+  /**
+   * The same, with a glare behind it for when it is hit. `paintCuts` makes it half as
+   * wide and as high.
+   */
   flash: Uint8Array<ArrayBuffer>
   /** In pixels. */
   width: number
@@ -45,9 +48,10 @@ export type Painting = Readonly<{
 
 /**
  * Work that can be left after each of its steps. A step that gives a promise waits
- * for that, and other work can go on meanwhile.
+ * for that, and other work can go on meanwhile. One that says "sent" has sent a
+ * picture to the graphics card, of which few should go in one frame.
  */
-export type Pieces<Result> = Generator<Promise<unknown> | void, Result>
+export type Pieces<Result> = Generator<Promise<unknown> | "sent" | void, Result>
 
 /** Pixels for each unit: it is still sharp on the heirs' cards. */
 export const GLASS_RESOLUTION = 2
@@ -250,8 +254,8 @@ export type Cuts = Readonly<{
   height: number
   left: number
   top: number
-  /** What `window.ts` needs to know of its shapes, if a brush goes over them. */
-  shapes?: readonly PaintedShape[]
+  /** What `window.ts` needs to know of its shapes. */
+  shapes: readonly PaintedShape[]
 }>
 
 /** The outline of a shape in small steps, and what is burnt into it. */
@@ -259,6 +263,19 @@ export type PaintedShape = Readonly<{
   curve: readonly number[]
   painted: Painted
 }>
+
+/**
+ * How something is painted that says nothing about it: rounded at its rim as far as
+ * its size allows, and calm in its middle.
+ */
+const plainlyPainted = (curve: readonly number[]): Painted => {
+  const [wide, high] = [0, 1].map((axis) => {
+    const along = curve.filter((_, i) => i % 2 === axis)
+    return Math.max(...along) - Math.min(...along)
+  })
+  const round = Math.max(5, Math.min(24, Math.min(wide, high) * 0.3))
+  return { round, relief: 0.8, depth: 0.8, hatch: 0.08 }
+}
 
 /** Cuts one picture into its panes, row by row. */
 export function* cutGlass(glass: Glass): Pieces<Cuts> {
@@ -289,82 +306,11 @@ export function* cutGlass(glass: Glass): Pieces<Cuts> {
     }
   }
   const cuts = { places, panes, width, height, left, top }
-  if (!glass.some(({ painted }) => painted)) return cuts
-  const shapes = glass.map(({ painted = {} }, i) => ({
+  const shapes = glass.map(({ painted }, i) => ({
     curve: curves[i],
-    painted,
+    painted: painted ?? plainlyPainted(curves[i]),
   }))
   return { ...cuts, shapes }
-}
-
-type Lead = Readonly<{
-  /** The nearest place on a seam for each pixel, and how thick it is there. */
-  seamX: Int16Array
-  seamY: Int16Array
-  thickness: Float32Array
-}>
-
-const leadBetween = (a: Pane | null, b: Pane | null): number => {
-  if (a && b && a.shape === b.shape) return a.inner
-  return (a?.shape ?? 0) > (b?.shape ?? 0) ? (a?.outer ?? 0) : (b?.outer ?? 0)
-}
-
-const layLead = ({ places, panes, width, height }: Cuts): Lead => {
-  const count = places.length
-  const seamX = new Int16Array(count)
-  const seamY = new Int16Array(count)
-  const thickness = new Float32Array(count)
-  /** How far each pixel is from the edge of the lead. */
-  const far = new Float32Array(count).fill(Infinity)
-  const meet = (i: number, other: number) => {
-    if (places[i] === places[other]) return
-    const lead = leadBetween(panes[places[i]], panes[places[other]])
-    for (const at of [i, other]) {
-      thickness[at] = Math.max(thickness[at], lead)
-      far[at] = (-thickness[at] * GLASS_RESOLUTION) / 2
-      seamX[at] = at % width
-      seamY[at] = Math.floor(at / width)
-    }
-  }
-  for (let y = 0; y < height; y += 1) {
-    for (let i = y * width; i < (y + 1) * width; i += 1) {
-      if (i + 1 < (y + 1) * width) meet(i, i + 1)
-      if (i + width < count) meet(i, i + width)
-    }
-  }
-
-  // Each pixel hears of the nearest seam from those next to it, there and back.
-  const hear = (i: number, x: number, y: number, from: number) => {
-    if (far[from] === Infinity) return
-    const right = seamX[from] - x
-    const down = seamY[from] - y
-    const now =
-      Math.sqrt(right * right + down * down) -
-      (thickness[from] * GLASS_RESOLUTION) / 2
-    if (now >= far[i]) return
-    far[i] = now
-    seamX[i] = seamX[from]
-    seamY[i] = seamY[from]
-    thickness[i] = thickness[from]
-  }
-  for (const way of [1, -1]) {
-    for (let row = 0; row < height; row += 1) {
-      const y = way > 0 ? row : height - 1 - row
-      const hasBefore = row > 0
-      for (let column = 0; column < width; column += 1) {
-        const x = way > 0 ? column : width - 1 - column
-        const i = y * width + x
-        const isInside = column > 0
-        if (isInside) hear(i, x, y, i - way)
-        if (!hasBefore) continue
-        const before = i - way * width
-        hear(i, x, y, before)
-        if (isInside) hear(i, x, y, before - way)
-        if (column < width - 1) hear(i, x, y, before + way)
-      }
-    }
-  }
-  return { seamX, seamY, thickness }
 }
 
 export const clamp = (value: number) => Math.max(0, Math.min(1, value))
@@ -378,7 +324,12 @@ const tones = Float32Array.from(
 )
 const toneOf = (light: number) =>
   tones[Math.min(TONE_STEPS, (light * TONE_STEPS) / MOST_LIGHT) | 0]
-const byteOf = (value: number) => 255 * clamp(value) ** 0.95
+const bytes = Float32Array.from(
+  { length: TONE_STEPS + 1 },
+  (_, i) => 255 * (i / TONE_STEPS) ** 0.95,
+)
+const byteOf = (value: number) =>
+  bytes[Math.max(0, Math.min(TONE_STEPS, value * TONE_STEPS + 0.5)) | 0]
 
 /** Turns light into a color of the screen, a little richer than it is. */
 export const develop = (
@@ -395,78 +346,4 @@ export const develop = (
   to[at + 1] = byteOf(grey + (green - grey) * SATURATION) * alpha
   to[at + 2] = byteOf(grey + (blue - grey) * SATURATION) * alpha
   to[at + 3] = 255 * alpha
-}
-
-const shade = (
-  { places, panes, width }: Cuts,
-  { seamX, seamY, thickness }: Lead,
-  { broad, streaks, fine }: Grain,
-): Pick<Painting, "normal" | "flash"> => {
-  const normal = new Uint8Array(places.length * 4)
-  const flash = new Uint8Array(places.length * 4)
-  const light = new Float32Array(3)
-  const glare = new Float32Array(3)
-  for (let i = 0; i < places.length; i += 1) {
-    const pane = panes[places[i]]
-    const column = i % width
-    const row = (i - column) / width
-    const x = column / GLASS_RESOLUTION
-    const y = row / GLASS_RESOLUTION
-    const toX = x - seamX[i] / GLASS_RESOLUTION
-    const toY = y - seamY[i] / GLASS_RESOLUTION
-    const half = thickness[i] / 2 || 1
-    /** How far it is from the edge of the lead: below zero in the lead. */
-    const far = Math.sqrt(toX * toX + toY * toY) - half
-    const hasLead = thickness[i] > 0
-    const clear = hasLead ? clamp(far * GLASS_RESOLUTION * 0.5 + 0.5) : 1
-    const alpha = pane ? 1 : 1 - clear
-    if (alpha === 0) continue
-
-    // Lead is round, and shines a little on the side that is up.
-    const shine = Math.max(0, -(toX * 0.6 + toY * 0.8) / half)
-    const lead = (0.045 + 0.16 * shine * shine) * (1 - clear)
-    light.fill(0)
-    glare.fill(0)
-    if (pane) {
-      const { offX, offY, right, down } = pane
-      const along = x * right + y * down
-      const aside = y * right - x * down
-      const uneven =
-        1 +
-        (cloudAt(streaks, along * 0.35 + offX, aside * 1.5 + offY) - 0.5) *
-          0.5 +
-        (cloudAt(broad, x * 1.1 + offX, y * 1.1 + offY) - 0.5) * 0.75 +
-        (cloudAt(fine, x + offX, y + offY) - 0.5) * 0.18
-      const edge = 0.55 + 0.45 * clamp(far / 9)
-      const isBevel = far > 0 && far < 1.6
-      const slope = (toX + toY) / (Math.abs(toX) + Math.abs(toY) || 1)
-      const bevel = isBevel ? (0.5 - 0.5 * slope) * 0.35 : 0
-      const through = pane.light * (uneven * edge + bevel)
-      const hot = Math.max(0, through - 0.85) * 0.55
-      light[0] = pane.red * through + hot * (0.12 + pane.red * 0.8)
-      light[1] = pane.green * through + hot * (0.12 + pane.green * 0.8)
-      light[2] = pane.blue * through + hot * (0.12 + pane.blue * 0.8)
-      const isDark = pane.light < 0.6
-      for (let channel = 0; channel < 3; channel += 1) {
-        glare[channel] = isDark
-          ? light[channel]
-          : GLARE[channel] * (0.7 + 0.3 * edge) + light[channel] * 0.5
-      }
-    }
-    for (let channel = 0; channel < 3; channel += 1) {
-      const dark = lead * LEAD_TINT[channel]
-      light[channel] = dark + light[channel] * clear
-      glare[channel] = dark + glare[channel] * clear
-    }
-    develop(light, alpha, normal, i * 4)
-    develop(glare, alpha, flash, i * 4)
-  }
-  return { normal, flash }
-}
-
-/** Lays the lead between the panes, and lets light through them. */
-export const colorGlass = (cuts: Cuts): Painting => {
-  const { width, height, left, top } = cuts
-  const colors = shade(cuts, layLead(cuts), grainOf())
-  return { ...colors, width, height, left, top }
 }

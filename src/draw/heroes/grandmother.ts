@@ -1,28 +1,43 @@
+import type { PointData } from "pixi.js"
 import { mix } from "../between"
-import type { Shape } from "../glass/paintPart"
-import { eyesOf, line, oval } from "./faces"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { type Look, lampEye } from "../glass/gaze"
+import type { Glass, Shape } from "../glass/paintPart"
+import { NIGHT, oval } from "./faces"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
-import { YARN } from "./knacks/yarn/glass"
+import { YARN, YARN_DEEP, YARN_HIGH } from "./knacks/yarn/glass"
 import {
   aim,
   type Change,
+  type Clock,
   fallenWith,
   hold,
   holdBoth,
   type Moves,
   once,
 } from "./moves"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, overshoot, swingOver } from "../pose"
 import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
 import type { Run } from "@/src/sim/state"
 
-const SKIN = "#ffbc92"
-const HAIR = ["#eef0fa", "#dcdff0"]
-const COAT = ["#a88ae8", "#9a7ade"]
-const FRONT = "#fff0c0"
-const GOLD = "#ffcf4a"
-const PLUM = ["#6f3fb0", "#6236a0"]
+const SKIN = "#f2b08c"
+const SKIN_DEEP = "#8a4a86"
+const HAIR = "#d4dcf4"
+const HAIR_DEEP = "#6a70b8"
+const COAT = "#6474c8"
+const COAT_DEEP = "#2a2468"
+const COAT_HIGH = "#c4d0ff"
+const GOLD = "#ffc648"
+const GOLD_DEEP = "#a8582a"
 
 /** One hand on her back, as she was taught. */
 const handOnBack: Change = { farHandX: -46, farHandY: -46 }
@@ -133,35 +148,87 @@ const flying = (turn: number): Change => ({
   farLegY: -4,
   farLegTurn: 0.6,
 })
-const through: Change = {
-  lean: 0.3,
-  tall: 0.82,
-  bodyX: 40,
-  bodyY: 10,
-  ...hold(92, -76, -0.3),
-  farHandX: -80,
-  farHandY: -96,
-  nearLegX: 60,
-  nearLegY: -6,
-  nearLegTurn: -0.7,
-  farLegX: -30,
-  farLegY: -8,
-  farLegTurn: 1.3,
-}
-
 const THROW_STEPS = 7
 
+/** She leans back out of a blow, with her point still on whoever it came from. */
+const steppingBack: Change = {
+  lean: -0.3,
+  tall: 0.94,
+  bodyX: -14,
+  bodyY: 5,
+  ...hold(70, -84, 0.02),
+  farHandX: -62,
+  farHandY: -112,
+  nearLegX: 40,
+  nearLegY: -10,
+  nearLegTurn: -0.7,
+  farLegX: -36,
+  farLegTurn: 0.5,
+}
+/** Level, at whoever is before her: so far she gets. */
+const onGuard = (breath: number): Change => ({
+  tall: 0.97,
+  ...hold(58, -76 + breath, -0.03),
+  farHandX: -50,
+  farHandY: -100,
+})
+/** By her arms from the thread, which goes up this way. */
+const hanging = (turn: number, sway: number): Change => ({
+  lean: turn,
+  tall: 1.1,
+  ...hold(-30, -64, 2.5),
+  nearHandX: 16,
+  nearHandY: -144,
+  farHandX: 24,
+  farHandY: -126,
+  helmTurn: -turn * 0.6,
+  nearLegX: 12,
+  nearLegY: -8,
+  nearLegTurn: sway - 0.25,
+  farLegX: -8,
+  farLegTurn: sway + 0.3,
+})
+const SLAM_STEPS = 14
+
+/** What her fencing has her do now, with nobody on her hands. */
+const fence = (
+  { hero, stats, weapon }: Run,
+  { time, stride, sinceSlam }: Clock,
+) => {
+  if (hero.move === "dash" && hero.dashWay === -hero.facing)
+    return aim("stepping back", 3, easeOut, steppingBack)
+  const isBusy = hero.move !== "free" || hero.conjuring > 0
+  const isReady = hero.isGrounded && hero.guard !== 0 && sinceSlam > SLAM_STEPS
+  if (weapon || isBusy || !isReady || stats.ownAttack !== "grandmother")
+    return null
+  if (Math.abs(hero.vx) > 1)
+    return aim("walking on guard", 9, swingOver, running(stride), onGuard(0))
+  const breath = Math.sin(time * 0.08) * 1.5
+  return aim("on guard", 8, swingOver, wide, onGuard(breath))
+}
+
+/** How far she leans as she hangs, so that her arms are along the thread. */
+export const leanOnThread = ({ hero }: Run, { x, y }: PointData) => {
+  const over = hero.y - hero.height / 2 - y
+  const turn = Math.atan2((x - hero.x) * hero.facing, Math.max(1, over))
+  return Math.max(-1.2, Math.min(1.2, turn))
+}
+
 /** What her yarn has her do now. */
-const knack = ({ hero }: Run) => {
+const knack = (run: Run, clock: Clock) => {
+  const { hero } = run
   if (hero.knack?.of !== "grandmother") return null
   const { needle, pull } = hero.knack
+  if (hero.move === "knack" && pull?.kind === "swing") {
+    const sway = Math.max(-0.7, Math.min(0.7, hero.vx * hero.facing * 0.03))
+    return aim("hanging", 5, easeOut, hanging(leanOnThread(run, pull), sway))
+  }
   if (hero.move === "knack") {
-    if (pull?.kind === "through") return aim("through", 3, easeOut, through)
     // Steeply up she nearly stands, and level she lies in the air.
     const steep = Math.atan2(-hero.vy, Math.abs(hero.vx))
     return aim("flying", 5, easeOut, flying(-steep * 0.7))
   }
-  if (hero.move !== "free") return null
+  if (hero.move !== "free") return fence(run, clock)
   if (pull) {
     return pull.steps <= TIGHT_STEPS
       ? aim("heaving", 5, easeOut, heaving)
@@ -171,7 +238,7 @@ const knack = ({ hero }: Run) => {
     const up = Math.max(0, -needle.vy / Math.hypot(needle.vx, needle.vy))
     return aim("thrown", 3, overshoot, thrown(up))
   }
-  return null
+  return fence(run, clock)
 }
 
 const moves: Partial<Moves> = {
@@ -263,14 +330,32 @@ const moves: Partial<Moves> = {
   boredSteps: 118,
 }
 
+/** One stitch of her knitting, which is shaped like a heart. */
+const stitch = (x: number, y: number, size: number, way = 0): Stroke[] =>
+  [-1, 1].map((side) => {
+    const turned = (ahead: number, aside: number) => [
+      x + Math.cos(way) * ahead - Math.sin(way) * aside,
+      y + Math.sin(way) * ahead + Math.cos(way) * aside,
+    ]
+    return line(
+      [
+        ...turned(-size * 0.7, side * size * 0.8),
+        ...turned(size * 0.1, side * size * 0.5),
+        ...turned(size * 0.7, 0),
+      ],
+      1.7,
+      { strength: 0.62 },
+    )
+  })
+
 /** A knitting needle, pushed through her bun from a knob to a tip. */
 const needle = (
   [x, y]: readonly [number, number],
   [tipX, tipY]: readonly [number, number],
 ): Shape[] => {
   const long = Math.hypot(tipX - x, tipY - y)
-  const [aside, up] = [((tipY - y) / long) * 5, ((x - tipX) / long) * 5]
-  const [nearX, nearY] = [mix(x, tipX, 0.88), mix(y, tipY, 0.88)]
+  const [aside, up] = [((tipY - y) / long) * 4.6, ((x - tipX) / long) * 4.6]
+  const [nearX, nearY] = [mix(x, tipX, 0.86), mix(y, tipY, 0.86)]
   return [
     {
       points: [
@@ -285,129 +370,444 @@ const needle = (
         x - aside,
         y - up,
       ],
-      colors: ["#ffb040"],
-      light: 1.35,
+      colors: [GOLD],
+      light: 1.15,
       isSharp: true,
-      outer: 3.5,
+      outer: 3.6,
+      painted: { deep: GOLD_DEEP, high: "#fff0b0" },
     },
-    { points: oval(x, y, 9), colors: [YARN], light: 1.2, outer: 4.5 },
+    {
+      points: oval(x, y, 9),
+      colors: [YARN],
+      light: 1.15,
+      outer: 4.2,
+      painted: { deep: YARN_DEEP, high: YARN_HIGH },
+    },
   ]
 }
-/** A bit of the yarn she knits with. */
-const yarn = (points: readonly number[]): Shape => ({
-  points,
-  colors: [YARN],
-  light: 1.15,
-  outer: 3,
-})
 
-const button = (x: number, y: number): Shape => ({
-  points: oval(x, y, 3.5),
-  colors: ["#e8961e"],
-  outer: 2,
-})
+/** Her hair is wound like wool: round and round, and then across. */
+const wound = [
+  ...between(
+    [-46, -28, -34, -49, -7, -64, 22, -57],
+    [-26, 3, -5, -9, 21, -20, 41, -33],
+    9,
+    (points, i) => line(points, i % 3 === 0 ? 2.8 : 1.7, { strength: 0.66 }),
+  ),
+  wash([-40, -16, -31, 1, -9, 5], 12, 0.4),
+]
+const across = [
+  ...between(
+    [-19, -59, 0, -42, 7, -20, 3, 3],
+    [15, -61, 34, -40, 40, -20, 29, 3],
+    6,
+    (points, i) => line(points, i % 3 === 1 ? 2.6 : 1.6, { strength: 0.66 }),
+  ),
+  wash([19, -54, 33, -37, 36, -21], 9, 0.45, "light"),
+]
 
-/** Thin, straight and severe, with needles in her hair and a long rapier. */
+const hat: Glass = [
+  // The end of the yarn hangs down behind.
+  {
+    points: [
+      -36, -33, -50, -25, -55, -7, -48, 8, -53, 22, -47, 24, -41, 8, -48, -7,
+      -44, -20, -33, -27,
+    ],
+    colors: [YARN],
+    light: 1.1,
+    outer: 3.2,
+    painted: { deep: YARN_DEEP, high: YARN_HIGH },
+  },
+  ...needle([-62, -42], [65, -20]),
+  ...needle([-50, -1], [50, -75]),
+  {
+    points: [
+      -22, 8, -40, -2, -47, -25, -39, -49, -15, -63, 12, -63, 34, -48, 42, -25,
+      36, -2, 21, 8, 0, 5,
+    ],
+    colors: [HAIR],
+    light: 1.02,
+    outer: 5.2,
+    painted: { deep: HAIR_DEEP, high: "#ffffff", hatch: 0.1, strokes: wound },
+  },
+  {
+    // The last skein goes over all the others.
+    points: [
+      -21, -60, -3, -63, 14, -62, 34, -47, 41, -25, 35, -3, 22, 6, 5, 5, 8, -11,
+      5, -30, -5, -47,
+    ],
+    colors: [HAIR],
+    light: 1.1,
+    outer: 3.4,
+    painted: { deep: HAIR_DEEP, high: "#ffffff", round: 20, strokes: across },
+  },
+  // A loop of yarn holds it all.
+  {
+    points: [
+      -27, 5, -14, 0, 3, -1, 21, -1, 31, 3, 29, 10, 19, 7, 3, 6, -12, 8, -23,
+      12,
+    ],
+    colors: [YARN],
+    light: 1.1,
+    outer: 3.4,
+    painted: {
+      deep: YARN_DEEP,
+      high: YARN_HIGH,
+      strokes: along([-24, 9, -12, 5, 3, 3, 20, 4, 29, 6], 9, (x, y, way) =>
+        line([x - 3, y - 4, x + 2 + way, y + 4], 1.3, { strength: 0.5 }),
+      ),
+    },
+  },
+]
+
+const helm: Glass = [
+  {
+    // Hair combed back so tightly that it pulls up her brows.
+    points: [-32, -6, -40, -34, -30, -58, 4, -70, 34, -62, 42, -42, 0, -14],
+    colors: [HAIR],
+    outer: 4.5,
+    painted: {
+      deep: HAIR_DEEP,
+      high: "#ffffff",
+      strokes: between(
+        [-14, -36, -20, -48, -14, -62],
+        [-14, -4, -30, -22, -32, -46],
+        5,
+        (points) => line(points, 1.8, { strength: 0.6 }),
+      ),
+    },
+  },
+  {
+    // Her nose is a part of her face, and the first that arrives.
+    points: [
+      -16, -42, 12, -54, 38, -49, 44, -34, 45, -25, 58, -13, 55, -7, 43, -7, 41,
+      1, 35, 9, 20, 12, 2, 6, -11, -6, -14, -22,
+    ],
+    colors: [SKIN],
+    light: 1.02,
+    outer: 4.6,
+    painted: {
+      deep: SKIN_DEEP,
+      high: "#ffe9cf",
+      depth: 0.8,
+      strokes: [
+        // Hollow cheeks, and the mouth of one who has counted your stitches.
+        wash([-2, -14, 7, -6, 13, 4], 7, 0.45),
+        line([19, 0, 27, -2.5, 36, 0], 2.4),
+        line([15, -5, 16, 0, 19, 4], 1.4, { strength: 0.6 }),
+        // The wing of her nose, and the light on its back.
+        line([42, -13, 38, -10, 41, -6], 1.8, { strength: 0.7 }),
+        wash([46, -22, 54, -13], 4, 0.6, "light"),
+        line([21, 5, 27, 5.5, 32, 4.5], 1.3, { strength: 0.5 }),
+        spot(ring(7, -8, 6, 4).slice(0, 24), "#ff8a9a", {
+          strength: 0.35,
+          soft: 5,
+        }),
+      ],
+    },
+  },
+  // The bow of her glasses goes back under her hair.
+  {
+    points: [-22, -33, 0, -33, 0, -29.5, -22, -30],
+    colors: [GOLD],
+    isSharp: true,
+    outer: 2.2,
+    painted: { deep: GOLD_DEEP },
+  },
+  ...[
+    [7, -30, 13.5],
+    [32, -30, 12],
+  ].flatMap(([x, y, size]): Shape[] => [
+    {
+      points: oval(x, y, size),
+      colors: [GOLD],
+      light: 1.15,
+      outer: 3,
+      painted: { deep: GOLD_DEEP, high: "#fff0b0" },
+    },
+    {
+      points: oval(x, y, size - 3.4),
+      colors: [NIGHT],
+      light: 0.5,
+      outer: 0,
+      painted: {},
+    },
+  ]),
+]
+
+const eyesIn = (look: Look): Glass =>
+  [-13, 12].flatMap((x, i) =>
+    lampEye(
+      {
+        x,
+        y: 0,
+        size: i ? 6 : 6.8,
+        color: "#58c8ff",
+        high: "#d8fbff",
+        inward: i ? -1 : 1,
+        hasLash: true,
+      },
+      look,
+    ),
+  )
+
+const sleeve = (color: string): Glass => [
+  {
+    points: [36, -7, 47, -9, 58, -5, 59, 4, 50, 9, 37, 8],
+    colors: [SKIN],
+    outer: 4,
+    painted: {
+      deep: SKIN_DEEP,
+      high: "#ffe9cf",
+      strokes: [
+        line([50, -3, 57, -2], 1.4, { strength: 0.6 }),
+        line([50, 2, 57, 3], 1.4, { strength: 0.6 }),
+      ],
+    },
+  },
+  {
+    points: [-10, -10, 12, -11, 34, -8, 34, 8, 12, 11, -10, 10],
+    colors: [color],
+    outer: 4.6,
+    painted: {
+      deep: COAT_DEEP,
+      high: COAT_HIGH,
+      strokes: [
+        ...along([2, 0, 28, 0], 3, (x, y) => stitch(x, y, 5)).flat(),
+        wash([-4, -7, 14, -8, 30, -5], 4, 0.35, "light"),
+      ],
+    },
+  },
+  {
+    // A ribbed cuff, turned back once.
+    points: [30, -10, 42, -9, 42, 9, 30, 10],
+    colors: [HAIR],
+    isSharp: true,
+    outer: 3.8,
+    painted: {
+      deep: HAIR_DEEP,
+      strokes: [-5, 0, 5].map((y) =>
+        line([31, y, 41, y], 1.5, { strength: 0.6 }),
+      ),
+    },
+  },
+]
+
+/** A boot with buttons, laced to the last hole. */
+const bootOf = (color: string): Glass => [
+  {
+    points: [-9, -8, 9, -8, 10, 18, -11, 18],
+    colors: [color],
+    outer: 4,
+    painted: { high: "#8f86d8" },
+  },
+  {
+    points: [
+      -11, 12, 10, 12, 17, 24, 34, 31, 36, 36, 32, 40, 8, 40, 2, 36, -2, 40,
+      -12, 40, -13, 26,
+    ],
+    colors: [color],
+    outer: 4.5,
+    painted: {
+      high: "#a79cf0",
+      strokes: [
+        ...[14, 20, 26].map((y, i) =>
+          spot(ring(5 + i * 3, y, 1.7).slice(0, 24), "#ffd45a"),
+        ),
+        wash([16, 27, 28, 32], 3, 0.5, "light"),
+      ],
+    },
+  },
+]
+
+const body: Glass = [
+  {
+    // Her coat, knitted by herself, in one piece and without a mistake.
+    points: [
+      -25, -64, 25, -64, 31, -40, 33, -18, 42, 13, 20, 17, 0, 14, -20, 17, -41,
+      13, -33, -18, -30, -40,
+    ],
+    colors: [COAT],
+    outer: 5.2,
+    inner: 2.8,
+    cut: alongLines([-2, -70, 0, -30, -7, 22]),
+    painted: {
+      deep: COAT_DEEP,
+      high: COAT_HIGH,
+      round: 30,
+      hatch: 0.12,
+      strokes: [
+        // Folds from her waist down.
+        ...between(
+          [-24, -22, -28, -4, -32, 12],
+          [24, -22, 28, -4, 32, 12],
+          6,
+          (points, i) => line(points, i % 2 ? 2.6 : 1.6, { strength: 0.6 }),
+        ),
+        // One cable goes all the way down in front.
+        ...along([15, -58, 17, -20, 20, 8], 7, (x, y) =>
+          stitch(x, y, 6.5, Math.PI / 2 - 0.05),
+        ).flat(),
+        wash([24, -56, 29, -34, 31, -16, 38, 8], 6, 0.36, "light"),
+        wash([-20, -58, 0, -53, 20, -58], 9, 0.5),
+      ],
+    },
+  },
+  {
+    // The rib at its hem.
+    points: [
+      -42, 7, -20, 10, 0, 7, 21, 10, 42, 7, 44, 16, 21, 20, 0, 17, -21, 20, -44,
+      16,
+    ],
+    colors: [HAIR],
+    outer: 3.8,
+    painted: {
+      deep: HAIR_DEEP,
+      strokes: along([-40, 12, -20, 15, 0, 12, 21, 15, 41, 12], 13, (x, y) =>
+        line([x, y - 5, x + x * 0.03, y + 5], 1.4, { strength: 0.55 }),
+      ),
+    },
+  },
+  // Four buttons of mother-of-pearl, all shut.
+  ...[-50, -36, -22, -8].map((y): Shape => ({
+    points: oval(0.5, y, 3.8),
+    colors: [GOLD],
+    light: 1.15,
+    outer: 2.2,
+    painted: { deep: GOLD_DEEP, high: "#fff6d0" },
+  })),
+  {
+    // A collar up to her chin.
+    points: [-20, -76, 20, -76, 27, -60, 12, -55, 0, -60, -12, -55, -27, -60],
+    colors: [HAIR],
+    outer: 4.2,
+    painted: {
+      deep: HAIR_DEEP,
+      strokes: between([-17, -74, -21, -59], [18, -74, 22, -59], 8, (points) =>
+        line(points, 1.5, { strength: 0.55 }),
+      ),
+    },
+  },
+]
+
+/** The scarf that she will finish one day. Its end is still open. */
+const cape: Glass = [
+  {
+    points: [
+      0, -11, 30, -15, 62, -17, 84, -17, 98, -14, 88, -8, 101, -1, 88, 3, 97,
+      11, 82, 15, 62, 16, 30, 14, 0, 9,
+    ],
+    colors: [YARN],
+    light: 1.05,
+    outer: 4.6,
+    painted: {
+      deep: YARN_DEEP,
+      high: YARN_HIGH,
+      round: 9,
+      strokes: [
+        ...[-8, 0, 8].flatMap((y) =>
+          along([6, y, 82, y * 1.15], 7, (x, at) => stitch(x, at, 5)).flat(),
+        ),
+        ...[22, 54].map((x) =>
+          line([x, -16, x + 2, 0, x, 15], 5, {
+            width: [5],
+            paint: "#fff0fa",
+            strength: 0.75,
+          }),
+        ),
+      ],
+    },
+  },
+]
+
+/** A rapier, with her thimble for a guard. */
+const rapier: Glass = [
+  {
+    points: [26, -6.5, 150, -6, 222, -4, 238, 0, 222, 4, 150, 6, 26, 6.5],
+    colors: ["#dcecff"],
+    isSharp: true,
+    light: 1.18,
+    outer: 3.6,
+    painted: {
+      deep: "#7a86d0",
+      high: "#ffffff",
+      round: 5,
+      strokes: [
+        line([34, 0, 120, 0, 214, 0], 2, {
+          strength: 0.45,
+          width: [2, 1.4, 0.4],
+        }),
+        line([40, -3.6, 200, -2.8], 1.6, { paint: "light", strength: 0.8 }),
+      ],
+    },
+  },
+  {
+    points: [-22, -5, 10, -5, 10, 5, -22, 5],
+    colors: [YARN],
+    outer: 3.8,
+    painted: {
+      deep: YARN_DEEP,
+      high: YARN_HIGH,
+      strokes: [-16, -10, -4, 2].map((x) =>
+        line([x - 2, -5, x + 2, 5], 1.6, { strength: 0.7 }),
+      ),
+    },
+  },
+  {
+    points: [8, -18, 22, -16, 33, -10, 36, 0, 33, 10, 22, 16, 8, 18, 5, 0],
+    colors: [GOLD],
+    light: 1.05,
+    outer: 4.6,
+    painted: {
+      deep: GOLD_DEEP,
+      high: "#fff2b8",
+      strokes: [
+        line([12, -17, 10, 0, 12, 17], 2, { strength: 0.8 }),
+        ...[-9, 0, 9].flatMap((y) =>
+          [18, 25].map((x) =>
+            spot(
+              ring(x + Math.abs(y) * -0.1, y + (x > 20 ? 0 : 3), 1.6).slice(
+                0,
+                24,
+              ),
+              GOLD_DEEP,
+            ),
+          ),
+        ),
+      ],
+    },
+  },
+]
+
+/** Straight and severe, with needles in her hair and a long rapier. */
 export const grandmother: HeroGlass = {
   moves,
   anatomy: {
     neck: { x: 6, y: -88, turn: 0 },
-    hat: { x: -2, y: -56 },
+    hat: { x: -6, y: -54 },
     eyes: { x: 20, y: -30 },
-    nearShoulder: { x: 20, y: -82 },
-    farShoulder: { x: -20, y: -82 },
-    cape: { x: -16, y: -84 },
+    nearShoulder: { x: 20, y: -80 },
+    farShoulder: { x: -20, y: -80 },
+    cape: { x: -16, y: -86 },
     hanging: [0.45, 0.35, 0.25, 0.2, 0.2].map((by) => Math.PI / 2 + by),
   },
-  helm: [
-    {
-      points: [-34, -4, -40, -34, -30, -60, 4, -72, 34, -62, 42, -40, 0, -10],
-      colors: [HAIR[1]],
-      cut: (x) => (x < -12 ? 0 : 1),
-    },
-    {
-      points: [-16, -40, 14, -52, 40, -48, 42, -20, 32, 0, 12, 8, -10, 0],
-      colors: [SKIN],
-      light: 1.05,
-    },
-    // What holds her glasses.
-    line([-18, -34, 0, -32, 0, -29, -18, -30]),
-    { points: [36, -25, 53, -14, 40, -10], colors: ["#ffa884"], outer: 3 },
-    line([16, -3, 34, -7, 34, -4, 17, 1]),
-    line([-2, -52, 17, -45, 16, -41, -2, -47]),
-    line([25, -45, 41, -52, 41, -47, 26, -41]),
-  ],
-  hat: [
-    // The end of the yarn hangs down behind.
-    yarn([
-      -36, -44, -52, -34, -58, -14, -50, 4, -56, 20, -49, 23, -42, 4, -50, -13,
-      -45, -29, -32, -37,
-    ]),
-    {
-      points: [
-        -30, 6, -44, -14, -38, -40, -14, -56, 18, -56, 40, -38, 44, -14, 32, 6,
-        2, 0,
-      ],
-      colors: HAIR,
-      light: 1.1,
-      // It is wound round and round.
-      cut: (x, y) => Math.floor((Math.hypot(x + 24, (y - 14) * 1.15) + 4) / 21),
-    },
-    ...needle([-52, -58], [64, -16]),
-    ...needle([-60, -14], [54, -62]),
-    // A loop of it holds them where they cross.
-    yarn([-10, -45, 0, -49, 8, -28, -1, -24]),
-  ],
-  eyes: eyesOf({ apart: 12, across: 10.5, down: 10.5 }),
-  body: [
-    {
-      points: [-26, -64, 26, -64, 34, -20, 42, 12, -40, 12, -33, -20],
-      colors: COAT,
-      cut: (x) => (x < -14 ? 0 : 1),
-    },
-    {
-      points: [2, -64, 24, -64, 28, -20, 22, 8, 8, 8, 0, -20],
-      colors: [FRONT],
-      light: 1.25,
-      cut: (_, y) => (y < -28 ? 0 : 1),
-    },
-    ...[-52, -37, -18, -4].map((y) => button(14, y)),
-  ],
-  nearArm: armOf("#b89af4", SKIN, 0.85),
-  farArm: armOf(PLUM[0], SKIN, 0.85),
-  nearLeg: legOf("#e052b8"),
-  farLeg: legOf("#9c3484"),
-  cape: [
-    {
-      points: [0, -13, 30, -20, 62, -24, 70, 0, 62, 22, 30, 17, 0, 11],
-      colors: PLUM,
-      isSharp: true,
-      cut: (_, y) => (y < 0 ? 0 : 1),
-    },
-  ],
-  weapon: [
-    {
-      points: [-16, -4, 12, -4, 12, 4, -16, 4],
-      colors: ["#7a3f2a"],
-      isSharp: true,
-      outer: 4,
-    },
-    {
-      points: [18, -8, 150, -7, 222, -5, 238, 0, 222, 5, 150, 7, 18, 8],
-      colors: ["#f4fbff"],
-      isSharp: true,
-      light: 1.3,
-      outer: 3.5,
-      cut: (x) => Math.floor(x / 78),
-    },
-    {
-      points: [8, -17, 20, -14, 26, 0, 20, 14, 8, 17, 12, 0],
-      colors: [GOLD],
-      light: 1.1,
-      outer: 4.5,
-    },
-  ],
+  helm,
+  hat,
+  eyes: {
+    calm: eyesIn("sly"),
+    tired: eyesIn("tired"),
+    fierce: eyesIn("angry"),
+    hurt: eyesIn("shut"),
+  },
+  body,
+  nearArm: sleeve(COAT),
+  farArm: sleeve("#4a55a4"),
+  nearLeg: bootOf("#4a3f8c"),
+  farLeg: bootOf("#372e70"),
+  cape,
+  weapon: rapier,
   weaponLength: 236,
+  glow: { color: "#5a6ac8", floor: "#a8b8ff" },
   bladeLight: ["#ffe9f4", "#ffc4e0", "#ffffff"],
-  ownColors: [COAT[0], FRONT, YARN, HAIR[0]],
+  ownColors: [COAT, HAIR, YARN, GOLD],
 }

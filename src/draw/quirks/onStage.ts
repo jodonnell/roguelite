@@ -3,9 +3,10 @@ import { CELL, cellAt, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import { MOST_APPLAUSE } from "@/src/sim/quirks/onStage"
 import { disc } from "../foes/pieces"
 import type { Glass, Shape } from "../glass/paintPart"
-import { createPart, type Part } from "../glass/part"
+import { createPart, type Part, preloadGlass } from "../glass/part"
 import { STAGE_WIDTH } from "../stage"
 import type { Screen } from "@/src/sim/rooms/template"
+import { openWays } from "../ways"
 import type { QuirkLook } from "./look"
 
 /*
@@ -62,7 +63,7 @@ const HEADS: readonly ((color: string) => Glass)[] = [
     },
   ],
 ]
-const PEOPLE: readonly Glass[] = Array.from({ length: 13 }, (_, i) => [
+const PEOPLE: readonly Glass[] = Array.from({ length: 15 }, (_, i) => [
   coat(COATS[i % COATS.length]),
   ...HEADS[(i * 3 + 1) % HEADS.length](HAIR[(i * 2) % HAIR.length]),
 ])
@@ -204,6 +205,7 @@ const seat = (glass: Glass, i: number): Person => {
 }
 
 export const onStage: QuirkLook = ({ shout }) => {
+  preloadGlass(TULIPS)
   const people = PEOPLE.map(seat)
   const curtain = new Container({
     children: Array.from({ length: STAGE_WIDTH / LOOP }, (_, i) => {
@@ -223,6 +225,7 @@ export const onStage: QuirkLook = ({ shout }) => {
   let sinceBravo = 1000
   /** The left edge of what was seen last. */
   let left = 0
+  let wide = STAGE_WIDTH
 
   return {
     before,
@@ -256,10 +259,7 @@ export const onStage: QuirkLook = ({ shout }) => {
         }
         if (event.type === "boo") {
           sinceBoo = 0
-          const x = Math.max(
-            left + 160,
-            Math.min(left + STAGE_WIDTH - 160, event.x),
-          )
+          const x = Math.max(left + 160, Math.min(left + wide - 160, event.x))
           shout("boo!", { x: x - 120, y: foot - 120 }, { color: "#b9b0e0" })
           shout(
             "boo!",
@@ -279,10 +279,26 @@ export const onStage: QuirkLook = ({ shout }) => {
       }
       thrown = thrown.filter(({ age }) => age <= THROW_STEPS + LIE_STEPS)
     },
-    draw({ rooms, at }, alpha, _, time, seen) {
+    draw(run, alpha, _, time, seen) {
+      const { rooms, at } = run
       const { grid, screens } = rooms[at]
       left = seen.x
+      wide = STAGE_WIDTH / seen.scale
       curtain.position.copyFrom(seen)
+      curtain.scale.set(1 / seen.scale)
+      // It is drawn aside where a way up is behind it.
+      const ways = openWays(run).filter(({ side }) => side === "top")
+      curtain.children.forEach((loop, i) => {
+        const from = seen.x + (i * LOOP) / seen.scale
+        const to = from + LOOP / seen.scale
+        loop.visible = !ways.some(
+          ({ box }) =>
+            box.right > from &&
+            box.left < to &&
+            box.bottom > seen.y &&
+            box.top < seen.y + LOOP / 4,
+        )
+      })
       const isCross = sinceBoo < 80
       people.forEach(({ view, body, hands, own, seat }, i) => {
         // Whoever is out of sight on one side takes the next seat on the other.

@@ -1,5 +1,5 @@
 import type { Box } from "./body"
-import { overlaps } from "./body"
+import { isClear, overlaps } from "./body"
 import { CELL } from "./grid"
 import { allFurniture, type FurnitureName } from "./furniture"
 import {
@@ -10,6 +10,7 @@ import {
 } from "./furniture/piece"
 import { PLUNGE_SPEED, stand } from "./hero"
 import type { Run } from "./state"
+import { smash } from "./tricks/china"
 
 const furnitureOf = (kind: FurnitureName): FurnitureKind => allFurniture()[kind]
 
@@ -62,7 +63,17 @@ export const stepFurniture = (run: Run): { x: number; y: number } => {
   const now = ledgesOf(run)[on]
   // It has given way.
   if (Math.abs(now.y - hero.y) > CELL) return { x: 0, y: 0 }
-  const ride = { x: now.left - before[on].left, y: now.y - hero.y }
+  const [aside, up] = [now.left - before[on].left, now.y - hero.y]
+  // It may go into stone, but the hero stays out of that.
+  const { grid } = run.rooms[run.at]
+  const ways = [
+    { x: aside, y: up },
+    { x: 0, y: up },
+    { x: aside, y: 0 },
+  ]
+  const ride = ways.find(({ x, y }) =>
+    isClear({ ...hero, x: hero.x + x, y: hero.y + y }, grid),
+  ) ?? { x: 0, y: 0 }
   hero.x += ride.x
   hero.y += ride.y
   return ride
@@ -78,6 +89,10 @@ export const holdOnLedges = (
   ride: Readonly<{ x: number; y: number }>,
 ): boolean => {
   const { hero, stats, events } = run
+  const { grid } = run.rooms[run.at]
+  // One that goes on up where the hero meets stone leaves it behind.
+  const isLeftBehind = ({ piece, y }: Held) =>
+    piece.y < piece.wasY && !isClear({ ...hero, y }, grid)
   // The floor may have caught it already.
   const isInAir = !hero.isGrounded
   const under = ledgesOf(run)
@@ -86,7 +101,8 @@ export const holdOnLedges = (
         hero.vy >= 0 &&
         hero.wasY <= lowest(ledge) + TINY &&
         hero.y >= ledge.y &&
-        isOver(run, ledge),
+        isOver(run, ledge) &&
+        !isLeftBehind(ledge),
     )
     .sort((a, b) => a.y - b.y)[0]
   if (under) {
@@ -158,6 +174,9 @@ export const strikeFurniture = (
     piece.hits += 1
     knock(run, piece, box, all[which], true)
     struck(piece, run, run.hero.facing, which)
+    const { left, right, top, bottom } = all[which]
+    const middle = { x: (left + right) / 2, y: (top + bottom) / 2 }
+    smash(run, run.stats.splinters, middle)
     hasStruck = true
   }
   if (met.length === 0) shakeNear(run, box)

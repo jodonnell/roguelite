@@ -9,9 +9,13 @@ import {
 import { champions } from "./champions"
 import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
+import { claimShots } from "./feller"
+import { isHurried } from "./candles/soreLoser"
+import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
+import { stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
@@ -24,13 +28,13 @@ const MAX_FALL_SPEED = 20
 const STUN_BRAKING = 0.86
 const DAZED_BRAKING = 0.9
 
-const names = Object.keys(foes) as FoeName[]
 export const kindOf = (name: FoeName): FoeKind => foes[name]
 
 /** All of it that a blow can meet: its body, and what it has beside it. */
 export const boxesOf = (foe: Foe): Box[] => {
   const parts = kindOf(foe.kind).parts?.(foe) ?? []
-  return [boxOf(foe), ...parts.map(({ box }) => box)]
+  const soft = parts.filter(({ isHard }) => !isHard)
+  return [boxOf(foe), ...soft.map(({ box }) => box)]
 }
 
 /** All of it that hurts now who touches it, if its touch does harm at all. */
@@ -40,8 +44,9 @@ export const harmsOf = (foe: Foe): Box[] => {
   return [boxOf(foe), ...harmful.map(({ box }) => box)]
 }
 
+// Some foes need this file themselves, so they may not be there yet when it is read.
 export const foeByMark = (mark: string): FoeName | undefined =>
-  names.find((name) => kindOf(name).mark === mark)
+  (Object.keys(foes) as FoeName[]).find((name) => kindOf(name).mark === mark)
 
 export const createFoe = (
   kind: FoeName,
@@ -68,8 +73,12 @@ export const createFoe = (
     aimY: 0,
     stunSteps: 0,
     heldSteps: 0,
+    isSticky: false,
+    touch: null,
+    isNicked: false,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
+    oilSteps: 0,
     isWarded: false,
     purse: 0,
     isPicked: false,
@@ -81,23 +90,32 @@ export const createFoe = (
     bond: null,
     turns: 0,
     solo: "",
+    isSore: false,
+    rises: null,
+    hasRisen: false,
+    wary: "",
     isAlone: false,
   }
 }
+
+/** Whether a foe of this kind can be fought where its feet are here. */
+export const fitsAt = (kind: FoeName, grid: Grid, x: number, y: number) =>
+  kindOf(kind).fits?.(grid, x, y) ?? true
 
 /**
  * Puts foes back where they belong, as if they had never seen the hero. But what
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(
-    ({ kind, id, homeX, homeY, purse, isPicked, reign, isCopy, health }) => {
-      const foe = createFoe(kind, id, homeX, homeY)
-      Object.assign(foe, { purse, isPicked, isCopy })
-      if (isCopy) foe.health = health
-      return reign ? crown(foe) : foe
-    },
-  )
+  foesHere.map((left) => {
+    const { kind, id, homeX, homeY, purse, isPicked, isCopy, reign } = left
+    const foe = createFoe(kind, id, homeX, homeY)
+    const { isSore, rises, hasRisen } = left
+    Object.assign(foe, { purse, isPicked, isCopy, isSore, rises })
+    if (hasRisen) return weaken(foe)
+    if (isCopy) foe.health = left.health
+    return reign ? crown(foe) : foe
+  })
 
 /**
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
@@ -160,48 +178,68 @@ const ifSeen =
     if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
   }
 
+/** In every so many steps out of ten one counts twice, where foes are boldest. */
+const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
+
+/** Whether a foe is ready again sooner, as foes are bold here. It warns no shorter. */
+const isRestless = ({ mood, bond, reign }: Foe, { step, rooms, at }: Run) =>
+  !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * rooms[at].boldness
+
+const stepFoe = (run: Run, foe: Foe) => {
+  const { grid, doors } = run.rooms[run.at]
+  if (lagsInFlour(foe)) return
+  const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
+  const kind = kindOf(foe.kind)
+  const isHeld = kind.flies || foe.isGrounded
+  if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
+    holdStill(foe)
+    return
+  }
+  // A blow throws it as far as ever.
+  const pace = foe.stunSteps > 0 ? 1 : run.help.pace
+  const hadWall = !isTurn && foe.hitWall
+  if (run.hero.isGrounded) foe.bounces = 0
+  foe.safeSteps = Math.max(0, foe.safeSteps - 1)
+  if (foe.heldSteps > 0) {
+    foe.heldSteps -= 1
+    foe.isSticky &&= foe.heldSteps > 0
+    holdStill(foe)
+    return
+  }
+  if (foe.stunSteps > 0) {
+    foe.stunSteps -= 1
+    foe.vx *= STUN_BRAKING
+    if (kind.flies) foe.vy *= STUN_BRAKING
+  } else if (isTurn && foe.dazedSteps > 0) {
+    foe.dazedSteps -= 1
+    foe.mood = "rest"
+    foe.moodSteps += 1
+    foe.vx *= DAZED_BRAKING
+    if (kind.flies) foe.vy *= DAZED_BRAKING
+  } else if (isTurn) {
+    foe.moodSteps += 1
+    stepOil(foe, run)
+    if (isRestless(foe, run)) foe.moodSteps += 1
+    // Two that do something together are led by `stepPairs`.
+    if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
+    claimShots(run, [foe])
+  }
+  if (!kind.flies) {
+    foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
+  }
+  const move = () => moveBody(foe, grid, kind.flies)
+  foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
+  keepInside(foe, grid, doors)
+  slowInFlour(run, foe)
+}
+
 export const stepFoes = (run: Run) => {
-  const { foes: here, grid, doors } = run.rooms[run.at]
-  for (const foe of here) {
-    if (lagsInFlour(foe)) continue
-    const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
-    const kind = kindOf(foe.kind)
-    const isHeld = kind.flies || foe.isGrounded
-    if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
-      holdStill(foe)
-      continue
-    }
-    // A blow throws it as far as ever.
-    const pace = foe.stunSteps > 0 ? 1 : run.help.pace
-    const hadWall = !isTurn && foe.hitWall
-    if (run.hero.isGrounded) foe.bounces = 0
-    foe.safeSteps = Math.max(0, foe.safeSteps - 1)
-    if (foe.heldSteps > 0) {
-      foe.heldSteps -= 1
-      holdStill(foe)
-      continue
-    }
-    if (foe.stunSteps > 0) {
-      foe.stunSteps -= 1
-      foe.vx *= STUN_BRAKING
-      if (kind.flies) foe.vy *= STUN_BRAKING
-    } else if (isTurn && foe.dazedSteps > 0) {
-      foe.dazedSteps -= 1
-      foe.mood = "rest"
-      foe.moodSteps += 1
-      foe.vx *= DAZED_BRAKING
-      if (kind.flies) foe.vy *= DAZED_BRAKING
-    } else if (isTurn) {
-      foe.moodSteps += 1
-      // Two that do something together are led by `stepPairs`.
-      if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
-    }
-    if (!kind.flies) {
-      foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
-    }
-    const move = () => moveBody(foe, grid, kind.flies)
-    foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
-    keepInside(foe, grid, doors)
-    slowInFlour(run, foe)
+  for (const foe of run.rooms[run.at].foes) {
+    stepFoe(run, foe)
+    if (!isHurried(foe, run)) continue
+    // It goes two steps at once, and is drawn so.
+    const { wasX, wasY } = foe
+    stepFoe(run, foe)
+    Object.assign(foe, { wasX, wasY })
   }
 }

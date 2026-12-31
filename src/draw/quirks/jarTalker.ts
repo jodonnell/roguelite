@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container } from "pixi.js"
 import { PROPS } from "@/src/sim/props"
 import { createBag } from "../bag"
@@ -8,8 +9,8 @@ import type { QuirkLook } from "./look"
 
 /** A face that a jar has only while somebody talks with it. */
 const face: Glass = [
-  disc(-10, -4, 8, 9, "#fff8ea", { outer: 3, light: 1.4 }),
-  disc(10, -4, 8, 9, "#fff8ea", { outer: 3, light: 1.4 }),
+  disc(-10, -4, 8, 9, EYE_LIGHT, { outer: 3, light: 1.5 }),
+  disc(10, -4, 8, 9, EYE_LIGHT, { outer: 3, light: 1.5 }),
 ]
 const pupils: Glass = [
   disc(-10, -3, 3.2, 4.2, NIGHT, { outer: 1, light: 0.3 }),

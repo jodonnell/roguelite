@@ -30,15 +30,15 @@ type FindsList = Readonly<{
 
 const pictureOf = (run: Run, name: FindName) => {
   const picture = createPart(findLooks[name].emblem).view
-  if (findOf(name).isSpent?.(run)) picture.tint = "#6a68a0"
+  if (findOf(name).isOut?.(run)) picture.tint = "#6a68a0"
   return picture
 }
 
 const headingOf = (run: Run, name: FindName, size: number, wide: number) => {
-  const { name: title, count, isSpent } = findOf(name)
+  const { name: title, count, isOut } = findOf(name)
   const left = count?.(run) ?? 0
   const text = left > 0 ? `${title}: ${left}` : title
-  const color = isSpent?.(run) ? PALE : GOLD
+  const color = isOut?.(run) ? PALE : GOLD
   const label = fitTo(say(text, 0, 0, { size, color, isBare: true }), wide)
   label.anchor.set(0, 0)
   return label
@@ -46,14 +46,13 @@ const headingOf = (run: Run, name: FindName, size: number, wide: number) => {
 
 const createRow = (run: Run, name: FindName, row: number) => {
   const { x, y } = placeOfFound(row)
-  const { does, isSpent } = findOf(name)
+  const { does } = findOf(name)
   const picture = pictureOf(run, name)
   picture.position.set(x, y)
   picture.scale.set(PICTURE)
   const label = headingOf(run, name, 28, WRAP)
-  const text = isSpent?.(run) ? "It is used up." : does
   const bodyOf = (size: number) => {
-    const body = say(text, 0, 0, {
+    const body = say(does, 0, 0, {
       size,
       color: CREAM,
       wrap: WRAP,
@@ -131,7 +130,7 @@ export const createFindsList = (run: Run): FindsList | null => {
     view,
     lights: Array.from({ length: FOUND_ROWS }, (_, row) => {
       if (!rows[row]) return 0
-      return rows[row].every((name) => findOf(name).isSpent?.(run)) ? 0.4 : 0.9
+      return rows[row].every((name) => findOf(name).isOut?.(run)) ? 0.4 : 0.9
     }),
   }
 }

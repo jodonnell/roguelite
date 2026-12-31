@@ -12,7 +12,7 @@ import type { Chain, Lamp } from "./glass/room"
 const linkGlass: Glass = [
   {
     points: [0, -14, 5, -8, 5, 8, 0, 14, -5, 8, -5, -8],
-    colors: ["#b8822c", "#a87428"],
+    colors: ["#8a7458", "#7c684e"],
     light: 0.62,
     outer: 2.6,
   },
@@ -160,7 +160,7 @@ export const createHangings = () => {
     /** `light` is how much of its light is left to the room, from 0 to 1. */
     step(run: Run, light: number) {
       const gray = (part: number) => Math.round(255 * part) * 0x10101
-      chainsView.tint = gray(0.08 + 0.5 * light)
+      chainsView.tint = gray(0.07 + 0.42 * light)
       lampsView.tint = gray(0.1 + 0.9 * light)
       if (run.freeze > 0) return
       for (const { type } of run.events) {

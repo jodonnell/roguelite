@@ -1,22 +1,17 @@
 import type { Game, Screen } from "@/src/session/game"
+import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
-import type { FindName } from "@/src/sim/finds"
-import type { Thing } from "@/src/sim/finds/find"
-import type { FurnitureName } from "@/src/sim/furniture"
-import type { Piece } from "@/src/sim/furniture/piece"
+import { blowStats } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import type { Shot, ShotLook } from "@/src/sim/shots"
-import { rooms as templates } from "@/src/sim/rooms"
-import type { RoomTemplate } from "@/src/sim/rooms/template"
+import { isRefused } from "@/src/sim/refusal"
+import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import type { WeaponName } from "@/src/sim/weapons"
-import { bitOf } from "./furniture/going"
-import type { Ground } from "./heroes/feet"
+import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
 import type { Maker } from "./voices"
 
@@ -28,27 +23,12 @@ import type { Maker } from "./voices"
 /** It can be broken off by a "hush" of all who make it. */
 type Voiced = { voices: readonly Maker[] }
 /** With what the hero did it: something found, or null for its own weapon. */
-type Armed = { weapon: WeaponName | null }
+type Armed = { weapon: string | null }
 type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
 type Retold =
-  | "ring"
-  | "rustle"
-  | "swing"
-  | "clang"
-  | "foeHit"
-  | "heroHurt"
-  | "coin"
-  | "furniture"
-  | "burst"
-  | "honk"
-  | "seam"
-  | "thud"
-  | "find"
-  | "take"
-  | "pump"
-  | "land"
+  "ring" | "rustle" | "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -62,19 +42,17 @@ export type Cue = Readonly<
         cuts: number
       })
     /** What found weapons do beside that. */
+    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
     | (Armed & { type: "take" })
     | { type: "plunge" }
-    | { type: "land"; on: Ground }
-    /** The hero walks. `way` is 1 up a slope, and -1 down. */
-    | { type: "step"; on: Ground; way: -1 | 0 | 1; nth: number }
+    /** The hero wants to go down through a floor that is solid, and jumps. */
+    | { type: "noWayDown" }
     /** `streak` is how many hits went before it, if the weapon counts them. */
     | (Armed & {
         type: "foeHit"
         foe: FoeName
         damage: number
         streak: number
-        /** By a dash, and not by a blow. */
-        byThorns: boolean
       })
     /** It waits. This comes again and again, and `beat` counts it. */
     | (Voiced & {
@@ -96,47 +74,6 @@ export type Cue = Readonly<
     | { type: "ring"; hasWarded: boolean }
     /** The boss's bell cracks further, for the first or the second time. */
     | { type: "crack"; cracks: number }
-    /** What a shot does, by its look. See `shots.ts`. */
-    | {
-        type: "shot"
-        look: ShotLook
-        does: "hangs" | "flies" | "hops" | "bursts"
-        count: number
-        nth: number
-      }
-    /** The Eiderdowager honks. */
-    | { type: "honk"; how: "low" | "high" | "grand" }
-    /** So many of her seams have burst by now. */
-    | { type: "seam"; seams: number }
-    /** Something heavy comes down: this foe, or null for anything else. */
-    | { type: "thud"; foe: FoeName | null; attack: string }
-    /** The bellows pumps the pipe, and has done so this often in a row. */
-    | { type: "pump"; nth: number }
-    /** Neither the bellows nor the pipe is left. */
-    | { type: "inTune" }
-    /** What a find does. See `finds/voice.ts`. */
-    | {
-        type: "find"
-        find: FindName
-        does: "acts" | "comes" | "opens"
-        count: number
-      }
-    | { type: "findCounts"; find: FindName; count: number; isMore: boolean }
-    /** `nth` and `throws` are explained in `furniture/voice.ts`. */
-    | {
-        type: "furniture"
-        piece: FurnitureName
-        what: string
-        nth: number
-        throws: number
-      }
-    /** A bit more of what furniture goes on doing. See `furniture/going.ts`. */
-    | {
-        type: "furnitureGoes"
-        piece: FurnitureName
-        state: string
-        bit: number
-      }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
@@ -151,7 +88,7 @@ export type Cue = Readonly<
     /** It has all its color, and this many foes had held it. */
     | { type: "roomCleared"; foes: number }
     /** The hero comes to the boss, which may still have to come down. */
-    | { type: "bossWoke"; foe: FoeName; falls: boolean }
+    | { type: "bossWoke"; falls: boolean }
     | { type: "bossLanded" }
     | { type: "won" }
     /** Light runs from the last room through the castle. See `homeward.ts`. */
@@ -165,6 +102,8 @@ export type Cue = Readonly<
     /** `level` counts all that was ever bought. This may be the last there is of it. */
     | { type: "bought"; level: number; isFull: boolean }
     | { type: "tooDear" }
+    /** A candle at the gate was lit, or put out. So many burn now. */
+    | { type: "candleLit"; count: number; isOut: boolean }
     /** A light flies to the family's window, and is there. */
     | (Voiced & { type: "lightLeft" })
     | { type: "lightCame"; hasWon: boolean }
@@ -200,9 +139,6 @@ const SLOW_SWING = 33
 /** Coins that come within this time of each other are in a row. */
 const ROW_STEPS = STEPS_PER_SECOND * 0.7
 
-/** What the hero sends out that hits by itself, and not with its weapon. */
-const SENT: readonly ShotLook[] = ["firefly", "soup"]
-
 /** A foe that waits is asked for a sound this often. */
 const BEAT_STEPS = STEPS_PER_SECOND * 0.75
 
@@ -223,15 +159,7 @@ type Seen = {
   move: string
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
-  /** The shots, and whether they still hung and waited. */
-  shots: ReadonlyMap<Shot, boolean>
-  /** To how many foes each could still fly on. */
-  helpings: ReadonlyMap<Shot, number>
-  /** How far each thing of a find reached, and what the finds had counted. */
-  things: ReadonlyMap<Thing, number>
-  tallies: Run["finds"]["tallies"]
-  /** What each piece of furniture was at. */
-  pieces: ReadonlyMap<Piece, string>
+  shots: ReadonlySet<Shot>
   foes: ReadonlyMap<
     Foe,
     Readonly<
@@ -240,22 +168,8 @@ type Seen = {
   >
 }
 
-const isWaiting = ({ waits, age }: Shot) => !!waits && age <= waits
-
-/** How far the hero gets with a step, as it is drawn. */
-const STRIDE = CELL * 1.25
-
-const groundOf = ({ hero, castle, at }: Run): Ground => {
-  if (!hero.tilt) return "flat"
-  const { slopes }: RoomTemplate = templates[castle.rooms[at].template]
-  return slopes === "stairs" ? "stairs" : "ramp"
-}
-
-/** The bit of its state that a piece is at, in a word. */
-const wordOf = (piece: Piece) => `${piece.state} ${bitOf(piece)}`
-
 const see = (run: Run): Seen => {
-  const { foes: here, pieces } = run.rooms[run.at]
+  const { foes: here } = run.rooms[run.at]
   return {
     run,
     at: run.at,
@@ -263,11 +177,7 @@ const see = (run: Run): Seen => {
     move: run.hero.move,
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
-    shots: new Map(run.shots.map((shot) => [shot, isWaiting(shot)])),
-    helpings: new Map(run.shots.map((shot) => [shot, shot.helpings])),
-    things: new Map(run.finds.things.map((thing) => [thing, thing.reach])),
-    tallies: { ...run.finds.tallies },
-    pieces: new Map(pieces.map((piece) => [piece, wordOf(piece)])),
+    shots: new Set(run.shots),
     foes: new Map(
       here.map((foe) => {
         const { x, mood, attack, moodSteps, hitWall, purse } = foe
@@ -300,53 +210,27 @@ const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
   return nearest?.kind ?? "buttress"
 }
 
-const ladyOf = (run: Run) =>
-  run.rooms[run.at].foes.find(({ kind }) => kind === "eiderdowager")
-
-const DUET: readonly FoeName[] = ["huffkin", "treble"]
-/** Whether the bellows has only just begun to pump. */
-const isFirstPump = (run: Run): boolean =>
-  run.rooms[run.at].foes.some(
-    ({ kind, moodSteps }) => kind === "huffkin" && moodSteps <= 1,
-  )
-/** Whether the last of the two that quarrel has just fallen. */
-const isDuetOver = (run: Run): boolean =>
-  run.events.some(
-    (event) => event.type === "foeFell" && DUET.includes(event.kind),
-  ) && !run.rooms[run.at].foes.some(({ kind }) => DUET.includes(kind))
-
 /** Whether a boss comes down from the ceiling just now. */
 const isFallingIn = ({ kind, attack, mood }: Foe) =>
   "fallsIn" in foes[kind] && attack === "" && mood === "idle"
+
+const windupOf = ({ hero, stats }: Run) => blowStats(hero, stats).windup
 
 /** Listens to runs. It is asked after each step, and only then. */
 const createRunListener = () => {
   let seen: Seen | null = null
   let row = 0
   let sinceCoin = Infinity
-  /** How often each thing that is counted was heard, in each room. */
-  const heard = new Map<string, number>()
-  /** Counts so many more, and tells how many there were before. */
-  const countOn = (run: Run, what: string, more = 1): number => {
-    const key = `${run.at} ${what}`
-    const before = heard.get(key) ?? 0
-    heard.set(key, before + more)
-    return before
-  }
-  /** How often the bellows has pumped in a row. */
-  let pumped = 0
-  /** How far the hero has walked since it last came to stand. */
-  let walked = 0
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
-    const { windup, active, recovery, cuts } = run.stats
+    const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
     const steps = windup + active + recovery - QUICK_SWING
     const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
     const windupSeconds = windupSteps / STEPS_PER_SECOND
     const side = sideIn(run, run.hero.x)
-    const { weapon } = run
+    const weapon = weaponOf(run)
     return { type: "swing", side, heft, windupSeconds, cuts, weapon }
   }
 
@@ -354,41 +238,26 @@ const createRunListener = () => {
   const ofLetGo = (run: Run): Cue[] => {
     const { move, moveSteps } = run.hero
     if (move !== "swing") isHeldBack = false
-    if (!isHeldBack || moveSteps < run.stats.windup) return []
+    if (!isHeldBack || moveSteps < windupOf(run)) return []
     isHeldBack = false
     return [swingOf(run, 0)]
-  }
-
-  const ofFeet = (run: Run): Cue[] => {
-    const { isGrounded, move, vx, tilt, x } = run.hero
-    if (!isGrounded || move !== "free" || vx === 0) {
-      walked = 0
-      return []
-    }
-    const before = Math.floor(walked / STRIDE)
-    walked += Math.abs(vx)
-    const nth = Math.floor(walked / STRIDE)
-    if (nth === before) return []
-    const way = Math.sign(tilt * vx) as -1 | 0 | 1
-    const on = groundOf(run)
-    return [{ type: "step", side: sideIn(run, x), on, way, nth }]
   }
 
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
     const side = sideIn(run, event.x)
     const { heir } = run
+    const name: string = event.type
+    if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
-      case "take":
-        return { type: "take", side, weapon: run.weapon }
       case "swing":
-        return swingOf(run, run.stats.windup)
+        return swingOf(run, windupOf(run))
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
         const byItself = run.events.some(
-          (other) => other.type === "burst" && SENT.includes(other.shot),
+          (other) => other.type === "burst" && isSent(other.shot),
         )
-        const weapon = byItself ? null : run.weapon
-        const { streak } = run.hero
+        const weapon = byItself ? null : weaponOf(run)
+        const streak = streakOf(run)
         return {
           type: "foeHit",
           side,
@@ -396,8 +265,6 @@ const createRunListener = () => {
           damage: event.damage,
           weapon,
           streak,
-          byThorns:
-            !byItself && run.hero.move === "dash" && run.stats.dashDamage > 0,
         }
       }
       case "crack": {
@@ -407,37 +274,7 @@ const createRunListener = () => {
       }
       case "thud": {
         const hasLanded = run.rooms[run.at].foes.some(isFallingIn)
-        if (hasLanded) return { type: "bossLanded", side }
-        const isNear = ({ x, width }: Foe) =>
-          Math.abs(x - event.x) < width / 2 + CELL
-        const near = run.rooms[run.at].foes.filter(isNear)
-        // Of two that stand there, it is the one that does something.
-        const by =
-          near.find((foe) => before.foes.get(foe)?.mood === "strike") ?? near[0]
-        const attack = by?.attack ?? ""
-        return { type: "thud", side, foe: by?.kind ?? null, attack }
-      }
-      case "land":
-        return { type: "land", side, on: groundOf(run) }
-      case "find": {
-        const { find } = event
-        const count = run.finds.tallies[find] ?? 0
-        return { type: "find", side, find, does: "acts", count }
-      }
-      case "pump":
-        if (isFirstPump(run)) pumped = 0
-        pumped += 1
-        return { type: "pump", side, nth: pumped - 1 }
-      case "honk": {
-        const { attack, aimY } = ladyOf(run) ?? { attack: "wake", aimY: 0 }
-        const how = attack === "wake" ? "grand" : aimY > 0 ? "high" : "low"
-        return { type: "honk", side, how }
-      }
-      case "seam":
-        return { type: "seam", side, seams: ladyOf(run)?.cracks ?? 1 }
-      case "burst": {
-        const { shot: look } = event
-        return { type: "shot", side, look, does: "bursts", count: 1, nth: 0 }
+        return hasLanded ? { type: "bossLanded", side } : { ...event, side }
       }
       case "rustle": {
         const { length } = event
@@ -449,12 +286,6 @@ const createRunListener = () => {
       }
       case "clang":
         return { type: "clang", side, foe: guardAt(event, run) }
-      case "furniture": {
-        const { piece, what } = event
-        const nth = countOn(run, `${piece} ${what}`)
-        const throws = Math.abs(run.hero.vy)
-        return { type: "furniture", side, piece, what, nth, throws }
-      }
       case "heroHurt":
         return { type: "heroHurt", side, hero: heir.hero }
       case "coin":
@@ -521,73 +352,10 @@ const createRunListener = () => {
       })
   }
 
-  /** Those that are new, and those that have waited for long enough. */
-  const ofShots = (run: Run, { shots }: Seen): Cue[] => {
-    const begun = run.shots.filter(
-      (shot) => shots.get(shot) !== isWaiting(shot),
-    )
-    return [...new Set(begun.map(({ look }) => look))].flatMap((look) =>
-      (["hangs", "flies"] as const).flatMap((does): Cue[] => {
-        const alike = begun.filter(
-          (shot) =>
-            shot.look === look && isWaiting(shot) === (does === "hangs"),
-        )
-        const { length: count } = alike
-        if (count === 0) return []
-        const middle = alike.reduce((sum, { x }) => sum + x, 0) / count
-        const nth = countOn(run, `${look} ${does}`, count)
-        const side = sideIn(run, middle)
-        return [{ type: "shot", side, look, does, count, nth }]
-      }),
-    )
-  }
-
-  const ofHops = (run: Run, { helpings }: Seen): Cue[] =>
-    run.shots
-      .filter((shot) => shot.helpings < (helpings.get(shot) ?? 0))
-      .map(({ x, look, struck }) => {
-        const nth = struck.length - 1
-        const side = sideIn(run, x)
-        return { type: "shot", side, look, does: "hops", count: 1, nth }
-      })
-
-  const ofWax = (run: Run, { shots }: Seen): Cue[] =>
+  const ofShots = (run: Run, { shots }: Seen): Cue[] =>
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
       .map(({ x }) => ({ type: "wax", side: sideIn(run, x) }))
-
-  const ofPieces = (run: Run, { pieces }: Seen): Cue[] =>
-    run.rooms[run.at].pieces.flatMap((piece): Cue[] => {
-      const bit = bitOf(piece)
-      const was = pieces.get(piece)
-      if (bit === null || !was || was === wordOf(piece)) return []
-      const { kind, state } = piece
-      const side = sideIn(run, piece.x)
-      return [{ type: "furnitureGoes", side, piece: kind, state, bit }]
-    })
-
-  const ofFinds = (run: Run, { things, tallies }: Seen): Cue[] => {
-    const cues: Cue[] = []
-    for (const thing of run.finds.things) {
-      const was = things.get(thing)
-      const does =
-        was === undefined ? "comes" : was === 0 && thing.reach > 0 && "opens"
-      if (!does) continue
-      const { find, x } = thing
-      const side = sideIn(run, x)
-      const count = run.finds.tallies[find] ?? 0
-      cues.push({ type: "find", side, find, does, count })
-    }
-    for (const find of run.finds.has) {
-      const count = run.finds.tallies[find] ?? 0
-      const was = tallies[find] ?? 0
-      if (count === was) continue
-      const side = sideIn(run, run.hero.x)
-      const isMore = count > was
-      cues.push({ type: "findCounts", side, find, count, isMore })
-    }
-    return cues
-  }
 
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
@@ -609,7 +377,6 @@ const createRunListener = () => {
       cues.push({
         type: "bossWoke",
         side: 0,
-        foe: lord.kind,
         falls: "fallsIn" in foes[lord.kind],
       })
     }
@@ -618,7 +385,6 @@ const createRunListener = () => {
 
   return (run: Run): Cue[] => {
     const before = seen?.run === run ? seen : see(run)
-    if (!seen || seen.run !== run) heard.clear()
     sinceCoin += 1
     const side = sideIn(run, run.hero.x)
     // First of all, as a foe that is broken off may begin something new.
@@ -627,13 +393,16 @@ const createRunListener = () => {
     if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
     for (const event of run.events) {
       if (event.type === "rustle" && torn.includes(leafAt(event))) continue
-      if (event.type === "swing" && run.stats.chargeSteps > 0) {
+      // The witch hardly moves her staff: what comes out of it is heard instead.
+      const isCast = run.stats.ownAttack === "foxglove"
+      if (event.type === "swing" && isCast) continue
+      if (event.type === "swing" && canHoldBack(run)) {
         isHeldBack = true
         continue
       }
       cues.push(ofEvent(event, run, before))
+      if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
     }
-    if (isDuetOver(run)) cues.push({ type: "inTune", side: 0 })
     cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })
@@ -642,14 +411,9 @@ const createRunListener = () => {
       cues.push({ type: "heroFell", side })
     }
     cues.push(
-      ...ofFeet(run),
       ...ofFoes(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
-      ...ofHops(run, before),
-      ...ofWax(run, before),
-      ...ofPieces(run, before),
-      ...ofFinds(run, before),
       ...ofRoom(run, before),
     )
     seen = see(run)
@@ -660,17 +424,26 @@ const createRunListener = () => {
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
+/** How much the family has made to wear, and kept of what was found. */
+const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
+  Object.values(has).reduce((sum, tier) => sum + tier + 1, pegs)
+
 /** What the pages are like now, to see later what has changed. */
-const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
+const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
+  lit: lit.length,
   name: screen.name,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
-  refusals: screen.name === "upgrades" ? screen.refusals : 0,
+  refusals: "refusals" in screen ? screen.refusals : 0,
   hasWon: screen.name === "summary" && screen.run.ending === "won",
   levels: { ...levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
-  bought: sumOf(levels),
+  bought: sumOf(levels) + madeOf(gear),
+  /** What is put on or taken off, and what the family points at to keep. */
+  outfit: Object.values(gear.outfit).join(),
+  kept: screen.name === "keep" ? screen.kept.length : 0,
+  tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 
 /** Who makes the sound of the light that flies. */
@@ -692,6 +465,7 @@ export const createListener = (first: Game) => {
       const light: Cue = { type: "lightLeft", side, voices: LIGHT }
       return now.hasLight === false ? [hush, turned, light] : [hush, turned]
     }
+    if (now.tolls > before.tolls) return [{ type: "toll", side }]
     if (now.hasLight && !before.hasLight) {
       // It may have been hurried on its way.
       const { hasWon } = now
@@ -707,6 +481,16 @@ export const createListener = (first: Game) => {
       const heir = typeof now.chosen === "number" ? now.chosen : null
       return [{ type: "chose", side, heir }]
     }
+    if (now.lit !== before.lit) {
+      return [
+        {
+          type: "candleLit",
+          side,
+          count: now.lit,
+          isOut: now.lit < before.lit,
+        },
+      ]
+    }
     if (now.bought > before.bought) {
       const isFull = (Object.keys(upgrades) as UpgradeName[]).some(
         (name) =>
@@ -714,6 +498,9 @@ export const createListener = (first: Game) => {
           now.levels[name] === upgrades[name].levels,
       )
       return [{ type: "bought", level: now.bought, side, isFull }]
+    }
+    if (now.outfit !== before.outfit || now.kept !== before.kept) {
+      return [{ type: "chose", side, heir: null }]
     }
     return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []
   }

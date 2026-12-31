@@ -3,41 +3,52 @@ import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Feller } from "@/src/sim/feller"
 import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
+import { whenSized } from "@/src/draw/words"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import type { Atlas } from "./atlas"
 import { createHints } from "./keys"
 import { oddnessOf } from "./oddness"
 import { createOutlook } from "./outlook"
+import { createFeller } from "./feller"
+import { featOf } from "./feat"
+import { lineOf, wonLine } from "./felledLines"
 import type { Hands, Page } from "./page"
 import {
   FAMILY_PANES,
   FAMILY_ROW,
   LAST_STANDS,
   LAST_WINDOW,
+  OUTLOOK,
   placeOfPane,
 } from "./plates/family"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
 import { createTurner } from "./turner"
-import { createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
+import { CREAM, createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 /** When the light sets out for the new pane, and when it gets there. */
 const SETS_OUT = 0.9
 const ARRIVES = LIGHT_STEPS / STEPS_PER_SECOND
-/** The middle of the family's window. */
-const OUTLOOK_X = 1262
 const FLARE_SECONDS = 0.8
 /** After this, all glass is painted, and stands as it will. */
 const FITTED_SECONDS = 3
 const OPEN = [["empty"]] as const
 const STARS = ["#ffffff", "#ffe27a", "#ffc23e"]
+
+/** How large the mark on the pane of a fallen heir is. */
+const BADGE = 29
+/** The picture of what felled the last one, and the line beside it. */
+const FELLER = 92
+const FELLED_WIDE = 330
+const GAP = 18
 
 type Ancestor = Legacy["family"][number]
 
@@ -45,7 +56,10 @@ type Ancestor = Legacy["family"][number]
 const countGone = (count: number) =>
   Math.max(0, Math.ceil((count - FAMILY_PANES) / FAMILY_ROW)) * FAMILY_ROW
 
-const createPane = ({ hero, name, hasWon }: Ancestor, pane: number) => {
+const createPane = (
+  { hero, name, hasWon, felledBy }: Ancestor,
+  pane: number,
+) => {
   const { x, y } = placeOfPane(pane)
   const portrait = createPortrait(hero, { width: 108, height: 128, scale: 0.6 })
   portrait.view.y = -9
@@ -70,35 +84,66 @@ const createPane = ({ hero, name, hasWon }: Ancestor, pane: number) => {
     star.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
     view.addChild(star)
   }
+  if (felledBy) {
+    // And what got the others, on a dark pane of its own
+    const mark = new Container({ x: 44, y: -20 })
+    const disc = new Graphics().circle(0, 0, BADGE).fill("#40367c")
+    disc.stroke({ color: INK, width: 4 })
+    mark.addChild(disc, createFeller(felledBy, BADGE * 1.5))
+    view.addChild(mark)
+  }
   return { view, fit: portrait.fit }
 }
 
+/** What felled an heir: its picture, and a line beside it. */
+const createEnd = (by: Feller | null, says: string) => {
+  const line = say(says, 0, 0, {
+    size: 27,
+    color: CREAM,
+    wrap: FELLED_WIDE,
+    isBare: true,
+  })
+  const view = new Container({ y: 153 })
+  view.addChild(line)
+  if (!by) return view
+  const picture = createFeller(by, FELLER)
+  view.addChild(picture)
+  whenSized(line, () => {
+    const left = -(FELLER + GAP + line.width) / 2
+    picture.x = left + FELLER / 2
+    line.x = left + FELLER + GAP + line.width / 2
+  })
+  return view
+}
+
 /** How it went, on the glass below the hero. */
-const createTale = ({ heir, gold, rooms }: Run) => {
+const createTale = (run: Run, legacy: Legacy) => {
+  const { heir, gold, rooms, ending, felledBy } = run
+  const hasWon = ending === "won"
+  const says = hasWon ? wonLine(heir.name) : lineOf(felledBy, heir.name)
+  const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   const lit = rooms.filter(({ color }) => color >= 1).length
-  const purse = createPurse(0, 212, 50)
+  const went = `${seen} of ${rooms.length} rooms seen, ${lit} full of light`
+  const purse = createPurse(0, 256, 42)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const view = new Container({
     children: [
-      fitTo(say(heir.name, 0, 58, { ...bare, size: 48, color: GOLD }), 450),
-      fitTo(say(of, 0, 104, { ...bare, size: 28, color: SEA }), 450),
+      fitTo(say(heir.name, 0, 48, { ...bare, size: 48, color: GOLD }), 450),
+      fitTo(say(of, 0, 90, { ...bare, size: 27, color: SEA }), 450),
+      createEnd(hasWon ? null : felledBy, says),
+      say(feat ?? went, 0, 215, {
+        ...bare,
+        size: feat ? 27 : 24,
+        color: feat ? SEA : PALE,
+      }),
       ...(gold > 0 ? [purse.view] : []),
       say(
         gold > 0 ? "for those who come after" : "Not a coin came back",
         0,
-        gold > 0 ? 262 : 214,
-        { ...bare, size: 26 },
-      ),
-      say(
-        `${seen} of ${rooms.length} rooms seen, ${lit} full of light`,
-        0,
-        150,
-        {
-          ...bare,
-          size: 26,
-        },
+        gold > 0 ? 298 : 262,
+        { ...bare, size: 24, color: PALE },
       ),
     ],
   })
@@ -115,7 +160,7 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
   const spark = new Graphics()
   const shards = createShards()
   const hints = createHints(LAST_WINDOW.x, 1050)
-  const outlook = new Container({ x: OUTLOOK_X, y: 1043 })
+  const outlook = new Container(OUTLOOK)
   let showOutlook = () => {}
   const gone = say("", 0, 0, { size: 27, isBare: true, color: PALE })
   const content = new Container({
@@ -178,6 +223,7 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen, legacy }) {
       if (screen.name !== "summary") return
       const { run: now, opened } = screen
@@ -196,7 +242,7 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
       for (const child of stand.removeChildren())
         child.destroy({ children: true })
       last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
-      tale = createTale(run)
+      tale = createTale(run, legacy)
       stand.addChild(last.view, tale.view)
 
       for (const child of outlook.removeChildren())

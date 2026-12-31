@@ -1,22 +1,54 @@
+import type { CandleName } from "@/src/sim/candles"
+import { dailyOf, endDaily } from "@/src/sim/daily"
+import { type DeedName, deedNames } from "@/src/sim/deeds"
+import { chronicle } from "@/src/sim/deeds/stepDeeds"
+import { endingOf, type EndingPart } from "@/src/sim/endings"
+import { hasGate, openCandles, toggleCandle } from "@/src/sim/gate"
+import type { Item, PieceName } from "@/src/sim/gear"
+import {
+  craft,
+  hasWardrobe,
+  keep,
+  outfitOf,
+  renownOf,
+  wearOwn,
+} from "@/src/sim/gear/wardrobe"
+import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
+  affordable,
   buy,
   endRun,
   isOpen,
+  leftOf,
   type Legacy,
   startColorOf,
 } from "@/src/sim/legacy"
 import { draw } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
+import type { TitleChoice } from "./menu"
+import { deedPlaces, gatePlaces } from "./places"
+import { OPENING } from "./opening"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
+import { type WardrobeChoice, wardrobePlaces } from "./wardrobe"
 
 /** What is shown now, and what is chosen on it. */
 export type Screen =
-  | { name: "title" }
+  | {
+      name: "title"
+      /** What there is on it. A family that has just begun has less. */
+      choices: readonly TitleChoice[]
+    }
+  /**
+   * What happened to the castle, and for how many steps it was told. The run that
+   * comes next is there already, so that its first room can be painted meanwhile.
+   */
+  | { name: "opening"; steps: number; next: Run }
   | { name: "heirs"; heirs: readonly Heir[]; chosen: number }
   | {
       name: "upgrades"
@@ -25,7 +57,31 @@ export type Screen =
       /** How often something was too dear. */
       refusals: number
     }
-  | { name: "run"; run: Run; isPaused: boolean }
+  | {
+      name: "gate"
+      heir: Heir
+      chosen: CandleName | "go"
+      /** How often there was one candle too many. */
+      refusals: number
+    }
+  | {
+      /** What the heir puts on, and what the workshop makes. */
+      name: "wardrobe"
+      heir: Heir
+      chosen: WardrobeChoice
+      /** How often something could not be done. */
+      refusals: number
+    }
+  | {
+      name: "run"
+      run: Run
+      isPaused: boolean
+      /** The day, if it is the castle of a day. */
+      day?: string
+      /** What was paid for since the last run. */
+      bought: readonly UpgradeName[]
+    }
+  | { name: "ending"; run: Run; part: EndingPart }
   | {
       name: "summary"
       run: Run
@@ -34,9 +90,31 @@ export type Screen =
       /** The upgrades that were closed before this run, and aren't any more. */
       opened: readonly UpgradeName[]
     }
+  | {
+      name: "chronicle"
+      chosen: DeedName
+      /** What is new in it. */
+      fresh: readonly DeedName[]
+    }
+  | {
+      name: "daily"
+      day: string
+      /** The run that has just come back from there. */
+      run: Run | null
+    }
+  | {
+      /** The family chooses what it keeps of what was found. */
+      name: "keep"
+      brought: readonly Item[]
+      picks: number
+      chosen: number
+      kept: readonly number[]
+      /** For how many steps all has been chosen. */
+      doneSteps: number
+    }
 type ScreenName = Screen["name"]
 /** An heir or a card by its number, an upgrade, or the way into the castle. */
-type Choice = number | UpgradeName | "go"
+type Choice = number | UpgradeName | WardrobeChoice | CandleName | DeedName
 
 export type Game = Readonly<{
   legacy: Legacy
@@ -44,34 +122,65 @@ export type Game = Readonly<{
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
   step: (buttons: Buttons) => void
+  /**
+   * The run that comes next, so that its castle can be painted before anybody is
+   * in it. Whose run it is may still change. In a run, nothing is foreseen.
+   */
+  foresee: () => Run | null
   /** Pauses a run, as nobody is there to play it. */
   goAway: () => void
+  /** Turns to a page that the title leads to. */
+  open: (page: "daily" | "chronicle") => void
   /** Keeps the gold of a run that is left for good. */
   leave: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
 
-type GameOptions = Readonly<{ storage: SaveStorage; seed: number }>
+type GameOptions = Readonly<{
+  storage: SaveStorage
+  seed: number
+  /** Which day it is, as in 2031-04-09. */
+  today?: () => string
+}>
 
 /** Presses don't count until a screen has been seen for this many steps. */
 const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   title: 0,
+  opening: 12,
   heirs: 12,
   upgrades: 12,
+  gate: 12,
   run: 0,
-  summary: 40,
+  ending: 90,
+  summary: 24,
+  chronicle: 20,
+  daily: 20,
+  wardrobe: 12,
+  keep: 20,
 }
 /** On the last page, for how long the light is on its way, unless it is hurried. */
 export const LIGHT_STEPS = 87
+/** For how long the rest is seen to melt, unless it is hurried. */
+export const MELT_STEPS = 80
 /** For how long a run is still shown after its end. */
 const FALLEN_STEPS = 110
+/** So much of a fall is always seen. After that, a press goes on. */
+const FALL_SEEN_STEPS = 50
 const WON_STEPS = 260
 
 /** These change how loud it is, and nothing on the title. */
 const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
+
+/** The upgrade that a family is led to, until it has one. */
+const firstOf = (legacy: Legacy) =>
+  legacy.bosses === 0 &&
+  Object.keys(legacy.levels).length === 0 &&
+  affordable(legacy).includes(FIRST_UPGRADE)
+    ? FIRST_UPGRADE
+    : null
 
 /** Where everything is that can be chosen on the page of upgrades. */
 const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
@@ -81,11 +190,37 @@ const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
   ),
 ])
 
-export const createGame = ({ storage, seed }: GameOptions): Game => {
+const isOneOf = <Name>(
+  places: ReadonlyMap<Name, unknown>,
+  what: unknown,
+): what is Name => (places as ReadonlyMap<unknown, unknown>).has(what)
+
+/** The pages between an heir and the castle, which can be left out. */
+type OnTheWay = Extract<Screen, { name: "upgrades" | "wardrobe" | "gate" }>
+const canGoStraight = (screen: Screen): screen is OnTheWay =>
+  screen.name === "upgrades" ||
+  screen.name === "wardrobe" ||
+  screen.name === "gate"
+
+export const createGame = ({
+  storage,
+  seed,
+  today = () => "2031-04-09",
+}: GameOptions): Game => {
   const legacy = loadLegacy(storage, seed)
-  let screen: Screen = { name: "title" }
+  const titleNow = (): Screen => ({
+    name: "title",
+    choices:
+      legacy.family.length > 0
+        ? ["begin", "daily", "chronicle", "options", "quit"]
+        : ["begin", "options", "quit"],
+  })
+  let screen: Screen = titleNow()
+  /** What was done since the chronicle was last shown. */
+  let fresh: DeedName[] = []
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
+  let bought: UpgradeName[] = []
 
   const isSettled = () => shownSteps > SETTLE_STEPS[screen.name]
   const show = (next: Screen) => {
@@ -97,22 +232,107 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     saveLegacy(storage, {
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
+      panes: run?.panes ?? legacy.panes,
     })
-  const showHeirs = () =>
-    show({ name: "heirs", heirs: drawHeirs(legacy), chosen: 0 })
+  /** The three heirs, once it is settled what was found by the last one. */
+  const showHeirs = () => {
+    const { brought, picks, has } = legacy.gear
+    if (brought.length === 0) {
+      const heirs = drawHeirs(legacy, legacy.family.length, legacy.deeds)
+      show({ name: "heirs", heirs, chosen: 0 })
+      return
+    }
+    const gainOf = ({ piece, tier }: Item) => tier - (has[piece] ?? -1)
+    const gains = brought.map(gainOf)
+    const chosen = gains.indexOf(Math.max(...gains))
+    show({ name: "keep", brought, picks, chosen, kept: [], doneSteps: 0 })
+  }
 
-  const setOut = (heir: Heir) => {
-    const stats = statsOf(heir, legacy.levels)
-    const random = draw(legacy, 2 ** 32)
+  /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
+  const beginRun = (from: Legacy, heir: Heir) => {
+    const worn = outfitOf(from.gear)
+    return startRun({
+      random: draw(from, 2 ** 32),
+      heir,
+      levels: { ...from.levels },
+      stats: statsOf(heir, from.levels, null, worn, from.deeds),
+      color: startColorOf(from),
+      gone: from.family.length,
+      left: leftOf(from),
+      gear: { worn, renown: renownOf(from) },
+      candles: from.lit,
+      deeds: from.deeds,
+      panes: from.panes,
+      // The first of the family meets nobody yet: there is enough to find out.
+      known: from.family.length > 0 ? from.folk : undefined,
+    })
+  }
+  const nextRun = (heir: Heir) => {
+    const run = beginRun(legacy, heir)
     save()
+    return run
+  }
+  const setOut = (run: Run) => {
+    // The key that led here does nothing in there until it is pressed again.
+    run.hero.held = held
+    show({ name: "run", run, isPaused: false, bought })
+    bought = []
+  }
+
+  /** Puts something on or takes it off, and makes it, or makes it finer. */
+  const useWardrobe = (what: PieceName | "peg", isFiner: boolean) => {
+    const { gear } = legacy
+    if (what === "peg" || isFiner || gear.has[what] === undefined) {
+      return craft(legacy, what)
+    }
+    return wearOwn(gear, what)
+  }
+  /** To the gate, once there is something to choose at it. */
+  const toGate = (heir: Heir) => {
+    if (!hasGate(legacy)) setOut(nextRun(heir))
+    else show({ name: "gate", heir, chosen: "go", refusals: 0 })
+  }
+  const visit = (day: string) => {
+    const { random, heir, levels, candles } = dailyOf(day)
     const run = startRun({
       random,
       heir,
-      levels: { ...legacy.levels },
-      stats,
-      color: startColorOf(legacy),
+      levels,
+      stats: statsOf(heir, levels),
+      color: 0,
+      candles,
+      deeds: legacy.deeds,
+      // It is the same for everybody, whatever their families have done.
+      boons: [],
     })
-    show({ name: "run", run, isPaused: false })
+    show({ name: "run", run, isPaused: false, bought: [], day })
+  }
+
+  const endVisit = (run: Run, day: string) => {
+    endDaily(legacy, day, run)
+    fresh.push(...chronicle(legacy, run.deeds.done))
+    save()
+    show({ name: "daily", day, run })
+  }
+  const showSummary = (run: Run, opened: readonly UpgradeName[]) =>
+    show({ name: "summary", run, hasLight: false, opened })
+  /** What opened up in the run that is over. */
+  let opened: readonly UpgradeName[] = []
+  const end = (run: Run) => {
+    const closed = names.filter((name) => !isOpen(legacy, name))
+    const part = endingOf(legacy, run)
+    endRun(legacy, run)
+    if (part) legacy.endings = part
+    fresh.push(...chronicle(legacy, run.deeds.done))
+    save()
+    opened = closed.filter((name) => isOpen(legacy, name))
+    if (part) show({ name: "ending", run, part })
+    else showSummary(run, opened)
+  }
+  const showChronicle = () => {
+    const chosen = fresh[0] ?? legacy.deeds.at(-1) ?? deedNames[0]
+    show({ name: "chronicle", chosen, fresh })
+    fresh = []
   }
 
   const stepScreen = (
@@ -121,22 +341,47 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
   ) => {
     const isConfirmed =
       isPressed("confirm") || isPressed("jump") || isPressed("attack")
+    if (isPressed("spell") && canGoStraight(screen)) {
+      setOut(nextRun(screen.heir))
+      return
+    }
     const right = Number(isPressed("right")) - Number(isPressed("left"))
     const down = Number(isPressed("down")) - Number(isPressed("up"))
     switch (screen.name) {
       case "title": {
         const keys = Object.keys(buttons) as (keyof Buttons)[]
         if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
-          showHeirs()
+          // The first of the family is chosen by where it stood.
+          if (legacy.family.length > 0) showHeirs()
+          else if (legacy.hasHeard) setOut(nextRun(FIRST_HEIR))
+          else {
+            legacy.hasHeard = true
+            save()
+            show({ name: "opening", steps: 0, next: nextRun(FIRST_HEIR) })
+          }
         }
+        break
+      }
+      case "opening": {
+        const keys = Object.keys(buttons) as (keyof Buttons)[]
+        const isSkipped = keys.some(
+          (key) => isPressed(key) && !OF_VOLUME.includes(key),
+        )
+        screen.steps += 1
+        if (isSkipped || screen.steps >= OPENING.ends) setOut(screen.next)
         break
       }
       case "heirs": {
         const { heirs } = screen
+        if (isPressed("pause")) {
+          show(titleNow())
+          break
+        }
         screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
         if (isConfirmed) {
           const heir = heirs[screen.chosen]
-          show({ name: "upgrades", heir, chosen: "go", refusals: 0 })
+          const chosen = firstOf(legacy) ?? "go"
+          show({ name: "upgrades", heir, chosen, refusals: 0 })
         }
         break
       }
@@ -150,36 +395,134 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
           )
         }
         if (!isConfirmed) break
-        if (screen.chosen === "go") setOut(screen.heir)
-        else if (buy(legacy, screen.chosen)) save()
+        if (screen.chosen === "go") {
+          const { heir } = screen
+          if (hasWardrobe(legacy.gear)) {
+            show({ name: "wardrobe", heir, chosen: "go", refusals: 0 })
+          } else toGate(heir)
+        } else {
+          const isFirst = screen.chosen === firstOf(legacy)
+          if (buy(legacy, screen.chosen)) {
+            bought = [...new Set([...bought, screen.chosen])]
+            fresh.push(...chronicle(legacy))
+            if (isFirst) screen.chosen = "go"
+            save()
+          } else screen.refusals += 1
+        }
+        break
+      case "gate":
+        if (isPressed("pause")) {
+          show({
+            name: "upgrades",
+            heir: screen.heir,
+            chosen: "go",
+            refusals: 0,
+          })
+          break
+        }
+        if (right || down) {
+          const open: readonly string[] = ["go", ...openCandles(legacy)]
+          const places = new Map(
+            [...gatePlaces].filter(([name]) => open.includes(name)),
+          )
+          const { chosen } = screen
+          screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
+        }
+        if (!isConfirmed) break
+        if (screen.chosen === "go") setOut(nextRun(screen.heir))
+        else if (toggleCandle(legacy, screen.chosen)) save()
         else screen.refusals += 1
         break
-      case "run": {
-        const { run } = screen
-        if (isPressed("pause")) screen.isPaused = !screen.isPaused
-        if (screen.isPaused) break
-        // On cards, the key for a yes is good as well.
-        stepRun(
-          run,
-          run.finds.offer && buttons.confirm
-            ? { ...buttons, jump: true }
-            : buttons,
-        )
-        if (run.events.some(({ type }) => type === "room")) save(run)
-        const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
-        if (run.endingSteps < lastSteps) break
-        const closed = names.filter((name) => !isOpen(legacy, name))
-        endRun(legacy, run)
-        save()
-        const opened = closed.filter((name) => isOpen(legacy, name))
-        show({ name: "summary", run, hasLight: false, opened })
+      case "wardrobe": {
+        const { chosen, heir } = screen
+        if (right || down) {
+          const places = wardrobePlaces(legacy.gear.pegs)
+          screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
+        }
+        if (!isConfirmed) break
+        if (chosen === "go") toGate(heir)
+        else if (chosen === "hen") {
+          show({ name: "upgrades", heir, chosen: "go", refusals: 0 })
+        } else if (useWardrobe(chosen, isPressed("attack"))) save()
+        else screen.refusals += 1
         break
       }
+      case "keep": {
+        const { brought, picks, kept } = screen
+        if (kept.length === picks) {
+          screen.doneSteps += 1
+          if (!isConfirmed && screen.doneSteps < MELT_STEPS) break
+          showHeirs()
+          break
+        }
+        screen.chosen =
+          (screen.chosen + right + brought.length) % brought.length
+        if (!isConfirmed) break
+        const { chosen } = screen
+        screen.kept = kept.includes(chosen)
+          ? kept.filter((one) => one !== chosen)
+          : [...kept, chosen]
+        if (screen.kept.length < picks) break
+        keep(legacy.gear, screen.kept)
+        save()
+        break
+      }
+      case "run": {
+        const { run, day } = screen
+        if (isPressed("pause")) screen.isPaused = !screen.isPaused
+        if (screen.isPaused) break
+        // On cards and in a talk, the keys for a yes and for back are good as well.
+        const isAsked = run.finds.offer !== null || run.folk.talk !== null
+        const { jump, down, confirm, back } = buttons
+        stepRun(
+          run,
+          isAsked
+            ? { ...buttons, jump: jump || confirm, down: down || back }
+            : buttons,
+        )
+        const isKept = run.events.some(
+          ({ type }) => type === "room" || type === "secret",
+        )
+        if (!day && isKept) save(run)
+        const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
+        const isHurried =
+          run.ending === "fallen" &&
+          !isSwept(run) &&
+          isConfirmed &&
+          run.endingSteps >= FALL_SEEN_STEPS
+        if (run.endingSteps < lastSteps && !isHurried) break
+        // Nobody has to wait until the first has been swept out.
+        if (isSwept(run) && run.endingSteps < SWEEP.ends && !isConfirmed) break
+        if (day) endVisit(run, day)
+        else end(run)
+        break
+      }
+      case "ending":
+        if (isConfirmed) showSummary(screen.run, opened)
+        break
       case "summary":
-        if (screen.hasLight && isConfirmed) showHeirs()
-        else if (isConfirmed || shownSteps >= LIGHT_STEPS) {
+        if (screen.hasLight && isConfirmed) {
+          if (fresh.length > 0) showChronicle()
+          else showHeirs()
+        } else if (isConfirmed || shownSteps >= LIGHT_STEPS) {
           screen.hasLight = true
         }
+        break
+      case "chronicle":
+        if (right || down) {
+          const { chosen } = screen
+          screen.chosen = nextPlace(deedPlaces, chosen, right, right ? 0 : down)
+        }
+        // From news one goes on, and from a visit back.
+        if (isPressed("pause")) show(titleNow())
+        else if (isConfirmed && screen.fresh.length > 0) showHeirs()
+        else if (isConfirmed) show(titleNow())
+        break
+      case "daily":
+        if (isPressed("pause")) {
+          if (fresh.length > 0) showChronicle()
+          else show(titleNow())
+        } else if (isConfirmed) visit(screen.day)
         break
     }
   }
@@ -199,11 +542,30 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       const takesPresses = isSettled()
       stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
     },
+    open(page) {
+      if (screen.name !== "title") return
+      if (page === "chronicle") showChronicle()
+      else show({ name: "daily", day: today(), run: null })
+    },
+    foresee() {
+      if (screen.name === "run") return null
+      const copy = { ...legacy }
+      if ("heir" in screen) return beginRun(copy, screen.heir)
+      if (screen.name === "opening") return screen.next
+      const gone = copy.family.length
+      if (gone === 0) return beginRun(copy, FIRST_HEIR)
+      const heirs =
+        screen.name === "heirs"
+          ? screen.heirs
+          : drawHeirs(copy, gone, copy.deeds)
+      return beginRun(copy, heirs[0])
+    },
     goAway() {
       if (screen.name === "run") screen.isPaused = true
     },
     leave() {
-      if (screen.name === "run") save(screen.run)
+      // What is found in the castle of the day only counts at its end.
+      if (screen.name === "run" && !screen.day) save(screen.run)
     },
     choose(what) {
       if (!isSettled()) return
@@ -214,7 +576,27 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const offer = screen.name === "run" ? screen.run.finds.offer : null
         // The one after the last card is what there is instead of them.
         if (offer && what <= offer.cards.length) offer.chosen = what
-      } else if (screen.name === "upgrades") screen.chosen = what
+        const talk = screen.name === "run" ? screen.run.folk.talk : null
+        if (talk && what in talk.choices) talk.chosen = what
+        if (screen.name === "keep" && what in screen.brought) {
+          screen.chosen = what
+        }
+        return
+      }
+      if (screen.name === "upgrades") {
+        if (isOneOf(PLACES, what)) screen.chosen = what
+      } else if (screen.name === "wardrobe") {
+        const places = wardrobePlaces(legacy.gear.pegs)
+        if (isOneOf(places, what)) screen.chosen = what
+      } else if (screen.name === "gate") {
+        const open: readonly string[] = ["go", ...openCandles(legacy)]
+        if (open.includes(what)) screen.chosen = what as CandleName | "go"
+      } else if (
+        screen.name === "chronicle" &&
+        deedPlaces.has(what as DeedName)
+      ) {
+        screen.chosen = what as DeedName
+      }
     },
   }
 }

@@ -70,8 +70,22 @@ describe("the preloader", () => {
     await Promise.resolve()
     const before = begun.length
     preloader.work(1000)
-    expect(onDone).toHaveBeenCalledExactlyOnceWith("leg 0")
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(begun[0])
     expect(begun.length).toBe(before + 1)
+  })
+
+  it("sends only so many pictures to the graphics card at once", () => {
+    const sent: string[] = []
+    const preloader = createPreloader(function* (key: string): Pieces<string> {
+      sent.push(key)
+      yield "sent"
+      return key
+    })
+    for (const key of ["cape", "leg", "arm"]) preloader.want(key)
+    preloader.work(1000, 1)
+    expect(sent).toEqual(["cape"])
+    preloader.work(1000)
+    expect(sent).toEqual(["cape", "leg", "arm"])
   })
 
   it("makes what is to be seen now before what is only for later", () => {
@@ -80,6 +94,15 @@ describe("the preloader", () => {
     preloader.want("helm", () => {})
     preloader.want("arm", () => {})
     preloader.work(PIECES * 5)
-    expect(begun).toEqual(["helm", "arm", "cape", "leg"])
+    expect(begun.slice(0, 2).sort()).toEqual(["arm", "helm"])
+    expect(begun.slice(2)).toEqual(["cape", "leg"])
+  })
+
+  it("makes what came to be seen last first, as the rest may be gone", () => {
+    const { preloader, begun } = createWork()
+    for (const key of ["title", "heir", "hero"]) preloader.want(key, () => {})
+    preloader.want("title", () => {})
+    preloader.work(PIECES * 5)
+    expect(begun).toEqual(["title", "hero", "heir"])
   })
 })

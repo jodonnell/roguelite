@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
@@ -33,6 +33,9 @@ const plant = (run: Run, keys: Partial<Input> = {}) => {
   playUntil(run, isRooted)
 }
 
+/** The fireflies fly at a swing, and so not with her own staff, which throws light. */
+const SWINGS = { ownAttack: null }
+
 const HALL = `
 ################################
 #..............................#
@@ -49,6 +52,18 @@ const HALL = `
 ################################
 `
 const FLOOR = 12 * CELL
+const ATTIC = String.raw`
+################################
+################################
+#############//..\\#############
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............@...............#
+################################
+`
 
 describe("a foxglove", () => {
   it("is thrown ahead, and takes root in the floor", () => {
@@ -150,14 +165,14 @@ describe("the fireflies", () => {
   const NEAR = "#..............@...c.....c.....#"
 
   it("stay in her lantern while she has no flower", () => {
-    const run = withFoes(NEAR)
+    const run = withFoes(NEAR, SWINGS)
     const events = play(run, { attack: true }, 30)
     expect(tells(events, "send")).toBe(false)
     expect(isHome(run)).toBe(true)
   })
 
   it("fly to her flowers, however far, and through what is between", () => {
-    const run = withFoes(NEAR)
+    const run = withFoes(NEAR, SWINGS)
     const [, far] = foesOf(run)
     const root = { x: 29 * CELL, y: FLOOR, upX: 0, upY: -1 }
     plant(run)
@@ -166,7 +181,7 @@ describe("the fireflies", () => {
   })
 
   it("sting twice as hard between two flowers", () => {
-    const run = withFoes("#..@...........c...............#")
+    const run = withFoes("#..@...........c...............#", SWINGS)
     const [foe] = foesOf(run)
     plant(run)
     plant(run, { up: true })
@@ -183,7 +198,7 @@ describe("the fireflies", () => {
   })
 
   it("fly faster with that pollen, too", () => {
-    const run = witchIn(HALL)
+    const run = witchIn(HALL, SWINGS)
     plant(run)
     play(run, { attack: true }, 1)
     playUntil(run, () => !isHome(run))
@@ -199,7 +214,7 @@ describe("the fireflies", () => {
   })
 
   it("go from flower to flower in the order she planted them", () => {
-    const run = witchIn(HALL)
+    const run = witchIn(HALL, SWINGS)
     plant(run)
     plant(run, { up: true })
     const [first, second] = flowersOf(run)
@@ -212,7 +227,7 @@ describe("the fireflies", () => {
   })
 
   it("aren't there for the next swing until they are back", () => {
-    const run = withFoes(NEAR)
+    const run = withFoes(NEAR, SWINGS)
     plant(run)
     play(run, { attack: true }, 1)
     playUntil(run, () => !isHome(run))
@@ -224,7 +239,7 @@ describe("the fireflies", () => {
 
   it("go out again without a rest if a swing meets them", () => {
     const restAfter = (keys: Partial<Input>) => {
-      const run = witchIn(HALL)
+      const run = witchIn(HALL, SWINGS)
       plant(run)
       play(run, { attack: true }, 1)
       playUntil(run, () => !isHome(run))
@@ -244,7 +259,7 @@ describe("the fireflies", () => {
   it.each(Object.keys(weapons) as WeaponName[])(
     "fly out at a swing with the %s as well",
     (weapon) => {
-      const run = withFoes(NEAR)
+      const run = withFoes(NEAR, SWINGS)
       run.weapon = weapon
       run.stats = statsOf(run.heir, {}, weapon)
       plant(run)
@@ -255,7 +270,7 @@ describe("the fireflies", () => {
   )
 
   it("break the jars on their way", () => {
-    const run = witchIn(HALL.replace("@......", "@...o.."))
+    const run = witchIn(HALL.replace("@......", "@...o.."), SWINGS)
     plant(run, { right: true })
     expect(sendOut(run).some(({ type }) => type === "propHit")).toBe(true)
   })
@@ -264,7 +279,7 @@ describe("the fireflies", () => {
 describe("a flower that is open", () => {
   /** A witch with a flower at her feet and a foe that is `away` from it. */
   const withFlower = (floor: string, keys: Partial<Input> = { down: true }) => {
-    const run = withFoes(floor)
+    const run = withFoes(floor, SWINGS)
     plant(run, keys)
     return { run, flower: () => flowersOf(run)[0] }
   }
@@ -286,8 +301,10 @@ describe("a flower that is open", () => {
 
   it("opens when a foe falls, wherever that is", () => {
     const { run, flower } = withFlower("#c.............@..c............#")
-    foesOf(run)[1].health = 1
-    playUntil(run, () => foesOf(run).length === 1, { attack: true })
+    const [, foe] = foesOf(run)
+    Object.assign(foe, { health: 1, x: run.hero.x + run.stats.reach / 2 })
+    play(run, { attack: true }, 1)
+    playUntil(run, () => foesOf(run).length === 1)
     play(run, {}, 1)
     expect(flower().isOpen).toBe(true)
   })
@@ -348,7 +365,7 @@ describe("a flower that is open", () => {
   })
 
   it("catches a shot, and shuts", () => {
-    const run = witchIn(HALL)
+    const run = witchIn(HALL, SWINGS)
     plant(run)
     const [flower] = flowersOf(run)
     flower.isOpen = true
@@ -361,7 +378,7 @@ describe("a flower that is open", () => {
   })
 
   it("lets go by what no hand could stop", () => {
-    const run = witchIn(HALL)
+    const run = witchIn(HALL, SWINGS)
     plant(run)
     const [flower] = flowersOf(run)
     flower.isOpen = true
@@ -454,6 +471,23 @@ describe("a key that is held", () => {
       expect(Math.hypot(run.hero.x - root.x, run.hero.y - root.y)).toBeLessThan(
         4 * CELL,
       )
+    }
+  })
+
+  it("keeps her head out of a ceiling that slants beside the flower", () => {
+    const run = witchIn(ATTIC)
+    plant(run)
+    const [flower] = flowersOf(run)
+    for (let aside = 0; aside <= CELL; aside += 2) {
+      Object.assign(flower, { x: 16 * CELL + aside, y: 2 * CELL, upY: 1 })
+      gardenOf(run).flowers = [flower]
+      playUntil(run, () => gardenOf(run).swapRest === 0)
+      swap(run)
+      const { grid } = run.rooms[run.at]
+      const { left, right, top } = boxOf(run.hero)
+      for (const x of [left, right]) {
+        expect(isStoneAt(grid, x, top + 1)).toBe(false)
+      }
     }
   })
 

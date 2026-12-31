@@ -176,6 +176,7 @@ export const createOptionsPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter: () => surface.glow()?.darken(),
     draw(_, { seconds, shown }) {
       const { option, note } = menu

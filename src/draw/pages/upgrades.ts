@@ -3,6 +3,8 @@ import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
+import { hasGate } from "@/src/sim/gate"
+import { hasWardrobe } from "@/src/sim/gear/wardrobe"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
@@ -148,7 +150,9 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   buyHint.view.hitArea = new Rectangle(-130, -36, 260, 72)
   buyHint.view.cursor = "pointer"
   buyHint.view.on("pointertap", () => hands.press("confirm"))
-  const hints = createHints(700, 1006, 25)
+  const hints = createHints(700, 1006, 25, (deed) => {
+    if (deed === "straight") hands.press("spell")
+  })
   const content = new Container({
     children: [
       ...[...veils.values()].map(({ view }) => view),
@@ -348,7 +352,13 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       )
       return
     }
-    const { name, blurb, levels: most, onlyFor }: Upgrade = upgrades[choice]
+    const {
+      name,
+      blurb,
+      brings,
+      levels: most,
+      onlyFor,
+    }: Upgrade = upgrades[choice]
     const isClosed = veils.get(choice)?.view.visible
     const level = legacy.levels[choice] ?? 0
     const picture = atlas.put(panel, choice, x, 324)
@@ -374,11 +384,23 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     }
     panel.addChild(
       pips,
-      say(blurb, x, 576, { ...bare, size: 29, wrap: width - 20 }),
+      say(blurb, x, onlyFor ? 580 : 566, {
+        ...bare,
+        size: 25,
+        color: "#d9d2ee",
+        wrap: width - 20,
+      }),
+      // What is to be had for the price, or was last.
+      say(brings[Math.min(level, most - 1)], x, 640, {
+        ...bare,
+        size: 27,
+        color: cost === null ? CREAM : GOLD,
+        wrap: width - 16,
+      }),
     )
     if (onlyFor) {
       const text = `Only for the ${heroes[onlyFor].name}`
-      panel.addChild(say(text, x, 654, { ...bare, size: 25, color: SEA }))
+      panel.addChild(say(text, x, 542, { ...bare, size: 21, color: SEA }))
     }
     if (cost === null) {
       panel.addChild(
@@ -464,6 +486,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ legacy }) {
       isLit = false
       levels = { ...legacy.levels }
@@ -542,8 +565,12 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       shown?.portrait?.fit()
       const [first] = heir.name.split(" ")
       setsOut.text = isGoing ? "" : `${first} is waiting`
+      // Once there is something to wear, that comes first.
+      const isDressing = hasWardrobe(legacy.gear)
+      doorName.text = isDressing ? "To the wardrobe" : "Up to the belfry"
+      const goes = isDressing ? "gets dressed" : "sets out"
       goHint.draw(
-        isGoing ? [["confirm", `${first} sets out`]] : [],
+        isGoing ? [["confirm", `${first} ${goes}`]] : [],
         hands.device(),
       )
       doorName.style.fill = isGoing ? "#fffbe8" : CREAM
@@ -552,7 +579,14 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       const canPay = cost !== null && cost <= legacy.gold
       buyHint.view.eventMode = canPay ? "static" : "none"
       buyHint.draw(canPay ? [["confirm", "Buy"]] : [], hands.device())
-      hints.draw([["look", "Look around"]], hands.device())
+      const isOnTheWay = isDressing || hasGate(legacy)
+      hints.draw(
+        [
+          ["look", "Look around"],
+          ...(isOnTheWay ? ([["straight", "Straight in"]] as const) : []),
+        ],
+        hands.device(),
+      )
       content.alpha = part
       surface.draw(seconds, part, lightsNow())
     },

@@ -1,0 +1,115 @@
+# Swift: the speed of the game
+
+Measured in the cloud, on 4 cores without a graphics card. There, the script of a frame, what it draws and what it sends mean
+something; the time between two frames doesn't. **Nobody has measured any of this on a real laptop yet.**
+
+## How to measure
+
+`npm run speed` builds the game, and a bot plays it in a browser. `npm run speed load`, `frames` or `hour` does one part of it,
+`--slow=4` slows the processor of the page down, and `--seen` shows the window. Two runs differ by a tenth, slowest frames by
+half: measure twice. With `--slow`, threads that paint and the drawing itself stay as fast as they were.
+
+`e2e/speed.spec.ts` keeps limits that don't depend on a computer: 2 MB loaded, 60 draws and 1 MB sent in a still frame, and
+450 MB on the graphics card as a run begins.
+
+## Before and after
+
+"Before" is `main` at the last merge, "after" is the same with this branch.
+
+| What                                   | Before                                    | After         |
+| -------------------------------------- | ----------------------------------------- | ------------- |
+| Title in glass after                   | 2.4 s                                     | 1.7 s         |
+| The same, 4 times slower               | 3.7 s                                     | 2.6 s         |
+| A new run shows its room plain         | for 1.5 to 2 s if hurried (claude/joined) | never         |
+| Script of a frame in a fight, middle   | 8.3 ms                                    | 3.9 ms        |
+| Frames in fights over 8 ms             | 356 of 654                                | 25 of 787     |
+| 1 in 100 in a fight                    | 19.7 ms                                   | 11.6 ms       |
+| At doors, middle and slowest           | 10 and 37 ms                              | 4.5 and 21 ms |
+| Still room, frames over 8 ms           | 248 of 1100                               | 162 of 1314   |
+| After the graphics card was taken away | room gone, figures black                  | as before it  |
+| Most on the graphics card              | 353 MB                                    | 448 MB        |
+| Loaded at the start, packed            | 499 kB                                    | 501 kB        |
+
+- **How long was the first room plain on a slow computer?** Who hurried to it saw it plain for 1.6 to 2.1 seconds. Now it is
+  painted while the title and the pages after it are shown. Who presses on at once waits on the last page instead.
+- **More is on the graphics card,** as the next castle is there before the pages are gone, and as fast frames let the bot see
+  more rooms. It doesn't grow: over an hour and 12 runs it was between 310 and 345 MB, and the script's own memory went from
+  24 to 28 MB. That was before rooms were larger than a screen.
+- **4 times slower,** a fight takes as long as before (28 ms). With 12 frames in a second, figures aren't all painted in the
+  90 seconds that are measured. At 60 frames that takes a few seconds.
+
+## What was mended
+
+- **Figures and things are painted on another thread.** Only cutting them is left to the game's own, a ninth of the work.
+- **The next castle is foreseen** (`game.foresee`): it doesn't depend on who is chosen or what is bought. Its first room, and
+  what stands in it, is painted while pages are shown. A run waits for its room, 6 seconds at most.
+- **What is painted is sent to the graphics card one map in a frame,** pages too. A page was 17 MB at once.
+- **The title is painted from the start,** before there is a stage. Asked for later, its thread began after the first slow
+  frames. That is one second for eight lines.
+- **A lost graphics card:** the game stands still until it is back. It went on drawing, which left shaders broken, and Pixi
+  forgets only 16 of the 32 pictures that it takes for bound.
+- **Screens of 20 to 240 frames in a second** play the same game. This was so already, and has a test now.
+
+## Tried, and thrown away
+
+- **A store in the browser** for the painted title, with a version. It worked, and a second visit showed the title after 0.95
+  seconds instead of 1.6. It took a module, a version made by the build, and 17 MB on the disk, to save 0.7 seconds of a page
+  that can be read and left before. Rooms differ from castle to castle, so for them it would do nothing.
+- **Faster sums in the painter** (no `Math.hypot`): the same pictures to the byte, and no gain beyond the noise.
+- **Slow single frames as a page or a run is first shown** (50 to 90 ms, once in a visit) have a dozen small causes. Leaving out
+  the drawing that Pixi brings along and never uses would save 30 kB that aren't loaded anyway. Neither was touched.
+- **The simple light** was looked through and left alone: it is picked by late frames, not by a guess, and that needs a real card.
+
+## What painted characters cost
+
+`window.ts` is painted on the same thread as all other figures (`partPainter.ts`). All 348 pictures of heroes and foes were the
+same to the byte in `main` and in the merge.
+
+|                       | Painting, on its thread | Cutting, in the game | On the graphics card            |
+| --------------------- | ----------------------- | -------------------- | ------------------------------- |
+| A plain character     | 45 to 75 ms             | 3 to 8 ms            | 2 to 4.5 MB                     |
+| A painted one         | 215 to 300 ms           | 6 to 21 ms           | 3.5 to 4 MB, no more than plain |
+| The tollcrab, painted | 1.2 s                   | 71 ms                | 19 MB                           |
+
+- **25 painted characters** are about 6.5 seconds of work for that thread, once in a visit, besides the bosses. Frames get no
+  slower by it, and neither does the title. Each new character is some 4 MB more on the graphics card, painted or not: ten more
+  foes and heroes are 40 MB.
+- **Who is seen in plain colors?** Counted frame by frame on seed 5, for a new family that looks at the title and at the opening
+  for 3 to 4 seconds: the hero and the health bar are there from the first step on. Before, the hero was plain for the first
+  second and the health bar for 7. A few hangings and lookers-on follow within 2.5 seconds.
+- **Why it was so:** pictures were painted in the order in which they were asked for, so the hero waited for the title's five
+  heroes, and the health bar for the castle of the opening. Now what came to be seen last is painted first (`preloader.ts`),
+  which is less code than before, and the pages have the next hero, its quirk and the health bar painted.
+- **Who hurries** through all pages had 13 plain parts for more than 6 seconds, and now has 3 after one second.
+- **The title's heroes** are plain for about half a second at 60 frames in a second. Here, without a graphics card, it is two.
+- **If more bosses are painted as the crab is,** a second thread for figures is the next step. It isn't needed yet.
+
+## For claude/depth
+
+It has taken in this branch up to ea658a8, and its limit for a castle on the graphics card is the right answer to large rooms:
+here, all screens of a room are kept at once. What could be better there:
+
+- **Take the rest of this branch:** the title's early thread, and what stands in a room painted before it. The first is a few
+  lines in `main.ts` and `pages/painter.ts`.
+- **Up to 4 threads for rooms** compete with those for pages and figures. On 4 cores the title was half a second later when a
+  single room was painted next to it. Here rooms wait until the title is there (`screens.isPainted`).
+- **`AWAITED_MAPS`** sends 8 maps in a frame while a run waits. That is one long frame. Under the veil it hardly matters.
+- **Fights take 18 to 22 ms at 1 in 100** by its own report, and 47 draws. Look there first.
+- **Pages keep 141 MB of pixels** after they were sent. Pixi needs them if the card is lost, but the title never comes back.
+
+## What is weak
+
+- Who hurries through all pages within seconds may still see large furniture plain for a second, as the foam in the scullery.
+- The tool brings the save of an old family, as a new one begins in a castle that teaches, where the bot stays in one room.
+- The bot of the tool plays seed 5 alone, so a slow room elsewhere isn't found.
+- Whether 450 MB is too much for a weak laptop, a person has to try.
+
+## Rounds
+
+| Round | Main    | Title | First room, hurried | Fight, middle and 1 in 100    | Most on the card | Mended                                                                                                                                  |
+| ----- | ------- | ----- | ------------------- | ----------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 068f7d5 | 1.7 s | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB           | all of the above                                                                                                                        |
+| 2     | aa0208e | 1.7 s | 4.2 s               | 4.3 and 11.5 ms               | not looked at    | nothing: no slower                                                                                                                      |
+| 3     | 4120999 | 1.8 s | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at    | nothing: more to draw, and no part of it stands out                                                                                     |
+| 4     | 39ac8cc | 1.6 s | 4.2 s               | 4.4 and 10.9 ms               | 470 MB           | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
+| 5     | 67ce424 | 1.9 s | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB           | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |

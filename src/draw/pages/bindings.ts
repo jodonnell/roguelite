@@ -27,7 +27,7 @@ const NAMES: Readonly<Record<Action, string>> = {
   jump: "Jump",
   attack: "Attack",
   dash: "Dash",
-  spell: "Fireflies",
+  spell: "Knack, or fireflies",
   conjure: "Found spell",
   pause: "Pause",
   mute: "Mute",
@@ -144,6 +144,7 @@ export const createBindingsPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter: () => surface.glow()?.darken(),
     draw(_, { seconds, shown }) {
       const { binding, isListening, note } = menu

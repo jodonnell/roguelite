@@ -10,6 +10,7 @@ import {
   readPicture,
   screenAt,
 } from "./rooms/template"
+import { callBack } from "./siege"
 import type { Run } from "./state"
 import { kindOf, sendHome } from "./stepFoes"
 import { resetTraps } from "./stepTraps"
@@ -61,6 +62,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   if (!door) throw new Error(`Room ${room} has no door ${by}`)
   const left = run.rooms[run.at]
   left.foes = sendHome(left.foes)
+  callBack(left)
   run.at = room
   run.enteredBy = by
   const { foes } = run.rooms[room]
@@ -77,6 +79,8 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   colorRoom(run.rooms[room])
   placeAt(run, door)
   run.hero.moths = run.stats.moths
+  run.hero.hasStood = false
+  run.hero.hasCast = false
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   tellKnack(run, "enteredRoom")
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })

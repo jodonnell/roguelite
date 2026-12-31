@@ -1,17 +1,12 @@
 import { Container, Graphics } from "pixi.js"
 import type { Trap } from "@/src/sim/traps/trap"
+import { clamp01 } from "../between"
 import { eyes, NIGHT } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
 import { INK } from "../look"
-import {
-  clamp01,
-  drawDanger,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { drawDanger, redHalo, type TrapLook, warningOf } from "./figure"
 
 /** Half of it as it flies. It is drawn so, with the nib to the right. */
 const HALF = 78

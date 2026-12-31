@@ -50,7 +50,11 @@ describe("the cork in the ink", () => {
     run.stats = { ...heroes[name].stats }
     setOn(run)
     Object.assign(run.hero, { y: run.hero.y - 3 * CELL, isGrounded: false })
-    play(run, { down: true, attack: true }, 1)
+    // The witch only lets herself down once she has held the key for a moment.
+    playUntil(run, ({ hero }) => hero.move === "plunge", {
+      down: true,
+      attack: true,
+    })
     expect(highest(run, 150)).toBeGreaterThan(11 * CELL)
   })
 

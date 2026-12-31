@@ -1,12 +1,14 @@
+import { almanacFor } from "./almanac"
 import { type Box, boxOf, createBody, overlaps } from "./body"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
+import { byBoldness } from "./climb"
 import { CELL, cellAt } from "./grid"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
 import type { Room } from "./state"
-import { createFoe, kindOf } from "./stepFoes"
+import { createFoe, fitsAt, kindOf } from "./stepFoes"
 
 /*
  * The further a room is from the start, the more foes are in it than its picture
@@ -16,8 +18,12 @@ import { createFoe, kindOf } from "./stepFoes"
 
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
-const ROOMS_PER_FOE = 1
-const MOST_COMPANY = 5
+/** No more come along than so many for each heir that has gone. */
+const FOR_EACH_GONE = 2
+/** So many come along in the first room after those, and in the last one. */
+const COMPANY = { least: 3, most: 7 }
+/** There are many fights in a castle, and so there is a little less in each. */
+const RICHES = 0.7
 /** How much more gold there is with each room. */
 const RICHER = 0.06
 
@@ -96,33 +102,51 @@ const placesNear = (
 }
 
 /**
- * Lets others come along with the foes of a room that is this far away. If it is
- * crowded, as rooms with traps are, it only gets richer.
+ * Lets others come along with the foes of a room that is this far away, and so many
+ * more in a castle that is full. If it is crowded, as rooms with traps are, it only
+ * gets richer.
  */
 export const addCompany = (
   keeper: Keeper,
   room: Room,
   plan: Plan,
-  { away, isCrowded }: Readonly<{ away: number; isCrowded: boolean }>,
+  {
+    away,
+    gone,
+    isCrowded,
+    more = 0,
+  }: Readonly<{
+    away: number
+    gone: number
+    isCrowded: boolean
+    more?: number
+  }>,
 ) => {
-  room.riches = 1 + RICHER * Math.max(0, away - AS_DRAWN)
+  const { has } = almanacFor(gone)
+  room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
   if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
-  const count = Math.min(
-    MOST_COMPANY,
-    Math.max(0, Math.floor((away - AS_DRAWN) / ROOMS_PER_FOE)),
-  )
+  const { least, most } = COMPANY
+  // The first heirs meet few at once.
+  const bold =
+    away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
+  const count = Math.min(FOR_EACH_GONE * gone, bold) + more
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
-    const names = kindOf(friend.kind).goesWith ?? []
+    const names = (kindOf(friend.kind).goesWith ?? []).filter((name) =>
+      has("foe", name),
+    )
+    if (names.length === 0) continue
     const first = draw(keeper, names.length)
     // If there is no place for the one, there may be for another.
     for (let n = 0; n < names.length; n += 1) {
       const name: FoeName = names[(first + n) % names.length]
-      const places = placesNear({ room, doors }, friend, foes[name])
+      const places = placesNear({ room, doors }, friend, foes[name]).filter(
+        ({ x, y }) => fitsAt(name, room.grid, x, y),
+      )
       if (places.length === 0) continue
       const { x, y } = pick(keeper, places)
       room.foes.push(createFoe(name, nextIdIn(room), x, y))

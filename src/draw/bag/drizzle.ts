@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { fan, strips } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
 import { box, ellipse, limb } from "../glass/shapes"
@@ -87,8 +88,8 @@ export const auntie: Glass = [
     ["#ffc23e", "#ffd45a", "#f5ae32"],
     { cut: strips(1.2, 18), light: 1.2, outer: 4.5, inner: 2.2 },
   ),
-  pane(ellipse(7, -86, 7.5, 7.5), "#e8fbff", { light: 1.6, outer: 3 }),
-  pane(ellipse(22, -86, 6, 7.5), "#e8fbff", { light: 1.6, outer: 3 }),
+  pane(ellipse(7, -86, 7.5, 7.5), EYE_LIGHT, { light: 1.5, outer: 3 }),
+  pane(ellipse(22, -86, 6, 7.5), EYE_LIGHT, { light: 1.5, outer: 3 }),
   pane(ellipse(9, -85, 2.4, 3), DARK, { light: 0.4, outer: 0 }),
   pane(ellipse(23, -85, 2.2, 3), DARK, { light: 0.4, outer: 0 }),
   pane(ellipse(20, -76, 6, 5), "#ffb08a", { light: 1.25, outer: 2.6 }),

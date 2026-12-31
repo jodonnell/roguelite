@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { bricks, fan, shards } from "@/src/draw/glass/cuts"
 import { arch, box, ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblemOf } from "@/src/draw/upgrades"
@@ -165,7 +166,7 @@ const cutHen = (on: On) => {
   cut(
     [-34, -132, -40, -166, -20, -152, -6, -182, 10, -154, 30, -170, 32, -132],
     {
-      colors: ["#e8405f", "#f0607a"],
+      colors: ["#d8684a", "#e8835a"],
       light: 1,
       unlit: 0.5,
       cut: (px) => Math.floor((px + 40) / 24),
@@ -173,8 +174,8 @@ const cutHen = (on: On) => {
   )
   for (const side of [-1, 1]) {
     cut(ellipse(side * 25, -100, 17, 20, 20), {
-      colors: ["#fffaf0"],
-      light: 1.1,
+      colors: [EYE_LIGHT],
+      light: 1.15,
       unlit: 0.6,
       lead: 5,
     })
@@ -186,7 +187,7 @@ const cutHen = (on: On) => {
     })
   }
   cut([-15, -60, 0, -70, 15, -60, 12, -34, 0, -28, -12, -34], {
-    colors: ["#e8405f"],
+    colors: ["#d8684a"],
     light: 0.95,
     unlit: 0.5,
     isSoft: true,

@@ -1,5 +1,8 @@
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import type { CandleName } from "@/src/sim/candles"
+import type { TrapName } from "@/src/sim/traps"
+import type { FurnitureName } from "@/src/sim/furniture"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -23,13 +26,26 @@ export type Blow = {
   push: number
   /** Neither a guard nor a ward stops it. */
   isMighty: boolean
+  /** A knack is in it, though the weapon strikes it. */
+  isOfKnack?: boolean
+  /** It takes health, but neither moves the foe nor stops what it is doing. */
+  isLight: boolean
 }
 
 /** What is about to hurt the hero, and from which side it comes. */
 export type Harm = Readonly<{
   damage: number
   fromX: number
-  by: Readonly<{ foe: Foe } | { shot: Shot }> | "spikes" | "other"
+  by:
+    | Readonly<
+        | { foe: Foe }
+        | { shot: Shot }
+        | { piece: FurnitureName }
+        | { trap: TrapName }
+        | { candle: CandleName }
+      >
+    | "spikes"
+    | "other"
 }>
 
 /**

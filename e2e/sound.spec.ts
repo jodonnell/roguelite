@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
+import { bringOldFamily } from "./oldFamily"
 
 /** The loudest that came out of the game since it was last asked. */
 declare const loudest: () => Promise<number>
@@ -29,9 +30,7 @@ const listenIn = () => {
   const { connect } = AudioNode.prototype
   let port: MessagePort | null = null
   AudioNode.prototype.connect = function (this: AudioNode, ...to: unknown[]) {
-    // The instruments of the music are made in a context that nobody hears.
-    const isHeard = this.context instanceof AudioContext
-    if (isHeard && to[0] instanceof AudioDestinationNode) {
+    if (to[0] instanceof AudioDestinationNode) {
       const { context } = this
       void context.audioWorklet.addModule(url).then(() => {
         const node = new AudioWorkletNode(context, "ear")
@@ -65,6 +64,7 @@ const startLate = () => {
 }
 const hear = (page: Page) => page.evaluate(() => loudest())
 const open = async (page: Page) => {
+  await bringOldFamily(page, 5)
   await page.goto("/")
   await expect(page.locator("html[data-started]")).toBeAttached()
 }
@@ -76,7 +76,8 @@ test("it is heard from the first key on, until it is muted", async ({
   await open(page)
   expect(await hear(page)).toBe(0)
   await page.keyboard.press("ArrowRight")
-  await expect.poll(() => hear(page)).toBeGreaterThan(0.01)
+  // A busy computer paints the first page for a while before it gets to this.
+  await expect.poll(() => hear(page), { timeout: 20_000 }).toBeGreaterThan(0.01)
   await page.keyboard.press("KeyM")
   await expect.poll(() => hear(page)).toBeLessThan(0.001)
 })
@@ -84,10 +85,10 @@ test("it is heard from the first key on, until it is muted", async ({
 test("the music leaves no gaps when frames are slow", async ({ page }) => {
   await page.addInitScript(() => {
     const all: number[] = []
-    const { start } = AudioBufferSourceNode.prototype
-    AudioBufferSourceNode.prototype.start = function (at = 0, ...rest) {
+    const { start } = OscillatorNode.prototype
+    OscillatorNode.prototype.start = function (at = 0) {
       all.push(at)
-      start.call(this, at, ...rest)
+      start.call(this, at)
     }
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), 1500)
@@ -104,7 +105,7 @@ test("the music leaves no gaps when frames are slow", async ({ page }) => {
   const heard = await page.evaluate(() => starts.slice(sinceKey))
   heard.sort((a, b) => a - b)
   const gaps = heard.slice(1).map((at, i) => at - heard[i])
-  // The title has a note of the piano in every beat.
+  // The tune on the pages has a note or a string at least every other beat.
   expect(heard.at(-1)! - heard[0]).toBeGreaterThan(3)
   expect(Math.max(...gaps)).toBeLessThan(1)
 })

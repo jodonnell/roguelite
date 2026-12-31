@@ -2,12 +2,14 @@ import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw, pick } from "@/src/sim/random"
 import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { type Foe, setMood, turnToHero } from "./foe"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
+import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /*
  * How Huffkin and Dame Treble fight together: a bellows and an organ pipe, who
  * can't agree on which of them makes the music. At first they take turns, and play
  * together now and then. Weakened, they no longer wait for each other to be done.
+ * What one of them does can be turned against the other, and that is how to win.
  * And once one of them has fallen, the other has to do without.
  */
 
@@ -34,19 +36,28 @@ type Player = Readonly<{
   stroll: (foe: Foe, run: Run, other: Foe | undefined) => void
 }>
 
-export const HEALTH = 760
+export const HEALTH = 900
 const ENTRANCE_STEPS = 150
 const GRIEF_STEPS = 120
-const QUARREL_STEPS = 78
+const QUARREL_STEPS = 48
+/** For so long one that was stopped in what it did has lost the tune. */
+const FLAT_STEPS = 52
+/** They fly at each other for so long, if a thread is tugged. */
+const TUGGED_STEPS = 14
+const FASTEST_TUG = 60
+/** What a stunned foe goes in all, for each pixel per step at its start. */
+const TUG_PART = 5.4
 
 /** Between two attacks, both only look at the hero for so long. */
-const BREATH_STEPS = 22
+const BREATH_STEPS = 10
 /** With less than this part of all their health, they no longer wait so long. */
-const HASTY_BELOW = 0.7
-const HASTY_BREATH_STEPS = 12
+const HASTY_BELOW = 0.8
+const HASTY_BREATH_STEPS = 5
 /** While one is out of breath for so long, the other begins, and covers it. */
-const OVERLAP_STEPS = 12
+const OVERLAP_STEPS = 4
 const HASTY_OVERLAP_STEPS = 2
+/** Weakened, he joins in once her notes have hung there for so long. */
+const SCALE_ALONE = 30
 /** What their times are for one that is alone, and for one that is nearly done. */
 const ALONE = 0.88
 const NEARLY_DONE = 0.76
@@ -159,8 +170,16 @@ export const gather = (foe: Foe, run: Run): boolean => {
   return isThere && foe.isGrounded && other.isGrounded
 }
 
+/** What still swells or hangs there is never sung to its end. */
+const hush = (run: Run) => {
+  run.shots = run.shots.filter(
+    ({ isFriendly, waits = 0, age }) => isFriendly || age >= waits,
+  )
+}
+
 /** Both have had enough of each other, and see nothing else. */
-export const quarrel = (run: Run, both: readonly Foe[]) => {
+const quarrel = (run: Run, both: readonly Foe[]) => {
+  hush(run)
   for (const foe of both) {
     setMood(foe, "rest")
     foe.attack = "quarrel"
@@ -169,6 +188,73 @@ export const quarrel = (run: Run, both: readonly Foe[]) => {
   const x = (both[0].x + both[1].x) / 2
   const y = both[0].y - both[0].height
   run.events.push({ type: "quarrel", x, y })
+}
+
+/**
+ * One of them has hurt the other by what was meant for the hero, which is the best
+ * that can happen to the hero. But they don't fall for the same twice in a row: then
+ * the other one ducks. Tells whether they quarrel.
+ */
+export const fallOut = (foe: Foe, run: Run, over = foe.attack): boolean => {
+  const other = otherOf(foe, run)
+  if (!other || [foe.wary, other.wary].includes(over)) return false
+  foe.wary = over
+  other.wary = over
+  quarrel(run, [foe, other])
+  return true
+}
+
+/** So near the other one is seen to be on its guard, and hops out of the way. */
+const HOP_ASIDE = 21
+export const hopOver = (foe: Foe, run: Run) => {
+  if (!foe.isGrounded || foe.mood !== "idle") return
+  foe.vy = -HOP_ASIDE
+  run.events.push({ type: "wary", x: foe.x, y: foe.y - foe.height })
+}
+
+const AS_ONE = ["chord", "skylark"]
+
+/** It was stopped in what it did, and has to find the tune again. */
+const goFlat = (foe: Foe, run: Run) => {
+  const other = otherOf(foe, run)
+  const isAsOne = AS_ONE.includes(foe.attack) && other?.attack === foe.attack
+  if (isAsOne && fallOut(foe, run)) return
+  hush(run)
+  setMood(foe, "rest")
+  foe.attack = "flat"
+  foe.vx = 0
+  foe.vy = 0
+  run.events.push({ type: "flat", x: foe.x, y: foe.y - foe.height })
+}
+
+/** Only what is struck at the right moment stops it, or what nothing withstands. */
+export const counterOf = (
+  isAnswer: (foe: Foe, kind: BlowKind) => boolean,
+): NonNullable<FoeKind["counter"]> => ({
+  isMet: (foe, kind, isMighty) =>
+    // Her last notes still fall while she is out of breath, and count as well.
+    (foe.mood !== "rest" || (isMighty && foe.attack === "scale")) &&
+    (isMighty || (kind !== "find" && isAnswer(foe, kind))),
+  answer: goFlat,
+})
+
+/** He sneezes. */
+export const sneeze = goFlat
+
+/** Sewn together, they are flung at each other. */
+export const isTugged = (foe: Foe, run: Run): boolean => {
+  const other = otherOf(foe, run)
+  if (!other || foe.safeSteps > 0) return false
+  if (!fallOut(foe, run, "tug")) return false
+  for (const [one, mate] of [
+    [foe, other],
+    [other, foe],
+  ]) {
+    const way = (mate.x - one.x) / 2 / TUG_PART
+    one.vx = clamp(way, -FASTEST_TUG, FASTEST_TUG)
+    one.stunSteps = TUGGED_STEPS
+  }
+  return true
 }
 
 /** Weakened, or alone: they do more, and wait less. */
@@ -180,13 +266,20 @@ export const isRoused = (foe: Foe, run: Run): boolean => {
 export const paceOf = ({ isAlone, health }: Foe) =>
   !isAlone ? 1 : health < HEALTH * 0.4 ? NEARLY_DONE : ALONE
 
-/** Only a strike hurts who touches it. */
-export const isHarmless = ({ mood }: Foe) => mood !== "strike"
+/** In these she only stands there and sings, and what she sings is what hurts. */
+const STANDING = ["scale", "yodel"]
+/** Only one that comes at the hero hurts who touches it. */
+export const isHarmless = ({ mood, attack }: Foe) =>
+  mood !== "strike" || STANDING.includes(attack)
+/** Full of air, it only gives way under a blow, which counts for so little. */
+const MUFFLED = 0.12
 /**
- * It is shut tight, and blows do nothing, until it has done what it does and is out
- * of breath. So each attack has to be answered before it can be paid back.
+ * A blow always does something, so that nobody has to wait. But it only counts in full
+ * once one of them is out of breath, and the good answers get them there. What finds
+ * do goes by what a blow has done already.
  */
-export const isShut = ({ mood }: Foe) => mood !== "rest"
+export const yields = ({ mood }: Foe, kind: BlowKind) =>
+  mood === "rest" || kind === "find" ? 1 : MUFFLED
 
 /** Has nothing to do just now. */
 export const isFree = ({ mood, attack }: Foe) =>
@@ -209,6 +302,10 @@ const beginSolo = (foe: Foe, run: Run, names: readonly string[]) => {
 /** Whether it rolls on, away from the hero. */
 const isPast = ({ x, vx, waits = 0, age }: Shot, { hero }: Run) =>
   age > waits && (x - hero.x) * vx > 0
+
+/** Whether it has struck for so long, or is done with that. */
+const isOver = ({ mood, moodSteps }: Foe, steps: number) =>
+  mood === "rest" || (mood === "strike" && moodSteps >= steps)
 
 /** Begins its next attack, if it is its turn. */
 const takeTurn = (
@@ -244,8 +341,17 @@ const takeTurn = (
     other.attack !== "quarrel" &&
     other.moodSteps >= covers &&
     run.shots.every((shot) => shot.isFriendly || isPast(shot, run))
-  if (!isOtherFree && !isOtherDone) return
-  beginSolo(foe, run, solos)
+  // Between two of her notes there is room to answer him as well.
+  const isUnderScale =
+    isHasty && other.attack === "scale" && isOver(other, SCALE_ALONE)
+  // And she sings over his dust, which can be cut from where one stands.
+  const isOverDust =
+    isHasty &&
+    other.attack === "puffs" &&
+    other.mood === "strike" &&
+    foe.solo !== "scale"
+  if (!isOtherFree && !isOtherDone && !isUnderScale && !isOverDust) return
+  beginSolo(foe, run, isOverDust ? ["scale"] : solos)
   foe.turns += 1
 }
 
@@ -272,6 +378,8 @@ const QUARREL: Turn = {
   strike: () => true,
 }
 
+const FLAT: Turn = { ...QUARREL, restSteps: FLAT_STEPS }
+
 const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
   if (foe.attack === "entrance") {
     if (other) foe.facing = other.x < foe.x ? -1 : 1
@@ -291,7 +399,10 @@ const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
   if (isFree(foe)) {
     turnToHero(foe, run)
     settle(foe)
-    player.stroll(foe, run, other)
+    // It stays where it is and looks on, so that the hero can get between them.
+    const isWatching = other?.mood === "windup" || other?.mood === "strike"
+    if (isWatching && !isRoused(foe, run)) foe.vx = 0
+    else player.stroll(foe, run, other)
     takeTurn(foe, run, player, other)
     return
   }
@@ -314,7 +425,12 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
     moveOn(foe, run, player, other)
     return
   }
-  const turn = foe.attack === "quarrel" ? QUARREL : player.turns[foe.attack]
+  const turns: Player["turns"] = {
+    ...player.turns,
+    quarrel: QUARREL,
+    flat: FLAT,
+  }
+  const turn = turns[foe.attack]
   const pace = paceOf(foe)
   switch (foe.mood) {
     case "windup":

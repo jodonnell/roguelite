@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { enterRoom } from "@/src/sim/doors"
+import { doorPassed, enterRoom } from "@/src/sim/doors"
 import { createCloud } from "@/src/sim/flour"
 import {
   CELL,
@@ -13,6 +13,10 @@ import {
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
+import { isSameScreen, screenAt } from "@/src/sim/rooms/template"
+import { propByMark } from "@/src/sim/props"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
 import { floorsIn, type Siege } from "@/src/sim/siege"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
@@ -27,7 +31,9 @@ import { plantAt } from "./deeds"
 const names = Object.keys(heroes) as HeroName[]
 /** Castles that have such a room. */
 const SEEDS = Array.from({ length: 30 }, (_, seed) => seed)
-  .filter((seed) => newRun({ seed }).rooms.some(({ siege }) => siege))
+  .filter((seed) =>
+    newRun({ seed }).rooms.some(({ siege }) => siege?.gates.length),
+  )
   .slice(0, 10)
 
 const siegeIn = (run: Run): Siege => {
@@ -40,7 +46,7 @@ const siegeIn = (run: Run): Siege => {
 const besieged = (hero: HeroName, seed: number): Run => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const run = newRun({ heir, stats: heroes[hero].stats, seed })
-  const at = run.rooms.findIndex(({ siege }) => siege)
+  const at = run.rooms.findIndex(({ siege }) => siege?.gates.length)
   enterRoom(run, at, run.castle.rooms[at].exits[0].door)
   const home = siegeIn(run).homes.find(
     ({ kind }) => !kindOf(kind).flies && kind !== "moonbob",
@@ -50,6 +56,10 @@ const besieged = (hero: HeroName, seed: number): Run => {
   playUntil(run, () => siegeIn(run).state === "shut")
   return run
 }
+
+/** Nothing takes root under a hatch in the floor, nor stands behind a gate. */
+const isInRoom = (run: Run, { x, y }: Readonly<{ x: number; y: number }>) =>
+  run.rooms[run.at].screens.some((one) => isSameScreen(one, screenAt(x, y)))
 
 /** Nobody is in stone, or outside of the room. */
 const checkAll = (run: Run, at: number) => {
@@ -126,10 +136,16 @@ describe.each(names)("shut in with a %s", (hero) => {
     mashAtGates(run, 500, seed + 7)
     play(run, {}, 90)
     const { grid } = run.rooms[run.at]
-    const { homes, doors } = siegeIn(run)
-    const floors = floorsIn(grid, doors, homes)
+    // Nobody arrives at a door, but a foe may well stand there.
+    // Whatever is there to be broken can be reached, if only by the furniture.
+    const { marks } = readPicture(rooms[run.castle.rooms[run.at].template])
+    const floors = [
+      ...floorsIn(grid, [], siegeIn(run).homes),
+      ...marks.filter(({ mark }) => propByMark(mark)),
+    ]
     for (const foe of foesOf(run)) {
-      if (!foe.isGrounded || kindOf(foe.kind).flies) continue
+      const { isGrounded, tilt, kind } = foe
+      if (!isGrounded || tilt !== 0 || kindOf(kind).flies) continue
       // One gets anywhere over spikes by bouncing.
       const { left, right } = boxOf(foe)
       if (hasSpikes(grid, left, right, foe.y - 1)) continue
@@ -156,6 +172,7 @@ describe("the witch in a locked room", () => {
         { x: gate.left - CELL / 2, y: gate.bottom },
         { x: gate.right + CELL / 2, y: gate.bottom },
       ]) {
+        if (!isInRoom(run, root)) continue
         const garden = knackIn(run, "foxglove")
         Object.assign(hero, { x, y, vx: 0, vy: 0 })
         Object.assign(garden, { flowers: [], seeds: [], swapRest: 0, rest: 0 })
@@ -164,6 +181,36 @@ describe("the witch in a locked room", () => {
         checkAll(run, at)
         play(run, {}, 3)
       }
+    }
+  })
+
+  it("has no way out through a flower behind a gate of a bent room", () => {
+    // Its doors lie inside of the picture, where a screen is missing beside them.
+    const innerGateOf = (run: Run) => {
+      const { grid, siege } = run.rooms[run.at]
+      return siege?.gates.find(
+        ({ left, right, top, bottom }) =>
+          bottom - top > CELL && left > 0 && right < grid[0].length * CELL,
+      )
+    }
+    const run = Array.from({ length: 200 }, (_, seed) => seed)
+      .filter((seed) => newRun({ seed }).rooms.some(({ siege }) => siege))
+      .values()
+      .map((seed) => besieged("foxglove", seed))
+      .find((one) => innerGateOf(one))
+    if (!run) throw new Error("No room has a gate inside of its picture")
+    const { at } = run
+    const { left, right, bottom } = innerGateOf(run)!
+    for (const x of [left - CELL / 2, right + CELL / 2]) {
+      Object.assign(knackIn(run, "foxglove"), {
+        flowers: [],
+        swapRest: 0,
+        rest: 0,
+      })
+      plantAt(run, { x, y: bottom })
+      play(run, { spell: true }, 16)
+      checkAll(run, at)
+      play(run, {}, 3)
     }
   })
 
@@ -214,10 +261,14 @@ describe("the miller in a locked room", () => {
       for (const way of [-1, 1]) {
         // Right at the gate, with the flour on the side of the room.
         const x = way < 0 ? left - 40 : right + 40
-        const y = bottom - top > CELL ? bottom : top + 2 * CELL + 60
+        const isInFloor = bottom === grid.length * CELL
+        const under = isInFloor ? top : top + 2 * CELL + 60
+        const y = bottom - top > CELL ? bottom : under
         if (x < CELL || isStoneAt(grid, x, y - 40)) continue
         Object.assign(hero, { x, y, vx: 0, vy: 0 })
-        if (isInWall(hero, grid)) continue
+        // Beside a bent room, that may be outside of it.
+        if (doorPassed(run.rooms[at].doors, hero) >= 0) continue
+        if (isInWall(hero, grid) || !isInRoom(run, hero)) continue
         for (const down of [0, 60]) {
           const from = { x: x + way * 60, y: y - 40 + down, vx: 0, vy: 0 }
           const cloud = createCloud(1, from)

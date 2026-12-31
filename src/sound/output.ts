@@ -1,5 +1,4 @@
 import { MOST_VOLUME, type Volume } from "@/src/session/volume"
-import { naveOf } from "./strings/nave"
 import type { Synth } from "./synth"
 
 /** Where sounds go in. Some of each echoes in the castle's halls. */
@@ -8,22 +7,14 @@ export type Output = Readonly<{
   all: GainNode
   effects: GainNode
   music: GainNode
-  /** What of the music is to echo. It has a larger hall than the blows have. */
-  musicHall: GainNode
 }>
 
 const EFFECTS_ECHO = 0.16
+const MUSIC_ECHO = 0.42
 /** The music stays behind the blows, which have to be heard first. */
-const MUSIC_LEVEL = 0.36
-
-type Hall = Readonly<{
-  seconds: number
-  /** The higher, the sooner it is quiet. */
-  fade: number
-  /** How much of the high tones its stones give back at first. */
-  bright: number
-}>
-const STAIRS: Hall = { seconds: 2.2, fade: 3.2, bright: 0.6 }
+const MUSIC_LEVEL = 0.5
+const ECHO_SECONDS = 2.2
+const ECHO_FADE = 3.2
 /** How far to a side a sound at the edge of the room is heard. */
 const PAN_REACH = 0.6
 
@@ -59,12 +50,9 @@ const addCeiling = (from: AudioNode, to: AudioNode) => {
 }
 
 /** Noise that dies away, which is what a clap in a stone hall leaves behind. */
-const hallOf = (
-  context: BaseAudioContext,
-  { seconds, fade, bright }: Hall,
-): AudioBuffer => {
+const hallOf = (context: BaseAudioContext): AudioBuffer => {
   const { sampleRate } = context
-  const length = Math.floor(seconds * sampleRate)
+  const length = Math.floor(ECHO_SECONDS * sampleRate)
   const buffer = context.createBuffer(2, length, sampleRate)
   for (let side = 0; side < 2; side += 1) {
     const samples = buffer.getChannelData(side)
@@ -72,8 +60,8 @@ const hallOf = (
     for (let i = 0; i < length; i += 1) {
       const left = 1 - i / length
       // The later, the duller, as stone takes the high tones first.
-      soft += (Math.random() * 2 - 1 - soft) * (0.12 + bright * left ** 2)
-      samples[i] = soft * left ** fade
+      soft += (Math.random() * 2 - 1 - soft) * (0.12 + 0.6 * left ** 2)
+      samples[i] = soft * left ** ECHO_FADE
     }
   }
   return buffer
@@ -94,29 +82,24 @@ export const createOutput = (context: BaseAudioContext): Output => {
   all.gain.value = 0
   all.connect(room)
 
-  const [stairs, nave] = [hallOf(context, STAIRS), naveOf(context)].map(
-    (echo) => {
-      const hall = context.createConvolver()
-      hall.buffer = echo
-      hall.connect(all)
-      return hall
-    },
-  )
+  const hall = context.createConvolver()
+  hall.buffer = hallOf(context)
+  hall.connect(all)
 
-  const busTo = (...ways: readonly (readonly [AudioNode, number])[]) => {
+  const busWith = (level: number, echo: number) => {
     const bus = context.createGain()
-    for (const [to, level] of ways) {
-      const way = context.createGain()
-      way.gain.value = level
-      bus.connect(way).connect(to)
-    }
+    const dry = context.createGain()
+    const wet = context.createGain()
+    dry.gain.value = level
+    wet.gain.value = level * echo
+    bus.connect(dry).connect(all)
+    bus.connect(wet).connect(hall)
     return bus
   }
   return {
     all,
-    effects: busTo([all, 1], [stairs, EFFECTS_ECHO]),
-    music: busTo([all, MUSIC_LEVEL]),
-    musicHall: busTo([nave, MUSIC_LEVEL]),
+    effects: busWith(1, EFFECTS_ECHO),
+    music: busWith(MUSIC_LEVEL, MUSIC_ECHO),
   }
 }
 
@@ -125,15 +108,13 @@ const gainOf = (level: number) => (level / MOST_VOLUME) ** 2
 const TURN_SECONDS = 0.03
 
 export const turnTo = (
-  { all, effects, music, musicHall }: Output,
+  { all, effects, music }: Output,
   { levels, isMuted }: Pick<Volume, "levels" | "isMuted">,
 ) => {
   const now = all.context.currentTime
   const loud = isMuted ? 0 : gainOf(levels.all)
   all.gain.setTargetAtTime(loud, now, TURN_SECONDS)
-  for (const { gain } of [music, musicHall]) {
-    gain.setTargetAtTime(gainOf(levels.music), now, TURN_SECONDS)
-  }
+  music.gain.setTargetAtTime(gainOf(levels.music), now, TURN_SECONDS)
   effects.gain.setTargetAtTime(gainOf(levels.sounds), now, TURN_SECONDS)
 }
 

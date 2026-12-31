@@ -6,6 +6,7 @@ import { rooms } from "../src/sim/rooms"
 import { readPicture } from "../src/sim/rooms/template"
 import type { Run } from "../src/sim/state"
 import { hurry } from "./hurry"
+import { bringOldFamily } from "./oldFamily"
 
 /** Says what is held in the next step, or that all of it is done. */
 type Hands = (run: Run) => Partial<Buttons> | "done"
@@ -80,11 +81,15 @@ const lookOn = (page: Page) =>
     return playOn("look on", () => ((steps += 1) > 30 ? "done" : {}))
   })
 
-/** Goes to one foe after another, now on this side of it and now on that, and hits it. */
+/**
+ * Goes to one foe after another and hits it, now from this side, now from that, and now
+ * from above, as some let nothing through from the side.
+ */
 const winRoom = (page: Page) =>
   page.evaluate((cell) => {
     const SWING = 20
     let steps = 0
+    let isAbove = false
     return playOn(
       "win the room",
       (run) => {
@@ -103,10 +108,15 @@ const winRoom = (page: Page) =>
           const isWall =
             grid[Math.floor((foe.y - 1) / cell)]?.[Math.floor(x / cell)] ===
             "solid"
-          Object.assign(hero, { x: isWall ? foe.x : x, y: foe.y, vx: 0, vy: 0 })
+          isAbove = steps % (3 * SWING) === 0
+          const top = foe.y - foe.height - cell / 2
+          const place = isAbove
+            ? { x: foe.x, y: top }
+            : { x: isWall ? foe.x : x, y: foe.y }
+          Object.assign(hero, { ...place, vx: 0, vy: 0, isGrounded: false })
           hero.facing = side
         }
-        return { attack: steps % SWING < 4 }
+        return { attack: steps % SWING < 4, down: isAbove }
       },
       true,
     )
@@ -193,10 +203,14 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text())
+    const text = message.text()
+    // Pictures that are still held on to must not be thrown away.
+    const isHeld = text.includes("destroyed while still bound")
+    if (message.type() === "error" || isHeld) errors.push(text)
   })
   await page.setViewportSize(VIEW)
   await hurry(page)
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await page.evaluate(takeHands)
@@ -223,7 +237,9 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
   }
   await expect
     .poll(() => page.evaluate(() => game.screen.name), { timeout: 30_000 })
-    .toBe("summary")
+    .toBe("ending")
+  // The first win tells the first part of the end of the story.
+  await pressUntil(page, "summary")
   await pressUntil(page, "heirs")
   expect(errors).toEqual([])
 })
