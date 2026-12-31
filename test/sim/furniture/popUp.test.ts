@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { NOWHERE } from "@/src/sim/furniture/piece"
 import { FOLD_STEPS } from "@/src/sim/furniture/popUp"
-import { CELL } from "@/src/sim/grid"
 import { play } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
@@ -69,7 +68,6 @@ describe("the book that pops up", () => {
   it("throws a foe up that stands where a scene comes up, and not others", () => {
     const run = book({ 15: "c............................c" })
     const [near, far] = run.rooms[run.at].foes
-    run.hero.x = 3 * CELL
     strikeAt(run)
     play(run, {}, FOLD_STEPS * 2 + 2)
     const { left, right } = ledgeOf(run, CASTLE)

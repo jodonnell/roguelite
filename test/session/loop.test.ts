@@ -31,6 +31,26 @@ it("runs fixed steps, looking in every frame", () => {
   expect(loop.alpha()).toBeCloseTo(0.2)
 })
 
+it("runs the same game on every screen, however many frames it shows", () => {
+  const SECONDS = 10
+  const stepsOn = (framesPerSecond: number) => {
+    const frames = fakeFrames()
+    const step = vi.fn()
+    const loop = createLoop({ step, ...frames.options })
+    loop.start()
+    for (let i = 0; i < SECONDS * framesPerSecond; i += 1) {
+      frames.pass(1000 / framesPerSecond)
+    }
+    loop.stop()
+    return step.mock.calls.length
+  }
+  for (const framesPerSecond of [20, 30, 50, 60, 75, 144, 240]) {
+    const missing = SECONDS * STEPS_PER_SECOND - stepsOn(framesPerSecond)
+    // The last step may be a hair's breadth away.
+    expect([0, 1]).toContain(missing)
+  }
+})
+
 it("stops while the page is hidden, and for good when told to", () => {
   loop.start()
   setVisibility("hidden")

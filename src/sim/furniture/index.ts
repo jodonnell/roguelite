@@ -10,7 +10,10 @@ import { dangler } from "./dangler"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
+import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
+import { drum } from "./drum"
+import { hatStack } from "./hatStack"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -35,6 +38,7 @@ import { towerClock } from "./towerClock"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
+import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { bedWheel } from "./bedWheel"
@@ -63,10 +67,13 @@ const everything = () =>
     cork,
     deskBell: dangler,
     diary,
+    doorman,
     doorstop,
     drawer,
     fuse,
     ham: dangler,
+    drum,
+    hatStack,
     honeyPlug,
     inkNib,
     jelly,
@@ -96,6 +103,7 @@ const everything = () =>
     turnpole,
     twinBells,
     visor,
+    wallMap,
     waxLid,
     weatherPair,
     weddingBells: dangler,

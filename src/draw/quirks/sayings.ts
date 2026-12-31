@@ -1,4 +1,5 @@
 import { Container, Graphics, type PointData } from "pixi.js"
+import type { Corner } from "../hud/clear"
 import { INK } from "../look"
 import { downFromSigns } from "../signs"
 import { STAGE_WIDTH } from "../stage"
@@ -93,19 +94,19 @@ export const createSayings = () => {
       bubble.age += 1
       if (bubble.age > bubble.steps) hush()
     },
-    draw(seen: PointData) {
+    draw(seen: Corner) {
       if (!bubble) return
       const { view: shown, at, wide, high, age, steps } = bubble
       const { x, y } = at()
       // All of it is on the screen, also when its speaker is at the edge.
       const inside = Math.max(
         wide + EDGE,
-        Math.min(STAGE_WIDTH - wide - EDGE, x - seen.x),
+        Math.min(STAGE_WIDTH - wide - EDGE, (x - seen.x) * seen.scale),
       )
       const isInCorner =
         Math.min(inside, STAGE_WIDTH - inside) - wide < CORNER.width
       const top = isInCorner ? CORNER.height : EDGE
-      const foot = Math.max(high + top, y - seen.y)
+      const foot = Math.max(high + top, (y - seen.y) * seen.scale)
       const under = downFromSigns({
         left: inside - wide,
         right: inside + wide,
@@ -113,8 +114,12 @@ export const createSayings = () => {
         bottom: foot,
       })
       bubble.down += (under - bubble.down) * (age < 2 ? 1 : MAKES_WAY_BY)
-      shown.position.set(seen.x + inside, seen.y + foot + bubble.down)
-      shown.scale.set(Math.min(1, 0.7 + age * 0.06))
+      shown.position.set(
+        seen.x + inside / seen.scale,
+        seen.y + (foot + bubble.down) / seen.scale,
+      )
+      // As large as all that is written, however near the room is.
+      shown.scale.set(Math.min(1, 0.7 + age * 0.06) / seen.scale)
       shown.alpha = Math.min(1, (steps - age) / 14)
     },
     clear() {

@@ -3,7 +3,7 @@ import { rooms } from "@/src/sim/rooms"
 import type { Comfort } from "@/src/session/comfort"
 import type { Piece } from "@/src/sim/furniture/piece"
 import type { Run } from "@/src/sim/state"
-import { piecesAround } from "./glass/castle"
+import { roomsAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
 import { preloadGlass } from "./glass/part"
 import { createGlints } from "./furniture/glints"
@@ -13,6 +13,8 @@ import type { FurnitureFigure } from "./furniture/figure"
 type FurnitureView = Readonly<{
   view: Container
   front: Container
+  /** Has all painted that stands in the room of a run, and behind its doors. */
+  prepare: (run: Run) => void
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
   lights: () => readonly Light[]
@@ -49,13 +51,16 @@ export const createFurnitureView = (
       if (figure.front) front.addChild(figure.front)
     }
     glints.enter(shown)
-    // What stands behind the doors is painted before the hero gets there.
-    for (const { room } of piecesAround(run, 1)) {
+    prepare(run)
+  }
+
+  const prepare = (run: Run) => {
+    for (const room of roomsAround(run, 1)) {
       const { furniture = {} } = rooms[run.castle.rooms[room].template] as {
         furniture?: Record<number, keyof typeof furnitureLooks>
       }
       for (const kind of Object.values(furniture)) {
-        preloadGlass(furnitureLooks[kind].glasses)
+        preloadGlass(furnitureLooks[kind].glasses, room === run.at)
       }
     }
   }
@@ -63,6 +68,7 @@ export const createFurnitureView = (
   return {
     view,
     front,
+    prepare,
     step(run) {
       if (run.rooms[run.at].pieces !== shown) enter(run)
       if (run.freeze === 0) for (const one of figures.values()) one.step?.(run)

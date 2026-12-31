@@ -11,6 +11,7 @@ import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
+import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -27,6 +28,8 @@ export type Level = Readonly<{
   misjudges: number
   /** How much it minds a hit, against dealing one as hard. */
   care: number
+  /** It goes straight to the boss, and not to every room first. */
+  isHurried?: boolean
 }>
 
 export const LEVELS = {
@@ -72,6 +75,18 @@ type Plan = Readonly<{
   castAt: number
 }>
 
+const NO_RIDE = { x: 0, y: 0 }
+
+/** The same room with furniture of its own, as that feels who lands on it. */
+const imagine = (run: Run, hero: Hero, events: []): Run | null => {
+  const room = run.rooms[run.at]
+  if (room.pieces.length === 0) return null
+  const rooms: Run["rooms"] = []
+  const pieces = room.pieces.map((piece) => ({ ...piece }))
+  rooms[run.at] = { ...room, pieces, foes: [], loot: [] }
+  const odd = structuredClone(run.odd)
+  return { ...run, hero, events, odd, rooms, shots: [] }
+}
 const NEVER = 1000
 const plan = (what: Partial<Plan>): Plan => ({
   way: 0,
@@ -232,6 +247,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   }
 
   /** The door on the way to the nearest room that it hasn't been in. */
+  const isWanted = (room: number) =>
+    level.isHurried ? room === run.castle.boss : !run.rooms[room].isVisited
   const sideOnwards = (): number | null => {
     const from = new Map<number, number | null>([[run.at, null]])
     for (const [room, first] of from) {
@@ -240,7 +257,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       for (const { door, to: next } of exits) {
         if (from.has(next)) continue
         const way = first ?? door
-        if (!run.rooms[next].isVisited) return way
+        if (isWanted(next)) return way
         from.set(next, way)
       }
     }
@@ -335,6 +352,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     }
     const left = new Map<number, number>()
     const events: [] = []
+    const imagined = imagine(run, hero, events)
     const hitIn = (box: Box, plain: number, t: number): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
@@ -373,7 +391,10 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     for (; t < LONGEST; t += 1) {
       if (t === p.castAt) bell?.duck(hero, t)
       bell?.step(hero, t)
+      const wasGrounded = hero.isGrounded
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
+      // Furniture holds it too, as far as it stays where it is.
+      if (imagined) holdOnLedges(imagined, wasGrounded, NO_RIDE)
       events.length = 0
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
@@ -504,7 +525,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     ]
     const all = [...plans, ...more]
     since = 0
-    thinkIn = isCalm ? 14 : level.thinksEvery
+    thinkIn = Math.max(level.thinksEvery, isCalm ? 14 : 0)
     if (chance(level.slips)) {
       now = all[draw(keeper, all.length)]
       return
