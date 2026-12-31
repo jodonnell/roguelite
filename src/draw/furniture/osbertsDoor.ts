@@ -2,7 +2,7 @@ import { Container } from "pixi.js"
 import { OSBERTS } from "@/src/sim/furniture/osbertsDoor"
 import { line, ring, spot, wash } from "../glass/brush"
 import { fan } from "../glass/cuts"
-import { lampEye } from "../glass/gaze"
+import { EYE_LIGHT, lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -183,7 +183,7 @@ const head: Glass = [
     painted: MILK,
   },
 ]
-const looks = { size: 8, color: "#fff4c0", high: "#ffffff", dark: "#3c2450" }
+const looks = { size: 8, color: EYE_LIGHT, high: "#fff8c0", dark: "#3c2450" }
 const eyes = lampEye({ ...looks, x: -10, y: -46, inward: 1 }, "wide")
 const other = lampEye({ ...looks, x: 16, y: -46, inward: -1 }, "wide")
 const arm: Glass = [
