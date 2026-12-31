@@ -3,33 +3,22 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
 import { GO_PLACE } from "../src/session/feathers"
 import type { Game } from "../src/session/game"
 import { bringOldFamily } from "./oldFamily"
-import { passFrames } from "./frames"
+import { paintNothing } from "./paintNothing"
+import { doUntil, passStep, pressUntil } from "./press"
 
 declare const game: Game
 
 const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
-const press = async (page: Page, key: string) => {
-  await page.keyboard.down(key)
-  await passFrames(page)
-  await page.keyboard.up(key)
-}
-/** Presses a key until a screen is shown, as it takes a moment to settle. */
-const pressUntil = (page: Page, key: string, screen: string) =>
-  expect(async () => {
-    await press(page, key)
-    expect(await screenOf(page)).toBe(screen)
-  }).toPass()
 
 test("the keys lead into the castle, and the save lasts", async ({ page }) => {
-  // Without a graphics card it takes long until the first room is painted.
-  test.setTimeout(120_000)
   await bringOldFamily(page, 5)
+  await paintNothing(page)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   expect(await screenOf(page)).toBe("title")
-  await pressUntil(page, "Enter", "heirs")
-  await pressUntil(page, "Enter", "upgrades")
-  await pressUntil(page, "Enter", "run")
+  await pressUntil(page, "heirs")
+  await pressUntil(page, "upgrades")
+  await pressUntil(page, "run")
 
   const heroX = () =>
     page.evaluate(() =>
@@ -37,7 +26,6 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     )
   const from = await heroX()
   await page.keyboard.down("ArrowRight")
-  // Who hurries through the pages waits until the first room is painted.
   await expect.poll(heroX, { timeout: 20_000 }).toBeGreaterThan(from + 100)
   await page.keyboard.up("ArrowRight")
 
@@ -54,6 +42,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
 
 test("a mouse leads into the castle too", async ({ page }) => {
   await bringOldFamily(page, 5)
+  await paintNothing(page)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   const size = page.viewportSize() ?? { width: 0, height: 0 }
@@ -64,15 +53,15 @@ test("a mouse leads into the castle too", async ({ page }) => {
       size.height / 2 + (y - STAGE_HEIGHT / 2) * scale,
     ] as const
   /** Goes to a place on the stage and clicks there, until a screen is shown. */
-  const clickUntil = (x: number, y: number, screen: string) =>
-    expect(async () => {
+  const clickUntil = (x: number, y: number, screen: Game["screen"]["name"]) =>
+    doUntil(page, screen, async () => {
       await page.mouse.move(...onPage(x, y - 100))
       await page.mouse.move(...onPage(x, y))
       await page.mouse.down()
-      await passFrames(page)
+      await passStep(page)
       await page.mouse.up()
-      expect(await screenOf(page)).toBe(screen)
-    }).toPass()
+      await passStep(page)
+    })
   await clickUntil(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, "heirs")
   // The middle of the tail is nearly where the heir in the middle was.
   const [x, y] = [STAGE_WIDTH / 2, STAGE_HEIGHT / 2]

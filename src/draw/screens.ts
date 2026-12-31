@@ -30,7 +30,12 @@ type Screens = Readonly<{
   draw: (game: Game, seconds: number, stays: boolean) => void
 }>
 
-const plateNames = Object.keys(plates) as PlateName[]
+/** In which order pages are painted. Only the first of a family sees the opening. */
+const plateNames = (hasFamily: boolean): readonly PlateName[] => {
+  const names = Object.keys(plates) as PlateName[]
+  if (!hasFamily) return names
+  return [...names.filter((name) => name !== "opening"), "opening"]
+}
 
 /** How long it takes to turn a page, in seconds. A press needn't wait for it. */
 const TURN_SECONDS = 0.3
@@ -40,11 +45,37 @@ type PageName =
 /** What is behind these is still seen. */
 const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
 
+/** What each page can lead to. All others needn't be on the graphics card. */
+const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
+  title: ["opening", "keep", "heirs", "daily", "chronicle", "options"],
+  opening: [],
+  heirs: ["title", "upgrades"],
+  upgrades: ["wardrobe", "gate"],
+  wardrobe: ["upgrades", "gate"],
+  gate: ["upgrades"],
+  keep: ["heirs"],
+  summary: ["chronicle", "keep", "heirs"],
+  chronicle: ["title", "keep", "heirs"],
+  daily: ["title", "chronicle"],
+  ending: ["summary"],
+  pause: ["options"],
+  options: ["bindings"],
+  bindings: ["options"],
+  cards: [],
+  "ending run": ["summary", "ending", "daily"],
+}
 /** These come up in the middle of a run, and at once. */
 const AT_HAND: readonly PageName[] = ["pause", "cards"]
-/** Whether nothing but those can be next. */
-const isInRun = (screen: Screen) =>
-  screen.name === "run" && !screen.isPaused && !screen.run.ending
+
+/** The pages that may be shown next. */
+const mayFollow = (
+  screen: Screen,
+  page: PageName | null,
+): readonly PageName[] => {
+  if (page) return [...AT_HAND, ...NEXT[page]]
+  const isEnding = screen.name === "run" && !!screen.run.ending
+  return isEnding ? NEXT["ending run"] : AT_HAND
+}
 
 const pageOf = (screen: Screen): PageName | null => {
   if (screen.name !== "run") return screen.name
@@ -53,7 +84,7 @@ const pageOf = (screen: Screen): PageName | null => {
 }
 
 /** All that is shown besides a run. */
-export const createScreens = (hands: Hands): Screens => {
+export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
     opening: createOpeningPage(hands),
@@ -104,7 +135,7 @@ export const createScreens = (hands: Hands): Screens => {
     page.view.visible = false
     view.addChild(page.view)
   }
-  paintPlates(plateNames, (name, painted) => {
+  paintPlates(plateNames(hasFamily), (name, painted) => {
     pages[name].setPlate(painted)
     if (name !== "title") return
     isTitlePainted = true
@@ -146,10 +177,11 @@ export const createScreens = (hands: Hands): Screens => {
         if (now >= 1 && !panels.has(page)) isCovering = true
         if (now > 0) page.draw(game, { seconds, shown: now })
       }
-      const rests = isInRun(game.screen)
-      for (const [name, page] of Object.entries(pages)) {
-        const isAtHand = AT_HAND.includes(name as PageName)
-        page.rest(rests && !isAtHand && !shown.has(page))
+      const near = new Set(
+        mayFollow(game.screen, current).map((name) => pages[name]),
+      )
+      for (const page of Object.values(pages)) {
+        page.rest(!near.has(page) && !shown.has(page))
       }
     },
   }

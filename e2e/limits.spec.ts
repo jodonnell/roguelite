@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test"
-import type { Game } from "../src/session/game"
 import { bringOldFamily } from "./oldFamily"
+import { pressUntil } from "./press"
 
-declare const game: Game
 declare const probe: {
   mostTextureBytes: number
   frames: { draws: number; sent: number }[]
@@ -48,10 +47,7 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   expect(loaded).toBeGreaterThan(0)
   expect(loaded).toBeLessThan(MOST_LOADED)
 
-  await expect(async () => {
-    await page.keyboard.press("Enter", { delay: 80 })
-    expect(await page.evaluate(() => game.screen.name)).toBe("run")
-  }).toPass()
+  await pressUntil(page, "run")
   // Until all is painted there is more to do. Then no frame does much.
   const mostOf = (what: "draws" | "sent") =>
     page.evaluate(

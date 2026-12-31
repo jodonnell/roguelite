@@ -22,8 +22,11 @@ const MISS_TREMBLES = 16
 
 type Held = Ledge & Readonly<{ piece: Piece; which: number }>
 
-/** Bots ask for this in all that they imagine, so it is a plain loop. */
-const ledgesOf = (run: Run): Held[] => {
+/**
+ * All that can be stood on in the room, where it is now. Bots ask for this in all that
+ * they imagine, so it is a plain loop.
+ */
+export const ledgesOf = (run: Run): Held[] => {
   const all: Held[] = []
   for (const piece of run.rooms[run.at].pieces) {
     const ledges = furnitureOf(piece.kind).ledges?.(piece, run) ?? []
@@ -85,6 +88,7 @@ export const holdOnLedges = (
   run: Run,
   wasGrounded: boolean,
   ride: Readonly<{ x: number; y: number }>,
+  ledges?: readonly Held[],
 ): boolean => {
   const { hero, stats, events } = run
   const { grid } = run.rooms[run.at]
@@ -94,7 +98,7 @@ export const holdOnLedges = (
   // The floor may have caught it already.
   const isInAir = !hero.isGrounded
   // Whoever goes up passes them by.
-  const under = (hero.vy < 0 ? [] : ledgesOf(run))
+  const under = (hero.vy < 0 ? [] : (ledges ?? ledgesOf(run)))
     .filter(
       (ledge) =>
         hero.wasY <= lowest(ledge) + TINY &&
