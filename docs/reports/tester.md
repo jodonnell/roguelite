@@ -24,11 +24,11 @@ Nobody got stuck on a page, and every hero can beat both new lords.
 - They have two spells, begin in hidden rooms, play with slower foes, in a family's first castles, and with what the last heir left.
 - `lords.test.ts`: each of the five lords against all heroes, with another weapon every three seconds, finds, spells and candles.
 - `pages.test.ts`: presses whatever there is on every page for three kinds of families, and counts the gold, the save and the presses.
-- Three faults were in the bot, which changed the real run in its thoughts: the tapes of a champion and the door of the doorward (twice).
+- Two faults were in the bot, which changed the real run in its thoughts: the tapes of a champion, and the door of the doorward.
 
 ### What was tried and holds
 
-- Some 1,600 long runs and 5,000 fights with the lords. The last 280 runs and all the fights after the last merge found nothing.
+- Some 2,000 long runs and thousands of fights with the lords. The last 300 runs and all the fights after the last merge found nothing.
 - The expert with every hero, at 3,000 health: the Hundredwight falls in 21 to 73 seconds, the Stenotaph in 84 to 142. This was before the last merge.
 - Falling and winning in the same step, with each find, quirk and upgrade and every hero: a run is one or the other, never both.
 - 180 families through all pages by the rules, and 14 in the real browser, by keys or by a made-up gamepad: no error of the game's own, and no dead
