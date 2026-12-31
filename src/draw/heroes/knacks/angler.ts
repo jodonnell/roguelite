@@ -43,6 +43,8 @@ const HOOK: Glass = [
   },
 ]
 const HOOK_SCALE = 0.86
+/** How much further out the hand is seen while the hook flies. */
+const STRETCH = 34
 
 const FLYING: StreakLook = { colors: SPLASH, taper: 0.5, width: 0.8 }
 /** The float on its line, in the gauge. */
@@ -202,7 +204,12 @@ export const angler: KnackLook = {
       if (hook.visible) {
         const x = hand.x + mix(state.wasHookX, state.hookX, alpha)
         const y = hand.y + mix(state.wasHookY, state.hookY, alpha)
-        drawRope(rope, hand, { x, y }, phase === "reel" ? 34 : 6)
+        const isCast = phase === "cast"
+        const from = {
+          x: hand.x + (isCast ? hero.facing * STRETCH : 0),
+          y: hand.y,
+        }
+        drawRope(rope, from, { x, y }, isCast ? 6 : 34)
         hook.position.set(x, y)
         hook.rotation = Math.atan2(state.aimY, state.aimX)
       }
