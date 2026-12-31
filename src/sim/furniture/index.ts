@@ -36,6 +36,7 @@ import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { bedWheel } from "./bedWheel"
 import { toad } from "./toad"
+import { cauldron } from "./cauldron"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -45,6 +46,7 @@ export const furniture = {
   boards,
   bubble,
   bud,
+  cauldron,
   chandelier,
   cheese,
   diary,
