@@ -59,7 +59,7 @@ describe("who has got up", () => {
   const lore = { ...createLore(), brought: [...GIFTS] }
 
   it("comes along, and yawns until foes are dazed", () => {
-    const run = newRun({ seed: 2, lore })
+    const run = newRun({ seed: 3, lore })
     const room = run.castle.rooms.findIndex(
       (_, i) =>
         i !== run.castle.boss &&

@@ -224,6 +224,17 @@ describe("the way home", () => {
     }
   })
 
+  it("lets go of whoever is carried off, instead of pulling it back through walls", () => {
+    const run = beforeOne()
+    getIn(run)
+    play(run, {}, 30)
+    const away = run.hero.x + 5 * CELL
+    run.hero.x = away
+    play(run, {}, 1)
+    expect(isRiding(run)).toBe(false)
+    expect(run.hero.x).toBe(away)
+  })
+
   it("begins anew after it was broken off", () => {
     const run = beforeOne()
     getIn(run)

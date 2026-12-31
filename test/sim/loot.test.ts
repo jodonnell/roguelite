@@ -130,7 +130,9 @@ describe("a room that the hero comes back to", () => {
   it("still lacks the foes that fell, and the jars that broke", () => {
     const run = visiting()
     const { foes, props } = roomOf(run)
-    const [first, ...others] = foes
+    // Not one behind a shield, which would bear it.
+    const first = foes.find(({ kind }) => kind !== "buttress") ?? foes[0]
+    const others = foes.filter((foe) => foe !== first)
     hurtFoe(run, first, first.health, 1)
     roomOf(run).props = props.slice(1)
     leaveAndReturn(run)

@@ -268,7 +268,7 @@ describe("the umbrella", () => {
       him: 26 * CELL,
       her: 14 * CELL,
     })
-    placeHero(run, 20 * CELL)
+    placeHero(run, 21 * CELL)
     playUntil(run, () => stateOf(bellows) === "strike umbrella")
     run.hero.safeSteps = 1000
     for (let i = 0; i < 300 && pipe.mood !== "rest"; i += 1) {

@@ -1,7 +1,7 @@
 import type { Piece } from "./furniture/piece"
 import { tell } from "./furniture/piece"
 import { atHand } from "./atHand"
-import { ceilingAbove } from "./grid"
+import { CELL, ceilingAbove } from "./grid"
 import { type Input, NO_INPUT } from "./input"
 import { pick } from "./random"
 import type { RoomName } from "./rooms"
@@ -191,6 +191,14 @@ export const stepHomeward = (run: Run, input: Input) => {
     return
   }
   const { hero } = run
+  // Something has carried it off.
+  if (
+    Math.abs(basket.x - hero.x) > BASKET_WITHIN ||
+    Math.abs(basket.y - hero.y) > CELL
+  ) {
+    breakRide(run)
+    return
+  }
   hero.x += (basket.x - hero.x) * SETTLES
   hero.vx = 0
   const steps = ride.steps + 1
