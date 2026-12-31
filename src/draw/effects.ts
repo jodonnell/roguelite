@@ -284,9 +284,8 @@ export const createEffects = (): Effects => {
         shakeBy(5)
         break
       case "toll":
-        ring({ x, y: y - 50 }, 250, GOLD)
-        ring({ x, y: y - 50 }, 160, PAPER)
-        glow({ x, y: y - 50 }, 300, GOLD[2])
+        ring({ x, y: y - 30 }, 270, GOLD)
+        glow({ x, y: y - 30 }, 170, GOLD[2])
         dust(event, 14, 13)
         shakeBy(18)
         break

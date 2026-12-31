@@ -29,6 +29,10 @@ a second file and line, under the same name, in `src/draw/`.
   It has a plain voice until it gets its own in `src/sound/foes/`: the wind-up is a warning, so it is heard too.
 - **A hero:** `src/sim/heroes/` and `src/draw/heroes/`. It only says how it differs from `PLAIN_STATS`.
   What is heard when it is hurt is in `src/sound/heroes/`.
+- **A weapon:** `src/sim/weapons/` and `src/draw/weapons/`, and a test in `test/sim/weapons/`. It says how it is fought with,
+  where that isn't as with a sword (`PLAIN_WEAPON` in `stats.ts`). The hero keeps its body, and its `hand` says how strongly,
+  how fast and how far it swings whatever it finds. What a hero sets out with is in its own stats: `own.test.ts` holds those
+  fast. Its glass points right from the hand, and a test checks that its tip is where the rules hit, for every hero.
 - **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
 - **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a place on the page.
 - **A room:** `src/sim/rooms/`, as a picture. The marks are explained in `template.ts`. The tests find out whether every door

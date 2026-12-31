@@ -21,6 +21,8 @@ const PLUNGE_ASIDE = 18
 /** What a landing takes, as a part of what the plunge does. */
 const SLAM_PART = 0.6
 const SLAM_HEIGHT = 70
+/** At this part of its reach a bell clapper has its ball. */
+const TOLL_AT = 0.75
 /** A hit holds the hero up in the air. */
 const AIR_LIFT = 3
 
@@ -120,7 +122,9 @@ export const strike = (run: Run) => {
     if (stats.isThrown) throwWeapon(run)
     serveSoup(run)
     if (isCharged(hero, stats)) {
-      run.events.push({ type: "toll", x: hero.x, y: hero.y })
+      // Where the ball comes down.
+      const x = hero.x + hero.facing * stats.reach * TOLL_AT
+      run.events.push({ type: "toll", x, y: hero.y })
     }
   }
   const box = swingBox(hero, stats)
