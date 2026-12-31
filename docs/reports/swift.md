@@ -20,7 +20,7 @@ half: measure twice. With `--slow`, threads that paint and the drawing itself st
 | --- | --- | --- |
 | Title in glass after | 2.4 s | 1.7 s |
 | The same, 4 times slower | 3.7 s | 2.6 s |
-| A new run shows its room plain | for 1.5 to 2 s if hurried | never |
+| A new run shows its room plain | for 1.5 to 2 s if hurried (claude/joined) | never |
 | Script of a frame in a fight, middle | 8.3 ms | 3.9 ms |
 | Frames in fights over 8 ms | 356 of 654 | 25 of 787 |
 | 1 in 100 in a fight | 19.7 ms | 11.6 ms |
