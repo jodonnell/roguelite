@@ -79,7 +79,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: room.view },
     laundry,
     { view: furniture.view, draw: furniture.draw },
-    { ...roomName, draw: () => roomName.draw(world) },
+    {
+      view: roomName.view,
+      step: roomName.step,
+      draw: () => roomName.draw(world),
+    },
     leaves,
     siege,
     stands,
@@ -101,7 +105,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
-    children: [hud.view, plate.view, siege.banner, story.view],
+    children: [hud.view, plate.view, siege.banner, roomName.small, story.view],
   })
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)

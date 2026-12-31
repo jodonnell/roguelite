@@ -1,20 +1,31 @@
 import { Container } from "pixi.js"
+import { isWon } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { STAGE_WIDTH } from "./stage"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
 const COMES = 26
 const STAYS = 130
 const GOES = 44
 const Y = 236
-/** While there is something to fight, it gives way to that. */
-const FIGHT_ALPHA = 0.85
+/** The last foe is first seen to fall, and its doors to open. */
+const AFTER_FIGHT = 56
+/** Behind the gates of a hoard, that is told before. */
+const AFTER_SIEGE = 124
+/** Off the finds, the bar of a boss and what a storyteller says. */
+const SMALL = { x: STAGE_WIDTH - 36, y: STAGE_HEIGHT - 38 }
+const SMALL_COMES = 14
+const SMALL_STAYS = 170
+const SMALL_GOES = 12
+
+const BLOWS: readonly string[] = ["foeHit", "clang", "wardBroke", "heroHurt"]
 
 /**
- * Writes the name of a room across the picture, the first time one is in it. It hangs
- * in the world, behind all that moves, but stays where it is on the screen.
+ * Tells where the hero is. While there is somebody to fight, the name of the room
+ * is small and in a corner, and goes at the first blow. Once the room is won, or
+ * if it was never held, it is written across the picture, behind all that moves.
  */
 export const createRoomName = () => {
   const name = words("", STAGE_WIDTH / 2, 0, {
@@ -30,38 +41,81 @@ export const createRoomName = () => {
   })
   const lines = new Container({ children: [name, tale], y: Y })
   const view = new Container({ children: [lines], visible: false })
-  let seen = new Set<RoomName>()
+  const small = words("", SMALL.x, SMALL.y, {
+    size: 34,
+    color: "#ffe6a0",
+    hasEdge: true,
+  })
+  small.anchor.set(1, 0.5)
+  small.visible = false
+
+  /** The rooms that have been named in small, and in large. */
+  let met = new Set<RoomName>()
+  let told = new Set<RoomName>()
   let shown: Run | null = null
+  let at = -1
+  /** For how long there has been nobody to fight, and the great name is there. */
+  let peace = Infinity
   let steps = Infinity
+  let smallSteps = Infinity
+
+  const showGreat = (run: Run) => {
+    steps += 1
+    view.visible = steps < COMES + STAYS + GOES && !run.ending
+    if (!view.visible) return
+    const come = Math.min(1, steps / COMES)
+    const go = Math.min(1, (COMES + STAYS + GOES - steps) / GOES)
+    view.alpha = come * go
+    // The letters draw together, and the tale follows a little later.
+    name.scale.x = 1 + 0.12 * (1 - come) ** 2
+    tale.alpha = Math.max(0, Math.min(1, (steps - COMES * 0.7) / COMES))
+    lines.y = Y - 14 * (1 - go)
+  }
+  const showSmall = (run: Run, isFight: boolean) => {
+    const hasBlow = run.events.some(({ type }) => BLOWS.includes(type))
+    const goes = SMALL_COMES + SMALL_STAYS
+    smallSteps += 1
+    if (hasBlow || !isFight) smallSteps = Math.max(smallSteps, goes)
+    small.visible = smallSteps < goes + SMALL_GOES && !run.ending
+    const go = (goes + SMALL_GOES - smallSteps) / SMALL_GOES
+    small.alpha = Math.max(0, Math.min(1, smallSteps / SMALL_COMES, go))
+  }
 
   return {
     view,
+    small,
     step(run: Run) {
-      if (run !== shown) seen = new Set()
-      shown = run
-      const { template } = run.castle.rooms[run.at]
-      const isHere = run.events.some(({ type }) => type === "room")
-      if (isHere) steps = Infinity
-      if (!seen.has(template)) {
-        seen.add(template)
-        const said: RoomTemplate = rooms[template]
-        if (said.name) {
-          name.text = said.name
-          tale.text = said.tale ?? ""
-          steps = 0
-        }
+      const isNew = run !== shown
+      if (isNew) {
+        met = new Set()
+        told = new Set()
       }
-      steps += 1
-      view.visible = steps < COMES + STAYS + GOES && !run.ending
-      if (!view.visible) return
-      const come = Math.min(1, steps / COMES)
-      const go = Math.min(1, (COMES + STAYS + GOES - steps) / GOES)
-      const isFight = run.rooms[run.at].foes.length > 0
-      view.alpha = come * go * (isFight ? FIGHT_ALPHA : 1)
-      // The letters draw together, and the tale follows a little later.
-      name.scale.x = 1 + 0.12 * (1 - come) ** 2
-      tale.alpha = Math.max(0, Math.min(1, (steps - COMES * 0.7) / COMES))
-      lines.y = Y - 14 * (1 - go)
+      shown = run
+      const room = run.rooms[run.at]
+      const { template } = run.castle.rooms[run.at]
+      const said: RoomTemplate = rooms[template]
+      const isFight = !isWon(room)
+      if (isNew || run.at !== at) {
+        steps = Infinity
+        smallSteps = Infinity
+        peace = Infinity
+      }
+      at = run.at
+      peace = isFight ? 0 : peace + 1
+      if (isFight && !met.has(template)) {
+        met.add(template)
+        small.text = said.name ?? ""
+        smallSteps = 0
+      }
+      const wait = room.siege ? AFTER_SIEGE : AFTER_FIGHT
+      if (!isFight && peace > wait && !told.has(template)) {
+        told.add(template)
+        name.text = said.name ?? ""
+        tale.text = said.tale ?? ""
+        steps = 0
+      }
+      showGreat(run)
+      showSmall(run, isFight)
     },
     /** Holds it in its place, from wherever the world is seen. */
     draw(world: Container) {
