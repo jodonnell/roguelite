@@ -134,7 +134,7 @@ export const createFindsView = (): FindsView => {
         angle: side * (0.25 * Math.sin(now * 0.03 + i) + wild - 0.5),
         wide: size * side,
         high: size,
-        alpha: fade * (0.7 + 0.3 * wild),
+        alpha: fade * (0.55 + 0.25 * wild),
       })
     }
   }

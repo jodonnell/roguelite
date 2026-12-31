@@ -45,7 +45,7 @@ const WIDTH = CARD_WIDTH - 60
 /** Small and over all, as it is among those that the hero has. */
 const EMBLEM = { y: -160, size: 0.8 }
 /** How large the stage is on which the hero shows what a find does. */
-const STAGE_SCALE = 0.63
+const STAGE_SCALE = 0.72
 
 /** First, second and so on, as far as anybody gets. */
 const NTH = ["1st", "2nd", "3rd", "4th", "5th"]
