@@ -63,6 +63,28 @@ export const pretzel: WeaponLook = {
       ease: snap,
     },
   ],
+  highSwing: {
+    windup: {
+      lean: -0.24,
+      tall: 0.94,
+      bodyTurn: -0.12,
+      helmTurn: -0.2,
+      ...hold(-44, -66, -3.3),
+      farHandX: 30,
+      farHandY: -104,
+    },
+    cuts: [
+      {
+        lean: 0.04,
+        tall: 1.07,
+        helmTurn: -0.2,
+        ...hold(58, -126, -0.9),
+        farHandX: -54,
+        farHandY: -62,
+      },
+    ],
+    ease: snap,
+  },
   isInFront: true,
   carried: {
     standing: hold(42, -58, -0.5),

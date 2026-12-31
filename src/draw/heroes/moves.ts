@@ -425,6 +425,8 @@ export type Moves = Readonly<{
   dashing: Change
   /** One after the other. */
   swings: readonly Swing[]
+  /** What a weapon that can also go up does then. */
+  highSwing?: Swing
   plungeWindup: Change
   plunging: Change
   slammed: Change
@@ -572,7 +574,7 @@ const heldBack = (windup: Change, charge: number, time: number): Change => {
 
 const swingAim = (
   run: Run,
-  { swings, idle }: Moves,
+  { swings, highSwing, idle }: Moves,
   legs: Change,
   isSteady: boolean,
   time: number,
@@ -581,7 +583,8 @@ const swingAim = (
   const phase = swingPhase(hero, stats)
   if (!phase) return null
   const number = hero.swings
-  const swingAt = (at: number) => swings[(number - 1 + at) % swings.length]
+  const swingAt = (at: number) =>
+    (hero.isHigh && highSwing) || swings[(number - 1 + at) % swings.length]
   const { windup, cuts, ease } = swingAt(0)
   const cutting = cutOf(run)
   if (cutting) {

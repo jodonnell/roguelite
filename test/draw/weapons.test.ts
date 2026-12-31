@@ -72,6 +72,20 @@ describe.each(pairs)("the %s in the hands of the %s", (weapon, hero) => {
     }
   })
 
+  it("goes as far up as it hits, if it can go up", () => {
+    const { run, glass, phase, placeOf, step } = follow(weapon, hero)
+    const { goesHigh, isThrown, reach } = run.stats
+    if (!goesHigh || isThrown) return
+    for (let i = 0; i < 20; i += 1) step()
+    step({ attack: true, up: true })
+    while (phase() !== "active") step()
+    const { x, y } = placeOf(tipOf(glass))
+    const highest = run.hero.height / 2 + reach
+    expect(Math.abs(x)).toBeLessThan(46)
+    expect(-y).toBeGreaterThan(highest * 0.9)
+    expect(-y).toBeLessThan(highest * 1.1)
+  })
+
   it("points down in a plunge, to just under the feet", () => {
     const { run, placeOf, glass, step } = follow(weapon, hero)
     run.hero.y -= 260

@@ -25,6 +25,7 @@ const hitProp = (run: Run, prop: Prop) => {
 
 type HitOptions = Readonly<{
   wayTo?: (foe: Foe) => Direction
+  pushTo?: (foe: Foe) => number
   /** What it has hit already, which is added to. */
   struck?: number[]
 }>
@@ -37,7 +38,11 @@ export const hitIn = (
   run: Run,
   box: Box,
   damageTo: (foe: Foe) => number,
-  { wayTo = () => run.hero.facing, struck = run.hero.struck }: HitOptions = {},
+  {
+    wayTo = () => run.hero.facing,
+    struck = run.hero.struck,
+    pushTo,
+  }: HitOptions = {},
 ): boolean => {
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
@@ -47,7 +52,7 @@ export const hitIn = (
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     struck.push(foe.id)
-    hurtFoe(run, foe, damageTo(foe), wayTo(foe))
+    hurtFoe(run, foe, damageTo(foe), wayTo(foe), pushTo?.(foe))
   }
   for (const prop of propsMet) {
     struck.push(prop.id)

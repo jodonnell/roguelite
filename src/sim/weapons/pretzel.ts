@@ -15,5 +15,6 @@ export const pretzel: Weapon = {
     recovery: 7,
     hitFreeze: 3,
     isThrown: true,
+    goesHigh: true,
   },
 }

@@ -26,9 +26,9 @@ const HUNGER = 1.5
 
 /** Throws the weapon the way that the hero looks. */
 export const throwWeapon = ({ hero, stats }: Run) => {
-  const { x, y, height, facing, held } = hero
+  const { x, y, height, facing, isHigh } = hero
   const speed = (2 * stats.reach) / OUT_STEPS
-  const up = held.up ? HIGH : 0
+  const up = isHigh ? HIGH : 0
   hero.thrown = {
     ...createBody(x, y - height / 2 + SIZE / 2, SIZE, SIZE),
     vx: facing * speed * Math.sqrt(1 - up ** 2),

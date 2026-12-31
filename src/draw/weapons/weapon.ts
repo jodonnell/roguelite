@@ -17,6 +17,7 @@ export type WeaponLook = Readonly<{
   load?: Readonly<{ glass: Glass; x: number; y: number }>
   /** How it is swung. */
   swings: Moves["swings"]
+  highSwing?: Moves["highSwing"]
   /** How it is carried, where that is not as the hero's own weapon is. */
   carried?: Readonly<{ standing?: Change; moving?: Change }>
 }>
@@ -51,6 +52,7 @@ export const armWith = (
     isInFront,
     load,
     swings,
+    highSwing,
     carried,
   }: WeaponLook,
   arm: number,
@@ -67,6 +69,7 @@ export const armWith = (
     rising: { ...own.rising, ...carried?.moving },
     dashing: { ...own.dashing, ...carried?.moving },
     swings,
+    highSwing,
     plungeWindup: {
       ...own.plungeWindup,
       ...pointDown(8, PLUNGE_UNDER - 53, long),

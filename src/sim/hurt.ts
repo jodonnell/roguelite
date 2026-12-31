@@ -91,6 +91,7 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
+  push = run.stats.push,
 ) => {
   if (foe.safeSteps > 0) return
   const { x } = foe
@@ -110,7 +111,7 @@ export const hurtFoe = (
     return
   }
   foe.health -= damage
-  foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
+  foe.vx = (direction * FOE_THROW_BACK * push) / weight
   foe.vy = -FOE_THROW_UP / weight
   run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })

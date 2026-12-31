@@ -93,6 +93,10 @@ export type Hero = Body & {
   spellRest: number
   /** How many times it has swung. */
   swings: number
+  /** This swing goes up, and not ahead. */
+  isHigh: boolean
+  /** The tip has hit in this swing, so that it needs no long rest. */
+  isQuick: boolean
   /** For how many steps it has held this swing back. */
   charge: number
   /** How many hits in a row it has had, and for how long they still count. */
@@ -129,6 +133,8 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   dashRest: 0,
   spellRest: 0,
   swings: 0,
+  isHigh: false,
+  isQuick: false,
   charge: 0,
   streak: 0,
   streakLeft: 0,
@@ -259,13 +265,14 @@ const tryDash = (hero: Hero, events: GameEvent[]) => {
 
 /** Which part of a swing the hero is in, if it swings at all. */
 export const swingPhase = (
-  { move, moveSteps }: Hero,
-  { windup, active, recovery }: Stats,
+  { move, moveSteps, isQuick }: Hero,
+  { windup, active, recovery, tipRecovery }: Stats,
 ): "windup" | "active" | "recovery" | null => {
   if (move !== "swing") return null
   if (moveSteps < windup) return "windup"
   if (moveSteps < windup + active) return "active"
-  return moveSteps < windup + active + recovery ? "recovery" : null
+  const rest = isQuick ? (tipRecovery ?? recovery) : recovery
+  return moveSteps < windup + active + rest ? "recovery" : null
 }
 
 /** Whether the blow is as strong as it gets by waiting. */
@@ -299,6 +306,8 @@ const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
     return
   }
   hero.swings += 1
+  hero.isHigh = stats.goesHigh && hero.held.up
+  hero.isQuick = false
   hero.charge = 0
   startMove(hero, "swing")
   events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
@@ -321,7 +330,7 @@ const vault = (hero: Hero, stats: Stats) => {
 
 /** A swing on the ground takes the hero a little forward. */
 const lunge = (hero: Hero, { lunge: speed }: Stats) => {
-  if (!hero.isGrounded) return
+  if (!hero.isGrounded || hero.isHigh) return
   hero.vx = hero.facing * Math.max(speed, hero.vx * hero.facing)
 }
 

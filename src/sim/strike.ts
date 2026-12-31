@@ -13,6 +13,8 @@ import { throwWeapon } from "./thrown"
 const SWING_BEHIND = 20
 /** And in the air, what is a little under the feet. */
 const SWING_UNDER = 30
+/** What goes up hits what is this near to the line it goes along. */
+const HIGH_ASIDE = 46
 /** A plunge hits what is this near to the feet. */
 const PLUNGE_UNDER = 36
 const PLUNGE_ASIDE = 18
@@ -25,6 +27,15 @@ const AIR_LIFT = 3
 /** Where the weapon hits now, if it does. */
 const swingBox = (hero: Hero, stats: Stats): Box | null => {
   if (stats.isThrown || swingPhase(hero, stats) !== "active") return null
+  if (hero.isHigh) {
+    const middle = hero.y - hero.height / 2
+    return {
+      left: hero.x - HIGH_ASIDE,
+      right: hero.x + HIGH_ASIDE,
+      top: middle - stats.reach,
+      bottom: middle,
+    }
+  }
   const front = hero.x + hero.facing * stats.reach
   const behind = isCharged(hero, stats) ? stats.reach : SWING_BEHIND
   const back = hero.x - hero.facing * behind
@@ -79,15 +90,21 @@ const slam = (run: Run) => {
   })
 }
 
+/** Whether a swing meets a foe with the tip of the weapon. */
+const isAtTip = ({ hero, stats }: Run, foe: Foe): boolean => {
+  const gap = hero.isHigh
+    ? hero.y - hero.height / 2 - foe.y
+    : Math.abs(foe.x - hero.x) - foe.width / 2
+  return gap >= stats.reach * stats.tipFrom
+}
+
 /** What a swing takes from a foe, by where it meets it. */
 const swingDamage = (run: Run, foe: Foe): number => {
   const { hero, stats } = run
-  const gap = Math.abs(foe.x - hero.x) - foe.width / 2
-  const isAtTip = gap >= stats.reach * stats.tipFrom
   const held = hero.charge / Math.max(1, stats.chargeSteps)
   return (
     stats.damage *
-    (isAtTip ? 1 : stats.nearDamage) *
+    (isAtTip(run, foe) ? 1 : stats.nearDamage) *
     angerOf(run) *
     (1 + (stats.chargeDamage - 1) * held)
   )
@@ -111,7 +128,11 @@ export const strike = (run: Run) => {
   if (!box) return
   const damageTo = (foe: Foe) => swingDamage(run, foe)
   const wayTo = isCharged(hero, stats) ? awayFrom(hero) : undefined
-  if (!hitIn(run, box, damageTo, { wayTo })) return
+  const pushTo = (foe: Foe) => {
+    if (isAtTip(run, foe)) hero.isQuick = true
+    return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
+  }
+  if (!hitIn(run, box, damageTo, { wayTo, pushTo })) return
   fillLadle(run, 1)
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)

@@ -101,6 +101,22 @@ export const weathercock: WeaponLook = {
       ease: snap,
     },
   ],
+  highSwing: {
+    windup: {
+      tall: 0.88,
+      bodyY: 8,
+      helmTurn: -0.2,
+      ...holdShaft(30, -28, -1.56, 60, 10),
+    },
+    cuts: [
+      {
+        tall: 1.08,
+        helmTurn: -0.32,
+        ...holdShaft(24, -112, -1.57, 20, -20),
+      },
+    ],
+    ease: snap,
+  },
   carried: {
     standing: holdShaft(46, -40, -1.32, 26, 0),
     // Over the shoulder, with the cock looking back.

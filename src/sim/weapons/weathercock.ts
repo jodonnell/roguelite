@@ -1,12 +1,18 @@
 import type { Weapon } from "./weapon"
 
-/** Long, and only its tip is worth anything: whoever holds it keeps away. */
+/**
+ * Long, and only its tip is worth anything. Its pole shoves away what is too near,
+ * out to where the beak is.
+ */
 export const weathercock: Weapon = {
   name: "Weathercock",
-  blurb: "The beak pecks hard, the pole only prods. Keep your distance.",
+  blurb: "Hit with the beak and peck again at once. Up: peck overhead.",
   stats: {
-    damage: 17,
+    damage: 12,
     nearDamage: 0.3,
+    nearPush: 2,
+    tipRecovery: 4,
+    goesHigh: true,
     tipFrom: 0.6,
     push: 1.2,
     plunge: 0.7,
