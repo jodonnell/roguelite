@@ -1,0 +1,195 @@
+import { shards, strips } from "../cuts"
+import { ellipse } from "../shapes"
+import type { Cutter } from "../sheet"
+import type { Character } from "./character"
+import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
+
+const OAK = ["#54425c", "#5e4a66", "#4a3a52"]
+const BRASS = ["#9c7a44", "#a8864c", "#8e6e3c"]
+const PAPER = ["#b09c84", "#baa68c", "#a6927c", "#c2ae92"]
+const PRINT = ["#343c78", "#3a4280"]
+const LAMP = { x: 32, y: 3.2 }
+
+/** The word in small, as it was printed on other days. */
+const print = (cut: Cutter, x: number, foot: number, size: number) => {
+  const bar = (from: number, low: number, to: number, high: number) =>
+    slab(
+      cut,
+      [x + from * size, foot - high * size, x + to * size, foot - low * size],
+      { colors: PRINT, light: 0.36, unlit: 0.8, lead: 2 },
+    )
+  for (const from of [0, 19.2]) {
+    bar(from, 0, from + 1.6, 6.5)
+    bar(from + 4.4, 0, from + 6, 6.5)
+    bar(from + 1.6, 2.9, from + 4.4, 4.2)
+  }
+  bar(6.4, 0, 8, 6.5)
+  bar(10.8, 0, 12.4, 6.5)
+  bar(8, 0, 10.8, 1.5)
+  bar(12.8, 0, 18.8, 1.5)
+  bar(17.2, 1.5, 18.8, 2.5)
+  bar(12.8, 2.5, 18.8, 4)
+  bar(12.8, 4, 14.4, 5)
+  bar(12.8, 5, 18.8, 6.5)
+}
+
+/** A sheet on the wall: the word, and who stood in it and was not printed on. */
+const specimen = (cut: Cutter, x: number, y: number) => {
+  slab(cut, [x - 0.25, y - 0.25, x + 5.45, y + 3.05], {
+    colors: BRASS,
+    light: 0.46,
+    cut: upright(90),
+  })
+  slab(cut, [x, y, x + 5.2, y + 2.8], {
+    colors: PAPER,
+    light: 0.62,
+    unlit: 0.6,
+    cut: upright(156),
+  })
+  print(cut, x + 0.36, y + 2.3, 0.178)
+  // Somebody small, in the first letter. It has its lamp with it.
+  const [px, py] = [x + 0.36 + 3 * 0.178, y + 2.3]
+  cut(ellipse(at(px), at(py - 0.33), 5.5), {
+    colors: ["#ffdc80"],
+    light: 0.95,
+    unlit: 0.8,
+    shines: true,
+    lead: 2.4,
+  })
+  cut(cells(px - 0.1, py, px, py - 0.25, px + 0.1, py), {
+    colors: ["#ffdc80"],
+    light: 0.9,
+    unlit: 0.8,
+    lead: 2.4,
+  })
+}
+
+/** A cabinet of flat drawers, in which all other letters are asleep. */
+const typeCase = (
+  cut: Cutter,
+  [left, top, right, foot]: readonly [number, number, number, number],
+) => {
+  slab(cut, [left, top, right, foot], {
+    colors: ["#2c2648", "#322c50"],
+    light: 0.34,
+    lead: 6,
+  })
+  range(top + 0.45, foot - 0.7, 0.86).forEach((y, i) => {
+    slab(cut, [left + 0.2, y, right - 0.2, y + 0.7], {
+      colors: OAK,
+      light: 0.42 + (i % 3) * 0.02,
+      unlit: 0.66,
+      cut: upright(170),
+      lead: 4.4,
+    })
+    for (const x of range(left + 1, right - 0.6, 1.9)) {
+      cut(ellipse(at(x), at(y + 0.36), 9, 7), {
+        colors: BRASS,
+        light: 0.5,
+        unlit: 0.66,
+        lead: 3,
+      })
+    }
+  })
+}
+
+/** Great rolls of paper that wait for their word. */
+const roll = (cut: Cutter, x: number, y: number, size: number) => {
+  cut(ellipse(at(x), at(y), at(size), at(size), 36), {
+    colors: PAPER,
+    light: 0.44,
+    unlit: 0.6,
+    cut: (px, py) =>
+      Math.floor(Math.hypot(px - at(x), py - at(y)) / (at(size) / 3.2)),
+    lead: 5.5,
+  })
+  cut(ellipse(at(x), at(y), at(size * 0.2)), {
+    colors: OAK,
+    light: 0.4,
+    lead: 4,
+  })
+}
+
+/** Quiet, Please: a printing house, with its last sheet hung up from wall to wall. */
+export const quietPlease: Character = {
+  hues: {
+    wall: ["#2f3560", "#363c68", "#2a3058", "#3c4270"],
+    column: ["#4c5282", "#565c8c"],
+    niche: ["#363c6c", "#3e4474"],
+    deep: ["#1c1f3e", "#222546"],
+  },
+  stone: ["#383a5c", "#404266", "#323454", "#4a4c70"],
+  window: null,
+  shine: { x: at(LAMP.x), y: at(LAMP.y) },
+  sun: { x: at(LAMP.x), y: -300 },
+  hasNave: false,
+  hasSlabs: false,
+  hasRoses: false,
+  hasLamps: false,
+  back(cut) {
+    slab(cut, [0, 0, 64, 17], {
+      colors: ["#2f3560", "#363c68", "#2a3058"],
+      light: 0.4,
+      unlit: 0.62,
+      cut: strips(0, 118),
+      inner: 2.4,
+    })
+    // The sheet, with folds in it, and a deckle at its foot
+    slab(cut, [17.8, 0.6, 46.2, 16], {
+      colors: PAPER,
+      light: glow(LAMP.x, 6, 15, 0.34, 0.6),
+      unlit: 0.62,
+      shines: true,
+      cut: (x, y) => Math.floor(x / 284) * 5 + Math.floor((y + 60) / 330),
+      lead: 6,
+      inner: 2.6,
+    })
+    for (const x of [17.8, 45.9]) {
+      slab(cut, [x, 0.4, x + 0.34, 16], {
+        colors: BRASS,
+        light: 0.42,
+        cut: level(150),
+      })
+    }
+    // Left: where the letters sleep, up to the ledges
+    typeCase(cut, [9.2, 13, 13.8, 16])
+    typeCase(cut, [3, 10, 8, 16])
+    for (const [left, right, row] of [
+      [10, 15, 7],
+      [3, 9, 4],
+      [50, 55, 13],
+      [56, 61, 10],
+    ]) {
+      for (const x of [left + 0.4, right - 0.4]) {
+        beam(cut, [x, 0.6, x, row + 0.2], 3.4, {
+          colors: BRASS,
+          light: 0.4,
+          lead: 3.4,
+        })
+      }
+    }
+    specimen(cut, 3.2, 5.9)
+    // Right: paper on its rolls, and sheets hung up to dry
+    for (const [x, y, size] of [
+      [57.4, 14.7, 1.3],
+      [60, 14.7, 1.3],
+      [58.7, 12.5, 1.24],
+    ]) {
+      roll(cut, x, y, size)
+    }
+    specimen(cut, 49, 5)
+    slab(cut, [46.6, 3.1, 63, 3.24], { colors: OAK, light: 0.4, lead: 3 })
+    range(56.6, 61.4, 2.4).forEach((x, i) => {
+      cut(
+        cells(x, 3.2, x + 1.9, 3.2, x + 1.8, 6 + (i % 2) * 0.5, x + 0.1, 6.2),
+        {
+          colors: PAPER,
+          light: 0.5,
+          unlit: 0.56,
+          cut: shards(90, i + 2),
+          lead: 4.4,
+        },
+      )
+    })
+  },
+}

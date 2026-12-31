@@ -9,6 +9,7 @@ import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { createLore, type Lore } from "./hidden/lore"
+import { type Beaten, beatenIn } from "./ideas"
 import type { NewsPlace } from "./news"
 import { seedRandom } from "./random"
 import { parts } from "./parts"
@@ -53,6 +54,8 @@ export type Legacy = {
   deepest: number
   /** The halls of lords that one of them has been in. */
   met: RoomName[]
+  /** How often it has beaten each of them. */
+  beaten: Beaten
   /** The panes of the great window that were found, by the kind of their secret. */
   panes: Panes
   /** The lines of the soup that were found. */
@@ -88,6 +91,7 @@ export const createLegacy = (seed: number): Legacy => ({
   wins: 0,
   deepest: 0,
   met: [],
+  beaten: {},
   panes: {},
   recipe: [],
   family: [],
@@ -232,6 +236,7 @@ export const gainedIn = (legacy: Legacy, run: Run): Legacy => ({
   panes: run.panes,
   recipe: run.recipe,
   met: [...new Set([...legacy.met, ...run.met])],
+  beaten: beatenIn(run),
   lore: run.hidden.lore ?? legacy.lore,
   bosses: legacy.bosses + lordsIn(run),
   deepest: Math.max(legacy.deepest, run.way ? run.part + 1 : run.part),
@@ -299,6 +304,7 @@ export const leftOf = ({ family }: Legacy): Left | undefined => {
     castle,
     lost: lostBy(family),
     grudges: [...new Set(fellers)],
+    last: { name: last.name, felledBy: last.felledBy ?? null },
   }
 }
 

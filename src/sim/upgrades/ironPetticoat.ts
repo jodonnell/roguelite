@@ -1,6 +1,6 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-const STEPS = [0.09, 0.05, 0.04, 0.04, 0.03] as const
+const STEPS = [0.07, 0.055, 0.05, 0.04, 0.035] as const
 
 export const ironPetticoat: Upgrade = {
   name: "The Iron Petticoat",

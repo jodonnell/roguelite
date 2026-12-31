@@ -25,6 +25,8 @@ import {
   type Turn,
   yields,
 } from "./duet"
+import { ROPE_TURNS } from "./duetRope"
+import { umbrella } from "./duetUmbrella"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
 const WIDTH = 150
@@ -92,7 +94,7 @@ const pump = (foe: Foe, run: Run) => {
 }
 
 /** He is full of air, so that whoever comes down on him squeezes it out. */
-const SWOLLEN = ["barge", "puffs", "chord", "skylark"]
+const SWOLLEN = ["barge", "puffs", "chord", "skylark", "rope"]
 const isAnswer = (foe: Foe, kind: BlowKind): boolean => {
   const { attack, mood, isGrounded } = foe
   if (attack === "pogo") return mood === "strike" && isGrounded
@@ -109,6 +111,8 @@ const inhales = (foe: Foe, run: Run): boolean => {
 }
 
 const TURNS: Readonly<Record<string, Turn>> = {
+  ...ROPE_TURNS,
+  umbrella: umbrella.huffkin,
   /**
    * Runs into the far wall, or into her. Jump over him, then hit him. Later on he
    * takes aim once more from there: `aimX` tells that he has. Whoever comes down on him

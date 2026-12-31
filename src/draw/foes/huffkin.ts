@@ -249,6 +249,45 @@ const tiara: Glass = [
   disc(0, -8, 5, 6, "#aef8ea", { light: 1.4, outer: 2 }),
 ]
 
+/** What he brings, once they have thought of something: a rope to skip with. */
+const coil: Glass = [
+  ...[-9, 0, 9].map((aside, i) => ({
+    points: limb(
+      ellipse(aside, 34 + i * 2, 24, 36, 14).concat(
+        ellipse(aside, 34 + i * 2, 24, 36, 14).slice(0, 2),
+      ),
+      Array.from({ length: 15 }, () => 5.5),
+    ),
+    colors: ["#f2b84a"],
+    light: 1.1,
+    outer: 4.5,
+    painted: { ...ofBrass, round: 5 },
+  })),
+  {
+    points: limb([-30, 24, 0, 34, 32, 26], [7, 8, 7]),
+    colors: ["#fff0c0"],
+    light: 1.1,
+    outer: 4.5,
+    painted: { ...ofWool, round: 5 },
+  },
+]
+/** Or an umbrella, rolled up. */
+const brolly: Glass = [
+  {
+    points: limb([0, 44, 0, 62, 8, 72, 18, 66, 18, 58], [4, 4, 4.5, 4.5, 4]),
+    colors: [BRASS],
+    outer: 4.5,
+    painted: { ...ofBrass, round: 4 },
+  },
+  {
+    points: [-13, 44, -17, -40, -5, -118, 0, -136, 5, -118, 17, -40, 13, 44],
+    colors: [TEAL, CREAM],
+    cut: (x, y) => (Math.floor((y + x * 1.6) / 34) & 1 ? 1 : 0),
+    ...LEAD,
+    painted: { deep: "#123a70", high: "#fffbe4", round: 11 },
+  },
+]
+
 /** Drawn out by this part, or pressed together, with what lies on top of him. */
 const drawnOut = (part: number) => ({
   leather: { tall: part, wide: part * -0.02 },
@@ -264,6 +303,15 @@ const pumping = (steps: number, every: number, deep: number) => {
     ? -deep * (since / 5)
     : -deep + deep * 1.35 * ((since - 5) / (every - 5)) ** 1.6
 }
+
+/** While he uses what he has brought, it is drawn in `duetIdeas.ts`. */
+const IN_USE = ["rope", "tangle", "knot", "umbrella"]
+const isInUse = ({ mood, attack }: Foe) =>
+  attack === "to rope" || (mood !== "idle" && IN_USE.includes(attack))
+const hiddenUnless = (isShown: boolean) => ({
+  wide: isShown ? 0 : -1,
+  tall: isShown ? 0 : -1,
+})
 
 const HOP_FEET = 86
 const isOnPipe = ({ attack, height }: Foe) =>
@@ -290,6 +338,7 @@ export const huffkin: FoeGlass = {
     backBoot: { at: [-46, 0], glass: boot },
     frontBoot: { at: [38, 0], glass: boot },
     body: { at: [0, -42] },
+    brolly: { on: "body", at: [-70, -52], hops: 0.1, glass: brolly },
     backArm: { on: "body", at: [-82, -34], glass: arm },
     leather: { on: "body", at: [0, -8], glass: leather },
     lid: { on: "body", at: [0, -8 - LEATHER], glass: board },
@@ -323,6 +372,9 @@ export const huffkin: FoeGlass = {
         "rest barge": eyes(EYES, "dazed"),
         "rest quarrel": eyes({ ...EYES, isHarmless: true }, "angry"),
         "rest flat": eyes(EYES, "dazed"),
+        "rest knot": eyes(EYES, "dazed"),
+        "strike tangle": eyes({ ...EYES, isHarmless: true }, "wide"),
+        "strike umbrella": eyes({ ...EYES, isHarmless: true }, "calm"),
       },
     },
     backBrow: { on: "face", at: [-19, -41], glass: brow(1) },
@@ -330,6 +382,7 @@ export const huffkin: FoeGlass = {
     backWhisker: { on: "face", at: [10, 41], late: 0.2, glass: whisker(-1) },
     nozzle: { on: "face", at: [12, 23], glass: nozzle },
     frontWhisker: { on: "face", at: [12, 41], late: 0.2, glass: whisker(1) },
+    coil: { on: "body", at: [-72, -66], hops: 0.15, glass: coil },
     frontArm: { on: "body", at: [62, -24], glass: arm },
   },
   poses: {
@@ -417,6 +470,61 @@ export const huffkin: FoeGlass = {
       },
       steps: 4,
     },
+    // He holds on to his end of the rope, and it takes all of him.
+    "windup rope": {
+      pose: {
+        all: { turn: -0.05 },
+        nozzle: { turn: -0.2 },
+        backArm: { turn: 0.7 },
+        frontArm: { turn: -1.5 },
+        backBrow: { y: -7 },
+        frontBrow: { y: -7 },
+      },
+      steps: 16,
+      ease: overshoot,
+    },
+    "strike rope": {
+      pose: {
+        nozzle: { turn: -0.12 },
+        backArm: { turn: 0.7 },
+        frontArm: { turn: -1.5 },
+        backBrow: { turn: 0.3, y: 2 },
+        frontBrow: { turn: -0.3, y: 2 },
+      },
+      steps: 4,
+    },
+    "strike tangle": {
+      pose: {
+        all: { turn: 0.16 },
+        backArm: { turn: 1.9 },
+        frontArm: { turn: -1.9 },
+        backBrow: { turn: -0.4, y: -8 },
+        frontBrow: { turn: 0.4, y: -8 },
+      },
+      steps: 4,
+    },
+    "windup umbrella": {
+      pose: {
+        nozzle: { turn: -0.35 },
+        backArm: { turn: 0.5 },
+        frontArm: { turn: -2.4, x: -22 },
+        backBrow: { y: -7 },
+        frontBrow: { y: -7 },
+      },
+      steps: 12,
+      ease: overshoot,
+    },
+    // As if it weren't raining at all.
+    "strike umbrella": {
+      pose: {
+        nozzle: { turn: -0.2 },
+        backArm: { turn: 0.35 },
+        frontArm: { turn: -2.6, x: -26 },
+        backBrow: { turn: -0.15, y: -4 },
+        frontBrow: { turn: 0.15, y: -4 },
+      },
+      steps: 6,
+    },
     "windup skylark": {
       pose: {
         nozzle: { turn: 0.15, wide: -0.2 },
@@ -500,7 +608,9 @@ export const huffkin: FoeGlass = {
     const isUp = isOnPipe(foe)
     const feet = isUp ? -HOP_FEET : 0
     const pace = walked / (mood === "strike" ? 24 : 9)
-    const isWalking = mood === "idle" || look === "strike barge"
+    const isWalking =
+      mood === "idle" ||
+      ["strike barge", "strike umbrella", "strike tangle"].includes(look)
     const shout = Math.sin(time * 0.7)
     const breath = (() => {
       switch (look) {
@@ -546,6 +656,11 @@ export const huffkin: FoeGlass = {
       pipe: { wide: isUp ? 0 : -1, tall: isUp ? 0 : -1 },
       tiara: { wide: isAlone ? 0 : -1, tall: isAlone ? 0 : -1, turn: 0.18 },
       weight: { x: isAlone ? -26 : 0 },
+      coil: hiddenUnless(foe.brings === "rope" && !isInUse(foe)),
+      brolly: {
+        ...hiddenUnless(foe.brings === "umbrella" && !isInUse(foe)),
+        turn: -0.42,
+      },
       body: {
         y: feet + (isWalking ? -Math.abs(Math.cos(pace)) * 3 : 0),
         turn: isWalking ? Math.sin(pace) * 0.03 : 0,
@@ -559,7 +674,11 @@ export const huffkin: FoeGlass = {
         y: feet + lift(Math.PI) - Math.max(0, scrape) * 7,
       },
       frontArm: {
-        turn: isShouting ? shout * 0.5 : Math.sin(time * 0.07) * 0.06,
+        turn: isShouting
+          ? shout * 0.5
+          : look === "strike rope"
+            ? Math.sin(((moodSteps * 2) / (foe.aimY || 1)) * Math.PI) * 0.45
+            : Math.sin(time * 0.07) * 0.06,
       },
       backArm: { turn: isShouting ? -shout * 0.3 : 0 },
       nozzle: { turn: isShouting ? shout * 0.12 : 0 },

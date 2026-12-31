@@ -120,3 +120,12 @@ describe.each(pairs)("the %s in the hands of the %s", (weapon, hero) => {
     expect(Math.abs(lowest)).toBeLessThan(LEAD)
   })
 })
+
+it("is seen to go up with the bellguard's own attack as well", () => {
+  const { run, glass, phase, placeOf, step } = follow("sloth", "bellguard")
+  run.stats.ownAttack = "bellguard"
+  for (let i = 0; i < 20; i += 1) step()
+  step({ attack: true, up: true })
+  while (phase() !== "active") step()
+  expect(-placeOf(tipOf(glass)).y).toBeGreaterThan(run.hero.height)
+})

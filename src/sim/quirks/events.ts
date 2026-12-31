@@ -1,4 +1,7 @@
 import type { Direction } from "@/src/sim/body"
+import type { Packed } from "./neverUnpacked"
+import type { Present } from "./birthday"
+import type { Piece } from "./brassBand"
 import type { Hat } from "./hatLover"
 import type { Listener } from "./jarTalker"
 
@@ -37,4 +40,18 @@ export type QuirkEvent = Readonly<
   | { type: "politeKnock" }
   /** Someone begins to talk with a jar, and is given what is in it. */
   | { type: "chat" | "given"; prop: Listener }
+  /** Three mice play, and at which note of it they are. */
+  | { type: "band"; plays: Piece; note: number }
+  /** A soap bubble has caught a shot. */
+  | { type: "caught" }
+  /** Someone small sets down a foot like a giant, or both, which is felt so far. */
+  | { type: "tramp" }
+  | { type: "quake"; reach: number }
+  /** A stone that this shook loose has come down. */
+  | { type: "stoneBroke" }
+  /** Somebody touches a present, and a little later it is open. */
+  | { type: "unwraps" | "opened"; holds: Present["holds"] }
+  /** A suitcase bursts, and these foes have a sock over their eyes now. */
+  | { type: "caseBurst"; holds: Packed; foes: readonly number[] }
+  | { type: "packed" }
 >

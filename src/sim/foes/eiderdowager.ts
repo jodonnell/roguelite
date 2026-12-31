@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { ATTACKS, dropButtons, flyTo } from "./eiderdowagerAttacks"
 import { type Air, airOf, headOf, PLUMP, SIZES } from "./eiderdowagerCourses"
 import { fallInto, isFallen } from "./eiderdowagerFalls"
+import { attacksOf, goesOnWith, nextOf, think } from "./eiderdowagerIdeas"
 import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /** How she is after each seam that bursts. */
@@ -123,9 +124,11 @@ const burstSeam = (foe: Foe, run: Run) => {
   run.events.push({ type: "seam", x: foe.x, y: foe.y - foe.height / 2 })
 }
 
-const chooseAttack = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
+const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
+  const { fresh, attacks } = attacksOf(foe, phase)
   const others = attacks.filter((name) => name !== foe.solo)
-  const next = fresh[foe.turns] ?? pick(run, others)
+  const forced = fresh[foe.turns] ? null : nextOf(foe, run)
+  const next = forced ?? fresh[foe.turns] ?? pick(run, others)
   foe.turns += 1
   foe.solo = next
   return next
@@ -135,7 +138,7 @@ const chooseAttack = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
 const LIGHT_FROM = 2
 const LIGHT_SPEED = 15
 /** In these she comes at the hero. */
-const FLIGHTS = ["swoop", "hem", "leak"]
+const FLIGHTS = ["swoop", "hem", "leak", "recoil"]
 const BATTED_SPEED = 20
 
 const feel = (foe: Foe, run: Run, { kind, direction, look }: Felt) => {
@@ -208,7 +211,10 @@ export const eiderdowager: FoeKind = {
   feels: feel,
   act(foe, run) {
     const air = airOf(run.rooms[run.at].grid)
-    if (!foe.attack) foe.attack = "wake"
+    if (!foe.attack) {
+      foe.attack = "wake"
+      think(foe, run)
+    }
     const next = PHASES.at(foe.cracks + 1)
     if (next && foe.health <= next.from * HEALTH) burstSeam(foe, run)
     const phase = PHASES[foe.cracks]
@@ -253,7 +259,8 @@ export const eiderdowager: FoeKind = {
       }
       case "strike":
         if (!attack.strike(foe, run, air)) break
-        setMood(foe, "rest")
+        if (goesOnWith(foe)) begin(foe, run, air, goesOnWith(foe) ?? "")
+        else setMood(foe, "rest")
         break
       case "rest":
         attack.rest(foe, run, air)

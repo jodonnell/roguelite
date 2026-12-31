@@ -2,6 +2,7 @@ import { bells } from "./bells"
 import { falls } from "./falls"
 import { halls } from "./halls"
 import { lowSecrets } from "./lowSecrets"
+import { high } from "./high"
 import { oddments } from "./oddments"
 import { shy } from "./shy"
 import type { Sounds } from "./sounds"
@@ -21,4 +22,5 @@ export const furnitureSounds: Sounds = {
   ...shy,
   ...oddments,
   ...lowSecrets,
+  ...high,
 }

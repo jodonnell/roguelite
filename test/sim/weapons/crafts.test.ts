@@ -19,7 +19,7 @@ const pairs = names
   .flatMap((name) => everyone.map((hero) => [name, hero] as const))
 
 describe.each(pairs)("the trick of the %s, with the %s", (weapon, hero) => {
-  /** Strikes ahead, up and low, over and over. */
+  /** Strikes ahead, up and low, over and over, and jumps. */
   const fight = () => {
     const run = wield(weapon, HALL, { hero })
     // Nobody hits back here, so it was hit before.
@@ -34,12 +34,14 @@ describe.each(pairs)("the trick of the %s, with the %s", (weapon, hero) => {
       {},
       {},
       {},
+      { jump: true },
+      { up: true },
     ].flatMap((keys) => {
       apart(run, 60)
       // The horse turns its back on whoever it kicks.
       run.hero.facing = 1
       const seen = play(run, { attack: true, ...keys }, 1)
-      seen.push(...play(run, keys, 40))
+      seen.push(...play(run, keys, 55))
       lost += lostBy(run)
       return seen
     })

@@ -56,6 +56,12 @@ const RUNNING: Moves = {
   rest: STRETCHED,
 }
 
+/** It has nothing on, and would rather not be seen. */
+const COVERED: Pose = [
+  { ahead: 78, up: 62 },
+  { ahead: -78, up: 62 },
+]
+
 const LEAPING: Moves = {
   windup: SPREAD,
   strike: both(130, 195),
@@ -67,6 +73,14 @@ const MOVES: Readonly<Record<string, Moves>> = {
   toll: { windup: both(130, 205), strike: SPREAD, rest: SPREAD, hurtsFor: 5 },
   /** One stays stuck in the wall. */
   scuttle: RUNNING,
+  /** They throw the bell, and then run after it. */
+  guest: {
+    windup: both(130, 205),
+    strike: both(150, 130),
+    rest: SPREAD,
+    hurtsFor: 0,
+  },
+  fetch: { windup: COVERED, strike: COVERED, rest: SPREAD, hurtsFor: 0 },
   rebound: { ...RUNNING, from: STRETCHED, rest: SPREAD },
   /** They toss the chips up, and sink down. */
   peal: {

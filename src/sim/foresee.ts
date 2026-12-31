@@ -51,6 +51,8 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
   const rooms = [...run.rooms]
   rooms[run.at] = {
     ...room,
+    // Some foes change the floor.
+    grid: room.grid.map((cells) => [...cells]),
     foes,
     props: [],
     loot: [],

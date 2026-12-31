@@ -41,7 +41,7 @@ const MET_HEIGHT = 560
 /** Nothing hurts him like his own weight. */
 const FALL_HURTS = 20
 const FALL_HURTS_BY = 0.1
-const MET_HURTS = 36
+export const MET_HURTS = 36
 
 /** How high the hero is thrown over a pan that is up, besides how far he has fallen. */
 const FLINGS = 260
@@ -79,7 +79,7 @@ export const goUp = (foe: Foe, run: Run, height: number, vx = 0) => {
 }
 
 /** The scales throw him up, and whatever he was about is over. */
-const throwUp = (foe: Foe, run: Run, height: number, what: string) => {
+export const throwUp = (foe: Foe, run: Run, height: number, what: string) => {
   Object.assign(foe, { heldSteps: 0, dazedSteps: 0, stunSteps: 0, vx: 0 })
   foe.attack = "thrown"
   setMood(foe, "rest")
@@ -93,13 +93,19 @@ const isHoldingOn = ({ mood, attack }: Foe) =>
   mood === "idle" || attack === "over"
 
 /** The hero has come down this hard in the pan that he isn't in. */
-export const pressed = (foe: Foe, run: Run, side: Direction, force: number) => {
+export const pressed = (
+  foe: Foe,
+  run: Run,
+  side: Direction,
+  force: number,
+  highest: number = HIGHEST,
+) => {
   if (foe.safeSteps > 0 || !isIn(foe, flip(side))) return
   if (isHoldingOn(foe)) {
     throwUp(foe, run, GRIPS_HEIGHT, "holds on")
     return
   }
-  const height = Math.min(HIGHEST, force * GAINS[foe.cracks])
+  const height = Math.min(highest, force * GAINS[foe.cracks])
   throwUp(foe, run, height, height < OVER_FROM ? "hops" : "thrown")
 }
 
@@ -120,21 +126,15 @@ const fling = (run: Run, side: Direction, fallen: number) => {
   run.events.push({ type: "antic", foe: "hundredwight", what: "flings", x, y })
 }
 
-/** His pan has come down on the floor, and a wave goes each way from there. */
-export const shake = (foe: Foe, run: Run) => {
-  const { shakes, isUp, side } = heftOf(foe)
-  const scales = scalesIn(run)
-  if (!shakes || isUp) return
-  if (scales && panY(scales, side) < scales.homeY - 4) return
-  setHeft(foe, { shakes: false })
-  const y = scales?.homeY ?? foe.y
+/** The floor shakes: a wave goes each way, from so far beside this place. */
+export const sendWaves = (run: Run, x: number, y: number, aside: number) => {
   for (const way of [1, -1]) {
     launch(run, {
       look: "wave",
       size: WAVE_SIZE,
       damage: WAVE_DAMAGE,
       gravity: 0,
-      x: foe.x + (way * foe.width) / 2,
+      x: x + way * aside,
       y,
       vx: way * WAVE_SPEED,
       vy: 0,
@@ -142,8 +142,18 @@ export const shake = (foe: Foe, run: Run) => {
   }
 }
 
+/** His pan has come down on the floor, and a wave goes each way from there. */
+export const shake = (foe: Foe, run: Run) => {
+  const { shakes, isUp, side } = heftOf(foe)
+  const scales = scalesIn(run)
+  if (!shakes || isUp) return
+  if (scales && panY(scales, side) < scales.homeY - 4) return
+  setHeft(foe, { shakes: false })
+  sendWaves(run, foe.x, scales?.homeY ?? foe.y, foe.width / 2)
+}
+
 /** Takes so much from him by his own fall. */
-const hurtHimself = (foe: Foe, run: Run, damage: number) =>
+export const hurtHimself = (foe: Foe, run: Run, damage: number) =>
   hurtFoe(run, foe, damage, foe.facing, { push: 0 })
 
 /** He is down again. */

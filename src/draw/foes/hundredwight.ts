@@ -298,6 +298,8 @@ const arms = (near: number, far = near, nearFore = 0, farFore = nearFore) => ({
 })
 /** He holds on to both chains, as he always has. */
 const HOLDS = arms(2.35, 2.35, 0.75)
+/** How much larger his ring is in his hand, as large as when it rolls. */
+const GROWN = 0.75
 const HANGS_DOWN = arms(0.18, 0.18, -0.1)
 
 /** The middle of him, about which he turns over in the air. */
@@ -333,6 +335,11 @@ export const hundredwight: FoeGlass = {
   scatters: 2.4,
   gives: 0.7,
   glow: { color: MOON, floor: "#ffd890" },
+  // He is awake already if he has something to show.
+  acts: (foe) => {
+    const { idea } = heftOf(foe)
+    return foe.attack === "wake" && idea ? `shows ${idea}` : foe.attack
+  },
   parts: {
     farLeg: {
       isLost: true,
@@ -382,6 +389,8 @@ export const hundredwight: FoeGlass = {
       looks: {
         idle: mouth(mouths.sad),
         "idle home": mouth(mouths.glad),
+        "idle shows bowls": mouth(mouths.glad),
+        "idle shows plumb": mouth(mouths.glad),
         "idle crack": mouth(mouths.round),
         windup: mouth(mouths.grit),
         "windup hang": mouth(mouths.round),
@@ -399,6 +408,8 @@ export const hundredwight: FoeGlass = {
       looks: {
         idle: eyesIn("tired"),
         "idle home": eyesIn("calm"),
+        "idle shows bowls": eyesIn("sly"),
+        "idle shows plumb": eyesIn("calm"),
         "idle wake": eyesIn("shut"),
         "idle crack": eyesIn("wide"),
         windup: eyesIn("angry", true),
@@ -477,6 +488,30 @@ export const hundredwight: FoeGlass = {
       pose: { ...arms(2.85, 2.85, 0.25), brow: { y: -8 } },
       steps: 20,
     },
+    // He turns his ring on one finger, and thinks that nobody has seen that before.
+    "idle shows bowls": {
+      pose: {
+        nearArm: { turn: -2.55 },
+        nearFore: { turn: 0.1 },
+        farArm: { turn: 0.75 },
+        farFore: { turn: -1.3 },
+        handle: { x: 128, y: -78 },
+        all: { turn: -0.05 },
+        brow: { y: -5 },
+      },
+    },
+    // One hand is on the line, and the other shows who is on the end of it.
+    "idle shows plumb": {
+      pose: {
+        nearArm: { turn: -2.95 },
+        nearFore: { turn: 0.1 },
+        farArm: { turn: 1.9 },
+        farFore: { turn: 0.5 },
+        all: { turn: -0.04 },
+        brow: { y: -7 },
+        eyes: { y: -3 },
+      },
+    },
     "idle crack": {
       pose: { ...arms(2.7, 2.7, -0.7), brow: { y: -8 }, all: { tall: 0.04 } },
       steps: 8,
@@ -535,6 +570,56 @@ export const hundredwight: FoeGlass = {
     },
     "strike whirl": {
       pose: { ...arms(0.35, 0.35, 0.2), brow: { y: 5 } },
+      steps: 6,
+    },
+    // He swings it far back, and is all wind-up for a moment.
+    "windup bowl": {
+      pose: {
+        farArm: { turn: 1.25 },
+        farFore: { turn: 0.35 },
+        nearArm: { turn: -1.2 },
+        nearFore: { turn: -0.5 },
+        handle: { x: -196, y: 92 },
+        all: { turn: 0.16, tall: -0.12, wide: 0.04 },
+        brow: { y: 4 },
+      },
+      steps: 22,
+      ease: creep,
+    },
+    "strike bowl": {
+      pose: {
+        farArm: { turn: -0.9 },
+        farFore: { turn: -0.5 },
+        nearArm: { turn: -1.9 },
+        nearFore: { turn: -0.2 },
+        all: { turn: 0.2, tall: -0.1 },
+        brow: { y: 3 },
+      },
+      steps: 6,
+    },
+    // He hangs with all of him on the line, to pull Plumb along.
+    "windup plumb": {
+      pose: {
+        nearArm: { turn: -2.95 },
+        nearFore: { turn: 0.1 },
+        farArm: { turn: 0.5 },
+        farFore: { turn: -0.9 },
+        all: { turn: -0.13, tall: 0.05 },
+        brow: { y: -4 },
+        eyes: { y: -3 },
+      },
+      steps: 14,
+      ease: creep,
+    },
+    "strike plumb": {
+      pose: {
+        nearArm: { turn: -2.95 },
+        nearFore: { turn: 0.1 },
+        farArm: { turn: 1.4 },
+        farFore: { turn: 0.6 },
+        all: { tall: 0.07 },
+        brow: { y: 5 },
+      },
       steps: 6,
     },
     "windup leap": {
@@ -612,13 +697,28 @@ export const hundredwight: FoeGlass = {
     const isWhirling = attack === "whirl" && mood === "strike"
     const round = moodSteps * 0.42
     const isLaden = cracks === 1
+    const { isBare, idea } = heftOf(foe)
+    const isTwirling = attack === "wake" && idea === "bowls"
+    const grown = isTwirling
+      ? GROWN
+      : attack === "bowl" && mood === "windup"
+        ? GROWN * Math.min(1, moodSteps / 14)
+        : 0
+    /** It turns about its finger, and is never seen from its edge alone. */
+    const twirl = 0.62 + 0.38 * Math.cos(time * 0.13)
     const all = turned(Math.PI * part)
     return {
       all: { ...all, x: all.x + shiver, y: all.y + LIES * part },
       body: { tall: breath * 0.008 },
       handle: isWhirling
         ? { x: Math.cos(round) * 276, y: 142 + Math.sin(round) * 20 }
-        : { x: 24 * part, y: 30 * part, turn: 1.2 * part },
+        : isBare
+          ? { wide: -1, tall: -1 }
+          : isTwirling
+            ? { wide: (1 + grown) * twirl - 1, tall: grown }
+            : grown
+              ? { wide: grown, tall: grown }
+              : { x: 24 * part, y: 30 * part, turn: 1.2 * part },
       sweep: isWhirling
         ? { wide: Math.min(0, moodSteps / 5 - 1) }
         : { wide: -1 },

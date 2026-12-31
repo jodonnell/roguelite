@@ -175,6 +175,18 @@ const SETS = {
     hand: "burntMitten",
     feet: "coldSlippers",
   },
+  skittleAlley: {
+    head: "kingpinHat",
+    hand: "threeHoledMitten",
+    feet: "borrowedSlippers",
+    keepsake: "scoreSlate",
+  },
+  kiteWeather: {
+    head: "windsockCap",
+    body: "kiteJacket",
+    feet: "tiptoeShoes",
+    keepsake: "spoolOfString",
+  },
 }
 const isNamed = HEROES.some((hero) => process.argv.includes(hero))
 const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))

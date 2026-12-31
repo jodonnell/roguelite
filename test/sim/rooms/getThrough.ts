@@ -64,10 +64,10 @@ const copy = (run: Run): Run => {
   const { rooms: all, hero, random, step, freeze, gold } = run
   const { foes, props, loot, traps, pieces, grid, leaves, ...rest } =
     all[run.at]
-  const moved = structuredClone({ hero, props, loot, traps, pieces })
+  const moved = structuredClone({ hero, props, loot, traps, pieces, leaves })
   // Whoever gallops changes how fast it is.
   const stats = { ...run.stats }
-  const room = { ...rest, foes, leaves, ...moved }
+  const room = { ...rest, foes, ...moved }
   return {
     ...run,
     stats,
@@ -209,8 +209,14 @@ const search = (
           attack: !!what.attack && step > (what.jump ? 6 : 1) && step < 26,
         }
         held.push(input)
+        const prizes = prizesIn(run).length
         stepRun(run, input)
-        if (run.events.some(({ type }) => type === "heroHurt")) {
+        // Nor is a prize taken that a trap has done away with.
+        const isLost =
+          errands[errand] === "take" &&
+          prizesIn(run).length < prizes &&
+          run.events.some((one) => one.type === "trap" && one.act === "lost")
+        if (isLost || run.events.some(({ type }) => type === "heroHurt")) {
           isFine = false
           break
         }

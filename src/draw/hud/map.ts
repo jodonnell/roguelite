@@ -3,6 +3,7 @@ import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { follow } from "./follow"
 import { createArrows } from "./waysLeft"
+import { keysOf } from "@/src/sim/candles/keys"
 import type { Castle } from "@/src/sim/castle"
 import { NO_WAY_BACK } from "@/src/sim/doors"
 import { rooms as templates } from "@/src/sim/rooms"
@@ -89,13 +90,39 @@ const placeOfHero = ({ castle, rooms, at, hero }: Run): Screen => {
   return { column: column + screen.column, row: row + screen.row }
 }
 
-/** The rooms that were seen, and those behind their doors. */
-const knownOf = ({ castle, rooms }: Run) =>
-  castle.rooms.flatMap(({ exits }, room) =>
-    rooms[room].isVisited || exits.some(({ to }) => rooms[to].isVisited)
+/** Whether somebody has a key to the door of the boss there: see `candles/`. */
+const hasKey = (run: Run, room: number) =>
+  keysOf(run).some((key) => key.room === room && !key.isFound)
+
+/** The rooms that were seen, those behind their doors, and those with a key in them. */
+const knownOf = (run: Run) => {
+  const { castle, rooms } = run
+  return castle.rooms.flatMap(({ exits }, room) =>
+    rooms[room].isVisited ||
+    exits.some(({ to }) => rooms[to].isVisited) ||
+    hasKey(run, room)
       ? [room]
       : [],
   )
+}
+
+/** The mark of a room with a key in it. */
+const drawKey = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const [across, down] = [x + CELL.width / 2 - 7, y + CELL.height / 2]
+  for (const [more, color] of [
+    [2.5, LEAD],
+    [0, "#4fe6dc"],
+  ] as const) {
+    const lay = (left: number, top: number, wide: number, high: number) =>
+      g.rect(left - more, top - more, wide + 2 * more, high + 2 * more)
+    g.circle(across, down, 6.5 + more)
+    lay(across + 5, down - 2, 17, 4)
+    lay(across + 12, down, 3.5, 7)
+    lay(across + 18.5, down, 3.5, 7)
+    g.fill(color)
+  }
+  g.circle(across, down, 2.4).fill(LEAD)
+}
 
 /** All screens of a room as one pane, with a glint across each. */
 const drawPane = (
@@ -267,8 +294,10 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       g.fill(LEAD)
     }
     // Where the hero is, its own mark is enough.
-    if (isLocked(rooms[room]) && room !== run.at)
-      drawGate(g, cornerOf(screens[0]))
+    if (room !== run.at) {
+      if (hasKey(run, room)) drawKey(g, cornerOf(screens[0]))
+      else if (isLocked(rooms[room])) drawGate(g, cornerOf(screens[0]))
+    }
     if (!isLords || room === run.at) continue
     const door = run.lordDoors.find(({ to }) => to === room)
     drawGreatDoor(g, screensOf(run, room)[0], door?.state === "open")
@@ -292,7 +321,8 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   let box: Box = { left: 0, top: 0, right: 0, bottom: 0 }
 
   const isNear = (run: Run, room: number) => {
-    if (!reach) return true
+    // A key is shown however far away it is, or nobody would know where to go.
+    if (!reach || hasKey(run, room)) return true
     const at = placeOfHero(run)
     return screensOf(run, room).some(
       ({ column, row }) =>
@@ -346,6 +376,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
         ...run.rooms.map(isLocked),
+        ...keysOf(run).map(({ isFound }) => isFound),
         ...run.lordDoors.map(({ state }) => state),
       ].join()
       if (isNew || drawnFor !== now) {

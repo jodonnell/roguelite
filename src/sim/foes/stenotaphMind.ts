@@ -3,6 +3,7 @@ import { CELL, cellAt, type Grid, isStoneAt, isThin } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { type Foe, setMood } from "./foe"
+import type { IdeaOf } from "@/src/sim/ideas"
 import type { Old } from "./stenotaphOld"
 
 /** What the Stenotaph keeps of what he does. */
@@ -26,6 +27,8 @@ export type Clerk = Readonly<{
   came: number
   /** Steps that he has been on this page. */
   paged: number
+  /** What he has thought of for a family that he knows. */
+  idea: IdeaOf<"recordHall"> | null
 }>
 
 const NOTHING: Clerk = {
@@ -40,6 +43,7 @@ const NOTHING: Clerk = {
   old: null,
   came: 0,
   paged: 0,
+  idea: null,
 }
 
 export const clerkOf = (foe: Foe): Clerk => foe.clerk ?? NOTHING

@@ -85,6 +85,8 @@ export const createGear = (
     coins: 0,
     coinRest: 0,
     warmRest: 0,
+    flights: [],
+    rolled: [],
   },
   hastened: null,
 })

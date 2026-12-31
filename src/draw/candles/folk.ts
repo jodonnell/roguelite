@@ -132,8 +132,11 @@ const TEETH = "#fff6dc"
 const timid = pair(-104, 13, 12)
 const cousin = pair(-92, 14, 12)
 const sore = pair(-78, 19, 14)
+const wick = pair(-84, 14, 14)
+const soup = pair(-74, 17, 13)
 const stub = pair(-42, 20, 13)
 const dim = pair(-112, 13, 12)
+const warder = pair(-106, 14, 13)
 const back = pair(-104, 15, 12)
 const maw = pair(-104, 21, 13)
 const lodging = pair(-88, 16, 13)
@@ -190,6 +193,75 @@ export const folk: Readonly<Record<CandleName, Folk>> = {
     ],
     wicks: [{ x: 0, y: -120, size: 1.2 }],
   },
+  secondHelping: {
+    body: [
+      ...wax(74, 108, ["#ffd9b8", "#ffc49a", "#fff0dc"]),
+      // A napkin, tied for a long evening at the table.
+      {
+        points: [
+          -41, -52, 0, -44, 41, -52, 36, -36, 14, -30, 0, -8, -14, -30, -36,
+          -36,
+        ],
+        colors: ["#8fb4f0", "#a9c8fa"],
+        light: 1.1,
+        outer: 4,
+        cut: (x) => Math.floor((x + 60) / 24),
+      },
+    ],
+    asleep: [...eyes(soup, "shut"), line(-56, 12, 3)],
+    awake: [
+      ...eyes(soup, "calm"),
+      line(-57, 14, 6),
+      disc(9, -50, 6, 7, "#ff9ccc", { outer: 2 }),
+    ],
+    wicks: [{ x: 0, y: -112, size: 0.95 }],
+  },
+  turnkey: {
+    body: [
+      ...wax(62, 146, ["#a8f0e6", "#4fe6dc", "#d6fff4"]),
+      // A belt, and all that hangs from it: nobody else knows what each is for.
+      {
+        points: [-36, -50, 0, -44, 36, -50, 36, -38, 0, -32, -36, -38],
+        colors: ["#8a5a3a"],
+        outer: 4,
+      },
+      {
+        points: ellipse(0, -28, 17, 16, 20),
+        colors: ["#f0c45a"],
+        outer: 4,
+      },
+      disc(0, -28, 9, 8, NIGHT, { light: 0.4, outer: 2 }),
+      ...[-13, 3, 17].map((x, i) => ({
+        points: [
+          x - 4,
+          -20,
+          x + 4,
+          -20,
+          x + 4,
+          -4,
+          x + 11,
+          -3,
+          x + 11,
+          5,
+          x + 4,
+          6,
+          x - 4,
+          8,
+        ],
+        colors: [["#f0c45a", "#cfe4f4", "#ff9ccc"][i]],
+        light: 1.1,
+        outer: 3,
+      })),
+    ],
+    asleep: [...eyes(warder, "shut"), line(-82, 11, 0)],
+    awake: [
+      ...eyes(warder, "calm"),
+      // It speaks through a keyhole.
+      disc(0, -80, 7, 7, NIGHT, { light: 0.4, outer: 2 }),
+      lip([-4, -78, 4, -78, 8, -64, -8, -64]),
+    ],
+    wicks: [{ x: 0, y: -150, size: 0.95 }],
+  },
   stubbornStub: {
     body: [
       ...wax(86, 68, ["#a4ecd8", "#7adcc0", "#d0fff0"]),
@@ -239,6 +311,22 @@ export const folk: Readonly<Record<CandleName, Folk>> = {
       { x: 38, y: -108, size: 0.65 },
       { x: 0, y: -138, size: 0.85 },
     ],
+  },
+  shortWick: {
+    body: [
+      ...wax(62, 118, ["#4a62b8", "#3c50a0", "#8aa6f0"]),
+      // The dark has had a bite of it already.
+      {
+        points: [36, -66, 22, -62, 27, -53, 15, -46, 26, -39, 21, -29, 36, -26],
+        colors: ["#120a2c"],
+        isSharp: true,
+        light: 0.35,
+        outer: 3.6,
+      },
+    ],
+    asleep: [...eyes(wick, "shut"), line(-58, 9, 0, -8)],
+    awake: [...eyes(wick, "wide"), mouth(-57, 9, 6, -8)],
+    wicks: [{ x: 0, y: -122, size: 0.42 }],
   },
   backtalker: {
     body: wax(58, 146, ["#c9a2ff", "#b088f0", "#e4d0ff"]),

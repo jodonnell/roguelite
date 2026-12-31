@@ -37,6 +37,24 @@ const WINDUPS: Sounds = {
     const strain = { attack: 0.38, length: 0.15, loud: 0.26, cutoff: 800 }
     tone(synth, { type: "triangle", from: 240, to: 84, ...strain })
   },
+  /** His ring is swung back past his ear: it hums, louder and higher. */
+  bowl(synth) {
+    for (const [i, after] of [0, 0.2, 0.4].entries()) {
+      const hum = { after, attack: 0.08, length: 0.12, loud: 0.2 + i * 0.05 }
+      bar(synth, { pitch: 262 + i * 66, ...hum })
+      noise(synth, { from: 380 + i * 160, to: 900 + i * 260, ...hum, q: 4 })
+    }
+  },
+  /** A small wheel squeals along the rail, and stops. */
+  plumb(synth) {
+    for (let i = 0; i < 6; i += 1) {
+      const turn = { after: i * 0.085, length: 0.06, loud: 0.2 }
+      const from = 1180 + (i % 2) * 210
+      tone(synth, { type: "triangle", from, to: from * 0.9, ...turn })
+    }
+    const load = { attack: 0.3, length: 0.24, loud: 0.26, cutoff: 700 }
+    tone(synth, { type: "sawtooth", from: 74, to: 98, ...load })
+  },
   /** He looks up and sighs, and the hook rattles along its rail to him. */
   hang(synth) {
     const sigh = { attack: 0.24, hold: 0.08, length: 0.25, loud: 0.24 }
@@ -63,6 +81,17 @@ const STRIKES: Sounds = {
       const round = { after, attack: 0.05, length: 0.1, loud: 0.32, q: 1.6 }
       noise(synth, { from: 480, to: 1150, ...round })
     }
+  },
+  /** Iron over old boards. */
+  bowl(synth) {
+    noise(synth, { from: 240, to: 150, attack: 0.04, length: 0.8, loud: 0.3 })
+    bar(synth, { pitch: 330, length: 0.3, loud: 0.22 })
+  },
+  /** For a moment nothing holds it. */
+  plumb(synth) {
+    const tick = { length: 0.04, loud: 0.22, q: 8 }
+    noise(synth, { from: 1900, ...tick })
+    noise(synth, { from: 1500, after: 0.1, ...tick })
   },
   hang(synth) {
     bar(synth, { pitch: 392, length: 0.4, loud: 0.3 })
@@ -122,6 +151,21 @@ const ANTICS: Sounds = {
     const huff = { after: 0.1, attack: 0.06, length: 0.2, loud: 0.22 }
     tone(synth, { from: 110, to: 160, ...huff })
   },
+  "lets go"(synth) {
+    tone(synth, { from: 880, to: 160, attack: 0.02, length: 0.4, loud: 0.26 })
+  },
+  "has his ring"(synth) {
+    bar(synth, { pitch: 392, length: 0.3, loud: 0.26 })
+  },
+  trips(synth) {
+    thud(synth, 0.6)
+    bell(synth, { pitch: 392, length: 1.6, loud: 0.4, bent: 0.02 })
+  },
+  bonked(synth) {
+    thud(synth, 0.8)
+    bar(synth, { pitch: 196, length: 0.5, loud: 0.4 })
+  },
+  thuds: (synth) => thud(synth, 1),
   catches(synth) {
     bar(synth, { pitch: 523, length: 0.35, loud: 0.3 })
   },

@@ -10,17 +10,21 @@ import { parts } from "@/src/sim/parts"
 type Place = Readonly<{ x: number; y: number }>
 
 /** The candles stand on two steps before the gate, by the middle of their feet. */
-const LOWER = 5
+const LOWER = 6
 const UPPER_Y = 470
 const LOWER_Y = 716
-const APART = 188
-const FIRST_X = 308
+/** The gate is an arch, so there is less room on the upper one. */
+const APART = { upper: 144, lower: 158 }
+const MIDDLE_X = 684
 
 export const placeOfCandle = (name: CandleName): Place => {
   const i = candleNames.indexOf(name)
+  const isUpper = i < LOWER
+  const inRow = isUpper ? LOWER : candleNames.length - LOWER
+  const apart = isUpper ? APART.upper : APART.lower
   return {
-    x: FIRST_X + (i % LOWER) * APART,
-    y: i < LOWER ? UPPER_Y : LOWER_Y,
+    x: MIDDLE_X + ((isUpper ? i : i - LOWER) - (inRow - 1) / 2) * apart,
+    y: isUpper ? UPPER_Y : LOWER_Y,
   }
 }
 /** The way in at the front, and one into each part of the castle behind that. */

@@ -154,6 +154,8 @@ export const bedsheet: FurnitureKind = {
     }
     for (const shot of run.shots) {
       if (shot.isFriendly || shot.age <= (shot.waits ?? 0)) continue
+      // They only slide down it if she wants them on her springs.
+      if (shot.look === "pillow" && her?.idea === "springs") continue
       if (overlaps(box, boxOf(shot))) stop(piece, run, shot)
       if (piece.state !== "") return
     }
