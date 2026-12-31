@@ -83,12 +83,13 @@ says nothing of paint is rounded a little at its rim, so nothing is flat. What m
 
 The numbers are brightness from 0 to 255, as `npm run sheets` measures it. It writes that of each room beside its name.
 
-| What                            | How bright | Why                                                              |
-| ------------------------------- | ---------- | ---------------------------------------------------------------- |
-| Heroes, foes and folk           | 100 to 115 | With their lead. About four times what is behind them in a fight |
-| A room while there are foes     | 20 to 35   | Nobody looks for a foe. Only the ribbons still have 40           |
-| A room that is won              | 45 to 75   | Light is the reward: nearly twice as much, and often more        |
-| Eyes, blades, coins, what hurts | over 200   | Small, and only these                                            |
+| What                             | How bright | Why                                                              |
+| -------------------------------- | ---------- | ---------------------------------------------------------------- |
+| Heroes, foes and folk            | 100 to 115 | With their lead. About four times what is behind them in a fight |
+| A room while there are foes      | 20 to 35   | Nobody looks for a foe. Only the ribbons still have 40           |
+| The hall of a boss, near its end | up to 55   | Its window lights up with each third of health that is gone      |
+| A room that is won               | 45 to 75   | Light is the reward: nearly twice as much, and often more        |
+| Eyes, blades, coins, what hurts  | over 200   | Small, and only these                                            |
 
 **A room** has one great thing that nobody forgets, such as a whale, a spine or a sleeping dog, and one great light that wakes when
 it is won. All else is calm: two or three colors for the far wall that are close to each other, and large panes.
@@ -99,6 +100,8 @@ it is won. All else is calm: two or three colors for the far wall that are close
 - The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
   heroes and things too. Give a room more than one color of light, and walking through it is worth it.
 - The foot of a great window is calmer than the rest (`CALM` in `room.ts`), as somebody stands before it.
+- What one walks past in a fight has light behind it, not on it: the tablecloth in `giantTable.ts` glows, and foes
+  are still brighter than it.
 - No corner is empty and dark. Under the giant's table somebody lives in the wainscot now, and has a lamp on.
 
 ![A fight and the same room won: the figures are the brightest, until the light is](standard-rooms.jpg)
@@ -118,6 +121,9 @@ it is won. All else is calm: two or three colors for the far wall that are close
 side in full light at the upper right, and a `glow` on the wall and the floor behind. The bellguard is gold, so no large wall is;
 the witch and the magpie are violet and blue, so their light is on hat, lantern, feathers and blade. Look at a new room with all
 five.
+
+**Of what a hero wears** two things are seen at most, the finest, and none on its head: `src/draw/gear/seen.ts`. One knows it by its
+head before all else, so nothing new goes there.
 
 **Things** that are found are one object each, seen from the side, with one color, one accent and a dark ground. Two that share a
 shape differ in color _and_ in outline. What can be struck or used is as bright as a figure, and what is only there is not.
