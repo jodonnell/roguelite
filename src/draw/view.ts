@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
+import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
@@ -143,6 +144,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     candles.back,
     { view: secrets.back },
     { view: quirks.behind },
+    createAimsView(),
     foes,
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
