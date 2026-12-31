@@ -11,6 +11,9 @@ export const FACE_STEPS = 330
 /** One that is robbed again and again knows the trick. */
 const LORD_STEPS = 150
 
+/** So long they need to see who it was, as the thief may stand in the midst of them. */
+const PUZZLED_STEPS = 40
+
 /** The face that is worn now. It lies in the room as the place of the theft. */
 export const faceOf = ({ finds }: Run): Thing | undefined =>
   finds.things.find(({ find }) => find === "borrowedFace")
@@ -21,7 +24,9 @@ export const isMasked = (run: Run): boolean => faceOf(run) !== undefined
 const dropFace = (run: Run) => {
   if (!isMasked(run)) return
   takeOff(run)
-  tell(run, "borrowedFace", { x: run.hero.x, y: run.hero.y - 80 }, 38)
+  const { hero } = run
+  hero.safeSteps = Math.max(hero.safeSteps, PUZZLED_STEPS)
+  tell(run, "borrowedFace", { x: hero.x, y: hero.y - 80 }, 38)
 }
 
 const takeOff = (run: Run) => {

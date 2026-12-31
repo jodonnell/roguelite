@@ -103,6 +103,20 @@ describe("the borrowed face", () => {
     }
   })
 
+  it("lets the thief strike out of the midst of them unhurt", () => {
+    const run = withFind(FLOOR, "borrowedFace")
+    steal(run)
+    const { hero } = run
+    const { health } = hero
+    hero.safeSteps = 0
+    hero.x = foesOf(run)[2].x
+    play(run, {}, 2)
+    play(run, { attack: true }, 12)
+    expect(isMasked(run)).toBe(false)
+    expect(hero.health).toBe(health)
+    playUntil(run, () => hero.safeSteps === 0)
+  })
+
   it("stays on for the next theft, and so for a whole room", () => {
     const run = withFind(FLOOR, "borrowedFace")
     steal(run)
