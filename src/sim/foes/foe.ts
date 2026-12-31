@@ -76,6 +76,8 @@ export type Foe = Body & {
   /** Who gets up again from it, and whether it has: see `candles/stubbornStub.ts`. */
   rises: FoeName | null
   hasRisen: boolean
+  /** What it has fallen for last, and is on its guard against now. */
+  wary: string
   /** What a Tollcrab keeps in mind of what it does. */
   mind?: Mind
   /** The other one that it fought with has fallen, or never was there. */
@@ -139,12 +141,30 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
+  /**
+   * A blow that is the answer to what it does now: it counts in full, and no guard
+   * stops it.
+   */
+  counter?: Readonly<{
+    isMet: (foe: Foe, kind: BlowKind, isMighty: boolean) => boolean
+    /** What becomes of the foe then, if it hasn't fallen. */
+    answer: (foe: Foe, run: Run) => void
+  }>
+  /** It is in flour. Tells whether it breathes that in, so that it is gone. */
+  inhales?: (foe: Foe, run: Run) => boolean
+  /** It is sewn to others, and all of them are too heavy. Tells whether a tug stirs them. */
+  isTugged?: (foe: Foe, run: Run) => boolean
   /** How many times over a blow counts now. Once, if nothing is said. */
   softness?: (foe: Foe) => number
   /** What a blow that got through does beside hurting it. Its mood is still as it was. */
   onHit?: (foe: Foe, run: Run, direction: Direction) => void
   /** What a blow that has hit it does to it besides, as with nothing else. */
   feels?: (foe: Foe, run: Run, blow: Felt) => void
+  /**
+   * What part of a blow gets through to it now, if not all of it. What finds do by
+   * themselves is a "find".
+   */
+  yields?: (foe: Foe, kind: BlowKind) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

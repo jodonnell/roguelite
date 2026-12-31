@@ -3,63 +3,22 @@ import { boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { huffkin } from "@/src/sim/foes/huffkin"
 import { treble } from "@/src/sim/foes/treble"
-import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
-import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { atBoss, play, playUntil } from "../play"
-
-const MIDDLE = (SCREEN_COLUMNS * CELL) / 2
-const FLOOR = 16 * CELL
-
-const find = ({ rooms, at }: Run, kind: Foe["kind"]) =>
-  rooms[at].foes.find((foe) => foe.kind === kind)
-const get = (run: Run, kind: Foe["kind"]): Foe => {
-  const foe = find(run, kind)
-  if (!foe) throw new Error(`There is no ${kind}`)
-  return foe
-}
-const pairOf = (run: Run) => [get(run, "huffkin"), get(run, "treble")] as const
-
-/** Plays on with a hero that nothing hurts, and looks at each step. */
-const watch = (
-  run: Run,
-  steps: number,
-  each: (run: Run) => void = () => {},
-  keys: Partial<Input> = {},
-) => {
-  for (let i = 0; i < steps; i += 1) {
-    run.hero.safeSteps = 100
-    play(run, keys, 1)
-    each(run)
-  }
-}
-const isReady = (run: Run) =>
-  run.rooms[run.at].foes.every(
-    ({ attack, safeSteps }) =>
-      attack && attack !== "entrance" && safeSteps === 0,
-  )
-
-/** The pair as it stands when its entrance is over, far from the hero. */
-const inFight = (seed = 1) => {
-  const run = atBoss("organLoft", { seed })
-  playUntil(run, isReady)
-  return run
-}
-/** Lets one of them begin an attack now, while the other only looks on. */
-const begin = (run: Run, kind: Foe["kind"], attack: string, x = MIDDLE) => {
-  for (const foe of pairOf(run)) {
-    const isIt = foe.kind === kind
-    const mood = isIt ? "windup" : "rest"
-    const moodSteps = isIt ? 0 : -10_000
-    Object.assign(foe, { mood, moodSteps, attack: isIt ? attack : "chord" })
-    foe.x = isIt ? x : foe.kind === "treble" ? 29 * CELL : 3 * CELL
-  }
-  return get(run, kind)
-}
-const placeHero = (run: Run, x: number) =>
-  Object.assign(run.hero, { x, y: FLOOR, vx: 0, vy: 0, safeSteps: 0 })
-const isUnhurt = ({ hero, stats }: Run) => hero.health === stats.health
+import {
+  begin,
+  FLOOR,
+  get,
+  inFight,
+  isReady,
+  isUnhurt,
+  MIDDLE,
+  pairOf,
+  placeHero,
+  watch,
+} from "./duetStage"
 
 /** Whether a wave along the floor comes at the hero, and is as near as to be jumped. */
 const isWaveNear = ({ shots, hero }: Run) =>
@@ -146,13 +105,13 @@ describe("the pair", () => {
     expect(begun).toContain("treble dive")
   })
 
-  it("has only one of them strike at a time then too, or both as one", () => {
+  it("has him join in with her scale then, and else only one strikes", () => {
     const run = inFight(3)
     for (const foe of pairOf(run)) foe.health *= 0.6
     watch(run, 6000, () => {
       const [one, other] = pairOf(run)
       if (one.mood === "strike" && other.mood === "strike") {
-        expect(one.attack).toBe(other.attack)
+        expect([one.attack, "scale"]).toContain(other.attack)
       }
     })
   })
@@ -162,16 +121,32 @@ describe("the pair", () => {
     const run = inFight()
     const [bellows] = pairOf(run)
     Object.assign(bellows, { mood, attack })
-    hurtFoe(run, bellows, 10, 1)
+    hurtFoe(run, bellows, 10, 1, { kind: "swing" })
     return huffkin.health - bellows.health
   }
 
-  it("is shut until it is out of breath, and blows do nothing", () => {
-    expect(lose("idle", "ready")).toBe(0)
-    expect(lose("windup")).toBe(0)
-    expect(lose("strike")).toBe(0)
+  it("feels each blow, but only in full once it is out of breath", () => {
+    for (const mood of ["idle", "windup", "strike"] as const) {
+      const lost = lose(mood, mood === "idle" ? "ready" : "puffs")
+      expect(lost, mood).toBeGreaterThan(0)
+      expect(lost, mood).toBeLessThan(5)
+    }
     expect(lose("rest")).toBe(10)
     expect(lose("rest", "quarrel")).toBe(10)
+  })
+
+  it("tells which blows were muffled", () => {
+    const isTold = (mood: Foe["mood"]) => {
+      const run = inFight()
+      const bellows = get(run, "huffkin")
+      Object.assign(bellows, { mood, attack: "puffs" })
+      hurtFoe(run, bellows, 10, 1, { kind: "swing" })
+      return run.events.some(
+        (event) => event.type === "foeHit" && event.isMuffled,
+      )
+    }
+    expect(isTold("windup")).toBe(true)
+    expect(isTold("rest")).toBe(false)
   })
 
   it("covers the one that is out of breath with an attack of its own", () => {

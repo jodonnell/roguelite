@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { play, runIn } from "@/test/sim/play"
 
-const LONG_HEALTH = 10_000
+export const LONG_HEALTH = 10_000
 
 /** A long hall with a candleback in it, some way from the hero. */
 export const HALL = `

@@ -89,6 +89,7 @@ export const createFoe = (
     isSore: false,
     rises: null,
     hasRisen: false,
+    wary: "",
     isAlone: false,
   }
 }

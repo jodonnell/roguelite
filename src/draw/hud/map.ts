@@ -6,7 +6,7 @@ import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 
 export type Box = Readonly<{
   left: number
@@ -58,6 +58,8 @@ const CELL = { width: 38, height: 26 }
 const STEP = { x: 54, y: 41 }
 const LEAD = "#120e24"
 const PATH = "#c89a3c"
+/** The way to a room that nobody has been in. */
+const NEW_PATH = "#fff2c4"
 
 /** Where a screen of the castle goes, by its place among all of them. */
 const cornerOf = ({ column, row }: Screen) => ({
@@ -146,6 +148,49 @@ const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
   }
 }
 
+/** Whether a room will shut its gates, or has. Once it is won, they stay open. */
+const isLocked = ({ siege }: Room) => !!siege && siege.state !== "won"
+
+/** The mark of such a room: a gate that has come down. */
+const drawGate = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  const bars = [-8, 0, 8]
+  for (const [more, color] of [
+    [2, LEAD],
+    [0, "#ffe9b0"],
+  ] as const) {
+    for (const high of [-7, 1]) {
+      g.rect(
+        across - 11 - more,
+        down + high - more,
+        22 + 2 * more,
+        3 + 2 * more,
+      )
+    }
+    for (const bar of bars) {
+      const [left, right] = [
+        across + bar - 1.5 - more,
+        across + bar + 1.5 + more,
+      ]
+      const top = down - 10 - more
+      g.poly([
+        left,
+        top,
+        right,
+        top,
+        right,
+        down + 6,
+        across + bar,
+        down + 10 + more,
+        left,
+        down + 6,
+      ])
+    }
+    g.fill(color)
+  }
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
@@ -154,10 +199,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     const { x, y } = cornerOf(screen)
     return { x: x + CELL.width / 2, y: y + CELL.height / 2 }
   }
-  for (const [color, width] of [
-    [LEAD, 14],
-    [PATH, 6],
-  ] as const) {
+  for (const isLead of [true, false]) {
     for (const room of known) {
       castle.rooms[room].exits.forEach(({ to: next }, i) => {
         const { side, screen } = rooms[room].doors[i]
@@ -169,6 +211,9 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
         const row = castle.rooms[room].row + screen.row
         const from = middle({ column, row })
         const to = middle({ column: column + right, row: row + down })
+        const isNew = !rooms[room].isVisited || !rooms[next].isVisited
+        const color = isLead ? LEAD : isNew ? NEW_PATH : PATH
+        const width = (isLead ? 8 : 0) + (isNew ? 10 : 6)
         g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color, width })
       })
     }
@@ -190,6 +235,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       g.poly([across - 5, down + 2, across + 2, down + 2, across - 6, down + 9])
       g.fill(LEAD)
     }
+    if (isLocked(rooms[room])) drawGate(g, cornerOf(screens[0]))
     if (!isLords) continue
     // The bell that hangs there
     g.poly(
@@ -270,6 +316,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
         reach && Object.values(placeOfHero(run)),
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
+        ...run.rooms.map(isLocked),
       ].join()
       if (isNew || drawnFor !== now) {
         drawnFor = now

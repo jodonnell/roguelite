@@ -8,6 +8,7 @@ import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
 import { createFoesView } from "./foes"
@@ -19,6 +20,7 @@ import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
+import { createGiveView } from "./give"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
@@ -109,11 +111,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const layers: readonly Layer[] = [
     { view: room.middle },
     lessons,
+    createExitsView(),
     laundry,
     { view: furniture.view, draw: furniture.draw },
     { view: traps.view, draw: traps.draw },
     { ...roomName, draw: () => roomName.draw(world) },
     leaves,
+    createGiveView(),
     spikes,
     siege,
     stands,
@@ -219,7 +223,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { step } of layers) step?.(now)
       plate.step(now)
       hud.step(now, seen)
-      story.step(now)
+      story.step(now, seen)
     },
     draw(game, alpha) {
       const { screen } = game

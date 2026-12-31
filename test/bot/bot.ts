@@ -169,6 +169,8 @@ const LOOKAHEAD = 32
 const STEP_COST = 0.07
 const HIT_WORTH = 1
 const FELL_WORTH = 4
+/** An answer that stops a boss leaves it open for a while. */
+const ANSWER_WORTH = 20
 /** Whoever hides from nothing can't do anything else meanwhile. */
 const IN_VAIN_COST = 8
 const SPIKES_DAMAGE = 15
@@ -406,7 +408,12 @@ export const createBot = (
     const danger = dangerIn(run)
     const lure = luring.isOn ? lureIn(run) : undefined
     let isSetOff = lure?.state !== ""
-    const hitIn = (box: Box, plain: number, t: number): boolean => {
+    const hitIn = (
+      box: Box,
+      plain: number,
+      t: number,
+      how: "swing" | "plunge",
+    ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
       const damage = plain * might
@@ -419,11 +426,15 @@ export const createBot = (
         const kind = kindOf(foe.kind)
         const way: Direction = hero.facing
         const asIf = { ...run, hero }
-        const isGuarded = might === 1 && kind.guards?.(foe, asIf, way)
+        const isAnswer = !!kind.counter?.isMet(foe, how, might > 1)
+        const isGuarded =
+          might === 1 && !isAnswer && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
-        const through = kind.softness?.(foe) ?? 1
-        const dealt = Math.min(health, damage * through)
+        const isCovered = might === 1 && !isAnswer
+        const through = (isCovered && kind.yields?.(foe, how)) || 1
+        const soft = kind.softness?.(foe) ?? 1
+        const dealt = Math.min(health, damage * soft * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130
         const isLifted =
@@ -431,6 +442,7 @@ export const createBot = (
           foe.mood !== "rest" &&
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
+        if (isAnswer) worth += ANSWER_WORTH * soon
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
         if (kind.weight < 5) calm.set(foe.id, health <= dealt ? 1e9 : t + 18)
@@ -481,13 +493,13 @@ export const createBot = (
         return worth - 60
       }
       if (isPlunging(hero)) {
-        if (hitIn(plungeBox(hero), stats.damage * stats.plunge, t)) {
+        if (hitIn(plungeBox(hero), stats.damage * stats.plunge, t, "plunge")) {
           bounce(hero, stats, events)
           events.length = 0
         }
       }
       const swing = swingBox(hero, stats)
-      if (swing) hitIn(swing, stats.damage, t)
+      if (swing) hitIn(swing, stats.damage, t, "swing")
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
           left: hero.facing > 0 ? hero.x : hero.x - 700,

@@ -415,6 +415,16 @@ const SOUNDS: {
       tone(synth, { type: "sawtooth", from, to: from * 0.8, ...shape })
     }
   },
+  wary(synth) {
+    const shape = { type: "triangle", length: 0.14, loud: 0.12 } as const
+    tone(synth, { ...shape, from: 500, to: 820 })
+  },
+  flat(synth) {
+    // A note that sinks, and a last bit of wind.
+    const shape = { type: "sawtooth", cutoff: 1200 } as const
+    tone(synth, { ...shape, from: 330, to: 120, length: 0.4, loud: 0.17 })
+    noise(synth, { from: 1400, to: 300, length: 0.3, loud: 0.16 })
+  },
   pump(synth) {
     // A chord that is not quite one.
     for (const from of [147, 220, 311]) {
@@ -422,6 +432,13 @@ const SOUNDS: {
       tone(synth, { type: "square", from, cutoff: 1100, ...shape })
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
+  },
+  noWayDown(synth) {
+    // Knuckles on a thick floor
+    for (const after of [0, 0.07]) {
+      const from = vary(150, 0.06)
+      tone(synth, { from, to: from * 0.7, length: 0.06, loud: 0.2, after })
+    }
   },
   // These are plain, until they get better ones.
   verdict(synth) {

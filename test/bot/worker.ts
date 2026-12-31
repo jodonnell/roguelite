@@ -3,6 +3,7 @@ import type { RoomName } from "@/src/sim/rooms"
 import type { LevelName } from "./bot"
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
+import type { SpellName } from "@/src/sim/spells"
 import { fightUnhurt } from "./unhurt"
 import {
   outfitFor,
@@ -23,6 +24,7 @@ type Job =
       setting: Setting
       spent: number
       hands: LevelName | "mashing"
+      spell?: SpellName
     }
   | {
       kind: "legacy"
@@ -49,7 +51,7 @@ const play = (job: Job) => {
     case "room":
       return playRoom(outfit(job.setting, job.spent), job.room)
     case "boss":
-      return [playBoss(outfit(job.setting, job.spent), job.hands)]
+      return [playBoss(outfit(job.setting, job.spent), job.hands, job.spell)]
     case "legacy":
       return playLegacy(job.seed, job.level, job.most, job.boss, job.isPlain)
     case "candles":

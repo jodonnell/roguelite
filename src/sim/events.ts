@@ -41,6 +41,10 @@ export type GameEvent = Readonly<
           | "wardBroke"
           /** Two that fight together fall out with each other. */
           | "quarrel"
+          /** One of them was stopped in what it did, and is out of tune. */
+          | "flat"
+          /** One of them gets out of the way of the other. */
+          | "wary"
           /** A bellows pumps, and a pipe sounds. */
           | "pump"
           | "room"
@@ -108,7 +112,14 @@ export type GameEvent = Readonly<
     | { type: "clang"; direction: Direction }
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
-    | { type: "foeHit"; foe: number; damage: number; direction: Direction }
+    /** A muffled one counts only a little, as the foe was ready for it. */
+    | {
+        type: "foeHit"
+        foe: number
+        damage: number
+        direction: Direction
+        isMuffled?: true
+      }
     | {
         type: "foeFell"
         kind: FoeName
