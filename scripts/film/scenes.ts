@@ -8,6 +8,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
+import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
 import type { RoomName } from "@/src/sim/rooms"
@@ -330,6 +331,7 @@ const basket = (take: Partial<Take>): Scene =>
       const { hero, rooms, at } = run
       const piece = createPiece("washBasket", 9, hero.x + 120, hero.y)
       rooms[at].pieces.push(piece)
+      run.heir = { ...run.heir, quirk: "storyteller" }
       run.homeward = { ways: [{ room: at, piece: 9 }], ride: null }
       run.gold = 412
     },
@@ -391,7 +393,8 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       steps: 220,
       after(at, run) {
         if (at !== 130) return
-        put(run, "candleback", { away: 2, health: 40 }).stunSteps = 0
+        put(run, "candleback", { away: 2, health: 40 })
+        hurtHero(run, 6, run.hero.x + 60)
       },
     }),
   champion: () =>
