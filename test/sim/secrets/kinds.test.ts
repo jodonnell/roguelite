@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Input } from "@/src/sim/input"
 import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
 import { createFoe } from "@/src/sim/stepFoes"
 import { CHIME_HIGH, sparkAt } from "@/src/sim/furniture/chime"
 import { DRUM, DRUM_BEATS } from "@/src/sim/furniture/sleepyDrum"
@@ -403,6 +404,17 @@ describe("a polite knight", () => {
     expect(knight.turn).toBeGreaterThan(0)
     expect(laid.isSolved).toBe(false)
     playUntil(run, isSolved(laid), { down: true })
+  })
+
+  it("takes the bow of a well-mannered heir for its own", () => {
+    const { run, laid } = before()
+    run.heir = { ...run.heir, quirk: "wellMannered" }
+    const foe = createFoe("candleback", 500, run.hero.x + 70, run.hero.y)
+    run.rooms[run.at].foes = [foe]
+    play(run, {}, 1)
+    hurtFoe(run, foe, 1e6, 1)
+    run.odd.bow = { isDue: true, steps: 0 }
+    playUntil(run, isSolved(laid), {}, 120)
   })
 
   it("is offended by a blow, and gets over it", () => {
