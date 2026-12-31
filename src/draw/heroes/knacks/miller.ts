@@ -14,13 +14,16 @@ import { placeOf } from "../../between"
 import { createBlooms } from "../../flour/bloom"
 import { createClouds } from "../../flour/clouds"
 import { createDust } from "../../flour/dust"
+import { createExtras } from "../../flour/extras"
 import { createGauge, gaugePictures } from "../../flour/gauge"
 import { cloudGlass } from "../../flour/glass"
 import { createOmens } from "../../flour/omens"
 import { createPromise } from "../../flour/promise"
+import { createSails, sailPictures } from "../../flour/sails"
 import { createWake } from "../../flour/wake"
 import { createWheel } from "../../flour/wheel"
 import { createPaling } from "../../heap"
+import { hasSneezed } from "../sneeze"
 import type { KnackLook } from "./look"
 
 const FLOUR = ["#fff6e2", "#f3dfc4", "#e4e6f2"]
@@ -39,9 +42,12 @@ export const miller: KnackLook = {
   pictures: [
     ...cloudGlass.flatMap(({ milk, ember }) => [milk, ember]),
     ...gaugePictures,
+    ...sailPictures,
   ],
   create(sparks) {
     const clouds = createClouds()
+    const extras = createExtras()
+    const sails = createSails()
     const omens = createOmens()
     const wake = createWake()
     const promise = createPromise()
@@ -71,6 +77,23 @@ export const miller: KnackLook = {
             },
           )
           break
+        case "waft": {
+          // A fan of wind behind the cloud that it sends off.
+          const { facing } = run.hero
+          for (let i = 0; i < 6; i += 1) {
+            const up = (i - 2.5) * 21 + (Math.random() - 0.5) * 16
+            const late = i % 2
+            dust.puff({
+              x: x - facing * (112 + late * 34 - up ** 2 * 0.016),
+              y: y + up,
+              vx: facing * (24 - late * 7),
+              vy: -up * 0.05,
+              size: 10 + (i % 3) * 6,
+              life: 16 + late * 7,
+            })
+          }
+          break
+        }
         case "kindle":
           sparks.crack(event, { reach: 62, colors: SPARKS })
           sparks.glow(event, 130, "#a87f30")
@@ -169,6 +192,48 @@ export const miller: KnackLook = {
       }
     }
 
+    /** What there is in the beard of a miller comes out with a sneeze. */
+    const clearBeard = ({ hero: { x, y, facing } }: Run) => {
+      for (let i = 0; i < 7; i += 1) {
+        const up = Math.random() - 0.5
+        dust.puff({
+          x: x + facing * (44 + (i % 3) * 8),
+          y: y - 78 + up * 26,
+          vx: facing * (5 + i * 2.6),
+          vy: up * 7,
+          size: 16 - Math.abs(i - 3) * 2.5,
+          life: 24 + i * 3,
+        })
+      }
+      sparks.burst(
+        { x: x + facing * 44, y: y - 78 },
+        {
+          count: 9,
+          colors: FLOUR,
+          vx: facing * 8,
+          speed: 5,
+          size: 12,
+          gravity: 0.08,
+          life: 34,
+        },
+      )
+    }
+
+    /** Pepper flies out of whoever has sneezed. */
+    const sneeze = (at: Readonly<{ x: number; y: number }>) => {
+      sparks.crack(at, { reach: 58, colors: SPARKS })
+      sparks.burst(at, {
+        count: 16,
+        inFront: 10,
+        colors: ["#d88a4c", "#6a4058", "#fff6e2"],
+        vy: -5,
+        speed: 11,
+        size: 17,
+        gravity: 0.3,
+        life: 30,
+      })
+    }
+
     const spray = (run: Run, knack: MillerKnack) => {
       const { turning } = knack
       if (!turning || !isGrinding(run, knack)) return
@@ -250,11 +315,13 @@ export const miller: KnackLook = {
       behind: new Container({
         children: [
           clouds.near,
+          extras.view,
           blooms.view,
           omens.view,
           promise.view,
           wake.view,
           dust.view,
+          sails.view,
         ],
       }),
       before: new Container({ children: [wheel.view] }),
@@ -264,6 +331,7 @@ export const miller: KnackLook = {
         if (knack?.of !== "miller") return
         for (const event of run.events) {
           if (event.type === "knack") show(event, run)
+          if (event.type === "find" && event.find === "wrongMill") sneeze(event)
           if (event.type === "room") {
             blooms.clear()
             dust.clear()
@@ -277,9 +345,11 @@ export const miller: KnackLook = {
         )
         if (isStill) return
         time += 1
+        if (hasSneezed()) clearBeard(run)
         promise.step(run)
         wake.step(run.hero, knack.turning)
         const { move } = run.hero
+        sails.step(run, knack)
         wheel.step(run.hero, move === "dash" && run.stats.ownDash === "miller")
         trail(run, knack)
         spray(run, knack)
@@ -295,10 +365,18 @@ export const miller: KnackLook = {
         clouds.draw(knack.clouds, run.freeze > 0 ? 1 : alpha, time, (cloud) =>
           paling(run, cloud, cloud),
         )
+        // Dough is warmer than flour.
+        const tint = run.finds.has.includes("clingingDough")
+          ? "#ffd9a6"
+          : "#ffffff"
+        clouds.far.tint = tint
+        clouds.near.tint = tint
+        extras.draw(run, knack.clouds, run.freeze > 0 ? 1 : alpha, time)
         omens.draw()
         const { x, y } = placeOf(run.hero, now)
         promise.draw(run, x, y)
         wake.draw()
+        sails.draw(x, y, run.hero.facing)
         wheel.draw(x, y, run.hero.facing)
         blooms.draw(now)
         dust.draw(now)
