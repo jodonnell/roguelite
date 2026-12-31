@@ -1,10 +1,12 @@
 import { middleOf } from "@/src/sim/body"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
+import { isInLunge, isOpen } from "./fencing"
+import { isHeavy } from "./heavy"
 import {
   farBetween,
   handOf,
@@ -43,12 +45,12 @@ const aimOf = ({ hero }: Run) => {
   return { x: hero.facing, y: 0 }
 }
 
-/** Helps a little: turns to the foe that is nearest to the way she aims. */
-const helpAim = (run: Run, yarn: Yarn) => {
+/** The foe that is nearest to the way she aims, and which way that is. */
+const targetOf = (run: Run, yarn: Yarn) => {
   const aim = aimOf(run)
   const hand = handOf(run)
   let best = FORGIVES
-  let found = aim
+  let found: { foe: Foe; way: { x: number; y: number } } | null = null
   for (const foe of run.rooms[run.at].foes) {
     if (isSewn(yarn, foe)) continue
     const at = middleOf(foe)
@@ -58,13 +60,27 @@ const helpAim = (run: Run, yarn: Yarn) => {
     const off = Math.acos(Math.min(1, way.x * aim.x + way.y * aim.y))
     if (off >= best) continue
     best = off
-    found = way
+    found = { foe, way }
   }
   return found
 }
 
+/**
+ * The only foe on the thread stands at her tip already, so that a tug would do
+ * nothing for her, and there is another one to be sewn to it.
+ */
+export const isForNext = (run: Run, yarn: Yarn): boolean => {
+  if (yarn.balls === 0 || yarn.knots.length !== 1) return false
+  const { hero, stats } = run
+  const sewn = foeWith(run, yarn.knots[0].foe)
+  if (!sewn || isHeavy(sewn) || !isInLunge(hero, stats, sewn)) return false
+  const next = targetOf(run, yarn)
+  return !!next && isOpen(run.rooms[run.at].grid, hero, next.foe)
+}
+
 export const throwNeedle = (run: Run, yarn: Yarn) => {
-  const way = helpAim(run, yarn)
+  // Helps a little.
+  const way = targetOf(run, yarn)?.way ?? aimOf(run)
   const { x, y } = handOf(run)
   yarn.needle = {
     x,

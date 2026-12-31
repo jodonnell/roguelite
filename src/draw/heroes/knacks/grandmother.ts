@@ -11,6 +11,7 @@ import {
   type Yarn,
 } from "@/src/sim/heroes/knacks/yarn/yarn"
 import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
+import { willThrow } from "@/src/sim/heroes/knacks/grandmother"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { createPart } from "../../glass/part"
@@ -46,6 +47,7 @@ const ARMS_UP = 142
 const BAG = { x: -40, y: 34 }
 const BALL_SCALE = 0.74
 const NEEDLE_SCALE = 0.8
+const READY_SCALE = 1.05
 /** From the tip of a needle to the thread at its end. */
 const NEEDLE_LENGTH = 90 * NEEDLE_SCALE
 /** How deep it goes into a wall. */
@@ -130,10 +132,12 @@ const createView = (sparks: Sparks): KnackView => {
   const loose = new Container()
   const pins = new Container()
   const bag = createPart(ball).view
+  /** It sticks in her bag while the next press throws it. */
+  const ready = createPart(needleGlass).view
   const flying = createPart(needleGlass).view
   const lunges = createLunges()
   const gauge = createGauge()
-  behind.addChild(bag, loose, pins, threads, flying)
+  behind.addChild(ready, bag, loose, pins, threads, flying)
   before.addChild(light)
 
   const balls = new Map<Loose, Container>()
@@ -149,6 +153,8 @@ const createView = (sparks: Sparks): KnackView => {
   let bagSize = 1
   let bagTurn = 0
   let bagSway = 0
+  /** How far it sticks out, from 0 to 1. */
+  let shown = 1
   let lit = 0
   let swings = 0
   /** Where her hand is now, before her feet. */
@@ -335,6 +341,8 @@ const createView = (sparks: Sparks): KnackView => {
     hand = { x: mix(hand.x, to.x, 0.4), y: mix(hand.y, to.y, 0.4) }
     const left = yarn.balls / MOST_BALLS
     bagSize = mix(bagSize, 0.5 + left * 0.5, 0.2)
+    const isReady = !yarn.needle && !yarn.pull && willThrow(run, yarn)
+    shown = mix(shown, isReady ? 1 : 0, 0.3)
     bagSway = mix(bagSway, -hero.vx * hero.facing * 0.9, 0.15)
     const isPaying = yarn.needle || isTight
     bagTurn += isPaying ? 0.5 : hero.vx * 0.02
@@ -471,6 +479,11 @@ const createView = (sparks: Sparks): KnackView => {
       )
       bag.scale.set(BALL_SCALE * bagSize)
       bag.rotation = bagTurn
+      ready.visible = bag.visible && shown > 0.05
+      ready.scale.set(NEEDLE_SCALE * READY_SCALE * shown)
+      // Its knob is up behind her, and its tip in the wool.
+      ready.position.set(bag.x + hero.facing * 14, bag.y + 12)
+      ready.rotation = hero.facing > 0 ? 0.95 : Math.PI - 0.95
       drawThreads(run, yarn, part)
       drawLoose(yarn, part)
       light.clear()

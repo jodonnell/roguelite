@@ -19,6 +19,8 @@ export const SCRATCH = 0.25
 const GUARD_WITHIN = 440
 const GUARD_LEVEL = 170
 const LOOKS_EVERY = 30
+/** So far a lunge takes her at least. */
+const CARRIED = 70
 
 const gapTo = (hero: Hero, foe: Foe) => Math.abs(foe.x - hero.x) - foe.width / 2
 
@@ -29,7 +31,12 @@ export const isTooClose = (hero: Hero, { reach }: Stats, foe: Foe) =>
 export const isAtTip = (hero: Hero, { reach }: Stats, foe: Foe) =>
   gapTo(hero, foe) >= reach * TIP_FROM
 
-const isOpen = (grid: Grid, hero: Hero, foe: Foe) => {
+/** Whether a lunge gets there, as that carries her along. */
+export const isInLunge = (hero: Hero, { reach }: Stats, foe: Foe) =>
+  gapTo(hero, foe) <= reach + CARRIED
+
+/** Whether there is no stone between them. */
+export const isOpen = (grid: Grid, hero: Hero, foe: Foe) => {
   const [from, to] = [middleOf(hero), middleOf(foe)]
   const count = Math.ceil(farBetween(from, to) / LOOKS_EVERY)
   return Array.from({ length: Math.max(0, count - 1) }, (_, i) => {
