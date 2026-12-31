@@ -80,8 +80,21 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
   // They are only seen until the glass is painted.
   const rim = RIM + 3
   const night = new Graphics()
-    .rect(-rim, -rim, long + rim * 2, height + rim * 2)
-    .fill(LEAD)
+  for (const [far, color] of [
+    [rim, LEAD],
+    [RIM, GOLD[2]],
+    [3, LEAD],
+    [0, "#1c1a40"],
+  ] as const) {
+    night.rect(-far, -far, long + far * 2, height + far * 2).fill(color)
+  }
+  end.view.addChildAt(
+    new Graphics()
+      .poly(arrowOf(height))
+      .fill(GOLD[1])
+      .stroke({ color: LEAD, width: 5, join: "round" }),
+    0,
+  )
   const plain = new Graphics().rect(0, 0, long, height).fill(colors[0])
 
   const back = new Container({ children: [night, ground.view] })
