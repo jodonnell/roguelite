@@ -18,7 +18,7 @@ import type { Sparks } from "../../sparks/sparks"
 import { trinketLooks } from "../../trinkets"
 import type { LyingView } from "../../trinkets/look"
 import type { KnackLook, KnackView } from "./look"
-import { createSpilled, createWanted } from "./magpieAims"
+import { createSpilled, createWanted, drawString } from "./magpieAims"
 
 const names = Object.keys(trinketLooks) as TrinketName[]
 /** What its own light looks like. */
@@ -179,9 +179,10 @@ const createGauge = () => {
   })
   return {
     view,
-    draw({ collar }: MagpieKnack) {
+    /** With an upturned pocket all of them go at once. */
+    draw({ collar }: MagpieKnack, isAll: boolean) {
       sockets.forEach(({ x, ring, picture }, i) => {
-        const isNext = i === collar.length - 1
+        const isNext = isAll ? i < collar.length : i === collar.length - 1
         picture.show(collar[i]?.trinket)
         picture.view.scale.set(isNext ? 0.52 : 0.42)
         const points: number[] = []
@@ -707,7 +708,7 @@ const create = (sparks: Sparks): KnackView => {
       const at = placeOf(hero, given)
       tail.draw(state, hero, given, taken ? 1 : 0)
       tail.view.visible = run.ending !== "fallen"
-      gauge.draw(state)
+      gauge.draw(state, run.finds.has.includes("upturnedPocket"))
       drawThrown(state, alpha)
       drawLying(run, state, alpha)
       drawFoes(run, state, given)
@@ -726,6 +727,7 @@ const create = (sparks: Sparks): KnackView => {
         takenView.view.scale.set(mix(1.4, NEXT_SIZE, part))
       }
       band.clear()
+      drawString(band, run, state, alpha)
       const hand = { x: at.x + hero.facing * 40, y: at.y - 50 }
       if (state.pull) drawBand(band, hand, state.pull, time)
       for (const one of state.thrown) {

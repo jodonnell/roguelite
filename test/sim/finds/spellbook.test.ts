@@ -9,6 +9,8 @@ import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
 
 const SPELLS = findNames.filter((name) => findOf(name).theme === "spells")
+/** What only one hero is offered is tested with that hero. */
+const FOR_ALL = findNames.filter((name) => !findOf(name).hero)
 const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
 const swing = (run: Run) => {
   playUntil(run, isReady)
@@ -45,10 +47,10 @@ describe("finds that have to do with spells", () => {
 
   it("don't turn up where there are no spells to be had", () => {
     const run = fieldWith([])
-    expect(findNames.filter((name) => canTurnUp(run, name))).toEqual(findNames)
+    expect(findNames.filter((name) => canTurnUp(run, name))).toEqual(FOR_ALL)
     Object.assign(run, { spell: null, unread: [] })
     const left = findNames.filter((name) => canTurnUp(run, name))
-    expect(left).toEqual(findNames.filter((name) => !SPELLS.includes(name)))
+    expect(left).toEqual(FOR_ALL.filter((name) => !SPELLS.includes(name)))
   })
 
   it("make hits charge spells faster, if there are two of them", () => {

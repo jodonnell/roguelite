@@ -1,6 +1,7 @@
 import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
 import { stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick, keepsItsMood } from "@/src/sim/champions/champion"
+import { isMasked } from "@/src/sim/finds/borrowedFace"
 import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { isStoneAt } from "@/src/sim/grid"
 import { type Hero, refresh, startMove } from "@/src/sim/hero"
@@ -20,6 +21,7 @@ import {
 } from "@/src/sim/trinkets/spill"
 import { FINE, FINE_REST } from "@/src/sim/trinkets/stamp"
 import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
+import { arrive } from "./arrive"
 import { forget, holdUp, HOVER_STEPS, mark, OPEN_FREEZE, stab } from "./marks"
 import type { Knack } from "./knack"
 
@@ -48,6 +50,8 @@ export type MagpieKnack = Things & {
   lastThrow: { steps: number; x: number; y: number }
   /** The last shot that it took out of the air, and from where, seen from it. */
   lastPluck: { steps: number; x: number; y: number }
+  /** Where it was when its loot last took it along, and for how many steps ago. */
+  jump: { x: number; y: number; steps: number } | null
   /** Foes that it has gone through, by number, and for how many steps that counts. */
   marks: Record<number, number>
   /** The last of them, while a blow still turns round to it. */
@@ -348,13 +352,24 @@ const forgive = (state: MagpieKnack) => {
   }
 }
 
+/** So far apart, as an angle, go those that are thrown at once. */
+const SPREAD = 0.3
+const turned = ({ x, y }: Readonly<{ x: number; y: number }>, by: number) => ({
+  x: x * Math.cos(by) - y * Math.sin(by),
+  y: x * Math.sin(by) + y * Math.cos(by),
+})
+
 /** Throws the last thing that it took. It doesn't stop for that. */
 const toss = (state: MagpieKnack, run: Run) => {
   const { hero } = run
-  const held = state.collar.pop()
-  if (!held) return
+  const isAll = run.finds.has.includes("upturnedPocket")
+  const held = state.collar.splice(isAll ? 0 : -1)
+  if (held.length === 0) return
   const aim = aimOfHero(hero)
-  throwTrinket(run, state, held.trinket, held.thrown + 1, aim)
+  held.forEach(({ trinket, thrown }, i) => {
+    const way = turned(aim, (i - (held.length - 1) / 2) * SPREAD)
+    throwTrinket(run, state, trinket, thrown + 1, way)
+  })
   state.lastThrow = { steps: 0, ...aim }
   if (aim.x !== 0) hero.facing = aim.x > 0 ? 1 : -1
   if (!hero.isGrounded && hero.cling === 0) {
@@ -429,6 +444,7 @@ export const magpie: Knack<MagpieKnack> = {
     pull: null,
     lastThrow: { steps: 1000, x: 1, y: 0 },
     lastPluck: { steps: 1000, x: 1, y: 0 },
+    jump: null,
     marks: {},
     passed: null,
     isPassing: false,
@@ -444,6 +460,7 @@ export const magpie: Knack<MagpieKnack> = {
     }
     state.lastThrow.steps += 1
     state.lastPluck.steps += 1
+    if (state.jump) state.jump.steps += 1
     if (hero.spellWait === 0 || hero.move === "hurt") return
     if (hero.move === "knack") return
     hero.spellWait = 0
@@ -493,7 +510,10 @@ export const magpie: Knack<MagpieKnack> = {
     }
     if (run.hero.move === "dash") passThrough(state, run)
     holdUp(state, run.hero)
-    stepThings(run, state)
+    const isTied = run.finds.has.includes("otherEnd")
+    stepThings(run, state, (foe, way) => {
+      if (isTied && run.hero.move !== "hurt") arrive(state, run, foe, way)
+    })
     gather(state, run)
     const decoy = state.lying.find(({ trinket }) => trinket === "ink")
     run.lure = decoy ? { x: decoy.x, y: decoy.y } : null
@@ -523,6 +543,7 @@ export const magpie: Knack<MagpieKnack> = {
   takes(_, run, { by }) {
     const isTouch = typeof by === "object" && "foe" in by
     if (isTouch && run.hero.move === "dash") return true
+    if (isTouch && isMasked(run)) return true
     // Who was robbed and reels from it, or from a blow, does no harm.
     return isTouch && by.foe.stunSteps > 0 && isRobbed(run, by.foe)
   },
@@ -540,6 +561,7 @@ export const magpie: Knack<MagpieKnack> = {
     state.thrown = []
     state.lying = []
     state.spilled = []
+    state.jump = null
     state.debts = {}
     state.pull = null
     state.marks = {}

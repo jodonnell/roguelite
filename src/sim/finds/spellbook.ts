@@ -9,8 +9,14 @@ import { type FindName, findOf } from "./index"
  * one along, and there is none of them where no spell is left to be brought.
  */
 
-export const canTurnUp = ({ spell, unread }: Run, name: FindName): boolean =>
-  findOf(name).theme !== "spells" || spell !== null || unread.length > 0
+export const canTurnUp = (
+  { heir, spell, unread }: Run,
+  name: FindName,
+): boolean => {
+  const { hero = heir.hero, theme } = findOf(name)
+  const hasSpells = spell !== null || unread.length > 0
+  return hero === heir.hero && (theme !== "spells" || hasSpells)
+}
 
 export const bringSpell = (run: Run) => {
   if (run.spell || run.unread.length === 0) return

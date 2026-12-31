@@ -53,6 +53,21 @@ const clap = (synth: Synth) => {
 }
 
 const VOICES: Readonly<Record<FindName, Voice>> = {
+  borrowedFace(synth, reach) {
+    if (reach > 0) {
+      // It drops, and rolls on its rim.
+      for (const after of [0, 0.09, 0.15]) {
+        knock(later(synth, after), 620 - after * 900, 0.24 - after)
+      }
+      return
+    }
+    // Somebody hums as if nothing had happened.
+    for (const [i, note] of ["D4", "F4", "E4"].entries()) {
+      const at = later(synth, 0.16 + i * 0.13)
+      const hum = { attack: 0.03, length: 0.13, loud: 0.2 }
+      tone(at, { type: "triangle", from: pitchOf(note), ...hum })
+    }
+  },
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
@@ -190,6 +205,12 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       wobble: { rate: 6, depth: 14 },
     })
   },
+  otherEnd(synth) {
+    // The string is wound in at once, and there it is.
+    tone(synth, { from: 260, to: 1040, attack: 0.01, length: 0.1, loud: 0.26 })
+    noise(synth, { from: 900, to: 3600, length: 0.1, loud: 0.22 })
+    bell(later(synth, 0.09), { pitch: pitchOf("D6"), length: 0.4, loud: 0.17 })
+  },
   pickledBees(synth) {
     tone(synth, {
       type: "sawtooth",
@@ -241,6 +262,14 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)
     knock(later(synth, 0.07), 780, 0.08)
+  },
+  upturnedPocket(synth) {
+    // Cloth is turned out with a snap, and all of it is off.
+    noise(synth, { from: 500, to: 2400, length: 0.1, loud: 0.3 })
+    for (let i = 0; i < 4; i += 1) {
+      const after = 0.02 + i * 0.03
+      bar(synth, { pitch: rising(i), length: 0.16, loud: 0.15, after })
+    }
   },
 }
 

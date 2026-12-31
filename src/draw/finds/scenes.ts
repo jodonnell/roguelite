@@ -31,6 +31,14 @@ const swings = (count: number, apart = 46): Beat[] =>
   ]).flat()
 
 export const scenes: Readonly<Record<FindName, Scene>> = {
+  borrowedFace: {
+    foes: [
+      { away: 2.4, kind: "candleback" },
+      { away: 7, isAwake: true },
+      { away: 9, isAwake: true },
+    ],
+    beats: [[30], [2, "spell"], [30], [46, "left"], [90], [40]],
+  },
   bottledSunset: {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
@@ -120,6 +128,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 5 }, { away: 7, kind: "puddlewick" }],
     beats: [[240]],
   },
+  otherEnd: {
+    foes: [{ away: 6.5 }],
+    beats: [[40], [2, "spell"], [40], [40, "attack"], [40]],
+  },
   pickledBees: {
     foes: [{ away: 1.6 }, { away: 5, kind: "puddlewick" }, { away: 7 }],
     beats: [[20], ...swings(4), [70]],
@@ -149,5 +161,9 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(6, 40), [20]],
+  },
+  upturnedPocket: {
+    foes: [{ away: 5.4 }, { away: 7.4, kind: "moonbob" }],
+    beats: [[50], [2, "spell"], [90]],
   },
 }
