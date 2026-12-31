@@ -49,7 +49,8 @@ This was before the gear, the harder castle and the new boss fights came into `m
 Bellguard 4 and the Grandmother 2.
 
 So he is no longer far ahead for little gold. For much gold he may still be, but ten castles are few. The others are as in `main`,
-without their new styles, so all five should be played against each other once those are merged. The Eiderdowager is his easiest boss.
+without their new styles, so all five should be played against each other once those are merged. Before her new fight, the Eiderdowager
+was his easiest boss.
 
 The bots hold the stone back and roll. They don't use flour yet, so a person gets more out of him.
 
