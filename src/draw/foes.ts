@@ -3,14 +3,14 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "./between"
-import { createFoeFigure, picturesOf } from "./foes/figure"
+import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { foeGlasses } from "./foes/index"
 import {
   ward as wardGlass,
   WARD_REACH,
   warning as warningGlass,
 } from "./foes/signs"
-import { createHalo } from "./glass/halo"
+import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
 import { createPendulumsView } from "./pendulums"
 
@@ -83,6 +83,7 @@ export const createFoesView = (): FoesView => {
   preloadGlass([warningGlass, wardGlass])
   for (const look of Object.values(foeGlasses)) {
     preloadGlass(picturesOf(look))
+    preloadHalos(glowingOf(look))
   }
   const view = new Container()
   const pendulums = createPendulumsView()

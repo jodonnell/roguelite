@@ -17,6 +17,7 @@ import {
   type Pieces,
 } from "./paintPart"
 import { createPreloader } from "./preloader"
+import { makeHalosAhead } from "./halo"
 import { createSketch } from "./sketch"
 
 type Textures = Readonly<{
@@ -70,6 +71,8 @@ const WORK_MS = { page: 9, run: 4 }
 /** Goes on painting what is wanted. Called once in each frame. */
 export const paintAhead = (to: Renderer, during: keyof typeof WORK_MS) => {
   renderer = to
+  // Glows are soon made, and a warning needs them.
+  makeHalosAhead(to, WORK_MS[during] / 2)
   preloader.work(WORK_MS[during])
 }
 

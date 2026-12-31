@@ -122,12 +122,19 @@ const lookOf = <Value>(
   from: Readonly<Record<string, Value>>,
 ): string => [`${mood} ${attack}`, mood].find((name) => name in from) ?? "idle"
 
-/** All that has to be painted before a foe is seen. */
-export const picturesOf = ({ parts }: FoeGlass): Glass[] =>
-  Object.values(parts).flatMap(({ glass, looks = {} }) => [
+const picturesIn = (parts: readonly FoePart[]): Glass[] =>
+  parts.flatMap(({ glass, looks = {} }) => [
     ...(glass ? [glass] : []),
     ...Object.values(looks),
   ])
+
+/** All that glows with danger, and so needs a glow of its own. */
+export const glowingOf = ({ parts }: FoeGlass): Glass[] =>
+  picturesIn(Object.values(parts).filter(({ bends }) => !bends))
+
+/** All that has to be painted before a foe is seen. */
+export const picturesOf = ({ parts }: FoeGlass): Glass[] =>
+  picturesIn(Object.values(parts))
 
 /** The numbers of every pose, all with the same names. */
 const flatten = (glass: FoeGlass) => {
