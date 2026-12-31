@@ -3,7 +3,7 @@ import type { Bindings } from "../src/session/bindings"
 import type { Comfort } from "../src/session/comfort"
 import type { Game } from "../src/session/game"
 import type { Menu } from "../src/session/menu"
-import { passFrames } from "./frames"
+import { passStep, press } from "./press"
 import { paintNothing } from "./paintNothing"
 import { bringOldFamily } from "./oldFamily"
 
@@ -64,20 +64,14 @@ const hold = (page: Page, button: number, isDown: boolean) =>
   )
 const tap = async (page: Page, button: number) => {
   await hold(page, button, true)
-  await passFrames(page)
+  await passStep(page)
   await hold(page, button, false)
-  await passFrames(page)
+  await passStep(page)
 }
 const lean = (page: Page, x: number) =>
   page.evaluate((to) => {
     if (pads[0]) pads[0].axes[0] = to
   }, x)
-const press = async (page: Page, key: string) => {
-  await page.keyboard.down(key)
-  await passFrames(page)
-  await page.keyboard.up(key)
-  await passFrames(page)
-}
 const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
 const isPaused = (page: Page) =>
   page.evaluate(() => game.screen.name === "run" && game.screen.isPaused)
