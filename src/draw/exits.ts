@@ -7,7 +7,7 @@ import { castleSeed, moodOf } from "./glass/castle"
 import { chevron } from "./glass/doors"
 import { castleLight } from "./glass/nightfall"
 import { moods } from "./moods"
-import { type OpenWay, openWays } from "./ways"
+import { isLocked, type OpenWay, openWays } from "./ways"
 
 /*
  * Light falls out of every way out into the room, with arrows in it that drift to
@@ -126,7 +126,7 @@ export const createExitsView = () => {
     view,
     step(run: Run) {
       const here = run.rooms[run.at]
-      const isOpen = here.siege?.state !== "shut"
+      const isOpen = !isLocked(here)
       if (here !== room || isOpen !== wasOpen) {
         const isOpened = here === room && isOpen
         room = here
