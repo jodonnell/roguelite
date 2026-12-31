@@ -120,7 +120,8 @@ export const hurtHero = (
   const taken = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
   const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
-  hero.health = Math.max(0, hero.health - lost)
+  const isSpared = typeof by === "object" && "trap" in by && by.isMerciful
+  hero.health = Math.max(isSpared ? Math.min(1, before) : 0, before - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
   if (isBusy && damage <= stats.poise) {

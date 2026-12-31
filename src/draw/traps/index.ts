@@ -1,4 +1,5 @@
 import type { TrapName } from "@/src/sim/traps"
+import { blot } from "./blot"
 import { choir } from "./choir"
 import type { TrapLook } from "./figure"
 import { cuckoo } from "./cuckoo"
@@ -35,4 +36,5 @@ export const trapLooks: Readonly<Record<TrapName, TrapLook>> = {
   needle,
   usher,
   yawn,
+  blot,
 }

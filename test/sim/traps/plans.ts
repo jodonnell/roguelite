@@ -77,6 +77,7 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     rows: 2,
     far: [29, 14],
   },
+  blot: { kind: "blot", column: 4, row: 1, columns: 24, rows: FLOOR - 1 },
   mirror: { kind: "mirror", column: 5, row: FLOOR - 9, columns: 22, rows: 9 },
   needle: {
     kind: "needle",

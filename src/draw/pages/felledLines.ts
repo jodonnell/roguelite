@@ -82,6 +82,7 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
   mirror: "# lost an argument with a mirror.",
   needle: "# came back the same way. So did the needle.",
   usher: "# stayed for the end, and it came down.",
+  blot: "# was blotted out in the middle of a sentence.",
   yawn: "# was bored to death, or rather yawned at.",
 }
 

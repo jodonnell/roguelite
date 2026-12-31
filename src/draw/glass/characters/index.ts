@@ -28,6 +28,7 @@ import { longFall } from "./longFall"
 import { pageClimb } from "./pageClimb"
 import { recordHall } from "./recordHall"
 import { redPen } from "./redPen"
+import { runOn } from "./runOn"
 import { soupWell } from "./soupWell"
 import { lateBreakfast } from "./lateBreakfast"
 import { goodRoom } from "./goodRoom"
@@ -173,4 +174,5 @@ export const characters: Partial<Record<RoomName, Character>> = {
   theHem,
   theOdds,
   tooManyDoors,
+  runOn,
 }
