@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import type { GameEvent } from "@/src/sim/events"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -31,7 +32,6 @@ const sideIn = ({ hero, rooms, at }: Run, x: number) => {
   const middle = Math.max(half, Math.min(width - half, hero.x))
   return Math.max(-1, Math.min(1, (x - middle) / half))
 }
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /** What there was after the last step of a run. */
 type Seen = {
@@ -110,7 +110,7 @@ export const createRunListener = () => {
   const swingOf = (run: Run, windupSteps: number): Cue => {
     const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
     const steps = windup + active + recovery - QUICK_SWING
-    const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
+    const heft = clamp(steps / (SLOW_SWING - QUICK_SWING), 0, 1)
     const windupSeconds = windupSteps / STEPS_PER_SECOND
     const side = sideIn(run, run.hero.x)
     const weapon = weaponOf(run)

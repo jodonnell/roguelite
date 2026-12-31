@@ -1,6 +1,7 @@
+import { middleOf } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
 import { isSwept } from "@/src/sim/sweep"
-import { GOLD, WHITE, chance, middleOf } from "../effects/look"
+import { GOLD, WHITE, chance } from "../effects/look"
 import type { Tools } from "../effects/show"
 
 /*

@@ -1,14 +1,8 @@
+import { clamp } from "@/src/sim/between"
 import type { Box } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Run } from "@/src/sim/state"
-import {
-  around,
-  clamp,
-  isInside,
-  type Trap,
-  type TrapKind,
-  turnTo,
-} from "./trap"
+import { around, isInside, type Trap, type TrapKind, turnTo } from "./trap"
 
 const IDLE_STEPS = 84
 const WINDUP_STEPS = 54

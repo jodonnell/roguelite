@@ -129,10 +129,6 @@ export const handOf = ({ hero }: Run): Place => ({
   x: hero.x + hero.facing * HAND_AHEAD,
   y: hero.y - HAND_HEIGHT,
 })
-export const middleOf = ({ x, y, height }: Body): Place => ({
-  x,
-  y: y - height / 2,
-})
 export const farBetween = (a: Place, b: Place) =>
   Math.hypot(a.x - b.x, a.y - b.y)
 

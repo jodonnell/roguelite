@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { healthOfChampion } from "@/src/sim/champions/crown"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hasQuirk } from "@/src/sim/quirks"
@@ -6,7 +7,7 @@ import { glassOf } from "../champions/glassOf"
 import { heroLooks } from "../heroes"
 import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
-import { GOLD, PAPER, WHITE, bladeLightOf, middleOf, wayTo } from "./look"
+import { GOLD, PAPER, WHITE, bladeLightOf, wayTo } from "./look"
 import type { Shows } from "./show"
 
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]

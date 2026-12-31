@@ -1,4 +1,4 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, middleOf, overlaps } from "@/src/sim/body"
 import {
   CELL,
   cellAt,
@@ -447,8 +447,6 @@ const sting = (run: Run, swarm: Swarm) => {
     hitProp(run, prop)
   }
 }
-
-const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
 
 /** After the last flower they go on to the nearest foes, if one doesn't fill them. */
 const findMore = (run: Run, swarm: Swarm) => {

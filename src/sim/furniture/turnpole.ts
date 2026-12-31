@@ -1,6 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { smooth } from "@/src/sim/smooth"
+import { smooth } from "@/src/sim/between"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** How high its seats are, and on which side of it: they turn together. */

@@ -1,4 +1,4 @@
-import type { Direction } from "@/src/sim/body"
+import { type Direction, middleOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   CELL,
@@ -43,8 +43,6 @@ export const helpOf = (run: Run): number =>
   mightOf(run) * (1 + gainOf(run, "helpers"))
 
 export type Place = Readonly<{ x: number; y: number }>
-
-const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
 
 /** How far a foe's edge is from a place: 0 if the place is in it. */
 const farFrom = ({ x, y }: Place, foe: Foe): number =>

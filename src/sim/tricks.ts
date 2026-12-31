@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { mightOf } from "./finds/harm"
@@ -13,7 +14,7 @@ import type { Run } from "./state"
 import { usualDamage } from "./stats"
 import { canCut } from "./stepShots"
 import { hitIn } from "./hits"
-import { hitAround, middleOf, show } from "./tricks/around"
+import { hitAround, show } from "./tricks/around"
 import { holdFast } from "./tricks/honey"
 
 /*

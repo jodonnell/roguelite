@@ -4,6 +4,7 @@ import {
   boxOf,
   createBody,
   holdStill,
+  middleOf,
   overlaps,
 } from "@/src/sim/body"
 import { floorUnder } from "@/src/sim/finds/harm"
@@ -61,8 +62,6 @@ const PAN_AT = 62
 const send = (cake: Cake, vx: number, vy: number) => {
   Object.assign(cake, { vx, vy, age: 0, isDown: false })
 }
-
-const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
 
 /** Out of the pan, the way that this swing goes. */
 const toss = (run: Run, cake: Cake) => {

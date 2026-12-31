@@ -1,7 +1,7 @@
+import { clamp } from "@/src/sim/between"
 import type { Box } from "@/src/sim/body"
 import {
   around,
-  clamp,
   isInside,
   middleOf,
   type Trap,

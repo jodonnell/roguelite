@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { boxOf, overlaps } from "@/src/sim/body"
 import {
   CELL,
@@ -40,9 +41,6 @@ const TREAD_DAMAGE = 24
 const TREAD_ASIDE = 14
 /** Closer than this it has landed. */
 const NEAR = 2
-
-const clamp = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 /** Where its lace is tied to the ceiling now. */
 export const hookOf = ({ x, y, height }: Foe, grid: Grid) => ({

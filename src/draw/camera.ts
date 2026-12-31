@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
@@ -180,7 +181,6 @@ const scaleAt = (grid: Grid, x: number, y: number) => {
 }
 
 type Body = Readonly<{ x: number; y: number; height: number }>
-const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
 
 /** All that a fight is about: the hero, and the foes that are near. */
 const foesAround = (hero: Body, foes: readonly Foe[]) => {

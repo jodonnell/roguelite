@@ -1,10 +1,10 @@
-import { type Box, overlaps } from "@/src/sim/body"
+import { type Box, middleOf, overlaps } from "@/src/sim/body"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
-import { type BeekeeperKnack, middleOf, setTask, smear, tell } from "./bee"
+import { type BeekeeperKnack, setTask, smear, tell } from "./bee"
 
 /*
  * Her dipper is a baton, and no weapon: it only opens chests and the like. Each stroke

@@ -1,4 +1,4 @@
-import { type Body, createBody } from "@/src/sim/body"
+import { type Body, createBody, middleOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import type { Lift } from "./lift"
@@ -76,11 +76,6 @@ export const setTask = (bee: Bee, task: Bee["task"]) => {
   bee.task = task
   bee.taskSteps = 0
 }
-
-export const middleOf = ({ x, y, height }: Body): Place => ({
-  x,
-  y: y - height / 2,
-})
 
 export const hasHoney = (
   { honey }: Pick<BeekeeperKnack, "honey">,

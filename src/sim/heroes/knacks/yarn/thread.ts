@@ -1,4 +1,4 @@
-import { type Box, boxOf, type Direction } from "@/src/sim/body"
+import { type Box, boxOf, type Direction, middleOf } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
@@ -11,7 +11,6 @@ import {
   handOf,
   isSewn,
   type Knot,
-  middleOf,
   tear,
   tell,
   type Yarn,

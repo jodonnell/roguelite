@@ -1,3 +1,4 @@
+import { clamp01 } from "@/src/draw/between"
 import { Container, Graphics } from "pixi.js"
 import type { FindName } from "@/src/sim/finds"
 import { isWhole } from "@/src/sim/finds/eggshellCrown"
@@ -86,7 +87,6 @@ const GUEST_FADES = 30
 /** How far over the head a crown hovers. */
 const CROWN_OVER = 22
 
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
 /** The same number for the same two each time, from 0 to 1. */
 const scatter = (a: number, b: number) => {
   const wild = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453
@@ -122,8 +122,8 @@ export const createFindsView = (): FindsView => {
 
   const steam: Show = ({ age, lasts, reach, x }, at, { alpha, now }) => {
     const old = age + alpha
-    const grown = 1 - (1 - clamp(old / 12)) ** 3
-    const fade = clamp((lasts - old) / 26) * 0.62
+    const grown = 1 - (1 - clamp01(old / 12)) ** 3
+    const fade = clamp01((lasts - old) / 26) * 0.62
     for (let i = 0; i < PUFFS; i += 1) {
       const wild = scatter(i, x)
       const big = 0.66 + 0.5 * wild
@@ -146,7 +146,7 @@ export const createFindsView = (): FindsView => {
 
   /** A ring of needles that flies apart, as far as they prick. */
   const pricks: Show = ({ age, lasts, reach }, at, { alpha }) => {
-    const part = clamp((age + alpha) / lasts)
+    const part = clamp01((age + alpha) / lasts)
     const far = Math.max(20, reach - (1 - alpha) * (reach / Math.max(1, age)))
     for (let i = 0; i < NEEDLES; i += 1) {
       const way = (i / NEEDLES) * TURN + 0.2
@@ -154,7 +154,7 @@ export const createFindsView = (): FindsView => {
         x: at.x + Math.cos(way) * far,
         y: at.y + Math.sin(way) * far,
         angle: way,
-        alpha: 1 - clamp((part - 0.75) / 0.25),
+        alpha: 1 - clamp01((part - 0.75) / 0.25),
       })
     }
   }
@@ -168,15 +168,15 @@ export const createFindsView = (): FindsView => {
       shadows.addChild(figure)
     }
     const old = thing.age + alpha
-    const struck = clamp((old - SHADOW_WAITS) / (thing.lasts - SHADOW_WAITS))
+    const struck = clamp01((old - SHADOW_WAITS) / (thing.lasts - SHADOW_WAITS))
     // It crouches before it strikes, so that one sees it coming.
-    const crouch = struck > 0 ? 0 : clamp((old - 16) / 14) ** 2
+    const crouch = struck > 0 ? 0 : clamp01((old - 16) / 14) ** 2
     figure.position.set(x, y + run.hero.height / 2)
     figure.scale.set(
       thing.facing * (1 + crouch * 0.14),
       1 - crouch * 0.2 + 0.1 * Math.sin(struck * Math.PI),
     )
-    figure.alpha = 0.64 * clamp(old / 5) * (1 - struck)
+    figure.alpha = 0.64 * clamp01(old / 5) * (1 - struck)
     if (struck === 0) return
     const turned = thing.facing * (1 - (1 - struck) ** 2) * TURN * 0.8
     for (const half of [0, Math.PI]) {
@@ -209,9 +209,9 @@ export const createFindsView = (): FindsView => {
     // It draws back, and lunges.
     const lunge =
       aims < GUEST_WINDUP
-        ? -18 * clamp(aims / GUEST_WINDUP) ** 2
-        : 46 * (1 - clamp((aims - GUEST_WINDUP) / 16)) ** 2
-    const rise = clamp(old / GUEST_FADES)
+        ? -18 * clamp01(aims / GUEST_WINDUP) ** 2
+        : 46 * (1 - clamp01((aims - GUEST_WINDUP) / 16)) ** 2
+    const rise = clamp01(old / GUEST_FADES)
     foe.x = at.x + guest.facing * lunge
     foe.y = at.y + foe.height / 2 + (1 - rise) * 30 + Math.sin(old * 0.09) * 6
     foe.facing = guest.facing
@@ -221,7 +221,7 @@ export const createFindsView = (): FindsView => {
       figure.step(foe, run.freeze > 0)
     }
     figure.draw(foe, 1)
-    const fades = clamp((guest.lasts - old) / GUEST_FADES)
+    const fades = clamp01((guest.lasts - old) / GUEST_FADES)
     const shown = rise * (0.25 + 0.75 * fades)
     figure.view.alpha = 0.85 * shown
     // Its own light sets it off from the wall, and from who is still alive.
@@ -234,7 +234,7 @@ export const createFindsView = (): FindsView => {
 
   const thunder: Show = ({ age, lasts, x }, at, { alpha }) => {
     const old = age + alpha
-    const part = clamp(old / lasts)
+    const part = clamp01(old / lasts)
     // It flickers: every few steps it takes another way down.
     const way = Math.floor(old / 4)
     const legs = Math.max(4, Math.ceil(at.y / 90))
@@ -309,7 +309,7 @@ export const createFindsView = (): FindsView => {
     const old = fire.age + alpha - windup
     if (fire.age < windup) {
       const facing = run.hero.facing
-      const size = 0.1 + 0.06 * clamp(1 + old / windup)
+      const size = 0.1 + 0.06 * clamp01(1 + old / windup)
       clouds.put(flame, {
         x: at.x + facing * 16,
         y: at.y - 14,
@@ -318,8 +318,8 @@ export const createFindsView = (): FindsView => {
       })
       return
     }
-    const out = 1 - (1 - clamp((old + 3) / 7)) ** 2
-    const part = clamp(old / FIRE_STEPS)
+    const out = 1 - (1 - clamp01((old + 3) / 7)) ** 2
+    const part = clamp01(old / FIRE_STEPS)
     clouds.put(flame, {
       ...at,
       wide: (fire.facing * out * fire.reach) / FLAME_LENGTH,
@@ -331,12 +331,12 @@ export const createFindsView = (): FindsView => {
   /** The sun of a bottle goes down, and lights whoever still comes. */
   const sinks: Show = ({ age }, at, { alpha }) => {
     const old = age + alpha
-    const part = clamp(old / SUNSET_STEPS)
-    const grown = clamp(old / 20)
+    const part = clamp01(old / SUNSET_STEPS)
+    const grown = clamp01(old / 20)
     const size = grown * (1 + 0.3 * Math.sin(grown * Math.PI))
     const y = at.y + part * SINKS
     // It goes on lighting whoever comes, but isn't in the way of the fight.
-    const fade = clamp((SUNSET_STEPS - old) / 50)
+    const fade = clamp01((SUNSET_STEPS - old) / 50)
     if (fade === 0) return
     for (const [far, light] of [
       [3.4, 0.05],
@@ -359,7 +359,7 @@ export const createFindsView = (): FindsView => {
 
   /** One sees it swell, and how far it will reach. */
   const swells: Show = ({ age, lasts, reach }, at, { alpha }) => {
-    const part = clamp((age + alpha) / lasts)
+    const part = clamp01((age + alpha) / lasts)
     const size = 0.8 + 0.7 * part ** 2
     under
       .circle(at.x, at.y, reach * (0.4 + 0.6 * part))
@@ -380,7 +380,7 @@ export const createFindsView = (): FindsView => {
       if (!foe) continue
       const { x, y } = placeOf(foe, alpha)
       const { width, height } = foe
-      const fade = clamp(steps / 30)
+      const fade = clamp01(steps / 30)
       const size = Math.min(1.5, 0.6 + Math.max(width, height) / 220) * fade
       for (let i = 0; i < FIRES; i += 1) {
         const side = i / (FIRES - 1) - 0.5
@@ -402,7 +402,7 @@ export const createFindsView = (): FindsView => {
     if (foe === null) {
       // He bends his knees, and then up it goes.
       const lift =
-        since === null ? 0 : clamp((age + alpha - since) / GHOST_LIFTS)
+        since === null ? 0 : clamp01((age + alpha - since) / GHOST_LIFTS)
       const bent = Math.sin(lift * Math.PI)
       const y = at.y + Math.sin(now * 0.06) * 9 + bent * 10
       // His picture looks to the right.
@@ -419,8 +419,8 @@ export const createFindsView = (): FindsView => {
         x: at.x + facing * (44 - 24 * lift),
         y: y + 20 - 90 * lift,
         angle: -facing * lift * 0.7,
-        wide: clamp(lift * 3),
-        high: clamp(lift * 3),
+        wide: clamp01(lift * 3),
+        high: clamp01(lift * 3),
       })
       return
     }
@@ -433,7 +433,7 @@ export const createFindsView = (): FindsView => {
 
   const floats: Show = ({ since, age }, at, { alpha }) => {
     if (since !== null) return
-    const size = clamp((age + alpha) / 9)
+    const size = clamp01((age + alpha) / 9)
     clouds.put(moon, { ...at, wide: size, high: size, alpha: 0.8 })
   }
 
@@ -527,7 +527,7 @@ export const createFindsView = (): FindsView => {
     for (const foe of run.rooms[run.at].foes) {
       if (foe.heldSteps === 0) continue
       const place = placeOf(foe, alpha)
-      const left = clamp(foe.heldSteps / 10)
+      const left = clamp01(foe.heldSteps / 10)
       const size = 0.32 * left
       drawIce(place, foe, left)
       small.put(hush, {

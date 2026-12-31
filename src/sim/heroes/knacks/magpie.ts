@@ -1,4 +1,4 @@
-import { type Body, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
 import { stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick, keepsItsMood } from "@/src/sim/champions/champion"
 import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
@@ -91,8 +91,6 @@ const BAFFLED_STEPS = 60
 
 /** What pulls it down in each step, which is no part of a flit. */
 const gravityFor = (vy: number) => (vy < 0 ? 1 : 1.35)
-
-const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
 
 /** Which way it wants to go, one long. */
 const aimOfHero = ({ held, facing, cling, isGrounded }: Hero) => {

@@ -1,7 +1,8 @@
+import { middleOf } from "@/src/sim/body"
 import type { PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { propGlass } from "../things/props"
-import { GOLD, chance, middleOf, wayTo } from "./look"
+import { GOLD, chance, wayTo } from "./look"
 import { showChest } from "../moments/chest"
 import type { Shows, Tools } from "./show"
 
