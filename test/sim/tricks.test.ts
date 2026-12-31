@@ -4,13 +4,14 @@ import type { HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
-import { play, runIn } from "./play"
+import { play, playUntil, runIn } from "./play"
 
 /*
  * What the upgrades do that change how one fights, and not only numbers.
  */
 
 const foesOf = (run: Run) => run.rooms[run.at].foes
+const isFree = ({ hero }: Run) => hero.move === "free"
 const typesOf = (events: ReturnType<typeof play>) =>
   events.map(({ type }) => type)
 
@@ -93,5 +94,32 @@ describe("the miller's sourdough spine", () => {
     const { run, lost } = hitWhile(1, {})
     expect(run.hero.move).toBe("hurt")
     expect(lost).toBe(40)
+  })
+})
+
+describe("the bellguard's helm that answers", () => {
+  const FLOOR = "#....c.@.c....c#"
+  const hit = (run: Run, damage = 5) => {
+    hurtHero(run, damage, 0)
+    return playUntil(run, isFree)
+  }
+
+  it("rings back at all foes that are near when the hero is hit", () => {
+    const run = wearing("politeHelm", { floor: FLOOR })
+    const [left, right, far] = foesOf(run)
+    const [{ health }] = [left]
+    expect(typesOf(hit(run))).toContain("helm")
+    expect(left.health).toBeLessThan(health)
+    expect(right.health).toBeLessThan(health)
+    expect(far.health).toBe(health)
+    // Both are thrown away from the hero.
+    expect(left.x).toBeLessThan(left.homeX)
+    expect(right.x).toBeGreaterThan(right.homeX)
+  })
+
+  it("keeps quiet if nothing got through to the hero", () => {
+    const run = wearing("politeHelm", { floor: FLOOR })
+    run.hero.moths = 1
+    expect(typesOf(hit(run))).not.toContain("helm")
   })
 })

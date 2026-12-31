@@ -64,6 +64,7 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
     hero.isJumping = false
     startMove(hero, "hurt")
   }
+  hero.isStung = true
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   if (hero.health === 0 && !hatch(run)) {

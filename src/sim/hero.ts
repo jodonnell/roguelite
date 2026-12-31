@@ -73,6 +73,8 @@ export type Hero = Body & {
   moths: number
   /** How often it can still get up again. */
   eggs: number
+  /** A hit has got through to it that it has yet to answer. */
+  isStung: boolean
   /** What it is doing, and for how many steps. */
   move: Move
   moveSteps: number
@@ -106,6 +108,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   safeSteps: 0,
   moths: stats.moths,
   eggs: stats.eggs,
+  isStung: false,
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,

@@ -49,6 +49,8 @@ export type Stats = {
   eggHealth: number
   /** The part that hits lose while it swings, and then they don't stop it either. */
   steadiness: number
+  /** What each hit on it takes from the foes around it, as a part of its damage. */
+  answer: number
 }
 
 /**
@@ -76,4 +78,5 @@ export const PLAIN_STATS = {
   eggs: 0,
   eggHealth: 0,
   steadiness: 0,
+  answer: 0,
 } satisfies Partial<Stats>

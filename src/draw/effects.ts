@@ -290,6 +290,12 @@ export const createEffects = (): Effects => {
         tag(x, y - 210, "crack!", "#fff0c4", 46)
         break
       }
+      case "helm":
+        for (const reach of [110, 190, 260]) ring(event, reach, GOLD)
+        glow(event, 320, "#ffd45a")
+        tag(x, y - 110, "dong!", "#ffe08a", 40)
+        shakeBy(10)
+        break
       case "hiccup":
         tag(x, y - 160, "hic!", WHITE, 34)
         break

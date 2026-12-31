@@ -19,6 +19,7 @@ import { stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
+import { stepTricks } from "./tricks"
 
 type RunOptions = Readonly<{
   random: number
@@ -82,6 +83,7 @@ export const stepRun = (run: Run, input: Input) => {
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
   castSpell(run)
+  stepTricks(run)
   strike(run)
   stepLeaves(run)
   stepFoes(run)

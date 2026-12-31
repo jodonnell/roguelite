@@ -21,6 +21,8 @@ export type GameEvent = Readonly<
           | "room"
           /** The hero gets up again where it would have fallen. */
           | "hatch"
+          /** The helm rings back at whoever hit it. */
+          | "helm"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

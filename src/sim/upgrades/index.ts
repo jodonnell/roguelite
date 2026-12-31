@@ -3,6 +3,7 @@ import { deepPurse } from "./deepPurse"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
 import { nimbleWrists } from "./nimbleWrists"
+import { politeHelm } from "./politeHelm"
 import { porridge } from "./porridge"
 import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
@@ -17,6 +18,7 @@ export const upgrades = {
   heavyHeels,
   honeyThimble,
   nimbleWrists,
+  politeHelm,
   porridge,
   sourdoughSpine,
   spareEgg,
