@@ -116,6 +116,27 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
     })
     knock(synth, { pitch: 165, loud: 0.34, after: 0.5 })
   },
+  "secondHelping comes"(synth) {
+    // A spoon against a bowl: dinner is served, though not to you.
+    for (const after of [0, 0.13, 0.26]) {
+      bell(synth, { pitch: pitchOf("E5"), after, length: 0.4, loud: 0.2 })
+    }
+  },
+  "secondHelping breaks"(synth) {
+    // The lid is still going round and round on the floor.
+    for (const after of beats(8, 0.6, 0.6)) {
+      bell(synth, { pitch: 988, after, length: 0.09, loud: 0.12 })
+    }
+  },
+  "secondHelping served"(synth) {
+    // It is slurped up to the last drop, and somebody feels much better.
+    for (const after of [0, 0.16, 0.3]) {
+      gulp(synth, { from: 220, to: 330, after, loud: 0.34 })
+    }
+    ;["D4", "F4", "A4"].forEach((note, i) => {
+      chime(later(synth, 0.42 + i * 0.08), pitchOf(note), 0.16, 0.7)
+    })
+  },
   "shortWick opens"(synth) {
     // The dark draws in its breath, from all sides, and higher until it shuts.
     breath(synth, { from: 210, to: 1250, attack: 1, length: 0.12, loud: 0.5 })

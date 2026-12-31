@@ -63,6 +63,17 @@ const strikesFrom = (from: number) => (at: number) => ({
   attack: at >= from && (at - from) % 30 < 3,
 })
 
+/** The lord isn't well, and does nothing. The bowl is on its way already. */
+const serveSoon = (run: Run) => {
+  run.candles.soup.steps = 280
+  run.hero.safeSteps = 1e6
+  for (const lord of run.rooms[run.at].foes) {
+    run.candles.soup.whole[lord.id] = lord.health
+    lord.health *= 0.5
+    lord.stunSteps = 1e6
+  }
+}
+
 export const candleFilms = {
   "wick-bites": () =>
     by({
@@ -97,5 +108,37 @@ export const candleFilms = {
         for (const foe of run.rooms[run.at].foes) foe.stunSteps = 1e6
       },
       steps: 180,
+    }),
+  "soup-served": () =>
+    by({
+      lit: ["secondHelping"],
+      room: "weighHouse",
+      floor: 15,
+      column: 8,
+      stage: serveSoon,
+      steps: 560,
+    }),
+  "soup-broken": () =>
+    by({
+      lit: ["secondHelping"],
+      room: "bellChamber",
+      floor: 15,
+      column: 8,
+      stage: serveSoon,
+      press(at, run) {
+        const bowl = run.rooms[run.at].foes.find(
+          ({ kind }) => kind === "tureen",
+        )
+        if (!bowl || at < 60) return {}
+        const away = bowl.x - run.hero.x
+        const isNear = Math.abs(away) < 130
+        return {
+          right: away > 60,
+          left: away < -60,
+          jump: isNear && at % 50 < 24,
+          attack: isNear && at % 50 > 9 && at % 50 < 13,
+        }
+      },
+      steps: 420,
     }),
 } satisfies Record<string, () => Scene>

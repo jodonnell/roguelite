@@ -269,6 +269,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     isFromBelow: true,
   },
   glimmer: { most: "rises" },
+  tureen: {
+    most: "clatters",
+    but: { sails: ["nearWing", "farWing"], springs: ["lid"] },
+    apart: 2,
+  },
   // It stays whole: see `moonrise.ts`.
   hundredwight: PLAIN,
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },

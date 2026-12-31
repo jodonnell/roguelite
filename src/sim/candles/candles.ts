@@ -2,6 +2,7 @@ import type { Box, Direction } from "@/src/sim/body"
 import type { Castle } from "@/src/sim/castle"
 import type { Run } from "@/src/sim/state"
 import type { CandleName } from "./index"
+import { newSoup, type Soup } from "./secondHelping"
 import { newWick, type Wick } from "./shortWick"
 
 /** A blow that comes back after a while: see `backtalker.ts`. */
@@ -41,6 +42,8 @@ export type Candles = {
   lastWord: number | null
   /** The light of the hero: see `shortWick.ts`. */
   wick: Wick
+  /** What is brought to the lords: see `secondHelping.ts`. */
+  soup: Soup
 }
 
 /**
@@ -75,6 +78,7 @@ export const createCandles = (
     : null,
   lastWord: null,
   wick: newWick(),
+  soup: newSoup(),
 })
 
 export const isLit = ({ candles }: Run, name: CandleName): boolean =>

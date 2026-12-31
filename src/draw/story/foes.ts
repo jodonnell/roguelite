@@ -47,6 +47,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Not this time, said %, and wet two fingers.",
     "It had only wanted five more minutes.",
   ],
+  tureen: [
+    "The soup was off. So was the lid.",
+    "% sent it back to the kitchen, in pieces.",
+    "No seconds today, said %.",
+  ],
   fortywink: [
     "The Fortywink had one wink left. It took it.",
     "It had five eyes, and didn't see that coming.",

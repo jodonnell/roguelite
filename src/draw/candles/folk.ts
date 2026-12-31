@@ -133,6 +133,7 @@ const timid = pair(-104, 13, 12)
 const cousin = pair(-92, 14, 12)
 const sore = pair(-78, 19, 14)
 const wick = pair(-84, 14, 14)
+const soup = pair(-74, 17, 13)
 const stub = pair(-42, 20, 13)
 const dim = pair(-112, 13, 12)
 const back = pair(-104, 15, 12)
@@ -190,6 +191,29 @@ export const folk: Readonly<Record<CandleName, Folk>> = {
       })),
     ],
     wicks: [{ x: 0, y: -120, size: 1.2 }],
+  },
+  secondHelping: {
+    body: [
+      ...wax(74, 108, ["#ffd9b8", "#ffc49a", "#fff0dc"]),
+      // A napkin, tied for a long evening at the table.
+      {
+        points: [
+          -41, -52, 0, -44, 41, -52, 36, -36, 14, -30, 0, -8, -14, -30, -36,
+          -36,
+        ],
+        colors: ["#8fb4f0", "#a9c8fa"],
+        light: 1.1,
+        outer: 4,
+        cut: (x) => Math.floor((x + 60) / 24),
+      },
+    ],
+    asleep: [...eyes(soup, "shut"), line(-56, 12, 3)],
+    awake: [
+      ...eyes(soup, "calm"),
+      line(-57, 14, 6),
+      disc(9, -50, 6, 7, "#ff9ccc", { outer: 2 }),
+    ],
+    wicks: [{ x: 0, y: -112, size: 0.95 }],
   },
   stubbornStub: {
     body: [

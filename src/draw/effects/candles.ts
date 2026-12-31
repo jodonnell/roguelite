@@ -8,6 +8,7 @@ import type { Shows, Tools } from "./show"
 const PINK = ["#ff9ccc", "#fff3dc", "#ffcf4a"]
 const MINT = ["#8ff0d0", "#e8fff4", "#3fc0a0"]
 const VIOLET = ["#c9a2ff", "#efe0ff", "#a47cf0"]
+const SOUP = ["#ffb45a", "#fff0dc", "#8fb4f0"]
 const LIGHT = ["#5f9cff", "#fff2c0", WHITE]
 const DARK = ["#4a3a9e", "#fff0c8", "#2c1c64"]
 const TEMPER = ["#ffb03a", "#fff2b8", WHITE]
@@ -77,6 +78,23 @@ const shows: Partial<Record<CandleName, Record<string, Show>>> = {
       glow(middle, 260, GOLD[0])
       burst(middle, { count: 16, colors: GOLD, vy: -8, speed: 8, size: 24 })
       say("The rent!", { x, y: y - 170 }, { color: GOLD[0], size: 0.7 })
+    },
+  },
+  secondHelping: {
+    comes({ x, y }, { say, ring }) {
+      ring({ x, y }, 120, SOUP)
+      say("Soup!", { x, y: y + 110 }, { color: SOUP[1], size: 0.72 })
+    },
+    served(event, { ring, glow, burst, say }) {
+      const { x, y } = event
+      ring(event, 210, SOUP, 24)
+      glow(event, 300, SOUP[0])
+      burst(event, { count: 16, colors: SOUP, vy: -7, speed: 8, size: 24 })
+      say("Mmm!", { x, y: Math.max(150, y - 260) }, { color: SOUP[1] })
+    },
+    breaks(event, { burst, ring }) {
+      ring(event, 130, SOUP)
+      burst(event, { count: 12, colors: SOUP, vy: -5, speed: 9, size: 24 })
     },
   },
   shortWick: {
