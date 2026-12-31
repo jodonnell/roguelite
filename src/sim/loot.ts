@@ -1,4 +1,5 @@
 import { type Body, createBody, moveBody } from "./body"
+import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
 import type { Run } from "./state"
 
@@ -77,6 +78,15 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
   run.events.push({ type: look, x, y, value })
 }
 
+/** Keeps loot from rolling out of an open door. */
+const keepInside = (loot: Loot, grid: Grid) => {
+  const half = loot.width / 2
+  const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
+  if (x === loot.x) return
+  loot.x = x
+  loot.vx *= -BOUNCINESS
+}
+
 export const stepLoot = (run: Run) => {
   const { hero } = run
   const room = run.rooms[run.at]
@@ -99,6 +109,7 @@ export const stepLoot = (run: Run) => {
     loot.vy += GRAVITY
     const { vy } = loot
     moveBody(loot, room.grid)
+    keepInside(loot, room.grid)
     if (loot.isGrounded) {
       loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
