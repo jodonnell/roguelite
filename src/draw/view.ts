@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import type { Run } from "@/src/sim/state"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -39,6 +40,13 @@ type View = Readonly<{
   draw: (game: Game, alpha: number) => void
 }>
 
+/** A part of what is as far away as the hero. Some only stand there. */
+type Layer = Readonly<{
+  view: Container
+  step?: (run: Run) => void
+  draw?: (run: Run, alpha: number) => void
+}>
+
 const VEIL_FADE = 0.86
 
 /** If the first room takes longer than this, a run begins without its glass. */
@@ -69,28 +77,32 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
 
-  /** All that is as far away as the hero. */
-  const world = new Container({
-    children: [
-      room.middle,
-      laundry.view,
-      furniture.view,
-      roomName.view,
-      leaves.view,
-      stands.view,
-      things.view,
-      trade.view,
-      effects.behind,
-      finds.back,
-      foes.view,
-      geese.view,
-      shots.view,
-      hero.view,
-      finds.front,
-      furniture.front,
-      effects.front,
-    ],
-  })
+  let seen: Corner = { x: 0, y: 0, scale: 1 }
+  /** From the back to the front. In this order they step, and are drawn. */
+  const layers: readonly Layer[] = [
+    { view: room.middle },
+    laundry,
+    { view: furniture.view, draw: furniture.draw },
+    { ...roomName, draw: () => roomName.draw(world) },
+    leaves,
+    stands,
+    things,
+    trade,
+    { view: effects.behind },
+    { view: finds.back, draw: finds.draw },
+    foes,
+    { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
+    shots,
+    hero,
+    { view: finds.front },
+    { view: furniture.front },
+    {
+      view: effects.front,
+      step: (now) => effects.step(now, seen),
+      draw: (_run, alpha) => effects.draw(alpha),
+    },
+  ]
+  const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({ children: [hud.view, story.view] })
   /** The room, from the world outside to what is nearer than the hero. */
   const scene = new Container({
@@ -98,7 +110,6 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   })
   const run = new Container({ children: [scene, room.note, veil, edge] })
   root.addChild(run, screens.view)
-  let seen: Corner = { x: 0, y: 0, scale: 1 }
 
   /** Since when a run waits for its first room, in milliseconds. */
   let waitsSince: number | null = null
@@ -135,16 +146,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       ]) {
         view.tint = light * 0x10101
       }
+      // The room is lit by what stands in it.
       furniture.step(now)
       flashes.step()
       room.step(now, furniture.lights())
-      roomName.step(now)
-      laundry.step(now)
-      trade.step(now)
-      foes.step(now)
-      geese.step(now)
-      hero.step(now)
-      effects.step(now, seen)
+      for (const { step } of layers) step?.(now)
       hud.step(now, seen)
       story.step(now)
     },
@@ -187,19 +193,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
           STAGE_WIDTH / 2 - camera.x * camera.scale,
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
-        roomName.draw(world)
-        furniture.draw(screen.run, alpha)
-        laundry.draw()
-        leaves.draw(screen.run, alpha)
-        stands.draw(screen.run, alpha)
-        things.draw(screen.run, alpha)
-        trade.draw(screen.run, alpha)
-        finds.draw(screen.run, alpha)
-        foes.draw(screen.run, alpha)
-        geese.draw(alpha)
-        shots.draw(screen.run, alpha)
-        hero.draw(screen.run, alpha)
-        effects.draw(alpha)
+        for (const { draw } of layers) draw?.(screen.run, alpha)
         hud.draw(game, seconds, seen)
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0

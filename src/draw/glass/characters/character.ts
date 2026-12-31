@@ -1,4 +1,5 @@
 import type { Mood } from "@/src/draw/moods/mood"
+import type { Cut } from "../cuts"
 import type { Cutter } from "../sheet"
 import type { WindowName } from "../windows"
 
@@ -13,6 +14,8 @@ export type Character = Readonly<{
   hues?: Pick<Mood, "wall" | "column" | "niche" | "deep">
   /** The colors of its stone. */
   stone?: readonly string[]
+  /** How its stone is cut, if it isn't laid in courses. */
+  stoneCut?: Cut
   /** Which great window it has, or none. */
   window?: WindowName | null
   /** Where the light that pours in comes from, and what it seems to come through. */

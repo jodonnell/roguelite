@@ -1,7 +1,7 @@
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
 import type { Cells } from "./cells"
-import { bricks, fan, shards, strips } from "./cuts"
+import { bricks, type Cut, fan, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { cutSlants, stoneOf } from "./slants"
 import { cornerVault, windowShape } from "./ribs"
@@ -39,9 +39,17 @@ type StoneOptions = Readonly<{
   hasStairs: boolean
   /** Whether anything is let into thick stone. */
   hasNiches: boolean
+  /** How it is cut, if it isn't laid in courses. */
+  stoneCut?: Cut
 }>
 
-const cutMass = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
+const cutMass = ({
+  sheet,
+  cells,
+  mood,
+  hasStairs,
+  stoneCut = bricks(118, CELL, 5),
+}: StoneOptions) => {
   const { isSolid } = cells
   /** How many cells it is to the open: deep stone is nearly black. */
   const depthAt = (x: number, y: number) => {
@@ -60,7 +68,7 @@ const cutMass = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
     colors: mood.stone,
     light: (x, y) => [0, 0.5, 0.36, 0.27, 0.22][depthAt(x, y)],
     unlit: 0.72,
-    cut: bricks(118, CELL, 5),
+    cut: stoneCut,
     inner: 3.4,
     lead: 7,
   })

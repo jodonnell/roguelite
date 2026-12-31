@@ -18,6 +18,8 @@ type Hit = Readonly<{
   /** The health that the foe has when nothing has hit it yet. */
   health: number
   hasFelled: boolean
+  /** Small harm goes on and on: its number doesn't hop, and is small if alone. */
+  isQuiet?: boolean
   /** Where the blow lands, which way it goes, and where the number should go. */
   from: PointData
   direction: number
@@ -117,6 +119,9 @@ const WHITE = "#ffffff"
 const LOST = "#ff3b30"
 const HEALED = "#8df58a"
 const GOLD = "#ffd24a"
+
+/** Of harm that no blow came with. */
+const QUIET_SIZE = 0.62
 
 const RAYS = 9
 /** How far they reach to each side, so that they cover nothing either. */
@@ -242,6 +247,7 @@ export const createNumbers = (
     damage,
     health,
     hasFelled,
+    isQuiet = false,
     from,
     direction,
     to,
@@ -266,10 +272,14 @@ export const createNumbers = (
           ? SCRATCH
           : PLAIN
     // Each blow that is added makes it larger too, but not without end.
-    const blows = (known?.blows ?? 0) + 1
-    const grown = Math.min(MOST_GROWN, (blows - 1) * GROWN_BY)
+    const blows = (known?.blows ?? 0) + (isQuiet ? 0 : 1)
+    const grown = Math.min(MOST_GROWN, Math.max(0, blows - 1) * GROWN_BY)
     const plain = 0.8 + 0.28 * clamp((share - PLAIN_FROM) / 0.6)
-    const size = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
+    const loud = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
+    const size = blows === 0 ? QUIET_SIZE : loud
+    const holds = hasFelled || isMighty ? 32 : 24
+    // One that is there already only counts on, where it is.
+    const isCounting = isQuiet && known !== undefined
     const rays = hasFelled
       ? Array.from({ length: RAYS }, (_, i) =>
           partOf(sheet.petal, colors[i % colors.length], {
@@ -280,7 +290,7 @@ export const createNumbers = (
         )
       : []
     const letters = spell(
-      String(Math.round(value)),
+      String(Math.max(1, Math.round(value))),
       color,
       hasFelled || isMighty,
     )
@@ -293,13 +303,14 @@ export const createNumbers = (
         blows,
         // The next blow makes it jump where it is.
         from: known ? placeOf(known, 0) : from,
-        to,
+        to: isCounting ? known.to : to,
+        age: isCounting ? SNAP_STEPS : 0,
         size,
         snap: hasFelled ? 0.9 : isMighty ? 0.75 : 0.6,
         tilt: direction * 0.07,
-        holds: hasFelled || isMighty ? 32 : 24,
+        holds: isCounting ? holds + SNAP_STEPS : holds,
       },
-      busy,
+      isCounting ? [] : busy,
     )
   }
 

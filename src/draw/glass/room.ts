@@ -485,6 +485,7 @@ export const cutRoom = ({
     seed,
     hasStairs: looks?.slopes === "stairs",
     hasNiches: character.hasRoses ?? true,
+    stoneCut: character.stoneCut,
   })
   character.front?.(ground.cut, seed)
   cutWays(ground.cut, mood, ways)
