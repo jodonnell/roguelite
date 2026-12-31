@@ -70,13 +70,15 @@ export const createStreaks = (): Streaks => {
 
   const takeSweep = ({ glass, colors }: StreakLook): Sweep | null => {
     if (!glass) return null
-    const sweep = spare.get(glass)?.pop() ?? createSweep(glass, colors[0])
+    const known = spare.get(glass)?.pop()
+    if (known) return known
+    const sweep = createSweep(glass, colors[0])
     sweeps.addChild(sweep.view)
     return sweep
   }
   const putAway = ({ look: { glass }, sweep }: Streak) => {
     if (!glass || !sweep) return
-    sweeps.removeChild(sweep.view)
+    sweep.view.visible = false
     spare.set(glass, [...(spare.get(glass) ?? []), sweep])
   }
 

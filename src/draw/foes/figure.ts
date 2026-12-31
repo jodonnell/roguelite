@@ -124,6 +124,7 @@ type Light = Readonly<{
 
 const SCALE = 0.7
 const FLASH_STEPS = 6
+const SMALL_FLASH_STEPS = 2
 /** How far light runs through its glass in a step, and when it is dangerous. */
 const RUNNING_LIGHT = 0.075
 const RACING_LIGHT = 0.24
@@ -386,7 +387,8 @@ const joinParts = (glass: FoeGlass) => {
 export type FoeFigure = Readonly<{
   view: Container
   /** A blow has hit it, that goes this way. */
-  hit: (direction: number) => void
+  /** One of many small hits lights it up for a shorter time. */
+  hit: (direction: number, isSmall?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
   draw: (foe: Foe, alpha: number) => void
   /** How far it reaches in the room, as it is drawn, with its light or without. */
@@ -570,9 +572,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   return {
     view,
-    hit(direction) {
-      flashSteps = FLASH_STEPS
-      squash.hit(-0.22)
+    hit(direction, isSmall = false) {
+      flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
+      squash.hit(isSmall ? -0.08 : -0.22)
       const away = direction * (facing || 1)
       tilt.kick(away * 0.09)
       for (const joint of joints) joint.kick(-away * 0.12)

@@ -30,6 +30,7 @@ const deedsOf = ({ stats }: Run): [Deed, string][] => [
   ["attack", "Attack"],
   ["plunge", "Plunge, in the air"],
   ["drop", "Drop through a floor"],
+  ["take", "Take a weapon"],
   ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
   ...(stats.fireflies > 0
     ? ([["spell", "Send out fireflies"]] as [Deed, string][])

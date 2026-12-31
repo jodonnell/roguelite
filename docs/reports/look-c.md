@@ -31,6 +31,7 @@ gold and teal light lies on the floor under him now. The magpie took his place a
 
 ## What is weak
 
+- The weapons that are found are of the older glass, and leave panes behind as the bellguard's does.
 - Only four of all characters look like this. The other heroes and foes look flat beside them until they are drawn too.
 - Beside them, the bellguard's straight cuts and the panes that his sword leaves are of an older hand. I left them, as you like him.
 - Splinters, rings and stars of a hit are still flat, and lie over the hurt faces for a moment.
@@ -58,6 +59,7 @@ With five candlebacks and the tollcrab, which is more than any room has, against
 - `glass/paintPart.ts` and `glass/part.ts`: a shape can have `flow`, and a part can `run` light. Other glass is painted as before.
 - `glass/streaks.ts`: a streak can be bent glass instead of panes.
 - `heroes/figure.ts` and `foes/figure.ts`: `lights`, `pool`, `sways` and `sweeps`, all of which can be left out. Smoother bending is for all.
+- `weapons/weapon.ts`: a weapon that is found has neither the lantern's light nor the sweep of the one it replaces.
 - `test/draw/`: two tests find the parts of a hero one place further on, as the light on the floor comes first.
 
 `src/sim/` is untouched.
