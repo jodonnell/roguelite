@@ -22,10 +22,11 @@ export const someOf = (set: SetName, count: number, tier = 0): Worn => {
 
 /**
  * A hero in a wide, empty room, who wears so many pieces of a set. These change
- * no stats, so that a test sees only what the set does by itself.
+ * no stats, and all blows are the same, so that a test sees only what the set does
+ * by itself.
  */
 export const inField = (set: SetName, count: number): Run => {
-  const run = fieldWith([])
+  const run = fieldWith([], { ownAttack: null })
   run.gear.worn = someOf(set, count)
   run.gear.lying = []
   return run

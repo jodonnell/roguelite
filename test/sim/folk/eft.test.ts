@@ -21,6 +21,7 @@ const bet = (id: string) => {
   // One that does nothing is enough.
   const { x, y } = run.hero
   run.rooms[hall].foes = [createFoe("candleback", 90, x + 400, y)]
+  run.rooms[hall].siege = null
   play(run, {}, 2)
   return { run, guest, staked: RICH - run.gold }
 }

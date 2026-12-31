@@ -19,9 +19,10 @@ import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
 import { wantsKnack } from "./knacks"
+import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
-import { type Bell, bellIn, DUCKS } from "./ducking"
+import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { type Ways, waysThrough } from "./ways"
@@ -385,7 +386,7 @@ export const createBot = (
       struck: [...struck],
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
-    const bell: Bell | null = bellIn(run)
+    const bell: Bell | null = bellIn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = roomNow()
@@ -394,16 +395,17 @@ export const createBot = (
     let isSafeFrom = 0
     let hasRung = false
     let plucked: Forecast[number]["shots"][number] | null = null
+    const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
-    const hurt = (damage: number, t: number, isBlow = true) => {
-      const caught = bell?.take(hero, t, isBlow)
+    const hurt = (damage: number, t: number, isLight = true) => {
+      const caught = bell?.take(t, isLight)
       if (caught) {
         isInVain = false
         worth += caught.worth
         const sight = seen[Math.min(t, seen.length - 1)]
-        for (const foe of caught.isRung ? sight.foes : []) {
-          calm.set(foe.id, t + (bell?.calms(hero, foe) ?? 0))
+        for (const foe of caught.isRung ? (sight?.foes ?? []) : []) {
+          calm.set(foe.id, t + (bell?.calms(foe) ?? 0))
         }
         return
       }
@@ -423,6 +425,7 @@ export const createBot = (
       plain: number,
       t: number,
       how: "swing" | "plunge",
+      { isMighty, stopAt }: Partial<ReturnType<typeof weightOf>> = {},
     ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
@@ -436,8 +439,10 @@ export const createBot = (
         const kind = kindOf(foe.kind)
         const way: Direction = hero.facing
         const asIf = { ...run, hero }
-        const isAnswer = !!kind.counter?.isMet(foe, how, might > 1)
-        const isCovered = might === 1 && !fencer?.isMighty() && !isAnswer
+        stopAt?.(foe)
+        const isStrong = isMighty || might > 1 || !!fencer?.isMighty()
+        const isAnswer = !!kind.counter?.isMet(foe, how, isStrong)
+        const isCovered = !isStrong && !isAnswer
         const isGuarded = isCovered && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
@@ -496,16 +501,25 @@ export const createBot = (
     }
     let t = 0
     for (; t < LONGEST; t += 1) {
-      if (t === p.castAt) bell?.duck(hero, t)
-      bell?.step(hero, t)
+      if (t === p.castAt) bell?.duck(t)
+      bell?.step(t)
       fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
       const wasGrounded = hero.isGrounded
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
       // Furniture holds it too, as far as it stays where it is.
       if (imagined) holdOnLedges(imagined, wasGrounded, NO_RIDE)
       events.length = 0
-      worth +=
-        acrobat?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? []) ?? 0
+      const inSight = seen[Math.min(t, seen.length - 1)]
+      for (const clang of bell?.clangs(inSight?.foes ?? [], t) ?? []) {
+        const { foe, damage, calm: steps } = clang
+        const health = left.get(foe.id) ?? foe.health
+        const dealt = Math.min(health, damage)
+        left.set(foe.id, health - dealt)
+        const isFelled = health > 0 && dealt >= health
+        worth += (dealt + (isFelled ? FELL_WORTH : 0)) * (1 - t / 130)
+        calm.set(foe.id, health <= dealt ? 1e9 : t + steps)
+      }
+      worth += acrobat?.step(inSight?.foes ?? []) ?? 0
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
@@ -518,10 +532,17 @@ export const createBot = (
           events.length = 0
         }
       }
+      const weight = weightOf(run, hero)
       const swing = swingBox(hero, stats)
-      if (swing && hitIn(swing, blowStats(hero, stats).damage, t, "swing")) {
-        acrobat?.hit()
-        fencer?.hit()
+      if (swing) {
+        const { damage } = blowStats(hero, stats)
+        if (hitIn(swing, damage, t, "swing", weight)) {
+          acrobat?.hit()
+          fencer?.hit()
+        }
+      }
+      if (weight.blow) {
+        hitIn(weight.blow.box, weight.blow.damage, t, "swing", weight)
       }
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
@@ -554,9 +575,10 @@ export const createBot = (
         for (const foe of acrobat?.isPassing() ? [] : (sight?.foes ?? [])) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
-          if (isHarmless?.(foe)) continue
+          const isOff = weight.isRolledOver(foe) || bell?.wardsOff(foe)
+          if (isHarmless?.(foe) || isOff) continue
           if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
-          hurt(touch, t, foe.mood === "strike")
+          hurt(touch, t)
           break
         }
         const { house } = sight ?? {}
@@ -564,6 +586,12 @@ export const createBot = (
           hurt(HOUSE_DAMAGE, t)
         }
         for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
+          if (parried.some((one) => isSameShot(shot, one))) continue
+          if (bell?.parries(shot)) {
+            parried.push(shot)
+            worth += TOLL_WORTH
+            continue
+          }
           if (!overlaps(box, boxOf(shot)) || isSameShot(shot, plucked)) continue
           hurt(shot.damage, t)
           break
@@ -576,7 +604,9 @@ export const createBot = (
       ) {
         hurt(SPIKES_DAMAGE, t, false)
       }
-      if (t >= LOOKAHEAD && hero.isGrounded) break
+      // It thinks a blow that is held back through to its end.
+      const isHeld = p.attackFor > 1 && hero.move === "swing"
+      if (t >= LOOKAHEAD && hero.isGrounded && !isHeld) break
     }
     // Whoever has seen it knows by now that a wall catches its claw.
     const [crab] = seen[0]?.foes ?? []

@@ -298,7 +298,7 @@ const stacks = (cut: Cutter) => {
   crate(cut, [55, 13, 5, 3], 1)
   crate(cut, [58, 10, 5, 3], 2)
   crate(cut, [60, 13, 3, 3], 3)
-  crate(cut, [59, 7, 4, 3], 0)
+  crate(cut, [58, 7, 5, 3], 0)
   // The stand for the rocket, with the soot of those before it
   cut(cells([42.6, 16, 43.1, 15.3, 45.9, 15.3, 46.4, 16]), {
     ...IRON,

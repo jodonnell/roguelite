@@ -1,9 +1,8 @@
 import { turnToHero } from "@/src/sim/foes/foe"
-import { launch } from "@/src/sim/shots"
+import { spitBall } from "@/src/sim/foes/inkBall"
 import type { Champion } from "./champion"
 
-const BALL_SPEED = 6.6
-const BALL_UP = 8
+const BALL = { damage: 16, bounces: 5 }
 const STRIKE_STEPS = 20
 
 /** It spits out a great ball of ink that bounces along. Hit it, and it goes back. */
@@ -22,19 +21,7 @@ export const sloshpot: Champion = {
     },
     strike(foe, run) {
       foe.vx = 0
-      if (foe.moodSteps === 1) {
-        launch(run, {
-          look: "ball",
-          size: 64,
-          damage: 16,
-          gravity: 0.5,
-          x: foe.x + (foe.facing * foe.width) / 2,
-          y: foe.y - foe.height * 0.35,
-          vx: foe.facing * BALL_SPEED,
-          vy: -BALL_UP,
-          bounces: 5,
-        })
-      }
+      if (foe.moodSteps === 1) spitBall(foe, run, BALL)
       return foe.moodSteps < STRIKE_STEPS ? "on" : "done"
     },
   },

@@ -11,6 +11,7 @@ import {
   costOf,
   createLegacy,
   endRun,
+  leftOf,
   type Legacy,
 } from "@/src/sim/legacy"
 import { draw, seedRandom } from "@/src/sim/random"
@@ -27,6 +28,8 @@ import {
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import type { Left } from "@/src/sim/leftBehind"
 import { type SpellName, spells } from "@/src/sim/spells"
 import type { ShotLook } from "@/src/sim/shots"
 import { isWon } from "@/src/sim/room"
@@ -153,6 +156,9 @@ export type Setting = Readonly<{
   worn?: Worn
   renown?: number
   isPlain?: boolean
+  /** How many heirs went before, and what the last has left. Without it, all is open. */
+  gone?: number
+  left?: Left
   /** Only castles with this boss room, if it is said. */
   boss?: RoomName
   /** Whether it lures foes to what stands in rooms. */
@@ -172,6 +178,8 @@ const startWith = ({
   boss,
   worn = {},
   renown = 0,
+  gone,
+  left,
 }: Setting): Run => {
   for (let i = 0; ; i += 1) {
     const run = startRun({
@@ -181,6 +189,8 @@ const startWith = ({
       stats: statsOf(heir, levels, null, worn),
       color: 0,
       gear: { worn, renown },
+      gone,
+      left,
     })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
@@ -449,7 +459,8 @@ export const playLegacy = (
   const legacy = createLegacy(seed)
   const results: Result[] = []
   while (results.length < most && legacy.bosses === 0) {
-    const [heir] = drawHeirs(legacy)
+    const gone = legacy.family.length
+    const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
     // The workshop comes first, as what it makes is cheap beside a feather.
     const made = isPlain ? 0 : visitWorkshop(legacy)
     shop(legacy)
@@ -462,6 +473,8 @@ export const playLegacy = (
       isPlain,
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
+      gone,
+      left: leftOf(legacy),
       boss,
     })
     endRun(legacy, run)

@@ -1,5 +1,7 @@
 import { launch } from "@/src/sim/shots"
+import { ASK, windupOf } from "./ask"
 import { type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
+import { spitBall } from "./inkBall"
 
 const NOTICES = 1000
 const IDLE_STEPS = 40
@@ -10,6 +12,14 @@ const BLOT_GRAVITY = 0.45
 const BLOT_SPEED = 12
 /** A blot is in the air for at least this long, so that it can be seen. */
 const LEAST_FLIGHT = 36
+
+/** It spits a ball only along its own floor, and not from far. */
+const BALL = { damage: 14, bounces: 3 }
+const LEVEL = 100
+const BALL_FROM = 780
+
+const isOnLevel = ({ y, distance }: { y: number; distance: number }) =>
+  Math.abs(y) < LEVEL && distance < BALL_FROM
 
 /** An inkpot on two feet that flings its own ink, high and far. */
 export const sloshpot: FoeKind = {
@@ -35,10 +45,12 @@ export const sloshpot: FoeKind = {
         break
       case "windup":
         turnToHero(foe, run)
-        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
+        if (foe.moodSteps >= windupOf(foe, run, WINDUP_STEPS, isOnLevel(way)))
+          setMood(foe, "strike")
         break
       case "strike":
-        if (foe.moodSteps === 1) {
+        if (foe.moodSteps === 1 && foe.attack === ASK) spitBall(foe, run, BALL)
+        else if (foe.moodSteps === 1) {
           const y = foe.y - foe.height
           const steps = Math.max(LEAST_FLIGHT, way.distance / BLOT_SPEED)
           const down = run.hero.y - run.hero.height / 2 - y

@@ -135,7 +135,8 @@ describe("the bramble garters", () => {
   /** Dashes through two foes, with nothing that could hurt the hero. */
   const dashThrough = (level: number) => {
     const run = wearing("brambleGarters", { level, floor: "#..@.c..c......#" })
-    run.stats.dashes = 1
+    // A dash that hits nobody by itself.
+    Object.assign(run.stats, { dashes: 1, ownDash: null })
     run.hero.safeSteps = 1000
     run.hero.dashes = 1
     const events = play(run, { dash: true }, 1)

@@ -14,7 +14,8 @@ const swing = (run: Run, times: number) => {
   }
 }
 const lossTo = (finds: readonly FindName[], act: (run: Run) => void) => {
-  const run = fieldWith(finds)
+  // With blows that are all the same.
+  const run = fieldWith(finds, { ownAttack: null })
   const foe = putFoe(run, 100)
   act(run)
   return { run, foe, loss: lossOf(foe) }
