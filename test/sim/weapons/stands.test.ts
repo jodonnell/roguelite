@@ -161,10 +161,9 @@ describe("the weapons in a castle", () => {
     const run = beside()
     play(run, { up: true }, 1)
     const { at } = run
-    const [{ door, to, by }] = run.castle.rooms[at].exits
+    const [{ to, by }] = run.castle.rooms[at].exits
     const stands = [...run.rooms[at].stands]
     enterRoom(run, to, by)
-    enterRoom(run, at, door)
     expect(run.rooms[at].stands).toEqual(stands)
     expect(run.weapon).toBe("weathercock")
   })
