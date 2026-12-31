@@ -1,7 +1,13 @@
 import { boxOf, type Box, overlaps } from "@/src/sim/body"
 import { boxAround, secretOf, solve } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, setState, tell } from "./piece"
+import {
+  type FurnitureKind,
+  KEEPS_QUIET,
+  type Piece,
+  setState,
+  tell,
+} from "./piece"
 
 /** It hangs this high over the floor, low enough for the shortest foe. */
 export const BELL = { width: 92, height: 104, high: 34 }
@@ -48,6 +54,7 @@ const NEAR = 40
  * throws that somebody against it.
  */
 export const foesBell: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: (piece) => (piece.state === "" ? [bellBox(piece)] : []),
   struck: (piece, run) =>
     tell(run, piece, "clonks", { x: piece.x, y: piece.y - BELL.high }),

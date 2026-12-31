@@ -6,7 +6,13 @@ import {
   solve,
 } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, setState, tell } from "./piece"
+import {
+  type FurnitureKind,
+  KEEPS_QUIET,
+  type Piece,
+  setState,
+  tell,
+} from "./piece"
 
 /** How large it is to each side of its middle, and how high that is over the floor. */
 export const SHUTTERS = { wide: 52, tall: 62, high: 190 }
@@ -38,6 +44,7 @@ const slam = (piece: Piece, run: Run) => {
 
 /** A window that is shy. `turn` is how far it is open, from 0 to 1. */
 export const shyShutters: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: ({ state, x, y }) =>
     state === "open"
       ? []

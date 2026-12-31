@@ -6,7 +6,13 @@ import {
   solve,
 } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, setState, tell } from "./piece"
+import {
+  type FurnitureKind,
+  KEEPS_QUIET,
+  type Piece,
+  setState,
+  tell,
+} from "./piece"
 
 export const KNIGHT = { width: 84, height: 168 }
 const GREETS_WITHIN = 4.5 * CELL
@@ -30,6 +36,7 @@ const isBowing = ({ x }: Piece, { hero }: Run) =>
 
 /** An empty suit of armor with very good manners. `turn` is how far it bows. */
 export const politeKnight: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: (piece) =>
     piece.state === "gives"
       ? []

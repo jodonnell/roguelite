@@ -1,7 +1,7 @@
 import { boxOf, overlaps } from "@/src/sim/body"
 import { boxAround, partsOf, secretOf, solve } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, tell } from "./piece"
+import { type FurnitureKind, KEEPS_QUIET, type Piece, tell } from "./piece"
 
 export const PINWHEEL = { reach: 46, high: 124 }
 /** For so many steps it goes on by itself. All have to turn at the same time. */
@@ -24,6 +24,7 @@ const blow = (piece: Piece, run: Run) => {
 
 /** Some paper on a stick. The wind of a dash turns it, and so does any blow. */
 export const pinwheel: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: (piece) => [boxOfWheel(piece)],
   struck: blow,
   step(piece, run) {

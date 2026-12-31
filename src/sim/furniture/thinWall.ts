@@ -3,7 +3,13 @@ import { CELL } from "@/src/sim/grid"
 import { digOut, openWay } from "@/src/sim/secrets/open"
 import { secretOf, solve } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, setState, tell } from "./piece"
+import {
+  type FurnitureKind,
+  KEEPS_QUIET,
+  type Piece,
+  setState,
+  tell,
+} from "./piece"
 
 /** How high all walls are that give way, in cells. */
 export const WALL_HIGH = 3
@@ -50,6 +56,7 @@ const open = (piece: Piece, run: Run) => {
  * plunge breaks it, and a few blows do as well. Behind it is a hollow, or a way that was walled up.
  */
 const wall: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: (piece) => (piece.state === "" ? [faceBox(piece, BEFORE)] : []),
   struck(piece, run) {
     const isPlunge = run.hero.move === "plunge"

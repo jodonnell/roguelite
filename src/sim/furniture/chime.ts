@@ -1,7 +1,7 @@
 import { partsOf, secretOf, solve, boxAround } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import type { Laid } from "@/src/sim/secrets/secret"
-import { type FurnitureKind, setState, tell } from "./piece"
+import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 
 /** How high over its foot it hangs, and how large it is to each side. */
 export const CHIME_HIGH = 118
@@ -45,6 +45,7 @@ const strike = (run: Run, laid: Laid, id: number) => {
 
 /** One of a few panes on strings, which want to be struck in their order. */
 export const chime: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: ({ x, y }) => [
     boxAround({ x, y: y - CHIME_HIGH + CHIME }, CHIME, 2 * CHIME),
   ],

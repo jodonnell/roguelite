@@ -1,5 +1,5 @@
 import { boxAround, secretOf, solve } from "@/src/sim/secrets/secret"
-import { type FurnitureKind, setState, tell } from "./piece"
+import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 
 export const DRUM = { width: 128, height: 66 }
 /** So many bounces wake it, if there is no landing in between. */
@@ -7,6 +7,7 @@ export const DRUM_BEATS = 3
 
 /** A drum that is asleep. `length` is how many bounces it has heard in a row. */
 export const sleepyDrum: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: (piece) => [boxAround(piece, DRUM.width / 2, DRUM.height)],
   struck(piece, run) {
     if (piece.state === "awake") return

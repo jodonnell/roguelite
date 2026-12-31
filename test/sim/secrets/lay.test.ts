@@ -16,6 +16,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import { newRun, play, playUntil } from "../play"
 import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
 import { partsOf, pieceIn, solve } from "@/src/sim/secrets/secret"
+import { askedOf } from "@/src/sim/stepFurniture"
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
 
@@ -131,6 +132,20 @@ describe("the secrets of a castle", () => {
       }
     }
     expect(near).toBeGreaterThan(0)
+  })
+
+  it("never glint, as what does is no secret", () => {
+    for (const name of SECRET_NAMES) {
+      const { run, laid } = castleWith(name)
+      const ids = [laid.room, laid.keptIn, laid.sign?.room ?? laid.room]
+      for (const room of ids) {
+        const hidden = new Set([...laid.parts, laid.keepsake, laid.sign?.piece])
+        run.at = room
+        for (const piece of run.rooms[room].pieces) {
+          if (hidden.has(piece.id)) expect(askedOf(piece, run)).toEqual([])
+        }
+      }
+    }
   })
 
   it("are never needed: no way on is walled up for them", () => {

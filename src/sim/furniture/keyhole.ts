@@ -1,5 +1,5 @@
 import { boxAround, secretOf, solve } from "@/src/sim/secrets/secret"
-import { type FurnitureKind, setState, tell } from "./piece"
+import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 
 /** A little door in the wall, whose foot is this high over the floor. */
 export const KEYHOLE = { width: 84, height: 116, high: 50 }
@@ -7,6 +7,7 @@ const OPENS_WITHIN = 110
 
 /** It has a keyhole of an odd shape, and one key that fits. */
 export const keyhole: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: (piece) =>
     piece.state === ""
       ? [

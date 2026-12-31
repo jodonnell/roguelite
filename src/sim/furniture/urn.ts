@@ -1,5 +1,5 @@
 import { boxAround, partsOf, secretOf, solve } from "@/src/sim/secrets/secret"
-import { type FurnitureKind, setState, tell } from "./piece"
+import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 
 export const URN = { width: 66, height: 84 }
 /** For so long they keep their lids shut when it was the wrong one. */
@@ -7,6 +7,7 @@ const SULKS_STEPS = 420
 
 /** One of three pots, of which one has something in it. */
 export const urn: FurnitureKind = {
+  asks: KEEPS_QUIET,
   boxes: (piece) =>
     piece.state === "" ? [boxAround(piece, URN.width / 2, URN.height)] : [],
   struck(piece, run) {
