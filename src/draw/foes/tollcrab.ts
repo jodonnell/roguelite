@@ -1,7 +1,7 @@
 import { fan } from "../glass/cuts"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
-import { easeOut, overshoot } from "../pose"
+import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
@@ -411,8 +411,8 @@ export const tollcrab: FoeGlass = {
         backPincer: { turn: 0.4 },
         ...allLegs(() => ({ y: 0 })),
       },
-      steps: 26,
-      ease: overshoot,
+      steps: 50,
+      ease: creep,
     },
     "strike toll": {
       pose: {
@@ -434,10 +434,10 @@ export const tollcrab: FoeGlass = {
         bell: { y: 6, turn: 0.05 },
         farStalk: { turn: 0.5 },
         nearStalk: { turn: 0.65 },
-        frontArm: { turn: 0.1, wide: -0.6 },
-        frontClaw: { turn: 0 },
-        backArm: { turn: -0.1, wide: -0.6 },
-        backClaw: { turn: 0 },
+        frontArm: { turn: -0.2, wide: -0.6 },
+        frontClaw: { turn: -0.35 },
+        backArm: { turn: 0.2, wide: -0.6 },
+        backClaw: { turn: 0.35 },
         ...allLegs((_, way) => ({ turn: way * -0.2, y: 6 })),
       },
       steps: 16,
@@ -459,8 +459,8 @@ export const tollcrab: FoeGlass = {
         backPincer: { turn: 0.6 },
         ...allLegs((_, way) => ({ turn: way * 0.12 })),
       },
-      steps: 18,
-      ease: overshoot,
+      steps: 42,
+      ease: creep,
     },
     "strike scuttle": {
       pose: {
@@ -484,15 +484,15 @@ export const tollcrab: FoeGlass = {
         bell: { y: 22, turn: 0.09, x: 4 },
         farStalk: { turn: -0.55 },
         nearStalk: { turn: 0.75 },
-        frontArm: { turn: 0, wide: -0.55 },
-        frontClaw: { turn: -0.1 },
+        frontArm: { turn: -0.3, wide: -0.5 },
+        frontClaw: { turn: -0.35 },
         frontPincer: { turn: -0.3 },
-        backArm: { turn: 0, wide: -0.55 },
-        backClaw: { turn: 0.1 },
+        backArm: { turn: 0.3, wide: -0.5 },
+        backClaw: { turn: 0.35 },
         ...allLegs((_, way) => ({ turn: way * -0.42, y: 12 })),
       },
       steps: 9,
-      ease: overshoot,
+      ease: easeOut,
     },
     // Both claws go up over the bell, open, to break bits off it.
     "windup peal": {
@@ -508,8 +508,8 @@ export const tollcrab: FoeGlass = {
         backClaw: { turn: 0.35, wide: 0.15, tall: 0.15 },
         backPincer: { turn: 0.7 },
       },
-      steps: 20,
-      ease: overshoot,
+      steps: 46,
+      ease: creep,
     },
     "strike peal": {
       pose: {
@@ -517,10 +517,10 @@ export const tollcrab: FoeGlass = {
         bell: { tall: -0.1, wide: 0.06, y: 6 },
         farStalk: { turn: -0.5 },
         nearStalk: { turn: 0.5 },
-        frontArm: { turn: -1.75, wide: 0.35 },
-        frontClaw: { turn: -1.35 },
-        backArm: { turn: 1.75, wide: 0.35 },
-        backClaw: { turn: 1.35 },
+        frontArm: { turn: -1.1, wide: 0 },
+        frontClaw: { turn: -1.5 },
+        backArm: { turn: 1.1, wide: 0 },
+        backClaw: { turn: 1.5 },
       },
       steps: 3,
     },
@@ -530,11 +530,11 @@ export const tollcrab: FoeGlass = {
         bell: { turn: -0.04, y: 4 },
         farStalk: { turn: 0.35 },
         nearStalk: { turn: 0.5 },
-        frontArm: { turn: 0.1, wide: -0.55 },
-        frontClaw: { turn: 0 },
+        frontArm: { turn: -0.2, wide: -0.55 },
+        frontClaw: { turn: -0.35 },
         frontPincer: { turn: -0.2 },
-        backArm: { turn: -0.1, wide: -0.55 },
-        backClaw: { turn: 0 },
+        backArm: { turn: 0.2, wide: -0.55 },
+        backClaw: { turn: 0.35 },
         backPincer: { turn: 0.2 },
         ...allLegs((_, way) => ({ turn: way * -0.1, y: 4 })),
       },
@@ -563,6 +563,11 @@ export const tollcrab: FoeGlass = {
       mood === "strike" || mood === "rest"
         ? Math.sin(moodSteps * 0.85) * 0.05 * Math.exp(-moodSteps / 16)
         : 0
+    /** One claw beats on the bell, and then the other. */
+    const beat = (when: number) =>
+      mood === "strike" && attack === "peal"
+        ? Math.max(0, Math.sin(moodSteps * 0.42 + when)) * 0.55
+        : 0
     const strain = mood === "windup" ? Math.sin(time * 1.3) * 0.012 : 0
     const reel = mood === "rest" ? Math.sin(time * 0.12) * 0.14 : 0
     /** One more crack when it is down to half, and another near its end. */
@@ -578,8 +583,8 @@ export const tollcrab: FoeGlass = {
       rightCrack: { wide: opened(85), tall: opened(85) },
       farStalk: { turn: Math.sin(time * 0.045) * 0.1 + reel },
       nearStalk: { turn: Math.sin(time * 0.051 + 1) * 0.1 - reel },
-      frontArm: { turn: breath * 0.05 },
-      backArm: { turn: -Math.sin(time * 0.06 + 1) * 0.05 },
+      frontArm: { turn: breath * 0.05 + beat(0) },
+      backArm: { turn: -Math.sin(time * 0.06 + 1) * 0.05 - beat(Math.PI) },
       frontPincer: { turn: click(0) * 0.45 + snap - 0.12 },
       backPincer: { turn: -click(50) * 0.45 - snap + 0.12 },
       ...allLegs((i, way) => {
