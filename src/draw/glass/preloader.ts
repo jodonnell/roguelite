@@ -14,7 +14,12 @@ type Job<Key, Result> = {
   key: Key
   pieces: Pieces<Result>
   waiting: ((result: Result) => void)[]
+  /** Another thread is at it. */
+  isAway: boolean
 }
+
+/** So many are with another thread at once: what is urgent mustn't wait for more. */
+const MOST_AWAY = 4
 
 /**
  * Makes things ahead of time, one after the other, in pieces that are too small
@@ -37,6 +42,7 @@ export const createPreloader = <Key, Result>(
         key,
         pieces: make(key),
         waiting: [],
+        isAway: false,
       }
       if (!jobs.includes(job)) jobs.push(job)
       if (!onDone) return
@@ -49,11 +55,20 @@ export const createPreloader = <Key, Result>(
     },
     work(ms) {
       const until = now() + ms
-      while (jobs.length > 0 && now() < until) {
-        const [{ key, pieces, waiting }] = jobs
+      while (now() < until) {
+        const away = jobs.filter(({ isAway }) => isAway).length
+        const job = away < MOST_AWAY && jobs.find(({ isAway }) => !isAway)
+        if (!job) return
+        const { key, pieces, waiting } = job
         const { done, value } = pieces.next()
-        if (!done) continue
-        jobs.shift()
+        if (!done) {
+          job.isAway = !!value
+          void value?.then(() => {
+            job.isAway = false
+          })
+          continue
+        }
+        jobs = jobs.filter((other) => other !== job)
         made.set(key, value)
         for (const onDone of waiting) onDone(value)
       }
