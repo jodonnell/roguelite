@@ -5,6 +5,7 @@ import { foeGlasses } from "../foes/index"
 import { championGlasses } from "../champions"
 import { mustBeSeen } from "../sparks/place"
 import { openDoors } from "../sparks/doors"
+import { partings } from "./partings"
 import { GOLD, MOST_SHAKE, WHITE, chance, wayTo } from "./look"
 import type { Finale, Shows, Tools } from "./show"
 
@@ -15,11 +16,9 @@ const DOORS_AFTER = 40
 
 /** Foes that fall, and what follows if it was the last one. */
 export const falls = {
-  foeFell(
-    { x, y, kind, direction },
-    { burst, crack, ring, glow, beams, glint, shakeBy, after, celebrate },
-    run,
-  ) {
+  foeFell({ x, y, kind, direction }, tools, run) {
+    const { burst, crack, ring, glow, beams, glint, shakeBy } = tools
+    const { after, celebrate } = tools
     const colors = foeGlasses[kind].splinters
     const at = { x, y }
     if (kindOf(kind).isBoss) {
@@ -68,6 +67,7 @@ export const falls = {
       life: 38,
       headStart: 2,
     })
+    partings[kind]?.(at, tools)
     shakeBy(15)
     if (!isLast) {
       ring(at, 130 * large, colors)
