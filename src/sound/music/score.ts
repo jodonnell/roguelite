@@ -61,14 +61,15 @@ const isDeep = ({ castle, rooms }: Run) =>
 const scoreOfRun = (run: Run): Score | null => {
   if (run.ending === "won") return HOME
   if (run.ending) return null
-  const { at, castle, rooms } = run
+  const { at, castle, rooms, part, last } = run
   const { foes: here, color } = rooms[at]
   const lords = here.filter((foe) => kindOf(foe).isBoss)
   if (lords.length > 0) {
-    // The crest is kept for the last of the lords.
-    const most = at === castle.lodger ? LAST_PART - 1 : LAST_PART
-    const part = Math.min(most, partOf(lords))
-    return { piece: "boss", part, weight: FOR_PART[part], color }
+    // The crest is kept for the last lord of all.
+    const isLast = part === last && at === castle.boss
+    const most = isLast ? LAST_PART : LAST_PART - 1
+    const turn = Math.min(most, partOf(lords))
+    return { piece: "boss", part: turn, weight: FOR_PART[turn], color }
   }
   const piece = isDeep(run) ? "deeper" : "castle"
   return { piece, part: 0, weight: weightOf(run), color }

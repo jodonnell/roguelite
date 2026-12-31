@@ -16,6 +16,14 @@ export const useKeepsakes = (run: Run) => {
   for (const name of endedOf(run.folk.known)) useKeepsake(run, name)
 }
 
+/** In the parts further in, they still do what they do to the lord there. */
+export const meetAgain = (run: Run) => {
+  for (const name of endedOf(run.folk.known)) {
+    const { lords = 1 } = folkOf(name).keepsake
+    if (lords < 1) weakenLords(run, lords)
+  }
+}
+
 /** What a room gives when somebody first comes into it. */
 export const warmthOf = ({ folk }: Run): number =>
   endedOf(folk.known).reduce(

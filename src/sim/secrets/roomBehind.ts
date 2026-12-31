@@ -44,8 +44,8 @@ export const roomBehind: SecretKind = {
     const { furniture } = templates[HIDDEN]
     const { startColor } = run.rooms[run.castle.boss]
     const hidden = createRoom(plan, [plan.doors[by]], startColor, furniture)
-    hidden.boldness = boldnessAt(away + 1, run.castle)
     hidden.riches = run.rooms[room].riches
+    hidden.boldness = boldnessAt(away + 1, run.castle, undefined, run.part)
     // It is painted with its door open, but has none that anybody could know of.
     hidden.painted = { grid: hidden.grid, doors: hidden.doors }
     hidden.doors = []

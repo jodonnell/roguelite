@@ -1,6 +1,7 @@
 import { type CandleName, candleNames } from "./candles"
 import { drawHeirs, type Heir } from "./heirs"
 import type { Legacy } from "./legacy"
+import { parts } from "./parts"
 import { draw, pick, seedRandom } from "./random"
 import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
 import type { Run } from "./state"
@@ -14,6 +15,8 @@ import { heroOf } from "./upgrades/tree"
 
 /** What everybody has of upgrades there: it is enough for a fair chance. */
 const LEVELS = 12
+/** And so many more for each part further in. */
+const LEVELS_EACH = 4
 const FEWEST_CANDLES = 1
 const MOST_CANDLES = 3
 
@@ -34,6 +37,8 @@ type Daily = Readonly<{
   heir: Heir
   levels: Levels
   candles: readonly CandleName[]
+  /** The part of the castle that it is. Its lord is the last. */
+  part: number
 }>
 
 /** A whole number from a text (FNV-1a), the same everywhere. */
@@ -47,6 +52,7 @@ const numberFrom = (text: string): number => {
 
 export const dailyOf = (day: string): Daily => {
   const keeper = { random: seedRandom(numberFrom(`castle of ${day}`)) }
+  const part = draw(keeper, parts.length)
   const [heir] = drawHeirs(keeper)
   const levels: Levels = {}
   const names = (Object.keys(upgrades) as UpgradeName[]).filter(
@@ -54,7 +60,7 @@ export const dailyOf = (day: string): Daily => {
       upgrades[name].levels < Infinity &&
       (heroOf(name) ?? heir.hero) === heir.hero,
   )
-  for (let i = 0; i < LEVELS; i += 1) {
+  for (let i = 0; i < LEVELS + part * LEVELS_EACH; i += 1) {
     const name = pick(
       keeper,
       names.filter((one) => (levels[one] ?? 0) < upgrades[one].levels),
@@ -68,6 +74,7 @@ export const dailyOf = (day: string): Daily => {
     random: draw(keeper, 2 ** 32),
     heir,
     levels,
+    part,
     candles: candleNames.filter((name) => chosen.has(name)),
   }
 }

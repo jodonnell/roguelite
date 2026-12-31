@@ -131,7 +131,7 @@ export const rewardWithSpell = (run: Run) => {
   const last = fallen.at(-1)
   const hasJustWon =
     isWon(room) && run.events.some(({ type }) => type === "foeFell")
-  if (!hasJustWon || !last || run.ending) return
+  if (!hasJustWon || !last || run.ending || at === run.castle.boss) return
   // One thing at a time to be read, bought or opened.
   const isSold = finds.seller?.room === at
   const isGiven = finds.bundles.some(({ room }) => room === at)

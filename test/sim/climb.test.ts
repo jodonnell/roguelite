@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest"
+import { boldnessAt } from "@/src/sim/climb"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
+import { LAST_PART, parts } from "@/src/sim/parts"
 import { rooms as templates } from "@/src/sim/rooms"
 import { createFoe } from "@/src/sim/stepFoes"
 import { landsApart, turnsIn } from "@/src/sim/turns"
 import { newRun, play, runIn } from "./play"
 
-const RUNS = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
+const RUNS = Array.from({ length: 60 }, (_, seed) =>
+  newRun({ seed, part: seed % parts.length }),
+)
 const HALL = `
 ################################
 #..............................#
@@ -56,8 +60,10 @@ const watch = (boldness: number) => {
 }
 
 describe("the way to the boss", () => {
-  it("begins with rooms that are kind, and ends with the boldest", () => {
-    for (const { castle, rooms } of RUNS) {
+  it("begins with the kindest rooms of a part, and ends with the boldest", () => {
+    for (const { castle, rooms, part } of RUNS) {
+      const most = Math.max(...rooms.map(({ boldness }) => boldness))
+      if (part === LAST_PART) expect(most).toBeGreaterThan(0.85)
       const last = castle.rooms[castle.boss].away - 1
       castle.rooms.forEach(({ away, template }, i) => {
         if (i === castle.boss) return
@@ -66,10 +72,22 @@ describe("the way to the boss", () => {
           expect(rooms[i].boldness).toBe(0)
           return
         }
-        if (away <= 1) expect(rooms[i].boldness).toBe(0)
-        if (away >= last) expect(rooms[i].boldness).toBe(1)
+        if (away <= 1 && part === 0) expect(rooms[i].boldness).toBe(0)
+        if (away >= last) expect(rooms[i].boldness).toBe(most)
         expect(rooms[i].boldness).toBeGreaterThanOrEqual(0)
       })
+    }
+  })
+
+  it("is bolder at each end than the part before, and kinder where one comes in", () => {
+    const { castle } = RUNS[0]
+    const { away } = castle.rooms[castle.boss]
+    for (let part = 1; part <= LAST_PART; part += 1) {
+      const at = (from: number, of: number) =>
+        boldnessAt(from, castle, undefined, of)
+      expect(at(away, part)).toBeGreaterThan(at(away, part - 1))
+      expect(at(0, part)).toBeGreaterThan(at(0, part - 1))
+      expect(at(0, part)).toBeLessThan(at(away, part - 1))
     }
   })
 
@@ -83,7 +101,7 @@ describe("the way to the boss", () => {
       )
       return all.reduce((sum, room) => sum + room.lostFoes, 0) / all.length
     }
-    expect(meanOf((b) => b > 0.6)).toBeGreaterThan(1.5 * meanOf((b) => b === 0))
+    expect(meanOf((b) => b > 0.8)).toBeGreaterThan(1.5 * meanOf((b) => b < 0.2))
   })
 })
 

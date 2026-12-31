@@ -6,8 +6,8 @@ import type { Run } from "@/src/sim/state"
  */
 
 /** The step of the ending in which it sets out, and by which it is everywhere. */
-const LIGHT_FROM = 104
-const LIGHT_TO = 204
+const LIGHT_FROM = 164
+const LIGHT_TO = 264
 /** It takes this long from one door to the next, at most. */
 const DOOR_STEPS = 13
 

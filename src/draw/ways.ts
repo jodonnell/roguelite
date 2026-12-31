@@ -8,8 +8,8 @@ import type { Corner } from "./hud/clear"
 export type OpenWay = Readonly<{
   side: Side
   box: Box
-  /** The number of the room beyond. */
-  to: number
+  /** The number of the room beyond, or null if that is in another part. */
+  to: number | null
   isVisited: boolean
 }>
 
@@ -17,10 +17,18 @@ export type OpenWay = Readonly<{
 export const isLocked = ({ siege }: Room): boolean =>
   siege?.state === "shut" && siege.gates.length > 0
 
-/** The ways out that are open now. The last room of a castle has none. */
-export const openWays = ({ castle, rooms, at }: Run): OpenWay[] => {
+/**
+ * The ways out that are open now. The hall of a lord has only the one that leads
+ * deeper, and only once that lord has fallen.
+ */
+export const openWays = ({ castle, rooms, at, way }: Run): OpenWay[] => {
   const { doors } = rooms[at]
-  if (at === castle.boss || isLocked(rooms[at])) return []
+  if (at === castle.boss) {
+    return way?.isOpen
+      ? [{ side: way.side, box: way.box, to: null, isVisited: false }]
+      : []
+  }
+  if (isLocked(rooms[at])) return []
   return doors.map(({ side, box }, i) => {
     const { to } = castle.rooms[at].exits[i]
     return { side, box, to, isVisited: rooms[to].isVisited }

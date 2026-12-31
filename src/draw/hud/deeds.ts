@@ -28,6 +28,8 @@ export const createDeedsNote = () => {
   let told = ""
   let age = Infinity
   let peace = 0
+  /** At the left, if the way deeper is behind its place at the right. */
+  let x = AT.x
 
   const put = (name: DeedName) => {
     for (const child of card.removeChildren()) child.destroy({ children: true })
@@ -61,6 +63,8 @@ export const createDeedsNote = () => {
         waiting = []
         age = Infinity
       }
+      const isTaken = run.way?.side === "right"
+      x = isTaken ? STAGE_WIDTH - AT.x + SIZE.width : AT.x
       // What the end brings is shown in the chronicle itself.
       if (run.ending) return
       for (const event of run.events) {
@@ -89,7 +93,7 @@ export const createDeedsNote = () => {
       const way = Math.min(age, STAYS_STEPS - age) / COMES_STEPS
       const part = Math.max(0, Math.min(1, way))
       const eased = 1 - (1 - part) ** 3
-      card.position.set(AT.x, AT.y + (SIZE.height + 40) * (1 - eased))
+      card.position.set(x, AT.y + (SIZE.height + 40) * (1 - eased))
     },
   }
 }

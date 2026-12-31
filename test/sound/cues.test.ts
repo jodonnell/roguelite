@@ -80,7 +80,11 @@ describe("what is heard of a run", () => {
   })
 
   it("hears a knock when the hero can't go down through a floor", () => {
-    toRun()
+    const run = toRun()
+    // Onto stone, as there may be a floor under it that it could go down through.
+    const { grid } = hereOf(run)
+    const row = grid.findLastIndex((cells) => cells[1] === "empty")
+    Object.assign(run.hero, { x: 2 * CELL, y: (row + 1) * CELL })
     play(60)
     expect(typesOf(play(2, { jump: true }))).not.toContain("noWayDown")
     play(120)

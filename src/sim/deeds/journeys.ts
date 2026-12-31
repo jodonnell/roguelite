@@ -12,8 +12,8 @@ export const journeys = {
   },
   everyPane: {
     name: "Every Last Pane",
-    how: "Win back all rooms of a castle, and its lord last.",
+    how: "Win back all rooms in one part of the castle, its lord’s hall too.",
     reward: gold(150),
-    inRun: (run) => hasWon(run) && run.rooms.every(isWon),
+    inRun: (run) => run.rooms.every(isWon),
   },
 } satisfies Record<string, Deed>

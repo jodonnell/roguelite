@@ -1,6 +1,7 @@
 import { sinceOf } from "@/src/sim/almanac"
+import { ordinalOf } from "@/src/draw/parts"
 import { heroes } from "@/src/sim/heroes"
-import { depthOf, type Legacy, lightsIn } from "@/src/sim/legacy"
+import { type Legacy, lightsIn } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { beforeOf, branchOf, needOf } from "@/src/sim/upgrades/tree"
 import type { Need } from "@/src/sim/upgrades/upgrade"
@@ -33,10 +34,8 @@ export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
     }
     case "whole":
       return "Complete this branch"
-    case "deep": {
-      const had = depthOf(legacy)
-      return `Beat the boss ${timesOf(need.count - had, had)}`
-    }
+    case "deep":
+      return `Beat the ${ordinalOf(need.count - 1)} lord of the castle`
     case "gone":
       return `Send a ${heroes[need.hero].name} into the castle`
     case undefined:

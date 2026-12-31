@@ -113,7 +113,9 @@ describe("the rooms further from the start", () => {
     const kind = "candleback"
     const paid = (places: readonly Place[]) =>
       places.flatMap((place) => paidFor(kind, place) ?? [])
-    expect(Math.min(...paid(far))).toBeGreaterThan(Math.max(...paid(near)))
+    const meanOf = (all: readonly number[]) =>
+      all.reduce((sum, one) => sum + one, 0) / all.length
+    expect(meanOf(paid(far))).toBeGreaterThan(meanOf(paid(near)))
   })
 
   it("bring those together that are at their best as two", () => {

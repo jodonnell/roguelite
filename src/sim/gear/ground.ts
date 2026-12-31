@@ -1,6 +1,7 @@
 import { floorUnder } from "@/src/sim/finds/harm"
 import { statsOf } from "@/src/sim/heirs"
 import { CELL } from "@/src/sim/grid"
+import { roomsIn } from "@/src/sim/parts"
 import { draw } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
@@ -49,8 +50,9 @@ const placesIn = (run: Run, at: number): Place[] => {
 }
 
 const lay = (run: Run, room: number, better: number, { x, y }: Place) => {
-  const { gear, castle } = run
-  const item = drawItem(gear, { away: castle.rooms[room].away, better })
+  const { gear, castle, part } = run
+  const away = roomsIn(part, castle.rooms[room].away)
+  const item = drawItem(gear, { away, better })
   if (!item) return
   gear.lying.push({ room, x, y, item, age: 0 })
   if (room === run.at) run.events.push({ type: "pieceLeft", ...item, x, y })
@@ -92,7 +94,8 @@ export const layPiece = (run: Run, room: number, at: Place): boolean => {
 /** Leaves a piece where the last foe of a room fell, if there is one. */
 const leave = (run: Run) => {
   const { gear, events, at } = run
-  if (gear.isUnknown) return
+  // The lord has a hoard, and a piece for the family.
+  if (gear.isUnknown || at === run.castle.boss) return
   const room = run.rooms[at]
   const last = events.findLast((one) => one.type === "foeFell")
   if (events.some(({ type }) => type === "crownFell")) gear.owed = at
@@ -129,8 +132,9 @@ const gather = (run: Run) => {
     const count = isBoss ? SCRAPS_OF_LORD : 1
     gear.scraps += count
     run.events.push({ type: "scrap", count, x, y })
-    if (!isBoss || run.ending !== "won") continue
-    const { away } = run.castle.rooms[run.at]
+    const isLast = run.ending === "won" || run.way?.age === 0
+    if (!isBoss || !isLast) continue
+    const away = roomsIn(run.part, run.castle.rooms[run.at].away)
     const item = drawItem(gear, { away, better: BETTER.lord })
     if (item) gear.spoils.push(item)
   }

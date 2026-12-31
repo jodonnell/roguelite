@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
+import { parts } from "@/src/sim/parts"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
@@ -38,7 +39,7 @@ const HOW = { width: 516, sizes: [24, 23, 22, 21, 20, 19, 18], high: 52 }
 const COMMON = { y: 664, size: 21, width: 1090, between: 34 }
 
 /** The castle as far as it is known, below the heir. */
-const MAP = { x: 545, y: 562, width: 290, height: 124, most: 1.1 }
+const MAP = { x: 545, y: 576, width: 290, height: 96, most: 1.1 }
 
 const fromLeft = (text: ReturnType<typeof say>) => {
   text.anchor.set(0, 0.5)
@@ -175,6 +176,11 @@ export const createPausePage = (hands: Hands): Page => {
       return { x: x - (width * scale) / 2, y: y - (height * scale) / 2, scale }
     },
   })
+  const where = say("", MAP.x, MAP.y - MAP.height / 2 - 22, {
+    size: 25,
+    isBare: true,
+    color: PALE,
+  })
   const marker = new Graphics().poly([-10, -12, 10, 0, -10, 12]).fill(GOLD)
   marker.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
   const rows = VOLUME_ROWS.map((row, i) => {
@@ -228,6 +234,7 @@ export const createPausePage = (hands: Hands): Page => {
       head,
       keys,
       map.view,
+      where,
       ...rows.flatMap(({ name, target }) => [target, name]),
       marker,
       muted,
@@ -258,6 +265,7 @@ export const createPausePage = (hands: Hands): Page => {
       const made = createHead(screen.run)
       fit = made.fit
       head.addChild(made.view)
+      where.text = parts[screen.run.part].name
       for (const child of found.removeChildren()) {
         child.destroy({ children: true })
       }

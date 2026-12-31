@@ -38,6 +38,17 @@ const wake = (run: Run, way: number) => {
 }
 
 describe("the moonbob", () => {
+  it("hangs only where nothing is in the way of its swing", () => {
+    const { grid } = readPicture({ picture: ROOM })
+    const y = 9 * CELL
+    expect(fitsAt("moonbob", grid, 15.5 * CELL, y)).toBe(true)
+    expect(fitsAt("moonbob", grid, 3.5 * CELL, y)).toBe(false)
+    const pillar = grid.map((row) =>
+      row.map((cell, column) => (column === 19 ? ("solid" as const) : cell)),
+    )
+    expect(fitsAt("moonbob", pillar, 15.5 * CELL, y)).toBe(false)
+  })
+
   it("hangs nearly still while nobody is near", () => {
     const run = runIn(ROOM)
     const { homeX, homeY } = bobOf(run)

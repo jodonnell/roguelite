@@ -5,7 +5,7 @@ import {
   chooseAttractions,
   DRAWN,
 } from "@/src/sim/attractions"
-import { sinceOf } from "@/src/sim/almanac"
+import { almanacFor, sinceOf } from "@/src/sim/almanac"
 import { seedRandom } from "@/src/sim/random"
 
 const GIFTS: readonly Attraction[] = ["weapons", "gear", "spells"]
@@ -18,7 +18,9 @@ const familyOf = (seed: number, heirs: number) => {
   for (let gone = 0; gone < heirs; gone += 1) {
     const keeper = { random: seedRandom(seed + gone * 977) }
     castles.push([
-      ...chooseAttractions(keeper, gone, { lately: castles.at(-1) }),
+      ...chooseAttractions(keeper, almanacFor(gone), {
+        lately: castles.at(-1),
+      }),
     ])
   }
   return castles
@@ -86,11 +88,13 @@ describe("a run of several parts", () => {
   it("has others in each part, until none are left", () => {
     for (let seed = 0; seed < 50; seed += 1) {
       const keeper = { random: seedRandom(seed) }
-      const first = chooseAttractions(keeper, FAMILY)
-      const second = chooseAttractions(keeper, FAMILY, { seen: first })
+      const first = chooseAttractions(keeper, almanacFor(FAMILY))
+      const second = chooseAttractions(keeper, almanacFor(FAMILY), {
+        seen: first,
+      })
       const seen = [...first, ...second]
       expect(new Set(seen).size).toBe(2 * DRAWN)
-      const third = chooseAttractions(keeper, FAMILY, { seen })
+      const third = chooseAttractions(keeper, almanacFor(FAMILY), { seen })
       expect(new Set([...seen, ...third]).size).toBe(ATTRACTIONS.length)
       expect(third).toHaveLength(DRAWN)
     }

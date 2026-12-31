@@ -53,6 +53,8 @@ export const createPlay = (name: HeroName, { row, beats, isFight }: Scene) => {
     // It leads nowhere, as there is no other room.
     const here = { ...run.castle.rooms[run.at], exits: [] }
     run.castle = { ...run.castle, rooms: [here] }
+    run.secrets.laid = []
+    run.hidden.ways = []
     run.at = 0
     run.hero = createHero(
       start.x,

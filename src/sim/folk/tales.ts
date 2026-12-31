@@ -53,7 +53,9 @@ export const handDown = ({ heir, ending, folk }: Run): Known => {
   for (const name of Object.keys(folk.known) as FolkName[]) {
     const memory = folk.known[name]
     if (!memory) continue
-    const guest = folk.guests.find((one) => one.name === name && one.hasTold)
+    const guest = [...folk.guests, ...folk.past].find(
+      (one) => one.name === name && one.hasTold,
+    )
     known[name] = guest
       ? {
           ...memory,
