@@ -91,6 +91,10 @@ export const holdOnLedges = (
   ledges?: readonly Held[],
 ): boolean => {
   const { hero, stats, events } = run
+  const { grid } = run.rooms[run.at]
+  // One that goes on up where the hero meets stone leaves it behind.
+  const isLeftBehind = ({ piece, y }: Held) =>
+    piece.y < piece.wasY && !isClear({ ...hero, y }, grid)
   // The floor may have caught it already.
   const isInAir = !hero.isGrounded
   // Nothing holds one that rises.
@@ -100,7 +104,8 @@ export const holdOnLedges = (
       (ledge) =>
         hero.wasY <= lowest(ledge) + TINY &&
         hero.y >= ledge.y &&
-        isOver(run, ledge),
+        isOver(run, ledge) &&
+        !isLeftBehind(ledge),
     )
     .sort((a, b) => a.y - b.y)[0]
   if (under) {

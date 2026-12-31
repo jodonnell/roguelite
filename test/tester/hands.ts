@@ -7,6 +7,7 @@ import { pieceNear } from "@/src/sim/gear/ground"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../bot/bot"
+import { createGreed } from "./greedy"
 
 /** Somebody who plays: says which buttons are held in the next step. */
 export type Hands = (run: Run) => Input
@@ -144,10 +145,11 @@ const wanderingHands = (keeper: Keeper): Hands => {
   }
 }
 
-/** Sees what comes, and plays to win. */
+/** Sees what comes, plays to win, and takes all that there is. */
 const expertHands = (keeper: Keeper, run: Run): Hands => {
-  const bot = createBot(run, LEVELS.expert, keeper)
-  return () => bot.input()
+  const greed = createGreed(run, keeper)
+  const bot = createBot(run, LEVELS.expert, keeper, false, greed.wants)
+  return () => greed.add(bot.input())
 }
 
 export const HANDS = {

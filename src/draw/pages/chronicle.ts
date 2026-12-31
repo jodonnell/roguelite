@@ -18,6 +18,9 @@ import { createTurner } from "./turner"
 import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
 
 const OPEN = [["empty"]] as const
+/** The middle of the window with the deeds. */
+const TITLE_X = 701
+
 /** A new pane is set in so long after the page has come, and then one more. */
 const FIRST_AT = 0.7
 const NEXT_AFTER = 0.55
@@ -41,7 +44,7 @@ const rewardOf = (reward: Reward): string => {
 /** A window of all that the family has done. */
 export const createChroniclePage = (hands: Hands): Page => {
   const surface = createSurface("chronicle")
-  const title = say("The chronicle", 701, 62, { size: 56 })
+  const title = say("The chronicle", TITLE_X, 62, { size: 56 })
   const total = say("", DEED_PANEL.x, 76, { size: 40, color: GOLD })
   const panes = new Container()
   const ring = new Graphics()
@@ -55,7 +58,7 @@ export const createChroniclePage = (hands: Hands): Page => {
   }
   const shards = createShards()
   const panel = new Container()
-  const hints = createHints(DEED_PANEL.x, 1040, 27)
+  const hints = createHints(TITLE_X, 1040, 27)
   const content = new Container({
     children: [title, total, panes, ring, shards.view, panel, hints.view],
   })

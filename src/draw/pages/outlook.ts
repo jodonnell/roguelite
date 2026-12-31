@@ -1,4 +1,5 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
+import { INK } from "@/src/draw/look"
 import {
   affordable,
   costOf,
@@ -7,7 +8,7 @@ import {
   type Legacy,
 } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { type Atlas, SHADE } from "./atlas"
+import type { Atlas } from "./atlas"
 import { taskOf } from "./needs"
 import { CREAM, GOLD, PALE, say, SEA } from "./text"
 
@@ -17,13 +18,20 @@ type Item = Readonly<{
   overColor: string
   under: string
   isDark?: boolean
+  /** How much of its price is there, from 0 to 1. */
+  part?: number
 }>
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-const PICTURE = 0.31
-const PICTURE_ROOM = 80
-const APART = 70
+const PICTURE = 0.62
+const PICTURE_ROOM = 150
+const APART = 84
+/** So much room there is for all of it. */
+const WIDEST = 1060
+const BAR = { width: 320, height: 20 }
+/** What is still closed is a shadow, but one that can be seen. */
+const CLOSED = "#5a5698"
 
 /** What there is to look forward to after a run, in at most two things. */
 const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
@@ -46,7 +54,9 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   if (goal) {
     const { name, missing } = goal
     const over = `${missing} more gold for`
-    items.push({ name, over, overColor: GOLD, under: upgrades[name].name })
+    const part = 1 - missing / priceOf(name)
+    const under = upgrades[name].name
+    items.push({ name, over, overColor: GOLD, under, part })
   }
   const dark = names.find((name) => !isOpen(legacy, name))
   if (!goal && dark) {
@@ -59,19 +69,40 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
 
 const createItem = (
   atlas: Atlas,
-  { name, over, overColor, under, isDark }: Item,
+  { name, over, overColor, under, isDark, part }: Item,
 ) => {
   const view = Object.assign(new Container(), { long: 0 })
-  const picture = atlas.put(view, name, PICTURE_ROOM / 2 - 8, 0)
+  const picture = atlas.put(view, name, PICTURE_ROOM / 2 - 12, 0)
   picture?.scale.set(PICTURE)
-  if (picture && isDark) picture.tint = SHADE
-  const first = say(over, PICTURE_ROOM, -16, { size: 23, color: overColor })
-  const second = say(under, PICTURE_ROOM, 15, { size: 29, color: CREAM })
+  if (picture && isDark) picture.tint = CLOSED
+  const lift = part === undefined ? 0 : -16
+  const bare = { isBare: true }
+  const first = say(over, PICTURE_ROOM, lift - 22, {
+    ...bare,
+    size: 30,
+    color: overColor,
+  })
+  const second = say(under, PICTURE_ROOM, lift + 20, {
+    ...bare,
+    size: 40,
+    color: CREAM,
+  })
   for (const text of [first, second]) {
     text.anchor.set(0, 0.5)
     view.addChild(text)
   }
   view.long = PICTURE_ROOM + Math.max(first.width, second.width)
+  if (part !== undefined) {
+    // How near it is
+    const { width, height } = BAR
+    const y = lift + 54
+    const bar = new Graphics().rect(PICTURE_ROOM, y, width, height)
+    bar.fill("#120e24").stroke({ color: INK, width: 5 })
+    bar.rect(PICTURE_ROOM, y, width * Math.max(0.02, part), height)
+    bar.fill(GOLD)
+    view.addChild(bar)
+    view.long = Math.max(view.long, PICTURE_ROOM + width)
+  }
   return view
 }
 
@@ -84,8 +115,9 @@ export const createOutlook = (
   const items = itemsOf(legacy, opened).map((item) => createItem(atlas, item))
   if (items.length === 0) {
     const all = say("Nothing is left to light but the way", 0, 0, {
-      size: 27,
+      size: 34,
       color: PALE,
+      isBare: true,
     })
     return new Container({ children: [all] })
   }
@@ -95,5 +127,8 @@ export const createOutlook = (
     item.x = x
     x += item.long + APART
   }
-  return new Container({ children: items })
+  const long = items.reduce((sum, item) => sum + item.long, gaps)
+  const view = new Container({ children: items })
+  view.scale.set(Math.min(1, WIDEST / long))
+  return view
 }

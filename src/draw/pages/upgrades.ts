@@ -3,6 +3,7 @@ import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
+import { hasGate } from "@/src/sim/gate"
 import { hasWardrobe } from "@/src/sim/gear/wardrobe"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
@@ -149,7 +150,9 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   buyHint.view.hitArea = new Rectangle(-130, -36, 260, 72)
   buyHint.view.cursor = "pointer"
   buyHint.view.on("pointertap", () => hands.press("confirm"))
-  const hints = createHints(700, 1006, 25)
+  const hints = createHints(700, 1006, 25, (deed) => {
+    if (deed === "straight") hands.press("spell")
+  })
   const content = new Container({
     children: [
       ...[...veils.values()].map(({ view }) => view),
@@ -576,7 +579,14 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       const canPay = cost !== null && cost <= legacy.gold
       buyHint.view.eventMode = canPay ? "static" : "none"
       buyHint.draw(canPay ? [["confirm", "Buy"]] : [], hands.device())
-      hints.draw([["look", "Look around"]], hands.device())
+      const isOnTheWay = isDressing || hasGate(legacy)
+      hints.draw(
+        [
+          ["look", "Look around"],
+          ...(isOnTheWay ? ([["straight", "Straight in"]] as const) : []),
+        ],
+        hands.device(),
+      )
       content.alpha = part
       surface.draw(seconds, part, lightsNow())
     },

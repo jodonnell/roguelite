@@ -197,7 +197,10 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text())
+    const text = message.text()
+    // Pictures that are still held on to must not be thrown away.
+    const isHeld = text.includes("destroyed while still bound")
+    if (message.type() === "error" || isHeld) errors.push(text)
   })
   await page.setViewportSize(VIEW)
   await hurry(page)
