@@ -1,64 +1,83 @@
 import type { Run } from "@/src/sim/state"
-import type { Find } from "./find"
+import type { Find, Thing } from "./find"
 import {
   foeOf,
   foesNear,
   hasFind,
-  heroMiddle,
+  helpOf,
   hit,
   isRested,
-  mightOf,
   putThing,
   rest,
   tell,
 } from "./harm"
 import { floatUp } from "./moonInABucket"
 
-const CHAIRS = 3
-const SEES = 760
-const RESTS = 50
-/** They come from over the hero, one after the other. */
-const OVER = 190
-const APART = 90
-const HANGS = 12
+const SEES = 800
+const RESTS = 72
+/** For so long he is seen to lift a chair. */
+export const GHOST_LIFTS = 26
+/** Where he is when nothing is to be done: behind the hero, over its head. */
+const BEHIND = 105
+const OVER = 150
+/** How much of the way there he makes in a step. */
+const KEEPS_UP = 0.09
 const SPEED = 27
 const FLIES_FOR = 90
-const BLOW = 1
+const BLOW = 0.9
 
-const haunt = (run: Run) => {
-  if (!isRested(run, "movingGhost")) return
-  const from = heroMiddle(run)
-  const near = foesNear(run, from, SEES).slice(0, CHAIRS)
-  if (near.length === 0) return
-  rest(run, "movingGhost", RESTS)
-  tell(run, "movingGhost", { x: from.x, y: from.y - OVER }, 100)
-  for (let i = 0; i < CHAIRS; i += 1) {
-    const foe = near[i % near.length]
-    putThing(run, {
-      find: "movingGhost",
-      x: from.x + (i - 1) * APART,
-      y: from.y - OVER,
-      foe: foe.id,
-      lasts: FLIES_FOR,
-    })
+/** He is there for as long as the find is: a chair is meant for somebody. */
+const isGhost = ({ find, foe }: Thing) => find === "movingGhost" && foe === null
+
+const placeFor = ({ hero }: Run) => ({
+  x: hero.x - hero.facing * BEHIND,
+  y: hero.y - OVER,
+})
+
+const moveGhost = (run: Run, ghost: Thing) => {
+  const to = placeFor(run)
+  ghost.x += (to.x - ghost.x) * KEEPS_UP
+  ghost.y += (to.y - ghost.y) * KEEPS_UP
+  const [foe] = foesNear(run, ghost, SEES).filter((one) => one.safeSteps === 0)
+  if (!foe) {
+    ghost.since = null
+    ghost.facing = run.hero.facing
+    return
   }
+  ghost.facing = foe.x < ghost.x ? -1 : 1
+  if (ghost.since === null) {
+    if (!isRested(run, "movingGhost")) return
+    ghost.since = ghost.age
+    tell(run, "movingGhost", ghost, 0)
+    return
+  }
+  if (ghost.age - ghost.since < GHOST_LIFTS) return
+  ghost.since = null
+  rest(run, "movingGhost", RESTS - GHOST_LIFTS)
+  const chair = { x: ghost.x + ghost.facing * 20, y: ghost.y - 60 }
+  putThing(run, {
+    find: "movingGhost",
+    ...chair,
+    foe: foe.id,
+    lasts: FLIES_FOR,
+  })
 }
 
 export const movingGhost: Find = {
   name: "A Ghost in the Removal Trade",
   line: "Nobody told him that the family has moved. Nor that he has.",
-  does: "Strike any furniture, or break a jar or a chest, and a ghost throws three chairs at your foes.",
+  does: "A ghost throws chairs at your enemies.",
   theme: "helpers",
-  on: {
-    knock(run, { isHit }) {
-      if (isHit) haunt(run)
-    },
-    propHit(run, { isBroken }) {
-      if (isBroken) haunt(run)
-    },
+  step(run) {
+    if (run.finds.things.some(isGhost)) return
+    putThing(run, { find: "movingGhost", ...placeFor(run), lasts: Infinity })
   },
-  move(run, chair) {
-    if (chair.age <= HANGS) return
+  move(run, thing) {
+    if (isGhost(thing)) {
+      moveGhost(run, thing)
+      return
+    }
+    const chair = thing
     const foe = foeOf(run, chair.foe) ?? foesNear(run, chair, SEES)[0]
     if (!foe) {
       chair.lasts = 0
@@ -74,7 +93,7 @@ export const movingGhost: Find = {
     if (away > SPEED) return
     chair.lasts = 0
     tell(run, "movingGhost", chair, 36)
-    hit(run, foe, mightOf(run) * BLOW, chair.x - chair.facing)
+    hit(run, foe, helpOf(run) * BLOW, chair.x - chair.facing)
     if (hasFind(run, "moonInABucket")) floatUp(run, foe)
   },
 }

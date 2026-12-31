@@ -1,37 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { bellguard } from "@/src/sim/heroes/bellguard"
-import { findOf, type FindName } from "@/src/sim/finds"
-import { giveFind } from "@/src/sim/finds/bag"
-import { createPiece } from "@/src/sim/furniture/piece"
-import { APART, BELL_HEIGHT } from "@/src/sim/furniture/twinBells"
-import { hitProp } from "@/src/sim/hits"
-import { createKnack } from "@/src/sim/knack"
-import { launch } from "@/src/sim/shots"
+import type { FindName } from "@/src/sim/finds"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
 
 /*
- * Finds that go along with the hero, or have to do with its knack, its spells, its
- * dashes, jars and furniture.
+ * Finds that go along with the hero, or have to do with its dashes.
  */
 
 const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
-const swing = (run: Run) => {
-  playUntil(run, isReady)
-  run.hero.facing = 1
-  play(run, { attack: true }, 1)
-  return playUntil(run, isReady)
-}
-const putJar = (run: Run, away: number) => {
-  const { x, y } = run.hero
-  const room = run.rooms[run.at]
-  const jar = { kind: "jar", id: 77, x: x + away, y, hits: 1 } as const
-  room.props = [...room.props, { ...jar }]
-}
-const didIn = (events: Run["events"], find: FindName) =>
-  events.filter((event) => event.type === "find" && event.find === find)
-
 describe("a comet on a leash", () => {
   it("goes round the hero and hurts whom it meets, again and again", () => {
     const run = fieldWith(["cometOnALeash"])
@@ -75,119 +52,5 @@ describe("the quarrelsome kettle", () => {
       return y - top
     }
     expect(highest(["quarrelsomeKettle"])).toBeGreaterThan(highest([]) * 1.2)
-  })
-})
-
-describe("the echo in a jam jar", () => {
-  const ring = (run: Run) => {
-    playUntil(run, isReady)
-    const events = play(run, { spell: true }, 1)
-    events.push(...play(run, {}, 60))
-    return didIn(events, "jamJarEcho").length
-  }
-  const withKnack = () => {
-    const run = fieldWith(["jamJarEcho"], bellguard.stats)
-    run.hero.knack = createKnack("bellguard", run.stats)
-    return run
-  }
-
-  it("keeps blows, until the knack lets them all out around the hero", () => {
-    const run = withKnack()
-    const foe = putFoe(run, 100)
-    expect(ring(run)).toBe(0)
-    for (let i = 0; i < 3; i += 1) {
-      foe.x = run.hero.x + 100
-      swing(run)
-    }
-    const { count } = findOf("jamJarEcho")
-    expect(count?.(run)).toBeGreaterThan(0)
-    const behind = putFoe(run, -200)
-    const before = foe.health
-    foe.x = run.hero.x + 150
-    expect(ring(run)).toBe(1)
-    expect(foe.health).toBeLessThan(before)
-    expect(lossOf(behind)).toBeGreaterThan(0)
-    expect(count?.(run)).toBe(0)
-  })
-
-  it("wastes them on nobody", () => {
-    const run = withKnack()
-    const foe = putFoe(run, 100)
-    swing(run)
-    swing(run)
-    foe.x = run.hero.x + 900
-    expect(ring(run)).toBe(0)
-  })
-})
-
-describe("the librarian's shush", () => {
-  it("brings a spell for whoever has none, and leaves one that is there", () => {
-    const run = fieldWith([])
-    run.spell = null
-    giveFind(run, "librariansShush")
-    const names = [run.spell].map((spell: Run["spell"]) => spell?.name)
-    expect(names).not.toContain(undefined)
-    expect(run.unread).not.toContain(names[0])
-
-    const other = fieldWith([])
-    other.spell = { name: "encore", effort: 3 }
-    giveFind(other, "librariansShush")
-    expect(other.spell).toEqual({ name: "encore", effort: 3 })
-  })
-
-  it("has all be still when a spell is cast, and drops their shots", () => {
-    const run = fieldWith(["librariansShush"])
-    run.spell = { name: "springCabbage", effort: 1000 }
-    const foe = putFoe(run, 400, { isStill: false })
-    const boss = putFoe(run, -400, { kind: "moonbob" })
-    const shot = { size: 30, damage: 10, gravity: 0, vx: -1, vy: 0 }
-    const { x, y } = run.hero
-    launch(run, { look: "blot", x: x + 300, y: y - 300, ...shot })
-    play(run, { conjure: true }, 2)
-    expect(foe.heldSteps).toBeGreaterThan(boss.heldSteps)
-    expect(boss.heldSteps).toBeGreaterThan(0)
-    expect(run.shots.filter(({ isFriendly }) => !isFriendly)).toHaveLength(0)
-    playUntil(run, () => foe.heldSteps === 0)
-  })
-
-  it("lets a chick be, as somebody still plays with it", () => {
-    const run = fieldWith(["librariansShush"])
-    run.spell = { name: "springCabbage", effort: 1000 }
-    const { id: by } = putFoe(run, 400, { kind: "battledore" })
-    const { x, y } = run.hero
-    const chick = { size: 30, damage: 10, gravity: 0, vx: 0, vy: 0, by }
-    launch(run, { look: "chick", x: x + 300, y: y - 300, ...chick })
-    play(run, { conjure: true }, 2)
-    expect(run.shots.some(({ look }) => look === "chick")).toBe(true)
-  })
-})
-
-describe("a ghost in the removal trade", () => {
-  it("throws chairs when furniture is struck", () => {
-    const run = fieldWith(["movingGhost"])
-    const { x, y } = run.hero
-    run.rooms[run.at].pieces.push(
-      createPiece("twinBells", 900, x + APART, y - BELL_HEIGHT),
-    )
-    const foe = putFoe(run, 500)
-    run.events = []
-    swing(run)
-    playUntil(run, () => lossOf(foe) > 0, {}, 200)
-  })
-
-  it("comes when a jar breaks, but not if nobody is there", () => {
-    const run = fieldWith(["movingGhost"])
-    putJar(run, 100)
-    swing(run)
-    play(run, {}, 5)
-    expect(run.finds.things).toHaveLength(0)
-    const foe = putFoe(run, -400)
-    putJar(run, 100)
-    hitProp(run, run.rooms[run.at].props[0])
-    putJar(run, 100)
-    swing(run)
-    playUntil(run, () => lossOf(foe) > 0, {}, 100)
-    play(run, {}, 100)
-    expect(run.finds.things).toHaveLength(0)
   })
 })

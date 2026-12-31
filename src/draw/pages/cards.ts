@@ -145,16 +145,14 @@ const createCard = (
   }
 }
 
-const titleOf = (offer: Offer, taken: number, isGreedy: boolean): string => {
+const titleOf = (offer: Offer, taken: number): string => {
   if (offer.isShop) {
     if (offer.refusals > 0) return "“That one is dear, dear.”"
     return taken > 0
       ? "“One more, dear? They get lonely.”"
       : "“It's all a little damp, dear.”"
   }
-  return isGreedy
-    ? "One of these is yours, and one is the wishbone's"
-    : "One of these is yours"
+  return "One of these is yours"
 }
 
 /** Three cards of glass over the run, and one to be chosen. */
@@ -303,7 +301,6 @@ export const createCardsPage = (hands: Hands): Page => {
       const said = titleOf(
         { ...offer, refusals: offer.refusals - refusals },
         taken,
-        run.finds.has.includes("greedyWishbone"),
       )
       if (!isGone && title.text !== said) title.text = said
       const isBelow = chosen === "instead"

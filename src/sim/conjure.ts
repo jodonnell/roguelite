@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import type { GameEvent } from "./events"
+import { gainOf } from "./finds/themes"
 import { blowStats } from "./hero"
 import { type SpellName, spells } from "./spells"
 import { type Deed, effortOf, type HeldSpell, type Spell } from "./spells/spell"
@@ -74,9 +75,20 @@ export const chargeSpell = (
   const { spell, stats } = run
   if (!spell) return
   const hits = events.filter(({ type }) => type === "foeHit").length
+  const gain = 1 + gainOf(run, "spells")
   const before = Math.floor(castsOf(run))
   const most = spellOf(spell.name).cost * stats.casts
-  spell.effort = Math.min(most, spell.effort + hits * effort)
+  spell.effort = Math.min(most, spell.effort + hits * effort * gain)
+  if (Math.floor(castsOf(run)) > before) say(run, spell.name, "ready")
+}
+
+/** Has the next cast ready at once. */
+export const readySpell = (run: Run) => {
+  const { spell, stats } = run
+  if (!spell) return
+  const { cost } = spellOf(spell.name)
+  const before = Math.floor(castsOf(run))
+  spell.effort = Math.min(cost * stats.casts, spell.effort + cost)
   if (Math.floor(castsOf(run)) > before) say(run, spell.name, "ready")
 }
 

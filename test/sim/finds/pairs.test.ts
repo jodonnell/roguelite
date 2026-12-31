@@ -102,28 +102,30 @@ describe("pairs that do something wonderful", () => {
     const run = fieldWith(["movingGhost", "moonInABucket"])
     const foe = putFoe(run, 500, { isStill: false })
     const { y } = foe
-    const jar = {
-      kind: "jar",
-      id: 7000,
-      x: run.hero.x + 90,
-      y,
-      hits: 1,
-    } as const
-    run.rooms[run.at].props.push(jar)
-    swing(run)
-    playUntil(run, () => foe.y < y - 50)
+    playUntil(run, () => foe.y < y - 50, {}, 250)
   })
 
-  it("let the echoes out with a spell", () => {
-    const run = fieldWith(["jamJarEcho", "librariansShush"])
-    run.spell = { name: "springCabbage", effort: 1000 }
-    putFoe(run, 100)
+  it("let bees out of an explosion", () => {
+    const run = fieldWith(["pottersApology", "pickledBees"])
+    putFoe(run, 700)
+    putFoe(run, 400, { health: 1 })
+    run.hero.x += 300
     swing(run)
-    putFoe(run, -200)
-    const events = play(run, { conjure: true }, 2)
-    const echoes = events.filter(
-      (one) => one.type === "find" && one.find === "jamJarEcho",
-    )
-    expect(echoes).toHaveLength(1)
+    const bees = () =>
+      run.finds.things.filter(({ find }) => find === "pickledBees").length
+    playUntil(run, () => bees() >= 3, {}, 60)
+  })
+
+  it("have ghosts explode when their time is up", () => {
+    const run = fieldWith(["guestBook", "pottersApology"])
+    putFoe(run, 100, { health: 1 })
+    swing(run)
+    const isThere = (find: FindName) =>
+      run.finds.things.some((thing) => thing.find === find)
+    playUntil(run, () => !isThere("pottersApology"), {}, 100)
+    putFoe(run, 600)
+    playUntil(run, () => !isThere("guestBook"), {}, 2000)
+    play(run, {}, 1)
+    expect(isThere("pottersApology")).toBe(true)
   })
 })

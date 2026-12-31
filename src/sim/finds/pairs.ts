@@ -50,8 +50,32 @@ export const pairs: readonly Pair[] = [
     line: "Whoever is hit by a chair floats up as well.",
   },
   {
-    both: ["jamJarEcho", "librariansShush"],
-    line: "A spell lets the echoes out too.",
+    both: ["pottersApology", "pickledBees"],
+    line: "Every explosion lets out three more bees.",
+  },
+  {
+    both: ["guestBook", "pottersApology"],
+    line: "Your ghosts explode when their time is up.",
+  },
+  {
+    both: ["leftBehindShadow", "quarrelsomeKettle"],
+    line: "Enemies run to your ghost, right into the steam.",
+  },
+  {
+    both: ["jestersApplause", "sockThunder"],
+    line: "Every crit calls down lightning.",
+  },
+  {
+    both: ["greedyWishbone", "librariansShush"],
+    line: "Every kill lets you freeze the others again.",
+  },
+  {
+    both: ["greedyWishbone", "jamJarEcho"],
+    line: "Every kill loads the next blast.",
+  },
+  {
+    both: ["greedyWishbone", "jestersApplause"],
+    line: "Keep killing and casting, and every hit is a crit.",
   },
 ]
 

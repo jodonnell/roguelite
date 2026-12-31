@@ -1,9 +1,9 @@
 import type { Find } from "./find"
 import {
   foesNear,
+  helpOf,
   heroMiddle,
   hit,
-  mightOf,
   putThing,
   setTally,
   tallyOf,
@@ -18,7 +18,8 @@ const BLOW = 1.4
 export const leftBehindShadow: Find = {
   name: "The Left-Behind Shadow",
   line: "It was always a step slow. Now it makes the best of that.",
-  does: "A dash leaves your shadow behind. Foes go for it instead of you, until it strikes all around.",
+  does: "Your dash leaves a ghost that strikes.",
+  more: "Enemies attack it instead of you.",
   theme: "helpers",
   on: {
     dash(run) {
@@ -46,7 +47,7 @@ export const leftBehindShadow: Find = {
     if (shadow.age !== SHADOW_WAITS) return
     tell(run, "leftBehindShadow", shadow, SHADOW_REACH)
     for (const foe of foesNear(run, shadow, SHADOW_REACH)) {
-      hit(run, foe, mightOf(run) * BLOW, shadow.x)
+      hit(run, foe, helpOf(run) * BLOW, shadow.x)
     }
   },
 }

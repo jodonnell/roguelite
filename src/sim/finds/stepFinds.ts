@@ -60,7 +60,9 @@ export const stepFinds = (run: Run) => {
   })
   if (run.finds.at !== run.at) {
     run.finds.at = run.at
-    run.finds.things = []
+    run.finds.things = run.finds.things.filter(
+      ({ find }) => findOf(find).comesAlong,
+    )
     run.finds.burning = []
     for (const name of run.finds.has) findOf(name).enter?.(run)
   }

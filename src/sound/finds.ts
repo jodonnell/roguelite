@@ -116,6 +116,22 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     noise(synth, { from: 2400, length: 0.025, loud: 0.3 })
     tone(synth, { from: 900, to: 420, length: 0.08, loud: 0.18 })
   },
+  guestBook(synth, reach) {
+    if (reach < 60) {
+      boom(synth, 150, 0.2, 0.12)
+      return
+    }
+    // Somebody sighs the other way round, and is back.
+    tone(synth, {
+      from: 250,
+      to: 440,
+      attack: 0.16,
+      length: 0.4,
+      loud: 0.16,
+      wobble: { rate: 6, depth: 12 },
+    })
+    glow(later(synth, 0.1), pitchOf("A4"), 0.1, 0.8)
+  },
   jamJarEcho(synth) {
     // Everything, everything, all at once.
     for (const [i, loud] of [0.34, 0.2, 0.12, 0.07].entries()) {
@@ -159,7 +175,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     bar(later(synth, 0.02), { pitch: 380, length: 0.25, loud: 0.13 })
   },
   movingGhost(synth, reach) {
-    if (reach < 60) {
+    if (reach > 0) {
       knock(synth, vary(330, 0.1), 0.26)
       knock(later(synth, 0.05), vary(250, 0.1), 0.16)
       return
@@ -181,7 +197,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       to: 260,
       cutoff: 1300,
       length: 0.18,
-      loud: 0.26,
+      loud: 0.16,
       wobble: { rate: 31, depth: 22 },
     })
   },

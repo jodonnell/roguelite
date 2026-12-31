@@ -5,6 +5,7 @@ import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
 import type { Find } from "./find"
 import { greedyWishbone } from "./greedyWishbone"
+import { guestBook } from "./guestBook"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -28,6 +29,7 @@ const finds = {
   duchessCushion,
   eggshellCrown,
   greedyWishbone,
+  guestBook,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,

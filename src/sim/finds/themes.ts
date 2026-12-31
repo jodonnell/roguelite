@@ -15,6 +15,10 @@ const GAINS = {
   crits: 0.5,
   /** Of a wound, which is taken away. */
   thorns: 0.15,
+  /** Of what a hit brings a spell. */
+  spells: 0.25,
+  /** Of what they do to a foe. */
+  helpers: 0.4,
 } as const
 
 /** What all of them gain by those beyond the first. */

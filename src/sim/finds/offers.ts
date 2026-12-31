@@ -10,8 +10,9 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { giveFind } from "./bag"
 import type { Bundle, Offer, Seller } from "./find"
-import { floorUnder, hasFind, heroMiddle, tell } from "./harm"
+import { floorUnder } from "./harm"
 import { type FindName, findNames, findOf } from "./index"
+import { canTurnUp } from "./spellbook"
 
 /*
  * Where finds come from. The first chest that breaks in a treasure room has a
@@ -51,7 +52,9 @@ const drawCards = (run: Run): FindName[] => {
   const cards: FindName[] = []
   const left = () =>
     findNames.filter(
-      (name) => ![...has, ...(seller?.stock ?? []), ...cards].includes(name),
+      (name) =>
+        canTurnUp(run, name) &&
+        ![...has, ...(seller?.stock ?? []), ...cards].includes(name),
     )
   const among = (fits: (name: FindName) => boolean) => {
     const fitting = left().filter(fits)
@@ -232,11 +235,6 @@ const take = (run: Run, offer: Offer) => {
     offer.picks = hasSoldOut(finds.seller) ? 1 : 2
   }
   giveCard(run, offer, name)
-  if (hasFind(run, "greedyWishbone") && offer.cards.length > 0) {
-    // It asks neither which one, nor what it costs.
-    giveCard(run, offer, pick(run, offer.cards))
-    tell(run, "greedyWishbone", heroMiddle(run), 80)
-  }
   offer.chosen = Math.min(offer.chosen, Math.max(0, offer.cards.length - 1))
   offer.picks -= 1
   offer.steps = 0

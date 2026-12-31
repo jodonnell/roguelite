@@ -1,5 +1,6 @@
 import type { Direction } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
+import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import type { FindName } from "./index"
 import type { Theme } from "./themes"
@@ -32,6 +33,8 @@ export type Find = Readonly<{
   }>
   /** Does something when the hero has come into another room. */
   enter?: (run: Run) => void
+  /** What it has put into a room comes along into the next. */
+  comesAlong?: true
   /** Does something in every step. */
   step?: (run: Run) => void
   /** Moves one of the things it has put into the room by a step. */
@@ -56,6 +59,8 @@ export type Thing = {
   /** For how many steps it has been there, and after how many it is gone. */
   age: number
   lasts: number
+  /** What it was, if it was a foe. */
+  kind: FoeName | null
   /** The foe that it is meant for, by number. */
   foe: number | null
   /** What it takes from a foe, if that was settled when it was made. */

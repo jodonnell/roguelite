@@ -5,6 +5,7 @@ import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
 import { greedyWishbone } from "./greedyWishbone"
+import { guestBook } from "./guestBook"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -29,6 +30,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   duchessCushion,
   eggshellCrown,
   greedyWishbone,
+  guestBook,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,

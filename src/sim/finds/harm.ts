@@ -16,6 +16,7 @@ import { weapons } from "@/src/sim/weapons"
 import { wield } from "@/src/sim/weapons/wield"
 import type { Thing } from "./find"
 import type { FindName } from "./index"
+import { gainOf } from "./themes"
 
 /*
  * What finds have in common: how they hurt foes, count, and put things down.
@@ -35,7 +36,11 @@ export const mightOf = ({ heir, stats, weapon }: Run): number => {
   return (PLAIN_DAMAGE * stats.damage) / damage
 }
 
-type Place = Readonly<{ x: number; y: number }>
+/** The same for whoever helps the hero, as they spur each other on. */
+export const helpOf = (run: Run): number =>
+  mightOf(run) * (1 + gainOf(run, "helpers"))
+
+export type Place = Readonly<{ x: number; y: number }>
 
 const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
 
@@ -116,13 +121,6 @@ export const rest = ({ finds, step }: Run, find: FindName, steps: number) => {
   finds.restsUntil[find] = step + steps
 }
 
-/** Puts harm aside, and tells how much that is by now. */
-export const save = ({ finds }: Run, find: FindName, harm: number): number => {
-  const all = (finds.saved[find] ?? 0) + harm
-  finds.saved[find] = all
-  return all
-}
-
 type NewThing = Place &
   Pick<Thing, "find" | "lasts"> &
   Partial<Omit<Thing, "wasX" | "wasY" | "age" | "struck" | "since">>
@@ -132,6 +130,7 @@ export const putThing = (run: Run, thing: NewThing) => {
     reach: 0,
     facing: run.hero.facing,
     foe: null,
+    kind: null,
     damage: 0,
     ...thing,
     wasX: thing.x,

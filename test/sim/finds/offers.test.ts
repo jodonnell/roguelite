@@ -126,8 +126,7 @@ describe("three cards", () => {
   it("give the one that is chosen, and the bundle is gone", () => {
     const run = atChest()
     const { cards } = openBundle(run)
-    // That one gives another choice.
-    const last = cards.findLastIndex((card) => card !== "greedyWishbone")
+    const last = cards.length - 1
     for (let i = 0; i < last; i += 1) press(run, "right")
     press(run, "attack")
     expect(run.finds.has).toEqual([cards[last]])
@@ -184,22 +183,6 @@ describe("three cards", () => {
     const others = alike.slice(0, 3)
     run.finds.has = findNames.filter((name) => !others.includes(name))
     expect(openBundle(run).cards.toSorted()).toEqual(others.toSorted())
-  })
-
-  it("lose one more to the wishbone, now and later", () => {
-    const run = atChest()
-    const offer = openBundle(run)
-    offer.cards = ["greedyWishbone", "lateClock", "pickledBees"]
-    press(run, "attack")
-    expect(run.finds.has).toHaveLength(2)
-    expect(run.finds.offer).toBeNull()
-
-    const later = atChest()
-    later.finds.has = ["greedyWishbone"]
-    openBundle(later)
-    press(later, "attack")
-    expect(later.finds.has).toHaveLength(3)
-    expect(later.finds.offer).toBeNull()
   })
 })
 

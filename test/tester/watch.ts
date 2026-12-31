@@ -1,6 +1,5 @@
 import type { FoeName } from "@/src/sim/foes"
 import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
-import type { FindName } from "@/src/sim/finds"
 import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
@@ -124,10 +123,6 @@ const goldOf = (run: Run) =>
 const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
   Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
-/**
- * Finds that find gold of their own: coins for a clap.
- */
-const PAYING_FINDS: readonly FindName[] = ["jestersApplause"]
 /** Quirks that find gold of their own, and how much of it in one step at most. */
 const PAYING: readonly QuirkName[] = [
   "hatLover",
@@ -243,9 +238,7 @@ export const watch = (run: Run) => {
     const now = goldOf(run)
     // Some furniture has gold in it, and says so when it comes out.
     const gives = run.events.some(({ type }) => type === "furniture")
-    const pays =
-      PAYING.some((name) => hasQuirk(run.heir, name)) ||
-      PAYING_FINDS.some((name) => run.finds.has.includes(name))
+    const pays = PAYING.some((name) => hasQuirk(run.heir, name))
     const felled = run.events.reduce(
       (sum, event) =>
         sum + (event.type === "foeFell" ? kindOf(event.kind).gold : 0),
