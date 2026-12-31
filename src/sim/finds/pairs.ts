@@ -77,6 +77,14 @@ export const pairs: readonly Pair[] = [
     both: ["greedyWishbone", "jestersApplause"],
     line: "Keep killing and casting, and every hit is a crit.",
   },
+  {
+    both: ["upturnedPocket", "otherEnd"],
+    line: "One throw, and you are behind each of them in turn.",
+  },
+  {
+    both: ["borrowedFace", "upturnedPocket"],
+    line: "Rob the whole room in peace, then throw it all back.",
+  },
 ]
 
 /** What a find makes together with one of these, if it does. */

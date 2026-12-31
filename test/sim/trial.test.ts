@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { GameEvent } from "@/src/sim/events"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { type Heir, statsOf } from "@/src/sim/heirs"
+import { parts } from "@/src/sim/parts"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -14,8 +15,8 @@ import { play, playUntil } from "./play"
 
 const HEIR: Heir = { ...FIRST_HEIR, hero: "warhorse" }
 const stats = statsOf(HEIR, {})
-const begin = (random: number, isNew: boolean) =>
-  startRun({ random, heir: HEIR, stats, color: 1, gone: 3, isNew })
+const begin = (random: number, isNew: boolean, part = 0) =>
+  startRun({ random, heir: HEIR, stats, color: 1, gone: 3, isNew, part })
 const seeds = Array.from({ length: 20 }, (_, i) => i)
 const kindsIn = ({ castle }: ReturnType<typeof begin>) =>
   castle.rooms.map(({ template }) => rooms[template].kind)
@@ -78,6 +79,24 @@ describe("a hero whom the family has never sent", () => {
       play(run, {}, 30)
       expect(foes[0].isAsleep).toBe(true)
       expect(run.hero.health).toBe(health)
+    }
+  })
+
+  it("begins in the entrance of the part that it sets out in, further in", () => {
+    for (const [part, { starts }] of parts.entries()) {
+      if (part === 0) continue
+      const run = begin(part, true, part)
+      expect(starts).toContain(run.castle.rooms[run.castle.start].template)
+      expect(kindsIn(run)).not.toContain("trial")
+      expect(run.isNew).toBe(true)
+    }
+  })
+
+  it("has nothing hidden there, as its lessons hang there", () => {
+    for (let seed = 0; seed < 40; seed += 1) {
+      const run = begin(seed, true, 1 + (seed % (parts.length - 1)))
+      const rooms = run.secrets.laid.map(({ room }) => room)
+      expect(rooms).not.toContain(run.castle.start)
     }
   })
 

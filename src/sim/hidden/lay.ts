@@ -184,8 +184,14 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
   // A door has to lead somewhere.
   const needsHouse = isBySmallDoor || lore.small === "door"
   if (needsHouse && !isLaid("smallHouse")) {
-    // It is better off in the first room than nowhere.
-    layIn(run, keeper, "smallHouse", run.castle.start)
+    // It is better off in the first room, or beside whatever else, than nowhere.
+    const { rooms, start, boss } = run.castle
+    const others = rooms.flatMap((_, room) => {
+      const kind = kindIn(run, room)
+      const isOther = kind === "nook" || kind === "hidden"
+      return room === start || room === boss || isOther ? [] : [room]
+    })
+    ;[start, ...others].some((room) => layIn(run, keeper, "smallHouse", room))
   }
   const count = Math.max(
     ways.length,
