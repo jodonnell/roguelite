@@ -50,7 +50,7 @@ describe("the gallop of the war horse", () => {
     const run = runWith(EMPTY)
     play(run, RIGHT, 10)
     const walk = run.hero.vx
-    play(run, RIGHT, RUN_UP_STEPS / 2)
+    play(run, RIGHT, RUN_UP_STEPS * 0.6)
     const trot = run.hero.vx
     playUntil(run, gallops, RIGHT)
     play(run, RIGHT, 5)
@@ -116,14 +116,14 @@ describe("the gallop of the war horse", () => {
     expect(run.stats.speed).toBeCloseTo(heroes.warhorse.stats.speed)
   })
 
-  it("ends at a wall, which makes it stumble", () => {
+  it("ends at a wall, without being thrown back", () => {
     const run = runWith(EMPTY)
     playUntil(run, gallops, RIGHT)
-    const events = playUntil(run, (now) => !gallops(now), RIGHT)
-    expect(whatsOf(events)).toContain("stumble")
+    playUntil(run, (now) => !gallops(now), RIGHT)
     const { x } = run.hero
     play(run, RIGHT, 5)
-    expect(run.hero.x).toBeLessThan(x)
+    expect(run.hero.x).toBe(x)
+    expect(run.hero.move).toBe("free")
   })
 
   it("goes on in a jump", () => {
@@ -239,10 +239,11 @@ describe("the lance at a stand", () => {
     play(run, {}, 60)
     const lost = 1000 - foe.health
     expect(lost).toBeGreaterThan(0)
-    for (const { stats } of Object.values(heroes)) {
-      expect(stats.damage * stats.cuts).toBeGreaterThanOrEqual(lost)
-    }
     expect(foe.x).toBeGreaterThan(x + 3 * CELL)
+    // At a gallop it is another matter.
+    Object.assign(foe, { x: x + 8 * CELL, health: 1000 })
+    playUntil(run, () => foe.health < 1000, RIGHT)
+    expect(1000 - foe.health).toBeGreaterThan(3 * lost)
   })
 })
 

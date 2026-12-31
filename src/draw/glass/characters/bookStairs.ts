@@ -72,8 +72,9 @@ const pile = (
   right: number,
   top: number,
   seed: number,
+  books = 3,
 ) =>
-  range(0, 2).forEach((i) => {
+  range(0, books - 1).forEach((i) => {
     const from = top + i + (i ? 0 : UNDER_LIP)
     const colors = SPINES[(seed + i * 2) % 6]
     slab(cut, [left, from, right, top + i + 1], { colors, light: 0.5 })
@@ -213,21 +214,22 @@ export const bookStairs: Character = {
       })
     }
     beam(cut, [25.1, 5, 25.1, 34], 15, { colors: OAK, cut: level(200) })
-    // Its ladder, for somebody smaller
-    for (const x of [1.4, 6.5]) {
-      beam(cut, [x, 34, x, 8.4], 9, {
+    // The shaft of its lift: two rails, and the beam that the wheels hang from
+    for (const x of [1.4, 6.6]) {
+      beam(cut, [x, 34, x, 4.8], 9, {
         colors: OAK,
         light: 0.5,
         cut: level(210),
       })
     }
-    range(10, 31, 3).forEach((y) =>
-      slab(cut, [1.2, y + 0.2, 6.8, y + 0.48], {
-        colors: OAK,
-        light: 0.46,
-        cut: upright(120),
-      }),
-    )
+    slab(cut, [1, 4.4, 7.4, 5.1], {
+      colors: OAK,
+      light: 0.5,
+      cut: upright(110),
+      lead: 6,
+    })
+    slab(cut, [1, 12.2, 3, 12.52], { colors: OAK, light: 0.5 })
+    beam(cut, [2.7, 12.5, 1.3, 14], 7, { colors: OAK, light: 0.44 })
     armchair(cut)
     lamp(cut)
     // The carpet
@@ -239,12 +241,19 @@ export const bookStairs: Character = {
     })
   },
   front(cut) {
-    slab(cut, [7, 9 + UNDER_LIP, 8, 31], {
-      colors: OAK,
-      light: 0.5,
-      cut: level(180),
-      lead: 6,
-    })
+    // Its side has a hatch, where the lift comes by.
+    for (const [top, foot] of [
+      [9, 16],
+      [21, 31],
+    ])
+      slab(cut, [7, top + UNDER_LIP, 8, foot], {
+        colors: OAK,
+        light: 0.5,
+        cut: level(180),
+        lead: 6,
+      })
+    pile(cut, 16, 23, 31, 2)
+    pile(cut, 18, 21, 29, 5, 2)
     pile(cut, 10, 14, 24, 1)
     pile(cut, 18, 22, 18, 4)
     pile(cut, 9, 13, 12, 0)

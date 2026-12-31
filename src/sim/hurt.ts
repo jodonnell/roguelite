@@ -178,15 +178,22 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const { damage } = blow
-  foe.health -= damage
+  const dealt = blow.damage * run.odd.blow
+  foe.health -= dealt
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
     foe.vy = -FOE_THROW_UP / heft
   }
   run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
-  run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
+  run.events.push({
+    type: "foeHit",
+    x,
+    y,
+    foe: foe.id,
+    damage: dealt,
+    direction,
+  })
   if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
     // One that is stunned for longer already stays so.
     const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
@@ -214,7 +221,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     }
   }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
-  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
+  const rank = foe.reign ? "champion" : foe.isCopy ? "copy" : undefined
+  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
   if (!foe.isCopy) spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)

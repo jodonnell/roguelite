@@ -20,7 +20,7 @@ export type WarhorseKnack = {
   /**
    * A "shy" is a hop back, which is all of a dash that it can do from a stand.
    * "rear" and "wheel" come before a gallop, from standing and out of another one.
-   * A "stumble" is what a wall or a guard makes of it.
+   * A "stumble" is what a guard makes of it.
    */
   phase: "calm" | "shy" | "rear" | "wheel" | "gallop" | "stumble"
   /** For how many steps. */
@@ -50,11 +50,13 @@ export type WarhorseKnack = {
 }
 
 export const RUN_UP_STEPS = 44
+/** At first it only walks, so that a short jump is easy to judge. */
+const WALK_STEPS = 22
 /** Below this part of its speed it isn't running. */
 const LEAST_SPEED = 0.8
 const GALLOP_PACE = 2
-/** Above this part of its walk it slides. */
-const SLIDES_FROM = 1.15
+/** Above this part of its walk it slides, and in the air it never does. */
+const SLIDES_FROM = 1.45
 /** Each foe in a row makes it so much faster. */
 const ROW_PACE = 0.16
 /** With so many in a row, it is at full tilt: no guard and no ward stops it. */
@@ -69,7 +71,7 @@ const TURNING = 1.1
 
 const SHY_STEPS = 11
 /** As it hops back it kicks at what is before it. */
-const KICK = { until: 5, reach: 135, high: 120, damage: 1.2, push: 1.2 }
+const KICK = { until: 5, reach: 135, high: 120, damage: 1.5, push: 1.2 }
 const SHY_SPEED = 15
 const SHY_UP = 8
 const DASH_REST = 28
@@ -79,12 +81,12 @@ const WHEEL_STEPS = 10
 const WHEEL_BRAKING = 0.78
 const BOLT_STEPS = 20
 
-const STUMBLE_STEPS = 18
+const STUMBLE_STEPS = 14
 const STUMBLE_SPEED = 8
 const STUMBLE_UP = 7
 
 /** What the lance takes at a gallop, as a part of a blow. */
-const RIDE_DAMAGE = 4.5
+const RIDE_DAMAGE = 5
 const RIDE_PUSH = 1.5
 /** The same of a swing that has a whole gallop in it. */
 const JOUST_DAMAGE = 6.5
@@ -150,7 +152,9 @@ const stumble = (state: WarhorseKnack, run: Run) => {
 const paceOf = ({ runUp, row, phase }: WarhorseKnack) =>
   phase === "gallop"
     ? GALLOP_PACE + ROW_PACE * Math.min(FULL_TILT + 1, row)
-    : 1 + ((GALLOP_PACE - 1) * runUp) / RUN_UP_STEPS
+    : 1 +
+      ((GALLOP_PACE - 1) * Math.max(0, runUp - WALK_STEPS)) /
+        (RUN_UP_STEPS - WALK_STEPS)
 
 /** Whether it goes on the way that it looks, as fast as it can. */
 const isRunning = ({ hero, stats }: Run, state: WarhorseKnack) => {
@@ -233,7 +237,7 @@ const slideOn = (state: WarhorseKnack, run: Run) => {
   const isFast = Math.abs(going) > (stats.speed / state.pace) * SLIDES_FROM
   const wants = wayOf(hero)
   const isStopped = hero.vx === 0 && Math.abs(going) > TURNING * 4
-  const isBusy = hero.move !== "free" || state.steps === 0
+  const isBusy = hero.move !== "free" || !hero.isGrounded || state.steps === 0
   if (!isFast || wants === way || isBusy || isStopped) {
     state.isSliding = false
     return
@@ -335,8 +339,8 @@ export const warhorse: Knack<WarhorseKnack> = {
     if (hero.move === "knack") return
     if (!isRunning(run, state)) {
       const hasHitWall = isGalloping(state) && hero.vx === 0
-      if (hasHitWall && hero.move === "free") stumble(state, run)
-      else if (state.phase === "gallop" || state.runUp > 0) calmDown(state, run)
+      if (hasHitWall && hero.move === "free") tell(run, "skid", 0.2)
+      if (state.phase === "gallop" || state.runUp > 0) calmDown(state, run)
       return
     }
     if (isGalloping(state)) {

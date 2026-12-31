@@ -2,6 +2,7 @@ import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { doorPassed } from "@/src/sim/doors"
 import { type Grid, hasSpikes } from "@/src/sim/grid"
 import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
+import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
 import { draw, type Keeper } from "@/src/sim/random"
@@ -182,9 +183,13 @@ export type Bot = Readonly<{
   givenUp: ReadonlySet<number>
 }>
 
+/** Their knacks turn the dash key into something else, which it can't foresee. */
+const OWN_DASHES: readonly HeroName[] = ["angler", "warhorse"]
+
 export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
+  const hasOwnDash = OWN_DASHES.includes(run.heir.hero)
   const givenUp = new Set<number>()
   const path = new Map<number, { x: number; y: number }>()
   let sights: Sight[] = []
@@ -497,7 +502,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
     const more = [
-      ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
+      ...(hero.dashes > 0 && hero.dashRest === 0 && !hasOwnDash ? dashes : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(canCast(run) && !isCalm ? casts : []),
