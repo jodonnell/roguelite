@@ -17,20 +17,19 @@ Branch `claude/hunter-music`. The hunter has strings of its own under the piece 
   some 5 seconds, get louder the nearer it is, and stop to listen less and less.
 - **It loses the trail, flees or is beaten:** somebody breathes in, the Eb sinks to the D at last, and all fades for 10 seconds.
 - **One piece:** same key and pace. Its notes follow the chords, and the piece goes on as if nothing were there (a test checks that).
-- **Coming home by the basket:** a cello goes up to the B and comes to rest in G major, and a violin waves back. About 23 seconds,
+- **Coming home by the basket:** a cello goes up to a C and comes to rest in G major, and a violin waves back. About 23 seconds,
   then a minute of silence, then once more, softer. A win keeps its old music.
 
 ## How to see it
 
 - In the game: an old family (the first heir never meets the hunter), `/?debug&seed=5`. In the console:
   `game.screen.run.hunter.appetite = 0.99`, then walk on. Home: any washing basket.
-- `npm run sounds tales` makes the recordings anew. `ONLY=hunter` before it leaves only its own strings.
+- `npm run sounds tales` makes the recordings anew. `ONLY=hunter` before it leaves only its own strings, and the deep tone of a fight.
 - Numbers to turn, in `src/sound/music/hunted.ts`: `MURMUR` and `LOW` (how loud), `SILENT` (how long between two swells).
 
 ## What is weak
 
 - In the hall's echo the fives are still soft at the edges. If they blur for you, turn up the first number of `heavy`.
-- A low D is hardly heard on a phone. The D an octave above it carries it there.
 - The breath out is cut off by a lord, and the phrase for home by whoever skips the page at once.
 - Celli and violas have three desks more in `orchestra.ts`. They cost nothing while silent. I didn't measure what they cost when all play.
 
