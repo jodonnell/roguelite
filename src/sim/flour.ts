@@ -212,7 +212,8 @@ const middleOf = ({ left, right, top, bottom }: Box): Place => ({
   y: (top + bottom) / 2,
 })
 
-const boomReach = ({ reach, isGreat }: Cloud) =>
+/** How far it will get when it goes up. */
+export const boomReach = ({ reach, isGreat }: Cloud) =>
   reach * BOOM_PART * (isGreat ? GREAT.reach : 1)
 
 /** Throws the hero away from a boom. It does it no harm. */

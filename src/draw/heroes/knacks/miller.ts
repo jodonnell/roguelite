@@ -14,6 +14,7 @@ import { placeOf } from "../../between"
 import { createBlooms } from "../../flour/bloom"
 import { createClouds } from "../../flour/clouds"
 import { createDust } from "../../flour/dust"
+import { createExtras } from "../../flour/extras"
 import { createGauge, gaugePictures } from "../../flour/gauge"
 import { cloudGlass } from "../../flour/glass"
 import { createOmens } from "../../flour/omens"
@@ -41,6 +42,7 @@ export const miller: KnackLook = {
   ],
   create(sparks) {
     const clouds = createClouds()
+    const extras = createExtras()
     const omens = createOmens()
     const wake = createWake()
     const promise = createPromise()
@@ -265,6 +267,7 @@ export const miller: KnackLook = {
       behind: new Container({
         children: [
           clouds.near,
+          extras.view,
           blooms.view,
           omens.view,
           promise.view,
@@ -308,6 +311,7 @@ export const miller: KnackLook = {
         const now = isStill ? 0 : alpha
         // Clouds stay where they are while a blow holds all else.
         clouds.draw(knack.clouds, run.freeze > 0 ? 1 : alpha, time)
+        extras.draw(knack.clouds, run.freeze > 0 ? 1 : alpha)
         omens.draw()
         const { x, y } = placeOf(run.hero, now)
         promise.draw(run, x, y)
