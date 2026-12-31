@@ -14,7 +14,7 @@ const FRIENDLY_STEPS = 70
 
 const UNCUT: readonly ShotLook[] = ["wave", "puddle"]
 
-const burst = (run: Run, shot: Shot) => {
+export const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
   const { x, look } = shot
   const y = shot.y - shot.height / 2
@@ -67,12 +67,15 @@ export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
     shot.age += 1
-    if (shot.isFriendly) seekFoe(run, shot)
+    if (shot.isFriendly && shot.look !== "wave") seekFoe(run, shot)
     const pace = !shot.isFriendly && isInFlour(run, shot) ? FLOUR_PACE : 1
     shot.vy += shot.gravity * pace
     shot.x += shot.vx * pace
     shot.y += shot.vy * pace
+    const wasFriendly = shot.isFriendly
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
+    // A knack may have turned it back, or put it out already.
+    if (shot.isFriendly !== wasFriendly || !run.shots.includes(shot)) continue
     if (hasHit || isInWall(run, shot)) burst(run, shot)
     else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)

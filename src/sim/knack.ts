@@ -1,5 +1,5 @@
 import type { HeroName } from "./heroes"
-import { knacks, type KnackState } from "./heroes/knacks"
+import { allKnacks, type KnackState } from "./heroes/knacks"
 import type { Blow, Harm, Knack } from "./heroes/knacks/knack"
 import type { Foe } from "./foes/foe"
 import { startMove } from "./hero"
@@ -12,7 +12,7 @@ import type { Stats } from "./stats"
  */
 
 /** Which of the knacks it is, only the knack itself needs to know. */
-const kindOf = (name: HeroName) => knacks[name] as Knack<KnackState>
+const kindOf = (name: HeroName) => allKnacks()[name] as Knack<KnackState>
 
 export const createKnack = (name: HeroName, stats: Stats): KnackState =>
   kindOf(name).create(stats)
