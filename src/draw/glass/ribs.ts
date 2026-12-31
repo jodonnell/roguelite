@@ -33,11 +33,14 @@ export const cornerVault = (
   reach: number,
 ): Points => {
   const points = [x, y, x + way * reach, y]
+  /** Between a straight brace and a round vault: it fills more of the corner. */
+  const bend = (turn: number, part: number) =>
+    (1 - Math.sin(turn)) * 0.68 + (1 - part) * 0.32
   for (let i = 1; i < 10; i += 1) {
     const turn = ((i / 10) * Math.PI) / 2
     points.push(
-      x + way * reach * (1 - Math.sin(turn)),
-      y + reach * (1 - Math.cos(turn)),
+      x + way * reach * bend(turn, i / 10),
+      y + reach * bend(Math.PI / 2 - turn, 1 - i / 10),
     )
   }
   return [...points, x, y + reach]

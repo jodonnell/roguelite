@@ -300,7 +300,7 @@ const cutEdges = (options: StoneOptions) => {
 
 /** Corners under a ceiling get a piece of vault: no room is a box. */
 const LEAST_VAULT = 70
-const MOST_VAULT = 210
+const MOST_VAULT = 290
 
 const cutVaults = ({ sheet, cells, mood, seed }: StoneOptions) => {
   const { isSolid, at, rows, columns } = cells
@@ -328,12 +328,34 @@ const cutVaults = ({ sheet, cells, mood, seed }: StoneOptions) => {
         if (reach < LEAST_VAULT) continue
         const x = (way > 0 ? column : column + 1) * CELL
         const y = row * CELL
-        const vault = { unlit: 0.66, lead: 6, inner: 2.6 }
+        const vault = { unlit: 0.72, lead: 6, inner: 2.6 }
+        // A pale rib runs along its edge, and ends on a corbel.
+        sheet.cut(cornerVault(x, y, way, reach + 20), {
+          ...vault,
+          colors: mood.rim,
+          light: 0.44,
+          cut: fan(x + way * reach, y + reach, 34),
+        })
+        sheet.cut(
+          [
+            x,
+            y + reach + 2,
+            x + way * 26,
+            y + reach + 2,
+            x + way * 20,
+            y + reach + 20,
+            x + way * 7,
+            y + reach + 40,
+            x,
+            y + reach + 46,
+          ],
+          { ...vault, colors: mood.rim, light: 0.5 },
+        )
         sheet.cut(cornerVault(x, y, way, reach), {
           ...vault,
           colors: mood.stone,
-          light: 0.36,
-          cut: fan(x + way * reach, y + reach, 22, [reach * 1.2]),
+          light: 0.44,
+          cut: fan(x + way * reach, y + reach, 26, [reach * 1.2]),
         })
         sheet.cut(cornerVault(x, y, way, reach * 0.52), {
           ...vault,

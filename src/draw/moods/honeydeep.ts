@@ -17,14 +17,14 @@ const CAP = ["#3fb0a4", "#58c0ac", "#2f9c98"]
  * its own. No sun has been here: what is light glows. Honey and wax, with teal.
  */
 export const honeydeep: Mood = {
-  wall: ["#5a4a14", "#66521a", "#4c4416", "#705a1c", "#54481c"],
-  column: ["#8c7428", "#9a7e2e", "#7a6c2c", "#a48a38"],
-  niche: ["#86701c", "#967a20", "#6e6428", "#a08426"],
-  deep: ["#30290e", "#3a3012"],
-  stone: ["#3e3414", "#4a3c18", "#352f16", "#54441a"],
-  rim: ["#b89c48", "#a89048", "#c4a850"],
+  wall: ["#7a4e0c", "#8a5a10", "#68440e", "#966612", "#704a0c"],
+  column: ["#a8741c", "#b88022", "#94681e", "#c48c2a"],
+  niche: ["#a87414", "#b88018", "#8a641c", "#c48c1c"],
+  deep: ["#3a260a", "#46300c"],
+  stone: ["#4c320e", "#5a3c10", "#402c0e", "#644612"],
+  rim: ["#d0a044", "#c09440", "#dcac48"],
   deck: ["#4a7a70", "#58887a", "#406c68"],
-  prop: ["#585828", "#64602c", "#4c5028"],
+  prop: ["#6e5020", "#7c5a24", "#60461c"],
   trinket: ["#4c9088", "#a09448", "#6a9c78", "#88803c"],
   way: ["#58b8a8", "#68c4b0", "#4caca4"],
   light: 0.3,
