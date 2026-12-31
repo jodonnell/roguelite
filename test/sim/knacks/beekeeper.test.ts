@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
+import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/beekeeper"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { upgrades } from "@/src/sim/upgrades"
-import { play, playUntil, runIn } from "./play"
+import { play, playUntil, runIn } from "../play"
 
 const BEES = 3
 const foesOf = (run: Run) => run.rooms[run.at].foes
 const isFree = ({ hero }: Run) => hero.move === "free"
-const isOut = ({ task }: Run["bees"][number]) => task !== "home"
-const outOf = (run: Run) => run.bees.filter(isOut)
+const beesOf = (run: Run) => (run.hero.knack as BeekeeperKnack).bees
+const isOut = ({ task }: Bee) => task !== "home"
+const outOf = (run: Run) => beesOf(run).filter(isOut)
 
 /** Foes that only stand there, and a hero with bees. */
 const facing = (floor = "#..@.c...........#", stats: Partial<Stats> = {}) => {
@@ -41,25 +43,25 @@ const swing = (run: Run) => [
   ...play(run, { attack: true }, 1),
   ...playUntil(run, isFree),
 ]
+/** What happened. What the bees did goes by its own name. */
 const typesOf = (events: ReturnType<typeof play>) =>
-  events.map(({ type }) => type)
+  events.map((event) => (event.type === "knack" ? event.what : event.type))
 /** Has a bee on the first foe. */
 const withBeeOn = (run: Run) => {
   swing(run)
-  playUntil(run, ({ bees }) => bees.some(({ task }) => task === "sting"))
+  playUntil(run, () => beesOf(run).some(({ task }) => task === "sting"))
   return foesOf(run)[0]
 }
 
 describe("bees", () => {
-  it("fly around whoever keeps them, and nobody else has any", () => {
+  it("fly around their keeper", () => {
     const run = facing("#..@.............#")
     play(run, { right: true }, 60)
-    expect(run.bees).toHaveLength(BEES)
-    for (const bee of run.bees) {
+    expect(beesOf(run)).toHaveLength(BEES)
+    for (const bee of beesOf(run)) {
       const away = Math.hypot(bee.x - run.hero.x, bee.y - run.hero.y)
       expect(away).toBeLessThan(3 * run.hero.height)
     }
-    expect(facing(undefined, { bees: 0 }).bees).toEqual([])
   })
 
   it("leave one by one for what a blow has landed on", () => {
@@ -98,7 +100,7 @@ describe("bees", () => {
     swing(run)
     first.health = 1
     playUntil(run, () => !foesOf(run).includes(first))
-    playUntil(run, ({ bees }) => bees.some(({ foe }) => foe === second.id))
+    playUntil(run, () => beesOf(run).some(({ foe }) => foe === second.id))
     const { health } = second
     playUntil(run, () => second.health < health)
   })
@@ -142,7 +144,7 @@ describe("bees", () => {
       const near = { ...far, id: 99, health: 1000 }
       far.x += 300
       foesOf(run).push(near)
-      playUntil(run, ({ bees }) => bees.some(({ x }) => x > near.x + 200))
+      playUntil(run, () => beesOf(run).some(({ x }) => x > near.x + 200))
       const { health } = near
       call(run)
       expect(near.health).toBeLessThan(health)
@@ -190,7 +192,7 @@ describe("bees", () => {
     withBeeOn(run)
     enterRoom(run, run.castle.boss, "left")
     expect(outOf(run)).toHaveLength(0)
-    for (const bee of run.bees) {
+    for (const bee of beesOf(run)) {
       expect(Math.abs(bee.x - run.hero.x)).toBeLessThan(run.hero.height)
       expect(bee.wasX).toBe(bee.x)
     }

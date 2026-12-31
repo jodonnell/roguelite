@@ -167,14 +167,15 @@ const land = (run: Run, blow: Blow) => {
   if (foe.health <= 0) fell(run, foe, direction)
 }
 
-/** Takes a little from a foe that hardly notices, whatever it guards itself with. */
-export const stingFoe = (run: Run, foe: Foe, damage: number) => {
-  if (foe.safeSteps > 0 || foe.isWarded) return
-  const { x, id } = foe
+/**
+ * Takes a little from a foe that hardly notices, whatever it guards itself with.
+ * Tells whether it could.
+ */
+export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
+  if (foe.safeSteps > 0 || foe.isWarded) return false
   foe.health -= damage
-  const y = foe.y - foe.height / 2
-  run.events.push({ type: "sting", x, y, foe: id, damage })
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
+  return true
 }
 
 /** Takes a part of the hero's gold, which the foe then has on it. */

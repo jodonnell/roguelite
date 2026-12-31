@@ -1,4 +1,3 @@
-import { sendBee } from "./bees"
 import { turnKey } from "./door"
 import { type Box, boxOf, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
@@ -79,7 +78,6 @@ export const hitIn = (
     const { health } = foe
     hurtFoe(run, foe, damage, wayTo(foe), kind)
     if (foe.health >= health) continue
-    sendBee(run, foe)
     turnKey(run)
   }
   for (const prop of propsMet) {

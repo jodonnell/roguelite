@@ -36,7 +36,6 @@ const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
 const DUST = ["#cfd6ff", "#9aa6e0"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
-const HONEY = ["#ffd45a", "#ffb52a", "#fff2b8"]
 const DOOR = ["#4fdcb2", "#b8ffe8", "#ffcf4a", "#9a6ad8"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
@@ -174,13 +173,6 @@ export const createEffects = (): Effects => {
         shakeBy(8)
         break
       }
-      case "sting":
-        burst(event, { count: 4, colors: HONEY, speed: 6, size: 8, life: 18 })
-        break
-      case "whistle":
-        ring(event, 70, HONEY)
-        ring(event, 120, HONEY)
-        break
       case "doorSet":
         dust(event, 8, 6)
         ring({ x, y: y - 70 }, 80, DOOR)

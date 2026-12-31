@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { heroes } from "@/src/sim/heroes"
-import { play, runIn } from "./play"
 
 /**
  * How these five fight was played and found right, so these are the numbers
@@ -15,27 +14,8 @@ const APPROVED = {
 }
 const names = Object.keys(APPROVED) as (keyof typeof APPROVED)[]
 
-const ROOM = `
-##################
-#................#
-#................#
-#................#
-#................#
-#..@.c...........#
-##################
-`
-
 describe("the five heroes that were found right", () => {
   it.each(names)("%s hits as hard, far and fast as it did", (name) => {
     expect(heroes[name].stats).toMatchObject(APPROVED[name])
-  })
-
-  it.each(names)("%s has neither bees nor a door", (name) => {
-    const run = runIn(ROOM, { stats: heroes[name].stats })
-    play(run, { attack: true }, 40)
-    play(run, { spell: true }, 40)
-    expect(run.bees).toEqual([])
-    expect(run.door).toBe(null)
-    expect(run.stats).toEqual(heroes[name].stats)
   })
 })

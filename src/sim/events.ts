@@ -20,7 +20,6 @@ export type GameEvent = Readonly<
           | "ring"
           | "wardBroke"
           | "room"
-          | "whistle"
           | "doorSet"
       }
     | { type: "cast" }
@@ -30,8 +29,6 @@ export type GameEvent = Readonly<
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
-    /** A bee's, which stops nobody. */
-    | { type: "sting"; foe: number; damage: number }
     | { type: "foeFell"; kind: FoeName; direction: Direction }
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }

@@ -183,16 +183,6 @@ const SOUNDS: {
     }
   },
 
-  whistle(synth) {
-    const breath = { attack: 0.015, loud: 0.15 }
-    tone(synth, { from: 1500, to: 2350, length: 0.1, ...breath })
-    tone(synth, { from: 2350, to: 1900, after: 0.1, length: 0.14, ...breath })
-  },
-  sting(synth) {
-    const from = vary(420, 0.12)
-    const buzz = { length: 0.06, loud: 0.07, cutoff: 1500 }
-    tone(synth, { type: "sawtooth", from, to: from * 1.5, ...buzz })
-  },
   doorSet(synth) {
     thump(synth, vary(95), 0.34, 0.1)
     const latch = { after: 0.07, length: 0.04, loud: 0.16, cutoff: 1800 }

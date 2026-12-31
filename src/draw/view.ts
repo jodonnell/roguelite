@@ -1,6 +1,5 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
-import { createBeesView } from "./bees"
 import { createDoorView } from "./door"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
@@ -32,7 +31,6 @@ export const createView = ({ app, root }: Stage): View => {
   const foes = createFoesView()
   const shots = createShotsView()
   const hero = createHeroView()
-  const bees = createBeesView()
   const door = createDoorView()
   const effects = createEffects()
   const hud = createHud()
@@ -51,7 +49,6 @@ export const createView = ({ app, root }: Stage): View => {
       foes.view,
       shots.view,
       hero.view,
-      bees.view,
       effects.view,
     ],
   })
@@ -71,7 +68,6 @@ export const createView = ({ app, root }: Stage): View => {
       room.step(now)
       foes.step(now)
       hero.step(now)
-      bees.step(now)
       effects.step(now)
       story.step(now)
     },
@@ -87,7 +83,6 @@ export const createView = ({ app, root }: Stage): View => {
         foes.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
-        bees.draw(screen.run, alpha)
         door.draw(screen.run, alpha)
         effects.draw(alpha)
         hud.draw(screen.run)

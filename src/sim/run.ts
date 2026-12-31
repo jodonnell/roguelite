@@ -1,4 +1,3 @@
-import { createBees, stepBees } from "./bees"
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { colorRoom } from "./color"
@@ -59,7 +58,6 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     enteredBy: null,
     hero,
     shots: [],
-    bees: createBees(hero, stats),
     door: null,
     gold: 0,
     freeze: 0,
@@ -82,7 +80,7 @@ export const stepRun = (run: Run, input: Input) => {
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)
-    const bodies = [hero, ...foes, ...run.shots, ...run.bees, ...loot]
+    const bodies = [hero, ...foes, ...run.shots, ...loot]
     for (const body of bodies) holdStill(body)
     return
   }
@@ -98,7 +96,6 @@ export const stepRun = (run: Run, input: Input) => {
   stepLeaves(run)
   stepFoes(run)
   stepShots(run)
-  stepBees(run)
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
