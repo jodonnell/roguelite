@@ -17,10 +17,15 @@ export type Fall =
   | "batted"
 
 const FALLS: readonly string[] = ["tangled", "stuffed", "snapped", "batted"]
+/** In these she takes a way through the room that was shown before. */
+const WAYS = ["swoop", "tuck", "hem", "leak"]
 
 export const isFallen = ({ mood, attack }: Foe) =>
   mood === "rest" && FALLS.includes(attack)
 export const isTangled = (foe: Foe) => isFallen(foe) && foe.attack === "tangled"
+
+export const takesAWay = ({ mood, attack }: Foe) =>
+  mood === "strike" && WAYS.includes(attack)
 
 /** Her attack is over at once, and she harms nobody any more. */
 export const fallInto = (foe: Foe, run: Run, how: Fall) => {

@@ -8,6 +8,7 @@ import {
 import { airOf, courseOf, HEM_LENGTH } from "@/src/sim/foes/eiderdowagerCourses"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { ATTACKS } from "@/src/sim/foes/eiderdowagerAttacks"
+import { LOOSE_STEPS } from "@/src/sim/furniture/bedsheet"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
@@ -23,8 +24,9 @@ const flip = (way: Direction): Direction => (way > 0 ? -1 : 1)
 /** A run in which the hero has just walked in on her. */
 const atHer = () => atBoss("dryingLoft")
 /** The same, once she is awake, with so many of her seams burst. */
-const awake = (cracks = 0) => {
+const awake = (cracks = 0, hasWashing = false) => {
   const run = atHer()
+  if (!hasWashing) run.rooms[run.at].pieces = []
   run.hero.safeSteps = 1000
   playUntil(run, () => bossOf(run).mood === "windup")
   const boss = bossOf(run)
@@ -38,11 +40,12 @@ const attack = (
   {
     cracks = 0,
     x = MIDDLE + 200,
+    hasWashing = false,
     /** How many attacks this phase has seen. At first each comes by itself. */
     turns = 0,
   } = {},
 ) => {
-  const { run, boss } = awake(cracks)
+  const { run, boss } = awake(cracks, hasWashing)
   const { hero } = run
   hero.x = x
   // From between two attacks, so that she chooses as she always does.
@@ -364,6 +367,76 @@ describe("her leak", () => {
       play(run, {}, 1)
     }
     expect(boss.mood).toBe("rest")
+  })
+})
+
+describe("the washing", () => {
+  /** She takes a way with a sheet hung across the middle of it. */
+  const caughtIn = (name: string, cracks: number, isLoose = true) => {
+    const found = attack(name, { cracks, hasWashing: true })
+    const { run, boss } = found
+    found.hero.safeSteps = 1000
+    playUntil(run, () => boss.mood === "strike")
+    const [sheet] = run.rooms[run.at].pieces
+    playUntil(run, () => {
+      sheet.x = boss.x
+      if (isLoose) sheet.spin = LOOSE_STEPS
+      return boss.mood === "rest"
+    })
+    return { ...found, sheet }
+  }
+
+  it("wraps her up when her way goes through it, whichever way that is", () => {
+    for (const [name, cracks] of [
+      ["swoop", 0],
+      ["tuck", 0],
+      ["hem", 1],
+      ["leak", 2],
+    ] as const) {
+      const { run, boss, sheet } = caughtIn(name, cracks)
+      expect(boss.attack).toBe("tangled")
+      playUntil(run, () => boss.isGrounded)
+      expect(Math.abs(sheet.x - boss.x)).toBeLessThan(CELL)
+    }
+  })
+
+  it("lets her by as long as nobody has pulled it loose", () => {
+    const { boss, sheet } = caughtIn("swoop", 0, false)
+    expect(boss.attack).toBe("swoop")
+    expect(sheet.state).toBe("")
+  })
+
+  it("leaves the hero more time than she does by herself", () => {
+    const restOf = (run: Run, boss: Foe) => {
+      let steps = 0
+      playUntil(run, () => {
+        steps += 1
+        return boss.mood === "idle"
+      })
+      return steps
+    }
+    const free = attack("swoop")
+    free.hero.safeSteps = 1000
+    playUntil(free.run, () => free.boss.mood === "rest")
+    const caught = caughtIn("swoop", 0)
+    expect(restOf(caught.run, caught.boss)).toBeGreaterThan(
+      restOf(free.run, free.boss) * 1.8,
+    )
+    play(caught.run, {}, 1)
+    expect(caught.sheet.state).not.toBe("wraps")
+  })
+
+  it("does nothing to her while she only flies about", () => {
+    const { run, boss } = awake(0, true)
+    const [sheet] = run.rooms[run.at].pieces
+    setMood(boss, "idle")
+    play(run, {}, 20, () => {
+      sheet.x = boss.x
+      sheet.spin = LOOSE_STEPS
+      return false
+    })
+    expect(boss.attack).not.toBe("tangled")
+    expect(sheet.state).toBe("")
   })
 })
 

@@ -85,6 +85,7 @@ const copyOf = (run: Run, random: number): Run => {
   rooms[run.at] = {
     ...room,
     foes: room.foes.map((foe) => ({ ...foe })),
+    pieces: room.pieces.map((piece) => ({ ...piece })),
     fallen: [],
     loot: [],
   }

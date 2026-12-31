@@ -174,7 +174,12 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
-  furniture(synth) {
+  furniture(synth, { piece }) {
+    if (piece === "bedsheet") {
+      // Wet linen flaps.
+      noise(synth, { from: vary(1100, 0.15), to: 380, length: 0.12, loud: 0.2 })
+      return
+    }
     // A plain knock, until each has a voice of its own.
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })

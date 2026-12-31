@@ -58,12 +58,14 @@ export const enterBoss = (run: Run, template: RoomName) => {
   const { castle, rooms } = run
   const { boss } = castle
   const { exits } = castle.rooms[boss]
+  const { furniture }: RoomTemplate = templates[template]
   const plan = readPicture(templates[template])
   Object.assign(castle.rooms[boss], { template })
   rooms[boss] = createRoom(
     plan,
     exits.map(({ door }) => plan.doors[door]),
     0,
+    furniture,
   )
   comeInto(run, boss)
 }
