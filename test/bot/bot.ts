@@ -9,6 +9,8 @@ import {
   stepHero,
 } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { isGathered } from "@/src/sim/heroes/styles/foxglove"
+import type { Stats } from "@/src/sim/stats"
 import { boxOfProp } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
 import { draw, type Keeper } from "@/src/sim/random"
@@ -126,22 +128,28 @@ const airJumps = WAYS.map((way) => plan({ way, jumpAt: 1 }))
 const GROUND_PLANS = onGround()
 const AIR_PLANS = inAir()
 
-const inputOf = (p: Plan, step: number, hero: Hero): Input => {
-  const now = step < p.turnAt ? p.way : p.after
+const inputOf = (p: Plan, step: number, hero: Hero, stats: Stats): Input => {
+  const isFull = hero.move === "swing" && isGathered(hero, stats)
+  const turns = p.gathers && p.turnAt === NEVER ? isFull : step >= p.turnAt
+  const now = turns ? p.after : p.way
+  const attackFor = p.gathers ? (isFull ? 0 : NEVER) : p.attackFor
   // Down is held to drop at once, and in a plunge only as it begins.
   const isPlunge = p.down && p.attackAt < NEVER
   return {
     ...NO_INPUT,
     left: now < 0,
     right: now > 0,
-    up: p.up && step >= p.attackAt && step <= p.attackAt + p.attackFor,
+    up:
+      p.up &&
+      step >= p.attackAt &&
+      (p.gathers || step <= p.attackAt + p.attackFor),
     jump: step >= p.jumpAt && step < p.jumpAt + p.jumpFor,
     down: p.down && (isPlunge ? step >= p.attackAt : step < 4),
     attack:
       step >= p.attackAt &&
-      step < p.attackAt + p.attackFor &&
+      step < p.attackAt + attackFor &&
       // What is held already can only be held on.
-      (p.attackFor > 1 || !hero.held.attack),
+      (attackFor > 1 || !hero.held.attack),
     dash: step === p.dashAt,
     spell: step === p.castAt,
   }
@@ -435,7 +443,7 @@ export const createBot = (
       const clapper = sight?.shots.find(
         (shot) => shot.look === "clapper" && overlaps(box, boxOf(shot)),
       )
-      if (clapper && !hasRung) {
+      if (clapper && stops && !hasRung) {
         hasRung = true
         worth += CLAPPER_WORTH * (1 - t / 130)
       }
@@ -469,7 +477,7 @@ export const createBot = (
     for (; t < LONGEST; t += 1) {
       if (t === p.castAt) bell?.duck(hero, t)
       bell?.step(hero, t)
-      stepHero(hero, stats, inputOf(p, t, hero), grid, events)
+      stepHero(hero, stats, inputOf(p, t, hero, stats), grid, events)
       events.length = 0
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
@@ -541,7 +549,8 @@ export const createBot = (
       ) {
         hurt(SPIKES_DAMAGE, t, false)
       }
-      if (t >= LOOKAHEAD && hero.isGrounded) break
+      const isGathering = p.gathers && hero.move === "swing"
+      if (t >= LOOKAHEAD && hero.isGrounded && !isGathering) break
     }
     // What it has thrown flies on.
     for (let on = t; caster?.isFlying() && on < t + LONGEST; on += 1) {
@@ -659,7 +668,7 @@ export const createBot = (
       const hasLanded = hero.isGrounded && now.jumpAt < since && since > 6
       if (thinkIn <= 0 || (hasLanded && thinkIn > 1 && now.jumpAt < NEVER))
         think()
-      const input = inputOf(now, since, hero)
+      const input = inputOf(now, since, hero, run.stats)
       since += 1
       thinkIn -= 1
       return input
