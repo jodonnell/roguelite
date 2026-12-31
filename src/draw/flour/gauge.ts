@@ -69,7 +69,7 @@ export const createGauge = () => {
   let sinceEmpty = 100
   const view = new Container({
     children: [bag, ...puffs.map((one) => one.view)],
-    y: -16,
+    y: 3,
   })
   return {
     view,
