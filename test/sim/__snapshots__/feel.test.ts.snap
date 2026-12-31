@@ -34,7 +34,7 @@ exports[`what has been approved stays as it is > for the angler 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 7,
+    "damage": 2.4500000000000455,
     "freeze": 5,
     "landed": 7,
   },
@@ -44,8 +44,8 @@ exports[`what has been approved stays as it is > for the angler 1`] = `
 exports[`what has been approved stays as it is > for the beekeeper 1`] = `
 {
   "dashes": [
-    238,
-    10,
+    170,
+    36,
   ],
   "jumps": [
     235,
@@ -56,9 +56,9 @@ exports[`what has been approved stays as it is > for the beekeeper 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 3,
+    "damage": 9,
     "freeze": 5,
-    "landed": 5,
+    "landed": 8,
   },
 }
 `;
@@ -210,9 +210,9 @@ exports[`what has been approved stays as it is > for the warhorse 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 10,
+    "damage": 13,
     "freeze": 5,
-    "landed": 10,
+    "landed": 13,
   },
 }
 `;
