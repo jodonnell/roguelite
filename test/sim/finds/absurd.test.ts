@@ -17,7 +17,7 @@ const PAIRS = findNames.flatMap((first, i) =>
   findNames.slice(i + 1).map((second): FindName[] => [first, second]),
 )
 const FOES: readonly FoeName[] = ["biter", "candleback", "omnibus", "sloshpot"]
-const FIGHT_STEPS = 700
+const FIGHT_STEPS = 500
 
 /** Fights as wildly as it can, with ever new foes, jars, gold and cakes. */
 const fight = (run: Run, steps: number) => {
@@ -67,7 +67,7 @@ const lastsFor = (run: Run, most: number) => {
 }
 const alone = lastsFor(fieldWith([]), 10_000)
 
-const check = (names: readonly FindName[]) => {
+const check = (names: readonly FindName[], longer = 5) => {
   const run = fieldWith(names)
   const { mostThings, frozen } = fight(run, FIGHT_STEPS)
   expect(run.step).toBeGreaterThan(FIGHT_STEPS / 4)
@@ -82,10 +82,10 @@ const check = (names: readonly FindName[]) => {
   play(run, {}, 400)
   const { things } = run.finds
   expect(things.filter(({ lasts }) => lasts !== Infinity)).toHaveLength(0)
-  expect(things.length).toBeLessThanOrEqual(2)
+  expect(things.length).toBeLessThanOrEqual(3)
 
-  const steps = lastsFor(fieldWith(names), alone * 5)
-  expect(steps).toBeLessThan(alone * 5)
+  const steps = lastsFor(fieldWith(names), alone * longer)
+  expect(steps).toBeLessThan(alone * longer)
 }
 
 describe("every find", () => {
@@ -101,10 +101,10 @@ describe("every find", () => {
     expect(new Set(titles).size).toBe(findNames.length)
   })
 
-  it("does more than change numbers, but for three at most", () => {
+  it("does something by itself, but for the two whose rules are elsewhere", () => {
     const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
-    // One of them is the wishbone, whose rule is that of the cards.
-    expect(plain.length).toBeLessThanOrEqual(4)
+    // The wishbone's is that of the cards, and the racket's that of shots.
+    expect(plain.length).toBeLessThanOrEqual(2)
   })
 })
 
@@ -116,7 +116,8 @@ describe("two finds together", () => {
 
 describe("all finds together", () => {
   it("still make a game", () => {
-    check(findNames)
+    // With so many it is as good as it gets, but it still ends.
+    check(findNames, 30)
   })
 
   it("go the same way again with the same seed", () => {

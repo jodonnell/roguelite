@@ -4,7 +4,8 @@ import { type FindName, findOf } from "./index"
 
 export const createFinds = (at: number): Finds => ({
   has: [],
-  changed: null,
+  force: 1,
+  stretch: 1,
   tallies: {},
   saved: {},
   restsUntil: {},
@@ -17,25 +18,20 @@ export const createFinds = (at: number): Finds => ({
   wasUp: false,
 })
 
-/** Lets a find change the stats, and the hero have what they give at once. */
-const changeBy = ({ hero, stats }: Run, name: FindName) => {
-  const { change } = findOf(name)
-  change?.(stats)
-  hero.health = Math.min(hero.health, stats.health)
-  hero.dashes = Math.max(hero.dashes, stats.dashes)
-}
-
-/** If somebody has given the run other stats, the finds change those as well. */
-export const keepChanged = (run: Run) => {
-  if (run.finds.changed === run.stats) return
-  run.finds.changed = run.stats
-  for (const name of run.finds.has) changeBy(run, name)
-}
-
 /** Puts a find into the bag. Nobody has the same one twice. */
 export const giveFind = (run: Run, name: FindName) => {
   if (run.finds.has.includes(name)) return
-  keepChanged(run)
   run.finds.has.push(name)
-  changeBy(run, name)
+  findOf(name).found?.(run)
+}
+
+/** Takes a find out of the bag, with all that it was up to. */
+export const loseFind = (run: Run, name: FindName) => {
+  const { finds } = run
+  finds.has = finds.has.filter((other) => other !== name)
+  finds.things = finds.things.filter(({ find }) => find !== name)
+  delete finds.tallies[name]
+  delete finds.saved[name]
+  delete finds.restsUntil[name]
+  if (name === "leftBehindShadow") run.lure = null
 }

@@ -11,6 +11,7 @@ export const duchessCushion: Find = {
   name: "The Duchess's Cushion",
   line: "She never sat on it twice. It wouldn't let her.",
   does: "Each bounce of a plunge bursts around you, harder every time. After the fifth, or if you land, it begins anew.",
+  about: "plunges",
   on: {
     bounce(run, bounce) {
       const bounces = (tallyOf(run, "duchessCushion") % MOST_BOUNCES) + 1

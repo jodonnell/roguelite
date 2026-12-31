@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import type { FindName } from "@/src/sim/finds"
 import type { Run } from "@/src/sim/state"
 import { newRun, play } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
@@ -20,18 +21,23 @@ const between = (weaponAt: number, bundleAt: number): Run => {
 }
 
 describe("finds next to weapons", () => {
-  it("keeps what a find has changed when a weapon is taken", () => {
-    const plain = fieldWith([])
-    const crowned = fieldWith(["eggshellCrown"])
-    for (const run of [plain, crowned]) {
-      const { x, y } = run.hero
-      run.rooms[run.at].stands.push({ weapon: "woodpecker", x, y })
-      pressUp(run)
-      expect(run.weapon).toBe("woodpecker")
-    }
-    expect(crowned.stats.damage).toBeGreaterThan(plain.stats.damage)
-    expect(crowned.stats.health).toBeLessThan(plain.stats.health)
-    expect(crowned.hero.health).toBeLessThanOrEqual(crowned.stats.health)
+  it("keeps what a find does for a blow when a weapon is taken", () => {
+    const [plain, crowned] = ([[], ["eggshellCrown"]] as FindName[][]).map(
+      (finds) => {
+        const run = fieldWith(finds)
+        const { x, y } = run.hero
+        run.rooms[run.at].stands.push({ weapon: "steeple", x, y })
+        pressUp(run)
+        expect(run.weapon).toBe("steeple")
+        const foe = putFoe(run, 80)
+        run.hero.facing = 1
+        play(run, { attack: true }, 1)
+        play(run, {}, 40)
+        return lossOf(foe)
+      },
+    )
+    expect(plain).toBeGreaterThan(0)
+    expect(crowned).toBeCloseTo(2 * plain)
   })
 
   it("has finds hit no harder or softer for the weapon in the hand", () => {

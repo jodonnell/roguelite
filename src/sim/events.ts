@@ -117,6 +117,8 @@ export type GameEvent = Readonly<
     | { type: "knock"; id: number; isHit: boolean }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
+    /** A find is gone for good: another one has eaten it. */
+    | { type: "eaten"; find: FindName }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
     /** Something of a find takes a little health, and doesn't stop the foe. */

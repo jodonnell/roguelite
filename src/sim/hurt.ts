@@ -178,7 +178,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const dealt = blow.damage * run.odd.blow
+  const force = blow.kind === "find" ? 1 : run.finds.force
+  const dealt = blow.damage * run.odd.blow * force
   foe.health -= dealt
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight

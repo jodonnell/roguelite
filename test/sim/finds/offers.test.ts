@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { rooms } from "@/src/sim/rooms"
+import { findNames, findOf } from "@/src/sim/finds"
 import { stepOffers } from "@/src/sim/finds/offers"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
@@ -155,23 +156,33 @@ describe("three cards", () => {
     expect(run.finds.bundles).toHaveLength(0)
   })
 
-  it("let two be taken with the wishbone, now and later", () => {
+  it("are about three different things, so that there is a choice", () => {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const run = atChest(seed)
+      const about = openBundle(run).cards.map((name) => findOf(name).about)
+      expect(new Set(about).size).toBe(3)
+    }
+  })
+
+  it("are still three if only finds are left that are alike", () => {
+    const run = atChest()
+    const jars = findNames.filter((name) => findOf(name).about === "jars")
+    const others = jars.slice(0, 3)
+    run.finds.has = findNames.filter((name) => !others.includes(name))
+    expect(openBundle(run).cards.toSorted()).toEqual(others.toSorted())
+  })
+
+  it("lose one more to the wishbone, now and later", () => {
     const run = atChest()
     const offer = openBundle(run)
     offer.cards = ["greedyWishbone", "lateClock", "pickledBees"]
-    const { health } = run.stats
     press(run, "attack")
-    expect(run.stats.health).toBeLessThan(health)
-    expect(run.finds.offer?.cards).toEqual(["lateClock", "pickledBees"])
-    press(run, "attack")
-    expect(run.finds.has).toEqual(["greedyWishbone", "lateClock"])
+    expect(run.finds.has).toHaveLength(2)
     expect(run.finds.offer).toBeNull()
 
     const later = atChest()
     later.finds.has = ["greedyWishbone"]
     openBundle(later)
-    press(later, "attack")
-    expect(later.finds.offer).not.toBeNull()
     press(later, "attack")
     expect(later.finds.has).toHaveLength(3)
     expect(later.finds.offer).toBeNull()

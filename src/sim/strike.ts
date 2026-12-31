@@ -136,7 +136,8 @@ export const strike = (run: Run) => {
       run.events.push({ type: "toll", x, y: hero.y })
     }
   }
-  const box = swingBox(hero, stats)
+  const { stretch } = run.finds
+  const box = swingBox(hero, { ...stats, reach: stats.reach * stretch })
   if (box) cutShots(run, box)
   if (!box) return
   const damageTo = (foe: Foe) => swingDamage(run, foe)

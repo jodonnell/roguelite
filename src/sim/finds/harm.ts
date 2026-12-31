@@ -92,6 +92,9 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
 export const hasJustWon = ({ rooms, at, ending }: Run): boolean =>
   isWon(rooms[at]) && !ending
 
+export const hasFind = ({ finds }: Run, find: FindName): boolean =>
+  finds.has.includes(find)
+
 export const tallyOf = ({ finds }: Run, find: FindName): number =>
   finds.tallies[find] ?? 0
 
@@ -119,7 +122,7 @@ export const save = ({ finds }: Run, find: FindName, harm: number): number => {
 
 type NewThing = Place &
   Pick<Thing, "find" | "lasts"> &
-  Partial<Omit<Thing, "wasX" | "wasY" | "age" | "struck">>
+  Partial<Omit<Thing, "wasX" | "wasY" | "age" | "struck" | "since">>
 
 export const putThing = (run: Run, thing: NewThing) => {
   run.finds.things.push({
@@ -132,6 +135,7 @@ export const putThing = (run: Run, thing: NewThing) => {
     wasY: thing.y,
     age: 0,
     struck: [],
+    since: null,
   })
 }
 

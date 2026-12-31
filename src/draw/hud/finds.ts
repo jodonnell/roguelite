@@ -78,6 +78,12 @@ export const createFindsRow = (): FindsRow => {
       const gained = run.events.flatMap((event) =>
         event.type === "gained" ? [event.find] : [],
       )
+      // One that was eaten is gone, and the others move together.
+      items = items.filter((item) => {
+        if (run.finds.has.includes(item.name)) return true
+        item.view.destroy({ children: true })
+        return false
+      })
       for (const name of run.finds.has.slice(items.length)) {
         add(name, run, seen, gained.includes(name))
       }
@@ -99,12 +105,12 @@ export const createFindsRow = (): FindsRow => {
       const apart = Math.min(APART, WIDEST / Math.max(1, items.length - 1))
       items.forEach((item, i) => {
         const { name, view, picture, count, hop, from, age } = item
-        const { count: countOf, isSpent } = findOf(name)
+        const { count: countOf, isOut } = findOf(name)
         item.x += (LEFT + i * apart - item.x) * (1 - Math.exp(-seconds * 10))
         const up = Math.max(0, hop.now())
         const left = countOf?.(run) ?? 0
         count.text = left > 0 ? String(left) : ""
-        const isOver = isSpent?.(run) ?? false
+        const isOver = isOut?.(run) ?? false
         picture.tint = isOver ? "#4a4870" : "#ffffff"
         view.alpha = isOver ? 0.6 : 1
         if (!from) {
