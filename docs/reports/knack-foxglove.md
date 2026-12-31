@@ -1,12 +1,12 @@
 # The foxglove witch's knack: a garden
 
-She plants foxgloves, and her fireflies fly from one to the next. See `docs/shots/knack-foxglove/`: `garden.mp4` is 11 seconds of
+She plants foxgloves, and her fireflies fly from one to the next. See `docs/shots/knack-foxglove/`: `garden.mp4` is 10 seconds of
 the test bot playing her, `swap.jpg`, `hold-foe.jpg` and `catch-shot.jpg` go frame by frame.
 
 ## How to play her, in three lines
 
 1. Tap V to throw a seed: ahead, up under a ledge, or down at your feet. It grows wherever it lands, three at a time.
-2. Swing, and your fireflies fly from flower to flower and home, through all that is between. Swing as they come home, and they go again.
+2. Swing, and your fireflies fly from flower to flower and home. They sting twice as hard between two flowers: plant around your foes.
 3. Hold V to change places with a flower. One that is open catches the next foe or shot that comes by.
 
 Her blurb is now "Plants foxgloves, and sends her fireflies from one to the next. Frail."
@@ -14,7 +14,9 @@ Her blurb is now "Plants foxgloves, and sends her fireflies from one to the next
 ## What there is
 
 - **The way is hers.** The fireflies go in the order she planted, also through walls. They sting each thing once on each part of the
-  way and throw it along. With the pollen of each flower they sting harder and fly faster. Without a flower they only go a little way.
+  way and throw it along. **Between two flowers they sting twice as hard**, and both they and the beads are larger there. They fly
+  faster with the pollen of each flower, so that a long way is no long wait.
+- **Without a flower they stay in the lantern**, and a swing is just the swing that was approved.
 - **The cost:** while they are out, her lantern is dark and she has only a weak staff.
 - **A flower is a glove:** a fist while shut, a hand while open. It opens when fireflies come to it that have stung, when a foe falls, when
   she dashes through it, or when a seed lands on it. Open, it holds a foe for a moment, or stops a shot. Not the boss, its flung bell,
@@ -26,19 +28,22 @@ Her blurb is now "Plants foxgloves, and sends her fireflies from one to the next
 
 ## Balance
 
-The bot of `test/bot/` knows no knacks, so I laid a simple gardener over it, which isn't in the repository. 40 runs each, "decent" player:
+**Without V she is the witch that was approved.** `own.test.ts` is as on main. One script fought nine common foes with this branch and
+with main: each falls in the same step. (With V, the old witch threw fireflies that found their foe by themselves. Those are gone.)
 
-|                                     | upgrades for 600: gets to the boss | for 6000: beats the boss |
-| ----------------------------------- | ---------------------------------- | ------------------------ |
-| witch, planting                     | 52%                                | 40%                      |
-| witch, planting and changing places | 45%                                | 38%                      |
-| witch, never pressing V             | 50%                                | not measured             |
-| bellguard, without his knack        | not measured                       | 32%                      |
-| magpie, without its knack           | 57%                                | not measured             |
+The bot of `test/bot/` knows no knacks, so I laid simple gardeners over it, which aren't in the repository. 40 runs each, "decent"
+player, on the newest main:
 
-With 40 runs, about 15 points either way are chance. So she is in line with the others, but **the bot does no better by planting than by
-only swinging**. It throws at whatever is nearest and doesn't plan a way. Whether a good garden pays for a person has to be played.
-The other heroes have to be weighed again with their knacks.
+|                                   | upgrades for 600: gets to the boss | for 6000: beats the boss |
+| --------------------------------- | ---------------------------------- | ------------------------ |
+| witch, never pressing V           | 28%                                | 60%                      |
+| witch, planting near foes         | 62%                                | 80%                      |
+| witch, also changing places       | 50%                                | 78%                      |
+| witch, only planting around a foe | not measured                       | 80%                      |
+| bellguard, without his knack      | not measured                       | 78%                      |
+
+With 40 runs, about 15 points either way are chance. Planting now pays clearly, most of all early on. Her health stays at 95, as she is
+still the weakest without a garden. The other heroes have to be weighed again with their knacks.
 
 ## What each should sound like (plain sounds for now)
 
@@ -61,7 +66,7 @@ The other heroes have to be weighed again with their knacks.
 
 ## For a person to judge
 
-1. Does planting feel worth it, or do you only swing?
+1. Do you see that it pays to have a foe between two flowers, and is it fun to get it there?
 2. Is a tap against holding V clear in the heat of a fight?
 3. Is it fun to catch the fireflies with the next swing?
 4. Do the open flowers do too much by themselves?
@@ -73,7 +78,6 @@ The other heroes have to be weighed again with their knacks.
   are exported. `src/draw/hero.ts` keeps a knack as the weapon changes. knack-bellguard may merge the same places in another way.
 - `figure.ts`: a weapon can have a cover, for the dark lantern. `weapons/weapon.ts` takes it off. `lights.ts`: light of swarm and flowers.
 - `hud/coach.ts`: tells her key once.
-- `own.test.ts` holds fast how each hero's own weapon feels. **I changed the witch's row on purpose:** the staff takes 6 where it took 7,
-  and her fireflies come after it. Her health is 95, where it was 85.
+- Her health is 95, where it was 85. Her staff is unchanged.
 - `src/sim/spell.ts` and `stats.fireflies` serve no hero any more. I left them for claude/spells.
 - The browser tests pass here with the Chromium that was installed: the Playwright of the project wanted another one.
