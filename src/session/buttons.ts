@@ -166,14 +166,24 @@ export const createButtons = ({
   /** Held since before the page was turned, for something that is over. */
   const stale = new Set<string>()
 
+  /** Whether the right hand is on a mouse, as far as one can tell. */
+  let hasMouse = false
+  /** From a click that was heard as a key to be set, until it is let go of. */
+  let isClickSpent = false
+
   const buttonOf = (code: string, isOnPage: boolean): Button | undefined =>
-    ALWAYS[code] ??
-    (isOnPage ? ON_PAGES[code] : undefined) ??
-    bindings.actionOf(code)
+    // On pages it clicks on things instead.
+    isOnPage && code.startsWith("Mouse")
+      ? undefined
+      : (ALWAYS[code] ??
+        (isOnPage ? ON_PAGES[code] : undefined) ??
+        bindings.actionOf(code))
 
   const deviceNow = (): Device => {
     const nameOf = (action: Action) => {
-      const [code = ""] = bindings.of(action, kind)
+      const [first = ""] = bindings.of(action, kind)
+      const isBeside = kind === "keys" && hasMouse
+      const code = isBeside ? (bindings.besideMouse(action) ?? "") : first
       return kind === "keys" ? names.nameOf(code) : code
     }
     const own = ACTIONS.map((action) => [action, nameOf(action)] as const)
@@ -208,7 +218,25 @@ export const createButtons = ({
     if (event.repeat) return
     waiting.push({ code, isDown: true })
     kind = "keys"
+    if (code.startsWith("Arrow")) hasMouse = false
   })
+  window.addEventListener("mousedown", (event) => {
+    const code = `Mouse${event.button}`
+    // Else the middle one scrolls, and those at the side leave the game.
+    if (event.button > 0) event.preventDefault()
+    kind = "keys"
+    hasMouse = true
+    if (listener) {
+      isClickSpent = true
+      listener(code)
+    } else waiting.push({ code, isDown: true })
+  })
+  window.addEventListener("mouseup", (event) => {
+    if (event.button > 0) event.preventDefault()
+    isClickSpent = false
+    waiting.push({ code: `Mouse${event.button}`, isDown: false })
+  })
+  window.addEventListener("contextmenu", (event) => event.preventDefault())
   window.addEventListener("keyup", ({ code }) => {
     // A Mac tells of no other key that goes up while Cmd is down.
     if (code.startsWith("Meta")) {
@@ -278,7 +306,9 @@ export const createButtons = ({
       }
       return buttons
     },
-    press: (button) => clicked.add(button),
+    press(button) {
+      if (!isClickSpent) clicked.add(button)
+    },
     device: () => device,
     pad: () => (kind === "pad" ? pads.used() : null),
     setListener(hear) {

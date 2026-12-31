@@ -53,12 +53,12 @@ describe("what the keys do", () => {
   })
 
   it("is taken from another that has more, into an empty place", () => {
-    const free = bindings.of("attack", "keys").length
+    const free = bindings.of("left", "keys").length
     expect(free).toBeLessThan(SLOTS)
     const [, second] = bindings.of("dash", "keys")
-    const outcome = bindings.set("attack", "keys", free, second)
+    const outcome = bindings.set("left", "keys", free, second)
     expect(outcome).toEqual({ type: "taken", other: "dash" })
-    expect(bindings.actionOf(second)).toBe("attack")
+    expect(bindings.actionOf(second)).toBe("left")
   })
 
   it("leaves nobody without a key", () => {
