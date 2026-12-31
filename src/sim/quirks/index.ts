@@ -8,6 +8,7 @@ import { hatLover } from "./hatLover"
 import { hearsWaltz } from "./hearsWaltz"
 import { hiccups } from "./hiccups"
 import { holeInPocket } from "./holeInPocket"
+import { jarTalker } from "./jarTalker"
 import { knocksFirst } from "./knocksFirst"
 import { lateShadow } from "./lateShadow"
 import { magnetic } from "./magnetic"
@@ -32,6 +33,7 @@ export const quirks = {
   hearsWaltz,
   hiccups,
   holeInPocket,
+  jarTalker,
   knocksFirst,
   lateShadow,
   magnetic,

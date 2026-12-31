@@ -2,6 +2,7 @@ import type { Nap } from "./goodNapper"
 import type { Goose } from "./goose"
 import type { Flower } from "./greenFingers"
 import type { Hats } from "./hatLover"
+import type { Chat } from "./jarTalker"
 import type { ShadowBlow } from "./lateShadow"
 import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
@@ -34,6 +35,7 @@ export type Odd = {
   hats?: Hats
   /** How far a spring is wound up, from 0 to 1. */
   wound?: number
+  chat?: Chat
 }
 
 export const createOdd = (): Odd => ({
