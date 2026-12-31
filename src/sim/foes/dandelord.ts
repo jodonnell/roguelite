@@ -10,26 +10,28 @@ import {
   wayToHero,
 } from "./foe"
 
-const DRIFT_SPEED = 3
+const DRIFT_SPEED = 3.8
 const ACCELERATION = 0.05
 /** It comes so near to the hero, and no nearer: it has its dignity. */
 const ASIDE = 120
 const NOTICES = 900
 const PUFFS_FROM = 420
-const IDLE_STEPS = 56
+const IDLE_STEPS = 44
 const WINDUP_STEPS = 50
 const STRIKE_STEPS = 14
 /** Its hair grows again within this. */
 const SHED_STEPS = 84
 const BLOWN_STEPS = 118
 const SEEDS = 8
-const SEED_SPEED = 5.6
+const SEED_SPEED = 6.4
 const SEED_DAMAGE = 11
 const SEED_STEPS = 78
 /** What a blow sends off flies in a fan. */
 const FLUFF = 6
 const FLUFF_FAN = 0.9
 const FLUFF_SPEED = 12.5
+/** They come down, as most foes stand on the floor. */
+const FLUFF_WEIGHT = 0.14
 const FLUFF_STEPS = 46
 /** What each does, as a part of a blow. */
 const FLUFF_DAMAGE = 0.55
@@ -94,7 +96,7 @@ export const dandelord: FoeKind = {
         look: "fluff",
         size: 26,
         damage: run.stats.damage * FLUFF_DAMAGE,
-        gravity: 0,
+        gravity: FLUFF_WEIGHT,
         x: foe.x + direction * 20,
         y: middleOf(foe) + 13,
         vx: direction * Math.cos(way) * FLUFF_SPEED,

@@ -79,6 +79,18 @@ describe("the dandelord", () => {
     expect(lord.health).toBe(health - 1)
   })
 
+  it("strews them down to the floor, also from up in the air", () => {
+    const run = runIn(ROOM)
+    const lord = lordOf(run)
+    lord.y -= 2 * CELL
+    const beetle = createFoe("candleback", 7, lord.x + 5 * CELL, FLOOR)
+    beetle.stunSteps = 1000
+    run.rooms[run.at].foes.push(beetle)
+    hurtFoe(run, lord, 1, 1)
+    play(run, {}, 70)
+    expect(beetle.health).toBeLessThan(foes.candleback.health)
+  })
+
   it("also does so with its last breath", () => {
     const run = runIn(ROOM)
     hurtFoe(run, lordOf(run), 1000, 1)
