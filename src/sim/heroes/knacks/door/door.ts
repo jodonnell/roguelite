@@ -1,4 +1,5 @@
 import type { Direction } from "@/src/sim/body"
+import type { Worn } from "@/src/sim/gear"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import type { WeaponName } from "@/src/sim/weapons"
@@ -35,8 +36,9 @@ export type Door = {
   turns: number
   /** Steps until it can be turned again. */
   turnRest: number
-  /** The weapon he has found, with which this was so. */
+  /** The weapon he has found and what he wears, with which this was so. */
   weapon: WeaponName | null
+  worn: Worn
   /** What its bearer was with it, and what he is with the key. */
   before: Lent
   since: Lent
