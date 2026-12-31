@@ -28,32 +28,42 @@ Pictures and a clip (`walk.mp4`, through the dry dock in a fight) are in `docs/s
 In a browser without a graphics card, so only the script of a frame says something, not the time between frames. **Nobody has
 measured it on a real graphics card.**
 
-| What                                            | Now           | Before |
-| ----------------------------------------------- | ------------- | ------ |
-| Script of a frame in a fight, middle            | 3.9 to 5.9 ms | 3.2 ms |
-| 1 in 100 in a fight                             | 18 to 20 ms   | 8 ms   |
-| Draws in a fight, middle                        | 47            | 23     |
-| Most on the graphics card at the start of a run | 395 MB        | 281 MB |
+Milliseconds of script in a frame, over 100 seconds that a bot plays. Drawing was switched off on the card, so that the game ran at
+60 frames a second and not at 7, as it does here with a graphics card made of software:
 
-"Before" is claude/backgrounds at 0da95df, without the finds, sparks and options that came since: a part of the difference is
-theirs.
+| What                     | depth, before | depth, now | main, now |
+| ------------------------ | ------------- | ---------- | --------- |
+| Fight, middle            | 2.7           | 2.7        | 2.4       |
+| Fight, 1 in 100          | 9.1           | 7.5        | 6.9       |
+| Fight, frames over 8 ms  | 35 of 2482    | 8 of 1306  | 6 of 1430 |
+| Through a door, 1 in 100 | 22.0          | 10.0       | 12.6      |
+| A run begins, middle     | 21.7          | 10.4       | 13.5      |
+| Draws in a fight         | 63            | 63         | 38        |
+| Most on the card, MB     | 424           | 452        | 407       |
+
+"Before" is without the knacks and found spells, which cost something too. One run of each: they differ by some 10 % (another run
+gave 3.2 and 10.9 for the fight now).
+
+With the software card at work it was 19 ms for 1 in 100 in a fight, against 13 on main, and is 16 now. What took the time: glows
+were drawn on a canvas and read back (now on another thread), many small pictures were sent in one frame (now one), the light
+of a large room (now in half the time), and names of pieces that held a whole room as text.
 
 - **Memory of a castle:** some 200 MB on the graphics card, whatever its size, of the 250 that were allowed. Pieces of rooms
   may take 165 MB. What is far away is let go of and painted again. During a run only the pages for the pause and the finds
-  stay on the card (33 MB, and not 133). The rest is foes, furniture and small things. The times above were measured before
-  the furniture came.
+  stay on the card (33 MB, and not 133). The rest is foes, furniture and small things.
+- **Out of the picture:** pieces of rooms that aren't seen are no longer drawn.
 - **Large rooms:** walking to and fro in one, a frame takes 2 ms in the middle and 14 to 15 ms at most, as in a small one.
-- **There are slow frames:** in a fight, up to 22 ms of script here. One map of a room is sent in a frame at most.
+- **Slowest frames in a fight:** 17 ms, mostly when a wave of new foes gets its glass.
 - **First room:** it is painted while the pages before it are shown. Who hurries through them in 3 seconds waits for 2 or 3
   more here, and never longer than 6.
 
 ## What is weak
 
+- In rooms with waves, the banner can lie over a ring at the top of a small room.
 - Large furniture (the dog on the porch, the bath in the scullery) is seen in flat colors until it is painted. That takes some
   0.2 s of work in small pieces: about 8 s here, with 7 frames a second, and far less with a graphics card. It is painted
   while the pages are shown, if there is time.
 - The 27 rooms have no view of the land outside, and no furniture of their mood: their pictures leave no place for them.
-- Slow frames, as above: look here first if it stutters.
 - In a won room, the great window is far brighter than all else, and the layers behind the hero are hard to tell apart.
 - Blind niches under a floor look alike: circles and arches with a lump of glass in them.
 - In the drying loft a lamp hangs in front of the washing.
@@ -68,6 +78,11 @@ theirs.
 - Whether the wait before a hurried first run is felt on a real computer.
 
 ## Chosen
+
+- **Locked rooms:** the camera keeps still between two waves, and frames where the next will arrive. Whoever counts as in sight in
+  `sight.ts` is in the picture: a test holds the two together. Nothing in front ever hides a gate that is shut. Gates, rings,
+  banner and the champion's name were looked at in all five moods, in small and large rooms.
+- The heap of sand in "Three Minutes, Soft" is darker, as it outshone the foes.
 
 - The colors of supper and the storm keep away from red, as red is danger.
 - A run waits for its first room rather than showing it bare, as claude/backgrounds had it, but for 6 seconds at most.
