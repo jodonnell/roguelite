@@ -6,7 +6,7 @@ import type { MoodName } from "./moods"
  */
 
 type Look = Readonly<{
-  /** Rooms take these in turn, the farther in. */
+  /** Rooms take these in turn, the farther in. No two parts have the same. */
   moods: readonly MoodName[]
   /** Its walls and its light, on the page that leads into it. */
   glass: readonly string[]
@@ -34,13 +34,13 @@ const LOOKS: readonly [Look, ...Look[]] = [
   },
   // Slate and starlight, with nothing over it any more
   {
-    moods: ["tiles", "aerie"],
+    moods: ["tiles"],
     glass: ["#3f5a72", "#4a6a80", "#465a7e"],
     light: ["#d8ecff", "#fff2c0", "#c0dcf4"],
   },
   // Ivory and ink
   {
-    moods: ["vellum", "night"],
+    moods: ["vellum"],
     glass: ["#5a4670", "#665078", "#4e3f66"],
     light: ["#fff0c8", "#f0dcaa", "#ffe4b4"],
   },

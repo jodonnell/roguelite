@@ -14,9 +14,18 @@ import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
 import { greats } from "./greats"
 import { cutHall } from "./hall"
+import { atNight, createTally, cutHomeWindows, frontOf, nightly } from "./homes"
 import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
-import { arch, box, ellipse, lancet, limb, spansOf } from "./shapes"
+import {
+  arch,
+  box,
+  ellipse,
+  lancet,
+  limb,
+  type Points,
+  spansOf,
+} from "./shapes"
 import { lifting, receding } from "./recede"
 import { createSheet, type Glass, type Cutter, type Sheet } from "./sheet"
 import { cutLips, cutStone } from "./stone"
@@ -56,6 +65,10 @@ export type RoomPlan = Readonly<{
   seed: number
   window: WindowName
   mood: MoodName
+  /** Whose sky is outside. It is that of its mood, if it says nothing. */
+  outside?: MoodName
+  /** The part of the castle that it shows, but for the hall of its lord. */
+  home?: number
   /** Which room it is, if it has a character of its own. */
   name?: RoomName
 }>
@@ -321,6 +334,24 @@ const cutThreads = (
   }
 }
 
+/** So far do the walls of a room lean to the night of its part, and its stone. */
+const LEANS = { wall: 0.62, stone: 0.5 }
+
+/** A mood as it is in one part of the castle. */
+const moodAt = (mood: Mood, home: number | undefined): Mood => {
+  if (home === undefined) return mood
+  const { wall, column, niche, deep, stone, prop } = mood
+  return {
+    ...mood,
+    wall: atNight(wall, home, LEANS.wall),
+    column: atNight(column, home, LEANS.wall),
+    niche: atNight(niche, home, LEANS.wall),
+    deep: atNight(deep, home, LEANS.wall),
+    stone: atNight(stone, home, LEANS.stone),
+    prop: atNight(prop, home, LEANS.stone),
+  }
+}
+
 /** What takes up so much of a room is its far wall, or the sky. */
 const FAR_PART = 0.25
 
@@ -329,13 +360,19 @@ const FAR_PART = 0.25
  * they are farther away than what stands before them. All is cut in pixels of the room.
  */
 const farBehind =
-  (near: Cutter, far: Cutter, cells: Cells): Cutter =>
+  (
+    near: Cutter,
+    far: Cutter,
+    cells: Cells,
+    note: (points: Points, glass: Glass, isFar: boolean) => void,
+  ): Cutter =>
   (points, glass) => {
     const reach = (at: 0 | 1) => {
       const along = points.filter((_, i) => i % 2 === at)
       return Math.max(...along) - Math.min(...along)
     }
     const part = (reach(0) * reach(1)) / (cells.width * cells.height)
+    note(points, glass, part >= FAR_PART)
     if (part < FAR_PART) return near(points, glass)
     const { cut, light } = glass
     const moved: number[] = []
@@ -367,16 +404,20 @@ export const cutRoom = ({
   mood: moodName,
   name,
   looks,
+  home,
 }: RoomPlan): RoomGlass => {
   const cells = createCells(grid)
   const character: Character = (name && characters[name]) ?? {}
   const { hues, hasNave = true, hasSlabs = true, hasLamps = true } = character
   /** Its walls and its stone may be its own. All else is as around it. */
-  const mood: Mood = {
-    ...moods[moodName],
-    ...hues,
-    stone: character.stone ?? moods[moodName].stone,
-  }
+  const mood = moodAt(
+    {
+      ...moods[moodName],
+      ...hues,
+      stone: character.stone ?? moods[moodName].stone,
+    },
+    home,
+  )
   const hasWindow = character.window !== null
   const sheetOf = (layer: LayerName) => {
     const { width, height } = layerArea(layer, cells)
@@ -489,7 +530,17 @@ export const cutRoom = ({
     looks?.ledges.find(
       (one) => one.row === row && one.column >= from && one.column < to,
     )?.word
-  character.back?.(receding(farBehind(ground.cut, wall.cut, cells)), seed)
+  const tally = createTally(cells)
+  const back = receding(farBehind(ground.cut, wall.cut, cells, tally.note))
+  character.back?.(home === undefined ? back : nightly(back, home), seed)
+  // With a nave there are windows enough.
+  if (home !== undefined && !hasNave && !hasWindow) {
+    const thingsAt = (column: number, row: number) =>
+      isAtGreat((column + 0.5) * CELL, (row + 0.5) * CELL)
+        ? 60
+        : tally.thingsAt(column, row)
+    cutHomeWindows(home, cells, { ...tally, thingsAt }, { wall, ground })
+  }
   const { boards = PALE_WOOD } = character
   if (!hasSlabs && boards) {
     for (const { from, to, row } of footings)
@@ -539,6 +590,7 @@ export const cutRoom = ({
       const to = toLayer("front", cells, right, bottom)
       return { left: from.x, right: to.x, top: from.y, bottom: to.y }
     }),
+    home === undefined ? undefined : frontOf(home),
   )
 
   // From one side, so that the beams cross the wall beside the window.
