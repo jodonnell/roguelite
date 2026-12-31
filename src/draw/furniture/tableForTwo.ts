@@ -209,6 +209,11 @@ export const tableForTwo = secretLook({
       one.scale.x = side
       return one
     }
+    // The chair that is free, which beckons
+    const free = createHalo(cushion, 30)
+    free.blendMode = "add"
+    free.x = way * CHAIR.aside
+    free.scale.x = way
     const light = createPart(flame).view
     light.y = -H - 46
     const lightHalo = createHalo(flame, 40)
@@ -230,6 +235,7 @@ export const tableForTwo = secretLook({
       children: [
         seatAt(way),
         seatAt(-way),
+        free,
         guest,
         createPart(table).view,
         glow,
@@ -265,11 +271,18 @@ export const tableForTwo = secretLook({
         // It taps on the table as long as it has to wait, and then it eats.
         const taps = Math.max(0, Math.sin(time / 9)) ** 6 * 9
         const eats = isServed ? (Math.sin(time / 13) + 1) / 2 : 0
+        // Now and then it points over to the chair that is free.
+        const isFree = piece.state !== "sits" && !isServed
+        const points = isFree ? Math.max(0, Math.sin(time / 38)) ** 3 : 0
+        const waves = Math.sin(time / 5) * points * 0.22
         held.position.set(
-          -way * (82 + eats * 22),
-          -H - 34 - (isServed ? eats * 34 : taps),
+          -way * (82 + eats * 22 - points * 34),
+          -H - 34 - (isServed ? eats * 34 : taps * (1 - points)) - points * 34,
         )
-        held.rotation = -way * (0.35 - eats * 0.9)
+        held.rotation = -way * (0.35 - eats * 0.9 - points * 1.7 - waves)
+        free.visible = isFree
+        free.tint = opalTint(time)
+        free.alpha = 0.22 + points * 0.5
         // The bowls come out of nowhere, a little before one believes in them.
         bowls.forEach((one) => {
           const comes = isServed ? 1 : Math.max(0, waits * 4 - 3)
