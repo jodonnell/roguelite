@@ -419,7 +419,9 @@ describe("the two as one", () => {
     const seen = new Set<unknown>()
     let landed = 0
     playUntil(run, () => pairOf(run)[0].mood === "strike")
-    for (let i = 0; i < 300; i += 1) {
+    // What they do next is for another test.
+    const isNext = () => pairOf(run).some(({ mood }) => mood === "windup")
+    for (let i = 0; i < 300 && !isNext(); i += 1) {
       const next = run.shots.find(
         (shot) => shot.vx < 0 && Math.abs(shot.x - run.hero.x) < 2.6 * CELL,
       )
