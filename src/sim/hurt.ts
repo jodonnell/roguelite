@@ -46,6 +46,8 @@ const THROW_UP = 10
 const SPIKES_DAMAGE = 15
 
 const WARD_FREEZE = 5
+/** One hit takes no more than this part of all health, but for what candles add. */
+const MOST_AT_ONCE = 0.8
 const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
@@ -106,7 +108,9 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
-  const softened = softenByCraft(run, steady * stats.harm)
+  // No foe or trap fells a hero who is unhurt, however weak the family begins.
+  const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
+  const softened = softenByCraft(run, Math.min(steady * stats.harm, most))
   const lost = sparedOf(run, harmOf(run, softened))
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)

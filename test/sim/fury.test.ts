@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
+import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { harmOf } from "@/src/sim/help"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -46,10 +46,12 @@ describe("the fury of a boss", () => {
     (hero) => {
       for (const kind of ["eiderdowager", "hundredwight"] as const) {
         const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-        const run = runIn(HALL, { heir, stats: heroes[hero].stats })
+        const run = runIn(HALL, { heir, stats: statsOf(heir, {}) })
         run.rooms[run.at].boldness = 1
-        Object.assign(run.rooms[run.at].foes[0], { kind, cracks: 2 })
-        expect(harmOf(run, kindOf(kind).touch)).toBeLessThan(run.hero.health)
+        const [foe] = run.rooms[run.at].foes
+        Object.assign(foe, { kind, cracks: 2 })
+        hurtHero(run, kindOf(kind).touch, 0, { foe })
+        expect(run.hero.health).toBeGreaterThan(0)
       }
     },
   )
