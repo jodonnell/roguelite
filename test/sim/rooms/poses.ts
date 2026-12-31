@@ -1,5 +1,11 @@
 import { type FurnitureName, furniture } from "@/src/sim/furniture"
-import type { FurnitureKind, Piece } from "@/src/sim/furniture/piece"
+import {
+  type FurnitureKind,
+  type Ledge,
+  NOWHERE,
+  type Piece,
+} from "@/src/sim/furniture/piece"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 
 type Pose = (piece: Piece) => void
@@ -8,6 +14,21 @@ const asItIs: Pose = () => {}
 
 /** How else furniture may come to rest, once somebody has played with it. */
 const POSES: Partial<Record<FurnitureName, Pose>> = {
+  bud: (piece) => {
+    piece.state = "open"
+  },
+  diary: (piece) => {
+    piece.vx = 1
+  },
+  rose: (piece) => {
+    piece.state = "open"
+  },
+  suds: (piece) => {
+    piece.y -= 6 * CELL
+  },
+  towerClock: (piece) => {
+    piece.spin = 1
+  },
   turnpole: (piece) => {
     piece.turn = Math.PI
   },
@@ -19,7 +40,7 @@ export const posesOf = (kinds: readonly FurnitureName[]): Pose[] => {
   return [asItIs, (piece) => POSES[piece.kind]?.(piece)]
 }
 
-const ledgesOf = (run: Run) =>
+export const ledgesOf = (run: Run) =>
   run.rooms[run.at].pieces.flatMap((piece) => {
     const kind: FurnitureKind = furniture[piece.kind]
     return kind.ledges?.(piece, run) ?? []
@@ -27,15 +48,16 @@ const ledgesOf = (run: Run) =>
 
 /** Where who stands here gets to when the furniture takes them from one pose to another. */
 export const rideTo = (
-  from: Run,
-  to: Run,
+  from: readonly Ledge[],
+  to: readonly Ledge[],
   { x, y }: Readonly<{ x: number; y: number }>,
 ) => {
-  const which = ledgesOf(from).findIndex(
+  const which = from.findIndex(
     ({ left, right, y: top }) => x >= left && x <= right && top === y,
   )
   if (which < 0) return null
-  const before = ledgesOf(from)[which]
-  const after = ledgesOf(to)[which]
+  const before = from[which]
+  const after = to[which]
+  if (after.y === NOWHERE.y) return null
   return { x: x + after.left - before.left, y: after.y }
 }

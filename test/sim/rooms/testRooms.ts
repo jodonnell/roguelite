@@ -13,7 +13,7 @@ import {
   SCREEN_ROWS,
   SCREEN_WIDTH,
 } from "@/src/sim/grid"
-import { createHero, type Hero, stepHero } from "@/src/sim/hero"
+import { COYOTE_STEPS, createHero, type Hero, stepHero } from "@/src/sim/hero"
 import { heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { propByMark } from "@/src/sim/props"
@@ -27,11 +27,10 @@ import {
   isSameScreen,
   screenAt,
 } from "@/src/sim/rooms/template"
-import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
-import { holdOnLedges } from "@/src/sim/stepFurniture"
+import type { Ledge } from "@/src/sim/furniture/piece"
 import type { Stats } from "@/src/sim/stats"
-import { posesOf, rideTo } from "./poses"
+import { ledgesOf, posesOf, rideTo } from "./poses"
 
 /** A room with all of its doors open. */
 const openPlan = (picture: string): Plan => {
@@ -93,20 +92,36 @@ const touchesSpikes = (hero: Hero, plan: Plan) =>
   )
 
 /**
- * Runs in this room with its furniture at rest, as it may hold the hero: one for each
- * way in which it can be at rest.
+ * What can be stood on of the furniture of a room: once for each way in which that can
+ * be at rest.
  */
-const restingIn = (plan: Plan, furniture: RoomTemplate["furniture"]): Run[] =>
+const restingIn = (
+  plan: Plan,
+  furniture: RoomTemplate["furniture"],
+): (readonly Ledge[])[] =>
   posesOf(Object.values(furniture ?? {})).map((pose) => {
     const run = newRun()
     run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
     run.rooms[run.at].pieces.forEach(pose)
-    return run
+    return ledgesOf(run)
   })
-const NO_RIDE = { x: 0, y: 0 }
+
+/** Holds a hero that has come down on one of them, as the rules do. */
+const holdOn = (ledges: readonly Ledge[], hero: Hero) => {
+  if (hero.vy < 0 || ledges.length === 0) return
+  const { left, right } = boxOf(hero)
+  for (const ledge of ledges) {
+    if (hero.wasY > ledge.y + 0.5 || hero.y < ledge.y) continue
+    if (right <= ledge.left || left >= ledge.right) continue
+    hero.y = ledge.y
+    hero.vy = 0
+    hero.isGrounded = true
+    hero.coyote = COYOTE_STEPS
+  }
+}
 
 const attempt = (
-  run: Run,
+  ledges: readonly Ledge[],
   plan: Plan,
   from: Spot,
   { way, after, turnAt, keys }: Try,
@@ -114,7 +129,6 @@ const attempt = (
 ): Trip => {
   const hero = createHero(from.x, from.y, SLOW)
   hero.isGrounded = true
-  run.hero = hero
   for (let step = 0; step < LONGEST_TRY; step += 1) {
     const now = step < turnAt ? way : after
     const input: Input = {
@@ -124,9 +138,8 @@ const attempt = (
       jump: keys.jump,
       down: keys.down && step < turnAt,
     }
-    const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
-    holdOnLedges(run, wasGrounded, NO_RIDE)
+    holdOn(ledges, hero)
     const door = doorPassed(plan.doors, hero)
     if (door >= 0) return { doors: [door], stop: null }
     if (avoidsSpikes && touchesSpikes(hero, plan))
@@ -141,11 +154,11 @@ const attempt = (
 
 /**
  * Which doors a hero gets to from a place, by the real movement. With more than one
- * run, it may also ride the furniture from how it rests in one to how in another.
+ * pose of the furniture, it may also ride that from one to another.
  */
 const createSearch = (
   plan: Plan,
-  runs: readonly Run[],
+  poses: readonly (readonly Ledge[])[],
   avoidsSpikes = true,
 ) => {
   const trips = new Map<string, Trip[]>()
@@ -154,9 +167,9 @@ const createSearch = (
     const key = keyOf(spot)
     const known = trips.get(key)
     if (known) return known
-    const found = runs.flatMap((run) => [
-      ...TRIES.map((what) => attempt(run, plan, spot, what, avoidsSpikes)),
-      ...runs.map((to) => ({ doors: [], stop: rideTo(run, to, spot) })),
+    const found = poses.flatMap((ledges) => [
+      ...TRIES.map((what) => attempt(ledges, plan, spot, what, avoidsSpikes)),
+      ...poses.map((to) => ({ doors: [], stop: rideTo(ledges, to, spot) })),
     ])
     trips.set(key, found)
     return found
@@ -223,15 +236,15 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
     const { furniture }: RoomTemplate = template
-    const runs = restingIn(plan, furniture)
-    const [atRest, ...others] = runs
+    const poses = restingIn(plan, furniture)
+    const [atRest, ...others] = poses
     const search = createSearch(plan, [atRest])
     const bareSearch = has("leaf") ? createSearch(bare, [atRest]) : search
-    const playing = others.length ? createSearch(plan, runs) : search
+    const playing = others.length ? createSearch(plan, poses) : search
     const inSpikes = has("spikes")
-      ? createSearch(bare, runs, false)
+      ? createSearch(bare, poses, false)
       : others.length
-        ? createSearch(bare, runs)
+        ? createSearch(bare, poses)
         : bareSearch
 
     it("fills whole screens, three each way at most", () => {
@@ -266,9 +279,9 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     it.each([
       { how: "with its leaves", now: search },
       { how: "without its leaves", now: bareSearch },
-      ...others.map((run) => ({
+      ...others.map((pose) => ({
         how: "after somebody played with it",
-        now: createSearch(bare, [run]),
+        now: createSearch(bare, [pose]),
       })),
     ])("has every door in reach of a basic jump $how", ({ now }) => {
       const doors = doorsOf(plan)
