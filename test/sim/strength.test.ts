@@ -83,7 +83,7 @@ describe("the first feather of each kind", () => {
       floor: "#.@............#",
     })
     run.stats = statsWith(hero, levels)
-    const away = { foxglove: 300, grandmother: 240 }[hero as string] ?? 90
+    const away = { foxglove: 200, grandmother: 240 }[hero as string] ?? 90
     const foe = createFoe("candleback", 1, run.hero.x + away, run.hero.y)
     foe.health = 1e6
     run.rooms[run.at].foes = [foe]

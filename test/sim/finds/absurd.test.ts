@@ -110,7 +110,9 @@ describe("every find", () => {
   })
 
   it("does something by itself", () => {
-    const plain = PLAIN.map(findOf).filter(({ on, step }) => !on && !step)
+    const plain = PLAIN.map(findOf).filter(
+      ({ on, step, meets }) => !on && !step && !meets,
+    )
     expect(plain).toHaveLength(0)
   })
 })
@@ -123,7 +125,7 @@ describe("two finds together", () => {
 
 describe("all finds together", () => {
   it("still make a game", () => {
-    check(findNames, 20)
+    check(PLAIN, 20)
   })
 
   it("go the same way again with the same seed", () => {

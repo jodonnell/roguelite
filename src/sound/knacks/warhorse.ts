@@ -59,6 +59,17 @@ export const warhorse: KnackSounds = {
     noise(synth, { from: 700, to: 160, length: 0.12, loud: 0.34, q: 0.8 })
     hooves(synth, [0, 0.05], 0.42)
   },
+  // All four dig in, and a breath later the floor has it.
+  digIn(synth) {
+    noise(synth, { from: 2100, to: 700, length: 0.12, loud: 0.26, q: 1.8 })
+    neigh(synth, 600, 0.08)
+  },
+  stamp(synth) {
+    tone(synth, { from: 130, to: 42, length: 0.34, loud: 0.5, attack: 0.002 })
+    noise(synth, { from: 900, to: 140, length: 0.22, loud: 0.36, q: 0.7 })
+    hooves(synth, [0, 0.02, 0.05, 0.07], 0.42)
+    bar(later(synth, 0.03), { pitch: 415, length: 0.5, loud: 0.12 })
+  },
   // A snort, and iron that rings.
   nearMiss(synth) {
     bar(synth, { pitch: vary(740, 0.02), length: 0.35, loud: 0.2 })

@@ -1,13 +1,14 @@
 import { type Box, boxOf, middleOf, overlaps } from "@/src/sim/body"
 import { daze } from "@/src/sim/champions/bearing"
 import { FOE_GRAVITY, type Foe, foeWith } from "@/src/sim/foes/foe"
-import { startMove } from "@/src/sim/hero"
+import { type Hero, startMove } from "@/src/sim/hero"
 import { hurtFoe, stingFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst, cutShots } from "@/src/sim/stepShots"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import { STUN_BRAKING } from "@/src/sim/heroes/knacks/yarn/tug"
+import { hang } from "./hang"
 import { type BeekeeperKnack, type Bee, type Flung, setTask, tell } from "./bee"
 
 /*
@@ -36,15 +37,15 @@ const HELD_UP = 190
 const HELD_HIGH = 240
 const HELD_LOW = 60
 
-const FLING_SPEED = 30
-const FLING_STEPS = 26
+export const FLING_SPEED = 30
+export const FLING_STEPS = 26
 /** With no arrow up or down, it goes ahead and down. */
 const FLING_DOWN = 0.75
 /** What a flung foe takes and deals, in stings: more for each that flings it. */
 const FLING_STINGS = 5
 const FLING_STINGS_PER_BEE = 1.5
 /** So far to each side of it, it hits all where it comes down. */
-const CRASH_ASIDE = 110
+export const CRASH_ASIDE = 110
 /** For how long it lies there and sees stars. */
 const CRASH_DAZE = 34
 
@@ -134,7 +135,7 @@ export const tryFly = (state: BeekeeperKnack, run: Run) => {
 }
 
 /** Has a foe go this far in this step, whatever it wants itself. */
-const shove = (foe: Foe, vx: number, vy: number) => {
+export const shove = (foe: Foe, vx: number, vy: number) => {
   // No blow breaks off what it can't do anyway, and its touch does no harm.
   daze(foe, 2, "rest")
   foe.dazedSteps = Math.max(foe.dazedSteps, 2)
@@ -142,21 +143,29 @@ const shove = (foe: Foe, vx: number, vy: number) => {
   foe.vy = kindOf(foe.kind).flies ? vy / STUN_BRAKING : vy - FOE_GRAVITY
 }
 
-const fling = (state: BeekeeperKnack, run: Run, foe: Foe) => {
-  const { held, facing } = run.hero
+/** What it takes and deals if so many of them have a hand in it. */
+export const flingDamage = ({ stats }: Run, bees: number) =>
+  stats.beeDamage * (FLING_STINGS + FLING_STINGS_PER_BEE * bees)
+
+/** Which way a foe would be flung now, by the arrows that are held. */
+export const flingWay = ({ held, facing }: Hero) => {
   const aside = Number(held.right) - Number(held.left)
   const down = Number(held.down) - Number(held.up)
   const x = aside || (down === 0 ? facing : 0)
   const y = down || FLING_DOWN
   const long = Math.hypot(x, y)
-  const stings = FLING_STINGS + FLING_STINGS_PER_BEE * carriers(state).length
+  return { x: x / long, y: y / long }
+}
+
+const fling = (state: BeekeeperKnack, run: Run, foe: Foe) => {
+  const { x, y } = flingWay(run.hero)
   state.flung = {
     foe: foe.id,
     steps: 0,
-    vx: (x / long) * FLING_SPEED,
-    vy: (y / long) * FLING_SPEED,
+    vx: x * FLING_SPEED,
+    vy: y * FLING_SPEED,
     highest: run.hero.y - HELD_HIGH,
-    damage: run.stats.beeDamage * stings,
+    damage: flingDamage(run, carriers(state).length),
     struck: [foe.id],
   }
   letGo(state)
@@ -167,10 +176,11 @@ const holdFoe = (state: BeekeeperKnack, run: Run, lift: Lift, foe: Foe) => {
   const { hero } = run
   if (lift.steps <= GRIP_STEPS) return
   if (!hero.held.spell) {
-    fling(state, run, foe)
+    if (!hang(state, run, foe)) fling(state, run, foe)
     return
   }
   if (lift.steps > lift.until) {
+    if (hang(state, run, foe)) return
     letGo(state)
     tell(run, "tired", middleOf(foe))
     return
@@ -270,12 +280,11 @@ const stepFlung = (state: BeekeeperKnack, run: Run) => {
 /** What they carry is in the way of what flies, and they are in the air. */
 const shield = (state: BeekeeperKnack, run: Run) => {
   const { lift } = state
-  if (!lift || lift.steps <= GRIP_STEPS) return
-  if (lift.foe === null) {
+  if (lift?.foe === null && lift.steps > GRIP_STEPS) {
     for (const bee of carriers(state)) cutShots(run, boxOf(bee))
-    return
   }
-  const foe = foeWith(run, lift.foe)
+  const isHeld = lift && lift.steps > GRIP_STEPS
+  const foe = foeWith(run, state.hung?.foe ?? (isHeld ? lift.foe : null))
   if (!foe) return
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(boxOf(foe), boxOf(shot))) continue
