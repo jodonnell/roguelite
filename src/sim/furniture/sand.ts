@@ -1,5 +1,5 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { type Body, type Box, boxOf, overlaps } from "@/src/sim/body"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
@@ -32,10 +32,15 @@ const pop = (piece: Piece, run: Run) => {
   tell(run, piece, "pops")
 }
 
+const isHeadInStone = (body: Body, grid: Grid) => {
+  const { left, right, top } = boxOf(body)
+  return isStoneAt(grid, left, top) || isStoneAt(grid, right - 1, top)
+}
+
 /** What lies on the lower sand goes up with it. */
 const lift = (piece: Piece, run: Run) => {
   const top = lowerTop(piece)
-  const { loot, props, foes } = run.rooms[run.at]
+  const { loot, props, foes, grid } = run.rooms[run.at]
   const isBelow = ({ x, y }: { x: number; y: number }) =>
     Math.abs(x - piece.x) < LOWER_WIDE / 2 && y > top && y < top + RISE + CELL
   for (const prop of props) if (isBelow(prop)) prop.y = top
@@ -48,6 +53,11 @@ const lift = (piece: Piece, run: Run) => {
     if (!isBelow({ x: foe.x, y: boxOf(foe).bottom })) continue
     foe.y = top
     foe.vy = Math.min(0, foe.vy)
+    // The bulb gets narrower upwards, and a large one is pushed inwards by that.
+    const inwards = foe.x < piece.x ? 1 : -1
+    for (let i = 0; i < CELL && isHeadInStone(foe, grid); i += 1) {
+      foe.x += inwards
+    }
   }
 }
 

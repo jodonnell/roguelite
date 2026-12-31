@@ -3,7 +3,6 @@ import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
-import { quirks } from "@/src/sim/quirks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
@@ -14,6 +13,7 @@ import { emblemOf } from "@/src/draw/upgrades"
 import { type Atlas, SHADE } from "./atlas"
 import { createHints } from "./keys"
 import { hintOf } from "./needs"
+import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
@@ -325,7 +325,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       })
       portrait.view.position.set(x, 430)
       shown.portrait = portrait
-      const quirk = quirks[heir.quirk]
+      const odd = oddnessOf(heir)
       panel.addChild(
         portrait.view,
         fitTo(
@@ -333,8 +333,18 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
           width,
         ),
         say(heroes[heir.hero].name, x, 530, { ...bare, size: 28 }),
-        say(quirk.name, x, 596, { ...bare, size: 30, color: SEA }),
-        say(quirk.blurb, x, 648, { ...bare, size: 26, wrap: width - 20 }),
+        fitTo(say(odd.name, x, 584, { ...bare, size: 30, color: SEA }), width),
+        say(odd.blurb, x, odd.isDouble ? 646 : 636, {
+          ...bare,
+          size: odd.isDouble ? 21 : 26,
+          wrap: width - 20,
+        }),
+        say(heir.tale ?? "", x, 746, {
+          ...bare,
+          size: 23,
+          color: "#d9d2ee",
+          wrap: width - 30,
+        }),
       )
       return
     }

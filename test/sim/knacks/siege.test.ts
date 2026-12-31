@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest"
-import { boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { createCloud } from "@/src/sim/flour"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import {
+  CELL,
+  cellAt,
+  type Grid,
+  hasSpikes,
+  isSlope,
+  isStoneAt,
+} from "@/src/sim/grid"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
 import { floorsIn, type Siege } from "@/src/sim/siege"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { isInWall } from "@/test/tester/watch"
@@ -59,6 +67,24 @@ const checkAll = (run: Run, at: number) => {
   expect(siegeIn(run).gates.some((gate) => overlaps(gate, box))).toBe(false)
 }
 
+/** Where the slope ends below that somebody stands on, if it is one. */
+const footOf = (grid: Grid, { x, y }: { x: number; y: number }) => {
+  const isOnSlope = (at: number, on: number) =>
+    isSlope(cellAt(grid, Math.floor(at / CELL), Math.floor((on - 1) / CELL))) ||
+    isSlope(cellAt(grid, Math.floor(at / CELL), Math.floor((on + 1) / CELL)))
+  let foot = { x, y }
+  for (const way of [-1, 1]) {
+    let at = { x, y }
+    while (isOnSlope(at.x, at.y)) {
+      const next = walkTo(grid, at, at.x + way * CELL)
+      if (next === null || next < at.y) break
+      at = { x: at.x + way * CELL, y: next }
+    }
+    if (at.y > foot.y) foot = at
+  }
+  return foot
+}
+
 /** Goes for a gate, and for another after a while, with all that it can do. */
 const mashAtGates = (run: Run, steps: number, seed: number) => {
   const keeper: Keeper = { random: seed }
@@ -102,9 +128,24 @@ describe.each(names)("shut in with a %s", (hero) => {
     const { grid } = run.rooms[run.at]
     const { homes, doors } = siegeIn(run)
     const floors = floorsIn(grid, doors, homes)
-    for (const { x, y, isGrounded, tilt, kind } of foesOf(run)) {
-      // Up a slope one just walks, though it isn't counted as a floor.
-      if (!isGrounded || tilt !== 0 || kindOf(kind).flies) continue
+    for (const foe of foesOf(run)) {
+      if (!foe.isGrounded || kindOf(foe.kind).flies) continue
+      // Up a slope one just walks.
+      if (foe.tilt !== 0) continue
+      // Nobody arrives at a door, but one comes in there.
+      const isAtDoor = doors.some(
+        (door) =>
+          Math.hypot(
+            foe.x - (door.left + door.right) / 2,
+            foe.y - door.bottom,
+          ) <
+          4 * CELL,
+      )
+      if (isAtDoor) continue
+      // One gets anywhere over spikes by bouncing.
+      const { left, right } = boxOf(foe)
+      if (hasSpikes(grid, left, right, foe.y - 1)) continue
+      const { x, y } = footOf(grid, foe)
       const isNear = floors.some(
         (floor) =>
           Math.abs(floor.x - x) <= 5 * CELL && floor.y - y <= 3 * CELL + 1,
@@ -149,9 +190,14 @@ describe("the witch in a locked room", () => {
 
 describe("the grandmother in a locked room", () => {
   it("gets her yarn back from a gate that has opened", () => {
-    const run = besieged("grandmother", SEEDS[0])
+    // A gate in a wall: the sides of one in the floor are of stone.
+    const isInSide = ({ top, bottom }: Box) => bottom - top > CELL
+    const run = SEEDS.map((seed) => besieged("grandmother", seed)).find((one) =>
+      siegeIn(one).gates.some(isInSide),
+    )
+    if (!run) throw new Error("No room has a gate in its side")
     const siege = siegeIn(run)
-    const [gate] = siege.gates
+    const gate = siege.gates.find(isInSide)!
     const yarn = knackIn(run, "grandmother")
     // It sticks in the side that looks into the room.
     const isLeft = gate.left === 0

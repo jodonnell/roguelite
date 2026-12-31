@@ -24,6 +24,14 @@ const eye = (points: readonly number[]): Shape => ({
   outer: 2,
 })
 
+/** His panes are as they always were. Only the light on them is finer. */
+const lit = (glass: Glass): Glass =>
+  glass.map((shape) => ({
+    ...shape,
+    light: (shape.light ?? 0.92) * 0.86,
+    painted: { relief: 0.6, depth: 0.45, high: shape.colors[0] },
+  }))
+
 /** The big bronze bell that it wears, with a crack in it. */
 const helm: Glass = [
   {
@@ -157,7 +165,7 @@ export const bellguard: HeroGlass = {
   weaponGlow: { color: "#ffc62e", much: (run) => GLOWS[tollsOf(run)] },
   isBlind: isDazed,
   isCovered: (run) => (bellOf(run)?.bell ?? "worn") !== "worn",
-  helm,
+  helm: lit(helm),
   eyes: {
     calm: [
       eye([-21, -8, -7, -9, -6, 7, -20, 8]),
@@ -176,7 +184,7 @@ export const bellguard: HeroGlass = {
       eye([23, -10, 5, 0, 23, 10, 21, 4, 14, 0, 21, -4]),
     ],
   },
-  body: [
+  body: lit([
     {
       points: [-34, -66, 34, -66, 42, -16, 34, 6, -32, 6, -40, -16],
       colors: [TEAL],
@@ -193,12 +201,12 @@ export const bellguard: HeroGlass = {
       isSharp: true,
       light: 1.1,
     },
-  ],
-  nearArm: armOf("#2bb5a6", HAND),
-  farArm: armOf("#1f8f8c", HAND),
-  nearLeg: legOf("#a55c3a"),
-  farLeg: legOf("#8a4a30"),
-  cape: [
+  ]),
+  nearArm: lit(armOf("#2bb5a6", HAND)),
+  farArm: lit(armOf("#1f8f8c", HAND)),
+  nearLeg: lit(legOf("#a55c3a")),
+  farLeg: lit(legOf("#8a4a30")),
+  cape: lit([
     {
       points: [
         0, -18, 26, -25, 54, -26, 92, -37, 82, -14, 108, -3, 84, 8, 95, 31, 57,
@@ -208,8 +216,8 @@ export const bellguard: HeroGlass = {
       isSharp: true,
       cut: (x, y) => Math.floor((x + y * 0.25) / 29),
     },
-  ],
-  weapon: [
+  ]),
+  weapon: lit([
     { points: [-20, 0, -13, -9, -4, 0, -13, 9], colors: [GOLD], light: 1.1 },
     {
       points: [-8, -5, 16, -5, 16, 5, -8, 5],
@@ -232,8 +240,9 @@ export const bellguard: HeroGlass = {
       colors: ["#ffc23a"],
       isSharp: true,
     },
-  ],
+  ]),
   weaponLength: 170,
+  glow: { color: "#b87a2a", floor: "#ffb84a" },
   bladeLight: ["#fff2b8", "#ffd45a", "#ffe48a"],
   ownColors: [GOLD, TEAL, BRONZE, "#ffb52e"],
 }

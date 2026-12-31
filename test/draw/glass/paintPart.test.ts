@@ -1,7 +1,8 @@
 import {
+  colorGlass,
+  cutGlass,
   type Glass,
   GLASS_RESOLUTION,
-  paintGlass,
   type Painting,
   sizeOf,
 } from "@/src/draw/glass/paintPart"
@@ -18,11 +19,11 @@ const glass: Glass = [
 ]
 
 const paint = () => {
-  const pieces = paintGlass(glass)
+  const pieces = cutGlass(glass)
   let count = 0
   for (;;) {
     const { done, value } = pieces.next()
-    if (done) return { painting: value, count }
+    if (done) return { painting: colorGlass(value), count }
     count += 1
   }
 }
@@ -63,7 +64,7 @@ describe("a painted picture", () => {
     expect(painting.height).toBe(height * GLASS_RESOLUTION)
   })
 
-  it("is painted in at least as many pieces as it has rows", () => {
-    expect(count).toBeGreaterThan(painting.height)
+  it("is cut in as many pieces as it has rows", () => {
+    expect(count).toBe(painting.height)
   })
 })

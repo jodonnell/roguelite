@@ -5,6 +5,7 @@ import {
   NOWHERE,
   type Piece,
 } from "@/src/sim/furniture/piece"
+import { LIFT_RISE } from "@/src/sim/furniture/bookLift"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 
@@ -16,6 +17,9 @@ const asItIs: Pose = () => {}
 const POSES: Partial<Record<FurnitureName, Pose>> = {
   fuse: (piece) => {
     piece.state = "hangs"
+  },
+  bookLift: (piece) => {
+    piece.y -= LIFT_RISE
   },
   bud: (piece) => {
     piece.state = "open"

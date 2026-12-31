@@ -2,6 +2,7 @@ import { aunt } from "./aunt"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
+import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
@@ -51,6 +52,7 @@ const everything = () =>
     bedWheel,
     bellows,
     boards,
+    bookLift,
     bubble,
     bud,
     cannon,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
+import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { trinketOf } from "@/src/sim/trinkets"
@@ -69,7 +70,9 @@ describe("the magpie among the pair", () => {
         for (const foe of foesOf(run)) foe.health /= 2
         waitFor(run, "huffkin", attack)
         const { x } = of(run, "huffkin")
-        Object.assign(run.hero, { x: x - 170, facing: 1 })
+        // From its left, unless that is in the wall.
+        const facing = x - 170 > 2 * CELL ? 1 : -1
+        Object.assign(run.hero, { x: x - facing * 170, facing })
         knackOf(run).collar = []
         pressKnack(run)
         playUntil(run, () => collarOf(run).length > 0)
