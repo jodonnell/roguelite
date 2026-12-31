@@ -129,6 +129,7 @@ export const createPausePage = (hands: Hands): Page => {
   const hints = createHints(MIDDLE, 930, 26)
   hints.view.eventMode = "static"
   hints.view.cursor = "pointer"
+  hints.view.hitArea = new Rectangle(-330, -32, 660, 64)
   const content = new Container({
     children: [
       wall,

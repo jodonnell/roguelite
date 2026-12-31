@@ -20,6 +20,7 @@ import {
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
+import { createTurner } from "./turner"
 import { createPurse, fitTo, GOLD, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
@@ -107,7 +108,9 @@ export const createSummaryPage = (hands: Hands): Page => {
   const content = new Container({
     children: [title, stand, panes, gone, spark, shards.view, hints.view],
   })
-  const view = new Container({ children: [surface.view, content] })
+  const view = new Container({
+    children: [surface.view, createTurner(hands), content],
+  })
 
   let run: Run | null = null
   let last: ReturnType<typeof createPortrait> | null = null

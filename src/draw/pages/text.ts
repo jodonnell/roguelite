@@ -74,7 +74,7 @@ type Purse = Readonly<{
 export const createPurse = (x: number, y: number, size: number): Purse => {
   const coin = new Graphics()
   drawCoin(coin, 0, 0, size * 0.52)
-  const amount = say("0", 0, -1, { size, color: "#ffe9a8" })
+  const amount = say("", 0, -1, { size, color: "#ffe9a8" })
   amount.anchor.set(0, 0.5)
   const view = new Container({ x, y, children: [coin, amount] })
   let shown = -1

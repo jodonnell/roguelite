@@ -73,6 +73,8 @@ export const createScreens = (hands: Hands): Screens => {
         const part = before + (way * seconds) / TURN_SECONDS
         const now = Math.max(0, Math.min(1, part))
         page.view.visible = now > 0
+        // A page that goes hears no more clicks.
+        page.view.interactiveChildren = page === top
         if (now === 0 && page !== top) shown.delete(page)
         else shown.set(page, now)
         if (now >= 1 && page !== pages.pause) isCovering = true

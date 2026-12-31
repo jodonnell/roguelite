@@ -7,6 +7,7 @@ import { words } from "@/src/draw/words"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
+import { createTurner } from "./turner"
 
 const MIDDLE = STAGE_WIDTH / 2
 const SUN = { x: MIDDLE, y: 660 }
@@ -53,7 +54,9 @@ export const createTitlePage = (hands: Hands): Page => {
   name.style.stroke = { color: "#1b1533", width: 22, join: "round" }
   const hints = createHints(MIDDLE, 990, 34)
   const text = new Container({ children: [name, hints.view] })
-  const view = new Container({ children: [surface.view, family, text] })
+  const view = new Container({
+    children: [surface.view, createTurner(hands), family, text],
+  })
   let time = 0
   let isRising = false
 

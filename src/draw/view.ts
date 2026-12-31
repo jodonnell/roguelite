@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
@@ -33,6 +34,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
+  const showCursor = createCursor(app)
   /** It covers a room for a moment when the hero comes in. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
@@ -82,6 +84,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         effects.draw(alpha)
         hud.draw(game, seconds)
       }
+      showCursor(screen.name !== "run" || screen.isPaused)
       screens.draw(game, seconds)
     },
   }

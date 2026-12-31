@@ -1,4 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
+import { GO_PLACE } from "../src/session/feathers"
 import type { Game } from "../src/session/game"
 
 declare const game: Game
@@ -42,4 +44,24 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
   await page.reload()
   await expect(page.locator("html[data-started]")).toBeAttached()
   expect(await page.evaluate(() => game.legacy.gold)).toBe(77)
+})
+
+test("a mouse leads into the castle too", async ({ page }) => {
+  await page.goto("/?debug&seed=5")
+  await expect(page.locator("html[data-started]")).toBeAttached()
+  const size = page.viewportSize() ?? { width: 0, height: 0 }
+  const scale = Math.min(size.width / STAGE_WIDTH, size.height / STAGE_HEIGHT)
+  /** Clicks a place on the stage until a screen is shown. */
+  const clickUntil = (x: number, y: number, screen: string) =>
+    expect(async () => {
+      await page.mouse.click(
+        size.width / 2 + (x - STAGE_WIDTH / 2) * scale,
+        size.height / 2 + (y - STAGE_HEIGHT / 2) * scale,
+        { delay: 80 },
+      )
+      expect(await screenOf(page)).toBe(screen)
+    }).toPass()
+  await clickUntil(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, "heirs")
+  await clickUntil(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, "upgrades")
+  await clickUntil(GO_PLACE.x, GO_PLACE.y, "run")
 })
