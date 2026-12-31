@@ -22,7 +22,8 @@ Every page around the castle is now stained glass, painted by the same painter a
   first, and each only until it was used. Dash and fireflies are shown when an heir has them, once each time the game is
   opened.
 - Letters are Grenze SemiBold, under the SIL Open Font License. The license is next to it in `assets/fonts/`, and ships.
-- Pages fade into each other in 0.3 seconds, and presses count while they do. Until its glass is painted, a page is seen
+- Pages fade into each other in 0.3 seconds. A press counts again 0.2 seconds after a page has come, and on the last page
+  after 0.7. Until its glass is painted, a page is seen
   in flat, dark colors.
 
 ## How it was tried
