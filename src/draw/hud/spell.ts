@@ -32,6 +32,8 @@ const PANES = 8
 const TOP = -Math.PI / 2
 const EMPTY = "#352d52"
 const FADED = 0x6f688c
+/** So small a picture has to be brighter, to be made out at all. */
+const FADED_SMALL = 0xaaa4c4
 
 /**
  * The spell that the hero has found, in a round window. A ring of panes around it
@@ -87,7 +89,7 @@ export const createSpellSign = (): SpellSign => {
         .arc(0, 0, radius, TOP, TOP + Math.PI * 2 * part)
         .stroke({ color: spellLooks[held.name].colors[0], width: 4 })
     }
-    second.tint = part >= 1 ? 0xffffff : FADED
+    second.tint = part >= 1 ? 0xffffff : FADED_SMALL
   }
 
   /** So one sees that the mirror gives back less each time. */
