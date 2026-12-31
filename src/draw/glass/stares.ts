@@ -22,6 +22,9 @@ type Eyes = Readonly<{
   calm?: "round" | "lash" | "sly"
 }>
 
+/** Of danger only. */
+export const RAGE: Gem["ramp"] = ["#a00c08", "#ff2a14", "#ff5a30", "#ffd08a"]
+
 export const stare = (
   { at, across: a, down: b, ramp = RAMPS.amber, rage = ramp, calm }: Eyes,
   mood: Stare,

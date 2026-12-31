@@ -1,37 +1,46 @@
-import { fan } from "../glass/cuts"
+import { type Gem, gem } from "../glass/jewel"
 import type { Glass } from "../glass/paintPart"
+import { ellipse } from "../glass/shapes"
+import { RAGE, type Stare, stare } from "../glass/stares"
+import { HOLLOW, lit, RAMPS } from "../glass/stones"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NO_LEAD } from "./pieces"
+import { NO_LEAD } from "./pieces"
 
-const CRIMSON = "#c22a48"
-const PLUM = "#6a3f9a"
-const WAX = "#fff0c4"
+/** The light of its candles falls down into it. */
+const SHELL: Gem = { ramp: RAMPS.ember, heart: [-6, -112, 78, 0.62], bevel: 8 }
+const HEM: Gem = { ramp: RAMPS.ember, light: 0.36, bevel: 5 }
+const WAX: Gem = {
+  ramp: RAMPS.pearl,
+  style: "dome",
+  round: 0.4,
+  heart: [-6, -140, 60, 0.4],
+}
+const CANDLE: Gem = { ramp: RAMPS.pearl, light: 0.62, bevel: 4 }
+const GOLD: Gem = { ramp: RAMPS.gold, bevel: 4, isPlain: true }
+const PANE: Gem = {
+  ...lit(RAMPS.amber, 0.46),
+  style: "table",
+  bevel: 2,
+  shine: 0.7,
+  glow: 0.4,
+}
+const HEAD: Gem = { ramp: RAMPS.amethyst, light: 0.42, bevel: 7 }
+const HORN: Gem = { ramp: RAMPS.topaz, light: 0.62, bevel: 6 }
+const JAW: Gem = { ramp: RAMPS.pearl, light: 0.5, bevel: 5 }
+const LEG: Gem = { ramp: RAMPS.amethyst, light: 0.34, bevel: 5 }
 const FLAME = "#ffa92e"
-const GOLD = "#ffbe3a"
-const LEAD = { outer: 7 }
 
 const leg: Glass = [
-  {
-    points: [-9, -8, 10, -8, 14, 20, 20, 40, -7, 40, -5, 20],
-    colors: ["#8a3a72"],
-    ...LEAD,
-  },
+  gem([-9, -8, 10, -8, 14, 20, 20, 40, -7, 40, -5, 20], LEG, { outer: 7 }),
 ]
 
 const flame: Glass = [
-  {
-    points: [-10, 0, -9, -15, -1, -42, 9, -16, 9, 0, 0, 5],
-    colors: [FLAME],
-    light: 1.7,
-    outer: NO_LEAD,
-  },
-  {
-    points: [-4, 0, -3, -9, 0, -20, 4, -9, 4, 0],
-    colors: ["#fff6c0"],
-    light: 1.8,
-    outer: NO_LEAD,
-  },
+  gem(
+    [-10, 0, -9, -15, -1, -42, 9, -16, 9, 0, 0, 5],
+    { ...lit(RAMPS.amber, 0.42), heart: [0, -6, 15, 0.75], glow: 0.9 },
+    { outer: NO_LEAD },
+  ),
 ]
 
 /** Where the candles stand, and how tall they are. */
@@ -65,14 +74,25 @@ const LEGS = [-78, -40, 14, 48]
 const allLegs = (of: (i: number) => { turn?: number; x?: number }) =>
   Object.fromEntries(LEGS.map((_, i) => [`leg${i}`, of(i)]))
 
-const EYES = {
-  at: [
-    [36, -10],
-    [62, -12],
-  ],
-  size: 11,
-  white: "#ffd23a",
-} as const
+const eyes = (mood: Stare) =>
+  stare(
+    {
+      at: [
+        [37, -9],
+        [60, -9],
+      ],
+      across: 8.5,
+      down: 9.5,
+      rage: RAGE,
+    },
+    mood,
+  )
+
+/** Two wings that open from the top, and the shield behind its head. */
+const plates = (x: number, y: number) => {
+  const down = (y + 140) / 110
+  return x < -10 - down * 42 ? 0 : x < 24 + down * 26 ? 1 : 2
+}
 
 /** A beetle that carries lit candles on its back, and runs people over. */
 export const candleback: FoeGlass = {
@@ -85,91 +105,99 @@ export const candleback: FoeGlass = {
       at: [-14, 0],
       hops: 0.4,
       glass: [
-        {
-          points: [
+        gem(
+          [
             -96, -30, -96, -74, -68, -114, -18, -136, 34, -126, 70, -92, 82,
             -54, 74, -24, 0, -16, -80, -18,
           ],
-          colors: [CRIMSON],
-          cut: fan(-8, -68, 6, [24, 58]),
-          inner: 3.6,
-          ...LEAD,
-        },
+          SHELL,
+          { cut: plates, inner: 4, outer: 7 },
+        ),
+        // Small stones all along its edge.
+        gem(
+          [
+            -98, -42, -60, -36, -8, -33, 40, -35, 81, -44, 76, -21, 0, -13, -83,
+            -15,
+          ],
+          HEM,
+          { cut: (x) => Math.floor((x + 98) / 22), inner: 3.4, outer: 6 },
+        ),
+        // Windows, behind which it burns.
         ...(
           [
-            [-54, -54, 15],
-            [42, -58, 15],
-            [-8, -68, 21],
+            [-55, -62, 12],
+            [47, -64, 12],
+            [-8, -70, 19],
           ] as const
         ).flatMap(([x, y, r]) => [
-          disc(x, y, r, r * 1.12, GOLD, { light: 1.15, outer: 4.4 }),
-          disc(x, y, r * 0.45, r * 0.5, "#4a1038", { light: 0.6, outer: 2 }),
+          gem(ellipse(x, y, r + 5, r * 1.1 + 5, 14), GOLD, { outer: 4.4 }),
+          gem(ellipse(x, y, r * 0.86, r * 0.95, 14), PANE, {
+            outer: 3,
+            inner: 2.6,
+            cut: (at, down) => (at < x ? 0 : 1) + (down < y ? 0 : 2),
+          }),
         ]),
-        {
-          // Wax has run down it for years.
-          points: [
+        // Wax has run down it for years.
+        gem(
+          [
             -86, -86, -70, -116, -20, -146, 34, -136, 68, -98, 56, -86, 48,
             -104, 36, -108, 32, -86, 20, -84, 16, -112, -4, -116, -10, -96, -24,
             -94, -26, -112, -44, -106, -50, -80, -62, -78, -66, -96,
           ],
-          colors: ["#ffedb8"],
-          light: 1,
-          outer: 6,
-        },
+          WAX,
+          { outer: 6 },
+        ),
       ],
     },
     candles: {
       on: "shell",
       isBehind: true,
-      glass: CANDLES.map(([x, y, height]) => ({
-        points: [
-          x - 10,
-          y + 26,
-          x - 10,
-          y - height,
-          x + 10,
-          y - height,
-          x + 10,
-          y + 26,
-        ],
-        colors: [WAX],
-        isSharp: true,
-        ...LEAD,
-      })),
+      glass: CANDLES.map(([x, y, height]) =>
+        gem(
+          [
+            x - 10,
+            y + 26,
+            x - 10,
+            y - height,
+            x + 10,
+            y - height,
+            x + 10,
+            y + 26,
+          ],
+          CANDLE,
+          { isSharp: true, outer: 7 },
+        ),
+      ),
     },
     ...flames,
     head: {
       at: [32, -58],
       late: 0.12,
       glass: [
-        {
-          points: [2, 10, 12, 24, 42, 34, 62, 22, 58, 6, 36, 14, 20, 0],
-          colors: [WAX],
+        gem([2, 10, 12, 24, 42, 34, 62, 22, 58, 6, 36, 14, 20, 0], JAW, {
           outer: 6,
-        },
-        {
-          points: [-12, -22, 26, -40, 62, -24, 70, 4, 44, 22, 2, 20, -14, 0],
-          colors: [PLUM],
-          cut: (_, y) => (y < -8 ? 1 : 2),
-          ...LEAD,
-        },
-        {
-          points: [36, -32, 40, -62, 78, -88, 72, -58, 80, -38, 62, -20],
-          colors: ["#ffc23a"],
-          light: 1.1,
+        }),
+        gem([-12, -22, 26, -40, 62, -24, 70, 4, 44, 22, 2, 20, -14, 0], HEAD, {
+          outer: 7,
+        }),
+        // It looks out of a slit, as out of a helm.
+        gem([22, -10, 36, -23, 62, -23, 72, -8, 64, 5, 34, 6], HOLLOW, {
+          outer: 4,
+        }),
+        gem([36, -32, 40, -62, 78, -88, 72, -58, 80, -38, 62, -20], HORN, {
           outer: 6,
-          cut: (x) => (x < 58 ? 0 : 1),
-        },
+          cut: (x, y) => (x * 0.5 - y < 62 ? 0 : x * 0.5 - y < 88 ? 1 : 2),
+        }),
       ],
     },
     eyes: {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "angry"),
-        rest: eyes(EYES, "dazed"),
+        idle: eyes("calm"),
+        windup: eyes("fierce"),
+        strike: eyes("fierce"),
+        rest: eyes("dazed"),
       },
     },
   },
@@ -230,5 +258,5 @@ export const candleback: FoeGlass = {
       })),
     }
   },
-  splinters: [CRIMSON, WAX, GOLD, PLUM, FLAME],
+  splinters: ["#a8286e", "#fff0cf", "#ffd35a", "#6128ac", FLAME],
 }
