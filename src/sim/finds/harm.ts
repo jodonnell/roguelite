@@ -1,3 +1,4 @@
+import { isWon } from "@/src/sim/room"
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
@@ -67,7 +68,7 @@ export const heroMiddle = ({ hero }: Run): Place => ({
 /** As strong as a blow: it throws the foe away from where it came from. */
 export const hit = (run: Run, foe: Foe, damage: number, fromX: number) => {
   const way: Direction = foe.x < fromX ? -1 : 1
-  hurtFoe(run, foe, damage, way)
+  hurtFoe(run, foe, damage, way, { kind: "find" })
 }
 
 /**
@@ -79,7 +80,7 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
   const way: Direction = foe.x < fromX ? -1 : 1
   if (kindOf(foe.kind).guards?.(foe, run, way)) return
   if (foe.isWarded || foe.health <= damage) {
-    hurtFoe(run, foe, damage, way)
+    hurtFoe(run, foe, damage, way, { kind: "find" })
     return
   }
   foe.health -= damage
@@ -89,13 +90,31 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
 
 /** Whether the foe that has just fallen was the last one of its room. */
 export const hasJustWon = ({ rooms, at, ending }: Run): boolean =>
-  rooms[at].foes.length === 0 && !ending
+  isWon(rooms[at]) && !ending
 
 export const tallyOf = ({ finds }: Run, find: FindName): number =>
   finds.tallies[find] ?? 0
 
 export const setTally = ({ finds }: Run, find: FindName, tally: number) => {
   finds.tallies[find] = tally
+}
+
+/**
+ * Some weapons hit many times a second, and some heroes bounce as often. What acts
+ * with every hit rests in between, so that it neither costs nor does too much.
+ */
+export const isRested = ({ finds, step }: Run, find: FindName): boolean =>
+  step >= (finds.restsUntil[find] ?? 0)
+
+export const rest = ({ finds, step }: Run, find: FindName, steps: number) => {
+  finds.restsUntil[find] = step + steps
+}
+
+/** Puts harm aside, and tells how much that is by now. */
+export const save = ({ finds }: Run, find: FindName, harm: number): number => {
+  const all = (finds.saved[find] ?? 0) + harm
+  finds.saved[find] = all
+  return all
 }
 
 type NewThing = Place &

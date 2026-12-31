@@ -7,8 +7,8 @@ import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
 const strike = (run: Run, which: number) => {
   const { x, y } = pieceOf(run, which)
-  run.hero.struck = []
-  strikeFurniture(run, { left: x - 1, right: x + 1, top: y + 5, bottom: y + 9 })
+  const around = { left: x - 1, right: x + 1, top: y + 5, bottom: y + 9 }
+  strikeFurniture(run, around, [])
   play(run, {}, SLIDE_STEPS)
 }
 

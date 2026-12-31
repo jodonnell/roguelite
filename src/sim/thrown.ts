@@ -83,7 +83,11 @@ export const stepThrown = (run: Run) => {
   cutShots(run, box)
   const damage = stats.damage * (thrown.isReturning ? HUNGER : 1)
   const way = thrown.vx < 0 ? -1 : 1
-  hitIn(run, box, () => damage, { struck: thrown.struck, wayTo: () => way })
+  hitIn(run, box, () => damage, {
+    kind: "throw",
+    struck: thrown.struck,
+    wayTo: () => way,
+  })
   if (!isHome) return
   hero.thrown = null
   events.push({ type: "catch", x: hero.x, y: hero.y - hero.height / 2 })

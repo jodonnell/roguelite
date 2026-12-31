@@ -7,11 +7,15 @@ import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
+import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Door, Screen } from "./rooms/template"
+import type { Siege } from "./siege"
 import type { Shot } from "./shots"
+import type { SpellName } from "./spells"
+import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
 import type { Levels } from "./upgrades"
@@ -43,6 +47,9 @@ export type Room = {
   /** What there is to play with. */
   pieces: Piece[]
   loot: Loot[]
+  lecterns: Lectern[]
+  /** It has gates, and more foes come: see `siege.ts`. */
+  siege: Siege | null
   stands: Stand[]
 }
 
@@ -65,11 +72,21 @@ export type Run = {
   /** The number of the door that it came in by. */
   enteredBy: number | null
   hero: Hero
+  /** Where foes take the hero to be, if something fools them. */
+  lure: Readonly<{ x: number; y: number }> | null
   /** What it has found and holds now, or null for what it set out with. */
   weapon: WeaponName | null
   /** Those that this castle has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]
+  /** The spell that it has found, if it has. */
+  spell: HeldSpell | null
+  /** Those that this castle has not offered yet. */
+  unread: readonly SpellName[]
+  /** What found spells have put into the room. */
+  conjured: Conjured[]
+  /** For so many steps no two foes begin something together. */
+  pairRest: number
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
   /** The gold it has picked up. */

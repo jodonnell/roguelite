@@ -136,7 +136,7 @@ describe("the bramble garters", () => {
   const dashThrough = (level: number) => {
     const run = wearing("brambleGarters", { level, floor: "#..@.c..c......#" })
     run.stats.dashes = 1
-    run.stats.dashIsSafe = true
+    run.hero.safeSteps = 1000
     run.hero.dashes = 1
     const events = play(run, { dash: true }, 1)
     return { run, events: [...events, ...playUntil(run, isFree)] }
@@ -160,9 +160,7 @@ describe("the bramble garters", () => {
   })
 
   it("don't stop the dash", () => {
-    const { run } = dashThrough(1)
-    const [, last] = foesOf(run)
-    expect(run.hero.x).toBeGreaterThan(last.homeX)
+    expect(dashThrough(1).run.hero.x).toBe(dashThrough(0).run.hero.x)
   })
 })
 
@@ -343,6 +341,9 @@ describe("the witch's second helpings", () => {
       level,
       floor: "#..@...c..c..c.#",
     })
+    // Her knack sends them out in its own way.
+    run.hero.knack = null
+    run.stats.fireflies = 1
     const events = play(run, { spell: true }, 1)
     events.push(...playUntil(run, ({ shots }) => shots.length === 0))
     return events.flatMap((event) =>

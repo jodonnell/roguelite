@@ -65,10 +65,15 @@ export type Stats = {
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
   speed: number
-  /** Fireflies sent out by one spell, and the steps until the next. */
+  /**
+   * Fireflies sent out by one spell, what each sting takes, and for how many steps
+   * they rest when they are back. The witch's are her knack, and go by a swing.
+   */
   fireflies: number
   fireflyDamage: number
   fireflyRest: number
+  /** How often it can cast a spell that it has found, until it has to fight again. */
+  casts: number
   /** Jumps in the air, on top of the one from the ground. */
   airJumps: number
   /** Dashes before the hero has to land again. */
@@ -81,6 +86,8 @@ export type Stats = {
   healthPerFoe: number
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
+  /** It holds on to walls, slides down them slowly, and hops off them. */
+  clings: boolean
   /** The part of its gold that it drops when it is hit. */
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
@@ -152,12 +159,14 @@ export const PLAIN_STATS = {
   fireflies: 0,
   fireflyDamage: 0,
   fireflyRest: 0,
+  casts: 1,
   airJumps: 0,
-  dashes: 0,
+  dashes: 1,
   dashIsSafe: false,
   slamReach: 0,
   healthPerFoe: 0,
   floatSpeed: null,
+  clings: false,
   goldDropped: 0,
   moths: 0,
   eggs: 0,

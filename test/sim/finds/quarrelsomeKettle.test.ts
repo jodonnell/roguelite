@@ -13,12 +13,6 @@ const dashAway = (finds: Parameters<typeof fieldWith>[0]) => {
 }
 
 describe("the quarrelsome kettle", () => {
-  it("teaches a hero to dash who can't", () => {
-    const { run } = dashAway(["quarrelsomeKettle"])
-    expect(run.stats.dashes).toBeGreaterThan(0)
-    expect(run.finds.things.length).toBeGreaterThan(0)
-  })
-
   it("leaves steam where a dash began, which hurts who is in it", () => {
     const { near, far } = dashAway(["quarrelsomeKettle"])
     expect(lossOf(near)).toBeGreaterThan(0)

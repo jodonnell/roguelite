@@ -20,7 +20,8 @@ const LOOKS_AHEAD = 46
 const HOLDS = 4
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
-const MOST_STEPS = 60 * 150
+/** The witch takes longest: she plants no flowers here, so her fireflies stay in. */
+const MOST_STEPS = 60 * 330
 
 type Plan = Readonly<{
   way: number
@@ -65,7 +66,8 @@ const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
 
 const copy = (run: Run): Run => ({
   ...run,
-  hero: { ...run.hero, struck: [...run.hero.struck] },
+  // With all that its knack keeps.
+  hero: structuredClone(run.hero),
   shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   rooms: run.rooms.map((room, i) =>
     i === run.at
@@ -95,11 +97,12 @@ const placeWorth = (run: Run): number => {
       const away = Math.abs(x - hero.x)
       // It keeps its distance from one that may begin something.
       if (mood === "rest") return Math.max(0, away - stats.reach * 0.6)
-      return Math.abs(away - stats.reach * 1.1) * 0.5
+      // It can't be hurt now, but soon.
+      return 200 + Math.abs(away - stats.reach * 1.1) * 0.5
     }),
   )
   const middle = Math.abs(hero.x - 960)
-  return -far * 0.02 - Math.max(0, middle - 600) * 0.02
+  return -far * 0.05 - Math.max(0, middle - 600) * 0.02
 }
 
 /** `from` is for how many steps it has done this already. */
@@ -135,17 +138,22 @@ export type Fight = Readonly<{
   attacks: ReadonlySet<string>
 }>
 
-/** `slips` is the part of what it does that it does without thinking. */
+/**
+ * `slips` is the part of what it does that it does without thinking, and `left` the
+ * part of their health that the pair begins with.
+ */
 export const playFight = (
   hero: HeroName,
   seed: number,
   slips = 0,
+  left = 1,
   onStep: (run: Run, input: Input) => void = () => {},
 ): Fight => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const { stats } = heroes[hero]
   const run = atBoss("organLoft", { heir, stats, seed })
   if (slips > 0) run.hero.health = NEVER * 10
+  for (const foe of foesOf(run)) foe.health *= left
   const keeper: Keeper = { random: seed }
   const canCast = stats.fireflies > 0
   const attacks = new Set<string>()

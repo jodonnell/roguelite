@@ -32,49 +32,85 @@ const farChair = (cut: Cutter) => {
   beam(cut, [57, 30, 61.6, 30], 11, dim)
 }
 
-/** Seven candles on one stem. This is where the light comes from. */
-const candelabra = (cut: Cutter) => {
+/** Two candles: his has burnt low, and the other was never lit. */
+const candlestick = (cut: Cutter) => {
   const { x, y } = CANDLES
-  beam(cut, [x, 16, x, y + 0.6], [16, 9, 12], { colors: SILVER, light: 0.54 })
-  cut(cells(x - 1.6, 16, x - 0.4, 15.2, x + 0.4, 15.2, x + 1.6, 16), {
+  const stem = x + 2.6
+  beam(cut, [stem, 16, stem, y + 3], [18, 9, 14], {
     colors: SILVER,
-    light: 0.52,
-    lead: 5,
+    light: 0.54,
   })
-  for (const far of [-5.4, -3.6, -1.8, 0, 1.8, 3.6, 5.4]) {
-    const top = y + (far / 5.4) ** 2 * 0.9
-    if (far) {
-      beam(
-        cut,
-        [x, y + 4.2, x + far * 0.6, y + 3.4, x + far, top + 0.6],
-        [8, 7, 6],
-        { colors: SILVER, light: 0.5, lead: 4 },
-      )
-    }
-    slab(cut, [x + far - 0.24, top - 1.2, x + far + 0.24, top + 0.7], {
-      colors: CREAM,
-      light: 0.58,
-    })
-    cut(
-      cells(
-        x + far - 0.26,
-        top - 1.5,
-        x + far,
-        top - 2.7,
-        x + far + 0.26,
-        top - 1.5,
-        x + far,
-        top - 1.15,
-      ),
+  cut(
+    cells(stem - 1.7, 16, stem - 0.4, 15.1, stem + 0.4, 15.1, stem + 1.7, 16),
+    { colors: SILVER, light: 0.52, lead: 5 },
+  )
+  for (const side of [-1, 1]) {
+    const at = stem + side * 2.6
+    const isLit = side < 0
+    beam(
+      cut,
+      [stem, y + 4.4, stem + side * 1.8, y + 4, at, y + 2.6],
+      [12, 10, 9],
       {
-        colors: ["#ffc85a", "#ffd878"],
-        light: 0.9,
-        unlit: 0.6,
-        shines: true,
-        isSoft: true,
-        lead: 4,
+        colors: SILVER,
+        light: 0.5,
+        lead: 5,
       },
     )
+    const top = isLit ? y : y - 3.4
+    slab(cut, [at - 0.52, top, at + 0.52, y + 2.4], {
+      colors: CREAM,
+      light: isLit ? 0.6 : 0.44,
+      cut: level(110),
+    })
+    slab(cut, [at - 0.95, y + 2.3, at + 0.95, y + 2.75], {
+      colors: SILVER,
+      light: 0.54,
+      cut: upright(38),
+    })
+    if (!isLit) {
+      beam(cut, [at, top, at + 0.1, top - 0.5], 3, {
+        colors: ["#4a4058"],
+        light: 0.4,
+      })
+      continue
+    }
+    // Wax has run down it for as many nights as there were
+    cut(
+      cells(
+        at - 0.66,
+        y,
+        at - 0.1,
+        y - 0.12,
+        at + 0.3,
+        y + 0.1,
+        at - 0.2,
+        y + 0.5,
+        at - 0.34,
+        y + 1.7,
+        at - 0.66,
+        y + 1.2,
+      ),
+      { colors: CREAM, light: 0.66, isSoft: true, lead: 4 },
+    )
+    for (const [part, colors, light] of [
+      [1, ["#f0a03c", "#ffb84a"], 0.78],
+      [0.5, ["#ffe09a"], 1],
+    ] as const) {
+      cut(
+        cells(
+          at - 0.5 * part,
+          y - 0.5,
+          at + 0.1 * part,
+          y - 0.1 - 2.1 * part,
+          at + 0.5 * part,
+          y - 0.5,
+          at,
+          y - 0.1,
+        ),
+        { colors, light, unlit: 0.6, shines: true, isSoft: true, lead: 4 },
+      )
+    }
   }
 }
 
@@ -224,6 +260,12 @@ export const giantTable: Character = {
       lead: 6,
     })
     slab(cut, [1, 24.7, 63, 25.1], { colors: ["#5a3e58"], light: 0.4 })
+    // A post where two sheets of wallpaper meet
+    beam(cut, [32, 1, 32, 34], 16, {
+      colors: ["#54385c", "#5e4064"],
+      light: 0.38,
+      cut: level(210),
+    })
     // The window over the sill, with the moon in it
     cut(lancet(at(58), at(16), at(6.4), at(9.4)), {
       colors: WALNUT,
@@ -247,7 +289,7 @@ export const giantTable: Character = {
       lead: 5,
     })
     farChair(cut)
-    candelabra(cut)
+    candlestick(cut)
     goblet(cut, 16)
     // Legs of the table, turned
     for (const x of [16, 47]) {
