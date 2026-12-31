@@ -100,7 +100,7 @@ export const tollcrab: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 40,
-  touch: 20,
+  touch: 22,
   gold: 220,
   isBoss: true,
   pace: paceOf,
