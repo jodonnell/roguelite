@@ -41,6 +41,7 @@ So the others got the same: one great shape, two colors and an accent, lamps for
 - The bellguard is now the plainest of the heroes. I left him so on purpose.
 - The magpie has a beak now, and is a bird more than a thief in a hood.
 - The arm of the tollcrab passes in front of its face in some attacks.
+- The pictures were taken just before the large rooms came to `main`. After that I only looked at the witch in one of them.
 - In the pictures a simple bot plays, in rooms that I filled by hand. It plays badly.
 
 ## What a person should judge
@@ -65,5 +66,6 @@ and wants three or four rounds of looking.
 
 - `glass/part.ts` and `glass/paintPart.ts`: a shape may be `painted`, and then `glass/window.ts` paints it. The rest is as before.
 - `heroes/figure.ts` and `foes/figure.ts`: a figure may have a `glow`, a hero a lamp, and a foe's light may be fainter.
+- `weapons/weapon.ts`: the witch's lamp goes out when she holds a weapon that she found.
 - In merging, the tollcrab kept all poses and moves of its new fight. Only its glass is mine.
 - There are no new sounds, and nothing in `src/sim/` is changed.
