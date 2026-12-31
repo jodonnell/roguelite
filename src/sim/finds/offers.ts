@@ -2,6 +2,7 @@ import type { Input } from "@/src/sim/input"
 import { scatterGold } from "@/src/sim/loot"
 import { draw } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
+import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { giveFind } from "./bag"
@@ -54,13 +55,23 @@ const isAt = (
   within: number,
 ) => hero.isGrounded && hero.y === y && Math.abs(hero.x - x) < within
 
+/** Up takes weapons as well: it is for whatever is nearer. */
+const isWeaponNearer = (run: Run, x: number): boolean => {
+  const stand = standNear(run)
+  const { hero } = run
+  return (
+    stand !== undefined && Math.abs(stand.x - hero.x) < Math.abs(x - hero.x)
+  )
+}
+
 /** The bundle that the hero is near enough to open. */
 export const bundleNear = (run: Run): Bundle | undefined =>
   run.finds.bundles.find(
     (bundle) =>
       bundle.room === run.at &&
       bundle.age >= BUNDLE_FALLS &&
-      isAt(run, bundle, BUNDLE_WITHIN),
+      isAt(run, bundle, BUNDLE_WITHIN) &&
+      !isWeaponNearer(run, bundle.x),
   )
 
 /** Whether she is there, with her umbrella open and something to sell. */
@@ -70,9 +81,14 @@ export const canBuy = (run: Run): boolean => {
     seller?.room === run.at &&
     seller.openSteps > 0 &&
     !hasSoldOut(seller) &&
-    isAt(run, seller, SELLER_WITHIN)
+    isAt(run, seller, SELLER_WITHIN) &&
+    !isWeaponNearer(run, seller.x)
   )
 }
+
+/** Whether up opens something here, and doesn't take a weapon. */
+export const canOpen = (run: Run): boolean =>
+  bundleNear(run) !== undefined || canBuy(run)
 
 const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
   const isGreedy = run.finds.has.includes("greedyWishbone")
@@ -84,6 +100,7 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
     refusals: 0,
     steps: 0,
   }
+  run.hero.takeWait = 0
   run.events.push({ type: "cards", x: run.hero.x, y: run.hero.y })
 }
 

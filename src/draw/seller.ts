@@ -62,7 +62,7 @@ const createHint = (hands: Hands, text: string) => {
   return {
     view: hints.view,
     show(isShown: boolean, x: number, y: number) {
-      hints.draw([["open", text]], hands.device())
+      hints.draw([["take", text]], hands.device())
       // Near the ceiling, it is still in the picture.
       hints.view.position.set(x, Math.max(HIGHEST, y))
       const { alpha } = hints.view

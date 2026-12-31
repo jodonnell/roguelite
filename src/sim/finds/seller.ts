@@ -20,7 +20,7 @@ const FROM_PROPS = 2.5 * CELL
 type Place = Readonly<{ x: number; y: number }>
 
 const isFree = (
-  { grid, props }: Room,
+  { grid, props, stands }: Room,
   column: number,
   row: number,
 ): boolean => {
@@ -32,8 +32,8 @@ const isFree = (
     }
   }
   const x = (column + 0.5) * CELL
-  return props.every(
-    (prop) => prop.y !== row * CELL || Math.abs(prop.x - x) >= FROM_PROPS,
+  return [...props, ...stands].every(
+    (other) => other.y !== row * CELL || Math.abs(other.x - x) >= FROM_PROPS,
   )
 }
 

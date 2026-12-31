@@ -204,6 +204,20 @@ describe("the way through the game", () => {
     expect(run.finds.has).toEqual(["lateClock"])
   })
 
+  it("is paused when its player goes away, and stays so", () => {
+    const game = newGame()
+    game.goAway()
+    const run = toRun(game)
+    game.goAway()
+    game.goAway()
+    const { step } = run
+    wait(game, 5)
+    expect(run.step).toBe(step)
+    press(game, "pause")
+    wait(game, 5)
+    expect(run.step).toBeGreaterThan(step)
+  })
+
   it("stands still while it is paused", () => {
     const game = newGame()
     const run = toRun(game)

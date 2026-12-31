@@ -32,9 +32,22 @@ export type GameEvent = Readonly<
           | "tooDear"
           /** The seller opens her umbrella. */
           | "umbrella"
+          /** A blow that is held back is as strong now as it gets. */
+          | "charged"
+          /** And now it comes down, and rings. */
+          | "toll"
+          /** What was thrown is in the hand again. */
+          | "catch"
+          /** The ladle is full. */
+          | "scoop"
+          /** A weapon is there to be taken, or was taken. */
+          | "found"
+          | "take"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
+    /** Soup flies out of the ladle. */
+    | { type: "serve"; direction: Direction }
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
