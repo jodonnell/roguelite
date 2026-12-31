@@ -1,5 +1,6 @@
 import type { Goose } from "./goose"
 import type { ShadowBlow } from "./lateShadow"
+import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
 
 /** What the quirks of an heir keep in a run. Most heirs need little of it. */
@@ -19,6 +20,7 @@ export type Odd = {
   bow?: Bow
   goose?: Goose
   shadowBlows?: ShadowBlow[]
+  cloud?: Cloud
 }
 
 export const createOdd = (): Odd => ({

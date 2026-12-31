@@ -5,6 +5,7 @@ import { holeInPocket } from "./holeInPocket"
 import { lateShadow } from "./lateShadow"
 import { mothFriend } from "./mothFriend"
 import { onStage } from "./onStage"
+import { ownCloud } from "./ownCloud"
 import type { Quirk } from "./quirk"
 import { springHeels } from "./springHeels"
 import { storyteller } from "./storyteller"
@@ -19,6 +20,7 @@ export const quirks = {
   lateShadow,
   mothFriend,
   onStage,
+  ownCloud,
   springHeels,
   storyteller,
   wellMannered,

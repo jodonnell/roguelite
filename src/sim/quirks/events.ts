@@ -8,4 +8,8 @@ export type QuirkEvent = Readonly<
   | { type: "honk" | "gobble" }
   /** A shadow strikes as its heir did before. */
   | { type: "echo" }
+  /** Rain puts out a fire. */
+  | { type: "douse" }
+  /** A cloud strikes a foe, from where it is. */
+  | { type: "bolt"; fromX: number; fromY: number }
 >
