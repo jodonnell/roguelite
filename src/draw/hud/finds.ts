@@ -11,7 +11,10 @@ import type { Run } from "@/src/sim/state"
 import { type Corner, createClearing } from "./clear"
 
 type FindsRow = Readonly<{
+  /** Those that it has had for a while. */
   view: Container
+  /** Those that are held up. */
+  flying: Container
   /** `seen` is the corner of the part of the room that is seen. */
   step: (run: Run, seen: Corner) => void
   draw: (run: Run, seconds: number, seen: Corner) => void
@@ -76,7 +79,8 @@ export const createFindsRow = (): FindsRow => {
   }
 
   return {
-    view: new Container({ children: [row, flying] }),
+    view: new Container({ children: [row] }),
+    flying,
     step(run, seen) {
       if (shownFor !== run) {
         for (const { view } of items) view.destroy({ children: true })

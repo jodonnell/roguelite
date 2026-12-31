@@ -90,6 +90,7 @@ export const createFindStage = (
       foes.view,
       conjured.view,
       shots.view,
+      finds.along,
       hero.view,
       finds.front,
       effects.front,

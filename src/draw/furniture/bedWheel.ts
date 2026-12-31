@@ -12,7 +12,7 @@ import { strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, oval, slices } from "../things/shapes"
-import { dimmed } from "./dimmed"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -198,7 +198,7 @@ const eyes: Glass = [-10, 14].flatMap((x) => [
 const beds = SISTERS.map(({ quilt }) => bed(quilt))
 const faces = SISTERS.map(({ cap }) => face(cap))
 
-export const bedWheel: FurnitureLook = dimmed({
+export const bedWheel: FurnitureLook = withEyes({
   glasses: [...beds, ...faces, pillow, stave, spoke, hub, landing, lids, eyes],
   create(piece) {
     const wheel = new Container()

@@ -5,7 +5,7 @@ import { scatterGold } from "@/src/sim/loot"
 import type { ShotLook } from "@/src/sim/shots"
 import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { kindOf, natureOf } from "@/src/sim/stepFoes"
 import { burstSoon } from "./burstSoon"
 import type { Quirk } from "./quirk"
 
@@ -65,7 +65,7 @@ const isKnocked = (run: Run, hats: Hats): boolean => {
         foe.safeSteps === 0 &&
         foe.heldSteps === 0 &&
         foe.dazedSteps === 0 &&
-        !kindOf(foe.kind).isHarmless?.(foe) &&
+        !natureOf(foe).isHarmless?.(foe) &&
         overlaps(box, boxOf(foe)),
     )
   )

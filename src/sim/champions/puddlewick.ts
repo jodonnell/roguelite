@@ -13,9 +13,10 @@ const GRAVITY = 0.5
  */
 export const puddlewick: Champion = {
   name: "Aunt Drip",
+  greeting: "Look how you've grown. Hold still.",
   size: 1.45,
   crown: 16,
-  health: 2.7,
+  health: 7,
   chances: 2,
   gold: 50,
   trick: {

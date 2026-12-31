@@ -38,14 +38,6 @@ export const health = (more: number, onlyFor?: HeroName): Reward => ({
     stats.health += more
   },
 })
-/** Part of all the gold there is. */
-export const thrift = (percent: number): Reward => ({
-  type: "boon",
-  words: `${percent}% more gold`,
-  change(stats) {
-    stats.goldShare *= 1 + percent / 100
-  },
-})
 export const haste = (percent: number): Reward => ({
   type: "boon",
   words: `${percent}% faster feet`,

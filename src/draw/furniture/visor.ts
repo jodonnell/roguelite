@@ -3,6 +3,7 @@ import { VISOR_HEIGHT, VISOR_WIDTH } from "@/src/sim/furniture/visor"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { oval } from "../things/shapes"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 
 const W = VISOR_WIDTH / 2
@@ -75,7 +76,7 @@ const glass: Glass = [
 ]
 const OPENS = 0.13
 
-export const visor: FurnitureLook = {
+export const visor: FurnitureLook = withEyes({
   glasses: [glass],
   create(piece) {
     const plate = createPart(glass).view
@@ -117,4 +118,4 @@ export const visor: FurnitureLook = {
       ],
     }
   },
-}
+})

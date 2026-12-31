@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { type Standing, standingOf } from "@/src/sim/folk/eft"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { drawCoin, GOLD, say } from "../pages/text"
 import { createSpring } from "../spring"
@@ -13,7 +14,7 @@ const AWAY_Y = -130
 const STAYS = 150
 const WORDS = { unhurt: "Not a scratch", quick: "Quick" }
 
-/** The bet with Eft, on a slate at the top of the picture, as long as it is on. */
+/** The bet with Eft, on a slate at the top of the picture. A fight has it go away. */
 export const createSlate = () => {
   const board = new Graphics()
   board
@@ -79,7 +80,7 @@ export const createSlate = () => {
         press.set(1.2)
       }
       settled += 1
-      const isShown = last !== null || settled < STAYS
+      const isShown = (last !== null || settled < STAYS) && isWon(rooms[at])
       const isStamped = settled < Infinity
       for (const one of [what, pays, coin, state, sand]) {
         one.alpha = isStamped ? 0.25 : 1

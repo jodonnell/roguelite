@@ -185,7 +185,7 @@ type Card = Readonly<{
 /** What this piece would change, with its left top at 0, 0. */
 export const createCard = (run: Run, item: Item): Card => {
   const { tier, piece } = item
-  const { name, slot } = pieceOf(piece)
+  const { name } = pieceOf(piece)
   const comparison = compare(run, item)
   const { old, sets: grown } = comparison
   // The worst thing is told too, whatever else there is.
@@ -198,7 +198,8 @@ export const createCard = (run: Run, item: Item): Card => {
   picture.position.set(PICTURE.x, PICTURE.y)
   const title = left(say(name, WORDS, 48, { size: 38, color: pale }))
   const under = left(
-    say(`${TIERS[tier]}, ${SLOT_WORDS[slot]}`, WORDS, 86, {
+    // Its picture shows where it is worn.
+    say(TIERS[tier], WORDS, 86, {
       size: 26,
       color: bright,
       isBare: true,

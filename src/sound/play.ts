@@ -23,6 +23,8 @@ import { hurt } from "./heroes"
 import { dashes, hits, swings } from "./heroes/moves"
 import { playReady } from "./heroes/ready"
 import { glow, tinkle } from "./glass"
+import { playFeat } from "./feats"
+import { playHail } from "./hail"
 import { playKnack } from "./knacks"
 import { beats, boing, chime, chimes, flap, gulp, thump } from "./materials"
 import {
@@ -335,6 +337,8 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  hails: playHail,
+  feat: (synth, { kind, what }) => playFeat(synth, kind, what),
   record: goldRecord,
   ...championSounds,
   candleLit: playCandleLit,

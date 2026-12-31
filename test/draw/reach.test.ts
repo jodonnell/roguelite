@@ -5,7 +5,7 @@ import { createFoeFigure } from "@/src/draw/foes/figure"
 import { crown } from "@/src/sim/champions/crown"
 import { foes } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
-import { boxesOf, createFoe, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe, kindOf, natureOf } from "@/src/sim/stepFoes"
 import { provoke } from "@/test/sim/foes/provoked"
 import { play, runIn } from "@/test/sim/play"
 
@@ -90,7 +90,7 @@ const watch = (
     const isRight = foe.facing > 0
     const front = isRight ? right : -left
     // What is hard isn't a part of the figure: `grounds/` draws it.
-    const own = (kindOf(kind).parts?.(foe) ?? []).filter(
+    const own = (natureOf(foe).parts?.(foe) ?? []).filter(
       ({ hurts, isHard }) => hurts && !isHard,
     )
     const hurtsTo = Math.max(

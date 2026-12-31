@@ -26,12 +26,16 @@ const HARMFUL = [
   ["biter", { above: 2, aside: 4 }],
   ["buttress", {}],
   ["candleback", {}],
+  ["crumbailiff", {}],
+  ["dandelord", { above: 3 }],
   ["dingle", { above: 3, aside: 4 }],
   ["moonbob", { picture: GALLERY, aside: 3 }],
   ["omnibus", {}],
   ["overdue", {}],
   ["puddlewick", {}],
+  ["slipsmith", {}],
   ["sloshpot", {}],
+  ["tapewyrm", {}],
 ] as const
 
 /** As it was made, and with the slowest foes that one can choose. */
@@ -50,6 +54,8 @@ describe.each(CASES)("the trick of the $kind at $pace", (one) => {
     let isDone = false
     const isOver = () => {
       isDone ||= foe.mood === "rest"
+      // It would begin anew before the last of that is gone.
+      if (isDone) foe.heldSteps = 1e6
       return isDone && run.shots.length === 0
     }
     return { run, isOver }
@@ -117,7 +123,8 @@ describe("Old Cornerstone", () => {
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
     const { y } = foe
-    playUntil(run, isAt(foe, "rest"))
+    // It may have tripped over a stone of its own by then.
+    playUntil(run, () => foe.mood === "rest")
     expect(foe.y).toBe(y)
   })
 })

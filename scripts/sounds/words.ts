@@ -15,6 +15,7 @@ const read = import.meta.glob<string>(
     "/src/sim/hoot.ts",
     "/src/sim/chick.ts",
     "/src/sim/candles/*.ts",
+    "/src/sim/champions/*.ts",
     "/src/sim/gear/powers/*.ts",
     "/src/sim/tricks/*.ts",
   ],
@@ -33,6 +34,15 @@ const filesOf = (part: string) =>
   Object.entries(read).filter(([path]) => path.includes(part))
 
 const nameOf = (path: string) => path.replace(/^.*\/|\.ts$/g, "")
+
+/** What each champion does besides, as "slipsmith takes". */
+export const featWords = (): string[] =>
+  filesOf("/champions/").flatMap(([path, code]) =>
+    wordsIn(
+      code,
+      /(?:type: "feat", kind[^,]*, |tell\(run, foe, |tell\(foe, run, )([^)}]*)/g,
+    ).map((what) => `${nameOf(path).replace("tapes", "tapewyrm")} ${what}`),
+  )
 
 /** These are a few names for one kind. */
 const NAMESAKES: Readonly<Record<string, readonly string[]>> = {

@@ -111,7 +111,7 @@ export const falls = {
     const { burst, ring, glow, beams, say, shakeBy, after } = tools
     const { corner, crowns } = tools
     const { x, y } = event
-    const { name } = champions[event.kind] ?? {}
+    const { name, isTwo } = champions[event.kind] ?? {}
     const colors = championGlasses[event.kind]?.splinters ?? GOLD
     crowns.throwUp(event, run.hero.x < x ? 1 : -1)
     after(CROWN_AFTER, () => ring(event, 460, [...colors, ...GOLD], 34))
@@ -131,7 +131,7 @@ export const falls = {
       // The blow is over by then, and its number out of the way.
       after(TOLD_AFTER, () =>
         say(
-          `${name} is no more`,
+          `${name} ${isTwo ? "are" : "is"} no more`,
           { x, y: Math.max(corner().y + 200, y - TOLD_ABOVE) },
           { color: "#ffe08a", size: 0.85, busy: mustBeSeen(run) },
         ),

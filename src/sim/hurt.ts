@@ -3,16 +3,12 @@ import { moveOut } from "./candles/lodger"
 import { hasLastWord } from "./candles/lastWord"
 import { payOf } from "./candles/soreLoser"
 import { leaveGlimmer } from "./candles/stubbornStub"
-import {
-  CHAMPION_STUN,
-  CHAMPION_WEIGHT,
-  isAtTrick,
-  keepsItsMood,
-} from "./champions/champion"
+import { CHAMPION_WEIGHT, isAtTrick } from "./champions/champion"
 import { leaveReward } from "./champions/crown"
+import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
-import { fellerBy } from "./feller"
+import { fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
 import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
@@ -26,7 +22,7 @@ import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
-import { createFoe, harmsOf, kindOf } from "./stepFoes"
+import { createFoe, harmsOf, kindOf, natureOf } from "./stepFoes"
 import { middleOf, show } from "./tricks/around"
 import { isInTurn, ringDuet } from "./tricks/duet"
 import { drip, feed, spendHoney } from "./tricks/honey"
@@ -125,7 +121,13 @@ export const hurtHero = (
   }
   hero.isStung = true
   run.freeze = HURT_FREEZE
-  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
+  run.events.push({
+    type: "heroHurt",
+    x: hero.x,
+    y: hero.y,
+    damage: lost,
+    foe: foeBehind(run, by)?.id,
+  })
   tellHurt(run, harm)
   if (hero.health === 0 && !stand(run) && !hatch(run)) {
     run.ending = "fallen"
@@ -246,7 +248,7 @@ export const hurtFoe = (
   changeBlow(run, blow)
   land(run, blow, push)
   if (foe.health > 0) {
-    kindOf(foe.kind).feels?.(foe, run, { kind, direction, look })
+    natureOf(foe).feels?.(foe, run, { kind, direction, look })
   }
 }
 
@@ -255,7 +257,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const { weight, guards, yields, softness, onHit, counter } = kindOf(foe.kind)
+  const { weight, guards, yields, softness, onHit, counter } = natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
@@ -303,9 +305,11 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
     // One that is stunned for longer already stays so.
-    const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
-    foe.stunSteps = Math.max(foe.stunSteps, steps)
-    if (!keepsItsMood(foe)) setMood(foe, "idle")
+    if (foe.reign) flinch(foe, run)
+    else {
+      foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
+      setMood(foe, "idle")
+    }
   }
   tellHit(run, blow)
   if (isTurn) ringDuet(run, blow)
@@ -345,7 +349,7 @@ export const touchFoes = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
-    const { touch, steals, isHarmless } = kindOf(foe.kind)
+    const { touch, steals, isHarmless } = natureOf(foe)
     if (isHarmless?.(foe) || foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })

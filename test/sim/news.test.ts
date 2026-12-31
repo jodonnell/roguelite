@@ -9,12 +9,12 @@ describe("what is new to a family", () => {
   it("is each deed until the chronicle was looked at", () => {
     const legacy = createLegacy(5)
     expect(newsAt(legacy, "chronicle")).toEqual([])
-    legacy.deeds.push("crownsOff")
-    expect(newsAt(legacy, "chronicle")).toEqual(["crownsOff"])
+    legacy.deeds.push("byAThread")
+    expect(newsAt(legacy, "chronicle")).toEqual(["byAThread"])
     lookAt(legacy, "chronicle")
     expect(newsAt(legacy, "chronicle")).toEqual([])
-    legacy.deeds.push("fullTable")
-    expect(newsAt(legacy, "chronicle")).toEqual(["fullTable"])
+    legacy.deeds.push("everyPane")
+    expect(newsAt(legacy, "chronicle")).toEqual(["everyPane"])
   })
 
   it("is each candle that it can choose for the first time", () => {
