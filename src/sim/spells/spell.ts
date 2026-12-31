@@ -58,6 +58,8 @@ export type Spell = Readonly<{
   blurb: string
   /** For how many steps one has to hit foes for it, so to speak: see `effortOf`. */
   cost: number
+  /** It can be cast while the hero still reels from a hurt. */
+  isReflex?: boolean
   /** Casts it. Tells whether there was any use in it: otherwise it costs nothing. */
   cast: (run: Run) => boolean
   /** One step of what it has conjured. Tells whether that is still there. */

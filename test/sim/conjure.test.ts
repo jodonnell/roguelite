@@ -102,6 +102,13 @@ describe("a spell that was found", () => {
     }
   })
 
+  it("isn't cast while the hero reels, if it isn't meant for that", () => {
+    const run = holding("candleEnd")
+    foeOf(run).x = run.hero.x + 40
+    playUntil(run, ({ hero, freeze }) => hero.move === "hurt" && freeze === 0)
+    expect(deedsOf(cast(run))).toEqual([])
+  })
+
   it("isn't cast in the middle of a blow, but right after it", () => {
     const run = holding("springCabbage", EMPTY)
     play(run, { attack: true }, 1)

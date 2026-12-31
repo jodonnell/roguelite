@@ -66,3 +66,11 @@ it("gives the health back even if whoever did it has fallen since", () => {
   expect(run.hero.health).toBe(run.stats.health)
   playUntil(run, ({ conjured }) => conjured.length === 0)
 })
+
+it("can be cast right after the hurt, while the hero still reels", () => {
+  const run = touched()
+  playUntil(run, ({ freeze }) => freeze === 0)
+  expect(run.hero.move).toBe("hurt")
+  expect(deedsOf(cast(run))).toContain("cast")
+  expect(run.hero.health).toBe(run.stats.health)
+})

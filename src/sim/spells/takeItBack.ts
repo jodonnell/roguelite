@@ -59,6 +59,7 @@ export const takeItBack: Spell = {
   name: "Take It Back",
   blurb: "Right after a hurt: sends it back to who did it.",
   cost: 170,
+  isReflex: true,
   watch(run) {
     const hurt = run.events.find(({ type }) => type === "heroHurt")
     if (hurt?.type !== "heroHurt") return

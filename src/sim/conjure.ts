@@ -40,9 +40,10 @@ const say = (run: Run, spell: SpellName, deed: Deed) => {
 export const castFound = (run: Run) => {
   const { hero, spell } = run
   if (!spell || hero.conjureWait === 0) return
-  if (hero.move !== "free" || run.ending) return
+  const { cost, cast, isReflex } = spellOf(spell.name)
+  const isAble = hero.move === "free" || (isReflex && hero.move === "hurt")
+  if (!isAble || run.ending) return
   hero.conjureWait = 0
-  const { cost, cast } = spellOf(spell.name)
   if (spell.effort < cost || !cast(run)) {
     say(run, spell.name, "failed")
     return
