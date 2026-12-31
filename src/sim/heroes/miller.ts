@@ -9,7 +9,7 @@ export const miller: HeroKind = {
     health: 130,
     speed: 7.8,
     weight: 1.8,
-    damage: 17,
+    damage: 20,
     push: 1.7,
     plunge: 1.4,
     bounce: 16,
@@ -18,4 +18,9 @@ export const miller: HeroKind = {
     active: 6,
     recovery: 14,
   },
+  weapon: {
+    name: "Millstone",
+    blurb: "It takes a while. Then it takes the wall as well.",
+  },
+  hand: { strength: 1.65, tempo: 1.45, arm: 1.05 },
 }

@@ -14,7 +14,7 @@ import { boxOfProp } from "./props"
 import type { Shot } from "./shots"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
-import { hitProp } from "./strike"
+import { hitProp } from "./hits"
 import { cutShots } from "./stepShots"
 
 /*
@@ -60,7 +60,7 @@ const BOOM_PART = 1.3
 export const BOOM_REACH = CLOUD_REACH * BOOM_PART
 /** How strongly a whole one is felt. That of a smaller cloud is less. */
 export const BOOM_FORCE = 0.35
-const BOOM_DAMAGE = 0.6
+const BOOM_DAMAGE = 0.5
 const BOOM_FREEZE = 3
 /** How fast it throws a hero that stands in its middle, or at its edge. */
 const THROWN = { middle: 29, edge: 17 }

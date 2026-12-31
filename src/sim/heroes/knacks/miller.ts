@@ -24,7 +24,8 @@ import {
   turnOn,
 } from "@/src/sim/stone"
 import { cutShots } from "@/src/sim/stepShots"
-import { hitIn, swingBox } from "@/src/sim/strike"
+import { hitIn } from "@/src/sim/hits"
+import { awayFrom, swingBox } from "@/src/sim/strike"
 import type { Knack } from "./knack"
 
 export type MillerKnack = {
@@ -71,7 +72,7 @@ const HAUL_DRAG = 0.95
 /** A hit takes some of its weight, but doesn't stop it. */
 const HIT_COSTS = 50
 /** When he comes down with a heavy stone, it hits what is near. */
-const THUMP = { reach: THUMP_REACH, height: 60, damage: 0.4, least: 0.35 }
+const THUMP = { reach: THUMP_REACH, height: 60, damage: 0.35, least: 0.35 }
 /** How much a stone with all its weight shakes the room. */
 const SHAKES = { round: 0.07, haul: 0.3, thump: 0.45 }
 
@@ -184,9 +185,10 @@ const jump = ({ hero, events }: Run, turning: Turning) => {
 const strikeWith = (state: MillerKnack, run: Run, turning: Turning) => {
   const box = stoneBox(run.hero, turning)
   const { hero } = run
-  hitIn(run, box, turnDamage(turning, run.stats), "knack", (foe) =>
-    foe.x < hero.x ? -1 : 1,
-  )
+  hitIn(run, box, () => turnDamage(turning, run.stats), {
+    kind: "knack",
+    wayTo: awayFrom(hero),
+  })
   cutShots(run, box)
   kindle(run, state.clouds, box)
 }
@@ -305,9 +307,10 @@ export const miller: Knack<MillerKnack> = {
       top: y - THUMP.height,
       bottom: y,
     }
-    hitIn(run, box, stats.damage * THUMP.damage, "knack", (foe) =>
-      foe.x < x ? -1 : 1,
-    )
+    hitIn(run, box, () => stats.damage * THUMP.damage, {
+      kind: "knack",
+      wayTo: awayFrom(hero),
+    })
     kindle(run, clouds, box)
     tell(run, "thump", heftOf(turning) * SHAKES.thump)
   },

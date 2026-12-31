@@ -287,7 +287,7 @@ describe("the charged sword", () => {
       foe.mood = "idle"
       const { health } = foe
       Object.assign(bellOf(run), { tolls, tollSteps: 100 })
-      hurtFoe(run, foe, 1, 1, "swing")
+      hurtFoe(run, foe, 1, 1, { kind: "swing" })
       return health - foe.health
     }
     expect(guarded(0)).toBe(0)
