@@ -228,6 +228,21 @@ export const createEffects = (): Effects => {
         })
         break
       }
+      case "found":
+        ring(x, y - 70, 170, "#fff3cf")
+        burst({ x, y: y - 40 }, 26, ["#ffe08a", "#ffffff", "#a9d8ff"], {
+          vy: -5,
+          speed: 9,
+        })
+        break
+      case "take":
+        ring(x, y - 70, 120, "#ffe08a")
+        burst({ x, y: y - 20 }, 16, ["#ffe08a", "#ffffff"], {
+          vy: -8,
+          speed: 6,
+        })
+        shakeBy(5)
+        break
       case "charged":
         ring(x, y - 70, 150, "#ffe08a")
         burst({ x, y: y - 70 }, 14, ["#ffe08a", "#ffffff"], {
@@ -235,6 +250,12 @@ export const createEffects = (): Effects => {
           gravity: 0,
         })
         shakeBy(5)
+        break
+      case "toll":
+        ring(x, y - 50, 240, "#ffe08a")
+        ring(x, y - 50, 160, "#ffffff")
+        burst(event, 20, DUST, { speed: 14, vy: -3 })
+        shakeBy(18)
         break
       case "catch":
         burst(event, 6, ["#ffffff", "#e8b06a"], { speed: 5, size: 6 })

@@ -49,6 +49,13 @@ describe("the bell clapper", () => {
     expect(ready(heldFor(2 * FULL))).toBe(1)
   })
 
+  it("tolls when it comes down with all its strength", () => {
+    const tolls = ({ events }: ReturnType<typeof heldFor>) =>
+      events.filter(({ type }) => type === "toll").length
+    expect(tolls(heldFor(FULL - 20))).toBe(0)
+    expect(tolls(heldFor(FULL))).toBe(1)
+  })
+
   it("rings out behind as well when it was held for long enough", () => {
     expect(heldFor(1, -40).lost).toBe(0)
     const { lost, events } = heldFor(FULL, -40)

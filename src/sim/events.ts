@@ -21,6 +21,8 @@ export type GameEvent = Readonly<
           | "room"
           /** A blow that is held back is as strong now as it gets. */
           | "charged"
+          /** And now it comes down, and rings. */
+          | "toll"
           /** What was thrown is in the hand again. */
           | "catch"
           /** The ladle is full. */

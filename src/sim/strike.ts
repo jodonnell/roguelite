@@ -102,6 +102,9 @@ export const strike = (run: Run) => {
   if (isFirstCut) {
     if (stats.isThrown) throwWeapon(run)
     serveSoup(run)
+    if (isCharged(hero, stats)) {
+      run.events.push({ type: "toll", x: hero.x, y: hero.y })
+    }
   }
   const box = swingBox(hero, stats)
   if (box) cutShots(run, box)
