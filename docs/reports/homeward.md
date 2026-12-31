@@ -7,7 +7,9 @@ everything from that run.
 ![The first one that a family meets](../shots/homeward/first.jpg)
 ![The page after a fall, and after coming home](../shots/homeward/pages.jpg)
 
-The ride as a clip: `docs/shots/homeward/ride.mp4`.
+![Off just before the hunter strikes](../shots/homeward/hunter.jpg)
+
+Clips: `docs/shots/homeward/ride.mp4`, and `hunter.mp4` with the hunter in the room.
 
 ## What you will notice
 
@@ -22,6 +24,15 @@ The ride as a clip: `docs/shots/homeward/ride.mp4`.
 - **The page after a run** says "Came home by the washing basket" and how much came along, or shows the lost gold struck out. In the
   family's window, whoever came home has a small basket. The chronicle counts them. The next heirs talk about it.
 - **The map** shows a basket once you have seen its room. **Quitting** says how much gold is lost by it.
+
+## Together with the hunter
+
+- `claude/hunter` is merged in here. **It reaches every room with a basket.** In 30 of 30 castles it came and hit whoever sat down there and
+  waited. At first it hung forever before a gap that it only just fits through, and a branch behind the first room was safe from it.
+- Its hit breaks off the way home. Once the basket goes up, nothing can hurt, and its bar fades.
+- Its eyes in a door and the dark lamps are seen from the basket. The eye that opens in the purse sits in the coin, beside the house.
+- Whoever falls to it loses all. What it drops counts as carried gold.
+- I didn't change how strong it is. Its second round on `origin/claude/hunter` is **not** in here.
 
 ## What I chose
 
@@ -67,7 +78,10 @@ upgrade, and are down to half of their health or stand before a lord whom nobody
 - The first heir always has 200 at home, from its boots. It is the first upgrade.
 - These are few families, and bots. I didn't play families on until their last win, as that takes the bots more than a quarter of an hour. So **the
   long run is not measured**: how many heirs the last lord takes now. `npm run balance legacies` tells it.
-- The families played before two late changes: the joining with `main`, and the richer deeper parts. Neither matters much for the first part.
+- **This table is from before the hunter, the richer deeper parts and the newest `main`** with its gentler first evenings. I began to measure
+  it anew and stopped, as `main` changed meanwhile. With the hunter in, only two sensible families and a greedy one were played to the end: 3 of the 10
+  later sensible heirs brought gold, and none of the greedy. The hunter felled one of them. That is far too few to say more than that it may
+  have become harder. **So the pace needs measuring again**, once all is joined: `npm run balance legacies` and `npm run balance evenings`.
 
 ## Other things that touch gold
 
@@ -77,12 +91,20 @@ spend it here, or bring it home?
 
 ## Changed outside of my part
 
-- Castles are built again until there is a hall off the way. They are nearly as long as before: 6.3 screens to the lord instead of 6.5.
+**For whoever joins the branches.** `castle.ts` and `waysOn.ts`: a castle is built again until it has a hall off the way that the hunter reaches
+too. For a young family with few halls that never ended, and the game froze, so what is asked for loosens by stages now. A castle takes about
+11 ms instead of 5, and at worst some 90. `hurt.ts`: a hit breaks off the ride. Also, a hit could *mend* the hero, when many thorny finds or
+much steadiness added up to more than the whole hit; thorny finds now take 60% of it at most. `body.ts`: in a step longer than half its width, a body
+went past the end of a slope and into the ground behind it (the magpie did, 6 pixels deep). Such a step is now made in two halves, in rooms with
+slopes only. `foes/vespergilt.ts`: the hunter flies straight through narrow gaps. The last two bugs came to light because the castles are others now.
+
+- **All castles are others than before**, for each seed. So some tests that hung on one certain castle look at several now, or begin with
+  another one: the descent, laying hidden things, the meetings, three bots in castles, and the grandmother and the magpie against the Stenotaph.
+- Three limits in tests are looser: 160 shots at once instead of 120, the boldness of the last rooms above 0.7 (it was 0.75), and a larger sample
+  for how rare some rooms are.
+- `flueClimb` and `ironingDay` never have a basket, as there is no even place for it.
 - `atHand.ts` knows the basket, and weighs it against all else that the up key is for.
-- The film has the scenes `homeward`, `homeward-first`, `homeward-hit` and `summary-home`.
-- Three tests hung on one certain castle, which is another one now. The one on bolder foes takes the mean of twelve castles. The
-  grandmother begins with her fourth fight against the Stenotaph, as she loses the first two and that took too long. The soak test allows 160
-  shots at once instead of 120: a hall full of burning wax and paper had a few more for a moment, and 35 soon after.
+- The film has the scenes `homeward`, `homeward-first`, `homeward-hit`, `summary-home` and `hunter-homeward`.
 - The bots go home: `npm run balance legacies greedy` or `timid` changes when.
 
 ## The ten weakest things, twice
@@ -121,5 +143,5 @@ Second round:
 ## What to change in AGENTS.md
 
 - Under "Adding to the game", for a room: "Each part needs a hall off the straight way with an even place, 3 cells wide and 5 high, for
-  the washing basket. If a room can never have one, a test says so (`hasNoWayHome`)."
+  the washing basket. A hall without one says `hasNoWayHome`, and a test tells which do."
 - Under "Something that happens": "What changes gold changes `run.gold`, which is what is carried. Only `endRun` brings it home."
