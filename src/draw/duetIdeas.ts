@@ -3,7 +3,6 @@ import { UMBRELLA } from "@/src/sim/foes/duetUmbrella"
 import type { Foe } from "@/src/sim/foes/foe"
 import { ropeOf } from "@/src/sim/foes/ropeShape"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
-import type { IdeaName } from "@/src/sim/ideas"
 import type { Run } from "@/src/sim/state"
 import { clamp01, mix, placeOf } from "./between"
 import { line, type Painted, wash } from "./glass/brush"
@@ -11,13 +10,11 @@ import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { INK } from "./look"
 import { easeOut, overshoot } from "./pose"
-import { turns } from "./turns"
-import { words } from "./words"
 
 /*
  * What Huffkin and Dame Treble have thought of, as it is seen around them: the skipping
- * rope, the umbrella, and what he says of it as they begin. What he carries until then
- * is a part of him: see `foes/huffkin.ts`.
+ * rope and the umbrella. What he carries until then is a part of him, see
+ * `foes/huffkin.ts`, and what he says of it is in `moments/lordSays.ts`.
  */
 
 type IdeasView = Readonly<{
@@ -34,11 +31,6 @@ const HEMP_LIGHT = "#fff0c0"
 const TEAL = "#2fa8a8"
 const CREAM = "#fff0c4"
 const BRASS = "#ffc640"
-
-const SAID: Readonly<Partial<Record<IdeaName, string>>> = {
-  rope: "This time, you skip!",
-  umbrella: "Make it rain, Dame! I brought this.",
-}
 
 /** The panes of the umbrella, from its rim on the left to that on the right. */
 const RIBS = [-1, -0.62, -0.21, 0.21, 0.62, 1]
@@ -207,35 +199,6 @@ const openness = ({ mood, attack, moodSteps }: Foe, alpha: number) => {
 /** So high he holds it. */
 const HAND = 92
 
-const PAD = { x: 26, y: 15 }
-const TAIL = 24
-const SAYS = { from: 26, to: 148, comes: 8, goes: 14 }
-/** What one of them says, on a pane of glass of its own. */
-const createSaying = (said: string) => {
-  const text = words(said, 0, 0, { size: 38, color: "#fff2d0" })
-  const half = text.width / 2 + PAD.x
-  const high = text.height + 2 * PAD.y
-  text.y = -high / 2
-  const pane = new Graphics()
-    .poly(
-      [
-        [-half, -high + 8],
-        [-half + 12, -high],
-        [half - 8, -high + 3],
-        [half, -10],
-        [half - 14, 0],
-        [16, -2],
-        [0, TAIL],
-        [-14, -2],
-        [-half + 8, 0],
-      ].flat(),
-    )
-    .fill({ color: "#2a1650", alpha: 0.95 })
-    .stroke({ color: INK, width: 10, join: "round" })
-    .stroke({ color: "#c98a2e", width: 3.5, join: "round" })
-  return new Container({ children: [pane, text] })
-}
-
 export const createDuetIdeasView = (): IdeasView => {
   preloadGlass([canopy, stick])
   const behind = new Container()
@@ -251,7 +214,6 @@ export const createDuetIdeasView = (): IdeasView => {
   near.addChild(knot)
   before.addChild(ropeBefore)
   umbrella.pivot.y = -HAND
-  let saying: { run: Run; view: Container; text: string } | null = null
 
   const drawTheRope = (him: Foe, her: Foe, alpha: number) => {
     const isTurned =
@@ -303,28 +265,6 @@ export const createDuetIdeasView = (): IdeasView => {
       .fill({ color: "#ffe6a0", alpha: 0.5 })
   }
 
-  const say = (run: Run, him: Foe, alpha: number) => {
-    const text = run.idea && SAID[run.idea]
-    const { from, to, comes, goes } = SAYS
-    // He has said it before the first of them winds up.
-    const steps = him.attack === "entrance" ? him.moodSteps + alpha : Infinity
-    const isSaid = !!text && steps > from && steps < to
-    if (saying && (saying.run !== run || !isSaid || saying.text !== text)) {
-      saying.view.destroy({ children: true })
-      saying = null
-    }
-    if (!isSaid || !turns.ask("duet", "danger", text)) {
-      if (saying) saying.view.visible = false
-      return
-    }
-    saying ??= { run, view: before.addChild(createSaying(text)), text }
-    const { x, y } = placeOf(him, alpha)
-    saying.view.visible = true
-    saying.view.position.set(x, y - him.height - 96)
-    saying.view.scale.set(1, easeOut(clamp01((steps - from) / comes)))
-    saying.view.alpha = clamp01((to - steps) / goes)
-  }
-
   return {
     behind,
     near,
@@ -338,10 +278,6 @@ export const createDuetIdeasView = (): IdeasView => {
       if (him && !run.ending) {
         if (her) drawTheRope(him, her, alpha)
         drawTheUmbrella(him, alpha)
-        say(run, him, alpha)
-      } else if (saying) {
-        saying.view.destroy({ children: true })
-        saying = null
       }
       const bound = [him, her].filter(
         (foe) => foe?.attack === "knot" && foe.mood === "rest",

@@ -8,7 +8,7 @@ import { ellipse } from "../glass/shapes"
 import { INK } from "../look"
 import { cutGlass } from "./cutGlass"
 import type { FurnitureLook } from "./figure"
-import { createLine } from "./herLine"
+import { createTitle } from "../moments/lordSays"
 
 type Place = Readonly<{ x: number; y: number }>
 
@@ -83,7 +83,7 @@ export const elastic: FurnitureLook = {
     // Once it can be cut, nothing hides it.
     const before = new Graphics()
     const { view: held } = createPart(button)
-    const line = createLine("“I have had elastic sewn in.”")
+    const line = createTitle("elastic")
     let time = 0
     /** Where its loose end is, which lags behind her. */
     let end: Place | null = null

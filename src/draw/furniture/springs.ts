@@ -8,7 +8,7 @@ import { box, ellipse } from "../glass/shapes"
 import { INK } from "../look"
 import { cutGlass } from "./cutGlass"
 import type { FurnitureLook } from "./figure"
-import { createLine } from "./herLine"
+import { createTitle } from "../moments/lordSays"
 
 const DANGER = "#ff3a1e"
 /** Each piece of the mattress is so wide, and they fill the hall. */
@@ -51,7 +51,7 @@ export const springs: FurnitureLook = {
       return view
     })
     const warning = new Graphics()
-    const line = createLine("“I have had the floor sprung.”")
+    const line = createTitle("springs")
     let time = 0
     let from = 0
     let since = WAVE_STEPS

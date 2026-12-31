@@ -16,8 +16,6 @@ type Turns = Readonly<{ fresh: readonly string[]; attacks: readonly string[] }>
 type Plan = Readonly<{
   /** What is new. */
   attack: string
-  /** What he says as he shows it. */
-  says: string
   turns: readonly [Turns, Turns, Turns]
 }>
 
@@ -26,7 +24,6 @@ export type Idea = IdeaOf<"weighHouse">
 export const ideas = {
   bowls: {
     attack: "bowl",
-    says: "I have taken up bowling.",
     turns: [
       {
         fresh: ["bowl", "heave", "whirl", "ounces"],
@@ -44,7 +41,6 @@ export const ideas = {
   },
   plumb: {
     attack: "plumb",
-    says: "This is Plumb. Even I look up to Plumb.",
     turns: [
       {
         fresh: ["plumb", "heave", "ounces", "whirl"],
