@@ -189,6 +189,9 @@ const SOUNDS: {
     bell(synth, { pitch: pitchOf("A4"), length: 0.7, loud: 0.2 })
     thump(synth, 74, 0.34, 0.16)
   },
+  calm(synth) {
+    chimes(synth, ["A5", "E6"], 0.06, 0.12, 0.5)
+  },
   hiccup(synth) {
     tone(synth, { from: 340, to: 1050, length: 0.09, loud: 0.3 })
     noise(synth, { from: 1900, after: 0.05, length: 0.03, loud: 0.2 })

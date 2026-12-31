@@ -5,6 +5,7 @@ import { deepPurse } from "./deepPurse"
 import { fireflyJar } from "./fireflyJar"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
+import { longLook } from "./longLook"
 import { nimbleWrists } from "./nimbleWrists"
 import { politeHelm } from "./politeHelm"
 import { porridge } from "./porridge"
@@ -25,6 +26,7 @@ export const upgrades = {
   fireflyJar,
   heavyHeels,
   honeyThimble,
+  longLook,
   nimbleWrists,
   politeHelm,
   porridge,

@@ -23,6 +23,8 @@ export type GameEvent = Readonly<
           | "hatch"
           /** The helm rings back at whoever hit it. */
           | "helm"
+          /** The hero has stood still long enough for a harder blow. */
+          | "calm"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

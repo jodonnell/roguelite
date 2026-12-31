@@ -12,6 +12,11 @@ import { hitIn } from "./strike"
  */
 
 const HELM_REACH = 250
+/** For how long one has to stand still, and what still counts as that. */
+export const CALM_STEPS = 40
+const STILL_SPEED = 1
+/** For how long after the swing it still counts, for what was thrown in it. */
+const MEANT_STEPS = 45
 const CHARM_SIZE = 90
 const CHARM_FROM = 60
 const CHARM_SPEED = 24
@@ -101,7 +106,30 @@ const flyOn = (run: Run) => {
   })
 }
 
+/** Gathers strength for as long as the hero stands still. A swing spends it. */
+const calmDown = (run: Run) => {
+  const { hero, stats, events } = run
+  if (stats.patience === 0) return
+  if (hero.move === "swing") {
+    if (hero.moveSteps > 0) return
+    hero.meantSteps = hero.calmSteps >= CALM_STEPS ? MEANT_STEPS : 0
+    hero.calmSteps = 0
+    return
+  }
+  hero.meantSteps = Math.max(0, hero.meantSteps - 1)
+  const isStill =
+    hero.move === "free" && hero.isGrounded && Math.abs(hero.vx) < STILL_SPEED
+  hero.calmSteps = isStill ? hero.calmSteps + 1 : 0
+  if (hero.calmSteps !== CALM_STEPS) return
+  events.push({ type: "calm", x: hero.x, y: hero.y })
+}
+
+/** What a blow of the hero's takes from this foe, with all that adds to it. */
+export const blowOn = ({ hero, stats }: Run, damage: number): number =>
+  hero.meantSteps > 0 ? damage * (1 + stats.patience) : damage
+
 export const stepTricks = (run: Run) => {
+  calmDown(run)
   flyOn(run)
   kindle(run)
   scratch(run)

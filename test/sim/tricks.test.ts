@@ -4,6 +4,7 @@ import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { CALM_STEPS } from "@/src/sim/tricks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "./play"
 
@@ -314,5 +315,50 @@ describe("the witch's second helpings", () => {
     expect(new Set(send(1)).size).toBe(2)
     expect(new Set(send(2)).size).toBe(3)
     expect(send(2)).toHaveLength(3)
+  })
+})
+
+describe("grandmother's long look", () => {
+  const FLOOR = "#..@..c........#"
+  const thrust = (level: number, stillFor: number, keys = {}) => {
+    const run = wearing("longLook", {
+      hero: "grandmother",
+      level,
+      floor: FLOOR,
+    })
+    const waited = play(run, keys, stillFor)
+    const events = play(run, { attack: true }, 1)
+    events.push(...playUntil(run, isFree))
+    const [hit] = events.flatMap((event) =>
+      event.type === "foeHit" ? [event] : [],
+    )
+    return { run, waited, damage: hit?.damage }
+  }
+
+  it("makes the thrust after a moment of standing still much harder", () => {
+    const { waited, damage } = thrust(1, CALM_STEPS + 1)
+    const plain = thrust(1, 1).damage
+    expect(damage).toBeGreaterThan(2 * plain)
+    // It is told once, so that one knows when.
+    expect(typesOf(waited).filter((type) => type === "calm")).toHaveLength(1)
+    expect(thrust(2, CALM_STEPS + 1).damage).toBeGreaterThan(damage)
+    expect(thrust(0, CALM_STEPS + 1).damage).toBe(plain)
+  })
+
+  it("is over after that thrust, and whenever she walks", () => {
+    const { run, damage } = thrust(1, CALM_STEPS + 1)
+    const [foe] = foesOf(run)
+    foe.x = run.hero.x + 2 * CELL
+    const again = play(run, { attack: true }, 1)
+    again.push(...playUntil(run, isFree))
+    const [hit] = again.flatMap((event) =>
+      event.type === "foeHit" ? [event] : [],
+    )
+    expect(hit.damage).toBeLessThan(damage)
+
+    const walking = wearing("longLook", { hero: "grandmother", floor: FLOOR })
+    play(walking, {}, CALM_STEPS - 1)
+    play(walking, { left: true }, 5)
+    expect(typesOf(play(walking, {}, 5))).not.toContain("calm")
   })
 })

@@ -298,6 +298,14 @@ export const createEffects = (): Effects => {
         tag(x, y - 110, "dong!", "#ffe08a", 40)
         shakeBy(10)
         break
+      case "calm": {
+        // A glint, at the height of her eyes
+        const from = { x, y: y - 96 }
+        ring(from, 60, AIR)
+        glow(from, 150, "#a9d8ff")
+        burst(from, { count: 8, colors: AIR, speed: 5, size: 9, gravity: 0 })
+        break
+      }
       case "hiccup":
         tag(x, y - 160, "hic!", WHITE, 34)
         break

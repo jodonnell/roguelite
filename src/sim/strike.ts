@@ -9,6 +9,7 @@ import { draw } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
+import { blowOn } from "./tricks"
 
 /** A swing also gets what is just over the head, and close behind the hand. */
 const SWING_OVER = 50
@@ -72,7 +73,7 @@ export const hitIn = (
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
-    hurtFoe(run, foe, damage, wayTo(foe))
+    hurtFoe(run, foe, blowOn(run, damage), wayTo(foe))
   }
   for (const prop of propsMet) {
     hero.struck.push(prop.id)

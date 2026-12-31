@@ -75,6 +75,10 @@ export type Hero = Body & {
   eggs: number
   /** A hit has got through to it that it has yet to answer. */
   isStung: boolean
+  /** For how many steps it has stood still, if that does anything for it. */
+  calmSteps: number
+  /** Steps for which its hits are harder, as it was calm before them. */
+  meantSteps: number
   /** What it is doing, and for how many steps. */
   move: Move
   moveSteps: number
@@ -109,6 +113,8 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   moths: stats.moths,
   eggs: stats.eggs,
   isStung: false,
+  calmSteps: 0,
+  meantSteps: 0,
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,
