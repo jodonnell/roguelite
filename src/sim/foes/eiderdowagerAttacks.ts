@@ -94,6 +94,8 @@ const PILLOW_FOLLOWS = 6.5
 
 /** Near enough to be reached between two honks. */
 const HONKS_AWAY = 500
+const HONKS_NO_NEARER = 470
+const WADDLE_SPEED = 4
 const HONKS = 3
 const HONK_STEPS = 44
 const HONK_SPEED = 13
@@ -147,7 +149,7 @@ const leaveButtons = (foe: Foe, run: Run, air: Air) => {
     launch(run, {
       look: "button",
       size: BUTTON_SIZE,
-      damage: 21,
+      damage: 23,
       gravity: 0,
       x,
       y: y - foe.height / 2 + BUTTON_SIZE / 2,
@@ -185,7 +187,7 @@ const spill = (foe: Foe, run: Run) => {
       launch(run, {
         look: "quill",
         size: 30,
-        damage: 21,
+        damage: 23,
         gravity: 0,
         x: foe.x + way * 120,
         y: foe.y - 24,
@@ -201,7 +203,7 @@ const shed = ({ x, y, height }: Foe, run: Run) =>
   launch(run, {
     look: "down",
     size: 34,
-    damage: 15,
+    damage: 16,
     gravity: 0,
     x,
     y: y - height / 2,
@@ -216,7 +218,7 @@ const shakeDown = (run: Run, { left, right, top }: Air) => {
     launch(run, {
       look: "down",
       size: 34,
-      damage: 15,
+      damage: 16,
       gravity: 0,
       x: clamp(run.hero.x + aside, left + 20, right - 20),
       y: top + 34,
@@ -252,7 +254,7 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
     launch(run, {
       look: "quill",
       size: 30,
-      damage: 21,
+      damage: 23,
       gravity: 0,
       x: from,
       y: y + 15,
@@ -354,7 +356,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "pillow",
           size: 64,
-          damage: 21,
+          damage: 23,
           gravity: 0.5,
           // She can't get over a corner, but it can be dropped into one.
           x: foe.x + clamp(way, -PILLOW_ASIDE, PILLOW_ASIDE),
@@ -391,7 +393,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     rest: sink,
   },
-  /** Honks along the floor, low or high. Jump the low ones, not the high. */
+  /** Honks along the floor, low or high, and waddles after whoever backs away. Jump the low ones, not the high. */
   honk: {
     windupSteps: 40,
     settledSteps: 12,
@@ -404,7 +406,8 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     strike(foe, run, air) {
       const { floor } = air
-      foe.vx = 0
+      const far = (run.hero.x - foe.x) * foe.facing - HONKS_NO_NEARER
+      foe.vx = foe.facing * clamp(far * 0.05, 0, WADDLE_SPEED)
       foe.vy = 0.5
       if (
         foe.moodSteps % HONK_STEPS === 1 &&
@@ -419,7 +422,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "honk",
           size: HONK_SIZE,
-          damage: 21,
+          damage: 23,
           gravity: 0,
           x,
           y,
@@ -456,7 +459,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "down",
           size: 34,
-          damage: 15,
+          damage: 16,
           gravity: 0,
           x: clamp(from, left + 20, right - 20),
           y: top + 34,

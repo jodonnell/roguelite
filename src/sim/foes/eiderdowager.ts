@@ -44,7 +44,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    idleSteps: 26,
+    idleSteps: 18,
     fresh: ["swoop", "pillows", "quills", "tuck"],
     attacks: ["swoop", "pillows", "quills", "tuck"],
     /** She glides about, as a dowager does. */
@@ -56,8 +56,8 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.67,
-    pace: 0.94,
-    idleSteps: 20,
+    pace: 0.9,
+    idleSteps: 12,
     fresh: ["hem", "honk"],
     attacks: ["hem", "honk", "quills", "tuck", "pillows"],
     /** She flits from one place to the next. */
@@ -73,8 +73,8 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.34,
-    pace: 0.88,
-    idleSteps: 18,
+    pace: 0.82,
+    idleSteps: 10,
     fresh: ["leak", "moult"],
     attacks: ["leak", "moult", "honk", "hem", "tuck"],
     /** There is so little in her that she only hops, and the floor throws her. */
@@ -193,7 +193,7 @@ export const eiderdowager: FoeKind = {
   ...PLUMP,
   health: HEALTH,
   weight: 40,
-  touch: 32,
+  touch: 35,
   gold: 220,
   isBoss: true,
   flies: true,

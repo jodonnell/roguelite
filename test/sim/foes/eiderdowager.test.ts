@@ -321,6 +321,20 @@ describe("her honks", () => {
     }
   })
 
+  it("come after who backs away, but not close to who stays", () => {
+    const { run, boss, hero } = attack("honk", { cracks: 1 })
+    hero.safeSteps = 1000
+    playUntil(run, () => boss.mood === "strike")
+    const from = boss.x
+    play(run, {}, 30)
+    expect(Math.abs(hero.x - boss.x)).toBeGreaterThan(5 * CELL)
+    hero.x = SCREEN_WIDTH - 2 * CELL
+    boss.x = from
+    const far = hero.x - boss.x
+    play(run, {}, 30)
+    expect(hero.x - boss.x).toBeLessThan(far - CELL / 2)
+  })
+
   it("hit who only stands or only jumps", () => {
     const hurt = (steer: Steer) =>
       [0, 1, 2, 3].some((i) =>
