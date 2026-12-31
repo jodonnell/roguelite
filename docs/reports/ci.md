@@ -68,7 +68,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 1 | 8927cb4 | 1332 | 73 s | the long runs of the tester, the pages; the whole run is new |
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
-| 4 | afd9163f | 6665 | 142 s, and 163 s with up to 62 s of waiting; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
+| 4 | 13b0310c | 6703 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -107,7 +107,7 @@ run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than
 
 | Seconds of a processor, here | Before | Now |
 | --- | --- | --- |
-| **All unit tests** | **742** | **470**, and about 480 with the newest `main` |
+| **All unit tests** | **742** | **470** |
 | The pair of bosses, all nine heroes | 104 | 49 |
 | The trap rooms without a hurt | 119 | 53 |
 | Every door | 70 | 30 |
@@ -133,7 +133,15 @@ run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than
   `wholeRun` is called `castle` and `speed` is called `limits`.
 - **The gates** (`test/tester/gates.test.ts`, new) are a test for each room, as all in one took up to 10 s at GitHub.
 
-The three parts of the unit tests ran for 69, 72 and 75 s in the last run, and for 108, 128 and 282 s before.
+The first row above is from before the last merges of `main`. With those, all unit tests take 541 s here, but files that nobody
+changed took about 15% longer in that round too, so part of it is this computer.
+
+At GitHub the three parts of the unit tests ran for 69, 72 and 75 s, and for 58, 106 and 114 s in the last run. Before, they ran
+for 108, 128 and 282 s.
+
+**What is slow now is the waiting.** In the last run no job worked for more than about 2 minutes, but the run took 346 s, as jobs
+waited up to 210 s for a free machine. I take it that the other branches had them, but didn't look. Faster tests help only a little
+there: fewer pushes at once would, or fewer jobs to a run. I changed neither.
 
 **Failed by chance.** Of the 20 runs that failed last, 13 met the limit of five seconds (`own`, `tollcrab`, `gates`, `siege`), and in
 7 a sound test failed. All tests were run five times, with both suites at once on four cores:
@@ -141,7 +149,7 @@ The three parts of the unit tests ran for 69, 72 and 75 s in the last run, and f
 - **Sound:** painting the glass left no time for the music. It isn't painted there now, nor where keys, mouse and the save are tried.
 - **A click that was made twice:** after a slow frame comes one without a step of the game. The test looked too soon, clicked again
   and came a page too far. It failed once in the five rounds. Browser tests wait for a step now, by one helper, `e2e/press.ts`.
-- **Nothing else:** the unit tests passed in all of seven rounds, and the browser tests in 96 tries of 96 since.
+- **Nothing else:** the unit tests passed in all of seven rounds, and the browser tests in 128 tries of 128 since.
 
 Tried and left alone: to give `stepRun` the stats without copying them changes what the doorward's toll does, and to keep the plans of
 rooms saves 1 ms for a castle.
