@@ -78,6 +78,7 @@ export const stepRun = (run: Run, input: Input) => {
     run.freeze -= 1
     readInput(hero, held)
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    if (odd.goose) holdStill(odd.goose)
     return
   }
   const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
