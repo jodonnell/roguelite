@@ -56,7 +56,7 @@ type RoomView = Readonly<{
   /** What is said about the light, on top of all. */
   note: Container
   /** Has the room painted that a run begins in, and then those around it. */
-  prepare: (next: Run) => void
+  prepare: (next: Run) => unknown
   /** Whether that room can be shown now, as far as it is seen at first. */
   isReady: (run: Run) => boolean
   /**
@@ -179,6 +179,9 @@ type Shown = Known & {
   part: number
 }
 
+/** A run that is about to begin, in which room, and from where that is seen. */
+type Foreseen = Readonly<{ run: Run; at: number; view: Camera }>
+
 type Middle = Readonly<{ x: number; y: number }>
 
 /** All pieces of a room, those first that are near to where it is seen from. */
@@ -279,7 +282,7 @@ export const createRoomView = (): RoomView => {
   /** What is wanted besides pieces of rooms. */
   let others: Job[] = []
   /** The run that comes next, while the pages before it are shown. */
-  let foreseen: { run: Run; view: Camera } | null = null
+  let foreseen: Foreseen | null = null
   /** Whether this frame has sent something to the graphics card. */
   let isSending = false
 
@@ -458,6 +461,15 @@ export const createRoomView = (): RoomView => {
     })
   }
 
+  const prepare = (next: Run): Foreseen => {
+    beginCastle(next)
+    const first = createCamera()
+    first.step(next)
+    foreseen = { run: next, at: next.at, view: first.at(1) }
+    lookAhead(next, knownOf(next, next.at), foreseen.view)
+    return foreseen
+  }
+
   const enter = (run: Run) => {
     foreseen = null
     if (shown?.run !== run) {
@@ -617,17 +629,12 @@ export const createRoomView = (): RoomView => {
     front,
     castle: new Container({ children: [castle.view, edge] }),
     note,
-    prepare(next) {
-      beginCastle(next)
-      const first = createCamera()
-      first.step(next)
-      foreseen = { run: next, view: first.at(1) }
-      lookAhead(next, knownOf(next, next.at), foreseen.view)
-    },
+    prepare,
     isReady(run) {
       // It may be another run than the one that was foreseen.
-      if (castleSeed(run) !== seed || !foreseen) return false
-      return isPainted(knownOf(run, run.at), foreseen.view)
+      const isForeseen = foreseen?.run === run && foreseen.at === run.at
+      const { view } = isForeseen && foreseen ? foreseen : prepare(run)
+      return isPainted(knownOf(run, run.at), view)
     },
     load(renderer, isAwaited) {
       if (foreseen) collect(foreseen.run)

@@ -1,6 +1,5 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
-import type { Run } from "@/src/sim/state"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -83,8 +82,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
 
   const isWaiting = (screen: Screen) =>
     screen.name === "run" && screen.run.step === 0 && !room.isReady(screen.run)
-  /** What the room was made ready for last: a run, or the one after a page. */
-  let preparedFor: Run | Screen["name"] | null = null
+  /** The page on which the room of the next run was last asked for. */
+  let preparedOn: Screen["name"] | null = null
 
   return {
     isWaiting,
@@ -112,12 +111,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
-      const place = screen.name === "run" ? screen.run : screen.name
       // The title's own window is what everybody waits for first, and the last
       // room stays until the page that comes over it hides it.
-      if (place !== preparedFor && !isEnding && screens.isPainted(screen)) {
-        preparedFor = place
-        const next = screen.name === "run" ? screen.run : game.foresee()
+      const isNew = screen.name !== preparedOn
+      if (isNew && !isEnding && screens.isPainted(screen)) {
+        preparedOn = screen.name
+        const next = game.foresee()
         if (next) room.prepare(next)
       }
       sendNext(app.renderer)
