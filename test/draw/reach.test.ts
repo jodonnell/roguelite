@@ -1,5 +1,7 @@
+import { championGlasses } from "@/src/draw/champions"
 import { foeGlasses } from "@/src/draw/foes/index"
 import { createFoeFigure } from "@/src/draw/foes/figure"
+import { crown } from "@/src/sim/champions/crown"
 import { foes } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { boxesOf, createFoe, harmsOf, kindOf } from "@/src/sim/stepFoes"
@@ -38,10 +40,21 @@ type Sides = "ahead" | "behind" | "above" | "below"
 type Reach = Record<Sides, number>
 
 const kinds = Object.keys(foes) as (keyof typeof foes)[]
+/** Each kind, and each champion there is. */
+const all = [
+  ...kinds.map((kind) => ({ name: kind, kind, isChampion: false })),
+  ...kinds
+    .filter((kind) => kind in championGlasses)
+    .map((kind) => ({
+      name: `${kind} with a crown`,
+      kind,
+      isChampion: true,
+    })),
+]
 
 /** Follows a foe in a fight, with the hero here, and tells what it is seen to do. */
 const watch = (
-  kind: Foe["kind"],
+  { kind, isChampion }: Readonly<{ kind: Foe["kind"]; isChampion: boolean }>,
   heroAt: Readonly<{ x: number; y: number }>,
   look: (foe: Foe, reach: Reach, bottom: number, short: number) => void,
   { purse = 0, health = 1 } = {},
@@ -52,12 +65,16 @@ const watch = (
   run.random = 3591614130
   const room = run.rooms[run.at]
   const y = kind === "moonbob" || kindOf(kind).flies ? 700 : FLOOR
-  const foe = createFoe(kind, 1, 900, y)
+  const plain = createFoe(kind, 1, 900, y)
+  const foe = isChampion ? crown(plain) : plain
   foe.purse = purse
   // The boss does other things when it is hurt.
   foe.health *= health
   room.foes = [foe]
-  const figure = createFoeFigure(foeGlasses[kind], 1)
+  const figure = createFoeFigure(
+    (isChampion && championGlasses[kind]) || foeGlasses[kind],
+    1,
+  )
   for (let i = 0; i < STEPS; i += 1) {
     Object.assign(run.hero, { ...heroAt, vx: 0, vy: 0, safeSteps: 99 })
     play(run, {}, 1)
@@ -92,38 +109,40 @@ const PLACES = [
   { x: 880, y: 420 },
 ]
 
-describe.each(kinds)("what is drawn of a %s", (kind) => {
+describe.each(all)("what is drawn of a $name", (which) => {
   const farthest: Record<string, number> = {}
   /** How far it falls short of its box ahead of it, at the best of each strike. */
   const strikes: Record<string, number> = {}
+  const { kind } = which
   let deepest = 0
 
+  /** Each fight is a hook of its own, as all of them take long on a busy computer. */
   const measure = (how: { purse?: number; health?: number }) =>
     PLACES.forEach((place) =>
-      watch(
-        kind,
-        place,
-        ({ mood, attack }, reach, bottom, short) => {
-          for (const [side, far] of Object.entries(reach)) {
-            const key = `${mood} ${attack}: ${side}`
-            farthest[key] = Math.max(farthest[key] ?? 0, Math.round(far))
-          }
-          deepest = Math.max(deepest, bottom - FLOOR)
-          if (mood !== "strike") return
-          strikes[attack] = Math.min(strikes[attack] ?? 999, short)
-        },
-        how,
+      beforeAll(() =>
+        watch(
+          which,
+          place,
+          ({ mood, attack }, reach, bottom, short) => {
+            for (const [side, far] of Object.entries(reach)) {
+              const key = `${mood} ${attack}: ${side}`
+              farthest[key] = Math.max(farthest[key] ?? 0, Math.round(far))
+            }
+            deepest = Math.max(deepest, bottom - FLOOR)
+            if (mood !== "strike") return
+            strikes[attack] = Math.min(strikes[attack] ?? 999, short)
+          },
+          how,
+        ),
       ),
     )
 
-  beforeAll(() => {
-    measure({})
-    if (kindOf(kind).steals) measure({ purse: 30 })
-    if (kindOf(kind).isBoss) {
-      measure({ health: 0.6 })
-      measure({ health: 0.3 })
-    }
-  })
+  measure({})
+  if (kindOf(kind).steals) measure({ purse: 30 })
+  if (kindOf(kind).isBoss) {
+    measure({ health: 0.6 })
+    measure({ health: 0.3 })
+  }
 
   it("is where it can be hit, and not far around that", () => {
     const outside = Object.entries(farthest).filter(([, far]) => far > OUTSIDE)
