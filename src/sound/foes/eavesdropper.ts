@@ -22,7 +22,7 @@ export const eavesdropper: Partial<FoeVoice> = {
       tone(synth, { from: from / 2, to: from * 0.95, loud: 0.22, ...lungs })
     }
   },
-  strike: (synth) => hoot(synth, vary(440, 0.02), 0.44),
+  strike: (synth) => hoot(synth, vary(440, 0.02), 0.3),
   hit(synth) {
     squeak(synth, { from: 900, to: 620, length: 0.09, loud: 0.3 })
     noise(synth, { from: 700, length: 0.07, loud: 0.26 })

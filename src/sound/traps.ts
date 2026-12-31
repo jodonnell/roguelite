@@ -65,7 +65,7 @@ const VOICES: Readonly<Record<TrapName, TrapVoice>> = {
     },
     strike(synth) {
       const sizzle = { attack: 0.02, hold: 0.24, length: 0.24 }
-      noise(synth, { from: 2100, to: 1300, q: 0.7, loud: 0.3, ...sizzle })
+      noise(synth, { from: 1400, to: 900, q: 0.7, loud: 0.22, ...sizzle })
       tone(synth, { from: 294, to: 262, loud: 0.2, ...sizzle })
     },
     blow(synth) {

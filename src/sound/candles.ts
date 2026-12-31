@@ -175,7 +175,7 @@ export const playCandleLit = (
   if (isOut) {
     // Two wet fingers, and a thread of smoke.
     noise(synth, {
-      from: 2100,
+      from: 1300,
       to: 700,
       attack: 0.002,
       length: 0.1,
