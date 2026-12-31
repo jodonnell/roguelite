@@ -188,11 +188,20 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
   return true
 }
 
+/** Up to this price, an heir always brings home what the cheapest upgrade costs. */
+const SMALL_PRICE = 140
+
+/** What an heir is found to have had in its boots, if it hasn't got much. */
+const bootMoney = (legacy: Legacy): number => {
+  if (legacy.family.length === 0) return upgrades[FIRST_UPGRADE].cost
+  const costs = names.map((name) => costOf(legacy, name) ?? Infinity)
+  const missing = Math.min(...costs) - legacy.gold
+  return Math.min(...costs) > SMALL_PRICE ? 0 : missing
+}
+
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
-  if (legacy.family.length === 0) {
-    run.gold = Math.max(upgrades[FIRST_UPGRADE].cost, run.gold)
-  }
+  run.gold = Math.max(bootMoney(legacy), run.gold)
   const { heir, gold, ending, rooms, weapon, candles, panes, felledBy } = run
   const hasWon = ending === "won"
   legacy.gold += gold
