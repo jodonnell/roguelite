@@ -171,3 +171,10 @@ export const alongLines = (...lines: readonly (readonly number[])[]) => {
       0,
     )
 }
+
+/** The same strokes, seen from the other side. */
+export const turnedOver = (strokes: readonly Stroke[] | undefined) =>
+  strokes?.map((stroke) => ({
+    ...stroke,
+    points: stroke.points.map((value, i) => (i % 2 ? value : -value)),
+  }))
