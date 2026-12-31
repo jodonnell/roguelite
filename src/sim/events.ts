@@ -87,7 +87,14 @@ export type GameEvent = Readonly<
     | { type: "clang"; direction: Direction }
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
-    | { type: "foeHit"; foe: number; damage: number; direction: Direction }
+    | {
+        type: "foeHit"
+        foe: number
+        damage: number
+        direction: Direction
+        /** It was a pinprick, which the foe hardly notices. */
+        isLight?: boolean
+      }
     | {
         type: "foeFell"
         kind: FoeName

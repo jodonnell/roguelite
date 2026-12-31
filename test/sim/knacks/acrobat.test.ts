@@ -73,6 +73,15 @@ describe("the acrobat's blows", () => {
     expect(hits.length).toBeGreaterThan(6)
   })
 
+  it("are told of as pinpricks from the front, but not from behind", () => {
+    const pricksOf = ({ run }: ReturnType<typeof facing>) =>
+      play(run, { attack: true }, 20).flatMap((event) =>
+        event.type === "foeHit" ? [event.isLight ?? false] : [],
+      )
+    expect(pricksOf(facing(-1))).toContain(true)
+    expect(pricksOf(facing(1))[0]).toBe(false)
+  })
+
   it("don't stop a wind-up from the front, but do from behind", () => {
     for (const way of [1, -1] as const) {
       const { run, foe } = facing(way)
