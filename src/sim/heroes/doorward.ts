@@ -18,6 +18,6 @@ export const doorward: HeroKind = {
     windup: 9,
     active: 5,
     recovery: 12,
-    doorDamage: 12,
+    doorDamage: 15,
   },
 }

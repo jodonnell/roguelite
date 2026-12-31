@@ -9,6 +9,7 @@ import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
+import { wantsKnack } from "./knacks"
 import { doorAt, type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -494,7 +495,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       const input = inputOf(now, since, hero)
       since += 1
       thinkIn -= 1
-      return input
+      return wantsKnack(run) ? { ...input, spell: !hero.held.spell } : input
     },
   }
 }

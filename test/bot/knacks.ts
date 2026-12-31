@@ -1,0 +1,37 @@
+import type { KnackState } from "@/src/sim/heroes/knacks"
+import type { Run } from "@/src/sim/state"
+
+/** Whether a decent player would use this knack just now. */
+const wants: {
+  readonly [Name in KnackState["of"]]?: (
+    knack: Extract<KnackState, { of: Name }>,
+    run: Run,
+  ) => boolean
+} = {
+  // Once most of them are where they hurt, and before they come by themselves.
+  beekeeper: ({ bees }) =>
+    bees.filter(({ task }) => task === "sting").length >= 3,
+
+  // The door is put down in front of a foe, and is come out of when it is wound
+  // up, or sooner from under a blow.
+  doorward({ door }, { hero, rooms, at }) {
+    const near = (x: number, far: number) =>
+      rooms[at].foes.some(
+        (foe) => Math.abs(foe.x - x) < far && Math.abs(foe.y - hero.y) < 130,
+      )
+    if (!door) return hero.isGrounded && near(hero.x, 190)
+    const isWound = door.turns >= 3 && near(door.x, 150)
+    const isInDanger = rooms[at].foes.some(
+      ({ mood, x }) => mood === "windup" && Math.abs(x - hero.x) < 160,
+    )
+    return isWound || (isInDanger && door.turns >= 1)
+  },
+}
+
+export const wantsKnack = (run: Run): boolean => {
+  const { knack } = run.hero
+  if (!knack || run.hero.spellRest > 0) return false
+  const want = wants[knack.of] as
+    ((state: KnackState, now: Run) => boolean) | undefined
+  return want?.(knack, run) ?? false
+}
