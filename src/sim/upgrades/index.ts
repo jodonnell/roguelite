@@ -1,4 +1,5 @@
 import { brambleGarters } from "./brambleGarters"
+import { carelessMatch } from "./carelessMatch"
 import { cloudBoots } from "./cloudBoots"
 import { deepPurse } from "./deepPurse"
 import { heavyHeels } from "./heavyHeels"
@@ -15,6 +16,7 @@ import { whetstone } from "./whetstone"
 /** Every upgrade there is to buy. */
 export const upgrades = {
   brambleGarters,
+  carelessMatch,
   cloudBoots,
   deepPurse,
   heavyHeels,

@@ -42,6 +42,7 @@ const SHOT_COLORS = {
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  flame: ["#ffd45a", "#8ff0d0", "#fff2b8"],
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   wave: GOLD,
 }

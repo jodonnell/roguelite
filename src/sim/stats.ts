@@ -53,6 +53,8 @@ export type Stats = {
   answer: number
   /** What a dash takes from all it goes through, as a part of the damage. */
   dashDamage: number
+  /** How many flames a plunge that lands leaves on each side. */
+  flames: number
 }
 
 /**
@@ -82,4 +84,5 @@ export const PLAIN_STATS = {
   steadiness: 0,
   answer: 0,
   dashDamage: 0,
+  flames: 0,
 } satisfies Partial<Stats>

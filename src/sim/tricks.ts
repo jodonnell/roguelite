@@ -1,6 +1,8 @@
 import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
+import { CELL, cellAt } from "./grid"
 import { hurtFoe } from "./hurt"
+import { launch } from "./shots"
 import type { Run } from "./state"
 import { hitIn } from "./strike"
 
@@ -10,6 +12,13 @@ import { hitIn } from "./strike"
  */
 
 const HELM_REACH = 250
+/** How far from the hero the first flame is, and each next one from the last. */
+const FLAME_FROM = 78
+const FLAME_APART = 74
+const FLAME_SIZE = 46
+/** What a flame takes, as a part of the damage, and how long it burns. */
+const FLAME_PART = 0.7
+const FLAME_STEPS = 170
 /** Thorns stand off a little on both sides. */
 const AROUND = 22
 
@@ -40,7 +49,38 @@ const scratch = (run: Run) => {
   hitIn(run, around, stats.damage * stats.dashDamage)
 }
 
+/** Leaves flames where a plunge has landed. Those of the last one go out. */
+const kindle = (run: Run) => {
+  const { hero, stats } = run
+  if (!hero.hasSlammed || stats.flames === 0) return
+  run.shots = run.shots.filter(({ look }) => look !== "flame")
+  const { grid } = run.rooms[run.at]
+  const row = Math.floor(hero.y / CELL)
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < stats.flames; i += 1) {
+      const x = hero.x + side * (FLAME_FROM + i * FLAME_APART)
+      const column = Math.floor(x / CELL)
+      const isFloor = !["empty", "spikes"].includes(cellAt(grid, column, row))
+      // A flame doesn't jump over a gap, nor up a step.
+      if (!isFloor || cellAt(grid, column, row - 1) !== "empty") break
+      launch(run, {
+        look: "flame",
+        isFriendly: true,
+        size: FLAME_SIZE,
+        damage: stats.damage * FLAME_PART,
+        gravity: 0,
+        x,
+        y: hero.y,
+        vx: 0,
+        vy: 0,
+        lasts: FLAME_STEPS,
+      })
+    }
+  }
+}
+
 export const stepTricks = (run: Run) => {
+  kindle(run)
   scratch(run)
   answer(run)
 }

@@ -56,6 +56,9 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
     noise(synth, { from: 6000, length: 0.07, loud: 0.1 })
   },
+  flame(synth) {
+    noise(synth, { from: 1500, to: 600, length: 0.16, loud: 0.11 })
+  },
   puddle(synth) {
     // It has burned down.
     noise(synth, { from: 1300, to: 500, length: 0.18, loud: 0.05 })

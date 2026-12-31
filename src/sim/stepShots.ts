@@ -8,8 +8,6 @@ import type { Run } from "./state"
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
 const SEEK_TURN = 0.14
-/** After this many steps a firefly goes out. */
-const FRIENDLY_STEPS = 70
 
 const UNCUT: readonly ShotLook[] = ["wave", "puddle"]
 
@@ -55,7 +53,11 @@ const seekFoe = (run: Run, shot: Shot) => {
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
   const foe = foes.find((one) => overlaps(boxOf(one), boxOf(shot)))
-  if (foe) hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1)
+  if (foe) {
+    // What stands still throws a foe back to where it came from.
+    const way = shot.vx || foe.x - shot.x
+    hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1)
+  }
   return !!foe
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
@@ -66,13 +68,12 @@ export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
     shot.age += 1
-    if (shot.isFriendly) seekFoe(run, shot)
+    if (shot.look === "firefly") seekFoe(run, shot)
     shot.vy += shot.gravity
     shot.x += shot.vx
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     if (hasHit || isInWall(run, shot)) burst(run, shot)
-    else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
 }

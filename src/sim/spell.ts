@@ -4,6 +4,8 @@ import type { Run } from "./state"
 const FIREFLY_SPEED = 15
 const FIREFLY_SPREAD = 2.5
 const KICKBACK = 3
+/** After this many steps a firefly goes out. */
+const FIREFLY_STEPS = 70
 
 /** Sends out fireflies, if the hero has any and they have rested. */
 export const castSpell = (run: Run) => {
@@ -25,6 +27,7 @@ export const castSpell = (run: Run) => {
       x,
       y,
       vx: hero.facing * FIREFLY_SPEED,
+      lasts: FIREFLY_STEPS,
       vy: (i - (stats.fireflies - 1) / 2) * FIREFLY_SPREAD,
     })
   }

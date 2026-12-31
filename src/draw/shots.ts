@@ -83,6 +83,22 @@ const flame: Glass = [
   },
 ]
 
+/** A flame that is on the hero's side: green, with a heart of gold. */
+const kindFlame: Glass = [
+  {
+    points: [-13, 0, -14, -16, -4, -34, 2, -56, 9, -32, 15, -15, 12, 0, 0, 5],
+    colors: ["#3fd0a0"],
+    light: 1.6,
+    outer: 4,
+  },
+  {
+    points: [-6, 0, -6, -10, 1, -28, 7, -10, 6, 0, 0, 2],
+    colors: ["#ffe27a"],
+    light: 1.8,
+    outer: 1.4,
+  },
+]
+
 const firefly: Glass = [
   disc(-4, 0, 17, 13, "#d9ff7a", {
     light: 1.8,
@@ -190,6 +206,21 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
+  flame() {
+    const inner = withHalo(kindFlame, FRIENDLY)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        const left = shot.lasts ? (shot.lasts - age) / DYING_STEPS : 1
+        const big = Math.max(0.2, Math.min(1, age / 6, left))
+        const flicker = Math.sin(age / 4 + shot.x) * 0.12
+        inner.y = shot.height / 2 - 2
+        inner.scale.set(big * (1 - flicker * 0.5), big * (1 + flicker))
+        inner.rotation = Math.sin(age / 7 + shot.x) * 0.1
+      },
+    }
+  },
   firefly() {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
@@ -212,7 +243,7 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([blot, chip, wave, pool, flame, firefly, wing])
+  preloadGlass([blot, chip, wave, pool, flame, kindFlame, firefly, wing])
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 

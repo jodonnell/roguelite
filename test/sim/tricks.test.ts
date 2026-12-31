@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { CELL } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
@@ -156,5 +157,74 @@ describe("the bramble garters", () => {
     const { run } = dashThrough(1)
     const [, last] = foesOf(run)
     expect(run.hero.x).toBeGreaterThan(last.homeX)
+  })
+})
+
+describe("the careless match", () => {
+  const flamesOf = ({ shots }: Run) =>
+    shots.filter(({ look }) => look === "flame")
+  /** Lets the hero plunge to the floor from where it is. */
+  const plungeIn = (floor: string, level = 1) => {
+    const run = wearing("carelessMatch", { level, floor })
+    run.hero.y -= 3 * CELL
+    run.hero.isGrounded = false
+    play(run, {}, 1)
+    play(run, { down: true, attack: true }, 1)
+    playUntil(run, ({ hero }) => hero.isGrounded)
+    return run
+  }
+
+  it("lights the floor on both sides of where a plunge lands", () => {
+    const run = plungeIn("#......@.......#")
+    const sides = flamesOf(run).map(({ x }) => Math.sign(x - run.hero.x))
+    expect(sides.toSorted()).toEqual([-1, 1])
+    expect(flamesOf(plungeIn("#......@.......#", 2)).length).toBeGreaterThan(2)
+    expect(flamesOf(plungeIn("#......@.......#", 0))).toEqual([])
+  })
+
+  it("burns whoever comes to it, and then it is out", () => {
+    const run = plungeIn("#......@.....c.#")
+    const [foe] = foesOf(run)
+    const { health } = foe
+    play(run, {}, 30)
+    expect(foe.health).toBe(health)
+    const [flame] = flamesOf(run).filter(({ x }) => x > run.hero.x)
+    foe.x = flame.x
+    play(run, {}, 1)
+    expect(foe.health).toBeLessThan(health)
+    expect(flamesOf(run)).not.toContain(flame)
+  })
+
+  it("goes out after a while, and never burns more than one place", () => {
+    const run = plungeIn("#......@.......#", 3)
+    const before = flamesOf(run)
+    run.hero.x += 2 * CELL
+    run.hero.y -= 3 * CELL
+    run.hero.isGrounded = false
+    play(run, {}, 10)
+    play(run, { down: true, attack: true }, 1)
+    playUntil(run, ({ hero }) => hero.isGrounded)
+    expect(flamesOf(run).length).toBeGreaterThan(0)
+    for (const flame of flamesOf(run)) expect(before).not.toContain(flame)
+    playUntil(run, (now) => flamesOf(now).length === 0)
+  })
+
+  it("doesn't burn in the air, nor in walls", () => {
+    const run = plungeIn("#@.............#", 3)
+    expect(flamesOf(run).every(({ x }) => x > CELL)).toBe(true)
+    const above = wearing("carelessMatch", { level: 3 })
+    const { grid } = above.rooms[above.at]
+    const row = above.hero.y / CELL - 2
+    const column = Math.floor(above.hero.x / CELL)
+    above.rooms[above.at].grid = grid.map((cells, y) =>
+      cells.map((cell, x) => (y === row && x === column ? "platform" : cell)),
+    )
+    above.hero.y -= 4 * CELL
+    above.hero.isGrounded = false
+    play(above, {}, 1)
+    play(above, { down: true, attack: true }, 1)
+    playUntil(above, ({ hero }) => hero.isGrounded)
+    expect(above.hero.y).toBe(row * CELL)
+    expect(flamesOf(above)).toEqual([])
   })
 })
