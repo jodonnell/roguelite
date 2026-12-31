@@ -37,6 +37,7 @@ import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
 import { yolkel } from "./yolkel"
+import { tureen } from "./tureen"
 
 /** Every kind of foe. */
 export const foes = {
@@ -78,6 +79,7 @@ export const foes = {
   tollcrab,
   treble,
   yolkel,
+  tureen,
 } satisfies Record<string, FoeKind>
 
 export type FoeName = keyof typeof foes

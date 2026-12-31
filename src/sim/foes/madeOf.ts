@@ -48,6 +48,7 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   tapewyrm: "cloth",
   tollcrab: "bell",
   treble: "metal",
+  tureen: "glass",
 }
 
 export const madeOf = (kind: FoeName): Matter => MATTER[kind] ?? "glass"

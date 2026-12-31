@@ -46,14 +46,18 @@ const colorOf = (hex: string) =>
     number,
   ]
 
-/** Ten candles before the gate. Each is somebody, and has a rule of its own. */
+/** They are a little smaller than they are painted, so that all have room. */
+const PERSON_SIZE = 0.84
+
+/** The candles before the gate. Each is somebody, and has a rule of its own. */
 export const createGatePage = (hands: Hands): Page => {
   const surface = createSurface("gate")
   const people = candleNames.map((name) => {
     const person = createPerson(name)
     const { x, y } = placeOfCandle(name)
-    person.view.position.set(x, y)
-    return { name, person }
+    const stand = new Container({ x, y, scale: PERSON_SIZE })
+    stand.addChild(person.view)
+    return { name, person, stand }
   })
   preloadFolk()
   const title = say("Light a candle at the gate?", GATE_WORDS.x, 58, {
@@ -96,7 +100,7 @@ export const createGatePage = (hands: Hands): Page => {
   const content = new Container({
     children: [
       title,
-      ...people.map(({ person }) => person.view),
+      ...people.map(({ stand }) => stand),
       name,
       rule,
       state,
@@ -137,7 +141,7 @@ export const createGatePage = (hands: Hands): Page => {
     // All of a storey leads into it.
     target.hitArea =
       part === null
-        ? new Rectangle(-94, -214, 188, 226)
+        ? new Rectangle(-76, -196, 152, 208)
         : new Rectangle(
             -CASTLE.wide / 2,
             -storeyHigh(part),

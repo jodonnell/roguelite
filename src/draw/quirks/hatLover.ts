@@ -294,6 +294,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(b ?? a, 22),
   ],
+  /** The lid of a soup bowl, with its knob. */
+  tureen: ([china, , blue, gold]) => [
+    disc(0, -29, 6, 5, gold, { outer: 3, light: 1.3 }),
+    {
+      points: [-25, 0, -20, -15, -8, -23, 8, -23, 20, -15, 25, 0],
+      colors: [china],
+      outer: 4,
+      light: 1.15,
+    },
+    brim(blue, 27),
+  ],
   /** The top of a pair of bellows, with its folds. */
   huffkin: ([a, b, c, d]) => [
     {

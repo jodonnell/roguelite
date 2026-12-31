@@ -1,5 +1,7 @@
 import type { Box } from "./body"
 import { fitsAt } from "./stepFoes"
+import { isLockedTo } from "./candles/keys"
+import { tellOf } from "./candles/candles"
 import type { Castle } from "./castle"
 import { CELL, cellAt } from "./grid"
 import { TAKE_WAIT_STEPS } from "./hero"
@@ -143,11 +145,19 @@ export const inputAtDoor = (run: Run, input: Input): Input => {
 const isWalking = ({ isKnown, steps }: LordDoor) =>
   isKnown || steps >= OPENING_STEPS
 
+/** Whether a key of the Turnkey is still missing for this door: see `candles/`. */
+const isLocked = (run: Run, { to }: LordDoor): boolean => isLockedTo(run, to)
+
 /**
  * Whether the hero stands where it can open the door of this room. Whoever has pressed
  * the key as a blow threw them away from it still can from where they come to.
  */
 export const canOpenDoor = (run: Run): boolean => {
+  const door = lordDoorIn(run)
+  return !!door && !isLocked(run, door) && isBeforeDoor(run)
+}
+
+const isBeforeDoor = (run: Run): boolean => {
   const door = lordDoorIn(run)
   const { hero, rooms, at } = run
   return (
@@ -175,6 +185,15 @@ const open = (run: Run, door: LordDoor) => {
     x: (left + right) / 2,
     y: (top + bottom) / 2,
   })
+}
+
+/** Its locks hold, and are heard. */
+const rattle = (run: Run, door: LordDoor) => {
+  // Else the key would be heard again in the next step.
+  Object.assign(door, { asked: 0, isThrown: false })
+  run.hero.takeWait = 0
+  const y = door.box.bottom - 3 * CELL
+  tellOf(run, "turnkey", "rattles", { x: sillOf(door), y })
 }
 
 /** Whether it was asked to open, and not for something else that the key does. */
@@ -210,8 +229,9 @@ export const stepLordDoors = (run: Run) => {
   door.steps += 1
   const { hero } = run
   if (door.state === "shut") {
-    if (isAsked(run, door) && canOpenDoor(run) && hero.move === "free") {
-      open(run, door)
+    if (isAsked(run, door) && isBeforeDoor(run) && hero.move === "free") {
+      if (isLocked(run, door)) rattle(run, door)
+      else open(run, door)
     }
   }
   if (door.state !== "opening") return

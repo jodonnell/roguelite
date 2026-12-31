@@ -139,11 +139,11 @@ export const gatePlate: Plate = {
     for (const [i, name] of candleNames.entries()) {
       // Each has some air of its own, which its flame lights.
       const at = placeOfCandle(name)
-      inside(`air ${i}`)(ellipse(at.x, at.y - 116, 90, 104, 28), {
+      inside(`air ${i}`)(ellipse(at.x, at.y - 100, 73, 98, 28), {
         colors: ["#5a4a8e", "#6a5296", "#4e468a"],
         light: 0.6,
         unlit: 0.3,
-        cut: fan(at.x, at.y - 116, 9),
+        cut: fan(at.x, at.y - 100, 9),
         inner: 2.4,
         lead: 4,
       })

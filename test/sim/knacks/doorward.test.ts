@@ -524,6 +524,15 @@ describe("a door that is carried along", () => {
       expect(run.stats).toEqual(found)
     })
 
+    it("gets no stronger by the same weapon again while the door is away", () => {
+      const run = start()
+      take(run)
+      press(run)
+      take(run)
+      press(run)
+      expect(run.stats).toEqual(found)
+    })
+
     it("gets no stronger by a piece that he puts on while the door is away", () => {
       const run = start()
       const worn = { hand: { piece: "doorstopFist", tier: 0 } } as const

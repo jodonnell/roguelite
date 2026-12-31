@@ -116,6 +116,80 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
     })
     knock(synth, { pitch: 165, loud: 0.34, after: 0.5 })
   },
+  "secondHelping comes"(synth) {
+    // A spoon against a bowl: dinner is served, though not to you.
+    for (const after of [0, 0.13, 0.26]) {
+      bell(synth, { pitch: pitchOf("E5"), after, length: 0.4, loud: 0.2 })
+    }
+  },
+  "secondHelping breaks"(synth) {
+    // The lid is still going round and round on the floor.
+    for (const after of beats(8, 0.6, 0.6)) {
+      bell(synth, { pitch: 988, after, length: 0.09, loud: 0.12 })
+    }
+  },
+  "secondHelping served"(synth) {
+    // It is slurped up to the last drop, and somebody feels much better.
+    for (const after of [0, 0.16, 0.3]) {
+      gulp(synth, { from: 220, to: 330, after, loud: 0.34 })
+    }
+    ;["D4", "F4", "A4"].forEach((note, i) => {
+      chime(later(synth, 0.42 + i * 0.08), pitchOf(note), 0.16, 0.7)
+    })
+  },
+  "shortWick opens"(synth) {
+    // The dark draws in its breath, from all sides, and higher until it shuts.
+    breath(synth, { from: 210, to: 1250, attack: 1, length: 0.12, loud: 0.5 })
+    const wobble = { rate: 8, depth: 9 }
+    const drone = { attack: 1, length: 0.1, loud: 0.26, wobble }
+    tone(synth, { type: "triangle", from: 98, to: 233, ...drone })
+    for (const after of beats(5, 0.95, 0.7)) {
+      click(synth, { pitch: 900, after, length: 0.03, loud: 0.12 })
+    }
+  },
+  "shortWick snaps"(synth) {
+    knock(synth, { pitch: 196, loud: 0.6, length: 0.08 })
+    breath(synth, { from: 900, to: 160, length: 0.35, loud: 0.34 })
+  },
+  "shortWick flares"(synth) {
+    // A match, and it catches.
+    noise(synth, { from: 900, to: 2100, attack: 0.03, length: 0.16, loud: 0.3 })
+    glow(later(synth, 0.05), pitchOf("A5"), 0.24, 0.5)
+  },
+  "turnkey thrown"(synth) {
+    // Catch! It whirls as it goes, and jingles.
+    for (const after of [0, 0.09, 0.18, 0.27, 0.36]) {
+      bell(synth, { pitch: vary(1568, 0.02), after, length: 0.1, loud: 0.13 })
+    }
+    breath(synth, { from: 700, to: 1500, attack: 0.2, length: 0.3, loud: 0.2 })
+  },
+  "turnkey caught"(synth) {
+    click(synth, { pitch: 700, loud: 0.2, length: 0.04 })
+    jingle(later(synth, 0.03), 2, 0.1)
+  },
+  "turnkey found"(synth) {
+    jingle(synth, 4, 0.12)
+    ;["A4", "D5"].forEach((note, i) => {
+      chime(later(synth, 0.08 + i * 0.1), pitchOf(note), 0.18, 0.7)
+    })
+  },
+  "turnkey unlocks"(synth) {
+    // Far away, two locks fall to the floor, one after the other.
+    ;["D4", "A4", "D5", "F5"].forEach((note, i) => {
+      chime(later(synth, i * 0.09), pitchOf(note), 0.18, 0.9)
+    })
+    for (const after of [0.5, 0.66]) {
+      knock(synth, { pitch: 196, loud: 0.34, after })
+      bell(synth, { pitch: 740, after, length: 0.3, loud: 0.1 })
+    }
+  },
+  "turnkey rattles"(synth) {
+    // They hold.
+    for (const after of [0, 0.1, 0.19, 0.32]) {
+      knock(synth, { pitch: vary(247, 0.06), loud: 0.32, after, length: 0.05 })
+      bell(synth, { pitch: vary(620, 0.05), after, length: 0.08, loud: 0.13 })
+    }
+  },
   "hungryRoom comes": (synth) => growl(synth, 62, 84, 1.1),
   "hungryRoom opens"(synth) {
     // A stomach, and a jaw that is opened further and further.

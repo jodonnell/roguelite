@@ -33,6 +33,7 @@ import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
 import { chase } from "./chase"
+import { candleFilms } from "./candles"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { anglerFilms } from "./angler"
@@ -1069,6 +1070,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...grandmotherFilms,
   ...tollcrabFilms,
   ...againFilms,
+  ...candleFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>

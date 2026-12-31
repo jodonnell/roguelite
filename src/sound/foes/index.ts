@@ -42,6 +42,7 @@ import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
 import { yolkel } from "./yolkel"
+import { tureen } from "./tureen"
 import { pairStrikes, pairVoices, trickVoices } from "./tricks"
 import type { FoeVoice } from "./voice"
 import { evened } from "../levels"
@@ -87,6 +88,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   tollcrab,
   treble,
   yolkel,
+  tureen,
 }
 
 export const voiceOf = (foe: FoeName): FoeVoice => ({

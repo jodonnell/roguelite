@@ -38,6 +38,7 @@ import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
 import { yolkel } from "./yolkel"
+import { tureen } from "./tureen"
 
 export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   battledore,
@@ -78,4 +79,5 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   tollcrab,
   treble,
   yolkel,
+  tureen,
 }

@@ -212,10 +212,12 @@ export const readBook = (): Book => ({
         return entry(told, { type: "furniture", piece, what, id: 0 })
       },
     ),
-    ...["backtalker warns", "hungryRoom opens"].map((told) => {
-      const [candle, what] = split(told)
-      return entry(told, { type: "candle", candle, what, reach: 90 })
-    }),
+    ...["backtalker warns", "hungryRoom opens", "shortWick opens"].map(
+      (told) => {
+        const [candle, what] = split(told)
+        return entry(told, { type: "candle", candle, what, reach: 90 })
+      },
+    ),
   ],
   foes: foeSounds(foeNames.filter((foe) => !isLord(foe))),
   lords: [
