@@ -341,7 +341,7 @@ describe("bees", () => {
     const areDown = (run: Run) =>
       beesOf(run).filter(({ task }) => task === "down").length
 
-    it("take a blow for their keeper, and half of them are down", () => {
+    it("take a blow for their keeper, which three of them pay for", () => {
       const run = facing(undefined, { bees: 5 })
       play(run, {}, 1)
       const { health } = run.hero
@@ -349,15 +349,12 @@ describe("bees", () => {
       expect(run.hero.health).toBe(health)
       expect(areDown(run)).toBe(3)
       hit(run)
-      hit(run)
-      expect(areDown(run)).toBe(5)
-      expect(run.hero.health).toBe(health)
-      hit(run)
+      expect(areDown(run)).toBe(3)
       expect(run.hero.health).toBeLessThan(health)
     })
 
-    it("don't when they are all out", () => {
-      const run = facing(undefined, { bees: 1 })
+    it("can't when fewer than three are left", () => {
+      const run = facing(undefined, { bees: 3 })
       withBeeOn(run)
       const { health } = run.hero
       hit(run)

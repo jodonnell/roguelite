@@ -9,6 +9,8 @@ import { type Bee, type BeekeeperKnack, middleOf, setTask, tell } from "./bee"
  * that it knocks out lie there until she picks them up.
  */
 
+/** So many make a wall. With fewer at home she has to look out for herself. */
+export const BEES_TO_GUARD = 3
 const SAFE_STEPS = 40
 const GUARD_FREEZE = 6
 const DOWN_STEPS = 420
@@ -19,10 +21,10 @@ const GRAVITY = 1
 export const guard = (state: BeekeeperKnack, run: Run, harm: Harm): boolean => {
   const home = state.bees.filter(({ task }) => task === "home")
   // What she runs into herself, nobody can keep from her.
-  if (harm.by === "spikes" || home.length === 0) return false
+  if (harm.by === "spikes" || home.length < BEES_TO_GUARD) return false
   const { hero } = run
   const away = hero.x < harm.fromX ? -1 : 1
-  home.slice(0, Math.ceil(home.length / 2)).forEach((bee, i) => {
+  home.slice(0, BEES_TO_GUARD).forEach((bee, i) => {
     setTask(bee, "down")
     bee.vx = away * (5 + i * 3)
     bee.vy = -11 + i * 2

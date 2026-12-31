@@ -120,7 +120,7 @@ const createGauge = () => {
           children: [createPart(wing).view, createPart(body).view],
         })
         icon.scale.set(GAUGE_SCALE)
-        // Three over two, as in a comb.
+        // Three over two, as in a comb: a full row is what it takes to guard her.
         const i = icons.length
         const isOver = i < Math.ceil(bees.length / 2)
         const inRow = isOver ? i : i - Math.ceil(bees.length / 2)
