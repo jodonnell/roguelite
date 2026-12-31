@@ -9,6 +9,9 @@ export const NIGHT = "#1a1030"
 
 type More = Omit<Shape, "points" | "colors">
 
+/** Flames and sounds have no lead around them. */
+export const NO_LEAD = 0
+
 export const disc = (
   x: number,
   y: number,

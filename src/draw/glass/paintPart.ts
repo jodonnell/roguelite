@@ -17,7 +17,7 @@ export type Shape = Readonly<{
   isSharp?: boolean
   /** How much light comes through: about 0.9, and from 1.5 on it glows. */
   light?: number
-  /** How thick the lead is around it, and between its own panes. */
+  /** How thick the lead is around it, where 0 is none, and between its own panes. */
   outer?: number
   inner?: number
   cut?: Cut
@@ -388,7 +388,8 @@ function* shade(
     const half = thickness[i] / 2 || 1
     /** How far it is from the edge of the lead: below zero in the lead. */
     const far = Math.sqrt(toX * toX + toY * toY) - half
-    const clear = clamp(far * GLASS_RESOLUTION * 0.5 + 0.5)
+    const hasLead = thickness[i] > 0
+    const clear = hasLead ? clamp(far * GLASS_RESOLUTION * 0.5 + 0.5) : 1
     const alpha = pane ? 1 : 1 - clear
     if (alpha === 0) continue
 

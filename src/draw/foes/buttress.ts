@@ -47,6 +47,7 @@ const allLegs = (of: (i: number) => { turn?: number; x?: number }) =>
 
 /** A bookend cast as a goat: its brow is a shield, and its back is not. */
 export const buttress: FoeGlass = {
+  scale: 0.59,
   parts: {
     tail: {
       at: [-58, -78],
@@ -80,7 +81,7 @@ export const buttress: FoeGlass = {
       ],
     },
     head: {
-      at: [36, -92],
+      at: [26, -92],
       late: 0.08,
       glass: [
         {
@@ -125,7 +126,7 @@ export const buttress: FoeGlass = {
     },
     horn: {
       on: "head",
-      at: [18, -32],
+      at: [18, -26],
       glass: [
         {
           points: limb(
@@ -155,9 +156,9 @@ export const buttress: FoeGlass = {
     // It scrapes the floor with its head down.
     windup: {
       pose: {
-        all: { x: -16 },
+        all: { x: -6 },
         body: { turn: 0.12, y: 8 },
-        head: { x: -14, y: 34, turn: 0.38 },
+        head: { x: -10, y: 30, turn: 0.32 },
         ...allLegs((i) => ({ turn: i < 2 ? -0.3 : 0.25 })),
       },
       steps: 18,
@@ -165,16 +166,16 @@ export const buttress: FoeGlass = {
     },
     strike: {
       pose: {
-        all: { x: 6 },
+        all: { x: 0 },
         body: { turn: 0.08, wide: 0.05 },
-        head: { x: 20, y: 22, turn: 0.16 },
+        head: { x: 4, y: 18, turn: 0.12 },
       },
       steps: 5,
     },
     rest: {
       pose: {
         body: { turn: -0.05, y: 6 },
-        head: { x: 0, y: 42, turn: 0.5 },
+        head: { x: -27, y: 30, turn: 0.42 },
         ...allLegs((i) => ({ turn: i < 2 ? 0.3 : -0.35 })),
       },
       steps: 14,

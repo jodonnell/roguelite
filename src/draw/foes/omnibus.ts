@@ -99,6 +99,7 @@ const EYES = {
 
 /** Three old books bound up in one strap, that go everywhere together. */
 export const omnibus: FoeGlass = {
+  scale: 0.61,
   parts: {
     farBoot: { at: [-34, -38], glass: boot },
     nearBoot: { at: [22, -38], glass: boot },
@@ -147,16 +148,16 @@ export const omnibus: FoeGlass = {
     },
     bookmark: {
       on: "top",
-      at: [-66, -20],
+      at: [-60, -20],
       isBehind: true,
-      late: 0.55,
-      bends: [2.9, 2.3, 1.9, 1.7],
+      late: 0.22,
+      bends: [2.5, 1.9, 1.7, 1.6],
       glass: [
         {
-          points: [0, -9, 40, -9, 88, -10, 76, 0, 88, 10, 40, 9, 0, 9],
+          points: [0, -9, 24, -9, 52, -10, 43, 0, 52, 10, 24, 9, 0, 9],
           colors: [RED],
           isSharp: true,
-          cut: (x) => Math.floor(x / 23),
+          cut: (x) => Math.floor(x / 14),
         },
       ],
     },
@@ -217,21 +218,21 @@ export const omnibus: FoeGlass = {
     // In the air it comes apart as far as the strap lets it.
     strike: {
       pose: {
-        all: { turn: 0.08 },
-        farBoot: { turn: 0.55, y: -6 },
-        nearBoot: { turn: -0.3, y: -6 },
-        low: { y: -6, turn: 0.06 },
-        middle: { y: -27, turn: -0.14 },
-        top: { y: -9, turn: -0.08 },
-        strap: { tall: 0.3, wide: -0.2 },
+        all: { turn: 0.04 },
+        farBoot: { turn: 0.55, y: -20, tall: -0.2 },
+        nearBoot: { turn: -0.3, y: -20, tall: -0.2 },
+        low: { y: 22, turn: 0.04 },
+        middle: { y: -12, turn: -0.08 },
+        top: { y: 0, turn: -0.05 },
+        strap: { tall: 0.12, wide: -0.2 },
       },
       steps: 6,
     },
     rest: {
       pose: {
-        farBoot: { x: -16, turn: 0.7, y: 12 },
-        nearBoot: { x: 16, turn: -0.7, y: 12 },
-        low: { y: 24, tall: -0.05 },
+        farBoot: { x: -16, turn: 0.7, y: 4 },
+        nearBoot: { x: 16, turn: -0.7, y: 4 },
+        low: { y: 20, tall: -0.05 },
         middle: { x: 10, turn: 0.05 },
         top: { x: -16, turn: -0.09, tall: -0.05 },
         strap: { tall: -0.02, turn: -0.03 },

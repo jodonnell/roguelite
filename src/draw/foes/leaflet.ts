@@ -45,6 +45,7 @@ const EYES = {
 
 /** A loose page that hops after whoever tore it out. */
 export const leaflet: FoeGlass = {
+  scale: 0.6,
   parts: {
     farLeg: { at: [-14, -22], glass: leg },
     nearLeg: { at: [10, -22], glass: leg },
@@ -54,11 +55,11 @@ export const leaflet: FoeGlass = {
     corner: {
       on: "left",
       at: [-54, -44],
-      late: 0.7,
+      late: 0.2,
       points: -2.2,
       glass: [
         {
-          points: [4, 2, -6, -22, -26, -20, -10, 8],
+          points: [6, 2, 4, -12, -7, -10, -4, 6],
           colors: ["#fff8e4"],
           isSharp: true,
         },
@@ -124,9 +125,9 @@ export const leaflet: FoeGlass = {
     // And flies as flat as a kite.
     strike: {
       pose: {
-        page: { turn: -0.12, y: -6 },
-        left: { turn: -0.12, wide: 0.12 },
-        right: { turn: 0.1, wide: 0.12 },
+        page: { turn: -0.1, y: -4, x: 4 },
+        left: { turn: -0.1, wide: -0.08 },
+        right: { turn: 0.1, wide: -0.06 },
         farLeg: { turn: 0.9, y: -4 },
         nearLeg: { turn: 0.6, y: -4 },
       },
@@ -135,7 +136,7 @@ export const leaflet: FoeGlass = {
     rest: {
       pose: {
         page: { y: 12 },
-        left: { turn: -0.06 },
+        left: { turn: -0.06, wide: -0.08 },
         right: { turn: 0.12 },
         eyes: { y: 6 },
         mouth: { y: 4 },

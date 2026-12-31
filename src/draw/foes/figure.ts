@@ -464,11 +464,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     if (mood !== look) {
       // Each mood begins with a jolt, so that the change is seen.
       if (mood && foe.mood !== "idle") {
-        squash.hit(foe.mood === "strike" ? 0.16 : -0.12)
+        squash.hit(foe.mood === "strike" ? 0.1 : -0.1)
       }
       mood = look
     }
-    if (down === 0 && wasDown > 5) squash.hit(-Math.min(0.24, wasDown * 0.014))
+    if (down === 0 && wasDown > 5) squash.hit(-Math.min(0.18, wasDown * 0.012))
     squash.step()
     tilt.step(0)
     const pose = poseOf(foe)
@@ -548,6 +548,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         )
         joint.flash(flashSteps > 0)
       }
+      // It stands on its feet, or on whatever else is lowest.
+      root.y -= Math.max(0, edges(false).bottom - y)
       const shade = Math.round(255 * light)
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))

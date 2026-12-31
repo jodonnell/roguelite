@@ -1,7 +1,7 @@
 import type { Glass } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { disc, eyes, NIGHT, NO_LEAD } from "./pieces"
 
 const PINK = "#f0708f"
 const DEEP_PINK = "#c84478"
@@ -16,13 +16,13 @@ const flame = (out: string, light: number): Glass => [
     ],
     colors: [out],
     light,
-    outer: 4.6,
+    outer: NO_LEAD,
   },
   {
     points: [-7, -2, -7, -14, 1, -34, 8, -14, 7, -2, 0, 1],
     colors: ["#fff6c0"],
     light: 1.8,
-    outer: 1.4,
+    outer: NO_LEAD,
   },
 ]
 
@@ -146,6 +146,7 @@ export const puddlewick: FoeGlass = {
       on: "head",
       at: [2, -20],
       late: 0.6,
+      light: FLAME,
       looks: {
         idle: flame(FLAME, 1.6),
         windup: flame("#ff5a24", 1.8),
@@ -169,8 +170,8 @@ export const puddlewick: FoeGlass = {
     strike: {
       pose: {
         skirt: { turn: 0.06, wide: 0.12, tall: -0.08 },
-        trunk: { turn: 0.5, tall: -0.05 },
-        head: { turn: 0.62, x: 4 },
+        trunk: { turn: 0.42, tall: -0.05 },
+        head: { turn: 0.5, x: 0 },
         flame: { tall: 0.1, wide: 0.2 },
       },
       steps: 6,

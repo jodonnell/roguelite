@@ -2,7 +2,7 @@ import { fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes } from "./pieces"
+import { disc, eyes, NO_LEAD } from "./pieces"
 
 const CRIMSON = "#c22a48"
 const PLUM = "#6a3f9a"
@@ -24,23 +24,23 @@ const flame: Glass = [
     points: [-10, 0, -9, -15, -1, -42, 9, -16, 9, 0, 0, 5],
     colors: [FLAME],
     light: 1.7,
-    outer: 4,
+    outer: NO_LEAD,
   },
   {
     points: [-4, 0, -3, -9, 0, -20, 4, -9, 4, 0],
     colors: ["#fff6c0"],
     light: 1.8,
-    outer: 1.2,
+    outer: NO_LEAD,
   },
 ]
 
 /** Where the candles stand, and how tall they are. */
 const CANDLES = [
-  [-66, -84, 30],
-  [-38, -112, 38],
-  [0, -128, 44],
-  [38, -116, 36],
-  [64, -88, 26],
+  [-66, -84, 16],
+  [-38, -112, 14],
+  [0, -128, 16],
+  [38, -116, 12],
+  [64, -88, 14],
 ] as const
 
 const flames = Object.fromEntries(
@@ -51,6 +51,7 @@ const flames = Object.fromEntries(
       at: [x, y - height],
       isBehind: true,
       late: 0.55,
+      light: FLAME,
       glass: flame,
     } as const,
   ]),
@@ -75,7 +76,7 @@ const EYES = {
 
 /** A beetle that carries lit candles on its back, and runs people over. */
 export const candleback: FoeGlass = {
-  scale: 0.52,
+  scale: 0.475,
   parts: {
     ...Object.fromEntries(
       LEGS.map((x, i) => [`leg${i}`, { at: [x, -38], glass: leg } as const]),
@@ -138,7 +139,7 @@ export const candleback: FoeGlass = {
     },
     ...flames,
     head: {
-      at: [54, -58],
+      at: [32, -58],
       late: 0.12,
       glass: [
         {
@@ -179,7 +180,7 @@ export const candleback: FoeGlass = {
       pose: {
         all: { x: -14, turn: 0.1 },
         shell: { y: 6, turn: -0.06 },
-        head: { x: -14, y: 18, turn: 0.5 },
+        head: { x: -8, y: 18, turn: 0.42 },
         ...allFlames(() => ({ tall: 1.15, wide: 0.35 })),
         ...allLegs((i) => ({ turn: i < 2 ? 0.35 : -0.3 })),
       },
@@ -189,7 +190,7 @@ export const candleback: FoeGlass = {
     strike: {
       pose: {
         all: { turn: 0.05 },
-        head: { x: 14, y: 12, turn: 0.42 },
+        head: { x: -6, y: 12, turn: 0.36 },
         ...allFlames(() => ({ tall: 0.75, wide: 0.1 })),
       },
       steps: 5,
@@ -198,7 +199,7 @@ export const candleback: FoeGlass = {
     rest: {
       pose: {
         shell: { y: 20 },
-        head: { x: 4, y: 24, turn: 0.24 },
+        head: { x: -18, y: 18, turn: 0.2 },
         ...allFlames(() => ({ tall: -0.62, wide: -0.35 })),
         ...allLegs((i) => ({ turn: i < 2 ? 0.95 : -0.95, x: i < 2 ? -8 : 8 })),
       },

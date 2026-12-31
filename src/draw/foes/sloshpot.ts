@@ -34,15 +34,15 @@ export const sloshpot: FoeGlass = {
     pot: { at: [0, -10], hops: 0.3 },
     quill: {
       on: "pot",
-      at: [-14, -88],
+      at: [-10, -66],
       late: 0.45,
       glass: [
         {
           points: [
-            -4, 10, -12, -20, -30, -56, -26, -88, -10, -64, 3, -22, 4, 10,
+            -4, 10, -10, -12, -21, -32, -18, -52, -6, -38, 3, -14, 4, 10,
           ],
           colors: [QUILL, "#ffd98a"],
-          cut: (_, y) => Math.floor((y + 100) / 24),
+          cut: (_, y) => Math.floor((y + 60) / 16),
           outer: 5,
         },
       ],
@@ -159,8 +159,8 @@ export const sloshpot: FoeGlass = {
     windup: {
       pose: {
         pot: { wide: 0.2, tall: -0.13 },
-        blob: { tall: 0.5, wide: 0.3 },
-        quill: { x: -16, turn: -0.5 },
+        blob: { tall: -0.1, wide: 0.3 },
+        quill: { x: -8, turn: -0.3 },
         ink: { y: -10, tall: 0.35 },
         farFoot: { x: -10 },
         nearFoot: { x: 10 },
@@ -170,9 +170,9 @@ export const sloshpot: FoeGlass = {
     },
     strike: {
       pose: {
-        pot: { wide: -0.16, tall: 0.24, y: -6 },
-        blob: { tall: -0.5, wide: -0.3, y: -10 },
-        quill: { turn: 0.3, y: -14 },
+        pot: { wide: -0.14, tall: 0.09, y: 0 },
+        blob: { tall: -0.75, wide: -0.3, y: 0 },
+        quill: { turn: 0.3, y: 16 },
         ink: { y: -4, tall: -0.2 },
       },
       steps: 4,

@@ -55,6 +55,7 @@ const gape = (a: number, b: number): Shape =>
 
 /** The weight of a great clock, with a moon asleep in it. */
 export const moonbob: FoeGlass = {
+  scale: 0.68,
   parts: {
     weight: {
       at: [0, -12],

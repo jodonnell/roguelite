@@ -55,20 +55,20 @@ const eye = (white: Shape["points"], x: number, y: number, big = 1): Glass => [
 
 /** A book that has grown teeth, and flies with its own pages. */
 export const biter: FoeGlass = {
-  scale: 0.62,
+  scale: 0.46,
   parts: {
-    body: { at: [-50, -42] },
+    body: { at: [-28, -52] },
     farWing: {
       on: "body",
       at: [2, -8],
-      glass: pages(-2, -1.1, 3, 92),
+      glass: pages(-2, -1.1, 3, 72),
       late: 0.5,
       points: -1.8,
     },
     nearWing: {
       on: "body",
       at: [-4, -6],
-      glass: pages(-2.9, -1.75, 5, 108),
+      glass: pages(-2.9, -1.75, 5, 68),
       late: 0.5,
       points: -2.4,
     },
@@ -84,12 +84,12 @@ export const biter: FoeGlass = {
     },
     tongue: {
       on: "body",
-      at: [16, 6],
-      late: 0.6,
-      bends: [0, -0.1, 0.15, 0.3],
+      at: [16, 2],
+      late: 0.25,
+      bends: [0, -0.1, 0.08, 0.16],
       glass: [
         {
-          points: [0, -9, 40, -12, 84, -10, 104, 0, 84, 10, 40, 11, 0, 8],
+          points: [0, -9, 36, -12, 76, -10, 92, 0, 76, 10, 36, 11, 0, 8],
           colors: ["#ff4a5e"],
           cut: (_, y) => (y < 0 ? 0 : 1),
           inner: 2.4,
@@ -140,7 +140,7 @@ export const biter: FoeGlass = {
     },
     eye: {
       on: "upper",
-      at: [72, -36],
+      at: [72, -32],
       blinks: true,
       looks: {
         idle: eye(ellipse(2, 1, 10, 11, 12), 5, 2),
@@ -163,7 +163,7 @@ export const biter: FoeGlass = {
   poses: {
     idle: {
       pose: {
-        upper: { turn: -0.17 },
+        upper: { turn: -0.15 },
         lower: { turn: 0.13 },
         gullet: { tall: -0.74 },
         tongue: { wide: -0.25 },
@@ -172,11 +172,11 @@ export const biter: FoeGlass = {
     // It rears up, and shows all of its teeth.
     windup: {
       pose: {
-        body: { x: -22, turn: -0.3 },
-        upper: { turn: -0.62 },
-        lower: { turn: 0.52 },
-        gullet: { tall: 0.12 },
-        nearWing: { turn: 0.55, tall: 0.12 },
+        body: { x: -9, turn: -0.05 },
+        upper: { turn: -0.26 },
+        lower: { turn: 0.25 },
+        gullet: { tall: -0.35 },
+        nearWing: { turn: 0.55 },
         farWing: { turn: 0.5 },
         eye: { wide: 0.2, tall: 0.2 },
       },
@@ -185,25 +185,25 @@ export const biter: FoeGlass = {
     },
     strike: {
       pose: {
-        body: { x: 16, turn: 0.06 },
-        upper: { turn: -0.4 },
-        lower: { turn: 0.34 },
-        gullet: { tall: -0.3 },
+        body: { x: 2, turn: 0.02 },
+        upper: { turn: -0.17 },
+        lower: { turn: 0.13 },
+        gullet: { tall: -0.55 },
         tongue: { wide: -0.1 },
-        nearWing: { turn: -0.75, wide: -0.1 },
-        farWing: { turn: -0.9 },
+        nearWing: { turn: -0.35, wide: -0.1 },
+        farWing: { turn: -0.4 },
       },
       steps: 5,
     },
     // It hangs in the air with its mouth full of nothing.
     rest: {
       pose: {
-        body: { turn: 0.3, y: 8 },
+        body: { turn: 0.02, x: -9 },
         upper: { turn: -0.06 },
         lower: { turn: 0.1 },
         gullet: { tall: -0.9 },
-        nearWing: { turn: -0.7, tall: -0.12 },
-        farWing: { turn: -0.6 },
+        nearWing: { turn: -0.3, tall: -0.12 },
+        farWing: { turn: -0.3 },
       },
       steps: 16,
       ease: easeIn,
@@ -215,13 +215,13 @@ export const biter: FoeGlass = {
     const calm = mood === "idle" ? 1 : 0.2
     const chew = Math.sin(time * 0.17) * 0.07 * calm
     // It snaps as it flies.
-    const snap = mood === "strike" ? Math.sin(foe.moodSteps * 0.62) * 0.3 : 0
+    const snap = mood === "strike" ? Math.sin(foe.moodSteps * 0.62) * 0.11 : 0
     const isAiming = mood === "windup" || mood === "strike"
     const aim = isAiming ? Math.atan2(foe.aimY, Math.abs(foe.aimX) || 1) : 0
     return {
       body: {
         y: Math.sin(time * 0.17 + 1) * 5 * calm,
-        turn: aim * 0.55 + ahead * 0.012 * calm,
+        turn: aim * 0.1 + ahead * 0.012 * calm,
       },
       nearWing: { turn: flap * (mood === "rest" ? 0.12 : 0.34) },
       farWing: { turn: -flap * (mood === "rest" ? 0.1 : 0.3) },

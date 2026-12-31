@@ -40,9 +40,10 @@ const glasses: Glass = [-2, 28].map((x) => ({
 
 /** The ghost of a librarian. It has a long bill for whoever kept a book. */
 export const overdue: FoeGlass = {
+  scale: 0.56,
   parts: {
     sack: {
-      at: [-46, -96],
+      at: [-26, -96],
       late: 0.45,
       hangs: true,
       looks: {
@@ -69,8 +70,8 @@ export const overdue: FoeGlass = {
       glass: [
         {
           points: [
-            -40, -12, 34, -12, 40, 14, 34, 34, 22, 26, 10, 48, -6, 30, -22, 54,
-            -34, 32, -58, 44, -54, 14,
+            -40, -12, 34, -12, 38, 12, 32, 28, 22, 20, 10, 36, -6, 22, -22, 40,
+            -34, 24, -52, 32, -50, 12,
           ],
           colors: [LAVENDER, "#8f78e0", DEEP],
           cut: (x, y) => Math.floor((x - y * 0.1 + 60) / 24),
@@ -184,30 +185,30 @@ export const overdue: FoeGlass = {
     bill: {
       on: "arm",
       at: [54, -2],
-      late: 0.5,
+      late: 0.12,
       isBehind: true,
       bends: [1.2, 1.5, 1.8, 1.6, 1.3],
       glass: [
         {
-          points: [0, -18, 104, -18, 98, -9, 108, 0, 98, 9, 104, 18, 0, 18],
+          points: [0, -18, 58, -18, 53, -9, 61, 0, 53, 9, 58, 18, 0, 18],
           colors: [PAPER, "#ffe2a0"],
           isSharp: true,
           light: 1.1,
           cut: (x) => Math.floor(x / 26),
         },
-        ...[14, 30, 46, 62, 78].map(line),
+        ...[12, 26, 40].map(line),
       ],
     },
   },
   poses: {
-    idle: { pose: { arm: { turn: 0.5 } } },
+    idle: { pose: { arm: { turn: -0.15, wide: -0.2 } } },
     // It draws itself up, with the bill high over its head.
     windup: {
       pose: {
         all: { x: -10, turn: -0.1 },
-        gown: { tall: 0.16, wide: -0.06 },
+        gown: { tall: 0.08, wide: -0.06 },
         head: { turn: 0.12, x: 6 },
-        arm: { turn: -2.1, wide: 0.15 },
+        arm: { turn: -1.6, wide: -0.35 },
         bill: { wide: 0.2, tall: 0.2 },
         glasses: { y: 4 },
       },
@@ -216,19 +217,19 @@ export const overdue: FoeGlass = {
     },
     strike: {
       pose: {
-        all: { turn: 0.36, x: 6 },
+        all: { turn: 0.16, x: -20 },
         head: { turn: -0.2, x: 6 },
-        arm: { turn: -0.2, wide: 0.3 },
+        arm: { turn: -0.35, wide: -0.4 },
         bill: { wide: 0.2, tall: 0.2 },
       },
       steps: 6,
     },
     rest: {
       pose: {
-        all: { turn: 0.08, y: 4 },
+        all: { turn: 0.06, y: 0 },
         gown: { tall: -0.12 },
         head: { turn: 0.2, y: 4 },
-        arm: { turn: 1.1 },
+        arm: { turn: 0, wide: -0.3 },
         glasses: { y: 9, turn: 0.12 },
       },
       steps: 16,
