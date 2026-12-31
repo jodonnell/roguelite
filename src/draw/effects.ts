@@ -1,17 +1,16 @@
-import { Container, type PointData } from "pixi.js"
+import type { Container, PointData } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
 import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
-import type { FindName } from "@/src/sim/finds"
 import { CELL } from "@/src/sim/grid"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
 import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import { createPops } from "./effects/pops"
 import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
-import { createPart } from "./glass/part"
 import { heroLooks } from "./heroes"
 import { openDoors, shutDoor } from "./sparks/doors"
 import { createNumbers } from "./sparks/numbers"
@@ -39,12 +38,6 @@ type Effects = Readonly<{
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
 }>
-
-/** A small picture of the find that did something. */
-type Pop = { picture: Container; age: number; steps: number }
-const POP_SIZE = 0.42
-const POP_OVER = 78
-const POP_RISES = 34
 
 /** Rings wider than this are followed by others. */
 const WIDE_RING = 500
@@ -119,10 +112,8 @@ export const createEffects = (
   sparks.behind.addChild(wrecks.view)
   const numbers = createNumbers(FONT)
   const { say } = numbers
-  /** The pictures of finds that have just done something. */
-  const popping = new Container()
-  let pops: Pop[] = []
-  sparks.front.addChild(popping, numbers.view)
+  const pops = createPops()
+  sparks.front.addChild(pops.view, numbers.view)
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
@@ -347,17 +338,6 @@ export const createEffects = (
       : { x: (left + right) / 2, y: top }
     dust(foot, { count: 16, vx: isTall ? inwards * 3 : 0, speed: 9, size: 34 })
     glint({ x: foot.x, y: (top + bottom) / 2 }, 2, GOLD[1])
-  }
-
-  const pop = ({ x, y }: PointData, name: FindName) => {
-    const { emblem, pops: steps } = findLooks[name]
-    if (!steps) return
-    const picture = createPart(emblem).view
-    // Over whoever it happens to, so that nobody is hidden by it.
-    picture.position.set(x, y - POP_OVER)
-    picture.scale.set(0)
-    popping.addChild(picture)
-    pops.push({ picture, age: 0, steps })
   }
 
   const show = (event: GameEvent, run: Run) => {
@@ -695,7 +675,7 @@ export const createEffects = (
           size: 22,
           inFront: 2,
         })
-        pop(event, event.find)
+        pops.add(event, event.find)
         break
       }
       case "nip":
@@ -722,8 +702,7 @@ export const createEffects = (
         break
       }
       case "room": {
-        for (const { picture } of pops) picture.destroy()
-        pops = []
+        pops.clear()
         sparks.clear()
         wrecks.clear()
         numbers.clear()
@@ -809,19 +788,7 @@ export const createEffects = (
         finale =
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }
-      for (const one of pops) {
-        one.age += 1
-        const part = one.age / one.steps
-        // It springs up, hangs there, and shrinks away.
-        const grown = Math.min(1, one.age / 7)
-        const over = 1 + 0.5 * Math.sin(grown * Math.PI)
-        const left = Math.min(1, (one.steps - one.age) / 8)
-        one.picture.scale.set(POP_SIZE * grown * over * left)
-        one.picture.y -= (POP_RISES / one.steps) * 2 * (1 - part)
-        one.picture.rotation = Math.sin(one.age * 0.5) * 0.14 * (1 - part)
-        if (one.age >= one.steps) one.picture.destroy()
-      }
-      pops = pops.filter(({ age, steps }) => age < steps)
+      pops.step()
     },
     draw(alpha) {
       sparks.draw(isStill ? 0 : alpha)
