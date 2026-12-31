@@ -97,3 +97,6 @@ Under "A foe":
 15% longer there, as it meets the foes in another way and needs 6% more steps. So `stepFurniture.ts` no longer works out the ledges of
 the furniture when nobody can stand on them. That takes 10% off, and all goes as before, step for step. I changed neither the test nor its limit.
 It is still the test that is nearest to it.
+
+`test/tester/gates.test.ts` may take 5 seconds, takes 5 and more at GitHub, and fails there now and then. It did so on `main` too (`afd9163f`),
+and it is no slower with the new foes, so I left it as it is. It should do less, or go into `longFiles.ts`.
