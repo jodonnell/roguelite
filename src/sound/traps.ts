@@ -500,6 +500,33 @@ const VOICES: Readonly<Record<TrapName, TrapVoice>> = {
       }
     },
   },
+  blot: {
+    // The pot creaks on its rope and tips, and gulps itself empty, quicker and quicker.
+    windup(synth) {
+      creak(synth, { from: 300, to: 170, attack: 0.18, loud: 0.3 })
+      for (const [i, after] of beats(8, 0.68, 0.75).entries()) {
+        const at = 0.22 + after
+        const from = 330 - i * 26
+        gulp(synth, { from, to: from * 0.55, after: at, loud: 0.34 })
+      }
+      const pour = { after: 0.3, attack: 0.5, length: 0.14, loud: 0.3 }
+      noise(synth, { filter: "lowpass", from: 260, to: 800, ...pour })
+    },
+    strike(synth) {
+      thump(synth, 58, 0.6, 0.24, 0.5)
+      const surge = { attack: 0.16, hold: 0.1, length: 0.6, loud: 0.42 }
+      noise(synth, { filter: "lowpass", from: 900, to: 240, ...surge })
+      tone(synth, {
+        from: 73,
+        to: 110,
+        wobble: { rate: 9, depth: 7 },
+        ...surge,
+      })
+    },
+    blow(synth) {
+      gulp(synth, { from: 220, to: 90, loud: 0.4 })
+    },
+  },
   yawn: {
     // A yawn of stone, so wide that one has to yawn along.
     windup(synth) {
@@ -547,9 +574,26 @@ const ofAny: Partial<Record<TrapAct, (synth: Synth, trap: TrapName) => void>> =
         ...spring,
       })
     },
-    // The cuckoo counts along.
-    tick(synth) {
+    // The cuckoo counts along, and the ink comes on, wave after wave.
+    tick(synth, trap) {
+      if (trap === "blot") {
+        const roll = { attack: 0.2, hold: 0.04, length: 0.34 }
+        noise(synth, {
+          filter: "lowpass",
+          from: vary(300, 0.2),
+          to: 620,
+          loud: 0.26,
+          ...roll,
+        })
+        gulp(synth, { from: vary(120, 0.2), to: 64, after: 0.2, loud: 0.26 })
+        return
+      }
       bell(synth, { pitch: pitchOf("E5"), length: 0.25, loud: 0.2 })
+    },
+    // Something is gone, and all that was in it.
+    lost(synth) {
+      gulp(synth, { from: 260, to: 70, length: 0.2, loud: 0.4 })
+      tinkle(later(synth, 0.06), 4, 0.05)
     },
     prize(synth, trap) {
       // Gold under the rug, and silver on the shelves.

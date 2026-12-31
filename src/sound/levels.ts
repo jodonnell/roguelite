@@ -87,6 +87,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "torch 2": 2.75,
   "torch 3": 0.66,
   toyRam: 2.73,
+  "trap blot": 1.41,
   "trap choir": 0.77,
   "trap cuckoo": 0.47,
   "trap express": 0.33,

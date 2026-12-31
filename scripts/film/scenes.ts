@@ -31,6 +31,7 @@ import { newRun, withIdea } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { filmsOfBell } from "./bellguard"
 import { runInRoom } from "../sheets/runs"
+import { chase } from "./chase"
 import { millerScenes } from "./miller"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
@@ -211,6 +212,19 @@ const entrance = (part: number, hero: HeroName) => (): Scene => {
 const hall =
   (room: RoomName, column: number, floor: number, press: Press) => () =>
     inRoom({ room, column, floor, press, steps: 180, hero: "foxglove" })
+
+/** The ink is after somebody who knows the way. */
+const chased =
+  (hero: HeroName, how: Parameters<typeof chase>[0], from = 2) =>
+  () =>
+    inRoom({
+      room: "runOn",
+      hero,
+      column: from,
+      floor: 13,
+      press: chase(how),
+      steps: 800,
+    })
 
 /** One hall in several parts of the castle, won, to lay the pictures side by side. */
 const same =
@@ -1364,6 +1378,10 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "hall-dolls": hall("dollsHouse", 10, 33, strikeAt(20)),
   "hall-chimneys": hall("chimneyRow", 12, 12, strikeAt(20)),
   "hall-vane": hall("vaneRoof", 13, 14, strikeAt(20)),
+  "chase-low": chased("doorward", {}),
+  "chase-high": chased("foxglove", { isBold: true }),
+  "chase-back": chased("magpie", { way: -1 }, 93),
+  "chase-late": chased("bellguard", { waits: 130 }, 8),
   "same-dance-quiet": same("danceFloor", 1, 24, 24),
   "same-dance-attic": same("danceFloor", 2, 24, 24),
   "same-well-attic": same("spikeWell", 2, 5, 16),

@@ -102,12 +102,13 @@ const toss = (foe: Foe, speed: number) => {
 
 const harm = (trap: Trap, run: Run) => {
   const kind = trapKind(trap.kind)
-  const { again, tosses } = kind
+  const { again, tosses, isMerciful, onCatch } = kind
   if (again && trap.moodSteps % again === 0) trap.struck = []
   const harms = kind.harms(trap)
-  for (const box of harms) {
+  for (const [i, box] of harms.entries()) {
     if (box.spares !== "hero" && overlaps(box, boxOf(run.hero))) {
-      hurtHero(run, kind.damage, middleOf(box), { trap: trap.kind })
+      hurtHero(run, kind.damage, middleOf(box), { trap: trap.kind, isMerciful })
+      onCatch?.(trap, run, i)
     }
   }
   for (const foe of run.rooms[run.at].foes) {

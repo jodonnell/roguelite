@@ -108,6 +108,7 @@ const TRAPS: Partial<Record<TrapName, readonly Placed[]>> = {
     { glass: 5, x: -206, y: -178 },
   ],
   upright: [{ glass: 0 }],
+  blot: [{ glass: 0 }],
   yawn: [
     { glass: 2, x: -80 },
     { glass: 2, x: 80, wide: -1 },

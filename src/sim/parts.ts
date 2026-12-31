@@ -182,6 +182,7 @@ export const parts: readonly Part[] = [
       "eggTimer",
       "quarterPast",
       "redPen",
+      "runOn",
       "contraryRoom",
       "cuckooStair",
       "guardedHoard",

@@ -78,6 +78,7 @@ import { twoMinds } from "./twoMinds"
 import { lostSong } from "./lostSong"
 import { goodRoom } from "./goodRoom"
 import { redPen } from "./redPen"
+import { runOn } from "./runOn"
 import { landing } from "./landing"
 import { margin } from "./margin"
 import { ridge } from "./ridge"
@@ -196,6 +197,7 @@ export const rooms = {
   ovenDoor,
   doubleBed,
   snoringRoof,
+  runOn,
 } satisfies Record<string, RoomTemplate>
 
 export type RoomName = keyof typeof rooms

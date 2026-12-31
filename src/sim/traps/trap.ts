@@ -80,6 +80,10 @@ export type TrapKind = Readonly<{
   act: (trap: Trap, run: Run) => void
   /** Where it hurts. It is only asked in a strike. */
   harms: (trap: Trap) => readonly Harm[]
+  /** It wears a hero down, but never takes the last of its health. */
+  isMerciful?: boolean
+  /** What it does with a hero that is in what `harms` tells, hurt or not. */
+  onCatch?: (trap: Trap, run: Run, harm: number) => void
   /** What a weapon can hit, and what comes of it: whether it felt like a blow. */
   handles?: (trap: Trap) => readonly Box[]
   onBlow?: (trap: Trap, run: Run, blow: Blow) => boolean
@@ -111,6 +115,8 @@ export type TrapAct =
   | "prize"
   /** It has counted something, and shows how much is left. */
   | "tick"
+  /** It has done away with something that was there to be had. */
+  | "lost"
 
 export const boxOfPlan = ({ column, row, columns, rows }: TrapPlan): Box => ({
   left: column * CELL,
