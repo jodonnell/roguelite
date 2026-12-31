@@ -36,7 +36,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
-  const hud = createHud(hands)
+  const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
   const showCursor = createCursor(app)
@@ -55,7 +55,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       effects.view,
     ],
   })
-  const edge = new Container({ children: [hud.view, hero.gauge, story.view] })
+  const edge = new Container({ children: [hud.view, story.view] })
   const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
 

@@ -23,17 +23,21 @@ const LEFT = 760
 const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
 
+/** Its knack has the key of the spell, if it has one. */
+const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
+  if (knack) return [["spell", knack.split(",")[0]]]
+  return fireflies > 0 ? [["spell", "Send out fireflies"]] : []
+}
+
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats }: Run): [Deed, string][] => [
+const deedsOf = ({ stats, heir }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
   ["attack", "Attack"],
   ["plunge", "Plunge, in the air"],
   ["drop", "Drop through a floor"],
   ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
-  ...(stats.fireflies > 0
-    ? ([["spell", "Send out fireflies"]] as [Deed, string][])
-    : []),
+  ...spellOf(heroes[heir.hero].knack, stats.fireflies),
 ]
 
 /** The castle as far as it is known, below the heir. */

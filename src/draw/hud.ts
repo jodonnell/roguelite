@@ -56,7 +56,7 @@ const ownBox = ({ stats }: Run) => ({
   left: 0,
   right: LEFT + panesOf(stats.health) * HEALTH.width + 90,
   top: 0,
-  bottom: TOP + 88,
+  bottom: TOP + 110,
 })
 
 /** Red at the edges of the picture, and nothing in its middle. */
@@ -83,7 +83,8 @@ const lordOf = (run: Run) =>
   run.rooms[run.at].foes.find(({ kind }) => (foes[kind] as FoeKind).isBoss)
 
 /** What has to be known in a fight, around the edge of the picture. */
-export const createHud = (hands: Hands): Hud => {
+/** `gauge` shows how it stands with the knack of the hero. */
+export const createHud = (hands: Hands, gauge: Container): Hud => {
   const danger = createDanger()
   const bar = createBar({ ...HEALTH, colors: HEALTH_COLORS })
   bar.view.position.set(LEFT, TOP)
@@ -115,7 +116,7 @@ export const createHud = (hands: Hands): Hud => {
   const lordName = say("", STAGE_WIDTH / 2, BOSS_Y - 34, { size: 32 })
   const lord = new Container({ children: [lordBar.view, lordName], alpha: 0 })
 
-  own.addChild(bar.view, amount, coin, gold, firefly)
+  own.addChild(bar.view, amount, coin, gold, firefly, gauge)
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
