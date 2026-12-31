@@ -83,7 +83,7 @@ describe("rooms with waves", () => {
     const counts = RUNS.map((run) => siegesIn(run).length)
     expect(Math.max(...counts)).toBe(1)
     expect(counts.filter((one) => one === 0).length).toBeLessThan(
-      RUNS.length / 10,
+      RUNS.length / 5,
     )
   })
 

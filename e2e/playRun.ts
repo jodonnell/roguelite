@@ -137,7 +137,14 @@ const goOn = (page: Page) =>
     let held: Partial<Buttons> = {}
     return playOn("get out by the door", (run) => {
       const { castle, hero, at } = run
-      if (from >= 0) return at === from ? held : "done"
+      const isShut = run.lordDoors.some(
+        ({ room, state }) => room === at && state === "shut",
+      )
+      if (from >= 0) {
+        if (at !== from) return "done"
+        // The great door of a lord is opened by the key that takes things up.
+        return { ...held, up: isShut && run.step % 12 < 3 }
+      }
       from = at
       const away = new Map([[castle.boss, 0]])
       for (const [room, doorsAway] of away) {
@@ -153,6 +160,13 @@ const goOn = (page: Page) =>
       hero.x = (door.left + door.right) / 2
       hero.y = side === "bottom" ? door.top + hero.height : door.bottom
       hero.vy = side === "top" ? -20 : 0
+      const lords = run.lordDoors.find(
+        ({ room, to }) => room === at && to === exit.to,
+      )
+      if (lords && lords.state === "shut") {
+        // It stands before it, and runs against it in vain.
+        hero.x = side === "left" ? door.right + 120 : door.left - 120
+      }
       held = { [side === "top" ? "jump" : side]: true }
       return held
     })

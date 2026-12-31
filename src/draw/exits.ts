@@ -117,7 +117,14 @@ export const createExitsView = () => {
   const enter = (run: Run) => {
     for (const exit of exits) exit.view.destroy({ children: true })
     const seed = castleSeed(run)
-    exits = openWays(run).map((way) =>
+    // The great door of a lord says by itself what it is.
+    const lords = run.lordDoors.map(({ room, to }) =>
+      room === run.at ? to : -1,
+    )
+    const ways = openWays(run).filter(
+      ({ to }) => to === null || !lords.includes(to),
+    )
+    exits = ways.map((way) =>
       createExit(
         way,
         way.to === null

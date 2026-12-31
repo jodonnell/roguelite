@@ -3,6 +3,7 @@ import { CELL, cellAt } from "@/src/sim/grid"
 import { pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import type { Room, Run } from "@/src/sim/state"
+import { isOnThreshold } from "@/src/sim/threshold"
 
 /*
  * Auntie Drizzle sells finds from the ribs of a large umbrella, under which it
@@ -39,14 +40,16 @@ const isFree = (
 /** Where there is room for somebody who sits there: the middle of its feet. */
 export const placesIn = (room: Room): Place[] =>
   room.grid.flatMap((cells, row) =>
-    cells.flatMap((_, column) =>
-      column >= FROM_WALL &&
-      column < cells.length - FROM_WALL &&
-      row > OVER &&
-      isFree(room, column, row)
-        ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
-        : [],
-    ),
+    cells.flatMap((_, column) => {
+      const place = { x: (column + 0.5) * CELL, y: row * CELL }
+      return column >= FROM_WALL &&
+        column < cells.length - FROM_WALL &&
+        row > OVER &&
+        isFree(room, column, row) &&
+        !isOnThreshold(room, place)
+        ? [place]
+        : []
+    }),
   )
 
 /** Has her sit down in one of the halls, if she comes to this part of the castle. */

@@ -32,6 +32,8 @@ type Options = Readonly<{
   /** What they know of hidden rooms. Without it, there are none. */
   lore?: Lore
   isBySmallDoor?: boolean
+  /** The halls of lords that the family knows. */
+  met?: readonly RoomName[]
   /** How many heirs have gone before. */
   gone?: number
   /** The part of the castle. Its lord ends the run, unless another is the last. */
@@ -58,6 +60,7 @@ export const newRun = ({
   lore,
   isBySmallDoor,
   gone,
+  met,
   part = 0,
   last = part,
   // Or half of what is tested would be missing in most castles.
@@ -74,6 +77,7 @@ export const newRun = ({
     lore,
     isBySmallDoor,
     gone,
+    met,
     part,
     last,
     holds,
