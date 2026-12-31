@@ -149,7 +149,7 @@ export const moonbob: FoeGlass = {
     strike: { pose: { moon: { turn: 0.1 } }, steps: 8 },
     rest: { pose: { moon: { turn: 0.35, y: 3 } }, steps: 20, ease: easeOut },
   },
-  stirs({ foe: { mood }, time }) {
+  stirs({ foe: { mood }, time, ahead }) {
     const breath = Math.sin(time * 0.05)
     const reel = mood === "rest" ? Math.sin(time * 0.11) : 0
     const twinkle = (i: number) => ({
@@ -158,12 +158,18 @@ export const moonbob: FoeGlass = {
       turn: Math.sin(time * 0.02 + i) * 0.4,
     })
     return {
-      moon: { turn: (mood === "idle" ? breath * 0.06 : 0) + reel * 0.3 },
+      moon: {
+        turn:
+          (mood === "idle" ? breath * 0.06 : 0) +
+          reel * 0.3 -
+          (mood === "strike" ? ahead * 0.02 : 0),
+      },
       mouth: {
         tall: mood === "idle" ? breath * 0.35 : 0,
         wide: mood === "idle" ? breath * 0.2 : 0,
       },
-      eyes: { turn: 0 },
+      // Its eyes stay behind when it flies.
+      eyes: { x: mood === "strike" ? -ahead * 0.35 : 0 },
       starA: twinkle(0),
       starB: twinkle(1),
       starC: twinkle(2),
