@@ -10,11 +10,17 @@ import type { Castle } from "./castle"
 
 /** This far from the start they are as they are drawn. */
 const KIND_UNTIL = 1
+/** They are as bold as they get once so many heirs have gone. For the first they are kind. */
+const FULL_AFTER = 3
 
-export const boldnessAt = (away: number, { rooms, boss }: Castle): number => {
+export const boldnessAt = (
+  away: number,
+  { rooms, boss }: Castle,
+  gone: number,
+): number => {
   const last = Math.max(KIND_UNTIL + 1, rooms[boss].away - 1)
   const part = (away - KIND_UNTIL) / (last - KIND_UNTIL)
-  return Math.max(0, Math.min(1, part))
+  return Math.max(0, Math.min(1, part)) * Math.min(1, gone / FULL_AFTER)
 }
 
 /** Something between what it is where they are kind, and where they are bold. */

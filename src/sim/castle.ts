@@ -1,3 +1,4 @@
+import { ALL_OPEN, type Almanac } from "./almanac"
 import { draw, type Keeper, pick } from "./random"
 import { type RoomName, rooms } from "./rooms"
 import {
@@ -59,20 +60,35 @@ const OPPOSITE: Record<Side, Side> = {
   bottom: "top",
 }
 
-type Template = Readonly<{ name: RoomName; kind: Kind; plan: Plan }>
+type Template = Readonly<{
+  name: RoomName
+  kind: Kind
+  plan: Plan
+  /** The family has never seen it. */
+  isNew: boolean
+}>
 type Place = Omit<CastleRoom, "away" | "template"> & { template: Template }
 type Gap = Readonly<{ from: number; door: number }>
 /** A room that fits in a gap: which one, where, and by which door. */
 type Fit = Readonly<{ gap: Gap; template: Template; at: Screen; by: number }>
 
-const templates: readonly Template[] = (Object.keys(rooms) as RoomName[]).map(
-  (name) => ({
-    name,
-    kind: rooms[name].kind,
-    plan: readPicture(rooms[name]),
-  }),
-)
-const countOf = ({ plan }: Template) =>
+const templates: readonly Omit<Template, "isNew">[] = (
+  Object.keys(rooms) as RoomName[]
+).map((name) => ({
+  name,
+  kind: rooms[name].kind,
+  plan: readPicture(rooms[name]),
+}))
+/** The rooms that a castle may have by now. */
+const openIn = ({ has, isNew }: Almanac): Template[] =>
+  templates
+    .filter(
+      ({ name, kind }) =>
+        has("room", name) && (kind !== "trap" || has("custom", "traps")),
+    )
+    .map((one) => ({ ...one, isNew: isNew("room", one.name) }))
+
+const countOf = ({ plan }: Pick<Template, "plan">) =>
   Math.min(MOST_COUNTED, plan.screens.length)
 
 const add = (a: Screen, b: Screen): Screen => ({
@@ -106,9 +122,9 @@ const gapsOf = (places: readonly Place[], from: readonly number[]): Gap[] =>
   })
 
 const fitsIn = (
+  templates: readonly Template[],
   places: readonly Place[],
   gaps: readonly Gap[],
-  kind: Kind,
   mostScreens = Infinity,
 ): Fit[] => {
   const map = mapOf(places)
@@ -118,7 +134,7 @@ const fitsIn = (
     const to = behind(places[gap.from], door)
     if (map.has(keyOf(to))) return []
     return templates
-      .filter((one) => one.kind === kind && countOf(one) <= mostScreens)
+      .filter((one) => countOf(one) <= mostScreens)
       .flatMap((template) =>
         template.plan.doors.flatMap(({ side, screen }, by) => {
           if (side !== OPPOSITE[door.side]) return []
@@ -140,16 +156,23 @@ const link = (places: Place[], { from, door }: Gap, to: number, by: number) => {
   places[to].exits.push({ door: by, to: from, by: door })
 }
 
-/** Puts a room in one of the gaps, one that is there as seldom as possible. */
+/**
+ * Puts a room in one of the gaps: one that is new, or else one that is there as
+ * seldom as possible.
+ */
 const addRoom = (
   keeper: Keeper,
   places: Place[],
-  fits: readonly Fit[],
+  all: readonly Fit[],
 ): boolean => {
-  if (fits.length === 0) return false
-  const gap = pick(keeper, [...new Set(fits.map((fit) => fit.gap))])
+  if (all.length === 0) return false
   const usesOf = ({ name }: Template) =>
     places.filter(({ template }) => template.name === name).length
+  const fresh = all.filter(
+    ({ template }) => template.isNew && usesOf(template) === 0,
+  )
+  const fits = fresh.length > 0 ? fresh : all
+  const gap = pick(keeper, [...new Set(fits.map((fit) => fit.gap))])
   const here = fits.filter((fit) => fit.gap === gap)
   const least = Math.min(...here.map(({ template }) => usesOf(template)))
   const seldom = here.filter(({ template }) => usesOf(template) === least)
@@ -164,6 +187,24 @@ const addRoom = (
   return true
 }
 
+/** The room on the other side of a door, and its door there. */
+const meetingAt = (
+  places: readonly Place[],
+  map: ReadonlyMap<string, number>,
+  gap: Gap,
+) => {
+  const door = places[gap.from].template.plan.doors[gap.door]
+  const to = behind(places[gap.from], door)
+  const room = map.get(keyOf(to))
+  if (room === undefined) return null
+  const by = places[room].template.plan.doors.findIndex(
+    (other) =>
+      other.side === OPPOSITE[door.side] &&
+      isSameScreen(add(places[room], other.screen), to),
+  )
+  return by < 0 ? null : { room, by }
+}
+
 /** Opens some of the doors that meet, for ways round. */
 const addShortcuts = (keeper: Keeper, places: Place[]) => {
   const map = mapOf(places)
@@ -174,17 +215,10 @@ const addShortcuts = (keeper: Keeper, places: Place[]) => {
     const { template, exits } = places[gap.from]
     const door = template.plan.doors[gap.door]
     if (exits.some((exit) => exit.door === gap.door)) continue
-    const to = behind(places[gap.from], door)
-    const room = map.get(keyOf(to))
-    if (room === undefined) continue
-    const by = places[room].template.plan.doors.findIndex(
-      (other) =>
-        other.side === OPPOSITE[door.side] &&
-        isSameScreen(add(places[room], other.screen), to),
-    )
+    const met = meetingAt(places, map, gap)
     // Each pair is met from both sides, and only one of them counts.
-    if (by < 0 || door.side === "left" || door.side === "top") continue
-    if (draw(keeper, SHORTCUT_ODDS) === 0) link(places, gap, room, by)
+    if (!met || door.side === "left" || door.side === "top") continue
+    if (draw(keeper, SHORTCUT_ODDS) === 0) link(places, gap, met.room, met.by)
   }
 }
 
@@ -231,6 +265,21 @@ const awayOf = (places: readonly Place[]): number[] => {
   )
 }
 
+/** Links all doors that meet, and none else. */
+const linkAll = (places: Place[]) => {
+  const map = mapOf(places)
+  for (const gap of gapsOf(
+    places,
+    places.map((_, room) => room),
+  )) {
+    const { template } = places[gap.from]
+    const { side } = template.plan.doors[gap.door]
+    if (side === "left" || side === "top") continue
+    const met = meetingAt(places, map, gap)
+    if (met) link(places, gap, met.room, met.by)
+  }
+}
+
 /**
  * The gaps that leave the farthest place to the boss, if as many rooms as this are
  * to come one behind the other there.
@@ -250,11 +299,12 @@ const nearGapsOf = (
 }
 
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
-const layOut = (keeper: Keeper): Place[] | null => {
-  const template = pick(
-    keeper,
-    templates.filter(({ kind }) => kind === "start"),
-  )
+const layOut = (
+  keeper: Keeper,
+  templates: readonly Template[],
+): Place[] | null => {
+  const of = (kind: Kind) => templates.filter((one) => one.kind === kind)
+  const template = pick(keeper, of("start"))
   const places: Place[] = [{ template, column: 0, row: 0, exits: [] }]
   const placed = () => places.map((_, room) => room)
 
@@ -263,15 +313,16 @@ const layOut = (keeper: Keeper): Place[] | null => {
     const gaps = gapsOf(places, placed().slice(-GROWS_FROM))
     // The start is one of the places. Each hall to come needs a screen at least.
     const most = left - Math.max(0, LEAST_HALLS - places.length)
-    if (!addRoom(keeper, places, fitsIn(places, gaps, "hall", most))) {
+    if (!addRoom(keeper, places, fitsIn(of("hall"), places, gaps, most))) {
       return null
     }
     left -= countOf(places[places.length - 1].template)
   }
   const halls = placed()
-  const traps = TRAP_ROOMS + draw(keeper, 2)
+  const all = of("trap")
+  const traps = all.length > 0 ? TRAP_ROOMS + draw(keeper, 2) : 0
   for (let i = 0; i < traps; i += 1) {
-    const fits = fitsIn(places, nearGapsOf(places, halls, 2), "trap").filter(
+    const fits = fitsIn(all, places, nearGapsOf(places, halls, 2)).filter(
       (fit) => !places.some(({ template }) => template === fit.template),
     )
     if (fits.length === 0) return null
@@ -287,7 +338,7 @@ const layOut = (keeper: Keeper): Place[] | null => {
   addShortcuts(keeper, places)
   for (let i = 0; i < TREASURES; i += 1) {
     const fitsAt = (from: readonly number[]) =>
-      fitsIn(places, nearGapsOf(places, from, 1), "treasure")
+      fitsIn(of("treasure"), places, nearGapsOf(places, from, 1))
     // The first is what one braves a trap room for, where it fits behind one.
     const behindTraps = i === 0 ? fitsAt(trapRooms) : []
     const fits = behindTraps.length > 0 ? behindTraps : fitsAt(halls)
@@ -300,13 +351,12 @@ const layOut = (keeper: Keeper): Place[] | null => {
     const { screen } = places[from].template.plan.doors[door]
     return (distances.get(keyOf(add(places[from], screen))) ?? 0) >= farthest
   })
-  const hasBoss = addRoom(keeper, places, fitsIn(places, gaps, "boss"))
+  const hasBoss = addRoom(keeper, places, fitsIn(of("boss"), places, gaps))
   return hasBoss ? places : null
 }
 
-export const buildCastle = (keeper: Keeper): Castle => {
-  let places = layOut(keeper)
-  while (!places) places = layOut(keeper)
+/** A castle of these places, the start first and the boss last. */
+const finish = (places: readonly Place[], boss = places.length - 1): Castle => {
   const away = awayOf(places)
   return {
     rooms: places.map(({ template, column, row, exits }, room) => ({
@@ -317,6 +367,66 @@ export const buildCastle = (keeper: Keeper): Castle => {
       away: away[room],
     })),
     start: 0,
-    boss: places.length - 1,
+    boss,
   }
+}
+
+export type Spot = Readonly<{ template: RoomName; column: number; row: number }>
+
+/** A castle that is always the same. All doors that meet are open. */
+export const arrange = (spots: readonly Spot[]): Castle => {
+  const all = openIn(ALL_OPEN)
+  const places = spots.flatMap(({ template: name, column, row }): Place[] => {
+    const template = all.find((one) => one.name === name)
+    return template ? [{ template, column, row, exits: [] }] : []
+  })
+  linkAll(places)
+  return finish(places)
+}
+
+export const buildCastle = (
+  keeper: Keeper,
+  almanac: Almanac = ALL_OPEN,
+): Castle => {
+  const open = openIn(almanac)
+  let places = layOut(keeper, open)
+  while (!places) places = layOut(keeper, open)
+  return finish(places)
+}
+
+/**
+ * Puts one more room beside one of the halls, or behind a treasure if none has a
+ * place left. It is the last of all, so that the others keep their numbers. If it
+ * fits nowhere, the castle stays as it is.
+ */
+export const addNook = (
+  keeper: Keeper,
+  castle: Castle,
+  name: RoomName,
+): Castle => {
+  const all = openIn(ALL_OPEN)
+  const choice = all.filter((template) => template.name === name)
+  const places: Place[] = castle.rooms.map((room) => ({
+    template: all.find((one) => one.name === room.template) ?? choice[0],
+    column: room.column,
+    row: room.row,
+    exits: [...room.exits],
+  }))
+  const distances = distancesIn(places)
+  // Nobody has to go farther for it than to the boss.
+  const most = castle.rooms[castle.boss].away - 1
+  const fitsBeside = (kind: Kind) => {
+    const from = places.flatMap(({ template }, room) =>
+      template.kind === kind ? [room] : [],
+    )
+    const gaps = gapsOf(places, from).filter(({ from: room, door }) => {
+      const { screen } = places[room].template.plan.doors[door]
+      const far = distances.get(keyOf(add(places[room], screen))) ?? Infinity
+      return far < most
+    })
+    return fitsIn(choice, places, gaps)
+  }
+  const besideHalls = fitsBeside("hall")
+  const fits = besideHalls.length > 0 ? besideHalls : fitsBeside("treasure")
+  return addRoom(keeper, places, fits) ? finish(places, castle.boss) : castle
 }

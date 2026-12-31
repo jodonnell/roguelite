@@ -8,6 +8,7 @@ import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import type { Siege } from "@/src/sim/siege"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
 
 const RUNS = Array.from({ length: 80 }, (_, seed) => newRun({ seed }))
@@ -36,7 +37,7 @@ const goIn = (run: Run) => {
   run.hero.safeSteps = 1e6
   const { siege } = run.rooms[run.at]
   const home = siege?.homes.find(({ isGrounded, vy, kind }) => {
-    return !isGrounded && vy === 0 && kind !== "biter" && kind !== "dingle"
+    return !isGrounded && vy === 0 && !kindOf(kind).flies
   })
   Object.assign(run.hero, { x: home?.x, y: home?.y, vx: 0, vy: 0 })
 }

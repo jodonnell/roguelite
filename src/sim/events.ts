@@ -1,19 +1,23 @@
 import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { FolkName } from "./folk"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
+import type { PieceName, SetName } from "./gear"
+import type { Material } from "./gear/materials"
 import type { PropName } from "./props"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
+import type { Sweep } from "./sweep"
 import type { TrapName } from "./traps"
 import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
 
 /**
- * What happened in a step, for whoever shows it. Of the rules, only the finds read
- * these: see `finds/stepFinds.ts`.
+ * What happened in a step, for whoever shows it. Of the rules, only the finds and
+ * gear read these: see `finds/stepFinds.ts` and `gear/stepGear.ts`.
  */
 export type GameEvent = Readonly<
   { x: number; y: number } & (
@@ -110,17 +114,40 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** What a foe did beside its moods, in a word of its own. */
+    | { type: "antic"; foe: FoeName; what: string }
     /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
     | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    /** The first who fell is swept out. */
+    | { type: "sweep"; what: Sweep }
     | { type: "trap"; trap: TrapName; act: TrapAct }
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
+    /**
+     * What one of the folk did, in a word of its own, and the gold and the health that
+     * came of it.
+     */
+    | {
+        type: "folk"
+        folk: FolkName
+        what: string
+        gold: number
+        health: number
+      }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
+    /** Something to wear is there to be taken, or was put on. */
+    | { type: "pieceLeft" | "pieceWorn"; piece: PieceName; tier: number }
+    /** So much of a set is worn now that it does something, or more. */
+    | { type: "setWoke"; set: SetName; count: number }
+    /** What a set did, in a word of its own, and how far it got. */
+    | { type: "power"; set: SetName; what: string; reach: number }
+    /** A foe has left something that gear is made of. */
+    | { type: "scrap"; material: Material; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     | QuirkEvent

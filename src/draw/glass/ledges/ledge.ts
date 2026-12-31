@@ -1,9 +1,10 @@
-import type { Hues } from "../walls"
+import type { Mood } from "@/src/draw/moods/mood"
 import type { Cutter } from "../sheet"
 
 type LedgeOptions = Readonly<{
   cut: Cutter
-  hues: Hues
+  /** The colors of the part of the castle that the room is in. */
+  hues: Mood
   seed: number
   /** The left end of what is stood on, and how long it is. */
   x: number

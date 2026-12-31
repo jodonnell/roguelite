@@ -1,6 +1,7 @@
 import { defineConfig } from "vitest/config"
 import { availableParallelism } from "node:os"
 import { fileURLToPath, URL } from "node:url"
+import { LongestFirst } from "./test/setup/order.ts"
 
 /**
  * Leaves half of the cores free. One less than half, as what hands out the files and
@@ -20,6 +21,11 @@ export default defineConfig({
     environment: "node",
     // At GitHub nobody else needs the computer. Elsewhere somebody works at it.
     maxWorkers: process.env.CI ? "100%" : HALF_OR_LESS,
+    sequence: { sequencer: LongestFirst },
+    setupFiles: ["test/setup/limit.ts"],
+    // How long a test may take is up to that file. This only stops what hangs.
+    testTimeout: 120_000,
+    hookTimeout: 120_000,
     projects: [
       {
         extends: true,

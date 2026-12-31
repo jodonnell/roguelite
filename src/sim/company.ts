@@ -1,3 +1,4 @@
+import { almanacFor } from "./almanac"
 import { type Box, boxOf, createBody, overlaps } from "./body"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
@@ -106,8 +107,13 @@ export const addCompany = (
   keeper: Keeper,
   room: Room,
   plan: Plan,
-  { away, isCrowded }: Readonly<{ away: number; isCrowded: boolean }>,
+  {
+    away,
+    gone,
+    isCrowded,
+  }: Readonly<{ away: number; gone: number; isCrowded: boolean }>,
 ) => {
+  const { has } = almanacFor(gone)
   room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
@@ -115,11 +121,17 @@ export const addCompany = (
   if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
   const { least, most } = COMPANY
-  const count =
-    away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
+  // The first heirs meet few at once.
+  const count = Math.min(
+    gone,
+    away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0,
+  )
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
-    const names = kindOf(friend.kind).goesWith ?? []
+    const names = (kindOf(friend.kind).goesWith ?? []).filter((name) =>
+      has("foe", name),
+    )
+    if (names.length === 0) continue
     const first = draw(keeper, names.length)
     // If there is no place for the one, there may be for another.
     for (let n = 0; n < names.length; n += 1) {
