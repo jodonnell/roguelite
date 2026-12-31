@@ -80,6 +80,10 @@ test("the room turns into glass once a worker has painted it", async ({
   page,
 }) => {
   const errors = await startRun(page)
+  // It also is when a worker has failed at it, which is an error by then.
+  await page.waitForFunction(
+    () => performance.getEntriesByName("room painted").length > 0,
+  )
   await expect
     .poll(() => colorsOfWall(page), { timeout: 20_000 })
     .toBeGreaterThan(LEAST_COLORS)
