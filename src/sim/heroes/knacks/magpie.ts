@@ -21,8 +21,8 @@ type Act =
   | { what: "grab"; steps: number }
   | { what: "pulled"; steps: number }
 
-/** A foe without its trick, and how long until there is another to take. */
-type Robbed = { steps: number; until: number }
+/** A foe without its trick, out of so many steps, and until there is another to take. */
+type Robbed = { steps: number; lasts: number; until: number }
 
 export type MagpieKnack = Things & {
   of: "magpie"
@@ -37,10 +37,10 @@ export type MagpieKnack = Things & {
   lastPluck: { steps: number; x: number; y: number }
 }
 
-const COLLAR_SIZE = 3
+export const COLLAR_SIZE = 3
 
 /** It ducks first, so that it is seen that it is about to go. */
-const FLIT_WINDUP = 3
+export const FLIT_WINDUP = 3
 const FLIT_STEPS = 7
 /** So far behind the foe it comes out, and no faster than this. */
 const FLIT_BEYOND = 24
@@ -169,7 +169,11 @@ const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
   const { x, y } = middleOf(foe)
   const { isBoss, weight } = kindOf(foe.kind)
   const steps = isBoss ? BOSS_ROBBED_STEPS : ROBBED_STEPS
-  state.robbed[foe.id] = { steps, until: isBoss ? BOSS_BARE_STEPS : steps }
+  state.robbed[foe.id] = {
+    steps,
+    lasts: steps,
+    until: isBoss ? BOSS_BARE_STEPS : steps,
+  }
   state.collar.push({ trinket: trinketOf(foe.kind), thrown: 0 })
   if (isBoss) {
     if (foe.mood === "windup") setMood(foe, "rest")

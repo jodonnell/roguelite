@@ -3,12 +3,12 @@ import { startle } from "./bell"
 import { floorUnder } from "./ground"
 import { lay, tellOf, type Trinket } from "./trinket"
 
-const DECOY_STEPS = 270
+export const DECOY_STEPS = 270
 /** It stands for so long before a blow can burst it. */
 const SETS_IN = 20
 const DECOY_WIDTH = 56
 const DECOY_HEIGHT = 126
-const SPLASH_REACH = 150
+export const SPLASH_REACH = 150
 const SPLASH_STUN = 70
 
 /**

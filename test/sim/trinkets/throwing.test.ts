@@ -106,7 +106,7 @@ describe("the brass", () => {
       run.hero.facing = 1
       throws += 1
       // With something else in its hand it would dart at the foe.
-      knackOf(run).robbed[foeOf(run).id] = { steps: 1, until: 9999 }
+      knackOf(run).robbed[foeOf(run).id] = { steps: 1, lasts: 1, until: 9999 }
       pressKnack(run)
       playUntil(run, () => thrownOf(run).length === 0, {}, 400)
       if (throws > 20) throw new Error("It never wears out")

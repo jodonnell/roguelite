@@ -56,6 +56,7 @@ const eye = (white: Shape["points"], x: number, y: number, big = 1): Glass => [
 /** A book that has grown teeth, and flies with its own pages. */
 export const biter: FoeGlass = {
   scale: 0.46,
+  trick: ["tongue"],
   parts: {
     body: { at: [-28, -52] },
     farWing: {

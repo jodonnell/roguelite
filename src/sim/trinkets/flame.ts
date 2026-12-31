@@ -8,9 +8,9 @@ import { floorUnder } from "./ground"
 import { lay, tellOf, type Trinket } from "./trinket"
 
 /** How far the fire gets to each side, and how high. */
-const FIRE_REACH = 110
+export const FIRE_REACH = 110
 const FIRE_HEIGHT = 74
-const FIRE_STEPS = 210
+export const FIRE_STEPS = 210
 const BURNS_EVERY = 21
 const BURN = 3
 

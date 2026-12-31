@@ -3,7 +3,7 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { tellOf, type Trinket } from "./trinket"
 
-const RING_REACH = 330
+export const RING_REACH = 330
 const RING_STUN = 75
 const STEADY_WEIGHT = 5
 

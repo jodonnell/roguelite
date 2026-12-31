@@ -48,6 +48,7 @@ const allLegs = (of: (i: number) => { turn?: number; x?: number }) =>
 /** A bookend cast as a goat: its brow is a shield, and its back is not. */
 export const buttress: FoeGlass = {
   scale: 0.59,
+  trick: ["brow"],
   parts: {
     tail: {
       at: [-58, -78],

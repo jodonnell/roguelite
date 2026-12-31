@@ -4,8 +4,8 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { lay, tellOf, type Trinket } from "./trinket"
 
-const MOON_REACH = 430
-const MOON_STEPS = 200
+export const MOON_REACH = 430
+export const MOON_STEPS = 200
 const PULL_SPEED = 5.5
 /** Those that are there already stay as they are. */
 const CLOSE = 30

@@ -48,6 +48,7 @@ const mouth = (a: number, b: number): Glass => [
 
 /** A candle that has run down into a skirt, and spills more of it. */
 export const puddlewick: FoeGlass = {
+  trick: ["flame"],
   parts: {
     farFoot: { at: [-26, 0], glass: foot },
     nearFoot: { at: [18, 0], glass: foot },

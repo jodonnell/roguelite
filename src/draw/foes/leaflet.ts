@@ -46,6 +46,7 @@ const EYES = {
 /** A loose page that hops after whoever tore it out. */
 export const leaflet: FoeGlass = {
   scale: 0.6,
+  trick: ["corner"],
   parts: {
     farLeg: { at: [-14, -22], glass: leg },
     nearLeg: { at: [10, -22], glass: leg },

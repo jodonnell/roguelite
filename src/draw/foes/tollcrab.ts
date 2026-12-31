@@ -199,6 +199,7 @@ const allLegs = (
 export const tollcrab: FoeGlass = {
   scale: 0.57,
   scatters: 2.4,
+  trick: ["clapper"],
   parts: {
     ...legParts(BACK_LEGS, "back", mirrored(leg)),
     ...legParts(FRONT_LEGS, "front", leg),
