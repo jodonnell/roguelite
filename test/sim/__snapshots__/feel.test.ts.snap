@@ -22,19 +22,19 @@ exports[`what has been approved stays as it is > for a blow that the hero feels 
 exports[`what has been approved stays as it is > for the angler 1`] = `
 {
   "dashes": [
-    277,
+    510,
     0,
   ],
   "jumps": [
-    249,
+    262,
     212,
   ],
   "runs": [
-    256,
+    270,
     0,
   ],
   "strikes": {
-    "damage": 10,
+    "damage": 7,
     "freeze": 5,
     "landed": 7,
   },

@@ -15,7 +15,7 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import { alone, foesOf, knackIn, put, putLord } from "./arena"
-import { whatOf } from "./deeds"
+import { shoot, whatOf } from "./deeds"
 
 const start = (picture?: string) => alone("angler", picture)
 const knackOf = (run: Run): AnglerKnack => knackIn(run, "angler")
@@ -153,6 +153,109 @@ describe("scooping", () => {
   })
 })
 
+describe("the oar", () => {
+  const swing = (run: Run, keys = {}) => {
+    play(run, { ...keys, attack: true }, 1)
+    playUntil(run, isFree)
+  }
+
+  it("flips whom it hits onto the boat, but only one", () => {
+    const run = start()
+    still(run, "candleback", 1.8)
+    still(run, "candleback", 2)
+    swing(run)
+    expect(boatOf(run)).toEqual(["foe"])
+  })
+
+  it("only hits what is too heavy for that", () => {
+    const run = start()
+    const foe = still(run, "tollcrab", 3)
+    swing(run)
+    expect(foe.health).toBeLessThan(10_000)
+    expect(boatOf(run)).toEqual([])
+  })
+
+  it("isn't needed for it: a weapon that was found does it too", () => {
+    const run = start()
+    const { x, y } = run.hero
+    run.rooms[run.at].stands.push({ x, y, weapon: "ladle" })
+    play(run, { up: true }, 1)
+    play(run, {}, 5)
+    still(run, "candleback", 1.6)
+    swing(run)
+    expect(boatOf(run)).toEqual(["foe"])
+  })
+})
+
+describe("diving", () => {
+  const dive = (run: Run, keys = {}) => play(run, { ...keys, dash: true }, 6)
+
+  it("goes under foes and shots, which do no harm there", () => {
+    const run = start()
+    const foe = still(run, "tollcrab", 4)
+    const { x, health } = run.hero
+    run.hero.safeSteps = 0
+    dive(run)
+    shoot(run)
+    playUntil(run, isFree, { right: true, dash: true })
+    expect(run.hero.health).toBe(health)
+    expect(run.hero.x).toBeGreaterThan(x + 5 * CELL)
+    expect(run.hero.x).toBeGreaterThan(foe.x)
+  })
+
+  it("can turn round down there", () => {
+    const run = start()
+    const { x } = run.hero
+    dive(run, { right: true })
+    playUntil(run, isFree, { left: true, dash: true })
+    expect(run.hero.x).toBeLessThan(x)
+  })
+
+  it("comes up under a foe, which is on the boat then", () => {
+    const run = start()
+    still(run, "candleback", 3)
+    dive(run)
+    playUntil(run, () => foesOf(run)[0].x - run.hero.x < 20, { dash: true })
+    const events = playUntil(run, isFree)
+    expect(whatOf(events)).toContain("surface")
+    expect(boatOf(run)).toEqual(["foe"])
+  })
+
+  it("doesn't go on for ever", () => {
+    const run = start()
+    playUntil(run, isFree, { dash: true }, 1)
+    playUntil(run, isFree, { dash: true }, 90)
+  })
+
+  it("begins in the air as well, and goes under where it comes down", () => {
+    const run = start()
+    run.hero.y -= 5 * CELL
+    run.hero.isGrounded = false
+    play(run, { dash: true }, 1)
+    const steps = run.step
+    playUntil(run, ({ hero }) => hero.isGrounded, { dash: true })
+    expect(run.step - steps).toBeLessThan((5 * CELL) / 15)
+    play(run, { dash: true }, 2)
+    expect(knackOf(run).phase).toBe("dive")
+  })
+
+  it("ends with a jump, if that is what is pressed", () => {
+    const run = start()
+    dive(run)
+    play(run, {}, 4)
+    play(run, { jump: true }, 6)
+    expect(run.hero.isGrounded).toBe(false)
+  })
+
+  it("keeps the load dry", () => {
+    const run = start()
+    fish(run, 2)
+    dive(run)
+    playUntil(run, isFree)
+    expect(boatOf(run)).toHaveLength(2)
+  })
+})
+
 describe("fishing", () => {
   it("brings something up out of the moat, if one waits", () => {
     const run = start()
@@ -181,7 +284,7 @@ describe("fishing", () => {
     const run = start()
     play(run, { spell: true }, 10)
     play(run, { spell: true, dash: true }, 2)
-    expect(run.hero.move).toBe("dash")
+    expect(knackOf(run).phase).toBe("dive")
     expect(boatOf(run)).toEqual([])
   })
 
@@ -195,7 +298,7 @@ describe("fishing", () => {
 
   it("is quicker after blows that landed", () => {
     const run = start()
-    const foe = still(run, "candleback", 1.8)
+    const foe = still(run, "tollcrab", 3)
     for (let i = 0; i < 2; i += 1) {
       const { health } = foe
       play(run, { attack: true }, 1)
@@ -335,18 +438,26 @@ describe("the load", () => {
     expect(boatOf(run)).toHaveLength(1)
   })
 
-  it("is lost with one hit", () => {
+  it("takes hits in place of the angler, one thing for each", () => {
     const run = start()
     const foe = still(run, "candleback", 2)
     scoop(run)
-    fish(run, 2)
-    run.hero.safeSteps = 0
+    fish(run, 3)
     foe.stunSteps = 0
-    const events = [...run.events]
+    const { health } = run.hero
+    for (const left of [2, 1, 0]) {
+      run.hero.safeSteps = 0
+      const events = run.events.length
+      hurtHero(run, 50, run.hero.x + 10)
+      expect(whatOf(run.events.slice(events))).toContain("shield")
+      expect(boatOf(run)).toHaveLength(left)
+      expect(run.hero.safeSteps).toBeGreaterThan(0)
+      expect(run.hero.move).toBe("free")
+    }
+    expect(run.hero.health).toBe(health)
+    run.hero.safeSteps = 0
     hurtHero(run, 5, run.hero.x + 10)
-    events.push(...run.events)
-    expect(whatOf(events)).toContain("spill")
-    expect(boatOf(run)).toEqual([])
+    expect(run.hero.health).toBeLessThan(health)
     play(run, {}, 60)
     expect(foe.y).toBe(run.hero.y)
   })

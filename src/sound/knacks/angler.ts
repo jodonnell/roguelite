@@ -39,12 +39,20 @@ export const angler: KnackSounds = {
     tone(synth, { from: 620, to: 260, length: 0.2, loud: 0.16 })
     noise(synth, { from: 2400, to: 1200, length: 0.06, loud: 0.2, q: 1.2 })
   },
-  // All of it clatters down.
-  spill(synth) {
-    for (const [i, after] of [0, 0.07, 0.15].entries()) {
-      const pitch = vary(520 - i * 90, 0.04)
-      bar(later(synth, after), { pitch, length: 0.18, loud: 0.24 })
-    }
+  // Something on the boat has taken it.
+  shield(synth) {
+    bar(synth, { pitch: vary(310, 0.03), length: 0.3, loud: 0.3 })
+    noise(synth, { from: 1600, to: 500, length: 0.16, loud: 0.3, q: 0.9 })
+  },
+  drop: (synth) => tone(synth, { from: 900, to: 300, length: 0.2, loud: 0.14 }),
+  // Under, and all sounds go with it.
+  dive(synth) {
+    noise(synth, { from: 2400, to: 260, length: 0.3, loud: 0.36, q: 0.7 })
+    tone(later(synth, 0.05), { from: 260, to: 90, length: 0.25, loud: 0.26 })
+  },
+  surface(synth) {
+    noise(synth, { from: 300, to: 3000, length: 0.3, loud: 0.38, q: 0.7 })
+    tone(synth, { from: 110, to: 520, length: 0.2, loud: 0.26 })
   },
   full: (synth) =>
     tone(synth, { type: "triangle", from: 200, length: 0.06, loud: 0.14 }),

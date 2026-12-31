@@ -98,6 +98,35 @@ const fishing = (time: number, near: number): Change => ({
   nearLegTurn: -0.4,
   farLegX: -22,
 })
+/** Down it goes, boat first. */
+const plunging: Change = {
+  ...stowed,
+  lean: 1.25,
+  tall: 0.86,
+  y: -10,
+  nearHandX: 60,
+  nearHandY: -130,
+  nearLegX: 14,
+  nearLegTurn: 0.5,
+  farLegX: -16,
+  farLegY: -6,
+  farLegTurn: 0.8,
+}
+/** And up, with arms thrown wide. */
+const surfacing: Change = {
+  ...stowed,
+  tall: 1.24,
+  y: -12,
+  helmY: -6,
+  helmTurn: -0.14,
+  nearHandX: 60,
+  nearHandY: -132,
+  nearLegX: 16,
+  nearLegTurn: -0.3,
+  farLegX: -14,
+  farLegTurn: 0.4,
+}
+const SURFACED_STEPS = 9
 /** What somebody looks like who has a foe on the boat, and it kicks. */
 const loaded = (time: number): Change => ({
   ...stowed,
@@ -289,8 +318,11 @@ const moves: Partial<Moves> = {
   knack({ hero }, { time, stride }) {
     const { knack } = hero
     if (knack?.of !== "angler") return null
-    const { phase, steps, sinceThrow, boat, bite } = knack
+    const { phase, steps, sinceThrow, sinceSurfaced, boat, bite } = knack
     if (hero.move === "knack") {
+      if (phase === "drop" || phase === "dive") {
+        return aim("plunge", 3, easeOut, plunging)
+      }
       if (phase === "fish") {
         const near = Math.max(0, 1 - bite / BITE_STEPS)
         return aim("fish", 6, easeOut, fishing(time, near))
@@ -301,6 +333,9 @@ const moves: Partial<Moves> = {
     }
     if (hero.move !== "free") return null
     const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
+    if (sinceSurfaced < SURFACED_STEPS) {
+      return aim("surface", 3, overshoot, surfacing)
+    }
     if (sinceThrow < THROWN_STEPS) return aim("throw", 4, overshoot, thrown)
     if (boat.length === 0) return null
     return isRunning
@@ -364,9 +399,8 @@ const oar: Glass = [
   },
 ]
 
-/** Its keel is up, and its bow is a peak that keeps the rain off. */
-const boat: Glass = [
-  // What makes a fish curious: a lantern, on a rope from the bow.
+/** What makes a fish curious: a lantern, on a rope from the bow. */
+const lantern: Glass = [
   {
     points: [89, 6, 95, 6, 94, 30, 90, 30],
     colors: [ROPE],
@@ -390,6 +424,10 @@ const boat: Glass = [
       ],
     },
   },
+]
+
+/** Its keel is up, and its bow is a peak that keeps the rain off. */
+export const boat: Glass = [
   {
     // Three great planks, one over the other.
     points: [
@@ -604,7 +642,7 @@ export const angler: HeroGlass = {
       },
     },
   ],
-  hat: boat,
+  hat: [...lantern, ...boat],
   eyes: {
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),

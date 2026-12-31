@@ -16,9 +16,10 @@ import { INK } from "../../look"
 import type { Sparks } from "../../sparks/sparks"
 import { createSpring } from "../../spring"
 import type { KnackLook } from "./look"
+import { boat } from "../angler"
 import { MOAT_GLASS } from "./moat"
 
-const GOLD = "#ffcf4a"
+const GOLD = "#ffc83a"
 const AQUA = "#1fb4c4"
 const FOAM = "#c8fbff"
 const DEEP = "#164a78"
@@ -82,6 +83,48 @@ const drawPool = (
     .circle(float.x, float.y, 7)
     .fill("#ff7ab0")
     .stroke({ color: INK, width: 3.5 })
+}
+
+/** How deep it lies, and how much of the size that it has on the head. */
+const AFLOAT = { y: -9, scale: 0.7 }
+/** By then it has gone under. */
+const SUNK_AFTER = 3
+
+/** The water that the boat goes through, and the wave at its bow. */
+const drawWake = (
+  drawing: Graphics,
+  { x, y }: Readonly<{ x: number; y: number }>,
+  way: number,
+  time: number,
+) => {
+  const wave = Math.sin(time * 0.6) * 3
+  drawing
+    .ellipse(x - way * 14, y + 2, 92, 11)
+    .fill(DEEP)
+    .stroke({ color: INK, width: 5 })
+    .ellipse(x - way * 14, y + 2, 82, 7)
+    .fill(AQUA)
+  for (const [from, high] of [
+    [66, 24],
+    [40, 15],
+  ] as const) {
+    const bow = x + way * from
+    drawing
+      .poly([
+        bow - way * 34,
+        y + 4,
+        bow - way * 6,
+        y - high * 0.5 - wave,
+        bow + way * 22,
+        y - high - wave,
+        bow + way * 16,
+        y - 3,
+        bow + way * 26,
+        y + 5,
+      ])
+      .fill(from > 50 ? FOAM : "#7ae4ee")
+      .stroke({ color: INK, width: 4, join: "round" })
+  }
 }
 
 const createGauge = () => {
@@ -178,8 +221,27 @@ const feel = (run: Run, sparks: Sparks) => {
           { count: 18, colors: SPLASH, vy: -9, speed: 12, inFront: 6 },
         )
         break
+      case "dive":
+      case "surface":
+        sparks.burst(
+          { x, y: y - 8 },
+          {
+            count: event.what === "dive" ? 14 : 24,
+            colors: SPLASH,
+            vy: event.what === "dive" ? -8 : -15,
+            speed: 9,
+            size: 18,
+          },
+        )
+        if (event.what === "surface") {
+          sparks.ring({ x, y: y - 50 }, 130, [FOAM, AQUA])
+        }
+        break
+      case "shield":
+        sparks.crack(chest, { reach: 90, colors: [FOAM, GOLD] })
+        sparks.burst(chest, { count: 14, colors: SPLASH, vy: -5, speed: 10 })
+        break
       case "slip":
-      case "spill":
         sparks.burst(
           { x, y: y - 120 },
           { count: 12, colors: SPLASH, vy: -5, speed: 9 },
@@ -189,10 +251,17 @@ const feel = (run: Run, sparks: Sparks) => {
   }
 }
 
+/** Then only its boat is seen, keel up, as ever. */
+const hides = ({ hero: { knack } }: Run) =>
+  knack?.of === "angler" && knack.phase === "dive" && knack.steps > SUNK_AFTER
+
 export const angler: KnackLook = {
-  pictures: Object.values(MOAT_GLASS),
+  pictures: [boat, ...Object.values(MOAT_GLASS)],
   create(sparks) {
     const pool = new Graphics()
+    const afloat = createPart(boat).view
+    afloat.visible = false
+    let time = 0
     const things = new Container()
     const flying = new Container()
     /** Each thing has a picture for as long as it is there. */
@@ -276,8 +345,9 @@ export const angler: KnackLook = {
     }
 
     return {
+      hides,
       behind: flying,
-      before: new Container({ children: [pool, things] }),
+      before: new Container({ children: [afloat, pool, things] }),
       gauge: shaken,
       step(run) {
         const state = run.hero.knack
@@ -290,6 +360,7 @@ export const angler: KnackLook = {
         if (run.step !== lastStep) follow(run, state)
         isStill = run.step === lastStep || run.freeze > 0
         lastStep = run.step
+        time += 1
         shaking = Math.max(0, shaking - 1)
         gauge.step(state)
       },
@@ -298,8 +369,16 @@ export const angler: KnackLook = {
         if (state?.of !== "angler") return
         const part = isStill ? 1 : alpha
         pool.clear()
-        if (state.phase === "fish") {
-          drawPool(pool, run, state, placeOf(run.hero, part))
+        const at = placeOf(run.hero, part)
+        if (state.phase === "fish") drawPool(pool, run, state, at)
+        const isUnder = hides(run)
+        afloat.visible = isUnder
+        if (isUnder) {
+          const { facing } = run.hero
+          drawWake(pool, at, facing, time)
+          afloat.position.set(at.x, at.y + AFLOAT.y + Math.sin(time * 0.45) * 2)
+          afloat.scale.set(facing * AFLOAT.scale, AFLOAT.scale)
+          afloat.rotation = facing * (Math.sin(time * 0.45 - 0.8) * 0.05 - 0.06)
         }
         drawThings(run, state, part)
         for (const { streaks } of trails.values()) streaks.draw(part)
