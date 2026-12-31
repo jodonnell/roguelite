@@ -17,18 +17,6 @@ const boom = (synth: Synth, from: number, loud: number, length = 0.22) => {
   noise(synth, { from: 1300, to: 300, q: 0.6, ...air })
 }
 
-/** A reed that quacks, coughs or honks. */
-const reed = (synth: Synth, from: number, to: number, length: number) =>
-  tone(synth, {
-    type: "sawtooth",
-    from,
-    to,
-    length,
-    loud: 0.16,
-    attack: 0.01,
-    cutoff: 1500,
-  })
-
 /** Wood on wood. */
 const knock = (synth: Synth, pitch: number, loud: number) => {
   tone(synth, {
@@ -73,13 +61,6 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       glow(later(synth, 0.06 + i * 0.1), pitchOf(note), 0.16, 1.6 - i * 0.2)
     }
   },
-  cheatingRacket(synth) {
-    // Strings, and a ball that is off.
-    const from = pitchOf("A4")
-    tone(synth, { type: "triangle", from, length: 0.16, loud: 0.26 })
-    tone(synth, { from: from * 2.02, length: 0.1, loud: 0.12 })
-    noise(synth, { from: 1200, to: 3200, length: 0.12, loud: 0.14 })
-  },
   cometOnALeash(synth) {
     // Off it goes, and the leash with it.
     const from = pitchOf("D5")
@@ -104,9 +85,9 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     noise(synth, { from: 300, to: 1300, q: 0.6, ...roar, loud: 0.3 })
     tone(synth, { from: 95, to: 62, ...roar, loud: 0.2 })
   },
-  duchessCushion(synth, reach) {
-    // The more it is sat on, the more it says so.
-    const deep = 190 - Math.min(90, reach / 4)
+  duchessCushion(synth) {
+    // It is sat on once more, and all the needles are off.
+    const deep = 150
     tone(synth, {
       type: "sawtooth",
       from: deep * 1.3,
@@ -117,7 +98,8 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       loud: 0.2,
       wobble: { rate: 26, depth: deep * 0.16 },
     })
-    noise(synth, { from: 700, to: 250, length: 0.2, loud: 0.24 })
+    noise(synth, { from: 2600, to: 5200, length: 0.16, loud: 0.22 })
+    tinkle(later(synth, 0.04), 4, 0.05)
   },
   eggshellCrown(synth, reach) {
     if (reach > 200) {
@@ -130,14 +112,25 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       bar(synth, { pitch: rising(i), length: 0.3, loud: 0.11, after: i * 0.06 })
     }
   },
-  gandersCough(synth) {
-    reed(synth, 330, 190, 0.1)
-    boom(later(synth, 0.04), 85, 0.3)
-    tinkle(later(synth, 0.05), 4, 0.07)
-  },
   greedyWishbone(synth) {
     noise(synth, { from: 2400, length: 0.025, loud: 0.3 })
     tone(synth, { from: 900, to: 420, length: 0.08, loud: 0.18 })
+  },
+  guestBook(synth, reach) {
+    if (reach < 60) {
+      boom(synth, 150, 0.2, 0.12)
+      return
+    }
+    // Somebody sighs the other way round, and is back.
+    tone(synth, {
+      from: 250,
+      to: 440,
+      attack: 0.16,
+      length: 0.4,
+      loud: 0.16,
+      wobble: { rate: 6, depth: 12 },
+    })
+    glow(later(synth, 0.1), pitchOf("A4"), 0.1, 0.8)
   },
   jamJarEcho(synth) {
     // Everything, everything, all at once.
@@ -147,29 +140,11 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     glow(synth, pitchOf("A4"), 0.12, 0.7)
   },
   jestersApplause: clap,
-  lastCandleEnd(synth, reach) {
-    if (reach === 0) {
-      // Out they go.
-      noise(synth, {
-        from: 1500,
-        to: 500,
-        length: 0.4,
-        loud: 0.2,
-        attack: 0.05,
-      })
-      return
-    }
+  lastCandleEnd(synth) {
     noise(synth, { from: 900, to: 3000, length: 0.12, loud: 0.24 })
     glow(later(synth, 0.05), pitchOf("D5"), 0.12, 0.5)
   },
-  lateClock(synth, reach) {
-    if (reach === 0) {
-      // It is here after all.
-      for (const after of [0, 0.09, 0.18]) {
-        bell(synth, { pitch: pitchOf("C6"), length: 0.2, loud: 0.13, after })
-      }
-      return
-    }
+  lateClock(synth) {
     knock(synth, 700, 0.12)
     for (const [i, note] of ["A5", "D6"].entries()) {
       bell(synth, {
@@ -200,7 +175,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     bar(later(synth, 0.02), { pitch: 380, length: 0.25, loud: 0.13 })
   },
   movingGhost(synth, reach) {
-    if (reach < 60) {
+    if (reach > 0) {
       knock(synth, vary(330, 0.1), 0.26)
       knock(later(synth, 0.05), vary(250, 0.1), 0.16)
       return
@@ -222,18 +197,13 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       to: 260,
       cutoff: 1300,
       length: 0.18,
-      loud: 0.26,
+      loud: 0.16,
       wobble: { rate: 31, depth: 22 },
     })
   },
   pottersApology(synth, reach) {
     if (reach > 100) smash(synth, 0.26)
     else bar(synth, { pitch: vary(620, 0.05), length: 0.2, loud: 0.16 })
-  },
-  purseWithTeeth(synth) {
-    knock(synth, vary(900, 0.1), 0.2)
-    knock(later(synth, 0.06), vary(640, 0.1), 0.24)
-    bar(later(synth, 0.07), { pitch: 2100, length: 0.12, loud: 0.05 })
   },
   quarrelsomeKettle(synth, reach) {
     if (reach === 0) {
@@ -259,46 +229,29 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
   },
-  spareTomorrow(synth) {
-    // A page is torn off, and it is morning.
-    noise(synth, { from: 1500, to: 4200, length: 0.22, loud: 0.26 })
-    for (const [i, note] of ["D4", "F4", "A4", "D5"].entries()) {
-      glow(later(synth, 0.15 + i * 0.12), pitchOf(note), 0.17, 1.1)
-    }
-  },
   tableForOne(synth, reach) {
     if (reach > 200) {
       boom(synth, 46, 0.36, 0.24)
       return
     }
-    if (reach > 100) {
-      // Somebody grows.
-      tone(synth, { from: 110, to: 330, attack: 0.1, length: 0.5, loud: 0.26 })
-      tone(synth, { from: 165, to: 495, attack: 0.1, length: 0.5, loud: 0.12 })
-      return
-    }
-    bell(synth, { pitch: pitchOf("F5"), length: 0.5, loud: 0.16 })
-    knock(later(synth, 0.12), 520, 0.1)
+    // Somebody grows.
+    tone(synth, { from: 110, to: 330, attack: 0.1, length: 0.5, loud: 0.26 })
+    tone(synth, { from: 165, to: 495, attack: 0.1, length: 0.5, loud: 0.12 })
   },
-  threeLeggedMetronome(synth, reach) {
-    if (reach === 0) {
-      knock(synth, 1050, 0.1)
-      return
-    }
-    bar(synth, { pitch: pitchOf("D5"), length: 0.35, loud: 0.24 })
-    bar(synth, { pitch: pitchOf("A5"), length: 0.3, loud: 0.13 })
-    boom(synth, 95, 0.22, 0.14)
+  threeLeggedMetronome(synth) {
+    knock(synth, 1050, 0.1)
+    knock(later(synth, 0.07), 780, 0.08)
   },
+}
+
+/** A blow that does twice as much: a bright stroke on top of it. */
+export const playCrit = (synth: Synth) => {
+  noise(synth, { from: 3200, to: 5200, length: 0.06, loud: 0.12 })
+  for (const [i, note] of ["A5", "E6"].entries()) {
+    const after = 0.01 + i * 0.045
+    bell(synth, { pitch: pitchOf(note), length: 0.35, loud: 0.16, after })
+  }
 }
 
 export const playFind = (synth: Synth, find: FindName, reach: number) =>
   VOICES[find](synth, reach)
-
-/** Two bites, and a swallow. */
-export const playEaten = (synth: Synth) => {
-  for (const after of [0.12, 0.3]) {
-    noise(synth, { from: 1700, to: 700, after, length: 0.07, loud: 0.3 })
-    tone(synth, { from: 180, to: 120, after, length: 0.07, loud: 0.2 })
-  }
-  tone(synth, { from: 160, to: 320, after: 0.5, length: 0.09, loud: 0.16 })
-}

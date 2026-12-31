@@ -3,7 +3,8 @@ import type { Weapon } from "./weapon"
 /** It lies at doors to keep the draught out, and has never had enough to eat. */
 export const dachshund: Weapon = {
   name: "Draught Dachshund",
-  blurb: "Feed it bites, foes and shots. It grows with every meal.",
+  blurb:
+    "Every hit makes it longer and stronger. It also eats shots. Get hurt, and it shrinks.",
   stats: {
     damage: 6.5,
     push: 0.8,

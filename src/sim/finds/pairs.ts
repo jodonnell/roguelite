@@ -18,60 +18,64 @@ export const pairs: readonly Pair[] = [
     line: "The comet drags the steam along when it runs.",
   },
   {
-    both: ["leftBehindShadow", "duchessCushion"],
-    line: "You can plunge onto your own shadow, and bounce.",
-  },
-  {
-    both: ["pottersApology", "pickledBees"],
-    line: "Foes leave jars, and the jars have bees in them.",
-  },
-  {
-    both: ["pottersApology", "gandersCough"],
-    line: "A jar that flies bursts like an egg.",
-  },
-  {
     both: ["threeLeggedMetronome", "sockThunder"],
-    line: "A blow on the tick brings down lightning.",
-  },
-  {
-    both: ["tableForOne", "dragonsLeftovers"],
-    line: "While you are large, every swing breathes fire.",
-  },
-  {
-    both: ["eggshellCrown", "lastCandleEnd"],
-    line: "The crown takes the wound, and the flames stay lit.",
+    line: "Every crit calls down lightning.",
   },
   {
     both: ["eggshellCrown", "lateClock"],
-    line: "A wound that never comes mends the crown.",
+    line: "A healed wound mends the crown.",
   },
   {
-    both: ["spareTomorrow", "greedyWishbone"],
-    line: "One grabs what the other eats.",
+    both: ["eggshellCrown", "sockThunder"],
+    line: "Every crit calls down lightning.",
   },
   {
-    both: ["bottledSunset", "jestersApplause"],
-    line: "Until the sun is down, they throw three times as many coins.",
+    both: ["tableForOne", "lastCandleEnd"],
+    line: "A giant below half health deals four times the damage.",
   },
   {
-    both: ["purseWithTeeth", "gandersCough"],
-    line: "The purse lays an egg with every third bite.",
+    both: ["duchessCushion", "lateClock"],
+    line: "Needles that kill heal the wound at once.",
   },
   {
-    both: ["movingGhost", "pottersApology"],
-    line: "Every foe leaves a jar, and every jar calls the ghost.",
+    both: ["tableForOne", "dragonsLeftovers"],
+    line: "While you are large, your fire reaches farther.",
   },
   {
-    both: ["cheatingRacket", "librariansShush"],
-    line: "Shots that are hushed fly back at them.",
+    both: ["bottledSunset", "pottersApology"],
+    line: "One that burns down explodes, and lights the next.",
   },
   {
     both: ["movingGhost", "moonInABucket"],
     line: "Whoever is hit by a chair floats up as well.",
   },
   {
-    both: ["jamJarEcho", "librariansShush"],
-    line: "A spell lets the echoes out too.",
+    both: ["pottersApology", "pickledBees"],
+    line: "Every explosion lets out three more bees.",
+  },
+  {
+    both: ["guestBook", "pottersApology"],
+    line: "Your ghosts explode when their time is up.",
+  },
+  {
+    both: ["leftBehindShadow", "quarrelsomeKettle"],
+    line: "Enemies run to your ghost, right into the steam.",
+  },
+  {
+    both: ["jestersApplause", "sockThunder"],
+    line: "Every crit calls down lightning.",
+  },
+  {
+    both: ["greedyWishbone", "librariansShush"],
+    line: "Every kill lets you freeze the others again.",
+  },
+  {
+    both: ["greedyWishbone", "jamJarEcho"],
+    line: "Every kill loads the next blast.",
+  },
+  {
+    both: ["greedyWishbone", "jestersApplause"],
+    line: "Keep killing and casting, and every hit is a crit.",
   },
 ]
 

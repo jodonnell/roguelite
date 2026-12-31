@@ -5,6 +5,7 @@ import { bandRoom } from "./bandRoom"
 import { bellChamber } from "./bellChamber"
 import { organLoft } from "./organLoft"
 import { dryingLoft } from "./dryingLoft"
+import { weighHouse } from "./weighHouse"
 import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
 import { cloakroom } from "./cloakroom"
@@ -85,6 +86,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   bellChamber,
   organLoft,
   dryingLoft,
+  weighHouse,
   bellRopes,
   bookStairs,
   cloakroom,

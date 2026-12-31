@@ -55,9 +55,21 @@ export const mindOf = (run: Run, hero: Hero): Run | null => {
     pieces: [],
     traps: [],
     loot: [],
+    fallen: [],
   }
-  const { stats } = run
-  return { ...run, hero, rooms, stats: { ...stats }, events: [], shots: [] }
+  const { stats, tricks, gear, finds } = run
+  return {
+    ...run,
+    hero,
+    rooms,
+    stats: { ...stats },
+    events: [],
+    shots: [],
+    // Whoever is thrown there may fall by it, and all of these hear of that.
+    tricks: structuredClone(tricks),
+    gear: structuredClone(gear),
+    finds: structuredClone(finds),
+  }
 }
 
 type Ride = Readonly<{ box: Box; damage: number; struck: number[] }>

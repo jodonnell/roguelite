@@ -13,7 +13,7 @@ const HEALTH_PART = 0.6
 /** Its hall, and one storey more behind it, are built in `castle.ts`. */
 export const lodger: Candle = {
   name: "The Lodger’s Candle",
-  rule: "One more storey wakes. A second lord lodges on the way there, and sits on a hoard.",
+  rule: "There is a second boss. It sits on a hoard of gold.",
   riches: 0.05,
   flame: "#7ad0ff",
 }

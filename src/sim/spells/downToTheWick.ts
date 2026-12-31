@@ -64,7 +64,7 @@ const flare = (run: Run, wick: Conjured) => {
 
 export const downToTheWick: Spell = {
   name: "Down to the Wick",
-  blurb: "Burns all around you. The less health, the more.",
+  blurb: "Burn all enemies around you. The less health, the harder.",
   cost: 170,
   aims(run) {
     if (run.hero.health > run.stats.health * LOW) return []
