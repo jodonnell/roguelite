@@ -3,7 +3,8 @@ import {
   aimOf,
   type HeroNumber,
   type HeroPose,
-  standing,
+  MOVES,
+  standingAs,
   weaponLengthOf,
 } from "@/src/draw/heroes/moves"
 import { swingPhase } from "@/src/sim/hero"
@@ -35,7 +36,7 @@ const clock = { time: 0, stride: 0, sinceSlam: 1000 }
 
 /** Follows the hero's pose, one step of the game after the other. */
 const createFollower = (run: Run) => {
-  const poser = createPoser<HeroNumber>(standing, "weaponTurn")
+  const poser = createPoser<HeroNumber>(standingAs(MOVES), ["weaponTurn"])
   let pose = poser(aimOf(run, clock))
   return {
     step(keys: Parameters<typeof play>[1]) {
@@ -106,7 +107,7 @@ describe("a hero with swings of its own", () => {
     for (let i = 0; i < 200 && run.hero.swings < 4; i += 1) {
       play(run, { attack: phaseOf(run) === null }, 1)
       if (phaseOf(run) !== "active") continue
-      seen.add(aimOf(run, clock, swings).pose.weaponTurn)
+      seen.add(aimOf(run, clock, { ...MOVES, swings }).pose.weaponTurn)
     }
     expect([...seen]).toEqual([0.1, 0.2, 0.3, 0.4])
   })
@@ -115,7 +116,7 @@ describe("a hero with swings of its own", () => {
 describe("a plunge that lands", () => {
   it("leaves the weapon upright, not out in front as in a blow", () => {
     const run = runIn(FLOOR)
-    const poser = createPoser<HeroNumber>(standing, "weaponTurn")
+    const poser = createPoser<HeroNumber>(standingAs(MOVES), ["weaponTurn"])
     for (let sinceSlam = 0; sinceSlam < 6; sinceSlam += 1) {
       const pose = poser(aimOf(run, { ...clock, sinceSlam }))
       if (sinceSlam < 4) continue
@@ -129,11 +130,11 @@ describe("the weapon", () => {
   const LENGTH = 170
 
   it("has its whole length when it is held up", () => {
-    expect(weaponLengthOf(standing, LENGTH, HIP)).toBe(1)
+    expect(weaponLengthOf(standingAs(MOVES), LENGTH, HIP)).toBe(1)
   })
 
   it("looks shorter when it points down, and still like a weapon", () => {
-    const down = { ...standing, weaponTurn: Math.PI / 2 }
+    const down = { ...standingAs(MOVES), weaponTurn: Math.PI / 2 }
     const looks = weaponLengthOf(down, LENGTH, HIP)
     // Its hand is this high, so that is all there is room for, or nearly.
     expect(looks * LENGTH).toBeGreaterThanOrEqual(-down.weaponY)

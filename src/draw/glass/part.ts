@@ -5,6 +5,7 @@ import {
   type PointData,
   Rectangle,
   type Renderer,
+  RendererType,
   Sprite,
   Texture,
 } from "pixi.js"
@@ -63,13 +64,13 @@ export const preloadGlass = (pictures: readonly Glass[]) => {
   for (const glass of pictures) preloader.want(glass)
 }
 
-/** What painting may take of a frame. */
-const WORK_MS = 4
+/** What painting may take of a frame: more on a page, as little else goes on. */
+const WORK_MS = { page: 9, run: 4 }
 
 /** Goes on painting what is wanted. Called once in each frame. */
-export const paintAhead = (to: Renderer) => {
+export const paintAhead = (to: Renderer, during: keyof typeof WORK_MS) => {
   renderer = to
-  preloader.work(WORK_MS)
+  preloader.work(WORK_MS[during])
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */
@@ -82,7 +83,7 @@ export type Part = Readonly<{
 /** Its glass is shown by itself as soon as it is painted. */
 const createGlassView = (
   glass: Glass,
-  show: (textures: Textures) => Sprite | MeshRope,
+  show: (textures: Textures) => Sprite | MeshRope | null,
 ): Part => {
   const view = new Container()
   let isGlaring = false
@@ -90,6 +91,7 @@ const createGlassView = (
   preloader.want(glass, (textures) => {
     if (view.destroyed) return
     const picture = show(textures)
+    if (!picture) return
     turnTo = (isFlashing) => {
       picture.texture = isFlashing ? textures.flash : textures.normal
     }
@@ -122,19 +124,20 @@ export const createPart = (glass: Glass): Part => {
 
 /**
  * Glass that bends along points, as a cape or a tail does. Its shapes lie along
- * the x axis, and the first point is at their left end.
+ * the x axis, and the first point is at their left end. Without a graphics card
+ * nothing can bend, and trying to draws nothing at all: then it is left out.
  */
 export const createRibbon = (
   glass: Glass,
   points: PointData[],
 ): Part & Readonly<{ length: number }> => ({
   length: sizeOf(glass).width,
-  ...createGlassView(
-    glass,
-    ({ normal }) =>
-      new MeshRope({
-        texture: normal,
-        points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
-      }),
+  ...createGlassView(glass, ({ normal }) =>
+    renderer?.type === RendererType.CANVAS
+      ? null
+      : new MeshRope({
+          texture: normal,
+          points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
+        }),
   ),
 })
