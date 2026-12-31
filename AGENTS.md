@@ -4,6 +4,8 @@
 
 - `npm run check` runs lint, types, formatting, unused code and unit tests. `npm run test:e2e` tests the built game in a
   browser. While working, `npm run test:changed` runs only the tests that a change affects.
+- `npm run clashes` tells which branches clash, and in which files; `npm run clashes try <branch> <branch>` whether they
+  still pass once joined. Neither changes anything here.
 - Commits are atomic: I review them one by one.
 - We don't use pull requests: finished work is merged straight into `main`. Don't open one or offer to.
 - Saves can be trashed: nobody plays this yet but me. Write no upgrades, warnings or tests for old saves.

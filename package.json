@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "test": "vitest run",
+    "clashes": "node scripts/clashes.mjs",
     "prettier": "prettier -w \"{src,test,e2e}/**/*.ts\" \"*.ts\"",
     "lint": "oxlint",
     "dev": "vite",
