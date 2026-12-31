@@ -5,6 +5,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { buy, costOf, createLegacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { FEATHERS } from "@/src/sim/upgrades/upgrade"
 import { play, playUntil, runIn } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -44,15 +45,6 @@ describe("buying an upgrade", () => {
 })
 
 describe("the upgrades", () => {
-  it("each have a place of their own on the page", () => {
-    const places = names.map((name) => upgrades[name].page)
-    places.forEach((a, i) => {
-      for (const b of places.slice(i + 1)) {
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(10)
-      }
-    })
-  })
-
   it.each(names)("%s changes every hero at every level", (name) => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
       let last = statsOf({ ...heir, hero }, {})
@@ -114,5 +106,21 @@ describe("the upgrades", () => {
     }
     expect(isHurtInDash(1)).toBe(true)
     expect(isHurtInDash(2)).toBe(false)
+  })
+})
+
+describe("the feathers of the upgrades", () => {
+  const taken = Object.values(upgrades).map(({ feather }) => feather)
+
+  it("are there, in the tail", () => {
+    for (const feather of taken) {
+      expect(Number.isInteger(feather)).toBe(true)
+      expect(feather).toBeGreaterThanOrEqual(0)
+      expect(feather).toBeLessThan(FEATHERS)
+    }
+  })
+
+  it("are never shared by two", () => {
+    expect(new Set(taken).size).toBe(taken.length)
   })
 })

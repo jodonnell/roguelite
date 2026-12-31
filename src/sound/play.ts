@@ -241,6 +241,12 @@ const SOUNDS: {
     noise(synth, { from: 420, to: 90, ...rumble })
   },
 
+  crack(synth) {
+    thump(synth, 44, 0.8, 0.4)
+    bell(synth, { pitch: 110, length: 2.2, loud: 0.6, bent: 0.05 })
+    noise(synth, { from: 3200, to: 500, length: 0.3, loud: 0.5 })
+  },
+
   // Things.
   propHit(synth, { prop, isBroken }) {
     if (prop === "chest") {
