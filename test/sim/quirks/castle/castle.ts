@@ -22,6 +22,7 @@ const SLEEPY: Level = {
   overlooks: 0.4,
   misjudges: 30,
   care: 1,
+  isHurried: true,
 }
 const STRONG = 6
 /** Whoever isn't through by then, or out of a room, has got stuck. */
