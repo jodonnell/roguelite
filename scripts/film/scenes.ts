@@ -2,6 +2,8 @@ import { fallOut } from "@/src/sim/foes/duet"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
+import { statsOf } from "@/src/sim/heirs"
+import type { WeaponName } from "@/src/sim/weapons"
 import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -121,6 +123,26 @@ const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
 
+/** With a weapon that was found, among some who stand there. */
+const fightWith = (
+  weapon: WeaponName,
+  {
+    hero = "bellguard" as HeroName,
+    stage,
+    ...take
+  }: Omit<Take, "room" | "floor" | "column">,
+) =>
+  inRoom({
+    ...take,
+    hero,
+    column: HALL.column - 6,
+    stage(run) {
+      alone(run)
+      run.weapon = weapon
+      run.stats = statsOf(run.heir, {}, { weapon })
+      stage?.(run)
+    },
+  })
 /** A lord falls, and the hero walks on into the next part. */
 const deeper = (): Scene => {
   const taken = inRoom({ room: "bellChamber", ...OF_BOSS, column: 13 })
@@ -445,6 +467,22 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       press: (at) => ({ up: at > 12 && at < 16 }),
       steps: 90,
+    }),
+  "windup-key": () =>
+    fightWith("windupKey", {
+      hero: "magpie",
+      stage(run) {
+        put(run, "candleback", { away: 2, health: 60 })
+        put(run, "biter", { away: 7, health: 12 }).stunSteps = 999
+        put(run, "candleback", { away: 9, health: 34 }).stunSteps = 999
+      },
+      press(at, run) {
+        const [first] = run.rooms[run.at].foes
+        const isFar = !!first && first.x - run.hero.x > 1.4 * CELL
+        if (at < 70) return { attack: at % 12 > 8, right: isFar }
+        return { right: at < 84, dash: at > 80 && at < 84 }
+      },
+      steps: 170,
     }),
   spell: () =>
     inRoom({

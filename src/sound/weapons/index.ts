@@ -8,6 +8,7 @@ import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
 import type { WeaponVoice } from "./weapon"
 import { weathercock } from "./weathercock"
+import { windupKey } from "./windupKey"
 import { woodpecker } from "./woodpecker"
 
 /** The weapons with a voice of their own, under the names that the rules give them. */
@@ -21,6 +22,7 @@ export const weaponVoices: Readonly<Record<string, WeaponVoice>> = {
   pretzel,
   steeple,
   weathercock,
+  windupKey,
   woodpecker,
 }
 

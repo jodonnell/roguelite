@@ -8,6 +8,7 @@ import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
 import type { Weapon } from "./weapon"
 import { weathercock } from "./weathercock"
+import { windupKey } from "./windupKey"
 import { woodpecker } from "./woodpecker"
 
 /** Every weapon that can be found. */
@@ -21,6 +22,7 @@ export const weapons = {
   pretzel,
   steeple,
   weathercock,
+  windupKey,
   woodpecker,
 } satisfies Record<string, Weapon>
 

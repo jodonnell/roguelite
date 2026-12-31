@@ -147,6 +147,7 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
     play(run, { up: true, attack: true }, 3)
     return run.hero.isHigh
   },
+  windupKey: (hero) => crafts(hero, "windupKey"),
   woodpecker(hero) {
     const run = facing(hero, "woodpecker", 30)
     const foe = run.rooms[run.at].foes[0]

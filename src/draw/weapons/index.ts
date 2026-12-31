@@ -9,6 +9,7 @@ import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
 import type { WeaponLook } from "./weapon"
 import { weathercock } from "./weathercock"
+import { windupKey } from "./windupKey"
 import { woodpecker } from "./woodpecker"
 
 export const weaponLooks: Readonly<Record<WeaponName, WeaponLook>> = {
@@ -21,5 +22,6 @@ export const weaponLooks: Readonly<Record<WeaponName, WeaponLook>> = {
   pretzel,
   steeple,
   weathercock,
+  windupKey,
   woodpecker,
 }
