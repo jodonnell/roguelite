@@ -20,6 +20,8 @@ export const SHOT_COLORS = {
   bell: GOLD,
   blot: INK_COLORS,
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
+  fluff: ["#ffffff", "#cfeaff"],
+  seed: ["#ffffff", "#cfeaff", "#c88a4a"],
   chick: ["#ffe04a", "#ffffff", "#d8f0ff"],
   chip: ["#ffcf4a", "#e39a35"],
   down: DOWN,

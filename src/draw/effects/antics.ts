@@ -4,6 +4,7 @@ import type { Shows, Tools } from "./show"
 
 const CHICK = SHOT_COLORS.chick
 
+const HAIR = SHOT_COLORS.seed.slice(0, 2)
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 type At = Readonly<{ x: number; y: number }>
@@ -23,6 +24,23 @@ const antics: Readonly<
       burst(at, { count: 6, colors: CHICK, speed: 8, size: 18, life: 26 })
       say("peep!", { x: at.x, y: at.y - 56 }, { color: "#ffe04a", size: 0.7 })
       shakeBy(8)
+    },
+  },
+  dandelord: {
+    puffs(at, { ring, burst, glow }) {
+      ring(at, 110, HAIR, 14)
+      glow(at, 120, "#ffffff", 10)
+      burst(at, { count: 8, colors: HAIR, speed: 7, size: 18, life: 34 })
+    },
+    blown(at, { ring, burst, glow, say }) {
+      ring(at, 100, HAIR, 12)
+      glow(at, 150, "#d9ff7a", 12)
+      burst(at, { count: 14, colors: HAIR, speed: 9, size: 20, life: 44 })
+      say(
+        "my hair!",
+        { x: at.x, y: at.y - 66 },
+        { color: "#cfeaff", size: 0.7 },
+      )
     },
   },
   lonesole: {
