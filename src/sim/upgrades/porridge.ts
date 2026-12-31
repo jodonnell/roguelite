@@ -1,6 +1,6 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-const STEPS = [16, 10, 9, 8, 7] as const
+const STEPS = [12, 11, 10, 9, 8] as const
 
 export const porridge: Upgrade = {
   name: "Thick Porridge",
