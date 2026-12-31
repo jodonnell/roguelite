@@ -52,8 +52,8 @@ it("can get to whoever waits at a way home", () => {
   }
 })
 
-it("breaks off a way home with its hit", () => {
-  const run = atBasket(2)
+it.each(SEEDS)("breaks off a way home with its hit, in castle %i", (seed) => {
+  const run = atBasket(seed)
   run.hero.health = run.stats.health = 1e6
   let wasIn = false
   const isHit = () => run.events.some(({ type }) => type === "heroHurt")

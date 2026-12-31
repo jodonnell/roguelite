@@ -99,6 +99,8 @@ const DROP_STEPS = 34
 const DROP_REST = 70
 
 const MOST_SINK = 5
+/** So much room it needs on each side to fly in a curve. */
+const SWINGS = 12
 
 /** What it does if nothing tells it what it is after: it is after the hero. */
 const PLAIN: Hunt = { to: null, mayTurn: true, hunger: 0.5 }
@@ -167,6 +169,12 @@ const flyOn = (foe: Foe, run: Run) => {
   const part = far === 0 ? 0 : Math.min(speed, far) / far
   foe.vx += (x * part - foe.vx) * (far < 40 ? 1 : BAT_ACCELERATION)
   foe.vy += (y * part - foe.vy) * (far < 40 ? 1 : BAT_ACCELERATION)
+  // In a gap that it just fits through it swings to no side, or it would never get in.
+  if (far > 0 && !isWayFree(grid, here, next, BAT_HALF + SWINGS)) {
+    const along = Math.max(0, (foe.vx * x + foe.vy * y) / far)
+    foe.vx = (along * x) / far
+    foe.vy = (along * y) / far
+  }
   if (Math.abs(foe.vx) > 0.4) foe.facing = foe.vx < 0 ? -1 : 1
   if (to || !mayTurn || wayToHero(foe, run).distance > REACH) return
   if (!seesHero(foe, run) || !canTurn(foe, grid)) return
