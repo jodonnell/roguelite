@@ -24,6 +24,11 @@ type Visit = {
   room: RoomName
   steps: number
   lost: number
+  healed: number
+  /** How many screens it is from the start, and how many foes there were. */
+  away: number
+  foes: number
+  isBoss: boolean
   isCleared: boolean
 }
 type Hurt = { by: string; room: RoomName; damage: number }
@@ -48,6 +53,8 @@ type Result = Readonly<{
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
   givenUp: readonly RoomName[]
+  /** The health that it had at most. */
+  most: number
   upgrades: number
 }>
 
@@ -132,7 +139,16 @@ export const playRun = (setting: Setting) => {
     const { at } = run
     let visit = visits.get(at)
     if (!visit) {
-      visit = { room: templateAt(), steps: 0, lost: 0, isCleared: false }
+      visit = {
+        room: templateAt(),
+        steps: 0,
+        lost: 0,
+        healed: 0,
+        away: run.castle.rooms[at].away,
+        foes: run.rooms[at].lostFoes,
+        isBoss: at === run.castle.boss,
+        isCleared: false,
+      }
       visits.set(at, visit)
       for (const { kind } of run.rooms[at].foes)
         met[kind] = (met[kind] ?? 0) + 1
@@ -144,12 +160,15 @@ export const playRun = (setting: Setting) => {
     stepRun(run, bot.input())
     visit.steps += 1
     visit.isCleared = run.rooms[at].foes.length === 0
+    let left = health
     for (const event of run.events) {
       if (event.type !== "heroHurt") continue
       const damage = Math.min(event.damage, health)
+      left -= damage
       visit.lost += damage
       hurts.push({ by: culpritOf(run, event.damage), room: visit.room, damage })
     }
+    visit.healed += Math.max(0, run.hero.health - left)
     health = run.hero.health
   }
   // What the boss leaves is gathered while the end is shown.
@@ -175,6 +194,7 @@ export const playRun = (setting: Setting) => {
     hurts,
     met,
     givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
+    most: run.stats.health,
     upgrades: Object.values(levels).reduce((sum, one) => sum + one, 0),
   }
   return { run, result }

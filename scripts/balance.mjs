@@ -3,6 +3,7 @@
  *
  *   npm run balance                 all of it, in two or three minutes
  *   npm run balance legacies        heir after heir, until the boss is beaten
+ *   npm run balance climb           the health that each room costs, by how far it is
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
@@ -16,6 +17,8 @@
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
+import { createHash } from "node:crypto"
+import { readdirSync, readFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
@@ -23,7 +26,15 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "heroes", "bosses", "foes", "upgrades", "unhurt"]
+const parts = [
+  "legacies",
+  "climb",
+  "heroes",
+  "bosses",
+  "foes",
+  "upgrades",
+  "unhurt",
+]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -66,6 +77,21 @@ await build({
   logLevel: "error",
   build: { ssr: "test/bot/worker.ts", outDir, emptyOutDir: true },
 })
+/** Whatever the ways through rooms come from: they are kept while it is the same. */
+const WAYS_FROM = [
+  ...["body", "grid", "hero", "slopes"].map((name) => `src/sim/${name}.ts`),
+  ...["src/sim/rooms", "src/sim/furniture", "src/sim/heroes"].flatMap((dir) =>
+    readdirSync(`${root}${dir}`)
+      .filter((name) => name.endsWith(".ts"))
+      .map((name) => `${dir}/${name}`),
+  ),
+  "test/bot/ways.ts",
+  "test/bot/ledges.ts",
+]
+const mark = createHash("sha1")
+for (const file of WAYS_FROM) mark.update(readFileSync(`${root}${file}`))
+process.env.BOT_WAYS = `${root}node_modules/.cache/bot-ways/${mark.digest("hex")}`
+
 const workers = Array.from(
   { length: availableParallelism() },
   // One that fails takes everything down with it, and says why.
@@ -231,6 +257,56 @@ if (isWanted("legacies")) {
   }
 }
 
+if (isWanted("climb")) {
+  const rows = []
+  const depths = [
+    ["start", 0, 0],
+    ["1 to 2", 1, 2],
+    ["3 to 4", 3, 4],
+    ["5 to 6", 5, 6],
+    ["7 to 8", 7, 8],
+    ["9 and more", 9, Infinity],
+  ]
+  for (const [level, spent] of [
+    ["decent", 0],
+    ["decent", 2000],
+    ["expert", 0],
+    ["expert", 2000],
+  ]) {
+    const list = (await playAll(runs(40, { spent, level }))).flat()
+    const row = { level, "gold spent": spent }
+    const cost = (visits) =>
+      `${percent(mean(visits.map(({ lost, most }) => lost / most)))}`
+    const visits = list.flatMap(({ visits, most }) =>
+      visits.map((visit) => ({ ...visit, most })),
+    )
+    const fights = visits.filter(({ foes, isBoss }) => foes > 0 && !isBoss)
+    for (const [name, from, to] of depths.slice(1)) {
+      row[name] = cost(fights.filter((v) => v.away >= from && v.away <= to))
+    }
+    const each = (sumOf) => percent(mean(list.map((r) => sumOf(r) / r.most)))
+    const outside = ({ visits }) => visits.filter(({ isBoss }) => !isBoss)
+    rows.push({
+      ...row,
+      boss: cost(visits.filter(({ isBoss }) => isBoss)),
+      "castle, all": each((r) => sum(outside(r).map((v) => v.lost))),
+      healed: each((r) => sum(outside(r).map((v) => v.healed))),
+      "fell before the boss": percent(part(list, ({ isAtBoss }) => !isAtBoss)),
+      "health at boss": percent(
+        mean(list.filter((r) => r.isAtBoss).map((r) => r.healthAtBoss)),
+      ),
+      won: percent(part(list, didWin)),
+      seconds: round(
+        mean(list.filter(didWin).map((run) => run.bossSteps / 60)),
+      ),
+    })
+  }
+  print(
+    "What a fight costs, as a part of all health, by screens from the start",
+    rows,
+  )
+}
+
 if (isWanted("heroes")) {
   const rows = []
   for (const spent of [0, 600, 1800]) {
@@ -244,10 +320,15 @@ if (isWanted("heroes")) {
 
 if (isWanted("bosses")) {
   const rows = []
-  for (const hands of ["decent", "mashing"]) {
-    for (const spent of [0, 700, 2500, 8000]) {
+  const wanted = {
+    decent: [0, 700, 2500, 8000],
+    expert: [0, 2500],
+    mashing: [2500],
+  }
+  for (const [hands, golds] of Object.entries(wanted)) {
+    for (const spent of golds) {
       for (const room of BOSSES) {
-        const jobs = runs(40, { spent }).map((job) => ({
+        const jobs = runs(30, { spent }).map((job) => ({
           ...job,
           kind: "boss",
           hands,
@@ -256,6 +337,10 @@ if (isWanted("bosses")) {
         const list = (await playAll(jobs)).flat()
         const won = list.filter(({ isWon }) => isWon)
         const seconds = ({ steps }) => steps / 60
+        const byHero = HEROES.map((hero, i) => {
+          const his = list.filter((_, at) => at % HEROES.length === i)
+          return `${hero.slice(0, 2)} ${percent(mean(his.map(({ left }) => left)))}`
+        })
         rows.push({
           hands,
           "gold spent": spent,
@@ -265,6 +350,7 @@ if (isWanted("bosses")) {
           hits: round(mean(list.map(({ hits }) => hits)), 1),
           seconds: round(mean(list.map(seconds))),
           "seconds, won": round(mean(won.map(seconds))),
+          "left, by hero": byHero.join(", "),
         })
       }
     }

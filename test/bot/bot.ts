@@ -625,8 +625,12 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
     const more = [...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : [])]
-    const all = [...plans, ...more]
-    thinkIn = isCalm ? 14 : level.thinksEvery
+    // There is nothing to hit on the way to a door.
+    const isIdle = isCalm && !goal.boxes && roomNow().props.length === 0
+    const all = [...plans, ...more].filter(
+      ({ attackAt }) => !isIdle || attackAt === NEVER,
+    )
+    thinkIn = isCalm ? 20 : level.thinksEvery
     if (chance(level.slips)) {
       since = 0
       now = all[draw(keeper, all.length)]

@@ -1,3 +1,12 @@
+import { createHash } from "node:crypto"
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs"
+import { threadId } from "node:worker_threads"
 import { doorPassed } from "@/src/sim/doors"
 import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
 import { createHero, stepHero } from "@/src/sim/hero"
@@ -125,19 +134,21 @@ const riseAt = ({ grid }: Plan, x: number, y: number) => {
 const levelOf = (y: number) =>
   y % CELL === 0 ? y / CELL : Math.round(y / CELL) + 0.5
 
-const findWays = (plan: Plan, ledges: readonly Ledge[]): Ways => {
+/** What `findNet` finds, as it can be written down. */
+type Net = Readonly<{
+  spots: Spot[]
+  exits: readonly (readonly [spot: number, steps: number])[][]
+}>
+
+const findNet = (plan: Plan, ledges: readonly Ledge[]): Net => {
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
-  const levels = new Map<number, number[]>()
   const exits = plan.doors.map(() => new Map<number, number>())
   const numberOf = (x: number, y: number) => {
     const key = `${Math.round(x / APART)},${levelOf(y)}`
     const known = numbers.get(key)
     if (known !== undefined) return known
     numbers.set(key, spots.length)
-    const level = levels.get(levelOf(y))
-    if (level) level.push(spots.length)
-    else levels.set(levelOf(y), [spots.length])
     return spots.push({ x, y, rise: riseAt(plan, x, y), back: [] }) - 1
   }
   for (const door of plan.doors) {
@@ -162,10 +173,18 @@ const findWays = (plan: Plan, ledges: readonly Ledge[]): Ways => {
     }
     for (const [to, steps] of best) spots[to].back.push({ to: from, steps })
   }
+  return { spots, exits: exits.map((spots) => [...spots]) }
+}
+
+const waysFrom = (plan: Plan, { spots, exits }: Net): Ways => {
+  const levels = new Map<number, number[]>()
+  spots.forEach(({ y }, spot) => {
+    levels.set(levelOf(y), [...(levels.get(levelOf(y)) ?? []), spot])
+  })
   return {
     plan,
     spots,
-    exits,
+    exits: exits.map((found) => new Map(found)),
     stepsTo(goals) {
       const steps = new Float64Array(spots.length).fill(FAR_AWAY)
       const buckets: number[][] = []
@@ -209,17 +228,63 @@ const ledgesAtRest = (
   return ledgesNow(run)
 }
 
+/** Ledges that have moved are taken to have moved by whole steps of this. */
+const MOVES_BY = 2 * CELL
+
+/**
+ * Where ledges are now, but only roughly. So a room with something that always
+ * moves has a few ways through it, and not a new one each time that it is asked.
+ */
+const roughly = (rest: readonly Ledge[], now: readonly Ledge[]): Ledge[] =>
+  now.map((ledge, i) => {
+    const at = rest[i] ?? ledge
+    const round = (by: number) => Math.round(by / MOVES_BY) * MOVES_BY
+    const left = at.left + round(ledge.left - at.left)
+    const right = left + ledge.right - ledge.left
+    return { left, right, y: at.y + round(ledge.y - at.y) }
+  })
+
+/**
+ * Where nets are written down for the next time, as they take a second each. The
+ * name of the folder changes with all that they come from: see `scripts/balance.mjs`.
+ */
+const FOLDER = process.env.BOT_WAYS
+
+const kept = (key: string, find: () => Net): Net => {
+  if (!FOLDER) return find()
+  const name = createHash("sha1").update(key).digest("hex")
+  const path = `${FOLDER}/${name}.json`
+  if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8")) as Net
+  const net = find()
+  mkdirSync(FOLDER, { recursive: true })
+  // Others may write or read the same one just now.
+  const own = `${path}.${process.pid}.${threadId}`
+  writeFileSync(own, JSON.stringify(net))
+  renameSync(own, path)
+  return net
+}
+
 const known = new Map<string, Ways>()
 
 /** With the furniture as it is now, or else as it is when nobody has touched it. */
 export const waysThrough = (room: RoomName, now?: readonly Ledge[]): Ways => {
+  if (!now) {
+    const found = known.get(room)
+    if (found) return found
+  }
   const { furniture }: RoomTemplate = rooms[room]
-  const key = now ? `${room} ${keyOf(now)}` : room
-  const found = known.get(key)
-  if (found) return found
   const plan = readPicture(rooms[room])
   const open = { ...plan, grid: gridWith(plan, plan.doors) }
-  const ways = findWays(open, now ?? ledgesAtRest(open, furniture))
+  const rest = ledgesAtRest(open, furniture)
+  const ledges = now ? roughly(rest, now) : rest
+  const isAtRest = keyOf(ledges) === keyOf(rest)
+  const key = isAtRest ? room : `${room} ${keyOf(ledges)}`
+  const ways =
+    known.get(key) ??
+    waysFrom(
+      open,
+      kept(key, () => findNet(open, ledges)),
+    )
   known.set(key, ways)
   return ways
 }
