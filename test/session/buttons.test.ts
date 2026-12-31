@@ -283,6 +283,34 @@ describe("the mouse", () => {
     expect(aim()).toBeNull()
   })
 
+  it("strikes where it walks if the mouse only lies there", () => {
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 40 }))
+    key("keydown", "KeyD")
+    for (let i = 0; i < 120; i += 1) read()
+    mouse("mousedown")
+    read()
+    expect(aim()).toBeNull()
+    mouse("mouseup")
+    key("keyup", "KeyD")
+    for (let i = 0; i < 120; i += 1) read()
+    mouse("mousedown")
+    read()
+    expect(aim()).not.toBeNull()
+  })
+
+  it("goes on striking to the side it was pointed to, while it walks away", () => {
+    key("keydown", "KeyD")
+    read()
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 40 }))
+    for (let blow = 0; blow < 8; blow += 1) {
+      mouse("mousedown")
+      read()
+      expect(aim()).not.toBeNull()
+      mouse("mouseup")
+      for (let i = 0; i < 25; i += 1) read()
+    }
+  })
+
   it("can be set for something, without the same click setting it again", () => {
     const heard: string[] = []
     setListener((code) => {
