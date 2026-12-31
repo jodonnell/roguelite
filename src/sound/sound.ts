@@ -1,13 +1,15 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import type { Bindings } from "@/src/session/bindings"
 import type { Game, Screen } from "@/src/session/game"
 import type { Menu } from "@/src/session/menu"
 import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { type Score, scoreOf } from "./music/score"
+import { createMenuListener, playMenu } from "./pages/keys"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
 import { playCue } from "./play"
-import { createVoices } from "./voices"
+import { createVoices, type Maker } from "./voices"
 
 type Sound = Readonly<{
   /** Called after each step of the game, with the buttons held in it. */
@@ -21,6 +23,9 @@ const DIP_SECONDS = 0.35
 
 /** These are loud, and many can come at once. Warnings are never turned down. */
 const BLOWS: ReadonlySet<Cue["type"]> = new Set(["foeHit", "foeFell", "clang"])
+
+/** Who makes the sounds of the options: none goes on when another begins. */
+const MENU: readonly Maker[] = ["menu"]
 
 /** How often the music goes on. Not by frames: those may be slow or late. */
 const MUSIC_TURN_MS = 50
@@ -60,9 +65,11 @@ const createBand = (context: AudioContext, { music }: Output) => {
 export const createSound = (
   game: Game,
   volume: Volume,
-  menu: Pick<Menu, "sinceChange">,
+  menu: Menu,
+  bindings: Bindings,
 ): Sound => {
   const listen = createListener(game)
+  const listenToMenu = createMenuListener(menu, bindings)
   const voices = createVoices()
   let context: AudioContext | null = null
   let output: Output | null = null
@@ -106,6 +113,7 @@ export const createSound = (
       if (names.some((name) => buttons[name] && !held[name])) wake()
       held = buttons
       const heard = listen(now)
+      const ofMenu = listenToMenu()
       turn()
       sinceMissed += 1
       // While it sleeps its clock stands still, and all would sound at once later.
@@ -119,12 +127,12 @@ export const createSound = (
       // The press that wakes it is over before it is awake, but is heard as well.
       const cues = sinceMissed < WAKING_STEPS ? [...missed, ...heard] : heard
       missed = []
-      if (volume.sinceChange === 0 || menu.sinceChange === 0) {
-        playCue(synthAt(context, output, 0), {
-          type: "chose",
-          side: 0,
-          heir: null,
-        })
+      const chosen = volume.sinceChange === 0 ? "chose" : null
+      const what = ofMenu ?? chosen
+      if (what) {
+        // A key that is refused is no reason to stop waiting for one.
+        if (!menu.isListening) voices.hush(MENU, context.currentTime)
+        playMenu(voices.of(MENU, synthAt(context, output, 0)), what)
       }
       const merged = mergeCues(cues)
       for (const cue of merged) {

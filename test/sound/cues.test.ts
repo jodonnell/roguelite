@@ -463,7 +463,7 @@ describe("the light that runs through the castle after a win", () => {
 })
 
 describe("equal cues of one step", () => {
-  const bare = { weapon: null, streak: 0 }
+  const bare = { weapon: null, streak: 0, byThorns: false }
 
   it("are heard once, from the middle of where they are", () => {
     const hit = { type: "foeHit", foe: "biter", damage: 5, ...bare } as const

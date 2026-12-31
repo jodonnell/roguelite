@@ -65,6 +65,8 @@ export type Cue = Readonly<
         foe: FoeName
         damage: number
         streak: number
+        /** By a dash, and not by a blow. */
+        byThorns: boolean
       })
     /** It waits. This comes again and again, and `beat` counts it. */
     | (Voiced & {
@@ -90,7 +92,7 @@ export type Cue = Readonly<
     | {
         type: "shot"
         look: ShotLook
-        does: "hangs" | "flies" | "bursts"
+        does: "hangs" | "flies" | "hops" | "bursts"
         count: number
         nth: number
       }
@@ -206,8 +208,10 @@ type Seen = {
   move: string
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
-  /** The shots, and whether they still hang and wait. */
+  /** The shots, and whether they still hung and waited. */
   shots: ReadonlyMap<Shot, boolean>
+  /** To how many foes each could still fly on. */
+  helpings: ReadonlyMap<Shot, number>
   /** How far each thing of a find reached, and what the finds had counted. */
   things: ReadonlyMap<Thing, number>
   tallies: Run["finds"]["tallies"]
@@ -236,6 +240,7 @@ const see = (run: Run): Seen => {
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
     shots: new Map(run.shots.map((shot) => [shot, isWaiting(shot)])),
+    helpings: new Map(run.shots.map((shot) => [shot, shot.helpings])),
     things: new Map(run.finds.things.map((thing) => [thing, thing.reach])),
     tallies: { ...run.finds.tallies },
     pieces: new Map(pieces.map((piece) => [piece, wordOf(piece)])),
@@ -336,6 +341,8 @@ const createRunListener = () => {
           damage: event.damage,
           weapon,
           streak,
+          byThorns:
+            !byItself && run.hero.move === "dash" && run.stats.dashDamage > 0,
         }
       }
       case "crack": {
@@ -470,6 +477,15 @@ const createRunListener = () => {
     )
   }
 
+  const ofHops = (run: Run, { helpings }: Seen): Cue[] =>
+    run.shots
+      .filter((shot) => shot.helpings < (helpings.get(shot) ?? 0))
+      .map(({ x, look, struck }) => {
+        const nth = struck.length - 1
+        const side = sideIn(run, x)
+        return { type: "shot", side, look, does: "hops", count: 1, nth }
+      })
+
   const ofWax = (run: Run, { shots }: Seen): Cue[] =>
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
@@ -563,6 +579,7 @@ const createRunListener = () => {
       ...ofFoes(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
+      ...ofHops(run, before),
       ...ofWax(run, before),
       ...ofPieces(run, before),
       ...ofFinds(run, before),

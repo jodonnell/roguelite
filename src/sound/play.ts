@@ -16,10 +16,12 @@ import {
   nightfall,
   windowBursts,
 } from "./moments"
+import { chosePane } from "./pages/keys"
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { pitchOf, rising } from "./scale"
 import { shotSounds } from "./shots"
+import { calm, hatch, helm, pocket, scratch, stray } from "./upgrades"
 import { voiceOfWeapon } from "./weapons"
 import { MOMENTS } from "./weapons/moments"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
@@ -182,39 +184,16 @@ const SOUNDS: {
       tone(synth, { from, to: from * 1.15, ...shape })
     })
   },
-  stray(synth) {
-    // A lid clicks, and one small light is off.
-    noise(synth, { from: 2600, length: 0.02, loud: 0.12 })
-    tone(synth, { from: 1568, to: 2093, after: 0.03, length: 0.16, loud: 0.07 })
-  },
+  stray: (synth) => stray(synth),
   heroHurt(synth, { hero }) {
     thump(synth, 70, 0.62, 0.22)
     cryOf(hero)(synth)
   },
   heroFell: (synth) => nightfall(synth),
-  hatch(synth) {
-    // A shell cracks twice, and something in it is wide awake.
-    for (const after of [0, 0.13]) {
-      noise(synth, { from: 3400, q: 0.7, after, length: 0.05, loud: 0.4 })
-      tinkle(later(synth, after), 3, 0.06)
-    }
-    chimes(later(synth, 0.3), ["D5", "F5", "A5", "D6"], 0.08, 0.22, 0.9)
-  },
-  helm(synth) {
-    bell(synth, { pitch: pitchOf("D4"), length: 1.3, loud: 0.42, bent: 0.012 })
-    bell(synth, { pitch: pitchOf("A4"), length: 0.7, loud: 0.2 })
-    thump(synth, 74, 0.34, 0.16)
-  },
-  calm(synth) {
-    chimes(synth, ["A5", "E6"], 0.06, 0.12, 0.5)
-  },
-  pocket(synth) {
-    // A button gives way, and coins knock against each other.
-    tone(synth, { from: 520, to: 1300, length: 0.06, loud: 0.2 })
-    ;[0, 2, 1].forEach((step, i) =>
-      chime(later(synth, 0.05 + i * 0.04), rising(step + 4), 0.1, 0.16),
-    )
-  },
+  hatch: (synth) => hatch(synth),
+  helm: (synth) => helm(synth),
+  calm: (synth) => calm(synth),
+  pocket: (synth) => pocket(synth),
   hiccup(synth) {
     tone(synth, { from: 340, to: 1050, length: 0.09, loud: 0.3 })
     noise(synth, { from: 1900, after: 0.05, length: 0.03, loud: 0.2 })
@@ -241,7 +220,12 @@ const SOUNDS: {
     noise(synth, { from: vary(2300, 0.1), to: 1300, ...fizz })
   },
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
-  foeHit(synth, { foe, damage, weapon, streak }) {
+  foeHit(synth, { foe, damage, weapon, streak, byThorns }) {
+    if (byThorns) {
+      scratch(softer(synth, vary(0.6, LOUD_VARIES)))
+      voiceOf(foe).hit(softer(synth, vary(0.2, LOUD_VARIES)))
+      return
+    }
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     const length = vary(0.12 + 0.05 * hard, 0.12)
     // The low body of it is felt, while the bright parts would tire.
@@ -480,8 +464,7 @@ const SOUNDS: {
   },
   chose(synth, { heir }) {
     if (heir === null) {
-      tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.13 })
-      noise(synth, { from: 2100, length: 0.03, loud: 0.07 })
+      chosePane(synth)
       return
     }
     // Light runs through a window, and each of the three has its own pitch.
