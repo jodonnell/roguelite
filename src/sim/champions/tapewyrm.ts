@@ -1,4 +1,4 @@
-import { boxOf } from "@/src/sim/body"
+import { boxOf, middleOf } from "@/src/sim/body"
 import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
@@ -29,8 +29,6 @@ const FALL_SPEED = 20
 const LIES_STEPS = 95
 /** With all of its tapes cut it lies there for this much longer. */
 const UNDONE_STEPS = 80
-
-const middleOf = ({ x, y, height }: Foe) => ({ x, y: y - height / 2 })
 
 /** Whether it has room with its middle there. Its corners are round. */
 const fits = (grid: Grid, { width, height }: Foe, x: number, y: number) => {

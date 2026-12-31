@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { Container, Graphics, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import type { Hero } from "@/src/sim/hero"
@@ -35,10 +36,6 @@ const BEAD_GAP = 29
 const BEAD_WEIGHT = 0.9
 const STEAL_STEPS = 15
 
-const middleOf = ({ x, y, height }: Hero): PointData => ({
-  x,
-  y: y - height / 2,
-})
 const wayBetween = (a: PointData, b: PointData, part: number): PointData => ({
   x: mix(a.x, b.x, part),
   y: mix(a.y, b.y, part),

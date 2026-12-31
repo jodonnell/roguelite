@@ -1,4 +1,4 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, middleOf, overlaps } from "@/src/sim/body"
 import { daze, heftOf } from "@/src/sim/champions/bearing"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -12,7 +12,7 @@ import { boxesOf, natureOf } from "@/src/sim/stepFoes"
 import { burst, UNCUT } from "@/src/sim/stepShots"
 import type { BellguardKnack } from "@/src/sim/heroes/knacks/bellguard"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
-import { gain, middleOf, STEADY_WEIGHT, stun, tell } from "./light"
+import { gain, STEADY_WEIGHT, stun, tell } from "./light"
 
 /*
  * The bellguard's charge, with the bell in front. It pushes foes along and into

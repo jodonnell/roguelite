@@ -213,6 +213,12 @@ export const FOE_GRAVITY = 1.2
  * What foes have in common. A kind puts its `act` together from these.
  */
 
+/** The foe in this room with that number, if it is still there. */
+export const foeWith = (
+  { rooms, at }: Run,
+  id: number | null | undefined,
+): Foe | undefined => rooms[at].foes.find((foe) => foe.id === id)
+
 export const setMood = (foe: Foe, mood: Mood) => {
   foe.mood = mood
   foe.moodSteps = 0

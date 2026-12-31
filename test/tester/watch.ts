@@ -195,10 +195,7 @@ export const watch = (run: Run) => {
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
     swungFor = isSwinging && !run.freeze ? swungFor + 1 : 0
-    // Laid twice, as the hero's own step does: there a blow of its style undoes what
-    // the weapon has made of its times.
-    const blow = blowStats(hero, blowStats(hero, stats))
-    const { windup, active, recovery } = blow
+    const { windup, active, recovery } = blowStats(hero, stats)
     if (swungFor > windup + active + recovery + SWING_MORE)
       tell(`never done swinging ${run.weapon}`)
     const { thrown } = hero

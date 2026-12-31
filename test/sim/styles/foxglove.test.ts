@@ -457,7 +457,7 @@ describe("a weapon that she has found", () => {
     const run = witch()
     const { x, y } = run.hero
     run.weapon = "ladle"
-    run.stats = statsOf(run.heir, {}, "ladle")
+    run.stats = statsOf(run.heir, {}, { weapon: "ladle" })
     plantAt(run, { x: x + 4 * CELL, y })
     const events = tap(run)
     events.push(...play(run, {}, 20))

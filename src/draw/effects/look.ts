@@ -64,10 +64,6 @@ export const SHOT_COLORS = {
 
 export const chance = (from: number, to: number) =>
   from + Math.random() * (to - from)
-export const middleOf = ({ x, y, height }: Run["hero"]) => ({
-  x,
-  y: y - height / 2,
-})
 /** The light of what the hero holds now. */
 export const bladeLightOf = ({ heir, weapon }: Run) =>
   (weapon ? weaponLooks[weapon] : heroLooks[heir.hero]).bladeLight

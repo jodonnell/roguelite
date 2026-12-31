@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { isWon } from "@/src/sim/room"
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
@@ -175,9 +176,6 @@ const restOf = (glass: HeroGlass): Frame => ({
   ...standingAs(movesOf(glass)),
   wide: 1,
 })
-
-const clamp = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 /** What is left of its color when the light has gone out: a cold blue. */
 const tintOf = (light: number) => {

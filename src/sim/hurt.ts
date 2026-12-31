@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { boxOf, type Direction, overlaps } from "./body"
 import { moveOut } from "./candles/lodger"
 import { hasLastWord } from "./candles/lastWord"
@@ -25,7 +26,7 @@ import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf, natureOf } from "./stepFoes"
-import { middleOf, show } from "./tricks/around"
+import { show } from "./tricks/around"
 import {
   sharpen,
   tellGone,

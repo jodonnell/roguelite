@@ -1,8 +1,8 @@
+import { middleOf } from "@/src/sim/body"
 import { sets, WHOLE } from "@/src/sim/gear"
 import { SCRAP_COLORS, SET_COLORS, TIER_COLORS } from "../gear/colors"
 import { POUCH } from "../hud/sets"
 import { mustBeSeen } from "../sparks/place"
-import { middleOf } from "./look"
 import type { Shows } from "./show"
 
 /** Gear that is found and worn, and what whole sets do. */

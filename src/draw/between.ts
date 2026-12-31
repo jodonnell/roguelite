@@ -1,5 +1,5 @@
 import type { Body } from "@/src/sim/body"
-import { smooth as smoothOf } from "@/src/sim/smooth"
+import { smooth as smoothOf } from "@/src/sim/between"
 
 export const mix = (from: number, to: number, part: number) =>
   from + (to - from) * part
@@ -8,6 +8,10 @@ export const clamp01 = (value: number) => Math.max(0, Math.min(1, value))
 
 /** Begins and ends softly, and stays at 0 before and at 1 after that. */
 export const smooth = (value: number) => smoothOf(clamp01(value))
+
+/** The same on the way from one value to another: 0 at the first, 1 at the second. */
+export const smoothFrom = (from: number, to: number, value: number) =>
+  smooth((value - from) / (to - from))
 
 /** Where a body is between its last two steps. */
 export const placeOf = (

@@ -9,7 +9,7 @@ const OPENS_STEPS = 34
 export const lastRoomBefore = ({ castle }: Run) =>
   castle.rooms[castle.boss].exits[0].to
 
-/** His other door. Who holds up before it comes out next to the end of the castle. */
+/** His other door. Who holds up before it comes out next to the lord of this part. */
 export const osbertsDoor: FurnitureKind = {
   step(piece, run) {
     const { hero, hidden } = run

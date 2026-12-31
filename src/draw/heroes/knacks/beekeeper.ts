@@ -1,3 +1,4 @@
+import { foeWith } from "@/src/sim/foes/foe"
 import { Container, Graphics } from "pixi.js"
 import { type Bee, HONEY_STEPS } from "@/src/sim/heroes/knacks/bees/bee"
 import type { GameEvent } from "@/src/sim/events"
@@ -149,7 +150,7 @@ const drawThreads = (threads: Graphics, run: Run, part: number) => {
   const { knack } = run.hero
   const lift = knack?.of === "beekeeper" ? knack.lift : null
   if (!lift) return
-  const foe = run.rooms[run.at].foes.find(({ id }) => id === lift.foe)
+  const foe = foeWith(run, lift.foe)
   const to = foe ?? run.hero
   const { x, y } = placeOf(to, part)
   // To her collar, and all around a foe.
@@ -290,7 +291,7 @@ export const beekeeper: KnackLook = {
     const trail = (run: Run) => {
       const { knack } = run.hero
       const flung = knack?.of === "beekeeper" ? knack.flung : null
-      const foe = run.rooms[run.at].foes.find(({ id }) => id === flung?.foe)
+      const foe = foeWith(run, flung?.foe)
       if (!foe) return
       const middle = { x: foe.x, y: foe.y - foe.height / 2 }
       const spread = foe.width * 0.3

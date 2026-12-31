@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { launch, type Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -22,9 +23,6 @@ const FALL_ACCELERATION = 1.1
 const FALL_SPEED = 16
 const HOOT_SPEED = 9.8
 const HOOT_DAMAGE = 14
-
-const clamp = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 /** Where its rope is tied. */
 export const beamOf = ({ homeX, homeY }: Foe, grid: Grid) => ({

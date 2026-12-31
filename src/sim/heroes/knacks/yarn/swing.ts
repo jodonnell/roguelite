@@ -1,8 +1,9 @@
+import { middleOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { startMove } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { arrive } from "./tug"
-import { farBetween, middleOf, tell, type Yarn } from "./yarn"
+import { farBetween, tell, type Yarn } from "./yarn"
 
 /*
  * She hangs on a needle that sticks over her, for as long as she holds the key after

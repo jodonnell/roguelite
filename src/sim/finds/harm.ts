@@ -1,4 +1,4 @@
-import type { Direction } from "@/src/sim/body"
+import { type Direction, middleOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   CELL,
@@ -44,8 +44,6 @@ export const helpOf = (run: Run): number =>
 
 export type Place = Readonly<{ x: number; y: number }>
 
-const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
-
 /** How far a foe's edge is from a place: 0 if the place is in it. */
 const farFrom = ({ x, y }: Place, foe: Foe): number =>
   Math.min(
@@ -62,9 +60,6 @@ export const foesNear = (run: Run, at: Place, reach: number): Foe[] =>
   run.rooms[run.at].foes
     .filter((foe) => farFrom(at, foe) <= reach)
     .sort((a, b) => farFrom(at, a) - farFrom(at, b))
-
-export const foeOf = (run: Run, id: number | null): Foe | undefined =>
-  run.rooms[run.at].foes.find((foe) => foe.id === id)
 
 export const heroMiddle = ({ hero }: Run): Place => ({
   x: hero.x,

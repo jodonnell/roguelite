@@ -1,7 +1,7 @@
 import { Container, Rectangle } from "pixi.js"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { newsAt } from "@/src/sim/news"
-import { mix } from "@/src/draw/between"
+import { mix, smoothFrom } from "@/src/draw/between"
 import { drawHero } from "@/src/draw/hero"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { words } from "@/src/draw/words"
@@ -36,10 +36,6 @@ const PLACES = [
 /** How long the sun takes to rise over all of the window, in seconds. */
 const DAWN = 5.5
 
-const smooth = (from: number, to: number, value: number) => {
-  const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
-  return part * part * (3 - 2 * part)
-}
 /** From the color of the night to its own. */
 const tintAt = (light: number) =>
   (Math.round(mix(28, 255, light)) << 16) |
@@ -168,13 +164,13 @@ export const createTitlePage = (hands: Hands): Page => {
           speed: 760 / DAWN,
         })
       }
-      const day = smooth(DAWN * 0.25, DAWN, time)
+      const day = smoothFrom(DAWN * 0.25, DAWN, time)
       family.tint = tintAt(day)
-      family.alpha = shown * smooth(0, 0.8, time)
+      family.alpha = shown * smoothFrom(0, 0.8, time)
       text.alpha = shown
       refused.visible = hands.menu.quitting === "refused"
-      name.alpha = smooth(0.5, 2, time)
-      name.y = mix(196, 178, smooth(0.5, 2.4, time))
+      name.alpha = smoothFrom(0.5, 2, time)
+      name.y = mix(196, 178, smoothFrom(0.5, 2.4, time))
       layChoices()
       const isNew =
         choices.includes("chronicle") && newsAt(legacy, "chronicle").length > 0

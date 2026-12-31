@@ -8,7 +8,7 @@ import { type QuirkName, quirks, quirksOf } from "./quirks"
 import { draw, type Keeper, pick } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
-import { BORN, beginWeak, putMightIn } from "./strength"
+import { BORN, beginWeak, putMightIn, type Strength } from "./strength"
 import { type Likeness, tellOf } from "./tales"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import { heroOf, isAtHome } from "./upgrades/tree"
@@ -148,18 +148,22 @@ export const levelFor = (
 ): number =>
   (heroOf(name) ?? heir.hero) === heir.hero ? (levels[name] ?? 0) : 0
 
-/**
- * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades, by what the family has done, by what it wears and by its quirks. The
- * weapon is one that it has found, or null for the one that it sets out with.
- */
+/** What changes an heir's stats, beside what its family has bought. */
+export type Outfit = Readonly<{
+  /** One that it has found, or null for the one that it sets out with. */
+  weapon?: WeaponName | null
+  worn?: Worn
+  /** What the family has done, or as much of it as counts now. */
+  deeds?: readonly DeedName[]
+  /** How strong the first of a family is, which only tests change. */
+  born?: Strength
+}>
+
+/** What an heir is good and bad at: its hero's stats, and all that changes them. */
 export const statsOf = (
   heir: Heir,
   levels: Levels,
-  weapon: WeaponName | null = null,
-  worn: Worn = {},
-  deeds: readonly DeedName[] = [],
-  born = BORN,
+  { weapon = null, worn = {}, deeds = [], born = BORN }: Outfit = {},
 ): Stats => {
   const kind = heroes[heir.hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
@@ -176,6 +180,10 @@ export const statsOf = (
   for (const { change } of quirksOf(heir)) change?.(stats)
   return stats
 }
+
+/** What the hero of a run is with all that it holds and wears now. */
+export const freshStats = ({ heir, levels, weapon, gear, deeds }: Run): Stats =>
+  statsOf(heir, levels, { weapon, worn: gear.worn, deeds: deeds.boons })
 
 /**
  * What the hero of a run is by itself, whatever it has found. A knack is as strong

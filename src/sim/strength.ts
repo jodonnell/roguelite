@@ -6,7 +6,7 @@ import type { Stats } from "./stats"
  * then for more. Each hero still differs from the others as its file says.
  */
 
-type Strength = Readonly<{ health: number; might: number; harm: number }>
+export type Strength = Readonly<{ health: number; might: number; harm: number }>
 
 export const BORN: Strength = { health: 0.5, might: 0.67, harm: 4 / 3 }
 

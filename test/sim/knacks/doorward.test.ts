@@ -477,7 +477,7 @@ describe("a door that is carried along", () => {
       quirk: "storyteller",
     } as const
     const own = statsOf(heir, {})
-    const found = statsOf(heir, {}, "clapper")
+    const found = statsOf(heir, {}, { weapon: "clapper" })
     /** Takes up a clapper that stands where he is. */
     const take = (run: Run) => {
       const { x, y } = run.hero
@@ -517,7 +517,7 @@ describe("a door that is carried along", () => {
     it("gets no stronger by a piece that he puts on while the door is away", () => {
       const run = start()
       const worn = { hand: { piece: "doorstopFist", tier: 0 } } as const
-      const dressed = statsOf(heir, {}, null, worn)
+      const dressed = statsOf(heir, {}, { worn })
       press(run)
       putOn(run, worn)
       play(run, {}, 1)

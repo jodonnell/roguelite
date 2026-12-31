@@ -1,7 +1,7 @@
+import { foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import type { Find, Thing } from "./find"
 import {
-  foeOf,
   foesNear,
   hasFind,
   helpOf,
@@ -78,7 +78,7 @@ export const movingGhost: Find = {
       return
     }
     const chair = thing
-    const foe = foeOf(run, chair.foe) ?? foesNear(run, chair, SEES)[0]
+    const foe = foeWith(run, chair.foe) ?? foesNear(run, chair, SEES)[0]
     if (!foe) {
       chair.lasts = 0
       return
