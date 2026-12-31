@@ -1,7 +1,8 @@
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
 import { type Hero, isCharged } from "@/src/sim/hero"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
@@ -371,6 +372,7 @@ const joinParts = (glass: HeroGlass) => {
       { bends, lift, turn }: Dragged,
       facing: number,
       isStopped = true,
+      slant = 0,
     ) {
       view.scale.set(
         (facing * scale * frame.wide) / frame.tall,
@@ -386,6 +388,10 @@ const joinParts = (glass: HeroGlass) => {
       nearLeg.view.rotation = frame.nearLegTurn
       farLeg.view.position.set(frame.farLegX, frame.farLegY - leg)
       farLeg.view.rotation = frame.farLegTurn
+      // Each foot stands where the ground is under it.
+      for (const { view: foot } of [nearLeg, farLeg]) {
+        foot.y -= clamp(foot.x * facing * slant, -MOST_STEP, MOST_STEP)
+      }
       collar.view.position.set(neck.x + frame.helmX * 0.4, neck.y)
       collar.view.rotation = turn * 0.5
       collar.view.scale.set(1 - lift * 0.012, 1 - lift * 0.03)
@@ -490,14 +496,25 @@ const GROUND_WITHIN = 3 * CELL
 /** For so long a weapon stays in the ground after a plunge. */
 const STUCK_STEPS = 24
 
+/** How much of a slope it leans into, and how far apart it sets its feet. */
+const LEANING = 0.07
+const MOST_STEP = 16
+
 /** The height of the ground under a hero, or null if it is far away. */
 const groundUnder = ({ rooms, at }: Run, hero: Hero): number | null => {
   if (hero.isGrounded) return hero.y
   const { grid } = rooms[at]
+  const slope = walkTo(grid, hero, hero.x)
+  if (slope !== null) return slope
   const column = Math.floor(hero.x / CELL)
   for (let y = hero.y; y < hero.y + GROUND_WITHIN; y += CELL) {
     const row = Math.ceil(y / CELL)
-    if (cellAt(grid, column, row) !== "empty") return row * CELL
+    const cell = cellAt(grid, column, row)
+    if (isSlope(cell)) {
+      const [left, right] = SLOPES[cell]
+      return row * CELL + mix(left, right, hero.x / CELL - column)
+    }
+    if (cell !== "empty" && !roofIn(cell)) return row * CELL
   }
   return null
 }
@@ -513,6 +530,8 @@ const LIGHT_FROM = 0.52
 const THRUST_WIDTH = 13
 const THRUST_EDGES = 5
 const FLASH_STEPS = 5
+/** It fades and comes back this fast while nothing can hurt it, and never flickers. */
+const SAFE_PACE = (Math.PI * 2) / 26
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -553,6 +572,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   /** It leans back when it stops, and into it when it sets out. */
   const weight = createSpring(0, { stiffness: 0.25, damping: 0.68 })
   let lastSpeed = 0
+  /** How steep the ground is that it stands on, a little behind. */
+  let wasSlant = 0
+  let slantNow = 0
   let sinceHurt = 1000
   let sinceTurn = 1000
   let facing = 0
@@ -722,6 +744,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     const isWalking = WALKING.includes(aim.key)
     weight.step(isWalking ? clamp((speed - lastSpeed) * 0.13, -0.24, 0.2) : 0)
     lastSpeed = speed
+    wasSlant = slantNow
+    slantNow = mix(slantNow, hero.isGrounded ? hero.tilt : 0, 0.3)
     now = {
       ...pose,
       lean: pose.lean + (isWalking ? weight.now() : 0),
@@ -742,6 +766,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       // A blow that stops everything is seen at once, not on the way there.
       if (isStill) {
         was = now
+        wasSlant = slantNow
         drag.hold()
       }
       lastStep = run.step
@@ -750,7 +775,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const { hero, ending } = run
       const { x, y } = placeOf(hero, alpha)
       const frame = mixPose(was, now, alpha)
-      parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run))
+      const slant = mix(wasSlant, slantNow, alpha)
+      frame.lean += slant * hero.facing * LEANING
+      parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run), slant)
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)
       if (hero.move === "plunge") parts.layer("before")
@@ -769,7 +796,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
         !ending &&
         hero.move !== "hurt" &&
         !(run.odd.bow && run.odd.bow.steps > 0)
-      parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
+      parts.view.alpha = isSafe ? 0.7 + 0.3 * Math.cos(time * SAFE_PACE) : 1
       streaks.draw(isStill ? 1 : alpha)
     },
   }

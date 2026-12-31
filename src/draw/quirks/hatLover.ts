@@ -83,6 +83,21 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     disc(-34, -12, 5, 5, gold, { outer: 3, light: 1.3 }),
     disc(34, -12, 5, 5, gold, { outer: 3, light: 1.3 }),
   ],
+  /** A small cushion of patches with a button, and a fluff of down that got out. */
+  eiderdowager: ([a, b, c, gold]) => [
+    disc(-23, -20, 9, 8, "#fff6dc", { outer: 3, light: 1.2 }),
+    {
+      points: [
+        -27, -1, -23, -12, -28, -25, -12, -22, 0, -25, 12, -22, 28, -25, 23,
+        -12, 27, -1, 12, -3, 0, 1, -12, -3,
+      ],
+      colors: [a, b ?? a, c ?? a],
+      outer: 4,
+      light: 1.1,
+      cut: (x, y) => half(x) + (y < -13 ? 1 : 0),
+    },
+    disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
+  ],
   /** The top of a pair of bellows, with its folds. */
   huffkin: ([a, b, c, d]) => [
     {

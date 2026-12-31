@@ -1,4 +1,5 @@
 import { Container } from "pixi.js"
+import { CELL } from "@/src/sim/grid"
 import type { GameEvent } from "@/src/sim/events"
 import { createBag } from "../bag"
 import { disc } from "../foes/pieces"
@@ -163,7 +164,7 @@ const LINES = {
 }
 type Cause = keyof typeof LINES
 
-/** Any higher, and what she says would be over her face. */
+/** Any higher in the picture, and what she says would be over her face. */
 const HIGHEST = 260
 
 export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
@@ -189,6 +190,8 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
   /** She wags her finger while she speaks. */
   let wagging = 0
   let sinceHelp = 1000
+  /** The upper edge of what was seen last. */
+  let top = 0
 
   const placeNow = () => ({ x: across.now(), y: up.now() })
   const say = (cause: Cause) => {
@@ -207,8 +210,9 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
       const has = (type: GameEvent["type"]) =>
         events.some((event) => event.type === type)
       if (has("room")) isPlaced = false
+      const wide = rooms[at].grid[0].length * CELL
       const wanted = {
-        x: Math.max(60, Math.min(1860, hero.x - hero.facing * BEHIND)),
+        x: Math.max(60, Math.min(wide - 60, hero.x - hero.facing * BEHIND)),
         y: Math.max(150, hero.y - OVER),
       }
       if (!isPlaced) {
@@ -243,7 +247,7 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
       // She is right beside her heir while she pulls it up.
       const isHelping = sinceHelp < 40
       across.step(isHelping ? hero.x - facing * 60 : wanted.x)
-      up.step(isHelping ? hero.y - 60 : Math.max(HIGHEST, wanted.y))
+      up.step(isHelping ? hero.y - 60 : Math.max(top + HIGHEST, wanted.y))
       still = Math.abs(hero.vx) > 1 || hero.move !== "free" ? 0 : still + 1
       if (quiet > 0 || ending) return
       if (isFirst) {
@@ -255,7 +259,8 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
       else if (has("coin") && quiet < -200) say("coin")
       else if (still > 150) say("idle")
     },
-    draw(_, __, ___, time) {
+    draw(_, __, ___, time, seen) {
+      top = seen.y
       const { x, y } = placeNow()
       behind.position.set(x, y + Math.sin(time * 0.045) * 7)
       behind.scale.set(0.92 * facing, 0.92)

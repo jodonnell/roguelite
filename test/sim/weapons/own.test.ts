@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { statsOf } from "@/src/sim/heirs"
+import { drawHeirs, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { play, runIn } from "@/test/sim/play"
 
@@ -68,8 +69,8 @@ const ROOM = `
 `
 
 const setOut = (hero: HeroName): Run => {
-  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const stats = statsOf(heir, {})
+  const heir = { ...drawHeirs({ random: seedRandom(1) })[0], hero }
+  const stats = statsOf({ ...heir, quirk: "storyteller" }, {})
   return runIn(ROOM.replace("@.", "@c"), { heir, stats })
 }
 /** A foe that keeps still, and that no blow fells or moves for long. */

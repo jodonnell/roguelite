@@ -29,11 +29,17 @@ the choice of an heir, and `quirks.mp4` shows six pieces of fights, played by a 
 twenty comes again. The line about an heir is made from its hero, its quirk and what the last one did. It takes the place of the
 hero's description on the card once the family has played that hero.
 
+In rooms of many screens the audience sits at the foot of the room, and the curtain hangs over the picture. On slopes the
+goose walks, flowers grow, and the sneeze and the shadow hit along the ground. The great-aunt only helps once no spare egg
+is left.
+
 ## What was measured
 
 - **No quirk makes a run impossible.** A bot that can't die and hits five times as hard went from the first room past the boss with
   each quirk and five heroes (110 castles), and with all 231 pairs (one castle each). It won all of them. Eleven pairs, with every
   quirk in one of them, are played in the tests, which takes about 15 seconds.
+- **After large rooms, slopes and the easier way came in**, the same bot won 44 more castles the easier way, two with each quirk,
+  half of them with a spare egg. The pairs were not all played again there, only the eleven in the tests.
 - **Balance:** the bot at "decent" played 416 runs with upgrades for 900 gold, about 19 for each quirk. Most brought 530 to 850
   gold. The great-aunt is the poorest and wins the most (17%), hats are the richest. With so few runs, small differences mean nothing.
   Clockwork and Exaggerates were weak and got a little more after that: **this was not measured again.** Nor was any quirk
@@ -76,8 +82,9 @@ hero's description on the card once the family has played that hero.
 - `effects.ts`: words in place of numbers for Exaggerates. `flying.ts`, `sparks.ts`: a type.
 - `run.ts` again: a card can be chosen while the hero is busy bowing. Without that the run stood still for good.
 - `pages/`: both quirks and the tale on the cards, the upgrades, the bookmark and the last page.
-- `own.test.ts`: its heir has a quirk that does nothing, as the one it drew before by chance now changes blows.
 - `e2e/fight.spec.ts`: more names make other castles from the same seed, and its first foe was one that guards itself.
+- `src/sim/quirks/index.ts`: `own.test.ts` draws an heir from a seed, and with it a quirk. Clockwork changes how fast that
+  heir hits, so it changed places with the storyteller. Another quirk in the list may do that again: the test should name one.
 - `tester/watch.ts`: knows which quirks bring gold and health of their own.
 - Huffkin and Dame Treble got hats and lines. A new foe needs both: the types ask for it.
 

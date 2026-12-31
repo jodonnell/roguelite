@@ -57,11 +57,10 @@ describe("a goose", () => {
 
   it("comes along through a door", () => {
     const { run, goose } = withGoose()
-    const { exits } = run.castle.rooms[run.at]
-    const [side] = Object.keys(exits) as (keyof typeof exits)[]
+    const [{ to, by }] = run.castle.rooms[run.at].exits
     run.hero.isGrounded = true
     play(run, {}, 1)
-    enterRoom(run, exits[side] ?? 0, side)
+    enterRoom(run, to, by)
     const at = createBody(run.hero.x, run.hero.y, 1, 1)
     play(run, {}, 90)
     expect(Math.hypot(goose.x - at.x, goose.y - at.y)).toBeLessThan(600)

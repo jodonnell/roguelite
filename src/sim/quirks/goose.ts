@@ -45,7 +45,8 @@ const place = (goose: Goose, { x, y }: Pick<Body, "x" | "y">) => {
 }
 
 const createGoose = ({ hero }: Run): Goose => ({
-  ...createBody(hero.x - hero.facing * BEHIND, hero.y, WIDTH, HEIGHT),
+  // Not behind it, as that may be in a wall.
+  ...createBody(hero.x, hero.y, WIDTH, HEIGHT),
   facing: hero.facing,
   isFlying: false,
   sinceBite: 1000,
@@ -118,9 +119,12 @@ export const goose: Quirk = {
     goose.sinceBite += 1
     goose.rest = Math.max(0, goose.rest - 1)
     const { foes, loot } = run.rooms[run.at]
+    const aside = Math.abs(hero.x - goose.x)
+    const over = Math.abs(hero.y - goose.y)
+    // On a slope it is as far above or below its heir as it is behind.
     const isLost =
-      Math.hypot(hero.x - goose.x, hero.y - goose.y) > LEFT_BEHIND ||
-      (hero.isGrounded && Math.abs(hero.y - goose.y) > LEVEL)
+      Math.hypot(aside, over) > LEFT_BEHIND ||
+      (hero.isGrounded && over > LEVEL + aside)
     if (goose.isFlying) {
       flyBack(goose, run)
       return

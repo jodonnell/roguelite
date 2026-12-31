@@ -1,15 +1,16 @@
 import { Container } from "pixi.js"
-import { CELL, cellAt, ROOM_ROWS } from "@/src/sim/grid"
+import { CELL, cellAt, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import { MOST_APPLAUSE } from "@/src/sim/quirks/onStage"
 import { disc } from "../foes/pieces"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart, type Part } from "../glass/part"
-import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
+import { STAGE_WIDTH } from "../stage"
+import type { Screen } from "@/src/sim/rooms/template"
 import type { QuirkLook } from "./look"
 
 /*
- * An audience along the lower edge of the picture, seen from behind, and a
- * curtain over it. They sit before the floor, where nobody can stand.
+ * An audience along the lower edge of the room, seen from behind, and a curtain
+ * over the picture. They sit before the floor, where nobody can stand.
  */
 
 const COATS = ["#4a3a94", "#3b4aa0", "#5a3a8a", "#2f5a92", "#6a3f8f"]
@@ -61,7 +62,7 @@ const HEADS: readonly ((color: string) => Glass)[] = [
     },
   ],
 ]
-const PEOPLE: readonly Glass[] = Array.from({ length: 12 }, (_, i) => [
+const PEOPLE: readonly Glass[] = Array.from({ length: 13 }, (_, i) => [
   coat(COATS[i % COATS.length]),
   ...HEADS[(i * 3 + 1) % HEADS.length](HAIR[(i * 2) % HAIR.length]),
 ])
@@ -155,20 +156,36 @@ const TULIPS = [tulip("#ffd45a"), tulip("#ff9fd0"), tulip("#c9a8ff")]
 
 /** How far a head and two elbows reach. */
 const ASIDE = [-50, 0, 50]
+/** How far apart they sit, and all of them together: more than is ever seen. */
+const APART = 160
+const ROW = APART * PEOPLE.length
+
+/** The lower edge of the lowest screen there is at this place. */
+const footAt = (screens: readonly Screen[], x: number) => {
+  const column = Math.floor(x / SCREEN_WIDTH)
+  const rows = screens.flatMap((one) => (one.column === column ? one.row : []))
+  return (Math.max(0, ...rows) + 1) * SCREEN_HEIGHT
+}
 
 const THROW_STEPS = 46
 const LIE_STEPS = 90
+/** Two at once would be one over the other. */
+const BRAVO_APART = 50
 
 type Person = Readonly<{
   view: Container
   body: Container
   hands: readonly Part[]
+  /** Where the seat is in the first of the rows that go on through a room. */
+  seat: number
   /** Everybody claps and sways a little differently. */
   own: number
 }>
 type Thrown = {
   view: Container
   from: number
+  /** The edge that it comes over. */
+  foot: number
   toX: number
   toY: number
   age: number
@@ -181,10 +198,9 @@ const seat = (glass: Glass, i: number): Person => {
   const view = new Container({
     children: [...hands.map((one) => one.view), body],
   })
-  const apart = STAGE_WIDTH / PEOPLE.length
-  view.x = (i + 0.5) * apart + (((i * 37) % 11) - 5) * 5
+  const seat = (i + 0.5) * APART + (((i * 37) % 11) - 5) * 5
   view.scale.set(0.92)
-  return { view, body, hands, own: (i * 2.39) % 6.28 }
+  return { view, body, hands, seat, own: (i * 2.39) % 6.28 }
 }
 
 export const onStage: QuirkLook = ({ shout }) => {
@@ -204,11 +220,15 @@ export const onStage: QuirkLook = ({ shout }) => {
   /** How loud it is now, which comes and goes softly. */
   let loud = 0
   let sinceBoo = 1000
+  let sinceBravo = 1000
+  /** The left edge of what was seen last. */
+  let left = 0
 
   return {
     before,
-    step({ odd, events, freeze }) {
+    step({ odd, events, freeze, rooms, at }) {
       for (const event of events) {
+        const foot = footAt(rooms[at].screens, event.x)
         if (event.type === "clap") {
           loud = Math.min(1.3, loud + 0.6)
           const count = 1 + Math.floor(event.loud * 4)
@@ -220,33 +240,37 @@ export const onStage: QuirkLook = ({ shout }) => {
             const from =
               people[(i * 5 + thrown.length * 3) % people.length].view.x
             const toX = event.x + (i - (count - 1) / 2) * 44
-            thrown.push({ view, from, toX, toY: event.y + 20, age: -i * 6 })
+            thrown.push({
+              view,
+              from,
+              foot,
+              toX,
+              toY: event.y + 20,
+              age: -i * 6,
+            })
           }
-          if (event.loud > 0.7) {
-            shout(
-              "bravo!",
-              { x: event.x, y: STAGE_HEIGHT - 130 },
-              { color: "#ffe08a" },
-            )
+          if (event.loud > 0.7 && sinceBravo > BRAVO_APART) {
+            sinceBravo = 0
+            shout("bravo!", { x: event.x, y: foot - 130 }, { color: "#ffe08a" })
           }
         }
         if (event.type === "boo") {
           sinceBoo = 0
-          const x = Math.max(160, Math.min(STAGE_WIDTH - 160, event.x))
-          shout(
-            "boo!",
-            { x: x - 120, y: STAGE_HEIGHT - 120 },
-            { color: "#b9b0e0" },
+          const x = Math.max(
+            left + 160,
+            Math.min(left + STAGE_WIDTH - 160, event.x),
           )
+          shout("boo!", { x: x - 120, y: foot - 120 }, { color: "#b9b0e0" })
           shout(
             "boo!",
-            { x: x + 130, y: STAGE_HEIGHT - 105 },
+            { x: x + 130, y: foot - 105 },
             { color: "#b9b0e0", size: 28 },
           )
         }
       }
       if (freeze > 0) return
       sinceBoo += 1
+      sinceBravo += 1
       const applause = (odd.applause ?? 0) / MOST_APPLAUSE
       loud += (applause * 0.8 - loud) * 0.03
       for (const one of thrown) {
@@ -255,10 +279,16 @@ export const onStage: QuirkLook = ({ shout }) => {
       }
       thrown = thrown.filter(({ age }) => age <= THROW_STEPS + LIE_STEPS)
     },
-    draw({ rooms, at }, alpha, _, time) {
-      const { grid } = rooms[at]
+    draw({ rooms, at }, alpha, _, time, seen) {
+      const { grid, screens } = rooms[at]
+      left = seen.x
+      curtain.position.copyFrom(seen)
       const isCross = sinceBoo < 80
-      people.forEach(({ view, body, hands, own }, i) => {
+      people.forEach(({ view, body, hands, own, seat }, i) => {
+        // Whoever is out of sight on one side takes the next seat on the other.
+        const rows = Math.ceil((seen.x - APART / 2 - seat) / ROW)
+        view.x = seat + rows * ROW
+        const foot = footAt(screens, view.x)
         const clap = Math.abs(Math.sin(time * 0.3 + own))
         const isClapping = !isCross && loud > 0.08 + (i % 5) * 0.1
         const shake = isCross ? Math.sin(time * 0.45 + own) * 0.12 : 0
@@ -266,10 +296,9 @@ export const onStage: QuirkLook = ({ shout }) => {
         // Nobody sits before a way down through the floor.
         view.visible = ASIDE.every((by) => {
           const column = Math.floor((view.x + by) / CELL)
-          return cellAt(grid, column, ROOM_ROWS - 1) !== "empty"
+          return cellAt(grid, column, foot / CELL - 1) !== "empty"
         })
-        view.y =
-          STAGE_HEIGHT - 20 - (isClapping ? clap * 7 * Math.min(1, loud) : 0)
+        view.y = foot - 20 - (isClapping ? clap * 7 * Math.min(1, loud) : 0)
         hands.forEach(({ view: one }, side) => {
           const way = side === 0 ? -1 : 1
           one.visible = isClapping || isCross
@@ -281,15 +310,12 @@ export const onStage: QuirkLook = ({ shout }) => {
             : -way * (0.62 - clap * 0.42)
         })
       })
-      for (const { view, from, toX, toY, age } of thrown) {
+      for (const { view, from, foot, toX, toY, age } of thrown) {
         const part = Math.max(0, Math.min(1, (age + alpha) / THROW_STEPS))
         view.visible = age >= 0
         view.position.set(
           from + (toX - from) * part,
-          STAGE_HEIGHT -
-            60 +
-            (toY - STAGE_HEIGHT + 60) * part -
-            Math.sin(part * Math.PI) * 240,
+          foot - 60 + (toY - foot + 60) * part - Math.sin(part * Math.PI) * 240,
         )
         view.rotation = part < 1 ? part * 11 : 1.3
         view.alpha = Math.min(1, (THROW_STEPS + LIE_STEPS - age) / 25)

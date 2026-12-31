@@ -57,6 +57,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The great bell cracked, and % took the credit.",
     "It had asked for change, and got it.",
   ],
+  eiderdowager: [
+    "The Eiderdowager was put to bed.",
+    "There were feathers until Thursday.",
+    "She came apart at the seams. It had been a long evening.",
+  ],
   huffkin: [
     "Huffkin was out of breath, for good this time.",
     "The bellows sighed. It was the last sigh in them.",

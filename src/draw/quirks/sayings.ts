@@ -86,19 +86,19 @@ export const createSayings = () => {
       bubble.age += 1
       if (bubble.age > bubble.steps) hush()
     },
-    draw() {
+    draw(seen: PointData) {
       if (!bubble) return
       const { view: shown, at, wide, high, age, steps } = bubble
       const { x, y } = at()
       // All of it is on the screen, also when its speaker is at the edge.
       const inside = Math.max(
         wide + EDGE,
-        Math.min(STAGE_WIDTH - wide - EDGE, x),
+        Math.min(STAGE_WIDTH - wide - EDGE, x - seen.x),
       )
       const isInCorner =
         Math.min(inside, STAGE_WIDTH - inside) - wide < CORNER.width
       const top = isInCorner ? CORNER.height : EDGE
-      shown.position.set(inside, Math.max(high + top, y))
+      shown.position.set(seen.x + inside, Math.max(seen.y + high + top, y))
       shown.scale.set(Math.min(1, 0.7 + age * 0.06))
       shown.alpha = Math.min(1, (steps - age) / 14)
     },

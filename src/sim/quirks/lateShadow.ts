@@ -1,6 +1,6 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
-import { forceOf } from "@/src/sim/strike"
+import { powerOf } from "@/src/sim/strike"
 import { hurtLightly } from "./hurtLightly"
 import type { Quirk } from "./quirk"
 
@@ -8,6 +8,8 @@ import type { Quirk } from "./quirk"
 export const SHADOW_LATE = 42
 const SHARE = 0.45
 const OVER = 50
+/** On a slope it also gets what is a little under the feet. */
+const UNDER = 30
 
 /** Blows that the shadow has seen, and will copy. */
 export type ShadowBlow = Readonly<{
@@ -23,12 +25,12 @@ const seenBlow = (run: Run): ShadowBlow => {
   return {
     at: step + SHADOW_LATE,
     direction: hero.facing,
-    damage: forceOf(run) * stats.cuts * SHARE,
+    damage: powerOf(run) * stats.cuts * SHARE,
     box: {
       left: Math.min(hero.x, front),
       right: Math.max(hero.x, front),
       top: hero.y - hero.height - OVER,
-      bottom: hero.y,
+      bottom: hero.y + (hero.tilt ? UNDER : 0),
     },
   }
 }

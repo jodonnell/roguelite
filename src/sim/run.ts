@@ -8,6 +8,7 @@ import { canOpen, chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
+import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
@@ -17,7 +18,7 @@ import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture, SIDES } from "./rooms/template"
+import { readPicture } from "./rooms/template"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -26,6 +27,7 @@ import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -47,15 +49,13 @@ export const startRun = ({
 }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
-  const plans = castle.rooms.map(({ template }) =>
-    readPicture(rooms[template].picture),
-  )
+  const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
   const built = plans.map((plan, room) =>
     createRoom(
       plan,
-      SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
+      castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
     ),
   )
@@ -68,6 +68,7 @@ export const startRun = ({
     heir,
     levels,
     stats,
+    help: NO_HELP,
     castle,
     rooms: built,
     at: castle.start,
@@ -123,6 +124,7 @@ export const stepRun = (run: Run, input: Input) => {
   if (!run.ending) for (const { step } of quirks) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
+  stepTricks(run)
   strike(run)
   stepThrown(run)
   stepLeaves(run)

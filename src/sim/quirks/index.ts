@@ -24,7 +24,8 @@ import { wellMannered } from "./wellMannered"
 
 /** Every quirk that an heir can have. */
 export const quirks = {
-  clockwork,
+  // First the one that changes nothing in the rules.
+  storyteller,
   exaggerates,
   featherlight,
   goodNapper,
@@ -44,7 +45,7 @@ export const quirks = {
   onStage,
   ownCloud,
   springHeels,
-  storyteller,
+  clockwork,
   wellMannered,
 } satisfies Record<string, Quirk>
 

@@ -1,3 +1,4 @@
+import { CELL } from "@/src/sim/grid"
 import { Container } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -33,10 +34,11 @@ export const knocksFirst: QuirkLook = ({ shout, ring }) => {
 
   return {
     before,
-    step({ events, hero, freeze }) {
+    step({ events, hero, freeze, rooms, at }) {
       if (events.some(({ type }) => type === "knock")) {
         // On the door behind it, wherever that is.
-        const x = Math.max(80, Math.min(1700, hero.x - hero.facing * 40))
+        const wide = rooms[at].grid[0].length * CELL
+        const x = Math.max(80, Math.min(wide - 220, hero.x - hero.facing * 40))
         knocks = [0, 1].map((i) => ({
           x: x + i * 130,
           y: Math.max(110, hero.y - 120) - i * 14,

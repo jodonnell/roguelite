@@ -22,4 +22,19 @@ describe("a great-aunt", () => {
     fall()
     expect(run.ending).toBe("fallen")
   })
+
+  it("waits until no egg is left", () => {
+    const run = runWith("greatAunt")
+    run.hero.eggs = 1
+    const foe = calmFoe(run)
+    const fall = () => {
+      foe.x = run.hero.x
+      run.hero.health = 1
+      run.hero.safeSteps = 0
+      return play(run, {}, 1).at(-1)?.type
+    }
+    expect(fall()).toBe("hatch")
+    playUntil(run, ({ freeze }) => freeze === 0)
+    expect(fall()).toBe("helpedUp")
+  })
 })

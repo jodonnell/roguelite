@@ -107,7 +107,7 @@ export const addCompany = (
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
   if (drawn.length === 0) return
-  const doors = Object.values(plan.doors)
+  const doors = plan.doors.map(({ box }) => box)
   const count = Math.min(
     MOST_COMPANY,
     Math.max(0, Math.floor((away - AS_DRAWN) / ROOMS_PER_FOE)),

@@ -1,4 +1,4 @@
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import {
@@ -129,7 +129,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
       if (foe.moodSteps > 1) return foe.moodSteps > 8
       const shift = draw(run, CELL)
       const isFromLeft = draw(run, 2) === 0
-      const first = (ROOM_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
+      const first = (SCREEN_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
       for (let i = 0; i < NOTES; i += 1) {
         const order = isFromLeft ? i : NOTES - 1 - i
         launch(run, {

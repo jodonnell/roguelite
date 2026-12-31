@@ -1,4 +1,4 @@
-import type { Container } from "pixi.js"
+import type { Container, PointData } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import type { Spots } from "../look"
 import type { Sparks } from "../sparks/sparks"
@@ -14,7 +14,14 @@ export type QuirkView = Readonly<{
   before?: Container
   /** Shows what happened in a step. `time` stands still while the game does. */
   step?: (run: Run, time: number) => void
-  draw?: (run: Run, alpha: number, spots: Spots, time: number) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  draw?: (
+    run: Run,
+    alpha: number,
+    spots: Spots,
+    time: number,
+    seen: PointData,
+  ) => void
 }>
 
 export type QuirkLook = (tools: Tools) => QuirkView

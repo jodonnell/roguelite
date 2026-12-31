@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import { OPPOSITE } from "@/src/sim/castle"
 import { scatterGold } from "@/src/sim/loot"
 import { magnetic } from "@/src/sim/quirks/magnetic"
-import type { Side } from "@/src/sim/rooms/template"
 import { launch } from "@/src/sim/shots"
 import { play, playUntil } from "../play"
 import { calmFoe, runWith } from "./odd"
@@ -59,9 +57,8 @@ describe("a magnetic heir", () => {
     const run = runWith("magnetic")
     play(run, {}, 1)
     const start = run.at
-    const { exits } = run.castle.rooms[start]
-    const [[side, next]] = Object.entries(exits) as [Side, number][]
-    const visit = (room: number, from: Side) => {
+    const [{ door, to, by }] = run.castle.rooms[start].exits
+    const visit = (room: number, from: number) => {
       run.rooms[room].foes = []
       run.hero.isGrounded = true
       const { gold } = run
@@ -71,9 +68,8 @@ describe("a magnetic heir", () => {
       play(run, {}, 120)
       return run.gold - gold
     }
-    const back = OPPOSITE[side]
-    expect(visit(next, back)).toBeGreaterThan(0)
-    expect(visit(start, side)).toBe(0)
-    expect(visit(next, back)).toBe(0)
+    expect(visit(to, by)).toBeGreaterThan(0)
+    expect(visit(start, door)).toBe(0)
+    expect(visit(to, by)).toBe(0)
   })
 })

@@ -22,11 +22,13 @@ const STAYS: readonly ShotLook[] = ["wave", "puddle"]
 const sneeze = (run: Run) => {
   const { hero, stats } = run
   const front = hero.x + hero.facing * REACH
+  // Along a slope, it goes up or down with the ground.
+  const rise = hero.facing * hero.tilt * REACH
   const box: Box = {
     left: Math.min(hero.x, front),
     right: Math.max(hero.x, front),
-    top: hero.y - hero.height - OVER,
-    bottom: hero.y,
+    top: hero.y - hero.height - OVER - Math.max(0, rise),
+    bottom: hero.y - Math.min(0, rise),
   }
   const { x, y, facing } = hero
   run.events.push({ type: "sneeze", x, y: y - hero.height, direction: facing })
