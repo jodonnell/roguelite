@@ -104,6 +104,8 @@ type ButtonReader = Readonly<{
   aim: () => Readonly<{ x: number; y: number }> | null
   /** The gamepad that is in use, if it isn't the keys. */
   pad: () => Pad | null
+  /** Whether the gamepad that was played with is gone, and nothing was used since. */
+  isPadLost: () => boolean
   /** Hears the next keys and buttons instead of the game, until it is null. */
   setListener: (hear: ((code: string) => void) | null) => void
 }>
@@ -128,16 +130,22 @@ const createPads = (gamepads: () => readonly (Pad | null)[]) => {
   return {
     used: (): Pad | null =>
       gamepads().find((pad, i) => pad && (pad.index ?? i) === used) ?? null,
+    /** Goes on with one that has just come, though nothing is pressed on it yet. */
+    use(index: number) {
+      used = index
+    },
     /** `fresh` are the buttons that were just pressed. */
     read() {
       const pressed = new Set<string>()
       const ways = new Set<Button>()
       const fresh: string[] = []
       const here = new Set<number>()
+      let arrived: number | null = null
       gamepads().forEach((pad, i) => {
         if (!pad) return
         const index = pad.index ?? i
         here.add(index)
+        if (!known.has(index)) arrived = index
         const before = known.get(index) ?? {
           stick: createStick(),
           pressed: new Set<string>(),
@@ -159,7 +167,7 @@ const createPads = (gamepads: () => readonly (Pad | null)[]) => {
         if (!here.has(index)) known.delete(index)
       }
       if (used !== null && !here.has(used)) used = null
-      return { pressed, ways, fresh, isGone: used === null }
+      return { pressed, ways, fresh, isGone: used === null, arrived }
     },
   }
 }
@@ -171,6 +179,9 @@ export const createButtons = ({
 }: ButtonsOptions): ButtonReader => {
   const pads = createPads(gamepads)
   let kind: Kind = "keys"
+  /** Whether anything was used yet, of the keys or of a gamepad. */
+  let isUsed = false
+  let isPadLost = false
   let wasOnPage = false
   let listener: ((code: string) => void) | null = null
   const keysDown = new Set<string>()
@@ -238,6 +249,11 @@ export const createButtons = ({
     if (JSON.stringify(now) !== JSON.stringify(device)) device = now
   }
 
+  const useKeys = () => {
+    kind = "keys"
+    isUsed = true
+    isPadLost = false
+  }
   window.addEventListener("keydown", (event) => {
     const { code } = event
     if (event.metaKey || event.ctrlKey) return
@@ -251,14 +267,14 @@ export const createButtons = ({
     event.preventDefault()
     if (event.repeat) return
     waiting.push({ code, isDown: true })
-    kind = "keys"
+    useKeys()
     if (code.startsWith("Arrow")) hasMouse = false
   })
   window.addEventListener("mousedown", (event) => {
     const code = `Mouse${event.button}`
     // Else the middle one scrolls, and those at the side leave the game.
     if (event.button > 0) event.preventDefault()
-    kind = "keys"
+    useKeys()
     hasMouse = true
     mouseAt = { x: event.clientX, y: event.clientY }
     if (listener) {
@@ -332,8 +348,15 @@ export const createButtons = ({
       }
       if (pad.fresh.length > 0 || (pad.ways.size > 0 && keysDown.size === 0)) {
         kind = "pad"
+        isUsed = true
+      } else if (pad.arrived !== null && (isPadLost || !isUsed)) {
+        pads.use(pad.arrived)
+        kind = "pad"
+      } else if (kind === "pad" && pad.isGone) {
+        kind = "keys"
+        isPadLost = true
       }
-      if (kind === "pad" && pad.isGone) kind = "keys"
+      if (kind === "pad") isPadLost = false
       lookAtDevice()
 
       const buttons: Record<keyof Buttons, boolean> = { ...NO_BUTTONS }
@@ -367,6 +390,7 @@ export const createButtons = ({
     device: () => device,
     aim: () => (aiming > 0 ? mouseAt : null),
     pad: () => (kind === "pad" ? pads.used() : null),
+    isPadLost: () => isPadLost,
     setListener(hear) {
       listener = hear
       if (!hear) return

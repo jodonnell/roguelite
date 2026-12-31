@@ -171,6 +171,60 @@ it("goes back to the keys when the gamepad is pulled out", () => {
   expect(pads.device().kind).toBe("pad")
 })
 
+describe("a gamepad that is gone", () => {
+  const pulledOut = () => {
+    let here: (Pad | null)[] = [padWith(0)]
+    const pads = setup(() => here)
+    pads.read()
+    here = [null]
+    pads.read()
+    const plugIn = (...pressed: number[]) => {
+      here = [padWith(...pressed)]
+      pads.read()
+    }
+    return { ...pads, plugIn }
+  }
+
+  it("is missed until the keys are used", () => {
+    const pads = pulledOut()
+    expect(pads.isPadLost()).toBe(true)
+    pads.read()
+    expect(pads.isPadLost()).toBe(true)
+    key("keydown", "Escape")
+    pads.read()
+    expect(pads.isPadLost()).toBe(false)
+  })
+
+  it("is back as soon as it is there, before anything is pressed", () => {
+    const pads = pulledOut()
+    pads.plugIn()
+    expect(pads.isPadLost()).toBe(false)
+    expect(pads.device().kind).toBe("pad")
+  })
+
+  it("isn't missed by somebody who plays with the keys", () => {
+    let here: (Pad | null)[] = [padWith(0)]
+    const pads = setup(() => here)
+    pads.read()
+    key("keydown", "ArrowRight")
+    pads.read()
+    here = []
+    pads.read()
+    expect(pads.isPadLost()).toBe(false)
+  })
+})
+
+it("names the buttons of a gamepad that is there before anything is used", () => {
+  const pads = setup(() => [padWith()])
+  pads.read()
+  expect(pads.device().kind).toBe("pad")
+  // But one that only lies there doesn't take over from the keys.
+  key("keydown", "ArrowRight")
+  pads.read()
+  pads.read()
+  expect(pads.device().kind).toBe("keys")
+})
+
 it("lets a page hear which key is pressed, and the game doesn't", () => {
   let pad = padWith()
   const heard: string[] = []

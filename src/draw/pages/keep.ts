@@ -16,6 +16,7 @@ import { meltOf } from "@/src/sim/gear/wardrobe"
 import type { Legacy } from "@/src/sim/legacy"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
+import { createPointer } from "./pointer"
 import { POT, SHELF_Y } from "./plates/keep"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
@@ -160,6 +161,7 @@ export const createKeepPage = (hands: Hands): Page => {
   const line = say("", MIDDLE, 806, { size: 30, color: PALE })
   const table = new Container()
   const shards = createShards()
+  const pointer = createPointer()
   const hints = createHints(MIDDLE, HINTS_Y)
   // The fire under the pot is too bright to read anything on it.
   const plate = new Graphics()
@@ -167,7 +169,16 @@ export const createKeepPage = (hands: Hands): Page => {
     .fill({ color: "#1b1533", alpha: 0.82 })
   const targets = new Container()
   const content = new Container({
-    children: [targets, title, line, table, shards.view, plate, hints.view],
+    children: [
+      targets,
+      title,
+      line,
+      table,
+      pointer.view,
+      shards.view,
+      plate,
+      hints.view,
+    ],
   })
   const view = new Container({ children: [surface.view, content] })
   let screen: KeepScreen | null = null
@@ -266,6 +277,8 @@ export const createKeepPage = (hands: Hands): Page => {
         glow?.flash("embers", { flash: 0.4 })
       })
       shards.draw(0)
+      const overX = placeOf(chosen, brought.length, shown?.apart ?? 0)
+      pointer.draw(overX, PICTURE_Y - 104, seconds, !isDone)
       const left = picks - kept.length
       line.text = isDone
         ? "The rest goes into the pot."
@@ -290,7 +303,7 @@ export const createKeepPage = (hands: Hands): Page => {
       content.alpha = part
       surface.draw(seconds, part, [
         {
-          x: placeOf(chosen, brought.length, shown?.apart ?? 0),
+          x: overX,
           y: PICTURE_Y,
           reach: 330,
           color: [1, 0.86, 0.62],
