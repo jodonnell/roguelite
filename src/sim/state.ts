@@ -5,6 +5,7 @@ import type { Foe } from "./foes/foe"
 import type { Piece } from "./furniture/piece"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
+import type { Help } from "./help"
 import type { Hero } from "./hero"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
@@ -55,6 +56,7 @@ export type Run = {
   /** What was bought before it, which goes for every weapon. */
   levels: Levels
   stats: Stats
+  help: Help
   castle: Castle
   /** One for each room of the castle. */
   rooms: Room[]

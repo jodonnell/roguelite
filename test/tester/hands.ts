@@ -111,7 +111,7 @@ const wanderingHands = (keeper: Keeper): Hands => {
       strays = 20 + draw(keeper, 70)
       strayWay = draw(keeper, 3) - 1
     }
-    const turn = strays > 0 ? strayWay : Math.sign(aim.x - hero.x)
+    const way = strays > 0 ? strayWay : Math.sign(aim.x - hero.x)
     const isFar = Math.abs(aim.x - hero.x) > 12 || strays > 0
     const isBelow = aim.y > hero.y + CELL
     if (jumpFor > 0) jumpFor -= 1
@@ -128,8 +128,8 @@ const wanderingHands = (keeper: Keeper): Hands => {
     return {
       ...NO_INPUT,
       up: (isAtStand || isNear) && draw(keeper, isAtStand ? 12 : 4) === 0,
-      left: isFar && turn < 0,
-      right: isFar && turn > 0,
+      left: isFar && way < 0,
+      right: isFar && way > 0,
       down: isBelow && draw(keeper, 3) > 0,
       jump: jumpFor > 1 || (isBelow && run.step % 12 < 3),
       attack:

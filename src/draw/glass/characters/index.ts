@@ -18,6 +18,15 @@ import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
 import { longShelves } from "./longShelves"
+import { lowGallery } from "./lowGallery"
+import { pageWell } from "./pageWell"
+import { paperBridge } from "./paperBridge"
+import { paperVault } from "./paperVault"
+import { pendulumLoft } from "./pendulumLoft"
+import { porch } from "./porch"
+import { ribbonShelves } from "./ribbonShelves"
+import { scullery } from "./scullery"
+import { spikeWell } from "./spikeWell"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -39,4 +48,13 @@ export const characters: Partial<Record<RoomName, Character>> = {
   inkDrip,
   jarPantry,
   longShelves,
+  lowGallery,
+  pageWell,
+  paperBridge,
+  paperVault,
+  pendulumLoft,
+  porch,
+  ribbonShelves,
+  scullery,
+  spikeWell,
 }

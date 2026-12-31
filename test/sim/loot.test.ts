@@ -164,4 +164,25 @@ L......@.......#
       expect(boxOf(coin).left).toBeGreaterThanOrEqual(0)
     }
   })
+
+  it("doesn't fall out of a door in the floor either", () => {
+    const run = runIn(`
+################
+#..............#
+#..............#
+#.@............#
+#.........----.#
+##########BBBB##
+`)
+    const room = roomOf(run)
+    // Under the step, where only what rolls along the floor gets.
+    for (let i = 0; i < 40; i += 1) {
+      scatterGold(run, 1, 12 * CELL, 5 * CELL)
+    }
+    play(run, {}, 5 * STEPS_PER_SECOND)
+    expect(room.loot.length + run.gold).toBe(40)
+    for (const coin of room.loot) {
+      expect(coin.y).toBeLessThanOrEqual(room.grid.length * CELL)
+    }
+  })
 })

@@ -1,11 +1,24 @@
 import { expect, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
+import { hurry } from "./hurry"
 
 declare const game: Game
+
+/** Leaves the glass of the room unpainted, which would take most of a slow computer. */
+const paintNoRoom = () => {
+  Object.assign(window, {
+    Worker: class extends EventTarget {
+      postMessage() {}
+      terminate() {}
+    },
+  })
+}
 
 test("a long fight doesn't fill the memory with pictures of numbers", async ({
   page,
 }) => {
+  await page.addInitScript(paintNoRoom)
+  await hurry(page)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await expect(async () => {
@@ -26,7 +39,10 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
         if (element instanceof HTMLCanvasElement) made.push(element)
         return element
       }) as typeof create
-      const foe = run.rooms.flatMap(({ foes }) => foes)[0]
+      // A buttress has a front that nothing gets through.
+      const foe = run.rooms
+        .flatMap(({ foes }) => foes)
+        .find(({ kind }) => kind !== "buttress")!
       run.rooms[run.at].foes = [foe]
       for (let landed = 0; landed < most;) {
         const { health } = foe

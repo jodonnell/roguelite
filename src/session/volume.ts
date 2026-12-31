@@ -1,8 +1,8 @@
 import type { Buttons } from "./buttons"
 import type { SaveStorage } from "./save"
 
-/** How loud it is, from 0 to MOST_VOLUME. The music is a part of all. */
-type Levels = { all: number; music: number }
+/** How loud it is, from 0 to MOST_VOLUME. Music and sounds are parts of all. */
+type Levels = { all: number; music: number; sounds: number }
 export type VolumeRow = keyof Levels
 
 export type Volume = Readonly<{
@@ -20,10 +20,11 @@ export type Volume = Readonly<{
 }>
 
 export const MOST_VOLUME = 10
+/** Those on the bookmark. The options have all of them. */
 export const VOLUME_ROWS: readonly VolumeRow[] = ["all", "music"]
 
 const KEY = "volume"
-const FIRST = { all: 8, music: 8, isMuted: false }
+const FIRST = { all: 8, music: 8, sounds: 10, isMuted: false }
 
 const isLevel = (value: unknown): value is number =>
   Number.isInteger(value) && Number(value) >= 0 && Number(value) <= MOST_VOLUME
@@ -34,6 +35,7 @@ const load = (storage: SaveStorage): typeof FIRST => {
     return {
       all: isLevel(saved.all) ? saved.all : FIRST.all,
       music: isLevel(saved.music) ? saved.music : FIRST.music,
+      sounds: isLevel(saved.sounds) ? saved.sounds : FIRST.sounds,
       isMuted: saved.isMuted === true,
     }
   } catch {
@@ -43,9 +45,8 @@ const load = (storage: SaveStorage): typeof FIRST => {
 
 /** The volume is kept apart from the save, as it isn't handed down to heirs. */
 export const createVolume = (storage: SaveStorage): Volume => {
-  const saved = load(storage)
-  const levels: Levels = { all: saved.all, music: saved.music }
-  let { isMuted } = saved
+  const { isMuted: wasMuted, ...levels } = load(storage)
+  let isMuted = wasMuted
   let chosen: VolumeRow = "all"
   let sinceChange = Infinity
   let held: Buttons | null = null
@@ -96,7 +97,7 @@ export const createVolume = (storage: SaveStorage): Volume => {
       if (isPressed("left")) change(chosen, -1)
     },
     set(row, level) {
-      chosen = row
+      if (VOLUME_ROWS.includes(row)) chosen = row
       set(row, level)
     },
     toggleMute,

@@ -26,6 +26,7 @@ import { type WindowName, windows } from "./windows"
 /** The window behind each boss, by its room. No other room has it. */
 const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
   bellChamber: "crackedBell",
+  dryingLoft: "gooseFields",
   organLoft: "windOrgan",
 }
 
@@ -92,14 +93,13 @@ export const planOf = (
     )
   const { grid, doors } = run.rooms[room]
   const place = run.castle.rooms[room]
+  const { template } = place
   // By its place on the map, no two that touch have the same.
   const at =
     FAR_OFF + place.column + screen.column + 2 * (place.row + screen.row)
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
-  const name = place.template
-  const template = rooms[name]
-  const { ledges, greats, slopes } = planned(template)
+  const { ledges, greats, slopes } = planned(rooms[template])
   const willShut = room !== run.at && isShut
   const [across, down] = [
     screen.column * SCREEN_WIDTH,
@@ -107,7 +107,7 @@ export const planOf = (
   ]
   return {
     grid: lasting(
-      willShut ? gridWith(planned(template), []) : grid,
+      willShut ? gridWith(planned(rooms[template]), []) : grid,
       run.rooms[room],
     ),
     screen,
@@ -120,8 +120,8 @@ export const planOf = (
         bottom: bottom - down,
       })),
     seed: seed + room * 17,
-    name,
-    window: BOSS_WINDOWS[name] ?? names[at % names.length],
+    name: template,
+    window: BOSS_WINDOWS[template] ?? names[at % names.length],
     looks: { ledges, greats, slopes },
   }
 }
