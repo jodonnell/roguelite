@@ -9,7 +9,7 @@ export const CROWNED_SOONER = 2
  */
 export const fullHouse: Candle = {
   name: "The Full House",
-  rule: "Everybody is home. Foes attack together, and their champions come sooner.",
+  rule: "More enemies attack at once. Champions come sooner, too.",
   riches: 0.1,
   flame: "#ffd45a",
 }

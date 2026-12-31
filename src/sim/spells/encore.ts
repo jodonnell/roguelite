@@ -83,7 +83,7 @@ const strikeAgain = (run: Run, echo: Conjured) => {
 
 export const encore: Spell = {
   name: "Encore",
-  blurb: "For a while, each blow strikes there once more.",
+  blurb: "For 5 seconds, every hit strikes twice.",
   when: "right before you strike",
   cost: 180,
   cast(run) {

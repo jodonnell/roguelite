@@ -69,7 +69,7 @@ const fly = (run: Run, bolt: Conjured): boolean => {
 
 export const takeItBack: Spell = {
   name: "Take It Back",
-  blurb: "Right after a hurt: half comes back, the rest once it hits.",
+  blurb: "Undo the last hit you took. It flies back at your enemy.",
   when: "right after a hurt",
   cost: 340,
   isReflex: true,

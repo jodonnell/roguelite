@@ -100,7 +100,7 @@ export const isDart = ({ conjured }: Run): boolean =>
 
 export const paperDart: Spell = {
   name: "Paper Dart",
-  blurb: "Fly as a dart. Strike out of it, and it hits hard.",
+  blurb: "Fly through enemies. Attack in flight for a hard hit.",
   cost: 85,
   cast(run) {
     const { x, y, width, height } = run.hero

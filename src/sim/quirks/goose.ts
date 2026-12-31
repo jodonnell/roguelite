@@ -111,7 +111,7 @@ const eat = (run: Run, cake: Loot) => {
 
 export const goose: Quirk = {
   name: "Followed by a Goose",
-  blurb: "It bites foes in the ankles. It also eats all the cake.",
+  blurb: "A goose follows and bites your enemies. It also eats all the cake.",
   step(run) {
     const { odd, hero } = run
     odd.goose ??= createGoose(run)

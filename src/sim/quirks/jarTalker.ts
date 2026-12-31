@@ -43,7 +43,7 @@ const give = (run: Run, prop: Heard) => {
 
 export const jarTalker: Quirk = {
   name: "Talks with Jars",
-  blurb: "Stand by a jar or a chest, ask nicely, and it gives twice as much.",
+  blurb: "Stand by jars and chests for double gold. Ask nicely.",
   step(run) {
     run.odd.chat ??= { id: null, steps: 0 }
     const { chat } = run.odd
