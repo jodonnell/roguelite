@@ -4,7 +4,7 @@ import { createButtons } from "@/src/session/buttons"
 
 const key = (type: "keydown" | "keyup", code: string) =>
   window.dispatchEvent(new KeyboardEvent(type, { code }))
-const read = createButtons({ gamepads: () => [] })
+const { read, press, device } = createButtons({ gamepads: () => [] })
 
 it("holds a button for as long as its key is down", () => {
   key("keydown", "ArrowRight")
@@ -28,11 +28,41 @@ it("lets go of everything when the window loses its focus", () => {
   expect(read().left).toBe(false)
 })
 
+it("lets go of what was held with Cmd, as a Mac doesn't say when it is", () => {
+  key("keydown", "ArrowLeft")
+  key("keydown", "MetaLeft")
+  // ArrowLeft goes up here, and nobody hears of it.
+  key("keyup", "MetaLeft")
+  read()
+  expect(read().left).toBe(false)
+})
+
 it("reads a gamepad's stick and buttons", () => {
   const pad = {
     axes: [-1, 0],
     buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: i === 0 })),
   }
-  const readPad = createButtons({ gamepads: () => [null, pad] })
-  expect(readPad()).toMatchObject({ left: true, right: false, jump: true })
+  const pads = createButtons({ gamepads: () => [null, pad] })
+  expect(pads.read()).toMatchObject({ left: true, right: false, jump: true })
+})
+
+it("takes a click for a button that was tapped", () => {
+  press("confirm")
+  expect(read().confirm).toBe(true)
+  expect(read().confirm).toBe(false)
+})
+
+it("knows whether keys or a gamepad were used last", () => {
+  let isPressed = true
+  const pads = createButtons({
+    gamepads: () => [{ axes: [], buttons: [{ pressed: isPressed }] }],
+  })
+  pads.read()
+  expect(pads.device()).toBe("pad")
+  isPressed = false
+  key("keydown", "ArrowRight")
+  key("keyup", "ArrowRight")
+  pads.read()
+  expect(pads.device()).toBe("keys")
+  expect(device()).toBe("keys")
 })

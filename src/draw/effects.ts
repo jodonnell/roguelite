@@ -1,4 +1,4 @@
-import { BitmapText, Container, type PointData } from "pixi.js"
+import { BitmapText, Container, type PointData, TextStyle } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -39,9 +39,11 @@ const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 const SHOT_COLORS = {
+  bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   wave: GOLD,
 }
@@ -62,6 +64,24 @@ export const createEffects = (): Effects => {
   const shakeBy = (much: number) => {
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
   }
+  /**
+   * One for each color and size. Pixi makes a font, and a picture of all its
+   * letters, for every new one, and never throws them away.
+   */
+  const styles = new Map<string, TextStyle>()
+  const styleOf = (color: string, size: number) => {
+    const key = `${color} ${size}`
+    const known = styles.get(key)
+    if (known) return known
+    const style = new TextStyle({
+      fontFamily: FONT,
+      fontSize: size,
+      fill: color,
+      stroke: { color: "#2b2433", width: 7 },
+    })
+    styles.set(key, style)
+    return style
+  }
   const { burst } = shards
   const { ring, glow } = rings
   const dust = (at: PointData, count: number, speed: number) =>
@@ -73,15 +93,7 @@ export const createEffects = (): Effects => {
     color: string,
     size = 38,
   ) => {
-    const text = new BitmapText({
-      text: words,
-      style: {
-        fontFamily: FONT,
-        fontSize: size,
-        fill: color,
-        stroke: { color: "#2b2433", width: 7 },
-      },
-    })
+    const text = new BitmapText({ text: words, style: styleOf(color, size) })
     text.anchor.set(0.5)
     text.position.set(x + chance(-16, 16), y)
     tags.addChild(text)
@@ -89,7 +101,8 @@ export const createEffects = (): Effects => {
   }
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
+  tag(FAR_OUTSIDE, 0, "0123456789", WHITE)
+  tag(FAR_OUTSIDE, 0, "-0123456789", "#ff8a70")
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -288,6 +301,19 @@ export const createEffects = (): Effects => {
           size: 12,
         })
         shakeBy(26)
+        break
+      case "crack":
+        // A piece of its house comes off.
+        glow(event, 300, "#ffd45a")
+        ring(event, 330, GOLD)
+        burst(event, {
+          count: 34,
+          colors: ["#d9923a", "#ffcf4a", "#e8a848", "#2fb0a0"],
+          vy: -5,
+          speed: 17,
+          size: 22,
+        })
+        shakeBy(MOST_SHAKE)
         break
       case "room":
         shards.clear()

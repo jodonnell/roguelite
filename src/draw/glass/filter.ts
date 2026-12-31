@@ -6,7 +6,7 @@ import {
   UniformGroup,
 } from "pixi.js"
 import type { Alight } from "./alight"
-import { AIR_COLUMNS, AIR_ROWS, type Painted } from "./paint"
+import { AIR_COLUMNS, AIR_ROWS, type Painted, SMALLER } from "./paint"
 import type { Quality } from "./quality"
 import { HEIGHT, WIDTH } from "./room"
 import { MOST_PANES } from "./sheet"
@@ -26,6 +26,9 @@ const LIGHTS: Readonly<Record<Quality, number>> = { full: 6, simple: 2 }
 /** How high the lights are over the glass. */
 const LIGHT_HEIGHT = 64
 
+/** How wide the edge of the light is that comes in with the hero. */
+const FRONT = 300
+
 /** Pixi looks for this to know which language it is. */
 const VERSION = "#version 300 es\n"
 
@@ -39,6 +42,7 @@ uniform sampler2D uPanes;
 uniform sampler2D uAir;
 uniform vec4 uFrame;
 uniform vec4 uMood;
+uniform vec4 uDoor;
 uniform vec2 uSun;
 uniform vec4 uLight[${LIGHTS.full}];
 uniform vec4 uColor[${LIGHTS.full}];
@@ -70,8 +74,20 @@ void main() {
   float angle = (at.x - uSun.x) / (at.y - uSun.y);
   float shaft = .66 + .34 * sin(angle * 46. + time * .35) * sin(angle * 19. - time * .22);
   // Colors mix to gray on their way: this brings them out again.
-  vec3 beam = max(mix(vec3(dot(air.rgb, vec3(.333))), air.rgb, 2.4), 0.) * uMood.y;
+  vec3 beam = max(mix(vec3(dot(air.rgb, vec3(.333))), air.rgb, 2.4), 0.) * uMood.y * uMood.w;
   color += beam * mix(.8 * shaft + .12 * tint * glass.a, shaft * (2.2 * tint + 1.4) * glass.a, air.a);
+
+  ${
+    quality === "full"
+      ? `// Dust hangs in the beams, and is seen where they are bright.
+  vec2 drift = at / 62. + vec2(time * .09, sin(time * .11) * .5 - time * .05);
+  vec2 cell = floor(drift);
+  vec2 any = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
+  vec2 off = (drift - cell - .25 - .5 * any - .14 * sin(time * (.3 + any) + any.yx * 6.3)) * 62.;
+  float mote = smoothstep(2.6 + 2. * any.x, .6, length(off)) * (.55 + .45 * sin(time * (.6 + any.x) + any.y * 40.));
+  color += (beam + .25 * dot(beam, vec3(1.))) * mote * (1. - air.a) * uDoor.w;`
+      : ""
+  }
 
   vec2 slope = texture(uDetail, part).rg - .5;
   vec3 normal = normalize(vec3(slope * 2.4, 1.));
@@ -91,6 +107,14 @@ void main() {
         : ""
     }
     color += uColor[i].rgb * fade * thrown;
+  }
+  // Coming in, the light runs through the room from the door. What can be stood
+  // on and what hurts is there ahead of it.
+  float far = distance(at, uDoor.xy) - uDoor.z;
+  if (far > -${FRONT}.) {
+    float needed = smoothstep(.76, .84, pane.b);
+    color *= mix(mix(.28, .85, needed), 1., smoothstep(0., -${FRONT}., far));
+    color += glass.rgb * smoothstep(${FRONT / 2}., 0., abs(far + ${FRONT / 2}.)) * .45;
   }
   // Bright glass keeps its color: it gets no brighter than it can be shown.
   float most = max(color.r, max(color.g, color.b));
@@ -114,10 +138,19 @@ const sourceOf = (
   })
 
 /** The two big maps of a room, as the graphics card has them. */
-export const createRoomSources = ({ glass, detail }: Painted) => ({
+export const createRoomSources = ({
+  glass,
+  detail,
+}: Pick<Painted, "glass" | "detail">) => ({
   glass: sourceOf(glass, WIDTH, HEIGHT),
   detail: sourceOf(detail, WIDTH, HEIGHT),
 })
+/** The small picture of a room. It is shown even smaller. */
+export const createSmallSource = ({ small }: Painted) => {
+  const source = sourceOf(small, WIDTH / SMALLER, HEIGHT / SMALLER)
+  source.autoGenerateMipmaps = true
+  return source
+}
 export type RoomSources = ReturnType<typeof createRoomSources>
 
 const PANES_WIDE = Math.sqrt(MOST_PANES)
@@ -127,8 +160,12 @@ export const createGlassFilter = () => {
   const uniforms = new UniformGroup({
     // What to add for the stage's pixels, and how many go into one on screen
     uFrame: { value: new Float32Array(4), type: "vec4<f32>" },
-    // The time in seconds, how bright what is lit is, and how much is shown
+    // The time in seconds, how bright what is lit is, how much is shown, and
+    // how bright the beams are
     uMood: { value: new Float32Array(4), type: "vec4<f32>" },
+    // The door that the hero came in by, how far its light has run, and
+    // how bright the dust is
+    uDoor: { value: new Float32Array([0, 0, 1e5, 0]), type: "vec4<f32>" },
     uSun: { value: new Float32Array(2), type: "vec2<f32>" },
     uLight: {
       value: new Float32Array(LIGHTS.full * 4),
@@ -177,25 +214,30 @@ export const createGlassFilter = () => {
 
   return {
     filters,
-    showRoom({ glass, detail }: RoomSources, sun: Painted["sun"]) {
+    showRoom({ glass, detail }: RoomSources) {
       for (const { resources } of Object.values(filters)) {
         resources.uGlass = glass
         resources.uDetail = detail
       }
-      uniforms.uniforms.uSun.set([sun.x, sun.y])
     },
-    showAlight(alight: Alight) {
+    showAlight(alight: Pick<Alight, "panes" | "air">) {
       panes.resource = alight.panes
       air.resource = alight.air
       panes.update()
       air.update()
     },
+    setSun(x: number, y: number) {
+      uniforms.uniforms.uSun.set([x, y])
+    },
     /** `x` and `y` are where the filter's corner is on the stage. */
     setFrame(x: number, y: number, scale: number) {
       uniforms.uniforms.uFrame.set([x, y, 1 / scale, 0])
     },
-    setMood(seconds: number, level: number, shown: number) {
-      uniforms.uniforms.uMood.set([seconds, level, shown, 0])
+    setMood(seconds: number, level: number, shown: number, gain: number) {
+      uniforms.uniforms.uMood.set([seconds, level, shown, gain])
+    },
+    setDoor(x: number, y: number, reach: number, dust: number) {
+      uniforms.uniforms.uDoor.set([x, y, reach, dust])
     },
     setLights(lights: readonly Light[]) {
       const { uLight, uColor } = uniforms.uniforms
