@@ -1,11 +1,12 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createMouse } from "@/src/session/mouse"
-import { createAtlas } from "./pages/atlas"
+import { type Atlas, createAtlas } from "./pages/atlas"
 import { createCardsPage } from "./pages/cards"
 import { createHeirsPage } from "./pages/heirs"
 import { createBindingsPage } from "./pages/bindings"
 import { createKeepPage } from "./pages/keep"
+import { createOpeningPage } from "./pages/opening"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
@@ -18,6 +19,8 @@ import { createWardrobePage } from "./pages/wardrobe"
 
 type Screens = Readonly<{
   view: Container
+  /** The pictures of the upgrades. */
+  atlas: Atlas
   /** Whether nothing is seen of what is behind the pages. */
   isCovering: () => boolean
   /** Whether the title is painted, or no longer shown. */
@@ -53,6 +56,7 @@ export const createScreens = (hands: Hands): Screens => {
   const atlas = createAtlas()
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
+    opening: createOpeningPage(hands),
     heirs: createHeirsPage(hands),
     upgrades: createUpgradesPage(hands, atlas),
     wardrobe: createWardrobePage(hands),
@@ -106,6 +110,7 @@ export const createScreens = (hands: Hands): Screens => {
 
   return {
     view,
+    atlas,
     isCovering: () => isCovering,
     isPainted: ({ name }) => name !== "title" || isTitlePainted,
     draw(game, seconds, stays) {

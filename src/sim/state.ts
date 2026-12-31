@@ -67,6 +67,8 @@ export type Run = {
   heir: Heir
   /** What was bought before it, which goes for every weapon. */
   levels: Levels
+  /** How many heirs went before, see `almanac.ts`. */
+  gone: number
   stats: Stats
   help: Help
   castle: Castle
@@ -81,6 +83,8 @@ export type Run = {
   lure: Readonly<{ x: number; y: number }> | null
   /** What it has found and holds now, or null for what it set out with. */
   weapon: WeaponName | null
+  /** The first of the family has to find the map. All others have it. */
+  hasMap: boolean
   /** Those that this castle has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]

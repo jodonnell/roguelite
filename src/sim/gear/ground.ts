@@ -59,6 +59,7 @@ const lay = (run: Run, room: number, better: number, { x, y }: Place) => {
 
 /** Puts a piece in each treasure room, before anybody comes. */
 export const placePieces = (run: Run) => {
+  if (run.gear.isBare) return
   run.castle.rooms.forEach(({ template }, room) => {
     if (rooms[template].kind !== "treasure") return
     const places = placesIn(run, room)
@@ -83,6 +84,7 @@ const placeNear = (run: Run, x: number, y: number): Place | undefined => {
 /** Leaves a piece where the last foe of a room fell, if there is one. */
 const leave = (run: Run) => {
   const { gear, events, at } = run
+  if (gear.isBare) return
   const room = run.rooms[at]
   const last = events.findLast(({ type }) => type === "foeFell")
   if (events.some(({ type }) => type === "crownFell")) gear.owed = at

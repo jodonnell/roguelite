@@ -3,6 +3,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
 import { GO_PLACE, placeOfFeather } from "../src/session/feathers"
 import type { Game } from "../src/session/game"
 import { upgrades } from "../src/sim/upgrades"
+import { bringOldFamily } from "./oldFamily"
 import { passFrames } from "./frames"
 
 declare const game: Game
@@ -21,6 +22,7 @@ const pressUntil = (page: Page, key: string, screen: string) =>
   }).toPass()
 
 test("the keys lead into the castle, and the save lasts", async ({ page }) => {
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   expect(await screenOf(page)).toBe("title")
@@ -50,6 +52,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
 })
 
 test("a mouse leads into the castle too", async ({ page }) => {
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   const size = page.viewportSize() ?? { width: 0, height: 0 }
