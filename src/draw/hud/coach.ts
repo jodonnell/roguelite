@@ -6,7 +6,7 @@ import { heroes } from "@/src/sim/heroes"
 import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
-import { type OpenWay, openWays } from "@/src/draw/ways"
+import { boxAt, isClear, type OpenWay, openWays } from "@/src/draw/ways"
 import { CELL } from "@/src/sim/grid"
 import type { Corner } from "./clear"
 import type { Box } from "./map"
@@ -44,27 +44,16 @@ const WALKED = 60
 /** After so many ways down through a floor, one knows how to take them. */
 const DROPS = 3
 
+/** There is stone under a floor, and a line of a storyteller goes below this. */
+const LOW = STAGE_HEIGHT - 80
 /** Where the keys are shown: the first of these that no way out is behind. */
 const PLACES = [
   { x: STAGE_WIDTH / 2, y: 48 },
-  { x: STAGE_WIDTH / 2, y: STAGE_HEIGHT - 44 },
-  { x: STAGE_WIDTH * 0.24, y: STAGE_HEIGHT - 44 },
-  { x: STAGE_WIDTH * 0.76, y: STAGE_HEIGHT - 44 },
+  { x: STAGE_WIDTH / 2, y: LOW },
+  { x: STAGE_WIDTH * 0.24, y: LOW },
+  { x: STAGE_WIDTH * 0.76, y: LOW },
 ]
-const REACH = { x: 330, y: 44 }
-
-const boxAt = ({ x, y }: (typeof PLACES)[number]) => ({
-  left: x - REACH.x,
-  right: x + REACH.x,
-  top: y - REACH.y,
-  bottom: y + REACH.y,
-})
-
-const isOverWay = (at: Box, { box }: OpenWay, { x, y, scale }: Corner) =>
-  (box.right - x) * scale > at.left &&
-  (box.left - x) * scale < at.right &&
-  (box.bottom - y) * scale > at.top &&
-  (box.top - y) * scale < at.bottom
+const REACH = { width: 660, height: 88 }
 
 /** Whether the hero is over a way down, on the platforms or in it. */
 const isAtWayDown = ({ hero }: Run, ways: readonly OpenWay[]) =>
@@ -126,14 +115,14 @@ export const createCoach = (): Coach => {
       }
       if (run.events.some(isConjuring)) done.add("conjure")
     },
-    box: () => boxAt(place),
+    box: () => boxAt(place, REACH),
     draw({ screen, legacy }, device, seconds, seen) {
       if (screen.name !== "run") return
       const wanted = wantedFor(screen.run, legacy.family.length === 0)
       const now = JSON.stringify([wanted, device])
       const ways = openWays(screen.run)
       const isFree = (one: typeof place) =>
-        !ways.some((way) => isOverWay(boxAt(one), way, seen))
+        isClear(boxAt(one, REACH), ways, seen)
       const next = isFree(place) ? place : (PLACES.find(isFree) ?? place)
       const isSame = now === shown && next === place
       // The old ones go before the new ones come.

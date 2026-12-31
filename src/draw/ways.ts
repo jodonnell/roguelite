@@ -1,6 +1,8 @@
+import type { PointData } from "pixi.js"
 import type { Box } from "@/src/sim/body"
 import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import type { Corner } from "./hud/clear"
 
 /** A way out of the room that one is in, for all that has to leave it clear. */
 export type OpenWay = Readonly<{
@@ -20,3 +22,28 @@ export const openWays = ({ castle, rooms, at }: Run): OpenWay[] => {
     return { side, box, to, isVisited: rooms[to].isVisited }
   })
 }
+
+/** What something covers of the stage, by its middle. */
+export const boxAt = (
+  { x, y }: PointData,
+  { width, height }: Readonly<{ width: number; height: number }>,
+): Box => ({
+  left: x - width / 2,
+  right: x + width / 2,
+  top: y - height / 2,
+  bottom: y + height / 2,
+})
+
+/** Whether no way out is seen behind that part of the stage. */
+export const isClear = (
+  at: Box,
+  ways: readonly OpenWay[],
+  { x, y, scale }: Corner,
+): boolean =>
+  !ways.some(
+    ({ box }) =>
+      (box.right - x) * scale > at.left &&
+      (box.left - x) * scale < at.right &&
+      (box.bottom - y) * scale > at.top &&
+      (box.top - y) * scale < at.bottom,
+  )

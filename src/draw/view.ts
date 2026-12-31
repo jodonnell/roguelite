@@ -188,7 +188,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { step } of layers) step?.(now)
       plate.step(now)
       hud.step(now, seen)
-      story.step(now)
+      story.step(now, seen)
     },
     draw(game, alpha) {
       const { screen } = game
