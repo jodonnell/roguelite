@@ -104,6 +104,8 @@ export type Hero = Body & {
   moveSteps: number
   /** The buttons of the last step, to tell a press from a hold. */
   held: Input
+  /** The side that a mouse asks it to strike to, or 0. */
+  aim: Direction | 0
   /** Steps for which a press is still waiting to be done. */
   jumpWait: number
   attackWait: number
@@ -183,6 +185,7 @@ export const createHero = (
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,
+  aim: 0,
   jumpWait: 0,
   attackWait: 0,
   dashWait: 0,
@@ -276,7 +279,7 @@ const approach = (value: number, target: number, change: number) =>
 const wayOf = ({ held }: Hero): Direction | 0 =>
   held.left === held.right ? 0 : held.right ? 1 : -1
 
-const faceWay = (hero: Hero) => {
+const faceWay = (hero: Hero, way = hero.aim || wayOf(hero)) => {
   if (hero.cling !== 0) {
     hero.facing = hero.cling > 0 ? -1 : 1
     return
@@ -285,8 +288,7 @@ const faceWay = (hero: Hero) => {
     hero.facing = hero.guard
     return
   }
-  const way = wayOf(hero)
-  if (way !== 0) hero.facing = way > 0 ? 1 : -1
+  if (way !== 0) hero.facing = way
 }
 
 const run = (hero: Hero, { airControl }: Stats, speed: number) => {
@@ -384,7 +386,8 @@ export const spendDash = (hero: Hero, stats: Stats, more = 0) => {
 
 const tryDash = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   if (hero.dashWait === 0 || !canDash(hero, stats)) return
-  faceWay(hero)
+  // Only blows go where a mouse is. It dashes where it runs.
+  faceWay(hero, wayOf(hero))
   spendDash(hero, stats)
   hero.dashWay = wayOf(hero)
   hero.isJumping = false

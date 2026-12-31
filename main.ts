@@ -86,7 +86,9 @@ const startGame = async () => {
       const buttons = menu.step(pressed, screen)
       if (screen.name === "run") screen.run.help = comfort.help
       if (!view.isWaiting(screen)) {
-        game.step(buttons)
+        const aim = buttonReader.aim()
+        const isAiming = aim && screen.name === "run"
+        game.step(buttons, isAiming ? view.sideOf(aim, screen.run) : 0)
         view.step(game.screen)
         rumble.step(game)
       }

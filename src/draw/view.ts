@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js"
+import { Container, Graphics, Point } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
@@ -62,6 +62,8 @@ type View = Readonly<{
   restore: () => void
   /** Whether a run has to wait until its first room can be shown. */
   isWaiting: (screen: Screen) => boolean
+  /** Whether a place in the window is to the left (-1) or right of the hero, or on it. */
+  sideOf: (place: Readonly<{ x: number; y: number }>, run: Run) => -1 | 0 | 1
   /** Called after each step of the game, to show what happened in it. */
   step: (screen: Screen) => void
   /** Called for each frame, somewhere between two steps. */
@@ -262,6 +264,12 @@ export const createView = (
 
   return {
     isWaiting,
+    sideOf({ x, y }, { hero }) {
+      const place = new Point()
+      app.renderer.events.mapPositionToPoint(place, x, y)
+      const away = world.toLocal(place).x - hero.x
+      return Math.abs(away) < hero.width / 2 ? 0 : away < 0 ? -1 : 1
+    },
     restore: room.restore,
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
@@ -360,7 +368,8 @@ export const createView = (
         screen.name !== "run" ||
           screen.isPaused ||
           !!screen.run.finds.offer ||
-          !!screen.run.folk.talk,
+          !!screen.run.folk.talk ||
+          hands.device().hasMouse,
       )
       // The last page stays until there is something to see behind it.
       screens.draw(game, seconds, stays)

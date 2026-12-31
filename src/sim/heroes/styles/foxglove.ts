@@ -57,8 +57,9 @@ const canAimDown = (hero: Body & { isGrounded: boolean }, grid: Grid) =>
 
 /** Which way a light would fly now. */
 export const wayOfLight = (hero: Hero, grid: Grid): Place => {
-  const { held, facing } = hero
-  const across = Number(held.right) - Number(held.left)
+  const { held, facing, aim } = hero
+  const way = Number(held.right) - Number(held.left)
+  const across = way && (aim || way)
   const down = Number(held.down && canAimDown(hero, grid))
   const along = down - Number(held.up)
   if (along === 0) return { x: across || facing, y: 0 }
@@ -102,7 +103,8 @@ const gather = (now: Moving) => {
   if (hero.move !== "swing" || hero.moveSteps > stats.windup) return
   const { held } = hero
   const across = Number(held.right) - Number(held.left)
-  if (across !== 0) hero.facing = across > 0 ? 1 : -1
+  const side = hero.aim || across
+  if (side !== 0) hero.facing = side > 0 ? 1 : -1
   // What pecks by itself lets go by itself.
   const isLetGo = !held.attack || (stats.repeats && isGathered(hero, stats))
   if (hero.moveSteps === stats.windup && !isLetGo) {

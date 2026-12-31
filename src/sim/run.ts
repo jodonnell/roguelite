@@ -44,7 +44,7 @@ import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
-import { createHero, readInput, stepHero } from "./hero"
+import { createHero, type Hero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { createKnack, tellKnack } from "./knack"
@@ -283,10 +283,11 @@ export const startRun = ({
   return run
 }
 
-/** Plays one step with the buttons that are held. */
-export const stepRun = (run: Run, input: Input) => {
+/** Plays one step with the buttons that are held, and the side that a mouse aims to. */
+export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   run.events = []
   const { hero, odd } = run
+  hero.aim = aim
   const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   stepSweep(run)

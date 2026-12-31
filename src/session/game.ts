@@ -1,3 +1,4 @@
+import type { Hero } from "@/src/sim/hero"
 import type { CandleName } from "@/src/sim/candles"
 import { dailyOf, endDaily } from "@/src/sim/daily"
 import { type DeedName, deedNames } from "@/src/sim/deeds"
@@ -127,7 +128,8 @@ export type Game = Readonly<{
   readonly screen: Screen
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
-  step: (buttons: Buttons) => void
+  /** `aim` is the side of the hero that a mouse strikes to, or 0. */
+  step: (buttons: Buttons, aim?: Hero["aim"]) => void
   /**
    * The run that comes next, so that its castle can be painted before anybody is
    * in it. Whose run it is may still change. In a run, nothing is foreseen.
@@ -360,6 +362,7 @@ export const createGame = ({
   const stepScreen = (
     buttons: Buttons,
     isPressed: (key: keyof Buttons) => boolean,
+    aim: Hero["aim"],
   ) => {
     const isConfirmed =
       isPressed("confirm") || isPressed("jump") || isPressed("attack")
@@ -506,6 +509,7 @@ export const createGame = ({
           isAsked
             ? { ...buttons, jump: jump || confirm, down: down || back }
             : buttons,
+          aim,
         )
         const isKept = run.events.some(
           ({ type }) =>
@@ -556,12 +560,16 @@ export const createGame = ({
     get isSettled() {
       return isSettled()
     },
-    step(buttons) {
+    step(buttons, aim = 0) {
       const before = held
       held = buttons
       shownSteps += 1
       const takesPresses = isSettled()
-      stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
+      stepScreen(
+        buttons,
+        (key) => takesPresses && buttons[key] && !before[key],
+        aim,
+      )
     },
     open(page) {
       if (screen.name !== "title") return

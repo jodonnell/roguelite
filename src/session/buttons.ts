@@ -71,6 +71,8 @@ type Mark = Action | keyof (typeof FIXED)["keys"]
 export type Device = Readonly<{
   kind: Kind
   family: PadFamily
+  /** Whether the right hand is on a mouse, as far as one can tell. */
+  hasMouse: boolean
   /**
    * What is on a key, such as "X", or a way that it points, such as "left". Or the
    * number of a gamepad's button, such as "Pad0". If there is none, it is empty. That
@@ -94,11 +96,16 @@ type ButtonReader = Readonly<{
   /** Taps a button, as a click on something does. */
   press: (button: Button) => void
   device: () => Device
+  /** Where the mouse is in the window, if a click on it has just asked for a blow. */
+  aim: () => Readonly<{ x: number; y: number }> | null
   /** The gamepad that is in use, if it isn't the keys. */
   pad: () => Pad | null
   /** Hears the next keys and buttons instead of the game, until it is null. */
   setListener: (hear: ((code: string) => void) | null) => void
 }>
+
+/** A blow that is asked for a little too soon still goes to where the mouse was. */
+const AIM_STEPS = 12
 
 /** More than this at once is no mashing, but a page that hung. */
 const MOST_WAITING = 12
@@ -167,8 +174,10 @@ export const createButtons = ({
   /** Held since before the page was turned, for something that is over. */
   const stale = new Set<string>()
 
-  /** Whether the right hand is on a mouse, as far as one can tell. */
   let hasMouse = false
+  let mouseAt = { x: 0, y: 0 }
+  /** For so many more steps, what is struck goes to the side of the mouse. */
+  let aiming = 0
   /** From a click that was heard as a key to be set, until it is let go of. */
   let isClickSpent = false
 
@@ -206,6 +215,7 @@ export const createButtons = ({
     return {
       kind,
       family: pad ? familyOf(pad) : "letters",
+      hasMouse: kind === "keys" && hasMouse,
       marks: {
         ...(Object.fromEntries(own) as Device["marks"]),
         ...FIXED[kind],
@@ -241,6 +251,7 @@ export const createButtons = ({
     if (event.button > 0) event.preventDefault()
     kind = "keys"
     hasMouse = true
+    mouseAt = { x: event.clientX, y: event.clientY }
     if (listener) {
       isClickSpent = true
       listener(code)
@@ -250,6 +261,9 @@ export const createButtons = ({
     if (event.button > 0) event.preventDefault()
     isClickSpent = false
     waiting.push({ code: `Mouse${event.button}`, isDown: false })
+  })
+  window.addEventListener("mousemove", ({ clientX, clientY }) => {
+    mouseAt = { x: clientX, y: clientY }
   })
   window.addEventListener("contextmenu", (event) => event.preventDefault())
   window.addEventListener("keyup", ({ code }) => {
@@ -315,9 +329,12 @@ export const createButtons = ({
       const buttons: Record<keyof Buttons, boolean> = { ...NO_BUTTONS }
       const held = new Set<Button>([...clicked, ...pad.ways])
       clicked.clear()
+      aiming = isOnPage ? 0 : Math.max(0, aiming - 1)
       for (const code of [...keysDown, ...pad.pressed]) {
         const button = buttonOf(code, isOnPage)
-        if (button && !stale.has(code)) held.add(button)
+        if (!button || stale.has(code)) continue
+        held.add(button)
+        if (code.startsWith("Mouse")) aiming = AIM_STEPS
       }
       for (const button of held) {
         if (button !== "plunge") buttons[button] = true
@@ -329,6 +346,7 @@ export const createButtons = ({
       if (!isClickSpent) clicked.add(button)
     },
     device: () => device,
+    aim: () => (aiming > 0 ? mouseAt : null),
     pad: () => (kind === "pad" ? pads.used() : null),
     setListener(hear) {
       listener = hear
