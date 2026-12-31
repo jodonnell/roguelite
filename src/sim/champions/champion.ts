@@ -68,6 +68,9 @@ export type Champion = Readonly<{
 /** The name of the trick, as an attack of the foe. */
 export const TRICK = "trick"
 
+/** What it does while it sees stars, as an attack of the foe: see `daze.ts`. */
+export const DAZED = "dazed"
+
 /** What it does while it greets the hero, as an attack of the foe. */
 export const HAIL = "hail"
 /** It lifts its crown for so long, and begins nothing meanwhile. */
@@ -139,6 +142,10 @@ export const actAs =
     if (!reign || greet(foe, reign, run)) return
     minds?.(foe, run)
     if (foe.dazedSteps > 0) return
+    if (foe.attack === DAZED) {
+      foe.attack = ""
+      setMood(foe, "idle")
+    }
     if ("acts" in trick) {
       trick.acts(foe, run)
       return

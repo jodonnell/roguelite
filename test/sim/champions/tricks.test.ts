@@ -117,7 +117,8 @@ describe("Old Cornerstone", () => {
     untilTrick(run, foe)
     run.hero.safeSteps = 1e6
     const { y } = foe
-    playUntil(run, isAt(foe, "rest"))
+    // It may have tripped over a stone of its own by then.
+    playUntil(run, () => foe.mood === "rest")
     expect(foe.y).toBe(y)
   })
 })

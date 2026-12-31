@@ -14,6 +14,7 @@ import { createPart, preloadGlass } from "./glass/part"
 import { candleGlass, candleShot } from "./shots/candle"
 import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
+import { realmShotGlass, realmShots } from "./shots/realms"
 import { gearShots, gearShotGlass } from "./shots/gear"
 import {
   DANGER,
@@ -638,6 +639,7 @@ const honk: Glass = [
 const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...atticShots,
   ...championShots,
+  ...realmShots,
   candle: candleShot,
   ...gearShots,
   bell(glow) {
@@ -1015,6 +1017,7 @@ export const createShotsView = (): ShotsView => {
     wing,
     ...atticShotGlass,
     ...championShotGlass,
+    ...realmShotGlass,
     ...gearShotGlass,
   ])
   preloadHalos([...glowing, ...atticShotGlass])

@@ -39,6 +39,8 @@ export const SHOT_COLORS = {
   knell: GOLD,
   letter: ["#fff6e0", "#9ad4ff", "#ffffff"],
   note: GOLD,
+  masonry: STONE,
+  rubble: STONE,
   penny: GOLD,
   pillow: DOWN,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],

@@ -32,7 +32,9 @@ export const UNCUT: readonly ShotLook[] = [
   "honk",
   "hoot",
   "knell",
+  "masonry",
   "puddle",
+  "rubble",
   "squeal",
   "wave",
 ]

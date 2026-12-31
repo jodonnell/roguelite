@@ -28,6 +28,14 @@ export const CHAMPION_SHOTS: Readonly<Record<string, (synth: Synth) => void>> =
       const pitch = vary(pitchOf("E6"), 0.03)
       bell(synth, { pitch, length: 0.35, loud: 0.12, bent: 0.03 })
     },
+    masonry(synth) {
+      tone(synth, { from: vary(130, 0.1), to: 45, length: 0.22, loud: 0.42 })
+      noise(synth, { from: 1100, to: 220, length: 0.3, loud: 0.34, q: 0.6 })
+    },
+    rubble(synth) {
+      noise(synth, { from: 1500, to: 380, length: 0.26, loud: 0.3, q: 0.6 })
+      tone(synth, { from: 210, to: 70, length: 0.12, loud: 0.26 })
+    },
     gust(synth) {
       noise(synth, { from: 1200, to: 380, length: 0.2, loud: 0.12, q: 0.7 })
     },
