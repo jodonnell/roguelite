@@ -66,6 +66,7 @@ import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
 import type { Panes } from "./secrets/window"
 import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
+import { layToSleep, stepSleepers } from "./sleep"
 import { sendMore, stepSiege } from "./siege"
 import { foldSpikes } from "./spikes"
 import { castSpell } from "./spell"
@@ -82,7 +83,7 @@ import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
 import { trampleFoes } from "./trample"
-import { layToSleep, stepTrial } from "./trial"
+import { stepTrial } from "./trial"
 import { stepTricks } from "./tricks"
 import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
@@ -416,5 +417,6 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   for (const { react } of quirks) react?.(run)
   stepCandles(run)
   stepDeeds(run)
+  stepSleepers(run)
   stepTrial(run)
 }

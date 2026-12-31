@@ -203,6 +203,23 @@ describe("the pantry", () => {
 })
 
 describe("the first Sloshpot", () => {
+  it("sleeps while one walks over it, and wakes once one is down there", () => {
+    const run = at("pantryDrop", "longWelcome")
+    const { hero } = run
+    const [pot] = run.rooms[run.at].foes
+    const { health } = hero
+    playUntil(run, () => hero.x > pot.x - CELL / 4, { right: true })
+    play(run, {}, 300)
+    expect(hero.health).toBe(health)
+    expect(pot.isAsleep).toBe(true)
+    play(run, { down: true, jump: true }, 2)
+    hero.x = pot.x - 4 * CELL
+    playUntil(run, () => hero.y === pot.y)
+    play(run, {}, 2)
+    expect(pot.isAsleep).toBe(false)
+    playUntil(run, () => pot.mood === "windup")
+  })
+
   it("falls to whoever drops through the shelf and plunges", () => {
     const run = at("pantryDrop", "longWelcome")
     const { hero } = run

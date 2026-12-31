@@ -224,6 +224,15 @@ const antics: Readonly<
       say("noted", { x: at.x, y: at.y - 350 }, { ...SAYS, size: 0.7 })
     },
   },
+  sloshpot: {
+    snores(at, { say }) {
+      say("z z", at, { color: "#cfe0ff", size: 0.75 })
+    },
+    wakes(at, { ring, burst }) {
+      ring(at, 70, INK_COLORS, 12)
+      burst(at, { count: 6, colors: INK_COLORS, vy: -6, speed: 4, size: 14 })
+    },
+  },
   slipsmith: {
     skids(at, { burst, dust }) {
       burst(at, { count: 9, colors: OIL, vy: -6, speed: 6, size: 16 })

@@ -1,6 +1,7 @@
 import type { HeroName } from "./heroes"
 import { cakeHealth, spillCake } from "./loot"
 import { rooms } from "./rooms"
+import { wake } from "./sleep"
 import type { Run } from "./state"
 
 /*
@@ -36,9 +37,6 @@ export const isDeedIn = (
 /** A hit takes no more than this part of all health in there, and never the last of it. */
 const MOST = 0.25
 
-/** Whoever sleeps snores once in so many steps. */
-const BREATH_STEPS = 150
-
 const isInTrial = ({ castle, at }: Run): boolean =>
   rooms[castle.rooms[at].template].kind === "trial"
 
@@ -49,29 +47,12 @@ export const softenTrial = (run: Run, harm: number): number => {
   return Math.min(harm, Math.ceil(stats.health * MOST), hero.health - 1)
 }
 
-/** At the start of a run: whoever is in there sleeps. */
-export const layToSleep = (run: Run) => {
-  if (!isInTrial(run)) return
-  for (const foe of run.rooms[run.at].foes) foe.isAsleep = true
-}
-
 /** Wakes the foe, and has it leave cake enough for all that it did. */
 export const stepTrial = (run: Run) => {
   if (!isInTrial(run)) return
   const { heir, events, hero, stats } = run
   if (isDeedIn(run, OWN_WAYS[heir.hero])) {
-    for (const foe of run.rooms[run.at].foes) {
-      if (!foe.isAsleep) continue
-      foe.isAsleep = false
-      const { kind, x, y, height } = foe
-      const at = { x, y: y - height }
-      events.push({ type: "antic", foe: kind, what: "wakes", ...at })
-    }
-  }
-  for (const { isAsleep, kind, x, y, height } of run.rooms[run.at].foes) {
-    if (!isAsleep || run.step % BREATH_STEPS !== BREATH_STEPS / 2) continue
-    const at = { x, y: y - height }
-    events.push({ type: "antic", foe: kind, what: "snores", ...at })
+    for (const foe of run.rooms[run.at].foes) wake(run, foe)
   }
   for (const event of events) {
     if (event.type !== "foeFell") continue

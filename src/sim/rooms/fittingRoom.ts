@@ -8,6 +8,7 @@ import type { RoomTemplate } from "./template"
 export const fittingRoom: RoomTemplate = {
   kind: "trial",
   name: "The Fitting Room",
+  sleeps: "soundly",
   tale: "The mirrors saw five heroes leave. They have been practising ever since.",
   picture: `
 ################################################TTTT############

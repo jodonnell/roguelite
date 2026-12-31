@@ -20,6 +20,24 @@ export const sloshpot: Partial<FoeVoice> = {
     const shape = { attack: 0.02, length: 0.2, loud: 0.26, q: 1.6 }
     noise(synth, { from: 380, to: 1500, ...shape })
   },
+  antics: {
+    // It bubbles in its sleep, as a pot on a small flame.
+    snores(synth) {
+      for (let i = 0; i < 3; i += 1) {
+        const from = vary(120 + i * 18, 0.06)
+        const shape = { after: i * 0.17, attack: 0.03, length: 0.1 }
+        tone(synth, { from, to: from * 1.6, loud: 0.05, ...shape })
+      }
+    },
+    // It chokes on its own ink, and its lid rattles.
+    wakes(synth) {
+      tone(synth, { from: 130, to: 480, length: 0.12, loud: 0.26 })
+      for (let i = 0; i < 3; i += 1) {
+        const rattle = { after: 0.1 + i * 0.06, length: 0.06, loud: 0.12 }
+        bell(synth, { pitch: vary(980, 0.05), bent: 0.05, ...rattle })
+      }
+    },
+  },
   hit(synth) {
     // Fired clay.
     bell(synth, {
