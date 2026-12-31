@@ -55,6 +55,16 @@ export const foes = {
     burst(event, { count: 14, colors: QUARREL, vy: -6, speed: 9, size: 26 })
     shakeBy(9)
   },
+  wary({ x, y }, { say }) {
+    say("not again!", { x, y: y - 40 }, { color: "#fff8e4" })
+  },
+  flat(event, { burst, ring, say, shakeBy }) {
+    const { x, y } = event
+    ring(event, 170, ["#ffe08a", WHITE])
+    burst(event, { count: 10, colors: QUARREL, vy: -6, speed: 8, size: 22 })
+    say("flat!", { x, y: y - 40 }, { color: "#ffe08a" })
+    shakeBy(8)
+  },
   pump(event, { ring, glow, shakeBy }) {
     ring(event, 150, SHOT_COLORS.groan)
     glow(event, 200, "#5ad8d0")

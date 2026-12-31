@@ -1,6 +1,6 @@
 import type { Direction } from "./body"
 import { CELL, cellAt, type Grid, isSlope, SLOPES } from "./grid"
-import { launch, type Shot } from "./shots"
+import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
 
@@ -18,6 +18,26 @@ const LEAST_BOUNCE = 9.5
 /** A ball that is hit goes back so much faster, and hits so much harder. */
 const BACK_SPEED = 2.3
 const BACK_PART = 2.5
+
+/** What Dame Treble sings can be hit back at her, and goes this fast. */
+export const SUNG: readonly ShotLook[] = ["quaver", "squeal"]
+const SUNG_BACK_SPEED = 24
+
+/** Sends a note at the nearest foe on that side, or just away. */
+const singBack = (run: Run, shot: Shot, way: Direction) => {
+  const y = shot.y - shot.height / 2
+  const [to] = run.rooms[run.at].foes
+    .map((foe) => ({ x: foe.x - shot.x, y: foe.y - foe.height / 2 - y }))
+    .filter(({ x }) => x * way > 0)
+    .sort((a, b) => Math.abs(a.x) - Math.abs(b.x))
+  const { x: right, y: down } = to ?? { x: way, y: 0 }
+  const far = Math.hypot(right, down) || 1
+  Object.assign(shot, {
+    vx: (right / far) * SUNG_BACK_SPEED,
+    vy: (down / far) * SUNG_BACK_SPEED,
+    damage: run.stats.damage,
+  })
+}
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
@@ -83,16 +103,19 @@ export const sendBack = (
   shot: Shot,
   way: Direction = run.hero.facing,
 ): boolean => {
-  if (shot.look !== "ball") return false
+  const isSung = SUNG.includes(shot.look)
+  if (shot.look !== "ball" && !isSung) return false
   Object.assign(shot, {
     isFriendly: true,
     age: 0,
     gravity: 0,
     bounces: 0,
+    waits: 0,
     vx: way * Math.abs(shot.vx) * BACK_SPEED,
     vy: 0,
     damage: run.stats.damage * BACK_PART,
   })
+  if (isSung) singBack(run, shot, way)
   run.events.push({
     type: "sentBack",
     x: shot.x,

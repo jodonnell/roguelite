@@ -79,6 +79,14 @@ export const tug = (run: Run, yarn: Yarn) => {
   if (!last) return
   const light = foes.filter(isLight)
   const { x, y } = last
+  if (light.length === 0 && foes.length > 1) {
+    const stirred = foes.filter((foe) => kindOf(foe.kind).isTugged?.(foe, run))
+    if (stirred.length > 0) {
+      letGo(yarn)
+      tell(run, "meet", middleOf(stirred[0]))
+      return
+    }
+  }
   if (light.length === 0) {
     const top = platformAt(run, last)
     const over = top === null ? y : top - run.hero.height / 2 - LANDS_FROM

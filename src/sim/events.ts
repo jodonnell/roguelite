@@ -30,6 +30,10 @@ export type GameEvent = Readonly<
           | "wardBroke"
           /** Two that fight together fall out with each other. */
           | "quarrel"
+          /** One of them was stopped in what it did, and is out of tune. */
+          | "flat"
+          /** One of them gets out of the way of the other. */
+          | "wary"
           /** A bellows pumps, and a pipe sounds. */
           | "pump"
           | "room"

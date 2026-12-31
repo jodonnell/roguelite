@@ -357,6 +357,16 @@ const SOUNDS: {
       tone(synth, { type: "sawtooth", from, to: from * 0.8, ...shape })
     }
   },
+  wary(synth) {
+    const shape = { type: "triangle", length: 0.14, loud: 0.12 } as const
+    tone(synth, { ...shape, from: 500, to: 820 })
+  },
+  flat(synth) {
+    // A note that sinks, and a last bit of wind.
+    const shape = { type: "sawtooth", cutoff: 1200 } as const
+    tone(synth, { ...shape, from: 330, to: 120, length: 0.4, loud: 0.17 })
+    noise(synth, { from: 1400, to: 300, length: 0.3, loud: 0.16 })
+  },
   pump(synth) {
     // A chord that is not quite one.
     for (const from of [147, 220, 311]) {

@@ -5,6 +5,7 @@ import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import type { FoeName } from "./index"
 
 /**
@@ -66,6 +67,8 @@ export type Foe = Body & {
   turns: number
   /** The last one that it did by itself. */
   solo: string
+  /** What it has fallen for last, and is on its guard against now. */
+  wary: string
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -111,6 +114,24 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
+  /**
+   * The part of a blow that counts now, if it is less than all of it. What finds do
+   * by themselves gets through, as it goes by what a blow has done already.
+   */
+  muffles?: (foe: Foe) => number
+  /**
+   * A blow that is the answer to what it does now: it counts in full, and no guard
+   * stops it.
+   */
+  counter?: Readonly<{
+    isMet: (foe: Foe, kind: BlowKind, isMighty: boolean) => boolean
+    /** What becomes of the foe then, if it hasn't fallen. */
+    answer: (foe: Foe, run: Run) => void
+  }>
+  /** It is in flour. Tells whether it breathes that in, so that it is gone. */
+  inhales?: (foe: Foe, run: Run) => boolean
+  /** It is sewn to others, and all of them are too heavy. Tells whether a tug stirs them. */
+  isTugged?: (foe: Foe, run: Run) => boolean
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

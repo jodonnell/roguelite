@@ -134,6 +134,8 @@ type HurtOptions = Readonly<{
   kind?: BlowKind
   /** How hard it throws the foe back, if not as the weapon does. */
   push?: number
+  /** Neither a guard nor a ward stops it. */
+  isMighty?: boolean
 }>
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
@@ -142,7 +144,7 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
-  { kind = "find", push = run.stats.push }: HurtOptions = {},
+  { kind = "find", push = run.stats.push, isMighty = false }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
@@ -152,20 +154,21 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty: false,
+    isMighty,
   }
   changeBlow(run, blow)
   land(run, blow, push)
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, direction, isMighty } = blow
+  const { foe, kind, direction, isMighty } = blow
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
-  const isGuarding = !isMighty && foe.heldSteps === 0
+  const { weight, gold, isBoss, guards, muffles, counter } = kindOf(foe.kind)
+  const isAnswer = !!counter?.isMet(foe, kind, isMighty)
+  const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -178,7 +181,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const { damage } = blow
+  const isMuffled = isGuarding && kind !== "find"
+  const damage = blow.damage * ((isMuffled && muffles?.(foe)) || 1)
   foe.health -= damage
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -194,7 +198,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
-  if (foe.health > 0) return
+  if (foe.health > 0) {
+    if (isAnswer) counter?.answer(foe, run)
+    return
+  }
   room.fallen.push({ x, y })
   split(run, foe, direction)
   colorRoom(room)

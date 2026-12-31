@@ -240,6 +240,7 @@ export const huffkin: FoeGlass = {
         strike: eyes(EYES, "angry"),
         rest: eyes(EYES, "tired"),
         "rest barge": eyes(EYES, "dazed"),
+        "rest flat": eyes(EYES, "dazed"),
         "rest quarrel": eyes({ ...EYES, rage: NIGHT }, "angry"),
       },
     },

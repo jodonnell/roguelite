@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
+import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { trinketOf } from "@/src/sim/trinkets"
@@ -83,9 +84,11 @@ describe("the magpie among the pair", () => {
   it("puts both out of what they do together with a bell", () => {
     const run = inLoft()
     waitFor(run, "huffkin", "chord")
-    const right = Math.max(...foesOf(run).map(({ x }) => x))
-    // Too far off to rob one of them.
-    Object.assign(run.hero, { x: right + 330, facing: -1 })
+    // Too far off to rob one of them, on the side where there is room for that.
+    const places = foesOf(run).map(({ x }) => x)
+    const isRoomLeft = places[0] > 16 * CELL
+    const x = isRoomLeft ? Math.min(...places) - 330 : Math.max(...places) + 330
+    Object.assign(run.hero, { x, facing: isRoomLeft ? 1 : -1 })
     give(run, "bell")
     pressKnack(run)
     playUntil(run, () => knackOf(run).thrown.length === 0)
