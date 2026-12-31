@@ -11,6 +11,7 @@ import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
+import { createFurnitureView } from "./furniture"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLaundryView } from "./laundry"
@@ -18,6 +19,7 @@ import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
+import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
@@ -49,7 +51,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const laundry = createLaundryView()
   const leaves = createLeavesView()
+  const furniture = createFurnitureView()
   const things = createThingsView()
+  const roomName = createRoomName()
   const trade = createTradeView(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
@@ -68,7 +72,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
 
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
-    { view: room.view, step: room.step },
+    { view: room.view },
+    { view: furniture.view, draw: furniture.draw },
+    { ...roomName, draw: () => roomName.draw(world) },
     laundry,
     leaves,
     stands,
@@ -80,6 +86,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
+    { view: furniture.front },
     { view: finds.front },
     {
       view: effects.front,
@@ -101,9 +108,18 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       camera.step(now)
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
-      for (const { view } of [leaves, things, foes]) {
+      for (const { view } of [
+        furniture,
+        { view: furniture.front },
+        leaves,
+        things,
+        foes,
+      ]) {
         view.tint = light * 0x10101
       }
+      // The room is lit by what stands in it.
+      furniture.step(now)
+      room.step(now, furniture.lights())
       flashes.step()
       for (const { step } of layers) step?.(now)
       hud.step(now, camera.at(1))

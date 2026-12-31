@@ -78,6 +78,15 @@ export const rooms = {
     }
     shakeBy(4)
   },
+  furniture(event, { ring, dust, shakeBy }) {
+    // Dust, wherever something moves. What else there is to see is its own.
+    dust(event, { count: 8, speed: 5 })
+    if (event.what === "crash" || event.what === "breaks") {
+      ring(event, 190, GOLD)
+      dust(event, { count: 14, speed: 12 })
+      shakeBy(18)
+    }
+  },
   umbrella(event, { burst, ring }) {
     const { x, y } = event
     ring({ x, y: y - 130 }, 130, RAIN)
