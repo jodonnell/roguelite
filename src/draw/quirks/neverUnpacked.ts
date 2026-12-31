@@ -37,7 +37,9 @@ const trunk: Case = {
       outer: 5,
       cut: (_, y) => (y < -30 ? 0 : 1),
       painted: {
-        ...{ deep: "#43204e", high: "#ffd29a", round: 14 },
+        deep: "#43204e",
+        high: "#ffd29a",
+        round: 14,
         strokes: [
           line([-24, -44, -25, -2], 6, { paint: "#5a3040" }),
           line([24, -44, 25, -2], 6, { paint: "#5a3040" }),
@@ -101,7 +103,9 @@ const carpetBag: Case = {
       colors: ["#a86aa8"],
       outer: 5,
       painted: {
-        ...{ deep: "#3c1c68", high: "#ffd8e8", round: 17 },
+        deep: "#3c1c68",
+        high: "#ffd8e8",
+        round: 17,
         strokes: [
           ...stitches([-32, -9, 32, -9], 7),
           line([-15, -24, -6, -30, 2, -22, -7, -16, -15, -24], 3, {
@@ -154,7 +158,9 @@ const topmost: Case = {
       outer: 4.5,
       light: 1.1,
       painted: {
-        ...{ deep: "#7a3a58", high: "#fff0b8", round: 10 },
+        deep: "#7a3a58",
+        high: "#fff0b8",
+        round: 10,
         strokes: stitches([-20, -22, 20, -22], 5),
       },
     },

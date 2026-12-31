@@ -66,7 +66,10 @@ export const dropPresent = (
   run.odd.wrapped = id
   presents.push({
     ...createBody(x, y, SIZE, SIZE),
-    ...{ id, holds, gold: Math.max(3, Math.round(gold)), ticks: 0 },
+    id,
+    holds,
+    gold: Math.max(3, Math.round(gold)),
+    ticks: 0,
     vy: -7,
   })
   presents.splice(0, presents.length - MOST)

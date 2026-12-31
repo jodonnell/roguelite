@@ -77,8 +77,14 @@ const shown: Partial<Record<QuirkName, Shown>> = {
     after(at, run) {
       if (at % 40 !== 25 || at < 40) return
       launch(run, {
-        ...{ look: "blot", damage: 5, gravity: 0, size: 26 },
-        ...{ x: run.hero.x + 420, y: run.hero.y - 60, vx: -9, vy: 0 },
+        look: "blot",
+        damage: 5,
+        gravity: 0,
+        size: 26,
+        x: run.hero.x + 420,
+        y: run.hero.y - 60,
+        vx: -9,
+        vy: 0,
       })
     },
     steps: 200,

@@ -17,8 +17,14 @@ describe("who was never quite rinsed", () => {
     const bubble = run.odd.bubbles?.[0]
     if (!bubble) throw new Error("There is no bubble")
     launch(run, {
-      ...{ look, damage: 9, gravity: 0, size: 20 },
-      ...{ x: bubble.x, y: bubble.y + 10, vx: 0, vy: 0 },
+      look,
+      damage: 9,
+      gravity: 0,
+      size: 20,
+      x: bubble.x,
+      y: bubble.y + 10,
+      vx: 0,
+      vy: 0,
     })
   }
 

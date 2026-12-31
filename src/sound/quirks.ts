@@ -235,15 +235,23 @@ export const QUIRK_SOUNDS: {
   quake(synth) {
     tone(synth, { from: 92, to: 30, length: 0.55, loud: 0.5 })
     noise(synth, {
-      ...{ from: 420, to: 70, filter: "lowpass" as const },
-      ...{ length: 0.6, loud: 0.34 },
+      from: 420,
+      to: 70,
+      filter: "lowpass" as const,
+      length: 0.6,
+      loud: 0.34,
     })
     // What was on the shelves is still rattling, and something is coming down.
     for (const after of [0.09, 0.16, 0.21, 0.29])
       tone(synth, { from: vary(1500, 0.3), after, length: 0.05, loud: 0.05 })
     noise(synth, {
-      ...{ from: 2400, to: 3400, q: 2, after: 0.2, attack: 0.3 },
-      ...{ length: 0.4, loud: 0.05 },
+      from: 2400,
+      to: 3400,
+      q: 2,
+      after: 0.2,
+      attack: 0.3,
+      length: 0.4,
+      loud: 0.05,
     })
   },
   stoneBroke(synth) {
@@ -273,8 +281,11 @@ export const QUIRK_SOUNDS: {
     // The first five notes of a birthday song that nobody else sings.
     ;["G4", "G4", "Bb4", "D5", "G5"].forEach((note, i) =>
       tone(synth, {
-        ...{ type: "triangle" as const, from: pitchOf(note) },
-        ...{ after: i * 0.075, length: i === 4 ? 0.4 : 0.08, loud: 0.14 },
+        type: "triangle" as const,
+        from: pitchOf(note),
+        after: i * 0.075,
+        length: i === 4 ? 0.4 : 0.08,
+        loud: 0.14,
       }),
     )
   },

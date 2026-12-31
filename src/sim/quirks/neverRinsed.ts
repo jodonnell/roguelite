@@ -50,11 +50,16 @@ const blow = (run: Run, bubbles: Bubble[]) => {
     const y = hero.y - hero.height * 0.55 - ((i * 37 + step) % 50) + 15
     if (isStoneAt(run.rooms[run.at].grid, x, y)) continue
     bubbles.push({
-      ...{ id: step * EACH_SWING + i, x, y, wasX: x, wasY: y },
+      id: step * EACH_SWING + i,
+      x,
+      y,
+      wasX: x,
+      wasY: y,
       vx: hero.facing * FLIES * (0.5 + part),
       vy: -2.5 + i * 1.1,
       radius: RADII[(i + step) % RADII.length],
-      ...{ age: 0, holds: null },
+      age: 0,
+      holds: null,
     })
   }
   bubbles.splice(0, bubbles.length - MOST)

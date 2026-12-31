@@ -42,8 +42,14 @@ describe("a brass band", () => {
     const { run, foe } = withBand()
     const { x, y } = run.hero
     launch(run, {
-      ...{ look: "blot", damage: 5, gravity: 0, size: 20 },
-      ...{ x, y: y - 40, vx: 0, vy: 0 },
+      look: "blot",
+      damage: 5,
+      gravity: 0,
+      size: 20,
+      x,
+      y: y - 40,
+      vx: 0,
+      vy: 0,
     })
     const sorry = playUntil(run, ({ events }) =>
       events.some(({ type }) => type === "heroHurt"),

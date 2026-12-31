@@ -31,7 +31,9 @@ const packetOf = ({ paper, deep, high, bow }: Wrap): Glass => [
     outer: 5,
     light: 1.1,
     painted: {
-      ...{ deep, high, round: 12 },
+      deep,
+      high,
+      round: 12,
       strokes: [
         line([-14, -22, -14, -20], 5, { paint: "light" }),
         line([13, -12, 13, -10], 5, { paint: "light" }),
@@ -81,10 +83,18 @@ const hatOf = (paper: string, stripe: `#${string}`, deep: string): Glass => [
     outer: 4.5,
     light: 1.15,
     painted: {
-      ...{ deep, high: "#ffe8c0", round: 6 },
+      deep,
+      high: "#ffe8c0",
+      round: 6,
       strokes: [
-        line([-13, -8, 15, -2], 7, { paint: stripe, strength: 1 }),
-        line([-8, -23, 9, -18], 6, { paint: stripe, strength: 1 }),
+        line([-13, -8, 15, -2], 7, {
+          paint: stripe,
+          strength: 1,
+        }),
+        line([-8, -23, 9, -18], 6, {
+          paint: stripe,
+          strength: 1,
+        }),
       ],
     },
   },
@@ -210,8 +220,12 @@ export const birthday: QuirkLook = ({ burst, shout, glow, ring }) => {
         burst(
           { x: one.x + 4, y: one.y - 62 },
           {
-            ...{ count: 2, colors: ["#ff6a3a", "#ffe28a"], vy: -3, speed: 3 },
-            ...{ size: 12, life: 16 },
+            count: 2,
+            colors: ["#ff6a3a", "#ffe28a"],
+            vy: -3,
+            speed: 3,
+            size: 12,
+            life: 16,
           },
         )
       }

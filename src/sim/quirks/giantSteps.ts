@@ -63,7 +63,12 @@ const loosen = (run: Run, stones: Stone[]) => {
   const top = ceilingAbove(rooms[at].grid, x, hero.y - hero.height)
   const y = Math.max(top, hero.y - HIGHEST) + STONE_SIZE / 2
   stones.push({
-    ...{ id: step, x, y, wasY: y, floor: hero.y, vy: 0 },
+    id: step,
+    x,
+    y,
+    wasY: y,
+    floor: hero.y,
+    vy: 0,
     waits: GIANT_WARNING,
   })
 }

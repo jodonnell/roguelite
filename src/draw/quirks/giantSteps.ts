@@ -94,8 +94,13 @@ export const giantSteps: QuirkLook = ({ burst, shout }) => {
         burst(
           { x: x + Math.sin(time * 1.7) * 22, y: y + 18 },
           {
-            ...{ count: 2, colors: DUST, vy: 5, speed: 1 },
-            ...{ size: 13, gravity: 0.3, life: 40 },
+            count: 2,
+            colors: DUST,
+            vy: 5,
+            speed: 1,
+            size: 13,
+            gravity: 0.3,
+            life: 40,
           },
         )
       }
