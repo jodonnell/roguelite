@@ -19,6 +19,8 @@ export type GameEvent = Readonly<
           | "ring"
           | "wardBroke"
           | "room"
+          /** The hero gets up again where it would have fallen. */
+          | "hatch"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

@@ -71,6 +71,8 @@ export type Hero = Body & {
   safeSteps: number
   /** Moths that still fly with it in this room. */
   moths: number
+  /** How often it can still get up again. */
+  eggs: number
   /** What it is doing, and for how many steps. */
   move: Move
   moveSteps: number
@@ -103,6 +105,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   health: stats.health,
   safeSteps: 0,
   moths: stats.moths,
+  eggs: stats.eggs,
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,

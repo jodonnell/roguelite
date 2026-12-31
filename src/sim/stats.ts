@@ -43,6 +43,10 @@ export type Stats = {
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
   moths: number
+  /** How often it hatches again where it would fall. */
+  eggs: number
+  /** The part of its health that it hatches with. */
+  eggHealth: number
 }
 
 /**
@@ -67,4 +71,6 @@ export const PLAIN_STATS = {
   floatSpeed: null,
   goldDropped: 0,
   moths: 0,
+  eggs: 0,
+  eggHealth: 0,
 } satisfies Partial<Stats>

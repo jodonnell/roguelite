@@ -170,6 +170,14 @@ const SOUNDS: {
       bell(synth, { pitch, after: 0.3 + i * 0.24, length: 1.6, loud: 0.26 })
     })
   },
+  hatch(synth) {
+    // A shell cracks twice, and something in it is wide awake.
+    for (const after of [0, 0.13]) {
+      noise(synth, { from: 3400, q: 0.7, after, length: 0.05, loud: 0.4 })
+      tinkle(later(synth, after), 3, 0.06)
+    }
+    chimes(later(synth, 0.3), ["D5", "F5", "A5", "D6"], 0.08, 0.22, 0.9)
+  },
   hiccup(synth) {
     tone(synth, { from: 340, to: 1050, length: 0.09, loud: 0.3 })
     noise(synth, { from: 1900, after: 0.05, length: 0.03, loud: 0.2 })

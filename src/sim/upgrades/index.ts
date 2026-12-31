@@ -4,6 +4,7 @@ import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
 import { nimbleWrists } from "./nimbleWrists"
 import { porridge } from "./porridge"
+import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
 import type { Upgrade } from "./upgrade"
 import { whetstone } from "./whetstone"
@@ -16,6 +17,7 @@ export const upgrades = {
   honeyThimble,
   nimbleWrists,
   porridge,
+  spareEgg,
   swallowRibbon,
   whetstone,
 } satisfies Record<string, Upgrade>
