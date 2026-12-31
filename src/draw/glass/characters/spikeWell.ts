@@ -87,7 +87,7 @@ export const spikeWell: Character = {
     // The open sky over the court, and the far side of the cloister below it
     cut(box(1230, 60, 1380, 1560), {
       colors: SKY,
-      light: 0.62,
+      light: 0.8,
       unlit: 0.4,
       cut: (x, y) => {
         const far = Math.hypot(x - 1700, (y + 200) * 0.9)
@@ -96,7 +96,7 @@ export const spikeWell: Character = {
           Math.floor(Math.atan2(y + 200, x - 1700) * 7)
         )
       },
-      shines: true,
+      // It would throw its light only as far as the screen that it is in.
       inner: 2.6,
     })
     for (const [x, y, size] of [

@@ -181,7 +181,7 @@ export const scullery: Character = {
   hasRoses: false,
   hasSlabs: false,
   shine: { x: 2310, y: 1500 },
-  sun: { x: 2310, y: 700 },
+  sun: { x: 1650, y: 300 },
   back(cut) {
     // Tiles, and here and there one with a picture on it
     cut(box(60, 60, 3720, 1980), {
