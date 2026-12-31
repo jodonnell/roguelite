@@ -1,7 +1,9 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
+import { CELL, cellAt } from "@/src/sim/grid"
 import { swingPhase } from "@/src/sim/hero"
 import {
+  farBetween,
   foeWith,
   type Knot,
   type Loose,
@@ -20,6 +22,7 @@ import { ball, needleGlass, YARN, YARN_LIGHT } from "./yarn/glass"
 import { createLunges } from "./yarn/lunges"
 import {
   createHang,
+  drawStitches,
   drawThread,
   drawTurns,
   type Hang,
@@ -47,11 +50,28 @@ const NEEDLE_LENGTH = 90 * NEEDLE_SCALE
 const NEEDLE_DEPTH = 18
 /** How far a thread hangs down at most when it is slack. */
 const MOST_SAG = 70
+/** She takes the other end of the thread if it is nearer by this. */
+const SWAPS_AT = 60
+/** Foes that lie there longer than this have stars around them. */
+const DAZED_FROM = 5
 /** How high the tip of each of her lunges gets, one after the other. */
 const LUNGE_HEIGHTS = [47, 84, 30]
 
 const yarnOf = ({ hero }: Run): Yarn | null =>
   hero.knack?.of === "grandmother" ? hero.knack : null
+
+/** A thread that hangs down as far as the floor lies on it. */
+const layDown = (run: Run, points: PointData[]) => {
+  const { grid } = run.rooms[run.at]
+  return points.map(({ x, y }) => {
+    const column = Math.floor(x / CELL)
+    const isSolid = (row: number) => cellAt(grid, column, row) === "solid"
+    const row = Math.floor((y + 6) / CELL)
+    if (!isSolid(row)) return { x, y }
+    const top = [row, row - 1].find((one) => !isSolid(one - 1))
+    return { x, y: top === undefined ? y : top * CELL - 6 }
+  })
+}
 
 const holdOf = ({ hero }: Run, { pull }: Yarn): keyof typeof HANDS => {
   if (!pull || pull.kind === "through") return "resting"
@@ -104,6 +124,9 @@ const createView = (): KnackView => {
   const balls = new Map<Loose, Container>()
   const pinned = new Map<Knot, { view: Container; eye: PointData }>()
   const hangs: Hang[] = []
+  /** What hangs between her hand and the end of the thread that is nearest. */
+  const inHand = createHang()
+  let isFirstNear = false
   let time = 0
   let isStill = false
   let bagSize = 1
@@ -132,7 +155,9 @@ const createView = (): KnackView => {
       lunges.clear()
       return
     }
-    if (event.type === "foeHit") for (const hang of hangs) hang.shake = 1
+    if (event.type === "foeHit") {
+      for (const hang of [inHand, ...hangs]) hang.shake = 1
+    }
     if (event.type !== "knack") return
     const { hero } = run
     switch (event.what) {
@@ -151,13 +176,11 @@ const createView = (): KnackView => {
         break
       case "tug":
         rings.glow(event, 110, YARN)
-        for (const hang of hangs) hang.shake = 0.6
+        for (const hang of [inHand, ...hangs]) hang.shake = 0.6
         break
       case "meet":
-        shards.star(event, 120)
-        rings.ring(event, 210, YARN_LIGHT)
-        rings.ring(event, 120, STEEL)
-        rings.glow(event, 260, YARN)
+        rings.ring(event, 180, YARN_LIGHT)
+        rings.glow(event, 230, YARN)
         shards.burst(event, {
           count: 26,
           colors: YARN_LIGHT,
@@ -191,7 +214,7 @@ const createView = (): KnackView => {
         break
       case "riposte": {
         const { x, y } = event
-        shards.star(event, 130)
+        shards.star(event, 100)
         rings.ring(event, 190, GOLD)
         rings.glow(event, 260, "#ffe08a")
         shards.burst(event, {
@@ -203,9 +226,9 @@ const createView = (): KnackView => {
           headStart: 2,
         })
         lunges.add({
-          from: { x: x - hero.facing * 260, y },
+          from: { x: x - hero.facing * 110, y },
           to: { x: x + hero.facing * 300, y },
-          wide: 40,
+          wide: 24,
           colors: GOLD,
         })
         break
@@ -236,7 +259,7 @@ const createView = (): KnackView => {
     lunges.add({
       from: { x: x + facing * 50, y: y - 50 },
       to: { x: x + facing * (stats.reach + 14), y: y - high },
-      wide: 24,
+      wide: 13,
       colors: STEEL,
     })
   }
@@ -253,14 +276,21 @@ const createView = (): KnackView => {
     bagSway = mix(bagSway, -hero.vx * hero.facing * 0.9, 0.15)
     const isPaying = yarn.needle || isTight
     bagTurn += isPaying ? 0.5 : hero.vx * 0.02
-    const places = [...yarn.knots].map((knot) => knotAt(run, knot, 1))
-    places.push(handAt(run, 1))
+    const places = yarn.knots.map((knot) => knotAt(run, knot, 1))
+    const from = handAt(run, 1)
+    const settle = (hang: Hang, far: number) =>
+      stepHang(hang, isTight ? 0 : Math.min(MOST_SAG, 12 + far * 0.13))
     while (hangs.length < places.length) hangs.push(createHang())
-    places.slice(1).forEach((to, i) => {
-      const from = places[i]
-      const far = Math.hypot(to.x - from.x, to.y - from.y)
-      stepHang(hangs[i], isTight ? 0 : Math.min(MOST_SAG, 12 + far * 0.13))
-    })
+    places
+      .slice(1)
+      .forEach((place, i) => settle(hangs[i], farBetween(place, places[i])))
+    if (places.length > 0) {
+      const first = farBetween(places[0], from)
+      const last = farBetween(places[places.length - 1], from)
+      if (yarn.pull?.kind === "fly") isFirstNear = false
+      else if (Math.abs(first - last) > SWAPS_AT) isFirstNear = first < last
+      settle(inHand, isFirstNear ? first : last)
+    }
     watchLunge(run)
     lunges.step()
     shards.step(run.rooms[run.at].grid)
@@ -329,11 +359,13 @@ const createView = (): KnackView => {
       (knot) => pinned.get(knot)?.eye ?? knotAt(run, knot, alpha),
     )
     const now = time + alpha
-    at.forEach((place, i) => {
-      if (!hangs[i]) return
-      const points = threadBetween(place, at[i + 1] ?? from, hangs[i], now)
-      drawThread(threads, points, lit)
-    })
+    const draw = (a: PointData, b: PointData, hang: Hang | undefined) => {
+      if (!hang) return
+      const points = threadBetween(a, b, hang, now)
+      drawThread(threads, layDown(run, points), lit)
+    }
+    at.slice(1).forEach((place, i) => draw(at[i], place, hangs[i]))
+    if (at.length > 0) draw(at[isFirstNear ? 0 : at.length - 1], from, inHand)
     yarn.knots.forEach((knot, i) => {
       const foe = foeWith(run, knot.foe)
       if (foe) drawTurns(threads, at[i], foe.width, foe.height, lit)
@@ -382,6 +414,13 @@ const createView = (): KnackView => {
       drawThreads(run, yarn, part)
       drawLoose(yarn, part)
       light.clear()
+      for (const foe of run.rooms[run.at].foes) {
+        if (foe.stunSteps < DAZED_FROM || foe.mood !== "rest") continue
+        if (yarn.pull && yarn.pull.kind !== "through") continue
+        const at = placeOf(foe, part)
+        const top = { x: at.x, y: at.y - foe.height - 16 }
+        drawStitches(light, top, foe.width * 0.42, time + part)
+      }
       lunges.draw(light, part)
       rings.draw(part)
       shards.draw(part)

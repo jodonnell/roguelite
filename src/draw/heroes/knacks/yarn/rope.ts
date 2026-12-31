@@ -98,7 +98,10 @@ export const drawThread = (
   }
 }
 
-/** Two turns of yarn around the lower half of something, with a bow. */
+/** Foes less high than this are small. */
+const SMALL = 75
+
+/** A turn or two of yarn around the lower half of something, with a bow. */
 export const drawTurns = (
   g: Graphics,
   { x, y }: PointData,
@@ -106,11 +109,13 @@ export const drawTurns = (
   height: number,
   light: number,
 ) => {
-  const half = width / 2 + 3
+  // Around the waist of what is big, and all across what is small.
+  const half = Math.min(width / 2 + 3, 62)
+  // A small foe would vanish under more than one.
   const turns = [
-    { from: 0.12, to: 0.24 },
-    { from: 0.26, to: 0.12 },
-  ]
+    { from: 0.06, to: 0.2 },
+    { from: 0.22, to: 0.06 },
+  ].slice(0, height < SMALL ? 1 : 2)
   for (const { from, to } of turns) {
     const points = Array.from({ length: 9 }, (_, i) => {
       const part = i / 8
@@ -122,10 +127,10 @@ export const drawTurns = (
           Math.sin(part * Math.PI) * height * 0.08,
       }
     })
-    drawThread(g, points, light, 0.62)
+    drawThread(g, points, light, 0.55)
   }
   // Two loops, as of a shoe.
-  const bow = { x, y: y + height * 0.24 }
+  const bow = { x, y: y + height * 0.17 }
   for (const side of [-1, 1]) {
     g.poly([
       bow.x,
@@ -141,4 +146,28 @@ export const drawTurns = (
       .stroke({ color: INK, width: 2.5, join: "round" })
   }
   g.circle(bow.x, bow.y, 4.5).fill(CREAM).stroke({ color: INK, width: 2.5 })
+}
+
+/** Stitches that go round above the head of a foe that is dazed. */
+export const drawStitches = (
+  g: Graphics,
+  { x, y }: PointData,
+  wide: number,
+  time: number,
+) => {
+  for (let i = 0; i < 3; i += 1) {
+    const turn = time * 0.13 + (i * Math.PI * 2) / 3
+    const at = { x: x + Math.cos(turn) * wide, y: y + Math.sin(turn) * 7 }
+    const size = 7 + Math.sin(turn) * 2
+    for (const [width, color] of [
+      [8, INK],
+      [4, i === 0 ? CREAM : YARN],
+    ] as const) {
+      g.moveTo(at.x - size, at.y - size)
+        .lineTo(at.x + size, at.y + size)
+        .moveTo(at.x + size, at.y - size)
+        .lineTo(at.x - size, at.y + size)
+        .stroke({ color, width, cap: "round" })
+    }
+  }
 }
