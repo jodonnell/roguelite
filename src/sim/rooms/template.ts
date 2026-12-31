@@ -35,13 +35,19 @@ import type { TrapPlan } from "@/src/sim/traps/trap"
  *      a great thing behind all else, which is as large as the box around all of its
  *      marks. Two of them, in opposite corners, are enough. See src/draw/glass/.
  *
+ *   &  whoever lives here, in a nook
+ *
  *   %  a part of the room that isn't there, for an L or a ring: whole screens
  *
  * Each side of each screen can have a door, where the room ends there. One that
  * leads nowhere is walled up. Over a door in the floor goes a row of platforms, to
  * stand on. Side doors are three cells high.
  */
-export type Kind = "start" | "hall" | "treasure" | "trap" | "boss"
+/** A nook is there only if somebody lives in it now: see `src/sim/folk/`. */
+export type Kind = "start" | "hall" | "treasure" | "trap" | "boss" | "nook"
+
+/** The mark of whoever lives in a nook. */
+export const GUEST_MARK = "&"
 
 type Words = Readonly<Record<string, string>>
 /** A picture, and what marks of its own in it are to be drawn as. */
