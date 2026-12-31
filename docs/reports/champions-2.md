@@ -39,7 +39,7 @@ Bots, in seconds, in a bare hall. Bots hit about twice as fast as I would think 
 | Chancellor Shortcrust | 16       | 13      | 18      |
 | Lord Fathom           | 16       | 9       | 7       |
 | The Earl of Weeds     | 24       | 14      | 13      |
-| The old ones          | 8 to 38  | 7 to 23 | 5 to 21 |
+| The old ones          | 10 to 38 | 8 to 23 | 6 to 21 |
 
 Before this job the old ones took such bots 3 to 7 seconds. Mother Gibbous isn't in the last row: the bots don't walk up to her in a bare
 hall. In rooms of the castle she took them about 20 seconds.
