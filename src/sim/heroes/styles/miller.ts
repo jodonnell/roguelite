@@ -44,7 +44,7 @@ export const isWaiting = (run: Run): boolean =>
   run.hero.held.attack &&
   run.hero.moveSteps <= shoveSteps(run.stats)
 
-/** A heave is what the stone does by itself. */
+/** A heave is what the stone does by itself, and he has to get his breath back. */
 const BLOWS: Record<Stage, (stats: Stats) => Partial<Stats>> = {
   shove: ({ damage, push, reach, recovery }) => ({
     damage: damage * 0.35,
@@ -54,9 +54,9 @@ const BLOWS: Record<Stage, (stats: Stats) => Partial<Stats>> = {
     recovery: Math.round(recovery * 0.85),
     hitFreeze: 4,
   }),
-  heave: () => ({}),
+  heave: ({ recovery }) => ({ recovery: Math.round(recovery * 2) }),
   quake: ({ damage, push, recovery }) => ({
-    damage: damage * 2.4,
+    damage: damage * 2.2,
     push: push * 2.2,
     active: 8,
     recovery: Math.round(recovery * 2.2),

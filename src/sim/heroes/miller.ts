@@ -10,12 +10,12 @@ export const miller: HeroKind = {
   dash: "Roll, or hold to roll on",
   stats: {
     ...PLAIN_STATS,
-    health: 190,
+    health: 185,
     speed: 6.8,
     weight: 2.4,
     poise: 12,
     // It just gets him up 3 cells, as he has to be. Then he comes down like a stone.
-    jumpSpeed: 20.3,
+    jumpSpeed: 20.7,
     fallSpeed: 27,
     airControl: 0.8,
     ownDash: "miller",
