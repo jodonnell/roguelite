@@ -67,8 +67,10 @@ export type Foe = Body & {
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{
   box: Box
-  /** Whether it hurts now who touches it. A blow at it always hurts the foe. */
+  /** Whether it hurts now who touches it. A blow at it hurts the foe. */
   hurts: boolean
+  /** Unless it is hard: then blows go through it, and do nothing. */
+  isHard?: boolean
 }>
 
 /** One kind of foe. Speeds are in pixels per step. */

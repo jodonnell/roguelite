@@ -29,7 +29,8 @@ export const kindOf = (name: FoeName): FoeKind => foes[name]
 /** All of it that a blow can meet: its body, and what it has beside it. */
 export const boxesOf = (foe: Foe): Box[] => {
   const parts = kindOf(foe.kind).parts?.(foe) ?? []
-  return [boxOf(foe), ...parts.map(({ box }) => box)]
+  const soft = parts.filter(({ isHard }) => !isHard)
+  return [boxOf(foe), ...soft.map(({ box }) => box)]
 }
 
 /** All of it that hurts now who touches it, if its touch does harm at all. */

@@ -1,0 +1,39 @@
+import { Container, Graphics } from "pixi.js"
+import type { FoeName } from "@/src/sim/foes"
+import type { Run } from "@/src/sim/state"
+import { crumbailiff } from "./crumbailiff"
+import type { Ground } from "./ground"
+
+/** Those that do something to the floor. */
+const grounds: Partial<Record<FoeName, () => Ground>> = {
+  crumbailiff,
+}
+
+type GroundsView = Readonly<{
+  view: Container
+  draw: (run: Run, alpha: number) => void
+}>
+
+export const createGroundsView = (): GroundsView => {
+  const view = new Container()
+  const known = new Map(
+    Object.entries(grounds).map(([kind, create]) => [kind, create()]),
+  )
+  for (const ground of known.values()) {
+    if (ground.view) view.addChild(ground.view)
+  }
+  const paint = new Graphics()
+  view.addChild(paint)
+  return {
+    view,
+    draw(run, alpha) {
+      const { foes, grid } = run.rooms[run.at]
+      const scene = { paint, grid, time: run.step, alpha }
+      paint.clear()
+      for (const ground of known.values()) ground.keep?.(foes)
+      for (const foe of foes) {
+        known.get(foe.kind)?.draw(foe, scene)
+      }
+    },
+  }
+}
