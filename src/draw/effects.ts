@@ -2,6 +2,7 @@ import { BitmapText, Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { foeGlasses } from "./foes/index"
@@ -352,6 +353,24 @@ export const createEffects = (): Effects => {
     shakeBy(16)
   }
 
+  /** Through its burst seams a quilt loses a feather now and then. */
+  const leak = ({ kind, cracks, x, y, height, vx }: Foe, step: number) => {
+    if (kind !== "eiderdowager" || cracks === 0) return
+    if (step % Math.round(14 / cracks) !== 0) return
+    burst(
+      { x: x + chance(-60, 60), y: y - height * chance(0.2, 0.6) },
+      {
+        count: 1,
+        colors: DOWN,
+        vx: vx * 0.3,
+        speed: 2,
+        size: 13,
+        gravity: 0.05,
+        life: 60,
+      },
+    )
+  }
+
   return {
     view,
     step(run) {
@@ -360,6 +379,7 @@ export const createEffects = (): Effects => {
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
       if (isStill) return
+      for (const foe of run.rooms[run.at].foes) leak(foe, run.step)
       shards.step(run.rooms[run.at].grid)
       rings.step()
       if (finale) {
