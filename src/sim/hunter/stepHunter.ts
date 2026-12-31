@@ -3,6 +3,7 @@ import { spillHoard } from "./beaten"
 import { BAT_SPEED, foldUp, isBat, vespergilt } from "@/src/sim/foes/vespergilt"
 import { CELL } from "@/src/sim/grid"
 import { NO_WAY_BACK } from "@/src/sim/doors"
+import { waysHomeOf } from "@/src/sim/homeward"
 import { isGoingIn } from "@/src/sim/lordDoors"
 import { draw } from "@/src/sim/random"
 import type { Door } from "@/src/sim/rooms/template"
@@ -78,8 +79,13 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     ([room, far]) => far > 1 && isOpenTo(run, room) && !isBeforeLord(run, room),
   )
   if (rooms.length === 0) return
-  const farthest = Math.max(...rooms.map(([, far]) => far))
-  const choice = rooms.filter(([, far]) => far * 2 >= farthest)
+  // It can't pass the first room, and nobody is to wait for a way home in peace.
+  const [way] = waysHomeOf(run)
+  const near = way && doorsFrom(run, way.room)
+  const good = rooms.filter(([room]) => near?.has(room))
+  const all = good.length > 0 ? good : rooms
+  const farthest = Math.max(...all.map(([, far]) => far))
+  const choice = all.filter(([, far]) => far * 2 >= farthest)
   const [room] = choice[draw(keeper, choice.length)]
   const foe = before?.foe ?? createFoe("vespergilt", ID, 0, 0)
   foldUp(foe)

@@ -99,6 +99,18 @@ const isForWayHome = (castle: Castle, room: number): boolean => {
   )
 }
 
+/**
+ * The rooms that one gets to from the lord without the first one. The hunter can't pass
+ * through that, so nobody would have to fear it in any other.
+ */
+const beyondStart = ({ rooms: all, start, boss }: Castle): Set<number> => {
+  const found = new Set([boss])
+  for (const room of found) {
+    for (const { to } of all[room].exits) if (to !== start) found.add(to)
+  }
+  return found
+}
+
 /** All of those, for a castle that has none off the straight way. */
 export const hallsForWayHome = (castle: Castle): number[] =>
   castle.rooms.flatMap((_, room) => (isForWayHome(castle, room) ? [room] : []))
@@ -115,11 +127,13 @@ export const sideHalls = (castle: Castle): number[] => {
   ]
   const awayOf = (room: number) => fromStart.get(room) ?? Infinity
   const straight = awayOf(boss)
+  const beyond = beyondStart(castle)
   return all
     .flatMap((_, room) => {
       const left = toBoss.get(room) ?? Infinity
       const isAside = awayOf(room) + left > straight
-      return isAside && isForWayHome(castle, room) ? [room] : []
+      const isGood = isAside && beyond.has(room) && isForWayHome(castle, room)
+      return isGood ? [room] : []
     })
     .sort((a, b) => Number(awayOf(b) > 1) - Number(awayOf(a) > 1))
 }

@@ -9,7 +9,7 @@ import { sillOf } from "@/src/sim/lordDoors"
 import { CELL } from "@/src/sim/grid"
 import { isWon } from "@/src/sim/room"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 import { apart, chased, emptyCastle, huntOf } from "./hunts"
 
@@ -129,9 +129,15 @@ describe("the hunter in the room of the hero", () => {
     expect(hunter.mood).toBe("hunts")
   })
 
+  const isGated = ({ siege, foes }: Room) =>
+    foes.length > 0 && siege !== null && siege.gates.length > 0
+
   it("doesn't let the gates of a room come down around the two", () => {
-    const run = newRun({ isHunted: true })
-    const room = run.rooms.findIndex(({ siege }) => siege?.gates.length)
+    // Not every castle has a room with gates and foes.
+    const [run] = [1, 2, 3, 4, 5, 6]
+      .map((seed) => newRun({ seed, isHunted: true }))
+      .filter(({ rooms }) => rooms.some(isGated))
+    const room = run.rooms.findIndex(isGated)
     const [{ door }] = run.castle.rooms[room].exits
     enterRoom(run, room, door)
     const hunter = huntOf(run)
