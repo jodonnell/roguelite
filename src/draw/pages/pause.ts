@@ -90,17 +90,21 @@ const createKeys = (run: Run, device: Device) => {
   const rows = Math.ceil(deeds.length / 2)
   // Fewer of them stand in the middle of the same place.
   const top = KEYS_TOP + ((4 - rows) * KEYS_HEIGHT) / 2
+  const labels = deeds.map(([, text]) =>
+    fitTo(say(text, 0, 0, { size: 25, isBare: true }), LABEL_WIDTH),
+  )
+  // All are as small as the longest has to be.
+  const scale = Math.min(...labels.map((label) => label.scale.x))
   return new Container({
-    children: deeds.flatMap<Container>(([deed, text], i) => {
+    children: deeds.flatMap<Container>(([deed], i) => {
       const y = top + (i % rows) * KEYS_HEIGHT
       // The keys end where their words begin.
       const middle = i < rows ? 920 : 1290
       const keys = keysOf(deed, device)
       keys.position.set(middle - 14 - keys.long, y)
-      const label = fitTo(
-        say(text, middle, y - 1, { size: 25, isBare: true }),
-        LABEL_WIDTH,
-      )
+      const label = labels[i]
+      label.position.set(middle, y - 1)
+      label.scale.set(scale)
       if (deed !== "conjure" || !run.spell) return [keys, fromLeft(label)]
       const { blurb } = spells[run.spell.name]
       return [keys, fromLeft(label), createBlurb(blurb, middle, y + 14)]

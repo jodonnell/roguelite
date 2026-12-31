@@ -11,6 +11,7 @@ import {
 } from "./champions/champion"
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
+import { fellerBy } from "./feller"
 import { type Foe, setMood } from "./foes/foe"
 import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
@@ -100,8 +101,9 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
-  const lost = sparedOf(run, harmOf(run, soften(run, steady)))
-  hero.health = Math.max(0, hero.health - spendHoney(run, lost))
+  const spared = sparedOf(run, harmOf(run, soften(run, steady)))
+  const lost = spendHoney(run, spared)
+  hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
   if (isBusy && damage <= stats.poise) {
@@ -124,6 +126,7 @@ export const hurtHero = (
   tellHurt(run, harm)
   if (hero.health === 0 && !stand(run) && !hatch(run)) {
     run.ending = "fallen"
+    run.felledBy = fellerBy(by)
     run.freeze = LAST_FREEZE
   }
   return true

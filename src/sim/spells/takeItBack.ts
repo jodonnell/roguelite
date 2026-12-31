@@ -75,7 +75,7 @@ export const takeItBack: Spell = {
   isReflex: true,
   watch(run) {
     const hurt = run.events.find(({ type }) => type === "heroHurt")
-    if (hurt?.type !== "heroHurt") return
+    if (hurt?.type !== "heroHurt" || hurt.damage === 0) return
     run.conjured = run.conjured.filter(({ look }) => look !== "splinters")
     const { x, y, height } = run.hero
     conjure(run, {
