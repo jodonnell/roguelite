@@ -1,5 +1,6 @@
 import type { Piece } from "./furniture/piece"
 import { tell } from "./furniture/piece"
+import { ceilingAbove } from "./grid"
 import { type Input, NO_INPUT } from "./input"
 import { pick } from "./random"
 import type { RoomName } from "./rooms"
@@ -42,6 +43,8 @@ const SETTLES = 0.25
 /** How it goes up, once it does: slowly at first. */
 const LIFT = 0.13
 const LIFT_AT_MOST = 9
+/** So much is left over the hero under the roof, where the hole is. */
+const UNDER_ROOF = 6
 
 /** Where the first heir of all meets one: in the only way on. */
 const FIRST_ROOM: RoomName = "guardRoom"
@@ -154,7 +157,10 @@ const getIn = (run: Run, input: Input) => {
 const lift = (run: Run) => {
   const { hero, endingSteps } = run
   const speed = Math.min(LIFT_AT_MOST, LIFT * endingSteps)
-  hero.y = hero.wasY - speed
+  const { grid } = run.rooms[run.at]
+  const roof = ceilingAbove(grid, hero.x, hero.wasY - hero.height)
+  const highest = Math.min(hero.wasY, roof + hero.height + UNDER_ROOF)
+  hero.y = Math.max(highest, hero.wasY - speed)
   hero.x = hero.wasX
   Object.assign(hero, { vx: 0, vy: 0, isGrounded: true })
 }

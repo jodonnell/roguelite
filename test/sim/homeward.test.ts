@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { almanacFor } from "@/src/sim/almanac"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, cellAt, isStoneAt } from "@/src/sim/grid"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import {
   homeNear,
@@ -211,6 +211,11 @@ describe("the way home", () => {
     play(run, { left: true, jump: true }, 60)
     expect(run.hero.y).toBeLessThan(y)
     expect(run.hero.health).toBe(health)
+    // It comes up to the hole in the roof, and not into the stone.
+    play(run, {}, 200)
+    const { grid } = run.rooms[run.at]
+    const { hero } = run
+    expect(isStoneAt(grid, hero.x, hero.y - hero.height)).toBe(false)
   })
 
   it("is another one in the next room", () => {
