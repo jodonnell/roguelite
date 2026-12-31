@@ -1,6 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import { layPiece } from "@/src/sim/gear/ground"
-import { spillGold } from "@/src/sim/loot"
+import { giveWards } from "@/src/sim/folk/boons"
 import { tellFound } from "@/src/sim/secrets/low/low"
 import { isPeaceful } from "@/src/sim/secrets/secret"
 import { type FurnitureKind, setState, tell } from "./piece"
@@ -11,7 +11,8 @@ export const SOOT = { fits: 128, misses: 22, flame: 112 }
 export const FITS_STEPS = 45
 /** Then it takes off what it wears, and throws it. */
 export const THROWS_AFTER = 74
-const GOLD = 30
+/** Where nothing is worn, the shadow itself comes along, and takes so many blows. */
+const WARDS = 2
 
 /** How large a shadow is on the wall, and how far from the candle, as one is so far. */
 export const shadowAt = (away: number) => {
@@ -38,8 +39,7 @@ export const sootShape: FurnitureKind = {
     if (piece.state === "fits") {
       if (piece.steps !== THROWS_AFTER) return
       setState(piece, "gone")
-      if (!layPiece(run, run.at, { x: at.x, y: piece.y }))
-        spillGold(run, GOLD, at.x, at.y)
+      if (!layPiece(run, run.at, { x: at.x, y: piece.y })) giveWards(run, WARDS)
       tell(run, piece, "throws", at)
       tellFound(run, "soot", at)
       return

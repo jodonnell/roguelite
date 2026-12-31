@@ -1,6 +1,6 @@
 import { almanacFor } from "@/src/sim/almanac"
 import { putBundle } from "@/src/sim/finds/offers"
-import { spillGold } from "@/src/sim/loot"
+import { giveWards } from "@/src/sim/folk/boons"
 import { tellFound } from "@/src/sim/secrets/low/low"
 import { boxAround, isPeaceful } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
@@ -20,7 +20,8 @@ const BEFORE = 34
 const ONE_BLOW = 14
 /** The cat stretches, and is gone. */
 export const STRETCHES = 90
-const GOLD = 36
+/** What a cat brings if there is no bundle: moths, each of which takes a blow. */
+const MOTHS = 2
 
 export const isSorted = ({ met }: Piece) => met.every((book, i) => book === i)
 
@@ -58,7 +59,7 @@ export const catBooks: FurnitureKind = {
     const at = { x: piece.x + 3 * SPINE, y: piece.y - SHELF.foot }
     if (almanacFor(run.gone, run.part).has("custom", "finds"))
       putBundle(run, piece.x, piece.y - SHELF.foot)
-    else spillGold(run, GOLD, piece.x, at.y)
+    else giveWards(run, MOTHS)
     tell(run, piece, "leaves", at)
     tellFound(run, "catBooks", { x: piece.x, y: piece.y - 120 })
   },

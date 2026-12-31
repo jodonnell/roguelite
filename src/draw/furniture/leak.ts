@@ -17,7 +17,9 @@ import { ellipse, limb } from "../glass/shapes"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { GILT, MILK, STEEL, TIMBER } from "../secrets/paint"
 
-const TALL = PAIL.height
+/** It is drawn smaller than it is, and then as large as what is hit. */
+const SIZE = 1.3
+const TALL = PAIL.height / SIZE
 
 /** A stain that has been there for years, with a pipe's elbow that is the cause of it. */
 const elbow: Glass = [
@@ -267,13 +269,13 @@ export const leak = secretLook({
         const at = piece.steps + alpha - (DROP_EVERY - FALLS)
         const falls = clamp01(at / FALLS) ** 2
         const from = -high + 44
-        const to = piece.spin > 0 ? -TALL - 2 : -6
+        const to = piece.spin > 0 ? -PAIL.height - 2 : -6
         const grows = clamp01((at + 24) / 22)
         falling.visible = !isFull && grows > 0
         falling.y = mix(from, to, falls)
         falling.scale.set(
-          grows * (1 - falls * 0.12),
-          grows * (1 + falls * 0.25),
+          grows * (1.3 - falls * 0.12),
+          grows * (1.3 + falls * 0.3),
         )
         halo.tint = opalTint(time)
         halo.alpha = 0.5
@@ -285,7 +287,7 @@ export const leak = secretLook({
         })
         lies.scale.x = 1 + Math.sin(time / 60) * 0.02
       },
-      lights: () => [opalLight(piece.x, piece.y - 30, 0.42, piece.steps, 260)],
+      lights: () => [opalLight(piece.x, piece.y - 40, 0.6, piece.steps, 340)],
     }
   },
 })
@@ -311,6 +313,7 @@ export const pail = secretLook({
       ],
     })
     const view = new Container({ children: [prince, body] })
+    view.scale.set(SIZE)
     let level = 0
     let bump = 0
     let swing = 0
@@ -365,9 +368,9 @@ export const pail = secretLook({
         opalLight(
           piece.x,
           piece.y - 40,
-          0.16 + level * 0.6,
+          0.42 + level * 0.5,
           piece.steps,
-          200 + level * 160,
+          280 + level * 120,
         ),
       ],
     }

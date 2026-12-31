@@ -59,7 +59,6 @@ const scene =
       one.foes = []
       one.siege = null
       one.traps = []
-      one.color = 0.7
     }
     run.at = room
     run.rooms[room].isVisited = true
@@ -86,7 +85,7 @@ export const lowSecretScenes: Readonly<Record<string, () => Scene>> = {
     const pail = pieceOf(run, "pail")
     if (!pail || at < 100) return {}
     const way = Math.sign(piece.x - pail.x)
-    if (pail.state === "under") return to(run, piece.x + way * 130)
+    if (pail.state === "under") return to(run, piece.x - 150)
     if (pail.vx !== 0) return {}
     const walks = to(run, pail.x - way * 64, 16)
     if (walks.left || walks.right) return walks
@@ -130,8 +129,8 @@ export const lowSecretScenes: Readonly<Record<string, () => Scene>> = {
     "strayPage",
     1,
     "foxglove",
-    -420,
-    170,
+    -300,
+    260,
     (run, at, piece) =>
       at < 40 || piece.state !== "rests" ? {} : to(run, piece.x),
     ({ state }) => state === "rests",
@@ -154,7 +153,9 @@ export const lowSecretScenes: Readonly<Record<string, () => Scene>> = {
     },
   ),
   "low-cat": scene("catBooks", 1, "magpie", -210, 620, (run, at, piece) => {
-    if (at < 60 || piece.state === "wakes" || piece.state === "gone") return {}
+    if (piece.state === "wakes" || piece.state === "gone")
+      return to(run, piece.x + 330)
+    if (at < 60) return {}
     // The first that isn't in its turn behind the others goes to the end.
     const { met } = piece
     const next = [0, 1, 2, 3].find((book, i) => {
@@ -172,7 +173,7 @@ export const lowSecretScenes: Readonly<Record<string, () => Scene>> = {
     "bookAhead",
     1,
     "beekeeper",
-    -330,
+    -150,
     620,
     (run, at, piece) => {
       if (at < 30) return {}

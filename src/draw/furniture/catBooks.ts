@@ -79,60 +79,64 @@ const COVERS = [
   ["#3c6ca8", "#4a7cb8"],
 ] as const
 /** Around the middle of its foot, with its part of the cat. */
-const books: readonly Glass[] = COVERS.map((colors, i) => {
-  const middle = (i - (COUNT - 1) / 2) * SPINE
-  const half = SPINE / 2 - 2
-  // They aren't of one height, or it would be a wall.
-  const top = -TALL + [6, 0, 12, 3][i]
-  const moved = (points: readonly number[]) =>
-    points.map((value, at) => (at % 2 ? value : value - middle))
-  const part = (
-    points: readonly number[],
-    strokes: readonly Stroke[],
-  ): Shape[] => {
-    const here = moved(between(points, middle - half + 1, middle + half - 1))
-    if (here.length < 6) return []
+const paintBooks = (hasCat: boolean): readonly Glass[] =>
+  COVERS.map((colors, i) => {
+    const middle = (i - (COUNT - 1) / 2) * SPINE
+    const half = SPINE / 2 - 2
+    // They aren't of one height, or it would be a wall.
+    const top = -TALL + [6, 0, 12, 3][i]
+    const moved = (points: readonly number[]) =>
+      points.map((value, at) => (at % 2 ? value : value - middle))
+    const part = (
+      points: readonly number[],
+      strokes: readonly Stroke[],
+    ): Shape[] => {
+      const here = moved(between(points, middle - half + 1, middle + half - 1))
+      if (here.length < 6) return []
+      return [
+        {
+          points: here,
+          colors: ["#ffc050"],
+          isSharp: true,
+          light: 1.2,
+          outer: 3,
+          painted: {
+            ...FUR,
+            strokes: strokes.map((stroke) => ({
+              ...stroke,
+              points: moved(stroke.points),
+            })),
+          },
+        },
+      ]
+    }
     return [
       {
-        points: here,
-        colors: ["#ffc050"],
+        points: box(-half, top, half * 2, -top),
+        colors,
         isSharp: true,
-        light: 1.2,
-        outer: 3,
-        painted: {
-          ...FUR,
-          strokes: strokes.map((stroke) => ({
-            ...stroke,
-            points: moved(stroke.points),
-          })),
-        },
+        light: 0.92,
+        outer: 4.6,
+        inner: 2,
+        cut: (_, y) => (y > -8 || y < top + 24 ? 1 : 0),
+        painted: { deep: "#140c4c", high: "#b8d0ff", round: 12 },
       },
+      {
+        points: box(-half + 2, top + 12, half * 2 - 4, 7),
+        colors: ["#ffd564"],
+        isSharp: true,
+        light: 1,
+        outer: 2.8,
+        painted: GILT,
+      },
+      ...(hasCat
+        ? [...part(tail, []), ...part(trunk, stripes), ...part(head, face)]
+        : []),
     ]
-  }
-  return [
-    {
-      points: box(-half, top, half * 2, -top),
-      colors,
-      isSharp: true,
-      light: 0.92,
-      outer: 4.6,
-      inner: 2,
-      cut: (_, y) => (y > -8 || y < top + 24 ? 1 : 0),
-      painted: { deep: "#140c4c", high: "#b8d0ff", round: 12 },
-    },
-    {
-      points: box(-half + 2, top + 12, half * 2 - 4, 7),
-      colors: ["#ffd564"],
-      isSharp: true,
-      light: 1,
-      outer: 2.8,
-      painted: GILT,
-    },
-    ...part(tail, []),
-    ...part(trunk, stripes),
-    ...part(head, face),
-  ]
-})
+  })
+const books = paintBooks(true)
+/** It took itself along when it went. */
+const bare = paintBooks(false)
 const shelf: Glass = [
   {
     points: box(-SPINE * 2 - 18, -SHELF.foot, SPINE * 4 + 36, 13),
@@ -219,13 +223,15 @@ const curls: Glass = [
 const slotAt = (slot: number) => (slot - (COUNT - 1) / 2) * SPINE
 
 export const catBooks = secretLook({
-  glasses: [shelf, ...books, awake, curls],
+  glasses: [shelf, ...books, ...bare, awake, curls],
   create(piece) {
     const row = books.map((glass, book) => {
-      const view = createPart(glass).view
+      const painted = createPart(glass).view
+      const blank = createPart(bare[book]).view
+      const view = new Container({ children: [blank, painted] })
       const x = slotAt(piece.met.indexOf(book))
       view.position.set(x, -SHELF.foot)
-      return { view, x, wasX: x, from: x, hop: 0, lean: 0 }
+      return { view, painted, x, wasX: x, from: x, hop: 0, lean: 0 }
     })
     const end = createPart(curls).view
     end.position.set(66, -22)
@@ -273,6 +279,8 @@ export const catBooks = secretLook({
             one.lean * Math.sin(time / 8) * 0.025 + one.hop * 0.12
         })
         const isAwake = piece.state === "wakes"
+        const isStill = !isAwake && piece.state !== "gone"
+        for (const { painted } of row) painted.visible = isStill
         const steps = piece.steps + alpha
         whole.visible = isAwake
         if (!isAwake) return

@@ -4,7 +4,7 @@ import { isPeaceful } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, setState, tell } from "./piece"
 
-export const PAIL = { width: 56, height: 54 }
+export const PAIL = { width: 76, height: 70 }
 /** From one drop to the next, and how long each of them falls. */
 export const DROP_EVERY = 56
 export const FALLS = 26
