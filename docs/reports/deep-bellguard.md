@@ -36,5 +36,4 @@ These are without his finds. What the finds are worth isn't measured: bots duck 
 
 - The clapper's glow could grow more clearly with each hit that it keeps, and his bow makes no sound.
 - With all three finds, the butter carries him away from his sister, so he rarely gets to strike her.
-- GitHub's queue was long, and another session asked not to wait for it: so all of `npm run check` was run on this VM instead.
 - For AGENTS.md: a find with a `hero` is offered to that hero alone, and its rules may live in the knack (`src/sim/heroes/knacks/bell/`).
