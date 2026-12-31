@@ -56,6 +56,8 @@ type RoomView = Readonly<{
   middle: Container
   /** What is nearer than the hero. */
   front: Container
+  /** The light from its windows, which falls on all that stands in it. */
+  fall: Container
   /** The whole castle, from the place of the last room. */
   castle: Container
   /** What is said about the light, on top of all. */
@@ -253,7 +255,7 @@ export const createRoomView = (): RoomView => {
   const weather = createWeather()
   scene.weather.addChild(weather.view)
   scene.ground.addChild(ground)
-  const { back, front } = scene
+  const { back, front, fall } = scene
   back.filterArea = new Rectangle(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
   const note = words("", STAGE_WIDTH / 2, 1040, { hasEdge: true })
   note.style.fill = "#fff8e4"
@@ -652,6 +654,7 @@ export const createRoomView = (): RoomView => {
     back,
     middle,
     front,
+    fall,
     castle: new Container({ children: [castle.view, edge] }),
     note,
     prepare,
@@ -701,7 +704,7 @@ export const createRoomView = (): RoomView => {
       edge.visible = isFar
       back.mask = isFar ? edge : null
       const nearness = castle.nearness(from.scale)
-      for (const one of [back, middle, front]) {
+      for (const one of [back, middle, front, fall]) {
         one.alpha = nearness
         one.visible = nearness > 0
       }

@@ -76,7 +76,7 @@ const lid = (cut: Cutter, [left, right, top]: Reel) =>
       left,
       top + 24,
     ],
-    { colors: LID, light: 0.8, cut: strips(0, 60) },
+    { colors: LID, light: 0.68, cut: strips(0, 60) },
   )
 
 /** Boards that hang on threads: a yardstick, and a hem that is still on the line. */
@@ -107,7 +107,7 @@ export const ribbonShelves: Character = {
     cut(box(60, 60, 1800, 960), {
       colors: LINEN,
       light: 0.42,
-      unlit: 0.6,
+      unlit: 0.42,
       cut: (x, y) => {
         const fold = Math.sin(x / 150) * 14
         return Math.floor((y + fold) / 96) * 40 + Math.floor((x + fold) / 96)
@@ -117,14 +117,14 @@ export const ribbonShelves: Character = {
     // A button of glass, that the day comes in by
     cut(ellipse(960, 520, 262, 262, 60), {
       colors: BLUE,
-      light: 0.56,
+      light: 0.42,
       cut: fan(960, 520, 30),
       lead: 8,
     })
     cut(ellipse(960, 520, 226, 226, 60), {
       colors: ["#bfe0ee", "#a8d2e8", "#d4ecf2", "#96c6e2"],
       light: 0.84,
-      unlit: 0.45,
+      unlit: 0.32,
       cut: fan(960, 520, 16, [90, 168]),
       shines: true,
       lead: 6,
@@ -171,7 +171,7 @@ export const ribbonShelves: Character = {
         ],
         {
           colors: STEEL,
-          light: 0.56,
+          light: 0.42,
           cut: strips(Math.PI / 2, 60),
           lead: 6,
         },
@@ -278,7 +278,7 @@ export const ribbonShelves: Character = {
         ],
         {
           colors,
-          light: 0.7,
+          light: 0.42,
           cut: (x, py) =>
             Math.floor((x + i * 53) / 104) * 3 + (py > y + high * 0.55 ? 1 : 0),
         },
@@ -286,7 +286,7 @@ export const ribbonShelves: Character = {
     })
     body(cut, [366, 380, 366, 496, 600, 496], {
       colors: OCHRE,
-      light: 0.7,
+      light: 0.42,
       cut: strips(Math.PI / 2, 66),
     })
     // The right bank is the top of the table, with a brass rule let into it.
@@ -297,7 +297,7 @@ export const ribbonShelves: Character = {
     ] as const) {
       block(cut, [22, y, 9, high], {
         colors,
-        light: 0.66,
+        light: 0.42,
         cut: strips(0, wide),
       })
     }
