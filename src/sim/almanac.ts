@@ -75,7 +75,7 @@ const PAGES: readonly Page[] = [
     custom: ["weapons"],
   },
   {
-    quirk: ["springHeels", "featherlight"],
+    quirk: ["springHeels", "featherlight", "brassBand"],
     foe: ["puddlewick"],
     weapon: ["clapper", "steeple"],
     room: ["giantTable"],
@@ -83,21 +83,21 @@ const PAGES: readonly Page[] = [
     custom: ["gear"],
   },
   {
-    quirk: ["mothFriend", "goose"],
+    quirk: ["mothFriend", "goose", "neverUnpacked"],
     foe: ["crumbailiff"],
     room: ["flueClimb"],
     upgrade: ["deepPurse"],
     custom: ["finds"],
   },
   {
-    quirk: ["exaggerates", "hatLover"],
+    quirk: ["exaggerates", "hatLover", "neverRinsed"],
     foe: ["pewter"],
     room: ["toadstools"],
     upgrade: ["swallowRibbon"],
     custom: ["siege"],
   },
   {
-    quirk: ["goodNapper", "lateShadow"],
+    quirk: ["goodNapper", "lateShadow", "giantSteps"],
     foe: ["buttress"],
     weapon: ["ladle"],
     upgrade: ["dogEar"],
@@ -109,7 +109,7 @@ const PAGES: readonly Page[] = [
     custom: ["folk"],
   },
   {
-    quirk: ["knocksFirst", "jarTalker"],
+    quirk: ["knocksFirst", "jarTalker", "birthday"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
     room: ["weighHouse"],

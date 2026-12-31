@@ -81,6 +81,16 @@ const AS_HEROES: Readonly<Record<HeroName, readonly string[]>> = {
 }
 
 const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
+  birthday: [
+    "is nine again today",
+    "sent out the invitations late",
+    "blew out the wrong candles",
+  ],
+  brassBand: [
+    "can't sneak",
+    "is late, but in time",
+    "feeds three mice and a tuba",
+  ],
   clockwork: ["ticks at dinner", "was wound up as a child", "stops for tea"],
   exaggerates: [
     "has fought nine dragons or a hen",
@@ -91,6 +101,11 @@ const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
     "is weighed down with buns",
     "left the garden by kite",
     "fears a breeze",
+  ],
+  giantSteps: [
+    "is heard from the next valley",
+    "has broken every cup upstairs",
+    "tiptoes, and the roof falls in",
   ],
   goodNapper: ["slept through two wars", "is up by noon", "owns nine pillows"],
   goose: [
@@ -145,6 +160,16 @@ const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
     "owns no more jumpers",
     "leaves a light on",
     "is mostly holes by now",
+  ],
+  neverRinsed: [
+    "left the bath in a hurry",
+    "squeaks when it runs",
+    "has soap behind both ears",
+  ],
+  neverUnpacked: [
+    "is only here for a week",
+    "brought eleven umbrellas",
+    "has lost the key to all of it",
   ],
   onStage: [
     "bows to the furniture",

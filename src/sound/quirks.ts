@@ -25,6 +25,38 @@ const claps = (synth: Synth, count: number, seconds: number, loud: number) => {
   }
 }
 
+/**
+ * What three mice march to: one note of it for each hit, so that who fights well hears
+ * it to its end.
+ */
+const MARCH = [
+  ..."D5 D5 G5 A5 Bb5 A5 G5 D5".split(" "),
+  ..."Eb5 G5 F5 D5 C5 D5 Bb4 G4".split(" "),
+].map(pitchOf)
+const OOM = ["G2", "D2"].map(pitchOf)
+const PAH = [
+  ["Bb3", "D4"],
+  ["A3", "F4"],
+].map((chord) => chord.map(pitchOf))
+
+/** A small horn, blown with all of one's might. */
+const horn = (
+  synth: Synth,
+  from: number,
+  { to = from, after = 0, length = 0.16, loud = 0.09 },
+) =>
+  tone(synth, {
+    type: "sawtooth",
+    from,
+    to,
+    after,
+    attack: 0.018,
+    length,
+    loud,
+    cutoff: Math.max(500, from * 3.2),
+    wobble: { rate: 6, depth: from * 0.008 },
+  })
+
 /** What quirks sound like, plainly. What is missing here is silent. */
 export const QUIRK_SOUNDS: {
   [Type in QuirkEvent["type"]]?: (synth: Synth, event: Of<Type>) => void
@@ -153,5 +185,122 @@ export const QUIRK_SOUNDS: {
   given(synth) {
     hum(synth, 660, 880)
     tone(synth, { from: 1320, after: 0.14, length: 0.3, loud: 0.11 })
+  },
+  band(synth, { plays, note }) {
+    const bar = Math.floor(note / 2)
+    if (plays === "oom") {
+      const from = OOM[bar % OOM.length]
+      horn(synth, from, { to: from * 0.97, length: 0.14, loud: 0.2 })
+      noise(synth, { from: 130, filter: "lowpass", length: 0.06, loud: 0.12 })
+    }
+    if (plays === "pah")
+      for (const from of PAH[Math.floor(bar / 4) % PAH.length])
+        horn(synth, from, { length: 0.07, loud: 0.05 })
+    if (plays === "tune") {
+      horn(synth, MARCH[note % MARCH.length], { length: 0.22, loud: 0.11 })
+      noise(synth, { from: 7000, length: 0.12, loud: 0.04 })
+    }
+    if (plays === "proud") {
+      ;["G4", "Bb4", "D5", "G5"].forEach((one, i) => {
+        const isLast = i === 3
+        const shape = { after: i * 0.07, length: isLast ? 0.5 : 0.07 }
+        horn(synth, pitchOf(one), { ...shape, loud: 0.1 })
+      })
+      noise(synth, { from: 6500, after: 0.21, length: 0.5, loud: 0.06 })
+    }
+    if (plays === "sorry") {
+      // Lower and lower, and the last one gives way.
+      ;["D4", "C#4", "C4"].forEach((one, i) =>
+        horn(synth, pitchOf(one), { after: i * 0.2, length: 0.15, loud: 0.12 }),
+      )
+      const last = pitchOf("B3")
+      horn(synth, last, { to: last * 0.7, after: 0.6, length: 0.6, loud: 0.13 })
+    }
+    if (plays === "bored") {
+      horn(synth, OOM[0], { to: OOM[0] * 0.8, length: 0.3, loud: 0.16 })
+      hum(synth, 520, 390, 0.5)
+    }
+  },
+  caught(synth) {
+    // Something goes in, and the skin of the bubble sings.
+    tone(synth, { from: 300, to: 1100, length: 0.09, loud: 0.16 })
+    const wobble = { rate: 11, depth: 30 }
+    tone(synth, { from: 1175, after: 0.08, length: 0.3, loud: 0.07, wobble })
+  },
+  tramp(synth) {
+    // Far too low and far too large for whoever makes it.
+    tone(synth, { from: vary(74), to: 38, length: 0.2, loud: 0.3 })
+    noise(synth, { from: 190, filter: "lowpass", length: 0.12, loud: 0.12 })
+  },
+  quake(synth) {
+    tone(synth, { from: 92, to: 30, length: 0.55, loud: 0.5 })
+    noise(synth, {
+      from: 420,
+      to: 70,
+      filter: "lowpass" as const,
+      length: 0.6,
+      loud: 0.34,
+    })
+    // What was on the shelves is still rattling, and something is coming down.
+    for (const after of [0.09, 0.16, 0.21, 0.29])
+      tone(synth, { from: vary(1500, 0.3), after, length: 0.05, loud: 0.05 })
+    noise(synth, {
+      from: 2400,
+      to: 3400,
+      q: 2,
+      after: 0.2,
+      attack: 0.3,
+      length: 0.4,
+      loud: 0.05,
+    })
+  },
+  stoneBroke(synth) {
+    tone(synth, { from: 170, to: 52, length: 0.22, loud: 0.36 })
+    noise(synth, { from: 1500, to: 260, length: 0.3, loud: 0.26 })
+  },
+  unwraps(synth, { holds }) {
+    noise(synth, { from: 3200, to: 5200, q: 2, length: 0.12, loud: 0.12 })
+    if (holds !== "bang") {
+      hum(synth, 660, 880, 0.05)
+      return
+    }
+    // It ticks faster and faster, and its fuse hisses all the while.
+    noise(synth, { from: 5200, to: 7600, attack: 0.7, length: 0.3, loud: 0.08 })
+    let after = 0
+    for (let gap = 0.17; after < 0.98; gap *= 0.84) {
+      tone(synth, { from: 1500, to: 1100, after, length: 0.03, loud: 0.2 })
+      after += Math.max(0.04, gap)
+    }
+  },
+  opened(synth, { holds }) {
+    if (holds === "bang") {
+      tone(synth, { from: 150, to: 34, length: 0.5, loud: 0.5 })
+      noise(synth, { from: 2600, to: 200, length: 0.5, loud: 0.42 })
+      return
+    }
+    // The first five notes of a birthday song that nobody else sings.
+    ;["G4", "G4", "Bb4", "D5", "G5"].forEach((note, i) =>
+      tone(synth, {
+        type: "triangle" as const,
+        from: pitchOf(note),
+        after: i * 0.075,
+        length: i === 4 ? 0.4 : 0.08,
+        loud: 0.14,
+      }),
+    )
+  },
+  caseBurst(synth, { holds }) {
+    // Two locks spring open, and cloth flaps out.
+    for (const after of [0, 0.05])
+      tone(synth, { from: 2100, to: 1300, after, length: 0.05, loud: 0.17 })
+    noise(synth, { from: 500, to: 1900, after: 0.06, length: 0.3, loud: 0.3 })
+    if (holds === "laundry")
+      for (const after of [0.2, 0.3, 0.38, 0.5])
+        noise(synth, { from: 700, to: 300, after, length: 0.07, loud: 0.14 })
+  },
+  packed(synth) {
+    noise(synth, { from: 420, to: 240, length: 0.09, loud: 0.2 })
+    for (const after of [0.16, 0.25])
+      tone(synth, { from: 1300, to: 1900, after, length: 0.05, loud: 0.13 })
   },
 }
