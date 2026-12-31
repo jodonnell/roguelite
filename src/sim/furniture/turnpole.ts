@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
@@ -21,6 +22,15 @@ export const axisOf = ({ x }: Piece) => x + CELL / 2
 /** How far to its right a seat is now, from 1 to -1. */
 export const outOf = ({ turn }: Piece, side: number) => Math.cos(turn) * side
 
+const boxes = (piece: Piece): readonly Box[] => [
+  {
+    left: axisOf(piece) - POLE_HALF,
+    right: axisOf(piece) + POLE_HALF,
+    top: piece.y - SEATS[2].high - 160,
+    bottom: piece.y,
+  },
+]
+
 /**
  * The ladder of a dovecote: a pole in its middle that turns, with a seat on each arm.
  * A blow sends all of them round to the other side, and whoever sits there too.
@@ -31,14 +41,8 @@ export const turnpole: FurnitureKind = {
       const x = axisOf(piece) + outOf(piece, side) * REACH
       return { left: x - SEAT_HALF, right: x + SEAT_HALF, y: piece.y - high }
     }),
-  boxes: (piece) => [
-    {
-      left: axisOf(piece) - POLE_HALF,
-      right: axisOf(piece) + POLE_HALF,
-      top: piece.y - SEATS[2].high - 160,
-      bottom: piece.y,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     if (piece.state !== "") return
     setState(piece, "turns")
