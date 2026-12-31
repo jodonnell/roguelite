@@ -1,5 +1,9 @@
-import { GO_PLACE, nextPlace, placeOfFeather } from "@/src/session/feathers"
-import { FEATHERS } from "@/src/sim/upgrades/upgrade"
+import {
+  FEATHERS,
+  GO_PLACE,
+  nextPlace,
+  placeOfFeather,
+} from "@/src/session/feathers"
 
 const places = new Map([
   ["go", GO_PLACE],

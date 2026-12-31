@@ -66,7 +66,7 @@ const PAGES: readonly Page[] = [
     quirk: ["mothFriend", "goose"],
     foe: ["leaflet"],
     room: ["paperBridge"],
-    upgrade: ["deepPurse", "heavyHeels"],
+    upgrade: ["deepPurse"],
     custom: ["finds", "siege"],
   },
   {
@@ -83,7 +83,7 @@ const PAGES: readonly Page[] = [
     foe: ["buttress"],
     weapon: ["ladle"],
     room: ["dryDock"],
-    upgrade: ["honeyThimble", "dogEar"],
+    upgrade: ["dogEar"],
     custom: ["seller", "traps", "champions"],
   },
   {
@@ -91,26 +91,23 @@ const PAGES: readonly Page[] = [
     quirk: ["hiccups", "greenFingers", "magnetic"],
     foe: ["dingle"],
     room: ["dryingLoft"],
-    upgrade: ["nimbleWrists"],
+    upgrade: ["duet"],
   },
   {
     hero: ["warhorse"],
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
-    upgrade: ["atticKey"],
   },
   {
     hero: ["angler"],
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
     foe: ["overdue"],
     room: ["sunkenKitchen"],
-    upgrade: ["goodChina"],
   },
   {
     quirk: ["holeInPocket", "ownCloud", "clockwork"],
     room: ["pendulumLoft"],
-    upgrade: ["duet"],
   },
   {
     quirk: ["mightySneeze", "wellMannered"],

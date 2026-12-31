@@ -9,12 +9,11 @@ export const sourdoughSpine: Upgrade = {
     "They cost two fifths less.",
     "Little more than half, and what hits the stone goes into its blow.",
   ],
-  feather: 1,
+  branch: "miller",
+  place: 0,
   levels: 3,
   cost: 260,
   growth: 2.3,
-  needs: { type: "gone", hero: "miller" },
-  onlyFor: "miller",
   change(stats, level) {
     stats.steadiness = 0.1 + 0.15 * level
     if (level >= 3) stats.leaven = 0.6

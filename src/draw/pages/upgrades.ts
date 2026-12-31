@@ -1,11 +1,17 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
-import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
+import {
+  featherOf,
+  GO_PLACE,
+  placeOfFeather,
+  TAIL,
+} from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
 import { hasGate } from "@/src/sim/gate"
 import { hasWardrobe } from "@/src/sim/gear/wardrobe"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { heroOf } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
@@ -49,7 +55,7 @@ const FLARE_SECONDS = 0.9
 /** Splinters fall through the page without landing. */
 const OPEN = [["empty"]] as const
 
-const placeOf = (name: UpgradeName) => placeOfFeather(upgrades[name].feather)
+const placeOf = (name: UpgradeName) => placeOfFeather(featherOf(name))
 
 /** What the next level costs, below the eye of its feather. */
 const createTag = (name: UpgradeName) => {
@@ -352,13 +358,8 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       )
       return
     }
-    const {
-      name,
-      blurb,
-      brings,
-      levels: most,
-      onlyFor,
-    }: Upgrade = upgrades[choice]
+    const { name, blurb, brings, levels: most }: Upgrade = upgrades[choice]
+    const onlyFor = heroOf(choice)
     const isClosed = veils.get(choice)?.view.visible
     const level = legacy.levels[choice] ?? 0
     const picture = atlas.put(panel, choice, x, 324)

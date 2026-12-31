@@ -8,11 +8,11 @@ export const brambleGarters: Upgrade = {
     "The thorns are longer: they hurt half as much again.",
     "Longer still, and whoever you dash through is caught in them.",
   ],
-  feather: 15,
+  branch: "dash",
+  place: 1,
   levels: 3,
   cost: 240,
   growth: 2.4,
-  needs: { type: "lit", upgrade: "swallowRibbon", level: 1 },
   change(stats, level) {
     stats.dashDamage = 0.4 + 0.4 * level
     if (level >= 3) stats.thornSteps = 50

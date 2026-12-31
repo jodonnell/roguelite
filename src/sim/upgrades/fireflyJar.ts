@@ -8,11 +8,11 @@ export const fireflyJar: Upgrade = {
     "Two at a time.",
     "Three at a time, and each flies on to a second foe.",
   ],
-  feather: 6,
+  branch: "finds",
+  place: 1,
   levels: 3,
   cost: 420,
   growth: 2.4,
-  needs: { type: "bosses", count: 1 },
   change(stats, level) {
     stats.strays = level
     if (level >= 3) stats.strayHelpings = 1

@@ -8,12 +8,11 @@ export const longLook: Upgrade = {
     "It hits three times as hard.",
     "Four times as hard, and no shell, shield or ward stops it.",
   ],
-  feather: 3,
+  branch: "grandmother",
+  place: 0,
   levels: 3,
   cost: 260,
   growth: 2.3,
-  needs: { type: "gone", hero: "grandmother" },
-  onlyFor: "grandmother",
   change(stats, level) {
     stats.patience = 0.6 + 0.8 * level
     if (level >= 3) stats.isMeant = true

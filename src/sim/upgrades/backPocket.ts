@@ -9,12 +9,11 @@ export const backPocket: Upgrade = {
     "They hit two thirds harder.",
     "Twice as hard. An emptied pocket lets you dash again at once.",
   ],
-  feather: 4,
+  branch: "magpie",
+  place: 0,
   levels: 3,
   cost: 260,
   growth: 2.3,
-  needs: { type: "gone", hero: "magpie" },
-  onlyFor: "magpie",
   change(stats, level) {
     stats.backstab = 0.35 * level
     if (level >= 3) stats.pocketDash = true

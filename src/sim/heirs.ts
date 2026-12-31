@@ -10,6 +10,7 @@ import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { type Likeness, tellOf } from "./tales"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+import { heroOf } from "./upgrades/tree"
 import type { Upgrade } from "./upgrades/upgrade"
 import { type WeaponName, weapons } from "./weapons"
 import { wield } from "./weapons/wield"
@@ -126,6 +127,14 @@ const likenessTo = (
   return ways.length > 0 ? { of, in: pick(keeper, ways) } : null
 }
 
+/** How far an upgrade has come for an heir: that of another hero is none to it. */
+const levelFor = (
+  heir: Pick<Heir, "hero">,
+  levels: Levels,
+  name: UpgradeName,
+): number =>
+  (heroOf(name) ?? heir.hero) === heir.hero ? (levels[name] ?? 0) : 0
+
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
  * upgrades, by what the family has done, by what it wears and by its quirks. The
@@ -142,9 +151,9 @@ export const statsOf = (
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
   // Always in the same order, whichever was bought first.
   for (const name of Object.keys(upgrades) as UpgradeName[]) {
-    const { onlyFor, change }: Upgrade = upgrades[name]
-    const level = levels[name] ?? 0
-    if (level > 0 && (onlyFor ?? heir.hero) === heir.hero) change(stats, level)
+    const { change }: Upgrade = upgrades[name]
+    const level = levelFor(heir, levels, name)
+    if (level > 0) change?.(stats, level)
   }
   applyBoons(stats, deeds, heir.hero)
   wear(stats, worn)

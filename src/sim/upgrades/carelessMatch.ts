@@ -8,11 +8,11 @@ export const carelessMatch: Upgrade = {
     "Two flames on each side.",
     "Three on each side, and they burn one foe after the other.",
   ],
-  feather: 25,
+  branch: "plunge",
+  place: 3,
   levels: 3,
   cost: 220,
   growth: 2.3,
-  needs: { type: "lit", upgrade: "heavyHeels", level: 1 },
   change(stats, level) {
     stats.flames = level
     if (level >= 3) stats.flamesLast = true

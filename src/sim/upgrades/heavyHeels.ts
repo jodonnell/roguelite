@@ -8,10 +8,13 @@ export const heavyHeels: Upgrade = {
     "It hits harder, and reaches farther.",
     "Harder and farther again. All who are near fly up in the air.",
   ],
-  feather: 12,
+  branch: "plunge",
+  place: 1,
   levels: 3,
   cost: 160,
   growth: 2.5,
+  // The first one that a family buys is before it, and this is soon seen.
+  needs: { type: "before", level: 1 },
   change(stats, level) {
     stats.plunge += 0.2 * level
     stats.slamReach = 110 + 60 * level

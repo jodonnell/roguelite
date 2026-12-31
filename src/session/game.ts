@@ -30,7 +30,7 @@ import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
-import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
+import { featherOf, GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
 import type { TitleChoice } from "./menu"
 import { deedPlaces, gatePlaces } from "./places"
 import { OPENING } from "./opening"
@@ -185,9 +185,7 @@ const firstOf = (legacy: Legacy) =>
 /** Where everything is that can be chosen on the page of upgrades. */
 const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
   ["go", GO_PLACE],
-  ...names.map(
-    (name) => [name, placeOfFeather(upgrades[name].feather)] as const,
-  ),
+  ...names.map((name) => [name, placeOfFeather(featherOf(name))] as const),
 ])
 
 const isOneOf = <Name>(

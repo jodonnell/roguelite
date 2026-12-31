@@ -2,9 +2,14 @@ import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { bricks, fan, shards } from "@/src/draw/glass/cuts"
 import { arch, box, ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblemOf } from "@/src/draw/upgrades"
-import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
+import {
+  FEATHERS,
+  featherOf,
+  GO_PLACE,
+  placeOfFeather,
+  TAIL,
+} from "@/src/session/feathers"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { FEATHERS } from "@/src/sim/upgrades/upgrade"
 import { type On, type Plate, turnAt } from "./plate"
 import { cutFrame, cutPanel, cutWall, within } from "./wall"
 
@@ -71,7 +76,7 @@ const cutBud = (on: On, feather: number) => {
 }
 
 const cutVane = (on: On, name: UpgradeName) => {
-  const { feather } = upgrades[name]
+  const feather = featherOf(name)
   const { feather: colors } = emblemOf(name)
   const { x, y, angle } = placeOfFeather(feather)
   const { points, cut } = turnAt(x, y, angle)
@@ -88,7 +93,8 @@ const cutVane = (on: On, name: UpgradeName) => {
 
 /** Its picture, in a ring that has a piece for each level. */
 const cutEye = (on: On, name: UpgradeName) => {
-  const { feather, levels } = upgrades[name]
+  const feather = featherOf(name)
+  const { levels } = upgrades[name]
   const { draw } = emblemOf(name)
   const { x, y } = placeOfFeather(feather)
   for (let level = 0; level < levels; level += 1) {
@@ -233,7 +239,7 @@ export const upgradesPlate: Plate = {
     )
     const taken = new Map(
       (Object.keys(upgrades) as UpgradeName[]).map((name) => [
-        upgrades[name].feather,
+        featherOf(name),
         name,
       ]),
     )

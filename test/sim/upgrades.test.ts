@@ -5,7 +5,14 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { FEATHERS, type Upgrade } from "@/src/sim/upgrades/upgrade"
+import {
+  beforeOf,
+  branchOf,
+  heroOf,
+  namesIn,
+  needOf,
+} from "@/src/sim/upgrades/tree"
+import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import { createOldFamily } from "./family"
 import { newRun, play, playUntil, runIn } from "./play"
 
@@ -28,12 +35,18 @@ const run = newRun()
 /** A family that has done all that opens an upgrade, and nothing more. */
 const readyFor = (name: UpgradeName) => {
   const legacy = rich()
-  const { needs }: Upgrade = upgrades[name]
-  if (needs?.type === "lit") {
-    legacy.levels[needs.upgrade as UpgradeName] = needs.level
-  } else if (needs?.type === "bosses") legacy.bosses = needs.count
-  else if (needs) {
-    endRun(legacy, { ...run, heir: { ...heir, hero: needs.hero } })
+  const need = needOf(name)
+  const branch = namesIn(branchOf(name))
+  const others = branch.slice(0, branch.indexOf(name))
+  if (need?.type === "gone") {
+    endRun(legacy, { ...run, heir: { ...heir, hero: need.hero } })
+  }
+  if (need?.type === "bosses") legacy.bosses = need.count
+  for (const other of others) legacy.levels[other] = 1
+  const before = beforeOf(name)
+  if (before && need?.type === "before") legacy.levels[before] = need.level
+  if (need?.type === "lights" || need?.type === "whole") {
+    for (const other of others) legacy.levels[other] = upgrades[other].levels
   }
   return legacy
 }
@@ -55,7 +68,8 @@ describe("buying an upgrade", () => {
     expect(legacy).toEqual(before)
   })
 
-  it.each(names)("costs more each time, until %s is complete", (name) => {
+  const ending = names.filter((name) => upgrades[name].levels < Infinity)
+  it.each(ending)("costs more each time, until %s is complete", (name) => {
     const legacy = readyFor(name)
     let last = 0
     while (costOf(legacy, name) !== null) {
@@ -70,7 +84,7 @@ describe("buying an upgrade", () => {
 })
 
 describe("an upgrade that is closed", () => {
-  const closed = names.filter((name) => (upgrades[name] as Upgrade).needs)
+  const closed = names.filter((name) => needOf(name))
 
   it("can't be bought, whatever is paid, until it opens", () => {
     for (const name of closed) {
@@ -81,18 +95,6 @@ describe("an upgrade that is closed", () => {
       expect(legacy).toEqual(rich())
       expect(isOpen(readyFor(name), name), name).toBe(true)
       expect(buy(readyFor(name), name)).toBe(true)
-    }
-  })
-
-  it("waits for something that can come to be", () => {
-    for (const name of closed) {
-      const { needs }: Upgrade = upgrades[name]
-      if (needs?.type !== "lit") continue
-      expect(names).toContain(needs.upgrade)
-      const { levels } = upgrades[needs.upgrade as UpgradeName]
-      expect(needs.level).toBeLessThanOrEqual(levels)
-      // One closed thing behind another would be too far away.
-      expect(closed).not.toContain(needs.upgrade)
     }
   })
 
@@ -123,7 +125,7 @@ describe("the upgrades", () => {
 
   it("say what each level brings, in a line of its own", () => {
     for (const { name, levels, brings, blurb } of Object.values(upgrades)) {
-      expect(brings, name).toHaveLength(levels)
+      expect(brings, name).toHaveLength(levels < Infinity ? levels : 1)
       // There is no room for more on the page.
       for (const line of brings) expect(line.length, line).toBeLessThan(84)
       expect(blurb.length, blurb).toBeLessThan(76)
@@ -131,7 +133,10 @@ describe("the upgrades", () => {
   })
 
   it.each(names)("%s changes its heroes at every level", (name) => {
-    const { onlyFor }: Upgrade = upgrades[name]
+    const onlyFor = heroOf(name)
+    const { change, levels }: Upgrade = upgrades[name]
+    // What it does then is a trick, which has a test of its own.
+    if (!change) return
     for (const hero of Object.keys(heroes) as HeroName[]) {
       if (onlyFor && onlyFor !== hero) {
         const without = statsOf({ ...heir, hero }, {})
@@ -139,7 +144,7 @@ describe("the upgrades", () => {
         continue
       }
       let last = statsOf({ ...heir, hero }, {})
-      for (let level = 1; level <= upgrades[name].levels; level += 1) {
+      for (let level = 1; level <= Math.min(levels, 5); level += 1) {
         const next = statsOf({ ...heir, hero }, { [name]: level })
         expect(next, `${hero} at level ${level}`).not.toEqual(last)
         last = next
@@ -202,21 +207,5 @@ describe("the upgrades", () => {
       runWith("swallowRibbon", level).stats.dashes
     expect(dashesAt(1)).toBe(dashesAt(0))
     expect(dashesAt(2)).toBe(dashesAt(0) + 1)
-  })
-})
-
-describe("the feathers of the upgrades", () => {
-  const taken = Object.values(upgrades).map(({ feather }) => feather)
-
-  it("are there, in the tail", () => {
-    for (const feather of taken) {
-      expect(Number.isInteger(feather)).toBe(true)
-      expect(feather).toBeGreaterThanOrEqual(0)
-      expect(feather).toBeLessThan(FEATHERS)
-    }
-  })
-
-  it("are never shared by two", () => {
-    expect(new Set(taken).size).toBe(taken.length)
   })
 })

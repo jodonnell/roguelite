@@ -8,11 +8,12 @@ export const thirdCharm: Upgrade = {
     "It hits harder, and flies farther.",
     "Harder and farther again, and straight through everyone.",
   ],
-  feather: 23,
+  branch: "strike",
+  place: 3,
   levels: 3,
   cost: 480,
   growth: 2.3,
-  needs: { type: "bosses", count: 3 },
+  needs: { type: "bosses", count: 1 },
   change(stats, level) {
     stats.charm = 0.5 + 0.2 * level
     stats.charmSteps = 12 + 6 * level

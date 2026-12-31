@@ -10,7 +10,7 @@ import { laidWith } from "@/src/sim/secrets/secret"
 import { affordable, isOpen } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import type { Upgrade } from "@/src/sim/upgrades/upgrade"
+import { needOf } from "@/src/sim/upgrades/tree"
 import { createOldFamily } from "../sim/family"
 
 let saved: string | null
@@ -216,7 +216,7 @@ describe("what comes next", () => {
     press(game, "right")
     press(game, "confirm")
     game.legacy.gold = 10_000
-    choose(game, "heavyHeels")
+    choose(game, "whetstone")
     press(game, "confirm")
     expect(nextOf(game)).toEqual(first)
     choose(game, "go")
@@ -430,11 +430,11 @@ describe("the way through the game", () => {
     const { opened } = summaryOf(game)
     expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
     // Some wait for a hero like this one, and others only for more heirs.
-    const waited = opened.filter((name) => (upgrades[name] as Upgrade).needs)
+    const waited = opened.filter((name) => needOf(name))
     expect(waited).not.toEqual([])
     expect(waited.length).toBeLessThan(opened.length)
     for (const name of waited) {
-      expect((upgrades[name] as Upgrade).needs).toEqual({ type: "gone", hero })
+      expect(needOf(name)).toEqual({ type: "gone", hero })
     }
   })
 

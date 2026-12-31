@@ -8,12 +8,11 @@ export const politeHelm: Upgrade = {
     "It hits half as hard again.",
     "It hits twice as hard as at first, and sends shots back.",
   ],
-  feather: 2,
+  branch: "bellguard",
+  place: 0,
   levels: 3,
   cost: 260,
   growth: 2.3,
-  needs: { type: "gone", hero: "bellguard" },
-  onlyFor: "bellguard",
   change(stats, level) {
     stats.answer = 0.6 + 0.6 * level
     if (level >= 3) stats.answersShots = true

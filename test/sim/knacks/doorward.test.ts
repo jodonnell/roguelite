@@ -457,7 +457,7 @@ describe("a door that is carried along", () => {
   it("slams harder with a whetstone", () => {
     const { stats } = facing()
     const { doorDamage } = stats
-    upgrades.whetstone.change(stats, 1)
+    upgrades.whetstone.change?.(stats, 1)
     expect(stats.doorDamage).toBeGreaterThan(doorDamage)
   })
 })

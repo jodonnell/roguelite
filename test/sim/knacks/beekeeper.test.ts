@@ -530,7 +530,7 @@ describe("bees", () => {
   it("sting harder with a whetstone", () => {
     const { stats } = facing()
     const { beeDamage } = stats
-    upgrades.whetstone.change(stats, 1)
+    upgrades.whetstone.change?.(stats, 1)
     expect(stats.beeDamage).toBeGreaterThan(beeDamage)
   })
 })

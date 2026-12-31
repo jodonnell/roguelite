@@ -1,3 +1,5 @@
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+
 /*
  * Where the upgrades are on their page: each is a feather in the tail of a great
  * hen, spread out behind her. In the stage's pixels.
@@ -17,6 +19,9 @@ const ROWS = [
 /** How far the tail opens. More than half a circle, so that it hangs a little. */
 const SPREAD = (208 / 180) * Math.PI
 
+/** There are so many feathers in the tail. */
+export const FEATHERS = 30
+
 /** Where the eye of a feather is, and which way it points. */
 export const placeOfFeather = (
   feather: number,
@@ -35,6 +40,9 @@ export const placeOfFeather = (
     angle,
   }
 }
+
+const names = Object.keys(upgrades) as UpgradeName[]
+export const featherOf = (name: UpgradeName) => names.indexOf(name)
 
 /** The way into the castle, beside the window. */
 export const GO_PLACE: Place = { x: 1640, y: 944 }

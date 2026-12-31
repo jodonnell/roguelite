@@ -8,11 +8,11 @@ export const hopscotch: Upgrade = {
     "Up to six bounces count.",
     "After three, your landing sends a gust both ways.",
   ],
-  feather: 22,
+  branch: "plunge",
+  place: 2,
   levels: 3,
   cost: 190,
   growth: 2.4,
-  needs: { type: "lit", upgrade: "heavyHeels", level: 2 },
   change(stats, level) {
     stats.hopDamage = 0.25
     stats.mostHops = level >= 2 ? 6 : 3
