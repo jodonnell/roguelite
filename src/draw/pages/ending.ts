@@ -143,6 +143,7 @@ export const createEndingPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen }) {
       if (screen.name !== "ending") return
       preloadGlass(Object.values(looks))

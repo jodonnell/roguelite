@@ -3,19 +3,25 @@ import type { CandleName } from "./candles"
 import type { DeedName } from "./deeds"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { FolkName } from "./folk"
+import type { Fall } from "./foes/eiderdowagerFalls"
+import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
+import type { PieceName, SetName } from "./gear"
+import type { Material } from "./gear/materials"
 import type { PropName } from "./props"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
+import type { Sweep } from "./sweep"
 import type { TrapName } from "./traps"
 import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
 
 /**
- * What happened in a step, for whoever shows it. Of the rules, only the finds read
- * these: see `finds/stepFinds.ts`.
+ * What happened in a step, for whoever shows it. Of the rules, only the finds and
+ * gear read these: see `finds/stepFinds.ts` and `gear/stepGear.ts`.
  */
 export type GameEvent = Readonly<
   { x: number; y: number } & (
@@ -52,6 +58,8 @@ export type GameEvent = Readonly<
           /** More foes are about to come, and each of them has come. */
           | "waveComes"
           | "arrived"
+          /** The spikes of a room that is won fold away. */
+          | "spikesFold"
           /** The helm rings back at whoever hit it. */
           | "helm"
           /** The hero has stood still long enough for a harder blow. */
@@ -69,6 +77,13 @@ export type GameEvent = Readonly<
           | "charged"
           /** And now it comes down, and rings. */
           | "toll"
+          /** The floor flies up here, as a gavel said so. */
+          | "verdict"
+          /** Something heavy rolls into a wall. */
+          | "bonk"
+          /** A foe is oiled, or slips as that wears off. */
+          | "oiled"
+          | "slip"
           /** What was thrown is in the hand again. */
           | "catch"
           /** The ladle is full. */
@@ -78,6 +93,10 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** The hero has answered the eiderdowager so well that she is down. */
+    | { type: "floored"; how: Fall }
+    /** The Tollcrab has come to grief by its own doing, and lies there open. */
+    | { type: "grief"; what: Bonk }
     /** What a found spell does, and how far around that place. */
     | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */
@@ -102,6 +121,8 @@ export type GameEvent = Readonly<
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
+    /** A sleeper has opened one more eye, and so many are open now. */
+    | { type: "peep"; value: number }
     /** The hero gets up again where it would have fallen, with this much health. */
     | { type: "hatch"; value: number }
     /** A foe was hit from behind, and this much gold falls out of its pocket. */
@@ -110,10 +131,14 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** What a foe did beside its moods, in a word of its own. */
+    | { type: "antic"; foe: FoeName; what: string }
     /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
     | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    /** The first who fell is swept out. */
+    | { type: "sweep"; what: Sweep }
     | { type: "trap"; trap: TrapName; act: TrapAct }
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }
@@ -123,8 +148,27 @@ export type GameEvent = Readonly<
     | { type: "candle"; candle: CandleName; what: string; reach: number }
     /** Something was done that goes into the chronicle. */
     | { type: "deed"; deed: DeedName }
+    /**
+     * What one of the folk did, in a word of its own, and the gold and the health that
+     * came of it.
+     */
+    | {
+        type: "folk"
+        folk: FolkName
+        what: string
+        gold: number
+        health: number
+      }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
+    /** Something to wear is there to be taken, or was put on. */
+    | { type: "pieceLeft" | "pieceWorn"; piece: PieceName; tier: number }
+    /** So much of a set is worn now that it does something, or more. */
+    | { type: "setWoke"; set: SetName; count: number }
+    /** What a set did, in a word of its own, and how far it got. */
+    | { type: "power"; set: SetName; what: string; reach: number }
+    /** A foe has left something that gear is made of. */
+    | { type: "scrap"; material: Material; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     | QuirkEvent

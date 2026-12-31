@@ -1,5 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import { byBoldness } from "@/src/sim/climb"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { draw, type Keeper, pick } from "@/src/sim/random"
 import type { Plan } from "@/src/sim/rooms/template"
@@ -8,16 +9,17 @@ import { champions } from "./index"
 import { crown } from "./crown"
 
 /*
- * Where champions are met: seldom, and more often the further a room is from the
- * start. One of the foes that are there anyway wears the crown.
+ * Where champions are met: seldom at first, and in about every other of the last
+ * rooms. One of the foes that are there anyway wears the crown.
  */
 
-/** How often, in percent, for each screen between a room and the start. */
-const ODDS = [0, 0, 7, 12, 18, 25, 32, 38]
+/** How often, in percent, where the foes are kind and where they are bold. */
+const ODDS = { kind: 8, bold: 45 }
 /** A larger room stands for as many small ones, but for no more than this. */
 const MOST_COUNTED = 2
-/** A champion has less company than others. */
-const MOST_FOES = 5
+/** A champion has less company than others, though more where they are bold. */
+const MOST_FOES = { kind: 5, bold: 7 }
+const LEAST_AWAY = 2
 const CLEAR_OF_DOORS = 2 * CELL
 
 /** Whether no wall is in the way of all of it. */
@@ -55,10 +57,10 @@ export const crownSome = (
   { doors }: Pick<Plan, "doors">,
   away: number,
 ) => {
-  const odds =
-    ODDS[Math.min(away, ODDS.length - 1)] *
-    Math.min(MOST_COUNTED, room.screens.length)
-  if (draw(keeper, 100) >= odds) return
+  const by = ({ kind, bold }: typeof ODDS) =>
+    byBoldness(room.boldness, kind, bold)
+  const odds = by(ODDS) * Math.min(MOST_COUNTED, room.screens.length)
+  if (draw(keeper, 100) >= odds || away < LEAST_AWAY) return
   const boxes = doors.map(({ box }) => box)
   const lords = room.foes.flatMap((foe) => crowned(foe, room, boxes) ?? [])
   if (lords.length === 0) return
@@ -70,6 +72,6 @@ export const crownSome = (
   )
   // Those that came along last stay away.
   const others = room.foes.filter(({ id }) => id !== lord.id)
-  room.foes = [lord, ...others.slice(0, MOST_FOES - 1)]
+  room.foes = [lord, ...others.slice(0, Math.round(by(MOST_FOES)) - 1)]
   room.lostFoes = room.foes.length
 }

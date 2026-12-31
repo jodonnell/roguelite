@@ -91,6 +91,7 @@ export const cousin: FoeKind = {
   touch: 6,
   flies: true,
   helps: true,
+  byCandle: true,
   gold: 12,
   steals: 0.15,
   isGreedy: true,

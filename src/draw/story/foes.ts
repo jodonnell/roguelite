@@ -2,6 +2,11 @@ import type { FoeName } from "@/src/sim/foes"
 
 /** What is only true of one kind of foe, as it falls. */
 export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
+  battledore: [
+    "Game, set, and splinters.",
+    "The Battledore was beaten at its own game.",
+    "The chick has asked not to be named.",
+  ],
   biter: [
     "% closed the book for good.",
     "The Biter ended in the middle of a sentence.",
@@ -22,6 +27,16 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "It stays in the family, said %, and kept it.",
     "The balloon went first. The dignity had left before.",
   ],
+  dandelord: [
+    "The Dandelord went to seed.",
+    "He was a weed, but only by birth.",
+    "% made a wish, and it came true at once.",
+  ],
+  crumbailiff: [
+    "The crumb is free to go.",
+    "The Crumbailiff was relieved of its post, and of its crust.",
+    "% stepped on the mat, and wiped the floor.",
+  ],
   dingle: [
     "The last thing the Dingle rang was wrong.",
     "Nobody will answer that bell again.",
@@ -32,10 +47,25 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Not this time, said %, and wet two fingers.",
     "It had only wanted five more minutes.",
   ],
+  fortywink: [
+    "The Fortywink had one wink left. It took it.",
+    "It had five eyes, and didn't see that coming.",
+    "Let sleeping potatoes lie, somebody had told %.",
+  ],
+  gavelkind: [
+    "The Gavelkind was overruled.",
+    "% appealed, and was heard.",
+    "Case closed. So was the lid.",
+  ],
   leaflet: [
     "The Leaflet had nothing on the back.",
     "% turned over a new leaf, firmly.",
     "It was only a pamphlet, but it had a point.",
+  ],
+  lonesole: [
+    "The Lonesole has joined the other one.",
+    "That was the last step. It was a small one.",
+    "% showed it the boot.",
   ],
   moonbob: [
     "The Moonbob set, a little early.",
@@ -52,20 +82,40 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The fine was paid in full, and in the face.",
     "Shh, said the Overdue, and then took the advice.",
   ],
+  pewter: [
+    "The Pewter may now be seated.",
+    "It was a long service, and % sat through all of it.",
+    "All rise, said the pew, and then it couldn't.",
+  ],
   puddlewick: [
     "The Puddlewick became mostly puddle.",
     "It melted away, as compliments do.",
     "Mind the wax, said %, to nobody.",
+  ],
+  slipsmith: [
+    "The Slipsmith slipped up.",
+    "Whoops, it said, and meant it.",
+    "Everything squeaked a little without it.",
   ],
   sloshpot: [
     "The Sloshpot was all out of words.",
     "Ink everywhere, and nothing written.",
     "That will not come out of the rug.",
   ],
+  tapewyrm: [
+    "The Tapewyrm didn't measure up.",
+    "It was cut short, by about a head.",
+    "Measured twice, said %, and hit once.",
+  ],
   tollcrab: [
     "The Tollcrab waived the toll.",
     "The great bell cracked, and % took the credit.",
     "It had asked for change, and got it.",
+  ],
+  eavesdropper: [
+    "The Eavesdropper has heard enough.",
+    "It heard that coming. It heard everything coming.",
+    "It hung on every word, and then let go.",
   ],
   eiderdowager: [
     "The Eiderdowager was put to bed.",

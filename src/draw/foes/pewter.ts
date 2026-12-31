@@ -1,0 +1,296 @@
+import { leanOf } from "@/src/sim/foes/pewter"
+import type { Foe } from "@/src/sim/foes/foe"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  wash,
+} from "../glass/brush"
+import type { Glass, Shape } from "../glass/paintPart"
+import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
+import { NIGHT } from "./pieces"
+
+const PEWTER = "#7a96cc"
+const PEWTER_LIGHT = "#e8f6ff"
+const PEWTER_DEEP = "#30307c"
+const VELVET = "#b03cc8"
+const VELVET_LIGHT = "#ff9af0"
+const VELVET_DEEP = "#4a0e78"
+const GOLD = "#f0b83a"
+const SCALE = 0.7
+
+const cast = { deep: PEWTER_DEEP, high: PEWTER_LIGHT }
+
+const paw: Glass = [
+  {
+    points: [-10, -4, 10, -4, 9, 10, 16, 20, 15, 27, -13, 27, -13, 18, -9, 10],
+    colors: ["#5a70b0"],
+    painted: {
+      ...cast,
+      strokes: [
+        line([1, 18, 2, 26], 2, { strength: 0.8 }),
+        line([8, 19, 9, 26], 2, { strength: 0.8 }),
+      ],
+    },
+  },
+]
+
+/** A rolled end, as the arm of an old bench has. */
+const scroll = (x: number, y: number): Shape => ({
+  points: ring(x, y, 15).slice(0, 24),
+  colors: [PEWTER],
+  light: 1.1,
+  outer: 4.5,
+  painted: {
+    ...cast,
+    strokes: [
+      line(
+        Array.from({ length: 14 }, (_, i) => i * 0.8).flatMap((turn) => [
+          x + Math.cos(turn) * (1.5 + turn * 0.95),
+          y + Math.sin(turn) * (1.5 + turn * 0.95),
+        ]),
+        3,
+        { width: [2.6], strength: 0.85 },
+      ),
+    ],
+  },
+})
+
+const EYES = {
+  at: [
+    [-10, -8],
+    [14, -8],
+  ],
+  size: 9.5,
+  color: "#7ae8ff",
+  high: "#f0ffff",
+} as const
+
+const mouth = (a: number, b: number): Glass => [
+  {
+    points: ring(4, 16, a, b).slice(0, 24),
+    colors: [NIGHT],
+    light: 0.4,
+    outer: 2.6,
+    painted: {},
+  },
+]
+
+/** Without a jolt, or it would seem to spin all the way round in one step. */
+const SETTLES = 0.7
+const shown = new WeakMap<Foe, number>()
+
+/** A blow can stop it halfway over. Then it falls back onto its feet. */
+const turnOf = (foe: Foe) => {
+  const { turn } = leanOf(foe)
+  const now = foe.mood === "idle" ? (shown.get(foe) ?? 0) * SETTLES : turn
+  shown.set(foe, now)
+  return now
+}
+
+/** A pew that has been sat on for four hundred years, and has had enough. */
+export const pewter: FoeGlass = {
+  scale: SCALE,
+  gives: 0.25,
+  parts: {
+    paw0: { at: [-74, -26], glass: paw },
+    paw1: { at: [-30, -26], glass: paw },
+    paw2: { at: [22, -26], glass: paw },
+    paw3: { at: [64, -26], glass: paw },
+    seat: {
+      glass: [
+        {
+          points: [-84, -50, 80, -50, 78, -22, -82, -22],
+          colors: [PEWTER],
+          isSharp: true,
+          cut: alongLines([-14, -54, -14, -18]),
+          painted: {
+            ...cast,
+            round: 12,
+            grain: 0,
+            strokes: [
+              wash([-60, -47, 0, -46, 40, -47], 7, 0.5),
+              line([-80, -27, 0, -26, 50, -27], 2.2, { width: [2.2] }),
+              // A row of small windows, as in the chapel that it is from.
+              ...along([-74, -29, 40, -29], 8, (x, y) =>
+                line(
+                  [x - 5, y, x - 5, y - 8, x, y - 14, x + 5, y - 8, x + 5, y],
+                  2.2,
+                  { width: [2.2], strength: 0.85 },
+                ),
+              ),
+            ],
+          },
+        },
+        scroll(-80, -62),
+      ],
+    },
+    cushion: {
+      at: [-12, -50],
+      hops: 0.2,
+      glass: [
+        {
+          points: [
+            -54, 2, -60, -12, -50, -26, -20, -31, 14, -31, 42, -26, 50, -12, 44,
+            2, -4, 5,
+          ],
+          colors: [VELVET],
+          light: 1.12,
+          painted: {
+            deep: VELVET_DEEP,
+            high: VELVET_LIGHT,
+            round: 20,
+            hatch: 0.12,
+            strokes: [
+              // It is drawn in where the button is.
+              ...[
+                [-48, -20],
+                [-40, 0],
+                [-18, -29],
+                [12, -28],
+                [38, -20],
+                [34, 0],
+              ].map(([x, y]) =>
+                line(
+                  [-5, -15, -5 + (x + 5) * 0.4, -15 + (y + 15) * 0.55, x, y],
+                  2.6,
+                  {
+                    strength: 0.5,
+                  },
+                ),
+              ),
+              wash([-5, -15, -4, -15], 16, 0.5, VELVET_DEEP),
+              spot(ring(-5, -15, 5, 4).slice(0, 24), GOLD),
+            ],
+          },
+        },
+      ],
+    },
+    tassel: {
+      on: "cushion",
+      at: [-54, -4],
+      late: 0.7,
+      hangs: true,
+      glass: [
+        {
+          points: [-5, -4, 5, -4, 8, 18, 0, 22, -8, 18],
+          colors: [GOLD],
+          light: 1.2,
+          outer: 3.4,
+          painted: {
+            high: "#fff0a0",
+            deep: "#8a3a2a",
+            strokes: [
+              line([-6, 3, 0, 5, 6, 3], 2.4),
+              ...between([-3, 6, -5, 18], [3, 6, 5, 18], 3, (points) =>
+                line(points, 1.8, { strength: 0.6 }),
+              ),
+            ],
+          },
+        },
+      ],
+    },
+    // The end of it, with the face that everyone in church knew was there.
+    face: {
+      at: [66, -46],
+      glass: [
+        {
+          points: [
+            -26, 26, -29, -12, -22, -34, 0, -42, 20, -35, 28, -14, 26, 26,
+          ],
+          colors: [PEWTER],
+          light: 1.1,
+          painted: {
+            ...cast,
+            round: 20,
+            strokes: [
+              // The arch that it was cast in.
+              line(
+                [-19, 24, -21, -10, -15, -27, 1, -34, 15, -28, 21, -12, 19, 24],
+                2.4,
+                {
+                  width: [2.4],
+                  strength: 0.5,
+                },
+              ),
+              // Years of sermons.
+              line([-14, 6, -11, 12, -13, 19], 2, { strength: 0.7 }),
+              line([19, 6, 17, 12, 18, 19], 2, { strength: 0.7 }),
+              wash([-12, 4, 4, 7, 18, 4], 8, 0.35),
+            ],
+          },
+        },
+      ],
+    },
+    brow: {
+      on: "face",
+      at: [3, -24],
+      glass: [
+        {
+          points: [-23, -5, 25, -5, 27, 5, 4, 2, -25, 5],
+          colors: ["#5a70b0"],
+          outer: 4,
+          painted: cast,
+        },
+      ],
+    },
+    eyes: {
+      on: "face",
+      blinks: true,
+      looks: {
+        idle: lamps(EYES, "tired"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "wide", true),
+        rest: lamps(EYES, "dazed"),
+      },
+    },
+    mouth: {
+      on: "face",
+      looks: {
+        idle: mouth(9, 2.6),
+        windup: mouth(11, 6),
+        strike: mouth(10, 9),
+        rest: mouth(6, 7),
+      },
+    },
+  },
+  poses: {
+    idle: { pose: {} },
+    windup: { pose: { brow: { y: 5 }, cushion: { tall: 0.12 } }, steps: 20 },
+    strike: { pose: { brow: { y: -7 }, cushion: { tall: 0.2 } }, steps: 5 },
+    rest: { pose: { brow: { y: -8 }, cushion: { tall: -0.3 } }, steps: 5 },
+  },
+  stirs({ foe, time }) {
+    const turn = turnOf(foe)
+    const { aside } = leanOf(foe, turn)
+    const { mood, moodSteps } = foe
+    const breath = Math.sin(time * 0.06)
+    const isUp = turn > 0.05
+    /** On its back it kicks, and in the air its paws spread. */
+    const kick = (i: number) =>
+      mood === "rest"
+        ? Math.sin(moodSteps * 0.42 + i * 1.9) * 0.55
+        : isUp
+          ? (i < 2 ? -0.35 : 0.3) * Math.min(1, turn)
+          : 0
+    const isRighting = mood === "rest" && turn > 0.01 && turn < Math.PI - 0.01
+    return {
+      all: {
+        turn,
+        x: aside / SCALE,
+        y: isRighting ? -Math.sin(turn) * 26 : 0,
+      },
+      cushion: { tall: breath * 0.05 },
+      face: { y: isUp ? 0 : breath },
+      ...Object.fromEntries(
+        [0, 1, 2, 3].map((i) => [`paw${i}`, { turn: kick(i) }]),
+      ),
+    }
+  },
+  glow: { color: "#3a3a8a", floor: "#5a78c0" },
+  splinters: [PEWTER, PEWTER_LIGHT, VELVET, GOLD, PEWTER_DEEP],
+}

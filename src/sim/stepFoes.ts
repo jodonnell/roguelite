@@ -14,6 +14,7 @@ import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
+import { stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
@@ -31,7 +32,8 @@ export const kindOf = (name: FoeName): FoeKind => foes[name]
 /** All of it that a blow can meet: its body, and what it has beside it. */
 export const boxesOf = (foe: Foe): Box[] => {
   const parts = kindOf(foe.kind).parts?.(foe) ?? []
-  return [boxOf(foe), ...parts.map(({ box }) => box)]
+  const soft = parts.filter(({ isHard }) => !isHard)
+  return [boxOf(foe), ...soft.map(({ box }) => box)]
 }
 
 /** All of it that hurts now who touches it, if its touch does harm at all. */
@@ -72,6 +74,7 @@ export const createFoe = (
     heldSteps: 0,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
+    oilSteps: 0,
     isWarded: false,
     purse: 0,
     isPicked: false,
@@ -166,6 +169,13 @@ const ifSeen =
     if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
   }
 
+/** In every so many steps out of ten one counts twice, where foes are boldest. */
+const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
+
+/** Whether a foe is ready again sooner, as foes are bold here. It warns no shorter. */
+const isRestless = ({ mood, bond, reign }: Foe, { step, rooms, at }: Run) =>
+  !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * rooms[at].boldness
+
 const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
   if (lagsInFlour(foe)) return
@@ -198,6 +208,8 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (kind.flies) foe.vy *= DAZED_BRAKING
   } else if (isTurn) {
     foe.moodSteps += 1
+    stepOil(foe, run)
+    if (isRestless(foe, run)) foe.moodSteps += 1
     // Two that do something together are led by `stepPairs`.
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
   }

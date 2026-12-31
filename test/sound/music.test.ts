@@ -7,6 +7,7 @@ import type { Run } from "@/src/sim/state"
 import { pieces } from "@/src/sound/music"
 import { BARS, BEATS, noteAt, type Piece } from "@/src/sound/music/piece"
 import { scoreOf } from "@/src/sound/music/score"
+import { createOldFamily } from "@/test/sim/family"
 import { enterBoss } from "@/test/sim/play"
 
 const countHeard = (piece: Piece, feeling: number) =>
@@ -51,11 +52,12 @@ describe.each(Object.entries<Piece>(pieces))("the piece %s", (_, piece) => {
 })
 
 describe("what is played", () => {
-  const newGame = (seed = 5) =>
-    createGame({
-      storage: { getItem: () => null, setItem: () => {} },
-      seed,
-    })
+  const newGame = (seed = 5) => {
+    const storage = { getItem: () => null, setItem: () => {} }
+    const game = createGame({ storage, seed })
+    game.legacy.family.push(...createOldFamily().family)
+    return game
+  }
   const toRun = (game: Game): Run => {
     for (let i = 0; i < 200 && game.screen.name !== "run"; i += 1) {
       game.step({ ...NO_BUTTONS, confirm: i % 2 === 0 })

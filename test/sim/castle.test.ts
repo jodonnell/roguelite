@@ -30,7 +30,7 @@ const kindOf = (castle: Castle, room: number) =>
 
 describe("a castle with a lodger", () => {
   const all = Array.from({ length: 60 }, (_, seed) =>
-    buildCastle({ random: seedRandom(seed) }, { hasLodger: true }),
+    buildCastle({ random: seedRandom(seed) }, undefined, { hasLodger: true }),
   )
 
   it("has a second lord, whom one has to pass to get to the last", () => {
@@ -202,6 +202,18 @@ describe("a castle", () => {
     for (const castle of castles) {
       const places = castle.rooms.flatMap((_, room) => screensOf(castle, room))
       expect(new Set(places).size).toBe(places.length)
+    }
+  })
+
+  it("has at least five halls to fight in, and some of them are large", () => {
+    for (const castle of castles) {
+      const halls = castle.rooms.flatMap((_, room) =>
+        kindOf(castle, room) === "hall"
+          ? [planAt(castle, room).screens.length]
+          : [],
+      )
+      expect(halls.length).toBeGreaterThanOrEqual(5)
+      expect(Math.max(...halls)).toBeGreaterThan(1)
     }
   })
 

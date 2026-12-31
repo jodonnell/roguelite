@@ -1,5 +1,6 @@
-import { Container, type PointData } from "pixi.js"
+import { Container } from "pixi.js"
 import type { Run } from "@/src/sim/state"
+import type { Corner } from "../hud/clear"
 import { createDark } from "./dark"
 import { createEchoes } from "./echoes"
 import { createJaws } from "./hungryRoom"
@@ -30,7 +31,7 @@ const group = (...layers: readonly Layer[]): Layer => ({
 })
 
 /** All that the candles at the gate do to a room, as far as it is to be seen. */
-export const createCandlesView = (corner: () => PointData): CandlesView => ({
+export const createCandlesView = (corner: () => Corner): CandlesView => ({
   back: group(createWake(), createTempers()),
   over: group(createDark(corner), createEchoes()),
   front: group(createJaws()),

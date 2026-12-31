@@ -1,4 +1,4 @@
-import { Container, type PointData, Sprite, Texture } from "pixi.js"
+import { Container, Sprite, Texture } from "pixi.js"
 import { isLit } from "@/src/sim/candles/candles"
 import { RISING_STEPS } from "@/src/sim/candles/lastWord"
 import { isInSight } from "@/src/sim/sight"
@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "../between"
 import { createCrowd } from "../things/crowd"
+import type { Corner } from "../hud/clear"
 import type { Glass } from "../glass/paintPart"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
 
@@ -39,14 +40,13 @@ const eye: Glass = [
 type Light = Readonly<{ x: number; y: number; reach: number; much?: number }>
 
 /** The dark that lies over all but the hero, with holes where there is light. */
-export const createDark = (corner: () => PointData) => {
+export const createDark = (corner: () => Corner) => {
   const canvas = document.createElement("canvas")
   canvas.width = Math.ceil((STAGE_WIDTH + 2 * MARGIN) / COARSE)
   canvas.height = Math.ceil((STAGE_HEIGHT + 2 * MARGIN) / COARSE)
   const context = canvas.getContext("2d")
   const texture = Texture.from(canvas)
   const night = new Sprite(texture)
-  night.setSize(canvas.width * COARSE, canvas.height * COARSE)
   const eyes = createCrowd([eye])
   const view = new Container({ children: [night, eyes.view] })
   view.visible = false
@@ -89,7 +89,11 @@ export const createDark = (corner: () => PointData) => {
       view.visible = much > 0.01
       if (!view.visible || !context) return
       const at = corner()
-      const [left, top] = [at.x - MARGIN, at.y - MARGIN]
+      // The camera may stand back, and then more of the room is seen.
+      const coarse = COARSE / at.scale
+      const margin = MARGIN / at.scale
+      const [left, top] = [at.x - margin, at.y - margin]
+      night.setSize(canvas.width * coarse, canvas.height * coarse)
       night.position.set(left, top)
       context.globalCompositeOperation = "source-over"
       context.clearRect(0, 0, canvas.width, canvas.height)
@@ -100,8 +104,8 @@ export const createDark = (corner: () => PointData) => {
       context.globalCompositeOperation = "destination-out"
       const lights = lightsOf(run, alpha)
       for (const { x, y, reach, much: part = 1 } of lights) {
-        const [cx, cy] = [(x - left) / COARSE, (y - top) / COARSE]
-        const r = reach / COARSE
+        const [cx, cy] = [(x - left) / coarse, (y - top) / coarse]
+        const r = reach / coarse
         if (cx < -r || cy < -r || cx > canvas.width + r) continue
         const hole = context.createRadialGradient(cx, cy, 0, cx, cy, r)
         hole.addColorStop(0, `rgba(0, 0, 0, ${part})`)

@@ -155,6 +155,7 @@ export const createDailyPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen: now, legacy }) {
       if (now.name !== "daily") return
       screen = now

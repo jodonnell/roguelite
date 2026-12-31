@@ -11,6 +11,7 @@ import type { Stats } from "@/src/sim/stats"
 import type { Heir } from "@/src/sim/heirs"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
+import type { Known } from "@/src/sim/folk/folk"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -19,6 +20,10 @@ type Options = Readonly<{
   seed?: number
   color?: number
   candles?: readonly CandleName[]
+  /** What the folk know of the family. Without it, nobody is there. */
+  known?: Known
+  /** How many heirs have gone before. */
+  gone?: number
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -32,12 +37,16 @@ export const newRun = ({
   seed = 1,
   color = 0,
   candles,
+  known,
+  gone,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
     heir,
     color,
     candles,
+    known,
+    gone,
     stats: { ...bellguard.stats, ...stats },
   })
 
@@ -50,6 +59,7 @@ export const runIn = (picture: string, options?: Options): Run => {
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true
+  run.hero.facing = 1
   return run
 }
 
@@ -63,16 +73,16 @@ export const comeInto = (run: Run, room: number) => {
 /** Has the hero walk in on the boss of this room, whichever the seed chose. */
 export const enterBoss = (run: Run, template: RoomName) => {
   const { castle, rooms } = run
-  const { boss } = castle
-  const { exits } = castle.rooms[boss]
+  const place = castle.rooms[castle.boss]
+  const [exit] = place.exits
+  const { side } = readPicture(templates[place.template]).doors[exit.door]
+  const { furniture }: RoomTemplate = templates[template]
   const plan = readPicture(templates[template])
-  Object.assign(castle.rooms[boss], { template })
-  rooms[boss] = createRoom(
-    plan,
-    exits.map(({ door }) => plan.doors[door]),
-    0,
-  )
-  comeInto(run, boss)
+  const by = plan.doors.findIndex((door) => door.side === side)
+  Object.assign(place, { template, exits: [{ ...exit, door: by }] })
+  rooms[castle.boss] = createRoom(plan, [plan.doors[by]], 0, furniture)
+  run.at = exit.to
+  enterRoom(run, castle.boss, by)
 }
 
 /** A run in which the hero has just walked in on the boss of this room. */

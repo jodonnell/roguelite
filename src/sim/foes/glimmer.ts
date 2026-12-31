@@ -12,7 +12,7 @@ const REST_STEPS = 30
  */
 export const glimmer: FoeKind = {
   name: "Glimmer",
-  mark: "j",
+  mark: "J",
   width: 58,
   height: 58,
   health: 1,
@@ -20,6 +20,7 @@ export const glimmer: FoeKind = {
   touch: 0,
   flies: true,
   helps: true,
+  byCandle: true,
   isHarmless: () => true,
   gold: 1,
   act(foe, run) {

@@ -179,6 +179,7 @@ export const createChroniclePage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen, legacy }) {
       if (screen.name !== "chronicle") return
       make()

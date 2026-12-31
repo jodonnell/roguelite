@@ -7,6 +7,8 @@ import { type DeedName, deedNames, deedOf } from "./index"
 /** The deeds in a run: those done before it, those done in it, and what counts. */
 export type RunDeeds = {
   known: readonly DeedName[]
+  /** Those that make this heir stronger. */
+  boons: readonly DeedName[]
   done: DeedName[]
   feats: Feats
   /** What the hero had at the end of the last step. */
@@ -17,9 +19,10 @@ const LOOKS_EVERY = STEPS_PER_SECOND / 2
 
 export const createDeeds = (
   known: readonly DeedName[],
+  boons: readonly DeedName[],
   at: number,
   health: number,
-): RunDeeds => ({ known, done: [], feats: createFeats(at), health })
+): RunDeeds => ({ known, boons, done: [], feats: createFeats(at), health })
 
 /** Counts what has just happened, and sees whether that was a deed. */
 export const stepDeeds = (run: Run) => {

@@ -158,6 +158,7 @@ export const createGatePage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen, legacy }) {
       isLit = false
       told = ""

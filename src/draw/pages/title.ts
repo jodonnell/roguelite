@@ -102,6 +102,7 @@ export const createTitlePage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter() {},
     draw({ screen }, { seconds, shown }) {
       if (screen.name === "title") choices = screen.choices

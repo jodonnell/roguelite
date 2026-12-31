@@ -5,10 +5,22 @@ import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { spillCake, scatterGold } from "@/src/sim/loot"
 import { kindOf } from "@/src/sim/stepFoes"
-import { play, playUntil } from "../play"
+import { newRun, play, playUntil } from "../play"
 import { addFoe, litRun } from "./lit"
 
 const roomOf = (run: ReturnType<typeof litRun>) => run.rooms[run.at]
+
+describe("a castle without a candle", () => {
+  it("has nobody in it whom only a candle brings, whichever heir it is", () => {
+    const lost = Array.from({ length: 20 }, (_, gone) =>
+      Array.from({ length: 6 }, (_, seed) => newRun({ seed: seed + 1, gone })),
+    )
+      .flat()
+      .flatMap((run) => run.rooms.flatMap(({ foes }) => foes))
+      .filter(({ kind }) => kindOf(kind).byCandle)
+    expect(lost).toEqual([])
+  })
+})
 
 describe("the timid taper", () => {
   const withCake = (...lit: Parameters<typeof litRun>) => {

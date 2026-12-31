@@ -1,4 +1,5 @@
 import { isLit } from "./candles/candles"
+import { byBoldness } from "./climb"
 import type { Foe, FoeKind } from "./foes/foe"
 import { isInSight } from "./sight"
 import type { Run } from "./state"
@@ -10,19 +11,30 @@ import { kindOf } from "./stepFoes"
  * Nothing in the file of a foe has to know of this.
  */
 
+/*
+ * Where they are bold, more of them have a turn at once, and wait less for each other.
+ * What each of these is, is told for the kindest room and for the boldest.
+ */
+
 /** For so many foes there is one turn more at the same time. */
-const FOES_PER_TURN = 3
-const MOST_TURNS = 3
+const FOES_PER_TURN = [3, 2] as const
+const MOST_TURNS = [3, 4] as const
 /** From one wind-up to the next, so that each is seen to begin. */
-const BEGINS_APART = 14
+const BEGINS_APART = [14, 9] as const
 /** From one strike to the next: time to be done with the first. */
-export const LANDS_APART = 20
+const LANDS_APART = [20, 13] as const
 /** After this much of a strike another may begin: some go on for long. */
 const STRIKES_FOR = 30
 
 /** How many of so many foes may attack at the same time. */
-export const turnsIn = (foes: number) =>
-  Math.min(MOST_TURNS, Math.ceil(foes / FOES_PER_TURN))
+export const turnsIn = (foes: number, boldness = 0) =>
+  Math.min(
+    Math.round(byBoldness(boldness, ...MOST_TURNS)),
+    Math.ceil(foes / byBoldness(boldness, ...FOES_PER_TURN)),
+  )
+/** How many steps there are at least from one strike to the next. */
+export const landsApart = (boldness = 0) =>
+  Math.round(byBoldness(boldness, ...LANDS_APART))
 
 /** Two that do something together have one turn between them. */
 const isFollower = ({ bond }: Foe) => !!bond && !bond.isLead
@@ -49,14 +61,17 @@ const othersThan = (foe: Foe, run: Run) =>
 
 export const mayBegin = (foe: Foe, run: Run): boolean => {
   const others = othersThan(foe, run)
+  const { boldness } = run.rooms[run.at]
+  const apart = byBoldness(boldness, ...BEGINS_APART)
   const attacking = others.filter(
     (other) => isAttacking(other) && !isFollower(other),
   )
   const more = isLit(run, "fullHouse") ? 1 : 0
-  if (attacking.length >= turnsIn(others.length + 1) + more) return false
+  if (attacking.length >= turnsIn(others.length + 1, boldness) + more)
+    return false
   if (
     attacking.some(
-      ({ mood, moodSteps }) => mood === "windup" && moodSteps < BEGINS_APART,
+      ({ mood, moodSteps }) => mood === "windup" && moodSteps < apart,
     )
   )
     return false
@@ -73,7 +88,8 @@ export const isTooSoon = (foe: Foe, run: Run) =>
       other.id !== foe.bond?.mate &&
       (other.mood === "strike" || other.mood === "rest") &&
       // Two together have acted before all others in this step.
-      other.moodSteps - (other.bond ? 1 : 0) < LANDS_APART,
+      other.moodSteps - (other.bond ? 1 : 0) <
+        landsApart(run.rooms[run.at].boldness),
   )
 
 /** Lets a foe do what it wants to in this step, if that is its turn. */

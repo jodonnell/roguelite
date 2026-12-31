@@ -165,14 +165,14 @@ describe("the chronicle", () => {
   it("names children after deeds, and makes heirs a little better", () => {
     const names = (deeds: DeedName[]) =>
       Array.from({ length: 200 }, (_, random) =>
-        drawHeirs({ random }, deeds).map(({ name }) => name),
+        drawHeirs({ random }, undefined, deeds).map(({ name }) => name),
       ).flat()
     const isOops = (name: string) => name.startsWith("Oops ")
     expect(names([]).some(isOops)).toBe(false)
     expect(names(["shortReign"]).some(isOops)).toBe(true)
     const [heir] = drawHeirs({ random: 1 })
     const plain = statsOf(heir, {})
-    const better = statsOf(heir, {}, null, ["byAThread", "crownsOff"])
+    const better = statsOf(heir, {}, null, {}, ["byAThread", "crownsOff"])
     expect(better.health).toBeGreaterThan(plain.health)
     expect({ ...better, health: plain.health }).toEqual(plain)
   })
@@ -181,7 +181,7 @@ describe("the chronicle", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
       const heir = { name: "Wren", hero, quirk: "storyteller" } as const
       const plain = statsOf(heir, {})
-      const all = statsOf(heir, {}, null, deedNames)
+      const all = statsOf(heir, {}, null, {}, deedNames)
       for (const stat of ["health", "damage", "speed", "goldShare"] as const) {
         expect(all[stat] / plain[stat]).toBeLessThan(1.35)
       }
