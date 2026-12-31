@@ -4,28 +4,41 @@ import type { HeroKind } from "./hero"
 export const foxglove: HeroKind = {
   name: "Foxglove Witch",
   blurb:
-    "Plants foxgloves, and sends her fireflies from one to the next. Frail.",
+    "Throws light from afar, best through her own foxgloves. Frail, and lost in a corner.",
   knack: "Plant, or hold to change places",
+  attack: "Throw or gather light",
+  dash: "Blink, or into a flower",
   stats: {
     ...PLAIN_STATS,
-    health: 95,
-    speed: 9.5,
-    weight: 0.9,
-    damage: 7,
-    push: 0.8,
-    reach: 150,
-    windup: 5,
-    active: 4,
-    recovery: 10,
-    // Her staff holds her up like a parasol, as long as jump is held.
-    floatSpeed: 10,
+    health: 65,
+    speed: 9,
+    weight: 0.8,
+    // She comes down slowly, and most of all under her staff, as under a parasol.
+    gravity: 0.9,
+    fallSpeed: 18,
+    floatSpeed: 5,
+    ownAttack: "foxglove",
+    ownDash: "foxglove",
+    dashSteps: 7,
+    dashRest: 46,
+    // A push takes a quarter of it, a small light somewhat more than all of it, and a
+    // large one six times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
+    damage: 8,
+    plunge: 0.8,
+    lunge: 0,
+    recoil: 7,
+    // As far as she pushes. Her light flies about six times as far.
+    reach: 120,
+    windup: 3,
+    active: 3,
+    recovery: 9,
     fireflyDamage: 9,
     fireflyRest: 10,
     casts: 2,
   },
   weapon: {
     name: "Lantern Staff",
-    blurb: "A light at the end of a staff. The fireflies like it.",
+    blurb: "It throws light as far as she can plant. Up close it is a stick.",
   },
-  hand: { strength: 0.8, tempo: 0.85, arm: 1 },
+  hand: { strength: 0.7, tempo: 0.9, arm: 1 },
 }

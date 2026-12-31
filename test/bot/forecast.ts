@@ -31,10 +31,12 @@ const copyFoe = (foe: Foe): Foe => ({
   bond: foe.bond && { ...foe.bond },
 })
 
+const copyShot = (shot: Shot): Shot => ({ ...shot, struck: [...shot.struck] })
+
 export const see = (run: Run): Sight => ({
   step: run.step,
   foes: run.rooms[run.at].foes.map(copyFoe),
-  shots: run.shots.filter((s) => !s.isFriendly).map((shot) => ({ ...shot })),
+  shots: run.shots.filter((s) => !s.isFriendly).map(copyShot),
 })
 
 /** Where a trap hurts, and how much. */
@@ -98,10 +100,11 @@ export const forecast = (
     ...run,
     finds: structuredClone(run.finds),
     odd: structuredClone(run.odd),
+    secrets: structuredClone(run.secrets),
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,
-    shots: sight.shots.map((shot) => ({ ...shot })),
+    shots: sight.shots.map(copyShot),
     events: [],
   }
   const still = room.foes.filter(({ id }) => overlooked.has(id))
@@ -123,7 +126,7 @@ export const forecast = (
     if (step <= run.step) continue
     seen.push({
       foes: [...others, ...still].map(copyFoe),
-      shots: world.shots.map((shot) => ({ ...shot })),
+      shots: world.shots.map(copyShot),
       dangers: hasTraps ? dangersIn(room) : [],
       house: houseBoxIn(world),
     })

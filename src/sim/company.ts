@@ -18,8 +18,10 @@ import { createFoe, kindOf } from "./stepFoes"
 
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
+/** No more come along than so many for each heir that has gone. */
+const FOR_EACH_GONE = 2
 /** So many come along in the first room after those, and in the last one. */
-const COMPANY = { least: 2, most: 6 }
+const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.7
 /** How much more gold there is with each room. */
@@ -100,8 +102,9 @@ const placesNear = (
 }
 
 /**
- * Lets others come along with the foes of a room that is this far away. If it is
- * crowded, as rooms with traps are, it only gets richer.
+ * Lets others come along with the foes of a room that is this far away, and so many
+ * more in a castle that is full. If it is crowded, as rooms with traps are, it only
+ * gets richer.
  */
 export const addCompany = (
   keeper: Keeper,
@@ -111,7 +114,13 @@ export const addCompany = (
     away,
     gone,
     isCrowded,
-  }: Readonly<{ away: number; gone: number; isCrowded: boolean }>,
+    more = 0,
+  }: Readonly<{
+    away: number
+    gone: number
+    isCrowded: boolean
+    more?: number
+  }>,
 ) => {
   const { has } = almanacFor(gone)
   room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
@@ -121,10 +130,10 @@ export const addCompany = (
   if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
   const { least, most } = COMPANY
+  // The first heirs meet few at once.
   const bold =
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
-  // The first heirs meet few at once.
-  const count = Math.min(gone, bold)
+  const count = Math.min(FOR_EACH_GONE * gone, bold) + more
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const names = (kindOf(friend.kind).goesWith ?? []).filter((name) =>

@@ -1,7 +1,7 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
-import { keepChanged } from "./bag"
 import { findOf } from "./index"
+import { isKnackDash } from "./knackUse"
 import { stepOffers } from "./offers"
 
 /**
@@ -21,6 +21,8 @@ const hear = (run: Run, event: GameEvent, isOwn: boolean) => {
   for (const name of run.finds.has) {
     // When a run is over, only what ended it can still be heard.
     if (run.ending && event.type !== "heroHurt") return
+    // It may have lost some of them by what it has just heard.
+    if (!run.finds.has.includes(name)) continue
     const listen = findOf(name).on?.[event.type] as Hear | undefined
     listen?.(run, event, isOwn)
   }
@@ -46,7 +48,8 @@ export const holdFinds = ({ finds: { things } }: Run) => {
 
 /** Lets all finds do what they do, by what has happened in this step. */
 export const stepFinds = (run: Run) => {
-  keepChanged(run)
+  run.finds.force = 1
+  run.finds.stretch = 1
   if (run.finds.at !== run.at) {
     run.finds.at = run.at
     run.finds.things = []
@@ -58,7 +61,11 @@ export const stepFinds = (run: Run) => {
     moveThings(run)
   }
   for (let i = 0; i < Math.min(run.events.length, MOST_HEARD); i += 1) {
-    hear(run, run.events[i], i < own)
+    const event = run.events[i]
+    hear(run, event, i < own)
+    if (!isKnackDash(event)) continue
+    const { x, y } = event
+    hear(run, { type: "dash", x, y, direction: run.hero.facing }, i < own)
   }
   if (run.ending) run.finds.things = []
   stepOffers(run)

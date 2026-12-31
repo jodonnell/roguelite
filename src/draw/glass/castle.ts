@@ -1,6 +1,7 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
-import { boardCells } from "@/src/sim/furniture/boards"
+import { allFurniture } from "@/src/sim/furniture"
+import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import type { Cell, Grid } from "@/src/sim/grid"
 import {
   gridWith,
@@ -45,15 +46,16 @@ const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
 const lasting = (grid: Grid, { pieces, siege }: Room): Grid => {
-  const floors = pieces
-    .filter(({ kind }) => kind === "boards")
-    .map((piece) => boardCells(piece))
+  const stones = pieces.flatMap((piece) => {
+    const kind: FurnitureKind = allFurniture()[piece.kind]
+    return kind.stones?.(piece) ?? []
+  })
   const painted = grid.map((cells, row) =>
     cells.map((cell, column) => {
-      const isBoard = floors.some(
+      const isTaken = stones.some(
         (one) => one.row === row && column >= one.from && column < one.to,
       )
-      return isPainted(cell) && !isBoard ? cell : "empty"
+      return isPainted(cell) && !isTaken ? cell : "empty"
     }),
   )
   for (const { column, row, was } of siege?.bars ?? []) {
@@ -81,15 +83,43 @@ export const doorsFrom = ({ castle }: Run, from: number) => {
   return doors
 }
 
+/** The room that a room behind a room is behind, if it is one. */
+const roomBefore = ({ castle, secrets }: Run, room: number) => {
+  if (rooms[castle.rooms[room].template].kind !== "hidden") return null
+  return secrets.laid.find(({ way }) => way?.to === room)?.room ?? null
+}
+
 const BOSS_MOOD: MoodName = "tempest"
 /** A part of the castle has about so many rooms, and there are at least so many. */
 const PART_ROOMS = 3
 const LEAST_PARTS = 3
 
+/**
+ * All rooms, the nearest to the start first. Ways that were walled up don't count, or
+ * the castle would change its colors when one is opened. What is only behind such
+ * a way belongs to the room that it is behind.
+ */
+const roomsByDoors = ({ castle, secrets }: Run) => {
+  const isWalled = (room: number, door: number) =>
+    secrets.laid.some(
+      ({ room: here, way }) =>
+        way &&
+        ((room === here && door === way.door) ||
+          (room === way.to && door === way.by)),
+    )
+  const found = new Set([castle.start])
+  for (const room of found) {
+    for (const { door, to } of castle.rooms[room].exits) {
+      if (!isWalled(room, door)) found.add(to)
+    }
+  }
+  return [...found]
+}
+
 /** Which part of the castle a room is in, counted on the way from the start. */
 const partOf = (run: Run, room: number) => {
-  const { start, boss } = run.castle
-  const way = [...doorsFrom(run, start).keys()].filter((one) => one !== boss)
+  const { boss } = run.castle
+  const way = roomsByDoors(run).filter((one) => one !== boss)
   const parts = Math.max(LEAST_PARTS, Math.round(way.length / PART_ROOMS))
   return Math.floor((Math.max(0, way.indexOf(room)) * parts) / way.length)
 }
@@ -100,6 +130,8 @@ const partOf = (run: Run, room: number) => {
  */
 export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   if (room === run.castle.boss) return BOSS_MOOD
+  const before = roomBefore(run, room)
+  if (before !== null) return moodOf(run, seed, before)
   const names = (Object.keys(moods) as MoodName[])
     .filter((name) => name !== BOSS_MOOD)
     .sort(
@@ -110,17 +142,28 @@ export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   return names[partOf(run, room) % names.length]
 }
 
+/** Where the ways of a room lead that are walled up, or were before one opened them. */
+const walledTo = ({ secrets }: Run, room: number): number[] =>
+  secrets.laid.flatMap(({ room: from, way }) => {
+    if (!way) return []
+    if (from === room) return [way.to]
+    return way.to === room ? [from] : []
+  })
+
 /** The map has places below 0, and this many aren't enough to get there. */
 const FAR_OFF = 6000
 
 /**
  * Which of so many windows a room has: by its place on the map, or the next one if a
- * room behind its doors that comes before it has that already.
+ * room behind its doors that comes before it has that already. Ways that are walled up
+ * count from the start, or a window would change when one is opened.
  */
-const windowAt = ({ castle }: Run, room: number, count: number): number => {
+const windowAt = (run: Run, room: number, count: number): number => {
   const chosen: number[] = []
-  for (const { column, row, exits } of castle.rooms.slice(0, room + 1)) {
-    const taken = new Set(exits.map(({ to }) => chosen[to]))
+  const before = run.castle.rooms.slice(0, room + 1)
+  for (const [here, { column, row, exits }] of before.entries()) {
+    const next = [...exits.map(({ to }) => to), ...walledTo(run, here)]
+    const taken = new Set(next.map((to) => chosen[to]))
     let at = (FAR_OFF + column + 2 * row) % count
     for (let i = 1; i < count && taken.has(at); i += 1) at = (at + 1) % count
     chosen.push(at)
@@ -137,26 +180,25 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const { template } = run.castle.rooms[room]
+  // What has come open since then is drawn over it, so it needn't be painted anew.
+  const { grid, doors } = run.rooms[room].painted ?? run.rooms[room]
+  const { template, exits } = run.castle.rooms[room]
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
   const willShut = room !== run.at && isShut
   const plan = planned(rooms[template])
   const { ledges, greats, slopes } = plan
   return {
-    grid: lasting(
-      willShut ? gridWith(plan, []) : run.rooms[room].grid,
-      run.rooms[room],
-    ),
+    grid: lasting(willShut ? gridWith(plan, []) : grid, run.rooms[room]),
     leaves: findLeaves(plan.grid).map(({ column, row, length }) => ({
       column,
       row,
       length,
     })),
-    ways: run.rooms[room].doors.map(({ side, box }, i) => ({
+    ways: doors.map(({ side, box }, i) => ({
       side,
       box,
-      to: moodOf(run, seed, run.castle.rooms[room].exits[i].to),
+      to: moodOf(run, seed, exits[i]?.to ?? room),
       isShut,
     })),
     looks: { ledges, greats, slopes },
@@ -167,14 +209,20 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   }
 }
 
+/** What is behind a wall of this room that may give way at any moment. */
+const hiddenFrom = ({ secrets, at }: Run): number[] =>
+  secrets.laid.flatMap(({ room, way, isSolved }) =>
+    room === at && way && !isSolved ? [way.to] : [],
+  )
+
 /** The room itself, then those behind its doors, and so on, up to `far` doors. */
 export const roomsAround = (run: Run, far: number): number[] => {
   const found = new Map([[run.at, 0]])
   for (const [room, doors] of found) {
     if (doors === far) continue
-    for (const next of run.castle.rooms[room].exits.map(({ to }) => to)) {
-      if (!found.has(next)) found.set(next, doors + 1)
-    }
+    const next = run.castle.rooms[room].exits.map(({ to }) => to)
+    if (room === run.at) next.push(...hiddenFrom(run))
+    for (const one of next) if (!found.has(one)) found.set(one, doors + 1)
   }
   return [...found.keys()]
 }

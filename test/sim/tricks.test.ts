@@ -1,55 +1,21 @@
 import { describe, expect, it } from "vitest"
 import type { Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { sendHome } from "@/src/sim/stepFoes"
 import { CALM_STEPS } from "@/src/sim/tricks"
-import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { upgrades } from "@/src/sim/upgrades"
 import type { Input } from "@/src/sim/input"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
-import { play, playUntil, runIn } from "./play"
+import { play, playUntil } from "./play"
+import { foesOf, isFree, typesOf, wearing } from "./tricks/wearing"
 import { apart, EMPTY, HALL, lostBy, wield } from "./weapons/wield"
 
 /*
  * What the upgrades do that change how one fights, and not only numbers.
  */
-
-const foesOf = (run: Run) => run.rooms[run.at].foes
-const isFree = ({ hero }: Run) => hero.move === "free"
-const typesOf = (events: ReturnType<typeof play>) =>
-  events.map(({ type }) => type)
-
-type Outfit = Readonly<{ hero?: HeroName; level?: number; floor?: string }>
-
-/** A run with an upgrade, among foes that do nothing. */
-const wearing = (
-  name: UpgradeName,
-  { hero = "bellguard", level = 1, floor = "#......@.......#" }: Outfit = {},
-): Run => {
-  const heir: Heir = { name: "Wren", hero, quirk: "storyteller" }
-  const run = runIn(
-    `
-################
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-${floor}
-################
-`,
-    { heir, stats: statsOf(heir, { [name]: level }) },
-  )
-  for (const foe of foesOf(run)) {
-    foe.mood = "rest"
-    foe.moodSteps = -10_000
-  }
-  return run
-}
 
 describe("the spare egg", () => {
   const fall = (run: Run) => {
@@ -135,7 +101,8 @@ describe("the bramble garters", () => {
   /** Dashes through two foes, with nothing that could hurt the hero. */
   const dashThrough = (level: number) => {
     const run = wearing("brambleGarters", { level, floor: "#..@.c..c......#" })
-    run.stats.dashes = 1
+    // A dash that hits nobody by itself.
+    Object.assign(run.stats, { dashes: 1, ownDash: null })
     run.hero.safeSteps = 1000
     run.hero.dashes = 1
     const events = play(run, { dash: true }, 1)
@@ -289,10 +256,10 @@ describe("the jar with a loose lid", () => {
 
   it("lets fireflies out by itself, now and then as the hero swings", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
-      const [first, ...others] = swingFor(
-        wearing("fireflyJar", { hero, floor: FAR }),
-        12,
-      )
+      const run = wearing("fireflyJar", { hero, floor: FAR })
+      // Some heroes hit from afar as well.
+      for (const foe of run.rooms[run.at].foes) foe.health = 10_000
+      const [first, ...others] = swingFor(run, 12)
       expect(first, hero).toBe(1)
       expect(others, hero).toContain(0)
       expect(others, hero).toContain(1)

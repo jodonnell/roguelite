@@ -9,7 +9,7 @@ import type { Castle } from "./castle"
  */
 
 /** After so many heirs a family has learned enough for foes as bold as they get. */
-const LEARNED_BY = 3
+const LEARNED_BY = 2
 
 /** This far from the start they are as they are drawn. */
 const KIND_UNTIL = 1

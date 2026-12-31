@@ -1,0 +1,185 @@
+import { holdStill } from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
+import { hurtFoe, stingFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import {
+  type Bee,
+  type BeekeeperKnack,
+  createBees,
+  flyTo,
+  foeWith,
+  middleOf,
+  setTask,
+  tell,
+} from "./bees/bee"
+import { guard, lie } from "./bees/guard"
+import {
+  afterLift,
+  flyKeeper,
+  letGo,
+  stepLift,
+  tryFly,
+  tryLift,
+} from "./bees/lift"
+import { readStroke, send } from "./bees/order"
+import type { Knack } from "./knack"
+
+/*
+ * She hardly hurts anybody herself: her five bees do, and she commands them. Each
+ * is either on a foe, or at home, where it guards her and helps to carry her.
+ */
+
+const FIRST_STING = 12
+const STING_EVERY = 24
+/** As it comes down on a foe, a bee stings harder, and stops it. */
+const FIRST_DAMAGE = 1.8
+const FIRST_PUSH = 0.25
+
+const OUT_SPEED = 21
+const CARRY_SPEED = 34
+const HOME_SPEED = 26
+/** From where its foe fell, it goes on to another that is as near as this. */
+const NEXT_WITHIN = 460
+
+/** They circle around the hive on their keeper's back. */
+const CIRCLE_BEHIND = 54
+const CIRCLE_ACROSS = 46
+const CIRCLE_DOWN = 26
+const CIRCLE_STEPS = 15
+
+const placeAtHome = ({ hero, step, stats }: Run, i: number) => {
+  const turn = step / CIRCLE_STEPS + (i / stats.bees) * Math.PI * 2
+  return {
+    x: hero.x - hero.facing * CIRCLE_BEHIND + Math.cos(turn) * CIRCLE_ACROSS,
+    y: hero.y - hero.height * 0.74 + Math.sin(turn) * CIRCLE_DOWN,
+  }
+}
+
+/** Side by side over whom they carry. */
+const placeOver = (run: Run, i: number, foe: Foe | undefined) => {
+  const { x, y, width, height } = foe ?? run.hero
+  const { bees } = run.stats
+  const aside = bees > 1 ? (i / (bees - 1) - 0.5) * (width + 44) : 0
+  const bob = Math.sin(run.step * 0.5 + i * 2) * 4
+  return { x: x + aside, y: y - height - 14 - (i % 2) * 14 + bob }
+}
+
+/** Has them all with their keeper at once. */
+const gather = ({ bees }: BeekeeperKnack, run: Run) => {
+  bees.forEach((bee, i) => {
+    setTask(bee, "home")
+    Object.assign(bee, placeAtHome(run, i), { vx: 0, vy: 0 })
+    holdStill(bee)
+  })
+}
+
+const nextFoe = ({ rooms, at }: Run, bee: Bee): Foe | undefined => {
+  const awayOf = (foe: Foe) => {
+    const { x, y } = middleOf(foe)
+    return Math.hypot(x - bee.x, y - bee.y)
+  }
+  return rooms[at].foes
+    .filter((foe) => awayOf(foe) < NEXT_WITHIN)
+    .sort((a, b) => awayOf(a) - awayOf(b))[0]
+}
+
+/** Its foe, or the next one if that has fallen. */
+const foeOf = (run: Run, bee: Bee): Foe | undefined => {
+  const foe = foeWith(run, bee.foe)
+  if (foe) return foe
+  const next = nextFoe(run, bee)
+  if (!next) return undefined
+  bee.foe = next.id
+  setTask(bee, "out")
+  return next
+}
+
+const attack = (run: Run, bee: Bee, i: number) => {
+  const foe = foeOf(run, bee)
+  if (!foe) {
+    setTask(bee, "home")
+    return
+  }
+  const { x, y } = middleOf(foe)
+  // Each buzzes about in a place of its own.
+  const turn = run.step / 5 + i * 2.4
+  const around = {
+    x: x + Math.cos(turn) * foe.width * 0.36,
+    y: y + Math.sin(turn * 1.3) * foe.height * 0.36,
+  }
+  const isThere = flyTo(bee, around, OUT_SPEED, bee.task === "out" ? 0.4 : 0.5)
+  if (bee.task === "out") {
+    if (!isThere) return
+    setTask(bee, "sting")
+    const damage = run.stats.beeDamage * FIRST_DAMAGE
+    const way = bee.vx < 0 ? -1 : 1
+    hurtFoe(run, foe, damage, way, { kind: "knack", push: FIRST_PUSH })
+    return
+  }
+  if (bee.taskSteps % STING_EVERY !== FIRST_STING) return
+  if (stingFoe(run, foe, run.stats.beeDamage)) {
+    tell(run, "sting", middleOf(bee))
+  }
+  bee.stings -= 1
+  if (bee.stings === 0) setTask(bee, "home")
+}
+
+export const beekeeper: Knack<BeekeeperKnack> = {
+  create: () => ({
+    of: "beekeeper",
+    bees: [],
+    lift: null,
+    flung: null,
+    stroke: 0,
+  }),
+
+  step(state, run) {
+    if (state.bees.length === 0) {
+      state.bees = createBees(run)
+      gather(state, run)
+    }
+    tryLift(state, run)
+    tryFly(state, run)
+    stepLift(state, run)
+  },
+
+  move: flyKeeper,
+
+  // No shield is of use against the floor.
+  strike({ flung, lift }, _, blow) {
+    if (blow.kind !== "knack") return
+    const isOwn = flung?.struck[0] === blow.foe.id || lift?.foe === blow.foe.id
+    if (isOwn || !flung) blow.isMighty = true
+  },
+
+  // A plunge or a throw points as well, once it has landed.
+  hit(state, run, { kind, foe }) {
+    if (kind === "plunge" || kind === "throw") send(state, run, foe)
+  },
+
+  takes: guard,
+
+  after(state, run) {
+    readStroke(state, run)
+    afterLift(state, run)
+    const { bees } = state
+    bees.forEach((bee, i) => {
+      holdStill(bee)
+      bee.taskSteps += 1
+      if (bee.task === "down") lie(run, bee)
+      else if (bee.task === "home") flyTo(bee, placeAtHome(run, i), HOME_SPEED)
+      else if (bee.task === "carry") {
+        flyTo(bee, placeOver(run, i, foeWith(run, bee.foe)), CARRY_SPEED, 0.6)
+      } else attack(run, bee, i)
+    })
+  },
+
+  // Nobody carries anything on when their keeper is hurt.
+  hurt: letGo,
+
+  enteredRoom(state, run) {
+    state.lift = null
+    state.flung = null
+    gather(state, run)
+  },
+}

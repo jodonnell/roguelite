@@ -1,0 +1,310 @@
+import { describe, expect, it } from "vitest"
+import { secrets } from "@/src/sim/secrets"
+import { CELL } from "@/src/sim/grid"
+import { rooms } from "@/src/sim/rooms"
+import { SECRETS } from "@/src/sim/secrets/lay"
+import { SECRET_NAMES } from "@/src/sim/secrets/names"
+import {
+  countPanes,
+  isWhole,
+  PANES_EACH,
+  type Panes,
+} from "@/src/sim/secrets/window"
+import { FAMILY_STEPS } from "@/src/sim/secrets/family"
+import { createFoe } from "@/src/sim/stepFoes"
+import { homeOf } from "@/src/sim/folk/ajar"
+import { hurtHero } from "@/src/sim/hurt"
+import { newRun, play, playUntil } from "../play"
+import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
+import { partsOf, pieceIn, solve } from "@/src/sim/secrets/secret"
+import { askedOf } from "@/src/sim/stepFurniture"
+
+const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
+
+describe("the secrets of a castle", () => {
+  it("are of other kinds, and in rooms of their own", () => {
+    for (const seed of SEEDS) {
+      const { castle, secrets: hidden } = newRun({ seed })
+      const { laid } = hidden
+      expect(laid.length).toBeGreaterThanOrEqual(SECRETS - 1)
+      expect(new Set(laid.map(({ kind }) => kind)).size).toBe(laid.length)
+      const rooms = laid.flatMap(({ room, sign, way }) => [
+        room,
+        ...(sign ? [sign.room] : []),
+        ...(way ? [way.to] : []),
+      ])
+      expect(new Set(rooms).size).toBe(rooms.length)
+      expect(rooms).not.toContain(castle.boss)
+    }
+  })
+
+  it("leave a lodger alone", () => {
+    for (const seed of SEEDS) {
+      const run = newRun({ seed, candles: ["lodger"] })
+      const taken = run.secrets.laid.map(({ room }) => room)
+      expect(taken).not.toContain(run.castle.lodger)
+    }
+  })
+
+  it("are all there now and then", () => {
+    const kinds = new Set(
+      Array.from({ length: 150 }, (_, seed) => newRun({ seed })).flatMap(
+        (run) => run.secrets.laid.map(({ kind }) => kind),
+      ),
+    )
+    expect([...kinds].sort()).toEqual([...SECRET_NAMES].sort())
+  })
+
+  it("are the same for the same seed, and leave the rest as it is", () => {
+    const [one, other] = [1, 2].map(() => newRun({ seed: 3 }))
+    expect(one.secrets).toEqual(other.secrets)
+    const without = newRun({ seed: 3, panes: allBut("inTurn") })
+    expect(without.random).toBe(one.random)
+    expect(without.rooms.map(({ stands }) => stands).slice(0, 5)).toEqual(
+      one.rooms.map(({ stands }) => stands).slice(0, 5),
+    )
+  })
+
+  it("are first those whose panes are still missing", () => {
+    for (const seed of SEEDS) {
+      const { laid } = newRun({ seed, panes: allBut("inTurn") }).secrets
+      if (laid.some(({ kind }) => kind === "inTurn"))
+        expect(laid[0].kind).toBe("inTurn")
+    }
+  })
+
+  it("don't show on the map: nothing leads to a room behind a room", () => {
+    for (const seed of SEEDS) {
+      const { castle } = newRun({ seed, panes: allBut("roomBehind") })
+      const hidden = castle.rooms.findIndex(
+        ({ template }) => rooms[template].kind === "hidden",
+      )
+      const leads = castle.rooms.flatMap(({ exits }) =>
+        exits.map(({ to }) => to),
+      )
+      expect(leads).not.toContain(hidden)
+      expect(castle.rooms[hidden]?.exits ?? []).toEqual([])
+    }
+  })
+
+  it("open no way out of a room that shuts its gates", () => {
+    const besieged = SEEDS.flatMap((seed) =>
+      (["sealedDoor", "roomBehind"] as const).flatMap((kind) => {
+        const run = newRun({ seed, panes: allBut(kind) })
+        return run.secrets.laid.flatMap(({ room, way }) =>
+          way ? [run.rooms[room], run.rooms[way.to]] : [],
+        )
+      }),
+    )
+    expect(besieged.length).toBeGreaterThan(0)
+    expect(besieged.filter(({ siege }) => siege)).toEqual([])
+  })
+
+  it("keep clear of a lectern", () => {
+    for (const seed of SEEDS) {
+      const run = newRun({ seed })
+      for (const laid of run.secrets.laid) {
+        for (const { x, y } of run.rooms[laid.room].lecterns) {
+          for (const part of partsOf(run, laid)) {
+            if (part.y !== y) continue
+            expect(Math.abs(part.x - x)).toBeGreaterThan(CELL)
+          }
+        }
+      }
+    }
+  })
+
+  it("are out of reach of every trap", () => {
+    let near = 0
+    for (let seed = 1; seed <= 150; seed += 1) {
+      const run = newRun({ seed })
+      for (const laid of run.secrets.laid) {
+        const { room, parts, sign } = laid
+        const all = [
+          ...parts.map((id) => ({ room, id })),
+          ...(sign ? [{ room: sign.room, id: sign.piece }] : []),
+        ]
+        for (const { room: at, id } of all) {
+          const { traps } = run.rooms[at]
+          const piece = pieceIn(run, at, id)
+          if (!piece || traps.length === 0) continue
+          near += 1
+          for (const { box } of traps) {
+            const isIn =
+              piece.x > box.left &&
+              piece.x < box.right &&
+              piece.y > box.top &&
+              piece.y <= box.bottom
+            expect(isIn, `${laid.kind}, seed ${seed}`).toBe(false)
+          }
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(0)
+  })
+
+  it("never glint, as what does is no secret", () => {
+    for (const name of SECRET_NAMES) {
+      const { run, laid } = castleWith(name)
+      const ids = [laid.room, laid.keptIn, laid.sign?.room ?? laid.room]
+      for (const room of ids) {
+        const hidden = new Set([...laid.parts, laid.keepsake, laid.sign?.piece])
+        run.at = room
+        for (const piece of run.rooms[room].pieces) {
+          if (hidden.has(piece.id)) expect(askedOf(piece, run)).toEqual([])
+        }
+      }
+    }
+  })
+
+  it("aren't in the castle of the first heir, which teaches", () => {
+    expect(newRun({ gone: 0 }).secrets.laid).toEqual([])
+    expect(newRun({ gone: 1 }).secrets.laid.length).toBeGreaterThan(0)
+  })
+
+  it("leave those who live in the castle alone", () => {
+    let homes = 0
+    for (const seed of SEEDS) {
+      const run = newRun({ seed, known: {} })
+      const lived = run.folk.guests.map(({ room }) => room)
+      homes += lived.length
+      for (const { room, sign, way } of run.secrets.laid) {
+        expect(lived).not.toContain(room)
+        expect(lived).not.toContain(sign?.room)
+        expect(lived).not.toContain(way?.to)
+      }
+    }
+    expect(homes).toBeGreaterThan(0)
+  })
+
+  it("keep clear of the wall that Ajar belongs in", () => {
+    let near = 0
+    for (let seed = 240; seed <= 310; seed += 1) {
+      const run = newRun({ seed, known: {} })
+      const ajar = run.folk.guests.find(({ name }) => name === "ajar")
+      if (!ajar) continue
+      const home = homeOf(ajar)
+      for (const laid of run.secrets.laid) {
+        if (laid.room !== home.room) continue
+        near += 1
+        for (const part of partsOf(run, laid)) {
+          const isBeside =
+            part.y === home.y && Math.abs(part.x - home.x) <= 2 * CELL
+          expect(isBeside, `${laid.kind}, seed ${seed}`).toBe(false)
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(0)
+  })
+
+  it("don't hide what lies there to be worn", () => {
+    let near = 0
+    for (let seed = 1; seed <= 150; seed += 1) {
+      const run = newRun({ seed })
+      for (const laid of run.secrets.laid) {
+        for (const { room, x, y } of run.gear.lying) {
+          if (room !== laid.room) continue
+          near += 1
+          for (const part of partsOf(run, laid)) {
+            const isBeside = part.y === y && Math.abs(part.x - x) <= CELL
+            expect(isBeside, `${laid.kind}, seed ${seed}`).toBe(false)
+          }
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(0)
+  })
+
+  it("are never needed: no way on is walled up for them", () => {
+    for (const seed of SEEDS) {
+      const { castle } = newRun({ seed })
+      const seen = new Set([castle.start])
+      for (const room of seen) {
+        for (const { to } of castle.rooms[room].exits) seen.add(to)
+      }
+      expect(seen.has(castle.boss)).toBe(true)
+    }
+  })
+
+  it.each(SECRET_NAMES)("say how one could know of %s", (name) => {
+    expect(secrets[name].sign.length).toBeGreaterThan(20)
+    expect(secrets[name].answer.length).toBeGreaterThan(20)
+  })
+})
+
+describe("a pane of the great window", () => {
+  const take = (panes: Panes) => {
+    const { run, laid } = castleWith("mothShelf")
+    run.panes = panes
+    goTo(run, laid.room)
+    solve(run, laid)
+    const keepsake = keepsakeOf(run, laid)
+    const events = playUntil(run, () => {
+      const { hero } = run
+      standAt(run, keepsake.x, keepsake.y + hero.height / 2)
+      return keepsake.state === "taken"
+    })
+    return { run, events, part: partOf(run, laid) }
+  }
+  const whatsIn = (events: ReturnType<typeof take>["events"]) =>
+    events.flatMap((event) => (event.type === "secret" ? [event.what] : []))
+
+  it("is there from then on", () => {
+    const { run, events } = take({})
+    expect(run.panes).toEqual({ mothShelf: 1 })
+    expect(whatsIn(events)).toContain("pane")
+  })
+
+  it("is gold when the family has it already", () => {
+    const { run, events } = take({ mothShelf: PANES_EACH })
+    expect(countPanes(run.panes)).toBe(PANES_EACH)
+    expect(whatsIn(events)).toContain("again")
+    const isGold = () => run.gold > 0 || run.rooms[run.at].loot.length > 0
+    expect(isGold()).toBe(true)
+  })
+
+  it("may be the last one", () => {
+    const { run, events } = take({ ...allBut("mothShelf"), mothShelf: 1 })
+    expect(isWhole(run.panes)).toBe(true)
+    expect(whatsIn(events)).toContain("whole")
+  })
+})
+
+describe("the family", () => {
+  const fall = (panes: Panes) => {
+    const run = newRun({ panes })
+    const { hero } = run
+    const foe = createFoe("omnibus", 500, hero.x + 300, hero.y)
+    foe.health = 1000
+    run.rooms[run.at].foes = [foe]
+    hero.safeSteps = 0
+    hero.health = 1
+    hurtHero(run, 50, hero.x + 10)
+    return { run, foe }
+  }
+
+  it("doesn't come before the window is whole", () => {
+    const { run } = fall(allBut("inTurn"))
+    play(run, {}, 60)
+    expect(run.ending).toBe("fallen")
+  })
+
+  it("comes when an heir falls, and strikes the foes", () => {
+    const { run, foe } = fall(allBut(null))
+    play(run, {}, 60)
+    expect(run.ending).toBeNull()
+    expect(run.hero.health).toBeGreaterThan(1)
+    play(run, {}, FAMILY_STEPS)
+    expect(foe.health).toBeLessThan(1000)
+  })
+
+  it("comes only once", () => {
+    const { run } = fall(allBut(null))
+    play(run, {}, FAMILY_STEPS + 60)
+    run.hero.safeSteps = 0
+    run.hero.health = 1
+    hurtHero(run, 50, run.hero.x + 10)
+    play(run, {}, 60)
+    expect(run.ending).toBe("fallen")
+  })
+})

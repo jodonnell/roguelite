@@ -1,23 +1,38 @@
 import { Container, Graphics } from "pixi.js"
-import type { FindName } from "@/src/sim/finds"
+import { type FindName, findOf } from "@/src/sim/finds"
+import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
+import { isWhole } from "@/src/sim/finds/eggshellCrown"
 import type { Thing } from "@/src/sim/finds/find"
+import { LATE_STEPS, lateFor } from "@/src/sim/finds/lateClock"
+import { SHADOW_WAITS } from "@/src/sim/finds/leftBehindShadow"
+import { BEAT_STEPS, isOnBeat } from "@/src/sim/finds/threeLeggedMetronome"
+import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
   bee,
+  bitingPurse,
+  chair,
   coldFlame,
   comet,
   egg,
   FLAME_LENGTH,
   flame,
+  headCrown,
+  moon,
   PUFF_SIZE,
   puff,
+  purse,
   slash,
   SLASH_REACH,
+  sun,
+  SUN_SIZE,
 } from "./bag/pictures"
 import { placeOf } from "./between"
+import { findLooks } from "./finds/index"
 import { drawHero } from "./hero"
-import { INK } from "./look"
+import { type HeroFigure, INK } from "./look"
 import { createCrowd } from "./things/crowd"
+import { propGlass } from "./things/props"
 
 /*
  * What finds do in a room: steam, bees, a comet and the like. It is as wide as it
@@ -29,6 +44,8 @@ type FindsView = Readonly<{
   back: Container
   front: Container
   draw: (run: Run, alpha: number) => void
+  /** Shows what the hero wears of them, once it is known where its head is. */
+  wear: (run: Run, spots: ReturnType<HeroFigure["spots"]>) => void
 }>
 
 type Place = Readonly<{ x: number; y: number }>
@@ -37,17 +54,23 @@ type Show = (thing: Thing, at: Place, moment: Moment) => void
 
 const TURN = Math.PI * 2
 const PUFFS = 11
-const FLAMES = 13
 /** How high a cold flame is. */
 const FLAME_HIGH = 72
-/** The shadow strikes when it is so old, and is gone at the end. */
-const SHADOW_WAITS = 30
+/** How far the sun of a bottle goes down. */
+const SINKS = 330
+/** The middle of a jar is so far over its foot. */
+const JAR_MIDDLE = 33
+/** For so long the purse has its mouth open. */
+const BITES = 11
+/** How far the hand of the metronome goes to each side, and how long it is. */
+const HAND = { turn: 0.72, long: 58, over: 176 }
 /** For so long the dragon's fire is there once it has come. */
 const FIRE_STEPS = 18
 /** Bees that wait fly around the hero this far off. */
 const SWARM = { wide: 62, high: 26, up: 96 }
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
+const hasFoes = ({ rooms, at }: Run) => rooms[at].foes.length > 0
 /** The same number for the same two each time, from 0 to 1. */
 const scatter = (a: number, b: number) => {
   const wild = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453
@@ -55,10 +78,28 @@ const scatter = (a: number, b: number) => {
 }
 
 export const createFindsView = (): FindsView => {
-  const clouds = createCrowd([puff, coldFlame, flame, slash])
+  const [jar] = propGlass.jar
+  const echo = findLooks.jamJarEcho.emblem
+  const clock = findLooks.lateClock.emblem
+  const hush = findLooks.librariansShush.emblem
+  const clouds = createCrowd([sun, moon, puff, coldFlame, flame, slash])
   const shadows = new Container()
   const under = new Graphics()
-  const small = createCrowd([egg, comet, bee])
+  /** Lightning is seen in front of steam. */
+  const bolts = new Graphics()
+  const small = createCrowd([
+    echo,
+    clock,
+    hush,
+    egg,
+    comet,
+    bee,
+    jar,
+    chair,
+    purse,
+    bitingPurse,
+  ])
+  const worn = createCrowd([headCrown])
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
   const cast = new Map<Thing, Container>()
@@ -87,10 +128,15 @@ export const createFindsView = (): FindsView => {
     }
   }
 
-  const candle: Show = ({ age, reach }, at, { alpha, now }) => {
+  const candle: Show = ({ age, reach }, at, { run, alpha, now }) => {
     const grown = clamp((age + alpha) / 14)
-    for (let i = 0; i < FLAMES; i += 1) {
-      const way = (i / FLAMES) * TURN + now * 0.012
+    const flames = run.finds.tallies.lastCandleEnd ?? 0
+    // So that one sees how far they burn, however few there are.
+    under
+      .circle(at.x, at.y, reach * grown)
+      .stroke({ color: "#8ac0ff", width: 3, alpha: 0.12 + flames * 0.03 })
+    for (let i = 0; i < flames; i += 1) {
+      const way = (i / flames) * TURN + now * 0.022
       const high = 0.82 + 0.18 * Math.sin(now * 0.21 + i * 2.4)
       // Their tips are as far out as they burn.
       const far = (reach - FLAME_HIGH * high) * grown
@@ -157,13 +203,14 @@ export const createFindsView = (): FindsView => {
       [14, "#ffd83e"],
       [6, "#fffbe0"],
     ] as const) {
-      under.moveTo(points[0].x, points[0].y)
-      for (const point of points.slice(1)) under.lineTo(point.x, point.y)
-      under.stroke({ color, width: width * thick, join: "miter", cap: "butt" })
+      bolts.moveTo(points[0].x, points[0].y)
+      for (const point of points.slice(1)) bolts.lineTo(point.x, point.y)
+      bolts.stroke({ color, width: width * thick, join: "miter", cap: "butt" })
     }
   }
 
-  const runsRound: Show = ({ reach }, at, { run, alpha }) => {
+  const runsRound: Show = (thing, at, { run, alpha }) => {
+    const { reach, since } = thing
     const hero = placeOf(run.hero, alpha)
     const from = { x: hero.x, y: hero.y - run.hero.height / 2 }
     const x = at.x - from.x
@@ -175,12 +222,21 @@ export const createFindsView = (): FindsView => {
     ] as const) {
       under
         .moveTo(from.x, from.y)
-        .quadraticCurveTo(from.x + x / 2, from.y + y / 2 + 30, at.x, at.y)
+        .quadraticCurveTo(
+          from.x + x / 2,
+          from.y + y / 2 + (since === null ? 30 : 0),
+          at.x,
+          at.y,
+        )
         .stroke({ color, width })
     }
-    const isLeft = y > 0
-    const way = Math.atan2(y, x) + Math.PI / 2
-    const size = reach / 26
+    const isLeft = since === null ? y > 0 : thing.x < thing.wasX
+    const way =
+      since === null
+        ? Math.atan2(y, x) + Math.PI / 2
+        : Math.atan2(thing.y - thing.wasY, thing.x - thing.wasX)
+    // Once it is loose, it is as wide as it hits.
+    const size = (reach / 26) * (since === null ? 1 : 1.5)
     small.put(comet, {
       ...at,
       angle: way,
@@ -222,10 +278,11 @@ export const createFindsView = (): FindsView => {
   }
 
   const breathes: Show = (fire, at, { run, alpha }) => {
-    const old = fire.age + alpha - run.stats.windup
-    if (fire.age < run.stats.windup) {
+    const { windup } = blowStats(run.hero, run.stats)
+    const old = fire.age + alpha - windup
+    if (fire.age < windup) {
       const facing = run.hero.facing
-      const size = 0.1 + 0.06 * clamp(1 + old / run.stats.windup)
+      const size = 0.1 + 0.06 * clamp(1 + old / windup)
       clouds.put(flame, {
         x: at.x + facing * 16,
         y: at.y - 14,
@@ -244,16 +301,75 @@ export const createFindsView = (): FindsView => {
     })
   }
 
-  const echoes: Show = ({ age, lasts }, at, { alpha }) => {
-    const part = clamp((age + alpha) / lasts)
-    // It comes back from all sides.
-    for (const late of [0, 0.25, 0.5]) {
-      const here = clamp((part - late) / (1 - late))
-      if (here === 0) continue
-      over
-        .circle(at.x, at.y, 14 + 70 * (1 - here))
-        .stroke({ color: "#8ad4ff", width: 4, alpha: 0.75 * here })
+  /** The sun of a bottle goes down, and with it the good price for a foe. */
+  const sinks: Show = ({ age, lasts }, at, { alpha }) => {
+    const old = age + alpha
+    const part = clamp(old / lasts)
+    const grown = clamp(old / 20)
+    const size = grown * (1 + 0.3 * Math.sin(grown * Math.PI))
+    const y = at.y + part * SINKS
+    const fade = clamp((lasts - old) / 90)
+    for (const [far, light] of [
+      [3.4, 0.05],
+      [2.4, 0.07],
+      [1.7, 0.09],
+    ] as const) {
+      under
+        .circle(at.x, y, SUN_SIZE * far * size)
+        .fill({ color: "#ffb45e", alpha: light * fade })
     }
+    clouds.put(sun, {
+      x: at.x,
+      y,
+      angle: Math.sin(old * 0.02) * 0.06,
+      wide: size,
+      high: size,
+      alpha: 0.85 * fade,
+    })
+  }
+
+  const flings: Show = ({ age, facing }, at, { alpha }) => {
+    const angle = facing * (age + alpha) * 0.42
+    small.put(jar, {
+      x: at.x - Math.sin(angle) * JAR_MIDDLE,
+      y: at.y + Math.cos(angle) * JAR_MIDDLE,
+      angle,
+    })
+  }
+
+  const hurls: Show = ({ age, facing }, at, { alpha }) => {
+    const old = age + alpha
+    const grown = clamp(old / 8)
+    small.put(chair, {
+      ...at,
+      angle: facing * Math.max(0, old - 8) * 0.31 + Math.sin(old) * 0.05,
+      wide: grown,
+      high: grown,
+    })
+  }
+
+  const floats: Show = ({ since, age }, at, { alpha }) => {
+    if (since !== null) return
+    const size = clamp((age + alpha) / 9)
+    clouds.put(moon, { ...at, wide: size, high: size, alpha: 0.8 })
+  }
+
+  const hops: Show = (thing, at, { run, alpha, now }) => {
+    const { since, age, facing, x, wasX } = thing
+    const isBiting = since !== null && age - since < BITES
+    const isRunning = Math.abs(x - wasX) > 1
+    const up = isRunning ? Math.abs(Math.sin(now * 0.24)) * 24 : 0
+    // Without gold it hangs its head.
+    const isSad = run.gold < BITE_COST
+    const squash = isSad ? 0.86 : 1 + Math.sin(now * 0.09) * 0.03
+    small.put(isBiting ? bitingPurse : purse, {
+      x: at.x,
+      y: at.y - up + (isSad ? 4 : 0),
+      wide: facing * (2 - squash),
+      high: squash * (isBiting ? 1.15 : 1),
+      angle: facing * (isSad ? 0.2 : up * -0.007),
+      alpha: clamp((age + alpha) / 10),
+    })
   }
 
   /** Those that are not here are seen in effects alone. */
@@ -266,7 +382,11 @@ export const createFindsView = (): FindsView => {
     pickledBees: flies,
     gandersCough: brews,
     dragonsLeftovers: breathes,
-    jamJarEcho: echoes,
+    bottledSunset: sinks,
+    pottersApology: flings,
+    movingGhost: hurls,
+    moonInABucket: floats,
+    purseWithTeeth: hops,
   }
 
   /** The bees that wait for a foe. */
@@ -284,18 +404,107 @@ export const createFindsView = (): FindsView => {
     }
   }
 
+  /** It swings over the hero's head, and is lit while a blow would be on the beat. */
+  const drawHand = ({ run, alpha }: Moment) => {
+    const { hero } = run
+    const beat = (run.finds.tallies.threeLeggedMetronome ?? 0) + alpha
+    const turn = HAND.turn * Math.cos((beat / BEAT_STEPS) * Math.PI)
+    const { x, y } = placeOf(hero, alpha)
+    const foot = { x, y: y - HAND.over + HAND.long / 2 }
+    const end = {
+      x: foot.x + Math.sin(turn) * HAND.long,
+      y: foot.y - Math.cos(turn) * HAND.long,
+    }
+    const isLit = isOnBeat(run)
+    for (const side of [-1, 1]) {
+      over
+        .circle(
+          foot.x + Math.sin(HAND.turn) * HAND.long * side,
+          foot.y - Math.cos(HAND.turn) * HAND.long,
+          13,
+        )
+        .stroke({
+          color: isLit ? "#fff0c8" : "#ffb85a",
+          width: 3,
+          alpha: isLit ? 0.9 : 0.4,
+        })
+    }
+    for (const [width, color] of [
+      [8, INK],
+      [3.5, "#e8a45a"],
+    ] as const) {
+      over.moveTo(foot.x, foot.y).lineTo(end.x, end.y).stroke({ color, width })
+    }
+    over
+      .circle(end.x, end.y, isLit ? 10 : 7)
+      .fill(isLit ? "#fffbe0" : "#ffb85a")
+      .stroke({ color: INK, width: 3 })
+  }
+
+  /** What hangs at the hero, or flies along with it. */
+  const drawAlong = (moment: Moment) => {
+    const { run, alpha, now } = moment
+    const { finds, hero } = run
+    const { x, y } = placeOf(hero, alpha)
+    const full = findOf("jamJarEcho").count?.(run) ?? 0
+    if (finds.has.includes("jamJarEcho")) {
+      const size = 0.17 + full * 0.018
+      small.put(echo, {
+        x: x - hero.facing * 40,
+        y: y - 44,
+        // The more there is in it, the less it keeps still.
+        angle: Math.sin(now * 0.9) * 0.035 * full,
+        wide: size,
+        high: size,
+      })
+    }
+    const late = lateFor(run)
+    if (late > 0) {
+      const at = { x: x + hero.facing * 62, y: y - 128 }
+      const hurry = 1 - late / LATE_STEPS
+      small.put(clock, {
+        ...at,
+        angle: Math.sin(now * (0.2 + hurry * 0.5)) * (0.06 + hurry * 0.2),
+        wide: 0.27,
+        high: 0.27,
+      })
+      over
+        .arc(at.x, at.y, 33, -Math.PI / 2, -Math.PI / 2 + TURN * (1 - hurry))
+        .stroke({ color: "#ffe9a8", width: 5 })
+    }
+    if (finds.has.includes("threeLeggedMetronome") && hasFoes(run)) {
+      drawHand(moment)
+    }
+    if (!finds.has.includes("librariansShush")) return
+    for (const foe of run.rooms[run.at].foes) {
+      if (foe.heldSteps === 0) continue
+      const place = placeOf(foe, alpha)
+      const size = 0.24 * clamp(foe.heldSteps / 10)
+      small.put(hush, {
+        x: place.x,
+        y: place.y - foe.height - 34,
+        wide: size,
+        high: size,
+      })
+    }
+  }
+
   return {
-    back: new Container({ children: [clouds.view, shadows, under] }),
-    front: new Container({ children: [small.view, over] }),
+    back: new Container({ children: [under, clouds.view, shadows, bolts] }),
+    front: new Container({ children: [worn.view, small.view, over] }),
     draw(run, alpha) {
       const { things } = run.finds
       const moment = { run, alpha, now: run.step + alpha }
       under.clear()
+      bolts.clear()
       over.clear()
       for (const thing of things) {
         shows[thing.find]?.(thing, placeOf(thing, alpha), moment)
       }
-      if (!run.ending) drawSwarm(moment)
+      if (!run.ending) {
+        drawSwarm(moment)
+        drawAlong(moment)
+      }
       clouds.finish()
       small.finish()
       for (const [thing, figure] of cast) {
@@ -303,6 +512,12 @@ export const createFindsView = (): FindsView => {
         figure.destroy({ children: true })
         cast.delete(thing)
       }
+    },
+    wear(run, { crown }) {
+      if (isWhole(run) && !run.ending) {
+        worn.put(headCrown, { x: crown.x, y: crown.y + 6, angle: crown.turn })
+      }
+      worn.finish()
     },
   }
 }

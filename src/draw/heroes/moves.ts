@@ -1,4 +1,4 @@
-import { type Hero, isPlunging, swingPhase } from "@/src/sim/hero"
+import { blowStats, type Hero, isPlunging, swingPhase } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
   type Aim,
@@ -172,7 +172,7 @@ const falling = (time: number): Change => ({
  * One way to swing a weapon. A hero goes through its own, one after the other.
  * The rules say how long each part takes.
  */
-type Swing = Readonly<{
+export type Swing = Readonly<{
   /** It is drawn back, so that it is seen that a blow comes. */
   windup: Change
   /** Where each cut ends, for as many as the hero has in one swing. */
@@ -185,7 +185,7 @@ type Swing = Readonly<{
 const snap: Ease = (part) => 1 - (1 - part) ** 4.4
 
 /** From over the head down to the ground. */
-const downSwing: Swing = {
+export const downSwing: Swing = {
   windup: {
     lean: -0.13,
     tall: 1.06,
@@ -207,7 +207,7 @@ const downSwing: Swing = {
   ease: snap,
 }
 /** The next one comes from low behind, along the ground, and up in front. */
-const upSwing: Swing = {
+export const upSwing: Swing = {
   windup: {
     lean: -0.08,
     tall: 0.92,
@@ -425,6 +425,8 @@ export type Moves = Readonly<{
   dashing: Change
   /** One after the other. */
   swings: readonly Swing[]
+  /** Which one it is, for a hero whose blows each do something else. */
+  swingOf?: (run: Run) => Swing | null
   /** What a weapon that can also go up does then. */
   highSwing?: Swing
   plungeWindup: Change
@@ -475,7 +477,7 @@ const smooth = (from: number, to: number, value: number) => {
   return part * part * (3 - 2 * part)
 }
 
-const blend = (from: Change, to: Change, part: number): Change => {
+export const blend = (from: Change, to: Change, part: number): Change => {
   const names = Object.keys({ ...from, ...to }) as HeroNumber[]
   return Object.fromEntries(
     names.map((name) => {
@@ -489,7 +491,7 @@ const blend = (from: Change, to: Change, part: number): Change => {
  * A blow that lands holds everything still in the first step that cuts. The
  * blade is this many steps ahead, so that it is seen on what it hits.
  */
-const CUT_AHEAD = 1.5
+export const CUT_AHEAD = 1.5
 
 export type Clock = Readonly<{
   time: number
@@ -537,13 +539,21 @@ const tired = (still: Change, time: number): Change => {
 }
 const CASTING_STEPS = 9
 
+const isCasting = ({ hero, stats }: Run) => {
+  const { fireflies, fireflyRest, bees, doorDamage } = stats
+  if (fireflies > 0) return hero.spellRest > fireflyRest - CASTING_STEPS
+  // A whistle, or a door, needs no more than a moment.
+  return (bees > 0 || doorDamage > 0) && hero.spellRest > 0
+}
+
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
 
 /** Which cut of its swing the hero is in, and for how many steps. */
 export const cutOf = ({
   hero,
-  stats,
+  stats: usual,
 }: Run): Readonly<{ cut: number; at: number; steps: number }> | null => {
+  const stats = blowStats(hero, usual)
   if (swingPhase(hero, stats) !== "active") return null
   const steps = Math.ceil(stats.active / stats.cuts)
   const passed = hero.moveSteps - stats.windup
@@ -578,18 +588,19 @@ const heldBack = (windup: Change, charge: number, time: number): Change => {
 
 const swingAim = (
   run: Run,
-  { swings, highSwing, idle }: Moves,
+  { swings, swingOf, highSwing, idle }: Moves,
   legs: Change,
   isSteady: boolean,
   time: number,
 ): Aim<HeroNumber> | null => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
   const phase = swingPhase(hero, stats)
   if (!phase) return null
   const number = hero.swings
   const swingAt = (at: number) =>
     (hero.isHigh && highSwing) || swings[(number - 1 + at) % swings.length]
-  const { windup, cuts, ease } = swingAt(0)
+  const { windup, cuts, ease } = swingOf?.(run) ?? swingAt(0)
   const cutting = cutOf(run)
   if (cutting) {
     const { cut, at, steps } = cutting
@@ -641,7 +652,8 @@ export const aimOf = (
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
   const byKnack = moves.knack(run, clock)
   if (byKnack) return byKnack
-  if (hero.move === "dash") return aim("dash", 12, dart, moves.dashing)
+  if (hero.move === "dash")
+    return aim("dash", run.stats.dashSteps, dart, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
       ? aim("plunge", 3, overshoot, moves.plunging)
@@ -669,8 +681,7 @@ export const aimOf = (
   if (hero.conjuring > 0) {
     return aim("conjuring", 4, overshoot, moves.casting, legs)
   }
-  const { fireflies, fireflyRest } = run.stats
-  if (fireflies > 0 && hero.spellRest > fireflyRest - CASTING_STEPS) {
+  if (isCasting(run)) {
     return aim("casting", 4, overshoot, moves.casting, legs)
   }
   if (!hero.isGrounded) return aim("air", 7, easeOut, air)

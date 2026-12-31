@@ -1,14 +1,18 @@
+import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { draw } from "@/src/sim/random"
-import { launch } from "@/src/sim/shots"
+import { launch, type Shot } from "@/src/sim/shots"
 import {
+  counterOf,
+  fallOut,
   gather,
   goTo,
   HEALTH,
   inRoom,
   isFree,
   isHarmless,
-  isShut,
+  isTugged,
   otherOf,
   paceOf,
   playDuet,
@@ -17,6 +21,7 @@ import {
   sound,
   thud,
   type Turn,
+  yields,
 } from "./duet"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
@@ -33,7 +38,7 @@ const TIMBER_FROM = 170
 const TIMBER_SPEED = 7.5
 /** She doesn't run after a hero for longer than this. */
 const TIMBER_PATIENCE = 110
-const TIMBER_REST = 68
+const TIMBER_REST = 50
 const FALL_STEPS = 10
 const RISE_STEPS = 16
 
@@ -67,9 +72,41 @@ const YODELS = [
 
 const HALF_CIRCLE = Math.PI / 2
 
+const SINGS = ["scale", "yodel"]
+/** In the air any blow stops her. While she sings, one from above does. */
+const isAnswer = (
+  { attack, mood, isGrounded }: Foe,
+  kind: BlowKind,
+): boolean => {
+  if (mood !== "strike") return false
+  return attack === "dive"
+    ? !isGrounded
+    : kind === "plunge" && SINGS.includes(attack)
+}
+
+const hasHim = (foe: Foe, run: Run) => {
+  const him = otherOf(foe, run)
+  return !!him && overlaps(boxOf(foe), boxOf(him))
+}
+
+/** She gets his dust in her face, if it flies past the hero to where she is. */
+const chokes = (foe: Foe, run: Run) => {
+  const isDusty = (shot: Shot) =>
+    shot.look === "puff" &&
+    !shot.isFriendly &&
+    overlaps(boxOf(foe), boxOf(shot))
+  if (foe.mood === "rest" || !run.shots.some(isDusty)) return
+  run.shots = run.shots.filter((shot) => !isDusty(shot))
+  fallOut(foe, run, "puffs")
+}
+
 /** How far she has toppled, as an angle: a quarter turn is flat on the floor. */
 export const leanOf = (foe: Foe): number => {
   const { mood, attack, moodSteps } = foe
+  // She gets up faster to quarrel.
+  if (mood === "rest" && ["quarrel", "flat"].includes(attack) && foe.aimX) {
+    return HALF_CIRCLE * Math.max(0, 1 - moodSteps / FALL_STEPS)
+  }
   if (attack !== "timber") return 0
   if (mood === "strike") {
     return HALF_CIRCLE * Math.min(1, moodSteps / FALL_STEPS) ** 2
@@ -141,6 +178,9 @@ const TURNS: Readonly<Record<string, Turn>> = {
         // What she sang last rolls on.
         shake(foe, run, head, [foe.facing])
       }
+      if (foe.moodSteps > FALL_STEPS && hasHim(foe, run) && fallOut(foe, run)) {
+        return false
+      }
       return foe.moodSteps > FALL_STEPS + 3
     },
   },
@@ -150,7 +190,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
    */
   scale: {
     windupSteps: 46,
-    restSteps: 80,
+    restSteps: 54,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
@@ -214,7 +254,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Comes loose, and down. Be elsewhere, and jump the waves that she makes. */
   dive: {
     windupSteps: 46,
-    restSteps: 74,
+    restSteps: 50,
     windup(foe, run) {
       foe.vy = 0
       const isLooking = foe.moodSteps < TRACK_STEPS
@@ -223,6 +263,10 @@ const TURNS: Readonly<Record<string, Turn>> = {
     strike(foe, run) {
       foe.vx = 0
       foe.vy = Math.min(FLIGHT_SPEED, 6 + foe.moodSteps * 3)
+      if (foe.moodSteps > 1 && hasHim(foe, run) && fallOut(foe, run)) {
+        thud(foe, run)
+        return false
+      }
       if (foe.moodSteps < 2 || !foe.isGrounded) return false
       for (const way of [-1, 1]) {
         sound(run, way, { x: foe.x + (way * WIDTH) / 2, y: foe.y })
@@ -234,7 +278,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Has only her own breath, and her voice breaks: jump it, or stay down. */
   yodel: {
     windupSteps: 46,
-    restSteps: 74,
+    restSteps: 50,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
@@ -270,7 +314,9 @@ export const treble: FoeKind = {
   flies: true,
   pace: paceOf,
   isHarmless,
-  guards: isShut,
+  yields,
+  counter: counterOf(isAnswer),
+  isTugged,
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,
@@ -284,6 +330,7 @@ export const treble: FoeKind = {
         goTo(foe, inRoom(x + side * away), HOP_SPEED)
       },
     })
+    chokes(foe, run)
     topple(foe)
   },
 }

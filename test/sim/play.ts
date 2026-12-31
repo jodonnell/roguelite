@@ -1,3 +1,4 @@
+import type { CandleName } from "@/src/sim/candles"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
@@ -10,6 +11,7 @@ import type { Stats } from "@/src/sim/stats"
 import type { Heir } from "@/src/sim/heirs"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
+import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
@@ -18,6 +20,9 @@ type Options = Readonly<{
   stats?: Partial<Stats>
   seed?: number
   color?: number
+  candles?: readonly CandleName[]
+  /** What there is of the great window. */
+  panes?: Panes
   /** What the folk know of the family. Without it, nobody is there. */
   known?: Known
   /** How many heirs have gone before. */
@@ -34,6 +39,8 @@ export const newRun = ({
   stats,
   seed = 1,
   color = 0,
+  candles,
+  panes,
   known,
   gone,
 }: Options = {}): Run =>
@@ -41,6 +48,8 @@ export const newRun = ({
     random: seedRandom(seed),
     heir,
     color,
+    candles,
+    panes,
     known,
     gone,
     stats: { ...bellguard.stats, ...stats },

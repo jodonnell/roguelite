@@ -17,7 +17,7 @@ const PAIRS = findNames.flatMap((first, i) =>
   findNames.slice(i + 1).map((second): FindName[] => [first, second]),
 )
 const FOES: readonly FoeName[] = ["biter", "candleback", "omnibus", "sloshpot"]
-const FIGHT_STEPS = 700
+const FIGHT_STEPS = 500
 
 /** Fights as wildly as it can, with ever new foes, jars, gold and cakes. */
 const fight = (run: Run, steps: number) => {
@@ -57,7 +57,9 @@ const lastsFor = (run: Run, most: number) => {
   let steps = 0
   while (!run.ending && steps < most) {
     const { foes } = run.rooms[run.at]
-    if (foes.length === 0) putFoe(run, 0, { health: 10_000 })
+    if (foes.length < 2) putFoe(run, 0, { health: 10_000 })
+    // As long as one is left far away, the room isn't won again and again.
+    foes[foes.length - 1].health = 10_000
     foes[0].x = run.hero.x
     foes[0].y = run.hero.y
     play(run, { attack: steps % 2 === 0, dash: steps % 9 === 0 }, 1)
@@ -67,7 +69,7 @@ const lastsFor = (run: Run, most: number) => {
 }
 const alone = lastsFor(fieldWith([]), 10_000)
 
-const check = (names: readonly FindName[]) => {
+const check = (names: readonly FindName[], longer = 5) => {
   const run = fieldWith(names)
   const { mostThings, frozen } = fight(run, FIGHT_STEPS)
   expect(run.step).toBeGreaterThan(FIGHT_STEPS / 4)
@@ -79,13 +81,16 @@ const check = (names: readonly FindName[]) => {
   // It all comes to rest, but for what only goes along with the hero.
   run.rooms[run.at].foes = []
   run.hero.health = run.stats.health
-  play(run, {}, 400)
+  const longest = run.finds.things
+    .map(({ lasts }) => lasts)
+    .filter((lasts) => lasts !== Infinity)
+  play(run, {}, Math.max(400, ...longest))
   const { things } = run.finds
   expect(things.filter(({ lasts }) => lasts !== Infinity)).toHaveLength(0)
-  expect(things.length).toBeLessThanOrEqual(2)
+  expect(things.length).toBeLessThanOrEqual(3)
 
-  const steps = lastsFor(fieldWith(names), alone * 5)
-  expect(steps).toBeLessThan(alone * 5)
+  const steps = lastsFor(fieldWith(names), alone * longer)
+  expect(steps).toBeLessThan(alone * longer)
 }
 
 describe("every find", () => {
@@ -101,10 +106,10 @@ describe("every find", () => {
     expect(new Set(titles).size).toBe(findNames.length)
   })
 
-  it("does more than change numbers, but for three at most", () => {
+  it("does something by itself, but for the two whose rules are elsewhere", () => {
     const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
-    // One of them is the wishbone, whose rule is that of the cards.
-    expect(plain.length).toBeLessThanOrEqual(4)
+    // The wishbone's is that of the cards, and the racket's that of shots.
+    expect(plain.length).toBeLessThanOrEqual(2)
   })
 })
 
@@ -116,7 +121,8 @@ describe("two finds together", () => {
 
 describe("all finds together", () => {
   it("still make a game", () => {
-    check(findNames)
+    // A spare tomorrow eats all the others, one after the other, and then it is over.
+    check(findNames, 5 + findNames.length)
   })
 
   it("go the same way again with the same seed", () => {

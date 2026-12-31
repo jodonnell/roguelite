@@ -1,11 +1,16 @@
+import { atticKey } from "./atticKey"
 import { backPocket } from "./backPocket"
 import { brambleGarters } from "./brambleGarters"
 import { carelessMatch } from "./carelessMatch"
 import { cloudBoots } from "./cloudBoots"
 import { deepPurse } from "./deepPurse"
+import { dogEar } from "./dogEar"
+import { duet } from "./duet"
 import { fireflyJar } from "./fireflyJar"
+import { goodChina } from "./goodChina"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
+import { hopscotch } from "./hopscotch"
 import { longLook } from "./longLook"
 import { nimbleWrists } from "./nimbleWrists"
 import { politeHelm } from "./politeHelm"
@@ -14,20 +19,25 @@ import { secondHelpings } from "./secondHelpings"
 import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
-import type { Upgrade } from "./upgrade"
 import { thirdCharm } from "./thirdCharm"
 import { whetstone } from "./whetstone"
+import type { Upgrade } from "./upgrade"
 
 /** Every upgrade there is to buy. */
 export const upgrades = {
+  atticKey,
   backPocket,
   brambleGarters,
   carelessMatch,
   cloudBoots,
   deepPurse,
+  dogEar,
+  duet,
   fireflyJar,
+  goodChina,
   heavyHeels,
   honeyThimble,
+  hopscotch,
   longLook,
   nimbleWrists,
   politeHelm,

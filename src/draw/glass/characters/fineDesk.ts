@@ -3,6 +3,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { ledge } from "./holding"
 
 const at = (cells: number) => cells * CELL
 const WOOD = ["#5a3040", "#663648", "#522a40", "#6e3e48"]
@@ -226,7 +227,6 @@ export const fineDesk: Character = {
     // The desk: a thick top on two legs, and a way through between them
     pedestal(cut, 5.7)
     pedestal(cut, 20.7)
-    board(cut, 5.4, 10.1, 21.2, 0.5, 0.5)
     // The way under it: a basket full of reminders
     cut(
       [
@@ -275,7 +275,6 @@ export const fineDesk: Character = {
     // A chair to climb on, on the left, and a pile of ledgers on the right
     board(cut, 3.1, 13.2, 0.4, 2.8)
     board(cut, 6.5, 13.2, 0.4, 2.8)
-    board(cut, 3, 13.1, 4, 0.36, 0.5)
     for (const [i, color] of [
       "#7a4a5c",
       "#466484",
@@ -304,5 +303,10 @@ export const fineDesk: Character = {
         lead: 5,
       })
     }
+  },
+  holds(cut) {
+    // The ledgers on top of each pile
+    ledge(cut, [23, 28, 7], { colors: ["#a87088", "#b47c92"] })
+    ledge(cut, [26, 29, 13], { colors: ["#b08868", "#bc9474"] })
   },
 }

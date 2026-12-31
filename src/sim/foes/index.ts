@@ -2,12 +2,14 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { cousin } from "./cousin"
 import { crumbailiff } from "./crumbailiff"
 import type { FoeKind } from "./foe"
 import { dandelord } from "./dandelord"
 import { dingle } from "./dingle"
 import { eavesdropper } from "./eavesdropper"
 import { eiderdowager } from "./eiderdowager"
+import { glimmer } from "./glimmer"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
 import { huffkin } from "./huffkin"
@@ -30,11 +32,13 @@ export const foes = {
   biter,
   buttress,
   candleback,
+  cousin,
   dandelord,
   crumbailiff,
   dingle,
   eavesdropper,
   eiderdowager,
+  glimmer,
   fortywink,
   gavelkind,
   huffkin,

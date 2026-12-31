@@ -47,7 +47,8 @@ const heap: Glass = [
 
 const lookOf = ({ weapon }: Stand, { heir: { hero } }: Run) => {
   if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: true }
-  const { weapon: glass, weaponLength: length } = heroLooks[hero]
+  const own = heroLooks[hero]
+  const { weapon: glass, weaponLength: length } = own.armed ?? own
   return { ...heroes[hero].weapon, glass, length, isUp: false }
 }
 
@@ -136,9 +137,13 @@ export const createStandsView = (): StandsView => {
       const { hero, step, at } = run
       const near = standNear(run)
       const calm = calmOf(run, alpha)
-      shown.forEach(({ glow, line, key, text, x }, i) => {
-        const away = Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y)
-        const isRead = away < READ_WITHIN
+      const aways = shown.map(({ x }, i) =>
+        Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y),
+      )
+      // Where two are near, only one is read, or their words would run together.
+      const first = aways.indexOf(Math.min(READ_WITHIN, ...aways))
+      shown.forEach(({ glow, line, key, text }, i) => {
+        const isRead = i === first
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
         line.visible = isRead
         // Up is for something else where that is nearer.

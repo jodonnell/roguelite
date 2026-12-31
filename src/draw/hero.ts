@@ -1,11 +1,12 @@
 import { Container, Graphics } from "pixi.js"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { isLarge, LARGE } from "@/src/sim/finds/tableForOne"
 import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
-import { dressOf } from "./gear/dressed"
+import { type Dress, dressOf } from "./gear/dressed"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
@@ -18,7 +19,7 @@ import {
   type HeroGlass,
   picturesOf,
 } from "./heroes/figure"
-import { type HeroFigure, INK } from "./look"
+import { type HeroFigure, INK, type Spot } from "./look"
 import { weaponLooks } from "./weapons"
 import { createFlying } from "./weapons/flying"
 import { armWith } from "./weapons/weapon"
@@ -41,16 +42,41 @@ type HeroView = HeroFigure &
 type Shown = Readonly<{
   run: Run
   weapon: WeaponName | null
+  glass: HeroGlass
   worn: Worn
   figure: HeroFigure
+  /** What is seen of it at other times. */
+  other?: HeroFigure
   knack: KnackView
 }>
 
+/** For so many steps before the end a large hero wavers. */
+const WAVERS = 120
+
+const figureOf = ({ glass, figure, other }: Shown, run: Run): HeroFigure => {
+  // As a paper dart, it is all there is of it.
+  const isOther = !!other && !!glass.other?.isNow(run)
+  figure.view.visible = !isDart(run) && !isOther
+  if (other) other.view.visible = !isDart(run) && isOther
+  return isOther ? other : figure
+}
+
 const GAUGE_PLACE = { x: 196, y: 104 }
+
+/** What it has on, it has on at all times, and whatever it holds. */
+const wearing = (glass: HeroGlass, gear: Dress): HeroGlass => {
+  const { other, armed } = glass
+  return {
+    ...glass,
+    gear,
+    ...(armed && { armed: wearing(armed, gear) }),
+    ...(other && { other: { ...other, glass: wearing(other.glass, gear) } }),
+  }
+}
 
 /** The hero of a run, with what it holds now. */
 export const glassOf = ({ heir: { hero }, weapon, gear }: Run): HeroGlass => {
-  const own = { ...heroLooks[hero], gear: dressOf(gear.worn) }
+  const own = wearing(heroLooks[hero], dressOf(gear.worn))
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }
 
@@ -59,6 +85,9 @@ export const createHeroView = (sparks: Sparks): HeroView => {
   paintStreaks()
   for (const look of Object.values(heroLooks)) {
     preloadGlass(picturesOf(look))
+    for (const more of [look.other?.glass, look.armed]) {
+      if (more) preloadGlass(picturesOf(more))
+    }
   }
   for (const { pictures } of Object.values(knackLooks)) preloadGlass(pictures)
   // Those that are found can wait until all that is seen at once is painted.
@@ -100,37 +129,74 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     } = run
     const isSame = shown?.weapon === weapon && shown.worn === worn
     if (shown?.run === run && isSame) return shown
-    const isNew = shown?.run === run
+    const isSameRun = shown?.run === run
     shown?.figure.view.destroy({ children: true })
+    shown?.other?.view.destroy({ children: true })
     const knack = showKnack(run)
-    const figure = createFigure(glassOf(run), isNew)
+    const glass = glassOf(run)
+    const figure = createFigure(glass, isSameRun)
+    const other = glass.other && createFigure(glass.other.glass, isSameRun)
     // Between what of the knack is behind the hero, and what is before it.
-    view.addChildAt(figure.view, view.getChildIndex(knack.before))
-    shown = { run, weapon, worn, figure, knack }
+    for (const one of other ? [figure, other] : [figure]) {
+      view.addChildAt(one.view, view.getChildIndex(knack.before))
+    }
+    shown = { run, weapon, worn, glass, figure, other, knack }
     return shown
+  }
+
+  /** How large it is seen. It wavers before it is as small as ever again. */
+  let size = 1
+  const grow = (run: Run) => {
+    const left = run.finds.tallies.tableForOne ?? 0
+    const isWavering = left < WAVERS && left % 20 < 10
+    const aim = isLarge(run) && !isWavering ? LARGE : 1
+    size += (aim - size) * 0.18
+    if (Math.abs(aim - size) < 0.002) size = aim
+  }
+
+  const spotIn = ({ x, y, turn }: Spot): Spot => {
+    if (!shown) return NOWHERE
+    const { position } = shown.figure.view
+    return { x: position.x + x * size, y: position.y + y * size, turn }
   }
 
   return {
     view,
     prepare: (run) => preloadGlass(picturesOf(glassOf(run)), true),
-    spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
+    spots() {
+      if (!shown) {
+        return { crown: NOWHERE, back: NOWHERE, hand: NOWHERE, tip: NOWHERE }
+      }
+      const { crown, back, hand, tip } = shown.figure.spots()
+      return {
+        crown: spotIn(crown),
+        back: spotIn(back),
+        hand: spotIn(hand),
+        tip: spotIn(tip),
+      }
+    },
     far,
     gauge,
     step(run) {
-      const { figure, knack } = show(run)
-      figure.step(run)
-      knack.step(run)
+      const now = show(run)
+      figureOf(now, run).step(run)
+      now.knack.step(run)
       flying.step(run)
     },
     draw(run, alpha) {
-      const { figure, knack } = show(run)
+      const now = show(run)
+      const { knack } = now
+      const figure = figureOf(now, run)
       figure.draw(run, alpha)
-      // As a paper dart, it is all there is of it.
-      figure.view.visible = !isDart(run)
+      const { x, y } = placeOf(run.hero, alpha)
+      grow(run)
+      // It grows from where it stands.
+      figure.view.scale.set(size)
+      figure.view.position.set(x * (1 - size), y * (1 - size))
+      if (knack.hides?.(run)) figure.view.visible = false
       knack.draw(run, alpha)
       flying.draw(run, alpha)
       const { hero, step } = run
-      const { x, y } = placeOf(hero, alpha)
       moth.visible = hero.moths > 0
       moth.position.set(
         x + Math.cos(step / 17) * 58,

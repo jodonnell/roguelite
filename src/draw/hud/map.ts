@@ -1,4 +1,6 @@
 import { Container, Graphics } from "pixi.js"
+import { createPart } from "../glass/part"
+import type { Glass } from "../glass/paintPart"
 import { follow } from "./follow"
 import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
@@ -32,10 +34,32 @@ type MapOptions = Readonly<{
   }
 }>
 
+/** The hungry room, as it goes about: nothing but a mouth. */
+const maw: Glass = [
+  {
+    points: [-15, -9, 15, -9, 17, 0, 15, 10, -15, 10, -17, 0],
+    colors: ["#9a6af0", "#7a5ad0"],
+    light: 1.2,
+    outer: 4,
+    cut: (x) => (x < 0 ? 0 : 1),
+  },
+  ...[-1, 1].map((way) => ({
+    points: [-13, 8, -8.5, -1, -4, 8, 0, -1, 4, 8, 8.5, -1, 13, 8].map(
+      (at, i) => (i % 2 ? at * way : at),
+    ),
+    colors: ["#fff6dc"],
+    isSharp: true,
+    light: 1.5,
+    outer: 1.4,
+  })),
+]
+
 const CELL = { width: 38, height: 26 }
 const STEP = { x: 54, y: 41 }
 const LEAD = "#120e24"
 const PATH = "#c89a3c"
+/** The way to a room that nobody has been in. */
+const NEW_PATH = "#fff2c4"
 
 /** Where a screen of the castle goes, by its place among all of them. */
 const cornerOf = ({ column, row }: Screen) => ({
@@ -175,10 +199,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     const { x, y } = cornerOf(screen)
     return { x: x + CELL.width / 2, y: y + CELL.height / 2 }
   }
-  for (const [color, width] of [
-    [LEAD, 14],
-    [PATH, 6],
-  ] as const) {
+  for (const isLead of [true, false]) {
     for (const room of known) {
       castle.rooms[room].exits.forEach(({ to: next }, i) => {
         const { side, screen } = rooms[room].doors[i]
@@ -190,6 +211,9 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
         const row = castle.rooms[room].row + screen.row
         const from = middle({ column, row })
         const to = middle({ column: column + right, row: row + down })
+        const isNew = !rooms[room].isVisited || !rooms[next].isVisited
+        const color = isLead ? LEAD : isNew ? NEW_PATH : PATH
+        const width = (isLead ? 8 : 0) + (isNew ? 10 : 6)
         g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color, width })
       })
     }
@@ -197,7 +221,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   for (const room of known) {
     const screens = screensOf(run, room)
     const { isVisited, color } = rooms[room]
-    const isLords = room === castle.boss
+    const isLords = room === castle.boss || room === castle.lodger
     if (isLords) drawPane(g, screens, ["#c8324a", "#e0566a"])
     else if (!isVisited) drawPane(g, screens, ["#383472", "#423e82"])
     else if (color >= 1) drawPane(g, screens, ["#ffc83e", "#ffe08a"])
@@ -232,7 +256,8 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   here.circle(CELL.width / 2, CELL.height / 2, 6)
   here.fill("#ffffff").stroke({ color: LEAD, width: 3 })
   const arrows = createArrows(CELL, STEP, !reach)
-  const view = new Container({ children: [panes, here, arrows.view] })
+  const guest = createPart(maw).view
+  const view = new Container({ children: [panes, here, guest, arrows.view] })
   let drawnFor = ""
   let castle: Castle | null = null
   let corner = { x: 0, y: 0 }
@@ -268,6 +293,19 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
     }
   }
 
+  /** It is seen as soon as it is on the part of the map that is shown. */
+  const drawGuest = (run: Run, pace: number) => {
+    const { guest: one } = run.candles
+    guest.visible = !!one && isNear(run, one.room)
+    if (!one || !guest.visible) return
+    const { x, y } = cornerOf(screensOf(run, one.room)[0])
+    const isAsleep = one.sleeps > 0
+    const bite = isAsleep ? 0.45 : 0.85 + 0.15 * Math.sin(run.step / 9)
+    guest.scale.set(1, bite)
+    guest.alpha = isAsleep ? 0.6 : 1
+    follow(guest, { x: x + CELL.width / 2, y: y + CELL.height / 2 }, pace)
+  }
+
   return {
     view,
     box: () => box,
@@ -287,6 +325,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
       const pace = isNew ? 1 : wanted
       follow(view, corner, pace)
       follow(here, cornerOf(placeOfHero(run)), pace)
+      drawGuest(run, pace)
       arrows.draw(run, seconds)
     },
   }

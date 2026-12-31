@@ -19,10 +19,54 @@ exports[`what has been approved stays as it is > for a blow that the hero feels 
 }
 `;
 
+exports[`what has been approved stays as it is > for the angler 1`] = `
+{
+  "dashes": [
+    510,
+    0,
+  ],
+  "jumps": [
+    266,
+    237,
+  ],
+  "runs": [
+    270,
+    0,
+  ],
+  "strikes": {
+    "damage": 7,
+    "freeze": 5,
+    "landed": 7,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the beekeeper 1`] = `
+{
+  "dashes": [
+    238,
+    10,
+  ],
+  "jumps": [
+    235,
+    212,
+  ],
+  "runs": [
+    241,
+    0,
+  ],
+  "strikes": {
+    "damage": 3,
+    "freeze": 5,
+    "landed": 5,
+  },
+}
+`;
+
 exports[`what has been approved stays as it is > for the bellguard 1`] = `
 {
   "dashes": [
-    279,
+    332,
     0,
   ],
   "jumps": [
@@ -41,24 +85,46 @@ exports[`what has been approved stays as it is > for the bellguard 1`] = `
 }
 `;
 
-exports[`what has been approved stays as it is > for the foxglove 1`] = `
+exports[`what has been approved stays as it is > for the doorward 1`] = `
 {
   "dashes": [
-    279,
+    580,
     0,
   ],
   "jumps": [
-    256,
+    196,
     212,
   ],
   "runs": [
-    263,
+    199,
     0,
   ],
   "strikes": {
-    "damage": 7,
+    "damage": 18,
     "freeze": 5,
-    "landed": 6,
+    "landed": 10,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the foxglove 1`] = `
+{
+  "dashes": [
+    280,
+    0,
+  ],
+  "jumps": [
+    244,
+    237,
+  ],
+  "runs": [
+    251,
+    0,
+  ],
+  "strikes": {
+    "damage": 2,
+    "freeze": 5,
+    "landed": 4,
   },
 }
 `;
@@ -66,21 +132,21 @@ exports[`what has been approved stays as it is > for the foxglove 1`] = `
 exports[`what has been approved stays as it is > for the grandmother 1`] = `
 {
   "dashes": [
-    276,
+    -206,
     0,
   ],
   "jumps": [
-    244,
-    212,
+    205,
+    205,
   ],
   "runs": [
-    251,
+    212,
     0,
   ],
   "strikes": {
-    "damage": 9,
+    "damage": 1.5,
     "freeze": 5,
-    "landed": 6,
+    "landed": 5,
   },
 }
 `;
@@ -88,20 +154,20 @@ exports[`what has been approved stays as it is > for the grandmother 1`] = `
 exports[`what has been approved stays as it is > for the magpie 1`] = `
 {
   "dashes": [
-    289,
+    276,
     0,
   ],
   "jumps": [
-    300,
+    337,
     212,
   ],
   "runs": [
-    312,
+    335,
     0,
   ],
   "strikes": {
-    "damage": 5,
-    "freeze": 5,
+    "damage": 2,
+    "freeze": 2,
     "landed": 3,
   },
 }
@@ -110,21 +176,43 @@ exports[`what has been approved stays as it is > for the magpie 1`] = `
 exports[`what has been approved stays as it is > for the miller 1`] = `
 {
   "dashes": [
-    271,
+    458,
     0,
   ],
   "jumps": [
-    215,
-    212,
+    188,
+    205,
   ],
   "runs": [
-    220,
+    194,
     0,
   ],
   "strikes": {
     "damage": 20,
     "freeze": 5,
     "landed": 14,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the warhorse 1`] = `
+{
+  "dashes": [
+    -181,
+    28,
+  ],
+  "jumps": [
+    198,
+    212,
+  ],
+  "runs": [
+    207,
+    0,
+  ],
+  "strikes": {
+    "damage": 10,
+    "freeze": 5,
+    "landed": 10,
   },
 }
 `;

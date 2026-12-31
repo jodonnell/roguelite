@@ -14,6 +14,9 @@ import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
 import { isSameScreen, screenAt } from "@/src/sim/rooms/template"
+import { propByMark } from "@/src/sim/props"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
 import { floorsIn, type Siege } from "@/src/sim/siege"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
@@ -134,7 +137,12 @@ describe.each(names)("shut in with a %s", (hero) => {
     play(run, {}, 90)
     const { grid } = run.rooms[run.at]
     // Nobody arrives at a door, but a foe may well stand there.
-    const floors = floorsIn(grid, [], siegeIn(run).homes)
+    // Whatever is there to be broken can be reached, if only by the furniture.
+    const { marks } = readPicture(rooms[run.castle.rooms[run.at].template])
+    const floors = [
+      ...floorsIn(grid, [], siegeIn(run).homes),
+      ...marks.filter(({ mark }) => propByMark(mark)),
+    ]
     for (const foe of foesOf(run)) {
       const { isGrounded, tilt, kind } = foe
       if (!isGrounded || tilt !== 0 || kindOf(kind).flies) continue

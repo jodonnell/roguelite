@@ -2,7 +2,8 @@ import type { Glass, Shape } from "../glass/paintPart"
 import type { Mood } from "./moves"
 
 export const NIGHT = "#1a1030"
-const WHITE = "#fff8ea"
+/** No white: eyes are small lamps. */
+const LAMP = "#ffd368"
 
 export const oval = (
   x: number,
@@ -51,25 +52,25 @@ export const eyesOf = ({
     light: 0.3,
     outer: 1.5,
   })
-  const white = (points: readonly number[], isSharp = false): Shape => ({
+  const lamp = (points: readonly number[], isSharp = false): Shape => ({
     points,
-    colors: [WHITE],
+    colors: [LAMP],
     isSharp,
-    light: 1.35,
+    light: 1.5,
     outer: 3,
   })
   const [far, near] = [-apart, apart]
   const top = -down
   return {
     calm: [far, near].flatMap((x) => [
-      white(oval(x, 0, across, down)),
+      lamp(oval(x, 0, across, down)),
       pupil(x, 0),
     ]),
     // The lids are heavy, and the brows go up in the middle.
     tired: [far, near].flatMap((x) => {
       const out = x < 0 ? -1 : 1
       return [
-        white(
+        lamp(
           [
             x - across * out,
             top * 0.35,
@@ -87,7 +88,7 @@ export const eyesOf = ({
     }),
     // The brows are down towards the nose.
     fierce: [
-      white(
+      lamp(
         [
           far - across,
           top,
@@ -100,7 +101,7 @@ export const eyesOf = ({
         ],
         true,
       ),
-      white(
+      lamp(
         [
           near + across,
           top,

@@ -1,8 +1,10 @@
 import { type Body, createBody, moveBody } from "./body"
+import { cakeWorth, isCaught, isTimid, scamper } from "./candles/timidTaper"
 import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
 import { goOverEdge, hopOut } from "./spikes"
 import type { Run } from "./state"
+import { feed } from "./tricks/honey"
 
 /** Something that heals or pays, and is picked up by going near it. */
 export type Loot = Body & {
@@ -12,6 +14,8 @@ export type Loot = Body & {
   age: number
   /** It flies to the hero now, and stops at nothing. */
   isTaken: boolean
+  /** It has met a foe on its way, and bitten it. */
+  hasBitten?: boolean
   /** The place it hops to, out of spikes, and how high it has to be first. */
   over: { x: number; y: number } | null
 }
@@ -86,12 +90,11 @@ export const dropGold = (run: Run, part: number) => {
 }
 
 export const spillCake = (run: Run, x: number, y: number) =>
-  spill(run, { look: "cake", value: CAKE_HEALTH }, x, y)
+  spill(run, { look: "cake", value: cakeWorth(run, CAKE_HEALTH) }, x, y)
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
-  const { hero, stats } = run
   if (look === "coin") run.gold += value
-  else hero.health = Math.min(stats.health, hero.health + value)
+  else feed(run, value)
   run.events.push({ type: look, x, y, value })
 }
 
@@ -130,6 +133,8 @@ export const stepLoot = (run: Run) => {
       room.loot = room.loot.filter((other) => other !== loot)
       continue
     }
+    const isShy = isTimid(run, loot)
+    if (isShy) scamper(run, loot, room.grid)
     loot.vy += GRAVITY
     goOverEdge(loot, GRAVITY)
     const { vy } = loot
@@ -137,12 +142,15 @@ export const stepLoot = (run: Run) => {
     keepInside(loot, room.grid)
     let isStuck = false
     if (loot.isGrounded) {
-      loot.vx *= 0.7
+      if (!isShy) loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
       isStuck = hopOut(loot, room.grid, GRAVITY)
     }
     // When the run is won, all of it comes by itself.
-    const isNear = distance < TAKEN_WITHIN || run.ending === "won"
+    const within =
+      TAKEN_WITHIN + (loot.look === "coin" ? run.stats.coinReach : 0)
+    const isInReach = isShy ? isCaught(loot, distance) : distance < within
+    const isNear = isInReach || run.ending === "won"
     // It hangs in a door in the floor, or lies on spikes, where nobody could get it.
     const isLost = isStuck || loot.y === room.grid.length * CELL
     if (

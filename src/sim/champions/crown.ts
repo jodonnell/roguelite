@@ -1,8 +1,12 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { spillCake, spillGold } from "@/src/sim/loot"
+import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { champions } from "./index"
+
+/** One in so many leaves a cake. */
+const CAKE_ODDS = 2
 
 /** The health that a champion of this kind has at first. */
 export const healthOfChampion = (kind: Foe["kind"]) =>
@@ -25,6 +29,8 @@ export const crown = (foe: Foe): Foe => {
 export const leaveReward = (run: Run, { kind, x, y, height }: Foe) => {
   const middle = y - height / 2
   spillGold(run, champions[kind]?.gold ?? 0, x, middle)
-  spillCake(run, x, middle)
+  // Behind gates there is one in the hoard.
+  const hasHoard = !!run.rooms[run.at].siege?.gates.length
+  if (!hasHoard && draw(run, CAKE_ODDS) === 0) spillCake(run, x, middle)
   run.events.push({ type: "crownFell", x, y: middle, kind })
 }

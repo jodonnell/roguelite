@@ -1,10 +1,17 @@
 import { almanacFor, MANY_GONE } from "./almanac"
 import { holdStill } from "./body"
+import { type CandleName, richesOf } from "./candles"
+import { CROWNED_SOONER } from "./candles/fullHouse"
+import { moveIn } from "./candles/lodger"
+import { createCandles } from "./candles/candles"
+import { stepCandles } from "./candles/stepCandles"
 import { arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { boldnessAt } from "./climb"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
+import type { DeedName } from "./deeds"
+import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
 import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
@@ -44,6 +51,10 @@ import { seedRandom } from "./random"
 import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
+import { placeSecrets } from "./secrets/lay"
+import { NO_SECRETS } from "./secrets/secret"
+import { stepSecrets } from "./secrets/stepSecrets"
+import type { Panes } from "./secrets/window"
 import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
 import { sendMore, stepSiege } from "./siege"
 import { foldSpikes } from "./spikes"
@@ -61,7 +72,8 @@ import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
 import { trampleFoes } from "./trample"
-import { stepTricks } from "./tricks"
+import { settleTricks, stepTricks } from "./tricks"
+import { openAttic } from "./tricks/attic"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -72,6 +84,14 @@ type RunOptions = Readonly<{
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
   color: number
+  /** The candles that burn at the gate. */
+  candles?: readonly CandleName[]
+  /** What the family has done already. */
+  deeds?: readonly DeedName[]
+  /** Those of them that help this heir: all, but for the castle of a day. */
+  boons?: readonly DeedName[]
+  /** What the family has of its great window. */
+  panes?: Panes
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
   /** What it sets out in. Its `stats` must be with that on. */
@@ -88,14 +108,24 @@ export const startRun = ({
   levels = {},
   stats,
   color,
+  candles = [],
+  deeds = [],
+  boons = deeds,
+  panes = {},
   known,
   gear,
   gone = MANY_GONE,
   left,
 }: RunOptions): Run => {
   const keeper = { random }
+  // Some of them change while it is on its way.
+  const own = { ...stats }
   const almanac = almanacFor(gone)
-  const built = gone > 0 ? buildCastle(keeper, almanac) : arrange(FIRST_CASTLE)
+  const hasLodger = candles.includes("lodger")
+  const built =
+    gone > 0
+      ? buildCastle(keeper, almanac, { hasLodger })
+      : arrange(FIRST_CASTLE)
   // From numbers of its own, so that the rest is as it would be without anybody.
   const host = { random: keeper.random }
   const party = known ? chooseParty(host, known) : null
@@ -117,18 +147,22 @@ export const startRun = ({
   for (const room of inside) replaceClosed(keeper, room, almanac)
   if (gone === 0) for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
+  const isFull = candles.includes("fullHouse")
   const court = { random: seedRandom(random + 1) }
   inside.forEach((room, i) => {
     const { template, away } = castle.rooms[i]
     const isCrowded = rooms[template].kind === "trap"
+    const more = isFull && i !== castle.start ? 1 : 0
     // Traps ask enough of the hero, so the foes among them stay kind.
-    const isKind = isCrowded || i === castle.boss
+    const isKind = isCrowded || i === castle.boss || i === castle.lodger
     room.boldness = isKind ? 0 : boldnessAt(away, castle, gone)
-    addCompany(keeper, room, plans[i], { away, gone, isCrowded })
+    addCompany(keeper, room, plans[i], { away, gone, isCrowded, more })
+    room.riches *= richesOf(candles)
     if (almanac.has("custom", "champions")) {
-      crownSome(court, room, plans[i], away)
+      crownSome(court, room, plans[i], isFull ? away + CROWNED_SOONER : away)
     }
   })
+  if (castle.lodger !== null) moveIn(inside[castle.lodger])
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
   sendMore(court, castle, inside, plans, almanac)
@@ -144,13 +178,15 @@ export const startRun = ({
     heir,
     levels,
     gone,
-    stats,
+    stats: own,
     help: NO_HELP,
     castle,
+    candles: createCandles(candles, castle),
+    deeds: createDeeds(deeds, boons, castle.start, stats.health),
     rooms: inside,
     at: castle.start,
     enteredBy: null,
-    hero: createHero(from.x, from.y, stats, createKnack(heir.hero, stats)),
+    hero: createHero(from.x, from.y, own, createKnack(heir.hero, own)),
     lure: null,
     weapon: null,
     hasMap: gone > 0,
@@ -166,6 +202,8 @@ export const startRun = ({
     pairRest: 0,
     odd: createOdd(),
     finds: createFinds(castle.start),
+    secrets: { ...NO_SECRETS, laid: [] },
+    panes,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -187,6 +225,9 @@ export const startRun = ({
   colorRoom(run.rooms[run.at])
   placeSpells(run, almanac.isNew("custom", "spells"))
   placePieces(run)
+  placeSecrets(run)
+  // Last, so that the castle is the same without it.
+  openAttic(run)
   return run
 }
 
@@ -257,6 +298,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)
+  settleTricks(run)
   foldSpikes(run)
   stepLoot(run)
   touchFoes(run)
@@ -265,9 +307,12 @@ export const stepRun = (run: Run, input: Input) => {
   watchSpell(run)
   rewardWithSpell(run)
   stepFinds(run)
+  stepSecrets(run)
   stepGear(run)
   goThroughDoors(run)
   stepSiege(run)
   stepFolk(run)
   for (const { react } of quirks) react?.(run)
+  stepCandles(run)
+  stepDeeds(run)
 }

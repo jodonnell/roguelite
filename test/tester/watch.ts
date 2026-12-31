@@ -1,7 +1,8 @@
+import type { FoeName } from "@/src/sim/foes"
 import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
-import { TABLE_COST } from "@/src/sim/finds/tableForOne"
+import { SERVES_REACH, TABLE_COST } from "@/src/sim/finds/tableForOne"
 import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
@@ -96,8 +97,12 @@ const goldIn = ({ loot, foes }: Room) =>
     (sum, { look, value }) => sum + (look === "coin" ? value : 0),
     0,
   ) + foes.reduce((sum, { purse }) => sum + purse, 0)
+/** What the cousin has flown off with is still his. */
 const goldOf = (run: Run) =>
-  run.rooms.reduce((sum, room) => sum + goldIn(room), run.gold)
+  run.rooms.reduce(
+    (sum, room) => sum + goldIn(room),
+    run.gold + run.candles.cousin.purse,
+  )
 
 /** Finds that eat gold whenever they do something. */
 const COST: Partial<Record<FindName, number>> = {
@@ -105,10 +110,23 @@ const COST: Partial<Record<FindName, number>> = {
   tableForOne: TABLE_COST,
 }
 
+/** The table does other things too, for nothing. */
+const isPaidFor = ({ find, reach }: { find: FindName; reach: number }) =>
+  find !== "tableForOne" || reach === SERVES_REACH
+
 /** What a jar or a foe pays here, by the hero's share. */
 const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
   Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
+/**
+ * Finds that find gold of their own: coins for a clap, twice as much in the light of a
+ * sunset, and what a purse spits out. An egg or a cake of theirs costs or pays nothing.
+ */
+const PAYING_FINDS: readonly FindName[] = [
+  "bottledSunset",
+  "jestersApplause",
+  "purseWithTeeth",
+]
 /** Quirks that find gold of their own, and how much of it in one step at most. */
 const PAYING: readonly QuirkName[] = [
   "hatLover",
@@ -131,6 +149,8 @@ export const watch = (run: Run) => {
   }
   let gold = goldOf(run)
   let { health } = run.hero
+  /** The wound that a clock has put off. */
+  let late = 0
   let looks = 0
   const allWeapons = weaponsOf(run)
   let swungFor = 0
@@ -142,7 +162,9 @@ export const watch = (run: Run) => {
     if (weaponsOf(run) !== allWeapons) tell("a weapon lost, or there twice")
     if (hero.soup > stats.ladleful) tell("soup without a ladle")
     if (hero.streak > stats.streakMost) tell("too much of a streak")
-    if (hero.move === "swing" && hero.charge > stats.chargeSteps) {
+    // Whoever attacks in its own way also says itself for how long it waits.
+    const isUsual = hero.move === "swing" && !stats.ownAttack
+    if (isUsual && hero.charge > stats.chargeSteps) {
       tell("held back for too long")
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
@@ -158,11 +180,23 @@ export const watch = (run: Run) => {
   /** Whether cards were looked at before this step: then finds are bought. */
   let hadCards = false
 
+  /** The copies of a page, by number: there is no gold in them. */
+  let copies: number[] = []
+  /** The last foes of rooms, which pay double. They were so before they fell. */
+  let sore = new Set<string>()
+  const isSore = ({ kind }: { kind: FoeName }) => sore.has(kind)
+
   const watchGold = () => {
+    let struck = -1
     for (const event of run.events) {
-      if (event.type === "find") gold -= COST[event.find] ?? 0
+      if (event.type === "foeHit") struck = event.foe
+      if (event.type === "foeFell" && copies.includes(struck)) continue
+      if (event.type === "find" && isPaidFor(event)) {
+        gold -= COST[event.find] ?? 0
+      }
       if (event.type === "foeFell" && event.rank !== "copy") {
-        gold += paid(run, room, kindOf(event.kind).gold)
+        const { gold: worth } = kindOf(event.kind)
+        gold += paid(run, room, isSore(event) ? worth * 2 : worth)
       }
       if (event.type === "crownFell") {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
@@ -172,6 +206,9 @@ export const watch = (run: Run) => {
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
       }
+      if (event.type === "upgrade" && event.what === "pays") {
+        gold += paid(run, room, run.stats.roomPay)
+      }
       if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
@@ -180,29 +217,30 @@ export const watch = (run: Run) => {
     const now = goldOf(run)
     // Some furniture has gold in it, and says so when it comes out.
     const gives = run.events.some(({ type }) => type === "furniture")
-    const pays = PAYING.some((name) => hasQuirk(run.heir, name))
+    const pays =
+      PAYING.some((name) => hasQuirk(run.heir, name)) ||
+      PAYING_FINDS.some((name) => run.finds.has.includes(name))
     const extra =
       (gives ? paid(run, room, MOST_GIVEN) : 0) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
     if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
+    copies = run.rooms[run.at].foes.flatMap(({ isCopy, id }) =>
+      isCopy ? [id] : [],
+    )
     hadCards = run.finds.offer !== null
+    const { foes } = run.rooms[run.at]
+    sore = new Set(foes.filter((foe) => foe.isSore).map(({ kind }) => kind))
     if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")
   }
 
   const watchHealth = () => {
     const { hero, stats, events } = run
     let most = health
-    // Late wounds come one by one.
-    // And some finds are paid for with a part of all the health there is.
-    let least =
-      Math.min(health, stats.health) -
-      (run.finds.has.includes("lateClock") ? 1 : 0)
+    let least = Math.min(health, stats.health)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
-      // The crown leaves only half of all health.
-      if (event.type === "gained") least = Math.min(least, stats.health)
       if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "folk") {
         most += Math.max(0, event.health)
@@ -219,6 +257,13 @@ export const watch = (run: Run) => {
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }
+      // The crown takes the wound once more, and the clock brings it when it is late.
+      if (event.type === "find" && event.find === "eggshellCrown") {
+        for (const other of events) {
+          if (other.type === "heroHurt") least -= other.damage
+        }
+      }
+      if (event.type === "find" && event.find === "lateClock") least -= late
       // It has at once what it puts on, and loses what it takes off.
       if (event.type === "pieceWorn") {
         most = stats.health
@@ -226,6 +271,7 @@ export const watch = (run: Run) => {
       }
       if (event.type === "power" && event.what === "warm") most += WARMTH
     }
+    late = run.finds.tallies.lateClock ?? 0
     if (run.odd.nap?.isAsleep) most += MOST_SLEPT
     if (hero.health > most) tell("health out of nothing")
     if (hero.health < Math.max(0, least)) tell("health lost without a hit")

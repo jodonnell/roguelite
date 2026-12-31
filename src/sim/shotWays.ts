@@ -1,5 +1,6 @@
 import type { Direction } from "./body"
 import { hitBack } from "./chick"
+import { mightOf } from "./finds/harm"
 import type { Foe } from "./foes/foe"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt, SLOPES } from "./grid"
 import { launch, type Shot, type ShotLook } from "./shots"
@@ -21,7 +22,15 @@ const LEAST_BOUNCE = 9.5
 /** A ball that is hit goes back so much faster, and hits so much harder. */
 const BACK_SPEED = 2.3
 const BACK_PART = 2.5
+/** Any other shot that is cut goes back like this, for those who can do that. */
+const RETURN_SPEED = 1.6
+const LEAST_RETURN = 12
+const RETURN_PART = 0.6
+const RETURN_STEPS = 60
 const HOME_SPEED = 24
+
+/** What Dame Treble sings. It can be hit back at her. */
+export const SUNG: readonly ShotLook[] = ["quaver", "squeal"]
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
@@ -100,9 +109,14 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 
 /** So fast it goes back, and what it does there, as a part of a blow. */
 const BATTED_SPEED = 23
-const BATTED: Partial<Record<ShotLook, number>> = { pillow: 1, quill: 0.35 }
+const BATTED: Partial<Record<ShotLook, number>> = {
+  pillow: 1,
+  quill: 0.35,
+  quaver: 1,
+  squeal: 1,
+}
 
-/** Bats a pillow or a quill back at whoever is nearest. */
+/** Bats a pillow, a quill or a note back at whoever is nearest. */
 const bat = (run: Run, shot: Shot, part: number) => {
   const wayTo = ({ x, y, height }: Foe) => {
     const right = x - shot.x
@@ -117,6 +131,7 @@ const bat = (run: Run, shot: Shot, part: number) => {
     isFriendly: true,
     age: 0,
     gravity: 0,
+    waits: 0,
     vx: (right / far) * BATTED_SPEED,
     vy: (down / far) * BATTED_SPEED,
     damage: run.stats.damage * part,
@@ -169,4 +184,28 @@ export const sendBack = (
     direction: way,
   })
   return true
+}
+
+/** Has a shot that was cut fly back at whoever is there. */
+export const returnShot = (
+  run: Run,
+  shot: Shot,
+  way: Direction = run.hero.facing,
+) => {
+  Object.assign(shot, {
+    isFriendly: true,
+    isLight: true,
+    seeks: true,
+    age: 0,
+    gravity: 0,
+    drift: 0,
+    waits: 0,
+    bounces: 0,
+    lasts: RETURN_STEPS,
+    vx: way * Math.max(LEAST_RETURN, Math.abs(shot.vx) * RETURN_SPEED),
+    vy: 0,
+    damage: mightOf(run) * RETURN_PART,
+  })
+  const y = shot.y - shot.height / 2
+  run.events.push({ type: "sentBack", x: shot.x, y, direction: way })
 }

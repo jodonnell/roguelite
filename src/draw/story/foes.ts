@@ -22,6 +22,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% blew it out and made a wish.",
     "It burned at both ends, and now at neither.",
   ],
+  cousin: [
+    "Cousin Grabbeth gave it all back, from a height.",
+    "It stays in the family, said %, and kept it.",
+    "The balloon went first. The dignity had left before.",
+  ],
   dandelord: [
     "The Dandelord went to seed.",
     "He was a weed, but only by birth.",
@@ -36,6 +41,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The last thing the Dingle rang was wrong.",
     "Nobody will answer that bell again.",
     "Ding, said the Dingle, and left out the dong.",
+  ],
+  glimmer: [
+    "The glimmer of hope was somebody else’s. % put it out.",
+    "Not this time, said %, and wet two fingers.",
+    "It had only wanted five more minutes.",
   ],
   fortywink: [
     "The Fortywink had one wink left. It took it.",

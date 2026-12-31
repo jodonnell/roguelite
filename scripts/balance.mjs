@@ -10,6 +10,9 @@
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
+ *   npm run balance finds           what each find brings to whoever begins with it
+ *   npm run balance candles         families that go on after the first win, with
+ *                                   more and more candles at the gate
  *   npm run balance gear            what each set brings, and how a family fares that
  *                                   wears nothing
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
@@ -19,6 +22,7 @@
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
  * that boss, and `bosses` is only about that one.
+ * With the name of a hero after it, `heroes` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
@@ -40,6 +44,8 @@ const parts = [
   "spells",
   "foes",
   "upgrades",
+  "finds",
+  "candles",
   "gear",
   "unhurt",
   "lures",
@@ -48,7 +54,15 @@ const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
 
-const HEROES = ["bellguard", "foxglove", "grandmother", "magpie", "miller"]
+const HEROES = [
+  "beekeeper",
+  "bellguard",
+  "doorward",
+  "foxglove",
+  "grandmother",
+  "magpie",
+  "miller",
+]
 const QUIRKS = [
   "featherlight",
   "hiccups",
@@ -58,14 +72,19 @@ const QUIRKS = [
   "storyteller",
 ]
 const UPGRADES = [
+  "atticKey",
   "backPocket",
   "brambleGarters",
   "carelessMatch",
   "cloudBoots",
   "deepPurse",
+  "dogEar",
+  "duet",
   "fireflyJar",
+  "goodChina",
   "heavyHeels",
   "honeyThimble",
+  "hopscotch",
   "longLook",
   "nimbleWrists",
   "politeHelm",
@@ -77,6 +96,10 @@ const UPGRADES = [
   "thirdCharm",
   "whetstone",
 ]
+/** Each has a picture under its own name. */
+const FINDS = readdirSync(`${root}src/draw/finds`)
+  .map((file) => file.replace(".ts", ""))
+  .filter((name) => name !== "index" && name !== "look")
 const SPELLS = [
   "downToTheWick",
   "encore",
@@ -125,6 +148,8 @@ const SETS = {
     feet: "coldSlippers",
   },
 }
+const isNamed = HEROES.some((hero) => process.argv.includes(hero))
+const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))
 const BOSSES = ["bellChamber", "organLoft", "dryingLoft"]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 const MOST_HEIRS = 25
@@ -147,6 +172,7 @@ const WAYS_FROM = [
   "test/bot/ways.ts",
   "test/bot/ledges.ts",
   "test/sim/rooms/tries.ts",
+  "test/sim/movers.ts",
 ]
 const mark = createHash("sha1")
 for (const file of WAYS_FROM) mark.update(readFileSync(`${root}${file}`))
@@ -393,7 +419,7 @@ if (isWanted("climb")) {
 if (isWanted("heroes")) {
   const rows = []
   for (const spent of [0, 600, 1800]) {
-    for (const hero of HEROES) {
+    for (const hero of PLAYED) {
       const list = (await playAll(runs(14, { hero, spent }))).flat()
       rows.push({ hero, "gold spent": spent, ...summary(list) })
     }
@@ -537,6 +563,44 @@ if (isWanted("upgrades")) {
   print("What an upgrade brings by itself", rows)
 }
 
+if (isWanted("finds")) {
+  const names = ["none", ...FINDS]
+  const jobs = names.map((find) =>
+    runs(12, { spent: 700, finds: find === "none" ? [] : [find] }),
+  )
+  // All at once, so that no worker waits for the last run of a row.
+  const played = await playAll(jobs.flat())
+  const each = jobs[0].length
+  print(
+    "What a find brings by itself, with 700 gold spent",
+    names.map((find, i) => ({
+      find,
+      ...summary(played.slice(i * each, (i + 1) * each).flat()),
+    })),
+  )
+}
+
+if (isWanted("candles")) {
+  const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+    kind: "candles",
+    seed: 100 + i * 104729,
+    level: "decent",
+    most: 40,
+  }))
+  const families = await playAll(jobs)
+  const rows = Array.from({ length: 11 }, (_, lit) => {
+    const tried = families.map((heirs) => heirs.filter((h) => h.lit === lit))
+    const all = tried.flat()
+    return {
+      candles: lit,
+      "heirs, in the middle": middle(tried.map((heirs) => heirs.length)),
+      upgrades: round(mean(all.map(({ upgrades }) => upgrades))),
+      ...summary(all.map(({ result }) => result)),
+    }
+  })
+  print("Families that go on, with all the candles that they may light", rows)
+}
+
 if (isWanted("gear")) {
   const rows = []
   const add = async (gear, worn, isPlain = true) => {
@@ -675,7 +739,7 @@ if (isWanted("lures")) {
 if (isWanted("unhurt")) {
   const tries = 2 * times
   const jobs = ["tollcrab", "eiderdowager"].flatMap((boss) =>
-    HEROES.flatMap((hero) =>
+    PLAYED.flatMap((hero) =>
       Array.from({ length: tries }, (_, i) => ({
         kind: "unhurt",
         boss,

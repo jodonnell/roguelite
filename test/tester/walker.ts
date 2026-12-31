@@ -29,6 +29,12 @@ const TRIES: readonly Try[] = ([1, -1, 0] as const).flatMap((way) =>
     ]),
   ),
 )
+/**
+ * How much its own steps count against those that are left. Those are of whoever moves
+ * worst, and a hero that floats takes longer for the same jump: if they counted as much,
+ * it would rather stay where it is.
+ */
+const HASTE = 0.5
 const NO_RIDE = { x: 0, y: 0 }
 const LONGEST_TRY = 300
 /** One try in so many is any, so that it never does the same for ever. */
@@ -78,7 +84,7 @@ const farAfter = (
       const passed = doorPassed(ways.plan.doors, hero)
       if (passed >= 0) return passed === door ? step : NOWHERE
       if (isDone(one, step, hero)) {
-        return step + ways.from(steps, hero.x, hero.y)
+        return step * HASTE + ways.from(steps, hero.x, hero.y)
       }
     }
   }
@@ -106,7 +112,7 @@ const stepSafely = (run: Run, input: Input) => {
 const leaveBy = (keeper: Keeper, run: Run, door: number): number | null => {
   const { at } = run
   const { template, exits } = run.castle.rooms[at]
-  const ways = waysThrough(template)
+  const ways = waysThrough(template, run.heir.hero)
   const steps = ways.stepsTo(ways.exits[door])
   let left = PATIENCE
   while (left > 0) {
@@ -166,7 +172,9 @@ export const walkEverywhere = (run: Run) => {
     tries += 1
     if (by !== null) walked.add(`${at},${by}`)
     if (by === door || (by !== null && tries < MOST_TRIES)) return true
-    const { side, screen } = waysThrough(template).plan.doors[door]
+    const { side, screen } = waysThrough(template, run.heir.hero).plan.doors[
+      door
+    ]
     lost.push(`${template}, ${side} of ${screen.column}, ${screen.row}`)
     return false
   }

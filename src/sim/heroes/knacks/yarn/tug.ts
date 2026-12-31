@@ -24,22 +24,22 @@ export const TIGHT_STEPS = 6
 const LONGEST_STEPS = 34
 const FOE_SPEED = 27
 const HERO_SPEED = 29
-const THROUGH_SPEED = 31
 /** What a stunned foe keeps of its speed, and what makes it heavy. */
 export const STUN_BRAKING = 0.86
 const FOE_GRAVITY = 1.2
 /** Foes that are this near to where they fly have met. */
 const MET_WITHIN = 34
-/** A foe that is fetched stops this far before her. */
+/** A foe that is fetched stops where the weapon hits best, but not nearer than this. */
 const BEFORE_HER = 90
-/** So far behind a foe she comes to a stop. */
-const BEHIND_IT = 80
-const MEET_DAMAGE = 1.3
-const FETCH_DAMAGE = 0.5
-const ARRIVE_DAMAGE = 1.2
+const AT_TIP = 0.85
+const MEET_DAMAGE = 1.7
+const FETCH_DAMAGE = 0.6
+const ARRIVE_DAMAGE = 1.6
 /** For so long a foe that has flown lies there. */
 const DAZED_STEPS = 34
 const HOP = 13
+/** So fast she leaps off whom she has flown at, until her rapier is of use again. */
+const HOP_BACK = 11
 /** She comes down onto a platform from this high above it. */
 const LANDS_FROM = 14
 const SAFE_STEPS = 14
@@ -79,6 +79,14 @@ export const tug = (run: Run, yarn: Yarn) => {
   if (!last) return
   const light = foes.filter(isLight)
   const { x, y } = last
+  if (light.length === 0 && foes.length > 1) {
+    const stirred = foes.filter((foe) => kindOf(foe.kind).isTugged?.(foe, run))
+    if (stirred.length > 0) {
+      letGo(yarn)
+      tell(run, "meet", middleOf(stirred[0]))
+      return
+    }
+  }
   if (light.length === 0) {
     const top = platformAt(run, last)
     const over = top === null ? y : top - run.hero.height / 2 - LANDS_FROM
@@ -155,8 +163,10 @@ const fetch = (run: Run, yarn: Yarn, pull: Pull) => {
     return
   }
   const side = wayBetween(hero.x, foe.x)
+  const best = Math.max(BEFORE_HER, run.stats.reach * AT_TIP) + foe.width / 2
   const to = {
-    x: hero.x + side * (BEFORE_HER + foe.width / 2),
+    // One that is nearer already isn't pushed away.
+    x: hero.x + side * Math.min(best, Math.abs(foe.x - hero.x)),
     y: hero.y - Math.max(foe.height / 2, 50),
   }
   drag(foe, to, FOE_SPEED)
@@ -179,7 +189,7 @@ const faceTo = ({ hero }: Run, x: number) => {
 }
 
 /** She has got to where she flew, and gives back what she needs to go on. */
-const arrive = (run: Run, yarn: Yarn) => {
+export const arrive = (run: Run, yarn: Yarn) => {
   const { hero, stats } = run
   // She has wound up the last of the thread on her way. The rest falls down.
   yarn.knots.pop()
@@ -224,7 +234,7 @@ const fly = (run: Run, yarn: Yarn, pull: Pull) => {
     const way = wayBetween(hero.x, foe.x)
     arrive(run, yarn)
     hero.vy = -HOP
-    hero.vx = -way * 4
+    hero.vx = -way * HOP_BACK
     hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
     hurtFoe(run, foe, ownStats(run).damage * ARRIVE_DAMAGE, way, {
       kind: "knack",
@@ -244,35 +254,13 @@ const fly = (run: Run, yarn: Yarn, pull: Pull) => {
   hero.vy = ((pull.y - at.y) / far) * HERO_SPEED
 }
 
-/** Past the foe whose blow she has answered, along her own rapier. */
-export const goThrough = (run: Run, yarn: Yarn, foe: Foe) => {
-  const { hero } = run
-  const x = foe.x + hero.facing * (foe.width / 2 + BEHIND_IT)
-  yarn.pull = { kind: "through", steps: 0, x, y: hero.y, foe: foe.id }
-  startMove(hero, "knack")
-}
-
-const through = (run: Run, yarn: Yarn, pull: Pull) => {
-  const { hero } = run
-  const isThere = (pull.x - hero.x) * hero.facing < THROUGH_SPEED
-  const isStopped = pull.steps > 3 && Math.abs(hero.x - hero.wasX) < STOPPED
-  if (isThere || isStopped || pull.steps > LONGEST_STEPS) {
-    yarn.pull = null
-    startMove(hero, "free")
-    hero.vx = hero.facing * run.stats.speed
-    hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
-    return
-  }
-  hero.vx = hero.facing * THROUGH_SPEED
-  hero.vy = 0
-}
-
-const PULLS = { gather, fetch, fly, through }
+const PULLS = { gather, fetch, fly }
 
 export const stepPull = (run: Run, yarn: Yarn) => {
   const { pull } = yarn
-  if (!pull) return
+  // How she swings is in `swing.ts`.
+  if (!pull || pull.kind === "swing") return
   pull.steps += 1
-  if (pull.kind !== "through" && pull.steps <= TIGHT_STEPS) return
+  if (pull.steps <= TIGHT_STEPS) return
   PULLS[pull.kind](run, yarn, pull)
 }

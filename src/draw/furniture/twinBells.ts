@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container, Graphics } from "pixi.js"
 import { APART, BELL_HEIGHT, BELL_WIDTH } from "@/src/sim/furniture/twinBells"
 import { mix } from "../between"
@@ -69,8 +70,8 @@ const bell = (side: number, metal: readonly string[], band: string): Glass => [
     return [
       {
         points: oval(x, H * 0.36, 15, 17),
-        colors: ["#fff4d8"],
-        light: 0.95,
+        colors: [EYE_LIGHT],
+        light: 1.3,
         outer: 4,
       },
       {

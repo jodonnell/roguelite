@@ -1,10 +1,11 @@
 import type { Container } from "pixi.js"
+import { isPanting, isTimid } from "@/src/sim/candles/timidTaper"
 import type { Loot } from "@/src/sim/loot"
 import type { Prop } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { createCrowd } from "./things/crowd"
-import { lootGlass } from "./things/loot"
+import { cakeFace, cakeLeg, lootGlass } from "./things/loot"
 import { propGlass } from "./things/props"
 
 type ThingsView = Readonly<{
@@ -19,7 +20,9 @@ const SMALL_VALUE = 9
 export const createThingsView = (): ThingsView => {
   const crowd = createCrowd([
     ...Object.values(propGlass).flat(),
+    cakeLeg,
     ...Object.values(lootGlass),
+    cakeFace,
   ])
 
   const drawProp = ({ kind, id, x, y }: Prop) => {
@@ -27,8 +30,37 @@ export const createThingsView = (): ThingsView => {
     crowd.put(looks[id % looks.length], { x, y })
   }
 
-  const drawLoot = (loot: Loot, alpha: number) => {
+  /** One that has grown legs runs as fast as those go. */
+  const drawTimid = (cake: Loot, alpha: number) => {
+    const { x, y } = placeOf(cake, alpha)
+    const { vx, age, isGrounded } = cake
+    const way = vx < 0 ? -1 : 1
+    const isRunning = Math.abs(vx) > 1
+    const stride = age * 0.7
+    const bob = isRunning ? Math.abs(Math.sin(stride)) * 5 : 0
+    // Out of breath, it goes up and down like a bellows.
+    const breath = isPanting(cake) ? Math.sin(age * 0.45) * 0.09 : 0
+    for (const side of [0, Math.PI]) {
+      const swing = isGrounded && !isRunning ? 0 : Math.sin(stride + side)
+      const hip = { x: x + (side ? 8 : -8), y: y - 17 - bob }
+      crowd.put(cakeLeg, { ...hip, angle: swing * way, wide: way })
+    }
+    const body = {
+      x,
+      y: y - 14 - bob,
+      angle: isRunning ? way * 0.12 : 0,
+      high: 1 + breath,
+    }
+    crowd.put(lootGlass.cake, { ...body, wide: 1 - breath })
+    crowd.put(cakeFace, { ...body, wide: way * (1 - breath) })
+  }
+
+  const drawLoot = (run: Run, loot: Loot, alpha: number) => {
     const { x, y } = placeOf(loot, alpha)
+    if (isTimid(run, loot)) {
+      drawTimid(loot, alpha)
+      return
+    }
     if (loot.look === "cake") {
       crowd.put(lootGlass.cake, { x, y })
       return
@@ -48,7 +80,7 @@ export const createThingsView = (): ThingsView => {
     draw(run, alpha) {
       const { props, loot } = run.rooms[run.at]
       for (const prop of props) drawProp(prop)
-      for (const one of loot) drawLoot(one, alpha)
+      for (const one of loot) drawLoot(run, one, alpha)
       crowd.finish()
     },
   }

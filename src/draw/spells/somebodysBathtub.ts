@@ -100,7 +100,7 @@ const bather: Glass = [
 const shocked: Glass = [
   face(0),
   ...cap(0),
-  ...eyes({ at: at(2), size: 9, rage: "#1a1030" }, "wide"),
+  ...eyes({ at: at(2), size: 9, isHarmless: true }, "wide"),
 ]
 
 const small = (value: number) => value * 0.48

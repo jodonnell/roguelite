@@ -11,6 +11,7 @@ import { boxesOf } from "./stepFoes"
 import { strikeFurniture } from "./stepFurniture"
 import { hitTraps } from "./stepTraps"
 import { blowOn } from "./tricks"
+import { smash } from "./tricks/china"
 
 const PROP_FREEZE = 3
 
@@ -26,6 +27,7 @@ export const hitProp = (run: Run, prop: Prop) => {
   if (!isBroken) return
   room.props = room.props.filter((other) => other !== prop)
   spillGold(run, gold, x, y)
+  if (kind === "jar") smash(run, run.stats.jarShards, { x, y })
   if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
 }
 
@@ -37,6 +39,8 @@ type HitOptions = Readonly<{
   propsIn?: Box
   /** What it has hit already, which is added to. */
   struck?: number[]
+  /** It neither moves a foe nor stops what it is doing. */
+  isLight?: boolean
 }>
 
 /**
@@ -53,6 +57,7 @@ export const hitIn = (
     pushTo,
     propsIn = box,
     kind,
+    isLight,
   }: HitOptions,
 ): boolean => {
   const { hero, stats } = run
@@ -75,7 +80,7 @@ export const hitIn = (
     struck.push(foe.id)
     const way = wayTo(foe)
     const damage = blowOn(run, foe, damageTo(foe), way)
-    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe) })
+    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe), isLight })
   }
   for (const prop of propsMet) {
     struck.push(prop.id)

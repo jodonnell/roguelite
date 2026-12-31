@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container, Graphics } from "pixi.js"
 import { WAKES_STEPS } from "@/src/sim/furniture/doorman"
 import { WAY_ROWS } from "@/src/sim/furniture/plug"
@@ -71,8 +72,8 @@ const lids = cutGlass((cut) => {
 const eyes = cutGlass((cut) => {
   for (const x of [-22, 22]) {
     cut(ellipse(x, -112, 16, 17, 18), {
-      colors: ["#fff6dc"],
-      light: 1.1,
+      colors: [EYE_LIGHT],
+      light: 1.3,
       lead: 4,
     })
   }

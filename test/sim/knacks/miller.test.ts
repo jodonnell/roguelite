@@ -68,6 +68,11 @@ const sow = (run: Run, keys: Partial<Input> = {}): Cloud => {
   if (!cloud) throw new Error("There is no flour")
   return cloud
 }
+/** The blow of his stone, for which he has to hold it back a little. */
+const heave = (run: Run) => {
+  play(run, { attack: true }, run.stats.windup)
+  return play(run, {}, 1)
+}
 const light = (run: Run) => {
   for (const cloud of cloudsOf(run)) cloud.fuse ??= 8
 }
@@ -131,7 +136,7 @@ describe("a handful of flour", () => {
     knackOf(run).clouds = []
     foe.x = run.hero.x + 100
     for (let i = 0; i < 2; i += 1) {
-      press(run, { attack: true })
+      heave(run)
       playUntil(run, ({ hero }) => hero.move === "free")
       foe.x = run.hero.x + 100
     }
@@ -370,14 +375,14 @@ describe("holding the key", () => {
 
   it("shows for a while that the stone is about to turn, and then it does", () => {
     const run = start()
-    playUntil(run, () => held(run) > 0, { attack: true })
-    // The blow has been struck by then, as always.
-    expect(run.hero.moveSteps).toBeGreaterThan(run.stats.windup)
+    playUntil(run, () => held(run) > 0, { spell: true })
+    // The flour is thrown by then, as always.
+    expect(cloudsOf(run)).toHaveLength(1)
     let warned = 0
     while (!isTurning(run)) {
       warned += 1
       const before = held(run)
-      play(run, { attack: true }, 1)
+      play(run, { spell: true }, 1)
       if (!isTurning(run)) expect(held(run)).toBeGreaterThanOrEqual(before)
     }
     expect(warned).toBeGreaterThan(15)
@@ -387,12 +392,12 @@ describe("holding the key", () => {
   it("costs nothing if he lets go before that", () => {
     const [tapped, long] = [start(), start()]
     const keys = { right: true }
-    play(tapped, { ...keys, attack: true }, 1)
-    play(long, { ...keys, attack: true }, 1)
+    play(tapped, { ...keys, spell: true }, 1)
+    play(long, { ...keys, spell: true }, 1)
     let steps = 0
     while (held(long) < 0.9) {
       play(tapped, keys, 1)
-      play(long, { ...keys, attack: true }, 1)
+      play(long, { ...keys, spell: true }, 1)
       steps += 1
     }
     expect(steps).toBeGreaterThan(0)
@@ -407,20 +412,20 @@ describe("holding the key", () => {
 
   it("begins anew after a hit", () => {
     const run = start()
-    playUntil(run, () => held(run) > 0.9, { attack: true })
+    playUntil(run, () => held(run) > 0.9, { spell: true })
     hurtHero(run, 1, run.hero.x + 1)
-    playUntil(run, ({ hero }) => hero.move === "free", { attack: true })
+    playUntil(run, ({ hero }) => hero.move === "free", { spell: true })
     expect(held(run)).toBeLessThan(0.1)
   })
 })
 
 describe("the turning stone", () => {
   const turn = (run: Run, steps: number, keys: Partial<Input> = {}) =>
-    play(run, { ...keys, attack: true }, steps)
+    play(run, { ...keys, spell: true }, steps)
   const isTurning = ({ hero }: Run) => hero.move === "knack"
   /** Holds the key until it turns, and for so many steps more. */
   const begin = (run: Run, steps: number) => {
-    playUntil(run, isTurning, { attack: true })
+    playUntil(run, isTurning, { spell: true })
     return turn(run, steps)
   }
 
@@ -429,7 +434,7 @@ describe("the turning stone", () => {
     begin(run, 60)
     expect(isTurning(run)).toBe(true)
     const tapped = start()
-    press(tapped, { attack: true })
+    press(tapped, { spell: true })
     play(tapped, {}, 60)
     expect(isTurning(tapped)).toBe(false)
   })
@@ -484,14 +489,15 @@ describe("the turning stone", () => {
     turn(run, 1, { jump: true })
     turn(run, 6)
     expect(run.hero.isGrounded).toBe(false)
-    turn(run, 1, { spell: true })
+    turn(run, 1, { attack: true })
     expect(cloudsOf(run)).toHaveLength(1)
     expect(isTurning(run)).toBe(true)
   })
 
   it("stops when he is hit, but not once it is heavy", () => {
     const hitAfter = (steps: number) => {
-      const run = start("#.....@.....c..........#")
+      // By a hit that is more than he can bear.
+      const run = start("#.....@.....c..........#", { poise: 0 })
       const [foe] = foesOf(run)
       calm(foe)
       begin(run, steps)

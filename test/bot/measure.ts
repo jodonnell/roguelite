@@ -1,10 +1,14 @@
 import { MANY_GONE, sinceOf } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
+import { type CandleName, candleNames } from "@/src/sim/candles"
 import { castsOf, freshSpell } from "@/src/sim/conjure"
+import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
+import type { FindName } from "@/src/sim/finds"
+import { giveFind } from "@/src/sim/finds/bag"
+import { mostLit } from "@/src/sim/gate"
 import { CELL } from "@/src/sim/grid"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
   type Ancestor,
@@ -30,6 +34,8 @@ import {
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import type { Left } from "@/src/sim/leftBehind"
 import { type SpellName, spells } from "@/src/sim/spells"
 import type { ShotLook } from "@/src/sim/shots"
 import { isWon } from "@/src/sim/room"
@@ -161,14 +167,19 @@ export type Setting = Readonly<{
   heir: Heir
   levels: Levels
   level: LevelName
+  candles?: readonly CandleName[]
   /** What it sets out in, and whether it takes what it finds. */
   worn?: Worn
   renown?: number
   isPlain?: boolean
+  /** How many heirs went before, and what the last has left. Without it, all is open. */
+  gone?: number
+  left?: Left
+  color?: number
   /** Only castles with this boss room, if it is said. All is open in these. */
   boss?: RoomName
-  /** How many of the family went before, what that opens, and what they have left. */
-  before?: Pick<Parameters<typeof startRun>[0], "gone" | "left" | "color">
+  /** What it has found before it goes in. */
+  finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
   hasLures?: boolean
 }>
@@ -184,9 +195,12 @@ const startWith = ({
   heir,
   levels,
   boss,
+  candles,
   worn = {},
   renown = 0,
-  before = { color: 0 },
+  gone,
+  left,
+  color = 0,
 }: Setting): Run => {
   for (let i = 0; ; i += 1) {
     const run = startRun({
@@ -194,8 +208,11 @@ const startWith = ({
       heir,
       levels,
       stats: statsOf(heir, levels, null, worn),
+      color,
+      candles,
       gear: { worn, renown },
-      ...(boss ? { color: 0 } : before),
+      // One that isn't open yet would never be found.
+      ...(boss ? {} : { gone, left }),
     })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
@@ -205,6 +222,7 @@ const startWith = ({
 export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
   const run = startWith(setting)
+  for (const find of setting.finds ?? []) giveFind(run, find)
   const bossHealth = healthOfBosses(run)
   const keeper = { random: seedRandom(random + 7) }
   const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)
@@ -465,6 +483,36 @@ export const outfitFor = (gold: number, seed: number): Levels => {
   return legacy.levels
 }
 
+/**
+ * Heir after heir, with as many candles as the family may light, until it has won
+ * with all ten. Tells how many burnt for each heir, and how that went.
+ */
+export const playCandles = (seed: number, level: LevelName, most: number) => {
+  const legacy = createLegacy(seed)
+  const heirs: { lit: number; upgrades: number; result: Result }[] = []
+  while (heirs.length < most && legacy.brightest < candleNames.length) {
+    const [heir] = drawHeirs(legacy, undefined, legacy.deeds)
+    visitWorkshop(legacy)
+    shop(legacy)
+    const candles = candleNames.slice(0, mostLit(legacy))
+    const random = draw(legacy, 2 ** 32)
+    const { run, result } = playRun({
+      random,
+      heir,
+      levels: legacy.levels,
+      level,
+      candles,
+      worn: outfitOf(legacy.gear),
+      renown: renownOf(legacy),
+    })
+    endRun(legacy, run)
+    comeHome(legacy)
+    chronicle(legacy, run.deeds.done)
+    heirs.push({ lit: candles.length, upgrades: result.upgrades, result })
+  }
+  return heirs
+}
+
 /** Heir after heir, until the boss is beaten or this many have fallen. */
 export const playLegacy = (
   seed: number,
@@ -477,7 +525,7 @@ export const playLegacy = (
   const results: Result[] = []
   while (results.length < most && legacy.bosses === 0) {
     const gone = legacy.family.length
-    const [heir] = gone > 0 ? drawHeirs(legacy) : [FIRST_HEIR]
+    const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
     // The workshop comes first, as what it makes is cheap beside a feather.
     const made = isPlain ? 0 : visitWorkshop(legacy)
     shop(legacy)
@@ -490,8 +538,10 @@ export const playLegacy = (
       isPlain,
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
+      gone,
+      left: leftOf(legacy),
       boss,
-      before: { gone, left: leftOf(legacy), color: startColorOf(legacy) },
+      color: startColorOf(legacy),
     })
     endRun(legacy, run)
     if (!isPlain) comeHome(legacy)

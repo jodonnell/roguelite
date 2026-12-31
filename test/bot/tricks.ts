@@ -1,10 +1,10 @@
 import { setMood } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
-import type { KnackState } from "@/src/sim/heroes/knacks"
 import type { Input } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Room, Run } from "@/src/sim/state"
 import type { Forecast } from "./forecast"
+import { promiseOf } from "./knacks"
 
 /*
  * How a bot finds out what a knack or a spell is good for: it tries it in its
@@ -42,11 +42,16 @@ const copyOf = (run: Run): Run => {
   const room = run.rooms[run.at]
   // Whoever beats the boss brings the color back everywhere.
   const rooms = run.rooms.map((one) => ({ ...one }))
+  // Whoever leaves by a door wakes what is behind it.
+  for (const { to } of run.castle.rooms[run.at].exits) {
+    const next = rooms[to]
+    next.grid = next.grid.map((row) => [...row])
+    next.leaves = structuredClone(next.leaves)
+  }
   const { leaves, grid, traps } = room
   rooms[run.at] = {
     ...room,
-    // Only leaves and traps change it.
-    grid: leaves.length + traps.length > 0 ? grid.map((row) => [...row]) : grid,
+    grid: grid.map((row) => [...row]),
     traps: structuredClone(traps),
     leaves: structuredClone(leaves),
     stands: structuredClone(room.stands),
@@ -60,6 +65,7 @@ const copyOf = (run: Run): Run => {
     siege: null,
   }
   const { stats, finds, gear, folk, hero, spell, shots, conjured, odd } = run
+  const { candles, deeds, secrets } = run
   return {
     ...run,
     rooms,
@@ -75,31 +81,11 @@ const copyOf = (run: Run): Run => {
       shots,
       conjured,
       odd,
+      candles,
+      deeds,
+      secrets,
     }),
     events: [],
-  }
-}
-
-/** What it is worth in health to have got a knack so far, besides what it has done. */
-const promiseOf = (knack: KnackState | null, { foes }: Room): number => {
-  const isNear = (x: number, y: number, within: number) =>
-    foes.some((foe) => Math.hypot(foe.x - x, foe.y - 40 - y) < within)
-  switch (knack?.of) {
-    case "bellguard":
-      return knack.tolls * 6 - (knack.bell === "over" ? 8 : 0)
-    case "foxglove":
-      return knack.flowers.filter(({ x, y }) => isNear(x, y, 280)).length * 3
-    case "grandmother":
-      return knack.knots.filter(({ foe }) => foe !== null).length * 3
-    case "magpie":
-      return knack.collar.length * 4
-    case "miller": {
-      const { clouds, handfuls } = knack
-      const near = clouds.filter(({ x, y }) => isNear(x, y, 130)).length
-      return near * 3 + handfuls
-    }
-    case undefined:
-      return 0
   }
 }
 

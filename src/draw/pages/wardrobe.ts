@@ -434,8 +434,14 @@ export const createWardrobePage = (hands: Hands): Page => {
       worn,
     )
     portrait.view.position.set(PANEL.x, 496)
-    const { health, damage, speed } = statsOf(heir, legacy.levels, null, worn)
-    const own = statsOf(heir, legacy.levels, null)
+    const { health, damage, speed } = statsOf(
+      heir,
+      legacy.levels,
+      null,
+      worn,
+      legacy.deeds,
+    )
+    const own = statsOf(heir, legacy.levels, null, {}, legacy.deeds)
     const gains = [
       health > own.health ? `+${health - own.health} health` : "",
       damage > own.damage

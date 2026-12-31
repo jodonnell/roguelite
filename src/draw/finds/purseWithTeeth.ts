@@ -1,6 +1,7 @@
+import { eyes } from "@/src/draw/foes/pieces"
 import { fan, strips } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
-import { DARK, type FindLook, pane } from "./look"
+import { type FindLook, pane } from "./look"
 
 /** Do not pat it. */
 export const purseWithTeeth: FindLook = {
@@ -37,10 +38,16 @@ export const purseWithTeeth: FindLook = {
       cut: strips(0, 30),
       outer: 6,
     }),
-    pane(ellipse(-24, -44, 11, 12), "#fff8e0", { light: 1.5, outer: 6 }),
-    pane(ellipse(24, -44, 11, 12), "#fff8e0", { light: 1.5, outer: 6 }),
-    pane(ellipse(-20, -41, 4.5, 6), DARK, { light: 0.4, outer: 1 }),
-    pane(ellipse(20, -41, 4.5, 6), DARK, { light: 0.4, outer: 1 }),
+    ...eyes(
+      {
+        at: [
+          [-24, -44],
+          [24, -44],
+        ],
+        size: 12,
+      },
+      "calm",
+    ),
     pane(ellipse(-9, -82, 8, 8), "#ffd45a", { outer: 6 }),
     pane(ellipse(9, -82, 8, 8), "#ffd45a", { outer: 6 }),
   ],

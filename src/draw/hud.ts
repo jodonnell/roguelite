@@ -4,6 +4,8 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
+import { createDeedsNote } from "./hud/deeds"
+import { createCandleRow } from "./hud/candles"
 import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
@@ -46,12 +48,6 @@ const LEAD = "#120e24"
 const SIGN_Y = TOP + 156
 const MAP_SCALE = 0.72
 const MAP_SWELLS_SECONDS = 1.6
-const COACH_BOX = {
-  left: STAGE_WIDTH / 2 - 300,
-  right: STAGE_WIDTH / 2 + 300,
-  top: 0,
-  bottom: 76,
-}
 const LORD_BOX = {
   left: (STAGE_WIDTH - BOSS.width * BOSS.most) / 2,
   right: (STAGE_WIDTH + BOSS.width * BOSS.most) / 2,
@@ -121,6 +117,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const own = new Container()
   // How it stands with the hero is still to be read in a fight.
   const clearOwn = createClearing(own, 0.45)
+  /** What is kept of the honey lies over the panes, and is lost first. */
+  const honey = new Graphics({ x: LEFT, y: TOP })
   const amount = say("", LEFT + 14, TOP + 16, { size: 25, color: "#ffffff" })
   amount.anchor.set(0, 0.5)
   const coin = new Graphics({ x: LEFT + 14, y: TOP + 70 })
@@ -166,8 +164,12 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     alpha: 0,
   })
 
+  const deeds = createDeedsNote()
+  const candles = createCandleRow()
+  candles.view.position.set(LEFT + 8, TOP + 142)
   own.addChild(
     bar.view,
+    honey,
     amount,
     coin,
     gold,
@@ -175,6 +177,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     egg,
     gauge,
     sign.view,
+    candles.view,
     pouch.view,
     worn.view,
   )
@@ -215,6 +218,21 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     egg.x = LEFT + panesOf(stats.health) * HEALTH.width + after
   }
 
+  const drawHoney = ({ hero, stats }: Run) => {
+    honey.clear()
+    if (hero.honey <= 0) return
+    const most = panesOf(stats.health) * HEALTH.width
+    const wide = Math.min(most, (hero.honey / stats.health) * most)
+    const high = HEALTH.height * 0.42
+    honey.rect(0, 0, wide, high)
+    // It drips.
+    for (let x = 6; x < wide; x += 15) {
+      honey.circle(x, high, 5 + Math.sin(x + time * 1.5) * 2)
+    }
+    honey.fill("#ffb01e")
+    honey.rect(3, 3, Math.max(0, wide - 6), 3).fill("#fff0b0")
+  }
+
   const drawFirefly = ({ hero, stats }: Run) => {
     firefly.clear()
     if (stats.fireflies === 0) return
@@ -250,11 +268,20 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   return {
     prepare: bar.prepare,
     view: new Container({
-      children: [danger, own, mapShown, found.view, lordly, coaching],
+      children: [
+        danger,
+        own,
+        mapShown,
+        found.view,
+        lordly,
+        coaching,
+        deeds.view,
+      ],
     }),
     step(run, seen) {
       coach.step(run)
       found.step(run, seen)
+      deeds.step(run)
       pouch.step(run)
       worn.step(run)
     },
@@ -284,9 +311,12 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       jump = Math.max(0, jump - seconds * 5)
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
+      drawHoney(run)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
+      candles.draw(run)
+      deeds.draw(seconds)
       map.draw(run, seconds)
       drawFoundMap(run, seconds)
       found.draw(run, seconds, seen)
@@ -294,11 +324,11 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       worn.draw()
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
-      clearCoach(run, COACH_BOX, seconds, seen)
+      clearCoach(run, coach.box(), seconds, seen)
       // The name of a champion is there.
       coaching.visible = !run.rooms[run.at].foes.some(({ reign }) => reign)
       clearLord(run, LORD_BOX, seconds, seen)
-      coach.draw(game, hands.device(), seconds)
+      coach.draw(game, hands.device(), seconds, seen)
 
       const here = lordsOf(run)
       const way = here.length > 0 ? 2.5 : -2.5

@@ -3,6 +3,9 @@ import type { Shows } from "./show"
 
 const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
 
+/** What reaches less far than this isn't worth a picture of the find. */
+const POPS_FROM = 40
+
 /** Rings wider than this are followed by others. */
 const WIDE_RING = 500
 
@@ -11,6 +14,8 @@ export const finds = {
   find(event, { burst, ring, glow, glint, pops }) {
     const { colors, isBlow } = findLooks[event.find]
     const { reach } = event
+    // It is only heard.
+    if (reach === 0) return
     if (isBlow) {
       burst(event, { count: 3, colors, vy: -5, speed: 6, size: 18 })
       glint(event, 1.2, colors[0])
@@ -28,11 +33,20 @@ export const finds = {
       size: 22,
       inFront: 2,
     })
-    pops.add(event, event.find)
+    if (reach >= POPS_FROM) pops.add(event, event.find)
   },
   bundle(event, { burst, glow }) {
     glow(event, 150, PRESENT[0])
     burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
+  },
+  /** Two bites, and nothing is left but crumbs. */
+  eaten(event, { burst, ring, glow }) {
+    const { x, y } = event
+    const { colors } = findLooks[event.find]
+    const over = { x, y: y - 130 }
+    glow(over, 200, colors[0])
+    ring(over, 120, colors)
+    burst(over, { count: 18, colors, speed: 7, size: 20, gravity: 0.4 })
   },
   gained(event, { burst, ring, glow }) {
     const { x, y } = event

@@ -158,6 +158,8 @@ const createOne = (item: Item, i: number, apart: number, legacy: Legacy) => {
   }
 }
 
+const HINTS_Y = 1044
+
 /** What came home in a run, and the pot for what the family can't keep. */
 export const createKeepPage = (hands: Hands): Page => {
   const surface = createSurface("keep")
@@ -166,10 +168,14 @@ export const createKeepPage = (hands: Hands): Page => {
   const line = say("", MIDDLE, 806, { size: 30, color: PALE })
   const table = new Container()
   const shards = createShards()
-  const hints = createHints(MIDDLE, 1048)
+  const hints = createHints(MIDDLE, HINTS_Y)
+  // The fire under the pot is too bright to read anything on it.
+  const plate = new Graphics()
+    .roundRect(MIDDLE - 330, HINTS_Y - 29, 660, 58, 14)
+    .fill({ color: "#1b1533", alpha: 0.82 })
   const targets = new Container()
   const content = new Container({
-    children: [targets, title, line, table, shards.view, hints.view],
+    children: [targets, title, line, table, shards.view, plate, hints.view],
   })
   const view = new Container({ children: [surface.view, content] })
   let screen: KeepScreen | null = null
@@ -277,6 +283,7 @@ export const createKeepPage = (hands: Hands): Page => {
             : brought.length > 1
               ? "One of these stays. The rest is melted."
               : "It stays with the family."
+      plate.visible = !isDone
       hints.draw(
         isDone
           ? []

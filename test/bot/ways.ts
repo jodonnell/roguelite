@@ -10,6 +10,7 @@ import { threadId } from "node:worker_threads"
 import type { Ledge } from "@/src/sim/furniture/piece"
 import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
 import { createHero, type Hero } from "@/src/sim/hero"
+import type { HeroName } from "@/src/sim/heroes"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
   gridWith,
@@ -22,8 +23,10 @@ import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
+import type { Stats } from "@/src/sim/stats"
+import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
-import { SLOW, standAt, triesFrom } from "../sim/rooms/tries"
+import { standAt, triesFrom } from "../sim/rooms/tries"
 import { holdOn, keyOf, ledgesNow } from "./ledges"
 
 /*
@@ -56,8 +59,8 @@ export type Ways = Readonly<{
 /** As high as a basic jump gets, for sure. */
 const JUMP_RISE = 190
 
-const riseAt = ({ grid }: Plan, x: number, y: number) => {
-  const { height } = createHero(x, y, SLOW)
+const riseAt = (stats: Stats, { grid }: Plan, x: number, y: number) => {
+  const { height } = createHero(x, y, stats)
   let row = Math.floor((y - height) / CELL)
   while (cellAt(grid, Math.floor(x / CELL), row) !== "solid" && row > 0)
     row -= 1
@@ -77,8 +80,9 @@ type Net = Readonly<{
 /** How what stands in a room holds a hero, or throws it up again. */
 type Hold = (hero: Hero, wasGrounded: boolean) => void
 
-const findNet = (plan: Plan, hold: Hold): Net => {
+const findNet = (stats: Stats, plan: Plan, hold: Hold): Net => {
   const ground = {
+    stats,
     plan,
     hold,
     touchesSpikes({ x, y, width }: Hero) {
@@ -93,10 +97,10 @@ const findNet = (plan: Plan, hold: Hold): Net => {
     const known = numbers.get(key)
     if (known !== undefined) return known
     numbers.set(key, spots.length)
-    return spots.push({ x, y, rise: riseAt(plan, x, y), back: [] }) - 1
+    return spots.push({ x, y, rise: riseAt(stats, plan, x, y), back: [] }) - 1
   }
   for (const door of plan.doors) {
-    const { x, y } = standAt(plan, door)
+    const { x, y } = standAt(stats, plan, door)
     numberOf(x, y)
   }
   // The list grows as it is gone through.
@@ -120,7 +124,7 @@ const findNet = (plan: Plan, hold: Hold): Net => {
   return { spots, exits: exits.map((spots) => [...spots]) }
 }
 
-const waysFrom = (plan: Plan, { spots, exits }: Net): Ways => {
+const waysFrom = (stats: Stats, plan: Plan, { spots, exits }: Net): Ways => {
   const levels = new Map<number, number[]>()
   spots.forEach(({ y }, spot) => {
     levels.set(levelOf(y), [...(levels.get(levelOf(y)) ?? []), spot])
@@ -156,7 +160,7 @@ const waysFrom = (plan: Plan, { spots, exits }: Net): Ways => {
       for (const spot of [...near].flatMap((at) => levels.get(at) ?? [])) {
         const aside = Math.abs(spots[spot].x - x)
         if (aside > 3 * CELL) continue
-        best = Math.min(best, steps[spot] + aside / SLOW.speed)
+        best = Math.min(best, steps[spot] + aside / stats.speed)
       }
       return best
     },
@@ -215,10 +219,20 @@ const kept = (key: string, find: () => Net): Net => {
 
 const known = new Map<string, Ways>()
 
-/** With the furniture as it is now, or else as it is when nobody has touched it. */
-export const waysThrough = (room: RoomName, now?: readonly Ledge[]): Ways => {
+/**
+ * The ways of a hero by its own jumps: one that floats lands elsewhere than one that
+ * drops, and wouldn't find the places of another. They are with the furniture as it is
+ * now, or else as it is when nobody has touched it.
+ */
+export const waysThrough = (
+  room: RoomName,
+  hero: HeroName,
+  now?: readonly Ledge[],
+): Ways => {
+  const { stats } = plain(hero)
+  const name = `${room} ${hero}`
   if (!now) {
-    const found = known.get(room)
+    const found = known.get(name)
     if (found) return found
   }
   const { furniture }: RoomTemplate = rooms[room]
@@ -233,13 +247,14 @@ export const waysThrough = (room: RoomName, now?: readonly Ledge[]): Ways => {
   const isAtRest = keyOf(ledges) === keyOf(rest)
   const hold: Hold = isAtRest
     ? createHold(run)
-    : (hero, wasGrounded) => holdOn(ledges, hero, SLOW, wasGrounded)
-  const key = isAtRest ? room : `${room} ${keyOf(ledges)}`
+    : (one, wasGrounded) => holdOn(ledges, one, stats, wasGrounded)
+  const key = isAtRest ? name : `${name} ${keyOf(ledges)}`
   const ways =
     known.get(key) ??
     waysFrom(
+      stats,
       open,
-      kept(key, () => findNet(open, hold)),
+      kept(key, () => findNet(stats, open, hold)),
     )
   known.set(key, ways)
   return ways

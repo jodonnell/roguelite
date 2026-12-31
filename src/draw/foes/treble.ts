@@ -1,15 +1,25 @@
 import { isHighNow, leanOf } from "@/src/sim/foes/treble"
+import { line, type Painted, spot, type Stroke, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
-const TIN = ["#b9d8ec", "#98bfe0", "#d8ecf6", "#a8b8ea"]
-const GOLD = ["#ffcf4a", "#ffe08a", "#ffb93a"]
-const IRON = ["#5f78b8", "#7a94d0", "#4c62a0"]
-const VIOLET = ["#7a5ae8", "#9474f4"]
-const LEAD = { outer: 6.5 }
+const TIN = "#a4c8e8"
+const GOLD = "#ffc640"
+const IRON = "#6a84c6"
+const VIOLET = "#8460ee"
+const LEAD = { outer: 5.5, inner: 2.6 }
+
+const ofTin: Painted = {
+  deep: "#3c2c8c",
+  high: "#fff8dc",
+  round: 24,
+  grain: Math.PI / 2,
+}
+const ofGold: Painted = { deep: "#a8452e", high: "#fff6c0", round: 7 }
+const ofSilk: Painted = { deep: "#28127a", high: "#f0b8ff", round: 9 }
 
 const SCALE = 0.68
 /** Half of her height, and of her width, in the rules. */
@@ -18,30 +28,50 @@ const HALF_WIDTH = 35
 /** Where she can bend a little. */
 const WAIST = -148
 
-const stave = (x: number) => Math.floor((x + 48) / 32)
-
-const tube = (from: number, to: number): Glass[number] => ({
+/** A sheet of tin that was rolled up and soldered, and has been polished since. */
+const tube = (
+  from: number,
+  to: number,
+  strokes: readonly Stroke[] = [],
+): Glass[number] => ({
   points: [-46, from, 46, from, 47, to, -47, to],
   isSharp: true,
-  colors: TIN,
-  cut: (x, y) => stave(x) + 5 * Math.floor((y - from) / 58),
-  outer: 7.5,
+  colors: [TIN],
+  cut: (x) => (x < -20 ? 0 : 1),
+  outer: 6,
+  inner: 2.6,
+  painted: {
+    ...ofTin,
+    hatch: 0.12,
+    strokes: [
+      wash([30, from + 8, 31, (from + to) / 2, 30, to - 8], 7, 0.7, "light"),
+      wash([-34, from, -34, to], 14, 0.4),
+      ...strokes,
+    ],
+  },
 })
 
 const band = (y: number, half = 48): Glass[number] => ({
   points: limb([-half, y, 0, y + 5, half, y], [6, 7, 6]),
-  colors: GOLD,
-  cut: (x) => Math.floor((x + 50) / 34),
+  colors: [GOLD],
   light: 1.05,
   outer: 4,
+  painted: {
+    ...ofGold,
+    round: 5,
+    strokes: [
+      line([-half, y + 1, 0, y + 6, half, y + 1], 2, { strength: 0.5 }),
+    ],
+  },
 })
 
 const lozenge = (x: number, y: number): Glass[number] => ({
   points: [x, y - 13, x + 9, y, x, y + 13, x - 9, y],
   isSharp: true,
-  colors: [GOLD[0]],
+  colors: [GOLD],
   light: 1.2,
   outer: 3,
+  painted: { ...ofGold, round: 4 },
 })
 
 /** The foot of a pipe is a cone, and the wind goes in at its point. */
@@ -49,11 +79,20 @@ const skirt: Glass = [
   {
     points: [-46, -62, 46, -62, 44, -42, 12, 2, -12, 2, -44, -42],
     isSharp: true,
-    colors: [TIN[1], TIN[3], TIN[0]],
-    cut: (x) => Math.floor((x + 46) / 31),
+    colors: [TIN],
     ...LEAD,
+    painted: {
+      ...ofTin,
+      strokes: [
+        line([-20, -46, -10, -20, -4, 0], 2.6, { strength: 0.6 }),
+        line([14, -46, 8, -22, 3, 0], 2.6, { strength: 0.5 }),
+      ],
+    },
   },
-  tube(-126, -60),
+  tube(-126, -60, [
+    // The chest above it throws its shadow down.
+    wash([-46, -122, 0, -118, 46, -122], 12, 0.6),
+  ]),
   lozenge(-24, -96),
   lozenge(0, -84),
   lozenge(24, -96),
@@ -68,7 +107,19 @@ const chest: Glass = [
     light: 0.55,
     outer: 5,
   },
-  tube(-138, 2),
+  tube(-138, 2, [
+    // Rouge, as she is to be looked at.
+    spot([-38, -72, -26, -78, -16, -70, -26, -62], "#ff8ab0", {
+      strength: 0.5,
+      soft: 5,
+    }),
+    spot([34, -72, 42, -76, 44, -68, 36, -62], "#ff8ab0", {
+      strength: 0.5,
+      soft: 5,
+    }),
+    line([-42, -112, -20, -122, 2, -114], 3, { strength: 0.8 }),
+    line([16, -114, 30, -122, 44, -113], 3, { strength: 0.8 }),
+  ]),
   band(0),
   band(-132, 47),
 ]
@@ -78,10 +129,17 @@ const lip: Glass = [
   {
     points: [0, -62, 11, -38, 28, 0, 0, 5, -28, 0, -11, -38],
     isSharp: true,
-    colors: GOLD,
-    cut: (x, y) => (y < -30 ? 0 : x < 0 ? 1 : 2),
+    colors: [GOLD],
     light: 1.12,
-    outer: 5,
+    outer: 4.5,
+    painted: {
+      ...ofGold,
+      round: 11,
+      strokes: [
+        line([0, -54, 2, -26, 0, 3], 2.6, { strength: 0.5 }),
+        wash([-22, -3, 0, 1, 22, -3], 5, 0.45),
+      ],
+    },
   },
 ]
 
@@ -118,23 +176,40 @@ const EYES = {
 const glove: Glass = [
   {
     points: limb([0, -2, 2, 12, 0, 22], [7, 9, 8]),
-    colors: VIOLET,
-    cut: (_, y) => (y < 11 ? 0 : 1),
-    outer: 5,
+    colors: [VIOLET],
+    outer: 4.5,
+    painted: {
+      ...ofSilk,
+      strokes: [
+        line([-7, 6, 1, 9, 9, 5], 2.2, { strength: 0.6 }),
+        line([-8, 13, 1, 16, 10, 12], 2.2, { strength: 0.6 }),
+      ],
+    },
   },
   {
     points: [-9, 19, 9, 19, 14, 29, 9, 41, 0, 45, -9, 40, -13, 29],
-    colors: [VIOLET[1]],
-    outer: 5,
+    colors: [VIOLET],
+    light: 1.15,
+    outer: 4.5,
+    painted: {
+      ...ofSilk,
+      strokes: [
+        line([-3, 43, -3, 34, -2, 28], 2.2, { strength: 0.7 }),
+        line([5, 42, 4, 34, 4, 28], 2.2, { strength: 0.7 }),
+      ],
+    },
   },
 ]
 
 const shoe: Glass = [
   {
     points: [-8, -28, 7, -28, 9, -9, 24, -3, 22, 3, -9, 3],
-    colors: VIOLET,
-    cut: (_, y) => (y < -10 ? 0 : 1),
-    outer: 5,
+    colors: [VIOLET],
+    outer: 4.5,
+    painted: {
+      ...ofSilk,
+      strokes: [line([-8, -11, 0, -8, 9, -10], 2.4, { strength: 0.7 })],
+    },
   },
 ]
 
@@ -142,10 +217,10 @@ const tiara: Glass = [
   {
     points: [-36, 6, -42, -16, -20, -4, 0, -20, 20, -4, 42, -16, 36, 6, 0, 12],
     isSharp: true,
-    colors: GOLD,
-    cut: (x) => Math.floor((x + 42) / 28),
+    colors: [GOLD],
     light: 1.2,
-    outer: 5,
+    outer: 4.5,
+    painted: ofGold,
   },
   disc(0, -7, 6, 7, "#aef8ea", { light: 1.4, outer: 2 }),
 ]
@@ -154,15 +229,16 @@ const tiara: Glass = [
 const weight: Glass = [
   {
     points: [-9, -18, -12, -28, 0, -34, 12, -28, 9, -18, 5, -24, -5, -24],
-    colors: [GOLD[0]],
+    colors: [GOLD],
     outer: 4,
+    painted: { ...ofGold, round: 5 },
   },
   {
     points: [-34, 4, -22, -22, 22, -22, 34, 4],
     isSharp: true,
-    colors: IRON,
-    cut: (x) => Math.floor((x + 34) / 24),
+    colors: [IRON],
     ...LEAD,
+    painted: { deep: "#2c2470", high: "#dff0ff", round: 9, hatch: 0.1 },
   },
 ]
 
@@ -204,7 +280,7 @@ export const treble: FoeGlass = {
       looks: {
         idle: eyes(EYES, "calm"),
         "idle encore": eyes(EYES, "shut"),
-        "idle grief": eyes({ ...EYES, rage: NIGHT }, "wide"),
+        "idle grief": eyes({ ...EYES, isHarmless: true }, "wide"),
         windup: eyes(EYES, "angry"),
         strike: eyes(EYES, "angry"),
         "strike chord": eyes(EYES, "shut"),
@@ -212,7 +288,8 @@ export const treble: FoeGlass = {
         rest: eyes(EYES, "tired"),
         "rest timber": eyes(EYES, "dazed"),
         "rest dive": eyes(EYES, "dazed"),
-        "rest quarrel": eyes({ ...EYES, rage: NIGHT }, "angry"),
+        "rest quarrel": eyes({ ...EYES, isHarmless: true }, "angry"),
+        "rest flat": eyes(EYES, "dazed"),
       },
     },
     lip: { on: "chest", at: [8, -46], glass: lip },
@@ -248,7 +325,7 @@ export const treble: FoeGlass = {
       pose: {
         chest: { turn: -0.06 },
         backGlove: { turn: 0.3 },
-        frontGlove: { turn: -3, x: 2 },
+        frontGlove: { turn: -3, x: -3 },
         lip: { y: -5 },
       },
       steps: 18,
@@ -423,5 +500,5 @@ export const treble: FoeGlass = {
       backGlove: { turn: isShouting ? -shout * 0.2 : kick * 0.2 },
     }
   },
-  splinters: [TIN[0], GOLD[0], TIN[1], VIOLET[1], TIN[2], GOLD[1]],
+  splinters: [TIN, GOLD, "#d8ecf6", VIOLET, TIN, "#ffe08a"],
 }

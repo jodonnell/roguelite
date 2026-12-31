@@ -39,7 +39,7 @@ it("shows the turning stone where it hits, also as it drags him along", () => {
   let farthest = 0
   let checked = 0
   for (let i = 0; i < 320; i += 1) {
-    play(run, { attack: i < 220, right: true, jump: i > 90 && i < 100 }, 1)
+    play(run, { spell: i < 220, right: true, jump: i > 90 && i < 100 }, 1)
     const turning = turningOf(run)
     // Over the ground it is drawn shorter, just as the rules have it.
     if (!turning || Math.sin(turning.angle) > 0.3) continue

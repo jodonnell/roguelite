@@ -102,7 +102,7 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       }
       const kinds = templatesIn(run).map((room) => rooms[room].kind)
       expect(kinds.includes("trap")).toBe(has("custom", "traps"))
-      const hasSiege = built.some(({ siege }) => siege)
+      const hasSiege = built.some(({ siege }) => siege?.gates.length)
       expect(hasSiege && !has("custom", "siege")).toBe(false)
       const hasLord = built.some((room) => room.foes.some((foe) => foe.reign))
       expect(hasLord && !has("custom", "champions")).toBe(false)
@@ -111,7 +111,8 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
 
   it("has all of it that is new", () => {
     const newFoes = (Object.keys(foes) as FoeName[]).filter(
-      (foe) => isNew("foe", foe) && !kindOf(foe).isBoss,
+      (foe) =>
+        isNew("foe", foe) && !kindOf(foe).isBoss && !kindOf(foe).byCandle,
     )
     const newRooms = (Object.keys(rooms) as RoomName[]).filter((room) => {
       // Those without a page of their own are too many.

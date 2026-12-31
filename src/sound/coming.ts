@@ -1,3 +1,4 @@
+import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -15,9 +16,9 @@ export const streakOf = ({ hero }: Run): number =>
   (hero as Run["hero"] & { streak?: number }).streak ?? 0
 
 /** Whether a swing can be held back, so that it is let go only later. */
-export const canHoldBack = ({ stats }: Run): boolean =>
-  ((stats as Run["stats"] & { chargeSteps?: number }).chargeSteps ?? 0) > 0
+export const canHoldBack = ({ hero, stats }: Run): boolean =>
+  blowStats(hero, stats).chargeSteps > 0
 
 /** What the hero sends out that hits by itself, and not with its weapon. */
-const SENT: readonly string[] = ["firefly", "soup"]
+const SENT: readonly string[] = ["china", "firefly", "soup", "spark"]
 export const isSent = (look: string): boolean => SENT.includes(look)

@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container, Graphics } from "pixi.js"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { disc } from "../foes/pieces"
@@ -41,8 +42,8 @@ const lid = (x: number, way: number): Glass[number] => ({
   outer: 1.5,
 })
 const eyes = (isCross: boolean): Glass => [
-  disc(-16, -1, 8, 9, "#fff8ea", { light: 1.3, outer: 3 }),
-  disc(20, -1, 8, 9, "#fff8ea", { light: 1.3, outer: 3 }),
+  disc(-16, -1, 8, 9, EYE_LIGHT, { light: 1.5, outer: 3 }),
+  disc(20, -1, 8, 9, EYE_LIGHT, { light: 1.5, outer: 3 }),
   disc(-13, 1, 3.2, 4, "#1a1030", { light: 0.3, outer: 1 }),
   disc(23, 1, 3.2, 4, "#1a1030", { light: 0.3, outer: 1 }),
   ...(isCross ? [lid(-16, 1), lid(20, -1)] : []),

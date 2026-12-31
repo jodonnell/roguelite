@@ -1,3 +1,4 @@
+import { EYE_LIGHT, lampEye } from "@/src/draw/glass/gaze"
 import { shards, strips } from "@/src/draw/glass/cuts"
 import { ellipse } from "@/src/draw/glass/shapes"
 import { DARK, type FindLook, pane } from "./look"
@@ -41,11 +42,17 @@ export const pickledBees: FindLook = {
       outer: 3,
     }),
     pane([-10, -38, 8, -44, 4, -30], "#e8e0f0", { isSharp: true, outer: 4 }),
-    pane([48, -34, 68, -26, 64, -14, 50, -16], "#fff8e0", {
-      light: 1.5,
-      isSharp: true,
-      outer: 4,
-    }),
-    pane(ellipse(60, -21, 3.5, 4), DARK, { light: 0.4, outer: 1 }),
+    ...lampEye(
+      {
+        x: 59,
+        y: -24,
+        size: 9,
+        color: EYE_LIGHT,
+        high: "#fff8c0",
+        dark: DARK,
+        inward: 1,
+      },
+      "angry",
+    ),
   ],
 }
