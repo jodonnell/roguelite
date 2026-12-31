@@ -2,8 +2,8 @@ import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { giveWards, weakenLords } from "./boons"
-import type { Folk } from "./folk"
-import { addDeed } from "./memory"
+import type { Folk, Guest, Line } from "./folk"
+import { addDeed, memoryOf } from "./memory"
 import { say } from "./say"
 
 /** What is left of the lord's health after a bad night, and what it carries else. */
@@ -50,6 +50,44 @@ const RUMOR: Gossip = {
   fear: "That one? You, by now. I have been talking.",
   worth: "That one has more than it admits. They all do.",
   aim: "That one? At the head, I hear. Do wear one.",
+}
+
+/** What he has heard of the one that comes after gold, a tale for each heir. */
+const TALES: readonly (readonly Line[])[] = [
+  [
+    "Has the Vespergilt been to see you? It was her purse once. My wife's.",
+    "She never put anything in it. One evening it went out to see to that itself.",
+  ],
+  [
+    "The Vespergilt bit me once. On the frame. It is only gilt.",
+    {
+      text: "It was so disappointed that I nearly apologized.",
+      mood: "sly",
+    },
+  ],
+  [
+    "The Vespergilt counts its blows, and then it has to sit and breathe.",
+    {
+      text: "It counts further for the rich. We all make an effort for the rich.",
+      mood: "sly",
+    },
+  ],
+  [
+    "Never let the Vespergilt hit you. It keeps what it gets, and feels better.",
+    "When its cloak opens, that is the lining. It is very ticklish about the lining.",
+  ],
+]
+const ITS_END: readonly Line[] = [
+  "You shut the Vespergilt? For good? I heard the clasp from here.",
+  { text: "Do look inside for my cuff links.", mood: "pleased" },
+]
+
+/** He tells one of them in each castle, after what he was asked. */
+const taleFor = (run: Run, { counts }: Guest): readonly Line[] | null => {
+  if (!run.hunter || counts.told) return null
+  counts.told = 1
+  if (run.hunter.isBeaten) return ITS_END
+  return TALES[(memoryOf(run, "husband").met + TALES.length - 1) % TALES.length]
 }
 
 const lordsOf = ({ rooms, castle }: Run) =>
@@ -118,31 +156,34 @@ export const husband: Folk = {
   ],
   poked: "Mind the varnish!",
   supper: "They hung me at the head of the table. I can't reach the soup.",
-  offers: (_, guest) =>
-    guest.state === ""
-      ? {
-          lines: [
-            "You want to hear about the lord at the end. One question, then.",
-          ],
-          choices: [
-            {
-              id: "fear",
-              word: "What does it fear?",
-              does: "It hears of you, and sleeps badly: an eighth less health.",
-            },
-            {
-              id: "worth",
-              word: "What does it own?",
-              does: `${PURSE} more gold falls out of it.`,
-            },
-            {
-              id: "aim",
-              word: "Where does it aim?",
-              does: "Its first blow won't hurt you.",
-            },
-          ],
-        }
-      : null,
+  offers(run, guest) {
+    if (guest.state !== "") {
+      const lines = taleFor(run, guest)
+      return lines && { lines }
+    }
+    return {
+      lines: [
+        "You want to hear about the lord at the end. One question, then.",
+      ],
+      choices: [
+        {
+          id: "fear",
+          word: "What does it fear?",
+          does: "It hears of you, and sleeps badly: an eighth less health.",
+        },
+        {
+          id: "worth",
+          word: "What does it own?",
+          does: `${PURSE} more gold falls out of it.`,
+        },
+        {
+          id: "aim",
+          word: "Where does it aim?",
+          does: "Its first blow won't hurt you.",
+        },
+      ],
+    }
+  },
   answers(run, guest, id) {
     if (!isQuestion(id)) return { lines: [] }
     const lords = lordsOf(run)
