@@ -55,12 +55,37 @@ const tracery: Glass = [
   ...ring(HEART, 14, ["#c9963a", "#b8852e", "#dcae54"], 0.76),
 ]
 
+/** What one is known by from afar: shapes around the middle of its head, which is 15 high. */
+type Mark = readonly (readonly [points: readonly number[], color: string])[]
+
+/** Any of them may be out just now, so each kind stands for more than one. */
+const MARKS = {
+  bell: [
+    [[-20, 0, -13, -8, -11, -24, 0, -34, 11, -24, 13, -8, 20, 0], "#ffc23e"],
+    [[-9, 3, 9, 3, 9, 8, -9, 8], "#3a2c5e"],
+  ],
+  bun: [
+    [ellipse(0, -21, 9, 8, 12), "#c8b8e8"],
+    [[-15, -2, -12, -14, 0, -18, 12, -14, 15, -2, 0, -9], "#c8b8e8"],
+  ],
+  beak: [
+    [[-15, 0, -12, -14, 2, -19, 14, -10, 14, 0, 0, -3], "#4a8ad8"],
+    [[2, 0, 28, 7, 2, 11], "#ffa83e"],
+  ],
+  beard: [
+    [[-14, 3, 14, 3, 11, 20, 0, 32, -11, 20], "#ffa83e"],
+    [[-20, -6, -14, -20, 12, -22, 20, -6], "#8fd86a"],
+  ],
+  hat: [[[-26, -4, -12, -12, -2, -42, 14, -34, 12, -12, 26, -4], "#d86ad0"]],
+} satisfies Record<string, Mark>
+
 /** One of the family, whose feet are at x, y: a cloak, and a head over it. */
 const relative = (
   x: number,
   y: number,
   size: number,
   colors: readonly string[],
+  mark: Mark,
 ): Shape[] => [
   {
     points: [-20, 0, -22, -34, -13, -62, 0, -70, 13, -62, 22, -34, 20, 0].map(
@@ -77,7 +102,15 @@ const relative = (
     light: 1.1,
     outer: 4,
   },
+  ...mark.map(([points, color]): Shape => ({
+    points: points.map((v, i) => v * size + (i % 2 ? y - 80 * size : x)),
+    colors: [color],
+    light: 1,
+    outer: 3,
+    isSharp: true,
+  })),
 ]
+
 /** In the middle they all come in again, and bring the soup. */
 const heart = (isThere: boolean): Glass => {
   const picture: Glass = [
@@ -99,11 +132,11 @@ const heart = (isThere: boolean): Glass => {
       outer: 5,
       cut: (x, y) => Math.floor((x + 200) / 58) + (y > 128 ? 9 : 0),
     },
-    ...relative(-118, 92, 0.94, ["#c89aff", "#b484f0"]),
-    ...relative(-66, 104, 1.3, ["#6cc4e8", "#58b0d8"]),
-    ...relative(122, 92, 0.84, ["#8fd8b0", "#78c89c"]),
-    ...relative(68, 104, 1.14, ["#f0a0c8", "#e088b4"]),
-    ...relative(2, 112, 1.6, ["#8a9cf0", "#7488e0"]),
+    ...relative(-118, 92, 0.94, ["#c89aff", "#b484f0"], MARKS.hat),
+    ...relative(-66, 104, 1.3, ["#6cc4e8", "#58b0d8"], MARKS.bun),
+    ...relative(122, 92, 0.84, ["#8fd8b0", "#78c89c"], MARKS.beak),
+    ...relative(68, 104, 1.14, ["#f0a0c8", "#e088b4"], MARKS.beard),
+    ...relative(2, 112, 1.6, ["#8a9cf0", "#7488e0"], MARKS.bell),
     // The pot, carried by the two in the middle
     {
       points: [-34, 62, 38, 62, 32, 94, 16, 104, -12, 104, -28, 94],
