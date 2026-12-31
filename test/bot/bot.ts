@@ -504,7 +504,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     ]
     const all = [...plans, ...more]
     since = 0
-    thinkIn = isCalm ? 14 : level.thinksEvery
+    thinkIn = Math.max(level.thinksEvery, isCalm ? 14 : 0)
     if (chance(level.slips)) {
       now = all[draw(keeper, all.length)]
       return

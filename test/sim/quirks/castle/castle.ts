@@ -17,7 +17,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 /** It thinks seldom, and so plays badly but fast. */
 const SLEEPY: Level = {
   reaction: 21,
-  thinksEvery: 16,
+  thinksEvery: 24,
   slips: 0.1,
   overlooks: 0.4,
   misjudges: 30,
@@ -77,7 +77,6 @@ export const testCastles = (file: number) => {
         )
         expect(tries.some((castle) => canWin(named, castle))).toBe(true)
       },
-      90_000,
     )
   })
 }
