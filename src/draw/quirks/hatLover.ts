@@ -194,6 +194,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     brim(white, 25),
     disc(32, -10, 6.5, 6.5, white, { outer: 3, light: 1.2 }),
   ],
+  /** Its sleeve, which was too large for it in the end. */
+  rubric: ([rubber, , blue, card]) => [
+    {
+      points: [-17, 0, -11, -29, 21, -29, 15, 0],
+      colors: [blue, card],
+      outer: 4,
+      light: 1.1,
+      cut: (_, y) => (y > -20 && y < -10 ? 1 : 0),
+    },
+    brim(rubber, 25),
+  ],
   /** A hinge with the knob on it. */
   circumspect: ([steel, plum, gold]) => [
     {

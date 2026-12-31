@@ -41,6 +41,7 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   omnibus: "brass",
   overdue: "stamp",
   puddlewick: "flame",
+  rubric: "ribbon",
   sloshpot: "ink",
   stenotaph: "ink",
   tapewyrm: "stamp",

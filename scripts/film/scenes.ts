@@ -252,6 +252,24 @@ const circle = (press: Press, hasFriend = false) =>
     steps: 290,
   })
 
+/** A ledge that isn't to be there for long. */
+const ledge = (press: Press) =>
+  inRoom({
+    room: "writingMachine",
+    part: 4,
+    column: 16,
+    floor: 10,
+    stage(run) {
+      alone(run)
+      const foe = put(run, "rubric", { away: 6, health: 38 })
+      foe.y = foe.wasY = 14 * CELL
+      foe.x = foe.wasX = 23 * CELL
+      run.hero.x = 20 * CELL
+    },
+    press,
+    steps: 330,
+  })
+
 /** The real game, with a family that has this much gold. */
 const realGame = (gold: number) => {
   const legacy = { ...createOldFamily(5), gold }
@@ -485,6 +503,15 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       attack: at > 170 && at % 24 < 3,
     })),
   "circumspect-friend": () => circle(() => ({}), true),
+  /** It comes up to the ledge, and rubs it out: the hero runs off it, or jumps over. */
+  "rubric-drop": () => ledge(() => ({})),
+  "rubric-over": () =>
+    ledge((_, run) => ({
+      jump: run.rooms[run.at].foes.some(
+        (foe) => foe.mood === "strike" && Math.abs(foe.x - run.hero.x) < 170,
+      ),
+      right: run.hero.y > 10 * CELL,
+    })),
   chest: () => break_("chest", 3),
   trove: () => break_("trove", 5),
   jar: () => break_("jar", 1),

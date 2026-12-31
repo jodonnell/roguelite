@@ -9,6 +9,7 @@ import {
   SWEEP_STEPS,
 } from "@/src/sim/foes/circumspect"
 import type { Foe } from "@/src/sim/foes/foe"
+import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { INK } from "../look"
 import { DANGER, type Ground } from "./ground"
 
@@ -53,9 +54,18 @@ const drawPencil = (paint: Graphics, foe: Foe, around: number) => {
     .stroke(lead)
 }
 
+/** The panes of the line that are there by now. In stone there is none of it. */
+const panesOf = (foe: Foe, grid: Grid, panes: number, drawn: number) =>
+  Array.from({ length: Math.ceil(panes * drawn) }, (_, i) => {
+    return [i / panes, Math.min(drawn, (i + 1) / panes)] as const
+  }).filter(([from, to]) => {
+    const [a, b] = [pointAt(foe, from), pointAt(foe, to)]
+    return !isStoneAt(grid, a.x, a.y) || !isStoneAt(grid, b.x, b.y)
+  })
+
 /** The circle that it takes measure for, and draws. */
 export const circumspect = (): Ground => ({
-  draw(foe, { paint, time, alpha }) {
+  draw(foe, { paint, grid, time, alpha }) {
     const { mood, moodSteps, aimX } = foe
     if (mood !== "windup" && mood !== "strike") return
     const panes = Math.round((aimX * FULL) / PANE)
@@ -64,6 +74,8 @@ export const circumspect = (): Ground => ({
       const pulse = 0.65 + 0.3 * Math.sin(time * 0.35)
       const seen = isSet ? pulse : Math.min(0.5, moodSteps / 30)
       for (let i = 0; i < panes; i += 1) {
+        const { x, y } = pointAt(foe, (i + 0.5) / panes)
+        if (isStoneAt(grid, x, y)) continue
         arc(paint, foe, (i + 0.2) / panes, (i + 0.8) / panes)
         paint.stroke({ color: INK, width: isSet ? 15 : 9, alpha: seen })
         arc(paint, foe, (i + 0.22) / panes, (i + 0.78) / panes)
@@ -76,18 +88,23 @@ export const circumspect = (): Ground => ({
     if (drawn <= 0) return
     const left = Math.min(1, (STRIKE_STEPS - steps) / FADES)
     const width = LINE * (0.35 + 0.65 * left)
-    arc(paint, foe, 0, drawn)
-    paint.stroke({ color: DANGER, width: width + 22, alpha: 0.2 * left })
-    arc(paint, foe, 0, drawn)
-    paint.stroke({ color: INK, width: width + 7 })
-    arc(paint, foe, 0, drawn)
-    paint.stroke({ color: DANGER, width })
-    arc(paint, foe, 0, drawn)
-    paint.stroke({ color: CREAM, width: width * 0.26, alpha: 0.9 })
+    const layers = [
+      { color: DANGER, width: width + 22, alpha: 0.2 * left },
+      { color: INK, width: width + 7 },
+      { color: DANGER, width },
+      { color: CREAM, width: width * 0.26, alpha: 0.9 },
+    ]
+    const bits = panesOf(foe, grid, panes, drawn)
+    for (const layer of layers) {
+      for (const [from, to] of bits) {
+        arc(paint, foe, from, to)
+        paint.stroke(layer)
+      }
+    }
     // Lead between the panes, across the line.
     const middle = middleOfCircle(foe)
-    for (let i = 0; i <= panes * drawn; i += 1) {
-      const { x, y } = pointAt(foe, i / panes)
+    for (const at of bits.flat()) {
+      const { x, y } = pointAt(foe, at)
       const [awayX, awayY] = [(x - middle.x) / aimX, (y - middle.y) / aimX]
       const half = width / 2 + 2
       paint

@@ -154,6 +154,9 @@ export const anticWords = (): string[] => [
   "eavesdropper echoes",
   "eavesdropper startled",
   "lonesole treads",
+  "rubric aghast",
+  "rubric flops",
+  "rubric hops",
   "tapewyrm hooks",
   "tapewyrm snaps",
 ]

@@ -78,7 +78,7 @@ export const circumspect: FoeKind = {
   height: 122,
   health: 34,
   weight: 1.3,
-  touch: 14,
+  touch: 12,
   gold: 15,
   // Those that come to the hero have to get over the line, or are shut in with it.
   goesWith: ["candleback", "omnibus", "gavelkind"],

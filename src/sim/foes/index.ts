@@ -22,6 +22,7 @@ import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
+import { rubric } from "./rubric"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
@@ -54,6 +55,7 @@ export const foes = {
   overdue,
   pewter,
   puddlewick,
+  rubric,
   slipsmith,
   sloshpot,
   stenotaph,

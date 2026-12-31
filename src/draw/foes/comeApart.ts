@@ -216,6 +216,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     apart: 3,
     isFromBelow: true,
   },
+  // Its sleeve sails off, and what was in it bounces.
+  rubric: { most: "springs", but: { sails: ["sleeve"] } },
   slipsmith: {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },
