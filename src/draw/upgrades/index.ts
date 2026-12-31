@@ -1,6 +1,7 @@
 import type { UpgradeName } from "@/src/sim/upgrades"
 import type { Emblem } from "./emblem"
 import { plain } from "./plain"
+import { atticKey } from "./atticKey"
 import { backPocket } from "./backPocket"
 import { brambleGarters } from "./brambleGarters"
 import { carelessMatch } from "./carelessMatch"
@@ -21,6 +22,7 @@ import { thirdCharm } from "./thirdCharm"
 import { whetstone } from "./whetstone"
 
 const emblems: Partial<Record<UpgradeName, Emblem>> = {
+  atticKey,
   backPocket,
   brambleGarters,
   carelessMatch,

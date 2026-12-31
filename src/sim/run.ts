@@ -39,6 +39,7 @@ import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { settleTricks, stepTricks } from "./tricks"
+import { openAttic } from "./tricks/attic"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -116,6 +117,8 @@ export const startRun = ({
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   placeSpells(run)
+  openAttic(run)
+  run.events = []
   return run
 }
 

@@ -1,3 +1,4 @@
+import { atticKey } from "./atticKey"
 import { backPocket } from "./backPocket"
 import { brambleGarters } from "./brambleGarters"
 import { carelessMatch } from "./carelessMatch"
@@ -20,6 +21,7 @@ import type { Upgrade } from "./upgrade"
 
 /** Every upgrade there is to buy. */
 export const upgrades = {
+  atticKey,
   backPocket,
   brambleGarters,
   carelessMatch,
