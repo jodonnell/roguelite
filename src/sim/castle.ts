@@ -11,6 +11,7 @@ import {
   type Side,
   wayOf,
 } from "./rooms/template"
+import { showsWayOn } from "./waysOn"
 
 /** The halls take up about this many screens, however large each is. */
 const HALL_SCREENS = 8
@@ -100,6 +101,17 @@ const gapsOf = (places: readonly Place[], from: readonly number[]): Gap[] =>
       exits.some((exit) => exit.door === door) ? [] : [{ from: room, door }],
     )
   })
+
+/**
+ * The first hall is at a side of the first room, where nobody overlooks it. All else
+ * that is added there goes up or down, so that no door at its sides leads to an end.
+ */
+const isGoodGap = (places: readonly Place[], { from, door }: Gap) => {
+  if (from > 0) return true
+  const { side } = places[from].template.plan.doors[door]
+  const isAtSide = side === "left" || side === "right"
+  return isAtSide === (places.length === 1)
+}
 
 const fitsIn = (
   places: readonly Place[],
@@ -227,6 +239,17 @@ const awayOf = (places: readonly Place[]): number[] => {
   )
 }
 
+/** The halls that lead nowhere, but for the farthest: behind that is the boss. */
+const emptyEndsOf = (places: readonly Place[]): number[] => {
+  const away = awayOf(places)
+  const farthest = Math.max(...away)
+  return places.flatMap(({ template, exits }, room) =>
+    template.kind === "hall" && exits.length === 1 && away[room] < farthest
+      ? [room]
+      : [],
+  )
+}
+
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
 const layOut = (keeper: Keeper): Place[] | null => {
   const template = pick(
@@ -238,7 +261,9 @@ const layOut = (keeper: Keeper): Place[] | null => {
 
   let left = HALL_SCREENS
   while (left > 0) {
-    const gaps = gapsOf(places, placed().slice(-GROWS_FROM))
+    const gaps = gapsOf(places, placed().slice(-GROWS_FROM)).filter((gap) =>
+      isGoodGap(places, gap),
+    )
     if (!addRoom(keeper, places, fitsIn(places, gaps, "hall", left))) {
       return null
     }
@@ -247,7 +272,11 @@ const layOut = (keeper: Keeper): Place[] | null => {
   const halls = placed()
   addShortcuts(keeper, places)
   for (let i = 0; i < TREASURES; i += 1) {
-    const fits = fitsIn(places, gapsOf(places, halls), "treasure")
+    // Nor is an end the first thing that one finds.
+    const fitsAt = (from: readonly number[]) =>
+      fitsIn(places, gapsOf(places, from), "treasure")
+    const atEnds = fitsAt(emptyEndsOf(places))
+    const fits = atEnds.length > 0 ? atEnds : fitsAt(halls.slice(1))
     if (!addRoom(keeper, places, fits)) return null
   }
 
@@ -261,11 +290,11 @@ const layOut = (keeper: Keeper): Place[] | null => {
   return hasBoss ? places : null
 }
 
-export const buildCastle = (keeper: Keeper): Castle => {
-  let places = layOut(keeper)
-  while (!places) places = layOut(keeper)
+const tryCastle = (keeper: Keeper): Castle | null => {
+  const places = layOut(keeper)
+  if (!places) return null
   const away = awayOf(places)
-  return {
+  const castle: Castle = {
     rooms: places.map(({ template, column, row, exits }, room) => ({
       template: template.name,
       column,
@@ -276,4 +305,11 @@ export const buildCastle = (keeper: Keeper): Castle => {
     start: 0,
     boss: places.length - 1,
   }
+  return showsWayOn(castle) ? castle : null
+}
+
+export const buildCastle = (keeper: Keeper): Castle => {
+  let castle = tryCastle(keeper)
+  while (!castle) castle = tryCastle(keeper)
+  return castle
 }

@@ -1,0 +1,68 @@
+import type { Castle } from "./castle"
+import { rooms } from "./rooms"
+import { readPicture, type RoomTemplate } from "./rooms/template"
+
+/*
+ * Whether somebody who doesn't know a castle finds the way on in it. A door in a
+ * floor or a ceiling is easily overlooked, so none of the first room's is the only way
+ * to the boss, and its doors at the sides lead nowhere else. What ends is short, and
+ * there is something at its end.
+ */
+
+/** So many rooms are behind a door that leads to an end, at most. */
+const LONGEST_END = 2
+
+const templateOf = (castle: Castle, room: number): RoomTemplate =>
+  rooms[castle.rooms[room].template]
+
+const isEnd = ({ rooms: all }: Castle, room: number) =>
+  all[room].exits.length === 1
+
+/** All rooms that one gets to by going from a room to the next, and not back. */
+const partBehind = (castle: Castle, from: number, to: number) => {
+  const part = new Set([to])
+  for (const room of part) {
+    for (const { to: next } of castle.rooms[room].exits) {
+      if (next !== from) part.add(next)
+    }
+  }
+  return part
+}
+
+const isWorthTheWay = (castle: Castle, room: number) => {
+  const { kind, picture } = templateOf(castle, room)
+  return kind === "treasure" || picture.includes("$")
+}
+
+const hasClearStart = (castle: Castle) => {
+  const { start, boss } = castle
+  const { doors } = readPicture(templateOf(castle, start))
+  const { exits } = castle.rooms[start]
+  const atSides = exits.filter(({ door }) =>
+    ["left", "right"].includes(doors[door].side),
+  )
+  return (
+    atSides.length > 0 &&
+    atSides.every(({ to }) => partBehind(castle, start, to).has(boss)) &&
+    !exits.some(({ to }) => isEnd(castle, to))
+  )
+}
+
+const hasGoodEnds = (castle: Castle) => {
+  const { start, boss, rooms: all } = castle
+  return all.every(({ exits }, from) => {
+    if (from === boss) return true
+    return exits.every(({ to }) => {
+      const part = partBehind(castle, from, to)
+      if (part.has(start) || part.has(boss)) return true
+      const ends = [...part].filter((room) => isEnd(castle, room))
+      return (
+        part.size <= LONGEST_END &&
+        ends.every((room) => isWorthTheWay(castle, room))
+      )
+    })
+  })
+}
+
+export const showsWayOn = (castle: Castle) =>
+  hasClearStart(castle) && hasGoodEnds(castle)
