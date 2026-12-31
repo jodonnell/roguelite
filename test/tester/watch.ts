@@ -134,6 +134,7 @@ export const watch = (run: Run) => {
       if (event.type === "find") gold -= COST[event.find] ?? 0
       if (event.type === "foeFell") gold += paid(run, kindOf(event.kind).gold)
       if (event.type === "pocket") gold += event.value
+      if (event.type === "folk") gold += event.gold
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, PROPS[event.prop].gold)
       }
@@ -157,6 +158,10 @@ export const watch = (run: Run) => {
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
       if (event.type === "cake" || event.type === "hatch") most += event.value
+      if (event.type === "folk") {
+        most += Math.max(0, event.health)
+        least += Math.min(0, event.health)
+      }
       if (event.type === "foeFell") most += stats.healthPerFoe
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health

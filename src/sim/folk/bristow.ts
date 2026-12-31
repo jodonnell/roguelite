@@ -143,13 +143,14 @@ export const bristow: Folk = {
     const { counts } = guest
     if (id === "pay") {
       const { boon, wards = 0 } = WARES[counts.ware]
-      run.gold -= priceNow(guest)
+      const price = priceNow(guest)
+      run.gold -= price
       if (wards) giveWards(run, wards)
       const health = boon ? giveBoon(run, boon) : 0
       guest.state = "sold"
       guest.did = "bought"
       addDeed(run, "bristow")
-      say(run, guest, "deal", { gold: 0, health })
+      say(run, guest, "deal", { gold: -price, health })
       return {
         lines: [{ text: "Sold. Wear it in good health.", mood: "pleased" }],
       }

@@ -1,6 +1,9 @@
 import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { folk } from "@/src/sim/folk"
+import type { Known } from "@/src/sim/folk/folk"
+import { createMemory } from "@/src/sim/folk/memory"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
@@ -23,6 +26,17 @@ export type Tried = Readonly<{
   troubles: readonly Trouble[]
   inputs: readonly Input[]
 }>
+
+/** Somebody new lives in the castle, or one whose tale ends now, or all are at supper. */
+const knownBy = (seed: number): Known => {
+  const toTell = [undefined, 1, 0][seed % 3]
+  if (toTell === undefined) return {}
+  const all = Object.entries(folk).map(([name, { tale }]) => {
+    const chapter = tale.length - toTell
+    return [name, { ...createMemory(), met: 1, away: 1, deeds: 9, chapter }]
+  })
+  return Object.fromEntries(all)
+}
 
 /** For how long a run is stepped on after its end, as the game does. */
 const AFTER_END = 260
@@ -57,6 +71,13 @@ const furnish = (run: Run) => {
   run.unfound = unfound
 }
 
+/** Has the hero begin with whoever lives in the last room, if anybody does. */
+const visit = (run: Run) => {
+  const [guest] = run.folk.guests
+  if (!guest) return
+  enterRoom(run, guest.room, run.castle.rooms[guest.room].exits[0].door)
+}
+
 const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const keeper = { random: seedRandom(seed) }
   const heroNames = Object.keys(heroes) as HeroName[]
@@ -79,7 +100,8 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   let known: Stats | null = null
   const toughen = (run: Run) => {
     if (!isSturdy || run.stats === known) return
-    run.stats.health = 5000
+    // What the folk have given it since then isn't lost with a weapon.
+    run.stats.health = known?.health ?? 5000
     run.stats.damage *= 3
     if (!known) run.hero.health = run.stats.health
     known = run.stats
@@ -87,11 +109,19 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const start = () => {
     known = null
     const stats = statsOf(heir, levels)
-    const run = startRun({ random, heir, levels, stats, color: 0 })
+    const run = startRun({
+      random,
+      heir,
+      levels,
+      stats,
+      color: 0,
+      known: knownBy(seed),
+    })
     if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
     const [{ door }] = rooms[boss].exits
     if (isAtBoss) enterRoom(run, boss, door)
+    else if (seed % 2) visit(run)
     if (weapon) arm(run, weapon)
     toughen(run)
     return run

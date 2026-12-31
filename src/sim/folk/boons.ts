@@ -17,16 +17,17 @@ export const keepBoons = (run: Run) => {
   hero.health = Math.min(hero.health, stats.health)
 }
 
-/** Gives the hero something that lasts until it falls. Tells what that heals. */
+/** Gives the hero something that lasts until it falls. Tells how that changes its health. */
 export const giveBoon = (run: Run, boon: Boon): number => {
   const { folk, stats, hero } = run
   keepBoons(run)
-  const { health } = stats
+  const { health } = hero
+  const most = stats.health
   folk.boons.push(boon)
   change(stats, boon)
-  const more = Math.max(0, stats.health - health)
-  hero.health = Math.min(stats.health, hero.health + more)
-  return more
+  const more = Math.max(0, stats.health - most)
+  hero.health = Math.min(stats.health, health + more)
+  return hero.health - health
 }
 
 /** Has so many blows taken for the hero, by moths that fly with it. */

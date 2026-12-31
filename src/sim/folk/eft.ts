@@ -139,7 +139,7 @@ export const eft: Folk = {
     run.gold -= STAKE
     guest.state = id
     guest.did = "bet"
-    say(run, guest, "deal")
+    say(run, guest, "deal", { gold: -STAKE })
     return {
       lines: [
         {
