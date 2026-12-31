@@ -9,7 +9,7 @@ import {
 import { type Foe, FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
-import { type Hero, refresh, startMove } from "@/src/sim/hero"
+import { type Hero, refresh, startMove, swingPhase } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import { hurtFoe } from "@/src/sim/hurt"
 import { daze } from "@/src/sim/pairs/pair"
@@ -77,7 +77,7 @@ const SCOOP_PART = 0.5
 /** For so long a foe stays on the boat. */
 export const CARRY_STEPS = 230
 /** How high the boat is over the feet. */
-const BOAT_HEIGHT = 138
+const BOAT_HEIGHT = 121
 /** The same while no more than the boat is seen of the angler. */
 const BOAT_AFLOAT = 46
 /** They sit in each other's laps. */
@@ -326,6 +326,7 @@ const aimAt = (state: AnglerKnack, run: Run, load: Load, body: Body) => {
     .filter(
       (one) =>
         !isAway(state, one) &&
+        !(load.look === "foe" && load.foe === one.id) &&
         aheadOf(one) > 0 &&
         aheadOf(one) < AIMS_WITHIN &&
         !isWallBetween(run, one),
@@ -522,10 +523,14 @@ export const angler: Knack<AnglerKnack> = {
     if (state.phase !== "calm" && !isMovedByIt) setPhase(state, "calm")
     if (["free", "swing", "plunge"].includes(hero.move)) useDash(state, run)
     if (hero.move === "dash") dive(state, run)
-    if (hero.move === "free") {
-      if (hero.attackWait > 0 && state.boat.length > 0) throwLoad(state, run)
-      else if (hero.spellWait > 0) useBoat(state, run)
+    // A press that came during a swing throws as soon as that has hit.
+    const isOver = swingPhase(hero, run.stats) === "recovery"
+    const isAble = hero.move === "free" || isOver
+    if (isAble && hero.attackWait > 0 && state.boat.length > 0) {
+      startMove(hero, "free")
+      throwLoad(state, run)
     }
+    if (hero.move === "free" && hero.spellWait > 0) useBoat(state, run)
     for (const toss of state.tosses) {
       toss.vy += FLIGHTS[toss.look].gravity
       const foe = toss.look === "foe" ? foeOf(run, toss.foe) : undefined

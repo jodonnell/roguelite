@@ -167,6 +167,32 @@ describe("the oar", () => {
     expect(boatOf(run)).toEqual(["foe"])
   })
 
+  it("throws a foe with a press that came while it still swung", () => {
+    const run = start()
+    still(run, "candleback", 1.8)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => boatOf(run).length > 0)
+    play(run, {}, 1)
+    play(run, { attack: true }, 1)
+    expect(whatOf(playUntil(run, isFree))).toContain("throw")
+    expect(boatOf(run)).toEqual([])
+    expect(run.hero.swings).toBe(1)
+  })
+
+  it("throws a foe that isn't up there yet at the next one, not at itself", () => {
+    const run = start()
+    still(run, "candleback", 1.8)
+    const other = still(run, "candleback", 14)
+    const { health } = other
+    play(run, { attack: true }, 1)
+    playUntil(run, () => boatOf(run).length > 0)
+    play(run, {}, 1)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => knackOf(run).tosses.length > 0)
+    playUntil(run, () => knackOf(run).tosses.length === 0)
+    expect(other.health).toBeLessThan(health)
+  })
+
   it("only hits what is too heavy for that", () => {
     const run = start()
     const foe = still(run, "tollcrab", 3)
