@@ -4,6 +4,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import type { Run } from "@/src/sim/state"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
+import { MEAL } from "@/src/sim/weapons/ways/dachshund"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, EMPTY, HALL, wield } from "./wield"
 
@@ -97,18 +98,39 @@ const OWN: Record<HeroName, (weapon: WeaponName) => boolean> = {
   },
 }
 
+/** Whether a weapon with a way of its own tells that it did something. */
+const crafts = (hero: HeroName, weapon: WeaponName) => {
+  const run = facing(hero, weapon)
+  const events = [1, 2, 3].flatMap(() => pressOnce(run))
+  return events.some((e) => e.type === "craft" && e.weapon === weapon)
+}
+
 /** What each weapon does with whoever holds it. A new one gets a line here. */
 const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
+  chandelier: (hero) => crafts(hero, "chandelier"),
   clapper(hero) {
     const run = alone(hero, "clapper")
     play(run, { attack: true }, run.stats.chargeSteps + 40)
     return play(run, {}, 20).some(({ type }) => type === "toll")
   },
+  dachshund(hero) {
+    const run = facing(hero, "dachshund")
+    // It grows once it has eaten.
+    const events = Array.from({ length: 2 * MEAL }, () => {
+      apart(run, 40)
+      run.hero.facing = 1
+      // What the angler has thrown has to land first.
+      return [...pressOnce(run), ...play(run, {}, 50)]
+    }).flat()
+    return events.some((e) => e.type === "craft" && e.what === "grows")
+  },
+  fiddle: (hero) => crafts(hero, "fiddle"),
   ladle(hero) {
     const run = facing(hero, "ladle")
     run.hero.soup = run.stats.ladleful
     return pressOnce(run).some(({ type }) => type === "serve")
   },
+  pancake: (hero) => crafts(hero, "pancake"),
   pretzel(hero) {
     const run = alone(hero, "pretzel")
     return pressOnce(run).some(({ type }) => type === "catch")

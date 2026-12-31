@@ -19,18 +19,23 @@ export const fillLadle = (run: Run, hits: number) => {
   events.push({ type: "scoop", x: hero.x, y: hero.y - hero.height / 2 })
 }
 
-/** Flings what is in the ladle. It flies to the foe that is nearest. */
+/**
+ * Flings what is in the ladle, once that is full, or sooner if up is held. It flies to
+ * the foe that is nearest.
+ */
 export const serveSoup = (run: Run) => {
-  if (!isLadleFull(run)) return
   const { hero, stats, events } = run
+  if (stats.ladleful === 0 || hero.soup === 0) return
+  if (!isLadleFull(run) && !hero.held.up) return
+  const part = hero.soup / stats.ladleful
   hero.soup = 0
   const x = hero.x + (hero.facing * stats.reach) / 2
   const y = hero.y - hero.height / 2
   launch(run, {
     look: "soup",
-    damage: stats.damage * stats.soupDamage,
+    damage: stats.damage * stats.soupDamage * part,
     gravity: 0,
-    size: SOUP_SIZE,
+    size: SOUP_SIZE * (0.6 + 0.4 * part),
     x,
     y: y + SOUP_SIZE / 2,
     vx: hero.facing * SOUP_SPEED,
@@ -38,7 +43,7 @@ export const serveSoup = (run: Run) => {
     isFriendly: true,
     seeks: true,
     lasts: SOUP_STEPS,
-    splash: SOUP_SPLASH,
+    splash: SOUP_SPLASH * (0.6 + 0.4 * part),
   })
   events.push({ type: "serve", x, y, direction: hero.facing })
 }

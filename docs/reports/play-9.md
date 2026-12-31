@@ -54,8 +54,8 @@ What a fight looks like, second by second:
 - **The horse dodged all the time, and never came to hit.** Now its dodging is its attack. Whoever it leaps over gets its hooves, and is thrown
   behind it, so being caught between the two is where it does most. A blow that just misses it puts a horseshoe on, and those pay for the next gallop. The bot
   ends that fight in 42 seconds, and the bellguard in 77.
-- **The other seven:** I had each stand at the far end, unable to be hurt, and strike for 90 seconds. Nobody but the angler and the beekeeper won so, and those only
-  because the bosses come to them. Without that help they fall.
+- **The other seven:** I had each stand at the far end, unable to be hurt, and strike for 90 seconds. Only the angler, in one hall, and the beekeeper, in two, won so,
+  because those bosses come to them. That is with no harm done to them. The beekeeper falls without that. I didn't try the angler without it.
 - **The foxglove** never beat the bell chamber. She does now and then. A flower now makes her large light burn, and then no guard stops it. She has 70 health instead of 65, her light is
   about a fifth stronger, and she comes out of a blink with time to get clear.
 - **The doorward** won nearly every fight with nothing bought. He has 108 health instead of 128, and his door hits a little less hard.
@@ -70,8 +70,9 @@ How a new weapon plugs in:
 - `tryAttack` in the same file is the one place where a press meets the hero's own attack. It also calls back a weapon that has flown off.
 - `src/sim/weapons/wield.ts` puts the two together.
 - `test/sim/weapons/tricks.test.ts` plays every hero with every weapon. A new one needs one line in `TRICKS` there, or it doesn't compile.
-- `claude/weapons-2` fits this, by reading it: I didn't join the two. Its weapons need their lines in `TRICKS`, and one that is loose must still let the horse kick
-  (`isByBody` in `swingBox`).
+- One that does what no stat says has a way of its own in `src/sim/weapons/ways/`, as the four of `claude/weapons-2` have. Those are joined with this: all nine
+  heroes fight in their own way with the chandelier, the dachshund, the fiddle and the pancake too, and get their tricks.
+- One that isn't in the hand while it hits, thrown or loose, still lets the horse kick (`isByBody`).
 
 ## Telling it
 

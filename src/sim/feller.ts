@@ -30,6 +30,20 @@ export const fellerBy = (by: Harm["by"]): Feller | null => {
   return { type: "piece", kind: by.piece }
 }
 
+/** The foe that has done this, or the nearest of those who throw such a thing. */
+export const foeBehind = (
+  { hero, rooms, at }: Run,
+  by: Harm["by"],
+): Foe | undefined => {
+  if (typeof by === "object" && "foe" in by) return by.foe
+  const feller = fellerBy(by)
+  if (feller?.type !== "foe") return undefined
+  const far = ({ x, y }: Foe) => Math.hypot(x - hero.x, y - hero.y)
+  return rooms[at].foes
+    .filter(({ kind }) => kind === feller.kind)
+    .toSorted((a, b) => far(a) - far(b))[0]
+}
+
 /**
  * Remembers of all that was just thrown who threw it, as they may be gone when it
  * hits. If there were several, it was the one that it is nearest to.

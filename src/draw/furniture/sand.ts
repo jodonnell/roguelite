@@ -1,3 +1,4 @@
+import { isWon } from "@/src/sim/room"
 import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container, Graphics } from "pixi.js"
 import {
@@ -80,7 +81,9 @@ export const sand: FurnitureLook = {
       view,
       front,
       trembling: [plug, neck],
-      step() {
+      step({ rooms, at }) {
+        // Its face is no foe's either. The ledges of the sand stay as they are.
+        plug.tint = isWon(rooms[at]) ? "#ffffff" : "#8a8494"
         if (piece.state === "") return
         flight.x += flight.vx
         flight.y += flight.vy

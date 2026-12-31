@@ -1,4 +1,5 @@
 import { line } from "../glass/brush"
+import { overshoot } from "../pose"
 import { dress, GOLD } from "./dress"
 
 const NAVY = "#4a72ec"
@@ -32,6 +33,7 @@ const sprig = (way: 1 | -1) =>
 
 /** All that its writer ever wrote, bound in the best cloth, with laurels. */
 export const omnibus = dress("omnibus", {
+  crown: "laurels",
   colors: {
     "#44b04c": NAVY,
     "#1c6a74": "#3a2494",
@@ -60,6 +62,17 @@ export const omnibus = dress("omnibus", {
         strap: { tall: -0.2, wide: 0.45 },
       },
       steps: 24,
+    },
+    // Blown wide open, at the wrong page.
+    "rest dazed": {
+      pose: {
+        top: { turn: -0.55, y: -16, x: -14 },
+        middle: { turn: 0.16, y: -4 },
+        strap: { wide: 0.2, tall: 0.25 },
+        laurels: { turn: 0.5, y: 10, x: 14 },
+      },
+      steps: 10,
+      ease: overshoot,
     },
     rest: { pose: { laurels: { turn: 0.22, y: 8 } } },
   },

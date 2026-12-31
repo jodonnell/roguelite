@@ -14,6 +14,8 @@ import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
 import { callBack } from "./callBack"
 import type { Thrown } from "./thrown"
+import { beginCraft, layCraft } from "./craft"
+import type { Craft } from "./weapons/ways"
 
 /*
  * How the hero moves. Speeds are in pixels per step, and times in steps.
@@ -158,6 +160,8 @@ export type Hero = Body & {
   soup: number
   /** Its weapon, while that is on its way and not in its hand. */
   thrown: Thrown | null
+  /** What its weapon keeps, if that has a way of its own. */
+  craft: Craft | null
   /** What it has hit in this swing already, by number. */
   struck: number[]
   /** A plunge has just landed. */
@@ -220,6 +224,7 @@ export const createHero = (
   streakLeft: 0,
   soup: 0,
   thrown: null,
+  craft: null,
   struck: [],
   hasSlammed: false,
   knack,
@@ -251,12 +256,11 @@ export const dashOf = ({ ownDash }: Stats) =>
   ownDash ? allStyles()[ownDash]?.dash : undefined
 
 /** Its stats as they are in the blow that it strikes just now. */
-export const blowStats = (
-  { move, blow, hasSlammed }: Hero,
-  stats: Stats,
-): Stats => {
+export const blowStats = (hero: Hero, stats: Stats): Stats => {
+  const { move, blow, hasSlammed } = hero
   const isStriking = move === "swing" || move === "plunge" || hasSlammed
-  return blow && isStriking ? { ...stats, ...blow } : stats
+  if (!isStriking) return stats
+  return layCraft(hero, blow ? { ...stats, ...blow } : stats)
 }
 
 /** What it gets back by standing, or by bouncing. */
@@ -431,8 +435,10 @@ const isOutOfDash = ({ dashRest }: Hero, stats: Stats) =>
   dashRest > stats.dashRest - stats.dashSteps - DASH_CUT_STEPS
 
 /** Goes down with the weapon first. The blow says what is other than its stats. */
-export const startPlunge = ({ hero }: Moving, blow: Hero["blow"] = null) => {
+export const startPlunge = (now: Moving, blow: Hero["blow"] = null) => {
+  const { hero } = now
   faceWay(hero)
+  beginCraft(now, true)
   hero.attackWait = 0
   hero.struck = []
   hero.blow = blow
@@ -440,11 +446,10 @@ export const startPlunge = ({ hero }: Moving, blow: Hero["blow"] = null) => {
 }
 
 /** Swings. The blow says what is other than its stats this time. */
-export const startBlow = (
-  { hero, stats, events }: Moving,
-  blow: Hero["blow"] = null,
-) => {
+export const startBlow = (now: Moving, blow: Hero["blow"] = null) => {
+  const { hero, stats, events } = now
   faceWay(hero)
+  beginCraft(now, false)
   hero.attackWait = 0
   hero.struck = []
   hero.blow = blow

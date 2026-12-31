@@ -1,3 +1,4 @@
+import { withEyes } from "./dimmed"
 import { Container } from "pixi.js"
 import { KNIGHT } from "@/src/sim/furniture/politeKnight"
 import { mix } from "../between"
@@ -178,61 +179,65 @@ const plume: Glass = [
   },
 ]
 
-export const politeKnight = secretLook({
-  glasses: [legs, chest, arm, head, plume],
-  create(piece) {
-    const farArm = createPart(arm).view
-    const nearArm = createPart(arm).view
-    const feather = createPart(plume).view
-    feather.position.set(-8, -38)
-    const helmet = new Container({ children: [feather, createPart(head).view] })
-    helmet.position.set(2, NECK)
-    farArm.position.set(22, -46)
-    nearArm.position.set(-20, -46)
-    const halo = createHalo(head, 34)
-    halo.blendMode = "add"
-    helmet.addChildAt(halo, 0)
-    const top = new Container({
-      children: [farArm, createPart(chest).view, helmet, nearArm],
-    })
-    top.y = HIP
-    const view = new Container({ children: [createPart(legs).view, top] })
-    view.position.set(piece.x, piece.y)
-    let was = piece.turn
-    let bow = piece.turn
-    let side = piece.vx || 1
-    let late = 0
-    return {
-      view,
-      step() {
-        was = bow
-        // It stays down when it gives something, until that is out.
-        const isUp = piece.state === "gives" && piece.steps > 70
-        bow += ((isUp ? 0 : piece.turn) - bow) * 0.35
-        late += (bow - late) * 0.09
-        side += ((piece.vx || side) - side) * 0.2
-      },
-      draw({ step }, alpha) {
-        const time = step + alpha
-        const down = mix(was, bow, alpha)
-        view.scale.x = Math.abs(side) < 0.12 ? 0.12 : side
-        top.rotation = down * 0.92
-        helmet.rotation = down * 0.38 + Math.sin(time / 60) * 0.02
-        nearArm.rotation = -down * 1.7 - 0.06
-        farArm.rotation = down * 0.9 + 0.08
-        feather.rotation = (late - down) * 1.4 + Math.sin(time / 33) * 0.06
-        halo.tint = opalTint(time)
-        halo.alpha = piece.state === "gives" ? 0.4 : down * 0.2
-      },
-      lights: () => [
-        opalLight(
-          piece.x,
-          piece.y - KNIGHT.height,
-          0.14 + piece.turn * 0.5,
-          piece.steps,
-          330,
-        ),
-      ],
-    }
-  },
-})
+export const politeKnight = withEyes(
+  secretLook({
+    glasses: [legs, chest, arm, head, plume],
+    create(piece) {
+      const farArm = createPart(arm).view
+      const nearArm = createPart(arm).view
+      const feather = createPart(plume).view
+      feather.position.set(-8, -38)
+      const helmet = new Container({
+        children: [feather, createPart(head).view],
+      })
+      helmet.position.set(2, NECK)
+      farArm.position.set(22, -46)
+      nearArm.position.set(-20, -46)
+      const halo = createHalo(head, 34)
+      halo.blendMode = "add"
+      helmet.addChildAt(halo, 0)
+      const top = new Container({
+        children: [farArm, createPart(chest).view, helmet, nearArm],
+      })
+      top.y = HIP
+      const view = new Container({ children: [createPart(legs).view, top] })
+      view.position.set(piece.x, piece.y)
+      let was = piece.turn
+      let bow = piece.turn
+      let side = piece.vx || 1
+      let late = 0
+      return {
+        view,
+        step() {
+          was = bow
+          // It stays down when it gives something, until that is out.
+          const isUp = piece.state === "gives" && piece.steps > 70
+          bow += ((isUp ? 0 : piece.turn) - bow) * 0.35
+          late += (bow - late) * 0.09
+          side += ((piece.vx || side) - side) * 0.2
+        },
+        draw({ step }, alpha) {
+          const time = step + alpha
+          const down = mix(was, bow, alpha)
+          view.scale.x = Math.abs(side) < 0.12 ? 0.12 : side
+          top.rotation = down * 0.92
+          helmet.rotation = down * 0.38 + Math.sin(time / 60) * 0.02
+          nearArm.rotation = -down * 1.7 - 0.06
+          farArm.rotation = down * 0.9 + 0.08
+          feather.rotation = (late - down) * 1.4 + Math.sin(time / 33) * 0.06
+          halo.tint = opalTint(time)
+          halo.alpha = piece.state === "gives" ? 0.4 : down * 0.2
+        },
+        lights: () => [
+          opalLight(
+            piece.x,
+            piece.y - KNIGHT.height,
+            0.14 + piece.turn * 0.5,
+            piece.steps,
+            330,
+          ),
+        ],
+      }
+    },
+  }),
+)

@@ -9,6 +9,7 @@ const TOP = [2, -132] as const
 
 /** All its birthdays at once: a cake of two tiers, and a crown of paper. */
 export const candleback = dress("candleback", {
+  crown: "crown",
   colors: {
     // The cake is mint, and the beetle in it of cocoa.
     "#94204e": "#249a80",

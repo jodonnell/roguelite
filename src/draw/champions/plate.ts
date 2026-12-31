@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { champions } from "@/src/sim/champions"
-import { healthOfChampion } from "@/src/sim/champions/crown"
+import { partLeftOf } from "@/src/sim/champions/crown"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createPart } from "../glass/part"
@@ -9,6 +9,7 @@ import { hangSign } from "../signs"
 import { STAGE_WIDTH } from "../stage"
 import { words } from "../words"
 import { coronet, DARK_GOLD, GOLD } from "./dress"
+import { createPrize } from "./prize"
 
 type Plate = Readonly<{
   view: Container
@@ -40,7 +41,10 @@ export const createPlate = (): Plate => {
   const name = words("", 14, -4, { size: 30, color: "#fff2c0", hasEdge: true })
   const crown = createPart(emblem).view
   crown.scale.set(0.8)
-  const view = new Container({ children: [bar, lead, crown, name] })
+  /** What it leaves, beside the bar, for as long as it is there to be won. */
+  const prize = new Container()
+  prize.position.set(WIDTH / 2 + 24, 30)
+  const view = new Container({ children: [bar, lead, crown, name, prize] })
   view.position.set(STAGE_WIDTH / 2, HIDDEN_Y)
   view.visible = false
   /** The panes of the bar, held in lead. */
@@ -71,15 +75,29 @@ export const createPlate = (): Plate => {
       }
       shownIn = run
       at = run.at
-      if (lord && lord !== shown) {
+      if (
+        lord &&
+        lord !== shown &&
+        lord.kind === shown?.kind &&
+        sinceFall === 0
+      ) {
+        // The second of two goes on under the same name.
+        shown = lord
+      } else if (lord && lord !== shown) {
         name.text = champions[lord.kind]?.name ?? ""
         crown.position.set(-name.width / 2 - 14, 12)
-        before = lord.health / healthOfChampion(lord.kind)
+        before = partLeftOf(run, lord)
+        for (const old of prize.removeChildren()) old.destroy()
+        const row = createPrize(run, lord)
+        row.scale.set(0.85)
+        row.x = row.width / 2
+        prize.addChild(row)
       }
+      prize.visible = !!lord
       shown = lord ?? shown
       if (!shown) return
       sinceFall = lord ? 0 : sinceFall + 1
-      left = lord ? lord.health / healthOfChampion(lord.kind) : 0
+      left = lord ? partLeftOf(run, lord) : 0
       before = Math.max(left, before + (left - before) * FOLLOW)
       const to = sinceFall > STAYS_STEPS ? HIDDEN_Y : Y
       view.y += (to - view.y) * COMES_BY

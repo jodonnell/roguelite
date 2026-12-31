@@ -1,4 +1,5 @@
 import type { HeroName } from "./heroes"
+import type { CraftName } from "./weapons/ways"
 
 /**
  * All that a hero is good and bad at. A hero starts with some, and upgrades and
@@ -74,6 +75,10 @@ export type Stats = {
   isByBody: boolean
   /** Its weapon isn't the one that it set out with. */
   isFound: boolean
+  /** What hits is on its own around the hero, and not where a swing would be. */
+  isLoose: boolean
+  /** The weapon whose own way it is fought with, see `weapons/ways/`. */
+  way: CraftName | null
   /** Whose way to attack and to dash it has, if not that of all. See `styles/`. */
   ownAttack: HeroName | null
   ownDash: HeroName | null
@@ -251,6 +256,8 @@ export const PLAIN_WEAPON = {
   soupDamage: 1,
   isThrown: false,
   isByBody: false,
+  isLoose: false,
+  way: null as CraftName | null,
 } satisfies Partial<Stats>
 
 /**

@@ -3,6 +3,7 @@ import type { Run } from "@/src/sim/state"
 import { candles } from "./candles"
 import { anticShows } from "./antics"
 import { falls } from "./falls"
+import { feats } from "./feats"
 import { fights } from "./fights"
 import { finds } from "./finds"
 import { foes } from "./foes"
@@ -26,6 +27,7 @@ const shows: Shows = {
   ...candles,
   ...anticShows,
   ...falls,
+  ...feats,
   ...fights,
   ...finds,
   ...foes,
@@ -51,6 +53,8 @@ const shows: Shows = {
   tooDear: nothing,
   // A card in the corner says it.
   deed: nothing,
+  // It is seen in how it lifts its crown, and written over it.
+  hails: nothing,
   // A banner says it, and rings show where.
   waveComes: nothing,
   // The spikes show it themselves.
