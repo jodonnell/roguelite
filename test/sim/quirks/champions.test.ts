@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+// First, or there is no champion of this kind yet when they are listed: the modules
+// import each other, and other files of tests share them.
+import "@/src/sim/champions"
 import { createPage } from "@/src/sim/champions/leaflet"
 import { crown } from "@/src/sim/champions/crown"
 import type { Foe } from "@/src/sim/foes/foe"
