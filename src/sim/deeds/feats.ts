@@ -25,6 +25,8 @@ export type Feats = {
   mostBounces: number
   sentBack: number
   clangs: number
+  /** How often the Stenotaph was struck by what he does himself. */
+  ownWords: number
   jars: number
   tooDear: number
   fines: number
@@ -58,6 +60,7 @@ export const createFeats = (at: number): Feats => ({
   mostBounces: 0,
   sentBack: 0,
   clangs: 0,
+  ownWords: 0,
   jars: 0,
   tooDear: 0,
   fines: 0,
@@ -100,6 +103,10 @@ const countEvents = (run: Run, feats: Feats, health: number) => {
       case "clang":
         feats.misses = 0
         feats.clangs += 1
+        break
+      case "antic":
+        if (event.foe === "stenotaph" && event.what === "own word")
+          feats.ownWords += 1
         break
       case "bounce":
         feats.bounces += 1

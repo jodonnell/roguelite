@@ -256,6 +256,11 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
   ],
   longOverdue: () => [foe("overdue")],
   knockKnock: () => [foe("buttress")],
+  yourWords: () => [
+    foe("stenotaph", { x: -26, y: 8, size: 58 }),
+    foe("stenotaph", { x: 28, y: 8, size: 58 }),
+    piece(swirl, { y: -30, size: 46 }),
+  ],
 }
 
 export const pictureOf = (name: DeedName): Container =>

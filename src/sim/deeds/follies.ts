@@ -12,6 +12,7 @@ const TOO_DEAR = 3
 const CAKES = 3
 const FINES = 3
 const KNOCKS = 15
+const OWN_WORDS = 5
 
 /** Nobody sets out to do these, and nobody is told how. */
 export const follies = {
@@ -99,5 +100,11 @@ export const follies = {
     how: `Hit something ${KNOCKS} times that didn’t mind at all.`,
     reward: { type: "last", name: "Doorknocker" },
     inRun: (_, { clangs }) => clangs >= KNOCKS,
+  },
+  yourWords: {
+    name: "Your Words, Not Mine",
+    how: `Let the Stenotaph run into his own words ${OWN_WORDS} times.`,
+    reward: { type: "last", name: "Blotsworth" },
+    inRun: (_, { ownWords }) => ownWords >= OWN_WORDS,
   },
 } satisfies Record<string, Deed>
