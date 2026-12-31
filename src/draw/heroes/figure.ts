@@ -680,9 +680,10 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
           x: event.x - Math.sign(event.x - hero.x) * (foe?.width ?? 0) * 0.15,
           y: event.y,
         }
-        shards.star(at, 70)
+        const isPeck = run.stats.repeats
+        if (!isPeck) shards.star(at, 70)
         shards.burst(at, {
-          count: 11,
+          count: isPeck ? 3 : 11,
           colors: ["#ffffff", ...bladeLight],
           vx: direction * 12,
           vy: -5,

@@ -13,6 +13,8 @@ export const steeple: Weapon = {
     windup: 4,
     active: 4,
     recovery: 3,
+    lunge: 0,
+    recoil: 0,
     vault: 23,
     streakDamage: 0.2,
     streakMost: 4,

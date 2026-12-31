@@ -82,6 +82,15 @@ describe("the springy steeple", () => {
     expect(run.hero.isGrounded).toBe(true)
   })
 
+  it("springs straight up, and not into the foe before it", () => {
+    const run = wield("steeple", HALL)
+    apart(run, 30)
+    run.hero.safeSteps = 0
+    const events = play(run, { attack: true }, 1)
+    events.push(...playUntil(run, isDown))
+    expect(events.map(({ type }) => type)).not.toContain("heroHurt")
+  })
+
   it("hits what it springs away from only a little", () => {
     const run = wield("steeple", HALL)
     apart(run, 20)

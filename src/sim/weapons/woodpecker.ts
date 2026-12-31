@@ -9,7 +9,7 @@ export const woodpecker: Weapon = {
     push: 0.12,
     plunge: 2.5,
     reach: 96,
-    lunge: 6,
+    lunge: 0,
     recoil: 0,
     windup: 2,
     active: 2,

@@ -29,7 +29,7 @@ type Bit = {
   life: number
 }
 type Ring = { x: number; y: number; reach: number; color: string; age: number }
-type Tag = { text: BitmapText; vy: number; age: number }
+type Tag = { text: BitmapText; vy: number; age: number; isPeck?: boolean }
 
 const RING_LIFE = 14
 const TAG_LIFE = 42
@@ -101,7 +101,26 @@ export const createEffects = (): Effects => {
   const PAPER = ["#fff8e4", "#f0dfb4", "#ffffff"]
   const DUST = ["#d8cdb8", "#bfb39c"]
 
-  const show = (event: GameEvent) => {
+  /** Many small hits, one after the other, that must not hide what is hit. */
+  const showPeck = (event: Extract<GameEvent, { type: "foeHit" }>) => {
+    const { x, y, damage, direction } = event
+    ring(x, y, 34, "#ffffff")
+    burst(event, 4, [...PAPER, "#ffb84d"], {
+      vx: direction * 9,
+      vy: -5,
+      speed: 5,
+      size: 7,
+    })
+    // Its number stands for all of them, and grows.
+    for (const one of shown) {
+      if (one.isPeck) one.age = Math.max(one.age, TAG_LIFE - 3)
+    }
+    tag(x, y - 60, String(Math.round(damage)), "#ffd45a", 24 + damage * 2.5)
+    shown[shown.length - 1].isPeck = true
+    shakeBy(2)
+  }
+
+  const show = (event: GameEvent, { stats }: Run) => {
     const { x, y } = event
     switch (event.type) {
       case "jump":
@@ -154,6 +173,10 @@ export const createEffects = (): Effects => {
         shakeBy(7)
         break
       case "foeHit":
+        if (stats.repeats) {
+          showPeck(event)
+          break
+        }
         ring(x, y, 80, "#ffffff")
         burst(event, 14, [...PAPER, "#ffb84d"], {
           vx: event.direction * 11,
@@ -309,7 +332,7 @@ export const createEffects = (): Effects => {
   return {
     view,
     step(run) {
-      for (const event of run.events) show(event)
+      for (const event of run.events) show(event, run)
       shaking *= SHAKE_FADE
       // While all stands still, the bits hang in the air as well.
       if (run.freeze > 0) return

@@ -36,6 +36,14 @@ describe("the woodpecker", () => {
     expect(run.hero.swings).toBe(swings)
   })
 
+  it("doesn't carry the hero into what it pecks", () => {
+    const run = wield("woodpecker", HALL)
+    apart(run, run.hero.width)
+    run.hero.safeSteps = 0
+    const events = play(run, { attack: true }, 60)
+    expect(events.map(({ type }) => type)).not.toContain("heroHurt")
+  })
+
   it("gets angrier with every peck that hits, up to a point", () => {
     const hits = peck(wield("woodpecker", HALL), 400)
     const most = Math.max(...hits)
