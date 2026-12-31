@@ -5,9 +5,10 @@ import { canTurnUp } from "@/src/sim/finds/spellbook"
 import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
+import { draw, type Keeper, seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 
@@ -223,6 +224,18 @@ describe("the spare room", () => {
     expect(other.health).toBeLessThan(HEALTH)
   })
 
+  it("flings two of them to either side", () => {
+    const run = away("spareRoom", "#.........@.c.c..........#")
+    const { x } = doorOf(run)!
+    const [one, other] = foesOf(run)
+    one.x = x - 80
+    other.x = x + 80
+    slam(run)
+    burst(run)
+    play(run, {}, 25)
+    expect((one.x - x) * (other.x - x)).toBeLessThan(0)
+  })
+
   it("doesn't hold them for ever, and rattles before", () => {
     const { run, foe } = locked()
     const events = playUntil(run, () => stateOf(run).kept.length === 0)
@@ -300,5 +313,39 @@ describe("a door that stands in the wrong place", () => {
     play(run, { dash: true, right: true }, 1)
     play(run, {}, 30)
     expect(doorOf(run)!.x).toBeLessThan(column * CELL)
+  })
+})
+
+describe.each(OWN)("with %s", (find) => {
+  it("a wild fight leaves nobody in a wall, or locked up for good", () => {
+    const run = away(find, "#..c.c....@.c..c....c....#")
+    const keeper: Keeper = { random: seedRandom(11) }
+    const { grid } = run.rooms[run.at]
+    for (const foe of foesOf(run)) foe.moodSteps = 0
+    let [attack, spell] = [false, false]
+    let used = 0
+    for (let i = 0; i < 2500; i += 1) {
+      if (draw(keeper, 25) === 0) attack = !attack
+      if (draw(keeper, 30) === 0) spell = !spell
+      const isRight = Math.floor(i / 90) % 2 === 0
+      const dash = draw(keeper, 30) === 0
+      const jump = draw(keeper, 20) === 0
+      const keys = { attack, spell, dash, jump, right: isRight, left: !isRight }
+      const events = play(run, keys, 1)
+      if (i % 400 === 399) {
+        run.hero.safeSteps = 0
+        hurtHero(run, 1, 0)
+        run.hero.safeSteps = 10_000
+      }
+      used += whatOf(events).filter((what) => /^(slam|spin)$/.test(what)).length
+      for (const { x, y, height } of foesOf(run)) {
+        expect(isStoneAt(grid, x, y - height / 2)).toBe(false)
+      }
+    }
+    expect(used).toBeGreaterThan(5)
+    play(run, {}, 500)
+    expect(stateOf(run).kept).toHaveLength(0)
+    expect(stateOf(run).flung).toHaveLength(0)
+    expect(foesOf(run).every(({ heldSteps }) => heldSteps === 0)).toBe(true)
   })
 })

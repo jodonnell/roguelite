@@ -101,6 +101,11 @@ export const throwOut = (
   foes.forEach((foe, i) => {
     if (foe.health > 0) sendOut(state, run, foe, i % 2 ? -1 : 1, CARRIED)
   })
+  // They come from one place, and don't fall over each other.
+  const all = foes.map(({ id }) => id)
+  for (const guest of state.guests) {
+    if (all.includes(guest.foe)) guest.struck = [...all]
+  }
 }
 
 export const stepKept = (state: DoorwardKnack, run: Run, door: Door) => {

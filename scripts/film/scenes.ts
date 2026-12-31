@@ -238,9 +238,9 @@ const doorwardFilms = {
     })),
   "doorward-hatch": () =>
     atDoor("cellarHatch", [1.6, -1.2, 9], (at) => ({
-      spell: isIn(at, 8) || isIn(at, 66),
+      spell: isIn(at, 8) || isIn(at, 100),
       right: isIn(at, 14, 34),
-      attack: isIn(at, 48) || isIn(at, 84),
+      attack: isIn(at, 48) || isIn(at, 118),
     })),
   "doorward-hatch-ride": () =>
     atDoor("cellarHatch", [1.6, 9], (at) => ({
@@ -259,6 +259,13 @@ const doorwardFilms = {
       right: isIn(at, 14, 34),
       attack: isIn(at, 54),
     })),
+  "doorward-lean": () =>
+    atDoor(
+      null,
+      [],
+      (at) => ({ spell: isIn(at, 8), right: isIn(at, 14, 6) }),
+      70,
+    ),
   "doorward-break-out": () =>
     atDoor(
       "spareRoom",

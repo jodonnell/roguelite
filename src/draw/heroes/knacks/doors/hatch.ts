@@ -73,20 +73,40 @@ const frame: Glass = [
     painted: toneOf(FRAME, 6),
   },
 ]
-/** What is down there: warm, and on its way up. */
-const glare: Glass = [
+/** What is down there: warm, and on its way up in rays of its own. */
+const RAYS = [
+  [-74, -94, -112],
+  [-44, -52, -138],
+  [-15, -16, -152],
+  [15, 16, -144],
+  [44, 54, -126],
+  [74, 94, -146],
+] as const
+const glare: Glass = RAYS.map(([foot, tip, high], i) => ({
+  points: [foot - 14, 0, tip - 15, high + 10, tip + 13, high, foot + 14, 0],
+  colors: [i % 2 ? "#ffb23e" : "#ffcf5a"],
+  isSharp: true,
+  light: 1.15,
+  outer: 2.4,
+  painted: {
+    deep: "#e0703a",
+    high: "#fff0a0",
+    round: 10,
+    strokes: [wash([foot, -8, tip, high + 40], 7, 0.5, "light")],
+  },
+}))
+/** Shut, there is light in the crack between them. */
+const crack: Glass = [
   {
-    points: [-78, 0, -88, -70, -70, -146, 70, -146, 88, -70, 78, 0],
-    colors: ["#ffe9a0", "#ffdc7a", "#ffe9a0"],
+    points: [-5, -4, -3, -26, 3, -26, 5, -4],
+    colors: ["#ffd45a"],
     light: 1.7,
-    outer: 0,
-    inner: 0,
-    cut: (x) => (Math.abs(x) < 34 ? 0 : 1),
-    painted: { deep: "#ffae4a", high: "#fffbe0", round: 26 },
+    outer: 2.6,
+    painted: { deep: "#ffae4a", high: "#fffbe0", round: 3 },
   },
 ]
 
-export const hatchPictures = [leaf, frame, glare]
+export const hatchPictures = [leaf, frame, glare, crack]
 
 /** How far its leaves are up, in turns: 0 is shut, and a little over 1 upright. */
 const upAt = (steps: number) => {
@@ -112,10 +132,12 @@ export const createHatch = () => {
     one.scale.x = -side
     return { side, one }
   })
+  const gap = createPart(crack).view
   const view = new Container({
     children: [
       halo,
       light,
+      gap,
       ...leaves.map(({ one }) => one),
       createPart(frame).view,
     ],
@@ -127,7 +149,8 @@ export const createHatch = () => {
       const up = upAt(steps)
       for (const { side, one } of leaves) one.rotation = side * up * 1.57
       const open = Math.min(1, Math.max(0, up - 0.12) * 1.3)
-      light.alpha = open * 0.8
+      light.alpha = open ** 2 * 0.5
+      gap.visible = open < 0.2
       light.scale.set(0.86 + open * 0.14, Math.max(0.05, open))
       halo.alpha = 0.35 + wound * 0.4 + open * 0.5
     },

@@ -170,6 +170,29 @@ const lampAt = (i: number, kind: ReturnType<typeof kindOfDoor>) => {
   return [Math.cos(turn) * across, y - Math.sin(turn) * up] as const
 }
 
+/** From here on it is out of sight, to a side and up or down. */
+const FAR = { aside: 960, up: 500 }
+/** So far from his middle its lamp then shows him the way to it. */
+const POINTS_FROM = 104
+
+/** Tells him where his door is, if he can't see it: he slams it from anywhere. */
+const createPointer = () => {
+  const view = createLamp()
+  return {
+    view,
+    draw(run: Run, alpha: number) {
+      const door = doorOf(run)
+      const { x, y } = placeOf(run.hero, alpha)
+      const [aside, up] = door ? [door.x - x, door.y - y] : [0, 0]
+      view.visible = Math.abs(aside) > FAR.aside || Math.abs(up) > FAR.up
+      if (!view.visible) return
+      const way = Math.atan2(up, aside)
+      const bob = POINTS_FROM + Math.sin((run.step + alpha) * 0.12) * 6
+      view.position.set(x + Math.cos(way) * bob, y - 65 + Math.sin(way) * bob)
+    },
+  }
+}
+
 const createDoor = () => {
   const halo = createHalo(doorGlass)
   halo.tint = "#8affdc"
@@ -232,9 +255,11 @@ const createDoor = () => {
       view.position.set(x, y)
       // Whatever is behind it wants out, more and more.
       view.rotation = Math.sin(time * 0.9) * 0.022 * wound ** 1.5
+      // A hatch is too low to hide anybody.
+      const isThin = kind !== "hatch" && isBefore(run, door)
       const pop = Math.max(0, 1 - (door.age + alpha) / POP_STEPS)
       view.scale.set(SCALE * (1 + pop * 0.22), SCALE * (1 - pop * 0.2))
-      view.alpha = mix(view.alpha, isBefore(run, door) ? THIN : 1, 0.25)
+      view.alpha = mix(view.alpha, isThin ? THIN : 1, 0.25)
       halo.alpha =
         0.3 + wound * 0.45 + Math.sin(time * 0.11) * 0.1 + flare * 0.5
       lamps.forEach((one, i) => {
@@ -242,7 +267,8 @@ const createDoor = () => {
         const [x, y] = lampAt(i, kind)
         one.position.set(x, y)
         const isNew = i === turns - 1
-        one.scale.set(1 + flare * (isNew || turns === MOST_TURNS ? 0.9 : 0))
+        const grows = flare * (isNew || turns === MOST_TURNS ? 0.9 : 0)
+        one.scale.set((kind === "hatch" ? 0.7 : 1) * (1 + grows))
       })
     },
   }
@@ -309,6 +335,7 @@ export const doorward: KnackLook = {
     const gauge = createGauge()
     const way = createPart(doorway).view
     way.visible = false
+    const pointer = createPointer()
     const runner = createPart(sledge).view
     runner.visible = false
     /** How far it is tilted, by the ground or the air under it. */
@@ -361,7 +388,7 @@ export const doorward: KnackLook = {
             const from = { x: x + side * PULL_REACH * 0.9, y: y - 60 }
             // The draught, with all that lay about there.
             const wind = { vx: -side * 13, vy: -1, speed: 3, gravity: 0 }
-            sparks.burst(from, { count: 6, size: 20, colors: COLORS, ...wind })
+            sparks.burst(from, { count: 10, size: 28, colors: COLORS, ...wind })
           }
           return
         case "shove":
@@ -447,7 +474,7 @@ export const doorward: KnackLook = {
 
     return {
       behind: new Container({ children: [way, door.view] }),
-      before: runner,
+      before: new Container({ children: [runner, pointer.view] }),
       gauge: gauge.view,
       step(run) {
         for (const event of run.events) {
@@ -476,6 +503,7 @@ export const doorward: KnackLook = {
       draw(run, alpha) {
         const part = isStill ? 0 : alpha
         door.draw(run, part, flare)
+        pointer.draw(run, part)
         const { hero } = run
         runner.visible = isRiding(run)
         if (runner.visible) {
