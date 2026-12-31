@@ -1,6 +1,6 @@
 import { CanvasTextMetrics, Container, Graphics, type Text } from "pixi.js"
 import type { Choice, Company } from "@/src/sim/folk/folk"
-import { folkOf } from "@/src/sim/folk"
+import { nameOf } from "@/src/sim/folk/tales"
 import type { Glass } from "../glass/paintPart"
 import { createHalo } from "../glass/halo"
 import { createPart } from "../glass/part"
@@ -130,7 +130,12 @@ export const createBubble = (hands: Hands) => {
   }
 
   /** Lays out a line, and what can be answered to it. */
-  const lay = (talk: Talk, who: keyof typeof folkLooks, tail: number) => {
+  const lay = (
+    talk: Talk,
+    who: keyof typeof folkLooks,
+    called: string,
+    tail: number,
+  ) => {
     const { text: whole, mood } = talk.lines[talk.at]
     const isAsked = talk.choices.length > 0 && talk.at === talk.lines.length - 1
     const { colors, keepsake } = folkLooks[who]
@@ -150,7 +155,7 @@ export const createBubble = (hands: Hands) => {
       least = Math.max(least, does.width)
     }
     const big = sizeOfWords(SIZE) / SIZE
-    name.text = folkOf(who).name
+    name.text = called
     drawHints(talk)
     const heading = name.width + hints.view.width + 40
     const wide = Math.max(said.width, long, least, heading) + PAD * 2
@@ -273,7 +278,7 @@ export const createBubble = (hands: Hands) => {
     },
     /** Puts its tail at this place, but keeps all of it within so much of the room. */
     draw(
-      { talk, guests }: Company,
+      { talk, guests, known }: Company,
       { x, y }: Place,
       [left, right]: readonly [number, number],
       now: number,
@@ -287,7 +292,7 @@ export const createBubble = (hands: Hands) => {
       const key = `${sizeOfWords(SIZE)}`
       if (drawnFor !== key) {
         drawnFor = key
-        lay(talk, who, 0)
+        lay(talk, who, nameOf(known, who), 0)
         const half = size[0] / 2 + MARGIN
         const at = Math.max(left + half, Math.min(right - half, x))
         const isGift = talk.lines[talk.at].mood === "gift"

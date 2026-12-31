@@ -62,6 +62,8 @@ type Keepsake = Readonly<{
  */
 export type Folk = Readonly<{
   name: string
+  /** What it is called once its tale is over, if that is another name. */
+  endsAs?: string
   /** What it does here, in a few words. */
   trade: string
   /** Where it lives. */

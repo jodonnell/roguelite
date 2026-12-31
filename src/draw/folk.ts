@@ -5,7 +5,7 @@ import type { Company, Guest } from "@/src/sim/folk/folk"
 import { type FolkName, folkOf } from "@/src/sim/folk"
 import { guestNear } from "@/src/sim/folk/stepFolk"
 import { AT_SUPPER } from "@/src/sim/folk/supper"
-import { isEnded } from "@/src/sim/folk/tales"
+import { isEnded, nameOf } from "@/src/sim/folk/tales"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
 import { createWall } from "./folk/ajar"
@@ -164,7 +164,10 @@ export const createFolkView = (hands: Hands): FolkView => {
     const isShown = near && run.hero.move === "free" && !run.finds.offer
     if (near && isShown) {
       const { x, y } = middleOf(run, run.folk.guests.indexOf(near), 1)
-      hint.draw([["take", `Talk to ${folkOf(near.name).name}`]], hands.device())
+      hint.draw(
+        [["take", `Talk to ${nameOf(run.folk.known, near.name)}`]],
+        hands.device(),
+      )
       hint.view.position.set(x, Math.max(HIGHEST, y - 34))
     }
     const { alpha } = hint.view

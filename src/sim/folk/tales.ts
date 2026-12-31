@@ -6,6 +6,13 @@ import { firstNameOf, memoryOf } from "./memory"
 export const isEnded = (name: FolkName, { chapter }: Memory): boolean =>
   chapter >= folkOf(name).tale.length
 
+/** What somebody is called now. */
+export const nameOf = (known: Known, who: FolkName): string => {
+  const { name, endsAs } = folkOf(who)
+  const memory = known[who]
+  return endsAs && memory && isEnded(who, memory) ? endsAs : name
+}
+
 /** Those whose tale is over. */
 export const endedOf = (known: Known): FolkName[] =>
   (Object.keys(known) as FolkName[]).filter((name) => {

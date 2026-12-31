@@ -48,6 +48,7 @@ const isQuestion = (id: string): id is Question => id in RUMOR
 /** A portrait whose brass plate has lost its second half. He hears everything. */
 export const husband: Folk = {
   name: "Somebody's Husband",
+  endsAs: "Ottoline's Husband",
   trade: "gossips about the lord at the end",
   home: "galleryOfOne",
   tale: [

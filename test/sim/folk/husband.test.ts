@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { husband } from "@/src/sim/folk/husband"
 import { createMemory } from "@/src/sim/folk/memory"
+import { nameOf } from "@/src/sim/folk/tales"
 import { hurtHero } from "@/src/sim/hurt"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
@@ -70,6 +71,13 @@ describe("Somebody's Husband", () => {
     expect(run.hero.health).toBe(health)
     hurt()
     expect(run.hero.health).toBeLessThan(health)
+  })
+
+  it("has his wife's name again, once his tale is over", () => {
+    const nameAt = (chapter: number) =>
+      nameOf(meet("husband", { memory: { chapter } }).run.folk.known, "husband")
+    expect(nameAt(1)).toBe(husband.name)
+    expect(nameAt(husband.tale.length)).toContain("Ottoline")
   })
 
   it("writes ahead to every lord, once his tale is over", () => {
