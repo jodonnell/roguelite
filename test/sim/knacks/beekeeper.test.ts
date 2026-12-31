@@ -1,3 +1,4 @@
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import {
@@ -14,7 +15,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
 import { upgrades } from "@/src/sim/upgrades"
-import { play, playUntil, runIn } from "../play"
+import { atBoss, play, playUntil, runIn } from "../play"
 
 const BEES = 3
 const foesOf = (run: Run) => run.rooms[run.at].foes
@@ -671,4 +672,32 @@ describe("bees", () => {
     upgrades.whetstone.change(stats, 1)
     expect(stats.beeDamage).toBeGreaterThan(beeDamage)
   })
+})
+
+describe("a keeper who stays at the far wall and only sends bees", () => {
+  it.each(["bellChamber", "organLoft", "dryingLoft"] as const)(
+    "wins nothing in the %s",
+    (room) => {
+      const heir = { name: "Wren", hero: "beekeeper", quirk: "storyteller" }
+      const run = atBoss(room, {
+        heir: heir as Run["heir"],
+        stats: heroes.beekeeper.stats,
+      })
+      const middle = (run.rooms[run.at].grid[0].length * CELL) / 2
+      for (let i = 0; i < 90 * STEPS_PER_SECOND && !run.ending; i += 1) {
+        const [foe] = run.rooms[run.at].foes
+        const wall = foe.x > middle ? 2 * CELL : 2 * middle - 2 * CELL
+        const way = wall - run.hero.x
+        const isThere = Math.abs(way) < CELL
+        const ahead = isThere ? foe.x - run.hero.x : way
+        const isTurned = isThere && ahead * run.hero.facing > 0
+        const keys = {
+          right: ahead > 0 && !isTurned,
+          left: ahead < 0 && !isTurned,
+        }
+        play(run, { ...keys, attack: true }, 1)
+      }
+      expect(run.ending).not.toBe("won")
+    },
+  )
 })
