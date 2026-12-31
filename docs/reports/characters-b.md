@@ -69,13 +69,13 @@ All of these are pushed as `furniture` events, and share one plain sound for now
 - **The harbor:** a slope lay on a hatch, so a jump up through it ended inside of the slope. All rooms are tested for that now.
 - **The gallery:** two doors in the ceiling of one screen counted as one, 26 cells wide, and one could come in inside of stone.
   It has one there now. This is tested for all rooms too.
-- **The porch:** a head that slipped past a corner got into a slanting ceiling. That was in `sim/body.ts`, and only there is it
-  different: nothing else about moving has changed.
+- **The porch:** a head that slipped past a corner got into a slanting ceiling. Main has mended that in `sim/body.ts` meanwhile, so
+  only a test of it comes from here.
 - **`test/tester/watch.ts`** wrongly told of foes that fall just as the hero leaves, of finds that last for good, and of finds that
   cost health.
 
 Left as it is, since it isn't my room: in `eggTimer` the sand rises until who stands at its edge, near column 26, has 6 pixels of
-the head in stone (`SOAK=1 FROM=3001`). One cell less of wall on either side, in the row over the platform in the middle, is enough.
+the head in stone. One cell less of wall on either side of row 10, that of the platform in the middle, is enough.
 
 ## For others
 

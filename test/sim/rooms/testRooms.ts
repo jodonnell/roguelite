@@ -29,6 +29,7 @@ import {
   isSameScreen,
   screenAt,
 } from "@/src/sim/rooms/template"
+import { floorsIn } from "@/src/sim/siege"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { stepFurniture, strikeFurniture } from "@/src/sim/stepFurniture"
 import { offerWeapon } from "@/src/sim/stands"
@@ -360,6 +361,24 @@ export const testRooms = (file: number) => {
       const { now, poses: left } = struckIn(plan, furniture)
       const after = createSearch(now, left)
       expectPropsInReach(after(standAt(now, 0)).spots)
+    })
+
+    it("has every floor in reach on which foes of a later wave may stand", () => {
+      const [side] = doorsOf(plan)
+      const { spots } = playing(standAt(plan, side))
+      const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
+      const floors = floorsIn(
+        plan.grid,
+        plan.doors.map(({ box }) => box),
+        homes,
+      )
+      const lost = floors.filter(
+        ({ x, y }) =>
+          !spots.some(
+            (spot) => spot.y === y && Math.abs(spot.x - x) < CELL * 2,
+          ),
+      )
+      expect(lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
     })
 
     it("has every weapon that it offers in reach", () => {

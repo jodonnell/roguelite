@@ -123,4 +123,35 @@ describe("a slanting ceiling", () => {
       expect(isUnder(body)).toBe(true)
     }
   })
+
+  it("is a wall from its open end, and pulls nobody down who falls past", () => {
+    const { grid: corbel } = readPicture(String.raw`
+################
+#..............#
+#..............#
+######.........#
+#####/.........#
+####/..........#
+#..............#
+#..............#
+#..............#
+#..............#
+################
+`)
+    for (const width of [40, 56, 110]) {
+      for (const speed of [1.5, 8.5, 23]) {
+        const body = createBody(8 * CELL, 3 * CELL, width, 50)
+        for (let step = 0; step < 200; step += 1) {
+          const { x, y } = body
+          body.vx = -speed
+          body.vy = Math.min(23, body.vy + 1)
+          const { vy } = body
+          moveBody(body, corbel)
+          const most = vy + Math.abs(body.x - x) + 0.01
+          expect(body.y - y, `at ${x}, ${y}`).toBeLessThanOrEqual(most)
+        }
+        expect(body.y).toBe(10 * CELL)
+      }
+    }
+  })
 })
