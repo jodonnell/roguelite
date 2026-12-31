@@ -35,6 +35,8 @@ export type Cloud = Body & {
   age: number
   /** Steps until it goes up, if it is lit. */
   fuse: number | null
+  /** A full blow has lit it, so it goes up harder and further. */
+  isGreat: boolean
 }
 
 /** How many handfuls he can have on him. */
@@ -62,6 +64,8 @@ export const BOOM_REACH = CLOUD_REACH * BOOM_PART
 /** How strongly a whole one is felt. That of a smaller cloud is less. */
 export const BOOM_FORCE = 0.35
 const BOOM_DAMAGE = 0.5
+/** What a great one is worth, and how much further it gets. */
+const GREAT = { damage: 2.4, reach: 1.35 }
 const BOOM_FREEZE = 3
 /** How fast it throws a hero that stands in its middle, or at its edge. */
 const THROWN = { middle: 29, edge: 17 }
@@ -85,6 +89,7 @@ export const createCloud = (
   fullReach,
   age: 0,
   fuse: null,
+  isGreat: false,
 })
 
 const farFrom = ({ x, y }: Place, box: Box) =>
@@ -136,8 +141,9 @@ export const lagsInFlour = (foe: Foe): boolean => {
   return true
 }
 
-const light = (run: Run, cloud: Cloud, fuse: number) => {
+const light = (run: Run, cloud: Cloud, fuse: number, isGreat = false) => {
   if (!isThick(cloud)) return
+  cloud.isGreat ||= isGreat
   if (cloud.fuse === null) {
     tell(run, cloud, "kindle", 0)
   }
@@ -145,9 +151,16 @@ const light = (run: Run, cloud: Cloud, fuse: number) => {
 }
 
 /** Sets off the clouds that sparks fall into here. */
-export const kindle = (run: Run, clouds: readonly Cloud[], sparks: Box) => {
+export const kindle = (
+  run: Run,
+  clouds: readonly Cloud[],
+  sparks: Box,
+  isGreat = false,
+) => {
   for (const cloud of clouds) {
-    if (farFrom(cloud, sparks) < cloud.reach) light(run, cloud, FUSE_STEPS)
+    if (farFrom(cloud, sparks) < cloud.reach) {
+      light(run, cloud, FUSE_STEPS, isGreat)
+    }
   }
 }
 
@@ -168,7 +181,8 @@ const middleOf = ({ left, right, top, bottom }: Box): Place => ({
   y: (top + bottom) / 2,
 })
 
-const boomReach = ({ reach }: Cloud) => reach * BOOM_PART
+const boomReach = ({ reach, isGreat }: Cloud) =>
+  reach * BOOM_PART * (isGreat ? GREAT.reach : 1)
 
 /** Throws the hero away from a boom. It does it no harm. */
 const carry = ({ hero, stats }: Run, from: Place, reach: number) => {
@@ -205,7 +219,8 @@ const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
   const { damage, push } = ownStats(run)
   for (const foe of foes.filter((one) => boxesOf(one).some(isMet))) {
     const way: Direction = foe.x < x ? -1 : 1
-    hurtFoe(run, foe, damage * BOOM_DAMAGE, way, { kind: "knack", push })
+    const much = damage * BOOM_DAMAGE * (cloud.isGreat ? GREAT.damage : 1)
+    hurtFoe(run, foe, much, way, { kind: "knack", push })
   }
   for (const prop of props.filter((one) => isMet(boxOfProp(one)))) {
     hitProp(run, prop)
@@ -219,7 +234,7 @@ const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
   for (const other of clouds) {
     const far = Math.hypot(other.x - x, other.y - y)
     if (other !== cloud && far < cloud.reach + other.reach) {
-      light(run, other, NEXT_FUSE_STEPS)
+      light(run, other, NEXT_FUSE_STEPS, cloud.isGreat)
     }
   }
   const isCarried = isMet(boxOf(run.hero))

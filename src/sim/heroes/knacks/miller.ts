@@ -28,6 +28,8 @@ import {
 import { cutShots } from "@/src/sim/stepShots"
 import { hitIn } from "@/src/sim/hits"
 import { awayFrom, swingBox } from "@/src/sim/strike"
+import { isWaiting, stageNow } from "@/src/sim/heroes/styles/miller"
+import { hurl, type Hurled, isSmall, stepHurled } from "@/src/sim/juggernaut"
 import type { Knack } from "./knack"
 
 export type MillerKnack = {
@@ -46,6 +48,9 @@ export type MillerKnack = {
   pressed: number
   /** The stone, while it goes round and round. */
   turning: Turning | null
+  /** Whom this roll has gone over, by number, and what a full blow has thrown. */
+  rolledOver: number[]
+  hurled: Hurled[]
 }
 
 /** From one throw to the next. */
@@ -155,12 +160,14 @@ const throwFlour = (state: MillerKnack, run: Run) => {
   }
 }
 
-const canThrow = ({ hero, stats }: Run) =>
-  hero.move === "free" ||
-  hero.move === "knack" ||
-  hero.move === "dash" ||
-  // A throw is a good end to a blow.
-  swingPhase(hero, stats) === "recovery"
+const canThrow = (run: Run) => {
+  const { move } = run.hero
+  const phase = swingPhase(run.hero, run.stats)
+  if (move !== "swing") return move !== "plunge" && move !== "hurt"
+  // A throw is a good end to a blow. While he holds his stone back with one hand,
+  // the other can throw as well.
+  return phase === "recovery" || isWaiting(run)
+}
 
 const tryThrow = (state: MillerKnack, run: Run) => {
   const { hero } = run
@@ -176,7 +183,7 @@ const tryThrow = (state: MillerKnack, run: Run) => {
   }
   state.handfuls -= 1
   state.sinceThrow = 0
-  if (hero.move === "swing") startMove(hero, "free")
+  if (swingPhase(hero, run.stats) === "recovery") startMove(hero, "free")
   throwFlour(state, run)
   tell(run, "throw", 0)
 }
@@ -277,6 +284,8 @@ export const miller: Knack<MillerKnack> = {
     sowing: null,
     pressed: 0,
     turning: null,
+    rolledOver: [],
+    hurled: [],
   }),
 
   step(state, run) {
@@ -308,7 +317,8 @@ export const miller: Knack<MillerKnack> = {
   after(state, run) {
     const { hero, stats } = run
     const box = swingBox(hero, stats)
-    if (box) kindle(run, state.clouds, box)
+    if (box) kindle(run, state.clouds, box, stageNow(run) === "quake")
+    state.hurled = state.hurled.filter((thing) => stepHurled(run, thing))
     if (hero.thrown) kindle(run, state.clouds, boxOf(hero.thrown))
     if (isPlunging(hero) || hero.hasSlammed) {
       kindle(run, state.clouds, boxOf(hero))
@@ -321,6 +331,12 @@ export const miller: Knack<MillerKnack> = {
     }
   },
 
+  strike(state, run, blow) {
+    if (blow.kind !== "swing" || stageNow(run) !== "quake") return
+    blow.isMighty = true
+    if (isSmall(blow.foe)) state.hurled.push(hurl(blow.foe, blow.direction))
+  },
+
   hit(state, run, { kind, damage }) {
     // A boom grinds nothing.
     if (kind === "knack" && !state.turning) return
@@ -331,8 +347,14 @@ export const miller: Knack<MillerKnack> = {
     gain(state, run, 1)
   },
 
+  /** What is small goes under the stone as he rolls, and does him no harm. */
+  takes: (_, { hero }, { by }) =>
+    hero.move === "dash" && typeof by === "object" && "foe" in by
+      ? isSmall(by.foe)
+      : false,
+
   hurt({ turning }, run) {
-    // With a spine of sourdough nothing has stopped it.
+    // Nothing has stopped it.
     if (run.hero.move === "knack") return
     if (!turning || turning.isLetGo || heftOf(turning) < HEAVY) return
     turning.steps -= HIT_COSTS
@@ -363,6 +385,7 @@ export const miller: Knack<MillerKnack> = {
 
   enteredRoom(state) {
     state.clouds = []
+    state.hurled = []
     state.handfuls = HANDFULS
     state.grist = 0
   },

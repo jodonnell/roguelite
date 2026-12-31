@@ -129,12 +129,12 @@ describe("flour", () => {
   it("is beside the turning stone, which hits both as well", () => {
     const run = facing("miller")
     still(run)
-    playUntil(run, ({ hero }) => hero.move === "knack", { attack: true })
+    playUntil(run, ({ hero }) => hero.move === "knack", { spell: true })
     foesOf(run).forEach((foe, i) => {
       foe.x = run.hero.x + (i ? -120 : 120)
     })
     const before = healthOf(run)
-    play(run, { attack: true }, 80)
+    play(run, { spell: true }, 80)
     healthOf(run).forEach((health, i) => expect(health).toBeLessThan(before[i]))
   })
 })

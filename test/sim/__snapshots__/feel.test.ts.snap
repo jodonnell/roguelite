@@ -110,15 +110,15 @@ exports[`what has been approved stays as it is > for the magpie 1`] = `
 exports[`what has been approved stays as it is > for the miller 1`] = `
 {
   "dashes": [
-    271,
+    458,
     0,
   ],
   "jumps": [
-    215,
-    212,
+    188,
+    199,
   ],
   "runs": [
-    220,
+    194,
     0,
   ],
   "strikes": {
