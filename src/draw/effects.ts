@@ -1,4 +1,5 @@
 import type { Container, PointData } from "pixi.js"
+import type { Comfort } from "@/src/session/comfort"
 import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
@@ -74,8 +75,10 @@ const middleOf = ({ x, y, height }: Run["hero"]) => ({ x, y: y - height / 2 })
 /** Which way something is thrown that goes to a side, and a little up. */
 const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 
-export const createEffects = (): Effects => {
-  const sparks = createSparks(LETTERS)
+export const createEffects = (
+  comfort: Pick<Comfort, "shake" | "flashes">,
+): Effects => {
+  const sparks = createSparks(LETTERS, () => comfort.flashes)
   const { burst, crack, ring, glow, beams, dust, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
@@ -603,8 +606,8 @@ export const createEffects = (): Effects => {
       numbers.draw(alpha)
     },
     shake: () => ({
-      x: chance(-shaking, shaking) * 0.7,
-      y: chance(-shaking, shaking) * 0.7,
+      x: chance(-shaking, shaking) * 0.7 * comfort.shake,
+      y: chance(-shaking, shaking) * 0.7 * comfort.shake,
     }),
   }
 }

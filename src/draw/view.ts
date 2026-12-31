@@ -1,4 +1,5 @@
 import { Container, Graphics } from "pixi.js"
+import type { Comfort } from "@/src/session/comfort"
 import type { Game, Screen } from "@/src/session/game"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
@@ -23,14 +24,14 @@ type View = Readonly<{
 
 const VEIL_FADE = 0.86
 
-export const createView = ({ app, root }: Stage): View => {
+export const createView = ({ app, root }: Stage, comfort: Comfort): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
   const shots = createShotsView()
   const hero = createHeroView()
-  const effects = createEffects()
+  const effects = createEffects(comfort)
   const hud = createHud()
   const story = createStory()
   const screens = createScreens()

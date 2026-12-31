@@ -3,13 +3,16 @@ import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
 import { createButtons } from "./src/session/buttons"
+import { createComfort } from "./src/session/comfort"
 import { createGame } from "./src/session/game"
 import { createLoop } from "./src/session/loop"
 import { createVolume } from "./src/session/volume"
 import { createSound } from "./src/sound/sound"
 
 const stage = await createStage()
-const view = createView(stage)
+const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches
+const comfort = createComfort(localStorage, isCalm)
+const view = createView(stage, comfort)
 const volumeView = createVolumeView()
 stage.root.addChild(volumeView.view)
 const query = new URLSearchParams(location.search)
@@ -39,5 +42,5 @@ stage.app.ticker.add(() => {
 loop.start()
 
 // With ?debug the game can be looked into and changed from the console.
-if (query.has("debug")) Object.assign(window, { game })
+if (query.has("debug")) Object.assign(window, { game, comfort })
 document.documentElement.dataset.started = "true"
