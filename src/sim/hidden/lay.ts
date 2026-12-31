@@ -4,13 +4,15 @@ import { createRoom } from "@/src/sim/room"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type RoomTemplate, wayOf } from "@/src/sim/rooms/template"
 import { planOf } from "@/src/sim/secrets/open"
-import { shuffled, spotsIn } from "@/src/sim/secrets/places"
+import { type Need, shuffled, spotsIn } from "@/src/sim/secrets/places"
 import { isOddment, put } from "@/src/sim/secrets/secret"
 import { mapOf, placeKey } from "@/src/sim/secrets/ways"
 import type { Run } from "@/src/sim/state"
 import type { Lore } from "./lore"
+import type { Place } from "@/src/sim/doors"
 import { arrive } from "./goIn"
 import { greatThings } from "./great"
+import { BED_PART, isDressed, UNDER_BED, wornIn } from "./nobody"
 import { HIDDEN_NAMES, type HiddenName, NEXT_DOOR } from "./names"
 import { hiddenRooms } from "./ways"
 
@@ -77,18 +79,14 @@ const fitsBy = (run: Run, kind: HiddenName, host: number): Fit[] => {
   )
 }
 
-const layIn = (
+/** Builds it there, behind a way in that is put at that place of the host. */
+const build = (
   run: Run,
-  keeper: Keeper,
   kind: HiddenName,
   host: number,
-): boolean => {
-  const { way, aside, over } = hiddenRooms[kind]
-  const [fit] = shuffled(keeper, fitsBy(run, kind, host))
-  if (!fit) return false
-  const [spot] = shuffled(keeper, spotsIn(run, host, { aside, over }))
-  if (!spot) return false
-  const { door, ...place } = fit
+  { door, ...place }: Fit,
+  spot: Place,
+) => {
   const { away } = run.castle.rooms[host]
   const to = run.castle.rooms.length
   const plan = planOf(kind)
@@ -108,8 +106,22 @@ const layIn = (
   room.painted = { grid: room.grid, doors: room.doors }
   room.doors = []
   run.rooms.push(room)
-  const piece = put({ run }, host, way, spot)
+  const piece = put({ run }, host, hiddenRooms[kind].way, spot)
   run.hidden.ways.push({ kind, room: host, piece, to, door })
+}
+
+const layIn = (
+  run: Run,
+  keeper: Keeper,
+  kind: HiddenName,
+  host: number,
+  needs: Need = hiddenRooms[kind],
+): boolean => {
+  const [fit] = shuffled(keeper, fitsBy(run, kind, host))
+  if (!fit) return false
+  const [spot] = shuffled(keeper, spotsIn(run, host, needs))
+  if (!spot) return false
+  build(run, kind, host, fit, spot)
   return true
 }
 
@@ -123,20 +135,24 @@ const inOrder = (keeper: Keeper, { seen }: Lore): HiddenName[] => {
   return [...names.filter(isNew), ...names.filter((name) => !isNew(name))]
 }
 
-/** Puts what is in the small house into the castle, for whoever is not that small. */
-const placeGreat = (run: Run, keeper: Keeper, { small }: Lore) => {
-  const { hidden, castle } = run
-  const taken = hidden.ways.map(({ room }) => room)
-  const isFree = (room: number) => !taken.includes(room)
-  const hosts = shuffled(keeper, hostsIn(run).filter(isFree))
-  // It is only large. If need be, it stands beside something else that is odd.
-  const others = castle.rooms.flatMap(({ away }, room) => {
-    const isEnd = room === castle.boss || room === castle.lodger || away === 0
+/** Where else something can stand, if need be: beside whatever is there. */
+const othersIn = (run: Run, hosts: readonly number[]): number[] =>
+  run.castle.rooms.flatMap(({ away }, room) => {
+    const { boss, lodger } = run.castle
+    const isEnd = room === boss || room === lodger || away === 0
     const kind = kindIn(run, room)
     const isOther = kind === "nook" || kind === "hidden"
     return isEnd || isOther || hosts.includes(room) ? [] : [room]
   })
-  for (const room of [...hosts, ...others]) {
+
+/** Puts what is in the small house into the castle, for whoever is not that small. */
+const placeGreat = (run: Run, keeper: Keeper, { small }: Lore) => {
+  const { hidden } = run
+  const taken = hidden.ways.map(({ room }) => room)
+  const isFree = (room: number) => !taken.includes(room)
+  const hosts = shuffled(keeper, hostsIn(run).filter(isFree))
+  // It is only large. If need be, it stands beside something else that is odd.
+  for (const room of [...hosts, ...othersIn(run, hosts)]) {
     const [spot] = shuffled(keeper, spotsIn(run, room, { aside: 2, over: 4 }))
     if (!spot) continue
     hidden.great = { toy: small, room }
@@ -146,6 +162,43 @@ const placeGreat = (run: Run, keeper: Keeper, { small }: Lore) => {
     if (small === "door" && house) hidden.ways.push({ ...house, room, piece })
     return
   }
+}
+
+/** What Nobody wears, or the bed that he is under. */
+const placeNobody = (run: Run, keeper: Keeper, { worn }: Lore) => {
+  const one = wornIn(run.part)
+  const isBed = run.part === BED_PART
+  if (!isBed && (!one || worn.includes(one))) return
+  const taken = run.hidden.ways.map(({ room }) => room)
+  const hosts = shuffled(keeper, hostsIn(run)).filter(
+    (room) => !taken.includes(room) && room !== run.hidden.great?.room,
+  )
+  const { aside, over } = hiddenRooms[UNDER_BED]
+  const isPutIn = (room: number, needs: Need) => {
+    // Only for whoever may go in is there something to go into.
+    if (isBed && isDressed(run)) {
+      return layIn(run, keeper, UNDER_BED, room, needs)
+    }
+    const [spot] = shuffled(keeper, spotsIn(run, room, needs))
+    if (spot) put({ run }, room, isBed ? "leadBed" : "leftBehind", spot)
+    return !!spot
+  }
+  // Rather where there is also room for whoever strikes the lamp.
+  const all = [...hosts, ...othersIn(run, hosts)]
+  ;[aside + 1, aside].some((wide) =>
+    all.some((room) => isPutIn(room, { aside: wide, over })),
+  )
+}
+
+/** Somewhere on the map where nothing else is. */
+const FAR_OFF = { door: 0, column: -40, row: 0 }
+
+/** Goes straight to him, for whoever looks into the game. */
+export const goToHall = (run: Run) => {
+  const toHim = () => run.hidden.ways.find(({ kind }) => kind === UNDER_BED)
+  if (!toHim()) build(run, UNDER_BED, run.at, FAR_OFF, run.hero)
+  const way = toHim()
+  if (way) arrive(run, way)
 }
 
 /** Has the run begin in the small house, by its door on the title. */
@@ -206,5 +259,6 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
   if (run.part === run.from) {
     layIn(run, keeper, NEXT_DOOR, run.castle.start)
   }
+  placeNobody(run, keeper, lore)
   if (isBySmallDoor) beginSmall(run)
 }

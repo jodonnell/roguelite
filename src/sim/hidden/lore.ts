@@ -9,6 +9,9 @@ export type Gift = (typeof GIFTS)[number]
 export const TOYS = ["button", "coin", "cake", "door"] as const
 export type Toy = (typeof TOYS)[number]
 
+/** What Nobody wears, and has left lying about. */
+export type Worn = "hat" | "coat" | "gloves"
+
 /** What a family knows of the rooms that nobody knows of. It is handed down. */
 export type Lore = {
   /** Those that one of them has been in. */
@@ -25,6 +28,10 @@ export type Lore = {
   small: Toy
   /** Whether one of them has gone through the door of the small house. */
   hasSmallDoor: boolean
+  /** What they have found of what Nobody wears. */
+  worn: Worn[]
+  /** Whether one of them has won. Some lamps burn only for such families. */
+  hasWon: boolean
 }
 
 export const createLore = (): Lore => ({
@@ -36,6 +43,8 @@ export const createLore = (): Lore => ({
   brought: [],
   small: "button",
   hasSmallDoor: false,
+  worn: [],
+  hasWon: false,
 })
 
 /** One that a run can add to, while the family keeps its own until that is over. */
@@ -44,6 +53,7 @@ export const copyLore = (lore: Lore): Lore => ({
   seen: [...lore.seen],
   gifts: [...lore.gifts],
   brought: [...lore.brought],
+  worn: [...lore.worn],
 })
 
 /** Whether the sleeper has got up. */

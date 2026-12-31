@@ -232,7 +232,10 @@ export const gainedIn = (legacy: Legacy, run: Run): Legacy => ({
   panes: run.panes,
   recipe: run.recipe,
   met: [...new Set([...legacy.met, ...run.met])],
-  lore: run.hidden.lore ?? legacy.lore,
+  lore: {
+    ...(run.hidden.lore ?? legacy.lore),
+    hasWon: legacy.lore.hasWon || run.ending === "won",
+  },
   bosses: legacy.bosses + lordsIn(run),
   deepest: Math.max(legacy.deepest, run.way ? run.part + 1 : run.part),
 })

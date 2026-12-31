@@ -25,8 +25,11 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { nobodysLamp } from "./nobodysLamp"
 import { ownHouse } from "./ownHouse"
 import { pennyJam } from "./pennyJam"
+import { leadBed } from "./leadBed"
+import { leftBehind } from "./leftBehind"
 import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
 import type { FurnitureKind } from "./piece"
@@ -170,6 +173,9 @@ const everything = () =>
     drawer,
     fuse,
     greatRecord,
+    leadBed,
+    leftBehind,
+    nobodysLamp,
     ham: dangler,
     drum,
     flatIron,

@@ -2,6 +2,7 @@ import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { houseIn } from "@/src/sim/foes/tollcrabAttacks"
 import { scalesIn } from "@/src/sim/foes/hundredwightHeft"
+import { lampIn } from "@/src/sim/foes/nobodyMind"
 import { ownHouse } from "@/src/sim/furniture/ownHouse"
 import { recordIn } from "@/src/sim/record"
 import type { Hero } from "@/src/sim/hero"
@@ -114,7 +115,8 @@ export const forecast = (
       ),
     pieces: here.pieces.map((piece) => ({ ...piece })),
   }
-  const isWithHouse = !!houseIn(run) || !!scalesIn(run) || !!recordIn(run)
+  const isWithHouse =
+    !!houseIn(run) || !!scalesIn(run) || !!recordIn(run) || !!lampIn(run)
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {

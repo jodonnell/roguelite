@@ -81,6 +81,7 @@ import { thimbleWell } from "./thimbleWell"
 import { toothyPassage } from "./toothyPassage"
 import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
+import { underTheBed } from "./underTheBed"
 import { wickWalk } from "./wickWalk"
 import { theHem } from "./theHem"
 import { theOdds } from "./theOdds"
@@ -169,6 +170,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   toothyPassage,
   twinTowers,
   twoStairs,
+  underTheBed,
   wickWalk,
   theHem,
   theOdds,

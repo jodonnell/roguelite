@@ -72,6 +72,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Down came the moon, with a small bob.",
     "There is one night less this month.",
   ],
+  nobody: [
+    "Nobody was hurt. % is very sorry.",
+    "Nobody lost, and everybody was glad.",
+    "Who was under the bed? Nobody. He came out.",
+  ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",
     "The Omnibus was long, and could have used an editor.",

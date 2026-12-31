@@ -17,6 +17,7 @@ import { hundredwight } from "./hundredwight"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
+import { nobody } from "./nobody"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
@@ -48,6 +49,7 @@ export const foes = {
   leaflet,
   lonesole,
   moonbob,
+  nobody,
   omnibus,
   overdue,
   pewter,

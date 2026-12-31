@@ -57,6 +57,7 @@ import {
   thinkOn,
 } from "./mind"
 import { recordFor, strikeAt } from "./record"
+import { lampToStrike, STRIKES_LAMP } from "./lamp"
 import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { type Ways, waysNow, waysThrough } from "./ways"
 
@@ -517,6 +518,18 @@ export const createBot = (
       goals.clear()
     }
     if (!isLeft || isBossRoom()) {
+      const lamp = lampToStrike(run)
+      for (const way of [1, -1] as const) {
+        const box = lamp(way)
+        if (!box) continue
+        spotsAt(goals, box, 40)
+        // From the other side it would only send it away from him.
+        const middle = (box.left + box.right) / 2
+        ways.spots.forEach(({ x }, spot) => {
+          if ((middle - x) * way < 0) goals.delete(spot)
+        })
+        if (goals.size > 0) return { steps: ways.stepsTo(goals), side: null }
+      }
       for (const [spot, steps] of spotsOverPan(run, sight.foes, ways.spots)) {
         goals.set(spot, steps)
       }
@@ -621,6 +634,7 @@ export const createBot = (
     const boat = boatIn(run, mind)
     const swarm = swarmIn(run, mind)
     const landing = landingOn(run, hero)
+    const lamp = lampToStrike(run)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = room
@@ -737,6 +751,11 @@ export const createBot = (
         hasRung = true
         const isItsWay = (crab.x - hero.x) * hero.facing > 0
         if (isItsWay) worth += HOUSE_WORTH * (1 - t / 130)
+      }
+      const lit = lamp(hero.facing)
+      if (lit && stops && !hasRung && overlaps(box, lit)) {
+        hasRung = true
+        worth += STRIKES_LAMP * (1 - t / 130)
       }
       if (!isSetOff && lure) {
         const isMet = boxesOfLure(lure, run).some((one) => overlaps(box, one))

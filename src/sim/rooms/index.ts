@@ -91,6 +91,7 @@ import { dormitory } from "./dormitory"
 import { moveAlong } from "./moveAlong"
 import { nurseryLine } from "./nurseryLine"
 import { mendingRoom } from "./mendingRoom"
+import { underTheBed } from "./underTheBed"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -188,6 +189,7 @@ export const rooms = {
   spareRoom,
   guardRoom,
   weighHouse,
+  underTheBed,
 } satisfies Record<string, RoomTemplate>
 
 export type RoomName = keyof typeof rooms

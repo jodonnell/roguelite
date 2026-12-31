@@ -33,6 +33,14 @@ const wall = (name: string): Sounds => ({
   [`${name} breaks`]: breaks,
 })
 
+const lampRings = (synth: Synth) => {
+  bar(synth, { pitch: vary(587, 0.02), length: 0.5, loud: 0.34 })
+  tone(synth, { from: 294, to: 262, length: 0.16, loud: 0.3 })
+}
+const lampClicks = (synth: Synth) => {
+  knock(synth, { pitch: 294, loud: 0.4, length: 0.06 })
+}
+
 /** What keeps a secret, and lets it out in the end. */
 export const shy: Sounds = {
   ...wall("thinWall"),
@@ -42,6 +50,26 @@ export const shy: Sounds = {
   /** It hums, fuller with each pane that it has. */
   "greatWindow hums"(synth) {
     for (const note of ["D4", "A4", "D5"]) glow(synth, pitchOf(note), 0.17, 0.9)
+  },
+  "nobodysLamp rings": lampRings,
+  "leadBed rings": lampRings,
+  "leftBehind rings": lampRings,
+  "leadBed cold": lampClicks,
+  "leftBehind cold": lampClicks,
+  /** The first three notes of a song that was sung at a bed. */
+  "leftBehind taken"(synth) {
+    for (const [i, pitch] of [392, 330, 392].entries()) {
+      glow(later(synth, i * 0.24), pitch, 0.24, 0.8)
+    }
+  },
+  /** A sigh, from somewhere low. */
+  "leadBed empty"(synth) {
+    noise(synth, { from: 420, to: 180, attack: 0.2, length: 0.6, loud: 0.3 })
+  },
+  "leadBed takes"(synth) {
+    for (const [i, pitch] of [392, 330, 262, 196].entries()) {
+      glow(later(synth, i * 0.13), pitch, 0.24, 0.8)
+    }
   },
   "shyShutters slams"(synth) {
     knock(synth, { pitch: 262, loud: 0.62 })
