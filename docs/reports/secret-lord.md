@@ -4,8 +4,8 @@
 gloves, and there is something in between only where light falls on him.
 
 **The idea:** he is there as far as the lamp shines. What of him is in the light can hurt and be hurt, and what is in the dark can do
-neither. So the hall has one lamp, and the whole fight is about where it is.
-Once caught he turns his back. Then he is on his guard for a while, and catches a lamp that is sent at him.
+neither. So the hall has one lamp, and the whole fight is about where it is. Once caught he turns his back,
+and then he is on his guard for a while.
 
 | Page    | The lamp                                       | What pays the most                                        |
 | ------- | ---------------------------------------------- | --------------------------------------------------------- |
@@ -16,7 +16,7 @@ Once caught he turns his back. Then he is on his guard for a while, and catches 
 ## How to see it
 
 - `/?debug&bed&seed=5` starts each run in his hall. `goUnderTheBed()` in the console goes there from any room. Any hero will do.
-- Pictures and a clip of the whole fight are in `docs/shots/secret-lord/`, more with `npm run film nobody lead-`.
+- Pictures and a clip of three moments of a fight are in `docs/shots/secret-lord/`, more with `npm run film nobody lead-`.
 
 Bots from his door on, last part, 15,000 gold spent, 3 fights with each hero, so chance is large. Decent won 12 of 27, in 43 to 97
 seconds, each hero but the magpie at least once. Against the Stenotaph it won 0 of 18. Mashing, on an earlier, tougher him: 0 of 36.
@@ -24,14 +24,12 @@ seconds, each hero but the magpie at least once. Against the Stenotaph it won 0 
 ## What is weak
 
 - The magpie's bot never beat him, and no human has. The foxglove's found it hard too.
-- What he leaves may lie before his face if he falls near the books, as in `end.jpg`.
-- Page 2 lasts long if the lamp is never struck. The loudness of his voice was measured, but nobody has listened to it.
+- What he leaves may lie before his face, as in `end.jpg`. Page 2 lasts long if the lamp is never struck. The loudness of his voice was measured, but nobody has listened to it.
 
 ## Changed outside his own files
 
 `isSecret` and `isHollow` in `foe.ts`, `hurt.ts`, `stepFoes.ts`; `lay.ts` in `hidden/` was split; `lore.ts` keeps what was found, and
-whether a family has won; bots strike the lamp; a deed, so the test allows 20 of them; `bosses.test.ts` leaves out his hall.
-For AGENTS.md: `/?debug&bed`; a foe with `isHollow` has `parts` that say what of it is there.
+whether a family has won; bots strike the lamp; a deed, so the test allows 20 of them; `bosses.test.ts` leaves out his hall. For AGENTS.md: `/?debug&bed`; a foe with `isHollow` has `parts` that say what of it is there.
 
 ## Solutions
 
