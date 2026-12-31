@@ -34,10 +34,12 @@ import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import { bedWheel } from "./bedWheel"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
   aunt,
+  bedWheel,
   bellows,
   boards,
   bubble,

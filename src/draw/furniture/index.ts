@@ -35,10 +35,12 @@ import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import { bedWheel } from "./bedWheel"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   aunt,
+  bedWheel,
   bellows,
   boards,
   bubble,
