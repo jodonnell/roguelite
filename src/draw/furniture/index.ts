@@ -7,6 +7,7 @@ import { honeyPlug } from "./honeyPlug"
 import { jelly } from "./jelly"
 import { knightHand } from "./knightHand"
 import { moth } from "./moth"
+import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
 import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
@@ -26,6 +27,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   jelly,
   knightHand,
   moth,
+  mouseTrap,
   nightLamp,
   pennyJam,
   popUp,
