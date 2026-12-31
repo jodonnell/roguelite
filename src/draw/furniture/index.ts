@@ -8,6 +8,15 @@ import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import {
+  deskBell,
+  ham,
+  pan,
+  pocketWatch,
+  supperBell,
+  weddingBells,
+  windChime,
+} from "./dangler"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { dinnerGong } from "./dinnerGong"
@@ -33,6 +42,7 @@ import { lighthouse } from "./lighthouse"
 import { readingPile } from "./readingPile"
 import { rose } from "./rose"
 import { sand } from "./sand"
+import { saw } from "./saw"
 import { stormJar } from "./stormJar"
 import { trolley } from "./trolley"
 import { spool } from "./spool"
@@ -59,19 +69,31 @@ import { strayKey } from "./strayKey"
 import { tellingWindow } from "./tellingWindow"
 import { urn } from "./urn"
 import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
+import { bedWheel } from "./bedWheel"
+import { toad } from "./toad"
+import { cauldron } from "./cauldron"
+import { thimbles } from "./thimbles"
+import { zip } from "./zip"
+import { cannon } from "./cannon"
+import { weatherPair } from "./weatherPair"
+import { fuse } from "./fuse"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   aunt,
+  bedWheel,
   bedsheet,
   bellows,
   boards,
   bookLift,
   bubble,
   bud,
+  cannon,
+  cauldron,
   chandelier,
   cheese,
   chime,
+  deskBell,
   cork,
   diary,
   dinnerGong,
@@ -81,6 +103,8 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   farDoor,
   foesBell,
   greatWindow,
+  fuse,
+  ham,
   drum,
   flatIron,
   hatStack,
@@ -97,10 +121,12 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   mothShelf,
   mouseTrap,
   nightLamp,
+  pan,
   ownHouse,
   pennyJam,
   pinwheel,
   politeKnight,
+  pocketWatch,
   popUp,
   readingPile,
   rose,
@@ -108,6 +134,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   sealedDoor,
   shyShutters,
   sleepyDrum,
+  saw,
   spool,
   stormJar,
   strayKey,
@@ -115,6 +142,9 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   suds,
   tellingWindow,
   thinWall,
+  supperBell,
+  thimbles,
+  toad,
   towerClock,
   toyRam,
   trolley,
@@ -124,5 +154,9 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   visor,
   wallMap,
   waxLid,
+  weatherPair,
+  weddingBells,
   whaleTail,
+  zip,
+  windChime,
 }

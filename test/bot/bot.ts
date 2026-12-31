@@ -21,6 +21,7 @@ import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
+import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -68,6 +69,19 @@ export const LEVELS = {
   },
 } satisfies Record<string, Level>
 export type LevelName = keyof typeof LEVELS
+
+const NO_RIDE = { x: 0, y: 0 }
+
+/** The same room with furniture of its own, as that feels who lands on it. */
+const imagine = (run: Run, hero: Hero, events: []): Run | null => {
+  const room = run.rooms[run.at]
+  if (room.pieces.length === 0) return null
+  const rooms: Run["rooms"] = []
+  const pieces = room.pieces.map((piece) => ({ ...piece }))
+  rooms[run.at] = { ...room, pieces, foes: [], loot: [] }
+  const odd = structuredClone(run.odd)
+  return { ...run, hero, events, odd, rooms, shots: [] }
+}
 
 const WAYS = [1, -1, 0] as const
 
@@ -393,6 +407,7 @@ export const createBot = (
     }
     const left = new Map<number, number>()
     const events: [] = []
+    const imagined = imagine(run, hero, events)
     const danger = dangerIn(run)
     const lure = luring.isOn ? lureIn(run) : undefined
     let isSetOff = lure?.state !== ""
@@ -477,7 +492,10 @@ export const createBot = (
       if (t === p.castAt) bell?.duck(hero, t)
       bell?.step(hero, t)
       fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
+      const wasGrounded = hero.isGrounded
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
+      // Furniture holds it too, as far as it stays where it is.
+      if (imagined) holdOnLedges(imagined, wasGrounded, NO_RIDE)
       events.length = 0
       worth +=
         acrobat?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? []) ?? 0

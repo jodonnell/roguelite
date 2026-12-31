@@ -27,7 +27,7 @@ const atTable = () => {
     .map((seed) => newRun({ seed, known: allTold() }))
     .find(isSupper)
   if (!run) throw new Error("Nobody has cooked")
-  comeInto(run, run.castle.rooms.length - 1)
+  comeInto(run, run.folk.guests[0].room)
   play(run, {}, 2)
   return run
 }
