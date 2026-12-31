@@ -2,6 +2,9 @@ import type { RoomName } from "@/src/sim/rooms"
 import type { Character } from "./character"
 import { atticBeams } from "./atticBeams"
 import { bandRoom } from "./bandRoom"
+import { bellChamber } from "./bellChamber"
+import { organLoft } from "./organLoft"
+import { dryingLoft } from "./dryingLoft"
 import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
 import { cloakroom } from "./cloakroom"
@@ -23,6 +26,12 @@ import { twoMinds } from "./twoMinds"
 import { lostSong } from "./lostSong"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
+import { contraryRoom } from "./contraryRoom"
+import { cuckooStair } from "./cuckooStair"
+import { dormitory } from "./dormitory"
+import { moveAlong } from "./moveAlong"
+import { nurseryLine } from "./nurseryLine"
+import { mendingRoom } from "./mendingRoom"
 import { goldenNook } from "./goldenNook"
 import { greatSpine } from "./greatSpine"
 import { guardedHoard } from "./guardedHoard"
@@ -72,6 +81,9 @@ import { tooManyDoors } from "./tooManyDoors"
 export const characters: Partial<Record<RoomName, Character>> = {
   atticBeams,
   bandRoom,
+  bellChamber,
+  organLoft,
+  dryingLoft,
   bellRopes,
   bookStairs,
   cloakroom,
@@ -93,6 +105,12 @@ export const characters: Partial<Record<RoomName, Character>> = {
   lostSong,
   quarterPast,
   highNoon,
+  contraryRoom,
+  cuckooStair,
+  dormitory,
+  moveAlong,
+  nurseryLine,
+  mendingRoom,
   goldenNook,
   greatSpine,
   guardedHoard,

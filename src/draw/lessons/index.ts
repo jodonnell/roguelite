@@ -12,6 +12,9 @@ const told = (run: Run, piece: string, what: string) =>
       event.what === what,
   )
 
+/** The hole that the boards of the last dance leave, in cells. */
+const HOLE = { from: 29, to: 37 }
+
 /** A room with nothing but a floor in it, and this on that. */
 const hall = (row: string) => `${".........\n".repeat(6)}${row}\n#########`
 
@@ -139,5 +142,34 @@ export const lessons: readonly Lesson[] = [
       run.events.some(({ type, ...event }) =>
         type === "knack" && "what" in event ? event.what === "ring" : false,
       ),
+  },
+  // In a mirror over the hole, somebody dances to the other side of it.
+  {
+    room: "danceFloor",
+    x: 32,
+    y: 19,
+    keys: ["jump", "dash"],
+    picture: `
+${"..........\n".repeat(8)}##........
+##........
+##.....@..
+##....####
+##....####
+`,
+    size: 0.46,
+    comes: ({ rooms, at }) =>
+      rooms[at].pieces.some(({ state }) => state === "broken"),
+    beats: [
+      [4, "left"],
+      [34],
+      [15, "left", "jump"],
+      [18, "left", "jump", "dash"],
+      [12],
+      [40],
+    ],
+    isDone: (run) =>
+      has(run, "dash") &&
+      run.hero.x > HOLE.from * CELL &&
+      run.hero.x < HOLE.to * CELL,
   },
 ]

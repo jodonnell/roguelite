@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
-import { type HeroName, heroes } from "@/src/sim/heroes"
+import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import type { HeroName } from "@/src/sim/heroes"
 import { OPENING } from "@/src/session/opening"
 import { clamp01, mix, smooth } from "../between"
 import { drawHero } from "../hero"
@@ -16,6 +17,15 @@ type At = Readonly<{
   way: number
   squash: number
 }>
+
+/** Those who are there from the start. The others only join them later. */
+const FAMILY = [
+  FIRST_HEIR.hero,
+  "foxglove",
+  "miller",
+  "magpie",
+  "grandmother",
+] as const satisfies readonly HeroName[]
 
 /** As on the title. The first of them is the one that will go. */
 const STAND = [
@@ -158,8 +168,7 @@ const placeAt = (steps: number, i: number): At => {
 }
 
 export const createFamily = () => {
-  const names = Object.keys(heroes) as HeroName[]
-  const all = names.slice(0, STAND.length).map((name) => {
+  const all = FAMILY.map((name) => {
     const one = drawHero(name)
     const view = new Container({ children: [one] })
     view.pivot.y = -MIDDLE

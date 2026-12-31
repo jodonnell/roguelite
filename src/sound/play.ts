@@ -29,6 +29,7 @@ import {
   bossFalls,
   bossLands,
   burstOfLight,
+  goldRecord,
   lightRuns,
   nightfall,
   windowBursts,
@@ -332,6 +333,7 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  record: goldRecord,
   ...championSounds,
   candleLit: playCandleLit,
   deed: playDeed,
@@ -524,7 +526,7 @@ const SOUNDS: {
       glow(at, rising(from + i), 0.08)
     }
   },
-  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.12), foes),
+  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.2), foes),
   bossWoke(synth, { falls }) {
     if (falls) {
       bossFalls(synth)

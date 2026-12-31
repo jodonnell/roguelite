@@ -24,7 +24,6 @@ type Coach = Readonly<{
 }>
 
 const DONE_BY: Partial<Record<GameEvent["type"], Deed>> = {
-  dash: "dash",
   cast: "spell",
   knack: "spell",
 }
@@ -63,8 +62,9 @@ export const createCoach = (): Coach => {
   const hints = createHints(STAGE_WIDTH / 2, 48)
   hints.view.alpha = 0
   const done = new Set<Deed>()
-  /** The heroes whose knack was used already. */
+  /** The heroes whose knack was used already, and those that have dashed. */
   const known = new Set<string>()
+  const dashed = new Set<string>()
   let shown = "[]"
   let place = PLACES[0]
   /** A room was entered, and the best place is looked for again. */
@@ -85,7 +85,7 @@ export const createCoach = (): Coach => {
     // Each hero has another, so it is shown for each.
     const { knack, dash = "Dash" } = heroes[heir.hero]
     const more: [Deed, string][] = []
-    if (stats.dashes > 0) more.push(["dash", dash])
+    if (stats.dashes > 0 && !dashed.has(heir.hero)) more.push(["dash", dash])
     // The dash first, as it helps the most, and is the easier one to understand.
     if (knack && !known.has(heir.hero) && more.filter(isNew).length === 0) {
       return [["spell", knack] as const]
@@ -109,6 +109,7 @@ export const createCoach = (): Coach => {
       for (const { type } of run.events) {
         // A blow may tell of itself as a knack does, but isn't on that key.
         if (type === "knack" && !run.hero.held.spell) continue
+        if (type === "dash") dashed.add(run.heir.hero)
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
         // A blow may tell of itself as a knack does, but isn't on that key.
