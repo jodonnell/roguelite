@@ -10,7 +10,9 @@ import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
+import type { Atlas } from "./atlas"
 import { createHints } from "./keys"
+import { createOutlook } from "./outlook"
 import type { Hands, Page } from "./page"
 import {
   FAMILY_PANES,
@@ -29,6 +31,8 @@ const MIDDLE = STAGE_WIDTH / 2
 /** When the light sets out for the new pane, and when it gets there. */
 const SETS_OUT = 0.9
 const ARRIVES = LIGHT_STEPS / STEPS_PER_SECOND
+/** The middle of the family's window. */
+const OUTLOOK_X = 1262
 const FLARE_SECONDS = 0.8
 /** After this, all glass is painted, and stands as it will. */
 const FITTED_SECONDS = 3
@@ -102,7 +106,7 @@ const createTale = ({ heir, gold, rooms }: Run) => {
 }
 
 /** The end of a run: whoever it was becomes a pane in the family's window. */
-export const createSummaryPage = (hands: Hands): Page => {
+export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
   const surface = createSurface("summary")
   const title = say("", MIDDLE, 50, { size: 56 })
   const stand = new Container(LAST_WINDOW)
@@ -110,10 +114,21 @@ export const createSummaryPage = (hands: Hands): Page => {
   const panes = new Container()
   const spark = new Graphics()
   const shards = createShards()
-  const hints = createHints(MIDDLE, 1050)
+  const hints = createHints(LAST_WINDOW.x, 1050)
+  const outlook = new Container({ x: OUTLOOK_X, y: 1043 })
+  let showOutlook = () => {}
   const gone = say("", 0, 0, { size: 27, isBare: true, color: PALE })
   const content = new Container({
-    children: [title, stand, panes, gone, spark, shards.view, hints.view],
+    children: [
+      title,
+      stand,
+      panes,
+      gone,
+      outlook,
+      spark,
+      shards.view,
+      hints.view,
+    ],
   })
   const view = new Container({
     children: [surface.view, createTurner(hands), content],
@@ -165,7 +180,7 @@ export const createSummaryPage = (hands: Hands): Page => {
     setPlate: surface.setPlate,
     enter({ screen, legacy }) {
       if (screen.name !== "summary") return
-      const { run: now } = screen
+      const { run: now, opened } = screen
       run = now
       time = 0
       isLit = false
@@ -183,6 +198,16 @@ export const createSummaryPage = (hands: Hands): Page => {
       last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
       tale = createTale(run)
       stand.addChild(last.view, tale.view)
+
+      for (const child of outlook.removeChildren())
+        child.destroy({ children: true })
+      // Its pictures may not be painted yet.
+      showOutlook = () => {
+        if (!atlas.isReady()) return
+        showOutlook = () => {}
+        outlook.addChild(createOutlook(atlas, legacy, opened))
+      }
+      outlook.alpha = 0
 
       for (const child of panes.removeChildren())
         child.destroy({ children: true })
@@ -232,6 +257,8 @@ export const createSummaryPage = (hands: Hands): Page => {
           shards.burst(at, { count: 1, colors: STARS, speed: 3, size: 13 })
         }
       }
+      showOutlook()
+      if (hasArrived) outlook.alpha = Math.min(1, outlook.alpha + seconds * 3)
       shards.draw(0)
       spark.clear()
       if (at.isFlying) {

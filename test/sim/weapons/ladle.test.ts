@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { launch, type ShotLook } from "@/src/sim/shots"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, lostBy, wield } from "./wield"
@@ -72,6 +73,29 @@ describe("the soup ladle", () => {
     expect(swings).toBeGreaterThan(1)
     expect(typesOf(swing(run))).toContain("serve")
     expect(run.hero.soup).toBeLessThan(run.stats.ladleful)
+  })
+
+  it("flies up to the foe that is nearest, and lands somewhere if there is none", () => {
+    const run = wield("ladle", HALL)
+    const foe = apart(run, 450)
+    foe.y -= 2 * CELL
+    run.hero.soup = run.stats.ladleful
+    swing(run)
+    for (let i = 0; i < 60; i += 1) {
+      foe.y = run.hero.y - 2 * CELL
+      play(run, {}, 1)
+    }
+    expect(lostBy(run)).toBeGreaterThan(0)
+
+    // It doesn't fly out of an open door for ever.
+    run.rooms[run.at].foes = []
+    run.rooms[run.at].grid.forEach((_, row, grid) => {
+      grid[row] = grid[row].map(() => "empty")
+    })
+    run.hero.soup = run.stats.ladleful
+    play(run, { attack: true }, 1)
+    playUntil(run, ({ shots }) => shots.length > 0)
+    playUntil(run, ({ shots }) => shots.length === 0, {}, 300)
   })
 
   it("splashes those who stand around the one that is served", () => {

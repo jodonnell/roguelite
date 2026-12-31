@@ -1,5 +1,5 @@
 import { overlaps } from "@/src/sim/body"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import type { Find } from "./find"
@@ -16,10 +16,8 @@ const FLAME_STEPS = 18
 const openAhead = (run: Run): number => {
   const { hero, rooms, at } = run
   const { y } = heroMiddle(run)
-  const row = Math.floor(y / CELL)
   for (let far = 0; far < REACH; far += CELL / 4) {
-    const column = Math.floor((hero.x + hero.facing * far) / CELL)
-    if (cellAt(rooms[at].grid, column, row) === "solid") return far
+    if (isStoneAt(rooms[at].grid, hero.x + hero.facing * far, y)) return far
   }
   return REACH
 }

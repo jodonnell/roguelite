@@ -1,6 +1,13 @@
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import {
+  CELL,
+  cellAt,
+  type Grid,
+  isSlope,
+  roofIn,
+  SLOPES,
+} from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -145,6 +152,11 @@ export const floorUnder = (grid: Grid, x: number, y: number): number | null => {
   for (let row = Math.floor(y / CELL); row < grid.length; row += 1) {
     const cell = cellAt(grid, column, row)
     if (cell === "spikes") return null
+    if (roofIn(cell)) continue
+    if (isSlope(cell)) {
+      const [left, right] = SLOPES[cell]
+      return row * CELL + left + (right - left) * (x / CELL - column)
+    }
     if (cell !== "empty") return row * CELL
   }
   return null
