@@ -33,8 +33,11 @@ const copyFoe = (foe: Foe): Foe => ({
 export const see = (run: Run): Sight => ({
   step: run.step,
   foes: run.rooms[run.at].foes.map(copyFoe),
-  shots: run.shots.filter((s) => !s.isFriendly).map((shot) => ({ ...shot })),
+  shots: run.shots.filter((s) => !s.isFriendly).map(copyShot),
 })
+
+/** What it hits in a thought it hasn't hit in truth. */
+const copyShot = (shot: Shot): Shot => ({ ...shot, struck: [...shot.struck] })
 
 /** Where all foes and shots are thought to be, for each step from now on. */
 export type Forecast = readonly Readonly<{
@@ -81,7 +84,7 @@ export const forecast = (
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,
-    shots: sight.shots.map((shot) => ({ ...shot })),
+    shots: sight.shots.map(copyShot),
     events: [],
   }
   const still = room.foes.filter(({ id }) => overlooked.has(id))
@@ -102,7 +105,7 @@ export const forecast = (
     if (step <= run.step) continue
     seen.push({
       foes: [...others, ...still].map(copyFoe),
-      shots: world.shots.map((shot) => ({ ...shot })),
+      shots: world.shots.map(copyShot),
       house: houseBoxIn(world),
     })
   }
