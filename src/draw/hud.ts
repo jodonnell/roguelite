@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
 import { createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
+import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
@@ -110,6 +111,8 @@ export const createHud = (hands: Hands): Hud => {
   const coaching = new Container({ children: [coach.view] })
   const clearCoach = createClearing(coaching, 0.2)
 
+  const found = createFindsRow()
+
   const lordBar = createBar({ ...BOSS, colors: BOSS_COLORS })
   lordBar.view.position.set((STAGE_WIDTH - BOSS.width * BOSS.most) / 2, BOSS_Y)
   const lordName = say("", STAGE_WIDTH / 2, BOSS_Y - 34, { size: 32 })
@@ -163,9 +166,12 @@ export const createHud = (hands: Hands): Hud => {
 
   return {
     view: new Container({
-      children: [danger, own, map.view, lordly, coaching],
+      children: [danger, own, map.view, found.view, lordly, coaching],
     }),
-    step: coach.step,
+    step(run) {
+      coach.step(run)
+      found.step(run)
+    },
     draw(game, seconds) {
       const { screen } = game
       if (screen.name !== "run") return
@@ -194,6 +200,7 @@ export const createHud = (hands: Hands): Hud => {
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
       map.draw(run, seconds)
+      found.draw(run, seconds)
       clearMap(run, map.box(), seconds)
       clearOwn(run, ownBox(run), seconds)
       clearCoach(run, COACH_BOX, seconds)
