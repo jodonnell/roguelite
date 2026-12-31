@@ -243,7 +243,7 @@ export const bookStairs: Character = {
   front(cut) {
     // Its side has a hatch, where the lift comes by.
     for (const [top, foot] of [
-      [9, 18],
+      [9, 16],
       [21, 31],
     ])
       slab(cut, [7, top + UNDER_LIP, 8, foot], {
