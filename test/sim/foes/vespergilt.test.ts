@@ -191,6 +191,20 @@ describe("the vespergilt itself", () => {
     expect(hurt).toBeGreaterThan(goesOn(smells(0.3)))
   })
 
+  it("ends its go if the hero has run off by then", () => {
+    const { run, foe, hero } = meet(260)
+    hero.safeSteps = 1e9
+    smells(0.8)(foe)
+    playUntil(run, () => foe.mood === "strike")
+    hero.x = foe.x + 520
+    playUntil(run, () => foe.mood === "rest")
+    playUntil(run, () => {
+      hero.x = foe.x + 450
+      expect(foe.mood).toBe("rest")
+      return foe.moodSteps > STEPS_PER_SECOND / 2
+    })
+  })
+
   it("warns of each strike of a go", () => {
     const { run, foe } = meet(260)
     run.hero.safeSteps = 1e9

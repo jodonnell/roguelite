@@ -48,7 +48,7 @@ const BAT_ACCELERATION = 0.14
 /** From so near it takes its own shape. */
 export const REACH = 330
 /** The hero has got away from it at so far. Then it is a bat again. */
-const OUT_OF_REACH = 640
+const OUT_OF_REACH = 520
 /** For so long it changes, before it can do anything. */
 const DON_STEPS = 54
 const SHED_STEPS = 34
@@ -56,6 +56,9 @@ const SHED_STEPS = 34
 const CHANGED = 0.08
 /** It stands and looks for so long, until it knows what to do. */
 const LOOKS = [16, 8] as const
+/** Whoever keeps away has more time, and is let go of sooner. */
+const AWAY = 290
+const LOOKS_AFTER = 36
 const DRIFT_SPEED = 1.8
 /** It stands so far from a hero, and gets there this fast. */
 const KEEPS_OFF = 124
@@ -68,12 +71,15 @@ const BACKS_OFF = 2.4
 const BEATS = 3
 const GREEDY = 0.38
 const DESPERATE = 0.5
+/** Only who stays about so near gets the rest of a go. */
+const GOES_ON_WITHIN = 400
 /** Between two of a go it only gathers itself, and warns for a little less long. */
 const GATHERS = 8
 const QUICKER = 0.74
 /** Who stays so near while it breathes has it back so soon. */
 const CROWDED = 210
 const BREATHES_CROWDED = 36
+const BREATHES_AWAY = 1.4
 
 /** The rush: it draws back low, and goes right through where the hero was. */
 const RUSH_WINDUP = 44
@@ -82,7 +88,7 @@ const RUSH_AIMED = 0.6
 /** By then it is down low. */
 const STOOPS = 0.5
 const RUSH_SPEED = 24
-const RUSH_STEPS = 22
+const RUSH_STEPS = 19
 const RUSH_REST = 60
 /** It rushes no steeper than this. */
 const RUSH_SLOPE = 0.55
@@ -234,15 +240,21 @@ const warnsFor = ({ cracks }: Foe, steps: number) =>
 /** It strikes again before it breathes, or is ready for the next go. */
 const recover = (foe: Foe, run: Run, breath: number) => {
   sink(foe, run)
-  const goesOn = foe.cracks + 1 < beatsOf(foe) && !hasLostHero(foe, run)
+  const { distance } = wayToHero(foe, run)
+  const goesOn =
+    foe.cracks + 1 < beatsOf(foe) &&
+    distance < GOES_ON_WITHIN &&
+    !hasLostHero(foe, run)
   if (goesOn && foe.attack !== "stung") {
     if (foe.moodSteps < GATHERS) return
     foe.cracks += 1
     choose(foe, run)
     return
   }
-  const isCrowded = wayToHero(foe, run).distance < CROWDED
-  const lasts = isCrowded ? Math.min(breath, BREATHES_CROWDED) : breath
+  const isCrowded = distance < CROWDED
+  const lasts = isCrowded
+    ? Math.min(breath, BREATHES_CROWDED)
+    : breath * (distance > AWAY ? BREATHES_AWAY : 1)
   if (foe.moodSteps >= lasts) stand(foe)
 }
 
@@ -297,6 +309,7 @@ const rush = (foe: Foe, run: Run) => {
   if (foe.mood === "strike") {
     foe.vx = foe.aimX * RUSH_SPEED
     if (foe.moodSteps < RUSH_STEPS && !foe.hitWall) return
+    slowDown(foe, 0.4)
     setMood(foe, "rest")
     return
   }
@@ -425,13 +438,15 @@ const WAYS: Readonly<Record<string, (foe: Foe, run: Run) => void>> = {
       stand(foe)
       return
     }
-    const { x, y } = wayToHero(foe, run)
+    const { x, y, distance } = wayToHero(foe, run)
     turnToHero(foe, run)
     const off = makeRoom(foe, run)
     if (off !== 0) flyBy(foe, off * KEEPS_OFF, y, BACKS_OFF, 0.1)
     else if (Math.abs(x) > KEEPS_OFF + 20) flyBy(foe, x, y, DRIFT_SPEED, 0.1)
     else flyBy(foe, 0, y, DRIFT_SPEED, 0.1)
-    if (foe.moodSteps >= between(LOOKS, huntOf(foe).hunger)) choose(foe, run)
+    const looks = between(LOOKS, huntOf(foe).hunger)
+    if (foe.moodSteps >= (distance > AWAY ? LOOKS_AFTER : looks))
+      choose(foe, run)
   },
 }
 
@@ -468,7 +483,7 @@ export const vespergilt: FoeKind = {
   ...BAT,
   health: 1200,
   weight: 9,
-  touch: 44,
+  touch: 36,
   flies: true,
   gold: 260,
   isHarmless: ({ mood }) => mood !== "strike",
