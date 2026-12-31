@@ -8,7 +8,7 @@ import { isThrough } from "./way"
  */
 export const goDeeper = (before: Run): Run => {
   const { heir, levels, stats, gone, part, last, from, candles, deeds } = before
-  const { random, gear, folk, panes, rooms, castle } = before
+  const { random, gear, folk, panes, rooms, castle, met } = before
   return startRun({
     random,
     heir,
@@ -26,6 +26,7 @@ export const goDeeper = (before: Run): Run => {
     last,
     from,
     left: before.left,
+    met,
     before,
   })
 }

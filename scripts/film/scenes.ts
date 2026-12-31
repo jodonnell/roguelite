@@ -15,7 +15,10 @@ import { stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
+import { parts } from "@/src/sim/parts"
+import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
+import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 
@@ -292,6 +295,68 @@ const bossesFilms = Object.fromEntries(
   ]),
 )
 
+/** Somebody comes to the great door of a lord, waits a little, and goes in. */
+const atLordDoor = (
+  hall: RoomName,
+  {
+    isKnown = false,
+    isSmall = false,
+    seed = 1,
+    hero = "bellguard" as HeroName,
+  },
+): Scene => {
+  const part = bosses.findIndex(([, name]) => name === hall)
+  const at = parts.findIndex(({ boss }) => boss === hall)
+  if (part < 0) throw new Error("Nobody lives there")
+  // A lodger comes from another part.
+  const of = isSmall ? (at + 1) % parts.length : at
+  const doorIn = (one: Run) =>
+    one.lordDoors.find((door) => door.isSmall === isSmall && door.lord === hall)
+  let run: Run | null = null
+  for (let i = seed; !run && i < seed + 200; i += 1) {
+    const made = newRun({
+      seed: i,
+      part: of,
+      heir: { name: "Wren", hero, quirk: "goodNapper" },
+      candles: isSmall ? ["lodger"] : [],
+      met: isKnown ? [hall] : [],
+    })
+    if (doorIn(made)) run = made
+  }
+  const door = run && doorIn(run)
+  if (!run || !door) throw new Error("No castle has this door")
+  const { hero: one, rooms: built } = run
+  run.at = door.room
+  const room = built[door.room]
+  Object.assign(room, { foes: [], siege: null, isVisited: true, color: 1 })
+  const way = door.side === "left" ? -1 : 1
+  // It drops in, as there may be a slope.
+  const y = door.box.bottom - 3 * CELL
+  const x = sillOf(door) - way * 10 * CELL
+  Object.assign(one, { x, wasX: x, y, wasY: y, facing: way })
+  const go = { [door.side]: true }
+  let since = 0
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    steps: isKnown ? 210 : 270,
+    step(buttons, step) {
+      if (!run) return
+      const isThere = Math.abs(one.x - sillOf(door)) < 2.6 * CELL
+      if (isThere && run.at === door.room) since += 1
+      const isPressing = since >= 50 && since < 54
+      const walks = step > 20 && !isThere && run.at === door.room
+      stepRun(run, { ...buttons, ...(walks ? go : {}), up: isPressing })
+    },
+  }
+}
+const lordDoorFilms = Object.fromEntries(
+  bosses.flatMap(([, hall]) => [
+    [`lord-door-${hall}`, () => atLordDoor(hall, {})],
+    [`lord-known-${hall}`, () => atLordDoor(hall, { isKnown: true, seed: 9 })],
+    [`lord-lodger-${hall}`, () => atLordDoor(hall, { isSmall: true })],
+  ]),
+)
+
 const enterRealRoom = (): Scene => {
   const game = realGame(0)
   goTo(game, "run")
@@ -325,6 +390,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
+  ...lordDoorFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>

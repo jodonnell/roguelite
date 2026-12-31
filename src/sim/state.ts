@@ -1,5 +1,6 @@
 import type { Left } from "./leftBehind"
 import type { Attraction, LastCastle } from "./attractions"
+import type { Box } from "./body"
 import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
 import type { RunDeeds } from "./deeds/stepDeeds"
@@ -19,8 +20,10 @@ import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
+import type { LordDoor } from "./lordDoors"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
+import type { RoomName } from "./rooms"
 import type { Door, Screen } from "./rooms/template"
 import type { Recipe } from "./secrets/recipe"
 import type { Secrets } from "./secrets/secret"
@@ -70,6 +73,8 @@ export type Room = {
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
+  /** What is right before the great door of a lord, if there is one: see `lordDoors.ts`. */
+  threshold: Box | null
   /** The cells that have spikes, until those fold away. */
   spikes: readonly Readonly<{ column: number; row: number }>[]
   stands: Stand[]
@@ -102,6 +107,10 @@ export type Run = {
   past: LastCastle | null
   /** The way into the next part, once the lord of this one has fallen. */
   way: Way | null
+  /** The great doors before the halls of the lords. */
+  lordDoors: LordDoor[]
+  /** The halls that the family has been in, by their doors. */
+  met: readonly RoomName[]
   /** For how many steps the hero has been on its way there. */
   passing: number | null
   /** The family has never sent this hero before. */
