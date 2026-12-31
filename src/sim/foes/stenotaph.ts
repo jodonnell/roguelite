@@ -172,7 +172,9 @@ const act = (foe: Foe, run: Run) => {
       break
     case "rest": {
       const isRocking = foe.attack === "caught"
-      const steps = isRocking ? rocks : attack.restSteps * phase.pace
+      // Something may have stopped him between two attacks.
+      const rests = foe.attack in ATTACKS ? attack.restSteps * phase.pace : 0
+      const steps = isRocking ? rocks : rests
       if (foe.moodSteps < steps) break
       if (isRocking) {
         antic(foe, run, "stands")
