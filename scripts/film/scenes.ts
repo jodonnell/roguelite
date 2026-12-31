@@ -493,7 +493,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 90,
     }),
-  "hall-counting": hall("countingRoom", 15, 11, strikeAt(20)),
+  "hall-counting": hall("countingRoom", 2, 10, strikeAt(20)),
   "hall-writing": hall("writingMachine", 3, 16, (at) => ({
     right: at < 150,
     jump: at % 40 < 12,
@@ -501,7 +501,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "hall-torn": hall("tornDays", 13, 7, (at) => ({ right: at > 40 })),
   "hall-ironing": hall("ironingDay", 14, 16, strikeAt(20)),
   "hall-dolls": hall("dollsHouse", 10, 33, strikeAt(20)),
-  "hall-chimneys": hall("chimneyRow", 11, 12, strikeAt(20)),
+  "hall-chimneys": hall("chimneyRow", 12, 12, strikeAt(20)),
   "hall-vane": hall("vaneRoof", 13, 14, strikeAt(20)),
   "same-dance-quiet": same("danceFloor", 1, 24, 24),
   "same-dance-attic": same("danceFloor", 2, 24, 24),
