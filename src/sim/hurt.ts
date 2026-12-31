@@ -139,7 +139,8 @@ const land = (run: Run, blow: Blow) => {
   run.freeze = Math.max(run.freeze, HIT_FREEZE)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
   if (weight < STEADY_WEIGHT) {
-    foe.stunSteps = STUN_STEPS
+    // One that is stunned for longer already stays so.
+    foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
     setMood(foe, "idle")
   }
   tellHit(run, blow)

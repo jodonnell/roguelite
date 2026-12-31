@@ -130,6 +130,16 @@ describe("the ring", () => {
     expect(foe.mood).toBe("idle")
   })
 
+  it("keeps what is near stunned while it is hit", () => {
+    const run = inHall()
+    ring(run)
+    const foe = foeOf(run)
+    foe.health = 1000
+    const { stunSteps } = foe
+    hurtFoe(run, foe, 1, 1)
+    expect(foe.stunSteps).toBe(stunSteps)
+  })
+
   it("leaves alone what is far away", () => {
     const run = inHall()
     foeOf(run).x = run.hero.x + 12 * CELL
