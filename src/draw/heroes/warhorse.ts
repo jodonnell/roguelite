@@ -2,12 +2,14 @@ import {
   GALLOP_PACE,
   isAtFullTilt,
   isGalloping,
+  STAMP_AT,
 } from "@/src/sim/heroes/knacks/warhorse"
 import { isKicking } from "@/src/sim/heroes/styles/warhorse"
 import { along, between, line, ring, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
+import { smooth } from "../between"
 import { easeOut, overshoot, swingOver } from "../pose"
 import { aim, type Change, fallenWith, hold, type Moves, once } from "./moves"
 
@@ -148,6 +150,21 @@ const skidding = (time: number): Change => ({
   farLegX: 8,
   farLegTurn: -0.4,
 })
+/** All that it weighs is on the floor at once, and its nose nearly too. */
+const stamping: Change = {
+  lean: 0.3,
+  tall: 0.78,
+  bodyY: 14,
+  helmTurn: 0.2,
+  helmY: 6,
+  ...hold(64, -44, -0.2),
+  farHandX: 66,
+  farHandY: -22,
+  nearLegX: 36,
+  nearLegTurn: -0.3,
+  farLegX: -36,
+  farLegTurn: 0.35,
+}
 /** On its hind parts, with all four in the air. */
 const stumbling: Change = {
   lean: -0.52,
@@ -198,6 +215,30 @@ const kickedOut: Change = {
   farLegX: -88,
   farLegY: -16,
   farLegTurn: 1.15,
+}
+
+const KNEELS_FROM = 140
+const KNEELS_FOR = 150
+/** Down on one knee, with its neck bent and one eye on where he ought to be. */
+const kneeling = (time: number): Change => {
+  const down = smooth(time / 30) * (1 - smooth((time - 118) / 30))
+  // It waits, looks again, and then lets its head hang.
+  const looks = once((time - 40) / 44)
+  const sighs = smooth((time - 84) / 16) * (1 - smooth((time - 118) / 30))
+  return {
+    lean: 0.2 * down,
+    bodyY: 2 + 22 * down,
+    helmX: -looks * 10,
+    helmY: 5 * down + 5 * sighs,
+    helmTurn: 0.02 + 0.12 * down - looks * 0.46 + sighs * 0.2,
+    nearLegX: 24 + 14 * down,
+    nearLegTurn: -0.95 * down,
+    farLegX: -24 - 10 * down,
+    farLegTurn: 0.5 * down,
+    ...hold(68, -62 - 18 * down, -1.2 - 0.12 * down),
+    farHandX: -56 + 12 * down,
+    farHandY: -50 + 4 * down,
+  }
 }
 
 /** Nearly there at once, and then it leans on it. */
@@ -363,8 +404,10 @@ const moves: Partial<Moves> = {
       farLegX: -20,
     }
   },
-  // It scrapes the floor with a hoof, and looks round for its rider.
+  // It scrapes the floor with a hoof, looks round for its rider, and kneels, so that he
+  // can get on. Nobody does.
   bored: (time) => {
+    if (time >= KNEELS_FROM) return kneeling(time - KNEELS_FROM)
     const isScraping = time < 78
     const scrape = isScraping ? Math.sin(time * 0.24) : 0
     const looks = isScraping ? 0 : once((time - 78) / 62)
@@ -380,13 +423,18 @@ const moves: Partial<Moves> = {
       farHandY: -50 - looks * 44,
     }
   },
-  boredSteps: 140,
+  boredSteps: KNEELS_FROM + KNEELS_FOR,
   knack({ hero }, { time, stride }) {
     const { knack } = hero
     if (knack?.of !== "warhorse") return null
     if (hero.move === "knack" || hero.move === "dash") {
       if (knack.phase === "rear") {
         return aim("rear", 9, overshoot, rearing(time))
+      }
+      if (knack.phase === "stamp") {
+        return knack.steps < STAMP_AT
+          ? aim("digIn", STAMP_AT, easeOut, rearing(time))
+          : aim("stamp", 3, overshoot, stamping)
       }
       if (knack.phase === "shy") return aim("shy", 4, overshoot, shying)
       return knack.phase === "wheel"
