@@ -3,6 +3,7 @@ import { SET_COLORS } from "@/src/draw/gear/colors"
 import { badgeOf } from "@/src/draw/gear/index"
 import { createPart } from "@/src/draw/glass/part"
 import { say } from "@/src/draw/pages/text"
+import { OWN_SCALE } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import { countOf, type SetName, setNames, WHOLE } from "@/src/sim/gear"
 import type { Run } from "@/src/sim/state"
@@ -17,8 +18,10 @@ const APART = 60
 const SIZE = 0.24
 const LEAD = "#120e24"
 
-/** Scraps fly in here, right of the gauge of a knack. From the corner of the picture. */
-export const POUCH = { x: 410, y: 102 }
+/** Right of the gauge of a knack. */
+const PLACE = { x: 410, y: 102 }
+/** Scraps fly in here, from the corner of the picture. */
+export const POUCH = { x: PLACE.x * OWN_SCALE, y: PLACE.y * OWN_SCALE }
 
 const drawPouch = () =>
   new Graphics()
@@ -37,7 +40,7 @@ export const createPouch = () => {
   count.anchor.set(0, 0.5)
   const picture = drawPouch()
   const view = new Container({ children: [picture, count] })
-  view.position.copyFrom(POUCH)
+  view.position.copyFrom(PLACE)
   const hop = createSpring(0, { stiffness: 0.2, damping: 0.72 })
   return {
     view,

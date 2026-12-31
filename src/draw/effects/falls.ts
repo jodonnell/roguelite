@@ -1,6 +1,7 @@
 import { champions } from "@/src/sim/champions"
 import { isWon } from "@/src/sim/room"
 import { kindOf } from "@/src/sim/stepFoes"
+import { lastBlow } from "../foes/breaks/lastBlow"
 import { foeGlasses } from "../foes/index"
 import { championGlasses } from "../champions"
 import { mustBeSeen } from "../sparks/place"
@@ -21,6 +22,9 @@ const CROWN_AFTER = 7
 const TOLD_AFTER = 22
 /** Over the cards of all that it leaves, and off the title of the room. */
 const TOLD_ABOVE = 530
+
+/** A last blow that is harder than this is a feast. */
+const FEAST = 0.5
 
 /** Beyond this the window is out of sight, and nothing flies there. */
 const WINDOW_WITHIN = 1500
@@ -62,9 +66,10 @@ export const falls = {
     const isLast = isWon(run.rooms[run.at])
     const { width, height } = kindOf(kind)
     const large = Math.min(1.5, 0.6 + (width + height) / 300)
+    const force = lastBlow(run.events, at)
     crack(at, {
       way: wayTo(direction),
-      reach: 150 * large,
+      reach: (140 + force * 90) * large,
       colors: [WHITE, ...colors],
       count: 11,
       life: 15,
@@ -73,7 +78,8 @@ export const falls = {
     })
     glow(at, 210 * large, colors[0], 18)
     burst(at, {
-      count: 14,
+      // Its own pieces are what is to be seen, so these are few.
+      count: Math.round(5 + force * 12),
       inFront: isLast ? 14 : 4,
       colors,
       vx: direction * 9,
@@ -85,7 +91,13 @@ export const falls = {
       headStart: 2,
     })
     partings[kind]?.(at, tools)
-    shakeBy(15)
+    shakeBy(15 + force * 8)
+    // Of many that fall at once, one is a feast, or all of it is only white.
+    const isFirst = run.events.find(({ type }) => type === "foeFell")?.x === x
+    if (force > FEAST && isFirst) {
+      beams(at, 300 * large, [...colors, ...GOLD], 24)
+      if (!isLast) after(4, () => ring(at, 210 * large, [...colors, WHITE], 22))
+    }
     if (!isLast) {
       ring(at, 130 * large, colors)
       return
