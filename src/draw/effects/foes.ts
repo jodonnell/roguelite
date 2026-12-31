@@ -50,6 +50,17 @@ export const foes = {
     )
     shakeBy(12)
   },
+  bonk(event, { burst, ring, dust, shakeBy }) {
+    ring(event, 110, STONE)
+    dust(event, { count: 8, speed: 8, size: 28 })
+    burst(event, { count: 7, colors: STONE, vy: -4, speed: 9, size: 24 })
+    shakeBy(12)
+  },
+  peep(event, { ring, glow }) {
+    // The wider awake it is, the more there is to see of it.
+    ring(event, 40 + event.value * 14, [WHITE, "#bfe8ff"])
+    glow(event, 60 + event.value * 22, "#bfe8ff")
+  },
   moth(event, { burst, say, shakeBy }) {
     const { x, y } = event
     burst(event, {

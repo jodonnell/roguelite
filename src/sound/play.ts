@@ -363,6 +363,13 @@ const SOUNDS: {
     thump(synth, 96, 0.5, 0.16)
     noise(synth, { from: 700, to: 260, length: 0.16, loud: 0.34 })
   },
+  bonk(synth) {
+    thump(synth, 62, 0.55, 0.24)
+  },
+  peep(synth, { value }) {
+    // Each eye is a step higher, and so it is heard how many there are.
+    chime(synth, rising(value * 2), 0.16, 0.2)
+  },
   thud(synth) {
     thump(synth, 38, 0.8, 0.5)
     const rumble = { filter: "lowpass", length: 0.5, loud: 0.5 } as const

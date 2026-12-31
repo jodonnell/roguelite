@@ -5,6 +5,7 @@ import { crumbailiff } from "./crumbailiff"
 import type { FoeKind } from "./foe"
 import { dingle } from "./dingle"
 import { eiderdowager } from "./eiderdowager"
+import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
 import { huffkin } from "./huffkin"
 import { leaflet } from "./leaflet"
@@ -25,6 +26,7 @@ export const foes = {
   crumbailiff,
   dingle,
   eiderdowager,
+  fortywink,
   gavelkind,
   huffkin,
   leaflet,

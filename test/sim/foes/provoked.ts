@@ -8,6 +8,8 @@ const PROVOKED: Partial<Record<FoeName, { away?: number; isLoud?: boolean }>> =
   {
     // It strikes at who is on its mat.
     crumbailiff: { away: 200 },
+    // It wakes up from noise.
+    fortywink: { isLoud: true },
   }
 /** Slowed foes miss some steps, and so do not hear all: no even number, that hits none. */
 const SWING_EVERY = 41

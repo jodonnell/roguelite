@@ -63,6 +63,8 @@ export type GameEvent = Readonly<
           | "toll"
           /** The floor flies up here, as a gavel said so. */
           | "verdict"
+          /** Something heavy rolls into a wall. */
+          | "bonk"
           /** What was thrown is in the hand again. */
           | "catch"
           /** The ladle is full. */
@@ -88,6 +90,8 @@ export type GameEvent = Readonly<
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
+    /** A sleeper has opened one more eye, and so many are open now. */
+    | { type: "peep"; value: number }
     /** The hero gets up again where it would have fallen, with this much health. */
     | { type: "hatch"; value: number }
     /** A foe was hit from behind, and this much gold falls out of its pocket. */
