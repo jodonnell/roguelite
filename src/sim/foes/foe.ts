@@ -50,10 +50,14 @@ export type Foe = Body & {
   isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** In flour, a step takes it two: this far it has yet to go in the second. */
+  lag?: Readonly<{ x: number; y: number }> | null
   /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
   waited: number
   /** It is a champion: see `champions/`. */
   reign: Reign | null
+  /** It was made by Page One, and is worth nothing. */
+  isCopy: boolean
   /** For so many steps it only sees stars, and its touch does no harm. */
   dazedSteps: number
   /** It does something together with another: see `pairs/`. */

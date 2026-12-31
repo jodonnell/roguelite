@@ -1,8 +1,23 @@
+import {
+  SWAP_REST,
+  SWAP_STEPS,
+  THROW_REST,
+} from "@/src/sim/heroes/knacks/foxglove"
+import type { Run } from "@/src/sim/state"
 import type { Shape } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, fallenWith, hold, holdBoth, type Moves } from "./moves"
+import { darkLantern } from "./knacks/foxgloveGlass"
+import {
+  aim,
+  type Change,
+  fallenWith,
+  hold,
+  holdBoth,
+  type Moves,
+} from "./moves"
+import { creep, easeOut, overshoot } from "../pose"
 
 const SKIN = "#b8683a"
 const HAIR = "#6a3f8f"
@@ -41,7 +56,80 @@ const running = (stride: number): Change => {
   }
 }
 
+const THROWN_STEPS = 9
+const ARRIVED_STEPS = 13
+
+const gardenOf = ({ hero }: Run) =>
+  hero.knack?.of === "foxglove" ? hero.knack : null
+
+/** The far hand has the seed. It goes back with it, and flings it. */
+const winding: Change = {
+  lean: -0.12,
+  tall: 1.03,
+  bodyTurn: -0.1,
+  helmTurn: -0.06,
+  ...hold(54, -78, -1.35),
+  farHandX: -66,
+  farHandY: -110,
+}
+const flung: Change = {
+  lean: 0.17,
+  tall: 0.96,
+  bodyX: 8,
+  bodyTurn: 0.14,
+  ...hold(34, -66, -1.95),
+  farHandX: 70,
+  farHandY: -92,
+}
+/** She folds up around her staff, to be somewhere else. */
+const folding: Change = {
+  tall: 0.8,
+  y: -4,
+  bodyTurn: 0.1,
+  helmTurn: 0.2,
+  ...holdBoth(22, -84, -1.5),
+  nearLegX: 6,
+  farLegX: -6,
+}
+/** And comes out like a flower. */
+const arriving: Change = {
+  tall: 1.2,
+  y: -8,
+  helmTurn: -0.12,
+  ...hold(56, -122, -1.15),
+  farHandX: -64,
+  farHandY: -116,
+  nearLegX: 14,
+  nearLegTurn: -0.35,
+  farLegX: -14,
+  farLegTurn: 0.35,
+}
+
+const knack: Moves["knack"] = (run, { stride }) => {
+  const garden = gardenOf(run)
+  const { hero } = run
+  if (!garden || hero.move !== "free") return null
+  const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
+  const { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn } =
+    running(stride)
+  const legs = isRunning
+    ? { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn }
+    : {}
+  if (garden.swapRest > SWAP_REST - ARRIVED_STEPS) {
+    return aim("arrived", 5, overshoot, arriving)
+  }
+  if (garden.aim !== null) {
+    return aim("folding", SWAP_STEPS - 3, creep, folding, legs)
+  }
+  if (garden.aimSteps > 0) return aim("winding", 4, easeOut, winding, legs)
+  if (garden.rest > THROW_REST - THROWN_STEPS) {
+    return aim("flung", 4, overshoot, flung, legs)
+  }
+  return null
+}
+
 const moves: Partial<Moves> = {
+  knack,
   idle: (time) => {
     const breath = Math.sin(time * 0.055)
     return {
@@ -166,14 +254,6 @@ const moves: Partial<Moves> = {
     farLegX: -26,
     farLegY: -3,
     farLegTurn: 0.4,
-  },
-  casting: {
-    y: -8,
-    tall: 1.07,
-    lean: -0.05,
-    ...hold(46, -124, -1.5),
-    farHandX: -60,
-    farHandY: -104,
   },
   // The staff lies on its lantern.
   fallen: fallenWith([50, -26, -0.335], undefined, 0.34),
@@ -307,6 +387,11 @@ export const foxglove: HeroGlass = {
     },
   ],
   weaponLength: 143,
+  // Nobody is in the lantern while they are out.
+  cover: {
+    glass: darkLantern,
+    isShown: (run) => !!gardenOf(run)?.swarm,
+  },
   bladeLight: ["#eaffae", "#c8ff5a", "#f6ffd6"],
   ownColors: [HAT[0], DRESS[0], GLOW[0], HAIR],
 }
