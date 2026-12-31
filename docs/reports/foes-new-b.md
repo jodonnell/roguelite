@@ -11,13 +11,13 @@ A clip of all five, 21 seconds: [fight.mp4](../shots/foes-new-b/fight.mp4). All 
 
 ## What there is
 
-| foe          | lives in     | what it asks                                   | surprise                                       | weakness                                         | joke                                   |
-| ------------ | ------------ | ---------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| Lonesole     | attic        | Where do I stand, and what is over me?         | It treads on other foes as well                | A blow while it hangs drops it                   | A lost boot that looks for its other   |
-| Battledore   | attic        | Can I hit it back once more than it can?       | Its chick flies back at it, and hits others    | Tired with each return, soft once it has missed  | It hits with its own face              |
-| Tapewyrm     | library      | Am I as high as it is?                         | It hooks the far wall and comes along its tape | A blow at the tape while it is out makes it snap | It takes your measure                  |
-| Dandelord    | greenhouse   | Do I hit it now, or wait until it has no hair? | A blow while it is full sends its hair at foes | Bald, and twice as soft                          | A dandy who had never seen himself bald |
-| Eavesdropper | bell tower   | What about the shout that comes back?          | The echo hits foes as well                     | Its own echo startles it off its rope            | It can't bear to hear itself           |
+| foe          | lives in   | what it asks                                   | surprise                                       | weakness                                         | joke                                    |
+| ------------ | ---------- | ---------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ | --------------------------------------- |
+| Lonesole     | attic      | Where do I stand, and what is over me?         | It treads on other foes as well                | A blow while it hangs drops it                   | A lost boot that looks for its other    |
+| Battledore   | attic      | Can I hit it back once more than it can?       | Its chick flies back at it, and hits others    | Tired with each return, soft once it has missed  | It hits with its own face               |
+| Tapewyrm     | library    | Am I as high as it is?                         | It hooks the far wall and comes along its tape | A blow at the tape while it is out makes it snap | It takes your measure                   |
+| Dandelord    | greenhouse | Do I hit it now, or wait until it has no hair? | A blow while it is full sends its hair at foes | Bald, and twice as soft                          | A dandy who had never seen himself bald |
+| Eavesdropper | bell tower | What about the shout that comes back?          | The echo hits foes as well                     | Its own echo startles it off its rope            | It can't bear to hear itself            |
 
 - **They live in** `atticBeams`, `hungryLoft`, `longShelves`, `bookStairs`, `ribbonShelves`, `bellRopes`, `pendulumLoft`, `twinTowers`,
   `spikeWell` and `toadstools`, mostly in the place of an older foe. `goesWith` pairs each with older ones that it can hit by
