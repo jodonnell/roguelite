@@ -12,7 +12,7 @@ const GILT = ["#e8b04a", "#ffcf6a", "#d09a3a", "#ffdc8a"]
 const SKIN = ["#ffd0a8", "#ffc498"]
 const WHITE = ["#f4f2ff", "#dcdcf4"]
 /** The middle of the frame, and half of its sizes. */
-const MIDDLE = { x: 0, y: -208 }
+const MIDDLE = { x: 0, y: -246 }
 const HALF = { x: 76, y: 96 }
 
 /** A frame with a scroll at each corner, which nobody ordered. */
@@ -148,7 +148,7 @@ const letter: Glass = [
 /** A portrait that leans out of its frame when there is something to tell. */
 export const husband: FolkLook = {
   colors: ["#ffd978", "#fff2c8", "#b08a3c"],
-  high: 318,
+  high: 356,
   shy: 0,
   keepsake: letter,
   create() {

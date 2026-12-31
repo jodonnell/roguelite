@@ -107,7 +107,7 @@ export const createWall = () => {
 export const ajar: FolkLook = {
   colors: ["#6ea8ff", "#ffe09a", "#3c6ec8"],
   high: 160,
-  shy: 148,
+  shy: 166,
   keepsake: supper,
   create() {
     const legs = [-22, 18].map((x) =>

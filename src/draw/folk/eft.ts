@@ -136,7 +136,7 @@ const moth: Glass = [
 export const eft: FolkLook = {
   colors: ["#4fd8c4", "#c8fff0", "#2a8fa0"],
   high: 290,
-  shy: 148,
+  shy: 166,
   keepsake: moth,
   create() {
     const stilts = [-15, 13].map((x) =>

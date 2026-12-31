@@ -6,6 +6,7 @@ import { type FolkName, folkOf } from "@/src/sim/folk"
 import { guestNear } from "@/src/sim/folk/stepFolk"
 import { AT_SUPPER } from "@/src/sim/folk/supper"
 import { isEnded, nameOf } from "@/src/sim/folk/tales"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
 import { createWall } from "./folk/ajar"
@@ -115,6 +116,7 @@ const FOLLOWS: readonly string[] = [
   "Not so fast. Hinges.",
   "I can smell plaster!",
 ]
+const HOME = "Oh! It still fits."
 const SITS = "I will wait here. I am good at that."
 /** It says something now and then, for so long. */
 const BARKS_EVERY = 560
@@ -123,6 +125,7 @@ const BARK_STEPS = 170
 /** What Ajar says on the way, if anything. */
 const barkOf = ({ state, steps }: Guest): string | null => {
   if (state === "sits") return SITS
+  if (state === "home" && steps < BARK_STEPS) return HOME
   if (state !== "follows" || steps % BARKS_EVERY > BARK_STEPS) return null
   return FOLLOWS[Math.floor(steps / BARKS_EVERY) % FOLLOWS.length]
 }
@@ -182,7 +185,7 @@ export const createFolkView = (hands: Hands): FolkView => {
     if (!guest || run.folk.talk) return bark.show(null, 0, 0)
     const line = guest.isPoked > 0 ? folkOf(guest.name).poked : barkOf(guest)
     const { x, y } = middleOf(run, i, 1)
-    const lift = guest.isPoked > 0 && hint.view.alpha > 0 ? 76 : 26
+    const lift = hint.view.alpha > 0 ? 76 : 26
     bark.show(line, x, y - lift)
   }
 
@@ -242,6 +245,8 @@ export const createFolkView = (hands: Hands): FolkView => {
       if (home) {
         wall.view.position.set(home.x, home.y)
         wall.draw(now)
+        // Foes are the brightest things in a room, as long as there are any.
+        wall.view.tint = isWon(rooms[at]) ? "#ffffff" : "#6c6884"
       }
       pointer.visible = !!lost && lost.state === "follows" && lost.room === at
       if (lost && pointer.visible) {

@@ -194,7 +194,7 @@ const coat: Glass = [
 export const selvage: FolkLook = {
   colors: ["#c69aff", "#ffc4f0", "#7a4fc8"],
   high: 208,
-  shy: 148,
+  shy: 166,
   keepsake: coat,
   create() {
     const eyes = createEyes({ apart: 13, across: 10, down: 11, lid: SKIN[1] })

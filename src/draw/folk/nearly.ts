@@ -146,6 +146,8 @@ const lid: Glass = [
   }),
   pane(ellipse(0, -140, 8, 7), "#d8a060", { outer: 3.4 }),
 ]
+/** The middle of it, over the floor. */
+const CORK = -124
 const button: Glass = [
   pane(ellipse(0, 0, 22, 22), ["#8ad0ff", "#a8e0ff"], {
     cut: strips(0.7, 22),
@@ -196,12 +198,13 @@ const createJar = (i: number) => {
     isFixed: true,
   })
   label.style.lineHeight = 21
-  const cork = createPart(lid).view
+  const cork = Object.assign(createPart(lid).view, { pivot: { x: 0, y: CORK } })
   const find = createPart(button).view
   const jar = new Container({ children: [createPart(glass).view, label] })
   const view = new Container({
     children: [halo, find, jar, cork],
     x: JARS_FROM[i],
+    sortableChildren: true,
   })
   return {
     view,
@@ -212,12 +215,21 @@ const createJar = (i: number) => {
       jar.y += (-wanted * 7 - jar.y) * 0.25
       const isOpen = lifted >= 0
       const part = Math.min(1, lifted / 26)
-      cork.x = isOpen ? 66 * part : 0
-      cork.y = isOpen ? -90 * Math.sin(part * Math.PI) + 114 * part ** 2 : jar.y
-      cork.rotation = isOpen ? part * 2.7 : 0
+      // It hops off, and comes to lie on its head beside the jar.
+      cork.x = 80 * part
+      cork.y = isOpen
+        ? CORK - 84 * Math.sin(part * Math.PI) - (CORK + 13) * part ** 2
+        : CORK + jar.y
+      cork.rotation = part * Math.PI
       find.visible = isOpen && !isRight
-      find.y = -118 - 52 * Math.sin(Math.min(1, lifted / 40) * 1.57)
-      find.rotation = lifted > 0 ? 0.3 * Math.sin(lifted * 0.05) : 0
+      // Up it goes, turns once for all to see, and lies down before its jar.
+      const up = Math.min(1, lifted / 24)
+      const down = Math.max(0, Math.min(1, (lifted - 70) / 26))
+      const isOut = down > 0
+      find.zIndex = isOut ? 1 : 0
+      find.x = -56 * down
+      find.y = -118 - 56 * Math.sin(up * 1.57) + 152 * down ** 2
+      find.rotation = lifted > 0 ? up * 0.5 - down * 3.4 : 0
     },
   }
 }
@@ -226,7 +238,7 @@ const createJar = (i: number) => {
 export const nearly: FolkLook = {
   colors: ["#b07aff", "#ffe38a", "#e8e0f4"],
   high: 184,
-  shy: 148,
+  shy: 166,
   keepsake: realCrown,
   create() {
     const eyes = createEyes({ apart: 17, across: 9, down: 10, lid: DARK[0] })

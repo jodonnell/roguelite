@@ -171,7 +171,7 @@ const receipt: Glass = [
 export const bristow: FolkLook = {
   colors: ["#ffb45e", "#ffe0a0", "#c8783c"],
   high: 172,
-  shy: 148,
+  shy: 166,
   keepsake: receipt,
   create() {
     const eyes = createEyes({ apart: 13, across: 8, down: 9, lid: FUR })
