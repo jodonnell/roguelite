@@ -27,6 +27,9 @@ export const parts: readonly Part[] = [
     where: "below stairs",
     tale: "Something down here is still on the boil.",
     rooms: [
+      "nurseryLine",
+      "moveAlong",
+      "mendingRoom",
       "cellarBend",
       "eggTimer",
       "flueClimb",
@@ -64,6 +67,9 @@ export const parts: readonly Part[] = [
     where: "on the Quiet Floor",
     tale: "Kindly fall over without a sound.",
     rooms: [
+      "contraryRoom",
+      "cuckooStair",
+      "moveAlong",
       "bookStairs",
       "fineDesk",
       "greatSpine",
@@ -103,6 +109,9 @@ export const parts: readonly Part[] = [
     where: "under the roof",
     tale: "Mind your head. The sky comes in without knocking.",
     rooms: [
+      "dormitory",
+      "mendingRoom",
+      "cuckooStair",
       "atticBeams",
       "hangingLamps",
       "threeLofts",
@@ -141,6 +150,9 @@ export const parts: readonly Part[] = [
     where: "over the roofs",
     tale: "The moon used to hang up here. It was heavier than it looked.",
     rooms: [
+      "cuckooStair",
+      "nurseryLine",
+      "dormitory",
       "twinTowers",
       "crookedClimb",
       "dryDock",
@@ -183,6 +195,9 @@ export const parts: readonly Part[] = [
     where: "where it is written",
     tale: "Somebody in here reads the whole day out again, all night.",
     rooms: [
+      "contraryRoom",
+      "moveAlong",
+      "mendingRoom",
       "longShelves",
       "greatSpine",
       "paperBridge",
