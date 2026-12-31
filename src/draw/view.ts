@@ -3,6 +3,7 @@ import type { Game, Screen } from "@/src/session/game"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
+import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
@@ -13,6 +14,7 @@ import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
+import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStory } from "./story"
@@ -33,6 +35,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
+  const trade = createTradeView(hands)
+  const finds = createFindsView()
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
@@ -49,9 +53,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       room.view,
       leaves.view,
       things.view,
+      trade.view,
+      finds.back,
       foes.view,
       shots.view,
       hero.view,
+      finds.front,
       effects.view,
     ],
   })
@@ -71,6 +78,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         view.tint = light * 0x10101
       }
       room.step(now)
+      trade.step(now)
       foes.step(now)
       hero.step(now)
       effects.step(now)
@@ -91,6 +99,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         world.scale.set(camera.scale)
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
+        trade.draw(screen.run, alpha)
+        finds.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)

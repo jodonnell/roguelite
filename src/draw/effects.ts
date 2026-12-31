@@ -1,8 +1,11 @@
 import { BitmapText, Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
+import type { FindName } from "@/src/sim/finds"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
+import { createPart } from "./glass/part"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
 import { FONT } from "./stage"
@@ -20,6 +23,15 @@ type Effects = Readonly<{
   shake: () => { x: number; y: number }
 }>
 
+/** A small picture of the find that did something. */
+type Pop = { picture: Container; age: number; steps: number }
+const POP_SIZE = 0.42
+const POP_OVER = 78
+const POP_RISES = 34
+
+/** Rings wider than this are followed by others. */
+const WIDE_RING = 500
+
 type Tag = { text: BitmapText; vy: number; age: number }
 
 const TAG_LIFE = 42
@@ -36,6 +48,9 @@ const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
 const DUST = ["#cfd6ff", "#9aa6e0"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
+const CREAM = "#fff2c4"
+const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
+const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 const SHOT_COLORS = {
@@ -53,9 +68,13 @@ const chance = (from: number, to: number) => from + Math.random() * (to - from)
 export const createEffects = (): Effects => {
   const shards = createShards()
   const rings = createRings()
+  const popping = new Container()
   const tags = new Container()
-  const view = new Container({ children: [rings.view, shards.view, tags] })
+  const view = new Container({
+    children: [rings.view, shards.view, popping, tags],
+  })
   let shown: Tag[] = []
+  let pops: Pop[] = []
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
@@ -92,6 +111,17 @@ export const createEffects = (): Effects => {
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
   tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
+
+  const pop = ({ x, y }: PointData, name: FindName) => {
+    const { emblem, pops: steps } = findLooks[name]
+    if (!steps) return
+    const picture = createPart(emblem).view
+    // Over whoever it happens to, so that nobody is hidden by it.
+    picture.position.set(x, y - POP_OVER)
+    picture.scale.set(0)
+    popping.addChild(picture)
+    pops.push({ picture, age: 0, steps })
+  }
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -301,12 +331,57 @@ export const createEffects = (): Effects => {
         })
         shakeBy(MOST_SHAKE)
         break
+      case "find": {
+        const { colors } = findLooks[event.find]
+        const { reach } = event
+        ring(event, reach, colors)
+        if (reach > WIDE_RING) {
+          for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
+        }
+        glow(event, reach * 1.2, colors[0])
+        burst(event, {
+          count: Math.min(16, 4 + Math.round(reach / 30)),
+          colors,
+          speed: 4 + reach / 50,
+          size: 9,
+        })
+        pop(event, event.find)
+        break
+      }
+      case "nip":
+        burst(event, { count: 3, colors: PAPER, speed: 5, size: 7, life: 16 })
+        tag(x, y - 46, String(Math.max(1, Math.round(event.damage))), CREAM, 27)
+        break
+      case "bundle":
+        glow(event, 150, "#c89aff")
+        burst(event, { count: 16, colors: PRESENT, vy: -7, speed: 8, size: 9 })
+        break
+      case "umbrella":
+        ring({ x, y: y - 130 }, 130, RAIN)
+        burst(
+          { x, y: y - 140 },
+          { count: 18, colors: RAIN, vy: -3, speed: 9, size: 8 },
+        )
+        break
+      case "gained": {
+        const { colors } = findLooks[event.find]
+        const over = { x, y: y - 150 }
+        for (const reach of [90, 170]) ring(over, reach, colors)
+        glow(over, 240, colors[0])
+        burst(over, { count: 20, colors, speed: 9, size: 10, gravity: 0.1 })
+        break
+      }
       case "room":
         shards.clear()
         rings.clear()
+        for (const { picture } of pops) picture.destroy()
+        pops = []
         finale = null
         break
       case "swing":
+      case "cards":
+      case "browse":
+      case "tooDear":
         break
     }
   }
@@ -337,6 +412,19 @@ export const createEffects = (): Effects => {
         finale =
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }
+      for (const one of pops) {
+        one.age += 1
+        const part = one.age / one.steps
+        // It springs up, hangs there, and shrinks away.
+        const grown = Math.min(1, one.age / 7)
+        const over = 1 + 0.5 * Math.sin(grown * Math.PI)
+        const left = Math.min(1, (one.steps - one.age) / 8)
+        one.picture.scale.set(POP_SIZE * grown * over * left)
+        one.picture.y -= (POP_RISES / one.steps) * 2 * (1 - part)
+        one.picture.rotation = Math.sin(one.age * 0.5) * 0.14 * (1 - part)
+        if (one.age >= one.steps) one.picture.destroy()
+      }
+      pops = pops.filter(({ age, steps }) => age < steps)
       for (const one of shown) {
         one.age += 1
         one.vy *= 0.88

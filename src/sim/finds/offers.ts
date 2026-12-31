@@ -19,7 +19,7 @@ const CARDS = 3
 /** Cards don't take presses before they have been seen for so many steps. */
 const SETTLE_STEPS = 20
 /** A bundle can't be opened before it has come down. */
-const BUNDLE_FALLS = 30
+export const BUNDLE_FALLS = 30
 /** How near one has to be. */
 const BUNDLE_WITHIN = 75
 const SELLER_WITHIN = 130
@@ -33,7 +33,7 @@ const SAFE_STEPS = 45
 export const priceOf = ({ finds: { seller } }: Run): number =>
   PRICES[seller?.sold ?? 0] ?? Infinity
 
-const hasSoldOut = ({ sold }: Seller) => sold >= PRICES.length
+export const hasSoldOut = ({ sold }: Seller) => sold >= PRICES.length
 
 /** Finds that the hero neither has nor could buy already. */
 const drawCards = (run: Run): FindName[] => {
@@ -55,7 +55,7 @@ const isAt = (
 ) => hero.isGrounded && hero.y === y && Math.abs(hero.x - x) < within
 
 /** The bundle that the hero is near enough to open. */
-const bundleNear = (run: Run): Bundle | undefined =>
+export const bundleNear = (run: Run): Bundle | undefined =>
   run.finds.bundles.find(
     (bundle) =>
       bundle.room === run.at &&
@@ -64,7 +64,7 @@ const bundleNear = (run: Run): Bundle | undefined =>
   )
 
 /** Whether she is there, with her umbrella open and something to sell. */
-const canBuy = (run: Run): boolean => {
+export const canBuy = (run: Run): boolean => {
   const { seller } = run.finds
   return (
     seller?.room === run.at &&
