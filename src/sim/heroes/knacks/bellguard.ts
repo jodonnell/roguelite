@@ -62,6 +62,8 @@ const STEADY_STUN_STEPS = 28
 const STUN_PUSH = 9
 /** What is turned back flies at least this fast. */
 const TURNED_SPEED = 17
+/** And hits so much harder than it would have hit him. */
+const TURNED_DAMAGE = 2
 
 export const MOST_TOLLS = 3
 export const TOLL_STEPS = 360
@@ -171,6 +173,7 @@ const turnBack = (run: Run, shot: Shot) => {
   shot.gravity = 0
   shot.age = 0
   shot.isFriendly = true
+  shot.damage *= TURNED_DAMAGE
   delete shot.lasts
   delete shot.drift
   delete shot.goesOn

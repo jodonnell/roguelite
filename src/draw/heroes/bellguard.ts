@@ -119,10 +119,10 @@ const blinded = (time: number): Change => {
     helmY: 43,
     helmTurn: 0.12 + Math.sin(time * 0.2 + 1) * 0.2,
     weaponX: -44,
-    weaponY: -34,
-    weaponTurn: -3.4,
+    weaponY: -40,
+    weaponTurn: -3.24,
     farHandX: -44,
-    farHandY: -34,
+    farHandY: -40,
     nearHandX: 88,
     nearHandY: -44 + Math.sin(time * 0.31) * 16,
     nearLegX: 22 + Math.sin(time * 0.42) * 7,
@@ -156,6 +156,7 @@ export const bellguard: HeroGlass = {
   moves: { knack },
   weaponGlow: { color: "#ffc62e", much: (run) => GLOWS[tollsOf(run)] },
   isBlind: isDazed,
+  isCovered: (run) => (bellOf(run)?.bell ?? "worn") !== "worn",
   helm,
   eyes: {
     calm: [
