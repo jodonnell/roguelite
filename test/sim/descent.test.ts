@@ -12,7 +12,8 @@ import { seedRandom } from "@/src/sim/random"
 import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { statsOf } from "@/src/sim/heirs"
-import { kindOf } from "@/src/sim/stepFoes"
+import { createFoe, kindOf } from "@/src/sim/stepFoes"
+import { mettleOf } from "@/src/sim/mettle"
 import { comeInto, newRun, play, playUntil } from "./play"
 
 const WREN = { name: "Wren", hero: "bellguard", quirk: "storyteller" } as const
@@ -301,10 +302,35 @@ describe("an heir that sets out further in", () => {
   it("is hit harder by the same blow", () => {
     const lostIn = (part: number) => {
       const run = runAt(part)
-      hurtHero(run, 40, 0)
+      hurtHero(run, 15, 0)
       return run.stats.health - run.hero.health
     }
     expect(lostIn(1)).toBeGreaterThan(lostIn(0))
     expect(lostIn(2)).toBeGreaterThan(lostIn(1))
+  })
+
+  it("needs more blows for the same foe", () => {
+    const leftIn = (part: number) => {
+      const run = runAt(part)
+      const foe = createFoe("candleback", 900, run.hero.x + 99, run.hero.y)
+      run.rooms[run.at].foes = [foe]
+      hurtFoe(run, foe, foe.health / 2, 1)
+      return foe.health
+    }
+    expect(leftIn(1)).toBeGreaterThan(leftIn(0))
+    expect(leftIn(LAST_PART)).toBeGreaterThan(leftIn(1))
+  })
+
+  it("has a stronger lord in each part", () => {
+    const inHall = (part: number) => {
+      const run = runAt(part)
+      run.at = run.castle.boss
+      const { harm, toughness } = mettleOf(run)
+      return harm * toughness
+    }
+    const all = parts.map((_, part) => inHall(part))
+    expect(all).toEqual(all.toSorted((a, b) => a - b))
+    // The first is one that a young family can beat.
+    expect(all[0]).toBeLessThan(1)
   })
 })

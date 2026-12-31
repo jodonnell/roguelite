@@ -17,6 +17,7 @@ import { harmOf } from "./help"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
+import { mettleOf } from "./mettle"
 import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
@@ -290,7 +291,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const force = kind === "find" ? 1 : run.finds.force
   const soft = (softness?.(foe) ?? 1) * through
   const dealt = blow.damage * run.odd.blow * force * soft * (isTwice ? 2 : 1)
-  foe.health -= dealt
+  foe.health -= dealt / mettleOf(run).toughness
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -333,7 +334,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
-  foe.health -= damage
+  foe.health -= damage / mettleOf(run).toughness
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }

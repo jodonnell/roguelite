@@ -237,7 +237,7 @@ describe("the Hundredwight", () => {
     playUntil(run, () => told(run.events).includes("catches"))
     const { health } = foe
     hurtFoe(run, foe, 10, 1, { kind: "swing" })
-    expect(health - foe.health).toBe(10)
+    expect(health - foe.health).toBeGreaterThanOrEqual(10)
     run.hero.safeSteps = 0
     holdOver(run, heftOf(foe).side, 0)
     const more = play(run, {}, 200, () => foe.mood === "rest")

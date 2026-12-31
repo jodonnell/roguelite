@@ -1,4 +1,5 @@
 import { harmBy } from "./candles/candles"
+import { mettleOf } from "./mettle"
 import type { Run } from "./state"
 
 /** An easier way, for those who want one. It can change in the middle of a run. */
@@ -11,16 +12,13 @@ export type Help = Readonly<{
 
 export const NO_HELP: Help = { harm: 1, pace: 1 }
 
-/** Each part of the castle further in lets everything hit harder by this part. */
-const HARDER_EACH = 0.12
-/** But for the lords, each of whom is as strong as its place in the castle asks for. */
-const hardnessOf = ({ part, at, castle }: Run) =>
-  at === castle.boss ? 1 : 1 + part * HARDER_EACH
-
 /** What a hit of this much takes from the hero. It is never nothing. */
 export const harmOf = (run: Run, damage: number): number =>
   Math.ceil(
-    damage * run.help.harm * harmBy(run.candles.lit.length) * hardnessOf(run),
+    damage *
+      run.help.harm *
+      harmBy(run.candles.lit.length) *
+      mettleOf(run).harm,
   )
 
 /**
