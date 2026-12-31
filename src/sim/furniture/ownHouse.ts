@@ -88,7 +88,8 @@ export const ownHouse: FurnitureKind = {
       piece.spin *= -0.3
       setState(piece, "hangs")
     } else if (piece.state === "swings" && Math.abs(piece.spin) > HURTS_FROM) {
-      if (overlaps(box, boxOf(run.hero))) hurtHero(run, DAMAGE, piece.x)
+      if (overlaps(box, boxOf(run.hero)))
+        hurtHero(run, DAMAGE, piece.x, { piece: piece.kind })
     }
   },
 }

@@ -7,10 +7,12 @@ import {
   writeFileSync,
 } from "node:fs"
 import { threadId } from "node:worker_threads"
+import { doorPassed } from "@/src/sim/doors"
 import type { Ledge } from "@/src/sim/furniture/piece"
-import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
-import { createHero, type Hero } from "@/src/sim/hero"
-import type { HeroName } from "@/src/sim/heroes"
+import { CELL, cellAt, hasSpikes, isStoneAt } from "@/src/sim/grid"
+import { createHero, type Hero, stepHero } from "@/src/sim/hero"
+import { NO_INPUT } from "@/src/sim/input"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
   gridWith,
@@ -26,7 +28,7 @@ import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
-import { standAt, triesFrom } from "../sim/rooms/tries"
+import { standAt, type Trip, triesFrom } from "../sim/rooms/tries"
 import { holdOn, keyOf, ledgesNow } from "./ledges"
 
 /*
@@ -39,6 +41,8 @@ import { holdOn, keyOf, ledgesNow } from "./ledges"
 const APART = 30
 /** A way over spikes counts as so many steps more. */
 const SPIKES_STEPS = 240
+/** Furniture may bridge a hole, so there may be a way over it, but nobody knows. */
+const HOLE_STEPS = 60
 const FAR_AWAY = 1e6
 
 type Link = { to: number; steps: number }
@@ -56,6 +60,54 @@ export type Ways = Readonly<{
   from: (steps: Float64Array, x: number, y: number) => number
 }>
 
+/** The top of a hero's head, or just about. */
+const PLAIN = createHero(0, 0, heroes.bellguard.stats)
+const HEAD = PLAIN.height - 2
+
+/** From the middle of a hero to where its feet end. */
+const FOOT = PLAIN.width / 2
+
+const NO_RIDE = { x: 0, y: 0 }
+
+type Ground = Parameters<typeof triesFrom>[0]
+
+/** As far as anybody gets, with a jump and a dash, for one who finds no other way. */
+const dashesFrom = (
+  { stats, plan, hold, touchesSpikes }: Ground,
+  { x, y }: Readonly<{ x: number; y: number }>,
+): Trip[] =>
+  [1, -1].flatMap((way) =>
+    [10, 18, 26].map((dashAt) => {
+      const hero = createHero(x, y, stats)
+      hero.isGrounded = true
+      let isPricked = false
+      let door = -1
+      let steps = 0
+      while (door < 0 && steps < 300 && (steps < 6 || !hero.isGrounded)) {
+        const wasGrounded = hero.isGrounded
+        const input = {
+          ...NO_INPUT,
+          left: way < 0,
+          right: way > 0,
+          jump: true,
+          dash: steps === dashAt,
+        }
+        stepHero(hero, stats, input, plan.grid, [])
+        hold(hero, wasGrounded)
+        door = doorPassed(plan.doors, hero)
+        if (door < 0) isPricked ||= touchesSpikes(hero)
+        steps += 1
+      }
+      const isDown = door < 0 && hero.isGrounded
+      return {
+        door: door < 0 ? null : door,
+        stop: isDown ? { x: hero.x, y: hero.y } : null,
+        steps,
+        isPricked,
+      }
+    }),
+  )
+
 /** As high as a basic jump gets, for sure. */
 const JUMP_RISE = 190
 
@@ -71,6 +123,31 @@ const riseAt = (stats: Stats, { grid }: Plan, x: number, y: number) => {
 const levelOf = (y: number) =>
   y % CELL === 0 ? y / CELL : Math.round(y / CELL) + 0.5
 
+/** Whether no wall or low ceiling is between two places on the same floor. */
+const isOpen = ({ grid }: Plan, from: number, to: number, y: number) => {
+  const way = Math.sign(to - from)
+  for (let x = from; (to - x) * way > 0; x += way * APART) {
+    if (isStoneAt(grid, x, y - HEAD) || isStoneAt(grid, x, y - CELL)) {
+      return false
+    }
+  }
+  return true
+}
+
+/** Whether there is a hole in the floor between two places on it. */
+const hasHole = ({ grid }: Plan, from: number, to: number, y: number) => {
+  if (y % CELL !== 0) return false
+  const isFloor = (column: number) => cellAt(grid, column, y / CELL) !== "empty"
+  // Who stands at an edge may have the middle over the hole already.
+  const under = (x: number) =>
+    [x - FOOT, x + FOOT].map((at) => Math.floor(at / CELL)).filter(isFloor)
+  const [left, right] = [Math.min(from, to), Math.max(from, to)]
+  const last = under(right)[0] ?? Math.floor(right / CELL)
+  let column = under(left).at(-1) ?? Math.floor(left / CELL)
+  while (column < last && isFloor(column)) column += 1
+  return column < last
+}
+
 /** What `findNet` finds, as it can be written down. */
 type Net = Readonly<{
   spots: Spot[]
@@ -80,7 +157,12 @@ type Net = Readonly<{
 /** How what stands in a room holds a hero, or throws it up again. */
 type Hold = (hero: Hero, wasGrounded: boolean) => void
 
-const findNet = (stats: Stats, plan: Plan, hold: Hold): Net => {
+const findNet = (
+  stats: Stats,
+  plan: Plan,
+  hold: Hold,
+  hasDashes = false,
+): Net => {
   const ground = {
     stats,
     plan,
@@ -107,7 +189,9 @@ const findNet = (stats: Stats, plan: Plan, hold: Hold): Net => {
   for (let from = 0; from < spots.length; from += 1) {
     const { x, y } = spots[from]
     const best = new Map<number, number>()
-    for (const trip of triesFrom(ground, { x, y })) {
+    const trips = triesFrom(ground, { x, y })
+    if (hasDashes) trips.push(...dashesFrom(ground, { x, y }))
+    for (const trip of trips) {
       const { door, stop } = trip
       const steps = trip.steps + (trip.isPricked ? SPIKES_STEPS : 0)
       if (door !== null) {
@@ -160,14 +244,14 @@ const waysFrom = (stats: Stats, plan: Plan, { spots, exits }: Net): Ways => {
       for (const spot of [...near].flatMap((at) => levels.get(at) ?? [])) {
         const aside = Math.abs(spots[spot].x - x)
         if (aside > 3 * CELL) continue
-        best = Math.min(best, steps[spot] + aside / stats.speed)
+        const hole = hasHole(plan, x, spots[spot].x, y) ? HOLE_STEPS : 0
+        const all = steps[spot] + aside / stats.speed + hole
+        if (all < best && isOpen(plan, x, spots[spot].x, y)) best = all
       }
       return best
     },
   }
 }
-
-const NO_RIDE = { x: 0, y: 0 }
 
 /** Furniture that nobody has touched: a drum throws up whoever comes down on it. */
 const createHold = (run: Run): Hold => {
@@ -219,6 +303,13 @@ const kept = (key: string, find: () => Net): Net => {
 
 const known = new Map<string, Ways>()
 
+const planOf = (room: RoomName): Plan => {
+  const plan = readPicture(rooms[room])
+  const grid = gridWith(plan, plan.doors)
+  createTraps(trapsOf(rooms[room]), grid)
+  return { ...plan, grid }
+}
+
 /**
  * The ways of a hero by its own jumps: one that floats lands elsewhere than one that
  * drops, and wouldn't find the places of another. They are with the furniture as it is
@@ -236,10 +327,7 @@ export const waysThrough = (
     if (found) return found
   }
   const { furniture }: RoomTemplate = rooms[room]
-  const plan = readPicture(rooms[room])
-  const grid = gridWith(plan, plan.doors)
-  createTraps(trapsOf(rooms[room]), grid)
-  const open = { ...plan, grid }
+  const open = planOf(room)
   const run = newRun()
   run.rooms[run.at] = createRoom(open, open.doors, 0, furniture)
   const rest = ledgesNow(run)
@@ -258,4 +346,19 @@ export const waysThrough = (
     )
   known.set(key, ways)
   return ways
+}
+
+/** With dashes, and with the furniture, the floor and the leaves as they are now. */
+export const waysNow = ({ castle, rooms: all, at, heir }: Run): Ways => {
+  const { template } = castle.rooms[at]
+  const { pieces, siege } = all[at]
+  const { stats } = plain(heir.hero)
+  const grid = all[at].grid.map((cells) => [...cells])
+  // Gates open again.
+  for (const { column, row, was } of siege?.bars ?? []) grid[row][column] = was
+  const plan = { ...planOf(template), grid }
+  const run = newRun()
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0, undefined)
+  run.rooms[run.at].pieces = pieces.map((piece) => ({ ...piece }))
+  return waysFrom(stats, plan, findNet(stats, plan, createHold(run), true))
 }

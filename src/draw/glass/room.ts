@@ -18,7 +18,7 @@ import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, limb, spansOf } from "./shapes"
 import { lifting, receding } from "./recede"
-import { createSheet, type Cutter, type Sheet } from "./sheet"
+import { createSheet, type Glass, type Cutter, type Sheet } from "./sheet"
 import { cutLips, cutStone } from "./stone"
 import { type Bay, cutWall } from "./wall"
 import { type WindowName, windows } from "./windows"
@@ -215,7 +215,12 @@ const cutWindow = (
   )
   const cutPicture = receding(sheet.cutterAt({ x, y, scale, clip }))
   picture.draw(
-    (points, glass) => cutPicture(points, { ...WINDOW_GLASS, ...glass }),
+    (points, glass) =>
+      cutPicture(points, {
+        ...WINDOW_GLASS,
+        ...glass,
+        light: calmed(glass.light, scale),
+      }),
     outline,
   )
   // Bars hold so much glass.
@@ -228,6 +233,18 @@ const cutWindow = (
     })
   }
 }
+/** How high over its foot a window is calmer, for whoever stands before it. */
+const CALM = { all: 150, none: 330, light: 0.66 }
+const calmed =
+  (light: Glass["light"] = 0.5, scale: number): Glass["light"] =>
+  (x, y) => {
+    const part = Math.max(
+      0,
+      Math.min(1, (-y * scale - CALM.all) / (CALM.none - CALM.all)),
+    )
+    const own = typeof light === "number" ? light : light(x, y)
+    return own * (CALM.light + (1 - CALM.light) * part)
+  }
 const WINDOW_GLASS = { unlit: 0.24, shines: true, lead: 5.5, inner: 3 }
 
 const LAMPS = 2

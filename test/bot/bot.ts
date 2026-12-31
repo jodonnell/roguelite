@@ -1,5 +1,6 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { doorPassed } from "@/src/sim/doors"
+import type { FurnitureKind, Piece } from "@/src/sim/furniture/piece"
 import { CELL, type Grid, hasSpikes } from "@/src/sim/grid"
 import {
   blowStats,
@@ -10,13 +11,12 @@ import {
 } from "@/src/sim/hero"
 import { castsOf } from "@/src/sim/conjure"
 import { allFurniture } from "@/src/sim/furniture"
-import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
 import { draw, type Keeper, pick } from "@/src/sim/random"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
@@ -44,7 +44,7 @@ import {
   TRICKS,
 } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
-import { type Ways, waysThrough } from "./ways"
+import { type Ways, waysNow, waysThrough } from "./ways"
 
 /** How well a bot plays. */
 export type Level = Readonly<{
@@ -99,16 +99,24 @@ export type LevelName = keyof typeof LEVELS
 
 const NO_RIDE = { x: 0, y: 0 }
 
-/** The same room with furniture of its own, as that feels who lands on it. */
-const imagine = (run: Run, hero: Hero, events: []): Run | null => {
+/** The same room with a floor and furniture of its own, which feels who lands on it. */
+const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
   const room = run.rooms[run.at]
-  if (room.pieces.length === 0) return null
-  const rooms: Run["rooms"] = []
-  const pieces = room.pieces.map((piece) => ({ ...piece }))
-  rooms[run.at] = { ...room, pieces, foes: [], loot: [] }
+  const pieces = room.pieces
+    .filter(({ kind }) => "ledges" in allFurniture()[kind])
+    .map((piece) => ({ ...piece }))
+  if (pieces.length === 0) return null
+  const rooms: Room[] = []
+  rooms[run.at] = {
+    ...room,
+    grid: grid as Room["grid"],
+    pieces,
+    foes: [],
+    loot: [],
+  }
   const odd = structuredClone(run.odd)
   const secrets = structuredClone(run.secrets)
-  return { ...run, hero, events, odd, secrets, rooms, shots: [] }
+  return { ...run, hero, events: [], odd, secrets, rooms, shots: [] }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -156,6 +164,13 @@ const dashes = [1, -1].flatMap((way) => [
   plan({ way, dashAt: 1 }),
   plan({ way, dashAt: 9, jumpAt: 1 }),
 ])
+/** What it only thinks of where no other way is left: a jump with a late dash. */
+const farJumps = [1, -1].flatMap((way) =>
+  [12, 18, 26].map((dashAt) => plan({ way, dashAt, jumpAt: 1 })),
+)
+const lateDashes = [1, -1].flatMap((way) =>
+  [4, 8, 14].map((dashAt) => plan({ way, dashAt, jumpAt: 0 })),
+)
 const casts = WAYS.flatMap((way) => [
   plan({ way, castAt: 1, after: 0, turnAt: 2 }),
   plan({ way, castAt: 6, jumpAt: 1 }),
@@ -172,6 +187,8 @@ const GROUND_PLANS = onGround()
 const AIR_PLANS = inAir()
 
 const LONGEST = 64
+/** In peace it sees where even the longest fall ends. */
+const LONGEST_FALL = 300
 /** It looks ahead for at least so long. */
 const LOOKAHEAD = 32
 /** What a step is worth, in health. */
@@ -197,6 +214,12 @@ const LURE_WORTH = 0.03
 const PATIENCE = 40 * 60
 /** And so long for gold that it can't get at. */
 const LOOT_PATIENCE = 4 * 60
+/** After so long without coming nearer it looks at the room anew, and tries anything. */
+const LOST_AFTER = 5 * 60
+const TRIES_FOR = 90
+/** Foes that are farther away than this are nothing to think about yet. */
+const FAR = 1100
+
 /** Shut in with foes that it finds no way to, it goes somewhere else so often. */
 const WANDERS_FOR = 2 * 60
 
@@ -222,12 +245,36 @@ const strikable = (run: Run): Box[] =>
     return kind.struck ? [...(kind.boxes?.(piece, run) ?? [])] : []
   })
 
+/** A place on a floor where it would like to stand. */
+export type Want = Readonly<{ x: number; y: number }>
+
 export type Bot = Readonly<{
   /** The buttons for the next step. */
   input: () => Input
   /** The rooms in which it left foes, as it couldn't get at them. */
   givenUp: ReadonlySet<number>
 }>
+
+/** Where something of the furniture holds a hero now, or did before it broke. */
+const placesOf = (run: Run, pieces: readonly Piece[]) =>
+  pieces
+    .map((piece) => {
+      const { ledges }: FurnitureKind = allFurniture()[piece.kind]
+      const places = (ledges?.(piece, run) ?? []).map(({ left, y }) =>
+        [left, y].map((at) => Math.round(at / 30)).join(),
+      )
+      return ledges || piece.kind === "boards" ? [piece.state, ...places] : ""
+    })
+    .join(" ")
+
+/** As it is when nobody has touched it, which is how a room is known. */
+const atRest = (piece: Piece): Piece => ({
+  ...piece,
+  x: piece.homeX,
+  y: piece.homeY,
+  state: "",
+  steps: 0,
+})
 
 /** Their knacks turn the dash key into something else, which it can't foresee. */
 const OWN_DASHES: readonly HeroName[] = ["angler", "warhorse"]
@@ -238,6 +285,8 @@ export const createBot = (
   keeper: Keeper,
   /** Now and then it lures foes to what stands in a room. */
   hasLures = false,
+  /** What else it goes for once there is peace. */
+  wants: () => readonly Want[] = () => [],
 ): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
@@ -254,6 +303,12 @@ export const createBot = (
   const noticed = new Map<string, boolean>()
   let attacks = new Map<number, { mood: string; count: number }>()
   let looted = { left: 0, step: 0 }
+  /** How near it has come to where it wants to be, and when. */
+  let nearest = { steps: Infinity, step: 0 }
+  let triesUntil = 0
+  /** Where the furniture was when it last looked for ways. */
+  let knownPlaces = ""
+  let dashesFar = false
   let wander = { spot: 0, step: -WANDERS_FOR }
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
@@ -275,7 +330,33 @@ export const createBot = (
     straying.comeIn()
     drumming.stop()
     ways = waysThrough(run.castle.rooms[at].template, run.heir.hero)
+    knownPlaces = placesOf(run, roomNow().pieces.map(atRest))
     progress = { foes: -1, health: 0, props: 0, step: run.step }
+    nearest = { steps: Infinity, step: run.step }
+    triesUntil = 0
+    dashesFar = false
+  }
+
+  /**
+   * Furniture may have moved, or be in the way as no plan foresees. Whoever gets
+   * nowhere looks again, and then does this and that for a while.
+   */
+  const watchWay = ({ steps }: Goal) => {
+    const left = ways.from(steps, run.hero.x, run.hero.y)
+    if (run.hero.isGrounded && left < nearest.steps - 5) {
+      nearest = { steps: left, step: run.step }
+    } else if (run.step - nearest.step > LOST_AFTER) {
+      // To look again takes long, so it is done only if tries were in vain too.
+      const places =
+        triesUntil > 0 ? placesOf(run, roomNow().pieces) : knownPlaces
+      if (places !== knownPlaces) {
+        ways = waysNow(run)
+        dashesFar = true
+      }
+      knownPlaces = places
+      nearest = { steps: Infinity, step: run.step }
+      triesUntil = run.step + TRIES_FOR
+    }
   }
 
   /** Whether something still changes in this room. */
@@ -320,7 +401,7 @@ export const createBot = (
   let onwards: number | null = null
 
   /** Spots from which a swing gets at a box, some with a jump. */
-  const spotsAt = (goals: Map<number, number>, box: Box) => {
+  const spotsAt = (goals: Map<number, number>, box: Box, slack = 0) => {
     const { reach } = run.stats
     if (run.stats.ownAttack === "foxglove") {
       spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
@@ -330,11 +411,11 @@ export const createBot = (
     }
     ways.spots.forEach(({ x, y, rise }, spot) => {
       const aside = Math.max(box.left - x, x - box.right, 0)
-      if (aside > reach - 30) return
+      if (aside > reach - 30 + slack) return
       if (box.top > y + 20) return
       // A swing gets a little over the head as well.
       const above = y - 160 - box.bottom
-      if (above > rise) return
+      if (above > rise + slack) return
       const steps = (above > 0 ? 14 : 0) + aside / 20
       goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps))
     })
@@ -409,9 +490,15 @@ export const createBot = (
       goals.clear()
     }
     if (!isLeft || isBossRoom()) {
-      for (const { id } of foes) {
+      const boxes = foes.flatMap(({ id }) => {
         const seen = sight.foes.find((foe) => foe.id === id)
-        for (const box of seen ? boxesOf(seen) : []) spotsAt(goals, box)
+        return seen ? boxesOf(seen) : []
+      })
+      // From some places it just gets there, or the foe comes nearer.
+      for (const slack of [0, 40, 160]) {
+        if (goals.size === 0) {
+          for (const box of boxes) spotsAt(goals, box, slack)
+        }
       }
     }
     const gift = isQuiet() && !straying.hasLeft("gift") ? gifts.next() : null
@@ -433,6 +520,12 @@ export const createBot = (
         ways.spots.forEach((spot, i) => {
           const far = Math.hypot(spot.x - x, spot.y - 63 - y)
           if (far < 160) goals.set(i, far / 20)
+        })
+      }
+      for (const { x, y } of wants()) {
+        ways.spots.forEach((spot, i) => {
+          const far = Math.abs(spot.x - x)
+          if (Math.abs(spot.y - y) < 1 && far < 50) goals.set(i, far / 10)
         })
       }
       if (goals.size === 0 && !isLeft && !straying.hasLeft("props")) {
@@ -477,6 +570,7 @@ export const createBot = (
 
   /** What following a plan would bring, in health. */
   const worthOf = (p: Plan, seen: Forecast, goal: Goal, grid: Grid): number => {
+    const room = roomNow()
     const { stats } = run
     const { struck, thrown } = run.hero
     // To call back what it has thrown in its thoughts must not do so in truth.
@@ -489,7 +583,8 @@ export const createBot = (
     const lights = lightsIn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
-    const { props } = roomNow()
+    const { props } = room
+    const imagined = imagine(run, hero, grid)
     let worth = 0
     let isSafeFrom = 0
     let hasRung = false
@@ -515,7 +610,6 @@ export const createBot = (
     }
     const left = new Map<number, number>()
     const events: [] = []
-    const imagined = imagine(run, hero, events)
     const danger = dangerIn(run)
     const lure = luring.isOn ? lureIn(run) : undefined
     let isSetOff = lure?.state !== ""
@@ -610,14 +704,17 @@ export const createBot = (
       return hasHit
     }
     let t = 0
-    for (; t < LONGEST; t += 1) {
+    const longest = seen.length > 0 ? LONGEST : LONGEST_FALL
+    for (; t < longest; t += 1) {
+      const wasGrounded = hero.isGrounded
       if (t === p.castAt) bell?.duck(t)
       bell?.step(t)
       fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
-      const wasGrounded = hero.isGrounded
       stepHero(hero, stats, inputOf(p, t, hero, stats), grid, events)
-      // Furniture holds it too, as far as it stays where it is.
-      if (imagined) holdOnLedges(imagined, wasGrounded, NO_RIDE)
+      if (imagined && hero.vy >= 0) {
+        holdOnLedges(imagined, wasGrounded, NO_RIDE)
+        imagined.events.length = 0
+      }
       events.length = 0
       const inSight = seen[Math.min(t, seen.length - 1)]
       for (const clang of bell?.clangs(inSight?.foes ?? [], t) ?? []) {
@@ -633,7 +730,8 @@ export const createBot = (
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
-        return worth - 60
+        // The way that it had before is still before it then.
+        return worth - 60 + placeWorth(goal, run.hero, 0)
       }
       if (isPlunging(hero)) {
         const { damage, plunge } = blowStats(hero, stats)
@@ -807,7 +905,12 @@ export const createBot = (
 
   const think = () => {
     const { hero, stats } = run
-    const { foes, grid } = roomNow()
+    const { foes, pieces } = roomNow()
+    let { grid } = roomNow()
+    // Only boards break the floor as they are trodden on.
+    if (pieces.some(({ kind }) => kind === "boards")) {
+      grid = grid.map((cells) => [...cells])
+    }
     watchProgress()
     sights.push(see(run))
     while (sights.length > 1 && sights[1].step <= run.step - level.reaction) {
@@ -825,9 +928,9 @@ export const createBot = (
       })),
     }
     const isCalm =
-      seen.foes.length === 0 &&
       seen.shots.length === 0 &&
-      roomNow().traps.length === 0
+      roomNow().traps.length === 0 &&
+      seen.foes.every(({ x, y }) => Math.hypot(x - hero.x, y - hero.y) > FAR)
     const overlooked = overlookedIn(seen)
     const ahead: Forecast = isCalm
       ? []
@@ -842,8 +945,10 @@ export const createBot = (
     const plans = isUp
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
+    const canDash = hero.dashes > 0 && hero.dashRest === 0 && !hasOwnDash
     const more = [
-      ...(hero.dashes > 0 && hero.dashRest === 0 && !hasOwnDash ? dashes : []),
+      ...(canDash ? dashes : []),
+      ...(canDash && dashesFar ? (isUp ? lateDashes : farJumps) : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(casterIn(run) && !isCalm ? casts : []),
@@ -858,7 +963,8 @@ export const createBot = (
       ...(own?.[isUp ? "air" : "ground"] ?? []),
     ].filter(({ attackAt }) => !isIdle || attackAt === NEVER)
     thinkIn = Math.max(level.thinksEvery, isCalm ? 20 : 0)
-    if (chance(level.slips)) {
+    if (isCalm || run.step - progress.step > LOST_AFTER) watchWay(goal)
+    if (chance(run.step < triesUntil ? 0.7 : level.slips)) {
       since = 0
       now = all[draw(keeper, all.length)]
       return

@@ -78,7 +78,9 @@ export const forecast = (
   run: Run,
   { sight, steps, path, overlooked }: Options,
 ): Forecast => {
-  const hero: Hero = { ...run.hero, safeSteps: 1e9 }
+  // What it knows may change by what they do, like the flour that one breathes in.
+  const knack = structuredClone(run.hero.knack)
+  const hero: Hero = { ...run.hero, knack, safeSteps: 1e9 }
   const here = run.rooms[run.at]
   const hasTraps = here.traps.length > 0
   const room: Room = {

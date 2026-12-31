@@ -86,7 +86,7 @@ The numbers are brightness from 0 to 255, as `npm run sheets` measures it. It wr
 | What                            | How bright | Why                                                              |
 | ------------------------------- | ---------- | ---------------------------------------------------------------- |
 | Heroes, foes and folk           | 100 to 115 | With their lead. About four times what is behind them in a fight |
-| A room while there are foes     | 20 to 35   | Nobody looks for a foe. The gray gallery and the ribbons have 40 |
+| A room while there are foes     | 20 to 35   | Nobody looks for a foe. Only the ribbons still have 40           |
 | A room that is won              | 45 to 75   | Light is the reward: nearly twice as much, and often more        |
 | Eyes, blades, coins, what hurts | over 200   | Small, and only these                                            |
 
@@ -96,6 +96,9 @@ it is won. All else is calm: two or three colors for the far wall that are close
 - What only stands behind is darker, grayer and thinner in its lead than what one stands on.
 - Where windows are small or missing, `reward.ts` has the walls give the light. Better give the room something that `shines`.
 - Walls never have the color of what one walks on: the hive was all gold, and nobody saw where it ended.
+- The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
+  heroes and things too. Give a room more than one color of light, and walking through it is worth it.
+- The foot of a great window is calmer than the rest (`CALM` in `room.ts`), as somebody stands before it.
 - No corner is empty and dark. Under the giant's table somebody lives in the wainscot now, and has a lamp on.
 
 ![A fight and the same room won: the figures are the brightest, until the light is](standard-rooms.jpg)

@@ -31,6 +31,8 @@ export const sloshpot = dress("sloshpot", {
         },
       ],
     },
+    // It has people who write for it.
+    quill: { on: "pot" },
     // A stopper keeps all of that ink in.
     blob: {
       on: "pot",
@@ -66,7 +68,9 @@ export const sloshpot = dress("sloshpot", {
     windup: {
       pose: { pot: { wide: 0.1, tall: -0.1 }, blob: { y: -5, turn: 0 } },
     },
-    strike: { pose: { blob: { y: -6, turn: 0.3, x: -6 } } },
+    strike: {
+      pose: { pot: { tall: 0.05 }, blob: { y: -6, turn: 0.3, x: -6 } },
+    },
     rest: {
       pose: {
         blob: { turn: -0.3, y: 6, x: -6 },
@@ -74,7 +78,7 @@ export const sloshpot = dress("sloshpot", {
       },
     },
   },
-  fits: 0.84,
+  fits: 0.98,
   glow: { color: "#2a9a7a", floor: "#ffe08a" },
   splinters: [GREEN, "#8a4ff0", GOLD, COLLAR, "#fff0d0"],
 })
