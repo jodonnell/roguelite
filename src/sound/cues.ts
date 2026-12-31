@@ -10,10 +10,13 @@ import type { Piece } from "@/src/sim/furniture/piece"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot, ShotLook } from "@/src/sim/shots"
+import { rooms as templates } from "@/src/sim/rooms"
+import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { WeaponName } from "@/src/sim/weapons"
 import { bitOf } from "./furniture/going"
+import type { Ground } from "./heroes/feet"
 import { litNow } from "./homeward"
 import type { Maker } from "./voices"
 
@@ -44,6 +47,7 @@ type Retold =
   | "thud"
   | "find"
   | "take"
+  | "land"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -59,6 +63,9 @@ export type Cue = Readonly<
     /** What found weapons do beside that. */
     | (Armed & { type: "take" })
     | { type: "plunge" }
+    | { type: "land"; on: Ground }
+    /** The hero walks. `way` is 1 up a slope, and -1 down. */
+    | { type: "step"; on: Ground; way: -1 | 0 | 1; nth: number }
     /** `streak` is how many hits went before it, if the weapon counts them. */
     | (Armed & {
         type: "foeHit"
@@ -230,6 +237,15 @@ type Seen = {
 
 const isWaiting = ({ waits, age }: Shot) => !!waits && age <= waits
 
+/** How far the hero gets with a step, as it is drawn. */
+const STRIDE = CELL * 1.25
+
+const groundOf = ({ hero, castle, at }: Run): Ground => {
+  if (!hero.tilt) return "flat"
+  const { slopes }: RoomTemplate = templates[castle.rooms[at].template]
+  return slopes === "stairs" ? "stairs" : "ramp"
+}
+
 /** The bit of its state that a piece is at, in a word. */
 const wordOf = (piece: Piece) => `${piece.state} ${bitOf(piece)}`
 
@@ -300,6 +316,8 @@ const createRunListener = () => {
     heard.set(key, before + more)
     return before
   }
+  /** How far the hero has walked since it last came to stand. */
+  let walked = 0
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
 
@@ -320,6 +338,21 @@ const createRunListener = () => {
     if (!isHeldBack || moveSteps < run.stats.windup) return []
     isHeldBack = false
     return [swingOf(run, 0)]
+  }
+
+  const ofFeet = (run: Run): Cue[] => {
+    const { isGrounded, move, vx, tilt, x } = run.hero
+    if (!isGrounded || move !== "free" || vx === 0) {
+      walked = 0
+      return []
+    }
+    const before = Math.floor(walked / STRIDE)
+    walked += Math.abs(vx)
+    const nth = Math.floor(walked / STRIDE)
+    if (nth === before) return []
+    const way = Math.sign(tilt * vx) as -1 | 0 | 1
+    const on = groundOf(run)
+    return [{ type: "step", side: sideIn(run, x), on, way, nth }]
   }
 
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
@@ -361,6 +394,8 @@ const createRunListener = () => {
         )
         return { type: "thud", side, foe: by?.kind ?? null }
       }
+      case "land":
+        return { type: "land", side, on: groundOf(run) }
       case "find": {
         const { find } = event
         const count = run.finds.tallies[find] ?? 0
@@ -579,6 +614,7 @@ const createRunListener = () => {
       cues.push({ type: "heroFell", side })
     }
     cues.push(
+      ...ofFeet(run),
       ...ofFoes(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),

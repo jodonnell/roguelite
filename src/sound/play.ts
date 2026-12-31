@@ -7,6 +7,7 @@ import { honk, ripSeam } from "./foes/eiderdowager"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { furnitureVoices } from "./furniture"
+import { landing, step } from "./heroes/feet"
 import { glow, tinkle } from "./glass"
 import {
   bossFalls,
@@ -111,15 +112,8 @@ const SOUNDS: {
     const puff = { attack: 0.02, length: 0.18, loud: vary(0.17, 0.3) }
     noise(synth, { from: vary(1100, 0.15), to: vary(2600, 0.15), ...puff })
   },
-  land(synth) {
-    const from = vary(135, 0.12)
-    tone(synth, { from, to: vary(62, 0.08), length: 0.09, loud: 0.28 })
-    // Two feet, which never come down quite together.
-    for (const after of [0, vary(0.028, 0.6)]) {
-      const foot = { after, length: 0.05, loud: vary(0.13, 0.35) }
-      noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
-    }
-  },
+  step: (synth, cue) => step(synth, cue),
+  land: (synth, { on }) => landing(synth, on),
   furniture(synth, { piece, what, ...told }) {
     const own = furnitureVoices[piece]?.told[what]
     if (own) {
