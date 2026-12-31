@@ -193,8 +193,15 @@ export const readPicture = (from: Picture | string): Plan => {
     const known = doors.findIndex(
       (door) => door.side === side && isSameScreen(door.screen, screen),
     )
-    if (known < 0) doors.push({ side, screen, box })
-    else doors[known] = { side, screen, box: around(doors[known].box, box) }
+    if (known < 0) {
+      doors.push({ side, screen, box })
+      return
+    }
+    const { right: end, bottom } = doors[known].box
+    if (box.left > end || box.top > bottom) {
+      throw new Error(`There are two doors at the ${side} of a screen`)
+    }
+    doors[known] = { side, screen, box: around(doors[known].box, box) }
   }
   const readLedge = (word: string, column: number, row: number) => {
     const last = ledges.at(-1)

@@ -9,6 +9,7 @@ import { loot } from "./loot"
 import { moves } from "./moves"
 import { rooms } from "./rooms"
 import type { Shows, Tools } from "./show"
+import { spells } from "./spells"
 import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
 
@@ -23,6 +24,7 @@ const shows: Shows = {
   ...loot,
   ...moves,
   ...rooms,
+  ...spells,
   ...upgrades,
   ...weapons,
   // They are heard, or seen in the hero and on the cards.
@@ -30,6 +32,8 @@ const shows: Shows = {
   cards: nothing,
   browse: nothing,
   tooDear: nothing,
+  // A banner says it, and rings show where.
+  waveComes: nothing,
 }
 
 export const showEvent = (event: GameEvent, tools: Tools, run: Run) => {

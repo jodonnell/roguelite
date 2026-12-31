@@ -1,0 +1,41 @@
+import { ACROSS_STEPS, pivotOf, rodOf, SWING } from "@/src/sim/foes/moonbob"
+import { launch } from "@/src/sim/shots"
+import type { Champion } from "./champion"
+
+/** Where they come down: from the middle, 0, to where it is at its highest, 1. */
+const STARS = [0.25, 0.68, 1.1]
+const FLIGHT_STEPS = 62
+const GRAVITY = 0.32
+
+/**
+ * At the far end of its swing it sheds stars, and they fall on that side. So wait
+ * for it where it began, and be back under it when it is dizzy.
+ */
+export const moonbob: Champion = {
+  name: "Mother Gibbous",
+  size: 1.25,
+  health: 2.2,
+  chances: 12,
+  gold: 55,
+  trick: {
+    extra(foe, run) {
+      if (foe.mood !== "strike" || foe.moodSteps !== ACROSS_STEPS) return
+      const pivot = pivotOf(foe, run.rooms[run.at].grid)
+      const reach = Math.sin(SWING) * rodOf(foe, pivot)
+      const y = foe.y - foe.height / 2
+      STARS.forEach((far, i) => {
+        const steps = FLIGHT_STEPS + i * 8
+        launch(run, {
+          look: "star",
+          size: 34,
+          damage: 12,
+          gravity: GRAVITY,
+          x: foe.x,
+          y,
+          vx: (pivot.x + foe.facing * reach * far - foe.x) / steps,
+          vy: (foe.homeY - y) / steps - (GRAVITY * steps) / 2,
+        })
+      })
+    },
+  },
+}

@@ -1,3 +1,4 @@
+import { freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -10,6 +11,7 @@ import { draw, pick, seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import { offerWeapon, takeWeapon } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
+import { type SpellName, spells } from "@/src/sim/spells"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
@@ -93,6 +95,8 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   // Most have a weapon from the start, each with every hero in turn.
   const names = [null, ...(Object.keys(weapons) as WeaponName[])]
   const weapon = names[seed % names.length]
+  // Each has a spell from the start as well, and may find others.
+  const spell = pick(keeper, Object.keys(spells) as SpellName[])
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
 
@@ -123,6 +127,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     if (isAtBoss) enterRoom(run, boss, door)
     else if (seed % 2) visit(run)
     if (weapon) arm(run, weapon)
+    run.spell = freshSpell(spell)
     toughen(run)
     return run
   }

@@ -69,6 +69,8 @@ export type Stats = {
   fireflies: number
   fireflyDamage: number
   fireflyRest: number
+  /** How often it can cast a spell that it has found, until it has to fight again. */
+  casts: number
   /** Jumps in the air, on top of the one from the ground. */
   airJumps: number
   /** Dashes before the hero has to land again. */
@@ -152,8 +154,9 @@ export const PLAIN_STATS = {
   fireflies: 0,
   fireflyDamage: 0,
   fireflyRest: 0,
+  casts: 1,
   airJumps: 0,
-  dashes: 0,
+  dashes: 1,
   dashIsSafe: false,
   slamReach: 0,
   healthPerFoe: 0,
