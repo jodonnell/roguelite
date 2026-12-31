@@ -283,6 +283,7 @@ export const createGame = ({
       stats: statsOf(heir, from.levels, null, worn, from.deeds),
       color: startColorOf(from),
       gone: from.family.length,
+      met: from.met,
       // The first of all has a castle that teaches everything.
       isNew:
         from.family.length > 0 &&
@@ -343,6 +344,7 @@ export const createGame = ({
       levels,
       stats: statsOf(heir, levels),
       color: 0,
+      met: legacy.met,
       part,
       last: part,
       candles,
@@ -540,6 +542,7 @@ export const createGame = ({
             type === "room" ||
             type === "secret" ||
             type === "oddment" ||
+            type === "lordDoor" ||
             type === "wayOpened",
         )
         if (!day && isKept) save(run)

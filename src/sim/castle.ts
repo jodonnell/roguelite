@@ -14,6 +14,7 @@ import {
   type Side,
   wayOf,
 } from "./rooms/template"
+import { rowsFor } from "./threshold"
 import { showsWayOn } from "./waysOn"
 
 /**
@@ -412,6 +413,13 @@ const addHalls = (
   return true
 }
 
+/** Whether there is room for the great door of a lord at this way out. */
+const isForLord = (places: readonly Place[], { from, door }: Gap): boolean => {
+  const { template } = places[from]
+  const { grid, doors } = template.plan
+  return template.kind === "hall" && rowsFor(grid, doors[door]) > 0
+}
+
 /** Puts a lord as far away from the start as there is a place in these rooms. */
 const addLord = (
   keeper: Keeper,
@@ -421,7 +429,9 @@ const addLord = (
 ): boolean => {
   const distances = distancesIn(places)
   const farthest = Math.max(LEAST_WAY_TO_BOSS - 1, ...awayOf(places))
-  const gaps = gapsOf(places, halls).filter(({ from, door }) => {
+  const gaps = gapsOf(places, halls).filter((gap) => {
+    if (!isForLord(places, gap)) return false
+    const { from, door } = gap
     const { screen } = places[from].template.plan.doors[door]
     return (distances.get(keyOf(add(places[from], screen))) ?? 0) >= farthest
   })

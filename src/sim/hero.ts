@@ -48,7 +48,7 @@ const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
 const SPELL_WAIT_STEPS = 10
 const CONJURE_WAIT_STEPS = 10
-const TAKE_WAIT_STEPS = 6
+export const TAKE_WAIT_STEPS = 6
 
 /** What is left of the running speed while the sword is out, on the ground. */
 const SWING_SPEED = 0.35
