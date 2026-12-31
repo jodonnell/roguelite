@@ -52,6 +52,8 @@ type Result = Readonly<{
   roomsSeen: number
   /** Halls, treasure and all that it has cleared. */
   roomsCleared: number
+  /** The room of the boss that this castle has. */
+  boss: RoomName
   isAtBoss: boolean
   bossSteps: number
   bossLeft: number
@@ -176,6 +178,7 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
     fights: fights.size,
     roomsSeen: visits.size,
     roomsCleared: halls.length,
+    boss: run.castle.rooms[run.castle.boss].template,
     isAtBoss,
     bossSteps,
     bossLeft: isAtBoss && boss ? boss.health / kindOf(boss.kind).health : 0,

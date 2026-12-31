@@ -3,6 +3,7 @@
  *
  *   npm run balance                 all of it, in two or three minutes
  *   npm run balance legacies        heir after heir, until the boss is beaten
+ *   npm run balance bosses          each boss, with more and more gold spent
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
@@ -20,7 +21,7 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "heroes", "foes", "upgrades", "unhurt"]
+const parts = ["legacies", "bosses", "heroes", "foes", "upgrades", "unhurt"]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -225,6 +226,22 @@ if (isWanted("legacies")) {
       `Seconds that a won fight took: ${[...seconds].sort((a, b) => a - b).join(", ")}. In the middle: ${middle(seconds)}.`,
     )
   }
+}
+
+if (isWanted("bosses")) {
+  const rows = []
+  for (const spent of [0, 700, 1800]) {
+    const list = (await playAll(runs(60, { spent }))).flat()
+    for (const [boss, all] of countBy(list, (run) => run.boss)) {
+      rows.push({
+        boss,
+        "gold spent": spent,
+        runs: all.length,
+        ...summary(all),
+      })
+    }
+  }
+  print("Each boss, played decently", rows)
 }
 
 if (isWanted("heroes")) {
