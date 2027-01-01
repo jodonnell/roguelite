@@ -276,6 +276,15 @@ describe("a riposte", () => {
     expect(whatOf(strike(run).events)).toContain("riposte")
   })
 
+  it("is earned by a blow that falls a little short of her as well", () => {
+    const { run, foe } = facing(reach)
+    const { x, width } = run.hero
+    play(run, { dash: true }, 1)
+    Object.assign(foe, { mood: "strike", moodSteps: 0, vx: 0 })
+    foe.x = x + width / 2 + foe.width / 2 + 1.5 * CELL
+    expect(whatOf(play(run, {}, 2))).toContain("evade")
+  })
+
   it("is earned by a shot", () => {
     const run = alone("grandmother")
     run.hero.safeSteps = 0
