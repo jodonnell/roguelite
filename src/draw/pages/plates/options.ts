@@ -17,8 +17,8 @@ const PANEL: Points = [
 export const OPTIONS_OUTLINE = growBy(PANEL, 25)
 
 /** The rows that belong together have a bar of gold under them. */
-const LAST_OF_GROUP: readonly OptionRow[] = ["sounds", "screen", "runs"]
-export const ROW = { top: 190, height: 50, gap: 19 }
+const LAST_OF_GROUP: readonly OptionRow[] = ["sounds", "screen", "counts"]
+export const ROW = { top: 190, height: 47, gap: 16 }
 /** Where the panes of a row are. */
 export const OPTION_PANES = { x: 880, width: 620, gap: 9, height: 40 }
 

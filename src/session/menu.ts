@@ -37,6 +37,7 @@ export const OPTION_ROWS = [
   "rumble",
   "bindings",
   "runs",
+  "counts",
   "harm",
   "foes",
 ] as const
