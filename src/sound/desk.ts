@@ -1,7 +1,7 @@
 import { createCrowds } from "./crowds"
 import type { Cue } from "./cues"
 import { rankOf } from "./first"
-import { makeWay, type Output, synthAt } from "./output"
+import { makeWay, makeWayToWarn, type Output, synthAt } from "./output"
 import { playCue } from "./play"
 import { createVoices } from "./voices"
 
@@ -22,6 +22,7 @@ export const createDesk = (context: BaseAudioContext, output: Output) => {
       const synth = synthAt(context, output, cue.side, { share, rank })
       playCue("voices" in cue ? voices.of(cue.voices, synth) : synth, cue)
       if (cue.type === "heroHurt") makeWay(output, now)
+      if (rank === "warning") makeWayToWarn(output, now)
     },
   }
 }

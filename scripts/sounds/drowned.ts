@@ -143,7 +143,11 @@ export const findDrowned = (
         }
       }),
   )
-  const fair = warned.filter(({ seconds }) => seconds >= SHORTEST_WARNING)
+  const fair = warned.filter(
+    ({ at, seconds }) =>
+      seconds >= SHORTEST_WARNING &&
+      (at + seconds) * STEPS_PER_SECOND <= told.length,
+  )
 
   const busy = told.map(({ cues }) =>
     cues.filter(({ type }) => type !== "hush").map(({ type }) => type),

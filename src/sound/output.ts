@@ -9,6 +9,8 @@ export type Output = Readonly<{
   effects: GainNode
   /** The parts of the effects, by what makes way for what. */
   ranks: Readonly<Record<Rank, GainNode>>
+  /** All that is neither a warning nor a hurt hero goes on through this. */
+  rest: GainNode
   music: GainNode
 }>
 
@@ -101,19 +103,21 @@ export const createOutput = (context: BaseAudioContext): Output => {
     return bus
   }
   const effects = busWith(1, EFFECTS_ECHO)
-  const partOfEffects = () => {
+  const partOf = (bus: GainNode) => {
     const part = context.createGain()
-    part.connect(effects)
+    part.connect(bus)
     return part
   }
+  const rest = partOf(effects)
   return {
     all,
     effects,
     ranks: {
-      hurt: partOfEffects(),
-      warning: partOfEffects(),
-      other: partOfEffects(),
+      hurt: partOf(effects),
+      warning: partOf(effects),
+      other: partOf(rest),
     },
+    rest,
     music: busWith(MUSIC_LEVEL, MUSIC_ECHO),
   }
 }
@@ -148,6 +152,17 @@ export const makeWay = ({ ranks }: Output, at: number) => {
     gain.setTargetAtTime(LEFT[rank], at, 0.012)
     gain.setTargetAtTime(1, at + MAKES_WAY_SECONDS, 0.08)
   }
+}
+
+/** What is left of the rest as a warning begins: so little less that nobody notices. */
+const LEFT_TO_WARN = 0.7
+const WARNS_SECONDS = 0.35
+
+/** The rest is turned down a little, for a warning to be made out. */
+export const makeWayToWarn = ({ rest: { gain } }: Output, at: number) => {
+  gain.cancelScheduledValues(at)
+  gain.setTargetAtTime(LEFT_TO_WARN, at, 0.02)
+  gain.setTargetAtTime(1, at + WARNS_SECONDS, 0.1)
 }
 
 /**

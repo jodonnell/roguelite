@@ -25,7 +25,7 @@ const MUSIC_LEVEL = 0.5
 
 /** Lets each part out by itself as well, before anything turns it down. */
 const tapParts = (context: BaseAudioContext, output: Output) => {
-  const { ranks, music } = output
+  const { ranks, rest, music } = output
   const merger = context.createChannelMerger(2 + PARTS)
   merger.connect(context.destination)
   const tap = (from: AudioNode, channel: number, loud: number) => {
@@ -38,7 +38,7 @@ const tapParts = (context: BaseAudioContext, output: Output) => {
   tap(ranks.warning, 2, 1)
   tap(music, 3, MUSIC_LEVEL)
   tap(ranks.hurt, 4, 1)
-  tap(ranks.other, 4, 1)
+  tap(rest, 4, 1)
 }
 
 /** What is heard of these steps, for both ears. Or only the music of it, or all else. */
