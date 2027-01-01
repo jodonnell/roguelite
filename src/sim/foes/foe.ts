@@ -56,6 +56,8 @@ export type Foe = Body & {
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** For how long nothing that rolls or burns by itself hits it again: see `bumpFoe`. */
+  sparedSteps: number
   /** Steps for which it is held quite still, and does no harm. */
   heldSteps: number
   /** Something has hurt it since it was last at home. */

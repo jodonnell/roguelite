@@ -1,7 +1,7 @@
 import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { bumpFoe, hurtHero } from "@/src/sim/hurt"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** So many bones, from the one that holds it to the fluke. */
@@ -63,8 +63,8 @@ export const whaleTail: FurnitureKind = {
       bottom: tip.y + CELL,
     }
     for (const foe of run.rooms[run.at].foes) {
-      if (foe.stunSteps > 0 || !overlaps(under, boxOf(foe))) continue
-      hurtFoe(run, foe, FOE_DAMAGE, foe.x < tip.x ? -1 : 1)
+      if (!overlaps(under, boxOf(foe))) continue
+      bumpFoe(run, foe, FOE_DAMAGE, foe.x < tip.x ? -1 : 1)
     }
     if (run.hero.y > tip.y + CELL / 2 && overlaps(under, boxOf(run.hero))) {
       hurtHero(run, HERO_DAMAGE, tip.x - BONE_LONG, { piece: piece.kind })
