@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
-import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
+import { isReady } from "../look"
 
 /*
  * Finds that go along with the hero, or have to do with its dashes.
  */
 
-const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
 describe("a comet on a leash", () => {
   it("goes round the hero and hurts whom it meets, again and again", () => {
     const run = fieldWith(["cometOnALeash"])

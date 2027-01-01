@@ -12,6 +12,7 @@ import {
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "@/test/sim/play"
+import { foeOf } from "../look"
 
 const HALL = (floor: string) => `
 ################################
@@ -39,7 +40,6 @@ const runWith = (floor: string) => {
   for (const foe of run.rooms[run.at].foes) foe.stunSteps = 10_000
   return run
 }
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 const knackOf = ({ hero }: Run) => hero.knack as WarhorseKnack
 const gallops = (run: Run) => isGalloping(knackOf(run))
 const whatsOf = (events: ReturnType<typeof play>) =>

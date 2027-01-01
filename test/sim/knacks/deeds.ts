@@ -9,11 +9,10 @@ import type { Run } from "@/src/sim/state"
 import { throwTrinket } from "@/src/sim/trinkets/fly"
 import { play, playUntil } from "../play"
 import { knackIn, put } from "./arena"
+export { knacksIn as whatOf } from "../look"
+import { knacksIn } from "../look"
 
 /* What each hero does to foes with its knack, for the tests of what comes of it. */
-
-export const whatOf = (events: Run["events"]) =>
-  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 
 /** Something flies at the hero, and gets there in the next step. */
 export const shoot = (run: Run) => {
@@ -56,7 +55,7 @@ export const DEEDS: Readonly<
     (run) => {
       run.hero.safeSteps = 0
       shoot(run)
-      expect(whatOf(play(run, { spell: true }, 1))).toContain("ring")
+      expect(knacksIn(play(run, { spell: true }, 1))).toContain("ring")
       run.hero.safeSteps = 1e6
     },
   ],
@@ -83,7 +82,7 @@ export const DEEDS: Readonly<
   theft: [
     "magpie",
     (run) => {
-      expect(whatOf(play(run, { spell: true }, 14))).toContain("stole")
+      expect(knacksIn(play(run, { spell: true }, 14))).toContain("stole")
     },
   ],
   "the needle and a tug": [
@@ -92,14 +91,14 @@ export const DEEDS: Readonly<
       play(run, { spell: true }, 1)
       const isSewn = () => knackIn(run, "grandmother").knots.length > 0
       playUntil(run, () => isSewn() && run.freeze === 0)
-      expect(whatOf(play(run, { spell: true }, 1))).toContain("tug")
+      expect(knacksIn(play(run, { spell: true }, 1))).toContain("tug")
     },
   ],
   "a tug at two": [
     "grandmother",
     (run, foe) => {
       sewn(run, foe, put(run, "candleback", -4))
-      expect(whatOf(play(run, { spell: true }, 1))).toContain("tug")
+      expect(knacksIn(play(run, { spell: true }, 1))).toContain("tug")
     },
   ],
   "the burst of a door": [
@@ -111,7 +110,7 @@ export const DEEDS: Readonly<
       if (door) door.x = foe.x - (foe.x < x ? -1 : 1) * 100
       play(run, {}, 1)
       run.hero.spellRest = 0
-      expect(whatOf(play(run, { spell: true }, 1))).toContain("burst 0")
+      expect(knacksIn(play(run, { spell: true }, 1))).toContain("burst 0")
     },
   ],
   "a foe that bees fling": [

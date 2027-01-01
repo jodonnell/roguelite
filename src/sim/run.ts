@@ -74,6 +74,7 @@ import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeAcross } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
+import { stepFalls } from "./falls"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Luck, luckOf, NO_LUCK } from "./lucky/luck"
 import { placeLucky, stepLucky } from "./lucky/stepLucky"
@@ -103,7 +104,7 @@ import { placeKin, stepKin } from "./kin"
 import type { KinPlan } from "./kin/kin"
 import type { Panes } from "./secrets/window"
 import { planOf } from "./rooms/plans"
-import { type RoomTemplate, trapsOf } from "./rooms/template"
+import { isHighUp, type RoomTemplate, trapsOf } from "./rooms/template"
 import { layToSleep, stepSleepers } from "./sleep"
 import { sendMore, stepSiege } from "./siege"
 import { foldSpikes } from "./spikes"
@@ -279,6 +280,7 @@ export const startRun = ({
       color,
       furnitureIn(room),
       trapsOf(rooms[castle.rooms[room].template]),
+      isHighUp(rooms[castle.rooms[room].template]),
     ),
   )
   const lordDoors = hangDoors(castle, inside, met)
@@ -524,6 +526,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   meetFoes(run)
   touchFoes(run)
   touchSpikes(run)
+  stepFalls(run)
   tellKnack(run, "after")
   hearBought(run)
   watchSpells(run)

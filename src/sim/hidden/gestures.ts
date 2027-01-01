@@ -13,3 +13,15 @@ const standsBy = ({ hero }: Run, { x, y }: Spot, within: number) =>
 /** Whether it kneels there, and does nothing else. */
 export const kneelsBy = (run: Run, at: Spot, within: number) =>
   run.hero.held.down && standsBy(run, at, within)
+
+/** Whether the hero stands before something so wide, and holds up to go in. */
+export const asksIn = (
+  { hero }: Run,
+  { x, y }: Spot,
+  { width }: Readonly<{ width: number }>,
+) =>
+  hero.held.up &&
+  hero.isGrounded &&
+  hero.move === "free" &&
+  Math.abs(hero.x - x) < width / 2 &&
+  Math.abs(hero.y - y) < 2

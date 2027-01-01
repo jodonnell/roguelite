@@ -1,6 +1,7 @@
 import { goTo } from "@/src/sim/hidden/goIn"
+import { asksIn } from "@/src/sim/hidden/gestures"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, tell } from "./piece"
+import { type FurnitureKind, tell, turnBy } from "./piece"
 
 export const OSBERTS = { width: 120, height: 200 }
 const OPENS_STEPS = 34
@@ -12,16 +13,11 @@ export const lastRoomBefore = ({ castle }: Run) =>
 /** His other door. Who holds up before it comes out next to the lord of this part. */
 export const osbertsDoor: FurnitureKind = {
   step(piece, run) {
-    const { hero, hidden } = run
-    const isAsked =
-      hero.held.up &&
-      hero.isGrounded &&
-      hero.move === "free" &&
-      Math.abs(hero.x - piece.x) < OSBERTS.width / 2 &&
-      Math.abs(hero.y - piece.y) < 2
+    const { hidden } = run
+    const isAsked = asksIn(run, piece, OSBERTS)
     if (isAsked && piece.turn === 0) tell(run, piece, "opens")
     const by = (isAsked ? 1 : -1) / OPENS_STEPS
-    piece.turn = Math.max(0, Math.min(1, piece.turn + by))
+    turnBy(piece, by)
     if (piece.turn >= 1 && !hidden.going) goTo(run, lastRoomBefore(run))
   },
 }

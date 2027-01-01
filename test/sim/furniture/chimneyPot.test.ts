@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
+import { PLAIN_STATS } from "@/src/sim/stats"
 import { play, playUntil } from "../play"
-import { ledgeOf, pieceOf, roomWith, strikeAt } from "./roomWith"
+import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
 const roofs = (rows = {}) => roomWith("chimneyPot", { 10: "1.....1", ...rows })
 /** Puts a foe right over a pot, and holds it there. */
@@ -44,5 +45,36 @@ describe("the chimney pots", () => {
     strikeAt(run)
     expect(pieceOf(run, 1).steps).toBe(steps)
     playUntil(run, () => pieceOf(run, 1).state === "")
+  })
+
+  it("cough one after the other, as it runs along the flue", () => {
+    const run = roomWith("chimneyPot", { 10: "1.....1.....1" })
+    strikeAt(run)
+    playUntil(run, () => pieceOf(run, 1).state === "puffs")
+    expect(pieceOf(run, 2).state).toBe("waits")
+    playUntil(run, () => pieceOf(run, 2).state === "puffs")
+    expect(pieceOf(run, 1).state).toBe("")
+    expect(pieceOf(run).state).toBe("chokes")
+    playUntil(run, () => pieceOf(run).state === "")
+  })
+
+  it("lift whoever stands on them, far higher than a jump", () => {
+    const run = roomWith("chimneyPot", { 14: "1.....1" }, 18)
+    setOn(run)
+    // On the other one
+    run.hero.x = pieceOf(run, 1).homeX
+    play(run, {}, 2)
+    const { y } = run.hero
+    expect(run.hero.isGrounded).toBe(true)
+    strikeAt(run)
+    const { health } = run.hero
+    let top = y
+    playUntil(run, () => pieceOf(run, 1).state === "puffs")
+    for (let step = 0; step < 80; step += 1) {
+      play(run, {}, 1)
+      top = Math.min(top, run.hero.y)
+    }
+    expect(y - top).toBeGreaterThan(1.5 * (PLAIN_STATS.jumpSpeed ** 2 / 2))
+    expect(run.hero.health).toBe(health)
   })
 })

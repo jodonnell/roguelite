@@ -6,8 +6,8 @@ import type { Run } from "@/src/sim/state"
 import { LONGEST, MEAL } from "@/src/sim/weapons/ways/dachshund"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, lostBy, wield } from "./wield"
+import { isFree } from "../look"
 
-const isFree = ({ hero }: Run) => hero.move === "free"
 const dogOf = (run: Run) => craftIn(run.hero, "dachshund")
 const grown = (size: number) => {
   const run = wield("dachshund", HALL)

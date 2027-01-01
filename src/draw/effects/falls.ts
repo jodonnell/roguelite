@@ -116,10 +116,8 @@ export const falls = {
       beams(at, 300 * large, [...colors, ...GOLD], 24)
       if (!isLast) after(4, () => ring(at, 210 * large, [...colors, WHITE], 22))
     }
-    if (!isLast) {
-      ring(at, 130 * large, colors)
-      return
-    }
+    // A ring is for danger and for what is done: its pieces say that it fell.
+    if (!isLast) return
     // The last blow of a room: all of it is about to light up from here.
     ring(at, 330, [...GOLD, ...colors, WHITE], 30)
     beams(at, 430, GOLD, 38)

@@ -1,10 +1,8 @@
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { hitTraps } from "@/src/sim/stepTraps"
 import { needleAt } from "@/src/sim/traps/needle"
-import { farOf } from "@/src/sim/traps/trap"
 import { play, playUntil } from "../play"
-import { hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
+import { hallWith, isHurt, putFoe, putHero, strikeFar, trapIn } from "./stage"
 import { PLANS } from "./plans"
 
 /** Somebody who has walked so far that the needle is on its way. */
@@ -13,11 +11,6 @@ const pulled = () => {
   putHero(run, trap.box.left + CELL)
   playUntil(run, () => trapIn(run).mood === "strike", { right: true })
   return run
-}
-const reel = (run: Run) => {
-  const { x, y } = farOf(trapIn(run))
-  const box = { left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 }
-  hitTraps(run, box, { direction: 1, isPlunge: false, struck: [] })
 }
 
 describe("the needle", () => {
@@ -68,7 +61,7 @@ describe("the needle", () => {
     play(run, {}, 60)
     const placeOf = () => needleAt(trapIn(run), trapIn(run).at)
     const before = placeOf()
-    reel(run)
+    strikeFar(run)
     playUntil(run, () => trapIn(run).mood === "strike")
     playUntil(run, () => trapIn(run).mood === "rest")
     expect(placeOf().x).toBeGreaterThan(before.x + 4 * CELL)

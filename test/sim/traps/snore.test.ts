@@ -1,8 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import { NO_INPUT } from "@/src/sim/input"
-import { hitTraps } from "@/src/sim/stepTraps"
 import { slatesOf } from "@/src/sim/traps/snore"
-import { farOf } from "@/src/sim/traps/trap"
 import { play, playUntil } from "../play"
 import {
   FLOOR,
@@ -10,6 +8,7 @@ import {
   isHurt,
   putFoe,
   putHero,
+  strikeFar,
   trapIn,
   until,
 } from "./stage"
@@ -24,11 +23,6 @@ const build = (run: Run, column: number) => {
   for (let row = FLOOR - 3; row < FLOOR; row += 1) {
     run.rooms[run.at].grid[row][column] = "solid"
   }
-}
-const tickle = (run: Run) => {
-  const { x, y } = farOf(trapIn(run))
-  const box = { left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 }
-  hitTraps(run, box, { direction: -1, isPlunge: false, struck: [] })
 }
 
 describe("the wind that snores", () => {
@@ -104,7 +98,7 @@ describe("the wind that snores", () => {
     putHero(run, 2 * CELL)
     play(run, {}, 5)
     expect(trapIn(run).mood).toBe("idle")
-    tickle(run)
+    strikeFar(run, -1)
     expect(trapIn(run).mood).toBe("windup")
     const { step } = run
     until(run, "strike")
@@ -120,7 +114,7 @@ describe("the wind that snores", () => {
     putHero(run, 2 * CELL)
     const foe = putFoe(run, 21 * CELL)
     const { x, health } = foe
-    tickle(run)
+    strikeFar(run, -1)
     playUntil(run, () => foe.health < health)
     expect(foe.x).toBeGreaterThan(x)
     expect(isHurt(run)).toBe(false)

@@ -15,7 +15,7 @@ export const LIP_HEIGHT = 17
 export const LIP = {
   colors: ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"],
   light: 1.02,
-  unlit: 0.86,
+  unlit: 1,
   inner: 3.2,
   lead: 5,
   even: 0.4,

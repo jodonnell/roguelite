@@ -1,7 +1,7 @@
 import { kneelsBy } from "@/src/sim/hidden/gestures"
 import { scatterGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, setState, tell } from "./piece"
+import { type FurnitureKind, type Piece, setState, tell, turnBy } from "./piece"
 
 /** The shell with the slot, before which one kneels. */
 export const TILL = { width: 150, height: 92 }
@@ -41,7 +41,7 @@ export const oldCarp: FurnitureKind = {
     const { lore, owed } = run.hidden
     const isAsked = kneelsBy(run, piece, WITHIN)
     const by = isAsked || piece.state === "paid" ? COMES_BY : -COMES_BY / 2
-    piece.turn = Math.max(0, Math.min(1, piece.turn + by))
+    turnBy(piece, by)
     const slot = { x: piece.x, y: piece.y - TILL.height }
     // Who was paid has to get up before it can leave something again.
     if (piece.state === "paid") {

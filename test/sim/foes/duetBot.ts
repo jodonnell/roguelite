@@ -9,6 +9,7 @@ import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { atBoss } from "../play"
 import { clone } from "@/test/bot/clone"
+import { foesOf } from "../look"
 
 /*
  * Plays the fight with the pair. It tries out a few things that a player might do
@@ -122,7 +123,6 @@ const skips = (run: Run, late: number): boolean | null => {
 const FELLED = 500
 const healthOf = (foes: readonly Foe[]) =>
   foes.reduce((sum, { health }) => sum + health + FELLED, 0)
-const foesOf = (run: Run) => run.rooms[run.at].foes
 
 /** How good it is to be there: near one that can be hit, and not in a corner. */
 const placeWorth = (run: Run): number => {

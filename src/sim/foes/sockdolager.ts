@@ -43,7 +43,7 @@ const SLATE_SIZE = 42
 /** One rattles for so long before it comes off. */
 const SLATE_RATTLES = 28
 
-const EMPTIED = "empty"
+export const EMPTIED = "empty"
 
 /** How strongly it blows now: to the right above 0, and to the left below. */
 export const windOf = ({ mood, moodSteps, attack, facing }: Foe): number => {

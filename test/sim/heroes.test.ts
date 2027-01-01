@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import type { Run } from "@/src/sim/state"
 import { play, runIn } from "./play"
+import { foeOf } from "./look"
 
 const names = Object.keys(heroes) as HeroName[]
 
@@ -28,7 +28,6 @@ ${floor}
   }
   return run
 }
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 
 /** The health that one press of a button takes from the foe. */
 const taken = (

@@ -1,4 +1,4 @@
-import { boxOf, type Box } from "@/src/sim/body"
+import { boxOf, type Box, type Direction } from "@/src/sim/body"
 import { type FurnitureName, allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
@@ -49,7 +49,8 @@ export const setOn = (run: Run, which = 0, speed = 1) => {
 }
 
 /** Strikes one of its boxes. */
-export const strikeAt = (run: Run, which = 0) => {
+export const strikeAt = (run: Run, which = 0, way?: Direction) => {
+  if (way) run.hero.facing = way
   const box: Box =
     kindIn(run).boxes?.(pieceOf(run), run)[which] ?? boxOf(run.hero)
   return strikeFurniture(run, box, [])

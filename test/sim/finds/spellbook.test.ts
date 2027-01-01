@@ -8,15 +8,10 @@ import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
+import { swing } from "./swing"
+import { isReady } from "../look"
 
 const SPELLS = findNames.filter((name) => findOf(name).theme === "spells")
-const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
-const swing = (run: Run) => {
-  playUntil(run, isReady)
-  run.hero.facing = 1
-  const events = play(run, { attack: true }, 1)
-  return [...events, ...playUntil(run, isReady)]
-}
 const withSpell = (finds: readonly FindName[]) => {
   const run = fieldWith(finds, { ownAttack: null })
   // It harms nobody by itself.
