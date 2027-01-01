@@ -1,6 +1,6 @@
 import { CELL, type Grid } from "@/src/sim/grid"
-import { type RoomName, rooms } from "@/src/sim/rooms"
-import { gridWith, type Plan, readPicture } from "@/src/sim/rooms/template"
+import { planOf } from "@/src/sim/rooms/plans"
+import { gridWith } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
 import type { Laid } from "./secret"
 
@@ -8,14 +8,6 @@ import type { Laid } from "./secret"
  * Walls that give way for good. The glass of a room isn't painted anew for that: it
  * stays as it was, and what has come open is drawn over it by the piece that did it.
  */
-
-const plans = new Map<RoomName, Plan>()
-/** What a room is like with all its doors. Each picture is read once, as that takes a while. */
-export const planOf = (template: RoomName): Plan => {
-  const plan = plans.get(template) ?? readPicture(rooms[template])
-  plans.set(template, plan)
-  return plan
-}
 
 /** Keeps how the room was, for whoever painted it. */
 const remember = (room: Room) => {

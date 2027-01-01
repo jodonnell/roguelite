@@ -27,6 +27,7 @@ export type TrinketName = keyof typeof trinkets
 export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   battledore: "ribbon",
   biter: "ribbon",
+  bridegone: "brass",
   buttress: "brass",
   candleback: "flame",
   circumspect: "brass",

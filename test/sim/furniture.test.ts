@@ -3,6 +3,7 @@ import type { Box } from "@/src/sim/body"
 import { overlaps } from "@/src/sim/body"
 import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
 import { type FurnitureKind, KEEPS_QUIET } from "@/src/sim/furniture/piece"
+import { setFlight } from "@/src/sim/foes/bridegoneWays"
 import { createFoe } from "@/src/sim/stepFoes"
 import { askedOf, strikeFurniture } from "@/src/sim/stepFurniture"
 import { CELL } from "@/src/sim/grid"
@@ -81,6 +82,14 @@ const inRoom = (kind: FurnitureName) => {
     const her = createFoe("eiderdowager", 900, CELL * 6, CELL * 15)
     const pulls = { attack: "recoil", mood: "windup" } as const
     run.rooms[run.at].foes.push(Object.assign(her, pulls))
+  }
+  // And this one coughs only while somebody is in it.
+  if (kind === "flue") {
+    const him = createFoe("bridegone", 900, CELL * 6, CELL * 15)
+    run.rooms[run.at].foes.push(him)
+    play(run, {}, 1)
+    Object.assign(him, { attack: "pots", mood: "windup" })
+    setFlight(him, { on: pieceOf(run).id, rush: 1000 })
   }
   return run
 }

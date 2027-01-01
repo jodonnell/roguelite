@@ -3,12 +3,12 @@ import type { Before } from "./attractions"
 import { hasRoom, parts } from "./parts"
 import { draw, type Keeper, pick, shuffled } from "./random"
 import { type RoomName, rooms } from "./rooms"
+import { planOf } from "./rooms/plans"
 import {
   type Door,
   isSameScreen,
   type Kind,
   type Plan,
-  readPicture,
   type Screen,
   screenAt,
   type Side,
@@ -109,7 +109,7 @@ const templates: readonly Omit<Template, "isNew">[] = (
 ).map((name) => ({
   name,
   kind: rooms[name].kind,
-  plan: readPicture(rooms[name]),
+  plan: planOf(name),
 }))
 /** The rooms that this part of a castle may have by now. */
 const openIn = ({ has, isNew }: Almanac, part: number): Template[] =>
@@ -187,28 +187,31 @@ const fitsIn = (
   places: readonly Place[],
   gaps: readonly Gap[],
   mostScreens = Infinity,
+  map: ReadonlyMap<number, number> = mapOf(places),
 ): Fit[] => {
-  const map = mapOf(places)
   const small = templates.filter((one) => countOf(one) <= mostScreens)
-  return gaps.flatMap((gap) => {
+  const fits: Fit[] = []
+  // Plain loops over numbers, as most of the time that a castle takes goes by in here.
+  for (const gap of gaps) {
     const { template: here } = places[gap.from]
     const door = here.plan.doors[gap.door]
     const to = behind(places[gap.from], door)
-    if (map.has(keyOf(to))) return []
-    return small.flatMap((template) =>
-      template.plan.doors.flatMap(({ side, screen }, by) => {
-        if (side !== OPPOSITE[door.side]) return []
-        const at = {
-          column: to.column - screen.column,
-          row: to.row - screen.row,
-        }
-        const isFree = template.plan.screens.every(
-          (one) => !map.has(keyOf(add(at, one))),
+    if (map.has(keyOf(to))) continue
+    for (const template of small) {
+      const { doors, screens } = template.plan
+      for (const [by, { side, screen }] of doors.entries()) {
+        if (side !== OPPOSITE[door.side]) continue
+        const column = to.column - screen.column
+        const row = to.row - screen.row
+        const key = keyOf({ column, row })
+        const isTaken = screens.some((one) =>
+          map.has(key + one.row * MAP_WIDE + one.column),
         )
-        return isFree ? [{ gap, template, at, by }] : []
-      }),
-    )
-  })
+        if (!isTaken) fits.push({ gap, template, at: { column, row }, by })
+      }
+    }
+  }
+  return fits
 }
 
 const link = (places: Place[], { from, door }: Gap, to: number, by: number) => {
@@ -361,7 +364,7 @@ const nearGapsOf = (
   deep: number,
 ): Gap[] => {
   const distances = distancesIn(places)
-  const farthest = Math.max(...awayOf(places))
+  const farthest = Math.max(...awayOf(places, distances))
   return gapsOf(places, from).filter(({ from: room, door }) => {
     const { screen } = places[room].template.plan.doors[door]
     const away = distances.get(keyOf(add(places[room], screen))) ?? Infinity
@@ -438,11 +441,13 @@ const addHalls = (
       .map((_, room) => room)
       .slice(first)
       .slice(-GROWS_FROM)
+    // Each hall of the queue is tried, so what is the same for all is found out once.
+    const map = mapOf(places)
     const gaps = gapsOf(places, from).filter((gap) => isGoodGap(places, gap))
     // The start is one of the places. Each hall to come needs a screen at least.
     const toCome = Math.max(0, LEAST_HALLS - places.length)
     const most = Math.max(1, left - toCome) + MOST_OVER
-    const fitsOf = (one: Template) => fitsIn([one], places, gaps, most)
+    const fitsOf = (one: Template) => fitsIn([one], places, gaps, most, map)
     const isLast = (one: Template) =>
       left <= countOf(one) && places.length >= LEAST_HALLS
     // A lord comes after them, so one of them has room for a great door. The only one
@@ -546,13 +551,13 @@ const layOut = (
   // What is still to come takes places away, and adds none. So most of the castles that
   // are of no use are known by now, and most of the time is saved.
   if (!hasLodger) {
-    const sofar = finish(places)
     const isLong = (far: number) => relaxed > 1 || far + 1 >= SHORT
-    const isGood = gapsForLord(places, halls).some(
-      ({ gap, far }) =>
-        isLong(far) && (relaxed > 2 || hasSideHallIf(sofar, gap.from)),
-    )
-    if (!isGood) return null
+    const ends = gapsForLord(places, halls).filter(({ far }) => isLong(far))
+    if (ends.length === 0) return null
+    const sofar = finish(places)
+    const isGood = ({ gap }: (typeof ends)[number]) =>
+      relaxed > 2 || hasSideHallIf(sofar, gap.from)
+    if (!ends.some(isGood)) return null
   }
 
   let lodger: number | null = null
@@ -651,14 +656,14 @@ const tryCastle = (
     : null
 }
 
-export const buildCastle = (
+const buildAnew = (
   keeper: Keeper,
-  almanac: Almanac = ALL_OPEN,
-  wishes: Wishes = {},
+  all: readonly Template[],
+  wishes: Wishes,
 ): Castle => {
   const { hasTraps = true, part = 0 } = wishes
   const { lord = parts[part].boss } = wishes
-  const open = openIn(almanac, part).filter(
+  const open = all.filter(
     ({ kind, name }) =>
       (hasTraps || kind !== "trap") && (kind !== "boss" || name === lord),
   )
@@ -674,6 +679,39 @@ export const buildCastle = (
       if (castle) return castle
     }
   }
+}
+
+/** Secret ways are added to the exits of a castle while it is played. */
+const copyOf = (castle: Castle): Castle => ({
+  ...castle,
+  rooms: castle.rooms.map((room) => ({ ...room, exits: [...room.exits] })),
+})
+
+/** The last few castles, each by what it was built from, with the numbers after it. */
+const kept = new Map<string, Readonly<{ castle: Castle; random: number }>>()
+const MOST_KEPT = 4
+
+/**
+ * Each page between two runs looks ahead at the next castle, and then somebody goes into
+ * it. Those who show something there begin in a castle too. All of these are the same
+ * each time, and may take long, so the last few are kept.
+ */
+export const buildCastle = (
+  keeper: Keeper,
+  almanac: Almanac = ALL_OPEN,
+  wishes: Wishes = {},
+): Castle => {
+  const open = openIn(almanac, wishes.part ?? 0)
+  const names = open.map(({ name, isNew }) => [name, isNew])
+  const from = JSON.stringify([keeper.random, names, wishes])
+  const known = kept.get(from)
+  const castle = known?.castle ?? buildAnew(keeper, open, wishes)
+  if (known) keeper.random = known.random
+  // The one that was asked for last is the last to go.
+  kept.delete(from)
+  kept.set(from, { castle, random: keeper.random })
+  for (const old of [...kept.keys()].slice(0, -MOST_KEPT)) kept.delete(old)
+  return copyOf(castle)
 }
 
 /**

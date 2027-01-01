@@ -23,8 +23,20 @@ const RUNS_FROM = 0.95
 export const HASTE_FROM = 8
 const COMES_IN = 14
 const GOES_IN = 5
+/** On the washing it gets there sooner. */
+const SPRINGS_IN = 6
 /** So far before a ledge, spikes or a wall it is as slow as ever. */
 const SEES = 4.5 * CELL
+
+/** The washing of the Bridegone springs under whoever runs on it, also while he is there. */
+const isOnWashing = ({ hero, rooms, at }: Run): boolean =>
+  rooms[at].pieces.some(
+    ({ kind, state, homeX, homeY, length }) =>
+      kind === "washLine" &&
+      state !== "slack" &&
+      hero.y === homeY &&
+      Math.abs(hero.x - homeX) <= (length * CELL) / 2,
+  )
 
 /** Whether there is nothing in this room that one would have to fight or flee. */
 const isQuiet = (run: Run): boolean => {
@@ -58,6 +70,11 @@ const isRunning = (hero: Hero, speed: number) => {
 /** Makes up its mind, before the hero moves. */
 export const makeHaste = (run: Run) => {
   const { hero, stats } = run
+  if (hero.isGrounded && isOnWashing(run)) {
+    const isOff = isRunning(hero, stats.speed * run.odd.pace)
+    hero.haste = isOff ? Math.min(1, hero.haste + 1 / SPRINGS_IN) : 0
+    return
+  }
   if (!isQuiet(run)) {
     hero.haste = 0
     hero.ranFor = 0

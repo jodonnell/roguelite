@@ -30,6 +30,13 @@ const MOST = 4
 /** What a bowl does good, as a part of all of a lord's health. */
 const HEALS = 0.1
 
+/** In a long hall it comes in no farther from the hero: what is a screen away rests. */
+const FARTHEST = 28 * CELL
+const nearer = ({ hero }: Run, bowl: Foe): Foe => {
+  bowl.x = Math.max(hero.x - FARTHEST, Math.min(hero.x + FARTHEST, bowl.x))
+  return bowl
+}
+
 export const newSoup = (): Soup => ({ steps: 0, bowls: 0, whole: {} })
 
 const isLord = ({ kind }: Foe) => !!kindOf(kind).isBoss
@@ -62,7 +69,7 @@ const send = (run: Run, room: Room, lord: Foe) => {
   const places = [4, 5, 6, 8].flatMap((row) =>
     sides.map((x) => createFoe("tureen", nextIdIn(room), x, top + row * CELL)),
   )
-  const bowl = places.find((one) => isFree(room, boxOf(one)))
+  const bowl = places.find((one) => isFree(room, boxOf(nearer(run, one))))
   if (!bowl) return
   bowl.aimX = lord.id
   room.foes.push(bowl)

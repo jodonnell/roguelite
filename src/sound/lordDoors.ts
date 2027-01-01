@@ -133,6 +133,26 @@ const behind: Partial<Record<RoomName, Behind>> = {
       thump(later(synth, 0.74), 40, 0.5, 0.36, 0.2)
     },
   },
+  longRoofs: {
+    /** Somebody runs past over the slates, and something comes after him. */
+    through(synth, beat) {
+      for (const after of beats(7, 0.8)) {
+        knock(synth, { pitch: 260, after, loud: 0.14 })
+      }
+      for (const [i, after] of beats(beat % 2 ? 6 : 4, 0.9).entries()) {
+        const pitch = pitchOf(["C5", "F5", "A4"][i % 3])
+        const kettle = { after: 0.24 + after, length: 0.1, loud: 0.13 }
+        bell(synth, { pitch, bent: 0.05, ...kettle })
+      }
+    },
+    opens(synth) {
+      for (const after of beats(6, 0.5)) {
+        knock(synth, { pitch: 300, after, loud: 0.2 })
+      }
+      const kettle = { length: 0.3, loud: 0.3, bent: 0.05 }
+      bell(synth, { pitch: pitchOf("F5"), after: 0.6, ...kettle })
+    },
+  },
   recordHall: {
     /** He writes, and stops, and crosses it out. */
     through(synth, beat) {
@@ -159,6 +179,7 @@ const EVENED: Partial<Record<RoomName, number>> = {
   dryingLoft: 1.7,
   topDrawer: 1.4,
   weighHouse: 2.2,
+  longRoofs: 1.9,
   recordHall: 2,
 }
 

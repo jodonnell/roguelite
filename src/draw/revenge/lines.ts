@@ -55,6 +55,14 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     ],
     pleased: ["Hm. Just like #.", "Flat. It was the same with #."],
   },
+  bridegone: {
+    comes: [
+      "# wouldn't take no. It took my",
+      "# caught up with me. And with my",
+      "I told #, and I tell you: mind my",
+    ],
+    pleased: ["I did say no to #, too.", "Tell #: it isn't you, it's me."],
+  },
   stenotaph: {
     comes: [
       "See under #: my",
