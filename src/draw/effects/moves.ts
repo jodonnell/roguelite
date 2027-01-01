@@ -32,12 +32,15 @@ export const moves = {
   },
   bounce(event, { burst, crack, glow, shakeBy }, run) {
     const bladeLight = bladeLightOf(run)
-    crack(event, {
-      way: -Math.PI / 2,
-      reach: 74,
-      colors: [WHITE, ...bladeLight],
-      count: 7,
-    })
+    // On a foe there is the mark of the blow.
+    if (!run.events.some(({ type }) => type === "foeHit")) {
+      crack(event, {
+        way: -Math.PI / 2,
+        reach: 74,
+        colors: [WHITE, ...bladeLight],
+        count: 7,
+      })
+    }
     glow(event, 110, bladeLight[1], 10)
     burst(event, { count: 5, colors: bladeLight, vy: -7, size: 36 })
     shakeBy(7)
