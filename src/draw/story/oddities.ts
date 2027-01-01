@@ -34,8 +34,8 @@ export const ODD_LINES: Readonly<
   ],
   wake: ["Where were we, said %."],
   helpedUp: [
-    "The great-aunt would not hear of it.",
-    "Death came for %, and met a relative.",
+    "The chairwoman would not hear of it.",
+    "Death came for %, and met the chairwoman.",
   ],
   hatOn: [
     "It suited nobody, so % wore it.",

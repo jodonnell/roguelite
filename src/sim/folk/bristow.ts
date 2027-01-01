@@ -108,7 +108,7 @@ export const bristow: Folk = {
       lines: [
         "Here. I have sat on it for long enough. It is a receipt.",
         {
-          text: "The castle was paid for. By your family. Twice.",
+          text: "The castle was paid for. By the ringers. Twice.",
           mood: "sad",
         },
         "I was the clerk. I said that I had lost it. I don't like to be shouted at.",

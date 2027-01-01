@@ -1,5 +1,5 @@
 /*
- * What the family calls its children. Each name is short enough for the glass
+ * What the ringers are called. Each name is short enough for the glass
  * that it is written on.
  */
 

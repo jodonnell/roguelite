@@ -30,7 +30,7 @@ export const bellWords = ({ isFirst }: Tale) =>
   isFirst
     ? [
         "At the top hung a bell of glass. It had gone dark.",
-        "It had a pane for each of the family.",
+        "It had a pane for each of the ringers.",
       ]
     : ["There were a few more panes to light."]
 

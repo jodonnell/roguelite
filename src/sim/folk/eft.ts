@@ -88,7 +88,7 @@ export const eft: Folk = {
     {
       needs: 3,
       lines: [
-        "Beaten three times by one family. The castle heard. It laughed plaster.",
+        "Beaten three times by bell ringers. The castle heard. It laughed plaster.",
         {
           text: "It gave them back! It is tired of walking, it says. Look. Knees!",
           mood: "pleased",

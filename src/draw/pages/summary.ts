@@ -422,7 +422,8 @@ export const createSummaryPage = (hands: Hands): Page => {
       panes.addChild(...all.map((pane) => pane.view))
       const place = placeOfPane(FAMILY_ROW / 2)
       gone.position.set(place.x - 70, 142)
-      gone.text = out > 0 ? `The family, and ${out} before them` : "The family"
+      gone.text =
+        out > 0 ? `The ringers, and ${out} before them` : "The ringers"
     },
     draw({ screen }, { seconds, shown: part }) {
       if (!run) return
