@@ -6,11 +6,11 @@
 
 Heirs 3 to 8 of the same 23 families, decent bots (`scripts/balance.mjs way`, changed to play each family each way). In brackets: the difference from before, and where it lies in 95 of 100 draws.
 
-| | before | on top of the chest | shared, as it is now |
-| --- | --- | --- | --- |
-| have a find | 62% | 95% | 96% (+33, 23 to 44) |
-| reach the first lord | 20% | 32% (+12, 1 to 23) | 25% (+4, -7 to 17) |
-| beat it | 9% | 22% (+12, 1 to 25) | 9% (-1, -12 to 11) |
+|                      | before | on top of the chest | shared, as it is now |
+| -------------------- | ------ | ------------------- | -------------------- |
+| have a find          | 62%    | 95%                 | 96% (+33, 23 to 44)  |
+| reach the first lord | 20%    | 32% (+12, 1 to 23)  | 25% (+4, -7 to 17)   |
+| beat it              | 9%     | 22% (+12, 1 to 25)  | 9% (-1, -12 to 11)   |
 
 With so few families a small gain can't be ruled out: they clear 0.4 rooms more.
 
