@@ -1044,6 +1044,7 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       gone,
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
+      hoard: legacy.hoard,
       known: gone > 0 ? legacy.folk : undefined,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
