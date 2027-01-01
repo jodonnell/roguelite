@@ -55,6 +55,7 @@ const NAMESAKES: Readonly<Record<string, readonly string[]>> = {
     "weddingBells",
     "windChime",
   ],
+  answers: ["pocketWatch"],
   drawer: ["drawer", "stuckDrawer"],
   thinWall: ["thinWall", "farDoor", "litDoor", "sealedDoor"],
   /** What all that fights has in common. */

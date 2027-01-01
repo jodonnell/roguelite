@@ -67,6 +67,13 @@ export const bells: Sounds = {
       bar(synth, { pitch: i % 2 ? 880 : 1046, after, length: 0.05, loud: 0.3 })
     }
   },
+  // It ticks slower and slower, and then it doesn't.
+  "pocketWatch stops"(synth) {
+    for (const [i, after] of [0, 0.09, 0.22, 0.42].entries()) {
+      bar(synth, { pitch: 784 - i * 130, after, length: 0.07, loud: 0.32 })
+    }
+    ring("D4", 1)(later(synth, 0.55))
+  },
   // The two are half a tone apart, and proud of it.
   "twinBells ringsLow": ring("E4", 1.5, 0.004),
   "twinBells ringsHigh": ring("F4", 1.5, 0.004),

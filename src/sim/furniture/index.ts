@@ -7,6 +7,7 @@ import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import { deskBell, ham, pan, pocketWatch, weddingBells } from "./answers"
 import { dangler } from "./dangler"
 import { cork } from "./cork"
 import { diary } from "./diary"
@@ -191,7 +192,7 @@ const everything = () =>
     chandelier,
     cheese,
     cork,
-    deskBell: dangler,
+    deskBell,
     diary,
     dinnerGong,
     doorman,
@@ -202,7 +203,7 @@ const everything = () =>
     leadBed,
     leftBehind,
     nobodysLamp,
-    ham: dangler,
+    ham,
     drum,
     elastic,
     flatIron,
@@ -218,12 +219,12 @@ const everything = () =>
     moth,
     mouseTrap,
     nightLamp,
-    pan: dangler,
+    pan,
     ownHouse,
     echoBell,
     thrownBell,
     pennyJam,
-    pocketWatch: dangler,
+    pocketWatch,
     popUp,
     readingPile,
     rose,
@@ -250,7 +251,7 @@ const everything = () =>
     washLine,
     waxLid,
     weatherPair,
-    weddingBells: dangler,
+    weddingBells,
     windChime: dangler,
     whaleTail,
     // These are the parts of secrets: see `src/sim/secrets/`.
