@@ -142,6 +142,17 @@ export const cakeHealth = (run: Run): number => cakeWorth(run, CAKE_HEALTH)
 export const spillCake = (run: Run, x: number, y: number) =>
   spill(run, { look: "cake", value: cakeHealth(run) }, x, y)
 
+/** Nobody eats a cake who isn't hurt: it lies there for later. */
+export const isSpared = ({ hero, stats }: Run, { look }: Loot) =>
+  look === "cake" && hero.health >= stats.health
+
+const farFrom = ({ hero }: Run, { x, y }: Loot) =>
+  Math.hypot(hero.x - x, hero.y - hero.height / 2 - y)
+
+/** Whether the hero could have this cake now, if only it were hurt. */
+export const isWaiting = (run: Run, loot: Loot): boolean =>
+  isSpared(run, loot) && !loot.isTaken && farFrom(run, loot) < TAKEN_WITHIN
+
 /** Has a pie come to the hero by itself, wherever it is, if it gets any. */
 export const sendPie = (run: Run, x: number, y: number) => {
   const { pie, health } = run.stats
@@ -200,7 +211,7 @@ export const stepLoot = (run: Run) => {
   for (const loot of room.loot) {
     const x = hero.x - loot.x
     const y = hero.y - hero.height / 2 - loot.y
-    const distance = Math.hypot(x, y)
+    const distance = farFrom(run, loot)
     loot.age += 1
     if (loot.isTaken) {
       loot.wasX = loot.x
@@ -238,7 +249,7 @@ export const stepLoot = (run: Run) => {
     const within =
       TAKEN_WITHIN + (loot.look === "coin" ? run.stats.coinReach : 0)
     const isInReach = isShy ? isCaught(loot, distance) : distance < within
-    const isNear = isInReach || run.ending === "won"
+    const isNear = (isInReach && !isSpared(run, loot)) || run.ending === "won"
     // It hangs in a door in the floor, or lies on spikes, where nobody could get it.
     const isLost = isStuck || loot.y === room.grid.length * CELL
     if (
