@@ -107,6 +107,23 @@ export const soundsOfFoes: Sounds = {
     const shape = { type: "triangle", length: 0.14, loud: 0.12 } as const
     tone(synth, { ...shape, from: 500, to: 820 })
   },
+  /** A snort, and a stamp that is meant. */
+  fedUp(synth) {
+    noise(synth, { from: 900, to: 260, length: 0.22, loud: 0.2 })
+    const shape = { type: "square", cutoff: 700, loud: 0.14 } as const
+    tone(synth, { ...shape, from: 190, to: 130, length: 0.13 })
+    tone(synth, { ...shape, from: 150, to: 90, length: 0.24, after: 0.13 })
+  },
+  guardBroke(synth) {
+    // What was tight gives way, and drops.
+    noise(synth, { from: 2600, to: 500, length: 0.2, loud: 0.2 })
+    const shape = { type: "triangle", loud: 0.18 } as const
+    tone(synth, { ...shape, from: 620, to: 210, length: 0.22 })
+    tone(synth, { ...shape, from: 310, to: 120, length: 0.26, after: 0.1 })
+  },
+  shakenOff(synth) {
+    noise(synth, { from: 1500, to: 400, length: 0.14, loud: 0.14 })
+  },
   flat(synth) {
     // A note that sinks, and a last bit of wind.
     const shape = { type: "sawtooth", cutoff: 1200 } as const

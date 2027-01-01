@@ -27,9 +27,15 @@ describe("what is said of the hunter", () => {
     expect(barLine({ hoard })).toBe(
       "The Vespergilt, 1,340 of your family's gold",
     )
-    expect(reminder(hoard)).toContain("1,340")
+    expect(reminder(hoard, true)).toContain("1,340")
     expect(barLine({ hoard: NO_HOARD })).toBe("The Vespergilt")
-    expect(reminder(NO_HOARD)).toBe("")
+    expect(reminder(NO_HOARD, false)).toBe("")
+  })
+
+  it("says what it is to whoever has never met it", () => {
+    expect(reminder(hoard, false)).toContain("1,340")
+    expect(reminder(hoard, false)).toContain("hunts for gold")
+    expect(reminder(hoard, true)).not.toContain("hunts for gold")
   })
 
   it("tells whoever fell to it where the gold is", () => {

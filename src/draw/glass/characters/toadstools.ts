@@ -6,7 +6,7 @@ import { at, beam, board, cells, waking } from "./joinery"
 
 const WOOD = { colors: ["#5a4a50", "#64545a", "#504248"] }
 const BRASS = { colors: ["#a07a3c", "#ae8844", "#927034"], light: 0.54 }
-const STALK = ["#a8a08c", "#b4ac96", "#9c947e"]
+const STALK = ["#6c6a66", "#74716a", "#64625e"]
 const REEDS = ["#3c6a5a", "#447462", "#345e52"]
 const CAPS = [
   ["#3f8a88", "#4a9692", "#367c7e"],
@@ -39,8 +39,9 @@ const stool = (
       y + 0.6,
     ]),
     {
+      // No pillar: one walks past it
       colors: STALK,
-      light: 0.44,
+      light: 0.34,
       unlit: 0.62,
       cut: strips(0.12, 26),
       lead: 6,

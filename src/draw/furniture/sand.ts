@@ -11,28 +11,29 @@ import {
   UPPER_WIDE,
 } from "@/src/sim/furniture/sand"
 import { CELL } from "@/src/sim/grid"
-import { shards } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
 import { box, oval, slices } from "../things/shapes"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
-const SAND = ["#d9a24a", "#c98f3e", "#e4b25a", "#bf8638"]
-/** A heap of sand, whose foot is at 0. */
-const heap = (wide: number, high: number, seed: number): Glass => [
+/** One sinks through the sand, so the wall, and whoever is in it, is seen through it. */
+const SEEN = 0.5
+const SAND = ["#8a6a44", "#7c5e40", "#94724a", "#725640"]
+/** Sand whose foot is at 0, in loose waves and not in blocks, as nothing of it is solid. */
+const heap = (wide: number, high: number): Glass => [
   {
     points: box(-wide / 2, -high, wide, high),
     colors: SAND,
     isSharp: true,
-    light: 0.36,
-    outer: 5,
-    inner: 2.6,
-    cut: shards(74, seed),
+    light: 0.3,
+    outer: 0,
+    inner: 1.6,
+    cut: (x, y) => Math.floor((y + Math.sin(x / 60 + y / 50) * 9) / 30) + 20,
   },
 ]
-const upper = heap(UPPER_WIDE, UPPER_HIGH, 3)
-const lower = heap(LOWER_WIDE, RISE, 8)
+const upper = heap(UPPER_WIDE, UPPER_HIGH)
+const lower = heap(LOWER_WIDE, RISE)
 const upperLip: Glass = [lip(-UPPER_WIDE / 2, UPPER_WIDE / 2)]
 const lowerLip: Glass = [lip(-LOWER_WIDE / 2, LOWER_WIDE / 2)]
 /** The cork is a face that has held its breath for long. */
@@ -66,6 +67,8 @@ export const sand: FurnitureLook = {
   create(piece) {
     const above = createPart(upper).view
     const below = createPart(lower).view
+    above.alpha = SEEN
+    below.alpha = SEEN
     const aboveTop = createPart(upperLip).view
     const belowTop = createPart(lowerLip).view
     const plug = createPart(cork).view
@@ -74,7 +77,6 @@ export const sand: FurnitureLook = {
     const view = new Container({
       children: [stream, below, belowTop, neck, plug],
     })
-    // What is in it is seen only once it has run down.
     const front = new Container({ children: [above, aboveTop] })
     const flight = { x: 0, y: 0, vx: 7, vy: -9 }
     return {

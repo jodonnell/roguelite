@@ -1,4 +1,10 @@
-import { boxAround, partsOf, secretOf, solve } from "@/src/sim/secrets/secret"
+import {
+  boxAround,
+  isPeaceful,
+  partsOf,
+  secretOf,
+  solve,
+} from "@/src/sim/secrets/secret"
 import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 
 export const URN = { width: 66, height: 84 }
@@ -13,14 +19,17 @@ export const urn: FurnitureKind = {
   struck(piece, run) {
     const laid = secretOf(run, piece)
     if (!laid) return
+    const lid = { x: piece.x, y: piece.y - URN.height }
+    // Nobody has chosen it in a fight.
+    if (!isPeaceful(run)) {
+      tell(run, piece, "sneezes", lid)
+      return
+    }
     const all = partsOf(run, laid)
     const isRight = all.indexOf(piece) === laid.answer
     for (const one of all) setState(one, isRight ? "rests" : "sulks")
     setState(piece, isRight ? "open" : "sneezes")
-    tell(run, piece, isRight ? "opens" : "sneezes", {
-      x: piece.x,
-      y: piece.y - URN.height,
-    })
+    tell(run, piece, isRight ? "opens" : "sneezes", lid)
     if (isRight) solve(run, laid)
   },
   step(piece) {

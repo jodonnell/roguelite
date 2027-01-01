@@ -5,6 +5,7 @@ import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
 import type { SpellName } from "@/src/sim/spells"
 import { type Alone, fightAlone } from "./fair"
+import { fightHalls, type Halls } from "./halls"
 import { fightUnhurt } from "./unhurt"
 import {
   outfitFor,
@@ -70,6 +71,7 @@ type Job =
   | { kind: "castles"; seed: number; heirs: number }
   | { kind: "family"; seed: number; level: LevelName; heirs: number }
   | (Judged & { kind: "judge" })
+  | (Halls & { kind: "halls" })
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** With what so much gold buys, on top of the levels that are given. */
@@ -121,6 +123,8 @@ const play = (job: Job) => {
       return playGrind(job.seed, job.level, job.taste, job.most)
     case "judge":
       return judgeFight(job)
+    case "halls":
+      return fightHalls(job)
     case "fair":
       return fightAlone(job)
     case "unhurt":

@@ -7,7 +7,8 @@ import { lip } from "./lip"
 
 const W = LID_WIDTH / 2
 const H = LID_HEIGHT
-const WAX = ["#ffe6a4", "#f4d488", "#fff0c4"]
+/** Dull, as one can jump up through it. What is bright on it is its edge. */
+const WAX = ["#a88a5c", "#9a7c54", "#b49668"]
 
 const lid: Glass = [
   {
@@ -29,7 +30,7 @@ const lid: Glass = [
     ],
     colors: WAX,
     isSharp: true,
-    light: 0.72,
+    light: 0.42,
     outer: 6,
     cut: (x) => Math.floor((x + W) / 34),
   },
@@ -51,7 +52,7 @@ const shard = (side: number): Glass => [
     ],
     colors: WAX,
     isSharp: true,
-    light: 0.72,
+    light: 0.42,
     outer: 6,
     cut: (x) => Math.floor((x + W) / 34),
   },

@@ -22,9 +22,16 @@ export const takenLine = (gold: number): string =>
     ? `It has your ${sum(gold)} gold now. Take it back.`
     : "You had no gold on you. It took your hat."
 
+/** What it does, for whoever has never met it. */
+export const HUNTS = "hunts for gold"
+
 /** What is said before a run, for as long as it holds something. */
-export const reminder = ({ gold }: Hoard): string =>
-  gold > 0 ? `${NAME} still has ${sum(gold)} of your gold` : ""
+export const reminder = ({ gold }: Hoard, hasMet: boolean): string => {
+  if (gold === 0) return ""
+  return hasMet
+    ? `${NAME} still has ${sum(gold)} of your gold`
+    : `${sum(gold)} of your gold is with ${NAME.replace("The", "the")}, a beast in the castle that ${HUNTS}`
+}
 
 /** On the page of whoever has beaten it. */
 export const wonBackLine = (gold: number): string =>

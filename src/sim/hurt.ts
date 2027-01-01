@@ -10,7 +10,7 @@ import { leaveReward } from "./champions/crown"
 import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
-import { fellerBy, foeBehind } from "./feller"
+import { claimShots, fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
 import { findOf } from "./finds/index"
 import { gainOf } from "./finds/themes"
@@ -24,6 +24,7 @@ import { harmOf, lossOf } from "./help"
 import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
+import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
@@ -213,6 +214,10 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     return
   }
   if (hasLastWord(run, foe)) return
+  if (!foe.reign && !foe.isCopy && !foe.isAsleep && foe.strikes === 0) {
+    kindOf(foe.kind).lastAct?.(foe, run)
+    claimShots(run, [foe])
+  }
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
@@ -278,6 +283,14 @@ const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
   hero.meantSteps > 0 &&
   (kind === "swing" || kind === "throw" || kind === "plunge")
 
+/** Whether it goes through with its first attack, whatever hits it: see `isEager`. */
+const isBentOnIt = ({ kind, mood, strikes, reign, bond }: Foe) =>
+  !reign &&
+  !bond &&
+  strikes === 0 &&
+  mood === "windup" &&
+  !!kindOf(kind).isEager
+
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
@@ -321,11 +334,22 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const { weight, guards, yields, isStone, softness, onHit, counter } =
     natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
-  const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
+  const isOpen = foe.heldSteps > 0 || isBrokenOpen(foe)
+  // The lucky one is too frightened to think of its guard.
+  const isGuarding = !isMighty && !isAnswer && !isOpen && !isLuckyOne(foe)
   if (isGuarding && !isPiercing && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
-    run.events.push({ type: "clang", x: edge, y, direction })
+    const opens = opensFrom(foe, run, direction)
+    run.events.push({
+      type: "clang",
+      x: edge,
+      y,
+      direction,
+      foe: foe.id,
+      opens,
+    })
+    if (kind !== "find") bearClang(foe, run)
     return
   }
   if (foe.isWarded) {
@@ -339,7 +363,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isMuffled = through < 1
   const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
-  const soft = (softness?.(foe) ?? 1) * through
+  const soft = (softness?.(foe) ?? 1) * through * opennessOf(foe)
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit
@@ -358,13 +382,15 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     foe: foe.id,
     damage: dealt,
     direction,
+    by: kind,
     ...(isMuffled && { isMuffled }),
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
   })
   if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
-  if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
+  const isKept = isAtTrick(foe) || isBentOnIt(foe)
+  if (weight < STEADY_WEIGHT && !isKept && !isLight) {
     // One that is stunned for longer already stays so.
     if (foe.reign) flinch(foe, run)
     else {

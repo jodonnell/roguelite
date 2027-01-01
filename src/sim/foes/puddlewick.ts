@@ -61,9 +61,37 @@ const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
 }
 
 /**
+ * What is left in it flies up as it falls, and comes down at these places: the floor
+ * burns there. The nearest are for whoever still stands where they struck from.
+ */
+const LAST_DROPS = [-320, -118, 118, 320]
+const DROP_STEPS = 46
+/** They hang where it was for a moment, so that the blow that felled it doesn't cut them. */
+const DROPS_HANG = 14
+const DROP_GRAVITY = 0.62
+const DROP_DAMAGE = 12
+
+const spatter = (foe: Foe, run: Run) => {
+  for (const aside of LAST_DROPS) {
+    launch(run, {
+      look: "drop",
+      size: 36,
+      damage: DROP_DAMAGE,
+      gravity: DROP_GRAVITY,
+      x: foe.x,
+      y: foe.y - foe.height,
+      waits: DROPS_HANG,
+      vx: aside / DROP_STEPS,
+      vy: foe.height / DROP_STEPS - (DROP_GRAVITY * DROP_STEPS) / 2,
+    })
+  }
+}
+
+/**
  * A candle melted out of shape. It tips over, and the floor burns for a while. Who
  * gets behind it is safe once: the next time its wax runs down all around, so stand
- * back. Oiled, its wax runs twice as far, and then it slips on it.
+ * back. Felled while it is still full, it spatters. Oiled, its wax runs twice as far,
+ * and then it slips on it.
  */
 export const puddlewick: FoeKind = {
   name: "Puddlewick",
@@ -78,6 +106,7 @@ export const puddlewick: FoeKind = {
   goesWith: ["overdue", "biter", "leaflet", "slipsmith"],
   // Paper burns, and so does oil.
   bestWith: ["leaflet", "slipsmith"],
+  lastAct: spatter,
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {

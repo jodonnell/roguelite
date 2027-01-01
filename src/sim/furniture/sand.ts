@@ -5,7 +5,7 @@ import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** The mark is the cork. The sand above it is so high, and so wide. */
 export const UPPER_HIGH = 3 * CELL
-export const UPPER_WIDE = 14 * CELL
+export const UPPER_WIDE = 10 * CELL
 /** How far under the cork the floor is, how wide, and how far it rises. */
 export const LOWER_DOWN = 7 * CELL
 export const LOWER_WIDE = 22 * CELL

@@ -4,8 +4,9 @@ import type { Cutter } from "./sheet"
 
 /*
  * One rule for all that can be stood on, wherever it is. What is solid has a thick
- * edge of gold that lies on stone. What one can drop through, and jump up through,
- * has a slim edge of ice with a fringe of tabs below it, between which one sees.
+ * edge of gold that lies on a heavy dark body. What one can drop through, and jump up
+ * through, is a slim comb of ice: nothing bright is below it, and between its teeth one
+ * sees the wall. Nothing else in a room has an edge like one of these.
  */
 
 export const LIP_TOP = 2
@@ -20,8 +21,8 @@ export const LIP = {
   even: 0.4,
 }
 
-const SLIM = 8
-const DROP = { apart: 32, wide: 15, long: 11 }
+const SLIM = 9
+const DROP = { apart: 40, wide: 15, long: 14 }
 /** The ice on what isn't. */
 export const ICE = ["#c9ecff", "#e2f6ff", "#b4e0fb"]
 
@@ -50,10 +51,41 @@ export const cutSlimEdge = (
 ) =>
   cut(slimEdge(left, right, y + LIP_TOP), {
     colors: ICE,
-    light: 0.96,
-    unlit: 0.86,
+    light: 1,
+    unlit: 1,
     inner: 2.4,
     lead: 4,
     even: 0.4,
     cut: strips(0, DROP.apart * 3),
   })
+
+/** So far down go the pegs that show what a ledge is made of. */
+const PEG = { apart: DROP.apart * 2, wide: 17, long: 30 }
+
+/** What is left of the front of a ledge: pegs of its own stuff, with the wall between. */
+export const cutPegs = (
+  cut: Cutter,
+  left: number,
+  right: number,
+  y: number,
+  colors: readonly string[],
+) => {
+  const count = Math.max(2, Math.round((right - left) / PEG.apart))
+  for (let i = 0; i < count; i += 1) {
+    // Under every other tooth of the comb
+    const x = left + ((i + 0.25) * (right - left)) / count
+    cut(
+      [
+        x - PEG.wide / 2,
+        y + 6,
+        x + PEG.wide / 2,
+        y + 6,
+        x + PEG.wide / 2 - 3,
+        y + PEG.long,
+        x - PEG.wide / 2 + 3,
+        y + PEG.long,
+      ],
+      { colors, light: 0.52, unlit: 0.74, lead: 3.4 },
+    )
+  }
+}

@@ -2,13 +2,21 @@ import { Container, Graphics } from "pixi.js"
 import { isTimed, timeUsed } from "@/src/sim/clearing"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { openStorage } from "@/src/session/storage"
 import { clamp01, mix } from "../between"
+import { say } from "../pages/text"
+import { turns } from "../turns"
 
 /*
  * A small window like a wheel, at the tip of the health. While it counts how long a fight takes, its
  * light goes out pane by pane. As long as more than half of it is lit, all of the gold for being
  * quick is still there: then the rest turns from gold to honey, and is gone with the last pane.
+ * Nobody can guess that, so it is told once, after the first fight that it has counted.
  */
+
+const TELLS = "Win before its last petal is gone, and you get more gold."
+const TELLS_SECONDS = 6
+const TOLD = "flower"
 
 const PANES = 8
 const INNER = 9
@@ -47,7 +55,14 @@ const petal = (i: number, size: number): number[] => {
 export const createDayWheel = () => {
   const glow = new Graphics()
   const panes = new Graphics()
-  const view = new Container({ children: [glow, panes], alpha: 0 })
+  const tells = say(TELLS, OUTER + 18, 0, { size: 25, color: "#fff4d6" })
+  tells.anchor.set(0, 0.5)
+  tells.alpha = 0
+  const view = new Container({ children: [glow, panes, tells], alpha: 0 })
+  const storage = openStorage()
+  let hasTold = storage.getItem(TOLD) !== null
+  /** For how long it is still to be told, which is only begun once a fight is won. */
+  let telling = 0
   let shownIn: Run["rooms"][number] | null = null
   let used = 0
   let flare = 0
@@ -81,6 +96,8 @@ export const createDayWheel = () => {
       const isWhole = (event: GameEvent) =>
         event.type === "quick" && event.isWhole
       if (events.some(isWhole)) flare = 1
+      const isWon = events.some(({ type }) => type === "cleared")
+      if (isWon && !hasTold) telling = TELLS_SECONDS
     },
     draw(run: Run, seconds: number) {
       const room = run.rooms[run.at]
@@ -88,10 +105,22 @@ export const createDayWheel = () => {
       if (room !== shownIn) {
         shownIn = room
         flare = 0
+        telling = 0
         if (!isOn) view.alpha = 0
       }
+      const isTelling =
+        telling > 0 && !run.ending && turns.ask("flower", "hint", TELLS)
+      if (isTelling) {
+        telling -= seconds
+        // Whoever has run on before it could be read is told after the next fight.
+        if (telling < TELLS_SECONDS / 2 && !hasTold) {
+          hasTold = true
+          storage.setItem(TOLD, "yes")
+        }
+      }
+      tells.alpha = clamp01(tells.alpha + (isTelling ? 4 : -4) * seconds)
       if (isOn) used = timeUsed(run)
-      const isSeen = (isOn && used < ALL) || flare > 0
+      const isSeen = (isOn && used < ALL) || flare > 0 || tells.alpha > 0
       const way = isSeen ? COMES : -GOES
       view.alpha = clamp01(view.alpha + way * seconds)
       view.visible = view.alpha > 0

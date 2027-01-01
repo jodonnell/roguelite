@@ -1,4 +1,5 @@
 import { type RoomName, rooms } from "@/src/sim/rooms"
+import { hasAllHidden } from "@/src/sim/hidden/lay"
 import type { Keeper } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { secrets } from "./index"
@@ -43,6 +44,9 @@ export const FIRST_ONES: readonly OddmentName[] = [
 ]
 export const FIRST_COUNT = 2
 const FIRST_ROOMS: readonly RoomName[] = ["bandRoom", "guardRoom", "giantTable"]
+/** One that hangs as high as a window that teaches would hide its keys, and is only here. */
+const HANGS_HIGH: readonly OddmentName[] = ["dizzyAunt", "shadowJar"]
+const WITHOUT_WINDOWS: readonly RoomName[] = ["giantTable"]
 
 const roomsOf = ({ room, sign, way }: Laid) => [
   room,
@@ -67,7 +71,14 @@ const hide = (
   among: readonly number[],
   { lay }: SecretKind,
 ): boolean => {
-  const rooms = shuffled(keeper, among)
+  const isBeside = (room: number) =>
+    run.hidden.ways.some((way) => way.room === room)
+  const mixed = shuffled(keeper, among)
+  // Rather not beside the way into a hidden room, where there is enough to be found.
+  const rooms = [
+    ...mixed.filter((room) => !isBeside(room)),
+    ...mixed.filter(isBeside),
+  ]
   const one = rooms.length > 0 && lay({ run, keeper, rooms })
   if (one) run.secrets.laid.push(one)
   return !!one
@@ -123,22 +134,26 @@ export const placeSecrets = (run: Run) => {
   if (isFirst) {
     // The first castle teaches, and one can't learn two things at a time.
     const later = roomsWhere((template) => FIRST_ROOMS.includes(template))
+    const high = roomsWhere((template) => WITHOUT_WINDOWS.includes(template))
+    const roomsFor = (name: OddmentName) =>
+      HANGS_HIGH.includes(name) ? high : later
     for (let i = 0; i < FIRST_COUNT; i += 1) {
       hideNext(
         small,
         () => true,
-        (name) => hide(run, keeper, free(later), oddments[name]),
+        (name) => hide(run, keeper, free(roomsFor(name)), oddments[name]),
       )
     }
     return
   }
   // Whoever lives in the castle has enough to say without them.
-  const all = roomsWhere(
-    (template, room) =>
-      room !== castle.boss &&
-      room !== castle.lodger &&
-      rooms[template].kind !== "nook",
-  )
+  const all = roomsWhere((template, room) => {
+    const { kind } = rooms[template]
+    const isLived = room === castle.boss || room === castle.lodger
+    return !isLived && kind !== "nook" && kind !== "hidden"
+  })
+  const beside = new Set(run.hidden.ways.map(({ room }) => room))
+  const roomy = all.filter((room) => !beside.has(room))
   const paned = inOrder(
     keeper,
     SECRET_NAMES,
@@ -148,9 +163,13 @@ export const placeSecrets = (run: Run) => {
   const hidePaned = () =>
     hideNext(
       paned,
-      (name) => large < MOST_LARGE || !LARGE.includes(name),
+      (name) =>
+        (large < MOST_LARGE || !LARGE.includes(name)) &&
+        (name !== "roomBehind" || !hasAllHidden(run)),
       (name) => {
-        const isHidden = hide(run, keeper, free(all), secrets[name])
+        // Those that take a while leave the room of a hidden way alone.
+        const among = LARGE.includes(name) ? roomy : all
+        const isHidden = hide(run, keeper, free(among), secrets[name])
         if (isHidden && LARGE.includes(name)) large += 1
         return isHidden
       },
@@ -161,7 +180,8 @@ export const placeSecrets = (run: Run) => {
       () => true,
       (name) => hide(run, keeper, among, oddments[name]),
     )
-  const smallOnes = SMALL + (castle.rooms.length >= MANY_ROOMS ? 1 : 0)
+  const isLarge = castle.rooms.length - beside.size >= MANY_ROOMS
+  const smallOnes = SMALL + (isLarge ? 1 : 0)
   for (let i = 0; i < Math.max(PANED, smallOnes); i += 1) {
     if (i < PANED) hidePaned()
     if (i < smallOnes) hideSmall(free(all))

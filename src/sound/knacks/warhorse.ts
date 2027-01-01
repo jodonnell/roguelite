@@ -70,6 +70,15 @@ export const warhorse: KnackSounds = {
     hooves(synth, [0, 0.02, 0.05, 0.07], 0.42)
     bar(later(synth, 0.03), { pitch: 415, length: 0.5, loud: 0.12 })
   },
+  // Two hollow heads, one a little behind the other, and what rings in them.
+  headsTogether(synth) {
+    tone(synth, { from: 260, to: 120, length: 0.14, loud: 0.45, attack: 0.002 })
+    noise(synth, { from: 1300, to: 420, length: 0.08, loud: 0.34, q: 1 })
+    const second = later(synth, 0.05)
+    tone(second, { from: 350, to: 160, length: 0.16, loud: 0.4, attack: 0.002 })
+    bar(second, { pitch: 523, length: 0.5, loud: 0.16 })
+    bar(later(synth, 0.11), { pitch: 554, length: 0.6, loud: 0.12 })
+  },
   // A snort, and iron that rings.
   nearMiss(synth) {
     bar(synth, { pitch: vary(740, 0.02), length: 0.35, loud: 0.2 })

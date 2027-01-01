@@ -30,6 +30,8 @@ const runOf = ({ screen }: Game): Run => {
 /** From the title through the pages into the castle. */
 const toRun = (game: Game) => {
   for (let i = 0; i < 9 && game.screen.name !== "run"; i += 1) {
+    // It keeps its gold, and goes on.
+    if (game.screen.name === "upgrades") press(game, "pause")
     press(game, "confirm")
   }
   return runOf(game)
