@@ -36,7 +36,7 @@ export const puffAt = (time: number, which: number) => {
 
 export const createSteam = () => {
   const puffs = new Graphics()
-  const word = say("Blows won't stop it now!", 0, 0, {
+  const word = say("Hits won't stop it now!", 0, 0, {
     size: 40,
     color: "#f2f7ff",
   })

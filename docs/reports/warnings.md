@@ -1,7 +1,7 @@
 # Warnings that are noticed
 
 **Every common foe now warns in one and the same way: a red ring closes in on it, and a large red sign stands over its head until it
-strikes.** One that no blow stops any more blows off steam, and it says "Blows won't stop it now!". No rule, length or number has changed.
+strikes.** One that no blow stops any more blows off steam, and it says "Hits won't stop it now!". No rule, length or number has changed.
 
 ![Left before, right now, at the same steps of four fights](../shots/warnings/fights.jpg)
 
