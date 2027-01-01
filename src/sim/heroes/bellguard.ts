@@ -9,6 +9,7 @@ export const bellguard: HeroKind = {
   dash: "Charge, and push foes into walls",
   stats: {
     ...PLAIN_STATS,
+    leisure: 1.2,
     health: 125,
     // The bell takes a part of each hit.
     tender: 0.6,

@@ -1,4 +1,5 @@
 import type { Body } from "./body"
+import { leaveClearing } from "./clearing"
 import { colorRoom } from "./color"
 import { leaveSpells } from "./conjure"
 import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
@@ -85,6 +86,7 @@ export const enterRoom = (run: Run, room: number, by: number | Place) => {
   const isDoor = typeof by === "number"
   const door = isDoor ? planAt(run, room).doors[by] : null
   if (isDoor && !door) throw new Error(`Room ${room} has no door ${by}`)
+  leaveClearing(run)
   const left = run.rooms[run.at]
   left.foes = sendHome(left.foes)
   callBack(left)
