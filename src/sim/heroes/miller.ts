@@ -9,6 +9,7 @@ export const miller: HeroKind = {
   dash: "Roll, or hold to roll on",
   stats: {
     ...PLAIN_STATS,
+    leisure: 1.3,
     health: 200,
     // So much flour is soft.
     tender: 0.75,
