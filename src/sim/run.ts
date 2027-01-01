@@ -546,10 +546,11 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepSiege(run)
   stepClearing(run)
   stepFolk(run)
+  // Before the quirks, as one of them helps whoever falls, also by a candle.
+  stepCandles(run)
   for (const { react } of quirks) react?.(run)
   // Somebody may have helped the hero up just now, and then the purse is still its own.
   takePurse(run)
-  stepCandles(run)
   stepDeeds(run)
   stepSleepers(run)
   stepTrial(run)
