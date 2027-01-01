@@ -1,4 +1,4 @@
-import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/slam"
+import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
 import { tinkle } from "../glass"
 import { later, noise, type Synth, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
@@ -104,6 +104,39 @@ export const doorward: KnackSounds = {
     const gust = { attack: 0.08, length: 0.28, loud: 0.26 }
     noise(synth, { from: 350, to: 1500, ...gust })
     wood(later(synth, 0.02), vary(130), 0.4, 0.12)
+  },
+  // Here! And it gets up, and comes, with all its hinges.
+  come(synth) {
+    const gust = { attack: 0.05, length: 0.36, loud: 0.24 }
+    noise(synth, { from: 300, to: 1700, ...gust })
+    const hinge = { type: "sawtooth", loud: 0.09, cutoff: 1500 } as const
+    tone(synth, { ...hinge, from: 170, to: 420, length: 0.3 })
+  },
+  stand(synth) {
+    wood(synth, vary(128), 0.5, 0.15)
+    const latch = { after: 0.08, length: 0.04, loud: 0.15, cutoff: 1900 }
+    tone(synth, { type: "square", from: 560, to: 400, ...latch })
+  },
+  // It is there before he has looked down.
+  under(synth) {
+    wood(synth, vary(210), 0.34, 0.09)
+    noise(synth, { from: 1600, to: 400, length: 0.14, loud: 0.2 })
+  },
+  // Return to sender.
+  return(synth) {
+    wood(synth, vary(260), 0.4, 0.08)
+    tone(synth, { from: 480, to: 980, length: 0.14, loud: 0.2 })
+  },
+  // One leaf, and the other.
+  clap(synth) {
+    wood(synth, vary(140), 0.5, 0.1)
+    wood(later(synth, 0.06), vary(112), 0.6, 0.16)
+  },
+  // Pop.
+  cork(synth) {
+    const pop = { length: 0.07, loud: 0.5 }
+    tone(synth, { from: 300, to: 860, ...pop })
+    wood(later(synth, 0.03), vary(190), 0.4, 0.1)
   },
   shove(synth) {
     wood(synth, vary(150), 0.36, 0.1)
