@@ -38,7 +38,16 @@ const says = (from: number, steps = 0, text = SAYS): Written[] =>
 const LOW = "G2 Eb2 C2 Eb2 G2 Eb2 Bb2 G2 C2 Eb2 Bb2 D2 G2 Eb2 Bb2 D2 Eb2 C2 D2"
   .split(" ")
   .map((note, i) => [16 + i * 4, note] as const)
+/** Steps behind somebody: two, and a catch of the breath. */
+const STEPS = [1.2, 0.9, 0, 0.85]
 const HEAVY = [1.25, 0.72, 0.9, 0.72, 1.1, 0.72, 0.95, 0.8]
+const lowBows = (
+  from: number,
+  to: number,
+  weights: readonly number[],
+  holds?: number,
+) =>
+  strokes({ from, to, every: 0.5, holds, tones: LOW, weights, way: part(0.82) })
 const innerOf = (notes: string) =>
   notes.split(" ").map((note, i) => [48 + i * 4, note] as const)
 
@@ -78,15 +87,8 @@ export const heels: Music = {
         ...says(9, LOWER),
         ...says(25, LOWER, HALF_OF_IT),
         // Then this one leads the low bows, and is heard to bite.
-        ...strokes({
-          from: 33.5,
-          to: 92.5,
-          every: 0.5,
-          holds: 0.6,
-          tones: LOW,
-          weights: HEAVY,
-          way: part(0.82),
-        }),
+        ...lowBows(34.5, 64.5, STEPS, 0.6),
+        ...lowBows(64.5, 92.5, HEAVY, 0.6),
       ],
     },
     violin: {
@@ -148,14 +150,8 @@ export const heels: Music = {
           weights: [1.1, 0.85],
           how: { bites: 0.1 },
         }),
-        ...strokes({
-          from: 32.5,
-          to: 92.5,
-          every: 0.5,
-          tones: LOW,
-          weights: HEAVY,
-          way: part(0.82),
-        }),
+        ...lowBows(32.5, 64.5, STEPS),
+        ...lowBows(64.5, 92.5, HEAVY),
         ...sing(92.5, "G2:4", WAY, { starts: { bites: 0.1 } }),
       ],
     },

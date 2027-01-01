@@ -84,7 +84,7 @@ type Strokes = Readonly<{
   holds?: number
   /** From these beats on, which notes go around: "G3 D4". */
   tones: readonly (readonly [beat: number, notes: string])[]
-  /** How heavy each stroke is, going around from the start. */
+  /** How heavy each stroke is, going around from the start. At 0 there is none. */
   weights?: readonly number[]
   way: Way
   how?: How
@@ -118,8 +118,8 @@ export const strokes = ({
       every * holds,
       [loud, loud * 0.8, loud * 0.3],
       { ...STROKE, ...how },
-    ]
-  })
+    ] as const
+  }).filter(([, , , [loud]]) => loud > 0)
 
 export const MINOR = ["C", "D", "Eb", "F", "G", "A", "Bb"]
 export const MAJOR = ["C", "D", "E", "F#", "G", "A", "B"]
