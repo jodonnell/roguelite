@@ -30,6 +30,8 @@ export type Door = {
   turnRest: number
   /** He has called it: for how many steps, and whom it has hit. */
   slam: { steps: number; struck: number[]; spins: number } | null
+  /** It is on its way to him: how fast, and over whom it has gone. */
+  comes: { steps: number; speed: number; struck: number[] } | null
   /** So far it slides in this step, since he has run into it. */
   shove: number
   /** The stats that were changed. Whatever he takes up or puts on makes new ones. */
@@ -61,9 +63,11 @@ export type DoorwardKnack = {
   guests: Guest[]
   /** Whom his door has locked up, for how long, and where it was before. */
   kept: { foe: number; steps: number; x: number; y: number }[]
-  /** Whom his hatch has thrown up, and for how long. */
-  flung: { foe: number; steps: number }[]
+  /** Whom his hatch has thrown up, and for how long. Who is too heavy stays on it. */
+  flung: { foe: number; steps: number; isHeavy?: boolean }[]
   ride: Ride | null
+  /** His hatch has shot him up: for how long, and into whom. */
+  cork: { steps: number; struck: number[] } | null
 }
 
 export const tell = (
