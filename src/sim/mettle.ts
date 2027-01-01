@@ -22,15 +22,20 @@ const FOES_EACH = { harm: 0.21, toughness: 0.45 }
 const LORDS = { harm: 1, toughness: 0.96 }
 const LORDS_EACH = { harm: 0.38, toughness: 0.58 }
 
+/** What who lives in the halls of this part is made of. */
+export const foeMettleIn = (part: number): Mettle => ({
+  harm: FOES.harm + FOES_EACH.harm * part,
+  toughness: FOES.toughness + FOES_EACH.toughness * part,
+})
+
 export const mettleOf = ({
   part,
   at,
   castle,
 }: Pick<Run, "part" | "at" | "castle">): Mettle => {
-  const [first, each] =
-    at === castle.boss ? [LORDS, LORDS_EACH] : [FOES, FOES_EACH]
+  if (at !== castle.boss) return foeMettleIn(part)
   return {
-    harm: first.harm + each.harm * part,
-    toughness: first.toughness + each.toughness * part,
+    harm: LORDS.harm + LORDS_EACH.harm * part,
+    toughness: LORDS.toughness + LORDS_EACH.toughness * part,
   }
 }
