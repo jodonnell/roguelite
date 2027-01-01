@@ -13,6 +13,16 @@ import {
   type Played,
 } from "./hits"
 import { gameOf } from "./stage"
+import {
+  AROUND,
+  CHANGED,
+  EVEN,
+  farApart,
+  HEIGHT,
+  labOf,
+  takePicture as pictureOf,
+  WIDTH,
+} from "./tv"
 
 /*
  * Looks at each hit of a fight, a while before it and as it lands: could one have seen
@@ -20,27 +30,13 @@ import { gameOf } from "./stage"
  * from the sofa.
  */
 
-const WIDTH = 480
-const HEIGHT = 270
 const SCALE = WIDTH / STAGE_WIDTH
-/** Less than this, of 255 for each color, is no change. */
-const CHANGED = 24
-/** In small pixels: so far around it is what it has to stand out from. */
-const AROUND = 12
 /** What is painted goes so far over where it hurts. */
 const OVER = 8
-const EVEN = 7
 /** So many steps before the hit one looks. One needs about 15 to do something. */
 export const LOOKS = [30, 15, 6, 1]
 
-const canvas = document.createElement("canvas")
-Object.assign(canvas, { width: WIDTH, height: HEIGHT })
-const context = canvas.getContext("2d", { willReadFrequently: true })
-if (!context) throw new Error("There is nothing to draw on")
-context.imageSmoothingQuality = "high"
-
 type Film = Awaited<ReturnType<typeof film>>
-type Pixels = Uint8ClampedArray
 const now = {
   film: null as Film | null,
   fight: null as Played | null,
@@ -56,14 +52,8 @@ const theFilm = () => {
 const named = (...names: string[]) =>
   names.flatMap((name) => theFilm().app.stage.getChildrenByLabel(name, true))
 
-const takePicture = (without: readonly Container[] = []): Pixels => {
-  const { app } = theFilm()
-  for (const one of without) one.renderable = false
-  app.render()
-  for (const one of without) one.renderable = true
-  context.drawImage(app.canvas, 0, 0, WIDTH, HEIGHT)
-  return context.getImageData(0, 0, WIDTH, HEIGHT).data
-}
+const takePicture = (without: readonly Container[] = []) =>
+  pictureOf(theFilm().app, without)
 
 const LAYERS: Readonly<Record<Culprit["type"], readonly string[]>> = {
   shot: ["shots"],
@@ -73,23 +63,6 @@ const LAYERS: Readonly<Record<Culprit["type"], readonly string[]>> = {
   spikes: ["spikes"],
 }
 
-const farApart = (one: Pixels, other: Pixels, i: number) =>
-  Math.abs(one[i * 4] - other[i * 4]) +
-  Math.abs(one[i * 4 + 1] - other[i * 4 + 1]) +
-  Math.abs(one[i * 4 + 2] - other[i * 4 + 2])
-
-const even = (value: number) =>
-  value > 0.04045 ? ((value + 0.055) / 1.055) ** 2.4 : value / 12.92
-const root = (value: number) =>
-  value > 0.008856 ? Math.cbrt(value) : 7.787 * value + 16 / 116
-/** A color as the eye sees it: how light it is, and two numbers for the hue. */
-const labOf = (data: Pixels, i: number) => {
-  const [r, g, b] = [0, 1, 2].map((k) => even(data[i * 4 + k] / 255))
-  const x = root((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505)
-  const y = root(0.2126 * r + 0.7152 * g + 0.0722 * b)
-  const z = root((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089)
-  return [116 * y - 16, 500 * (x - y), 200 * (y - z)] as const
-}
 type Lab = ReturnType<typeof labOf>
 const catches = ([light, a, b]: Lab) => light + Math.hypot(a, b) * 0.6
 
