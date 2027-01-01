@@ -18,6 +18,15 @@ import type { Scene } from "./scenes"
  * ever, and only the key that is new is pressed for it.
  */
 
+/** What the bot presses. It thinks ahead with the run itself, and would use up the idea. */
+const thoughtOf = (run: Run, bot: ReturnType<typeof createBot>) => {
+  const { fun } = run
+  run.fun = undefined
+  const input = bot.input()
+  run.fun = fun
+  return input
+}
+
 /** Dashes once there is enough to break, and shouts when somebody is about to strike. */
 const pressFor = (run: Run): Partial<Input> => {
   const { fun, hero } = run
@@ -85,7 +94,7 @@ const fight = (fun: FunName, hero: HeroName, steps: number) => (): Scene => {
       // Nobody leaves by a door: there is nothing behind it here.
       run.hero.x = Math.min(x + 15 * CELL, Math.max(x - 15 * CELL, run.hero.x))
       if (room.foes.length < 2) fill()
-      stepRun(run, { ...buttons, ...bot.input(), ...pressFor(run) })
+      stepRun(run, { ...buttons, ...thoughtOf(run, bot), ...pressFor(run) })
     },
     skips: 20,
     steps,
