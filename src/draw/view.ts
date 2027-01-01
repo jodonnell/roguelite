@@ -46,6 +46,7 @@ import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
+import { createKinView } from "./kin/view"
 import { createLuckyView } from "./lucky/view"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
@@ -142,6 +143,7 @@ export const createView = (
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
+  const kin = createKinView(hands)
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -234,7 +236,9 @@ export const createView = (
       ...haste,
       draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
     },
+    { view: kin.riders },
     hero,
+    { view: kin.rope },
     { view: lucky.carried },
     { view: foes.before },
     {
@@ -273,6 +277,11 @@ export const createView = (
     { view: folk.words },
     homeward,
     createBellWords(hands),
+    {
+      view: kin.front,
+      step: kin.step,
+      draw: (now, alpha) => kin.draw(now, alpha, seen),
+    },
   ]
   // By these names `scripts/film/clear.ts` takes them away, to see what is behind them.
   for (const [name, one] of [
@@ -287,6 +296,7 @@ export const createView = (
   const edge = new Container({
     children: [
       hud.view,
+      kin.faces,
       plate.view,
       siege.banner,
       secrets.page,

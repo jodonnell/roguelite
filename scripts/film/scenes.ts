@@ -67,6 +67,7 @@ import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
 import { firstHourFilms } from "./firstHour"
 import { heapFilms } from "./heaps"
+import { kinFilms } from "./kin"
 import { luckyFilms } from "./luckyOne"
 import { doorwardFights } from "./doorward"
 import { warhorseFilms } from "./warhorse"
@@ -1243,6 +1244,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...firstHourFilms,
   ...warhorseFilms,
   ...heapFilms,
+  ...kinFilms,
   ...luckyFilms,
   ...belowStairs,
   ...Object.fromEntries(
