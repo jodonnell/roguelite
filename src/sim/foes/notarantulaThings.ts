@@ -175,9 +175,10 @@ const take = (
 ) => {
   const isLeft = thing.phase !== "back"
   antic(foe, run, isLeft ? `gets ${thing.name}` : "bumped")
-  setWill(foe, { holds: Math.max(willOf(foe).holds, holds) })
+  setWill(foe, { holds: Math.max(willOf(foe).holds, holds), isGiven: true })
   const way: Direction = thing.x <= foe.x ? 1 : -1
   hurtFoe(run, foe, costs, way, { isMighty: true, push: 0 })
+  setWill(foe, { isGiven: false })
 }
 
 type Goes = (thing: Thing, foe: Foe, run: Run) => Thing | null
@@ -330,9 +331,12 @@ export const stepThings = (foe: Foe, run: Run, left: number) => {
   }
 }
 
-/** Whether all that she has sent has been where it was to go. */
-export const isDelivered = (foe: Foe, run: Run): boolean =>
-  willOf(foe).things.every(({ name, phase, x, way }) => {
-    if (phase !== "comes") return true
+/**
+ * Whether all that she has sent has been where it was to go. If she is hasty, it is enough
+ * for her that the cat has leapt once.
+ */
+export const isDelivered = (foe: Foe, run: Run, isHasty: boolean): boolean =>
+  willOf(foe).things.every(({ name, phase, x, way, leaps }) => {
+    if (phase !== "comes" || (isHasty && leaps > 0)) return true
     return name === "carpet" && (x - run.hero.x) * way > PAST
   })

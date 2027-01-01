@@ -30,6 +30,8 @@ type Phase = Readonly<{
   rounds: readonly (readonly ThingName[])[]
   /** The first two are read together. */
   isTied: boolean
+  /** She doesn't wait until all is over before she takes the next one. */
+  isHasty: boolean
   fury: number
 }>
 
@@ -55,6 +57,15 @@ const WORTH_IT = 260
 /** As she reads, a blow does less. What she holds has all of her heart. */
 const BUSY_SOFT = 0.62
 const TOUCHED_SOFT = 1.55
+/**
+ * Whoever is farther off than this for so long isn't heard by her, and she goes by what is
+ * written. She reads faster then, and blows from there hardly get through her papers.
+ */
+const HEARS = 290
+const APART = 80
+const APART_SOFT = 0.45
+const APART_PACE = 0.8
+const ASKS_EVERY = 300
 
 const PHASES: readonly Phase[] = [
   {
@@ -67,7 +78,8 @@ const PHASES: readonly Phase[] = [
       ["silver", "carpet"],
     ],
     isTied: false,
-    fury: 1.1,
+    isHasty: false,
+    fury: 1.15,
   },
   {
     from: 0.72,
@@ -83,7 +95,8 @@ const PHASES: readonly Phase[] = [
       ["bath", "carpet", "cat"],
     ],
     isTied: false,
-    fury: 1.2,
+    isHasty: true,
+    fury: 1.3,
   },
   {
     from: 0.4,
@@ -99,7 +112,8 @@ const PHASES: readonly Phase[] = [
       ["cat", "bath", "silver"],
     ],
     isTied: true,
-    fury: 1.3,
+    isHasty: true,
+    fury: 1.45,
   },
 ]
 
@@ -184,12 +198,15 @@ const readOn = (foe: Foe, run: Run) => {
 }
 
 const readsFor = (foe: Foe) => {
-  const { isBrisk, page } = willOf(foe)
+  const { isBrisk, page, apart } = willOf(foe)
   const now = page.filter(({ state }) => state === "read")
   const reads = now.map(({ thing }) => LEFT[thing].reads)
   const own = isThing(foe.attack) ? LEFT[foe.attack].reads : 0
   return (
-    Math.max(own, ...reads) * phaseOf(foe).pace * (isBrisk ? BRISK_PACE : 1)
+    Math.max(own, ...reads) *
+    phaseOf(foe).pace *
+    (isBrisk ? BRISK_PACE : 1) *
+    (apart > APART ? APART_PACE : 1)
   )
 }
 
@@ -254,6 +271,13 @@ const hold = (foe: Foe, run: Run) => {
   setMood(foe, "rest")
 }
 
+const listen = (foe: Foe, run: Run) => {
+  const isApart = Math.abs(run.hero.x - foe.x) > HEARS
+  const apart = isApart ? willOf(foe).apart + 1 : 0
+  setWill(foe, { apart })
+  if (apart % ASKS_EVERY === APART) antic(foe, run, "can't hear")
+}
+
 const act = (foe: Foe, run: Run) => {
   if (!foe.will) takePlace(foe, run)
   if (foe.attack === "wake") {
@@ -262,6 +286,7 @@ const act = (foe: Foe, run: Run) => {
   }
   const { age } = willOf(foe)
   setWill(foe, { age: age + 1 })
+  listen(foe, run)
   const isReading = foe.mood === "windup"
   if (isReading && isThing(foe.attack) && willOf(foe).things.length === 0) {
     setWill(foe, { things: [callFor(foe, run, foe.attack, "hero")] })
@@ -311,7 +336,7 @@ const act = (foe: Foe, run: Run) => {
       // Of two that come at once, she is known by the one that has hit.
       const by = hitBy(foe, boxOf(run.hero))
       if (by) foe.attack = by
-      if (!isDelivered(foe, run)) break
+      if (!isDelivered(foe, run, phaseOf(foe).isHasty)) break
       finish(foe)
       setMood(foe, "rest")
       break
@@ -354,7 +379,12 @@ export const notarantula: FoeKind = {
   flies: true,
   parts: (foe) => [legsOf(foe), ...harmsIn(foe)],
   isBodyHarmless: () => true,
-  softness: ({ attack }) => (attack === "touched" ? TOUCHED_SOFT : BUSY_SOFT),
+  softness: (foe) => {
+    const { apart, isGiven } = willOf(foe)
+    if (isGiven) return 1
+    const soft = foe.attack === "touched" ? TOUCHED_SOFT : BUSY_SOFT
+    return soft * (apart > APART ? APART_SOFT : 1)
+  },
   act,
 }
 

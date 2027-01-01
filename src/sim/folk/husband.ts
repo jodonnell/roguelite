@@ -50,6 +50,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "The Hundredwight has never been paid. He took it all in brass weights.",
     aim: "The Hundredwight sits in one pan. Come down hard in the other. Then visit him, briefly.",
   },
+  notarantula: {
+    fear: "The Notarantula? The cat. She can't get up while it sits on her.",
+    worth:
+      "The Notarantula keeps the small change of every will. That is three hundred years of it.",
+    aim: "The Notarantula reads out what you get. Hit one page, and she gets it herself. One, mind, and no more.",
+  },
   stenotaph: {
     fear: "The Stenotaph? His own notes. Strike twice, step aside, and let him read it back.",
     worth:

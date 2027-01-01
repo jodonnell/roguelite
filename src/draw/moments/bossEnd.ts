@@ -10,11 +10,12 @@ import type { Tools } from "../effects/show"
 
 /** So long it stands there after the blow. */
 export const BOSS_STANDS = 20
-/** Those that nothing breaks: one goes where it belongs at once, one is written about, and one opens. */
+/** Those that nothing breaks: one goes where it belongs at once, one is written about, one opens, and one has all that she wanted. */
 const UNBROKEN: readonly FoeName[] = [
   "hundredwight",
   "stenotaph",
   "nobody",
+  "notarantula",
   "tallboyar",
 ]
 export const isUnbroken = (kind: FoeName) => UNBROKEN.includes(kind)

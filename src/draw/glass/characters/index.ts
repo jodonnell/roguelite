@@ -28,6 +28,7 @@ import { giantTable } from "./giantTable"
 import { longFall } from "./longFall"
 import { pageClimb } from "./pageClimb"
 import { recordHall } from "./recordHall"
+import { lastWill } from "./lastWill"
 import { redPen } from "./redPen"
 import { runOn } from "./runOn"
 import { soupWell } from "./soupWell"
@@ -125,6 +126,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   longFall,
   pageClimb,
   recordHall,
+  lastWill,
   redPen,
   soupWell,
   lateBreakfast,

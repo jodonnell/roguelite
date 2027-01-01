@@ -167,6 +167,19 @@ const behind: Partial<Record<RoomName, Behind>> = {
       knock(synth, { pitch: 210, after: 0.66, loud: 0.26 })
     },
   },
+  lastWill: {
+    /** She reads to nobody, and puts her seal under it. */
+    through(synth, beat) {
+      mumble(synth, { pitch: 392, syllables: beat % 2 ? 6 : 4, loud: 0.15 })
+      thump(later(synth, 1.1), 120, 0.3, 0.14)
+    },
+    opens(synth) {
+      for (const [i, after] of [0, 0.12, 0.24, 0.36].entries()) {
+        click(synth, { pitch: 1100 + i * 200, after, loud: 0.2 })
+      }
+      mumble(later(synth, 0.5), { pitch: 494, syllables: 2, loud: 0.26 })
+    },
+  },
 }
 
 /**
@@ -181,6 +194,7 @@ const EVENED: Partial<Record<RoomName, number>> = {
   weighHouse: 2.2,
   longRoofs: 1.9,
   recordHall: 2,
+  lastWill: 1.8,
 }
 
 /** `near` is 1 right before the door, and 0 as far off as it is heard. */
