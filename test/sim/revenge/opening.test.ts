@@ -4,43 +4,30 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { hurtHero } from "@/src/sim/hurt"
 import type { IdeaName } from "@/src/sim/ideas"
 import { createLegacy, endRun } from "@/src/sim/legacy"
+import { type LordName, lordNames, lords } from "@/src/sim/lords"
+import { seatOf } from "@/src/sim/revenge/memory"
 import { attacksKnown, knownAs, openingFor } from "@/src/sim/revenge/attacks"
-import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { NO_INPUT } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { atBoss, enterBoss, play, playUntil } from "../play"
 
-const HALLS: Partial<Record<FoeName, RoomName>> = {
-  tollcrab: "bellChamber",
-  huffkin: "organLoft",
-  treble: "organLoft",
-  eiderdowager: "dryingLoft",
-  hundredwight: "weighHouse",
-  bridegone: "longRoofs",
-  butlerfly: "longTable",
-  stenotaph: "recordHall",
-  notarantula: "lastWill",
-  insomniarch: "wakingRoom",
-  nobody: "underTheBed",
-  tallboyar: "topDrawer",
-}
-const ALL = (Object.keys(HALLS) as FoeName[]).flatMap((kind) =>
+const ALL = lordNames.flatMap((kind) =>
   attacksKnown(kind).map((attack) => ({ kind, attack })),
 )
 
 /** An heir comes in to a lord that has felled Oda like this. */
 const meets = (
-  kind: FoeName,
+  kind: LordName,
   attack: string | null,
   { seed = 1, idea = null as IdeaName | null } = {},
 ) => {
-  const run = atBoss(HALLS[kind] ?? "bellChamber", { seed })
+  const run = atBoss(lords[kind].hall, { seed })
   run.idea = idea
   const victim = { name: "Oda", hero: "miller", by: kind } as const
   if (attack)
     run.remembered = {
-      [kind === "treble" ? "huffkin" : kind]: { ...victim, attack },
+      [seatOf(kind)]: { ...victim, attack },
     }
   return run
 }
@@ -124,17 +111,17 @@ it("remembers whom it has felled itself, also after another lord of that castle"
     begun(run, 1)
     const { remembered } = meets(kind, attack)
     run.remembered = remembered
-    enterBoss(run, HALLS[kind] ?? "bellChamber")
+    enterBoss(run, lords[kind].hall)
     const first = begun(run, 2).find((each) => each.kind === kind)
     expect(first?.attack).toBe(openingFor({ by: kind, attack }, null))
   }
 })
 
 it("opens as ever after another lord that remembers somebody", () => {
-  for (const kind of Object.keys(HALLS) as FoeName[]) {
+  for (const kind of lordNames) {
     const run = meets("nobody", "slap")
     begun(run, 1)
-    enterBoss(run, HALLS[kind] ?? "bellChamber")
+    enterBoss(run, lords[kind].hall)
     expect(attacksKnown(kind)).toContain(knownAs(kind, begun(run, 1)[0].attack))
   }
 })

@@ -3,9 +3,8 @@ import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { createLegacy, endRun } from "@/src/sim/legacy"
-import type { LordName } from "@/src/sim/lords"
-import type { Remembered } from "@/src/sim/revenge/memory"
-import type { RoomName } from "@/src/sim/rooms"
+import { type LordName, lords } from "@/src/sim/lords"
+import { type Remembered, seatOf } from "@/src/sim/revenge/memory"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { atBoss } from "../../test/sim/play"
@@ -33,19 +32,6 @@ const jumps: Press = (run, lord) => {
 }
 const stands: Press = () => ({})
 
-const HALLS: Partial<Record<LordName, RoomName>> = {
-  tollcrab: "bellChamber",
-  huffkin: "organLoft",
-  treble: "organLoft",
-  insomniarch: "wakingRoom",
-  eiderdowager: "dryingLoft",
-  hundredwight: "weighHouse",
-  bridegone: "longRoofs",
-  butlerfly: "longTable",
-  stenotaph: "recordHall",
-  notarantula: "lastWill",
-}
-
 type Take = Readonly<{
   by: LordName
   attack: string
@@ -57,7 +43,7 @@ type Take = Readonly<{
 }>
 
 const ofOda = (by: LordName, attack: string): Remembered => ({
-  [by === "treble" ? "huffkin" : by]: {
+  [seatOf(by)]: {
     name: "Oda Featherstone",
     hero: "grandmother",
     by,
@@ -72,7 +58,7 @@ const comesIn = (
   name = "Bertram Crumb",
 ) => {
   const heir = { name, hero, quirk: "storyteller" } as const
-  const run = atBoss(HALLS[by] ?? "bellChamber", { seed: 5, heir })
+  const run = atBoss(lords[by].hall, { seed: 5, heir })
   run.remembered = remembered
   return run
 }

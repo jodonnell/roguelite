@@ -4,20 +4,14 @@ import { champions } from "@/src/sim/champions"
 import { findNames } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
-import { ATTACKS as INSOMNIARCH_ATTACKS } from "@/src/sim/foes/insomniarchAttacks"
-import { ATTACKS as BRIDEGONE_ATTACKS } from "@/src/sim/foes/bridegoneAttacks"
-import { ATTACKS as BUTLERFLY_ATTACKS } from "@/src/sim/foes/butlerflyAttacks"
-import { ATTACKS as HUNDREDWIGHT_ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
-import { ATTACKS as NOBODYS_ATTACKS } from "@/src/sim/foes/nobodyAttacks"
-import { ATTACKS as STENOTAPH_ATTACKS } from "@/src/sim/foes/stenotaphAttacks"
-import { ATTACKS as TOLLCRAB_ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type PairName, pairs } from "@/src/sim/pairs"
-import { parts } from "@/src/sim/parts"
+import { lordsOf, parts } from "@/src/sim/parts"
 import { spells } from "@/src/sim/spells"
 import { traps } from "@/src/sim/traps"
 import { weapons } from "@/src/sim/weapons"
 import type { Cue } from "@/src/sound/cues"
+import { WINDUPS } from "@/test/sound/windups"
 import {
   anticWords,
   featWords,
@@ -50,56 +44,14 @@ const split = (told: string) => {
   return [who, what.join(" ")] as const
 }
 
-/** All attacks of the foes that have more than one, beside those of champions. */
-const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
-  battledore: ["", "return"],
-  crumbailiff: ["roll"],
-  dingle: ["", "drop"],
-  eiderdowager: [
-    "swoop",
-    "quills",
-    "tuck",
-    "pillows",
-    "hem",
-    "honk",
-    "moult",
-    "leak",
-  ],
-  tallboyar: ["shuts", "grabs", "drops", "leans"],
-  hundredwight: Object.keys(HUNDREDWIGHT_ATTACKS),
-  huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
-  omnibus: ["", "snap"],
-  insomniarch: Object.keys(INSOMNIARCH_ATTACKS),
-  bridegone: Object.keys(BRIDEGONE_ATTACKS),
-  butlerfly: Object.keys(BUTLERFLY_ATTACKS),
-  puddlewick: ["", "round"],
-  slipsmith: ["oil", "squirt"],
-  sloshpot: ["", "lead"],
-  stenotaph: Object.keys(STENOTAPH_ATTACKS),
-  nobody: Object.keys(NOBODYS_ATTACKS),
-  notarantula: ["bath", "carpet", "silver", "cat", "tea"],
-  tapewyrm: ["", "reel"],
-  tollcrab: Object.keys(TOLLCRAB_ATTACKS),
-  treble: [
-    "timber",
-    "scale",
-    "chord",
-    "skylark",
-    "dive",
-    "yodel",
-    "rope",
-    "umbrella",
-  ],
-  vespergilt: ["dons", "rush", "purse", "drop", "throw", "rain"],
-}
 /** The halls of the lords, each of which has a door that is heard. */
-const LORDS_HALLS = parts.map(({ boss }) => boss)
+const LORDS_HALLS = [...parts.keys()].flatMap(lordsOf)
 const foeNames = keysOf(foes)
 const isLord = (foe: FoeName) => !!(foes[foe] as FoeKind).isBoss
 
 const windups = (): Entry[] =>
   foeNames.flatMap((foe) =>
-    (ATTACKS[foe] ?? [""]).map((attack) =>
+    (WINDUPS[foe] ?? [""]).map((attack) =>
       entry(`${foe} ${attack}`.trim(), {
         type: "foeWindup",
         foe,
@@ -160,7 +112,7 @@ const foeSounds = (names: readonly FoeName[]): Entry[] =>
         isLaden: false,
         attack: "",
       }),
-      ...(ATTACKS[foe] ?? [""]).flatMap(of),
+      ...(WINDUPS[foe] ?? [""]).flatMap(of),
       entry(`${foe} hit`, hitOf(foe)),
       entry(`${foe} fell`, { type: "foeFell", kind: foe, direction: 1 }),
     ]

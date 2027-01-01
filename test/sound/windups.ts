@@ -1,0 +1,88 @@
+import type { FoeName } from "@/src/sim/foes"
+import { ATTACKS as INSOMNIARCH } from "@/src/sim/foes/insomniarchAttacks"
+import { ATTACKS as BRIDEGONE } from "@/src/sim/foes/bridegoneAttacks"
+import { ATTACKS as BUTLERFLY } from "@/src/sim/foes/butlerflyAttacks"
+import { ATTACKS as HUNDREDWIGHT } from "@/src/sim/foes/hundredwightAttacks"
+import { ATTACKS as NOBODYS } from "@/src/sim/foes/nobodyAttacks"
+import { ATTACKS as STENOTAPH } from "@/src/sim/foes/stenotaphAttacks"
+import { ATTACKS as TOLLCRAB } from "@/src/sim/foes/tollcrabAttacks"
+import { ATTACKS as TALLBOYAR } from "@/src/sim/foes/tallboyarAttacks"
+import type { LordName } from "@/src/sim/lords"
+
+/*
+ * All that foes wind up for, each of which warns with a sound of its own. The tests listen
+ * to them, and so does `npm run sounds`.
+ */
+
+/** Every lord has to be here. */
+const OF_LORDS: Readonly<Record<LordName, readonly string[]>> = {
+  tollcrab: Object.keys(TOLLCRAB),
+  butlerfly: Object.keys(BUTLERFLY),
+  huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
+  treble: [
+    "timber",
+    "scale",
+    "chord",
+    "skylark",
+    "dive",
+    "yodel",
+    "rope",
+    "umbrella",
+  ],
+  insomniarch: Object.keys(INSOMNIARCH),
+  eiderdowager: [
+    "swoop",
+    "recoil",
+    "quills",
+    "tuck",
+    "pillows",
+    "hem",
+    "honk",
+    "moult",
+    "leak",
+  ],
+  tallboyar: Object.keys(TALLBOYAR),
+  hundredwight: Object.keys(HUNDREDWIGHT),
+  bridegone: Object.keys(BRIDEGONE),
+  stenotaph: Object.keys(STENOTAPH),
+  notarantula: ["bath", "carpet", "silver", "cat", "tea"],
+  nobody: Object.keys(NOBODYS),
+}
+
+/** The attacks of each foe that has more than one. */
+export const WINDUPS: Readonly<Partial<Record<FoeName, readonly string[]>>> = {
+  ...OF_LORDS,
+  battledore: ["", "return"],
+  crumbailiff: ["roll"],
+  dingle: ["", "drop"],
+  omnibus: ["", "snap"],
+  puddlewick: ["", "round"],
+  slipsmith: ["oil", "squirt"],
+  sloshpot: ["", "lead"],
+  tapewyrm: ["", "reel"],
+  vespergilt: ["dons", "rush", "purse", "drop", "throw", "rain"],
+}
+
+/** These need something that isn't here, such as a partner: so it is written down. */
+export const WINDUP_STEPS: Readonly<Record<string, number>> = {
+  // From where the cloth is in his hand
+  "butlerfly cloth": 46,
+  "battledore return": 14,
+  "tapewyrm reel": 30,
+  "huffkin barge": 44,
+  "huffkin puffs": 42,
+  "huffkin chord": 48,
+  "huffkin skylark": 54,
+  "huffkin pogo": 46,
+  "huffkin rope": 48,
+  "huffkin umbrella": 50,
+  "treble timber": 44,
+  "treble scale": 46,
+  "treble chord": 48,
+  "treble skylark": 54,
+  "treble dive": 46,
+  "treble yodel": 46,
+  "treble rope": 48,
+  "treble umbrella": 50,
+  "vespergilt dons": 54,
+}
