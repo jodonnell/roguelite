@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { taleOf } from "@/src/session/belfry"
 import { createGame, type Game, type Screen } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
+import { NO_INPUT } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { beginWay } from "@/src/sim/way"
 import { type Piece, pieces } from "@/src/sound/music"
@@ -115,7 +116,11 @@ describe("what is played", () => {
     const run = toRun(game)
     const rooms = byDistance(run)
     expect(scoreOf(game.screen)?.piece).toBe("castle")
-    enter(run, rooms.at(-1)!)
+    const last = run.lordDoors.find(({ to }) => to === run.castle.boss)!.room
+    enter(
+      run,
+      rooms.findLast((room) => room !== last)!,
+    )
     expect(scoreOf(game.screen)?.piece).toBe("deeper")
     enter(run, rooms[0])
     expect(scoreOf(game.screen)?.piece).toBe("deeper")
@@ -221,17 +226,58 @@ describe("what is played", () => {
     expect(scoreAt(tale.ends)).toMatchObject({ piece: "end", part: 1 })
   })
 
-  it("goes on to the next part as soon as the lord has fallen", () => {
+  it("rises in the room before the lord, and nowhere else", () => {
     const game = newGame()
     const run = toRun(game)
-    run.part = 2
-    const next = scoreOf(game.screen)?.piece
+    const isRising = () => scoreOf(game.screen)?.part === 1
+    const before = run.lordDoors.find(({ to }) => to === run.castle.boss)!.room
+    for (const room of byDistance(run)) {
+      enter(run, room)
+      expect(isRising()).toBe(room === before)
+    }
+  })
+
+  it("is silent as the great door opens, and until the lord stirs", () => {
+    const game = newGame()
+    const run = toRun(game)
+    const door = run.lordDoors.find(({ to }) => to === run.castle.boss)!
+    enter(run, door.room)
+    expect(scoreOf(game.screen)?.isStill).toBeUndefined()
+    door.state = "opening"
+    const opening = scoreOf(game.screen)
+    enter(run, run.castle.boss)
+    expect(scoreOf(game.screen)?.piece).toBe(opening?.piece)
+    for (const score of [opening, scoreOf(game.screen)]) {
+      expect(score?.isStill).toBe(true)
+    }
+    run.rooms[run.at].foes[0].mood = "windup"
+    expect(scoreOf(game.screen)?.isStill).toBeUndefined()
+  })
+
+  it("leaves the bell of the basket alone, and then there is the way home", () => {
+    const game = newGame()
+    const run = toRun(game)
+    run.homeward.ride = { piece: 0, steps: 1, held: NO_INPUT }
+    expect(scoreOf(game.screen)).toMatchObject({
+      piece: "cameHome",
+      isStill: true,
+    })
+    run.ending = "home"
+    expect(scoreOf(game.screen)?.piece).toBe("cameHome")
+    expect(scoreOf(game.screen)?.isStill).toBeUndefined()
+  })
+
+  it("is silent in the hall of a fallen lord", () => {
+    const game = newGame()
+    const run = toRun(game)
     run.part = 1
+    const own = scoreOf(game.screen)?.piece
     enterBoss(run, "organLoft")
     beginWay(run)
     run.part = 1
     run.rooms[run.at].foes = []
-    expect(scoreOf(game.screen)?.piece).toBe(next)
+    const won = scoreOf(game.screen)
+    expect(won).toMatchObject({ piece: own, closes: true, isStill: true })
   })
 
   it("ends with the hero in a fight with a lord that has a piece", () => {
