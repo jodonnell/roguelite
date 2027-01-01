@@ -101,12 +101,12 @@ type Tag = {
   isOver?: boolean
 }
 
-const FALL_STEPS = 17
+const FALL_STEPS = 12
 /** By then a word has come to rest. */
 const SETTLED_AGE = 6
 /** It is where it goes to after so many steps, and as large as it stays. */
-const FLY_STEPS = 6
-const SNAP_STEPS = 9
+const FLY_STEPS = 4
+const SNAP_STEPS = 7
 const GRAVITY = 0.85
 const RAY_STEPS = 15
 /** How much each blow adds to the size, and all of them together. */
@@ -132,6 +132,8 @@ const GOLD = "#ffd24a"
 const CRIT_SIZE = 1.5
 /** Of harm that no blow came with. */
 const QUIET_SIZE = 0.62
+/** A blow that is hardly one looks like it, and so a great one looks great. */
+const SCRATCH_SIZE = 0.68
 
 const RAYS = 9
 /** How far they reach to each side, so that they cover nothing either. */
@@ -307,11 +309,13 @@ export const createNumbers = (
     // Each blow that is added makes it larger too, but not without end.
     const blows = (known?.blows ?? 0) + (isQuiet ? 0 : 1)
     const grown = Math.min(MOST_GROWN, Math.max(0, blows - 1) * GROWN_BY)
-    const plain = 0.8 + 0.28 * clamp01((share - PLAIN_FROM) / 0.6)
-    const usual = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
+    const plain = isScratch
+      ? SCRATCH_SIZE
+      : 0.84 + 0.3 * clamp01((share - PLAIN_FROM) / 0.5)
+    const usual = hasFelled ? 1.3 : Math.min(1.22, plain + grown)
     const loud = isCrit ? CRIT_SIZE : usual
     const size = blows === 0 ? QUIET_SIZE : loud
-    const holds = hasFelled || isMighty ? 32 : 24
+    const holds = hasFelled || isMighty ? 28 : 18
     // One that is there already only counts on, where it is.
     const isCounting = isQuiet && known !== undefined
     const rays = hasFelled
