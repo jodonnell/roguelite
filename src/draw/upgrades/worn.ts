@@ -21,8 +21,8 @@ type Moment = Readonly<{
 type Wears = (moment: Moment, level: number) => void
 
 const STEAM = "#fff4e0"
-/** The edge of a weapon catches the light this often. */
-const GLINT_EVERY = 110
+/** The edge of a weapon catches the light this often, and more so with each whetstone. */
+const GLINT_EVERY = 120
 const GLINT_STEPS = 16
 /** How high the wisps of steam rise. */
 const STEAM_HIGH = 62
@@ -57,12 +57,12 @@ export const createWornView = (): WornView => {
 
   /** Light runs over the edge, and ends in a star at its tip. */
   const whetstone: Wears = ({ now, spots: { hand, tip } }, level) => {
-    const part = (now % GLINT_EVERY) / GLINT_STEPS
+    const part = (now % (GLINT_EVERY / level)) / GLINT_STEPS
     if (part >= 1) return
     const along = Math.min(1, part * 1.6)
     const x = hand.x + (tip.x - hand.x) * along
     const y = hand.y + (tip.y - hand.y) * along
-    const size = (9 + level * 2) * Math.sin(part * Math.PI)
+    const size = (13 + level * 4) * Math.sin(part * Math.PI)
     over.star(x, y, 4, size, size * 0.22, now * 0.02).fill("#ffffff")
   }
 
@@ -118,8 +118,36 @@ export const createWornView = (): WornView => {
       .stroke({ color: "#ffd45a", width: 4, cap: "round" })
   }
 
+  /** It flies behind in a dash. With the second, its other end does as well. */
+  const swallowRibbon: Wears = ({ run, now, spots: { back } }, level) => {
+    const { facing, move } = run.hero
+    if (move !== "dash") return
+    for (let end = 0; end < level; end += 1) {
+      const way = end ? 1 : -1
+      const wave = Math.sin(now * 0.7 + end * 2) * 12
+      const from = { x: back.x, y: back.y + 14 * end }
+      for (const [width, color] of [
+        [13, INK],
+        [7.5, end ? "#bfe8ff" : "#4fb4ff"],
+      ] as const) {
+        under
+          .moveTo(from.x, from.y)
+          .bezierCurveTo(
+            from.x - facing * 50,
+            from.y + way * 22 + wave,
+            from.x - facing * 100,
+            from.y - way * 18 - wave,
+            from.x - facing * 150,
+            from.y + way * 16 + wave,
+          )
+          .stroke({ color, width, cap: "round" })
+      }
+    }
+  }
+
   /** In the order in which they lie over each other. */
   const wears = {
+    swallowRibbon,
     deepPurse,
     porridge,
     nimbleWrists,
