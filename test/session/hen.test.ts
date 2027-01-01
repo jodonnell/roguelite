@@ -66,7 +66,6 @@ describe("the page of the hen", () => {
     if (screen.name !== "upgrades") throw new Error()
     const chosen = screen.chosen as UpgradeName
     const isFelt = (name: UpgradeName) =>
-      name !== "dogEar" &&
       !upgradeOf(name).hatches &&
       upgradeOf(name).levels !== Infinity &&
       upgradeOf(name).branch !== "gold" &&
