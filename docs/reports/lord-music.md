@@ -14,8 +14,7 @@ all equally loud. **I can't hear any of it**: I measured it. Whether it is beaut
 | [Where It Is Written](../shots/lord-music/place-5-where-it-is-written.mp3) | A violin writes in small strokes, dips the pen, and writes a longer line. Last it signs and sets a dot. **Its mark: the scratching pen.**                            |
 | [The end, all of them](../shots/lord-music/end-all-of-them.mp3)            | Each heir is the same four notes, and stays on the last. From 0:50 it is major. The most of them are there at 1:03. They leave, and the first says it once more.     |
 
-**For the lords I would take the third.** One follows it without trying: the faster the note, the worse the fight. The steps are easy to
-tie to the cracks of a lord. Stairs is my second choice, and the more tuneful one.
+**For the lords I would take the third.** One follows it without trying: the faster the note, the worse the fight. Stairs is my second choice.
 
 ## Measured
 
@@ -26,15 +25,13 @@ tie to the cracks of a lord. Stairs is my second choice, and the more tuneful on
   13 to 46%). Nothing clicks.
 - **The weakest was Where It Is Written:** nobody would have heard the pen, and it was too much like three others. I wrote it anew.
 - **The lords had no drive at first,** as groups of three and the hall blurred the short bows. Now one player leads them, and the hall is small.
-- **The most alike** are Where It Is Written and lord 3, with their quick bows, and then lords 1 and 2.
-- **Weak still:** the first half minute of lord 2 drives the least. Under the Roof is the most harmless of them, and may be too sweet.
+- **The most alike** are Where It Is Written and lord 3, and then lords 1 and 2. **Weak still:** the first half minute of lord 2 drives the least. Under the Roof is the most harmless of them, and may be too sweet.
 
 ## Later
 
 - The scores are in `src/sound/music/sketches/`, and nothing in the game imports them, so the download stays as it is.
   `npm run sounds sketches` makes them anew.
-- One that is chosen moves up a folder and gets its ways in `music/index.ts`. They are in the key of the game, and the places stand on
-  chords that the hunter's strings know. Each would have to grow longer first, as the approved three did.
+- One that is chosen moves up a folder, and would have to grow longer first. All are in the key of the game.
 
 ## What to change in AGENTS.md
 
