@@ -27,9 +27,9 @@ const SUN = [0.5, -0.62, 0.6] as const
 const SKY = [-0.8, 0.42, 0.42] as const
 const SKY_COLOR = [0.42, 0.42, 0.9] as const
 /** How much more light falls on whoever has to be found, and how rich that is. */
-const LIT = { more: 1.45, richer: 1.3 }
+const LIT = { more: 1.6, richer: 1.35 }
 /** The rim of light on their upper side, in units: how wide, and how far to the right. */
-const RIM = { wide: 9, right: 3, color: [0.95, 0.8, 1.05], much: 0.75 }
+const RIM = { wide: 9, right: 3, color: [0.95, 0.8, 1.05], much: 1.1 }
 const INK = [0.05, 0.022, 0.05] as const
 /** The shadow that glass throws on what lies under it reaches so far. */
 const SHADOW_REACH = 9

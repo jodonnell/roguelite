@@ -62,5 +62,6 @@ export const heldTint = (part: number) =>
   )
 /** What is left of the light of a foe that is out of breath: now it can be hit. */
 export const tiredLight = () => (way === "off" ? 0.74 : 0.94)
-/** How dark it is behind the hero in a fight, against behind a foe. */
-export const hushOfHero = () => (way === "off" ? 0.6 : 1)
+/** How dark it is right behind a foe in a fight, and behind the hero. */
+export const hushOfFoes = () => (way === "lit" ? 1 : 0.7)
+export const hushOfHero = () => (way === "off" ? 0.42 : hushOfFoes())

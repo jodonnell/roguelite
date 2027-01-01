@@ -528,7 +528,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       view.addChildAt(spill.view, 0)
     }
     if (!pool) {
-      pool = createSpill(FOUND, Math.max(foe.width, 56), foe.height)
+      pool = createSpill(FOUND, Math.max(foe.width * 1.25, 78), foe.height)
       view.addChildAt(pool.view, 0)
     }
     spill?.step(foe.isGrounded)

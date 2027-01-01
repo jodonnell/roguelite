@@ -8,7 +8,7 @@ import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
-import { makeClearer } from "./clear"
+import { heldTint, makeClearer } from "./clear"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -156,13 +156,17 @@ export const createView = (
 
   /** The corner of what is seen of the room now. */
   let seen: Corner = { x: 0, y: 0, scale: 1 }
+  const deeper = createDeeperView()
+  const lordDoors = createLordDoorsView(hands)
+  const exits = createExitsView()
+  const lecterns = createLecternsView(hands)
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.middle },
     lessons,
-    createDeeperView(),
-    createLordDoorsView(hands),
-    createExitsView(),
+    deeper,
+    lordDoors,
+    exits,
     createDoorEyesView(),
     laundry,
     { view: moonrise.back },
@@ -189,7 +193,7 @@ export const createView = (
     siege,
     things,
     { view: hero.far },
-    createLecternsView(hands),
+    lecterns,
     trade,
     folk,
     lying,
@@ -273,6 +277,20 @@ export const createView = (
     homeward,
     createBellWords(hands),
   ]
+  /**
+   * What is as bright and as large as a foe, and is nobody to fight: each goes back into
+   * the dusk as far as this while there is a fight.
+   */
+  const bystanders = [
+    [deeper.view, 1],
+    [lordDoors.view, 1.15],
+    [exits.view, 0.6],
+    [lecterns.view, 1],
+    [laundry.view, 1],
+    [lying.view, 0.5],
+    [trade.view, 0.7],
+    [folk.view, 0.5],
+  ] as const
   // By these names `scripts/film/clear.ts` takes them away, to see what is behind them.
   for (const [name, one] of [
     ["foes", foes.view],
@@ -447,6 +465,7 @@ export const createView = (
         const held = room.held()
         furniture.hold(held)
         things.hold(held)
+        for (const [one, part] of bystanders) one.tint = heldTint(held * part)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)
