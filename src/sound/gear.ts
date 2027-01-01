@@ -272,6 +272,11 @@ export const gearSounds = {
       glow(later(synth, 0.24 + i * 0.09), pitch * by, 0.2, 0.7)
     }
     bar(synth, { pitch, after: 0.3, length: 0.5, loud: 0.2 })
+    // The finer it is, the further up it goes on from there.
+    TIER_NOTES[tier].forEach((note, i) => {
+      const at = { after: 0.52 + i * 0.09, length: 0.5, loud: 0.13 }
+      bar(synth, { pitch: pitchOf(note) * 2, ...at })
+    })
   },
   setWoke(synth: Synth, { set, count }: Of<"setWoke">) {
     SETS[set]?.(synth)
