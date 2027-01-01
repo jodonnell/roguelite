@@ -7,6 +7,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { type RoomName, rooms as templates } from "@/src/sim/rooms"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import { clone } from "@/test/bot/clone"
 import type { Left } from "@/src/sim/leftBehind"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -61,7 +62,11 @@ type Options = Readonly<{
 
 const PLAIN: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
-export const newRun = ({
+/**
+ * Begins a run, and draws its castle. Most tests want `newRun`, which is quicker: this is
+ * for those that find out whether the same comes of the same.
+ */
+export const drawRun = ({
   heir = PLAIN,
   stats,
   seed = 1,
@@ -107,6 +112,39 @@ export const newRun = ({
   })
   if (!isHunted) run.hunter = null
   return run
+}
+
+/** What was drawn already, by all that it was asked for with. */
+const drawn = new Map<string, Run>()
+/** Each takes some memory, and a file of tests mostly asks for the same few. */
+const MOST_DRAWN = 100
+
+/** Files share a process, and one may have changed for itself what a run begins with. */
+export const forgetRuns = () => {
+  drawn.clear()
+}
+
+/** All of it as a text, with what JSON would leave out or mix up. */
+const keyOf = (options: Options) =>
+  JSON.stringify(options, (_, value: unknown) => {
+    if (value instanceof Map || value instanceof Set) return [...value]
+    if (value === undefined || typeof value === "number") return String(value)
+    return value
+  })
+
+/**
+ * A run that has just begun. To copy one takes a thirtieth of the time that it takes to
+ * draw its castle, so each is only drawn once.
+ */
+export const newRun = (options: Options = {}): Run => {
+  const key = keyOf(options)
+  const known = drawn.get(key)
+  if (known) return clone(known)
+  const run = clone(drawRun(options))
+  drawn.set(key, run)
+  const [oldest] = drawn.keys()
+  if (drawn.size > MOST_DRAWN) drawn.delete(oldest)
+  return clone(run)
 }
 
 /** A run in a room of its own, drawn as a picture. The hero stands at `@`. */
