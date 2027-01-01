@@ -119,6 +119,8 @@ export const judgeFight = (job: Judged) => {
   let before = whole
   let hits = 0
   let lost = 0
+  /** What was left of it as an heir with one life would have fallen, and by what. */
+  let fell: { left: number; by: string } | null = null
   /** How long each phase was. Of a pair, the second begins as one of them falls. */
   const phases: number[] = []
   /** For how long each attack was gone through, and how often it hit. */
@@ -141,6 +143,10 @@ export const judgeFight = (job: Judged) => {
       const by = lords.find(({ mood }) => mood === "strike") ?? first
       const known = by && attacks[`${by.kind} ${by.attack}`]
       if (known) known.hits += 1
+      if (!fell && lost >= run.stats.health) {
+        const name = by ? `${by.kind} ${by.attack}` : "nobody"
+        fell = { left: healthOf(run) / whole, by: name }
+      }
     }
     if (!isOver()) run.hero.health = run.stats.health
     if (began < 0 && !lords.some(({ mood }) => mood === "windup")) continue
@@ -179,6 +185,7 @@ export const judgeFight = (job: Judged) => {
     /** How many seconds there are between two blows that take something from it. */
     between: steps / STEPS_PER_SECOND / Math.max(1, blows),
     left: healthOf(run) / whole,
+    fell,
     open: open / Math.max(1, steps),
     /** The longest time in which no blow would have counted, and in which none did. */
     longestShut: longestShut / STEPS_PER_SECOND,
