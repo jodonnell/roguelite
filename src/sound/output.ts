@@ -23,6 +23,8 @@ const ECHO_SECONDS = 2.2
 const ECHO_FADE = 3.2
 /** How far to a side a sound at the edge of the room is heard. */
 const PAN_REACH = 0.6
+/** A warning comes from further out, so that one hears which way to look. */
+const WARNING_REACH = 0.9
 
 /** So much is left free for blows that fall together. */
 const HEADROOM = 0.6
@@ -154,8 +156,8 @@ export const makeWay = ({ ranks }: Output, at: number) => {
   }
 }
 
-/** What is left of the rest as a warning begins: so little less that nobody notices. */
-const LEFT_TO_WARN = 0.7
+/** What is left of the rest as a warning begins: that is what comes first then. */
+const LEFT_TO_WARN = 0.5
 const WARNS_SECONDS = 0.35
 
 /** The rest is turned down a little, for a warning to be made out. */
@@ -176,7 +178,8 @@ export const synthAt = (
   { share = 1, rank = "other" }: { share?: number; rank?: Rank } = {},
 ): Synth => {
   const panner = context.createStereoPanner()
-  panner.pan.value = Math.max(-1, Math.min(1, side)) * PAN_REACH
+  const reach = rank === "warning" ? WARNING_REACH : PAN_REACH
+  panner.pan.value = Math.max(-1, Math.min(1, side)) * reach
   const part = context.createGain()
   part.gain.value = share
   panner.connect(part).connect(ranks[rank])
