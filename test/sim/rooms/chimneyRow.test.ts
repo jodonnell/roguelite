@@ -2,7 +2,7 @@ import { expect, it } from "vitest"
 import { runInRoom } from "@/scripts/sheets/runs"
 import { CELL } from "@/src/sim/grid"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
-import { playUntil } from "../play"
+import { play, playUntil } from "../play"
 
 const PART = 3
 
@@ -33,4 +33,30 @@ it("lifts a hero on a chimney pot up to where the jackdaw has built", () => {
   })
   playUntil(run, () => nest.state === "empty", { attack: true })
   expect(room.loot.length).toBeGreaterThan(0)
+})
+
+it("has its moon wake for whoever stands on a roof, and hang within reach of a jump", () => {
+  const run = runInRoom("chimneyRow", "bellguard", 3, PART)
+  const room = run.rooms[run.at]
+  room.foes = room.foes.filter(({ kind }) => kind === "moonbob")
+  const [moon] = room.foes
+  const { hero } = run
+  const column = Math.floor(moon.homeX / CELL) - 2
+  const roof = room.grid.findIndex(
+    (cells, row) => row > moon.homeY / CELL && cells[column] === "solid",
+  )
+  const x = (column + 0.5) * CELL
+  Object.assign(hero, { x, y: roof * CELL - 1, vy: 0 })
+  playUntil(run, () => moon.mood === "rest")
+  const had = moon.health
+  hero.health = run.stats.health
+  for (let step = 0; step < 90 && moon.health === had; step += 1) {
+    const isNear = hero.y - hero.height < moon.y
+    play(
+      run,
+      { jump: step < 20, attack: isNear && step % 8 < 4, right: isNear },
+      1,
+    )
+  }
+  expect(moon.health).toBeLessThan(had)
 })
