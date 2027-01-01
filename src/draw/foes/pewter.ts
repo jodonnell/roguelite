@@ -60,17 +60,42 @@ const scroll = (x: number, y: number): Shape => ({
   },
 })
 
+/** A window of a chapel, half as wide as `wide` tells, with its foot here. */
+const pane = (x: number, y: number, wide: number) => [
+  ...[x - wide, y + 1, x - wide, y - 9, x, y - 12 - wide * 0.6],
+  ...[x + wide, y - 9, x + wide, y + 1],
+]
+
+/** An ear of velvet, like its cushion. `way` is to which side of the head it hangs. */
+const ear = (way: 1 | -1): Glass => [
+  {
+    points: [
+      -8, -4, 2, -9, 9, -2, 13, 14, 19, 32, 15, 47, 4, 49, -5, 36, -6, 14,
+    ].map((value, i) => (i % 2 ? value : value * way)),
+    colors: [VELVET],
+    light: 1.12,
+    painted: {
+      deep: VELVET_DEEP,
+      high: VELVET_LIGHT,
+      round: 9,
+      strokes: [
+        line([2 * way, 2, 4 * way, 20, 9 * way, 38], 2.4, { strength: 0.45 }),
+      ],
+    },
+  },
+]
+
 const EYES = {
   at: [
-    [-10, -8],
-    [14, -8],
+    [-8, -9],
+    [17, -9],
   ],
   size: 9.5,
   color: "#7ae8ff",
   high: "#f0ffff",
 } as const
 
-const mouth = mouthAt(4, 16)
+const mouth = mouthAt(11, 23)
 
 /** Without a jolt, or it would seem to spin all the way round in one step. */
 const SETTLES = 0.7
@@ -96,25 +121,24 @@ export const pewter: FoeGlass = {
     seat: {
       glass: [
         {
-          points: [-84, -50, 80, -50, 78, -22, -82, -22],
+          points: [
+            -86, -56, -62, -53, -12, -46, 40, -51, 80, -56, 78, -24, 40, -20,
+            -12, -15, -62, -20, -84, -24,
+          ],
           colors: [PEWTER],
-          isSharp: true,
           cut: alongLines([-14, -54, -14, -18]),
           painted: {
             ...cast,
             round: 12,
             grain: 0,
             strokes: [
-              wash([-60, -47, 0, -46, 40, -47], 7, 0.5),
-              line([-80, -27, 0, -26, 50, -27], 2.2, { width: [2.2] }),
-              // A row of small windows, as in the chapel that it is from.
-              ...along([-74, -29, 40, -29], 8, (x, y) =>
-                line(
-                  [x - 5, y, x - 5, y - 8, x, y - 14, x + 5, y - 8, x + 5, y],
-                  2.2,
-                  { width: [2.2], strength: 0.85 },
-                ),
-              ),
+              wash([-60, -49, -12, -42, 40, -47], 7, 0.5),
+              line([-80, -27, -12, -19, 50, -24], 2.2, { width: [2.2] }),
+              // The chapel that it is from, with somebody still up in it
+              ...along([-66, -28, -12, -22, 32, -25], 5, (x, y) => [
+                spot(pane(x, y, 8), PEWTER_DEEP, { strength: 1 }),
+                spot(pane(x, y - 1.5, 4.5), "#ffd870", { strength: 1 }),
+              ]).flat(),
             ],
           },
         },
@@ -122,7 +146,7 @@ export const pewter: FoeGlass = {
       ],
     },
     cushion: {
-      at: [-12, -50],
+      at: [-12, -48],
       hops: 0.2,
       glass: [
         {
@@ -188,11 +212,12 @@ export const pewter: FoeGlass = {
     },
     // The end of it, with the face that everyone in church knew was there.
     face: {
-      at: [66, -46],
+      at: [64, -46],
       glass: [
         {
           points: [
-            -26, 26, -29, -12, -22, -34, 0, -42, 20, -35, 28, -14, 26, 26,
+            -27, 20, -28, -8, -22, -32, 0, -42, 22, -33, 30, -10, 37, 6, 38, 22,
+            28, 31, 12, 26, 2, 31, -14, 32,
           ],
           colors: [PEWTER],
           light: 1.1,
@@ -200,30 +225,50 @@ export const pewter: FoeGlass = {
             ...cast,
             round: 20,
             strokes: [
-              // The arch that it was cast in.
-              line(
-                [-19, 24, -21, -10, -15, -27, 1, -34, 15, -28, 21, -12, 19, 24],
-                2.4,
-                {
-                  width: [2.4],
-                  strength: 0.5,
-                },
-              ),
-              // Years of sermons.
-              line([-14, 6, -11, 12, -13, 19], 2, { strength: 0.7 }),
-              line([19, 6, 17, 12, 18, 19], 2, { strength: 0.7 }),
-              wash([-12, 4, 4, 7, 18, 4], 8, 0.35),
+              // Years of sermons, which hang in its cheeks.
+              line([-10, 4, -15, 14, -12, 26], 2.6, { strength: 0.75 }),
+              line([27, 4, 33, 14, 29, 26], 2.6, { strength: 0.75 }),
+              line([-16, 2, -6, 5, 2, 2], 2, { strength: 0.6 }),
+              line([16, 2, 24, 5, 31, 1], 2, { strength: 0.6 }),
+              line([0, -38, 2, -28, 1, -20], 2, { strength: 0.4 }),
             ],
           },
         },
+        {
+          points: [-1, 4, 10, 1, 21, 4, 18, 12, 10, 16, 2, 12],
+          colors: ["#4a3a9c"],
+          light: 1,
+          outer: 3.4,
+          painted: {
+            deep: "#1c1050",
+            high: "#c0b4ff",
+            round: 6,
+            strokes: [spot(round(6, 5, 3, 1.8), PEWTER_LIGHT)],
+          },
+        },
       ],
+    },
+    farEar: {
+      on: "face",
+      at: [23, -31],
+      late: 0.35,
+      points: 1.6,
+      isBehind: true,
+      glass: ear(1),
+    },
+    nearEar: {
+      on: "face",
+      at: [-20, -32],
+      late: 0.35,
+      points: 1.6,
+      glass: ear(-1),
     },
     brow: {
       on: "face",
       at: [3, -24],
       glass: [
         {
-          points: [-23, -5, 25, -5, 27, 5, 4, 2, -25, 5],
+          points: [-21, 0, -6, -6, 12, -6, 27, 0, 29, 9, 12, 2, -6, 2, -23, 9],
           colors: ["#5a70b0"],
           outer: 4,
           painted: cast,
