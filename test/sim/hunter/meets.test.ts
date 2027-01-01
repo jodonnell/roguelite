@@ -109,6 +109,47 @@ describe("the hunter in the room of the hero", () => {
     expect(hunter.mood).toBe("prowls")
   })
 
+  it("tells why it goes: it was driven off, or it has lost the hero", () => {
+    for (const [why, stage] of [
+      [
+        "hurt",
+        (run: Run) => {
+          huntOf(run).foe.health = vespergilt.health * 0.4
+        },
+      ],
+      [
+        "lost",
+        (run: Run) => {
+          huntOf(run).lost = 1e6
+        },
+      ],
+    ] as const) {
+      const run = chased()
+      playUntil(run, isHere, {}, 60 * STEPS_PER_SECOND)
+      const { foe } = huntOf(run)
+      expect(foe.hunt?.goes).toBeUndefined()
+      stage(run)
+      play(run, {}, 1)
+      expect(foe.hunt?.goes).toBe(why)
+    }
+  })
+
+  it("is still worn out if somebody walks in on it soon after that", () => {
+    const run = chased()
+    playUntil(run, isHere, {}, 60 * STEPS_PER_SECOND)
+    const hunter = huntOf(run)
+    hunter.foe.health = vespergilt.health * 0.4
+    playUntil(run, () => !isHere(run), {}, 60 * STEPS_PER_SECOND)
+    const { door } =
+      run.castle.rooms[hunter.room].exits.find(({ to }) => to !== run.at) ??
+      run.castle.rooms[hunter.room].exits[0]
+    enterRoom(run, hunter.room, door)
+    const events = play(run, {}, 2)
+    expect(whats(events)).toContain("tires")
+    expect(whats(events)).not.toContain("comes")
+    expect(hunter.gaveUp).toBe("hurt")
+  })
+
   it("is after whoever walks in on it, however little gold they have", () => {
     const run = emptyCastle()
     expect(apart(run, 2)).toBe(true)

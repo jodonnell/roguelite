@@ -50,9 +50,10 @@ const areaOf = (points: Points) => {
 
 /**
  * How bright it is at most while the room is lost, from 0 to 255: hardly more than the
- * wall. What lies level and is wide enough to land on is no brighter than that.
+ * wall. What lies level and is wide enough to land on is no brighter than that, and a
+ * window with such an edge is darker than others: it is the largest bright thing there.
  */
-const MOST_SEEN = { thing: 42, level: 25, shining: 62 }
+const MOST_SEEN = { thing: 42, level: 25, shining: 62, sill: 42 }
 /** In pixels */
 const LEAST_LANDING = 84
 
@@ -90,11 +91,10 @@ const recede = (points: Points, glass: Glass): Glass => {
       ? WALL
       : THING
   const middle = typeof light === "number" ? light : light(...middleOf(points))
-  const most = shines
-    ? MOST_SEEN.shining
-    : isLevel(points)
-      ? MOST_SEEN.level
-      : MOST_SEEN.thing
+  const [level, other] = shines
+    ? [MOST_SEEN.sill, MOST_SEEN.shining]
+    : [MOST_SEEN.level, MOST_SEEN.thing]
+  const most = isLevel(points) ? level : other
   return {
     ...glass,
     colors: colors.map((color) => dull(color, duller)),

@@ -247,9 +247,10 @@ export const bookStairs: Character = {
   },
   front(cut) {
     // Its side has a hatch, where the lift comes by.
+    // Over the lower one a shelf goes on, that one jumps up through.
     for (const [top, foot] of [
       [9, 16],
-      [21, 31],
+      [22, 31],
     ])
       block(cut, [7, top + UNDER_LIP, 1, foot - top - UNDER_LIP], {
         colors: SHELF,

@@ -63,6 +63,13 @@ const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
     breath(synth, { from: 1500, to: 600, length: 0.3, loud: 0.4 })
     for (const after of [0.05, 0.17, 0.28]) wingbeat(synth, 0.45, after)
   },
+  /** Out of breath, and one wing beats after the other: nothing to be afraid of. */
+  tires(synth) {
+    breath(synth, { from: 900, to: 420, length: 0.42, loud: 0.34 })
+    breath(later(synth, 0.62), { from: 820, to: 360, length: 0.46, loud: 0.28 })
+    for (const after of [0.1, 0.24, 0.72, 0.86]) wingbeat(synth, 0.26, after)
+    coin(synth, 0.1, 1.1, 784)
+  },
   leaves(synth) {
     for (const after of [0, 0.2, 0.42])
       wingbeat(synth, 0.4 - after * 0.6, after)

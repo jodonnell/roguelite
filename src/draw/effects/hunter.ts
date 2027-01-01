@@ -1,8 +1,21 @@
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
+import type { Run } from "@/src/sim/state"
+import { goesLine } from "../hunter/telling"
 import type { Shows } from "./show"
 
 const GOLD = ["#ffd45a", "#fff3b0", "#f0a030"]
 const PLUM = ["#8a4aa8", "#c08ae8", "#ffd45a"]
+
+/** So high over its middle it says why it goes. */
+const SAYS_OVER = 130
+
+/** What it says as it gives up, if one sees it there. */
+const farewell = (run: Run) => {
+  const { hunter } = run
+  if (!hunter || hunter.room !== run.at) return null
+  const { x, y, height } = hunter.foe
+  return { text: goesLine(run), at: { x, y: y - height / 2 - SAYS_OVER } }
+}
 
 /** The hunter comes and goes, and one day it is beaten. */
 export const hunter: Pick<Shows, "hunter"> = {
@@ -10,6 +23,10 @@ export const hunter: Pick<Shows, "hunter"> = {
     const { burst, ring, beams, glow, shakeBy, dust, window, celebrate } = tools
     const { after, send, say } = tools
     const at = { x, y }
+    const sayWhy = () => {
+      const why = farewell(run)
+      if (why) say(why.text, why.at, { color: "#ffd98a" })
+    }
     switch (what) {
       case "comes":
         dust(at, { count: 12, speed: 7, size: 24 })
@@ -19,6 +36,14 @@ export const hunter: Pick<Shows, "hunter"> = {
         return
       case "shies":
         burst(at, { count: 6, colors: PLUM, speed: 6, size: 12 })
+        return
+      case "tires":
+        // No ring and nothing that shakes: it is not what one has to fear.
+        burst(at, { count: 5, colors: PLUM, speed: 3, size: 11 })
+        sayWhy()
+        return
+      case "loses":
+        sayWhy()
         return
       case "leaves":
         burst(at, { count: 9, colors: PLUM, speed: 5, size: 13 })
@@ -68,6 +93,7 @@ export const hunter: Pick<Shows, "hunter"> = {
         })
         ring(at, 230, GOLD, 28)
         shakeBy(6)
+        sayWhy()
         return
       case "beaten": {
         const colors = [...GOLD, ...PLUM]

@@ -18,25 +18,28 @@ import { oval, slices } from "../things/shapes"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
-/** One sinks through the sand above, and whoever is in it is seen through it. */
-const SEEN = 0.72
+/**
+ * One sinks through the sand above, and whoever is in it is seen through what lies
+ * before them. Behind them it is as thick as sand is, and no wall is seen through it.
+ */
+const SEEN = 0.55
 /** From the light of its top down to what has lain there for longest. */
 const LAYERS = [
-  ["#f2dca4", "#ecd294"],
-  ["#e2c484", "#dabb7a"],
-  ["#cfab6e", "#c8a266"],
-  ["#b8925e", "#b08a58"],
-  ["#9c7850", "#94704c"],
+  ["#ffe2a0", "#fbdc96"],
+  ["#f6d286", "#f2cc7e"],
+  ["#eec276", "#eabc6e"],
+  ["#e2b068", "#deaa62"],
+  ["#d29c5a", "#cc9656"],
 ]
-/** It is loose: grains in it, and hardly any lead. */
+/** It is loose: no lead between its layers, or it would be a board. */
 const GRAINY: Painted = {
-  deep: "#8a5a4a",
+  deep: "#b07a4a",
   high: "#fff6d8",
-  round: 10,
-  relief: 0.5,
-  depth: 0.5,
+  round: 6,
+  relief: 0.25,
+  depth: 0.3,
   hatch: 0,
-  grain: 1.6,
+  grain: 0,
 }
 const ALONG = 60
 
@@ -67,21 +70,55 @@ const heap = (wide: number, high: number, middle: number): Glass => {
     ],
     colors,
     isSharp: true,
-    light: 0.66 - layer * 0.06,
-    outer: 1,
-    inner: 0.8,
-    // Where one dune lies against the next.
-    cut: (x, y) =>
-      Math.floor((x + layer * 190 + Math.sin(y / 20) * 24 + y * 2.4) / 420),
+    light: 0.8 - layer * 0.05,
+    outer: 0,
+    inner: 0,
     painted: GRAINY,
   }))
+}
+
+/** A number from 0 to 1 that is always the same for the same one. */
+const chance = (i: number) => {
+  const wild = Math.sin(i * 127.1 + 3.7) * 43758.5453
+  return wild - Math.floor(wild)
+}
+
+/** What makes sand of it: grains, light ones and dark ones, all over it. */
+const grains = (wide: number, high: number) => {
+  const view = new Graphics()
+  const count = (wide * high) / 420
+  for (let i = 0; i < count; i += 1) {
+    const size = 2 + chance(i + 0.3) * 3.4
+    view
+      .rect((chance(i) - 0.5) * wide, -chance(i + 0.6) * high, size * 1.3, size)
+      .fill(
+        i % 3 === 0
+          ? { color: "#fff6d4", alpha: 0.75 }
+          : { color: "#9a6238", alpha: 0.5 },
+      )
+  }
+  return view
+}
+
+/** Its surface: loose little heaps, as no board has them. The feet sink into them. */
+const crest = (wide: number, seed: number) => {
+  const points = [-wide / 2, 16]
+  for (let x = -wide / 2; x <= wide / 2; x += 20) {
+    const ends = Math.min(1, (wide / 2 - Math.abs(x)) / 40)
+    const swell = Math.sin(x / 47 + seed) * 4 + Math.sin(x / 19 + seed * 2) * 3
+    points.push(x, -ends * (8 + swell))
+  }
+  return new Graphics()
+    .poly([...points, wide / 2, 16])
+    .fill("#ffe8ae")
+    .stroke({ color: "#7a4a34", width: 2.5, alignment: 1 })
 }
 const upper = heap(UPPER_WIDE, UPPER_HIGH, -22)
 const lower = heap(LOWER_WIDE, RISE, 20)
 /** Where it comes down it stands up in a cone, for as long as it runs. */
 const cone: Glass = [
   {
-    points: [-170, 4, -84, -16, -26, -46, 0, -54, 26, -46, 84, -16, 170, 4],
+    points: [-230, 4, -120, -22, -38, -62, 0, -74, 38, -62, 120, -22, 230, 4],
     colors: LAYERS[0],
     light: 0.74,
     outer: 2,
@@ -92,6 +129,82 @@ const cone: Glass = [
 ]
 const CONE_STEPS = 50
 const GRAINS = 14
+
+/** The neck of glass under the sand above: wide at its top, and so narrow at its ring. */
+const NECK = { wide: 176, from: -CELL, to: 40, narrow: 30 }
+const neckAt = (part: number) =>
+  NECK.narrow + (NECK.wide - NECK.narrow) * (1 - part) ** 1.7
+/** One side of it, from so far down. */
+const neckSide = (way: 1 | -1, from = 0) =>
+  Array.from({ length: 9 }, (_, i) => {
+    const part = from + ((1 - from) * i) / 8
+    return {
+      x: way * neckAt(part),
+      y: NECK.from + (NECK.to - NECK.from) * part,
+    }
+  })
+const neckShape = (from: number) => [
+  ...neckSide(-1, from),
+  ...neckSide(1, from).toReversed(),
+]
+/** It is full until only so much is left to run. */
+const NECK_LASTS = 0.14
+/** It is glass: a dark edge, and a light one in it. */
+const neckGlass = () => {
+  const view = new Graphics()
+  for (const way of [-1, 1] as const) {
+    for (const [color, width] of [
+      ["#1a1428", 13],
+      ["#a8dcd4", 5],
+    ] as const) {
+      const [first, ...rest] = neckSide(way)
+      view.moveTo(first.x, first.y)
+      for (const { x, y } of rest) view.lineTo(x, y)
+      view.stroke({ color, width, join: "round" })
+    }
+  }
+  return view
+}
+
+const RUNNERS = 46
+/**
+ * How the sand above runs: from all sides towards its middle, and down into the neck.
+ * `high` is what is left of it, and its foot is at 0.
+ */
+const runDown = (view: Graphics, high: number, age: number) => {
+  view.clear()
+  if (high < 6) return
+  // What is on its way is brighter than what still lies there.
+  for (const [part, alpha] of [
+    [0.9, 0.2],
+    [0.5, 0.28],
+  ]) {
+    const top = (UPPER_WIDE / 2) * part
+    const foot = NECK.wide * part * 0.8
+    view
+      .poly([-top, -high, top, -high, foot * 0.9, -high * 0.3, foot, 0])
+      .poly([-top, -high, foot, 0, -foot, 0, -foot * 0.9, -high * 0.3])
+      .fill({ color: "#fff0c0", alpha: alpha * 0.5 })
+  }
+  for (let i = 0; i < RUNNERS; i += 1) {
+    const way = i % 2 === 0 ? 1 : -1
+    const from = (0.12 + 0.84 * chance(i)) * (UPPER_WIDE / 2)
+    const part = (age * 0.011 + chance(i + 0.5)) % 1
+    // First along the surface, and then down.
+    const x = way * from * (1 - part) ** 1.3
+    const y = -high * (1 - part ** 2.2)
+    const next = Math.min(1, part + 0.05)
+    view
+      .moveTo(x, y)
+      .lineTo(way * from * (1 - next) ** 1.3, -high * (1 - next ** 2.2))
+      .stroke({
+        color: i % 3 ? "#fffbe6" : "#a86c3c",
+        width: 4.5,
+        alpha: Math.min(1, part * 8, (1 - part) * 8),
+        cap: "round",
+      })
+  }
+}
 
 /** What runs through the neck: a strand that never hangs quite still, and grains. */
 const pour = (
@@ -158,8 +271,33 @@ const ring: Glass = [
 export const sand: FurnitureLook = {
   glasses: [cork, upper, lower, cone, upperLip, lowerLip, ring],
   create(piece) {
-    const above = createPart(upper).view
-    const below = createPart(lower).view
+    const sandOf = (glass: Glass, wide: number, high: number) =>
+      new Container({ children: [createPart(glass).view, grains(wide, high)] })
+    const above = sandOf(upper, UPPER_WIDE, UPPER_HIGH)
+    // The same again behind whoever is in it.
+    const behind = sandOf(upper, UPPER_WIDE, UPPER_HIGH)
+    const below = sandOf(lower, LOWER_WIDE, RISE)
+    const running = new Graphics()
+    const aboveCrest = crest(UPPER_WIDE, 1)
+    const belowCrest = crest(LOWER_WIDE, 4)
+    // What is in the neck is the last to run out of it.
+    const inNeck = new Graphics()
+    const neckGrains = grains(NECK.wide * 2, NECK.to - NECK.from)
+    neckGrains.y = NECK.to
+    const neckHole = new Graphics()
+    let emptied = -1
+    const fillNeck = (run: number) => {
+      const from = Math.max(0, 1 - (1 - run) / NECK_LASTS)
+      if (from === emptied) return
+      emptied = from
+      inNeck.clear().poly(neckShape(from)).fill("#e2b068")
+      neckHole.clear().poly(neckShape(from)).fill("#ffffff")
+    }
+    neckGrains.mask = neckHole
+    const neckSand = new Container({
+      children: [inNeck, neckGrains, neckHole],
+    })
+    const bulb = neckGlass()
     const peak = createPart(cone).view
     above.alpha = SEEN
     // It sinks into the neck, and comes up out of the floor, and isn't pressed flat.
@@ -170,6 +308,8 @@ export const sand: FurnitureLook = {
       .rect(-LOWER_WIDE / 2, -RISE, LOWER_WIDE, RISE)
       .fill("#ffffff")
     above.mask = aboveHole
+    const behindHole = aboveHole.clone()
+    behind.mask = behindHole
     below.mask = belowHole
     const aboveTop = createPart(upperLip).view
     const belowTop = createPart(lowerLip).view
@@ -177,9 +317,24 @@ export const sand: FurnitureLook = {
     const neck = createPart(ring).view
     const stream = new Graphics()
     const view = new Container({
-      children: [stream, peak, below, belowHole, belowTop, neck, plug],
+      children: [
+        behind,
+        behindHole,
+        neckSand,
+        bulb,
+        stream,
+        peak,
+        belowCrest,
+        below,
+        belowHole,
+        belowTop,
+        neck,
+        plug,
+      ],
     })
-    const front = new Container({ children: [above, aboveHole, aboveTop] })
+    const front = new Container({
+      children: [aboveCrest, above, aboveHole, running, aboveTop],
+    })
     const flight = { x: 0, y: 0, vx: 7, vy: -9 }
     return {
       view,
@@ -187,8 +342,21 @@ export const sand: FurnitureLook = {
       trembling: [plug, neck],
       step({ rooms, at }) {
         // Its face is no foe's either. The ledges of the sand stay as they are.
-        const light = isWon(rooms[at]) ? "#ffffff" : "#8a8494"
-        for (const part of [plug, above, below, peak]) part.tint = light
+        // It keeps the color of sand in a fight, or it would be a board.
+        const isLit = isWon(rooms[at])
+        plug.tint = isLit ? "#ffffff" : "#8a8494"
+        for (const part of [
+          above,
+          behind,
+          below,
+          peak,
+          running,
+          aboveCrest,
+          belowCrest,
+          neckSand,
+          bulb,
+        ])
+          part.tint = isLit ? "#ffffff" : "#948471"
         if (piece.state === "") return
         flight.x += flight.vx
         flight.y += flight.vy
@@ -202,19 +370,30 @@ export const sand: FurnitureLook = {
         const floor = y + LOWER_DOWN
         above.position.set(x, y - CELL + UPPER_HIGH * run)
         aboveHole.position.set(x, y - CELL)
+        behind.position.copyFrom(above.position)
+        behindHole.position.copyFrom(aboveHole.position)
+        aboveCrest.position.set(x, y - CELL - UPPER_HIGH * (1 - run))
+        running.position.set(x, y - CELL)
+        neckSand.position.set(x, y)
+        fillNeck(run)
+        bulb.position.set(x, y)
         aboveTop.position.set(x, y - CELL - UPPER_HIGH * (1 - run))
         below.position.set(x, floor + RISE * (1 - run))
         belowHole.position.set(x, floor)
         below.visible = run > 0
         belowTop.position.set(x, floor - RISE * run)
         belowTop.visible = run > 0
-        above.visible = run < 1
+        belowCrest.position.set(x, floor - RISE * run)
+        belowCrest.visible = run > 0
+        for (const part of [above, behind, aboveCrest, neckSand])
+          part.visible = run < 1
         neck.position.set(x, y + 44)
         plug.position.set(x + flight.x, y + flight.y)
         plug.rotation = flight.x * 0.02
         const isRunning = piece.state === "runs"
         stream.visible = isRunning
         peak.visible = isRunning
+        running.visible = isRunning
         if (!isRunning) return
         const age = piece.steps + alpha
         const bottom = floor - RISE * run
@@ -224,7 +403,8 @@ export const sand: FurnitureLook = {
           0.5 + 0.5 * Math.min(1, left),
           Math.max(0, Math.min(1, left)),
         )
-        pour(stream, { x, top: y - CELL, bottom, age })
+        pour(stream, { x, top: y + NECK.to - 8, bottom, age })
+        runDown(running, UPPER_HIGH * (1 - run), age)
       },
     }
   },

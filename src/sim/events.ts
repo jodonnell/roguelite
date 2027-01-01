@@ -303,7 +303,7 @@ export type GameEvent = Readonly<
       }
     /**
      * What the hunter is up to: it has made up its mind, is a room away, comes in, is
-     * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit
+     * startled by who comes in, is found worn out, is off, has lost the trail, has had enough blows for now, mends by a hit
      * of its own, takes the purse of who has fallen to it, or was beaten.
      */
     | {
@@ -313,6 +313,7 @@ export type GameEvent = Readonly<
           | "nears"
           | "comes"
           | "shies"
+          | "tires"
           | "leaves"
           | "loses"
           | "flees"

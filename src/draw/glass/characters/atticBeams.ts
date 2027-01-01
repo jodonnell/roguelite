@@ -32,33 +32,24 @@ const rope = (cut: Cutter, x: number, foot: number) =>
     lead: 3.4,
   })
 
-/** The spine, from joint to joint, with a knob on each. */
+/** So far under its back there is only air, as one jumps up through that. */
+const GAP = 0.85
+
+/** The spine: a small knob here and there, well under the edge that one stands on. */
 const spine = (cut: Cutter, from: number, to: number, row: number) => {
-  for (const x of range(from, to - 1)) {
-    cut(
-      cells(
-        x + 0.06,
-        row + 0.2,
-        x + 0.94,
-        row + 0.2,
-        x + 0.8,
-        row + 0.8,
-        x + 0.2,
-        row + 0.8,
-      ),
-      {
-        colors: BONE,
-        light: 0.52,
-        unlit: 0.68,
-        lead: 4.4,
-      },
-    )
+  for (const x of range(from + 0.5, to - 0.5, 2)) {
+    cut(ellipse(at(x), at(row + GAP + 0.18), 15, 10, 12), {
+      colors: BONE,
+      light: 0.4,
+      unlit: 0.5,
+      lead: 4.4,
+    })
   }
 }
 
 const ribs = (cut: Cutter) => {
   for (const x of range(20, 64, 2.75)) {
-    const row = x > 30.5 && x < 53 ? 9.7 : 10.7
+    const row = (x > 30.5 && x < 53 ? 9 : 10) + GAP + 0.1
     // The middle ones are the longest.
     const long = 4.6 - ((x - 40) / 24) ** 2 * 2.2
     const bow = range(0, 6).flatMap((i) => [
@@ -81,16 +72,20 @@ const skull = (cut: Cutter) => {
   // The lower jaw rests on the floor.
   cut(
     cells(
-      5.4,
-      13.1,
-      8,
-      13.16,
-      13,
-      13.16,
-      17.6,
-      12.2,
+      5.6,
+      13.7,
+      8.2,
+      14.3,
+      11,
+      14.5,
+      14.4,
+      14.1,
+      17.2,
+      12.9,
       18.4,
-      13,
+      12.5,
+      18.6,
+      13.1,
       16,
       14.8,
       10,
@@ -106,14 +101,18 @@ const skull = (cut: Cutter) => {
       12.2,
       6.8,
       11.3,
-      10,
-      10.24,
-      14,
-      10.1,
-      18,
-      10.1,
+      9.4,
+      11.2,
+      12.4,
+      11.3,
+      14.2,
+      10 + GAP,
+      15.9,
+      10 + GAP,
+      18.2,
+      11.2,
       19.6,
-      11,
+      11.6,
       18.8,
       12.2,
       14.6,
@@ -129,18 +128,18 @@ const skull = (cut: Cutter) => {
       cut: fan(at(17), at(12), 26, [at(2.6), at(6), at(9)]),
     },
   )
-  cut(ellipse(at(15.4), at(11.2), 40, 32), {
+  cut(ellipse(at(15.4), at(11.5), 34, 25), {
     colors: ["#2a3450", "#30405c"],
     light: 0.34,
     lead: 6,
   })
-  cut(ellipse(at(15.5), at(11.1), 15), {
+  cut(ellipse(at(15.5), at(11.45), 13), {
     colors: ["#7ab0c4"],
     light: 0.6,
     lead: 4,
   })
   range(7, 13).forEach((x) =>
-    beam(cut, [x, 13.4, x + 0.1, 12.6], [4, 7], {
+    beam(cut, [x, 14.6, x + 0.1, 14.1], [4, 7], {
       colors: BONE,
       light: 0.5,
       lead: 3,
