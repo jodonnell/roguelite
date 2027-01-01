@@ -62,6 +62,13 @@ describe("a shout", () => {
     expect(booOf(run).rest).toBeGreaterThan(0)
   })
 
+  it("isn't let out with nobody near", () => {
+    const run = about()
+    run.rooms[run.at].foes = []
+    press(run, { down: true })
+    expect(booOf(run).rest).toBe(0)
+  })
+
   it("needs breath for the next one", () => {
     const run = about()
     press(run, { down: true })

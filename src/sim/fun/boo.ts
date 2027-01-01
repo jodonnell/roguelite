@@ -185,6 +185,8 @@ const LONG = 999
 const UPWARDS = 0.8
 /** Who shouts at nobody needs at least so long for the next breath. */
 const WASTED_STEPS = 50
+/** With nobody so much farther off than it is heard, there is no shout. */
+const NEARBY = 120
 const LOOKS_WITHIN = 760
 const LONGEST = 110
 /** For so many steps at most it trips on, at such a speed. */
@@ -321,6 +323,12 @@ const shout = (run: Run, boo: Boo) => {
   const { hero, heir } = run
   const how = shouts[heir.hero]
   const mouth = middleOf(hero)
+  const { foes } = run.rooms[run.at]
+  // Down is also for dropping off a ledge, and for aiming.
+  const isAlone = !foes.some(
+    ({ x, y }) => Math.hypot(x - mouth.x, y - mouth.y) < how.ahead + NEARBY,
+  )
+  if (isAlone) return
   const farOf = (foe: Foe) => {
     const { x, y } = middleOf(foe)
     const aside = (x - mouth.x) * hero.facing
@@ -329,7 +337,7 @@ const shout = (run: Run, boo: Boo) => {
   }
   // Whoever is about to strike comes before those who only stand there.
   const order = (foe: Foe) => farOf(foe) + (foe.mood === "windup" ? 0 : 1)
-  const near = run.rooms[run.at].foes
+  const near = foes
     .filter((foe) => farOf(foe) <= 1 && isInSight(foe, run))
     .filter((foe) => isReady(foe, how.isSudden))
     .toSorted((a, b) => order(a) - order(b))
