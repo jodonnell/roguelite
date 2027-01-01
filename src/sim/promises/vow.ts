@@ -68,6 +68,11 @@ export type VowKind<One extends Vow> = Readonly<{
 
 const LEAST_PAY = 40
 const ROUND = 10
-/** A part of what is usual, as a round sum. */
-export const payFor = ({ usual }: Past, share: number): number =>
-  Math.max(LEAST_PAY, Math.round((usual * share) / ROUND) * ROUND)
+/** Of what is in the purse, about so much gets home: the rest is lost in falls. */
+const GETS_HOME = 0.65
+
+/** A part of what a usual run brings home, as a round sum. */
+export const payFor = ({ usual }: Past, share: number): number => {
+  const pay = usual * GETS_HOME * share
+  return Math.max(LEAST_PAY, Math.round(pay / ROUND) * ROUND)
+}
