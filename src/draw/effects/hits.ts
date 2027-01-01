@@ -7,13 +7,24 @@ import { glassOf } from "../champions/glassOf"
 import { heroLooks } from "../heroes"
 import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
-import { GOLD, PAPER, WHITE, bladeLightOf, wayTo } from "./look"
+import { markColors, markOf, throws } from "../marks"
+import { GOLD, PAPER, bladeLightOf, chance, wayTo } from "./look"
 import type { Shows } from "./show"
 
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 /** Of a crit. */
 const CRIT = ["#fff6c0", "#ffc928", "#b98aff"]
+
+/** A mark is as large as the foe lets it be: of its width and height together. */
+const MARK_ROOM = 185
+const LEAST_ROOM = 105
+const MOST_ROOM = 235
+/** No mark is deeper in a great foe than this, as nobody gets so far. */
+const DEEPEST = 95
+/** Of a mark that one of many quick blows leaves, and of the blow that fells. */
+const SMALL = 0.8
+const FELLED = 1.3
 
 /** How many blows were boasted of, as no two are told alike. */
 let told = 0
@@ -32,8 +43,9 @@ export const hits = {
       isMuffled = false,
       isLight = false,
       isCrit = false,
+      by,
     },
-    { burst, crack, ring, glow, glint, numbers, say, shakeBy, before, comfort },
+    { burst, ring, glow, glint, marks, numbers, say, shakeBy, before, comfort },
     run,
   ) {
     const { foes } = run.rooms[run.at]
@@ -48,7 +60,8 @@ export const hits = {
       damage,
       health,
       hasFelled: !left,
-      from: { x: x - (direction * width) / 4, y },
+      // Its face is to be seen, so the number springs up at its head.
+      from: { x, y: y - height * 0.45 },
       direction,
       to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
       colors: splinters,
@@ -75,50 +88,66 @@ export const hits = {
       glint({ x, y }, 2.6, CRIT[0])
       burst({ x, y }, { count: 8, colors: CRIT, speed: 13, size: 26 })
     }
-    // Many small hits, one after the other, must not hide what is hit.
-    if (run.stats.repeats || isLight) {
-      const peck = { x: x - (direction * width) / 3, y }
-      burst(peck, {
-        count: 3,
-        colors: splinters,
-        vx: direction * 9,
-        vy: -4,
-        speed: 5,
-        size: 18,
-        inFront: 1,
-      })
-      glint(peck, 0.6)
-      shakeBy(2)
-      return
-    }
-    shakeBy(8)
     // One blow that hits many is one blow: each of them gets a part of it.
     const many = run.events.filter(({ type }) => type === "foeHit").length
     const share = Math.min(1, damage / health)
     const much = (0.95 + share * 0.75) / Math.sqrt(many)
     const { hero } = run
     // It lands on the side where the hero is, as a slam also hits behind him.
-    const at = { x: x - Math.sign(x - hero.x) * width * 0.34, y }
-    const bladeLight = bladeLightOf(run)
-    glow({ x, y }, 170 * much, bladeLight[1], 12)
-    glow(at, 100 * much, WHITE, 5)
-    crack(at, {
-      way: wayTo(direction),
-      reach: 92 * much,
-      colors: [bladeLight[1], WHITE],
-      count: many > 2 ? 7 : 9,
-    })
-    burst(at, {
-      count: Math.round(3 + 7 * much),
+    const side = Math.sign(x - hero.x)
+    const isDown = by === "plunge"
+    const at = {
+      x: isDown ? x : x - side * width * 0.3,
+      y: isDown ? y - height * 0.3 : y,
+    }
+    const [, bladeLight] = bladeLightOf(run)
+    const name = markOf(run, by)
+    const { along, up, apart, size, many: few, isThrough } = throws[name]
+    // Many small hits, one after the other, must not hide what is hit.
+    const isSmall = run.stats.repeats || isLight
+    const room = Math.min(MOST_ROOM, Math.max(LEAST_ROOM, width + height))
+    const strong = isSmall ? SMALL : 0.8 + 0.5 * share
+    // Who pecks stands right before the foe, so they are seen over its shoulder.
+    const aside = isSmall ? chance(-0.25, -0.05) * height : 0
+    // On the foe itself, wherever it is by now, as the weapon covers where it has landed.
+    const part = isSmall ? 0.95 : isThrough ? 0.84 : 0.62
+    const deep = Math.min(DEEPEST, width * part) - width / 2
+    const on = left ? { x: left.x, y: left.y - height / 2 } : { x, y }
+    marks.show(
+      { x: on.x + (isDown ? 0 : side * deep), y: on.y + aside },
+      {
+        name,
+        foe: id,
+        direction,
+        isDown,
+        color: (run.weapon && markColors[run.weapon]) || bladeLight,
+        size: (room / MARK_ROOM) * strong * (left ? 1 : FELLED),
+        freeze: run.freeze,
+      },
+      left,
+    )
+    // What goes through a foe throws its glass out at the back.
+    const out = isThrough ? { x: x + direction * width * 0.4, y } : at
+    const flies = {
       colors: splinters,
-      vx: direction * 11,
-      vy: -5,
-      speed: 7,
-      size: 20 + 12 * share,
-      inFront: 3,
+      vx: direction * along,
+      vy: -up,
       headStart: 2,
+    }
+    if (isSmall) {
+      burst(out, { ...flies, count: 2, speed: 4, size: 17, inFront: 1 })
+      shakeBy(2)
+      return
+    }
+    shakeBy(8)
+    glow({ x, y }, 170 * much, bladeLight, 12)
+    burst(out, {
+      ...flies,
+      count: Math.round((3 + 7 * much) * few),
+      speed: apart,
+      size: (20 + 12 * share) * size,
+      inFront: 3,
     })
-    glint(at, 1.1 + share)
   },
   /** The small harm that finds do. It goes to the number of the blows, if there is one. */
   nip(event, { burst, numbers, before }, run) {

@@ -360,6 +360,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     foe: foe.id,
     damage: dealt,
     direction,
+    by: kind,
     ...(isMuffled && { isMuffled }),
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
