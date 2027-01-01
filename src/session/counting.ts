@@ -1,6 +1,7 @@
 import type { Heir } from "@/src/sim/heirs"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
+import type { Buttons } from "./buttons"
 import type { Comfort } from "./comfort"
 import type { Game } from "./game"
 import type { SaveStorage } from "./save"
@@ -22,8 +23,8 @@ const PLAYED = [
     (minutes) => [minutes * 60, `${minutes}-minutes`] as const,
   ),
 ] as const
-/** Whoever hasn't moved for so long isn't playing. */
-const AWAY_STEPS = 20 * STEPS_PER_SECOND
+/** Whoever hasn't touched a button for so long may have gone, and left it open. */
+const AWAY_STEPS = 5 * STEPS_PER_SECOND
 
 const DAYS = "daysPlayed"
 /** On how many days it was played in this browser, with today. */
@@ -56,15 +57,13 @@ export const createCounting = ({ comfort, storage, today, send }: Options) => {
   let runs = 0
   let hasEnded = false
   let played = 0
-  let still = 0
-  let place = ""
+  /** Nobody is there before the first button. */
+  let idle = AWAY_STEPS
 
   /** Once for each time that is reached: who closes the page tells nothing any more. */
-  const playOn = ({ hero }: Run): string[] => {
-    const now = `${Math.round(hero.x)} ${Math.round(hero.y)}`
-    still = now === place ? still + 1 : 0
-    place = now
-    if (still > AWAY_STEPS) return []
+  const playOn = (buttons: Buttons): string[] => {
+    idle = Object.values(buttons).some(Boolean) ? 0 : idle + 1
+    if (idle >= AWAY_STEPS) return []
     played += 1
     return PLAYED.flatMap(([seconds, name]) =>
       played === seconds * STEPS_PER_SECOND ? [`played/${name}`] : [],
@@ -97,13 +96,13 @@ export const createCounting = ({ comfort, storage, today, send }: Options) => {
   }
 
   return {
-    step({ screen }: Pick<Game, "screen">) {
+    step({ screen }: Pick<Game, "screen">, buttons: Buttons) {
       if (screen.name !== "run") return
       const now = screen.run
       const names = [
         ...(now === run ? [] : begin(now)),
         ...(now.ending && !hasEnded ? end(now) : []),
-        ...(screen.isPaused ? [] : playOn(now)),
+        ...(screen.isPaused ? [] : playOn(buttons)),
       ]
       if (comfort.isCounted) names.forEach(send)
     },
