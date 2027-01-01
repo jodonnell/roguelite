@@ -140,8 +140,6 @@ export const createRunListener = () => {
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
     const side = sideIn(run, event.x)
     const { heir } = run
-    const name: string = event.type
-    if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
       case "swing":
         return swingOf(run, windupOf(run))

@@ -278,10 +278,10 @@ export const createGatePage = (hands: Hands): Page => {
         const isBurning = legacy.lit.includes(one)
         for (let step = 0; step < steps; step += 1) person.step(isBurning)
         person.draw(seconds, chosen === one)
-        // Those that wait for a braver family are only shapes.
+        // Those that wait for a braver family sleep in the dark, but one sees who they are.
         if (!open.includes(one)) {
-          person.view.tint = "#191740"
-          person.view.alpha = 0.85
+          person.view.tint = "#5a569c"
+          person.view.alpha = 0.9
         } else person.view.alpha = 1
         const level = isBurning ? 1 : chosen === one ? 0.75 : 0.36
         const at = placeOfCandle(one)

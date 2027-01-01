@@ -55,6 +55,10 @@ import { tuningFork } from "./tuningFork"
 import { wormWithAmbitions } from "./wormWithAmbitions"
 import { unhurriedClapper } from "./unhurriedClapper"
 import { weathervaneShoe } from "./weathervaneShoe"
+import { shopkeepersThumb } from "./shopkeepersThumb"
+import { unclesSavings } from "./unclesSavings"
+import { leakyBottle } from "./leakyBottle"
+import { tickingParcel } from "./tickingParcel"
 
 /** Every find that can turn up in a run. */
 const finds = {
@@ -114,6 +118,10 @@ const finds = {
   wormWithAmbitions,
   unhurriedClapper,
   weathervaneShoe,
+  shopkeepersThumb,
+  unclesSavings,
+  leakyBottle,
+  tickingParcel,
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds

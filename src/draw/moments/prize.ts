@@ -1,22 +1,20 @@
 import { Container } from "pixi.js"
-import { heroes } from "@/src/sim/heroes"
 import { isWon } from "@/src/sim/room"
 import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
-import { weapons } from "@/src/sim/weapons"
 import { clamp01, mix, placeOf, smooth } from "../between"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { heroLooks } from "../heroes"
+import { printOf } from "../gear/blueprint"
+import { BLUES } from "../gear/colors"
 import { spellLooks } from "../spells"
-import { weaponLooks } from "../weapons"
 import { turns } from "../turns"
 import { words } from "../words"
 import { createRays } from "./rays"
 
 /*
- * A weapon or a spell that was just taken is held up over the hero for a moment, in
- * its own light, with its name. Then it comes down into the hand. It goes with the
+ * A blueprint or a spell that was just taken is held up over the hero for a moment, in
+ * its own light. Then it comes down into the hand. It goes with the
  * hero, so nobody has to wait for it, and while there is a fight it is over at once.
  */
 
@@ -47,8 +45,6 @@ const GOES = 13
 /** How far over its feet the hero holds it, and where its hand is. */
 const OVER = 246
 const HAND = 66
-/** It is in the hand so many steps after it was taken. */
-export const PRIZE_STEPS = COMES + HOLDS + GOES
 const LEAST_Y = 176
 /** The longest side of what is held up. */
 const LONG = 150
@@ -68,15 +64,12 @@ const middleOf = (glass: Glass) => {
   }
 }
 
-const weaponOf = ({ weapon, heir: { hero } }: Run): Prize => {
-  const own = heroLooks[hero].armed ?? heroLooks[hero]
-  const { glass, bladeLight } = weapon
-    ? weaponLooks[weapon]
-    : { glass: own.weapon, bladeLight: own.bladeLight }
-  const { name } = weapon ? weapons[weapon] : heroes[hero].weapon
-  // Blades point right in the hand. Here they stand, a little aslant.
-  const turn = -Math.PI / 2 + 0.3
-  return { name, glass, ...middleOf(glass), turn, color: bladeLight[0] }
+const printTaken = (run: Run): Prize | null => {
+  const event = run.events.find((one) => one.type === "printTaken")
+  if (event?.type !== "printTaken") return null
+  const glass = printOf(event)
+  // Its name is on the plate over the room: see `hud/found.ts`.
+  return { name: "", glass, ...middleOf(glass), turn: 0, color: BLUES[0] }
 }
 
 const spellOf = ({ spell }: Run): Prize | null => {
@@ -132,10 +125,8 @@ export const createPrizeView = () => {
       const { name } = run.spell ?? {}
       const learned = name !== spell && !isNew ? spellOf(run) : null
       spell = name
-      if (learned) hold(run, learned)
-      else if (run.events.some(({ type }) => type === "take")) {
-        hold(run, weaponOf(run))
-      }
+      const taken = printTaken(run) ?? learned
+      if (taken) hold(run, taken)
       if (!shown) return
       if (run.freeze === 0) age += 1
       if (age > COMES + shown.holds + GOES || run.ending) {
@@ -143,7 +134,7 @@ export const createPrizeView = () => {
         return
       }
       const { title } = shown
-      title.visible = turns.ask("prize", "find", title.text)
+      title.visible = !!title.text && turns.ask("prize", "find", title.text)
     },
     draw(run: Run, alpha: number) {
       if (!shown) return

@@ -19,7 +19,8 @@ const NAMES: Readonly<Record<HenDoor, string>> = {
   gate: "Gate",
 }
 const TOLD: Readonly<Record<HenDoor, string>> = {
-  wardrobe: "What was found to wear, and what can be made of the scraps.",
+  wardrobe:
+    "Blueprints that came home are made here, for gold. Whatever is made stays in the family.",
   gate: "It leads straight into any part whose lord has fallen before.",
 }
 

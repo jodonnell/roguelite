@@ -32,8 +32,8 @@ export const lamplighter = {
       blurb: "Two rungs each. One bounces higher from up there.",
       slot: "feet",
       change(stats, might) {
-        stats.speed *= 1 + 0.02 * might
-        stats.bounce += 0.8 * might
+        stats.speed *= 1 + 0.012 * might
+        stats.bounce += 0.55 * might
       },
     },
     jarOfDusk: {

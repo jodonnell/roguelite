@@ -3,7 +3,6 @@ import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
 import { statsOf } from "@/src/sim/heirs"
-import type { WeaponName } from "@/src/sim/weapons"
 import { onward } from "@/src/sim/descent"
 import { giveFind } from "@/src/sim/finds/bag"
 import { enterRoom } from "@/src/sim/doors"
@@ -37,18 +36,28 @@ import { isOpenTo } from "@/src/sim/hunter/roads"
 import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { lowSecretScenes } from "./lowSecrets"
+import { filmsOfArms } from "./arms"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
+import { blueprintScenes } from "./blueprints"
 import { chase } from "./chase"
 import { candleFilms } from "./candles"
+import { clearedFilms } from "./clearing"
+import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { quirkScenes } from "./quirks"
+import { farFeathers } from "./farFeathers"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
+import { hoardFilms } from "./hoard"
+import { answerFilms } from "./twoAnswers"
 import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
+import { stenotaphFilms } from "./stenotaph"
+import { hundredwightFilms } from "./hundredwight"
+import { duetFilms } from "./duet"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -155,11 +164,6 @@ const stirring = (at: number): Partial<Input> => ({
   left: at % 60 === 40,
   right: at % 60 === 41,
 })
-/** The hero has found this weapon already. */
-const arm = (run: Run, weapon: WeaponName) => {
-  run.weapon = weapon
-  run.stats = statsOf(run.heir, {}, { weapon })
-}
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
@@ -279,26 +283,6 @@ const same =
       steps: 60,
     })
 
-/** With a weapon that was found, among some who stand there. */
-const fightWith = (
-  weapon: WeaponName,
-  {
-    hero = "bellguard" as HeroName,
-    stage,
-    ...take
-  }: Omit<Take, "room" | "floor" | "column">,
-) =>
-  inRoom({
-    ...take,
-    hero,
-    column: HALL.column - 6,
-    stage(run) {
-      alone(run)
-      run.weapon = weapon
-      run.stats = statsOf(run.heir, {}, { weapon })
-      stage?.(run)
-    },
-  })
 /** A lord falls, and the hero walks on into the next part. */
 const deeper = (): Scene => {
   const taken = inRoom({ room: "bellChamber", ...OF_BOSS, column: 13 })
@@ -1226,17 +1210,26 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ),
   "breaks-ten": breakTen,
   ...quirkScenes,
+  ...farFeathers,
   ...lordDoorFilms,
   ...highFilms,
   ...doorwardFilms,
   ...millerScenes,
+  ...bargainScenes,
   ...thornScenes,
   ...moveFilms,
+  ...filmsOfArms({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
+  ...hoardFilms,
+  ...answerFilms,
   ...tollcrabFilms,
+  ...stenotaphFilms,
+  ...hundredwightFilms,
+  ...duetFilms,
   ...againFilms,
   ...candleFilms,
+  ...clearedFilms,
   last: () => fallOf("candleback", true),
   deeper,
   homeward: () => basket({ steps: 400 }),
@@ -1541,102 +1534,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       press: (at) => ({ up: at > 4 && at < 8, attack: at > 60 && at < 63 }),
       steps: 150,
     }),
-  weapon: () =>
-    inRoom({
-      stage(run) {
-        alone(run)
-        run.rooms[run.at].stands = [
-          { weapon: "steeple", x: run.hero.x + 30, y: run.hero.y },
-        ]
-      },
-      press: (at) => ({ up: at > 12 && at < 16 }),
-      steps: 90,
-    }),
-  sloth: () =>
-    inRoom({
-      hero: "magpie",
-      column: 32,
-      stage(run) {
-        alone(run)
-        arm(run, "sloth")
-        put(run, "candleback", { away: 5, health: 60, up: 1 })
-        put(run, "candleback", { away: 13, health: 60 })
-      },
-      press: (at) => ({
-        up: at < 20 || (at > 78 && at < 96),
-        attack: (at > 6 && at < 10) || (at > 80 && at < 84),
-        right: at > 10 && at < 190,
-        jump: at > 132 && at < 170,
-      }),
-      steps: 220,
-    }),
-  suitcase: () =>
-    inRoom({
-      hero: "grandmother",
-      stage(run) {
-        alone(run)
-        arm(run, "suitcase")
-        put(run, "candleback", { away: 3.4, health: 60 })
-        put(run, "candleback", { away: 6, health: 60 })
-      },
-      press: (at) => ({
-        jump: (at > 8 && at < 34) || (at > 130 && at < 170),
-        right: at > 14 && at < 62,
-        down: at > 150 && at < 155,
-        attack: (at > 100 && at < 103) || (at > 150 && at < 155),
-      }),
-      steps: 220,
-    }),
-  "suitcase-high": () =>
-    inRoom({
-      column: 34,
-      stage(run) {
-        alone(run)
-        arm(run, "suitcase")
-        put(run, "candleback", { away: 2.6, health: 90 })
-        put(run, "candleback", { away: -2.8, health: 90 })
-      },
-      before(run) {
-        run.hero.y -= 8 * CELL
-        run.hero.isGrounded = false
-      },
-      steps: 90,
-    }),
-  "windup-key": () =>
-    fightWith("windupKey", {
-      hero: "magpie",
-      stage(run) {
-        put(run, "candleback", { away: 1.6, health: 60 }).stunSteps = 999
-        put(run, "biter", { away: 7, health: 12 }).stunSteps = 999
-        put(run, "candleback", { away: 9, health: 34 }).stunSteps = 999
-      },
-      press(at, run) {
-        const [first] = run.rooms[run.at].foes
-        const isFar = !!first && first.x - run.hero.x > 1.4 * CELL
-        if (at < 70) return { attack: at % 6 < 3, right: isFar }
-        return { right: at < 78, dash: at > 74 && at < 78 }
-      },
-      steps: 170,
-    }),
-  gong: () =>
-    fightWith("gong", {
-      stage(run) {
-        put(run, "biter", { away: 4, health: 70 }).stunSteps = 0
-        put(run, "candleback", { away: -3, health: 14 }).stunSteps = 999
-        put(run, "candleback", { away: 6, health: 20 }).stunSteps = 999
-        Object.assign(run.hero, { safeSteps: 0 })
-      },
-      // It waits for the lunge, and is there. It was hit twice before.
-      press(at, run) {
-        const [foe] = run.rooms[run.at].foes
-        const isComing = foe?.mood === "strike" && foe.moodSteps === 13
-        return { attack: [18, 58].includes(at) || isComing }
-      },
-      after(at, run) {
-        if (at === 22 || at === 62) hurtHero(run, 8, run.hero.x + 60)
-      },
-      steps: 200,
-    }),
   spell: () =>
     inRoom({
       stage: alone,
@@ -1873,6 +1770,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   },
   door: enterRealRoom,
   ...witchScenes,
+  ...blueprintScenes,
   "first-step"() {
     const game = realGame(0)
     goTo(game, "run")

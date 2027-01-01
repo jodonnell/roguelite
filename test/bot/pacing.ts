@@ -1,6 +1,6 @@
 import { MANY_GONE } from "@/src/sim/almanac"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
-import { outfitOf, renownOf } from "@/src/sim/gear/wardrobe"
+import { knownPrints, outfitOf } from "@/src/sim/gear/wardrobe"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
 import { createLegacy, endRun, leftOf, type Legacy } from "@/src/sim/legacy"
 import { draw } from "@/src/sim/random"
@@ -8,7 +8,7 @@ import { rooms } from "@/src/sim/rooms"
 import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { LevelName } from "./bot"
-import { comeHome, visitWorkshop } from "./dress"
+import { visitWardrobe } from "./dress"
 import { playRun, shop } from "./measure"
 
 /*
@@ -28,7 +28,6 @@ const LOOKS: Readonly<Record<string, (run: Run) => boolean>> = {
   lectern: ({ rooms: all }) => all.some(({ lecterns }) => lecterns.length > 0),
   seller: ({ finds }) => finds.seller !== null,
   gear: ({ gear }) => gear.lying.length > 0,
-  weapon: ({ rooms: all }) => all.some(({ stands }) => stands.length > 0),
 }
 
 /** What was in one castle, before anybody did anything in it. */
@@ -71,7 +70,7 @@ export const playFamily = (seed: number, level: LevelName, heirs: number) => {
   const legacy = createLegacy(seed)
   return Array.from({ length: heirs }, () => {
     const heir = heirOf(legacy)
-    visitWorkshop(legacy)
+    visitWardrobe(legacy)
     shop(legacy)
     const gone = legacy.family.length
     const { run, result, first } = playRun({
@@ -80,14 +79,13 @@ export const playFamily = (seed: number, level: LevelName, heirs: number) => {
       levels: { ...legacy.levels },
       level,
       worn: outfitOf(legacy.gear),
-      renown: renownOf(legacy),
+      prints: knownPrints(legacy.gear),
       gone: Math.min(MANY_GONE, gone),
       left: leftOf(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       look: lookInto,
     })
     endRun(legacy, run)
-    comeHome(legacy)
     const { visits: _, hurts: __, ...rest } = result
     return { ...rest, ...(first as ReturnType<typeof lookInto>) }
   })

@@ -23,6 +23,9 @@ const bet = (id: string) => {
   run.rooms[hall].foes = [createFoe("candleback", 90, x + 400, y)]
   run.rooms[hall].siege = null
   play(run, {}, 2)
+  // What clearing the room brings by itself isn't what this is about.
+  const { clearing } = run.rooms[hall]
+  if (clearing) run.rooms[hall].clearing = { ...clearing, isDone: true }
   return { run, guest, staked: RICH - run.gold }
 }
 const win = (run: Run) => {

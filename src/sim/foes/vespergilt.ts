@@ -7,6 +7,10 @@ import {
 } from "@/src/sim/body"
 import { ceilingAbove, type Grid } from "@/src/sim/grid"
 import { BAT_HALF, isWayFree, wayThrough } from "@/src/sim/hunter/flight"
+import { letFall, rollCoins, thrownBy, throwKept } from "@/src/sim/hunter/coins"
+import { cunningOf } from "@/src/sim/hunter/hoard"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
+import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import {
   type Foe,
@@ -115,6 +119,47 @@ const DROP_SPEED = 27
 const DROP_STEPS = 34
 const DROP_REST = 60
 
+/**
+ * What it learns from each heir that it fells: a rush that comes back, coins that roll
+ * from where it lands, a purse that is a trap, the throw, a second throw, the rain. They
+ * come on top of its blows and never instead of them, or it would be easier by them.
+ */
+const TURNS = 1
+const ROLLS = 2
+const BAITS = 3
+const THROWS = 4
+const THROWS_TWICE = 5
+const RAINS = 6
+
+/** The throw: it takes something of an heir off itself, and has it fly there and back. */
+const THROW_FROM = 210
+const THROW_WINDUP = 44
+const THROW_STEPS = 10
+/** The second one comes so long after the first. */
+const THROW_AGAIN = 24
+const THROW_REST = 60
+
+/** It has rushed by, and skids as it turns round. So long one can get at it. */
+const TURN_WINDUP = 32
+
+/** It opens its cloak, and holds its hands before the gold. Then it opens that too. */
+const BAIT_STEPS = 50
+/** A blow that comes before its hands could be seen is no mistake. */
+const BAIT_SEEN = 16
+/** It likes that the more, the more it has learned: so many times in ten, and one more each. */
+const BAITS_IN_TEN = 1
+/** Whoever strikes its hands has so long to get away. */
+const BITE_WINDUP = 20
+
+/** The rain: head down over the hero, it lets the gold of the family fall. */
+const RAIN_WINDUP = 64
+const RAIN_HEIGHT = 340
+const RAIN_LEAST = 300
+const RAIN_EVERY = 46
+const RAIN_TIMES = 2
+/** Then it comes down itself, behind the last of them. */
+const RAIN_STEPS = 76
+
 const MOST_SINK = 5
 /** So much room it needs on each side to fly in a curve. */
 const SWINGS = 12
@@ -211,14 +256,30 @@ const shed = (foe: Foe) => {
   setMood(foe, "rest")
 }
 
-/** Whether there is room over the hero to come down from. */
-const hasHeadroom = ({ rooms, at }: Run, { x, y }: Run["hero"]) =>
-  y - 126 - ceilingAbove(rooms[at].grid, x, y - 90) > DROP_LEAST
+/** How much room there is over the hero. */
+const headroomIn = ({ rooms, at }: Run, { x, y }: Run["hero"]) =>
+  y - 126 - ceilingAbove(rooms[at].grid, x, y - 90)
+/** Whether that is enough to come down from. */
+const hasHeadroom = (run: Run, hero: Run["hero"]) =>
+  headroomIn(run, hero) > DROP_LEAST
 
 const hasLostHero = (foe: Foe, run: Run) =>
   !!huntOf(foe).to ||
   wayToHero(foe, run).distance > OUT_OF_REACH ||
   !seesHero(foe, run)
+
+/** Whether it would rather do one of the things that it has learned, now and then. */
+const learned = (foe: Foe, run: Run, distance: number): string | null => {
+  const cunning = cunningOf(foe)
+  if (cunning < THROWS || !foe.hoard) return null
+  const luck = draw(run, 10)
+  const { kept, gold } = foe.hoard
+  const canRain =
+    cunning >= RAINS && gold > 0 && headroomIn(run, run.hero) > RAIN_LEAST
+  if (canRain && foe.solo !== "rain" && luck < 2) return "rain"
+  const canThrow = kept.length > 0 && distance > THROW_FROM
+  return canThrow && foe.solo !== "throw" && luck < 5 ? "throw" : null
+}
 
 /** What it does next, by where the hero is and by what it did last. */
 const choose = (foe: Foe, run: Run) => {
@@ -230,9 +291,16 @@ const choose = (foe: Foe, run: Run) => {
   turnToHero(foe, run)
   const canDrop = foe.solo !== "drop" && hasHeadroom(run, run.hero)
   const isFlat = Math.abs(y) <= RUSH_SLOPE * Math.abs(x)
-  if (distance < PURSE_NEAR && foe.solo !== "purse") begin(foe, "purse")
-  else if (isFlat && (foe.solo !== "rush" || !canDrop)) begin(foe, "rush")
-  else if (canDrop) begin(foe, "drop")
+  const trick = learned(foe, run, distance)
+  if (trick) begin(foe, trick)
+  else if (distance < PURSE_NEAR && foe.solo !== "purse") {
+    const baits =
+      cunningOf(foe) >= BAITS && draw(run, 10) < BAITS_IN_TEN + cunningOf(foe)
+    begin(foe, "purse")
+    if (baits) foe.attack = "baits"
+  } else if (isFlat && (foe.solo !== "rush" || !canDrop)) {
+    begin(foe, "rush")
+  } else if (canDrop) begin(foe, "drop")
   else begin(foe, "rush")
 }
 
@@ -255,7 +323,8 @@ const recover = (foe: Foe, run: Run, breath: number) => {
     !hasLostHero(foe, run)
   if (goesOn && foe.attack !== "stung") {
     if (foe.moodSteps < GATHERS) return
-    foe.cracks += 1
+    // What it throws comes on top of its blows, and whoever strikes it back has it stop.
+    if (foe.attack !== "throw") foe.cracks += 1
     choose(foe, run)
     return
   }
@@ -290,19 +359,25 @@ const sink = (foe: Foe, run: Run) => {
   foe.vy += (Math.max(-1, Math.min(MOST_SINK, left / 12)) - foe.vy) * 0.15
 }
 
+/** Tells how far down the hero is. */
+const aimRush = (foe: Foe, run: Run): number => {
+  turnToHero(foe, run)
+  const { x, y } = wayToHero(foe, run)
+  const steep = RUSH_SLOPE * Math.abs(x)
+  const down = Math.max(-steep, Math.min(steep, y))
+  const far = Math.hypot(x, down) || 1
+  foe.aimX = x / far
+  foe.aimY = down / far
+  return y
+}
+
 const rush = (foe: Foe, run: Run) => {
   const { grid } = run.rooms[run.at]
   if (foe.mood === "windup") {
     const lasts = warnsFor(foe, RUSH_WINDUP)
     const part = foe.moodSteps / lasts
     if (part <= RUSH_AIMED) {
-      turnToHero(foe, run)
-      const { x, y } = wayToHero(foe, run)
-      const steep = RUSH_SLOPE * Math.abs(x)
-      const down = Math.max(-steep, Math.min(steep, y))
-      const far = Math.hypot(x, down) || 1
-      foe.aimX = x / far
-      foe.aimY = down / far
+      const y = aimRush(foe, run)
       // It gets down to the height at which it will go.
       foe.vx = -foe.aimX * 2.4 * (1 - part)
       foe.vy += (Math.max(-4, Math.min(4, y / 14)) - foe.vy) * 0.2
@@ -318,11 +393,32 @@ const rush = (foe: Foe, run: Run) => {
     foe.vx = foe.aimX * RUSH_SPEED
     if (foe.moodSteps < RUSH_STEPS && !foe.hitWall) return
     slowDown(foe, 0.4)
-    setMood(foe, "rest")
+    const isBack = foe.attack === "turns"
+    if (!isBack && cunningOf(foe) >= TURNS && mayTurnBack(foe, run)) {
+      foe.attack = "turns"
+      setMood(foe, "windup")
+    } else setMood(foe, "rest")
     return
   }
   if (foe.moodSteps > 1) takeShape(foe, grid, OWN)
   recover(foe, run, RUSH_REST)
+}
+
+const mayTurnBack = (foe: Foe, run: Run) =>
+  wayToHero(foe, run).distance < GOES_ON_WITHIN && !hasLostHero(foe, run)
+
+/** It turns on its heel, and goes back to where the hero was as it did. */
+const turnBack = (foe: Foe, run: Run) => {
+  if (foe.mood !== "windup") {
+    rush(foe, run)
+    return
+  }
+  slowDown(foe, 0.86)
+  if (foe.moodSteps <= TURN_WINDUP * RUSH_AIMED) aimRush(foe, run)
+  if (foe.moodSteps < TURN_WINDUP) return
+  foe.vx = foe.aimX * RUSH_SPEED
+  foe.vy = foe.aimY * RUSH_SPEED
+  setMood(foe, "strike")
 }
 
 /** So much of it is around its middle, from a little higher up. */
@@ -341,6 +437,7 @@ const around = (
     bottom: y + height / 2,
   }
 }
+const isPurse = ({ attack }: Foe) => attack === "purse" || attack === "bites"
 const purseBox = (foe: Foe) => around(foe, PURSE_SIZE)
 
 /** Moves the hero a little nearer, as far as no wall is in its way. */
@@ -360,6 +457,10 @@ const purse = (foe: Foe, run: Run) => {
     const { y } = wayToHero(foe, run)
     slowDown(foe)
     foe.vy += Math.max(-0.5, Math.min(0.5, y / 60))
+    if (foe.attack === "bites") {
+      if (foe.moodSteps >= BITE_WINDUP) setMood(foe, "strike")
+      return
+    }
     if (foe.moodSteps < PURSE_OPENS) turnToHero(foe, run)
     else drawIn(foe, run)
     if (foe.moodSteps >= warnsFor(foe, PURSE_WINDUP)) setMood(foe, "strike")
@@ -373,26 +474,85 @@ const purse = (foe: Foe, run: Run) => {
   recover(foe, run, PURSE_REST)
 }
 
+/** It looks as if its purse were open, but there is nothing to get at yet. */
+const bait = (foe: Foe, run: Run) => {
+  turnToHero(foe, run)
+  slowDown(foe)
+  if (foe.moodSteps < BAIT_STEPS) return
+  foe.attack = "purse"
+  setMood(foe, "windup")
+}
+
 /** It holds its side, where it was stung in the lining. */
 const stung = (foe: Foe, run: Run) => {
+  // It may have been down low for a rush.
+  if (foe.moodSteps > 1) takeShape(foe, run.rooms[run.at].grid, OWN)
   recover(foe, run, STUNG_REST)
 }
 
-const drop = (foe: Foe, run: Run) => {
+/** Flies to over the hero, so high, to be there when so many steps are over. */
+const riseOver = (foe: Foe, run: Run, height: number, left: number) => {
   const { hero, rooms, at } = run
-  const { grid } = rooms[at]
+  const roof = ceilingAbove(rooms[at].grid, hero.x, hero.y - 90)
+  const top = Math.max(roof + foe.height + 4, hero.y - height)
+  turnToHero(foe, run)
+  const soon = Math.max(6, left) / 3
+  foe.vx = Math.max(-13, Math.min(13, (hero.x - foe.x) / soon))
+  foe.vy = Math.max(-13, Math.min(13, (top - foe.y) / soon))
+}
+
+const hurl = (foe: Foe, run: Run) => {
+  if (foe.mood === "windup") {
+    turnToHero(foe, run)
+    slowDown(foe)
+    const { y } = wayToHero(foe, run)
+    foe.vy += Math.max(-0.5, Math.min(0.5, y / 60))
+    if (foe.moodSteps < warnsFor(foe, THROW_WINDUP)) return
+    throwKept(run, foe)
+    setMood(foe, "strike")
+    return
+  }
+  if (foe.mood === "strike") {
+    slowDown(foe)
+    const { moodSteps } = foe
+    const isTwice = cunningOf(foe) >= THROWS_TWICE
+    if (isTwice && moodSteps === THROW_AGAIN) throwKept(run, foe, 1)
+    // It doesn't wait for them to come back, and strikes as they do.
+    if (moodSteps < THROW_STEPS + (isTwice ? THROW_AGAIN : 0)) return
+    if (wayToHero(foe, run).distance < GOES_ON_WITHIN) choose(foe, run)
+    else setMood(foe, "rest")
+    return
+  }
+  recover(foe, run, THROW_REST)
+}
+
+const rain = (foe: Foe, run: Run) => {
+  if (foe.mood === "windup") {
+    const lasts = warnsFor(foe, RAIN_WINDUP)
+    riseOver(foe, run, RAIN_HEIGHT, lasts - foe.moodSteps)
+    if (foe.moodSteps >= lasts) setMood(foe, "strike")
+    return
+  }
+  if (foe.mood === "strike") {
+    slowDown(foe, 0.8)
+    const { moodSteps } = foe
+    const isTime = moodSteps % RAIN_EVERY === 1
+    if (isTime && moodSteps < RAIN_EVERY * RAIN_TIMES) letFall(run)
+    if (moodSteps >= RAIN_STEPS) begin(foe, "drop")
+    return
+  }
+  recover(foe, run, DROP_REST)
+}
+
+const drop = (foe: Foe, run: Run) => {
+  const { hero } = run
   if (foe.mood === "windup") {
     const lasts = warnsFor(foe, DROP_WINDUP)
     const part = foe.moodSteps / lasts
     if (part <= DROP_AIMED) {
-      const roof = ceilingAbove(grid, hero.x, hero.y - 90)
-      const top = Math.max(roof + foe.height + 4, hero.y - DROP_HEIGHT)
       foe.aimX = hero.x
       foe.aimY = hero.y
-      turnToHero(foe, run)
-      const left = Math.max(6, lasts * DROP_AIMED - foe.moodSteps)
-      foe.vx = Math.max(-13, Math.min(13, (hero.x - foe.x) / (left / 3)))
-      foe.vy = Math.max(-13, Math.min(13, (top - foe.y) / (left / 3)))
+      riseOver(foe, run, DROP_HEIGHT, lasts * DROP_AIMED - foe.moodSteps)
     } else slowDown(foe, 0.4)
     if (foe.moodSteps < lasts) return
     foe.vx = 0
@@ -405,6 +565,7 @@ const drop = (foe: Foe, run: Run) => {
     const isDown = foe.isGrounded || foe.y >= foe.aimY
     if (!isDown && foe.moodSteps < DROP_STEPS) return
     run.events.push({ type: "thud", x: foe.x, y: foe.y })
+    if (foe.isGrounded && cunningOf(foe) >= ROLLS) rollCoins(run, foe)
     foe.vy = 0
     setMood(foe, "rest")
     return
@@ -416,6 +577,16 @@ const stand = (foe: Foe) => {
   foe.cracks = 0
   foe.attack = "stands"
   setMood(foe, "idle")
+}
+
+/** With the purse of whom it felled in its hands it has all that it came for. */
+const count = (foe: Foe, run: Run) => {
+  if (foe.attack !== "stands") {
+    takeShape(foe, run.rooms[run.at].grid, OWN)
+    stand(foe)
+    turnToHero(foe, run)
+  }
+  slowDown(foe, 0.8)
 }
 
 const don = (foe: Foe, run: Run) => {
@@ -433,8 +604,13 @@ const don = (foe: Foe, run: Run) => {
 const WAYS: Readonly<Record<string, (foe: Foe, run: Run) => void>> = {
   dons: don,
   rush,
+  turns: turnBack,
   purse,
+  baits: bait,
+  bites: purse,
   drop,
+  throw: hurl,
+  rain,
   stung,
   sheds(foe) {
     slowDown(foe)
@@ -462,10 +638,22 @@ const WAYS: Readonly<Record<string, (foe: Foe, run: Run) => void>> = {
 export const isOpen = ({ attack, mood, moodSteps }: Foe) =>
   attack === "purse" && mood === "windup" && moodSteps >= PURSE_OPENS
 
-/** Its cloak is around it as it rushes and drops, and takes a part of each blow. */
+/** It has rushed by, and can't do anything about who is right behind it. */
+const isSkidding = ({ attack, mood }: Foe) =>
+  attack === "turns" && mood === "windup"
+
+/** Its cloak is around it as it rushes, drops and throws, and takes a part of each blow. */
 const WRAPPED = 0.4
-const isWrapped = ({ attack, mood }: Foe) =>
-  mood !== "rest" && (attack === "rush" || attack === "drop")
+const HELD_SHUT = 0.15
+const isHeldShut = ({ attack, mood }: Foe) =>
+  (attack === "baits" || attack === "bites") && mood === "windup"
+const isWrapped = (foe: Foe) =>
+  foe.mood !== "rest" &&
+  ["rush", "drop", "turns", "throw"].includes(foe.attack) &&
+  !isSkidding(foe)
+
+/** What only somebody who is there can do. */
+const NEAR: readonly BlowKind[] = ["swing", "plunge", "knack"]
 
 /** Its wings, which a blow meets as well. */
 const wingsOf = (foe: Foe) => {
@@ -500,10 +688,13 @@ export const vespergilt: FoeKind = {
     const isChanging = attack === "dons" || attack === "sheds"
     if (isBat(foe) && !isChanging) return wingsOf(foe)
     const turns =
-      attack === "drop" &&
-      (mood === "windup" || (mood === "rest" && moodSteps < TURNS_STEPS))
+      (attack === "drop" || attack === "rain") &&
+      (mood === "windup" ||
+        (attack === "rain" && mood === "strike") ||
+        (mood === "rest" && moodSteps < TURNS_STEPS))
     // A blow into the open cloak is one into its lining.
-    const isSpreading = attack === "purse" && mood === "windup"
+    const isSpreading =
+      (attack === "purse" || attack === "baits") && mood === "windup"
     // In a go it may still be turning as it draws back for the next strike.
     const goesOn =
       foe.cracks > 0 &&
@@ -514,27 +705,43 @@ export const vespergilt: FoeKind = {
     const isLow = height === LOW.height && mood !== "rest"
     const shape = isWide ? SPREAD : isLow ? STOOPED : CLOAK
     const parts = [{ box: around(foe, shape, EARS), hurts: false }]
-    const snaps = attack === "purse" && mood === "strike"
+    const snaps = isPurse(foe) && mood === "strike"
     return snaps ? [...parts, { box: purseBox(foe), hurts: true }] : parts
   },
   // The bat is half smoke, and nearly all of it once it is off.
-  softness: (foe) =>
-    isBat(foe) ? (foe.hunt?.to ? 0.12 : 0.5) : isWrapped(foe) ? WRAPPED : 1,
+  softness(foe) {
+    if (isBat(foe)) return foe.hunt?.to ? 0.12 : 0.5
+    if (isHeldShut(foe)) return HELD_SHUT
+    return isWrapped(foe) ? WRAPPED : 1
+  },
   tramples: (foe) =>
     foe.mood === "strike"
       ? {
-          box: foe.attack === "purse" ? purseBox(foe) : boxOf(foe),
+          box: isPurse(foe) ? purseBox(foe) : boxOf(foe),
           damage: 24,
         }
       : null,
   counter: {
-    isMet: isOpen,
+    isMet: (foe, kind) =>
+      isOpen(foe) || (isSkidding(foe) && NEAR.includes(kind)),
     answer(foe) {
-      foe.attack = "stung"
+      // Tripped up, it only stays where it is, and then goes on.
+      foe.attack = isSkidding(foe) ? "rush" : "stung"
       setMood(foe, "rest")
     },
   },
+  feels(foe, _, { kind }) {
+    if (foe.attack !== "baits" || foe.moodSteps < BAIT_SEEN) return
+    if (kind !== "swing" && kind !== "plunge") return
+    foe.attack = "bites"
+    setMood(foe, "windup")
+  },
   act(foe, run) {
+    foe.out = thrownBy(run, foe)
+    if (run.hunter?.hasPurse && !isBat(foe)) {
+      count(foe, run)
+      return
+    }
     const way = foe.attack === "" ? undefined : WAYS[foe.attack]
     if (way && !(foe.attack === "dons" && foe.mood !== "windup")) {
       way(foe, run)

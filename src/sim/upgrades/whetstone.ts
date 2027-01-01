@@ -1,7 +1,7 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-/** The first saves each hero a blow on one of the first foes. */
-const STEPS = [0.16, 0.055, 0.045, 0.04, 0.035] as const
+/** Few and large, so that each is felt. The first saves each hero a blow on a first foe. */
+const STEPS = [0.16, 0.11, 0.1] as const
 
 export const whetstone: Upgrade = {
   name: "River Whetstone",
@@ -10,9 +10,9 @@ export const whetstone: Upgrade = {
   shows: "damage",
   branch: "strike",
   place: 0,
-  levels: 5,
+  levels: 3,
   cost: 60,
-  growth: 1.35,
+  growth: 2.5,
   change(stats, level) {
     stats.might += upTo(STEPS, level)
   },

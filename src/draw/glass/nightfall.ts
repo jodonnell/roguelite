@@ -28,6 +28,19 @@ export const castleLight = (run: Run): number => {
   return 1 - (1 - least) * part(run.endingSteps, FROM, CASTLE_STEPS)
 }
 
+/** So long the hunter is seen with what it takes, and then it goes dark too. */
+const COUNTS = 130
+const COUNTING_STEPS = 50
+
+/** What is left of it on the foes: whoever takes a purse there is seen doing so. */
+export const foesLight = (run: Run): number =>
+  run.ending === "fallen" && run.hunter?.hasPurse
+    ? Math.max(
+        castleLight(run),
+        1 - part(run.endingSteps, COUNTS, COUNTING_STEPS),
+      )
+    : castleLight(run)
+
 /** What is left of the light of the hero. */
 export const heroLight = ({ gone, ending, endingSteps }: Run): number =>
   ending === "fallen" && !isSwept({ gone, ending })

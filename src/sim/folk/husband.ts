@@ -22,7 +22,7 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
     aim: "The Tollcrab runs at people. Jump, and be where it has already been.",
   },
   eiderdowager: {
-    fear: "The Eiderdowager? Quiet. After each grand exit she lies there like a towel.",
+    fear: "The Eiderdowager? Her own voice. Send a honk back, and she has to swallow it.",
     worth: "The Eiderdowager is all down. But there are rings in the down.",
     aim: "The Eiderdowager sews her way into the air before she flies it. Vain, you see.",
   },
@@ -30,16 +30,16 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
     fear: "Huffkin and the Dame? Each other. If he runs into her, they won't speak.",
     worth:
       "Huffkin and the Dame are paid by the hour. It has been a very long hour.",
-    aim: "Huffkin and the Dame take turns. Hit the one that is resting. It feels it.",
+    aim: "Huffkin and the Dame take turns. Hit the one that rests, and go on. It needs that breath.",
   },
   hundredwight: {
     fear: "The Hundredwight? Going up. No, wait. Coming down.",
     worth:
       "The Hundredwight has never been paid. He took it all in brass weights.",
-    aim: "The Hundredwight sits in one pan. Come down hard in the other. From high up.",
+    aim: "The Hundredwight sits in one pan. Come down hard in the other. Then visit him, briefly.",
   },
   stenotaph: {
-    fear: "The Stenotaph? His own notes. Strike, step aside, and let him read it back.",
+    fear: "The Stenotaph? His own notes. Strike twice, step aside, and let him read it back.",
     worth:
       "The Stenotaph was paid by the word. He has never spent any of it on himself.",
     aim: "The Stenotaph jumps at where you are. By then it should be where you were.",
@@ -75,6 +75,13 @@ const TALES: readonly (readonly Line[])[] = [
   [
     "Never let the Vespergilt hit you. It keeps what it gets, and feels better.",
     "When its cloak opens, that is the lining. It is very ticklish about the lining.",
+  ],
+  [
+    "It learns, the Vespergilt. One thing from each of yours that it keeps.",
+    {
+      text: "If it holds its hands before the gold, wait. It wants you to be rude first.",
+      mood: "sly",
+    },
   ],
 ]
 const ITS_END: readonly Line[] = [

@@ -5,6 +5,7 @@ import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { ShotLook } from "@/src/sim/shots"
+import type { Hoard } from "@/src/sim/hunter/hoard"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Idea } from "./eiderdowagerIdeas"
@@ -90,6 +91,8 @@ export type Foe = Body & {
   hasRisen: boolean
   /** What it has fallen for last, and is on its guard against now. */
   wary: string
+  /** How often a blow has kept it out of breath, since it is: see `duet.ts`. */
+  gasps?: number
   /** What a Tollcrab keeps in mind of what it does. */
   mind?: Mind
   /** What the Hundredwight does. It is never changed in place. */
@@ -108,6 +111,10 @@ export type Foe = Body & {
   hollow?: Hollow
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
+  /** And what it holds of the family's. It is never changed in place either. */
+  hoard?: Hoard
+  /** How many things of theirs it has thrown that are still out. */
+  out?: number
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }

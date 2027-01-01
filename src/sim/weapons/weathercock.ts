@@ -1,26 +1,19 @@
 import type { Weapon } from "./weapon"
 
-/**
- * Long, and only its tip is worth anything. Its pole shoves away what is too near,
- * out to where the beak is.
- */
+/** It has looked into every wind there was, and has pecked at each. */
 export const weathercock: Weapon = {
   name: "Weathercock",
-  blurb: "Hits with the beak let you attack again. Up: peck overhead.",
-  stats: {
-    damage: 12,
-    nearDamage: 0.3,
-    nearPush: 2,
-    tipRecovery: 4,
+  blurb: "Beak hits let you peck again at once.",
+  hero: "grandmother",
+  tier: 1,
+  change: ({ damage, reach }) => ({
+    damage: damage * 0.9,
+    reach: Math.round(reach * 1.14),
+    tipRecovery: 3,
     goesHigh: true,
-    tipFrom: 0.6,
-    push: 1.2,
-    plunge: 0.7,
-    reach: 290,
+    // It goes straight ahead, and not over her head.
     over: -36,
-    lunge: 0,
-    windup: 8,
-    active: 4,
-    recovery: 13,
-  },
+    windup: 6,
+    recovery: 11,
+  }),
 }

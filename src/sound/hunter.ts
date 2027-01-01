@@ -39,8 +39,8 @@ export const createNearing = () => {
 export const playNearing = (synth: Synth, near: number) => {
   const own = softer(synth, 0.25 + near * 0.75)
   wingbeat(own, 0.5)
-  wingbeat(own, 0.36, 0.24)
-  coin(own, 0.14, 0.5)
+  wingbeat(own, 0.36, 0.34)
+  coin(own, 0.05, 0.66)
 }
 
 const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
@@ -77,6 +77,14 @@ const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
     breath(synth, { from: 1100, to: 420, length: 0.3, loud: 0.3 })
     coin(synth, 0.16, 0.12, 988)
     coin(synth, 0.16, 0.22, 1318)
+  },
+  /** One coin after the other falls into something deep, and it is shut. */
+  takes(synth) {
+    drone(synth, { pitch: 65, to: 49, loud: 0.3, attack: 0.3, length: 1.9 })
+    const falls = [0.35, 0.47, 0.57, 0.66, 0.74, 0.81, 0.87, 0.93, 0.98, 1.03]
+    falls.forEach((after, i) => coin(synth, 0.15, after, 1568 - i * 88))
+    wingbeat(synth, 0.55, 1.3)
+    coin(synth, 0.2, 1.62, 587)
   },
   /** That was more than it had meant to spend. */
   flees(synth) {

@@ -4,6 +4,7 @@ import type { LevelName } from "./bot"
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
 import type { SpellName } from "@/src/sim/spells"
+import { type Alone, fightAlone } from "./fair"
 import { fightUnhurt } from "./unhurt"
 import {
   outfitFor,
@@ -18,6 +19,7 @@ import {
   type Greed,
   type Setting,
 } from "./measure"
+import { type Judged, judgeFight } from "./judge"
 import { lookAtFamily, playFamily } from "./pacing"
 
 /** What a worker is asked to play. */
@@ -37,6 +39,7 @@ type Job =
       spent: number
       hands: LevelName | "mashing"
       gold: number
+      isTaught?: boolean
     }
   | {
       kind: "legacy"
@@ -53,8 +56,10 @@ type Job =
       level: LevelName
       most: number
     }
+  | (Alone & { kind: "fair" })
   | { kind: "castles"; seed: number; heirs: number }
   | { kind: "family"; seed: number; level: LevelName; heirs: number }
+  | (Judged & { kind: "judge" })
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** With what so much gold buys, on top of the levels that are given. */
@@ -73,7 +78,14 @@ const play = (job: Job) => {
     case "boss":
       return [playBoss(outfit(job.setting, job.spent), job.hands, job.spell)]
     case "duel":
-      return [playDuel(outfit(job.setting, job.spent), job.hands, job.gold)]
+      return [
+        playDuel(
+          outfit(job.setting, job.spent),
+          job.hands,
+          job.gold,
+          job.isTaught,
+        ),
+      ]
     case "legacy":
       return playLegacy(
         job.seed,
@@ -93,6 +105,10 @@ const play = (job: Job) => {
       return playWay(job.seed, job.level, job.most)
     case "hen":
       return playHen(job.seed, job.level, job.most)
+    case "judge":
+      return judgeFight(job)
+    case "fair":
+      return fightAlone(job)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }

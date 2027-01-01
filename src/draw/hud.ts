@@ -5,6 +5,7 @@ import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { hunterOf, isHunter } from "@/src/sim/hunter/hunter"
 import { createArrival } from "./hunter/arrival"
+import { barLine } from "./hunter/telling"
 import { createBar } from "./hud/bar"
 import { createDeedsNote } from "./hud/deeds"
 import { createCandleRow } from "./hud/candles"
@@ -13,8 +14,10 @@ import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
 import { createWholeMap } from "./hud/wholeMap"
-import { createPouch, createSetsRow } from "./hud/sets"
+import { createFoundPlate } from "./hud/found"
+import { createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
+import { createDayWheel } from "./hud/dayWheel"
 import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
@@ -52,6 +55,12 @@ const FIREFLY = {
 const LEAD = "#120e24"
 /** The found spell is under the gold. */
 const SIGN_Y = TOP + 156
+/**
+ * The wheel is right of the tip of the health, as beside the gold each hero has a gauge. An
+ * egg and a firefly come first.
+ */
+const WHEEL_OFF = 74
+const WHEEL_AFTER = 56
 const MAP_SCALE = 1.25
 /** The arrows out of its rooms still lie on its ground. */
 const MAP_AROUND = 28
@@ -108,8 +117,8 @@ const createLordBar = (look: typeof BOSS, x: number) => {
   const view = new Container({ children: [bar.view, title] })
   return {
     view,
-    draw(kind: FoeName, health: number, seconds: number) {
-      title.text = foes[kind].name
+    draw(kind: FoeName, name: string, health: number, seconds: number) {
+      title.text = name
       bar.draw(look.most, health / foes[kind].health, seconds)
       // The name of one that has fallen fades.
       const wanted = health > 0 ? 1 : 0.4
@@ -133,11 +142,14 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   amount.anchor.set(0, 0.5)
   const purse = createPurseSign()
   purse.view.position.set(LEFT + 14, TOP + 70)
+  /** What is left of the gold for being quick, seen only while that counts. */
+  const wheel = createDayWheel()
+  wheel.view.y = TOP + HEALTH.height / 2
   const firefly = new Graphics()
   const sign = createSpellSign()
-  const pouch = createPouch()
+  const plate = createFoundPlate()
   const worn = createSetsRow()
-  worn.view.position.set(LEFT + 474, TOP + 66)
+  worn.view.position.set(LEFT + 374, TOP + 66)
   sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
   const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
   const shell = [
@@ -212,7 +224,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const arrival = createArrival()
   /** What nobody needs in a fight. It comes back when the room is won. */
   const rest = new Container({
-    children: [candles.view, pouch.view, worn.view],
+    children: [candles.view, worn.view],
   })
   const quiet = createQuiet()
   candles.view.position.set(LEFT + 8, TOP + 142)
@@ -221,6 +233,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     honey,
     amount,
     purse.view,
+    wheel.view,
     firefly,
     egg,
     gauge,
@@ -308,14 +321,16 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         wholeMap.view,
         deeds.view,
         arrival.view,
+        plate.view,
       ],
     }),
     step(run, seen) {
       coach.step(run)
       found.step(run, seen)
       deeds.step(run)
-      pouch.step(run)
+      plate.step(run)
       worn.step(run)
+      wheel.step(run)
       arrival.step(run)
     },
     draw(game, seconds, seen) {
@@ -342,6 +357,13 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       // One has to see what comes for it, also in a fight.
       purse.view.alpha = hunterOf(run)?.mood === "hunts" ? 1 : ofPurse
       arrival.draw(run, game.legacy)
+      const others = Number(stats.fireflies > 0) + Number(hero.eggs > 0)
+      wheel.view.x =
+        LEFT +
+        panesOf(stats.health) * HEALTH.width +
+        WHEEL_OFF +
+        others * WHEEL_AFTER
+      wheel.draw(run, seconds)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
@@ -352,7 +374,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       drawFoundMap(run, seconds)
       drawWholeMap(run, !!screen.isMapOpen, seconds)
       found.draw(run, seconds, seen)
-      pouch.draw()
+      plate.draw()
       worn.draw()
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
@@ -378,7 +400,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         const foe = here.find((one) => one.kind === kind) ?? gone
         const health = foe?.health ?? 0
         shown[i].view.visible = true
-        shown[i].draw(kind, health, seconds)
+        const name = kind === "vespergilt" ? barLine(run) : foes[kind].name
+        shown[i].draw(kind, name, health, seconds)
       })
     },
   }

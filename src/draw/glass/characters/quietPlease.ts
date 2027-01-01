@@ -137,8 +137,8 @@ export const quietPlease: Character = {
     // The sheet, with folds in it, and a deckle at its foot
     slab(cut, [17.8, 0.6, 46.2, 16], {
       colors: PAPER,
-      light: glow(LAMP.x, 6, 15, 0.34, 0.6),
-      unlit: 0.62,
+      light: glow(LAMP.x, 6, 15, 0.24, 0.46),
+      unlit: 0.44,
       shines: true,
       cut: (x, y) => Math.floor(x / 284) * 5 + Math.floor((y + 60) / 330),
       lead: 6,

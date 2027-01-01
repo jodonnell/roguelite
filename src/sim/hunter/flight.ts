@@ -145,13 +145,16 @@ export const wayThrough = (
   return { next, far: left * CELL }
 }
 
-/** The place in a room that is the farthest from another, by the way through the air. */
-export const farthestFrom = (grid: Grid, spot: Spot): Spot => {
+/**
+ * The place in a room that is the farthest from another, by the way through the air, or
+ * one that is as many cells from it as this.
+ */
+export const farthestFrom = (grid: Grid, spot: Spot, most = Infinity): Spot => {
   const target = openNear(grid, spot)
   const { steps } = fieldTo(grid, target)
   let best = target
   steps.forEach((far, key) => {
-    if (far !== FAR && far > steps[best]) best = key
+    if (far !== FAR && far <= most && far > steps[best]) best = key
   })
   return middleOf(grid, best)
 }

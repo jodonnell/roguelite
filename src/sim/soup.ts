@@ -1,3 +1,4 @@
+import { isRiposte } from "./heroes/styles/grandmother"
 import type { Run } from "./state"
 import { launch } from "./shots"
 
@@ -20,13 +21,13 @@ export const fillLadle = (run: Run, hits: number) => {
 }
 
 /**
- * Flings what is in the ladle, once that is full, or sooner if up is held. It flies to
- * the foe that is nearest.
+ * Flings what is in the ladle with a riposte, however much that is. It flies to the foe
+ * that is nearest.
  */
 export const serveSoup = (run: Run) => {
   const { hero, stats, events } = run
   if (stats.ladleful === 0 || hero.soup === 0) return
-  if (!isLadleFull(run) && !hero.held.up) return
+  if (!isRiposte(hero)) return
   const part = hero.soup / stats.ladleful
   hero.soup = 0
   const x = hero.x + (hero.facing * stats.reach) / 2

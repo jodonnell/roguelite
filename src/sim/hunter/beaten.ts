@@ -1,9 +1,12 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { vespergilt } from "@/src/sim/foes/vespergilt"
 import { scatterGold } from "@/src/sim/loot"
+import { openHoard } from "./hoard"
 import type { Run } from "@/src/sim/state"
 
 const FREEZE = 26
+/** What it held of the family's gold is a sight that nobody forgets. */
+const BURST = { most: 64, force: 1.5 }
 /** It has saved so much more in each part of the castle. */
 const RICHER = 0.35
 
@@ -31,5 +34,7 @@ export const fellHunter = (run: Run, foe: Foe) => {
   scatterGold(run, Math.round(hoardOf(run)) + foe.purse, x, y)
   run.freeze = Math.max(run.freeze, FREEZE)
   // No "foeFell": the room had been won or not without it.
-  run.events.push({ type: "hunter", what: "beaten", x, y })
+  const gold = openHoard(run)
+  scatterGold(run, gold, x, y, BURST)
+  run.events.push({ type: "hunter", what: "beaten", x, y, gold })
 }

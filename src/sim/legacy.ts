@@ -4,15 +4,12 @@ import type { Day } from "./daily"
 import type { DeedName } from "./deeds"
 import type { Known } from "./folk/folk"
 import { handDown } from "./folk/tales"
-import {
-  bringHome,
-  createWardrobe,
-  learnSets,
-  type Wardrobe,
-} from "./gear/wardrobe"
+import { type Arms, bringArmsHome, createArms } from "./gear/arms"
+import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
+import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { createLore, type Lore } from "./hidden/lore"
 import { type Beaten, beatenIn } from "./ideas"
 import type { NewsPlace } from "./news"
@@ -25,8 +22,7 @@ import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import { beforeOf, branchOf, heroOf, namesIn, needOf } from "./upgrades/tree"
 import type { Branch } from "./upgrades/upgrade"
-import type { WeaponName } from "./weapons"
-import type { Left, Lost } from "./leftBehind"
+import type { Left } from "./leftBehind"
 import { castleOf, type LastCastle } from "./attractions"
 
 /** One who went before: the heir that it was, and how it did. */
@@ -35,6 +31,8 @@ export type Ancestor = Heir &
     /** What it has brought home, and what was lost with it. */
     gold: number
     lost?: number
+    /** What the hunter has of it, if it fell to that. */
+    taken?: number
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
@@ -47,8 +45,6 @@ export type Ancestor = Heir &
     felledBy?: Feller | null
     /** Whether it has got the better of the hunter. */
     hasBeatenHunter?: true
-    /** What it had found and held at the end. */
-    weapon?: WeaponName | null
     /** What its castle was like. */
     castle?: LastCastle
   }>
@@ -88,10 +84,14 @@ export type Legacy = {
   lore: Lore
   /** What it has to wear. */
   gear: Wardrobe
+  /** And what its heroes can fight with, beside their own. */
+  arms: Arms
   /** Whether it was told what happened to the castle. */
   hasHeard: boolean
   /** Whether the hunter has been after one of them. */
   hasMetHunter: boolean
+  /** What that one holds of their gold: see `hunter/hoard.ts`. */
+  hoard: Hoard
   /** What it has seen of where it needn't go: see `news.ts`. */
   looked: Partial<Record<NewsPlace, string[]>>
 }
@@ -116,8 +116,10 @@ export const createLegacy = (seed: number): Legacy => ({
   folk: {},
   lore: createLore(),
   gear: createWardrobe(),
+  arms: createArms(),
   hasHeard: false,
   hasMetHunter: false,
+  hoard: NO_HOARD,
   looked: {},
 })
 
@@ -240,7 +242,7 @@ export const openParts = ({ deepest }: Pick<Legacy, "deepest">): number[] =>
   parts.flatMap((_, part) => (part <= deepest ? [part] : []))
 
 /** How many lords have fallen at the end of a part in this run. */
-export const lordsIn = ({ part, from, way, ending }: Run): number =>
+const lordsIn = ({ part, from, way, ending }: Run): number =>
   part - from + (way || ending === "won" ? 1 : 0)
 
 /**
@@ -253,6 +255,7 @@ export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   recipe: run.recipe,
   met: [...new Set([...legacy.met, ...run.met])],
   beaten: beatenIn(run),
+  hoard: run.hoard,
   lore: {
     ...(run.hidden.lore ?? legacy.lore),
     hasWon: legacy.lore.hasWon || run.ending === "won",
@@ -279,16 +282,19 @@ const broughtBy = (legacy: Legacy, run: Run): number =>
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
   const gold = broughtBy(legacy, run)
-  const { heir, ending, rooms, weapon, candles, felledBy, part } = run
+  const { heir, ending, rooms, candles, felledBy, part } = run
   const hasWon = ending === "won"
+  const before = legacy.hoard.felled
   Object.assign(legacy, learnedIn(legacy, run))
   legacy.gold += gold
   if (hasWon) {
     legacy.wins += 1
     legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
   }
-  learnSets(legacy.gear, run)
-  if (isHome(run)) bringHome(legacy.gear, run)
+  if (isHome(run)) {
+    bringHome(legacy.gear, run.gear.prints)
+    bringArmsHome(legacy.arms, run.gear.prints)
+  }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
@@ -296,6 +302,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
     ...heir,
     gold,
     lost: isHome(run) ? 0 : run.gold,
+    ...(run.hoard.felled > before && { taken: run.hoard.kept.at(-1)?.gold }),
     rooms: run.seenBefore + seen,
     hasWon,
     cameHome: ending === "home",
@@ -303,21 +310,8 @@ export const endRun = (legacy: Legacy, run: Run) => {
     lords: lordsIn(run),
     felledBy: isHome(run) ? null : felledBy,
     ...(run.hunter?.isBeaten && { hasBeatenHunter: true }),
-    weapon,
     castle: castleOf(run),
   })
-}
-
-/**
- * What the last one fell with who was in a castle that had weapons. Whoever comes home
- * brings it along.
- */
-const lostBy = (family: readonly Ancestor[]): Lost | null => {
-  const one = family.findLast(
-    ({ weapon, castle }) => weapon || castle?.attractions.includes("weapons"),
-  )
-  if (!one?.weapon || one.hasWon || one.cameHome) return null
-  return { weapon: one.weapon, of: one.name, far: one.castle?.far ?? 1 }
 }
 
 /** What the one who sets out next finds of the last that went. */
@@ -331,7 +325,6 @@ export const leftOf = ({ family }: Legacy): Left | undefined => {
   return {
     hasWon,
     castle,
-    lost: lostBy(family),
     grudges: [...new Set(fellers)],
     last: { name: last.name, felledBy: last.felledBy ?? null },
   }

@@ -3,6 +3,7 @@ import type { Attraction, LastCastle } from "./attractions"
 import type { Box } from "./body"
 import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
+import type { Clearing } from "./clearing"
 import type { RunDeeds } from "./deeds/stepDeeds"
 import type { GameEvent } from "./events"
 import type { Feller } from "./feller"
@@ -17,6 +18,7 @@ import type { Heir } from "./heirs"
 import type { Homeward } from "./homeward"
 import type { Hidden } from "./hidden/hidden"
 import type { Beaten, IdeaName } from "./ideas"
+import type { Hoard } from "./hunter/hoard"
 import type { Hunter } from "./hunter/hunter"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
@@ -36,7 +38,6 @@ import type { Siege } from "./siege"
 import type { Shot } from "./shots"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
-import type { Stand } from "./stands"
 import type { Stats } from "./stats"
 import type { Trap } from "./traps/trap"
 import type { Levels, UpgradeName } from "./upgrades"
@@ -79,11 +80,12 @@ export type Room = {
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
+  /** What clearing it is worth, once somebody has been in it: see `clearing.ts`. */
+  clearing: Clearing | null
   /** What is right before the great door of a lord, if there is one: see `lordDoors.ts`. */
   threshold: Box | null
   /** The cells that have spikes, until those fold away. */
   spikes: readonly Readonly<{ column: number; row: number }>[]
-  stands: Stand[]
 }
 
 /**
@@ -147,12 +149,13 @@ export type Run = {
   hero: Hero
   /** Where foes take the hero to be, if something fools them. */
   lure: Readonly<{ x: number; y: number }> | null
-  /** What it has found and holds now, or null for what it set out with. */
+  /**
+   * What it set out with instead of its own weapon, or null for that. In the castle there
+   * are only blueprints: nothing is swapped there.
+   */
   weapon: WeaponName | null
   /** The first of the family has to find the map. All others have it. */
   hasMap: boolean
-  /** Those that this part has not offered yet. */
-  unfound: readonly WeaponName[]
   shots: Shot[]
   /** What the quirks of its heir are up to. */
   odd: Odd
@@ -176,9 +179,11 @@ export type Run = {
   hidden: Hidden
   /** Who comes after the gold, if anybody does. */
   hunter: Hunter | null
+  /** What that holds of the gold of those who went before. */
+  hoard: Hoard
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
-  /** What it wears, and all that lies about to be worn. */
+  /** What it wears, and the blueprints that it has found. */
   gear: Gear
   /** The gold that it carries. It is the family's once it is home, and not before. */
   gold: number

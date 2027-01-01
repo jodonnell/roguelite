@@ -1,9 +1,9 @@
+import { takeUp } from "../weapons/wield"
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { MOST_TURNS, SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
 import { CELL } from "@/src/sim/grid"
-import { putOn } from "@/src/sim/gear/ground"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
@@ -470,7 +470,7 @@ describe("a door that is carried along", () => {
     expect(run.stats.dashes).toBeGreaterThan(dashes)
   })
 
-  describe("with a weapon that was found", () => {
+  describe("with another weapon", () => {
     const heir = {
       name: "Wren",
       hero: "doorward",
@@ -478,14 +478,7 @@ describe("a door that is carried along", () => {
     } as const
     const own = statsOf(heir, {})
     const found = statsOf(heir, {}, { weapon: "clapper" })
-    /** Takes up a clapper that stands where he is. */
-    const take = (run: Run) => {
-      const { x, y } = run.hero
-      run.rooms[run.at].stands = [{ weapon: "clapper", x, y }]
-      play(run, { up: true }, 1)
-      play(run, {}, 1)
-      expect(run.weapon).toBe("clapper")
-    }
+    const take = (run: Run) => takeUp(run, "clapper")
     const start = () => {
       const run = facing("#......@.........#")
       Object.assign(run.stats, own)
@@ -502,47 +495,6 @@ describe("a door that is carried along", () => {
       expect(run.stats.speed).toBeGreaterThan(found.speed)
       press(run)
       expect(run.stats).toEqual(found)
-    })
-
-    it("minds which one he has, if he takes it while the door is away", () => {
-      const run = start()
-      press(run)
-      take(run)
-      expect(run.stats.damage).toBe(found.damage)
-      expect(run.stats.speed).toBeGreaterThan(found.speed)
-      press(run)
-      expect(run.stats).toEqual(found)
-    })
-
-    it("gives him nothing twice, if he takes another of the same", () => {
-      const run = start()
-      take(run)
-      press(run)
-      take(run)
-      expect(run.stats.speed).toBeGreaterThan(found.speed)
-      press(run)
-      expect(run.stats).toEqual(found)
-    })
-
-    it("gets no stronger by the same weapon again while the door is away", () => {
-      const run = start()
-      take(run)
-      press(run)
-      take(run)
-      press(run)
-      expect(run.stats).toEqual(found)
-    })
-
-    it("gets no stronger by a piece that he puts on while the door is away", () => {
-      const run = start()
-      const worn = { hand: { piece: "doorstopFist", tier: 0 } } as const
-      const dressed = statsOf(heir, {}, { worn })
-      press(run)
-      putOn(run, worn)
-      play(run, {}, 1)
-      expect(run.stats.speed).toBeGreaterThan(dressed.speed)
-      press(run)
-      expect(run.stats).toEqual(dressed)
     })
 
     it("still only calls it while he is out", () => {

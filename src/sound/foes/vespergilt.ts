@@ -1,4 +1,4 @@
-import { beats, breath, creak, flap, jingle, thump } from "../materials"
+import { beats, breath, creak, jingle, thump } from "../materials"
 import { bar, bell, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
@@ -9,16 +9,18 @@ export const coin = (synth: Synth, loud: number, after = 0, pitch = 1480) => {
   bar(synth, { pitch: high * 1.34, after, length: 0.2, loud: loud * 0.5 })
 }
 
-/** Wings as large as a cloak: slow, and one feels them more than one hears them. */
+/** Wings as large as a cloak: slow air, that swells and goes. With a sudden start it would be a drum. */
 export const wingbeat = (synth: Synth, loud: number, after = 0) => {
-  flap(synth, { pitch: 340, loud, after, length: 0.16 })
-  tone(synth, {
-    from: 92,
-    to: 54,
-    after,
-    attack: 0.02,
-    length: 0.17,
-    loud: loud * 0.75,
+  const swell = { after, attack: 0.09, length: 0.2 }
+  noise(synth, { from: 210, to: 520, loud: loud * 0.9, q: 0.7, ...swell })
+  noise(synth, {
+    from: 480,
+    to: 170,
+    loud: loud * 0.6,
+    q: 0.7,
+    after: after + 0.12,
+    attack: 0.06,
+    length: 0.18,
   })
 }
 
@@ -50,6 +52,23 @@ export const drone = (
       loud: rest.loud * part,
     })
   }
+}
+
+/** Something large comes through the air. */
+const whoosh = (synth: Synth) => {
+  noise(synth, {
+    from: 1700,
+    to: 340,
+    attack: 0.02,
+    length: 0.34,
+    loud: 0.6,
+    q: 0.9,
+  })
+  tone(synth, { from: 190, to: 70, length: 0.26, loud: 0.34 })
+}
+const snap = (synth: Synth) => {
+  thump(synth, 74, 0.6, 0.2, 1)
+  jingle(synth, 5, 0.14, 0.03)
 }
 
 const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
@@ -91,6 +110,23 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       loud: 0.42,
     })
   },
+  /** Its heels screech over the floor, and then the cloak is drawn again. */
+  turns(synth) {
+    creak(synth, { from: 620, to: 240, attack: 0.04, length: 0.24, loud: 0.5 })
+    const drawn = { after: 0.2, attack: 0.3, length: 0.08 }
+    creak(synth, { from: 170, to: 400, loud: 0.5, ...drawn })
+    breath(synth, { from: 600, to: 2000, loud: 0.5, ...drawn })
+  },
+  /** Cloth, and not one coin: that is how one can tell. */
+  baits(synth) {
+    breath(synth, { from: 900, to: 300, attack: 0.3, length: 0.2, loud: 0.4 })
+    wingbeat(synth, 0.4)
+  },
+  bites(synth) {
+    const grows = { attack: 0.28, length: 0.06 }
+    drone(synth, { pitch: 87, to: 174, loud: 0.34, ...grows })
+    creak(synth, { from: 240, to: 720, loud: 0.5, ...grows })
+  },
   /** Three beats up, and then it is quiet up there. */
   drop(synth) {
     for (const after of [0, 0.17, 0.32]) wingbeat(synth, 0.55, after)
@@ -104,24 +140,59 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       length: 0.14,
     })
   },
+  /** It picks what to throw, and swings it round and round, faster and faster. */
+  throw(synth) {
+    jingle(synth, 4, 0.14, 0.05)
+    for (const [i, after] of [0.12, 0.29, 0.43, 0.54, 0.62].entries()) {
+      noise(synth, {
+        from: 500 + i * 130,
+        to: 1000 + i * 260,
+        after,
+        attack: 0.05,
+        length: 0.09,
+        loud: 0.34 + i * 0.05,
+        q: 2,
+      })
+    }
+  },
+  /** Three beats up, as before it drops, but then its seam gives way. */
+  rain(synth) {
+    for (const after of [0, 0.17, 0.32]) wingbeat(synth, 0.5, after)
+    creak(synth, {
+      from: 420,
+      to: 160,
+      after: 0.44,
+      attack: 0.4,
+      length: 0.12,
+      loud: 0.5,
+    })
+    for (const [i, after] of beats(10, 0.5, 1.6).entries()) {
+      bar(synth, {
+        pitch: vary(1760 - i * 90, 0.04),
+        after: 0.46 + after,
+        length: 0.14,
+        loud: 0.12,
+      })
+    }
+  },
 }
 
 const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
-  rush(synth) {
+  rush: whoosh,
+  turns: whoosh,
+  purse: snap,
+  bites: snap,
+  throw(synth) {
     noise(synth, {
-      from: 1700,
-      to: 340,
-      attack: 0.02,
-      length: 0.34,
-      loud: 0.6,
-      q: 0.9,
+      from: 2200,
+      to: 600,
+      attack: 0.01,
+      length: 0.24,
+      loud: 0.55,
+      q: 1.4,
     })
-    tone(synth, { from: 190, to: 70, length: 0.26, loud: 0.34 })
   },
-  purse(synth) {
-    thump(synth, 74, 0.6, 0.2, 1)
-    jingle(synth, 5, 0.14, 0.03)
-  },
+  rain: (synth) => jingle(synth, 24, 0.14, 0.05),
   drop(synth) {
     noise(synth, { from: 900, to: 240, attack: 0.03, length: 0.3, loud: 0.6 })
     tone(synth, { from: 880, to: 130, length: 0.3, loud: 0.2 })

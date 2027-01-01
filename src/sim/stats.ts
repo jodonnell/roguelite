@@ -12,6 +12,8 @@ export type Stats = {
   harm: number
   /** The part of each hit that this hero takes, whatever its family has bought. */
   tender: number
+  /** How many times as long as others it may take for a fight: see `clearing.ts`. */
+  leisure: number
   /** How often a blow hits twice as hard: 1 is always. */
   luck: number
   /** How much of a cake does it good. */
@@ -82,8 +84,6 @@ export type Stats = {
   isThrown: boolean
   /** A hero strikes with its own body, wherever its weapon is just now. */
   isByBody: boolean
-  /** Its weapon isn't the one that it set out with. */
-  isFound: boolean
   /** What hits is on its own around the hero, and not where a swing would be. */
   isLoose: boolean
   /** The weapon whose own way it is fought with, see `weapons/ways/`. */
@@ -200,7 +200,7 @@ export type Stats = {
 }
 
 /** What a weapon does that is swung as a sword is. */
-export const PLAIN_WEAPON = {
+const PLAIN_WEAPON = {
   push: 1,
   cuts: 1,
   bounce: 18,
@@ -235,12 +235,12 @@ export const PLAIN_WEAPON = {
  */
 export const PLAIN_STATS = {
   ...PLAIN_WEAPON,
-  isFound: false,
   ownAttack: null,
   weight: 1,
   might: 1,
   harm: 1,
   tender: 1,
+  leisure: 1,
   luck: 0,
   cakeShare: 1,
   edge: 1,

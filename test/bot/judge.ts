@@ -1,0 +1,164 @@
+import { enterRoom } from "@/src/sim/doors"
+import type { Foe } from "@/src/sim/foes/foe"
+import type { HeroName } from "@/src/sim/heroes"
+import { statsOf } from "@/src/sim/heirs"
+import type { IdeaName } from "@/src/sim/ideas"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
+import { seedRandom } from "@/src/sim/random"
+import type { RoomName } from "@/src/sim/rooms"
+import { startRun, stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { createBot, type Level, LEVELS, type LevelName } from "./bot"
+import { enterBoss } from "../sim/play"
+import { outfitFor } from "./measure"
+
+/*
+ * Has a bot fight one lord to the end, and tells what a designer wants to know of that
+ * fight: how long it was, how much of it one could do something in, and what staying away
+ * wins. The hero gets up again after each hit, or only the first phase would be judged.
+ * What it lost is counted, and so whether it would have won with one life.
+ */
+
+/** How it fights: as well as it can, or only from afar. */
+type Way = LevelName | "far"
+
+export type Judged = Readonly<{
+  boss: RoomName
+  hero: HeroName
+  seed: number
+  spent: number
+  way: Way
+  idea?: IdeaName | null
+}>
+
+/** Nobody fights on for longer than this. */
+const LONGEST = 3 * 60 * STEPS_PER_SECOND
+/** Whoever stays away stays as far as this, where bees still hear their keeper. */
+const FAR_OFF = 300
+/** So much of all their health is a loss that is felt. */
+const FELT = 0.02
+/** A blow that does less than this part of itself is none to wait for. */
+const COUNTS = 0.4
+
+const LEVEL_OF: Readonly<Record<Way, Level>> = {
+  ...LEVELS,
+  far: { ...LEVELS.decent, keepsOff: FAR_OFF },
+}
+
+/** What part of a blow at its side gets through to it now, as one stands there. */
+const openness = (foe: Foe, run: Run): number => {
+  const { guards, yields, softness } = kindOf(foe.kind)
+  if (foe.safeSteps > 0) return 0
+  if (guards?.(foe, run, foe.x < run.hero.x ? -1 : 1)) return 0
+  return (yields?.(foe, "swing") ?? 1) * (softness?.(foe) ?? 1)
+}
+
+const lordsIn = (run: Run) =>
+  run.rooms[run.castle.boss].foes.filter(({ kind }) => kindOf(kind).isBoss)
+const healthOf = (run: Run) =>
+  lordsIn(run).reduce((sum, { health }) => sum + Math.max(0, health), 0)
+
+export const judgeFight = (job: Judged) => {
+  const { boss, hero, seed, spent, way, idea = null } = job
+  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const levels = outfitFor(spent, seed)
+  // One lord has no part of his own. He is found in the last.
+  const at = parts.findIndex((one) => one.boss === boss)
+  const part = at < 0 ? parts.length - 1 : at
+  const stats = statsOf(heir, levels, { worn: {} })
+  const run = startRun({
+    color: 0,
+    random: seed,
+    heir,
+    levels,
+    stats,
+    part,
+    last: part,
+  })
+  const [{ door }] = run.castle.rooms[run.castle.boss].exits
+  if (at < 0) enterBoss(run, boss)
+  else enterRoom(run, run.castle.boss, door)
+  run.idea = idea
+  const keeper = { random: seedRandom(seed + 7) }
+  const bot = createBot(run, LEVEL_OF[way], keeper)
+
+  const whole = healthOf(run)
+  let began = -1
+  let open = 0
+  let shut = 0
+  let longestShut = 0
+  let mark = whole
+  let markedAt = 0
+  let longestDry = 0
+  let blows = 0
+  let before = whole
+  let hits = 0
+  let lost = 0
+  /** How long each phase was. Of a pair, the second begins as one of them falls. */
+  const phases: number[] = []
+  /** For how long each attack was gone through, and how often it hit. */
+  const attacks: Record<string, { steps: number; hits: number }> = {}
+  // Not each lord ends the run as he falls.
+  const isOver = () => run.ending === "won" || lordsIn(run).length === 0
+  while (!run.ending && !isOver() && run.step < LONGEST) {
+    stepRun(run, bot.input())
+    const lords = lordsIn(run)
+    const [first] = lords
+    for (const { kind, attack, mood } of lords) {
+      if (mood !== "windup" && mood !== "strike") continue
+      const known = (attacks[`${kind} ${attack}`] ??= { steps: 0, hits: 0 })
+      known.steps += 1
+    }
+    for (const event of run.events) {
+      if (event.type !== "heroHurt") continue
+      hits += 1
+      lost += event.damage
+      const by = lords.find(({ mood }) => mood === "strike") ?? first
+      const known = by && attacks[`${by.kind} ${by.attack}`]
+      if (known) known.hits += 1
+    }
+    if (!isOver()) run.hero.health = run.stats.health
+    if (began < 0 && !lords.some(({ mood }) => mood === "windup")) continue
+    if (began < 0) {
+      began = run.step
+      markedAt = run.step
+    }
+    if (run.freeze > 0) continue
+    const phase = boss === "organLoft" ? 2 - lords.length : (first?.cracks ?? 0)
+    phases[phase] = (phases[phase] ?? 0) + 1 / STEPS_PER_SECOND
+    const isOpen = lords.some((foe) => openness(foe, run) >= COUNTS)
+    open += isOpen ? 1 : 0
+    shut = isOpen ? 0 : shut + 1
+    longestShut = Math.max(longestShut, shut)
+    const health = healthOf(run)
+    if (health < before) blows += 1
+    before = health
+    // One that takes heart is no wait.
+    if (health > mark) mark = health
+    longestDry = Math.max(longestDry, run.step - markedAt)
+    if (mark - health < FELT * whole) continue
+    mark = health
+    markedAt = run.step
+  }
+  const steps = run.step - Math.max(0, began)
+  const lives = lost / run.stats.health
+  return {
+    isDone: isOver(),
+    /** With the one life that an heir has. */
+    isWon: isOver() && lives < 1,
+    lives,
+    attacks,
+    phases: Array.from(phases, (seconds) => seconds ?? 0),
+    seconds: steps / STEPS_PER_SECOND,
+    hits,
+    /** How many seconds there are between two blows that take something from it. */
+    between: steps / STEPS_PER_SECOND / Math.max(1, blows),
+    left: healthOf(run) / whole,
+    open: open / Math.max(1, steps),
+    /** The longest time in which no blow would have counted, and in which none did. */
+    longestShut: longestShut / STEPS_PER_SECOND,
+    longestDry: longestDry / STEPS_PER_SECOND,
+  }
+}

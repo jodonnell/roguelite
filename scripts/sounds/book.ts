@@ -81,7 +81,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "rope",
     "umbrella",
   ],
-  vespergilt: ["dons", "rush", "purse", "drop"],
+  vespergilt: ["dons", "rush", "purse", "drop", "throw", "rain"],
 }
 /** The halls of the lords, each of which has a door that is heard. */
 const LORDS_HALLS = parts.map(({ boss }) => boss)
@@ -156,6 +156,12 @@ const alone = (names: readonly string[]) =>
 
 /** Everything there is to be heard, in groups that belong together. */
 export const readBook = (): Book => ({
+  clearing: [
+    entry("the light comes back", { type: "roomCleared", foes: 8 }),
+    entry("cleared", { type: "cleared", gold: 20 }),
+    entry("swift", { type: "quick", gold: 16, isWhole: true }),
+    entry("in good time", { type: "quick", gold: 6, isWhole: false }),
+  ],
   "the hero": [
     ...alone([
       "jump",
@@ -405,9 +411,9 @@ export const readBook = (): Book => ({
       return entry(told, { type: "power", set, what, reach: 100 })
     }),
     ...[0, 1, 2, 3, 4].map((tier) =>
-      entry(`left ${tier}`, { type: "pieceLeft", tier }),
+      entry(`left ${tier}`, { type: "printLeft", tier }),
     ),
-    entry("worn", { type: "pieceWorn", tier: 2 }),
+    entry("taken", { type: "printTaken", tier: 2 }),
     ...[
       "nightPorter",
       "latePost",
@@ -421,9 +427,6 @@ export const readBook = (): Book => ({
       [2, 3].map((count) =>
         entry(`${set} woke ${count}`, { type: "setWoke", set, count }),
       ),
-    ),
-    ...["glass", "lead", "wax", "brass", "thread"].map((material) =>
-      entry(material, { type: "scrap", material, count: 1 }),
     ),
   ],
   spells: keysOf(spells).flatMap((spell) =>
@@ -461,6 +464,18 @@ export const readBook = (): Book => ({
       ["helpingHand", "sweeps"],
       ["secondWave", "rolls"],
       ["thunderHooves", "strikes"],
+      ["youngest", "crouches"],
+      ["youngest", "pecks"],
+      ["youngest", "grows"],
+      ["henWings", "opens"],
+      ["henWings", "beats"],
+      ["henWings", "tires"],
+      ["longSecond", "begins"],
+      ["longSecond", "ends"],
+      ["longGoodbye", "leaves"],
+      ["longGoodbye", "knocks"],
+      ["longGoodbye", "bursts"],
+      ["firmHandshake", "shakes"],
     ].map(([upgrade, what]) =>
       entry(`${upgrade} ${what}`, { type: "upgrade", upgrade, what, reach: 1 }),
     ),

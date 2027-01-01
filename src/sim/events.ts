@@ -8,7 +8,8 @@ import type { Fall } from "./foes/eiderdowagerFalls"
 import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
-import type { PieceName, SetName } from "./gear"
+import type { SetName } from "./gear"
+import type { Print } from "./gear/arms"
 import type { PropName } from "./props"
 import type { RoomName } from "./rooms"
 import type { OddmentName, SecretName } from "./secrets/names"
@@ -98,9 +99,6 @@ export type GameEvent = Readonly<
           | "catch"
           /** The ladle is full. */
           | "scoop"
-          /** A weapon is there to be taken, or was taken. */
-          | "found"
-          | "take"
       }
     | { type: "cast" }
     /** The hero has answered the eiderdowager so well that she is down. */
@@ -153,6 +151,9 @@ export type GameEvent = Readonly<
       }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
+    /** A room is cleared, here where its last foe fell, and then: it was done fast. */
+    | { type: "cleared"; gold: number }
+    | { type: "quick"; gold: number; isWhole: boolean }
     /** A sleeper has opened one more eye, and so many are open now. */
     | { type: "peep"; value: number }
     /** The hero gets up again where it would have fallen, with this much health. */
@@ -224,7 +225,7 @@ export type GameEvent = Readonly<
         /** Where it goes to from there, if it goes anywhere. */
         to?: Readonly<{ x: number; y: number }>
       }
-    /** A find does something here, as far as this, and may give some health. */
+    /** A find does something here, as far as this, and may give or take some health. */
     | { type: "find"; find: FindName; reach: number; value?: number }
     /** What a candle of the gate does here, in a word of its own, as far as this. */
     | { type: "candle"; candle: CandleName; what: string; reach: number }
@@ -243,19 +244,18 @@ export type GameEvent = Readonly<
       }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
-    /** Something to wear is there to be taken, or was put on. */
-    | { type: "pieceLeft" | "pieceWorn"; piece: PieceName; tier: number }
-    /** So much of a set is worn now that it does something, or more. */
+    /** A blueprint comes down, or the hero has it. */
+    | ({ type: "printLeft" | "printTaken" } & Print)
+    /** The heir sets out with so much of a set on that it does something, or more. */
     | { type: "setWoke"; set: SetName; count: number }
     /** What a set did, in a word of its own, and how far it got. */
     | { type: "power"; set: SetName; what: string; reach: number }
-    /** A foe has left something that gear is made of. */
-    | { type: "scrap"; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     /**
      * What the hunter is up to: it has made up its mind, is a room away, comes in, is
-     * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit of its own, or was beaten.
+     * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit
+     * of its own, takes the purse of who has fallen to it, or was beaten.
      */
     | {
         type: "hunter"
@@ -268,7 +268,10 @@ export type GameEvent = Readonly<
           | "loses"
           | "flees"
           | "feeds"
+          | "takes"
           | "beaten"
+        /** What it takes from who has fallen, or gives back of the family's. */
+        gold?: number
       }
     | QuirkEvent
   )

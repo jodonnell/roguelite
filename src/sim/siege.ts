@@ -2,6 +2,7 @@ import type { Almanac } from "./almanac"
 import type { Attraction } from "./attractions"
 import { type Box, boxOf, overlaps } from "./body"
 import { crowned, isFree } from "./champions/court"
+import { expectLess } from "./clearing"
 import { byBoldness } from "./climb"
 import { colorRoom } from "./color"
 import type { FoeName } from "./foes"
@@ -426,8 +427,10 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     const others = isSecond && siege.coming.length > 0 ? [] : unseen
     const good = seen.length > 0 ? seen : others.filter(isClear)
     // Where there is no room for one more, it stays away.
-    if (good.length === 0) room.lostFoes -= 1
-    else siege.coming.push(pick(run, good))
+    if (good.length === 0) {
+      room.lostFoes -= 1
+      expectLess(room, kind)
+    } else siege.coming.push(pick(run, good))
   })
   run.events.push({ type: "waveComes", x: hero.x, y: hero.y })
 }
@@ -456,7 +459,6 @@ const open = (run: Run, room: Room, siege: Siege) => {
   }
   const { seller } = run.finds
   const others = [
-    ...room.stands,
     ...room.lecterns,
     ...room.pieces,
     ...(seller?.room === run.at ? [seller] : []),

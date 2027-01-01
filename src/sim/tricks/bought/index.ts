@@ -1,8 +1,14 @@
 import { doorKnocker } from "./doorKnocker"
 import { fallingPiano } from "./fallingPiano"
+import { firmHandshake } from "./firmHandshake"
 import { helpingHand } from "./helpingHand"
+import { henWings } from "./henWings"
+import { longGoodbye } from "./longGoodbye"
+import { longSecond } from "./longSecond"
+import { packedTrunk } from "./packedTrunk"
 import { secondWave } from "./secondWave"
 import { thunderHooves } from "./thunderHooves"
+import { youngest } from "./youngest"
 import type { Foe } from "@/src/sim/foes/foe"
 import { levelFor } from "@/src/sim/heirs"
 import type { Blow, Harm } from "@/src/sim/heroes/knacks/knack"
@@ -14,9 +20,15 @@ import type { Trick } from "./trick"
 const allTricks = (): Partial<Record<UpgradeName, Trick>> => ({
   doorKnocker,
   fallingPiano,
+  firmHandshake,
   helpingHand,
+  henWings,
+  longGoodbye,
+  longSecond,
+  packedTrunk,
   secondWave,
   thunderHooves,
+  youngest,
 })
 
 /** It is only made when it is asked for, as some of them need files that need this. */
@@ -61,6 +73,15 @@ export const tellLanded = (run: Run, blow: Blow) => {
 
 export const tellGone = (run: Run, foe: Foe) =>
   each(run, (trick, level) => trick.felled?.(run, foe, level))
+
+/** Whether one of them stops this before it hurts the hero. */
+export const isMetBy = (run: Run, harm: Harm): boolean => {
+  let isMet = false
+  each(run, (trick, level) => {
+    isMet ||= trick.meets?.(run, harm, level) ?? false
+  })
+  return isMet
+}
 
 export const tellSlipped = (run: Run, harm: Harm) =>
   each(run, (trick, level) => trick.slipped?.(run, harm, level))

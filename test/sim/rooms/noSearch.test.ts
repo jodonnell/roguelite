@@ -9,7 +9,7 @@ import { readPicture } from "@/src/sim/rooms/template"
 import { createRoom } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createFoe, fitsAt } from "@/src/sim/stepFoes"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import { play, runIn } from "../play"
 
 /*
@@ -70,13 +70,12 @@ describe("the tower that counts blows", () => {
   const moon = marks.find(({ mark }) => mark === "k")!
   const under = grid.map((cells) => cells[Math.floor(moon.x / CELL)])
   const floor = under.indexOf("solid", moon.y / CELL) * CELL
-  const kinds = [null, ...(Object.keys(weapons) as WeaponName[])]
 
   it.each(Object.keys(heroes) as HeroName[])(
-    "has its moon hang where the %s hits it from the floor with any weapon",
+    "has its moon hang where the %s hits it from the floor with each of its weapons",
     (hero) => {
       const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-      for (const weapon of kinds) {
+      for (const weapon of [null, ...weaponsOf(hero)]) {
         const isHit = [0, 60, 110, 170].some((aside) =>
           [2, 8, 14].some((swingAt) => {
             const { run, foe } = alone(

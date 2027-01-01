@@ -59,21 +59,6 @@ describe("in a castle", () => {
   })
 })
 
-describe("beside a weapon", () => {
-  it("they stand so far away that nobody reads both at once", () => {
-    for (const { rooms: all } of castles) {
-      for (const { lecterns, stands } of all) {
-        for (const { x, y } of lecterns) {
-          for (const stand of stands) {
-            const isFar = Math.abs(stand.x - x) >= 9 * CELL
-            expect(isFar || Math.abs(stand.y - y) >= 5 * CELL).toBe(true)
-          }
-        }
-      }
-    }
-  })
-})
-
 /** A hero before a lectern. */
 const before = (name: "springCabbage" | "downToTheWick" = "springCabbage") => {
   const run = runIn(EMPTY)

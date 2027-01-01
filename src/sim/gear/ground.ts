@@ -1,178 +1,147 @@
-import { atHand } from "@/src/sim/atHand"
 import { floorUnder } from "@/src/sim/finds/harm"
-import { freshStats } from "@/src/sim/heirs"
 import { CELL } from "@/src/sim/grid"
-import { roomsIn } from "@/src/sim/parts"
-import { draw } from "@/src/sim/random"
+import { draw, pick } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
-import { placesIn as placesForStands, thingsIn } from "@/src/sim/stands"
+import { placesIn as placesForThings, thingsIn } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import { drawWeapon, isOfWeapon, type Print } from "./arms"
+import type { Lying } from "./bag"
 import { drawItem } from "./draws"
-import { countOf, pieceOf, setOf, SOME, WHOLE, type Worn } from "./index"
 
 /*
- * Where pieces come from. One waits in each treasure room. The last foe of a room
- * leaves one now and then, and surely if there was a champion among them, so that
- * nothing to look at ever comes into a fight. In a part without gear, only champions
- * and the lord have some.
+ * Where blueprints come from. There is one in each part of the castle, where one has to
+ * dare for it: it hangs in a treasure room, or a champion or a hall that shuts has it. Now
+ * and then the lord of the part has another one, and the last of all always does.
  */
 
-/** One in so many rooms that are won leaves a piece. Each dry one makes it likelier. */
-const WON_ODDS = 3
-/** By how many tiers what is guarded better is better. */
-const BETTER = { treasure: 0.5, siege: 0.5, champion: 1, lord: 1.5 }
-/** One in so many foes leaves a scrap. A lord always does, and more of it. */
-const SCRAP_ODDS = 2
-const SCRAPS_OF_LORD = 5
+/** One in so many lords has one as well. */
+const LORD_ODDS = 3
 /** It can't be taken before it has come down. */
 export const PIECE_FALLS = 30
-
-/** So far from a lectern, both can be read without standing at both. */
+/** Whoever comes this near has it. */
+const TAKEN_WITHIN = 62
+/** So far from a lectern, both can be seen without one in front of the other. */
 const FROM_LECTERN = 3 * CELL
 
 type Place = Readonly<{ x: number; y: number }>
 
 const placesIn = (run: Run, at: number): Place[] => {
   const room = run.rooms[at]
-  return placesForStands(room, thingsIn(run, at)).filter(({ x, y }) =>
+  return placesForThings(room, thingsIn(run, at)).filter(({ x, y }) =>
     room.lecterns.every(
       (lectern) => lectern.y !== y || Math.abs(lectern.x - x) >= FROM_LECTERN,
     ),
   )
 }
 
-const lay = (run: Run, room: number, better: number, { x, y }: Place) => {
-  const { gear, castle, part } = run
-  const away = roomsIn(part, castle.rooms[room].away)
-  const item = drawItem(gear, { away, better })
+const lay = (
+  run: Run,
+  room: number,
+  { x, y }: Place,
+  item: Print | null = drawItem(run.gear, run.part),
+) => {
   if (!item) return
-  gear.lying.push({ room, x, y, item, age: 0 })
-  if (room === run.at) run.events.push({ type: "pieceLeft", ...item, x, y })
+  run.gear.lying.push({ room, x, y, item, age: 0 })
+  if (room === run.at) run.events.push({ type: "printLeft", ...item, x, y })
 }
 
-/** Puts a piece in each treasure room, before anybody comes. */
+/** Settles where the blueprint of this part is, before anybody comes. */
 export const placePieces = (run: Run) => {
-  if (run.gear.isBare) return
-  run.castle.rooms.forEach(({ template }, room) => {
-    if (rooms[template].kind !== "treasure") return
-    const places = placesIn(run, room)
-    if (places.length === 0) return
-    lay(run, room, BETTER.treasure, places[draw(run.gear, places.length)])
+  const { gear, castle } = run
+  if (!gear.known) return
+  const all = castle.rooms.map((_, room) => room)
+  const treasures = all.filter(
+    (room) =>
+      rooms[castle.rooms[room].template].kind === "treasure" &&
+      placesIn(run, room).length > 0,
+  )
+  const guarded = all.filter((room) => {
+    const { siege, foes } = run.rooms[room]
+    return room !== castle.boss && (siege || foes.some(({ reign }) => reign))
   })
+  // Each kind of place is as likely as the others, however many there are of it.
+  const kinds = [treasures, guarded].filter(({ length }) => length > 0)
+  if (kinds.length === 0) return
+  const room = pick(gear, pick(gear, kinds))
+  if (guarded.includes(room)) gear.due = room
+  else lay(run, room, pick(gear, placesIn(run, room)))
 }
 
-/** The nearest place on firm ground to where the last one fell. */
+/** The nearest place on firm ground to where somebody fell. */
 const placeNear = (run: Run, x: number, y: number): Place | undefined => {
-  const room = run.rooms[run.at]
   const { lying } = run.gear
   const [place] = placesIn(run, run.at)
     .filter((one) =>
       lying.every((other) => other.room !== run.at || other.x !== one.x),
     )
     .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))
-  const floor = floorUnder(room.grid, x, y)
+  const floor = floorUnder(run.rooms[run.at].grid, x, y)
   return place ?? (floor === null ? undefined : { x, y: floor })
 }
 
-/** Puts something to wear near here, if there is anything left. Tells whether. */
+/** Has a blueprint come down near here, if there is anything left. Tells whether. */
 export const layPiece = (run: Run, room: number, at: Place): boolean => {
-  if (run.gear.isBare) return false
+  if (!run.gear.known) return false
   const { length } = run.gear.lying
   const place = placeNear(run, at.x, at.y)
-  if (place) lay(run, room, 0, place)
+  if (place) lay(run, room, place)
   return run.gear.lying.length > length
 }
 
-/** Leaves a piece where the last foe of a room fell, if there is one. */
+/** Leaves the blueprint of this part where its guards fell, and a lord's where he did. */
 const leave = (run: Run) => {
   const { gear, events, at } = run
-  // The lord has a hoard, and a piece for the family.
-  if (gear.isUnknown || at === run.castle.boss) return
-  const room = run.rooms[at]
-  const last = events.findLast((one) => one.type === "foeFell")
-  if (events.some(({ type }) => type === "crownFell")) gear.owed = at
-  if (!last || !isWon(room) || run.ending) return
-  const isOwed = gear.owed === at
-  if (gear.isBare && !isOwed) return
-  // Whoever can be called again and again leaves nothing.
-  if (last.rank === "copy" && !isOwed) return
-  // A weapon has just come out here: one thing at a time.
-  const isDry =
-    events.some(({ type }) => type === "found") ||
-    draw(gear, WON_ODDS) > gear.dry
-  if (isDry && !isOwed) {
-    gear.dry += 1
+  if (!gear.known || run.ending === "fallen") return
+  const falls = events.filter((one) => one.type === "foeFell")
+  const last = falls.at(-1)
+  if (!last) return
+  if (falls.some(({ kind }) => kindOf(kind).isBoss)) {
+    const isOver = run.ending === "won" || run.way?.age === 0
+    if (!isOver) return
+    if (run.ending || draw(gear, LORD_ODDS) === 0) layPiece(run, at, last)
     return
   }
-  gear.dry = 0
-  gear.owed = null
-  const place = placeNear(run, last.x, last.y)
-  const better =
-    (isOwed ? BETTER.champion : 0) + (room.siege ? BETTER.siege : 0)
-  if (place) lay(run, at, better, place)
+  if (gear.due !== at || !isWon(run.rooms[at])) return
+  gear.due = null
+  layPiece(run, at, last)
 }
 
-/** Picks up what foes leave of themselves. The lord has a piece for the family. */
-const gather = (run: Run) => {
-  const { gear, events } = run
-  if (gear.isUnknown) return
-  for (const event of events) {
-    if (event.type !== "foeFell" || event.rank === "copy") continue
-    const { x, y, kind } = event
-    const { isBoss } = kindOf(kind)
-    if (!isBoss && draw(gear, SCRAP_ODDS) > 0) continue
-    const count = isBoss ? SCRAPS_OF_LORD : 1
-    gear.scraps += count
-    run.events.push({ type: "scrap", count, x, y })
-    const isLast = run.ending === "won" || run.way?.age === 0
-    if (!isBoss || !isLast) continue
-    const away = roomsIn(run.part, run.castle.rooms[run.at].away)
-    const item = drawItem(gear, { away, better: BETTER.lord })
-    if (item) gear.spoils.push(item)
-  }
+/** Every other blueprint of gear or so has one of a weapon behind it, which comes loose. */
+const shakeLoose = (run: Run, { x, y, item }: Lying) => {
+  const { gear, heir, levels, part, at } = run
+  if (!gear.known || isOfWeapon(item)) return
+  const had = gear.prints.filter(isOfWeapon).map(({ weapon }) => weapon)
+  const known = [...gear.arms, ...had]
+  const print = drawWeapon(gear, { part, hero: heir.hero, levels, known })
+  const place = print && placeNear(run, x, y)
+  if (place) lay(run, at, place, print)
 }
 
-/** Lets pieces fall, and foes leave what they leave. */
-export const stepGround = (run: Run) => {
-  for (const one of run.gear.lying) if (one.room === run.at) one.age += 1
-  gather(run)
-  leave(run)
-}
-
-/**
- * Puts on other things. What they add to its health the hero has at once, and what
- * they took with them it loses again, so that nobody is healed by dressing.
- */
-export const putOn = (run: Run, worn: Worn) => {
-  const { hero, gear } = run
-  const { health } = hero
-  const { health: before } = run.stats
-  gear.worn = worn
-  run.stats = freshStats(run)
-  const most = run.stats.health
-  hero.health = Math.max(1, Math.min(most, health + most - before))
-}
-
-/** Takes the piece there, and leaves the one that was worn in its place. */
-export const takePiece = (run: Run) => {
-  const { hero, gear } = run
-  if (hero.takeWait === 0 || hero.move !== "free" || hero.thrown) return
-  const { opens, piece: lying } = atHand(run)
-  if (opens || !lying) return
+/** The hero has it, for as long as it stands. */
+const take = (run: Run, lying: Lying) => {
+  const { gear } = run
   const { x, y, item } = lying
-  const { slot } = pieceOf(item.piece)
-  const old = gear.worn[slot]
-  putOn(run, { ...gear.worn, [slot]: item })
-  if (old) lying.item = old
-  else gear.lying = gear.lying.filter((other) => other !== lying)
-  hero.takeWait = 0
-  run.events.push({ type: "pieceWorn", x, y, ...item })
-  const set = setOf(item.piece)
-  const count = countOf(gear.worn, set)
-  const isMore = !old || setOf(old.piece) !== set
-  if (isMore && (count === SOME || count === WHOLE)) {
-    run.events.push({ type: "setWoke", x: hero.x, y: hero.y, set, count })
+  gear.lying = gear.lying.filter((other) => other !== lying)
+  gear.prints = [...gear.prints, item]
+  run.events.push({ type: "printTaken", x, y, ...item })
+  shakeLoose(run, lying)
+}
+
+/** Lets blueprints come down, and gives them to whoever comes by. */
+export const stepGround = (run: Run) => {
+  const { hero, gear, at, ending } = run
+  for (const one of gear.lying) {
+    if (one.room !== at) continue
+    one.age += 1
+    if (one.age < PIECE_FALLS || ending === "fallen") continue
+    const isNear =
+      Math.abs(one.x - hero.x) < TAKEN_WITHIN &&
+      hero.y > one.y - 2 * CELL &&
+      hero.y - hero.height < one.y
+    // Once all is over, nobody has to go and get it.
+    if (isNear || ending) take(run, one)
   }
+  leave(run)
 }

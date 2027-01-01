@@ -22,7 +22,7 @@ const FROM_BASKET = 5 * CELL
 type Place = Readonly<{ x: number; y: number }>
 
 const isFree = (
-  { grid, props, stands, pieces }: Room,
+  { grid, props, pieces }: Room,
   column: number,
   row: number,
 ): boolean => {
@@ -39,7 +39,7 @@ const isFree = (
       kind !== "washBasket" || Math.abs(at - x) >= FROM_BASKET,
   )
   if (!isApart) return false
-  return [...props, ...stands].every(
+  return props.every(
     (other) => other.y !== row * CELL || Math.abs(other.x - x) >= FROM_PROPS,
   )
 }

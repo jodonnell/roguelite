@@ -6,11 +6,13 @@ import {
   flip,
   heftOf,
   himIn,
+  MEET_FORCE,
   ouncesIn,
   panX,
   panY,
   scalesIn,
   sideOf,
+  slam,
   TRAVEL,
   WAKE_STEPS,
 } from "@/src/sim/foes/hundredwightHeft"
@@ -39,6 +41,8 @@ const isOver = (run: Run) => him(run).attack === "over"
 const isDown = (run: Run) => !isUp(run)
 /** About as far as a jump from the perch gets above the pan that hangs high. */
 const HIGH = 4 * CELL
+/** From here any weapon gets to him. */
+const NEAR = 170
 
 /** The highest that he gets from now on. */
 const highest = (run: Run) => {
@@ -54,7 +58,7 @@ describe("the Hundredwight", () => {
   it("falls back into a pan if something stops him in the air", () => {
     const run = facingHim(2)
     begin(run, "leap")
-    playUntil(run, () => isUp(run) && him(run).vy > -2)
+    playUntil(run, () => isUp(run) && him(run).vy > -23)
     // As the last word does, which lets him get up again.
     him(run).dazedSteps = 20
     playUntil(run, () => him(run).dazedSteps === 0)
@@ -110,6 +114,42 @@ describe("the Hundredwight", () => {
     expect(health - him(run).health).toBeGreaterThanOrEqual(20)
   })
 
+  it.each(NAMES)("lies there until a %s can be with him", (hero) => {
+    const run = facingHim(0, hero)
+    plungeInto(run, freeSide(run), HIGH)
+    // He throws the hero up as he comes down, and that is the way to him.
+    const way = Math.sign(him(run).x - run.hero.x)
+    playUntil(run, () => isOver(run))
+    const isThere = () => Math.abs(run.hero.x - him(run).x) < NEAR
+    play(run, { left: way < 0, right: way > 0 }, 200, () => {
+      return isThere() || !isOver(run)
+    })
+    expect(isThere()).toBe(true)
+    // It is worth going there: there is time for a blow or two.
+    play(run, {}, 25)
+    expect(isOver(run)).toBe(true)
+  })
+
+  // The witch has to hold down for a while before she comes down with her staff.
+  const quick = NAMES.filter((name) => name !== "foxglove")
+  it.each(quick)("turns over if a %s takes him by surprise", (hero) => {
+    for (const cracks of [1, 2]) {
+      const run = facingHim(cracks, hero)
+      begin(run, "ounces")
+      plungeInto(run, freeSide(run), HIGH - CELL)
+      expect(him(run).attack).toBe("thrown")
+      playUntil(run, isDown)
+      expect(isOver(run)).toBe(true)
+    }
+  })
+
+  it("only hops if a small blow finds him at rest", () => {
+    const run = facingHim(1)
+    plungeInto(run, freeSide(run), 2 * CELL)
+    playUntil(run, isDown)
+    expect(isOver(run)).toBe(false)
+  })
+
   it("flies the higher the farther the hero has fallen", () => {
     const [low, high] = [2 * CELL, 5 * CELL].map((height) => {
       const run = facingHim(1)
@@ -144,6 +184,17 @@ describe("the Hundredwight", () => {
     expect(told(events)).toContain("holds on")
     playUntil(run, isDown)
     expect(isOver(run)).toBe(false)
+  })
+
+  it("doesn't get up any sooner if the hero comes down in the other pan", () => {
+    const run = facingHim()
+    plungeInto(run, freeSide(run), HIGH)
+    playUntil(run, () => isOver(run))
+    // The pans have come to rest.
+    play(run, {}, 40)
+    const events = plungeInto(run, freeSide(run), HIGH)
+    expect(events).toContainEqual(expect.objectContaining({ what: "slams" }))
+    expect(isOver(run)).toBe(true)
   })
 
   it("flies as he flies, whatever hits him", () => {
@@ -187,6 +238,23 @@ describe("the Hundredwight", () => {
     ]
     expect(told(events)).toContain("met")
     expect(isUp(run)).toBe(true)
+  })
+
+  it("is met whenever his pan still hangs high as he comes down", () => {
+    const run = facingHim(1)
+    begin(run, "heave")
+    playUntil(run, () => isUp(run) && him(run).vy > -16)
+    slam(scalesOf(run), freeSide(run), MEET_FORCE)
+    const met = told(play(run, {}, 40, isDown))
+    expect(met).toContain("met")
+  })
+
+  it("gets up with a heave, so that nobody stays for too long", () => {
+    const run = facingHim()
+    plungeInto(run, freeSide(run), HIGH)
+    playUntil(run, () => isOver(run))
+    playUntil(run, () => !isOver(run))
+    expect(him(run)).toMatchObject({ attack: "heave", mood: "windup" })
   })
 
   it("sends a wave each way, which can be jumped", () => {

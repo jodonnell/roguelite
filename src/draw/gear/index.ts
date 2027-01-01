@@ -38,7 +38,7 @@ export const badgeOf = (set: SetName): Glass => looks[set].badge
 export const badges = setNames.map(badgeOf)
 
 /** What the metal of each tier is painted with. */
-const METALS: readonly Metal[] = [
+export const METALS: readonly Metal[] = [
   ["#8392ab", "#a9b7cc", "#6b7a94"],
   ["#f2b437", "#ffd873", "#cf8d28"],
   ["#dcebfa", "#ffffff", "#a9c0dc"],

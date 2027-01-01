@@ -55,11 +55,12 @@ describe("a magnetic heir", () => {
 
   it("finds a little in the walls of each room, but only once", () => {
     const run = runWith("magnetic")
+    // Without foes, no gold comes of clearing a room.
+    for (const room of run.rooms) room.foes = []
     play(run, {}, 1)
     const start = run.at
     const [{ door, to, by }] = run.castle.rooms[start].exits
     const visit = (room: number, from: number) => {
-      run.rooms[room].foes = []
       run.hero.isGrounded = true
       const { gold } = run
       enterRoom(run, room, from)

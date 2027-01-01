@@ -41,8 +41,8 @@ export const writingMachine: Character = {
     // The letter, as far as it has got
     slab(cut, [7.4, 0, 24.6, 9.6], {
       colors: PAPER,
-      light: glow(16, 3, 10, 0.48, 0.7),
-      unlit: 0.6,
+      light: glow(16, 3, 10, 0.36, 0.56),
+      unlit: 0.46,
       cut: strips(Math.PI / 2, 74),
       inner: 1.6,
     })

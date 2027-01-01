@@ -1,0 +1,58 @@
+import { Container, Graphics } from "pixi.js"
+import type { Print } from "@/src/sim/gear/arms"
+import type { Run } from "@/src/sim/state"
+import { printOf } from "../gear/blueprint"
+import { BLUES } from "../gear/colors"
+import { createPart } from "../glass/part"
+
+/*
+ * The blueprints that the hero carries, small beside the gold: they are lost with it,
+ * and come home with it. The newest jumps, in a ring of light.
+ */
+
+const SIZE = 0.215
+const APART = 50
+const POP_SECONDS = 0.7
+
+export const createCarriedPrints = () => {
+  const view = new Container()
+  const ring = new Graphics()
+  let shown: readonly Print[] = []
+  let sheets: Container[] = []
+  let shownFor: Run["heir"] | null = null
+  let age = POP_SECONDS
+
+  const show = (prints: readonly Print[], isNew: boolean) => {
+    for (const child of sheets) child.destroy({ children: true })
+    sheets = prints.map((item, i) => {
+      const sheet = createPart(printOf(item)).view
+      sheet.x = i * APART
+      return sheet
+    })
+    view.addChild(ring, ...sheets)
+    shown = prints
+    if (isNew) age = 0
+  }
+
+  return {
+    view,
+    /** How much room they take. */
+    wide: () => shown.length * APART,
+    draw({ heir, gear: { prints } }: Run, seconds: number) {
+      if (shown !== prints) show(prints, shownFor === heir)
+      shownFor = heir
+      age = Math.min(POP_SECONDS, age + seconds)
+      const part = age / POP_SECONDS
+      sheets.forEach((sheet, i) => {
+        const isLast = i === sheets.length - 1
+        const jump = isLast ? Math.sin(part * Math.PI) * (1 - part) * 1.6 : 0
+        sheet.scale.set(SIZE * (1 + jump))
+      })
+      ring.clear()
+      if (part >= 1 || sheets.length === 0) return
+      ring
+        .circle((sheets.length - 1) * APART, 0, 20 + 60 * part)
+        .stroke({ color: BLUES[1], width: 9 * (1 - part), alpha: 1 - part })
+    },
+  }
+}

@@ -35,7 +35,7 @@ export const nightPorter = {
       change(stats, might) {
         const left = MOST_STEADY - stats.steadiness
         stats.damage *= 1 + 0.06 * might
-        stats.steadiness += Math.max(0, left) * 0.16 * might
+        stats.steadiness += Math.max(0, left) * 0.13 * might
       },
     },
     wrongKeys: {

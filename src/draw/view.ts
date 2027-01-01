@@ -20,7 +20,7 @@ import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
-import { castleLight } from "./glass/nightfall"
+import { castleLight, foesLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
@@ -43,6 +43,7 @@ import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
+import { createClearedWords } from "./moments/cleared"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
@@ -55,7 +56,6 @@ import { createShotsView } from "./shots"
 import { createSiegeView } from "./siege"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createSpikesView } from "./spikes"
-import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
@@ -121,11 +121,10 @@ export const createView = (
   const friend = createFriendView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView(hands)
   const worn = createWornView()
   const tricks = createTricksView()
   const secrets = createSecretsView()
-  const lying = createLyingView(hands)
+  const lying = createLyingView()
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
@@ -138,6 +137,7 @@ export const createView = (
   const screens = createScreens(hands, hasFamily)
   const iris = createIris()
   const gifts = createGiftsView()
+  const cleared = createClearedWords()
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -171,16 +171,12 @@ export const createView = (
     createGiveView(),
     spikes,
     siege,
-    stands,
     things,
     { view: hero.far },
     createLecternsView(hands),
     trade,
     folk,
-    {
-      ...lying,
-      draw: (now, alpha) => lying.draw(now, alpha, seen),
-    },
+    lying,
     candles.night,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
@@ -228,6 +224,7 @@ export const createView = (
     { view: aura.front },
     sweep,
     createPrizeView(),
+    { ...cleared, step: (now) => cleared.step(now, seen) },
     gifts,
     {
       view: finds.front,
@@ -244,7 +241,6 @@ export const createView = (
     createLordSays(),
     { view: folk.words },
     homeward,
-    { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
@@ -331,13 +327,14 @@ export const createView = (
         spikes,
         siege,
         things,
-        foes,
-        { view: foes.over },
         { view: quirks.behind },
         { view: quirks.before },
       ]) {
         view.tint = light * 0x10101
       }
+      const onFoes = Math.round(255 * (0.1 + 0.9 * foesLight(now)))
+      foes.view.tint = onFoes * 0x10101
+      foes.over.tint = onFoes * 0x10101
       // The room is lit by what stands in it.
       furniture.step(now)
       traps.step(now, roomName.isShown())

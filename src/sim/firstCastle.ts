@@ -19,7 +19,7 @@ export const FIRST_CASTLE: readonly Spot[] = [
   { template: "pantryDrop", column: 2, row: 0 },
   // The map, to bounce, and several at once: some that come near, and one that spits.
   { template: "bandRoom", column: 2, row: 1 },
-  // To take a weapon, for a foe that flies.
+  // To hit in the middle of a jump, for a foe that flies.
   { template: "spareRoom", column: 1, row: 1 },
   // To use all of it.
   { template: "guardRoom", column: 3, row: 1 },

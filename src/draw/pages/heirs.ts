@@ -6,6 +6,7 @@ import { fan } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
+import { reminder } from "@/src/draw/hunter/telling"
 import { mix } from "@/src/draw/between"
 import { INK } from "@/src/draw/look"
 import { STAGE_WIDTH } from "@/src/draw/size"
@@ -94,18 +95,19 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   line.y = 220
   // Whoever has played this hero before would rather hear about the heir.
   const isTale = isKnown && !!tale
-  const about = say(isTale ? tale : heroes[hero].blurb, 0, 130, {
+  const about = say(isTale ? tale : heroes[hero].blurb, 0, 131, {
     ...bare,
     size: isTale ? 21 : 25,
     color: "#d9d2ee",
     wrap: isTale ? WIDTH : undefined,
   })
   const gauges = createGauges(hero)
-  gauges.y = 186
+  // A tale may be three lines long, and ends right above them.
+  gauges.y = 190
   const text = new Container({
     children: [
-      fitTo(say(name, 0, 48, { ...bare, size: 46, color: GOLD }), WIDTH),
-      say(heroes[hero].name, 0, 88, { ...bare, size: 30 }),
+      fitTo(say(name, 0, 40, { ...bare, size: 44, color: GOLD }), WIDTH),
+      say(heroes[hero].name, 0, 76, { ...bare, size: 27 }),
       isTale ? about : fitTo(about, WIDTH),
       gauges,
       line,
@@ -177,9 +179,12 @@ export const createHeirsPage = (hands: Hands): Page => {
   const stand = new Container()
   const purse = createPurse(1764, 58, 46)
   const hints = createHints(MIDDLE, 1050)
+  /** Who has gold of theirs, if somebody does. */
+  const owes = say("", MIDDLE, 104, { size: 28, color: GOLD })
   const content = new Container({
     children: [
       say("Who goes up to the belfry?", MIDDLE, 48, { size: 58 }),
+      owes,
       purse.view,
       stand,
       hints.view,
@@ -266,6 +271,7 @@ export const createHeirsPage = (hands: Hands): Page => {
       }
       all.forEach((heir, i) => heir.draw(i === chosen, seconds))
       purse.draw(game.legacy.gold, seconds)
+      owes.text = reminder(game.legacy.hoard)
       hints.draw(
         [
           ["choose", "Look at another"],

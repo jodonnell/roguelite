@@ -104,19 +104,10 @@ describe("the castle of the first heir", () => {
     expect(Math.max(...castle.rooms.map((room) => room.away))).toBe(away)
   })
 
-  it("has one weapon to be found, where it is to be learned", () => {
-    const { rooms } = begin()
-    const found = rooms.flatMap(({ stands }, room) =>
-      stands.map(({ weapon }) => [room, weapon]),
-    )
-    expect(found).toEqual([[numberOf("spareRoom"), "pretzel"]])
-  })
-
   it("has nothing to wear in it, as there is enough to learn", () => {
     for (const seed of [1, 2, 3, 4]) {
       const run = at("longWelcome", "cloakroom", seed)
       expect(run.gear.lying).toEqual([])
-      run.gear.dry = 1000
       fight(run)
       play(run, {}, 30)
       expect(run.gear.lying).toEqual([])
@@ -257,12 +248,9 @@ describe("the first Sloshpot", () => {
 })
 
 describe("the first Biter", () => {
-  it("lets the hero take the weapon in peace", () => {
+  it("lets the hero look at it in peace from the door on", () => {
     const run = at("spareRoom", "bandRoom")
-    const { hero } = run
-    const [{ x }] = run.rooms[run.at].stands
     const [biter] = run.rooms[run.at].foes
-    playUntil(run, () => hero.x < x, { left: true })
     play(run, {}, 200)
     expect(biter.mood).toBe("idle")
     playUntil(run, () => biter.mood === "windup", { left: true })
@@ -299,15 +287,10 @@ describe("the band room", () => {
     goRight(run, () => templateAt(run) === "guardRoom")
   })
 
-  it("has the weapon behind its other door", () => {
+  it("has somebody to practice on behind its other door", () => {
     const run = come()
     playUntil(run, () => templateAt(run) === "spareRoom", { left: true })
-    const { hero, rooms } = run
-    const [{ x }] = rooms[run.at].stands
-    playUntil(run, () => Math.abs(hero.x - x) < CELL / 2, { left: true })
-    play(run, {}, 10)
-    play(run, { up: true }, 2)
-    expect(run.weapon).toBe("pretzel")
+    expect(run.rooms[run.at].foes.map(({ kind }) => kind)).toEqual(["biter"])
   })
 })
 

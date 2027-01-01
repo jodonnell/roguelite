@@ -87,8 +87,8 @@ describe("the secrets of a castle", () => {
     expect(one.secrets).toEqual(other.secrets)
     const without = newRun({ seed: 3, panes: allBut("inTurn") })
     expect(without.random).toBe(one.random)
-    expect(without.rooms.map(({ stands }) => stands).slice(0, 5)).toEqual(
-      one.rooms.map(({ stands }) => stands).slice(0, 5),
+    expect(without.rooms.map(({ props }) => props).slice(0, 5)).toEqual(
+      one.rooms.map(({ props }) => props).slice(0, 5),
     )
   })
 

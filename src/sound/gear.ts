@@ -223,7 +223,8 @@ const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
 }
 
 export const gearSounds = {
-  pieceLeft(whole: Synth, { tier }: Of<"pieceLeft">) {
+  /** A sheet comes down through the air, and its metal rings. */
+  printLeft(whole: Synth, { tier }: Of<"printLeft">) {
     // More of them are to be richer, and not only louder.
     const synth = softer(whole, 0.8 - tier * 0.07)
     flap(synth, { pitch: 520, loud: 0.2 })
@@ -243,13 +244,16 @@ export const gearSounds = {
       tone(synth, { ...voice, ...choir })
     }
   },
-  pieceWorn(synth: Synth, { tier }: Of<"pieceWorn">) {
-    // A buckle, cloth, and then the light goes on in it.
-    click(synth, { pitch: 420, loud: 0.42, length: 0.05 })
-    flap(synth, { pitch: 700, loud: 0.42, after: 0.07 })
+  printTaken(synth: Synth, { tier }: Of<"printTaken">) {
+    // It is rolled up, the cap goes on the case, and then a light goes on.
+    noise(synth, { from: 900, to: 2600, attack: 0.1, length: 0.2, loud: 0.26 })
+    flap(synth, { pitch: 1100, loud: 0.3, after: 0.06 })
+    click(synth, { pitch: 420, loud: 0.42, length: 0.05, after: 0.2 })
     const pitch = rising(tier + 1) / 2
-    glow(later(synth, 0.12), pitch, 0.24, 0.7)
-    bar(synth, { pitch, after: 0.2, length: 0.5, loud: 0.2 })
+    for (const [i, by] of [1, 1.5, 2].entries()) {
+      glow(later(synth, 0.24 + i * 0.09), pitch * by, 0.2, 0.7)
+    }
+    bar(synth, { pitch, after: 0.3, length: 0.5, loud: 0.2 })
   },
   setWoke(synth: Synth, { set, count }: Of<"setWoke">) {
     SETS[set]?.(synth)
@@ -260,6 +264,4 @@ export const gearSounds = {
   power(synth: Synth, { set, what }: Of<"power">) {
     POWERS[`${set} ${what}`]?.(synth)
   },
-  /** Two splinters in a pouch. */
-  scrap: (synth: Synth) => tinkle(synth, 2, 0.13),
 }

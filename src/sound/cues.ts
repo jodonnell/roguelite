@@ -1,3 +1,4 @@
+import { isHome } from "@/src/sim/legacy"
 import type { Game, Screen } from "@/src/session/game"
 import { isRecord } from "@/src/session/record"
 import { tollsBy } from "@/src/session/opening"
@@ -51,8 +52,7 @@ export type Cue = Readonly<
     | { type: "knackReady"; hero: HeroName }
     | { type: "dash"; hero: HeroName }
     /** What found weapons do beside that. */
-    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
-    | (Armed & { type: "take" })
+    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" }
     | { type: "plunge" }
     /** The hero wants to go down through a floor that is solid, and jumps. */
     | { type: "noWayDown" }
@@ -167,26 +167,33 @@ export const mergeCues = (cues: readonly Cue[]): Cue[] => {
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
-/** How much the family has made to wear, and kept of what was found. */
-const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
-  Object.values(has).reduce((sum, tier) => sum + tier + 1, pegs)
+/** How much the family has had made, to wear and to fight with. */
+const madeOf = ({ gear, arms }: Game["legacy"]) =>
+  Object.values(gear.has).reduce((sum, tier) => sum + tier + 1, 0) +
+  arms.has.length
 
 /** What the pages are like now, to see later what has changed. */
-const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
-  lit: lit.length,
+const lookAt = (screen: Screen, legacy: Game["legacy"]) => ({
+  lit: legacy.lit.length,
   name: screen.name,
   part: screen.name === "ending" ? screen.part : null,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
   refusals: "refusals" in screen ? screen.refusals : 0,
   hasWon: screen.name === "summary" && screen.run.ending === "won",
-  levels: { ...levels },
+  /** The blueprints that an heir has brought home. */
+  home:
+    screen.name === "summary" && isHome(screen.run)
+      ? screen.run.gear.prints
+      : [],
+  levels: { ...legacy.levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
-  bought: sumOf(levels) + madeOf(gear),
-  /** What is put on or taken off, and what the family points at to keep. */
-  outfit: Object.values(gear.outfit).join(),
-  kept: screen.name === "keep" ? screen.kept.length : 0,
+  bought: sumOf(legacy.levels) + madeOf(legacy),
+  /** What is put on or taken off, and taken up or laid down. */
+  outfit: [legacy.gear.outfit, legacy.arms.held]
+    .flatMap((all) => Object.values(all))
+    .join(),
   tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 
@@ -228,6 +235,15 @@ export const createListener = (first: Game) => {
       const turned: Cue = { type: "turnedPage", side }
       if (before.name === "title") return [{ type: "begun", side }]
       if (before.name !== "run") return [turned]
+      // What came home is heard being unrolled, and the finest of it at that.
+      const tier = Math.max(...now.home.map((print) => print.tier))
+      const [print] = now.home.filter((one) => one.tier === tier)
+      if (print)
+        return [
+          hush,
+          turned,
+          { type: "printTaken", side, x: 0, y: 0, ...print },
+        ]
       const light: Cue = { type: "lightLeft", side, voices: LIGHT }
       return now.hasLight === false ? [hush, turned, light] : [hush, turned]
     }
@@ -265,7 +281,7 @@ export const createListener = (first: Game) => {
       )
       return [{ type: "bought", level: now.bought, side, isFull }]
     }
-    if (now.outfit !== before.outfit || now.kept !== before.kept) {
+    if (now.outfit !== before.outfit) {
       return [{ type: "chose", side, heir: null }]
     }
     return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []

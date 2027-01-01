@@ -37,6 +37,7 @@ import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
 import type { FurnitureKind } from "./piece"
 import { popUp } from "./popUp"
+import { purseBell } from "./purseBell"
 import { readingPile } from "./readingPile"
 import { rose } from "./rose"
 import { sand } from "./sand"
@@ -237,6 +238,7 @@ const everything = () =>
     twinBells,
     visor,
     wallMap,
+    purseBell,
     washBasket,
     waxLid,
     weatherPair,

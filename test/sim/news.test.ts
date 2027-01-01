@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { openCandles } from "@/src/sim/gate"
-import { craft } from "@/src/sim/gear/wardrobe"
+import { PRICES } from "@/src/sim/gear/wardrobe"
 import { createLegacy } from "@/src/sim/legacy"
 import { lookAt, newsAt } from "@/src/sim/news"
 
@@ -28,30 +28,24 @@ describe("what is new to a family", () => {
     expect(newsAt(legacy, "gate")).toEqual(next)
   })
 
-  it("is what was found to wear, and what there is enough for by now", () => {
+  it("is each blueprint that came home, and each that there is gold for by now", () => {
     const legacy = createLegacy(5)
     const { gear } = legacy
-    gear.known = ["nightPorter"]
-    gear.has = { knockerCap: 0 }
+    gear.prints = { knockerCap: [0] }
     expect(newsAt(legacy, "wardrobe")).toHaveLength(1)
     lookAt(legacy, "wardrobe")
-    // One that is finer is as good as new.
-    gear.has = { knockerCap: 1 }
+    // One of something finer is as good as new.
+    gear.prints = { knockerCap: [0, 1] }
     expect(newsAt(legacy, "wardrobe")).toHaveLength(1)
     lookAt(legacy, "wardrobe")
-    const enough = () => {
-      legacy.gold = 100
-      gear.scraps = 15
-    }
-    enough()
+    const [lead] = PRICES
+    legacy.gold = lead
     expect(newsAt(legacy, "wardrobe")).not.toEqual([])
     lookAt(legacy, "wardrobe")
     // What was passed by once doesn't call again.
     legacy.gold = 0
     lookAt(legacy, "wardrobe")
-    enough()
+    legacy.gold = lead
     expect(newsAt(legacy, "wardrobe")).toEqual([])
-    expect(craft(legacy, "wrongKeys")).toBe(true)
-    expect(newsAt(legacy, "wardrobe")).toHaveLength(1)
   })
 })

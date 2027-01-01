@@ -16,6 +16,7 @@
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance matches         each hero against each boss, from its door on
+ *   npm run balance weapons         each hero with each of its weapons, against three lords
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
@@ -24,20 +25,27 @@
  *   npm run balance finds           what each find brings to whoever begins with it
  *   npm run balance candles         families that go on after the first win, with
  *                                   more and more candles at the gate
- *   npm run balance gear            what each set brings, and how a family fares that
- *                                   wears nothing
+ *   npm run balance gear            what each set brings
+ *   npm run balance pieces          what each piece brings, beside feathers for its price
+ *   npm run balance tiers           the same for each tier, at the lord of its part
+ *   npm run balance blueprints      how many a family finds and brings home, and how one
+ *                                   fares that has none of them made
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
  *   npm run balance hunter          how often the hunter comes, by part and by gold, whom
  *                                   it fells and who beats it
+ *   npm run balance gold            what a run brings, for who fights and for who runs past
+ *                                   all that it can, by what was spent before
+ *   npm run balance fair            how many seconds each kind of foe takes, for the table in
+ *                                   src/sim/fairSeconds.ts. `gold` tells how fair it is
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
  * that boss, and `bosses` and `matches` are only about that one.
- * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
+ * With the name of a hero after it, `heroes`, `matches`, `weapons` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * With `greedy` or `timid` after `legacies`, nobody goes home, or each as soon as it has
  * enough for an upgrade. Without, they go once they have, and half of their health is gone.
@@ -62,6 +70,7 @@ const sections = [
   "heroes",
   "bosses",
   "matches",
+  "weapons",
   "spells",
   "foes",
   "upgrades",
@@ -69,9 +78,16 @@ const sections = [
   "finds",
   "candles",
   "gear",
+  "pieces",
+  "tiers",
+  "blueprints",
   "unhurt",
   "lures",
   "hunter",
+  "hoard",
+  "cunning",
+  "gold",
+  "fair",
   "pacing",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
@@ -134,6 +150,13 @@ const NO_FINDS = [
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !NO_FINDS.includes(name))
+/** Each weapon that was made for a hero, which its file names. */
+const WEAPONS = readdirSync(`${root}src/sim/weapons`).flatMap((file) => {
+  if (!file.endsWith(".ts")) return []
+  const text = readFileSync(`${root}src/sim/weapons/${file}`, "utf8")
+  const hero = /^ {2}hero: "(\w+)"/m.exec(text)?.[1]
+  return hero ? [{ name: file.replace(".ts", ""), hero }] : []
+})
 const SPELLS = [
   "afraidOfItsShadow",
   "downToTheWick",
@@ -245,7 +268,7 @@ const workers = Array.from(
 )
 
 /** Has all the workers play these, and gives what came of each. */
-const playAll = async (jobs) => {
+const playAll = async (jobs, tell = () => {}) => {
   const results = []
   let next = 0
   await Promise.all(
@@ -264,6 +287,7 @@ const playAll = async (jobs) => {
           }
           const take = (found) => {
             results[job] = found
+            tell(found, job)
             go()
           }
           worker.on("message", take)
@@ -428,6 +452,231 @@ if (isWanted("hunter")) {
   }
 }
 
+if (isWanted("cunning")) {
+  // Whether it can still be beaten once it knows all of its tricks.
+  const rows = []
+  for (const isTaught of [false, true]) {
+    for (const cunning of isTaught ? [3, 6] : [0, 1, 3, 4, 6]) {
+      const spent = 5000
+      const kept = HEROES.slice(0, cunning).map((hero) => {
+        return { hero, name: "Bot", gold: 300 }
+      })
+      const hoard = { gold: 300 * cunning, kept, cunning }
+      const more = { felled: cunning, taken: 300 * cunning, returned: [] }
+      const jobs = runs(81, { spent, hoard: { ...hoard, ...more } }).map(
+        (job) => ({
+          ...job,
+          kind: "duel",
+          hands: "decent",
+          gold: 400,
+          isTaught,
+        }),
+      )
+      const duels = (await playAll(jobs)).flat()
+      const by = {}
+      for (const duel of duels) {
+        for (const [attack, count] of Object.entries(duel.by)) {
+          by[attack] = (by[attack] ?? 0) + count
+        }
+      }
+      rows.push({
+        "knows the trap": isTaught,
+        cunning,
+        "beat it": percent(part(duels, ({ isWon }) => isWon)),
+        "left of it": percent(mean(duels.map(({ left }) => left))),
+        hits: round(mean(duels.map(({ hits }) => hits)), 1),
+        seconds: round(mean(duels.map(({ steps }) => steps / 60))),
+        "hit by": Object.entries(by)
+          .map(([name, count]) => `${name} ${count}`)
+          .join(", "),
+      })
+      console.log(JSON.stringify(rows.at(-1)))
+    }
+  }
+  print(
+    "decent: duels to the end with the hunter, by what it has learned",
+    rows,
+  )
+}
+
+if (isWanted("fair")) {
+  const words = (path) =>
+    readdirSync(`${root}src/sim/${path}`).map((file) => file.replace(".ts", ""))
+  const table = readFileSync(`${root}src/sim/fairSeconds.ts`, "utf8")
+  const kinds = [...table.matchAll(/^ {2}(\w+): \{ alone/gm)].map(([, k]) => k)
+  const lords = words("champions").filter((name) => kinds.includes(name))
+  const cases = [
+    ...kinds.map((foe) => ({ foe, isCrowned: false })),
+    ...lords.map((foe) => ({ foe, isCrowned: true })),
+  ]
+  const named = cases.filter(({ foe }) => process.argv.includes(foe))
+  const chosen = named.length > 0 ? named : cases
+  const jobs = chosen.flatMap((one) =>
+    runs(18, {}).map(({ setting }) => ({ kind: "fair", setting, ...one })),
+  )
+  const all = (await playAll(jobs)).map((seconds, i) => ({
+    ...jobs[i],
+    seconds,
+    hero: jobs[i].setting.heir.hero,
+  }))
+  const won = all.filter(({ seconds }) => seconds !== null)
+  const timeOf = ({ foe, isCrowned }) =>
+    middle(
+      won
+        .filter((one) => one.foe === foe && one.isCrowned === isCrowned)
+        .map(({ seconds }) => seconds),
+    ) ?? NaN
+  print(
+    "Seconds for each kind, alone, in the middle",
+    chosen.map((one) => {
+      const its = all.filter(
+        ({ foe, isCrowned }) => foe === one.foe && isCrowned === one.isCrowned,
+      )
+      const times = its.flatMap(({ seconds }) => seconds ?? [])
+      return {
+        foe: one.foe,
+        crowned: one.isCrowned ? "yes" : "",
+        seconds: round(timeOf(one), 1),
+        mean: round(mean(times), 1),
+        won: `${times.length} of ${its.length}`,
+      }
+    }),
+  )
+  print(
+    "How many times as long each hero takes",
+    HEROES.map((hero) => {
+      const its = won.filter((one) => one.hero === hero)
+      const shares = its.map((one) => one.seconds / timeOf(one))
+      return {
+        hero,
+        fights: its.length,
+        "in the middle": round(middle(shares), 2),
+        mean: round(mean(shares), 2),
+      }
+    }),
+  )
+}
+
+if (isWanted("gold")) {
+  const rows = []
+  const cleared = []
+  const spents = process.argv.flatMap((word) =>
+    word.startsWith("spent=") ? Number(word.slice(6)) : [],
+  )
+  for (const isRunner of [false, true]) {
+    for (const [spent, gone] of [
+      [0, 1],
+      [700, 2],
+      [2500, 5],
+      [7000, 8],
+      [16_000, 11],
+    ]) {
+      if (spents.length > 0 && !spents.includes(spent)) continue
+      const list = (await playAll(runs(27, { spent, gone, isRunner }))).flat()
+      if (!isRunner) {
+        for (const run of list) {
+          for (const visit of run.visits.filter(({ took }) => took !== null))
+            cleared.push({ ...visit, hero: run.hero, spent })
+        }
+      }
+      const from = (what) => mean(list.map(({ sources }) => sources[what]))
+      const hunts = list
+        .flatMap(({ legs }) => legs)
+        .flatMap(({ hunter }) => hunter?.came ?? [])
+      const minutes = sum(list.map(({ steps }) => steps / 3600))
+      rows.push({
+        who: isRunner ? "runs past" : "fights",
+        "spent before": spent,
+        gold: round(mean(list.map((run) => run.gold))),
+        "in a minute": round(sum(list.map((run) => run.gold)) / minutes),
+        "in the first part": round(mean(list.map(({ legs }) => legs[0].gold))),
+        minutes: round(minutes / list.length, 1),
+        parts: round(mean(list.map(({ legs }) => legs.length)), 1),
+        "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+        "hunter comes": round(hunts.length / list.length, 2),
+        "minutes between": round(minutes / hunts.length, 1),
+        "from foes": round(from("foes")),
+        "from things": round(from("things")),
+        "of these, where foes are": round(from("held")),
+        "for clearing": round(from("cleared")),
+        "for being quick": round(from("quick")),
+      })
+      console.log(JSON.stringify(rows.at(-1)))
+    }
+  }
+  print("decent: what a run brings", rows)
+  const fairness = (title, keyOf) =>
+    print(
+      `How long a room takes, in fair times, by ${title}`,
+      countBy(cleared, keyOf)
+        .sort(([a], [b]) => (a > b ? 1 : -1))
+        .map(([key, list]) => {
+          const times = list.map(({ took, fair }) => took / fair)
+          return {
+            [title]: key,
+            rooms: list.length,
+            "fair seconds": round(mean(list.map(({ fair }) => fair))),
+            seconds: round(mean(list.map(({ took }) => took))),
+            "in the middle": round(middle(times), 2),
+            "full bonus": percent(part(times, (time) => time <= 1)),
+            "no bonus": percent(part(times, (time) => time >= 2)),
+          }
+        }),
+    )
+  fairness("foes", ({ foes }) => Math.min(foes, 12))
+  fairness("screens", ({ screens }) => screens)
+  fairness("hero", ({ hero }) => hero)
+  fairness("gold spent", ({ spent }) => spent)
+}
+
+if (isWanted("hoard")) {
+  const levels = ["beginner", "decent", "expert"]
+  const named = levels.filter((level) => process.argv.includes(level))
+  const MOST = 12
+  for (const level of named.length > 0 ? named : ["decent"]) {
+    const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+      kind: "legacy",
+      seed: 300 + i * 104729,
+      level,
+      most: MOST,
+    }))
+    const beat = (run) => run.legs.some(({ hunter }) => hunter?.isBeaten)
+    // A family takes minutes, so each is told of as soon as it is done.
+    const families = await playAll(jobs, (heirs, i) => {
+      const of = heirs.map((run) => {
+        const what = beat(run) ? "+" : run.killer === "vespergilt" ? "-" : ""
+        return `${what}${run.hoard.after}`
+      })
+      console.log(`Family ${i + 1}, what it holds: ${of.join(" ")}`)
+    })
+    print(
+      `${level}: what the hunter has of ${families.length} families`,
+      Array.from({ length: MOST }, (_, heir) => {
+        const list = families.map((heirs) => heirs[heir]).filter(Boolean)
+        const sums = list.map(({ hoard }) => hoard.after).sort((a, b) => a - b)
+        return {
+          heir: heir + 1,
+          families: list.length,
+          "it felled": list.filter(({ killer }) => killer === "vespergilt")
+            .length,
+          "beat it": list.filter(beat).length,
+          "took gold back": list.filter(
+            (run) => beat(run) && run.hoard.before > 0,
+          ).length,
+          "it holds, in the middle": sums[Math.floor(sums.length / 2)],
+          "and at most": sums.at(-1),
+          cunning: round(mean(list.map(({ hoard }) => hoard.cunning)), 1),
+        }
+      }).filter(({ families }) => families > 0),
+    )
+    const first = families.map(
+      (heirs) =>
+        1 + heirs.findIndex((run) => beat(run) && run.hoard.before > 0),
+    )
+    console.log(`First taken back by heir: ${first.join(", ")} (0: by none)`)
+  }
+}
+
 if (isWanted("evenings")) {
   const levels = [
     ["beginner", 32],
@@ -537,6 +786,8 @@ if (isWanted("way")) {
       ),
       "beat the lord": percent(part(list, (run) => run.hasBeaten)),
       brought: round(mean(list.map((run) => run.brought))),
+      "gold, if on": round(mean(list.map(({ goesOn }) => goesOn.gold))),
+      "gold of runner": round(mean(list.map(({ runs }) => runs.gold))),
       "runner there": there(list, "runs"),
       "its health": left(list, "runs"),
       "its seconds": round(
@@ -885,6 +1136,49 @@ if (isWanted("matches")) {
   )
 }
 
+if (isWanted("weapons")) {
+  // Lords who are beaten about every second time tell the most.
+  const spent = 5000
+  const lords = BOSSES.slice(0, 3)
+  const cases = PLAYED.flatMap((hero) => [
+    { hero },
+    ...WEAPONS.filter((one) => one.hero === hero).map(({ name }) => ({
+      hero,
+      weapon: name,
+    })),
+  ])
+  // The same fights for each of them, so that nothing but the weapon differs.
+  const each = cases.map(({ hero, weapon }) =>
+    lords.flatMap((room) =>
+      runs(12, { hero, spent }).map((job) => ({
+        ...job,
+        kind: "boss",
+        hands: "decent",
+        setting: { ...job.setting, boss: room, weapon },
+      })),
+    ),
+  )
+  const played = await playAll(each.flat())
+  const won = ({ isWon }) => isWon
+  print(
+    "Each hero with each of its weapons, against the first three lords",
+    cases.map(({ hero, weapon }, at) => {
+      const list = played
+        .slice(at * each[0].length, (at + 1) * each[0].length)
+        .flat()
+      return {
+        hero,
+        weapon: weapon ?? "its own",
+        won: percent(part(list, won)),
+        "boss left": percent(mean(list.map(({ left }) => left))),
+        "ahead by": percent(mean(list.map(({ kept, left }) => kept - left))),
+        hits: round(mean(list.map(({ hits }) => hits)), 1),
+        seconds: round(mean(list.map(({ steps }) => steps / 60))),
+      }
+    }),
+  )
+}
+
 if (isWanted("spells")) {
   const chosen = SPELLS.filter((spell) => process.argv.includes(spell))
   const each = chosen.length > 0 ? chosen : [undefined, ...SPELLS]
@@ -1062,31 +1356,121 @@ if (isWanted("candles")) {
   print("Families that go on, with all the candles that they may light", rows)
 }
 
-if (isWanted("gear")) {
-  const rows = []
-  const add = async (gear, worn, isPlain = true) => {
-    const list = (await playAll(runs(15, { worn, isPlain, spent: 500 }))).flat()
-    rows.push({ gear, ...summary(list) })
+/** What one of lead costs, and what each has spent before. */
+const [LEAD, BEFORE] = [180, 500]
+/** Heirs who set out in all of these in turn, told of in a table. */
+const tellWorn = async (title, all) => {
+  const jobs = all.map(({ worn = {}, spent = BEFORE }) =>
+    runs(15, { worn, spent }),
+  )
+  const found = await playAll(jobs.flat())
+  const each = jobs[0].length
+  const rows = all.map(({ gear }, i) => ({
+    gear,
+    ...summary(found.slice(i * each, (i + 1) * each).flat()),
+  }))
+  print(title, rows)
+}
+const bare = [{ gear: "nothing" }]
+
+if (isWanted("pieces")) {
+  // Whole runs take too long for so many: each fights the lord of its castle, unhurt.
+  const all = [
+    ...bare,
+    { gear: "feathers for that", spent: BEFORE + LEAD },
+    ...Object.values(SETS).flatMap((set) =>
+      Object.entries(set).map(([slot, piece]) => ({
+        gear: piece,
+        worn: { [slot]: { piece, tier: 0 } },
+      })),
+    ),
+  ]
+  const fights = ({ worn = {}, spent = BEFORE }) =>
+    runs(18, { worn, spent }).map((job) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+    }))
+  const jobs = all.map(fights)
+  const found = (await playAll(jobs.flat())).flat()
+  const each = jobs[0].length
+  const rows = all.map(({ gear }, i) => {
+    const list = found.slice(i * each, (i + 1) * each)
+    return {
+      gear,
+      won: percent(part(list, ({ isWon }) => isWon)),
+      "boss left": percent(mean(list.map(({ left }) => left))),
+      seconds: round(mean(list.map(({ steps }) => steps / 60))),
+    }
+  })
+  print("What one piece of lead brings, beside feathers for its price", rows)
+}
+
+if (isWanted("tiers")) {
+  /** What a piece of each tier costs, and what a family has spent before it. */
+  const ladder = [
+    [180, 500],
+    [420, 1500],
+    [850, 4000],
+    [1500, 8000],
+    [2500, 14000],
+  ]
+  const pieces = Object.values(SETS).flatMap((set) => Object.entries(set))
+  const wearing = (i, tier) => {
+    const [slot, piece] = pieces[(i * 7) % pieces.length]
+    return { [slot]: { piece, tier } }
   }
-  /** So many pieces of a set, all of one tier. */
-  const some = (set, count, tier) =>
+  const fights = (tier, spent, isWorn) =>
+    runs(36, { spent, part: tier }).map((job, i) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+      setting: { ...job.setting, worn: isWorn ? wearing(i, tier) : {} },
+    }))
+  const jobs = ladder.flatMap(([cost, before], tier) => [
+    { tier, with: "nothing", list: fights(tier, before, false) },
+    { tier, with: "feathers", list: fights(tier, before + cost, false) },
+    { tier, with: "one piece", list: fights(tier, before, true) },
+  ])
+  const found = (await playAll(jobs.flatMap(({ list }) => list))).flat()
+  let at = 0
+  const rows = jobs.map(({ tier, with: what, list }) => {
+    const mine = found.slice(at, (at += list.length))
+    return {
+      tier,
+      with: what,
+      won: percent(part(mine, ({ isWon }) => isWon)),
+      "boss left": percent(mean(mine.map(({ left }) => left))),
+      "health kept": percent(mean(mine.map(({ kept }) => kept))),
+    }
+  })
+  print(
+    "A piece of each tier, or feathers for its price, at the lord there",
+    rows,
+  )
+}
+
+if (isWanted("gear")) {
+  /** So many pieces of a set, all of lead. */
+  const some = (set, count) =>
     Object.fromEntries(
       Object.entries(SETS[set])
         .slice(0, count)
-        .map(([slot, piece]) => [slot, { piece, tier }]),
+        .map(([slot, piece]) => [slot, { piece, tier: 0 }]),
     )
-  await add("nothing", {})
-  await add("whatever is found", {}, false)
-  for (const set of Object.keys(SETS)) {
-    await add(`${set}, 2 of lead`, some(set, 2, 0))
-    await add(`${set}, 4 of lead`, some(set, 4, 0))
-  }
-  print(
-    "What gear brings that is worn from the start, with 500 gold spent",
-    rows,
-  )
+  await tellWorn("What a set of lead brings, with 500 gold spent", [
+    ...bare,
+    ...Object.keys(SETS).flatMap((set) =>
+      [2, 4].map((count) => ({
+        gear: `${set}, ${count} of lead`,
+        worn: some(set, count),
+      })),
+    ),
+  ])
+}
 
-  const families = 6 * times
+if (isWanted("blueprints")) {
+  const families = 5 * times
   for (const isPlain of [true, false]) {
     const jobs = Array.from({ length: families }, (_, i) => ({
       kind: "legacy",
@@ -1096,10 +1480,18 @@ if (isWanted("gear")) {
       isPlain,
     }))
     const legacies = await playAll(jobs)
+    const all = legacies.flat()
+    print("All of these heirs, in the middle", [
+      {
+        heirs: all.length,
+        "blueprints found": middle(all.map(({ prints }) => prints)),
+        "brought home": middle(all.map((l) => (l.isSafe ? l.prints : 0))),
+      },
+    ])
     print(
       isPlain
         ? "Families that wear nothing"
-        : "Families that wear what they find",
+        : "Families that have made what they bring home",
       [1, 2, 3, 4, 5, 6]
         .map((heir) => [heir, legacies.map((l) => l[heir - 1]).filter(Boolean)])
         .filter(([, list]) => list.length > 0)
@@ -1114,6 +1506,11 @@ if (isWanted("gear")) {
             mean(
               list.flatMap(({ worn }) => worn.map((w) => Number(w.slice(-1)))),
             ),
+            1,
+          ),
+          "blueprints found": round(mean(list.map((l) => l.prints)), 1),
+          "brought home": round(
+            mean(list.map((l) => (l.isSafe ? l.prints : 0))),
             1,
           ),
           "made before it": round(mean(list.map(({ made }) => made)), 1),

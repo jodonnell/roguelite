@@ -8,7 +8,14 @@ import {
   WAKE_STEPS,
 } from "@/src/sim/foes/stenotaph"
 import { ATTACKS, crossAt, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
-import { clerkOf, hear, setClerk } from "@/src/sim/foes/stenotaphMind"
+import {
+  clerkOf,
+  hear,
+  isLeaning,
+  SENTENCE,
+  SENTENCE_STEPS,
+  setClerk,
+} from "@/src/sim/foes/stenotaphMind"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hitIn } from "@/src/sim/hits"
@@ -132,6 +139,54 @@ describe("the Stenotaph", () => {
     playUntil(run, () => him(run).attack === "ready", {}, 200)
   })
 
+  /** Says a word to him now, as he waits or in the middle of something. */
+  const catchHim = (isBusy: boolean) => {
+    const run = facingHim()
+    if (isBusy) begin(run, "cross")
+    hear(him(run), run, { word: 20, fromX: 0, isOwn: false })
+    return run
+  }
+
+  it("leans over if he is caught in the middle of something, and is open for longer", () => {
+    const [rocking, leaning] = [false, true].map((isBusy) => {
+      const run = catchHim(isBusy)
+      const { health } = him(run)
+      hurtFoe(run, him(run), 20, 1, { kind: "swing" })
+      const lost = health - him(run).health
+      let steps = 0
+      play(run, {}, 400, () => {
+        steps += 1
+        return him(run).attack !== "caught"
+      })
+      return { steps, lost }
+    })
+    expect(leaning.steps).toBeGreaterThan(1.5 * rocking.steps)
+    expect(leaning.lost).toBeGreaterThan(1.5 * rocking.lost)
+  })
+
+  it("writes nothing down once he has lost the page", () => {
+    const run = catchHim(true)
+    standBy(run, -NEAR)
+    playUntil(run, () => him(run).moodSteps > SENTENCE_STEPS)
+    const { health } = run.hero
+    play(run, { attack: true }, 1)
+    play(run, {}, 5)
+    expect(him(run).attack).toBe("caught")
+    expect(bookIn(run)?.lines).toEqual([])
+    playUntil(run, () => him(run).attack !== "caught", {}, 200)
+    wait(run)
+    play(run, {}, ECHO_STEPS + 20)
+    expect(run.hero.health).toBe(health)
+  })
+
+  it("listens again to what is struck as soon as he stands", () => {
+    const run = catchHim(true)
+    playUntil(run, () => him(run).attack !== "caught", {}, 200)
+    wait(run)
+    strikeAndGo(run, -NEAR)
+    expect(told(untilHeard(run))).toContain("caught")
+  })
+
   it("hears nothing where he isn't any more", () => {
     const run = facingHim()
     strikeAndGo(run, -NEAR)
@@ -164,11 +219,32 @@ describe("the Stenotaph", () => {
     return health - him(run).health
   }
 
+  it("tips over further with each word of a whole sentence", () => {
+    const run = facingHim()
+    const first = feels(run)
+    expect(isLeaning(him(run))).toBe(false)
+    for (let i = 1; i < SENTENCE; i += 1) {
+      play(run, {}, 12)
+      expect(feels(run)).toBeCloseTo(first)
+      expect(isLeaning(him(run))).toBe(true)
+    }
+    // Nobody makes him listen for longer than that.
+    play(run, {}, 12)
+    expect(feels(run)).toBeLessThan(first / 2)
+  })
+
+  it("loses the page after one sentence", () => {
+    const run = facingHim()
+    feels(run)
+    playUntil(run, () => him(run).moodSteps > SENTENCE_STEPS)
+    expect(him(run).attack).toBe("caught")
+    expect(feels(run)).toBeLessThan(1)
+  })
+
   it("hardly listens to what is only said again", () => {
     const run = facingHim()
     const first = feels(run)
     expect(him(run).attack).toBe("caught")
-    expect(feels(run)).toBeLessThan(first / 2)
     playUntil(run, () => him(run).attack === "ready", {}, 200)
     wait(run)
     expect(feels(run)).toBeLessThan(first / 2)

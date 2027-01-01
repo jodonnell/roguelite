@@ -74,8 +74,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         run.gold += draw(keeper, 300)
         const set = setNames[draw(keeper, setNames.length)]
         const found = Object.values(someOf(set, draw(keeper, 5), 1))
-        run.gear.spoils.push(...found)
-        run.gear.scraps += draw(keeper, 60)
+        run.gear.prints.push(...found)
         run.ending = pick(keeper, ["won", "home", "fallen", "fallen"] as const)
         const pays = mayPay && run.ending !== "fallen"
         // The first of all has some in its boots.
@@ -121,8 +120,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
       }
     }
   }
-  const all =
-    "chronicle daily ending gate heirs keep run summary title upgrades"
+  const all = "chronicle daily ending gate heirs run summary title upgrades"
   for (const page of [...all.split(" "), "wardrobe"])
     expect(seen).toContain(page)
 })

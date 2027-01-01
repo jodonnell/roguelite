@@ -1,3 +1,4 @@
+import { PIECE_FALLS } from "@/src/sim/gear/ground"
 import { wayHomeIn } from "@/src/sim/homeward"
 import type { Offer } from "@/src/sim/finds/find"
 import { BUNDLE_FALLS, hasSoldOut, priceOf } from "@/src/sim/finds/offers"
@@ -15,8 +16,8 @@ type Gift = Readonly<{ x: number; y: number }>
 /** From so near, on the same floor, it walks up to it. */
 export const REACHES = 160
 const AT = 30
-/** Somebody else's sword isn't for everybody, nor is a price. */
-const TAKES = { weapon: 60, spell: 85, seller: 50 }
+/** A price isn't for everybody. */
+const TAKES = { spell: 85, seller: 50 }
 /** Cards are looked at for so long. */
 const READS = 24
 /** After so many tries it lets it be. */
@@ -52,7 +53,7 @@ export const createGifts = (
 
   const all = (): Gift[] => {
     const { finds, at, spell } = run
-    const { stands, lecterns } = run.rooms[at]
+    const { lecterns } = run.rooms[at]
     const { seller, bundles } = finds
     const home = hasEnough() ? wayHomeIn(run) : undefined
     const isSelling =
@@ -61,7 +62,9 @@ export const createGifts = (
       ...bundles.filter(
         (one) => one.room === at && one.age > BUNDLE_FALLS && wants(one, 100),
       ),
-      ...stands.filter((stand) => wants(stand, TAKES.weapon)),
+      ...run.gear.lying.filter(
+        (one) => one.room === at && one.age > PIECE_FALLS && wants(one, 100),
+      ),
       // One that it likes is kept.
       ...lecterns.filter(
         (one) => one.held && wants(one, spell ? 30 : TAKES.spell),

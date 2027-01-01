@@ -11,7 +11,6 @@ import { type RoomName, rooms } from "@/src/sim/rooms"
 import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
 
 const CUSTOMS: readonly Custom[] = [...ATTRACTIONS, "finds", "pairs"]
 /** The heirs for whom something opens. */
@@ -34,7 +33,6 @@ const later = Array.from({ length: TEN - 1 }, (_, i) => i + 1)
 const names: { readonly [One in Sort]?: readonly string[] } = {
   quirk: Object.keys(quirks),
   foe: Object.keys(foes),
-  weapon: Object.keys(weapons),
   room: Object.keys(rooms),
 }
 const all = (Object.keys(names) as Sort[]).flatMap((sort) =>
@@ -52,8 +50,6 @@ const foesIn = ({ rooms: built }: Run) => [
 ]
 const templatesIn = ({ castle }: Run) =>
   castle.rooms.map(({ template }) => template)
-const weaponsIn = ({ rooms: built }: Run) =>
-  built.flatMap(({ stands }) => stands.flatMap(({ weapon }) => weapon ?? []))
 
 describe("the almanac", () => {
   it("opens everything by the tenth heir", () => {
@@ -102,9 +98,6 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       for (const room of templatesIn(run)) {
         expect(has("room", room), room).toBe(true)
       }
-      for (const weapon of [...weaponsIn(run), ...run.unfound]) {
-        expect(has("weapon", weapon), weapon).toBe(true)
-      }
       for (const name of run.holds) expect(has("custom", name)).toBe(true)
       expect(run.finds.seller !== null).toBe(run.holds.includes("seller"))
       if (!has("custom", "gear")) expect(run.gear.lying).toEqual([])
@@ -138,14 +131,9 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       // Those without a page of their own are too many.
       return isNew("room", room) && gone > 1 && hasRoom(0, room)
     })
-    const newWeapons = (Object.keys(weapons) as WeaponName[]).filter((weapon) =>
-      isNew("weapon", weapon),
-    )
     for (const run of runs) {
       expect(foesIn(run)).toEqual(expect.arrayContaining(newFoes))
       expect(templatesIn(run)).toEqual(expect.arrayContaining(newRooms))
-      const found = weaponsIn(run).filter((name) => isNew("weapon", name))
-      if (newWeapons.length > 0) expect(found).not.toEqual([])
       const { rooms: built, finds } = run
       if (isNew("custom", "seller")) expect(finds.seller).not.toBe(null)
       if (isNew("custom", "spells")) {

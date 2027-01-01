@@ -58,6 +58,8 @@ import {
   swarmIn,
   thinkOn,
 } from "./mind"
+import type { Foe } from "@/src/sim/foes/foe"
+import type { ShotLook } from "@/src/sim/shots"
 import { recordFor, strikeAt } from "./record"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
@@ -84,10 +86,14 @@ export type Level = Readonly<{
   tricks: number
   /** It goes straight to the boss, and not to every room first. */
   isHurried?: boolean
+  /** It never goes nearer to a foe than this by itself, and does what it can from there. */
+  keepsOff?: number
   /** It fights nobody that it can get away from. */
   isRunner?: boolean
   /** It fights the hunter too, whatever comes of that. */
   isStubborn?: boolean
+  /** It has met the hunter before, and doesn't strike at hands that are held before gold. */
+  isTaught?: boolean
 }>
 
 export const LEVELS = {
@@ -224,6 +230,8 @@ const HIT_WORTH = 1
 const FELL_WORTH = 4
 /** An answer that stops a boss leaves it open for a while. */
 const ANSWER_WORTH = 20
+/** What a bite of the hunter takes, so that nobody is out for one. */
+const BITTEN = 60
 /** Whoever hides from nothing can't do anything else meanwhile. */
 const IN_VAIN_COST = 8
 const SPIKES_DAMAGE = 15
@@ -231,7 +239,9 @@ const SPIKES_DAMAGE = 15
 const TRICKS_WITHIN = 760
 /** It is in so much more of a hurry as it runs from the hunter. */
 const FLIGHT_HASTE = 3
-/** What it is worth to turn something of the Tollcrab against it. */
+/** What lords send out that does more to themselves. */
+const SENT_BACK: readonly ShotLook[] = ["clapper", "honk"]
+/** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
 const HOUSE_DAMAGE = 22
@@ -569,6 +579,17 @@ export const createBot = (
     return drumming.play((box.left + box.right) / 2)
   }
 
+  /** The spots that are so far from all foes. If there are none, the farthest will do. */
+  const spotsOff = (seen: readonly Foe[], off: number) => {
+    const farOf = (at: number) =>
+      Math.min(...seen.map((foe) => Math.abs(foe.x - at)))
+    const goals = new Map<number, number>()
+    ways.spots.forEach(({ x }, spot) => {
+      goals.set(spot, Math.max(0, off - farOf(x)) / 4)
+    })
+    return goals
+  }
+
   const goalNow = (sight: Sight): Goal => {
     const { props, loot } = roomNow()
     const foes = rivals()
@@ -578,6 +599,10 @@ export const createBot = (
     if (wayOut !== null) {
       const steps = ways.stepsTo(ways.exits[wayOut])
       return { steps, side: wayOut, isFlight: true }
+    }
+    if (level.keepsOff && sight.foes.length > 0) {
+      const off = spotsOff(sight.foes, level.keepsOff)
+      return { steps: ways.stepsTo(off), side: null }
     }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
@@ -803,6 +828,7 @@ export const createBot = (
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
         if (isAnswer) worth += ANSWER_WORTH * soon
+        if (level.isTaught && foe.attack === "baits") worth -= BITTEN
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
         const isTickle =
@@ -812,7 +838,8 @@ export const createBot = (
           calm.set(foe.id, t + (fencer?.isMighty() ? 50 : 18))
       }
       const clapper = sight?.shots.find(
-        (shot) => shot.look === "clapper" && overlaps(box, boxOf(shot)),
+        ({ look, ...shot }) =>
+          SENT_BACK.includes(look) && overlaps(box, boxOf(shot)),
       )
       if (clapper && stops && !hasRung) {
         hasRung = true

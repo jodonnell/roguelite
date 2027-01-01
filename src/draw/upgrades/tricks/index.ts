@@ -6,6 +6,12 @@ import type { UpgradeName } from "@/src/sim/upgrades"
 import { createDoorKnocker } from "./doorKnocker"
 import { createFallingPiano } from "./fallingPiano"
 import { createHelpingHand } from "./helpingHand"
+import { createFirmHandshake } from "./firmHandshake"
+import { createHenWings } from "./henWings"
+import { createLongGoodbye } from "./longGoodbye"
+import { createLongSecond } from "./longSecond"
+import { createPackedTrunk } from "./packedTrunk"
+import { createYoungest } from "./youngest"
 import type { TrickView } from "./look"
 
 /** What the trick of each puts into the room, from the back to the front. */
@@ -13,6 +19,12 @@ const creators: Partial<Record<UpgradeName, () => TrickView>> = {
   fallingPiano: createFallingPiano,
   doorKnocker: createDoorKnocker,
   helpingHand: createHelpingHand,
+  longSecond: createLongSecond,
+  packedTrunk: createPackedTrunk,
+  henWings: createHenWings,
+  longGoodbye: createLongGoodbye,
+  youngest: createYoungest,
+  firmHandshake: createFirmHandshake,
 }
 
 /** What tricks that were bought put into the room. */

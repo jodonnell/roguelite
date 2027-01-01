@@ -22,7 +22,7 @@ export const sundayBell = {
       slot: "body",
       change(stats, might) {
         stats.health += Math.round(10 * might)
-        stats.push *= 1 + 0.12 * might
+        stats.push *= 1 + 0.07 * might
       },
     },
     clapperMitt: {

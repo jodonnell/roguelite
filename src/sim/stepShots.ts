@@ -44,7 +44,7 @@ export const UNCUT: readonly ShotLook[] = [
 ]
 
 /** These can't leave the floor, whoever sent them. */
-export const ON_FLOOR: readonly ShotLook[] = ["groan", "gust", "wave"]
+export const ON_FLOOR: readonly ShotLook[] = ["crown", "groan", "gust", "wave"]
 
 export const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)

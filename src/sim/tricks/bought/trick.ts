@@ -20,6 +20,8 @@ export type Trick = Readonly<{
   /** It has landed. The foe may be about to fall by it. */
   hit?: (run: Run, blow: Readonly<Blow>, level: number) => void
   felled?: (run: Run, foe: Foe, level: number) => void
+  /** This is about to hurt the hero. Tells whether it is stopped. */
+  meets?: (run: Run, harm: Harm, level: number) => boolean
   /** This would have hurt the hero, who has dashed through it. */
   slipped?: (run: Run, harm: Harm, level: number) => void
   /** The hero has lost so much health. */

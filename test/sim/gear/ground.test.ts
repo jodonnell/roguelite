@@ -1,258 +1,198 @@
+import { isOfWeapon } from "@/src/sim/gear/arms"
 import { describe, expect, it } from "vitest"
-import type { Foe } from "@/src/sim/foes/foe"
-import { pieceNames, setNames, setOf, SOME, WHOLE } from "@/src/sim/gear"
-import { freshSpell } from "@/src/sim/conjure"
-import { createGear } from "@/src/sim/gear/bag"
+import { crown } from "@/src/sim/champions/crown"
+import { goDeeper } from "@/src/sim/descent"
+import { type PieceName, pieceNames, setNames, setOf } from "@/src/sim/gear"
+import { createGear, type GearOptions } from "@/src/sim/gear/bag"
 import { drawItem } from "@/src/sim/gear/draws"
-import { atHand } from "@/src/sim/atHand"
-import { PIECE_FALLS } from "@/src/sim/gear/ground"
+import { PIECE_FALLS, placePieces } from "@/src/sim/gear/ground"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { parts } from "@/src/sim/parts"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
-import { crown } from "@/src/sim/champions/crown"
 import { putFoe } from "@/test/sim/finds/field"
 import { newRun, play, playUntil } from "@/test/sim/play"
-import { inField, lie, putOn, someOf } from "./dress"
+import { inField, lie } from "./dress"
 
 const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1)
-const mean = (numbers: readonly number[]) =>
-  numbers.reduce((sum, one) => sum + one, 0) / numbers.length
 const isFree = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
+const partNumbers = parts.map((_, part) => part)
 
-/** A hero with nothing on in a wide, empty room. */
-const bare = () => {
+/** A hero in a wide, empty room, in which nothing is due. */
+const field = () => {
   const run = inField("latePost", 0)
-  run.stats = statsOf(run.heir, {})
-  // No weapon comes out where a piece could.
-  run.unfound = []
+  run.gear.due = null
   return run
 }
-const pressUp = (run: Run) => {
-  play(run, {}, 1)
-  return play(run, { up: true }, 2)
-}
-/** Wins the room that the hero is in by a blow, and waits for what falls. */
-const win = (run: Run, foe: Partial<Foe> = {}) => {
+/** Fells the one foe before the hero, and waits for what falls. */
+const fell = (run: Run) => {
   playUntil(run, isFree)
-  Object.assign(putFoe(run, 90, { health: 1 }), foe)
   play(run, { attack: true }, 1)
-  const events = playUntil(run, isFree)
-  return [...events, ...play(run, {}, PIECE_FALLS + 5)]
+  return playUntil(run, isFree)
 }
 
-describe("a piece that lies in a room", () => {
-  it("is put on with up, and changes the hero at once", () => {
-    const run = bare()
-    lie(run, "knockerCap")
-    const { health } = run.stats
-    const events = pressUp(run)
-    expect(run.gear.worn.head?.piece).toBe("knockerCap")
-    expect(run.gear.lying).toHaveLength(0)
-    expect(run.stats.health).toBeGreaterThan(health)
-    expect(run.hero.health).toBe(run.stats.health)
-    expect(events.map(({ type }) => type)).toContain("pieceWorn")
+describe("a blueprint in the castle", () => {
+  it("is always of the tier of its part", () => {
+    expect(parts).toHaveLength(TIERS.length)
+    for (const part of partNumbers) {
+      for (const seed of SEEDS) {
+        const gear = createGear(seed)
+        expect(drawItem(gear, part)?.tier).toBe(part)
+      }
+    }
   })
 
-  it("takes the place of the old one, which is left there", () => {
-    const run = bare()
-    lie(run, "knockerCap", 2)
-    pressUp(run)
-    lie(run, "bellBonnet", 1)
-    pressUp(run)
-    expect(run.gear.worn.head?.piece).toBe("bellBonnet")
-    expect(run.gear.lying.map(({ item }) => item.piece)).toEqual(["knockerCap"])
-    pressUp(run)
-    expect(run.gear.worn.head).toMatchObject({ piece: "knockerCap", tier: 2 })
+  it("is there once in each part, where one has to dare for it", () => {
+    const places = new Set<string>()
+    for (const part of partNumbers) {
+      for (const seed of SEEDS) {
+        const run = newRun({ seed, part })
+        const { lying, due } = run.gear
+        expect(lying.length + (due === null ? 0 : 1)).toBe(1)
+        const at = due ?? lying[0].room
+        const { kind } = rooms[run.castle.rooms[at].template]
+        const { siege, foes } = run.rooms[at]
+        if (due === null) expect(kind).toBe("treasure")
+        else
+          expect(siege !== null || foes.some(({ reign }) => reign)).toBe(true)
+        places.add(due === null ? "treasure" : siege ? "siege" : "champion")
+      }
+    }
+    expect(places.size).toBe(3)
   })
 
-  it("leaves up to a lectern that is nearer", () => {
-    const run = bare()
-    lie(run, "knockerCap")
-    const { x, y } = run.hero
-    const held = freshSpell("paperDart")
-    run.rooms[run.at].lecterns.push({ held, x: x + 50, y })
-    run.hero.x += 40
-    pressUp(run)
-    expect(run.spell?.name).toBe("paperDart")
-    expect(run.gear.worn).toEqual({})
-    run.hero.x = x
-    pressUp(run)
-    expect(run.gear.worn.head?.piece).toBe("knockerCap")
-  })
-
-  it("doesn't heal who puts it on and off", () => {
-    const run = bare()
-    run.hero.health = 40
-    lie(run, "knockerCap")
-    pressUp(run)
-    lie(run, "bellBonnet")
-    for (let i = 0; i < 6; i += 1) pressUp(run)
-    expect(run.gear.worn.head?.piece).toBe("knockerCap")
-    putOn(run, {})
-    expect(run.hero.health).toBe(40)
-  })
-
-  it("stays there while somebody is left to fight, and from afar", () => {
-    const run = bare()
-    lie(run, "knockerCap")
-    const foe = putFoe(run, 600)
-    pressUp(run)
-    expect(run.gear.worn.head).toBeUndefined()
-    run.rooms[run.at].foes = run.rooms[run.at].foes.filter((x) => x !== foe)
-    run.hero.x += 4 * CELL
-    pressUp(run)
-    expect(run.gear.worn.head).toBeUndefined()
-  })
-
-  it("leaves a weapon alone that is nearer", () => {
-    const run = bare()
-    lie(run, "knockerCap", 0, 50)
-    const { x, y } = run.hero
-    run.rooms[run.at].stands = [{ weapon: "weathercock", x, y }]
-    expect(atHand(run).piece).toBeUndefined()
-    pressUp(run)
-    expect(run.weapon).toBe("weathercock")
-    expect(run.gear.worn.head).toBeUndefined()
-    run.hero.x += 45
-    pressUp(run)
-    expect(run.gear.worn.head?.piece).toBe("knockerCap")
-    expect(run.stats).toEqual(
-      statsOf(run.heir, {}, { weapon: "weathercock", worn: run.gear.worn }),
-    )
-  })
-
-  it("wakes a set with the second and the fourth of it", () => {
-    const run = bare()
-    const counts = Object.values(someOf("sundayBell", WHOLE)).map(
-      ({ piece }) => {
-        lie(run, piece)
-        const woken = pressUp(run).find(({ type }) => type === "setWoke")
-        return woken?.type === "setWoke" ? woken.count : 0
-      },
-    )
-    expect(counts).toEqual([0, SOME, 0, WHOLE])
-  })
-})
-
-describe("the pieces of a castle", () => {
-  it("wait in the treasure rooms, each on firm ground", () => {
+  it("lies on firm ground in a treasure room", () => {
     for (const seed of SEEDS) {
       const run = newRun({ seed })
-      const { lying } = run.gear
-      expect(lying.length).toBeGreaterThan(0)
-      for (const { room, x, y } of lying) {
-        expect(rooms[run.castle.rooms[room].template].kind).toBe("treasure")
+      for (const { room, x, y } of run.gear.lying) {
         const { grid } = run.rooms[room]
         expect(cellAt(grid, Math.floor(x / CELL), y / CELL)).not.toBe("empty")
       }
-      const names = lying.map(({ item }) => item.piece)
-      expect(new Set(names).size).toBe(names.length)
     }
   })
 
-  it("change nothing else about a run", () => {
-    const { random, rooms: built } = newRun({ seed: 4 })
-    const { gear, ...other } = newRun({ seed: 4 })
-    expect(gear.lying.length).toBeGreaterThan(0)
-    expect({ random, built }).toEqual({ random: other.random, built })
+  it("changes nothing else about a run", () => {
+    const one = newRun({ seed: 4 })
+    const run = newRun({ seed: 4 })
+    placePieces(run)
+    expect(run.random).toBe(one.random)
   })
 
-  it("come from the last foe of a room, and never from any before it", () => {
-    let had = 0
+  it("is never just what the last foe of a room leaves", () => {
     for (const seed of SEEDS) {
-      const run = bare()
+      const run = field()
       run.gear.random = seed
-      const last = putFoe(run, 700, { health: 1 })
-      win(run)
-      expect(run.gear.lying).toHaveLength(0)
-      run.rooms[run.at].foes = run.rooms[run.at].foes.filter((x) => x !== last)
-      win(run)
-      had += run.gear.lying.length
-    }
-    expect(had).toBeGreaterThan(0)
-  })
-
-  it("never stay away for many rooms in a row", () => {
-    for (const seed of SEEDS) {
-      const run = bare()
-      run.gear.random = seed
-      for (let i = 0; i < 3; i += 1) win(run)
-      expect(run.gear.lying.length).toBeGreaterThan(0)
-      const places = run.gear.lying.map(({ x }) => x)
-      expect(new Set(places).size).toBe(places.length)
+      putFoe(run, 90, { health: 1 })
+      fell(run)
+      expect(run.gear.lying).toEqual([])
     }
   })
 
-  it("surely come from a room with a champion in it", () => {
-    for (const seed of SEEDS) {
-      const run = bare()
+  it("comes from the champion that has it, once nobody is left to fight", () => {
+    const run = field()
+    run.gear.due = run.at
+    const other = putFoe(run, 700)
+    crown(putFoe(run, 90)).health = 1
+    fell(run)
+    expect(run.gear.lying).toEqual([])
+    other.health = 0
+    run.rooms[run.at].foes = []
+    putFoe(run, 90, { health: 1 })
+    const events = fell(run)
+    expect(events.some(({ type }) => type === "printLeft")).toBe(true)
+    expect(run.gear.lying).toHaveLength(1)
+    expect(run.gear.due).toBeNull()
+  })
+
+  it("comes from the last lord of all for sure", () => {
+    for (const seed of SEEDS.slice(0, 8)) {
+      const run = field()
       run.gear.random = seed
-      run.gear.dry = 0
-      const foe = crown(putFoe(run, 90))
-      foe.health = 1
+      putFoe(run, 120, { kind: "eiderdowager", health: 1 })
       play(run, { attack: true }, 1)
-      playUntil(run, ({ gear }) => gear.lying.length > 0)
+      playUntil(run, ({ ending }) => ending === "won")
+      // Nobody has to go and get it then.
+      playUntil(run, ({ gear }) => gear.prints.length === 1)
     }
   })
 
-  it("are better further in, and for a family that has come far", () => {
-    const tiers = (away: number, renown: number) =>
-      mean(
-        SEEDS.map((seed) => {
-          const gear = createGear(seed, { renown })
-          return drawItem(gear, { away })?.tier ?? 0
-        }),
-      )
-    expect(tiers(9, 0)).toBeGreaterThan(tiers(1, 0))
-    expect(tiers(1, 2)).toBeGreaterThan(tiers(1, 0))
-    expect(tiers(1, 0)).toBeLessThan(1)
-    expect(tiers(90, 9)).toBe(TIERS.length - 1)
+  it("isn't there for who isn't ready for it", () => {
+    const run = newRun({ gone: 0 })
+    expect(run.gear).toMatchObject({ lying: [], due: null })
+  })
+})
+
+describe("finding one", () => {
+  it("takes no more than to walk there", () => {
+    const run = field()
+    lie(run, "knockerCap", 0, 3 * CELL)
+    const events = playUntil(run, ({ gear }) => gear.prints.length > 0, {
+      right: true,
+    })
+    expect(run.gear.prints).toEqual([{ piece: "knockerCap", tier: 0 }])
+    // One of a weapon may have come loose from behind it.
+    expect(run.gear.lying.filter(({ item }) => !isOfWeapon(item))).toEqual([])
+    expect(events.filter(({ type }) => type === "printTaken")).toHaveLength(1)
   })
 
-  it("go with what is worn more often than not", () => {
+  it("changes nothing of who finds it", () => {
+    const run = field()
+    lie(run, "knockerCap")
+    const { stats, hero } = run
+    const { health } = hero
+    play(run, {}, 2)
+    expect(run.gear.prints).toHaveLength(1)
+    expect(run.gear.worn).toEqual({})
+    expect(run.stats).toBe(stats)
+    expect(hero.health).toBe(health)
+  })
+
+  it("waits until it has come down", () => {
+    const run = field()
+    lie(run, "knockerCap")
+    run.gear.lying[0].age = 0
+    play(run, {}, PIECE_FALLS - 2)
+    expect(run.gear.prints).toEqual([])
+    play(run, {}, 4)
+    expect(run.gear.prints).toHaveLength(1)
+  })
+
+  it("has the hero carry it into the next part", () => {
+    const run = newRun({ seed: 2, last: 1 })
+    run.gear.prints = [{ piece: "knockerCap", tier: 0 }]
+    const next = goDeeper(run)
+    expect(next.gear.prints).toEqual(run.gear.prints)
+    expect(next.gear.lying.length + (next.gear.due === null ? 0 : 1)).toBe(1)
+  })
+})
+
+describe("which one it is", () => {
+  const drawn = (part: number, options: GearOptions) =>
+    SEEDS.map((seed) => drawItem(createGear(seed, options), part)?.piece)
+
+  it("is one that the family lacks, as long as there is one", () => {
+    const [lacks, ...others] = pieceNames
+    const known = Object.fromEntries(others.map((name) => [name, 1]))
+    expect(new Set(drawn(1, { known }))).toEqual(new Set([lacks]))
+    // A finer one of what it has is news as well.
+    expect(new Set(drawn(2, { known })).size).toBeGreaterThan(5)
+  })
+
+  it("goes with what the family has more often than not", () => {
     for (const set of setNames) {
-      const goes = SEEDS.filter((seed) => {
-        const gear = createGear(seed, { worn: someOf(set, 1) })
-        const item = drawItem(gear, { away: 1 })
-        return item && setOf(item.piece) === set
-      })
+      const name = pieceNames.find((one) => setOf(one) === set) as PieceName
+      const goes = drawn(0, { known: { [name]: 0 } }).filter(
+        (piece) => piece && setOf(piece) === set,
+      )
       expect(goes.length / SEEDS.length).toBeGreaterThan(1 / setNames.length)
     }
   })
 
-  it("come to an end when there are no more", () => {
+  it("is never the same twice in one run", () => {
     const gear = createGear(1)
-    let count = 0
-    while (drawItem(gear, { away: 1 })) count += 1
-    expect(count).toBe(pieceNames.length)
-  })
-})
-
-describe("what foes are made of", () => {
-  const scrapsOf = ({ gear }: Run) => gear.scraps
-
-  it("is gathered as they fall", () => {
-    const run = bare()
-    for (let i = 0; i < 12; i += 1) win(run)
-    expect(scrapsOf(run)).toBeGreaterThan(0)
-  })
-
-  it("is nothing if they were only called, however often", () => {
-    const run = bare()
-    for (let i = 0; i < 12; i += 1) win(run, { isCopy: true })
-    expect(scrapsOf(run)).toBe(0)
-    expect(run.gear.lying).toEqual([])
-  })
-
-  it("is more for a lord, who has a piece for the family as well", () => {
-    const run = bare()
-    putFoe(run, 120, { kind: "eiderdowager", health: 1 })
-    play(run, { attack: true }, 1)
-    playUntil(run, ({ ending }) => ending === "won")
-    play(run, {}, 30)
-    expect(scrapsOf(run)).toBeGreaterThan(1)
-    expect(run.gear.spoils).toHaveLength(1)
+    const all = pieceNames.map(() => drawItem(gear, 0)?.piece)
+    expect(new Set(all).size).toBe(pieceNames.length)
+    expect(drawItem(gear, 0)).toBeNull()
   })
 })

@@ -27,11 +27,21 @@ const middleOf = ({ box }: Door) => ({
   y: (box.top + box.bottom) / 2,
 })
 
+/** With so many feathers it wins about half of such fights. */
+const FEATHERS = 14
+
+/** Whether it goes and gets back what the hunter has of its family's. */
+export const daresToCall = ({ hero, stats, levels, hoard }: Run) =>
+  hoard.gold > 0 &&
+  hero.health > stats.health * HEALTHY &&
+  Object.values(levels).reduce((sum, level) => sum + level, 0) >= FEATHERS
+
 /** Whether it would rather fight the hunter than run. */
 const isBrave = ({ hunter, hero, stats }: Run) =>
   !!hunter &&
-  hunter.foe.health < stats.damage * BLOWS &&
-  hero.health > stats.health * HEALTHY
+  (hunter.isCalled ||
+    (hunter.foe.health < stats.damage * BLOWS &&
+      hero.health > stats.health * HEALTHY))
 
 /** Whether it leaves the hunter alone, and hopes for as much. */
 export const isShunned = (run: Run): boolean => !!hunterOf(run) && !isBrave(run)

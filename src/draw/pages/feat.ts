@@ -1,3 +1,4 @@
+import { wonBackLine } from "@/src/draw/hunter/telling"
 import type { Legacy } from "@/src/sim/legacy"
 import { parts } from "@/src/sim/parts"
 import { foes } from "@/src/sim/foes"
@@ -14,10 +15,13 @@ const FEW = 3
  * The family has this heir already, as the last. If there is nothing, it is null.
  */
 export const featOf = (
-  { rooms, at, ending, castle, part, seenBefore, hunter }: Run,
+  { rooms, at, ending, castle, part, seenBefore, hunter, hoard, heir }: Run,
   family: Legacy["family"],
 ): string | null => {
-  if (hunter?.isBeaten) return "Beat the Vespergilt, and kept the change"
+  if (hunter?.isBeaten) {
+    const last = hoard.returned.at(-1)
+    return wonBackLine(last?.name === heir.name ? last.gold : 0)
+  }
   if (ending === "won") return null
   const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)
   if (at === castle.boss && lords.length > 0) {

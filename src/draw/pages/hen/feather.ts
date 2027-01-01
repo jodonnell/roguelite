@@ -15,7 +15,9 @@ type Place = Readonly<{ x: number; y: number; angle: number }>
 /** From the middle of an eye to the ring of its levels. */
 export const EYE_REACH = 68
 const RING = 60
-const TAG_DOWN = 86
+const TAG_DOWN = 82
+/** Prices stay clear of the next feather, and one that is too high is the quieter. */
+const TAG = { canPay: 0.84, tooHigh: 0.68 }
 /** The feathers of a chick are shorter, as there is less room. */
 const SHORT = 0.78
 /** What isn't bought yet is unlit, and what is still closed is only a shape. */
@@ -74,6 +76,7 @@ export const createFeather = (
   let isDark = !isOpen(legacy, name)
   let opensIn = OPENS_AFTER
   let drawn = ""
+  let tagSize = 1
 
   const drawRing = (level: number) => {
     ring.clear()
@@ -96,6 +99,7 @@ export const createFeather = (
   const drawTag = (cost: number | null, canPay: boolean, level: number) => {
     plate.clear()
     price.text = cost === null ? "" : String(cost)
+    tagSize = cost === null ? 1 : canPay ? TAG.canPay : TAG.tooHigh
     if (isDark) price.text = ""
     else if (cost === null) {
       if (level >= most) {
@@ -151,6 +155,7 @@ export const createFeather = (
       vane.rotation = angle
       eye.scale.set(large * kicked.now())
       tag.scale.copyFrom(eye.scale)
+      for (const one of [plate, price]) one.scale.set(tagSize)
       // The eye goes out along with the feather.
       const out = 1 - Math.min(1.1, Math.max(0, grown.now()))
       eye.position.set(x + quill.x * out, y + quill.y * out)

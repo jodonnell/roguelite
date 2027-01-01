@@ -6,7 +6,6 @@ import { endingPlate } from "./ending"
 import { family } from "./family"
 import { gatePlate } from "./gate"
 import { heirsPlate } from "./heirs"
-import { keepPlate } from "./keep"
 import { opening } from "./opening"
 import { optionsPlate } from "./options"
 import { pause } from "./pause"
@@ -23,7 +22,6 @@ export const plates = {
   heirs: heirsPlate,
   upgrades: upgradesPlate,
   wardrobe: wardrobePlate,
-  keep: keepPlate,
   summary: family,
   pause,
   cards: cardsPlate,

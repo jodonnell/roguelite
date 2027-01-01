@@ -16,12 +16,10 @@ import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { parts } from "@/src/sim/parts"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
-import { offerWeapon, takeWeapon } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { type SpellName, spells } from "@/src/sim/spells"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { someOf } from "@/test/sim/gear/dress"
 import { HANDS, type HandsName } from "./hands"
 import { type Trouble, watch } from "./watch"
@@ -74,25 +72,6 @@ const levelsFor = (keeper: { random: number }): Levels => {
   return levels
 }
 
-/** Puts a weapon at the feet of the hero, who takes it at once. */
-const arm = (run: Run, weapon: WeaponName) => {
-  const { hero } = run
-  hero.isGrounded = true
-  hero.takeWait = 1
-  run.rooms[run.at].stands.push({ weapon, x: hero.x, y: hero.y })
-  takeWeapon(run)
-}
-
-/** Leaves another weapon in every room, to be changed again and again. */
-const furnish = (run: Run) => {
-  const { unfound } = run
-  run.rooms.forEach((_, room) => {
-    run.unfound = Object.keys(weapons) as WeaponName[]
-    offerWeapon(run, room)
-  })
-  run.unfound = unfound
-}
-
 /** Has the hero begin with whoever lives in the last room, if anybody does. */
 const visit = (run: Run) => {
   const [guest] = run.folk.guests
@@ -112,10 +91,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   // It isn't here to win, but to see all of the castle.
   const isSturdy = hands === "wandering" && draw(keeper, 3) > 0
   const random = draw(keeper, 2 ** 32)
-  // Most have a weapon from the start, each with every hero in turn.
-  const names = [null, ...(Object.keys(weapons) as WeaponName[])]
-  const weapon = names[seed % names.length]
-  // And a set, with the fourth of it still to be found by some.
+  // Most wear a set, and some all of it.
   const sets = [null, ...setNames]
   const set = sets[seed % sets.length]
   const worn = set ? someOf(set, 3 + (seed % 2), seed % TIERS.length) : {}
@@ -130,11 +106,11 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
 
-  /** The stats are made anew with each weapon that it takes. */
+  /** The stats are made anew now and then. */
   let known: Stats | null = null
   const toughen = (run: Run) => {
     if (!isSturdy || run.stats === known) return
-    // What the folk have given it since then isn't lost with a weapon.
+    // What the folk have given it since then isn't lost with them.
     run.stats.health = known?.health ?? 5000
     run.stats.damage *= 3
     if (!known) run.hero.health = run.stats.health
@@ -142,7 +118,6 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   }
   // Every part of the castle has its turn.
   const part = Math.floor(seed / 2) % parts.length
-  const lost = names[(seed + 3) % names.length]
   const start = () => {
     known = null
     const stats = statsOf(heir, levels, { worn })
@@ -155,27 +130,24 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       part,
       last: part,
       candles,
-      gear: { worn, renown: seed % 4 },
+      gear: { worn, known: {} },
       known: knownBy(seed),
       lore: { ...createLore(), small: TOYS[seed % TOYS.length] },
       // Some begin in the small house.
       isBySmallDoor: seed % 5 === 0,
       gone: goneBy(seed),
       left: {
-        lost: lost && { weapon: lost, of: "Wren", far: (seed % 5) / 4 },
         hasWon: seed % 3 === 0,
         grudges: foeNames.slice(seed % foeNames.length).slice(0, 3),
       },
     })
     // Some play with slower foes that do less harm.
     if (seed % 7 === 3) run.help = { harm: 0.6, pace: 0.7 }
-    if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
     const [{ door }] = rooms[boss].exits
     if (isAtBoss) enterRoom(run, boss, door)
     else if (seed % 9 === 2) hide(run, seed)
     else if (seed % 2) visit(run)
-    if (weapon) arm(run, weapon)
     // If it is on a lectern already, that stands empty.
     const isHeld = (name: SpellName) => name === spell || name === pocket
     run.unread = run.unread.filter((other) => !isHeld(other))
@@ -191,7 +163,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const step = (run: Run, input: Input) => {
     const { health } = run.hero
     stepRun(run, input)
-    // A foe that falls just as it takes a weapon heals it to what is real.
+    // A foe that falls just then heals it to what is real.
     if (isSturdy && run.stats !== known) run.hero.health = health
     toughen(run)
   }

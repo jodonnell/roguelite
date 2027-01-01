@@ -1,5 +1,6 @@
 import { openCandles } from "./gate"
-import { craftable } from "./gear/wardrobe"
+import { affordableWeapons } from "./gear/arms"
+import { affordablePieces } from "./gear/wardrobe"
 import { type Legacy, openParts } from "./legacy"
 
 /*
@@ -10,10 +11,14 @@ import { type Legacy, openParts } from "./legacy"
 /** What there is to be seen in each place now. */
 const PLACES = {
   chronicle: ({ deeds }: Legacy): readonly string[] => deeds,
-  /** What there is to wear, how fine it is, and what can be made. */
+  /** The blueprints that came home, and which of them there is gold for. */
   wardrobe: (legacy: Legacy): readonly string[] => [
-    ...Object.entries(legacy.gear.has).map(([piece, tier]) => piece + tier),
-    ...craftable(legacy),
+    ...Object.entries(legacy.gear.prints).flatMap(([piece, tiers]) =>
+      tiers.map((tier) => piece + tier),
+    ),
+    ...affordablePieces(legacy),
+    ...legacy.arms.prints.map((name) => `${name} found`),
+    ...affordableWeapons(legacy),
   ],
   /** The candles, and the ways into deeper parts. */
   gate: (legacy: Legacy): readonly string[] => [

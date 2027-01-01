@@ -2,16 +2,14 @@ import type { Weapon } from "./weapon"
 
 /** Packed for all weathers by somebody who never left. It longs to go off. */
 export const suitcase: Weapon = {
-  name: "Overpacked Suitcase",
-  blurb: "The farther you fall, the harder you land. Jump on enemies!",
-  stats: {
-    damage: 8,
-    push: 1.2,
-    plunge: 1.3,
-    reach: 138,
-    windup: 6,
-    active: 5,
-    recovery: 11,
+  name: "Overpacked Saddlebag",
+  blurb: "Land with a bang. Higher jumps hit harder.",
+  hero: "warhorse",
+  tier: 1,
+  change: ({ damage, reach }) => ({
+    damage: damage * 1.22,
+    // It is no lance, and has to be near for everything.
+    reach: Math.round(reach * 0.78),
     way: "suitcase",
-  },
+  }),
 }

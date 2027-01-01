@@ -476,6 +476,27 @@ describe("a good answer", () => {
     playUntil(run, () => boss.isGrounded)
   })
 
+  it.each(["low", "high"])(
+    "strikes a %s honk back, and she has to swallow it",
+    (which) => {
+      const { run, boss, hero } = attack("honk", { cracks: 1 })
+      hero.safeSteps = 1000
+      const isMeant = (y: number) => y > hero.y - CELL === (which === "low")
+      const near = ({ shots }: Run) =>
+        shots.find(
+          ({ look, x, y }) =>
+            look === "honk" && isMeant(y) && Math.abs(x - hero.x) < 2 * CELL,
+        )
+      playUntil(run, () => !!near(run))
+      const honk = near(run)
+      if (!honk) throw new Error("She hasn't honked")
+      cutShots(run, boxOf(honk))
+      expect(honk.isFriendly).toBe(true)
+      playUntil(run, () => boss.attack === "stuffed", {}, 90)
+      expect(boss.mood).toBe("rest")
+    },
+  )
+
   it("meets her head on, which knocks her out of the air", () => {
     for (const [name, cracks] of [
       ["swoop", 0],

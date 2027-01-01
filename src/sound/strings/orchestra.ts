@@ -30,7 +30,7 @@ export const GROUPS = {
   violas: {
     body: VIOLA,
     isThick: false,
-    desks: 3,
+    desks: 4,
     players: 3,
     side: 0.1,
     wide: 0.25,
@@ -38,7 +38,7 @@ export const GROUPS = {
   celli: {
     body: CELLO,
     isThick: true,
-    desks: 3,
+    desks: 5,
     players: 3,
     side: 0.42,
     wide: 0.25,
