@@ -1,10 +1,11 @@
 import { Container, Graphics } from "pixi.js"
 import { isTimed, timeUsed } from "@/src/sim/clearing"
+import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { clamp01, mix } from "../between"
 
 /*
- * A small window like a wheel, beside the purse. While it counts how long a fight takes, its
+ * A small window like a wheel, at the tip of the health. While it counts how long a fight takes, its
  * light goes out pane by pane. As long as more than half of it is lit, all of the gold for being
  * quick is still there: then the rest turns from gold to honey, and is gone with the last pane.
  */
@@ -55,8 +56,10 @@ export const createDayWheel = () => {
     const left = clamp01(1 - used / ALL) * PANES
     const colors = used <= 1 ? FULL : LESS
     glow.clear()
-    const shine = flare > 0 ? 0.5 * flare : left > 0 ? 0.1 : 0
-    glow.circle(0, 0, OUTER + 10).fill({ color: FULL[0], alpha: shine })
+    const shine = flare > 0 ? 0.7 * flare : left > 0 ? 0.1 : 0
+    glow
+      .circle(0, 0, OUTER + 10 + 16 * flare)
+      .fill({ color: FULL[0], alpha: shine })
     panes
       .clear()
       .circle(0, 0, OUTER + 5)
@@ -66,7 +69,7 @@ export const createDayWheel = () => {
       // The first to go is the one right of the top, as on a clock.
       const lit = clamp01(left - (PANES - 1 - i))
       if (lit <= 0) continue
-      const color = flare > 0 ? "#fff6d0" : colors[i % 2]
+      const color = flare > 0.75 ? "#fff6d0" : colors[i % 2]
       panes.poly(petal(i, lit)).fill(color)
     }
     panes.circle(0, 0, INNER - 3).fill(left > 0 ? "#fff6d0" : DARK)
@@ -75,7 +78,9 @@ export const createDayWheel = () => {
   return {
     view,
     step({ events }: Run) {
-      if (events.some(({ type }) => type === "quick")) flare = 1
+      const isWhole = (event: GameEvent) =>
+        event.type === "quick" && event.isWhole
+      if (events.some(isWhole)) flare = 1
     },
     draw(run: Run, seconds: number) {
       const room = run.rooms[run.at]

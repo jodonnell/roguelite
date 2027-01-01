@@ -16,12 +16,16 @@ const COMES = 9
 const HOLDS = 62
 const GOES = 16
 /** So far over the feet of the hero, over the numbers of blows. */
-const OVER = 262
-const LINE = 58
+const OVER = 296
+const LINE = 62
 /** So far from the edges of what is seen. */
 const CLEAR_TOP = 150
 const CLEAR_SIDE = 210
 const COIN = 17
+
+/** What was done in the fair time, and what took a little longer. */
+const WHOLE = { word: "Swift", size: 58, color: "#ffd45a" } as const
+const PART = { word: "In good time", size: 42, color: "#f0b45c" } as const
 
 type Line = Readonly<{ view: Container; text: Text; born: number }>
 
@@ -38,18 +42,19 @@ const createLine = (
   const text = words(`${word}  +${gold}`, 0, 0, { size, color, hasEdge: true })
   const coin = new Graphics()
   drawCoin(coin, 0, 0, (COIN * size) / 40)
-  const wide = text.width + coin.width
   text.x = -coin.width / 2 - 4
-  coin.x = wide / 2 + 4
+  coin.x = text.width / 2 + 4
   const view = new Container({ children: [text, coin], y })
   view.scale.set(0)
   return { view, text, born }
 }
 
-const eventOf = ({ events }: Run, name: "cleared" | "quick") =>
+const eventOf = <Name extends "cleared" | "quick">(
+  { events }: Run,
+  name: Name,
+) =>
   events.find(
-    (event): event is Extract<GameEvent, { type: "cleared" | "quick" }> =>
-      event.type === name,
+    (event): event is Extract<GameEvent, { type: Name }> => event.type === name,
   )
 
 export const createClearedWords = () => {
@@ -80,13 +85,13 @@ export const createClearedWords = () => {
       if (cleared) {
         drop()
         age = 0
-        const look = { size: 40, color: "#fff0c8", y: 0, born: 0 }
+        const look = { size: 46, color: "#fff0c8", y: 0, born: 0 }
         add(createLine("Cleared", cleared.gold, look))
       }
       const quick = eventOf(run, "quick")
       if (quick && lines.length > 0) {
-        const look = { size: 50, color: "#ffd45a", y: LINE, born: age }
-        add(createLine("Swift", quick.gold, look))
+        const { word, size, color } = quick.isWhole ? WHOLE : PART
+        add(createLine(word, quick.gold, { size, color, y: LINE, born: age }))
       }
       const last = lines.at(-1)
       if (!last) return

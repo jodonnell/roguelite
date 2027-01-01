@@ -75,6 +75,10 @@ export const loot = {
   // Brighter, and at the hero: this is for how it fought.
   quick(event, { ring, beams, glow, glint, after }, run) {
     const at = middleOf(run.hero)
+    if (!event.isWhole) {
+      glow(at, 200, GOLD[0], 20)
+      return
+    }
     ring(at, 240, [GOLD[1], GOLD[0]], 24)
     beams(at, 300, GOLD, 30)
     glow(at, 280, GOLD[1], 22)

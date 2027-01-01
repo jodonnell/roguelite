@@ -39,7 +39,7 @@ export const soundsOfRooms: Sounds = {
   },
   roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.2), foes),
   cleared: (synth) => paid(synth),
-  quick: (synth) => paidMore(synth),
+  quick: (synth, { isWhole }) => paidMore(synth, isWhole),
   lordDoor: (synth, { lord, isKnown }) => playLordDoor(synth, lord, isKnown),
   throughDoor: (synth, { lord, beat, near }) =>
     playThroughDoor(synth, lord, beat, near),

@@ -45,10 +45,14 @@ export const paid = (synth: Synth) => {
   glow(later(synth, 0.42), pitchOf("Bb4"), 0.06, 1.2)
 }
 
-/** It was quick as well: the same chord opens upwards, and its highest note stays. */
-export const paidMore = (synth: Synth) => {
-  ;["G4", "Bb4", "D5", "G5"].forEach((note, i) => {
-    const isLast = i === 3
+/**
+ * It was quick as well: the same chord opens upwards, and its highest note stays. It stops
+ * on its way, and softer, for who was only a little slow.
+ */
+export const paidMore = (synth: Synth, isWhole: boolean) => {
+  const notes = isWhole ? ["G4", "Bb4", "D5", "G5"] : ["G4", "Bb4"]
+  notes.forEach((note, i) => {
+    const isLast = i === notes.length - 1
     const shape = { after: 0.12 + i * 0.11, attack: 0.05 }
     const from = pitchOf(note)
     const length = isLast ? 1.9 : 0.8
