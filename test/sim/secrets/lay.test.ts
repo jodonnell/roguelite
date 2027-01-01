@@ -22,7 +22,7 @@ import { FAMILY_STEPS } from "@/src/sim/secrets/family"
 import { createFoe } from "@/src/sim/stepFoes"
 import { homeOf } from "@/src/sim/folk/ajar"
 import { hurtHero } from "@/src/sim/hurt"
-import { newRun, play, playUntil } from "../play"
+import { drawRun, newRun, play, playUntil } from "../play"
 import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
 import { isOddment, partsOf, pieceIn, solve } from "@/src/sim/secrets/secret"
 import { askedOf } from "@/src/sim/stepFurniture"
@@ -83,7 +83,7 @@ describe("the secrets of a castle", () => {
   })
 
   it("are the same for the same seed, and leave the rest as it is", () => {
-    const [one, other] = [1, 2].map(() => newRun({ seed: 3 }))
+    const [one, other] = [1, 2].map(() => drawRun({ seed: 3 }))
     expect(one.secrets).toEqual(other.secrets)
     const without = newRun({ seed: 3, panes: allBut("inTurn") })
     expect(without.random).toBe(one.random)

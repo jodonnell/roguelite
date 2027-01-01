@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
 
@@ -41,6 +42,10 @@ export const longGoodbye = emblem((cut) => {
     colors: ["#b896ff", "#8a62dc"],
     light: 1.15,
     cut: (x, y) => (x - y > 26 ? 1 : 0),
+    strokes: [
+      line([2, -8, 10, -6, 17, -12], 2.6, { paint: "#3a2470" }),
+      line([-10, -20, -4, -18], 2.4, { paint: "#3a2470" }),
+    ],
     isSoft: true,
   })
   for (const y of [-29, -14]) {

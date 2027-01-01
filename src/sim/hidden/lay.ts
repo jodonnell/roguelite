@@ -53,9 +53,20 @@ const hostsIn = (run: Run): number[] => {
 
 type Fit = Readonly<{ door: number; column: number; row: number }>
 
+/** Whether a room of this kind would be in the way of nothing at a place on the map. */
+const freeOn = (run: Run, kind: HiddenName) => {
+  const map = mapOf(run)
+  const { screens } = planOf(kind)
+  return ({ column, row }: { column: number; row: number }) =>
+    screens.every(
+      (one) =>
+        !map.has(placeKey({ column: column + one.column, row: row + one.row })),
+    )
+}
+
 /** Where on the map it can go, so that one of its doors is at a screen of this room. */
 const fitsBy = (run: Run, kind: HiddenName, host: number): Fit[] => {
-  const map = mapOf(run)
+  const isFree = freeOn(run, kind)
   const plan = planOf(kind)
   const { column, row } = run.castle.rooms[host]
   return run.rooms[host].screens.flatMap((at) =>
@@ -65,18 +76,24 @@ const fitsBy = (run: Run, kind: HiddenName, host: number): Fit[] => {
         column: column + at.column - right - screen.column,
         row: row + at.row - down - screen.row,
       }
-      const isFree = plan.screens.every(
-        (one) =>
-          !map.has(
-            placeKey({
-              column: place.column + one.column,
-              row: place.row + one.row,
-            }),
-          ),
-      )
-      return isFree ? [{ door, ...place }] : []
+      return isFree(place) ? [{ door, ...place }] : []
     }),
   )
+}
+
+/** The free place on the map that is nearest to this room, though not next to it. */
+const fitNear = (run: Run, kind: HiddenName, host: number): Fit => {
+  const isFree = freeOn(run, kind)
+  const { column, row } = run.castle.rooms[host]
+  for (let far = 1; ; far += 1) {
+    for (let right = -far; right <= far; right += 1) {
+      const down = far - Math.abs(right)
+      for (const by of [down, -down]) {
+        const place = { column: column + right, row: row + by }
+        if (isFree(place)) return { door: 0, ...place }
+      }
+    }
+  }
 }
 
 /** Builds it there, behind a way in that is put at that place of the host. */
@@ -185,9 +202,17 @@ const placeNobody = (run: Run, keeper: Keeper, { worn }: Lore) => {
   }
   // Rather where there is also room for whoever strikes the lamp.
   const all = [...hosts, ...othersIn(run, hosts)]
-  ;[aside + 1, aside].some((wide) =>
+  const isThere = [aside + 1, aside].some((wide) =>
     all.some((room) => isPutIn(room, { aside: wide, over })),
   )
+  if (isThere || !isBed) return
+  // One goes under it and through no wall, so his hall doesn't have to be next door.
+  for (const room of all) {
+    const [spot] = shuffled(keeper, spotsIn(run, room, { aside, over }))
+    if (!spot) continue
+    build(run, UNDER_BED, room, fitNear(run, UNDER_BED, room), spot)
+    return
+  }
 }
 
 /** Somewhere on the map where nothing else is. */

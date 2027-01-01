@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { strips } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -17,6 +18,12 @@ export const nimbleWrists = emblem((cut) => {
   cut([-20, -12, 0, -18, 22, -8, 20, 16, 12, 28, -10, 28, -20, 14], {
     ...leather,
     cut: strips(1.1, 24),
+    strokes: [
+      // Three seams on its back, as on gloves for church
+      line([-9, -8, -8, 2, -4, 10], 2.6, { paint: "#7a3a24" }),
+      line([1, -12, 2, -2, 3, 9], 2.6, { paint: "#7a3a24" }),
+      line([11, -9, 11, 0, 9, 9], 2.6, { paint: "#7a3a24" }),
+    ],
     isSoft: true,
   })
   const ring = { colors: ["#ffe27a", "#ffd04a"], light: 1.1, lead: 4 }

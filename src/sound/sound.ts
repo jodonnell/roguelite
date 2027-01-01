@@ -20,11 +20,15 @@ type Sound = Readonly<{
 
 /** What is left of the music while the game is paused, and after a hard blow. */
 const PAUSED_MUSIC = 0.4
-const DIPPED_MUSIC = 0.3
-const DIP_SECONDS = 0.35
+export const DIPPED_MUSIC = 0.3
+export const DIP_SECONDS = 0.35
 
 /** These are loud, and many can come at once. Warnings are never turned down. */
-const BLOWS: ReadonlySet<Cue["type"]> = new Set(["foeHit", "foeFell", "clang"])
+export const BLOWS: ReadonlySet<Cue["type"]> = new Set([
+  "foeHit",
+  "foeFell",
+  "clang",
+])
 
 /** How often the music goes on. Not by frames: those may be slow or late. */
 const MUSIC_TURN_MS = 50
@@ -37,7 +41,7 @@ const WAYS: Partial<Record<Cue["type"], number>> = {
   foeStrike: 0.2,
   foeHit: 0.12,
 }
-const waysOf = (cue: Cue) =>
+export const waysOf = (cue: Cue) =>
   cue.type === "trap" && cue.act === "windup" ? WAYS.foeWindup : WAYS[cue.type]
 
 /** The music, which makes way for what the hero has to hear. */
@@ -59,6 +63,7 @@ const createBand = (context: AudioContext, { music }: Output) => {
       if (cue.type === "heroHurt") {
         dippedUntil = context.currentTime + DIP_SECONDS
       }
+      if (cue.type === "revenge") conductor?.tell(cue.what)
       const seconds = waysOf(cue)
       if (seconds) conductor?.makeWay(seconds)
     },

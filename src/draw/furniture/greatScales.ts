@@ -38,6 +38,8 @@ const IRON = "#3d4488"
 const MOON = "#fff2b4"
 const GOLD = "#ffcf5a"
 const DANGER = "#ff3a1e"
+/** How dark all of it is but the pans, while he is there: nothing may outshine him. */
+const DIMMED = { brass: 0.62, iron: 0.5 }
 
 const brass = (round = 10) => ({
   deep: BRASS_DEEP,
@@ -358,6 +360,12 @@ const promiseOf = (run: Run, side: Direction, y: number): number => {
   return Math.min(1, (fall + PLUNGE_FALL) / MEET_FORCE)
 }
 
+/** So much of its light a thing keeps: of its blue a little more, as in the dark. */
+const shadeOf = (part: number) => {
+  const shade = Math.round(255 * part)
+  return (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.85))
+}
+
 /** The pan that he will come down in, as soon as that is seen. */
 const threatenedBy = (run: Run): Direction | null => {
   const him = himIn(run)
@@ -426,6 +434,8 @@ export const greatScales: FurnitureLook = {
         ...crowd,
       ],
     })
+    /** From 0 to 1, as he comes and goes. */
+    let dim = 1
     /** They tremble for a while after something has come down. */
     let shake = 0
     let time = 0
@@ -446,6 +456,7 @@ export const greatScales: FurnitureLook = {
         wasTurn = piece.turn
         wasHookX = hookX
         const him = himIn(run)
+        dim = mix(dim, him ? 1 : 0, 0.05)
         const isHanging = him?.attack === "hang" && him.mood !== "rest"
         // It rolls to where he wants it, and back over the middle.
         const wanted = isHanging ? him.x : MIDDLE
@@ -460,6 +471,12 @@ export const greatScales: FurnitureLook = {
         if (what === "dips") shake = Math.max(shake, 0.35)
       },
       draw(run, alpha) {
+        for (const one of [arm, boss, rail, hook, ...chains]) {
+          one.tint = shadeOf(mix(1, DIMMED.brass, dim))
+        }
+        for (const one of [post, under, face]) {
+          one.tint = shadeOf(mix(1, DIMMED.iron, dim))
+        }
         const turn = mix(wasTurn, piece.turn, alpha)
         const angle = turn * MOST_TURN
         const tremble = Math.sin((time + alpha) * 1.7) * shake

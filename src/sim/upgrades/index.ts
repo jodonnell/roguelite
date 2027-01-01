@@ -8,6 +8,7 @@ import { dogEar } from "./dogEar"
 import { doorKnocker } from "./doorKnocker"
 import { fallingPiano } from "./fallingPiano"
 import { fireflyJar } from "./fireflyJar"
+import { footedPurse } from "./footedPurse"
 import { firmHandshake } from "./firmHandshake"
 import { heavyHandle } from "./heavyHandle"
 import { heavyHeels } from "./heavyHeels"
@@ -55,6 +56,7 @@ export const upgrades = {
   fallingPiano,
   fireflyJar,
   firmHandshake,
+  footedPurse,
   heavyHandle,
   heavyHeels,
   helpingHand,

@@ -17,6 +17,7 @@ import {
   type Spot,
   wayThrough,
 } from "./flight"
+import { isAfterLucky } from "@/src/sim/lucky/lucky"
 import { takePurse } from "./hoard"
 import { type Hunter, hunterOf, hungerFor, patienceFor } from "./hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
@@ -378,7 +379,7 @@ export const stepHunter = (run: Run) => {
   // It doesn't visit lords, and nobody on the way in to one.
   const isOutOfIt = isGoingIn(run)
   if (isOutOfIt && hunter.mood === "hunts") loseTrail(run, hunter)
-  if (hunter.mood === "prowls" && !isOutOfIt) {
+  if (hunter.mood === "prowls" && !isOutOfIt && !isAfterLucky(run)) {
     hunter.appetite = Math.min(1, hunter.appetite + 1 / patienceFor(run.gold))
     if (hunter.appetite === 1 && canCome(run, hunter)) {
       setMood(hunter, "hunts")

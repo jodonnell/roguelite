@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { strips } from "@/src/draw/glass/cuts"
 import { limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -21,6 +22,12 @@ export const politeHelm = emblem((cut) => {
       colors: ["#e0963a", "#f4b050", "#c87e2c"],
       light: 1,
       cut: strips(0.12, 19),
+      strokes: [
+        // Oak leaves, engraved
+        line([-22, 24, -8, 19, 0, 24, 8, 19, 22, 24], 3, { paint: "#6a2c38" }),
+        line([-16, -22, 0, -26, 16, -22], 3, { paint: "#6a2c38" }),
+        line([12, -32, 19, -22, 22, -8], 3, { paint: "#fff0c0" }),
+      ],
     },
   )
   cut([-19, -8, 19, -8, 17, 6, -17, 6], {

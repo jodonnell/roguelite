@@ -1,6 +1,10 @@
 import { defineConfig } from "vitest/config"
+import { createHash } from "node:crypto"
+import { readdirSync, readFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
+import { join } from "node:path"
 import { fileURLToPath, URL } from "node:url"
+import { keepReplays, tellVersion } from "./scripts/replay/plugin.ts"
 import { LongestFirst } from "./test/setup/order.ts"
 
 /**
@@ -9,8 +13,35 @@ import { LongestFirst } from "./test/setup/order.ts"
  */
 const HALF_OR_LESS = Math.max(2, Math.floor(availableParallelism() / 2) - 1)
 
+/** Whatever changes here may change what a run that was kept is like: see `kept.ts`. */
+const RULES = ["src/sim", "src/session"]
+
+/** The same for two builds that have the same rules. */
+const rulesVersion = (): string => {
+  const hash = createHash("sha256")
+  for (const folder of RULES) {
+    const path = new URL(folder, import.meta.url).pathname
+    const files = readdirSync(path, { recursive: true, encoding: "utf8" })
+    for (const file of files.filter((one) => one.endsWith(".ts")).toSorted()) {
+      hash.update(file).update(readFileSync(join(path, file)))
+    }
+  }
+  return hash.digest("hex").slice(0, 16)
+}
+
 export default defineConfig({
   base: "./",
+  plugins: [
+    tellVersion(),
+    keepReplays(),
+    {
+      // In the page, and not in the code, so that `npm run dev` has it anew each time.
+      name: "rules-version",
+      transformIndexHtml: () => [
+        { tag: "meta", attrs: { name: "rules", content: rulesVersion() } },
+      ],
+    },
+  ],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),

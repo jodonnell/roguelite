@@ -30,6 +30,8 @@ export type Stats = {
   bounce: number
   /** What it gets of the gold there is: 1 is all as it comes. */
   goldShare: number
+  /** The part of its purse that finds its way home if it falls: see `heaps.ts`. */
+  homeShare: number
   /** How many times as much a blow takes from a foe that is open to it. */
   edge: number
   /** How far a swing gets, from the middle of the body. */
@@ -254,6 +256,7 @@ export const PLAIN_STATS = {
   ownDash: null,
   plunge: 1.2,
   goldShare: 1,
+  homeShare: 0.25,
   fireflies: 0,
   fireflyDamage: 0,
   fireflyRest: 0,
