@@ -273,12 +273,20 @@ export const createView = (
     homeward,
     createBellWords(hands),
   ]
-  // By these names `scripts/film/clear.ts` takes them away, to see what is behind them.
+  // By these names `clear.ts` and `why.ts` in `scripts/film/` take them away, to see
+  // what is behind them.
   for (const [name, one] of [
     ["foes", foes.view],
     ["foes over", foes.over],
     ["hero", hero.view],
     ["sparks", effects.front],
+    ["shots", shots.view],
+    ["traps", traps.view],
+    ["traps", traps.front],
+    ["furniture", furniture.view],
+    ["furniture", furniture.between],
+    ["furniture", furniture.front],
+    ["spikes", spikes.view],
   ] as const) {
     one.label = name
   }

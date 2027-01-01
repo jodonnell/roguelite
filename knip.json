@@ -7,6 +7,8 @@
     "scripts/sheets/page.ts",
     "scripts/film/page.ts",
     "scripts/film/clear.ts",
+    "scripts/film/why.ts",
+    "scripts/film/hitsWorker.ts",
     "scripts/film/noNode.ts",
     "scripts/replay/page.ts",
     "scripts/sounds/page.ts",
