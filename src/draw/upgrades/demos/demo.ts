@@ -18,4 +18,6 @@ export type Demo = Readonly<{
   isBehind?: true
   /** What happens to the hero without a key, by the step in which it does. */
   happens?: Readonly<Record<number, (run: Run) => void>>
+  /** Somebody for whom it is something else shows it in every second round, on this floor. */
+  next?: Demo
 }>

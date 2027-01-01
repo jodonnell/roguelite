@@ -84,7 +84,7 @@ describe("bees", () => {
   })
 
   it("leave one by one, with each stroke, for the foe that it points at", () => {
-    const run = facing("#..@.....c.......#")
+    const run = facing("#..@...c.........#")
     expect(outOf(run)).toHaveLength(0)
     for (const count of [1, 2]) {
       swing(run)
@@ -111,7 +111,7 @@ describe("bees", () => {
   })
 
   it("all go for another foe that is pointed at", () => {
-    const run = facing("#.c....@....c....#")
+    const run = facing("#....c.@.c.......#")
     const [left, right] = foesOf(run)
     swing(run)
     swing(run)
@@ -232,11 +232,11 @@ describe("bees", () => {
       return health - foe.health
     }
     const near = stings(heroes.beekeeper.stats.reach - 10)
-    expect(near).toBeGreaterThan(1.5 * stings(HEARS * 0.7))
+    expect(near).toBeGreaterThan(1.5 * stings(HEARS - 20))
   })
 
-  it("stop a foe as they come down on it", () => {
-    const run = facing("#..@.......c.....#")
+  it("stop a foe as they come down on its honey", () => {
+    const run = facing()
     const [foe] = foesOf(run)
     const { health } = foe
     swing(run)

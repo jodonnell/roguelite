@@ -80,6 +80,7 @@ import { kinFilms } from "./kin"
 import { paceFilms } from "./pace"
 import { luckyFilms } from "./luckyOne"
 import { doorwardFights } from "./doorward"
+import { beekeeperFilms } from "./beekeeper"
 import { warhorseFilms } from "./warhorse"
 import { wildFilms } from "./wild"
 import { wildFights } from "./wildFight"
@@ -1258,6 +1259,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-fork": () => horseWith("toastingFork"),
   "horse-air": () => horseWith("weathervaneShoe", 34),
   ...firstHourFilms,
+  ...beekeeperFilms,
   ...warhorseFilms,
   ...heapFilms,
   ...kinFilms,

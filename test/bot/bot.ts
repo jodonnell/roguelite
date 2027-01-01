@@ -60,15 +60,7 @@ import {
   TRICKS,
 } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
-import {
-  boatIn,
-  horseIn,
-  mindOf,
-  SENDS_FROM,
-  statsIn,
-  swarmIn,
-  thinkOn,
-} from "./mind"
+import { boatIn, horseIn, mindOf, statsIn, swarmIn, thinkOn } from "./mind"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { ShotLook } from "@/src/sim/shots"
 import { recordFor, strikeAt } from "./record"
@@ -530,15 +522,8 @@ export const createBot = (
       )
       return
     }
-    const { ownAttack } = run.stats
-    if (ownAttack === "foxglove" || ownAttack === "beekeeper") {
-      const isNear = ownAttack === "beekeeper"
-      spotsToCastFrom(
-        run,
-        ways.spots,
-        box,
-        isNear ? SENDS_FROM : undefined,
-      ).forEach((steps, spot) =>
+    if (run.stats.ownAttack === "foxglove") {
+      spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
         goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
       )
       return
@@ -841,6 +826,12 @@ export const createBot = (
     const danger = dangerIn(run)
     const lure = luring.isOn ? lureIn(run) : undefined
     let isSetOff = lure?.state !== ""
+    const ringLamp = (box: Box, t: number) => {
+      const lit = lamp(hero.facing)
+      if (!lit || hasRung || !overlaps(box, lit)) return
+      hasRung = true
+      worth += STRIKES_LAMP * (1 - t / 130)
+    }
     const hitIn = (
       box: Box,
       plain: number,
@@ -946,11 +937,7 @@ export const createBot = (
         hasRung = true
         worth += will * (1 - t / 130)
       }
-      const lit = lamp(hero.facing)
-      if (lit && stops && !hasRung && overlaps(box, lit)) {
-        hasRung = true
-        worth += STRIKES_LAMP * (1 - t / 130)
-      }
+      if (stops) ringLamp(box, t)
       if (!isSetOff && lure) {
         const isMet = boxesOfLure(lure, run).some((one) => overlaps(box, one))
         // It counts on where they will be by then.
@@ -1060,6 +1047,9 @@ export const createBot = (
       thinkOn(mind)
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
       const stung = swarm?.step(others) ?? 0
+      // Her dipper hurts nobody, but it knocks at things as well as any blade.
+      const dab = swarm?.dab()
+      if (dab) ringLamp(dab, t)
       if (!goal.isFlight) worth += stung * (1 - t / 130)
       for (const thrown of boat?.step(others) ?? []) {
         hitIn(thrown.box, thrown.damage, t + thrown.after, "knack", thrown)
