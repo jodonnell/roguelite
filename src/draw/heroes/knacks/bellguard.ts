@@ -8,10 +8,10 @@ import {
   TOLL_STEPS,
 } from "@/src/sim/heroes/knacks/bellguard"
 import { isUnhurried } from "@/src/sim/heroes/knacks/bell/clapper"
-import { isReeling } from "@/src/sim/heroes/knacks/bell/payBack"
+import { isReeling, REELS_STEPS } from "@/src/sim/heroes/knacks/bell/payBack"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
-import { mix, placeOf } from "../../between"
+import { clamp01, mix, placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
 import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
@@ -479,7 +479,9 @@ export const bellguard: KnackLook = {
             at.y - reeling.height - 30 + depth * 16,
           )
           const left = (knack.reeling?.until ?? 0) - run.step
-          one.scale.set((1.15 + depth * 0.25) * Math.min(1, left / 10))
+          // They come out after the blow, or they would hide how hard it was.
+          const size = clamp01(Math.min(REELS_STEPS - left, left) / 10)
+          one.scale.set((1.15 + depth * 0.25) * size)
           one.rotation = Math.sin(time * 0.5 + i * 1.7) * 0.5
         })
         const all = foes.filter((foe) => dazed.has(foe.id) && foe !== reeling)
