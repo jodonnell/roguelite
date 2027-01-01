@@ -18,7 +18,7 @@ jobs:
   # What gets to main and start was tested as claude/joined, mostly as the very same commit.
   # Then it isn't tested again. If this fails or is skipped, all tests run.
   passed:
-    if: "${{ github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'start' || github.ref_name == 'claude/ci') && !startsWith(github.event.head_commit.message, 'Done: ') }}"
+    if: "${{ github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'start') && !startsWith(github.event.head_commit.message, 'Done: ') }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
