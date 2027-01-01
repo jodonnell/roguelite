@@ -3,6 +3,8 @@ import {
   comingFrom,
   fallingIn,
   flyingIn,
+  MAP_CORNER,
+  OWN_CORNER,
   throwerAt,
 } from "@/src/draw/danger/edges"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
@@ -70,6 +72,31 @@ describe("the mark of what is about to fly into the picture", () => {
   })
 })
 
+describe("a mark in a corner", () => {
+  /** In pixels of the picture. */
+  const markOf = (place: Partial<Shot>, hero: typeof HERO) => {
+    const mark = comingFrom(shotAt(place), SEEN, hero)
+    if (!mark) throw new Error("There is no mark")
+    return { x: mark.x - SEEN.x, y: mark.y - SEEN.y }
+  }
+  const high = 150
+  const atTop = { x: SEEN.x + 200, y: 100 }
+
+  it("is beside the health and the map, and not under them, on its own edge", () => {
+    const fromLeft = markOf({ y: high }, { ...atTop, y: high })
+    expect(fromLeft.x).toBeLessThan(100)
+    expect(fromLeft.y).toBeGreaterThan(OWN_CORNER.bottom)
+    const falls = { x: atTop.x, y: -100, vx: 0, vy: 6 }
+    const fromAbove = markOf(falls, atTop)
+    expect(fromAbove.y).toBeLessThan(100)
+    expect(fromAbove.x).toBeGreaterThan(OWN_CORNER.right)
+    const right = { x: SEEN.x + STAGE_WIDTH - 200, y: 100 }
+    const atMap = markOf({ ...falls, x: right.x }, right)
+    expect(atMap.y).toBeLessThan(100)
+    expect(atMap.x).toBeLessThan(MAP_CORNER.left)
+  })
+})
+
 describe("the mark of what can't come in", () => {
   it("isn't there for what bursts on a wall first", () => {
     expect(comingFrom(shotAt({}), SEEN, HERO, EMPTY)).not.toBeNull()
@@ -107,14 +134,15 @@ describe("the mark of who strikes from out of the picture", () => {
 })
 
 describe("the mark of a thing of the room that falls in", () => {
+  const MIDDLE = { ...HERO, x: SEEN.x + STAGE_WIDTH / 2 }
   const falling = (kind: "inkNib" | "jelly", speed: number) => {
-    const piece = createPiece(kind, 1, HERO.x, -100)
+    const piece = createPiece(kind, 1, MIDDLE.x, -100)
     return Object.assign(piece, { state: "falls", wasY: piece.y - speed })
   }
 
   it("is over where it comes down", () => {
-    const mark = fallingIn(falling("inkNib", 12), SEEN, HERO)
-    expect(mark?.x).toBeCloseTo(HERO.x)
+    const mark = fallingIn(falling("inkNib", 12), SEEN, MIDDLE)
+    expect(mark?.x).toBeCloseTo(MIDDLE.x)
     expect(mark?.y).toBeLessThan(STAGE_HEIGHT / 4)
   })
 

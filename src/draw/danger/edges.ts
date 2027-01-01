@@ -1,4 +1,5 @@
 import { Container, Graphics, GraphicsContext } from "pixi.js"
+import { clamp } from "@/src/sim/between"
 import { FOE_GRAVITY, type Foe } from "@/src/sim/foes/foe"
 import type { FurnitureName } from "@/src/sim/furniture"
 import type { Piece } from "@/src/sim/furniture/piece"
@@ -31,6 +32,30 @@ const mark = () => {
     .poly(wedge)
     .fill(CORE)
   return shape
+}
+
+/** Here are the hero's health and spells, and there is the map: a mark isn't seen on them. */
+export const OWN_CORNER = { left: 0, right: 420, bottom: 330 }
+export const MAP_CORNER = { left: 1440, right: STAGE_WIDTH, bottom: 310 }
+
+/** The place at the edge of the picture that is nearest to this, and where a mark is seen. */
+const edgeAt = (
+  at: Readonly<{ x: number; y: number }>,
+  { x, y, scale }: Corner,
+) => {
+  const place = {
+    x: clamp((at.x - x) * scale, IN, STAGE_WIDTH - IN),
+    y: clamp((at.y - y) * scale, IN, STAGE_HEIGHT - IN),
+  }
+  for (const corner of [OWN_CORNER, MAP_CORNER]) {
+    const { left, right, bottom } = corner
+    const isOn = place.x > left && place.x < right && place.y < bottom
+    if (!isOn) continue
+    // It stays at the edge that it comes over.
+    if (place.y > IN) place.y = bottom + IN
+    else place.x = corner === OWN_CORNER ? right + IN : left - IN
+  }
+  return { x: x + place.x / scale, y: y + place.y / scale }
 }
 
 type Coming = Readonly<{ x: number; y: number; angle: number; steps: number }>
@@ -75,8 +100,7 @@ export const comingFrom = (
       return null
     const before = placeAt(steps - EVERY)
     return {
-      x: Math.max(x + IN, Math.min(right - IN, at.x)),
-      y: Math.max(y + IN, Math.min(bottom - IN, at.y)),
+      ...edgeAt(at, { x, y, scale }),
       angle: Math.atan2(at.y - before.y, at.x - before.x),
       steps: steps + waits,
     }
@@ -143,8 +167,7 @@ export const throwerAt = (
   if (at.x > x && at.x < right && at.y > y && at.y < bottom) return null
   if (Math.hypot(at.x - hero.x, at.y - hero.y) > WITHIN) return null
   return {
-    x: Math.max(x + IN, Math.min(right - IN, at.x)),
-    y: Math.max(y + IN, Math.min(bottom - IN, at.y)),
+    ...edgeAt(at, { x, y, scale }),
     angle: Math.atan2(hero.y - at.y, hero.x - at.x),
     steps: Math.max(0, WINDS_UP - moodSteps),
   }
