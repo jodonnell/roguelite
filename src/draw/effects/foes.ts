@@ -302,12 +302,12 @@ export const foes = {
     say("bonk!", { x, y: y - 90 }, { color: "#ffe08a", size: 0.9 })
     shakeBy(24)
   },
-  grief(event, { burst, ring, glow, say, shakeBy }, run) {
+  grief(event, { burst, glow, say, shakeBy }, run) {
     const { x, y, what } = event
-    ring(event, 240, GOLD)
-    glow(event, 240, GOLD[0])
+    // It lies open now, and that has a sign of its own: this is to leave it room.
+    glow(event, 200, GOLD[0], 12)
     burst(event, {
-      count: 18,
+      count: 9,
       colors: [...GOLD, WHITE],
       vy: -8,
       speed: 14,

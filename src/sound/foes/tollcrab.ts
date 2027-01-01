@@ -260,7 +260,7 @@ export const tollcrab: Partial<FoeVoice> = {
   },
 }
 
-/** It has hurt itself. What rang, and then the stars that it sees. */
+/** It has hurt itself. What rang. That it lies open now is heard as with every lord. */
 export const comeToGrief = (synth: Synth, what: Bonk) => {
   if (what === "robbed") {
     // It gropes for what isn't there: one note that asks.
@@ -279,10 +279,6 @@ export const comeToGrief = (synth: Synth, what: Bonk) => {
   const length = isBell ? 2 : 0.4
   bell(synth, { pitch: pitch[what], length, loud: 0.6, bent: 0.04 })
   tone(synth, { from: 190, to: 60, length: 0.2, loud: 0.45 })
-  ;[1568, 1319, 1760, 1397].forEach((star, i) => {
-    const after = 0.18 + i * 0.13
-    tone(synth, { from: star, after, length: 0.16, loud: 0.1 })
-  })
 }
 
 /** Its bell cracks further. After that it is deeper, and more out of tune. */

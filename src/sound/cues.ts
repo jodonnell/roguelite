@@ -64,6 +64,8 @@ export type Cue = Readonly<
         foe: FoeName
         damage: number
         isCrit?: true
+        /** It did little: a lord was not open to it. */
+        isDull?: true
         streak: number
         /** Whose own weapon it was, or null if something else has hit. */
         hero: HeroName | null
@@ -84,6 +86,8 @@ export type Cue = Readonly<
     | ({ type: "foeStrike"; turn: number } & OfFoe)
     /** It has done what it could. It may be that a wall has stopped it. */
     | ({ type: "foeRest"; hasRammed: boolean } & OfFoe)
+    /** A lord lies open from now on. */
+    | { type: "opens"; foe: FoeName }
     /** What these had begun to say has no more reason. */
     | { type: "hush"; voices: readonly Maker[] | "all" }
     /** A leaf, this many cells long, begins to give way. */

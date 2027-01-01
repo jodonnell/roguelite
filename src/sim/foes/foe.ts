@@ -22,6 +22,7 @@ import type { Tray } from "./butlerflyTray"
 import type { Tall } from "./tallboyarBody"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
+import type { Opening } from "./opening"
 
 /**
  * Every attack goes through these in turn, so that it can always be seen coming:
@@ -264,6 +265,8 @@ export type FoeKind = Readonly<{
   isTugged?: (foe: Foe, run: Run) => boolean
   /** How many times over a blow counts now. Once, if nothing is said. */
   softness?: (foe: Foe) => number
+  /** How a lord lies open now, if it does: see `opening.ts`. */
+  opening?: (foe: Foe, run: Run) => Opening | null
   /**
    * What it lets go of as it falls, if it has never struck, so that it has done what it
    * is there for. It has to be seen coming, as an attack is. A champion has its trick.

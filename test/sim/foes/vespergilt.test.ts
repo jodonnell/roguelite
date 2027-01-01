@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { BAT_SPEED, isBat, isOpen, REACH } from "@/src/sim/foes/vespergilt"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isOpen as liesOpen } from "@/src/sim/foes/opening"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -256,6 +257,17 @@ describe("the vespergilt itself", () => {
     }
     expect(lostBy("rush", "windup")).toBeLessThan(lostBy("rush", "rest"))
     expect(lostBy("purse", "windup")).toBeCloseTo(lostBy("rush", "rest"))
+  })
+
+  it("lies open as it breathes, and not as it gathers itself to go on", () => {
+    const { run, foe, hero } = meet(260)
+    hero.safeSteps = 1e9
+    playUntil(run, () => foe.mood === "strike")
+    expect(liesOpen(foe, run)).toBe(false)
+    playUntil(run, () => liesOpen(foe, run))
+    const { attack } = foe
+    playUntil(run, () => !liesOpen(foe, run))
+    expect([attack, "stands"]).toContain(foe.attack)
   })
 
   it("breathes after a go, but less if somebody stays right beside it", () => {
