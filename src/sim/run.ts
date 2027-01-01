@@ -9,6 +9,7 @@ import { stepCandles } from "./candles/stepCandles"
 import { arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { carryOver } from "./carry"
+import { stepClearing } from "./clearing"
 import { boldnessAt } from "./climb"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
@@ -464,6 +465,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepHunter(run)
   stepWay(run)
   stepSiege(run)
+  stepClearing(run)
   stepFolk(run)
   for (const { react } of quirks) react?.(run)
   stepCandles(run)

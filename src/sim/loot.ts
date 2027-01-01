@@ -1,6 +1,7 @@
 import { type Body, createBody, moveBody } from "./body"
 import { cakeWorth, isCaught, isTimid, scamper } from "./candles/timidTaper"
 import { CELL, type Grid } from "./grid"
+import type { PropKind } from "./props"
 import { draw } from "./random"
 import { goOverEdge, hopOut } from "./spikes"
 import type { Run } from "./state"
@@ -16,6 +17,8 @@ export type Loot = Body & {
   isTaken: boolean
   /** It has met a foe on its way, and bitten it. */
   hasBitten?: boolean
+  /** It comes to the hero by itself, and is there at this age. */
+  due?: number
   /** The place it hops to, out of spikes, and how high it has to be first. */
   over: { x: number; y: number } | null
 }
@@ -34,6 +37,10 @@ const HAD_WITHIN = 46
 const TAKEN_SPEED = 20
 /** Gold comes in at most this many coins, which are worth more then. */
 const MOST_COINS = 14
+/** What is paid to the hero sets out at this age, and the first and the last are there at these. */
+const SENT_FORCE = 1.15
+const SENT_AT = 11
+const THERE = { first: 23, last: 32 } as const
 
 /** Has something fly out, with its middle at this place. */
 const spill = (
@@ -72,6 +79,18 @@ export const scatterGold = (
   }
 }
 
+/** Spills gold that comes to the hero by itself, wherever it is, coin after coin. */
+export const sendGold = (run: Run, total: number, x: number, y: number) => {
+  const { loot } = run.rooms[run.at]
+  const before = loot.length
+  scatterGold(run, total, x, y, { force: SENT_FORCE })
+  const { first, last } = THERE
+  loot.slice(before).forEach((coin, i, all) => {
+    const part = all.length > 1 ? i / (all.length - 1) : 0
+    coin.due = Math.round(first + (last - first) * part)
+  })
+}
+
 /** How much of this gold this hero finds in this room, all in all. */
 export const goldFor = (run: Run, gold: number): number =>
   Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
@@ -90,6 +109,13 @@ export const spillGold = (
   scatterGold(run, total, x, y)
   return total
 }
+
+/** What lies about in a room with foes is less, as clearing it pays. Dares pay as ever. */
+const LEFT_WHERE_FOES_ARE = 0.5
+
+/** How much there is in a jar or the like here, of what there usually is in one. */
+export const goldInProp = (run: Run, { gold, isDare }: PropKind): number =>
+  gold * (isDare || run.rooms[run.at].lostFoes === 0 ? 1 : LEFT_WHERE_FOES_ARE)
 
 /** Spills a part of the gold that the hero has on it. */
 export const dropGold = (run: Run, part: number) => {
@@ -132,6 +158,21 @@ const keepInside = (loot: Loot, grid: Grid) => {
   loot.vx *= -BOUNCINESS
 }
 
+/** Gives the hero all that was already on its way to it. */
+export const gatherAll = (run: Run) => {
+  const room = run.rooms[run.at]
+  const isOnItsWay = ({ isTaken, due }: Loot) => isTaken || due !== undefined
+  for (const loot of room.loot) if (isOnItsWay(loot)) take(run, loot)
+  room.loot = room.loot.filter((loot) => !isOnItsWay(loot))
+}
+
+/** Which part of its way is left that it goes in this step: slowly at first, then fast. */
+const partOfWay = ({ age, due }: Loot): number | null => {
+  if (due === undefined) return null
+  const [gone, whole] = [age - SENT_AT, due - SENT_AT]
+  return gone >= whole ? 1 : (2 * gone - 1) / (whole ** 2 - (gone - 1) ** 2)
+}
+
 export const stepLoot = (run: Run) => {
   const { hero } = run
   const room = run.rooms[run.at]
@@ -143,13 +184,21 @@ export const stepLoot = (run: Run) => {
     if (loot.isTaken) {
       loot.wasX = loot.x
       loot.wasY = loot.y
-      const speed = Math.min(1, TAKEN_SPEED / distance)
+      const part = partOfWay(loot)
+      const speed = part ?? Math.min(1, TAKEN_SPEED / distance)
       loot.x += x * speed
       loot.y += y * speed
-      if (distance > HAD_WITHIN) continue
+      if (part === null ? distance > HAD_WITHIN : part < 1) continue
       take(run, loot)
       room.loot = room.loot.filter((other) => other !== loot)
       continue
+    }
+    if (
+      loot.due !== undefined &&
+      loot.age >= SENT_AT &&
+      run.ending !== "fallen"
+    ) {
+      loot.isTaken = true
     }
     const isShy = isTimid(run, loot)
     if (isShy) scamper(run, loot, room.grid)
