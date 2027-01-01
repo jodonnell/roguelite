@@ -620,6 +620,7 @@ const flyAt = (state: AnglerKnack, run: Run, load: Load, foe: Foe) => {
   const way: Direction = foe.x < run.hero.x ? -1 : 1
   const { vx, vy } = wayTo(foe, body, way, FLIGHTS[load.look])
   body.isGrounded = false
+  tell(run, "answer", 0.2, body)
   state.tosses.push({
     ...load,
     isAnswer: true,

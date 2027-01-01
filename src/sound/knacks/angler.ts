@@ -44,6 +44,17 @@ export const angler: KnackSounds = {
     bar(synth, { pitch: vary(310, 0.03), length: 0.3, loud: 0.3 })
     noise(synth, { from: 1600, to: 500, length: 0.16, loud: 0.3, q: 0.9 })
   },
+  // And it goes straight back at whoever did that.
+  answer(synth) {
+    noise(later(synth, 0.05), {
+      from: 700,
+      to: 2400,
+      length: 0.14,
+      loud: 0.26,
+      q: 1.1,
+    })
+    bar(later(synth, 0.05), { pitch: vary(620, 0.03), length: 0.22, loud: 0.2 })
+  },
   drop: (synth) => tone(synth, { from: 900, to: 300, length: 0.2, loud: 0.14 }),
   // Under, and all sounds go with it.
   dive(synth) {
