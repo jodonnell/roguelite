@@ -21,6 +21,7 @@ import { boxesOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
 import { type Bolt, stepBolts } from "./garden/bolts"
+import { strengthOfLight } from "./garden/lantern"
 import {
   boxOfFlower,
   type Flower,
@@ -41,7 +42,7 @@ import type { Knack } from "./knack"
  * large light or fireflies with a sting come to them, and the nearest one when a foe
  * falls. One that is open catches the first foe or shot that comes by, and shuts. If
  * the key is held, she changes places with a flower, and leaves it where she stood,
- * open, for whoever was after her.
+ * open, for whoever was after her. Whoever is too heavy to be held is slapped.
  */
 
 /** A flower that is on its way. */
@@ -334,6 +335,30 @@ const canHold = ({ wary, flowers }: FoxgloveKnack, foe: Foe) =>
   (!foe.reign || wary[foe.id] !== foe.reign.attacks) &&
   !flowers.some((other) => other.foe === foe.id)
 
+/** What a slap takes, as a part of a large light. */
+export const SLAP_PART = 0.5
+/** Whoever is too heavy to be held gets a slap, if it attacks through the hand. */
+const slapIn = (state: FoxgloveKnack, run: Run, flower: Flower): boolean => {
+  const box = boxOfFlower(flower)
+  const foe = run.rooms[run.at].foes.find(
+    (one) =>
+      one.mood === "strike" &&
+      one.safeSteps === 0 &&
+      heftOf(one) >= STEADY_WEIGHT &&
+      boxesOf(one).some((part) => overlaps(box, part)),
+  )
+  if (!foe) return false
+  shut(flower)
+  tell(run, "slap", mouthOf(flower), 0.2)
+  // It comes from below, where nobody guards.
+  state.isBlazing = true
+  const way = foe.facing > 0 ? -1 : 1
+  const damage = strengthOfLight(run, true, 1) * SLAP_PART
+  hurtFoe(run, foe, damage, way, { kind: "knack" })
+  state.isBlazing = false
+  return true
+}
+
 /** Catches the first shot or foe that comes by. */
 const catchIn = (state: FoxgloveKnack, run: Run, flower: Flower) => {
   const box = boxOfFlower(flower)
@@ -373,7 +398,7 @@ const stepCatching = (state: FoxgloveKnack, run: Run) => {
   for (const flower of state.flowers) {
     if (!flower.isOpen) continue
     if (flower.foe === null) {
-      catchIn(state, run, flower)
+      if (!slapIn(state, run, flower)) catchIn(state, run, flower)
       continue
     }
     const foe = foeWith(run, flower.foe)

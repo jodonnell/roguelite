@@ -55,6 +55,8 @@ const gardenOf = ({ hero }: Run): FoxgloveKnack | null =>
 
 /** So long her flowers wave once a room is won. */
 const CHEERS = 120
+/** So long a slap is, with the whole arm behind it. */
+const SLAPS = 16
 
 /**
  * In a fight her garden stands in the dusk, as the eye belongs to her and the foes. A
@@ -100,6 +102,9 @@ const createFlower = () => {
   let cheer = 0
   let [wave, waved] = [0, 0]
   const cheers = () => Math.sin(cheer * 0.34) * 0.5
+  /** For how many more steps it slaps somebody, and how far that is by now. */
+  let slap = 0
+  let [arm, armWas] = [0, 0]
   let time = Math.random() * 100
   let reach: PointData | null = null
 
@@ -110,6 +115,11 @@ const createFlower = () => {
     wave() {
       cheer = CHEERS
       grown.kick(0.25)
+    },
+    /** It gives somebody the flat of its hand. */
+    slap() {
+      slap = SLAPS
+      grown.kick(0.3)
     },
     /** It ducks, and springs up again. */
     press: () => grown.kick(-0.5),
@@ -165,7 +175,12 @@ const createFlower = () => {
       cheer = Math.max(0, cheer - 1)
       waved = wave
       wave = Math.min(1, cheer / 14, (CHEERS - cheer) / 10) * cheers()
-      spread.step((flower.isOpen && !reach) || cheer > 0 ? 1 : 0)
+      slap = Math.max(0, slap - 1)
+      armWas = arm
+      // It hits at once, and comes back slowly.
+      arm = slap === 0 ? 0 : (slap / SLAPS) ** 1.5
+      const isSpread = (flower.isOpen && !reach) || cheer > 0 || slap > 0
+      spread.step(isSpread ? 1 : 0)
     },
     /** `dusk` is how much of a fight there is around it, from 0 to 1. */
     draw(flower: Flower, alpha: number, dusk: number) {
@@ -173,6 +188,7 @@ const createFlower = () => {
       const bend = mix(was.bent, bent.now(), alpha)
       const open = mix(was.spread, spread.now(), alpha)
       const eager = mix(was.awake, awake.now(), alpha)
+      const hit = mix(armWas, arm, alpha)
       const now = here ?? flower
       const last = before ?? now
       view.position.set(mix(last.x, now.x, alpha), mix(last.y, now.y, alpha))
@@ -194,7 +210,7 @@ const createFlower = () => {
       upper.position.set(0, -tallBoots - hop)
       aura.alpha = Math.max(0, eager) * (0.8 + Math.sin(time * 0.16) * 0.2)
       view.tint = tintOf(
-        dusk * (1 - AWAKE * Math.max(0, Math.min(1, open + eager))),
+        dusk * (1 - AWAKE * Math.max(0, Math.min(1, open + eager + hit))),
       )
       view.rotation = Math.atan2(flower.upX, -flower.upY)
       const isShut = open < 0.35
@@ -203,14 +219,14 @@ const createFlower = () => {
       const tall = Math.max(0.02, high)
       const whole = flower.on ? SCALE * 0.72 : SCALE
       view.scale.set(whole * Math.min(1, 0.3 + tall * 0.7), whole)
-      upper.rotation = bend
+      upper.rotation = bend + Math.sin(hit * Math.PI * 1.5) * 0.9
       stem.scale.set(1, tall)
       head.position.set(0, -STALK * tall + 8)
       // The glove nods while it is shut, and looks up when it is open.
       const nod = isShut ? 0.3 : Math.sin(time * 0.06) * 0.06
       head.rotation = bend * 0.7 + nod + mix(waved, wave, alpha)
       const size = isShut ? 1.02 + open * 0.3 : 0.6 + open * 0.6
-      const big = size * (1 + 0.14 * eager)
+      const big = size * (1 + 0.14 * eager + 0.85 * hit)
       head.scale.set(big * (isShut ? 1 : 0.5 + open * 0.5), big)
       bells.forEach((one, i) => {
         const side = i === 0 ? -1 : 1
@@ -482,6 +498,17 @@ const create = (sparks: Sparks): KnackView => {
         nearest(garden, event)?.press()
         sparks.ring(event, 54, [PETAL[0], PETAL[2]])
         petals(10)
+        break
+      case "slap":
+        nearest(garden, event)?.slap()
+        sparks.crack(event, {
+          reach: 130,
+          colors: [PETAL[2], "#fff0c8", PETAL[0]],
+          count: 9,
+          isBehind: true,
+        })
+        sparks.ring(event, 70, [PETAL[0], "#fff0c8"])
+        petals(10, 12, -5)
         break
       case "let go":
         petals(5, 6)

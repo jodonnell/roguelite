@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
-import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
+import { type FoxgloveKnack, SLAP_PART } from "@/src/sim/heroes/knacks/foxglove"
+import { strengthOfLight } from "@/src/sim/heroes/knacks/garden/lantern"
 import { launch } from "@/src/sim/shots"
 import type { Input } from "@/src/sim/input"
 import { boxesOf, createFoe } from "@/src/sim/stepFoes"
@@ -361,6 +362,45 @@ describe("a flower that is open", () => {
     boss.x = flower().x
     play(run, {}, 3)
     expect(flower()).toMatchObject({ isOpen: true, foe: null })
+  })
+
+  describe("under somebody too heavy to be held", () => {
+    /** An open hand, and a lord right over it that is at this. */
+    const underLord = (mood: "windup" | "strike" | "rest") => {
+      const { run, flower } = withFlower(HERE.replace("c", "."), {})
+      const lord = createFoe("tollcrab", 90, flower().x, flower().y)
+      // It doesn't fall in from above any more.
+      const { y } = flower()
+      Object.assign(lord, { y, mood, attack: "scuttle", moodSteps: 1 })
+      foesOf(run).push(lord)
+      flower().isOpen = true
+      const { health } = lord
+      const events = play(run, {}, 1)
+      return { run, flower, lord, events, lost: health - lord.health }
+    }
+
+    it("slaps whoever attacks through it, and shuts", () => {
+      const { run, flower, lord, events, lost } = underLord("strike")
+      expect(tells(events, "slap")).toBe(true)
+      expect(lost).toBeGreaterThan(0)
+      expect(flower()).toMatchObject({ isOpen: false, foe: null })
+      const { health } = lord
+      play(run, {}, 3)
+      expect(lord.health).toBe(health)
+    })
+
+    it("slaps hard, through what guards it", () => {
+      const { run, lost } = underLord("strike")
+      expect(lost).toBeCloseTo(strengthOfLight(run, true, 1) * SLAP_PART)
+    })
+
+    it("waits for the attack", () => {
+      for (const mood of ["windup", "rest"] as const) {
+        const { flower, lost } = underLord(mood)
+        expect(lost).toBe(0)
+        expect(flower().isOpen).toBe(true)
+      }
+    })
   })
 
   it("catches a shot, and shuts", () => {
