@@ -58,16 +58,13 @@ import {
   nose,
   pupil,
 } from "../tallboyar/head"
-import { mirrored } from "../tallboyar/mirrored"
+import { createHeights } from "../tallboyar/heights"
 import type { FurnitureLook } from "./figure"
 
 /*
  * The Tallboyar, as large as his hall. What of him holds somebody is furniture, so all of
  * him is drawn here, and he himself is nothing but a name and a will.
  */
-
-const leftMoustache = mirrored(moustache)
-const leftBrow = mirrored(brow)
 
 const lordIn = (run: Run): Foe | undefined =>
   run.rooms[run.at].foes.find(({ kind }) => kind === "tallboyar")
@@ -142,7 +139,9 @@ const createEye = (i: number, side: 1 | -1) => {
   const ball = createPart(eyeball)
   const hole = createPart(pupil).view
   const cover = createPart(lid)
-  const hair = createPart(side > 0 ? brow : leftBrow).view
+  // His left is his right, turned over: what is painted once is soon there.
+  const hair = createPart(brow).view
+  hair.scale.x = side
   // What is over the eye is cut off, as his lid is behind his forehead.
   const edge = new Graphics().circle(0, 0, 43).fill("#ffffff")
   const inside = new Container({
@@ -283,9 +282,7 @@ export const tallboy: FurnitureLook = {
     lid,
     nose,
     brow,
-    leftBrow,
     moustache,
-    leftMoustache,
   ],
   create(piece) {
     const chestViews = chests.map((glass, i) => whole(glass, FLOORS[i]))
@@ -307,19 +304,22 @@ export const tallboy: FurnitureLook = {
     const locks = LOCKS.slice(0, 4).map((_, i) => createLock(i))
     const eyes = [createEye(4, -1), createEye(5, 1)]
     const noseView = createNose()
-    const whiskers = [leftMoustache, moustache].map((glass, i) => {
-      const { view } = ofHead(glass)
+    const whiskers = [-1, 1].map((side, i) => {
+      const { view } = ofHead(moustache)
+      view.scale.x *= side
       view.position.set(MIDDLE + (i ? 20 : -20), SHOULDERS - 200)
       return view
     })
     const drawers = DRAWERS.map((_, i) => createDrawer(i))
     const bridge = createSleeve(true)
     const grab = createSleeve(false)
+    const heights = createHeights()
     /** All that leans with him, measured from the middle of his feet. */
     const leaning = new Container({
       children: [
         ...chestViews,
         coatView,
+        heights.view,
         ...shoulders,
         bridge.view,
         ...drawers.slice(0, LIP).map(({ view }) => view),
@@ -414,6 +414,7 @@ export const tallboy: FurnitureLook = {
         was = now
         now = piece.tall ?? ASLEEP
         flash = Math.max(0, flash - 1)
+        heights.step(run)
         const lord = lordIn(run)
         if (lord && lord.health < health - 0.01) flash = FLASH_STEPS
         health = lord?.health ?? health
