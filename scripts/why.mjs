@@ -9,6 +9,7 @@
  * it all, `--most=12` is how many hits of a fight are looked at, and `--shoot=folder`
  * keeps a picture of each hit, 6 steps before it, as it lands, and 14 steps after it, and
  * looks at no other steps: its tables say nothing then.
+ * `--clip=folder --from=400 --to=1600` only keeps pictures of these steps of one fight.
  *
  * "Clear" is how far it is in light and color from what is right around it, for each bit
  * of unevenness there: under 1 it is lost. "Rivals" is how much of the picture catches
@@ -35,12 +36,14 @@ const root = resolve(
 const only = words.filter((word) => !word.startsWith("--"))
 const most = Number(option("most", 12))
 const shoot = option("shoot")
+const clip = option("clip")
 const PAGES = 3
 const THREADS = 4
 const IN_TIME = 15
 const SMALL = 20
 
-if (shoot) await mkdir(shoot, { recursive: true })
+for (const folder of [shoot, clip])
+  if (folder) await mkdir(folder, { recursive: true })
 
 /** The fights as they went by the rules, kept until the rules or the bots change. */
 const own = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "")
@@ -82,10 +85,10 @@ const studio = await openStudio({
   size: { width: 960, height: 540 },
 })
 const found = []
-const keep = async (page, name) => {
+const keep = async (page, name, folder = shoot) => {
   const data = await page.evaluate(() => globalThis.picture())
   await writeFile(
-    `${shoot}/${name}.jpg`,
+    `${folder}/${name}.jpg`,
     Buffer.from(data.split(",")[1], "base64"),
   )
 }
@@ -100,6 +103,18 @@ const work = async () => {
       [name, fight],
     )
     console.error(name)
+    if (clip) {
+      let frame = 0
+      for (
+        let at = Number(option("from", 0));
+        at < option("to", 600);
+        at += 3
+      ) {
+        await page.evaluate((to) => globalThis.goTo(to), at)
+        await keep(page, String(frame++).padStart(4, "0"), clip)
+      }
+      continue
+    }
     for (let which = 0; which < Math.min(most, hits.length); which += 1) {
       const { step, kind } = hits[which]
       const title = `${name}-${step}-${kind.replaceAll(" ", "-")}`
@@ -124,6 +139,8 @@ const work = async () => {
 await Promise.all(Array.from({ length: Math.min(PAGES, waiting.length) }, work))
 await studio.close()
 if (option("json")) await writeFile(option("json"), JSON.stringify(found))
+
+if (clip) process.exit()
 
 const share = (list, is) =>
   Math.round((list.filter(is).length / (list.length || 1)) * 100)
