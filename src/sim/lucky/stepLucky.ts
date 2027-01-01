@@ -1,5 +1,5 @@
 import { NO_WAY_BACK } from "@/src/sim/doors"
-import { CELL } from "@/src/sim/grid"
+import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import { scatterGold } from "@/src/sim/loot"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { draw } from "@/src/sim/random"
@@ -47,7 +47,7 @@ const PANTS = 64
 /** Nobody hits it before it has said so. */
 const MERCY = 26
 
-const BREATH = 21 * STEPS_PER_SECOND
+const BREATH = 24 * STEPS_PER_SECOND
 const DOORS = 3
 const CROWDS = 2
 /** What a blow takes of its breath, and so much faster it is for a moment after it. */
@@ -282,21 +282,24 @@ const whereIs = ({ foe }: Lucky): Spot => ({
   y: foe.y + (kindOf(foe.kind).flies ? HOVERS : 0),
 })
 
+/** How far away it is for the eye: what is above or below is sooner out of sight. */
+const farFrom = ({ hero }: Run, { foe }: Lucky): number =>
+  Math.hypot(hero.x - foe.x, (hero.y - foe.y) * (SCREEN_WIDTH / SCREEN_HEIGHT))
+
 /** How fast it runs now: it stays ahead, but in sight. */
 const paceOf = (run: Run, lucky: Lucky): number => {
-  const { foe, spurtSteps } = lucky
-  const { hero, stats } = run
-  const far = Math.hypot(hero.x - foe.x, hero.y - foe.y)
+  const { spurtSteps } = lucky
+  const far = farFrom(run, lucky)
   const part = Math.max(0, Math.min(1, (far - NEAR) / (FAR - NEAR)))
   const spurt = spurtSteps > 0 ? SPURT : 1
-  const speed = stats.speed * (FASTER + (SLOWER - FASTER) * part) * spurt
+  const speed = run.stats.speed * (FASTER + (SLOWER - FASTER) * part) * spurt
   return (speed * WALK_STEPS) / CELL
 }
 
 /** Whether it stands and looks back, as the hero has fallen behind. */
 const isWaiting = (run: Run, lucky: Lucky): boolean => {
-  const { foe, waitSteps } = lucky
-  const far = Math.hypot(run.hero.x - foe.x, run.hero.y - foe.y)
+  const { waitSteps } = lucky
+  const far = farFrom(run, lucky)
   if (lucky.path.length === 0) return lucky.isSpent && far > GIVES_UP
   if (waitSteps > 0) return far > COMES_BACK
   return far > TOO_FAR && !lucky.path[0]?.isLeap
