@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { NOWHERE } from "@/src/sim/furniture/piece"
+import { createFoe } from "@/src/sim/stepFoes"
 import { CELL } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
@@ -89,5 +90,33 @@ describe("the longest fuse there is", () => {
       {},
       900,
     )
+  })
+
+  /** A Candleback in full charge, so far along the floor. */
+  const charge = (run: Run, column: number) => {
+    const { homeX, homeY } = pieceOf(run)
+    const foe = createFoe("candleback", 400, homeX + column * CELL, homeY)
+    Object.assign(foe, { mood: "strike", facing: 1, health: 500 })
+    run.rooms[run.at].foes.push(foe)
+    return foe
+  }
+
+  it("is lit by a Candleback that charges over it, and burns on from there", () => {
+    const run = store()
+    const foe = charge(run, 16)
+    until(run, "burns")
+    expect(pieceOf(run).x).toBeGreaterThan(pieceOf(run).homeX + 14 * CELL)
+    until(run, "rises")
+    expect(foe.health).toBeLessThan(500)
+  })
+
+  it("is not lit by a Candleback that only walks there, or stands", () => {
+    const run = store()
+    const foe = charge(run, 16)
+    for (let i = 0; i < 30; i += 1) {
+      Object.assign(foe, { mood: "rest", moodSteps: 0 })
+      playUntil(run, () => true)
+    }
+    expect(stateOf(run)).toBe("")
   })
 })
