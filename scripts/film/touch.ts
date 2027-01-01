@@ -52,7 +52,14 @@ const looksOf = (kind: FoeName, from: Run): Foe[] => {
   ].map((look) => look ?? foe)
 }
 
-const inMoods = (kinds: readonly FoeName[]): Scene => {
+/** Which of its looks are shown, and where: all, or the three that matter. */
+const IN_ROW = { looks: [0, 1, 2, 3, 4], places: PLACES } as const
+const IN_SHORT = { looks: [0, 1, 3], places: [150, 290, 430] } as const
+
+const inMoods = (
+  kinds: readonly FoeName[],
+  { looks, places }: typeof IN_ROW | typeof IN_SHORT = IN_ROW,
+): Scene => {
   let all: Foe[][] = []
   let [homeX, homeY] = [0, 0]
   const scene = inRoom({
@@ -60,7 +67,10 @@ const inMoods = (kinds: readonly FoeName[]): Scene => {
     stage(run) {
       const room = run.rooms[run.at]
       Object.assign(room, { foes: [], props: [], pieces: [] })
-      all = kinds.map((kind) => looksOf(kind, run))
+      all = kinds.map((kind) => {
+        const found = looksOf(kind, run)
+        return looks.map((look) => found[look])
+      })
       // All of them are there as the room is entered, so that their glow is painted.
       room.foes = structuredClone(all.map(([look]) => look))
       homeX = run.hero.x
@@ -73,13 +83,13 @@ const inMoods = (kinds: readonly FoeName[]): Scene => {
       Object.assign(hero, spot, { safeSteps: 0, stillSteps: 0, health: 50 })
       run.events = []
       run.shots = []
-      // The last step of each kind is the one to film.
-      const since = Math.max(0, at - 1)
+      // The last step of each kind is the one to film, with `--every=30`.
+      const since = Math.max(0, at - 2)
       const which = Math.min(kinds.length - 1, Math.floor(since / SHOWN_FOR))
       const room = run.rooms[run.at]
       room.foes = all[which].map((look, i) => {
-        const id = 100 + which * PLACES.length + i
-        const x = homeX + PLACES[i]
+        const id = 100 + which * places.length + i
+        const x = homeX + places[i]
         const place = { x, wasX: x, y: homeY, wasY: homeY, vx: 0, vy: 0 }
         const foe =
           room.foes.find((one) => one.id === id) ?? structuredClone(look)
@@ -113,7 +123,7 @@ export const touchFilms: Readonly<Record<string, () => Scene>> = {
   "touch-first": () => inMoods(common.slice(0, EACH)),
   "touch-last": () => inMoods(common.slice(EACH)),
   /** One that sloshes, one that rams and one that bites. */
-  "touch-three": () => inMoods(["biter", "buttress", "overdue"]),
+  "touch-three": () => inMoods(["biter", "buttress", "overdue"], IN_SHORT),
   /** How long nothing can hurt somebody who has just been hit, alone and in a heap. */
   "touch-safe": () => afterHit(1),
   "touch-safe-heap": () => afterHit(5),
