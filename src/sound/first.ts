@@ -7,6 +7,7 @@ export type Rank = "hurt" | "warning" | "other"
 const isWarning = (cue: Cue): boolean => {
   switch (cue.type) {
     case "foeWindup":
+    case "stubborn":
       return true
     case "trap":
       return cue.act === "windup"

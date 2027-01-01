@@ -3,6 +3,7 @@ import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { champions } from "@/src/sim/champions"
 import { TRICK } from "@/src/sim/champions/champion"
 import { type PairName, pairs } from "@/src/sim/pairs"
+import { ringAlarm } from "./alarm"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { bridegone } from "./bridegone"
@@ -120,6 +121,9 @@ const leads = ({ foe, attack }: Told) =>
 /** The warning of a foe, by itself, as a champion, or together with another. */
 export const windUp = (synth: Synth, told: Told) => {
   const { foe, attack, turn } = told
+  // Lords have halls of their own, where nobody else is to be told apart from.
+  const isAlone = !isPair(attack) || leads(told)
+  if (isAlone && !(foes[foe] as FoeKind).isBoss) ringAlarm(synth)
   if (isPair(attack)) {
     if (leads(told))
       pairVoices[attack](evened(synth, `${attack} ${turn}`), turn)
