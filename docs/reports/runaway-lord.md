@@ -4,36 +4,29 @@ A bridegroom who climbed out of a window on his wedding day, a hundred years ago
 second lord of "Over the Roofs": once the family has beaten the Hundredwight, the seed says which of the two is there.
 Why it is as it is: `docs/design/runaway-lord.md`. Pictures and a clip: `docs/shots/runaway-lord/`.
 
-**How it plays.** Strike the kettles that he drags behind him, and he falls flat on his face. In the second part he runs on washing lines: strike a post, and
-the line comes down. In the third he dives into chimneys: strike the one that coughs. At the last gable he has to turn round, and whirls the kettles:
-strike those, and he is tied up in his own string. His boots can be struck back. At the end his bride runs past. She had climbed out of the other window.
+**How it plays.** He runs from house to house, and there are two ways after him: along the roof, or over the washing, which springs and is quicker.
+Strike his kettles as he runs, and he falls on his face. Strike the post of the line that he is on, or the chimney that coughs. Hit back his white
+slipper, the last that he throws. At the last gable he whirls the kettles: strike those, and he is tied up in his own string. Then his bride runs past.
 
-**Measured** with `npm run judge longRoofs`, 27 fights of middling bots, three by each hero:
+**Measured** in 81 fights of middling bots: 39 seconds, 51% won, and by each hero 44 to 67%. No more than 0.6 seconds in which nothing could be done
+to him, and 4.1 without a blow (doorward 5.8, angler 5.2). The Hundredwight takes 63 seconds and 41% win, in 27 fights. Magpie, miller, warhorse
+and angler need only 26 to 32 seconds, which is less than the 35 that you asked for. Only from afar he was beaten in 35% of fights, before his last tenth of health.
 
-| Lord         | Seconds | Won | Longest wait | Nothing can hurt it for |
-| ------------ | ------- | --- | ------------ | ----------------------- |
-| Bridegone    | 45      | 59% | 3.8 s        | 1.0 s                   |
-| Hundredwight | 63      | 41% | 9.1 s        | 14.8 s                  |
-| Tollcrab     | 32      | 37% | 3.3 s        | 1.7 s                   |
+**The boss designer's review is followed,** but for one thing: a bot that chooses nothing should do clearly worse, and wins 44% and not 50%. In 36
+fights that may be chance. Whether choosing is felt is for a hand on the keys to say. I only saw him played by bots, and heard nothing of him.
 
-Each hero won at least one of three, which says little about one hero. The bellguard takes the longest: 67 seconds.
+**The five weakest things that I saw, and mended**
 
-**The five weakest things that I saw on film, and mended**
+1. Whoever stayed behind left him standing out of sight for ever. Now he comes back to look.
+2. He fell twelve times in a fight, by nearly any blow. Now he falls six or seven times, and each of them is earned.
+3. His teal trousers were lost against the teal roofs. They are gold now, and the camera looks ahead of him as he runs.
+4. The last gable was over before one saw what he does there. Now he whirls first, and it takes six seconds.
+5. His bride came by only as the castle was shown already. Now all of it is over before that.
 
-1. Whoever stayed behind left him standing out of sight for ever. Now he comes back to look, or goes only a little ahead.
-2. He was nearly black as he got his breath back. Now he stays bright.
-3. He fell across slopes, half in the air. Now he lands where the roof is level.
-4. His bride came by only as the castle was shown already, and her kettles had no string.
-5. He came on so rarely that he was won against in 22 seconds. Now he attacks wherever he gets to.
+**Not done:** he has no new ideas for a second fight, as the other lords have. He does remember whom he felled, and opens with that.
+"Avenged by", in the story of the family, goes by the part: whoever beats the Hundredwight also avenges those whom the Bridegone felled.
 
-**Not done, or to know**
+**For AGENTS.md** (I changed nothing there)
 
-- He has no new ideas for a second fight, as the other lords have. He does remember whom he felled, and opens with that.
-- His music is the piece for all lords. If claude/lord-music is merged, one line in `lords.ts` there can give him another.
-- "Avenged by", in the story of the family, goes by the part: whoever beat the Hundredwight also avenges those whom the Bridegone felled.
-
-**What should change in AGENTS.md**
-
-- Add: "**A second lord of a part:** its hall goes into `others` in `src/sim/parts.ts`. It needs a door and a sign in `src/draw/lordDoors/`, a sound in
-  `src/sound/lordDoors.ts`, its attacks in `src/sim/revenge/attacks.ts`, and their names and lines in `src/draw/revenge/`."
-- Add: "A scene for `npm run film` can have a bot play it: `scripts/film/bridegone.ts`."
+- What claude/climb-lord wrote about `others`, and: "It also needs a sign in `src/draw/lordDoors/signs.ts` and a line in `src/sound/music/lords.ts`."
+- "A scene for `npm run film` can have a bot play it: `scripts/film/bridegone.ts`."

@@ -99,7 +99,7 @@ What was asked for, and what it is now, in 36 fights of middling bots, each of w
 - **Two ways after him:** the washing springs, and whoever runs on it is nearly half as fast again. The awning in the gap throws one up there, for
   a bruise. A test holds fast that a miller who takes the washing comes more than a cell nearer to the kettles than one on the roof.
 - **The last gable** begins at a quarter of his health. He whirls first, and his own string is the one thing that fells him there, once the
-  kettles have gone over him. That part takes 7 seconds.
+  kettles have gone over him. That part takes 6 seconds.
 - **To be found against the roofs:** his trousers are gold and no longer teal, and the camera looks ahead of him as he runs.
 
 **What isn't there yet:** a bot that forgets all about kettles, posts, pots and short cuts wins 44% and not 50%, in 47 seconds and not 46. That is
