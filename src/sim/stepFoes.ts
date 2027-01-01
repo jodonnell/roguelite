@@ -25,7 +25,6 @@ import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import { isInSight } from "./sight"
-import { putHatOn } from "./promises/marked"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
 import { claimTied, stepTied } from "./wild/ribbon"
@@ -168,14 +167,12 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
     .map((left) => {
       const { kind, id, homeX, homeY, purse, isCopy, reign } = left
       const foe = createFoe(kind, id, homeX, homeY)
-      const { isSore, rises, hasRisen, hat } = left
+      const { isSore, rises, hasRisen } = left
       Object.assign(foe, { purse, isCopy, isSore, rises })
-      if (hat && !reign) putHatOn(foe, hat)
       if (hasRisen) return weaken(foe)
       if (isCopy) foe.health = left.health
       if (!reign) return foe
       const lord = crown(foe)
-      if (hat) lord.hat = hat
       // It has seen this hero before, and has nothing more to say.
       const { greeted, stolen, pact, hasCake } = reign
       if (lord.reign)
