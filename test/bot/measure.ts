@@ -56,6 +56,10 @@ import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { WeaponName } from "@/src/sim/weapons"
 import { visitWardrobe } from "./dress"
+import { fairStepsOf, timeUsed } from "@/src/sim/clearing"
+import { goldFor, goldInProp } from "@/src/sim/loot"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { PROPS } from "@/src/sim/props"
 import { HANDS } from "../tester/hands"
 import { daresToCall } from "./fleeing"
 import { createBot, type LevelName, LEVELS } from "./bot"
@@ -77,6 +81,10 @@ type Visit = {
   foes: number
   /** For how many steps it was fought in. */
   fought: number
+  screens: number
+  /** How long it should take this hero, and took it from the first blow on, in seconds. */
+  fair: number
+  took: number | null
 }
 /** So long after a blow or an attack it still counts as a fight. */
 const FIGHT_LASTS = 90
@@ -88,6 +96,43 @@ const isStruggle = (run: Run) =>
     (foe) =>
       (foe.mood === "windup" || foe.mood === "strike") && isInSight(foe, run),
   )
+
+/**
+ * Where gold came from, as it came to light: from foes, from what breaks, and how much of
+ * that in rooms with foes, and from clearing rooms. Not all of it is picked up.
+ */
+type Sources = {
+  foes: number
+  things: number
+  held: number
+  cleared: number
+  quick: number
+}
+
+const noteGold = (run: Run, sources: Sources) => {
+  const room = run.rooms[run.at]
+  for (const event of run.events) {
+    if (event.type === "foeFell" && event.rank !== "copy") {
+      sources.foes += goldFor(run, kindOf(event.kind).gold)
+    }
+    if (event.type === "propHit" && event.isBroken) {
+      const kind = PROPS[event.prop]
+      const gold = goldFor(run, goldInProp(run, kind))
+      sources.things += gold
+      if (!kind.isDare && room.lostFoes > 0) sources.held += gold
+    }
+    if (event.type === "cleared" || event.type === "quick") {
+      sources[event.type] += event.gold
+    }
+  }
+}
+
+/** Notes how long it took to clear a room, in the step in which it is done. */
+const noteTime = (run: Run, visit: Visit) => {
+  if (run.events.every(({ type }) => type !== "cleared")) return
+  visit.fair = fairStepsOf(run) / STEPS_PER_SECOND
+  visit.took = visit.fair * timeUsed(run)
+}
 
 type Hurt = { by: string; room: RoomName; damage: number }
 
@@ -142,6 +187,7 @@ type Result = Readonly<{
   /** The most health that it can have. */
   health: number
   visits: readonly Visit[]
+  sources: Sources
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
   /** Which of the things that only some castles hold were in this one. */
@@ -274,7 +320,7 @@ const healthOfBosses = (run: Run) =>
     .filter(({ kind }) => kindOf(kind).isBoss)
     .reduce((sum, { health }) => sum + health, 0)
 
-const startWith = ({
+export const startWith = ({
   random,
   heir,
   levels,
@@ -338,6 +384,7 @@ export const playRun = (setting: Setting) => {
   const met: Record<string, number> = {}
   const legs: Leg[] = []
   const givenUp: RoomName[] = []
+  const sources = { foes: 0, things: 0, held: 0, cleared: 0, quick: 0 }
   let foughtSteps = 0
   let fights = 0
   let bossLeft = 0
@@ -398,6 +445,9 @@ export const playRun = (setting: Setting) => {
             : 0,
           foes: run.rooms[at].lostFoes,
           fought: 0,
+          screens: run.rooms[at].screens.length,
+          fair: 0,
+          took: null,
         }
         here.set(at, visit)
         visits.push(visit)
@@ -412,6 +462,8 @@ export const playRun = (setting: Setting) => {
       stepRun(run, bot.input())
       visit.steps += 1
       visit.isCleared = isWon(run.rooms[at])
+      noteTime(run, visit)
+      noteGold(run, sources)
       sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
       if (!isLords && sinceBlow < FIGHT_LASTS) {
         foughtSteps += 1
@@ -504,6 +556,7 @@ export const playRun = (setting: Setting) => {
         : "",
     health: run.stats.health,
     visits,
+    sources,
     holds: [...new Set([...(run.past?.attractions ?? []), ...run.holds])],
     fellBesieged:
       run.ending === "fallen" && run.rooms[run.at].siege?.state === "shut",
@@ -934,7 +987,7 @@ export const playLegacy = (
 
 /** How one heir fared on its way to the first lord. */
 type OnTheWay = Pick<Result, "ending" | "isAtBoss" | "healthAtBoss" | "steps"> &
-  Pick<Result, "roomsSeen" | "roomsCleared" | "killer"> & {
+  Pick<Result, "roomsSeen" | "roomsCleared" | "killer" | "gold"> & {
     /** How far from the start it fell, and in which room. */
     fell: string
     healed: number
@@ -946,7 +999,7 @@ type OnTheWay = Pick<Result, "ending" | "isAtBoss" | "healthAtBoss" | "steps"> &
   }
 const onTheWay = (result: Result): OnTheWay => {
   const { ending, isAtBoss, healthAtBoss, steps, killer, visits } = result
-  const { roomsSeen, roomsCleared, health } = result
+  const { roomsSeen, roomsCleared, health, gold } = result
   const before = visits.filter(({ isBoss }) => !isBoss)
   const { room = "", away = 0 } = visits.at(-1) ?? {}
   return {
@@ -957,6 +1010,7 @@ const onTheWay = (result: Result): OnTheWay => {
     killer: isAtBoss ? "" : killer,
     roomsSeen,
     roomsCleared,
+    gold,
     fell: ending === "fallen" && !isAtBoss ? `${away} ${room}` : "",
     healed: sum(before.map(({ healed }) => healed)),
     byCakes: sum(before.map(({ byCakes }) => byCakes)),

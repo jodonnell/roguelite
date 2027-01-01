@@ -35,6 +35,10 @@
  *                                   and without a scratch, by each hero
  *   npm run balance hunter          how often the hunter comes, by part and by gold, whom
  *                                   it fells and who beats it
+ *   npm run balance gold            what a run brings, for who fights and for who runs past
+ *                                   all that it can, by what was spent before
+ *   npm run balance fair            how many seconds each kind of foe takes, for the table in
+ *                                   src/sim/fairSeconds.ts. `gold` tells how fair it is
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
@@ -82,6 +86,8 @@ const sections = [
   "hunter",
   "hoard",
   "cunning",
+  "gold",
+  "fair",
   "pacing",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
@@ -493,6 +499,136 @@ if (isWanted("cunning")) {
   )
 }
 
+if (isWanted("fair")) {
+  const words = (path) =>
+    readdirSync(`${root}src/sim/${path}`).map((file) => file.replace(".ts", ""))
+  const table = readFileSync(`${root}src/sim/fairSeconds.ts`, "utf8")
+  const kinds = [...table.matchAll(/^ {2}(\w+): \{ alone/gm)].map(([, k]) => k)
+  const lords = words("champions").filter((name) => kinds.includes(name))
+  const cases = [
+    ...kinds.map((foe) => ({ foe, isCrowned: false })),
+    ...lords.map((foe) => ({ foe, isCrowned: true })),
+  ]
+  const named = cases.filter(({ foe }) => process.argv.includes(foe))
+  const chosen = named.length > 0 ? named : cases
+  const jobs = chosen.flatMap((one) =>
+    runs(18, {}).map(({ setting }) => ({ kind: "fair", setting, ...one })),
+  )
+  const all = (await playAll(jobs)).map((seconds, i) => ({
+    ...jobs[i],
+    seconds,
+    hero: jobs[i].setting.heir.hero,
+  }))
+  const won = all.filter(({ seconds }) => seconds !== null)
+  const timeOf = ({ foe, isCrowned }) =>
+    middle(
+      won
+        .filter((one) => one.foe === foe && one.isCrowned === isCrowned)
+        .map(({ seconds }) => seconds),
+    ) ?? NaN
+  print(
+    "Seconds for each kind, alone, in the middle",
+    chosen.map((one) => {
+      const its = all.filter(
+        ({ foe, isCrowned }) => foe === one.foe && isCrowned === one.isCrowned,
+      )
+      const times = its.flatMap(({ seconds }) => seconds ?? [])
+      return {
+        foe: one.foe,
+        crowned: one.isCrowned ? "yes" : "",
+        seconds: round(timeOf(one), 1),
+        mean: round(mean(times), 1),
+        won: `${times.length} of ${its.length}`,
+      }
+    }),
+  )
+  print(
+    "How many times as long each hero takes",
+    HEROES.map((hero) => {
+      const its = won.filter((one) => one.hero === hero)
+      const shares = its.map((one) => one.seconds / timeOf(one))
+      return {
+        hero,
+        fights: its.length,
+        "in the middle": round(middle(shares), 2),
+        mean: round(mean(shares), 2),
+      }
+    }),
+  )
+}
+
+if (isWanted("gold")) {
+  const rows = []
+  const cleared = []
+  const spents = process.argv.flatMap((word) =>
+    word.startsWith("spent=") ? Number(word.slice(6)) : [],
+  )
+  for (const isRunner of [false, true]) {
+    for (const [spent, gone] of [
+      [0, 1],
+      [700, 2],
+      [2500, 5],
+      [7000, 8],
+      [16_000, 11],
+    ]) {
+      if (spents.length > 0 && !spents.includes(spent)) continue
+      const list = (await playAll(runs(27, { spent, gone, isRunner }))).flat()
+      if (!isRunner) {
+        for (const run of list) {
+          for (const visit of run.visits.filter(({ took }) => took !== null))
+            cleared.push({ ...visit, hero: run.hero, spent })
+        }
+      }
+      const from = (what) => mean(list.map(({ sources }) => sources[what]))
+      const hunts = list
+        .flatMap(({ legs }) => legs)
+        .flatMap(({ hunter }) => hunter?.came ?? [])
+      const minutes = sum(list.map(({ steps }) => steps / 3600))
+      rows.push({
+        who: isRunner ? "runs past" : "fights",
+        "spent before": spent,
+        gold: round(mean(list.map((run) => run.gold))),
+        "in a minute": round(sum(list.map((run) => run.gold)) / minutes),
+        "in the first part": round(mean(list.map(({ legs }) => legs[0].gold))),
+        minutes: round(minutes / list.length, 1),
+        parts: round(mean(list.map(({ legs }) => legs.length)), 1),
+        "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+        "hunter comes": round(hunts.length / list.length, 2),
+        "minutes between": round(minutes / hunts.length, 1),
+        "from foes": round(from("foes")),
+        "from things": round(from("things")),
+        "of these, where foes are": round(from("held")),
+        "for clearing": round(from("cleared")),
+        "for being quick": round(from("quick")),
+      })
+      console.log(JSON.stringify(rows.at(-1)))
+    }
+  }
+  print("decent: what a run brings", rows)
+  const fairness = (title, keyOf) =>
+    print(
+      `How long a room takes, in fair times, by ${title}`,
+      countBy(cleared, keyOf)
+        .sort(([a], [b]) => (a > b ? 1 : -1))
+        .map(([key, list]) => {
+          const times = list.map(({ took, fair }) => took / fair)
+          return {
+            [title]: key,
+            rooms: list.length,
+            "fair seconds": round(mean(list.map(({ fair }) => fair))),
+            seconds: round(mean(list.map(({ took }) => took))),
+            "in the middle": round(middle(times), 2),
+            "full bonus": percent(part(times, (time) => time <= 1)),
+            "no bonus": percent(part(times, (time) => time >= 2)),
+          }
+        }),
+    )
+  fairness("foes", ({ foes }) => Math.min(foes, 12))
+  fairness("screens", ({ screens }) => screens)
+  fairness("hero", ({ hero }) => hero)
+  fairness("gold spent", ({ spent }) => spent)
+}
+
 if (isWanted("hoard")) {
   const levels = ["beginner", "decent", "expert"]
   const named = levels.filter((level) => process.argv.includes(level))
@@ -650,6 +786,8 @@ if (isWanted("way")) {
       ),
       "beat the lord": percent(part(list, (run) => run.hasBeaten)),
       brought: round(mean(list.map((run) => run.brought))),
+      "gold, if on": round(mean(list.map(({ goesOn }) => goesOn.gold))),
+      "gold of runner": round(mean(list.map(({ runs }) => runs.gold))),
       "runner there": there(list, "runs"),
       "its health": left(list, "runs"),
       "its seconds": round(

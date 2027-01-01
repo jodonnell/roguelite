@@ -9,6 +9,7 @@ export const doorward: HeroKind = {
   dash: "Ride your door for as long as you hold it",
   stats: {
     ...PLAIN_STATS,
+    leisure: 1.35,
     health: 108,
     // He is broad, and used to doors.
     tender: 0.88,
