@@ -86,3 +86,16 @@ it("has no foe wait before a window that teaches", () => {
     }
   }
 })
+
+it("teaches each basic move where everybody comes by", () => {
+  // Its one door leads back to the band room.
+  const onTheWay = FIRST_CASTLE.map(({ template }) => template).filter(
+    (room) => room !== "spareRoom",
+  )
+  const taughtThere = lessons
+    .filter(({ room }) => room === "frontHall" || onTheWay.includes(room))
+    .flatMap(({ keys }) => keys)
+  for (const move of ["left", "jump", "attack", "down", "dash", "spell"]) {
+    expect(taughtThere).toContain(move)
+  }
+})

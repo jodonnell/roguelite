@@ -33,6 +33,8 @@ export type Lesson = Readonly<{
    * the first castle, and there from the start.
    */
   comes?: (run: Run) => boolean
+  /** It was shown before, and hangs here only for who hasn't done it yet. */
+  isAgain?: boolean
   /** Whether it was done in this step. */
   isDone: (run: Run) => boolean
 }>
