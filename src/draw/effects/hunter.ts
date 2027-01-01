@@ -30,7 +30,7 @@ export const hunter: Pick<Shows, "hunter"> = {
         burst(at, { count: 9, colors: GOLD, speed: 4, size: 12 })
         return
       case "takes": {
-        // All that the heir had on it goes over to it, one coin after the other.
+        // Most of what the heir had on it goes over to it, one coin after the other.
         const foe = run.hunter?.foe
         if (!foe) return
         // Both may still move, and a blow may have thrown the heir out by a door.
@@ -67,6 +67,14 @@ export const hunter: Pick<Shows, "hunter"> = {
           size: 17,
         })
         ring(at, 230, GOLD, 28)
+        if (gold > 0)
+          say(
+            `+${gold} of your gold`,
+            { x: at.x, y: at.y - 130 },
+            {
+              color: "#ffd45a",
+            },
+          )
         shakeBy(6)
         return
       case "beaten": {

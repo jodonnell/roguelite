@@ -70,6 +70,19 @@ const emptiedBy = (hoard: Hoard, name: string): Hoard => ({
       : hoard.returned,
 })
 
+/** Such a part of the family's gold comes loose whenever it is driven off. */
+const LOOSE = 0.1
+
+/** It lets go of a part of what it holds, and keeps the rest. Tells how much that was. */
+export const loosenHoard = (run: Run): number => {
+  const { hoard, heir } = run
+  const gold = Math.ceil(hoard.gold * LOOSE)
+  if (gold === 0) return 0
+  const returned = [...hoard.returned, { name: heir.name, gold }]
+  setHoard(run, { ...hoard, gold: hoard.gold - gold, returned })
+  return gold
+}
+
 /** It itself knows what it holds, too: one sees it, and has to fear it. */
 export const setHoard = (run: Run, hoard: Hoard) => {
   run.hoard = hoard
