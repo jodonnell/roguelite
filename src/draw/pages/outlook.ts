@@ -8,6 +8,7 @@ import {
   isOpen,
   type Legacy,
 } from "@/src/sim/legacy"
+import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { createPicture } from "@/src/draw/upgrades/picture"
 import { runsLine, taskOf } from "./needs"
@@ -36,13 +37,21 @@ const BAR = { width: 320, height: 20 }
 /** What is still closed is a shadow, but one that can be seen. */
 const CLOSED = "#5a5698"
 
+/** Whether nobody of the family has bought anything yet. */
+const isFirst = ({ levels }: Legacy) => Object.keys(levels).length === 0
+
 /** What there is to look forward to after a run, in at most two things. */
 const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   const items: Item[] = []
   const priceOf = (name: UpgradeName) => costOf(legacy, name) ?? 0
   const ready = affordable(legacy).sort((a, b) => priceOf(b) - priceOf(a))
   const [dearest] = ready
-  if (opened.length > 0) {
+  if (isFirst(legacy) && ready.includes(FIRST_UPGRADE)) {
+    // Nobody has met the hen yet, or knows what gold is for.
+    const over = `Your ${legacy.gold} gold buys`
+    const under = upgrades[FIRST_UPGRADE].name
+    items.push({ name: FIRST_UPGRADE, over, overColor: GOLD, under })
+  } else if (opened.length > 0) {
     const [name] = opened
     const more = opened.length > 1 ? `, and ${opened.length - 1} more` : ""
     const under = `${upgrades[name].name}${more}`
