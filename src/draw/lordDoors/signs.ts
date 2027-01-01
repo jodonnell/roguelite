@@ -246,6 +246,28 @@ const empties: Glass = [
   },
 ]
 
+/** Warm milk, which was brought to him. By now it has a skin on it. */
+const milk: Glass = [
+  {
+    points: [-20, -62, 20, -62, 15, 0, -15, 0],
+    colors: ["#9fc4f0", "#fff4e0", "#e8d4c0"],
+    isSharp: true,
+    light: 0.9,
+    outer: 5,
+    inner: 2.4,
+    cut: (_, y) => (y < -47 ? 0 : y < -41 ? 2 : 1),
+    painted: {
+      deep: "#6a58a0",
+      high: "#fffdf0",
+      round: 8,
+      strokes: [
+        spot(ring(3, -44, 7, 2.4), "#8a5a80", { strength: 0.7 }),
+        spot(ring(-9, -43, 3, 1.6), "#8a5a80", { strength: 0.7 }),
+      ],
+    },
+  },
+]
+
 export const signs: Partial<Record<RoomName, Glass>> = {
   bellChamber: purse,
   organLoft: muffs,
@@ -255,6 +277,7 @@ export const signs: Partial<Record<RoomName, Glass>> = {
   longRoofs: glove,
   recordHall: letter,
   lastWill: empties,
+  wakingRoom: milk,
 }
 
 /** So high is each of the candles that others have lit. */

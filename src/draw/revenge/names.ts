@@ -71,6 +71,12 @@ const NAMES: {
     silver: ["Served", "family silver"],
     cat: ["Sat on", "granny's cat"],
   },
+  insomniarch: {
+    snuff: ["Snuffed out", "candle snuffer"],
+    crook: ["Hooked", "sheep hook"],
+    sheep: ["Counted out", "counted sheep"],
+    clocks: ["Rung up", "alarm clocks"],
+  },
   stenotaph: {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],

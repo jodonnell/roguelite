@@ -74,6 +74,21 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     bar(synth, { pitch: 330, length: 0.18, loud: 0.3 })
     jingle(synth, 4, 0.12, 0.05)
   },
+  /** A spring, and a small bell that is offended. */
+  alarm(synth) {
+    bell(synth, {
+      pitch: vary(1175, 0.04),
+      length: 0.24,
+      loud: 0.16,
+      bent: 0.04,
+    })
+    jingle(synth, 3, 0.1, 0.05)
+  },
+  /** It was only a dream, and mostly wool. */
+  sheep(synth) {
+    flap(synth, { pitch: 620, loud: 0.3, length: 0.1 })
+    squeak(synth, { from: 466, to: 392, after: 0.04, length: 0.12, loud: 0.16 })
+  },
   /** A heel, and then the rest of it. */
   boot(synth) {
     thump(synth, 130, 0.4)

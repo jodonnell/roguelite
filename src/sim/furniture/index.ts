@@ -8,6 +8,7 @@ import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
 import { dangler } from "./dangler"
+import { creaker } from "./creaker"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
@@ -192,6 +193,7 @@ const everything = () =>
     cauldron,
     chandelier,
     cheese,
+    creaker,
     cork,
     deskBell: dangler,
     diary,

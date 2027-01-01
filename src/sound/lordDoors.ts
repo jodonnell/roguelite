@@ -153,6 +153,22 @@ const behind: Partial<Record<RoomName, Behind>> = {
       bell(synth, { pitch: pitchOf("F5"), after: 0.6, ...kettle })
     },
   },
+  wakingRoom: {
+    /** He walks up and down. Now and then he stops, and counts, and it is no use. */
+    through(synth, beat) {
+      for (const after of beats(4, 1.2)) {
+        thump(later(synth, after), 84, 0.3, 0.09)
+        creak(synth, { from: 130, to: 160, after, length: 0.1, loud: 0.07 })
+      }
+      if (beat % 2 === 0) return
+      const counts = { pitch: 131, syllables: 3, after: 1.5, apart: 0.3 }
+      mumble(synth, { ...counts, loud: 0.16, cutoff: 600 })
+    },
+    opens(synth) {
+      breath(synth, { from: 300, to: 620, attack: 0.3, length: 0.3, loud: 0.3 })
+      bell(synth, { pitch: pitchOf("G4"), after: 0.5, length: 1, loud: 0.2 })
+    },
+  },
   recordHall: {
     /** He writes, and stops, and crosses it out. */
     through(synth, beat) {
@@ -195,6 +211,7 @@ const EVENED: Partial<Record<RoomName, number>> = {
   longRoofs: 1.9,
   recordHall: 2,
   lastWill: 1.8,
+  wakingRoom: 1.8,
 }
 
 /** `near` is 1 right before the door, and 0 as far off as it is heard. */

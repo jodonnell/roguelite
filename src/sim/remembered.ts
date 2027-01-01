@@ -13,6 +13,7 @@ const LORDS: Partial<Record<FoeName, number>> = {
   tollcrab: 0,
   treble: 1,
   huffkin: 1,
+  insomniarch: 1,
   eiderdowager: 2,
   tallboyar: 2,
   hundredwight: 3,

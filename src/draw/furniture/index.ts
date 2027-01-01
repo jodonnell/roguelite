@@ -120,6 +120,7 @@ import { sleepingStar } from "./sleepingStar"
 import { smokingChimney } from "./smokingChimney"
 import { deepBasin } from "./deepBasin"
 import { oldCarp } from "./oldCarp"
+import { creaker } from "./creaker"
 import { crookedPicture } from "./crookedPicture"
 import { eyePortrait } from "./eyePortrait"
 import { warmBed } from "./warmBed"
@@ -198,6 +199,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   quiltBreath,
   warmBed,
   eyePortrait,
+  creaker,
   crookedPicture,
   oldCarp,
   deepBasin,

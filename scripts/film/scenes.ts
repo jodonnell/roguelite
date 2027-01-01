@@ -68,6 +68,7 @@ import { tollcrabFilms } from "./tollcrabAgain"
 import { stenotaphFilms } from "./stenotaph"
 import { bridegoneFilms } from "./bridegone"
 import { notarantulaFilms } from "./notarantula"
+import { insomniarchFilms } from "./insomniarch"
 import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
 import { firstHourFilms } from "./firstHour"
@@ -352,6 +353,7 @@ const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
   ["tollcrab", "bellChamber"],
   ["eiderdowager", "dryingLoft"],
   ["huffkin", "organLoft"],
+  ["insomniarch", "wakingRoom"],
   ["tallboyar", "topDrawer"],
   ["hundredwight", "weighHouse"],
   ["bridegone", "longRoofs"],
@@ -1293,6 +1295,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...stenotaphFilms,
   ...bridegoneFilms,
   ...notarantulaFilms,
+  ...insomniarchFilms,
   ...hundredwightFilms,
   ...duetFilms,
   ...againFilms,

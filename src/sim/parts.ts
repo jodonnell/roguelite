@@ -71,6 +71,7 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "organLoft",
+    others: ["wakingRoom"],
     name: "The Quiet Floor",
     where: "on the Quiet Floor",
     tale: "Kindly fall over without a sound.",

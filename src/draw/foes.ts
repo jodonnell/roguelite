@@ -38,7 +38,7 @@ import { foes as foeKinds } from "@/src/sim/foes"
 import { createPart, preloadGlass, restGlass } from "./glass/part"
 import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
-import { BOSS_STANDS, isUnbroken, runsOn } from "./moments/bossEnd"
+import { BOSS_STANDS, isAsleep, isUnbroken, runsOn } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
 import { createPairsView, hungOf, isWarnedBy } from "./pairs"
@@ -350,7 +350,11 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const isOutOfLuck = isLuckyOne(foe) && run.lucky?.mood === "beaten"
         const fall = falls.find(({ x }) => x === foe.x) ?? falls[0]
         const isFall = fall?.type === "foeFell"
-        if (isHere && (isFall || isBeaten || isOutOfLuck)) {
+        if (
+          isHere &&
+          !isAsleep(foe.kind) &&
+          (isFall || isBeaten || isOutOfLuck)
+        ) {
           all.addChild(foeView.view)
           const direction = isFall ? fall.direction : run.hero.facing
           const force = isFall ? lastBlow(run.events, fall) : 1

@@ -12,6 +12,7 @@ import { traps } from "@/src/sim/traps"
  */
 
 const THROWN: Partial<Record<ShotLook, string>> = {
+  alarm: "an alarm clock",
   ball: "a rolling ball of ink",
   bell: "a thrown bell",
   blot: "a blob of ink",
@@ -47,6 +48,7 @@ const THROWN: Partial<Record<ShotLook, string>> = {
   quill: "a flying feather",
   seed: "a flying seed",
   shard: "a splinter in the floor",
+  sheep: "a sheep that was being counted",
   slate: "a flying slate",
   slipper: "a thrown slipper",
   sprout: "a thistle on the floor",

@@ -309,6 +309,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
   },
   // Its back gives way bone by bone, and its hat comes down last.
+  // He goes to bed: see `bedtime.ts`.
+  insomniarch: PLAIN,
   lumbago: {
     most: "topples",
     but: {

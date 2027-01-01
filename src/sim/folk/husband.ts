@@ -44,6 +44,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "The Bridegone had his wages sent after him. They haven't caught him.",
     aim: "The Bridegone drags his kettles after him. Hit those as he runs, and he is flat on his face.",
   },
+  insomniarch: {
+    fear: "The Insomniarch? A shout, right into the ear. Wait until he holds it out to you.",
+    worth:
+      "The Insomniarch keeps his gold in the mattress. It isn't as if he lies on it.",
+    aim: "The Insomniarch strikes where it was loud. Be loud, and be off. Or hold quite still.",
+  },
   hundredwight: {
     fear: "The Hundredwight? Going up. No, wait. Coming down.",
     worth:

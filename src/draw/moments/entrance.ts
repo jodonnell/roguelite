@@ -7,6 +7,7 @@ import { WAKE_STEPS as HOLLOW_WAKE_STEPS } from "@/src/sim/foes/nobody"
 import { WAKE_STEPS as READING_WAKE_STEPS } from "@/src/sim/foes/notarantula"
 import { WAKE_STEPS as STONE_WAKE_STEPS } from "@/src/sim/foes/stenotaph"
 import { WAKE_STEPS as TALL_WAKE_STEPS } from "@/src/sim/foes/tallboyar"
+import { WAKE_STEPS as SLEEPLESS_WAKE_STEPS } from "@/src/sim/foes/insomniarch"
 import type { Run } from "@/src/sim/state"
 
 /** The pair is ready so many steps after it began to stir: he is full of air by then. */
@@ -18,6 +19,7 @@ const WAKES: Partial<Record<FoeName, number>> = {
   bridegone: FLEEING_WAKE_STEPS,
   hundredwight: HEAVY_WAKE_STEPS,
   notarantula: READING_WAKE_STEPS,
+  insomniarch: SLEEPLESS_WAKE_STEPS,
   stenotaph: STONE_WAKE_STEPS,
   tallboyar: TALL_WAKE_STEPS,
   nobody: HOLLOW_WAKE_STEPS,

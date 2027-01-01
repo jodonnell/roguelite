@@ -20,6 +20,7 @@ const HALLS: Partial<Record<FoeName, RoomName>> = {
   bridegone: "longRoofs",
   stenotaph: "recordHall",
   notarantula: "lastWill",
+  insomniarch: "wakingRoom",
   nobody: "underTheBed",
   tallboyar: "topDrawer",
 }

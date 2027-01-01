@@ -19,6 +19,7 @@ import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
 import { inglecrook } from "./inglecrook"
 import { hushpuppet } from "./hushpuppet"
+import { insomniarch } from "./insomniarch"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { lumbago } from "./lumbago"
@@ -66,6 +67,7 @@ export const foes = {
   hundredwight,
   inglecrook,
   hushpuppet,
+  insomniarch,
   leaflet,
   lonesole,
   lumbago,

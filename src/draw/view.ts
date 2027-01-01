@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { createGreetingView } from "./champions/greeting"
 import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
+import { createBedtimeView } from "./bedtime"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
 import { heldTint, makeClearer } from "./clear"
@@ -48,6 +49,7 @@ import { createFunView } from "./fun"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
+import { createSnufferView } from "./snuffer"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
 import { createKinView } from "./kin/view"
@@ -222,7 +224,9 @@ export const createView = (
     createKettlesView(),
     createRunawaysView(),
     { view: fun.back },
+    createBedtimeView(),
     foes,
+    createSnufferView(),
     createConjuredView(),
     friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },

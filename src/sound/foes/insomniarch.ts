@@ -1,0 +1,158 @@
+import {
+  beats,
+  breath,
+  click,
+  creak,
+  jingle,
+  knock,
+  mumble,
+  squeak,
+  thump,
+} from "../materials"
+import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
+import type { FoeVoice } from "./voice"
+
+type Sounds = Readonly<Record<string, (synth: Synth) => void>>
+
+/** Bare feet on boards, which try to be quiet. */
+const pads = (synth: Synth, count: number, seconds: number, loud: number) => {
+  for (const after of beats(count, seconds)) {
+    thump(later(synth, after), 88, loud, 0.07)
+  }
+}
+
+/** One sheep, which would rather not. */
+const bleat = (synth: Synth, pitch: number, after: number, loud: number) => {
+  for (const [i, late] of [0, 0.055, 0.11, 0.165].entries()) {
+    const shape = { after: after + late, attack: 0.01, length: 0.05, loud }
+    const from = pitch * (i % 2 ? 0.93 : 1)
+    tone(synth, { type: "sawtooth", from, to: from, ...shape, cutoff: 1500 })
+  }
+}
+
+/** Each of his attacks has a warning of its own, to be known by ear. */
+const WINDUPS: Sounds = {
+  /** The brass cone is lifted, and hums as a glass does when a finger goes round it. */
+  snuff(synth) {
+    bell(synth, { pitch: 392, length: 0.5, loud: 0.16, bent: 0.01 })
+    const hum = { attack: 0.5, length: 0.2, loud: 0.26 }
+    tone(synth, { type: "triangle", from: 196, to: 392, ...hum })
+    noise(synth, { from: 400, to: 1300, q: 5, ...hum, loud: 0.3 })
+  },
+  /** The pole is drawn back over the floor. It scrapes, downwards. */
+  crook(synth) {
+    creak(synth, { from: 210, to: 120, attack: 0.3, length: 0.2, loud: 0.3 })
+    for (const after of [0, 0.17, 0.34, 0.5]) {
+      const scrape = { after, attack: 0.03, length: 0.11, loud: 0.34, q: 3 }
+      noise(synth, { from: 1000 - after * 900, to: 380, ...scrape })
+    }
+  },
+  /** He yawns, and two sheep answer. */
+  sheep(synth) {
+    const yawn = { attack: 0.16, length: 0.36, loud: 0.28, cutoff: 900 }
+    tone(synth, { type: "sawtooth", from: 262, to: 131, ...yawn })
+    bleat(synth, 392, 0.46, 0.2)
+    bleat(synth, 466, 0.7, 0.2)
+  },
+  /** He winds them up. */
+  clocks(synth) {
+    for (const [i, start] of [0, 0.3, 0.58].entries()) {
+      for (const after of beats(6, 0.2)) {
+        const pitch = 900 + i * 260
+        click(synth, { pitch, after: start + after, loud: 0.3 })
+      }
+    }
+    const spring = { after: 0.58, attack: 0.16, length: 0.06, loud: 0.2 }
+    tone(synth, { from: 330, to: 660, ...spring })
+  },
+}
+
+const STRIKES: Sounds = {
+  snuff(synth) {
+    noise(synth, { from: 1300, to: 300, attack: 0.1, length: 0.06, loud: 0.34 })
+    const there = later(synth, 0.15)
+    thump(there, 74, 0.62, 0.3)
+    bell(there, { pitch: 196, length: 0.9, loud: 0.3, bent: 0.012 })
+  },
+  crook(synth) {
+    noise(synth, { from: 300, to: 1200, attack: 0.08, length: 0.3, loud: 0.42 })
+    bar(later(synth, 0.3), { pitch: 262, length: 0.2, loud: 0.24 })
+  },
+  sheep: (synth) => bleat(synth, 440, 0, 0.16),
+  clocks(synth) {
+    noise(synth, { from: 500, to: 1500, attack: 0.03, length: 0.16, loud: 0.3 })
+    jingle(synth, 4, 0.14, 0.05)
+  },
+}
+
+const ANTICS: Sounds = {
+  /** Somebody has opened a door. At this time of night. */
+  wakes(synth) {
+    squeak(synth, { from: 220, to: 660, length: 0.3, loud: 0.3 })
+    mumble(synth, { pitch: 196, syllables: 4, loud: 0.3, cutoff: 1100 })
+    thump(later(synth, 0.3), 70, 0.5)
+  },
+  /** It gets very quiet, and a shell has come to one's own ear: this is when to strike. */
+  listens(synth) {
+    breath(synth, { from: 300, to: 640, attack: 0.5, length: 0.5, loud: 0.3 })
+    bell(synth, { pitch: 784, length: 0.9, loud: 0.17, bent: 0.004 })
+    bell(synth, { pitch: 1175, after: 0.12, length: 0.9, loud: 0.12 })
+  },
+  wonders: (synth) =>
+    squeak(synth, { from: 392, to: 880, length: 0.14, loud: 0.34 }),
+  shrugs(synth) {
+    mumble(synth, { pitch: 131, syllables: 2, loud: 0.24, cutoff: 800 })
+    breath(synth, { from: 520, to: 240, after: 0.3, length: 0.3, loud: 0.2 })
+  },
+  /** All of it goes in at the wide end. */
+  deafened(synth) {
+    bell(synth, { pitch: 587, length: 1.6, loud: 0.36, bent: 0.03 })
+    bell(synth, { pitch: 622, length: 1.4, loud: 0.22, bent: 0.02 })
+    squeak(synth, { from: 988, to: 330, after: 0.05, length: 0.3, loud: 0.3 })
+  },
+  /** A snore, at last. */
+  dozes(synth) {
+    const snore = { attack: 0.34, length: 0.22, loud: 0.22, cutoff: 460 }
+    tone(synth, { type: "sawtooth", from: 78, to: 98, ...snore })
+    breath(synth, { from: 620, to: 260, after: 0.66, length: 0.5, loud: 0.22 })
+    bell(synth, { pitch: 523, after: 0.1, length: 1.4, loud: 0.12 })
+  },
+  loses: (synth) =>
+    mumble(synth, { pitch: 220, syllables: 5, loud: 0.26, cutoff: 1200 }),
+  counts: (synth) =>
+    mumble(synth, { pitch: 147, syllables: 1, loud: 0.26, cutoff: 800 }),
+  cracks(synth) {
+    bell(synth, { pitch: 294, length: 0.8, loud: 0.3, bent: 0.05 })
+    jingle(synth, 6, 0.2, 0.07)
+    mumble(synth, { pitch: 247, syllables: 3, loud: 0.24, cutoff: 1300 })
+  },
+  leaps: (synth) => bleat(synth, vary(523, 0.08), 0, 0.14),
+  /** It goes off, and hears nobody else, and nobody else is heard. */
+  rings(synth) {
+    for (const after of beats(16, 1.3)) {
+      const pitch = after * 100 - Math.floor(after * 100) > 0.5 ? 1175 : 1319
+      bell(synth, { pitch, after, length: 0.09, loud: 0.15 })
+      click(synth, { pitch: 1900, after, loud: 0.1 })
+    }
+  },
+}
+
+/** The boss: an old king who hasn't slept for three hundred years, and hears a pin. */
+export const insomniarch: Partial<FoeVoice> = {
+  windup: (synth, attack) => WINDUPS[attack]?.(synth),
+  strike: (synth, attack) => STRIKES[attack]?.(synth),
+  antics: ANTICS,
+  hit(synth) {
+    thump(synth, vary(132, 0.06), 0.3, 0.12)
+    noise(synth, { from: 700, to: 300, length: 0.08, loud: 0.16 })
+  },
+  /** A music box that was wound up for him once, and gets to its end at last. */
+  fell(synth) {
+    pads(synth, 2, 0.4, 0.5)
+    for (const [i, pitch] of [784, 659, 587, 523, 392].entries()) {
+      const after = 0.6 + i * 0.3 + i * i * 0.05
+      bell(synth, { pitch, after, length: 1.6, loud: 0.17 })
+    }
+    knock(synth, { pitch: 196, after: 3, loud: 0.14 })
+  },
+}

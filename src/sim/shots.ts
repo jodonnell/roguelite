@@ -5,6 +5,7 @@ import type { Run } from "./state"
 
 /** What a shot is drawn as. */
 export type ShotLook =
+  | "alarm"
   | "ball"
   | "bell"
   | "blot"
@@ -50,6 +51,7 @@ export type ShotLook =
   | "rubble"
   | "seed"
   | "shard"
+  | "sheep"
   | "skittle"
   | "slate"
   | "soup"

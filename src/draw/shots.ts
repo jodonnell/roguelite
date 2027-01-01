@@ -25,6 +25,7 @@ import { championShots, championShotGlass } from "./shots/champions"
 import { pinShot } from "./shots/pin"
 import { realmShotGlass, realmShots } from "./shots/realms"
 import { tomeGlass, tomeShot } from "./shots/tome"
+import { insomniarchShotGlass, insomniarchShots } from "./shots/insomniarch"
 import { roofShotGlass, roofShots } from "./shots/roofs"
 import { weedGlass, weedShots } from "./shots/weeds"
 import { willShotGlass, willShots } from "./shots/will"
@@ -710,6 +711,7 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...championShots,
   ...realmShots,
   ...roofShots,
+  ...insomniarchShots,
   ...weedShots,
   ...willShots,
   candle: candleShot,
@@ -1136,6 +1138,7 @@ export const createShotsView = (): ShotsView => {
     ...championShotGlass,
     ...realmShotGlass,
     ...roofShotGlass,
+    ...insomniarchShotGlass,
     ...weedGlass,
     ...willShotGlass,
     ...gearShotGlass,
@@ -1150,6 +1153,7 @@ export const createShotsView = (): ShotsView => {
     ...weedGlass,
     ...willShotGlass,
     ...hoardShotGlass,
+    ...insomniarchShotGlass,
   ])
   const view = new Container()
   const burning = new Container()

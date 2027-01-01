@@ -14,6 +14,7 @@ const PIECES: Partial<Record<FoeName, LordPiece>> = {
   // What she reads out is said again, word for word, and comes nearer each time.
   notarantula: "heels",
   stenotaph: "oneNote",
+  insomniarch: "oneNote",
   tallboyar: "stairs",
 }
 
