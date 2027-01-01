@@ -24,6 +24,8 @@ type Hit = Readonly<{
   hasFelled: boolean
   /** Small harm goes on and on: its number doesn't hop, and is small if alone. */
   isQuiet?: boolean
+  /** It did little, and so its number is small and gray. */
+  isDull?: boolean
   /** It is larger, and has a mark behind it. */
   isCrit?: boolean
   /** Where the blow lands, which way it goes, and where the number should go. */
@@ -123,6 +125,8 @@ const MIGHTY_FROM = 0.4
 const SCRATCH = "#ffffff"
 const PLAIN = "#ffe9a0"
 const MIGHTY = "#ffc928"
+/** Of a blow that did little. */
+const GRAY = "#b4b3c2"
 const WHITE = "#ffffff"
 const LOST = "#ff3b30"
 const HEALED = "#8df58a"
@@ -283,6 +287,7 @@ export const createNumbers = (
     health,
     hasFelled,
     isQuiet = false,
+    isDull = false,
     isCrit: isNewCrit = false,
     from,
     direction,
@@ -301,9 +306,11 @@ export const createNumbers = (
       ? WHITE
       : isMighty
         ? MIGHTY
-        : isScratch
-          ? SCRATCH
-          : PLAIN
+        : isDull
+          ? GRAY
+          : isScratch
+            ? SCRATCH
+            : PLAIN
     // Each blow that is added makes it larger too, but not without end.
     const blows = (known?.blows ?? 0) + (isQuiet ? 0 : 1)
     const grown = Math.min(MOST_GROWN, Math.max(0, blows - 1) * GROWN_BY)

@@ -153,6 +153,8 @@ export type GameEvent = Readonly<
         /** What kind of blow it was, if the hero struck it. */
         by?: BlowKind
         isMuffled?: true
+        /** It did little, whatever the reason: a lord was not open to it. */
+        isDull?: true
         /** It was a pinprick, which the foe hardly notices. */
         isLight?: boolean
         /** It did twice as much, or more. */

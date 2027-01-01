@@ -68,6 +68,7 @@ import { hoardFilms } from "./hoard"
 import { revengeFilms } from "./revenge"
 import { answerFilms } from "./twoAnswers"
 import { witchScenes } from "./foxglove"
+import { openFilms } from "./open"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { stenotaphFilms } from "./stenotaph"
 import { bridegoneFilms } from "./bridegone"
@@ -1304,6 +1305,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...revengeFilms,
   ...answerFilms,
   ...tollcrabFilms,
+  ...openFilms,
   ...stenotaphFilms,
   ...bridegoneFilms,
   ...notarantulaFilms,

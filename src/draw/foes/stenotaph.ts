@@ -419,6 +419,7 @@ export const stenotaph: FoeGlass = {
   scatters: 2.4,
   gives: 0.6,
   glow: { color: "#ffd890", floor: "#a8c8ff" },
+  guards: ["slab"],
   parts: {
     farArm: {
       isLost: true,

@@ -10,6 +10,7 @@ import {
   WAKE_STEPS,
 } from "@/src/sim/foes/insomniarch"
 import { ATTACKS, CONE } from "@/src/sim/foes/insomniarchAttacks"
+import { isOpen as liesOpen } from "@/src/sim/foes/opening"
 import { earOf, setVigil, vigilOf } from "@/src/sim/foes/insomniarchEars"
 import { TICKS, throwAlarm } from "@/src/sim/foes/insomniarchNight"
 import { CELL } from "@/src/sim/grid"
@@ -160,6 +161,7 @@ describe("the Insomniarch", () => {
       run.hero.facing = run.hero.x < foe.x ? 1 : -1
       hurtFoe(run, foe, 10, run.hero.facing, { kind: "swing" })
       expect(isOpen(foe), hero).toBe(true)
+      expect(liesOpen(foe, run), hero).toBe(true)
       expect(softness?.(foe), hero).toBeGreaterThan(before)
       let steps = 0
       until(run, () => {
@@ -244,7 +246,7 @@ describe("the Insomniarch", () => {
     place(run, foe.x - 5 * CELL)
     begin(run, "sheep")
     expect(isHurtUntil(run, () => foe.attack === "doze")).toBe(false)
-    expect(isOpen(foe)).toBe(true)
+    expect(liesOpen(foe, run)).toBe(true)
   })
 
   it("sends sheep that run down who walks", () => {
