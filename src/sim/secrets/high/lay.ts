@@ -1,3 +1,4 @@
+import { isAtBeginning } from "@/src/sim/entrance"
 import { draw, type Keeper } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { shuffled, spotsIn } from "@/src/sim/secrets/places"
@@ -23,8 +24,8 @@ const roomsFor = (run: Run, keeper: Keeper): number[] => {
       const { kind } = rooms[template]
       const isEnd = room === castle.boss || room === castle.lodger
       const isTooSmall = kind === "nook" || kind === "hidden"
-      const isLesson = run.isNew && room === castle.start
-      return isEnd || isTooSmall || isLesson ? [] : [room]
+      const isNotYet = isAtBeginning(run, room)
+      return isEnd || isTooSmall || isNotYet ? [] : [room]
     }),
   )
   return [

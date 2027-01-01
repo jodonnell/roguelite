@@ -6,7 +6,7 @@ import { CHAMPIONS } from "./candles/fullHouse"
 import { moveIn } from "./candles/lodger"
 import { createCandles } from "./candles/candles"
 import { stepCandles } from "./candles/stepCandles"
-import { arrange, buildCastle } from "./castle"
+import { addFrontHall, arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { carryOver } from "./carry"
 import { stepClearing } from "./clearing"
@@ -70,7 +70,7 @@ import { placeBell, ringBell } from "./hunter/bell"
 import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
-import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
+import { leaveBehind, type Left, placeAcross } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Luck, luckOf, NO_LUCK } from "./lucky/luck"
@@ -178,6 +178,12 @@ type RunOptions = Readonly<{
   luck?: Luck
 }>
 
+/** The lessons, and the front hall before them. */
+const firstCastle = () => {
+  const lessons = arrange(FIRST_CASTLE)
+  return addFrontHall(lessons) ?? lessons
+}
+
 /** From numbers of its own, so that nothing else depends on what is drawn. */
 const OWN_NUMBERS = 31
 
@@ -229,7 +235,7 @@ export const startRun = ({
   // One of the lords from further up lodges on the way to the last.
   const hasLodger = part === last && candles.includes("lodger")
   const built = isFirst
-    ? arrange(FIRST_CASTLE)
+    ? firstCastle()
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
@@ -296,11 +302,12 @@ export const startRun = ({
   const inOneGo = isFirst ? IN_ONE_GO : []
   sendMore(court, castle, inside, plans, almanac, holds, part, inOneGo)
   const first = inside[castle.start]
-  // The first heir has all the time in the world. Those after it know the way.
-  const [door] = isFirst ? [] : first.doors
-  // A new hero begins before the first mirror.
-  const place = (!isNew && door && placeByDoor(first, door)) || start
-  if (door && left && !before) leaveBehind(court, first, door, left)
+  const [door] = first.doors
+  // One comes in by the front door, or further in at the side across from the way on. But
+  // a new hero begins before its first mirror there.
+  const isByMark = part === 0 || isNew
+  const place = (!isByMark && placeAcross(first, door)) || start
+  if (left && !before) leaveBehind(court, first, place, door, left)
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -368,8 +375,9 @@ export const startRun = ({
     felledBy: null,
     events: [],
   }
-  if (door)
-    run.hero.facing = place.x < (door.box.left + door.box.right) / 2 ? 1 : -1
+  run.hero.facing = place.x < door.box.left ? 1 : -1
+  // It walks in, and then it is for the player to say where to.
+  if (!before) run.hero.vx = run.hero.facing * own.speed
   if (before) carryOver(before, run)
   // Before all else that is put down, so that there is always a place for it.
   placeHomeward(run)

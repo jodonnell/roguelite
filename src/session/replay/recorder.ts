@@ -1,3 +1,4 @@
+import { roomsSeen } from "@/src/sim/entrance"
 import type { Hero } from "@/src/sim/hero"
 import { type Help, NO_HELP } from "@/src/sim/help"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -56,14 +57,13 @@ const isSameHelp = (a: Help, b: Help) => a.harm === b.harm && a.pace === b.pace
 const isAnyHeld = (held: Input) => Object.values(held).some(Boolean)
 
 const resultOf = (run: Run): Replay["result"] => {
-  const { felledBy, heir, rooms } = run
-  const seen = rooms.filter(({ isVisited }) => isVisited).length
+  const { felledBy, heir } = run
   return {
     ending: run.ending,
     hero: heir.hero,
     quirk: heir.quirk,
     part: run.part,
-    rooms: run.seenBefore + seen,
+    rooms: run.seenBefore + roomsSeen(run),
     gold: run.gold,
     felledBy: felledBy && ("kind" in felledBy ? felledBy.kind : felledBy.type),
   }

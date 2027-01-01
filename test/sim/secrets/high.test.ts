@@ -369,7 +369,7 @@ describe("where they are", () => {
     for (const part of [0, 1, 2, 3, 4]) {
       const own = HIGH_NAMES.filter((name) => highKinds[name].part === part)
       let count = 0
-      const seeds = 12
+      const seeds = 60
       for (let seed = 1; seed <= seeds; seed += 1) {
         const run = newRun({ seed, part, lore: loreOf() })
         const there = kindsIn(run)
@@ -379,7 +379,7 @@ describe("where they are", () => {
       // Nobody has gone before, so there is nothing to be told of anybody.
       const most = own.filter((name) => name !== "fullStop").length * seeds
       expect(count).toBeLessThanOrEqual(most)
-      expect(count).toBeGreaterThanOrEqual(most * 0.6)
+      expect(count).toBeGreaterThanOrEqual(most * 0.5)
     }
   })
 })

@@ -1,3 +1,4 @@
+import { roomsSeen } from "@/src/sim/entrance"
 import { Container, Graphics } from "pixi.js"
 import { ordinalOf } from "@/src/draw/parts"
 import { heroes } from "@/src/sim/heroes"
@@ -231,7 +232,7 @@ const meansIt = (lord: string) =>
 
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
-  const { heir, rooms, ending, felledBy, part, seenBefore } = run
+  const { heir, ending, felledBy, part, seenBefore } = run
   const hasWon = ending === "won"
   const isSafe = ending === "home"
   const says = hasWon
@@ -241,7 +242,7 @@ const createTale = (run: Run, legacy: Legacy) => {
       : (deedLine(felledBy) ?? lineOf(felledBy, heir.name))
   const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
-  const seen = seenBefore + rooms.filter(({ isVisited }) => isVisited).length
+  const seen = seenBefore + roomsSeen(run)
   const { where } = parts[part]
   const went = hasWon
     ? `Through all of the castle, by ${seen} rooms`

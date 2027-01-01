@@ -1,4 +1,5 @@
 import type { Hunt } from "@/src/sim/foes/foe"
+import { isAtBeginning } from "@/src/sim/entrance"
 import { spillHoard } from "./beaten"
 import { BAT_SPEED, foldUp, isBat, vespergilt } from "@/src/sim/foes/vespergilt"
 import { CELL } from "@/src/sim/grid"
@@ -78,7 +79,10 @@ const putAt = ({ foe }: Hunter, { x, y }: Spot) =>
  */
 export const releaseHunter = (run: Run, before?: Hunter | null) => {
   const keeper = { random: (run.random ^ 0x7e59e2) >>> 0 }
-  const doors = doorsFrom(run, run.at)
+  const first = run.castle.rooms.findIndex((_, room) =>
+    isAtBeginning(run, room),
+  )
+  const doors = doorsFrom(run, first)
   const rooms = [...doors].filter(
     ([room, far]) => far > 1 && isOpenTo(run, room) && !isBeforeLord(run, room),
   )

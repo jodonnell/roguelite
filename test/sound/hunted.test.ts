@@ -127,7 +127,10 @@ describe("what is known of the hunter", () => {
       game.step({ ...NO_BUTTONS, confirm: i % 2 === 0 })
     }
     if (game.screen.name !== "run") throw new Error("There is no run")
-    return { game, run: game.screen.run }
+    const { run } = game.screen
+    // The hunter never comes as far as the front hall.
+    run.at = run.castle.rooms[run.at].exits[0].to
+    return { game, run }
   }
   const putNextDoor = (run: Run) => {
     run.hunter!.room = run.castle.rooms[run.at].exits[0].to

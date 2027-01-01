@@ -9,6 +9,7 @@ import { type Arms, bringArmsHome, createArms } from "./gear/arms"
 import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
+import { roomsSeen } from "./entrance"
 import type { Heir } from "./heirs"
 import { carriedBy, type Heaps, heapsOf, isHunted } from "./heaps"
 import { addTo, type Hoard, NO_HOARD } from "./hunter/hoard"
@@ -322,7 +323,7 @@ export const giveUp = (run: Run) => {
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
   const heaps = sharedOut(legacy, run)
-  const { heir, ending, rooms, candles, felledBy, part } = run
+  const { heir, ending, candles, felledBy, part } = run
   const hasWon = ending === "won"
   Object.assign(legacy, learnedIn(legacy, run))
   legacy.gold += heaps.home
@@ -337,7 +338,6 @@ export const endRun = (legacy: Legacy, run: Run) => {
     bringHome(legacy.gear, run.gear.prints)
     bringArmsHome(legacy.arms, run.gear.prints)
   }
-  const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
   legacy.luck = luckAfter(run, heaps.lucky)
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
@@ -346,7 +346,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
     gold: heaps.home,
     lost: isHome(run) ? 0 : carriedBy(run),
     ...(!isHome(run) && { heaps }),
-    rooms: run.seenBefore + seen,
+    rooms: run.seenBefore + roomsSeen(run),
     hasWon,
     cameHome: ending === "home",
     part,

@@ -21,13 +21,13 @@ const hall = (row: string) => `${".........\n".repeat(6)}${row}\n#########`
 /** All windows that teach something, in the order in which one comes by them. */
 export const lessons: readonly Lesson[] = [
   {
-    room: "cloakroom",
-    x: 4.6,
-    y: 10.4,
+    room: "frontHall",
+    x: 21.2,
+    y: 11.6,
     keys: ["left", "right"],
     picture: hall(".@......."),
     beats: [[24], [22, "right"], [22], [20, "left"], [22]],
-    isDone: ({ hero }) => hero.x > 6 * CELL,
+    isDone: ({ hero }) => hero.x > 15 * CELL,
   },
   {
     room: "cloakroom",
