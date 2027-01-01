@@ -62,10 +62,17 @@ const chase =
     const none = { ...pressedAt[0] }
     for (const key of KEYS) Object.assign(none, { [key]: false })
     for (let at = 0; at < from; at += 1) stepRun(run, pressedAt[at] ?? none)
+    const begins = run.step
+    let isSet = false
     return {
       game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
       steps,
-      step: (_buttons, at) => stepRun(run, pressedAt[from + at] ?? none),
+      step(_buttons, at) {
+        if (isSet) return stepRun(run, pressedAt[from + at] ?? none)
+        // The camera takes one step to be set up, and that one doesn't count.
+        isSet = true
+        run.step = begins
+      },
     }
   }
 
