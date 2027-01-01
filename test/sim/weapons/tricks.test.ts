@@ -9,8 +9,7 @@ import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
 import { MEAL } from "@/src/sim/weapons/ways/dachshund"
 import { isBored } from "@/src/sim/weapons/ways/woodpecker"
 import { play, playUntil } from "@/test/sim/play"
-import { shoot } from "../knacks/deeds"
-import { apart, EMPTY, HALL, wield } from "./wield"
+import { apart, EMPTY, HALL, stepOut, wield } from "./wield"
 
 /*
  * What a hero does with the attack key is its own, whatever is in its hand. A weapon
@@ -32,12 +31,6 @@ const pressOnce = (run: Run, keys: Parameters<typeof play>[1] = {}): Events => [
   ...play(run, { ...keys, attack: true }, 1),
   ...playUntil(run, isOver, {}, 400),
 ]
-/** The grandmother steps back out of a blow, so that she may answer it. */
-const stepOut = (run: Run) => {
-  play(run, { dash: true }, 1)
-  shoot(run)
-  playUntil(run, ({ hero }) => hero.move === "free")
-}
 const says = (events: Events, what: string) =>
   events.some((event) => event.type === "knack" && event.what === what)
 
