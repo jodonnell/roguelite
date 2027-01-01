@@ -437,6 +437,8 @@ export const createView = (
     screen.name === "run" && !screen.isPaused && isUnready(screen)
   /** The page on which the room of the next run was last asked for. */
   let preparedOn: Screen["name"] | null = null
+  /** The run whose first room is being painted before it begins. */
+  let foreseen: Run | null = null
 
   return {
     isWaiting,
@@ -516,6 +518,11 @@ export const createView = (
         preparedOn = screen.name
         const next = game.foresee()
         if (next) prepare(next)
+        foreseen = next
+      }
+      if (foreseen && (screen.name === "run" || room.isReady(foreseen))) {
+        foreseen = null
+        screens.paintOthers()
       }
       sendNext(app.renderer)
       room.load(app.renderer, isWaiting(screen))
