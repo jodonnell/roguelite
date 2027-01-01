@@ -7,11 +7,12 @@ import { smooth } from "../between"
 import { STAGE_WIDTH } from "../stage"
 import { turns } from "../turns"
 import { words } from "../words"
+import { tauntOf } from "./telling"
 
 const Y = 208
 const COMES = 14
 const GOES = 20
-/** Its name is said once in a run, and the family is told once what to do. */
+/** Its name is said once in a run, and again if it is called. Some hear more than that. */
 const STAYS = { name: 70, line: 150 }
 /** From so near it is in the picture, and one sees whose name that is. */
 const IN_SIGHT = { x: 900, y: 520 }
@@ -34,6 +35,7 @@ export const createArrival = () => {
   let steps = Infinity
   let shown: Run | null = null
   let hasSaid = false
+  let wasCalled = false
   const isInSight = ({ hero, hunter }: Run) =>
     !!hunter &&
     Math.abs(hunter.foe.x - hero.x) < IN_SIGHT.x &&
@@ -47,6 +49,9 @@ export const createArrival = () => {
         steps = Infinity
       }
       shown = run
+      const isCalled = !!run.hunter?.isCalled
+      if (isCalled && !wasCalled) hasSaid = false
+      wasCalled = isCalled
       // Once it is beaten, nobody has to run any more.
       steps = run.hunter?.isBeaten ? Infinity : steps + 1
       if (!hasSaid && isHuntedHere(run) && isInSight(run)) {
@@ -55,9 +60,11 @@ export const createArrival = () => {
       }
     },
     draw(run: Run, { hasMetHunter }: Legacy) {
-      line.visible = !hasMetHunter
+      const taunt = tauntOf(run)
+      line.text = hasMetHunter && taunt ? `“${taunt}”` : LINE
+      line.visible = !hasMetHunter || taunt !== ""
       const all = COMES + STAYS[line.visible ? "line" : "name"] + GOES
-      const says = line.visible ? `${name.text}. ${LINE}` : name.text
+      const says = line.visible ? `${name.text}. ${line.text}` : name.text
       view.visible =
         steps < all && !run.ending && turns.ask("hunter", "danger", says)
       if (!view.visible) return

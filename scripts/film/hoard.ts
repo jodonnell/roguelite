@@ -42,6 +42,8 @@ type Take = Readonly<{
   attack?: string
   /** So far from the hero. */
   away?: number
+  /** So far from the door by which the hero came. */
+  inward?: number
   before?: (run: Run) => void
   press?: (at: number, run: Run) => Record<string, boolean>
   steps?: number
@@ -52,6 +54,7 @@ const theirs = ({
   isCalm = false,
   attack,
   away = 330,
+  inward = 0,
   before,
   press = () => ({}),
   steps = 200,
@@ -87,6 +90,8 @@ const theirs = ({
     before() {
       const wide = run.rooms[run.at].grid[0].length * CELL
       const way = run.hero.x > wide / 2 ? -1 : 1
+      // In from the door, where there is room.
+      run.hero.x += way * inward
       const [x, y] = [run.hero.x + way * away, run.hero.y - 40]
       Object.assign(foe, { x, y, wasX: x, wasY: y, facing: -way })
       Object.assign(run.hero, { safeSteps: 0, facing: way })
@@ -132,6 +137,7 @@ export const hoardFilms = {
     theirs({
       kept: familyOf(6),
       away: 90,
+      inward: 330,
       steps: 300,
       before(run) {
         const hunter = hunterOf(run)
@@ -147,6 +153,7 @@ export const hoardFilms = {
       kept: familyOf(2),
       attack: "rush",
       away: 200,
+      inward: 360,
       steps: 260,
       before(run) {
         run.hero.health = 1

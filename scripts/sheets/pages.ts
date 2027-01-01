@@ -63,6 +63,32 @@ export const layPages = async (
   const heirs = drawHeirs(legacy)
   const run = emptyHall(heirs[1].hero)
   Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
+  // The hunter has the gold of the last one, and had that of others before.
+  const kept = [...legacy.family.slice(-2), heirs[1]].map(({ hero, name }) => ({
+    hero,
+    name,
+    gold: 412,
+  }))
+  legacy.hoard = {
+    ...legacy.hoard,
+    gold: 1340,
+    kept,
+    felled: 5,
+    taken: 2240,
+    returned: [{ name: legacy.family[0].name, gold: 900 }],
+  }
+  legacy.family.push({
+    ...heirs[1],
+    gold: 0,
+    rooms: 7,
+    hasWon: false,
+    taken: 412,
+  })
+  const fallen: typeof run = {
+    ...run,
+    ending: "fallen",
+    felledBy: { type: "foe", kind: "vespergilt", isChampion: false },
+  }
   const dealt = emptyHall(heirs[0].hero)
   dealt.finds.offer = {
     picks: 1,
@@ -112,7 +138,9 @@ export const layPages = async (
         doneSteps: 0,
       },
     },
-    summary: { screen: { name: "summary", run, hasLight: true, opened: [] } },
+    summary: {
+      screen: { name: "summary", run: fallen, hasLight: true, opened: [] },
+    },
     pause: { screen: { name: "run", run, isPaused: true, bought: [] } },
     cards: { screen: { name: "run", run: dealt, isPaused: false, bought: [] } },
     gate: {

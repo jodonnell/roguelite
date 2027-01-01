@@ -6,8 +6,9 @@ const PLUM = ["#8a4aa8", "#c08ae8", "#ffd45a"]
 
 /** The hunter comes and goes, and one day it is beaten. */
 export const hunter: Pick<Shows, "hunter"> = {
-  hunter({ what, x, y }, tools) {
+  hunter({ what, x, y, gold = 0 }, tools, run) {
     const { burst, ring, beams, glow, shakeBy, dust, window, celebrate } = tools
+    const { after, send, say } = tools
     const at = { x, y }
     switch (what) {
       case "comes":
@@ -28,6 +29,36 @@ export const hunter: Pick<Shows, "hunter"> = {
         glow(at, 170, "#ffd45a", 34)
         burst(at, { count: 9, colors: GOLD, speed: 4, size: 12 })
         return
+      case "takes": {
+        // All that the heir had on it goes over to it, one coin after the other.
+        const foe = run.hunter?.foe
+        if (!foe) return
+        // Both may still move, and a blow may have thrown the heir out by a door.
+        const { at: room } = run
+        const its = () => ({ x: foe.x, y: foe.y - foe.height * 0.4 })
+        const coins = gold > 0 ? Math.min(30, 8 + Math.round(gold / 25)) : 1
+        for (let i = 0; i < coins; i += 1) {
+          after(8 + i * 3, () => {
+            if (run.at !== room) return
+            const { hero } = run
+            const from = {
+              x: hero.x + Math.cos(i * 2.4) * 46,
+              y: hero.y - hero.height / 2 + Math.sin(i * 2.4) * 38,
+            }
+            send(from, its(), GOLD[i % 3])
+            // Each that gets there lights it up, in all that dark.
+            if (i % 3 === 0) glow(its(), 210, "#ffb84a", 26)
+          })
+        }
+        after(20 + coins * 3, () => {
+          if (run.at !== room) return
+          ring(its(), 210, GOLD, 30)
+          glow(its(), 300, "#ffd45a", 50)
+          const above = { x: foe.x, y: foe.y - foe.height - 40 }
+          say(gold > 0 ? `+${gold}` : "Nothing?", above, { color: "#ffd45a" })
+        })
+        return
+      }
       case "flees":
         burst(at, {
           count: 22,
@@ -45,6 +76,25 @@ export const hunter: Pick<Shows, "hunter"> = {
         beams(at, 520, GOLD, 60)
         glow(at, 460, "#ffd45a", 60)
         shakeBy(15)
+        if (gold > 0) {
+          // The family has it back: it all comes out again, in three waves.
+          for (const wave of [0, 1, 2]) {
+            after(wave * 9, () => {
+              burst(at, {
+                count: 30,
+                colors: GOLD,
+                vy: -9,
+                speed: 21 - wave * 3,
+                size: 30,
+                life: 60,
+              })
+              ring(at, 300 + wave * 190, GOLD, 40)
+            })
+          }
+          beams(at, 860, GOLD, 84)
+          const above = { x, y: y - 190 }
+          say(`+${gold}!`, above, { color: "#ffe27a", size: 1.3 })
+        }
         const middle = window() ?? { x, y }
         const isNear =
           Math.abs(middle.x - x) < STAGE_WIDTH &&
