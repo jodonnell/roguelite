@@ -94,7 +94,7 @@ export const PHASES: readonly Phase[] = [
     place: [64, 88],
     climbs: "flue",
     fresh: ["boots", "pots", "boots"],
-    attacks: ["pots", "boots", "pots", "feet"],
+    attacks: ["pots", "boots", "feet"],
     fury: 1.3,
   },
   {
@@ -533,9 +533,9 @@ const lieThere = (foe: Foe, run: Run) => {
   stay(foe)
   const steps = isFallName(foe.attack) ? FALLS[foe.attack] : 0
   if (foe.moodSteps < steps) return
-  // Once bitten, he takes them under his arm. Where there are chimneys, he hides.
+  // Once bitten, he takes them under his arm.
   antic(foe, run, "hugs")
-  bolt(foe, run, foe.cracks === HIDES_IN)
+  bolt(foe, run)
   setFlight(foe, { isHugged: true, hugs: HUGS })
 }
 
