@@ -38,13 +38,23 @@ vec3 moonAt(vec2 at, float t, vec2 room) {
   return vec3(.56, .74, 1.) * (.06 + .95 * glass) * cloud;
 }`
 
+/** The sun comes in between the slats of the roof, in many thin sheets. */
+const SUN = `
+vec3 sunAt(vec2 at, float t, vec2 room) {
+  float across = at.x + at.y * .62;
+  float slat = sin(across / 47.) * .55 + sin(across / 109. + 1.) * .45;
+  float beam = smoothstep(.34, .5, slat) * (.72 + .28 * sin(across / 260. + t * .4));
+  float soft = .16 + .1 * sin(across / 420. - t * .2);
+  return vec3(1., .72, .34) * (soft + .7 * beam);
+}`
+
 /** By the part of the castle, the first is 1. None has 0. */
-export const AREA_LIGHT = `${FIRE}${MOON}
+export const AREA_LIGHT = `${FIRE}${MOON}${SUN}
 vec3 areaLight(float area, vec2 at, float t, vec2 room) {
   if (area < .5) return vec3(0.);
   if (area < 1.5) return fireAt(at, t, room);
   if (area < 2.5) return moonAt(at, t, room);
-  if (area < 3.5) return vec3(0.);
+  if (area < 3.5) return sunAt(at, t, room);
   if (area < 4.5) return vec3(0.);
   return vec3(0.);
 }
