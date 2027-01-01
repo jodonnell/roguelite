@@ -16,6 +16,16 @@ import type { Played } from "./runs"
 const TURN_STEPS = STEPS_PER_SECOND / 20
 /** So long the hall goes on with what was played, loud enough to rub. */
 const RINGS = 1.6
+/** What stops sooner than this is cut. */
+const CUT_SECONDS = 0.7
+/** In which beat each piece of a place is at its highest. */
+const CRESTS: Partial<Record<PieceName, number>> = {
+  castle: 209,
+  quietFloor: 145,
+  underRoof: 150,
+  overRoofs: 110,
+  whereWritten: 134,
+}
 /** Who goes on beside any piece. */
 const BESIDE = /^(hunter|weight|revenge)/
 
@@ -134,7 +144,7 @@ const changesOf = (played: Played) => {
 /** Which beats of each piece were heard, as from and to. */
 const reachOf = (played: Played) => {
   const { notes } = listenTo(played)
-  const spans: { name: string; from: number; to: number; at: number }[] = []
+  const spans: { name: PieceName; from: number; to: number; at: number }[] = []
   const names = new Map<unknown, PieceName>()
   for (const name of Object.keys(pieces) as PieceName[])
     if (!names.has(pieces[name].music)) names.set(pieces[name].music, name)
@@ -154,6 +164,7 @@ const reachOf = (played: Played) => {
 export const tell = (all: readonly (readonly [string, Played])[]): string => {
   const lines: string[] = []
   const sums = { changes: 0, cuts: 0, clashes: 0, hurried: 0 }
+  let [doors, crests] = [0, 0]
   for (const [name, played] of all) {
     const { told, marks, ending } = played
     lines.push(
@@ -168,15 +179,21 @@ export const tell = (all: readonly (readonly [string, Played])[]): string => {
       // Parts of one piece are written to follow each other without a gap.
       if (one.cut === 0 && one.still < 0.1 && one.seconds < 1) continue
       sums.changes += 1
-      if (one.loud > 0.1 && one.seconds < 2) sums.cuts += 1
+      if (one.loud > 0.1 && one.seconds < CUT_SECONDS) sums.cuts += 1
       if (one.clash > 0) sums.clashes += 1
       if (one.still < one.seconds + 1) sums.hurried += 1
       lines.push(
         `${time(one.at).padStart(6)} ${one.why.padEnd(22)} ${one.seconds.toFixed(1)} ${String(one.cut).padStart(4)} ${one.loud.toFixed(2)} ${one.still.toFixed(1).padStart(5)} ${one.clash}`,
       )
     }
+    const reached = reachOf(played)
+    doors += marks.filter(([, what]) => what === "door").length
+    crests += reached.filter(({ name: piece, from, to }) => {
+      const crest = CRESTS[piece] ?? Infinity
+      return from <= crest && to >= crest
+    }).length
     lines.push(
-      reachOf(played)
+      reached
         .map(
           ({ name: piece, from, to, at }) =>
             `${time(at)} ${piece} ${from}-${to}`,
@@ -186,6 +203,7 @@ export const tell = (all: readonly (readonly [string, Played])[]): string => {
   }
   lines.push(
     `\n${sums.changes} changes: ${sums.cuts} cut what was sounding, ${sums.clashes} clash, in ${sums.hurried} the next begins while the last still fades`,
+    `Before ${doors} doors of lords a piece was at its highest ${crests} times`,
   )
   return lines.join("\n")
 }

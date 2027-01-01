@@ -59,6 +59,41 @@ const PAGE_SECONDS = 25
 const lordsIn = ({ rooms, at }: Run) =>
   rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss).length
 
+/** So many seconds of a run, from a while before something happens in it. */
+type Moment = Readonly<{
+  run: string
+  /** What happens, for the which time, and how long before that one begins to listen. */
+  what: string
+  nth: number
+  before: number
+  seconds: number
+}>
+
+const moment = (
+  run: string,
+  what: string,
+  nth: number,
+  before: number,
+  seconds: number,
+): Moment => ({ run, what, nth, before, seconds })
+
+/** To be listened to, as `ways.mjs moments` lets them be heard. */
+export const MOMENTS: Readonly<Record<string, Moment>> = {
+  "1-last-room": moment("run-6", "room", 1, 8, 62),
+  "2-into-a-fight": moment("run-8", "room", 1, 8, 45),
+  "3-the-door-opens": moment("run-6", "door", 0, 12, 34),
+  "4-a-lord-falls": moment("run-6", "felled", 0, 10, 36),
+  "5-the-hunter": moment("run-5", "hunter hunts", 0, 8, 60),
+}
+
+/** The part of a run to be listened to, from its first second, and where to begin. */
+export const cutOut = ({ told, marks }: Played, name: string) => {
+  const { what, nth, before, seconds } = MOMENTS[name]
+  const [step] = marks.filter(([, one]) => one === what)[nth]
+  const from = Math.max(0, Math.round(step / STEPS_PER_SECOND - before))
+  return { told: told.slice(0, (from + seconds) * STEPS_PER_SECOND), from }
+}
+
 export const runNames = () => Object.keys(RUNS)
 
 export const playLong = (name: string): Played => {
@@ -67,8 +102,14 @@ export const playLong = (name: string): Played => {
   const levels = outfitFor(spent, seed)
   const stats = statsOf(heir, levels, { worn: {} })
   let run = startRun({
-    ...{ color: 0, random: seed, heir, levels, stats, part },
-    ...{ last: 4, gone: 12 },
+    color: 0,
+    random: seed,
+    heir,
+    levels,
+    stats,
+    part,
+    last: 4,
+    gone: 12,
   })
   const keeper = { random: seedRandom(seed + 7) }
   let bot = createBot(run, LEVELS.decent, keeper)
