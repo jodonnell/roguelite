@@ -20,11 +20,11 @@ import { isOnThreshold } from "./threshold"
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
 /** No more come along than so many for each heir that has gone. */
-const FOR_EACH_GONE = 2
+const FOR_EACH_GONE = 3
 /** So many come along in the first room after those, and in the last one. */
 const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
-const RICHES = 0.55
+const RICHES = 0.7
 /** How much more gold there is with each room, and in each part further in: that tempts. */
 const RICHER = 0.03
 const RICHER_PART = 0.11
