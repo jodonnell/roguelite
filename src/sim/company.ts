@@ -1,5 +1,5 @@
 import { almanacFor } from "./almanac"
-import { type Box, boxOf, createBody, overlaps } from "./body"
+import { type Box, boxOf, createBody, isClear, overlaps } from "./body"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { byBoldness } from "./climb"
@@ -97,7 +97,11 @@ const placesNear = (
   const places: Place[] = []
   const add = (at: number, on: number) => {
     const place = { x: (at + 0.5) * CELL, y: (on + 1) * CELL }
-    const box = boxOf(createBody(place.x, place.y, width, height))
+    // Through an open door one sees on as if the room did.
+    if (at < 0 || at >= room.grid[0].length) return
+    const body = createBody(place.x, place.y, width, height)
+    if (!isClear(body, room.grid)) return
+    const box = boxOf(body)
     const isAtDoor = doors.some((door) =>
       overlaps(widen(box, CLEAR_OF_DOORS), door),
     )
