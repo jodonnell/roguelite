@@ -3,6 +3,7 @@ import { NO_BUTTONS } from "@/src/session/buttons"
 import { enterRoom } from "@/src/sim/doors"
 import type { Feller } from "@/src/sim/feller"
 import { FIRST_CASTLE, FIRST_HEIR } from "@/src/sim/firstCastle"
+import { CELL } from "@/src/sim/grid"
 import type { Input } from "@/src/sim/input"
 import { statsOf } from "@/src/sim/heirs"
 import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
@@ -49,6 +50,19 @@ const taught = (room: RoomName, from: RoomName, seed: number) => (): Scene => {
   enterRoom(run, to, exit.door)
   run.hero.safeSteps = 1e6
   return scene(run, 120)
+}
+
+/** The first fight of all is won, and one is told what the flower is. */
+const firstWin = (): Scene => {
+  const { game } = taught("longWelcome", "cloakroom", 1)()
+  if (game.screen.name !== "run") throw new Error()
+  const { run } = game.screen
+  const [foe] = run.rooms[run.at].foes
+  Object.assign(foe, { health: 1, stunSteps: 60 })
+  const x = foe.x - 1.6 * CELL
+  Object.assign(run.hero, { x, wasX: x, facing: 1 })
+  const strike = (at: number) => at % 24 < 3
+  return scene(run, 560, (at) => ({ attack: at > 20 && at < 70 && strike(at) }))
 }
 
 /** A family that somebody has come back to, with so much gold. */
@@ -130,6 +144,7 @@ export const firstHourFilms = {
   "first-pantry": taught("pantryDrop", "longWelcome", 1),
   "first-spare": taught("spareRoom", "bandRoom", 1),
   "first-guard": taught("guardRoom", "bandRoom", 1),
+  "first-flower": firstWin,
   "first-hen": atHen(310),
   "first-hen-left": atHen(310, true),
   "first-hen-poor": atHen(20),
