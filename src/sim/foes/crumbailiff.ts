@@ -24,7 +24,7 @@ const REST_STEPS = 46
 const HOME_AGAIN = 0.4 * CELL
 
 export const PIN_SIZE = 46
-const PIN_SPEED = 11
+const PIN_SPEED = 7.8
 /** The pin is this far before it when it lets go. */
 const PIN_FROM = 62
 
@@ -82,7 +82,7 @@ const roll = (foe: Foe, grid: Grid, mat: Mat): boolean => {
 /** As it falls, the pin slips out of its hands, and lies there for so long. */
 const LOOSE_STEPS = 44
 const LOOSE_DAMAGE = 13
-const LOOSE_FOR = 110
+const LOOSE_FOR = 137
 
 /** Then that rolls at the hero, over the edge of the mat and on. */
 const letSlip = (foe: Foe, run: Run) => {

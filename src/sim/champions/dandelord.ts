@@ -23,8 +23,8 @@ const FURROW = 2.6 * CELL
 const SOWS_EVERY = 8
 const PIP_SIZE = 26
 const PIP_DAMAGE = 10
-const PIP_WEIGHT = 0.36
-const PIP_LEAP = 7
+const PIP_WEIGHT = 0.22
+const PIP_LEAP = 5.5
 /** After so many blows there is no hair left to fly with. */
 const HAIR = 3
 const BALD_STEPS = 165

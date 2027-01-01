@@ -19,8 +19,8 @@ const HANG_STEPS = 42
 const DROP_SPEED = 13
 const DROP_STEPS = 70
 const SPLASHES = [
-  [3.4, -9],
-  [7, -7],
+  [2.5, -6.7],
+  [5.2, -5.2],
 ] as const
 const DAZED_STEPS = 100
 
@@ -32,7 +32,7 @@ const splash = (run: Run, pot: Foe) => {
         look: "blot",
         size: 28,
         damage: 12,
-        gravity: 0.5,
+        gravity: 0.28,
         x: pot.x + (way * pot.width) / 2,
         y: pot.y - pot.height / 2,
         vx: vx * way,

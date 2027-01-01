@@ -39,7 +39,7 @@ const DROP_STEPS = 70
 /** It sits on the floor for so long, and each blow counts for more. */
 const SITS_FOR = 104
 const SITTING_SOFTNESS = 1.6
-const GUST = { damage: 8, lasts: 13 }
+const GUST = { damage: 8, lasts: 19 }
 
 /** Whether nobody is left who can do harm: two bells have no use for each other. */
 const isAlone = (foe: Foe, run: Run) =>

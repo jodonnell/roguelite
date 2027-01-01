@@ -6,7 +6,7 @@ import { blowGusts } from "./gusts"
 import { leapAtHero } from "./leap"
 
 /** Less of one than its champion blows. */
-const GUST = { damage: 9, lasts: 30 }
+const GUST = { damage: 9, lasts: 43 }
 
 const leap = leapAtHero({
   noticesWithin: 760,

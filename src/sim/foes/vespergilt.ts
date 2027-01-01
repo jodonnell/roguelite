@@ -157,10 +157,10 @@ const BITE_WINDUP = 42
 const RAIN_WINDUP = 66
 const RAIN_HEIGHT = 340
 const RAIN_LEAST = 300
-const RAIN_EVERY = 46
+const RAIN_EVERY = 54
 const RAIN_TIMES = 2
 /** Then it comes down itself, behind the last of them. */
-const RAIN_STEPS = 76
+const RAIN_STEPS = 88
 
 const MOST_SINK = 5
 /** So much room it needs on each side to fly in a curve. */

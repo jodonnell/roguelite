@@ -5,8 +5,8 @@ import type { Champion } from "./champion"
 
 /** Where they come down: from the middle, 0, to where it is at its highest, 1. */
 const STARS = [0.25, 0.68, 1.1]
-const FLIGHT_STEPS = 62
-const GRAVITY = 0.32
+const FLIGHT_STEPS = 80
+const GRAVITY = 0.19
 
 /**
  * At the far end of its swing it sheds stars, and they fall on that side. So wait
@@ -26,7 +26,7 @@ export const moonbob: Champion = {
       const reach = sinOf(SWING) * rodOf(foe, pivot)
       const y = foe.y - foe.height / 2
       STARS.forEach((far, i) => {
-        const steps = FLIGHT_STEPS + i * 8
+        const steps = FLIGHT_STEPS + i * 10
         launch(run, {
           look: "star",
           size: 34,

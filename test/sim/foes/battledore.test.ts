@@ -34,7 +34,7 @@ const ROOM = `
 const FLOOR = 10 * CELL
 
 /** So many steps later the chick has nearly come to the hero. */
-const FLIGHT = 26
+const FLIGHT = 37
 
 /** It has just served. */
 const served = () => {

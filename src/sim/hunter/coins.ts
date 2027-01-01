@@ -20,8 +20,8 @@ const THROWER = {
 } as const
 
 /** Coins as large as plates, which roll from where it comes down. */
-const CROWN = { look: "crown", size: 46, damage: 15, lasts: 74 } as const
-const CROWN_SPEED = 8.5
+const CROWN = { look: "crown", size: 46, damage: 15, lasts: 93 } as const
+const CROWN_SPEED = 6.4
 const CROWN_ASIDE = 74
 /** They stand there for so long, before they roll. */
 const CROWN_WAITS = 16
@@ -43,17 +43,18 @@ export const rollCoins = (run: Run, { x, y }: Foe) => {
 
 /** A hat, a helmet or a lantern of an heir flies out, and comes back to its hand. */
 const HEIRLOOM = { look: "heirloom", size: 52, damage: 17 } as const
-/** So far beyond the hero it gets, and so it slows down on its way. */
+/** So far beyond the hero it gets, and it slows down on the last of its way. */
 const BEYOND = 150
-const SLOWS = 0.5
-const COMES_BACK = 0.55
-const BACK_SPEED = 15
+const OUT_SPEED = 8.5
+const SLOWS = 0.3
+const COMES_BACK = 0.3
+const BACK_SPEED = 8.5
 const CAUGHT_WITHIN = 46
 /** Struck back, it goes home faster, and does so much of a blow there. */
 const HOME_SPEED = 25
 const HOME_PART = 1.5
 /** It is lost if it hasn't come back by then. */
-const LOST_AFTER = 200
+const LOST_AFTER = 400
 
 const middleOf = ({ x, y, height }: Pick<Foe, "x" | "y" | "height">) => ({
   x,
@@ -69,14 +70,15 @@ export const throwKept = (run: Run, foe: Foe, before = 0) => {
   const to = middleOf(run.hero)
   const [x, y] = [to.x - from.x, to.y - from.y]
   const far = Math.hypot(x, y) || 1
-  const speed = Math.sqrt(2 * SLOWS * (far + BEYOND))
+  const braking = OUT_SPEED ** 2 / (2 * SLOWS)
   launch(run, {
     ...HEIRLOOM,
     gravity: 0,
     x: from.x,
     y: from.y + HEIRLOOM.size / 2,
-    vx: (x / far) * speed,
-    vy: (y / far) * speed,
+    vx: (x / far) * OUT_SPEED,
+    vy: (y / far) * OUT_SPEED,
+    lasts: Math.round((far + BEYOND - braking) / OUT_SPEED),
     by: foe.id,
     of: one.hero,
     thrower: THROWER,
@@ -134,7 +136,7 @@ export const stepHeirloom = (run: Run, shot: Shot) => {
     )
     shot.vx = (x / far) * speed
     shot.vy = (y / far) * speed
-  } else {
+  } else if (shot.age > (shot.lasts ?? 0)) {
     const speed = Math.hypot(shot.vx, shot.vy)
     const left = Math.max(0, speed - SLOWS * pace) / (speed || 1)
     shot.vx *= left
@@ -181,7 +183,7 @@ export const thrownBy = ({ shots }: Run, { id }: Foe) =>
   shots.filter(({ look, by }) => look === "heirloom" && by === id).length
 
 /** The gold of the family, from above. */
-const FLORIN = { look: "florin", size: 36, damage: 15, gravity: 0.6 } as const
+const FLORIN = { look: "florin", size: 36, damage: 15, gravity: 0.35 } as const
 /** So far from each other there is room for a hero between two. */
 const APART = 176
 const COLUMNS = [0, 1, -1, 2, -2, 3, -3]

@@ -40,7 +40,7 @@ const AT_POT = 30
 /** Then it takes a moment before it lunges. */
 const DIPPED_STEPS = 20
 const DROP_EVERY = 7
-const DROP = { look: "blot", size: 26, damage: 9, gravity: 0.4 } as const
+const DROP = { look: "blot", size: 26, damage: 9, gravity: 0.24 } as const
 
 const flyTo = (foe: Foe, x: number, y: number) =>
   flyBy(foe, x, y, HOVER_SPEED, HOVER_ACCELERATION)

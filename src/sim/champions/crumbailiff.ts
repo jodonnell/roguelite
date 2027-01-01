@@ -27,8 +27,8 @@ const NOTICES = 20 * CELL
 
 const PIN_FROM = 1.3 * CELL
 const PIN_REACH = 14 * CELL
-const OUT_SPEED = 13
-const HOME_SPEED = 10.5
+const OUT_SPEED = 8.5
+const HOME_SPEED = 7.8
 /** What the pin measures at first, and what sticks to it with each cell. */
 const PLAIN = { size: 54, more: 3.4, most: 96 } as const
 /** With interest. Even so it can be jumped, by anybody. */

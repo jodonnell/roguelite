@@ -110,10 +110,13 @@ const meet = (
   return { run, hero, lead, mate }
 }
 
-/** What burns on the floor may burn on: one sees it, and it goes nowhere. */
+/**
+ * What burns on the floor may burn on: one sees it, and it goes nowhere. And a racket may
+ * be at it again with a chick of its own.
+ */
 const isAtRest = (run: Run) =>
   foesOf(run).every(({ bond, mood }) => !bond && mood !== "strike") &&
-  run.shots.every(({ look }) => look === "puddle")
+  run.shots.every(({ look }) => look === "puddle" || look === "chick")
 /** Plays on until the two of them have struck. */
 const untilStrike = (name: PairName) => {
   const met = meet(name)
