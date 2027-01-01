@@ -29,6 +29,7 @@ import {
   buy,
   createLegacy,
   endRun,
+  giveUp,
   learnedIn,
   isGrown,
   isOpen,
@@ -41,6 +42,7 @@ import { lookAt, newsAt } from "@/src/sim/news"
 import { draw } from "@/src/sim/random"
 import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
+import { readBack, writeDown } from "@/src/sim/writeDown"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -56,7 +58,8 @@ import {
   partBehind,
 } from "./places"
 import { OPENING } from "./opening"
-import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
+import { createKeeper } from "./kept"
+import type { SaveStorage } from "./save"
 import {
   isRackPlace,
   RACK_PLACES,
@@ -72,6 +75,10 @@ export type Screen =
       name: "title"
       /** What there is on it. A family that has just begun has less. */
       choices: readonly TitleChoice[]
+      /** The run that one can go on with, as it was at its last door. */
+      kept: Run | null
+      /** Somebody wants to begin, and is asked what is to become of that run. */
+      isAsking: boolean
     }
   /**
    * What happened to the castle, and for how many steps it was told. The run that
@@ -109,6 +116,8 @@ export type Screen =
       isMapOpen?: boolean
       /** The day, if it is the castle of a day. */
       day?: string
+      /** Whoever closes the game now can go on from the last door. */
+      isKept?: boolean
       /** What was paid for since the last run. */
       bought: readonly UpgradeName[]
     }
@@ -171,6 +180,8 @@ type GameOptions = Readonly<{
   seed: number
   /** Which day it is, as in 2031-04-09. */
   today?: () => string
+  /** The version of the rules, as a run that was kept goes on only by its own. */
+  version?: string
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -232,11 +243,20 @@ export const createGame = ({
   storage,
   seed,
   today = () => "2031-04-09",
+  version = "",
 }: GameOptions): Game => {
-  const legacy = loadLegacy(storage, seed)
+  const keeper = createKeeper(storage, version)
+  const loaded = keeper.load(seed)
+  /** With a run that is kept, it is as it was before that run. */
+  const { legacy } = loaded
+  /** The run that the title offers to go on with. */
+  let kept = loaded.run
   const titleNow = (): Screen => ({
     name: "title",
+    kept,
+    isAsking: false,
     choices: [
+      ...(kept ? (["goOn"] as const) : []),
       "begin",
       ...(legacy.lore.hasSmallDoor ? (["smallDoor"] as const) : []),
       ...(legacy.family.length > 0 ? (["daily", "chronicle"] as const) : []),
@@ -259,11 +279,32 @@ export const createGame = ({
     shownSteps = 0
   }
   /**
-   * What was found out is safe from a page that is closed. What the hero carries isn't:
-   * closing it, or leaving, is no way home.
+   * What was found out is safe even if the run can't be gone on with. What the hero
+   * carries isn't: closing the page, or leaving, is no way home.
    */
-  const save = (run?: Run) =>
-    saveLegacy(storage, run ? learnedIn(legacy, run) : legacy)
+  const save = (run: Run | null = kept) => {
+    keeper.saveLegacy(run ? learnedIn(legacy, run) : legacy)
+    // The family has changed, and goes on with the run.
+    if (kept) keeper.keep({ legacy, run: kept })
+  }
+  /** Reads all again, as another window has changed it. */
+  const reload = () => {
+    const now = keeper.load(seed)
+    Object.assign(legacy, now.legacy)
+    kept = now.run
+    bought = []
+    show(titleNow())
+  }
+  /**
+   * Whoever goes on from the title has the save from then on. Tells whether that is as
+   * the title says. Otherwise the title says it anew.
+   */
+  const isStillSo = () => {
+    keeper.claim()
+    if (!keeper.hasChanged()) return true
+    reload()
+    return false
+  }
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
     const heirs = drawHeirs(legacy, legacy.family.length, legacy.deeds)
@@ -315,12 +356,12 @@ export const createGame = ({
     save()
     return run
   }
-  const setOut = (run: Run) => {
+  const setOut = (run: Run, isKept = false) => {
     // Whoever comes after goes in at the gate again.
     isBySmallDoor = false
     // The key that led here does nothing in there until it is pressed again.
     run.hero.held = held
-    show({ name: "run", run, isPaused: false, bought })
+    show({ name: "run", run, isPaused: false, isKept, bought })
     bought = []
   }
 
@@ -403,14 +444,38 @@ export const createGame = ({
   }
   const showSummary = (run: Run, opened: readonly UpgradeName[]) =>
     show({ name: "summary", run, hasLight: false, opened })
+  /** Hands down to a family what a run that is over has brought. */
+  const handDown = (to: Legacy, run: Run) => {
+    const part = endingOf(to, run)
+    endRun(to, run)
+    if (part) to.endings = part
+    chronicle(to, run.deeds.done)
+    return part
+  }
+  /** The run whose end is in the save already, though it is still shown. */
+  let settled: Run | null = null
+  /**
+   * Has the end of a run count before any page tells of it, so that closing the game
+   * is no way around it.
+   */
+  const settle = (run: Run) => {
+    settled = run
+    const after = readBack(writeDown(legacy)) as Legacy
+    handDown(after, run)
+    // First this, as it makes room.
+    keeper.drop()
+    keeper.saveLegacy(after)
+  }
+  /** Keeps a run as it is now. Tells whether one can go on with it. */
+  const keep = (run: Run) => {
+    save(run)
+    return keeper.keep({ legacy, run })
+  }
   /** What opened up in the run that is over. */
   let opened: readonly UpgradeName[] = []
   const end = (run: Run) => {
     const closed = names.filter((name) => !isOpen(legacy, name))
-    const part = endingOf(legacy, run)
-    endRun(legacy, run)
-    if (part) legacy.endings = part
-    chronicle(legacy, run.deeds.done)
+    const part = handDown(legacy, run)
     save()
     opened = closed.filter((name) => isOpen(legacy, name))
     if (part) show({ name: "ending", run, part })
@@ -423,6 +488,24 @@ export const createGame = ({
     show({ name: "chronicle", chosen, fresh })
     lookAt(legacy, "chronicle")
     save()
+  }
+
+  const goOn = () => {
+    if (!kept) return
+    const run = kept
+    kept = null
+    setOut(run, true)
+  }
+  /** Asks what is to become of the run that is kept, before another begins. */
+  const ask = () =>
+    show({ name: "title", choices: ["goOn", "giveUp"], kept, isAsking: true })
+  const giveUpKept = () => {
+    if (!kept) return
+    const run = kept
+    kept = null
+    giveUp(run)
+    keeper.drop()
+    end(run)
   }
 
   const stepScreen = (
@@ -438,7 +521,12 @@ export const createGame = ({
       case "title": {
         const keys = Object.keys(buttons) as (keyof Buttons)[]
         if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
+          if (screen.isAsking || !isStillSo()) break
           isBySmallDoor = false
+          if (kept) {
+            ask()
+            break
+          }
           // The first of the family is chosen by where it stood.
           if (legacy.family.length > 0) showHeirs()
           else if (legacy.hasHeard) setOut(nextRun(FIRST_HEIR))
@@ -554,19 +642,33 @@ export const createGame = ({
             : buttons,
           aim,
         )
-        const isKept = run.events.some(
+        const isAtDoor = run.events.some(({ type }) => type === "room")
+        const isFoundOut = run.events.some(
           ({ type }) =>
-            type === "room" ||
             type === "secret" ||
             type === "oddment" ||
             type === "lowSecret" ||
             type === "lordDoor" ||
             type === "wayOpened",
         )
-        if (!day && isKept) save(run)
+        if (!day) {
+          if (run.ending) {
+            if (settled !== run) settle(run)
+          } else {
+            // Somebody has helped the hero up after all.
+            if (settled === run) {
+              settled = null
+              save(run)
+              if (screen.isKept) keeper.putBack()
+            }
+            if (isAtDoor) screen.isKept = keep(run)
+            else if (isFoundOut) save(run)
+          }
+        }
         const next = onward(run)
         if (next !== run) {
           screen.run = next
+          if (!day) screen.isKept = keep(next)
           break
         }
         const lastSteps = LAST_STEPS[run.ending ?? "fallen"]
@@ -607,6 +709,7 @@ export const createGame = ({
 
   const foresee = () => {
     if (screen.name === "run") return null
+    if (kept) return kept
     const copy = { ...legacy }
     if ("heir" in screen) {
       return beginRun(copy, screen.heir, partOf(screen))
@@ -638,6 +741,8 @@ export const createGame = ({
     step(buttons, aim = 0) {
       const before = held
       held = buttons
+      // Somebody has begun in another window: that one goes on with the save.
+      if (screen.name !== "title" && keeper.isLost()) reload()
       shownSteps += 1
       const takesPresses = isSettled()
       stepScreen(
@@ -648,10 +753,18 @@ export const createGame = ({
     },
     open(page) {
       if (screen.name !== "title") return
-      if (page === "chronicle") showChronicle()
+      if (page === "stay") {
+        show(titleNow())
+        return
+      }
+      if (!isStillSo()) return
+      if (page === "goOn") goOn()
+      else if (page === "giveUp") giveUpKept()
+      else if (page === "chronicle") showChronicle()
       else if (page === "smallDoor") {
         isBySmallDoor = true
-        showHeirs()
+        if (kept) ask()
+        else showHeirs()
       } else show({ name: "daily", day: today(), run: null })
     },
     foresee,
@@ -660,7 +773,8 @@ export const createGame = ({
     },
     leave() {
       // What is found in the castle of the day only counts at its end.
-      if (screen.name === "run" && !screen.day) save(screen.run)
+      if (screen.name !== "run" || screen.day || screen.run.ending) return
+      save(screen.run)
     },
     choose(what) {
       if (!isSettled()) return

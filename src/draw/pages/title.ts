@@ -44,6 +44,8 @@ const tintAt = (light: number) =>
 
 /** The ways on, side by side. A family that has just begun has fewer. */
 const CHOICES: Readonly<Record<TitleChoice, string>> = {
+  goOn: "Go on",
+  giveUp: "Give up the run",
   begin: "Begin",
   smallDoor: "The small door",
   daily: "Castle of the day",

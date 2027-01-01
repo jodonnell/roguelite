@@ -54,19 +54,21 @@ export const partsFromTwin = (
   const keeper: Keeper = { random: seedRandom(seed) }
   const press: Hands =
     hands === "still" ? () => NO_INPUT : HANDS[hands](keeper, run)
-  const isSame = () => writeDown(run) === writeDown(twin)
-  if (!isSame()) return `${differenceOf(run, twin)} at once`
+  // Here it also has to be the same things that are in several places. Later on, some
+  // are the rules' own, which nobody changes, and the twin has copies of those.
+  if (writeDown(run) !== writeDown(twin)) return "It is read back otherwise"
   for (let i = 1; i <= steps && run.endingSteps < AFTER_END; i += 1) {
     const input: Input = press(run)
     for (const one of [run, twin]) {
       stepRun(one, input)
     }
     const isDue = i % EACH === 0 || i === steps
-    if (glance(run) !== glance(twin) || (isDue && !isSame())) {
-      return `${differenceOf(run, twin) ?? "what is one thing"} after ${i} steps`
+    if (glance(run) !== glance(twin) || isDue) {
+      const difference = differenceOf(run, twin)
+      if (difference) return `${difference} after ${i} steps`
     }
     run = onward(run)
     twin = onward(twin)
   }
-  return isSame() ? null : differenceOf(run, twin)
+  return differenceOf(run, twin)
 }
