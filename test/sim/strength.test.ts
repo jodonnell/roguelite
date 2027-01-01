@@ -138,7 +138,6 @@ describe("the first feather of each kind", () => {
       "luckyPenny",
       "honeyThimble",
       "warmPie",
-      "deepPurse",
     ] as const) {
       const { shows, levels } = upgrades[name] as Upgrade
       if (!shows) throw new Error(`${name} shows no number`)

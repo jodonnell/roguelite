@@ -23,8 +23,7 @@ export type Need = Readonly<
 >
 
 /** A number of a hero that is shown on the page: see `numbers.ts`. */
-export type Shown =
-  "damage" | "health" | "harm" | "lucky" | "mending" | "cakes" | "gold" | "home"
+export type Shown = "damage" | "health" | "harm" | "lucky" | "mending" | "cakes"
 
 /** Something to buy between two runs. It stays for all heirs to come. */
 export type Upgrade = Readonly<{

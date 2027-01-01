@@ -160,17 +160,26 @@ describe("the upgrades", () => {
     expect(paying).toEqual(["deepPurse"])
   })
 
-  it("bring more of a fallen purse home in one place only, and never more than half", () => {
+  it("bring more of a fallen purse home with the same purse, and never more than half", () => {
     const shareWith = (levels: Levels) => statsOf(heir, levels).homeShare
     const plain = shareWith({})
     expect(names.filter((name) => shareWith({ [name]: 1 }) !== plain)).toEqual([
-      "footedPurse",
+      "deepPurse",
     ])
-    const { levels, cost } = upgrades.footedPurse
-    expect(shareWith({ footedPurse: levels })).toBeCloseTo(0.5)
-    // It is a goal for later.
-    for (const name of ["whetstone", "porridge", "quiltedVest"] as const)
-      expect(cost).toBeGreaterThan(5 * upgrades[name].cost)
+    const { levels } = upgrades.deepPurse
+    expect(shareWith({ deepPurse: levels })).toBeCloseTo(0.5)
+    expect(shareWith({ deepPurse: levels - 1 })).toBeLessThan(0.45)
+  })
+
+  it("say of the purse what it does", () => {
+    const { goldShare, homeShare } = statsOf(heir, {})
+    upgrades.deepPurse.brings?.forEach((line, i) => {
+      const now = statsOf(heir, { deepPurse: i + 1 })
+      const more = Math.round((now.goldShare / goldShare - 1) * 100)
+      expect(line).toContain(`${more}% more gold`)
+      expect(now.homeShare).toBeGreaterThan(homeShare)
+      expect(line).toContain(`${Math.round(now.homeShare * 100)}%`)
+    })
   })
 
   it.each(names)("%s changes its heroes at every level", (name) => {
