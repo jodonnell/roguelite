@@ -2,6 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { fish } from "./fish"
 
 const PAPER = ["#d8ccb4", "#ccbea4", "#e0d4be", "#c4b8a4"]
 const SHADE = ["#8a86a0", "#7e7c9a", "#9490a6"]
@@ -65,25 +66,6 @@ const sail = (
       lead: 1.5,
     })
   }
-}
-
-/** A fish of a few panes, that swims this way. */
-const fish = (cut: Cutter, x: number, y: number, long: number, way: 1 | -1) => {
-  const at = (points: readonly number[]) =>
-    points.map((value, i) =>
-      i & 1 ? y + value * long : x + way * value * long,
-    )
-  const look = { colors: FOAM, light: 0.54, unlit: 0.64, lead: 5 }
-  cut(at([-0.42, 0, -0.72, -0.24, -0.62, 0, -0.72, 0.24]), look)
-  cut(at([0.5, 0, 0.25, -0.2, -0.1, -0.24, -0.45, 0, -0.1, 0.24, 0.25, 0.2]), {
-    ...look,
-    cut: strips(0, long * 0.2),
-  })
-  cut(ellipse(x + way * long * 0.3, y - long * 0.04, 6, 6, 10), {
-    colors: ["#e8dca8"],
-    light: 0.6,
-    lead: 3,
-  })
 }
 
 const crate = (
@@ -254,11 +236,11 @@ export const paperBridge: Character = {
       ...iron,
       cut: fan(4860, 1762, 8, [18]),
     })
-    fish(cut, 4560, 1880, 120, 1)
-    fish(cut, 5290, 1830, 150, -1)
-    fish(cut, 5440, 1930, 90, -1)
-    fish(cut, 520, 1800, 130, 1)
-    fish(cut, 690, 1880, 84, 1)
+    fish(cut, [4560, 1880], 120, 1, FOAM)
+    fish(cut, [5290, 1830], 150, -1, FOAM)
+    fish(cut, [5440, 1930], 90, -1, FOAM)
+    fish(cut, [520, 1800], 130, 1, FOAM)
+    fish(cut, [690, 1880], 84, 1, FOAM)
     // The hold: ribs, and a lantern light between them
     cut(
       [1080, 1380, 4080, 1380, 4050, 1880, 3960, 2040, 1200, 2040, 1110, 1880],

@@ -1,6 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import { spillCake, spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import {
@@ -53,8 +53,8 @@ const roll = (piece: Piece, run: Run) => {
     bottom: homeY,
   }
   for (const foe of room.foes) {
-    if (foe.stunSteps > 0 || !overlaps(wave, boxOf(foe))) continue
-    hurtFoe(run, foe, DAMAGE, vx > 0 ? 1 : -1)
+    if (!overlaps(wave, boxOf(foe))) continue
+    bumpFoe(run, foe, DAMAGE, vx > 0 ? 1 : -1)
   }
 }
 

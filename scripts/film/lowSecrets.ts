@@ -7,8 +7,8 @@ import { SOOT } from "@/src/sim/furniture/sootShape"
 import type { Input } from "@/src/sim/input"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /*
  * The secrets of the two lowest parts, in castles as they are built, and played by the
@@ -68,7 +68,7 @@ const scene =
     Object.assign(run.hero, { x, wasX: x, y: piece.y, wasY: piece.y, vy: 0 })
     Object.assign(run.hero, { isGrounded: true, facing: away < 0 ? 1 : -1 })
     return {
-      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      game: gameOf(run),
       steps,
       step: (buttons, at) =>
         stepRun(run, {

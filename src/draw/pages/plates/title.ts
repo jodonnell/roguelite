@@ -1,7 +1,7 @@
 import { bricks, fan, shards, strips } from "@/src/draw/glass/cuts"
 import { arch, box, ellipse, limb } from "@/src/draw/glass/shapes"
 import { type Plate, turnAt } from "./plate"
-import { cutFrame, cutPanel, cutWall, within } from "./wall"
+import { cutFrame, cutPanel, cutWall, starAt, within } from "./wall"
 
 /** The sill of the window, with the ways on in a row: nothing stands behind it. */
 export const TITLE_SILL = { x: 960, y: 1006, width: 1270, height: 54 }
@@ -190,14 +190,12 @@ export const title: Plate = {
       [286, 690, 11],
       [1640, 672, 12],
     ]) {
-      sky(
-        Array.from({ length: 8 }, (_, i) => {
-          const far = i % 2 ? size * 0.42 : size * 1.4
-          const turn = (i / 8) * Math.PI * 2
-          return [x + Math.sin(turn) * far, y - Math.cos(turn) * far]
-        }).flat(),
-        { colors: ["#fff3c4"], light: 1.1, unlit: 0.4, lead: 4 },
-      )
+      sky(starAt(x, y, size), {
+        colors: ["#fff3c4"],
+        light: 1.1,
+        unlit: 0.4,
+        lead: 4,
+      })
     }
 
     const castle = inside("castle")

@@ -101,7 +101,7 @@ describe("the family counts how often it has beaten a lord", () => {
     const beaten: Partial<Record<RoomName, number>> = {}
     for (const lord of LORDS) beaten[lord.boss] = 2
     const met = new Map(LORDS.map((lord) => [lord.boss, new Set<IdeaName>()]))
-    for (const seed of SEEDS.slice(0, 8)) {
+    for (const seed of SEEDS) {
       let run = newRun({ seed, part, last: LORDS.at(-1)?.part, beaten })
       for (const lord of LORDS) {
         expect(run.part).toBe(lord.part)

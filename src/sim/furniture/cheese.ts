@@ -1,6 +1,6 @@
 import { boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
-import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { bumpFoe, hurtHero } from "@/src/sim/hurt"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { boardsAt, breakBoards } from "./boards"
@@ -43,9 +43,8 @@ const rollOver = (piece: Piece, run: Run) => {
     bottom: piece.y,
   }
   for (const foe of run.rooms[run.at].foes) {
-    if (foe.stunSteps > 0 && foe.health <= 0) continue
     if (!overlaps(box, boxOf(foe))) continue
-    hurtFoe(run, foe, FOE_DAMAGE, piece.vx < 0 ? -1 : 1)
+    bumpFoe(run, foe, FOE_DAMAGE, piece.vx < 0 ? -1 : 1)
   }
   if (overlaps(box, boxOf(run.hero)))
     hurtHero(run, HERO_DAMAGE, piece.x, { piece: piece.kind })

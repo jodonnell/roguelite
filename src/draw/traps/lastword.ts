@@ -12,7 +12,7 @@ import {
   WORD,
 } from "@/src/sim/traps/lastword"
 import { farOf } from "@/src/sim/traps/trap"
-import { line, ring, spot, wash } from "../glass/brush"
+import { line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
@@ -100,14 +100,14 @@ const beam: Glass = [
       round: 12,
       depth: 0.8,
       strokes: Array.from({ length: 14 }, (_, i) =>
-        spot(ring(40 + i * 110, -18, 5).slice(0, 24), "#6a3450"),
+        spot(round(40 + i * 110, -18, 5), "#6a3450"),
       ),
     },
   },
 ]
 const lampOf = (color: string, light: number): Glass => [
   {
-    points: ring(0, 0, 21).slice(0, 24),
+    points: round(0, 0, 21),
     colors: [color],
     light,
     outer: 5,
@@ -151,7 +151,7 @@ const arm: Glass = [
     painted: { deep: "#7a3a50", high: "#fff0a8", round: 6 },
   },
   {
-    points: ring(0, -90, 19, 21).slice(0, 24),
+    points: round(0, -90, 19, 21),
     colors: [PALE],
     light: 1.1,
     outer: 5,
@@ -173,7 +173,7 @@ const foot: Glass = [
       deep: "#2a1c50",
       high: "#d0b0f0",
       round: 14,
-      strokes: [spot(ring(0, 20, 8).slice(0, 24), BRASS)],
+      strokes: [spot(round(0, 20, 8), BRASS)],
     },
   },
 ]

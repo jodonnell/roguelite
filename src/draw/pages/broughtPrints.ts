@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Print } from "@/src/sim/gear/arms"
+import { PRICES } from "@/src/sim/gear/wardrobe"
 import { nameOfPrint } from "../gear/tells"
 import { clamp01, smooth } from "../between"
 import { printOf } from "../gear/blueprint"
@@ -32,14 +33,25 @@ const HELD = 0.4
 const SINKS = 26
 
 /** What became of them, in one line, or null if there was none. */
-export const tellPrints = (prints: readonly Print[], isHome: boolean) => {
+export const tellPrints = (
+  prints: readonly Print[],
+  isHome: boolean,
+  gold: number,
+) => {
   const [first, ...more] = prints
   if (!first) return null
   const isOne = more.length === 0
-  const what = isOne
-    ? `The blueprint of the ${nameOfPrint(first)}`
-    : `${prints.length} blueprints`
-  return `${what} ${isOne ? "is" : "are"} ${isHome ? "home" : "lost"}`
+  if (!isHome) {
+    return isOne
+      ? `The blueprint of the ${nameOfPrint(first)} is lost`
+      : `${prints.length} blueprints are lost`
+  }
+  const what = isOne ? nameOfPrint(first) : `${prints.length} blueprints home`
+  const least = Math.min(...prints.map(({ tier }) => PRICES[tier]))
+  const one = isOne ? "it is made" : "one is made"
+  return least <= gold
+    ? `${what}: ${least} gold, and ${one}`
+    : `${what}: ${least - gold} gold short`
 }
 
 export const createBroughtPrints = (

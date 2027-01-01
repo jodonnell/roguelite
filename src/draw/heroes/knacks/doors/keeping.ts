@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import { line, ring, spot, wash } from "@/src/draw/glass/brush"
+import { line, round, spot, wash } from "@/src/draw/glass/brush"
 import { type Look, lampEye } from "@/src/draw/glass/gaze"
 import { createHalo } from "@/src/draw/glass/halo"
 import type { Glass } from "@/src/draw/glass/paintPart"
@@ -55,21 +55,21 @@ const door: Glass = [
     },
   },
   ...windows.map((y) => ({
-    points: ring(0, y, WINDOW + 4.5).slice(0, 24),
+    points: round(0, y, WINDOW + 4.5),
     colors: [BRASS.color],
     light: 1.15,
     outer: 3.4,
     painted: toneOf(BRASS, 4),
   })),
   ...windows.map((y) => ({
-    points: ring(0, y, WINDOW).slice(0, 24),
+    points: round(0, y, WINDOW),
     colors: ["#1b2a4a"],
     light: 0.8,
     outer: 2.6,
     painted: { deep: "#120c30", high: "#4a6aa0", round: 5 },
   })),
   {
-    points: ring(27, -46, 5).slice(0, 24),
+    points: round(27, -46, 5),
     colors: [BRASS.color],
     light: 1.25,
     outer: 3,
@@ -79,7 +79,7 @@ const door: Glass = [
 /** Who has checked in has the light on. */
 const lit: Glass = [
   {
-    points: ring(0, 0, WINDOW).slice(0, 24),
+    points: round(0, 0, WINDOW),
     colors: ["#ffb84a"],
     light: 1.5,
     outer: 2.6,

@@ -1,6 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import { spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { lightLamp } from "./nightLamp"
@@ -109,8 +109,8 @@ export const moth: FurnitureKind = {
     piece.y += piece.vy
     if (speed < KNOCKS_FROM) return
     for (const foe of foes) {
-      if (foe.stunSteps > 0 || !overlaps(bodyOf(piece), boxOf(foe))) continue
-      hurtFoe(run, foe, DAMAGE, foe.x < piece.x ? -1 : 1)
+      if (!overlaps(bodyOf(piece), boxOf(foe))) continue
+      bumpFoe(run, foe, DAMAGE, foe.x < piece.x ? -1 : 1)
     }
   },
 }

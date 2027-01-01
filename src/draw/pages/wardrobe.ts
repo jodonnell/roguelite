@@ -7,6 +7,7 @@ import { badgeOf, pictureOf } from "@/src/draw/gear/index"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
 import { createShards } from "@/src/draw/glass/shards"
+import { clamp01 } from "@/src/draw/between"
 import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
 import { GO_PLACE } from "@/src/session/feathers"
@@ -40,10 +41,12 @@ import {
 } from "@/src/sim/gear"
 import { weaponFor } from "@/src/sim/gear/arms"
 import { compare } from "@/src/sim/gear/compare"
+import { feltIn } from "@/src/sim/gear/felt"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { type Offer, offerOf, outfitOf } from "@/src/sim/gear/wardrobe"
 import { type Heir, statsOf } from "@/src/sim/heirs"
+import { foes } from "@/src/sim/foes"
 import { heroes } from "@/src/sim/heroes"
 import { tierOf } from "@/src/sim/weapons/rack"
 import type { Legacy } from "@/src/sim/legacy"
@@ -106,6 +109,36 @@ const doesOf = ({ tier, isReady, isWorn }: ReturnType<typeof lookOf>) => {
   if (tier !== undefined) return isWorn ? "Take it off" : "Put it on"
   return null
 }
+
+const MOST_FELT = 2
+/** How many lines there is room for, with those. */
+const MOST_ROWS = 4
+/** So long the blueprint is turned over, until the piece itself is there. */
+const TURN_SECONDS = 0.5
+
+const times = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`
+
+/** What somebody can count in a fight, in plain words. */
+const FELT_WORDS: Readonly<
+  Record<ReturnType<typeof feltIn>[number]["what"], (now: number) => string>
+> = {
+  blows: (now) => `falls to ${times(now, "blow")}`,
+  hits: (now) => `needs ${times(now, "hit")} to fell you`,
+  fromBehind: (now) => `falls to ${times(now, "blow")} from behind`,
+  dashes: (now) => `falls to ${times(now, "dash", "dashes")}`,
+  plunges: (now) => `falls to ${times(now, "plunge")}`,
+}
+
+/** What the next heir feels of it, and whether it is for the better. */
+const feltLines = (...[before, after, part]: Parameters<typeof feltIn>) =>
+  feltIn(before, after, part).map(({ what, foe, was, now }) => {
+    const before = was === Infinity ? "" : `, not ${was}`
+    return {
+      isBetter: what === "hits" ? now > was : now < was,
+      words: `${foes[foe].name} ${FELT_WORDS[what](now)}${before}`,
+    }
+  })
 
 /** Whether the family has anything of a set, be it a blueprint. */
 const isSeen = ({ gear }: Legacy, set: SetName) =>
@@ -270,6 +303,14 @@ export const createWardrobePage = (hands: Hands): Page => {
   let armed = 0
   let refusals = 0
   let time = 0
+  /** The blueprint that was just paid for, as it turns into the piece. */
+  let turned: {
+    name: PieceName
+    from: Container
+    to: Container | null
+    size: number
+    age: number
+  } | null = null
   let flare: { x: number; y: number; age: number } | null = null
   let pointed: { choice: WardrobeChoice; seconds: number } | null = null
   const stepsIn = createSteps()
@@ -464,51 +505,95 @@ export const createWardrobePage = (hands: Hands): Page => {
     }
     const next = { piece: name, tier: shownTier }
     const isMade = tier !== undefined
+    const wearsIt = gear.outfit[pieceOf(name).slot] === name
     const picture = isMade
       ? createFramed(next, 150)
       : createPart(printOf(next)).view
     if (!isMade) picture.scale.set(0.66)
     picture.position.set(x, 232)
+    panel.addChild(picture)
+    if (turned?.name === name) {
+      turned.to = picture
+      turned.size = picture.scale.x
+      panel.addChild(turned.from)
+    }
     const { name: title, slot } = pieceOf(name)
     const metal = TIERS[shownTier]
+    const worn = outfitOf(gear)
+    const other = worn[slot]
     const under =
       isMade && offer
         ? `from ${TIERS[tier]} to ${metal}`
-        : `${metal}, ${SLOT_WORDS[slot]}`
+        : other && !wearsIt
+          ? `in place of the ${pieceOf(other.piece).name}`
+          : `${metal}, ${SLOT_WORDS[slot]}`
     const color = isMade ? TIER_COLORS[shownTier][0] : BLUES[1]
     panel.addChild(
-      picture,
       fitTo(say(title, x, 344, { ...bare, size: 38, color: GOLD }), wide),
-      say(under, x, 380, { ...bare, size: 25, color }),
+      fitTo(say(under, x, 380, { ...bare, size: 25, color }), wide),
     )
-    // What it does, or what a finer one would add.
-    const worn = isMade && offer ? { [slot]: { piece: name, tier } } : {}
-    const { changes } = compare(
-      { heir, levels: legacy.levels, gear: { worn } },
+    // What is different with it: beside what is worn there now, or beside nothing there.
+    const without = { ...worn }
+    if (wearsIt && !offer) delete without[slot]
+    const statsIn = (outfit: typeof worn) =>
+      statsOf(heir, legacy.levels, { worn: outfit, deeds: legacy.deeds })
+    const felt = feltLines(
+      statsIn(without),
+      statsIn({ ...without, [slot]: next }),
+      Math.min(legacy.deepest, shownTier),
+    )
+    let y = 420
+    for (const { words, isBetter } of felt.slice(0, MOST_FELT)) {
+      const line = say(words, x, y, {
+        ...bare,
+        size: 27,
+        color: isBetter ? CREAM : PALE,
+      })
+      panel.addChild(fitTo(line, wide + 10))
+      y += 34
+    }
+    if (felt.length > 0) y += 6
+    const { changes, sets: ofSets } = compare(
+      { heir, levels: legacy.levels, gear: { worn: without } },
       next,
     )
-    const rows = new Container({ x: left - 14, y: 420 })
-    changes.slice(0, 3).forEach((change, i) => {
+    const rows = new Container({ x: left - 14, y })
+    const count = MOST_ROWS - Math.min(MOST_FELT, felt.length)
+    changes.slice(0, count).forEach((change, i) => {
       rows.addChild(...changeRow(change, i * 34, wide + 20))
     })
     panel.addChild(rows)
-    let y = 420 + Math.min(3, changes.length) * 34 + 10
-    const count = countOf(outfitOf(gear), set)
+    y += Math.min(count, changes.length) * 34 + 8
+    const { before = 0, after = 0 } =
+      ofSets.find((one) => one.set === set) ?? {}
     const row = new Container({
       x: left - 14,
       y,
-      children: setRow(set, count, count, 0, wide + 20),
+      children: setRow(set, wearsIt ? after : before, after, 0, wide + 20),
     })
     const { two, four } = sets[set]
-    const does = say(count < SOME ? `2: ${two}` : `4: ${four}`, x, 0, {
+    const does = say(after <= SOME ? `2: ${two}` : `4: ${four}`, x, 0, {
       ...bare,
       size: 24,
       wrap: wide + 14,
     })
     y += 22
-    does.y = y + does.height / 2
+    whenSized(does, () => {
+      does.y = y + does.height / 2
+    })
     panel.addChild(row, does)
-    if (offer) addPrice(offer, legacy.gold, 682)
+    if (offer) addPrice(offer, legacy.gold, 690)
+    else if (wearsIt) {
+      // Whoever sets out next has it on already.
+      portrait = createPortrait(
+        heir.hero,
+        { width: 200, height: Math.min(104, 672 - y), scale: 0.9 },
+        worn,
+        weaponFor(legacy.arms, heir.hero),
+      )
+      portrait.view.position.set(x, 740)
+      panel.addChild(portrait.view)
+    }
   }
 
   /** What a weapon does for the heir who is about to set out. */
@@ -557,6 +642,14 @@ export const createWardrobePage = (hands: Hands): Page => {
       fresh = 0
     shown = key
     portrait = null
+    if (turned) {
+      // Whoever looks at something else has seen enough of it.
+      panel.removeChild(turned.from)
+      if (turned.name !== choice) {
+        turned.from.destroy({ children: true })
+        turned = null
+      }
+    }
     for (const child of panel.removeChildren())
       child.destroy({ children: true })
     if (choice === "go") tellGo(legacy, heir)
@@ -639,9 +732,43 @@ export const createWardrobePage = (hands: Hands): Page => {
       const tier = gear.has[name]
       if (tier === undefined || tier === has[name]) continue
       celebrate(placeOfPiece(name), tier, `${name} cell`)
+      turned?.from.destroy({ children: true })
+      const from = createPart(printOf({ piece: name, tier })).view
+      from.position.set(PANEL.x, 232)
+      turned = { name, from, to: null, size: 1, age: 0 }
       cells.get(name)?.kick(0.3)
     }
     has = { ...gear.has }
+  }
+
+  /** It is turned over like a card, and what is on its other side is the piece. */
+  const turn = (seconds: number) => {
+    if (!turned?.to) return
+    const before = turned.age
+    turned.age += seconds
+    const { from, to, size, age } = turned
+    const half = TURN_SECONDS / 2
+    from.visible = age < half
+    to.visible = age >= half
+    from.scale.set(0.66 * Math.cos(clamp01(age / half) * (Math.PI / 2)), 0.66)
+    const part = clamp01((age - half) / half)
+    const swell = 1 + 0.5 * Math.sin(part * Math.PI) * (1 - part)
+    to.scale.set(size * Math.sin(part * (Math.PI / 2)) * swell, size * swell)
+    if (before < half && age >= half) {
+      const at = { x: PANEL.x, y: 232 }
+      shards.star(at, 150)
+      shards.burst(at, {
+        count: 22,
+        colors: ["#ffffff", ...BLUES],
+        vy: -5,
+        speed: 11,
+        size: 18,
+      })
+    }
+    if (age < TURN_SECONDS) return
+    to.scale.set(size)
+    from.destroy({ children: true })
+    turned = null
   }
 
   return {
@@ -729,6 +856,7 @@ export const createWardrobePage = (hands: Hands): Page => {
 
       purse.draw(legacy.gold, seconds)
       tell(legacy, chosen, heir)
+      turn(seconds)
       fresh = Math.min(1, fresh + seconds * 7)
       panel.alpha = fresh
       panel.y = (1 - fresh) * 14

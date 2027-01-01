@@ -1,5 +1,8 @@
 import { airMail } from "./airMail"
 import { bellwether } from "./bellwether"
+import { doubles } from "./doubles"
+import { fitting } from "./fitting"
+import { hungHat } from "./hungHat"
 import type { Pair } from "./pair"
 import { pincers } from "./pincers"
 import { torch } from "./torch"
@@ -8,6 +11,9 @@ import { torch } from "./torch"
 export const pairs = {
   airMail,
   bellwether,
+  doubles,
+  fitting,
+  hungHat,
   pincers,
   torch,
 } satisfies Record<string, Pair>

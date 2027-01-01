@@ -4,15 +4,16 @@ import {
   between,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
 } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 
 const SCALE = 0.6
 const ORCHID = "#a83cc0"
@@ -73,13 +74,16 @@ const tape = Object.fromEntries(
   ]),
 )
 
-const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffc42e", high: "#fffac0", dark: NIGHT, pupil }
-  return [
-    ...lampEye({ ...eye, x: 3, y: -15, size: 10, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 27, y: -14, size: 9.5, inward: -1 }, look),
-  ]
-}
+const EYES = {
+  at: [
+    [3, -15],
+    [27, -14],
+  ],
+  size: [10, 9.5],
+  color: "#ffc42e",
+  high: "#fffac0",
+  dark: NIGHT,
+} as const
 
 const jade = { deep: JADE_DEEP, high: JADE_LIGHT }
 const brass = { deep: BRASS_DEEP, high: "#fff2a4" }
@@ -119,7 +123,7 @@ const pin = (x: number, y: number, way: number): Shape[] => {
       painted: {},
     },
     {
-      points: ring(x + a * 23, y + b * 23, 6.4).slice(0, 24),
+      points: round(x + a * 23, y + b * 23, 6.4),
       colors: [BRASS],
       light: 1.35,
       outer: 3.4,
@@ -219,7 +223,7 @@ export const tapewyrm: FoeGlass = {
             strokes: Array.from({ length: 5 }, (_, i) => {
               const way = (i / 5) * Math.PI * 2 + 0.4
               return spot(
-                ring(Math.cos(way) * 14, Math.sin(way) * 14, 3.8).slice(0, 24),
+                round(Math.cos(way) * 14, Math.sin(way) * 14, 3.8),
                 "ink",
                 { strength: 0.85 },
               )
@@ -261,7 +265,7 @@ export const tapewyrm: FoeGlass = {
             ...jade,
             round: 17,
             strokes: [
-              spot(ring(43, -9, 2.4).slice(0, 24), "ink"),
+              spot(round(43, -9, 2.4), "ink"),
               line([4, 4, 24, 3, 44, 0], 2.4, { strength: 0.5 }),
               ...along([-14, -8, -12, -20, -6, -28], 3, (x, y) =>
                 line([x - 3, y - 3, x + 2, y, x - 3, y + 4], 2.2, {
@@ -277,12 +281,12 @@ export const tapewyrm: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyesIn("calm"),
-        windup: eyesIn("angry", "#e81c10"),
-        "windup reel": eyesIn("wide", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("tired"),
-        "rest snapped": eyesIn("dazed"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        "windup reel": lamps(EYES, "wide", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "tired"),
+        "rest snapped": lamps(EYES, "dazed"),
       },
     },
     // A thimble, worn as a crown.
@@ -304,7 +308,7 @@ export const tapewyrm: FoeGlass = {
               line([-16, -3, 0, -1, 16, -3], 2.4, { width: [2.4] }),
               ...[-8, -15, -21].flatMap((y, row) =>
                 [-8, -1, 6].map((x) =>
-                  spot(ring(x + (row % 2) * 3.5, y, 1.6).slice(0, 24), "ink", {
+                  spot(round(x + (row % 2) * 3.5, y, 1.6), "ink", {
                     strength: 0.75,
                   }),
                 ),

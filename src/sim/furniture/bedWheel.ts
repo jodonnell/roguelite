@@ -2,7 +2,7 @@ import { cosOf, sinOf } from "@/src/sim/angles"
 import { smooth } from "@/src/sim/between"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 export const BEDS = 3
@@ -78,8 +78,8 @@ export const bedWheel: FurnitureKind = {
         bottom: y + BED_DEPTH,
       }
       for (const foe of run.rooms[run.at].foes) {
-        if (foe.stunSteps > 0 || !overlaps(bed, boxOf(foe))) continue
-        hurtFoe(run, foe, DAMAGE, foe.x < x ? -1 : 1)
+        if (!overlaps(bed, boxOf(foe))) continue
+        bumpFoe(run, foe, DAMAGE, foe.x < x ? -1 : 1)
       }
     }
     if (part < 1) return

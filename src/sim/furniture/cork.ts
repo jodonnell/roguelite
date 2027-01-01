@@ -1,6 +1,6 @@
 import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import { PLUNGE_SPEED } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, isOn, type Piece, setState, tell } from "./piece"
@@ -48,9 +48,8 @@ const pop = (piece: Piece, run: Run) => {
     hero.isGrounded = false
   }
   for (const foe of run.rooms[run.at].foes) {
-    if (foe.stunSteps > 0) continue
     if (!isOver(piece, foe.x, foe.y, foe.width)) continue
-    hurtFoe(run, foe, DAMAGE, foe.x < piece.x ? -1 : 1)
+    bumpFoe(run, foe, DAMAGE, foe.x < piece.x ? -1 : 1)
   }
 }
 

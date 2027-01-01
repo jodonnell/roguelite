@@ -13,9 +13,9 @@ import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import type { Scene } from "./scenes"
+import { gameOf, standAt } from "./stage"
 
 type Take = Readonly<{
   lit: readonly CandleName[]
@@ -43,8 +43,7 @@ const by = ({
   const run = runInRoom(room, hero, 3)
   const x = (column + 0.5) * CELL
   const y = floor * CELL
-  Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
-  run.hero.isGrounded = true
+  standAt(run, x, y)
   run.heir = { ...run.heir, quirk: "storyteller" }
   const here = run.rooms[run.at]
   if (foes) {
@@ -58,7 +57,7 @@ const by = ({
   run.candles = createCandles(lit, run.castle)
   stage?.(run)
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step: (buttons, at) => stepRun(run, { ...buttons, ...press(at, run) }),
     steps,
   }
@@ -122,7 +121,7 @@ const atLocks = (): Scene => {
   Object.assign(hero, { x, wasX: x, y, wasY: y, isGrounded: true })
   hero.facing = door.side === "left" ? -1 : 1
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step(buttons, at) {
       for (const [i, key] of (run.candles.keys ?? []).entries()) {
         key.isFound ||= at > 130 + i * 60
@@ -138,7 +137,7 @@ const atLocks = (): Scene => {
 const onMap = (): Scene => {
   const run = keyed(7)
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step: (buttons) => stepRun(run, buttons),
     steps: 60,
   }

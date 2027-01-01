@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import { line, ring, spot, wash } from "@/src/draw/glass/brush"
+import { line, round, spot, wash } from "@/src/draw/glass/brush"
 import { createHalo } from "@/src/draw/glass/halo"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPart } from "@/src/draw/glass/part"
@@ -40,12 +40,12 @@ const leaf: Glass = [
     outer: 3.4,
     painted: {
       ...toneOf(BRASS, 4),
-      strokes: [spot(ring(x + 0.5, -7, 2.2).slice(0, 24), "ink")],
+      strokes: [spot(round(x + 0.5, -7, 2.2), "ink")],
     },
   })),
   {
     // A ring to pull it up by.
-    points: ring(LEAF - 13, -THICK - 7, 7).slice(0, 24),
+    points: round(LEAF - 13, -THICK - 7, 7),
     colors: [BRASS.color],
     light: 1.25,
     outer: 3.2,

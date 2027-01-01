@@ -7,7 +7,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -126,13 +126,13 @@ export const door: Glass = [
     painted: {
       ...plate,
       strokes: [-36, -16, 4].map((y) =>
-        spot(ring(x, y, 2.4).slice(0, 24), "ink", { strength: 0.8 }),
+        spot(round(x, y, 2.4), "ink", { strength: 0.8 }),
       ),
     },
   })),
   {
     // There is light behind it, wherever it stands.
-    points: ring(80, 0, 15).slice(0, 24),
+    points: round(80, 0, 15),
     colors: ["#ffe08a"],
     light: 1.7,
     outer: 4.5,
@@ -146,16 +146,13 @@ export const door: Glass = [
     },
   },
   {
-    points: ring(2, 29, 10).slice(0, 24),
+    points: round(2, 29, 10),
     colors: [BRASS],
     light: 1.2,
     outer: 3.4,
     painted: {
       ...plate,
-      strokes: [
-        spot(ring(3, 29, 3.4).slice(0, 24), "ink"),
-        line([2, 29, -6, 29], 3),
-      ],
+      strokes: [spot(round(3, 29, 3.4), "ink"), line([2, 29, -6, 29], 3)],
     },
   },
 ]
@@ -696,8 +693,8 @@ const eyesIn = (look: Look, up: number, frown: number): Glass => [
 ]
 
 const brassButton = (x: number, y: number): Stroke[] => [
-  spot(ring(x, y, 4.4).slice(0, 24), BRASS_DEEP),
-  spot(ring(x + 0.6, y - 0.6, 3).slice(0, 24), BRASS_HIGH),
+  spot(round(x, y, 4.4), BRASS_DEEP),
+  spot(round(x + 0.6, y - 0.6, 3), BRASS_HIGH),
 ]
 
 const sleeve = (color: string, glove: string): Glass => [
@@ -789,7 +786,7 @@ const man = {
       painted: plate,
     },
     {
-      points: ring(-4, -33, 6.5).slice(0, 24),
+      points: round(-4, -33, 6.5),
       colors: [BRASS],
       light: 1.2,
       outer: 3.4,
@@ -896,14 +893,14 @@ const withKey: HeroGlass = {
       painted: plate,
     },
     {
-      points: ring(-8, 0, 22).slice(0, 24),
+      points: round(-8, 0, 22),
       colors: [BRASS],
       light: 1.2,
       outer: 5,
       painted: { ...plate, round: 9 },
     },
     {
-      points: ring(-8, 0, 9).slice(0, 24),
+      points: round(-8, 0, 9),
       colors: ["#6affd0"],
       light: 1.6,
       outer: 3.6,
