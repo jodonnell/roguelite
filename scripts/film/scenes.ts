@@ -44,6 +44,7 @@ import { blueprintScenes } from "./blueprints"
 import { mendFilms } from "./mends"
 import { chase } from "./chase"
 import { belfryFilms } from "./belfry"
+import { heightsFilms } from "./heights"
 import { candleFilms } from "./candles"
 import { clearedFilms } from "./clearing"
 import { bargainScenes } from "./bargains"
@@ -1285,6 +1286,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   last: () => fallOf("candleback", true),
   deeper,
   ...belfryFilms,
+  ...heightsFilms,
   homeward: () => basket({ steps: 400 }),
   "homeward-first": firstWayHome,
   "homeward-hit": () =>

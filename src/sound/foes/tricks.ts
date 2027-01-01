@@ -234,6 +234,23 @@ export const pairVoices: Readonly<Record<string, PairVoice>> = {
       })
     }
   },
+  borrowedHead(synth) {
+    // The bell rings faster and faster, and thunder rolls nearer under it.
+    for (const [i, after] of beats(7, 1, 1.35).entries()) {
+      const pitch = pitchOf("B5") * (1 + i * 0.02)
+      bell(synth, { pitch, after, length: 0.14, loud: 0.2, bent: 0.02 })
+    }
+    const roll = { attack: 0.8, length: 0.3, loud: 0.4, q: 1.2 }
+    noise(synth, { from: 90, to: 260, ...roll })
+  },
+  seedTime(synth) {
+    // A deep breath, in which a head of hair rustles.
+    const breath = { attack: 0.8, length: 0.16, loud: 0.42, q: 1.4 }
+    noise(synth, { from: 300, to: 1300, ...breath })
+    for (const after of beats(6, 0.9, 1.2)) {
+      noise(synth, { from: 2100, after, length: 0.04, loud: 0.2, q: 3 })
+    }
+  },
   airMail(synth, turn) {
     if (turn < 2) {
       // A pot is heavy for a book: it beats its covers hard, and ink slops about.

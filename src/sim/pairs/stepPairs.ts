@@ -76,8 +76,9 @@ const form = (run: Run) => {
 
 const part = (run: Run, team: readonly Foe[]) => {
   for (const foe of team) {
+    // What became of it by itself, such as a sock that was let go, it goes on with.
+    if (foe.attack === foe.bond?.pair) foe.attack = ""
     foe.bond = null
-    foe.attack = ""
     if (foe.mood !== "rest") setMood(foe, "idle")
   }
   const { length } = run.rooms[run.at].foes
