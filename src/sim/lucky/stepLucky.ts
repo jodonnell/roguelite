@@ -441,7 +441,9 @@ export const stepLucky = (run: Run) => {
     return
   }
   if (run.ending) {
-    if (run.ending === "fallen" && run.endingSteps === 1 && luckyHere(run))
+    // All stands still for a while after a fall, so its first step isn't the first here.
+    const isOver = run.ending === "fallen" && run.endingSteps > 0
+    if (isOver && luckyHere(run) && lucky.says?.what !== "triumphs")
       say(run, lucky, "triumphs")
     return
   }
