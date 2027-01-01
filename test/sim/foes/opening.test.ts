@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import { kindOf } from "@/src/sim/stepFoes"
 import { stepRun } from "@/src/sim/run"
 import type { FoeName } from "@/src/sim/foes"
+import type { Foe } from "@/src/sim/foes/foe"
+import { hurtFoe } from "@/src/sim/hurt"
 import { isOpen, openingOf } from "@/src/sim/foes/opening"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "@/test/bot/bot"
@@ -59,6 +61,19 @@ describe("a lord that lies open", () => {
       return false
     })
     expect(last).toBeLessThan(LONGEST)
+  })
+
+  it("tells of a blow that does little, so that one sees it", () => {
+    const blowIn = (mood: Foe["mood"]) => {
+      const run = walkIn("tollcrab", "bellguard", 3)
+      const foe = lordIn(run, "tollcrab")
+      Object.assign(foe, { attack: "clapper", mood, moodSteps: 0 })
+      foe.safeSteps = 0
+      hurtFoe(run, foe, 10, 1, { kind: "swing" })
+      return run.events.find(({ type }) => type === "foeHit")
+    }
+    expect(blowIn("windup")).toMatchObject({ isDull: true })
+    expect(blowIn("rest")).not.toHaveProperty("isDull")
   })
 
   it("isn't open to somebody whose blows it can't feel", () => {

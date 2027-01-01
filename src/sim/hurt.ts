@@ -84,6 +84,8 @@ const SPIKES_DAMAGE = 15
 const WARD_FREEZE = 5
 /** One hit takes no more than this part of all health, but for what candles add. */
 const MOST_AT_ONCE = 0.8
+/** A blow at a lord that does less than so much of what it could is seen to do little. */
+const DULL = 0.65
 const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
@@ -382,7 +384,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const { weight, guards, yields, isStone, softness, onHit, counter } =
+  const { weight, guards, yields, isStone, softness, opening, onHit, counter } =
     natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isOpen = foe.heldSteps > 0 || isBrokenOpen(foe)
@@ -416,6 +418,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const force = kind === "find" ? 1 : run.finds.force
   const soft =
     (softness?.(foe) ?? 1) * through * opennessOf(foe) * windednessOf(foe)
+  const isDull = !!opening && soft < DULL
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit
@@ -436,6 +439,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     direction,
     by: kind,
     ...(isMuffled && { isMuffled }),
+    ...(isDull && { isDull }),
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
   })
