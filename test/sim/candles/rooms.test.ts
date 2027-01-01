@@ -148,6 +148,18 @@ describe("the sore loser", () => {
     expect(last.isSore).toBe(true)
   })
 
+  it("doesn't count who only comes by, and who is none of the room's", () => {
+    const { run, first, last } = withTwo("soreLoser")
+    const guest = addFoe(run, "biter", 700)
+    guest.luck = "runs"
+    hurtFoe(run, first, 1000, 1)
+    play(run, {}, 10)
+    expect(last.isSore).toBe(true)
+    hurtFoe(run, last, 1000, 1)
+    play(run, {}, 10)
+    expect(guest.isSore).toBe(false)
+  })
+
   it("lets it do more in the same time, but gives as much warning", () => {
     const watch = (...lit: Parameters<typeof litRun>) => {
       const { run, first, last } = withTwo(...lit)
