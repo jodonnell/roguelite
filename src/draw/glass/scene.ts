@@ -445,10 +445,10 @@ export const createScene = () => {
   /** Leaves out what the far wall hides, which is most of it. */
   const cutFar = (part: FarPart) => {
     const mesh = farMeshes[part]
-    if (!mesh) return
+    if (!mesh?.shader) return
     // A wall that is still fading in hides nothing.
     const isSolid = lights.uniforms.uMood[2] >= 1 && back.alpha >= 1
-    const { uCut } = mesh.shader?.resources.tile.uniforms
+    const { uCut } = mesh.shader.resources.tile.uniforms
     if (!isSolid) {
       mesh.geometry = quad
       uCut.set(UNCUT)
