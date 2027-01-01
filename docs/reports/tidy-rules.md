@@ -21,14 +21,14 @@ lost 93 lines on balance. The two tools added 300.
 ## How it was checked
 
 - **`npm run same`** after each step in the rules, and at the end: all 67 games are the same as on `main`.
-- **All tests passed here** after merging `main`. Then I gave nine test files back to own-grandmother and touch-rule. The last full run
-  here failed in one of 13,165: `tester/session` took 6 seconds of a processor where 5 are allowed. Alone it takes as long on `main`, and
-  `claude/joins` has mended it already: with that file it passes. Lint, types, formatting and knip pass. No pictures were compared.
+- **`CI=1 npm run check` passed** after merging `main` with the three second lords: 13,267 tests. No pictures were compared, as no file
+  that draws was changed.
+- Nine files of tests went back to own-grandmother and touch-rule, who changed them while I did.
 
-## What I would do next, once the branches are in
+## What I would do next
 
 1. **A lord is the dearest thing to add:** lord-1 changes 47 files that were there already, many by one line about that lord, such as
-   `parts.ts`, `shotWays.ts`, `husband.ts` and `judge.mjs`. Those lines could stand in its own file. It had to wait for lord-1, 2 and 5.
+   `parts.ts`, `shotWays.ts`, `husband.ts` and `judge.mjs`. Those lines could stand in its own file. Lord-1, 2 and 5 are in now, so it can begin.
 2. **Taking a shot away** is written out ten times, and belongs in `shots.ts`. **`keepSafe`** of four lords belongs in `foes/foe.ts`.
 3. **The names of heroes** are typed out in `balance.mjs`, `judge.mjs` and `halls.mjs`: a new one is left out and nobody is told.
 4. **Tests that still have helpers of their own,** as others were changing them: `high`, `ladle`, `clapper`, and most of heroes.
