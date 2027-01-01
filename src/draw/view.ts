@@ -355,9 +355,10 @@ export const createView = (
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
       // The title's own window is what everybody waits for first, and the last
-      // room stays until the page that comes over it hides it.
+      // room stays until the page that comes over it hides it. To look ahead takes
+      // a while, which would be seen while a page turns.
       const isNew = screen.name !== preparedOn
-      if (isNew && !isEnding && screens.isPainted(screen)) {
+      if (isNew && screens.isOpen(screen)) {
         preparedOn = screen.name
         const next = game.foresee()
         if (next) prepare(next)
