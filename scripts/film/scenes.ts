@@ -59,6 +59,7 @@ import { filmsOfMagpie } from "./magpie"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { dangerFilms } from "./dangers"
+import { farFilms } from "./farShots"
 import { touchFilms } from "./touch"
 import { farFeathers } from "./farFeathers"
 import { treeFilms } from "./tree"
@@ -1284,6 +1285,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "breaks-ten": breakTen,
   ...quirkScenes,
   ...dangerFilms,
+  ...farFilms,
   ...touchFilms,
   ...farFeathers,
   ...treeFilms,
