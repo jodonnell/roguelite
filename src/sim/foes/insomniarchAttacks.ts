@@ -44,8 +44,6 @@ const CROOK_STEPS = 24
 const SHEEP_EVERY = 46
 const SHEEP_RUN = 4.8 * CELL
 const COUNT = [3, 3, 4]
-/** In the end a clock comes down by the hero as the second sheep does, and it ticks. */
-const CLOCK_AMONG = { cracks: 2, at: 52 }
 
 const edgesOf = ({ rooms, at }: Run) => ({
   left: 2.2 * CELL,
@@ -140,12 +138,6 @@ const sheep: Attack = {
       sendOne(foe, run)
       setVigil(foe, { sent: sent + 1 })
       antic(foe, run, "counts")
-    }
-    const isForClock =
-      foe.cracks >= CLOCK_AMONG.cracks && foe.moodSteps === CLOCK_AMONG.at
-    if (isForClock) {
-      const from = { x: foe.x, y: foe.y - 190 }
-      throwAlarm(run, from, { x: run.hero.x, y: foe.y })
     }
     return sent >= all && !sheepIn(run).some((one) => isComing(run, one))
   },

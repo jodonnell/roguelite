@@ -92,9 +92,9 @@ export const isNoise = ({ type }: GameEvent) => LOUD.includes(type)
 const ringingIn = ({ shots }: Run) =>
   shots.find(({ look, isEcho }) => look === "alarm" && isEcho)
 
-/** Where it is loud in this step, if it is. As he counts he minds no clock of his. */
-export const loudIn = (run: Run, isCounting = false): number | null => {
-  const clock = isCounting ? undefined : ringingIn(run)
+/** Where it is loud in this step, if it is. */
+export const loudIn = (run: Run): number | null => {
+  const clock = ringingIn(run)
   if (clock) return clock.x
   const { events, hero } = run
   if (events.some(isNoise)) return hero.x
