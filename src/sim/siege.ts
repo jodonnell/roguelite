@@ -393,12 +393,16 @@ export const floorsIn = (
 
 const between = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 
-const floorsOf = (room: Room, { doors, homes }: Siege) =>
-  floorsIn(
+const floorsOf = (room: Room, { doors, homes }: Siege) => {
+  // What flies may be over a ledge that nobody gets up to.
+  const standing = homes.filter(({ kind }) => !kindOf(kind).flies)
+  const first = standing.length > 0 ? standing : homes
+  return floorsIn(
     room.grid,
     doors,
-    homes.map(({ homeX: x, homeY: y }) => ({ x, y })),
+    first.map(({ homeX: x, homeY: y }) => ({ x, y })),
   ).filter((place) => !isOnThreshold(room, place))
+}
 
 /** What flies has some air over it too, and is seen well. */
 const withAir = (foe: Foe): Box => {
