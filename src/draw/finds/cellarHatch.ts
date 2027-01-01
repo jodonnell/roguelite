@@ -1,4 +1,4 @@
-import { line, ring, wash } from "@/src/draw/glass/brush"
+import { line, round, wash } from "@/src/draw/glass/brush"
 import { ellipse } from "@/src/draw/glass/shapes"
 import { type FindLook, pane } from "./look"
 
@@ -49,6 +49,6 @@ export const cellarHatch: FindLook = {
       outer: 5,
       painted: { deep: "#5a143e", high: "#ffc06a", round: 6 },
     }),
-    pane(ring(0, -42, 13).slice(0, 24), "#fffbe0", { light: 1.7, outer: 4.5 }),
+    pane(round(0, -42, 13), "#fffbe0", { light: 1.7, outer: 4.5 }),
   ],
 }

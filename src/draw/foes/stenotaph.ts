@@ -3,6 +3,7 @@ import {
   alongLines,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -124,7 +125,7 @@ const plate: Glass = [
         line([-30, 7, 30, 7], 2, { width: [1.6], strength: 0.35 }),
         line([-30, -5, 30, -5], 2, { width: [1.6], strength: 0.35 }),
         ...[-38, 38].map((x) =>
-          spot(ring(x, 0, 2.6).slice(0, 24), "ink", { strength: 0.8 }),
+          spot(round(x, 0, 2.6), "ink", { strength: 0.8 }),
         ),
       ],
     },
@@ -164,7 +165,7 @@ export const daisy: Glass = [
     const turn = (i / 7) * Math.PI * 2 + 0.2
     const [x, y] = [Math.cos(turn) * 9, Math.sin(turn) * 9 - 21]
     return {
-      points: ring(x, y, 6, 6).slice(0, 24),
+      points: round(x, y, 6, 6),
       colors: ["#fff8ee"],
       light: 1.25,
       outer: 2.6,
@@ -172,7 +173,7 @@ export const daisy: Glass = [
     }
   }),
   {
-    points: ring(0, -21, 5.4).slice(0, 24),
+    points: round(0, -21, 5.4),
     colors: ["#ffc93a"],
     light: 1.5,
     outer: 2.6,
@@ -246,7 +247,7 @@ const fore: Glass = sized(
         [
           line([-5, 67, -4, 58, -5, 52], 2.6),
           line([5, 67, 5, 58, 4, 52], 2.6),
-          spot(ring(-10, 60, 4, 5).slice(0, 24), INKY as `#${string}`, {
+          spot(round(-10, 60, 4, 5), INKY as `#${string}`, {
             strength: 0.8,
           }),
         ],
@@ -293,7 +294,7 @@ const quill: Glass = (
       painted: { deep: "#8a2f4c", high: "#fff0a0" },
     },
     {
-      points: ring(-36, 2, 5).slice(0, 24),
+      points: round(-36, 2, 5),
       colors: [INKY],
       light: 1.5,
       outer: 3,
@@ -356,11 +357,11 @@ const mouths = {
   ],
   /** He has had to look up how it is done. */
   glad: [line([-16, -4, -7, 4, 7, 4, 16, -4], 5.5)],
-  round: [spot(ring(0, 1, 8, 10).slice(0, 24), "ink")],
+  round: [spot(round(0, 1, 8, 10), "ink")],
 }
 const mouth = (strokes: readonly Stroke[]): Glass => [
   {
-    points: ring(0, 0, 26, 12).slice(0, 24),
+    points: round(0, 0, 26, 12),
     colors: ["#b9d3c8"],
     light: 1.12,
     outer: 0,

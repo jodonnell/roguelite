@@ -1,5 +1,6 @@
 import { Graphics } from "pixi.js"
 import { INK } from "../look"
+import { easeOut } from "../pose"
 
 /** A boom: a rose window that opens, and is gone. */
 type Bloom = Readonly<{ x: number; y: number; reach: number; turn: number }> & {
@@ -22,8 +23,6 @@ const RINGS = [
     colors: ["#ffc46a", "#fff4dc", "#a9d8ff"],
   },
 ] as const
-
-const easeOut = (part: number) => 1 - (1 - part) ** 3
 
 /** One pane: narrow towards the middle, and round on the outside. */
 const petal = (

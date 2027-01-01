@@ -1,4 +1,4 @@
-import { between, line, ring, spot } from "../../../glass/brush"
+import { between, line, round, spot } from "../../../glass/brush"
 import type { Glass } from "../../../glass/paintPart"
 import { oval } from "../../faces"
 import { CREAM, YARN, YARN_DEEP, YARN_HIGH } from "./glass"
@@ -56,7 +56,7 @@ const dimples = [-34, -16, 2, 20].flatMap((y, row) => {
   const wide = 30 + row * 5
   return Array.from({ length: 5 }, (_, i) => {
     const x = (((i + (row % 2) / 2) / 4.5) * 2 - 1) * wide
-    return spot(ring(x, y, 4, 4.6).slice(0, 24), GOLD_DEEP, { strength: 0.75 })
+    return spot(round(x, y, 4, 4.6), GOLD_DEEP, { strength: 0.75 })
   })
 })
 

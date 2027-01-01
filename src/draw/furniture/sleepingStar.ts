@@ -5,17 +5,12 @@ import { EYE_LIGHT, lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { ellipse, limb } from "../glass/shapes"
+import { ellipse, limb, starOf } from "../glass/shapes"
 import { createSpring } from "../spring"
 import type { FurnitureLook } from "./figure"
 
 const POINTS = 5
-const outline = (big: number, small: number) =>
-  Array.from({ length: POINTS * 2 }, (_, i) => {
-    const turn = (i / (POINTS * 2)) * Math.PI * 2 - Math.PI / 2
-    const far = i % 2 ? small : big
-    return [Math.cos(turn) * far, Math.sin(turn) * far]
-  }).flat()
+const outline = (big: number, small: number) => starOf(0, 0, big, small, POINTS)
 
 const bodyOf = (colors: readonly string[], light: number): Glass => [
   {

@@ -7,7 +7,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { bridegone } from "./foes/bridegone"
 import { createFoeFigure, type FoeFigure } from "./foes/figure"
-import { alongLines, between, line, ring, spot } from "./glass/brush"
+import { alongLines, between, line, round, spot } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { limb, soften } from "./glass/shapes"
@@ -70,7 +70,7 @@ const gown: Glass = [
     [70, -136],
     [60, -130],
   ].map(([x, y]) => ({
-    points: ring(x, y, 9).slice(0, 24),
+    points: round(x, y, 9),
     colors: ["#ffb02e"],
     light: 1.45,
     outer: 4,
@@ -89,7 +89,7 @@ const gown: Glass = [
       high: "#fffbe8",
       round: 9,
       strokes: [
-        spot(ring(13, -158, 3.6).slice(0, 24), "ink"),
+        spot(round(13, -158, 3.6), "ink"),
         line([10, -146, 17, -144, 22, -148], 3),
       ],
     },
@@ -100,7 +100,7 @@ const gown: Glass = [
     [2, -179, 11],
     [-15, -155, 9],
   ].map(([x, y, r]) => ({
-    points: ring(x, y, r).slice(0, 24),
+    points: round(x, y, r),
     colors: ["#e8943a"],
     light: 1.15,
     outer: 4.5,

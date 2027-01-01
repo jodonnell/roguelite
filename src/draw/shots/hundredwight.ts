@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { ShotLook } from "@/src/sim/shots"
 import { RAIL } from "../furniture/plumbLine"
-import { line, ring, spot, wash } from "../glass/brush"
+import { line, ring, round, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -19,7 +19,7 @@ const NIGHT = "#1a0a2c"
 const RIVETS = [0, 1, 2, 3, 4, 5].map((i) => (i / 6) * Math.PI * 2)
 const hoop: Glass = [
   {
-    points: ring(0, 0, 46, 46).slice(0, 24),
+    points: round(0, 0, 46, 46),
     colors: ["#e8a02e"],
     light: 1.25,
     outer: 6,
@@ -30,16 +30,13 @@ const hoop: Glass = [
       strokes: [
         line(ring(0, 0, 38, 38, -1.9, -0.3), 4, { paint: "light" }),
         ...RIVETS.map((way) =>
-          spot(
-            ring(Math.cos(way) * 37, Math.sin(way) * 37, 3.4).slice(0, 24),
-            "ink",
-          ),
+          spot(round(Math.cos(way) * 37, Math.sin(way) * 37, 3.4), "ink"),
         ),
       ],
     },
   },
   {
-    points: ring(0, 0, 27, 27).slice(0, 24),
+    points: round(0, 0, 27, 27),
     colors: [NIGHT],
     light: 0.35,
     outer: 4.5,
@@ -81,7 +78,7 @@ const paintPlumb = (look: Look): Glass => [
           : []),
         // The mouth of somebody who is fast asleep, or was.
         ...(look === "wide"
-          ? [spot(ring(0, 17, 5.5, 6.5).slice(0, 24), "ink")]
+          ? [spot(round(0, 17, 5.5, 6.5), "ink")]
           : [line([-7, 15, 0, 18, 7, 15], 3.4)]),
       ],
     },

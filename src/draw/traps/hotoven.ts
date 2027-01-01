@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { mouthOf, shadesOf } from "@/src/sim/traps/hotoven"
 import type { Trap } from "@/src/sim/traps/trap"
 import type { Box } from "@/src/sim/body"
-import { line, ring, spot } from "../glass/brush"
+import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
@@ -35,12 +35,12 @@ const door: Glass = [
       hatch: 0.12,
       strokes: [
         line([-18, -180, -28, -104, -18, -28], 5, { strength: 0.6 }),
-        ...[-30, -178].map((y) => spot(ring(2, y, 6).slice(0, 24), BRASS)),
+        ...[-30, -178].map((y) => spot(round(2, y, 6), BRASS)),
       ],
     },
   },
   {
-    points: ring(-46, -104, 17, 22).slice(0, 24),
+    points: round(-46, -104, 17, 22),
     colors: [BRASS],
     light: 1.1,
     outer: 5,

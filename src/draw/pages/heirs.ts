@@ -19,7 +19,7 @@ import { createPortrait } from "./portrait"
 import { createShow, SEEN_WIDE } from "@/src/draw/shows/view"
 import { shows } from "@/src/draw/shows"
 import { PARTS } from "@/src/draw/shows/scene"
-import { lancet } from "@/src/draw/glass/shapes"
+import { lancet, starOf } from "@/src/draw/glass/shapes"
 import { CELL } from "@/src/sim/grid"
 import { createGauges } from "./gauges"
 import { createSteps } from "./steps"
@@ -72,11 +72,7 @@ const createStage = (hero: HeroName) => {
 
 /** Whoever has one goes for the first time. */
 const star = cutGlass((cut) => {
-  const points = Array.from({ length: 10 }, (_, i) => {
-    const far = i % 2 ? 19 : 42
-    const turn = (i / 10) * Math.PI * 2 - Math.PI / 2
-    return [Math.cos(turn) * far, Math.sin(turn) * far]
-  }).flat()
+  const points = starOf(0, 0, 42, 19, 5)
   cut(points, {
     colors: ["#ffe27a", "#fff0b0", "#ffd24a"],
     light: 1.35,

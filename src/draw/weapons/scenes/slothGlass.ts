@@ -1,4 +1,4 @@
-import { line, ring, spot, type Stroke, wash } from "../../glass/brush"
+import { line, ring, round, spot, type Stroke, wash } from "../../glass/brush"
 import type { Glass, Shape } from "../../glass/paintPart"
 
 /** Oat-colored wool and a mint one, knitted by somebody with a lot of time. */
@@ -45,7 +45,7 @@ const pawAt = (x: number, y = 0): Glass => [
   claw(x + 14, y, 4),
   claw(x + 10, y + 11, 4),
   {
-    points: ring(x + 3, y, 15, 17).slice(0, 24),
+    points: round(x + 3, y, 15, 17),
     colors: ["#d29a5c"],
     light: 1.08,
     outer: 4.5,
@@ -129,14 +129,14 @@ const body = (isAwake: boolean): Glass => [
     },
   },
   {
-    points: ring(HEAD, 0, 31, 36).slice(0, 24),
+    points: round(HEAD, 0, 31, 36),
     colors: ["#d29a5c"],
     light: 1.12,
     outer: 5.5,
     painted: { ...OAT, round: 19 },
   },
   {
-    points: ring(HEAD - 1, 0, 22, 28).slice(0, 24),
+    points: round(HEAD - 1, 0, 22, 28),
     colors: ["#fff0d0"],
     light: 1.15,
     outer: 3,

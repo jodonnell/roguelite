@@ -1,9 +1,9 @@
 import { along, between, line, ring, wash } from "../glass/brush"
-import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 
 const CLOTH = "#f0905a"
 const CLOTH_HIGH = "#ffe2a0"
@@ -102,13 +102,16 @@ const hoop: Glass = [
   },
 ]
 
-const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffd04a", high: "#fffac8", dark: NIGHT, pupil }
-  return [
-    ...lampEye({ ...eye, x: 8, y: -10, size: 12, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 38, y: -10, size: 12, inward: -1 }, look),
-  ]
-}
+const EYES = {
+  at: [
+    [8, -10],
+    [38, -10],
+  ],
+  size: 12,
+  color: "#ffd04a",
+  high: "#fffac8",
+  dark: NIGHT,
+} as const
 
 const LEFT = Math.PI
 
@@ -131,11 +134,11 @@ export const sockdolager: FoeGlass = {
       on: "cuff",
       blinks: true,
       looks: {
-        idle: eyesIn("tired"),
-        windup: eyesIn("wide", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("tired"),
-        "rest empty": eyesIn("dazed"),
+        idle: lamps(EYES, "tired"),
+        windup: lamps(EYES, "wide", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "tired"),
+        "rest empty": lamps(EYES, "dazed"),
       },
     },
   },

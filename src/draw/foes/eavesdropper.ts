@@ -1,9 +1,9 @@
-import { along, between, line, ring, type Stroke, wash } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
+import { along, between, line, round, type Stroke, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 
 const FUR = "#7a52d0"
 const FUR_LIGHT = "#dcb0ff"
@@ -17,13 +17,16 @@ const BRASS_DEEP = "#7a3440"
 const NIGHT = "#150a2c"
 
 /** It is as good as blind, and has never said so. */
-const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffc83a", high: "#fffac8", dark: NIGHT, pupil }
-  return [
-    ...lampEye({ ...eye, x: -9, y: -7, size: 12, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 23, y: -7, size: 11, inward: -1 }, look),
-  ]
-}
+const EYES = {
+  at: [
+    [-9, -7],
+    [23, -7],
+  ],
+  size: [12, 11],
+  color: "#ffc83a",
+  high: "#fffac8",
+  dark: NIGHT,
+} as const
 
 /** It hears a pin drop two towers away, and what the pin said. */
 const ear = (way: 1 | -1): Glass => {
@@ -104,7 +107,7 @@ const trumpet: Glass = [
 ]
 
 const mouth = (a: number, b: number): Shape => ({
-  points: ring(9, 16, a, b).slice(0, 24),
+  points: round(9, 16, a, b),
   colors: [NIGHT],
   light: 0.5,
   outer: 2.6,
@@ -212,11 +215,11 @@ export const eavesdropper: FoeGlass = {
       at: [0, -12],
       blinks: true,
       looks: {
-        idle: eyesIn("sly"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("shut"),
-        rest: eyesIn("calm"),
-        "rest startled": eyesIn("dazed"),
+        idle: lamps(EYES, "sly"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "shut"),
+        rest: lamps(EYES, "calm"),
+        "rest startled": lamps(EYES, "dazed"),
       },
     },
     mouth: {

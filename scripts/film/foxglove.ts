@@ -7,8 +7,8 @@ import { statsOf } from "@/src/sim/heirs"
 import { enterRoom } from "@/src/sim/doors"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
-import { gameWith } from "../sheets/hands"
 import { alone, inRoom, put, type Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /* The witch with her garden: what only she can do, and what her own finds make of it. */
 
@@ -61,7 +61,7 @@ const atLord = (part: number, skips: number) => (): Scene => {
   )
   const bot = createBot(run, LEVELS.expert, { random: 5 })
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step(buttons) {
       run.hero.health = run.stats.health
       stepRun(run, { ...buttons, ...bot.input() })

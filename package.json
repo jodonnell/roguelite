@@ -13,6 +13,7 @@
     "dev": "vite",
     "build": "vite build",
     "sheets": "node scripts/sheets.mjs",
+    "prints": "node scripts/sheets/prints.mjs",
     "film": "node scripts/film.mjs",
     "blows": "node scripts/blows.mjs",
     "clear": "node scripts/clear.mjs",

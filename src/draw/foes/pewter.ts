@@ -5,14 +5,14 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   wash,
 } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { NIGHT } from "./pieces"
+import { mouthAt } from "./pieces"
 
 const PEWTER = "#7a96cc"
 const PEWTER_LIGHT = "#e8f6ff"
@@ -41,7 +41,7 @@ const paw: Glass = [
 
 /** A rolled end, as the arm of an old bench has. */
 const scroll = (x: number, y: number): Shape => ({
-  points: ring(x, y, 15).slice(0, 24),
+  points: round(x, y, 15),
   colors: [PEWTER],
   light: 1.1,
   outer: 4.5,
@@ -70,15 +70,7 @@ const EYES = {
   high: "#f0ffff",
 } as const
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: ring(4, 16, a, b).slice(0, 24),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.6,
-    painted: {},
-  },
-]
+const mouth = mouthAt(4, 16)
 
 /** Without a jolt, or it would seem to spin all the way round in one step. */
 const SETTLES = 0.7
@@ -164,7 +156,7 @@ export const pewter: FoeGlass = {
                 ),
               ),
               wash([-5, -15, -4, -15], 16, 0.5, VELVET_DEEP),
-              spot(ring(-5, -15, 5, 4).slice(0, 24), GOLD),
+              spot(round(-5, -15, 5, 4), GOLD),
             ],
           },
         },

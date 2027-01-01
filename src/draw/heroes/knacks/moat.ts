@@ -1,5 +1,5 @@
 import type { MoatName } from "@/src/sim/heroes/knacks/boat/load"
-import { along, between, line, ring, spot, wash } from "../../glass/brush"
+import { along, between, line, round, spot, wash } from "../../glass/brush"
 import { lampEye } from "../../glass/gaze"
 import type { Glass } from "../../glass/paintPart"
 
@@ -39,7 +39,7 @@ export const MOAT_GLASS: Readonly<Record<MoatName, Glass>> = {
           line([60, 2, 42, 3, 32, 0], 2.4),
           line([22, -11, 18, -1, 22, 9], 2.2, { strength: 0.7 }),
           ...along([-26, -3, 0, -7, 14, -7], 4, (x, y) =>
-            spot(ring(x, y, 2.6, 1.8).slice(0, 24), "#f4ff9a"),
+            spot(round(x, y, 2.6, 1.8), "#f4ff9a"),
           ),
         ],
       },

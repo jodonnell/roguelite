@@ -1,4 +1,4 @@
-import { line, ring, spot, wash } from "../glass/brush"
+import { line, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 
@@ -48,8 +48,8 @@ const beak = (isOpen: boolean): Shape[] =>
 
 /** Two black beads, wide open. */
 const bead = (x: number, y: number, r: number) => [
-  spot(ring(x, y, r).slice(0, 24), NIGHT),
-  spot(ring(x + 1.6, y - 2, r * 0.34).slice(0, 24), "#ffffff"),
+  spot(round(x, y, r), NIGHT),
+  spot(round(x + 1.6, y - 2, r * 0.34), "#ffffff"),
 ]
 
 /** It faces to the right. "calm" is as calm as it gets. */

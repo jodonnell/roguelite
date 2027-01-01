@@ -3,8 +3,8 @@ import { NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import { ECHO_STEPS } from "@/src/sim/record"
 import { begin, facingHim, him, standBy } from "../../test/sim/foes/taking"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /** The first two blows, and the last, are over by now. */
 const LEAVES = 46
@@ -15,7 +15,7 @@ const sentence = (hero: HeroName, isBusy: boolean): Scene => {
   const run = facingHim(hero)
   standBy(run, -118)
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     steps: 230,
     step(_, at) {
       if (isBusy && at === ECHO_STEPS - 24) begin(run, "cross")

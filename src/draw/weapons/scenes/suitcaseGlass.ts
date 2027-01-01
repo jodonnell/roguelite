@@ -1,4 +1,4 @@
-import { between, line, ring, spot, wash } from "../../glass/brush"
+import { between, line, ring, round, spot, wash } from "../../glass/brush"
 import { lampEye } from "../../glass/gaze"
 import type { Glass, Shape } from "../../glass/paintPart"
 import { box } from "../../things/shapes"
@@ -67,7 +67,7 @@ const shell = (turn: number, side: 1 | -1): Shape[] => {
     belt(42),
     belt(102),
     {
-      points: at(ring(108.5, -22, 7).slice(0, 24)),
+      points: at(round(108.5, -22, 7)),
       colors: ["#f0c04a"],
       light: 1.2,
       outer: 3.5,
@@ -266,7 +266,7 @@ const shut: Glass = [
   corner(TO, -HALF),
   corner(TO, HALF),
   {
-    points: ring(74, -21, 17).slice(0, 24),
+    points: round(74, -21, 17),
     colors: ["#6a48c8"],
     light: 1.15,
     outer: 3.5,
@@ -328,7 +328,7 @@ const nightcap: Glass = [
     },
   },
   {
-    points: ring(36, -4, 9).slice(0, 24),
+    points: round(36, -4, 9),
     colors: ["#fff0c0"],
     light: 1.2,
     outer: 4,

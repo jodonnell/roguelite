@@ -27,6 +27,24 @@ export const ellipse = (
     (turn) => [x + Math.cos(turn) * a, y + Math.sin(turn) * b],
   )
 
+/** A star with `count` points, the first of them straight up. */
+export const starOf = (
+  x: number,
+  y: number,
+  long: number,
+  short: number,
+  count: number,
+): number[] =>
+  Array.from({ length: count * 2 }, (_, i) => {
+    const way = (i / count) * Math.PI - Math.PI / 2
+    const far = i % 2 ? short : long
+    return [x + Math.cos(way) * far, y + Math.sin(way) * far]
+  }).flat()
+
+/** What is on the right, on the left. */
+export const flipped = (points: Points): number[] =>
+  points.map((value, i) => (i % 2 ? value : -value))
+
 const ARC_STEPS = 14
 
 /** A window with a pointed top, standing on the middle of its sill. */

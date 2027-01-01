@@ -1,3 +1,5 @@
+export { box } from "../glass/shapes"
+
 /** Points around an ellipse, for the outline of a pane. */
 export const oval = (
   x: number,
@@ -10,17 +12,6 @@ export const oval = (
     const way = (i / count) * Math.PI * 2
     return [x + Math.cos(way) * wide, y + Math.sin(way) * high]
   }).flat()
-
-export const box = (x: number, y: number, width: number, height: number) => [
-  x,
-  y,
-  x + width,
-  y,
-  x + width,
-  y + height,
-  x,
-  y + height,
-]
 
 /** Cuts a disc into so many pieces of cake. */
 export const slices = (count: number) => (x: number, y: number) =>
