@@ -9,6 +9,9 @@ import { DANGER, hotGlass } from "../danger/hot"
 export const SCALE = 0.7
 export const FRIENDLY = "#d9ff7a"
 
+/** It goes out over so many steps, so that it is seen when that will be. */
+export const DYING_STEPS = 50
+
 export type ShotView = Readonly<{
   view: Container
   /** What only this look does, drawn where the shot is. */

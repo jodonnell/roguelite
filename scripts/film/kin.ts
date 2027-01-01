@@ -8,8 +8,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
-import { alone, put, type Scene } from "./scenes"
-import { inRoom } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /*
  * The two ideas about the family: see docs/reports/wild-family.md.

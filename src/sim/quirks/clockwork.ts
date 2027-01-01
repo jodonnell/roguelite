@@ -9,7 +9,8 @@ const [WEAKEST, STRONGEST] = [0.9, 1.25]
 
 export const clockwork: Quirk = {
   name: "Goes by Clockwork",
-  blurb: "Keep hitting to stay fast and strong. Don't let the spring run down.",
+  blurb:
+    "Keep hitting to stay fast and strong. Ten seconds without a hit, and the spring runs down.",
   step({ odd, hero, events }) {
     const before = odd.wound ?? 1
     const wound = Math.max(0, before - 1 / RUNS_FOR_STEPS)

@@ -4,7 +4,7 @@ import type { GearSet } from "@/src/sim/gear/piece"
 export const latePost = {
   name: "Late Post",
   aim: "speed, and never being hit",
-  two: "Each kill: faster and stronger, until hurt.",
+  two: "Kill to get faster and stronger, until hurt.",
   four: "Every swing throws a letter ahead.",
   pieces: {
     envelopeHat: {

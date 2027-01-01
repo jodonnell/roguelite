@@ -1,5 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
-import { chance, GOLD, INK_COLORS } from "./look"
+import { chance } from "../between"
+import { GOLD, INK_COLORS } from "./look"
 import type { Tools } from "./show"
 
 type At = Readonly<{ x: number; y: number }>

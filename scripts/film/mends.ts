@@ -12,7 +12,7 @@ import { chase } from "../../test/bot/reach"
 import { atBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
-import { alone, inRoom, put, type Scene } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /** Somebody does nothing but bounce on a lord, until that has had enough. */
 const bounces = (hall: RoomName) => (): Scene => {

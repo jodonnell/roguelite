@@ -1,6 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
-import { alone, inRoom, put, type Scene } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /*
  * What foes of the Quiet Floor do together. All of it is staged: the keys are held by a

@@ -5,7 +5,7 @@ export const lamplighter = {
   name: "Lamplighter",
   aim: "spells",
   two: "Swings send fireflies. Spells charge twice as fast.",
-  four: "Spells leave a lamp that shoots fireflies.",
+  four: "Spells and knacks leave a lamp that shoots.",
   pieces: {
     lanternHat: {
       name: "Lantern Hat",

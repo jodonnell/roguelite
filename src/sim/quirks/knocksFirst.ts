@@ -7,7 +7,8 @@ const WONDER_STEPS = 130
 
 export const knocksFirst: Quirk = {
   name: "Always Knocks",
-  blurb: "Enemies in a new room stand still first. They wonder who knocked.",
+  blurb:
+    "Enemies in a new room wait 2 seconds. They wonder who knocked. Bosses don't. 5% less damage.",
   change(stats) {
     stats.damage *= 0.95
   },

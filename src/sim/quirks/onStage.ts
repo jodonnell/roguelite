@@ -11,7 +11,8 @@ const FOR_GOLD = 22
 
 export const onStage: Quirk = {
   name: "Takes It for a Play",
-  blurb: "Hits and kills earn applause and gold. A hurt gets a boo.",
+  blurb:
+    "Every hit earns applause. More applause, more gold per kill. Get hurt: boo! 10% less health.",
   change(stats) {
     stats.health = Math.round(stats.health * 0.9)
   },

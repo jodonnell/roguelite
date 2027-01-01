@@ -21,6 +21,7 @@ export const sockThunder: Find = {
   name: "Thunder in a Sock",
   line: "Somebody darned it shut. Somebody else keeps jumping on it.",
   does: "Plunges and crits call down lightning.",
+  more: "A crit is a hit with double damage.",
   theme: "crits",
   on: {
     slam: thunder,

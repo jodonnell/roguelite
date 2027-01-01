@@ -1,7 +1,7 @@
 import { createGame, type Game } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Feller } from "@/src/sim/feller"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /* The first five minutes of somebody who has never seen this game, page after page. */
 

@@ -218,7 +218,7 @@ const titleOf = (offer: Offer, has: readonly FindName[]): string => {
     const [oldest] = has
     return oldest
       ? `Take one, and leave ${findOf(oldest).name}`
-      : "Take one. You have none to leave, so think kindly of the box"
+      : "Take one for free, and think kindly of the box"
   }
   if (offer.isShop) {
     if (offer.refusals > 0) return "“That one is dear, dear.”"

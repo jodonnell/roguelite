@@ -3,7 +3,7 @@ import type { Weapon } from "./weapon"
 /** It does nothing but peck, and sooner or later it is through. */
 export const woodpecker: Weapon = {
   name: "Woodpecker",
-  blurb: "Keep pecking, and fronts hurt like backs.",
+  blurb: "After a few pecks, each hurts far more.",
   hero: "magpie",
   tier: 2,
   change: ({ damage, reach }) => ({

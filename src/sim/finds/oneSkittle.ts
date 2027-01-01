@@ -76,7 +76,7 @@ export const oneSkittle: Find = {
   name: "The One Skittle",
   line: "The other eight won't say how it got away.",
   does: "Enemies you hit fly into each other.",
-  more: "Walls hurt them too. Not the heavy ones.",
+  more: "Walls hurt them, too. Heavy enemies don't fly.",
   theme: "crowds",
   on: {
     foeHit(run, { foe: id, direction, isLight }, isOwn) {
