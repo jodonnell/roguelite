@@ -122,7 +122,7 @@ const LINES = {
     "Are we waiting for somebody?",
     "I died in the next room. It was drier then.",
     "Is that how one wears it now?",
-    "Your grandfather also stood about.",
+    "The treasurer also stood about.",
     "Somebody should dust this.",
     "I had that window put in. You're welcome.",
     "One could sit down, if one could sit.",
@@ -132,7 +132,7 @@ const LINES = {
     "I saw that coming, dear.",
     "Do step aside. It costs nothing.",
     "That will want a cold spoon.",
-    "Your cousin would have jumped.",
+    "The last one would have jumped.",
     "Say thank you, and hit it back.",
     "It was winding up for a week.",
   ],
@@ -162,7 +162,7 @@ const LINES = {
   helpedUp: [
     "Up. Not on my carpet.",
     "Once, dear. I shan't do this twice.",
-    "Nobody lies down in this family without asking.",
+    "Nobody lies down in this company without asking.",
   ],
 }
 type Cause = keyof typeof LINES

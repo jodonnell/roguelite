@@ -25,7 +25,7 @@ const hoard: Hoard = {
 describe("what is said of the hunter", () => {
   it("tells how much it holds, and nothing once that is nothing", () => {
     expect(barLine({ hoard })).toBe(
-      "The Vespergilt, 1,340 of your family's gold",
+      "The Vespergilt, 1,340 of the ringers' gold",
     )
     expect(reminder(hoard, true)).toContain("1,340")
     expect(barLine({ hoard: NO_HOARD })).toBe("The Vespergilt")

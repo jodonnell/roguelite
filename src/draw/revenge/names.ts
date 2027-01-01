@@ -66,9 +66,9 @@ const NAMES: {
     string: ["Kettled", "kettles on a string"],
   },
   notarantula: {
-    bath: ["Bathed", "family bath"],
+    bath: ["Bathed", "copper bath"],
     carpet: ["Rolled over", "good carpet"],
-    silver: ["Served", "family silver"],
+    silver: ["Served", "best silver"],
     cat: ["Sat on", "granny's cat"],
   },
   insomniarch: {

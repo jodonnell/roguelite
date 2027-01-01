@@ -82,7 +82,7 @@ const goAfter = (foe: Foe, run: Run) => {
  * slower he gets: fell him, and it is all there again.
  */
 export const cousin: FoeKind = {
-  name: "Cousin Grabbeth",
+  name: "Treasurer Grabbeth",
   mark: "G",
   width: 84,
   height: 118,

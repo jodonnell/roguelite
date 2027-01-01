@@ -88,8 +88,8 @@ const leave = (run: Run, room: Room) => {
 }
 
 export const cousinsCandle: Candle = {
-  name: "Cousin Grabbeth’s Candle",
-  rule: "Your cousin steals your gold. Kill him, and it is all yours.",
+  name: "The Treasurer’s Candle",
+  rule: "The ringers’ old treasurer steals your gold. Kill him, and it is all yours.",
   riches: 0.05,
   flame: "#ff9ccc",
   step(run) {

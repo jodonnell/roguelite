@@ -6,8 +6,8 @@ const SAFE_STEPS = 90
 const THROWN_UP = 9
 
 export const greatAunt: Quirk = {
-  name: "Great-Aunt Comes Along",
-  blurb: "Come back to life once. Great-Aunt takes 20% of the gold.",
+  name: "Chairwoman Comes Along",
+  blurb: "Come back to life once. The late chairwoman takes 20% of the gold.",
   change(stats) {
     stats.goldShare *= 0.8
   },

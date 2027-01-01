@@ -36,7 +36,7 @@ type Family = Keeper &
   }>
 
 const HEIRS = 3
-/** One in this many takes after somebody. The first asked is the last's child. */
+/** One in this many has learned from somebody. The first asked learned from the last. */
 const TAKES_AFTER = 2
 /** From so many who went before on, one in a few heirs has two quirks. */
 const OLD_FAMILY = 5
@@ -85,7 +85,7 @@ export const drawHeirs = (
   const heirs: Heir[] = []
   const recent = family.slice(-REMEMBERED)
   const used: string[] = recent.map(({ name }) => name.split(" ")[0])
-  // Who has the name of somebody from the family takes after that one.
+  // Nobody is related to anybody, so nobody has the last name of another.
   const taken = recent.map(lastNameOf)
   const otherNames = lastNames.filter((name) => !taken.includes(name))
   const isNew = (item: string) => !used.includes(item)
@@ -117,7 +117,7 @@ export const drawHeirs = (
 
   for (let i = 0; i < HEIRS; i += 1) {
     const isLike = last && draw(keeper, TAKES_AFTER) === 0
-    // Nobody takes after an elder in what the last heirs are needed to show.
+    // Nobody has learned from another what the last heirs are needed to show.
     const isFree = (way: "hero" | "quirk") => freshOf[way]().length < HEIRS - i
     const likeness = isLike
       ? likenessTo(keeper, i === 0 ? last : pick(keeper, family), isNew, isFree)
@@ -137,7 +137,7 @@ export const drawHeirs = (
       ? pickNew(open.quirk.filter((one) => !isFresh("quirk", one)))
       : undefined
     const first = pickNew(firstNames)
-    const surname = likeness ? lastNameOf(likeness.of) : pickNew(otherNames)
+    const surname = pickNew(otherNames)
     used.push(first, surname)
     if (second) used.push(second)
     const told = heirs.map(({ tale }) => tale ?? "")
@@ -152,14 +152,13 @@ export const drawHeirs = (
   return heirs
 }
 
-/** What an heir can have of an elder that none of the others has yet. */
+/** What an heir can have learned from another that none of the others has yet. */
 const likenessTo = (
   keeper: Keeper,
   of: Ancestor,
   isNew: (item: string) => boolean,
   isFree: (way: "hero" | "quirk") => boolean,
 ): Likeness | null => {
-  if (!isNew(lastNameOf(of))) return null
   const ways = (["hero", "quirk"] as const).filter(
     (way) => isNew(of[way]) && isFree(way),
   )

@@ -59,7 +59,7 @@ const PARTS: Readonly<Record<2 | 3, Told>> = {
   2: {
     title: "What was under the bed",
     lines: [
-      "By the light of the candles the family sees its face. It is afraid of the dark.",
+      "By the light of the candles the ringers see its face. It is afraid of the dark.",
       "All that prowls in its halls are its bad dreams. It was never after your gold.",
       "It only wanted somebody to come in and look.",
     ],
@@ -69,7 +69,7 @@ const PARTS: Readonly<Record<2 | 3, Told>> = {
   3: {
     title: "Good night, castle",
     lines: [
-      "Ten candles, and all of the family on the edge of the bed. The castle counts them.",
+      "Ten candles, and all of the ringers on the edge of the bed. The castle counts them.",
       "It gets as far as seven.",
       "In the morning it was a house, with a kettle on, and room for everybody.",
     ],

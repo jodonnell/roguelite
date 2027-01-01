@@ -17,7 +17,7 @@ export const follies = {
     inRun: (run) => hasFallen(run) && roomsSeen(run) <= 1 && run.step < HASTY,
   },
   stillLife: {
-    name: "Still Life with Heir",
+    name: "Still Life with Hero",
     how: "Stand still for a whole minute.",
     reward: { type: "first", name: "Dawdle" },
     inRun: (_, { stillSteps }) => stillSteps >= STILL,

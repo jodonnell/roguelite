@@ -75,9 +75,10 @@ const SLEEVE_STEPS = 210
 /** It comes out of the wall so far, to feel about. */
 const FEELS = 130
 
-const edgeOf = (side: 1 | -1) => WALLS[side > 0 ? 1 : 0]
+/** The wall that a sleeve of this side comes out of. */
+export const edgeOf = (side: 1 | -1) => WALLS[side > 0 ? 1 : 0]
 
-const grabs: Attack = {
+export const grabs: Attack = {
   windupSteps: 62,
   restSteps: 34,
   choose(_, run) {

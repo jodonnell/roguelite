@@ -142,19 +142,24 @@ describe("the heirs of a family", () => {
     )
   const surnameOf = ({ name }: Heir) => name.split(" ")[1]
 
-  it("take after somebody now and then, in name and in something else", () => {
+  it("have learned from somebody now and then, as their tale says", () => {
     const heirs = after([elder]).flat()
-    const alike = heirs.filter((heir) => surnameOf(heir) === "Underbell")
-    expect(alike.length).toBeGreaterThan(heirs.length / 10)
-    expect(alike.length).toBeLessThan(heirs.length / 2)
-    // Whoever has the name has the hero or the quirk as well.
-    for (const { hero, quirk } of alike) {
-      expect([hero, quirk]).toSatisfy(
-        () => hero === elder.hero || quirk === elder.quirk,
-      )
-    }
-    for (const way of ["hero", "quirk"] as const) {
-      expect(alike.some((heir) => heir[way] === elder[way])).toBe(true)
+    const taught = /taught by Wren|Wren wore|old things of Wren/
+    const caught = /up from Wren|blames Wren|as bad as Wren/
+    const learned = heirs.filter(({ tale = "" }) => taught.test(tale))
+    const odd = heirs.filter(({ tale = "" }) => caught.test(tale))
+    const alike = learned.length + odd.length
+    expect(alike).toBeGreaterThan(heirs.length / 10)
+    expect(alike).toBeLessThan(heirs.length / 2)
+    expect(learned.length).toBeGreaterThan(0)
+    expect(odd.length).toBeGreaterThan(0)
+    expect(learned.every(({ hero }) => hero === elder.hero)).toBe(true)
+    expect(odd.every(({ quirk }) => quirk === elder.quirk)).toBe(true)
+  })
+
+  it("never have the last name of one who went before, as nobody is related", () => {
+    for (const heir of after([elder]).flat()) {
+      expect(surnameOf(heir)).not.toBe(surnameOf(elder))
     }
   })
 

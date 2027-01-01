@@ -4,7 +4,7 @@ import type { RoomTemplate } from "./template"
 export const carpBank: RoomTemplate = {
   kind: "hidden",
   name: "The Deposit",
-  tale: "The carp has never lost a coin. It has forgotten several families.",
+  tale: "The carp has never lost a coin. It has forgotten several owners.",
   furniture: { 1: "oldCarp", 2: "gift" },
   picture: String.raw`
 ################################

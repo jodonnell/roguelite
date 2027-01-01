@@ -5,7 +5,7 @@ const STEPS = [0.1, 0.07, 0.06, 0.055, 0.048] as const
 export const quiltedVest: Upgrade = {
   name: "The Quilted Vest",
   does: "Hits hurt you less.",
-  joke: "Eleven aunts, one winter.",
+  joke: "Eleven volunteers, one winter.",
   shows: "harm",
   branch: "hide",
   place: 0,

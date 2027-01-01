@@ -4,7 +4,7 @@ import type { RoomTemplate } from "./template"
 export const otherSide: RoomTemplate = {
   kind: "hidden",
   name: "The Other Side",
-  tale: "They were playing hide and seek. Great-Uncle Osbert has been winning for forty-one years.",
+  tale: "They were playing hide and seek. Old Osbert has been winning for forty-one years.",
   furniture: { 1: "osbert", 2: "osbertsDoor" },
   picture: String.raw`
 ################################

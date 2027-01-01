@@ -68,7 +68,7 @@ export const selvage: Folk = {
     },
   ],
   keepsake: {
-    name: "The Family Coat",
+    name: "The Ringers' Coat",
     does: "All of you have 20 more health, from now on.",
     boon: { stat: "health", plus: 20 },
   },

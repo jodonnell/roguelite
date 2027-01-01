@@ -7,7 +7,7 @@ import { type Keeper, pick } from "./random"
 
 /*
  * A line about each heir: what it is like as a hero, what is odd about it, and what
- * it has to do with those who went before. Any of these goes with any other, as
+ * it has learned or heard from those who went before. Any of these goes with any other, as
  * "Rings when it nods, owes a goose an apology, and means to get further than Wren."
  */
 
@@ -203,7 +203,7 @@ const AS_FIRST = [
 ]
 
 /**
- * `#` is the first name of the last one, or of whoever this one takes after, and `@` the
+ * `#` is the first name of the last one, or of whoever this one has learned from, and `@` the
  * part of the castle that it got to.
  */
 const AFTER = {
@@ -244,13 +244,13 @@ const AFTER = {
   ],
   poor: [
     "found # had left a button",
-    "has read all four words of #'s will",
+    "has read all four words of #'s report",
     "forgives # the bill",
   ],
 } as const
 const LIKE = {
   hero: ["has the old things of #", "wears what # wore", "was taught by #"],
-  quirk: ["has it from #", "blames #", "is # all over again"],
+  quirk: ["picked it up from #", "blames #", "is as bad as # was"],
 } as const
 
 /** With so much gold it was worth it. With so few rooms it wasn't. */
@@ -277,7 +277,7 @@ const causeOf = ({
 
 const firstNameOf = ({ name }: Pick<Heir, "name">) => name.split(" ")[0]
 
-/** Whom an heir takes after, and in what. */
+/** From whom an heir has learned, and what. */
 export type Likeness = Readonly<{ of: Ancestor; in: keyof typeof LIKE }>
 
 /** `told` is what is said of those next to it. */

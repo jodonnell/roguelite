@@ -252,6 +252,7 @@ const SENT_BACK: readonly ShotLook[] = [
   "plate",
   "cloche",
   "pudding",
+  "ounce",
 ]
 /** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
