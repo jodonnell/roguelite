@@ -96,6 +96,17 @@ const ofWeapons: Readonly<Record<WeaponName, MarkName>> = {
   woodpecker: "beak",
 }
 
+/**
+ * The color of a mark, where the light of the weapon would say something else: pale violet
+ * is the edge of a foe, and red is danger.
+ */
+export const markColors: Partial<Record<WeaponName, string>> = {
+  dachshund: "#5fe8d0",
+  rollingPin: "#ffb04a",
+  steeple: "#ffc24a",
+  woodpecker: "#4fd8c4",
+}
+
 /** The blow of his three that counts. */
 const LAST_OF_CHAIN = 3
 

@@ -7,7 +7,7 @@ import { glassOf } from "../champions/glassOf"
 import { heroLooks } from "../heroes"
 import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
-import { markOf, throws } from "../marks"
+import { markColors, markOf, throws } from "../marks"
 import { GOLD, PAPER, bladeLightOf, chance, wayTo } from "./look"
 import type { Shows } from "./show"
 
@@ -119,7 +119,7 @@ export const hits = {
         foe: id,
         direction,
         isDown,
-        color: bladeLight,
+        color: (run.weapon && markColors[run.weapon]) || bladeLight,
         size: (room / MARK_ROOM) * strong * (left ? 1 : FELLED),
         freeze: run.freeze,
       },
