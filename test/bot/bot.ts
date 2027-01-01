@@ -817,6 +817,12 @@ export const createBot = (
     const danger = dangerIn(run)
     const lure = luring.isOn ? lureIn(run) : undefined
     let isSetOff = lure?.state !== ""
+    const ringLamp = (box: Box, t: number) => {
+      const lit = lamp(hero.facing)
+      if (!lit || hasRung || !overlaps(box, lit)) return
+      hasRung = true
+      worth += STRIKES_LAMP * (1 - t / 130)
+    }
     const hitIn = (
       box: Box,
       plain: number,
@@ -908,11 +914,7 @@ export const createBot = (
         hasRung = true
         worth += fall * (1 - t / 130)
       }
-      const lit = lamp(hero.facing)
-      if (lit && stops && !hasRung && overlaps(box, lit)) {
-        hasRung = true
-        worth += STRIKES_LAMP * (1 - t / 130)
-      }
+      if (stops) ringLamp(box, t)
       if (!isSetOff && lure) {
         const isMet = boxesOfLure(lure, run).some((one) => overlaps(box, one))
         // It counts on where they will be by then.
@@ -1017,6 +1019,9 @@ export const createBot = (
       thinkOn(mind)
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
       const stung = swarm?.step(others) ?? 0
+      // Her dipper hurts nobody, but it knocks at things as well as any blade.
+      const dab = swarm?.dab()
+      if (dab) ringLamp(dab, t)
       if (!goal.isFlight) worth += stung * (1 - t / 130)
       const thrown = boat?.step(others)
       if (thrown) {

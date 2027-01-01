@@ -256,6 +256,8 @@ const HONEY_LOW = 60
 export type Swarm = Readonly<{
   /** After each step: what it is worth to have sent one at one of these. */
   step: (foes: readonly Foe[]) => number
+  /** Where her dipper is, if she has pointed in this step. */
+  dab: () => Box | null
   isUnder: () => boolean
   shields: () => number | null
 }>
@@ -274,22 +276,26 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
   }
   const isThere = ({ task }: Bee) => task === "home" || task === "carry"
   let strokes = hero.swings
+  let dabbed: Box | null = null
   return {
+    dab: () => dabbed,
     step(foes) {
+      dabbed = null
       if (hero.swings === strokes) return 0
       strokes = hero.swings
       // Who hangs right over her isn't ahead, unless she holds up as she points.
       const meant = pointedAt(hero, foes)
       const heard = meant && Math.abs(meant.x - hero.x) < HEARS ? [meant] : []
       const reach = inDipperReach(hero, run.stats.reach)
+      dabbed = reach
       const isNear = (foe: Foe) =>
         boxesOf(foe).some((box) => overlaps(box, reach))
       const worth = run.stats.beeDamage * STINGS * SENT_PART
       // Honey is worth more than a bee, for as long as there is little left.
-      const dabbed = foes.filter(isNear)
+      const near = foes.filter(isNear)
       const isLow = ({ id }: Foe) => !hasHoney(knack, mind.step + HONEY_LOW, id)
-      const honey = dabbed.some(isLow) ? worth * HONEYED : 0
-      for (const { id } of dabbed) knack.honey[id] = mind.step + HONEY_STEPS
+      const honey = near.some(isLow) ? worth * HONEYED : 0
+      for (const { id } of near) knack.honey[id] = mind.step + HONEY_STEPS
       const next = bees.find(isThere)
       if (heard.length === 0 || !next) return honey || -0.5
       away(next)
