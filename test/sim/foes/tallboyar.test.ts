@@ -39,11 +39,21 @@ const tallIn = (run: Run) => tallOf(lordOf(run))
 
 /** Puts the hero down on one of his drawers. */
 const putOn = (run: Run, i: number) => {
+  // Or on the floor.
+  if (i < 0) return
   const { left, right, y } = ledgesOn(tallIn(run))[i]
   if (y < 0) return
   Object.assign(run.hero, { x: (left + right) / 2, y, vx: 0, vy: 0 })
   run.hero.isGrounded = true
 }
+/** Something is thrown right into the cuff. */
+const knot = (run: Run) => {
+  const { sleeve } = tallIn(run)
+  if (!sleeve) throw new Error("He has no sleeve")
+  const at = cuffBox(sleeve)
+  hurtFoe(run, lordOf(run), 1, 1, { kind: "knack", at })
+}
+
 /** Awake, with the hero on a drawer, and about to choose what to do. */
 const awake = (on = 2 - 1, storey: 0 | 1 | 2 = 0, hero?: HeroName) => {
   const run = atBoss("topDrawer", {
@@ -193,6 +203,24 @@ describe("the body of the Tallboyar", () => {
     expect(lord.health).toBe(health)
   })
 
+  it("opens a lock for who stands in front of it on his sleeve, too", () => {
+    const { run, lord } = awake(LOCKS[0].by)
+    strikeOut(run)
+    play(run, {}, 30)
+    const stand = (x: number, y: number) => {
+      Object.assign(run.hero, { x, y, vx: 0, vy: 0, isGrounded: true })
+      lord.attack = "none"
+      setMood(lord, "idle")
+      play(run, {}, 2)
+      expect(run.hero.isGrounded).toBe(true)
+      return kindOf(lord.kind).guards?.(lord, run, 1)
+    }
+    const { y } = bridgeLedge(tallIn(run))
+    expect(stand(LOCKS[1].x, y)).toBe(false)
+    // But not from the middle of it, where nobody gets at it.
+    expect(stand(16 * CELL, y)).toBe(true)
+  })
+
   it("throws one up as a storey is won, and opens all of it for good", () => {
     const { run, lord } = awake(1)
     strikeOut(run)
@@ -339,6 +367,47 @@ describe("what the Tallboyar does to who climbs him", () => {
     }
     expect(isKnotted(true)).toBe(true)
     expect(isKnotted(false)).toBe(false)
+  })
+
+  it.each(Object.keys(heroes) as HeroName[])(
+    "pulls the %s up to a lock with the sleeve that they have knotted",
+    (hero) => {
+      for (const storey of [0, 1] as const) {
+        const { run, lord } = attack("grabs", -1, storey, hero)
+        playUntil(run, () => lord.mood === "strike")
+        // He has shut the way up before.
+        const { by } = LOCKS[storey * 2]
+        lord.tall = {
+          ...tallIn(run),
+          shut: DRAWERS.map(() => 40),
+          out: DRAWERS.map(() => 0),
+        }
+        knot(run)
+        play(run, {}, 45)
+        expect(run.hero.y, `storey ${storey}`).toBeLessThan(DRAWERS[by].y + 2)
+        // And he still gasps, so that it is worth being there.
+        expect(tallIn(run).gasps).toBeGreaterThan(20)
+      }
+    },
+  )
+
+  it("lets who is at the lock already stay there as his sleeve is knotted", () => {
+    const { run, lord } = attack("grabs", LOCKS[0].by)
+    playUntil(run, () => lord.mood === "strike")
+    const { y } = run.hero
+    knot(run)
+    play(run, {}, 3)
+    expect(run.hero).toMatchObject({ y, isGrounded: true })
+  })
+
+  it("pulls up nobody who has knotted it from far away", () => {
+    const { run, lord } = attack("grabs", -1)
+    playUntil(run, () => lord.mood === "strike")
+    const { sleeve } = tallIn(run)
+    lord.tall = { ...tallIn(run), sleeve: sleeve && { ...sleeve, y: CELL } }
+    knot(run)
+    expect(tallIn(run).gasps).toBeGreaterThan(0)
+    expect(tallIn(run).throws).toBeNull()
   })
 
   it("shakes mothballs out as he leans, and asks which drawer is safe", () => {
