@@ -38,3 +38,15 @@ for half a minute of game time in a browser without an error. Nothing had to be 
 _Also mended:_ a test of whole sessions sometimes took a moment more than it may at GitHub. It plays the same two families in two tests now.
 
 ![The house in the attic, before and after](../shots/joins/2-house-in-the-attic.jpg)
+
+## Round 3
+
+- **lord-5, the Notarantula:** a second lord for the last part, a spider who reads out what you get. Turn a page over, and she gets it instead.
+  Once the Stenotaph is beaten, either of the two may wait there.
+  - _Doubt:_ staying far away still wins 3 of 10 fights for bots. She borrows the music of two other lords.
+- **part-5, Where It Is Written:** you can hardly run past everybody any more: halls on the only way shut until they are won. Two rooms have a pit of spikes,
+  the room that answers back has two judges, and ten rooms hide a secret.
+  - _Doubt:_ it is harder for young families, and as easy as before for strong ones. A bot once stood in the egg timer room for nine minutes,
+    and nobody knows why.
+
+![The Notarantula with two pages tied together](../shots/joins/3-notarantula.jpg)
