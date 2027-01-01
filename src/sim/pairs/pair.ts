@@ -1,6 +1,7 @@
 import type { Foe, Mood } from "@/src/sim/foes/foe"
 import { flyBy, setMood } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
+import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { PairName } from "./index"
 
@@ -55,6 +56,30 @@ export const flyThere = (
   // The last of the way it slows down.
   flyBy(foe, right * 8, down * 8, Math.min(speed, 2 + distance / 9), 0.24)
   return false
+}
+
+/** So high over a place, and so near to it from the side, before one comes down to it. */
+const OVER = 3.6 * CELL
+const DOWN_WITHIN = 1.2 * CELL
+
+/** The same, but over all heads, and down only at the end. */
+export const swoopThere = (
+  foe: Foe,
+  { x, y }: Readonly<{ x: number; y: number }>,
+  speed: number,
+  grid: Grid,
+): boolean => {
+  const isNear = Math.abs(x - foe.x) < DOWN_WITHIN
+  if (isNear) return flyThere(foe, x, y, speed)
+  const highest = ceilingAbove(grid, foe.x, foe.y - foe.height) + foe.height
+  flyThere(foe, x, Math.max(y - OVER, highest), speed)
+  return false
+}
+
+/** Draws back a little before it sweeps, and comes down all of the way to that height. */
+export const drawBack = (foe: Foe, y: number) => {
+  foe.vx = -foe.facing
+  foe.vy = (y - foe.y) / 7
 }
 
 /** What two did together has gone wrong: for so long it can do no harm. */

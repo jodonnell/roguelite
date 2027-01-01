@@ -234,6 +234,39 @@ export const pairVoices: Readonly<Record<string, PairVoice>> = {
       })
     }
   },
+  lightsOut(synth, turn) {
+    if (turn < 1) {
+      // An old back creaks upwards, and a pen is licked beside it.
+      for (const [i, after] of [0, 0.5, 1].entries()) {
+        creak(synth, {
+          from: 190 + i * 60,
+          to: 300 + i * 90,
+          after,
+          attack: 0.3,
+          length: 0.08,
+          loud: 0.5,
+        })
+        flick(synth, { pitch: 1500, loud: 0.16, after: after + 0.3 })
+      }
+      return
+    }
+    // In the dark she draws a breath.
+    breath(synth, { from: 300, to: 1300, attack: 0.34, length: 0.1, loud: 0.5 })
+    flap(synth, { pitch: 900, loud: 0.3, after: 0.26, length: 0.1 })
+  },
+  shownOut(synth, turn) {
+    if (turn < 1) {
+      for (const after of beats(5, 0.9)) {
+        flap(synth, { pitch: 760, loud: 0.24, after, length: 0.11 })
+      }
+      return
+    }
+    // Wax comes to the boil on the one side, and she draws a breath on the other.
+    for (const [i, after] of [0, 0.2, 0.4].entries()) {
+      gulp(synth, { from: 180, to: 320 + i * 120, after, loud: 0.34 })
+    }
+    breath(synth, { from: 320, to: 1200, attack: 0.55, length: 0.1, loud: 0.4 })
+  },
   airMail(synth, turn) {
     if (turn < 2) {
       // A pot is heavy for a book: it beats its covers hard, and ink slops about.

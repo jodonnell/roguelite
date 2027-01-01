@@ -19,7 +19,7 @@ const SWEEPS_FROM = 460
 const LEVEL = 70
 const IDLE_STEPS = 50
 const WINDUP_STEPS = 38
-const SWEEP_SPEED = 13
+export const SWEEP_SPEED = 13
 const SWEEP_STEPS = 52
 const REST_STEPS = 46
 /** Slower than the slowest hero, and just over its head. */
@@ -75,7 +75,9 @@ export const overdue: FoeKind = {
   flies: true,
   gold: 12,
   // It sweeps heroes into them.
-  goesWith: ["puddlewick", "candleback"],
+  goesWith: ["puddlewick", "candleback", "lumbago"],
+  // With these she has a plan: see `pairs/`.
+  bestWith: ["puddlewick", "lumbago"],
   steals: 0.3,
   act(foe, run) {
     if (foe.purse > 0) {

@@ -37,9 +37,17 @@ const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
     ["buttress", 6, 0],
     ["dingle", 9, 4],
   ],
+  lightsOut: [
+    ["lumbago", 5, 0],
+    ["overdue", 9, 2],
+  ],
   pincers: [
     ["candleback", -5, 0],
     ["buttress", 5, 0],
+  ],
+  shownOut: [
+    ["puddlewick", 4, 0],
+    ["overdue", 7, 3],
   ],
   torch: [
     ["biter", 6, 5],
@@ -75,9 +83,10 @@ const meet = (
   return { run, hero, lead, mate }
 }
 
+/** What burns on the floor may burn on: one sees it, and it goes nowhere. */
 const isAtRest = (run: Run) =>
   foesOf(run).every(({ bond, mood }) => !bond && mood !== "strike") &&
-  run.shots.length === 0
+  run.shots.every(({ look }) => look === "puddle")
 /** Plays on until the two of them have struck. */
 const untilStrike = (name: PairName) => {
   const met = meet(name)
@@ -292,6 +301,65 @@ describe("Pincers", () => {
     playUntil(run, () => lead.mood === "rest")
     expect(foesOf(run)).toHaveLength(2)
     expect(lead.health).toBe(1)
+  })
+})
+
+describe("Lights Out", () => {
+  /** Plays until it is dark, with a hero that stands right under the lamp. */
+  const underTheLamp = () => {
+    const met = meet("lightsOut")
+    met.hero.x = met.lead.x
+    playUntil(met.run, () => met.lead.mood === "strike")
+    return met
+  }
+
+  it("has the ghost sweep through the one place where there is light", () => {
+    const { run, hero, mate } = underTheLamp()
+    play(run, {}, 3)
+    expect(hero.health).toBe(run.stats.health)
+    expect(mate.mood).toBe("windup")
+    playUntil(run, () => isAtRest(run))
+    expect(hero.health).toBeLessThan(run.stats.health)
+  })
+
+  it("leaves time between the dark and the sweep to see her, and to jump", () => {
+    const { run, mate } = underTheLamp()
+    let steps = 0
+    playUntil(run, () => {
+      steps += 1
+      return mate.mood === "strike"
+    })
+    expect(steps).toBeGreaterThan(STEPS_PER_SECOND / 3)
+    expect(dodges(run, isAtRest)).toBe(true)
+  })
+
+  it("does the ghost no harm, who can read in the dark", () => {
+    const { run, mate } = underTheLamp()
+    const { health } = mate
+    play(run, {}, 3)
+    expect(mate.health).toBe(health)
+  })
+})
+
+describe("Shown Out", () => {
+  it("comes from both sides", () => {
+    const { hero, lead, mate } = untilStrike("shownOut")
+    expect((lead.x - hero.x) * (mate.x - hero.x)).toBeLessThan(0)
+    expect(mate.facing).toBe(Math.sign(hero.x - mate.x))
+  })
+
+  it("is down on the floor with her before she sweeps", () => {
+    const { lead, mate } = untilStrike("shownOut")
+    expect(lead.y - mate.y).toBeLessThan(CELL / 4)
+  })
+
+  it("has the ghost singe herself in the wax, if she gets nobody", () => {
+    const { run, hero, mate } = untilStrike("shownOut")
+    hero.y -= 7 * CELL
+    const { health } = mate
+    playUntil(run, () => mate.mood === "rest")
+    expect(mate.health).toBeLessThan(health)
+    expect(mate.dazedSteps).toBeGreaterThan(STEPS_PER_SECOND)
   })
 })
 

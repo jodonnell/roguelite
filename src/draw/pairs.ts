@@ -149,6 +149,13 @@ export const createPairsView = (): PairsView => {
         drawArrows(lines, a, lead.facing, middle, lead.moodSteps)
         drawArrows(lines, b, mate.facing, middle, lead.moodSteps)
       }
+      // Where she is going to sweep: through the light, or up to the flames.
+      if (pair === "lightsOut" && beat > 0 && mate.mood === "windup") {
+        drawArrows(lines, b, mate.facing, 2 * a.x - b.x, mate.moodSteps)
+      }
+      if (pair === "shownOut" && beat > 0 && mate.mood === "windup") {
+        drawArrows(lines, b, mate.facing, a.x, mate.moodSteps)
+      }
       if (pair === "bellwether" && beat > 0) {
         const neck = { x: a.x + lead.facing * 14, y: a.y - lead.height * 0.35 }
         drawStrap(lines, { x: b.x, y: b.y - 6 }, neck)

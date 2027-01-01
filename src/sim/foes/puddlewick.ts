@@ -11,9 +11,9 @@ const IDLE_STEPS = 40
 const WINDUP_STEPS = 44
 const REST_STEPS = 80
 
-const PUDDLES = 7
+export const PUDDLES = 7
 /** One more puddle after so many steps, this far from the last. */
-const SPILL_EVERY = 5
+export const SPILL_EVERY = 5
 const PUDDLE_STEP = 58
 const PUDDLE_SIZE = 44
 const PUDDLE_STEPS = 210
@@ -41,7 +41,7 @@ const isCross = (foe: Foe, { hero }: Run) =>
 const placeOfPuddle = (foe: Foe, i: number, way: Direction) =>
   foe.x + way * (foe.width / 2 + PUDDLE_SIZE / 2 + i * PUDDLE_STEP)
 
-const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
+export const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
   const { grid } = run.rooms[run.at]
   const x = placeOfPuddle(foe, count, way)
   // Wax runs along the floor: it doesn't get past where one place has none.
