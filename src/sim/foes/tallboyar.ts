@@ -27,7 +27,7 @@ import {
   tallOf,
 } from "./tallboyarBody"
 
-const HEALTH = 780
+const HEALTH = 740
 
 /** He opens his eyes, one pair after the other, from the floor to his hat. */
 export const WAKE_STEPS = 110
@@ -114,8 +114,8 @@ const isAnswered = (foe: Foe, { hero }: Run, kind: BlowKind) => {
   return overlaps(ahead, cuffBox(tall.sleeve))
 }
 
-/** So fast he throws up whoever is on him as a storey is won, which is half of the next. */
-const THROW_SPEED = 27
+/** So fast he throws up whoever is on him as a storey is won, which is most of the way to the next lock. */
+const THROW_SPEED = 31
 
 /** Two locks are gone, and all that they kept shut shoots open, from below to the top. */
 const burst = (foe: Foe, run: Run) => {
@@ -246,7 +246,7 @@ export const tallboyar: FoeKind = {
   height: LOCKS[0].height,
   health: HEALTH,
   weight: 1000,
-  touch: 30,
+  touch: 34,
   gold: 220,
   isBoss: true,
   flies: true,

@@ -41,7 +41,7 @@ const change = <Value>(list: readonly Value[], at: number, value: Value) =>
   list.map((one, i) => (i === at ? value : one))
 
 /** A drawer that he has shut stays so for this long. */
-const SHUT_STEPS = 100
+const SHUT_STEPS = 80
 /** His lip he opens again sooner, or he couldn't scold. */
 const BITES_STEPS = 60
 const SNAPS_FOR = 9
