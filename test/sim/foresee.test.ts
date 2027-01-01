@@ -1,9 +1,9 @@
 import { expect, it } from "vitest"
 import { setMood } from "@/src/sim/foes/foe"
 import { foresee } from "@/src/sim/foresee"
-import type { Run } from "@/src/sim/state"
 import { harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "@/test/sim/play"
+import { foeOf } from "./look"
 
 const hall = (floor: string) =>
   runIn(`
@@ -17,7 +17,6 @@ const hall = (floor: string) =>
 ${floor}
 ########################
 `)
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 
 it("foresees where a foe goes that is about to strike", () => {
   const run = hall("#.....@......c.........#")

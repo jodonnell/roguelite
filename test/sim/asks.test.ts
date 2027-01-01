@@ -3,6 +3,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
+import { foeOf } from "./look"
 
 /*
  * What the bosses ask is met in small before: waves along the floor to jump over, and
@@ -20,7 +21,6 @@ const hall = (mark: string) => `
 #.......@.......${mark}............#
 ##############################
 `
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 const against = (mark: string, boldness: number) => {
   const run = runIn(hall(mark))
   run.rooms[run.at].boldness = boldness

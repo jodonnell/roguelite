@@ -12,14 +12,11 @@ import { hurtHero } from "@/src/sim/hurt"
 import { draw, type Keeper, seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
+import { foesOf, knacksIn } from "../look"
 
 const HEALTH = 1000
 const stateOf = (run: Run) => run.hero.knack as DoorwardKnack
 const doorOf = (run: Run) => stateOf(run).door
-const foesOf = (run: Run) => run.rooms[run.at].foes
-type Events = ReturnType<typeof play>
-const whatOf = (events: Events) =>
-  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 
 /** Foes that only stand there, a door in the middle, and him far away at the wall. */
 const away = (find: FindName | null, floor = "#.........@.c............#") => {
@@ -138,7 +135,7 @@ describe("the cellar hatch", () => {
     playUntil(run, () => boss.health < HEALTH)
     const once = boss.health
     const events = play(run, {}, 30)
-    expect(whatOf(events)).toContain("clap")
+    expect(knacksIn(events)).toContain("clap")
     expect(boss.health).toBeLessThan(once)
   })
 
@@ -148,7 +145,7 @@ describe("the cellar hatch", () => {
     play(run, { attack: true }, 1)
     playUntil(run, () => boss.health < HEALTH)
     boss.x += HATCH_HALF + boss.width
-    expect(whatOf(play(run, {}, 30))).not.toContain("clap")
+    expect(knacksIn(play(run, {}, 30))).not.toContain("clap")
   })
 
   it("shoots him up into whoever hangs over him, and unhurt", () => {
@@ -163,7 +160,7 @@ describe("the cellar hatch", () => {
     const heard: string[] = []
     for (let i = 0; i < 40; i += 1) {
       hang()
-      heard.push(...whatOf(play(run, {}, 1)))
+      heard.push(...knacksIn(play(run, {}, 1)))
     }
     expect(heard).toContain("cork")
     expect(heard.filter((what) => what === "cork")).toHaveLength(1)
@@ -217,7 +214,7 @@ describe("the revolving door", () => {
     putBeside(run, 60)
     slam(run, true)
     expect(isDone(run)).toBe(true)
-    expect(whatOf(play(run, { attack: true }, 30))).not.toContain("creak")
+    expect(knacksIn(play(run, { attack: true }, 30))).not.toContain("creak")
   })
 
   it("stops when he is hurt", () => {
@@ -280,8 +277,8 @@ describe("the spare room", () => {
   it("doesn't hold them for ever, and rattles before", () => {
     const { run, foe } = locked()
     const events = playUntil(run, () => stateOf(run).kept.length === 0)
-    expect(whatOf(events)).toContain("rattle")
-    expect(whatOf(events)).toContain("break out")
+    expect(knacksIn(events)).toContain("rattle")
+    expect(knacksIn(events)).toContain("break out")
     play(run, {}, 3)
     expect(foe.heldSteps + foe.safeSteps).toBe(0)
   })
@@ -378,7 +375,9 @@ describe.each(OWN)("with %s", (find) => {
         hurtHero(run, 1, 0)
         run.hero.safeSteps = 10_000
       }
-      used += whatOf(events).filter((what) => /^(slam|spin)$/.test(what)).length
+      used += knacksIn(events).filter((what) =>
+        /^(slam|spin)$/.test(what),
+      ).length
       for (const { x, y, height } of foesOf(run)) {
         expect(isStoneAt(grid, x, y - height / 2)).toBe(false)
       }

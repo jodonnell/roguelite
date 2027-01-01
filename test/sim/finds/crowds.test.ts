@@ -9,24 +9,12 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe } from "./field"
+import { fieldWith, lossOf, putFoe, swing, plainRun, thingsOf } from "./field"
 
 /*
  * Finds that carry a blow on to others: whoever is hit flies, rings, is sewn to the
  * next, or has something grow on it.
  */
-
-const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
-const swing = (run: Run) => {
-  playUntil(run, isReady)
-  run.hero.facing = 1
-  const events = play(run, { attack: true }, 1)
-  return [...events, ...playUntil(run, isReady)]
-}
-const plainRun = (finds: readonly FindName[]) =>
-  fieldWith(finds, { ownAttack: null })
-const thingsOf = (run: Run, name: FindName) =>
-  run.finds.things.filter(({ find }) => find === name)
 
 const NEAR = 100
 

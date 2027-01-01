@@ -4,6 +4,8 @@ import type { MagpieKnack } from "@/src/sim/heroes/knacks/magpie"
 import type { Run } from "@/src/sim/state"
 import type { TrinketName } from "@/src/sim/trinkets"
 import { play, runIn } from "../play"
+export { foesOf } from "../look"
+import { foesOf } from "../look"
 
 /** A hall with a floor of its own, where the magpie stands at `@`. */
 export const magpieIn = (floor: string): Run => {
@@ -31,7 +33,6 @@ export const give = (run: Run, ...trinkets: TrinketName[]) =>
     ...trinkets.map((trinket) => ({ trinket, thrown: 0 })),
   )
 
-export const foesOf = (run: Run) => run.rooms[run.at].foes
 export const foeOf = (run: Run): Foe => foesOf(run)[0]
 
 /** Keeps a foe from doing anything, for as long as a test lasts. */

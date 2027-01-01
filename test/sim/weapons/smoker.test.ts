@@ -4,11 +4,11 @@ import type { Run } from "@/src/sim/state"
 import type { SmokerCraft } from "@/src/sim/weapons/ways/smoker"
 import { play, playUntil } from "@/test/sim/play"
 import { HALL, wield } from "./wield"
+import { foesOf } from "../look"
 
 const beesOf = (run: Run) => (run.hero.knack as BeekeeperKnack).bees
 const isIn = ({ task }: Bee) => task === "sting"
 const cloudOf = ({ hero }: Run) => (hero.craft as SmokerCraft).cloud
-const foesOf = (run: Run) => run.rooms[run.at].foes
 
 /** So many stand ahead of her, side by side. */
 const facing = (count: number, ahead = 200) => {

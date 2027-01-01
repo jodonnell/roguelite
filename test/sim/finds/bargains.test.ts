@@ -7,19 +7,12 @@ import { savingsSize } from "@/src/sim/finds/unclesSavings"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe } from "./field"
+import { fieldWith, lossOf, putFoe, swing } from "./field"
 
 const RICH = 400
 /** Longer than anything here takes. */
 const LONG = 2000
 
-const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
-const swing = (run: Run) => {
-  playUntil(run, isReady)
-  run.hero.facing = 1
-  const events = play(run, { attack: true }, 1)
-  return [...events, ...playUntil(run, isReady)]
-}
 const runWith = (finds: readonly FindName[], gold = 0) => {
   const run = fieldWith(finds, { ownAttack: null })
   run.gold = gold

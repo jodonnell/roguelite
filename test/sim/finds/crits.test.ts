@@ -2,15 +2,9 @@ import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
+import { fieldWith, lossOf, plungeDown, putFoe, swing } from "./field"
+import { isReady } from "../look"
 
-const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
-const swing = (run: Run) => {
-  playUntil(run, isReady)
-  run.hero.facing = 1
-  const events = play(run, { attack: true }, 1)
-  return [...events, ...playUntil(run, isReady)]
-}
 /** Is touched once, by a foe that then is gone. */
 const touch = (run: Run) => {
   playUntil(run, isReady)

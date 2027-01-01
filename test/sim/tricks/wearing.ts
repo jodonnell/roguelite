@@ -5,9 +5,9 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
 import { play, runIn } from "@/test/sim/play"
+export { foesOf, isFree } from "../look"
+import { foesOf } from "../look"
 
-export const foesOf = (run: Run) => run.rooms[run.at].foes
-export const isFree = ({ hero }: Run) => hero.move === "free"
 export const typesOf = (events: ReturnType<typeof play>) =>
   events.map(({ type }) => type)
 

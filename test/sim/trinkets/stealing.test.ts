@@ -14,9 +14,9 @@ import {
   magpieIn,
   pressKnack,
 } from "./magpie"
+import { isFree } from "../look"
 
 const NEAR = "#...@.c...........#"
-const isFree = ({ hero }: Run) => hero.move === "free"
 
 const steal = (run: Run) => {
   const events = pressKnack(run)

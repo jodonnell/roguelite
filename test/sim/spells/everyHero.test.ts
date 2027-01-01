@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type SpellName, spells } from "@/src/sim/spells"
-import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
 import { cast, deedsOf, foeOf, HALL, holding, lostBy } from "./cast"
+import { isReady } from "../look"
 
 const NEAR = HALL.replace("......c", "..c....")
 const heroNames = Object.keys(heroes) as HeroName[]
-
-const isUp = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
 
 describe.each(Object.keys(spells) as SpellName[])("%s", (spell) => {
   it.each(heroNames)("works for the hero %s, and leaves it able", (name) => {
@@ -20,7 +18,7 @@ describe.each(Object.keys(spells) as SpellName[])("%s", (spell) => {
       foe.x = run.hero.x + 40
       playUntil(run, ({ hero, stats }) => hero.health < stats.health)
       foe.x = home
-      playUntil(run, isUp)
+      playUntil(run, isReady)
     }
     const { health } = run.hero
     const before = lostBy(run)

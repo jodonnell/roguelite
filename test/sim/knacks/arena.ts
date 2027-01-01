@@ -8,6 +8,8 @@ import type { KnackState } from "@/src/sim/heroes/knacks"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runIn } from "../play"
+export { foesOf } from "../look"
+import { foesOf } from "../look"
 
 const HALL = `
 ################################
@@ -31,8 +33,6 @@ export const alone = (hero: HeroName, picture = HALL): Run => {
   run.hero.safeSteps = 1e6
   return run
 }
-
-export const foesOf = (run: Run) => run.rooms[run.at].foes
 
 let lastId = 500
 

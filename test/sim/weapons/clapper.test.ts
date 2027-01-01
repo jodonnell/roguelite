@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { swingPhase } from "@/src/sim/hero"
-import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, lostBy, wield } from "./wield"
-
-const isFree = ({ hero }: Run) => hero.move === "free"
+import { isFree } from "../look"
 
 /** Holds the key for so long, and lets go. */
 const heldFor = (steps: number, ahead = 40) => {

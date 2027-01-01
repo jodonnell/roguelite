@@ -12,6 +12,7 @@ import {
   lostBy,
   thingsOf,
 } from "./cast"
+import { isReady } from "../look"
 
 /** A foe walks into the hero, and is gone from there again. */
 const touch = (run: Run) => {
@@ -27,13 +28,12 @@ const touched = () => {
   touch(run)
   return run
 }
-const isUp = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
 
 it("gives back half of a hurt at once, and the rest once it hits a foe", () => {
   const run = touched()
   const { stats, hero } = run
   const lost = stats.health - hero.health
-  playUntil(run, isUp)
+  playUntil(run, isReady)
   expect(deedsOf(cast(run))).toContain("cast")
   expect(stats.health - hero.health).toBeCloseTo(lost / 2)
   const events = playUntil(run, () => lostBy(run) > 0)
@@ -46,7 +46,7 @@ it("gives back half of a hurt at once, and the rest once it hits a foe", () => {
 
 it("brings nothing to a hero who has fallen meanwhile", () => {
   const run = touched()
-  playUntil(run, isUp)
+  playUntil(run, isReady)
   cast(run)
   playUntil(run, () => lostBy(run) > 0)
   run.hero.safeSteps = 0
@@ -59,7 +59,7 @@ it("brings nothing to a hero who has fallen meanwhile", () => {
 it("gives back less the longer one waits, and nothing in the end", () => {
   const backAfter = (steps: number) => {
     const run = touched()
-    playUntil(run, isUp)
+    playUntil(run, isReady)
     play(run, {}, steps)
     const { health } = run.hero
     cast(run)
@@ -78,7 +78,7 @@ const partBack = (run: Run) => {
   if (run.spell) run.spell.effort = LONG_HEALTH
   touch(run)
   const lost = stats.health - hero.health
-  playUntil(run, isUp)
+  playUntil(run, isReady)
   cast(run)
   const part = 1 - (stats.health - hero.health) / lost
   playUntil(run, ({ conjured }) => conjured.length === 0)
@@ -128,7 +128,7 @@ it("shows the splinters only if the hero could cast it", () => {
 it("gives only half back if there is nobody left to hit", () => {
   const run = touched()
   const lost = run.stats.health - run.hero.health
-  playUntil(run, isUp)
+  playUntil(run, isReady)
   run.rooms[run.at].foes = []
   cast(run)
   playUntil(run, ({ conjured }) => conjured.length === 0)

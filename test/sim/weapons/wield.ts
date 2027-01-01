@@ -5,6 +5,7 @@ import type { Levels } from "@/src/sim/upgrades"
 import type { WeaponName } from "@/src/sim/weapons"
 import { weaponOf } from "@/src/sim/weapons/rack"
 import { runIn } from "@/test/sim/play"
+import { foeOf } from "../look"
 
 type Options = Readonly<{ levels?: Levels }>
 
@@ -31,8 +32,6 @@ export const takeUp = (run: Run, weapon: WeaponName) => {
   run.weapon = weapon
   run.stats = freshStats(run)
 }
-
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 
 /** A long room with a foe in it that does nothing. */
 export const HALL = `
