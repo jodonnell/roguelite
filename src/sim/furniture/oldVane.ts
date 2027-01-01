@@ -20,6 +20,19 @@ const HALF_TURNS = 5
 /** What hangs from its arms sweeps so far down. */
 export const FRINGE = 1.7 * CELL
 const DAMAGE = 38
+/** The wind that it lets go of blows on for so long after the last turn. */
+const BLOWS_STEPS = 70
+/** It swells, and dies down, within so many steps. */
+const SWELLS = 16
+const FORCE = 1.25
+
+/** How strongly the wind that it has let go of blows: to the right above 0. */
+export const vaneWind = ({ state, steps, vx }: Piece): number => {
+  if (state !== "spins" && state !== "blows") return 0
+  const gone = state === "spins" ? steps : SPIN_STEPS + steps
+  const left = SPIN_STEPS + BLOWS_STEPS - gone
+  return vx * FORCE * Math.max(0, Math.min(1, gone / SWELLS, left / SWELLS))
+}
 
 const post = ({ homeX, homeY }: Piece): Box => ({
   left: homeX - POST_HALF,
@@ -30,11 +43,12 @@ const post = ({ homeX, homeY }: Piece): Box => ({
 
 /**
  * A vane that has rusted fast, with the wind of a hundred years still in it. A blow to
- * its post lets that go: it spins, and sweeps the roof as far as its arms are long.
+ * its post lets that go: it spins, and sweeps the roof as far as its arms are long. The
+ * wind goes the way of the blow, through all of the room, and takes along who is light.
  */
 export const oldVane: FurnitureKind = {
   ledges: ({ homeX, homeY, state }) => [
-    state === ""
+    state !== "spins"
       ? {
           left: homeX - VANE_HALF,
           right: homeX + VANE_HALF,
@@ -53,6 +67,8 @@ export const oldVane: FurnitureKind = {
     tell(run, piece, "spins")
   },
   step(piece, run) {
+    if (piece.state === "blows" && piece.steps >= BLOWS_STEPS)
+      setState(piece, "")
     if (piece.state !== "spins") return
     const { homeX, homeY } = piece
     const part = smooth(Math.min(1, piece.steps / SPIN_STEPS))
@@ -69,7 +85,7 @@ export const oldVane: FurnitureKind = {
     if (part < 1) return
     // Half turns more or less are all the same to it.
     piece.turn = Math.cos(piece.turn) < 0 ? Math.PI : 0
-    setState(piece, "")
+    setState(piece, "blows")
     tell(run, piece, "sticks")
   },
 }
