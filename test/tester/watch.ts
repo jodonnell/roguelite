@@ -64,6 +64,10 @@ const PAID_BY_TRAPS: Partial<
   express: { prize: 18 },
   choir: { solved: 120 },
   upright: { prize: 60 },
+  snore: { prize: 60 },
+  lastword: { prize: 60 },
+  hotoven: { prize: 130 },
+  blot: { prize: 30 },
 }
 
 /** Whether there is a slope in or right next to a body. */
