@@ -1,9 +1,9 @@
-import type { Box } from "./body"
+import { type Box, isClear } from "./body"
 import { fitsAt } from "./stepFoes"
 import { isLockedTo } from "./candles/keys"
 import { tellOf } from "./candles/candles"
 import type { Castle } from "./castle"
-import { CELL, cellAt } from "./grid"
+import { CELL, cellAt, isStoneAt } from "./grid"
 import { TAKE_WAIT_STEPS } from "./hero"
 import type { RoomName } from "./rooms"
 import type { Door } from "./rooms/template"
@@ -124,6 +124,9 @@ export const clearThreshold = (room: Room, door: Door) => {
         Math.floor(door.box.bottom / CELL),
       )
       if (under !== "solid" || !isFree(foe.kind, x, foe.y)) continue
+      // A slope or a wall may begin right behind it.
+      const isIn = isStoneAt(room.grid, x, foe.y - 1)
+      if (isIn || !isClear({ ...foe, x }, room.grid)) continue
       Object.assign(foe, { x, wasX: x, homeX: x })
       return true
     }

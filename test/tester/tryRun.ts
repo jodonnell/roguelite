@@ -2,6 +2,7 @@ import { setNames } from "@/src/sim/gear"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { freshSpell } from "@/src/sim/conjure"
 import { candleNames } from "@/src/sim/candles"
+import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -11,9 +12,10 @@ import { createMemory } from "@/src/sim/folk/memory"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { arrive } from "@/src/sim/hidden/goIn"
 import { createLore, TOYS } from "@/src/sim/hidden/lore"
+import { type Hoard, NO_HOARD, takeFrom } from "@/src/sim/hunter/hoard"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
-import { parts } from "@/src/sim/parts"
+import { LAST_PART, parts } from "@/src/sim/parts"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -22,7 +24,8 @@ import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { someOf } from "@/test/sim/gear/dress"
 import { HANDS, type HandsName } from "./hands"
-import { type Trouble, watch } from "./watch"
+import { watchAll } from "./onwards"
+import type { Trouble } from "./watch"
 
 /** All that a run comes from. The same gives the same run. */
 type Trial = Readonly<{ seed: number; hands: HandsName; steps: number }>
@@ -48,6 +51,13 @@ const knownBy = (seed: number): Known => {
 
 /** Some family is at its first castles, where not everything is met yet. */
 const goneBy = (seed: number) => (seed % 6 === 5 ? seed % 13 : undefined)
+
+/** What the hunter has of a family, and how much it has learned from it. */
+const hoardBy = (seed: number): Hoard =>
+  (Object.keys(heroes) as HeroName[])
+    .slice(0, 1 + (seed % 7))
+    .map((hero, i) => ({ hero, name: `Heir ${i}`, gold: 40 * i }))
+    .reduce(takeFrom, NO_HOARD)
 
 /** Has the hero begin in a hidden room, as if it had just gone in. */
 const hide = (run: Run, seed: number) => {
@@ -79,7 +89,7 @@ const visit = (run: Run) => {
   enterRoom(run, guest.room, run.castle.rooms[guest.room].exits[0].door)
 }
 
-const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
+export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const keeper = { random: seedRandom(seed) }
   const heroNames = Object.keys(heroes) as HeroName[]
   const heir: Heir = {
@@ -128,7 +138,9 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       stats,
       color: 0,
       part,
-      last: part,
+      // Some go on from one part into the next.
+      last: seed % 4 < 2 ? LAST_PART : part,
+      hoard: seed % 3 === 1 ? hoardBy(seed) : undefined,
       candles,
       gear: { worn, known: {} },
       known: knownBy(seed),
@@ -167,29 +179,46 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     if (isSturdy && run.stats !== known) run.hero.health = health
     toughen(run)
   }
-  return { heir, levels, keeper, start, step }
+  /** Another part is another run, with the same stats, if it has got there. */
+  const goOn = (run: Run) => {
+    const next = onward(run)
+    if (next !== run && known) known = next.stats
+    return next
+  }
+  return { heir, levels, keeper, start, step, goOn }
 }
 
 /** Plays one run, and tells of all that is wrong with it. */
 export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
-  const { heir, levels, keeper, start, step } = begin({ seed, hands: name })
-  const run = start()
-  const hands = HANDS[name](keeper, run)
-  const watcher = watch(run)
+  const { heir, levels, keeper, start, step, goOn } = begin({
+    seed,
+    hands: name,
+  })
+  let run = start()
+  let hands = HANDS[name](keeper, run)
+  const watcher = watchAll(run)
   const inputs: Input[] = []
   while (inputs.length < steps && run.endingSteps < AFTER_END) {
     const input = hands(run)
     inputs.push(input)
     step(run, input)
     watcher.look()
+    const next = goOn(run)
+    if (next === run) continue
+    watcher.goOn(next)
+    run = next
+    hands = HANDS[name](keeper, run)
   }
   return { run, heir, levels, troubles: watcher.troubles(), inputs }
 }
 
 /** Plays a run again with the same buttons, and tells whether it is the same. */
 export const isRepeatable = (trial: Trial, { run, inputs }: Tried): boolean => {
-  const { start, step } = begin(trial)
-  const again = start()
-  for (const input of inputs) step(again, input)
+  const { start, step, goOn } = begin(trial)
+  let again = start()
+  for (const input of inputs) {
+    step(again, input)
+    again = goOn(again)
+  }
   return JSON.stringify(again) === JSON.stringify(run)
 }

@@ -1,6 +1,6 @@
 import { forget } from "./revenge/memory"
 import { middleOf } from "@/src/sim/body"
-import { boxOf, type Direction, overlaps } from "./body"
+import { boxOf, type Direction, isClear, overlaps } from "./body"
 import { moveOut } from "./candles/lodger"
 import { hasLastWord } from "./candles/lastWord"
 import { payOf } from "./candles/soreLoser"
@@ -17,7 +17,7 @@ import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
 import { breakRide } from "./homeward"
 import { takesHit } from "./gear/powers"
-import { hasSpikes } from "./grid"
+import { hasSpikes, isStoneAt } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
@@ -187,6 +187,10 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
     const apart = (foe.width - part.width) / Math.max(1, count - 1)
     part.homeX = foe.homeX - (foe.width - part.width) / 2 + i * apart
     part.homeY = foe.homeY
+    // Beside a slope or a wall there isn't always room for all of them next to each other.
+    const home = { ...part, x: part.homeX, y: part.homeY }
+    const isUnder = isStoneAt(room.grid, home.x, home.y - 1)
+    if (isUnder || !isClear(home, room.grid)) part.homeX = foe.homeX
     part.vx = direction * (i + 1) * SPLIT_APART
     part.vy = -SPLIT_UP
     part.stunSteps = STUN_STEPS

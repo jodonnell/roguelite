@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import type { Direction } from "@/src/sim/body"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { createLore, type Lore } from "@/src/sim/hidden/lore"
-import { BED_PART, partOf, WORN } from "@/src/sim/hidden/nobody"
+import { arrive } from "@/src/sim/hidden/goIn"
+import { BED_PART, partOf, UNDER_BED, WORN } from "@/src/sim/hidden/nobody"
 import { lampOf } from "@/src/sim/hidden/leadLamp"
 import { createLegacy, learnedIn } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
@@ -124,6 +125,25 @@ describe("the bed of lead", () => {
     const { run, events } = kneel({ worn: [WORN[0]] })
     expect(words(events).filter((word) => word === "empty")).toHaveLength(1)
     expect(nobodyIn(run)).toBeUndefined()
+  })
+
+  it("is there for all who have dressed him, also where the map is full", () => {
+    const lore = { ...createLore(), worn: [...WORN] }
+    for (const seed of [4, 69, 134, 151]) {
+      const run = newRun({ seed, part: BED_PART, gone: 30, lore })
+      const way = run.hidden.ways.find(({ kind }) => kind === UNDER_BED)
+      expect(leadIn(run), `${seed}`).toHaveLength(1)
+      if (!way) throw new Error("It leads nowhere")
+      // It shares no place on the map with another.
+      const places = run.castle.rooms.flatMap(({ column, row }, room) =>
+        run.rooms[room].screens.map(
+          (one) => `${column + one.column},${row + one.row}`,
+        ),
+      )
+      expect(new Set(places).size).toBe(places.length)
+      arrive(run, way)
+      expect(nobodyIn(run)).toBeDefined()
+    }
   })
 
   it("is no bed at all without a light", () => {
