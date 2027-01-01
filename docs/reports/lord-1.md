@@ -1,8 +1,7 @@
 # The Butlerfly, a lord who can't drop a dish
 
 A butler with the tails of a butterfly. He has kept the dinner of the Bridegone's wedding warm for a hundred years, and nobody came. He is the second lord of
-"Below Stairs": once the family has beaten the Tollcrab, the seed says which of the two is there. Why he is as he is: `docs/design/lord-1.md`. Pictures and a
-clip: `docs/shots/lord-1/`.
+"Below Stairs": once the family has beaten the Tollcrab, the seed says which of the two is there. Why he is as he is: `docs/design/lord-1.md`. Pictures: `docs/shots/lord-1/`.
 
 **How it plays.** His tray keeps nearly all of a blow off. But strike his plates, his silver dome or his burning pudding back at him, and he has to catch
 them. Three plates, and he totters about under his own tower: now any blow brings it down on his head, and he lies there. Soup can't be sent back. Plates that
@@ -17,7 +16,6 @@ each. The Tollcrab takes 34 seconds, and 22% win. All but the first numbers are 
 **Nobody has felt this.** Only bots have played him, and I have seen him but heard nothing of him.
 
 **The five weakest things that I saw, and mended**
-
 1. After each fall nothing opened him for five to seven seconds. Now he gets up with one plate saved, and the next dish is about 3 seconds away at most.
 2. The table was a safe place right over his head. Now his napkin reaches up there, and he pulls the cloth sooner when somebody stands on it.
 3. He backed into a corner, and the fight was squeezed against the wall. Now he goes back to his table.
@@ -25,7 +23,6 @@ each. The Tollcrab takes 34 seconds, and 22% win. All but the first numbers are 
 5. His tails were pale and his shirt was hidden, so he was only a thin man. Now he is a yellow swallowtail with a bow tie. What is seen of him can be hit.
 
 **Left, and unsure**
-
 - **Two aims are missed.** Bots find him "shut", when only a little gets past his tray, for up to 6 seconds (without any blow: 3.2). And not each hero is
   within 35 to 60 seconds: bellguard takes 71, foxglove 21, warhorse 27, beekeeper 31.
 - He has no new ideas for a second fight, as some lords have. He does remember whom he felled, and opens with that.
@@ -36,6 +33,5 @@ let a lord sit down instead of breaking. `danger/warnings.ts` shows on the table
 below stairs. A ledge can be a "table" now.
 
 **For AGENTS.md** (I changed nothing there)
-
 - "A second lord of a part goes in `others` in `src/sim/parts.ts`. Give its hall no page in `almanac.ts` that is later than its part: the castle could never
   be built, and the game would hang." That happened to me.
