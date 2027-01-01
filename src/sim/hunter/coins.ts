@@ -7,6 +7,7 @@ import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { setHoard } from "./hoard"
+import { HURTS } from "./hurts"
 
 /*
  * What the hunter throws, once it has learned to: the gold of the family, and the things
@@ -20,7 +21,12 @@ const THROWER = {
 } as const
 
 /** Coins as large as plates, which roll from where it comes down. */
-const CROWN = { look: "crown", size: 46, damage: 15, lasts: 74 } as const
+const CROWN = {
+  look: "crown",
+  size: 46,
+  damage: 15 * HURTS,
+  lasts: 74,
+} as const
 const CROWN_SPEED = 8.5
 const CROWN_ASIDE = 74
 /** They stand there for so long, before they roll. */
@@ -42,7 +48,7 @@ export const rollCoins = (run: Run, { x, y }: Foe) => {
 }
 
 /** A hat, a helmet or a lantern of an heir flies out, and comes back to its hand. */
-const HEIRLOOM = { look: "heirloom", size: 52, damage: 17 } as const
+const HEIRLOOM = { look: "heirloom", size: 52, damage: 17 * HURTS } as const
 /** So far beyond the hero it gets, and so it slows down on its way. */
 const BEYOND = 150
 const SLOWS = 0.5
@@ -181,7 +187,12 @@ export const thrownBy = ({ shots }: Run, { id }: Foe) =>
   shots.filter(({ look, by }) => look === "heirloom" && by === id).length
 
 /** The gold of the family, from above. */
-const FLORIN = { look: "florin", size: 36, damage: 15, gravity: 0.6 } as const
+const FLORIN = {
+  look: "florin",
+  size: 36,
+  damage: 15 * HURTS,
+  gravity: 0.6,
+} as const
 /** So far from each other there is room for a hero between two. */
 const APART = 176
 const COLUMNS = [0, 1, -1, 2, -2, 3, -3]

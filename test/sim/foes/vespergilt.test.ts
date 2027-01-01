@@ -292,7 +292,7 @@ describe("the vespergilt itself", () => {
     expect(breathes(340)).toBeGreaterThan(beside * 1.4)
   })
 
-  it("fells most young heirs with its third hit, and none with its first", () => {
+  it("leaves most young heirs on their feet after three hits, but not after many more", () => {
     const hitsOn = (hero: HeroName) => {
       const { run } = meet(300, hero)
       const heir = { name: "Wren", hero, quirk: "storyteller" as const }
@@ -304,8 +304,10 @@ describe("the vespergilt itself", () => {
     const hits = (Object.keys(heroes) as HeroName[])
       .map(hitsOn)
       .toSorted((a, b) => a - b)
-    expect(hits[0]).toBeGreaterThan(1)
-    expect(hits[Math.floor(hits.length / 2)]).toBeLessThanOrEqual(3)
+    const middle = hits[Math.floor(hits.length / 2)]
+    expect(hits[0]).toBeGreaterThan(2)
+    expect(middle).toBeGreaterThan(3)
+    expect(middle).toBeLessThan(8)
   })
 
   it("is a bat again once the hero is out of its reach", () => {

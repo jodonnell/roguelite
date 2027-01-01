@@ -10,6 +10,7 @@ import { ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { BAT_HALF, isWayFree, wayThrough } from "@/src/sim/hunter/flight"
 import { letFall, rollCoins, thrownBy, throwKept } from "@/src/sim/hunter/coins"
 import { cunningOf } from "@/src/sim/hunter/hoard"
+import { HURTS } from "@/src/sim/hunter/hurts"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
@@ -699,7 +700,7 @@ export const vespergilt: FoeKind = {
   ...BAT,
   health: 1200,
   weight: 9,
-  touch: 44,
+  touch: 44 * HURTS,
   flies: true,
   gold: 260,
   isHarmless: ({ mood }) => mood !== "strike",
