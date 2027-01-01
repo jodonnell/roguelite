@@ -568,6 +568,13 @@ if (isWanted("way")) {
       })),
     )
   }
+  const halls = countBy(
+    families.flat().flatMap(({ goesOn }) => goesOn.cakesIn),
+    (room) => room,
+  )
+  console.log(
+    `\nRooms with cakes: ${halls.map(([room, { length }]) => `${room} ${length}`).join(", ")}.`,
+  )
   if (most > 1) {
     // The second heir spends what the first had in its boots.
     const firsts = families.map((all) => {

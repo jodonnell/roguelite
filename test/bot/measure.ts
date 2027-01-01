@@ -242,6 +242,8 @@ export type Setting = Readonly<{
   until?: "hall" | "beaten"
   /** It runs past all that it can. */
   isRunner?: boolean
+  /** No weapon is found in the castle. */
+  hasNoWeapons?: boolean
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
@@ -303,6 +305,10 @@ export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
   const { lacks, greed = "sensible", deepest = 0 } = setting
   let run = startWith(setting)
+  if (setting.hasNoWeapons) {
+    run.unfound = []
+    for (const room of run.rooms) room.stands = []
+  }
   const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
   const keeper = { random: seedRandom(random + 7) }
@@ -902,6 +908,8 @@ type OnTheWay = Pick<Result, "ending" | "isAtBoss" | "healthAtBoss" | "steps"> &
     fell: string
     healed: number
     byCakes: number
+    /** The rooms in which there were any. */
+    cakesIn: readonly RoomName[]
     lost: number
     health: number
   }
@@ -921,6 +929,7 @@ const onTheWay = (result: Result): OnTheWay => {
     fell: ending === "fallen" && !isAtBoss ? `${away} ${room}` : "",
     healed: sum(before.map(({ healed }) => healed)),
     byCakes: sum(before.map(({ byCakes }) => byCakes)),
+    cakesIn: before.flatMap(({ byCakes, room }) => (byCakes > 0 ? room : [])),
     lost: sum(before.map(({ lost }) => lost)),
     health,
   }
@@ -936,14 +945,12 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
   while (heirs.length < most) {
     const gone = legacy.family.length
     const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
-    visitWorkshop(legacy)
     shop(legacy)
     const setting: Setting = {
       random: draw(legacy, 2 ** 32),
       heir,
       levels: { ...legacy.levels },
       level,
-      worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
       gone,
       isNew: isNewTo(legacy, heir),
@@ -953,6 +960,9 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
       until: "beaten",
+      // Gear and weapons are soon no longer found in a castle.
+      isPlain: true,
+      hasNoWeapons: true,
     }
     const runs = playRun({
       ...setting,
@@ -966,7 +976,6 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       ? playRun({ ...setting, lacks: Infinity, until: "hall" }).result
       : result
     endRun(legacy, run)
-    comeHome(legacy)
     heirs.push({
       hero: heir.hero,
       upgrades: result.upgrades,
