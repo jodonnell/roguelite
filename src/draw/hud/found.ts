@@ -1,11 +1,13 @@
 import { Container, Graphics } from "pixi.js"
-import { type Item, pieceOf } from "@/src/sim/gear"
+import { heroes } from "@/src/sim/heroes"
+import { isOfWeapon, type Print } from "@/src/sim/gear/arms"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
+import { weaponOf } from "@/src/sim/weapons/rack"
 import { clamp01 } from "../between"
 import { printOf } from "../gear/blueprint"
 import { BLUES, TIER_COLORS } from "../gear/colors"
-import { tellPiece } from "../gear/tells"
+import { nameOfPrint, tellPrint } from "../gear/tells"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
 import { CREAM, fitTo, say, SEA } from "../pages/text"
@@ -25,7 +27,13 @@ const STAYS = 6 * STEPS_PER_SECOND
 const COMES = 0.35 * STEPS_PER_SECOND
 const TELLS = "Bring it home to have it made"
 
-const createPlate = (run: Run, item: Item) => {
+/** Whose weapon it is, as only that hero can use it. */
+const tellsOf = (print: Print) => {
+  const hero = isOfWeapon(print) && weaponOf(print.weapon).hero
+  return hero ? `For the ${heroes[hero].name}. ${TELLS}` : TELLS
+}
+
+const createPlate = (run: Run, item: Print) => {
   const { width, height } = SIZE
   const ground = new Graphics()
     .roundRect(0, 0, width, height, 18)
@@ -48,9 +56,9 @@ const createPlate = (run: Run, item: Item) => {
     children: [
       ground,
       picture,
-      line(pieceOf(item.piece).name, 50, 42, BLUES[1]),
-      line(tellPiece(run, item), 100, 30, SEA),
-      line(TELLS, 145, 27, CREAM),
+      line(nameOfPrint(item), 50, 42, BLUES[1]),
+      line(tellPrint(run, item), 100, 30, SEA),
+      line(tellsOf(item), 145, 27, CREAM),
     ],
   })
 }
@@ -58,7 +66,7 @@ const createPlate = (run: Run, item: Item) => {
 export const createFoundPlate = () => {
   const view = new Container({ x: (STAGE_WIDTH - SIZE.width) / 2 })
   let shownFor: Run["heir"] | null = null
-  let waiting: Item[] = []
+  let waiting: Print[] = []
   let plate: Container | null = null
   let text = ""
   let age = 0

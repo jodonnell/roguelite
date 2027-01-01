@@ -4,7 +4,8 @@ import { heroes } from "@/src/sim/heroes"
 import { MOST_BALLS, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import { statsOf as weakStatsOf } from "@/src/sim/heirs"
 import { statsOf } from "@/test/sim/grown"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
+import type { WeaponName } from "@/src/sim/weapons"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { comeInto, play, playUntil, runIn } from "../play"
@@ -382,7 +383,7 @@ describe("yarn", () => {
   })
 })
 
-describe("with a weapon that she has found", () => {
+describe("with another weapon of hers", () => {
   const armed = (weapon: WeaponName, floor: string) => {
     const run = start(floor)
     run.weapon = weapon
@@ -390,31 +391,28 @@ describe("with a weapon that she has found", () => {
     return run
   }
 
-  it.each(Object.keys(weapons) as WeaponName[])(
-    "sews on what the %s hits",
-    (weapon) => {
-      const run = armed(weapon, "#..@..c..........#")
-      const [foe] = foesOf(run)
-      const atTip = () => {
-        const far = run.stats.isThrown ? 80 : run.stats.reach * 0.85
-        foe.x = run.hero.x + far + foe.width / 2
-      }
-      for (let i = 0; i < 6; i += 1) {
-        atTip()
-        press(run, { attack: true })
-        playUntil(run, () => isFree(run) && !run.hero.thrown)
-      }
-      expect(yarnOf(run).knots.map((knot) => knot.foe)).toContain(foe.id)
-    },
-  )
+  it.each(weaponsOf("grandmother"))("sews on what the %s hits", (weapon) => {
+    const run = armed(weapon, "#..@..c..........#")
+    const [foe] = foesOf(run)
+    const atTip = () => {
+      const far = run.stats.isThrown ? 80 : run.stats.reach * 0.85
+      foe.x = run.hero.x + far + foe.width / 2
+    }
+    for (let i = 0; i < 6; i += 1) {
+      atTip()
+      press(run, { attack: true })
+      playUntil(run, () => isFree(run) && !run.hero.thrown)
+    }
+    expect(yarnOf(run).knots.map((knot) => knot.foe)).toContain(foe.id)
+  })
 
   it("sews on what she comes down on", () => {
-    const run = armed("steeple", "#..@c............#")
+    const run = armed("ladle", "#..@c............#")
     const [foe] = foesOf(run)
     foe.x = run.hero.x
     run.hero.y -= 3 * CELL
     run.hero.isGrounded = false
-    play(run, { attack: true }, 1)
+    play(run, { down: true, attack: true }, 1)
     playUntil(run, () => foe.health < 1000)
     expect(yarnOf(run).knots.map((knot) => knot.foe)).toEqual([foe.id])
   })

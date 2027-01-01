@@ -4,11 +4,21 @@ import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
-import { type BeekeeperKnack, setTask, smear, tell } from "./bee"
+import { craftIn } from "@/src/sim/craft"
+import { puff } from "@/src/sim/weapons/ways/smoker"
+import {
+  type Bee,
+  type BeekeeperKnack,
+  IN_SMOKE,
+  setTask,
+  smear,
+  tell,
+} from "./bee"
 
 /*
  * Her dipper is a baton, and no weapon: it only opens chests and the like. Each stroke
  * of it sends one more bee to whom it points at, and all that are out along with it.
+ * A smoker sends them into its cloud instead, and a tuning fork all of them at once.
  * But whoever it touches has honey on, and there they sting much harder.
  */
 
@@ -43,12 +53,44 @@ const pointedAt = ({ hero, rooms, at }: Run): Foe | undefined => {
     .sort((a, b) => a.away - b.away)[0]?.foe
 }
 
+/** Who can be sent: in the air she has none but those that carry her. */
+const canGo = ({ lift }: BeekeeperKnack, { task }: Bee) =>
+  task === "home" || (lift?.foe === null && task === "carry")
+
+/** All that are at home go to a foe as one, for one sting. */
+const sendAll = (state: BeekeeperKnack, run: Run, foe: Foe) => {
+  const all = state.bees.filter((bee) => canGo(state, bee))
+  for (const bee of all) {
+    Object.assign(bee, { foe: foe.id, stings: 1 })
+    setTask(bee, "out")
+  }
+  if (all.length === 0) return
+  craftIn(run.hero, "tuningFork").sent = "out"
+  tell(run, "send", middleOf(all[0]))
+}
+
+/** One more goes into the cloud that she has just puffed, and the others with it. */
+const sendIntoSmoke = (state: BeekeeperKnack, run: Run) => {
+  const next = state.bees.find((bee) => canGo(state, bee))
+  for (const bee of state.bees) {
+    const isOut = bee.task === "out" || bee.task === "sting"
+    if (bee !== next && !isOut) continue
+    bee.foe = IN_SMOKE
+    setTask(bee, "out")
+  }
+  if (next) tell(run, "send", middleOf(next))
+}
+
 export const send = (state: BeekeeperKnack, run: Run, foe: Foe) => {
-  const isFlown = state.lift?.foe === null
+  const { way } = run.stats
+  if (way === "tuningFork") return sendAll(state, run, foe)
+  if (way === "smoker") {
+    puff(craftIn(run.hero, "smoker"), run, foe)
+    return sendIntoSmoke(state, run)
+  }
   const next =
     state.bees.find(({ task }) => task === "home") ??
-    // In the air she has none but those that carry her.
-    state.bees.find(({ task }) => isFlown && task === "carry")
+    state.bees.find((bee) => canGo(state, bee))
   for (const bee of state.bees) {
     const isElsewhere =
       (bee.task === "out" || bee.task === "sting") && bee.foe !== foe.id
@@ -99,8 +141,8 @@ const bat = (state: BeekeeperKnack, run: Run) => {
 
 /** She points, whatever else she is at. No arm of hers gets in anybody's way. */
 const point = (state: BeekeeperKnack, run: Run) => {
-  const { hero, stats } = run
-  if (stats.isFound || state.rest > 0) return
+  const { hero } = run
+  if (state.rest > 0) return
   // That is a plunge, as it is of all.
   if (hero.move === "free" && hero.held.down && !hero.isGrounded) return
   const isAble = hero.move === "free" || hero.move === "knack"
@@ -129,6 +171,11 @@ const sameFoe = ({ bees }: BeekeeperKnack, run: Run) =>
 export const readStroke = (state: BeekeeperKnack, run: Run) => {
   if (run.hero.swings === state.stroke) return
   state.stroke = run.hero.swings
+  if (run.stats.way === "smoker") {
+    puff(craftIn(run.hero, "smoker"), run)
+    sendIntoSmoke(state, run)
+    return
+  }
   const foe = pointedAt(run) ?? sameFoe(state, run)
   if (foe) send(state, run, foe)
 }

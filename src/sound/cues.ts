@@ -167,13 +167,14 @@ export const mergeCues = (cues: readonly Cue[]): Cue[] => {
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
-/** How much the family has had made to wear. */
-const madeOf = ({ has }: Game["legacy"]["gear"]) =>
-  Object.values(has).reduce((sum, tier) => sum + tier + 1, 0)
+/** How much the family has had made, to wear and to fight with. */
+const madeOf = ({ gear, arms }: Game["legacy"]) =>
+  Object.values(gear.has).reduce((sum, tier) => sum + tier + 1, 0) +
+  arms.has.length
 
 /** What the pages are like now, to see later what has changed. */
-const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
-  lit: lit.length,
+const lookAt = (screen: Screen, legacy: Game["legacy"]) => ({
+  lit: legacy.lit.length,
   name: screen.name,
   part: screen.name === "ending" ? screen.part : null,
   /** Whether the light has come to the window, or null without a light. */
@@ -185,12 +186,14 @@ const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
     screen.name === "summary" && isHome(screen.run)
       ? screen.run.gear.prints
       : [],
-  levels: { ...levels },
+  levels: { ...legacy.levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
-  bought: sumOf(levels) + madeOf(gear),
-  /** What is put on or taken off. */
-  outfit: Object.values(gear.outfit).join(),
+  bought: sumOf(legacy.levels) + madeOf(legacy),
+  /** What is put on or taken off, and taken up or laid down. */
+  outfit: [legacy.gear.outfit, legacy.arms.held]
+    .flatMap((all) => Object.values(all))
+    .join(),
   tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 

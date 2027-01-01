@@ -412,7 +412,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     rest: sink,
   },
-  /** Honks along the floor, low or high, and waddles after whoever backs away. Jump the low ones, not the high. */
+  /** Honks along the floor, low or high, and waddles after whoever backs away. Jump the low ones, not the high, or strike one back. */
   honk: {
     windupSteps: 40,
     settledSteps: 12,

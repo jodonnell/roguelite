@@ -33,5 +33,4 @@ export const doorward: HeroKind = {
     name: "Great Key",
     blurb: "With this in his hand, the door is his weapon again.",
   },
-  hand: { strength: 1.25, tempo: 1.25, arm: 1 },
 }

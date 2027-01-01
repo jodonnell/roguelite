@@ -1,3 +1,4 @@
+import { isOfWeapon } from "@/src/sim/gear/arms"
 import { describe, expect, it } from "vitest"
 import { crown } from "@/src/sim/champions/crown"
 import { goDeeper } from "@/src/sim/descent"
@@ -130,7 +131,8 @@ describe("finding one", () => {
       right: true,
     })
     expect(run.gear.prints).toEqual([{ piece: "knockerCap", tier: 0 }])
-    expect(run.gear.lying).toEqual([])
+    // One of a weapon may have come loose from behind it.
+    expect(run.gear.lying.filter(({ item }) => !isOfWeapon(item))).toEqual([])
     expect(events.filter(({ type }) => type === "printTaken")).toHaveLength(1)
   })
 

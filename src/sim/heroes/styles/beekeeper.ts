@@ -1,11 +1,4 @@
-import {
-  goesDown,
-  isAsked,
-  startBlow,
-  startMove,
-  startPlunge,
-} from "@/src/sim/hero"
-import type { Stats } from "@/src/sim/stats"
+import { goesDown, isAsked, startMove, startPlunge } from "@/src/sim/hero"
 import type { Style } from "./style"
 
 /*
@@ -18,26 +11,11 @@ import type { Style } from "./style"
 const STUMBLE_STEPS = 6
 const STUMBLE_SPEED = 1.3
 
-/**
- * What she has found is no more to her than the dipper: she points with it as she goes,
- * and that sends the bees. But whatever else it can do, it does.
- */
-const WAVE_PART = 0.4
-const KEEPS_GOING = 1.8
-const wave = ({ damage, speed }: Stats): Partial<Stats> => ({
-  damage: damage * WAVE_PART,
-  speed: speed * KEEPS_GOING,
-  lunge: 0,
-  recoil: 0,
-})
-
 export const beekeeper: Style = {
   attack: {
     press(now) {
-      const { hero, stats } = now
-      if (!isAsked(now) || hero.move !== "free") return
+      if (!isAsked(now) || now.hero.move !== "free") return
       if (goesDown(now)) startPlunge(now)
-      else if (stats.isFound) startBlow(now, wave(stats))
     },
     needsNoWeapon: true,
   },

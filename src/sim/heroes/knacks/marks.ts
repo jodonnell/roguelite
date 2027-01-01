@@ -2,6 +2,7 @@ import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
+import { isBored } from "@/src/sim/weapons/ways/woodpecker"
 import type { Blow } from "./knack"
 import type { MagpieKnack } from "./magpie"
 
@@ -48,9 +49,10 @@ export const stab = ({ marks }: MagpieKnack, run: Run, blow: Blow) => {
   const { foe, direction, kind } = blow
   if (!BLOWS.includes(kind)) return
   const isFromAbove = kind === "plunge" || kind === "slam"
-  if (isFromAbove || isOpen(foe, run.hero, direction, marks))
-    blow.damage *= run.stats.edge
-  else blow.isLight = kind === "swing" && !run.weapon
+  const { hero } = run
+  const isWide = isBored(hero, foe.id) || isOpen(foe, hero, direction, marks)
+  if (isFromAbove || isWide) blow.damage *= run.stats.edge
+  else blow.isLight = kind === "swing"
 }
 
 /** As long as it hits, it hardly comes down. Down lets it fall. */

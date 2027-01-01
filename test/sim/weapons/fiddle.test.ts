@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest"
 import type { Input } from "@/src/sim/input"
 import { craftIn } from "@/src/sim/craft"
 import type { Run } from "@/src/sim/state"
+import { plantAt } from "@/test/sim/knacks/deeds"
 import { play, playUntil } from "@/test/sim/play"
-import { apart, HALL, lostBy, wield } from "./wield"
+import { HALL, wield } from "./wield"
 
 const isFree = ({ hero }: Run) => hero.move === "free"
 const KEYS = { high: { up: true }, level: {}, low: { down: true } } as const
@@ -26,16 +27,6 @@ const chords = (events: ReturnType<typeof tune>) =>
       ? [event.what]
       : [],
   )
-/** What a foe loses there by the chord alone, which is far out of the fiddle's reach. */
-const lostAt = (gap: number, up: number, ...notes: Note[]) => {
-  const run = wield("fiddle", HALL)
-  const foe = apart(run, 0)
-  foe.x = run.hero.x + gap
-  foe.y = run.hero.y - up
-  foe.heldSteps = 10_000
-  tune(run, ...notes)
-  return lostBy(run)
-}
 
 describe("the left-behind fiddle", () => {
   it("sounds a chord after three different notes, in any order", () => {
@@ -56,40 +47,42 @@ describe("the left-behind fiddle", () => {
     expect(chords(tune(run, "low"))).toEqual(["chord low"])
   })
 
-  it("hits less hard with a sour note", () => {
-    const [plain, sour] = [wield("fiddle", HALL), wield("fiddle", HALL)]
-    strike(sour, "level")
-    for (const run of [plain, sour]) {
-      apart(run, 40)
-      strike(run, "level")
-    }
-    expect(lostBy(sour)).toBeLessThan(lostBy(plain))
-  })
+  /** What somebody loses there by the last of three notes, behind the first who is met. */
+  const lostAt = (aside: number, up: number, ...notes: [Note, Note, Note]) => {
+    const run = wield("fiddle", HALL.replace("c..", "c.c"))
+    const [first, second] = run.rooms[run.at].foes
+    const put = (foe: typeof first, x: number, y: number) =>
+      Object.assign(foe, { x, y, health: 10_000, heldSteps: 10_000 })
+    const last = notes[2]
+    put(first, run.hero.x + 9000, run.hero.y)
+    put(second, run.hero.x + 9000, run.hero.y)
+    strike(run, notes[0])
+    strike(run, notes[1])
+    play(run, {}, 60)
+    put(first, run.hero.x + 250, run.hero.y)
+    put(second, run.hero.x + aside, run.hero.y - up)
+    tune(run, last)
+    return 10_000 - second.health
+  }
 
-  it("sends the chord the way that its last note went", () => {
-    const [level, high] = [
-      ["high", "low", "level"],
-      ["low", "level", "high"],
-    ] as const
+  it("sends the chord the way that its last note went, far past her light", () => {
+    const level = ["high", "low", "level"] as const
+    const high = ["low", "level", "high"] as const
     const low = ["high", "level", "low"] as const
     expect(lostAt(480, 0, ...level)).toBeGreaterThan(0)
     expect(lostAt(480, 0, ...low)).toBe(0)
     expect(lostAt(-240, 0, ...low)).toBeGreaterThan(0)
     expect(lostAt(-240, 0, ...level)).toBe(0)
-    expect(lostAt(0, 260, ...high)).toBeGreaterThan(0)
-    expect(lostAt(0, 260, ...low)).toBe(0)
+    expect(lostAt(110, 260, ...high)).toBeGreaterThan(0)
+    expect(lostAt(110, 260, ...low)).toBe(0)
   })
 
-  it("strikes up with a high note, and along the floor with a low one", () => {
-    const above = wield("fiddle", HALL)
-    const foe = apart(above, 0)
-    foe.x = above.hero.x
-    foe.y = above.hero.y - above.hero.height
-    foe.heldSteps = 1000
-    strike(above, "low")
-    expect(lostBy(above)).toBe(0)
-    strike(above, "high")
-    expect(lostBy(above)).toBeGreaterThan(0)
+  it("sends her fireflies from flower to flower with each note", () => {
+    const run = wield("fiddle", HALL)
+    plantAt(run, { x: run.hero.x + 300, y: run.hero.y })
+    const events = strike(run, "level")
+    const what = events.map((event) => event.type === "knack" && event.what)
+    expect(what).toContain("send")
   })
 
   it("forgets a tune that isn't played on", () => {

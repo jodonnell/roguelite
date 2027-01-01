@@ -21,7 +21,8 @@ import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 const HALF = { width: 44, height: 56 }
 /** So high over the floor it hangs. */
 const HANGS = 172
-const WALLS = { left: 150, right: 1770 }
+/** There is room for a hero behind it on both sides, to send it back. */
+const WALLS = { left: 320, right: 1600 }
 /** What it keeps of its speed on the rail, and on the floor. */
 export const RAIL_BRAKES = 0.962
 const FLOOR_BRAKES = 0.93

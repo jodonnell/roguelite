@@ -195,7 +195,7 @@ export const miller: Style = {
     strike(run) {
       const { hero, stats } = run
       // Whoever has just sprung off the floor has shaken it as well.
-      if (stageNow(run) !== "quake") return
+      if (stageNow(run) !== "quake" || stats.way === "rollingPin") return
       if (hero.isGrounded || stats.vault > 0) quake(run)
     },
   },

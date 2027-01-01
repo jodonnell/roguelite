@@ -1,23 +1,23 @@
 import type { Weapon } from "./weapon"
 
-/** The top of a tower, on a spring. Whoever holds it is hardly ever down. */
+/** The top of a tower, on a spring. With a horse behind it, it goes back up there. */
 export const steeple: Weapon = {
   name: "Springy Steeple",
-  blurb: "Attack to jump, attack again to dive. Never stop bouncing.",
-  stats: {
-    damage: 6,
-    push: 0.8,
-    plunge: 1.5,
-    bounce: 18,
-    reach: 112,
-    windup: 4,
-    active: 4,
-    recovery: 3,
-    lunge: 0,
+  blurb: "Attack at a gallop to vault, then dive.",
+  hero: "warhorse",
+  tier: 3,
+  change: ({ damage, reach, plunge }) => ({
+    damage: damage * 0.9,
+    reach: Math.round(reach * 0.76),
+    plunge: plunge * 1.3,
+    windup: 5,
+    recovery: 5,
+    lunge: 17,
     recoil: 0,
-    vault: 23,
+    bounce: 20,
+    vault: 24,
     streakDamage: 0.2,
     streakMost: 3,
-    streakSteps: 14,
-  },
+    streakSteps: 20,
+  }),
 }

@@ -524,9 +524,9 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   const { swarm, flowers } = state
   if (!swarm) {
     state.swarmRest = Math.max(0, state.swarmRest - 1)
-    // Her own staff only throws lights.
+    // They dance to the fiddle alone. Her staff only throws lights.
     const isReady =
-      run.stats.isFound && state.swarmRest === 0 && flowers.length > 0
+      run.stats.way === "fiddle" && state.swarmRest === 0 && flowers.length > 0
     if (isReady && isCutting(run)) sendSwarm(state, run)
     return
   }

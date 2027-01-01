@@ -1,19 +1,16 @@
 import type { Weapon } from "./weapon"
 
-/** It hits no harder than a spoon does, but fast, as long as it is empty. */
+/** She has fed worse than these. */
 export const ladle: Weapon = {
   name: "Soup Ladle",
-  blurb: "Fast while empty. Fill it with hits, then serve it hot.",
-  stats: {
-    damage: 7,
-    push: 0.9,
-    plunge: 1.3,
-    reach: 148,
-    windup: 5,
-    active: 7,
-    recovery: 8,
+  blurb: "Hits fill it. Strike back to serve hot.",
+  hero: "grandmother",
+  tier: 3,
+  change: ({ damage, reach }) => ({
+    damage: damage * 0.9,
+    reach: Math.round(reach * 0.72),
     way: "ladle",
     ladleful: 4,
-    soupDamage: 3.4,
-  },
+    soupDamage: 7,
+  }),
 }

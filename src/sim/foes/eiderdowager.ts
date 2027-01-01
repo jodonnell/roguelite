@@ -142,7 +142,8 @@ const FLIGHTS = ["swoop", "hem", "leak", "recoil"]
 const BATTED_SPEED = 20
 
 const feel = (foe: Foe, run: Run, { kind, direction, look }: Felt) => {
-  if (look === "pillow" && !isFallen(foe)) {
+  const isHers = look === "pillow" || look === "honk"
+  if (isHers && !isFallen(foe)) {
     fallInto(foe, run, "stuffed")
     return
   }

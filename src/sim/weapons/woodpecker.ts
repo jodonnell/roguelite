@@ -1,23 +1,21 @@
 import type { Weapon } from "./weapon"
 
-/** It does nothing but peck. One has to stay close, and not be hit there. */
+/** It does nothing but peck, and sooner or later it is through. */
 export const woodpecker: Weapon = {
   name: "Woodpecker",
-  blurb: "Hold attack to peck faster and faster. Hits make it angry.",
-  stats: {
-    damage: 3.4,
-    push: 0.12,
-    plunge: 2.5,
-    reach: 96,
+  blurb: "Keep pecking, and fronts hurt like backs.",
+  hero: "magpie",
+  tier: 2,
+  change: ({ damage, reach }) => ({
+    damage: damage * 1.25,
+    push: 0.1,
+    reach: Math.round(reach * 0.78),
+    cuts: 1,
     lunge: 0,
     recoil: 0,
-    windup: 2,
     active: 2,
     recovery: 3,
     repeats: true,
-    hitFreeze: 2,
-    streakDamage: 0.16,
-    streakMost: 12,
-    streakSteps: 50,
-  },
+    way: "woodpecker",
+  }),
 }

@@ -38,6 +38,7 @@ type Job =
       spent: number
       hands: LevelName | "mashing"
       gold: number
+      isTaught?: boolean
     }
   | {
       kind: "legacy"
@@ -75,7 +76,14 @@ const play = (job: Job) => {
     case "boss":
       return [playBoss(outfit(job.setting, job.spent), job.hands, job.spell)]
     case "duel":
-      return [playDuel(outfit(job.setting, job.spent), job.hands, job.gold)]
+      return [
+        playDuel(
+          outfit(job.setting, job.spent),
+          job.hands,
+          job.gold,
+          job.isTaught,
+        ),
+      ]
     case "legacy":
       return playLegacy(
         job.seed,

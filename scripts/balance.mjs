@@ -16,6 +16,7 @@
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance matches         each hero against each boss, from its door on
+ *   npm run balance weapons         each hero with each of its weapons, against three lords
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
@@ -26,6 +27,7 @@
  *                                   more and more candles at the gate
  *   npm run balance gear            what each set brings
  *   npm run balance pieces          what each piece brings, beside feathers for its price
+ *   npm run balance tiers           the same for each tier, at the lord of its part
  *   npm run balance blueprints      how many a family finds and brings home, and how one
  *                                   fares that has none of them made
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
@@ -39,7 +41,7 @@
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
  * that boss, and `bosses` and `matches` are only about that one.
- * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
+ * With the name of a hero after it, `heroes`, `matches`, `weapons` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * With `greedy` or `timid` after `legacies`, nobody goes home, or each as soon as it has
  * enough for an upgrade. Without, they go once they have, and half of their health is gone.
@@ -64,6 +66,7 @@ const sections = [
   "heroes",
   "bosses",
   "matches",
+  "weapons",
   "spells",
   "foes",
   "upgrades",
@@ -72,6 +75,7 @@ const sections = [
   "candles",
   "gear",
   "pieces",
+  "tiers",
   "blueprints",
   "unhurt",
   "lures",
@@ -140,6 +144,13 @@ const NO_FINDS = [
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !NO_FINDS.includes(name))
+/** Each weapon that was made for a hero, which its file names. */
+const WEAPONS = readdirSync(`${root}src/sim/weapons`).flatMap((file) => {
+  if (!file.endsWith(".ts")) return []
+  const text = readFileSync(`${root}src/sim/weapons/${file}`, "utf8")
+  const hero = /^ {2}hero: "(\w+)"/m.exec(text)?.[1]
+  return hero ? [{ name: file.replace(".ts", ""), hero }] : []
+})
 const SPELLS = [
   "afraidOfItsShadow",
   "downToTheWick",
@@ -438,15 +449,22 @@ if (isWanted("hunter")) {
 if (isWanted("cunning")) {
   // Whether it can still be beaten once it knows all of its tricks.
   const rows = []
-  for (const spent of [5000]) {
-    for (const cunning of [0, 1, 3, 6]) {
+  for (const isTaught of [false, true]) {
+    for (const cunning of isTaught ? [3, 6] : [0, 1, 3, 4, 6]) {
+      const spent = 5000
       const kept = HEROES.slice(0, cunning).map((hero) => {
         return { hero, name: "Bot", gold: 300 }
       })
       const hoard = { gold: 300 * cunning, kept, cunning }
       const more = { felled: cunning, taken: 300 * cunning, returned: [] }
-      const jobs = runs(27, { spent, hoard: { ...hoard, ...more } }).map(
-        (job) => ({ ...job, kind: "duel", hands: "decent", gold: 400 }),
+      const jobs = runs(81, { spent, hoard: { ...hoard, ...more } }).map(
+        (job) => ({
+          ...job,
+          kind: "duel",
+          hands: "decent",
+          gold: 400,
+          isTaught,
+        }),
       )
       const duels = (await playAll(jobs)).flat()
       const by = {}
@@ -456,7 +474,7 @@ if (isWanted("cunning")) {
         }
       }
       rows.push({
-        spent,
+        "knows the trap": isTaught,
         cunning,
         "beat it": percent(part(duels, ({ isWon }) => isWon)),
         "left of it": percent(mean(duels.map(({ left }) => left))),
@@ -980,6 +998,49 @@ if (isWanted("matches")) {
   )
 }
 
+if (isWanted("weapons")) {
+  // Lords who are beaten about every second time tell the most.
+  const spent = 5000
+  const lords = BOSSES.slice(0, 3)
+  const cases = PLAYED.flatMap((hero) => [
+    { hero },
+    ...WEAPONS.filter((one) => one.hero === hero).map(({ name }) => ({
+      hero,
+      weapon: name,
+    })),
+  ])
+  // The same fights for each of them, so that nothing but the weapon differs.
+  const each = cases.map(({ hero, weapon }) =>
+    lords.flatMap((room) =>
+      runs(12, { hero, spent }).map((job) => ({
+        ...job,
+        kind: "boss",
+        hands: "decent",
+        setting: { ...job.setting, boss: room, weapon },
+      })),
+    ),
+  )
+  const played = await playAll(each.flat())
+  const won = ({ isWon }) => isWon
+  print(
+    "Each hero with each of its weapons, against the first three lords",
+    cases.map(({ hero, weapon }, at) => {
+      const list = played
+        .slice(at * each[0].length, (at + 1) * each[0].length)
+        .flat()
+      return {
+        hero,
+        weapon: weapon ?? "its own",
+        won: percent(part(list, won)),
+        "boss left": percent(mean(list.map(({ left }) => left))),
+        "ahead by": percent(mean(list.map(({ kept, left }) => kept - left))),
+        hits: round(mean(list.map(({ hits }) => hits)), 1),
+        seconds: round(mean(list.map(({ steps }) => steps / 60))),
+      }
+    }),
+  )
+}
+
 if (isWanted("spells")) {
   const chosen = SPELLS.filter((spell) => process.argv.includes(spell))
   const each = chosen.length > 0 ? chosen : [undefined, ...SPELLS]
@@ -1175,18 +1236,79 @@ const tellWorn = async (title, all) => {
 const bare = [{ gear: "nothing" }]
 
 if (isWanted("pieces")) {
-  await tellWorn(
-    "What one piece of lead brings, beside feathers for its price",
-    [
-      ...bare,
-      { gear: "feathers for that", spent: BEFORE + LEAD },
-      ...Object.values(SETS).flatMap((set) =>
-        Object.entries(set).map(([slot, piece]) => ({
-          gear: piece,
-          worn: { [slot]: { piece, tier: 0 } },
-        })),
-      ),
-    ],
+  // Whole runs take too long for so many: each fights the lord of its castle, unhurt.
+  const all = [
+    ...bare,
+    { gear: "feathers for that", spent: BEFORE + LEAD },
+    ...Object.values(SETS).flatMap((set) =>
+      Object.entries(set).map(([slot, piece]) => ({
+        gear: piece,
+        worn: { [slot]: { piece, tier: 0 } },
+      })),
+    ),
+  ]
+  const fights = ({ worn = {}, spent = BEFORE }) =>
+    runs(18, { worn, spent }).map((job) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+    }))
+  const jobs = all.map(fights)
+  const found = (await playAll(jobs.flat())).flat()
+  const each = jobs[0].length
+  const rows = all.map(({ gear }, i) => {
+    const list = found.slice(i * each, (i + 1) * each)
+    return {
+      gear,
+      won: percent(part(list, ({ isWon }) => isWon)),
+      "boss left": percent(mean(list.map(({ left }) => left))),
+      seconds: round(mean(list.map(({ steps }) => steps / 60))),
+    }
+  })
+  print("What one piece of lead brings, beside feathers for its price", rows)
+}
+
+if (isWanted("tiers")) {
+  /** What a piece of each tier costs, and what a family has spent before it. */
+  const ladder = [
+    [180, 500],
+    [420, 1500],
+    [850, 4000],
+    [1500, 8000],
+    [2500, 14000],
+  ]
+  const pieces = Object.values(SETS).flatMap((set) => Object.entries(set))
+  const wearing = (i, tier) => {
+    const [slot, piece] = pieces[(i * 7) % pieces.length]
+    return { [slot]: { piece, tier } }
+  }
+  const fights = (tier, spent, isWorn) =>
+    runs(36, { spent, part: tier }).map((job, i) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+      setting: { ...job.setting, worn: isWorn ? wearing(i, tier) : {} },
+    }))
+  const jobs = ladder.flatMap(([cost, before], tier) => [
+    { tier, with: "nothing", list: fights(tier, before, false) },
+    { tier, with: "feathers", list: fights(tier, before + cost, false) },
+    { tier, with: "one piece", list: fights(tier, before, true) },
+  ])
+  const found = (await playAll(jobs.flatMap(({ list }) => list))).flat()
+  let at = 0
+  const rows = jobs.map(({ tier, with: what, list }) => {
+    const mine = found.slice(at, (at += list.length))
+    return {
+      tier,
+      with: what,
+      won: percent(part(mine, ({ isWon }) => isWon)),
+      "boss left": percent(mean(mine.map(({ left }) => left))),
+      "health kept": percent(mean(mine.map(({ kept }) => kept))),
+    }
+  })
+  print(
+    "A piece of each tier, or feathers for its price, at the lord there",
+    rows,
   )
 }
 
