@@ -91,6 +91,8 @@ export type Level = Readonly<{
   isRunner?: boolean
   /** It fights the hunter too, whatever comes of that. */
   isStubborn?: boolean
+  /** It has met the hunter before, and doesn't strike at hands that are held before gold. */
+  isTaught?: boolean
 }>
 
 export const LEVELS = {
@@ -227,6 +229,8 @@ const HIT_WORTH = 1
 const FELL_WORTH = 4
 /** An answer that stops a boss leaves it open for a while. */
 const ANSWER_WORTH = 20
+/** What a bite of the hunter takes, so that nobody is out for one. */
+const BITTEN = 60
 /** Whoever hides from nothing can't do anything else meanwhile. */
 const IN_VAIN_COST = 8
 const SPIKES_DAMAGE = 15
@@ -821,6 +825,7 @@ export const createBot = (
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
         if (isAnswer) worth += ANSWER_WORTH * soon
+        if (level.isTaught && foe.attack === "baits") worth -= BITTEN
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
         const isTickle =

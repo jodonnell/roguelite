@@ -673,6 +673,7 @@ export const playDuel = (
   setting: Setting,
   hands: LevelName | "mashing",
   gold: number,
+  isTaught = false,
 ): Duel => {
   const run = startWith({ ...setting, gone: setting.gone ?? 2 })
   const name = DUEL_ROOMS[setting.random % DUEL_ROOMS.length]
@@ -700,7 +701,7 @@ export const playDuel = (
   const bot =
     hands === "mashing"
       ? null
-      : createBot(run, { ...LEVELS[hands], isStubborn: true }, keeper)
+      : createBot(run, { ...LEVELS[hands], isStubborn: true, isTaught }, keeper)
   const mash = HANDS.mashing(keeper)
   const by: Record<string, number> = {}
   let [hits, fled, firstSteps] = [0, 0, 0]
