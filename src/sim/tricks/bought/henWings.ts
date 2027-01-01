@@ -16,6 +16,8 @@ export const wingsOf = memoryOf("henWings", () => ({
   breath: FLIES_STEPS,
   /** For how many steps they have been open, or 0. */
   open: 0,
+  /** Whoever drops through a platform holds jump too, and isn't to be lifted back up. */
+  isDropping: false,
 }))
 
 /** Whether they carry it: it holds on to nothing else, and doesn't go down by itself. */
@@ -30,7 +32,9 @@ export const henWings: Trick = {
     const wings = wingsOf(run)
     const { hero } = run
     if (hero.isGrounded) wings.breath = FLIES_STEPS
-    if (!isCarried(run)) {
+    if (!hero.held.jump) wings.isDropping = false
+    else if (hero.held.down && wings.open === 0) wings.isDropping = true
+    if (!isCarried(run) || wings.isDropping) {
       wings.open = 0
       return
     }
