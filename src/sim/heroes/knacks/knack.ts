@@ -1,5 +1,5 @@
 import type { HarmfulFind, HarmfulQuirk } from "@/src/sim/feller"
-import type { Direction } from "@/src/sim/body"
+import type { Box, Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { CandleName } from "@/src/sim/candles"
 import type { TrapName } from "@/src/sim/traps"
@@ -21,6 +21,8 @@ export type BlowKind =
 export type Blow = {
   readonly foe: Foe
   readonly kind: BlowKind
+  /** Where it lands, if that isn't right in front of the hero. */
+  readonly at?: Box
   damage: number
   direction: Direction
   /** How hard it throws the foe back, as a part of what it usually does. */

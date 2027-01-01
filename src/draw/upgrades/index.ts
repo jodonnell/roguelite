@@ -8,7 +8,6 @@ import { dogEar } from "./dogEar"
 import { doorKnocker } from "./doorKnocker"
 import { fallingPiano } from "./fallingPiano"
 import { fireflyJar } from "./fireflyJar"
-import { footedPurse } from "./footedPurse"
 import { firmHandshake } from "./firmHandshake"
 import { heavyHandle } from "./heavyHandle"
 import { heavyHeels } from "./heavyHeels"
@@ -16,13 +15,13 @@ import { helpingHand } from "./helpingHand"
 import { henWings } from "./henWings"
 import { honeyThimble } from "./honeyThimble"
 import { ironPetticoat } from "./ironPetticoat"
+import { leakySack } from "./leakySack"
 import { longGoodbye } from "./longGoodbye"
 import { longLook } from "./longLook"
 import { longSecond } from "./longSecond"
 import { luckyPenny } from "./luckyPenny"
 import { mothCoat } from "./mothCoat"
 import { nimbleWrists } from "./nimbleWrists"
-import { oneMoreButton } from "./oneMoreButton"
 import { oneMoreSpoonful } from "./oneMoreSpoonful"
 import { oneMoreStroke } from "./oneMoreStroke"
 import { packedTrunk } from "./packedTrunk"
@@ -35,7 +34,6 @@ import { secondHelpings } from "./secondHelpings"
 import { secondWave } from "./secondWave"
 import { secondWind } from "./secondWind"
 import { sixthBee } from "./sixthBee"
-import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
 import { thunderHooves } from "./thunderHooves"
@@ -56,20 +54,19 @@ const emblems: Partial<Record<UpgradeName, Glass>> = {
   fallingPiano,
   fireflyJar,
   firmHandshake,
-  footedPurse,
   heavyHandle,
   heavyHeels,
   helpingHand,
   henWings,
   honeyThimble,
   ironPetticoat,
+  leakySack,
   longGoodbye,
   longLook,
   longSecond,
   luckyPenny,
   mothCoat,
   nimbleWrists,
-  oneMoreButton,
   oneMoreSpoonful,
   oneMoreStroke,
   packedTrunk,
@@ -82,7 +79,6 @@ const emblems: Partial<Record<UpgradeName, Glass>> = {
   secondWave,
   secondWind,
   sixthBee,
-  sourdoughSpine,
   spareEgg,
   swallowRibbon,
   thunderHooves,
