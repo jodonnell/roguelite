@@ -205,10 +205,10 @@ const { leg, inThrees } = legsIn(BAR)
 export const heelsWays = {
   bar: BAR,
   ways: [
-    { legs: inThrees(0, 1.8), again: 1 },
-    { legs: inThrees(SECOND, 1.5), again: 1 },
-    { legs: inThrees(THIRD, 1), again: 1 },
+    { legs: inThrees(0, 2.9), again: 1 },
+    { legs: inThrees(SECOND, 2.4), again: 1 },
+    { legs: inThrees(THIRD, 1.3), again: 1 },
   ],
-  ends: { win: leg(WIN, 3, 1.5), fall: leg(FALL, 2, 1.7) },
+  ends: { win: leg(WIN, 3, 2), fall: leg(FALL, 2, 2.6) },
   swaps: { viola: { group: "violin", times: 2 } },
 } as const

@@ -273,10 +273,10 @@ const { leg, inThrees } = legsIn(BAR)
 export const oneNoteWays = {
   bar: BAR,
   ways: [
-    { legs: inThrees(0, 1.75), again: 1 },
-    { legs: inThrees(SECOND, 2.1), again: 0 },
-    { legs: inThrees(THIRD, 1.25), again: 1 },
+    { legs: inThrees(0, 2.45), again: 1 },
+    { legs: inThrees(SECOND, 2.7), again: 0 },
+    { legs: inThrees(THIRD, 1.5), again: 1 },
   ],
-  ends: { win: leg(WIN, 3, 1.4), fall: leg(FALL, 2, 1.8) },
+  ends: { win: leg(WIN, 3, 1.7), fall: leg(FALL, 2, 2.2) },
   swaps: { cello: { group: "violin", times: 2 } },
 } as const
