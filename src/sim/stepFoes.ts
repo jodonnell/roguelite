@@ -82,6 +82,7 @@ export const createFoe = (
     health,
     mood: "idle",
     moodSteps: 0,
+    strikes: 0,
     attack: "",
     behindSteps: 0,
     bounces: 0,

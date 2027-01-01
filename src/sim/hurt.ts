@@ -10,7 +10,7 @@ import { leaveReward } from "./champions/crown"
 import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
-import { fellerBy, foeBehind } from "./feller"
+import { claimShots, fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
 import { findOf } from "./finds/index"
 import { gainOf } from "./finds/themes"
@@ -217,6 +217,10 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     return
   }
   if (hasLastWord(run, foe)) return
+  if (!foe.reign && !foe.isCopy && !foe.isAsleep && foe.strikes === 0) {
+    kindOf(foe.kind).lastAct?.(foe, run)
+    claimShots(run, [foe])
+  }
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
@@ -279,6 +283,10 @@ const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
   stats.isMeant &&
   hero.meantSteps > 0 &&
   (kind === "swing" || kind === "throw" || kind === "plunge")
+
+/** Whether it goes through with its first attack, whatever hits it: see `isEager`. */
+const isBentOnIt = ({ kind, mood, strikes, reign }: Foe) =>
+  !reign && strikes === 0 && mood === "windup" && !!kindOf(kind).isEager
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
@@ -364,7 +372,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   })
   if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
-  if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
+  const isKept = isAtTrick(foe) || isBentOnIt(foe)
+  if (weight < STEADY_WEIGHT && !isKept && !isLight) {
     // One that is stunned for longer already stays so.
     if (foe.reign) flinch(foe, run)
     else {

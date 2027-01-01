@@ -37,6 +37,8 @@ export type Foe = Body & {
   mood: Mood
   /** For how many steps it has been in this mood. */
   moodSteps: number
+  /** How often it has struck: see `isEager` and `lastAct`. */
+  strikes: number
   /** Which attack its mood belongs to, if it has more than one. */
   attack: string
   /** For how many steps the hero has been behind it, if it minds. */
@@ -229,6 +231,13 @@ export type FoeKind = Readonly<{
   isTugged?: (foe: Foe, run: Run) => boolean
   /** How many times over a blow counts now. Once, if nothing is said. */
   softness?: (foe: Foe) => number
+  /**
+   * What it lets go of as it falls, if it has never struck, so that it has done what it
+   * is there for. It has to be seen coming, as an attack is. A champion has its trick.
+   */
+  lastAct?: (foe: Foe, run: Run) => void
+  /** No blow stops its very first wind-up, though each hurts it. Later ones do stop it. */
+  isEager?: boolean
   /** What a blow that got through does beside hurting it. Its mood is still as it was. */
   onHit?: (foe: Foe, run: Run, direction: Direction) => void
   /** What a blow that has hit it does to it besides, as with nothing else. */
@@ -266,7 +275,12 @@ export const foeWith = (
 export const setMood = (foe: Foe, mood: Mood) => {
   foe.mood = mood
   foe.moodSteps = 0
+  if (mood === "strike") foe.strikes += 1
 }
+
+/** Somebody has hit it, and it has never struck: for some that is enough of waiting. */
+export const isProvoked = ({ isNicked, strikes }: Foe) =>
+  isNicked && strikes === 0
 
 export const turnToHero = (foe: Foe, { hero }: Run) => {
   foe.facing = hero.x < foe.x ? -1 : 1
