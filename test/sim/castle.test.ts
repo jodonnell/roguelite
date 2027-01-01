@@ -303,3 +303,15 @@ describe("the halls of many castles", () => {
     }
   })
 })
+
+it("builds the same castle again, whatever was done to the last one", () => {
+  const build = () => {
+    const keeper = { random: 77 }
+    return { castle: buildCastle(keeper), keeper }
+  }
+  const first = build()
+  const before = structuredClone(first)
+  const [room] = first.castle.rooms
+  room.exits.push({ door: 9, to: 9, by: 9 })
+  expect(build()).toEqual(before)
+})
