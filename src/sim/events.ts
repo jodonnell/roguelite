@@ -101,6 +101,8 @@ export type GameEvent = Readonly<
           | "scoop"
       }
     | { type: "cast" }
+    /** A lord begins with what has felled one of the family, and how that went. */
+    | { type: "revenge"; what: "comes" | "avenged" | "pleased" }
     /** The hero has answered the eiderdowager so well that she is down. */
     | { type: "floored"; how: Fall }
     /** The Tollcrab has come to grief by its own doing, and lies there open. */

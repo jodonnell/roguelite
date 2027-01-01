@@ -1,5 +1,6 @@
 import type { CandleName } from "./candles"
 import type { TrapName } from "./traps"
+import { isLord, knownAs } from "./revenge/attacks"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { FurnitureName } from "./furniture"
@@ -8,16 +9,23 @@ import type { Run } from "./state"
 
 /** Who or what can fell a hero. */
 export type Feller =
-  | Readonly<{ type: "foe"; kind: FoeName; isChampion: boolean }>
+  | Readonly<{
+      type: "foe"
+      kind: FoeName
+      isChampion: boolean
+      /** Of a lord, which of its attacks it was: see `revenge/attacks.ts`. */
+      attack?: string
+    }>
   | Readonly<{ type: "piece"; kind: FurnitureName }>
   | Readonly<{ type: "trap"; kind: TrapName }>
   | Readonly<{ type: "candle"; kind: CandleName }>
   | Readonly<{ type: "spikes" }>
 
-const fellerOf = ({ kind, reign }: Foe): Feller => ({
+const fellerOf = ({ kind, reign, attack }: Foe): Feller => ({
   type: "foe",
   kind,
   isChampion: reign !== null,
+  ...(isLord(kind) && { attack: knownAs(kind, attack) }),
 })
 
 export const fellerBy = (by: Harm["by"]): Feller | null => {

@@ -59,6 +59,8 @@ const shows: Shows = {
   deed: nothing,
   // It is seen in how it lifts its crown, and written over it.
   hails: nothing,
+  // The lord says it itself.
+  revenge: nothing,
   // A banner says it, and rings show where.
   waveComes: nothing,
   // The spikes show it themselves.

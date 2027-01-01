@@ -15,6 +15,7 @@ import { type Beaten, beatenIn } from "./ideas"
 import type { NewsPlace } from "./news"
 import { seedRandom } from "./random"
 import { parts } from "./parts"
+import { type Remembered, rememberedIn } from "./revenge/memory"
 import type { RoomName } from "./rooms"
 import type { Recipe } from "./secrets/recipe"
 import type { Panes } from "./secrets/window"
@@ -63,6 +64,8 @@ export type Legacy = {
   met: RoomName[]
   /** How often it has beaten each of them. */
   beaten: Beaten
+  /** Whom each of them has felled last, and how: see `revenge/memory.ts`. */
+  remembered: Remembered
   /** The panes of the great window that were found, by the kind of their secret. */
   panes: Panes
   /** The lines of the soup that were found. */
@@ -105,6 +108,7 @@ export const createLegacy = (seed: number): Legacy => ({
   deepest: 0,
   met: [],
   beaten: {},
+  remembered: {},
   panes: {},
   recipe: [],
   family: [],
@@ -255,6 +259,7 @@ export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   recipe: run.recipe,
   met: [...new Set([...legacy.met, ...run.met])],
   beaten: beatenIn(run),
+  remembered: rememberedIn(run),
   hoard: run.hoard,
   lore: {
     ...(run.hidden.lore ?? legacy.lore),

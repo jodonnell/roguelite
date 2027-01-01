@@ -27,6 +27,8 @@ import type { Loot } from "./loot"
 import type { LordDoor } from "./lordDoors"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
+import type { Remembered } from "./revenge/memory"
+import type { Revenge } from "./revenge/revenge"
 import type { Rubbed } from "./rubbed"
 import type { RoomName } from "./rooms"
 import type { Door, Screen } from "./rooms/template"
@@ -119,6 +121,9 @@ export type Run = {
   /** How often it had beaten each lord, and what the one of this part has thought of. */
   beaten: Beaten
   idea: IdeaName | null
+  /** Whom the lords have felled last, and what the one in this room makes of that. */
+  remembered: Remembered
+  revenge: Revenge | null
   /** For how many steps the hero has been on its way there. */
   passing: number | null
   /** The family has never sent this hero before. */
