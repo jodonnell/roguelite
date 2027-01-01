@@ -59,6 +59,7 @@ import {
   pupil,
 } from "../tallboyar/head"
 import { createHeights } from "../tallboyar/heights"
+import { createSocks } from "../tallboyar/socks"
 import type { FurnitureLook } from "./figure"
 
 /*
@@ -349,8 +350,9 @@ export const tallboy: FurnitureLook = {
       return view
     })
     const marks = new Graphics()
+    const socks = createSocks()
     const view = new Container({
-      children: [leaning, ...beams, grab.view, marks],
+      children: [leaning, ...beams, grab.view, marks, socks.view],
     })
     let time = 0
     let was: Tall = piece.tall ?? ASLEEP
@@ -451,6 +453,7 @@ export const tallboy: FurnitureLook = {
             mix(was.out[i], now.out[i], alpha),
           )
         })
+        socks.draw(piece.state === "ends" ? piece.steps + alpha : -1)
         const isBusy = feels === "asleep" || lord?.attack === "burst" || !lord
         const isHit = (i: number) => flash > 0 && now.at === i
         locks.forEach((one, i) => {

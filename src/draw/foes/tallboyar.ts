@@ -49,8 +49,8 @@ export const tallboyar: FoeGlass = {
     leftLid: { glass: lid, on: "face", at: [-EYE.x, EYE.y + LID_UP] },
     rightLid: { glass: lid, on: "face", at: [EYE.x, EYE.y + LID_UP] },
     hat: { glass: hat, on: "face", late: 0.06 },
-    leftBrow: { glass: mirrored(brow), on: "face", at: [-EYE.x, EYE.y - 52] },
-    rightBrow: { glass: brow, on: "face", at: [EYE.x, EYE.y - 52] },
+    leftBrow: { glass: mirrored(brow), on: "face", at: [-EYE.x, EYE.y - 66] },
+    rightBrow: { glass: brow, on: "face", at: [EYE.x, EYE.y - 66] },
     jaw: { glass: [...jaw, lip(-92, 92, 0)], on: "face", at: [0, -81] },
     leftMoustache: {
       glass: mirrored(moustache),
