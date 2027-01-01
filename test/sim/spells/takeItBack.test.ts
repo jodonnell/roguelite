@@ -2,7 +2,7 @@ import { expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "@/test/sim/play"
+import { play, playUntil, struckBy } from "@/test/sim/play"
 import {
   cast,
   deedsOf,
@@ -13,13 +13,12 @@ import {
   thingsOf,
 } from "./cast"
 
-/** A foe walks into the hero, and is gone from there again. */
+/** A foe strikes the hero, and is gone from there again. */
 const touch = (run: Run) => {
   const foe = foeOf(run)
   const home = foe.x
-  foe.x = run.hero.x + 40
-  playUntil(run, ({ hero }) => hero.health < run.stats.health)
-  foe.x = home
+  struckBy(run, foe)
+  Object.assign(foe, { x: home, mood: "rest", moodSteps: -100_000 })
 }
 /** With a hero who has just been hurt so. */
 const touched = () => {
@@ -119,8 +118,7 @@ it("shows the splinters only if the hero could cast it", () => {
   expect(thingsOf(run, "splinters")).toHaveLength(1)
   const other = holding("takeItBack")
   if (other.spell) other.spell.effort = 0
-  foeOf(other).x = other.hero.x + 40
-  playUntil(other, ({ hero }) => hero.health < other.stats.health)
+  struckBy(other, foeOf(other))
   play(other, {}, 1)
   expect(other.conjured).toEqual([])
 })

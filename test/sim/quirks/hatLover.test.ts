@@ -5,7 +5,7 @@ import { quirks } from "@/src/sim/quirks"
 import { launch } from "@/src/sim/shots"
 import { paperDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "../play"
+import { play, playUntil, struckBy } from "../play"
 import { calmFoe, goldAround, runWith } from "./odd"
 
 describe("someone who is fond of hats", () => {
@@ -40,8 +40,7 @@ describe("someone who is fond of hats", () => {
 
   it("loses half of them to a hit", () => {
     const { run, foe } = wearing(6)
-    foe.x = run.hero.x
-    playUntil(run, ({ hero }) => hero.move === "hurt")
+    struckBy(run, foe)
     expect(countOf(run)).toBe(3)
   })
 
@@ -52,6 +51,7 @@ describe("someone who is fond of hats", () => {
       Object.assign(foe, {
         x: run.hero.x,
         y: run.hero.y - run.hero.height - 40,
+        mood: "strike",
       })
       foe.vy = 0
       change(run, foe)

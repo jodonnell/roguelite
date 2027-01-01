@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { play, playUntil } from "../play"
+import { playUntil, struckBy } from "../play"
 import { calmFoe, runWith } from "./odd"
 
 describe("a great-aunt", () => {
@@ -7,10 +7,8 @@ describe("a great-aunt", () => {
     const run = runWith("greatAunt")
     const foe = calmFoe(run)
     const fall = () => {
-      foe.x = run.hero.x
       run.hero.health = 1
-      run.hero.safeSteps = 0
-      return play(run, {}, 1)
+      return struckBy(run, foe)
     }
     const events = fall()
     expect(events.at(-1)?.type).toBe("helpedUp")
@@ -28,10 +26,8 @@ describe("a great-aunt", () => {
     run.hero.eggs = 1
     const foe = calmFoe(run)
     const fall = () => {
-      foe.x = run.hero.x
       run.hero.health = 1
-      run.hero.safeSteps = 0
-      return play(run, {}, 1).at(-1)?.type
+      return struckBy(run, foe).at(-1)?.type
     }
     expect(fall()).toBe("hatch")
     playUntil(run, ({ freeze }) => freeze === 0)

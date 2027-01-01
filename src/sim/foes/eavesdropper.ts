@@ -84,7 +84,6 @@ export const eavesdropper: FoeKind = {
   // Its echo hits them too.
   goesWith: ["candleback", "leaflet", "biter"],
   // It comes down onto heads as it listens: only what it shouts is meant to hurt.
-  isHarmless: ({ mood }) => mood !== "strike",
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "startled" ? 1.6 : 1,
   act(foe, run) {

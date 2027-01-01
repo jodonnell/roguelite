@@ -123,7 +123,6 @@ export const slipsmith: FoeKind = {
     foe.attack = "skid"
     foe.aimX = direction
   },
-  isHarmless: ({ mood }) => mood === "rest",
   parts: ({ mood, attack, moodSteps, x, y, facing }) => {
     if (mood !== "strike" || attack !== "squirt") return []
     const reach = SQUIRT_REACH * Math.min(1, moodSteps / 5)

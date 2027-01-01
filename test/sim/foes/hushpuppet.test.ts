@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { hushpuppet, STARE_STEPS } from "@/src/sim/foes/hushpuppet"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { createFoe, hurtsByTouch } from "@/src/sim/stepFoes"
 import { TOME_HANGS } from "@/src/sim/tome"
 import { play, playUntil, runIn } from "../play"
 
@@ -48,7 +48,7 @@ describe("the hushpuppet", () => {
     expect(puppetOf(run)).toMatchObject({ mood: "rest", attack: "nods" })
     expect(run.shots).toHaveLength(0)
     expect(hushpuppet.softness?.(puppetOf(run))).toBeGreaterThan(1.5)
-    expect(hushpuppet.isHarmless?.(puppetOf(run))).toBe(true)
+    expect(hurtsByTouch(puppetOf(run))).toBe(false)
   })
 
   it("doesn't mind who tiptoes", () => {

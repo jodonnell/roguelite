@@ -70,7 +70,6 @@ export const moonbob: FoeKind = {
   goesWith: ["sloshpot", "dingle"],
   fits,
   guards: ({ mood }) => mood !== "rest",
-  isHarmless: ({ mood }) => mood !== "strike",
   act(foe, run) {
     const { hero } = run
     const pivot = pivotOf(foe, run.rooms[run.at].grid)

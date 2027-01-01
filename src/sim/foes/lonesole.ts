@@ -177,8 +177,6 @@ export const lonesole: FoeKind = {
   // Whom it can tread on, and who keeps the hero where it is.
   goesWith: ["candleback", "omnibus", "sloshpot"],
   // Only being trodden on hurts, and running into it as it glides.
-  isHarmless: ({ mood, attack }) =>
-    mood === "rest" || mood === "windup" || attack !== "",
   softness: ({ mood, attack }) =>
     mood === "rest" ? (attack === "dropped" ? 1.6 : 1.3) : 1,
   onHit(foe) {

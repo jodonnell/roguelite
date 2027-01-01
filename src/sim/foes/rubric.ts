@@ -195,7 +195,6 @@ export const rubric: FoeKind = {
   // It drops them on their heads, or keeps the hero moving for them.
   goesWith: ["leaflet", "candleback", "circumspect"],
   bestWith: ["circumspect"],
-  isHarmless: ({ mood, attack }) => mood === "rest" || attack === "hop",
   softness: ({ mood, attack }) =>
     mood === "rest" && attack !== "" ? FLAT_SOFTNESS : 1,
   act(foe, run) {

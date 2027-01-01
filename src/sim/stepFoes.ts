@@ -61,6 +61,31 @@ export const harmsOf = (foe: Foe): Box[] => {
   return [isSoft ? NOWHERE : boxOf(foe), ...harmful.map(({ box }) => box)]
 }
 
+/** Whether something keeps it from doing any harm now, or it has never harmed anybody. */
+export const isOutOfIt = (foe: Foe): boolean =>
+  foe.safeSteps > 0 ||
+  foe.heldSteps > 0 ||
+  foe.dazedSteps > 0 ||
+  foe.isAsleep ||
+  isOnTheRun(foe) ||
+  kindOf(foe.kind).touch === 0
+
+/**
+ * Whether it hurts now who touches it. There is one rule for all, which one can see: a
+ * foe that strikes does, and nobody else. Only lords have rules of their own.
+ */
+export const hurtsByTouch = (foe: Foe): boolean => {
+  if (isOutOfIt(foe)) return false
+  const { isBoss, isHarmless } = kindOf(foe.kind)
+  return isBoss ? !isHarmless?.(foe) : foe.mood === "strike"
+}
+
+/** Whether it is red: its touch hurts, or will as soon as it has wound up. */
+export const isRed = (foe: Foe): boolean => {
+  if (foe.mood !== "windup" && foe.mood !== "strike") return false
+  return !!kindOf(foe.kind).isBoss || !isOutOfIt(foe)
+}
+
 // Some foes need this file themselves, so they may not be there yet when it is read.
 export const foeByMark = (mark: string): FoeName | undefined =>
   (Object.keys(foes) as FoeName[]).find((name) => kindOf(name).mark === mark)

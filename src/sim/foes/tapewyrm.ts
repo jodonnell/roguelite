@@ -163,7 +163,6 @@ export const tapewyrm: FoeKind = {
       },
     ]
   },
-  isHarmless: ({ mood, attack }) => mood === "rest" || attack === "snapped",
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "snapped" ? 1.6 : 1,
   onHit(foe, run) {

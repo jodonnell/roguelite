@@ -86,7 +86,6 @@ export const gavelkind: FoeKind = {
   gold: 14,
   // Those that come to the hero, where the floor flies up.
   goesWith: ["candleback", "omnibus"],
-  isHarmless: ({ mood }) => mood === "rest",
   parts: partsOf,
   tramples: (foe) =>
     isRising(foe) ? { box: boardsOf(foe), damage: TRAMPLES } : null,

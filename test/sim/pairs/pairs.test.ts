@@ -220,7 +220,7 @@ describe("Pincers", () => {
     expect(mate.health).toBeLessThan(second)
   })
 
-  it("hurt nobody who comes down on them while they see stars", () => {
+  it("hurt nobody who comes down on them once they are done", () => {
     const { run, hero, lead } = untilStrike("pincers")
     hero.y -= 6 * CELL
     playUntil(run, () => lead.mood === "rest")
@@ -231,7 +231,7 @@ describe("Pincers", () => {
     playUntil(run, () => lead.mood === "idle")
     Object.assign(hero, { x: lead.x, y: lead.y })
     play(run, {}, 2)
-    expect(hero.health).toBeLessThan(run.stats.health)
+    expect(hero.health).toBe(run.stats.health)
   })
 
   it("follow each other sooner the fuller the room is", () => {

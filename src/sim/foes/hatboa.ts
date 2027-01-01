@@ -168,8 +168,6 @@ export const hatboa: FoeKind = {
   goesWith: ["candleback", "dingle", "skylurk"],
   bestWith: ["candleback"],
   parts: partsOf,
-  isHarmless: ({ mood }) => mood !== "strike",
-  isBodyHarmless: () => true,
   guards: ({ mood, stunSteps }) => mood === "idle" && stunSteps === 0,
   softness: (foe) => (isDown(foe) ? 1.5 : 1),
   onHit: stayDown,

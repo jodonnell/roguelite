@@ -95,7 +95,6 @@ export const cousin: FoeKind = {
   gold: 12,
   steals: 0.15,
   isGreedy: true,
-  isHarmless: ({ mood }) => mood !== "strike",
   parts(foe) {
     // After the swoop the net is still out for a moment, but does nothing.
     const isOut = foe.mood === "rest" && foe.moodSteps < FURLS_IN

@@ -118,7 +118,6 @@ export const crumbailiff: FoeKind = {
   gold: 12,
   // They make heroes go where they shouldn't.
   goesWith: ["sloshpot", "biter"],
-  isHarmless: ({ attack }) => attack === "lost",
   lastAct: letSlip,
   parts: ({ mood, attack, aimX, aimY }) =>
     mood === "strike" && attack === "roll"

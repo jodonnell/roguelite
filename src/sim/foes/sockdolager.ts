@@ -110,7 +110,6 @@ export const sockdolager: FoeKind = {
   // Those that it blows at a hero, and one that minds who is up in the air.
   goesWith: ["biter", "rodomontade", "dandelord"],
   bestWith: ["rodomontade"],
-  isHarmless: ({ mood }) => mood !== "strike",
   softness: ({ attack }) => (attack === EMPTIED ? 1.7 : 1),
   onHit(foe, run) {
     if (foe.mood !== "windup" && foe.mood !== "strike") return

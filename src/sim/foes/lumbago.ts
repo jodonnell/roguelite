@@ -92,7 +92,6 @@ export const lumbago: FoeKind = {
   gold: 16,
   goesWith: ["leaflet", "puddlewick", "omnibus"],
   // One is meant to stand right beside it.
-  isHarmless: () => true,
   softness: ({ mood }) => (mood === "rest" ? SOFTNESS : 1),
   act(foe, run) {
     foe.vx = 0
