@@ -147,6 +147,12 @@ const hitAll = (state: PancakeCraft, run: Run, cake: Cake): boolean => {
   return true
 }
 
+/** Where it flies while it is hot enough to set something off. */
+export const hotBox = ({ craft }: Run["hero"]): Box | null =>
+  craft?.of === "pancake" && craft.cake && !craft.cake.isDown && craft.heat > 0
+    ? boxOf(craft.cake)
+    : null
+
 /** Where it will come down if nothing is in its way. */
 export const landingOf = (
   run: Run,

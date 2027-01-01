@@ -128,6 +128,28 @@ describe("the wardrobe", () => {
     expect(game.screen).toMatchObject({ refusals: 3 })
   })
 
+  it("has a weapon made for who sets out, and lets its own be taken again", () => {
+    const arms = { prints: ["gong" as const], has: [], held: {} }
+    const family = { arms, gold: PRICES[0] }
+    const game = open({ has, prints }, family)
+    toWardrobe(game)
+    const page = game.screen
+    if (!("heir" in page)) throw new Error()
+    page.heir = { ...page.heir, hero: "bellguard" }
+    for (const what of ["firstWeapon", "ownWeapon", "firstWeapon"] as const) {
+      choose(game, what)
+      press(game, "confirm")
+      const isOwn = what === "ownWeapon"
+      expect(game.legacy.arms.held.bellguard).toBe(isOwn ? undefined : "gong")
+    }
+    expect(game.legacy.gold).toBe(0)
+    choose(game, "go")
+    press(game, "confirm")
+    expect(game.screen).toMatchObject({
+      run: { weapon: "gong", stats: { way: "gong" } },
+    })
+  })
+
   it("leads back to the hen", () => {
     const game = open({ has, prints })
     toWardrobe(game)

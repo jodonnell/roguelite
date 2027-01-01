@@ -6,6 +6,7 @@ import { rooms } from "@/src/sim/rooms"
 import { placesIn as placesForThings, thingsIn } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import { drawWeapon, isOfWeapon, type Print } from "./arms"
 import type { Lying } from "./bag"
 import { drawItem } from "./draws"
 
@@ -35,8 +36,12 @@ const placesIn = (run: Run, at: number): Place[] => {
   )
 }
 
-const lay = (run: Run, room: number, { x, y }: Place) => {
-  const item = drawItem(run.gear, run.part)
+const lay = (
+  run: Run,
+  room: number,
+  { x, y }: Place,
+  item: Print | null = drawItem(run.gear, run.part),
+) => {
   if (!item) return
   run.gear.lying.push({ room, x, y, item, age: 0 })
   if (room === run.at) run.events.push({ type: "printLeft", ...item, x, y })
@@ -103,6 +108,17 @@ const leave = (run: Run) => {
   layPiece(run, at, last)
 }
 
+/** Every other blueprint of gear or so has one of a weapon behind it, which comes loose. */
+const shakeLoose = (run: Run, { x, y, item }: Lying) => {
+  const { gear, heir, levels, part, at } = run
+  if (!gear.known || isOfWeapon(item)) return
+  const had = gear.prints.filter(isOfWeapon).map(({ weapon }) => weapon)
+  const known = [...gear.arms, ...had]
+  const print = drawWeapon(gear, { part, hero: heir.hero, levels, known })
+  const place = print && placeNear(run, x, y)
+  if (place) lay(run, at, place, print)
+}
+
 /** The hero has it, for as long as it stands. */
 const take = (run: Run, lying: Lying) => {
   const { gear } = run
@@ -110,6 +126,7 @@ const take = (run: Run, lying: Lying) => {
   gear.lying = gear.lying.filter((other) => other !== lying)
   gear.prints = [...gear.prints, item]
   run.events.push({ type: "printTaken", x, y, ...item })
+  shakeLoose(run, lying)
 }
 
 /** Lets blueprints come down, and gives them to whoever comes by. */

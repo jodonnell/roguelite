@@ -109,6 +109,7 @@ import { stepTricks } from "./tricks"
 import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
 import { stepPassing, stepWay } from "./way"
+import type { WeaponName } from "./weapons"
 
 type RunOptions = Readonly<{
   random: number
@@ -135,6 +136,8 @@ type RunOptions = Readonly<{
   isBySmallDoor?: boolean
   /** What it sets out in. Its `stats` must be with that on. */
   gear?: GearOptions
+  /** And with which weapon, if not with its own. Its `stats` must be with that as well. */
+  weapon?: WeaponName | null
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
   /** The halls of lords that the family has been in. */
@@ -175,6 +178,7 @@ export const startRun = ({
   lore,
   isBySmallDoor,
   gear,
+  weapon = null,
   gone = MANY_GONE,
   met = [],
   beaten = {},
@@ -307,7 +311,7 @@ export const startRun = ({
     enteredBy: null,
     hero: createHero(place.x, place.y, own, createKnack(heir.hero, own)),
     lure: null,
-    weapon: null,
+    weapon,
     hasMap: !isFirst,
     shots: [],
     spell: null,

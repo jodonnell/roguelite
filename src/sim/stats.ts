@@ -84,8 +84,6 @@ export type Stats = {
   isThrown: boolean
   /** A hero strikes with its own body, wherever its weapon is just now. */
   isByBody: boolean
-  /** Its weapon isn't the one that it set out with. */
-  isFound: boolean
   /** What hits is on its own around the hero, and not where a swing would be. */
   isLoose: boolean
   /** The weapon whose own way it is fought with, see `weapons/ways/`. */
@@ -202,7 +200,7 @@ export type Stats = {
 }
 
 /** What a weapon does that is swung as a sword is. */
-export const PLAIN_WEAPON = {
+const PLAIN_WEAPON = {
   push: 1,
   cuts: 1,
   bounce: 18,
@@ -237,7 +235,6 @@ export const PLAIN_WEAPON = {
  */
 export const PLAIN_STATS = {
   ...PLAIN_WEAPON,
-  isFound: false,
   ownAttack: null,
   weight: 1,
   might: 1,

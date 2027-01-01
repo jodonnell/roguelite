@@ -38,6 +38,8 @@ const kickOf = ({ damage, push, windup, steadiness }: Stats) => ({
   windup: Math.round(windup * KICK_WINDUP),
   steadiness: Math.max(steadiness, 0.35),
   lunge: 0,
+  // It takes a run-up to get off the ground.
+  vault: 0,
 })
 
 /** Whether it kicks just now, with its back to whoever is there. */

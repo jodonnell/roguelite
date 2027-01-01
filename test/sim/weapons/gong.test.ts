@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { craftIn } from "@/src/sim/craft"
-import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -127,16 +126,5 @@ describe("the offended gong", () => {
     events.push(...play(run, {}, 20))
     expect(whats(events)).toContain("rings")
     expect(run.shots).toEqual([])
-  })
-
-  it("takes a hit in the hands of every hero", () => {
-    for (const hero of Object.keys(heroes) as HeroName[]) {
-      const run = wield("gong", HALL, { hero })
-      apart(run, 60)
-      const events = play(run, { attack: true }, 2)
-      const lost = beHit(run, run.hero.facing)
-      events.push(...play(run, {}, 1))
-      expect([hero, lost]).toEqual([hero, 0])
-    }
   })
 })

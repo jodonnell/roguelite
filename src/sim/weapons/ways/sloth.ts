@@ -103,6 +103,12 @@ export const findHold = (
   return null
 }
 
+/** Whether its hero asks it for the ceiling, whatever else an attack would do. */
+export const isReachingUp = ({ hero, stats }: Run) =>
+  stats.way === "sloth" &&
+  hero.held.up &&
+  !(hero.craft?.of === "sloth" && hero.craft.hold)
+
 const mostSpeed = (length: number) =>
   Math.min(FASTEST, Math.sqrt(1.75 * PULL * length))
 

@@ -15,8 +15,8 @@ import { tellCraft, type Way } from "./way"
 
 /*
  * Whoever the wind-up key hits has a little key of its own in its back, which each more
- * hit turns further. A dash through it pulls that out: then it whirs off the way of the
- * dash like a toy, into all who stand there, until a wall stops it or the spring is run
+ * hit turns further. A door slammed on it, or ridden through it, pulls that out: then it
+ * whirs off that way like a toy, into all who stand there, until a wall stops it or the spring is run
  * down. Who is too heavy for that has the spring go off inside.
  */
 
@@ -25,8 +25,8 @@ type Wound = Readonly<{
   turns: number
   /** The step in which it was turned last. */
   since: number
-  /** A dash has rammed it, and may have ended by that. */
-  isRammed?: boolean
+  /** A slam or a dash has rammed it, and sends it this way. */
+  rammed?: Direction
 }>
 /** One that is on its way. */
 type Whir = {
@@ -93,12 +93,16 @@ const stop = (run: Run, foe: Foe, { way, turns }: Whir) => {
   hurtFoe(run, foe, springOf(run, turns), way, { kind: "throw", push: 0.3 })
 }
 
-const letGo = (state: WindupKeyCraft, run: Run, { foe: id, turns }: Wound) => {
+const letGo = (
+  state: WindupKeyCraft,
+  run: Run,
+  { foe: id, turns, rammed }: Wound,
+) => {
   state.wound = state.wound.filter(({ foe }) => foe !== id)
   const foe = foeWith(run, id)
   if (!foe) return
   const { hero } = run
-  const way: Direction = hero.dashWay || hero.facing
+  const way: Direction = rammed ?? (hero.dashWay || hero.facing)
   hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
   const force = turns / MOST_TURNS
   tellCraft(run, "windupKey", "lets", middleOf(foe), { force })
@@ -155,14 +159,14 @@ const whirOn = (run: Run, whir: Whir): boolean => {
 
 export const windupKey: Way<WindupKeyCraft> = {
   create: () => ({ of: "windupKey", wound: [], whirs: [] }),
-  hit(state, run, { foe, kind }) {
+  hit(state, run, { foe, kind, direction }) {
     if (kind === "find" || kind === "throw" || foe.health <= 0) return
     if (state.whirs.some((whir) => whir.foe === foe.id)) return
     const was = state.wound.find((one) => one.foe === foe.id)
-    if (run.hero.move === "dash") {
-      // Some heroes hit by their dash. It lets go, and doesn't wind.
+    if (kind === "knack" || run.hero.move === "dash") {
+      // His door lets it go, and doesn't wind it.
       state.wound = state.wound.map((one) =>
-        one === was ? { ...one, isRammed: true } : one,
+        one === was ? { ...one, rammed: direction } : one,
       )
       return
     }
@@ -182,7 +186,7 @@ export const windupKey: Way<WindupKeyCraft> = {
     for (const wound of state.wound) {
       const foe = foeWith(run, wound.foe)
       const isMet = !!box && !!foe && overlaps(box, boxOf(foe))
-      if (isMet || wound.isRammed) letGo(state, run, wound)
+      if (isMet || wound.rammed) letGo(state, run, wound)
     }
     state.wound = state.wound.filter(({ foe }) => foeWith(run, foe))
     state.whirs = state.whirs.filter((whir) => whirOn(run, whir))

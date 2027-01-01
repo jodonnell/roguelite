@@ -9,7 +9,15 @@ import { burst, cutShots } from "@/src/sim/stepShots"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import { STUN_BRAKING } from "@/src/sim/heroes/knacks/yarn/tug"
 import { hang } from "./hang"
-import { type BeekeeperKnack, type Bee, type Flung, setTask, tell } from "./bee"
+import { isSmoked } from "./smoke"
+import {
+  type BeekeeperKnack,
+  type Bee,
+  type Flung,
+  IN_SMOKE,
+  setTask,
+  tell,
+} from "./bee"
 
 /*
  * What bees carry: the foe that they are on, or their keeper as she dashes.
@@ -62,12 +70,13 @@ const FLY_SPEED = 11
 const FLY_UP = 13
 const FLY_TURN = 0.3
 
-const isOn = ({ task, foe }: Bee, id: number) =>
-  foe === id && (task === "out" || task === "sting")
+const isOn = (run: Run, { task, foe: id }: Bee, foe: Foe) =>
+  (id === foe.id || (id === IN_SMOKE && isSmoked(run, foe))) &&
+  (task === "out" || task === "sting")
 
 /** The foe that most of them are on, of those that they can carry. */
 const lightest = ({ bees }: BeekeeperKnack, run: Run): Foe | undefined => {
-  const count = ({ id }: Foe) => bees.filter((bee) => isOn(bee, id)).length
+  const count = (foe: Foe) => bees.filter((bee) => isOn(run, bee, foe)).length
   return run.rooms[run.at].foes
     .filter((foe) => foe.safeSteps === 0 && !isHeavy(foe) && count(foe) > 0)
     .sort((a, b) => count(b) - count(a))[0]
@@ -106,7 +115,7 @@ export const tryLift = (state: BeekeeperKnack, run: Run) => {
     tell(run, "whistle", { x: hero.x, y: hero.y - hero.height })
     return
   }
-  const all = bees.filter((bee) => bee.task === "home" || isOn(bee, foe.id))
+  const all = bees.filter((bee) => bee.task === "home" || isOn(run, bee, foe))
   for (const bee of all) {
     bee.foe = foe.id
     setTask(bee, "carry")

@@ -23,7 +23,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import { makeHalosAhead } from "@/src/draw/glass/halo"
 import { paintStreaks } from "@/src/draw/glass/streaks"
 import { allGlass, paintAll, type Wanted } from "./glass"
@@ -125,13 +125,12 @@ export const layHeroes = async (
   paper: Paper,
   { isWanted, isMine }: Wanted,
 ) => {
-  const held = [null, ...(Object.keys(weapons) as WeaponName[])]
   for (const [order, hero] of (Object.keys(heroes) as HeroName[]).entries()) {
     if (!isMine(order)) continue
-    for (const weapon of held) {
+    for (const weapon of [null, ...weaponsOf(hero)]) {
       if (!isWanted(`${hero} ${weapon ?? ""}`)) continue
       for (const [move, presses] of Object.entries(MOVES)) {
-        // With what it finds, one pose of each is enough.
+        // With its other weapons, one pose of each is enough.
         if (weapon && move !== "still") continue
         const run = emptyHall(hero)
         run.weapon = weapon

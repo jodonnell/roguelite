@@ -150,8 +150,8 @@ export type Run = {
   /** Where foes take the hero to be, if something fools them. */
   lure: Readonly<{ x: number; y: number }> | null
   /**
-   * What it holds instead of its own weapon, or null for that. In the castle none is to
-   * be found: only tests and pictures put one here.
+   * What it set out with instead of its own weapon, or null for that. In the castle there
+   * are only blueprints: nothing is swapped there.
    */
   weapon: WeaponName | null
   /** The first of the family has to find the map. All others have it. */

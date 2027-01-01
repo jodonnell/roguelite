@@ -54,6 +54,7 @@ import type { GameEvent } from "@/src/sim/events"
 import { kindOf } from "@/src/sim/stepFoes"
 import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { WeaponName } from "@/src/sim/weapons"
 import { visitWardrobe } from "./dress"
 import { fairStepsOf, timeUsed } from "@/src/sim/clearing"
 import { goldFor, goldInProp } from "@/src/sim/loot"
@@ -275,6 +276,8 @@ export type Setting = Readonly<{
   /** What it sets out in, and the blueprints that the family has. */
   worn?: Worn
   prints?: KnownPrints
+  /** And its weapon, if not its own. */
+  weapon?: WeaponName
   /** How many heirs went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
@@ -327,6 +330,7 @@ export const startWith = ({
   candles,
   worn = {},
   prints = {},
+  weapon,
   gone,
   left,
   isNew,
@@ -339,7 +343,8 @@ export const startWith = ({
     random,
     heir,
     levels,
-    stats: statsOf(heir, levels, { worn }),
+    stats: statsOf(heir, levels, { worn, weapon }),
+    weapon,
     color,
     candles,
     hoard,
@@ -689,13 +694,17 @@ export const playBoss = (
   const mash = HANDS.mashing(keeper)
   const casts = bot && createCaster(run, LEVELS[setting.level])
   let hits = 0
-  while (!run.ending && run.step < LONGEST_FIGHT) {
+  // Only the last lord ends a run. After any other the winner would walk on, and on the
+  // way down no step is counted.
+  const isOver = () => run.ending || run.rooms[boss].foes.length === 0
+  while (!isOver() && run.step < LONGEST_FIGHT) {
     stepRun(run, bot ? { ...bot.input(), conjure: !!casts?.() } : mash(run))
     hits += run.events.filter(({ type }) => type === "heroHurt").length
   }
   const left = healthOfBosses(run) / health
   const kept = Math.max(0, run.hero.health / run.stats.health)
-  return { isWon: run.ending === "won", steps: run.step, hits, left, kept }
+  const isWon = run.ending === "won" || (!run.ending && left === 0)
+  return { isWon, steps: run.step, hits, left, kept }
 }
 
 /** Rooms of all kinds in which the hunter is met: even ones, and some with ledges. */
@@ -726,6 +735,7 @@ export const playDuel = (
   setting: Setting,
   hands: LevelName | "mashing",
   gold: number,
+  isTaught = false,
 ): Duel => {
   const run = startWith({ ...setting, gone: setting.gone ?? 2 })
   const name = DUEL_ROOMS[setting.random % DUEL_ROOMS.length]
@@ -753,7 +763,7 @@ export const playDuel = (
   const bot =
     hands === "mashing"
       ? null
-      : createBot(run, { ...LEVELS[hands], isStubborn: true }, keeper)
+      : createBot(run, { ...LEVELS[hands], isStubborn: true, isTaught }, keeper)
   const mash = HANDS.mashing(keeper)
   const by: Record<string, number> = {}
   let [hits, fled, firstSteps] = [0, 0, 0]

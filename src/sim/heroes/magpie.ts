@@ -41,6 +41,4 @@ export const magpie: HeroKind = {
     name: "Two Knives",
     blurb: "Tiny and quick. Never use them where a foe can see it.",
   },
-  // From behind all of it hits as hard as with anybody else, and harder.
-  hand: { strength: 0.35, tempo: 0.6, arm: 1 },
 }

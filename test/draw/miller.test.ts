@@ -1,17 +1,15 @@
+import { heroes } from "@/src/sim/heroes"
 import { expect, it } from "vitest"
 import { heroLooks } from "@/src/draw/heroes"
 import { anatomyOf, tipOf } from "@/src/draw/heroes/figure"
 import { aimOf, LONG_AGO, MOVES, placeOnWeapon } from "@/src/draw/heroes/moves"
 import { weaponLooks } from "@/src/draw/weapons"
 import { armWith } from "@/src/draw/weapons/weapon"
-import { heroes } from "@/src/sim/heroes"
 import { stoneAt } from "@/src/sim/stone"
 import type { Run } from "@/src/sim/state"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import { play, runIn } from "@/test/sim/play"
 import { EMPTY, wield } from "@/test/sim/weapons/wield"
-
-const names = Object.keys(weapons) as WeaponName[]
 
 const HALL = `
 ################################
@@ -57,11 +55,10 @@ it("shows the turning stone where it hits, also as it drags him along", () => {
   expect(farthest).toBeLessThan(OUTSIDE)
 })
 
-it.each(names)("shows the turning %s where it hits", (weapon) => {
-  const { arm } = heroes.miller.hand
-  const glass = armWith(heroLooks.miller, weaponLooks[weapon], arm)
+it.each(weaponsOf("miller"))("shows the turning %s where it hits", (weapon) => {
+  const glass = armWith(heroLooks.miller, weaponLooks[weapon])
   const { scale, hip } = anatomyOf(glass)
-  const run = wield(weapon, EMPTY, { hero: "miller" })
+  const run = wield(weapon, EMPTY)
   let farthest = 0
   let checked = 0
   for (let i = 0; i < 200; i += 1) {

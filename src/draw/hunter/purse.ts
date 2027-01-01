@@ -88,9 +88,9 @@ export const handsApart = (foe: Foe): number => {
   return gap ? GAPS[gap][0] * 0.9 : 0
 }
 
-/** The cords across its seam, which were never meant for so much. */
+/** The cord across its seam, which was never meant for so much. */
 const lace = ([wide, tall]: readonly [number, number]): Glass =>
-  [0.34, 0.56].map((part, i) => {
+  [0.3].map((part, i) => {
     const half = ajar(wide, part) + 11
     const way = i % 2 ? -1 : 1
     const points = [-half, part * tall - way * 7, half, part * tall + way * 7]
