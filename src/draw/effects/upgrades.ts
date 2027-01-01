@@ -268,10 +268,10 @@ export const upgrades = {
   },
   helm(event, { ring, glow, say, shakeBy }, run) {
     const { x, y } = event
-    for (const [i, reach] of [120, 190, 260].entries()) {
-      ring(event, reach, GOLD, 16 + i * 5)
+    for (const [i, part] of [0.46, 0.73, 1].entries()) {
+      ring(event, event.reach * part, GOLD, 16 + i * 5)
     }
-    glow(event, 320, "#ffd45a")
+    glow(event, event.reach * 1.25, "#ffd45a")
     say("dong!", { x, y: y - 120 }, { color: "#ffe08a", busy: mustBeSeen(run) })
     shakeBy(10)
   },

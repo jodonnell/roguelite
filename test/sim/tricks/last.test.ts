@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
-import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { CALM_STEPS } from "@/src/sim/tricks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -161,25 +160,17 @@ describe("the last level", () => {
     expect(lost).toBeGreaterThan(run.stats.damage * run.stats.edge)
   })
 
-  it("of the helm sends shots back as it rings", () => {
+  it("of the helm is heard from much farther away", () => {
     const { last, before } = atTheEnd("politeHelm", (level) => {
-      const run = wearing("politeHelm", { level })
-      launch(run, {
-        look: "blot",
-        size: 20,
-        damage: 10,
-        gravity: 0,
-        x: run.hero.x + 2 * CELL,
-        y: run.hero.y - 20,
-        vx: 0,
-        vy: 0,
+      const run = wearing("politeHelm", { level, floor: "#..@.....c......#" })
+      foesOf(run)[0].health = 1000
+      return lostBy(run, () => {
+        hurtHero(run, 5, 0)
+        playUntil(run, isFree)
       })
-      hurtHero(run, 5, 0)
-      playUntil(run, isFree)
-      return run.shots.filter(({ isFriendly }) => isFriendly).length
     })
-    expect(before).toBe(0)
-    expect(last).toBe(1)
+    expect(before).toEqual([0])
+    expect(last[0]).toBeGreaterThan(0)
   })
 
   it("of the second helpings makes each one larger", () => {

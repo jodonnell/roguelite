@@ -95,8 +95,8 @@ const KNOCK_BACK = 9
 const KNOCK_UP = 13
 
 const RING_REACH = 260
-/** A helm that answers does so to what it has caught, too, but it hurts less. */
-const RINGS_BACK = 0.5
+/** A helm that answers is twice as loud if he has caught the blow. */
+const RINGS_BACK = 2
 const RING_FREEZE = 8
 const RING_SAFE_STEPS = 12
 const STUN_STEPS = 64

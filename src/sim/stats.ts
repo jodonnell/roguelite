@@ -145,8 +145,8 @@ export type Stats = {
   charmGoesOn: boolean
   /** What the shell takes from all who are near as it hatches. */
   shellDamage: number
-  /** The helm sends back shots as well. */
-  answersShots: boolean
+  /** And how much farther than others its answer is heard. */
+  answerFar: number
   /** How much harder a firefly stings each next foe. */
   helpingGrows: number
   /** Nothing guards a foe from a blow after it has stood still. */
@@ -276,7 +276,7 @@ export const PLAIN_STATS = {
   strayHelpings: 0,
   charmGoesOn: false,
   shellDamage: 0,
-  answersShots: false,
+  answerFar: 0,
   helpingGrows: 1,
   isMeant: false,
   leaven: 0,

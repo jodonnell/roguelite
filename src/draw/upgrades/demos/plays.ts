@@ -218,8 +218,8 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   politeHelm: {
     floor: "...c.@.c...",
-    beats: [[110]],
-    happens: { 1: spare, 30: hurt },
+    beats: [[66], [8, "spell"], [90]],
+    happens: { 1: spare, 30: (run) => throwAt(run), 31: spare },
   },
   secondHelpings: {
     floor: ".@....c..c.",
