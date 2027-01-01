@@ -37,6 +37,12 @@ export const LESSONS: readonly RoomName[] = [
 ]
 
 /**
+ * To heal: here a cake lies, every time. It is on the one way out of the first fight with
+ * several, and a walk back from the guards for whoever wasn't hurt yet.
+ */
+export const FIRST_CAKE = { room: "bandRoom", column: 29, row: 8 } as const
+
+/**
  * Here nobody comes along once the first foes have fallen. It is right before the lord, whom
  * half of the first ringers never got to see.
  */

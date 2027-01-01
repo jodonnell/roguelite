@@ -142,6 +142,17 @@ export const lessons: readonly Lesson[] = [
     isDone: (run) => told(run, "drum", "booms"),
   },
   {
+    room: "bandRoom",
+    // Over the one cake that is always there, on the way out.
+    x: 28,
+    y: 7,
+    keys: [],
+    picture: hall(".@......."),
+    cake: { health: 0.4, column: 4 },
+    beats: [[40], [18, "right"], [90]],
+    isDone: (run) => has(run, "cake"),
+  },
+  {
     room: "spareRoom",
     x: 25.8,
     y: 10.4,

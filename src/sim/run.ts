@@ -29,6 +29,7 @@ import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
 import {
+  FIRST_CAKE,
   FIRST_CASTLE,
   IN_ONE_GO,
   LESSONS,
@@ -64,6 +65,7 @@ import {
   placeHomeward,
   stepHomeward,
 } from "./homeward"
+import { CELL } from "./grid"
 import { createHidden } from "./hidden/hidden"
 import { placeHidden, placeLegends } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
@@ -83,7 +85,7 @@ import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
 import { stepRubbed } from "./rubbed"
 import { stepLeaves } from "./leaves"
-import { stepLoot } from "./loot"
+import { layCake, stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
 import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
@@ -195,6 +197,12 @@ type RunOptions = Readonly<{
 const firstCastle = () => {
   const lessons = arrange(FIRST_CASTLE)
   return addFrontHall(lessons) ?? lessons
+}
+
+const layFirstCake = (run: Run) => {
+  const { room, column, row } = FIRST_CAKE
+  const at = run.castle.rooms.findIndex(({ template }) => template === room)
+  layCake(run, at, (column + 0.5) * CELL, row * CELL)
 }
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -434,6 +442,7 @@ export const startRun = ({
   beginTricks(run)
   beginWild(run)
   placeFellows(run, fellows, before?.fellows)
+  if (isFirst) layFirstCake(run)
   return run
 }
 

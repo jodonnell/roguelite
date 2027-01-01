@@ -322,6 +322,60 @@ describe("the band room", () => {
   })
 })
 
+describe("the first cake", () => {
+  const cakesIn = (run: Run, room: number) =>
+    run.rooms[room].loot.filter(({ look }) => look === "cake")
+  const all = (run: Run) => run.rooms.flatMap((_, room) => cakesIn(run, room))
+  const here = (run: Run) => cakesIn(run, run.at)
+
+  it("lies in the band room every time, and only for the first ringer", () => {
+    for (const seed of SEEDS) {
+      const run = begin(seed)
+      expect(all(run)).toHaveLength(1)
+      expect(cakesIn(run, numberOf("bandRoom"))).toHaveLength(1)
+      expect(all(newRun({ seed, gone: 1 }))).toEqual([])
+    }
+  })
+
+  it("has nothing else lie or stand where it is", () => {
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const run = begin(seed)
+      const room = run.rooms[numberOf("bandRoom")]
+      const [cake] = cakesIn(run, numberOf("bandRoom"))
+      for (const { x, y } of [...room.props, ...room.pieces]) {
+        if (Math.abs(y - cake.y) > 2 * CELL) continue
+        expect(Math.abs(x - cake.x)).toBeGreaterThan(CELL)
+      }
+    }
+  })
+
+  /** On its way out, where the drum throws whoever plunges on it. */
+  const upThere = (seed?: number) => {
+    const run = at("bandRoom", "pantryDrop", seed)
+    const [cake] = here(run)
+    const { hero } = run
+    Object.assign(hero, { x: cake.x - 4 * CELL, y: cake.y, isGrounded: true })
+    return run
+  }
+
+  it("heals whoever is hurt and only walks to the next door", () => {
+    const run = upThere()
+    run.hero.health = 30
+    goRight(run, () => templateAt(run) === "guardRoom")
+    expect(run.hero.health).toBeGreaterThan(30)
+  })
+
+  it("waits for whoever is whole, and is a walk away from the guards", () => {
+    const run = upThere()
+    goRight(run, () => templateAt(run) === "guardRoom")
+    expect(cakesIn(run, numberOf("bandRoom"))).toHaveLength(1)
+    run.hero.health = 30
+    playUntil(run, () => templateAt(run) === "bandRoom", { left: true })
+    playUntil(run, () => run.hero.health > 30, { left: true })
+    expect(here(run)).toEqual([])
+  })
+})
+
 describe("the guard room", () => {
   it("opens when its guards have fallen", () => {
     const run = at("guardRoom", "bandRoom")

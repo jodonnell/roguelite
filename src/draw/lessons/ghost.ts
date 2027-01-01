@@ -1,15 +1,17 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import { FIRST_RINGER } from "@/src/sim/firstCastle"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/ringers"
 import { createHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { layCake } from "@/src/sim/loot"
 import { createRoom } from "@/src/sim/room"
 import { readPicture } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createKnack } from "@/src/sim/knack"
 import type { Run } from "@/src/sim/state"
+import { placeOf } from "../between"
 import { createFoeFigure } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import type { FurnitureFigure } from "../furniture/figure"
@@ -30,6 +32,8 @@ import { NARROW } from "./window"
 const FADE_STEPS = 9
 /** How large the room in it is, next to the one that it hangs in. */
 const SMALL = 0.72
+/** The health over its head, where that is what it is about. */
+const BAR = { wide: 130, high: 22, up: 58, rim: 6 }
 /** So far over the sill is its floor. */
 export const OVER_SILL = 14
 
@@ -63,6 +67,14 @@ const roomOf = ({ picture, furniture }: Lesson) => {
   return { room, start }
 }
 
+/** Has it begin hurt, if there is a cake to eat. */
+const hunger = (run: Run, { cake, picture }: Lesson) => {
+  if (!cake) return
+  const floor = picture.trim().split("\n").length - 1
+  run.hero.health = run.stats.health * cake.health
+  layCake(run, run.at, (cake.column + 0.5) * CELL, floor * CELL)
+}
+
 const createStageOf = (lesson: Lesson): Run => {
   const stats = statsOf(FIRST_RINGER, {})
   const run = startRun({
@@ -73,6 +85,7 @@ const createStageOf = (lesson: Lesson): Run => {
     gone: 0,
   })
   run.rooms[run.at] = roomOf(lesson).room
+  hunger(run, lesson)
   return run
 }
 
@@ -94,18 +107,39 @@ export const inputsOf = (beats: Lesson["beats"]): readonly Input[] =>
     return Array.from({ length: steps }, () => held as Input)
   })
 
+/** How much health whoever shows a lesson has, over its head. */
+const createHealth = () => {
+  const view = new Graphics()
+  return {
+    view,
+    draw({ hero, stats }: Run, alpha: number) {
+      const { x } = placeOf(hero, alpha)
+      const { wide, high, up, rim } = BAR
+      const part = Math.min(1, hero.health / stats.health)
+      view.clear()
+      view.rect(-wide / 2 - rim, -rim, wide + rim * 2, high + rim * 2)
+      view.fill("#c89a3c")
+      view.rect(-wide / 2, 0, wide, high).fill("#1c1a40")
+      view.rect(-wide / 2, 0, wide * part, high).fill("#f03044")
+      view.position.set(x, hero.y - hero.height - up)
+    },
+  }
+}
+
 /** Somebody who shows a lesson, by the same rules as those of the game. */
 export const createGhost = (lesson: Lesson) => {
   const run = createStageOf(lesson)
   const things = createThingsView()
   const behind = new Container()
   const actors = new Container()
+  const health = lesson.cake && createHealth()
   const view = new Container({
     children: [
       createPart(floorsOf(run.rooms[run.at])).view,
       behind,
       things.view,
       actors,
+      ...(health ? [health.view] : []),
     ],
   })
   const high = lesson.picture.trim().split("\n").length * CELL
@@ -135,6 +169,7 @@ export const createGhost = (lesson: Lesson) => {
       createKnack(FIRST_RINGER.hero, run.stats),
     )
     run.hero.isGrounded = true
+    hunger(run, lesson)
     run.events = []
     hero = createFigure(glassOf(run))
     actors.addChild(hero.view)
@@ -169,6 +204,7 @@ export const createGhost = (lesson: Lesson) => {
     },
     draw(alpha: number) {
       hero?.draw(run, alpha)
+      health?.draw(run, alpha)
       things.draw(run, alpha)
       for (const { foe, figure } of foes) figure.draw(foe, alpha)
       for (const one of pieces) one.draw(run, alpha)

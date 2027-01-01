@@ -53,6 +53,24 @@ const taught = (room: RoomName, from: RoomName, seed: number) => (): Scene => {
   return scene(run, 120)
 }
 
+/** The drum has thrown the first ringer up to the first cake, and it goes on to the guards. */
+const atCake =
+  (
+    part: number,
+    press: (at: number) => Partial<Input>,
+    steps: number,
+  ): (() => Scene) =>
+  () => {
+    const { game } = taught("bandRoom", "pantryDrop", 1)()
+    if (game.screen.name !== "run") throw new Error()
+    const { run } = game.screen
+    run.rooms[run.at].foes = []
+    const health = run.stats.health * part
+    const [x, y] = [25 * CELL, 5 * CELL]
+    Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1, health })
+    return scene(run, steps, press)
+  }
+
 /** The first fight of all is won, and one is told what the flower is. */
 const firstWin = (): Scene => {
   const { game } = taught("longWelcome", "cloakroom", 1)()
@@ -149,6 +167,13 @@ export const firstHourFilms = {
   "first-pantry": taught("pantryDrop", "longWelcome", 1),
   "first-spare": taught("spareRoom", "bandRoom", 1),
   "first-guard": taught("guardRoom", "bandRoom", 1),
+  "first-cake": atCake(0.3, (at) => ({ right: at > 110 && at < 130 }), 260),
+  // Whoever isn't hurt leaves it, and comes back for it.
+  "first-cake-whole": atCake(
+    1,
+    (at) => ({ right: at > 60 && at < 78, left: at > 190 && at < 200 }),
+    260,
+  ),
   "first-flower": firstWin,
   "first-hen": atHen(310),
   "first-hen-left": atHen(310, true),
