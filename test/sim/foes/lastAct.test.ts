@@ -30,6 +30,7 @@ const SEEN_FOR = 24
 const threats = ({ shots }: Run) => shots.filter((shot) => !shot.isFriendly)
 
 const KINDS = [
+  ["the candleback", "c"],
   ["the puddlewick", "w"],
   ["the crumbailiff", "r"],
 ] as const
@@ -107,6 +108,13 @@ describe.each(KINDS)("%s, as it falls", (_, mark) => {
     fell(run, foe)
     expect(threats(run)).toEqual([])
   })
+})
+
+it("the candle of a candleback does nothing to the first heir, who is still learning", () => {
+  const run = roomWith("c")
+  run.gone = 0
+  fell(run, foeOf(run))
+  expect(threats(run)).toEqual([])
 })
 
 it("the crumbailiff has no pin to let go of once it is off its mat", () => {
