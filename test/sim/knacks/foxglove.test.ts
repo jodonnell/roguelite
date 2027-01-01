@@ -9,6 +9,7 @@ import type { Input } from "@/src/sim/input"
 import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
+import { begin, inFight } from "@/test/sim/foes/duetStage"
 import { play, playUntil, runIn } from "@/test/sim/play"
 
 const witchIn = (picture: string, stats?: Partial<Stats>): Run =>
@@ -392,6 +393,19 @@ describe("a flower that is open", () => {
     it("slaps hard, through what guards it", () => {
       const { run, lost } = underLord("strike")
       expect(lost).toBeCloseTo(strengthOfLight(run, true, 1) * SLAP_PART)
+    })
+
+    it("stops who can be stopped in it", () => {
+      const run = inFight(1, "foxglove")
+      const bellows = begin(run, "huffkin", "barge", 24 * CELL)
+      Object.assign(run.hero, { x: 3 * CELL, safeSteps: 1e6 })
+      const { x, y } = bellows
+      const place = { x: x - 4 * CELL, y, upX: 0, upY: -1 }
+      const holds = { foe: null, holdSteps: 0, holdX: 0, holdY: 0 }
+      const flower = { id: 1, steps: 9, isOpen: true, ...place, ...holds }
+      gardenOf(run).flowers.push(flower)
+      play(run, {}, 200, () => !flower.isOpen)
+      expect([bellows.mood, bellows.attack]).toEqual(["rest", "flat"])
     })
 
     it("waits for the attack", () => {

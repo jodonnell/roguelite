@@ -86,6 +86,7 @@ export type FoxgloveKnack = {
   bolts: Bolt[]
   nextBolt: number
   isBlazing: boolean
+  isSlapping: boolean
   /** Where she was at the start of this step, to leave fireflies there. */
   stood: Place
   /** The number that the next flower gets. */
@@ -350,12 +351,12 @@ const slapIn = (state: FoxgloveKnack, run: Run, flower: Flower): boolean => {
   if (!foe) return false
   shut(flower)
   tell(run, "slap", mouthOf(flower), 0.2)
-  // It comes from below, where nobody guards.
-  state.isBlazing = true
+  // It comes from below, where nobody guards, and in the middle of what it does.
+  state.isSlapping = true
   const way = foe.facing > 0 ? -1 : 1
   const damage = strengthOfLight(run, true, 1) * SLAP_PART
   hurtFoe(run, foe, damage, way, { kind: "knack" })
-  state.isBlazing = false
+  state.isSlapping = false
   return true
 }
 
@@ -717,6 +718,7 @@ export const foxglove: Knack<FoxgloveKnack> = {
     seeds: [],
     bolts: [],
     isBlazing: false,
+    isSlapping: false,
     nextBolt: 1,
     stood: { x: 0, y: 0 },
     nextId: 1,
@@ -748,8 +750,9 @@ export const foxglove: Knack<FoxgloveKnack> = {
     stepCatching(state, run)
   },
 
-  strike({ isBlazing }, _, blow) {
+  strike({ isBlazing, isSlapping }, _, blow) {
     if (isBlazing) blow.isPiercing = true
+    if (isSlapping) blow.isMighty = true
   },
 
   felled(state, run, foe) {
