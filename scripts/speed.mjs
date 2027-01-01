@@ -10,7 +10,7 @@
  *                            looks at all of them, and `--only=siege` plays one scene
  *   npm run speed pages      the same on the pages between two runs
  *   npm run speed heirs      ten heirs that fall one after the other: how long each
- *                            waits for its run, and the memory
+ *                            waits for its run, and the memory. `--heirs=40` for more
  *   npm run speed hour       memory while bots play for an hour, sped up
  *
  * `--slow=4` makes the processor four times slower, `--size=1920x1080` sets the
@@ -467,7 +467,7 @@ if (isWanted("heirs")) {
   const context = await newContext()
   const { page, client } = await start(context)
   const rows = []
-  const HEIRS = 10
+  const HEIRS = Number(option("heirs", 10))
   const LIVES_MS = 5000
   for (let heir = 1; heir <= HEIRS; heir += 1) {
     await page.evaluate(() => performance.clearMarks("run chosen"))
@@ -502,7 +502,7 @@ if (isWanted("heirs")) {
     })
     await page.waitForFunction(() => game.screen.name !== "run")
   }
-  print("Ten heirs, one after the other", rows)
+  print(`${HEIRS} heirs, one after the other`, rows)
   await context.close()
 }
 
