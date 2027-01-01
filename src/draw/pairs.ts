@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import { floorUnder } from "@/src/sim/finds/harm"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { NO_LEAD } from "./foes/pieces"
@@ -97,11 +98,12 @@ const drawStars = (g: Graphics, at: Place, wide: number, turn: number) => {
   }
 }
 
-/** Of two that carry one another, only the one on top shows the warning. */
-export const isWarnedBy = ({ bond }: Foe) =>
-  bond?.pair === "airMail"
-    ? bond.isLead
-    : bond?.pair !== "bellwether" || !bond.isLead
+/** Of two that carry one another, only the one on top shows the warning, and of two that bowl the one that comes. */
+export const isWarnedBy = ({ bond }: Foe) => {
+  if (bond?.pair === "airMail") return bond.isLead
+  const isByMate = bond?.pair === "bellwether" || bond?.pair === "skittles"
+  return !isByMate || !bond.isLead
+}
 
 /** What two foes have between them while they do something together. */
 export const createPairsView = (): PairsView => {
@@ -148,6 +150,11 @@ export const createPairsView = (): PairsView => {
         const middle = (a.x + b.x) / 2
         drawArrows(lines, a, lead.facing, middle, lead.moodSteps)
         drawArrows(lines, b, mate.facing, middle, lead.moodSteps)
+      }
+      if (pair === "skittles" && beat === 1) {
+        // All along the floor that the pot is about to roll over.
+        const end = b.x + mate.facing * 7 * CELL
+        drawArrows(lines, b, mate.facing, end, lead.moodSteps)
       }
       if (pair === "bellwether" && beat > 0) {
         const neck = { x: a.x + lead.facing * 14, y: a.y - lead.height * 0.35 }

@@ -234,6 +234,19 @@ export const pairVoices: Readonly<Record<string, PairVoice>> = {
       })
     }
   },
+  skittles(synth) {
+    // The pin knocks on the floor three times, and the pot slops as it is laid down.
+    gulp(synth, { from: 170, to: 300, loud: 0.3 })
+    for (const [i, after] of [0.14, 0.38, 0.62].entries()) {
+      knock(synth, { pitch: 190 + i * 55, loud: 0.46, after, length: 0.1 })
+      gulp(synth, {
+        from: 200,
+        to: 300 + i * 90,
+        after: after + 0.08,
+        loud: 0.2,
+      })
+    }
+  },
   airMail(synth, turn) {
     if (turn < 2) {
       // A pot is heavy for a book: it beats its covers hard, and ink slops about.
@@ -291,6 +304,13 @@ export const pairStrikes: Readonly<Record<string, (synth: Synth) => void>> = {
     for (const [i, after] of beats(9, 0.9).entries()) {
       const at = later(synth, after)
       thump(at, i % 2 ? 98 : 78, 0.24, 0.07, 0.4)
+    }
+  },
+  skittles(synth) {
+    for (const [i, after] of beats(7, 0.8).entries()) {
+      const at = later(synth, after)
+      thump(at, i % 2 ? 110 : 88, 0.2, 0.06, 0.34)
+      if (i % 2) gulp(at, { from: 180, to: 320, loud: 0.16 })
     }
   },
   airMail(synth) {

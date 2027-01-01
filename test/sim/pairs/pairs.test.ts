@@ -41,6 +41,10 @@ const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
     ["candleback", -5, 0],
     ["buttress", 5, 0],
   ],
+  skittles: [
+    ["crumbailiff", 8, 0],
+    ["sloshpot", 6, 0],
+  ],
   torch: [
     ["biter", 6, 5],
     ["candleback", 7, 0],
@@ -401,5 +405,51 @@ describe("a pot that stands in a pit", () => {
       }
     }
     expect(wasCarried).toBe(true)
+  })
+})
+
+describe("a pot that is bowled", () => {
+  const bowled = () => {
+    const met = untilStrike("skittles")
+    play(met.run, {}, 6)
+    return met
+  }
+
+  it("goes on past a hero who jumps, and sees stars at the wall", () => {
+    const { run, mate } = bowled()
+    const { x } = run.hero
+    playUntil(run, () => mate.bond === null)
+    expect(mate.x).toBeLessThan(x)
+    expect(mate.dazedSteps).toBeGreaterThan(0)
+  })
+
+  it.each([1, 1000])("is paid back to the pie by a blow of %i", (damage) => {
+    const { run, lead, mate } = bowled()
+    const { health } = lead
+    hurtFoe(run, mate, damage, 1)
+    playUntil(run, () => lead.health < health)
+    expect(lead.dazedSteps).toBeGreaterThan(0)
+  })
+
+  it("pays nobody back if the blow comes before it is thrown", () => {
+    const { run, lead, mate, hero } = meet("skittles")
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.mood === "windup")
+    hurtFoe(run, mate, 1, 1)
+    play(run, {}, 30)
+    expect(run.shots.filter(({ isFriendly }) => isFriendly)).toEqual([])
+  })
+
+  it("stays where there is no floor for it to roll on", () => {
+    const { run, hero, lead, mate } = meet("skittles")
+    Object.assign(run, { pairRest: 0 })
+    for (const foe of [lead, mate]) {
+      Object.assign(foe, { bond: null, attack: "", mood: "idle" })
+      foe.moodSteps = 25
+    }
+    const { grid } = run.rooms[run.at]
+    const between = Math.floor((hero.x + 3 * CELL) / CELL)
+    for (const row of grid.slice(-1)) row[between] = "empty"
+    expect(pairs.skittles.fits({ lead, mate }, run)).toBe(false)
   })
 })
