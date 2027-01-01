@@ -55,6 +55,7 @@ const FIGHTS: Readonly<Record<string, Fight>> = {
   "part-5-grandmother": room(4, "grandmother", 141),
   "part-5-beekeeper": room(4, "beekeeper", 142),
   "lord-tollcrab": lord(0, "bellChamber", "bellguard", 1),
+  "lord-butlerfly": lord(0, "longTable", "bellguard", 9),
   "lord-huffkin-treble": lord(1, "organLoft", "magpie", 2),
   "lord-insomniarch": lord(1, "wakingRoom", "foxglove", 9),
   "lord-eiderdowager": lord(2, "dryingLoft", "grandmother", 3),

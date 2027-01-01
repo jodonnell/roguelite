@@ -169,6 +169,22 @@ const behind: Partial<Record<RoomName, Behind>> = {
       bell(synth, { pitch: pitchOf("G4"), after: 0.5, length: 1, loud: 0.2 })
     },
   },
+  longTable: {
+    /** He lays the table, and puts one fork straight. */
+    through(synth, beat) {
+      for (const after of beats(beat % 2 ? 3 : 5, 1.4)) {
+        const china = { after, length: 0.14, loud: 0.15, bent: 0.05 }
+        bell(synth, { pitch: pitchOf(beat % 2 ? "A4" : "D5"), ...china })
+        knock(synth, { pitch: 240, after: after + 0.02, loud: 0.12 })
+      }
+    },
+    opens(synth) {
+      const dome = { length: 0.9, loud: 0.34, bent: 0.02 }
+      bell(synth, { pitch: pitchOf("D4"), ...dome })
+      const ahem = { pitch: 196, syllables: 2, after: 0.5, apart: 0.16 }
+      mumble(synth, { ...ahem, loud: 0.16, cutoff: 900 })
+    },
+  },
   recordHall: {
     /** He writes, and stops, and crosses it out. */
     through(synth, beat) {
@@ -209,6 +225,7 @@ const EVENED: Partial<Record<RoomName, number>> = {
   topDrawer: 1.4,
   weighHouse: 2.2,
   longRoofs: 1.9,
+  longTable: 1.9,
   recordHall: 2,
   lastWill: 1.8,
   wakingRoom: 1.8,

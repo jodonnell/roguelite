@@ -62,6 +62,7 @@ import { laidTable } from "./laidTable"
 import { longRoofs } from "./longRoofs"
 import { longShelves } from "./longShelves"
 import { lostProperty } from "./lostProperty"
+import { longTable } from "./longTable"
 import { longWelcome } from "./longWelcome"
 import { lowGallery } from "./lowGallery"
 import { nearlyThrone } from "./nearlyThrone"
@@ -161,6 +162,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   landing,
   longShelves,
   lostProperty,
+  longTable,
   longWelcome,
   lowGallery,
   nearlyThrone,

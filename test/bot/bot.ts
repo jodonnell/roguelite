@@ -257,6 +257,9 @@ const SENT_BACK: readonly ShotLook[] = [
   "boot",
   "slipper",
   "spoon",
+  "plate",
+  "cloche",
+  "pudding",
 ]
 /** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
@@ -1129,7 +1132,7 @@ export const createBot = (
             worth += PARRY_WORTH
             continue
           }
-          if (!overlaps(box, boxOf(shot))) continue
+          if (shot.isDown || !overlaps(box, boxOf(shot))) continue
           hurt(shot.damage, t, true, "shot")
           break
         }

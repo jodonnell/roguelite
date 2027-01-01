@@ -38,8 +38,11 @@ import { createBellWords } from "./hunter/bellWords"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
+import { createTableclothView } from "./tablecloth"
+import { createTrayView } from "./tray"
 import { createKettlesView } from "./kettles"
 import { createMoonriseView } from "./moonrise"
+import { createLastSupperView } from "./lastSupper"
 import { createRunawaysView } from "./runaways"
 import { createLeavesView } from "./leaves"
 import { createLordDoorsView } from "./lordDoors"
@@ -221,12 +224,15 @@ export const createView = (
     { view: quirks.behind },
     createAimsView(),
     createTrailView(),
+    createTableclothView(),
     createKettlesView(),
     createRunawaysView(),
     { view: fun.back },
     createBedtimeView(),
+    createLastSupperView(),
     foes,
     createSnufferView(),
+    createTrayView(),
     createConjuredView(),
     friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },

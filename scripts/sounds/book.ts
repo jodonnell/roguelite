@@ -6,6 +6,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { ATTACKS as INSOMNIARCH_ATTACKS } from "@/src/sim/foes/insomniarchAttacks"
 import { ATTACKS as BRIDEGONE_ATTACKS } from "@/src/sim/foes/bridegoneAttacks"
+import { ATTACKS as BUTLERFLY_ATTACKS } from "@/src/sim/foes/butlerflyAttacks"
 import { ATTACKS as HUNDREDWIGHT_ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
 import { ATTACKS as NOBODYS_ATTACKS } from "@/src/sim/foes/nobodyAttacks"
 import { ATTACKS as STENOTAPH_ATTACKS } from "@/src/sim/foes/stenotaphAttacks"
@@ -70,6 +71,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   omnibus: ["", "snap"],
   insomniarch: Object.keys(INSOMNIARCH_ATTACKS),
   bridegone: Object.keys(BRIDEGONE_ATTACKS),
+  butlerfly: Object.keys(BUTLERFLY_ATTACKS),
   puddlewick: ["", "round"],
   slipsmith: ["oil", "squirt"],
   sloshpot: ["", "lead"],

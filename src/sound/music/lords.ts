@@ -9,6 +9,7 @@ const PIECES: Partial<Record<FoeName, LordPiece>> = {
   huffkin: "heels",
   treble: "heels",
   bridegone: "heels",
+  butlerfly: "stairs",
   eiderdowager: "stairs",
   hundredwight: "oneNote",
   // What she reads out is said again, word for word, and comes nearer each time.

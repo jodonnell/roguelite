@@ -4,6 +4,7 @@ import { TRICK } from "@/src/sim/champions/champion"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { ATTACKS as INSOMNIARCH } from "@/src/sim/foes/insomniarchAttacks"
 import { ATTACKS as BRIDEGONE } from "@/src/sim/foes/bridegoneAttacks"
+import { ATTACKS as BUTLERFLY } from "@/src/sim/foes/butlerflyAttacks"
 import { ATTACKS as HUNDREDWIGHT } from "@/src/sim/foes/hundredwightAttacks"
 import { ATTACKS as NOBODYS } from "@/src/sim/foes/nobodyAttacks"
 import { ATTACKS as STENOTAPH } from "@/src/sim/foes/stenotaphAttacks"
@@ -36,6 +37,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   ],
   insomniarch: Object.keys(INSOMNIARCH),
   bridegone: Object.keys(BRIDEGONE),
+  butlerfly: Object.keys(BUTLERFLY),
   hundredwight: Object.keys(HUNDREDWIGHT),
   huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
   omnibus: ["", "snap"],
@@ -62,6 +64,8 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
 }
 /** These need something that isn't here, such as a partner: so it is written down. */
 const STEPS: Readonly<Record<string, number>> = {
+  // From where the cloth is in his hand
+  "butlerfly cloth": 46,
   "battledore return": 14,
   "tapewyrm reel": 30,
   "huffkin barge": 44,

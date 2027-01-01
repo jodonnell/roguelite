@@ -40,6 +40,26 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     noise(synth, { from: 1700, to: 500, length: 0.2, loud: 0.26, q: 1 })
     tone(synth, { from: 240, to: 90, length: 0.12, loud: 0.24 })
   },
+  broth(synth) {
+    gulp(synth, { from: 300, to: 90, length: 0.16, loud: 0.34 })
+    noise(synth, { from: 1100, to: 400, length: 0.2, loud: 0.3, q: 1.2 })
+  },
+  /** A dome that has met a wall. */
+  cloche(synth) {
+    bell(synth, { pitch: vary(523, 0.03), length: 0.7, loud: 0.3, bent: 0.03 })
+    thump(synth, 120, 0.3, 0.12)
+  },
+  plate(synth) {
+    noise(synth, { from: 3000, to: 1200, length: 0.08, loud: 0.26, q: 0.8 })
+    for (const after of [0, 0.05, 0.11]) {
+      const pitch = vary(1480, 0.16)
+      bell(synth, { pitch, after, length: 0.12, loud: 0.18, bent: 0.05 })
+    }
+  },
+  pudding(synth) {
+    thump(synth, 78, 0.5, 0.26)
+    gulp(synth, { from: 210, to: 60, length: 0.24, loud: 0.4 })
+  },
   charm: (synth) => tinkle(synth, 3, 0.05),
   /** It isn't hurt, but it has something to say. */
   chick(synth) {

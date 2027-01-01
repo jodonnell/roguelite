@@ -28,6 +28,7 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   battledore: "ribbon",
   biter: "ribbon",
   bridegone: "brass",
+  butlerfly: "ribbon",
   buttress: "brass",
   candleback: "flame",
   circumspect: "brass",

@@ -79,6 +79,14 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     ],
     pleased: ["# slept so well after that.", "Tell # I envy them."],
   },
+  butlerfly: {
+    comes: [
+      "# sent nothing back. Here is my",
+      "# had seconds of my",
+      "Compliments of #: my",
+    ],
+    pleased: ["# didn't finish, either.", "I laid a place next to #."],
+  },
   stenotaph: {
     comes: [
       "See under #: my",

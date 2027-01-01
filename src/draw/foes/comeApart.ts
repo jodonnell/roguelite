@@ -225,6 +225,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   // He runs on: see `runaways.ts`.
   bridegone: PLAIN,
+  butlerfly: {
+    most: "clatters",
+    but: { sails: ["farTail", "nearTail", "napkin"] },
+  },
   buttress: { most: "topples", but: { clatters: ["horn"] }, apart: 2 },
   candleback: {
     most: "sinks",

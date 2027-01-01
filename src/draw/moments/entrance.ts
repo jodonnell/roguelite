@@ -1,6 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import { WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
 import { WAKE_STEPS as FLEEING_WAKE_STEPS } from "@/src/sim/foes/bridegone"
+import { WAKE_STEPS as SERVING_WAKE_STEPS } from "@/src/sim/foes/butlerfly"
 import type { Foe } from "@/src/sim/foes/foe"
 import { WAKE_STEPS as HEAVY_WAKE_STEPS } from "@/src/sim/foes/hundredwightHeft"
 import { WAKE_STEPS as HOLLOW_WAKE_STEPS } from "@/src/sim/foes/nobody"
@@ -17,6 +18,7 @@ const NAMED_BEFORE = 74
 const WAKES: Partial<Record<FoeName, number>> = {
   eiderdowager: WAKE_STEPS,
   bridegone: FLEEING_WAKE_STEPS,
+  butlerfly: SERVING_WAKE_STEPS,
   hundredwight: HEAVY_WAKE_STEPS,
   notarantula: READING_WAKE_STEPS,
   insomniarch: SLEEPLESS_WAKE_STEPS,

@@ -77,6 +77,14 @@ const NAMES: {
     sheep: ["Counted out", "counted sheep"],
     clocks: ["Rung up", "alarm clocks"],
   },
+  butlerfly: {
+    china: ["Served", "flying china"],
+    cloche: ["Bowled over", "silver dome"],
+    napkin: ["Flicked off", "folded napkin"],
+    above: ["Waited on", "dinner from above"],
+    cloth: ["Cleared away", "tablecloth trick"],
+    pudding: ["Had for dessert", "burning pudding"],
+  },
   stenotaph: {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],

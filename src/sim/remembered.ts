@@ -11,6 +11,7 @@ type Family = readonly Ancestor[]
 /** In which part each of the lords is. */
 const LORDS: Partial<Record<FoeName, number>> = {
   tollcrab: 0,
+  butlerfly: 0,
   treble: 1,
   huffkin: 1,
   insomniarch: 1,

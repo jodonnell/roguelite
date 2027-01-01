@@ -261,6 +261,7 @@ const BOSSES = [
   "topDrawer",
   "weighHouse",
   "longRoofs",
+  "longTable",
   "recordHall",
   "lastWill",
 ]
