@@ -32,14 +32,14 @@ export const belfrySounds: Readonly<
   },
   /** Something large and dark, that hums a little when one is near. */
   bell(synth) {
-    swell(synth, ["D3", "A3"], 0.07)
-    bell(later(synth, 0.4), { pitch: pitchOf("D3"), length: 3, loud: 0.07 })
+    swell(synth, ["D3", "A3"], 0.12)
+    bell(later(synth, 0.4), { pitch: pitchOf("D3"), length: 3, loud: 0.13 })
   },
   told(synth) {
-    glow(synth, pitchOf("D4"), 0.1, 1.2)
-    glow(later(synth, 0.16), pitchOf("A4"), 0.07, 1.2)
+    glow(synth, pitchOf("D4"), 0.15, 1.2)
+    glow(later(synth, 0.16), pitchOf("A4"), 0.11, 1.2)
   },
-  others: (synth) => swell(synth, ["F3", "A3", "C4"], 0.05),
+  others: (synth) => swell(synth, ["F3", "A3", "C4"], 0.09),
   /** A light is there, and one more pane has its color. */
   pane(synth, lit) {
     const pitch = rising(Math.max(0, lit - 1) % NOTES) / 2
