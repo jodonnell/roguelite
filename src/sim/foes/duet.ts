@@ -6,6 +6,7 @@ import { openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { type Opening, opensFor } from "./opening"
 
 /*
  * How Huffkin and Dame Treble fight together: a bellows and an organ pipe, who
@@ -480,11 +481,18 @@ const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
   setMood(foe, "windup")
 }
 
+/** What it rests from now, if it rests from one of these. */
+const restIn = (
+  { attack }: Foe,
+  turns: Player["turns"],
+): Pick<Turn, "restSteps"> | undefined =>
+  ({ ...turns, quarrel: QUARREL, flat: FLAT })[attack]
+
 /** Struck when it is out of breath, it can't catch it: that pays who has come near. */
 export const gasp = (foe: Foe, run: Run, turns: Player["turns"]) => {
   const { gasps = 0 } = foe
   if (foe.mood !== "rest" || gasps >= MOST_GASPS) return
-  const rest = { ...turns, quarrel: QUARREL, flat: FLAT }[foe.attack]
+  const rest = restIn(foe, turns)
   if (!rest) return
   foe.gasps = gasps + 1
   const { x, y, height } = foe
@@ -497,6 +505,14 @@ export const gasp = (foe: Foe, run: Run, turns: Player["turns"]) => {
   })
   const latest = rest.restSteps * paceOf(foe) - GASP_STEPS
   foe.moodSteps = Math.min(foe.moodSteps, Math.max(0, Math.floor(latest)))
+}
+
+/** Out of breath, one of them lies open: see `opening.ts`. */
+export const openingIn = (foe: Foe, turns: Player["turns"]): Opening | null => {
+  if (foe.mood !== "rest") return null
+  const rest = restIn(foe, turns)
+  const steps = (rest?.restSteps ?? 0) * paceOf(foe)
+  return opensFor(steps - foe.moodSteps, steps)
 }
 
 /** Decides what one of the two does in a step. */

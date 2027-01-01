@@ -62,6 +62,7 @@ import {
 } from "../tallboyar/head"
 import { createHeights } from "../tallboyar/heights"
 import { createSocks } from "../tallboyar/socks"
+import { OPEN_LIGHT } from "../open/sign"
 import type { FurnitureLook } from "./figure"
 
 /*
@@ -129,6 +130,8 @@ const createLock = (i: number) => {
       cover.x = isNext && time % 90 < 12 ? Math.sin(time * 2.2) * 2.4 : 0
       cover.tint = tall.storey === storey ? 0xffffff : 0x8d83b4
       halo.visible = isOpen
+      // He gasps: now each blow there does all that it can.
+      halo.tint = tall.gasps > 0 ? OPEN_LIGHT : "#9ffff0"
       // As the other is covered, this is where to go.
       const calls = tall.cover ? 1 : 0
       halo.alpha = 0.5 + 0.25 * calls + 0.25 * Math.sin(time * 0.14)
