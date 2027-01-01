@@ -71,6 +71,12 @@ import { createFleeing, isShunned } from "./fleeing"
 import { holdersOf } from "@/src/sim/hunter/hunter"
 import { type Ways, waysNow, waysThrough } from "./ways"
 import { clone } from "./clone"
+import {
+  createLearning,
+  createMemory,
+  type Learner,
+  type Memory,
+} from "./learning"
 
 /** How well a bot plays. */
 export type Level = Readonly<{
@@ -96,6 +102,8 @@ export type Level = Readonly<{
   isRunner?: boolean
   /** It fights the hunter too, whatever comes of that. */
   isStubborn?: boolean
+  /** It doesn't know the foes from the start, but learns them by looking. */
+  learns?: Learner
   /** It has met the hunter before, and doesn't strike at hands that are held before gold. */
   isTaught?: boolean
 }>
@@ -127,6 +135,23 @@ export const LEVELS = {
     misjudges: 8,
     care: 2.4,
     tricks: 8,
+  },
+  /** Like a player who was watched: see `me.ts`. Its hands are those of a beginner. */
+  player: {
+    reaction: 21,
+    thinksEvery: 13,
+    slips: 0.16,
+    overlooks: 0.45,
+    misjudges: 45,
+    care: 1,
+    tricks: 1,
+    learns: {
+      lessons: 5,
+      dares: 0.4,
+      staysOff: 7.5 * CELL,
+      missesBehind: 0.8,
+      newHands: 1,
+    },
   },
 } satisfies Record<string, Level>
 export type LevelName = keyof typeof LEVELS
@@ -344,7 +369,7 @@ type Homing = Readonly<{
 
 export const createBot = (
   run: Run,
-  level: Level,
+  calmLevel: Level,
   keeper: Keeper,
   /** Now and then it lures foes to what stands in a room. */
   hasLures = false,
@@ -352,8 +377,22 @@ export const createBot = (
   wants: () => readonly Want[] = () => [],
   /** When it goes home, if it ever does. */
   homing: Homing | null = null,
+  /** What it has learnt in earlier runs, if it learns. */
+  memory: Memory = createMemory(),
 ): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
+  const learning = calmLevel.learns
+    ? createLearning(run, calmLevel.learns, memory, chance)
+    : null
+  const clumsiness = learning?.clumsiness ?? 1
+  const level: Level = {
+    ...calmLevel,
+    slips: calmLevel.slips * clumsiness,
+    misjudges: calmLevel.misjudges * clumsiness,
+  }
+  /** Whoever doesn't learn knows all that undoes a lord. */
+  const knowsTricks = (foes: readonly Foe[]) =>
+    learning?.knowsTricks(foes.find(({ kind }) => kindOf(kind).isBoss)) ?? true
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
   const givenUp = new Set<number>()
   /** The rooms from which it has tried in vain to go after the lucky one. */
@@ -646,6 +685,11 @@ export const createBot = (
       ways = climb.ways
       return { steps: ways.stepsTo(climb.goals), side: null }
     }
+    const isWise = knowsTricks(sight.foes)
+    const off = learning?.staysOff() ?? null
+    if (off !== null && sight.foes.length > 0) {
+      return { steps: ways.stepsTo(spotsOff(sight.foes, off)), side: null }
+    }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
     const lure = lureNow(sight)
@@ -657,7 +701,7 @@ export const createBot = (
       goals.clear()
     }
     if (!isLeft || isBossRoom()) {
-      const lamp = lampToStrike(run)
+      const lamp = isWise ? lampToStrike(run) : () => null
       for (const way of [1, -1] as const) {
         const box = lamp(way)
         if (!box) continue
@@ -675,6 +719,7 @@ export const createBot = (
       const boxes = foes.flatMap(({ id }) => {
         const seen = sight.foes.find((foe) => foe.id === id)
         if (!seen) return []
+        if (!isWise) return boxesOf(seen)
         const instead = strikeAt(run, seen)
         if (instead) return [instead]
         return pageToTurn(run, seen) ?? boxesInstead(run, seen) ?? boxesOf(seen)
@@ -765,7 +810,8 @@ export const createBot = (
       thrown: away && { ...away, struck: [...away.struck] },
     }
     const bell: Bell | null = bellIn(run, hero)
-    const record = recordFor(run, hero)
+    const isWise = knowsTricks(seen[0]?.foes ?? [])
+    const record = isWise ? recordFor(run, hero) : null
     const lights = lightsIn(run, hero)
     const mind = mindOf(run, hero)
     const stats = statsIn(run, mind)
@@ -777,7 +823,7 @@ export const createBot = (
       ((ward ?? boat)?.promise() ?? 0) + (bell?.promise() ?? 0)
     const promised = promise()
     const landing = landingOn(run, hero)
-    const lamp = lampToStrike(run)
+    const lamp = isWise ? lampToStrike(run) : () => null
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = room
@@ -870,14 +916,17 @@ export const createBot = (
         stopAt?.(foe)
         const isStrong =
           isMighty || might > 1 || extra > 0 || !!fencer?.isMighty()
-        const isAnswer = !!kind.counter?.isMet(foe, how, isStrong)
+        const isAnswer = isWise && !!kind.counter?.isMet(foe, how, isStrong)
         const isCovered = !isStrong && !isAnswer
         const isGuarded =
-          isCovered && !isPiercing && kind.guards?.(foe, asIf, way)
+          isCovered &&
+          !isPiercing &&
+          kind.guards?.(foe, asIf, way) &&
+          (learning?.knowsGuard(foe) ?? true)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
-        const through = (isCovered && kind.yields?.(foe, how)) || 1
-        const soft = kind.softness?.(foe) ?? 1
+        const through = (isWise && isCovered && kind.yields?.(foe, how)) || 1
+        const soft = (isWise && kind.softness?.(foe)) || 1
         const edge =
           acrobat?.edgeOn(foe) ??
           fencer?.edgeOn(foe) ??
@@ -891,11 +940,12 @@ export const createBot = (
         // Whoever runs doesn't stop for a blow.
         const soon = goal.isFlight ? 0 : 1 - t / 130
         const isLifted =
+          isWise &&
           foe.kind === "tollcrab" &&
           foe.mood !== "rest" &&
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
-        if (stops) worth += worthOfFall(foe, box) * soon
+        if (stops && isWise) worth += worthOfFall(foe, box) * soon
         if (stops) worth += worthOfEar(foe, box) * soon
         if (isAnswer) worth += ANSWER_WORTH * soon
         if (level.isTaught && foe.attack === "baits") worth -= BITTEN
@@ -909,31 +959,35 @@ export const createBot = (
       }
       const clapper = sight?.shots.find(
         ({ look, ...shot }) =>
-          SENT_BACK.includes(look) && overlaps(box, boxOf(shot)),
+          isWise && SENT_BACK.includes(look) && overlaps(box, boxOf(shot)),
       )
       if (clapper && stops && !hasRung) {
         hasRung = true
         worth += CLAPPER_WORTH * (1 - t / 130)
       }
-      if (sight?.echo && !hasRung && overlaps(box, sight.echo)) {
+      if (isWise && sight?.echo && !hasRung && overlaps(box, sight.echo)) {
         hasRung = true
         worth += HOUSE_WORTH * (1 - t / 130)
       }
       const [crab] = sight?.foes ?? []
       const { house } = sight ?? {}
-      if (house && crab && !hasRung && overlaps(box, house)) {
+      if (isWise && house && crab && !hasRung && overlaps(box, house)) {
         hasRung = true
         const isItsWay = (crab.x - hero.x) * hero.facing > 0
         if (isItsWay) worth += HOUSE_WORTH * (1 - t / 130)
       }
       const fall =
-        stops && !hasRung ? worthOfProp(run, sight?.foes ?? [], box) : 0
+        isWise && stops && !hasRung
+          ? worthOfProp(run, sight?.foes ?? [], box)
+          : 0
       if (fall > 0) {
         hasRung = true
         worth += fall * (1 - t / 130)
       }
       const will =
-        stops && !hasRung ? worthOfWill(run, sight?.foes ?? [], box) : 0
+        isWise && stops && !hasRung
+          ? worthOfWill(run, sight?.foes ?? [], box)
+          : 0
       if (will > 0) {
         hasRung = true
         worth += will * (1 - t / 130)
@@ -1151,7 +1205,7 @@ export const createBot = (
     }
     // Whoever has seen it knows by now that a wall catches its claw.
     const [crab] = seen[0]?.foes ?? []
-    if (crab?.attack === "scuttle" && crab.mood === "windup") {
+    if (isWise && crab?.attack === "scuttle" && crab.mood === "windup") {
       const wide = grid[0].length * CELL
       const toWall = Math.min(hero.x, wide - hero.x)
       worth -= Math.max(0, toWall - LURES_WITHIN) * LURE_WORTH
@@ -1183,7 +1237,8 @@ export const createBot = (
     goal: Goal,
     overlooked: ReadonlySet<number>,
   ): Plan => {
-    if (level.tricks === 0) return plain
+    // To try one is to know all the rules of who is there.
+    if (level.tricks === 0 || !knowsTricks(ahead[0].foes)) return plain
     const { hero, spell, pocket } = run
     const canConjure = [spell, pocket].some((one) => one && castsIn(one) >= 1)
     const known = [...TRICKS, ...(canConjure ? CONJURES : [])]
@@ -1221,16 +1276,22 @@ export const createBot = (
   /** Decides for each attack, as it begins, whether it is seen coming. */
   const overlookedIn = ({ foes }: Sight): Set<number> => {
     const overlooked = new Set<number>()
-    for (const { id, mood } of foes) {
+    for (const foe of foes) {
+      const { id, mood } = foe
       const before = attacks.get(id) ?? { mood: "idle", count: 0 }
       const isNew = mood === "windup" && before.mood !== "windup"
       const count = before.count + (isNew ? 1 : 0)
       attacks.set(id, { mood, count })
       const key = `${at}/${id}/${count}`
-      if (!noticed.has(key)) noticed.set(key, !chance(level.overlooks))
+      if (!noticed.has(key)) {
+        const isMissed = !!learning?.isBehind(foe)
+        noticed.set(key, !chance(level.overlooks) && !isMissed)
+      }
       if (!noticed.get(key) && (mood === "windup" || mood === "strike")) {
         overlooked.add(id)
       }
+      // What it can't read goes on as it is, for all it knows.
+      if (learning && !learning.reads(foe)) overlooked.add(id)
     }
     return overlooked
   }
@@ -1334,6 +1395,7 @@ export const createBot = (
         onwards = null
         escape = null
       }
+      learning?.watch()
       const { hero, step } = run
       if (run.homeward.ride) return NO_INPUT
       if (run.finds.offer) return gifts.choose(run.finds.offer)

@@ -64,6 +64,7 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { PROPS } from "@/src/sim/props"
 import { HANDS } from "../tester/hands"
 import { daresToCall } from "./fleeing"
+import { beginRun, createMemory, type Memory } from "./learning"
 import { createBot, type LevelName, LEVELS } from "./bot"
 
 type Visit = {
@@ -331,6 +332,10 @@ export type Setting = Readonly<{
   remembered?: Remembered
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
+  /** What it has learnt by now, if it learns. It learns more meanwhile. */
+  memory?: Memory
+  /** Sees each step that it has played. */
+  watch?: (run: Run) => void
   /** What is to be known of the castle before anybody has done anything in it. */
   look?: (run: Run) => unknown
 }>
@@ -404,6 +409,7 @@ export const playRun = (setting: Setting) => {
   const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
   const keeper = { random: seedRandom(random + 7) }
+  beginRun(setting.memory, heir.hero)
   const visits: Visit[] = []
   const hurts: Hurt[] = []
   const met: Record<string, number> = {}
@@ -435,6 +441,7 @@ export const playRun = (setting: Setting) => {
             isRisky: () => partOfHealth(run) < RISKY[greed],
             isShy: run.part >= deepest,
           },
+      setting.memory,
     )
     const here = new Map<number, Visit>()
     const fought = new Set<number>()
@@ -489,6 +496,7 @@ export const playRun = (setting: Setting) => {
       }
       if (hunter && !hunter.isCalled) ring(run)
       stepRun(run, bot.input())
+      setting.watch?.(run)
       visit.steps += 1
       visit.isCleared = isWon(run.rooms[at])
       noteTime(run, visit)
@@ -899,6 +907,7 @@ const lackOf = (legacy: Legacy) => {
  */
 export const playCandles = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const heirs: { lit: number; upgrades: number; result: Result }[] = []
   while (heirs.length < most && legacy.brightest < candleNames.length) {
     const [heir] = drawHeirs(legacy, undefined, legacy.deeds)
@@ -916,6 +925,7 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
       prints: knownPrints(legacy.gear),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
     })
     endRun(legacy, run)
     chronicle(legacy, run.deeds.done)
@@ -934,6 +944,7 @@ const isNewTo = ({ family }: Legacy, { hero }: Heir) =>
  */
 export const playHen = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const heirs: {
     gold: number
     steps: number
@@ -970,6 +981,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       luck: luckNow(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
     })
     endRun(legacy, run)
     chronicle(legacy, run.deeds.done)
@@ -997,6 +1009,7 @@ export const playLegacy = (
   greed?: Greed,
 ) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const results: Result[] = []
   let earned = 0
   while (results.length < most && legacy.wins === 0) {
@@ -1025,6 +1038,7 @@ export const playLegacy = (
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
       greed,
     })
     endRun(legacy, run)
@@ -1076,6 +1090,7 @@ const onTheWay = (result: Result): OnTheWay => {
  */
 export const playWay = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const heirs = []
   while (heirs.length < most) {
     const gone = legacy.family.length
@@ -1094,6 +1109,7 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
       hoard: legacy.hoard,
       remembered: legacy.remembered,
       until: "beaten",

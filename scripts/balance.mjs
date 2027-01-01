@@ -47,6 +47,8 @@
  *                                   all that it can, by what was spent before
  *   npm run balance fair            how many seconds each kind of foe takes, for the table in
  *                                   src/sim/fairSeconds.ts. `gold` tells how fair it is
+ *   npm run balance me              how like a player who was watched each level is, in the
+ *                                   first part and at its lord, with what that player had
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
@@ -114,6 +116,7 @@ const sections = [
   "gold",
   "fair",
   "pacing",
+  "me",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
 const isWanted = (name) => wanted.length === 0 || wanted.includes(name)
@@ -1932,6 +1935,88 @@ if (isWanted("pacing")) {
       .sort((a, b) => (Number(a) || 99) - (Number(b) || 99))
       .join(", ")}.`,
   )
+}
+
+
+/** What a player did with the same start, in one run. */
+const WATCHED = {
+  way: {
+    who: "the player",
+    "at the lord": "1 of 1",
+    seconds: 310,
+    "hits a minute": 1.9,
+    "health a minute": 25,
+    felled: 58,
+    "swings missed": "7%",
+  },
+  lord: {
+    who: "the player",
+    won: "0 of 1",
+    "taken off": "45%",
+    seconds: 64,
+    "hits a minute": 8.4,
+    "from behind": "33%",
+    "swings at iron": "44%",
+    "far away": "57%",
+    "near it when open": "25%",
+  },
+}
+
+if (isWanted("me")) {
+  const levels = ["player", "beginner", "decent", "expert"]
+  const named = levels.filter((level) => process.argv.includes(level))
+  const who = named.length > 0 ? named : levels
+  const games = 16 * times
+  const play = (what) =>
+    who.flatMap((level) =>
+      Array.from({ length: games }, (_, i) => ({
+        kind: "me",
+        what,
+        level,
+        random: 1000 + i * 7919,
+      })),
+    )
+  // All at once, so that no worker waits for the last of a level.
+  const all = await playAll([...play("way"), ...play("lord")])
+  const listOf = (i) => all.slice(i * games, (i + 1) * games)
+  const total = (list, key) => sum(list.map((one) => one[key]))
+  const share = (list, a, b) => percent(total(list, a) / total(list, b))
+  const inAMinute = (list, key) =>
+    round((total(list, key) / total(list, "steps")) * 3600, 1)
+  const seconds = (list) => round(mean(list.map(({ steps }) => steps / 60)))
+  print("Through the first part, to the door of its lord", [
+    WATCHED.way,
+    ...who.map((level, i) => {
+      const list = listOf(i)
+      const there = list.filter(({ isThere }) => isThere)
+      return {
+        who: level,
+        "at the lord": `${there.length} of ${list.length}`,
+        seconds: seconds(there),
+        "hits a minute": inAMinute(list, "hits"),
+        "health a minute": inAMinute(list, "lost"),
+        felled: round(mean(there.map(({ felled }) => felled))),
+        "swings missed": share(list, "missed", "aimed"),
+      }
+    }),
+  ])
+  print("The Tollcrab, from its door on and with 88 health", [
+    WATCHED.lord,
+    ...who.map((level, i) => {
+      const list = listOf(who.length + i)
+      return {
+        who: level,
+        won: `${list.filter(({ isWon }) => isWon).length} of ${list.length}`,
+        "taken off": percent(mean(list.map(({ left }) => 1 - left))),
+        seconds: seconds(list),
+        "hits a minute": inAMinute(list, "hits"),
+        "from behind": share(list, "behind", "hits"),
+        "swings at iron": share(list, "clanged", "swings"),
+        "far away": share(list, "farSteps", "lordSteps"),
+        "near it when open": share(list, "nearOpenSteps", "openSteps"),
+      }
+    }),
+  ])
 }
 
 for (const worker of workers) worker.terminate()
