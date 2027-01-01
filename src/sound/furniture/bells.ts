@@ -34,6 +34,11 @@ export const bells: Sounds = {
     knock(synth, { pitch: 330, loud: 0.34 })
     ring("A5", 0.5)(synth)
   },
+  /** A loose board. In this room it is the loudest thing there is. */
+  "creaker creaks"(synth) {
+    creak(synth, { from: vary(150, 0.06), to: 236, length: 0.16, loud: 0.3 })
+    knock(synth, { pitch: 210, after: 0.14, loud: 0.16 })
+  },
   "supperBell rings": (synth) => {
     // Shaken by its handle, and in earnest.
     for (const after of [0, 0.13, 0.26, 0.39]) {
@@ -66,6 +71,13 @@ export const bells: Sounds = {
     for (const [i, after] of beats(5, 0.5).entries()) {
       bar(synth, { pitch: i % 2 ? 880 : 1046, after, length: 0.05, loud: 0.3 })
     }
+  },
+  // It ticks slower and slower, and then it doesn't.
+  "pocketWatch stops"(synth) {
+    for (const [i, after] of [0, 0.09, 0.22, 0.42].entries()) {
+      bar(synth, { pitch: 784 - i * 130, after, length: 0.07, loud: 0.32 })
+    }
+    ring("D4", 1)(later(synth, 0.55))
   },
   // The two are half a tone apart, and proud of it.
   "twinBells ringsLow": ring("E4", 1.5, 0.004),

@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { createGreetingView } from "./champions/greeting"
 import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
+import { createBedtimeView } from "./bedtime"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
 import { heldTint, makeClearer } from "./clear"
@@ -15,6 +16,7 @@ import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
 import { createBlame } from "./danger/blame"
 import { createDeeperView } from "./deeper"
+import { createEntranceView } from "./entrance"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
@@ -36,8 +38,11 @@ import { createBellWords } from "./hunter/bellWords"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
+import { createTableclothView } from "./tablecloth"
+import { createTrayView } from "./tray"
 import { createKettlesView } from "./kettles"
 import { createMoonriseView } from "./moonrise"
+import { createLastSupperView } from "./lastSupper"
 import { createRunawaysView } from "./runaways"
 import { createLeavesView } from "./leaves"
 import { createLordDoorsView } from "./lordDoors"
@@ -47,6 +52,7 @@ import { createFunView } from "./fun"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
+import { createSnufferView } from "./snuffer"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
 import { createKinView } from "./kin/view"
@@ -134,6 +140,7 @@ export const createView = (
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
   const friend = createFriendView()
+  const entrance = createEntranceView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const worn = createWornView()
@@ -162,7 +169,7 @@ export const createView = (
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
-  veil.alpha = 0
+  veil.visible = false
 
   /** The corner of what is seen of the room now. */
   let seen: Corner = { x: 0, y: 0, scale: 1 }
@@ -173,6 +180,7 @@ export const createView = (
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.middle },
+    { view: entrance.view },
     lessons,
     deeper,
     lordDoors,
@@ -216,10 +224,15 @@ export const createView = (
     { view: quirks.behind },
     createAimsView(),
     createTrailView(),
+    createTableclothView(),
     createKettlesView(),
     createRunawaysView(),
     { view: fun.back },
+    createBedtimeView(),
+    createLastSupperView(),
     foes,
+    createSnufferView(),
+    createTrayView(),
     createConjuredView(),
     friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
@@ -435,14 +448,17 @@ export const createView = (
       shown.steps += 1
       if (shown.steps <= 2) {
         veil.alpha = 1
+        veil.visible = true
         turns.begin()
       }
       const isPeace = isWon(now.rooms[now.at]) && !isHuntedHere(now)
       turns.step(isPeace || !!now.ending)
-      veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      veil.alpha *= VEIL_FADE
+      if (veil.alpha < 0.02) veil.visible = false
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [
+        entrance,
         lessons,
         furniture,
         { view: furniture.between },
@@ -519,6 +535,7 @@ export const createView = (
         furniture.hold(held)
         things.hold(held)
         for (const [one, part] of bystanders) one.tint = heldTint(held * part)
+        entrance.draw(screen.run, alpha, game.legacy)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)

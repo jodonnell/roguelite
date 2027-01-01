@@ -2,6 +2,7 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { bridegone } from "./bridegone"
 import { buttress } from "./buttress"
+import { butlerfly } from "./butlerfly"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
 import { cousin } from "./cousin"
@@ -19,11 +20,13 @@ import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
 import { inglecrook } from "./inglecrook"
 import { hushpuppet } from "./hushpuppet"
+import { insomniarch } from "./insomniarch"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
 import { nobody } from "./nobody"
+import { notarantula } from "./notarantula"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
@@ -48,6 +51,7 @@ export const foes = {
   battledore,
   biter,
   bridegone,
+  butlerfly,
   buttress,
   candleback,
   circumspect,
@@ -65,11 +69,13 @@ export const foes = {
   hundredwight,
   inglecrook,
   hushpuppet,
+  insomniarch,
   leaflet,
   lonesole,
   lumbago,
   moonbob,
   nobody,
+  notarantula,
   omnibus,
   overdue,
   pewter,

@@ -11,8 +11,8 @@ import type { Room } from "./state"
 import type { LastCastle } from "./attractions"
 
 /*
- * How a run begins from the second heir on: next to the way out, and with something of
- * the last heir there.
+ * How a run begins from the second heir on: with something of the last heir right on the
+ * way into the castle.
  */
 
 /** What there is of those that went before. */
@@ -28,53 +28,51 @@ export type Left = Readonly<{
 
 type Place = Readonly<{ x: number; y: number }>
 
-/** Things are this far from each other, and from the hero. */
+/** Things are this far from each other. */
 const APART = 2 * CELL
 const MOST_JARS = 4
+/** So far before the hero the first of them is: a jar is broken in passing. */
+const FROM_HERO = 4 * CELL
+/** A floor may have a step in it. */
+const STEPS_UP = 3.5 * CELL
 
 const awayFrom = (a: Place) => (b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 
-/** The floors on the screen of a door, the nearest first, but not a hatch itself. */
-const placesBy = (room: Room, { box, screen }: Door): Place[] => {
-  const middle = { x: (box.left + box.right) / 2, y: box.bottom }
-  const away = awayFrom(middle)
-  const isOverHatch = ({ x }: Place) =>
-    room.doors.some(
-      (door) =>
-        door.side === "bottom" &&
-        x > door.box.left - CELL &&
-        x < door.box.right + CELL,
-    )
+/** The floors on the screen of a door that one walks over on the way to it. */
+const placesBefore = (room: Room, { screen }: Door): Place[] => {
   const isInPiece = ({ x, y }: Place) =>
     room.pieces.some(
       (piece) =>
         Math.abs(x - piece.x) < (piece.length / 2 + 1) * CELL &&
         Math.abs(y - piece.y) < CELL,
     )
-  return placesIn(room)
-    .filter(
-      (place) =>
-        isSameScreen(screenAt(place.x, place.y - 1), screen) &&
-        !isOverHatch(place) &&
-        !isInPiece(place),
-    )
-    .sort((a, b) => away(a) - away(b))
+  const places = placesIn(room).filter(
+    (place) =>
+      isSameScreen(screenAt(place.x, place.y - 1), screen) && !isInPiece(place),
+  )
+  const floor = Math.max(...places.map(({ y }) => y))
+  return places.filter(({ y }) => y > floor - STEPS_UP)
 }
 
-/** Where an heir sets out: on the floor that is nearest to the way out. */
-export const placeByDoor = (room: Room, door: Door): Place | undefined =>
-  placesBy(room, door)[0]
+/** Where an heir sets out further in: across from the way on, to walk through once. */
+export const placeAcross = (room: Room, door: Door): Place | undefined => {
+  const away = awayFrom({ x: door.box.left, y: door.box.bottom })
+  return placesBefore(room, door).sort((a, b) => away(b) - away(a))[0]
+}
 
-/** Puts down what the last heir left, in the reach of the one that sets out. */
+/** Puts down what the last heir left, right on the way of the one that sets out. */
 export const leaveBehind = (
   keeper: Keeper,
   room: Room,
+  hero: Place,
   door: Door,
   { hasWon }: Left,
 ) => {
-  const [hero, ...places] = placesBy(room, door)
-  if (!hero) return
-  const taken: Place[] = [hero, ...room.props]
+  const way = Math.sign(door.box.left - hero.x)
+  const places = placesBefore(room, door).filter(
+    ({ x }) => (x - hero.x) * way > FROM_HERO,
+  )
+  const taken: Place[] = [...room.props]
   /** A place for one more thing, as near to the hero as there is one. */
   const next = (): Place | undefined => {
     const place = places

@@ -1,6 +1,7 @@
 import { type Body, createBody } from "@/src/sim/body"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import type { Stood } from "./opening"
 
 /*
  * The grandmother's yarn. It runs from her hand through all that she has sewn: foes,
@@ -9,7 +10,7 @@ import type { Run } from "@/src/sim/state"
  * and `loose.ts` how she gets yarn back that has fallen.
  */
 
-type Place = { x: number; y: number }
+export type Place = { x: number; y: number }
 
 /** Something that the thread goes through. The last one is nearest to her hand. */
 export type Knot = Place & {
@@ -73,8 +74,8 @@ export type Yarn = {
   hemSteps: number
   /** She has held the key ever since she threw. */
   isHeld: boolean
-  /** A blow has gone past her in this step back. */
-  hasEvaded: boolean
+  /** Where she stood before this step back, until a blow has fallen there. */
+  stood: Stood | null
   /** The foes that a tug has laid down in this step, by number. */
   laid: number[]
 }
@@ -133,7 +134,7 @@ export const createYarn = (): Yarn => ({
   pull: null,
   hemSteps: 0,
   isHeld: false,
-  hasEvaded: false,
+  stood: null,
   laid: [],
 })
 

@@ -64,6 +64,13 @@ export const bellguard: KnackSounds = {
     toll(synth, 220, 1.7, 0.3)
     thump(synth, 52, 0.42, 0.3, 0.2)
   },
+  // The very blow that he caught, a fifth lower, and with all of the tower under it.
+  paid(synth) {
+    knock(synth, { pitch: 392, loud: 0.5 })
+    toll(synth, 196, 1.8, 0.34)
+    bell(synth, { pitch: 294, length: 1.2, loud: 0.16, bent: 0.006 })
+    thump(synth, 46, 0.5, 0.34, 0.2)
+  },
   rammed(synth) {
     bell(synth, { pitch: vary(233), length: 0.3, loud: 0.3, bent: 0.04 })
     noise(synth, { from: 480, length: 0.09, loud: 0.28 })

@@ -21,7 +21,9 @@ import {
   TOLL_DAMAGE,
   TOLL_REACH,
 } from "@/src/sim/heroes/knacks/bellguard"
+import { PAID_PART, REELS_EDGE } from "@/src/sim/heroes/knacks/bell/payBack"
 import type { Run } from "@/src/sim/state"
+import { type Plan, TOLL } from "./plan"
 import type { Shot } from "@/src/sim/shots"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { ownStats } from "@/src/sim/heirs"
@@ -34,25 +36,32 @@ export type Bell = {
   readonly isReady: boolean
   duck: (t: number) => void
   step: (t: number) => void
-  /** What a hit comes to, if he is in the bell. */
+  /** What a hit comes to, if he is in the bell, and how hard it was if it is paid back. */
   take: (
     t: number,
     isLight: boolean,
+    owes: number,
   ) => { worth: number; isRung: boolean } | null
   /** For how many steps the ring keeps a foe still that is here now. */
   calms: (foe: Foe) => number
   /** By how much this blow is harder. */
   might: () => number
+  /** How many times over a blow counts for a foe that reels. */
+  edgeOn: (foe: Foe, t: number) => number
+  /** And what it takes on top of that, as he pays back what he has caught. */
+  pays: () => number
   spend: () => void
   /** What a toll or his charge does in this step. */
   clangs: (foes: readonly Foe[], t: number) => Clang[]
+  /** What the light that he has by now will be worth, in health. */
+  promise: () => number
   /** Whether the bell keeps this off him as he charges. */
   wardsOff: (foe: Foe) => boolean
   parries: (shot: Shot) => boolean
 }
 
 /** How soon it may duck, in steps. */
-export const DUCKS = [0, 3] as const
+export const DUCKS = [0, 3, 7] as const
 /** He is in the bell for so long, if nothing hits it. */
 const DUCK_STEPS = 15
 const CALM_STEPS = 60
@@ -61,13 +70,31 @@ const STEADY_CALM_STEPS = 26
 const CALM_REACH = 240
 /** What it is worth in health to ring, to be charged, and to stumble about. */
 const RING_WORTH = 2
-export const TOLL_WORTH = 7
+/** So much of a toll is hoped for, as the light may be lost before it comes to that. */
+const HOPES = 0.7
+/** And so much of what he owes, if he has not struck by then. */
+const PAID_HOPES = 0.6
+/** What it is worth to send back a shot. */
+export const PARRY_WORTH = 3
 const KNOCKED_WORTH = -14
 
 /** How far ahead of a charge a wall is worth something. */
 const WALL_WITHIN = 260
 const CRUSHED_STEPS = 68
 const PUSHED_STEPS = 30
+
+/** Without light there is no toll, and he has only ducked. */
+export const isTollInVain = ({ hero }: Run, p: Plan) =>
+  p === TOLL && hero.knack?.of === "bellguard" && hero.knack.tolls === 0
+
+/**
+ * What so much light is worth to who keeps it, in health: each is a part of the toll with
+ * all of it, so that one that is struck too soon is a waste.
+ */
+export const lightWorth = (run: Run, tolls: number) =>
+  ((ownStats(run).damage * TOLL_DAMAGE[MOST_TOLLS]) / MOST_TOLLS) *
+  tolls *
+  HOPES
 
 /** `hero` is the one that the bot thinks ahead with. */
 export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
@@ -81,6 +108,8 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
   const isOwn = run.stats.ownAttack === "bellguard"
   let rammed: number[] = []
   let answers = knack.answers
+  let { owed } = knack
+  const isPaying = () => owed > 0 && (hero.move !== "swing" || hero.chain === 3)
   const isSpending = () =>
     !isOwn || (hero.move === "swing" && hero.chain === 3 && !answers)
   const isAhead = (x: number) => (x - hero.x) * hero.facing >= 0
@@ -162,13 +191,16 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       hero.isJumping = false
     },
     step(t) {
-      if (hero.chain === 1) answers = false
+      if (hero.chain === 1 || (owed > 0 && hero.chain === 0)) {
+        answers = false
+        owed = 0
+      }
       if (hero.move !== "knack" || since === Infinity) return
       if (t - since >= DUCK_STEPS) hero.move = "free"
       if (hero.isGrounded) hero.vx *= 0.8
       else hero.vy += DUCK_WEIGHT
     },
-    take(t, isLight) {
+    take(t, isLight, owes) {
       if (hero.move !== "knack" || t < since) return null
       const isRung = t - since < RING_WITHIN
       hero.move = "free"
@@ -178,10 +210,9 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       hero.chain = 2
       hero.chainLeft = 45
       answers = true
-      const isCharged = isLight && tolls < MOST_TOLLS
-      if (isCharged) tolls += 1
-      const worth = RING_WORTH + (isCharged ? TOLL_WORTH : 0)
-      return { worth, isRung }
+      owed = owes
+      if (isLight) tolls = Math.min(MOST_TOLLS, tolls + 1)
+      return { worth: RING_WORTH, isRung }
     },
     calms(foe) {
       const far = Math.hypot(hero.x - foe.x, hero.y - foe.y) - foe.width / 2
@@ -190,7 +221,13 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       return isSteady ? STEADY_CALM_STEPS : CALM_STEPS
     },
     might: () => (isSpending() ? MIGHT[tolls] : 1),
+    edgeOn: ({ id }, t) =>
+      knack.reeling?.foe === id && run.step + t < knack.reeling.until
+        ? REELS_EDGE
+        : 1,
+    pays: () => (isPaying() ? damage * PAID_PART * owed : 0),
     spend() {
+      if (isPaying()) owed = 0
       if (isSpending()) tolls = 0
     },
     clangs(foes, t) {
@@ -206,6 +243,8 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       hero.attackWait = 0
       return strikeToll(foes)
     },
+    promise: () =>
+      lightWorth(run, tolls) + damage * PAID_PART * owed * PAID_HOPES,
     wardsOff: (foe) =>
       isCharging(asIf) && isAhead(foe.x) && foe.mood !== "strike",
     parries(shot) {

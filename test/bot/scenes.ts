@@ -1,7 +1,8 @@
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Game } from "@/src/session/game"
 import { enterRoom } from "@/src/sim/doors"
-import { statsOf } from "@/src/sim/heirs"
+import { type Heir, statsOf } from "@/src/sim/heirs"
+import type { HeroName } from "@/src/sim/heroes"
 import { callHunter } from "@/src/sim/hunter/bell"
 import { parts } from "@/src/sim/parts"
 import { startRun } from "@/src/sim/run"
@@ -20,12 +21,14 @@ import { outfitFor } from "./measure"
 declare const game: Game
 declare const probe: { skip: number; label: () => string; clock: () => number }
 
-const HEIR = { name: "Bot", hero: "bellguard", quirk: "storyteller" } as const
+/** `--hero=warhorse` takes another one. */
+let heir: Heir = { name: "Bot", hero: "bellguard", quirk: "storyteller" }
 /** So much the family has spent: enough to clear rooms. */
 const SPENT = 6000
 /** So many steps belong to what has just happened. */
 const DOOR_STEPS = 30
 const CLEARED_STEPS = 150
+const CARDS_STEPS = 30
 /** It goes on after so many steps, won or not. */
 const LONGEST_IN_ROOM = 60 * 14
 
@@ -36,9 +39,9 @@ const levels = outfitFor(SPENT, 1)
 const newRun = (part: number, random: number, hasSiege = false) =>
   startRun({
     random,
-    heir: HEIR,
+    heir,
     levels,
-    stats: statsOf(HEIR, levels, { worn: {} }),
+    stats: statsOf(heir, levels, { worn: {} }),
     color: 0,
     part,
     holds: hasSiege ? ["siege", "champions"] : undefined,
@@ -59,6 +62,20 @@ const besieged = (): Run => {
     enterRoom(run, at, run.castle.rooms[at].exits[0].door)
     return run
   }
+}
+
+/** The room with the most foes of all castles of this seed. */
+const crowded = (): Run => {
+  const countIn = ({ rooms, castle }: Run, at: number) =>
+    at === castle.boss ? 0 : rooms[at].foes.length
+  const [{ run, at }] = parts
+    .flatMap((_, part) => {
+      const one = newRun(part, 5)
+      return one.rooms.map((__, room) => ({ run: one, at: room }))
+    })
+    .toSorted((a, b) => countIn(b.run, b.at) - countIn(a.run, a.at))
+  enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+  return run
 }
 
 /** The hunter is called into the third room of a castle. */
@@ -84,12 +101,14 @@ const scenes: Readonly<Record<string, () => Run>> = {
     return run
   },
   siege: besieged,
+  crowd: crowded,
   hunter: hunted,
 }
 
 let playing: { name: string; run: Run; bot: Bot } | null = null
 let sinceDoor = 0
 let sinceCleared = Infinity
+let sinceCards = Infinity
 
 /** Takes the hero to the room that it has been in least, of those next to this one. */
 const goOn = (run: Run) => {
@@ -104,7 +123,6 @@ const goOn = (run: Run) => {
 /** What takes its time isn't the game's: speed.mjs leaves it out by its name. */
 function thinkOfBot(run: Run, bot: Bot) {
   run.hero.health = run.stats.health
-  run.finds.offer = null
   run.folk.talk = null
   return { ...NO_BUTTONS, ...bot.input() }
 }
@@ -123,6 +141,7 @@ Object.assign(game, {
     sinceDoor = run.at === before ? sinceDoor + 1 : 0
     const isCleared = run.events.some(({ type }) => type === "cleared")
     sinceCleared = isCleared ? 0 : sinceCleared + 1
+    sinceCards = run.finds.offer?.steps === 0 ? 0 : sinceCards + 1
     // Whoever walks through a part has seen enough of this room.
     const isWalk = parts.some((part) => part.name === name) && !isHall(run)
     const isDone = sinceCleared === CLEARED_STEPS || sinceDoor > LONGEST_IN_ROOM
@@ -137,18 +156,21 @@ probe.label = () => {
   if (!playing) return ""
   if (playing.run.step < DOOR_STEPS) return "a run begins"
   if (sinceDoor < DOOR_STEPS) return "a door"
+  if (sinceCards < CARDS_STEPS) return "three cards"
   return sinceCleared < CLEARED_STEPS ? "a room is cleared" : playing.name
 }
 
 Object.assign(globalThis, {
   sceneNames: Object.keys(scenes),
-  playScene(name: string) {
+  playScene(name: string, hero: HeroName) {
+    heir = { ...heir, hero }
     const { screen } = game
     if (screen.name !== "run") throw new Error("A run has to be there first")
     const run = scenes[name]()
     screen.run = run
     sinceDoor = 0
     sinceCleared = Infinity
+    sinceCards = Infinity
     playing = {
       name,
       run,

@@ -77,7 +77,7 @@ export const showsWayOn = (castle: Castle) =>
   hasClearStart(castle) && hasGoodEnds(castle)
 
 /** How many doors each room is away from this one. */
-const doorsFrom = ({ rooms: all }: Castle, from: number) => {
+export const doorsFrom = ({ rooms: all }: Castle, from: number) => {
   const found = new Map([[from, 0]])
   for (const [room, far] of found) {
     for (const { to } of all[room].exits) {

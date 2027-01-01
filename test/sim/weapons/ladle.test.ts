@@ -3,18 +3,17 @@ import { launch, type ShotLook } from "@/src/sim/shots"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
-import { apart, HALL, lostBy, wield } from "./wield"
+import { apart, HALL, lostBy, stepOut, wield } from "./wield"
 
 const isFree = ({ hero }: Run) => hero.move === "free"
 const swing = (run: Run) => {
   const events = play(run, { attack: true }, 1)
   return [...events, ...playUntil(run, isFree)]
 }
-/** A step back, and then a lunge right out of that. */
+/** A step back out of a blow, and then a lunge right out of that. */
 const answer = (run: Run) => {
-  const events = play(run, { dash: true }, 1)
-  events.push(...playUntil(run, isFree))
-  return [...events, ...swing(run)]
+  stepOut(run)
+  return swing(run)
 }
 const typesOf = (events: ReturnType<typeof play>) =>
   events.map(({ type }) => type)
@@ -61,6 +60,15 @@ describe("the soup ladle", () => {
       expect(run.shots).toEqual([])
     },
   )
+
+  it("serves nothing after a step back from nobody", () => {
+    const run = facing()
+    run.hero.soup = run.stats.ladleful
+    play(run, { dash: true }, 1)
+    playUntil(run, isFree)
+    expect(typesOf(swing(run))).not.toContain("serve")
+    expect(run.hero.soup).toBe(run.stats.ladleful)
+  })
 
   it("can't catch a wave", () => {
     const run = facing()

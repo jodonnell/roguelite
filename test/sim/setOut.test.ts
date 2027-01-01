@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { SCREEN_WIDTH } from "@/src/sim/grid"
+import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
+import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { readPicture, screenAt } from "@/src/sim/rooms/template"
@@ -8,7 +9,7 @@ import type { Run } from "@/src/sim/state"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { Left } from "@/src/sim/leftBehind"
 
-const setOut = (seed: number, gone: number, left?: Left): Run =>
+const setOut = (seed: number, gone: number, left?: Left, part = 0): Run =>
   startRun({
     random: seedRandom(seed),
     heir: { name: "Wren", hero: "bellguard", quirk: "storyteller" },
@@ -16,6 +17,7 @@ const setOut = (seed: number, gone: number, left?: Left): Run =>
     color: 0,
     gone,
     left,
+    part,
   })
 const seeds = Array.from({ length: 60 }, (_, seed) => seed)
 const wayOut = ({ castle }: Run) => {
@@ -25,17 +27,20 @@ const wayOut = ({ castle }: Run) => {
 }
 
 describe("where an heir sets out", () => {
-  it("is on firm ground, on the screen of the way out and near to it", () => {
-    for (const seed of seeds) {
-      const run = setOut(seed, 3)
-      const { hero, rooms: all, at } = run
-      const { box, screen } = wayOut(run).door
-      expect(screenAt(hero.x, hero.y - 1), `seed ${seed}`).toEqual(screen)
-      const away = Math.abs(hero.x - (box.left + box.right) / 2)
-      expect(away, `seed ${seed}`).toBeLessThan(SCREEN_WIDTH / 2)
-      const { grid } = all[at]
-      const under = grid[hero.y / 60][Math.floor(hero.x / 60)]
-      expect(["solid", "platform"], `seed ${seed}`).toContain(under)
+  it("is on firm ground, on the screen of the way on and across from it", () => {
+    for (const part of parts.keys()) {
+      for (const seed of seeds.slice(0, 20)) {
+        const run = setOut(seed, 3, undefined, part)
+        const { hero, rooms: all, at } = run
+        const { box, screen } = wayOut(run).door
+        const hint = `part ${part}, seed ${seed}`
+        expect(screenAt(hero.x, hero.y - 1), hint).toEqual(screen)
+        const away = Math.abs(hero.x - (box.left + box.right) / 2)
+        expect(away, hint).toBeGreaterThan(SCREEN_WIDTH / 2)
+        const { grid } = all[at]
+        const under = grid[hero.y / CELL][Math.floor(hero.x / CELL)]
+        expect(["solid", "platform"], hint).toContain(under)
+      }
     }
   })
 
@@ -66,14 +71,19 @@ describe("what the last heir left there", () => {
     expect(new Set(counts).size).toBeGreaterThan(1)
   })
 
-  it("lies near to where one sets out", () => {
-    for (const seed of seeds) {
-      const run = setOut(seed, 12, { hasWon: true })
-      const chests = startOf(run).props.filter(({ kind }) => kind === "chest")
-      const aways = chests.map(({ x, y }) =>
-        Math.hypot(x - run.hero.x, y - run.hero.y),
-      )
-      expect(Math.min(...aways), `seed ${seed}`).toBeLessThan(SCREEN_WIDTH / 2)
+  it("lies on the way on, where one comes past it", () => {
+    for (const part of parts.keys()) {
+      for (const hasWon of [true, false]) {
+        const run = setOut(7, 12, { hasWon }, part)
+        const before = setOut(7, 12, undefined, part).rooms[run.at].props.length
+        const left = startOf(run).props.slice(before)
+        const { box } = wayOut(run).door
+        expect(left.length, `part ${part}`).toBeGreaterThan(0)
+        for (const { x, y } of left) {
+          expect((x - run.hero.x) * (box.left - x)).toBeGreaterThan(0)
+          expect(Math.abs(y - run.hero.y)).toBeLessThan(4 * CELL)
+        }
+      }
     }
   })
 })

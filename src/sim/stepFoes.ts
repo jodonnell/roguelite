@@ -16,7 +16,7 @@ import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { wrongWayOf } from "./fun/boo"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
-import { stepOil } from "./foes/oil"
+import { glide, stepOil } from "./foes/oil"
 import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
@@ -287,6 +287,7 @@ const stepFoe = (run: Run, foe: Foe) => {
     const before = foe.isTied && [...run.shots]
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     if (before) claimTied(run, before)
+    glide(foe, run)
     claimShots(run, [foe])
   }
   if (!flies) {

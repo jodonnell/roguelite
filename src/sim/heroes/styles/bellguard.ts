@@ -26,7 +26,7 @@ const BLOWS: readonly ((stats: Stats) => Partial<Stats> | null)[] = [
   ({ over, lunge }) => ({ over: over + 60, lunge: lunge * 1.4 }),
   // Down with all his weight. He stands so firmly that a hit doesn't stop him.
   ({ damage, push, windup, active, recovery, lunge, steadiness }) => ({
-    damage: damage * 1.4,
+    damage: damage * 2,
     push: push * 2.6,
     windup: Math.round(windup * 2.4),
     active: active + 1,

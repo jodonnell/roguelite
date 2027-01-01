@@ -15,13 +15,14 @@ const fullest = (gone: number, random: number) => {
 }
 
 describe("the second castle", () => {
-  it("is fuller than the first, and never as full as the third may be", () => {
+  it("is fuller than the first, but only by a small step", () => {
     const seeds = Array.from({ length: 20 }, (_, i) => i)
     const of = (gone: number) =>
       Math.max(...seeds.map((seed) => fullest(gone, seed)))
     const [first, second, third] = [of(0), of(1), of(2)]
     expect(second).toBeGreaterThan(first)
-    // The step up to it is no higher than the one after it.
-    expect(second - first).toBeLessThanOrEqual(third - second)
+    expect(third).toBeGreaterThanOrEqual(second)
+    // It is a small step: see `youngFamily.test.ts` for those after it.
+    expect(second - first).toBeLessThanOrEqual(1)
   })
 })

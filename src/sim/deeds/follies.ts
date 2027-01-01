@@ -1,3 +1,4 @@
+import { roomsSeen } from "@/src/sim/entrance"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { type Deed, gold, hasFallen, health } from "./deed"
 
@@ -13,8 +14,7 @@ export const follies = {
     name: "A Short Reign",
     how: "Fall in the first room, in the first half minute.",
     reward: { type: "first", name: "Oops" },
-    inRun: (run) =>
-      hasFallen(run) && run.at === run.castle.start && run.step < HASTY,
+    inRun: (run) => hasFallen(run) && roomsSeen(run) <= 1 && run.step < HASTY,
   },
   stillLife: {
     name: "Still Life with Heir",

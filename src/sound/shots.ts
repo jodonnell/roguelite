@@ -40,6 +40,26 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     noise(synth, { from: 1700, to: 500, length: 0.2, loud: 0.26, q: 1 })
     tone(synth, { from: 240, to: 90, length: 0.12, loud: 0.24 })
   },
+  broth(synth) {
+    gulp(synth, { from: 300, to: 90, length: 0.16, loud: 0.34 })
+    noise(synth, { from: 1100, to: 400, length: 0.2, loud: 0.3, q: 1.2 })
+  },
+  /** A dome that has met a wall. */
+  cloche(synth) {
+    bell(synth, { pitch: vary(523, 0.03), length: 0.7, loud: 0.3, bent: 0.03 })
+    thump(synth, 120, 0.3, 0.12)
+  },
+  plate(synth) {
+    noise(synth, { from: 3000, to: 1200, length: 0.08, loud: 0.26, q: 0.8 })
+    for (const after of [0, 0.05, 0.11]) {
+      const pitch = vary(1480, 0.16)
+      bell(synth, { pitch, after, length: 0.12, loud: 0.18, bent: 0.05 })
+    }
+  },
+  pudding(synth) {
+    thump(synth, 78, 0.5, 0.26)
+    gulp(synth, { from: 210, to: 60, length: 0.24, loud: 0.4 })
+  },
   charm: (synth) => tinkle(synth, 3, 0.05),
   /** It isn't hurt, but it has something to say. */
   chick(synth) {
@@ -74,12 +94,33 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     bar(synth, { pitch: 330, length: 0.18, loud: 0.3 })
     jingle(synth, 4, 0.12, 0.05)
   },
+  /** A spring, and a small bell that is offended. */
+  alarm(synth) {
+    bell(synth, {
+      pitch: vary(1175, 0.04),
+      length: 0.24,
+      loud: 0.16,
+      bent: 0.04,
+    })
+    jingle(synth, 3, 0.1, 0.05)
+  },
+  /** It was only a dream, and mostly wool. */
+  sheep(synth) {
+    flap(synth, { pitch: 620, loud: 0.3, length: 0.1 })
+    squeak(synth, { from: 466, to: 392, after: 0.04, length: 0.12, loud: 0.16 })
+  },
   /** A heel, and then the rest of it. */
   boot(synth) {
     thump(synth, 130, 0.4)
     knock(synth, { pitch: 300, after: 0.07, loud: 0.2 })
   },
   /** It has a heel of glass. */
+  /** Good silver, on a floor that isn't used to it. */
+  spoon(synth) {
+    const pitch = vary(1320, 0.1)
+    bell(synth, { pitch, length: 0.2, loud: 0.16, bent: 0.04 })
+    bell(synth, { pitch: pitch * 1.3, after: 0.07, length: 0.1, loud: 0.08 })
+  },
   slipper(synth) {
     bar(synth, { pitch: 988, length: 0.1, loud: 0.24 })
     knock(synth, { pitch: 420, after: 0.05, loud: 0.16 })

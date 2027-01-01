@@ -80,6 +80,12 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
       [70],
     ],
     happens: { 20: (run) => throwAt(run) },
+    // She swings at nobody: her bees leave one sooner after the other.
+    next: {
+      floor: "..@.....c..",
+      hero: "beekeeper",
+      beats: [[30], [34, "right"], [90, "attack"], [70]],
+    },
   },
   partingWord: {
     floor: ".@....c..c.",

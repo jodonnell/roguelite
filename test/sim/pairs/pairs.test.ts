@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import { hitBack } from "@/src/sim/chick"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
+import { willBurn } from "@/src/sim/foes/puddlewick"
 import { NO_HELP } from "@/src/sim/help"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type PairName, pairs } from "@/src/sim/pairs"
@@ -38,9 +40,21 @@ const TEAMS: Readonly<Record<PairName, readonly [Placed, Placed]>> = {
     ["buttress", 6, 0],
     ["dingle", 9, 4],
   ],
+  lightsOut: [
+    ["lumbago", 5, 0],
+    ["overdue", 9, 2],
+  ],
   pincers: [
     ["candleback", -5, 0],
     ["buttress", 5, 0],
+  ],
+  shownOut: [
+    ["puddlewick", 4, 0],
+    ["overdue", 7, 3],
+  ],
+  skittles: [
+    ["crumbailiff", 8, 0],
+    ["sloshpot", 6, 0],
   ],
   torch: [
     ["biter", 6, 5],
@@ -88,9 +102,10 @@ const meet = (
   return { run, hero, lead, mate }
 }
 
+/** What burns on the floor may burn on: one sees it, and it goes nowhere. */
 const isAtRest = (run: Run) =>
   foesOf(run).every(({ bond, mood }) => !bond && mood !== "strike") &&
-  run.shots.length === 0
+  run.shots.every(({ look }) => look === "puddle")
 /** Plays on until the two of them have struck. */
 const untilStrike = (name: PairName) => {
   const met = meet(name)
@@ -305,6 +320,132 @@ describe("Pincers", () => {
     playUntil(run, () => lead.mood === "rest")
     expect(foesOf(run)).toHaveLength(2)
     expect(lead.health).toBe(1)
+  })
+})
+
+describe.each(["lightsOut", "shownOut"] as const)("two at %s", (name) => {
+  it("don't begin where nobody could jump over the ghost", () => {
+    const { run, lead, mate } = meet(name, [], { pairRest: 3 })
+    const { grid } = run.rooms[run.at]
+    const floor = run.hero.y / CELL
+    grid[floor - 5].fill("solid")
+    mate.y = run.hero.y - CELL
+    play(run, {}, 5)
+    expect(run.pairRest).toBe(0)
+    expect(lead.bond).toBeNull()
+  })
+})
+
+describe("Lights Out", () => {
+  /** Plays until it is dark, with a hero that stands right under the lamp. */
+  const underTheLamp = () => {
+    const met = meet("lightsOut")
+    met.hero.x = met.lead.x
+    playUntil(met.run, () => met.lead.mood === "strike")
+    return met
+  }
+
+  it("has the ghost sweep through the one place where there is light", () => {
+    const { run, hero, mate } = underTheLamp()
+    play(run, {}, 3)
+    expect(hero.health).toBe(run.stats.health)
+    expect(mate.mood).toBe("windup")
+    playUntil(run, () => isAtRest(run))
+    expect(hero.health).toBeLessThan(run.stats.health)
+  })
+
+  it("leaves time between the dark and the sweep to see her, and to jump", () => {
+    const { run, mate } = underTheLamp()
+    let steps = 0
+    playUntil(run, () => {
+      steps += 1
+      return mate.mood === "strike"
+    })
+    expect(steps).toBeGreaterThan(STEPS_PER_SECOND / 3)
+    expect(dodges(run, isAtRest)).toBe(true)
+  })
+
+  it("does the ghost no harm, who can read in the dark", () => {
+    const { run, mate } = underTheLamp()
+    const { health } = mate
+    play(run, {}, 3)
+    expect(mate.health).toBe(health)
+  })
+})
+
+describe("Shown Out", () => {
+  it("comes from both sides", () => {
+    const { hero, lead, mate } = untilStrike("shownOut")
+    expect((lead.x - hero.x) * (mate.x - hero.x)).toBeLessThan(0)
+    expect(mate.facing).toBe(Math.sign(hero.x - mate.x))
+  })
+
+  it("warns of just the wax that will burn, whatever the candle did before", () => {
+    const { run, lead } = meet("shownOut")
+    run.hero.safeSteps = 1e6
+    lead.attack = "round"
+    playUntil(run, () => lead.mood === "strike")
+    const warned = willBurn(lead, run.rooms[run.at].grid).map(({ x }) => x)
+    const burnt = new Set<number>()
+    for (let i = 0; i < 60; i += 1) {
+      play(run, {}, 1)
+      for (const { look, x } of run.shots) if (look === "puddle") burnt.add(x)
+    }
+    expect(burnt.size).toBeGreaterThan(0)
+    for (const x of burnt) expect(warned).toContain(x)
+  })
+
+  it("leaves room between the last of the wax and where she came from", () => {
+    for (const away of [2, 2.5, 3, 3.5, 4, 5, 6]) {
+      const run = runIn(HALL)
+      const { hero } = run
+      hero.safeSteps = 1e6
+      const [lead, mate] = [
+        createFoe("puddlewick", 1, hero.x + away * CELL, hero.y),
+        createFoe("overdue", 2, hero.x + 7 * CELL, hero.y - 3 * CELL),
+      ]
+      foesOf(run).push(lead, mate)
+      for (const foe of [lead, mate]) {
+        Object.assign(foe, { moodSteps: 25, facing: -1, isGrounded: true })
+      }
+      play(run, {}, 1)
+      if (!lead.bond) continue
+      playUntil(run, () => lead.mood === "strike")
+      const wax = willBurn(lead, run.rooms[run.at].grid).map(({ x }) => x)
+      const free = Math.min(...wax) - mate.x
+      expect(free, `${away} cells away`).toBeGreaterThan(2.5 * CELL)
+    }
+  })
+
+  it("warns for longer than the candle does alone", () => {
+    const alone = runIn(HALL)
+    const candle = createFoe("puddlewick", 1, alone.hero.x + 240, alone.hero.y)
+    foesOf(alone).push(candle)
+    const count = (run: Run, foe: Foe) => {
+      let steps = 0
+      playUntil(run, () => {
+        if (foe.mood === "windup") steps += 1
+        return foe.mood === "strike"
+      })
+      return steps
+    }
+    expect(untilStrike("shownOut").warned).toBeGreaterThan(
+      1.4 * count(alone, candle),
+    )
+  })
+
+  it("is down on the floor with her before she sweeps", () => {
+    const { lead, mate } = untilStrike("shownOut")
+    expect(lead.y - mate.y).toBeLessThan(CELL / 4)
+  })
+
+  it("has the ghost singe herself in the wax, if she gets nobody", () => {
+    const { run, hero, mate } = untilStrike("shownOut")
+    hero.y -= 7 * CELL
+    const { health } = mate
+    playUntil(run, () => mate.mood === "rest")
+    expect(mate.health).toBeLessThan(health)
+    expect(mate.dazedSteps).toBeGreaterThan(STEPS_PER_SECOND)
   })
 })
 
@@ -525,5 +666,51 @@ describe("a pot that stands in a pit", () => {
       }
     }
     expect(wasCarried).toBe(true)
+  })
+})
+
+describe("a pot that is bowled", () => {
+  const bowled = () => {
+    const met = untilStrike("skittles")
+    play(met.run, {}, 6)
+    return met
+  }
+
+  it("goes on past a hero who jumps, and sees stars at the wall", () => {
+    const { run, mate } = bowled()
+    const { x } = run.hero
+    playUntil(run, () => mate.bond === null)
+    expect(mate.x).toBeLessThan(x)
+    expect(mate.dazedSteps).toBeGreaterThan(0)
+  })
+
+  it.each([1, 1000])("is paid back to the pie by a blow of %i", (damage) => {
+    const { run, lead, mate } = bowled()
+    const { health } = lead
+    hurtFoe(run, mate, damage, 1)
+    playUntil(run, () => lead.health < health)
+    expect(lead.dazedSteps).toBeGreaterThan(0)
+  })
+
+  it("pays nobody back if the blow comes before it is thrown", () => {
+    const { run, lead, mate, hero } = meet("skittles")
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.mood === "windup")
+    hurtFoe(run, mate, 1, 1)
+    play(run, {}, 30)
+    expect(run.shots.filter(({ isFriendly }) => isFriendly)).toEqual([])
+  })
+
+  it("stays where there is no floor for it to roll on", () => {
+    const { run, hero, lead, mate } = meet("skittles")
+    Object.assign(run, { pairRest: 0 })
+    for (const foe of [lead, mate]) {
+      Object.assign(foe, { bond: null, attack: "", mood: "idle" })
+      foe.moodSteps = 25
+    }
+    const { grid } = run.rooms[run.at]
+    const between = Math.floor((hero.x + 3 * CELL) / CELL)
+    for (const row of grid.slice(-1)) row[between] = "empty"
+    expect(pairs.skittles.fits({ lead, mate }, run)).toBe(false)
   })
 })

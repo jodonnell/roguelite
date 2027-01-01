@@ -1,4 +1,4 @@
-import { expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { type GateDoor, gateDoors } from "@/src/session/places"
@@ -119,13 +119,19 @@ const session = (seed: number) => {
 /** How many runs were gone on with, in all of these families. */
 let goneOnWith = 0
 
+const recorded = new Map<number, Replay[]>()
+
 // One at a time, as each takes a few seconds.
-it.each([31, 15])(
-  "goes on and plays back as it was, whenever the page was closed: family %i",
-  (seed) => {
+describe.each([45, 15])("family %i", (seed) => {
+  it("goes on as it was, whenever the page was closed", () => {
     const replays = session(seed)
+    recorded.set(seed, replays)
     goneOnWith += replays.filter(({ start }) => "run" in start).length
-    for (const replay of replays) {
+    expect(replays.length).toBeGreaterThan(0)
+  })
+
+  it("plays all of that back as it was", () => {
+    for (const replay of recorded.get(seed) ?? []) {
       const player = createPlayer(JSON.parse(JSON.stringify(replay)) as Replay)
       while (player.play());
       expect({ at: replay.at, strayed: player.strayed }).toEqual({
@@ -133,8 +139,8 @@ it.each([31, 15])(
         strayed: null,
       })
     }
-  },
-)
+  })
+})
 
 // Not everybody gets to a door. If nobody does any more, they need other seeds.
 it("has somebody who went on with a run", () => {

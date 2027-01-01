@@ -225,6 +225,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   // He runs on: see `runaways.ts`.
   bridegone: PLAIN,
+  butlerfly: {
+    most: "clatters",
+    but: { sails: ["farTail", "nearTail", "napkin"] },
+  },
   buttress: { most: "topples", but: { clatters: ["horn"] }, apart: 2 },
   candleback: {
     most: "sinks",
@@ -309,6 +313,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
   },
   // Its back gives way bone by bone, and its hat comes down last.
+  // He goes to bed: see `bedtime.ts`.
+  insomniarch: PLAIN,
   lumbago: {
     most: "topples",
     but: {
@@ -364,6 +370,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   stenotaph: PLAIN,
   // Nor does he: see `nobodysLamp.ts`.
   nobody: PLAIN,
+  // Her pens go all over the place, and the wax stays where it is.
+  notarantula: {
+    most: "clatters",
+    but: {
+      topples: ["belly", "chest"],
+      springs: ["head", "knot"],
+      sails: ["bands", "quill"],
+    },
+    apart: 1,
+  },
   sloshpot: {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },

@@ -45,6 +45,13 @@ const LORDS = {
     instead: { nip: "scuttle", pounce: "hang", pull: "toll", guest: "toll" },
     ideas: { guest: "guest" },
   },
+  butlerfly: {
+    known: ["china", "cloche", "napkin", "above", "cloth", "pudding"],
+    // All that he had on his tray, and no longer could hold.
+    as: { round: "china" },
+    // His tails are still folded, and the pudding isn't lit.
+    instead: { above: "china", cloth: "china", pudding: "cloche" },
+  },
   huffkin: {
     known: ["barge", "puffs", "chord", "pogo", "rope", "umbrella"],
     // He hops about on her pipe, and she still needs that.
@@ -80,6 +87,7 @@ const LORDS = {
     // He has to get to the chimneys first, and begins with the string short.
     instead: { pots: "boots", string: "feet" },
   },
+  insomniarch: { known: ["snuff", "crook", "sheep", "clocks"] },
   stenotaph: {
     known: [
       "stamp",
@@ -96,6 +104,9 @@ const LORDS = {
     // An echo of the hero's own words is nothing that he does.
     instead: { stop: "cross", stays: "cross", echo: "cross" },
     ideas: { stop: "stop", stays: "stays" },
+  },
+  notarantula: {
+    known: ["bath", "carpet", "silver", "cat"],
   },
   nobody: { known: ["slap", "sweep", "clap"] },
   tallboyar: {

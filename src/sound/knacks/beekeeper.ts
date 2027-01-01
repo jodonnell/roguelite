@@ -48,6 +48,17 @@ export const beekeeper: KnackSounds = {
     tone(synth, { from: 210, to: 90, length: 0.16, loud: 0.35 })
     noise(synth, { from: 1800, to: 700, length: 0.09, loud: 0.2 })
   },
+  // All of them at once, and higher and higher.
+  roused(synth) {
+    swarm(synth, 240, 760, 0.34)
+    tone(synth, { from: 180, to: 540, length: 0.24, loud: 0.22 })
+  },
+  // One blow, and it was all three.
+  avenged(synth) {
+    tone(synth, { from: 170, to: 55, length: 0.24, loud: 0.5 })
+    noise(synth, { from: 2600, to: 700, length: 0.1, loud: 0.32 })
+    swarm(synth, 700, 300, 0.26)
+  },
   part(synth) {
     const from = vary(700, 0.1)
     tone(synth, { from, to: from * 0.4, length: 0.09, loud: 0.2 })

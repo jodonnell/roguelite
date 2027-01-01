@@ -3,6 +3,7 @@ import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
+import type { Stats } from "@/src/sim/stats"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import { craftIn } from "@/src/sim/craft"
@@ -24,9 +25,7 @@ import {
  */
 
 /** They go home soon if she doesn't send them again: none of them fights alone. */
-export const STINGS = 4
-/** So long until she can point again. */
-export const POINT_STEPS = 14
+const STINGS = 4
 const POINTS_FAR = 900
 /** Whoever is a little to the side of where it points is meant as well. */
 const LEAST_AHEAD = 0.45
@@ -107,30 +106,48 @@ export const send = (state: BeekeeperKnack, run: Run, foe: Foe) => {
 }
 
 /** Whether she points in this step, which is all the swing that she has. */
-export const hasPointed = ({ hero: { knack } }: Pick<Run, "hero">) =>
-  knack?.of === "beekeeper" && knack.rest === POINT_STEPS
+export const hasPointed = ({ hero: { knack }, stats }: Run) =>
+  knack?.of === "beekeeper" && knack.rest === stats.beeRest
 
 /**
  * For so long after she pointed her dipper bats away what flies at her, and knocks at
  * whatever isn't alive.
  */
 const BATS_STEPS = 8
+/** So far to each side it gets what hangs over her, while she holds it up. */
+const UP_ASIDE = 70
 
-/** Where the dipper is while it does that. */
-export const dipperBox = ({ hero, stats }: Run): Box | null => {
-  const { knack } = hero
-  if (knack?.of !== "beekeeper" || knack.rest <= POINT_STEPS - BATS_STEPS) {
-    return null
+/** All that she could dab honey on from where she is, ahead of her or over her. */
+export const inDipperReach = (
+  hero: Hero,
+  { reach, over }: Pick<Stats, "reach" | "over">,
+): Box => {
+  const { x, y, facing, height, width, held } = hero
+  if (held.up) {
+    return {
+      left: x - UP_ASIDE,
+      right: x + UP_ASIDE,
+      top: y - height - reach,
+      bottom: y - height / 2,
+    }
   }
-  const { x, y, facing, height, width } = hero
-  const tip = x + facing * stats.reach
+  const tip = x + facing * reach
   const heel = x - (facing * width) / 2
   return {
     left: Math.min(tip, heel),
     right: Math.max(tip, heel),
-    top: y - height * 1.3,
+    top: y - height - over,
     bottom: y,
   }
+}
+
+/** Where the dipper is while it does that. */
+export const dipperBox = ({ hero, stats }: Run): Box | null => {
+  const { knack } = hero
+  if (knack?.of !== "beekeeper" || knack.rest <= stats.beeRest - BATS_STEPS) {
+    return null
+  }
+  return inDipperReach(hero, stats)
 }
 
 const bat = (state: BeekeeperKnack, run: Run) => {
@@ -154,7 +171,7 @@ const point = (state: BeekeeperKnack, run: Run) => {
   hero.attackWait = 0
   hero.struck = []
   hero.swings += 1
-  state.rest = POINT_STEPS
+  state.rest = run.stats.beeRest
   tell(run, "point", middleOf(hero))
 }
 

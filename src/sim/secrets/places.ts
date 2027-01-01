@@ -184,8 +184,10 @@ const taken = (run: Run, at: number): Box[] => {
     ...[...props, ...lecterns, ...worn].map((one) =>
       grow(around(one, CELL / 2, CELL), FROM_OTHERS),
     ),
-    // Some secrets ask for patience, and nobody has that under a trap.
+    // Some secrets ask for patience, and nobody has that under a trap. A dare sleeps as
+    // long as one leaves its silver alone.
     ...traps.flatMap((trap) => {
+      if (trap.isAsleep) return []
       const { x, y } = farOf(trap)
       const own = trap.plan.far
         ? [grow({ left: x, right: x, top: y, bottom: y }, CELL)]

@@ -5,6 +5,7 @@ import type { PairName } from "@/src/sim/pairs"
 import { chickHeight, PASSES } from "@/src/sim/pairs/doubles"
 import { marksOf } from "@/src/sim/pairs/fitting"
 import { floorUnder } from "@/src/sim/finds/harm"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { NO_LEAD } from "./foes/pieces"
@@ -104,7 +105,7 @@ const drawStars = (g: Graphics, at: Place, wide: number, turn: number) => {
 /** Of two that carry one another, or move together, only one shows the warning. */
 const ONE_WARNS: Readonly<Record<"lead" | "mate", readonly PairName[]>> = {
   lead: ["airMail", "hungHat", "doubles"],
-  mate: ["bellwether", "fitting"],
+  mate: ["bellwether", "fitting", "skittles"],
 }
 export const isWarnedBy = ({ bond }: Foe) => {
   if (!bond) return true
@@ -206,6 +207,18 @@ export const createPairsView = (): PairsView => {
         const middle = (a.x + b.x) / 2
         drawArrows(lines, a, lead.facing, middle, lead.moodSteps)
         drawArrows(lines, b, mate.facing, middle, lead.moodSteps)
+      }
+      // Where she is going to sweep: through the light, or up to the flames.
+      if (pair === "lightsOut" && beat > 0 && mate.mood === "windup") {
+        drawArrows(lines, b, mate.facing, 2 * a.x - b.x, mate.moodSteps)
+      }
+      if (pair === "shownOut" && beat > 0 && mate.mood === "windup") {
+        drawArrows(lines, b, mate.facing, a.x, mate.moodSteps)
+      }
+      if (pair === "skittles" && beat === 1) {
+        // All along the floor that the pot is about to roll over.
+        const end = b.x + mate.facing * 7 * CELL
+        drawArrows(lines, b, mate.facing, end, lead.moodSteps)
       }
       if (pair === "bellwether" && beat > 0) {
         const neck = { x: a.x + lead.facing * 14, y: a.y - lead.height * 0.35 }

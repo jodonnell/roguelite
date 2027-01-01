@@ -89,9 +89,10 @@ describe("the castle of the first heir", () => {
   it("is the same whatever the seed", () => {
     const roomsOf = (seed: number) => begin(seed).castle.rooms
     expect(roomsOf(1)).toEqual(roomsOf(2))
-    expect(roomsOf(1).map(({ template }) => template)).toEqual(
-      FIRST_CASTLE.map(({ template }) => template),
-    )
+    expect(roomsOf(1).map(({ template }) => template)).toEqual([
+      ...FIRST_CASTLE.map(({ template }) => template),
+      "frontHall",
+    ])
   })
 
   it("has a way to each of its rooms, and the boss at its end", () => {
@@ -180,7 +181,9 @@ describe("the first rooms", () => {
   it("aren't left without a jump, or without a blow", () => {
     for (const key of ["jump", "attack"] as const) {
       for (const seed of SEEDS) {
-        expect([...mash(begin(seed), [key])], key).toEqual(["cloakroom"])
+        const seen = mash(begin(seed), [key])
+        seen.delete("frontHall")
+        expect([...seen], key).toEqual(["cloakroom"])
       }
     }
   })

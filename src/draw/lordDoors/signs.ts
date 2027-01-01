@@ -207,6 +207,86 @@ const sock: Glass = [
   },
 ]
 
+/** Somebody was left a box. What was in it went to somebody else. */
+const empties: Glass = [
+  {
+    points: box(-42, -38, 76, 38),
+    colors: ["#8a5a72", "#7c4e6a"],
+    isSharp: true,
+    light: 0.72,
+    outer: 5,
+    cut: strips(Math.PI / 2, 19),
+    inner: 2.4,
+    painted: { ...LEATHER, strokes: [spot(ring(-4, -20, 5, 6), "#241030")] },
+  },
+  {
+    points: [-46, -38, 34, -40, 44, -62, -32, -64],
+    colors: ["#9a6a80"],
+    isSharp: true,
+    light: 0.78,
+    outer: 5,
+    painted: LEATHER,
+  },
+  {
+    // A receipt for it, and half of a seal
+    points: [30, -2, 42, -24, 70, -18, 60, 2],
+    colors: ["#f4e4c0"],
+    light: 0.9,
+    outer: 4,
+    painted: {
+      ...PAPER,
+      strokes: [line([44, -16, 58, -13], 2.4), line([41, -9, 54, -6], 2.4)],
+    },
+  },
+  {
+    points: ellipse(58, -3, 9, 6),
+    colors: ["#b0409c"],
+    light: 0.9,
+    outer: 3.4,
+  },
+]
+
+/** Warm milk, which was brought to him. By now it has a skin on it. */
+const milk: Glass = [
+  {
+    points: [-20, -62, 20, -62, 15, 0, -15, 0],
+    colors: ["#9fc4f0", "#fff4e0", "#e8d4c0"],
+    isSharp: true,
+    light: 0.9,
+    outer: 5,
+    inner: 2.4,
+    cut: (_, y) => (y < -47 ? 0 : y < -41 ? 2 : 1),
+    painted: {
+      deep: "#6a58a0",
+      high: "#fffdf0",
+      round: 8,
+      strokes: [
+        spot(ring(3, -44, 7, 2.4), "#8a5a80", { strength: 0.7 }),
+        spot(ring(-9, -43, 3, 1.6), "#8a5a80", { strength: 0.7 }),
+      ],
+    },
+  },
+]
+
+/** A spoon for the soup. Somebody left before it. */
+const spoon: Glass = [
+  {
+    points: [
+      -30, -8, -34, -24, -20, -36, -4, -30, 8, -34, 40, -58, 47, -52, 12, -24,
+      4, -8, -14, 0,
+    ], // prettier-ignore
+    colors: ["#b8c8f4"],
+    light: 0.9,
+    outer: 5,
+    painted: {
+      deep: "#3c3c90",
+      high: "#ffffff",
+      round: 8,
+      strokes: [line([-25, -12, -25, -22, -16, -28], 4, { paint: "light" })],
+    },
+  },
+]
+
 export const signs: Partial<Record<RoomName, Glass>> = {
   bellChamber: purse,
   organLoft: muffs,
@@ -214,7 +294,10 @@ export const signs: Partial<Record<RoomName, Glass>> = {
   topDrawer: sock,
   weighHouse: weight,
   longRoofs: glove,
+  longTable: spoon,
   recordHall: letter,
+  lastWill: empties,
+  wakingRoom: milk,
 }
 
 /** So high is each of the candles that others have lit. */

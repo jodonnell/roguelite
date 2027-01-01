@@ -329,6 +329,8 @@ describe("a flower that is open", () => {
 
   it("stays open if its catch falls while it holds it", () => {
     const { run, flower } = withFlower(HERE)
+    // For a first heir, no Candleback that falls spills its candle.
+    run.gone = 0
     const [foe] = foesOf(run)
     foe.x = flower().x
     flower().isOpen = true

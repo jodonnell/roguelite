@@ -12,6 +12,7 @@ import { holdersOf, isHere } from "./hunter/hunter"
 import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
 import { isGoingIn } from "./lordDoors"
+import { LAST_PART } from "./parts"
 import { type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import { type RoomName, rooms } from "./rooms"
@@ -65,6 +66,8 @@ const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
 /** So many come, as in a wave, and one more to a hall that is larger. */
 const SECOND = [2, 4] as const
+/** In the first part, no second group is larger than this for heir 2, and one more for every third heir. */
+const SECOND_AT_FIRST = 2
 /** From here on there are three waves, and a champion comes with the last. */
 const FAR = 0.5
 /** So many come in a wave, where they are kind and where they are bold. */
@@ -167,9 +170,12 @@ const besiege = (
   prepare(room, plan, { gates: gatesOf(plan, exits), waves, hasLord: isLed })
 }
 
-const secondOf = ({ boldness, screens }: Room) =>
-  Math.round(byBoldness(boldness, ...SECOND)) +
-  (screens.length > SECOND_LEAST_SCREENS ? 1 : 0)
+const secondOf = ({ boldness, screens }: Room, most: number) =>
+  Math.min(
+    most,
+    Math.round(byBoldness(boldness, ...SECOND)) +
+      (screens.length > SECOND_LEAST_SCREENS ? 1 : 0),
+  )
 
 const hasLord = ({ foes }: Room) => foes.some(({ reign }) => reign)
 
@@ -178,7 +184,10 @@ const isFit = ({ foes }: Room) =>
   foes.length >= LEAST_FOES &&
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
-/** No more halls of a part shut than these, with the one that has a hoard. */
+/**
+ * No more halls of a part shut than these, with the one that has a hoard. But in the last
+ * part all do that nobody gets around: there, one can't run past anybody.
+ */
 const MOST_SHUT = 2
 
 /** The halls that nobody gets around on the way to the lord, the last of them first. */
@@ -210,11 +219,12 @@ export const sendMore = (
   plans: readonly Plan[],
   almanac: Almanac,
   holds: readonly Attraction[],
-  part: number,
+  { part, gone }: Readonly<{ part: number; gone: number }>,
   /** Halls in which no second group comes. */
   inOneGo: readonly RoomName[] = [],
 ) => {
   const { rooms: places } = castle
+  const most = part === 0 ? SECOND_AT_FIRST + Math.floor(gone / 3) : Infinity
   // Where there is a champion, it is the end of the fight.
   const halls = built.flatMap((room, i) =>
     rooms[places[i].template].kind === "hall" && !hasLord(room) && isFit(room)
@@ -233,13 +243,20 @@ export const sendMore = (
   const guarded = onlyWays(castle, part === 0 ? LEAST_AWAY : 1)
     .filter((i) => !built[i].siege?.gates.length)
     .filter((i) => rooms[places[i].template].kind === "hall" && isFit(built[i]))
-  for (const i of guarded.slice(0, MOST_SHUT - shutting)) {
+  const usual = Math.max(0, MOST_SHUT - shutting)
+  const shutHere = part === LAST_PART ? guarded : guarded.slice(0, usual)
+  for (const [n, i] of shutHere.entries()) {
     const room = built[i]
-    const count = secondOf(room)
+    const count = secondOf(room, most)
+    // Those beyond that have as many to fight as if they had no gates.
+    const isSmall = room.screens.length < SECOND_LEAST_SCREENS
+    const isAsEver = n >= usual && isSmall
     // A champion is the end of the fight here too.
     const isOneGo = inOneGo.includes(places[i].template)
     const waves =
-      hasLord(room) || isOneGo ? [] : [drawGuests(keeper, room, count, almanac)]
+      hasLord(room) || isOneGo || isAsEver
+        ? []
+        : [drawGuests(keeper, room, count, almanac)]
     const gates = gatesOf(plans[i], places[i].exits)
     prepare(room, plans[i], { gates, waves, isGuard: true })
   }
@@ -249,7 +266,7 @@ export const sendMore = (
     const isKind = room.boldness === 0
     const isSmall = room.screens.length < SECOND_LEAST_SCREENS
     if (room.siege || isKind || isSmall) continue
-    const count = secondOf(room)
+    const count = secondOf(room, most)
     const second = drawGuests(keeper, room, count, almanac)
     prepare(room, plans[i], { gates: [], waves: [second] })
   }

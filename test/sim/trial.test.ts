@@ -1,3 +1,4 @@
+import { enterRoom } from "@/src/sim/doors"
 import { describe, expect, it } from "vitest"
 import type { GameEvent } from "@/src/sim/events"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
@@ -22,11 +23,11 @@ const kindsIn = ({ castle }: ReturnType<typeof begin>) =>
   castle.rooms.map(({ template }) => rooms[template].kind)
 
 describe("a hero whom the family has never sent", () => {
-  it("begins in a room to try itself out in, and no other hero does", () => {
+  it("comes into a room to try itself out in first, and no other hero does", () => {
     for (const seed of seeds) {
       const run = begin(seed, true)
-      expect(kindsIn(run).indexOf("trial")).toBe(run.castle.start)
-      expect(kindsIn(run)).not.toContain("start")
+      const [{ to }] = run.castle.rooms[run.castle.start].exits
+      expect(kindsIn(run).indexOf("trial")).toBe(to)
       expect(kindsIn(begin(seed, false))).not.toContain("trial")
     }
   })
@@ -42,6 +43,9 @@ describe("a hero whom the family has never sent", () => {
       gone: 3,
       isNew: true,
     })
+    const [{ to, by }] = run.castle.rooms[run.at].exits
+    enterRoom(run, to, by)
+    run.hero.safeSteps = 0
     return { run, foes: run.rooms[run.at].foes }
   }
   const names = Object.keys(heroes) as HeroName[]

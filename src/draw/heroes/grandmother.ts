@@ -26,6 +26,8 @@ import {
   once,
 } from "./moves"
 import { easeOut, overshoot, swingOver } from "../pose"
+import { blowStats, swingPhase } from "@/src/sim/hero"
+import { canAnswer, isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
 import type { Run } from "@/src/sim/state"
 
@@ -172,6 +174,56 @@ const onGuard = (breath: number): Change => ({
   farHandX: -50,
   farHandY: -100,
 })
+/**
+ * A blow has just missed her: she sinks back behind her own point, all of her a spring.
+ * It is the one moment in which her next lunge is a riposte.
+ */
+const coiled: Change = {
+  lean: -0.24,
+  tall: 0.84,
+  bodyX: -26,
+  bodyY: 8,
+  bodyTurn: -0.1,
+  helmTurn: 0.16,
+  ...hold(-30, -98, 0.3),
+  farHandX: 56,
+  farHandY: -92,
+  nearLegX: 46,
+  nearLegY: -4,
+  nearLegTurn: -0.55,
+  farLegX: -24,
+  farLegTurn: 0.45,
+}
+/** And out of that she flies, in one line from her heel to her point. */
+const fleche: Change = {
+  lean: 0.5,
+  tall: 1.06,
+  bodyX: 20,
+  bodyY: -2,
+  bodyTurn: 0.06,
+  helmTurn: -0.38,
+  ...hold(84, -94, -0.56),
+  farHandX: -84,
+  farHandY: -84,
+  nearLegX: 34,
+  nearLegY: -14,
+  nearLegTurn: -0.95,
+  farLegX: -14,
+  farLegY: -2,
+  farLegTurn: 1,
+}
+/** She stands in it for a moment, as on a picture. */
+const stretched: Change = { ...thrust(-0.05, 0.86), farLegTurn: 1.15 }
+
+const riposte = (run: Run) => {
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
+  const phase = swingPhase(hero, stats)
+  // She was coiled as she stepped back, so she is off at once.
+  if (phase !== "recovery") return aim("fleche", 2, lunge, fleche)
+  return aim("stretched", 5, overshoot, stretched)
+}
+
 /** By her arms from the thread, which goes up this way. */
 const hanging = (turn: number, sway: number): Change => ({
   lean: turn,
@@ -191,16 +243,17 @@ const hanging = (turn: number, sway: number): Change => ({
 const SLAM_STEPS = 14
 
 /** What her fencing has her do now, with nobody on her hands. */
-const fence = (
-  { hero, stats, weapon }: Run,
-  { time, stride, sinceSlam }: Clock,
-) => {
-  if (hero.move === "dash" && hero.dashWay === -hero.facing)
-    return aim("stepping back", 3, easeOut, steppingBack)
+const fence = (run: Run, { time, stride, sinceSlam }: Clock) => {
+  const { hero, stats, weapon } = run
+  const isHers = !weapon && stats.ownAttack === "grandmother"
+  if (isHers && isRiposte(hero)) return riposte(run)
+  const isStepping = hero.move === "dash" && hero.dashWay === -hero.facing
+  if (isHers && canAnswer(hero) && (isStepping || hero.move === "free"))
+    return aim("coiled", 4, overshoot, coiled)
+  if (isStepping) return aim("stepping back", 3, easeOut, steppingBack)
   const isBusy = hero.move !== "free" || hero.conjuring > 0
   const isReady = hero.isGrounded && hero.guard !== 0 && sinceSlam > SLAM_STEPS
-  if (weapon || isBusy || !isReady || stats.ownAttack !== "grandmother")
-    return null
+  if (!isHers || isBusy || !isReady) return null
   if (Math.abs(hero.vx) > 1)
     return aim("walking on guard", 9, swingOver, running(stride), onGuard(0))
   const breath = Math.sin(time * 0.08) * 1.5
@@ -407,17 +460,6 @@ const across = [
 ]
 
 const hat: Glass = [
-  // The end of the yarn hangs down behind.
-  {
-    points: [
-      -36, -33, -50, -25, -55, -7, -48, 8, -53, 22, -47, 24, -41, 8, -48, -7,
-      -44, -20, -33, -27,
-    ],
-    colors: [YARN],
-    light: 1.1,
-    outer: 3.2,
-    painted: { deep: YARN_DEEP, high: YARN_HIGH },
-  },
   ...needle([-62, -42], [65, -20]),
   ...needle([-50, -1], [50, -75]),
   {
@@ -457,6 +499,34 @@ const hat: Glass = [
         line([x - 3, y - 4, x + 2 + way, y + 4], 1.3, { strength: 0.5 }),
       ),
     },
+  },
+]
+
+/** The end of the yarn hangs down behind, and is always a little late. */
+const TAIL = { x: -37, y: -30 }
+const tail: Glass = [
+  {
+    points: [
+      -35, -36, -49, -30, -59, -12, -55, 6, -63, 24, -60, 38, -53, 37, -55, 25,
+      -47, 7, -51, -10, -44, -23, -33, -28,
+    ],
+    colors: [YARN],
+    light: 1.1,
+    outer: 3.6,
+    painted: {
+      deep: YARN_DEEP,
+      high: YARN_HIGH,
+      strokes: along([-44, -28, -54, -10, -51, 6, -58, 24], 7, (x, y) =>
+        line([x - 4, y - 2, x + 4, y + 3], 1.3, { strength: 0.5 }),
+      ),
+    },
+  },
+  {
+    points: oval(-57, 42, 9),
+    colors: [YARN],
+    light: 1.15,
+    outer: 3.6,
+    painted: { deep: YARN_DEEP, high: YARN_HIGH },
   },
 ]
 
@@ -793,6 +863,7 @@ export const grandmother: HeroGlass = {
   },
   helm,
   hat,
+  tip: { glass: tail, ...TAIL },
   eyes: {
     calm: eyesIn("sly"),
     tired: eyesIn("tired"),
@@ -807,6 +878,11 @@ export const grandmother: HeroGlass = {
   cape,
   weapon: rapier,
   weaponLength: 236,
+  // It is lit for as long as she may answer, and while she does.
+  weaponGlow: {
+    color: "#ffd75a",
+    much: ({ hero }) => (canAnswer(hero) ? 1 : isRiposte(hero) ? 0.8 : 0),
+  },
   glow: { color: "#5a6ac8", floor: "#a8b8ff" },
   bladeLight: ["#ffe9f4", "#ffc4e0", "#ffffff"],
   ownColors: [COAT, HAIR, YARN, GOLD],
