@@ -20,7 +20,7 @@ const NEEDS = [
 /** It is no nearer to a door than this, where there is room enough. */
 const FROM_DOOR = 8 * CELL
 /** Who walks by on the floor has it. */
-const WIDE = 62
+const WIDE = 104
 const HIGH = 70
 const MOST_JARS = 3
 const JARS_APART = 1.5 * CELL
