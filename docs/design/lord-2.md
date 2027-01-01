@@ -15,22 +15,22 @@ floor: that is where he thinks one is, and there he strikes. So one chooses wher
 
 ## The fight
 
-| Part            | New                     | What one does                                                                                       |
-| --------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| 1 Who is there? | the snuffer and the ear | strike and step aside; if it is quiet, he bends down with his ear: hold still, then strike into it  |
-| 2 Counting      | sheep                   | hold still, and they jump over you. Let him count them all, and he nods off. A noise, and he wakes  |
+| Part            | New                     | What one does                                                                                         |
+| --------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1 Who is there? | the snuffer and the ear | strike and step aside; if it is quiet, he bends down with his ear: hold still, then strike into it    |
+| 2 Counting      | sheep                   | hold still, and they jump over you. Let him count them all, and he nods off. A noise, and he wakes    |
 | 3 Alarm         | his alarm clocks        | hit one back into his ear; or let it ring: he hears nothing else, and one may be as loud as one likes |
 
 With each part a thing breaks for good: first his crown falls off his nightcap, then one of the horns gets a dent and hangs.
 
 ## Attacks, and what answers them
 
-| Attack  | Warning                                                  | Strike                                            | The answer                                                                    |
-| ------- | -------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Snuff   | he lifts the snuffer; its shadow lies on the ring        | the brass cone comes down there                   | be gone. The cone sticks for a second, and he hangs on it: strike him          |
-| Crook   | he draws the long handle back, low                       | it sweeps the floor on the side of the last noise | jump it, or stand on the other side of him. Then his back is there            |
-| Sheep   | he sits up, a cloud comes out of his cap, "one..."       | three or four sheep run along the floor           | hold still: each leaps over whoever does. Counted to the end, he sleeps       |
-| Clocks  | he feels under his nightshirt, it ticks                  | two clocks land, tick, turn red, and ring         | hit one back: it goes off in his ear. Or use the noise                        |
+| Attack | Warning                                            | Strike                                            | The answer                                                              |
+| ------ | -------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| Snuff  | he lifts the snuffer; its shadow lies on the ring  | the brass cone comes down there                   | be gone. The cone sticks for a second, and he hangs on it: strike him   |
+| Crook  | he draws the long handle back, low                 | it sweeps the floor on the side of the last noise | jump it, or stand on the other side of him. Then his back is there      |
+| Sheep  | he sits up, a cloud comes out of his cap, "one..." | three or four sheep run along the floor           | hold still: each leaps over whoever does. Counted to the end, he sleeps |
+| Clocks | he feels under his nightshirt, it ticks            | two clocks land, tick, turn red, and ring         | hit one back: it goes off in his ear. Or use the noise                  |
 
 **The ear** is no attack. He comes to where it was loud last, bends down and listens his way to the hero's breath. While the horn is at one's head it glows and all else falls silent.
 A step is heard then. A blow into the horn: he is deaf for two seconds, sees stars, and all counts double. A noise too early: he jerks up and the snuffer comes at once.
@@ -52,5 +52,13 @@ A step is heard then. A blow into the horn: he is deaf for two seconds, sees sta
 13. What hits is always where one was loud, or a sheep that one ran into. "I was loud, and stayed."
 14. Where he strikes is the hero's choice. Can one do a whole part without a noise that he heard in time?
 15. The crown goes, a horn hangs. The last blow puts him to sleep.
+
+## What became of it
+
+- Hitting him all the time does a third of what it should. A blow into the ear also takes a tenth of all his health, the same for each hero, so that a light hand isn't at a loss.
+- Whoever holds still for ever isn't safe: if he has heard nobody, he says so, and then sweeps the floor with his crook to make sure.
+- With his ear down he hears steps in all of the room, those far off half as well. So "hold still" counts everywhere.
+- His ear stops right before one, and not over one's head, so that it is seen. It is open for a little over a second.
+- At the end nothing breaks. He walks to the bed that nobody has ever slept in, lies down, and snores for as long as one stays.
 
 **No other lord asks this:** they all go for where one is, and standing still is the worst that one can do. Here it is the best, and hammering is the worst.
