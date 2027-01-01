@@ -3,7 +3,7 @@ import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
 import type { Levels, UpgradeName } from "@/src/sim/upgrades"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 const HEROES: readonly HeroName[] = ["bellguard", "foxglove", "miller"]
 

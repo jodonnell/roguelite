@@ -4,7 +4,7 @@ export const longSecond: Upgrade = {
   name: "The Long Second",
   does: "Dash through an attack, and enemies almost stop.",
   joke: "It was meant for somebody who was late.",
-  brings: ["You go on as fast as ever."],
+  brings: ["For 2 seconds only you are fast. Then it rests for 5."],
   branch: "dash",
   place: 3,
   isGreat: true,

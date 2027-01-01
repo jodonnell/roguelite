@@ -3,12 +3,12 @@ import type { Upgrade } from "./upgrade"
 /** See `tricks/bought/leakySack.ts`. */
 export const leakySack: Upgrade = {
   name: "The Leaky Sack",
-  does: "Your full smash blows up flour around you.",
+  does: "Hold your smash to the full: flour explodes.",
   joke: "There is a trail of it all the way home.",
   brings: [
-    "One bang on each side. No hit stops your swing.",
-    "Two on each side. Hits in a swing cost less.",
-    "Three on each side. Hits in a swing cost half.",
+    "One explosion on each side. No hit stops your swing.",
+    "Two on each side. Hits hurt less while you swing.",
+    "Three on each side. Hits hurt half while you swing.",
   ],
   branch: "miller",
   place: 1,

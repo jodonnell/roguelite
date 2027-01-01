@@ -8,8 +8,7 @@ import { placeLucky } from "@/src/sim/lucky/stepLucky"
 import { luckWith, luckyOf, ordinary } from "../../test/sim/lucky/chases"
 import { newRun } from "../../test/sim/play"
 import { PRESSED } from "./luckyOneKeys"
-import { alone, inRoom, type Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { alone, gameOf, inRoom, type Scene } from "./stage"
 
 /** Out and back again through a hall that is won, with a jump in between. */
 const quick = (hero: HeroName) => () =>

@@ -8,7 +8,8 @@ import { heroLooks } from "../heroes"
 import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
 import { markColors, markOf, throws } from "../marks"
-import { PAPER, bladeLightOf, chance, wayTo } from "./look"
+import { chance } from "../between"
+import { PAPER, bladeLightOf, wayTo } from "./look"
 import type { Shows } from "./show"
 
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]

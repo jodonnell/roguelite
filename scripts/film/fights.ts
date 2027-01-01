@@ -10,8 +10,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 import type { SpellName } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /*
  * Real fights in real castles, which a bot fights, to see whether one can find the foes:

@@ -6,7 +6,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 import type { Input } from "@/src/sim/input"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /* A run begins: with an heir after so many others, who have done more or less. */
 

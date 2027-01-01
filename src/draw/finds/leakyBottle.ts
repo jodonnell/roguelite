@@ -1,4 +1,4 @@
-import { alongLines, line, ring, wash } from "@/src/draw/glass/brush"
+import { alongLines, line, round, wash } from "@/src/draw/glass/brush"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { type FindLook, pane } from "./look"
 
@@ -64,11 +64,9 @@ export const leakyBottle: FindLook = {
   emblem: [
     ...bottle,
     pane(
-      ring(0, 0, 1)
-        .flatMap((_, i, all) =>
-          i % 2 ? [] : [44 + all[i] * 15, 62 + all[i + 1] * 17],
-        )
-        .slice(0, 24),
+      round(0, 0, 1).flatMap((_, i, all) =>
+        i % 2 ? [] : [44 + all[i] * 15, 62 + all[i + 1] * 17],
+      ),
       "#8ff0f0",
       {
         light: 1.5,

@@ -2,10 +2,10 @@ import type { Upgrade } from "./upgrade"
 
 export const fallingPiano: Upgrade = {
   name: "Somebody’s Piano",
-  does: "Plunge, and a piano comes down too.",
+  does: "Plunge from high up: a piano follows.",
   joke: "It is out of tune now.",
   brings: [
-    "It crashes down, and notes fly off.",
+    "It hits enemies, and notes fly off. One every 3 seconds.",
     "It hits harder, and more notes fly.",
     "It hits hardest, and holds all who are near.",
   ],

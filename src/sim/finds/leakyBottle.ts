@@ -38,7 +38,7 @@ export const isLeaking = (run: Run): boolean =>
 export const leakyBottle: Find = {
   name: "The Leaky Hot-Water Bottle",
   line: "Somebody has to keep it warm. It has chosen you.",
-  does: "Every hit heals you.",
+  does: "Your hits heal you, about once a second.",
   more: "Stop hitting in a fight, and your health leaks.",
   theme: "thorns",
   enter: (run) => setTally(run, NAME, 0),

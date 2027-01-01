@@ -2,11 +2,11 @@ import type { Upgrade } from "./upgrade"
 
 export const spareEgg: Upgrade = {
   name: "The Spare Egg",
-  does: "Fall, and get up again once.",
+  does: "Die, and get up again once.",
   joke: "Nobody asks whose egg it was.",
   brings: [
     "You get up with a third of your health.",
-    "With more than half, and shells fly.",
+    "With 60%, and the shells hit enemies.",
   ],
   branch: "life",
   place: 4,

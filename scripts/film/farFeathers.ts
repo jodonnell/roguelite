@@ -8,7 +8,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { beginTricks, tellSlipped } from "@/src/sim/tricks/bought"
 import { youngestOf } from "@/src/sim/tricks/bought/youngest"
 import type { Levels } from "@/src/sim/upgrades"
-import { inRoom, type Scene } from "./scenes"
+import { inRoom, type Scene } from "./stage"
 
 type Shown = Readonly<{
   hero?: HeroName

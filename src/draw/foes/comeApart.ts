@@ -1,6 +1,7 @@
 import { Container, Graphics, GraphicsContext, type PointData } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
+import { chance } from "../between"
 
 /*
  * How the parts of a foe leave each other when it falls. Each kind does it as what it
@@ -509,7 +510,6 @@ const shaded = (tint: number, dim: number) =>
     0,
   )
 
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
 const around = (value: number) => value * chance(0.6, 1.4)
 
 /** The nearest turn from here at which it lies flat. */

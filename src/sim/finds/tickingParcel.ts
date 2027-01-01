@@ -64,8 +64,8 @@ const burst = (run: Run) => {
 export const tickingParcel: Find = {
   name: "The Parcel Nobody Sent",
   line: "It ticks. By now the postman does, too.",
-  does: "Your parcel bursts, and hits all near you.",
-  more: "Jump when it glows, or it hits you too.",
+  does: "In fights, your parcel explodes every few seconds.",
+  more: "Jump when it glows, or it hurts you, too.",
   theme: "crowds",
   found({ finds }) {
     finds.saved[NAME] = FIRST

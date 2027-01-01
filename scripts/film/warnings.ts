@@ -1,6 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
 import { createFoe } from "@/src/sim/stepFoes"
-import { inRoom, type Scene } from "./scenes"
+import { inRoom, type Scene } from "./stage"
 
 /*
  * How foes warn, and how one is seen that no blow stops any more. `npm run warned` measures
