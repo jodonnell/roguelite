@@ -1,13 +1,14 @@
 import type { Run } from "@/src/sim/state"
 import type { Bait } from "./bait"
 import type { Lucky } from "./lucky"
+import type { Teapot } from "./teapot"
 
 /*
  * Ideas that are only tried out: see docs/reports/fun.md. Each is there only with its
  * name in the address, as in /?debug&fun=bait, and the plain game knows none of them.
  */
 
-const funNames = ["bait", "lucky"] as const
+const funNames = ["bait", "lucky", "teapot"] as const
 export type FunName = (typeof funNames)[number]
 
 /** A word over somebody's head, for so many steps more. */
@@ -25,6 +26,7 @@ export type Fun = {
   had: number
   bait: Bait | null
   lucky: Lucky | null
+  pot: Teapot | null
 }
 
 export const isFunName = (name: string | null): name is FunName =>
@@ -37,6 +39,7 @@ export const createFun = (name: FunName): Fun => ({
   had: 0,
   bait: null,
   lucky: null,
+  pot: null,
 })
 
 export const say = (fun: Fun, who: Said["who"], text: string, steps = 90) => {
@@ -59,3 +62,6 @@ export type FunWhat =
   | "gasps"
   | "slams"
   | "avenged"
+  | "whistles"
+  | "answers"
+  | "clonks"

@@ -1,7 +1,9 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import { type Bait, COUNTS_HANDFUL, countOf } from "@/src/sim/fun/bait"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
+import type { Glass } from "./glass/paintPart"
+import { oval } from "./things/shapes"
 import { createPart } from "./glass/part"
 import { KEEPSAKES } from "./hunter/keepsakes"
 import { lootGlass } from "./things/loot"
@@ -65,7 +67,7 @@ const speakerOf = ({ fun, hunter, hero, at, rooms }: Run) => {
 
 const HUNTER_OVER = 162
 const HAT_OVER = 120
-const HERO_OVER = 90
+const HERO_OVER = 110
 const HAT_SIZE = 0.72
 
 /** The hat of the last heir, on the head of somebody else. */
@@ -95,12 +97,82 @@ const createHat = () => {
   }
 }
 
+/** A round teapot with a lid. Its foot is at 0, 0. */
+const TEAPOT: Glass = [
+  {
+    points: [24, -24, 50, -46, 56, -40, 30, -10],
+    colors: ["#2f9ea0"],
+    outer: 4,
+  },
+  { points: oval(-34, -26, 15, 17, 14), colors: ["#1c6a78"], outer: 4 },
+  { points: oval(-34, -26, 7, 9, 10), colors: ["#1a1230"], outer: 2 },
+  {
+    points: oval(0, -25, 33, 26, 22),
+    colors: ["#3cc4b8"],
+    light: 1.2,
+    outer: 4,
+    painted: { deep: "#14506a", high: "#d8fff0", round: 18 },
+  },
+  {
+    points: oval(0, -50, 17, 6, 14),
+    colors: ["#f0a030"],
+    light: 1.2,
+    outer: 3,
+  },
+  { points: oval(0, -59, 6, 6, 10), colors: ["#f05a50"], light: 1.3, outer: 3 },
+]
+const PUFFS = 4
+const PUFF_STEPS = 48
+const CARRIED_OVER = 12
+
+/** The teapot, where it stands or over the head, with what it is worth over it. */
+const createTeapot = () => {
+  const pot = createPart(TEAPOT).view
+  const puffs = Array.from({ length: PUFFS }, () =>
+    new Graphics().circle(0, 0, 13).fill("#f4f0ff"),
+  )
+  const worth = words("", 0, -112, {
+    size: 34,
+    color: "#ffc43c",
+    hasEdge: true,
+  })
+  const view = new Container({ children: [...puffs, pot, worth] })
+  return {
+    view,
+    draw(run: Run, alpha: number) {
+      const teapot = run.fun?.pot
+      view.visible = teapot?.room === run.at
+      if (!teapot || !view.visible) return
+      const { isCarried } = teapot
+      const { x, y } = isCarried ? placeOf(run.hero, alpha) : teapot
+      const over = isCarried ? run.hero.height + CARRIED_OVER : 0
+      view.position.set(x, y - over)
+      const time = run.step + alpha
+      pot.scale.set(1.25)
+      pot.rotation = Math.sin(time * 1.1) * (isCarried ? 0.13 : 0.015)
+      worth.visible = !isCarried
+      worth.text = `\u25b2 Take it home: ${teapot.worth}`
+      puffs.forEach((puff, i) => {
+        const age =
+          ((time + (i * PUFF_STEPS) / PUFFS) % PUFF_STEPS) / PUFF_STEPS
+        puff.visible = isCarried
+        puff.position.set(54 + age * 42, -46 - age * 70)
+        puff.scale.set(0.4 + age * 1.5)
+        puff.alpha = 0.6 * (1 - age)
+      })
+    },
+  }
+}
+
 export const createFunView = () => {
   const heap = createHeap()
   const hat = createHat()
+  const teapot = createTeapot()
   const said = words("", 0, 0, { size: 48, color: "#ffe9a8", hasEdge: true })
   const count = words("", 0, 0, { size: 64, color: "#ffc43c", hasEdge: true })
-  const view = new Container({ children: [heap.view, hat.view, count, said] })
+  const view = new Container({
+    children: [heap.view, hat.view, teapot.view, count, said],
+  })
   view.visible = false
 
   return {
@@ -113,6 +185,7 @@ export const createFunView = () => {
       heap.view.visible = bait !== null
       if (bait) heap.draw(bait)
       hat.draw(run, alpha)
+      teapot.draw(run, alpha)
       count.visible = bait?.counted != null && hunter?.room === run.at
       if (hunter && bait) {
         const { x, y } = placeOf(hunter.foe, alpha)

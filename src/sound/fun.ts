@@ -16,6 +16,12 @@ const SOUNDS: Readonly<Record<FunWhat, (synth: Synth) => void>> = {
     squeak(synth, { from: 500, to: 1100, loud: 0.3, length: 0.3 }),
   slams: (synth) => thump(synth, 90, 0.4, 0.2),
   avenged: (synth) => jingle(synth, 16, 0.1, 0.05),
+  whistles(synth) {
+    squeak(synth, { from: 1500, to: 1900, loud: 0.16, length: 0.9 })
+    squeak(synth, { from: 1890, to: 2390, loud: 0.08, length: 0.9 })
+  },
+  answers: (synth) => boing(synth, { from: 140, to: 260, loud: 0.3 }),
+  clonks: (synth) => thump(synth, 320, 0.4, 0.15),
   fed: (synth) => jingle(synth, 12, 0.08, 0.03),
 }
 

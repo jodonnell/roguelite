@@ -102,6 +102,56 @@ export const funFilms = {
       },
     }
   },
+  /** One takes it up, and all who hear it come. */
+  "fun-teapot": () => {
+    const run = newRun({
+      seed: 3,
+      gone: 3,
+      heir: { name: "Tansy Pepperpot", hero: "magpie", quirk: "storyteller" },
+      stats: { ...heroes.magpie.stats, health: 400 },
+    })
+    run.fun = createFun("teapot")
+    run.hasMap = true
+    placeFun(run)
+    return {
+      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      steps: PAINTS + 640,
+      skips: 20,
+      step(buttons, shown) {
+        const at = shown - PAINTS
+        if (at < 0) return
+        const { hero } = run
+        const pot = run.fun?.pot
+        const to = pot?.isCarried
+          ? run.rooms[run.at].foes.toSorted(
+              (a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x),
+            )[0]
+          : pot
+        const far = to ? to.x - hero.x : 0
+        const isFoe = !!pot?.isCarried
+        const isOff = at > 30 && Math.abs(far) > (isFoe ? 90 : 20)
+        stepRun(run, {
+          ...buttons,
+          up: !!pot && !isFoe && at > 60 && Math.abs(far) < 50,
+          left: isOff && far < 0,
+          right: isOff && far > 0,
+          jump: isOff && Math.abs(hero.vx) < 1 && at % 30 < 15,
+          attack: isFoe && !!to && Math.abs(far) < 130 && at % 14 < 4,
+        })
+      },
+      before() {
+        const pot = run.fun?.pot
+        if (!pot) throw new Error("There is no teapot")
+        const far = ({ x, y }: { x: number; y: number }) =>
+          Math.abs(Math.abs(x - pot.x) - 300) + 9 * Math.abs(y - pot.y)
+        const [place] = placesIn(run.rooms[pot.room]).toSorted(
+          (a, b) => far(a) - far(b),
+        )
+        run.rooms[pot.room].foes = []
+        enterRoom(run, pot.room, place)
+      },
+    }
+  },
   /** Three handfuls, and two blows while it counts. */
   "fun-bait": () => {
     const run = chased({ seed: 5 })
