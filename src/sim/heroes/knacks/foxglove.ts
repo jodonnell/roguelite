@@ -223,6 +223,7 @@ export const openFlower = (run: Run, flower: Flower) => {
 const shut = (flower: Flower) => {
   flower.isOpen = false
   flower.foe = null
+  delete flower.slapped
 }
 
 const grow = (state: FoxgloveKnack, { id, isOpen }: Seed, root: Root) => {
@@ -339,7 +340,16 @@ const canHold = ({ wary, flowers }: FoxgloveKnack, foe: Foe) =>
 /** What a slap takes, as a part of a large light. */
 export const SLAP_PART = 0.5
 /** Whoever is too heavy to be held gets a slap, if it attacks through the hand. */
-const slapIn = (state: FoxgloveKnack, run: Run, flower: Flower): boolean => {
+/**
+ * It does so once, and stays open until that attack is over: what is thrown in it is
+ * caught as well.
+ */
+const slapIn = (state: FoxgloveKnack, run: Run, flower: Flower) => {
+  if (flower.slapped !== undefined) {
+    const mood = foeWith(run, flower.slapped)?.mood
+    if (mood !== "strike" && mood !== "rest") shut(flower)
+    return
+  }
   const box = boxOfFlower(flower)
   const foe = run.rooms[run.at].foes.find(
     (one) =>
@@ -348,16 +358,15 @@ const slapIn = (state: FoxgloveKnack, run: Run, flower: Flower): boolean => {
       heftOf(one) >= STEADY_WEIGHT &&
       boxesOf(one).some((part) => overlaps(box, part)),
   )
-  if (!foe) return false
-  shut(flower)
+  if (!foe) return
+  flower.slapped = foe.id
   tell(run, "slap", mouthOf(flower), 0.2)
   // It comes from below, where nobody guards, and in the middle of what it does.
   state.isSlapping = true
   const way = foe.facing > 0 ? -1 : 1
   const damage = strengthOfLight(run, true, 1) * SLAP_PART
-  hurtFoe(run, foe, damage, way, { kind: "knack" })
+  hurtFoe(run, foe, damage, way, { kind: "knack", at: box })
   state.isSlapping = false
-  return true
 }
 
 /** Catches the first shot or foe that comes by. */
@@ -399,7 +408,8 @@ const stepCatching = (state: FoxgloveKnack, run: Run) => {
   for (const flower of state.flowers) {
     if (!flower.isOpen) continue
     if (flower.foe === null) {
-      if (!slapIn(state, run, flower)) catchIn(state, run, flower)
+      slapIn(state, run, flower)
+      if (flower.isOpen) catchIn(state, run, flower)
       continue
     }
     const foe = foeWith(run, flower.foe)

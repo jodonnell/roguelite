@@ -6,6 +6,7 @@ import { type FoxgloveKnack, SLAP_PART } from "@/src/sim/heroes/knacks/foxglove"
 import { strengthOfLight } from "@/src/sim/heroes/knacks/garden/lantern"
 import { launch } from "@/src/sim/shots"
 import type { Input } from "@/src/sim/input"
+import { setMood } from "@/src/sim/foes/foe"
 import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -380,14 +381,25 @@ describe("a flower that is open", () => {
       return { run, flower, lord, events, lost: health - lord.health }
     }
 
-    it("slaps whoever attacks through it, and shuts", () => {
-      const { run, flower, lord, events, lost } = underLord("strike")
+    it("slaps whoever attacks through it, once in each attack", () => {
+      const { run, lord, events, lost } = underLord("strike")
       expect(tells(events, "slap")).toBe(true)
       expect(lost).toBeGreaterThan(0)
-      expect(flower()).toMatchObject({ isOpen: false, foe: null })
       const { health } = lord
       play(run, {}, 3)
       expect(lord.health).toBe(health)
+    })
+
+    it("stays open for what is thrown after the slap, until the attack is over", () => {
+      const { run, flower, lord } = underLord("strike")
+      expect(flower()).toMatchObject({ isOpen: true, foe: null })
+      const goOn = () => play(run, {}, run.freeze + 2)
+      setMood(lord, "rest")
+      goOn()
+      expect(flower().isOpen).toBe(true)
+      setMood(lord, "idle")
+      goOn()
+      expect(flower().isOpen).toBe(false)
     })
 
     it("slaps hard, through what guards it", () => {
@@ -404,7 +416,7 @@ describe("a flower that is open", () => {
       const holds = { foe: null, holdSteps: 0, holdX: 0, holdY: 0 }
       const flower = { id: 1, steps: 9, isOpen: true, ...place, ...holds }
       gardenOf(run).flowers.push(flower)
-      play(run, {}, 200, () => !flower.isOpen)
+      play(run, {}, 200, () => bellows.attack === "flat")
       expect([bellows.mood, bellows.attack]).toEqual(["rest", "flat"])
     })
 
