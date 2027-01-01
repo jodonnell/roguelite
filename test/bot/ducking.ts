@@ -21,7 +21,7 @@ import {
   TOLL_DAMAGE,
   TOLL_REACH,
 } from "@/src/sim/heroes/knacks/bellguard"
-import { PAID_PART } from "@/src/sim/heroes/knacks/bell/payBack"
+import { PAID_PART, REELS_EDGE } from "@/src/sim/heroes/knacks/bell/payBack"
 import type { Run } from "@/src/sim/state"
 import { type Plan, TOLL } from "./plan"
 import type { Shot } from "@/src/sim/shots"
@@ -46,6 +46,8 @@ export type Bell = {
   calms: (foe: Foe) => number
   /** By how much this blow is harder. */
   might: () => number
+  /** How many times over a blow counts for a foe that reels. */
+  edgeOn: (foe: Foe, t: number) => number
   /** And what it takes on top of that, as he pays back what he has caught. */
   pays: () => number
   spend: () => void
@@ -59,7 +61,7 @@ export type Bell = {
 }
 
 /** How soon it may duck, in steps. */
-export const DUCKS = [0, 3] as const
+export const DUCKS = [0, 3, 7] as const
 /** He is in the bell for so long, if nothing hits it. */
 const DUCK_STEPS = 15
 const CALM_STEPS = 60
@@ -219,6 +221,10 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       return isSteady ? STEADY_CALM_STEPS : CALM_STEPS
     },
     might: () => (isSpending() ? MIGHT[tolls] : 1),
+    edgeOn: ({ id }, t) =>
+      knack.reeling?.foe === id && run.step + t < knack.reeling.until
+        ? REELS_EDGE
+        : 1,
     pays: () => (isPaying() ? damage * PAID_PART * owed : 0),
     spend() {
       if (isPaying()) owed = 0

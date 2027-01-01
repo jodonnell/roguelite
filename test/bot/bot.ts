@@ -868,7 +868,11 @@ export const createBot = (
         const health = left.get(foe.id) ?? foe.health
         const through = (isCovered && kind.yields?.(foe, how)) || 1
         const soft = kind.softness?.(foe) ?? 1
-        const edge = acrobat?.edgeOn(foe) ?? fencer?.edgeOn(foe) ?? 1
+        const edge =
+          acrobat?.edgeOn(foe) ??
+          fencer?.edgeOn(foe) ??
+          bell?.edgeOn(foe, t) ??
+          1
         // Whoever has heard iron once knows that it is in vain.
         const isIron = foe.kind === "hundredwight" && through < 0.3
         if (isIron) continue
@@ -1257,7 +1261,7 @@ export const createBot = (
     const more = [
       ...(isRested ? dashes : []),
       ...(isRested && dashesFar ? (isUp ? lateDashes : farJumps) : []),
-      ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
+      ...(!isCalm && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(casterIn(run) && !isCalm ? casts : []),
       ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
