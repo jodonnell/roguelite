@@ -7,7 +7,7 @@ export const pancake: Weapon = {
   hero: "miller",
   tier: 1,
   change: ({ damage, reach, windup, recovery }) => ({
-    damage: damage * 0.63,
+    damage: damage * 0.54,
     reach: Math.round(reach * 0.8),
     windup: windup - 3,
     recovery: recovery - 4,
