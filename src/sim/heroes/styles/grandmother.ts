@@ -17,7 +17,7 @@ import type { Moving, Style } from "./style"
 /*
  * The fencer: she fights by how far away she is and when. One lunge at a time carries
  * her forward, and only its tip is worth much. She steps back out of a blow, and a
- * lunge right after that is a riposte.
+ * lunge right after that is a riposte. After a step back from nobody it is a lunge.
  */
 
 const TIP_DAMAGE = 3
@@ -47,6 +47,17 @@ const EVADE_STEPS = 7
 const MAY_ANSWER = 1
 const ANSWERS = 2
 const ANSWER_STEPS = 60
+
+/**
+ * A blow has just missed her, so her next lunge is a riposte. Who strikes at her is
+ * found out in `knacks/yarn/opening.ts`.
+ */
+export const mayAnswer = (hero: Hero) => {
+  hero.chain = MAY_ANSWER
+  hero.chainLeft = RIPOSTE_STEPS
+}
+/** Whether her next lunge is a riposte. */
+export const canAnswer = ({ chain }: Hero) => chain === MAY_ANSWER
 
 /** Whether she is just now lunging right after a step back. */
 export const isRiposte = ({ move, chain }: Hero) =>
@@ -87,7 +98,7 @@ const press = (now: Moving) => {
     return
   }
   const lunge = lungeOf(stats)
-  const isAnswer = hero.chain === MAY_ANSWER
+  const isAnswer = canAnswer(hero)
   startBlow(
     now,
     isAnswer
@@ -140,8 +151,8 @@ const step = (now: Moving) => {
   if (hero.moveSteps < stats.dashSteps && !isAnswering) return
   startMove(hero, "free")
   hero.vx = Math.sign(hero.vx) * Math.min(stats.speed, Math.abs(hero.vx))
-  hero.chain = MAY_ANSWER
-  hero.chainLeft = RIPOSTE_STEPS
+  // It is from here on that she has time for it.
+  if (canAnswer(hero)) mayAnswer(hero)
   if (isAnswering) tryAttack(now)
 }
 

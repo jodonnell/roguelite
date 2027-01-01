@@ -8,6 +8,7 @@ import {
   SCRATCH,
 } from "@/src/sim/heroes/knacks/yarn/fencing"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
+import { opensTo, stoodAt } from "@/src/sim/heroes/knacks/yarn/opening"
 import { isElusive, isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import { ownStats } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
@@ -23,8 +24,8 @@ type Fencer = Readonly<{
   isMighty: () => boolean
   /** Whether blows go past her. */
   isPassing: () => boolean
-  /** Before each step, with the foes there are. */
-  step: (foes: readonly Foe[]) => void
+  /** Before each step, with the foes and shots there are. */
+  step: (sight?: Forecast[number]) => void
   /** After a hit. */
   hit: () => void
 }>
@@ -33,6 +34,7 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
   if (hero.knack?.of !== "grandmother") return null
   const { stats } = run
   const { grid } = run.rooms[run.at]
+  let { stood } = hero.knack
   const isOwn = stats.ownAttack === "grandmother"
   const isTickle = (foe: Foe) =>
     isOwn &&
@@ -50,8 +52,11 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
     isTickle,
     isMighty: () => isRiposte(hero),
     isPassing: () => isElusive(hero, stats),
-    step(foes) {
+    step({ foes, shots } = { foes: [], shots: [] }) {
       hero.guard = guardOf(hero, foes, grid)
+      // It knows that only a blow that it steps out of can be answered.
+      stood = stoodAt(hero, stood)
+      if (stood && opensTo(hero, stood, foes, shots)) stood = null
     },
     hit() {
       if (hero.isGrounded)

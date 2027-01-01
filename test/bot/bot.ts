@@ -943,7 +943,7 @@ export const createBot = (
       const wasGrounded = hero.isGrounded
       if (t === p.castAt) bell?.duck(t)
       bell?.step(t)
-      fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
+      fencer?.step(seen[Math.min(t, seen.length - 1)])
       const input = inputOf(p, t, hero, stats)
       stepHero(hero, stats, input, grid, events, (what) => {
         if (mind) tellKnack(mind, what)

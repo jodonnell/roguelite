@@ -1,5 +1,9 @@
 import { boxOf } from "@/src/sim/body"
-import { isElusive, isRiposte } from "@/src/sim/heroes/styles/grandmother"
+import {
+  isElusive,
+  isRiposte,
+  mayAnswer,
+} from "@/src/sim/heroes/styles/grandmother"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -7,6 +11,7 @@ import type { BlowKind, Knack } from "./knack"
 import { guardOf, isAtTip, isTooClose, SCRATCH } from "./yarn/fencing"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
+import { opensTo, stoodAt } from "./yarn/opening"
 import { isForNext, stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
 import { stepStitch } from "./yarn/stitch"
@@ -42,6 +47,13 @@ export const willThrow = (run: Run, yarn: Yarn): boolean => {
     yarn.balls > 0 &&
     (isAimed || yarn.knots.length === 0 || isForNext(run, yarn))
   )
+}
+
+/** A blow has gone past her, and she may answer it. */
+const hasEvaded = (run: Run, yarn: Yarn) => {
+  const { hero } = run
+  yarn.stood = null
+  tell(run, "evade", { x: hero.x, y: hero.y - hero.height / 2 })
 }
 
 /** What the button does: she throws, tugs, or calls her yarn home. */
@@ -105,7 +117,9 @@ export const grandmother: Knack<GrandmotherKnack> = {
     const { hero } = run
     const { foes, grid } = run.rooms[run.at]
     if (hero.move === "hurt" && yarn.pull) yarn.pull = null
-    if (hero.move !== "dash") yarn.hasEvaded = false
+    yarn.stood = stoodAt(hero, yarn.stood)
+    if (yarn.stood && opensTo(hero, yarn.stood, foes, run.shots))
+      hasEvaded(run, yarn)
     if (!hero.held.spell) yarn.isHeld = false
     hero.guard = guardOf(hero, foes, grid)
     stepThread(run, yarn)
@@ -159,9 +173,9 @@ export const grandmother: Knack<GrandmotherKnack> = {
     const { hero, stats } = run
     if (hero.move === "knack") return !!yarn.pull && yarn.pull.kind !== "swing"
     if (by === "spikes" || !isElusive(hero, stats)) return false
-    if (hero.move === "dash" && !yarn.hasEvaded) {
-      yarn.hasEvaded = true
-      tell(run, "evade", { x: hero.x, y: hero.y - hero.height / 2 })
+    if (hero.move === "dash" && yarn.stood) {
+      mayAnswer(hero)
+      hasEvaded(run, yarn)
     }
     return true
   },

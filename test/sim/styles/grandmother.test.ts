@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
+import { isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
@@ -169,44 +170,120 @@ describe("the fencer's step", () => {
   })
 })
 
-describe("a riposte", () => {
-  const riposte = (run: Run) => {
-    step(run)
-    return strike(run)
+/** It strikes at where she stands: it lunges, or something of it flies there. */
+const strikeAtHer = (run: Run, foe: Foe) => {
+  const way = Math.sign(run.hero.x - foe.x)
+  Object.assign(foe, { mood: "strike", moodSteps: 0, vx: way * 8 })
+}
+/** She steps out of a blow, or back from nobody's. */
+const stepOut = (run: Run, foe?: Foe) => {
+  run.hero.safeSteps = 0
+  const events = play(run, { dash: true }, 1)
+  if (foe) {
+    strikeAtHer(run, foe)
+    foe.x = run.hero.x + run.hero.facing * 40
+    events.push(...play(run, {}, 2))
+    Object.assign(foe, { mood: "rest", moodSteps: -10_000, vx: 0 })
   }
+  events.push(...playUntil(run, isFree))
+  return events
+}
 
-  it("is a lunge right after the step, which gets back all that way", () => {
+describe("a riposte", () => {
+  it("is a lunge right after a step out of a blow, which gets back all that way", () => {
     const { run, foe } = facing(reach * 0.8)
     const { health } = foe
-    const { events } = riposte(run)
+    expect(whatOf(stepOut(run, foe))).toContain("evade")
+    const { events } = strike(run)
     expect(whatOf(events)).toContain("riposte")
     expect(health - foe.health).toBeGreaterThan(lostAt(reach * 0.9))
   })
 
+  it("has to be earned: after a step back from nothing it is a plain lunge", () => {
+    for (const mood of ["rest", "windup", "idle"] as const) {
+      const { run, foe } = facing(reach * 0.8)
+      Object.assign(foe, { mood })
+      const events = play(run, { dash: true }, 1)
+      for (let i = 0; i < 9; i += 1) {
+        Object.assign(foe, { mood, moodSteps: -10_000, vx: 0 })
+        events.push(...play(run, {}, 1))
+      }
+      playUntil(run, isFree)
+      events.push(...strike(run).events)
+      expect(whatOf(events), mood).not.toContain("evade")
+      expect(whatOf(events), mood).not.toContain("riposte")
+    }
+  })
+
+  it("isn't earned by a blow that was never meant for her", () => {
+    const { run, foe } = facing(7 * CELL)
+    Object.assign(foe, { mood: "strike", moodSteps: -10_000, vx: 9 })
+    const events = play(run, { dash: true }, 1)
+    events.push(...playUntil(run, isFree), ...strike(run).events)
+    expect(whatOf(events)).not.toContain("evade")
+    expect(whatOf(events)).not.toContain("riposte")
+  })
+
+  it("is earned as well by a blow that falls where she stood a moment ago", () => {
+    const { run, foe } = facing(reach)
+    const { x } = run.hero
+    play(run, { dash: true }, 1)
+    playUntil(run, isFree)
+    strikeAtHer(run, foe)
+    foe.x = x + 30
+    expect(whatOf(play(run, {}, 2))).toContain("evade")
+    expect(whatOf(strike(run).events)).toContain("riposte")
+  })
+
+  it("is earned by a shot", () => {
+    const run = alone("grandmother")
+    run.hero.safeSteps = 0
+    play(run, { dash: true }, 1)
+    shoot(run)
+    play(run, {}, 2)
+    playUntil(run, isFree)
+    play(run, { attack: true }, 1)
+    expect(isRiposte(run.hero)).toBe(true)
+  })
+
+  it("is earned for one step only", () => {
+    const { run, foe } = facing(reach * 0.8)
+    stepOut(run, foe)
+    strike(run)
+    playUntil(run, ({ hero }) => hero.dashRest === 0 && hero.move === "free")
+    stepOut(run)
+    expect(whatOf(strike(run).events)).not.toContain("riposte")
+  })
+
   it("can't wait for long", () => {
-    const { run } = facing(reach * 0.8)
-    step(run)
+    const { run, foe } = facing(reach * 0.8)
+    stepOut(run, foe)
     play(run, {}, 40)
     expect(whatOf(strike(run).events)).not.toContain("riposte")
   })
 
   it("begins before the step is over", () => {
-    const { run } = facing(reach * 0.8)
+    const { run, foe } = facing(reach * 0.8)
     play(run, { dash: true }, 1)
+    strikeAtHer(run, foe)
+    foe.x = run.hero.x + 40
     play(run, {}, 5)
     play(run, { attack: true }, 1)
     playUntil(run, ({ hero }) => hero.move === "swing", {}, 6)
+    expect(isRiposte(run.hero)).toBe(true)
   })
 
   it("goes through a guard, and nothing hurts her on her way", () => {
     const run = alone("grandmother")
     const foe = put(run, "buttress", 4)
-    Object.assign(foe, { facing: -1, mood: "windup", moodSteps: -10_000 })
+    const isGuarding = { facing: -1, mood: "windup", moodSteps: -10_000 }
+    Object.assign(foe, isGuarding)
     const { health } = foe
     strike(run)
     expect(foe.health).toBe(health)
     Object.assign(run.hero, { x: foe.x - 4 * CELL, vx: 0 })
-    step(run)
+    stepOut(run, foe)
+    Object.assign(foe, isGuarding)
     play(run, { attack: true }, 3)
     run.hero.safeSteps = 0
     hurtHero(run, 5, foe.x)
@@ -220,7 +297,9 @@ it("lets each third lunge fly on with a charm, also if that is a riposte", () =>
   const { run } = facing(9 * CELL)
   Object.assign(run, { stats: { ...run.stats, charm: 1 } })
   run.hero.swings = 2
-  step(run)
+  play(run, { dash: true }, 1)
+  shoot(run)
+  playUntil(run, isFree)
   play(run, { attack: true }, 1)
   play(run, {}, 3)
   expect(run.shots.map(({ look }) => look)).toContain("charm")
