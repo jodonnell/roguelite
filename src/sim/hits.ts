@@ -2,7 +2,7 @@ import { type Box, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import type { BlowKind } from "./heroes/knacks/knack"
 import { hurtFoe } from "./hurt"
-import { spillCake, spillGold } from "./loot"
+import { goldInProp, spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import { takeDown } from "./record"
@@ -17,7 +17,7 @@ const PROP_FREEZE = 3
 
 export const hitProp = (run: Run, prop: Prop) => {
   const room = run.rooms[run.at]
-  const { gold, cakeOdds, height } = PROPS[prop.kind]
+  const { cakeOdds, height } = PROPS[prop.kind]
   const { x, kind } = prop
   const y = prop.y - height / 2
   prop.hits -= 1
@@ -26,7 +26,7 @@ export const hitProp = (run: Run, prop: Prop) => {
   run.events.push({ type: "propHit", x, y, prop: kind, isBroken })
   if (!isBroken) return
   room.props = room.props.filter((other) => other !== prop)
-  spillGold(run, gold, x, y)
+  spillGold(run, goldInProp(run, PROPS[kind]), x, y)
   if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
 }
 
