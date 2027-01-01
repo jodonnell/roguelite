@@ -144,6 +144,13 @@ describe("the Insomniarch", () => {
     expect(steps).toBeGreaterThan(LISTENS * 0.8)
   })
 
+  it("sweeps the floor to make sure, if he has heard nobody", () => {
+    const run = awake()
+    until(run, () => him(run).attack === "shrug")
+    until(run, () => him(run).attack !== "shrug")
+    expect(him(run).attack).toBe("crook")
+  })
+
   it("is deaf for a while after a blow into his ear, and is hurt most then", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
       const run = awake(6 * CELL, hero)
