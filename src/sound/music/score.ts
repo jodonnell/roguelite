@@ -22,6 +22,8 @@ export type Score = Readonly<{
   color: number
   /** The piece before may come to its own end first, as it was won. */
   closes?: true
+  /** It doesn't begin yet, and until then there is silence. */
+  isStill?: true
   /** The hero has fallen, and the piece ends with that. */
   hasFallen?: true
   /** What there is to be heard of the hunter, where it could be. */
