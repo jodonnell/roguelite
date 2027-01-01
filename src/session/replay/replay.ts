@@ -43,10 +43,11 @@ export type Replay = Readonly<{
   /** The day, if it was the castle of a day. */
   day?: string
   /**
-   * What was given to `startRun`, or the whole run as it was, if it goes on from one that
-   * was kept. Both as `toPlain` makes them.
+   * What was given to `startRun`, as `toPlain` makes it. Or the whole run as it was, if it
+   * goes on from one that was kept: then as `writeDown` makes it, as a run has things that
+   * are in several places at once.
    */
-  start: Readonly<{ options: unknown } | { run: unknown }>
+  start: Readonly<{ options: unknown } | { run: string }>
   /** What the bits of each step stand for. */
   keys: readonly string[]
   /** The steps, as `pack.ts` writes them, and how many there are. */

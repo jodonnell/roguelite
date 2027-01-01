@@ -1,3 +1,4 @@
+import { cosOf } from "@/src/sim/angles"
 import type { Foe } from "./foe"
 
 /* How the rope of Huffkin and Dame Treble turns, for the rules, the drawing and the bots. */
@@ -18,7 +19,7 @@ const ropeAt = (steps: number, turn: number) => {
   const toFloor = Math.abs(part - Math.round(part)) * turn
   const isEarly = Math.round(part) > part
   const least = (isEarly ? SLAPS.before : SLAPS.after) / turn
-  const up = (at: number) => (1 - Math.cos(at * 2 * Math.PI)) / 2
+  const up = (at: number) => (1 - cosOf(at * 2 * Math.PI)) / 2
   const lifted = (up(toFloor / turn) - up(least)) / (1 - up(least))
   return {
     height: Math.max(0, lifted) * ROPE_HIGH,

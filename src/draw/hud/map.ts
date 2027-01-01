@@ -217,63 +217,47 @@ const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
 /** Whether a room will shut its gates, or has. Once it is won, they stay open. */
 const isLocked = ({ siege }: Room) => !!siege && siege.state !== "won"
 
-/** The mark of such a room: a gate that has come down. */
-const drawGate = (g: Graphics, { x, y }: { x: number; y: number }) => {
-  const across = x + CELL.width / 2
-  const down = y + CELL.height / 2
-  const bars = [-8, 0, 8]
+/** The mark of such a room: two swords, as one has to fight there. */
+export const drawSwords = (g: Graphics, across: number, down: number) => {
   for (const [more, color] of [
-    [2, LEAD],
-    [0, "#ffe9b0"],
+    [2.2, LEAD],
+    [0, "#fff2dc"],
   ] as const) {
-    for (const high of [-7, 1]) {
-      g.rect(
-        across - 11 - more,
-        down + high - more,
-        22 + 2 * more,
-        3 + 2 * more,
+    for (const way of [-1, 1]) {
+      // Along the blade, from its tip up to the pommel, and how far beside that.
+      const at = (along: number, aside: number) => [
+        across + way * (11 - along - aside) * 0.9,
+        down - 11 + along - aside,
+      ]
+      const shape = (...places: [number, number][]) =>
+        g.poly(places.flatMap(([along, aside]) => at(along, aside))).fill(color)
+      shape(
+        [-more * 1.4, 0],
+        [3, 1.5 + more],
+        [22 + more, 1.5 + more],
+        [22 + more, -1.5 - more],
+        [3, -1.5 - more],
+      )
+      shape(
+        [14.5 - more, 5 + more],
+        [17 + more, 5 + more],
+        [17 + more, -5 - more],
+        [14.5 - more, -5 - more],
       )
     }
-    for (const bar of bars) {
-      const [left, right] = [
-        across + bar - 1.5 - more,
-        across + bar + 1.5 + more,
-      ]
-      const top = down - 10 - more
-      g.poly([
-        left,
-        top,
-        right,
-        top,
-        right,
-        down + 6,
-        across + bar,
-        down + 10 + more,
-        left,
-        down + 6,
-      ])
-    }
-    g.fill(color)
   }
 }
 
-/** The mark of a way home: a basket on its rope. */
-const drawBasket = (g: Graphics, { x, y }: { x: number; y: number }) => {
-  const across = x + CELL.width / 2
-  const down = y + CELL.height / 2
-  for (const [width, color] of [
-    [5.5, LEAD],
-    [2, "#fff2dc"],
-  ] as const) {
-    g.moveTo(across - 10, down + 1)
-      .lineTo(across, down - 9)
-      .lineTo(across + 10, down + 1)
-      .stroke({ color, width, join: "round" })
-  }
-  const basket = [-12, 0, 12, 0, 8, 10, -8, 10]
-  g.poly(basket.map((at, i) => at + (i % 2 ? down : across)))
+/** The mark of a way home: the house that stands beside the gold that is safe there. */
+export const drawHome = (g: Graphics, across: number, down: number) => {
+  g.poly(
+    [-13, 1, 0, -11, 13, 1, 9, 1, 9, 11, -9, 11, -9, 1].map((at, i) =>
+      i % 2 ? down + at : across + at,
+    ),
+  )
     .fill("#fff2dc")
-    .stroke({ color: LEAD, width: 2.5, join: "round", alignment: 0 })
+    .stroke({ color: LEAD, width: 3, join: "round", alignment: 0 })
+  g.rect(across - 3, down + 3, 6, 8).fill("#e0813a")
 }
 
 /**
@@ -369,8 +353,8 @@ const drawRooms = (
     if (room !== run.at) {
       const isHomeward = waysHomeOf(run).some((way) => way.room === room)
       if (hasKey(run, room)) drawKey(g, cornerOf(screens[0]))
-      else if (isLocked(rooms[room])) drawGate(g, cornerOf(screens[0]))
-      else if (isHomeward && isVisited) drawBasket(g, cornerOf(screens[0]))
+      else if (isLocked(rooms[room])) drawSwords(g, across, down)
+      else if (isHomeward && isVisited) drawHome(g, across, down)
     }
     if (!isLords || room === run.at) continue
     const door = run.lordDoors.find(({ to }) => to === room)

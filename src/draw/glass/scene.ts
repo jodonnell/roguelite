@@ -95,7 +95,10 @@ uniform float uHeld;
 vec3 held(vec3 color, float part) {
   float gray = dot(color, vec3(.3, .55, .15));
   vec3 night = gray * vec3(.84, .92, 1.2);
-  return mix(color, mix(color, night, ${HELD.duller}) * ${HELD.darker} / (1. + ${HELD.flatter} * gray), part);
+  // Beyond 1 it only gets darker, and loses the rest of its color.
+  float more = max(0., part - 1.);
+  vec3 calm = mix(color, night, ${HELD.duller} + .4 * more) * (${HELD.darker} - .35 * more);
+  return mix(color, calm / (1. + ${HELD.flatter} * gray), min(part, 1.));
 }
 
 // Light in the air is known for where a place is seen from right before it.

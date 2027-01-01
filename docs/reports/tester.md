@@ -2,6 +2,62 @@
 
 Tools that play the game many times over, and what they found. Pictures are in `docs/shots/tester/`.
 
+## Sixth round: saves at doors, recordings, class weapons, the Lucky One, lords that remember, the two new lords
+
+**In short:** one thing stopped the game with an error, and recordings didn't play back the same, for two reasons. All of that is mended, and six smaller things. Saves, pages and two windows at once hold.
+
+### Mended, worst first, each with a test that failed first
+
+1. **The game stopped** when somebody met the lord of a part after another lord of that castle, such as Nobody, who remembered an heir. The
+   second one opened with the attack of the first, which it doesn't know. In the last part, the lodger kept the Stenotaph from remembering.
+2. **A run played in Chrome went astray after some minutes when Node played it again.** Nothing is kept from one run to the next: it was the last digit of
+   `Math.sin`, `cos`, `atan2` and `acos`, which each engine rounds as it likes. Chromium 159 and Node 24 differ in 3 to 20 of 100 calls. The rules
+   have their own now (`src/sim/angles.ts`), made of what is exact by rule, and lint refuses the others in `src/sim/`.
+   Measured with long runs by a bot, several after each other in one page of the built game: before, 3 of 13 went astray in Node and none when the same browser played them
+   again. Now none of 14 does, the longest of 40,000 steps.
+3. **A recording of a run that was gone on with went astray at its first step** if the Lucky One was in the room. It was written as plain JSON, which
+   makes two of a thing that is in two places. Now it is written as the kept run is. Older recordings of such runs can't be read.
+4. **The Tallboyar could stand there with an empty bar** and fight on, until one more blow.
+5. A hero that fell right before the open way to the next part flew out of the room, and nobody lay there.
+6. The sore loser didn't find the last foe of a room while the Lucky One or the hunter was about, or took one of them for it.
+7. The way to the next part could heal to half a point more than all health.
+8. In the belfry and on the pages, whoever beat the Tallboyar wasn't said to have seen to those whom he had felled.
+9. In `test/bot/`: an angler's bot that only thought of throwing the Lucky One beat the true one, and its gold was gone.
+
+### What the testers do now
+
+- They have the weapons of their class, a Lucky One after them, lords that have been beaten, have ideas and remember somebody (`before.ts`).
+- `session.test.ts` plays families through the pages, closes the page whenever it likes, goes on, and plays every recording again.
+
+### What was tried and holds
+
+- About 4.5 million steps of such families: what one goes on with is exactly what there was at the last door, a run that is over can't be gone on with,
+  and each of about 1,300 recordings played back the same.
+- Two windows on one save, a full disk, and the castle that is painted ahead: it is always the one that one gets, also out of memory.
+- About 480 fights with the seven lords with all weapons and ideas: the expert won each of its own.
+- About 7,000 runs with mishaps, and 60 whole runs by the expert of up to 14 minutes of play. Pay for cleared rooms never went missing.
+
+### Left
+
+- **Runs recorded before this may go astray in Node for good.** The two long foxglove runs of version 97d804e that did weren't here, so that this was
+  their reason too is a conclusion, not a test. To see them as they were, play them again with that version in Chrome itself (`scripts/replay/page.ts` runs in a browser).
+- `Math.hypot` and `**` may be rounded freely too. Chromium and Node gave the same in 400,000 calls each, so they stay. Firefox or Safari may differ.
+- The expert stands still in the Weather House now and then, pressing against the middle wall (seed 801012). A player walks round below. It is the bot.
+- It still doesn't look for the Turnkey's keys.
+- A leaflet or a dandelord can sit a few pixels deep in a slope for a second. It comes out by itself.
+
+**Not looked at:** memory and slow frames, a real gamepad, how any of it looks or sounds, and the four new heroes' changes and the upgrades beyond
+twelve minutes of soaking after the merge.
+
+### For a person to judge
+
+- A hero thrown through an ordinary open door by its last blow still falls in the next room. Is that funny, or a pity?
+
+### Changed outside of my job
+
+`src/sim/`: one word in each of 62 files for the sines, `.oxlintrc.json`, `revenge/revenge.ts`, `way.ts`, `carry.ts`, `remembered.ts`, `candles/soreLoser.ts`, `foes/tallboyar.ts`. `src/session/replay/`: how a kept run is written.
+`test/bot/mind.ts`.
+
 ## Fifth round: ways home, the hunter, blueprints, shut halls, runs through five parts, the secret lord
 
 **In short:** four things could end or spoil a run, and all four are mended. No run stopped with an error, and the same buttons always gave

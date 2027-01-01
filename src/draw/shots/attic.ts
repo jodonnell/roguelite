@@ -1,16 +1,16 @@
 import { Container } from "pixi.js"
 import { chick } from "@/src/draw/foes/chick"
 import { between, line } from "@/src/draw/glass/brush"
-import { createHalo } from "@/src/draw/glass/halo"
 import { createPart } from "@/src/draw/glass/part"
 import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
+import { DANGER, hotGlass } from "../danger/hot"
 import {
-  DANGER,
   FRIENDLY,
   SCALE,
   type ShotView,
   turnAhead,
+  shotGlass,
   withHalo,
 } from "./shotView"
 
@@ -81,7 +81,7 @@ const arc = (x: number, r: number, thick: number): Shape => {
 const hoot: Glass = [arc(-46, 24, 9), arc(-36, 38, 11), arc(-22, 52, 13)]
 
 const flying = (glass: Glass, color: string) => (): ShotView => {
-  const view = withHalo(glass, color)
+  const view = shotGlass(glass, color)
   return {
     view,
     draw(shot, age) {
@@ -100,7 +100,7 @@ export const atticShotGlass = [hoot, seed, flyingChick, dizzyChick]
 /** The shots of the foes from the attic, the tower, the library and the greenhouse. */
 export const atticShots = {
   hoot() {
-    const view = withHalo(hoot, DANGER)
+    const view = shotGlass(hoot, DANGER)
     let from = 0
     return {
       view,
@@ -119,10 +119,9 @@ export const atticShots = {
   seed: flying(seed, DANGER),
   fluff: flying(seed, FRIENDLY),
   chick() {
-    const halo = createHalo(flyingChick)
-    const flying = new Container({
-      children: [halo, createPart(flyingChick).view],
-    })
+    const hot = hotGlass(flyingChick)
+    const kind = withHalo(flyingChick, FRIENDLY)
+    const flying = new Container({ children: [hot, kind] })
     const dizzy = createPart(dizzyChick).view
     const view = new Container({ children: [flying, dizzy] })
     return {
@@ -131,7 +130,8 @@ export const atticShots = {
         const { isDown = false, isFriendly, vx, vy } = shot
         flying.visible = !isDown
         dizzy.visible = isDown
-        halo.tint = isFriendly ? FRIENDLY : DANGER
+        hot.visible = !isFriendly
+        kind.visible = isFriendly
         view.scale.set(CHICK_SCALE)
         if (!isDown) {
           turnAhead(view, shot)
