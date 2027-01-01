@@ -1,3 +1,4 @@
+import { chooseClearWay } from "@/src/draw/clear"
 import { createStage } from "@/src/draw/stage"
 import { createView } from "@/src/draw/view"
 import { NO_BUTTONS } from "@/src/session/buttons"
@@ -26,6 +27,7 @@ const throwTheSame = () => {
 }
 
 localStorage.setItem("glass", "full")
+chooseClearWay(new URLSearchParams(location.search).get("foes"))
 const stage = await createStage()
 const { app } = stage
 app.ticker.stop()

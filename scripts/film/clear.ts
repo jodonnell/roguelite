@@ -238,12 +238,63 @@ const look = (ways: readonly string[]) => {
   })
 }
 
+const middle = (list: readonly number[]) =>
+  [...list].sort((a, b) => a - b)[list.length >> 1]
+
+/**
+ * What a frame costs in each way, on the step that is shown: the milliseconds of its
+ * script, those until the picture is there, and how often it asks for something to be drawn.
+ */
+const cost = (ways: readonly string[], times: number) => {
+  if (!now.film) return []
+  const { app, draw, game } = now.film
+  const gl = app.canvas.getContext("webgl2")
+  if (!gl) return []
+  const real = gl.drawElements.bind(gl)
+  let draws = 0
+  gl.drawElements = (...all) => {
+    draws += 1
+    real(...all)
+  }
+  const pixel = new Uint8Array(4)
+  const all = ways.map((way) => ({
+    way,
+    script: [] as number[],
+    whole: [] as number[],
+    draws: 0,
+  }))
+  // In turns, so that whatever else the computer does falls on all of them.
+  for (let i = 0; i < times; i += 1) {
+    for (const one of all) {
+      chooseClearWay(one.way)
+      draws = 0
+      const from = performance.now()
+      draw()
+      one.script.push(performance.now() - from)
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+      one.whole.push(performance.now() - from)
+      one.draws = draws
+    }
+  }
+  const { screen } = game
+  const foes =
+    screen.name === "run" ? screen.run.rooms[screen.run.at].foes.length : 0
+  return all.map(({ way, script, whole, draws: asked }) => ({
+    way,
+    foes,
+    "script, ms": middle(script).toFixed(2),
+    "until it is there, ms": middle(whole).toFixed(1),
+    draws: asked,
+  }))
+}
+
 Object.assign(globalThis, {
+  cost,
   names: Object.keys(fightScenes),
   begin: async (name: string) => {
     // With all that any way needs, as it has longer for that in the game.
     chooseClearWay("b")
-    now.film = await film({ ...fightScenes[name](), paints: 4000 }, false)
+    now.film = await film({ ...fightScenes[name](), paints: 12000 }, false)
     now.film.holdStill()
     return now.film.steps
   },

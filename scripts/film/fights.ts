@@ -39,7 +39,7 @@ const PARTS = 5
 /** So many fights of each castle are looked at: those with the most foes. */
 const FROM_EACH = 2
 const LEAST_FOES = 3
-const STEPS = 480
+const STEPS = 1200
 
 const runIn = (part: number, turn: number): Run => {
   const { hero, finds, spell } = FIGHTERS[(part + turn) % FIGHTERS.length]

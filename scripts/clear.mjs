@@ -6,6 +6,7 @@
  *
  * After `--`, `--ways=off,a,b` measures several ways of showing them on the very same
  * steps, `--every=12` says how many steps apart, and `--json=file` keeps it all.
+ * `--cost` tells what a frame takes in each way as well.
  *
  * "Clear" is how far a foe is in light and color from what is right around it, for each
  * bit of unevenness there. Under 1 it is lost. "As striking" is how much of the picture
@@ -22,8 +23,12 @@ const root = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "")
 const only = words.filter((word) => !word.startsWith("--"))
 const ways = option("ways", "usual").split(",")
 const every = Number(option("every", 15))
+const hasCost = words.includes("--cost")
 const LOST = 1
-const PAGES = 3
+/** Nothing else may go on while the time of a frame is taken. */
+const PAGES = hasCost ? 1 : 3
+/** In steps: a fight is at its fullest in its first eight seconds. */
+const LOOKS_FOR = 480
 /** After so many looks at nobody, the fight is over. */
 const QUIET = 3
 
@@ -39,12 +44,14 @@ const waiting = all.filter((name, i) =>
   only.length > 0 ? only.some((part) => name.includes(part)) : i % 2 === 0,
 )
 const found = []
+const costs = []
 const work = async (_, i) => {
   const page = i === 0 ? first : await studio.openPage()
   for (let name = waiting.shift(); name; name = waiting.shift()) {
-    const steps = await page.evaluate((one) => globalThis.begin(one), name)
+    await page.evaluate((one) => globalThis.begin(one), name)
+    console.error(name)
     let quiet = 0
-    for (let at = 0; at < steps && quiet < QUIET; at += every) {
+    for (let at = 0; at < LOOKS_FOR && quiet < QUIET; at += every) {
       const seen = await page.evaluate(
         ([count, which]) => globalThis.look(count, which),
         [every, ways],
@@ -52,6 +59,13 @@ const work = async (_, i) => {
       quiet = seen.length > ways.length ? 0 : quiet + 1
       for (const one of seen)
         found.push({ fight: name, room: name.split("-")[2], at, ...one })
+      if (hasCost && at === every) {
+        const some = await page.evaluate(
+          ([which, times]) => globalThis.cost(which, times),
+          [ways, 60],
+        )
+        costs.push(...some.map((one) => ({ fight: name, ...one })))
+      }
     }
   }
   await page.context().browser().close()
@@ -100,6 +114,7 @@ const groupsOf = (list, key) =>
     .map(([name, some]) => row(name, some))
     .sort((a, b) => a.clear - b.clear)
 
+print("What a frame takes", costs)
 for (const way of ways) {
   const here = found.filter((one) => one.way === way)
   const foes = here.filter(({ who }) => who !== "the hero")
