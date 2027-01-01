@@ -24,7 +24,7 @@ const MOST_TURNS = [3, 5] as const
 /** From one wind-up to the next, so that each is seen to begin. */
 const BEGINS_APART = [12, 6] as const
 /** From one strike to the next: time to be done with the first. */
-const LANDS_APART = [17, 9] as const
+const LANDS_APART = [16, 9] as const
 /** After this much of a strike another may begin: some go on for long. */
 const STRIKES_FOR = 30
 

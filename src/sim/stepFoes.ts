@@ -239,21 +239,38 @@ const ifSeen =
  * They only hurt as they strike, so they don't stand about for long in between.
  */
 const HURRY: Partial<Record<Foe["mood"], readonly [number, number]>> = {
-  idle: [3, 10],
-  rest: [0, 8],
+  idle: [4, 10],
+  rest: [0, 10],
 }
+
+/** Lords are in no more of a hurry than they ever were: they do enough. */
+const HURRY_OF_LORDS: typeof HURRY = { idle: [0, 10], rest: [0, 4] }
 
 /** Whoever has felled an heir is a little better than the others. */
 const LUCKY_BOLDNESS = 0.6
 
-/** Whether a foe is ready again sooner, as foes are bold here. It warns no shorter. */
-const isRestless = (
-  { mood, bond, reign, luck }: Foe,
-  { step, rooms, at }: Run,
-) => {
+/** Whoever was hit or run into waits for so many steps at once in each. */
+const IMPATIENCE = 2
+
+/** Whether the hero is in it: that does no harm, but it doesn't like it. */
+const isRunInto = (foe: Foe, { hero }: Run) => overlaps(boxOf(foe), boxOf(hero))
+
+/**
+ * How many steps sooner a foe is ready again, as foes are bold here or as it has lost
+ * its patience. It warns no shorter.
+ */
+const hurryOf = (foe: Foe, run: Run): number => {
+  const { mood, bond, reign, luck, isNicked, purse } = foe
+  const { step, rooms, at } = run
+  // Some do what matters in the first step of a mood, which is never left out.
+  if (bond || reign || foe.moodSteps <= 1) return 0
+  const isLord = !!kindOf(foe.kind).isBoss || isHunter(foe)
+  // One that has been at the gold only wants to get away with it.
+  const isWaiting = mood === "idle" && !isLord && purse === 0
+  if (isWaiting && (isNicked || isRunInto(foe, run))) return IMPATIENCE
   const boldness = Math.max(rooms[at].boldness, luck ? LUCKY_BOLDNESS : 0)
-  const hurry = byBoldness(boldness, ...(HURRY[mood] ?? [0, 0]))
-  return !bond && !reign && step % 10 < hurry
+  const hurry = (isLord ? HURRY_OF_LORDS : HURRY)[mood] ?? [0, 0]
+  return step % 10 < byBoldness(boldness, ...hurry) ? 1 : 0
 }
 
 /** A champion comes to itself just as soon if it is hit meanwhile. */
@@ -305,7 +322,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   } else if (isTurn) {
     foe.moodSteps += 1
     stepOil(foe, run)
-    if (isRestless(foe, run)) foe.moodSteps += 1
+    foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
     const before = foe.isTied && [...run.shots]
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))

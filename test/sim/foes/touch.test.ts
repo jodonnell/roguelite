@@ -90,3 +90,36 @@ describe("a common foe that has struck", () => {
     }
   })
 })
+
+describe("a common foe that loses its patience", () => {
+  const AWAY = 200
+  /** In how many steps it warns of its first attack. */
+  const warnsAfter = (
+    name: FoeName,
+    { away = AWAY, ...change }: Partial<Foe> & { away?: number } = {},
+  ) => {
+    const run = newRun()
+    const { hero } = run
+    const foe = createFoe(name, 1, hero.x + away, hero.y)
+    Object.assign(foe, change)
+    run.rooms[run.at].foes = [foe]
+    const began = run.step
+    play(run, {}, 300, () => foe.mood === "windup")
+    return run.step - began
+  }
+
+  it.each(["sloshpot", "omnibus", "pewter"] as const)(
+    "comes back sooner once it was hit: %s",
+    (name) => {
+      const usual = warnsAfter(name)
+      expect(warnsAfter(name, { isNicked: true })).toBeLessThan(usual / 2)
+    },
+  )
+
+  it.each(["sloshpot", "omnibus", "pewter"] as const)(
+    "attacks sooner if somebody runs into it: %s",
+    (name) => {
+      expect(warnsAfter(name, { away: 10 })).toBeLessThan(warnsAfter(name) / 2)
+    },
+  )
+})
