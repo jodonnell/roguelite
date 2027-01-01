@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>What is heard in a fight</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 62rem; color: #e8dcc0; background: #1d1a24; font: 17px/1.5 Georgia, serif }
+  h1, h2, h3 { font-weight: normal } h3 { margin: 0; color: #e0b85a } p { max-width: 42rem }
+  #often { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.6rem }
+  button { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit; text-align: left; cursor: pointer }
+  button:focus-visible { outline: 3px solid #e0b85a }
+  button.on { color: #1d1a24; background: #e0b85a }
+  button span { font-size: 0.9rem; line-height: 1.3 } small { margin-top: auto; opacity: 0.85 }
+  button i { height: 5px; border-radius: 3px; background: #e0b85a } button.on i { background: #1d1a24 }
+  section { margin: 0 0 1.6rem } section p { margin: 0.2rem 0 0.6rem }
+  label { display: flex; align-items: center; gap: 0.8rem; margin: 0.3rem 0 } label span { width: 3.5rem } audio { flex: 1; min-width: 0; height: 2.4rem }
+</style>
+<h1>What is heard in a fight</h1>
+<p>A bot fought here, and nobody has listened to it yet. Everything is as loud as in the game, so set your speakers once and leave them.</p>
+<h2>Three fights, before and after</h2>
+<section><h3>The miller over the roofs</h3><p>Up to 24 sounds began within a tenth of a second. Now it is at most 13, and the loudest moment is 4 dB softer.</p><label><span>Before</span><audio controls preload="none" src="part-4-miller-before.mp3"></audio></label><label><span>After</span><audio controls preload="none" src="part-4-miller-after.mp3"></audio></label></section>
+<section><h3>The Hundredwight</h3><p>His warnings were the softest of all lords. They are 6 dB louder now, and his leap 10 dB.</p><label><span>Before</span><audio controls preload="none" src="lord-hundredwight-before.mp3"></audio></label><label><span>After</span><audio controls preload="none" src="lord-hundredwight-after.mp3"></audio></label></section>
+<section><h3>The Eiderdowager</h3><p>The answering stab of the grandmother was louder than any warning. Now it is 6 dB softer, about as loud as a warning.</p><label><span>Before</span><audio controls preload="none" src="lord-eiderdowager-before.mp3"></audio></label><label><span>After</span><audio controls preload="none" src="lord-eiderdowager-after.mp3"></audio></label></section>
+<h2>The twenty sounds heard most often</h2>
+<p>The number says how often each came in eighteen fights, eight minutes in all. The longer the bar, the louder it is.</p>
+<div id="often">
+<button data-sound="coin.mp3"><b>A coin</b><span>picked up</span><small>1340 times</small><i style="width:49%"></i></button>
+<button data-sound="land.mp3"><b>Landing</b><span>two feet on the floor</span><small>434 times</small><i style="width:16%"></i></button>
+<button data-sound="jump.mp3"><b>A jump</b><span>off the floor</span><small>313 times</small><i style="width:35%"></i></button>
+<button data-sound="plunge.mp3"><b>The plunge</b><span>down on a foe from above</span><small>147 times</small><i style="width:81%"></i></button>
+<button data-sound="swing-bellguard.mp3"><b>The bellguard swings</b><span>his first blow, which hits nothing</span><small>132 times</small><i style="width:39%"></i></button>
+<button data-sound="swing-magpie.mp3"><b>The magpie stabs</b><span>and hits nothing</span><small>127 times</small><i style="width:12%"></i></button>
+<button data-sound="bounce.mp3"><b>Bouncing off</b><span>after a plunge that hit</span><small>125 times</small><i style="width:74%"></i></button>
+<button data-sound="knock.mp3"><b>A knock</b><span>a blow at a piece of furniture</span><small>121 times</small><i style="width:25%"></i></button>
+<button data-sound="airJump.mp3"><b>The second jump</b><span>in the air</span><small>116 times</small><i style="width:51%"></i></button>
+<button data-sound="colorGrew.mp3"><b>Color comes back</b><span>a foe has fallen, and its light goes into the room</span><small>112 times</small><i style="width:87%"></i></button>
+<button data-sound="upgrade-kick.mp3"><b>Cloud boots</b><span>the kick of the second jump</span><small>103 times</small><i style="width:74%"></i></button>
+<button data-sound="foeHit-huffkin-magpie.mp3"><b>The magpie hits Huffkin</b><span>her own beak on cloth and air</span><small>101 times</small><i style="width:80%"></i></button>
+<button data-sound="foeHit-treble-magpie.mp3"><b>The magpie hits Treble</b><span>the same beak on the other of the two</span><small>100 times</small><i style="width:82%"></i></button>
+<button data-sound="swing-grandmother.mp3"><b>The grandmother stabs</b><span>and hits nothing</span><small>80 times</small><i style="width:24%"></i></button>
+<button data-sound="burst-firefly.mp3"><b>A firefly bursts</b><span>one of the witch's lights</span><small>77 times</small><i style="width:74%"></i></button>
+<button data-sound="foeHit-stenotaph.mp3"><b>A hit on the Stenotaph</b><span>by something else than one's own weapon</span><small>76 times</small><i style="width:72%"></i></button>
+<button data-sound="dash-bellguard.mp3"><b>The bellguard dashes</b><span>with all of the bell</span><small>68 times</small><i style="width:44%"></i></button>
+<button data-sound="knack-bellguard-duck.mp3"><b>The bellguard ducks</b><span>into his own bell</span><small>64 times</small><i style="width:62%"></i></button>
+<button data-sound="stray.mp3"><b>A stray light</b><span>a lid clicks, and one light is off</span><small>64 times</small><i style="width:54%"></i></button>
+<button data-sound="swing-miller.mp3"><b>The miller swings</b><span>a millstone, and it hits nothing</span><small>61 times</small><i style="width:26%"></i></button>
+</div>
+<script>
+  const sound = new Audio()
+  const all = [...document.querySelectorAll("button")]
+  const clear = () => all.forEach((one) => one.classList.remove("on"))
+  sound.onended = clear
+  for (const one of all) {
+    one.onclick = () => {
+      clear()
+      one.classList.add("on")
+      sound.src = one.dataset.sound
+      sound.play()
+    }
+  }
+  const fights = [...document.querySelectorAll("audio")]
+  for (const one of fights) {
+    one.onplay = () => fights.filter((other) => other !== one).forEach((other) => other.pause())
+  }
+</script>
+</html>
