@@ -174,8 +174,8 @@ export const eggTimer: Character = {
     gleam(cut, [2, 2.6, 4, 1.8, 6, 1.6, 8, 1.6], 9)
     gleam(cut, [30, 2.6, 28, 1.8, 26, 1.6, 24, 1.6], 9)
     // What holds the platforms: a ring over the sand, and one in the neck
-    rod(cut, [11.6, 4.1, 10, 0.9])
-    rod(cut, [20.4, 4.1, 22, 0.9])
+    rod(cut, [13.6, 4.1, 12, 0.9])
+    rod(cut, [18.4, 4.1, 20, 0.9])
     rod(cut, [11.4, 12.1, 9.6, 9.3])
     rod(cut, [13.3, 10.1, 12.4, 8.9])
     rod(cut, [20.6, 12.1, 22.4, 9.3])

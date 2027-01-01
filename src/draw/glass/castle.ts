@@ -9,6 +9,7 @@ import {
   type Picture,
   type Plan,
   readPicture,
+  type RoomTemplate,
 } from "@/src/sim/rooms/template"
 import { wayTo } from "@/src/sim/hidden/hidden"
 import { rooms } from "@/src/sim/rooms"
@@ -89,15 +90,20 @@ export const doorsFrom = ({ castle }: Run, from: number) => {
   return doors
 }
 
+const templateOf = ({ castle }: Run, room: number): RoomTemplate =>
+  rooms[castle.rooms[room].template]
+
 /** The room that a room behind a room is behind, if it is one. */
 const roomBefore = (run: Run, room: number) => {
-  const { castle, secrets } = run
-  if (rooms[castle.rooms[room].template].kind !== "hidden") return null
+  const { secrets } = run
+  if (templateOf(run, room).kind !== "hidden") return null
   const behind = secrets.laid.find(({ way }) => way?.to === room)
   return behind?.room ?? wayTo(run, room)?.room ?? null
 }
 
 const BOSS_MOOD: MoodName = "tempest"
+/** Out of doors it is night, whatever the part of the castle under it is like. */
+const OPEN_SKY: MoodName = "night"
 /** A stretch of one mood has about so many rooms, and there are at least so many. */
 const STRETCH_ROOMS = 4
 const LEAST_STRETCHES = 2
@@ -139,6 +145,7 @@ const stretchOf = (run: Run, room: number) => {
  */
 export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   if (room === run.castle.boss) return BOSS_MOOD
+  if (templateOf(run, room).isOutside) return OPEN_SKY
   const before = roomBefore(run, room)
   if (before !== null) return moodOf(run, seed, before)
   const { moods } = looksOf(run.part)
@@ -191,6 +198,14 @@ const greatOf = ({ lordDoors }: Run, room: number, { left, bottom }: Box) => {
   return door && { greatHeight: door.rows * CELL }
 }
 
+/**
+ * Whether a room leans to the colors of its part, and has its windows. The lords have a
+ * storm of their own. What nobody knows of is under a floor, in a clock or behind the
+ * pictures: no window can be there, and it is as colorful as it is by itself.
+ */
+const isOfThePart = (run: Run, room: number) =>
+  room !== run.castle.boss && templateOf(run, room).kind !== "hidden"
+
 /** What a room is painted from. Rooms with a door between them have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
@@ -224,8 +239,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     })),
     looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),
-    // The lords have a storm of their own.
-    ...(room !== run.castle.boss && {
+    ...(isOfThePart(run, room) && {
       home: run.part,
       outside: homeOf(run.part).outside,
     }),
