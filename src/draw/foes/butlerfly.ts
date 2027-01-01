@@ -1,3 +1,4 @@
+import { hasServed } from "@/src/sim/foes/butlerfly"
 import { NAPKIN } from "@/src/sim/foes/butlerflyAttacks"
 import { isFull, loadOf, trayOf } from "@/src/sim/foes/butlerflyTray"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -627,8 +628,10 @@ export const butlerfly: FoeGlass = {
     /** From the plate to his mouth, and no faster than is proper. */
     const spoons = isSupper ? Math.max(0, Math.sin(time / 15)) * 0.9 : 0
     // One hand holds up the tower. With nothing on it, the tray is before him.
-    const holds = isDown ? 0.1 : isUp(foe) ? 2.95 : 0.75
-    const hand = isDown ? 0.2 : isUp(foe) ? 0.1 : 1.1
+    // He has just served, and holds it down: now a blow gets past it.
+    const isLow = isDown || (hasServed(foe) && !isUp(foe))
+    const holds = isLow ? 0.1 : isUp(foe) ? 2.95 : 0.75
+    const hand = isLow ? 0.2 : isUp(foe) ? 0.1 : 1.1
     const sways = isTottering ? Math.sin(time / 7) * 0.13 : 0
     const isPart = (name: string) =>
       attack === name && mood === "windup" ? {} : hides

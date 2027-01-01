@@ -55,6 +55,8 @@ describe("the woodpecker", () => {
     expect(isBored(run.hero, foe.id)).toBe(true)
     play(run, {}, 120)
     expect(isBored(run.hero, foe.id)).toBe(false)
+    // It has had its own go meanwhile, and may have turned around.
+    Object.assign(foe, { facing: -1, mood: "rest", moodSteps: 0 })
     expect(peck(run, 20)[0]).toBe(first)
   })
 })

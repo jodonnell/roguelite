@@ -51,6 +51,15 @@ const strikeAtHer = (run: Run, foe: Foe) => {
 }
 
 describe("the fencer's lunge", () => {
+  it("stands as many blows as the doorward does, as she is as near to them", () => {
+    const standsOf = ({ health, tender }: { health: number; tender: number }) =>
+      health / tender
+    const { grandmother, doorward, bellguard } = heroes
+    const hers = standsOf(grandmother.stats)
+    expect(hers).toBeGreaterThan(0.9 * standsOf(doorward.stats))
+    expect(hers).toBeLessThan(standsOf(bellguard.stats))
+  })
+
   it("hits three times as hard with its tip as with its blade", () => {
     expect(lostAt(reach * 0.9)).toBeCloseTo(3 * lostAt(reach * 0.45))
   })
@@ -287,6 +296,18 @@ describe("a riposte", () => {
     }
     expect(evadesAt(1.5 * CELL)).toBe(true)
     expect(evadesAt(4 * CELL)).toBe(false)
+  })
+
+  it("is still earned half a second after her step, and by a blow two cells off", () => {
+    const run = alone("grandmother")
+    const { x } = run.hero
+    play(run, { dash: true }, 1)
+    playUntil(run, isFree)
+    play(run, {}, 27)
+    shoot(run)
+    const at = x + run.hero.width / 2 + 2 * CELL + run.shots[0].width / 2
+    Object.assign(run.shots[0], { x: at, vx: 0 })
+    expect(whatOf(play(run, {}, 2))).toContain("evade")
   })
 
   it("is earned by a shot", () => {
