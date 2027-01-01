@@ -42,6 +42,7 @@ import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
 import { blueprintScenes } from "./blueprints"
 import { mendFilms } from "./mends"
+import { partFiveFilms } from "./partFive"
 import { chase } from "./chase"
 import { belfryFilms } from "./belfry"
 import { candleFilms } from "./candles"
@@ -1825,6 +1826,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...witchScenes,
   ...blueprintScenes,
   ...mendFilms,
+  ...partFiveFilms,
   "first-step"() {
     const game = realGame(0)
     goTo(game, "run")
