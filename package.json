@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "test": "vitest run",
+    "test:quick": "node scripts/quick.mjs",
     "test:slowest": "node scripts/slowest-tests.mjs",
     "big-files": "node scripts/big-files.mjs",
     "clashes": "node scripts/clashes.mjs",
@@ -23,7 +24,8 @@
     "typecheck": "tsc && tsc -p tsconfig.sim.json",
     "format:check": "prettier -c --cache \"{src,test,e2e}/**/*.ts\" \"*.ts\"",
     "check": "npm run check:code && npm run test",
-    "check:code": "npm run big-files && npm run lint && npm run typecheck && npm run format:check && npm run knip",
+    "check:code": "npm run check:rules && npm run format:check",
+    "check:rules": "npm run big-files && npm run lint && npm run typecheck && npm run knip",
     "test:changed": "vitest run --changed",
     "dev:mac": "vite --host $(tailscale ip -4)",
     "test:e2e": "playwright test",
