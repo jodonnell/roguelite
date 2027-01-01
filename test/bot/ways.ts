@@ -259,7 +259,17 @@ const createHold = (run: Run): Hold => {
   const { pieces } = run.rooms[run.at]
   const rest = clone(pieces)
   const ledges = ledgesOf(run)
+  const isDownOnOne = ({ x, y, width, vy }: Hero) =>
+    vy >= 0 &&
+    ledges.some(
+      (ledge) =>
+        y >= ledge.y &&
+        x + width / 2 > ledge.left &&
+        x - width / 2 < ledge.right,
+    )
   return (hero, wasGrounded) => {
+    // All others leave the furniture as it is, and there are many steps to a way.
+    if (!isDownOnOne(hero)) return
     pieces.forEach((piece, i) => Object.assign(piece, rest[i]))
     run.hero = hero
     run.events = []
