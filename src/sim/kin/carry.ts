@@ -51,7 +51,7 @@ const FLIES = { vx: 5, more: 2.5, up: 11 }
 const FALLS_BY = 1
 
 /** Which side it looks to: behind the hero, ahead, behind. */
-export const sideOf = ({ hero }: Run, at: number): Direction =>
+const sideOf = ({ hero }: Run, at: number): Direction =>
   at % 2 === 0 ? (hero.facing > 0 ? -1 : 1) : hero.facing
 
 const tell = (

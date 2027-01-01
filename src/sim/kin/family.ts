@@ -12,7 +12,7 @@ import { firstNameOf, type KinName, type KinPlan } from "./kin"
 /** In so many castles somebody who fell can be found. After that it is for good. */
 export const HOPES = 3
 /** More than this nobody could carry. */
-export const MOST_WAITING = 3
+const MOST_WAITING = 3
 /** So many stand by the rope at home. */
 const MOST_READY = 2
 
