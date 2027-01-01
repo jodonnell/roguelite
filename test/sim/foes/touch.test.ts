@@ -86,7 +86,8 @@ describe("a common foe that has struck", () => {
       const isSkidding =
         wasStriking && foe.mood === "rest" && foe.attack !== "fetch"
       if (!isSkidding || foe.moodSteps !== HALTS_IN) continue
-      expect(Math.abs(foe.x - foe.wasX)).toBeLessThan(WALKS)
+      // A wall may throw it back, but it doesn't run on.
+      expect((foe.x - foe.wasX) * foe.facing).toBeLessThan(WALKS)
     }
   })
 })
