@@ -1,4 +1,5 @@
 import type { PointData } from "pixi.js"
+import type { IdeaName } from "@/src/sim/ideas"
 import type { LordName } from "@/src/sim/lords"
 import type { ShotOf } from "@/src/sim/lords/shots"
 import type { AttackOf } from "@/src/sim/revenge/attacks"
@@ -17,6 +18,20 @@ export type Deed = readonly [did: string, deed: string]
 /** A hat in the colors into which the foe breaks. */
 export type HatOf = (colors: readonly string[]) => Glass
 
+/** A plate over its head, on which it says what will be another this time. */
+export type PlateOf = Readonly<{
+  /** By what it has thought of: see `ideas.ts`. */
+  says: Partial<Readonly<Record<IdeaName, string>>>
+  size: number
+  /** So high over its head. */
+  over: number
+  /** From this step on, and until it begins to go. */
+  from: number
+  until: number
+  /** It gives way to what stands in the middle of the hall. */
+  isAside?: boolean
+}>
+
 export type LordLook<L extends LordName> = Readonly<{
   /** One says "Huffkin", and "the Tollcrab". */
   isOwnName?: boolean
@@ -32,6 +47,8 @@ export type LordLook<L extends LordName> = Readonly<{
   /** What the storybook says of whom it felled, with # for that one's name. Without
    * it there is a plain line. */
   felled?: string
+  /** Some tell of a new idea in a way of their own, and have none. */
+  plate?: PlateOf
   /** What the teller says as it falls. */
   falls: readonly string[]
   /** One that wakes with a shout takes so long for it. */

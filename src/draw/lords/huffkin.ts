@@ -22,6 +22,16 @@ export const huffkin: LordLook<"huffkin"> = {
     pleased: ["Ha! Just like #!", "Dame! It worked again!"],
   },
   felled: "Huffkin huffed, and # was puffed right out of the castle.",
+  plate: {
+    says: {
+      rope: "This time, you skip!",
+      umbrella: "Make it rain, Dame! I brought this.",
+    },
+    size: 38,
+    over: 96,
+    from: 26,
+    until: 134,
+  },
   falls: [
     "Huffkin was out of breath, for good this time.",
     "The bellows sighed. It was the last sigh in them.",

@@ -5,6 +5,7 @@ import type { FurnitureName } from "@/src/sim/furniture"
 import type { ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { traps } from "@/src/sim/traps"
+import { lordLookOf } from "../lords"
 
 /*
  * The storybook has its jokes about who felled an heir. This says it plainly: by whom,
@@ -77,14 +78,14 @@ const PIECES: Partial<Record<FurnitureName, string>> = {
   whaleTail: "the tail of a whale",
 }
 
-/** These go by a name of their own. */
-const NAMED: readonly FoeName[] = ["cousin", "huffkin", "treble", "nobody"]
+/** These go by a name of their own, and so do some lords. */
+const NAMED: readonly FoeName[] = ["cousin"]
 const withA = (name: string) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`
 const whoIs = (kind: FoeName, isChampion: boolean) => {
   const champion = isChampion ? champions[kind] : undefined
   if (champion) return champion.name
   const { name, isBoss }: FoeKind = foes[kind]
-  if (NAMED.includes(kind)) return name
+  if (NAMED.includes(kind) || lordLookOf(kind)?.isOwnName) return name
   if (name.startsWith("The ")) return `the ${name.slice(4)}`
   return isBoss ? `the ${name}` : withA(name)
 }

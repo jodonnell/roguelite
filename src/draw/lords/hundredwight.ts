@@ -22,6 +22,17 @@ export const hundredwight: LordLook<"hundredwight"> = {
     ],
     pleased: ["Hm. Just like #.", "Flat. It was the same with #."],
   },
+  plate: {
+    says: {
+      bowls: "I have taken up bowling.",
+      plumb: "This is Plumb. Even I look up to Plumb.",
+    },
+    size: 46,
+    over: 128,
+    from: 8,
+    until: 150,
+    isAside: true,
+  },
   falls: [
     "The Hundredwight went up. Nobody has seen him come down.",
     "The moon rose a little late that evening, and a little higher.",
