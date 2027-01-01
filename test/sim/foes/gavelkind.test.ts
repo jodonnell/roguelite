@@ -40,6 +40,36 @@ describe("the gavelkind", () => {
     expect(run.hero.health).toBe(health)
   })
 
+  it("judges who runs by where that one will be", () => {
+    const run = runIn(ROOM)
+    const { health } = run.hero
+    // To and fro on the floor, before the verdict, and then on and on.
+    let way = 1
+    const pace = () => {
+      if (run.hero.x > 12 * CELL) way = -1
+      if (run.hero.x < 4 * CELL) way = 1
+      return way > 0 ? { right: true } : { left: true }
+    }
+    while (!(mood(run) === "windup" && judgeOf(run).moodSteps >= AIMED_STEPS))
+      play(run, pace(), 1)
+    const ran = way
+    const { x } = run.hero
+    expect((judgeOf(run).aimX - x) * ran).toBeGreaterThan(CELL)
+    run.hero.safeSteps = 0
+    const runsOn = ran > 0 ? { right: true } : { left: true }
+    playUntil(run, () => run.hero.health < health, runsOn, 60)
+  })
+
+  it("never judges beyond the end of a ledge", () => {
+    const run = runIn(ROOM)
+    Object.assign(run.hero, { x: 11 * CELL, y: 3 * CELL, vx: 30 })
+    playUntil(run, () => {
+      run.hero.vx = 30
+      return mood(run) === "windup"
+    })
+    expect(judgeOf(run).aimX).toBeLessThanOrEqual(13 * CELL)
+  })
+
   it("gets at who stands on a platform", () => {
     const run = runIn(ROOM)
     Object.assign(run.hero, { x: 9 * CELL, y: 3 * CELL })

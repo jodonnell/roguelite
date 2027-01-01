@@ -10,7 +10,7 @@ import { arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { carryOver } from "./carry"
 import { stepClearing } from "./clearing"
-import { boldnessAt } from "./climb"
+import { amongTraps, boldnessAt } from "./climb"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
@@ -287,13 +287,11 @@ export const startRun = ({
     const { template, away } = castle.rooms[i]
     const isCrowded = rooms[template].kind === "trap"
     const more = isFull && i !== castle.start ? 1 : 0
-    // Traps ask enough of the hero, so the foes among them stay kind.
     const isKind =
-      isCrowded ||
-      i === castle.boss ||
-      i === castle.lodger ||
-      LESSONS.includes(template)
-    room.boldness = isKind ? 0 : boldnessAt(away, castle, part)
+      i === castle.boss || i === castle.lodger || LESSONS.includes(template)
+    room.boldness = isKind
+      ? 0
+      : boldnessAt(away, castle, part) * (isCrowded ? amongTraps(part) : 1)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded, more, part })
     room.riches *= richesOf(candles)
   })

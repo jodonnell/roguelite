@@ -67,9 +67,11 @@ describe("the way to the boss", () => {
       const last = castle.rooms[castle.boss].away - 1
       castle.rooms.forEach(({ away, template }, i) => {
         if (i === castle.boss) return
-        // Traps ask enough of the hero.
+        // Traps ask enough of the hero, until all of them are known.
         if (templates[template].kind === "trap") {
-          expect(rooms[i].boldness).toBe(0)
+          if (part < LAST_PART) expect(rooms[i].boldness).toBe(0)
+          else expect(rooms[i].boldness).toBeGreaterThan(0)
+          expect(rooms[i].boldness).toBeLessThan(most)
           return
         }
         if (away <= 1 && part === 0) expect(rooms[i].boldness).toBe(0)
