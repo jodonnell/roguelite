@@ -8,6 +8,7 @@ import { createArrows } from "./waysLeft"
 import { keysOf } from "@/src/sim/candles/keys"
 import type { Castle } from "@/src/sim/castle"
 import { NO_WAY_BACK } from "@/src/sim/doors"
+import { isEntrance } from "@/src/sim/entrance"
 import { waysHomeOf } from "@/src/sim/homeward"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
@@ -303,6 +304,35 @@ const drawGreatDoor = (g: Graphics, screen: Screen, isOpen: boolean) => {
   }
 }
 
+/**
+ * The mark of where one came in: a front door with its round window, and the evening in
+ * both. It is no room, and so it stands on the map without a pane of its own.
+ */
+const drawFrontDoor = (g: Graphics, screen: Screen) => {
+  const { x, y } = cornerOf(screen)
+  const across = x + CELL.width / 2
+  const foot = y + CELL.height + 2
+  const arch = (half: number, high: number, color: string) =>
+    g
+      .moveTo(across - half, foot)
+      .lineTo(across - half, foot - high + half)
+      .arc(across, foot - high + half, half, Math.PI, 0)
+      .lineTo(across + half, foot)
+      .closePath()
+      .fill(color)
+  arch(15, 36, LEAD)
+  arch(12.5, 33.5, "#ffb45a")
+  g.rect(across - 12.5, foot - 21, 25, 21).fill("#3f8c9c")
+  g.rect(across - 13, foot - 22.5, 26, 3).fill(LEAD)
+  g.rect(across - 1, foot - 20, 2, 20).fill(LEAD)
+  for (const way of [-1, 1]) {
+    g.moveTo(across, foot - 21)
+      .lineTo(across + way * 7, foot - 32)
+      .stroke({ color: LEAD, width: 1.8 })
+    g.circle(across + way * 4, foot - 9.5, 1.6).fill("#ffe9b0")
+  }
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (
   ways: Graphics,
@@ -343,6 +373,10 @@ const drawRooms = (
   }
   for (const room of known) {
     const screens = screensOf(run, room)
+    if (isEntrance(run, room)) {
+      drawFrontDoor(g, screens[0])
+      continue
+    }
     const { isVisited, color } = rooms[room]
     const isLords = room === castle.boss || room === castle.lodger
     const look =
