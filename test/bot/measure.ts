@@ -207,6 +207,8 @@ type Result = Readonly<{
   isSafe: boolean
   /** What the workshop has made before this run. */
   made: number
+  /** How much gold its family had spent before this run. */
+  spent?: number
 }>
 
 /** A run that isn't over by then has got stuck. */
@@ -953,12 +955,14 @@ export const playLegacy = (
 ) => {
   const legacy = createLegacy(seed)
   const results: Result[] = []
+  let earned = 0
   while (results.length < most && legacy.wins === 0) {
     const gone = legacy.family.length
     const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
     // The wardrobe comes first, as what is made there helps more than a feather.
     const made = isPlain ? 0 : visitWardrobe(legacy)
     shop(legacy)
+    const spent = earned - legacy.gold
     const random = draw(legacy, 2 ** 32)
     const { run, result } = playRun({
       random,
@@ -980,7 +984,8 @@ export const playLegacy = (
     })
     endRun(legacy, run)
     const { gold: brought } = legacy.family[legacy.family.length - 1]
-    results.push({ ...result, made, brought })
+    earned += brought
+    results.push({ ...result, made, brought, spent })
   }
   return results
 }
@@ -1070,4 +1075,20 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
     })
   }
   return heirs
+}
+
+/**
+ * One part of the castle, up to its lord and against it, for somebody who never goes home,
+ * and its way to the lord again for who runs past all that it can.
+ */
+export const playDeep = (setting: Setting) => {
+  const goesOn = playRun({ ...setting, until: "beaten" }).result
+  const runs = playRun({ ...setting, until: "hall", isRunner: true }).result
+  const [{ hasBeaten, bossSteps }] = goesOn.legs
+  return {
+    hasBeaten,
+    bossSteps,
+    goesOn: onTheWay(goesOn),
+    runs: onTheWay(runs),
+  }
 }

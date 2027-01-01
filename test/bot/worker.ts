@@ -10,6 +10,7 @@ import {
   outfitFor,
   playBoss,
   playCandles,
+  playDeep,
   playDuel,
   playHen,
   playLegacy,
@@ -24,7 +25,7 @@ import { lookAtFamily, playFamily } from "./pacing"
 
 /** What a worker is asked to play. */
 type Job =
-  | { kind: "run"; setting: Setting; spent: number }
+  | { kind: "run" | "deep"; setting: Setting; spent: number }
   | { kind: "room"; setting: Setting; spent: number; room: RoomName }
   | {
       kind: "boss"
@@ -73,6 +74,8 @@ const play = (job: Job) => {
   switch (job.kind) {
     case "run":
       return [playRun(outfit(job.setting, job.spent)).result]
+    case "deep":
+      return [playDeep(outfit(job.setting, job.spent))]
     case "room":
       return playRoom(outfit(job.setting, job.spent), job.room)
     case "boss":
