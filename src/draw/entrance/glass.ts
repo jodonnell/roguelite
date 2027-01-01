@@ -134,7 +134,6 @@ export const lordPanes: readonly Glass[] = LORDS.map(
   },
 )
 
-
 /** The empty jar, standing at 0, 0, and the lid on it. */
 export const jar: Glass = [
   {

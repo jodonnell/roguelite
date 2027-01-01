@@ -74,21 +74,34 @@ const comeIn =
     }
   }
 
-const walk = (at: number) => ({ right: at > 44 })
+/** It looks around for a while, and goes on. */
+const walk = (at: number) => ({ right: at > 120 })
+const LASTS = 300
+
+const afterNine = {
+  gone: 9,
+  hero: "foxglove",
+  more: { gold: 240 },
+} as const
 
 export const entranceFilms: Readonly<Record<string, () => Scene>> = {
-  "entrance first": comeIn({ gone: 0 }),
-  "entrance tenth": comeIn({ gone: 9, hero: "foxglove", more: { gold: 240 } }),
+  "entrance first": comeIn({ gone: 0, press: walk, steps: LASTS }),
+  "entrance tenth": comeIn({ ...afterNine, press: walk, steps: LASTS }),
   "entrance lords": comeIn({
     gone: 21,
     hero: "warhorse",
     more: { gold: 3000, beaten: { bellChamber: 3, organLoft: 1 } },
-  }),
-  "entrance walk": comeIn({
-    gone: 9,
-    hero: "magpie",
-    more: { gold: 240, beaten: { bellChamber: 1 } },
     press: walk,
-    steps: 260,
+    steps: LASTS,
   }),
+  // The castle is known, and the whole of it is looked at.
+  "entrance map": () => {
+    const scene = comeIn({ ...afterNine, steps: 40 })()
+    const { screen } = scene.game
+    if (screen.name !== "run") return scene
+    screen.isMapOpen = true
+    screen.run.hasMap = true
+    for (const room of screen.run.rooms.slice(0, 5)) room.isVisited = true
+    return scene
+  },
 }
