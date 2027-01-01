@@ -21,27 +21,22 @@ tie to the cracks of a lord. Stairs is my second choice, and the more tuneful on
 
 ![How loud each is, from start to end](../shots/lord-music/loudness.png)
 
-|                      | The three approved pieces | The lords    | The places   | The end |
-| -------------------- | ------------------------- | ------------ | ------------ | ------- |
-| The loudest comes at | 68 to 72%                 | 84 to 89%    | 60 to 80%    | 69%     |
-| From soft to loud    | 23 to 27 dB               | 13 to 18 dB  | 14 to 21 dB  | 18 dB   |
-| In the muddy range   | 13 to 46%                 | 26 to 31%    | 14 to 40%    | 36%     |
-| Clicks               | none                      | none         | none         | none    |
-
+- **Against the three approved pieces:** the loudest comes at 84 to 89% of the lords, 60 to 80% of the places and 69% of the end (theirs:
+  68 to 72%). From soft to loud it is 13 to 21 dB (theirs: 23 to 27, over five minutes). No more than 40% is in the muddy range (theirs:
+  13 to 46%). Nothing clicks.
 - **The weakest was Where It Is Written:** nobody would have heard the pen, and it was too much like three others. I wrote it anew.
 - **The lords had no drive at first,** as groups of three and the hall blurred the short bows. Now one player leads them, and the hall is small.
-- **The most alike** are now Where It Is Written and lord 3, which both have quick bows, and then lords 1 and 2.
+- **The most alike** are Where It Is Written and lord 3, with their quick bows, and then lords 1 and 2.
 - **Weak still:** the first half minute of lord 2 drives the least. Under the Roof is the most harmless of them, and may be too sweet.
 
 ## Later
 
 - The scores are in `src/sound/music/sketches/`, and nothing in the game imports them, so the download stays as it is.
-  `npm run sounds sketches` makes them anew, `npm run sounds sketches lord-3-one-note` only one. Names of pieces in the game work too.
+  `npm run sounds sketches` makes them anew.
 - One that is chosen moves up a folder and gets its ways in `music/index.ts`. They are in the key of the game, and the places stand on
   chords that the hunter's strings know. Each would have to grow longer first, as the approved three did.
 
 ## What to change in AGENTS.md
 
-- "In `music/`, each part of a piece says from which color of the room on it plays along" isn't true any more. Instead: "In `music/`, a
-  piece is lines for strings, and `index.ts` says which way the game goes through it. `sketches/` has pieces to choose from, which the
-  game must not import."
+Instead of "In `music/`, each part of a piece says from which color...", which isn't true any more: "In `music/`, a piece is lines for
+strings, and `index.ts` says which way the game goes through it. `sketches/` has pieces to choose from, which the game must not import."
