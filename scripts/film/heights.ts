@@ -58,7 +58,7 @@ const onRoofs =
 
 /** What is new over the roofs: one falls off them, and the wind helps. */
 export const heightsFilms = {
-  "heights-look-vane": onRoofs({ room: "vaneRoof", at: [22, 12], steps: 20 }),
+  "heights-look-vane": onRoofs({ room: "vaneRoof", at: [22, 12], steps: 90 }),
   "heights-vane": onRoofs({
     room: "vaneRoof",
     at: [30, 11],
@@ -157,5 +157,11 @@ export const heightsFilms = {
       attack: at > 130 && at % 24 < 3,
     }),
     steps: 260,
+  }),
+  "heights-look-bells": onRoofs({ room: "bellRopes", at: [24, 11], steps: 20 }),
+  "heights-look-stairs": onRoofs({
+    room: "twoStairs",
+    at: [21, 15],
+    steps: 60,
   }),
 }

@@ -86,6 +86,9 @@ export const vaneRoof: Character = {
         { colors: IRON },
       )
     }
+    // A jackdaw has built on a spoke that is bent.
+    beam(cut, [ROSE.x - 1, ROSE.y - 0.4, 28.5, 4.1], 9, { colors: IRON })
+    beam(cut, [27.6, 4.1, 29.4, 4.1], 9, { colors: IRON, light: 0.56 })
   },
   front(cut) {
     abyss(cut, [16, 20, 14, 18])
