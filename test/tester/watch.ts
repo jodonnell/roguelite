@@ -65,10 +65,13 @@ const PAID_BY_TRAPS: Partial<
   choir: { solved: 120 },
   upright: { prize: 60 },
   snore: { prize: 60 },
-  lastword: { prize: 60, solved: 60 },
+  lastword: { prize: 40, solved: 60 },
   hotoven: { solved: 130 },
   blot: { solved: 30 },
 }
+
+/** These pay by the room and by the hero's share. The others always pay the same. */
+const PAYS_BY_ROOM: readonly TrapName[] = ["blot", "snore", "upright"]
 
 /** Whether there is a slope in or right next to a body. */
 const isAtSlope = (body: Body, grid: Grid) => {
@@ -254,17 +257,12 @@ export const watch = (run: Run) => {
   const watchGold = () => {
     let struck = -1
     let shaken = 0
-    let spent = 0
     for (const event of run.events) {
       if (event.type === "hunter" && event.what === "beaten") {
         gold += Math.round(savedBy(run))
       }
       if (event.type === "hunter" && event.what === "flees") {
         gold += Math.round(savedBy(run) * SPILLED)
-      }
-      // Each of its great blows has its price.
-      if (event.type === "find" && event.find === "shopkeepersThumb") {
-        spent += event.reach
       }
       if (event.type === "foeHit") struck = event.foe
       if (event.type === "foeFell" && copies.includes(struck)) continue
@@ -289,9 +287,13 @@ export const watch = (run: Run) => {
       if (event.type === "furniture" && event.what === "all") {
         shaken += PAID_BY_STARS
       }
-      const prize =
-        event.type === "trap" ? PAID_BY_TRAPS[event.trap]?.[event.act] : 0
-      if (prize) gold += paid(run, room, prize)
+      if (event.type === "trap") {
+        const prize = PAID_BY_TRAPS[event.trap]?.[event.act] ?? 0
+        const isByRoom = prize > 0 && PAYS_BY_ROOM.includes(event.trap)
+        gold += isByRoom ? paid(run, room, prize) : prize
+        // Its second word is worth a little more than the first.
+        if (event.trap === "lastword") shaken += 10
+      }
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
       }
@@ -313,7 +315,7 @@ export const watch = (run: Run) => {
       gives * paid(run, room, MOST_GIVEN) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
-    if (now < gold - spent && !hadCards) tell("gold out of sight")
+    if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
     copies = run.rooms[run.at].foes.flatMap(({ isCopy, id }) =>
       isCopy ? [id] : [],
