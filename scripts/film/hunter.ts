@@ -1,0 +1,150 @@
+import { enterRoom } from "@/src/sim/doors"
+import { CELL } from "@/src/sim/grid"
+import { farthestFrom } from "@/src/sim/hunter/flight"
+import { isOpenTo } from "@/src/sim/hunter/roads"
+import { stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
+import { gameOf, type Press, type Scene } from "./stage"
+
+/* The hunter: how it nears, fights, and is got rid of. */
+
+/** The hunter is so far from the hero, on the side where there is more room. */
+const bringNear = (run: Run, away: number) => {
+  const { foe } = huntOf(run)
+  const { x, y } = run.hero
+  const way = x > (run.rooms[run.at].grid[0].length * CELL) / 2 ? -1 : 1
+  Object.assign(foe, { x: x + way * away, y: y - 90 })
+  Object.assign(foe, { wasX: foe.x, wasY: foe.y })
+}
+
+/** The hunter is next door, in a real castle, and this is what it does then. */
+const hunted = ({
+  seed = 3,
+  press = () => ({}),
+  stage,
+  before,
+  after,
+  steps = 300,
+  isIn = false,
+}: Readonly<{
+  seed?: number
+  press?: Press
+  /** What there is from the first step on, and what is changed as the film begins. */
+  stage?: (run: Run) => void
+  before?: (run: Run) => void
+  after?: (at: number, run: Run) => void
+  steps?: number
+  /** It is there already, and has seen the hero. */
+  isIn?: boolean
+}>): Scene => {
+  const run = runFrom({ seed })
+  run.gold = 900
+  run.hasMap = true
+  for (const { to } of run.castle.rooms[run.at].exits) {
+    run.rooms[to].isVisited = true
+  }
+  stage?.(run)
+  const waitsFor = () => isIn && huntOf(run).room !== run.at
+  return {
+    game: gameOf(run),
+    step(buttons, at) {
+      for (let i = 0; i < 900 && waitsFor(); i += 1) stepRun(run, buttons)
+      stepRun(run, { ...buttons, ...press(at, run) })
+      after?.(at, run)
+    },
+    steps,
+    skips: 20,
+    before: () => before?.(run),
+  }
+}
+
+export const hunterFilms: Readonly<Record<string, () => Scene>> = {
+  /** It is still far off in the room next door, and gets closer. */
+  "hunter-nears": () =>
+    hunted({
+      steps: 420,
+      stage(run) {
+        const hunter = huntOf(run)
+        const { foe, room } = hunter
+        // The hero has just come in by the door behind which it is.
+        const { exits } = run.castle.rooms[run.at]
+        const { door } = exits.find(({ to }) => to === room) ?? exits[0]
+        enterRoom(run, run.at, door)
+        const away = farthestFrom(run.rooms[room].grid, foe)
+        const part = 0.3
+        const x = foe.x + (away.x - foe.x) * part
+        Object.assign(foe, { x, y: away.y + foe.height / 2 })
+        hunter.hasSeen = false
+      },
+      // Whoever goes a few steps sees the door that one came by.
+      press: (at, run) => {
+        const isLeft =
+          run.hero.x < (run.rooms[run.at].grid[0].length * CELL) / 2
+        return at < 30 ? { right: isLeft, left: !isLeft } : {}
+      },
+    }),
+  "hunter-fights": () =>
+    hunted({ isIn: true, steps: 900, before: (run) => bringNear(run, 560) }),
+  /** Each hit does it good, and it has a longer breath once it is hurt. */
+  "hunter-feeds": () =>
+    hunted({
+      isIn: true,
+      steps: 420,
+      before(run) {
+        bringNear(run, 300)
+        huntOf(run).foe.health = 560
+        huntOf(run).fresh = 560
+        // No blow throws it out by the door that it stands at.
+        Object.assign(run.stats, { health: 400, weight: 1e6 })
+        Object.assign(run.hero, { health: 400, safeSteps: 0 })
+      },
+    }),
+  /** Whoever keeps going gets away. */
+  "hunter-loses": () =>
+    hunted({
+      isIn: true,
+      steps: 420,
+      before: (run) => bringNear(run, 420),
+      press: (at) => ({ right: at < 60, left: at >= 60, jump: at % 50 < 14 }),
+    }),
+  /** Somebody gets into the basket as it comes in, and is off just before it strikes. */
+  "hunter-homeward": () => {
+    const run = runFrom({ seed: 6 })
+    const [{ room, piece }] = run.homeward.ways
+    return hunted({
+      seed: 6,
+      steps: 520,
+      stage(run) {
+        const { exits } = run.castle.rooms[room]
+        const hunter = huntOf(run)
+        const exit = exits.find(({ to }) => isOpenTo(run, to)) ?? exits[0]
+        enterRoom(run, room, exit.door)
+        const its = run.castle.rooms[exit.to].exits
+        const by = its.findIndex(({ to }) => to === room)
+        const { box } = run.rooms[exit.to].doors[by]
+        Object.assign(hunter, { room: exit.to, to: null, lost: 0 })
+        const x = (box.left + box.right) / 2
+        Object.assign(hunter.foe, { x, y: (box.top + box.bottom) / 2 + 27 })
+        const basket = run.rooms[room].pieces.find(({ id }) => id === piece)
+        Object.assign(run.hero, { x: basket?.x, y: basket?.y, safeSteps: 0 })
+      },
+      press: (at) => ({ up: at > 80 && at < 84, left: at > 320 && at < 420 }),
+    })
+  },
+  "hunter-is-beaten": () =>
+    hunted({
+      isIn: true,
+      steps: 260,
+      before(run) {
+        bringNear(run, 70)
+        huntOf(run).foe.health = 1
+        huntOf(run).fresh = 1
+      },
+      press: (at, run) => {
+        const { foe } = huntOf(run)
+        if (at < 60) run.hero.facing = foe.x > run.hero.x ? 1 : -1
+        return { attack: at % 24 < 3 && at < 200 }
+      },
+    }),
+}

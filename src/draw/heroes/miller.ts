@@ -11,7 +11,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   wash,
 } from "../glass/brush"
@@ -610,7 +610,7 @@ const mouse: Glass = [
     painted: {
       deep: STONE_DEEP,
       strokes: [
-        spot(ring(-8 + x, 19.5, 2.8).slice(0, 24), "#f4a8b8", {
+        spot(round(-8 + x, 19.5, 2.8), "#f4a8b8", {
           strength: 0.9,
         }),
       ],
@@ -624,10 +624,8 @@ const mouse: Glass = [
       deep: STONE_DEEP,
       high: "#fff6ee",
       strokes: [
-        ...[-12.5, -3.5].map((x) =>
-          spot(ring(x, 27.5, 1.7, 2).slice(0, 24), "#1c0a24"),
-        ),
-        spot(ring(-8, 32, 1.8, 1.4).slice(0, 24), "#f28ca0"),
+        ...[-12.5, -3.5].map((x) => spot(round(x, 27.5, 1.7, 2), "#1c0a24")),
+        spot(round(-8, 32, 1.8, 1.4), "#f28ca0"),
       ],
     },
   },
@@ -646,7 +644,7 @@ const helm: Glass = [
       strokes: [
         // The shade under his cap, out of which he looks.
         wash([-36, -56, 4, -53, 48, -55], 18, 0.5),
-        spot(ring(2, -24, 9, 6).slice(0, 24), "#ff8a5a", {
+        spot(round(2, -24, 9, 6), "#ff8a5a", {
           strength: 0.4,
           soft: 7,
         }),
@@ -696,7 +694,7 @@ const helm: Glass = [
       deep: SKIN_DEEP,
       high: "#ffe2c0",
       strokes: [
-        spot(ring(35, -34, 4.4, 3).slice(0, 24), "#fff6e2", {
+        spot(round(35, -34, 4.4, 3), "#fff6e2", {
           strength: 0.75,
           soft: 2,
         }),
@@ -881,7 +879,7 @@ const neckerchief: Glass = [
           [40, 11],
           [56, -12],
           [72, 7],
-        ].map(([x, y]) => spot(ring(x, y, 2.6).slice(0, 24), "#fff6e2")),
+        ].map(([x, y]) => spot(round(x, y, 2.6), "#fff6e2")),
       ],
     },
   },
@@ -988,7 +986,7 @@ const millstone: Glass = [
     },
   },
   {
-    points: ring(STONE_AT, 0, STONE_SIZE).slice(0, 24),
+    points: round(STONE_AT, 0, STONE_SIZE),
     colors: [STONE],
     outer: 6,
     painted: {
@@ -1030,7 +1028,7 @@ const millstone: Glass = [
     },
   },
   {
-    points: ring(STONE_AT, 0, 14).slice(0, 24),
+    points: round(STONE_AT, 0, 14),
     colors: [IRON],
     outer: 4,
     painted: {
@@ -1038,18 +1036,18 @@ const millstone: Glass = [
       high: "#9a94c0",
       strokes: [0, 1, 2, 3].map((i) =>
         spot(
-          ring(
+          round(
             STONE_AT + Math.cos(i * 1.57 + 0.78) * 9.5,
             Math.sin(i * 1.57 + 0.78) * 9.5,
             1.8,
-          ).slice(0, 24),
+          ),
           "#c8c2e8",
         ),
       ),
     },
   },
   {
-    points: ring(STONE_AT, 0, 6).slice(0, 24),
+    points: round(STONE_AT, 0, 6),
     colors: [WOOD],
     outer: 2.6,
     painted: { deep: WOOD_DEEP },

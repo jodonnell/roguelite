@@ -17,7 +17,7 @@ import { outfitFor } from "../../test/bot/measure"
 import { enterBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /* The miller and his flour, for `npm run film miller`. */
 

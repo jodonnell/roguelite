@@ -6,7 +6,7 @@ import { createLegacy } from "@/src/sim/legacy"
 import { createOldFamily } from "@/test/sim/family"
 import { hurtHero } from "@/src/sim/hurt"
 import { put } from "@/src/sim/secrets/secret"
-import { inRoom, type Scene } from "./scenes"
+import { inRoom, type Scene } from "./stage"
 
 /* A blueprint from where it is found to where it is made. */
 
