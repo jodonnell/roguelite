@@ -44,7 +44,13 @@ const dressedFor = (set: SetName, hero: HeroName, hasLord = false) =>
           attack: !hero.isGrounded && isNear && at % 6 < 2,
         }
       }
-      if (hasLord) return { dash: at % 60 >= 20 && at % 60 < 23, right: true }
+      if (hasLord) {
+        // It rolls at her from either side, as it may have come down behind her.
+        const [lord] = run.rooms[run.at].foes
+        const isLeft = lord.x < run.hero.x
+        const dash = at % 60 >= 20 && at % 60 < 23
+        return { dash, right: !isLeft, left: isLeft }
+      }
       return {
         attack: at >= 20 && at < 23,
         right: at > 70 && at < 150,

@@ -96,7 +96,10 @@ export const hallFilms: Readonly<Record<string, () => Scene>> = {
     right: at < 150,
     jump: at % 40 < 12,
   })),
-  "hall-torn": hall("tornDays", 13, 7, (at) => ({ right: at > 40 })),
+  // It stops before the door down there.
+  "hall-torn": hall("tornDays", 13, 7, (at) => ({
+    right: at > 40 && at < 150,
+  })),
   "hall-ironing": hall("ironingDay", 14, 16, strikeAt(20)),
   "hall-dolls": hall("dollsHouse", 10, 33, strikeAt(20)),
   "hall-chimneys": hall("chimneyRow", 12, 12, strikeAt(20)),
