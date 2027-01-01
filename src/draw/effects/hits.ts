@@ -176,7 +176,8 @@ export const hits = {
     const open = { x: foe.x + aside, y: foe.y - up }
     glint(open, 1.6)
     if (foe.clangs > 1) return
-    const where = { x: open.x + aside, y: foe.y - foe.height - 24 }
+    // Over the head of a hero who stands right before it.
+    const where = { x: open.x + aside, y: foe.y - foe.height - 130 }
     say(isBehind ? "from behind!" : "from above!", where, {
       color: "#bfe4ff",
       size: 0.8,
