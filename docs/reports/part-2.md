@@ -1,50 +1,39 @@
-# The Quiet Floor, made one
+# The Quiet Floor, where foes work together
 
-**Is it a good step up, or a wall?** A steep step, but no wall: a strong family gets there 9 times in 10.
+**Is it a good step up, or a wall?** A step up: 65% of families that just got there reach the lord, and about 9 in 10 strong ones do.
+The lord is the hard part: 19% beat him. **Not reached:** one can still run past everybody, as 78% of the runners get to the lord.
 
-72 runs of bots for each number, so each may be off by about 11 points, and a difference by about 16:
+| 72 bot runs for each number   | At the lord | Beat him | Runners there | Felled by a Puddlewick, of 144 |
+| ----------------------------- | ----------- | -------- | ------------- | ------------------------------ |
+| Just got there, before        | 64%         | 21%      | 67%           | 10                             |
+| Just got there, first version | 53%         | 24%      | 63%           | 22                             |
+| Just got there, now           | 65%         | 19%      | 78%           | 14                             |
+| Strong, before                | 90%         | 71%      | 93%           | 3                              |
+| Strong, first version         | 89%         | 79%      | 96%           | 3                              |
 
-| Family                        | At the lord | Beat it | Runners there |
-| ----------------------------- | ----------- | ------- | ------------- |
-| Just got there, before        | 64%         | 21%     | 67%           |
-| Just got there, first version | 53%         | 24%     | 63%           |
-| Strong, before                | 90%         | 71%     | 93%           |
-| Strong, first version         | 89%         | 79%     | 96%           |
+Each percentage may be off by 11 points, and a difference by 16. So no change in them is certain. I measured before I merged the
+latest main, and didn't measure strong families again. The first version was too hard: "Shown Out" left no safe floor.
 
-In the first version the Puddlewick felled 22 young heirs, and 10 before. So "Shown Out" now warns for longer and leaves safe floor
-behind the ghost. That was measured once more, but the run wasn't done when this was written.
+**What was weakest, and what it is now.** I chose by looking and counting. Nobody has felt this: only bots and scripts played it.
 
-**What was weakest, and what it is now.** Nobody has felt any of this. Bots and a script have played it, and I have looked at it on film.
+- _Overdue and Lumbago_, the two weakest foes, each did its own thing. Now the Overdue works with two others:
+  **Lights Out:** the lamp darkens the room, and the Overdue sweeps through the only safe light.
+  **Shown Out:** wax from one side, the Overdue from the other. Jump over her, and she ends up in the flames.
+- An Eavesdropper on its rope now tells the Hushpuppet of noise. 57% of halls have two foes that work together in one of these ways.
+- _The Landing_ was a box with platforms. Now a giant's boots stand there, one to each side of the window.
+- _The Dovecote of Letters_ had a chest for nothing. Now it has silver, and whoever takes it has the letters fly at them.
+- _One Good Line_ told of a poem that one never saw. Now its first line is there.
 
-- _The Overdue and the Lumbago_ were the two weakest foes: each did its own thing, and one walked past. Now they team up:
-  - **Lights Out:** the lamp darkens the room, and only its light is safe. Then the Overdue sweeps right through that light. Jump!
-  - **Shown Out:** the candle spills wax from one side while the Overdue sweeps in from the other. Get out of her way, and she runs
-    into the flames, singed and dazed.
-  - An Eavesdropper on its rope now tells the Hushpuppet of noise that the glove can't hear. A second ring shows where.
-  - In 120 castles, 57% of the halls have two foes that can team up so. Before, such neighbors stood in 28%, and did nothing together.
-- _The Landing_, in every castle, was a box with platforms. A giant's boots stand there now, one to each side of the window.
-- _The Dovecote of Letters_ (97% of castles) had a chest for nothing. Now it is a dare: silver, and then the letters fly.
-  They come in a row at the height you are at, so jump. A blow opens one, and there is money in some.
-- _One Good Line_ (72%) told of a poem that one never saw. It is there now, with one line on it.
+**See it:** `docs/shots/part-2/`, or `npm run film quiet`. **Left to do:** runners, as all parts share how foes give chase. I gave no
+other room anything new. `longFall` is the next weakest (in 6% of castles). `npm run solid` takes the water lilies in the Landing's
+window for ledges. I measured the new sounds, but heard none. The silver is 150 gold, where the chest had 45.
 
-**To see it:** `npm run film quiet`, or `docs/shots/part-2/`: three rooms before and after, two moments, and a clip.
-
-**What is left**
-
-- Runners still get to the lord as often as those who fight. I haven't changed how foes give chase, as all parts share that.
-- The Shelf That Can't Stop (`longFall`) is the next weakest room, but only 6% of castles have it.
-- The water lilies in the window of the Landing look a little like ledges (`npm run solid`: 102). That window is not mine.
-- I have measured how loud the new sounds are, but heard none. The dare pays 150 gold, where the chest had 45 and two jars.
-
-**Changed in what others share,** each small: `puddlewick.ts` exports what the team needs, `pair.ts` has three helpers, grounds are
-given the run, `waysOn.ts` exports `doorsFrom`, and secrets may lie in a room whose traps sleep (also in Breakfast for the Brave).
-
-**For AGENTS.md:** say how to add a team of two foes (`src/sim/pairs/`, `TEAMS` in its test, a voice in `pairVoices`, a level in
-`levels.ts`), and a trap (`src/sim/traps/`, `src/draw/traps/`, `plans.ts`, and its lines in `feller.ts` and `felledLines.ts`).
+**Shared files changed:** `puddlewick.ts`, `pair.ts`, `inkNib.ts`, `waysOn.ts`, the grounds (they get the run), and `places.ts`: secrets
+may lie where traps sleep, so in Breakfast for the Brave too.
+**For AGENTS.md:** how to add two foes that work together (`src/sim/pairs/`), and a trap (`src/sim/traps/`), with all their lists.
 
 ## Solutions
 
-- **The Landing:** one small boot lies up on the giant's left boot. Knock it down to the other one, on its mat. Both stamp, pay 40
-  gold, and walk to the door that is the shortest way to the lord.
-- **One Good Line:** hit the pen that hangs in the neck of the bottle, and don't stand under it. Each drop that you knock off writes a
-  line. Three of them end the poem, for 60 gold and a cake.
+- **The Landing:** knock the small boot off the giant's left boot, to the other one on its mat. Both pay 40 gold, and walk to the side
+  door that is nearer to the lord.
+- **One Good Line:** hit the pen in the neck of the bottle three times, and keep out from under its drops. The poem pays 60 gold and a cake.
