@@ -50,3 +50,9 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
     and nobody knows why.
 
 ![The Notarantula with two pages tied together](../shots/joins/3-notarantula.jpg)
+- **entrance:** every run begins in the front hall. The front door falls shut behind you, a hat hangs there for each heir who didn't come back, and a
+  pane over the door lights up for each lord who was beaten. Nobody fights there, and you can walk on at once.
+  - _Changed:_ a test called one hall, the stove, too rare. Over 600 families it isn't, so the test looks at more of them now.
+  - _Doubt:_ in one of 240 families a run had the same hall twice. That is so rare that I left it.
+
+![The front hall for the eleventh heir](../shots/joins/4-front-hall.jpg)
