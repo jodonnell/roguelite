@@ -421,6 +421,23 @@ describe("what the Tallboyar does to who climbs him", () => {
     expect(tallIn(run).left.some((left) => left === 0)).toBe(true)
   })
 
+  it("doesn't fight on with no health left, if only a crumb holds the last lock", () => {
+    const { run, lord } = awake(LIP, 2)
+    playUntil(run, () => lord.mood === "idle")
+    const { left, at } = tallIn(run)
+    const most = kindOf(lord.kind).health
+    const other = LOCKS.findIndex(({ storey }, i) => storey === 2 && i !== at)
+    lord.tall = {
+      ...tallIn(run),
+      left: left.map((_, i) => (i === at || i === other ? 1 / 6 : 0)),
+    }
+    lord.health = (most / 6) * 0.03
+    play(run, {}, 1)
+    expect(lord.health).toBeGreaterThan(0)
+    hurtFoe(run, lord, 30, 1, { kind: "swing" })
+    expect(run.ending).toBe("won")
+  })
+
   it("spares who is in the air as he snaps back", () => {
     const hurtIf = (isUp: boolean) => {
       const { run, lord } = attack("leans", 9, 1)

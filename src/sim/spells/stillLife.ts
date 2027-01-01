@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf } from "@/src/sim/body"
 import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { isStoneAt } from "@/src/sim/grid"
@@ -29,7 +30,7 @@ const HOLDS_HEAVY = 55
 const slanted = (run: Run): number => {
   const { held, facing } = run.hero
   const up = Number(held.down) - Number(held.up)
-  const isBack = Math.cos(aimOf(run)) < -0.01 || (up !== 0 && facing < 0)
+  const isBack = cosOf(aimOf(run)) < -0.01 || (up !== 0 && facing < 0)
   return isBack ? Math.PI - up * STEEPEST : up * STEEPEST
 }
 
@@ -40,10 +41,7 @@ const wouldCatch = (run: Run): Foe | undefined => {
   const way = slanted(run)
   const middle = y - height / 2
   for (let far = SPEED; far < SPEED * LASTS; far += SPEED) {
-    const [across, down] = [
-      x + Math.cos(way) * far,
-      middle + Math.sin(way) * far,
-    ]
+    const [across, down] = [x + cosOf(way) * far, middle + sinOf(way) * far]
     if (isStoneAt(grid, across, down)) return undefined
     const box = {
       left: across - WIDTH / 2,
@@ -80,8 +78,8 @@ const hold = (run: Run, frame: Conjured, foe: Foe) => {
 }
 
 const fly = (run: Run, frame: Conjured): boolean => {
-  frame.x += Math.cos(frame.way) * SPEED
-  frame.y += Math.sin(frame.way) * SPEED
+  frame.x += cosOf(frame.way) * SPEED
+  frame.y += sinOf(frame.way) * SPEED
   const box = boxOf(frame)
   const foe = foesHere(run).find(
     (one) => one.safeSteps === 0 && isMet(one, box),

@@ -1,3 +1,4 @@
+import { atan2Of, cosOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
@@ -19,7 +20,7 @@ export const LAMP_HIGH = 56
 
 /** The way that the beam points, downward from straight to the left. */
 export const beamOf = ({ steps }: Piece) => {
-  const round = (1 - Math.cos((steps / BEAM_STEPS) * 4 * Math.PI)) / 2
+  const round = (1 - cosOf((steps / BEAM_STEPS) * 4 * Math.PI)) / 2
   return HIGHEST + (LOWEST - HIGHEST) * round
 }
 
@@ -49,7 +50,7 @@ export const lighthouse: FurnitureKind = {
       const isMet =
         out > 0 &&
         Math.hypot(out, down) < BEAM_LONG &&
-        Math.abs(Math.atan2(down, out) - beam) < BEAM_WIDE
+        Math.abs(atan2Of(down, out) - beam) < BEAM_WIDE
       const { weight } = kindOf(foe.kind)
       if (!isMet || foe.stunSteps > 30 || weight >= STEADY_WEIGHT) continue
       foe.stunSteps = STUN_STEPS

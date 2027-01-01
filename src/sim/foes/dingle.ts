@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { floorUnder } from "@/src/sim/finds/harm"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -82,7 +83,7 @@ const drop = (foe: Foe, run: Run) => {
 const hunt = (foe: Foe, run: Run) => {
   const { hero } = run
   const head = hero.y - hero.height
-  const bob = Math.sin(foe.moodSteps / BOB_STEPS) * 12
+  const bob = sinOf(foe.moodSteps / BOB_STEPS) * 12
   turnToHero(foe, run)
   const [x, y] = [hero.x - foe.x, head - HANGS_OVER + bob - foe.y]
   flyBy(foe, x * 3, y * 3, HUNT_SPEED, FLOAT_ACCELERATION)
@@ -94,7 +95,7 @@ const hunt = (foe: Foe, run: Run) => {
 
 /** Where it wants to go now. */
 const wishOf = (foe: Foe, way: { x: number; y: number }) => {
-  const bob = Math.sin(foe.moodSteps / BOB_STEPS) * 50
+  const bob = sinOf(foe.moodSteps / BOB_STEPS) * 50
   if (Math.hypot(way.x, way.y) < SHY_WITHIN) {
     return { x: way.x > 0 ? -SHY_WITHIN : SHY_WITHIN, y: bob }
   }

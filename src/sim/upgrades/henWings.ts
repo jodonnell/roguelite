@@ -9,7 +9,7 @@ export const henWings: Upgrade = {
   place: 4,
   isGreat: true,
   levels: 1,
-  cost: 2600,
+  cost: 1450,
   growth: 1,
-  needs: { type: "before", level: 3 },
+  needs: { type: "before", level: 1 },
 }

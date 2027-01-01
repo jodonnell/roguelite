@@ -12,6 +12,7 @@ import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { carriedBy, type Heaps, heapsOf, isHunted } from "./heaps"
 import { addTo, type Hoard, NO_HOARD } from "./hunter/hoard"
+import { carriedIn, relievedIn } from "./kin/family"
 import { type Luck, luckAfter, NO_LUCK } from "./lucky/luck"
 import { createLore, type Lore } from "./hidden/lore"
 import { type Beaten, beatenIn } from "./ideas"
@@ -25,7 +26,14 @@ import type { Recipe } from "./secrets/recipe"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
-import { beforeOf, branchOf, heroOf, namesIn, needOf } from "./upgrades/tree"
+import {
+  beforeOf,
+  branchOf,
+  heroOf,
+  namesIn,
+  needOf,
+  priceOf,
+} from "./upgrades/tree"
 import type { Branch } from "./upgrades/upgrade"
 import type { Left } from "./leftBehind"
 import { castleOf, type LastCastle } from "./attractions"
@@ -54,6 +62,8 @@ export type Ancestor = Heir &
     hatBack?: Readonly<{ name: string; from: FoeName }>
     /** What its castle was like. */
     castle?: LastCastle
+    /** Whom it has carried home: only where that is tried out, see `kin/`. */
+    carried?: readonly string[]
   }>
 
 /** What is handed down from one heir to the next. */
@@ -138,9 +148,6 @@ export const createLegacy = (seed: number): Legacy => ({
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-/** How much dearer all others get by each upgrade that the family owns. */
-const DEARER = 0.05
-
 const levelIn = ({ levels }: Pick<Legacy, "levels">, name: UpgradeName) =>
   levels[name] ?? 0
 
@@ -203,21 +210,11 @@ export const isOpen = (legacy: Legacy, name: UpgradeName): boolean =>
   almanacFor(legacy.family.length).has("upgrade", name) &&
   isMet(legacy, name)
 
-/** How many other upgrades the family owns. Each of them makes this one dearer. */
-export const ownedBeside = ({ levels }: Legacy, name: UpgradeName): number =>
-  names.filter((other) => other !== name && levels[other]).length
-
-/** How much dearer it is by them, as a part of its price. */
-export const dearerBy = (legacy: Legacy, name: UpgradeName): number =>
-  ownedBeside(legacy, name) * DEARER
-
 /** The price of the next level, or null if there is none to buy now. */
 export const costOf = (legacy: Legacy, name: UpgradeName): number | null => {
   if (!isOpen(legacy, name)) return null
-  const { cost, growth, levels: most } = upgrades[name]
   const level = levelIn(legacy, name)
-  if (level >= most) return null
-  return Math.round(cost * growth ** level * (1 + dearerBy(legacy, name)))
+  return level < upgrades[name].levels ? priceOf(name, level) : null
 }
 
 /** What the gold is enough for now, each taken alone. */
@@ -227,17 +224,37 @@ export const affordable = (legacy: Legacy): UpgradeName[] =>
     return cost !== null && cost <= legacy.gold
   })
 
-/** What the family can save for: the nearest that is too dear, if there is any. */
+/** So many of the last heirs tell what a run brings home. */
+const LATELY = 3
+
+const usualGold = ({ family }: Legacy): number => {
+  const last = family.slice(-LATELY)
+  return last.reduce((sum, { gold }) => sum + gold, 0) / (last.length || 1)
+}
+
+/** In how many runs like the last ones so much gold comes home, or null if in none. */
+export const runsFor = (legacy: Legacy, gold: number): number | null => {
+  const usual = usualGold(legacy)
+  return usual > 0 ? Math.ceil(gold / usual) : null
+}
+
+/**
+ * What the family can save for: the nearest that is too dear, if there is any. What it
+ * has nothing of yet comes first, if one more run can pay for that.
+ */
 export const goalOf = (
   legacy: Legacy,
 ): Readonly<{ name: UpgradeName; missing: number }> | null => {
+  const usual = usualGold(legacy)
+  const isFar = ({ name, missing }: { name: UpgradeName; missing: number }) =>
+    levelIn(legacy, name) > 0 || missing > usual ? 1 : 0
   const [goal] = names
     .map((name) => ({
       name,
       missing: (costOf(legacy, name) ?? 0) - legacy.gold,
     }))
     .filter(({ missing }) => missing > 0)
-    .sort((a, b) => a.missing - b.missing)
+    .sort((a, b) => isFar(a) - isFar(b) || a.missing - b.missing)
   return goal ?? null
 }
 
@@ -303,7 +320,7 @@ export const isHome = ({ ending }: Pick<Run, "ending">): boolean =>
  * purse: the first upgrade teaches what gold is for. Nobody after it has any there.
  */
 const bootMoney = ({ family }: Legacy): number =>
-  family.length === 0 ? upgrades[FIRST_UPGRADE].cost : 0
+  family.length === 0 ? priceOf(FIRST_UPGRADE, 0) : 0
 
 /** Who has the gold of an heir at the end of its run. */
 const sharedOut = (legacy: Legacy, run: Run): Heaps => {
@@ -341,7 +358,8 @@ export const endRun = (legacy: Legacy, run: Run) => {
   legacy.folk = handDown(run)
   legacy.luck = luckAfter(run, heaps.lucky)
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
-  legacy.family.push({
+  const carried = carriedIn(run)
+  legacy.family.push(...relievedIn(run), {
     ...heir,
     gold: heaps.home,
     lost: isHome(run) ? 0 : carriedBy(run),
@@ -357,6 +375,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
       hatBack: { name: run.lucky.hats[0].name, from: run.lucky.foe.kind },
     }),
     castle: castleOf(run),
+    ...(carried.length > 0 && { carried }),
   })
 }
 
