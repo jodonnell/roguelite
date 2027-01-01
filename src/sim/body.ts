@@ -275,6 +275,28 @@ const fall = (
   body.isGrounded = true
 }
 
+/** Lifts a body or lets it fall by its speed, and stops it at a ceiling or a floor. */
+const moveDown = (
+  body: Body,
+  grid: Grid,
+  isFlying: boolean,
+  follows: number,
+) => {
+  const { vy } = body
+  if (Math.abs(vy) <= CELL) {
+    if (vy < 0) rise(body, grid)
+    else fall(body, grid, isFlying, follows)
+    return
+  }
+  // In one step it would go past what is only one cell thick.
+  for (let half = 0; half < 2; half += 1) {
+    body.vy = vy / 2
+    moveDown(body, grid, isFlying, follows)
+    if (body.vy === 0) return
+  }
+  body.vy = vy
+}
+
 /** Leaves a body where it is, and draws it so. */
 export const holdStill = (body: Pick<Body, "x" | "y" | "wasX" | "wasY">) => {
   body.wasX = body.x
@@ -293,8 +315,7 @@ export const moveBody = (
   body.isGrounded = false
   body.tilt = 0
   const hitWall = moveAcross(body, grid)
-  if (body.vy < 0) rise(body, grid)
-  else fall(body, grid, isFlying, stood ? Math.abs(body.x - body.wasX) : 0)
+  moveDown(body, grid, isFlying, stood ? Math.abs(body.x - body.wasX) : 0)
   return { hitWall }
 }
 
