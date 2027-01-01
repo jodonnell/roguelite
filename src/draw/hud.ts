@@ -144,7 +144,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   purse.view.position.set(LEFT + 14, TOP + 70)
   /** What is left of the gold for being quick, seen only while that counts. */
   const wheel = createDayWheel()
-  wheel.view.y = TOP + HEALTH.height / 2 + 4
+  wheel.view.y = TOP + HEALTH.height / 2
   const firefly = new Graphics()
   const sign = createSpellSign()
   const plate = createFoundPlate()

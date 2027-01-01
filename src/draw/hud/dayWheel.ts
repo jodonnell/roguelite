@@ -12,7 +12,7 @@ import { clamp01, mix } from "../between"
 
 const PANES = 8
 const INNER = 9
-const OUTER = 31
+const OUTER = 28
 const LEAD = "#120e24"
 const DARK = "#33295a"
 const FULL = ["#ffd45a", "#ffe694"]
