@@ -1,3 +1,4 @@
+import { line, ring, spot } from "@/src/draw/glass/brush"
 import { fan } from "@/src/draw/glass/cuts"
 import { ellipse } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -8,6 +9,13 @@ export const secondBreakfast = emblem((cut) => {
     colors: ["#8ac0ff", "#b4d8ff", "#6aa4ec"],
     light: 0.95,
     cut: fan(0, 6, 12, [34]),
+    strokes: Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2).map(
+      (turn) =>
+        spot(
+          ring(Math.cos(turn) * 40, 6 + Math.sin(turn) * 34.5, 2.2),
+          "#f4faff",
+        ),
+    ),
   })
   const fried = (x: number, y: number, turn: number) => {
     const outline = Array.from({ length: 14 }, (_, i) => {
@@ -24,6 +32,11 @@ export const secondBreakfast = emblem((cut) => {
     cut(ellipse(x, y, 8, 7.5, 12), {
       colors: ["#ffb52e"],
       light: 1.2,
+      strokes: [
+        line([x - 5, y - 1, x - 1, y - 5, x + 4, y - 3], 2.8, {
+          paint: "#fff6c8",
+        }),
+      ],
       lead: 3.4,
     })
   }

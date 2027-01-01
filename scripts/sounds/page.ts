@@ -6,6 +6,8 @@ import { playCue } from "@/src/sound/play"
 import { createStrings } from "@/src/sound/strings"
 import { readBook } from "./book"
 import { type Heard, measure, soundPrint } from "./measure"
+import { pieceNames, renderPiece } from "./pieces"
+import { renderTold } from "./played"
 import { renderTale, taleNames } from "./tales"
 
 /*
@@ -90,6 +92,12 @@ const api = {
   /** A minute of the game, for the left and the right ear. */
   renderTale: async (...tale: Parameters<typeof renderTale>) =>
     (await renderTale(...tale)).map(toText),
+  pieces: pieceNames,
+  /** A piece of music as it is written, from start to end. */
+  renderPiece: async (name: string) => (await renderPiece(name)).map(toText),
+  /** What one hears while somebody plays. */
+  renderTold: async (...told: Parameters<typeof renderTold>) =>
+    (await renderTold(...told)).map(toText),
   groups: () =>
     Object.entries(book).map(([group, entries]) => ({
       group,

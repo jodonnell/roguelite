@@ -160,7 +160,17 @@ describe("the conductor", () => {
     )
   })
 
-  it.each(["pages", "home", "cameHome", "castle", "deeper"] as const)(
+  it.each([
+    "pages",
+    "home",
+    "cameHome",
+    "castle",
+    "deeper",
+    "quietFloor",
+    "underRoof",
+    "overRoofs",
+    "whereWritten",
+  ] as const)(
     "never gets as loud in the %s, however long that lasts",
     (piece) => {
       const crest = loudest(newBand().playFor(60, { ...boss, part: 2 }))
@@ -212,6 +222,75 @@ describe("the conductor", () => {
     for (const { at } of playFor(20, castle)) expect(at).toBeGreaterThan(now)
   })
 })
+
+describe.each(["heels", "stairs", "oneNote"] as const)(
+  "the conductor in a fight to %s",
+  (name) => {
+    const { music, bar, ends }: Piece = pieces[name]
+    const beat = 60 / music.pace
+    const fight: Score = { ...castle, piece: name }
+    const next: Score = { ...castle, closes: true }
+    const secondsOfEnd = (end: "win" | "fall") => {
+      const leg = ends![end]
+      return "rest" in leg ? 0 : (leg.to - leg.from) * beat
+    }
+    const own = new Set(Object.keys(pieces.castle.music.lines))
+    const isNext = ({ line, seconds }: Played) => own.has(line) && seconds > 12
+
+    it("goes on for as long as it takes", () => {
+      const { playFor } = newBand()
+      playFor(240, fight)
+      const late = playFor(8, fight)
+      expect(late.length).toBeGreaterThan(8)
+      expect(heard.lifts).toHaveLength(0)
+    })
+
+    it("goes on to the next part at the end of a bar", () => {
+      const { playFor } = newBand()
+      const [{ at: first }] = playFor(bar! * beat * 2.4, fight)
+      playFor(bar! * beat * 1.2, { ...fight, part: 1 })
+      expect(heard.lifts).toHaveLength(1)
+      const bars = (heard.lifts[0].at - first) / (bar! * beat)
+      expect(Math.abs(bars - Math.round(bars))).toBeLessThan(0.1)
+    })
+
+    it("comes to its end when it is won, before anything else is played", () => {
+      const { playFor } = newBand()
+      playFor(20, fight)
+      const end = playFor(secondsOfEnd("win") - 1, next)
+      expect(end.length).toBeGreaterThan(0)
+      expect(end.some(isNext)).toBe(false)
+      // It is lifted once for the end, and nothing of that is cut.
+      playFor(20, next)
+      expect(heard.lifts).toHaveLength(1)
+      expect(notes.length).toBeGreaterThan(0)
+      expect(playFor(30, next).length).toBeGreaterThan(0)
+    })
+
+    it("comes to another end when the hero falls, and is silent then", () => {
+      const { playFor } = newBand()
+      playFor(20, fight)
+      const fallen: Score = { ...fight, hasFallen: true }
+      expect(playFor(3, fallen).length).toBeGreaterThan(0)
+      playFor(secondsOfEnd("fall"), fallen)
+      expect(playFor(10, fallen)).toHaveLength(0)
+      expect(playFor(20, { ...castle, piece: "pages" }).length).toBeGreaterThan(
+        0,
+      )
+      expect(heard.lifts).toHaveLength(1)
+    })
+
+    it("breaks off when the game is left", () => {
+      const { playFor } = newBand()
+      playFor(20, fight)
+      playFor(3, { ...castle, piece: "pages" })
+      expect(heard.lifts).toHaveLength(1)
+      expect(playFor(8, { ...castle, piece: "pages" }).length).toBeGreaterThan(
+        0,
+      )
+    })
+  },
+)
 
 describe("revenge", () => {
   const isSung = ({ line }: Played) => line.startsWith("revenge")

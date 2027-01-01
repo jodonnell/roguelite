@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { fan } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -23,6 +24,10 @@ export const longLook = emblem((cut) => {
       colors: ["#bfe8ff", "#e4f6ff", "#a4d8f8"],
       light: 1.15,
       cut: (px, py) => Math.floor((px + py + 100) / 14) % 3,
+      strokes: [
+        line([x - 10, 2, x - 5, -6, x + 3, -8], 3.4, { paint: "#ffffff" }),
+        line([x - 8, 16, x, 19, x + 9, 14], 2.6, { paint: "#3a6a9c" }),
+      ],
       lead: 3.4,
     })
     cut(ellipse(x + 2, 8, 6, 7, 12), {

@@ -9,6 +9,10 @@
  *   npm run sounds crowd             twenty at once, over the music
  *   npm run sounds tales             a minute each of the music with the hunter, and coming home
  *   npm run sounds tales hunted      only this one of them
+ *   npm run sounds pieces            each piece of music as it is written, equally loud
+ *   npm run sounds pieces castle     only this one of them
+ *   npm run sounds played            a bot fights lords and walks through the castle, as one hears it
+ *   npm run sounds played walk-quiet-floor   only this one of them
  *
  * They land in node_modules/.cache/sounds, or in the folder that OUT names.
  */
@@ -20,6 +24,7 @@ import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { createServer } from "vite"
 import { SCENES } from "./sounds/scenes.mjs"
+import { encodeEqually } from "./sounds/equally.mjs"
 import { pageOf } from "./sounds/listen.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
@@ -57,19 +62,23 @@ const encode = (data, file) =>
     { input: Buffer.concat(data.map((one) => Buffer.from(one, "base64"))) },
   )
 
-/** Writes what the left and the right ear hear, as an mp3 file in stereo. */
-const encodeBoth = ([left, right], file) => {
+/** What the left and the right ear hear, sample by sample in turn. */
+const weave = ([left, right]) => {
   const sides = [left, right].map((one) => Buffer.from(one, "base64"))
   const both = Buffer.alloc(sides[0].length * 2)
   for (let i = 0; i < sides[0].length; i += 2) {
     sides.forEach((side, nth) => side.copy(both, (i + nth) * 2, i, i + 2))
   }
+  return both
+}
+
+/** Writes what both ears hear, as an mp3 file in stereo. */
+const encodeBoth = (sides, file, rate = "128k") =>
   execFileSync(
     "ffmpeg",
-    `-v error -y -f s16le -ar 44100 -ac 2 -i - -b:a 128k ${file}`.split(" "),
-    { input: both },
+    `-v error -y -f s16le -ar 44100 -ac 2 -i - -b:a ${rate} ${file}`.split(" "),
+    { input: weave(sides) },
   )
-}
 
 const makePage = async (page, group) => {
   const { data, starts, seconds } = await page.evaluate(
@@ -167,6 +176,45 @@ try {
         const file = `${out}/${name}${only ? `-${only}` : ""}.mp3`
         encodeBoth(both, file)
         console.log(file)
+      }
+    }
+    await Promise.all(pages.map(makeAll))
+  }
+  if (words.includes("pieces")) {
+    const named = words.filter((word) => word !== "pieces")
+    const all = await page.evaluate(() => globalThis.sounds.pieces())
+    const names = named.length > 0 ? named : all
+    const makeAll = async (one) => {
+      for (let name = names.shift(); name; name = names.shift()) {
+        const sides = await one.evaluate(
+          (piece) => globalThis.sounds.renderPiece(piece),
+          name,
+        )
+        const file = `${out}/${name}.mp3`
+        console.log(file, encodeEqually(weave(sides), file))
+      }
+    }
+    await Promise.all(pages.map(makeAll))
+  }
+  if (words.includes("played")) {
+    // With ONLY=music or ONLY=sounds, nothing else is heard.
+    const only = process.env.ONLY
+    const played = "/scripts/sounds/playing.ts"
+    // The bot needs more than a browser has, so it plays here.
+    const { gameNames, playNamed } = await server.ssrLoadModule(played)
+    const named = gameNames().filter((name) => words.includes(name))
+    const names = named.length > 0 ? named : gameNames()
+    const makeAll = async (one) => {
+      for (let name = names.shift(); name; name = names.shift()) {
+        const { told, ...rest } = playNamed(name)
+        const sides = await one.evaluate(
+          (game) => globalThis.sounds.renderTold(...game),
+          [told, only],
+        )
+        const file = `${out}/${name}${only ? `-${only}` : ""}`
+        encodeBoth(sides, `${file}.mp3`, "80k")
+        await writeFile(`${file}.json`, JSON.stringify({ told, ...rest }))
+        console.log(`${file}.mp3`, rest.ending ?? "goes on")
       }
     }
     await Promise.all(pages.map(makeAll))
