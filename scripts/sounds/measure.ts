@@ -14,11 +14,11 @@ export type Heard = Readonly<{
   mud: number
 }>
 
-const WINDOW = 2048
+export const WINDOW = 2048
 const STEP = 1024
 
 /** How well an ear hears a pitch: the A of dB(A), as a factor. */
-const earAt = (hertz: number) => {
+export const earAt = (hertz: number) => {
   const f = hertz ** 2
   const top = 12_194 ** 2 * f ** 2
   const below =
@@ -29,7 +29,10 @@ const earAt = (hertz: number) => {
 }
 
 /** The energy at each pitch in one window. */
-const energiesAt = (samples: Float32Array, from: number): Float64Array => {
+export const energiesAt = (
+  samples: Float32Array,
+  from: number,
+): Float64Array => {
   const re = new Float64Array(WINDOW)
   const im = new Float64Array(WINDOW)
   for (let i = 0; i < WINDOW; i += 1) {
