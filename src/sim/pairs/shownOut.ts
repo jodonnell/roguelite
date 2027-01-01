@@ -2,10 +2,10 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { SWEEP_SPEED } from "@/src/sim/foes/overdue"
 import { PUDDLES, SPILL_EVERY, spill } from "@/src/sim/foes/puddlewick"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
-import { bothTo, daze, drawBack, type Pair, swoopThere } from "./pair"
+import { bothTo, daze, drawBack, isOpen, type Pair, swoopThere } from "./pair"
 
 /** So near is a hero to whom the wax gets, and no nearer than this. */
 const LEAST = 2 * CELL
@@ -22,18 +22,6 @@ const DAZED_STEPS = 100
 
 const sideOf = ({ x }: Foe, { hero }: Run) => (hero.x < x ? -1 : 1)
 
-/** Whether she has air all the way from behind the hero to the candle. */
-const isFree = (run: Run, lead: Foe) => {
-  const { grid } = run.rooms[run.at]
-  const way = sideOf(lead, run)
-  const last = Math.abs(run.hero.x - lead.x) + ASIDE + CELL
-  for (let far = 0; far <= last; far += CELL / 2) {
-    const x = lead.x + way * far
-    if (isStoneAt(grid, x, lead.y - lead.height / 2)) return false
-  }
-  return true
-}
-
 /**
  * The candle has the floor burn from one side, and the ghost of the librarian comes
  * from the other. Jump over her, to where she came from: then she is the one who ends
@@ -46,6 +34,7 @@ export const shownOut: Pair = {
   fits({ lead, mate }, run) {
     const { hero, rooms, at } = run
     const away = Math.abs(hero.x - lead.x)
+    const behind = hero.x + sideOf(lead, run) * (ASIDE + CELL)
     const floor = walkTo(rooms[at].grid, lead, hero.x)
     return (
       lead.isGrounded &&
@@ -55,7 +44,7 @@ export const shownOut: Pair = {
       floor - hero.y <= 2 * CELL &&
       floor - hero.y >= -4 &&
       Math.hypot(mate.x - hero.x, mate.y - hero.y) < WITHIN &&
-      isFree(run, lead)
+      isOpen(rooms[at].grid, lead.y, lead.x, behind)
     )
   },
   act(team, run, beat) {

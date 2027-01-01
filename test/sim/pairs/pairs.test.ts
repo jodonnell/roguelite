@@ -304,6 +304,19 @@ describe("Pincers", () => {
   })
 })
 
+describe.each(["lightsOut", "shownOut"] as const)("two at %s", (name) => {
+  it("don't begin where nobody could jump over the ghost", () => {
+    const { run, lead, mate } = meet(name, [], { pairRest: 3 })
+    const { grid } = run.rooms[run.at]
+    const floor = run.hero.y / CELL
+    grid[floor - 5].fill("solid")
+    mate.y = run.hero.y - CELL
+    play(run, {}, 5)
+    expect(run.pairRest).toBe(0)
+    expect(lead.bond).toBeNull()
+  })
+})
+
 describe("Lights Out", () => {
   /** Plays until it is dark, with a hero that stands right under the lamp. */
   const underTheLamp = () => {

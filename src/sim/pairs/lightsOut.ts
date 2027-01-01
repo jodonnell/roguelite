@@ -2,9 +2,9 @@ import { isLedgeAhead } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { DARK_REACH, goOut, LEVEL, WINDUP_STEPS } from "@/src/sim/foes/lumbago"
 import { SWEEP_SPEED } from "@/src/sim/foes/overdue"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { bothTo, daze, drawBack, type Pair, swoopThere } from "./pair"
+import { bothTo, daze, drawBack, isOpen, type Pair, swoopThere } from "./pair"
 
 const WITHIN = 14 * CELL
 /** She waits so far beside the lamp, out of its light, and there is air all the way. */
@@ -15,17 +15,14 @@ const HOLD_STEPS = 30
 const SWEEP_STEPS = Math.ceil((ASIDE * 2) / SWEEP_SPEED)
 const DAZED_STEPS = 60
 
-const isFree = ({ rooms, at }: Run, { x, y, height }: Foe, way: number) => {
-  for (let far = 0; far <= ASIDE + CELL; far += CELL / 2) {
-    if (isStoneAt(rooms[at].grid, x + way * far, y - height / 2)) return false
-  }
-  return true
-}
-
 /** The side on which she has room, and rather the one where she is. */
 const sideOf = (lamp: Foe, { x }: Foe, run: Run) => {
   const near = x < lamp.x ? -1 : 1
-  return [near, -near].find((way) => isFree(run, lamp, way))
+  const { grid } = run.rooms[run.at]
+  return [near, -near].find((way) => {
+    const [from, to] = [lamp.x + way * (ASIDE + CELL), lamp.x - way * CELL]
+    return isOpen(grid, lamp.y, from, to)
+  })
 }
 
 /**

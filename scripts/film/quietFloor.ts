@@ -7,7 +7,8 @@ import { alone, inRoom, put, type Scene } from "./scenes"
  * script, and the two begin as soon as they can.
  */
 
-const COLUMN = 57
+/** Under the high roof of the reading pile, where there is room to jump. */
+const COLUMN = 40
 const stageOf =
   (...all: readonly (readonly [kind: FoeName, away: number, up: number])[]) =>
   (run: Run) => {
@@ -25,8 +26,6 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
   /** One runs into the light, and jumps over who sweeps through it. */
   "quiet-lights-out": () =>
     inRoom({
-      room: "lowGallery",
-      floor: 17,
       column: COLUMN,
       stage: stageOf(["lumbago", 5, 0], ["overdue", 9, 1]),
       press: (_, run) => {
@@ -44,23 +43,20 @@ export const quietFloorFilms: Readonly<Record<string, () => Scene>> = {
   /** One jumps over the ghost, who ends up in the flames. */
   "quiet-shown-out": () =>
     inRoom({
-      room: "lowGallery",
-      floor: 17,
       column: COLUMN,
       stage: stageOf(["puddlewick", 5, 0], ["overdue", 9, 1]),
       press: (_, run) => {
         const ghost = run.rooms[run.at].foes[1]
         const comes =
           ghost?.mood === "strike" && Math.abs(ghost.x - run.hero.x) < 250
-        return { left: ghost?.mood === "strike", jump: comes }
+        const leaps = ghost?.mood === "strike" && ghost.moodSteps < 26
+        return { left: leaps, jump: comes }
       },
       steps: 260,
     }),
   /** Far from the glove, and still heard by it. */
   "quiet-telltale": () =>
     inRoom({
-      room: "lowGallery",
-      floor: 17,
       column: COLUMN,
       stage: stageOf(["hushpuppet", 9, 0], ["eavesdropper", 2, 1]),
       press: (at) => ({ attack: at % 70 > 64, left: at > 40 && at < 60 }),
