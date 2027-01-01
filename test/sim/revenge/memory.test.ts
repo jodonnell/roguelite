@@ -30,7 +30,7 @@ const falls = (run: Run, kind: FoeName, attack: string) => {
   expect(run.ending).toBe("fallen")
 }
 const fellLords = (run: Run, kinds?: readonly FoeName[]) => {
-  for (const foe of [...run.rooms[run.at].foes]) {
+  for (const foe of run.rooms[run.at].foes.slice()) {
     if (kinds && !kinds.includes(foe.kind)) continue
     foe.safeSteps = 0
     hurtFoe(run, foe, 1e6, 1, { isMighty: true })

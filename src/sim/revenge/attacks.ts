@@ -23,8 +23,15 @@ type Ways = Readonly<{
 const LORDS = {
   tollcrab: {
     known: [
-      ...["scuttle", "toll", "clapper", "peal", "hang", "nip", "pounce"],
-      ...["pull", "guest"],
+      "scuttle",
+      "toll",
+      "clapper",
+      "peal",
+      "hang",
+      "nip",
+      "pounce",
+      "pull",
+      "guest",
     ],
     as: {
       rebound: "scuttle",
@@ -52,7 +59,13 @@ const LORDS = {
   },
   eiderdowager: {
     known: [
-      ...["swoop", "tuck", "pillows", "quills", "hem", "honk", "leak"],
+      "swoop",
+      "tuck",
+      "pillows",
+      "quills",
+      "hem",
+      "honk",
+      "leak",
       "moult",
     ],
     as: { recoil: "swoop" },
@@ -64,8 +77,16 @@ const LORDS = {
   },
   stenotaph: {
     known: [
-      ...["stamp", "cross", "blots", "rule", "bellows", "quilt", "clapper"],
-      ...["stop", "stays", "echo"],
+      "stamp",
+      "cross",
+      "blots",
+      "rule",
+      "bellows",
+      "quilt",
+      "clapper",
+      "stop",
+      "stays",
+      "echo",
     ],
     // An echo of the hero's own words is nothing that he does.
     instead: { stop: "cross", stays: "cross", echo: "cross" },

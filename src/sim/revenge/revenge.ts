@@ -25,8 +25,10 @@ export type Revenge = Readonly<{
   over: number
 }>
 
+/** What it has thrown, or shaken loose, may set out only a little after the strike. */
+const SHORTEST = 14
 /** What is still in the air is waited for, but no longer than this. */
-const LONGEST = 70
+const LONGEST = 130
 
 const isOneOf = (foe: Foe, { by }: Victim) =>
   isLord(foe.kind) && seatOf(foe.kind) === seatOf(by)
@@ -64,14 +66,17 @@ export const opened = (
   return [opening, ...fresh.filter((_, i) => i !== own)]
 }
 
-/** Whether something of theirs still flies towards the hero, or falls on it. */
-const isInAir = ({ shots, hero }: Run, victim: Victim) =>
+/** Whether something that it threw in this still comes at the hero, or falls on it. */
+const isInAir = ({ shots, hero }: Run, { victim, opening }: Revenge) =>
   shots.some(({ thrower, isFriendly, isDown, x, y, vx, vy }) => {
     if (isFriendly || isDown || thrower?.type !== "foe") return false
-    if (!isLord(thrower.kind) || seatOf(thrower.kind) !== seatOf(victim.by))
-      return false
-    const isAbove = y < hero.y - hero.height / 2
-    return (hero.x - x) * vx > 0 || (isAbove && vx === 0 && vy >= 0)
+    const { kind, attack } = thrower
+    if (!isLord(kind) || seatOf(kind) !== seatOf(victim.by)) return false
+    if (attack !== knownAs(kind, opening)) return false
+    // A wave swells where it is before it runs, and what stands over the hero falls.
+    const isLeaving = (hero.x - x) * vx < 0
+    const isPast = vx === 0 && vy > 0 && y > hero.y
+    return !isLeaving && !isPast
   })
 
 const settle = (run: Run, now: Revenge, state: "avenged" | "pleased") => {
@@ -125,7 +130,7 @@ export const stepRevenge = (run: Run) => {
         !event.isLight,
     )
   const over = isAtIt ? 0 : revenge.over + 1
-  const isOver = over > 0 && (over > LONGEST || !isInAir(run, victim))
+  const isOver = over > SHORTEST && (over > LONGEST || !isInAir(run, revenge))
   if (isAnswered || isOver) settle(run, revenge, "avenged")
   else run.revenge = { ...revenge, hasStruck, over }
 }

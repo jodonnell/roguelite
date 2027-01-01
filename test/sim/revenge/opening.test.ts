@@ -168,6 +168,30 @@ describe("the heir that meets it again", () => {
     }
   })
 
+  it("has it only once nothing of that comes at it any more", () => {
+    for (const [kind, attack] of [
+      ["hundredwight", "heave"],
+      ["tollcrab", "toll"],
+      ["huffkin", "chord"],
+    ] as const) {
+      const run = meets(kind, attack)
+      run.hero.safeSteps = 1e6
+      const foe = lordIn(run, kind)
+      playUntil(run, () => foe.mood === "strike")
+      playUntil(run, ({ shots }) => shots.length > 0)
+      expect(run.revenge?.state).toBe("comes")
+      playUntil(run, isSettled)
+      // What it throws next is another matter.
+      const nears = run.shots.filter(
+        ({ x, vx, thrower }) =>
+          thrower?.type === "foe" &&
+          thrower.attack === attack &&
+          (run.hero.x - x) * vx > 0,
+      )
+      expect([kind, nears.length]).toEqual([kind, 0])
+    }
+  })
+
   it("has it at once by a blow that gets through as it strikes", () => {
     const run = meets("eiderdowager", "quills")
     run.hero.safeSteps = 1e6
