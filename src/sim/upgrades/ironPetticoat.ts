@@ -1,6 +1,7 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-const STEPS = [0.07, 0.055, 0.05, 0.04, 0.035] as const
+/** Few and large: each takes a tenth of what hits still cost after the vest. */
+const STEPS = [0.1, 0.09, 0.08] as const
 
 export const ironPetticoat: Upgrade = {
   name: "The Iron Petticoat",
@@ -9,9 +10,9 @@ export const ironPetticoat: Upgrade = {
   shows: "harm",
   branch: "hide",
   place: 1,
-  levels: 5,
-  cost: 320,
-  growth: 1.35,
+  levels: 3,
+  cost: 550,
+  growth: 1.5,
   change(stats, level) {
     stats.harm -= upTo(STEPS, level)
   },

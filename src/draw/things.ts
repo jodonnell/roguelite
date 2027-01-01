@@ -5,6 +5,7 @@ import type { Prop } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { heldTint } from "./clear"
+import { warmPie } from "./upgrades/warmPie"
 import { createCrowd } from "./things/crowd"
 import { cakeFace, cakeLeg, lootGlass } from "./things/loot"
 import { propGlass } from "./things/props"
@@ -18,6 +19,8 @@ type ThingsView = Readonly<{
 
 /** Coins that are worth more than this are bigger. */
 const SMALL_VALUE = 9
+/** A pie is the picture of its upgrade, which is larger than it is in a room. */
+const PIE = { size: 0.66, foot: 26 }
 
 /** Jars, chests, gold and cakes, in stained glass. */
 export const createThingsView = (): ThingsView => {
@@ -26,6 +29,7 @@ export const createThingsView = (): ThingsView => {
     cakeLeg,
     ...Object.values(lootGlass),
     cakeFace,
+    warmPie,
   ])
 
   let tint = 0xffffff
@@ -65,6 +69,11 @@ export const createThingsView = (): ThingsView => {
     const { x, y } = placeOf(loot, alpha)
     if (isTimid(run, loot)) {
       drawTimid(loot, alpha)
+      return
+    }
+    if (loot.isPie) {
+      const { size, foot } = PIE
+      crowd.put(warmPie, { x, y: y - foot, wide: size, high: size })
       return
     }
     if (loot.look === "cake") {

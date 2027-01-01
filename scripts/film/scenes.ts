@@ -49,8 +49,10 @@ import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { fightScenes } from "./fights"
+import { filmsOfMagpie } from "./magpie"
 import { quirkScenes } from "./quirks"
 import { farFeathers } from "./farFeathers"
+import { treeFilms } from "./tree"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { hoardFilms } from "./hoard"
@@ -1223,6 +1225,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "breaks-ten": breakTen,
   ...quirkScenes,
   ...farFeathers,
+  ...treeFilms,
   ...lordDoorFilms,
   ...highFilms,
   ...doorwardFilms,
@@ -1230,6 +1233,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...bargainScenes,
   ...thornScenes,
   ...fightScenes,
+  ...filmsOfMagpie({ inRoom, alone, put }),
   ...moveFilms,
   ...filmsOfArms({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),

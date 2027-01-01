@@ -263,7 +263,9 @@ const feelLight = (foe: Foe, run: Run) => {
     }
     lamp.vx *= -0.35
     foe.safeSteps = 0
-    const damage = ownStats(run).damage * IN_HIS_FACE
+    // He didn't see it coming, so knives that want a back go deep too.
+    const { damage: plain, edge } = ownStats(run)
+    const damage = plain * edge * IN_HIS_FACE
     hurtFoe(run, foe, damage, way, { isMighty: true, push: 0 })
     if (foe.health > 0) catchIn(foe, run, true)
     return

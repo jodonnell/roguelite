@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
-import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
+import { type FoxgloveKnack, SLAP_PART } from "@/src/sim/heroes/knacks/foxglove"
+import { strengthOfLight } from "@/src/sim/heroes/knacks/garden/lantern"
 import { launch } from "@/src/sim/shots"
 import type { Input } from "@/src/sim/input"
+import { setMood } from "@/src/sim/foes/foe"
 import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
+import { begin, inFight } from "@/test/sim/foes/duetStage"
 import { play, playUntil, runIn } from "@/test/sim/play"
 
 const witchIn = (picture: string, stats?: Partial<Stats>): Run =>
@@ -361,6 +364,69 @@ describe("a flower that is open", () => {
     boss.x = flower().x
     play(run, {}, 3)
     expect(flower()).toMatchObject({ isOpen: true, foe: null })
+  })
+
+  describe("under somebody too heavy to be held", () => {
+    /** An open hand, and a lord right over it that is at this. */
+    const underLord = (mood: "windup" | "strike" | "rest") => {
+      const { run, flower } = withFlower(HERE.replace("c", "."), {})
+      const lord = createFoe("tollcrab", 90, flower().x, flower().y)
+      // It doesn't fall in from above any more.
+      const { y } = flower()
+      Object.assign(lord, { y, mood, attack: "scuttle", moodSteps: 1 })
+      foesOf(run).push(lord)
+      flower().isOpen = true
+      const { health } = lord
+      const events = play(run, {}, 1)
+      return { run, flower, lord, events, lost: health - lord.health }
+    }
+
+    it("slaps whoever attacks through it, once in each attack", () => {
+      const { run, lord, events, lost } = underLord("strike")
+      expect(tells(events, "slap")).toBe(true)
+      expect(lost).toBeGreaterThan(0)
+      const { health } = lord
+      play(run, {}, 3)
+      expect(lord.health).toBe(health)
+    })
+
+    it("stays open for what is thrown after the slap, until the attack is over", () => {
+      const { run, flower, lord } = underLord("strike")
+      expect(flower()).toMatchObject({ isOpen: true, foe: null })
+      const goOn = () => play(run, {}, run.freeze + 2)
+      setMood(lord, "rest")
+      goOn()
+      expect(flower().isOpen).toBe(true)
+      setMood(lord, "idle")
+      goOn()
+      expect(flower().isOpen).toBe(false)
+    })
+
+    it("slaps hard, through what guards it", () => {
+      const { run, lost } = underLord("strike")
+      expect(lost).toBeCloseTo(strengthOfLight(run, true, 1) * SLAP_PART)
+    })
+
+    it("stops who can be stopped in it", () => {
+      const run = inFight(1, "foxglove")
+      const bellows = begin(run, "huffkin", "barge", 24 * CELL)
+      Object.assign(run.hero, { x: 3 * CELL, safeSteps: 1e6 })
+      const { x, y } = bellows
+      const place = { x: x - 4 * CELL, y, upX: 0, upY: -1 }
+      const holds = { foe: null, holdSteps: 0, holdX: 0, holdY: 0 }
+      const flower = { id: 1, steps: 9, isOpen: true, ...place, ...holds }
+      gardenOf(run).flowers.push(flower)
+      play(run, {}, 200, () => bellows.attack === "flat")
+      expect([bellows.mood, bellows.attack]).toEqual(["rest", "flat"])
+    })
+
+    it("waits for the attack", () => {
+      for (const mood of ["windup", "rest"] as const) {
+        const { flower, lost } = underLord(mood)
+        expect(lost).toBe(0)
+        expect(flower().isOpen).toBe(true)
+      }
+    })
   })
 
   it("catches a shot, and shuts", () => {

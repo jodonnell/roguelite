@@ -40,6 +40,19 @@ export const magpie: KnackSounds = {
     ting(synth, pitchOf("A5"), 0.24)
     jingle(later(synth, 0.12), 3, 0.09)
   },
+  /** Out of the middle of a blow: the blow is gone, and something rings in its place. */
+  snatched(synth) {
+    noise(synth, { from: 2600, to: 500, q: 1.4, length: 0.1, loud: 0.4 })
+    thump(synth, 140, 0.4, 0.1, 0.3)
+    ting(later(synth, 0.03), pitchOf("A5"), 0.26)
+    ting(later(synth, 0.1), pitchOf("D6"), 0.26)
+  },
+  /** It gets back what was its own, all of it at once. */
+  "paid back"(synth) {
+    thump(synth, 70, 0.7, 0.2, 0.5)
+    bar(synth, { pitch: vary(392, 0.02), length: 0.5, loud: 0.3 })
+    tinkle(later(synth, 0.05), 5, 0.12)
+  },
   /** Nobody was there. */
   grab(synth) {
     breath(synth, {

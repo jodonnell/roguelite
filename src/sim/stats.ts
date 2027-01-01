@@ -16,8 +16,8 @@ export type Stats = {
   leisure: number
   /** How often a blow hits twice as hard: 1 is always. */
   luck: number
-  /** How much of a cake does it good. */
-  cakeShare: number
+  /** What the pie heals that comes once a room is cleared, as a part of all health. */
+  pie: number
   /** Twice as heavy is thrown half as far. */
   weight: number
   /** What a swing takes from a foe, and how hard it throws it back. */
@@ -145,14 +145,12 @@ export type Stats = {
   charmGoesOn: boolean
   /** What the shell takes from all who are near as it hatches. */
   shellDamage: number
-  /** The helm sends back shots as well. */
-  answersShots: boolean
+  /** And how much farther than others its answer is heard. */
+  answerFar: number
   /** How much harder a firefly stings each next foe. */
   helpingGrows: number
   /** Nothing guards a foe from a blow after it has stood still. */
   isMeant: boolean
-  /** How much harder a swing gets by a hit that didn't stop it. */
-  leaven: number
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
   /** It holds on to walls, slides down them slowly, and hops off them. */
@@ -244,7 +242,7 @@ export const PLAIN_STATS = {
   tender: 1,
   leisure: 1,
   luck: 0,
-  cakeShare: 1,
+  pie: 0,
   edge: 1,
   jumpSpeed: 21,
   airControl: 1,
@@ -276,10 +274,9 @@ export const PLAIN_STATS = {
   strayHelpings: 0,
   charmGoesOn: false,
   shellDamage: 0,
-  answersShots: false,
+  answerFar: 0,
   helpingGrows: 1,
   isMeant: false,
-  leaven: 0,
   floatSpeed: null,
   clings: false,
   wallRun: 0,
