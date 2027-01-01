@@ -94,7 +94,17 @@ The numbers are brightness from 0 to 255, as `npm run sheets` measures it. It wr
 **A room** has one great thing that nobody forgets, such as a whale, a spine or a sleeping dog, and one great light that wakes when
 it is won. All else is calm: two or three colors for the far wall that are close to each other, and large panes.
 
-- What only stands behind is darker, grayer and thinner in its lead than what one stands on.
+- **What holds is seen at a glance,** and there are three kinds of things, in every room:
+  1. _Solid ground_ has a bright gold lip on a heavy body. Stone is nearly black, darker than the wall behind it, and has a pale
+     gray edge at its sides. A solid thing, such as a cake, is lit, all of it. Gold lies only where one can stand.
+  2. _What one can jump up through_ is a slim comb of ice, and the wall is seen between its teeth. It has no board, no beam and
+     nothing bright below it: what holds it is as dark as all else at the wall. `ledge` and `cutDeck` see to that.
+  3. _What holds nobody_ has no lip and no bright upper edge. It is duller, its lead is thinner, and while there are foes it is
+     hardly brighter than the wall. Cut it in `back`, and `recede.ts` does all of that. Where its upper edge is level and wide
+     enough to land on, it gets darker still: better give it a slanting, round or torn one.
+- `npm run solid` compares the picture of each room with the rules, and `-- --marked` shows where they say different things. Run
+  it for each room that you draw: "mock" and "heavy" should be near 0. It doesn't see furniture, which is drawn later:
+  what of that holds the hero has the comb in its picture (`lip`), or its name in `src/draw/furniture/combs.ts`.
 - Where windows are small or missing, `reward.ts` has the walls give the light. Better give the room something that `shines`.
 - Walls never have the color of what one walks on: the hive was all gold, and nobody saw where it ended.
 - The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
@@ -111,8 +121,8 @@ it is won. All else is calm: two or three colors for the far wall that are close
 | Color              | It says                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------ |
 | Red                | It hurts, now or in a moment                                                               |
-| A lip of gold      | Solid ground. Small and round, gold is money                                               |
-| A slim edge of ice | One can drop through, and jump up through                                                  |
+| A lip of gold      | Solid ground, and nothing else that is long and level. Small and round, gold is money      |
+| A slim comb of ice | One can drop through, and jump up through                                                  |
 | Mint               | A door                                                                                     |
 | A pale violet rim  | A foe in a fight, in every room. It turns red as the foe winds up. A hero has one of cream |
 | Amber, small       | Somebody is in there: eyes and lamps                                                       |

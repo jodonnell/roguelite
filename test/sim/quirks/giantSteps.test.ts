@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { GIANT_WARNING } from "@/src/sim/quirks/giantSteps"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "../play"
+import { newRun, play, playUntil } from "../play"
 import { calmFoe, runWith } from "./odd"
 
 describe("who walks like a giant", () => {
@@ -61,6 +61,25 @@ describe("who walks like a giant", () => {
     play(run, {}, GIANT_WARNING - 1)
     expect(run.hero.health).toBe(health)
     playUntil(run, ({ hero }) => hero.health < health, {}, 90)
+  })
+
+  it("has none fall where there is no foe to hit", () => {
+    const { run } = giant()
+    run.rooms[run.at].foes = []
+    const events = jump(run)
+    expect(events.some(({ type }) => type === "quake")).toBe(true)
+    expect(run.odd.stones).toEqual([])
+  })
+
+  it("isn't hit while it stands where its run begins", () => {
+    const heir = { name: "Wren", hero: "magpie", quirk: "giantSteps" } as const
+    const run = newRun({ heir, isNew: true })
+    for (const foe of run.rooms[run.at].foes) foe.moodSteps = -100_000
+    expect(run.rooms[run.at].foes).not.toEqual([])
+    const { health } = run.hero
+    const events = play(run, {}, GIANT_WARNING * 4)
+    expect(events.some(({ type }) => type === "land")).toBe(true)
+    expect(run.hero.health).toBe(health)
   })
 
   it("goes unhurt if it walks on, and hits who stands there then", () => {

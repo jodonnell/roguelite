@@ -276,7 +276,7 @@ export const createHeirsPage = (hands: Hands): Page => {
       }
       all.forEach((heir, i) => heir.draw(i === chosen, seconds))
       purse.draw(game.legacy.gold, seconds)
-      owes.text = reminder(game.legacy.hoard)
+      owes.text = reminder(game.legacy.hoard, !!game.legacy.hasMetHunter)
       hints.draw(
         [
           ["choose", "Look at another"],

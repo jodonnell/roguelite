@@ -149,19 +149,38 @@ export const redPen: Character = {
     for (const x of [45.4, 48.6]) beam(cut, [x, 0, x, 4.1], 6, { colors: OAK })
   },
   front(cut) {
-    // An inkwell that is large enough to fall into, let into the floor
-    cut(cells(57.6, 34, 57.2, 31.8, 58.2, 30.6, 61, 30.6, 62, 31.8, 61.6, 34), {
-      colors: ["#3c4c86", "#445694", "#35447a"],
-      light: 0.5,
-      unlit: 0.7,
-      isSoft: true,
-      cut: upright(60),
-      lead: 6,
+    // An inkwell that is large enough to fall into, with round shoulders and a round
+    // stopper, so that nobody tries to land on it
+    cut(ellipse(at(59.6), at(30.9), 34, 40, 20), {
+      colors: ["#8a6a3c"],
+      light: 0.4,
+      lead: 5,
     })
-    slab(cut, [58, 30.2, 61.2, 30.8], {
-      colors: ["#c89c44", "#d4a84c"],
-      light: 0.55,
-      cut: upright(48),
-    })
+    cut(
+      cells(
+        57.6,
+        34,
+        57.2,
+        32.6,
+        58.2,
+        31.7,
+        59.6,
+        31.3,
+        61,
+        31.7,
+        62,
+        32.6,
+        61.6,
+        34,
+      ),
+      {
+        colors: ["#3c4c86", "#445694", "#35447a"],
+        light: 0.4,
+        unlit: 0.5,
+        isSoft: true,
+        cut: upright(60),
+        lead: 6,
+      },
+    )
   },
 }
