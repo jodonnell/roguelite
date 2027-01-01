@@ -2,12 +2,12 @@ import type { Upgrade } from "./upgrade"
 
 export const nimbleWrists: Upgrade = {
   name: "Nimble Wrists",
-  does: "Swing faster, send bees faster, knock shots back.",
+  does: "Swing faster, and knock shots back.",
   joke: "Old Osbert wound clocks. All of them. Daily.",
   brings: [
-    "A little faster, and shots fly back.",
-    "Faster still.",
-    "Fastest, and all the way around you.",
+    "Swings, bees and fireflies take 15% less time.",
+    "They take 30% less time.",
+    "They take 45% less time, and you hit all around you.",
   ],
   branch: "strike",
   place: 2,

@@ -23,7 +23,11 @@ export const NUMBERS: Readonly<Record<Shown, Sort>> = {
     word: "A Candleback hits you for",
     of: ({ harm, tender }) => OF_CANDLEBACK * harm * tender,
   },
-  lucky: { word: "Double blows", of: ({ luck }) => luck, isPart: true },
+  lucky: {
+    word: "Hits with double damage",
+    of: ({ luck }) => luck,
+    isPart: true,
+  },
   mending: {
     word: "Health for each",
     of: ({ healthPerFoe }) => healthPerFoe,
