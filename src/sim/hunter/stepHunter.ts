@@ -352,7 +352,8 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
 const meet = (run: Run, hunter: Hunter) => {
   const { hero, rooms, at } = run
   comeIn(run, hunter)
-  if (hunter.mood === "prowls" && hunter.appetite >= TEMPTED) {
+  const isTempted = hunter.appetite >= TEMPTED && !isAfterLucky(run)
+  if (hunter.mood === "prowls" && isTempted) {
     setMood(hunter, "hunts")
     hunter.hunts += 1
   }
