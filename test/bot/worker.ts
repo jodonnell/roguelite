@@ -4,6 +4,7 @@ import type { LevelName } from "./bot"
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
 import type { SpellName } from "@/src/sim/spells"
+import { type Alone, fightAlone } from "./fair"
 import { fightUnhurt } from "./unhurt"
 import {
   outfitFor,
@@ -54,6 +55,7 @@ type Job =
       level: LevelName
       most: number
     }
+  | (Alone & { kind: "fair" })
   | { kind: "castles"; seed: number; heirs: number }
   | { kind: "family"; seed: number; level: LevelName; heirs: number }
   | (Judged & { kind: "judge" })
@@ -97,6 +99,8 @@ const play = (job: Job) => {
       return playHen(job.seed, job.level, job.most)
     case "judge":
       return judgeFight(job)
+    case "fair":
+      return fightAlone(job)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }
