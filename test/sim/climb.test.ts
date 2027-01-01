@@ -83,8 +83,7 @@ describe("the way to the boss", () => {
     const { castle } = RUNS[0]
     const { away } = castle.rooms[castle.boss]
     for (let part = 1; part <= LAST_PART; part += 1) {
-      const at = (from: number, of: number) =>
-        boldnessAt(from, castle, undefined, of)
+      const at = (from: number, of: number) => boldnessAt(from, castle, of)
       expect(at(away, part)).toBeGreaterThan(at(away, part - 1))
       expect(at(0, part)).toBeGreaterThan(at(0, part - 1))
       expect(at(0, part)).toBeLessThan(at(away, part - 1))

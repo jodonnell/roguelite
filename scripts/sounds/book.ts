@@ -81,7 +81,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "rope",
     "umbrella",
   ],
-  vespergilt: ["dons", "rush", "purse", "drop"],
+  vespergilt: ["dons", "rush", "purse", "drop", "throw", "rain"],
 }
 /** The halls of the lords, each of which has a door that is heard. */
 const LORDS_HALLS = parts.map(({ boss }) => boss)

@@ -14,6 +14,7 @@ import {
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
 import { knockHoop } from "./foes/hundredwightRing"
 import { tell } from "./furniture/piece"
+import { payBack, sendHeirloomBack } from "./hunter/coins"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
@@ -100,6 +101,7 @@ export const meetWall = (run: Run, shot: Shot) => {
   if (look === "masonry") lieDown(run, shot, RUBBLE)
   if (look === "pip") lieDown(run, shot, WEED)
   if (look === "chip") lieDown(run, shot, SHARD)
+  if (look === "florin") payBack(run, shot)
 }
 
 /** Has a shot that can bounce do so as soon as it touches the floor. */
@@ -142,7 +144,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
-  if (shot.look !== "gust") return true
+  if (shot.look !== "gust" && shot.look !== "crown") return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
   if (floor !== null) shot.y = floor
@@ -209,6 +211,7 @@ export const sendBack = (
 ): boolean => {
   if (shot.look === "chick") return hitBack(run, shot)
   if (shot.look === "clapper") return sendHome(run, shot)
+  if (shot.look === "heirloom") return sendHeirloomBack(run, shot)
   const part = BATTED[shot.look]
   if (part) bat(run, shot, part)
   else if (shot.look === "hoop") knockHoop(run, shot)

@@ -7,6 +7,7 @@ import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Feller } from "@/src/sim/feller"
 import type { Run } from "@/src/sim/state"
+import { takenLine } from "@/src/draw/hunter/telling"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
 import { washing } from "@/src/draw/furniture/washBasket"
@@ -149,7 +150,7 @@ const createEnd = (by: Feller | null, says: string) => {
 const purseOf = (run: Run, { family }: Legacy) => {
   const { ending, gold: carried } = run
   // This one is the last of the family by now.
-  const { gold, lost = 0 } = family[family.length - 1]
+  const { gold, lost = 0, taken } = family[family.length - 1]
   const isMost = isRecord(gold, family.slice(0, -1))
   if (ending !== "fallen") {
     // The first of all has something in its boots, so that there is a first upgrade.
@@ -165,6 +166,16 @@ const purseOf = (run: Run, { family }: Legacy) => {
     return { gold, isLost: false, isMost, says }
   }
   const boots = gold > 0 ? `. ${gold} more were in its boots` : ""
+  if (taken !== undefined) {
+    // That isn't lost: the hunter has it, and one can go and get it.
+    return {
+      gold: taken,
+      isLost: false,
+      isMost: false,
+      isTaken: true,
+      says: takenLine(taken),
+    }
+  }
   if (lost > 0) {
     return {
       gold: carried,
@@ -202,7 +213,9 @@ const createTale = (run: Run, legacy: Legacy) => {
     told ?? feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const purse = createPurse(0, 274, 40)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
-  const { gold, isLost, isMost, says: ofGold } = purseOf(run, legacy)
+  const purseNow = purseOf(run, legacy)
+  const { gold, isLost, isMost, says: ofGold } = purseNow
+  const isBright = isMost || "isTaken" in purseNow
   const rays = createRays("#ffd45e")
   rays.view.position.set(0, 274)
   // What is lost is a pale memory of gold, and struck out.
@@ -229,8 +242,8 @@ const createTale = (run: Run, legacy: Legacy) => {
       fitTo(
         say(ofGold, 0, gold > 0 ? 312 : 274, {
           ...bare,
-          size: isMost ? 27 : 24,
-          color: isMost ? GOLD : isLost ? CREAM : PALE,
+          size: isBright ? 27 : 24,
+          color: isBright ? GOLD : isLost ? CREAM : PALE,
         }),
         WIDE,
       ),

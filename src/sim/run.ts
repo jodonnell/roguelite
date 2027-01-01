@@ -27,7 +27,7 @@ import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, MOST_AT_FIRST, THINNED } from "./firstCastle"
+import { FIRST_CASTLE, LESSONS, MOST_AT_FIRST, THINNED } from "./firstCastle"
 import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -58,6 +58,8 @@ import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { type Beaten, drawIdea } from "./ideas"
+import { placeBell } from "./hunter/bell"
+import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
@@ -150,6 +152,8 @@ type RunOptions = Readonly<{
   before?: Run
   /** What there is to this part, if it isn't to be drawn: see `attractions.ts`. */
   holds?: readonly Attraction[]
+  /** What the hunter has of the family's gold. */
+  hoard?: Hoard
 }>
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -180,6 +184,7 @@ export const startRun = ({
   from = part,
   before,
   holds: wanted,
+  hoard,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -241,8 +246,12 @@ export const startRun = ({
     const isCrowded = rooms[template].kind === "trap"
     const more = isFull && i !== castle.start ? 1 : 0
     // Traps ask enough of the hero, so the foes among them stay kind.
-    const isKind = isCrowded || i === castle.boss || i === castle.lodger
-    room.boldness = isKind ? 0 : boldnessAt(away, castle, gone, part)
+    const isKind =
+      isCrowded ||
+      i === castle.boss ||
+      i === castle.lodger ||
+      LESSONS.includes(template)
+    room.boldness = isKind ? 0 : boldnessAt(away, castle, part)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded, more, part })
     room.riches *= richesOf(candles)
   })
@@ -257,7 +266,7 @@ export const startRun = ({
   }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
-  sendMore(court, castle, inside, plans, almanac, holds)
+  sendMore(court, castle, inside, plans, almanac, holds, part)
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = isFirst ? [] : first.doors
@@ -314,6 +323,7 @@ export const startRun = ({
     recipe,
     hidden: createHidden(lore),
     hunter: null,
+    hoard: hoard ?? before?.hoard ?? NO_HOARD,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -349,6 +359,7 @@ export const startRun = ({
   layToSleep(run)
   if (gone > 0 && almanac.has("custom", "hunter"))
     releaseHunter(run, before?.hunter)
+  placeBell(run)
   beginTricks(run)
   return run
 }

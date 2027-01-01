@@ -7,16 +7,86 @@ the top of `scripts/balance.mjs` lists the parts. The newest round is on top.
 
 First win is the heir who first beats a boss, in the middle of 20 families of a decent player. The aim was heir 6 to 12, and is 4 to 7 since round 5.
 
-| round | first win   | boss fights won, in the middle | what was changed, and why                                                                                                                                           |
-| ----- | ----------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5     | heir 6 to 4 | 44 s to 47 s                   | Weak families: less rage, an easier first boss, a share of each hit for each hero. Heroes much closer together                                                      |
-| 4     | heir 2 to 3 | 45 s to 42 s                   | Fewer and smaller cakes, bosses that hurt more as they break, foes that hurt more farther in, a pair that might alone can't keep down, sturdier foes by candlelight |
-| 3     | heir 3 to 4 | 60 s to 54 s                   | Jars hide a cake 1 in 14 times and not 1 in 7, chests 1 in 4 and not 1 in 3. Healing gave back most of what was lost                                                |
-| 2     | heir 1 to 6 | 15 s to 45 s                   | Foes dangerous instead of tough, company, cheaper first upgrades, a boss of 1500 health                                                                             |
-| 1     | not kept    | not kept                       | More health for everybody. Taken back in round 2, as it only made fights longer                                                                                     |
+| round | first win    | boss fights won, in the middle | what was changed, and why                                                                                                                                           |
+| ----- | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6     | not measured | not measured                   | The way to the first lord: guards, a first castle that bites, more company, more gold                                                                               |
+| 5     | heir 6 to 4  | 44 s to 47 s                   | Weak families: less rage, an easier first boss, a share of each hit for each hero. Heroes much closer together                                                      |
+| 4     | heir 2 to 3  | 45 s to 42 s                   | Fewer and smaller cakes, bosses that hurt more as they break, foes that hurt more farther in, a pair that might alone can't keep down, sturdier foes by candlelight |
+| 3     | heir 3 to 4  | 60 s to 54 s                   | Jars hide a cake 1 in 14 times and not 1 in 7, chests 1 in 4 and not 1 in 3. Healing gave back most of what was lost                                                |
+| 2     | heir 1 to 6  | 15 s to 45 s                   | Foes dangerous instead of tough, company, cheaper first upgrades, a boss of 1500 health                                                                             |
+| 1     | not kept     | not kept                       | More health for everybody. Taken back in round 2, as it only made fights longer                                                                                     |
 
 Rounds 2 and 3 can't be compared with each other: the bot plays much better now, and two bosses, knacks, finds, traps and
 quirks came in between.
+
+## The way to the first lord: no longer a walk
+
+You said three times that the castle is too easy, and the castle more than the bosses. You were right, and the reason was plain: **whoever only ran
+past everybody was with the lord in under two minutes, 97 times in 100 on the very first run, with two thirds of their health.** Guards end that.
+
+![The guard room of the first castle](../shots/balance/way-guardroom.jpg)
+![The band room, where the castle begins to bite](../shots/balance/way-bandroom.jpg)
+
+### Before and after
+
+How many decent players get to the hall of the first lord. "If they go on" means that nobody takes the basket home before. Nobody finds weapons or gear in
+these numbers, before or after, as those are going away.
+
+| Heir   | Before, if they go on | Now     | Aim      | Before, only running | Now |
+| ------ | --------------------- | ------- | -------- | -------------------- | --- |
+| 1      | 91%                   | **35%** | a third  | 97%                  | 44% |
+| 2 to 3 | 72%                   | **52%** | 40 to 50 | 91%                  | 81% |
+| 4 to 6 | 64%                   | **61%** | 60 to 70 | 80%                  | 75% |
+
+- **An upgrade is felt as getting farther now:** heirs 2 to 6 get there in 50, 53, 59, 59 and 66%. Before it was 72, 72, 53, 59 and 78%, so buying changed little.
+- **Hits on the way cost heir 1 as much as 95% of its health** on the average, and cakes give back 7%. It was 42%. Who gets there has a third left.
+- **The hunter** fells 11% of heirs 2 to 6, and one in ten is meant.
+- **As families live,** with the basket, 11% of heirs 2 and 3 and 27% of heirs 4 to 6 stand before the lord. 45 and 41% go home before.
+
+**How sure it is.** 48 families for heir 1 now, 32 for all others. So a number of one heir may be off by about 17 points, and one of two or three heirs by about 10 to 12.
+The bots are decent, and you are better, so expect to get farther than they do.
+
+### What was changed, and why
+
+| What                      | Before                                      | Now                                                                                                                                  | Why                                                                                                                                              |
+| ------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Guards**                | none                                        | the last two halls before the first lord that nobody gets around shut until their foes and one more group have fallen, or a champion | nobody runs past everybody any more. No hoard, as it is the way and not a prize                                                                  |
+| Band room                 | empty                                       | two chargers and one that spits                                                                                                      | here the lessons are over                                                                                                                        |
+| Guard room                | 4 foes                                      | 6, on the floor, on two heights and in the air                                                                                       | one keeps you busy while another strikes from elsewhere                                                                                          |
+| Supper for One            | at most 4 foes, and one could leave         | 7 and four more, behind gates                                                                                                        | nearly all first heirs who fall do so here                                                                                                       |
+| Boldness below stairs     | none for heir 1, half for heir 2, up to 0.6 | the same for all, up to 0.65                                                                                                         | foes wait less for each other, and hit up to 39% harder in the last halls. It was 36% from heir 3 on, and nothing for heir 1. Not in the lessons |
+| Company                   | 2 more foes for each heir gone              | 3                                                                                                                                    | the second castle was nearly as empty as the first                                                                                               |
+| Sloshpots that come along | beside the others                           | on a ledge over them, if one jump gets there                                                                                         | a fight on two heights                                                                                                                           |
+| Gold in rooms             | 0.55                                        | 0.85                                                                                                                                 | what comes home buys more. Deeper parts still pay a fifth more each                                                                              |
+
+Foes have no more health, and warn for as long as before. They still never strike in the same moment. The three lessons and the spare room are as gentle as they were.
+Cakes are as they were. All healing gives back less than half of what was lost (7% to heir 1, 45% to heirs 4 to 6), and not most of it.
+
+### What is weak
+
+- **Running still works too well for heirs 2 to 6.** The gates hold a runner, but three in four get through them with about 60% of their health. A third guard
+  would mend that, and make castles longer, so I left it.
+- **The next upgrades come later.** The boots of the first heir always buy two or three. The next one is there for heir 3 in 14 of 32 families, and for heir 4 in 22. It
+  was 25 and 28. Four never got one in six heirs. Gold doesn't help there: whoever falls brings nothing. If that is too harsh, let who falls keep a small part.
+- **Only the first part** has guards. Its boldness lifts the last halls of the deeper parts by a little too, and the gold is more everywhere. I didn't measure those parts.
+- Supper for One is large, and behind shut gates the last foe may have to be looked for.
+
+### If it is too hard now, turn these three
+
+1. `MOST_GUARDS` in `src/sim/siege.ts`: 2. With 1, only the hall right before the lord shuts.
+2. `LAST_IN_FIRST` in `src/sim/climb.ts`: 0.65. How bold foes are in the last halls of the first part. Try 0.5.
+3. `MOST_AT_FIRST` in `src/sim/firstCastle.ts`: 7. How many foes a room of the first two castles has. Try 5.
+
+### Please judge
+
+- Is Supper for One a good fight on the first evening, or a wall?
+- Do gates in the last two halls feel like guards, or like being held up?
+
+`npm run balance way` measures this: 16 families in about 9 minutes, and `way 3 heirs=1` the first castle alone in 2 to 3.
+
+### Outside of my job
+
+`carry`, `hurt` and the lords are untouched. Tests of the almanac and of sieges tell guards from halls with waves now.
 
 ## Round 5: weak families, and nine heroes close together
 

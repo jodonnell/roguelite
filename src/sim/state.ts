@@ -17,6 +17,7 @@ import type { Heir } from "./heirs"
 import type { Homeward } from "./homeward"
 import type { Hidden } from "./hidden/hidden"
 import type { Beaten, IdeaName } from "./ideas"
+import type { Hoard } from "./hunter/hoard"
 import type { Hunter } from "./hunter/hunter"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
@@ -175,6 +176,8 @@ export type Run = {
   hidden: Hidden
   /** Who comes after the gold, if anybody does. */
   hunter: Hunter | null
+  /** What that holds of the gold of those who went before. */
+  hoard: Hoard
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
   /** What it wears, and the blueprints that it has found. */
