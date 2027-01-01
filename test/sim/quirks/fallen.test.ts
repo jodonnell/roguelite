@@ -8,7 +8,12 @@ import { statsOf } from "../grown"
 import { newRun, play } from "../play"
 
 /** What lies about in the room that the hero is in, and is from a foe. */
-const LEAVE: readonly QuirkName[] = ["hatLover", "birthday", "greenFingers"]
+const LEAVE: readonly QuirkName[] = [
+  "hatLover",
+  "birthday",
+  "greenFingers",
+  "onStage",
+]
 
 it.each(LEAVE)(
   "a foe that falls as one leaves the room leaves nothing out of reach: %s",
@@ -19,6 +24,7 @@ it.each(LEAVE)(
     enterRoom(run, from, run.castle.rooms[from].exits[0].door)
     play(run, {}, 1)
     if (run.odd.hats) run.odd.hats.worn = ["crown", "crown", "crown"]
+    run.odd.applause = 1000
     run.events = []
     const [foe] = run.rooms[from].foes
     // Nowhere that is in the next room too.
