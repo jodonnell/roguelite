@@ -68,7 +68,7 @@ const slam = (run: Run) => {
 }
 
 /** Whether the key of the rope has nothing else to do here. */
-export const canPull = (run: Run): boolean => {
+const canPull = (run: Run): boolean => {
   const { hero, homeward, ending } = run
   const near = atHand(run)
   return (
