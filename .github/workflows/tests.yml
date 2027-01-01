@@ -63,7 +63,8 @@ jobs:
         env:
           # Only the packaged game needs it, and it is large.
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      - run: npm run check:code
+      # It takes 20 seconds to look at the layout of all files, and those of main are in order.
+      - run: npm run check:rules && node scripts/quick.mjs format
         if: steps.plan.outputs.has-code != 'false'
       # Also if the code was refused, as before a fix it helps to know all that is broken.
       - run: npm run test:quick
