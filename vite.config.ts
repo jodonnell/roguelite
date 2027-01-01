@@ -42,13 +42,6 @@ export default defineConfig({
       ],
     },
   ],
-  build: {
-    rolldownOptions: {
-      // All of it is needed for the title, but Pixi asks for parts of itself one after the
-      // other, and on a slow line each of these waits is seen.
-      output: { codeSplitting: false },
-    },
-  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),
