@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { floorUnder } from "@/src/sim/finds/harm"
 import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
 import { CELL, ceilingAbove, isStoneAt } from "@/src/sim/grid"
@@ -41,7 +42,7 @@ const drift = (foe: Foe, run: Run) => {
   const right = isNear ? x - Math.sign(x || 1) * ASIDE : 0
   const isUnder = isStoneAt(grid, foe.x, foe.y - foe.height - 14)
   const down = isNear ? y - ABOVE : 0
-  const bob = Math.sin(foe.moodSteps / 15) * 0.8
+  const bob = sinOf(foe.moodSteps / 15) * 0.8
   const limit = (speed: number) =>
     Math.max(-DRIFT_SPEED, Math.min(DRIFT_SPEED, speed))
   foe.vx += (limit(right / 20) - foe.vx) * 0.08

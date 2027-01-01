@@ -6,7 +6,7 @@ import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
-import { type ShotView, withHalo } from "./shotView"
+import { type ShotView, shotGlass } from "./shotView"
 
 /*
  * What the Hundredwight has thought of: his ring as it rolls through the hall, and
@@ -110,7 +110,7 @@ export const againShotHalos = [hoop, awake]
 
 export const againShots = {
   hoop(glow) {
-    const inner = withHalo(hoop, glow)
+    const inner = shotGlass(hoop, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -123,7 +123,7 @@ export const againShots = {
   },
   plumb(glow) {
     const rope = new Graphics()
-    const falling = withHalo(awake, glow)
+    const falling = shotGlass(awake, glow)
     const [sleeps, lies] = [asleep, dazed].map((one) => createPart(one).view)
     const body = new Container({ children: [sleeps, lies, falling] })
     const view = new Container({ children: [rope, body] })

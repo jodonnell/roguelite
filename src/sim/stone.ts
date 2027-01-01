@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Box, Direction } from "./body"
 import type { Hero } from "./hero"
 import type { Run } from "./state"
@@ -95,7 +96,7 @@ export const stoneAt = (
   turning: Pick<Turning, "angle" | "tip">,
 ): Readonly<{ hand: Place; stone: Place; edge: number }> => {
   const { rod, edge } = sizeOf(turning)
-  const [across, down] = [Math.cos(turning.angle), Math.sin(turning.angle)]
+  const [across, down] = [cosOf(turning.angle), sinOf(turning.angle)]
   const deep = HAND.y + down * (rod + edge)
   const long = isGrounded && deep > 0 ? -HAND.y / (down * (rod + edge)) : 1
   const place = (far: number) => ({
