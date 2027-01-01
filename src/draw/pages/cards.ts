@@ -224,6 +224,7 @@ const titleOf = (offer: Offer, has: readonly FindName[]): string => {
     if (offer.refusals > 0) return "“That one is dear, dear.”"
     return "What Auntie Drizzle has"
   }
+  if (offer.picks > 1) return "Two of these are yours"
   return "One of these is yours"
 }
 
