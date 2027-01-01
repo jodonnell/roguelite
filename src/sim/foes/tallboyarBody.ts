@@ -11,7 +11,7 @@ import type { Run } from "@/src/sim/state"
  */
 
 /** Which storey of him is to be beaten now. */
-type Storey = 0 | 1 | 2
+export type Storey = 0 | 1 | 2
 
 /** Where the floor of each storey is, and that of his shoulders. */
 export const FLOORS = [52 * CELL, 38 * CELL, 24 * CELL] as const
@@ -142,6 +142,8 @@ export type Tall = Readonly<{
   falls: readonly number[]
   /** For how many more steps he is out of breath, and blows do more. */
   gasps: number
+  /** How fast he still throws the hero up, and to above which drawer. */
+  throws: Readonly<{ vy: number; onto: number }> | null
 }>
 
 const isOpening = ({ storey }: Pick<Tall, "storey">, i: number) => {
@@ -165,6 +167,7 @@ const START = {
   sleeve: null,
   falls: [],
   gasps: 0,
+  throws: null,
 } as const
 /** Asleep: an old chest of drawers, of which somebody has left a few open. */
 export const ASLEEP: Tall = {

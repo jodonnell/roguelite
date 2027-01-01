@@ -27,6 +27,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import { NO_INPUT } from "@/src/sim/input"
 import { draw } from "@/src/sim/random"
+import { launch } from "@/src/sim/shots"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { cutShots } from "@/src/sim/stepShots"
@@ -44,8 +45,11 @@ const putOn = (run: Run, i: number) => {
   run.hero.isGrounded = true
 }
 /** Awake, with the hero on a drawer, and about to choose what to do. */
-const awake = (on = 2 - 1, storey: 0 | 1 | 2 = 0) => {
-  const run = atBoss("topDrawer", { stats: { health: 1e6 } })
+const awake = (on = 2 - 1, storey: 0 | 1 | 2 = 0, hero?: HeroName) => {
+  const run = atBoss("topDrawer", {
+    ...(hero && { heir: { name: "Wren", hero, quirk: "storyteller" } }),
+    stats: { ...(hero && plain(hero).stats), health: 1e6 },
+  })
   play(run, {}, WAKE_STEPS + 2)
   const lord = lordOf(run)
   lord.tall = { ...tallIn(run), storey }
@@ -73,6 +77,9 @@ const attack = (name: AttackName, on = 1, storey: 0 | 1 | 2 = 0) => {
   const others = (["shuts", "grabs", "drops", "leans"] as const).filter(
     (one) => one !== name,
   )
+  // Mothballs alone are only the third thing that he ever does.
+  const turns = name === "drops" ? 2 : 9
+  lord.turns = turns
   for (let i = 0; i < 4000; i += 1) {
     if (lord.mood === "windup" && lord.attack === name) {
       run.hero.safeSteps = 0
@@ -83,7 +90,7 @@ const attack = (name: AttackName, on = 1, storey: 0 | 1 | 2 = 0) => {
       lord.attack = "none"
       setMood(lord, "idle")
       run.shots = []
-      lord.turns = 9
+      lord.turns = turns
     }
     putOn(run, on)
     play(run, {}, 1)
@@ -202,6 +209,33 @@ describe("the body of the Tallboyar", () => {
     expect(lord.health).toBeGreaterThan(0)
   })
 
+  it.each(Object.keys(heroes) as HeroName[])(
+    "throws the %s onto a drawer of the next storey, whatever they press",
+    (hero) => {
+      for (const storey of [0, 1] as const) {
+        for (const isPressed of [true, false]) {
+          const first = storey * 2
+          const { run } = awake(LOCKS[first].by, storey, hero)
+          strikeOut(run)
+          putOn(run, LOCKS[first + 1].by)
+          play(run, {}, 2)
+          strikeOut(run)
+          for (let i = 0; i < 40; i += 1) {
+            const keys = { down: true, attack: i % 9 < 4 }
+            play(run, isPressed ? keys : {}, 1)
+          }
+          play(run, {}, 50)
+          // Or higher still, if they plunged on it and bounced.
+          const next = DRAWERS.filter((one) => one.storey === storey + 1)
+          const { x, y } = run.hero
+          const how = `${storey} ${isPressed} at ${x}, ${y}`
+          const lowest = Math.max(...next.map((one) => one.y))
+          expect(y, how).toBeLessThanOrEqual(lowest)
+        }
+      }
+    },
+  )
+
   it("never has one fall further than two steps, whichever drawer he shuts", () => {
     for (const [i, { left, right, y, storey, isLater }] of DRAWERS.entries()) {
       // He shuts none of a storey that is won.
@@ -302,6 +336,63 @@ describe("what the Tallboyar does to who climbs him", () => {
     expect(isKnotted(false)).toBe(false)
   })
 
+  it("shakes mothballs out as he leans, and asks which drawer is safe", () => {
+    const { run } = attack("leans", 9, 1)
+    run.hero.safeSteps = 1e6
+    playUntil(run, () => run.shots.length > 1)
+    expect(lordOf(run).attack).toBe("leans")
+  })
+
+  it("loses the bottom of a drawer to what is thrown into it, too", () => {
+    const isAnswered = (isThere: boolean) => {
+      const { run, lord } = attack("shuts")
+      const { which } = tallIn(run)
+      const { left, right, y } = DRAWERS[which]
+      launch(run, {
+        look: "ball",
+        damage: 1,
+        size: 20,
+        x: (left + right) / 2,
+        y: isThere ? y + 40 : y - 400,
+        vx: 0,
+        vy: 0,
+        gravity: 0,
+        isFriendly: true,
+      })
+      hurtFoe(run, lord, 1, 1, { kind: "shot" })
+      return tallIn(run).stuck.includes(which)
+    }
+    expect(isAnswered(true)).toBe(true)
+    expect(isAnswered(false)).toBe(false)
+  })
+
+  it("has its sleeve knotted by what is thrown into the cuff", () => {
+    const { run, lord } = attack("grabs")
+    playUntil(run, () => lord.mood === "strike")
+    const { sleeve } = tallIn(run)
+    if (!sleeve) throw new Error("He has no sleeve")
+    launch(run, {
+      look: "ball",
+      damage: 1,
+      size: 20,
+      x: sleeve.x,
+      y: sleeve.y,
+      vx: 0,
+      vy: 0,
+      gravity: 0,
+      isFriendly: true,
+    })
+    hurtFoe(run, lord, 1, 1, { kind: "shot" })
+    expect(tallIn(run).gasps).toBeGreaterThan(0)
+  })
+
+  it("has no lock that holds by a crumb", () => {
+    const { run, lord } = awake(1)
+    lord.health -= kindOf(lord.kind).health * (1 / 6) * 0.97
+    play(run, {}, 2)
+    expect(tallIn(run).left.some((left) => left === 0)).toBe(true)
+  })
+
   it("spares who is in the air as he snaps back", () => {
     const hurtIf = (isUp: boolean) => {
       const { run, lord } = attack("leans", 9, 1)
@@ -385,7 +476,7 @@ describe("nobody is harmed by how he moves", () => {
             lord.health = Math.max(1, lord.health - 131)
             play(run, {}, 2)
             lord.health = Math.max(1, lord.health - 131)
-            play(run, {}, 40, () => tallIn(run).storey > at)
+            play(run, {}, 40, () => !!run.ending || tallIn(run).storey > at)
             if (run.ending) break
             putOn(run, [9, LIP, LIP][Math.floor(step / 600)])
           }

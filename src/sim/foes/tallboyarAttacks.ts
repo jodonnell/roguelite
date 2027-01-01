@@ -114,6 +114,8 @@ const BESIDE = [230, 420]
 
 const DROPS_EVERY = 9
 
+const aboveHero = ({ hero }: Run) => Math.max(120, hero.y - FALLS_FROM)
+
 const drops: Attack = {
   windupSteps: 50,
   restSteps: 8,
@@ -130,13 +132,15 @@ const drops: Attack = {
   strike({ falls }, run, steps) {
     const at = (steps - 1) / DROPS_EVERY
     if (Number.isInteger(at) && falls[at] !== undefined) {
-      dropMothball(run, falls[at], Math.max(120, run.hero.y - FALLS_FROM))
+      dropMothball(run, falls[at], aboveHero(run))
     }
     return at >= falls.length - 1 ? null : {}
   },
 }
 
 const LEANS_FOR = 36
+/** Mothballs roll out as he leans, one after the other: which drawer is safe? */
+const SHAKEN_AT = [22, 34]
 /** He goes so far past the middle as he snaps back. */
 const PAST = -0.3
 const SNAP_STEPS = 9
@@ -148,8 +152,17 @@ const leans: Attack = {
   // He leans over to where somebody hangs on him.
   choose: (_, { hero }) => ({
     which: hero.x < (WALLS[0] + WALLS[1]) / 2 ? 0 : 1,
+    falls: [
+      hero.x,
+      hero.x < (WALLS[0] + WALLS[1]) / 2
+        ? hero.x + BESIDE[1]
+        : hero.x - BESIDE[1],
+    ],
   }),
-  gather({ which, lean }, _, steps) {
+  gather({ which, lean, falls }, run, steps) {
+    const shaken = falls[SHAKEN_AT.indexOf(steps)]
+    if (shaken !== undefined) dropMothball(run, shaken, aboveHero(run))
+
     const way = which === 0 ? -1 : 1
     const part = Math.min(1, steps / LEANS_FOR)
     const wanted = way * part * part * (3 - 2 * part)

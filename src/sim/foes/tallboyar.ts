@@ -1,4 +1,4 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { startMove } from "@/src/sim/hero"
 import { draw } from "@/src/sim/random"
@@ -23,7 +23,9 @@ import {
   LOCKS,
   moveDrawers,
   nearestLock,
+  type Storey,
   type Tall,
+  DRAWERS,
   tallOf,
 } from "./tallboyarBody"
 
@@ -45,14 +47,16 @@ const IDLE_STEPS = [34, 24, 16] as const
 const FRESH: Readonly<Record<number, readonly AttackName[]>> = {
   0: ["shuts", "grabs", "drops"],
   1: ["leans", "shuts", "grabs"],
-  2: ["shuts", "drops", "grabs"],
+  2: ["shuts", "leans", "grabs"],
 }
 const KNOWN: Readonly<Record<number, readonly AttackName[]>> = {
-  0: ["shuts", "grabs", "drops"],
-  1: ["shuts", "grabs", "drops", "leans", "leans"],
-  2: ["shuts", "shuts", "grabs", "drops", "leans", "leans"],
+  0: ["shuts", "grabs"],
+  1: ["shuts", "grabs", "leans", "leans"],
+  2: ["shuts", "shuts", "grabs", "leans", "leans"],
 }
 
+/** A lock that would hold by less than this gives way: nobody has to come back for it. */
+const CRUMB = 1 / 6 / 20
 /** Less than this is nothing, as such parts never add up quite. */
 const NONE = 1e-6
 /** Of his three places to hit at the head, two are enough. */
@@ -94,16 +98,23 @@ const UNDER = { drawer: 70, lip: 190 }
 const CUFF_REACH = 200
 
 /** Whether this blow was the answer to what he is doing. */
-const isAnswered = (foe: Foe, { hero }: Run, kind: BlowKind) => {
+const isAnswered = (foe: Foe, { hero, shots }: Run, kind: BlowKind) => {
   const tall = tallOf(foe)
   const { attack, mood } = foe
   const { left, right, top, bottom } = boxOf(hero)
+  // Who fights with what they throw has the same answers as all others.
+  const isThrownInto = (box: Box) =>
+    shots.some((one) => one.isFriendly && overlaps(boxOf(one), box))
   if (attack === "shuts" && mood === "windup") {
     const under = tall.which === LIP ? UNDER.lip : UNDER.drawer
     const below = { left, right, top, bottom: bottom + under }
-    return kind === "plunge" && overlaps(below, frontOf(tall, tall.which))
+    const front = frontOf(tall, tall.which)
+    if (kind === "plunge") return overlaps(below, front)
+    return isThrownInto(front)
   }
   if (attack !== "grabs" || mood !== "strike" || !tall.sleeve) return false
+  const cuff = cuffBox(tall.sleeve)
+  if (kind === "shot") return isThrownInto(cuff)
   // Only who strikes at the cuff has answered it, and not who was at a lock just then.
   const ahead = {
     left: hero.facing > 0 ? left : left - CUFF_REACH,
@@ -111,16 +122,49 @@ const isAnswered = (foe: Foe, { hero }: Run, kind: BlowKind) => {
     top,
     bottom,
   }
-  return overlaps(ahead, cuffBox(tall.sleeve))
+  return overlaps(ahead, cuff)
 }
 
-/** So fast he throws up whoever is on him as a storey is won, which is most of the way to the next lock. */
-const THROW_SPEED = 31
+/** He throws everybody as high, whatever they weigh: so much slower they get in each step. */
+const THROW_SLOWS = 1.1
+/** So far over the drawer onto which he throws them they come to rest. */
+const THROWN_OVER = 90
+const THROWN_ASIDE = 15
+
+/** The lowest drawer of this storey that is next to the hero, and will be open. */
+const nextDrawer = (storey: Storey, { hero }: Run) => {
+  const all = DRAWERS.flatMap((one, i) => (one.storey === storey ? [i] : []))
+  const lowest = Math.max(...all.map((i) => DRAWERS[i].y))
+  const farTo = (i: number) =>
+    Math.abs((DRAWERS[i].left + DRAWERS[i].right) / 2 - hero.x)
+  return all
+    .filter((i) => DRAWERS[i].y === lowest)
+    .reduce((best, i) => (farTo(i) < farTo(best) ? i : best))
+}
+
+/** Nothing that is pressed meanwhile spoils it: whoever struck last still holds the key. */
+const throwUp = (foe: Foe, { hero }: Run) => {
+  const tall = tallOf(foe)
+  const { throws } = tall
+  if (!throws) return
+  const vy = throws.vy + THROW_SLOWS
+  const { left, right, y } = DRAWERS[throws.onto]
+  const isThere = vy >= 0 || hero.y < y - THROWN_OVER
+  foe.tall = { ...tall, throws: isThere ? null : { ...throws, vy } }
+  const aside = (left + right) / 2 - hero.x
+  if (hero.move !== "free") startMove(hero, "free")
+  Object.assign(hero, {
+    vy: isThere ? 0 : vy,
+    vx: Math.max(-THROWN_ASIDE, Math.min(THROWN_ASIDE, aside * 0.12)),
+    isGrounded: false,
+    isJumping: false,
+  })
+}
 
 /** Two locks are gone, and all that they kept shut shoots open, from below to the top. */
 const burst = (foe: Foe, run: Run) => {
   const tall = tallOf(foe)
-  const { storey, at, on } = tall
+  const { storey, at } = tall
   const { hero } = run
   foe.tall = {
     ...tall,
@@ -139,12 +183,12 @@ const burst = (foe: Foe, run: Run) => {
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
   const { x, y } = LOCKS[at]
   run.events.push({ type: "tall", what: "breaks", x, y })
-  if (on < 0) return
-  hero.vy = -THROW_SPEED * Math.sqrt(run.stats.gravity)
-  hero.isGrounded = false
-  hero.isJumping = false
-  hero.safeSteps = Math.max(hero.safeSteps, BURST_STEPS)
-  startMove(hero, "free")
+  const next = tallOf(foe)
+  const onto = nextDrawer(next.storey, run)
+  const high = Math.max(0, hero.y - DRAWERS[onto].y + THROWN_OVER)
+  const vy = -Math.sqrt(2 * THROW_SLOWS * high) - THROW_SLOWS
+  foe.tall = { ...next, throws: { vy, onto } }
+  hero.safeSteps = Math.max(hero.safeSteps, BURST_STEPS + 20)
   run.events.push({ type: "tall", what: "throws", x: hero.x, y: hero.y })
 }
 
@@ -170,7 +214,7 @@ const settleLocks = (foe: Foe, run: Run) => {
   if (lost < NONE) return
   const { at, storey } = tall
   const left = tall.left.map((one, i) =>
-    i === at ? (one - lost < NONE ? 0 : one - lost) : one,
+    i === at ? (one - lost < CRUMB ? 0 : one - lost) : one,
   )
   foe.tall = { ...tall, left }
   foe.health = HEALTH * (left.reduce((sum, one) => sum + one, 0) - LEFT_AT_END)
@@ -264,7 +308,9 @@ export const tallboyar: FoeKind = {
   },
   counter: {
     isMet: ({ attack, mood }, kind) =>
-      (attack === "shuts" && mood === "windup" && kind === "plunge") ||
+      (attack === "shuts" &&
+        mood === "windup" &&
+        (kind === "plunge" || kind === "shot")) ||
       (attack === "grabs" && mood === "strike"),
     answer(foe, run, kind) {
       if (!isAnswered(foe, run, kind)) return
@@ -284,6 +330,7 @@ export const tallboyar: FoeKind = {
     }
     live(foe, run)
     settleLocks(foe, run)
+    throwUp(foe, run)
     settle(foe, run)
     const tall = tallOf(foe)
     const { storey } = tall
@@ -303,8 +350,11 @@ export const tallboyar: FoeKind = {
         const name = choose(foe, run, tall)
         foe.attack = name
         foe.solo = name
-        foe.turns += 1
         set({ falls: [], ...ATTACKS[name].choose?.(tall, run) })
+        // The first time he only leans, so that one learns what that is.
+        if (name === "leans" && storey === 1 && foe.turns === 0)
+          set({ falls: [] })
+        foe.turns += 1
         setMood(foe, "windup")
         return
       }
