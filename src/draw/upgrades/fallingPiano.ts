@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { box, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
 
@@ -7,10 +8,16 @@ export const fallingPiano = emblem((cut) => {
     colors: ["#6a4ab0", "#7a5ac4"],
     light: 0.95,
     cut: (x) => (x < 8 ? 0 : 1),
+    strokes: [
+      line([-30, -19, -8, -40, 32, -30], 2.8, { paint: "#d8c4ff" }),
+      line([-12, -18, 4, -36], 2.4),
+      line([2, -15, 16, -33], 2.4),
+    ],
   })
   cut([-46, -14, 38, -6, 42, 12, -46, 6], {
     colors: ["#4a3490"],
     light: 0.9,
+    strokes: [line([-42, -8, 0, -3, 36, 1], 3, { paint: "#ffcf4a" })],
   })
   // Its keys
   cut([-46, 6, 42, 12, 40, 24, -46, 18], {

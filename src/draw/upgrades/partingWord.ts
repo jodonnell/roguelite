@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { emblem } from "./emblem"
 
 /** Three swings, one after the other. The last of them has got away. */
@@ -22,6 +23,9 @@ export const partingWord = emblem((cut) => {
   })
   cut(crescent(12, 1.05), {
     colors: ["#ffe27a", "#fff4c0", "#ffcf4a"],
+    strokes: [
+      line([22, -32, 32, -16, 34, 0, 31, 18, 20, 34], 3, { paint: "#ffffff" }),
+    ],
     light: 1.3,
     cut: halves,
   })

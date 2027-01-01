@@ -18,6 +18,30 @@ const FRAME = [
   ["#c89a48", 5],
 ] as const
 
+/** What it lies on is a window in the dark, of panes on their points. */
+const PANE = { wide: 92, high: 66, color: "#211c46", lead: 3 }
+const drawPanes = (
+  g: Graphics,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) => {
+  const slope = PANE.high / PANE.wide
+  for (const way of [1, -1]) {
+    // Each line goes down to the right, or to the left, from where it comes in.
+    for (let at = -height / slope; at < width; at += PANE.wide) {
+      const [from, to] = [Math.max(0, at), Math.min(width, at + height / slope)]
+      if (to <= from) continue
+      const across = (place: number) =>
+        way > 0 ? x + place : x + width - place
+      g.moveTo(across(from), y + (from - at) * slope)
+      g.lineTo(across(to), y + (to - at) * slope)
+    }
+  }
+  g.stroke({ color: PANE.color, width: PANE.lead })
+}
+
 const between = (from: number, to: number, part: number) =>
   from + (to - from) * part
 
@@ -61,7 +85,8 @@ export const createWholeMap = (): WholeMap => {
       const width = between(small.right, right + AROUND, part) - x
       const height = between(small.bottom, bottom + AROUND, part) - y
       ground.clear().roundRect(x, y, width, height, 16 + 12 * part)
-      ground.fill({ color: LEAD, alpha: between(0.62, 0.86, part) })
+      ground.fill({ color: LEAD, alpha: between(0.62, 0.92, part) })
+      if (part > 0.5) drawPanes(ground, x, y, width, height)
       // The little map has a thin line, and the large one the frame of a window.
       for (const [color, wide] of FRAME) {
         ground.roundRect(x, y, width, height, 16 + 12 * part)

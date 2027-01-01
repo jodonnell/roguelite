@@ -20,7 +20,7 @@ const quilt = (cut: Cutter, left: number, top: number, seed: number) => {
   slab(cut, [left - 0.16, top, left + 5 * SIZE + 0.16, top + 7 * SIZE + 0.16], {
     colors: ["#e0d0c0", "#d4c4b8"],
     light: 0.5,
-    unlit: 0.6,
+    unlit: 0.4,
     cut: level(80),
   })
   for (const row of range(0, 6)) {
@@ -30,7 +30,8 @@ const quilt = (cut: Cutter, left: number, top: number, seed: number) => {
       slab(cut, [x, y, x + SIZE, y + SIZE], {
         colors: PATCHES[(column + row * 2 + seed) % PATCHES.length],
         light: 0.42,
-        unlit: 0.62,
+        // She wears one herself, so theirs are dark as long as she is there.
+        unlit: 0.36,
         shines: true,
         // Some are sewn from four corners, and some from two
         cut:
@@ -43,7 +44,7 @@ const quilt = (cut: Cutter, left: number, top: number, seed: number) => {
       cut(ellipse(at(cx), at(cy), 20, 20, (row + seed) % 2 ? 4 : 10), {
         colors: PATCHES[(column + row * 2 + seed + 2) % PATCHES.length],
         light: 0.48,
-        unlit: 0.7,
+        unlit: 0.4,
         shines: true,
         lead: 4,
       })

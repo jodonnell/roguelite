@@ -18,7 +18,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import type { WeaponName } from "@/src/sim/weapons"
 import { tierOf, weaponOf } from "@/src/sim/weapons/rack"
-import { createTag } from "./tag"
+import { createHalo, createTag } from "./tag"
 
 /*
  * The rack at the foot of the wardrobe: the three weapons of whoever is about to set out.
@@ -95,9 +95,10 @@ export const pictureOfWeapon = (
 export const createRackCell = (place: RackPlace) => {
   const { x, y } = placeInRack(place)
   const picture = new Container()
+  const halo = createHalo(RACK_CELL / 2 - 20, RACK.height / 2 - 18)
   const frame = new Graphics()
   const tag = new Container()
-  const view = new Container({ x, y, children: [picture, frame, tag] })
+  const view = new Container({ x, y, children: [halo, picture, frame, tag] })
   const spring = createSpring(1, { stiffness: 0.2, damping: 0.7 })
   let shown = ""
   let isReady = false
@@ -126,8 +127,10 @@ export const createRackCell = (place: RackPlace) => {
         picture.addChild(pictureOfWeapon(hero, weapon, { isPrint, ...room }))
       }
       const isSeen = state !== "empty"
-      picture.tint = isSeen ? "#ffffff" : "#17153a"
-      picture.alpha = isSeen ? 1 : 0.5
+      halo.visible = state === "worn"
+      const isFar = state === "made" || (state === "print" && !isReady)
+      picture.tint = isSeen ? (isFar ? "#a3a2c8" : "#ffffff") : "#17153a"
+      picture.alpha = isSeen ? 1 : 0.3
       if (state === "print") {
         const price = createTag({ gold }, isReady, false)
         price.position.set(TAG_AT, 0)
