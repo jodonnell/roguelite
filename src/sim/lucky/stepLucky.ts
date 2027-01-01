@@ -46,9 +46,9 @@ const NOTICES_AFTER = 24
 const GASPS = 52
 const PANTS = 64
 
-const BREATH = 24 * STEPS_PER_SECOND
-const DOORS = 3
-const CROWDS = 2
+const BREATH = 10 * STEPS_PER_SECOND
+const DOORS = 1
+const CROWDS = 1
 /** What a blow takes of its breath, and so much faster it is for a moment after it. */
 const BLOW_TAKES = 4 * STEPS_PER_SECOND
 const BLOW = 0.04
