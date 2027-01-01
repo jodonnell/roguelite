@@ -105,6 +105,17 @@ export const anglerFilms = {
     beats: [[10, 1, "spell"]],
     steps: 170,
   }),
+  /** One after the other, as each is thrown in its own way. */
+  "angler-throws": angler({
+    foes: [[9, "tollcrab"]],
+    beats: [
+      [10, 130, "spell"],
+      [150, 1, "attack"],
+      [200, 1, "attack"],
+      [250, 1, "attack"],
+    ],
+    steps: 300,
+  }),
   "angler-idle": angler({ steps: 620 }),
   ...fightsOf("angler", "boat"),
 }

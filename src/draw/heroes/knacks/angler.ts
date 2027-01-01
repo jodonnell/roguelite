@@ -10,6 +10,7 @@ import {
 import {
   bodyOf,
   type Load,
+  type MoatName,
   SNAP_STEPS,
   type Toss,
 } from "@/src/sim/heroes/knacks/boat/load"
@@ -43,6 +44,19 @@ const HAND = { x: 62, y: 92 }
 const SLOT_APART = 32
 const SLOT_SIZE = 13
 const SPIN = 0.24
+const TOP_SIZE = 1.25
+const FLYING_SIZE = 1.35
+
+/** A pike points at whom it bites, a boot kicks, and a helmet butts. */
+const biteTurn = (
+  look: MoatName,
+  { left, x, y }: NonNullable<Load["snap"]>,
+  way: number,
+) => {
+  if (look === "pike") return Math.atan2(y * way, Math.abs(x))
+  const part = Math.sin((left / SNAP_STEPS) * Math.PI)
+  return (look === "boot" ? -1.5 : 1.1) * part * way
+}
 /** By then nothing is left of a trail. */
 const TRAIL_STEPS = 40
 
@@ -249,6 +263,15 @@ const createGauge = () => {
       const { boat, bite } = state
       const next = nextUp(state)
       dial.clear()
+      // What is on top goes next, whether it is thrown or hit.
+      const top = slots[boat.length - 1]
+      if (top) {
+        dial
+          .circle(top.place, -9, SLOT_SIZE + 5)
+          .fill(INK)
+          .circle(top.place, -9, SLOT_SIZE + 3.5)
+          .fill(GOLD)
+      }
       for (const [i, { place, signs, spring }] of slots.entries()) {
         const load = boat[i]
         drawSlot(load, place)(dial)
@@ -319,6 +342,9 @@ const feel = (run: Run, sparks: Sparks) => {
       case "shield":
         sparks.crack(chest, { reach: 90, colors: [FOAM, GOLD] })
         sparks.burst(chest, { count: 14, colors: SPLASH, vy: -5, speed: 10 })
+        break
+      case "answer":
+        sparks.ring(chest, 110, [GOLD, FOAM])
         break
       case "kick":
         sparks.burst(
@@ -457,7 +483,8 @@ export const angler: KnackLook = {
         hat.visible = isCrew && !!body
         if (!body) continue
         const { x, y } = placeOf(body, alpha)
-        if (load.snap) {
+        // A boot and a helmet have no teeth. They don't need any.
+        if (load.snap && (load.look === "foe" || load.look === "pike")) {
           const middle = { x, y: y - body.height / 2 }
           drawJaws(jaws, middle, load.snap)
         }
@@ -520,11 +547,18 @@ export const angler: KnackLook = {
         }
         const { x, y } = placeOf(body, alpha)
         const isFlying = i >= state.boat.length
+        // What is on top is what counts, so it is the largest.
+        const isTop = i === state.boat.length - 1
+        const size = isTop ? TOP_SIZE : isFlying ? FLYING_SIZE : 1
+        const had = picture.scale.y
+        picture.scale.y = had + (size - had) * 0.25
         picture.position.set(x, y - body.height / 2)
         const way = isFlying ? Math.sign(body.vx) || 1 : run.hero.facing
-        picture.scale.x = way
+        picture.scale.x = way * picture.scale.y
         picture.rotation = !isFlying
-          ? Math.sin(load.steps * 0.13 + i) * 0.12
+          ? load.snap
+            ? biteTurn(load.look, load.snap, way)
+            : Math.sin(load.steps * 0.13 + i) * 0.12
           : load.look === "pike"
             ? Math.atan2(body.vy * way, Math.abs(body.vx)) * 0.9
             : load.steps * SPIN * way
