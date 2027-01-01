@@ -204,7 +204,7 @@ export type FoeKind = Readonly<{
   fallsIn?: number
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
-  /** It is fixed to something up there, and can't come down when it is out of breath. */
+  /** It is fixed up there and always swings back, so nobody has to go after it. */
   hangs?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number

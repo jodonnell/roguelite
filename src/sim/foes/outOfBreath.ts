@@ -10,7 +10,7 @@ import { type Foe, setMood } from "./foe"
  * Whoever is out of reach of a hero that goes after it loses its breath, sooner each
  * time. Then it flops to the floor and lies there, which is the best chance there is.
  * One that only waits for it tires nobody. Lords, the hunter and the lucky one have
- * ways of their own.
+ * ways of their own, and what swings on a rod comes back by itself.
  */
 
 /** For so many steps in all it can keep away, and each time for so much less. */
@@ -59,7 +59,8 @@ export const loseBreath = (foe: Foe, run: Run) => {
     foe.isWinded = false
   }
   const { isBoss, hangs } = kindOf(foe.kind)
-  if (isBoss || isHunter(foe) || isLuckyOne(foe) || foe.isAsleep) return
+  if (isBoss || hangs || isHunter(foe) || isLuckyOne(foe) || foe.isAsleep)
+    return
   if (foe.dazedSteps > 0 || foe.stunSteps > 0 || foe.heldSteps > 0) return
   if (isKeepingAway(foe, run)) foe.panted += 1
   const breath = BREATH_STEPS - foe.flops * SHORTER
@@ -72,8 +73,6 @@ export const loseBreath = (foe: Foe, run: Run) => {
   foe.vx = 0
   setMood(foe, "rest")
   run.events.push({ type: "winded", x: foe.x, y: foe.y - foe.height })
-  // It can't come down, so it only hangs there.
-  if (hangs) return
   foe.attack = ""
   foe.isWinded = true
   foe.dazedSteps = LIES_STEPS
