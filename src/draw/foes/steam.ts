@@ -46,8 +46,8 @@ export const createSteam = () => {
   return {
     view,
     /** A blow didn't stop it, or is the last that did. */
-    tell() {
-      said = SAID_STEPS
+    tell(words: Readonly<{ ask: () => boolean }>) {
+      if (said === 0 && words.ask()) said = SAID_STEPS
     },
     step() {
       said = Math.max(0, said - 1)

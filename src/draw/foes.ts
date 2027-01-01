@@ -26,6 +26,7 @@ import { createDuetIdeasView } from "./duetIdeas"
 import { createLesson } from "./open/lesson"
 import { createOpenSign, preloadOpenSign } from "./open/sign"
 import { createAlarm } from "./foes/alarm"
+import { createFewTimes } from "./foes/fewTimes"
 import { createSteam } from "./foes/steam"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { scrapPictures } from "./foes/breaks/breakUp"
@@ -84,6 +85,8 @@ for (const glasses of [foeGlasses, championGlasses]) {
   }
 }
 
+/** So often it is said in words that no blow stops a foe. Its steam always tells. */
+const SAID_BENT = 4
 /** The sign of a warning is never higher than this on the screen. */
 const WARNING_FROM = 104
 const WARNING_UNDER = 106
@@ -353,6 +356,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const told = new Container()
   const before = new Container({ children: [ideas.before, signs] })
   const lesson = createLesson(openStorage())
+  const bentWords = createFewTimes(openStorage(), "saidBent", SAID_BENT)
   view.addChild(
     rubbed.view,
     grounds.view,
@@ -501,13 +505,13 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         }
         if (event.type === "stubborn") {
           const bent = foes.find(({ id }) => id === event.foe)
-          if (bent) viewOf(bent).tellBent()
+          if (bent) viewOf(bent).tellBent(bentWords)
         }
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) {
           const foeView = viewOf(foe)
-          if (event.isBorne) foeView.tellBent()
+          if (event.isBorne) foeView.tellBent(bentWords)
           const isSmall = run.stats.repeats || !!event.isLight
           if (event.isMuffled || event.isDull)
             foeView.fend(event.direction, isFlashing())
