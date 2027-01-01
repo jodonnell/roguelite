@@ -13,7 +13,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { mix, placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
-import { edgeOfFoes } from "./clear"
+import { edgeOfFoes, poolOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
 import { SHOWN_STEPS } from "./danger/blame"
@@ -31,6 +31,9 @@ import {
 } from "./foes/signs"
 import { roomsAround } from "./glass/castle"
 import { createHalo, preloadHalos } from "./glass/halo"
+import { lightUp } from "./glass/lit"
+import { championGlasses } from "./champions"
+import { foes as foeKinds } from "@/src/sim/foes"
 import { createPart, preloadGlass, restGlass } from "./glass/part"
 import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
@@ -54,6 +57,14 @@ type FoesView = Readonly<{
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
 }>
+
+// Whoever is met in the rooms is lighter than all that stands there. Lords have halls
+// that are lit for them.
+for (const glasses of [foeGlasses, championGlasses]) {
+  for (const [kind, look] of Object.entries(glasses)) {
+    if (!foeKinds[kind as FoeName].isBoss) lightUp(picturesOf(look))
+  }
+}
 
 /** The sign of a warning is never higher than this on the screen. */
 const WARNING_FROM = 78
@@ -111,7 +122,7 @@ const createFoeView = (foe: Foe) => {
     },
     draw(foe: Foe, alpha: number) {
       // Lords have a hall of their own, where nobody loses them.
-      figure.edge(isLord ? 0 : edgeOfFoes())
+      figure.edge(isLord ? 0 : edgeOfFoes(), isLord ? 0 : poolOfFoes())
       figure.draw(foe, alpha)
       // One that is as large as his hall is drawn with what stands in it.
       figure.view.visible = !isHall
