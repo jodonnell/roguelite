@@ -397,10 +397,9 @@ const hat: Glass = [
   {
     // One great bloom, that hangs over her as over a bee.
     points: [
-      -74, 6, -58, -6, -44, -24, -32, -56, -20, -80, -14, -97, -26, -112, -47,
-      -112, -65, -98, -62, -118, -36, -136, -4, -134, 14, -112, 20, -78, 31,
-      -46, 42, -24, 56, -8, 74, 5, 66, 13, 52, 9, 38, 17, 22, 11, 4, 18, -14,
-      11, -32, 17, -46, 9, -62, 14,
+      -74, 6, -58, -6, -44, -24, -32, -56, -21, -77, -12, -82, 0, -84, 12, -82,
+      20, -75, 31, -46, 42, -24, 56, -8, 74, 5, 66, 13, 52, 9, 38, 17, 22, 11,
+      4, 18, -14, 11, -32, 17, -46, 9, -62, 14,
     ],
     colors: [BLOOM],
     light: 1.08,
@@ -431,7 +430,6 @@ const hat: Glass = [
               strength: 0.55,
             }),
         ),
-        wash([-54, -119, -34, -129, -6, -126, 8, -110], 7, 0.4, "light"),
         wash([20, -96, 25, -62, 36, -30], 9, 0.36, "light"),
         ...freckle(-2, -14, 5.4),
         ...freckle(12, -30, 4.2),
@@ -439,6 +437,45 @@ const hat: Glass = [
         ...freckle(3, -48, 3.4),
         ...freckle(24, -10, 4.4),
         ...freckle(-28, -8, 4),
+      ],
+    },
+  },
+]
+
+/** Where its end hangs on to it. */
+const BENDS = { x: 0, y: -80 }
+
+/** The end of the bloom curls over, and bobs after her. */
+const tip: Glass = [
+  {
+    points: [
+      -24, -72, -19, -84, -14, -97, -26, -112, -47, -112, -65, -98, -62, -118,
+      -36, -136, -4, -134, 14, -112, 19, -84, 23, -69, 12, -65, 0, -71, -12,
+      -67,
+    ],
+    colors: [BLOOM],
+    light: 1.08,
+    outer: 5,
+    inner: 2.4,
+    cut: alongLines(...PETALS),
+    painted: {
+      deep: BLOOM_DEEP,
+      high: BLOOM_LIGHT,
+      round: 30,
+      hatch: 0.12,
+      grain: 1.45,
+      strokes: [
+        ...between(
+          [-60, -110, -36, -127, -8, -118, -16, -72],
+          [-56, -112, -32, -130, 6, -122, 17, -72],
+          5,
+          (points, i) =>
+            line(points, i % 2 ? 1.8 : 1.1, {
+              paint: "#5a1290",
+              strength: 0.55,
+            }),
+        ),
+        wash([-54, -119, -34, -129, -6, -126, 8, -110], 7, 0.4, "light"),
       ],
     },
   },
@@ -681,6 +718,7 @@ export const foxglove: HeroGlass = {
   },
   helm,
   hat,
+  tip: { glass: tip, ...BENDS },
   eyes: {
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
