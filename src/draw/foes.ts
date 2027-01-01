@@ -1,12 +1,14 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { FoeName } from "@/src/sim/foes"
+import { openingOf } from "@/src/sim/foes/opening"
 import { isFedUp } from "@/src/sim/foes/fedUp"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isKept } from "@/src/sim/heroes/knacks/door/keep"
 import { isHunter } from "@/src/sim/hunter/hunter"
 import { isLuckyOne } from "@/src/sim/lucky/lucky"
 import { nearingOf } from "@/src/sim/hunter/nearing"
+import { openStorage } from "@/src/session/storage"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
 import { isRed, kindOf } from "@/src/sim/stepFoes"
@@ -20,6 +22,8 @@ import type { Flashes } from "./flashes"
 import { SHOWN_STEPS } from "./danger/blame"
 import { createDuetView } from "./duet"
 import { createDuetIdeasView } from "./duetIdeas"
+import { createLesson } from "./open/lesson"
+import { createOpenSign, preloadOpenSign } from "./open/sign"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { scrapPictures } from "./foes/breaks/breakUp"
 import { lastBlow } from "./foes/breaks/lastBlow"
@@ -108,7 +112,9 @@ const createFoeView = (foe: Foe) => {
   })
   const reach = Math.max(width, height) * 0.72
   const isLord = !!kindOf(kind).isBoss
+  const sign = kindOf(kind).opening ? createOpenSign() : null
   const view = new Container({ children: [figure.view, ward, warning, fedUp] })
+  if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
   /** How high it has been drawn in this wind-up. */
   let high = 0
@@ -118,11 +124,18 @@ const createFoeView = (foe: Foe) => {
 
   return {
     view,
+    /** What lies over all else while it is open. */
+    sign: sign?.over,
+    isOpen: () => !!sign && sign.part() > 0,
     hit: figure.hit,
+    fend: figure.fend,
     blame: figure.blame,
     strip: figure.strip,
-    step(foe: Foe, isFrozen: boolean) {
-      if (!isFrozen) time += 1
+    step(foe: Foe, run: Run, isFrozen: boolean) {
+      if (!isFrozen) {
+        time += 1
+        sign?.step(openingOf(foe, run))
+      }
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
       if (fedFor === 1) fedWay = -foe.facing
       figure.step(foe, isFrozen)
@@ -130,6 +143,7 @@ const createFoeView = (foe: Foe) => {
     draw(foe: Foe, alpha: number) {
       // Lords have a hall of their own, where nobody loses them.
       figure.edge(isLord ? 0 : edgeOfFoes(), isLord ? 0 : poolOfFoes())
+      figure.open(sign?.part() ?? 0)
       figure.draw(foe, alpha)
       // One that is as large as his hall is drawn with what stands in it.
       figure.view.visible = !isHall
@@ -158,6 +172,16 @@ const createFoeView = (foe: Foe) => {
       // Under a foe that hangs right below the edge of the screen.
       warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
       warning.scale.set(0.95 + Math.sin(time * 0.26) * 0.15)
+    },
+    /** The sign that it lies open. One that hangs head down has its feet on top. */
+    drawSign(foe: Foe, alpha: number, upright: number, isTaught: boolean) {
+      if (!sign) return
+      const { x, y } = placeOf(foe, alpha)
+      const { top, bottom } = figure.edges(false)
+      const isOver = upright >= 0
+      const place = { x, y, width, height }
+      const highest = isOver ? top : 2 * y - height - bottom
+      sign.draw({ ...place, top: highest }, alpha, isTaught)
     },
     /** From 1, on its feet, to -1, head down. It turns about its middle. */
     turnOver(foe: Foe, alpha: number, upright: number) {
@@ -202,6 +226,7 @@ const createFoeView = (foe: Foe) => {
     /** It has fallen, but still stands: `part` of that is over. */
     falter(part: number) {
       figure.cool()
+      if (sign) sign.behind.visible = sign.over.visible = false
       warning.visible = false
       fedUp.visible = false
       ward.visible = false
@@ -210,6 +235,7 @@ const createFoeView = (foe: Foe) => {
     },
     scatter: figure.scatter,
     destroy() {
+      sign?.over.destroy({ children: true })
       figure.destroy()
       view.destroy({ children: true })
     },
@@ -263,6 +289,7 @@ export const preloadFoes = () => {
 }
 
 export const createFoesView = (flashes: Flashes): FoesView => {
+  preloadOpenSign()
   preloadGlass([warningGlass, wardGlass, noBootsGlass, ...scrapPictures])
   const view = new Container()
   const rubbed = createRubbedView()
@@ -276,6 +303,9 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const ropes = createRopesView()
   const all = new Container()
   const over = new Container()
+  const signs = new Container()
+  const before = new Container({ children: [ideas.before, signs] })
+  const lesson = createLesson(openStorage())
   view.addChild(
     rubbed.view,
     grounds.view,
@@ -303,6 +333,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     const added = createFoeView(foe)
     views.set(foe, added)
     all.addChild(added.view)
+    if (added.sign) signs.addChild(added.sign)
     return added
   }
 
@@ -339,7 +370,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   return {
     view,
     over,
-    before: ideas.before,
+    before,
     prepare,
     step(run) {
       const { foes, grid } = run.rooms[run.at]
@@ -375,6 +406,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         } else foeView.destroy()
       }
       if (!isHere) {
+        lesson.begin()
         prepare(run)
         // Few runs have more than some of them, so they are painted when needed.
         for (const { foes: there } of run.rooms) {
@@ -407,17 +439,26 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         if (event.type === "heroHurt" && event.foe !== undefined) {
           guilty = { foe: event.foe, steps: SHOWN_STEPS }
         }
+        if (event.type === "clang") {
+          const struck = foes.find(({ id }) => id === event.foe)
+          if (struck) viewOf(struck).fend(event.direction, isFlashing())
+        }
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) {
-          const isSmall =
-            run.stats.repeats || !!event.isMuffled || !!event.isLight
-          viewOf(foe).hit(event.direction, isSmall, isFlashing())
+          const foeView = viewOf(foe)
+          const isSmall = run.stats.repeats || !!event.isLight
+          if (event.isMuffled || event.isDull)
+            foeView.fend(event.direction, isFlashing())
+          else foeView.hit(event.direction, isSmall, isFlashing())
+          if (foeView.isOpen()) lesson.step(true, true)
         }
       }
       for (const foe of [...foes, ...comingTo(run)]) {
-        viewOf(foe).step(foe, run.freeze > 0 || foe.heldSteps > 0)
+        viewOf(foe).step(foe, run, run.freeze > 0 || foe.heldSteps > 0)
       }
+      const isOpen = foes.some((foe) => viewOf(foe).isOpen())
+      if (run.freeze === 0) lesson.step(isOpen, false)
     },
     draw(run, alpha) {
       rubbed.draw(run)
@@ -440,6 +481,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const fright = frightLean(run, foe, alpha)
         if (fright) foeView.lean(foe, alpha, fright)
         else if (run.fun) foeView.stand()
+        const upright = uprightOf(run, foe) * hungOf(foe)
+        foeView.drawSign(foe, alpha, upright, lesson.isShown())
         foeView.light(1)
         foeView.view.visible = !isKept(run, foe)
         const isOver = isDangerous(foe) || guilty?.foe === foe.id
