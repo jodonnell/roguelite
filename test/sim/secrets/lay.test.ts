@@ -75,10 +75,13 @@ describe("the secrets of a castle", () => {
     expect(shared).toBeLessThan(SEEDS.length / 2)
   })
 
-  it("leave no kind of hall out, or one learns where not to look", () => {
-    const seen = new Map<string, { all: number; empty: number }>()
-    for (let seed = 1; seed <= 300; seed += 1) {
-      const run = newRun({ seed, part: seed % 5, gone: 12, known: {} })
+  /** Of each kind of hall, how many there were, and how many without a secret. */
+  const seen = new Map<string, { all: number; empty: number }>()
+
+  // Each part builds castles for a second. What they have in common is judged below.
+  it.each([0, 1, 2, 3, 4])("have halls to lie in: part %i", (part) => {
+    for (let seed = part || 5; seed <= 300; seed += 5) {
+      const run = newRun({ seed, part, gone: 12, known: {} })
       const { castle, secrets: hidden, finds } = run
       const used = new Set(
         hidden.laid.flatMap(({ room, sign, way }) => [
@@ -99,6 +102,10 @@ describe("the secrets of a castle", () => {
         seen.set(template, count)
       }
     }
+    expect(seen.size).toBeGreaterThan(0)
+  })
+
+  it("leave no kind of hall out, or one learns where not to look", () => {
     for (const [template, { all, empty }] of seen) {
       if (all < 10) continue
       expect(empty / all, template).toBeLessThan(0.6)
