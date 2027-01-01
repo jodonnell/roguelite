@@ -167,6 +167,21 @@ const slide = (areas: readonly Area[], from: Place, to: Place): Place => {
   return nearestOf(own, (at) => farBetween(at, to), to)
 }
 
+/** As far as one gets from a place, one way: from each area on into the next. */
+const wallFrom = (areas: readonly Area[], from: Place, way: Place): Place => {
+  const beyond = 1e6
+  let at = from
+  for (let i = 0; i < areas.length; i += 1) {
+    const to = slide(areas, at, {
+      x: at.x + way.x * beyond,
+      y: at.y + way.y * beyond,
+    })
+    if (farBetween(to, at) < 0.01) break
+    at = to
+  }
+  return at
+}
+
 /** How many cells are free from a place on, one way. */
 const freeFrom = (
   grid: Grid,
@@ -430,20 +445,32 @@ export const createCamera = () => {
         at: number,
         by: number,
         end: number,
+        wall: number,
         up: number,
       ) => {
         const faster = Math.abs(by) + up
         const isOnItsWay = !isBlocked && (to - at) * (end - at) > 0
-        const braked = Math.sqrt(2 * up * Math.abs(end - at))
-        const most = isOnItsWay ? Math.min(faster, braked) : faster
+        const stopsAt = (place: number, slows: number) =>
+          Math.sqrt(2 * slows * Math.abs(place - at))
+        const most = Math.min(
+          faster,
+          isOnItsWay ? stopsAt(end, up) : Infinity,
+          // No faster than it can still stop from, also if nobody hurries it by then.
+          stopsAt(wall, Math.min(up, SPEED_UP + SLOW_DOWN / 2)),
+        )
         const way = clamp(to - at, -most, most)
         // It doesn't stop dead either.
         return at + clamp(way, by - up - SLOW_DOWN, by + up + SLOW_DOWN)
       }
+      // Round a corner it goes along a wall, and ends at the next one.
+      const wall = {
+        x: wallFrom(free, from, { x: Math.sign(next.x - now.x), y: 0 }).x,
+        y: wallFrom(free, from, { x: 0, y: Math.sign(next.y - now.y) }).y,
+      }
       const softBy = (up: number) =>
         slide(free, from, {
-          x: softly(next.x, now.x, before.x, goal.x, up),
-          y: softly(next.y, now.y, before.y, goal.y, up),
+          x: softly(next.x, now.x, before.x, goal.x, wall.x, up),
+          y: softly(next.y, now.y, before.y, goal.y, wall.y, up),
         })
       // The nearer the hero is to the edge, the harder it may start.
       const soft = softBy(SPEED_UP)
