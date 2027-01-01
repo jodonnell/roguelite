@@ -40,7 +40,7 @@ export const lastFair = {
       slot: "keepsake",
       change(stats, might) {
         stats.dashDamage += 0.2 * might
-        stats.healthPerFoe += Math.round(might / 2)
+        stats.healthPerFoe += Math.ceil(might / 2)
       },
     },
   },

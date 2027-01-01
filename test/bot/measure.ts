@@ -594,13 +594,17 @@ export const playBoss = (
   const mash = HANDS.mashing(keeper)
   const casts = bot && createCaster(run, LEVELS[setting.level])
   let hits = 0
-  while (!run.ending && run.step < LONGEST_FIGHT) {
+  // Only the last lord ends a run. After any other the winner would walk on, and on the
+  // way down no step is counted.
+  const isOver = () => run.ending || run.rooms[boss].foes.length === 0
+  while (!isOver() && run.step < LONGEST_FIGHT) {
     stepRun(run, bot ? { ...bot.input(), conjure: !!casts?.() } : mash(run))
     hits += run.events.filter(({ type }) => type === "heroHurt").length
   }
   const left = healthOfBosses(run) / health
   const kept = Math.max(0, run.hero.health / run.stats.health)
-  return { isWon: run.ending === "won", steps: run.step, hits, left, kept }
+  const isWon = run.ending === "won" || (!run.ending && left === 0)
+  return { isWon, steps: run.step, hits, left, kept }
 }
 
 /** Rooms of all kinds in which the hunter is met: even ones, and some with ledges. */

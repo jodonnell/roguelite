@@ -20,15 +20,22 @@ What is found in a castle is now a blueprint: bring it home, pay gold, and the f
 `npm run film blueprint-lead` (also `-starlight`, `-home`, `-lost`, `-made`, `-window`), or `found.mp4` beside the pictures. In the game:
 `/?debug&seed=5`, any hero, from the second heir on, in the treasure room of the first part.
 
-## What I mended after looking
+## Measured, with bots
 
-The beam over a blueprint was too dim. The small ones hid the bells of the Bellguard. The arrow in the wardrobe hid the name of the set.
-What was lost was struck out too late. A blueprint that came home made no sound.
+- Over 30 runs an heir finds **1** blueprint in the middle and brings **1** home. A family has its first piece made for the third heir.
+- **A lead piece is worth far more than feathers for its price:** with one, 28% of 576 fights with a lord are won, and with nothing
+  or with such feathers 17% (18 fights each). For one piece alone 18 fights say little: none stood out for certain.
+- `npm run balance pieces` and `blueprints` tell it again.
+
+## What is weak
+
+- The sixth heir still wears mostly lead, so nobody has measured how silver and above feel.
+- The price of a tier is the same for each piece, also where one does more than another.
 
 ## For AGENTS.md
 
 - "A weapon" and "a knack" speak of weapons that are found: nobody finds one now. The 14 in `src/sim/weapons` are **all unused** in the
   game: chandelier, clapper, dachshund, fiddle, gong, ladle, pancake, pretzel, sloth, steeple, suitcase, weathercock, windup key and
   woodpecker. What the heroes carry is in their own stats. Their files and tests are still there.
-- New: **A piece of gear** is in `src/sim/gear/` and `src/draw/gear/sets/`. `MIGHT` in `tiers.ts` says how strong each tier is,
+- New: **A piece of gear** is in `src/sim/gear/sets/` and `src/draw/gear/sets/`. `MIGHT` in `tiers.ts` says how strong each tier is,
   `PRICES` in `wardrobe.ts` what it costs, and `ground.ts` where blueprints lie.

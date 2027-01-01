@@ -976,19 +976,36 @@ const tellWorn = async (title, all) => {
 const bare = [{ gear: "nothing" }]
 
 if (isWanted("pieces")) {
-  await tellWorn(
-    "What one piece of lead brings, beside feathers for its price",
-    [
-      ...bare,
-      { gear: "feathers for that", spent: BEFORE + LEAD },
-      ...Object.values(SETS).flatMap((set) =>
-        Object.entries(set).map(([slot, piece]) => ({
-          gear: piece,
-          worn: { [slot]: { piece, tier: 0 } },
-        })),
-      ),
-    ],
-  )
+  // Whole runs take too long for so many: each fights the lord of its castle, unhurt.
+  const all = [
+    ...bare,
+    { gear: "feathers for that", spent: BEFORE + LEAD },
+    ...Object.values(SETS).flatMap((set) =>
+      Object.entries(set).map(([slot, piece]) => ({
+        gear: piece,
+        worn: { [slot]: { piece, tier: 0 } },
+      })),
+    ),
+  ]
+  const fights = ({ worn = {}, spent = BEFORE }) =>
+    runs(18, { worn, spent }).map((job) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+    }))
+  const jobs = all.map(fights)
+  const found = (await playAll(jobs.flat())).flat()
+  const each = jobs[0].length
+  const rows = all.map(({ gear }, i) => {
+    const list = found.slice(i * each, (i + 1) * each)
+    return {
+      gear,
+      won: percent(part(list, ({ isWon }) => isWon)),
+      "boss left": percent(mean(list.map(({ left }) => left))),
+      seconds: round(mean(list.map(({ steps }) => steps / 60))),
+    }
+  })
+  print("What one piece of lead brings, beside feathers for its price", rows)
 }
 
 if (isWanted("gear")) {
