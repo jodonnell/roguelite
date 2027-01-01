@@ -92,6 +92,17 @@ describe("counting how the game is played", () => {
     expect(names.join()).not.toContain("played/1-minute")
   })
 
+  it("goes on counting every two hours, however long it is played", () => {
+    const { names, playFor } = setup()
+    playFor(newRun(), 6.5 * 60 * 60)
+    expect(names.slice(-4)).toEqual([
+      "played/1-hour",
+      "played/2-hours",
+      "played/4-hours",
+      "played/6-hours",
+    ])
+  })
+
   it("counts no time for a run that is begun and left open", () => {
     const { names, playFor } = setup()
     playFor(newRun(), 2)
