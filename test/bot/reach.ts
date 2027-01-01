@@ -51,7 +51,7 @@ const canReach = (run: Run, foe: Foe): boolean => {
 }
 
 /** What such hands press. */
-export const chase = (run: Run, foe: Foe): Input => {
+const chase = (run: Run, foe: Foe): Input => {
   const { aside, over } = wayTo(run, foe)
   const { hero, stats, step } = run
   // The tip of a rapier hits, and not its edge.
