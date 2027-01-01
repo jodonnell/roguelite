@@ -550,12 +550,13 @@ const LOOKING_AFTER = {
 /** It has come to grief, and doesn't know which way is up. */
 const DIZZY = {
   pose: {
-    body: { y: 12, turn: 0.05 },
-    bell: { y: -30, turn: 0.16, tall: -0.05 },
-    curl: { tall: 0.1 },
-    farStalk: { turn: -0.6 },
-    nearStalk: { turn: 0.8 },
-    frontPincer: { turn: -0.3 },
+    body: { y: 18, turn: 0.07 },
+    bell: { y: -50, x: -22, turn: -0.3, tall: -0.05 },
+    curl: { tall: 0.16 },
+    farStalk: { turn: -0.75 },
+    nearStalk: { turn: 1.05 },
+    frontPincer: { turn: -0.75 },
+    backPincer: { turn: 0.75 },
     ...allLegs((_, way) => ({ turn: way * -0.35, y: 10 })),
   },
   steps: 8,
@@ -592,6 +593,7 @@ export const tollcrab: FoeGlass = {
   scale: SCALE,
   scatters: 2.4,
   trick: ["clapper"],
+  guards: ["bell", "crown", "frontClaw", "backClaw"],
   // It is too heavy to be squashed much, and its claws are where they hit.
   gives: 0.2,
   parts: {
@@ -828,6 +830,23 @@ export const tollcrab: FoeGlass = {
             painted: {},
           },
           disc(4, 12, 18, 7, "#ff6a7a", { outer: 2 }),
+        ],
+        rest: [
+          {
+            points: [-36, -14, 0, -10, 38, -16, 34, 10, 0, 18, -30, 12],
+            colors: ["#5a1450"],
+            light: 0.5,
+            outer: 4,
+            painted: {},
+          },
+          // Its tongue hangs out of it.
+          {
+            points: [-14, 2, 16, 0, 22, 26, 20, 50, 6, 58, -9, 50, -14, 26],
+            colors: ["#ff7a8c"],
+            light: 1.25,
+            outer: 4,
+            painted: { deep: "#c0305c", high: "#ffc0c0", round: 12 },
+          },
         ],
       },
     },

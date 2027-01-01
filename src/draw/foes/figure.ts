@@ -10,6 +10,7 @@ import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createSpill, type Glow } from "../glass/spill"
+import { OPEN_LIGHT } from "../open/sign"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -102,6 +103,8 @@ export type FoeGlass = Readonly<{
   parts: Readonly<Record<string, FoePart>>
   /** The parts that a thief takes, and that it is without for a while. */
   trick?: readonly string[]
+  /** The parts that keep blows off: these light up as one does nothing. */
+  guards?: readonly string[]
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
   gives?: number
   /** Its parts are drawn larger than they are in a room. */
@@ -125,6 +128,7 @@ export type FoeGlass = Readonly<{
 
 const SCALE = 0.7
 const FLASH_STEPS = 6
+const FEND_STEPS = 5
 const IMPATIENT_EVERY = 22
 const SMALL_FLASH_STEPS = 2
 const BLINK_EVERY = 170
@@ -414,11 +418,15 @@ export type FoeFigure = Readonly<{
   /** A blow has hit it, that goes this way. */
   /** One of many small hits lights it up for a shorter time. */
   hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
+  /** A blow that did little or nothing: only what guards it lights up. */
+  fend: (direction: number, isFlashing: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
   /** How bright the edge is by which one finds a foe, from 0 to 1. */
   /** It has just hit the hero: it has all of its light, and its edge is red. */
   blame: (isSo: boolean) => void
   edge: (part: number, pool: number) => void
+  /** How far it lies open, from 0 to 1: then it stands in a warm light. */
+  open: (part: number) => void
   /** Whether it is without its trick now. */
   strip: (isBare: boolean) => void
   draw: (foe: Foe, alpha: number) => void
@@ -469,6 +477,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let sinceFall = 0
   let coolDown = () => {}
   let edged = 0
+  let opened = 0
+  let fendSteps = 0
   let isBlamed = false
   let pooled = 0
   let steps = 0
@@ -513,6 +523,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     steps += 1
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
+    fendSteps = Math.max(0, fendSteps - 1)
     if (facing !== foe.facing) {
       if (facing) {
         sinceTurn = 0
@@ -625,7 +636,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       tilt.kick(away * 0.09)
       for (const joint of joints) joint.kick(-away * 0.12)
     },
+    fend(direction, isFlashing) {
+      if (isFlashing) fendSteps = FEND_STEPS
+      tilt.kick(direction * (facing || 1) * 0.03)
+    },
     step,
+    open(part) {
+      opened = part
+    },
     blame(isSo) {
       isBlamed = isSo
     },
@@ -656,7 +674,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.tall, now.tall, alpha) * scale,
       )
       const least = foe.isAsleep ? SLEEPING_LIGHT : tiredLight()
-      const light = mix(1, least, dimmed)
+      const light = mix(1, least, dimmed * (1 - opened))
       spill?.draw(0, 0, light, alpha)
       if (pool) {
         // It comes in with a flash, and then only keeps its place on the floor lit.
@@ -673,7 +691,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
           on ? known[on].world : now.turn,
           isBlinking ? 0.12 : 1,
         )
-        joint.flash(flashSteps > 0)
+        const isFending = fendSteps > 0 && glass.guards?.includes(joint.name)
+        joint.flash(flashSteps > 0 || !!isFending)
       }
       // It stands on its feet, or on whatever else is lowest.
       root.y -= Math.max(0, edges(false).bottom - y)
@@ -687,10 +706,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const redness = isBlamed ? 1 : Math.min(1, heat * REDDENS)
       // An edge that is there already is bright as soon as it is red.
       const ownShine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
-      const shine = isBlamed ? 1 : ownShine
+      const shine = isBlamed ? 1 : Math.max(ownShine, opened)
       const hot = isStriking && !isBlamed ? STRIKING : WARNING
-      const tint =
-        edge > 0 && redness < 1 ? mixColors(FOE_EDGE, hot, redness) : hot
+      const isLit = opened > 0 && !isBlamed
+      const tint = isLit
+        ? OPEN_LIGHT
+        : edge > 0 && redness < 1
+          ? mixColors(FOE_EDGE, hot, redness)
+          : hot
       for (const { halos } of joints) {
         for (const place of halos) {
           const [halo] = place.children
