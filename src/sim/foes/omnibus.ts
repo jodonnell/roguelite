@@ -11,7 +11,7 @@ const GUST = { damage: 9, lasts: 30 }
 const leap = leapAtHero({
   noticesWithin: 760,
   idleSteps: 38,
-  windupSteps: 36,
+  windupSteps: 50,
   restSteps: 52,
   up: 24,
   across: 11,
@@ -23,7 +23,7 @@ const leap = leapAtHero({
 const SNAP = "snap"
 /** Whoever is so near before it is snapped at. */
 const SNAPS_WITHIN = 2.7 * CELL
-const SNAP_WINDUP = 38
+const SNAP_WINDUP = 46
 const SNAP_STRIKE = 14
 const SNAP_REST = 70
 /** Its upper half shoots out so far, in so many steps, and is drawn in at the end. */

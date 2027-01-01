@@ -32,7 +32,7 @@ const HANGS_OVER = 2.6 * CELL
 const LEAST_OVER = 20
 const IS_OVER = 22
 const DROP_IDLE = 46
-const DROP_WINDUP = 40
+const DROP_WINDUP = 48
 const DROP_SPEED = 17
 /** If it finds no floor. */
 const DROP_STEPS = 70

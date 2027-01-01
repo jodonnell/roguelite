@@ -69,8 +69,8 @@ export const buttress: Champion = {
   gold: 50,
   traits: { softness: softWhenDazed },
   trick: {
-    windupSteps: 48,
-    againSteps: 34,
+    windupSteps: 56,
+    againSteps: 38,
     restSteps: 64,
     prepare(foe, _, left) {
       foe.vx *= 0.8

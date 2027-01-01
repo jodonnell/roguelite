@@ -17,7 +17,7 @@ const STANDS_STILL = 2
 const CAKE_HEALS = 0.75
 
 const IDLE_STEPS = 26
-const WINDUP_STEPS = 40
+const WINDUP_STEPS = 48
 const REST_STEPS = 34
 const WALK_SPEED = 3.4
 /** It likes to have so much floor between itself and the hero. */

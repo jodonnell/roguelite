@@ -81,14 +81,14 @@ const DESPERATE = 0.5
 const GOES_ON_WITHIN = 400
 /** Between two of a go it only gathers itself, and warns for a little less long. */
 const GATHERS = 8
-const QUICKER = 0.74
+const QUICKER = 0.84
 /** Who stays so near while it breathes has it back so soon. */
 const CROWDED = 210
 const BREATHES_CROWDED = 36
 const BREATHES_AWAY = 1.4
 
 /** The rush: it draws back low, and goes right through where the hero was. */
-const RUSH_WINDUP = 44
+const RUSH_WINDUP = 50
 /** From here on it no longer follows with its eyes, so one can get out of its way. */
 const RUSH_AIMED = 0.6
 /** By then it is down low. */
@@ -101,7 +101,7 @@ const RUSH_SLOPE = 0.55
 
 /** The purse: its cloak opens, and draws all in. Then it snaps shut. */
 const PURSE_NEAR = 250
-const PURSE_WINDUP = 56
+const PURSE_WINDUP = 60
 const PURSE_OPENS = 8
 /** So much it draws the hero to itself in each step. The slowest gets away from that. */
 const PURSE_PULL = 3
@@ -113,7 +113,7 @@ const PURSE_SIZE = { width: 250, height: 176 }
 const STUNG_REST = 96
 
 /** The visit from above: it goes up over the hero, waits, and comes down. */
-const DROP_WINDUP = 62
+const DROP_WINDUP = 64
 const DROP_AIMED = 0.72
 const DROP_HEIGHT = 270
 const DROP_LEAST = 130
@@ -135,14 +135,14 @@ const RAINS = 6
 
 /** The throw: it takes something of an heir off itself, and has it fly there and back. */
 const THROW_FROM = 210
-const THROW_WINDUP = 44
+const THROW_WINDUP = 50
 const THROW_STEPS = 10
 /** The second one comes so long after the first. */
 const THROW_AGAIN = 24
 const THROW_REST = 60
 
 /** It has rushed by, and skids as it turns round. So long one can get at it. */
-const TURN_WINDUP = 32
+const TURN_WINDUP = 38
 
 /** It opens its cloak, and holds its hands before the gold. Then it opens that too. */
 const BAIT_STEPS = 50
@@ -151,10 +151,10 @@ const BAIT_SEEN = 16
 /** It likes that the more, the more it has learned: so many times in ten, and one more each. */
 const BAITS_IN_TEN = 1
 /** Whoever strikes its hands has so long to get away. */
-const BITE_WINDUP = 20
+const BITE_WINDUP = 42
 
 /** The rain: head down over the hero, it lets the gold of the family fall. */
-const RAIN_WINDUP = 64
+const RAIN_WINDUP = 66
 const RAIN_HEIGHT = 340
 const RAIN_LEAST = 300
 const RAIN_EVERY = 46

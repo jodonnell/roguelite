@@ -15,7 +15,7 @@ const CARRY_STEPS = 130
 const OVER = 3 * CELL
 const NEAR = 16
 /** Then it hangs still, and only now it can let go. */
-const HANG_STEPS = 28
+const HANG_STEPS = 42
 const DROP_SPEED = 13
 const DROP_STEPS = 70
 const SPLASHES = [

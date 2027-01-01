@@ -13,7 +13,7 @@ const ABOVE = 5.6 * CELL
 const ASIDE = 2.5 * CELL
 const DRIFT_SPEED = 4.4
 const IDLE_STEPS = 58
-const WINDUP_STEPS = 44
+const WINDUP_STEPS = 48
 const REST_STEPS = 40
 const FALL_SPEED = 9
 

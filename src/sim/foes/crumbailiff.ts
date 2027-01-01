@@ -18,7 +18,7 @@ const NEAR = 1.9 * CELL
 const FAR = 3.7 * CELL
 const FROM_EDGE = 0.7 * CELL
 const IDLE_STEPS = 30
-const WINDUP_STEPS = 38
+const WINDUP_STEPS = 46
 const REST_STEPS = 46
 /** It comes home at least this far before it is itself again. */
 const HOME_AGAIN = 0.4 * CELL

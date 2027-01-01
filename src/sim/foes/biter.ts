@@ -20,9 +20,9 @@ const HOVER_ABOVE = 150
 const NOTICES = 800
 const LUNGES_FROM = 440
 const IDLE_STEPS = 45
-const WINDUP_STEPS = 34
+const WINDUP_STEPS = 44
 /** From here on in the wind-up it aims no more: there is time to step aside. */
-const AIMED_STEPS = 24
+const AIMED_STEPS = 32
 const LUNGE_SPEED = 17
 const LUNGE_STEPS = 28
 const REST_STEPS = 44

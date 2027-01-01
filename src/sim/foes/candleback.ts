@@ -14,7 +14,7 @@ import {
 const PATROL_SPEED = 2
 const CHARGE_SPEED = 12
 const SIGHT = 620
-const WINDUP_STEPS = 32
+const WINDUP_STEPS = 46
 const CHARGE_STEPS = 60
 const REST_STEPS = 48
 
