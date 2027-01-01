@@ -39,6 +39,7 @@ const PANES: Readonly<Record<Chosen, readonly string[]>> = {
   rumble: ["Full", "Less", "None"],
   bindings: ["Look and change"],
   runs: ["Save my last runs"],
+  counts: ["Yes", "No"],
   harm: ["All of it", "Half", "A quarter"],
   foes: ["Quick", "Slower", "Slowest"],
 }
@@ -60,6 +61,10 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   rumble: ["Rumble", "How strongly a gamepad shakes, if it can."],
   bindings: ["Keys and buttons", "Every one of them can be set as you like."],
   runs: ["Replays", "A file that tells how you played, and nothing about you."],
+  counts: [
+    "Count my runs",
+    "Tells the maker which hero, how far and what felled it. Nothing about you.",
+  ],
   harm: ["A hit takes", "How much you lose when you are hit."],
   foes: ["Foes are", "How fast foes move, and all that they throw."],
 }

@@ -11,6 +11,11 @@ import { growWords, sharpenWords } from "./src/draw/words"
 import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
+import {
+  createCounting,
+  isToBeCounted,
+  openCounter,
+} from "./src/session/counting"
 import { dayOf } from "./src/session/day"
 import { createFullScreen } from "./src/session/fullScreen"
 import { funStorage, heroAsked } from "./src/session/fun"
@@ -81,6 +86,11 @@ const startGame = async () => {
     storage,
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   )
+  const isCounted = comfort.isCounted && isToBeCounted(location)
+  const counting = createCounting({
+    comfort,
+    send: isCounted ? openCounter() : () => {},
+  })
   const fullScreen = createFullScreen(game.goAway)
   const rumble = createRumble({ comfort, pad: buttonReader.pad })
   const menu = createMenu({
@@ -155,6 +165,7 @@ const startGame = async () => {
         game.step(buttons, isAiming ? view.sideOf(aim, screen.run) : 0)
         view.step(game.screen)
         rumble.step(game)
+        counting.step(game)
       }
       sound.step(game, buttons)
     },
