@@ -8,9 +8,16 @@ import {
   SCRATCH,
 } from "@/src/sim/heroes/knacks/yarn/fencing"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
-import { isElusive, isRiposte } from "@/src/sim/heroes/styles/grandmother"
+import { isMeantFor, stoodAt } from "@/src/sim/heroes/knacks/yarn/opening"
+import {
+  hasAnswered,
+  isElusive,
+  isRiposte,
+  mayAnswer,
+} from "@/src/sim/heroes/styles/grandmother"
 import { ownStats } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import type { Forecast } from "./forecast"
 
 /** What the fencer's own way to fight does in the thoughts of a bot. */
@@ -23,16 +30,17 @@ type Fencer = Readonly<{
   isMighty: () => boolean
   /** Whether blows go past her. */
   isPassing: () => boolean
-  /** Before each step, with the foes there are. */
-  step: (foes: readonly Foe[]) => void
-  /** After a hit. */
-  hit: () => void
+  /** Before each step, with the foes and shots there are. */
+  step: (sight?: Forecast[number]) => void
+  /** After a hit on one of these. */
+  hit: (foes: readonly Foe[]) => void
 }>
 
 export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
   if (hero.knack?.of !== "grandmother") return null
   const { stats } = run
   const { grid } = run.rooms[run.at]
+  let { stood } = hero.knack
   const isOwn = stats.ownAttack === "grandmother"
   const isTickle = (foe: Foe) =>
     isOwn &&
@@ -50,10 +58,16 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
     isTickle,
     isMighty: () => isRiposte(hero),
     isPassing: () => isElusive(hero, stats),
-    step(foes) {
+    step({ foes, shots } = { foes: [], shots: [] }) {
       hero.guard = guardOf(hero, foes, grid)
+      // It knows that only a blow that it steps out of can be answered.
+      stood = stoodAt(hero, stood)
+      if (!stood || !isMeantFor(hero, stood, foes, shots)) return
+      stood = null
+      mayAnswer(hero)
     },
-    hit() {
+    hit(foes) {
+      if (isRiposte(hero)) hasAnswered(hero, foes.some(isHeavy))
       if (hero.isGrounded)
         hero.vx = -hero.facing * blowStats(hero, stats).recoil
     },
@@ -71,6 +85,8 @@ const LEVEL = 150
 /** What it hopes for from a foe that is on the thread. */
 const SEWN_WORTH = 2.5
 const FETCHED_WORTH = 3
+/** And from two that crash and quarrel, and are open all the while. */
+const CRASH_WORTH = 24
 /** For so long a foe flies and lies there. */
 const PULLED_STEPS = 60
 
@@ -116,6 +132,18 @@ export const sewAs = (
     const goesOn = target && knack.balls > 0
     return { ...nothing, worth: goesOn ? SEWN_WORTH : 0 }
   }
+  const isTugged = (foe: Foe) => !!kindOf(foe.kind).isTugged
+  if (sewn.length > 1 && sewn.every(isTugged)) {
+    // The two don't fall for it twice in a row, nor when they have just come in.
+    const isInVain = sewn.some(
+      ({ wary, safeSteps }) => wary === "tug" || safeSteps > 0,
+    )
+    if (isInVain) return nothing
+    const both = sewn.map(({ id }) => [id, PULLED_STEPS] as const)
+    return { worth: CRASH_WORTH, calms: both }
+  }
+  if (last && isTugged(last) && target && knack.balls > 0)
+    return { ...nothing, worth: CRASH_WORTH / 3 }
   if (last) {
     // She flies at it, and leaps back off it.
     const way: Direction = last.x < hero.x ? -1 : 1

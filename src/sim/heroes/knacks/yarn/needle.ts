@@ -5,7 +5,7 @@ import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { boxesOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { isInLunge, isOpen } from "./fencing"
 import { isHeavy } from "./heavy"
 import {
@@ -13,6 +13,7 @@ import {
   handOf,
   isSewn,
   type Needle,
+  type Place,
   sew,
   tell,
   type Yarn,
@@ -66,15 +67,19 @@ const targetOf = (run: Run, yarn: Yarn) => {
   return found
 }
 
+/** One of a pair, which only crashes if it is sewn to the other. */
+const isOfPair = ({ kind }: Foe) => !!kindOf(kind).isTugged
+
 /**
- * The only foe on the thread stands at her tip already, so that a tug would do
- * nothing for her, and there is another one to be sewn to it.
+ * There is another one to be sewn to the only foe on the thread: that stands at her tip
+ * already, so that a tug would do nothing for her, or it is one of a pair.
  */
 export const isForNext = (run: Run, yarn: Yarn): boolean => {
   if (yarn.balls === 0 || yarn.knots.length !== 1) return false
   const { hero, stats } = run
   const sewn = foeWith(run, yarn.knots[0].foe)
-  if (!sewn || isHeavy(sewn) || !isInLunge(hero, stats, sewn)) return false
+  const isAtHand = (foe: Foe) => !isHeavy(foe) && isInLunge(hero, stats, foe)
+  if (!sewn || !(isOfPair(sewn) || isAtHand(sewn))) return false
   const next = targetOf(run, yarn)
   return !!next && isOpen(run.rooms[run.at].grid, hero, next.foe)
 }
@@ -108,7 +113,7 @@ const isOn = (foe: Foe, { x, y }: Needle) =>
   )
 
 /** Whether it is stuck in a wall, or in a platform that it has come up to. */
-const isStuck = (run: Run, needle: Needle, fromY: number) => {
+const isStuck = (run: Run, needle: Place, fromY: number) => {
   const { grid } = run.rooms[run.at]
   const column = Math.floor(needle.x / CELL)
   const row = Math.floor(needle.y / CELL)
@@ -116,6 +121,25 @@ const isStuck = (run: Run, needle: Needle, fromY: number) => {
   const edge = Math.max(row, Math.floor(fromY / CELL))
   const hasCrossed = Math.floor(fromY / CELL) !== row
   return hasCrossed && isThin(cellAt(grid, column, edge))
+}
+
+/**
+ * Where a needle would hold over her if she threw it now, or null. She swings from
+ * there if she holds on.
+ */
+export const holdAbove = (run: Run, yarn: Yarn): Place | null => {
+  if (!run.hero.held.up || yarn.balls === 0) return null
+  // It would fly at that instead.
+  if (targetOf(run, yarn)) return null
+  const way = aimOf(run)
+  const needle = handOf(run)
+  for (let i = 1; i < (FAR_STEPS - 1) * LOOKS; i += 1) {
+    const fromY = needle.y
+    needle.x += (way.x * SPEED) / LOOKS
+    needle.y += (way.y * SPEED) / LOOKS
+    if (isStuck(run, needle, fromY)) return needle
+  }
+  return null
 }
 
 const reelIn = (run: Run, yarn: Yarn, needle: Needle) => {

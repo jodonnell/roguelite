@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
+import { holdAbove } from "@/src/sim/heroes/knacks/yarn/needle"
+import { isRiposte, mayAnswer } from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
@@ -40,6 +42,12 @@ const step = (run: Run, keys: Partial<Input> = {}) => {
   play(run, { ...keys, dash: true }, 1)
   playUntil(run, isFree)
   return run.hero.x - x
+}
+
+/** It strikes at where she stands: it lunges, or something of it flies there. */
+const strikeAtHer = (run: Run, foe: Foe) => {
+  const way = Math.sign(run.hero.x - foe.x)
+  Object.assign(foe, { mood: "strike", moodSteps: 0, vx: way * 8 })
 }
 
 describe("the fencer's lunge", () => {
@@ -158,6 +166,33 @@ describe("the fencer's step", () => {
     expect(hurtAfter(30)).toBeGreaterThan(0)
   })
 
+  it("keeps her out of a blow that has missed her, for all of the step", () => {
+    const { run, foe } = facing(reach)
+    run.hero.safeSteps = 0
+    play(run, { dash: true }, 1)
+    strikeAtHer(run, foe)
+    foe.x = run.hero.x + 30
+    play(run, {}, run.stats.dashSteps - 2)
+    expect(run.hero.move).toBe("dash")
+    hurtHero(run, 5, run.hero.x + 10)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("lets nothing get her as long as she may answer, and no longer", () => {
+    const { run, foe } = facing(reach)
+    run.hero.safeSteps = 0
+    play(run, { dash: true }, 1)
+    strikeAtHer(run, foe)
+    play(run, {}, run.stats.dashSteps + 2)
+    expect(run.hero.move).toBe("free")
+    hurtHero(run, 5, run.hero.x + 10)
+    expect(run.hero.health).toBe(run.stats.health)
+    foe.mood = "rest"
+    play(run, {}, 40)
+    hurtHero(run, 5, run.hero.x + 10)
+    expect(run.hero.health).toBeLessThan(run.stats.health)
+  })
+
   it("takes her out of a shot as well, and tells of it once", () => {
     const run = alone("grandmother")
     run.hero.safeSteps = 0
@@ -169,44 +204,175 @@ describe("the fencer's step", () => {
   })
 })
 
-describe("a riposte", () => {
-  const riposte = (run: Run) => {
-    step(run)
-    return strike(run)
+/** She steps out of a blow, or back from nobody's. */
+const stepOut = (run: Run, foe?: Foe) => {
+  run.hero.safeSteps = 0
+  const events = play(run, { dash: true }, 1)
+  if (foe) {
+    strikeAtHer(run, foe)
+    foe.x = run.hero.x + run.hero.facing * 40
+    events.push(...play(run, {}, 2))
+    Object.assign(foe, { mood: "rest", moodSteps: -10_000, vx: 0 })
   }
+  events.push(...playUntil(run, isFree))
+  return events
+}
 
-  it("is a lunge right after the step, which gets back all that way", () => {
+describe("a riposte", () => {
+  it("is a lunge right after a step out of a blow, which gets back all that way", () => {
     const { run, foe } = facing(reach * 0.8)
     const { health } = foe
-    const { events } = riposte(run)
+    expect(whatOf(stepOut(run, foe))).toContain("evade")
+    const { events } = strike(run)
     expect(whatOf(events)).toContain("riposte")
-    expect(health - foe.health).toBeGreaterThan(lostAt(reach * 0.9))
+    // It has to be earned, so it is by far the strongest that she has.
+    expect(health - foe.health).toBeGreaterThan(2 * lostAt(reach * 0.9))
+  })
+
+  it("bites in full wherever it gets to them, as they come to her", () => {
+    const lost = [reach * 0.9, 20].map((away) => {
+      const { run, foe } = facing(away)
+      const { health } = foe
+      mayAnswer(run.hero)
+      strike(run)
+      return health - foe.health
+    })
+    expect(lost[1]).toBeCloseTo(lost[0])
+  })
+
+  it("has to be earned: after a step back from nothing it is a plain lunge", () => {
+    for (const mood of ["rest", "windup", "idle"] as const) {
+      const { run, foe } = facing(reach * 0.8)
+      Object.assign(foe, { mood })
+      const events = play(run, { dash: true }, 1)
+      for (let i = 0; i < 9; i += 1) {
+        Object.assign(foe, { mood, moodSteps: -10_000, vx: 0 })
+        events.push(...play(run, {}, 1))
+      }
+      playUntil(run, isFree)
+      events.push(...strike(run).events)
+      expect(whatOf(events), mood).not.toContain("evade")
+      expect(whatOf(events), mood).not.toContain("riposte")
+    }
+  })
+
+  it("isn't earned by a blow that was never meant for her", () => {
+    const { run, foe } = facing(7 * CELL)
+    Object.assign(foe, { mood: "strike", moodSteps: -10_000, vx: 9 })
+    const events = play(run, { dash: true }, 1)
+    events.push(...playUntil(run, isFree), ...strike(run).events)
+    expect(whatOf(events)).not.toContain("evade")
+    expect(whatOf(events)).not.toContain("riposte")
+  })
+
+  it("is earned as well by a blow that falls where she stood a moment ago", () => {
+    const { run, foe } = facing(reach)
+    const { x } = run.hero
+    play(run, { dash: true }, 1)
+    playUntil(run, isFree)
+    strikeAtHer(run, foe)
+    foe.x = x + 30
+    expect(whatOf(play(run, {}, 2))).toContain("evade")
+    expect(whatOf(strike(run).events)).toContain("riposte")
+  })
+
+  it("is earned by a blow that falls a little short of her as well", () => {
+    const evadesAt = (away: number) => {
+      const run = alone("grandmother")
+      play(run, { dash: true }, 1)
+      shoot(run)
+      const x = run.hero.x + run.hero.width / 2 + away
+      Object.assign(run.shots[0], { x: x + run.shots[0].width / 2, vx: 0 })
+      return whatOf(play(run, {}, 2)).includes("evade")
+    }
+    expect(evadesAt(1.5 * CELL)).toBe(true)
+    expect(evadesAt(4 * CELL)).toBe(false)
+  })
+
+  it("is earned by a shot", () => {
+    const run = alone("grandmother")
+    run.hero.safeSteps = 0
+    play(run, { dash: true }, 1)
+    shoot(run)
+    play(run, {}, 2)
+    playUntil(run, isFree)
+    play(run, { attack: true }, 1)
+    expect(isRiposte(run.hero)).toBe(true)
+  })
+
+  it("is earned for one step only", () => {
+    const { run, foe } = facing(reach * 0.8)
+    stepOut(run, foe)
+    strike(run)
+    playUntil(run, ({ hero }) => hero.dashRest === 0 && hero.move === "free")
+    stepOut(run)
+    expect(whatOf(strike(run).events)).not.toContain("riposte")
   })
 
   it("can't wait for long", () => {
-    const { run } = facing(reach * 0.8)
-    step(run)
+    const { run, foe } = facing(reach * 0.8)
+    stepOut(run, foe)
     play(run, {}, 40)
     expect(whatOf(strike(run).events)).not.toContain("riposte")
   })
 
   it("begins before the step is over", () => {
-    const { run } = facing(reach * 0.8)
+    const { run, foe } = facing(reach * 0.8)
     play(run, { dash: true }, 1)
+    strikeAtHer(run, foe)
+    foe.x = run.hero.x + 40
     play(run, {}, 5)
     play(run, { attack: true }, 1)
     playUntil(run, ({ hero }) => hero.move === "swing", {}, 6)
+    expect(isRiposte(run.hero)).toBe(true)
+  })
+
+  it("gives her the step back at once if it hits, so that she can go on", () => {
+    const { run, foe } = facing(reach * 0.8)
+    stepOut(run, foe)
+    expect(run.hero.dashRest).toBeGreaterThan(0)
+    strike(run)
+    expect(run.hero.dashRest).toBe(0)
+    expect(whatOf(stepOut(run, foe))).toContain("evade")
+
+    const missing = facing(reach * 0.8)
+    stepOut(missing.run, missing.foe)
+    missing.foe.x += 9 * CELL
+    play(missing.run, { attack: true }, 1)
+    playUntil(missing.run, ({ hero }) => hero.move === "swing")
+    expect(missing.run.hero.dashRest).toBeGreaterThan(0)
+  })
+
+  it("keeps her safe from a lord that she has hit, as that runs on", () => {
+    const answered = (kind: "tollcrab" | "candleback") => {
+      const run = alone("grandmother")
+      const foe = put(run, kind, 3)
+      Object.assign(foe, { mood: "rest", attack: "nip", moodSteps: -10_000 })
+      // Some would come in from above.
+      foe.y = run.hero.y
+      const { health } = foe
+      run.hero.safeSteps = 0
+      mayAnswer(run.hero)
+      play(run, { attack: true }, 1)
+      playUntil(run, () => foe.health < health)
+      return run.hero.safeSteps
+    }
+    expect(answered("tollcrab")).toBeGreaterThan(0)
+    // Anybody else lies there dazed.
+    expect(answered("candleback")).toBe(0)
   })
 
   it("goes through a guard, and nothing hurts her on her way", () => {
     const run = alone("grandmother")
     const foe = put(run, "buttress", 4)
-    Object.assign(foe, { facing: -1, mood: "windup", moodSteps: -10_000 })
+    const isGuarding = { facing: -1, mood: "windup", moodSteps: -10_000 }
+    Object.assign(foe, isGuarding)
     const { health } = foe
     strike(run)
     expect(foe.health).toBe(health)
     Object.assign(run.hero, { x: foe.x - 4 * CELL, vx: 0 })
-    step(run)
+    stepOut(run, foe)
+    Object.assign(foe, isGuarding)
     play(run, { attack: true }, 3)
     run.hero.safeSteps = 0
     hurtHero(run, 5, foe.x)
@@ -220,11 +386,18 @@ it("lets each third lunge fly on with a charm, also if that is a riposte", () =>
   const { run } = facing(9 * CELL)
   Object.assign(run, { stats: { ...run.stats, charm: 1 } })
   run.hero.swings = 2
-  step(run)
+  play(run, { dash: true }, 1)
+  shoot(run)
+  playUntil(run, isFree)
   play(run, { attack: true }, 1)
   play(run, {}, 3)
   expect(run.shots.map(({ look }) => look)).toContain("charm")
 })
+
+/** Its ceiling is far out of her reach. */
+const HIGH_HALL = `${"#".repeat(20)}
+${`#${".".repeat(18)}#\n`.repeat(20)}#...@${".".repeat(14)}#
+${"#".repeat(20)}`
 
 describe("the puppeteer's thread", () => {
   it("fetches a foe to where the tip of her rapier is", () => {
@@ -265,6 +438,29 @@ describe("the puppeteer's thread", () => {
     expect(far - x).toBeGreaterThan(4 * CELL)
     expect(y - high).toBeGreaterThan(CELL)
     expect(run.hero.isGrounded).toBe(false)
+  })
+
+  it("is seen beforehand where a throw upwards would hold, if it would", () => {
+    const run = alone("grandmother")
+    const keys = { up: true, right: true }
+    play(run, keys, 1)
+    const at = holdAbove(run, knackIn(run, "grandmother"))
+    expect(at).not.toBeNull()
+    playUntil(
+      run,
+      () => knackIn(run, "grandmother").knots.length > 0,
+      { ...keys, spell: true },
+      40,
+    )
+    const [knot] = knackIn(run, "grandmother").knots
+    expect(Math.hypot(knot.x - at!.x, knot.y - at!.y)).toBeLessThan(CELL)
+
+    // Nobody aims, or there is nothing so near that it could hold in.
+    play(run, {}, 1)
+    expect(holdAbove(run, knackIn(run, "grandmother"))).toBeNull()
+    const high = alone("grandmother", HIGH_HALL)
+    play(high, { up: true }, 1)
+    expect(holdAbove(high, knackIn(high, "grandmother"))).toBeNull()
   })
 
   it("lets her fly off when she lets go, with her yarn back", () => {

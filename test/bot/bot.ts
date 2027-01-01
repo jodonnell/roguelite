@@ -981,7 +981,7 @@ export const createBot = (
       const wasGrounded = hero.isGrounded
       if (t === p.castAt) bell?.duck(t)
       bell?.step(t)
-      fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
+      fencer?.step(seen[Math.min(t, seen.length - 1)])
       const input = inputOf(p, t, hero, stats)
       stepHero(hero, stats, input, grid, events, (what) => {
         if (mind) tellKnack(mind, what)
@@ -1034,7 +1034,7 @@ export const createBot = (
           horse?.hasKicked()
           worth += (boat?.flips() ?? 0) * (1 - t / 130)
           acrobat?.hit()
-          fencer?.hit()
+          fencer?.hit(inSight?.foes ?? [])
         }
       }
       const ride = horse?.ride()

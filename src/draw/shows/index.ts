@@ -139,8 +139,10 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
     dash: {
       keys: ["dash", "attack"],
       row: "....@.c..",
-      beats: [[24], [3, "dash"], [6], [3, "attack"], [60]],
-      deeds: ["evade", "riposte"],
+      isFight: true,
+      // Only a blow that she steps out of can be answered.
+      beats: [[30], [3, "dash"], [6], [3, "attack"], [60]],
+      deeds: ["riposte"],
     },
     knack: {
       keys: ["spell"],

@@ -20,7 +20,7 @@ export const grandmother: KnackSounds = {
     bell(synth, { pitch: vary(1175, 0.02), length: 0.45, loud: 0.24 })
     noise(synth, { from: 2300, q: 2, length: 0.04, loud: 0.2 })
   },
-  /** A blow goes past her, and takes only a little air along. */
+  /** A blow goes past her, and her blade rings softly upwards, like a question: now? */
   evade(synth) {
     breath(synth, {
       from: 1700,
@@ -30,6 +30,8 @@ export const grandmother: KnackSounds = {
       loud: 0.34,
     })
     flap(synth, { pitch: 1300, loud: 0.26, after: 0.05, length: 0.06 })
+    bell(synth, { pitch: 660, after: 0.02, length: 0.16, loud: 0.13 })
+    bell(synth, { pitch: 990, after: 0.08, length: 0.3, loud: 0.17 })
   },
   riposte(synth) {
     noise(synth, { from: 1700, to: 2900, q: 2, length: 0.08, loud: 0.26 })
