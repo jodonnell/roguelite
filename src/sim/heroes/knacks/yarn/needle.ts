@@ -1,3 +1,4 @@
+import { acosOf } from "@/src/sim/angles"
 import { middleOf } from "@/src/sim/body"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
@@ -58,7 +59,7 @@ const targetOf = (run: Run, yarn: Yarn) => {
     const far = farBetween(at, hand)
     if (far < 1 || far > SPEED * FAR_STEPS) continue
     const way = { x: (at.x - hand.x) / far, y: (at.y - hand.y) / far }
-    const off = Math.acos(Math.min(1, way.x * aim.x + way.y * aim.y))
+    const off = acosOf(Math.min(1, way.x * aim.x + way.y * aim.y))
     if (off >= best) continue
     best = off
     found = { foe, way }

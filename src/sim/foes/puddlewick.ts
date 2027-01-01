@@ -1,5 +1,5 @@
 import type { Direction } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, type Grid } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
@@ -15,7 +15,7 @@ const PUDDLES = 7
 /** One more puddle after so many steps, this far from the last. */
 const SPILL_EVERY = 5
 const PUDDLE_STEP = 58
-const PUDDLE_SIZE = 44
+export const PUDDLE_SIZE = 44
 const PUDDLE_STEPS = 210
 
 /** What it does with its wax: all of it ahead, all around, or a flood of it. */
@@ -41,19 +41,33 @@ const isCross = (foe: Foe, { hero }: Run) =>
 const placeOfPuddle = (foe: Foe, i: number, way: Direction) =>
   foe.x + way * (foe.width / 2 + PUDDLE_SIZE / 2 + i * PUDDLE_STEP)
 
-const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
-  const { grid } = run.rooms[run.at]
+/** Wax runs along the floor: it doesn't get past where one place has none. */
+const puddleAt = (grid: Grid, foe: Foe, count: number, way: Direction) => {
   const x = placeOfPuddle(foe, count, way)
-  // Wax runs along the floor: it doesn't get past where one place has none.
   const y = walkTo(grid, foe, x)
-  if (y === null) return
+  return y === null ? null : { x, y }
+}
+
+/** The places that will burn, once it has chosen what to do and winds up for it. */
+export const willBurn = (foe: Foe, grid: Grid) => {
+  const back: Direction = foe.facing > 0 ? -1 : 1
+  const ways = foe.attack === ROUND ? [foe.facing, back] : [foe.facing]
+  return ways.flatMap((way) =>
+    Array.from({ length: countOf(foe) }, (_, i) =>
+      puddleAt(grid, foe, i, way),
+    ).filter((place) => place !== null),
+  )
+}
+
+const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
+  const place = puddleAt(run.rooms[run.at].grid, foe, count, way)
+  if (!place) return
   launch(run, {
     look: "puddle",
     size: PUDDLE_SIZE,
     damage: 16,
     gravity: 0,
-    x,
-    y,
+    ...place,
     vx: 0,
     vy: 0,
     lasts: PUDDLE_STEPS,

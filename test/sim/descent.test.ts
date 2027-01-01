@@ -86,7 +86,33 @@ const nextOf = (run: Run): Run => {
   return onward(run)
 }
 
+it("heals nobody on the way to more than all its health", () => {
+  const run = runAt(0)
+  run.hero.health = run.stats.health - 0.5
+  const next = goDeeper(run)
+  expect(next.hero.health).toBe(next.stats.health)
+})
+
 describe("the fall of a lord on the way", () => {
+  it("keeps a hero in sight that falls right before the way", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const run = runAt(0, { seed })
+      beatLord(run)
+      playUntil(run, () => run.way?.isOpen ?? false)
+      const { way, hero } = run
+      if (!way) throw new Error("There is no way on")
+      const { left, right, bottom } = way.box
+      const into = way.side === "right" ? 1 : -1
+      const x = (left + right) / 2
+      Object.assign(hero, { x, y: bottom, vx: 0, vy: 0, safeSteps: 0 })
+      hurtHero(run, 1e5, x - into * CELL)
+      play(run, {}, 200)
+      expect(run.ending).toBe("fallen")
+      expect(hero.x).toBeGreaterThanOrEqual(left)
+      expect(hero.x).toBeLessThanOrEqual(right)
+    }
+  })
+
   it("does not end the run, but opens the way on", () => {
     const run = runAt(0)
     beatLord(run)

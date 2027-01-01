@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
 import { DECOY_STEPS } from "@/src/sim/trinkets/ink"
+import { HERO_EDGE } from "../clear"
 import { line, spot } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
@@ -80,8 +81,9 @@ export const ink: TrinketLook = {
     pictures: [double],
     create() {
       const halo = createHalo(double)
-      halo.tint = "#b89aff"
-      halo.alpha = 0.45
+      // Violet light would make it a foe.
+      halo.tint = HERO_EDGE
+      halo.alpha = 0.7
       const view = new Container({ children: [halo, createPart(double).view] })
       return {
         view,

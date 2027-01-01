@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { sendHome } from "@/src/sim/stepFoes"
@@ -61,6 +63,22 @@ describe("the overdue", () => {
     expect(far).toBeGreaterThan(8 * CELL)
     expect(run.gold).toBe(gold)
     expect(ghostOf(run).purse).toBe(taken)
+  })
+
+  it("is out of breath before long, and hangs where one can hit it", () => {
+    const run = richRun()
+    playUntil(run, hasTaken)
+    const isWithinReach = () => {
+      const ghost = ghostOf(run)
+      const beside = boxOf({ ...ghost, x: run.hero.x })
+      return Math.abs(ghost.vx) < 1 && overlaps(beside, boxOf(run.hero))
+    }
+    let steps = 0
+    for (let i = 0; i < 10 * STEPS_PER_SECOND; i += 1) {
+      play(run, {}, 1)
+      if (isWithinReach()) steps += 1
+    }
+    expect(steps).toBeGreaterThan(STEPS_PER_SECOND)
   })
 
   it("takes no more from a hero that runs into it as it flees", () => {

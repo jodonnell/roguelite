@@ -1,3 +1,4 @@
+import { cosOf } from "@/src/sim/angles"
 import { CELL, type Grid } from "@/src/sim/grid"
 import { isTangled } from "./eiderdowagerFalls"
 import type { Foe, Part } from "./foe"
@@ -119,7 +120,7 @@ const swoop = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
     speed: 21,
     at(gone) {
       const part = Math.min(1, gone / dive)
-      const high = (1 + Math.cos(Math.PI * part)) / 2
+      const high = (1 + cosOf(Math.PI * part)) / 2
       const top = air.floor - SWOOP_FROM
       return { x: from + facing * gone, y: aimY + (top - aimY) * high }
     },
@@ -138,7 +139,7 @@ const hem = ({ facing, aimX }: Foe, air: Air): Course => {
     at(gone) {
       const x = from + facing * gone
       const turn = ((x - aimX) / HEM_LENGTH) * Math.PI * 2
-      return { x, y: air.floor - (HEM_HEIGHT * (1 - Math.cos(turn))) / 2 }
+      return { x, y: air.floor - (HEM_HEIGHT * (1 - cosOf(turn))) / 2 }
     },
   }
 }

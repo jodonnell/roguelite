@@ -11,6 +11,7 @@ import { isInHeap } from "./heap"
 import { type Dress, dressOf } from "./gear/dressed"
 import { seenOf } from "./gear/seen"
 import { heroLooks } from "./heroes"
+import { lightUp } from "./glass/lit"
 import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
 import type { KnackView } from "./heroes/knacks/look"
@@ -106,6 +107,8 @@ export const glassOf = (run: Run): HeroGlass => {
 export const createHeroView = (sparks: Sparks): HeroView => {
   paintStreaks()
   for (const look of Object.values(heroLooks)) {
+    for (const one of [look, look.other?.glass, look.armed])
+      if (one) lightUp(picturesOf(one))
     preloadGlass(picturesOf(look))
     for (const more of [look.other?.glass, look.armed]) {
       if (more) preloadGlass(picturesOf(more))

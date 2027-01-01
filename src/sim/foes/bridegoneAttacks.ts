@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Box, Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
@@ -85,8 +86,8 @@ const whirlAt = ({ x, y }: Foe, steps: number): Spot => {
     after < 0 ? steps / FIRST_STEPS : (after % WHIRL_STEPS) / WHIRL_STEPS
   const angle = Math.PI * (turn % 2 ? 1 - part : part)
   return {
-    x: x - Math.cos(angle) * WHIRL.wide,
-    y: y - Math.sin(angle) * WHIRL.high,
+    x: x - cosOf(angle) * WHIRL.wide,
+    y: y - sinOf(angle) * WHIRL.high,
   }
 }
 

@@ -10,7 +10,7 @@ import {
 } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { createPicture } from "@/src/draw/upgrades/picture"
-import { taskOf } from "./needs"
+import { runsLine, taskOf } from "./needs"
 import { CREAM, GOLD, PALE, say, SEA } from "./text"
 
 type Item = Readonly<{
@@ -21,6 +21,8 @@ type Item = Readonly<{
   isDark?: boolean
   /** How much of its price is there, from 0 to 1. */
   part?: number
+  /** And how many runs away that is. */
+  runs?: string
 }>
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -54,10 +56,11 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   const goal = goalOf(legacy)
   if (goal) {
     const { name, missing } = goal
+    const runs = runsLine(legacy, missing)
     const over = `${missing} more gold for`
     const part = 1 - missing / priceOf(name)
     const under = upgrades[name].name
-    items.push({ name, over, overColor: GOLD, under, part })
+    items.push({ name, over, overColor: GOLD, under, part, runs })
   }
   const dark = names.find(
     (name) => isGrown(legacy, name) && !isOpen(legacy, name),
@@ -70,7 +73,15 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   return items
 }
 
-const createItem = ({ name, over, overColor, under, isDark, part }: Item) => {
+const createItem = ({
+  name,
+  over,
+  overColor,
+  under,
+  isDark,
+  part,
+  runs,
+}: Item) => {
   const view = Object.assign(new Container(), { long: 0 })
   const picture = createPicture(name, PICTURE)
   picture.x = PICTURE_ROOM / 2 - 12
@@ -101,8 +112,15 @@ const createItem = ({ name, over, overColor, under, isDark, part }: Item) => {
     bar.fill("#120e24").stroke({ color: INK, width: 5 })
     bar.rect(PICTURE_ROOM, y, width * Math.max(0.02, part), height)
     bar.fill(GOLD)
-    view.addChild(bar)
-    view.long = Math.max(view.long, PICTURE_ROOM + width)
+    const away = say(runs ?? "", PICTURE_ROOM + width + 16, y + height / 2, {
+      ...bare,
+      size: 24,
+      color: PALE,
+    })
+    away.anchor.set(0, 0.5)
+    view.addChild(bar, away)
+    const long = width + (runs ? 16 + away.width : 0)
+    view.long = Math.max(view.long, PICTURE_ROOM + long)
   }
   return view
 }
