@@ -1,3 +1,4 @@
+import { atan2Of } from "@/src/sim/angles"
 import { allFurniture } from "@/src/sim/furniture"
 import { type FurnitureKind, isOn, type Piece } from "@/src/sim/furniture/piece"
 import { CELL, cellAt } from "@/src/sim/grid"
@@ -211,7 +212,7 @@ const goRound: Watch = (run, own) => {
   const y = hero.y - hero.height / 2 - (top + bottom) / 2
   if (Math.hypot(x, y) < FACE) return null
   // In quarters from the top, with the clock.
-  const turn = Math.atan2(x, -y) / QUARTER
+  const turn = atan2Of(x, -y) / QUARTER
   const hour = Math.round(turn)
   if (Math.abs(turn - hour) > 0.3) return null
   const quarter = (hour + 4) % 4
