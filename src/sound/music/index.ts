@@ -167,8 +167,8 @@ export const pieces = {
     ],
   },
   /*
-   * Three lords have a piece of their own: `lords.ts` says who. Each part of such a fight has a minute
-   * and a half of its own, and a short end for a win and for a fall.
+   * These are for a lord of their own: `lords.ts` says for whom. Each part of such a fight has
+   * a minute and a half, and there is a short end for a win and for a fall.
    */
   heels: { music: heels, ...heelsWays },
   stairs: { music: stairs, ...stairsWays },
@@ -181,10 +181,10 @@ export const pieces = {
     ways: [
       {
         legs: [
-          leg(0.5, 72, 1),
-          leg(73, 131, 1),
+          leg(0.5, 72, 1.6),
+          leg(73, 131, 1.45),
           MINUTE,
-          leg(156, 206, 1),
+          leg(156, 206, 1.4),
           HALF_MINUTE,
         ],
         again: 0,
@@ -200,8 +200,8 @@ export const pieces = {
     ways: [
       {
         legs: [
-          leg(0, 80, 1),
-          leg(80, 130, 1),
+          leg(0, 80, 1.5),
+          leg(80, 130, 0.9),
           MINUTE,
           leg(160, 202, 1),
           HALF_MINUTE,
@@ -218,10 +218,10 @@ export const pieces = {
     ways: [
       {
         legs: [
-          leg(0.5, 52, 1),
+          leg(0.5, 52, 1.3),
           leg(52, 92, 1),
           MINUTE,
-          leg(132, 175, 1),
+          leg(132, 175, 1.1),
           HALF_MINUTE,
         ],
         again: 0,
@@ -233,10 +233,10 @@ export const pieces = {
     ways: [
       {
         legs: [
-          leg(0.5, 46, 1),
-          leg(46, 114, 1),
+          leg(0.5, 46, 2.2),
+          leg(46, 114, 1.45),
           MINUTE,
-          leg(140, 198, 1),
+          leg(140, 198, 1.2),
           HALF_MINUTE,
         ],
         again: 0,
@@ -249,14 +249,27 @@ export const pieces = {
   },
   /**
    * After the last lord. All of it in one go, or as it is told: until the light comes, and from
-   * there on. The fourth leg is for the silence after it.
+   * there on. The last leg is for the silence after it.
    */
   end: {
     music: allOfThem,
     bar: 1,
     ways: [
-      { legs: [leg(0.5, 84, 1), MINUTE, leg(64, 84, 1), MINUTE], again: 1 },
-      { legs: [leg(0.5, 46, 1), leg(39, 46, 1)], again: 1 },
+      {
+        legs: [
+          leg(0.5, 28, 1.6),
+          leg(28, 46, 1.25),
+          leg(46, 84, 1),
+          MINUTE,
+          leg(64, 84, 1),
+          MINUTE,
+        ],
+        again: 3,
+      },
+      {
+        legs: [leg(0.5, 28, 1.6), leg(28, 46, 1.25), leg(39, 46, 1.25)],
+        again: 2,
+      },
       { legs: [leg(46, 84, 1), MINUTE, leg(64, 84, 1), MINUTE], again: 1 },
     ],
   },

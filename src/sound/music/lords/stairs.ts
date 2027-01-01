@@ -234,11 +234,11 @@ const { leg, inThrees } = legsIn(BAR)
 export const stairsWays = {
   bar: BAR,
   ways: [
-    { legs: inThrees(0, 1.5), again: 0 },
-    { legs: inThrees(SECOND, 1.15), again: 0 },
-    { legs: inThrees(THIRD, 0.9), again: 1 },
+    { legs: inThrees(0, 2.4), again: 0 },
+    { legs: inThrees(SECOND, 2.1), again: 0 },
+    { legs: inThrees(THIRD, 1.25), again: 1 },
   ],
-  ends: { win: leg(WIN, 3, 1), fall: leg(FALL, 2, 1.5) },
+  ends: { win: leg(WIN, 3, 1.5), fall: leg(FALL, 2, 2.1) },
   /** Whoever stays so long hears it from others. */
   swaps: {
     alone: { group: "cello", times: 0.5 },
