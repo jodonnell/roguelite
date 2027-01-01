@@ -15,7 +15,13 @@ import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
 import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
-import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
+import {
+  castFound,
+  chargeSpell,
+  leaveSpells,
+  stepConjured,
+  watchSpells,
+} from "./conjure"
 import { moveCraft, stepCraft } from "./craft"
 import { goThroughDoors } from "./doors"
 import {
@@ -421,6 +427,7 @@ export const startRun = ({
   placeHidden(run, isBySmallDoor)
   placeSecrets(run)
   if (before) {
+    leaveSpells(run)
     tellKnack(run, "enteredRoom")
     moveCraft(run)
   }

@@ -253,6 +253,13 @@ describe("the next part", () => {
     expect(craftIn(hero, "windupKey").whirs).toEqual([])
   })
 
+  it("makes the mirror whole that cracked in the last room", () => {
+    const run = runAt(0)
+    run.spell = { ...freshSpell("takeItBack"), cracks: 2 }
+    run.pocket = null
+    expect(goDeeper(run).spell).toEqual(freshSpell("takeItBack"))
+  })
+
   it("lets nobody in the next part fly on for who was hit in this one", () => {
     const run = runAt(0)
     run.gear.powers.flights.push({ foe: 1, to: 2, steps: 0, struck: [1] })
