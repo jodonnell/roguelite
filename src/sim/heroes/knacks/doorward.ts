@@ -11,7 +11,7 @@ import {
   type Place,
   tell,
 } from "./door/door"
-import { stepCome } from "./door/come"
+import { stepCome, wayOut } from "./door/come"
 import { HATCH_HOP, stepCork, stepFlung } from "./door/hatch"
 import { breakOut, checkOut, stepKept, throwOut } from "./door/keep"
 import { keepOut } from "./door/keepOut"
@@ -148,8 +148,10 @@ export const burstBox = (
 export const burstDamage = ({ doorDamage }: Readonly<Stats>, turns: number) =>
   doorDamage * (DAMAGE_UNWOUND + turns * DAMAGE_PER_TURN)
 
-const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
+const comeOut = (state: DoorwardKnack, run: Run, door: Door) => {
   const { hero, stats } = run
+  const { turns } = door
+  const { x, y } = wayOut(run, door)
   // Whoever looks where he was sees him gone.
   tell(run, "leave", 0, hero)
   takeDoor(state, run)

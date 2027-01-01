@@ -1,5 +1,6 @@
 import { takeUp } from "../weapons/wield"
 import { describe, expect, it } from "vitest"
+import { isClear } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { CREAK_STEPS, SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
@@ -276,6 +277,18 @@ describe("a door that is carried along", () => {
       expect(
         isStoneAt(run.rooms[run.at].grid, run.hero.x, run.hero.y - 1),
       ).toBe(false)
+    })
+
+    it("and lets him out beside one, if he can't wait until it is through", () => {
+      const run = facing("#......@..#......#")
+      press(run)
+      run.hero.x = 15 * CELL
+      const door = doorOf(run)!
+      const inWall = () => Math.abs(door.x - 10.5 * CELL) < CELL / 2
+      playUntil(run, inWall, { attack: true })
+      play(run, { attack: true, spell: true }, 1)
+      expect(doorOf(run)).toBe(null)
+      expect(isClear(run.hero, run.rooms[run.at].grid)).toBe(true)
     })
   })
 
