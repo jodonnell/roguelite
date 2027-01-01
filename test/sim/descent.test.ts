@@ -253,6 +253,12 @@ describe("the next part", () => {
     expect(craftIn(hero, "windupKey").whirs).toEqual([])
   })
 
+  it("lets nobody in the next part fly on for who was hit in this one", () => {
+    const run = runAt(0)
+    run.gear.powers.flights.push({ foe: 1, to: 2, steps: 0, struck: [1] })
+    expect(goDeeper(run).gear.powers.flights).toEqual([])
+  })
+
   it("keeps what was found out about hidden rooms, and who came along", () => {
     const lore = createLore()
     lore.brought.push(...GIFTS)

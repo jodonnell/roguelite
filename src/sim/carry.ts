@@ -37,7 +37,7 @@ const gearOf = ({ gear }: Run): Run["gear"] => ({
   ...gear,
   lying: [],
   due: null,
-  powers: { ...gear.powers, lamp: null },
+  powers: { ...gear.powers, lamp: null, flights: [], rolled: [] },
 })
 
 const findsOf = ({ finds: before }: Run, { finds }: Run): Run["finds"] => {

@@ -94,6 +94,8 @@ export const enterRoom = (run: Run, room: number, by: number | Place) => {
   run.shots = []
   resetTraps(run.rooms[room])
   leaveSpells(run)
+  // The foes of each room are counted anew.
+  Object.assign(run.gear.powers, { flights: [], rolled: [] })
   run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null
   run.rooms[room].isVisited = true
