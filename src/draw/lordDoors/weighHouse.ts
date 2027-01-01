@@ -1,3 +1,4 @@
+import type { Glass } from "../glass/paintPart"
 import { along, line, ring, spot, wash } from "../glass/brush"
 import { strips } from "../glass/cuts"
 import { box, ellipse, limb } from "../glass/shapes"
@@ -34,7 +35,37 @@ const pan = (x: number, y: number) => [
   },
 ]
 
+const STEEL = { deep: "#2c2a5c", high: "#e8f0ff", round: 10, hatch: 0.1 }
+
+/** A weight, dropped by one who wanted to be lighter, or heavier. */
+const weight: Glass = [
+  {
+    points: limb([-11, -50, -11, -66, 11, -66, 11, -50], [7, 7, 7, 7]),
+    colors: ["#7a84a8"],
+    light: 0.75,
+    outer: 4,
+  },
+  {
+    points: [-34, 0, -26, -44, -14, -52, 14, -52, 26, -44, 34, 0],
+    colors: ["#5c6890", "#6a76a0"],
+    light: 0.72,
+    outer: 5.5,
+    cut: strips(0, 36),
+    painted: {
+      ...STEEL,
+      strokes: [line([-16, -28, -6, -14, 4, -26, 14, -14], 3.4)],
+    },
+  },
+  {
+    points: [28, 0, 40, -10, 58, -6, 62, 0],
+    colors: ["#5a5474"],
+    light: 0.6,
+    outer: 4,
+  },
+]
+
 export const weighHouse: Gate = {
+  sign: weight,
   leaves: [
     leafOf({
       colors: IRON,

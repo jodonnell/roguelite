@@ -1,7 +1,7 @@
 import { between, line, ring, spot } from "../glass/brush"
 import { strips } from "../glass/cuts"
-import type { Shape } from "../glass/paintPart"
-import { ellipse, limb, soften } from "../glass/shapes"
+import type { Glass, Shape } from "../glass/paintPart"
+import { box, ellipse, limb, soften } from "../glass/shapes"
 import { frameOf, type Gate, leafOf, onBothSides } from "./gate"
 
 /*
@@ -59,7 +59,50 @@ const pen = (points: readonly number[], nib: readonly number[]): Shape[] => [
   },
 ]
 
+const LEATHER = { deep: "#4a2430", high: "#f0c890", round: 10, hatch: 0.12 }
+const PAPER = { deep: "#8a6a80", high: "#fffdf0", round: 8, hatch: 0.06 }
+
+/** Somebody was left a box. What was in it went to somebody else. */
+const empties: Glass = [
+  {
+    points: box(-42, -38, 76, 38),
+    colors: ["#8a5a72", "#7c4e6a"],
+    isSharp: true,
+    light: 0.72,
+    outer: 5,
+    cut: strips(Math.PI / 2, 19),
+    inner: 2.4,
+    painted: { ...LEATHER, strokes: [spot(ring(-4, -20, 5, 6), "#241030")] },
+  },
+  {
+    points: [-46, -38, 34, -40, 44, -62, -32, -64],
+    colors: ["#9a6a80"],
+    isSharp: true,
+    light: 0.78,
+    outer: 5,
+    painted: LEATHER,
+  },
+  {
+    // A receipt for it, and half of a seal
+    points: [30, -2, 42, -24, 70, -18, 60, 2],
+    colors: ["#f4e4c0"],
+    light: 0.9,
+    outer: 4,
+    painted: {
+      ...PAPER,
+      strokes: [line([44, -16, 58, -13], 2.4), line([41, -9, 54, -6], 2.4)],
+    },
+  },
+  {
+    points: ellipse(58, -3, 9, 6),
+    colors: ["#b0409c"],
+    light: 0.9,
+    outer: 3.4,
+  },
+]
+
 export const lastWill: Gate = {
+  sign: empties,
   leaves: [
     leafOf({
       colors: VELLUM,
