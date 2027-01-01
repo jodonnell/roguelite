@@ -11,14 +11,14 @@ break: he sits down, for the first time, and eats his own cold supper. He tells 
 
 **Measured**, with middling bots and a family that has spent 2000: 37 seconds, 59% won, about one whole health bar lost in a fight, a blow every 0.3 seconds.
 By hero 21 to 71 seconds. Each of the nine can win: the miller least (25% of 12 fights), then beekeeper and magpie (33 and 50% of 12), and the others 33 to
-100% of only 3 each. Who stays far away, only swings, or only bounces never won, in 27 fights each. The Tollcrab takes 34 seconds, and 22% win.
+100% of only 3 each. Who stays far away, only swings, or only bounces never won, in 27 fights
+each. The Tollcrab takes 34 seconds, and 22% win. All but the first numbers are from before I merged the latest `main`.
 
 **Nobody has felt this.** Only bots have played him, and I have seen him but heard nothing of him.
 
 **The five weakest things that I saw, and mended**
 
-1. After each fall nothing opened him for five to seven seconds. Now he gets up with one plate saved, and there is always something to send back within 3
-   seconds.
+1. After each fall nothing opened him for five to seven seconds. Now he gets up with one plate saved, and the next dish is about 3 seconds away at most.
 2. The table was a safe place right over his head. Now his napkin reaches up there, and he pulls the cloth sooner when somebody stands on it.
 3. He backed into a corner, and the fight was squeezed against the wall. Now he goes back to his table.
 4. He burst like any other lord, though the story says that he sits down. Now one sees it.
@@ -26,10 +26,10 @@ By hero 21 to 71 seconds. Each of the nine can win: the miller least (25% of 12 
 
 **Left, and unsure**
 
-- Below his tray he still loses a little by every blow. Bots count that as "shut" for about 5 seconds at the longest, which is more than I aimed for.
-- Bellguard takes about 70 seconds, and foxglove and warhorse 21 and 27. That is how much faster they strike, and it is like that with other lords.
+- **Two aims are missed.** Bots find him "shut", when only a little gets past his tray, for up to 6 seconds (without any blow: 3.2). And not each hero is
+  within 35 to 60 seconds: bellguard takes 71, foxglove 21, warhorse 27, beekeeper 31.
 - He has no new ideas for a second fight, as some lords have. He does remember whom he felled, and opens with that.
-- His pulled cloth and "all at once" are rarely seen: the first needs somebody on the table, and the second somebody who leaves the tower alone.
+- His pulled cloth is rarely seen, and that he throws the whole tower never was by these bots: they always strike it.
 
 **Shared things that I changed:** bots know his dishes, and don't flee from a plate that lies still (`test/bot/`). `bossEnd.ts` and `foes.ts` in `src/draw/`
 let a lord sit down instead of breaking. `danger/warnings.ts` shows on the table where a plate will land. A test of ideas took the Tollcrab for the only lord
@@ -39,4 +39,3 @@ below stairs. A ledge can be a "table" now.
 
 - "A second lord of a part goes in `others` in `src/sim/parts.ts`. Give its hall no page in `almanac.ts` that is later than its part: the castle could never
   be built, and the game would hang." That happened to me.
-- "`npm run judge <hall> heroes attacks 1` takes half a minute, and says who can win."
