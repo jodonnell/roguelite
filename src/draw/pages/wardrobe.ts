@@ -513,8 +513,8 @@ export const createWardrobePage = (hands: Hands): Page => {
     if (choice === "go") return
     const isCell = !isRound(choice)
     for (const [color, wide] of [
-      [INK, 13],
-      ["#fffbe8", 6],
+      [INK, 17],
+      ["#fffbe8", 9],
     ] as const) {
       if (isCell) {
         ring.roundRect(-width / 2 + 2, -height / 2, width - 4, height, 28)
@@ -625,8 +625,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       const over =
         place === GO_PLACE ? 90 : isRound(chosen) ? 46 : height / 2 - 6
       // The ring is enough around a place, and the arrow would hide the price over it.
-      pointer.view.visible = isGoing || chosen === "hen"
-      pointer.draw(x, y - over, seconds)
+      pointer.draw(x, y - over, seconds, isGoing || chosen === "hen")
       shards.draw(0)
       if (flare) {
         flare.age += seconds

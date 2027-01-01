@@ -83,7 +83,16 @@ export const blueprintScenes = {
   /** The hen leads to the wardrobe, and there it is made. */
   "blueprint-made"(): Scene {
     const game = familyWith({
-      prints: { knockerCap: [0], puddleSkippers: [1] },
+      prints: {
+        knockerCap: [0],
+        quoitCuff: [0],
+        ropeGirdle: [0, 1],
+        puddleSkippers: [1],
+        jarOfDusk: [0],
+        kiteJacket: [1],
+      },
+      has: { quoitCuff: 0, ropeGirdle: 0 },
+      outfit: { hand: "quoitCuff", body: "ropeGirdle" },
     })
     goTo(game, "upgrades")
     return {
