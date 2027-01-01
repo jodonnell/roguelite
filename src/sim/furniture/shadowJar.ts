@@ -16,7 +16,9 @@ export const shadowJar: FurnitureKind = {
     piece.state === "" ? [boxAround(piece, JAR.width / 2, JAR.height)] : [],
   struck(piece, run) {
     const middle = { x: piece.x, y: piece.y - JAR.height / 2 }
-    if (!isPeaceful(run) || piece.hits < BLOWS) {
+    // What hit it in a fight wasn't meant for it.
+    if (!isPeaceful(run)) piece.hits = 0
+    if (piece.hits < BLOWS) {
       tell(run, piece, "clinks", middle)
       return
     }
