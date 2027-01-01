@@ -1,0 +1,33 @@
+# What a player behind everything found, mended
+
+All five findings were true, and two of them went further than the report said. All are mended, each with a test that failed before. Nobody has felt this: bots played, and I measured and looked at stills.
+Nothing is given away before "Solutions". Pictures that give something away are linked only there.
+
+**How I counted:** 960 parts of castles (8 families, 24 heirs each, all five parts), and bots that never look for anything.
+
+**1. The hidden rooms come about as often as each other.** They are laid before the secrets now. The commonest was 296 of 655, and the rarest 42. Now it is 254 of 1249, and the rarest 122. So a part has 1.3 hidden ways where it had 0.7. Who finds everything in the first part has seen all seven by heir 5 to 8; before, it was 12 to 23, and two families never did. Small secrets: 5.58 a part, as before (5.56). The commonest also steps back: it comes only in its turn, or where nothing else fits.
+One thing has shrunk: walled-up kitchens, from 520 to 313, as they want the same places. Where a family knows all hidden rooms, they come as before.
+
+**2. What is done in the commonest hidden room pays by itself.** 10 gold for each of its parts, once, on top of what was there anyway.
+
+**3. Nothing counts that was meant for a foe.** Before, bots that never looked had solved 14 of the 22 kinds of secrets, and some higher ones as well. Ten small mends: blows and landings in a fight no longer count for seven of them. The one that went off behind your back wants to be looked at first, and sets out only where you see it. Two more no longer take a jump past them for an answer. What bots still solve is listed under "Solutions": nearly all of it by blows and jumps in peace, from bots that try things at random.
+
+**4. All seven hidden rooms had lost their colors,** not only the one. The glass of the part lay over them, and its windows hung even under water. Now each has its own. I laid stills of all seven beside each other, before and after; nothing else was lost.
+
+**5. The three halls that were always empty have a stretch where a secret can lie.** Three Minutes, Soft was empty 148 times of 192 and is now never. Heavier Than She Looks: 37 of 100 (77 before). The Quarrel of the Chimneys: 27 of 123 (half before). Their fights have the same foes, gaps and heights; some jars and two ledges moved. ![Three Minutes, Soft](../shots/secret-mends/three-minutes.jpg)
+Any other room that has none in most castles? Only Always Noon, 14 of 26: its trap fills it, and a secret in there would be unkind. Then come The Run-On Sentence (9 of 19) and The Pig That Was Saved Up (38 of 82).
+
+**What others share, and I changed:** the order in `src/sim/run.ts`, `src/sim/secrets/lay.ts`, `src/draw/glass/castle.ts` (`planOf`, `moodOf`), and the sand of Three Minutes, Soft.
+
+**For AGENTS.md:** under "A room": "What needs the most room is laid first, or it is never there." and "A room of the kind `hidden` has its own mood in every part, and no window of the part." Under "Tests": "A secret counts only what is done in peace (`isPeaceful`), and a test plays a fight beside it."
+
+**Left:** the two longest mysteries and the sounds weren't looked at. The bell, see below. Play in the later parts: bots had four times the health there, to see more.
+
+## Solutions
+
+- ![All seven](../shots/secret-mends/solution-all-seven.jpg) ![The night sky, before and after](../shots/secret-mends/solution-sky.jpg)
+- **How often now:** Small House 254, Thirteenth Hour 210, The Deposit 205, Take One Leave One 173, The Wrong Side of the Gallery 150, Do Not Wake 135, Above It All 122. In the Small House, each room of the model that is struck drops 10 gold.
+- **The pot with feet** wants half a second of somebody near it in peace, and then that one steps back. **The jar of the shadow** forgets blows from a fight, and a single one after 4 seconds.
+- **Count nothing in a fight now:** jar, pots of the telling window, panes in turn, pinwheels, stopped clock, crooked picture, loose slab. **The height marks** want one to stand at the post first, **the far roof** a jump straight up.
+- **Solved by bots that never look, of those seen**, before (61 castles) and after (38, before the jar forgot single blows): pot with feet 11 of 11, 4 of 8; jar 9 of 12, 5 of 8; pinwheels 7 of 16, 3 of 11; telling window 4 of 11, 1 of 3; height marks 6 of 11, 0 of 8; far roof 5 of 8, 0 of 5; hat stand 9 of 14, 5 of 12; foe's bell 5 of 13, 3 of 9; front row 2 of 14, 1 of 8.
+- **Left as they are:** the foe's bell rings only in a fight, by a foe thrown against it, so chance can do it. The hat stand and the front row answer each move at once, so one sees what one does.
