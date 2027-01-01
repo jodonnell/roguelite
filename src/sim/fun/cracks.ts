@@ -213,6 +213,14 @@ const wayOfHero = ({ hero }: Run): Box => {
   }
 }
 
+/** Some dash by a knack of their own, as on a door, and a horse gallops. */
+const FAST = 1.5
+const isDashing = ({ hero, stats }: Run) =>
+  (hero.move === "dash" && hero.moveSteps > 0) ||
+  (hero.move !== "hurt" &&
+    Math.abs(hero.x - hero.wasX) > stats.speed * FAST &&
+    (hero.move === "knack" || stats.ownAttack === "warhorse"))
+
 const light = (run: Run, fun: Cracks, met: Crack) => {
   const net = netOf(met, fun.cracks)
   for (const [crack, far] of net) {
@@ -243,7 +251,7 @@ export const stepCracks = (run: Run, fun: Cracks) => {
     ({ age, fuse }) => age < CRACK_LASTS || fuse !== null,
   )
   if (fun.cracks.length !== before) measure(fun)
-  if (run.hero.move === "dash" && run.hero.moveSteps > 0) {
+  if (isDashing(run)) {
     const way = wayOfHero(run)
     const met = fun.cracks.find(
       (crack) =>
