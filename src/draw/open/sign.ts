@@ -100,7 +100,8 @@ export const createOpenSign = () => {
         high = null
         return
       }
-      light.setSize(width * 3, height * 3.2)
+      // As wide as it is high at least, as one that stands narrow may lie there long.
+      light.setSize(Math.max(width * 3, height * 2.4), height * 3)
       light.position.set(x, y - height * 0.5)
       light.alpha = part * 0.8
       // It heaves as it breathes, and the stars are to stay where they are.
@@ -121,7 +122,8 @@ export const createOpenSign = () => {
         one.zIndex = near
       })
       word.visible = isTaught
-      word.position.set(x, middle - 118)
+      // Over what it may say itself, and still on the screen.
+      word.position.set(x, Math.max(HIGHEST - 30, middle - 150))
       word.scale.set(1 + Math.sin(time * 0.16) * 0.05)
     },
   }

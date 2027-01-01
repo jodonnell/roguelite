@@ -711,7 +711,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const ownShine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
       const shine = isBlamed ? 1 : Math.max(ownShine, opened)
       const hot = isStriking && !isBlamed ? STRIKING : WARNING
-      const isLit = opened > 0 && !isBlamed
+      // What it has just done matters less than that one can strike it now.
+      const isLit = opened > 0
       const tint = isLit
         ? OPEN_LIGHT
         : edge > 0 && redness < 1
