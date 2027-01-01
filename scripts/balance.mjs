@@ -341,13 +341,13 @@ const playAll = async (jobs, tell = () => {}) => {
 
 const runs = (
   count,
-  { hero, spent = 0, level = "decent", levels = {}, ...more },
+  { hero, spent = 0, level = "decent", levels = {}, from = 0, ...more },
 ) =>
   Array.from({ length: count * times }, (_, i) => ({
     kind: "run",
     spent,
     setting: {
-      random: 1000 + i * 7919,
+      random: 1000 + (from + i) * 7919,
       heir: {
         name: "Bot",
         hero: hero ?? HEROES[i % HEROES.length],
@@ -1035,11 +1035,14 @@ if (isWanted("early")) {
     sum(
       list.flatMap(({ hurts, health }) => hurts.map((h) => h.damage / health)),
     )
-  for (const hero of HEROES) {
+  for (const [nth, hero] of HEROES.entries()) {
     const row = { hero }
     for (const { heir, levels } of early) {
       const gone = heir - 1
-      const jobs = runs(8, { hero, level, levels, gone, until: "hall" })
+      // Each hero has castles of its own, or chance would be the same for all.
+      const from = nth * 8 * times
+      const more = { from, until: "hall" }
+      const jobs = runs(8, { hero, level, levels, gone, ...more })
       const list = (await playAll(jobs)).flat()
       const hits = list.flatMap((run) => run.hurts)
       row[`there, heir ${heir}`] = percent(part(list, (run) => run.isAtBoss))
