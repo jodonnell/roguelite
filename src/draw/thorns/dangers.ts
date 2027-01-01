@@ -2,7 +2,7 @@ import { type Box, boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { harmsOf, kindOf, natureOf } from "@/src/sim/stepFoes"
+import { harmsOf, hurtsByTouch, isRed } from "@/src/sim/stepFoes"
 import { trapKind } from "@/src/sim/stepTraps"
 import type { Trap } from "@/src/sim/traps/trap"
 import { mix } from "../between"
@@ -37,11 +37,8 @@ const between = (
 }
 
 const isAttacking = (foe: Foe): boolean => {
-  const { mood, isAsleep, rises, dazedSteps, heldSteps, safeSteps } = foe
-  if (isAsleep || rises || kindOf(foe.kind).helps) return false
-  if (dazedSteps > 0 || heldSteps > 0 || safeSteps > 0) return false
-  if (mood === "windup") return true
-  return mood === "strike" && !natureOf(foe).isHarmless?.(foe)
+  if (foe.rises || !isRed(foe)) return false
+  return foe.mood === "windup" || hurtsByTouch(foe)
 }
 
 /** All that hurts the hero in this room now, or is about to: just as the rules say. */
