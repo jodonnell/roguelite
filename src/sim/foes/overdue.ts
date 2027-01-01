@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import {
@@ -28,7 +29,7 @@ const FLEES_WITHIN = 11 * CELL
 
 const hover = (foe: Foe, run: Run) => {
   const way = wayToHero(foe, run)
-  const bob = Math.sin(foe.moodSteps / 18) * 24
+  const bob = sinOf(foe.moodSteps / 18) * 24
   if (way.distance > NOTICES) {
     flyBy(foe, 0, bob, HOVER_SPEED, ACCELERATION)
     return
@@ -50,7 +51,7 @@ const flee = (foe: Foe, run: Run) => {
   if (foe.hitWall) foe.aimX = -foe.aimX
   foe.facing = foe.aimX < 0 ? -1 : 1
   const speed = Math.abs(way.x) < FLEES_WITHIN ? FLEE_SPEED : FLEE_SPEED / 3
-  const bob = Math.sin(foe.moodSteps / 12) * 40
+  const bob = sinOf(foe.moodSteps / 12) * 40
   foe.vx += (foe.aimX * speed - foe.vx) * ACCELERATION
   const rise = Math.max(-5, Math.min(5, (way.y - FLEES_ABOVE + bob) / 20))
   foe.vy += (rise - foe.vy) * ACCELERATION

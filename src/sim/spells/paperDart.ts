@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import { foeWith } from "@/src/sim/foes/foe"
 import type { Box } from "@/src/sim/body"
 import type { Hero } from "@/src/sim/hero"
@@ -44,10 +45,10 @@ const isStriking = ({ move }: Hero) => move === "swing" || move === "plunge"
 const steer = ({ hero }: Run, dart: Conjured, aim: number) => {
   const { held } = hero
   if (held.left || held.right || held.up || held.down) {
-    const off = Math.atan2(Math.sin(aim - dart.way), Math.cos(aim - dart.way))
+    const off = atan2Of(sinOf(aim - dart.way), cosOf(aim - dart.way))
     dart.way += Math.max(-TURN, Math.min(TURN, off))
   }
-  const [right, down] = [Math.cos(dart.way), Math.sin(dart.way)]
+  const [right, down] = [cosOf(dart.way), sinOf(dart.way)]
   if (Math.abs(right) > 0.2) hero.facing = right < 0 ? -1 : 1
   hero.vx = right * SPEED
   const fast = down * SPEED
@@ -59,7 +60,7 @@ const LONG = 58
 const THIN = 28
 
 const boxOfDart = ({ x, y, height, way }: Conjured): Box => {
-  const [across, along] = [Math.abs(Math.cos(way)), Math.abs(Math.sin(way))]
+  const [across, along] = [Math.abs(cosOf(way)), Math.abs(sinOf(way))]
   const wide = across * LONG + along * THIN
   const high = along * LONG + across * THIN
   const middle = y - height / 2
@@ -76,7 +77,7 @@ const cut = (run: Run, dart: Conjured) => {
   for (const foe of foesHere(run)) {
     if (dart.struck.includes(foe.id) || !isMet(foe, box)) continue
     dart.struck.push(foe.id)
-    hurtFoe(run, foe, dart.might * CUT, awayFrom(0, Math.cos(dart.way)))
+    hurtFoe(run, foe, dart.might * CUT, awayFrom(0, cosOf(dart.way)))
   }
 }
 

@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { startMove } from "@/src/sim/hero"
@@ -279,7 +280,7 @@ const live = (foe: Foe, run: Run) => {
   const holds = Math.max(0, (sleeve?.holds ?? 0) - 1)
   const isGrabbing = foe.attack === "grabs" && foe.mood !== "rest"
   const isLeaning = foe.attack === "leans" && foe.mood !== "rest"
-  const breath = Math.sin(run.step / 70) * 0.05
+  const breath = sinOf(run.step / 70) * 0.05
   foe.tall = {
     ...tall,
     on: stoodOn(tall, run),

@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { NO_WAY_BACK } from "@/src/sim/doors"
 import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import { scatterGold } from "@/src/sim/loot"
@@ -230,7 +231,7 @@ const appear = (run: Run, lucky: Lucky, spot: Spot) => {
 
 const strut = (run: Run, lucky: Lucky) => {
   const { foe, from, steps } = lucky
-  const aside = Math.sin(steps / 14) * 0.6 * CELL
+  const aside = sinOf(steps / 14) * 0.6 * CELL
   putAt(lucky, { x: from.x + aside, y: from.y })
   if (foe.vx !== 0) foe.facing = foe.vx < 0 ? -1 : 1
   const { hero } = run
@@ -248,8 +249,7 @@ const gasp = (run: Run, lucky: Lucky) => {
   const { foe, from, steps } = lucky
   foe.safeSteps = 2
   foe.facing = run.hero.x < foe.x ? -1 : 1
-  const up =
-    Math.max(0, Math.sin((steps / 16) * Math.PI)) * (steps < 16 ? 26 : 0)
+  const up = Math.max(0, sinOf((steps / 16) * Math.PI)) * (steps < 16 ? 26 : 0)
   putAt(lucky, { x: from.x, y: from.y - up })
   if (steps < GASPS) return
   setMood(lucky, "flees")
@@ -388,7 +388,7 @@ const fight = (run: Run, lucky: Lucky) => {
   if (lucky.blindSteps > 0) {
     lucky.blindSteps -= 1
     foe.dazedSteps = 2
-    const way = Math.sin(lucky.blindSteps / 11) < 0 ? -1 : 1
+    const way = sinOf(lucky.blindSteps / 11) < 0 ? -1 : 1
     if (foe.stunSteps === 0) {
       foe.vx = way * STAGGERS
       foe.facing = way

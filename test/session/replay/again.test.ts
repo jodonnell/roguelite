@@ -114,3 +114,21 @@ it("goes on into the next part, also from a run that was kept", () => {
   expect(played.run.part).toBe(1)
   expectSame(played)
 })
+
+it("goes the same way again in a browser that rounds sines and angles otherwise", () => {
+  const played = Array.from({ length: 6 }, (_, seed) =>
+    playWritten(
+      optionsFor(seed % parts.length, seed),
+      () => HANDS.mashing({ random: seed + 1 }),
+      STEPS,
+    ),
+  )
+  for (const name of ["sin", "cos", "atan2", "acos"] as const) {
+    const usual = Math[name] as (...all: number[]) => number
+    vi.spyOn(Math, name).mockImplementation(
+      (...all: number[]) => usual(...all) * (1 + Number.EPSILON),
+    )
+  }
+  for (const one of played) expectSame(one)
+  vi.restoreAllMocks()
+})

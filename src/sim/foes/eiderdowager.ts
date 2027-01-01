@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { pick, draw } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
@@ -53,7 +54,7 @@ const PHASES: readonly Phase[] = [
     /** She glides about, as a dowager does. */
     move(foe, run, air) {
       const x = run.hero.x + roomyWay(run, air) * 270
-      const sway = Math.sin(run.step / 24)
+      const sway = sinOf(run.step / 24)
       flyTo(foe, x + sway * 60, air.floor - 190 + sway * 40, 16)
     },
   },
@@ -85,7 +86,7 @@ const PHASES: readonly Phase[] = [
     /** There is so little in her that she only hops, and the floor throws her. */
     move(foe, run, air) {
       if (foe.moodSteps === 1) foe.aimX = roomyWay(run, air)
-      const hop = Math.abs(Math.sin(foe.moodSteps / 7.4)) * 190
+      const hop = Math.abs(sinOf(foe.moodSteps / 7.4)) * 190
       foe.vx += (foe.aimX * 9 - foe.vx) * 0.2
       foe.vy = clamp(air.floor - hop - foe.y, -24, 24)
     },

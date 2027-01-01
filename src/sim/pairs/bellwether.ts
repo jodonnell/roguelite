@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { isLedgeAhead } from "@/src/sim/body"
 import { type Foe, setMood, turnToHero } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
@@ -88,8 +89,8 @@ export const bellwether: Pair = {
               gravity: 0,
               x: bell.x,
               y: middle,
-              vx: Math.cos(way * Math.PI) * NOTE_SPEED,
-              vy: Math.sin(way * Math.PI) * NOTE_SPEED,
+              vx: cosOf(way * Math.PI) * NOTE_SPEED,
+              vy: sinOf(way * Math.PI) * NOTE_SPEED,
               lasts: NOTE_STEPS,
             })
           }

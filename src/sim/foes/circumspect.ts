@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { type Box, isLedgeAhead } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
@@ -42,8 +43,8 @@ export const pointAt = (foe: Foe, around: number) => {
   const { x, y } = middleOfCircle(foe)
   const angle = foe.aimY + foe.facing * around * FULL
   return {
-    x: x + Math.cos(angle) * foe.aimX,
-    y: y + Math.sin(angle) * foe.aimX,
+    x: x + cosOf(angle) * foe.aimX,
+    y: y + sinOf(angle) * foe.aimX,
   }
 }
 
@@ -63,7 +64,7 @@ const takeMeasure = (foe: Foe, { hero }: Run) => {
   const way = { x: hero.x - x, y: hero.y - hero.height / 2 - y }
   foe.aimX = clamp(Math.hypot(way.x, way.y), LEAST, MOST)
   // So the line gets to the hero last but not least: half way around.
-  foe.aimY = Math.atan2(-way.y, -way.x)
+  foe.aimY = atan2Of(-way.y, -way.x)
 }
 
 /**
