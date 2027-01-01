@@ -3,6 +3,7 @@ import { ouncesIn, panX, panY } from "@/src/sim/foes/hundredwightHeft"
 import { forceOf, greatScales } from "@/src/sim/furniture/greatScales"
 import { CELL } from "@/src/sim/grid"
 import { fishUp, type Load } from "@/src/sim/heroes/knacks/boat/load"
+import { CREAK_STEPS } from "@/src/sim/heroes/knacks/door/slam"
 import { launch } from "@/src/sim/shots"
 import { play } from "../play"
 import {
@@ -55,9 +56,28 @@ describe("the great scales", () => {
     const { knack } = run.hero
     const door = knack?.of === "doorward" ? knack.door : null
     expect(door?.y).toBeCloseTo(panY(scales, side))
-    plungeInto(run, side, 3 * CELL)
-    play(run, {}, 10)
+    play(run, { attack: true }, 1)
+    play(run, {}, CREAK_STEPS + 10)
     expect(door?.y).toBeCloseTo(panY(scales, side))
+  })
+
+  it("are pressed by the door of the doorward when it slams in the free pan", () => {
+    const set = () => {
+      const run = facingHim(0, "doorward")
+      const side = freeSide(run)
+      holdOver(run, side, 1)
+      play(run, {}, 5)
+      play(run, { spell: true }, 5)
+      // He goes back to the middle, and only his door stands there.
+      run.hero.x = (panX(scalesOf(run), 1) + panX(scalesOf(run), -1)) / 2
+      play(run, {}, 20)
+      return run
+    }
+    const run = set()
+    Object.assign(him(run), { attack: "heave", mood: "windup", moodSteps: 0 })
+    const events = play(run, { attack: true }, CREAK_STEPS + 3)
+    expect(whatIsTold(events)).toContain("slams")
+    expect(him(run).attack).toBe("thrown")
   })
 
   it("feel what the angler has on the boat", () => {

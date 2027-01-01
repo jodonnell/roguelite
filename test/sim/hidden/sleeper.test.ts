@@ -59,13 +59,15 @@ describe("who has got up", () => {
   const lore = { ...createLore(), brought: [...GIFTS] }
 
   it("comes along, and yawns until foes are dazed", () => {
-    const run = newRun({ seed: 3, lore })
-    const room = run.castle.rooms.findIndex(
-      (_, i) =>
-        i !== run.castle.boss &&
-        !run.rooms[i].siege &&
-        run.rooms[i].foes[0]?.reign === null,
-    )
+    // Where somebody plain is, and no gate shuts.
+    const [{ run, room }] = Array.from({ length: 10 }, (_, seed) => {
+      const run = newRun({ seed, lore })
+      const room = run.rooms.findIndex(
+        ({ siege, foes }, i) =>
+          i !== run.castle.boss && !siege && foes[0]?.reign === null,
+      )
+      return { run, room }
+    }).filter(({ room }) => room >= 0)
     const [foe] = run.rooms[room].foes
     goTo(run, room)
     run.rooms[room].foes = [foe]

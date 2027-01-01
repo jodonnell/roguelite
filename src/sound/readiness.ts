@@ -1,5 +1,5 @@
 import type { HeroName } from "@/src/sim/heroes"
-import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/slam"
+import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
 import type { Run } from "@/src/sim/state"
 
 /** It has to have been missing for so long before it is worth a sound. */
