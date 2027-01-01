@@ -12,7 +12,7 @@
  *   npm run balance early           each hero as heir 1, 4 and 8 of its family, up to the
  *                                   first lord, and how much of all harm comes from
  *                                   running into foes. Nobody goes home. `heir=4` is only
- *                                   about that one
+ *                                   about that one, and with `runners` they only run
  *   npm run balance stay            what an early heir brings home that goes as soon as it
  *                                   has 300 gold, once it is hurt as well, or never before
  *                                   the first lord is beaten
@@ -1033,6 +1033,7 @@ if (isWanted("early")) {
   const early = EARLY.filter(
     ({ heir }) => !named || heir === Number(named.slice(5)),
   )
+  const isRunner = process.argv.includes("runners")
   const rows = []
   const all = {}
   const healths = (list) =>
@@ -1045,7 +1046,7 @@ if (isWanted("early")) {
       const gone = heir - 1
       // Each hero has castles of its own, or chance would be the same for all.
       const from = nth * 8 * times
-      const more = { from, until: "hall" }
+      const more = { from, until: "hall", isRunner }
       const jobs = runs(8, { hero, level, levels, gone, ...more })
       const list = (await playAll(jobs)).flat()
       const hits = list.flatMap((run) => run.hurts)
@@ -1062,6 +1063,9 @@ if (isWanted("early")) {
     Object.entries(all).map(([heir, list]) => ({
       heir,
       there: percent(part(list, (run) => run.isAtBoss)),
+      "health there": percent(
+        mean(list.filter((r) => r.isAtBoss).map((run) => run.healthAtBoss)),
+      ),
       "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
       minutes: round(mean(list.map((run) => run.steps / 3600)), 1),
       "harm by touch": percent(touchOf(list.flatMap((run) => run.hurts))),
