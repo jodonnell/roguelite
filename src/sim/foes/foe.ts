@@ -5,7 +5,6 @@ import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { ShotLook } from "@/src/sim/shots"
-import type { Hat } from "@/src/sim/lucky/luck"
 import type { Hoard } from "@/src/sim/hunter/hoard"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
@@ -22,6 +21,7 @@ import type { Tray } from "./butlerflyTray"
 import type { Tall } from "./tallboyarBody"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
+import type { Opening } from "./opening"
 
 /**
  * Every attack goes through these in turn, so that it can always be seen coming:
@@ -148,8 +148,6 @@ export type Foe = Body & {
   hoard?: Hoard
   /** It is the lucky one: it runs, or fights as its kind does. See `lucky/`. */
   luck?: "runs" | "fights"
-  /** It has felled who wore this, and somebody has promised to beat it: see `promises/`. */
-  hat?: Hat
   /** It kneels, or is on the ribbon: see `wild/ribbon.ts`. It holds no room. */
   isTied?: true
   /** How many things of theirs it has thrown that are still out. */
@@ -264,6 +262,8 @@ export type FoeKind = Readonly<{
   isTugged?: (foe: Foe, run: Run) => boolean
   /** How many times over a blow counts now. Once, if nothing is said. */
   softness?: (foe: Foe) => number
+  /** How a lord lies open now, if it does: see `opening.ts`. */
+  opening?: (foe: Foe, run: Run) => Opening | null
   /**
    * What it lets go of as it falls, if it has never struck, so that it has done what it
    * is there for. It has to be seen coming, as an attack is. A champion has its trick.

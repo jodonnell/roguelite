@@ -12,6 +12,7 @@ import { pick } from "@/src/sim/random"
 import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { opensFor } from "./opening"
 import { ATTACKS, isKind, moveHand } from "./nobodyAttacks"
 import {
   antic,
@@ -425,6 +426,16 @@ export const nobody: FoeKind = {
   parts: partsOf,
   isHarmless: (foe) => foe.mood !== "strike" || isKind(foe),
   isBodyHarmless: () => true,
+  // Once he has swallowed the lamp he is always seen, and only ever stops for breath.
+  opening(foe) {
+    const { mood, attack, moodSteps, cracks } = foe
+    if (mood !== "rest") return null
+    if (attack === "caught")
+      return opensFor(CAUGHT_STEPS - moodSteps, CAUGHT_STEPS)
+    if (cracks < 2 || (attack === "slap" && hollowOf(foe).left > 1)) return null
+    const steps = ATTACKS[attack]?.restSteps ?? 0
+    return opensFor(steps - moodSteps, steps)
+  },
   feels: snatch,
   act,
 }

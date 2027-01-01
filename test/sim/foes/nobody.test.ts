@@ -13,6 +13,7 @@ import {
   setHollow,
 } from "@/src/sim/foes/nobodyMind"
 import { reachOf } from "@/src/sim/furniture/nobodysLamp"
+import { isOpen } from "@/src/sim/foes/opening"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -183,6 +184,7 @@ describe("Nobody", () => {
     strikeLamp(run, 1)
     const events = playUntil(run, () => him(run).attack === "caught", {}, 90)
     expect(told(events)).toContain("caught")
+    expect(isOpen(him(run), run)).toBe(true)
     // And even in the middle of something.
     expect(him(run).mood).toBe("rest")
   })
@@ -220,6 +222,7 @@ describe("Nobody", () => {
     play(run, {}, 1)
     expect(him(run).attack).toBe("caught")
     playUntil(run, () => him(run).attack !== "caught", {}, 300)
+    expect(isOpen(him(run), run)).toBe(false)
   })
 
   it("can't keep the lamp in a corner where nobody gets behind it", () => {

@@ -11,6 +11,7 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { opensFor } from "./opening"
 import { ATTACKS, thud } from "./tollcrabAttacks"
 import { clawsOf } from "./tollcrabClaws"
 import { goHome } from "./tollcrabGuest"
@@ -161,6 +162,19 @@ const enter = (foe: Foe, run: Run) => {
   }
 }
 
+/** For how long it lies there, and how much it still takes before it shuts. */
+const restOf = (foe: Foe) => {
+  const { attack, cracks } = foe
+  const lost = mindOf(foe).opened - foe.health
+  return {
+    steps:
+      ATTACKS[attack]?.restSteps ??
+      LIES[attack] ??
+      CRACK_STEPS + PHASES[cracks].breath,
+    most: cracks < BARE ? MOST_AT_ONCE * HEALTH - lost : undefined,
+  }
+}
+
 /** What it can do now, with what it has thought of. */
 const attacksOf = (foe: Foe): readonly string[] => {
   const { attacks } = PHASES[foe.cracks]
@@ -233,6 +247,11 @@ export const tollcrab: FoeKind = {
       return mood === "rest" ? 1 : BEHIND_CLAWS
     return mood === "windup" && !ATTACKS[attack]?.bears ? PEEPS_OUT : 1
   },
+  opening(foe) {
+    if (foe.mood !== "rest" || foe.attack === "crack") return null
+    const { steps, most } = restOf(foe)
+    return opensFor(steps - foe.moodSteps, steps, most)
+  },
   act(foe, run) {
     const mind = mindOf(foe)
     if (mind.idea === undefined) remember(foe, run)
@@ -291,11 +310,8 @@ export const tollcrab: FoeKind = {
         break
       case "rest": {
         foe.vx = 0
-        const steps =
-          attack?.restSteps ?? LIES[foe.attack] ?? CRACK_STEPS + phase.breath
-        const lost = mind.opened - foe.health
-        const isEnough = foe.cracks < BARE && lost > MOST_AT_ONCE * HEALTH
-        if (foe.moodSteps >= steps || isEnough) setMood(foe, "idle")
+        const { steps, most = 0 } = restOf(foe)
+        if (foe.moodSteps >= steps || most < 0) setMood(foe, "idle")
         break
       }
     }

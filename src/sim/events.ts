@@ -153,6 +153,8 @@ export type GameEvent = Readonly<
         /** What kind of blow it was, if the hero struck it. */
         by?: BlowKind
         isMuffled?: true
+        /** It did little, whatever the reason: a lord was not open to it. */
+        isDull?: true
         /** It was a pinprick, which the foe hardly notices. */
         isLight?: boolean
         /** It did twice as much, or more. */
@@ -295,8 +297,6 @@ export type GameEvent = Readonly<
         y: number
         pick: number
       }
-    /** There is enough gold for a promise, or it is kept, and so much is at home for it. */
-    | { type: "vow"; what: "enough" | "kept"; gold: number }
     /**
      * What the hunter is up to: it has made up its mind, is a room away, comes in, is
      * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit
