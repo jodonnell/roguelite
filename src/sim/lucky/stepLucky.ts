@@ -35,6 +35,8 @@ const TOUGHER = 3.6
 const LEAST_HEALTH = 130
 /** It walks in on a hero who has been in a quiet room for so long. */
 const COMES_BY_AFTER = 50
+/** It has saved some itself, or nothing would fall out of it after a poor heir. */
+const LEAST_GOLD = 30
 
 const STRUTS = 75
 /** From so near it is noticed sooner, but not before it was seen itself. */
@@ -83,10 +85,16 @@ const KINDS_OF_WORDS = 1000
 
 export const placeLucky = (
   run: Run,
-  { kind, hats, gold, isClaim }: Luck,
+  { kind, hats, gold: taken, isClaim }: Luck,
   before?: Lucky | null,
 ) => {
+  if (before?.mood === "beaten") {
+    // Its hat comes along, and what lies about of its gold isn't forgotten.
+    run.lucky = before
+    return
+  }
   if (!kind || hats.length === 0) return
+  const gold = before ? taken : Math.max(LEAST_GOLD, taken)
   const foe = createFoe(kind, ID, 0, 0)
   const whole = Math.max(LEAST_HEALTH, foe.health * TOUGHER)
   foe.health = before?.foe.health ?? whole
@@ -100,6 +108,7 @@ export const placeLucky = (
     isClaim,
     gold,
     had: before?.had ?? gold,
+    due: before?.due ?? taken,
     random: (run.random ^ 0x1c_4e_55) >>> 0,
     meetings: before?.meetings ?? 0,
     breath: BREATH,
@@ -139,7 +148,11 @@ const spill = (run: Run, lucky: Lucky, part: number) => {
   if (lucky.gold - gold < lucky.had / 2) return
   lucky.gold -= gold
   const { x, y, height } = lucky.foe
-  scatterGold(run, gold, x, y - height / 2, { most: 5, force: 0.6 })
+  scatterGold(run, gold, x, y - height / 2, {
+    most: 5,
+    force: 0.6,
+    isLuckys: true,
+  })
 }
 
 /** Puts it somewhere, as one sees it in this step. */

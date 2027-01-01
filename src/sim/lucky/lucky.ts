@@ -45,6 +45,8 @@ export type Lucky = {
   /** What it still has of the gold, and what it had at first. */
   gold: number
   had: number
+  /** What nobody has picked up yet of the gold that was the family's. */
+  due: number
   /** From numbers of its own, so that the castle is the same without it. */
   random: number
   /** How often it has met the hero. */

@@ -10,7 +10,8 @@ import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
-import { type Hoard, NO_HOARD } from "./hunter/hoard"
+import { carriedBy, type Heaps, heapsOf, isHunted } from "./heaps"
+import { addTo, type Hoard, NO_HOARD } from "./hunter/hoard"
 import { type Luck, luckAfter, NO_LUCK } from "./lucky/luck"
 import { createLore, type Lore } from "./hidden/lore"
 import { type Beaten, beatenIn } from "./ideas"
@@ -30,11 +31,11 @@ import { castleOf, type LastCastle } from "./attractions"
 /** One who went before: the heir that it was, and how it did. */
 export type Ancestor = Heir &
   Readonly<{
-    /** What it has brought home, and what was lost with it. */
+    /** What has come home of its gold, and what it had on it when it fell. */
     gold: number
     lost?: number
-    /** What the hunter has of it, if it fell to that. */
-    taken?: number
+    /** Who has how much of that, if it fell. */
+    heaps?: Heaps
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
@@ -282,18 +283,24 @@ export const isHome = ({ ending }: Pick<Run, "ending">): boolean =>
 const bootMoney = ({ family }: Legacy): number =>
   family.length === 0 ? upgrades[FIRST_UPGRADE].cost : 0
 
-/** The gold that comes home at the end of a run. */
-const broughtBy = (legacy: Legacy, run: Run): number =>
-  Math.max(bootMoney(legacy), isHome(run) ? run.gold : 0)
+/** Who has the gold of an heir at the end of its run. */
+const sharedOut = (legacy: Legacy, run: Run): Heaps => {
+  const heaps = isHome(run)
+    ? { home: run.gold, lucky: 0, hunter: 0 }
+    : heapsOf(run)
+  return { ...heaps, home: Math.max(bootMoney(legacy), heaps.home) }
+}
 
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
-  const gold = broughtBy(legacy, run)
+  const heaps = sharedOut(legacy, run)
   const { heir, ending, rooms, candles, felledBy, part } = run
   const hasWon = ending === "won"
-  const before = legacy.hoard.felled
   Object.assign(legacy, learnedIn(legacy, run))
-  legacy.gold += gold
+  legacy.gold += heaps.home
+  // What fell into its own hands, it has already.
+  const found = isHunted(run) ? 0 : heaps.hunter
+  legacy.hoard = addTo(legacy.hoard, found + (run.lucky?.due ?? 0))
   if (hasWon) {
     legacy.wins += 1
     legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
@@ -304,13 +311,13 @@ export const endRun = (legacy: Legacy, run: Run) => {
   }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
-  legacy.luck = luckAfter(run)
+  legacy.luck = luckAfter(run, heaps.lucky)
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
   legacy.family.push({
     ...heir,
-    gold,
-    lost: isHome(run) ? 0 : run.gold,
-    ...(run.hoard.felled > before && { taken: run.hoard.kept.at(-1)?.gold }),
+    gold: heaps.home,
+    lost: isHome(run) ? 0 : carriedBy(run),
+    ...(!isHome(run) && { heaps }),
     rooms: run.seenBefore + seen,
     hasWon,
     cameHome: ending === "home",

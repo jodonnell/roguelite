@@ -153,7 +153,8 @@ const LOST = "lost in the castle, with all it had found"
 const purseOf = (run: Run, { family, luck }: Legacy) => {
   const { ending, gold: carried } = run
   // This one is the last of the family by now.
-  const { gold, lost = 0, taken } = family[family.length - 1]
+  const { gold, lost = 0, heaps } = family[family.length - 1]
+  const taken = heaps?.hunter === lost ? lost : undefined
   const isMost = isRecord(gold, family.slice(0, -1))
   if (ending !== "fallen") {
     // The first of all has something in its boots, so that there is a first upgrade.

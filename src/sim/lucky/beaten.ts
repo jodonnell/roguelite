@@ -4,7 +4,7 @@ import type { Run } from "@/src/sim/state"
 
 const FREEZE = 22
 /** All of it at once, so that one wades in it. */
-const BURST = { most: 30, force: 1.3 }
+const BURST = { most: 30, force: 1.3, isLuckys: true } as const
 
 /** The lucky one is beaten: all the gold comes out of it, and the hats come home. */
 export const fellLucky = (run: Run, foe: Foe) => {

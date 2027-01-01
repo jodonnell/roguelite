@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Feller } from "@/src/sim/feller"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { createLegacy, endRun } from "@/src/sim/legacy"
+import { goDeeper } from "@/src/sim/descent"
 import { MOST_HATS, NO_LUCK } from "@/src/sim/lucky/luck"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -33,10 +34,9 @@ describe("who has the hat of the last heir", () => {
   it("has one more hat with each heir that it fells, up to the most", () => {
     let luck = luckWith("biter")
     for (let hats = 2; hats <= MOST_HATS + 1; hats += 1) {
-      const before = luck
       luck = luckOnceFelled(newRun({ luck }), byFoe("biter", true))
       expect(luck.hats).toHaveLength(Math.min(hats, MOST_HATS))
-      expect(luck.gold).toBeGreaterThan(before.gold)
+      expect(luck.gold).toBe(150)
     }
   })
 
@@ -71,14 +71,13 @@ describe("who has the hat of the last heir", () => {
     expect(luckOnceFelled(run, { type: "spikes" })).toEqual(NO_LUCK)
   })
 
-  it("is who it was before, if a lord did it", () => {
+  it("is nobody if a lord did it, as nobody would dare to claim that", () => {
     const lords = (Object.keys(foes) as FoeName[]).filter(
       (kind) => foes[kind].isBoss,
     )
     const luck = luckWith("biter")
-    for (const lord of lords) {
-      expect(luckOnceFelled(newRun({ luck }), byFoe(lord))).toEqual(luck)
-    }
+    for (const lord of lords)
+      expect(luckOnceFelled(newRun({ luck }), byFoe(lord))).toEqual(NO_LUCK)
   })
 
   it("is nobody if the hunter did it, as that has all", () => {
@@ -86,13 +85,23 @@ describe("who has the hat of the last heir", () => {
     expect(luckOnceFelled(run, byFoe("vespergilt"))).toEqual(NO_LUCK)
   })
 
-  it("stays who it is while the heirs come home without it", () => {
-    const luck = luckWith("biter")
-    const run = newRun({ luck })
+  it("is nobody any more once somebody has come home", () => {
+    const run = newRun({ luck: luckWith("biter") })
     run.ending = "home"
     const legacy = createLegacy(1)
     endRun(legacy, run)
-    expect(legacy.luck).toEqual(luck)
+    expect(legacy.luck).toEqual(NO_LUCK)
+  })
+
+  it("is beaten for good, and its hat goes along into the next part", () => {
+    const run = newRun({ luck: luckWith("biter"), part: 0, last: 1 })
+    luckyOf(run).mood = "beaten"
+    const next = goDeeper(run)
+    expect(luckyOf(next).mood).toBe("beaten")
+    next.ending = "home"
+    const legacy = createLegacy(1)
+    endRun(legacy, next)
+    expect(legacy.family[0].hatBack).toEqual({ name: "Ada", from: "biter" })
   })
 
   it("is nobody once it is beaten, and the family knows who did that", () => {

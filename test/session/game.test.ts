@@ -540,11 +540,12 @@ describe("the way through the game", () => {
     }
   })
 
-  it("loses the gold of an heir that fell", () => {
+  it("gets a part of the gold of an heir that fell", () => {
     const game = newGame()
     toRun(game).gold = 100
     die(game)
-    expect(game.legacy.gold).toBe(0)
+    expect(game.legacy.gold).toBeGreaterThan(0)
+    expect(game.legacy.gold).toBeLessThan(100)
   })
 
   it("keeps the gold of an heir that came home, to spend on an upgrade", () => {

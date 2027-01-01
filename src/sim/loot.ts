@@ -14,6 +14,8 @@ export type Loot = Body & {
   age: number
   /** It flies to the hero now, and stops at nothing. */
   isTaken: boolean
+  /** It is out of the purse of the lucky one: see `lucky/`. */
+  isLuckys?: true
   /** It has met a foe on its way, and bitten it. */
   hasBitten?: boolean
   /** The place it hops to, out of spikes, and how high it has to be first. */
@@ -38,7 +40,7 @@ const MOST_COINS = 14
 /** Has something fly out, with its middle at this place. */
 const spill = (
   run: Run,
-  { look, value }: Pick<Loot, "look" | "value">,
+  { look, value, isLuckys }: Pick<Loot, "look" | "value" | "isLuckys">,
   x: number,
   y: number,
   force = 1,
@@ -50,6 +52,7 @@ const spill = (
     vy: (-8 - draw(run, 8)) * force,
     look,
     value,
+    ...(isLuckys && { isLuckys }),
     age: 0,
     isTaken: false,
     over: null,
@@ -62,13 +65,17 @@ export const scatterGold = (
   total: number,
   x: number,
   y: number,
-  { most = MOST_COINS, force = 1 } = {},
+  {
+    most = MOST_COINS,
+    force = 1,
+    isLuckys,
+  }: { most?: number; force?: number; isLuckys?: true } = {},
 ) => {
   const coins = Math.min(most, total)
   for (let i = 0; i < coins; i += 1) {
     const value = Math.floor((total * (i + 1)) / coins)
     const before = Math.floor((total * i) / coins)
-    spill(run, { look: "coin", value: value - before }, x, y, force)
+    spill(run, { look: "coin", value: value - before, isLuckys }, x, y, force)
   }
 }
 
@@ -105,9 +112,11 @@ export const cakeHealth = (run: Run): number => cakeWorth(run, CAKE_HEALTH)
 export const spillCake = (run: Run, x: number, y: number) =>
   spill(run, { look: "cake", value: cakeHealth(run) }, x, y)
 
-const take = (run: Run, { look, value, x, y }: Loot) => {
+const take = (run: Run, { look, value, x, y, isLuckys }: Loot) => {
   if (look === "coin") {
     run.gold += value
+    if (isLuckys && run.lucky)
+      run.lucky.due = Math.max(0, run.lucky.due - value)
     run.events.push({ type: look, x, y, value })
     return
   }

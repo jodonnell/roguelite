@@ -9,7 +9,8 @@ import { isLuckyOne } from "./lucky"
 
 /*
  * What the lucky one has from those before: whoever felled the last heir struts about
- * in the next castle with its hat on, and with half of the gold that was lost.
+ * in the next castle with its hat on, and with half of the gold that was lost. What
+ * nobody has got back of that by the end of the run, is the hunter's: see `heaps.ts`.
  */
 
 export type Hat = Readonly<{ hero: HeroName; name: string }>
@@ -29,10 +30,6 @@ export const NO_LUCK: Luck = { kind: null, hats: [], gold: 0, isClaim: false }
 
 /** More hats than this nobody can wear. */
 export const MOST_HATS = 3
-/** So much of what was lost it has found. The rest has rolled into the cracks. */
-const FINDS = 0.5
-/** It has at least this, or it wouldn't be worth the way. */
-const LEAST_GOLD = 30
 
 const canBe = (kind: FoeName): boolean => {
   const { isBoss, byCandle } = kindOf(kind)
@@ -50,8 +47,13 @@ const claimOf = ({ rooms, at, hero }: Run): Deed | null => {
   return foe ? { kind: foe.kind, isClaim: true, isSame: isLuckyOne(foe) } : null
 }
 
-/** Who boasts of this, if anybody does. Nobody would dare to take it from a lord. */
-const deedOf = (run: Run, feller: Feller | null): Deed | null => {
+/**
+ * Who boasts of having felled this heir, if anybody does. Nobody would dare to take it
+ * from a lord, and the hunter wears its hats itself.
+ */
+export const boasterOf = (run: Run): Deed | null => {
+  const feller: Feller | null = run.felledBy
+  if (run.ending !== "fallen") return null
   if (feller?.type !== "foe") return claimOf(run)
   const { kind, isLucky } = feller
   return canBe(kind) ? { kind, isClaim: false, isSame: !!isLucky } : null
@@ -64,25 +66,17 @@ export const luckOf = ({ lucky }: Pick<Run, "lucky">): Luck => {
   return { kind: foe.kind, hats, gold, isClaim }
 }
 
-/** Who the lucky one is for the next heir, now that this run is over. */
-export const luckAfter = (run: Run): Luck => {
-  const old = luckOf(run)
-  if (run.ending !== "fallen") return old
-  // That one has it all, and by rules of its own.
-  const { felledBy, heir } = run
-  if (felledBy?.type === "foe" && isHunter(felledBy)) return NO_LUCK
-  const deed = deedOf(run, felledBy)
-  if (!deed) return old
+/** Who the lucky one is for the next heir, now that this run is over, with its heap. */
+export const luckAfter = (run: Run, gold: number): Luck => {
+  const deed = boasterOf(run)
+  if (!deed) return NO_LUCK
   const { kind, isClaim, isSame } = deed
-  const lost = run.gold * FINDS
-  const hat: Hat = { hero: heir.hero, name: heir.name }
+  const { hero, name } = run.heir
+  const before = isSame ? luckOf(run).hats : []
   return {
     kind,
     isClaim,
-    hats: isSame ? [...old.hats, hat].slice(-MOST_HATS) : [hat],
-    gold: Math.max(
-      LEAST_GOLD,
-      Math.round(lost + old.gold * (isSame ? 1 : FINDS)),
-    ),
+    hats: [...before, { hero, name }].slice(-MOST_HATS),
+    gold,
   }
 }
