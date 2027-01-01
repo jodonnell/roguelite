@@ -113,7 +113,8 @@ const tramp = ({ odd, hero, events }: Run) => {
 
 export const giantSteps: Quirk = {
   name: "Walks Like a Giant",
-  blurb: "Your landings shake enemies off their feet. Mind the falling stones.",
+  blurb:
+    "Your landings shake enemies off their feet. They shake stones loose, too: step aside!",
   step(run) {
     const stones = (run.odd.stones ??= [])
     run.odd.stones = stones.filter((stone) => fall(run, stone))

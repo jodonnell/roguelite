@@ -25,7 +25,8 @@
     "test/bot/scenes.ts",
     "test/bot/pages.ts",
     "scripts/speed/probe.js",
-    "scripts/solid/room.ts"
+    "scripts/solid/room.ts",
+    "scripts/words/kinds.ts"
   ],
   "ignore": ["docs/art/**"],
   "ignoreBinaries": ["tailscale", "ffmpeg"]

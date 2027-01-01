@@ -4,7 +4,7 @@ export const youngest: Upgrade = {
   name: "The Youngest",
   does: "A chick fights for you, and keeps growing.",
   joke: "It believes that you are its mother.",
-  brings: ["Each enemy that falls makes it bigger."],
+  brings: ["It grows after 8, 24 and 55 kills."],
   branch: "life",
   place: 5,
   isGreat: true,

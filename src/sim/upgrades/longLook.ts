@@ -2,12 +2,12 @@ import type { Upgrade } from "./upgrade"
 
 export const longLook: Upgrade = {
   name: "Grandmother’s Long Look",
-  does: "Stand still, and your next thrust hits harder.",
+  does: "Stand still first: your next hit is harder.",
   joke: "One doesn’t hurry a sentence like that.",
   brings: [
-    "More than twice as hard.",
-    "Three times as hard.",
-    "Four times as hard. No guard helps.",
+    "Stand for a moment, and do more than twice the damage.",
+    "Three times the damage.",
+    "Four times the damage, and nobody can block it.",
   ],
   branch: "grandmother",
   place: 1,

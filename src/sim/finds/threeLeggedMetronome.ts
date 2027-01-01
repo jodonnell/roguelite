@@ -4,8 +4,8 @@ import { heroMiddle, tell } from "./harm"
 export const threeLeggedMetronome: Find = {
   name: "The Three-Legged Metronome",
   line: "Tick, tock, and then something it won't discuss.",
-  does: "One hit in three is a crit.",
-  more: "A crit does double damage.",
+  does: "One hit in three does double damage.",
+  more: "Such a hit is called a crit.",
   theme: "crits",
   step(run) {
     run.finds.crit.isOneInThree = true

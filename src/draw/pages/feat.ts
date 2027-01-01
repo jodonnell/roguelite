@@ -31,7 +31,7 @@ export const featOf = (run: Run, family: Legacy["family"]): string | null => {
     const left = lords.reduce((sum, { health }) => sum + health, 0)
     const all = lords.reduce((sum, { kind }) => sum + foes[kind].health, 0)
     const part = Math.max(1, Math.round((left / all) * 100))
-    if (part <= CLOSE * 100) return `So close: the lord had ${part}% left`
+    if (part <= CLOSE * 100) return `So close: the boss had ${part}% left`
   }
   const before = family.slice(0, -1)
   if (part > 0 && before.every((one) => (one.part ?? 0) < part)) {

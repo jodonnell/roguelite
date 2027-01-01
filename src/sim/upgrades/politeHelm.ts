@@ -3,12 +3,12 @@ import type { Upgrade } from "./upgrade"
 /** What he catches in his bell is answered twice as loud as what hits him. */
 export const politeHelm: Upgrade = {
   name: "The Helm That Answers",
-  does: "Catch a blow, and it hurts everybody near.",
+  does: "Hits on your bell hurt enemies near you.",
   joke: "It only wants to be asked first.",
   brings: [
-    "Duck in time. If you are hit, it does half.",
-    "It hits half as hard again.",
-    "It hits twice as hard as at first, and far off.",
+    "Duck in time. If you are hurt instead, it does half.",
+    "50% more damage.",
+    "Twice the damage, and it reaches farther.",
   ],
   branch: "bellguard",
   place: 1,

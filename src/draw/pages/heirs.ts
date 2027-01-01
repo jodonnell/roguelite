@@ -91,8 +91,8 @@ const AIR = { least: 9, most: 16 }
 const SIZES = [1, 0.94, 0.88, 0.82]
 
 /**
- * Puts a tale, the gauges, the line, the name of what is odd and the text on that under
- * each other, with as much air between all of them as there is.
+ * Puts what the hero does, the gauges, the line, the name of what is odd and the text on
+ * that under each other, with as much air between all of them as there is.
  */
 const layOut = (
   { about, oddName, blurb }: Readonly<Record<string, Text>>,
@@ -104,11 +104,8 @@ const layOut = (
   const airs = 4
   const airAt = () => (TOLD.to - TOLD.from - high()) / airs
   for (const size of SIZES) {
-    for (const text of [about, blurb]) {
-      if (!text.style.wordWrap) continue
-      text.scale.set(size)
-      balance(text, WIDTH / size)
-    }
+    blurb.scale.set(size)
+    balance(blurb, WIDTH / size)
     if (airAt() >= AIR.least) break
   }
   const air = Math.min(AIR.most, airAt())
@@ -127,7 +124,7 @@ const layOut = (
 
 /** An heir in its window. All places are from where its hero stands. */
 const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
-  const { name, hero, tale } = heir
+  const { name, hero } = heir
   const odd = oddnessOf(heir)
   const portrait = createPortrait(hero, BOX)
   const bare = { isBare: true }
@@ -137,16 +134,12 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
     .poly([-9, 0, 0, -9, 9, 0, 0, 9])
     .fill(SEA)
     .stroke({ color: INK, width: 3 })
-  // Whoever has played this hero before would rather hear about the heir.
-  const isTale = isKnown && !!tale
-  const about = say(isTale ? tale : heroes[hero].blurb, 0, 0, {
-    ...bare,
-    size: isTale ? 21 : 25,
-    color: "#d9d2ee",
-    wrap: isTale ? WIDTH : undefined,
-  })
+  // Always what the hero does, as that is what one chooses by. The tale is on the next page.
+  const about = fitTo(
+    say(heroes[hero].blurb, 0, 0, { ...bare, size: 25, color: "#d9d2ee" }),
+    WIDTH,
+  )
   const gauges = createGauges(hero)
-  if (!isTale) fitTo(about, WIDTH)
   const oddName = fitTo(
     say(odd.name, 0, 0, { ...bare, size: 32, color: SEA }),
     WIDTH,
