@@ -9,6 +9,7 @@ import {
   bridgeLedge,
   cuffBox,
   DRAWERS,
+  drawerBelow,
   drawerUnder,
   FLOORS,
   frontOf,
@@ -237,6 +238,18 @@ describe("what the Tallboyar does to who climbs him", () => {
     playUntil(run, () => isOut(tallIn(run), 1))
   })
 
+  it("doesn't spare who is over a drawer as he makes up his mind", () => {
+    const { run } = attack("shuts")
+    const under = tallIn(run).which
+    const { left, right, y } = DRAWERS[under]
+    Object.assign(run.hero, { x: (left + right) / 2, y: y - 120, vy: -3 })
+    run.hero.isGrounded = false
+    expect(drawerUnder(tallIn(run), run)).toBe(-1)
+    expect(drawerBelow(tallIn(run), run)).toBe(under)
+    Object.assign(run.hero, { x: 16 * CELL, y: FLOORS[0] })
+    expect(drawerBelow(tallIn(run), run)).toBe(-1)
+  })
+
   it("loses the bottom of a drawer to a plunge, and his breath with it", () => {
     const { run, lord } = attack("shuts")
     const { top } = frontOf(tallIn(run), 1)
@@ -271,17 +284,22 @@ describe("what the Tallboyar does to who climbs him", () => {
     expect(run.hero).toMatchObject({ isGrounded: true, y })
   })
 
-  it("gets a knot in his sleeve from a blow at the cuff", () => {
-    const { run, lord } = attack("grabs")
-    playUntil(run, () => lord.mood === "strike")
-    const { sleeve } = tallIn(run)
-    if (!sleeve) throw new Error("There is no sleeve")
-    const { left, right, bottom } = cuffBox(sleeve)
-    run.hero.x = sleeve.side > 0 ? left - 90 : right + 90
-    run.hero.y = bottom
-    run.hero.facing = sleeve.side
-    hurtFoe(run, lord, 20, sleeve.side, { kind: "swing" })
-    expect(tallIn(run).gasps).toBeGreaterThan(0)
+  it("gets a knot in his sleeve from a blow at the cuff, and from no other", () => {
+    const isKnotted = (isTowards: boolean) => {
+      const { run, lord } = attack("grabs")
+      playUntil(run, () => lord.mood === "strike")
+      const { sleeve } = tallIn(run)
+      if (!sleeve) throw new Error("There is no sleeve")
+      const { left, right, bottom } = cuffBox(sleeve)
+      const way = isTowards ? sleeve.side : sleeve.side > 0 ? -1 : 1
+      run.hero.x = sleeve.side > 0 ? left - 90 : right + 90
+      run.hero.y = bottom
+      run.hero.facing = way
+      hurtFoe(run, lord, 20, way, { kind: "swing" })
+      return tallIn(run).gasps > 0
+    }
+    expect(isKnotted(true)).toBe(true)
+    expect(isKnotted(false)).toBe(false)
   })
 
   it("spares who is in the air as he snaps back", () => {

@@ -49,8 +49,8 @@ const FRESH: Readonly<Record<number, readonly AttackName[]>> = {
 }
 const KNOWN: Readonly<Record<number, readonly AttackName[]>> = {
   0: ["shuts", "grabs", "drops"],
-  1: ["shuts", "grabs", "drops", "leans"],
-  2: ["shuts", "shuts", "grabs", "drops", "leans"],
+  1: ["shuts", "grabs", "drops", "leans", "leans"],
+  2: ["shuts", "shuts", "grabs", "drops", "leans", "leans"],
 }
 
 /** Less than this is nothing, as such parts never add up quite. */
@@ -88,6 +88,9 @@ const gasp = (foe: Foe, run: Run) => {
 /** So far under the feet his drawer still is as a plunge meets him, and his lip under his nose. */
 const UNDER = { drawer: 70, lip: 190 }
 
+/** So far ahead of one a blow still meets his cuff. */
+const CUFF_REACH = 200
+
 /** Whether this blow was the answer to what he is doing. */
 const isAnswered = (foe: Foe, { hero }: Run, kind: BlowKind) => {
   const tall = tallOf(foe)
@@ -99,9 +102,14 @@ const isAnswered = (foe: Foe, { hero }: Run, kind: BlowKind) => {
     return kind === "plunge" && overlaps(below, frontOf(tall, tall.which))
   }
   if (attack !== "grabs" || mood !== "strike" || !tall.sleeve) return false
-  const reach = 260
-  const near = { left: left - reach, right: right + reach, top, bottom }
-  return overlaps(near, cuffBox(tall.sleeve))
+  // Only who strikes at the cuff has answered it, and not who was at a lock just then.
+  const ahead = {
+    left: hero.facing > 0 ? left : left - CUFF_REACH,
+    right: hero.facing > 0 ? right + CUFF_REACH : right,
+    top,
+    bottom,
+  }
+  return overlaps(ahead, cuffBox(tall.sleeve))
 }
 
 /** So fast he throws up whoever is on him as a storey is won, which is half of the next. */

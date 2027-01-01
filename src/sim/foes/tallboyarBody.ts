@@ -251,6 +251,20 @@ export const cuffBox = ({ x, y }: Pick<Sleeve, "x" | "y">): Box => ({
   bottom: y + CUFF.height / 2,
 })
 
+/** So far under somebody who jumps a drawer is still the one that they came from. */
+const BELOW = 260
+
+/** The drawer that the hero stands on, or is over as it jumps, or -1. */
+export const drawerBelow = (tall: Tall, { hero }: Pick<Run, "hero">) => {
+  const ledges = ledgesOn(tall).slice(0, DRAWERS.length)
+  const highest = ledges.reduce((best, { left, right, y }, i) => {
+    const isOver = hero.x > left && hero.x < right
+    const isNear = y > hero.y - 2 && y < hero.y + BELOW
+    return isOver && isNear && y < (ledges[best]?.y ?? Infinity) ? i : best
+  }, -1)
+  return highest < 0 ? drawerUnder(tall, { hero }) : highest
+}
+
 /** The drawer that the hero stands on, or -1. */
 export const drawerUnder = (tall: Tall, { hero }: Pick<Run, "hero">) => {
   if (!hero.isGrounded) return -1

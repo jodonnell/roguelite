@@ -7,7 +7,7 @@ import {
   CUFF,
   cuffBox,
   DRAWERS,
-  drawerUnder,
+  drawerBelow,
   frontOf,
   isOut,
   LIP,
@@ -50,7 +50,7 @@ const shuts: Attack = {
   windupSteps: 46,
   restSteps: 40,
   suits(tall, run) {
-    const under = drawerUnder(tall, run)
+    const under = drawerBelow(tall, run)
     // What he shuts is never so high that one falls further than two steps.
     return (
       under >= 0 &&
@@ -58,7 +58,7 @@ const shuts: Attack = {
       !tall.stuck.includes(under)
     )
   },
-  choose: (tall, run) => ({ which: drawerUnder(tall, run) }),
+  choose: (tall, run) => ({ which: drawerBelow(tall, run) }),
   strike({ which, shut }, _, steps) {
     if (steps >= SNAPS_FOR) return null
     if (steps > 1) return {}
@@ -144,7 +144,7 @@ const SNAP_STEPS = 9
 const leans: Attack = {
   windupSteps: 82,
   restSteps: 40,
-  suits: (tall, run) => drawerUnder(tall, run) >= 0,
+  suits: (tall, run) => drawerBelow(tall, run) >= 0,
   // He leans over to where somebody hangs on him.
   choose: (_, { hero }) => ({
     which: hero.x < (WALLS[0] + WALLS[1]) / 2 ? 0 : 1,
