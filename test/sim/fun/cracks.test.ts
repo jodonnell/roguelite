@@ -58,6 +58,14 @@ describe("the window", () => {
     expect(cracksOf(run).broke).toBe(1)
   })
 
+  it("stays whole where only few cracks are", () => {
+    const run = trying("crack", "bellguard", [["candleback", 110]])
+    crackAll(run, 1)
+    press(run, {}, 60)
+    press(run, { dash: true }, 40)
+    expect(cracksOf(run).broke).toBe(0)
+  })
+
   it("cuts harder, the more cracks hang together", () => {
     const run = trying("crack", "bellguard")
     expect(harmOfBreak(run, 5)).toBeGreaterThan(2 * harmOfBreak(run, 1))

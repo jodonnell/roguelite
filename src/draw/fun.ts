@@ -2,7 +2,12 @@ import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Boo } from "@/src/sim/fun/boo"
 import { shouts } from "@/src/sim/fun/boo"
-import { type Crack, CRACK_LASTS, type Cracks } from "@/src/sim/fun/cracks"
+import {
+  BREAKS_FROM,
+  type Crack,
+  CRACK_LASTS,
+  type Cracks,
+} from "@/src/sim/fun/cracks"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { clamp01, placeOf, smooth } from "./between"
@@ -135,7 +140,8 @@ const createCracksView = () => {
       for (const crack of fun.cracks) {
         const left = clamp01((CRACK_LASTS - crack.age) / FADES)
         // Brighter, the more hang together: so one sees what is worth a dash.
-        const much = clamp01((crack.size - 1) / 7)
+        const isReady = crack.size >= BREAKS_FROM
+        const much = isReady ? clamp01(0.3 + crack.size / 11) : 0
         const beats = 0.85 + 0.15 * Math.sin(time * (0.08 + much * 0.16))
         const isLit = crack.fuse !== null
         trace(halo, crack, alpha).stroke({
@@ -154,8 +160,8 @@ const createCracksView = () => {
         })
         trace(pen, crack, alpha).stroke({
           color: isLit ? "#ffffff" : color,
-          width: isLit ? 6 : 4 + much * 3,
-          alpha: left,
+          width: isLit ? 6 : 3.5 + much * 3.5,
+          alpha: left * (isReady || isLit ? 1 : 0.55),
           join: "round",
           cap: "round",
         })
@@ -353,8 +359,8 @@ const hintOf = ({ fun, rooms, at }: Run): string => {
   if (!fun || rooms[at].foes.length === 0) return ""
   if (fun.name === "crack") {
     if (fun.broke > 0) return ""
-    return fun.cracks.some(({ age }) => age > 30)
-      ? "Dash through a crack: it breaks."
+    return fun.cracks.some(({ size }) => size >= BREAKS_FROM)
+      ? "Dash through the bright cracks: they break!"
       : "Your hits crack the window."
   }
   if (fun.oops > 0 || fun.frightened > 2) return ""

@@ -10,8 +10,8 @@ import { tell } from "./fun"
 import { type Line, type Point, shapes } from "./shapes"
 
 /*
- * Each blow that lands leaves a crack in the window, there where the fight is. Dash
- * through one, and it breaks with all that it touches: that cuts whoever stands there.
+ * Each blow that lands leaves a crack in the window, there where the fight is. Once a few
+ * hang together, a dash through them breaks them all: that cuts whoever stands there.
  */
 
 export type Crack = Readonly<{
@@ -59,6 +59,8 @@ const MOST_CRACKS = 12
 const SET_STEPS = 14
 /** So near to each other, two cracks are one. */
 const TOUCHES = 34
+/** Fewer than so many don't break, so that a dash to dodge doesn't waste them. */
+export const BREAKS_FROM = 3
 /** From one piece to the next, so that it is seen to run. */
 const RUNS_FOR = 4
 /** So near to it, one is cut. */
@@ -255,7 +257,10 @@ export const stepCracks = (run: Run, fun: Cracks) => {
     const way = wayOfHero(run)
     const met = fun.cracks.find(
       (crack) =>
-        crack.fuse === null && crack.age >= SET_STEPS && isOnCrack(crack, way),
+        crack.fuse === null &&
+        crack.size >= BREAKS_FROM &&
+        crack.age >= SET_STEPS &&
+        isOnCrack(crack, way),
     )
     if (met) light(run, fun, met)
   }
