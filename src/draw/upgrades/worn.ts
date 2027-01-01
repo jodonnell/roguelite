@@ -120,24 +120,25 @@ export const createWornView = (): WornView => {
 
   /** It flies behind in a dash. With the second, its other end does as well. */
   const swallowRibbon: Wears = ({ run, now, spots: { back } }, level) => {
-    const { facing, move } = run.hero
+    const { facing, vx, move } = run.hero
     if (move !== "dash") return
+    const behind = -(Math.sign(vx) || facing)
     for (let end = 0; end < level; end += 1) {
       const way = end ? 1 : -1
       const wave = Math.sin(now * 0.7 + end * 2) * 12
-      const from = { x: back.x, y: back.y + 14 * end }
+      const from = { x: back.x, y: back.y - 26 + 20 * end }
       for (const [width, color] of [
-        [13, INK],
-        [7.5, end ? "#bfe8ff" : "#4fb4ff"],
+        [17, INK],
+        [10, end ? "#bfe8ff" : "#4fb4ff"],
       ] as const) {
         under
           .moveTo(from.x, from.y)
           .bezierCurveTo(
-            from.x - facing * 50,
+            from.x + behind * 70,
             from.y + way * 22 + wave,
-            from.x - facing * 100,
+            from.x + behind * 140,
             from.y - way * 18 - wave,
-            from.x - facing * 150,
+            from.x + behind * 210,
             from.y + way * 16 + wave,
           )
           .stroke({ color, width, cap: "round" })
