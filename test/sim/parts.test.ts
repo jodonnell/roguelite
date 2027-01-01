@@ -129,6 +129,16 @@ describe.each(numbers)("part %i", (part) => {
     }
   })
 
+  it("has somebody in every hall", () => {
+    for (const seed of SEEDS) {
+      const { castle, rooms: inside } = newRun({ seed, part, gone: MANY_GONE })
+      for (const [room, { template }] of castle.rooms.entries()) {
+        if (rooms[template].kind !== "hall") continue
+        expect(inside[room].foes.length, template).toBeGreaterThan(0)
+      }
+    }
+  })
+
   it("has only rooms that are at home there", () => {
     for (const castle of all) {
       for (const name of templatesIn(castle)) {
