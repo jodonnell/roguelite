@@ -48,6 +48,7 @@ import { clearedFilms } from "./clearing"
 import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
+import { fightScenes } from "./fights"
 import { quirkScenes } from "./quirks"
 import { farFeathers } from "./farFeathers"
 import { anglerFilms } from "./angler"
@@ -1226,6 +1227,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...millerScenes,
   ...bargainScenes,
   ...thornScenes,
+  ...fightScenes,
   ...moveFilms,
   ...filmsOfArms({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),

@@ -13,6 +13,7 @@ import type { Run } from "@/src/sim/state"
 import { type Camera, createCamera, sizeOfRoom } from "./camera"
 import { isSwept } from "@/src/sim/sweep"
 import { createCastleView } from "./castle"
+import { heldTint, holdsBack, isFought } from "./clear"
 import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
@@ -98,6 +99,8 @@ type RoomView = Readonly<{
    * pixel of the stage is so many `pixels` of the screen wide.
    */
   draw: (run: Run, alpha: number, pixels: number) => Camera
+  /** How far all that is no part of the fight holds back now, from 0 to 1. */
+  held: () => number
   /** The middle of the window of this room, once its glass is there. */
   window: () => Place | null
   /** How the picture draws back when the castle is won. */
@@ -319,6 +322,8 @@ export const createRoomView = (): RoomView => {
   let time = 0
   let noteSteps = 0
   let lookSteps = 0
+  /** How far there is a fight, that the room holds back for. */
+  let fight = 0
   /** How still the room is: 1 when nothing is left to fight. */
   let calm = 1
 
@@ -782,6 +787,7 @@ export const createRoomView = (): RoomView => {
         if (!store.upload(renderer, names)) break
       }
     },
+    held: () => fight * holdsBack(),
     window: () => shown?.frame?.window ?? null,
     ending(run, alpha) {
       const { x, y, scale } = seen
@@ -828,6 +834,10 @@ export const createRoomView = (): RoomView => {
         shown.hasNewLight = false
         scene.showAlight(shown.alight, shown.frame.airColumns)
       }
+      const held = fight * holdsBack()
+      scene.hold(held)
+      hush.draw(run)
+      hangings.view.tint = heldTint(held)
       // At the end the whole room is seen from afar, and a blow shakes it.
       scene.look(seen, run.ending ? Infinity : SHAKEN)
       const light = shown?.isClear ? 1 : 0.55
@@ -843,8 +853,10 @@ export const createRoomView = (): RoomView => {
       if (shown?.run !== run || shown.at !== run.at || shown.grid !== grid) {
         seen = camera.at(1)
         enter(run)
+        fight = isFought(run) ? 1 : 0
       }
       if (!shown) return
+      fight += ((isFought(run) ? 1 : 0) - fight) * CALM_SPEED
       castle.step(run, small)
       collect(run)
       lookSteps += 1
@@ -855,7 +867,6 @@ export const createRoomView = (): RoomView => {
       }
       show(run, shown)
       scene.step()
-      hush.step(run)
       dread = dreadOf(run)
       lights.step(run)
       arrival.step(run)

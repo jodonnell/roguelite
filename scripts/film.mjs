@@ -6,7 +6,8 @@
  *   npm run film last hurt              only those that have this in their name
  *
  * After `--`, `--calm` films them without shaking and with fewer flashes, `--size=1280x720`
- * sets how large, `--every=2` takes only each second step, and `--root=../other` films
+ * sets how large, `--foes=off` chooses how foes stand out (see `src/draw/clear.ts`),
+ * `--every=2` takes only each second step, and `--root=../other` films
  * another copy of the game, to compare them.
  * They land in node_modules/.cache/film, or in the folder that OUT names: a clip of each,
  * and a folder with its pictures.
@@ -32,7 +33,7 @@ const [width, height] = option("size", "960x540").split("x").map(Number)
 const studio = await openStudio({
   root,
   out,
-  page: "scripts/film/index.html",
+  page: `scripts/film/index.html?foes=${option("foes", "")}`,
   size: { width, height },
 })
 
