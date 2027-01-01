@@ -154,7 +154,7 @@ const lunges = [1, -1, 0].flatMap((way) => [
   plan({ way, after: 0, turnAt: 8, attackAt: 9 }),
 ])
 const ripostes = [1, -1, 0].flatMap((way) =>
-  [0, 5].flatMap((dashAt) => [
+  [0, 5, 10].flatMap((dashAt) => [
     plan({ way, dashAt, attackAt: dashAt + 5 }),
     plan({ way, dashAt, attackAt: dashAt + 14 }),
   ]),
