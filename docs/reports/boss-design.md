@@ -1,7 +1,5 @@
 # The boss designer, round 4
 
-Earlier rounds are in git, at "Done: boss-design", "... 2" and "... 3".
-
 ## Measured with bots, before → after
 
 Middling bots with one life, 3 fights for each hero before and 9 after for these two. So 10% up or down is chance. "Dry" is the longest wait in
@@ -36,9 +34,7 @@ Left alone: Tollcrab (22% won), pair (33%), Eiderdowager (30%), Bridegone (52%),
 **Do they learn?** Too little. The page tells which blow it was, and the Husband has a hint for who asks. Nothing tells the **answer** to the blow that felled one.
 Put that on the page, in six words ("The cuff can be struck."), with how far one got. `claude/why-hit` is at that page: I left it alone.
 
-## The new lords
-
-By middling bots, 2 fights a hero, in their last versions.
+## The new lords, by middling bots, 2 fights a hero
 
 | Lord            | Seconds | Dry | Won | From afar | Beginners | Verdict                                                                  |
 | --------------- | ------- | --- | --- | --------- | --------- | ------------------------------------------------------------------------ |
@@ -56,7 +52,7 @@ By middling bots, 2 fights a hero, in their last versions.
 ## What is weak
 
 1. **Nobody has felt this,** and I can't hear the sounds.
-2. The Hundredwight still has waits of 6 to 8 seconds for bellguard, foxglove and angler. Aim: 5. All was measured before the last merge of main.
+2. The Hundredwight still has waits of 6 to 8 seconds for bellguard, foxglove and angler. Aim: 5. On top of the newest main: 52 s, dry 6.1, 59% won (Tallboyar 38 s, 6.9, 54%).
 3. His rage is for nothing: in his part of the castle each blow already takes the most that one may, so two fell a hero. He is hard only by that.
 4. The Stenotaph is now the weakest: 89 seconds, the bellguard 132, and no beginner wins. It should be next.
 
