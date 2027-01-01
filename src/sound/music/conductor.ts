@@ -53,7 +53,7 @@ const ANEW: ReadonlySet<PieceName> = new Set(["boss", "home", "cameHome"])
 const PLAIN = { group: null, times: 1 }
 
 /** Nobody counts evenly: the beat leans on, and holds back. */
-const lean = (beat: number) =>
+export const lean = (beat: number) =>
   beat + 0.09 * Math.sin((beat * Math.PI) / 8) + 0.05 * Math.sin(beat * 0.61)
 
 /** What the chord stands on at a beat. */

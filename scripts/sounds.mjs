@@ -9,6 +9,8 @@
  *   npm run sounds crowd             twenty at once, over the music
  *   npm run sounds tales             a minute each of the music with the hunter, and coming home
  *   npm run sounds tales hunted      only this one of them
+ *   npm run sounds sketches          music to choose from, which isn't in the game, equally loud
+ *   npm run sounds sketches closer   only this one of them, or a piece that is in the game
  *
  * They land in node_modules/.cache/sounds, or in the folder that OUT names.
  */
@@ -20,6 +22,7 @@ import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { createServer } from "vite"
 import { SCENES } from "./sounds/scenes.mjs"
+import { encodeEqually } from "./sounds/equally.mjs"
 import { pageOf } from "./sounds/listen.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
@@ -57,19 +60,23 @@ const encode = (data, file) =>
     { input: Buffer.concat(data.map((one) => Buffer.from(one, "base64"))) },
   )
 
-/** Writes what the left and the right ear hear, as an mp3 file in stereo. */
-const encodeBoth = ([left, right], file) => {
+/** What the left and the right ear hear, sample by sample in turn. */
+const weave = ([left, right]) => {
   const sides = [left, right].map((one) => Buffer.from(one, "base64"))
   const both = Buffer.alloc(sides[0].length * 2)
   for (let i = 0; i < sides[0].length; i += 2) {
     sides.forEach((side, nth) => side.copy(both, (i + nth) * 2, i, i + 2))
   }
+  return both
+}
+
+/** Writes what both ears hear, as an mp3 file in stereo. */
+const encodeBoth = (sides, file) =>
   execFileSync(
     "ffmpeg",
     `-v error -y -f s16le -ar 44100 -ac 2 -i - -b:a 128k ${file}`.split(" "),
-    { input: both },
+    { input: weave(sides) },
   )
-}
 
 const makePage = async (page, group) => {
   const { data, starts, seconds } = await page.evaluate(
@@ -167,6 +174,22 @@ try {
         const file = `${out}/${name}${only ? `-${only}` : ""}.mp3`
         encodeBoth(both, file)
         console.log(file)
+      }
+    }
+    await Promise.all(pages.map(makeAll))
+  }
+  if (words.includes("sketches")) {
+    const named = words.filter((word) => word !== "sketches")
+    const all = await page.evaluate(() => globalThis.sounds.sketches())
+    const names = named.length > 0 ? named : all
+    const makeAll = async (one) => {
+      for (let name = names.shift(); name; name = names.shift()) {
+        const sides = await one.evaluate(
+          (sketch) => globalThis.sounds.renderSketch(sketch),
+          name,
+        )
+        const file = `${out}/${name}.mp3`
+        console.log(file, encodeEqually(weave(sides), file))
       }
     }
     await Promise.all(pages.map(makeAll))
