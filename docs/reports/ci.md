@@ -75,7 +75,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 4 | a94f8a30 | 6810 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
 | 6 | 6c0914dc | 9005 | 134 to 159 s; 211 s on a slow day | the run through the castle, what the browser tests paint and draw, the search of rooms |
 | 7 | 4567aa0a | 11955 | 137 and 173 s, and next to nothing for a commit that has passed; 214 to 377 s before | testing the same commit twice, the thoughts of the bots, castles drawn again and again, bots that hold on to chance |
-| 8 | d72f1ca2 | 12827 | `claude/joined`: 146 and 209 s, 188 to 272 s before; a working branch: one job of 131 to 218 s in place of five with some 650 s together | fewer runs for working branches, unit tests that share processes, what is fetched, the formatter |
+| 8 | d72f1ca2 | 12827 | `claude/joined`: 146, 209, 226 and 244 s, 188 to 272 s before; a working branch: one job of 131 to 218 s in place of five with some 650 s together | fewer runs for working branches, unit tests that share processes, what is fetched, the formatter |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -167,6 +167,13 @@ had just failed on `claude/secret-mends`. Left for those who know them:
 | `foes/stenotaph`, `foes/stenotaphIdeas`: only as a warhorse | failed in 1 of 4 |
 | `quirks/fallen`, all four | that the first foe in the first room falls at once and leaves something |
 | `hunter/nearing`, `lucky/chase`, `secrets/kinds` (the stray key) | not looked into |
+
+**A batch is hardly quicker yet, and that is up to the machines.** They differ by up to two times: the same castle took 64 s on one and 128 s on
+another in the same batch, so one part took 100 s and another 199 s. Which one gets a slow machine can't be foreseen. More parts would help a
+little, at the price of more machines. I left it at three.
+
+**Whoever joins the branches cancels all other runs then,** also those for a "Done: ...". My own last one was cancelled twice. The batch tests
+it all again, so nothing gets through, but a cancelled run says nothing about its branch.
 
 Not checked: how long branches wait once all forty push. When I wrote this, several still had the old workflow, which begins five jobs. They
 get the new one only by merging `main`.
