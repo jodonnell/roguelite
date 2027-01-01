@@ -113,7 +113,7 @@ export const pageClimb: Character = {
     // Ribbons that somebody has laid in to know where they were
     range(0, 4).forEach((i) => {
       const [x, y] = [
-        [12.2, 22.3],
+        [12.2, 22.9],
         [17, 25.3],
         [21.8, 16.3],
         [8.6, 13.3],
