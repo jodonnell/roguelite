@@ -49,7 +49,13 @@ const HURRY = 27
 const MOST_HURRY = 4
 /** It gets faster by at most so much in a step, or it would snap after who falls. */
 const SPEED_UP = 3
-/** But for who would be so near to the edge, or out of the picture. */
+/** And slower by at most so much more. */
+const SLOW_DOWN = 6
+/** But for who would be so near to the edge, or out of the picture: the farther, the more. */
+const URGE = 0.3
+const MOST_SPEED_UP = 14
+/** Whoever is put down elsewhere by so much is looked at there at once. */
+const LOST = 500
 const LAST_EDGE = { x: 90, y: 75 }
 /** Round a corner it goes a little too far, and is stopped by the wall. */
 const PAST_CORNER = 80
@@ -419,20 +425,31 @@ export const createCamera = () => {
         })
       }
       // It brakes in time for where it is going, such as the end of the room.
-      const softly = (to: number, at: number, by: number, end: number) => {
-        const faster = Math.abs(by) + SPEED_UP
+      const softly = (
+        to: number,
+        at: number,
+        by: number,
+        end: number,
+        up: number,
+      ) => {
+        const faster = Math.abs(by) + up
         const isOnItsWay = !isBlocked && (to - at) * (end - at) > 0
-        const braked = Math.sqrt(2 * SPEED_UP * Math.abs(end - at))
+        const braked = Math.sqrt(2 * up * Math.abs(end - at))
         const most = isOnItsWay ? Math.min(faster, braked) : faster
-        return at + clamp(to - at, -most, most)
+        const way = clamp(to - at, -most, most)
+        // It doesn't stop dead either.
+        return at + clamp(way, by - up - SLOW_DOWN, by + up + SLOW_DOWN)
       }
-      const soft = slide(free, from, {
-        x: softly(next.x, now.x, before.x, goal.x),
-        y: softly(next.y, now.y, before.y, goal.y),
-      })
-      const isSeen =
-        farBetween(soft, withHero(soft, body, scale, LAST_EDGE)) < 0.01
-      if (isSeen) next = soft
+      const softBy = (up: number) =>
+        slide(free, from, {
+          x: softly(next.x, now.x, before.x, goal.x, up),
+          y: softly(next.y, now.y, before.y, goal.y, up),
+        })
+      // The nearer the hero is to the edge, the harder it may start.
+      const soft = softBy(SPEED_UP)
+      const missed = farBetween(soft, withHero(soft, body, scale, LAST_EDGE))
+      if (missed < LOST)
+        next = softBy(Math.min(MOST_SPEED_UP, SPEED_UP + missed * URGE))
       speed = { x: next.x - now.x, y: next.y - now.y }
       now = {
         ...next,
