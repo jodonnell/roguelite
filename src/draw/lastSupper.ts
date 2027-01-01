@@ -18,12 +18,15 @@ const SAYS = [
   { text: "Oh. I am sitting.", from: 10, until: 74 },
   { text: "It is cold. And delicious!", from: 90, until: 230 },
 ] as const
+/** So far his words stay away from the sides of the hall. */
+const MARGIN = 7 * CELL
 /** His plate comes down to him so late, and then he eats. */
 const SERVED = 50
 const EATS = 84
 
 type Scene = Readonly<{
   foe: Foe
+  wide: number
   him: FoeFigure
   supper: Container
   says: readonly Text[]
@@ -40,7 +43,7 @@ export const createLastSupperView = () => {
     scene = null
   }
 
-  const begin = (x: number, y: number) => {
+  const begin = (x: number, y: number, wide: number) => {
     clear()
     age = 0
     const foe = createFoe("butlerfly", 0, x, y)
@@ -51,7 +54,7 @@ export const createLastSupperView = () => {
       words(text, 0, 0, { size: 42, color: "#fff2d0", hasEdge: true }),
     )
     view.addChild(him.view, supper, ...says)
-    scene = { foe, him, supper, says }
+    scene = { foe, wide, him, supper, says }
   }
 
   return {
@@ -62,7 +65,7 @@ export const createLastSupperView = () => {
         if (event.type === "foeFell" && event.kind === "butlerfly") {
           const { grid } = run.rooms[run.at]
           // Under the table, and not on it.
-          begin(event.x, (grid.length - 2) * CELL)
+          begin(event.x, (grid.length - 2) * CELL, grid[0].length * CELL)
         }
       }
       if (!scene || run.freeze > 0) return
@@ -74,7 +77,7 @@ export const createLastSupperView = () => {
     },
     draw(_: Run, alpha: number) {
       if (!scene) return
-      const { foe, him, supper, says } = scene
+      const { foe, wide, him, supper, says } = scene
       him.draw(foe, alpha)
       const now = age + alpha
       const comes = Math.min(1, Math.max(0, (now - SERVED) / 26))
@@ -88,7 +91,9 @@ export const createLastSupperView = () => {
         const { from, until } = SAYS[i]
         const seen = Math.min(1, (now - from) / 8, (until - now) / 12)
         text.alpha = Math.max(0, seen)
-        text.position.set(foe.x, foe.y - 276)
+        // All of it is to be read, also beside a wall.
+        const x = Math.min(Math.max(foe.x, MARGIN), wide - MARGIN)
+        text.position.set(x, foe.y - 276)
       })
     },
   }

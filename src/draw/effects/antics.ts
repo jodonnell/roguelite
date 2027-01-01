@@ -146,7 +146,7 @@ const antics: Readonly<
     totters(at, { ring, glow, say }) {
       ring(atTray(at), 130, GOLD, 16)
       glow(atTray(at), 170, "#ffe27a", 16)
-      say("Oh no. Oh no!", overHead(at), { color: "#ffe27a", size: 1.1 })
+      say("Oh no! Oh no!", overHead(at), { color: "#ffe27a", size: 1.1 })
     },
     crashes(at, { burst, crack, ring, shakeBy }) {
       const top = atTray(at)
@@ -169,7 +169,7 @@ const antics: Readonly<
     lights(at, { burst, glow, say, shakeBy }) {
       burst(at, { count: 16, colors: FIRE, vy: -9, speed: 7, gravity: -0.05 })
       glow(at, 200, FIRE[0], 20)
-      say("And now: dessert!", overHead(at), { color: CREAM, size: 1 })
+      say("Time for dessert!", overHead(at), { color: CREAM, size: 1 })
       shakeBy(8)
     },
     grips(at, { ring }) {
