@@ -1,0 +1,45 @@
+import { WAKE_STEPS } from "@/src/sim/foes/butlerfly"
+import { disc } from "../foes/pieces"
+import { brim } from "../quirks/brim"
+import type { LordLook } from "./look"
+
+export const butlerfly: LordLook<"butlerfly"> = {
+  deeds: {
+    china: ["Served", "flying china"],
+    cloche: ["Bowled over", "silver dome"],
+    napkin: ["Flicked off", "folded napkin"],
+    above: ["Waited on", "dinner from above"],
+    cloth: ["Cleared away", "tablecloth trick"],
+    pudding: ["Had for dessert", "burning pudding"],
+  },
+  says: {
+    comes: [
+      "# sent nothing back. Here is my",
+      "# had seconds of my",
+      "Compliments of #: my",
+    ],
+    pleased: ["# didn't finish, either.", "I laid a place next to #."],
+  },
+  falls: [
+    "The Butlerfly sat down. It was the first time.",
+    "Dinner is over. Nobody has to come any more.",
+    "He broke the whole set, and slept very well.",
+  ],
+  wakeSteps: WAKE_STEPS,
+  parting: {
+    most: "clatters",
+    but: { sails: ["farTail", "nearTail", "napkin"] },
+  },
+  ends: "sits down",
+  /** The dome of a dinner for one. */
+  hat: ([, plum, , bow, metal]) => [
+    disc(0, -31, 5, 5, bow, { outer: 3, light: 1.3 }),
+    {
+      points: [-23, -4, -20, -18, -10, -27, 10, -27, 20, -18, 23, -4],
+      colors: [metal],
+      outer: 4,
+      light: 1.25,
+    },
+    brim(plum, 27),
+  ],
+}

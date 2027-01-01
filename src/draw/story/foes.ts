@@ -1,7 +1,9 @@
 import type { FoeName } from "@/src/sim/foes"
+import { ofLords } from "../lords"
 
-/** What is only true of one kind of foe, as it falls. */
+/** What is only true of one kind of foe, as it falls. Lords bring their own: see `lords/`. */
 export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
+  ...ofLords("falls"),
   battledore: [
     "Game, set, and splinters.",
     "The Battledore was beaten at its own game.",
@@ -11,16 +13,6 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% closed the book for good.",
     "The Biter ended in the middle of a sentence.",
     "It was a gripping read, mostly of the leg.",
-  ],
-  bridegone: [
-    "The Bridegone stopped. He hadn't planned for that.",
-    "She had run too. He is off to ask her which way.",
-    "A hundred years late, and still not dressed for it.",
-  ],
-  butlerfly: [
-    "The Butlerfly sat down. It was the first time.",
-    "Dinner is over. Nobody has to come any more.",
-    "He broke the whole set, and slept very well.",
   ],
   buttress: [
     "The Buttress no longer holds anything up.",
@@ -102,11 +94,6 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "That was the last step. It was a small one.",
     "% showed it the boot.",
   ],
-  insomniarch: [
-    "The Insomniarch is asleep. Do close the door softly.",
-    "He got to three sheep. It was his best night yet.",
-    "Three hundred years awake, and then somebody was quiet.",
-  ],
   lumbago: [
     "The Lumbago lay down flat, on doctor's orders.",
     "% put its back out, and then its light.",
@@ -116,16 +103,6 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Moonbob set, a little early.",
     "Down came the moon, with a small bob.",
     "There is one night less this month.",
-  ],
-  nobody: [
-    "Nobody was hurt. % is very sorry.",
-    "Nobody lost, and everybody was glad.",
-    "Who was under the bed? Nobody. He came out.",
-  ],
-  notarantula: [
-    "The Notarantula left everything to herself. It was about time.",
-    "She took off her spectacles, all four pairs.",
-    "The Notarantula is up on her own tree now. % held the ladder.",
   ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",
@@ -177,11 +154,6 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Ink everywhere, and nothing written.",
     "That will not come out of the rug.",
   ],
-  stenotaph: [
-    "The Stenotaph had the last word. It was his own.",
-    "For once somebody wrote something about him.",
-    "He took it all down, and then % took him down.",
-  ],
   sockdolager: [
     "The Sockdolager is out of breath, for good.",
     "The other one of the pair has been told.",
@@ -192,40 +164,10 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "It was cut short, by about a head.",
     "Measured twice, said %, and hit once.",
   ],
-  tollcrab: [
-    "The Tollcrab waived the toll.",
-    "The great bell cracked, and % took the credit.",
-    "It had asked for change, and got it.",
-  ],
   eavesdropper: [
     "The Eavesdropper has heard enough.",
     "It heard that coming. It heard everything coming.",
     "It hung on every word, and then let go.",
-  ],
-  eiderdowager: [
-    "The Eiderdowager was put to bed.",
-    "There were feathers until Thursday.",
-    "She came apart at the seams. It had been a long evening.",
-  ],
-  tallboyar: [
-    "The Tallboyar had nothing left to hide.",
-    "% went through his drawers, from the bottom to the top.",
-    "Six hundred socks found each other that night.",
-  ],
-  hundredwight: [
-    "The Hundredwight went up. Nobody has seen him come down.",
-    "The moon rose a little late that evening, and a little higher.",
-    "It was a great weight off everybody, and off him most of all.",
-  ],
-  huffkin: [
-    "Huffkin was out of breath, for good this time.",
-    "The bellows sighed. It was the last sigh in them.",
-    "He had huffed. It had not been enough.",
-  ],
-  treble: [
-    "Dame Treble ended on a high note.",
-    "The fat pipes were spared. The tall one was not.",
-    "Nobody asked for an encore.",
   ],
   vespergilt: [
     "The Vespergilt has been cashed in.",

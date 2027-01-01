@@ -1,0 +1,47 @@
+import { disc } from "../foes/pieces"
+import { CRACK } from "../glass/windows/crackedBell"
+import { brim } from "../quirks/brim"
+import type { LordLook } from "./look"
+
+export const huffkin: LordLook<"huffkin"> = {
+  isOwnName: true,
+  deeds: {
+    barge: ["Bounced", "belly barge"],
+    puffs: ["Dusted off", "dusty cough"],
+    chord: ["Blown over", "big oompah"],
+    pogo: ["Trampled", "organ-pipe pogo"],
+    rope: ["Tripped up", "skipping rope"],
+    umbrella: ["Rained off", "musical rain"],
+  },
+  says: {
+    comes: [
+      "Knew a #, once. Then came my",
+      "# never saw it coming: my",
+      "By request of the late #, my",
+    ],
+    pleased: ["Ha! Just like #!", "Dame! It worked again!"],
+  },
+  felled: "Huffkin huffed, and # was puffed right out of the castle.",
+  falls: [
+    "Huffkin was out of breath, for good this time.",
+    "The bellows sighed. It was the last sigh in them.",
+    "He had huffed. It had not been enough.",
+  ],
+  glimmers: CRACK,
+  parting: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
+  /** The top of a pair of bellows, with its folds. */
+  hat: ([a, b, c, d]) => [
+    {
+      points: [
+        -21, 0, -25, -7, -18, -13, -22, -20, -12, -29, 12, -29, 22, -20, 18,
+        -13, 25, -7, 21, 0,
+      ],
+      colors: [a, b ?? a],
+      outer: 4,
+      light: 1.1,
+      cut: (_, y) => Math.floor(-y / 9),
+    },
+    brim(c ?? a, 27),
+    disc(0, -33, 7, 6, d ?? c ?? a, { outer: 3, light: 1.3 }),
+  ],
+}

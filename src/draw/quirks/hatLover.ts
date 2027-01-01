@@ -6,9 +6,12 @@ import { isDart } from "@/src/sim/spells/paperDart"
 import { coronet, DARK_GOLD, GOLD } from "../champions/dress"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
-import type { Glass, Shape } from "../glass/paintPart"
+import type { Glass } from "../glass/paintPart"
 import { createPart, preloadGlass } from "../glass/part"
+import { ofLords } from "../lords"
+import type { HatOf } from "../lords/look"
 import { createSpring } from "../spring"
+import { brim, half } from "./brim"
 import type { QuirkLook } from "./look"
 
 /*
@@ -16,16 +19,9 @@ import type { QuirkLook } from "./look"
  * about as wide as the box in which the rules let them be hit.
  */
 
-const brim = (color: string, wide = 27): Shape => ({
-  points: [-wide, 3, -wide + 3, -4, wide - 3, -4, wide, 3, 0, 6],
-  colors: [color],
-  light: 1.1,
-  outer: 4,
-})
-const half = (x: number) => (x < 0 ? 0 : 1)
-
-type Colors = readonly string[]
-const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
+/** Lords bring their own: see `lords/`. */
+const SHAPES: Readonly<Record<FoeName, HatOf>> = {
+  ...ofLords("hat"),
   /** The hoop of a racket, with its strings. */
   battledore: ([wood, light, string, grip]) => [
     {
@@ -257,92 +253,6 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     disc(-26, 0, 8, 7, wig, { outer: 3, light: 1.1 }),
     disc(26, 0, 8, 7, wig, { outer: 3, light: 1.1 }),
   ],
-  /** A small cushion of patches with a button, and a fluff of down that got out. */
-  eiderdowager: ([a, b, c, gold]) => [
-    disc(-23, -20, 9, 8, "#fff6dc", { outer: 3, light: 1.2 }),
-    {
-      points: [
-        -27, -1, -23, -12, -28, -25, -12, -22, 0, -25, 12, -22, 28, -25, 23,
-        -12, 27, -1, 12, -3, 0, 1, -12, -3,
-      ],
-      colors: [a, b ?? a, c ?? a],
-      outer: 4,
-      light: 1.1,
-      cut: (x, y) => half(x) + (y < -13 ? 1 : 0),
-    },
-    disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
-  ],
-  /** Another fur hat, for on top of a hat, and a small drawer in it. */
-  tallboyar: ([wood, fur, gold]) => [
-    {
-      points: [-23, 1, -25, -18, -29, -38, 0, -42, 29, -38, 25, -18, 23, 1],
-      colors: [fur, "#6c4a82"],
-      outer: 4,
-      light: 0.9,
-      cut: half,
-    },
-    {
-      points: [-15, -6, -15, -22, 15, -22, 15, -6],
-      colors: [wood],
-      isSharp: true,
-      outer: 3,
-      light: 1.1,
-    },
-    disc(-7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
-    disc(7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
-  ],
-  /** The dome of a dinner for one. */
-  butlerfly: ([, plum, , bow, metal]) => [
-    disc(0, -31, 5, 5, bow, { outer: 3, light: 1.3 }),
-    {
-      points: [-23, -4, -20, -18, -10, -27, 10, -27, 20, -18, 23, -4],
-      colors: [metal],
-      outer: 4,
-      light: 1.25,
-    },
-    brim(plum, 27),
-  ],
-  /** A little weight, which is quite enough for a hat. */
-  /** A stovepipe that got shorter. */
-  bridegone: ([, lining, flower, pipe]) => [
-    {
-      points: [-15, -3, -16, -22, -20, -38, 8, -42, 13, -20, 15, -3],
-      colors: [pipe, flower],
-      outer: 4,
-      light: 1.15,
-      cut: (_, y) => (y > -11 ? 1 : 0),
-    },
-    brim(lining, 25),
-  ],
-  /** His nightcap, with the crown on it. */
-  insomniarch: ([, brass, cap, , gold]) => [
-    {
-      points: [
-        -16, -3, -13, -22, -2, -38, 16, -42, 31, -30, 35, -14, 28, -13, 22, -26,
-        10, -28, 15, -14, 16, -3,
-      ],
-      colors: [cap],
-      outer: 4,
-      light: 1.15,
-    },
-    disc(32, -11, 6, 6, gold, { outer: 3.5, light: 1.2 }),
-    {
-      points: [-18, 0, -21, -15, -10, -8, 0, -18, 10, -8, 21, -15, 18, 0],
-      colors: [brass],
-      outer: 4,
-      light: 1.2,
-    },
-  ],
-  hundredwight: ([iron, , brass, moon]) => [
-    disc(0, -30, 9, 8, brass, { outer: 4, light: 1.2 }),
-    {
-      points: [-25, 0, -21, -15, -14, -24, 14, -24, 21, -15, 25, 0],
-      colors: [iron],
-      outer: 4,
-      light: 1.1,
-    },
-    disc(0, -12, 5, 5, moon, { outer: 3, light: 1.5 }),
-  ],
   /** What is left of a wish: a saucer with a small flame. */
   glimmer: ([a, b]) => [
     {
@@ -364,21 +274,6 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       light: 1.15,
     },
     brim(blue, 27),
-  ],
-  /** The top of a pair of bellows, with its folds. */
-  huffkin: ([a, b, c, d]) => [
-    {
-      points: [
-        -21, 0, -25, -7, -18, -13, -22, -20, -12, -29, 12, -29, 22, -20, 18,
-        -13, 25, -7, 21, 0,
-      ],
-      colors: [a, b ?? a],
-      outer: 4,
-      light: 1.1,
-      cut: (_, y) => Math.floor(-y / 9),
-    },
-    brim(c ?? a, 27),
-    disc(0, -33, 7, 6, d ?? c ?? a, { outer: 3, light: 1.3 }),
   ],
   /** A page, folded twice. */
   /** The lid of its pipe, that never sat quite straight. */
@@ -482,58 +377,6 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: half,
     },
     brim(copper, 27),
-  ],
-  /** A seal the wrong way up, and a feather that is still wet. */
-  notarantula: ([wax, vellum, brass, ink]) => [
-    {
-      points: [2, -14, 6, -32, 18, -48, 30, -52, 26, -36, 14, -18, 8, -10],
-      colors: [ink],
-      outer: 4,
-      light: 1.25,
-    },
-    {
-      points: [-16, -4, -19, -18, -8, -27, 8, -26, 19, -16, 15, -4],
-      colors: [wax],
-      outer: 4,
-      light: 1.15,
-    },
-    {
-      points: [-17, -10, 17, -10, 17, -4, -17, -4],
-      colors: [vellum, brass],
-      outer: 3,
-      light: 1.2,
-    },
-  ],
-  /** The one that blew under the bed, with somebody's tag on it. */
-  nobody: ([a, b, band]) => [
-    {
-      points: [-18, -4, -20, -24, -14, -36, 0, -32, 13, -37, 20, -22, 18, -4],
-      colors: [a, b ?? a],
-      outer: 4,
-      light: 1.1,
-      cut: (x) => (x < 0 ? 0 : 1),
-    },
-    {
-      points: [-19, -4, -19, -11, 19, -11, 19, -4],
-      colors: [band ?? a],
-      isSharp: true,
-      outer: 3,
-      light: 1.25,
-    },
-    brim(b ?? a, 34),
-  ],
-  /** A small stone with a round top, and a daisy that has come up on it. */
-  stenotaph: ([a, b, gold, white]) => [
-    {
-      points: [-19, 0, -19, -22, -13, -34, 0, -39, 13, -34, 19, -22, 19, 0],
-      colors: [a, b ?? a],
-      outer: 4,
-      light: 1.1,
-      cut: (_, y) => (y < -17 ? 0 : 1),
-    },
-    brim(b ?? a, 26),
-    disc(-6, -42, 6, 6, white ?? a, { outer: 3, light: 1.3 }),
-    disc(-6, -42, 2.6, 2.6, gold ?? a, { outer: 1.5, light: 1.4 }),
   ],
   moonbob: ([a, sky, moon]) => [
     {
@@ -684,18 +527,6 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(jade, 25),
   ],
-  /** What is left of a crown. */
-  tollcrab: ([a, gold]) => [
-    {
-      points: [-24, 3, -28, -26, -13, -14, 0, -34, 13, -14, 28, -26, 24, 3],
-      colors: [gold, a],
-      isSharp: true,
-      outer: 4,
-      light: 1.3,
-      cut: (x) => Math.floor((x + 28) / 14),
-    },
-    disc(0, -7, 5, 5, "#6fd3ff", { outer: 3, light: 1.4 }),
-  ],
   /** Two tall ears, and the clasp of a purse between them. */
   vespergilt: ([plum, gilt, ivory]) => [
     {
@@ -707,32 +538,6 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(gilt, 25),
     disc(0, -6, 5.5, 5.5, ivory ?? gilt, { outer: 3, light: 1.2 }),
-  ],
-  /** Three pipes of an organ, on a band. */
-  treble: ([a, b, c]) => [
-    {
-      points: [-22, -2, -22, -24, -8, -24, -8, -2],
-      colors: [b ?? a],
-      isSharp: true,
-      outer: 3.5,
-      light: 1.1,
-    },
-    {
-      points: [8, -2, 8, -30, 22, -30, 22, -2],
-      colors: [b ?? a],
-      isSharp: true,
-      outer: 3.5,
-      light: 1.1,
-    },
-    {
-      points: [-8, -2, -8, -44, 8, -44, 8, -2],
-      colors: [a],
-      isSharp: true,
-      outer: 3.5,
-      light: 1.25,
-      cut: half,
-    },
-    brim(c ?? a, 25),
   ],
   /** An egg cup, turned over. */
   yolkel: ([, , china, cape]) => [

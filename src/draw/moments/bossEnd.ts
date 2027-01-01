@@ -2,6 +2,7 @@ import type { PointData } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import { GOLD, MOST_SHAKE, WHITE, wayTo } from "../effects/look"
 import type { Tools } from "../effects/show"
+import { lordLookOf } from "../lords"
 
 /*
  * The last blow of a run: the boss still stands for a breath, with light breaking out
@@ -10,26 +11,20 @@ import type { Tools } from "../effects/show"
 
 /** So long it stands there after the blow. */
 export const BOSS_STANDS = 20
-/** Those that nothing breaks: one goes where it belongs at once, one is written about, one opens, and one has all that she wanted. */
-const UNBROKEN: readonly FoeName[] = [
-  "hundredwight",
-  "stenotaph",
-  "nobody",
-  "notarantula",
-  "tallboyar",
-]
-export const isUnbroken = (kind: FoeName) => UNBROKEN.includes(kind)
+/** How a lord ends that doesn't fall apart. */
+const endOf = (kind: FoeName) => lordLookOf(kind)?.ends
+export const isUnbroken = (kind: FoeName) => endOf(kind) === "stays whole"
 /** The finale goes on bursting for so long after that. */
 const FINALE_STEPS = 54
 /** Light gets out at these steps, faster and faster. */
 const LEAKS = [1, 8, 13, 17]
 /** He doesn't fall apart, and sits down: see `lastSupper.ts`. */
-export const sitsDown = (kind: FoeName) => kind === "butlerfly"
+export const sitsDown = (kind: FoeName) => endOf(kind) === "sits down"
 /** Nobody makes a noise about this one. */
-export const isAsleep = (kind: FoeName) => kind === "insomniarch"
+export const isAsleep = (kind: FoeName) => endOf(kind) === "goes to bed"
 /** They don't end: one only runs on, one has his supper, and one goes to bed. */
 export const runsOn = (kind: FoeName) =>
-  kind === "bridegone" || sitsDown(kind) || isAsleep(kind)
+  endOf(kind) === "runs on" || sitsDown(kind) || isAsleep(kind)
 
 type How = Readonly<{ colors: readonly string[]; direction: number }>
 

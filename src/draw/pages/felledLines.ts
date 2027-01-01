@@ -4,13 +4,16 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { CandleName } from "@/src/sim/candles"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { type TrapName, traps } from "@/src/sim/traps"
+import { ofLords } from "../lords"
 
 /*
  * How the storybook says who or what felled an heir, with # for that one's name.
  * What has no line of its own yet gets a plain one.
  */
 
+/** Lords bring their own: see `lords/`. */
 const BY_FOE: Partial<Record<FoeName, string>> = {
+  ...ofLords("felled"),
   battledore: "A Battledore served, and # didn't return.",
   biter: "# was bitten by a Biter, and never got to the end of the book.",
   buttress: "A Buttress leaned on #, as buttresses do.",
@@ -21,20 +24,15 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   dandelord: "A Dandelord asked # about its hair. There was a wrong answer.",
   dingle: "A Dingle rang, and it was for #.",
   eavesdropper: "An Eavesdropper heard # coming, and told everybody.",
-  eiderdowager: "The Eiderdowager put # to bed, far too early.",
-  tallboyar: "The Tallboyar put # away, in the third drawer from the top.",
   fortywink: "# woke a Fortywink. Let sleeping potatoes lie.",
   gavelkind: "A Gavelkind found # guilty. There was no appeal.",
   hatboa: "# jumped, and a Hatboa jumped higher.",
-  huffkin: "Huffkin huffed, and # was puffed right out of the castle.",
   inglecrook: "The Inglecrook took # in. It was very warm of it.",
   hushpuppet: "A Hushpuppet asked # for silence, and got a lot of it.",
   leaflet: "# fell to a paper cut. The Leaflet is very sorry.",
   lonesole: "A Lonesole tried # on for size, from above.",
   lumbago: "A Lumbago put its back out, and # stubbed a toe for good.",
   moonbob: "A Moonbob swung by. # should have swung away.",
-  nobody: "Nobody got #. It is quite true. Look under the bed.",
-  notarantula: "The Notarantula read out what # gets. # got it.",
   omnibus: "An Omnibus came down on #, all volumes at once.",
   overdue: "An Overdue came to collect, and # was the fine.",
   pewter: "A Pewter wanted to sit down, and # was in its place.",
@@ -45,10 +43,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   slipsmith: "# slipped up. The Slipsmith had seen to that.",
   sockdolager: "A Sockdolager blew, and # went with the wind.",
   sloshpot: "A Sloshpot was spilled all over #. It won't wash out.",
-  stenotaph: "The Stenotaph put a full stop after #.",
   tapewyrm: "A Tapewyrm measured #, who came up a little short.",
-  tollcrab: "The Tollcrab asked for its toll. It was #.",
-  treble: "Dame Treble hit a high note. She also hit #.",
   yolkel: "A Yolkel looked up to #, and then came down.",
   vespergilt: "The Vespergilt has # on deposit now, purse and all.",
 }

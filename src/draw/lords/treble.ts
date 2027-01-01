@@ -1,0 +1,54 @@
+import { brim, half } from "../quirks/brim"
+import type { LordLook } from "./look"
+
+export const treble: LordLook<"treble"> = {
+  isOwnName: true,
+  deeds: {
+    timber: ["Flattened", "swooning face-plant"],
+    scale: ["Nailed", "falling notes"],
+    skylark: ["Landed on", "rocket solo"],
+    yodel: ["Blown away", "cracked yodel"],
+    umbrella: ["Rained off", "musical rain"],
+  },
+  says: {
+    comes: [
+      "# fainted at my",
+      "For #, who can't be here: my",
+      "# was so moved by my",
+    ],
+    pleased: ["Brava, me! Just like #!", "# fell for it, too."],
+  },
+  felled: "Dame Treble hit a high note. She also hit #.",
+  falls: [
+    "Dame Treble ended on a high note.",
+    "The fat pipes were spared. The tall one was not.",
+    "Nobody asked for an encore.",
+  ],
+  parting: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },
+  /** Three pipes of an organ, on a band. */
+  hat: ([a, b, c]) => [
+    {
+      points: [-22, -2, -22, -24, -8, -24, -8, -2],
+      colors: [b ?? a],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.1,
+    },
+    {
+      points: [8, -2, 8, -30, 22, -30, 22, -2],
+      colors: [b ?? a],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.1,
+    },
+    {
+      points: [-8, -2, -8, -44, 8, -44, 8, -2],
+      colors: [a],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.25,
+      cut: half,
+    },
+    brim(c ?? a, 25),
+  ],
+}
