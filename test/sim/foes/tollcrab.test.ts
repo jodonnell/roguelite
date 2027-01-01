@@ -2,6 +2,7 @@ import { mettleOf } from "@/src/sim/mettle"
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { isOpen } from "@/src/sim/foes/opening"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
@@ -281,6 +282,62 @@ describe("the tollcrab", () => {
     return Object.assign(boss, { attack: "toll", moodSteps: -10_000 })
   }
 
+  describe("out of breath", () => {
+    /** All that it does, the last of it where one leads to the next. */
+    const ENDS = [
+      ["clapper", 0],
+      ["scuttle", 0],
+      ["toll", 0],
+      ["peal", 0],
+      ["hang", 1],
+      ["scuttle", 1],
+      ["nip", 2],
+      ["pounce", 2],
+      ["pull", 2],
+    ] as const
+
+    /** It begins this, and nobody gives it an answer. Then it lies open for so long. */
+    const tiredAfter = (attack: string, cracks: number) => {
+      const run = atLandedBoss()
+      const boss = bossOf(run)
+      const begun = tollcrab.health * [1, 0.6, 0.3][cracks]
+      while (boss.cracks < cracks) {
+        boss.health = tollcrab.health * [1, 0.6, 0.3][boss.cracks + 1]
+        watch(run, 1, () => {})
+      }
+      boss.health = begun
+      beginIn(run, attack, cracks)
+      run.hero.x = boss.x - 4 * CELL
+      let open = 0
+      for (let i = 0; i < 900 && boss.attack !== "tired"; i += 1)
+        watch(run, 1, () => {})
+      while (boss.attack === "tired") {
+        expect(isOpen(boss, run)).toBe(true)
+        open += 1
+        watch(run, 1, () => {})
+      }
+      expect(boss.health).toBe(begun)
+      return { open, next: boss.mood }
+    }
+
+    it("lies open after all that it does, and as long each time", () => {
+      const all = ENDS.map(([attack, cracks]) => tiredAfter(attack, cracks))
+      expect(new Set(all.map(({ next }) => next))).toEqual(new Set(["idle"]))
+      expect(new Set(all.map(({ open }) => open)).size).toBe(1)
+      expect(all[0].open).toBeGreaterThan(STEPS_PER_SECOND / 2)
+    })
+
+    it("knows again what it did before, and does something else", () => {
+      const run = atLandedBoss()
+      const boss = beginIn(run, "toll")
+      boss.turns = 10
+      watch(run, 300, () => {
+        if (boss.mood !== "idle") return
+        expect(boss.attack).not.toBe("tired")
+      })
+    })
+  })
+
   describe("a scuttle", () => {
     const lureTo = (x: number, cracks = 0) => {
       const run = atLandedBoss()
@@ -300,9 +357,10 @@ describe("the tollcrab", () => {
       expect(boxOf(boss).left - LEFT_WALL).toBeGreaterThan(run.hero.width)
     })
 
-    it("only goes a little past a hero in the middle, and stays shut", () => {
+    it("only goes a little past a hero in the middle, and is only tired", () => {
       const { run, boss } = lureTo(10 * CELL)
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
+      expect(boss.attack).toBe("tired")
       expect(boss.x).toBeLessThan(run.hero.x)
       expect(boss.x).toBeGreaterThan(6 * CELL)
     })
@@ -319,7 +377,8 @@ describe("the tollcrab", () => {
     it("turns round for another run once it has cracked, but isn't dizzy", () => {
       const { run, boss } = lureTo(10 * CELL, 1)
       playUntil(run, () => boss.attack === "rebound")
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
+      expect(boss.attack).toBe("tired")
     })
 
     it("can be jumped over, claws and all, by each hero", () => {
@@ -398,7 +457,7 @@ describe("the tollcrab", () => {
       expect(run.shots).toEqual([])
     })
 
-    it("tolls a wave each way if nobody dares, and is shut again", () => {
+    it("tolls a wave each way if nobody dares, and is tired then", () => {
       const run = atLandedBoss()
       const boss = beginIn(run, "toll")
       run.hero.safeSteps = 1000
@@ -406,7 +465,7 @@ describe("the tollcrab", () => {
       const ways = run.shots.map(({ vx }) => Math.sign(vx))
       expect(ways.sort()).toEqual([-1, 1])
       playUntil(run, () => boss.mood !== "strike")
-      expect(boss.mood).toBe("idle")
+      expect(boss.attack).toBe("tired")
     })
   })
 
@@ -461,7 +520,7 @@ describe("the tollcrab", () => {
       })
     }
 
-    it("flies past the hero and comes back, and nothing is won by that", () => {
+    it("flies past the hero and comes back, and the crab is only tired by that", () => {
       const { run, boss } = throwAt(0)
       const [thrown] = run.shots
       run.hero.safeSteps = 1000
@@ -471,7 +530,8 @@ describe("the tollcrab", () => {
         farthest = Math.min(farthest, thrown.x)
       }
       expect(farthest).toBeLessThan(run.hero.x)
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
+      expect(boss.attack).toBe("tired")
     })
 
     it("rings the bell with the crab in it if the hero hits it back", () => {
@@ -610,7 +670,8 @@ describe("the tollcrab", () => {
       })
       expect(boss.x).toBe(x)
       expect(isHurt(run)).toBe(false)
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
+      expect(boss.attack).toBe("tired")
     })
 
     it("lands on its back if there is a shard under it", () => {

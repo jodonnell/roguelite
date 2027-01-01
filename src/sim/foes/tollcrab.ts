@@ -40,7 +40,15 @@ const HEALTH = 1450
 /** After it has come down it stays still for so long. */
 const ENTRANCE_STEPS = 64
 /** So long it lies there after what is no attack of its own. */
-const LIES: Readonly<Record<string, number>> = { trip: 58, stars: 46 }
+const LIES: Readonly<Record<string, number>> = {
+  trip: 58,
+  stars: 46,
+  /**
+   * After whatever it has done it is out of breath. That is always as long, also once it
+   * has cracked, so that one learns it.
+   */
+  tired: 44,
+}
 /** After a crack it does nothing for so long, and for the breath of its phase. */
 const CRACK_STEPS = 35
 /** In one go it loses no more than this part of its health, and shuts. */
@@ -149,6 +157,20 @@ const crack = (foe: Foe, run: Run) => {
   if (foe.cracks === BARE) loseHouse(foe, run)
 }
 
+/** It has done what it wanted, and lies there panting. */
+const tire = (foe: Foe) => {
+  mindOf(foe).did = foe.attack
+  foe.attack = "tired"
+  foe.vx = 0
+  setMood(foe, "rest")
+}
+
+/** It gets up, and knows again what it did last. */
+const getUp = (foe: Foe) => {
+  if (foe.attack === "tired") foe.attack = mindOf(foe).did ?? foe.attack
+  setMood(foe, "idle")
+}
+
 /** Comes down from the ceiling, and lets itself be looked at. */
 const enter = (foe: Foe, run: Run) => {
   foe.vx = 0
@@ -208,8 +230,9 @@ const isOver = ({ x, y, width, height }: Foe, hero: Run["hero"]) =>
 
 /**
  * The boss: an old crab that lives in a cracked bell. Nothing gets at it in there, so
- * it has to be made to come to grief by its own doing: each attack has an answer that
- * leaves it lying open, and it looks out a little in each wind-up. It cracks twice as
+ * one has to wait until it is out of breath, as it is after each attack. Or it is made to
+ * come to grief by its own doing: each attack has an answer that costs it health, and
+ * leaves it lying open at once. It looks out a little in each wind-up. It cracks twice as
  * it is beaten. After the first, what goes out comes back. After the second it is out
  * of its house, and that hangs in the room.
  */
@@ -303,15 +326,12 @@ export const tollcrab: FoeKind = {
         }
         break
       case "strike":
-        if (attack.strike(foe, run)) {
-          foe.vx = 0
-          setMood(foe, "idle")
-        }
+        if (attack.strike(foe, run)) tire(foe)
         break
       case "rest": {
         foe.vx = 0
         const { steps, most = 0 } = restOf(foe)
-        if (foe.moodSteps >= steps || most < 0) setMood(foe, "idle")
+        if (foe.moodSteps >= steps || most < 0) getUp(foe)
         break
       }
     }

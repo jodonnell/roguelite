@@ -18,6 +18,8 @@ export type Mind = {
   goal: number
   /** It has run into a wall just now, and is still on its feet. */
   isDizzy: boolean
+  /** What it did before it lay down to catch its breath. */
+  did?: string
   /** What it has thought of this time, once it has thought: see `tollcrabIdeas.ts`. */
   idea?: Idea | null
   /** It has thrown its bell, and has nothing on until it has that back. */

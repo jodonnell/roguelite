@@ -225,6 +225,15 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
 
 /** What keeps it where it is, which is when to hit it. */
 const RESTS: Readonly<Record<string, (synth: Synth) => void>> = {
+  /** It pants, in and out, and a little less each time. */
+  tired(synth) {
+    for (const [i, after] of [0.05, 0.34, 0.63].entries()) {
+      const breath = { attack: 0.05, loud: 0.3 - i * 0.05, q: 2.5 }
+      noise(synth, { from: 500, to: 950, after, length: 0.07, ...breath })
+      const out = { after: after + 0.13, length: 0.1, ...breath }
+      noise(synth, { from: 850, to: 380, ...out })
+    }
+  },
   /** Its claw is stuck in the wall, and it tugs at it. */
   scuttle(synth) {
     for (const [i, after] of [0.3, 0.55, 0.95, 1.12].entries()) {

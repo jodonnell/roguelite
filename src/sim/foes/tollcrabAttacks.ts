@@ -11,7 +11,7 @@ import { bonk, mindOf } from "./tollcrabMind"
 
 export type Attack = Readonly<{
   windupSteps: number
-  /** So long it is open, once the hero has earned that. */
+  /** So long it is open, if the hero has turned it against the crab. */
   restSteps: number
   /** It hangs in the air during the wind-up. */
   hangs?: boolean
@@ -23,7 +23,7 @@ export type Attack = Readonly<{
   /** Its touch does no harm, not even in the strike. */
   isHarmless?: boolean
   windup?: (foe: Foe, run: Run) => void
-  /** Does a step of the strike. Tells whether it is over, and it is shut again. */
+  /** Does a step of the strike. Tells whether it is over, and the crab out of breath. */
   strike: (foe: Foe, run: Run) => boolean
 }>
 
@@ -205,8 +205,7 @@ export const houseIn = ({ rooms, at }: Run): Piece | undefined =>
   rooms[at].pieces.find(({ kind }) => kind === "ownHouse")
 
 /**
- * All that the boss can do. Each has a warning of its own, and an answer. Its bell is
- * shut after it, but for who has found that answer.
+ * All that the boss can do. Each has a warning of its own, and an answer.
  */
 export const ATTACKS: Readonly<Record<string, Attack>> = {
   /**
@@ -379,11 +378,10 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** And it turns round, and does it again. */
   nipAgain: {
     windupSteps: 22,
-    restSteps: 14,
+    restSteps: 0,
     windup: turnToHero,
     strike(foe) {
-      if (nipOn(foe)) setMood(foe, "rest")
-      return false
+      return nipOn(foe)
     },
   },
   /** Leaps at where the hero is, with a short wave each way. Go under it, and jump. */
@@ -399,11 +397,10 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** And once more, from where it has come down. */
   pounceAgain: {
     windupSteps: 24,
-    restSteps: 18,
+    restSteps: 0,
     windup: turnToHero,
     strike(foe, run) {
-      if (leapOn(foe, run)) setMood(foe, "rest")
-      return false
+      return leapOn(foe, run)
     },
   },
   /**
@@ -412,7 +409,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
    */
   pull: {
     windupSteps: 56,
-    restSteps: 1,
+    restSteps: 0,
     isHarmless: true,
     windup(foe, run) {
       turnToHero(foe, run)
@@ -431,8 +428,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       if (house?.state === "drawn") {
         Object.assign(house, { state: "swings", steps: 0 })
       }
-      if (foe.moodSteps > 10) setMood(foe, "rest")
-      return false
+      return foe.moodSteps > 10
     },
   },
   // These it only does if it has thought of them.

@@ -562,6 +562,21 @@ const DIZZY = {
   steps: 8,
   ease: easeOut,
 }
+/** It has run out of breath: all of it sags to the floor, and only its sides still go. */
+const TIRED = {
+  pose: {
+    body: { y: 26, tall: -0.16, wide: 0.08 },
+    bell: { y: -34, x: -26, turn: -0.24 },
+    curl: { tall: 0.12 },
+    farStalk: { turn: -1.15 },
+    nearStalk: { turn: 1.35 },
+    frontPincer: { turn: -0.5 },
+    backPincer: { turn: 0.5 },
+    ...allLegs((_, way) => ({ turn: way * -0.75, y: 18 })),
+  },
+  steps: 10,
+  ease: easeOut,
+}
 /** It sits down on its legs like a spring, and then they let go. */
 const CROUCHED = {
   pose: {
@@ -942,6 +957,7 @@ export const tollcrab: FoeGlass = {
     "rest toll": DIZZY,
     "rest hang": DIZZY,
     "rest rebound": DIZZY,
+    "rest tired": TIRED,
     // Over it goes, with its legs in the air, and its soft pink back for all to see.
     "rest trip": {
       pose: {
@@ -1094,6 +1110,9 @@ export const tollcrab: FoeGlass = {
     const front = reachOut(foe, 0)
     const back = reachOut(foe, 1)
     const pace = walked / (mood === "strike" ? 26 : 13)
+    const isTired = mood === "rest" && attack === "tired"
+    /** It pants, and each breath lifts all of it. */
+    const pant = isTired ? Math.sin(moodSteps * 0.36) : 0
     const breath = Math.sin(time * 0.06)
     const isCalm = mood === "idle"
     const isRunning = mood === "strike" && RUNS.includes(attack)
@@ -1114,7 +1133,7 @@ export const tollcrab: FoeGlass = {
         ? Math.sin(moodSteps * 0.85) * 0.05 * Math.exp(-moodSteps / 16)
         : 0
     const strain = mood === "windup" ? Math.sin(time * 1.3) * 0.012 : 0
-    const reel = mood === "rest" ? Math.sin(time * 0.12) * 0.14 : 0
+    const reel = mood === "rest" && !isTired ? Math.sin(time * 0.12) * 0.14 : 0
     const isUp = attack === "hang" || (attack === "drop" && mood === "windup")
     /** Its rope is thrown up in the wind-up, and goes to the ceiling from then on. */
     const thrown =
@@ -1126,7 +1145,11 @@ export const tollcrab: FoeGlass = {
     const dangle = isHauling && mood === "strike" ? Math.sin(time * 0.16) : 0
     return {
       body: {
-        y: isCalm ? -Math.abs(Math.sin(pace)) * 5 + breath * 2 : breath * 2,
+        y: isCalm
+          ? -Math.abs(Math.sin(pace)) * 5 + breath * 2
+          : breath * 2 - pant * 5,
+        tall: pant * 0.08,
+        wide: pant * -0.03,
         turn: isRunning ? Math.sin(pace * 2) * 0.025 : 0,
       },
       haul: {
@@ -1136,13 +1159,18 @@ export const tollcrab: FoeGlass = {
       bell: {
         // Its last crack leaves it with nothing on.
         ...(opened > 1 || foe.mind?.isOut ? GONE : {}),
-        turn: ringing + strain + dangle * 0.03 + Math.sin(pace) * 0.02,
+        turn:
+          ringing +
+          strain +
+          dangle * 0.03 +
+          Math.sin(pace) * 0.02 +
+          pant * 0.03,
       },
       window:
         foe.mind?.idea === "guest"
           ? { wide: WINDOW_AT.size - 1, tall: WINDOW_AT.size - 1 }
           : GONE,
-      curl: { tall: breath * 0.02 },
+      curl: { tall: breath * 0.02 + pant * 0.1 },
       leftCrack: { wide: crackedBy(1), tall: crackedBy(1) },
       rightCrack: { wide: crackedBy(1), tall: crackedBy(1) },
       farStalk: { turn: Math.sin(time * 0.045) * 0.1 + reel },
