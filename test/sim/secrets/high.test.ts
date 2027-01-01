@@ -365,8 +365,9 @@ describe("where they are", () => {
       pieces.flatMap(({ kind }) => HIGH_NAMES.filter((name) => name === kind)),
     )
 
-  it("is each in its own part, and mostly there for who lacks it", () => {
-    for (const part of [0, 1, 2, 3, 4]) {
+  it.each([0, 1, 2, 3, 4])(
+    "is each in its own part, and mostly there for who lacks it: part %i",
+    (part) => {
       const own = HIGH_NAMES.filter((name) => highKinds[name].part === part)
       let count = 0
       const seeds = 60
@@ -380,6 +381,6 @@ describe("where they are", () => {
       const most = own.filter((name) => name !== "fullStop").length * seeds
       expect(count).toBeLessThanOrEqual(most)
       expect(count).toBeGreaterThanOrEqual(most * 0.5)
-    }
-  })
+    },
+  )
 })
