@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Feller } from "@/src/sim/feller"
+import { statsOf } from "@/src/sim/heirs"
 import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
 import { fellLucky } from "@/src/sim/lucky/beaten"
 import { stepLoot } from "@/src/sim/loot"
@@ -39,6 +40,14 @@ describe("the purse of whoever falls", () => {
       lucky: 200,
       hunter: 100,
     })
+  })
+
+  it("takes what more gets home from the lucky one, and not from the hunter", () => {
+    const run = newRun({ stats: statsOf(newRun().heir, { footedPurse: 5 }) })
+    const legacy = fall(BITER, 400, run)
+    expect([legacy.gold, legacy.luck.gold, legacy.hoard.gold]).toEqual([
+      200, 100, 100,
+    ])
   })
 
   it("leaves the half to the hunter if there is no lucky one", () => {

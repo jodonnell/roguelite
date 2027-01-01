@@ -59,7 +59,23 @@ const fallen =
     return { game: gameWith(screen, legacy), steps: 190, step() {} }
   }
 
+/** The page of the hen, where the purse can be given feet. */
+const atHen = (): Scene => {
+  const legacy = createLegacy(1)
+  const run = Object.assign(newRun(), { ending: "fallen" })
+  for (let i = 0; i < 5; i += 1) endRun(legacy, run)
+  Object.assign(legacy, { gold: 1200, levels: { deepPurse: 2 } })
+  const screen = {
+    name: "upgrades",
+    heir: run.heir,
+    chosen: "footedPurse",
+    refusals: 0,
+  } as const
+  return { game: gameWith(screen, legacy), steps: 190, step() {} }
+}
+
 export const heapFilms = {
+  "footed-purse": atHen,
   "heaps-lucky": fallen({ kind: "puddlewick", gold: 976 }),
   "heaps-hats": fallen({ kind: "lonesole", gold: 1976, hats: 2, share: 0.5 }),
   "heaps-lord": fallen({ kind: "tollcrab", gold: 612 }),
