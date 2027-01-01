@@ -55,7 +55,7 @@ A step is heard then. A blow into the horn: he is deaf for two seconds, sees sta
 
 ## What became of it
 
-- Hitting him all the time does a third of what it should. A blow into the ear also takes a tenth of all his health, the same for each hero, so that a light hand isn't at a loss.
+- Hitting him all the time does a third of what it should. A blow into the ear also takes a seventh of all his health, the same for each hero, so that a light hand isn't at a loss.
 - Whoever holds still for ever isn't safe: if he has heard nobody, he says so, and then sweeps the floor with his crook to make sure.
 - With his ear down he hears steps in all of the room, those far off half as well. So "hold still" counts everywhere.
 - His ear stops right before one, and not over one's head, so that it is seen. It is open for a little over a second.
