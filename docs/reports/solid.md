@@ -6,7 +6,6 @@ one can jump through had a thick bright board, as if solid. Stone looked like th
 
 **The language now** (`docs/art/standard.md`): a gold lip on a heavy body is solid. A slim pale comb can be jumped through, and has
 nothing bright below it. What has neither holds nobody: it is dim while there are foes, and has its full color once the room is won.
-
 **The script that stays:** `npm run solid`, for all rooms in about 90 seconds, or `npm run solid -- redPen`. It paints each
 room as in a fight and compares it with the rules. Its marks, before and now:
 
@@ -27,10 +26,12 @@ room as in a fight and compares it with the rules. Its marks, before and now:
 **Mended:** all thirty by the new language, and by hand the inkwell, the bands, the moonlight and the table. Also, outside the
 thirty: false ramps in ovenDoor, hay painted too high in threeLofts, level ridges behind the open roofs, and 25 pieces of
 furniture that held one but showed no edge, such as the seesaw and the chandelier.
-
+**The room with the honey** (picture 11) is the only one whose plan I changed. It was full of loose stones and beams one cell
+thick. Now it has its wall and three thick pieces, before a dark wall without gold. Every hero reaches all of its doors, and
+6,000 random walks, jumps and dashes got into no stone. **eggTimer:** one sinks through the sand, so now one sees through it too.
 **Left:** most marks that remain are windows and lamps, as in lateBreakfast, fineDesk and weighHouse, and floors at doors. The
-hill of money in goldenNook is gold under gold. The script doesn't see furniture, traps or foes: I saw 15 rooms with theirs
-in the browser, not all. No rule, room plan or ledge was changed.
+hill of money in goldenNook is gold under gold. The script doesn't see furniture, traps or foes: I saw 20 rooms with theirs
+in the browser, not all.
 
 **Shared files changed:** in `src/draw/glass/` edges, decks, stone, recede, room and `characters/holding` and `openSky`;
 `src/draw/furniture.ts`; `package.json`, `knip.json`; `test/sim/everySlant.test.ts`, which now goes through every room.
