@@ -141,8 +141,8 @@ icy edge, and since the ceilings are duller nothing else has that gold. What is 
 **Good as they are:** the foes of the deeper parts, the folk, the heroes, the washing basket, the cards of a bargain, and the guard
 room and the band room but for what the table says. The cloth of Supper for One stays light in a fight, as foes are seen against it.
 
-**Not looked at:** the rooms that no one asked about by name and that were already on the sheets of round four, and weapons, which
-claude/class-weapons is at. Things that move I saw in single pictures, not in motion.
+**Not looked at:** the halls of the lords, the rooms that weren't among those fifty, and weapons, which claude/class-weapons is at.
+Nearly all that moves I saw in single pictures, not in motion.
 
 The sheets of rooms had stopped working, as the hunter in them looked for ways out that aren't there. They work again.
 
@@ -153,12 +153,13 @@ The weakest first.
 1. **The wardrobe is busy:** each price has the brightest yellow of the page, and all blueprints are the same blue, so what one wears
    doesn't stand out. The egg that leads back to the hen looks like a stone.
 2. **The feathers at the edge of the page of upgrades** are cut by its frame, with their prices.
-3. **The map is flat** inside of its frame: its rooms are plain paint, and not glass.
-4. **The upgrades are flatter than all else.** They are cut and leaded alike, but not painted, as they are drawn on a page's plate.
-5. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
-6. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
-7. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
-8. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
+3. **Two rooms of paper** are still a little over the 75 of the standard once they are won: `quietPlease` has 79, and `writingMachine` 78. In a fight `writingMachine` has 37, where 35 is the most.
+4. **The map is flat** inside of its frame: its rooms are plain paint, and not glass.
+5. **The upgrades are flatter than all else.** They are cut and leaded alike, but not painted, as they are drawn on a page's plate.
+6. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
+7. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
+8. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
+9. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
 
 ## What a person should judge
 
