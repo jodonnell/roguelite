@@ -46,6 +46,7 @@ import type { Trap } from "./traps/trap"
 import type { Levels, UpgradeName } from "./upgrades"
 import type { Way } from "./way"
 import type { WeaponName } from "./weapons"
+import type { Wild } from "./wild/wild"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
@@ -206,6 +207,8 @@ export type Run = {
   felledBy: Feller | null
   /** With what: what was thrown, an attack, or only as the hero ran into it. */
   felledWith: ShotLook | "attack" | "touch" | null
+  /** An idea that is only tried out: see `wild/`. The plain game has none. */
+  wild?: Wild
   /** What happened in the last step. */
   events: GameEvent[]
 }

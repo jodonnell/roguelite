@@ -26,6 +26,7 @@ import type { Saying } from "./lucky/lucky"
 import type { Deed } from "./spells/spell"
 import type { UpgradeName } from "./upgrades"
 import type { WeaponName } from "./weapons"
+import type { WildWhat } from "./wild/wild"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds and
@@ -276,6 +277,8 @@ export type GameEvent = Readonly<
     | { type: "power"; set: SetName; what: string; reach: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    /** What an idea does that is only tried out: see `wild/`. */
+    | { type: "wild"; what: WildWhat }
     /** What the lucky one says or does, and a number to choose the words by. */
     | {
         type: "lucky"

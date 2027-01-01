@@ -46,6 +46,7 @@ import { readBack, writeDown } from "@/src/sim/writeDown"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { WildName } from "@/src/sim/wild/wild"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { hurryOn, type Tale, taleOf } from "./belfry"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
@@ -198,6 +199,8 @@ type GameOptions = Readonly<{
   recorder?: Recorder
   /** The version of the rules, as a run that was kept goes on only by its own. */
   version?: string
+  /** An idea that is only tried out: see `src/sim/wild/`. */
+  wild?: WildName
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -262,6 +265,7 @@ export const createGame = ({
   today = () => "2031-04-09",
   recorder,
   version = "",
+  wild,
 }: GameOptions): Game => {
   const keeper = createKeeper(storage, version)
   const loaded = keeper.load(seed)
@@ -377,6 +381,7 @@ export const createGame = ({
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
+      ...(wild && { wild }),
     })
   }
   const nextRun = (heir: Heir, part = 0) => {
