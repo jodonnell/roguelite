@@ -1,6 +1,6 @@
 import { middleOf } from "@/src/sim/traps/trap"
 import { play, playUntil } from "../play"
-import { hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
+import { FLOOR, hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
 import { PLANS } from "./plans"
 
 const start = () => {
@@ -17,6 +17,19 @@ describe("the overboil", () => {
     playUntil(run, isHurt)
     playUntil(run, ({ hero }) => hero.vy < 0)
   })
+
+  it.each([5, 11])(
+    "burns whom it catches once, and spits them out, from %i cells deep",
+    (rows) => {
+      const plan = { ...PLANS.overboil, row: FLOOR - rows, rows }
+      const { run, trap } = hallWith(plan)
+      putHero(run, middleOf(trap.box))
+      playUntil(run, isHurt)
+      const { health } = run.hero
+      playUntil(run, ({ hero }) => hero.y < trap.box.top, {}, 120)
+      expect(run.hero.health).toBe(health)
+    },
+  )
 
   it("never gets higher than its brim, and sinks again", () => {
     const { run, box } = start()

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
+import { willBurn } from "@/src/sim/foes/puddlewick"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 
@@ -35,6 +36,15 @@ describe("the puddlewick", () => {
       expect(puddle.y).toBe(y)
       expect((puddle.x - x) * facing).toBeGreaterThan(0)
     }
+  })
+
+  it("is known from the start of its wind-up where its wax will burn", () => {
+    const run = runIn(ROOM)
+    run.hero.safeSteps = 10_000
+    playUntil(run, () => mood(run) === "windup" && candleOf(run).moodSteps > 0)
+    const places = willBurn(candleOf(run), run.rooms[run.at].grid)
+    spill(run)
+    expect(run.shots.map(({ x, y }) => ({ x, y }))).toEqual(places)
   })
 
   it("burns a hero that stands in the wax", () => {

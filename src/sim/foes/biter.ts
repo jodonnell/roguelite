@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -106,7 +107,7 @@ export const biter: FoeKind = {
           dip(foe, run, pot)
           break
         }
-        const bob = Math.sin(foe.moodSteps / 14) * 40
+        const bob = sinOf(foe.moodSteps / 14) * 40
         if (way.distance > NOTICES) {
           flyTo(foe, 0, bob)
           break

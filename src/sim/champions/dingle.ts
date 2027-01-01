@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { launch } from "@/src/sim/shots"
 import type { Champion } from "./champion"
 
@@ -44,8 +45,8 @@ export const dingle: Champion = {
             gravity: 0,
             x: foe.x,
             y: y + 15,
-            vx: Math.cos(way) * NOTE_SPEED,
-            vy: Math.sin(way) * NOTE_SPEED,
+            vx: cosOf(way) * NOTE_SPEED,
+            vy: sinOf(way) * NOTE_SPEED,
             lasts: NOTE_STEPS,
           })
         }

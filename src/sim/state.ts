@@ -38,7 +38,7 @@ import type { Recipe } from "./secrets/recipe"
 import type { Secrets } from "./secrets/secret"
 import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
-import type { Shot } from "./shots"
+import type { Shot, ShotLook } from "./shots"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stats } from "./stats"
@@ -205,6 +205,8 @@ export type Run = {
   endingSteps: number
   /** Who or what brought the hero down, once anything has. */
   felledBy: Feller | null
+  /** With what: what was thrown, an attack, or only as the hero ran into it. */
+  felledWith: ShotLook | "attack" | "touch" | null
   /** An idea that is only tried out: see `wild/`. The plain game has none. */
   wild?: Wild
   /** What happened in the last step. */

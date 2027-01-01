@@ -81,15 +81,17 @@ const hasFelled = ({ ending, felledBy }: Run) =>
   felledBy?.type === "foe" &&
   felledBy.kind === "vespergilt"
 
-/** Has it take the purse of whoever it has just felled. */
+/** Has it take the purse of whoever it has just felled, but for what gets home from any. */
 export const takePurse = (run: Run) => {
   const { hunter } = run
   if (!hunter || hunter.hasPurse || !hasFelled(run)) return
   hunter.hasPurse = true
-  const { heir, gold, hero } = run
+  const { heir, hero, stats } = run
+  const home = Math.floor(run.gold * stats.homeShare)
+  const gold = run.gold - home
   const one = { hero: heir.hero, name: heir.name, gold }
   setHoard(run, takeFrom(run.hoard, one))
-  run.gold = 0
+  run.gold = home
   const y = hero.y - hero.height / 2
   run.events.push({ type: "hunter", what: "takes", x: hero.x, y, gold })
 }

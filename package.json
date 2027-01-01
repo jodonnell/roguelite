@@ -16,6 +16,8 @@
     "film": "node scripts/film.mjs",
     "blows": "node scripts/blows.mjs",
     "clear": "node scripts/clear.mjs",
+    "why": "node scripts/why.mjs",
+    "glance": "node scripts/glance.mjs",
     "replay": "node scripts/replay.mjs",
     "preview": "vite preview",
     "deploy": "scripts/deploy.sh",

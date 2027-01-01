@@ -52,6 +52,7 @@ import { thornScenes } from "./thorns"
 import { fightScenes } from "./fights"
 import { filmsOfMagpie } from "./magpie"
 import { quirkScenes } from "./quirks"
+import { dangerFilms } from "./dangers"
 import { farFeathers } from "./farFeathers"
 import { treeFilms } from "./tree"
 import { anglerFilms } from "./angler"
@@ -67,6 +68,7 @@ import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
 import { firstHourFilms } from "./firstHour"
 import { heapFilms } from "./heaps"
+import { paceFilms } from "./pace"
 import { luckyFilms } from "./luckyOne"
 import { doorwardFights } from "./doorward"
 import { warhorseFilms } from "./warhorse"
@@ -1244,6 +1246,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...firstHourFilms,
   ...warhorseFilms,
   ...heapFilms,
+  ...paceFilms,
   ...luckyFilms,
   ...belowStairs,
   ...Object.fromEntries(
@@ -1257,6 +1260,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ),
   "breaks-ten": breakTen,
   ...quirkScenes,
+  ...dangerFilms,
   ...farFeathers,
   ...treeFilms,
   ...lordDoorFilms,

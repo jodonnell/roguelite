@@ -13,7 +13,7 @@ export const fallingPiano: Upgrade = {
   place: 3,
   isGreat: true,
   levels: 3,
-  cost: 1000,
+  cost: 800,
   growth: 1.5,
   needs: { type: "deep", count: 1 },
 }
