@@ -7,7 +7,6 @@ import { isHome, type Legacy } from "@/src/sim/legacy"
 import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Feller } from "@/src/sim/feller"
-import type { Sworn } from "@/src/sim/promises/vow"
 import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
@@ -29,7 +28,6 @@ import { BLUES } from "@/src/draw/gear/colors"
 import { createBroughtPrints, tellPrints } from "./broughtPrints"
 import { createFeller } from "./feller"
 import { featOf } from "./feat"
-import { wordOf } from "@/src/draw/promises/words"
 import { deedLine, lordName } from "@/src/draw/revenge/names"
 import { deedOf } from "@/src/sim/revenge/memory"
 import { homeLine, lineOf, wonLine } from "./felledLines"
@@ -48,16 +46,7 @@ import { createHeaps } from "./heaps"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
 import { createTurner } from "./turner"
-import {
-  CREAM,
-  createPurse,
-  drawCoin,
-  fitTo,
-  GOLD,
-  PALE,
-  say,
-  SEA,
-} from "./text"
+import { CREAM, createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 /** When the light sets out for the new pane, and when it gets there. */
@@ -243,36 +232,6 @@ const stack = (
 const meansIt = (lord: string) =>
   `${lord[0].toUpperCase()}${lord.slice(1)} means to do it again`
 
-/** What became of the promise, with what that has paid. */
-const createWord = (vow: Sworn) => {
-  const { isKept } = vow
-  const line = say(wordOf(vow), 0, 0, {
-    size: isKept ? 28 : 24,
-    isBare: true,
-    color: isKept ? GOLD : PALE,
-  })
-  const view = new Container<Container>({ children: [line] })
-  if (isKept) {
-    const pays = say(`+${vow.vow.pays}`, 0, 0, {
-      size: 28,
-      isBare: true,
-      color: "#ffe9a8",
-    })
-    const coin = new Graphics()
-    drawCoin(coin, 0, 0, 12)
-    whenSized(pays, () => {
-      const wide = line.width + pays.width + 50
-      line.x = (line.width - wide) / 2
-      coin.x = line.x + line.width / 2 + 28
-      pays.x = (wide - pays.width) / 2
-    })
-    view.addChild(coin, pays)
-  }
-  const fitted = new Container({ children: [view] })
-  view.scale.set(Math.min(1, WIDE / view.width))
-  return fitted
-}
-
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
   const { heir, ending, felledBy, part, seenBefore } = run
@@ -301,8 +260,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     grudge ??
     told ??
     feat ??
-    // There is enough to be read where something was promised.
-    (run.vow ? null : seen === 1 ? "One room seen" : `${seen} rooms seen`)
+    (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const isFallen = ending === "fallen"
   const plainly = isFallen ? whatDidIt(run) : null
@@ -326,20 +284,15 @@ const createTale = (run: Run, legacy: Legacy) => {
       ...(plainly
         ? [fitTo(say(plainly, 0, 0, { ...bare, size: 27, color: CREAM }), WIDE)]
         : []),
-      ...(run.vow ? [createWord(run.vow)] : []),
       fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
-      ...(more
-        ? [
-            fitTo(
-              say(more, 0, 0, {
-                ...bare,
-                size: grudge ? 26 : told ? 25 : 23,
-                color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
-              }),
-              WIDE,
-            ),
-          ]
-        : []),
+      fitTo(
+        say(more, 0, 0, {
+          ...bare,
+          size: grudge ? 26 : told ? 25 : 23,
+          color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
+        }),
+        WIDE,
+      ),
     ],
     isFallen
       ? { top: 22, bottom: 178, gap: 1 }
