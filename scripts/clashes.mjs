@@ -94,6 +94,13 @@ const holdersOf = (name) =>
     "refs/remotes/origin",
   ]).split("\n")
 
+/** A cloud VM has only the newest history, in which an old branch has nothing in common. */
+const isTooOld = (name) => {
+  if (git(["merge-base", onto, name], { ok: [0, 1] })) return false
+  console.error(`${short(name)}: left out, it parted before the history here`)
+  return true
+}
+
 /** Merges each pair on paper. Gives the files that clash in each. */
 const mergeAll = (pairs) =>
   new Promise((resolve) => {
@@ -156,7 +163,7 @@ const compare = async () => {
       console.log(`${short(name)}: all of it is in ${onto}`)
     else if (holder && !chosen.includes(name)) {
       console.log(`${short(name)}: all of it is in ${short(holder)}`)
-    } else live.push(name)
+    } else if (!isTooOld(name)) live.push(name)
   }
   /** With one branch asked for, whatever has it. With more, only those among them. */
   const isAsked = (pair) =>
@@ -317,11 +324,7 @@ const tellBusy = () => {
     const last = Number(git(["log", "-1", "--format=%ct", name])) * 1000
     if (name === `origin/${own}` || began - last > hours * 3_600_000) continue
     if (holdersOf(name).includes(onto)) continue
-    // In a clone without all of the history, an old one may have nothing in common.
-    if (!git(["merge-base", onto, name], { ok: [0, 1] })) {
-      console.error(`${short(name)} parted before the history that is here`)
-      continue
-    }
+    if (isTooOld(name)) continue
     // With three dots, it is from where the two parted.
     const files = git([
       "diff",
