@@ -21,7 +21,7 @@ import {
 import { isAfterLucky } from "@/src/sim/lucky/lucky"
 import { takePurse } from "./hoard"
 import { type Hunter, hunterOf, hungerFor, patienceFor } from "./hunter"
-import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
+import { doorsFrom, isBeforeLord, isOpenTo, mayWaitIn } from "./roads"
 
 /*
  * Leads the hunter through the castle. In the room of the hero its file among the foes
@@ -83,9 +83,11 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     isAtBeginning(run, room),
   )
   const doors = doorsFrom(run, first)
-  const rooms = [...doors].filter(
+  const some = [...doors].filter(
     ([room, far]) => far > 1 && isOpenTo(run, room) && !isBeforeLord(run, room),
   )
+  const free = some.filter(([room]) => mayWaitIn(run, room))
+  const rooms = free.length > 0 ? free : some
   if (rooms.length === 0) return
   // It can't pass the first room, and nobody is to wait for a way home in peace.
   const [way] = waysHomeOf(run)
@@ -158,7 +160,7 @@ const doorNow = (
     return ways.find(({ to }) => farBy(to) < far)?.door ?? null
   }
   const wanted = appetite > COMES_NEARER ? 1 : 2
-  const isGood = (one: number) => one !== run.at && !isBeforeLord(run, one)
+  const isGood = (one: number) => one !== run.at && mayWaitIn(run, one)
   if (isGood(room) && far === wanted) return null
   const missBy = (to: number) => Math.abs(Math.min(99, farBy(to)) - wanted)
   const here = isGood(room) ? missBy(room) : Infinity
