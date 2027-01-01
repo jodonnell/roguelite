@@ -296,6 +296,16 @@ export const moveBody = (
   return { hitWall }
 }
 
+/**
+ * A slanting ceiling pushes down whoever goes in under it. Something that holds a body up
+ * there, and isn't of stone, stops it instead. Otherwise it would be stuck in between.
+ */
+export const stopAtSlant = (body: Body, grid: Grid) => {
+  if (isClear(body, grid) || !isClear({ ...body, x: body.wasX }, grid)) return
+  body.x = body.wasX
+  body.vx = 0
+}
+
 /** Whether a body stands on nothing but what one can drop through. */
 export const canDrop = (body: Body, grid: Grid): boolean => {
   if (!body.isGrounded) return false

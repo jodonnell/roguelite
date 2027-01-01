@@ -1,5 +1,5 @@
 import type { Box } from "./body"
-import { isClear, overlaps } from "./body"
+import { isClear, overlaps, stopAtSlant } from "./body"
 import { CELL } from "./grid"
 import { allFurniture, type FurnitureName } from "./furniture"
 import {
@@ -94,7 +94,9 @@ export const holdOnLedges = (
   const { grid } = run.rooms[run.at]
   // One that goes on up where the hero meets stone leaves it behind.
   const isLeftBehind = ({ piece, y }: Held) =>
-    piece.y < piece.wasY && !isClear({ ...hero, y }, grid)
+    piece.y < piece.wasY &&
+    !isClear({ ...hero, y }, grid) &&
+    !isClear({ ...hero, x: hero.wasX, y }, grid)
   // The floor may have caught it already.
   const isInAir = !hero.isGrounded
   // Whoever goes up passes them by.
@@ -111,6 +113,7 @@ export const holdOnLedges = (
     const speed = hero.move === "plunge" ? PLUNGE_SPEED : hero.vy
     hero.y = under.y
     hero.vy = 0
+    stopAtSlant(hero, grid)
     hero.isGrounded = true
     stand(hero, stats, wasGrounded, events)
     if (!wasGrounded) {

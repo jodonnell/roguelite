@@ -1,4 +1,4 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { boxOf, overlaps, stopAtSlant } from "@/src/sim/body"
 import { isStoneAt } from "@/src/sim/grid"
 import { COYOTE_STEPS, stand } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
@@ -65,6 +65,7 @@ export const holdOnCarpet = (run: Run, wasGrounded: boolean): boolean => {
   const isInAir = !hero.isGrounded
   hero.y = carpet.y
   hero.vy = 0
+  stopAtSlant(hero, run.rooms[run.at].grid)
   hero.cling = 0
   hero.isGrounded = true
   setTally(run, "flightyCarpet", 1)
