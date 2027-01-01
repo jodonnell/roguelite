@@ -43,6 +43,9 @@ export const FIRST_ONES: readonly OddmentName[] = [
 ]
 export const FIRST_COUNT = 2
 const FIRST_ROOMS: readonly RoomName[] = ["bandRoom", "guardRoom", "giantTable"]
+/** One that hangs as high as a window that teaches would hide its keys, and is only here. */
+const HANGS_HIGH: readonly OddmentName[] = ["dizzyAunt"]
+const WITHOUT_WINDOWS: readonly RoomName[] = ["giantTable"]
 
 const roomsOf = ({ room, sign, way }: Laid) => [
   room,
@@ -123,11 +126,14 @@ export const placeSecrets = (run: Run) => {
   if (isFirst) {
     // The first castle teaches, and one can't learn two things at a time.
     const later = roomsWhere((template) => FIRST_ROOMS.includes(template))
+    const high = roomsWhere((template) => WITHOUT_WINDOWS.includes(template))
+    const roomsFor = (name: OddmentName) =>
+      HANGS_HIGH.includes(name) ? high : later
     for (let i = 0; i < FIRST_COUNT; i += 1) {
       hideNext(
         small,
         () => true,
-        (name) => hide(run, keeper, free(later), oddments[name]),
+        (name) => hide(run, keeper, free(roomsFor(name)), oddments[name]),
       )
     }
     return
