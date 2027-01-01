@@ -83,8 +83,7 @@ export const playItsWay = (
     level,
     knobs,
     until: "hall",
-    // It looks around before it goes to the lord, and doesn't go home.
-    lacks: Infinity,
+    looksAround: true,
     memory: memoryFor(name),
     watch,
   })

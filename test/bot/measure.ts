@@ -313,6 +313,8 @@ export type Setting = Readonly<{
   /** How much gold the family lacks for what it wants next, and when it goes home. */
   lacks?: number
   greed?: Greed
+  /** It looks into all rooms before it goes to the lord, and never goes home. */
+  looksAround?: boolean
   /** The farthest part that the family has come to. */
   deepest?: number
   /**
@@ -441,14 +443,16 @@ export const playRun = (setting: Setting) => {
       keeper,
       setting.hasLures,
       undefined,
-      lacks === undefined || greed === "greedy"
-        ? null
-        : {
-            // A blueprint is lost in a fall, so it is worth it as well.
-            isWorthIt: () => run.gold >= lacks || run.gear.prints.length > 0,
-            isRisky: () => partOfHealth(run) < RISKY[greed],
-            isShy: run.part >= deepest,
-          },
+      setting.looksAround
+        ? { isWorthIt: () => false, isRisky: () => false, isShy: true }
+        : lacks === undefined || greed === "greedy"
+          ? null
+          : {
+              // A blueprint is lost in a fall, so it is worth it as well.
+              isWorthIt: () => run.gold >= lacks || run.gear.prints.length > 0,
+              isRisky: () => partOfHealth(run) < RISKY[greed],
+              isShy: run.part >= deepest,
+            },
       setting.memory,
     )
     const here = new Map<number, Visit>()
@@ -1016,6 +1020,11 @@ export const playLegacy = (
   boss?: RoomName,
   isPlain = false,
   greed?: Greed,
+  more: Readonly<{
+    knobs?: Setting["knobs"]
+    /** Gives who looks at each step of the next run. */
+    watch?: () => Setting["watch"]
+  }> = {},
 ) => {
   const legacy = createLegacy(seed)
   const memory = createMemory()
@@ -1049,6 +1058,8 @@ export const playLegacy = (
       deepest: legacy.deepest,
       memory,
       greed,
+      knobs: more.knobs,
+      watch: more.watch?.(),
     })
     endRun(legacy, run)
     const { gold: brought } = legacy.family[legacy.family.length - 1]

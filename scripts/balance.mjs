@@ -52,6 +52,11 @@
  *   npm run balance me              how like a player who was watched each level is, in the
  *                                   first part and at its lord, with what that player had.
  *                                   `me player '{"care":2}'` tries other knobs of `player`
+ *   npm run balance journey         run after run as that player would: how many until each
+ *                                   lord is met and beaten, what fells it, how it does with
+ *                                   each hero, and what comes home. `runs=40` plays so many
+ *                                   of each family, `timid` goes home with the first upgrade,
+ *                                   and `JOURNEY_LOG=file` keeps all runs
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
@@ -65,7 +70,7 @@
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
-import { readdirSync, readFileSync } from "node:fs"
+import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
@@ -122,6 +127,7 @@ const sections = [
   "fair",
   "pacing",
   "me",
+  "journey",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
 const isWanted = (name) => wanted.length === 0 || wanted.includes(name)
@@ -1952,8 +1958,11 @@ if (isWanted("me")) {
   )
   const jobs = who.flatMap((level) =>
     [...starts, "lord"].flatMap((what) => {
-      const count = what === "lord" ? 10 : what === "bellguard" ? 6 : 3
-      const more = level === "player" ? 2 : 1
+      // The good ones are only there to compare, and castles take long.
+      const isGood = level === "decent" || level === "expert"
+      if (isGood && what !== "bellguard" && what !== "lord") return []
+      const count = what === "lord" ? 6 : what === "bellguard" ? 3 : 2
+      const more = level === "player" ? 3 : 1
       return Array.from({ length: count * more * times }, (_, i) => ({
         kind: "me",
         what,
@@ -1985,9 +1994,10 @@ if (isWanted("me")) {
       ways.split(","),
       starts.flatMap((start) => [
         [start, "THE PLAYER", ...WATCHED.ways[start]],
-        ...who.map((level) => {
+        ...who.flatMap((level) => {
           const list = listOf(level, (what) => what === start)
-          return [
+          if (list.length === 0) return []
+          const row = [
             start,
             level,
             `${list.filter(({ isThere }) => isThere).length} of ${list.length}`,
@@ -2000,6 +2010,7 @@ if (isWanted("me")) {
               "swings that missed",
             ),
           ]
+          return [row]
         }),
       ]),
     ),
@@ -2053,6 +2064,112 @@ if (isWanted("me")) {
         ]
       }),
     ]),
+  )
+}
+
+if (isWanted("journey")) {
+  const levels = ["player", "beginner", "decent", "expert"]
+  const [level = "player"] = levels.filter((one) => process.argv.includes(one))
+  const most = numberAfter("runs=", 30)
+  const greed = ["greedy", "timid"].find((one) => process.argv.includes(one))
+  const word = process.argv.find((one) => one.startsWith("{"))
+  const jobs = Array.from({ length: 12 * times }, (_, i) => ({
+    kind: "journey",
+    seed: 100 + i * 104729,
+    level,
+    most,
+    greed,
+    knobs: word && JSON.parse(word),
+  }))
+  const families = await playAll(jobs)
+  const log = process.env.JOURNEY_LOG
+  if (log) writeFileSync(log, JSON.stringify(families))
+  const trips = families.flat()
+  const seconds = (list, key) => mean(list.map((one) => one[key]))
+  const firstWith = (key, at) =>
+    families.map((all) => {
+      const i = all.findIndex((trip) => trip[key].includes(at))
+      return i < 0 ? Infinity : i + 1
+    })
+  const tellFirst = (firsts) => {
+    const done = firsts.filter(Number.isFinite)
+    const mid = middle(firsts)
+    return `${done.length} of ${firsts.length}, ${mid === Infinity ? `middle over ${most}` : `middle ${mid}`}${done.length > 0 ? `, soonest ${Math.min(...done)}` : ""}`
+  }
+  print(
+    `${level}: ${families.length} games of up to ${most} runs. After how many runs each lord is met, and beaten`,
+    FAMILIES.young.flatMap((_, at) => {
+      const here = trips.filter(({ part }) => part === at)
+      const met = trips.filter((trip) => trip.met.includes(at))
+      if (here.length + met.length === 0) return []
+      return {
+        part: at + 1,
+        met: tellFirst(firstWith("met", at)),
+        beaten: tellFirst(firstWith("beat", at)),
+        "won, of all fights": `${met.filter((trip) => trip.beat.includes(at)).length} of ${met.length}`,
+        "runs that end here": here.length,
+        "fell here by": killersOf(here),
+      }
+    }),
+  )
+  const fights = trips.flatMap((trip) => trip.fights)
+  print(
+    "Each fight with a lord",
+    countBy(fights, ({ lord }) => lord).map(([lord, list]) => {
+      const won = list.filter(({ left }) => left === 0)
+      const all = sum(list.map((fight) => fight.seconds))
+      return {
+        lord,
+        fights: list.length,
+        won: percent(won.length / list.length),
+        "taken off": percent(mean(list.map(({ left }) => 1 - left))),
+        seconds: round(seconds(list, "seconds")),
+        "seconds, won": round(seconds(won, "seconds")),
+        "nothing counts": percent(sum(list.map((one) => one.shut)) / all),
+        "it is far off": percent(sum(list.map((one) => one.away)) / all),
+      }
+    }),
+  )
+  print(
+    "Each hero",
+    countBy(trips, ({ hero }) => hero).map(([hero, list]) => {
+      const met = list.filter((trip) => trip.met.includes(0))
+      return {
+        hero,
+        runs: list.length,
+        "at the first lord": percent(met.length / list.length),
+        "past it": percent(part(list, ({ beat }) => beat.includes(0))),
+        "came home": percent(part(list, ({ ending }) => ending === "home")),
+        minutes: round(seconds(list, "minutes"), 1),
+        "gold home": round(mean(list.map(({ brought }) => brought))),
+      }
+    }),
+  )
+  const steps = [0, 5, 10, 15, 20, 30, 40, 60].filter((from) => from < most)
+  print(
+    "What comes home",
+    steps.map((from, i) => {
+      const to = Math.min(steps[i + 1] ?? most, most)
+      const list = families.flatMap((all) => all.slice(from, to))
+      const bought = mean(
+        families.map(
+          (all) =>
+            (all[Math.min(to, all.length - 1)]?.upgrades ?? 0) -
+            (all[from]?.upgrades ?? 0),
+        ),
+      )
+      const count = Math.min(to, most - 1) - from
+      return {
+        runs: `${from + 1} to ${to}`,
+        "gold found": round(middle(list.map(({ gold }) => gold))),
+        "gold home": round(middle(list.map(({ brought }) => brought))),
+        "came home": percent(part(list, ({ ending }) => ending === "home")),
+        "nothing home": percent(part(list, ({ brought }) => brought === 0)),
+        "upgrades a run": round(bought / count, 1),
+        minutes: round(seconds(list, "minutes"), 1),
+        "at the first lord": percent(part(list, ({ met }) => met.includes(0))),
+      }
+    }),
   )
 }
 

@@ -250,6 +250,8 @@ const ANSWER_WORTH = 20
 const BITTEN = 60
 /** Whoever hides from nothing can't do anything else meanwhile. */
 const IN_VAIN_COST = 8
+/** What it minds to stand with its back to a lord, in health. */
+const BACK_COST = 2
 const SPIKES_DAMAGE = 15
 /** So far away it begins to think of tricks. */
 const TRICKS_WITHIN = 760
@@ -301,6 +303,8 @@ type Goal = Readonly<{
   side: number | null
   /** It runs, from the hunter or past everybody, and strikes at nobody. */
   isFlight?: boolean
+  /** It would rather look at whoever it keeps away from. */
+  watches?: number
   /** Furniture that it wants to strike, as there may be a way then. */
   boxes?: readonly Box[]
 }>
@@ -699,7 +703,12 @@ export const createBot = (
     const off = learning?.staysOff() ?? null
     if (off !== null && sight.foes.length > 0) {
       const steps = ways.stepsTo(spotsOff(sight.foes, off))
-      return { steps, side: null, isFlight: true }
+      return {
+        steps,
+        side: null,
+        isFlight: true,
+        watches: sight.foes[0].x,
+      }
     }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
@@ -1226,6 +1235,10 @@ export const createBot = (
     // A plan that only stands there gets nowhere.
     if (isInVain) worth -= IN_VAIN_COST
     worth += promise() - promised
+    const { watches } = goal
+    const isTurned =
+      watches !== undefined && (watches - hero.x) * hero.facing < 0
+    if (isTurned) worth -= BACK_COST
     return worth + placeWorth(goal, hero, t)
   }
 

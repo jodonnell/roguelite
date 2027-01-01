@@ -10,7 +10,7 @@ export const PLAYER: Level = {
   /** In the middle it presses another key 20 steps after a wind-up has begun near it. */
   reaction: 21,
   /** New presses a second: 2.8. */
-  thinksEvery: 13,
+  thinksEvery: 20,
   goesOn: 0.1,
   /** Swings that had somebody in reach and hit nobody: 7% with a hero it knows well. */
   slips: 0.02,
@@ -24,12 +24,12 @@ export const PLAYER: Level = {
   learns: {
     /** A guess: of no lord has more than one fight been seen. */
     lessons: 5,
-    /** In that fight it took 45% off, and 57% of the time it was far away. */
+    /** In that fight it took 45% off, and 57% of the time it was over 6 cells (360) away. */
     dares: 0.3,
     staysOff: 560,
     /** About a fifth of its hits come from behind, and a third at a lord. */
     missesBehind: 0.1,
     /** With a hero that it had just begun with, 12 to 26% of its swings missed. */
-    newHands: 2.5,
+    newHands: 2,
   },
 }
