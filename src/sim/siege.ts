@@ -253,16 +253,16 @@ export const sendMore = (
 }
 
 /** With fewer than these still standing, nobody has run past them. */
-const LEFT_LEAST = 4
+const LEFT_LEAST = 3
 /** No more than so many come after the hero. */
 const FOLLOW_MOST = 5
 
 /**
- * Whoever was run past comes along: they are one more wave at the next hall that guards
- * shut. So one can't get to a lord by running alone. Nobody does that to the first heir.
+ * Whoever was run past comes along: they are one more wave at the next hall that
+ * shuts. So one can't get to a lord by running alone. Nobody does that to the first heir.
  */
 const follow = (run: Run, room: Room, siege: Siege) => {
-  if (!siege.isGuard || run.gone === 0) return
+  if (run.gone === 0) return
   const { rooms: places, boss, lodger } = run.castle
   const left = run.rooms
     .map((one, i) => ({ one, i }))
