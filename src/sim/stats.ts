@@ -16,8 +16,8 @@ export type Stats = {
   leisure: number
   /** How often a blow hits twice as hard: 1 is always. */
   luck: number
-  /** How much of a cake does it good. */
-  cakeShare: number
+  /** What the pie heals that comes once a room is cleared, as a part of all health. */
+  pie: number
   /** Twice as heavy is thrown half as far. */
   weight: number
   /** What a swing takes from a foe, and how hard it throws it back. */
@@ -244,7 +244,7 @@ export const PLAIN_STATS = {
   tender: 1,
   leisure: 1,
   luck: 0,
-  cakeShare: 1,
+  pie: 0,
   edge: 1,
   jumpSpeed: 21,
   airControl: 1,

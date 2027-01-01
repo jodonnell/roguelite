@@ -28,7 +28,10 @@ export const NUMBERS: Readonly<Record<Shown, Sort>> = {
     word: "Health for each",
     of: ({ healthPerFoe }) => healthPerFoe,
   },
-  cakes: { word: "Cakes", of: ({ cakeShare }) => cakeShare, isPart: true },
+  pie: {
+    word: "Health from each pie",
+    of: ({ pie, health }) => Math.round(pie * health),
+  },
 }
 
 /** A number as it is said: whole if it is large, and else with one digit more. */

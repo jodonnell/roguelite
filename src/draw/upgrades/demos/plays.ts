@@ -146,6 +146,11 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     beats: [[110]],
     happens: { 20: (run) => throwAt(run) },
   },
+  warmPie: {
+    floor: "...@.c.....",
+    beats: [[STANDS], [1, "attack"], [34], [1, "attack"], [110]],
+    health: 10,
+  },
   spareEgg: {
     floor: "....@.c....",
     beats: [[200]],
