@@ -81,6 +81,8 @@ export type Knack<State> = Readonly<{
   /** Tells whether the knack takes this for the hero, who is then not hurt. */
   takes?: (state: State, run: Run, harm: Harm) => boolean
   hurt?: (state: State, run: Run, harm: Harm) => void
+  /** The hero touches a foe that does not strike, and so does it no harm. */
+  meets?: (state: State, run: Run, foe: Foe) => void
   /** It came down on its feet, or with the weapon first if it `hasSlammed`. */
   landed?: (state: State, run: Run) => void
   enteredRoom?: (state: State, run: Run) => void

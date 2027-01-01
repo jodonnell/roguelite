@@ -29,6 +29,8 @@ describe.each(PACES)("with foes at %s of their pace", (pace) => {
       if (run.hero.knack?.of !== "miller") throw new Error("This is no miller")
       const at = { x: foe.x, y: foe.y - 30, vx: 0, vy: 0 }
       run.hero.knack.clouds.push(createCloud(1, at, 5000))
+      // As it winds up it is in no hurry, however impatient it is.
+      foe.mood = "windup"
       foe.moodSteps = -10_000
       play(run, {}, 80)
       const thought = foe.moodSteps + 10_000

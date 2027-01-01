@@ -81,7 +81,7 @@ describe("the overdue", () => {
     expect(steps).toBeGreaterThan(STEPS_PER_SECOND)
   })
 
-  it("takes no more from a hero that runs into it as it flees", () => {
+  it("does nothing to a hero that runs into it as it flees", () => {
     const run = richRun()
     playUntil(run, hasTaken)
     const { gold } = run
@@ -90,7 +90,7 @@ describe("the overdue", () => {
     Object.assign(run.hero, { x, y, safeSteps: 0 })
     const { health } = run.hero
     play(run, {}, 2)
-    expect(run.hero.health).toBeLessThan(health)
+    expect(run.hero.health).toBe(health)
     expect(run.gold).toBe(gold)
   })
 

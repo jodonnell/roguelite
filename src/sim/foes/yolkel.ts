@@ -83,7 +83,6 @@ export const yolkel: FoeKind = {
   // They make heroes jump, and get what comes of it.
   goesWith: ["candleback", "puddlewick"],
   bestWith: ["candleback"],
-  isHarmless: ({ mood }) => mood === "rest",
   softness: ({ cracks }) => 1 + SOFTER * cracks,
   tramples: (foe) =>
     foe.mood === "strike" && foe.vy > 0

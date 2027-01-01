@@ -7,7 +7,7 @@ import { savingsSize } from "@/src/sim/finds/unclesSavings"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe } from "./field"
+import { fieldWith, lossOf, putFoe, wound } from "./field"
 
 const RICH = 400
 /** Longer than anything here takes. */
@@ -32,15 +32,6 @@ const blowOf = (run: Run) => {
   swing(run)
   run.rooms[run.at].foes = []
   return lossOf(foe)
-}
-/** Is touched once, by a foe that then is gone. */
-const touch = (run: Run) => {
-  const room = run.rooms[run.at]
-  const foe = putFoe(run, 0)
-  run.hero.safeSteps = 0
-  play(run, {}, 1)
-  run.hero.safeSteps = Infinity
-  room.foes = room.foes.filter((other) => other !== foe)
 }
 
 describe("the shopkeeper's thumb", () => {
@@ -124,7 +115,7 @@ describe("an uncle's savings", () => {
 
   it("lose a third with a wound, which lies about to be fetched", () => {
     const run = runWith([NAME], RICH)
-    touch(run)
+    wound(run)
     const lying = run.rooms[run.at].loot.reduce((sum, { value }) => {
       return sum + value
     }, 0)
@@ -163,7 +154,7 @@ describe("the leaky hot-water bottle", () => {
 
   it("is torn open by a wound, and gives nothing right after it", () => {
     const run = hurtRun(0.5)
-    touch(run)
+    wound(run)
     const { health } = run.hero
     putFoe(run, 100)
     swing(run)

@@ -267,9 +267,9 @@ describe("the mirror that answers back", () => {
     expect(lossOf(without.foe)).toBe(0)
   })
 
-  it("is no answer to one who does nothing", () => {
+  it("has nothing to answer to one who does nothing", () => {
     const { foe, lost } = dashThrough(["answeringMirror"], "idle")
-    expect(lost).toBeGreaterThan(0)
+    expect(lost).toBe(0)
     expect(lossOf(foe)).toBe(0)
   })
 

@@ -9,7 +9,7 @@ import { type Hero, refresh, startMove } from "@/src/sim/hero"
 import { scatterGold, spillGold } from "@/src/sim/loot"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { boxesOf, harmsOf, natureOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf, hurtsByTouch } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { interrupt } from "@/src/sim/trinkets/startle"
@@ -339,8 +339,7 @@ const begin = (state: MagpieKnack, hero: Hero, act: Act) => {
 
 /** Takes its blow from a foe, out of the middle of it. */
 const snatch = (state: MagpieKnack, run: Run, foe: Foe) => {
-  const { isHarmless } = natureOf(foe)
-  if (foe.mood !== "strike" || isHarmless?.(foe)) return
+  if (foe.mood !== "strike" || !hurtsByTouch(foe)) return
   if (state.snatched.includes(foe.id)) return
   const box = boxOf(run.hero)
   if (!harmsOf(foe).some((harm) => overlaps(box, harm))) return

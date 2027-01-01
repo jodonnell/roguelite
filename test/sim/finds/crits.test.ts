@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
+import { fieldWith, lossOf, plungeDown, putFoe, wound } from "./field"
 
 const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
 const swing = (run: Run) => {
@@ -10,17 +10,6 @@ const swing = (run: Run) => {
   run.hero.facing = 1
   const events = play(run, { attack: true }, 1)
   return [...events, ...playUntil(run, isReady)]
-}
-/** Is touched once, by a foe that then is gone. */
-const touch = (run: Run) => {
-  playUntil(run, isReady)
-  const room = run.rooms[run.at]
-  const foe = putFoe(run, 0)
-  run.hero.safeSteps = 0
-  play(run, {}, 1)
-  room.foes = room.foes.filter((other) => other !== foe)
-  run.hero.safeSteps = Infinity
-  playUntil(run, isReady)
 }
 /** So many blows at a foe that stays where it is, and what each takes. */
 const blows = (run: Run, count: number, wait = 0) => {
@@ -100,7 +89,7 @@ describe("the eggshell crown", () => {
   it("breaks with a wound, and hits all around", () => {
     const run = plainRun(["eggshellCrown"])
     const near = putFoe(run, 200)
-    touch(run)
+    wound(run)
     expect(lossOf(near)).toBeGreaterThan(0)
     run.rooms[run.at].foes = []
     expect(blows(run, 1)[0].isCrit).toBe(false)
@@ -109,14 +98,14 @@ describe("the eggshell crown", () => {
   it("costs no more health than the wound itself", () => {
     const run = plainRun(["eggshellCrown"])
     const other = plainRun()
-    touch(run)
-    touch(other)
+    wound(run)
+    wound(other)
     expect(run.hero.health).toBe(other.hero.health)
   })
 
   it("is whole again in the next room", () => {
     const run = plainRun(["eggshellCrown"])
-    touch(run)
+    wound(run)
     run.finds.at = -1
     play(run, {}, 2)
     expect(blows(run, 1)[0].isCrit).toBe(true)

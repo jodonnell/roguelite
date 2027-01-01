@@ -122,8 +122,6 @@ export const rodomontade: FoeKind = {
   // Those that fly are higher than a hero, and one makes heroes jump.
   goesWith: ["dandelord", "dingle", "sloshpot"],
   fits,
-  isHarmless: ({ mood }) => mood !== "strike",
-  isBodyHarmless: () => true,
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === "struck" ? 1.6 : 1,
   parts(foe) {

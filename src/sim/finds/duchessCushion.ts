@@ -4,7 +4,7 @@ import { foesNear, heroMiddle, hit, mightOf, putThing, tell } from "./harm"
 /** The needles fly so fast, for so long. */
 const SPEED = 24
 const FLY_STEPS = 18
-const PRICK = 2
+const PRICK = 3
 
 export const duchessCushion: Find = {
   name: "The Duchess's Cushion",

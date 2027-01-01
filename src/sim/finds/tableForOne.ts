@@ -12,7 +12,7 @@ import {
 } from "./harm"
 
 /** For so many steps the hero is large. */
-const LARGE_STEPS = 480
+const LARGE_STEPS = 600
 const FORCE = 2
 export const LARGE = 1.35
 const QUAKE_REACH = 230
@@ -34,7 +34,7 @@ export const tableForOne: Find = {
   name: "A Table for One",
   line: "It has never served anybody who could still use the chair.",
   does: "Get hurt: grow giant, with double damage.",
-  more: "It lasts 8 seconds. Your landings shake the floor.",
+  more: "It lasts 10 seconds. Your landings shake the floor.",
   theme: "thorns",
   on: {
     heroHurt(run) {

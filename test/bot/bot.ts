@@ -20,7 +20,7 @@ import { tellKnack } from "@/src/sim/knack"
 import { isWon } from "@/src/sim/room"
 import { draw, type Keeper, pick } from "@/src/sim/random"
 import type { Room, Run } from "@/src/sim/state"
-import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf, hurtsByTouch, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
@@ -1099,14 +1099,14 @@ export const createBot = (
           ? []
           : (sight?.foes ?? [])) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
-          const { touch, isHarmless } = kindOf(foe.kind)
+          const { touch } = kindOf(foe.kind)
           const isOff =
             weight.isRolledOver(foe) ||
             acrobat?.hasBlowOf(foe) ||
             bell?.wardsOff(foe) ||
             ward?.isCovered(foe.x) ||
             horse?.isOver(foe)
-          if (isHarmless?.(foe) || isOff) continue
+          if (!hurtsByTouch(foe) || isOff) continue
           if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
           hurt(touch, t, true, foe.mood === "strike" ? "blow" : "touch")
           break

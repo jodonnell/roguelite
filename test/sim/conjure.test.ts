@@ -5,7 +5,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type SpellName, spells } from "@/src/sim/spells"
 import type { Spell } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil, runIn } from "./play"
+import { play, playUntil, runIn, struckBy } from "./play"
 import { cast, deedsOf, EMPTY, foeOf, HALL, holding } from "./spells/cast"
 import { isFree } from "./look"
 
@@ -140,7 +140,7 @@ describe("a spell that was found", () => {
 
   it("isn't cast while the hero reels, if it isn't meant for that", () => {
     const run = holding("downToTheWick")
-    foeOf(run).x = run.hero.x + 40
+    struckBy(run, foeOf(run))
     playUntil(run, ({ hero, freeze }) => hero.move === "hurt" && freeze === 0)
     expect(deedsOf(cast(run))).toEqual([])
   })

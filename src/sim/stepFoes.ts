@@ -6,6 +6,7 @@ import {
   moveBody,
   overlaps,
 } from "./body"
+import { byBoldness } from "./climb"
 import { champions } from "./champions"
 import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
@@ -62,6 +63,31 @@ export const harmsOf = (foe: Foe): Box[] => {
   const harmful = parts.filter(({ hurts }) => hurts)
   const isSoft = kindOf(foe.kind).isBodyHarmless?.(foe)
   return [isSoft ? NOWHERE : boxOf(foe), ...harmful.map(({ box }) => box)]
+}
+
+/** Whether something keeps it from doing any harm now, or it has never harmed anybody. */
+export const isOutOfIt = (foe: Foe): boolean =>
+  foe.safeSteps > 0 ||
+  foe.heldSteps > 0 ||
+  foe.dazedSteps > 0 ||
+  foe.isAsleep ||
+  isOnTheRun(foe) ||
+  kindOf(foe.kind).touch === 0
+
+/**
+ * Whether it hurts now who touches it. There is one rule for all, which one can see: a
+ * foe that strikes does, and nobody else. Only lords have rules of their own.
+ */
+export const hurtsByTouch = (foe: Foe): boolean => {
+  if (isOutOfIt(foe)) return false
+  const { isBoss, isHarmless } = kindOf(foe.kind)
+  return isBoss ? !isHarmless?.(foe) : foe.mood === "strike"
+}
+
+/** Whether it is red: its touch hurts, or will as soon as it has wound up. */
+export const isRed = (foe: Foe): boolean => {
+  if (foe.mood !== "windup" && foe.mood !== "strike") return false
+  return !!kindOf(foe.kind).isBoss || !isOutOfIt(foe)
 }
 
 // Some foes need this file themselves, so they may not be there yet when it is read.
@@ -215,19 +241,44 @@ const ifSeen =
     if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
   }
 
-/** In every so many steps out of ten one counts twice, where foes are boldest. */
-const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
+/**
+ * So many more steps than ten count in each ten, where foes are kindest and boldest.
+ * They only hurt as they strike, so they don't stand about for long in between.
+ */
+const HURRY: Partial<Record<Foe["mood"], readonly [number, number]>> = {
+  idle: [3, 20],
+  rest: [0, 10],
+}
+
+/** Lords are in no more of a hurry than they ever were: they do enough. */
+const HURRY_OF_LORDS: typeof HURRY = { idle: [0, 10], rest: [0, 4] }
 
 /** Whoever has felled an heir is a little better than the others. */
 const LUCKY_BOLDNESS = 0.6
 
-/** Whether a foe is ready again sooner, as foes are bold here. It warns no shorter. */
-const isRestless = (
-  { mood, bond, reign, luck }: Foe,
-  { step, rooms, at }: Run,
-) => {
+/** Whoever was hit or run into waits for so many steps at once in each. */
+const IMPATIENCE = 3
+
+/** Whether the hero is in it: that does no harm, but it doesn't like it. */
+const isRunInto = (foe: Foe, { hero }: Run) => overlaps(boxOf(foe), boxOf(hero))
+
+/**
+ * How many steps sooner a foe is ready again, as foes are bold here or as it has lost
+ * its patience. It warns no shorter.
+ */
+const hurryOf = (foe: Foe, run: Run): number => {
+  const { mood, bond, reign, luck, isNicked, purse } = foe
+  const { step, rooms, at } = run
+  // Some do what matters in the first step of a mood, which is never left out.
+  if (bond || reign || foe.moodSteps <= 1) return 0
+  const isLord = !!kindOf(foe.kind).isBoss || isHunter(foe)
+  // One that has been at the gold only wants to get away with it.
+  const isWaiting = mood === "idle" && !isLord && purse === 0
+  if (isWaiting && (isNicked || isRunInto(foe, run))) return IMPATIENCE
   const boldness = Math.max(rooms[at].boldness, luck ? LUCKY_BOLDNESS : 0)
-  return !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * boldness
+  const hurry = (isLord ? HURRY_OF_LORDS : HURRY)[mood] ?? [0, 0]
+  const more = byBoldness(boldness, ...hurry)
+  return Math.floor(more / 10) + (step % 10 < more % 10 ? 1 : 0)
 }
 
 /** A champion comes to itself just as soon if it is hit meanwhile. */
@@ -282,7 +333,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   } else if (isTurn) {
     foe.moodSteps += 1
     stepOil(foe, run)
-    if (isRestless(foe, run)) foe.moodSteps += 1
+    foe.moodSteps += hurryOf(foe, run)
     // Two that do something together are led by `stepPairs`.
     const before = foe.isTied && [...run.shots]
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))

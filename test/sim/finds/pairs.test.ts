@@ -4,7 +4,7 @@ import { pairOf, pairs } from "@/src/sim/finds/pairs"
 import { STEAM_REACH } from "@/src/sim/finds/quarrelsomeKettle"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe } from "./field"
+import { fieldWith, lossOf, putFoe, wound } from "./field"
 
 const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
 const swing = (run: Run) => {
@@ -12,17 +12,6 @@ const swing = (run: Run) => {
   run.hero.facing = 1
   const events = play(run, { attack: true }, 1)
   return [...events, ...playUntil(run, isReady)]
-}
-/** Is touched once, by a foe that then is gone. */
-const touch = (run: Run) => {
-  playUntil(run, isReady)
-  const { foes } = run.rooms[run.at]
-  putFoe(run, 0)
-  run.hero.safeSteps = 0
-  play(run, {}, 1)
-  run.rooms[run.at].foes = foes.slice(0, -1)
-  run.hero.safeSteps = Infinity
-  playUntil(run, isReady)
 }
 const fellOne = (run: Run) => {
   putFoe(run, 100, { health: 1 })
@@ -78,7 +67,7 @@ describe("pairs that do something wonderful", () => {
 
   it("mend the crown with a wound that never comes", () => {
     const run = fieldWith(["eggshellCrown", "lateClock"])
-    touch(run)
+    wound(run)
     expect(findOf("eggshellCrown").isOut?.(run)).toBe(true)
     putFoe(run, 400)
     fellOne(run)

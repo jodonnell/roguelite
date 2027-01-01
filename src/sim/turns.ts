@@ -19,12 +19,12 @@ import { kindOf } from "./stepFoes"
  */
 
 /** For so many foes there is one turn more at the same time. */
-const FOES_PER_TURN = [3, 2] as const
-const MOST_TURNS = [3, 4] as const
+const FOES_PER_TURN = [2.5, 1.25] as const
+const MOST_TURNS = [3, 6] as const
 /** From one wind-up to the next, so that each is seen to begin. */
-const BEGINS_APART = [14, 9] as const
+const BEGINS_APART = [12, 6] as const
 /** From one strike to the next: time to be done with the first. */
-const LANDS_APART = [20, 13] as const
+const LANDS_APART = [16, 9] as const
 /** After this much of a strike another may begin: some go on for long. */
 const STRIKES_FOR = 30
 

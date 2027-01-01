@@ -53,7 +53,7 @@ const fight = (run: Run, steps: number) => {
   }
   return { mostThings, frozen: frozen / steps }
 }
-/** For how many steps the hero lasts beside somebody who only touches it. */
+/** For how many steps the hero lasts beside somebody who never stops to strike. */
 const lastsFor = (run: Run, most: number) => {
   run.hero.safeSteps = 0
   let steps = 0
@@ -62,10 +62,30 @@ const lastsFor = (run: Run, most: number) => {
     if (foes.length < 2) putFoe(run, 0, { health: 10_000 })
     // As long as one is left far away, the room isn't won again and again.
     foes[foes.length - 1].health = 10_000
-    foes[0].x = run.hero.x
-    foes[0].y = run.hero.y
+    const { x, y } = run.hero
+    Object.assign(foes[0], { x, y, mood: "strike", moodSteps: 1, attack: "" })
     play(run, { attack: steps % 2 === 0, dash: steps % 9 === 0 }, 1)
     steps += 1
+  }
+  return steps
+}
+
+/**
+ * For how many steps the hero lasts against somebody alive who can't be felled, if it
+ * only turns to them and strikes. They do harm in their own strikes alone, so a find
+ * that stops all of those would make the hero safe for ever.
+ */
+const fightsOnFor = (run: Run, most: number) => {
+  const { foes } = run.rooms[run.at]
+  run.hero.safeSteps = 0
+  let steps = 0
+  for (; !run.ending && steps < most; steps += 1) {
+    if (foes.length < 2) putFoe(run, 200, { kind: "biter", isStill: false })
+    for (const foe of foes) foe.health = 10_000
+    const isTurning = steps % 40 < 4
+    const isRight = foes[0].x > run.hero.x
+    const way = { right: isTurning && isRight, left: isTurning && !isRight }
+    play(run, { ...way, attack: steps % 12 < 3 }, 1)
   }
   return steps
 }
@@ -114,6 +134,14 @@ describe("every find", () => {
       ({ on, step, meets }) => !on && !step && !meets,
     )
     expect(plain).toHaveLength(0)
+  })
+})
+
+describe("a find alone", () => {
+  const most = 5 * fightsOnFor(fieldWith([]), 10_000)
+
+  it.each(PLAIN)("%s keeps no biter from ever hurting its hero", (name) => {
+    expect(fightsOnFor(fieldWith([name]), most)).toBeLessThan(most)
   })
 })
 

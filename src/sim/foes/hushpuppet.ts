@@ -135,7 +135,6 @@ export const hushpuppet: FoeKind = {
   gold: 14,
   goesWith: ["candleback", "leaflet", "omnibus", "eavesdropper"],
   bestWith: ["candleback", "eavesdropper"],
-  isHarmless: ({ mood }) => mood !== "idle",
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === NODS ? NODDING_SOFTNESS : 1,
   act(foe, run) {

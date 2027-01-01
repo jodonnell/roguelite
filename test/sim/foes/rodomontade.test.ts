@@ -82,7 +82,8 @@ describe("the rodomontade", () => {
   })
 
   it("misses whoever goes aside at the last moment", () => {
-    const run = runIn(FLAT)
+    // Far enough off not to run into the rod itself, which strikes too.
+    const run = runIn(FLAT.replace("D...", "...D"))
     playUntil(run, () => !!rodOf(run).bolt?.isSet)
     playUntil(run, () => mood(run) === "rest", { right: true })
     expect(run.hero.health).toBe(run.stats.health)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { hurtHero } from "@/src/sim/hurt"
-import { play, playUntil } from "../play"
+import { play, playUntil, struckBy } from "../play"
 import { calmFoe, goldAround, runWith } from "./odd"
 
 describe("an heir who thinks that all is a play", () => {
@@ -36,10 +36,7 @@ describe("an heir who thinks that all is a play", () => {
 
   it("is booed for a hit, and all applause is gone", () => {
     const { run } = fight()
-    run.hero.safeSteps = 0
-    const foe = calmFoe(run)
-    foe.x = run.hero.x
-    const events = playUntil(run, ({ hero }) => hero.move === "hurt")
+    const events = struckBy(run, calmFoe(run))
     expect(events.some(({ type }) => type === "boo")).toBe(true)
     expect(run.odd.applause).toBe(0)
     expect(hurtHero(run, 1, 0)).toBe(false)
