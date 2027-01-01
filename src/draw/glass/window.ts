@@ -26,6 +26,10 @@ const SUN = [0.5, -0.62, 0.6] as const
 /** And the cold light that comes back from behind it. */
 const SKY = [-0.8, 0.42, 0.42] as const
 const SKY_COLOR = [0.42, 0.42, 0.9] as const
+/** How much more light falls on whoever has to be found, and how rich that is. */
+const LIT = { more: 1.45, richer: 1.3 }
+/** The rim of light on their upper side, in units: how wide, and how far to the right. */
+const RIM = { wide: 9, right: 3, color: [0.95, 0.8, 1.05], much: 0.75 }
 const INK = [0.05, 0.022, 0.05] as const
 /** The shadow that glass throws on what lies under it reaches so far. */
 const SHADOW_REACH = 9
@@ -471,6 +475,12 @@ const paintWindow = (cuts: Cuts, shapes: readonly PaintedShape[]): Painting => {
 
   const normal = new Uint8Array(places.length * 4)
   const flash = new Uint8Array(places.length * 4)
+  /** Whether nothing is above it there, where light comes from. */
+  const isAtTop = (row: number, column: number) => {
+    const up = row - RIM.wide * GLASS_RESOLUTION
+    const right = Math.min(width - 1, column + RIM.right * GLASS_RESOLUTION)
+    return up < 0 || places[up * width + right] === 0
+  }
   const light = new Float32Array(3)
   const glare = new Float32Array(3)
   for (let i = 0; i < places.length; i += 1) {
@@ -545,6 +555,15 @@ const paintWindow = (cuts: Cuts, shapes: readonly PaintedShape[]): Painting => {
       light[0] = red * through + SKY_COLOR[0] * back
       light[1] = green * through + SKY_COLOR[1] * back
       light[2] = blue * through + SKY_COLOR[2] * back
+      if (cuts.isLit) {
+        const gray = light[0] * 0.3 + light[1] * 0.55 + light[2] * 0.15
+        const rim = isAtTop(row, column) ? RIM.much * (1 - paint) : 0
+        for (let channel = 0; channel < 3; channel += 1) {
+          const rich = gray + (light[channel] - gray) * LIT.richer
+          light[channel] =
+            Math.max(0, rich) * LIT.more + RIM.color[channel] * rim * edge
+        }
+      }
       const isDark = pane.light < 0.6
       for (let channel = 0; channel < 3; channel += 1) {
         glare[channel] = isDark
