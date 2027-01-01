@@ -4,7 +4,6 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { CELL } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
 import { playUntil, runIn } from "../play"
 import { ledgeOf, pieceOf, setOn, strikeAt } from "./roomWith"
 
