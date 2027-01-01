@@ -277,12 +277,16 @@ describe("a riposte", () => {
   })
 
   it("is earned by a blow that falls a little short of her as well", () => {
-    const { run, foe } = facing(reach)
-    const { x, width } = run.hero
-    play(run, { dash: true }, 1)
-    Object.assign(foe, { mood: "strike", moodSteps: 0, vx: 0 })
-    foe.x = x + width / 2 + foe.width / 2 + 1.5 * CELL
-    expect(whatOf(play(run, {}, 2))).toContain("evade")
+    const evadesAt = (away: number) => {
+      const run = alone("grandmother")
+      play(run, { dash: true }, 1)
+      shoot(run)
+      const x = run.hero.x + run.hero.width / 2 + away
+      Object.assign(run.shots[0], { x: x + run.shots[0].size / 2, vx: 0 })
+      return whatOf(play(run, {}, 2)).includes("evade")
+    }
+    expect(evadesAt(1.5 * CELL)).toBe(true)
+    expect(evadesAt(4 * CELL)).toBe(false)
   })
 
   it("is earned by a shot", () => {
