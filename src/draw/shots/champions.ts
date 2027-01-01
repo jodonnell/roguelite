@@ -4,11 +4,11 @@ import { mix } from "../between"
 import { NO_LEAD } from "../foes/pieces"
 import { between, line, spot, wash } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
-import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
-import { SCALE, type ShotView, turnAhead, withHalo } from "./shotView"
+import { SCALE, type ShotView, turnAhead, shotGlass } from "./shotView"
+import { createHot, DANGER } from "../danger/hot"
 
 /*
  * What champions throw. Those that fly point to the right.
@@ -232,7 +232,7 @@ export const championShots: Readonly<
   Record<Extract<ShotLook, ChampionLook>, (glow: string) => ShotView>
 > = {
   ember(glow) {
-    const view = withHalo(ember, glow)
+    const view = shotGlass(ember, glow)
     return {
       view,
       draw(shot, age) {
@@ -243,7 +243,7 @@ export const championShots: Readonly<
     }
   },
   note(glow) {
-    const view = withHalo(note, glow)
+    const view = shotGlass(note, glow)
     return {
       view,
       draw(shot, age) {
@@ -256,7 +256,7 @@ export const championShots: Readonly<
     }
   },
   star(glow) {
-    const inner = withHalo(star, glow)
+    const inner = shotGlass(star, glow)
     const tail = createPart(starTail).view
     const view = new Container({ children: [tail, inner] })
     return {
@@ -271,7 +271,7 @@ export const championShots: Readonly<
     }
   },
   gust(glow) {
-    const inner = withHalo(gust, glow)
+    const inner = shotGlass(gust, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -289,7 +289,7 @@ export const championShots: Readonly<
     }
   },
   drop(glow) {
-    const view = withHalo(drop, glow)
+    const view = shotGlass(drop, glow)
     return {
       view,
       draw(shot, age) {
@@ -300,11 +300,13 @@ export const championShots: Readonly<
     }
   },
   ball(glow) {
-    const halo = createHalo(ball)
-    halo.tint = glow
+    const { under: halo, core } = createHot(ball)
+    const isHot = glow === DANGER
+    halo.visible = isHot
+    core.visible = isHot
     const body = createPart(ball)
     const face = createPart(ballFace).view
-    const view = new Container({ children: [halo, body.view, face] })
+    const view = new Container({ children: [halo, body.view, core, face] })
     return {
       view,
       draw(shot, age) {

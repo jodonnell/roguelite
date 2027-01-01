@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
@@ -62,7 +63,7 @@ export const lampAt = (
 ) => {
   const far =
     (reach - HALF.x) * (NEAREST + (1 - NEAREST) * Math.sqrt(partOf({ spin })))
-  return { x: Math.cos(angle) * far, y: Math.sin(angle) * DEEP - HANGS }
+  return { x: cosOf(angle) * far, y: sinOf(angle) * DEEP - HANGS }
 }
 
 /** Where it is if it would be so far beside the hero, but for the walls. */
@@ -87,10 +88,7 @@ const boxAt = (x: number, y: number): Box => ({
 /** It hangs beside the hero, wherever that looks. */
 const rest = (state: ChandelierCraft, facing: number) => {
   const aim = facing > 0 ? 0 : Math.PI
-  const by = Math.atan2(
-    Math.sin(aim - state.angle),
-    Math.cos(aim - state.angle),
-  )
+  const by = atan2Of(sinOf(aim - state.angle), cosOf(aim - state.angle))
   state.angle += by * 0.16
 }
 
@@ -113,7 +111,7 @@ export const chandelier: Way<ChandelierCraft> = {
     const isWell =
       !state.isHeld &&
       partOf(state) > 0.2 &&
-      Math.cos(state.angle) * hero.facing < 0
+      cosOf(state.angle) * hero.facing < 0
     const by = PUSH * (state.isHeld ? HELD : isWell ? WELL : 1)
     const spin = state.spin + by * hero.facing
     state.spin = Math.max(-FASTEST, Math.min(FASTEST, spin))

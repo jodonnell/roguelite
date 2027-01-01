@@ -20,7 +20,7 @@ import type { Scene } from "./scenes"
  */
 
 /** Who fights in each part, and what it has that fills the screen. */
-const FIGHTERS: readonly Readonly<{
+export const FIGHTERS: readonly Readonly<{
   hero: HeroName
   finds: readonly FindName[]
   spell: SpellName
@@ -35,13 +35,13 @@ const FIGHTERS: readonly Readonly<{
   },
   { hero: "grandmother", finds: ["sockThunder"], spell: "secondBestTeeth" },
 ]
-const PARTS = 5
+export const PARTS = 5
 /** So many fights of each castle are looked at: those with the most foes. */
 const FROM_EACH = 2
 const LEAST_FOES = 3
 const STEPS = 1200
 
-const runIn = (part: number, turn: number): Run => {
+export const runIn = (part: number, turn: number): Run => {
   const { hero, finds, spell } = FIGHTERS[(part + turn) % FIGHTERS.length]
   const heir = { name: "Wren", hero, quirk: "goodNapper" } as const
   const run = startRun({
@@ -60,7 +60,7 @@ const runIn = (part: number, turn: number): Run => {
 }
 
 /** The rooms of a run with the fullest fights. */
-const fullest = ({ rooms: inside, castle }: Run) =>
+export const fullest = ({ rooms: inside, castle }: Run) =>
   inside
     .map(({ foes }, room) => ({ room, count: foes.length }))
     .filter(

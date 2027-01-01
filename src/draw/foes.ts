@@ -16,6 +16,7 @@ import { glassOf } from "./champions/glassOf"
 import { edgeOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
+import { SHOWN_STEPS } from "./danger/blame"
 import { createDuetView } from "./duet"
 import { createDuetIdeasView } from "./duetIdeas"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
@@ -100,6 +101,7 @@ const createFoeView = (foe: Foe) => {
   return {
     view,
     hit: figure.hit,
+    blame: figure.blame,
     strip: figure.strip,
     step(foe: Foe, isFrozen: boolean) {
       if (!isFrozen) time += 1
@@ -187,8 +189,6 @@ const createFoeView = (foe: Foe) => {
     },
   }
 }
-/** Whoever has just hurt the hero stays before all else for so long. */
-const TOLD_STEPS = 50
 
 /** A light that only waits to get up hurts nobody. */
 const isDangerous = ({ rises, mood }: Foe) =>
@@ -378,7 +378,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       if (guilty && guilty.steps <= 0) guilty = null
       for (const event of run.events) {
         if (event.type === "heroHurt" && event.foe !== undefined) {
-          guilty = { foe: event.foe, steps: TOLD_STEPS }
+          guilty = { foe: event.foe, steps: SHOWN_STEPS }
         }
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
@@ -405,6 +405,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       for (const foe of run.rooms[run.at].foes) {
         const foeView = viewOf(foe)
         foeView.strip(isRobbed(run, foe))
+        foeView.blame(guilty?.foe === foe.id)
         foeView.draw(foe, alpha)
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))

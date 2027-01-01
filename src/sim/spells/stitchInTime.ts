@@ -1,3 +1,4 @@
+import { atan2Of } from "@/src/sim/angles"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -57,7 +58,7 @@ const sew = (run: Run, needle: Conjured): boolean => {
   const x = foe.x - needle.x
   const y = foe.y - foe.height / 2 - (needle.y - SIZE / 2)
   const far = Math.hypot(x, y)
-  needle.way = Math.atan2(y, x)
+  needle.way = atan2Of(y, x)
   const part = Math.min(1, SPEED / Math.max(1, far))
   needle.x += x * part
   needle.y += y * part

@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { middleOf } from "@/src/sim/body"
 import { craftIn } from "@/src/sim/craft"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -48,8 +49,8 @@ export const stingInSmoke = (
   }
   const turn = run.step / 11 + i * 2.5
   const around = {
-    x: cloud.x + Math.cos(turn) * CLOUD.across * 0.62,
-    y: cloud.y + Math.sin(turn * 1.7) * CLOUD.down * 0.5,
+    x: cloud.x + cosOf(turn) * CLOUD.across * 0.62,
+    y: cloud.y + sinOf(turn * 1.7) * CLOUD.down * 0.5,
   }
   const isThere = flyTo(bee, around, OUT_SPEED, 0.4)
   const isNew = bee.task === "out"

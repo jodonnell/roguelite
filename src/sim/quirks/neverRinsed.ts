@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
@@ -72,7 +73,7 @@ const drift = (bubble: Bubble) => {
   const rises = bubble.holds ? RISES_HOLDING : RISES
   bubble.vx *= SLOWS
   bubble.vy += (-rises - bubble.vy) * (1 - SLOWS)
-  bubble.x += bubble.vx + Math.sin(bubble.age * 0.07 + bubble.id) * 0.5
+  bubble.x += bubble.vx + sinOf(bubble.age * 0.07 + bubble.id) * 0.5
   bubble.y += bubble.vy
 }
 
