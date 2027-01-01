@@ -50,7 +50,7 @@ describe("the hoard of the hunter", () => {
       "beekeeper",
       run.heir.hero,
     ])
-    expect(legacy.family.at(-1)?.taken).toBe(300)
+    expect(legacy.family.at(-1)?.heaps?.hunter).toBe(300)
   })
 
   it("takes it once, however long the fall is looked at", () => {

@@ -25,6 +25,9 @@ const all: (Feller | null)[] = [
     kind,
   })),
   ...candleNames.map((kind) => ({ type: "candle" as const, kind })),
+  { type: "quirk", kind: "birthday" },
+  { type: "quirk", kind: "giantSteps" },
+  { type: "find", kind: "tickingParcel" },
   { type: "spikes" },
   null,
 ]

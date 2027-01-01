@@ -1,5 +1,6 @@
 import { boxOf, overlaps } from "@/src/sim/body"
 import { floorUnder } from "@/src/sim/finds/harm"
+import { placeOfFall } from "./fallen"
 import type { Quirk } from "./quirk"
 
 /** It grows where a foe fell, until the heir picks it. */
@@ -37,10 +38,11 @@ export const greenFingers: Quirk = {
     odd.flowers = flowers.filter((other) => other !== picked)
     events.push({ type: "picked", x: picked.x, y: picked.y, value })
   },
-  react({ odd, events, rooms, at }) {
+  react(run) {
+    const { odd, events, rooms, at } = run
     for (const event of events) {
       if (event.type !== "foeFell" || event.rank === "copy") continue
-      const { x, y } = event
+      const { x, y } = placeOfFall(run, event)
       const floor = floorUnder(rooms[at].grid, x, y)
       if (floor === null) continue
       odd.flowers?.push({ x, y: floor, room: at, age: 0 })

@@ -1,3 +1,4 @@
+import { isRecalling } from "../revenge/recalls"
 import type { FoeName } from "@/src/sim/foes"
 import { thrownBell } from "../furniture/thrownBell"
 import { preloadGlass } from "../glass/part"
@@ -558,7 +559,9 @@ const antics: Readonly<
 }
 
 export const anticShows = {
-  antic({ foe, what, x, y }, tools) {
-    antics[foe]?.[what]?.({ x, y }, tools)
+  antic({ foe, what, x, y }, tools, run) {
+    // Whoever a lord remembers comes first: nobody shouts in between.
+    const heard = isRecalling(run) ? { ...tools, say: () => {} } : tools
+    antics[foe]?.[what]?.({ x, y }, heard)
   },
 } satisfies Partial<Shows>

@@ -85,6 +85,11 @@ const scoreOfRun = (run: Run): Score | null => {
 const PAGES: Score = { piece: "pages", part: 0, weight: 0, color: 1 }
 const HOME: Score = { ...PAGES, piece: "home" }
 const CAME_HOME: Score = { ...PAGES, piece: "cameHome" }
+/**
+ * The end, in the belfry and outside of it: a piece of its own, 90 seconds long, goes
+ * here. Until there is one, the phrase for coming home goes on.
+ */
+const BELFRY = HOME
 /** By a win, or by one of the ways home that there are before that. */
 const homeOf = ({ ending }: Run) => (ending === "home" ? CAME_HOME : HOME)
 
@@ -96,6 +101,8 @@ export const scoreOf = (screen: Screen): Score | null => {
       return screen.steps < OPENING.tolls[0] ? PAGES : null
     case "run":
       return scoreOfRun(screen.run)
+    case "belfry":
+      return BELFRY
     case "ending":
       return HOME
     case "summary":

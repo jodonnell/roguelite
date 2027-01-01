@@ -31,7 +31,8 @@ describe("a hero that is hit", () => {
     const run = untilHurt(runIn(WITH_BEETLE))
     const [foe] = run.rooms[run.at].foes
     const hurt = run.events.find(({ type }) => type === "heroHurt")
-    expect(hurt).toMatchObject({ foe: foe.id })
+    const by = { type: "foe", kind: foe.kind }
+    expect(hurt).toMatchObject({ foe: foe.id, by })
   })
 
   it("can't be hit again for a moment", () => {

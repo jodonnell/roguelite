@@ -14,6 +14,7 @@ import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
+import { placeOfFall } from "./fallen"
 import { hurtLightly } from "./hurtLightly"
 import type { Quirk } from "./quirk"
 
@@ -93,7 +94,7 @@ const bang = (run: Run, one: Present) => {
   for (const foe of run.rooms[run.at].foes.filter(isNear)) {
     hurtLightly(run, foe, damage * cuts * BANG, foe.x < x ? -1 : 1)
   }
-  if (isNear(run.hero)) hurtHero(run, HARM, x)
+  if (isNear(run.hero)) hurtHero(run, HARM, x, { quirk: "birthday" })
 }
 
 const open = (run: Run, one: Present) => {
@@ -151,7 +152,8 @@ export const birthday: Quirk = {
     for (const event of events) {
       if (event.type !== "foeFell" || event.rank === "copy") continue
       const { gold } = kindOf(event.kind)
-      dropPresent(run, event.x, event.y, gold * stats.goldShare * WORTH)
+      const { x, y } = placeOfFall(run, event)
+      dropPresent(run, x, y, gold * stats.goldShare * WORTH)
     }
   },
 }

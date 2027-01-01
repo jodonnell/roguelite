@@ -107,6 +107,8 @@ const HATS = [
 ]
 const packets = WRAPS.map(packetOf)
 const lids = WRAPS.map(lidOf)
+/** One of them: its box, and the lid that lies over that. */
+export const present: readonly Glass[] = [packets[1], lids[1]]
 const PAPER = WRAPS.flatMap(({ paper, bow }) => [paper, bow])
 
 /** A hat sits a little into whoever wears it, and not straight. */

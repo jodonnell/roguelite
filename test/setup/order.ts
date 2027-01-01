@@ -5,7 +5,7 @@ const longestFirst = (files: readonly TestSpecification[]) =>
   files.toSorted((a, b) => secondsOf(b.moduleId) - secondsOf(a.moduleId))
 
 /** The last machine at GitHub checks the code first, which takes as long as such tests. */
-const SECONDS_OF_CODE = 25
+const SECONDS_OF_CODE = 40
 
 /**
  * Begins with the longest files, so that none is left over at the end. By itself Vitest

@@ -1,5 +1,5 @@
 import { almanacFor } from "./almanac"
-import { type Box, boxOf, createBody, overlaps } from "./body"
+import { type Box, boxOf, createBody, isClear, overlaps } from "./body"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { byBoldness } from "./climb"
@@ -60,6 +60,10 @@ const hasAir = ({ grid }: Room, column: number, row: number) =>
     [0, 1].every((up) => cellAt(grid, column + aside, row - up) === "empty"),
   )
 
+/** Whether a hero can get to whoever stands here, which takes more air than most foes do. */
+const hasHeadroom = ({ grid }: Room, column: number, row: number) =>
+  [-1, 0, 1].every((aside) => cellAt(grid, column + aside, row - 2) !== "solid")
+
 /** The row of the floor under a place, as a flier has none of its own. */
 const floorUnder = (room: Room, column: number, from: number) => {
   let row = from
@@ -78,7 +82,11 @@ const ledgesOver = (room: Room, friend: Foe) => {
       if (!hasAir(room, at, floor) || !isHeld(room, at, floor)) break
       for (const up of LEDGE.rows) {
         const on = floor - up
-        if (isHeld(room, at, on) && hasAir(room, at, on))
+        if (
+          isHeld(room, at, on) &&
+          hasAir(room, at, on) &&
+          hasHeadroom(room, at, on)
+        )
           ledges.push({ at, on })
       }
     }
@@ -97,7 +105,11 @@ const placesNear = (
   const places: Place[] = []
   const add = (at: number, on: number) => {
     const place = { x: (at + 0.5) * CELL, y: (on + 1) * CELL }
-    const box = boxOf(createBody(place.x, place.y, width, height))
+    // Through an open door one sees on as if the room did.
+    if (at < 0 || at >= room.grid[0].length) return
+    const body = createBody(place.x, place.y, width, height)
+    if (!isClear(body, room.grid)) return
+    const box = boxOf(body)
     const isAtDoor = doors.some((door) =>
       overlaps(widen(box, CLEAR_OF_DOORS), door),
     )
@@ -122,6 +134,7 @@ const placesNear = (
       }
       // It has walked there, so there is no gap and no wall between them.
       if (!hasAir(room, at, floor) || !isHeld(room, at, floor)) break
+      if (!hasHeadroom(room, at, floor)) continue
       if (aside >= NEAREST) add(at, floor)
     }
   }

@@ -58,7 +58,7 @@ const burst = (run: Run) => {
   putThing(run, { find: NAME, ...from, lasts: WAVE_STEPS + FADES })
   if (!hero.isGrounded || hero.health <= stats.health * SPARES) return
   const harm = Math.min(stats.health * HARM, hero.health * MOST_OF_REST)
-  hurtHero(run, harm, hero.x + hero.facing)
+  hurtHero(run, harm, hero.x + hero.facing, { find: NAME })
 }
 
 export const tickingParcel: Find = {

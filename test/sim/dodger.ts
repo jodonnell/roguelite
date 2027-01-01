@@ -1,6 +1,7 @@
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { clone } from "@/test/bot/clone"
 
 /** What a hero can do with nothing but its legs. */
 const WAYS: readonly Partial<Input>[] = [
@@ -18,7 +19,7 @@ const LOOKS_AHEAD = 50
 
 /** For how many steps it stays unhurt if it does this, and then nothing. */
 const lastsFor = (run: Run, way: Partial<Input>, ahead: number): number => {
-  const next = structuredClone(run)
+  const next = clone(run)
   const { health } = next.hero
   for (let i = 0; i < ahead; i += 1) {
     const held = i < JUMP_STEPS ? way : { ...way, jump: false }

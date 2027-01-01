@@ -3,6 +3,7 @@ import { CELL } from "@/src/sim/grid"
 import { isPlunging } from "@/src/sim/hero"
 import { draw, pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
+import { opened } from "@/src/sim/revenge/revenge"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import {
   aimRush,
@@ -181,7 +182,10 @@ const stopsFor = (foe: Foe, run: Run): Stop[] => {
   // On the washing he stays there, as long as it holds.
   const { isHugged } = flightOf(foe)
   if (climbs === "washLine" && lines.length > 0 && !isHugged) return lines
-  const high = climbs === "flue" ? pots.filter((pot) => isIn(foe, pot)) : []
+  // He keeps to the roof at first, where his kettles are seen and he has room to run.
+  const isFirst = foe.cracks === 0 && foe.turns === 0
+  const high =
+    climbs === "flue" && !isFirst ? pots.filter((pot) => isIn(foe, pot)) : []
   return [...roofs, ...high]
 }
 
@@ -302,7 +306,9 @@ const arrive = (foe: Foe, run: Run) => {
     }
   }
   const isCaught = Math.abs(foe.x - run.hero.x) < THERE
-  const next = fresh[foe.turns] ?? (isCaught ? "feet" : pick(run, attacks))
+  const next =
+    opened(foe, run, fresh)[foe.turns] ??
+    (isCaught ? "feet" : pick(run, attacks))
   foe.turns += 1
   // He only throws at those whom he sees, and waits for the others.
   if (next === "pant" || isFarOff(foe, run)) pant(foe)
