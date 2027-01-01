@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest"
 import { type FindName, findNames, findOf } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import { canTurnUp } from "@/src/sim/finds/spellbook"
+import { isClear } from "@/src/sim/body"
+import { createRoom } from "@/src/sim/room"
+import { readPicture } from "@/src/sim/rooms/template"
 import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { HATCH_HALF } from "@/src/sim/heroes/knacks/door/hatch"
@@ -102,6 +105,31 @@ describe("the cellar hatch", () => {
     playUntil(flung.run, () => flung.foe.isGrounded)
     play(flung.run, {}, 12)
     expect(flung.foe.health).toBeLessThan(plain.foe.health)
+  })
+
+  it("lies where he fits when he comes out of it again, and not half in a wall", () => {
+    const run = away("cellarHatch")
+    burst(run)
+    playUntil(run, ({ hero, freeze }) => hero.spellRest === 0 && freeze === 0)
+    run.rooms[run.at] = {
+      ...run.rooms[run.at],
+      ...createRoom(
+        readPicture("######\n#....#\n#....#\n##...#\n##...#\n######"),
+        [],
+        0,
+      ),
+    }
+    const { hero, stats } = run
+    // His middle is just past the edge, and so there is less floor under that.
+    Object.assign(hero, { x: 2 * CELL + 1, y: 2.5 * CELL, vx: 0, vy: 0 })
+    Object.assign(hero, { move: "free", isGrounded: false, spellRest: 0 })
+    hero.airJumps = stats.airJumps
+    play(run, { spell: true }, 1)
+    expect(doorOf(run)).not.toBeNull()
+    hero.x = 4 * CELL
+    burst(run)
+    expect(doorOf(run)).toBeNull()
+    expect(isClear({ ...hero }, run.rooms[run.at].grid)).toBe(true)
   })
 
   it("flings him up as well, higher than he jumps", () => {

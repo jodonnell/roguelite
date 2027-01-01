@@ -1,5 +1,4 @@
 import type { Box } from "@/src/sim/body"
-import { floorUnder } from "@/src/sim/finds/harm"
 import { startMove } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -11,7 +10,7 @@ import {
   type Place,
   tell,
 } from "./door/door"
-import { stepCome, wayOut } from "./door/come"
+import { hatchFloor, stepCome, wayOut } from "./door/come"
 import { HATCH_HOP, stepCork, stepFlung } from "./door/hatch"
 import { breakOut, checkOut, stepKept, throwOut } from "./door/keep"
 import { keepOut } from "./door/keepOut"
@@ -101,10 +100,9 @@ const lend = ({ stats }: Run): Pick<Door, "before" | "since" | "stats"> => {
 
 const setDown = (state: DoorwardKnack, run: Run) => {
   const { x, y, isGrounded } = run.hero
-  const { grid } = run.rooms[run.at]
   // A hatch lies on the floor. It doesn't hang in the air.
   const falls = kindOfDoor(run) === "hatch" && !isGrounded
-  const foot = (falls && floorUnder(grid, x, y - 1)) || y
+  const foot = falls ? hatchFloor(run, { x, y }) : y
   const bare = {
     age: 0,
     turns: 0,
