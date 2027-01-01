@@ -1,50 +1,40 @@
 # Part 5, Where It Is Written
 
 Only bots have played this: nobody has felt any of it. Pictures before and after, and a clip: `docs/shots/part-5/`.
+18 runs of bots that fight decently, before and now. Each share may be off by up to 23 points, and `main` changed too in between.
 
-## The numbers
-Bots that fight decently, 18 runs each, so each share may be off by up to 23 points.
-- **Who tries to run past everybody** left 11 of 37 halls with foes in them, and now 2 of 39. They still get to the lord, in 17
-  of 18 runs before and after, but by winning those halls.
-- **Who fights** in a young family got to the lord in 83% of runs before. Two short measurements on the way gave 12 and 8 of 18.
-  The last long measurement is still running.
+| family | fights its way to the lord | beats it | tries to run past: gets there |
+| ------ | -------------------------- | -------- | ----------------------------- |
+| young  | 83%, now 61%               | 50%, 39% | 100%, now 83%                 |
+| strong | 89%, now 94%               | 89%, 94% | 100%, now 89%                 |
 
-## The three weakest rooms, and what they are now
-- **The Sum That Won't Come Out** was a flat floor with shelves. Now a pit of spikes is under its longest shelf, a Rubric is on
-  that to rub it out from under you, and the beads on their rod are a ferry over the pit.
-- **The Day That Was Torn Off** had leaves that tear under one's feet, and a soft floor below. Now the last leaves are over spikes.
-- **The Room That Answers Back** hurt nobody. Now two Gavelkinds sit in it as each other's mirror image: a blow at one comes back at the other.
+- **Harder for the young, not for the strong:** who has spent 45,000 still walks through. I added no health to change that.
+- **Nobody runs past everybody:** runners left 11 of 37 halls with foes in them, now 2 of 39. Who gets there has won the halls.
+  Every hall that one can't get around on the way to this lord now shuts, not just two, and foes among traps are bolder here.
+- **One run got stuck:** a Warhorse bot stood in the egg timer for 9 minutes. That room has no foes or gates and I didn't change
+  it. I don't know why it happened.
 
-## The two weakest foes
-- **The Gavelkind** threw where a runner had been. Now it judges by where that leads, and hits who runs on without looking.
-- **The Slipsmith** oiled others, and that did little. Now whoever is oiled glides after a hero who runs off, though never as fast
-  as the slowest hero, and never off a ledge. That is foes working together: put out the Slipsmith first.
+## The three weakest rooms and two weakest foes, and what they are now
+- **The Sum That Won't Come Out** was a flat floor with shelves. Now a pit of spikes is under its longest shelf, a Rubric rubs that
+  out from under you, and the beads on their rod are a ferry over the pit.
+- **The Day That Was Torn Off** had a soft floor below its tearing leaves. Now there are spikes under the last of them.
+- **The Room That Answers Back** hurt nobody. Now it has two Gavelkinds as mirror images: a blow at one comes back at the other.
+- **The Gavelkind** threw where a runner had been. Now it judges where that leads, and hits who runs on without looking.
+- **The Slipsmith**'s oil did little. Now whoever is oiled glides after a hero who runs off, slower than the slowest hero and never
+  off a ledge. So foes work together, and one puts out the Slipsmith first.
+- **Secrets:** ten of the eleven rooms have one, for after the fight. It answers each step in a word, and pays 45 gold once a run.
 
-## Nobody runs past everybody
-- Every hall that one can't get around on the way to this lord now shuts until it is won, not just two. Small ones get no extra wave.
-- Foes among traps are bolder here, at 0.6 of what they would be in a hall. In the other parts they stay kind.
-
-## Secrets
-Ten of the eleven rooms have one of their own, for the time after the fight. Each step is answered in a word, it pays 45 gold, and
-it works once in a run. The name of the room or what stands in it is the hint.
-
-## Changes to what others share, each in its own commit
-- "Let whoever is oiled glide...": `foe.ts` and `stepFoes.ts`. "Give the great things of five rooms...": `events.ts`, `state.ts`,
-  `stepSecrets.ts`, and its sound and picture. "Let foes among traps be bolder...": `climb.ts`, `run.ts`.
-- "Shut every hall on the only way...": `siege.ts`. It asks for the last part only, so parts 1 to 4 are as they were.
-
-## For AGENTS.md
-- A room's own secret is one function and one line in `src/sim/secrets/ownThings.ts`, with a test beside the others.
-- In the last part each hall on the only way to the lord shuts. `npm run sheets rooms part4` counts parts from 0, and
-  `npm run balance deep part=5` from 1.
-
-## Left to do
-- The Proofreader's Study has no secret yet. The contrary room is seen in few runs, so its numbers say little.
-- Somebody should feel whether the pit and the spikes under the calendar are fair when one is knocked about over them.
+## For others, and for AGENTS.md
+- Shared files: `foe.ts`, `stepFoes.ts` ("Let whoever is oiled glide"), `events.ts`, `state.ts`, `stepSecrets.ts` ("Give the great
+  things of five rooms"), `climb.ts`, `run.ts` ("Let foes among traps be bolder") and `siege.ts` ("Shut every hall").
+- AGENTS.md should say: a room's own secret is a function and a line in `src/sim/secrets/ownThings.ts`. In the last part every hall
+  on the only way shuts. `npm run sheets rooms part4` counts parts from 0, `npm run balance deep part=5` from 1.
+- Left: make it hard for strong families, look into the egg timer, and a secret for The Proofreader's Study. Somebody should feel
+  whether the spikes are fair when one is knocked about over them. The Room That Answers Back was hardly met in the measurements.
 
 ## Solutions
-- Writing machine: type DREAM on its keys, D E A R M E from the left. Sum: ride on the beads of both rods.
-- Calendar: fall from Thursday to Sunday, touching nothing but leaves. Diary: stand still on its page for 4 seconds.
-- Pendulum: go up with the weight of the clock as it strikes twelve. Margin: kneel on the floor, then on the highest line.
-- Mirror: kneel before it. Fleet: light the lighthouse, then climb to the highest mast.
-- Run-on sentence: kneel at its far right end. Quarter Past Never: go once round with the hand, from twelve to twelve.
+- Writing machine: type DREAM on its keys, which are D E A R M E. Sum: ride on the beads of both rods. Mirror: kneel before it.
+- Calendar: fall from Thursday to Sunday, touching only leaves. Diary: stand still on its page for 4 seconds.
+- Pendulum: go up with the clock's weight as it strikes twelve. Margin: kneel on the floor, then on the highest line.
+- Fleet: light the lighthouse, then climb to the highest mast. Run-on sentence: kneel at its far right end.
+- Quarter Past Never: go once round with the hand, from twelve to twelve.
