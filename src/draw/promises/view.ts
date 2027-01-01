@@ -20,7 +20,7 @@ import { howOf, keptOf } from "./words"
 /** It lies on the floor, a little askew, and a light is on it. */
 const LIES = { size: 1, up: 7, turn: -0.1 }
 /** On the head of the hero. More than so many would hide the room. */
-const WORN = { size: 0.5, most: 3, over: 6 }
+const WORN = { size: 0.64, most: 3, over: 6 }
 /** It flies up to there, and stays on top of everything for so long. */
 const RISES = 34
 const HOLDS = 64
@@ -69,7 +69,7 @@ export const createVowView = () => {
   const worn = createHats()
   const rays = createRays("#ffe08a")
   const said = new Container()
-  const front = new Container({ children: [rays.view, said] })
+  const onHero = new Container({ children: [rays.view, worn.view] })
   let says: ReturnType<typeof createSays> | null = null
   let age = Infinity
   /** Where the hat was as it was fetched. */
@@ -173,8 +173,8 @@ export const createVowView = () => {
     /** Before the foes, over them, before the hero, and before all. */
     back,
     over: over.view,
-    worn: worn.view,
-    front,
+    worn: onHero,
+    front: said,
     step(run: Run) {
       if (run.heir !== heir) begin(run)
       if (run.freeze === 0) age += 1
