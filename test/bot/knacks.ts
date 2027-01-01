@@ -4,9 +4,6 @@ import { MOST_ON_BOAT } from "@/src/sim/heroes/knacks/angler"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import type { Room, Run } from "@/src/sim/state"
 
-/** For so long a door may stand where nobody is. */
-const LEFT_ALONE = 90
-
 /** Whether a decent player would use this knack just now. */
 const wants: {
   readonly [Name in KnackState["of"]]?: (
@@ -34,23 +31,6 @@ const wants: {
         (foe.x - hero.x) * hero.facing > 0 &&
         Math.abs(foe.x - hero.x) < 180,
     ),
-
-  // The door is put down in front of a foe, and is come out of when it is wound
-  // up, or sooner from under a blow.
-  doorward({ door }, { hero, rooms, at }) {
-    const near = (x: number, far: number) =>
-      rooms[at].foes.some(
-        (foe) => Math.abs(foe.x - x) < far && Math.abs(foe.y - hero.y) < 130,
-      )
-    if (!door) return hero.isGrounded && near(hero.x, 190)
-    // Nobody comes to it where it stands now.
-    if (door.age > LEFT_ALONE && !near(door.x, 600)) return true
-    const isWound = door.turns >= 3 && near(door.x, 150)
-    const isInDanger = rooms[at].foes.some(
-      ({ mood, x }) => mood === "windup" && Math.abs(x - hero.x) < 160,
-    )
-    return isWound || (isInDanger && door.turns >= 1)
-  },
 }
 
 export const wantsKnack = (run: Run): boolean => {

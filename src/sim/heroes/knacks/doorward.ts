@@ -5,7 +5,13 @@ import { cutShots } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { hitIn } from "@/src/sim/hits"
-import { type Door, type DoorwardKnack, type Lent, tell } from "./door/door"
+import {
+  type Door,
+  type DoorwardKnack,
+  type Lent,
+  type Place,
+  tell,
+} from "./door/door"
 import { HATCH_HOP, stepFlung } from "./door/hatch"
 import { breakOut, checkOut, stepKept, throwOut } from "./door/keep"
 import { kindOfDoor } from "./door/kind"
@@ -102,7 +108,13 @@ const setDown = (state: DoorwardKnack, run: Run) => {
   // A hatch lies on the floor. It doesn't hang in the air.
   const falls = kindOfDoor(run) === "hatch" && !isGrounded
   const foot = (falls && floorUnder(grid, x, y - 1)) || y
-  const bare = { age: 0, turns: 0, turnRest: 0, slam: null, shove: 0 }
+  const bare = {
+    age: 0,
+    turns: 0,
+    turnRest: 0,
+    slam: null,
+    shove: 0,
+  }
   state.door = { x, y: foot, ...bare, ...lend(run) }
   tell(run, "set down", 0, run.hero)
 }
@@ -124,6 +136,20 @@ const takeDoor = (state: DoorwardKnack, run: Run) => {
 /** How far to each side he bursts out, after so many turns. */
 export const reachOf = (turns: number) => BURST_REACH + turns * REACH_PER_TURN
 
+/** Where that is felt, and how much. */
+export const burstBox = (
+  { x, y }: Place,
+  turns: number,
+  height: number,
+): Box => ({
+  left: x - reachOf(turns),
+  right: x + reachOf(turns),
+  top: y - height - BURST_ABOVE,
+  bottom: y + BURST_BELOW,
+})
+export const burstDamage = ({ doorDamage }: Readonly<Stats>, turns: number) =>
+  doorDamage * (DAMAGE_UNWOUND + turns * DAMAGE_PER_TURN)
+
 const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   const { hero, stats } = run
   // Whoever looks where he was sees him gone.
@@ -140,15 +166,9 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   // Who only slips out of it is on his own.
   if (turns > 0) hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
   hero.struck = []
-  const reach = reachOf(turns)
   tell(run, `burst ${turns}`, 0.25 + turns * 0.08, { x, y })
-  const around: Box = {
-    left: x - reach,
-    right: x + reach,
-    top: y - hero.height - BURST_ABOVE,
-    bottom: y + BURST_BELOW,
-  }
-  const damage = stats.doorDamage * (DAMAGE_UNWOUND + turns * DAMAGE_PER_TURN)
+  const around = burstBox({ x, y }, turns, hero.height)
+  const damage = burstDamage(stats, turns)
   const lodgers = checkOut(state, run, { x, y })
   hitIn(run, around, () => damage, {
     kind: "knack",
