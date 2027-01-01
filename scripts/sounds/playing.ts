@@ -98,6 +98,8 @@ const beginGame = ({ part, lord, at, hero, seed, spent }: Game) => {
   })
   const { boss, rooms } = run.castle
   if (at === "lord") enterRoom(run, boss, rooms[boss].exits[0].door)
+  // As in a film, which begins once it is no longer dark.
+  run.step = STEPS_PER_SECOND
   const keeper = { random: seedRandom(seed + 7) }
   const bot = createBot(run, LEVELS.decent, keeper)
   return { run, bot, keeper }
