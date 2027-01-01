@@ -1,9 +1,10 @@
+import type { Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import type { TrapPlan } from "@/src/sim/traps/trap"
-import type { Trap } from "@/src/sim/traps/trap"
+import { hitTraps } from "@/src/sim/stepTraps"
+import { farOf, type Trap, type TrapPlan } from "@/src/sim/traps/trap"
 import { playUntil, runIn } from "../play"
 
 const HALL = `
@@ -63,3 +64,10 @@ export const putFoe = (
 }
 
 export const isHurt = ({ hero, stats }: Run) => hero.health < stats.health
+
+/** Has the hero strike what is at the far end of a trap: its lever, tassel or cleat. */
+export const strikeFar = (run: Run, direction: Direction = 1) => {
+  const { x, y } = farOf(trapIn(run))
+  const box = { left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 }
+  hitTraps(run, box, { direction, isPlunge: false, struck: [] })
+}
