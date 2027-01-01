@@ -17,6 +17,7 @@ import { createSpring } from "@/src/draw/spring"
 import { BRANCH_COLORS } from "@/src/draw/upgrades/colors"
 import { createDemoStage } from "@/src/draw/upgrades/demos/stage"
 import { createPicture, SHADE } from "@/src/draw/upgrades/picture"
+import { whenSized } from "@/src/draw/words"
 import {
   atFrame,
   createHenCamera,
@@ -50,6 +51,8 @@ type Choice = Extract<Screen, { name: "upgrades" }>["chosen"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const PANEL = { x: 1640, width: 380 }
+/** Where it says what is odd about who goes: under its name, and over the tale. */
+const ODD = { top: 604, middle: 636, gap: 6 }
 /**
  * A mouse has to stay on a feather for so long to choose it. The way to what the
  * panel says goes over other feathers.
@@ -120,7 +123,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
   /** A hero does what the chosen one brings, over and over. */
   const demo = createDemoStage(hands.comfort)
   demo.view.position.set(PANEL.x, DEMO_Y)
-  const doorName = say("Up to the belfry", GO_PLACE.x, GO_PLACE.y - 22, {
+  const doorName = say("Enter the castle", GO_PLACE.x, GO_PLACE.y - 22, {
     size: 42,
   })
   const setsOut = say("", GO_PLACE.x, GO_PLACE.y + 34, { size: 27 })
@@ -345,6 +348,26 @@ export const createUpgradesPage = (hands: Hands): Page => {
       portrait.view.position.set(x, 430)
       shown.portrait = portrait
       const odd = oddnessOf(heir)
+      const blurb = say(odd.blurb, x, ODD.middle, {
+        ...bare,
+        size: odd.isDouble ? 21 : 26,
+        wrap: width - 20,
+      })
+      const tale = say(heir.tale ?? "", x, 746, {
+        ...bare,
+        size: 23,
+        color: "#d9d2ee",
+        wrap: width - 30,
+      })
+      // Some have so much to say that it would reach up into the name of it.
+      const fitBlurb = () => {
+        const lowest = tale.y - tale.height / 2 - ODD.gap
+        blurb.scale.set(1)
+        blurb.scale.set(Math.min(1, (lowest - ODD.top) / blurb.height))
+        blurb.y = Math.max(ODD.middle, ODD.top + blurb.height / 2)
+      }
+      whenSized(blurb, fitBlurb)
+      whenSized(tale, fitBlurb)
       panel.addChild(
         portrait.view,
         fitTo(
@@ -353,17 +376,8 @@ export const createUpgradesPage = (hands: Hands): Page => {
         ),
         say(heroes[heir.hero].name, x, 530, { ...bare, size: 28 }),
         fitTo(say(odd.name, x, 584, { ...bare, size: 30, color: SEA }), width),
-        say(odd.blurb, x, odd.isDouble ? 646 : 636, {
-          ...bare,
-          size: odd.isDouble ? 21 : 26,
-          wrap: width - 20,
-        }),
-        say(heir.tale ?? "", x, 746, {
-          ...bare,
-          size: 23,
-          color: "#d9d2ee",
-          wrap: width - 30,
-        }),
+        blurb,
+        tale,
       )
       return
     }

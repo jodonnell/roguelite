@@ -33,7 +33,7 @@ const ON_SOFA: Level = {
   misjudges: 60,
 }
 /** So many steps of a fight are played before anything counts. */
-const FIRST_STEP = 60
+export const FIRST_STEP = 60
 
 type Hurt = Extract<GameEvent, { type: "heroHurt" }>
 
@@ -197,13 +197,20 @@ const blame = (
   return null
 }
 
-/** How a fight goes, by the rules alone. It takes a while, as bots think long. */
-export const playFight = (name: string): Played => {
-  const { begin, most } = fights[name]
+type Begins = Readonly<{ begin: () => Run; most: number }>
+type Player = Readonly<{ input: () => Partial<Input> }>
+
+const onSofa = (run: Run): Player => createBot(run, ON_SOFA, { random: 5 })
+
+/** How a fight goes, by the rules alone. */
+export const playThrough = (
+  { begin, most }: Begins,
+  playerIn: (run: Run) => Player,
+): Played => {
   const run = begin()
   const { at } = run
   run.step = FIRST_STEP
-  const bot = createBot(run, ON_SOFA, { random: 5 })
+  const bot = playerIn(run)
   const shots = countShots()
   const keys: Input[] = []
   const hits: Hit[] = []
@@ -232,7 +239,9 @@ export const playFight = (name: string): Played => {
   return { keys, hits }
 }
 
-type Begins = Readonly<{ begin: () => Run; most: number }>
+/** It takes a while, as bots think long. */
+export const playFight = (name: string): Played =>
+  playThrough(fights[name], onSofa)
 
 const inRooms = Array.from({ length: PARTS * FIGHTERS.length }, (_, i) => {
   const [part, turn] = [Math.floor(i / FIGHTERS.length), i % FIGHTERS.length]

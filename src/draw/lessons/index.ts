@@ -18,6 +18,17 @@ const HOLE = { from: 29, to: 37 }
 /** A room with nothing but a floor in it, and this on that. */
 const hall = (row: string) => `${".........\n".repeat(6)}${row}\n#########`
 
+/** What only the first hero can do. */
+const bell = {
+  keys: ["spell"],
+  picture: hall(".@....c.."),
+  beats: [[46], [14, "spell"], [16], [6, "attack"], [70]],
+  isDone: (run: Run) =>
+    run.events.some(({ type, ...event }) =>
+      type === "knack" && "what" in event ? event.what === "ring" : false,
+    ),
+} as const
+
 /** All windows that teach something, in the order in which one comes by them. */
 export const lessons: readonly Lesson[] = [
   {
@@ -66,6 +77,13 @@ export const lessons: readonly Lesson[] = [
     isDone: ({ rooms, at }) => rooms[at].foes.length === 0,
   },
   {
+    room: "longWelcome",
+    // Over the one foe there is, as it charges. In the guard room there are many.
+    x: 16.6,
+    y: 10.4,
+    ...bell,
+  },
+  {
     room: "pantryDrop",
     // The first Sloshpot dozes right beside it.
     x: 18.8,
@@ -105,7 +123,17 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "bandRoom",
+    // Everybody lands beside it, with two that charge. The spare room can be passed by.
     x: 8.4,
+    y: 10.4,
+    keys: ["dash"],
+    picture: hall("@........"),
+    beats: [[30], [10, "right"], [6, "right", "dash"], [16, "right"], [30]],
+    isDone: (run) => has(run, "dash"),
+  },
+  {
+    room: "bandRoom",
+    x: 18.6,
     y: 10.4,
     keys: ["jump", "down", "+", "attack"],
     picture: hall("..11....."),
@@ -132,26 +160,12 @@ export const lessons: readonly Lesson[] = [
     isDone: (run) => has(run, "foeHit") && !run.hero.isGrounded,
   },
   {
-    room: "spareRoom",
-    x: 5.8,
-    y: 10.4,
-    keys: ["dash"],
-    picture: hall("@........"),
-    beats: [[30], [10, "right"], [6, "right", "dash"], [16, "right"], [30]],
-    isDone: (run) => has(run, "dash"),
-  },
-  {
     room: "guardRoom",
     // The Biter of this room waits right beside it.
     x: 17.4,
     y: 9.2,
-    keys: ["spell"],
-    picture: hall(".@....c.."),
-    beats: [[46], [14, "spell"], [16], [6, "attack"], [70]],
-    isDone: (run) =>
-      run.events.some(({ type, ...event }) =>
-        type === "knack" && "what" in event ? event.what === "ring" : false,
-      ),
+    ...bell,
+    isAgain: true,
   },
   // In a mirror over the hole, somebody dances to the other side of it.
   {

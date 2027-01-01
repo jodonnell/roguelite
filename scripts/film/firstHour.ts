@@ -14,6 +14,7 @@ import type { Run } from "@/src/sim/state"
 import { createOldFamily } from "@/test/sim/family"
 import { newRun } from "@/test/sim/play"
 import { gameWith } from "../sheets/hands"
+import { firstMinutesFilms } from "./firstMinutes"
 import { gameOf, type Scene } from "./stage"
 
 /* What somebody sees in the first hour who has never played it. */
@@ -141,6 +142,10 @@ export const firstHourFilms = {
       taught("bandRoom", "pantryDrop", seed),
     ]),
   ),
+  ...firstMinutesFilms,
+  // From the front door to the first step that is too high to walk.
+  "first-cloakroom": () => scene(firstRun(1), 320, () => ({ right: true })),
+  "first-welcome": taught("longWelcome", "cloakroom", 1),
   "first-pantry": taught("pantryDrop", "longWelcome", 1),
   "first-spare": taught("spareRoom", "bandRoom", 1),
   "first-guard": taught("guardRoom", "bandRoom", 1),

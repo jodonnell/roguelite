@@ -17,6 +17,7 @@ import { duetFilms } from "./duet"
 import { entranceFilms } from "./entrance"
 import { fallFilms } from "./falls"
 import { farFeathers } from "./farFeathers"
+import { farFilms } from "./farShots"
 import { fightScenes } from "./fights"
 import { firstHourFilms } from "./firstHour"
 import { witchScenes } from "./foxglove"
@@ -68,6 +69,7 @@ import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
 import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
+import { warningFilms } from "./warnings"
 import { wildFilms } from "./wild"
 import { wildFights } from "./wildFight"
 
@@ -98,6 +100,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...entranceFilms,
   ...fallFilms,
   ...farFeathers,
+  ...farFilms,
   ...fightScenes,
   ...armsFilms,
   ...bellFilms,
@@ -147,6 +150,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...touchFilms,
   ...treeFilms,
   ...warhorseFilms,
+  ...warningFilms,
   ...wildFights,
   ...wildFilms,
   ...witchScenes,

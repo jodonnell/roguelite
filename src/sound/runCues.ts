@@ -163,6 +163,7 @@ export const createRunListener = () => {
           foe,
           damage: event.damage,
           ...(event.isCrit && { isCrit: true }),
+          ...(event.isBorne && { isBorne: true }),
           ...((event.isDull || event.isMuffled) && { isDull: true }),
           weapon,
           streak,

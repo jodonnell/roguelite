@@ -6,6 +6,7 @@
  * Add one only for tests that find what no quick one does.
  */
 const LONG_FILES: Readonly<Record<string, number>> = {
+  "test/bot/me.test.ts": 40,
   "test/sim/foes/duetBot.test.ts": 10,
   "test/sim/foes/duetHarder1.test.ts": 15,
   "test/sim/foes/duetHarder2.test.ts": 12,

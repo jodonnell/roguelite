@@ -45,7 +45,7 @@ const FAR_OFF = 300
 /** So much of all their health is a loss that is felt. */
 const FELT = 0.02
 /** A blow that does less than this part of itself is none to wait for. */
-const COUNTS = 0.4
+export const COUNTS = 0.4
 
 const isOneThing = (way: Way): way is OneThing =>
   (oneThings as readonly Way[]).includes(way)
@@ -56,7 +56,7 @@ const LEVEL_OF: Readonly<Record<Exclude<Way, OneThing>, Level>> = {
 }
 
 /** What part of a blow at its side gets through to it now, as one stands there. */
-const openness = (foe: Foe, run: Run): number => {
+export const openness = (foe: Foe, run: Run): number => {
   const { guards, yields, softness } = kindOf(foe.kind)
   if (foe.safeSteps > 0) return 0
   if (guards?.(foe, run, foe.x < run.hero.x ? -1 : 1)) return 0

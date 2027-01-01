@@ -19,7 +19,6 @@ import {
   wayThrough,
 } from "./flight"
 import { isAfterLucky } from "@/src/sim/lucky/lucky"
-import { takePurse } from "./hoard"
 import { type Hunter, hunterOf, hungerFor, patienceFor } from "./hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
 
@@ -384,7 +383,6 @@ const canCome = (run: Run, { room }: Hunter) =>
   isOpenTo(run, run.at) && (doorsFrom(run, run.at).get(room) ?? 9) <= 2
 
 export const stepHunter = (run: Run) => {
-  takePurse(run)
   const hunter = hunterOf(run)
   if (!hunter || run.ending) return
   hunter.steps += 1
