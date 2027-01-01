@@ -67,6 +67,7 @@ import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { createFleeing, isShunned } from "./fleeing"
 import { holdersOf } from "@/src/sim/hunter/hunter"
 import { type Ways, waysNow, waysThrough } from "./ways"
+import { clone } from "./clone"
 
 /** How well a bot plays. */
 export type Level = Readonly<{
@@ -144,10 +145,10 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
     foes: [],
     loot: [],
   }
-  const odd = structuredClone(run.odd)
-  const secrets = structuredClone(run.secrets)
+  const odd = clone(run.odd)
+  const secrets = clone(run.secrets)
   // Who only thinks of a bed isn't swallowed by it.
-  const hidden = structuredClone(run.hidden)
+  const hidden = clone(run.hidden)
   const thought = { events: [], odd, secrets, hidden, rooms, shots: [] }
   return { ...run, hero, hunter: null, lucky: null, ...thought }
 }
@@ -735,7 +736,7 @@ export const createBot = (
     // To call back what it has thrown in its thoughts must not do so in truth.
     const hero: Hero = {
       ...run.hero,
-      craft: structuredClone(run.hero.craft),
+      craft: clone(run.hero.craft),
       struck: [...struck],
       thrown: away && { ...away, struck: [...away.struck] },
     }

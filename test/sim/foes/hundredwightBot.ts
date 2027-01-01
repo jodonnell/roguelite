@@ -9,15 +9,8 @@ import { HANDS } from "@/test/tester/hands"
 import { atHim } from "./weighing"
 
 const NAMES = Object.keys(heroes) as HeroName[]
-/** These win in their first fights, and the others somewhat later. */
-const BEGINS_AT: Partial<Record<HeroName, number>> = {
-  angler: 12,
-  doorward: 2,
-  foxglove: 9,
-  magpie: 9,
-  warhorse: 3,
-}
-const TRIES = 4
+/** Nearly every fight is won, so that it hardly ever takes a second. */
+const SEEDS = [1, 2, 3, 4]
 const LONGEST = 120 * STEPS_PER_SECOND
 
 const fight = (hero: HeroName, seed: number) => {
@@ -33,16 +26,12 @@ export const testHeroes = (half: 0 | 1) => {
   it.each(names)(
     "a %s without any upgrade can beat the Hundredwight",
     (hero) => {
-      const seeds = Array.from(
-        { length: TRIES },
-        (_, i) => (BEGINS_AT[hero] ?? 1) + i,
-      )
-      expect(seeds.some((seed) => fight(hero, seed))).toBe(true)
+      expect(SEEDS.some((seed) => fight(hero, seed))).toBe(true)
     },
   )
 
   it.each(names)("a %s that only mashes doesn't", (hero) => {
-    for (let seed = 1; seed <= 4; seed += 1) {
+    for (const seed of SEEDS) {
       const run = atHim(hero, seed)
       const mash = HANDS.mashing({ random: seedRandom(seed) })
       while (!run.ending && run.step < LONGEST) stepRun(run, mash(run))

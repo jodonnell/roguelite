@@ -10,7 +10,7 @@ import { rooms as templates } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { newRun } from "../play"
+import { drawRun, newRun } from "../play"
 import { meet } from "./arena"
 
 /** The ceiling comes down to the right. */
@@ -135,7 +135,7 @@ describe("champions in a castle", () => {
   })
 
   it("are the same for the same seed", () => {
-    const [a, b] = [newRun({ seed: 9 }), newRun({ seed: 9 })]
+    const [a, b] = [drawRun({ seed: 9 }), drawRun({ seed: 9 })]
     expect(a.rooms).toEqual(b.rooms)
   })
 
