@@ -162,6 +162,8 @@ export const hurtHero = (
     y: hero.y,
     damage: lost,
     foe: foeBehind(run, by)?.id,
+    by: fellerBy(by),
+    ...(typeof by === "object" && "shot" in by && { shot: by.shot.look }),
   })
   tellHurt(run, harm)
   tellWounded(run, before - hero.health)
