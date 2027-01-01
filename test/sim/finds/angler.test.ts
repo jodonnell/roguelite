@@ -10,6 +10,7 @@ import {
   CARRY_STEPS,
   MOST_ON_BOAT,
 } from "@/src/sim/heroes/knacks/angler"
+import { MOAT } from "@/src/sim/heroes/knacks/boat/load"
 import type { Run } from "@/src/sim/state"
 import { alone, foesOf, knackIn, put } from "../knacks/arena"
 import { whatOf } from "../knacks/deeds"
@@ -187,6 +188,25 @@ describe("the whistle of a bosun", () => {
       return 10_000 - foe.health
     }
     expect(taken(3)).toBeGreaterThan(2 * taken(1))
+  })
+
+  it("has each of them snap in its own way", () => {
+    const bites = (look: (typeof MOAT)[number], aside = 2.5) => {
+      const run = start("bosunsWhistle")
+      knackOf(run).fished = MOAT.indexOf(look)
+      fish(run, 1)
+      const foe = still(run, "candleback", aside)
+      foe.vx = 0
+      const { x } = foe
+      play(run, {}, 240)
+      return { taken: 10_000 - foe.health, moved: foe.x - x }
+    }
+    // The pike gets farthest, the helmet hits hardest, and the boot kicks.
+    expect(bites("pike", 4.3).taken).toBeGreaterThan(0)
+    expect(bites("helmet", 4.3).taken).toBe(0)
+    expect(bites("helmet").taken).toBeGreaterThan(bites("pike").taken)
+    expect(bites("boot").moved).toBeGreaterThan(0)
+    expect(bites("pike").moved).toBe(0)
   })
 
   it("keeps foes aboard until the others are gone", () => {

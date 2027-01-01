@@ -12,6 +12,7 @@ import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import {
   AIMS_WITHIN,
+  ANSWER_PART,
   type AnglerKnack,
   isAway,
   SPLASH,
@@ -186,6 +187,8 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
 const FLIP_WORTH = 1.2
 /** What it minds the loss of a thing that took a hit. */
 const LOST_COST = 7
+/** How often what flies back at them lands. */
+const LANDS = 0.7
 /** What one more thing on the boat is worth, and the one that stops a lord, in blows. */
 const LOAD_WORTH = 0.9
 /** A boot that hops off one who is broad comes down on them again. */
@@ -242,8 +245,11 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
     flips: () => (state.boat.length === 0 ? damage * FLIP_WORTH : 0),
     isUnder: () => state.phase === "dive",
     shields() {
-      if (!state.boat.pop()) return null
-      return LOST_COST
+      const top = state.boat.pop()
+      if (!top) return null
+      // It flies at who did that, and does a part of what it does when it is thrown.
+      const answer = top.look === "foe" ? 0 : damage * ANSWER_PART
+      return LOST_COST - answer * FLIGHTS[top.look].damage * LANDS
     },
     promise: () => state.boat.length * damage * LOAD_WORTH,
   }

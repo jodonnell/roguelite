@@ -23,6 +23,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import { daze } from "@/src/sim/pairs/pair"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
+import { cutShots } from "@/src/sim/stepShots"
 import {
   bodyOf,
   FLIGHTS,
@@ -47,7 +48,7 @@ import {
   tellSlung,
 } from "@/src/sim/weapons/ways/net"
 import { isReachingUp } from "@/src/sim/weapons/ways/sloth"
-import type { Knack } from "./knack"
+import type { Harm, Knack } from "./knack"
 import { isHeavy } from "./yarn/heavy"
 
 /*
@@ -55,7 +56,9 @@ import { isHeavy } from "./yarn/heavy"
  * flips a foe up there, or splashes something out of the moat if that is too heavy, and
  * the next press of the attack throws the top one. The button takes more foes on, or
  * fishes for as long as it is held.
- * What isn't thrown takes a hit each, in place of the angler. Instead of a dash it
+ * What isn't thrown takes a hit each, in place of the angler. What came out of the moat
+ * then flies at whoever did that, and does there what it does when it is thrown: so it
+ * matters what is on top, and a tap of the button turns the load. Instead of a dash it
  * dives into the moat, and comes up under a foe.
  */
 
@@ -88,6 +91,8 @@ export type AnglerKnack = {
 export const MOST_ON_BOAT = 3
 export const BITE_STEPS = 34
 const FISH_BRAKING = 0.7
+/** Whoever lets go by then has tapped, and wants the load turned. */
+const TAP_STEPS = 10
 
 const SCOOP_STEPS = 7
 /** Where the boat gets to, from the feet, while it scoops. */
@@ -108,7 +113,6 @@ const KICKS_APART = 25
 const KICKS_ASIDE = 20
 /** A crew has this much patience left once the others are gone. */
 const CREW_STEPS = CARRY_STEPS - KICK_STEPS - 45
-const SNAPS_FAR = 62
 /** They sit up, so that each has room to snap. */
 const CREW_APART = 26
 /** How high the boat is over the feet. */
@@ -135,6 +139,10 @@ export const SPLASH = { aside: 95, high: 150, damage: 1, push: 0.5 }
 /** For so long nothing hurts it, after something on the boat was hit. */
 const SHIELDED_STEPS = 45
 const SHIELD_FREEZE = 6
+
+/** What is hit on the boat does this part of what it does when it is thrown. */
+export const ANSWER_PART = 0.4
+const ANSWERS_WITHIN = 700
 
 /** What down and up make of a throw. */
 const TIP = { vx: 11, apart: 5, vy: 2 }
@@ -228,12 +236,13 @@ const inReach = (state: AnglerKnack, run: Run): Foe | undefined => {
 /** Whoever is ahead, and not too far, the nearest first. */
 const aheadIn = (state: AnglerKnack, run: Run): Foe[] => {
   const { hero } = run
+  // Whoever stands at the body of a lord means him, wherever his middle is.
   const aheadOf = ({ x }: Foe) => (x - hero.x) * hero.facing
   return run.rooms[run.at].foes
     .filter(
       (one) =>
         !isAway(state, one) &&
-        aheadOf(one) > 0 &&
+        aheadOf(one) > -one.width / 2 &&
         aheadOf(one) < AIMS_WITHIN &&
         !isWallBetween(run, one),
     )
@@ -383,6 +392,8 @@ const fish = (state: AnglerKnack, run: Run) => {
   hero.vx *= FISH_BRAKING
   const wantsAway = hero.jumpWait > 0 || hero.dashWait > 0
   if (!hero.held.spell || !hero.isGrounded || wantsAway) {
+    const isTap = !hero.held.spell && !wantsAway && state.steps <= TAP_STEPS
+    if (isTap && state.boat.length > 1) turnLoad(state, run)
     letGo(state, hero)
     return
   }
@@ -418,19 +429,28 @@ const reel = (state: AnglerKnack, run: Run) => {
   letGo(state, hero)
 }
 
-/** The way from something on the boat to the nearest foe ahead, as it flies. */
-const aimAt = (state: AnglerKnack, run: Run, load: Load, body: Body) => {
-  const { hero } = run
-  const { vx, vy, gravity } = FLIGHTS[load.look]
-  const foe = aheadIn(state, run).find(
-    ({ id }) => !(load.look === "foe" && load.foe === id),
-  )
-  if (!foe) return { vx, vy }
-  const far = Math.max(0, (foe.x - body.x) * hero.facing)
+/** How something flies to get from there to a foe, if it flies that way. */
+const wayTo = (
+  foe: Foe,
+  body: Body,
+  way: Direction,
+  { vx, gravity }: Readonly<{ vx: number; gravity: number }>,
+) => {
+  const far = Math.max(0, (foe.x - body.x) * way)
   const steps = Math.max(SOONEST_THERE, far / vx)
   const down = foe.y - foe.height / 2 - (body.y - body.height / 2)
   const rise = down / steps - (gravity * steps) / 2
   return { vx: far / steps, vy: Math.max(-HARDEST, Math.min(HARDEST, rise)) }
+}
+
+/** The way from something on the boat to the nearest foe ahead, as it flies. */
+const aimAt = (state: AnglerKnack, run: Run, load: Load, body: Body) => {
+  const { hero } = run
+  const { vx, vy } = FLIGHTS[load.look]
+  const foe = aheadIn(state, run).find(
+    ({ id }) => !(load.look === "foe" && load.foe === id),
+  )
+  return foe ? wayTo(foe, body, hero.facing, FLIGHTS[load.look]) : { vx, vy }
 }
 
 /** What is thrown along with others goes a little higher, and not as far. */
@@ -528,10 +548,10 @@ const isCrew = (state: AnglerKnack, run: Run) =>
 /** How far it is from its place, as it snaps at somebody. */
 const lunge = (load: Load) => {
   if (!load.snap) return { x: 0, y: 0 }
-  const { x, y, left } = load.snap
+  const { x, y, left, far: most } = load.snap
   load.snap.left -= 1
   if (left <= 1) load.snap = undefined
-  const far = Math.sin((left / SNAP_STEPS) * Math.PI) * SNAPS_FAR
+  const far = Math.sin((left / SNAP_STEPS) * Math.PI) * most
   return { x: x * far, y: y * far }
 }
 
@@ -576,15 +596,54 @@ const carry = (state: AnglerKnack, run: Run) => {
   })
 }
 
+/** Who has just hit the boat: the one who threw it, if it is something that flew. */
+const strikerOf = (state: AnglerKnack, run: Run, { by, fromX }: Harm) => {
+  if (typeof by !== "object") return undefined
+  if ("foe" in by) return by.foe
+  if (!("shot" in by)) return undefined
+  const { x } = run.hero
+  const far = (foe: Foe) => Math.abs(foe.x - x)
+  return run.rooms[run.at].foes
+    .filter(
+      (foe) =>
+        !isAway(state, foe) &&
+        far(foe) < ANSWERS_WITHIN &&
+        !isWallBetween(run, foe) &&
+        (foe.x < x === fromX < x || far(foe) < foe.width / 2),
+    )
+    .toSorted((a, b) => far(a) - far(b))[0]
+}
+
+const flyAt = (state: AnglerKnack, run: Run, load: Load, foe: Foe) => {
+  const body = bodyOf(run, load)
+  if (!body) return
+  const way: Direction = foe.x < run.hero.x ? -1 : 1
+  const { vx, vy } = wayTo(foe, body, way, FLIGHTS[load.look])
+  body.isGrounded = false
+  state.tosses.push({
+    ...load,
+    isAnswer: true,
+    snap: undefined,
+    steps: 0,
+    aboard: load.steps,
+    vx: way * vx,
+    vy,
+    hops: 0,
+    struck: [],
+  })
+}
+
 /** What is on top is knocked off, and the angler is none the worse for it. */
-const shield = (state: AnglerKnack, run: Run): boolean => {
+const shield = (state: AnglerKnack, run: Run, harm: Harm): boolean => {
   const top = state.boat.pop()
   if (!top) return false
   const { hero } = run
   hero.safeSteps = SHIELDED_STEPS
   run.freeze = Math.max(run.freeze, SHIELD_FREEZE)
   tell(run, "shield", 0.3, bodyOf(run, top) ?? hero)
+  const striker = strikerOf(state, run, harm)
   if (top.look === "foe") jumpOff(run, top.foe)
+  else if (striker) flyAt(state, run, top, striker)
   return true
 }
 
@@ -607,12 +666,15 @@ const bowlOver = (
   }
   const { foes } = run.rooms[run.at]
   const before = foes.map((foe) => ({ foe, health: foe.health }))
-  const damage = ownStats(run).damage * FLIGHTS[toss.look].damage * part
+  const strength = part * (toss.isAnswer ? ANSWER_PART : 1)
+  const damage = ownStats(run).damage * FLIGHTS[toss.look].damage * strength
   const way: Direction = toss.vx < 0 ? -1 : 1
   const { struck } = toss
   const wayTo = () => way
+  if (FLIGHTS[toss.look].eats) cutShots(run, box)
   state.breaks = FLIGHTS[toss.look].breaks ?? false
-  const hasMet = hitIn(run, box, () => damage, { kind: "knack", struck, wayTo })
+  const how = { kind: "knack", flies: true, struck, wayTo } as const
+  const hasMet = hitIn(run, box, () => damage, how)
   state.breaks = false
   for (const { foe, health } of before) {
     if (foe.health < health) dazeIfLight(foe, DAZED_STEPS)
@@ -679,7 +741,9 @@ const fly = (state: AnglerKnack, run: Run, toss: Toss): boolean => {
   tell(run, "crash", 0.35, body)
   const foe = toss.look === "foe" ? foeWith(run, toss.foe) : undefined
   bowlOver(state, run, toss, around)
-  if (!foe) return toss.look !== "foe" && turnBack(run, toss, body)
+  if (!foe) {
+    return toss.look !== "foe" && !toss.isAnswer && turnBack(run, toss, body)
+  }
   const way: Direction = toss.vx < 0 ? -1 : 1
   const own = ownStats(run).damage * damage
   hurtFoe(run, foe, own, way, { kind: "knack" })
@@ -774,12 +838,13 @@ export const angler: Knack<AnglerKnack> = {
     if (state.isSurfacing) state.isSurfacing = false
   },
   /** Who is on the boat, or flies off it, does no harm. All else hits the boat. */
-  takes(state, run, { by }) {
+  takes(state, run, harm) {
+    const { by } = harm
     if (state.phase === "dive") return true
     if (typeof by === "object" && "foe" in by && isAway(state, by.foe)) {
       return true
     }
-    return shield(state, run)
+    return shield(state, run, harm)
   },
   landed(state, run) {
     if (state.phase !== "drop") return

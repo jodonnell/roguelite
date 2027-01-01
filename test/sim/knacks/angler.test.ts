@@ -12,6 +12,7 @@ import {
 import { MOAT } from "@/src/sim/heroes/knacks/boat/load"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import { hurtHero } from "@/src/sim/hurt"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
@@ -423,6 +424,15 @@ describe("throwing", () => {
     expect(foe.health).toBeLessThan(10_000)
   })
 
+  it("meets a lord whose body the angler stands at, wherever his middle is", () => {
+    const run = start()
+    fish(run)
+    const foe = still(run, "tollcrab", 0)
+    foe.x = run.hero.x - foe.width * 0.4
+    toss(run)
+    expect(foe.health).toBeLessThan(10_000)
+  })
+
   it("harms the bosses, but doesn't daze them", () => {
     const run = start()
     const foe = still(run, "tollcrab", 6)
@@ -502,6 +512,127 @@ describe("a full boat", () => {
       const [thrown] = knackOf(run).tosses
       expect(thrown.look).toBe(wanted)
     }
+  })
+})
+
+describe("a boat with two things on it", () => {
+  const two = () => {
+    const run = start()
+    fish(run, 2)
+    return run
+  }
+
+  it("is turned by a tap, which is over at once", () => {
+    const run = two()
+    const [bottom, top] = boatOf(run)
+    const events = scoop(run)
+    expect(whatOf(events)).toContain("turn")
+    expect(boatOf(run)).toEqual([top, bottom])
+  })
+
+  it("is filled up while the button is held, and not turned", () => {
+    const run = two()
+    const had = boatOf(run)
+    const events = fish(run, 3)
+    expect(whatOf(events)).not.toContain("turn")
+    expect(boatOf(run).slice(0, 2)).toEqual(had)
+  })
+
+  it("isn't turned by who only jumps out of it", () => {
+    const run = two()
+    const had = boatOf(run)
+    play(run, { spell: true }, 2)
+    const events = play(run, { jump: true }, 4)
+    expect(whatOf(events)).not.toContain("turn")
+    expect(boatOf(run)).toEqual(had)
+  })
+})
+
+describe("what each of them is good for", () => {
+  /** Only this one is on the boat. */
+  const withOne = (look: (typeof MOAT)[number]) => {
+    const run = start()
+    knackOf(run).fished = MOAT.indexOf(look)
+    fish(run)
+    return run
+  }
+
+  it("has the pike eat what flies at the angler", () => {
+    const eaten = (look: (typeof MOAT)[number]) => {
+      const run = withOne(look)
+      still(run, "tollcrab", 9)
+      const { x, y } = run.hero
+      const at = { x: x + 5 * CELL, y: y - 70, vx: -1, vy: 0 }
+      launch(run, { look: "blot", size: 40, damage: 9, gravity: 0, ...at })
+      toss(run)
+      return run.shots.length === 0
+    }
+    expect(eaten("pike")).toBe(true)
+    expect(eaten("boot")).toBe(false)
+  })
+
+  it("has the boot kick one who is broad more than once", () => {
+    const run = withOne("boot")
+    const foe = still(run, "tollcrab", 6)
+    const events = toss(run)
+    const hits = events.filter(({ type }) => type === "foeHit")
+    expect(hits.length).toBeGreaterThan(1)
+    expect(foe.health).toBeLessThan(10_000)
+  })
+
+  it("has the helmet stop one of the two singers in the middle of a tune", () => {
+    const moodAfter = (look: (typeof MOAT)[number]) => {
+      const run = withOne(look)
+      const foe = still(run, "huffkin", 5)
+      Object.assign(foe, { mood: "windup", attack: "puffs", moodSteps: 0 })
+      play(run, { attack: true }, 1)
+      playUntil(run, () => foe.health < 10_000, {}, 90)
+      return foe.attack
+    }
+    expect(moodAfter("helmet")).toBe("flat")
+    expect(moodAfter("pike")).not.toBe("flat")
+  })
+})
+
+describe("what is hit on the boat", () => {
+  const struckBy = (run: Run, foe: Foe) => {
+    run.hero.safeSteps = 0
+    hurtHero(run, 20, foe.x, { foe })
+  }
+
+  it("flies at who did that, ahead or behind", () => {
+    for (const aside of [-4, 4]) {
+      const run = start()
+      fish(run)
+      const foe = still(run, "tollcrab", aside)
+      struckBy(run, foe)
+      expect(boatOf(run)).toEqual([])
+      playUntil(run, () => knackOf(run).tosses.length === 0)
+      expect(foe.health).toBeLessThan(10_000)
+    }
+  })
+
+  it("does less than one that is thrown", () => {
+    const taken = (act: (run: Run, foe: Foe) => void) => {
+      const run = start()
+      fish(run)
+      const foe = still(run, "tollcrab", 4)
+      act(run, foe)
+      playUntil(run, () => knackOf(run).tosses.length === 0)
+      return 10_000 - foe.health
+    }
+    const thrown = taken((run) => play(run, { attack: true }, 1))
+    const answered = taken(struckBy)
+    expect(answered).toBeLessThan(thrown)
+  })
+
+  it("only takes the hit, where nobody is there to fly at", () => {
+    const run = start()
+    fish(run)
+    run.hero.safeSteps = 0
+    hurtHero(run, 20, run.hero.x + 10)
+    expect(boatOf(run)).toEqual([])
+    expect(knackOf(run).tosses).toEqual([])
   })
 })
 
