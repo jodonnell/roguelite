@@ -40,7 +40,7 @@ export type Hunter = {
 }
 
 /** A purse of this much draws it half as strongly as it can be drawn. */
-const HALF_FULL = 600
+const HALF_FULL = 900
 
 /** How strongly the gold of the hero draws it: from 0 for none, near 1 for a great deal. */
 export const hungerFor = (gold: number): number => gold / (gold + HALF_FULL)
