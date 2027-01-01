@@ -7,7 +7,7 @@ export const woodpecker: Weapon = {
   hero: "magpie",
   tier: 2,
   change: ({ damage, reach }) => ({
-    damage: damage * 0.9,
+    damage: damage * 1.25,
     push: 0.1,
     reach: Math.round(reach * 0.78),
     cuts: 1,

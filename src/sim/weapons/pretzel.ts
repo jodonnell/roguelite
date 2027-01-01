@@ -7,7 +7,7 @@ export const pretzel: Weapon = {
   hero: "magpie",
   tier: 0,
   change: ({ damage }) => ({
-    damage: damage * 1.9,
+    damage: damage * 1.5,
     reach: 470,
     cuts: 1,
     lunge: 0,

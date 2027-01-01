@@ -17,7 +17,7 @@ import { tellCraft, type Way } from "./way"
 /*
  * A blow that was held back lets the rolling pin go, along the floor and over all who
  * stand there, until a wall breaks it. The longer it was held, the larger the one that
- * goes. There is always another one in the apron, so the hand is never empty.
+ * goes. The axle stays in his hands, and hits as well.
  */
 
 type Pin = Body & {

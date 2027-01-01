@@ -15,7 +15,7 @@ export type WoodpeckerCraft = {
 }
 
 /** With so many pecks it is through. */
-const THROUGH = 5
+const THROUGH = 4
 /** A hole closes so long after the last of them. */
 const CLOSES_STEPS = 75
 

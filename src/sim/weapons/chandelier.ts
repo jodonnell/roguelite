@@ -7,7 +7,7 @@ export const chandelier: Weapon = {
   hero: "foxglove",
   tier: 3,
   change: ({ damage, reach }) => ({
-    damage: damage * 0.85,
+    damage: damage * 0.76,
     reach: Math.round(reach * 1.48),
     isLoose: true,
     way: "chandelier",

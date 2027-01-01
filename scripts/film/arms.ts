@@ -86,13 +86,20 @@ const ALL: Readonly<
   },
   windupKey: {
     press: (at) => ({
-      attack: [10, 44, 78, 150].includes(at),
-      spell: at === 112,
-      left: during(at, 118, 140),
+      attack: [10, 44, 82, 158].includes(at),
+      right: during(at, 30, 40) || during(at, 66, 78) || during(at, 110, 122),
+      spell: at === 126,
+      left: during(at, 130, 152),
     }),
     steps: 220,
   },
-  dachshund: { press: (at) => ({ attack: taps(10, 260, 24)(at) }), steps: 270 },
+  dachshund: {
+    press: (at) => ({
+      attack: taps(10, 260, 24)(at),
+      right: at % 24 > 2 && at % 24 < 9,
+    }),
+    steps: 270,
+  },
   fiddle: {
     press: (at) => ({
       attack: [14, 50, 86, 130, 160, 190].includes(at),
@@ -123,7 +130,7 @@ const ALL: Readonly<
     steps: 180,
   },
   woodpecker: {
-    press: (at) => ({ right: at < 6, attack: during(at, 8, 140) }),
+    press: (at) => ({ attack: during(at, 8, 140) }),
     steps: 170,
   },
   pancake: {
@@ -142,8 +149,15 @@ const ALL: Readonly<
 }
 
 /** In cells. Who runs needs room for that. */
-const AWAY: Partial<Record<HeroName, readonly number[]>> = {
+const AWAY: Partial<Record<HeroName | WeaponName, readonly number[]>> = {
   warhorse: [9, 11, 13.5, 16],
+  windupKey: [2.4, 3.2, 8.5, 11],
+  ladle: [3, 5.5, 8, 11],
+  dachshund: [2.4, 4, 5.5, 7],
+  net: [1.7, 2.3, 2.9, 8],
+  rollingPin: [3.5, 6, 8.5, -3.2],
+  woodpecker: [1.6, 7, 9, -3.2],
+  pretzel: [3, 5.5, 8.5, -3.2],
 }
 
 export const filmsOfArms = ({ inRoom, alone, put }: Tools) => {
@@ -157,7 +171,8 @@ export const filmsOfArms = ({ inRoom, alone, put }: Tools) => {
         run.weapon = weapon
         run.stats = statsOf(run.heir, {}, { weapon })
         run.hero.safeSteps = 0
-        for (const away of AWAY[hero] ?? [2.4, 4.6, 7.4, -3.2]) {
+        for (const away of AWAY[weapon] ??
+          AWAY[hero] ?? [2.4, 4.6, 7.4, -3.2]) {
           const foe = put(run, "sloshpot", { away, health: 90 })
           foe.stunSteps = 999
         }
