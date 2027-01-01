@@ -118,10 +118,14 @@ export const createRose = () => {
         // The long ones are slim, and lie within the short ones.
         const wide = BEAMS.wide * (1.25 - (step / BEAMS.parts) * 0.75)
         beams.poly([
-          ...[Math.cos(way - wide) * 50, Math.sin(way - wide) * 50],
-          ...[Math.cos(way - wide) * reach, Math.sin(way - wide) * reach],
-          ...[Math.cos(way + wide) * reach, Math.sin(way + wide) * reach],
-          ...[Math.cos(way + wide) * 50, Math.sin(way + wide) * 50],
+          Math.cos(way - wide) * 50,
+          Math.sin(way - wide) * 50,
+          Math.cos(way - wide) * reach,
+          Math.sin(way - wide) * reach,
+          Math.cos(way + wide) * reach,
+          Math.sin(way + wide) * reach,
+          Math.cos(way + wide) * 50,
+          Math.sin(way + wide) * 50,
         ])
         beams.fill({ color, alpha: alpha / 2.5 })
       }
