@@ -48,7 +48,7 @@ export const countLine = ({ taken, returned }: Hoard): string => {
       : names.size === 2
         ? [...names].join(" and ")
         : `${firstOf(last.name)} and ${names.size - 1} others`
-  return `${took}. ${who} took ${sum(back)} back`
+  return `${took}.\n${who} took ${sum(back)} back`
 }
 
 /** Of one whose things it wears. Most of them never come up in the same family. */

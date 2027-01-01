@@ -4,6 +4,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import { CELL } from "@/src/sim/grid"
 import { type Keepsake, NO_HOARD, setHoard } from "@/src/sim/hunter/hoard"
 import { hunterOf } from "@/src/sim/hunter/hunter"
+import { createLegacy } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { chased, emptyCastle } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
@@ -172,7 +173,11 @@ export const hoardFilms = {
     if (!bell) throw new Error("No bell hangs here")
     run.hasMap = true
     return {
-      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      // Whoever has lost gold to it has met it.
+      game: gameWith(
+        { name: "run", run, isPaused: false, bought: [] },
+        { ...createLegacy(1), hasMetHunter: true },
+      ),
       steps: 330,
       skips: 20,
       step(buttons, at) {
