@@ -333,6 +333,16 @@ const antics: Readonly<
     hops(at, { dust }) {
       dust(at, { count: 5, speed: 5, size: 22, vy: -1 })
     },
+    reels(at, { dust, say }) {
+      dust(at, { count: 6, speed: 6, size: 22, vy: -1 })
+      say("whoa", { x: at.x, y: at.y - 250 }, { color: MOON[0], size: 0.9 })
+    },
+    hugs(at, { ring, glow, say }) {
+      const heart = { x: at.x, y: at.y - 90 }
+      glow(heart, 210, MOON[0], 20)
+      ring(heart, 130, MOON, 18)
+      say("there, there", { x: at.x, y: at.y - 250 }, { color: MOON[0] })
+    },
     jumps(at, { dust, shakeBy }) {
       dust(at, { count: 9, speed: 8, size: 30, vy: -2 })
       shakeBy(6)

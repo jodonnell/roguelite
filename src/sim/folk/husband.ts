@@ -36,7 +36,7 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
     fear: "The Tallboyar? Whoever jumps on a drawer that rattles. The bottom falls out of it, and he can't breathe.",
     worth:
       "The Tallboyar never threw a thing away. There is gold in him, between the socks.",
-    aim: "The Tallboyar? Go up him. Strike the lock beside an open drawer, and the next ones spring open.",
+    aim: "The Tallboyar? Go up him. Strike the cuff that grabs at you, and it pulls you to the next lock.",
   },
   huffkin: {
     fear: "Huffkin and the Dame? Each other. If he runs into her, they won't speak.",
@@ -57,7 +57,7 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
     aim: "The Insomniarch strikes where it was loud. Be loud, and be off. Or hold quite still.",
   },
   hundredwight: {
-    fear: "The Hundredwight? Going up. No, wait. Coming down.",
+    fear: "The Hundredwight? He has a soft spot for his little ones. Send one home, and he sees nothing else.",
     worth:
       "The Hundredwight has never been paid. He took it all in brass weights.",
     aim: "The Hundredwight sits in one pan. Come down hard in the other. Then visit him, briefly.",

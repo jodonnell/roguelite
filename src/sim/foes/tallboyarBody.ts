@@ -118,7 +118,10 @@ export type Tall = Readonly<{
   storey: Storey
   /** What each of his locks has still to take before it has had enough. */
   left: readonly number[]
-  /** The drawer that somebody stands on, or stood on before the last jump, or -1. */
+  /**
+   * The drawer that somebody stands on, or stood on before the last jump, or -1. In front
+   * of a lock it is the one beside that, even if they stand on his sleeve.
+   */
   on: number
   /**
    * The lock that he holds his other sleeve over, as it has had enough, and how far
@@ -142,8 +145,8 @@ export type Tall = Readonly<{
   falls: readonly number[]
   /** For how many more steps he is out of breath, and blows do more. */
   gasps: number
-  /** How fast he still throws the hero up, and to above which drawer. */
-  throws: Readonly<{ vy: number; onto: number }> | null
+  /** How fast he still throws the hero up, to above which drawer, and if by his sleeve. */
+  throws: Readonly<{ vy: number; onto: number; isPull: boolean }> | null
 }>
 
 const isOpening = ({ storey }: Pick<Tall, "storey">, i: number) => {
@@ -225,7 +228,7 @@ export const ledgesOn = (tall: Tall): Ledge[] => [
   bridgeLedge(tall),
 ]
 
-/** Whether the lid of a lock is open: it isn't covered, and its drawer is stood on. */
+/** Whether the lid of a lock is open: it isn't covered, and somebody stands beside it. */
 export const isOpenLock = (tall: Tall, i: number) =>
   LOCKS[i].storey === tall.storey && LOCKS[i].by === tall.on && tall.left[i] > 0
 
@@ -281,9 +284,25 @@ export const drawerUnder = (tall: Tall, { hero }: Pick<Run, "hero">) => {
   )
 }
 
+/** So near a lock somebody stands in front of it, whatever they stand on. */
+const AT_LOCK = { aside: 1.6 * CELL, up: CELL }
+
+/** The drawer of the lock that the hero stands in front of, as on his sleeve, or -1. */
+const besideLock = (tall: Tall, { hero }: Pick<Run, "hero">) => {
+  const at = LOCKS.find(({ storey, by, x, y }) => {
+    const aside = Math.abs(x + asideAt(tall, y) - hero.x)
+    const up = Math.abs(DRAWERS[by].y - hero.y)
+    return storey === tall.storey && aside < AT_LOCK.aside && up < AT_LOCK.up
+  })
+  return at ? at.by : -1
+}
+
 /** What of him somebody stands on. A jump doesn't count as getting off. */
-export const stoodOn = (tall: Tall, run: Pick<Run, "hero">) =>
-  run.hero.isGrounded ? drawerUnder(tall, run) : tall.on
+export const stoodOn = (tall: Tall, run: Pick<Run, "hero">) => {
+  if (!run.hero.isGrounded) return tall.on
+  const under = drawerUnder(tall, run)
+  return under < 0 ? besideLock(tall, run) : under
+}
 
 /** Of the locks that still have to be struck now, the one that is nearest to the hero. */
 export const nearestLock = (tall: Tall, { hero }: Pick<Run, "hero">) => {

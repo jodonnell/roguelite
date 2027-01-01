@@ -7,10 +7,11 @@ import { type Foe, setMood } from "./foe"
 import {
   flip,
   heftOf,
+  isDistracted,
   isIn,
+  isMeeting,
   isOver,
   MEET_FORCE,
-  HOLD_STEPS,
   ouncesIn,
   panX,
   panY,
@@ -91,8 +92,9 @@ export const throwUp = (foe: Foe, run: Run, height: number, what: string) => {
 /** Whether he holds on to the chains, as he isn't up to anything. */
 const isHoldingOn = ({ mood }: Foe) => mood === "idle"
 
-/** He has let go of the chains, as he is about to do something, or in the middle of it. */
-const isBusy = ({ mood }: Foe) => mood === "windup" || mood === "strike"
+/** He has let go of the chains, as he is about to do something, or has his mind elsewhere. */
+const isBusy = (foe: Foe) =>
+  foe.mood === "windup" || foe.mood === "strike" || isDistracted(foe)
 
 /** The hero has come down this hard in the pan that he isn't in. */
 export const pressed = (
@@ -110,7 +112,8 @@ export const pressed = (
     return
   }
   // Any good blow that takes him by surprise turns him over.
-  const least = isBusy(foe) && force >= MEET_FORCE ? OVER_FROM : 0
+  const isSurprised = isDistracted(foe) || force >= MEET_FORCE
+  const least = isBusy(foe) && isSurprised ? OVER_FROM : 0
   const height = Math.min(highest, Math.max(least, force * GAINS[foe.cracks]))
   throwUp(foe, run, height, height < OVER_FROM ? "hops" : "thrown")
 }
@@ -167,12 +170,7 @@ const land = (foe: Foe, run: Run, foot: number) => {
   const { side, from, height } = heftOf(foe)
   const scales = scalesIn(run)
   const isThrown = foe.attack === "thrown"
-  const isMet =
-    !!scales &&
-    !isThrown &&
-    scales.vx === flip(side) &&
-    scales.vy >= MEET_FORCE &&
-    scales.steps <= HOLD_STEPS
+  const isMet = !!scales && isMeeting(scales, foe)
   foe.vx = 0
   if (isMet) {
     hurtHimself(foe, run, MET_HURTS)
@@ -194,8 +192,10 @@ const land = (foe: Foe, run: Run, foot: number) => {
   }
   if (height < OVER_FROM) {
     antic(foe, run, "stands")
-    foe.attack = "ready"
-    setMood(foe, "idle")
+    // It was no throw, but it has cost him his balance.
+    foe.attack = "reels"
+    setMood(foe, "rest")
+    antic(foe, run, "reels")
     return
   }
   // With the little ones on him he shakes the floor however he comes down.
@@ -204,6 +204,16 @@ const land = (foe: Foe, run: Run, foot: number) => {
   setMood(foe, "rest")
   antic(foe, run, "over")
   hurtHimself(foe, run, FALL_HURTS + height * FALL_HURTS_BY)
+}
+
+/** One of his little ones has come home, and nothing else matters to him for a while. */
+export const hug = (foe: Foe, run: Run) => {
+  const isBusyUpThere = heftOf(foe).isUp || foe.attack === "over"
+  if (foe.safeSteps > 0 || isBusyUpThere || foe.attack === "hugs") return
+  foe.attack = "hugs"
+  setMood(foe, "rest")
+  setHeft(foe, { left: 0 })
+  antic(foe, run, "hugs")
 }
 
 /** One step in the air. Tells whether he is down again. */

@@ -20,6 +20,7 @@ import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import { rooms } from "@/src/sim/rooms"
+import { sendBack } from "@/src/sim/shotWays"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import {
@@ -43,6 +44,13 @@ const isDown = (run: Run) => !isUp(run)
 const HIGH = 4 * CELL
 /** From here any weapon gets to him. */
 const NEAR = 170
+
+/** What a blow of so much does to him now. */
+const lostTo = (run: Run, damage: number) => {
+  const { health } = him(run)
+  hurtFoe(run, him(run), damage, 1, { kind: "swing" })
+  return health - him(run).health
+}
 
 /** The highest that he gets from now on. */
 const highest = (run: Run) => {
@@ -150,6 +158,67 @@ describe("the Hundredwight", () => {
     expect(isOver(run)).toBe(false)
   })
 
+  it("reels after a small hop, and is no iron until he stands", () => {
+    const run = facingHim(1)
+    plungeInto(run, freeSide(run), 2 * CELL)
+    playUntil(run, isDown)
+    expect(him(run).attack).toBe("reels")
+    expect(lostTo(run, 20)).toBeGreaterThanOrEqual(20)
+    playUntil(run, () => him(run).attack !== "reels")
+    expect(lostTo(run, 20)).toBeLessThan(10)
+  })
+
+  it("goes over, however small the second blow is that finds him reeling", () => {
+    const run = facingHim(1)
+    plungeInto(run, freeSide(run), 2 * CELL)
+    playUntil(run, isDown)
+    // The hero has to get up first, and the pans have to come to rest.
+    play(run, {}, 15)
+    plungeInto(run, freeSide(run), 2 * CELL)
+    playUntil(run, isDown)
+    expect(isOver(run)).toBe(true)
+  })
+
+  it.each(NAMES)("hugs a little one that a %s sends home", (hero) => {
+    const run = facingHim(0, hero)
+    const foe = begin(run, "ounces", 1)
+    run.hero.x = foe.x - Math.sign(foe.x - 16 * CELL) * 6 * CELL
+    playUntil(run, () => run.shots.length > 0)
+    const [ounce] = run.shots
+    sendBack(run, ounce)
+    expect(told(play(run, {}, 60, () => foe.attack === "hugs"))).toContain(
+      "hugs",
+    )
+    // He is no iron meanwhile, and there is time to come over to him.
+    expect(lostTo(run, 20)).toBeGreaterThanOrEqual(20)
+    play(run, {}, 45)
+    expect(foe.attack).toBe("hugs")
+    playUntil(run, () => foe.attack !== "hugs")
+  })
+
+  it.each(["leap", "hang"])(
+    "reels in the end whenever he has come down from his %s",
+    (attack) => {
+      const after = (cracks: number) => {
+        const run = facingHim(cracks)
+        begin(run, attack)
+        playUntil(run, () => isUp(run))
+        playUntil(run, () => isDown(run))
+        return him(run).attack
+      }
+      expect(after(2)).toBe("reels")
+      if (attack === "leap") expect(after(1)).toBe("leap")
+    },
+  )
+
+  it("only hugs one at a time, and none in the air", () => {
+    const run = facingHim(1)
+    begin(run, "leap")
+    playUntil(run, () => isUp(run))
+    hurtFoe(run, him(run), 5, 1, { kind: "shot", look: "ounce" })
+    expect(him(run).attack).toBe("leap")
+  })
+
   it("flies the higher the farther the hero has fallen", () => {
     const [low, high] = [2 * CELL, 5 * CELL].map((height) => {
       const run = facingHim(1)
@@ -247,6 +316,26 @@ describe("the Hundredwight", () => {
     slam(scalesOf(run), freeSide(run), MEET_FORCE)
     const met = told(play(run, {}, 40, isDown))
     expect(met).toContain("met")
+  })
+
+  it.each(["heave", "leap"])(
+    "is met by the pan whenever somebody struck the other during his %s",
+    (attack) => {
+      const run = facingHim(2)
+      begin(run, attack)
+      playUntil(run, () => isUp(run))
+      play(run, {}, 3)
+      slam(scalesOf(run), freeSide(run), MEET_FORCE)
+      expect(told(play(run, {}, 200, isDown))).toContain("met")
+    },
+  )
+
+  it("isn't met by a pan that was only touched", () => {
+    const run = facingHim(2)
+    begin(run, "leap")
+    playUntil(run, () => isUp(run))
+    slam(scalesOf(run), freeSide(run), MEET_FORCE - 1)
+    expect(told(play(run, {}, 200, isDown))).not.toContain("met")
   })
 
   it("gets up with a heave, so that nobody stays for too long", () => {

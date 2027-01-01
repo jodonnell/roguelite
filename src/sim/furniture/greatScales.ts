@@ -3,7 +3,7 @@ import {
   flip,
   heftOf,
   himIn,
-  HOLD_STEPS,
+  isHeld,
   isIn,
   isOver,
   ouncesIn,
@@ -154,10 +154,10 @@ export const greatScales: FurnitureKind = {
     const door = doorIn(run)
     const under = SIDES.find((side) => hasDoor(run, scales, side))
     const ounces = SIDES.map((side) => ouncesIn(run, side))
-    const isHeld = scales.vx !== 0 && scales.steps <= HOLD_STEPS
-    if (!isHeld) scales.vx = 0
-    const to = isHeld ? scales.vx : restOf(run, scales)
-    scales.turn = towards(scales.turn, to, isHeld ? SLAM_SPEED : EASE)
+    const isStuck = isHeld(scales, him)
+    if (!isStuck) scales.vx = 0
+    const to = isStuck ? scales.vx : restOf(run, scales)
+    scales.turn = towards(scales.turn, to, isStuck ? SLAM_SPEED : EASE)
     // All that lies in a pan goes along with it.
     if (door && under) door.y = panY(scales, under)
     SIDES.forEach((side, i) => {
