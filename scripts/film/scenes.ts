@@ -64,6 +64,7 @@ import { stenotaphFilms } from "./stenotaph"
 import { bridegoneFilms } from "./bridegone"
 import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
+import { firstHourFilms } from "./firstHour"
 import { heapFilms } from "./heaps"
 import { luckyFilms } from "./luckyOne"
 import { doorwardFights } from "./doorward"
@@ -1237,6 +1238,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-carousel": () => horseWith("carouselTicket"),
   "horse-fork": () => horseWith("toastingFork"),
   "horse-air": () => horseWith("weathervaneShoe", 34),
+  ...firstHourFilms,
   ...heapFilms,
   ...luckyFilms,
   ...belowStairs,

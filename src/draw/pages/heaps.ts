@@ -4,7 +4,8 @@ import type { Ancestor } from "@/src/sim/legacy"
 import type { Luck } from "@/src/sim/lucky/luck"
 import { clamp01, mix, smooth } from "@/src/draw/between"
 import { drawHouse } from "@/src/draw/hud/house"
-import { takenLine } from "@/src/draw/hunter/telling"
+import { HUNTS, takenLine } from "@/src/draw/hunter/telling"
+import { accountOf } from "./account"
 import { coinsIn } from "./coins"
 import { createFeller, createLuckyFeller } from "./feller"
 import {
@@ -34,6 +35,10 @@ const FACE_AT = -44
 /** The heap lies at the feet of whoever has it. */
 const FEET = 33
 const COIN = 10
+/** The lines under it, and the one over all of them. */
+const SAYS_AT = 55
+const MORE_AT = 78
+const OVER_AT = -54
 /** A line under a heap is at most so wide, or so wide if that is the only one. */
 const WIDE = 156
 const ALONE = 460
@@ -41,9 +46,15 @@ const ALONE = 460
 type Heap = Readonly<{
   face: Container
   gold: number
+  /** It comes on top of what there was. */
+  isExtra?: boolean
   says: string
+  /** What else there is to know about it, in a small line of its own. */
+  more?: string
   color: string
 }>
+
+const sum = (gold: number) => gold.toLocaleString("en")
 
 /** Who it is, in as few letters as there is room for. */
 const plainName = (kind: FoeName) => foes[kind].name.replace(/^The /, "")
@@ -61,25 +72,25 @@ const hunterFace = () =>
     FACE + 12,
   )
 
-const heapsIn = (
-  { heaps, lost = 0 }: Ancestor,
-  luck: Luck,
-  share: number,
-): Heap[] => {
-  if (!heaps) return []
-  const { home, lucky, hunter } = heaps
-  // The first of all has something in its boots, so that there is a first upgrade.
-  const isOfBoots = home > Math.floor(lost * share)
+const heapsIn = (fallen: Ancestor, luck: Luck): Heap[] => {
+  if (!fallen.heaps) return []
+  const { home, boots, lucky, hunter } = accountOf(fallen)
   const all: Heap[] = []
   if (home > 0) {
-    const says = isOfBoots ? "was in its boots" : "got home"
-    all.push({ face: createHouse(), gold: home, says, color: SEA })
+    const more = boots > 0 ? `+${sum(boots)} in its boots` : undefined
+    const says = "got home"
+    all.push({ face: createHouse(), gold: home, says, more, color: SEA })
+  } else if (boots > 0) {
+    const says = "was in its boots"
+    const isExtra = true
+    all.push({ face: createHouse(), gold: boots, isExtra, says, color: SEA })
   }
   if (luck.kind) {
     all.push({
       face: createLuckyFeller(luck.kind, luck.hats, FACE),
       gold: lucky,
       says: lucky > 0 ? plainName(luck.kind) : "has the hat",
+      more: lucky > 0 ? "has the hat too" : undefined,
       color: CREAM,
     })
   }
@@ -88,6 +99,7 @@ const heapsIn = (
       face: hunterFace(),
       gold: hunter,
       says: plainName("vespergilt"),
+      more: HUNTS,
       color: CREAM,
     })
   }
@@ -109,7 +121,7 @@ const pileOf = (count: number) => {
 }
 
 const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
-  const { face, gold, says, color } = heap
+  const { face, gold, isExtra, says, more, color } = heap
   face.position.set(FACE_AT, 0)
   const amount = say("0", 0, 0, { size: 38, color: GOLD, isBare: true })
   amount.anchor.set(0, 0.5)
@@ -120,10 +132,16 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
     children: gold > 0 ? [face, pile, amount] : [face],
   })
   if (gold === 0) face.x = 0
-  const line = say(says, 0, 62, { size: 25, color, isBare: true })
+  const wide = isAlone ? ALONE : WIDE
+  const line = say(says, 0, SAYS_AT, { size: 25, color, isBare: true })
+  const under = say(more ?? "", 0, MORE_AT, {
+    size: 20,
+    color: PALE,
+    isBare: true,
+  })
   const view = new Container({
     x,
-    children: [top, fitTo(line, isAlone ? ALONE : WIDE)],
+    children: [top, fitTo(line, wide), fitTo(under, wide)],
   })
   let shown = 0
   return {
@@ -133,11 +151,11 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
       view.visible = since > 0
       const part = clamp01(since / 0.35)
       top.scale.set(smooth(part * 1.5) * (1 + 0.3 * Math.sin(part * Math.PI)))
-      line.alpha = clamp01(since * 3)
+      line.alpha = under.alpha = clamp01(since * 3)
       const now = Math.round(gold * smooth(since / 0.5))
       if (now === shown) return
       shown = now
-      amount.text = now.toLocaleString("en")
+      amount.text = `${isExtra ? "+" : ""}${sum(now)}`
     },
   }
 }
@@ -145,13 +163,13 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
 const EMPTY = "It had not a coin to lose"
 
 /** The heaps of who fell last, around 0, 0. */
-export const createHeaps = (fallen: Ancestor, luck: Luck, share: number) => {
+export const createHeaps = (fallen: Ancestor, luck: Luck) => {
   const { lost = 0, heaps: shared } = fallen
-  const found = heapsIn(fallen, luck, share)
+  const found = heapsIn(fallen, luck)
   const isHunters = found.length === 1 && shared?.hunter === lost && lost > 0
   const heaps = found.map((heap, i) =>
     createHeap(
-      isHunters ? { ...heap, says: takenLine(lost) } : heap,
+      isHunters ? { ...heap, says: takenLine(lost), more: undefined } : heap,
       lost,
       (i - (found.length - 1) / 2) * APART,
       found.length === 1,
@@ -165,8 +183,17 @@ export const createHeaps = (fallen: Ancestor, luck: Luck, share: number) => {
       return { coin, x, i }
     }),
   )
+  // It says what the heaps add up to, where there is more than one of them.
+  const isShared = lost > 0 && found.length > 1
+  const over = say(
+    isShared ? `Where its ${sum(lost)} gold is now` : "",
+    0,
+    OVER_AT,
+    { size: 24, color: GOLD, isBare: true },
+  )
   const view = new Container({
     children: [
+      over,
       ...heaps.map((heap) => heap.view),
       purse.view,
       ...coins.map(({ coin }) => coin),
@@ -188,6 +215,7 @@ export const createHeaps = (fallen: Ancestor, luck: Luck, share: number) => {
       purse.view.scale.set(1 + strains * 0.25)
       purse.view.rotation = Math.sin(age * 60) * 0.05 * strains
       const flown = (age - bursts) / FLIES
+      over.alpha = clamp01(flown * 2)
       for (const heap of heaps) heap.draw(age - bursts - FLIES * 0.8)
       for (const { coin, x, i } of coins) {
         const part = flown * 1.4 - i * 0.12
