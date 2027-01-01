@@ -40,6 +40,9 @@ export type GameEvent = Readonly<
           | "land"
           | "slam"
           | "bounce"
+          /** A lord has had enough of being bounced on, and shakes the hero off. */
+          | "fedUp"
+          | "shakenOff"
           | "crack"
           | "thud"
           | "hiccup"
@@ -123,8 +126,15 @@ export type GameEvent = Readonly<
     | { type: "swing"; direction: Direction }
     /** Soup flies out of the ladle. */
     | { type: "serve"; direction: Direction }
-    /** A blow that did nothing. */
-    | { type: "clang"; direction: Direction }
+    /** A blow that did nothing to this foe, and from where one would, if from anywhere. */
+    | {
+        type: "clang"
+        direction: Direction
+        foe: number
+        opens: "behind" | "above" | null
+      }
+    /** A guard has met one blow too many: that foe stands open for a while. */
+    | { type: "guardBroke"; foe: number }
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
     /** A muffled one counts only a little, as the foe was ready for it. */

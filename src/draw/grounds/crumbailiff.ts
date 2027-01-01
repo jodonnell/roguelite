@@ -19,7 +19,7 @@ import {
 } from "./ground"
 
 /** The pin, seen from its end as it rolls. */
-const pin: Glass = [
+export const pin: Glass = [
   disc(0, 0, 36, 36, "#d8a468", {
     light: 1.1,
     cut: (x, y) => Math.floor(((Math.atan2(y, x) + Math.PI) / Math.PI) * 3),

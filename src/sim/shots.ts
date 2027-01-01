@@ -40,6 +40,7 @@ export type ShotLook =
   | "ounce"
   | "penny"
   | "pillow"
+  | "pin"
   | "pip"
   | "plumb"
   | "puddle"

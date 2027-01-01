@@ -7,6 +7,7 @@ import { ATTACKS, dropButtons, flyTo } from "./eiderdowagerAttacks"
 import { type Air, airOf, headOf, PLUMP, SIZES } from "./eiderdowagerCourses"
 import { fallInto, isFallen } from "./eiderdowagerFalls"
 import { attacksOf, goesOnWith, nextOf, think } from "./eiderdowagerIdeas"
+import { isFedUp } from "./fedUp"
 import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /** How she is after each seam that bursts. */
@@ -32,8 +33,6 @@ export const WAKE_STEPS = 150
 const RISES_AT = 62
 const HONKS_AT = 112
 export const SEAM_STEPS = 62
-/** She bears so many bounces, then none counts until the hero has stood again. */
-const BEARS_BOUNCES = 3
 const SLIP_SPEED = 30
 
 /** So much of the way to another size she goes in each step. */
@@ -223,7 +222,7 @@ export const eiderdowager: FoeKind = {
     if (next && foe.health <= next.from * HEALTH) burstSeam(foe, run)
     const phase = PHASES[foe.cracks]
     const attack = ATTACKS[foe.attack]
-    const isSlipping = foe.bounces >= BEARS_BOUNCES
+    const isSlipping = isFedUp(foe)
     if (isSlipping) {
       keepSafe(foe)
       if (foe.mood === "rest") setMood(foe, "idle")

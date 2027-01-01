@@ -81,12 +81,12 @@ export const createHelpingHand = (): TrickView => {
     return view
   })
   const glass = new Container({ children: [...arm, createPart(hand).view] })
-  const before = new Container({ children: [glass] })
+  const far = new Container({ children: [glass] })
   return {
-    before,
+    far,
     draw({ run, alpha, now, over, spots, x, y }, level) {
       const memory = handOf(run)
-      before.visible = memory.hand !== null
+      far.visible = memory.hand !== null
       if (!memory.hand) {
         drawToken(over, "hand", handReady(run, level), { x, y, now, spots })
         return

@@ -1,5 +1,6 @@
 import { boxOf } from "@/src/sim/body"
 import { chargeSpell } from "@/src/sim/conjure"
+import { bearBounce, isFedUp } from "@/src/sim/foes/fedUp"
 import type { Foe } from "@/src/sim/foes/foe"
 import { bounce } from "@/src/sim/hero"
 import { spells } from "@/src/sim/spells"
@@ -32,6 +33,7 @@ const trodden = (run: Run): Foe | undefined => {
   return run.rooms[run.at].foes.find(
     (foe) =>
       foe.safeSteps === 0 &&
+      !isFedUp(foe) &&
       boxesOf(foe).some(
         (box) =>
           box.left < right &&
@@ -50,7 +52,7 @@ const landOnFoes = (run: Run) => {
   const { x, y } = hero
   bounce(hero, stats, events)
   hero.vy = -Math.max(stats.bounce, hero.held.jump ? HIGH_SPRING : SPRING)
-  foe.bounces += 1
+  bearBounce(foe, run)
   tell(run, "welcomeMat", { x, y }, 90)
   putThing(run, {
     find: "welcomeMat",
