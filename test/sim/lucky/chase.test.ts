@@ -66,6 +66,10 @@ describe("the lucky one", () => {
       }
       expect(lucky.mood).toBe("beaten")
       expect(gold()).toBeGreaterThanOrEqual(200)
+      // The chase has cost something, and it has brought cake.
+      expect(run.rooms[run.at].loot.some(({ look }) => look === "cake")).toBe(
+        true,
+      )
       expect(run.rooms[run.at].foes).not.toContain(lucky.foe)
     },
     20_000,

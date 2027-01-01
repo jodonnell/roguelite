@@ -99,7 +99,9 @@ describe("the gold of the lucky one", () => {
     const foe = Object.assign(luckyOf(run).foe, { x, y })
     fellLucky(run, foe)
     run.stats.coinReach = 1e5
-    const { loot } = run.rooms[run.at]
+    const room = run.rooms[run.at]
+    room.loot = room.loot.filter(({ look }) => look === "coin")
+    const { loot } = room
     // One coin lies where nobody goes.
     const [left] = loot.splice(0, 1)
     for (let i = 0; i < 300; i += 1) stepLoot(run)
