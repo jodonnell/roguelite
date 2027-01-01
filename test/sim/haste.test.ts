@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import { HASTE_FROM } from "@/src/sim/haste"
+import { HASTE_FROM, hasteOf } from "@/src/sim/haste"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
 import { GALLOP_PACE, RUN_UP_STEPS } from "@/src/sim/heroes/knacks/warhorse"
@@ -180,6 +180,25 @@ describe("nobody is hasty", () => {
     run.rooms[run.at].color = 0.5
     run.rooms[run.at].lostFoes = 1
     expect(isHasty(run)).toBe(false)
+  })
+
+  it("in a fight, whatever it does on the ground and in the air", () => {
+    const run = fight(inRoom())
+    for (let i = 0; i < 300; i += 1) {
+      const isBack = i % 150 > 75
+      play(run, 1, { right: !isBack, left: isBack, jump: i % 50 > 20 })
+      expect(hasteOf(run.hero)).toBe(1)
+    }
+  })
+
+  it("any more in the air, once something is there to fight", () => {
+    const run = inRoom()
+    play(run, SOON, { right: true })
+    play(run, 5, { right: true, jump: true })
+    expect(hasteOf(run.hero)).toBeGreaterThan(1)
+    fight(run)
+    play(run, 1, { right: true, jump: true })
+    expect(hasteOf(run.hero)).toBe(1)
   })
 
   it("while the hunter is there, and stops at once as it comes", () => {
