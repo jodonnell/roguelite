@@ -131,7 +131,7 @@ const createLordBar = (look: typeof BOSS, x: number) => {
         title.text = name
         const half = title.width / 2 + 18
         plate.clear().roundRect(x - half, BOSS_Y - 56, half * 2, 46, 14)
-        plate.fill({ color: LEAD, alpha: 0.72 })
+        plate.fill({ color: LEAD, alpha: 0.96 })
       }
       bar.draw(look.most, health / foes[kind].health, seconds)
       // The name of one that has fallen fades.
@@ -255,7 +255,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     rest,
   )
   const lordly = new Container({ children: [lord] })
-  const clearLord = createClearing(lordly, 0.45)
+  const clearLord = createClearing(lordly, 0.7)
 
   let drawnFor: Run | null = null
   /** Every boss that was in this fight, also when it has fallen. */
