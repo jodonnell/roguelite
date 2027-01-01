@@ -10,8 +10,10 @@ import {
   LAMP_REACH,
   litPart,
   partsOf,
+  setHollow,
 } from "@/src/sim/foes/nobodyMind"
 import { reachOf } from "@/src/sim/furniture/nobodysLamp"
+import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxesOf, harmsOf } from "@/src/sim/stepFoes"
@@ -183,6 +185,53 @@ describe("Nobody", () => {
     expect(told(events)).toContain("caught")
     // And even in the middle of something.
     expect(him(run).mood).toBe("rest")
+  })
+
+  it.each(NAMES)(
+    "can't look away before %s has come over from where the lamp was sent",
+    (hero) => {
+      const run = facingHim(0, hero)
+      const foe = him(run)
+      foe.x = 1500
+      lightAt(run, 700)
+      play(run, {}, 60)
+      standBy(run, 600, 0)
+      run.hero.facing = 1
+      lightAt(run, foe.x)
+      setHollow(foe, { unseen: 1000 })
+      play(run, {}, 1)
+      expect(foe.attack).toBe("caught")
+      const isThere = () => Math.abs(run.hero.x - foe.x) < 160
+      play(run, { right: true }, 300, isThere)
+      expect(isThere()).toBe(true)
+      expect(foe.attack).toBe("caught")
+      // And there is time for more than one blow.
+      play(run, {}, 40)
+      expect(foe.attack).toBe("caught")
+    },
+  )
+
+  it("looks away in the end, if nobody comes", () => {
+    const run = facingHim()
+    him(run).x = 1500
+    lightAt(run, 1500)
+    setHollow(him(run), { unseen: 1000 })
+    standBy(run, 300, 0)
+    play(run, {}, 1)
+    expect(him(run).attack).toBe("caught")
+    playUntil(run, () => him(run).attack !== "caught", {}, 300)
+  })
+
+  it("can't keep the lamp in a corner where nobody gets behind it", () => {
+    const run = facingHim()
+    for (const way of [-1, 1]) {
+      lightAt(run, SCREEN_WIDTH / 2 + way * 400)
+      lampOf(run).vx = way * 15
+      play(run, {}, 200)
+      const wall = way < 0 ? 0 : SCREEN_WIDTH
+      const room = Math.abs(lampOf(run).x - wall) - CELL
+      expect(room).toBeGreaterThan(3 * CELL)
+    }
   })
 
   it("has the lamp knocked out of his glove, and into his face", () => {

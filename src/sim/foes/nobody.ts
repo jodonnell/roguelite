@@ -49,6 +49,9 @@ const CRACK_STEPS = 84
 /** What he has been in the dark for, before light on his face takes him by surprise. */
 const DARK_STEPS = 45
 const CAUGHT_STEPS = 82
+/** It is as long again until whoever sent the lamp is there, but no longer than this. */
+const WAITS_WITHIN = 330
+const WAITS_MOST = 130
 /** So long after that he looks out for the lamp. */
 const WARY_STEPS = 110
 /** The lamp in his face: this many blows of the hero at once. */
@@ -232,7 +235,7 @@ const stepCrack = (foe: Foe, run: Run) => {
 const catchIn = (foe: Foe, run: Run, isStruck: boolean) => {
   foe.attack = "caught"
   setMood(foe, "rest")
-  setHollow(foe, { unseen: 0, left: 0 })
+  setHollow(foe, { unseen: 0, left: 0, waited: 0 })
   if (isStruck) setHollow(foe, { wary: CAUGHT_STEPS + WARY_STEPS })
   antic(foe, run, isStruck ? "in his face" : "caught", {
     x: foe.x,
@@ -367,6 +370,12 @@ const act = (foe: Foe, run: Run) => {
         foe.facing = run.hero.x < foe.x ? 1 : -1
         moveHand(foe, 0, { x: foe.x - 46, y: foe.y - 262 }, 50)
         moveHand(foe, 1, { x: foe.x + 46, y: foe.y - 262 }, 50)
+        const isComing = Math.abs(run.hero.x - foe.x) > WAITS_WITHIN
+        const { waited, wary } = hollowOf(foe)
+        if (isComing && waited < WAITS_MOST && foe.moodSteps > 0) {
+          foe.moodSteps -= 1
+          setHollow(foe, { waited: waited + 1, wary: wary && wary + 1 })
+        }
         if (foe.moodSteps < CAUGHT_STEPS) break
       } else {
         const rests = foe.attack in ATTACKS ? attack.restSteps : 0
