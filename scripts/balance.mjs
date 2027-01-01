@@ -7,7 +7,8 @@
  *                                   of them get to the first lord
  *   npm run balance way             the first six heirs on their way to the first lord: as
  *                                   they live, if nobody went home, and if they only ran.
- *                                   `way 2 from=32` plays 32 more families than the first 32
+ *                                   `way 2 from=32` plays 32 more families than the first 32,
+ *                                   and `heirs=1` only the first heir of each
  *   npm run balance parts           how each part of the castle goes, on a way from the
  *                                   top, and for whoever sets out right there
  *   npm run balance climb           how hard each fight on the way to the boss is, and
@@ -485,14 +486,18 @@ if (isWanted("evenings")) {
 
 if (isWanted("way")) {
   const level = ["beginner", "expert"].find((l) => process.argv.includes(l))
-  const from = Number(
-    process.argv.find((word) => word.startsWith("from="))?.slice(5) ?? 0,
-  )
+  const numberAfter = (word, otherwise) =>
+    Number(
+      process.argv.find((one) => one.startsWith(word))?.slice(word.length) ??
+        otherwise,
+    )
+  const from = numberAfter("from=", 0)
+  const most = numberAfter("heirs=", 6)
   const jobs = Array.from({ length: 16 * times }, (_, i) => ({
     kind: "way",
     seed: 100 + (from + i) * 104729,
     level: level ?? "decent",
-    most: 6,
+    most,
   }))
   const families = await playAll(jobs)
   const there = (list, how) => percent(part(list, (run) => run[how].isAtBoss))
@@ -500,7 +505,9 @@ if (isWanted("way")) {
     const arrived = list.filter((run) => run[how].isAtBoss)
     return percent(mean(arrived.map((run) => run[how].healthAtBoss)))
   }
-  const groups = [[0], [1], [2], [3], [4], [5], [1, 2], [3, 4, 5]]
+  const groups = [[0], [1], [2], [3], [4], [5], [1, 2], [3, 4, 5]].filter(
+    (heirs) => heirs.every((heir) => heir < most),
+  )
   const rows = groups.map((heirs) => ({
     name: heirs.map((heir) => heir + 1).join(", "),
     list: families.flatMap((all) => heirs.map((heir) => all[heir])),
@@ -518,6 +525,10 @@ if (isWanted("way")) {
       ),
       healed: round(
         mean(list.map(({ goesOn: { healed, health } }) => healed / health)),
+        2,
+      ),
+      "in cakes": round(
+        mean(list.map(({ goesOn: { byCakes, health } }) => byCakes / health)),
         2,
       ),
       "there, as they live": there(list, "lives"),
@@ -557,13 +568,16 @@ if (isWanted("way")) {
       })),
     )
   }
-  const firsts = families.map((all) => {
-    const at = all.findIndex(({ upgrades }, i) => i > 0 && upgrades > 1)
-    return at < 0 ? 7 : at + 1
-  })
-  console.log(
-    `\nHeir who first set out with an upgrade beyond that of the boots: ${firsts.sort().join(" ")} (7: none).`,
-  )
+  if (most > 1) {
+    // The second heir spends what the first had in its boots.
+    const firsts = families.map((all) => {
+      const at = all.findIndex(({ upgrades }) => upgrades > all[1].upgrades)
+      return at < 0 ? most + 1 : at + 1
+    })
+    console.log(
+      `\nHeir who first set out with more than the gold in the boots has bought: ${firsts.sort().join(" ")} (${most + 1}: none).`,
+    )
+  }
 }
 
 if (isWanted("legacies")) {

@@ -59,6 +59,8 @@ type Visit = {
   steps: number
   lost: number
   healed: number
+  /** What cakes would have given back, had it all been wanted. */
+  byCakes: number
   /** How many screens it is from the start. */
   away: number
   isBoss: boolean
@@ -360,6 +362,7 @@ export const playRun = (setting: Setting) => {
           steps: 0,
           lost: 0,
           healed: 0,
+          byCakes: 0,
           away: run.castle.rooms[at].away,
           isBoss: isLords,
           isCleared: false,
@@ -394,6 +397,7 @@ export const playRun = (setting: Setting) => {
       if (hunter?.foe.attack === "dons" && hunter.foe.moodSteps === 1)
         faced += 1
       for (const event of run.events) {
+        if (event.type === "cake") visit.byCakes += event.value
         if (event.type !== "heroHurt") continue
         const damage = Math.min(event.damage, health)
         left -= damage
@@ -897,6 +901,7 @@ type OnTheWay = Pick<Result, "ending" | "isAtBoss" | "healthAtBoss" | "steps"> &
     /** How far from the start it fell, and in which room. */
     fell: string
     healed: number
+    byCakes: number
     lost: number
     health: number
   }
@@ -915,6 +920,7 @@ const onTheWay = (result: Result): OnTheWay => {
     roomsCleared,
     fell: ending === "fallen" && !isAtBoss ? `${away} ${room}` : "",
     healed: sum(before.map(({ healed }) => healed)),
+    byCakes: sum(before.map(({ byCakes }) => byCakes)),
     lost: sum(before.map(({ lost }) => lost)),
     health,
   }
