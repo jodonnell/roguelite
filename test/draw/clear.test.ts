@@ -15,18 +15,24 @@ afterEach(() => {
 })
 
 describe("how nobody gets lost in a fight", () => {
-  it("is an edge of light, as long as nothing else is chosen", () => {
+  it("is an edge of light in a calm room, if nothing else is chosen", () => {
     expect(edgeOfHero()).toBe(1)
-    expect(holdsBack()).toBe(0)
-    chooseClearWay("a")
-    expect(edgeOfFoes()).toBe(0)
+    expect(edgeOfFoes()).toBeGreaterThan(0)
     expect(holdsBack()).toBe(1)
   })
 
-  it("is both for whoever wants to see danger more clearly", () => {
-    makeClearer(true)
-    expect(edgeOfHero()).toBe(1)
+  it("is only one of them, to compare", () => {
+    chooseClearWay("a")
+    expect(edgeOfFoes()).toBe(0)
     expect(holdsBack()).toBe(1)
+    chooseClearWay("b")
+    expect(edgeOfFoes()).toBeGreaterThan(0)
+    expect(holdsBack()).toBe(0)
+  })
+
+  it("has the room hold back further for whoever wants to see danger", () => {
+    makeClearer(true)
+    expect(holdsBack()).toBeGreaterThan(1)
   })
 
   it("is neither when it is off", () => {
