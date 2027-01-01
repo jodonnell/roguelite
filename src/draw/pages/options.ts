@@ -42,6 +42,7 @@ const PANES: Readonly<Record<Chosen, readonly string[]>> = {
   counts: ["Yes", "No"],
   harm: ["All of it", "Half", "A quarter"],
   foes: ["Quick", "Slower", "Slowest"],
+  debug: ["Go anywhere"],
 }
 
 /** What each row is called, and what it is for. */
@@ -70,6 +71,10 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   ],
   harm: ["A hit takes", "How much you lose when you are hit."],
   foes: ["Enemies are", "How fast enemies move, and all that they throw."],
+  debug: [
+    "Debug",
+    "Go to any area or boss at once. Your own game stays as it is.",
+  ],
 }
 const REFUSED = "The browser wants a key or a click for that, not a gamepad."
 
