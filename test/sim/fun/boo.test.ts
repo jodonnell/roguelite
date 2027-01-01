@@ -33,6 +33,27 @@ describe("a shout", () => {
     expect(run.hero.health).toBe(health)
   })
 
+  it("has one that has missed trip on into its friend", () => {
+    const run = about()
+    const [charger, friend] = foesIn(run)
+    friend.x = charger.x + 300
+    press(run, { down: true })
+    // Its blow is over before it got there.
+    setMood(charger, "rest")
+    press(run, {}, 60)
+    expect(friend.health).toBeLessThan(400)
+  })
+
+  it("has one that is alone fall over its own feet", () => {
+    const run = about()
+    const [charger] = foesIn(run)
+    foesIn(run).pop()
+    charger.health = 400
+    press(run, { down: true })
+    press(run, {}, 120)
+    expect(charger.health).toBeLessThan(400)
+  })
+
   it("does nothing to one that only walks about", () => {
     const run = about()
     setMood(foesIn(run)[0], "rest")

@@ -1,5 +1,5 @@
 import { type Body, type Box, type Direction, overlaps } from "@/src/sim/body"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { type Foe, FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import { isHunter } from "@/src/sim/hunter/hunter"
@@ -140,6 +140,8 @@ export type Fright = Readonly<{
   foe: number
   way: Direction
   after: After | null
+  /** Whoever is nearest to it, and gets the blow. */
+  victim: number | null
   /** Where it takes the hero to be. */
   at: Place & Pick<Body, "height">
   damage: number
@@ -148,6 +150,8 @@ export type Fright = Readonly<{
   /** For so many steps it is carried along. */
   carried: number
   hit: number[]
+  /** It has missed, and trips on into whom it was meant for. */
+  isTripping: boolean
 }
 
 export type Boo = {
@@ -180,9 +184,15 @@ const LONG = 999
 /** Higher up and further down it is heard from farther than aside. */
 const UPWARDS = 0.8
 /** Who shouts at nobody needs at least so long for the next breath. */
-const WASTED_STEPS = 75
+const WASTED_STEPS = 50
 const LOOKS_WITHIN = 760
 const LONGEST = 110
+/** For so many steps at most it trips on, at such a speed. */
+const TRIPS_FOR = 44
+const TRIPS_AT = 16
+/** Falling over its own feet hurts less than that, but it lies there for a while. */
+const ON_ITS_NOSE = 0.6
+const LIES_FOR = 60
 /** So much farther than usual it gets its friends, as it doesn't look. */
 const WILD = 16
 /** How often a hit of its own friend is at least as hard as a blow of the hero. */
@@ -247,6 +257,7 @@ const frighten = (run: Run, boo: Boo, foe: Foe) => {
     foe: foe.id,
     way,
     after,
+    victim: victim?.id ?? null,
     at: { x: at.x, y: at.y, height: at.height },
     damage:
       harm *
@@ -257,6 +268,7 @@ const frighten = (run: Run, boo: Boo, foe: Foe) => {
     steps: 0,
     carried: (after && CARRIED[after]) ?? 0,
     hit: [],
+    isTripping: false,
   }
   const [from, to] = [middleOf(foe), middleOf(at)]
   const long = Math.hypot(to.x - from.x, to.y - from.y) || 1
@@ -372,11 +384,45 @@ const hitFriends = (run: Run, boo: Boo, foe: Foe, fright: Fright) => {
   }
 }
 
+/** With nobody else there, it gets the blow itself. */
+const fallOver = (run: Run, boo: Boo, foe: Foe, fright: Fright) => {
+  boo.oops += 1
+  tell(run, "oops", middleOf(foe), 1)
+  hurtFoe(run, foe, fright.damage * ON_ITS_NOSE, fright.way, {
+    push: 0.4,
+    isMighty: true,
+  })
+  foe.dazedSteps = Math.max(foe.dazedSteps, LIES_FOR)
+  return false
+}
+
+/** Who has missed its friend doesn't get off so lightly. Tells whether it trips. */
+const trip = (run: Run, boo: Boo, foe: Foe, fright: Fright): boolean => {
+  if (fright.hit.length > 0 || foe.stunSteps > 2) return false
+  if (fright.victim === null) return fallOver(run, boo, foe, fright)
+  const { foes } = run.rooms[run.at]
+  const friend = foes.find(({ id }) => id === fright.victim)
+  if (!friend) return false
+  const [x, y] = [friend.x - foe.x, friend.y - foe.y]
+  const time = Math.min(TRIPS_FOR - 6, Math.abs(x) / TRIPS_AT + 4)
+  foe.vx = Math.sign(x) * Math.min(TRIPS_AT, Math.abs(x) / 3 + 3)
+  if (!fright.isTripping) {
+    fright.isTripping = true
+    fright.steps = 0
+    foe.isGrounded = false
+    foe.vy = y / time - (FOE_GRAVITY * time) / 2
+  }
+  foe.stunSteps = Math.max(foe.stunSteps, 2)
+  hitFriends(run, boo, foe, fright)
+  return fright.steps < TRIPS_FOR
+}
+
 /** Tells whether it goes on. */
 const goOn = (run: Run, boo: Boo, fright: Fright): boolean => {
   const foe = run.rooms[run.at].foes.find(({ id }) => id === fright.foe)
   if (!foe) return false
   fright.steps += 1
+  if (fright.isTripping) return trip(run, boo, foe, fright)
   turnThrown(run, foe, fright)
   const isStriking = foe.mood === "strike" && foe.stunSteps === 0
   const isCarried = fright.carried > 0 && (!isStriking || fright.steps > 24)
@@ -391,6 +437,7 @@ const goOn = (run: Run, boo: Boo, fright: Fright): boolean => {
     return true
   }
   if (isStriking && fright.steps < LONGEST) return true
+  if (trip(run, boo, foe, fright)) return true
   if (fright.after === "ashamed") foe.dazedSteps = ASHAMED_STEPS
   return false
 }
