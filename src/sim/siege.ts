@@ -319,8 +319,7 @@ const clearGates = ({ hero }: Run, { doors, foes }: Room, { gates }: Siege) => {
   }
 }
 
-const shut = (run: Run, room: Room, siege: Siege) => {
-  const { grid, loot } = room
+const shut = (run: Run, { grid, loot }: Room, siege: Siege) => {
   siege.state = "shut"
   siege.steps = 0
   // The great door of a lord is shut anyway.
@@ -343,7 +342,6 @@ const shut = (run: Run, room: Room, siege: Siege) => {
     }
   }
   run.events.push({ type: "gatesShut", x: run.hero.x, y: run.hero.y })
-  follow(run, room, siege)
 }
 
 /** The column and the row of a cell. */
@@ -570,7 +568,10 @@ export const stepSiege = (run: Run) => {
   if (hasGates && siege.state === "open") {
     // Nobody is locked in with the hunter.
     const isLetBe = isGoingIn(run) || isHere(run)
-    if (isClearOfDoors(run, siege) && !isLetBe) shut(run, room, siege)
+    if (isClearOfDoors(run, siege) && !isLetBe) {
+      shut(run, room, siege)
+      follow(run, room, siege)
+    }
     return
   }
   if (hasGates) clearGates(run, room, siege)
