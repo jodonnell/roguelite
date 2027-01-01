@@ -450,6 +450,8 @@ const trophy = (
   late: 0.5,
   hangs: true,
   ...keptFrom(before),
+  wears: (foe) =>
+    before < (foe.out ?? 0) ? undefined : keptFrom(before).wears(foe),
 })
 /** How much smaller those are than the one on its head. */
 const SMALLER = -0.44
@@ -563,7 +565,8 @@ export const vespergilt: FoeGlass = {
       on: "skull",
       at: [1, -36],
       late: 0.1,
-      wears: (foe) => (isThrown(foe) ? undefined : onHead.wears(foe)),
+      wears: (foe) =>
+        isThrown(foe) || foe.out ? undefined : onHead.wears(foe),
     },
     eyes: {
       on: "skull",

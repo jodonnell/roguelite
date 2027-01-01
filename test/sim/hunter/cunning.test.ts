@@ -318,6 +318,11 @@ describe("the things of heirs that it throws", () => {
     playUntil(run, () => foe.attack !== "throw")
     expect(foe.mood).toBe("windup")
     expect(shotsOf(run, "heirloom")).toHaveLength(1)
+    // So it doesn't wear what it has thrown.
+    expect(foe.out).toBe(1)
+    playUntil(run, () => shotsOf(run, "heirloom").length === 0)
+    play(run, {}, 1)
+    expect(foe.out).toBe(0)
   })
 
   it("have it drop that too, if they are struck back", () => {

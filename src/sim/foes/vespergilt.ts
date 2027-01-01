@@ -7,7 +7,7 @@ import {
 } from "@/src/sim/body"
 import { ceilingAbove, type Grid } from "@/src/sim/grid"
 import { BAT_HALF, isWayFree, wayThrough } from "@/src/sim/hunter/flight"
-import { letFall, rollCoins, throwKept } from "@/src/sim/hunter/coins"
+import { letFall, rollCoins, thrownBy, throwKept } from "@/src/sim/hunter/coins"
 import { cunningOf } from "@/src/sim/hunter/hoard"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { draw } from "@/src/sim/random"
@@ -737,6 +737,7 @@ export const vespergilt: FoeKind = {
     setMood(foe, "windup")
   },
   act(foe, run) {
+    foe.out = thrownBy(run, foe)
     if (run.hunter?.hasPurse && !isBat(foe)) {
       count(foe, run)
       return
