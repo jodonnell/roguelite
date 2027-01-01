@@ -1,6 +1,7 @@
+import type { Glass } from "../glass/paintPart"
 import { between, line, ring, spot, wash } from "../glass/brush"
 import { fan, strips } from "../glass/cuts"
-import { box, ellipse } from "../glass/shapes"
+import { box, ellipse, limb } from "../glass/shapes"
 import { frameOf, type Gate, leafOf } from "./gate"
 
 /*
@@ -60,7 +61,32 @@ const pipes = Array.from({ length: PIPES }, (_, i) => {
   ]
 }).flat()
 
+const STEEL = { deep: "#2c2a5c", high: "#e8f0ff", round: 10, hatch: 0.1 }
+
+/** Muffs for the ears, which somebody didn't think warm enough after all. */
+const muffs: Glass = [
+  {
+    points: limb(
+      [-34, -16, -26, -48, 0, -60, 26, -48, 34, -16],
+      [8, 8, 8, 8, 8],
+    ),
+    colors: ["#8a78b8"],
+    light: 0.75,
+    outer: 4,
+    painted: STEEL,
+  },
+  ...[-34, 34].map((x) => ({
+    points: ellipse(x, -18, 19, 20),
+    colors: ["#d8a0b8", "#c88aa8"],
+    light: 0.75,
+    outer: 5,
+    cut: strips(0.4, 19),
+    painted: { deep: "#6a3868", high: "#fff0f4", round: 9, hatch: 0.16 },
+  })),
+]
+
 export const organLoft: Gate = {
+  sign: muffs,
   leaves: [
     leafOf({
       colors: ["#4a2a7c", "#523086", "#432672"],

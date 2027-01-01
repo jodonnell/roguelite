@@ -1,7 +1,7 @@
 import { type Box, boxOf, holdStill, overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
-import { launch, type Shot } from "@/src/sim/shots"
+import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { burst } from "@/src/sim/stepShots"
 import type { Foe } from "./foe"
@@ -59,10 +59,6 @@ export const bowl: Attack = {
   },
 }
 
-const goHome = (run: Run, shot: Shot) => {
-  run.shots = run.shots.filter((other) => other !== shot)
-}
-
 /** All of him that it can roll into. */
 const legsOf = ({ x, y, width }: Foe): Box => ({
   left: x - width / 2,
@@ -89,7 +85,7 @@ export const stepHoop = (run: Run, shot: Shot) => {
   const isHome = !heftOf(him).isUp && overlaps(legsOf(him), boxOf(shot))
   if (shot.isFriendly) {
     if (!overlaps(boxOf(him), boxOf(shot))) return
-    goHome(run, shot)
+    takeAway(run, shot)
     hurtHimself(him, run, BACK_HURTS)
     if (himIn(run) && him.safeSteps === 0)
       throwUp(him, run, TRIPS_HEIGHT, "trips")
@@ -101,7 +97,7 @@ export const stepHoop = (run: Run, shot: Shot) => {
   // He has to be on his feet to take it.
   const isOnFeet = him.attack !== "over" && him.attack !== "thrown"
   if (!isHome || !isOnFeet) return
-  goHome(run, shot)
+  takeAway(run, shot)
   antic(him, run, "has his ring")
 }
 

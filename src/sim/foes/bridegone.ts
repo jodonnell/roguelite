@@ -42,7 +42,14 @@ import {
   type Stop,
 } from "./bridegoneWays"
 import { opensFor } from "./opening"
-import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import {
+  type Felt,
+  type Foe,
+  type FoeKind,
+  keepSafe,
+  setMood,
+  turnToHero,
+} from "./foe"
 
 /** How he is after each time that he has cracked. */
 type Phase = Readonly<{
@@ -441,7 +448,7 @@ const isBusy = (foe: Foe) => {
 const pots = (foe: Foe, run: Run) => {
   const { goal, rush } = flightOf(foe)
   // Nobody sees him on his way.
-  foe.safeSteps = Math.max(foe.safeSteps, 2)
+  keepSafe(foe)
   goTo(foe, goal ?? foe)
   if (foe.moodSteps < rush) return
   foe.safeSteps = 0

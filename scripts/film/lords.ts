@@ -1,25 +1,25 @@
 import { onward } from "@/src/sim/descent"
-import { type FoeName, foes } from "@/src/sim/foes"
+import { foes } from "@/src/sim/foes"
 import { fallOut } from "@/src/sim/foes/duet"
+import { type LordName, lordNames, lords } from "@/src/sim/lords"
+import type { Lord } from "@/src/sim/lords/lord"
+import { seatOf } from "@/src/sim/revenge/memory"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { inRoom, OF_BOSS, type Scene } from "./stage"
 
 /* Each lord as it comes, turns and ends, and the way on from there. */
 
-export const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
-  ["tollcrab", "bellChamber"],
-  ["eiderdowager", "dryingLoft"],
-  ["huffkin", "organLoft"],
-  ["insomniarch", "wakingRoom"],
-  ["tallboyar", "topDrawer"],
-  ["hundredwight", "weighHouse"],
-  ["bridegone", "longRoofs"],
-  ["butlerfly", "longTable"],
-  ["stenotaph", "recordHall"],
-  ["notarantula", "lastWill"],
-  ["nobody", "underTheBed", 4],
-]
+/** One that is in no part is seen as deep down as it goes. */
+const DEEPEST = 4
+/** Who comes in which hall, as the rules say. Of a pair, the one that both remember by. */
+export const bosses: readonly (readonly [LordName, RoomName, number?])[] =
+  lordNames
+    .filter((name) => seatOf(name) === name)
+    .map((name) => {
+      const { hall, part }: Lord = lords[name]
+      return [name, hall, part === undefined ? DEEPEST : undefined]
+    })
 
 const bossesFilms = Object.fromEntries(
   bosses.flatMap(([kind, room, part]) => [

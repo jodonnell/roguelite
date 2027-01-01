@@ -10,7 +10,7 @@ import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { type Hunted, huntedIn } from "./hunted"
 import type { PieceName } from "./index"
-import { pieceOfLord } from "./lords"
+import { lordSoundOf } from "../lords"
 
 /** What is to be played now. */
 export type Score = Readonly<{
@@ -93,7 +93,7 @@ const isOnlySeen = (lord: Foe) =>
 const fightWith = (run: Run, lords: readonly Foe[]): Score => {
   const { at, castle, rooms, part, last } = run
   const { color } = rooms[at]
-  const piece = pieceOfLord(lords[0].kind)
+  const piece = lordSoundOf(lords[0].kind)?.piece ?? "boss"
   const still = lords.every(isOnlySeen) && ({ isStill: true } as const)
   const own = { piece, part: partOf(lords), weight: 0, color }
   if (run.ending) return { ...own, hasFallen: true }

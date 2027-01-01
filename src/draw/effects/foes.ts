@@ -5,12 +5,12 @@ import {
   GOLD,
   INK_COLORS,
   MOST_SHAKE,
-  SHOT_COLORS,
   SOUP,
   STONE,
   WHITE,
   wayTo,
 } from "./look"
+import { SHOT_COLORS } from "./shotColors"
 import type { Shows } from "./show"
 
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]

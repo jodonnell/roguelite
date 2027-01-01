@@ -7,7 +7,7 @@ import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { isStoneAt } from "@/src/sim/grid"
 import { type Hero, refresh, startMove } from "@/src/sim/hero"
 import { scatterGold, spillGold } from "@/src/sim/loot"
-import type { Shot } from "@/src/sim/shots"
+import { type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, hurtsByTouch } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
@@ -190,7 +190,7 @@ const findShot = ({ hero, shots }: Run, isLying: boolean): Shot | null => {
 /** Takes a shot out of the air, and doesn't stop for that. */
 const pluck = (state: MagpieKnack, run: Run, shot: Shot) => {
   const { hero } = run
-  run.shots = run.shots.filter((other) => other !== shot)
+  takeAway(run, shot)
   const isHot = shot.vx !== 0 || shot.vy !== 0
   state.collar.push({ trinket: trinketOfShot(shot.look), thrown: 0, isHot })
   hero.safeSteps = Math.max(hero.safeSteps, SAFE_AFTER)

@@ -7,8 +7,9 @@ import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
+import { lordShotNames, lordShots } from "./lords/shots"
 import { ownWays } from "./ownWays"
-import type { Shot, ShotLook } from "./shots"
+import { type Shot, type ShotLook, takeAway } from "./shots"
 import { goItsWay, meetWall, returnShot, sendBack, SUNG } from "./shotWays"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
@@ -26,24 +27,18 @@ const SPLASH_PART = 0.5
 export const canCut = ({ look, isFriendly }: Shot) =>
   !isFriendly && !UNCUT.includes(look)
 
-/** No blade and no bell stops these. */
+/** No blade and no bell stops these. Lords say it of their own: see `lords/`. */
 export const UNCUT: readonly ShotLook[] = [
-  "bell",
-  "broth",
-  "groan",
   "gust",
-  "honk",
-  "hoop",
   "hoot",
   "knell",
   "masonry",
   "pin",
-  "plumb",
   "puddle",
   "rubble",
-  "squeal",
   "tome",
   "wave",
+  ...lordShotNames.filter((look) => lordShots[look].isUncut),
 ]
 
 /** These can't leave the floor, whoever sent them. */
@@ -56,7 +51,7 @@ export const ON_FLOOR: readonly ShotLook[] = [
 ]
 
 export const burst = (run: Run, shot: Shot) => {
-  run.shots = run.shots.filter((other) => other !== shot)
+  takeAway(run, shot)
   const { x, look } = shot
   const y = shot.y - shot.height / 2
   run.events.push({ type: "burst", x, y, shot: look })
@@ -86,7 +81,7 @@ export const cutShots = (run: Run, box: Box) => {
       mow(run, shot)
     } else if (meetByCraft(run, shot)) continue
     else if (canScoop(run, shot)) {
-      run.shots = run.shots.filter((other) => other !== shot)
+      takeAway(run, shot)
       fillLadle(run, run.stats.ladleful)
     } else if (UNCUT.includes(shot.look)) sendBack(run, shot)
     else if (shot.look === "button") {
@@ -221,7 +216,7 @@ export const stepShots = (run: Run) => {
       meetWall(run, shot)
       burst(run, shot)
     } else if (isGone(run, shot)) {
-      run.shots = run.shots.filter((other) => other !== shot)
+      takeAway(run, shot)
     } else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
 }

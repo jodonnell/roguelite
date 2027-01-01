@@ -1,7 +1,7 @@
 import { boxOf, holdStill, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hurtHero } from "./hurt"
-import { launch, type Shot } from "./shots"
+import { launch, type Shot, takeAway } from "./shots"
 import type { Run } from "./state"
 
 /*
@@ -27,7 +27,7 @@ export const grow = (run: Run, shot: Shot) => {
   holdStill(shot)
   shot.age += run.help.pace
   if (shot.age > (shot.lasts ?? 0)) {
-    run.shots = run.shots.filter((other) => other !== shot)
+    takeAway(run, shot)
     return
   }
   if (shot.age <= (shot.waits ?? 0)) return

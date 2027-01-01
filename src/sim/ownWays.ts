@@ -1,5 +1,5 @@
 import { holdStill } from "./body"
-import type { ShotLook, Shot } from "./shots"
+import { type Shot, type ShotLook, takeAway } from "./shots"
 import type { Run } from "./state"
 import { stepChick } from "./chick"
 import { stepPlumb } from "./foes/hundredwightPlumb"
@@ -15,7 +15,7 @@ const lieStill = (run: Run, shot: Shot) => {
   holdStill(shot)
   shot.age += 1
   if (shot.age > (shot.lasts ?? 0)) {
-    run.shots = run.shots.filter((other) => other !== shot)
+    takeAway(run, shot)
   }
 }
 

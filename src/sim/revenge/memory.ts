@@ -3,7 +3,8 @@ import type { FoeName } from "@/src/sim/foes"
 import type { FurnitureName } from "@/src/sim/furniture"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
-import { isLord, type LordName } from "./attacks"
+import { isLord, type LordName, lordNames, lords } from "@/src/sim/lords"
+import type { Lord } from "@/src/sim/lords/lord"
 
 /*
  * A lord that has felled an heir of the family remembers the last of them, and how it
@@ -22,22 +23,22 @@ export type Victim = Readonly<{
 export type Remembered = Readonly<Partial<Record<LordName, Victim>>>
 
 export const seatOf = (kind: LordName): LordName =>
-  kind === "treble" ? "huffkin" : kind
+  (lords[kind] as { seat?: LordName }).seat ?? kind
 
 /** What a lord did by a piece of its hall. */
-const BY_PIECE: Partial<
-  Record<FurnitureName, Readonly<{ by: LordName; attack: string }>>
-> = {
-  ownHouse: { by: "tollcrab", attack: "pull" },
-  thrownBell: { by: "tollcrab", attack: "guest" },
-  greatRecord: { by: "stenotaph", attack: "echo" },
-}
+const byPiece = (
+  piece: FurnitureName,
+): Readonly<{ by: LordName; attack: string }> | null =>
+  lordNames.flatMap((by) => {
+    const attack = (lords[by] as Lord).byPieces?.[piece]
+    return attack ? [{ by, attack }] : []
+  })[0] ?? null
 
 /** Which lord has done this, and by which attack, if it was one. */
 export const deedOf = (
   feller: Feller | null,
 ): Readonly<{ by: LordName; attack: string }> | null => {
-  if (feller?.type === "piece") return BY_PIECE[feller.kind] ?? null
+  if (feller?.type === "piece") return byPiece(feller.kind)
   if (feller?.type !== "foe" || !isLord(feller.kind)) return null
   const { kind: by, attack } = feller
   return attack === undefined ? null : { by, attack }

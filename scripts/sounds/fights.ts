@@ -2,6 +2,9 @@ import type { HeroName } from "@/src/sim/heroes"
 import { enterRoom } from "@/src/sim/doors"
 import { statsOf } from "@/src/sim/heirs"
 import { createLegacy } from "@/src/sim/legacy"
+import { type LordName, lordNames, lords } from "@/src/sim/lords"
+import type { Lord } from "@/src/sim/lords/lord"
+import { seatOf } from "@/src/sim/revenge/memory"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { seedRandom } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
@@ -36,12 +39,35 @@ const room = (part: number, hero: HeroName, seed: number): Fight => ({
   seed,
   seconds: ROOM_SECONDS,
 })
-const lord = (
-  part: number,
-  hall: RoomName,
-  hero: HeroName,
-  seed: number,
-): Fight => ({ part, hero, seed, hall, seconds: LORD_SECONDS })
+/** Who fights each lord, and in which castle. One of a pair is enough. */
+const AGAINST: Readonly<
+  Record<Exclude<LordName, "treble">, readonly [hero: HeroName, seed: number]>
+> = {
+  tollcrab: ["bellguard", 1],
+  butlerfly: ["bellguard", 9],
+  huffkin: ["magpie", 2],
+  insomniarch: ["foxglove", 9],
+  eiderdowager: ["grandmother", 3],
+  tallboyar: ["warhorse", 4],
+  hundredwight: ["miller", 5],
+  bridegone: ["bellguard", 6],
+  stenotaph: ["doorward", 7],
+  notarantula: ["magpie", 9],
+  nobody: ["angler", 8],
+}
+const againstLord = (name: keyof typeof AGAINST): [string, Fight] => {
+  const [hero, seed] = AGAINST[name]
+  const { hall, part }: Lord = lords[name]
+  const both = lordNames.filter((one) => seatOf(one) === name)
+  const fight = { hero, seed, seconds: LORD_SECONDS }
+  return [
+    `lord-${both.join("-")}`,
+    // One that is in no part has a way in from here.
+    part === undefined
+      ? { ...fight, part: 3, hall: "guardedHoard" }
+      : { ...fight, part, hall },
+  ]
+}
 
 const FIGHTS: Readonly<Record<string, Fight>> = {
   "part-1-bellguard": room(0, "bellguard", 101),
@@ -54,17 +80,9 @@ const FIGHTS: Readonly<Record<string, Fight>> = {
   "part-4-bellguard": room(3, "bellguard", 132),
   "part-5-grandmother": room(4, "grandmother", 141),
   "part-5-beekeeper": room(4, "beekeeper", 142),
-  "lord-tollcrab": lord(0, "bellChamber", "bellguard", 1),
-  "lord-butlerfly": lord(0, "longTable", "bellguard", 9),
-  "lord-huffkin-treble": lord(1, "organLoft", "magpie", 2),
-  "lord-insomniarch": lord(1, "wakingRoom", "foxglove", 9),
-  "lord-eiderdowager": lord(2, "dryingLoft", "grandmother", 3),
-  "lord-tallboyar": lord(2, "topDrawer", "warhorse", 4),
-  "lord-hundredwight": lord(3, "weighHouse", "miller", 5),
-  "lord-bridegone": lord(3, "longRoofs", "bellguard", 6),
-  "lord-stenotaph": lord(4, "recordHall", "doorward", 7),
-  "lord-notarantula": lord(4, "lastWill", "magpie", 9),
-  "lord-nobody": lord(3, "guardedHoard", "angler", 8),
+  ...Object.fromEntries(
+    (Object.keys(AGAINST) as (keyof typeof AGAINST)[]).map(againstLord),
+  ),
 }
 
 const fullest = ({ rooms: inside, castle }: Run) => {

@@ -16,7 +16,7 @@ import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { arch, box } from "./glass/shapes"
 import { gates } from "./lordDoors/index"
-import { flame, signs, stub, STUBS } from "./lordDoors/signs"
+import { flame, stub, STUBS } from "./lordDoors/stubs"
 import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
 import { turns } from "./turns"
@@ -195,7 +195,7 @@ const createSigns = (
   { color, size }: Readonly<{ color: string; size: number }>,
 ) => {
   const view = new Container()
-  const left = signs[door.lord]
+  const left = gates[door.lord]?.sign
   if (left && [-50, 50].every((by) => isEven(run, door, by - SIGN_AT))) {
     const part = createPart(left).view
     part.position.set(SIGN_AT, 4)
@@ -419,7 +419,7 @@ export const createLordDoorsView = (hands: Hands) => {
             frame,
             beyond,
             slab,
-            ...(signs[lord] ? [signs[lord]] : []),
+            gate.sign,
             flame,
             ...stubs,
             ...eyes.flatMap((eye) => LOOKS.map((look) => eye[look])),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Ancestor } from "@/src/sim/legacy"
-import { LAST_PART, parts } from "@/src/sim/parts"
+import { LAST_PART, lordsOf, parts } from "@/src/sim/parts"
 import {
   avengerOf,
   isLost,
@@ -97,8 +97,8 @@ describe("who has avenged somebody", () => {
   })
 
   it("is found for whoever any lord of a part has felled", () => {
-    for (const [part, { boss, others = [] }] of parts.entries()) {
-      for (const hall of [boss, ...others]) {
+    for (const part of parts.keys()) {
+      for (const hall of lordsOf(part)) {
         const { rooms, at } = atBoss(hall)
         for (const { kind } of rooms[at].foes.filter(
           (foe) => kindOf(foe.kind).isBoss,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { foes, type FoeName } from "@/src/sim/foes"
-import { POCKETS, trinketOf } from "@/src/sim/trinkets"
+import { trinketOf } from "@/src/sim/trinkets"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import {
@@ -133,7 +133,7 @@ describe("the magpie's theft", () => {
     const run = magpieIn("#...@.c...........#")
     give(run, "brass", "brass", "brass")
     steal(run)
-    expect(collarOf(run)).not.toContain(POCKETS.candleback)
+    expect(collarOf(run)).not.toContain(trinketOf("candleback"))
   })
 
   it("loses all of them when it is hurt", () => {

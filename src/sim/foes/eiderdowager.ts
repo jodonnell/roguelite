@@ -8,7 +8,14 @@ import { type Air, airOf, headOf, PLUMP, SIZES } from "./eiderdowagerCourses"
 import { fallInto, isFallen } from "./eiderdowagerFalls"
 import { attacksOf, goesOnWith, nextOf, think } from "./eiderdowagerIdeas"
 import { isFedUp } from "./fedUp"
-import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import {
+  type Felt,
+  type Foe,
+  type FoeKind,
+  keepSafe,
+  setMood,
+  turnToHero,
+} from "./foe"
 import { opensFor } from "./opening"
 
 /** How she is after each seam that bursts. */
@@ -95,11 +102,6 @@ const PHASES: readonly Phase[] = [
 
 const paceOf = ({ cracks }: Foe) => PHASES[cracks].pace
 const furyOf = ({ cracks }: Foe) => PHASES[cracks].fury
-
-/** Nothing can hurt her now, nor in the next step. */
-const keepSafe = (foe: Foe) => {
-  foe.safeSteps = Math.max(foe.safeSteps, 2)
-}
 
 /** She lies folded, stirs, puffs up, rises, and says who she is. */
 const wake = (foe: Foe, run: Run, air: Air) => {

@@ -2,7 +2,7 @@ import { type Box, boxOf } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import type { GameEvent } from "@/src/sim/events"
 import { type Input, NO_INPUT } from "@/src/sim/input"
-import { parts } from "@/src/sim/parts"
+import { lordsOf, parts } from "@/src/sim/parts"
 import { isWon } from "@/src/sim/room"
 import { stepRun } from "@/src/sim/run"
 import type { Piece } from "@/src/sim/furniture/piece"
@@ -258,8 +258,8 @@ const inRooms = Array.from({ length: PARTS * FIGHTERS.length }, (_, i) => {
   })
 }).flat()
 
-const inHalls = parts.flatMap(({ boss, others = [] }, part) =>
-  [boss, ...others].map((hall, i): [string, Begins] => {
+const inHalls = parts.flatMap((_, part) =>
+  lordsOf(part).map((hall, i): [string, Begins] => {
     const begin = () => {
       const run = runIn(part, i + part)
       enterBoss(run, hall)

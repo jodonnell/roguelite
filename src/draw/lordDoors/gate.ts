@@ -18,6 +18,11 @@ export const DOOR_HEIGHT = 540
 type GateEye = Readonly<{ x: number; y: number; size: number }>
 
 export type Gate = Readonly<{
+  /**
+   * What others have left before it. It is on the floor beside it, for a door at the
+   * right: 0, 0 is the middle of what lies there.
+   */
+  sign: Glass
   /** The picture on both leaves. It comes apart in its middle. */
   leaves: Glass
   eyes: readonly GateEye[]

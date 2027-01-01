@@ -19,27 +19,20 @@ import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
+import { HEROES, LORDS as lords } from "./rules.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/judge`
 const words = process.argv.slice(2)
-const HEROES =
-  "angler beekeeper bellguard doorward foxglove grandmother magpie miller warhorse".split(
-    " ",
-  )
-const LORDS = {
-  bellChamber: { spent: 2000, ideas: ["guest", "echo"] },
-  longTable: { spent: 2000, ideas: [] },
-  organLoft: { spent: 3500, ideas: ["rope", "umbrella"] },
-  wakingRoom: { spent: 3500, ideas: [] },
-  dryingLoft: { spent: 5000, ideas: ["elastic", "springs"] },
-  topDrawer: { spent: 5000, ideas: [] },
-  weighHouse: { spent: 7000, ideas: ["bowls", "plumb"] },
-  longRoofs: { spent: 7000, ideas: [] },
-  recordHall: { spent: 10000, ideas: ["stop", "stays"] },
-  lastWill: { spent: 10000, ideas: [] },
-  underTheBed: { spent: 12000, ideas: [] },
-}
+/** What a family has spent at each part, and at a lord that is in none. */
+const SPENT_AT = [2000, 3500, 5000, 7000, 10000]
+const SPENT_ELSEWHERE = 12000
+const LORDS = Object.fromEntries(
+  lords.map(({ hall, part, ideas }) => [
+    hall,
+    { spent: part < 0 ? SPENT_ELSEWHERE : SPENT_AT[part], ideas },
+  ]),
+)
 const SPENT = Number(
   words.find((word) => word.startsWith("spent="))?.slice("spent=".length),
 )
