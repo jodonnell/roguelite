@@ -453,7 +453,9 @@ export const touchFoes = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
-    const { touch, steals, isHarmless } = natureOf(foe)
+    const { touch, steals, isHarmless, isBoss } = natureOf(foe)
+    // One rule for all, which one can see: who is red and strikes hurts, and nobody else.
+    if (!isBoss && foe.mood !== "strike") continue
     if (isHarmless?.(foe) || foe.isAsleep || isOnTheRun(foe)) continue
     if (foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
