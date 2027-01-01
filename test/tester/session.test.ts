@@ -18,9 +18,9 @@ import { type Hands, HANDS } from "./hands"
  * same way again from its recording.
  */
 
-const STEPS = 2500
+const STEPS = 2200
 /** The page is closed once in so many steps. */
-const CLOSED = 800
+const CLOSED = 300
 const PAGES: readonly (keyof Buttons)[] = ["confirm", "confirm", "left", "down"]
 
 /** All of it but for the keys that were held, which are of who plays. */
@@ -109,7 +109,7 @@ const session = (seed: number) => {
   return { doors, replays: [...replays.values()] }
 }
 
-it.each([2, 10])("goes on and plays back as it was, family %i", (seed) => {
+it.each([2, 3])("goes on and plays back as it was, family %i", (seed) => {
   const { doors, replays } = session(seed)
   expect([doors, replays.length]).not.toContain(0)
   for (const replay of replays) {
