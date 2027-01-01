@@ -19,8 +19,8 @@ type Mettle = Readonly<{
 const FOES = { harm: 1, toughness: 1 }
 const FOES_EACH = { harm: 0.21, toughness: 0.45 }
 /** The first lord is one that a young family can beat. The last asks for all it has. */
-const LORDS = { harm: 1, toughness: 0.72 }
-const LORDS_EACH = { harm: 0.38, toughness: 0.44 }
+const LORDS = { harm: 0.75, toughness: 0.72 }
+const LORDS_EACH = { harm: 0.285, toughness: 0.44 }
 
 /** What who lives in the halls of this part is made of. */
 export const foeMettleIn = (part: number): Mettle => ({
