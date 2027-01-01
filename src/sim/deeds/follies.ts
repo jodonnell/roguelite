@@ -12,7 +12,7 @@ const FLUNG = 8
 export const follies = {
   shortReign: {
     name: "A Short Reign",
-    how: "Fall in the first room, in the first half minute.",
+    how: "Die in the first room, within 30 seconds.",
     reward: { type: "first", name: "Oops" },
     inRun: (run) => hasFallen(run) && roomsSeen(run) <= 1 && run.step < HASTY,
   },
@@ -24,13 +24,13 @@ export const follies = {
   },
   soClose: {
     name: "Nearly",
-    how: "Fall when the last lord had almost fallen.",
+    how: "Die when the boss was almost dead.",
     reward: health(4),
     inRun: (run, { lordLeft }) => hasFallen(run) && lordLeft < NEARLY,
   },
   seePoint: {
     name: "I See the Point",
-    how: "Fall on spikes.",
+    how: "Die on spikes.",
     reward: { type: "last", name: "Thimble" },
     inRun: (run, { isOnSpikes }) => hasFallen(run) && isOnSpikes,
   },

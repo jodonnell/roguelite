@@ -177,7 +177,7 @@ export const husband: Folk = {
   ],
   keepsake: {
     name: "A Stiff Letter",
-    does: "He writes ahead: every lord has a tenth less health, from now on.",
+    does: "He writes ahead: every boss has 10% less health, from now on.",
     lords: 0.9,
   },
   remembers: {
