@@ -13,7 +13,7 @@ import { drawItem } from "./draws"
 /*
  * Where blueprints come from. One has to dare for it: it hangs in a treasure room, or a
  * champion or a hall that shuts has it. Each part has one for sure until the family has
- * brought home one that is as fine, and the nearest place has it. After that, only some
+ * brought home one that is as fine, and then the nearest treasure room has it. After that, only some
  * castles do. Now and then the lord of the part has another one, and the last of all
  * always does.
  */
@@ -75,14 +75,10 @@ export const placePieces = (run: Run) => {
   const kinds = [treasures, guarded].filter(({ length }) => length > 0)
   if (kinds.length === 0) return
   const awayOf = (one: number) => castle.rooms[one].away
-  const nearest = Math.min(...kinds.flat().map(awayOf))
-  // Until the first is home, it is where one gets to the soonest.
-  const room = isKnown
-    ? pick(gear, pick(gear, kinds))
-    : pick(
-        gear,
-        kinds.flat().filter((one) => awayOf(one) === nearest),
-      )
+  const nearestOf = (some: readonly number[]) =>
+    some.toSorted((a, b) => awayOf(a) - awayOf(b))[0]
+  // Until the first is home, nobody has to fight for it if there is another way.
+  const room = isKnown ? pick(gear, pick(gear, kinds)) : nearestOf(kinds[0])
   if (guarded.includes(room)) gear.due = room
   else lay(run, room, pick(gear, placesIn(run, room)))
 }
