@@ -16,7 +16,7 @@ export type Lesson = Readonly<{
   /** The middle of its sill, in cells. */
   x: number
   y: number
-  /** What is pressed one after the other, or with a plus together. */
+  /** What is pressed one after the other, or with a plus together. None, if walking will do. */
   keys: readonly (Key | "+")[]
   /**
    * The room in it, 8 cells high, with the marks of any room. Of its columns, the
@@ -26,6 +26,8 @@ export type Lesson = Readonly<{
   /** How large it is there, for one that needs more than that to be seen. */
   size?: number
   furniture?: Readonly<Record<number, FurnitureName>>
+  /** Whoever shows it has only this part of its health, and a cake lies in this column. */
+  cake?: Readonly<{ health: number; column: number }>
   /** What is pressed in it, over and over. */
   beats: readonly Beat[]
   /**
