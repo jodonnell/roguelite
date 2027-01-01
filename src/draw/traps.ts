@@ -30,6 +30,18 @@ const CALM = 0.66
 /** So much of the way to how bright it is to be goes in a step. */
 const DIMMING = 0.12
 const SIGN_COMES = 0.05
+/** What is left of the near side of a trap that does nothing, before a foe in it. */
+const THIN = 0.3
+
+/** Whether a foe is where the near side of a trap would hide it. */
+const hidesFoe = ({ box }: Trap, { foes }: Room) =>
+  foes.some(
+    ({ x, y, width, height }) =>
+      x + width / 2 > box.left &&
+      x - width / 2 < box.right &&
+      y > box.top &&
+      y - height < box.bottom,
+  )
 
 const brightnessOf = ({ isAsleep, mood }: Trap, { foes }: Room) => {
   if (isAsleep) return ASLEEP
@@ -101,6 +113,9 @@ export const createTrapsView = (): TrapsView => {
         for (const holder of shownAs.holders) {
           holder.tint = tintOf(shownAs.bright)
         }
+        const [, near] = shownAs.holders
+        const isThin = goal < 1 && hidesFoe(trap, run.rooms[run.at])
+        near.alpha += ((isThin ? THIN : 1) - near.alpha) * DIMMING
       })
     },
     draw(run, alpha) {
