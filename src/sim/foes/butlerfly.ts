@@ -23,6 +23,7 @@ import {
   trayOf,
   wayOutOfCorner,
 } from "./butlerflyTray"
+import { opensFor } from "./opening"
 import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 /** How he is after each time that he has cracked. */
@@ -230,11 +231,14 @@ const topple = (foe: Foe, run: Run) => {
   foe.health -= harm
 }
 
+/** So much more he takes before he gets up. */
+const staysFor = (foe: Foe) =>
+  MOST_AT_ONCE * HEALTH - (trayOf(foe).had - foe.health)
+
 const lieThere = (foe: Foe, run: Run) => {
   foe.vx = 0
   foe.vy = Math.min(22, foe.homeY - foe.y)
-  const lost = trayOf(foe).had - foe.health
-  const isRoused = foe.moodSteps >= LEAST_DOWN && lost >= MOST_AT_ONCE * HEALTH
+  const isRoused = foe.moodSteps >= LEAST_DOWN && staysFor(foe) <= 0
   if (foe.moodSteps < DOWN_STEPS && !isRoused) return
   antic(foe, run, "rises")
   // One plate is still whole, and he has it on his tray again at once.
@@ -351,6 +355,13 @@ export const butlerfly: FoeKind = {
   isStone: true,
   yields: (foe) => (isDown(foe) ? 1 : (YIELDS[Math.min(loadOf(foe), 3)] ?? 1)),
   softness: (foe) => (isDown(foe) ? DOWN_SOFT : 1),
+  // Under his tower a tap is enough, and it all comes down on him.
+  opening: (foe) => {
+    if (foe.attack === "totter")
+      return opensFor(TOTTERS - foe.moodSteps, TOTTERS)
+    if (!isDown(foe)) return null
+    return opensFor(DOWN_STEPS - foe.moodSteps, DOWN_STEPS, staysFor(foe))
+  },
   feels,
   act,
 }

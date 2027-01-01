@@ -5,6 +5,7 @@ import { pick } from "@/src/sim/random"
 import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { plungeBox, swingBox } from "@/src/sim/strike"
+import { opensFor } from "./opening"
 import { type Felt, type Foe, type FoeKind, setMood } from "./foe"
 import { antic, ATTACKS, partsOf, walkTo } from "./insomniarchAttacks"
 import {
@@ -345,6 +346,11 @@ export const insomniarch: FoeKind = {
   isHarmless: ({ mood }) => mood !== "strike",
   isBodyHarmless: () => true,
   softness,
+  opening(foe) {
+    if (!isOpen(foe)) return null
+    const steps = LASTS[foe.attack]
+    return opensFor(steps - foe.moodSteps, steps)
+  },
   feels,
   act,
 }
