@@ -8,9 +8,9 @@ const OAK = ["#7c5c56", "#886660", "#70524e"]
 const IRON = ["#5c566e", "#686078", "#524c64"]
 const BRASS = ["#b08a50", "#c09a5c"]
 const CLOTH = [
-  ["#a88c9c", "#b496a4"],
-  ["#8c94ac", "#98a0b6"],
-  ["#b0a088", "#bcac94"],
+  ["#c8688c", "#d47898"],
+  ["#4a8cb0", "#589aba"],
+  ["#d8b080", "#e2bc8c"],
 ]
 const DIAL = { x: 16, y: 9 }
 
@@ -36,7 +36,9 @@ const shirt = (cut: Cutter, x: number, y: number, which: number) => {
     ),
     {
       colors: CLOTH[which % CLOTH.length],
-      light: 0.5,
+      light: 0.6,
+      unlit: 0.5,
+      shines: true,
       cut: (px) => (px < at(x) ? 0 : 1),
       lead: 5,
     },
@@ -57,8 +59,10 @@ const dial = (cut: Cutter) => {
     lead: 6,
   })
   cut(ellipse(x, y, at(2.55), at(2.55), 40), {
-    colors: ["#a89a98", "#b4a6a0"],
-    light: 0.56,
+    colors: ["#f0c088", "#f4cc98", "#e8b080"],
+    light: (px, py) => (Math.hypot(px - x, py - y) < at(1.6) ? 0.78 : 0.6),
+    unlit: 0.46,
+    shines: true,
     cut: fan(x, y, 12, [at(1.6)]),
     lead: 5,
   })
@@ -88,15 +92,15 @@ export const ironingDay: Character = {
   },
   stone: ["#4a3a4c", "#544254", "#403244", "#5c485a"],
   window: null,
-  windowsAt: [{ x: 9.6, y: 10 }],
+  windowsAt: [{ x: 26, y: 7.6 }],
   shine: { x: at(16), y: at(4) },
   hasNave: false,
   hasSlabs: false,
   hasRoses: false,
   back(cut) {
     slab(cut, [1, 0, 31, 17], {
-      colors: ["#604a5c", "#6a5264", "#564254", "#725a6a"],
-      light: glow(16, 8, 11, 0.26, 0.5),
+      colors: ["#744a6c", "#805472", "#684264", "#8a5c74"],
+      light: glow(16, 9, 11, 0.26, 0.58),
       unlit: 0.62,
       cut: strips(0, 96),
       inner: 2.4,
@@ -109,7 +113,9 @@ export const ironingDay: Character = {
         cut: strips(0.4 * side, 130),
       })
       beam(cut, [x(12), 5, x(12), 16], 12, { colors: OAK })
-      beam(cut, [x(12), 9, x(9), 5.5], 8, { colors: OAK, light: 0.42 })
+      // On the right it would cross the window.
+      if (side < 0)
+        beam(cut, [x(12), 9, x(9), 5.5], 8, { colors: OAK, light: 0.42 })
     }
     slab(cut, [2, 5.2, 30, 5.7], { colors: OAK, cut: upright(150) })
     for (const [i, x] of [4.2, 8.2].entries()) shirt(cut, x, 11.9, i)
@@ -117,8 +123,10 @@ export const ironingDay: Character = {
     dial(cut)
     // The smallest of the irons, left on top of the press
     cut(cells(27.4, 10, 27.5, 9.4, 28.3, 9, 29.3, 9.2, 29.6, 10), {
-      colors: ["#8a86a0"],
-      light: 0.5,
+      colors: ["#8ab4d0"],
+      light: 0.6,
+      unlit: 0.26,
+      shines: true,
     })
   },
   front(cut) {
