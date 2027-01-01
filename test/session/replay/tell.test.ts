@@ -48,3 +48,19 @@ it("sums up several runs, one in each line", () => {
   const [, , ...lines] = table([replay, replay, replay]).trim().split("\n")
   expect(lines).toHaveLength(3)
 })
+
+it("says of a debug run that it is one, and what was chosen", () => {
+  const { replay } = playWritten(OPTIONS, () => () => NO_INPUT, SECOND)
+  const debug = {
+    place: "hunter",
+    strength: "all",
+    hero: "bellguard",
+    cannotFall: true,
+  } as const
+  const own = { ...replay, debug }
+  expect(tell(own)).toMatch(/^Debug run.*\n[^]*to hunter, .*can't die/)
+  expect(tell(replay)).not.toMatch(/debug/i)
+  const [, , first, second] = table([replay, own]).trim().split("\n")
+  expect(first).not.toContain("hunter")
+  expect(second).toContain("hunter")
+})
