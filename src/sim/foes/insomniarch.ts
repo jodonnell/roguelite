@@ -34,9 +34,9 @@ export const PHASES: readonly Phase[] = [
   { from: 1, pace: 1, course: ["hears"], fury: 1 },
   { from: 0.72, pace: 0.88, course: ["sheep", "hears", "hears"], fury: 1.1 },
   {
-    from: 0.42,
+    from: 0.5,
     pace: 0.78,
-    course: ["clocks", "hears", "sheep", "hears"],
+    course: ["sheep", "hears", "clocks", "hears"],
     fury: 1.2,
   },
 ]
@@ -84,10 +84,14 @@ export const isOpen = ({ attack, mood }: Foe) =>
 export const isListening = ({ attack, mood }: Foe) =>
   attack === "listen" && mood === "idle"
 
+const isCounting = ({ attack, mood }: Foe) =>
+  attack === "sheep" && mood === "strike"
+
 const hear = (foe: Foe, run: Run) => {
   const { quiet } = vigilOf(foe)
   const isNear = Math.abs(foe.x - run.hero.x) < NEAR
-  const heard = isOpen(foe) || foe.attack === "wake" ? null : loudIn(run)
+  const isDeaf = isOpen(foe) || foe.attack === "wake"
+  const heard = isDeaf ? null : loudIn(run, isCounting(foe))
   if (heard === null) setVigil(foe, { quiet: quiet + 1, isNear })
   else setVigil(foe, { quiet: 0, heard, isNear })
 }
@@ -319,8 +323,7 @@ const softnessNear = (foe: Foe): number => {
   if (isOpen(foe)) return SOFT.open
   if (isListening(foe) && vigilOf(foe).at > 0) return SOFT.ear
   // While he counts he minds nothing else. But who strikes then is heard, and he won't doze.
-  const isCounting = foe.attack === "sheep" && foe.mood === "strike"
-  return foe.mood === "rest" || isCounting ? SOFT.rest : SOFT.up
+  return foe.mood === "rest" || isCounting(foe) ? SOFT.rest : SOFT.up
 }
 
 /**

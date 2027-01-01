@@ -11,7 +11,12 @@ import {
 } from "@/src/sim/foes/insomniarch"
 import { ATTACKS, CONE } from "@/src/sim/foes/insomniarchAttacks"
 import { earOf, setVigil, vigilOf } from "@/src/sim/foes/insomniarchEars"
-import { TICKS, throwAlarm } from "@/src/sim/foes/insomniarchNight"
+import {
+  ALARM_REACH,
+  sheepIn,
+  TICKS,
+  throwAlarm,
+} from "@/src/sim/foes/insomniarchNight"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { heroes, type HeroName } from "@/src/sim/heroes"
@@ -234,6 +239,32 @@ describe("the Insomniarch", () => {
     expect(isOpen(foe)).toBe(true)
   })
 
+  it("drops a clock among the last sheep, so that one has to step aside between two", () => {
+    const run = awake()
+    const foe = inPhase(run, 2)
+    place(run, foe.x - 5 * CELL)
+    begin(run, "sheep")
+    expect(isHurtUntil(run, () => foe.attack === "doze")).toBe(true)
+    const again = awake()
+    const king = inPhase(again, 2)
+    place(again, king.x - 5 * CELL)
+    begin(again, "sheep")
+    const clock = () => again.shots.find(({ look }) => look === "alarm")
+    until(again, () => !!clock()?.isDown)
+    // Once a sheep has gone by, there is time to walk out of reach, after it.
+    const isBy = () =>
+      sheepIn(again).every(({ x }) => {
+        const ahead = again.hero.x - x
+        return ahead > 2 * CELL || ahead < -4 * CELL
+      })
+    until(again, isBy)
+    const from = again.hero.x
+    const walks = () => from - again.hero.x > ALARM_REACH + CELL / 2
+    expect(isHurtUntil(again, walks, { left: true })).toBe(false)
+    // A board may creak on the way, and then he loses count.
+    expect(isHurtUntil(again, () => king.mood !== "strike")).toBe(false)
+  })
+
   it("sends sheep that run down who walks", () => {
     const run = awake()
     const foe = inPhase(run, 1)
@@ -259,6 +290,8 @@ describe("the Insomniarch", () => {
   it("hears nobody over his own alarm clock", () => {
     const run = awake()
     const foe = inPhase(run, 2)
+    // He isn't at his sheep, as he minds no clock then.
+    Object.assign(foe, { attack: "", mood: "idle", turns: 1 })
     const x = foe.x + 6 * CELL
     throwAlarm(run, { x: foe.x, y: foe.y - 190 }, { x, y: foe.y })
     place(run, foe.x - 5 * CELL)
