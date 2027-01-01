@@ -13,7 +13,8 @@
  *                                   top, and for whoever sets out right there
  *   npm run balance deep            each part by itself, up to its lord and against it, for
  *                                   a family that has just got there and for a strong one,
- *                                   and for who only runs. `part=3` is only about that one
+ *                                   and for who only runs. `part=3` is only about that one,
+ *                                   and `runners` only about young ones that run
  *   npm run balance climb           how hard each fight on the way to the boss is, and
  *                                   what the castle and the boss cost in all
  *   npm run balance heroes          each hero, with more and more gold spent
@@ -998,16 +999,19 @@ if (isWanted("parts")) {
 
 if (isWanted("deep")) {
   const named = process.argv.find((word) => word.startsWith("part="))
+  const onlyRuns = process.argv.includes("runners")
   const only = named ? Number(named.slice(5)) - 1 : null
   const rows = []
   const fallen = []
   for (const [who, spents] of Object.entries(FAMILIES)) {
+    if (onlyRuns && who !== "young") continue
     for (const [part, { spent, gone }] of spents.entries()) {
       if (only !== null && part !== only) continue
       const jobs = runs(2 * HEROES.length, { spent, part, gone }).map(
         (job) => ({
           ...job,
           kind: "deep",
+          onlyRuns,
         }),
       )
       const list = (await playAll(jobs)).flat()

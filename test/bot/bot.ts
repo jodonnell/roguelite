@@ -273,7 +273,7 @@ const WARNED = 36
 type Goal = Readonly<{
   steps: Float64Array
   side: number | null
-  /** It runs from the hunter. */
+  /** It runs, from the hunter or past everybody, and strikes at nobody. */
   isFlight?: boolean
   /** Furniture that it wants to strike, as there may be a way then. */
   boxes?: readonly Box[]
@@ -389,7 +389,7 @@ export const createBot = (
   const roomNow = () => run.rooms[run.at]
   /** The foes that it wants to beat. Most let the hunter be. */
   const rivals = () => {
-    if (level.isRunner && !isShutIn() && !isBossRoom()) return []
+    if (isRunning()) return []
     return isShunned(run) && !level.isStubborn
       ? holdersOf(roomNow())
       : roomNow().foes
@@ -400,6 +400,8 @@ export const createBot = (
     run.at === run.castle.lodger ||
     !!nobodyIn(run)
   const isShutIn = () => roomNow().siege?.state === "shut"
+  /** Who only runs takes nothing along, and strikes at nobody until a gate is shut. */
+  const isRunning = () => !!level.isRunner && !isShutIn() && !isBossRoom()
 
   const comeIn = () => {
     at = run.at
@@ -599,6 +601,17 @@ export const createBot = (
     if (wayOut !== null) {
       const steps = ways.stepsTo(ways.exits[wayOut])
       return { steps, side: wayOut, isFlight: true }
+    }
+    if (isRunning()) {
+      onwards ??= sideOnwards()
+      if (straying.hasLeft("door")) {
+        onwards = otherSide()
+        straying.comeIn()
+      }
+      if (onwards !== null) {
+        const goal = goTo("door", ways.stepsTo(ways.exits[onwards]), onwards)
+        return { ...goal, isFlight: true }
+      }
     }
     if (level.keepsOff && sight.foes.length > 0) {
       const off = spotsOff(sight.foes, level.keepsOff)

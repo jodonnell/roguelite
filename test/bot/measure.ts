@@ -1082,9 +1082,11 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
  * One part of the castle, up to its lord and against it, for somebody who never goes home,
  * and its way to the lord again for who runs past all that it can.
  */
-export const playDeep = (setting: Setting) => {
-  const goesOn = playRun({ ...setting, until: "beaten" }).result
+export const playDeep = (setting: Setting, onlyRuns = false) => {
   const runs = playRun({ ...setting, until: "hall", isRunner: true }).result
+  const goesOn = onlyRuns
+    ? runs
+    : playRun({ ...setting, until: "beaten" }).result
   const [{ hasBeaten, bossSteps }] = goesOn.legs
   return {
     hasBeaten,
