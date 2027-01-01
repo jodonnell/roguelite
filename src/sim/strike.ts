@@ -144,9 +144,9 @@ const slam = (run: Run) => {
 /** Whether a swing meets a foe with the tip of the weapon. */
 const isAtTip = ({ hero, stats: usual }: Run, foe: Foe): boolean => {
   const stats = blowStats(hero, usual)
-  const gap = hero.isHigh
-    ? hero.y - hero.height / 2 - foe.y
-    : Math.abs(foe.x - hero.x) - foe.width / 2
+  // Nobody can step back from who is overhead, so all of that is for the tip.
+  if (hero.isHigh) return foe.y <= hero.y - hero.height
+  const gap = Math.abs(foe.x - hero.x) - foe.width / 2
   return gap >= stats.reach * stats.tipFrom
 }
 

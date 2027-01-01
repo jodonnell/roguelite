@@ -94,12 +94,23 @@ describe("holding up and attacking", () => {
     expect(gets(run, { up: true })).toBe(true)
   })
 
-  it("takes what the weapon takes", () => {
-    const run = standing()
-    const foe = over(run)
-    play(run, { up: true, attack: true }, 1)
-    playUntil(run, isFree)
-    expect(10_000 - foe.health).toBe(run.stats.damage)
+  // The bees and the light hurt in ways of their own.
+  const swinging = heroNames.filter(
+    (hero) => hero !== "beekeeper" && hero !== "foxglove",
+  )
+  it.each(swinging)("takes what the weapon of the %s takes", (hero) => {
+    const lost = (keys: Partial<Input>, up: number, ahead: number) => {
+      const run = standing(hero)
+      const foe = over(run, up, ahead)
+      playUnder(run, { ...keys, attack: true }, 1)
+      playUnder(run, {}, 60)
+      return Math.round(10_000 - foe.health)
+    }
+    const usual = [1, 2, 3, 4].map((cells) => lost({}, 0, cells * CELL))
+    expect(lost({ up: true }, LEDGE, 0)).toBeGreaterThanOrEqual(
+      // His heels kick harder than he strikes.
+      hero === "warhorse" ? heroes[hero].stats.damage : Math.max(...usual),
+    )
   })
 
   it("gets who is over and a little before the hero, but not far ahead", () => {
