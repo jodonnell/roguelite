@@ -22,6 +22,8 @@ export const isUnbroken = (kind: FoeName) => UNBROKEN.includes(kind)
 const FINALE_STEPS = 54
 /** Light gets out at these steps, faster and faster. */
 const LEAKS = [1, 8, 13, 17]
+/** He doesn't end, and only runs on. */
+export const runsOn = (kind: FoeName) => kind === "bridegone"
 
 type How = Readonly<{ colors: readonly string[]; direction: number }>
 

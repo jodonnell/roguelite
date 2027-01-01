@@ -31,7 +31,7 @@ import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass, restGlass } from "./glass/part"
 import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
-import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
+import { BOSS_STANDS, isUnbroken, runsOn } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
 import { type Lean, leanOf } from "./lucky/pose"
 import { createPairsView, isWarnedBy } from "./pairs"
@@ -318,7 +318,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
             isBeaten ||
             (!!kindOf(foe.kind).isBoss &&
               isWon(run.rooms[run.at]) &&
-              !isUnbroken(foe.kind))
+              !isUnbroken(foe.kind) &&
+              !runsOn(foe.kind))
           const stands = isEnd ? BOSS_STANDS : 0
           fallen.push({ foeView, direction, force, stands })
           if (isEnd) foeView.falter(0)

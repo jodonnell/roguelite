@@ -2,6 +2,7 @@ import type { RoomName } from "@/src/sim/rooms"
 import { bellChamber } from "./bellChamber"
 import { dryingLoft } from "./dryingLoft"
 import type { Gate } from "./gate"
+import { longRoofs } from "./longRoofs"
 import { organLoft } from "./organLoft"
 import { recordHall } from "./recordHall"
 import { topDrawer } from "./topDrawer"
@@ -14,5 +15,6 @@ export const gates: Partial<Record<RoomName, Gate>> = {
   dryingLoft,
   topDrawer,
   weighHouse,
+  longRoofs,
   recordHall,
 }

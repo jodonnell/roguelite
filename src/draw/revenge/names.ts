@@ -59,6 +59,12 @@ const NAMES: {
     bowl: ["Bowled out", "bowling"],
     plumb: ["Conked", "Plumb on a string"],
   },
+  bridegone: {
+    boots: ["Booted out", "lucky boots"],
+    feet: ["Run over", "cold feet"],
+    pots: ["Swept up", "chimney exit"],
+    string: ["Kettled", "kettles on a string"],
+  },
   stenotaph: {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],

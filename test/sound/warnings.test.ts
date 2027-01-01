@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { champions } from "@/src/sim/champions"
 import { TRICK } from "@/src/sim/champions/champion"
 import { type FoeName, foes } from "@/src/sim/foes"
+import { ATTACKS as BRIDEGONE } from "@/src/sim/foes/bridegoneAttacks"
 import { ATTACKS as HUNDREDWIGHT } from "@/src/sim/foes/hundredwightAttacks"
 import { ATTACKS as NOBODYS } from "@/src/sim/foes/nobodyAttacks"
 import { ATTACKS as STENOTAPH } from "@/src/sim/foes/stenotaphAttacks"
@@ -32,6 +33,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "moult",
     "leak",
   ],
+  bridegone: Object.keys(BRIDEGONE),
   hundredwight: Object.keys(HUNDREDWIGHT),
   huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
   omnibus: ["", "snap"],
