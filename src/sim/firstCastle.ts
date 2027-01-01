@@ -17,7 +17,7 @@ export const FIRST_CASTLE: readonly Spot[] = [
   { template: "longWelcome", column: 1, row: 0 },
   // To drop through a shelf, and to plunge, which is good against a Sloshpot too.
   { template: "pantryDrop", column: 2, row: 0 },
-  // The map, to bounce, and two at once: one that comes near, and one that spits.
+  // The map, to bounce, and several at once: some that come near, and one that spits.
   { template: "bandRoom", column: 2, row: 1 },
   // To take a weapon, for a foe that flies.
   { template: "spareRoom", column: 1, row: 1 },
