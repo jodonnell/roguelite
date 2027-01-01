@@ -315,9 +315,9 @@ const drawMarks = (
 }
 
 /** One of the free leaves of the family tree behind her: see `familyTree.ts`. */
-const LEAF = { x: 1166, y: 618, size: 1.12 }
+const LEAF = { x: 1178, y: 604, size: 1.3 }
 /** So long after she is gone, she is found to be on it. */
-const JOINS = 96
+const JOINS = 72
 const LANDS = 16
 
 /** Threads from the roof, by which the pages hang, and her ribbon. */
