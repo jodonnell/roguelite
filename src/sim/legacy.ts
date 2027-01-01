@@ -12,6 +12,7 @@ import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { carriedBy, type Heaps, heapsOf, isHunted } from "./heaps"
 import { addTo, type Hoard, NO_HOARD } from "./hunter/hoard"
+import { carriedIn, relievedIn } from "./kin/family"
 import { type Luck, luckAfter, NO_LUCK } from "./lucky/luck"
 import { createLore, type Lore } from "./hidden/lore"
 import { type Beaten, beatenIn } from "./ideas"
@@ -61,6 +62,8 @@ export type Ancestor = Heir &
     hatBack?: Readonly<{ name: string; from: FoeName }>
     /** What its castle was like. */
     castle?: LastCastle
+    /** Whom it has carried home: only where that is tried out, see `kin/`. */
+    carried?: readonly string[]
   }>
 
 /** What is handed down from one heir to the next. */
@@ -355,7 +358,8 @@ export const endRun = (legacy: Legacy, run: Run) => {
   legacy.folk = handDown(run)
   legacy.luck = luckAfter(run, heaps.lucky)
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
-  legacy.family.push({
+  const carried = carriedIn(run)
+  legacy.family.push(...relievedIn(run), {
     ...heir,
     gold: heaps.home,
     lost: isHome(run) ? 0 : carriedBy(run),
@@ -371,6 +375,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
       hatBack: { name: run.lucky.hats[0].name, from: run.lucky.foe.kind },
     }),
     castle: castleOf(run),
+    ...(carried.length > 0 && { carried }),
   })
 }
 

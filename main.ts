@@ -15,6 +15,7 @@ import { dayOf } from "./src/session/day"
 import { createFullScreen } from "./src/session/fullScreen"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
+import { kinFrom, kinStorage } from "./src/session/kin"
 import { createLoop } from "./src/session/loop"
 import { createMenu } from "./src/session/menu"
 import { createQuit } from "./src/session/quit"
@@ -48,10 +49,16 @@ const startGame = async () => {
   const today = () => dayOf(new Date())
   const seed = Number(query.get("seed") ?? Date.now())
   const wild = wildIn(query)
+  const fun = kinFrom(query)
+  const storageOfIdea = () => {
+    if (wild) return wildStorage(storage, wild, seed)
+    return fun ? kinStorage(storage, fun, seed) : storage
+  }
   const game = createGame({
-    storage: wild ? wildStorage(storage, wild, seed) : storage,
+    storage: storageOfIdea(),
     seed,
     wild,
+    fun,
     today,
     recorder,
     // Written there by vite.config.ts.

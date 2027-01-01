@@ -1,3 +1,4 @@
+import { playKin } from "../kin"
 import { playFoot, playLucky } from "../lucky"
 import { playWild } from "../wild"
 import { playHunter, playNearing } from "../hunter"
@@ -64,6 +65,7 @@ export const soundsOfRooms: Sounds = {
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),
   hunter: (synth, { what }) => playHunter(synth, what),
   hunterNears: (synth, { near }) => playNearing(synth, near),
+  kin: (synth, { what }) => playKin(synth, what),
   lucky: (synth, { what }) => playLucky(synth, what),
   wild: (synth, { what }) => playWild(synth, what),
   luckyFoot: (synth, { heft, drops }) => playFoot(synth, heft, drops),
