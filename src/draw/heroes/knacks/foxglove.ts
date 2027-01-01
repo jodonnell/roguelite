@@ -56,6 +56,18 @@ const gardenOf = ({ hero }: Run): FoxgloveKnack | null =>
 /** So long her flowers wave once a room is won. */
 const CHEERS = 120
 
+/**
+ * In a fight her garden stands in the dusk, as the eye belongs to her and the foes. A
+ * flower that is open, or that a light would meet, is out of it by this much.
+ */
+const DUSK = [0.64, 0.58, 0.58]
+const AWAKE = 0.62
+const tintOf = (dusk: number) =>
+  DUSK.reduce(
+    (tint, left) => tint * 256 + Math.round(255 * (1 - (1 - left) * dusk)),
+    0,
+  )
+
 const createFlower = () => {
   const root = createPart(leaves).view
   const boots = [createPart(boot).view, createPart(boot).view]
@@ -67,7 +79,7 @@ const createFlower = () => {
   const stem = createPart(stalkGlass).view
   const bells = [createPart(bell).view, createPart(bell).view]
   const shut = createPart(fist).view
-  const opened = createGlowing(hand, "#e9a8ff", 0.7)
+  const opened = createGlowing(hand, PETAL[0], 0.5)
   const head = new Container({ children: [aura, shut, opened.view] })
   const upper = new Container({ children: [...bells, stem, head] })
   const view = new Container({
@@ -155,7 +167,8 @@ const createFlower = () => {
       wave = Math.min(1, cheer / 14, (CHEERS - cheer) / 10) * cheers()
       spread.step((flower.isOpen && !reach) || cheer > 0 ? 1 : 0)
     },
-    draw(flower: Flower, alpha: number) {
+    /** `dusk` is how much of a fight there is around it, from 0 to 1. */
+    draw(flower: Flower, alpha: number, dusk: number) {
       const high = mix(was.grown, grown.now(), alpha)
       const bend = mix(was.bent, bent.now(), alpha)
       const open = mix(was.spread, spread.now(), alpha)
@@ -180,6 +193,9 @@ const createFlower = () => {
       const tallBoots = isShod ? 26 : 0
       upper.position.set(0, -tallBoots - hop)
       aura.alpha = Math.max(0, eager) * (0.8 + Math.sin(time * 0.16) * 0.2)
+      view.tint = tintOf(
+        dusk * (1 - AWAKE * Math.max(0, Math.min(1, open + eager))),
+      )
       view.rotation = Math.atan2(flower.upX, -flower.upY)
       const isShut = open < 0.35
       shut.visible = isShut
@@ -202,7 +218,7 @@ const createFlower = () => {
         one.rotation = -side * (0.75 + 0.25 * open) - bend * 1.4
         one.scale.set((0.8 + 0.2 * open) * tall)
       })
-      opened.halo.alpha = 0.45 + Math.sin(time * 0.1) * 0.15
+      opened.halo.alpha = (0.4 + Math.sin(time * 0.1) * 0.12) * (1 - 0.7 * dusk)
     },
   }
 }
@@ -395,6 +411,8 @@ const create = (sparks: Sparks): KnackView => {
   let time = 0
   let isStill = false
   let hasFoes = false
+  const dusk = createSpring(0, { stiffness: 0.05, damping: 0.6 })
+  let wasDusk = 0
 
   const forget = () => {
     for (const { view } of flowers.values()) view.destroy({ children: true })
@@ -450,10 +468,9 @@ const create = (sparks: Sparks): KnackView => {
         petals(9, 5, -1)
         break
       case "open":
-        blooms.bloom(event, 70, [PETAL[2], "#fff0c8", PETAL[0]])
-        sparks.glow(event, 110, PETAL[2])
+        blooms.bloom(event, 52, [PETAL[2], "#fff0c8", PETAL[0]])
         sparks.burst(event, {
-          count: 8,
+          count: 5,
           colors: POLLEN,
           speed: 6,
           size: 13,
@@ -485,17 +502,15 @@ const create = (sparks: Sparks): KnackView => {
         sparks.glow(event, 150, GLOW)
         break
       case "home":
-        sparks.glow(event, 100, GLOW)
-        blooms.bloom(event, 46, LIGHT)
+        sparks.glow(event, 60, GLOW)
         break
       case "leave":
-        sparks.glow(event, 150, PETAL[2])
-        petals(14, 9, -4)
+        petals(8, 7, -4)
         break
       case "swap":
-        blooms.bloom(event, 130, [PETAL[0], PETAL[2], "#fff0c8"])
-        sparks.glow(event, 190, PETAL[2])
-        petals(18, 13, -3)
+        blooms.bloom(event, 104, [PETAL[0], PETAL[1], PETAL[2]])
+        sparks.glow(event, 110, PETAL[0])
+        petals(9, 11, -3)
         break
       case "light":
         sparks.glow(event, 80, GLOW)
@@ -517,24 +532,21 @@ const create = (sparks: Sparks): KnackView => {
       case "split":
       case "grow":
         nearest(garden, event)?.press()
-        blooms.bloom(event, event.what === "split" ? 62 : 96, [
+        blooms.bloom(event, event.what === "split" ? 46 : 84, [
           PETAL[2],
           "#fff0c8",
           PETAL[0],
         ])
-        sparks.glow(event, 130, PETAL[2])
         break
       case "fade":
         sparks.burst(event, { count: 4, colors: LIGHT, speed: 3, size: 12 })
         break
       case "left":
-        sparks.glow(event, 170, GLOW)
-        petals(8, 6, -3)
+        petals(5, 6, -3)
         break
       case "blink":
-        blooms.bloom(event, 110, [PETAL[0], PETAL[2], "#fff0c8"])
-        sparks.glow(event, 150, PETAL[2])
-        petals(8, 9, -3)
+        blooms.bloom(event, 84, [PETAL[0], PETAL[1], PETAL[2]])
+        petals(5, 9, -3)
         break
       case "spring":
         nearest(garden, event)?.press()
@@ -619,6 +631,8 @@ const create = (sparks: Sparks): KnackView => {
       isStill = run.freeze > 0
       if (!isStill) {
         time += 1
+        wasDusk = dusk.now()
+        dusk.step(isWon(run.rooms[run.at]) ? 0 : 1)
         stepFlowers(run, garden)
         blooms.step()
         trailSeeds(garden)
@@ -637,7 +651,8 @@ const create = (sparks: Sparks): KnackView => {
       const { hero } = run
       const { x, y } = placeOf(hero, alpha)
       for (const flower of garden.flowers) {
-        flowers.get(flower.id)?.draw(flower, part)
+        const dark = mix(wasDusk, dusk.now(), part)
+        flowers.get(flower.id)?.draw(flower, part, dark)
       }
       drawSeeds(garden, alpha)
       swarm.draw(part)
