@@ -113,7 +113,7 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   /** Its heels screech over the floor, and then the cloak is drawn again. */
   turns(synth) {
     creak(synth, { from: 620, to: 240, attack: 0.04, length: 0.24, loud: 0.5 })
-    const drawn = { after: 0.26, attack: 0.32, length: 0.08 }
+    const drawn = { after: 0.2, attack: 0.3, length: 0.08 }
     creak(synth, { from: 170, to: 400, loud: 0.5, ...drawn })
     breath(synth, { from: 600, to: 2000, loud: 0.5, ...drawn })
   },
@@ -143,7 +143,7 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   /** It picks what to throw, and swings it round and round, faster and faster. */
   throw(synth) {
     jingle(synth, 4, 0.14, 0.05)
-    for (const [i, after] of [0.16, 0.36, 0.52, 0.65, 0.75].entries()) {
+    for (const [i, after] of [0.12, 0.29, 0.43, 0.54, 0.62].entries()) {
       noise(synth, {
         from: 500 + i * 130,
         to: 1000 + i * 260,
