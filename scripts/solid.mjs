@@ -127,7 +127,10 @@ if (!isMainThread) {
       )
   }
   const sums = kinds.map((kind) =>
-    sumOf(all.flatMap(({ findings }) => findings), kind),
+    sumOf(
+      all.flatMap(({ findings }) => findings),
+      kind,
+    ),
   )
   console.log(["all".padEnd(18), "", ...sums].join("\t"))
   const json = words.find((word) => word.startsWith("--json="))?.slice(7)
