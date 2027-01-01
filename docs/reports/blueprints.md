@@ -12,30 +12,28 @@ What is found in a castle is now a blueprint: bring it home, pay gold, and the f
 - **The spare room** in the first castle is an easy fight with the Biter. Its window shows how to jump and hit what flies.
 
 ![The blueprint as it is found, and by the purse](../shots/blueprints/found.jpg)
-![The page after a run](../shots/blueprints/home.jpg)
-![The wardrobe](../shots/blueprints/wardrobe.jpg)
+![The page after a run](../shots/blueprints/home.jpg) ![The wardrobe](../shots/blueprints/wardrobe.jpg)
 
 ## How to see it
-
 `npm run film blueprint-lead` (also `-starlight`, `-home`, `-lost`, `-made`, `-window`), or `found.mp4` beside the pictures. In the game:
 `/?debug&seed=5`, any hero, from the second heir on, in the treasure room of the first part.
 
 ## Measured, with bots
 
 - Over 30 runs an heir finds **1** blueprint in the middle and brings **1** home. A family has its first piece made for the third heir.
-- **A lead piece is worth far more than feathers for its price:** with one, 28% of 576 fights with a lord are won, and with nothing
-  or with such feathers 17% (18 fights each). For one piece alone 18 fights say little: none stood out for certain.
-- `npm run balance pieces` and `blueprints` tell it again.
+- **A lead piece is worth more than feathers for its price:** with one, 28% of 576 fights with a lord are won; with nothing, or with such
+  feathers, 17%, but of only 18 fights each. So it says little of one piece alone. The Cold Slippers and the Goldfish Bowl looked weak,
+  and heal more since. See `npm run balance pieces` and `blueprints`. No bot of the castle tests got lost.
 
 ## What is weak
 
 - The sixth heir still wears mostly lead, so nobody has measured how silver and above feel.
-- The price of a tier is the same for each piece, also where one does more than another.
+- Each piece of a tier costs the same, also where one does more.
 
 ## For AGENTS.md
 
 - "A weapon" and "a knack" speak of weapons that are found: nobody finds one now. The 14 in `src/sim/weapons` are **all unused** in the
   game: chandelier, clapper, dachshund, fiddle, gong, ladle, pancake, pretzel, sloth, steeple, suitcase, weathercock, windup key and
   woodpecker. What the heroes carry is in their own stats. Their files and tests are still there.
-- New: **A piece of gear** is in `src/sim/gear/sets/` and `src/draw/gear/sets/`. `MIGHT` in `tiers.ts` says how strong each tier is,
+- New: **a piece of gear** is in `src/sim/gear/sets/` and `src/draw/gear/sets/`. `MIGHT` in `tiers.ts` says how strong each tier is,
   `PRICES` in `wardrobe.ts` what it costs, and `ground.ts` where blueprints lie.
