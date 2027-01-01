@@ -2,7 +2,8 @@ import { Container } from "pixi.js"
 import { line, ring, spot, wash } from "@/src/draw/glass/brush"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { limb, soften } from "@/src/draw/glass/shapes"
-import { DANGER, type ShotView, withHalo } from "./shotView"
+import { hotGlass } from "../danger/hot"
+import { shotGlass, type ShotView, withHalo } from "./shotView"
 
 /*
  * What the Butlerfly serves: china that can be sent back to him, a cloche, the wedding
@@ -223,7 +224,7 @@ export const createDish = (name: "plate" | "cloche" | "pudding") => {
 
 export const dishShots = {
   plate(glow) {
-    const flying = withHalo(plate, glow)
+    const flying = shotGlass(plate, glow)
     const lying = withHalo(plateFlat, "#9ab8ff")
     flying.scale.set(SIZE.plate)
     const view = new Container({ children: [flying, lying] })
@@ -243,7 +244,7 @@ export const dishShots = {
     }
   },
   cloche(glow) {
-    const inner = withHalo(cloche, glow)
+    const inner = shotGlass(cloche, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -260,7 +261,7 @@ export const dishShots = {
   pudding(glow) {
     const flames = burning()
     const inner = new Container({
-      children: [...flames, withHalo(pudding, glow)],
+      children: [...flames, shotGlass(pudding, glow)],
     })
     const view = new Container({ children: [inner] })
     return {
@@ -275,7 +276,7 @@ export const dishShots = {
     }
   },
   broth() {
-    const inner = withHalo(broth, DANGER)
+    const inner = hotGlass(broth)
     inner.scale.set(SIZE.broth)
     const view = new Container({ children: [inner] })
     return {
