@@ -477,6 +477,38 @@ const AS_ITSELF = {
   lining: { wide: -0.86, tall: -0.3 },
 }
 
+/** Its head before it, and all else behind. */
+const RUSHES = {
+  pose: {
+    ...AS_ITSELF,
+    all: { turn: 1.34, x: 6, tall: 0.02 },
+    head: { turn: -1.14, x: 2, y: 2 },
+    nearWing: { turn: -0.2, wide: -0.26 },
+    farWing: { turn: 0.2, wide: -0.26 },
+    nearEar: { turn: -1 },
+    farEar: { turn: -1.5, x: -8 },
+    nearHand: { y: -66, x: 10, turn: 1.3 },
+    farHand: { y: -70, x: -4, turn: -1.4 },
+  },
+  steps: 4,
+}
+
+/** All shut at once. */
+const SNAPS = {
+  pose: {
+    ...AS_ITSELF,
+    all: { wide: 0.06 },
+    lining: { wide: -0.3, tall: 0.05 },
+    nearWing: { turn: -0.24, x: 8 },
+    farWing: { turn: 0.24, x: -8 },
+    nearHand: { x: 6, y: -8 },
+    farHand: { x: -6, y: -8 },
+    head: { y: 10 },
+  },
+  steps: 9,
+  ease: creep,
+}
+
 /** Where its middle is over its feet, whichever shape it has. */
 const middleOf = ({ height }: Foe) => -height / 2 / SCALE
 
@@ -541,6 +573,8 @@ export const vespergilt: FoeGlass = {
         "idle stands": eyesIn("calm"),
         windup: eyesIn("angry", "#4a0610"),
         "windup dons": eyesIn("wide"),
+        // It looks far too harmless.
+        "windup baits": eyesIn("sly"),
         strike: eyesIn("angry", "#4a0610"),
         rest: eyesIn("tired"),
         "rest stung": eyesIn("dazed"),
@@ -551,6 +585,7 @@ export const vespergilt: FoeGlass = {
       looks: {
         idle: smirk,
         windup: open(7),
+        "windup baits": smirk,
         strike: open(10),
         "rest stung": open(8),
       },
@@ -588,20 +623,24 @@ export const vespergilt: FoeGlass = {
       steps: 24,
       ease: creep,
     },
-    "strike rush": {
+    // It digs its heels in, and its cloak flies on without it.
+    "windup turns": {
       pose: {
         ...AS_ITSELF,
-        all: { turn: 1.34, x: 6, tall: 0.02 },
-        head: { turn: -1.14, x: 2, y: 2 },
-        nearWing: { turn: -0.2, wide: -0.26 },
-        farWing: { turn: 0.2, wide: -0.26 },
-        nearEar: { turn: -1 },
-        farEar: { turn: -1.5, x: -8 },
-        nearHand: { y: -66, x: 10, turn: 1.3 },
-        farHand: { y: -70, x: -4, turn: -1.4 },
+        all: { turn: -0.62, x: -10, tall: -0.06 },
+        head: { turn: 0.5, x: 6, y: 2 },
+        nearWing: { turn: 0.9, x: -6 },
+        farWing: { turn: 0.5, x: -4 },
+        nearHand: { x: -40, y: -34, turn: 0.7 },
+        farHand: { x: 30, y: -52, turn: -0.9 },
+        nearEar: { turn: 0.5 },
+        farEar: { turn: 0.5 },
       },
-      steps: 4,
+      steps: 9,
+      ease: overshoot,
     },
+    "strike rush": RUSHES,
+    "strike turns": RUSHES,
     "windup purse": {
       pose: {
         ...AS_ITSELF,
@@ -617,20 +656,37 @@ export const vespergilt: FoeGlass = {
       steps: 26,
       ease: easeOut,
     },
-    "strike purse": {
+    // Its cloak is open, but both hands are before the gold.
+    "windup baits": {
       pose: {
         ...AS_ITSELF,
-        all: { wide: 0.06 },
-        lining: { wide: -0.3, tall: 0.05 },
-        nearWing: { turn: -0.24, x: 8 },
-        farWing: { turn: 0.24, x: -8 },
-        nearHand: { x: 6, y: -8 },
-        farHand: { x: -6, y: -8 },
-        head: { y: 10 },
+        nearWing: { turn: 1.1, x: -16, y: 2, tall: -0.12 },
+        farWing: { turn: -1.1, x: 16, y: 2, tall: -0.12 },
+        nearHand: { x: 24, y: -4, turn: -0.5 },
+        farHand: { x: -24, y: -12, turn: 0.5 },
+        head: { y: 6, turn: 0.16 },
       },
-      steps: 9,
-      ease: creep,
+      steps: 16,
+      ease: easeOut,
     },
+    // Somebody has struck its hands, and it has them by the sleeve.
+    "windup bites": {
+      pose: {
+        ...AS_ITSELF,
+        all: { wide: 0.1, tall: -0.08 },
+        nearWing: { turn: 1.5, x: -22, y: -4 },
+        farWing: { turn: -1.5, x: 22, y: -4 },
+        nearHand: { x: -60, y: -70, turn: 0.9 },
+        farHand: { x: 60, y: -70, turn: -0.9 },
+        head: { y: -4 },
+        nearEar: { turn: -0.4 },
+        farEar: { turn: 0.4 },
+      },
+      steps: 8,
+      ease: easeOut,
+    },
+    "strike purse": SNAPS,
+    "strike bites": SNAPS,
     // It hangs over whom it is after, as one does who has slept like that all day.
     "windup drop": {
       pose: {

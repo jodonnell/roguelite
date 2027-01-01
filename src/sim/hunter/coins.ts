@@ -180,10 +180,6 @@ export const sendHeirloomBack = (run: Run, shot: Shot): boolean => {
   return true
 }
 
-/** Whether something that it has thrown is still on its way. */
-export const isThrowing = ({ shots }: Run, { id }: Foe) =>
-  shots.some(({ look, by }) => look === "heirloom" && by === id)
-
 /** The gold of the family, from above. */
 const FLORIN = { look: "florin", size: 36, damage: 15, gravity: 0.6 } as const
 /** So far from each other there is room for a hero between two. */
