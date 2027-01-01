@@ -50,6 +50,9 @@ const HELD = { deeper: "0.12", lift: "1.7", flatter: "5.", darker: "0.2" }
 /** So much of that goes for what is solid, which has to be seen. Lips keep all. */
 const SOLID_HELD = "0.55"
 
+/** The wave of a won room clears the air from so far before its edge to so far behind it. */
+const WAVE = { before: 120, behind: 260 }
+
 /** How far the world outside goes with the camera, at most. */
 const FAR_PACE: Record<FarPart, number> = { sky: 0.07, land: 0.2 }
 
@@ -88,6 +91,7 @@ uniform vec4 uSun;
 uniform sampler2D uAir;
 uniform float uFall;
 uniform float uHeld;
+uniform vec4 uWave;
 
 // While there is a fight the glass holds its breath: it keeps its color, so that the room
 // is no dead one, but what is bright in it comes down, and the more the brighter it is.
@@ -99,6 +103,20 @@ vec3 held(vec3 color, float part) {
   vec3 deep = max(vec3(0.), mix(vec3(gray), color, 1. + ${HELD.deeper}));
   deep *= ${HELD.lift} / (1. + ${HELD.flatter} * gray);
   return mix(color, deep, min(part, 1.)) * (1. - ${HELD.darker} * max(0., part - 1.));
+}
+
+// How far the wave of light has gone past a place since the room was won, from 0 to 1.
+float passed(vec2 at) {
+  return smoothstep(-${WAVE.before}., ${WAVE.behind}., uWave.z - distance(at, uWave.xy));
+}
+// Its edge has a little of the rainbow, as light has at the rim of thick glass, and the
+// glass behind it glows on for a while.
+vec3 waveEdge(vec2 at) {
+  if (uWave.w <= 0.) return vec3(0.);
+  float behind = uWave.z - distance(at, uWave.xy);
+  vec3 off = (vec3(behind) - vec3(70., 92., 118.)) / vec3(88., 90., 96.);
+  float glow = smoothstep(0., 160., behind) * exp(-max(0., behind) / 620.);
+  return (exp(-off * off) * vec3(1., .9, .78) + glow * vec3(.62, .54, .42)) * uWave.w;
 }
 
 // Light in the air is known for where a place is seen from right before it.
@@ -196,7 +214,9 @@ void main() {
       : `// The lips of floors and ledges are needed, and stay as they are.
   float solid = smoothstep(.76, .84, pane.b);
   float lip = smoothstep(.94, .98, pane.b);
-  color = held(color, uHeld * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip)));`
+  float gone = passed(vAt);
+  color = held(color, uHeld * (1. - gone) * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip)));
+  ${quality === "full" ? "color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);" : ""}`
   }
 
   vec2 slope = texture(uDetail, vPart).rg - .5;
@@ -249,7 +269,8 @@ void main() {
   vec3 color = glass.rgb * uFar.x;
   float onStone;
   color += beamAt(vAir, onStone) * .5 * shaftAt(vAt);
-  color = held(color, uHeld);
+  color = held(color, uHeld * (1. - passed(vAt)));
+  color += waveEdge(vAt) * glass.rgb * .5;
   float far = distance(vAt, uDoor.xy) - uDoor.z;
   if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));
   finalColor = vec4(beforeFall(shown(color)), 1.) * there * uMood.z * uColor;
@@ -314,6 +335,8 @@ export const createScene = () => {
     uFall: { value: 1, type: "f32" },
     /** How far the room holds back for a fight, from 0 to 1. */
     uHeld: { value: 0, type: "f32" },
+    // Where the light of a won room comes from, how far it is, and how bright its edge is
+    uWave: vec4([0, 0, -1e5, 0]),
     // The door that the hero came in by, how far its light has run, and
     // how bright the dust is
     uDoor: vec4([0, 0, 1e5, 0]),
@@ -562,6 +585,9 @@ export const createScene = () => {
     },
     hold(part: number) {
       lights.uniforms.uHeld = part
+    },
+    setWave(wave: readonly number[]) {
+      lights.uniforms.uWave.set(wave)
     },
     setDoor(x: number, y: number, reach: number, dust: number) {
       lights.uniforms.uDoor.set([x, y, reach, dust])
