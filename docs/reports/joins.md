@@ -38,3 +38,60 @@ for half a minute of game time in a browser without an error. Nothing had to be 
 _Also mended:_ a test of whole sessions sometimes took a moment more than it may at GitHub. It plays the same two families in two tests now.
 
 ![The house in the attic, before and after](../shots/joins/2-house-in-the-attic.jpg)
+
+## Round 3
+
+- **lord-5, the Notarantula:** a second lord for the last part, a spider who reads out what you get. Turn a page over, and she gets it instead.
+  Once the Stenotaph is beaten, either of the two may wait there.
+  - _Doubt:_ staying far away still wins 3 of 10 fights for bots. She borrows the music of two other lords.
+- **part-5, Where It Is Written:** you can hardly run past everybody any more: halls on the only way shut until they are won. Two rooms have a pit of spikes,
+  the room that answers back has two judges, and ten rooms hide a secret.
+  - _Doubt:_ it is harder for young families, and as easy as before for strong ones. A bot once stood in the egg timer room for nine minutes,
+    and nobody knows why.
+
+![The Notarantula with two pages tied together](../shots/joins/3-notarantula.jpg)
+- **entrance:** every run begins in the front hall. The front door falls shut behind you, a hat hangs there for each heir who didn't come back, and a
+  pane over the door lights up for each lord who was beaten. Nobody fights there, and you can walk on at once.
+  - _Changed:_ a test called one hall, the stove, too rare. Over 600 families it isn't, so the test looks at more of them now.
+  - _Doubt:_ in one of 240 families a run had the same hall twice. That is so rare that I left it.
+
+![The front hall for the eleventh heir](../shots/joins/4-front-hall.jpg)
+
+- **lord-2, the Insomniarch:** a second lord for the Quiet Floor, a king who sees nothing and hears everything. He strikes where it was loud last. Hold still,
+  let him bend down to listen, and strike into his ear trumpet. At the end nothing breaks: he goes to bed and snores.
+  - _Changed:_ he and the Notarantula had the same letter in the pictures of rooms, so she was missing from her own hall. He has one of his own now.
+  - _Doubt:_ he takes some heroes three times as long as others, and his sheep and alarm clocks never hit a bot.
+- **swift 9:** nothing to see, but the game asks less of the graphics card, and the first blow after standing still for long no longer stutters.
+
+![The Insomniarch, asleep at last](../shots/joins/5-insomniarch.jpg)
+
+- **critic 5:** only a report: what somebody who plays this game for the seventh time likes and misses. It is at the end of `playtest.md`.
+- **own-bellguard:** duck in time, and the bellguard's next hit gives the whole blow back. Whoever gets it reels with bells round its head, and each
+  hit counts double. His third hit and a full bell are worth their time now.
+  - _Changed:_ bots tell a shot, a touch and a blow apart now, as the bell and the angler's boat each ask for something else.
+- **part-2, The Quiet Floor:** foes there work together. One darkens the room while another sweeps through the only light, or two come from both sides.
+  On the Landing stand the boots of a giant, one to each side of the window.
+  - _Doubt:_ one can still run past everybody there, as bots do.
+- **lord-1, the Butlerfly:** a second lord below stairs, a butler who can't drop a dish. Strike his plates back at him until he totters under his own
+  tower. At the end he sits down and eats his own cold supper.
+  - _Changed:_ he and the Insomniarch each had an end without breaking. Now both have theirs.
+  - _Doubt:_ for up to 6 seconds on end hardly anything gets past his tray.
+
+![The Butlerfly under too many plates](../shots/joins/6-butlerfly.jpg)
+![The Landing, before and after](../shots/joins/7-the-landing.jpg)
+
+- **own-grandmother:** stepping back out of a blow turns her blade gold, and the answer bites half again as hard. A step back from nobody
+  earns a plain lunge only. Her card says now that she can swing.
+  - _Doubt:_ she is weaker on the whole: bots win 33% of her fights with lords instead of 44%, and 25% instead of 75% against the pair.
+- **part-1, Below Stairs:** it begins gently and fills up with each heir, instead of being full from the third on. The Crumbailiff bowls a
+  Sloshpot at you, which you can strike back into his pie, and a Candleback spills its candle where it falls. Five halls hide a small secret.
+  - _Doubt:_ who only runs gets through more often: 87% of the young heirs instead of 74%.
+- **own-beekeeper:** bees only count where she has dabbed honey, which she does from near. With honey on a foe, her bees take its blow and strike
+  back as one. Then she has to fetch them. She has more color, and bigger bees.
+  - _Changed:_ a test said that bees alone never beat a lord. Against the Eiderdowager they do in 3 of 12 fights, and did in 5 of 12 on the
+    branch itself, as she flies to the beekeeper and gets honey on her in passing. The test asks now that they lose more often than they win.
+  - _Doubt:_ nobody knows whether one finds out that honey comes first. Bots got no better with her at the Tallboyar and the Hundredwight.
+- **Mended on the way:** the hunter could unfold with its feet in a slope for a moment. Now it stands above it.
+
+![Below Stairs: fireworks, a bowled Sloshpot, a ham and a spilled candle](../shots/joins/8-below-stairs.jpg)
+![The beekeeper struck at, before and after](../shots/joins/9-beekeeper.jpg)

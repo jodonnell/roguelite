@@ -4,6 +4,7 @@
  *
  *   npm run halls      three halls of a castle for each part and hero
  *   npm run halls 3    of three castles
+ *   npm run halls 3 beekeeper   only as this hero
  *
  * It takes two or three minutes for each castle on four cores.
  */
@@ -18,8 +19,9 @@ const HEROES =
   "angler beekeeper bellguard doorward foxglove grandmother magpie miller warhorse".split(
     " ",
   )
+const words = process.argv.slice(2)
 const PARTS = 5
-const CASTLES = Number(process.argv[2] ?? 1)
+const CASTLES = Number(words.find((word) => Number(word) > 0) ?? 1)
 /** Fewer of a kind than this tell nothing. */
 const LEAST = 8
 
@@ -30,7 +32,10 @@ const jobs = Array.from({ length: CASTLES }, (_, castle) =>
       part,
       hero,
       seed: 500 + part * 100 + castle * 7919 + i * 13,
-    })),
+    })).filter(
+      ({ hero }) =>
+        words.includes(hero) || !HEROES.some((one) => words.includes(one)),
+    ),
   ),
 ).flat(2)
 

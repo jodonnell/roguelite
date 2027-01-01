@@ -4,6 +4,7 @@ import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
+import { boot, bootMat } from "./boot"
 import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
@@ -93,6 +94,7 @@ import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
 import { foesBell } from "./foesBell"
+import { goodLine } from "./goodLine"
 import { greatRecord } from "./greatRecord"
 import { greatWindow } from "./greatWindow"
 import { keepsake } from "./keepsake"
@@ -104,6 +106,7 @@ import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
 import { tellingWindow } from "./tellingWindow"
+import { testament } from "./testament"
 import { urn } from "./urn"
 import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 import { bedWheel } from "./bedWheel"
@@ -119,6 +122,7 @@ import { sleepingStar } from "./sleepingStar"
 import { smokingChimney } from "./smokingChimney"
 import { deepBasin } from "./deepBasin"
 import { oldCarp } from "./oldCarp"
+import { creaker } from "./creaker"
 import { crookedPicture } from "./crookedPicture"
 import { eyePortrait } from "./eyePortrait"
 import { warmBed } from "./warmBed"
@@ -156,6 +160,9 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   flue,
   awning,
   bookAhead,
+  boot,
+  bootMat,
+  goodLine,
   catBooks,
   leak,
   pail,
@@ -197,6 +204,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   quiltBreath,
   warmBed,
   eyePortrait,
+  creaker,
   crookedPicture,
   oldCarp,
   deepBasin,
@@ -275,6 +283,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   stuckDrawer,
   suds,
   tellingWindow,
+  testament,
   thinWall,
   supperBell,
   thimbles,

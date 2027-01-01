@@ -151,6 +151,8 @@ export const newRun = (options: Options = {}): Run => {
   const known = drawn.get(key)
   if (known) return clone(known)
   const run = clone(drawRun(options))
+  // It has come in, and stands.
+  run.hero.vx = 0
   drawn.set(key, run)
   const [oldest] = drawn.keys()
   if (drawn.size > MOST_DRAWN) drawn.delete(oldest)

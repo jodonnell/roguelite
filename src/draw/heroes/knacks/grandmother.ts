@@ -10,6 +10,7 @@ import {
   MOST_BALLS,
   type Yarn,
 } from "@/src/sim/heroes/knacks/yarn/yarn"
+import { holdAbove } from "@/src/sim/heroes/knacks/yarn/needle"
 import { isFirstNearer, TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
 import { willThrow } from "@/src/sim/heroes/knacks/grandmother"
 import type { Run } from "@/src/sim/state"
@@ -25,6 +26,7 @@ import { createLastBall } from "./yarn/lastBall"
 import { createLunges } from "./yarn/lunges"
 import {
   createHang,
+  drawHold,
   drawStitches,
   drawThread,
   drawTurns,
@@ -288,9 +290,10 @@ const createView = (sparks: Sparks): KnackView => {
         for (const hang of [inHand, ...hangs]) hang.shake = 0.6
         break
       case "evade": {
-        // The blow goes through where she just was.
+        // The blow goes through where she just was, and her blade catches the light.
         const { facing } = hero
-        const at = { x: event.x + facing * 46, y: event.y }
+        const at = { x: event.x, y: event.y }
+        sparks.glint({ x: hero.x + facing * 96, y: hero.y - 62 }, 2.4, GOLD[1])
         sparks.ring(at, 88, STEEL)
         sparks.burst(at, {
           count: 7,
@@ -536,6 +539,9 @@ const createView = (sparks: Sparks): KnackView => {
         const top = { x: at.x, y: at.y - foe.height - 16 }
         drawStitches(light, top, foe.width * 0.42, time + part)
       }
+      const isIdle = !yarn.needle && !yarn.pull && hero.move === "free"
+      const hold = isIdle && !run.ending ? holdAbove(run, yarn) : null
+      if (hold) drawHold(light, handAt(run, part), hold, time + part)
       lunges.draw(light, part)
     },
   }

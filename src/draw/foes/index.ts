@@ -2,6 +2,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { bridegone } from "./bridegone"
+import { butlerfly } from "./butlerfly"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
@@ -18,6 +19,7 @@ import { gavelkind } from "./gavelkind"
 import { hatboa } from "./hatboa"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
+import { insomniarch } from "./insomniarch"
 import { inglecrook } from "./inglecrook"
 import { hushpuppet } from "./hushpuppet"
 import { leaflet } from "./leaflet"
@@ -25,6 +27,7 @@ import { lonesole } from "./lonesole"
 import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
 import { nobody } from "./nobody"
+import { notarantula } from "./notarantula"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
@@ -48,6 +51,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   battledore,
   biter,
   bridegone,
+  butlerfly,
   buttress,
   candleback,
   circumspect,
@@ -64,12 +68,14 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   huffkin,
   hundredwight,
   inglecrook,
+  insomniarch,
   hushpuppet,
   leaflet,
   lonesole,
   lumbago,
   moonbob,
   nobody,
+  notarantula,
   omnibus,
   overdue,
   pewter,

@@ -74,6 +74,28 @@ const LIT_AT = FOUNTAINS.map((x) => {
   return far
 })
 
+/** How far along it one is who stands on the floor there, or -1 where none of it lies. */
+const farAt = (x: number): number => {
+  let far = 0
+  for (const { from, to, long } of legs) {
+    const isOnFloor = from.y === WAY[0].y && to.y === WAY[0].y
+    if (isOnFloor && x >= from.x && x < to.x) return far + x - from.x
+    far += long
+  }
+  return -1
+}
+
+/** A Candleback that charges over it drags its flame along, and lights it right there. */
+const catchFire = (piece: Piece, run: Run) => {
+  for (const { kind, mood, x, y } of run.rooms[run.at].foes) {
+    if (kind !== "candleback" || mood !== "strike") continue
+    const far = Math.abs(y - piece.homeY) < CELL ? farAt(x - piece.homeX) : -1
+    if (far < 0) continue
+    light(piece, run, far)
+    return
+  }
+}
+
 /** For how many steps each fountain has been spraying, or -1. */
 export const spraysOf = ({ state, turn }: Piece) =>
   LIT_AT.map((from) => {
@@ -87,6 +109,16 @@ export const riseOf = ({ state, steps }: Piece): number => {
   if (state !== "rises") return 0
   const part = Math.min(1, steps / RISE_STEPS)
   return RISE * part * part * (3 - 2 * part)
+}
+
+/** It catches fire so far along: at the flint that takes a moment. */
+const light = (piece: Piece, run: Run, far: number) => {
+  const at = alongFuse(far)
+  setState(piece, far > 0 ? "burns" : "lights")
+  piece.turn = far
+  piece.x = piece.homeX + at.x
+  piece.y = piece.homeY + at.y
+  tell(run, piece, "lights")
 }
 
 const burnFoes = (run: Run, box: Box, damage: number) => {
@@ -149,7 +181,8 @@ const boxes = ({ homeX, homeY }: Piece): Box[] => [
 ]
 
 /**
- * The fireworks of a wedding, on one long fuse. A blow at the flint lights it. The spark
+ * The fireworks of a wedding, on one long fuse. A blow at the flint lights it, and so does
+ * a Candleback that is lured over it, from there on. The spark
  * burns foes, sets off the fountains that it passes, and at last the rocket.
  *
  * `x` and `y` are where the spark is, `turn` how much of the fuse has burnt, and `spin`
@@ -170,13 +203,11 @@ export const fuse: FurnitureKind = {
   boxes,
   asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
-    if (piece.state !== "") return
-    setState(piece, "lights")
-    piece.turn = 0
-    tell(run, piece, "lights")
+    if (piece.state === "") light(piece, run, 0)
   },
   step(piece, run) {
     const { state, steps } = piece
+    if (state === "") catchFire(piece, run)
     if (state === "lights" && steps >= LIGHT_STEPS) setState(piece, "burns")
     if (state === "burns") burn(piece, run)
     if (state === "rises" && steps >= RISE_STEPS) {

@@ -28,12 +28,15 @@ const HEROES =
   )
 const LORDS = {
   bellChamber: { spent: 2000, ideas: ["guest", "echo"] },
+  longTable: { spent: 2000, ideas: [] },
   organLoft: { spent: 3500, ideas: ["rope", "umbrella"] },
+  wakingRoom: { spent: 3500, ideas: [] },
   dryingLoft: { spent: 5000, ideas: ["elastic", "springs"] },
   topDrawer: { spent: 5000, ideas: [] },
   weighHouse: { spent: 7000, ideas: ["bowls", "plumb"] },
   longRoofs: { spent: 7000, ideas: [] },
   recordHall: { spent: 10000, ideas: ["stop", "stays"] },
+  lastWill: { spent: 10000, ideas: [] },
   underTheBed: { spent: 12000, ideas: [] },
 }
 const SPENT = Number(

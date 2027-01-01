@@ -16,9 +16,15 @@ export const DOWN = ["#fff6dc", "#fff0e6", WHITE]
 export const INK_COLORS = ["#7a3ff0", "#9a6aff", "#5a2ac8"]
 
 export const SHOT_COLORS = {
+  alarm: ["#ffc860", "#fff4dc", "#ff7a3a"],
+  sheep: ["#fffdf2", "#eee6ff", "#cfdcff"],
   ball: INK_COLORS,
   bell: GOLD,
   blot: INK_COLORS,
+  broth: ["#ff9a3a", "#ffd88a", "#e8502c"],
+  cloche: ["#dfe8ff", "#a8b8ec", WHITE],
+  plate: ["#ffffff", "#8ab0ff", "#fff0d8"],
+  pudding: ["#b06a3a", "#ffcf7a", "#f08a4a"],
   candle: ["#fff3dc", "#ffcf4a", "#ffb03a"],
   mothball: ["#e4dcff", "#b8a8f0", WHITE],
   button: ["#ffd45a", "#b79aff", WHITE],
@@ -64,6 +70,7 @@ export const SHOT_COLORS = {
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   skittle: ["#f6e2b4", "#fffbe6", "#4a9a5c"],
   boot: ["#ff6a34", "#ffc08a", "#8a3c70"],
+  spoon: ["#dce8ff", "#ffffff", "#8a9ae0"],
   slipper: ["#fffaf0", "#ffc83c", "#d8d0f4"],
   slate: ["#8a9af0", "#c8d4ff", "#5a5ac0"],
   soup: SOUP,

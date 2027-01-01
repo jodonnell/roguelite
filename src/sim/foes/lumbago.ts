@@ -17,7 +17,7 @@ const SHUFFLE_SPEED = 1.3
 const NEAR = 5 * CELL
 const NOTICES = 12 * CELL
 /** It begins only where one can get into its light by a jump. */
-const LEVEL = 3 * CELL
+export const LEVEL = 3 * CELL
 const IDLE_STEPS = 96
 export const WINDUP_STEPS = 116
 const STRIKE_STEPS = 22
@@ -60,7 +60,7 @@ const shuffle = (foe: Foe, run: Run) => {
 }
 
 /** Its back goes, and with it the light. In the dark everybody stubs a toe. */
-const goOut = (foe: Foe, run: Run) => {
+export const goOut = (foe: Foe, run: Run) => {
   const { x, y } = lightOf(foe)
   const what = "dark"
   run.events.push({ type: "antic", foe: "lumbago", what, x, y })
@@ -69,7 +69,9 @@ const goOut = (foe: Foe, run: Run) => {
     hurtHero(run, DAMAGE, x, { foe })
   }
   for (const other of run.rooms[run.at].foes) {
-    if (other === foe || !isInDark(foe, other)) continue
+    // Whoever has a plan with it knows its way in the dark.
+    const isMate = foe.bond?.mate === other.id
+    if (other === foe || isMate || !isInDark(foe, other)) continue
     hurtFoe(run, other, FOE_DAMAGE, other.x < x ? -1 : 1, { push: 0.4 })
   }
 }
@@ -90,7 +92,9 @@ export const lumbago: FoeKind = {
   // Others go on in the dark, and stub their toes as well.
   helps: true,
   gold: 16,
-  goesWith: ["leaflet", "puddlewick", "omnibus"],
+  goesWith: ["leaflet", "puddlewick", "omnibus", "overdue"],
+  // She sweeps through its light.
+  bestWith: ["overdue"],
   // One is meant to stand right beside it.
   softness: ({ mood }) => (mood === "rest" ? SOFTNESS : 1),
   act(foe, run) {

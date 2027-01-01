@@ -9,12 +9,15 @@ import type { Hoard } from "@/src/sim/hunter/hoard"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Flight } from "./bridegoneWays"
+import type { Vigil } from "./insomniarchEars"
 import type { Idea } from "./eiderdowagerIdeas"
 import type { Heft } from "./hundredwightHeft"
 import type { IdeaName } from "@/src/sim/ideas"
 import type { FoeName } from "./index"
 import type { Bolt } from "./rodomontade"
 import type { Hollow } from "./nobodyMind"
+import type { Will } from "./notarantulaWill"
+import type { Tray } from "./butlerflyTray"
 import type { Tall } from "./tallboyarBody"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
@@ -71,6 +74,8 @@ export type Foe = Body & {
   safeSteps: number
   /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
   oilSteps: number
+  /** How fast it glides on that oil, from 0 to 1. */
+  glide?: number
   /** Steps for which it still burns, if it does. Then nothing is left of it. */
   alight: number
   /** It has ink in its jaws, and strews that in its next lunge. */
@@ -126,8 +131,14 @@ export type Foe = Body & {
   bolt?: Bolt | null
   /** What Nobody is up to. It is never changed in place. */
   hollow?: Hollow
+  /** What the Notarantula reads out. It is never changed in place. */
+  will?: Will
   /** Where the Bridegone runs, and what he drags behind him. It is never changed in place. */
   flight?: Flight
+  /** What the Insomniarch hears. It is never changed in place. */
+  vigil?: Vigil
+  /** What the Butlerfly holds. It is never changed in place. */
+  tray?: Tray
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
   /** And what it holds of the family's. It is never changed in place either. */

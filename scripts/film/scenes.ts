@@ -36,6 +36,7 @@ import { isOpenTo } from "@/src/sim/hunter/roads"
 import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { lowSecretScenes } from "./lowSecrets"
+import { entranceFilms } from "./entrance"
 import { filmsOfArms } from "./arms"
 import { filmsOfRoof } from "./underRoof"
 import { filmsOfBell } from "./bellguard"
@@ -43,6 +44,8 @@ import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
 import { blueprintScenes } from "./blueprints"
 import { mendFilms } from "./mends"
+import { partFiveFilms } from "./partFive"
+import { partOneFilms } from "./partOne"
 import { chase } from "./chase"
 import { belfryFilms } from "./belfry"
 import { candleFilms } from "./candles"
@@ -52,6 +55,7 @@ import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { fightScenes } from "./fights"
 import { filmsOfMagpie } from "./magpie"
+import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { dangerFilms } from "./dangers"
 import { touchFilms } from "./touch"
@@ -66,6 +70,9 @@ import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { stenotaphFilms } from "./stenotaph"
 import { bridegoneFilms } from "./bridegone"
+import { notarantulaFilms } from "./notarantula"
+import { insomniarchFilms } from "./insomniarch"
+import { butlerflyFilms } from "./butlerfly"
 import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
 import { firstHourFilms } from "./firstHour"
@@ -74,6 +81,7 @@ import { kinFilms } from "./kin"
 import { paceFilms } from "./pace"
 import { luckyFilms } from "./luckyOne"
 import { doorwardFights } from "./doorward"
+import { beekeeperFilms } from "./beekeeper"
 import { warhorseFilms } from "./warhorse"
 import { wildFilms } from "./wild"
 import { wildFights } from "./wildFight"
@@ -350,10 +358,13 @@ const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
   ["tollcrab", "bellChamber"],
   ["eiderdowager", "dryingLoft"],
   ["huffkin", "organLoft"],
+  ["insomniarch", "wakingRoom"],
   ["tallboyar", "topDrawer"],
   ["hundredwight", "weighHouse"],
   ["bridegone", "longRoofs"],
+  ["butlerfly", "longTable"],
   ["stenotaph", "recordHall"],
+  ["notarantula", "lastWill"],
   ["nobody", "underTheBed", 4],
 ]
 
@@ -1249,6 +1260,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-fork": () => horseWith("toastingFork"),
   "horse-air": () => horseWith("weathervaneShoe", 34),
   ...firstHourFilms,
+  ...beekeeperFilms,
   ...warhorseFilms,
   ...heapFilms,
   ...kinFilms,
@@ -1290,6 +1302,9 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...tollcrabFilms,
   ...stenotaphFilms,
   ...bridegoneFilms,
+  ...notarantulaFilms,
+  ...insomniarchFilms,
+  ...butlerflyFilms,
   ...hundredwightFilms,
   ...duetFilms,
   ...againFilms,
@@ -1297,6 +1312,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...clearedFilms,
   last: () => fallOf("candleback", true),
   deeper,
+  ...entranceFilms,
   ...belfryFilms,
   homeward: () => basket({ steps: 400 }),
   "homeward-first": firstWayHome,
@@ -1387,6 +1403,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       280,
     ),
   ...anglerFilms,
+  ...quietFloorFilms,
   /** Two of the Quiet Floor: a jump that a candleback pays for, and then silence. */
   hushpuppet: () =>
     inRoom({
@@ -1838,6 +1855,8 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...witchScenes,
   ...blueprintScenes,
   ...mendFilms,
+  ...partFiveFilms,
+  ...partOneFilms,
   ...wildFilms,
   "first-step"() {
     const game = realGame(0)

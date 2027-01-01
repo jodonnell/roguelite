@@ -155,6 +155,28 @@ const VOICES: Readonly<Record<TrapName, TrapVoice>> = {
       }
     },
   },
+  letters: {
+    // Paper rustles all along a row, faster and faster, and wants out.
+    windup(synth) {
+      for (const [i, after] of beats(11, 0.9, 1.7).entries()) {
+        flap(synth, {
+          pitch: 1100 + i * 90,
+          loud: 0.24 + i * 0.018,
+          after,
+          length: 0.06,
+        })
+      }
+      squeak(synth, { from: 620, to: 930, loud: 0.3, after: 0.62 })
+    },
+    strike(synth) {
+      for (const [i, after] of beats(10, 0.8).entries())
+        flap(synth, { pitch: 900 + (i % 3) * 210, loud: 0.38, after })
+    },
+    blow(synth) {
+      flap(synth, { pitch: 1500, loud: 0.42, length: 0.1 })
+      click(synth, { pitch: 700, loud: 0.2, after: 0.03 })
+    },
+  },
   rug: {
     // It sniffs, has had enough, and its fringe goes up.
     windup(synth) {

@@ -4,6 +4,7 @@ import { choir } from "./choir"
 import type { TrapLook } from "./figure"
 import { cuckoo } from "./cuckoo"
 import { express } from "./express"
+import { letters } from "./letters"
 import { mirror } from "./mirror"
 import { needle } from "./needle"
 import { usher } from "./usher"
@@ -34,6 +35,7 @@ export const trapLooks: Readonly<Record<TrapName, TrapLook>> = {
   toaster,
   tolledfloor,
   tomes,
+  letters,
   cuckoo,
   express,
   mirror,

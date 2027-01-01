@@ -77,8 +77,11 @@ describe("the first castles of a family", () => {
     }
   })
 
-  it("aren't without anything, once the first three have shown the way", () => {
-    for (const castle of family.slice(3, LAST_NEW)) {
+  it("aren't without anything, once the first of them is open", () => {
+    const opens = Math.min(
+      ...ATTRACTIONS.map((name) => sinceOf("custom", name)),
+    )
+    for (const castle of family.slice(opens, LAST_NEW)) {
       expect(castle.length).toBeGreaterThan(0)
       expect(castle.length).toBeLessThanOrEqual(DRAWN)
     }

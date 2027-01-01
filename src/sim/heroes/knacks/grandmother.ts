@@ -1,5 +1,10 @@
 import { boxOf } from "@/src/sim/body"
-import { isElusive, isRiposte } from "@/src/sim/heroes/styles/grandmother"
+import {
+  hasAnswered,
+  isElusive,
+  isRiposte,
+  mayAnswer,
+} from "@/src/sim/heroes/styles/grandmother"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -7,6 +12,7 @@ import type { BlowKind, Knack } from "./knack"
 import { guardOf, isAtTip, isTooClose, SCRATCH } from "./yarn/fencing"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
+import { isMeantFor, type Stood, stoodAt } from "./yarn/opening"
 import { isForNext, stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
 import { stepStitch } from "./yarn/stitch"
@@ -42,6 +48,13 @@ export const willThrow = (run: Run, yarn: Yarn): boolean => {
     yarn.balls > 0 &&
     (isAimed || yarn.knots.length === 0 || isForNext(run, yarn))
   )
+}
+
+/** A blow goes through where she has just stood, and she may answer it. */
+const evade = (run: Run, yarn: Yarn, { x, y }: Stood) => {
+  yarn.stood = null
+  mayAnswer(run.hero)
+  tell(run, "evade", { x, y: y - run.hero.height / 2 })
 }
 
 /** What the button does: she throws, tugs, or calls her yarn home. */
@@ -105,7 +118,9 @@ export const grandmother: Knack<GrandmotherKnack> = {
     const { hero } = run
     const { foes, grid } = run.rooms[run.at]
     if (hero.move === "hurt" && yarn.pull) yarn.pull = null
-    if (hero.move !== "dash") yarn.hasEvaded = false
+    yarn.stood = stoodAt(hero, yarn.stood)
+    if (yarn.stood && isMeantFor(hero, yarn.stood, foes, run.shots))
+      evade(run, yarn, yarn.stood)
     if (!hero.held.spell) yarn.isHeld = false
     hero.guard = guardOf(hero, foes, grid)
     stepThread(run, yarn)
@@ -137,6 +152,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
     if (kind === "knack") return
     const { hero, stats } = run
     if (kind === "swing" && isRiposte(hero)) {
+      hasAnswered(hero, isHeavy(foe))
       if (!isHeavy(foe)) daze(foe)
     } else if (kind === "swing" && stats.ownAttack === "grandmother") {
       const { x, y, height } = foe
@@ -159,10 +175,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
     const { hero, stats } = run
     if (hero.move === "knack") return !!yarn.pull && yarn.pull.kind !== "swing"
     if (by === "spikes" || !isElusive(hero, stats)) return false
-    if (hero.move === "dash" && !yarn.hasEvaded) {
-      yarn.hasEvaded = true
-      tell(run, "evade", { x: hero.x, y: hero.y - hero.height / 2 })
-    }
+    if (hero.move === "dash" && yarn.stood) evade(run, yarn, yarn.stood)
     return true
   },
   hurt: (yarn, run) => tear(run, yarn),

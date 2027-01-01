@@ -1,14 +1,16 @@
 import {
   beats,
   boing,
+  chime,
   flap,
+  flick,
   gulp,
   knock,
   pop,
   squeak,
   thump,
 } from "../materials"
-import { bar, bell, noise, type Synth, tone, vary } from "../synth"
+import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
 import type { Sounds } from "./sounds"
 
 const splash = (synth: Synth, loud: number, pitch = 1100) => {
@@ -114,6 +116,16 @@ export const wet: Sounds = {
   },
   "inkNib taps"(synth) {
     bar(synth, { pitch: vary(880, 0.05), length: 0.07, loud: 0.34 })
+  },
+  /** A quill runs over paper, and is pleased with itself at the end of the line. */
+  "goodLine writes"(synth) {
+    for (const after of beats(9, 0.6, 1.1))
+      flick(synth, { pitch: 1900, loud: 0.26, after })
+    chime(synth, 659, 0.24, 0.5)
+  },
+  "goodLine done"(synth) {
+    for (const [i, pitch] of [523, 659, 784, 1047].entries())
+      chime(later(synth, 0.5 + i * 0.13), pitch, 0.28, 0.8)
   },
   "inkNib drips": (synth) =>
     gulp(synth, { from: 262, to: 587, attack: 0.02, length: 0.09, loud: 0.46 }),

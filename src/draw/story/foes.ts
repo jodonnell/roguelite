@@ -17,6 +17,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "She had run too. He is off to ask her which way.",
     "A hundred years late, and still not dressed for it.",
   ],
+  butlerfly: [
+    "The Butlerfly sat down. It was the first time.",
+    "Dinner is over. Nobody has to come any more.",
+    "He broke the whole set, and slept very well.",
+  ],
   buttress: [
     "The Buttress no longer holds anything up.",
     "It had stood for centuries. It didn't stand for this.",
@@ -97,6 +102,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "That was the last step. It was a small one.",
     "% showed it the boot.",
   ],
+  insomniarch: [
+    "The Insomniarch is asleep. Do close the door softly.",
+    "He got to three sheep. It was his best night yet.",
+    "Three hundred years awake, and then somebody was quiet.",
+  ],
   lumbago: [
     "The Lumbago lay down flat, on doctor's orders.",
     "% put its back out, and then its light.",
@@ -111,6 +121,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Nobody was hurt. % is very sorry.",
     "Nobody lost, and everybody was glad.",
     "Who was under the bed? Nobody. He came out.",
+  ],
+  notarantula: [
+    "The Notarantula left everything to herself. It was about time.",
+    "She took off her spectacles, all four pairs.",
+    "The Notarantula is on the family tree now. % held the ladder.",
   ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",

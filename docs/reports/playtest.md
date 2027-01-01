@@ -2,6 +2,127 @@
 
 A critic plays the newest `main` and says what would make it better. The newest round is on top.
 
+## Round 7, at 5b87813b to 4e244856
+
+**How it is now.** The four players' reports have done their work: of their 19 findings 15 are mended, and one more in part. Foes, shots and ground can
+be told apart now, and a hit says where it came from. What is left is mostly one foe and one evening: the hunter, and heirs 2 to 6.
+
+**Must not be lost**
+
+- The white splinter from what hit to who was hit, with all else dark. It answers "why?" in half a second.
+- The one with the hat. A fall leaves a person behind, and a reason to go again.
+- The first castle: one foe, one foe, three foes. Nothing after it is that well measured.
+
+### The user's four words of this morning
+
+| Said                              | Gone?                                                                                                                                                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Geometry that deceives"          | As far as I can see, **yes**. In about 100 pictures of fights I found no ledge that looked solid and no wall that looked open.                                                                                                                                |
+| Enemies and shots not distinct    | Shots **yes**. Foes **mostly**: all have an edge of light. `foes-clear` isn't in `main` yet, and its own count still has every fifth one lost in the picture.                                                                                                 |
+| "I would get hit and not see why" | **Yes, for what flies and burns.** I looked at 23 hits, before, at and after: each said who it was. What is left is being run into by a foe that does nothing, see 5.                                                                                         |
+| A lucky enemy that took 60 blows  | **Yes.** 76 of them were hit in the parts of castles that my bots played: 8 to 10 blows in the middle, 15 at most. Since then its chase has become shorter too. The one who takes 60 blows now is the hunter: 191 and 231 in the two longest meetings. See 1. |
+
+![Three moments of two hits: before, as it lands, and after](../shots/critic/r7-why.jpg)
+
+### What is still true, the most worth it first
+
+**1. The hunter is a lord who walks in on the second heir.** _"I was at full health!"_ **For:** balancer. Small to medium.
+
+![Two heirs of one family, felled by it: 63 of 116 health a blow, and 53 of 87](../shots/critic/r7-hunter.jpg)
+
+- **Seen:** family of seed 23 in the browser, decent hands: heirs 3, 5, 6 and 7 all fell to it, with 360, 915, 860 and 1,072 gold. The beekeeper went from 100 health to none in two blows.
+- **Counted,** at 4e244856: in 24 families of beginners it felled 47 of 148, so every third. 99 heirs faced it, and 2 beat it. Most were gone after one, two or three of its hits. Five of them were second heirs. For decent hands it was 4 of 21.
+- **Why:** its touch is 44, and common foes have 12 to 20. One hit is 30% of all health. It also has 1,200 health, when the first lord has 1,450. `grind-pace.md` asks why it wins more now: this is at least a part of it.
+- **Tried in a copy:** 28 instead of 44. Then it felled 32 of 138 beginners, and they brought home 260 gold each instead of 206. For decent hands nothing changed that I could tell (6 of 29).
+- **What to do:** 28 (`touch` in `src/sim/foes/vespergilt.ts`). It is still not enough, as 32 is a lot. So, as a guess: until the family has felled its first lord, it lets go of whoever it has hit twice, and takes half of the purse. Dread stays, and the run goes on.
+
+**2. The second room of the second heir.** _"I bought feathers, and got less far."_ **For:** whoever did the first castle. Small.
+
+![The second room of heirs 4 and 6 of the same family: 10 and 11 foes wait here, seed 23](../shots/critic/r7-first-room.jpg)
+
+- **Seen:** the first heir meets 0, 1, 1 and 3 foes, room by room. The 18 later heirs that I watched met 1, and then **5 to 11** in the very next room, 8 or 9 in the middle. Mostly with a hero whose keys they pressed for the first time.
+- **Counted:** beginners see 6 rooms with heir 1, about 4 with heirs 2 to 5, and 5 with heir 6 (24 families). This is no. 4 of `play-beginner.md`, and it was left alone.
+- **What to do:** in the second room at most 4 foes, for a hero that the family has never sent, or until heir 6. The others of that room wait in the third. `thinOut` in `src/sim/run.ts` does it for the first castle. That player tried 7 foes and couldn't prove that it helps, so go lower and measure rooms seen.
+
+**3. Nimble Wrists do nothing for the beekeeper.** **For:** whoever has the beekeeper. Small.
+
+- **Seen:** still so. They change the wind-up and the recovery of a swing, and she doesn't swing. All that she could get from three steps is that shots fly back. Seed: none needed, choose them with her.
+- **What to do:** her bees rest 15% shorter with each step, as the witch's fireflies already do (`src/sim/upgrades/nimbleWrists.ts`).
+
+**4. Nearly half of the foes still fall without having struck.** **For:** foe designer. Medium.
+
+- **Seen:** `fight-mends.md` says it itself: 48% have become 45%. Two kinds are mended, and the Dandelord, Gavelkind, Fortywink, Skylurk and Lumbago still mostly fall first. `npm run halls` counts it. Seed 8919, ironing day: [empty after four seconds](../shots/critic/r7-hall.jpg), by the player of fights.
+- **What to do:** what worked for the Puddlewick and the Crumbailiff: it falls in a way that is its attack. Only for Lumbago, Skylurk and Rubric, which that report names, and then count again. Nothing for the rest.
+
+**5. A foe that does nothing hurts.** **For the user to decide,** then small.
+
+- **Counted** by `why-hit.md`: 42 of 121 hits were such touches. They are explained now, with a splinter, but are they fair?
+- **What I would do:** a foe that is out of breath or stunned hurts nobody. That is when one should go in, and now it is punished. Others still do. It also helps the heroes who fight from near.
+
+**6. The tale of an heir ends on its hearts.** **For:** anybody. Small.
+
+![Two cards on the page of the heirs: the third line sits on the bars](../shots/critic/r7-heirs-lines.jpg)
+
+- **Seen:** seeds 11 and 23, second and third heir, on a small screen. The third line touches the bars of health and speed.
+- **What to do:** two lines at most, or the bars a little lower. `src/draw/pages/heirs.ts`.
+
+**7. In halls the beekeeper has the least to do.** **For:** balancer, after 3. Small.
+
+- From `play-fighter.md`, and nobody has changed it: she loses 0.08 of a life in each hall, the others 0.35, and 80% of her foes never strike. I didn't count it again.
+- **What to do:** a sting from afar stuns for half as long.
+
+### What the books propose, and what I think of it
+
+Nobody has begun any of the six (`docs/design/books.md` on `claude/design-books`). They are for the user to decide. In my order:
+
+1. **The last blow empties the room** (jars burst by themselves). Yes, and first. In my runs 60 to 75% of the time was outside of fights: that is the dullest thing in the game now. The quicker step in won rooms helps, but it is still sweeping.
+2. **The next heir's first room shows how to answer what felled the last.** Yes, for three foes, and for the hunter before all others.
+3. **Who falls to a lord brings home half.** Yes, and only one line in `heaps.ts`.
+4. **The last hero is always on offer again.** Yes. It also helps with 2 above.
+5. **No clock.** I would keep it and watch. It is explained now, and it is small.
+6. **Less toughness for sale.** Not yet. Beginners still need it, and prices have just changed.
+
+### What is mended
+
+| Report             | Mended, as I saw or as the code says                                                                                                                         | Not, or not yet                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `play-beginner.md` | the hen leads to a feather, the giant's stone, hints and the portrait, who took the gold, the flower                                                         | heirs 2 to 6: see 2                                   |
+| `play-fighter.md`  | bouncing on lords, the Helping Hand                                                                                                                          | foes that never strike: 4. The beekeeper: 7           |
+| `play-grinder.md`  | a quarter gets home from the hunter, no more paying for what one owns, far feathers after one step, the third whetstone                                      | Nimble Wrists: 3                                      |
+| `play-secrets.md`  | all five                                                                                                                                                     | none                                                  |
+| My round 6         | 1 falls keep a quarter, 2 the bell, 3 lines after a run, 6 the run is kept at doors, 7 the corner, 8 falls without a name, 9 coat and candle, 10 a sure card | 4 Supper for One and 5 the second heir: both now in 2 |
+
+### Ten minutes with each hero
+
+Four new families in the browser, seeds 11, 23, 57 and 404: 22 heirs. The first is always the bellguard, so the other eight were played from heir 2 on, each at least once early and once from heir 5 on, but for the grandmother and the magpie, who only came late. Ten minutes are about three heirs. Would I go on? After the first heir yes. After the third, only if the hunter hasn't come.
+
+- **The best moment:** the last foe falls, the whole room gets its color, and the gold flies over. It is the reward for each fight, and it has become stronger, as the fight before it is darker.
+- **The second best:** the one with the hat falls through a floor and says "Who put that floor there?" (seed 57, the angler).
+- **The dullest:** won rooms with jars, above all Jars and the honey cellar, where there is nobody to fight at all.
+- **The most unfair:** the hunter, see 1.
+
+| Hero        | From heir 5 on, one run each                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Bellguard   | only as a first heir: fell in Supper for One twice, and at the Tollcrab twice                                          |
+| Foxglove    | home with 978 gold. The safest to look at: she is never in the heap                                                    |
+| Beekeeper   | home. Halls are easy for her, and the hunter isn't                                                                     |
+| Doorward    | home. Hardly hit at all                                                                                                |
+| Grandmother | beat the first lord, and then the hunter took 915 gold and two blueprints                                              |
+| War horse   | fell to the hunter with 860 gold. 43 and 66 a blow                                                                     |
+| Angler      | fell to the hunter with 1,072 gold                                                                                     |
+| Miller      | came to the Tollcrab twice, and fell with it nearly beaten. Both times I had cut the bot's health, as it took too long |
+| Magpie      | fell twice, in three minutes each. 66 and 116 health, and a hall of 7 or 8 right away: see 2                           |
+
+### How sure this is
+
+- Bots played, and I looked at their pictures. **Nobody has felt any of it.** Of sound I can say nothing.
+- In the browser `main` at 5b87813b. The pictures of hits are from `why-hit`, just before it came in. Numbers of 1 and 2 are from 4e244856, 192 heirs of beginners each way.
+- 24 families are enough to say that 47 is many, but hardly to say that 32 is better than 47.
+- I haven't seen the wild ideas behind a flag, nor the newest music, nor parts three to five this time.
+- The bot took very long in five of the 22 runs, and I ended those by taking its health: two of the miller, one of the war horse, the angler and the doorward each.
+- **For the tester:** when a bot tries something out in thought, it opens secret ways in the real castle too (`copyOf` in `test/bot/tricks.ts` shares `castle`). The map then can't be drawn, and the bot's own castle has ways without doors (decent family 10 × 104729, heir 2, step 5225). Players are safe from it, but numbers of bots may suffer a little.
+- Nothing in the game was changed.
+
 ## Round 6, at 10fd3c02 and 3728c8e4
 
 **How it is now.** The castle has become a place: each of its five parts has a world of its own, and the gate and the wardrobe explain themselves at a glance.

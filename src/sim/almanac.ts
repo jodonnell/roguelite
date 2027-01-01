@@ -22,10 +22,10 @@ import type { UpgradeName } from "./upgrades"
  *
  * - blueprints, as what is made of them stays in the family for good
  * - finds, as they change how a hero plays, and make up for all that isn't there yet
- * - halls that shut: known foes, but one can't walk away
+ * - foes that work together, which asks for eyes on two of them, while there are still few
  * - champions, who may have a blueprint
  * - somebody to talk to, after four castles full of foes
- * - foes that work together, which asks for eyes on two of them
+ * - halls that shut and send wave after wave, once a family has what it takes
  * - found spells, with a key of their own
  * - rooms in which the castle is the foe, and all else is known
  * - the seller
@@ -89,7 +89,7 @@ const PAGES: readonly Page[] = [
     foe: ["pewter"],
     room: ["toadstools"],
     upgrade: ["swallowRibbon"],
-    custom: ["siege"],
+    custom: ["pairs"],
   },
   {
     quirk: ["goodNapper", "lateShadow", "giantSteps"],
@@ -106,12 +106,12 @@ const PAGES: readonly Page[] = [
     quirk: ["knocksFirst", "jarTalker", "birthday"],
     foe: ["omnibus"],
     room: ["weighHouse", "longRoofs"],
-    custom: ["pairs"],
+    custom: ["siege"],
   },
   {
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
     foe: ["fortywink"],
-    room: ["sunkenKitchen"],
+    room: ["sunkenKitchen", "wakingRoom"],
     custom: ["spells"],
   },
   {

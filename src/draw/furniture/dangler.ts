@@ -85,6 +85,8 @@ const hangs = (
         ring *= 0.975
       },
       draw(run, alpha) {
+        // Somebody has eaten it.
+        view.visible = piece.state !== "gone"
         const shiver = Math.sin((run.step + alpha) * 1.9) * ring * ring * 0.05
         view.rotation = mix(piece.wasTurn, piece.turn, alpha) + shiver
         view.scale.set(1 + ring * 0.05)

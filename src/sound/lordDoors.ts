@@ -153,6 +153,38 @@ const behind: Partial<Record<RoomName, Behind>> = {
       bell(synth, { pitch: pitchOf("F5"), after: 0.6, ...kettle })
     },
   },
+  wakingRoom: {
+    /** He walks up and down. Now and then he stops, and counts, and it is no use. */
+    through(synth, beat) {
+      for (const after of beats(4, 1.2)) {
+        thump(later(synth, after), 84, 0.3, 0.09)
+        creak(synth, { from: 130, to: 160, after, length: 0.1, loud: 0.07 })
+      }
+      if (beat % 2 === 0) return
+      const counts = { pitch: 131, syllables: 3, after: 1.5, apart: 0.3 }
+      mumble(synth, { ...counts, loud: 0.16, cutoff: 600 })
+    },
+    opens(synth) {
+      breath(synth, { from: 300, to: 620, attack: 0.3, length: 0.3, loud: 0.3 })
+      bell(synth, { pitch: pitchOf("G4"), after: 0.5, length: 1, loud: 0.2 })
+    },
+  },
+  longTable: {
+    /** He lays the table, and puts one fork straight. */
+    through(synth, beat) {
+      for (const after of beats(beat % 2 ? 3 : 5, 1.4)) {
+        const china = { after, length: 0.14, loud: 0.15, bent: 0.05 }
+        bell(synth, { pitch: pitchOf(beat % 2 ? "A4" : "D5"), ...china })
+        knock(synth, { pitch: 240, after: after + 0.02, loud: 0.12 })
+      }
+    },
+    opens(synth) {
+      const dome = { length: 0.9, loud: 0.34, bent: 0.02 }
+      bell(synth, { pitch: pitchOf("D4"), ...dome })
+      const ahem = { pitch: 196, syllables: 2, after: 0.5, apart: 0.16 }
+      mumble(synth, { ...ahem, loud: 0.16, cutoff: 900 })
+    },
+  },
   recordHall: {
     /** He writes, and stops, and crosses it out. */
     through(synth, beat) {
@@ -165,6 +197,19 @@ const behind: Partial<Record<RoomName, Behind>> = {
       scratches(synth, 4, 0.2)
       // Then he puts the pen down.
       knock(synth, { pitch: 210, after: 0.66, loud: 0.26 })
+    },
+  },
+  lastWill: {
+    /** She reads to nobody, and puts her seal under it. */
+    through(synth, beat) {
+      mumble(synth, { pitch: 392, syllables: beat % 2 ? 6 : 4, loud: 0.15 })
+      thump(later(synth, 1.1), 120, 0.3, 0.14)
+    },
+    opens(synth) {
+      for (const [i, after] of [0, 0.12, 0.24, 0.36].entries()) {
+        click(synth, { pitch: 1100 + i * 200, after, loud: 0.2 })
+      }
+      mumble(later(synth, 0.5), { pitch: 494, syllables: 2, loud: 0.26 })
     },
   },
 }
@@ -180,7 +225,10 @@ const EVENED: Partial<Record<RoomName, number>> = {
   topDrawer: 1.4,
   weighHouse: 2.2,
   longRoofs: 1.9,
+  longTable: 1.9,
   recordHall: 2,
+  lastWill: 1.8,
+  wakingRoom: 1.8,
 }
 
 /** `near` is 1 right before the door, and 0 as far off as it is heard. */

@@ -49,6 +49,26 @@ export const lowSecrets: Sounds = {
     boing(synth, { from: 220, to: 440, loud: 0.26, after: 0.05 })
     boing(synth, { from: 330, to: 660, loud: 0.26, after: 0.37 })
   },
+  "boot hops"(synth) {
+    thump(synth, 130, 0.4, 0.12, 0.3)
+    squeak(synth, { from: 420, to: 620, loud: 0.16, after: 0.02 })
+  },
+  "boot thuds": (synth) => thump(synth, 98, 0.34, 0.12, 0.3),
+  /** Left, right, left, right: glad to be two again. */
+  "boot home"(synth) {
+    for (const [i, after] of [0, 0.17, 0.34, 0.51, 0.68, 0.85].entries()) {
+      thump(later(synth, after), i % 2 ? 110 : 131, 0.36, 0.1, 0.3)
+      chime(later(synth, after), rising(i), 0.2, 0.4)
+    }
+  },
+  "boot walks"(synth) {
+    for (const after of beats(6, 1, 0.3))
+      thump(later(synth, after), 117, 0.24, 0.08, 0.2)
+  },
+  "boot waits"(synth) {
+    thump(synth, 131, 0.3, 0.1, 0.3)
+    thump(later(synth, 0.14), 131, 0.3, 0.1, 0.3)
+  },
   "pail clanks"(synth) {
     knock(synth, { pitch: 220, loud: 0.4 })
     ring(synth, 587, 0.22)
@@ -99,6 +119,9 @@ export const lowSecrets: Sounds = {
     wings(synth, 7, 0.8)
   },
   "strayPage leaves": (synth) => wings(synth, 3, 0.2),
+  /** Hardly anything: she says the rest herself. */
+  "testament struck": (synth) =>
+    flap(synth, { pitch: 1000, loud: 0.2, length: 0.07 }),
   "tornBook mends"(synth) {
     flap(synth, { pitch: 700, loud: 0.44 })
     for (const after of beats(5, 0.8))

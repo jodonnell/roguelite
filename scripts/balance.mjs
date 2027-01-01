@@ -256,11 +256,14 @@ const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))
 const BOSSES = [
   "bellChamber",
   "organLoft",
+  "wakingRoom",
   "dryingLoft",
   "topDrawer",
   "weighHouse",
   "longRoofs",
+  "longTable",
   "recordHall",
+  "lastWill",
 ]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 /** With five parts, a run of theirs takes long to play. */

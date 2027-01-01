@@ -1,5 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import {
   type Foe,
@@ -63,16 +64,29 @@ const partsOf = (foe: Foe): Part[] => {
   ]
 }
 
-const takeAim = (foe: Foe, { hero }: Run) => {
+/** From its last look on, until the boards are up. */
+const AHEAD_STEPS = WINDUP_STEPS - AIMED_STEPS + RISING_STEPS / 2
+
+/** Whoever runs is judged where that leads, as far as its floor goes. */
+const takeAim = (foe: Foe, { hero, rooms, at }: Run) => {
   // Who is in the air is judged where it last stood.
   if (!hero.isGrounded) return
-  foe.aimX = hero.x
-  foe.aimY = hero.y
+  const { x, y, vx } = hero
+  foe.aimX = x
+  foe.aimY = y
+  const far = vx * AHEAD_STEPS
+  for (let part = 1; part > 0; part -= 1 / 8) {
+    const floor = walkTo(rooms[at].grid, hero, x + far * part)
+    if (floor === null) continue
+    foe.aimX = x + far * part
+    foe.aimY = floor
+    return
+  }
 }
 
 /**
  * A gavel that is judge and jury. It nods, and the floor flies up under whoever it
- * found guilty, wherever that is. The floor asks nobody whose friend they are. Its
+ * found guilty, wherever that is, and before whoever runs from it. The floor asks nobody whose friend they are. Its
  * head sticks in the floor after that.
  */
 export const gavelkind: FoeKind = {

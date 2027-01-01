@@ -384,6 +384,9 @@ const tip: Glass = [
   },
 ]
 
+const isWaking = ({ state }: Readonly<{ state: string }>) =>
+  state === "wakes" || state === "called"
+
 export const toad: FurnitureLook = withEyes({
   glasses: [
     trunk,
@@ -458,7 +461,7 @@ export const toad: FurnitureLook = withEyes({
           gulp = 1
         }
         open += ((isUp ? 1 : 0) - open) * (isUp ? 0.2 : 0.04)
-        const isOut = isUp && piece.state !== "wakes"
+        const isOut = isUp && !isWaking(piece)
         gape += ((isOut ? 1 : 0) - gape) * (isOut ? 0.5 : 0.16)
         gulp = Math.max(0, gulp - 0.016)
       },
@@ -466,8 +469,9 @@ export const toad: FurnitureLook = withEyes({
         const time = run.step + alpha
         const { hero } = run
         const breath = Math.sin(time / 46)
-        const swells =
-          piece.state === "wakes" ? Math.min(1, piece.steps / WAKE_STEPS) : 0
+        const swells = isWaking(piece)
+          ? Math.min(1, piece.steps / WAKE_STEPS)
+          : 0
         chin.scale.set(
           1 + swells * 0.24 + gulp * 0.12,
           1 + breath * 0.04 + swells * 1.1 + Math.sin(gulp * 12) * gulp * 0.4,

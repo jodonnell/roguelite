@@ -35,6 +35,10 @@ const DUSK = ["#7f8cf0", "#c9d0ff"]
 
 type At = Readonly<{ x: number; y: number }>
 
+const NIGHTLY = ["#cfdcff", "#ffd878", "#fff8e2"]
+const WOOLLY = ["#fffdf2", "#eee6ff", "#cfdcff"]
+const over = ({ x, y }: At, by: number) => ({ x, y: y - by })
+
 const TIN = ["#f0a040", "#fff2b0", "#a8c4f0"]
 const CREAM = "#fff2d0"
 /** Over the Bridegone's hat, and at his feet. */
@@ -46,6 +50,24 @@ const fallsFlat = (at: At, { crack, burst, dust, shakeBy }: Tools) => {
   dust(footOf(at), { count: 8, speed: 8, size: 28, vy: -2 })
   shakeBy(12)
 }
+
+const WAXY = ["#d062b4", "#ffc4ec", "#8a2a88"]
+const WATER = ["#8fe8f0", "#e8ffff", "#58c0c8"]
+/** The Notarantula, as she reads, and as it is about her for once. */
+const READS = { color: CREAM, size: 0.85 }
+const GLAD = { color: "#ffe08a", size: 0.95 }
+const overHer = ({ x, y }: At) => ({ x, y: y - 96 })
+const isGiven = (at: At, { ring, glow, burst, shakeBy }: Tools) => {
+  ring({ x: at.x, y: at.y + 120 }, 200, ["#ffd25a", WHITE], 16)
+  glow(at, 260, "#ffd25a", 18)
+  burst(at, { count: 14, colors: GOLD, vy: -9, speed: 9, size: 20 })
+  shakeBy(12)
+}
+const CHINA = SHOT_COLORS.plate
+const SILK = ["#f0ea9a", "#fff6c4", "#8a68d8"]
+/** Over the Butlerfly, and what is on his hand. */
+const overHead = ({ x, y }: At) => ({ x, y: y - 190 })
+const atTray = ({ x, y }: At) => ({ x, y: y - 120 })
 
 /** What foes do beside their moods, by the word that they have for it. */
 const antics: Readonly<
@@ -108,6 +130,126 @@ const antics: Readonly<
       burst(at, { count: 8, colors: ECHO, speed: 9, size: 18, life: 28 })
       say("WHAT?!", { x: at.x, y: at.y - 74 }, { color: ECHO[0], size: 0.9 })
       shakeBy(7)
+    },
+  },
+  insomniarch: {
+    wakes(at, { ring, say }) {
+      ring(over(at, -40), 150, NIGHTLY, 18)
+      say("WHO is WALKING?", over(at, 20), { color: CREAM, size: 1.05 })
+    },
+    listens(at, { ring, say }) {
+      ring(at, 90, NIGHTLY, 14)
+      say("hm?", over(at, 90), { color: CREAM, size: 0.8 })
+    },
+    wonders(at, { ring, say }) {
+      ring(at, 120, ["#ff7a3a", "#ffe0a0"], 12)
+      // All of it is to be read, also at a wall.
+      const x = Math.min(Math.max(at.x, 200), 1720)
+      say("WHAT?!", { x, y: at.y - 90 }, { color: "#ffb27a", size: 0.95 })
+    },
+    shrugs: (at, { say }) =>
+      say("Nobody.", over(at, 10), { color: CREAM, size: 0.85 }),
+    deafened(at, { ring, burst, glow, crack, say, shakeBy }) {
+      const ear = over(at, -40)
+      ring(ear, 190, NIGHTLY, 20)
+      glow(ear, 200, "#ffd878", 16)
+      crack(ear, { way: 0, reach: 130, colors: GOLD, count: 8 })
+      burst(ear, { count: 12, colors: NIGHTLY, vy: -5, speed: 10, size: 22 })
+      say("My EAR!", over(at, 20), { color: "#ffe08a", size: 1.05 })
+      shakeBy(11)
+    },
+    dozes(at, { burst, glow, say }) {
+      glow(at, 190, "#cfdcff", 26)
+      const wool = { colors: WOOLLY, gravity: -0.03, life: 60 }
+      burst(at, { count: 10, vy: -3, speed: 4, size: 22, ...wool })
+      say("z z z", over(at, 10), { color: "#cfe0ff", size: 1 })
+    },
+    loses: (at, { say }) =>
+      say("Now I have to start again!", over(at, 10), {
+        color: "#ffb27a",
+        size: 0.85,
+      }),
+    counts: (at, { say }) =>
+      say("One... two...", over(at, 10), { color: CREAM, size: 0.8 }),
+    cracks(at, { ring, burst, crack, shakeBy }) {
+      ring(at, 170, NIGHTLY, 18)
+      crack(at, { way: 0, reach: 120, colors: [WHITE, ...GOLD], count: 8 })
+      burst(at, { count: 16, colors: NIGHTLY, vy: -9, speed: 11, size: 26 })
+      shakeBy(12)
+    },
+    snuffs(at, { dust, ring, shakeBy }) {
+      dust(at, { count: 9, speed: 9, size: 28, vy: -2 })
+      ring(at, 100, ["#ffe08a", "#fff6c0"], 10)
+      shakeBy(9)
+    },
+    leaps: (at, { dust }) => dust(at, { count: 4, speed: 4, size: 18, vy: -1 }),
+    rings(at, { ring, shakeBy }) {
+      ring(at, 150, ["#ffd878", WHITE], 14)
+      shakeBy(5)
+    },
+  },
+  butlerfly: {
+    wakes(at, { ring, say }) {
+      ring(atTray(at), 70, CHINA, 14)
+      say("Dinner! Send nothing back!", overHead(at), {
+        color: CREAM,
+        size: 1.05,
+      })
+    },
+    serves(at, { ring }) {
+      ring({ x: at.x, y: at.y - 70 }, 40, CHINA, 8)
+    },
+    lays(at, { ring, dust }) {
+      ring(at, 44, ["#9ab8ff", WHITE], 10)
+      dust(at, { count: 3, speed: 4, size: 14, vy: -1 })
+    },
+    catches(at, { ring, glow, say, shakeBy }) {
+      ring(atTray(at), 76, CHINA, 12)
+      glow(atTray(at), 110, "#bcd0ff", 10)
+      say("Got it!", overHead(at), { color: CREAM, size: 0.8 })
+      shakeBy(4)
+    },
+    heaves(at, { ring, glow, say, shakeBy }) {
+      ring(atTray(at), 110, CHINA, 14)
+      glow(atTray(at), 150, "#bcd0ff", 12)
+      say("Oof! Got it!", overHead(at), { color: CREAM, size: 0.95 })
+      shakeBy(8)
+    },
+    totters(at, { ring, glow, say }) {
+      ring(atTray(at), 130, GOLD, 16)
+      glow(atTray(at), 170, "#ffe27a", 16)
+      say("Oh no! Oh no!", overHead(at), { color: "#ffe27a", size: 1.1 })
+    },
+    crashes(at, { burst, crack, ring, shakeBy }) {
+      const top = atTray(at)
+      crack(top, { way: 0, reach: 150, colors: CHINA, count: 10 })
+      ring(top, 170, CHINA, 16)
+      burst(top, { count: 26, colors: CHINA, vy: -9, speed: 12, size: 26 })
+      shakeBy(18)
+    },
+    rises(at, { dust, say }) {
+      dust(footOf(at), { count: 6, speed: 6, size: 22, vy: -2 })
+      say("Saved one!", overHead(at), { color: CREAM, size: 0.85 })
+    },
+    /** His coat splits, and out come his tails. */
+    opens(at, { burst, ring, glow, say }) {
+      burst(at, { count: 18, colors: SILK, vy: -5, speed: 9, size: 24 })
+      ring(at, 170, SILK, 18)
+      glow(at, 190, SILK[0], 16)
+      say("Pardon my tails!", overHead(at), { color: CREAM, size: 1 })
+    },
+    lights(at, { burst, glow, say, shakeBy }) {
+      burst(at, { count: 16, colors: FIRE, vy: -9, speed: 7, gravity: -0.05 })
+      glow(at, 200, FIRE[0], 20)
+      say("Time for dessert!", overHead(at), { color: CREAM, size: 1 })
+      shakeBy(8)
+    },
+    grips(at, { ring }) {
+      ring({ x: at.x, y: at.y - 60 }, 70, ["#ff8a5a", CREAM], 16)
+    },
+    pulls(at, { dust, say }) {
+      dust(footOf(at), { count: 7, speed: 9, size: 24, vy: -2 })
+      say("Ta-da!", overHead(at), { color: CREAM, size: 0.9 })
     },
   },
   bridegone: {
@@ -337,6 +479,91 @@ const antics: Readonly<
       ring(eye, 120, ["#bfe8ff", WHITE], 14)
       burst(eye, { count: 8, colors: HAIR, vy: -3, speed: 7, size: 18 })
       say("ow!", { x: at.x, y: at.y - 120 }, { color: "#bfe8ff", size: 0.8 })
+    },
+  },
+  notarantula: {
+    "looks up"(at, { say, burst }) {
+      burst(at, { count: 6, colors: PAPER, vy: -7, speed: 6, size: 22 })
+      say("An heir! At last!", overHer(at), { color: CREAM, size: 1.05 })
+    },
+    // What she reads, and nobody else is named in it.
+    "reads bath": (at, { say }) => say("one bath for you!", overHer(at), READS),
+    "reads carpet": (at, { say }) =>
+      say("the good carpet for you!", overHer(at), READS),
+    "reads silver": (at, { say }) =>
+      say("the silver for you!", overHer(at), READS),
+    "reads cat": (at, { say }) => say("the cat for you!", overHer(at), READS),
+    "reads tea": (at, { say }) => say("you get my tea?!", overHer(at), READS),
+    "reads mine": (at, { say }) => say("for me?!", overHer(at), GLAD),
+    turns(at, { ring, glow, burst, shakeBy }) {
+      ring(at, 120, ["#ffd25a", WHITE], 12)
+      glow(at, 170, "#ffd25a", 12)
+      burst(at, { count: 9, colors: PAPER, vy: -5, speed: 8, size: 22 })
+      shakeBy(6)
+    },
+    // A page that was hers, and now is the hero's: that is seldom clever.
+    takes(at, { ring, burst, shakeBy }) {
+      ring(at, 110, WAXY, 12)
+      burst(at, { count: 7, colors: PAPER, vy: -5, speed: 7, size: 20 })
+      shakeBy(5)
+    },
+    dry({ x, y }, { burst, say }) {
+      burst({ x, y: y + 66 }, { count: 4, colors: WAXY, speed: 5, size: 12 })
+      say("the wax is dry!", { x, y: y - 140 }, { color: CREAM, size: 0.7 })
+    },
+    returned(at, { ring, crack, dust, shakeBy }) {
+      ring(at, 110, ["#d9ff7a", WHITE], 12)
+      crack(at, { way: 0, reach: 110, colors: ["#d9ff7a", WHITE], count: 7 })
+      dust({ x: at.x, y: at.y + 56 }, { count: 7, speed: 8, size: 26, vy: -2 })
+      shakeBy(8)
+    },
+    bumped(at, { say, burst, shakeBy }) {
+      burst(at, { count: 10, colors: WAXY, vy: -8, speed: 8, size: 20 })
+      say("Return to sender?!", overHer(at), { color: CREAM, size: 0.85 })
+      shakeBy(10)
+    },
+    "gets bath"(at, tools) {
+      isGiven(at, tools)
+      tools.say("A bath! It nearly fits!", overHer(at), GLAD)
+    },
+    "gets carpet"(at, tools) {
+      isGiven(at, tools)
+      tools.say("So warm! For ME?", overHer(at), GLAD)
+    },
+    "gets silver"(at, tools) {
+      isGiven(at, tools)
+      tools.say("Spoons! I have eight hands!", overHer(at), GLAD)
+    },
+    "gets cat"(at, tools) {
+      isGiven(at, tools)
+      tools.say("it sat on ME!", overHer(at), GLAD)
+    },
+    lands(at, { dust, burst, ring, shakeBy }) {
+      dust(at, { count: 14, speed: 12, size: 34, vy: -2 })
+      burst(at, { count: 14, colors: WATER, vy: -12, speed: 9, size: 22 })
+      ring(at, 170, WATER, 14)
+      shakeBy(14)
+    },
+    pounces(at, { dust }) {
+      dust(at, { count: 6, speed: 7, size: 22, vy: -1 })
+    },
+    sips(at, { say }) {
+      say("ahh! now then!", overHer(at), READS)
+    },
+    serves(at, { glow, ring }) {
+      glow(at, 150, "#ffd25a", 14)
+      ring(at, 90, GOLD, 12)
+    },
+    sighs(at, { say }) {
+      say("back to you!", overHer(at), { color: CREAM, size: 0.8 })
+    },
+    "can't hear"(at, { say }) {
+      say("closer! I hear nothing!", overHer(at), { color: CREAM })
+    },
+    cracks(at, { say, burst, shakeBy }) {
+      burst(at, { count: 16, colors: WAXY, vy: -9, speed: 11, size: 24 })
+      say("There is a codicil!", overHer(at), { color: CREAM, size: 1.05 })
+      shakeBy(9)
     },
   },
   stenotaph: {

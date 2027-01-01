@@ -12,6 +12,7 @@ import {
   SLOPES,
 } from "./grid"
 import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
+import { layPlate } from "./foes/butlerflyTray"
 import { knockHoop } from "./foes/hundredwightRing"
 import { hop } from "./foes/mothball"
 import { tell } from "./furniture/piece"
@@ -146,6 +147,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
   if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look === "ounce") lieInPan(run, shot)
   if (shot.look === "mothball") hop(run, shot)
+  if (shot.look === "plate") layPlate(run, shot)
   if (!["gust", "crown", "pin"].includes(shot.look)) return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
@@ -156,14 +158,20 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 /** So fast it goes back, and what it does there, as a part of a blow. */
 const BATTED_SPEED = 23
 const BATTED: Partial<Record<ShotLook, number>> = {
+  alarm: 1.6,
   boot: 1.5,
+  cloche: 0.5,
   slipper: 1.5,
   honk: 1,
   mothball: 1.2,
   ounce: 0.8,
+  plate: 0.4,
   pillow: 1,
+  pudding: 0.6,
   quill: 0.35,
+  sheep: 0.9,
   quaver: 1,
+  spoon: 1.1,
   squeal: 1,
 }
 

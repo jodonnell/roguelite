@@ -34,6 +34,13 @@ export const secrets = {
         break
     }
   },
+  ownThing({ what, words, x, y }, { burst, ring, glow, say }) {
+    say(words, { x, y }, { color: OPAL[3] })
+    if (what !== "found") return
+    ring({ x, y }, 130, OPAL)
+    glow({ x, y }, 240, OPAL[3])
+    burst({ x, y }, { count: 14, colors: OPAL, vy: -5, speed: 8, size: 18 })
+  },
   oddment(event, { burst, ring, glow, glint, say }) {
     switch (event.what) {
       case "opens":

@@ -21,6 +21,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "The Tollcrab keeps the tolls in its bell. That is why it sounds so full.",
     aim: "The Tollcrab runs at people. Jump, and be where it has already been.",
   },
+  butlerfly: {
+    fear: "The Butlerfly? Dropping something. He never has. Send his dishes back, and he has to catch them.",
+    worth:
+      "The Butlerfly never spent a tip. He never got one either, but he kept the saucer.",
+    aim: "The Butlerfly? Strike the plates back at him, and let the soup go by. With three in his hands, one tap will do.",
+  },
   eiderdowager: {
     fear: "The Eiderdowager? Her own voice. Send a honk back, and she has to swallow it.",
     worth: "The Eiderdowager is all down. But there are rings in the down.",
@@ -44,11 +50,23 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "The Bridegone had his wages sent after him. They haven't caught him.",
     aim: "The Bridegone drags his kettles after him. Hit those as he runs, and he is flat on his face.",
   },
+  insomniarch: {
+    fear: "The Insomniarch? A shout, right into the ear. Wait until he holds it out to you.",
+    worth:
+      "The Insomniarch keeps his gold in the mattress. It isn't as if he lies on it.",
+    aim: "The Insomniarch strikes where it was loud. Be loud, and be off. Or hold quite still.",
+  },
   hundredwight: {
     fear: "The Hundredwight? Going up. No, wait. Coming down.",
     worth:
       "The Hundredwight has never been paid. He took it all in brass weights.",
     aim: "The Hundredwight sits in one pan. Come down hard in the other. Then visit him, briefly.",
+  },
+  notarantula: {
+    fear: "The Notarantula? The cat. She can't get up while it sits on her.",
+    worth:
+      "The Notarantula keeps the small change of every will. That is three hundred years of it.",
+    aim: "The Notarantula reads out what you get. Hit one page, and she gets it herself. One, mind, and no more.",
   },
   stenotaph: {
     fear: "The Stenotaph? His own notes. Strike twice, step aside, and let him read it back.",

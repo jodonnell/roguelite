@@ -74,6 +74,8 @@ export const soundsOfRooms: Sounds = {
   friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
   oddment: (synth, { what }) => playOddment(synth, what),
+  ownThing: (synth, { what }) =>
+    playOddment(synth, what === "found" ? "opens" : "spoon"),
   lowSecret: (synth) => playOddment(synth, "opens"),
   sweep: (synth, { what }) => playSweep(synth, what),
   folk: (synth, { folk, what }) => playFolk(synth, folk, what),

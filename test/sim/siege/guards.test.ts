@@ -3,6 +3,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { LAST_PART } from "@/src/sim/parts"
+import { rooms } from "@/src/sim/rooms"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
@@ -66,13 +67,41 @@ describe("the way to a lord", () => {
     }
   })
 
-  it("never has more than two that shut in one part", () => {
+  it("never has more than two that shut in one part before the last", () => {
     const late = Array.from({ length: 12 }, (_, seed) =>
       newRun({ gone: 12, seed }),
     )
-    for (const run of [...RUNS, ...late, ...DEEPER.flat()]) {
+    const before = DEEPER.slice(0, -1).flat()
+    for (const run of [...RUNS, ...late, ...before]) {
       expect(shutIn(run).length).toBeLessThan(3)
     }
+  })
+
+  it("leaves nobody to run past on the only way through the last part", () => {
+    for (const run of DEEPER.at(-1)!) {
+      const open = run.castle.rooms.flatMap(({ template, away }, room) => {
+        const { siege, foes } = run.rooms[room]
+        const isOnWay = room !== run.castle.boss && !canGoAround(run, room)
+        const isFight = away > 0 && foes.length > 1
+        const isHall = rooms[template].kind === "hall"
+        return isHall && isFight && isOnWay && !siege?.gates.length
+          ? [template]
+          : []
+      })
+      expect(open).toEqual([])
+    }
+  })
+
+  it("has no more to fight there for who would have fought anyway", () => {
+    const counts = DEEPER.at(-1)!.map((run) => {
+      const small = run.rooms.filter(
+        ({ siege, screens }) =>
+          siege?.isGuard && screens.length < 2 && siege.waves.length > 0,
+      )
+      return small.length
+    })
+    // Two in each part have a second wave wherever they are, as before.
+    expect(Math.max(...counts)).toBeLessThan(3)
   })
 
   it("is guarded in nearly every castle, from the first one on", () => {

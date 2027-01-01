@@ -2,7 +2,7 @@ import type { Upgrade } from "./upgrade"
 
 export const nimbleWrists: Upgrade = {
   name: "Nimble Wrists",
-  does: "Swing faster, and knock shots back.",
+  does: "Swing faster, send bees faster, knock shots back.",
   joke: "Grandfather wound clocks. All of them. Daily.",
   brings: [
     "A little faster, and shots fly back.",
@@ -19,6 +19,7 @@ export const nimbleWrists: Upgrade = {
     stats.windup = Math.max(1, Math.round(stats.windup * part))
     stats.recovery = Math.round(stats.recovery * part)
     stats.fireflyRest = Math.round(stats.fireflyRest * part)
+    stats.beeRest = Math.round(stats.beeRest * part)
     stats.returnsShots = true
     if (level >= 3) stats.allRound = true
   },

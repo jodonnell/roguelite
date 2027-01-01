@@ -171,3 +171,40 @@ export const drawStitches = (
     }
   }
 }
+
+/** How long each stitch is of those that lead to where a needle would hold. */
+const STITCH = 15
+const GAP = 13
+
+/**
+ * Where a needle would hold, over her: a seam that runs up to an eye to hang on by. It
+ * is there only as long as she aims, so that it says what the key would do.
+ */
+export const drawHold = (
+  g: Graphics,
+  from: PointData,
+  to: PointData,
+  time: number,
+) => {
+  const far = Math.max(1, Math.hypot(to.x - from.x, to.y - from.y))
+  const [x, y] = [(to.x - from.x) / far, (to.y - from.y) / far]
+  const size = 15 + Math.sin(time * 0.16) * 2
+  for (const [width, color] of [
+    [8, INK],
+    [4, YARN],
+  ] as const) {
+    for (
+      let at = GAP + ((time * 1.2) % (STITCH + GAP));
+      at < far - size - STITCH;
+      at += STITCH + GAP
+    ) {
+      g.moveTo(from.x + x * at, from.y + y * at).lineTo(
+        from.x + x * (at + STITCH),
+        from.y + y * (at + STITCH),
+      )
+    }
+    g.stroke({ color, width, cap: "round" })
+  }
+  g.circle(to.x, to.y, size).stroke({ color: INK, width: 11 })
+  g.circle(to.x, to.y, size).stroke({ color: CREAM, width: 5 })
+}

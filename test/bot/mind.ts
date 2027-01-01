@@ -1,12 +1,13 @@
-import { type Box, boxOf } from "@/src/sim/body"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   type Bee,
   hasHoney,
   HEARS,
+  HONEY_STEPS,
   HONEYED,
 } from "@/src/sim/heroes/knacks/bees/bee"
-import { pointedAt } from "@/src/sim/heroes/knacks/bees/order"
+import { inDipperReach, pointedAt } from "@/src/sim/heroes/knacks/bees/order"
 import { isWhirled } from "@/src/sim/heroes/knacks/bees/lift"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
@@ -41,7 +42,7 @@ import { ownStats } from "@/src/sim/heirs"
 import { tellKnack } from "@/src/sim/knack"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
-import { kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { clone } from "./clone"
 
 /** Those whose knack moves them, so that they are only foreseen with it. */
@@ -284,9 +285,16 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
 const STINGS = 8
 /** A bee that is sent stings by itself, and yet not always to the end. */
 const SENT_PART = 0.5
+/** Where there is no honey it bites once, and then lies there. */
+const WASTED = 0.3
+/** That they go for whoever struck at her is worth more than it costs to fetch them. */
+const AVENGED_WORTH = 10
 const TO_GUARD = 3
-/** From so far she still sends bees, and they hear her on their way. */
-export const SENDS_FROM = HEARS * 0.7
+/** What it is worth to run over one that lies there, and more if that makes a wall. */
+const FETCHED = 2.5
+const MAKES_WALL = 4
+/** Those that it only thinks away lie nowhere, and can't be fetched. */
+const NOWHERE = -1000
 /** With less than this left it wants to put on more of it. */
 const HONEY_LOW = 60
 
@@ -294,6 +302,8 @@ const HONEY_LOW = 60
 export type Swarm = Readonly<{
   /** After each step: what it is worth to have sent one at one of these. */
   step: (foes: readonly Foe[]) => number
+  /** Where her dipper is, if she has pointed in this step. */
+  dab: () => Box | null
   isUnder: () => boolean
   shields: () => number | null
 }>
@@ -304,35 +314,57 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
   const { hero } = mind
   const { bees } = knack
   const away = (bee: Bee | undefined) => {
-    if (bee) Object.assign(bee, { task: "down", taskSteps: 0 })
+    if (bee) Object.assign(bee, { task: "down", taskSteps: NOWHERE })
   }
   // Nobody is there in its thoughts, so those that are out would come home.
   for (const bee of bees) {
     if (bee.task === "out" || bee.task === "sting") away(bee)
   }
   const isThere = ({ task }: Bee) => task === "home" || task === "carry"
+  const lying = new Set(
+    bees.filter((bee) => bee.taskSteps >= 0 && bee.task === "down"),
+  )
+  const fetch = () => {
+    let worth = 0
+    for (const bee of lying) {
+      if (!isThere(bee)) continue
+      lying.delete(bee)
+      const isWall = bees.filter(isThere).length === TO_GUARD
+      worth += FETCHED + (isWall ? MAKES_WALL : 0)
+    }
+    return worth
+  }
   let strokes = hero.swings
+  let dabbed: Box | null = null
   return {
+    dab: () => dabbed,
     step(foes) {
-      if (hero.swings === strokes) return 0
+      dabbed = null
+      const fetched = fetch()
+      if (hero.swings === strokes) return fetched
       strokes = hero.swings
       // Who hangs right over her isn't ahead, unless she holds up as she points.
       const meant = pointedAt(hero, foes)
       const heard = meant && Math.abs(meant.x - hero.x) < HEARS ? [meant] : []
+      const reach = inDipperReach(hero, run.stats)
+      dabbed = reach
       const isNear = (foe: Foe) =>
-        Math.abs(foe.x - hero.x) - foe.width / 2 < run.stats.reach &&
-        foe.y > hero.y - hero.height * 1.3 &&
-        !hasHoney(knack, run.step + HONEY_LOW, foe.id)
+        boxesOf(foe).some((box) => overlaps(box, reach))
       const worth = run.stats.beeDamage * STINGS * SENT_PART
       // Honey is worth more than a bee, for as long as there is little left.
-      const honey = heard.some(isNear) ? worth * HONEYED : 0
+      const near = foes.filter(isNear)
+      const isLow = ({ id }: Foe) => !hasHoney(knack, mind.step + HONEY_LOW, id)
+      const honey = near.some(isLow) ? worth * HONEYED : 0
+      for (const { id } of near) knack.honey[id] = mind.step + HONEY_STEPS
       const next = bees.find(isThere)
-      if (heard.length === 0 || !next) return honey || -0.5
+      if (heard.length === 0 || !next) return fetched + (honey || -0.5)
       away(next)
       return (
+        fetched +
         honey +
-        worth *
-          (heard.some((f) => hasHoney(knack, run.step, f.id)) ? HONEYED : 1)
+        (heard.some(({ id }) => hasHoney(knack, mind.step, id))
+          ? worth * HONEYED
+          : WASTED)
       )
     },
     isUnder: () => isWhirled(knack),
@@ -340,7 +372,12 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
       const there = bees.filter(isThere)
       if (there.length < TO_GUARD) return null
       there.slice(0, TO_GUARD).forEach(away)
-      return LOST_COST
+      const honeyed = Object.keys(knack.honey)
+        .map(Number)
+        .find((id) => hasHoney(knack, mind.step, id))
+      if (honeyed === undefined) return LOST_COST
+      knack.honey[honeyed] = 0
+      return LOST_COST - AVENGED_WORTH
     },
   }
 }

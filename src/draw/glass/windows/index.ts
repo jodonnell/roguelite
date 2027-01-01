@@ -1,5 +1,6 @@
 import { bellTree } from "./bellTree"
 import { crackedBell } from "./crackedBell"
+import { familyTree } from "./familyTree"
 import { gooseFields } from "./gooseFields"
 import { kettleRiver } from "./kettleRiver"
 import { keyHeron } from "./keyHeron"
@@ -15,6 +16,7 @@ import { windOrgan } from "./windOrgan"
 export const windows = {
   bellTree,
   crackedBell,
+  familyTree,
   gooseFields,
   kettleRiver,
   keyHeron,

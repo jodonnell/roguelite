@@ -339,7 +339,8 @@ export const fuse: FurnitureLook = dimmed({
       view,
       trembling: [dragon],
       told({ what, x, y }) {
-        if (what === "lights") snap = 1
+        // It may also be lit further on, without the flint.
+        if (what === "lights" && x < homeX + CELL) snap = 1
         if (what !== "bursts") return
         for (let i = 0; i < flies.length; i += 1) {
           const way = (i / 50) * Math.PI * 2 + (i % 3) * 0.04

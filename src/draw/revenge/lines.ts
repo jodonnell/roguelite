@@ -63,6 +63,30 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     ],
     pleased: ["I did say no to #, too.", "Tell #: it isn't you, it's me."],
   },
+  notarantula: {
+    comes: [
+      "# was left a great deal. Above all my",
+      "To the heirs of #: one",
+      "As read to #: one",
+    ],
+    pleased: ["I still have #'s copy.", "# didn't read it either."],
+  },
+  insomniarch: {
+    comes: [
+      "I heard #. Then they heard my",
+      "# was loud, too. Shh. My",
+      "# is asleep now. That was my",
+    ],
+    pleased: ["# slept so well after that.", "Tell # I envy them."],
+  },
+  butlerfly: {
+    comes: [
+      "# sent nothing back. Here is my",
+      "# had seconds of my",
+      "Compliments of #: my",
+    ],
+    pleased: ["# didn't finish, either.", "I laid a place next to #."],
+  },
   stenotaph: {
     comes: [
       "See under #: my",

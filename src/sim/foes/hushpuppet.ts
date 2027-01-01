@@ -14,6 +14,7 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { isToldOf } from "./telltale"
 
 const GLIDE_SPEED = 2.1
 /** It comes so near to whoever it wants to hush, and no nearer. */
@@ -60,7 +61,8 @@ const fingerOf = ({ mood, moodSteps, x, y }: Foe): Part[] => {
 /** Who has just been loud: the hero, or a foe that strikes. */
 const loudOne = (foe: Foe, run: Run) => {
   const { hero, events, rooms, at } = run
-  if (isNear(foe, hero) && events.some(({ type }) => NOISES.includes(type))) {
+  const isHeard = isNear(foe, hero) || isToldOf(run, hero, HEARS)
+  if (isHeard && events.some(({ type }) => NOISES.includes(type))) {
     return hero
   }
   return rooms[at].foes.find(
@@ -115,7 +117,8 @@ const stare = (foe: Foe, run: Run) => {
 
 /**
  * A glove puppet that wants silence. Once its finger is up, a book falls on whoever
- * jumps, dashes or strikes, friend or foe. Hold still, and it nods off, or be loud
+ * jumps, dashes or strikes, friend or foe. An eavesdropper tells it what it is too far
+ * away to hear. Hold still, and it nods off, or be loud
  * where a book is wanted, and step aside.
  */
 export const hushpuppet: FoeKind = {
@@ -130,8 +133,8 @@ export const hushpuppet: FoeKind = {
   // Others go on while it stares: it is their noise that it minds as well.
   helps: true,
   gold: 14,
-  goesWith: ["candleback", "leaflet", "omnibus"],
-  bestWith: ["candleback"],
+  goesWith: ["candleback", "leaflet", "omnibus", "eavesdropper"],
+  bestWith: ["candleback", "eavesdropper"],
   softness: ({ mood, attack }) =>
     mood === "rest" && attack === NODS ? NODDING_SOFTNESS : 1,
   act(foe, run) {

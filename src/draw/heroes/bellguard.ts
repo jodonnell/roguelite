@@ -1,4 +1,7 @@
-import type { BellguardKnack } from "@/src/sim/heroes/knacks/bellguard"
+import {
+  type BellguardKnack,
+  MOST_TOLLS,
+} from "@/src/sim/heroes/knacks/bellguard"
 import type { Run } from "@/src/sim/state"
 import { between, line, type Painted, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -159,9 +162,10 @@ const bellOf = ({ hero }: Run): BellguardKnack | null =>
 export const tollsOf = (run: Run): number => {
   const knack = bellOf(run)
   if (!knack) return 0
-  const isCutting =
-    run.hero.move === "swing" &&
-    knack.mighty?.key === `swing ${run.hero.swings}`
+  const key = run.hero.move === "swing" ? `swing ${run.hero.swings}` : ""
+  // A blow that he has caught and not paid back yet rings in it as loud as can be.
+  if (knack.owed > 0 || knack.paying?.key === key) return MOST_TOLLS
+  const isCutting = knack.mighty?.key === key
   return Math.max(knack.tolls, isCutting ? (knack.mighty?.tolls ?? 0) : 0)
 }
 

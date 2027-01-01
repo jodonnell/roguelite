@@ -118,6 +118,8 @@ export const crumbailiff: FoeKind = {
   gold: 12,
   // They make heroes go where they shouldn't.
   goesWith: ["sloshpot", "biter"],
+  // It bowls with that one: see `pairs/skittles.ts`.
+  bestWith: ["sloshpot"],
   lastAct: letSlip,
   parts: ({ mood, attack, aimX, aimY }) =>
     mood === "strike" && attack === "roll"

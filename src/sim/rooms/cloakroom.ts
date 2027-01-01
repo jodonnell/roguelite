@@ -1,6 +1,6 @@
 import type { RoomTemplate } from "./template"
 
-/** Where the first heir of all comes in: a step to jump on, and boxes in the way. */
+/** Right behind the front hall, where the first heir of all learns to run: a step to jump on, and boxes in the way. */
 export const cloakroom: RoomTemplate = {
   kind: "first",
   name: "The Cloakroom",
@@ -19,9 +19,9 @@ export const cloakroom: RoomTemplate = {
 #......................#########
 #......................#########
 #......................#########
-#...........o.o................R
-#.........########.............R
-#..@......########...o..11.....R
+L...........o.o................R
+L.........########.............R
+L..@......########...o..11.....R
 ################################
 ################################
 ################################

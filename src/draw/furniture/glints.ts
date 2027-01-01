@@ -39,7 +39,10 @@ const star = (reach: number) => {
     const far = i % 2 ? waist : i % 4 ? reach * 0.62 : reach
     return [Math.sin(turn) * far, -Math.cos(turn) * far]
   }).flat()
-  return new Graphics()
+  const drawn = new Graphics()
+  // Pixi draws it with all else only if it is told to.
+  drawn.context.batchMode = "batch"
+  return drawn
     .circle(0, 0, reach * 0.44)
     .fill({ color: "#bfe4ff", alpha: 0.2 })
     .poly(points)

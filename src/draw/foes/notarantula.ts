@@ -1,0 +1,576 @@
+import { line, ring, spot, type Stroke, wash } from "../glass/brush"
+import { type Look, lampEye } from "../glass/gaze"
+import type { Glass, Shape } from "../glass/paintPart"
+import { limb, soften } from "../glass/shapes"
+import { creep, easeOut } from "../pose"
+import type { FoeGlass } from "./figure"
+
+/** Sealing wax, of which she is made, the vellum that she wears, and brass. */
+const WAX = "#b0409c"
+const WAX_LIT = "#d062b4"
+const WAX_DEEP = "#3c1068"
+const WAX_HIGH = "#ffc4ec"
+const VELLUM = "#fbeccb"
+const VELLUM_DEEP = "#9a6a9c"
+const VELLUM_HIGH = "#fffdf0"
+const BRASS = "#f0b23c"
+const BRASS_DEEP = "#9a4a3c"
+const BRASS_HIGH = "#fff6c0"
+const NIGHT = "#1a0a2c"
+const INK = "#4a5cd8"
+
+const wax = (strokes: readonly Stroke[] = [], round = 12) => ({
+  deep: WAX_DEEP,
+  high: WAX_HIGH,
+  round,
+  strokes,
+})
+const vellum = (strokes: readonly Stroke[] = [], round = 7) => ({
+  deep: VELLUM_DEEP,
+  high: VELLUM_HIGH,
+  round,
+  strokes,
+})
+
+const disc = (x: number, y: number, a: number, b = a) =>
+  ring(x, y, a, b).slice(0, 24)
+
+/** Four pairs of spectacles, one over the other: from her good eyes to her worst. */
+const PAIRS = [
+  { y: -19, aside: 20, size: 13 },
+  { y: -43, aside: 17, size: 9.4 },
+  { y: -61, aside: 13.5, size: 7 },
+  { y: -75, aside: 10, size: 5 },
+]
+
+/**
+ * What she is the notary with: a ball of sealing wax, as large as herself, with her own
+ * seal pressed into it, as nobody else has ever asked for that.
+ */
+const belly: Glass = [
+  {
+    points: soften([
+      -4, -66, 34, -60, 60, -32, 66, 4, 54, 38, 30, 56, 22, 74, 12, 60, -8, 64,
+      -18, 82, -30, 58, -52, 42, -66, 8, -62, -30, -38, -58,
+    ]),
+    colors: [WAX],
+    light: 1.16,
+    outer: 6,
+    painted: wax(
+      [
+        line([-44, -34, -26, -50, -4, -56], 6, { paint: "light" }),
+        line([-52, -14, -50, -24], 5, { paint: "light" }),
+        wash([-40, 40, 0, 52, 40, 36], 13, 0.4),
+      ],
+      30,
+    ),
+  },
+  {
+    points: disc(-2, 0, 41, 39),
+    colors: [WAX_LIT],
+    light: 1.16,
+    outer: 4,
+    painted: wax(
+      [
+        line(ring(-2, 0, 33, 31), 2.6, { strength: 0.55, width: [2.6] }),
+        // Four pairs of eyes, and a mouth that doesn't expect anything.
+        ...[14, 2, -8, -16].flatMap((y, i) =>
+          [-1, 1].map((side) =>
+            spot(disc(-2 + side * (11 - i * 2), y - 2, 5.6 - i * 1.1), "ink", {
+              strength: 0.75,
+            }),
+          ),
+        ),
+        line([-10, 24, -2, 21, 6, 24], 3),
+      ],
+      8,
+    ),
+  },
+]
+
+/** The bodice in which all of her legs meet. */
+const chest: Glass = [
+  {
+    points: soften([
+      -30, -34, 0, -42, 28, -32, 36, -4, 26, 26, 2, 36, -26, 24, -36, -4,
+    ]),
+    colors: [WAX],
+    light: 1.06,
+    outer: 6,
+    painted: wax(
+      [-10, 4, 18].map((y) => spot(disc(3, y, 3.6), BRASS)),
+      15,
+    ),
+  },
+]
+
+/** The bands that all of her trade wear, and no one else. */
+const bands: Glass = [
+  {
+    points: [-20, -6, 0, -11, 20, -6, 16, 7, 0, 3, -16, 7],
+    colors: [VELLUM],
+    light: 1.3,
+    outer: 4.4,
+    painted: vellum(),
+  },
+  ...([-1, 1] as const).map((side) => ({
+    points: [side * 2, 2, side * 13, 4, side * 19, 41, side * 4, 42],
+    colors: [VELLUM],
+    light: 1.3,
+    outer: 4.4,
+    isSharp: true,
+    painted: vellum([
+      line([side * 8, 10, side * 10, 34], 2.2, { strength: 0.5 }),
+    ]),
+  })),
+]
+
+/** Hair as high as a heap of files, for all of her spectacles to lean on. */
+const head: Glass = [
+  {
+    points: soften([
+      -40, 2, -46, -26, -36, -52, -27, -80, -10, -97, 12, -97, 28, -80, 37, -52,
+      46, -26, 40, 2, 18, 13, -18, 13,
+    ]),
+    colors: [VELLUM],
+    light: 1.16,
+    outer: 6,
+    painted: vellum(
+      [
+        // Her hair goes up at both sides.
+        ...([-1, 1] as const).flatMap((side) => [
+          line([side * 40, -12, side * 36, -46, side * 21, -84], 3.4),
+          line([side * 44, -24, side * 37, -56, side * 26, -76], 2.4, {
+            strength: 0.6,
+          }),
+        ]),
+        line([-9, 3, 0, 0, 9, 3], 3.6),
+        line([-3, 8, 4, 8], 2, { strength: 0.6 }),
+      ],
+      16,
+    ),
+  },
+]
+
+/** A knot, with the pens in it that she can't find. */
+const knot: Glass = [
+  ...[
+    { from: [-4, 4], to: [-34, -22], way: -1 },
+    { from: [4, 4], to: [36, -16], way: 1 },
+  ].map(({ from, to, way }): Shape => ({
+    points: limb(
+      [...from, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2 - 3 * way, ...to],
+      [2.4, 7, 1.6],
+    ),
+    colors: [INK],
+    light: 1.25,
+    outer: 4,
+    painted: {
+      deep: "#1a1470",
+      high: "#dce6ff",
+      round: 4,
+      strokes: [line([...from, ...to], 1.8)],
+    },
+  })),
+  {
+    points: disc(0, 0, 17, 14),
+    colors: [VELLUM],
+    light: 1.2,
+    outer: 5,
+    painted: vellum([line([-10, 4, -2, -8, 9, -4, 6, 5, -2, 3], 2.6)]),
+  },
+]
+
+const eyesIn = (looks: readonly Look[], isHot = false): Glass =>
+  PAIRS.flatMap(({ y, aside, size }, i) => [
+    {
+      points: limb([-aside, y - 2, 0, y - 5, aside, y - 2], [2, 2.4, 2]),
+      colors: [BRASS],
+      light: 1.2,
+      outer: 2,
+      painted: { deep: BRASS_DEEP, high: BRASS_HIGH, round: 2 },
+    },
+    ...([-1, 1] as const).flatMap((side): Shape[] => [
+      {
+        points: disc(side * aside, y, size * 1.42),
+        colors: [BRASS],
+        light: 1.25,
+        outer: 3,
+        painted: { deep: BRASS_DEEP, high: BRASS_HIGH, round: 3 },
+      },
+      {
+        points: disc(side * aside, y, size * 1.14),
+        colors: [NIGHT],
+        light: 0.6,
+        outer: 0,
+        painted: {},
+      },
+      ...lampEye(
+        {
+          x: side * aside,
+          y,
+          size: size * 0.9,
+          color: isHot ? "#ff4a24" : "#8fe070",
+          high: isHot ? "#ffc070" : "#f6ffd0",
+          inward: side < 0 ? 1 : -1,
+        },
+        looks[i % looks.length],
+      ),
+    ]),
+  ])
+
+const LOOKS = {
+  calm: eyesIn(["calm"]),
+  sly: eyesIn(["calm", "sly"]),
+  asleep: eyesIn(["shut", "shut", "tired", "shut"]),
+  reads: eyesIn(["angry", "angry", "sly"], true),
+  wide: eyesIn(["wide"]),
+  tired: eyesIn(["tired"]),
+  dazed: eyesIn(["dazed", "wide"]),
+}
+
+/** From her hip to her knee: the holder of a pen. */
+const thighOf = (long: number, isNear: boolean): Glass => [
+  {
+    points: limb([-2, 0, long * 0.5, 0, long, 0], [10, 9, 7]),
+    colors: isNear ? [WAX_LIT] : [WAX],
+    light: isNear ? 1.2 : 0.86,
+    outer: 5,
+    painted: wax(
+      [line([long * 0.2, -3, long * 0.8, -2], 2.6, { paint: "light" })],
+      7,
+    ),
+  },
+]
+/** From her knee to the floor: the pen itself, and its nib, which is never dry. */
+const penOf = (long: number, isNear: boolean): Glass => [
+  {
+    points: limb([-3, 0, long * 0.4, 0, long - 30, 0], [8, 7.4, 6]),
+    colors: isNear ? [VELLUM] : ["#cfaec8"],
+    light: isNear ? 1.24 : 0.84,
+    outer: 5,
+    painted: vellum(
+      [line([8, -2, long * 0.6, -2], 2.4, { paint: "light" })],
+      6,
+    ),
+  },
+  {
+    points: [
+      long - 34, -8, long - 22, -8.5, long - 1, 0, long - 22, 8.5, long - 34, 8,
+    ], // prettier-ignore
+    colors: [BRASS],
+    light: isNear ? 1.25 : 0.9,
+    outer: 4.4,
+    isSharp: true,
+    painted: {
+      deep: BRASS_DEEP,
+      high: BRASS_HIGH,
+      round: 5,
+      strokes: [
+        line([long - 25, 0, long - 3, 0], 2.2),
+        spot([long - 11, -4, long - 1, 0, long - 11, 4], INK),
+      ],
+    },
+  },
+]
+
+/** The pen that she writes with, a whole feather. */
+const quill: Glass = [
+  {
+    points: [
+      0, 3, 14, -20, 18, -46, 34, -72, 52, -86, 50, -62, 40, -38, 24, -18, 4, 5,
+    ], // prettier-ignore
+    colors: [INK, "#7c90f4"],
+    light: 1.3,
+    outer: 4.6,
+    cut: (x, y) => (x * 0.9 + y > -24 ? 0 : 1),
+    inner: 2,
+    painted: {
+      deep: "#1a1470",
+      high: "#e6ecff",
+      round: 9,
+      strokes: [
+        line([2, 3, 22, -30, 50, -82], 2.6, { paint: "light" }),
+        line([30, -40, 41, -42], 2),
+        line([24, -26, 34, -28], 2),
+      ],
+    },
+  },
+]
+
+/*
+ * Her legs: where each begins, where its knee is and where it stands, all from the
+ * middle of her feet. What she hits with isn't among them, as she hits nobody.
+ */
+const STANDS = [
+  { name: "farA", hip: [-16, -104], knee: [-92, -158], foot: [-126, -4] },
+  { name: "farB", hip: [18, -104], knee: [88, -156], foot: [112, -4] },
+  { name: "farC", hip: [22, -100], knee: [122, -128], foot: [158, -4] },
+  { name: "nearA", hip: [-18, -92], knee: [-118, -138], foot: [-162, 0] },
+  { name: "nearB", hip: [-10, -84], knee: [-62, -122], foot: [-76, 0] },
+  { name: "nearC", hip: [14, -84], knee: [62, -126], foot: [66, 0] },
+] as const
+
+const legsIn = (isNear: boolean) =>
+  Object.fromEntries(
+    STANDS.filter(({ name }) => name.startsWith("near") === isNear).flatMap(
+      ({ name, hip, knee, foot }) => {
+        const [x, y] = [knee[0] - hip[0], knee[1] - hip[1]]
+        const [right, down] = [foot[0] - knee[0], foot[1] - knee[1]]
+        const turn = Math.atan2(y, x)
+        return [
+          [
+            `${name}Hip`,
+            {
+              isLost: true,
+              at: hip,
+              points: turn,
+              glass: turnedBy(thighOf(Math.hypot(x, y), isNear), turn),
+            },
+          ],
+          [
+            `${name}Pen`,
+            {
+              isLost: true,
+              on: `${name}Hip`,
+              at: [x, y] as const,
+              points: Math.PI / 2,
+              glass: turnedBy(
+                penOf(Math.hypot(right, down), isNear),
+                Math.atan2(down, right),
+              ),
+            },
+          ],
+        ] as const
+      },
+    ),
+  )
+
+/** The same glass, turned about its 0, 0, with all that is painted on it. */
+const turnedBy = (glass: Glass, turn: number): Glass => {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)]
+  const turned = (points: readonly number[]) => {
+    const found: number[] = []
+    for (let i = 0; i < points.length; i += 2) {
+      const [x, y] = [points[i], points[i + 1]]
+      found.push(x * c - y * s, x * s + y * c)
+    }
+    return found
+  }
+  return glass.map((shape) => ({
+    ...shape,
+    points: turned(shape.points),
+    painted: {
+      ...shape.painted,
+      strokes: shape.painted?.strokes?.map((stroke) => ({
+        ...stroke,
+        points: turned(stroke.points),
+      })),
+    },
+  }))
+}
+
+const ARM = { upper: 52, fore: 50 }
+const upperArm = turnedBy(thighOf(ARM.upper, true), Math.PI / 2)
+const foreArm = turnedBy(penOf(ARM.fore, true), Math.PI / 2)
+const gone = { wide: -1, tall: -1 }
+
+/** Both of her hands: how far each is lifted ahead, and how far its elbow is bent. */
+const hands = (
+  near: number,
+  far: number,
+  nearFore = 0,
+  farFore = nearFore,
+) => ({
+  nearArm: { turn: -near },
+  farArm: { turn: -far },
+  nearFore: { turn: -nearFore },
+  farFore: { turn: -farFore },
+})
+
+/**
+ * The notary of the family, a spider whose legs are pens. What she hands out and what she
+ * was left is in `src/draw/furniture/testament.ts`.
+ */
+export const notarantula: FoeGlass = {
+  scale: 1,
+  scatters: 2,
+  gives: 0.6,
+  glow: { color: "#ffd0f0", floor: "#e8a0e0" },
+  parts: {
+    ...legsIn(false),
+    farArm: {
+      isLost: true,
+      at: [8, -118],
+      late: 0.12,
+      points: Math.PI / 2,
+      glass: upperArm,
+    },
+    farFore: {
+      isLost: true,
+      on: "farArm",
+      at: [0, ARM.upper],
+      late: 0.16,
+      points: Math.PI / 2,
+      glass: foreArm,
+    },
+    belly: { isLost: true, at: [-42, -92], late: 0.12, glass: belly },
+    ...legsIn(true),
+    chest: { isLost: true, at: [16, -100], glass: chest },
+    head: { isLost: true, on: "chest", at: [6, -32], late: 0.1, glass: head },
+    bands: {
+      isLost: true,
+      on: "chest",
+      at: [6, -16],
+      late: 0.2,
+      points: Math.PI / 2,
+      glass: bands,
+    },
+    knot: { isLost: true, on: "head", at: [1, -98], hops: 0.12, glass: knot },
+    eyes: {
+      isLost: true,
+      on: "head",
+      at: [5, 0],
+      blinks: true,
+      looks: {
+        idle: LOOKS.calm,
+        "idle wake": LOOKS.asleep,
+        "idle crack": LOOKS.dazed,
+        "idle write": LOOKS.sly,
+        windup: LOOKS.reads,
+        "windup tea": LOOKS.calm,
+        strike: LOOKS.reads,
+        "strike tea": LOOKS.calm,
+        rest: LOOKS.sly,
+        "rest round": LOOKS.tired,
+        "rest touched": LOOKS.wide,
+      },
+    },
+    nearArm: {
+      isLost: true,
+      at: [34, -116],
+      late: 0.1,
+      points: Math.PI / 2,
+      glass: upperArm,
+    },
+    nearFore: {
+      isLost: true,
+      on: "nearArm",
+      at: [0, ARM.upper],
+      late: 0.14,
+      points: Math.PI / 2,
+      glass: foreArm,
+    },
+    quill: {
+      isLost: true,
+      on: "nearFore",
+      at: [0, ARM.fore - 8],
+      glass: quill,
+    },
+  },
+  poses: {
+    idle: { pose: hands(0.7, 0.5, 1.2), steps: 10 },
+    // She has fallen asleep over her papers, as nobody has come for so long.
+    "idle wake": {
+      pose: {
+        chest: { turn: 0.3, y: 10 },
+        head: { turn: 0.25, y: 6 },
+        belly: { y: 8 },
+        ...hands(0.35, 0.2, 0.9),
+      },
+    },
+    "idle write": {
+      pose: { ...hands(1, 0.7, 1.1, 0.9), chest: { y: 8 } },
+      steps: 9,
+    },
+    "idle crack": {
+      pose: {
+        ...hands(2.5, 2.2, 0.5),
+        head: { turn: -0.25, y: 4 },
+        knot: { y: -2, turn: 0.4 },
+      },
+      steps: 5,
+    },
+    // She lifts her pen, and reads it out.
+    windup: {
+      pose: {
+        ...hands(1.9, 1.1, 0.25, 1),
+        chest: { turn: -0.1, y: -6 },
+        head: { turn: -0.08 },
+      },
+      steps: 20,
+      ease: creep,
+    },
+    "windup tea": {
+      pose: { ...hands(1.3, 1.1, 1.1), head: { turn: 0.06 } },
+      steps: 14,
+      ease: easeOut,
+    },
+    // That is how it is to be.
+    strike: {
+      pose: {
+        ...hands(1.35, 0.9, 0.1, 0.4),
+        chest: { turn: 0.16, y: 4 },
+        head: { turn: 0.06 },
+      },
+      steps: 4,
+    },
+    rest: {
+      pose: { ...hands(0.5, 0.3, 0.8), head: { turn: 0.05 } },
+      steps: 10,
+    },
+    "rest round": {
+      pose: {
+        ...hands(1.5, 0.3, 1.5, 0.8),
+        head: { turn: 0.16, y: 5 },
+        chest: { y: 8 },
+      },
+      steps: 9,
+      ease: easeOut,
+    },
+    // With both arms around it. Nobody had told her what one does with a present.
+    "rest touched": {
+      pose: {
+        ...hands(1.15, 1.05, 1.5),
+        chest: { turn: 0.06, y: 14 },
+        belly: { y: 14 },
+        head: { turn: 0.2 },
+      },
+      steps: 7,
+      ease: easeOut,
+    },
+  },
+  stirs({ foe, time, walked }) {
+    const { attack, mood } = foe
+    const isWalking = Math.abs(foe.vx) > 1
+    const legs = Object.fromEntries(
+      STANDS.flatMap(({ name, hip, knee }, i) => {
+        const phase = walked / 26 + (i % 2) * Math.PI + i * 0.5
+        const lifts = isWalking ? Math.max(0, Math.sin(phase)) * 0.3 : 0
+        const way = knee[0] < hip[0] ? 1 : -1
+        const swings = isWalking ? Math.cos(phase) * 0.14 : 0
+        return [
+          [`${name}Hip`, { turn: way * lifts }],
+          [`${name}Pen`, { turn: swings - way * lifts }],
+        ]
+      }),
+    )
+    const isWriting = attack === "write" && mood === "idle"
+    const isHeld = attack === "touched"
+    const breathes = Math.sin(time / (attack === "wake" ? 34 : 22))
+    const rocks = isHeld ? Math.sin(time / 13) * 0.07 : 0
+    const isShaken = attack === "crack" ? Math.sin(time * 2) * 3 : 0
+    const reads = mood === "windup" ? Math.sin(time / 4) * 0.03 : 0
+    return {
+      ...legs,
+      all: { x: isShaken },
+      belly: { tall: breathes * 0.025, wide: -breathes * 0.015, turn: rocks },
+      chest: { turn: rocks },
+      head: { turn: reads - rocks * 0.5, y: breathes * 1.5 },
+      nearFore: { turn: isWriting ? Math.sin(time / 2.4) * 0.3 : 0 },
+      nearArm: { turn: isWriting ? Math.sin(time / 7) * 0.12 : 0 },
+      quill: isHeld ? gone : {},
+    }
+  },
+  splinters: [WAX, VELLUM, BRASS, INK],
+}
