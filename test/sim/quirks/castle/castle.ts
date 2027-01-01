@@ -71,15 +71,19 @@ const canWin = (heir: Heir, random: number): boolean => {
   return run.ending === "won"
 }
 
-/** Those of the pairs that are for one of the files, from 0 on. */
+/**
+ * Those of the pairs that are for one of the files, from 0 on. If a castle isn't won, the
+ * test is tried again with the next one, so that each castle has its own time.
+ */
 export const testCastles = (file: number) => {
   describe("a castle can be won", () => {
-    it.each(pairs.filter((_, i) => i % FILES === file))(
+    it.for(pairs.filter((_, i) => i % FILES === file))(
       "by a $hero with $quirk and $second",
-      ({ random, ...heir }) => {
+      { retry: CASTLES - 1 },
+      ({ random, ...heir }, { task }) => {
+        const tried = task.result?.retryCount ?? 0
         const named = { name: "Wren Vellum", ...heir }
-        const tries = Array.from({ length: CASTLES }, (_, i) => random + i * 50)
-        expect(tries.some((castle) => canWin(named, castle))).toBe(true)
+        expect(canWin(named, random + tried * 50)).toBe(true)
       },
     )
   })
