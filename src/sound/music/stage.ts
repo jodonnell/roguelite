@@ -70,6 +70,7 @@ export const createStage = (
     { disableNormalization: true },
   )
   let deepSeat = gainTo(DEEP_LEVEL, dry)
+  let carvedUntil = 0
 
   return {
     play: (group: GroupName, line: string, note: Note) =>
@@ -106,11 +107,12 @@ export const createStage = (
       const wanted = GREY_BY * (1 - color)
       grey.gain.setTargetAtTime(wanted, context.currentTime, seconds)
     },
-    /** Makes way for a warning. */
+    /** Makes way for a warning. A blow in the midst of it doesn't end that. */
     carve(at: number, seconds: number) {
+      carvedUntil = Math.max(carvedUntil, at + seconds)
       way.gain.cancelScheduledValues(at)
       way.gain.setTargetAtTime(CARVED_BY, at, 0.04)
-      way.gain.setTargetAtTime(0, at + seconds, 0.35)
+      way.gain.setTargetAtTime(0, carvedUntil, 0.35)
     },
   }
 }
