@@ -37,7 +37,6 @@ import type { Siege } from "./siege"
 import type { Shot } from "./shots"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
-import type { Stand } from "./stands"
 import type { Stats } from "./stats"
 import type { Trap } from "./traps/trap"
 import type { Levels, UpgradeName } from "./upgrades"
@@ -84,7 +83,6 @@ export type Room = {
   threshold: Box | null
   /** The cells that have spikes, until those fold away. */
   spikes: readonly Readonly<{ column: number; row: number }>[]
-  stands: Stand[]
 }
 
 /**
@@ -148,12 +146,13 @@ export type Run = {
   hero: Hero
   /** Where foes take the hero to be, if something fools them. */
   lure: Readonly<{ x: number; y: number }> | null
-  /** What it has found and holds now, or null for what it set out with. */
+  /**
+   * What it holds instead of its own weapon, or null for that. In the castle none is to
+   * be found: only tests and pictures put one here.
+   */
   weapon: WeaponName | null
   /** The first of the family has to find the map. All others have it. */
   hasMap: boolean
-  /** Those that this part has not offered yet. */
-  unfound: readonly WeaponName[]
   shots: Shot[]
   /** What the quirks of its heir are up to. */
   odd: Odd
@@ -181,7 +180,7 @@ export type Run = {
   hoard: Hoard
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
-  /** What it wears, and all that lies about to be worn. */
+  /** What it wears, and the blueprints that it has found. */
   gear: Gear
   /** The gold that it carries. It is the family's once it is home, and not before. */
   gold: number

@@ -15,7 +15,7 @@ test("whoever wins against a boss gets into the next part, and in the end to the
   test.setTimeout(120_000)
   const errors = errorsOf(page)
   // Only what comes after the run is looked at here.
-  await paintPages(page, ["ending", "summary", "chronicle", "keep", "heirs"])
+  await paintPages(page, ["ending", "summary", "chronicle", "heirs"])
   await drawNothing(page)
   await test.step("begins a run", () => beginRun(page))
   // The pages before a run are drawn in `limits.spec.ts`, the rooms on the way in

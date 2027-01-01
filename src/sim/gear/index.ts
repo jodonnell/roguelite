@@ -10,13 +10,8 @@ export type PieceName = {
   [Name in SetName]: keyof (typeof sets)[Name]["pieces"]
 }[SetName]
 
-/** One piece, as it was found or made. */
-export type Item = Readonly<{
-  piece: PieceName
-  tier: number
-  /** It comes from the family's wardrobe, and goes back there. */
-  isOwn?: boolean
-}>
+/** One piece in one tier, as a blueprint or made. */
+export type Item = Readonly<{ piece: PieceName; tier: number }>
 
 /** What an heir has on. */
 export type Worn = Readonly<Partial<Record<Slot, Item>>>

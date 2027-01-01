@@ -390,20 +390,6 @@ describe("the key at full tilt, where no shoe makes it faster", () => {
   })
 })
 
-describe("a weapon that is taken at a gallop", () => {
-  it("doesn't change how fast the horse is afterwards", () => {
-    const run = runWith(EMPTY)
-    const { speed } = run.stats
-    playUntil(run, gallops, RIGHT)
-    const { x, y } = run.hero
-    run.rooms[run.at].stands.push({ x, y, weapon: "ladle" })
-    play(run, { ...RIGHT, up: true }, 1)
-    expect(run.weapon).toBe("ladle")
-    play(run, {}, 60)
-    expect(run.stats.speed).toBeCloseTo(speed)
-  })
-})
-
 describe("a feather that is won at a gallop", () => {
   it("makes the horse no faster than it makes anybody", () => {
     const run = runWith(EMPTY)

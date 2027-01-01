@@ -40,6 +40,7 @@ import { lowSecretScenes } from "./lowSecrets"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
+import { blueprintScenes } from "./blueprints"
 import { chase } from "./chase"
 import { candleFilms } from "./candles"
 import { bargainScenes } from "./bargains"
@@ -1553,17 +1554,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       press: (at) => ({ up: at > 4 && at < 8, attack: at > 60 && at < 63 }),
       steps: 150,
     }),
-  weapon: () =>
-    inRoom({
-      stage(run) {
-        alone(run)
-        run.rooms[run.at].stands = [
-          { weapon: "steeple", x: run.hero.x + 30, y: run.hero.y },
-        ]
-      },
-      press: (at) => ({ up: at > 12 && at < 16 }),
-      steps: 90,
-    }),
   sloth: () =>
     inRoom({
       hero: "magpie",
@@ -1885,6 +1875,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   },
   door: enterRealRoom,
   ...witchScenes,
+  ...blueprintScenes,
   "first-step"() {
     const game = realGame(0)
     goTo(game, "run")

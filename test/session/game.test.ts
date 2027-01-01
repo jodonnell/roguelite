@@ -168,7 +168,8 @@ describe("the way back into a fight", () => {
     const game = openOldGame()
     game.legacy.bosses = 1
     game.legacy.deepest = 1
-    game.legacy.gear.known = ["latePost"]
+    game.legacy.gear.prints = { mothCoat: [0] }
+    game.legacy.looked.wardrobe = []
     press(game, "confirm")
     const run = toRun(game)
     run.hero.safeSteps = 0
@@ -564,7 +565,8 @@ describe("the way through the game", () => {
   it("gets to every upgrade with the arrows, and back to the way out", () => {
     const game = newGame()
     game.legacy.bosses = 1
-    game.legacy.gear.known = ["latePost"]
+    game.legacy.gear.prints = { mothCoat: [0] }
+    game.legacy.looked.wardrobe = []
     press(game, "confirm")
     const chosen = () =>
       game.screen.name === "upgrades" ? game.screen.chosen : null

@@ -21,11 +21,13 @@ import {
   leftOf,
   type Legacy,
   startColorOf,
+  isHome,
 } from "@/src/sim/legacy"
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
-import { outfitOf, renownOf } from "@/src/sim/gear/wardrobe"
+import { knownPrints, outfitOf } from "@/src/sim/gear/wardrobe"
 import type { Worn } from "@/src/sim/gear"
+import type { KnownPrints } from "@/src/sim/gear/bag"
 import { addCompany } from "@/src/sim/company"
 import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -52,7 +54,7 @@ import type { GameEvent } from "@/src/sim/events"
 import { kindOf } from "@/src/sim/stepFoes"
 import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { comeHome, dressUp, visitWorkshop } from "./dress"
+import { visitWardrobe } from "./dress"
 import { HANDS } from "../tester/hands"
 import { daresToCall } from "./fleeing"
 import { createBot, type LevelName, LEVELS } from "./bot"
@@ -151,6 +153,9 @@ type Result = Readonly<{
   worn: readonly string[]
   /** What the hunter had of the family before this run, and after it. */
   hoard: Readonly<{ before: number; after: number; cunning: number }>
+  /** The blueprints that it had on it in the end, and whether it got home with them. */
+  prints: number
+  isSafe: boolean
   /** What the workshop has made before this run. */
   made: number
 }>
@@ -219,10 +224,9 @@ export type Setting = Readonly<{
   levels: Levels
   level: LevelName
   candles?: readonly CandleName[]
-  /** What it sets out in, and whether it takes what it finds. */
+  /** What it sets out in, and the blueprints that the family has. */
   worn?: Worn
-  renown?: number
-  isPlain?: boolean
+  prints?: KnownPrints
   /** How many heirs went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
@@ -267,7 +271,7 @@ const startWith = ({
   last,
   candles,
   worn = {},
-  renown = 0,
+  prints = {},
   gone,
   left,
   isNew,
@@ -284,7 +288,7 @@ const startWith = ({
     color,
     candles,
     hoard,
-    gear: { worn, renown },
+    gear: { worn, known: prints },
     // One that isn't open yet would never be found.
     ...(boss ? {} : { gone, left, known, isNew }),
     part: only < 0 ? part : only,
@@ -309,7 +313,7 @@ const ring = (run: Run) => {
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
-  const { random, heir, level, levels, isPlain = false } = setting
+  const { random, heir, level, levels } = setting
   const { lacks, greed = "sensible", deepest = 0 } = setting
   let run = startWith(setting)
   const first = setting.look?.(run)
@@ -388,7 +392,6 @@ export const playRun = (setting: Setting) => {
       }
       if (hunter && !hunter.isCalled) ring(run)
       stepRun(run, bot.input())
-      if (!isPlain) dressUp(run)
       visit.steps += 1
       visit.isCleared = isWon(run.rooms[at])
       sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
@@ -486,6 +489,8 @@ export const playRun = (setting: Setting) => {
     givenUp,
     legs,
     upgrades: sum(Object.values(levels)),
+    prints: run.gear.prints.length,
+    isSafe: isHome(run),
     worn: Object.values(run.gear.worn).map(
       ({ piece, tier }) => `${piece} ${tier}`,
     ),
@@ -773,7 +778,7 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
   const heirs: { lit: number; upgrades: number; result: Result }[] = []
   while (heirs.length < most && legacy.brightest < candleNames.length) {
     const [heir] = drawHeirs(legacy, undefined, legacy.deeds)
-    visitWorkshop(legacy)
+    visitWardrobe(legacy)
     shop(legacy)
     const candles = candleNames.slice(0, mostLit(legacy))
     const random = draw(legacy, 2 ** 32)
@@ -784,12 +789,11 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
       level,
       candles,
       worn: outfitOf(legacy.gear),
-      renown: renownOf(legacy),
+      prints: knownPrints(legacy.gear),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
     })
     endRun(legacy, run)
-    comeHome(legacy)
     chronicle(legacy, run.deeds.done)
     heirs.push({ lit: candles.length, upgrades: result.upgrades, result })
   }
@@ -821,7 +825,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
     const gone = legacy.family.length
     const heir =
       gone > 0 ? drawHeirs(legacy, undefined, legacy.deeds)[0] : FIRST_HEIR
-    visitWorkshop(legacy)
+    visitWardrobe(legacy)
     const had = levelsOf()
     shop(legacy)
     const levels = levelsOf()
@@ -833,7 +837,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       level,
       candles,
       worn: outfitOf(legacy.gear),
-      renown: renownOf(legacy),
+      prints: knownPrints(legacy.gear),
       gone,
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
@@ -842,7 +846,6 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       deepest: legacy.deepest,
     })
     endRun(legacy, run)
-    comeHome(legacy)
     chronicle(legacy, run.deeds.done)
     const costs = namesOf(upgrades).map((name) => costOf(legacy, name))
     heirs.push({
@@ -872,8 +875,8 @@ export const playLegacy = (
   while (results.length < most && legacy.wins === 0) {
     const gone = legacy.family.length
     const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
-    // The workshop comes first, as what it makes is cheap beside a feather.
-    const made = isPlain ? 0 : visitWorkshop(legacy)
+    // The wardrobe comes first, as what is made there helps more than a feather.
+    const made = isPlain ? 0 : visitWardrobe(legacy)
     shop(legacy)
     const random = draw(legacy, 2 ** 32)
     const { run, result } = playRun({
@@ -881,9 +884,8 @@ export const playLegacy = (
       heir,
       levels: legacy.levels,
       level,
-      isPlain,
       worn: outfitOf(legacy.gear),
-      renown: renownOf(legacy),
+      prints: knownPrints(legacy.gear),
       gone,
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
@@ -896,7 +898,6 @@ export const playLegacy = (
       greed,
     })
     endRun(legacy, run)
-    if (!isPlain) comeHome(legacy)
     const { gold: brought } = legacy.family[legacy.family.length - 1]
     results.push({ ...result, made, brought })
   }

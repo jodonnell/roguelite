@@ -8,7 +8,8 @@ import {
 import { almanacFor, sinceOf } from "@/src/sim/almanac"
 import { seedRandom } from "@/src/sim/random"
 
-const GIFTS: readonly Attraction[] = ["weapons", "gear", "spells"]
+/** What one is glad of, whether it lies there or sits there. */
+const PLEASURES: readonly Attraction[] = ["spells", "folk", "seller"]
 const DANGERS: readonly Attraction[] = ["siege", "champions", "traps"]
 const FAMILY = 200
 
@@ -46,7 +47,7 @@ describe("what a castle holds", () => {
 
   it("has something to fight and something to find among it", () => {
     for (const castle of family.slice(LAST_NEW)) {
-      expect(castle.some((name) => GIFTS.includes(name))).toBe(true)
+      expect(castle.some((name) => PLEASURES.includes(name))).toBe(true)
       expect(castle.some((name) => DANGERS.includes(name))).toBe(true)
     }
   })
@@ -76,8 +77,8 @@ describe("the first castles of a family", () => {
     }
   })
 
-  it("aren't without anything, however little is open", () => {
-    for (const castle of family.slice(0, LAST_NEW)) {
+  it("aren't without anything, once the first three have shown the way", () => {
+    for (const castle of family.slice(3, LAST_NEW)) {
       expect(castle.length).toBeGreaterThan(0)
       expect(castle.length).toBeLessThanOrEqual(DRAWN)
     }

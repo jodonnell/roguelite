@@ -2,8 +2,6 @@ import { Container, Graphics } from "pixi.js"
 import { SET_COLORS } from "@/src/draw/gear/colors"
 import { badgeOf } from "@/src/draw/gear/index"
 import { createPart } from "@/src/draw/glass/part"
-import { say } from "@/src/draw/pages/text"
-import { OWN_SCALE } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import { countOf, type SetName, setNames, WHOLE } from "@/src/sim/gear"
 import type { Run } from "@/src/sim/state"
@@ -17,46 +15,6 @@ type SetsRow = Readonly<{
 const APART = 60
 const SIZE = 0.24
 const LEAD = "#120e24"
-
-/** Right of the gauge of a knack. */
-const PLACE = { x: 410, y: 102 }
-/** Scraps fly in here, from the corner of the picture. */
-export const POUCH = { x: PLACE.x * OWN_SCALE, y: PLACE.y * OWN_SCALE }
-
-const drawPouch = () =>
-  new Graphics()
-    .poly([-9, -8, -17, 6, -13, 17, 13, 17, 17, 6, 9, -8])
-    .fill("#b0643c")
-    .stroke({ color: LEAD, width: 5, join: "round", alignment: 0 })
-    .poly([-12, -17, 12, -17, 8, -8, -8, -8])
-    .fill("#d98a52")
-    .stroke({ color: LEAD, width: 5, join: "round", alignment: 0 })
-    .rect(-10, -10, 20, 4)
-    .fill("#ffc93c")
-
-/** What foes have left for the workshop: how many bits of it all. */
-export const createPouch = () => {
-  const count = say("", 28, 0, { size: 28, color: "#ffe9d0" })
-  count.anchor.set(0, 0.5)
-  const picture = drawPouch()
-  const view = new Container({ children: [picture, count] })
-  view.position.copyFrom(PLACE)
-  const hop = createSpring(0, { stiffness: 0.2, damping: 0.72 })
-  return {
-    view,
-    step(run: Run) {
-      const { scraps } = run.gear
-      view.visible = scraps > 0
-      const text = String(scraps)
-      if (count.text !== text) hop.kick(4)
-      count.text = text
-      hop.step(0)
-    },
-    draw() {
-      picture.scale.set(1 + 0.05 * Math.max(0, hop.now()))
-    },
-  }
-}
 
 /** The signs of the sets that are worn, and how much of each: one pane a piece. */
 export const createSetsRow = (): SetsRow => {

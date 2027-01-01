@@ -20,8 +20,10 @@
  *   npm run balance finds           what each find brings to whoever begins with it
  *   npm run balance candles         families that go on after the first win, with
  *                                   more and more candles at the gate
- *   npm run balance gear            what each set brings, and how a family fares that
- *                                   wears nothing
+ *   npm run balance gear            what each set brings
+ *   npm run balance pieces          what each piece brings, beside feathers for its price
+ *   npm run balance blueprints      how many a family finds and brings home, and how one
+ *                                   fares that has none of them made
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
@@ -64,6 +66,8 @@ const sections = [
   "finds",
   "candles",
   "gear",
+  "pieces",
+  "blueprints",
   "unhurt",
   "lures",
   "hunter",
@@ -1041,31 +1045,60 @@ if (isWanted("candles")) {
   print("Families that go on, with all the candles that they may light", rows)
 }
 
+/** What one of lead costs, and what each has spent before. */
+const [LEAD, BEFORE] = [180, 500]
+/** Heirs who set out in all of these in turn, told of in a table. */
+const tellWorn = async (title, all) => {
+  const jobs = all.map(({ worn = {}, spent = BEFORE }) =>
+    runs(15, { worn, spent }),
+  )
+  const found = await playAll(jobs.flat())
+  const each = jobs[0].length
+  const rows = all.map(({ gear }, i) => ({
+    gear,
+    ...summary(found.slice(i * each, (i + 1) * each).flat()),
+  }))
+  print(title, rows)
+}
+const bare = [{ gear: "nothing" }]
+
+if (isWanted("pieces")) {
+  await tellWorn(
+    "What one piece of lead brings, beside feathers for its price",
+    [
+      ...bare,
+      { gear: "feathers for that", spent: BEFORE + LEAD },
+      ...Object.values(SETS).flatMap((set) =>
+        Object.entries(set).map(([slot, piece]) => ({
+          gear: piece,
+          worn: { [slot]: { piece, tier: 0 } },
+        })),
+      ),
+    ],
+  )
+}
+
 if (isWanted("gear")) {
-  const rows = []
-  const add = async (gear, worn, isPlain = true) => {
-    const list = (await playAll(runs(15, { worn, isPlain, spent: 500 }))).flat()
-    rows.push({ gear, ...summary(list) })
-  }
-  /** So many pieces of a set, all of one tier. */
-  const some = (set, count, tier) =>
+  /** So many pieces of a set, all of lead. */
+  const some = (set, count) =>
     Object.fromEntries(
       Object.entries(SETS[set])
         .slice(0, count)
-        .map(([slot, piece]) => [slot, { piece, tier }]),
+        .map(([slot, piece]) => [slot, { piece, tier: 0 }]),
     )
-  await add("nothing", {})
-  await add("whatever is found", {}, false)
-  for (const set of Object.keys(SETS)) {
-    await add(`${set}, 2 of lead`, some(set, 2, 0))
-    await add(`${set}, 4 of lead`, some(set, 4, 0))
-  }
-  print(
-    "What gear brings that is worn from the start, with 500 gold spent",
-    rows,
-  )
+  await tellWorn("What a set of lead brings, with 500 gold spent", [
+    ...bare,
+    ...Object.keys(SETS).flatMap((set) =>
+      [2, 4].map((count) => ({
+        gear: `${set}, ${count} of lead`,
+        worn: some(set, count),
+      })),
+    ),
+  ])
+}
 
-  const families = 6 * times
+if (isWanted("blueprints")) {
+  const families = 5 * times
   for (const isPlain of [true, false]) {
     const jobs = Array.from({ length: families }, (_, i) => ({
       kind: "legacy",
@@ -1075,10 +1108,18 @@ if (isWanted("gear")) {
       isPlain,
     }))
     const legacies = await playAll(jobs)
+    const all = legacies.flat()
+    print("All of these heirs, in the middle", [
+      {
+        heirs: all.length,
+        "blueprints found": middle(all.map(({ prints }) => prints)),
+        "brought home": middle(all.map((l) => (l.isSafe ? l.prints : 0))),
+      },
+    ])
     print(
       isPlain
         ? "Families that wear nothing"
-        : "Families that wear what they find",
+        : "Families that have made what they bring home",
       [1, 2, 3, 4, 5, 6]
         .map((heir) => [heir, legacies.map((l) => l[heir - 1]).filter(Boolean)])
         .filter(([, list]) => list.length > 0)
@@ -1093,6 +1134,11 @@ if (isWanted("gear")) {
             mean(
               list.flatMap(({ worn }) => worn.map((w) => Number(w.slice(-1)))),
             ),
+            1,
+          ),
+          "blueprints found": round(mean(list.map((l) => l.prints)), 1),
+          "brought home": round(
+            mean(list.map((l) => (l.isSafe ? l.prints : 0))),
             1,
           ),
           "made before it": round(mean(list.map(({ made }) => made)), 1),

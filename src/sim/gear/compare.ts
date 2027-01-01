@@ -72,19 +72,19 @@ const byOf = (way: Way, before: number, after: number): number => {
 }
 
 /** All of a run that says what somebody is like. */
-type Dressed = Pick<Run, "heir" | "levels" | "weapon"> &
+type Dressed = Pick<Run, "heir" | "levels"> &
   Readonly<{ gear: Pick<Run["gear"], "worn"> }>
 
-/** What would change if the hero put this on now, beside what it has on. */
+/** What would change if the heir put this on, beside what it has on. */
 export const compare = (
-  { heir, levels, weapon, gear }: Dressed,
+  { heir, levels, gear }: Dressed,
   item: Item,
 ): Comparison => {
   const { slot } = pieceOf(item.piece)
   const old = gear.worn[slot]
   const worn = { ...gear.worn, [slot]: item }
-  const before = statsOf(heir, levels, { weapon, worn: gear.worn })
-  const after = statsOf(heir, levels, { weapon, worn })
+  const before = statsOf(heir, levels, { worn: gear.worn })
+  const after = statsOf(heir, levels, { worn })
   const changes = TOLD.flatMap(({ stat, words, way, isLess = false }) => {
     const change = byOf(way, Number(before[stat]), Number(after[stat]))
     const by = Math.round(isLess ? -change : change)

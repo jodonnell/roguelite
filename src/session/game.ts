@@ -5,16 +5,14 @@ import { type DeedName, deedNames } from "@/src/sim/deeds"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { endingOf, type EndingPart } from "@/src/sim/endings"
 import { litFor, openCandles, toggleCandle } from "@/src/sim/gate"
-import type { Item, PieceName } from "@/src/sim/gear"
+import type { PieceName } from "@/src/sim/gear"
 import {
-  craft,
-  gainOf,
-  hasPegs,
-  keep,
+  affordablePieces,
+  buyPiece,
+  hasWardrobe,
+  knownPrints,
   outfitOf,
-  renownOf,
   wearOwn,
-  worthKeeping,
 } from "@/src/sim/gear/wardrobe"
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
@@ -81,7 +79,7 @@ export type Screen =
       refusals: number
     }
   | {
-      /** What the heir puts on, and what the workshop makes. */
+      /** What the heir puts on, and what is made after the blueprints. */
       name: "wardrobe"
       heir: Heir
       chosen: WardrobeChoice
@@ -119,16 +117,6 @@ export type Screen =
       day: string
       /** The run that has just come back from there. */
       run: Run | null
-    }
-  | {
-      /** The family chooses what it keeps of what was found. */
-      name: "keep"
-      brought: readonly Item[]
-      picks: number
-      chosen: number
-      kept: readonly number[]
-      /** For how many steps all has been chosen. */
-      doneSteps: number
     }
 type ScreenName = Screen["name"]
 /** An heir or a card by its number, an upgrade, or the way into the castle. */
@@ -183,12 +171,9 @@ const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   chronicle: 20,
   daily: 20,
   wardrobe: 12,
-  keep: 20,
 }
 /** On the last page, for how long the light is on its way, unless it is hurried. */
 export const LIGHT_STEPS = 87
-/** For how long the rest is seen to melt, unless it is hurried. */
-export const MELT_STEPS = 80
 /** For how long a run is still shown after its end. */
 const FALLEN_STEPS = 110
 /** So much of a fall is always seen. After that, a press goes on. */
@@ -264,24 +249,10 @@ export const createGame = ({
    */
   const save = (run?: Run) =>
     saveLegacy(storage, run ? learnedIn(legacy, run) : legacy)
-  /** The three heirs, once it is settled what was found by the last one. */
+  /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
-    const { gear } = legacy
-    const { brought, picks } = gear
-    const worthy = worthKeeping(gear)
-    if (brought.length > 0 && worthy.length <= picks) {
-      // There is nothing to choose.
-      keep(gear, worthy)
-      save()
-    }
-    if (gear.brought.length === 0) {
-      const heirs = drawHeirs(legacy, legacy.family.length, legacy.deeds)
-      show({ name: "heirs", heirs, chosen: 0 })
-      return
-    }
-    const gains = brought.map((item) => gainOf(gear, item))
-    const chosen = gains.indexOf(Math.max(...gains))
-    show({ name: "keep", brought, picks, chosen, kept: [], doneSteps: 0 })
+    const heirs = drawHeirs(legacy, legacy.family.length, legacy.deeds)
+    show({ name: "heirs", heirs, chosen: 0 })
   }
 
   /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
@@ -302,7 +273,7 @@ export const createGame = ({
         from.family.length > 0 &&
         from.family.every(({ hero }) => hero !== heir.hero),
       left: leftOf(from),
-      gear: { worn, renown: renownOf(from) },
+      gear: { worn, known: knownPrints(from.gear) },
       part,
       candles: litFor(from, part),
       deeds: from.deeds,
@@ -328,21 +299,33 @@ export const createGame = ({
     bought = []
   }
 
-  /** Puts something on or takes it off, and makes it, or makes it finer. */
-  const useWardrobe = (what: PieceName | "peg", isFiner: boolean) => {
-    const { gear } = legacy
-    if (what === "peg" || isFiner || gear.has[what] === undefined) {
-      return craft(legacy, what)
-    }
-    return wearOwn(gear, what)
+  /**
+   * Has a piece made, if there is a finer one to be had and gold for it. What the family
+   * has already is put on or taken off.
+   */
+  const useWardrobe = (what: PieceName) => {
+    const isToBuy = affordablePieces(legacy).includes(what)
+    return isToBuy ? buyPiece(legacy, what) : wearOwn(legacy.gear, what)
   }
-  const toHen = (heir: Heir, chosen: UpgradeName | "go" = "go") =>
+  /** Where a family is led to on the page of the hen. */
+  const leadOf = () => {
+    const isNew = legacy.looked.wardrobe === undefined
+    const isLed = isNew && hasWardrobe(legacy.gear)
+    return firstOf(legacy) ?? (isLed ? "wardrobe" : "go")
+  }
+  const toHen = (heir: Heir, chosen: UpgradeName | HenDoor | "go" = "go") =>
     show({ name: "upgrades", heir, chosen, refusals: 0 })
   /** What is new behind a door is seen by going through it. */
   const goThrough = (door: HenDoor, heir: Heir) => {
+    const news = newsAt(legacy, door)
     lookAt(legacy, door)
     save()
-    show({ name: door, heir, chosen: "go", refusals: 0 })
+    if (door === "gate") show({ name: door, heir, chosen: "go", refusals: 0 })
+    else {
+      // It opens at what can be made for the first time.
+      const fresh = affordablePieces(legacy).find((one) => news.includes(one))
+      show({ name: door, heir, chosen: fresh ?? "go", refusals: 0 })
+    }
   }
   /** The candles that may be lit, and the doors that a lord has left open. */
   const isAtGate = (what: unknown): what is CandleName | GateDoor =>
@@ -364,6 +347,8 @@ export const createGame = ({
       deeds: legacy.deeds,
       // It is the same for everybody, whatever their families have done.
       boons: [],
+      // Nothing comes home from there.
+      gear: { known: null },
     })
     show({ name: "run", run, isPaused: false, bought: [], day })
   }
@@ -440,7 +425,7 @@ export const createGame = ({
         }
         screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
         if (isConfirmed) {
-          toHen(heirs[screen.chosen], firstOf(legacy) ?? "go")
+          toHen(heirs[screen.chosen], leadOf())
         }
         break
       }
@@ -466,7 +451,7 @@ export const createGame = ({
           if (buy(legacy, screen.chosen)) {
             bought = [...new Set([...bought, screen.chosen])]
             chronicle(legacy)
-            if (isFirst) screen.chosen = "go"
+            if (isFirst) screen.chosen = leadOf()
             save()
           } else screen.refusals += 1
         }
@@ -496,44 +481,20 @@ export const createGame = ({
           break
         }
         if (right || down) {
-          const places = wardrobePlaces(legacy.gear.pegs, hasPegs(legacy.gear))
-          screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
+          screen.chosen = nextPlace(
+            wardrobePlaces,
+            chosen,
+            right,
+            right ? 0 : down,
+          )
         }
         if (!isConfirmed) break
         if (chosen === "go") setOut(nextRun(heir))
         else if (chosen === "hen") toHen(heir)
-        else if (useWardrobe(chosen, isPressed("attack"))) {
+        else if (useWardrobe(chosen)) {
           lookAt(legacy, "wardrobe")
           save()
         } else screen.refusals += 1
-        break
-      }
-      case "keep": {
-        const { brought, picks, kept } = screen
-        if (kept.length === picks) {
-          screen.doneSteps += 1
-          if (!isConfirmed && screen.doneSteps < MELT_STEPS) break
-          showHeirs()
-          break
-        }
-        screen.chosen =
-          (screen.chosen + right + brought.length) % brought.length
-        if (!isConfirmed) break
-        const { chosen } = screen
-        if (kept.includes(chosen)) {
-          screen.kept = kept.filter((one) => one !== chosen)
-          break
-        }
-        const all = [...kept, chosen]
-        screen.kept = all
-        if (all.length < picks) {
-          // On to the next that isn't kept yet.
-          do screen.chosen = (screen.chosen + 1) % brought.length
-          while (all.includes(screen.chosen))
-          break
-        }
-        keep(legacy.gear, screen.kept)
-        save()
         break
       }
       case "run": {
@@ -616,7 +577,6 @@ export const createGame = ({
     return beginRun(copy, heirs[0])
   }
   try {
-    worthKeeping(legacy.gear)
     foresee()
   } catch {
     // The save tells of something that is no longer in the game. As nobody could go on
@@ -671,9 +631,6 @@ export const createGame = ({
         if (offer && what <= offer.cards.length) offer.chosen = what
         const talk = screen.name === "run" ? screen.run.folk.talk : null
         if (talk && what in talk.choices) talk.chosen = what
-        if (screen.name === "keep" && what in screen.brought) {
-          screen.chosen = what
-        }
         return
       }
       if (screen.name === "upgrades") {
@@ -684,8 +641,7 @@ export const createGame = ({
           lastFeather = what
         }
       } else if (screen.name === "wardrobe") {
-        const places = wardrobePlaces(legacy.gear.pegs, hasPegs(legacy.gear))
-        if (isOneOf(places, what)) screen.chosen = what
+        if (isOneOf(wardrobePlaces, what)) screen.chosen = what
       } else if (screen.name === "gate") {
         if (isAtGate(what)) screen.chosen = what
       } else if (

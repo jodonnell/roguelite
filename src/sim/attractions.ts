@@ -2,23 +2,24 @@ import type { Almanac } from "./almanac"
 import { type RoomName, rooms } from "./rooms"
 import { type Keeper, pick } from "./random"
 import type { Run } from "./state"
-import { type WeaponName, weapons } from "./weapons"
 
 /*
  * What there is to a part of a castle besides its rooms, its foes and its boss. None has
  * all of it. Each draws a few, and none of what the last one had, so that an heir can
- * tell of "the one with the locked hall and the stranger".
+ * tell of "the one with the locked hall and the stranger". Blueprints aren't among them:
+ * one is in every part, see `gear/ground.ts`.
  */
 
 /** The dangers, the gifts and those one meets. The words are those of the almanac. */
 const DANGERS = ["siege", "champions", "traps"] as const
-const GIFTS = ["weapons", "gear", "spells"] as const
+const GIFTS = ["spells"] as const
 const COMPANY = ["folk", "seller"] as const
+const PLEASURES = [...GIFTS, ...COMPANY]
 export const ATTRACTIONS = [...DANGERS, ...GIFTS, ...COMPANY] as const
 export type Attraction = (typeof ATTRACTIONS)[number]
 
 /** So many are in each part, once a family has met them all. */
-export const DRAWN = 3
+export const DRAWN = 2
 
 /** What a family remembers of the last castle, so that the next is another. */
 export type LastCastle = Readonly<{
@@ -30,10 +31,6 @@ export type LastCastle = Readonly<{
 
 const isHall = (name: RoomName) => rooms[name].kind === "hall"
 
-/** Whether an heir is the first for whom one of the weapons is there. */
-const hasNewWeapon = ({ isNew }: Almanac) =>
-  (Object.keys(weapons) as WeaponName[]).some((name) => isNew("weapon", name))
-
 /** What is not to come again at once, for one part of a run. */
 export type Before<What> = Readonly<{
   /** What the parts of this run had that came before. The first has none. */
@@ -44,7 +41,7 @@ export type Before<What> = Readonly<{
 
 /**
  * Draws what one part of a castle holds. It is asked once for each:
- * first comes all that is new to the family, then a danger and a gift, then anything.
+ * first comes all that is new to the family, then a danger, then a gift or company.
  * What was there before only comes again while there isn't enough else.
  */
 export const chooseAttractions = (
@@ -54,9 +51,7 @@ export const chooseAttractions = (
 ): readonly Attraction[] => {
   const { has, isNew } = almanac
   const chosen = ATTRACTIONS.filter(
-    (name) =>
-      !seen.includes(name) &&
-      (isNew("custom", name) || (name === "weapons" && hasNewWeapon(almanac))),
+    (name) => !seen.includes(name) && isNew("custom", name),
   )
   const isRested = (name: Attraction) => !lately.includes(name)
   const addOneOf = (names: readonly Attraction[]) => {
@@ -76,7 +71,7 @@ export const chooseAttractions = (
   }
   const isThere = (kind: readonly Attraction[]) =>
     chosen.some((name) => kind.includes(name))
-  for (const kind of [DANGERS, GIFTS]) if (!isThere(kind)) addOneOf(kind)
+  for (const kind of [DANGERS, PLEASURES]) if (!isThere(kind)) addOneOf(kind)
   while (chosen.length < DRAWN) {
     const { length } = chosen
     addOneOf(ATTRACTIONS)

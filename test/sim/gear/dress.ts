@@ -8,7 +8,7 @@ import {
   type SetName,
   type Worn,
 } from "@/src/sim/gear"
-import { putOn } from "@/src/sim/gear/ground"
+import { freshStats } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 
 /** So many pieces of a set, all of one tier. */
@@ -43,4 +43,10 @@ export const lie = (run: Run, piece: PieceName, tier = 0, away = 0) => {
   })
 }
 
-export { putOn }
+/** Has a hero set out again in this, as well as before. */
+export const putOn = (run: Run, worn: Worn) => {
+  const part = run.hero.health / run.stats.health
+  run.gear.worn = worn
+  run.stats = freshStats(run)
+  run.hero.health = Math.round(part * run.stats.health)
+}

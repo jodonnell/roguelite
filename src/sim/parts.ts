@@ -209,13 +209,6 @@ export const parts: readonly Part[] = [
 
 export const LAST_PART = parts.length - 1
 
-/** A part counts for so many screens on the way to those behind it. */
-const SCREENS_BEFORE = 6
-
-/** How far in a room is that is so many screens from the start of its part. */
-export const roomsIn = (part: number, away: number) =>
-  away + SCREENS_BEFORE * part
-
 /** Whether a room is to be found in this part, as far as that goes. */
 export const hasRoom = (part: number, name: RoomName): boolean => {
   if (parts.some(({ boss }) => boss === name)) return parts[part].boss === name

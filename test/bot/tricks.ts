@@ -54,7 +54,6 @@ const copyOf = (run: Run): Run => {
     grid: grid.map((row) => [...row]),
     traps: structuredClone(traps),
     leaves: structuredClone(leaves),
-    stands: structuredClone(room.stands),
     lecterns: structuredClone(room.lecterns),
     foes: room.foes.map((foe) => structuredClone(foe)),
     props: room.props.map((prop) => ({ ...prop })),

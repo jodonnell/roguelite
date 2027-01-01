@@ -175,14 +175,13 @@ const around = ({ x, y }: Place, aside: number, up: number): Box => ({
 
 /** What is there already, and may not be stood in front of. */
 const taken = (run: Run, at: number): Box[] => {
-  const { doors, props, stands, lecterns, pieces, traps, threshold } =
-    run.rooms[at]
+  const { doors, props, lecterns, pieces, traps, threshold } = run.rooms[at]
   const { seller } = run.finds
   const worn = run.gear.lying.filter(({ room }) => room === at)
   return [
     ...doors.map(({ box }) => grow(box, FROM_DOOR)),
     ...(threshold ? [threshold] : []),
-    ...[...props, ...stands, ...lecterns, ...worn].map((one) =>
+    ...[...props, ...lecterns, ...worn].map((one) =>
       grow(around(one, CELL / 2, CELL), FROM_OTHERS),
     ),
     // Some secrets ask for patience, and nobody has that under a trap.

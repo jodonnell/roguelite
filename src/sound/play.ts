@@ -28,7 +28,6 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   find: 0.7,
   craft: 0.6,
   nip: 0.6,
-  scrap: 0.5,
 }
 
 /**
@@ -46,7 +45,6 @@ const VARIED: ReadonlySet<Cue["type"]> = new Set([
   "folk",
   "heroHurt",
   "knack",
-  "scrap",
   "slam",
   "spell",
   "upgrade",

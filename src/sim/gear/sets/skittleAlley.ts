@@ -13,7 +13,7 @@ export const skittleAlley = {
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(6 * might)
-        stats.push *= 1 + 0.08 * might
+        stats.push *= 1 + 0.05 * might
       },
     },
     threeHoledMitten: {
@@ -22,7 +22,7 @@ export const skittleAlley = {
       slot: "hand",
       change(stats, might) {
         stats.damage *= 1 + 0.07 * might
-        stats.push *= 1 + 0.06 * might
+        stats.push *= 1 + 0.04 * might
       },
     },
     borrowedSlippers: {
@@ -30,7 +30,7 @@ export const skittleAlley = {
       blurb: "They have to be back by ten.",
       slot: "feet",
       change(stats, might) {
-        stats.speed *= 1 + 0.025 * might
+        stats.speed *= 1 + 0.018 * might
         stats.dashDamage += 0.25 * might
       },
     },

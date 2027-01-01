@@ -1,11 +1,9 @@
 import type { Cue } from "../cues"
-import { glow, tinkle } from "../glass"
+import { glow } from "../glass"
 import { pitchOf } from "../scale"
-import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
-import { voiceOfWeapon } from "./index"
+import { bar, bell, noise, type Synth, tone, vary } from "../synth"
 
-type Moment =
-  "charged" | "toll" | "catch" | "scoop" | "serve" | "found" | "take"
+type Moment = "charged" | "toll" | "catch" | "scoop" | "serve"
 
 /** What weapons do beside swinging and hitting. */
 export const MOMENTS: {
@@ -40,24 +38,5 @@ export const MOMENTS: {
     const slosh = { attack: 0.04, length: 0.18, loud: 0.26, q: 1.3 }
     noise(synth, { from: 420, to: 1300, ...slosh })
     tone(synth, { from: 260, to: 560, attack: 0.03, length: 0.14, loud: 0.2 })
-  },
-  found(synth) {
-    ;["A4", "D5", "G5"].forEach((note, i) => {
-      glow(later(synth, 0.15 + i * 0.13), pitchOf(note), 0.2, 0.7)
-    })
-    tinkle(later(synth, 0.5), 4, 0.05)
-  },
-  take(synth, { weapon }) {
-    // Out of the ground it comes.
-    const drawn = { attack: 0.05, length: 0.08, loud: 0.17, q: 2 }
-    noise(synth, { from: 700, to: 1900, ...drawn })
-    voiceOfWeapon(weapon)?.taken(later(synth, 0.12))
-    if (weapon) return
-    // What the hero has always had is taken with two plain notes.
-    ;["D5", "A5"].forEach((note, i) => {
-      const from = pitchOf(note)
-      const known = { after: 0.14 + i * 0.08, length: 0.3, loud: 0.13 }
-      tone(synth, { type: "triangle", from, ...known })
-    })
   },
 }

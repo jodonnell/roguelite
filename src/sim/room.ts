@@ -81,6 +81,5 @@ export const createRoom = (
         cell === "spikes" ? [{ column, row }] : [],
       ),
     ),
-    stands: [],
   }
 }

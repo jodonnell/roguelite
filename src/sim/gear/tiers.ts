@@ -7,5 +7,8 @@ export const TIERS = [
   "starlight",
 ] as const
 
-/** How much more a piece does than one of lead. */
-export const MIGHT: readonly number[] = [1, 1.5, 2.1, 2.8, 3.6]
+/**
+ * How much a piece does, by its tier. One of lead is felt in the first fight, and does
+ * clearly more than a feather of the hen for as much gold.
+ */
+export const MIGHT: readonly number[] = [2.4, 3.3, 4.3, 5.3, 6.5]
