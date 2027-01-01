@@ -2,6 +2,7 @@ import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { isHunter } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -91,7 +92,10 @@ export const createOneThing = (run: Run, what: OneThing) => {
     input(): Input {
       const { hero } = run
       const lords = run.rooms[run.at].foes
-        .filter(({ kind }) => kindOf(kind).isBoss)
+        .filter(
+          ({ kind, reign }) =>
+            kindOf(kind).isBoss || reign || isHunter({ kind }),
+        )
         .toSorted((a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x))
       const [lord] = lords
       if (!lord) return NO_INPUT

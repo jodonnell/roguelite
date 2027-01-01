@@ -6,8 +6,8 @@ import type { Foe } from "./foe"
 
 /*
  * A plunge throws the hero up again, and so one could hop on a lord from the first to
- * the last, over all that it does. So each lord bears a few bounces, and then has had
- * enough: it shakes off whoever comes down on it, until the hero has stood somewhere.
+ * the last, over all that it does. So each lord, and each champion, bears a few bounces,
+ * and then has had enough: it shakes off whoever comes down on it, until the hero has stood somewhere.
  */
 
 /** So many bounces a lord bears, until the hero has stood again. */
@@ -16,9 +16,9 @@ export const BEARS_BOUNCES = 3
 const SHAKEN_ASIDE = 14
 const SHAKEN_UP = 7
 
-/** Whether it lets nobody bounce on it just now. Only lords ever do so. */
-export const isFedUp = ({ kind, bounces }: Foe): boolean =>
-  !!kindOf(kind).isBoss && bounces >= BEARS_BOUNCES
+/** Whether it lets nobody bounce on it just now. Only the great ever do so. */
+export const isFedUp = ({ kind, reign, bounces }: Foe): boolean =>
+  (!!reign || !!kindOf(kind).isBoss) && bounces >= BEARS_BOUNCES
 
 /** The hero has bounced on it once more. It is told when that was enough. */
 export const bearBounce = (foe: Foe, run: Run) => {
