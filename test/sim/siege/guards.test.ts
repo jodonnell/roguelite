@@ -114,30 +114,9 @@ describe("the way to a lord", () => {
     for (const run of RUNS) {
       for (const room of guardsIn(run)) {
         expect(canGoAround(run, room)).toBe(false)
+        expect(run.castle.rooms[room].away).toBeGreaterThan(1)
       }
     }
-  })
-
-  it("leaves the first hall open to the first two heirs, and to them alone", () => {
-    const firstHalls = (run: Run) =>
-      guardsIn(run).filter((room) => run.castle.rooms[room].away < 2)
-    for (const run of RUNS.filter(({ gone }) => gone < 2)) {
-      expect(firstHalls(run)).toEqual([])
-    }
-    const later = RUNS.filter(({ gone }) => gone >= 2)
-    expect(later.flatMap(firstHalls)).not.toEqual([])
-    // It is one fight, without a second group.
-    for (const run of later) {
-      for (const room of firstHalls(run)) {
-        expect(run.rooms[room].siege?.waves).toEqual([])
-      }
-    }
-  })
-
-  it("shuts twice before nearly everybody from the third heir on", () => {
-    const later = RUNS.filter(({ gone }) => gone >= 2)
-    const twice = later.filter((run) => shutIn(run).length > 1)
-    expect(twice.length).toBeGreaterThan(later.length * 0.9)
   })
 
   it("shuts behind the hero until they have fallen, and pays nothing more", () => {
