@@ -6,6 +6,7 @@ import {
   loadOf,
   trayOf,
 } from "@/src/sim/foes/butlerflyTray"
+import { hasServed } from "@/src/sim/foes/butlerfly"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { mix } from "./between"
@@ -71,6 +72,8 @@ export const createTrayView = () => {
   let time = 0
   /** How far he has lifted it, from 0 to 1. */
   let lifted = 0
+  /** How far he has let it sink after he has served, from 0 to 1. */
+  let sunk = 0
   /** How hard it was knocked by a blow. */
   let rings = 0
   let leans = 0
@@ -103,6 +106,7 @@ export const createTrayView = () => {
       rings *= 0.86
       const isUp = loadOf(him) > 0
       lifted += ((isUp ? 1 : 0) - lifted) * 0.3
+      sunk += ((hasServed(him) ? 1 : 0) - sunk) * 0.3
       fill(trayOf(him).dishes)
       for (const one of shown) one.fresh *= 0.84
       const wants =
@@ -122,8 +126,11 @@ export const createTrayView = () => {
       tower.visible = flat.visible
       const isAside =
         him.mood !== "idle" && him.mood !== "rest" && him.attack !== "napkin"
-      shield.position.set(x + him.facing * (isAside ? 34 : 46), y - 112)
-      shield.scale.set(0.62 * (1 - lifted) + 0.12, 0.94)
+      // Down at his side it lies flat, and covers him no more.
+      const ahead = (isAside ? 34 : 46) * (1 - sunk) + 30 * sunk
+      shield.position.set(x + him.facing * ahead, y - 112 + 62 * sunk)
+      const wide = 0.62 * (1 - lifted) + 0.12
+      shield.scale.set(wide + 0.2 * sunk, 0.94 - 0.66 * sunk)
       shield.rotation = him.facing * 0.1 + Math.sin(time * 1.7) * rings * 0.16
       flat.position.set(x, top + 2)
       flat.rotation = leans + Math.sin(time * 1.7) * rings * 0.08
