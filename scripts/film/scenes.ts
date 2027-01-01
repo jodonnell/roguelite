@@ -1231,7 +1231,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...bargainScenes,
   ...thornScenes,
   ...fightScenes,
-  ...filmsOfMagpie,
+  ...filmsOfMagpie({ inRoom, alone, put }),
   ...moveFilms,
   ...filmsOfArms({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),
