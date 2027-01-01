@@ -5,6 +5,7 @@ import {
   NOWHERE,
   type Piece,
 } from "@/src/sim/furniture/piece"
+import { ASLEEP } from "@/src/sim/foes/tallboyarBody"
 import { LIFT_RISE } from "@/src/sim/furniture/bookLift"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -42,6 +43,10 @@ const POSES: Partial<Record<FurnitureName, Pose>> = {
   toad: (piece) => {
     piece.state = "holds"
     piece.turn = 1
+  },
+  // He opens, drawer by drawer, for whoever gets the better of him.
+  tallboy: (piece) => {
+    piece.tall = { ...ASLEEP, out: ASLEEP.out.map(() => 1) }
   },
   towerClock: (piece) => {
     piece.spin = 1

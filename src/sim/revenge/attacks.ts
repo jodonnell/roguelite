@@ -93,6 +93,11 @@ const LORDS = {
     ideas: { stop: "stop", stays: "stays" },
   },
   nobody: { known: ["slap", "sweep", "clap"] },
+  tallboyar: {
+    known: ["grabs", "shuts", "drops", "leans"],
+    // Whoever comes in doesn't stand on him yet.
+    instead: { shuts: "grabs", leans: "grabs" },
+  },
 } as const satisfies Partial<Record<FoeName, Ways>>
 
 export type LordName = keyof typeof LORDS
