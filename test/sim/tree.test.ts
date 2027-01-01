@@ -4,7 +4,6 @@ import {
   buy,
   costOf,
   createLegacy,
-  dearerBy,
   isGrown,
   isOpen,
   type Legacy,
@@ -17,7 +16,9 @@ import {
   namesIn,
   needOf,
   PLUMES,
+  priceOf,
 } from "@/src/sim/upgrades/tree"
+import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import { createOldFamily } from "./family"
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -178,24 +179,60 @@ describe("the tail", () => {
 })
 
 describe("the price", () => {
-  it("rises a little with every other upgrade that the family owns", () => {
+  const steps = (name: UpgradeName) =>
+    Array.from({ length: Math.min(upgrades[name].levels, 8) }, (_, i) =>
+      priceOf(name, i),
+    )
+
+  it("of one thing isn't changed by buying another", () => {
     const legacy = great()
-    const before = costOf(legacy, "porridge") ?? 0
-    expect(dearerBy(legacy, "porridge")).toBe(0)
+    const before = names.map((name) => costOf(legacy, name))
     buy(legacy, "whetstone")
-    const after = costOf(legacy, "porridge") ?? 0
-    expect(after).toBeGreaterThan(before)
-    expect(after).toBeLessThan(before * 1.1)
-    // More of the same doesn't count again.
-    buy(legacy, "whetstone")
-    expect(costOf(legacy, "porridge")).toBe(after)
-    expect(after / before).toBeCloseTo(1 + dearerBy(legacy, "porridge"), 1)
+    names.forEach((name, i) => {
+      if (name === "whetstone" || before[i] === null) return
+      expect(costOf(legacy, name), name).toBe(before[i])
+    })
   })
 
-  it("isn't raised by the upgrade itself, but by its level", () => {
+  it("is higher for each further step of the same thing", () => {
+    for (const name of names) {
+      const all = steps(name)
+      all.slice(1).forEach((price, i) => {
+        expect(price, name).toBeGreaterThan(all[i])
+      })
+    }
+  })
+
+  it("rises by more than the step itself says, the farther out it is", () => {
+    for (const branch of Object.keys(PLUMES)) {
+      const plain = namesIn(branch as HeroName).map(
+        (name) => priceOf(name, 0) / upgrades[name].cost,
+      )
+      expect(plain[0], branch).toBeCloseTo(1)
+      plain.slice(1).forEach((more, i) => {
+        expect(more, branch).toBeGreaterThan(plain[i])
+      })
+    }
+  })
+
+  it("is known for each step before one begins with it", () => {
     const legacy = great()
-    buy(legacy, "porridge")
-    expect(dearerBy(legacy, "porridge")).toBe(0)
-    expect(dearerBy(legacy, "whetstone")).toBeGreaterThan(0)
+    const told = steps("porridge")
+    for (const price of told) {
+      expect(costOf(legacy, "porridge")).toBe(price)
+      buy(legacy, "porridge")
+      buy(legacy, "whetstone")
+    }
+  })
+})
+
+describe("the great one that ends a plume", () => {
+  it("opens with the first step of the one before it", () => {
+    const last = names.filter(
+      (name) => (upgrades[name] as Upgrade).needs?.type === "before",
+    )
+    expect(last.length).toBeGreaterThan(0)
+    for (const name of last)
+      expect(needOf(name), name).toEqual({ type: "before", level: 1 })
   })
 })

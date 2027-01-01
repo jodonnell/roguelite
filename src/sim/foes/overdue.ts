@@ -1,4 +1,6 @@
+import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import {
   type Foe,
@@ -26,10 +28,13 @@ const REST_STEPS = 46
 const FLEE_SPEED = 6
 const FLEES_ABOVE = 2.4 * CELL
 const FLEES_WITHIN = 11 * CELL
+/** It carries more than it is used to: after so long it has to stop for breath. */
+const FLEES_STEPS = 3 * STEPS_PER_SECOND
+const PANTS_STEPS = 1.75 * STEPS_PER_SECOND
 
 const hover = (foe: Foe, run: Run) => {
   const way = wayToHero(foe, run)
-  const bob = Math.sin(foe.moodSteps / 18) * 24
+  const bob = sinOf(foe.moodSteps / 18) * 24
   if (way.distance > NOTICES) {
     flyBy(foe, 0, bob, HOVER_SPEED, ACCELERATION)
     return
@@ -49,10 +54,14 @@ const flee = (foe: Foe, run: Run) => {
     foe.attack = "laden"
     foe.aimX = foe.facing
   }
+  if (foe.moodSteps % (FLEES_STEPS + PANTS_STEPS) >= FLEES_STEPS) {
+    flyBy(foe, 0, way.y, HOVER_SPEED, ACCELERATION)
+    return
+  }
   if (foe.hitWall) foe.aimX = -foe.aimX
   foe.facing = foe.aimX < 0 ? -1 : 1
   const speed = Math.abs(way.x) < FLEES_WITHIN ? FLEE_SPEED : FLEE_SPEED / 3
-  const bob = Math.sin(foe.moodSteps / 12) * 40
+  const bob = sinOf(foe.moodSteps / 12) * 40
   foe.vx += (foe.aimX * speed - foe.vx) * ACCELERATION
   const rise = Math.max(-5, Math.min(5, (way.y - FLEES_ABOVE + bob) / 20))
   foe.vy += (rise - foe.vy) * ACCELERATION

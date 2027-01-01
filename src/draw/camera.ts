@@ -47,6 +47,10 @@ const CORNER_EDGE = { x: 420, y: 330 }
 /** It hurries to keep it there: by so much, and so many times in a step. */
 const HURRY = 27
 const MOST_HURRY = 4
+/** It gets faster by at most so much in a step, or it would snap after who falls. */
+const SPEED_UP = 3
+/** But for who would be so near to the edge, or out of the picture. */
+const LAST_EDGE = { x: 90, y: 75 }
 /** Round a corner it goes a little too far, and is stopped by the wall. */
 const PAST_CORNER = 80
 /** How stiff the springs are that hold it. Both come to rest without a swing. */
@@ -187,6 +191,15 @@ const scaleAt = (grid: Grid, x: number, y: number) => {
   return 1
 }
 
+/** How high up the next ground is under a place, as far down as it would look. */
+const groundUnder = (grid: Grid, x: number, y: number) => {
+  const row = Math.ceil(y / CELL)
+  const column = Math.floor(x / CELL)
+  let to = row
+  while (to < grid.length && grid[to][column] === "empty") to += 1
+  return to * CELL
+}
+
 type Body = Readonly<{ x: number; y: number; height: number }>
 
 /** All that a fight is about: the hero, and the foes that are near. */
@@ -213,6 +226,16 @@ const withHero = (
   }
 }
 
+/** At which scale all of these are in the picture, so far from its edges. */
+const fittingFor = (all: readonly Place[], border: number) => {
+  const across = all.map(({ x }) => x)
+  const down = all.map(({ y }) => y)
+  return Math.min(
+    STAGE_WIDTH / (Math.max(...across) - Math.min(...across) + border * 2),
+    STAGE_HEIGHT / (Math.max(...down) - Math.min(...down) + border * 2),
+  )
+}
+
 /** As close to `at` as it can be with all of these in the picture. */
 const withAll = (at: Place, all: readonly Place[], scale: number): Place => {
   const wide = STAGE_WIDTH / 2 / scale - SEEN_BORDER
@@ -227,6 +250,12 @@ const withAll = (at: Place, all: readonly Place[], scale: number): Place => {
 
 /** Round a corner it is better to see the hero than to be near the wish. */
 const SEEN_WORTH = 4
+
+/** From so much nearer all is seen, but for the halls of lords and small rooms of traps. */
+let nearer = 1.2
+export const zoomIn = (by: number) => {
+  nearer = clamp(by, 1, 2)
+}
 
 export const createCamera = () => {
   let now: Camera = {
@@ -247,7 +276,10 @@ export const createCamera = () => {
     const { grid, foes, siege } = run.rooms[run.at]
     const hero = middleOf(run.hero)
     const isOneScreen = room.width <= STAGE_WIDTH && room.height <= STAGE_HEIGHT
-    if (isOneScreen) {
+    const isLords = run.at === run.castle.boss || run.at === run.castle.lodger
+    const isToBeSeenWhole = isOneScreen && run.rooms[run.at].traps.length > 0
+    const closer = isLords || isToBeSeenWhole ? 1 : nearer
+    if (isOneScreen && closer === 1) {
       return { x: room.width / 2, y: room.height / 2, scale: 1, isFight: false }
     }
     // Between two waves it waits, and it shows where the next will arrive.
@@ -257,9 +289,19 @@ export const createCamera = () => {
       const falls = run.hero.isGrounded ? 0 : Math.max(0, run.hero.vy)
       const at = {
         x: hero.x + ahead,
-        y: floor - ABOVE + (run.hero.y >= floor ? falls * FALL_AHEAD : 0),
+        // Never below where it lands, or it would have to come up again.
+        y:
+          (run.hero.y >= floor
+            ? Math.max(
+                floor,
+                Math.min(
+                  floor + falls * FALL_AHEAD,
+                  groundUnder(grid, run.hero.x, run.hero.y),
+                ),
+              )
+            : floor) - ABOVE,
       }
-      const scale = Math.max(least, scaleAt(grid, hero.x, hero.y))
+      const scale = Math.max(least, scaleAt(grid, hero.x, hero.y) * closer)
       const loose = {
         x: clamp(now.x, at.x - LOOSE.x, at.x + LOOSE.x),
         y: clamp(now.y, at.y - LOOSE.y, at.y + LOOSE.y),
@@ -273,14 +315,18 @@ export const createCamera = () => {
     const right = Math.max(...across)
     const top = Math.min(...down)
     const bottom = Math.max(...down)
-    const isBoss = run.at === run.castle.boss
-    const fitting = Math.min(
-      STAGE_WIDTH / (right - left + FIGHT_BORDER * 2),
-      STAGE_HEIGHT / (bottom - top + FIGHT_BORDER * 2),
-    )
+    // It goes back farther only if it has to for those who can attack.
+    const awake = near.filter((foe) => isInSight(foe, run)).map(middleOf)
     const scale = Math.max(
       least,
-      clamp(fitting, LEAST_FIGHT_SCALE, isBoss ? 1.04 : 1),
+      clamp(
+        Math.min(
+          Math.max(fittingFor(all, FIGHT_BORDER), LEAST_FIGHT_SCALE * closer),
+          fittingFor([hero, ...awake], SEEN_BORDER),
+        ),
+        LEAST_FIGHT_SCALE,
+        run.at === run.castle.boss ? 1.04 : closer,
+      ),
     )
     const middle = { x: (left + right) / 2, y: (top + bottom) / 2 }
     const wide = STAGE_WIDTH / 2 / scale - FIGHT_BORDER
@@ -293,7 +339,6 @@ export const createCamera = () => {
       y: clamp(now.y, middle.y - slackY, middle.y + slackY),
     }
     const at = withHero(still, hero, scale, FIGHT_EDGE)
-    const awake = near.filter((foe) => isInSight(foe, run)).map(middleOf)
     return { ...withAll(at, [hero, ...awake], scale), scale, isFight: true }
   }
 
@@ -352,6 +397,7 @@ export const createCamera = () => {
         isBlocked ? to + Math.sign(to - at) * PAST_CORNER : to
       const stiff = wish.isFight ? STIFF_IN_FIGHT : STIFF
       const damp = 2 * Math.sqrt(stiff)
+      const before = speed
       speed = {
         x: speed.x + (past(goal.x, now.x) - now.x) * stiff - speed.x * damp,
         y: speed.y + (past(goal.y, now.y) - now.y) * stiff - speed.y * damp,
@@ -372,6 +418,21 @@ export const createCamera = () => {
           y: next.y + clamp(to.y - next.y, -HURRY, HURRY),
         })
       }
+      // It brakes in time for where it is going, such as the end of the room.
+      const softly = (to: number, at: number, by: number, end: number) => {
+        const faster = Math.abs(by) + SPEED_UP
+        const isOnItsWay = !isBlocked && (to - at) * (end - at) > 0
+        const braked = Math.sqrt(2 * SPEED_UP * Math.abs(end - at))
+        const most = isOnItsWay ? Math.min(faster, braked) : faster
+        return at + clamp(to - at, -most, most)
+      }
+      const soft = slide(free, from, {
+        x: softly(next.x, now.x, before.x, goal.x),
+        y: softly(next.y, now.y, before.y, goal.y),
+      })
+      const isSeen =
+        farBetween(soft, withHero(soft, body, scale, LAST_EDGE)) < 0.01
+      if (isSeen) next = soft
       speed = { x: next.x - now.x, y: next.y - now.y }
       now = {
         ...next,

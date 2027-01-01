@@ -51,6 +51,8 @@ export const shownOut: Pair = {
     const { lead: candle, mate: ghost } = team
     const { hero } = run
     candle.vx = 0
+    // It is drawn where its wax will run, and that is by what it does alone.
+    candle.attack = ""
     if (beat === 0) {
       if (candle.mood !== "windup") {
         bothTo(team, "windup")

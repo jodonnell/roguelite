@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
+import { willBurn } from "@/src/sim/foes/puddlewick"
 import { NO_HELP } from "@/src/sim/help"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type PairName, pairs } from "@/src/sim/pairs"
@@ -359,6 +360,21 @@ describe("Shown Out", () => {
     const { hero, lead, mate } = untilStrike("shownOut")
     expect((lead.x - hero.x) * (mate.x - hero.x)).toBeLessThan(0)
     expect(mate.facing).toBe(Math.sign(hero.x - mate.x))
+  })
+
+  it("warns of just the wax that will burn, whatever the candle did before", () => {
+    const { run, lead } = meet("shownOut")
+    run.hero.safeSteps = 1e6
+    lead.attack = "round"
+    playUntil(run, () => lead.mood === "strike")
+    const warned = willBurn(lead, run.rooms[run.at].grid).map(({ x }) => x)
+    const burnt = new Set<number>()
+    for (let i = 0; i < 60; i += 1) {
+      play(run, {}, 1)
+      for (const { look, x } of run.shots) if (look === "puddle") burnt.add(x)
+    }
+    expect(burnt.size).toBeGreaterThan(0)
+    for (const x of burnt) expect(warned).toContain(x)
   })
 
   it("is down on the floor with her before she sweeps", () => {
