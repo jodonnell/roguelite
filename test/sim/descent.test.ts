@@ -4,6 +4,7 @@ import type { CandleName } from "@/src/sim/candles"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { goDeeper, onward } from "@/src/sim/descent"
 import { giveFind } from "@/src/sim/finds/bag"
+import { putThing } from "@/src/sim/finds/harm"
 import { freshSpell } from "@/src/sim/conjure"
 import { craftIn } from "@/src/sim/craft"
 import { hurtHero, hurtFoe } from "@/src/sim/hurt"
@@ -251,6 +252,21 @@ describe("the next part", () => {
     craftIn(run.hero, "windupKey").whirs.push(...[{ foe: 1 } as never])
     const { hero } = goDeeper(run)
     expect(craftIn(hero, "windupKey").whirs).toEqual([])
+  })
+
+  it("has the late guests come along, and nothing else that stood there", () => {
+    const run = runAt(0)
+    giveFind(run, "guestBook")
+    const { x, y } = run.hero
+    putThing(run, { find: "guestBook", kind: "biter", x, y, lasts: 900 })
+    putThing(run, { find: "pickledBees", x, y, lasts: 900 })
+    const next = goDeeper(run)
+    play(next, {}, 1)
+    const [guest, ...others] = next.finds.things
+    expect(others).toEqual([])
+    expect(guest).toMatchObject({ find: "guestBook", kind: "biter" })
+    const far = Math.hypot(guest.x - next.hero.x, guest.y - next.hero.y)
+    expect(far).toBeLessThan(2 * next.hero.height)
   })
 
   it("makes the mirror whole that cracked in the last room", () => {
