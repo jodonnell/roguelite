@@ -20,7 +20,7 @@ heir 1: 75, 63%. 2: 50, 56. 3: 44, 81. 4: 56, 88. 5: 44, 81. 6: 63, 81. 7: 81, 7
 - Weakest foes were the Candleback and the Crumbailiff. Felled before they did anything: 60 to 28%, and 28 to 20%. In all halls 49 to 40%. Halls won: 95 to 98%.
 
 ## What is weak
-- **Who only runs gets through more often:** 87% of heirs 2 to 6, before 74%, with about 60% of their health.
+- **Who only runs gets through more often:** 87% of heirs 2 to 6, before 74%, with about 60% of their health. Seven followers instead of five at the next hall that shuts changed nothing (tried, and left out). Next I would try a hall that shuts earlier on the way.
 - **Supper for One is still the hardest hall** (0.67 healths, 10 fights). The Buttress still mostly falls before it strikes (57%).
 - The bots don't use the secrets on purpose, so nobody knows whether one comes upon them. Nobody has listened to the new sounds.
 
