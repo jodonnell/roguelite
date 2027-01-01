@@ -35,4 +35,6 @@ for half a minute of game time in a browser without an error. Nothing had to be 
   - _Doubt:_ bots that only run still get through. Whether the low floors of the house feel close, only a person can tell.
 - **tidy-draw:** nothing that you see or hear. Many things that were drawn in their own way in each file are drawn in one way now.
 
+_Also mended:_ a test of whole sessions sometimes took a moment more than it may at GitHub. It plays the same two families in two tests now.
+
 ![The house in the attic, before and after](../shots/joins/2-house-in-the-attic.jpg)
