@@ -104,6 +104,7 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "dryingLoft",
+    others: ["topDrawer"],
     name: "Under the Roof",
     where: "under the roof",
     tale: "Mind your head. The sky comes in without knocking.",

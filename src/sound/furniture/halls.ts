@@ -22,6 +22,13 @@ const count = (synth: Synth, after: number, loud: number) => {
 
 /** What is as large as its hall, and set off by a blow. */
 export const halls: Sounds = {
+  /** The Tallboyar lets go of all that he held in, one drawer after the other. */
+  "tallboy ends": (synth) =>
+    creak(synth, { from: 110, to: 60, length: 0.7, loud: 0.5 }),
+  "tallboy opens"(synth) {
+    knock(synth, { pitch: 262, loud: 0.4 })
+    flap(synth, { pitch: 900, after: 0.03, length: 0.1, loud: 0.24 })
+  },
   "countingBeads clicks": (synth) => count(synth, 0, 0.3),
   "countingBeads slides"(synth) {
     knock(synth, { pitch: 294, loud: 0.44 })

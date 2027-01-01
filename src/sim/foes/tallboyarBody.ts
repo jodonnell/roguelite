@@ -1,0 +1,311 @@
+import type { Box } from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
+import { type Ledge, NOWHERE } from "@/src/sim/furniture/piece"
+import { CELL } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+
+/*
+ * The body of the Tallboyar, which is the way up his hall. It has three storeys: two
+ * chests with two locks each, and his head. Whatever of him holds a hero is a ledge that
+ * lets everything through from below, so nobody is ever shut in by him.
+ */
+
+/** Which storey of him is to be beaten now. */
+type Storey = 0 | 1 | 2
+
+/** Where the floor of each storey is, and that of his shoulders. */
+export const FLOORS = [52 * CELL, 38 * CELL, 24 * CELL] as const
+export const SHOULDERS = 19 * CELL
+const MIDDLE = 16 * CELL
+
+/** A basic jump gets from one drawer to the next, whoever jumps. */
+const STEP = 2.8 * CELL
+
+type Drawer = Readonly<{
+  storey: Storey
+  /** It only opens once this storey is won, as it is the way on. */
+  isLater: boolean
+  left: number
+  right: number
+  y: number
+}>
+
+/** The same at his other side. */
+const mirrored = (one: Drawer): Drawer => ({
+  ...one,
+  left: 2 * MIDDLE - one.right,
+  right: 2 * MIDDLE - one.left,
+})
+const both = (...all: Drawer[]) => [...all, ...all.map(mirrored)]
+
+const up = (storey: Storey, steps: number) => FLOORS[storey] - steps * STEP
+
+/** The four at one side of a chest, by their left and right ends, from below. */
+const side = (
+  storey: Storey,
+  ...ends: readonly (readonly [left: number, right: number])[]
+): Drawer[] =>
+  ends.map(([left, right], i) => ({
+    storey,
+    isLater: i > 1,
+    left,
+    right,
+    y: up(storey, i + 1),
+  }))
+
+const ofHead = (left: number, right: number, y: number): Drawer => {
+  return { storey: 2, isLater: false, left, right, y }
+}
+
+/** His lower lip, which is a drawer as well. */
+export const LIP = 18
+/** All drawers that can hold somebody, from the lowest to the lip and the epaulettes. */
+export const DRAWERS: readonly Drawer[] = [
+  ...both(...side(0, [190, 440], [440, 740], [200, 450], [450, 740])),
+  ...both(...side(1, [700, 950], [420, 720], [680, 930], [400, 690])),
+  ...both(ofHead(560, 800, FLOORS[2] - 2.5 * CELL)),
+  ofHead(780, 1140, SHOULDERS - 2.7 * CELL),
+  ...both(ofHead(290, 580, SHOULDERS - 2.5 * CELL)),
+]
+
+type Spot = Readonly<{
+  storey: Storey
+  /** The drawer beside it. Its lid hangs on that, and opens as somebody stands there. */
+  by: number
+  x: number
+  y: number
+  width: number
+  height: number
+}>
+
+const lockBeside = (storey: Storey, by: number, x: number): Spot => {
+  return { storey, by, x, y: DRAWERS[by].y - 76, width: 92, height: 124 }
+}
+const eyeBeside = (by: number, x: number): Spot => {
+  return { storey: 2, by, x, y: SHOULDERS - 250, width: 150, height: 150 }
+}
+/** Where he can be hurt: two locks in each chest, and then his eyes and his nose. */
+export const LOCKS: readonly Spot[] = [
+  lockBeside(0, 1, 795),
+  lockBeside(0, 5, 2 * MIDDLE - 795),
+  lockBeside(1, 9, 365),
+  lockBeside(1, 13, 2 * MIDDLE - 365),
+  eyeBeside(19, 660),
+  eyeBeside(20, 2 * MIDDLE - 660),
+  {
+    storey: 2,
+    by: LIP,
+    x: MIDDLE,
+    y: SHOULDERS - 262,
+    width: 110,
+    height: 130,
+  },
+]
+
+/** One of his sleeves, as it is out: a cuff, and the cloth between it and the wall. */
+type Sleeve = Readonly<{
+  /** The side that it comes from. */
+  side: 1 | -1
+  /** The middle of the cuff. */
+  x: number
+  y: number
+  /** For how many more steps it is stretched and holds somebody. 0 as it grabs. */
+  holds: number
+}>
+
+/** What he is like now. It is never changed in place. */
+export type Tall = Readonly<{
+  storey: Storey
+  /** What each of his locks has still to take before it has had enough. */
+  left: readonly number[]
+  /** The drawer that somebody stands on, or stood on before the last jump, or -1. */
+  on: number
+  /**
+   * The lock that he holds his other sleeve over, as it has had enough, and how far
+   * that is out, from 0 to 1. It comes out of a drawer at the other side, and is a bridge.
+   */
+  cover: Readonly<{ lock: number; out: number }> | null
+  /** How far he leans over, from -1 to 1. */
+  lean: number
+  /** How far each drawer is out, from 0 to 1. */
+  out: readonly number[]
+  /** For how many more steps each stays shut. */
+  shut: readonly number[]
+  /** Those that have lost their bottom, and can't be shut again. */
+  stuck: readonly number[]
+  /** The drawer that he is about to shut. */
+  which: number
+  /** The lock that the hero is nearest to. */
+  at: number
+  sleeve: Sleeve | null
+  /** Where things will drop down his front. */
+  falls: readonly number[]
+  /** For how many more steps he is out of breath, and blows do more. */
+  gasps: number
+}>
+
+const isOpening = ({ storey }: Pick<Tall, "storey">, i: number) => {
+  const { isLater, storey: own } = DRAWERS[i]
+  return own < storey || (own === storey && !isLater)
+}
+
+/** So much of all his health each lock takes: two in each of his three storeys. */
+const LOCK_PART = 1 / 6
+
+const START = {
+  storey: 0,
+  left: LOCKS.map(() => LOCK_PART),
+  on: -1,
+  cover: null,
+  lean: 0,
+  shut: DRAWERS.map(() => 0),
+  stuck: [],
+  which: -1,
+  at: 0,
+  sleeve: null,
+  falls: [],
+  gasps: 0,
+} as const
+/** Asleep: an old chest of drawers, of which somebody has left a few open. */
+export const ASLEEP: Tall = {
+  ...START,
+  out: DRAWERS.map((_, i) => (isOpening(START, i) ? 1 : 0)),
+}
+
+export const tallOf = ({ tall }: Pick<Foe, "tall">): Tall => tall ?? ASLEEP
+
+/** What he leans over at the very top. */
+const LEANS = 110
+/** How far aside he is at this height, as he leans. */
+export const asideAt = ({ lean }: Pick<Tall, "lean">, y: number) =>
+  (lean * LEANS * (FLOORS[0] - y)) / FLOORS[0]
+
+/** From here on a drawer is far enough out to stand on. */
+const HOLDS_FROM = 0.5
+export const isOut = ({ out }: Tall, i: number) => out[i] >= HOLDS_FROM
+
+export const WALLS = [CELL, 31 * CELL] as const
+/** His cuff, and how far over its middle the sleeve is that one stands on. */
+export const CUFF = { width: 120, height: 96 }
+const OVER = 30
+
+export const sleeveLedge = ({ sleeve }: Tall): Ledge => {
+  if (!sleeve || sleeve.holds === 0) return NOWHERE
+  const wall = WALLS[sleeve.side > 0 ? 1 : 0]
+  const [left, right] = [wall, sleeve.x].sort((a, b) => a - b)
+  return { left, right, y: sleeve.y - OVER }
+}
+
+/** From the one drawer beside a lock to the other, once his sleeve is all the way out. */
+export const bridgeLedge = (tall: Tall): Ledge => {
+  const { cover } = tall
+  if (!cover || cover.out < 1) return NOWHERE
+  const [one, other] = LOCKS.filter(
+    ({ storey }) => storey === LOCKS[cover.lock].storey,
+  ).map(({ by }) => DRAWERS[by])
+  const aside = asideAt(tall, one.y)
+  return {
+    left: one.right + aside - 4,
+    right: other.left + aside + 4,
+    y: one.y,
+  }
+}
+
+/** All of him that holds somebody now. There are always as many. */
+export const ledgesOn = (tall: Tall): Ledge[] => [
+  ...DRAWERS.map(({ left, right, y }, i) => {
+    if (!isOut(tall, i)) return NOWHERE
+    const aside = asideAt(tall, y)
+    return { left: left + aside, right: right + aside, y }
+  }),
+  sleeveLedge(tall),
+  bridgeLedge(tall),
+]
+
+/** Whether the lid of a lock is open: it isn't covered, and its drawer is stood on. */
+export const isOpenLock = (tall: Tall, i: number) =>
+  LOCKS[i].storey === tall.storey && LOCKS[i].by === tall.on && tall.left[i] > 0
+
+export const lockBox = (tall: Tall, i: number): Box => {
+  const { x, y, width, height } = LOCKS[i]
+  const middle = x + asideAt(tall, y)
+  return {
+    left: middle - width / 2,
+    right: middle + width / 2,
+    top: y - height / 2,
+    bottom: y + height / 2,
+  }
+}
+
+/** The front of a drawer, right under where one stands on it. */
+export const frontOf = (tall: Tall, i: number): Box => {
+  const { left, right, y } = DRAWERS[i]
+  const aside = asideAt(tall, y)
+  return { left: left + aside, right: right + aside, top: y, bottom: y + 96 }
+}
+
+export const cuffBox = ({ x, y }: Pick<Sleeve, "x" | "y">): Box => ({
+  left: x - CUFF.width / 2,
+  right: x + CUFF.width / 2,
+  top: y - CUFF.height / 2,
+  bottom: y + CUFF.height / 2,
+})
+
+/** The drawer that the hero stands on, or -1. */
+export const drawerUnder = (tall: Tall, { hero }: Pick<Run, "hero">) => {
+  if (!hero.isGrounded) return -1
+  const half = hero.width / 2
+  return ledgesOn(tall).findIndex(
+    ({ left, right, y }, i) =>
+      i < DRAWERS.length &&
+      Math.abs(y - hero.y) < 2 &&
+      hero.x + half > left &&
+      hero.x - half < right,
+  )
+}
+
+/** What of him somebody stands on. A jump doesn't count as getting off. */
+export const stoodOn = (tall: Tall, run: Pick<Run, "hero">) =>
+  run.hero.isGrounded ? drawerUnder(tall, run) : tall.on
+
+/** Of the locks that still have to be struck now, the one that is nearest to the hero. */
+export const nearestLock = (tall: Tall, { hero }: Pick<Run, "hero">) => {
+  const farOf = ({ x, y }: Spot) =>
+    Math.hypot(x - hero.x, y - (hero.y - hero.height / 2))
+  return LOCKS.reduce(
+    (best, lock, i) =>
+      lock.storey === tall.storey &&
+      tall.left[i] > 0 &&
+      (best < 0 || farOf(lock) < farOf(LOCKS[best]))
+        ? i
+        : best,
+    -1,
+  )
+}
+
+/** The same one in peace: straight, and with each drawer open that may be. */
+export const inPeace = (tall: Tall): Tall => ({
+  ...ASLEEP,
+  storey: tall.storey,
+  left: tall.left,
+  cover: tall.cover && { ...tall.cover, out: 1 },
+  out: DRAWERS.map((_, i) => (isOpening(tall, i) ? 1 : 0)),
+})
+
+const OPENS = 1 / 14
+const SHUTS = 1 / 4
+const COVERS = 1 / 16
+
+/** Lets his drawers open and shut, as far as they may, and his sleeve come out. */
+export const moveDrawers = (tall: Tall): Tall => ({
+  ...tall,
+  cover: tall.cover && {
+    ...tall.cover,
+    out: Math.min(1, tall.cover.out + COVERS),
+  },
+  shut: tall.shut.map((steps) => Math.max(0, steps - 1)),
+  out: tall.out.map((out, i) => {
+    const isWanted = isOpening(tall, i) && tall.shut[i] === 0
+    return isWanted ? Math.min(1, out + OPENS) : Math.max(0, out - SHUTS)
+  }),
+})

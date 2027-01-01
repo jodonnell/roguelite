@@ -2,6 +2,7 @@ import { strikeOut, voiceOf, windUp } from "../foes"
 import { verdictFalls } from "../foes/gavelkind"
 import { goose } from "../foes/eiderdowager"
 import { oiled, slips } from "../foes/slipsmith"
+import { fallsOpen } from "../foes/tallboyar"
 import { trill } from "../foes/dingle"
 import { championSounds } from "../champions"
 import { SHOTS } from "../shots"
@@ -126,6 +127,7 @@ export const soundsOfFoes: Sounds = {
     thump(synth, 58, 0.6, 0.26, 0.2)
     noise(synth, { filter: "lowpass", from: 420, length: 0.16, loud: 0.42 })
   },
+  tall: (synth, { what }) => fallsOpen[what](synth),
   oiled: (synth) => oiled(synth),
   slip: (synth) => slips(synth),
   peep(synth, { value }) {

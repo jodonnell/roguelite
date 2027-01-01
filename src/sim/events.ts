@@ -105,6 +105,8 @@ export type GameEvent = Readonly<
     | { type: "floored"; how: Fall }
     /** The Tollcrab has come to grief by its own doing, and lies there open. */
     | { type: "grief"; what: Bonk }
+    /** A lock of the Tallboyar gives way, or somebody has taken his breath. */
+    | { type: "tall"; what: "breaks" | "covers" | "gasps" | "throws" }
     /** The great door of a lord begins to open, for one who knows that lord or not. */
     | { type: "lordDoor"; lord: RoomName; isKnown: boolean }
     /** What a found spell does, and how far around that place. */

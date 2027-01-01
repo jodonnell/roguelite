@@ -329,6 +329,7 @@ const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
   ["tollcrab", "bellChamber"],
   ["eiderdowager", "dryingLoft"],
   ["huffkin", "organLoft"],
+  ["tallboyar", "topDrawer"],
   ["hundredwight", "weighHouse"],
   ["stenotaph", "recordHall"],
   ["nobody", "underTheBed", 4],
