@@ -331,7 +331,7 @@ const softnessNear = (foe: Foe): number => {
  */
 export const insomniarch: FoeKind = {
   name: "Insomniarch",
-  mark: "Z",
+  mark: "M",
   width: 150,
   height: 330,
   health: HEALTH,
