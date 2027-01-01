@@ -7,6 +7,7 @@ import type { GameEvent } from "@/src/sim/events"
 import { SHOWN_STEPS } from "./danger/blame"
 import { createEdgeMarks } from "./danger/edges"
 import { createTrails } from "./danger/trails"
+import { createWarnings } from "./danger/warnings"
 import type { Corner } from "./hud/clear"
 import { placeOf } from "./between"
 import { NO_LEAD } from "./foes/pieces"
@@ -60,6 +61,8 @@ const canHurt = ({ isFriendly, isDown, damage }: Shot) =>
   !isFriendly && !isDown && damage > 0
 /** What hurts is at least as large as the head of a hero, so these are painted larger. */
 const BIGGER: Partial<Readonly<Record<ShotLook, number>>> = {
+  // It takes a third of a life, so it is as large as a head with a helmet.
+  blot: 1.35,
   button: 1.15,
   chip: 1.3,
   down: 1.25,
@@ -1146,7 +1149,10 @@ export const createShotsView = (): ShotsView => {
   const burning = new Container()
   const trails = createTrails()
   const marks = createEdgeMarks()
-  const hot = new Container({ children: [trails.view, burning, marks.view] })
+  const warnings = createWarnings()
+  const hot = new Container({
+    children: [warnings.view, trails.view, burning, marks.view],
+  })
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
   /** What has just hit the hero stays where it did, for so many steps more. */
   let guilty: { shot: Shot; steps: number; room: Room } | null = null
@@ -1208,6 +1214,7 @@ export const createShotsView = (): ShotsView => {
       }
       const dangers = shots.filter(canHurt)
       trails.draw(dangers, alpha)
+      warnings.draw(dangers, run)
       if (seen) marks.draw(dangers, run, seen)
     },
   }
