@@ -1,0 +1,142 @@
+import { createGame, type Game } from "@/src/session/game"
+import { NO_BUTTONS } from "@/src/session/buttons"
+import { enterRoom } from "@/src/sim/doors"
+import type { Feller } from "@/src/sim/feller"
+import { FIRST_CASTLE, FIRST_HEIR } from "@/src/sim/firstCastle"
+import type { Input } from "@/src/sim/input"
+import { statsOf } from "@/src/sim/heirs"
+import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
+import { seedRandom } from "@/src/sim/random"
+import type { RoomName } from "@/src/sim/rooms"
+import { startRun, stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { createOldFamily } from "@/test/sim/family"
+import { newRun } from "@/test/sim/play"
+import { gameWith } from "../sheets/hands"
+import type { Scene } from "./scenes"
+
+/* What somebody sees in the first hour who has never played it. */
+
+const firstRun = (seed: number) =>
+  startRun({
+    random: seedRandom(seed),
+    heir: FIRST_HEIR,
+    stats: statsOf(FIRST_HEIR, {}),
+    color: 0,
+    gone: 0,
+  })
+const numberOf = (room: RoomName) =>
+  FIRST_CASTLE.findIndex(({ template }) => template === room)
+
+const scene = (
+  run: Run,
+  steps: number,
+  press: (at: number) => Partial<Input> = () => ({}),
+): Scene => ({
+  game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+  steps,
+  step: (buttons, at) => stepRun(run, { ...buttons, ...press(at) }),
+})
+
+/** The first heir comes into a room that teaches, from the one before it. */
+const taught = (room: RoomName, from: RoomName, seed: number) => (): Scene => {
+  const run = firstRun(seed)
+  const to = numberOf(room)
+  const exit = run.castle.rooms[to].exits.find(
+    (one) => one.to === numberOf(from),
+  )
+  if (!exit) throw new Error(`No way from ${from} to ${room}`)
+  enterRoom(run, to, exit.door)
+  run.hero.safeSteps = 1e6
+  return scene(run, 120)
+}
+
+/** A family that somebody has come back to, with so much gold. */
+const familyWith = (gold: number): Game => {
+  const legacy = {
+    ...createLegacy(5),
+    ...createOldFamily(),
+    gold,
+    levels: { cloudBoots: 1 },
+  }
+  const saved = new Map([["legacy", JSON.stringify(legacy)]])
+  return createGame({
+    seed: 5,
+    storage: {
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => void saved.set(key, value),
+    },
+  })
+}
+const atHen =
+  (gold: number, isLeft = false) =>
+  (): Scene => {
+    const game = familyWith(gold)
+    for (let i = 0; i < 400 && game.screen.name !== "upgrades"; i += 1) {
+      game.step({ ...NO_BUTTONS, confirm: i % 20 === 0 })
+    }
+    return {
+      game,
+      steps: 180,
+      step: (buttons, at) =>
+        game.step({ ...buttons, pause: isLeft && at === 60 }),
+    }
+  }
+
+/** The first fall of a family, in which the hunter came to what lay around. */
+const fallen = (gold: number) => {
+  const run = newRun({ gone: 0, heir: FIRST_HEIR })
+  const felledBy: Feller = {
+    type: "foe",
+    kind: "candleback",
+    isChampion: false,
+  }
+  Object.assign(run, { ending: "fallen", felledBy, gold })
+  const legacy: Legacy = createLegacy(1)
+  endRun(legacy, run)
+  return { run, legacy }
+}
+const atFall = (gold: number) => (): Scene => {
+  const { run, legacy } = fallen(gold)
+  const screen = { name: "summary", run, hasLight: false, opened: [] } as const
+  return { game: gameWith(screen, legacy), steps: 180, step() {} }
+}
+const atHeirs = (gold: number) => (): Scene => {
+  const { legacy } = fallen(gold)
+  const saved = new Map([["legacy", JSON.stringify(legacy)]])
+  const game = createGame({
+    seed: 5,
+    storage: {
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => void saved.set(key, value),
+    },
+  })
+  game.step({ ...NO_BUTTONS, confirm: true })
+  return { game, steps: 90, step: (buttons) => game.step(buttons) }
+}
+
+export const firstHourFilms = {
+  ...Object.fromEntries(
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map((seed) => [
+      `first-band-${seed}`,
+      taught("bandRoom", "pantryDrop", seed),
+    ]),
+  ),
+  "first-pantry": taught("pantryDrop", "longWelcome", 1),
+  "first-spare": taught("spareRoom", "bandRoom", 1),
+  "first-guard": taught("guardRoom", "bandRoom", 1),
+  "first-hen": atHen(310),
+  "first-hen-left": atHen(310, true),
+  "first-hen-poor": atHen(20),
+  "first-fall": atFall(161),
+  "first-fall-rich": atFall(976),
+  "first-heirs": atHeirs(161),
+  "first-giant": () =>
+    scene(
+      newRun({
+        seed: 2,
+        heir: { name: "Wren", hero: "magpie", quirk: "giantSteps" },
+      }),
+      150,
+    ),
+}
