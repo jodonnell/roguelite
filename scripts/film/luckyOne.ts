@@ -47,11 +47,11 @@ const pressedAt = PRESSED.trim()
 /** The run in which a bot has pressed all that. */
 const chaseRun = (): Run =>
   newRun({
-    seed: 7,
+    seed: 15,
     gone: 2,
-    heir: { name: "Bram", hero: "miller", quirk: "springHeels" },
-    stats: heroes.miller.stats,
-    luck: luckWith("gavelkind"),
+    heir: { name: "Bram", hero: "magpie", quirk: "springHeels" },
+    stats: heroes.magpie.stats,
+    luck: luckWith("lonesole"),
   })
 
 /** A part of a chase from the first gasp to the hat, as a bot has played it. */
@@ -117,12 +117,38 @@ const inHats = (): Scene => {
   }
 }
 
+/** What a hero carries who has got one, two or three back. */
+const carrying = (hero: HeroName, count: number) => (): Scene =>
+  inRoom({
+    hero,
+    column: 8,
+    steps: 160,
+    stage(run) {
+      alone(run)
+      run.rooms[run.at].color = 1
+      const names: HeroName[] = ["grandmother", "beekeeper", "miller"]
+      const hats = names.slice(0, count).map((one) => ({
+        hero: one,
+        name: "Ada",
+      }))
+      placeLucky(run, luckWith("lonesole", { hats }))
+      Object.assign(luckyOf(run), { room: run.at, mood: "beaten", steps: 200 })
+    },
+    press: (at) => ({ right: at > 40 && at < 100, jump: at > 70 && at < 85 }),
+  })
+
 export const luckyFilms = {
+  ...Object.fromEntries(
+    (Object.keys(heroes) as HeroName[]).map((hero, i) => [
+      `hat-${hero}`,
+      carrying(hero, (i % 3) + 1),
+    ]),
+  ),
   "lucky-hats": inHats,
   "lucky-rumor": chase(0, 200),
-  "lucky-meets": chase(430, 480),
-  "lucky-runs": chase(910, 760),
-  "lucky-fights": chase(1660, 940),
+  "lucky-meets": chase(450, 300),
+  "lucky-runs": chase(700, 1400),
+  "lucky-fights": chase(2100, 560),
   "haste-grandmother": quick("grandmother"),
   "haste-bellguard": quick("bellguard"),
   "haste-warhorse": quick("warhorse"),
