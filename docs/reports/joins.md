@@ -110,3 +110,13 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
 - **tidy-rules:** nothing to see. `npm run same` tells now whether the game still plays as before, and much that was written twice is written once.
 
 ![Two fights before and after: the walls have a color again](../shots/joins/11-fights-in-color.jpg)
+
+## Round 5
+
+- **boss-design 4:** strike one of the Hundredwight's little ones home, and he hugs it ("there there") and forgets you. A slam on the free pan always
+  does something now. The Tallboyar's sleeve pulls you up to the next lock once you have knotted it. Both can be hit more often, and their fights are shorter.
+  - _Doubt:_ the bellguard, the foxglove and the angler still wait 6 to 8 seconds for an opening at the Hundredwight. The boss designer finds the
+    Stenotaph the weakest lord now, and the Notarantula too easy for the last part (bots win 76%). Neither was changed.
+
+![The Hundredwight hugs a little one](../shots/joins/12-hug.jpg)
+![The Tallboyar's sleeve pulls the bellguard up](../shots/joins/13-sleeve.jpg)
