@@ -1,6 +1,7 @@
 import type { Box } from "@/src/sim/body"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
+import { slamBack } from "./back"
 import { canCome, setOff } from "./come"
 import { type Door, type DoorwardKnack, tell } from "./door"
 import { wind } from "./wind"
@@ -62,6 +63,7 @@ export const stepSlam = (state: DoorwardKnack, run: Run, door: Door) => {
   const count = struck.length
   const isIn = kind === "revolving"
   const box = kind === "hatch" ? hatchBox(door) : slamBox(door)
+  slamBack(run, box)
   const part = isIn ? spinDamage(run) : SLAM_DAMAGE
   const push = isIn ? SPIN_PUSH : SLAM_PUSH
   hitIn(run, box, () => run.stats.doorDamage * part, {

@@ -35,6 +35,8 @@ const COLORS = ["#4fdcb2", "#b8ffe8", "#ffcf4a", "#9a6ad8"]
 const LIGHT = ["#fff2b8", "#ffd45a", "#ffffff"]
 const DUST = ["#cfd6ff", "#9aa6e0"]
 
+const RETURNED = { colors: COLORS, speed: 8 }
+
 /** A lamp over the door for each turn of the key. */
 const lamp: Glass = [
   { points: oval(0, 0, 11), colors: ["#fff2b8"], light: 1.9, outer: 4 },
@@ -426,6 +428,10 @@ export const doorward: KnackLook = {
           flare = 1
           sparks.dust({ x, y }, { count: 9, size: 20, speed: 6 })
           sparks.ring(middle, 74, COLORS)
+          return
+        case "return":
+          sparks.crack({ x, y }, { reach: 80, colors: LIGHT })
+          sparks.burst({ x, y }, { count: 8, size: 22, ...RETURNED })
           return
         case "shove":
           flare = 1

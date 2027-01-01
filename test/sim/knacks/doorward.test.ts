@@ -8,7 +8,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
-import { launch } from "@/src/sim/shots"
+import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { putMightIn } from "@/src/sim/strength"
@@ -255,6 +255,33 @@ describe("a door that is carried along", () => {
       expect(
         isStoneAt(run.rooms[run.at].grid, run.hero.x, run.hero.y - 1),
       ).toBe(false)
+    })
+  })
+
+  describe("slams back what is thrown at it", () => {
+    const throwAt = (look: ShotLook, aside: number) => {
+      const run = facing("#..c...@.........#")
+      press(run)
+      const { x, y } = doorOf(run)!
+      run.hero.x = 15 * CELL
+      play(run, { attack: true }, CREAK_STEPS - 1)
+      const shot = { look, size: 20, damage: 9, gravity: 0, vx: 1, vy: 0 }
+      launch(run, { ...shot, x: x + aside, y: y - 60 })
+      const events = play(run, {}, 3)
+      return { run, events }
+    }
+
+    it("though it is beside it, and it is his then", () => {
+      for (const look of ["blot", "honk", "quill"] as const) {
+        const { run, events } = throwAt(look, -110)
+        expect(run.shots.map(({ isFriendly }) => isFriendly)).toEqual([true])
+        expect(whatOf(events)).toContain("return")
+      }
+    })
+
+    it("but not what is out of its reach", () => {
+      const { run } = throwAt("blot", -SLAM_REACH - 60)
+      expect(run.shots.map(({ isFriendly }) => !!isFriendly)).toEqual([false])
     })
   })
 
