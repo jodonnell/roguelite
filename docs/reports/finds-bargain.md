@@ -31,7 +31,10 @@ hardly seen; bottle and parcel were behind wide heroes; and with all finds at on
 - The numbers are worked out, not measured with `npm run balance`. The bottle may be too good against a lord (`GIVES` in
   `leakyBottle.ts`), and the thumb too dear in the first part (`PART` in `shopkeepersThumb.ts`).
 - Behind the grandmother one sees only half of the bottle, as both are pink.
+- `stenotaphBot.test.ts` is near its limit of 60 s of a processor: it took 65 once, beside other tests, and passes alone.
 - Nobody has listened to the sounds yet: only tests have played them.
+
+`test/tester/watch.ts` now counts health that a find takes: it is told as a negative `value` of the "find" event.
 
 **For AGENTS.md:** "**A find:** `src/sim/finds/`, `src/draw/finds/`, a scene in `src/draw/finds/scenes.ts` and a voice in
 `src/sound/finds.ts`. What costs something by the clock asks `isFighting` in `fight.ts` first."
