@@ -46,7 +46,7 @@ export const createQuirksView = (
   const behind = new Container({ children: [sparks.behind, under] })
   const things = new Container()
   const before = new Container({ children: [things, sayings.view] })
-  let shown: { run: Run; views: QuirkView[] } | null = null
+  let shown: { run: Run; heir: Run["heir"]; views: QuirkView[] } | null = null
   let time = 0
   let isStill = false
 
@@ -57,7 +57,7 @@ export const createQuirksView = (
 
   /** Each run has new ones, so that nothing is left of the last. */
   const show = (run: Run): QuirkView[] => {
-    if (shown?.run === run) return shown.views
+    if (shown?.run === run && shown.heir === run.heir) return shown.views
     for (const layer of [under, things]) {
       for (const child of layer.removeChildren()) {
         child.destroy({ children: true })
@@ -69,7 +69,7 @@ export const createQuirksView = (
       if (view.behind) under.addChild(view.behind)
       if (view.before) things.addChild(view.before)
     }
-    shown = { run, views }
+    shown = { run, heir: run.heir, views }
     return views
   }
 
