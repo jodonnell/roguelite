@@ -25,7 +25,9 @@ type Screens = Readonly<{
   view: Container
   /** Whether nothing is seen of what is behind the pages. */
   isCovering: () => boolean
-  /** Whether its page is turned, and painted if it is the title. */
+  /** Whether the title is painted, or no longer shown. */
+  isPainted: (screen: Screen) => boolean
+  /** Whether its page has turned. */
   isOpen: (screen: Screen) => boolean
   /** If it `stays`, the page isn't turned yet. */
   draw: (game: Game, seconds: number, stays: boolean) => void
@@ -170,9 +172,8 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
   return {
     view,
     isCovering: () => isCovering,
-    isOpen: ({ name }) =>
-      name === "run" ||
-      (shown.get(pages[name]) === 1 && (name !== "title" || isTitlePainted)),
+    isPainted: ({ name }) => name !== "title" || isTitlePainted,
+    isOpen: ({ name }) => name === "run" || shown.get(pages[name]) === 1,
     draw(game, seconds, stays) {
       const next = hands.menu.page ?? (stays ? current : pageOf(game.screen))
       // The options lie over the title, which goes on behind them.
