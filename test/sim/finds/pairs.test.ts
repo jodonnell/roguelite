@@ -4,9 +4,15 @@ import { pairOf, pairs } from "@/src/sim/finds/pairs"
 import { STEAM_REACH } from "@/src/sim/finds/quarrelsomeKettle"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe, swing } from "./field"
-import { isReady } from "../look"
+import { fieldWith, lossOf, putFoe } from "./field"
 
+const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
+const swing = (run: Run) => {
+  playUntil(run, isReady)
+  run.hero.facing = 1
+  const events = play(run, { attack: true }, 1)
+  return [...events, ...playUntil(run, isReady)]
+}
 /** Is touched once, by a foe that then is gone. */
 const touch = (run: Run) => {
   playUntil(run, isReady)

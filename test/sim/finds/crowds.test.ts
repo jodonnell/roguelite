@@ -9,7 +9,8 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe, swing, plainRun, thingsOf } from "./field"
+import { fieldWith, lossOf, putFoe } from "./field"
+import { plainRun, swing, thingsOf } from "./swing"
 
 /*
  * Finds that carry a blow on to others: whoever is hit flies, rings, is sewn to the

@@ -4,9 +4,9 @@ import { LATE_STEPS } from "@/src/sim/finds/lateClock"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { lossOf, putFoe, plainRun } from "./field"
-import { isReady } from "../look"
+import { fieldWith, lossOf, putFoe } from "./field"
 
+const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
 /** Is touched by a foe that then is gone. */
 const touch = (run: Run) => {
   playUntil(run, isReady)
@@ -29,6 +29,8 @@ const fellOne = (run: Run) => {
   putFoe(run, 100, { health: 1 })
   swing(run)
 }
+const plainRun = (finds: readonly FindName[]) =>
+  fieldWith(finds, { ownAttack: null })
 const blowOf = (run: Run) => {
   playUntil(run, isReady)
   play(run, {}, 2)

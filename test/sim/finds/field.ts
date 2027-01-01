@@ -6,7 +6,6 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { createFoe } from "@/src/sim/stepFoes"
-import { isReady } from "../look"
 import { play, playUntil, runIn } from "../play"
 
 const FIELD = `
@@ -61,22 +60,6 @@ export const putFoe = (
 
 /** What was taken from a foe since it had this much health. */
 export const lossOf = (foe: Foe, health = 10_000) => health - foe.health
-
-/** A hero that swings its weapon as if it had no blow of its own. */
-export const plainRun = (finds: readonly FindName[]) =>
-  fieldWith(finds, { ownAttack: null })
-
-/** Strikes once to the right, from when it can until it can again. */
-export const swing = (run: Run) => {
-  playUntil(run, isReady)
-  run.hero.facing = 1
-  const events = play(run, { attack: true }, 1)
-  return [...events, ...playUntil(run, isReady)]
-}
-
-/** All that lies or flies about because of this find. */
-export const thingsOf = (run: Run, name: FindName) =>
-  run.finds.things.filter(({ find }) => find === name)
 
 /** Drops the hero in a plunge from high over the floor, until it bounces or lands. */
 export const plungeDown = (run: Run) => {

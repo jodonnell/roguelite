@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
 import { play, playUntil } from "../play"
-import { lossOf, putFoe, swing, plainRun, thingsOf } from "./field"
+import { lossOf, putFoe } from "./field"
+import { plainRun, swing, thingsOf } from "./swing"
 import { isReady } from "../look"
 
 describe("the pickled bees", () => {

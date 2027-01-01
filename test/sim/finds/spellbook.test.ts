@@ -7,7 +7,8 @@ import { canTurnUp } from "@/src/sim/finds/spellbook"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe, swing } from "./field"
+import { fieldWith, lossOf, putFoe } from "./field"
+import { swing } from "./swing"
 import { isReady } from "../look"
 
 const SPELLS = findNames.filter((name) => findOf(name).theme === "spells")
