@@ -60,6 +60,10 @@ const hasAir = ({ grid }: Room, column: number, row: number) =>
     [0, 1].every((up) => cellAt(grid, column + aside, row - up) === "empty"),
   )
 
+/** Whether a hero can get to whoever stands here, which takes more air than most foes do. */
+const hasHeadroom = ({ grid }: Room, column: number, row: number) =>
+  [-1, 0, 1].every((aside) => cellAt(grid, column + aside, row - 2) !== "solid")
+
 /** The row of the floor under a place, as a flier has none of its own. */
 const floorUnder = (room: Room, column: number, from: number) => {
   let row = from
@@ -78,7 +82,11 @@ const ledgesOver = (room: Room, friend: Foe) => {
       if (!hasAir(room, at, floor) || !isHeld(room, at, floor)) break
       for (const up of LEDGE.rows) {
         const on = floor - up
-        if (isHeld(room, at, on) && hasAir(room, at, on))
+        if (
+          isHeld(room, at, on) &&
+          hasAir(room, at, on) &&
+          hasHeadroom(room, at, on)
+        )
           ledges.push({ at, on })
       }
     }
@@ -126,6 +134,7 @@ const placesNear = (
       }
       // It has walked there, so there is no gap and no wall between them.
       if (!hasAir(room, at, floor) || !isHeld(room, at, floor)) break
+      if (!hasHeadroom(room, at, floor)) continue
       if (aside >= NEAREST) add(at, floor)
     }
   }
