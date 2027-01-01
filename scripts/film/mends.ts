@@ -1,7 +1,10 @@
 import type { FoeName } from "@/src/sim/foes"
+import { setMood } from "@/src/sim/foes/foe"
+import type { HeroName } from "@/src/sim/heroes"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { kindOf } from "@/src/sim/stepFoes"
+import { handOf } from "@/src/sim/tricks/bought/helpingHand"
 import { createOneThing } from "../../test/bot/oneThing"
 import { atBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
@@ -40,7 +43,7 @@ const lastAct = (mark: FoeName) => (): Scene =>
       foe.stunSteps = 0
       foe.facing = -1
     },
-    press: (at) => ({ attack: at > 10 && at < 60 && at % 18 < 3 }),
+    press: (at) => ({ attack: at > 10 && at < 14 }),
   })
 
 /** It sees somebody from far away, and greets them. */
@@ -57,11 +60,52 @@ const greets = (): Scene =>
     press: (at) => ({ jump: at > 66 && at < 84, right: at > 66 && at < 90 }),
   })
 
+/** Somebody strikes at a guard until that gives way. */
+const atGuard = (mark: FoeName, hero: HeroName) => (): Scene =>
+  inRoom({
+    hero,
+    steps: 200,
+    stage(run) {
+      alone(run)
+      const foe = put(run, mark, { away: 2, health: 90 })
+      foe.stunSteps = 0
+      foe.facing = -1
+      run.hero.safeSteps = 1000
+    },
+    press: (at) => ({ attack: at > 10 && at % 20 < 3 }),
+  })
+
+/** The great hand sweeps by behind foes that are about to strike. */
+const handBehind = (): Scene =>
+  inRoom({
+    steps: 60,
+    stage(run) {
+      alone(run)
+      run.levels = { helpingHand: 2 }
+      const { x, y } = run.hero
+      for (const [mark, away] of [
+        ["puddlewick", 3],
+        ["candleback", 7],
+      ] as const) {
+        const foe = put(run, mark, { away, health: 400 })
+        Object.assign(foe, { stunSteps: 0, facing: -1 })
+        setMood(foe, "windup")
+      }
+      run.hero.safeSteps = 1000
+      const from = x - 400
+      const hand = { x: from, wasX: from, y: y + 10, way: 1, from } as const
+      handOf(run).hand = { ...hand, struck: [50, 51], turns: 0 }
+    },
+  })
+
 /** What was mended in fights. */
 export const mendFilms: Readonly<Record<string, () => Scene>> = {
   "last-puddlewick": lastAct("puddlewick"),
   "last-crumbailiff": lastAct("crumbailiff"),
   "greets-buttress": greets,
+  "hand-behind": handBehind,
+  "guard-pewter": atGuard("pewter", "foxglove"),
+  "guard-hatboa": atGuard("hatboa", "bellguard"),
   "bounces-tollcrab": bounces("bellChamber"),
   "bounces-duet": bounces("organLoft"),
   "bounces-eiderdowager": bounces("dryingLoft"),
