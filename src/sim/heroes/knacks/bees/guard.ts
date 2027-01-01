@@ -39,6 +39,9 @@ const rouse = (
   const foe = foeBehind(run, by)
   if (!foe || !hasHoney(state, run.step, foe.id)) return false
   lick(state, foe)
+  for (const bee of state.bees) {
+    if (bee.task === "sting" && bee.foe === foe.id) setTask(bee, "home")
+  }
   for (const bee of all) {
     setTask(bee, "out")
     Object.assign(bee, { foe: foe.id, isCross: true })

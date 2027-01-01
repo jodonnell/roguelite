@@ -120,6 +120,14 @@ describe("the bees that guard her", () => {
     expect(knackOf(run).honey[foe.id] ?? 0).toBeLessThanOrEqual(run.step)
   })
 
+  it("send home whoever was at it already, before it is swatted", () => {
+    const { run, foe } = honeyed()
+    point(run)
+    playUntil(run, () => count(run, "sting") === 1)
+    hit(run, foe)
+    expect(count(run, "home")).toBe(2)
+  })
+
   it("only fall down for her if there is none on it", () => {
     const { run, foe } = facing(NEAR)
     hit(run, foe)

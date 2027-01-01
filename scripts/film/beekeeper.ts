@@ -1,6 +1,7 @@
 import { enterRoom } from "@/src/sim/doors"
 import { statsOf } from "@/src/sim/heirs"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { hurtHero } from "@/src/sim/hurt"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -94,6 +95,27 @@ export const beekeeperFilms: Readonly<Record<string, () => Scene>> = {
     460,
     [13],
   ),
+  /** Honey first, then three stay at home, and who strikes at her has them all. */
+  "bees-answer": () =>
+    inRoom({
+      room: "bellChamber",
+      floor: 15,
+      hero: "beekeeper",
+      column: 10,
+      steps: 130,
+      stage(run: Run) {
+        alone(run)
+        run.heir = { ...run.heir, quirk: "storyteller" }
+        const foe = put(run, "candleback", { away: 3, health: 900 })
+        Object.assign(foe, { stunSteps: 1e6, facing: -1 })
+      },
+      press(at, run) {
+        const [foe] = run.rooms[run.at].foes
+        if (at === 64 && foe) hurtHero(run, 9, foe.x, { foe })
+        return { ...NO_INPUT, ...pressing([[16, 2, "attack"]], at) }
+      },
+    }),
   "bees-pair": against("organLoft", 1),
+  "bees-dowager": against("dryingLoft", 2),
   "bees-crab": against("bellChamber", 0),
 }
