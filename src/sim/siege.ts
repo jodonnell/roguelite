@@ -24,6 +24,10 @@ import { isOnThreshold } from "./threshold"
  * waves of foes have fallen. Then there is a hoard. It is one of the halls that
  * there are, and holds nobody who doesn't walk in.
  *
+ * On the way to the first lord there are guards too: halls that shut in the same way, and
+ * that nobody gets around, or one could run all the way past everybody. That is a fight
+ * and no more, so it has no hoard.
+ *
  * In most large halls a second group comes in the same way, near the hero, once the
  * first has fallen. That has no gates, and no hoard.
  */
@@ -43,6 +47,8 @@ export type Siege = {
   waves: FoeName[][]
   /** Whether a champion leads the last of them. */
   hasLord: boolean
+  /** It is there to be got through, and leaves no hoard. */
+  isGuard?: boolean
   /** The first foes, near whose homes the others arrive. */
   homes: readonly Foe[]
   /** Those that are about to arrive. Their places are shown. */
@@ -110,9 +116,11 @@ type InCastle = Pick<Run["castle"]["rooms"][number], "exits">
 const prepare = (
   room: Room,
   plan: Plan,
-  more: Pick<Siege, "gates" | "waves" | "hasLord">,
+  more: Pick<Siege, "gates" | "waves"> &
+    Partial<Pick<Siege, "hasLord" | "isGuard">>,
 ) => {
   room.siege = {
+    hasLord: false,
     ...more,
     state: "open",
     doors: doorsOf(plan),
@@ -135,6 +143,9 @@ const drawGuests = (
   return Array.from({ length: count }, () => pick(keeper, guests))
 }
 
+const gatesOf = (plan: Plan, exits: InCastle["exits"]) =>
+  exits.map(({ door }) => plan.doors[door].box)
+
 /** Lets a room that is this far away have waves. */
 const besiege = (
   keeper: Keeper,
@@ -151,8 +162,7 @@ const besiege = (
     // The last of three has a champion instead.
     drawGuests(keeper, room, isLed && i > 0 ? many - 1 : many, almanac),
   )
-  const gates = exits.map(({ door }) => plan.doors[door].box)
-  prepare(room, plan, { gates, waves, hasLord: isLed })
+  prepare(room, plan, { gates: gatesOf(plan, exits), waves, hasLord: isLed })
 }
 
 const hasLord = ({ foes }: Room) => foes.some(({ reign }) => reign)
@@ -162,6 +172,23 @@ const isFit = ({ foes }: Room) =>
   foes.length >= LEAST_FOES &&
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
+/** So many halls on the way to a lord have guards, those nearest to it first. */
+const MOST_GUARDS = 2
+
+/** The halls that nobody gets around on the way to the lord, the last of them first. */
+const onlyWays = ({ rooms: places, start, boss }: Run["castle"]) =>
+  places
+    .flatMap(({ away }, room) => {
+      if (room === start || room === boss || away < LEAST_AWAY) return []
+      const seen = new Set([start])
+      for (const at of seen) {
+        for (const { to } of places[at].exits) if (to !== room) seen.add(to)
+      }
+      return seen.has(boss) ? [] : [{ room, away }]
+    })
+    .toSorted((a, b) => b.away - a.away)
+    .map(({ room }) => room)
+
 /**
  * Gives one hall of each part waves and gates, if it holds that, and the other large ones
  * a second group. A room of the kind "trap" never has any: behind shut gates, its traps might
@@ -169,12 +196,14 @@ const isFit = ({ foes }: Room) =>
  */
 export const sendMore = (
   keeper: Keeper,
-  { rooms: places }: Run["castle"],
+  castle: Run["castle"],
   built: readonly Room[],
   plans: readonly Plan[],
   almanac: Almanac,
   holds: readonly Attraction[],
+  part: number,
 ) => {
+  const { rooms: places } = castle
   // Where there is a champion, it is the end of the fight.
   const halls = built.flatMap((room, i) =>
     rooms[places[i].template].kind === "hall" && !hasLord(room) && isFit(room)
@@ -187,6 +216,19 @@ export const sendMore = (
     const place = places[chosen]
     besiege(keeper, built[chosen], plans[chosen], place, almanac, holds)
   }
+  const guarded = onlyWays(castle)
+    .filter((i) => !built[i].siege?.gates.length)
+    .filter((i) => rooms[places[i].template].kind === "hall" && isFit(built[i]))
+  for (const i of part === 0 ? guarded.slice(0, MOST_GUARDS) : []) {
+    const room = built[i]
+    const count = Math.round(byBoldness(room.boldness, ...SECOND))
+    // A champion is the end of the fight here too.
+    const waves = hasLord(room)
+      ? []
+      : [drawGuests(keeper, room, count, almanac)]
+    const gates = gatesOf(plans[i], places[i].exits)
+    prepare(room, plans[i], { gates, waves, isGuard: true })
+  }
   for (const i of halls) {
     const room = built[i]
     // In the first rooms one learns, and nobody comes along later.
@@ -197,7 +239,7 @@ export const sendMore = (
       Math.round(byBoldness(room.boldness, ...SECOND)) +
       (room.screens.length > SECOND_LEAST_SCREENS ? 1 : 0)
     const second = drawGuests(keeper, room, count, almanac)
-    prepare(room, plans[i], { gates: [], waves: [second], hasLord: false })
+    prepare(room, plans[i], { gates: [], waves: [second] })
   }
 }
 
@@ -405,6 +447,11 @@ const open = (run: Run, room: Room, siege: Siege) => {
   for (const { column, row, was } of siege.bars) room.grid[row][column] = was
   siege.bars = []
   const { hero } = run
+  if (siege.isGuard) {
+    colorRoom(room)
+    run.events.push({ type: "gatesOpened", x: hero.x, y: hero.y })
+    return
+  }
   const { seller } = run.finds
   const others = [
     ...room.stands,
