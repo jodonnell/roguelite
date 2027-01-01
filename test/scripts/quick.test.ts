@@ -69,12 +69,31 @@ describe("a working branch", () => {
     expect(near.args).not.toContain(`--exclude=${many}`)
   })
 
+  it("plays a few runs, and all rooms if it changed one", () => {
+    const soak = "test/tester/soak1.test.ts"
+    const ofRooms = [
+      "sim/rooms/rooms1",
+      "tester/furnished",
+      "tester/everyDoor1",
+    ]
+    expect(longFiles).toContain(soak)
+    const { args } = planFor("src/sim/hero.ts")
+    expect(args).not.toContain(`--exclude=${soak}`)
+    const withRoom = planFor("src/sim/rooms/dryDock.ts").args
+    for (const name of ofRooms) {
+      expect(longFiles).toContain(`test/${name}.test.ts`)
+      expect(args).toContain(`--exclude=test/${name}.test.ts`)
+      expect(withRoom).not.toContain(`--exclude=test/${name}.test.ts`)
+    }
+  })
+
   it("has Vitest leave out what it is told to", () => {
     const args = planFor("package.json").args
     const list = ["vitest", "list", "--filesOnly", ...args]
     const files = execFileSync("npx", list, { encoding: "utf8" })
     expect(files).toContain("test/scripts/quick.test.ts")
-    const all = [...longFiles, ...fullFiles]
-    expect(all.filter((file) => files.includes(file))).toEqual([])
+    const left = args.map((arg) => arg.replace("--exclude=", ""))
+    expect(left.length).toBeGreaterThan(longFiles.length / 2)
+    expect(left.filter((file) => files.includes(file))).toEqual([])
   })
 })

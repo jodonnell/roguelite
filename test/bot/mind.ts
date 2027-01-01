@@ -42,7 +42,12 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { clone } from "./clone"
 
 /** Those whose knack moves them, so that they are only foreseen with it. */
-const MOVED_BY_IT: readonly HeroName[] = ["angler", "beekeeper", "warhorse"]
+const MOVED_BY_IT: readonly HeroName[] = [
+  "angler",
+  "beekeeper",
+  "doorward",
+  "warhorse",
+]
 
 /**
  * A run in the thoughts of a bot, in which nobody is but the hero. Its knack steps by

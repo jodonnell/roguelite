@@ -11,7 +11,7 @@ const LAMP: Color = [1, 0.55, 0.2]
 const DANGER: Color = [1, 0.26, 0.14]
 const SPELL: Color = [0.8, 1, 0.45]
 const GILT: Color = [1, 0.72, 0.26]
-const PETAL: Color = [0.75, 0.4, 1]
+const PETAL: Color = [1, 0.42, 0.78]
 const SPARK: Color = [1, 0.9, 0.7]
 
 /** There is room for a few lights, and the nearest are seen best. */
@@ -32,23 +32,23 @@ const gardenLights = ({ hero }: Run): Light[] => {
   if (hero.knack?.of !== "foxglove") return []
   const { swarm, flowers, bolts } = hero.knack
   const flying = swarm
-    ? [{ x: swarm.x, y: swarm.y, reach: 250, color: SPELL, strength: 0.9 }]
+    ? [{ x: swarm.x, y: swarm.y, reach: 150, color: SPELL, strength: 0.35 }]
     : []
   const open = flowers
     .filter(({ isOpen }) => isOpen)
     .map(({ x, y, upX, upY }) => ({
       x: x + upX * 60,
       y: y + upY * 60,
-      reach: 170,
+      reach: 110,
       color: PETAL,
-      strength: 0.6,
+      strength: 0.25,
     }))
   const thrown = bolts.map(({ x, y, isFull, fed }) => ({
     x,
     y,
-    reach: isFull ? 380 : 210,
+    reach: isFull ? 300 : 150,
     color: fed.length > 0 ? PETAL : SPELL,
-    strength: isFull ? 1.2 : 0.7,
+    strength: isFull ? 0.9 : 0.4,
   }))
   return [...flying, ...thrown, ...open]
 }

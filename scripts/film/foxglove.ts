@@ -3,6 +3,11 @@ import { giveFind } from "@/src/sim/finds/bag"
 import type { FoeName } from "@/src/sim/foes"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
+import { statsOf } from "@/src/sim/heirs"
+import { enterRoom } from "@/src/sim/doors"
+import { startRun, stepRun } from "@/src/sim/run"
+import { createBot, LEVELS } from "../../test/bot/bot"
+import { gameWith } from "../sheets/hands"
 import { alone, inRoom, put, type Scene } from "./scenes"
 
 /* The witch with her garden: what only she can do, and what her own finds make of it. */
@@ -42,7 +47,36 @@ const taps = (from: number, count: number, apart = 24): Beat[] =>
     "attack",
   ])
 
+/** The bot plays her against the lord of a part. Her wounds are healed, for the film. */
+const atLord = (part: number, skips: number) => (): Scene => {
+  const heir = { name: "Wren", hero: "foxglove", quirk: "goodNapper" } as const
+  const stats = statsOf(heir, {})
+  const levels = {}
+  const begin = { color: 0, random: 11, heir, stats, levels, part, last: part }
+  const run = startRun(begin)
+  enterRoom(
+    run,
+    run.castle.boss,
+    run.castle.rooms[run.castle.boss].exits[0].door,
+  )
+  const bot = createBot(run, LEVELS.expert, { random: 5 })
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    step(buttons) {
+      run.hero.health = run.stats.health
+      stepRun(run, { ...buttons, ...bot.input() })
+    },
+    skips,
+    steps: 900,
+  }
+}
+
 export const witchScenes = {
+  "witch-lord-1": atLord(0, 200),
+  "witch-lord-2": atLord(1, 200),
+  "witch-lord-3": atLord(2, 200),
+  "witch-lord-4": atLord(3, 200),
+  "witch-lord-5": atLord(4, 200),
   /** Somebody is after her, and finds an open hand where she stood. */
   "witch-bait": () =>
     witch(
@@ -58,6 +92,24 @@ export const witchScenes = {
       ],
       250,
     ),
+  /** A lord is too heavy to be held, so the hand that she leaves there slaps him. */
+  "witch-slap": () =>
+    inRoom({
+      hero: "foxglove",
+      steps: 220,
+      stage(run) {
+        alone(run)
+        const lord = put(run, "tollcrab", { away: 9, health: 1440 })
+        Object.assign(lord, { y: run.hero.y, stunSteps: 46, moodSteps: 0 })
+        Object.assign(lord, { mood: "windup", attack: "scuttle", facing: -1 })
+      },
+      press: (at) => ({
+        left: (at >= 2 && at < 14) || (at >= 74 && at < 88),
+        right: at >= 114 && at < 170,
+        jump: at >= 116 && at < 140,
+        spell: (at >= 16 && at < 18) || (at >= 74 && at < 92),
+      }),
+    }),
   /** Light fades as it flies, and a flower lights it anew. */
   "witch-light": () =>
     witch(

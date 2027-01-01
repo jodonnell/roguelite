@@ -19,6 +19,8 @@ export type Flower = {
   /** For how many steps it has stood there. */
   steps: number
   isOpen: boolean
+  /** Whom it has slapped, by number. It shuts once that attack is over. */
+  slapped?: number
   /** The foe that it holds, by number, and where, and for how many more steps. */
   foe: number | null
   holdSteps: number

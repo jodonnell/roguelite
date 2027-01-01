@@ -1,9 +1,9 @@
-import type { Box } from "@/src/sim/body"
+import type { Box, Direction } from "@/src/sim/body"
 import { startMove } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
-import { type DoorwardKnack, tell } from "./door"
+import { type DoorwardKnack, type Place, tell } from "./door"
 
 /*
  * With the door, he can't dash: he throws it down and himself on top of it, and off
@@ -31,17 +31,23 @@ export const tryRide = (state: DoorwardKnack, run: Run) => {
   tell(run, "sledge", 0, hero)
 }
 
+/** Whom he meets on it. */
+export const bowlBox = ({ x, y }: Readonly<Place>, way: Direction): Box => {
+  const front = x + way * AHEAD
+  return {
+    left: Math.min(x, front),
+    right: Math.max(x, front),
+    top: y - HIGH,
+    bottom: y + 4,
+  }
+}
+
 const bowl = (state: DoorwardKnack, run: Run): boolean => {
   const { ride: now } = state
   if (!now) return false
   const { hero, stats } = run
   const front = hero.x + now.way * AHEAD
-  const box: Box = {
-    left: Math.min(hero.x, front),
-    right: Math.max(hero.x, front),
-    top: hero.y - HIGH,
-    bottom: hero.y + 4,
-  }
+  const box = bowlBox(hero, now.way)
   const before = now.struck.length
   const heavy = run.rooms[run.at].foes
     .filter((foe) => isHeavy(foe) && foe.safeSteps === 0)
