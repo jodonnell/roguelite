@@ -51,6 +51,15 @@ const strikeAtHer = (run: Run, foe: Foe) => {
 }
 
 describe("the fencer's lunge", () => {
+  it("stands as many blows as the doorward does, as she is as near to them", () => {
+    const standsOf = ({ health, tender }: { health: number; tender: number }) =>
+      health / tender
+    const { grandmother, doorward, bellguard } = heroes
+    const hers = standsOf(grandmother.stats)
+    expect(hers).toBeGreaterThan(0.9 * standsOf(doorward.stats))
+    expect(hers).toBeLessThan(standsOf(bellguard.stats))
+  })
+
   it("hits three times as hard with its tip as with its blade", () => {
     expect(lostAt(reach * 0.9)).toBeCloseTo(3 * lostAt(reach * 0.45))
   })
