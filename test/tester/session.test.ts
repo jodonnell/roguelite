@@ -120,7 +120,7 @@ it("goes on and plays back as it was, whenever the page was closed", () => {
   const isGoneOnWith = ({ start }: Replay) => "run" in start
   const replays: Replay[] = []
   // Not everybody gets to a door, so others have a go until enough do.
-  for (const seed of [31, 15, 9, 10, 12]) {
+  for (const seed of [45, 34, 15, 37, 10]) {
     if (replays.filter(isGoneOnWith).length < 3) replays.push(...session(seed))
   }
   expect(replays.some(isGoneOnWith)).toBe(true)
