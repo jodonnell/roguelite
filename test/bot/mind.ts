@@ -247,8 +247,6 @@ const WASTED = 0.3
 /** That they go for whoever struck at her is worth more than it costs to fetch them. */
 const AVENGED_WORTH = 10
 const TO_GUARD = 3
-/** From so far she still sends bees, and they hear her on their way. */
-export const SENDS_FROM = HEARS * 0.7
 /** With less than this left it wants to put on more of it. */
 const HONEY_LOW = 60
 
@@ -286,7 +284,7 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
       // Who hangs right over her isn't ahead, unless she holds up as she points.
       const meant = pointedAt(hero, foes)
       const heard = meant && Math.abs(meant.x - hero.x) < HEARS ? [meant] : []
-      const reach = inDipperReach(hero, run.stats.reach)
+      const reach = inDipperReach(hero, run.stats)
       dabbed = reach
       const isNear = (foe: Foe) =>
         boxesOf(foe).some((box) => overlaps(box, reach))

@@ -3,6 +3,7 @@ import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
+import type { Stats } from "@/src/sim/stats"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import { craftIn } from "@/src/sim/craft"
@@ -117,7 +118,10 @@ const BATS_STEPS = 8
 const UP_ASIDE = 70
 
 /** All that she could dab honey on from where she is, ahead of her or over her. */
-export const inDipperReach = (hero: Hero, reach: number): Box => {
+export const inDipperReach = (
+  hero: Hero,
+  { reach, over }: Pick<Stats, "reach" | "over">,
+): Box => {
   const { x, y, facing, height, width, held } = hero
   if (held.up) {
     return {
@@ -132,7 +136,7 @@ export const inDipperReach = (hero: Hero, reach: number): Box => {
   return {
     left: Math.min(tip, heel),
     right: Math.max(tip, heel),
-    top: y - height * 1.3,
+    top: y - height - over,
     bottom: y,
   }
 }
@@ -143,7 +147,7 @@ export const dipperBox = ({ hero, stats }: Run): Box | null => {
   if (knack?.of !== "beekeeper" || knack.rest <= stats.beeRest - BATS_STEPS) {
     return null
   }
-  return inDipperReach(hero, stats.reach)
+  return inDipperReach(hero, stats)
 }
 
 const bat = (state: BeekeeperKnack, run: Run) => {

@@ -1,7 +1,9 @@
 import { boxOf, middleOf, overlaps } from "@/src/sim/body"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { startMove } from "@/src/sim/hero"
 import { letGo, isWhirled } from "./lift"
 import { foeBehind } from "@/src/sim/feller"
@@ -29,6 +31,19 @@ const DOWN_STEPS = 420
 const TUMBLE_STEPS = 16
 const GRAVITY = 1
 
+/** In the hall of a lord, all that falls or swings is his doing. */
+const lordBehind = (
+  state: BeekeeperKnack,
+  run: Run,
+  by: Harm["by"],
+): Foe | undefined => {
+  const isOfHall = by === "other" || (typeof by === "object" && "piece" in by)
+  if (!isOfHall) return undefined
+  return run.rooms[run.at].foes.find(
+    ({ id, kind }) => kindOf(kind).isBoss && hasHoney(state, run.step, id),
+  )
+}
+
 /** Tells whether they know who it was. That takes all the honey there is on it. */
 const rouse = (
   state: BeekeeperKnack,
@@ -36,7 +51,7 @@ const rouse = (
   all: readonly Bee[],
   { by }: Harm,
 ): boolean => {
-  const foe = foeBehind(run, by)
+  const foe = foeBehind(run, by) ?? lordBehind(state, run, by)
   if (!foe || !hasHoney(state, run.step, foe.id)) return false
   lick(state, foe)
   for (const bee of state.bees) {

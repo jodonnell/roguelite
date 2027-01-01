@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
 import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/bees/bee"
-import { HEARS } from "@/src/sim/heroes/knacks/bees/bee"
+import { DIZZY_STEPS, HEARS } from "@/src/sim/heroes/knacks/bees/bee"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtHero } from "@/src/sim/hurt"
+import type { Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { upgrades } from "@/src/sim/upgrades"
@@ -120,12 +121,43 @@ describe("the bees that guard her", () => {
     expect(knackOf(run).honey[foe.id] ?? 0).toBeLessThanOrEqual(run.step)
   })
 
+  it("lie dizzy after that, and can't be picked up at once", () => {
+    const { run, foe } = honeyed()
+    hit(run, foe)
+    playUntil(run, () => count(run, "down") === 3)
+    const isPicked = () =>
+      whatOf(
+        playUntil(run, () => {
+          const down = knackOf(run).bees.find(({ task }) => task === "down")
+          run.hero.x = down?.x ?? run.hero.x
+          return count(run, "down") < 3
+        }),
+      ).includes("picked")
+    const from = run.step
+    expect(isPicked()).toBe(true)
+    expect(run.step - from).toBeGreaterThan(DIZZY_STEPS)
+  })
+
   it("send home whoever was at it already, before it is swatted", () => {
     const { run, foe } = honeyed()
     point(run)
     playUntil(run, () => count(run, "sting") === 1)
     hit(run, foe)
     expect(count(run, "home")).toBe(2)
+  })
+
+  it("go for a lord with honey on him, whatever of his hall has struck her", () => {
+    const goFor = (by: Harm["by"]) => {
+      const { run, foe } = honeyed()
+      foe.kind = "tollcrab"
+      run.hero.safeSteps = 0
+      hurtHero(run, 9, run.hero.x + 1, by)
+      return whatOf(run.events).includes("roused")
+    }
+    expect(goFor({ piece: "greatScales" })).toBe(true)
+    expect(goFor("other")).toBe(true)
+    // That is nobody's doing but hers.
+    expect(goFor({ quirk: "birthday" })).toBe(false)
   })
 
   it("only fall down for her if there is none on it", () => {
@@ -153,6 +185,14 @@ describe("her dipper", () => {
     }
     expect(over(true)).toBe(true)
     expect(over(false)).toBe(false)
+  })
+
+  it("gets as high as the swings of all others do", () => {
+    const { run, foe } = facing(NEAR)
+    const { height } = run.hero
+    foe.y = run.hero.y - height - run.stats.over * 0.8
+    play(run, { attack: true }, 1)
+    expect(knackOf(run).honey[foe.id] ?? 0).toBeGreaterThan(run.step)
   })
 
   it("is ready sooner with nimble wrists", () => {

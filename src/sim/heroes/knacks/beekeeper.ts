@@ -7,6 +7,7 @@ import {
   type Bee,
   type BeekeeperKnack,
   createBees,
+  DIZZY_STEPS,
   flyTo,
   hasHoney,
   HONEYED,
@@ -175,6 +176,7 @@ const avenge = (state: BeekeeperKnack, run: Run, foe: Foe) => {
   const way = all[0].vx < 0 ? -1 : 1
   all.forEach((bee, i) => {
     setTask(bee, "down")
+    bee.taskSteps = -DIZZY_STEPS
     bee.vx = -way * (3 + i * 2)
     bee.vy = -10 + i * 2
   })

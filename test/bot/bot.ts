@@ -58,15 +58,7 @@ import {
   TRICKS,
 } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
-import {
-  boatIn,
-  horseIn,
-  mindOf,
-  SENDS_FROM,
-  statsIn,
-  swarmIn,
-  thinkOn,
-} from "./mind"
+import { boatIn, horseIn, mindOf, statsIn, swarmIn, thinkOn } from "./mind"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { ShotLook } from "@/src/sim/shots"
 import { recordFor, strikeAt } from "./record"
@@ -519,15 +511,8 @@ export const createBot = (
       )
       return
     }
-    const { ownAttack } = run.stats
-    if (ownAttack === "foxglove" || ownAttack === "beekeeper") {
-      const isNear = ownAttack === "beekeeper"
-      spotsToCastFrom(
-        run,
-        ways.spots,
-        box,
-        isNear ? SENDS_FROM : undefined,
-      ).forEach((steps, spot) =>
+    if (run.stats.ownAttack === "foxglove") {
+      spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
         goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
       )
       return
