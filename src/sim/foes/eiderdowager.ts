@@ -235,6 +235,8 @@ export const eiderdowager: FoeKind = {
       keepSafe(foe)
       if (foe.mood === "rest") setMood(foe, "idle")
     }
+    // Whoever was dazed as she woke or burst a seam begins that again.
+    if (!attack && foe.mood !== "idle") setMood(foe, "idle")
     if (foe.mood !== "strike") dropButtons(run)
     switch (foe.mood) {
       case "idle": {

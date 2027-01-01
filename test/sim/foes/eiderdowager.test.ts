@@ -13,6 +13,7 @@ import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import { rooms } from "@/src/sim/rooms"
+import { daze } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
 import { cutShots } from "@/src/sim/stepShots"
 import { atBoss, play, playUntil } from "../play"
@@ -83,6 +84,20 @@ const answer = (run: Run, steer: Steer) => {
 const stand: Steer = () => ({})
 
 describe("the eiderdowager", () => {
+  it("goes on once she is no longer dazed, whatever she was at", () => {
+    const fromWaking = atHer()
+    play(fromWaking, {}, 1)
+    const { run: fromSeam, boss } = awake()
+    boss.health = 1
+    playUntil(fromSeam, () => boss.attack === "seam")
+    for (const run of [fromWaking, fromSeam]) {
+      const her = bossOf(run)
+      run.hero.safeSteps = Infinity
+      daze(her, 20)
+      playUntil(run, () => her.mood === "strike")
+    }
+  })
+
   it("waits in a loft of her own", () => {
     const run = atHer()
     expect(bossOf(run).kind).toBe("eiderdowager")
