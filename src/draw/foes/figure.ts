@@ -40,6 +40,8 @@ type FoePart = Readonly<{
   glass?: Glass
   /** Another glass for each look, as for eyes. It has to have one for "idle". */
   looks?: Looks
+  /** Which of those it has now, if that isn't by its mood: none if this gives none. */
+  wears?: (foe: Foe) => string | undefined
   /** What it is fastened to, which has to be named before it. */
   on?: string
   /** Where on that, from its 0, 0. */
@@ -340,7 +342,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     },
     face(foe: Foe) {
       if (!part.looks) return
-      const look = lookOf(foe, looks)
+      const look = part.wears ? part.wears(foe) : lookOf(foe, looks)
       for (const { view: picture } of shown) {
         if (picture.label in looks) picture.visible = picture.label === look
       }
