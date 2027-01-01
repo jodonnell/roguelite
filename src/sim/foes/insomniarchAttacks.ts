@@ -32,14 +32,14 @@ const HANGS = 470
 const FALLS = 9
 const SNUFF_STRIKE = 13
 /** From then on it goes where it goes, whatever he hears. */
-const IS_SET = 0.66
+const IS_SET = 0.52
 /** It hangs on a pole, so he stands between so near and so far of it. */
 const POLE = { near: 1.9 * CELL, far: 3.3 * CELL }
 const STRIDE = 12
 
 /** The long crook goes along the floor on one side of him. */
 const CROOK = { from: -0.6 * CELL, to: 5.6 * CELL, half: 52, high: 62 }
-const CROOK_STEPS = 24
+const CROOK_STEPS = 32
 
 const SHEEP_EVERY = 46
 const SHEEP_RUN = 4.8 * CELL
@@ -78,7 +78,7 @@ const standBy = (foe: Foe, run: Run, near: number, far: number) => {
 }
 
 const snuff: Attack = {
-  windupSteps: 50,
+  windupSteps: 68,
   warn(foe, run, part) {
     followNoise(foe, part)
     standBy(foe, run, POLE.near, POLE.far)
@@ -99,11 +99,11 @@ const snuff: Attack = {
     }
     return foe.moodSteps >= SNUFF_STRIKE
   },
-  restSteps: 50,
+  restSteps: 64,
 }
 
 const crook: Attack = {
-  windupSteps: 46,
+  windupSteps: 62,
   warn(foe, run, part) {
     followNoise(foe, part)
     standBy(foe, run, 1.6 * CELL, 3 * CELL)
@@ -112,7 +112,7 @@ const crook: Attack = {
     foe.vx = 0
     return foe.moodSteps >= CROOK_STEPS
   },
-  restSteps: 46,
+  restSteps: 60,
 }
 
 /** They come from so far that one can see them, past him if the hero is right there. */
@@ -147,7 +147,7 @@ const sheep: Attack = {
 /** Where they come down beside the hero. */
 const ASIDE = [-1.3 * CELL, 3.4 * CELL]
 const clocks: Attack = {
-  windupSteps: 50,
+  windupSteps: 62,
   warn(foe) {
     foe.vx = 0
   },
