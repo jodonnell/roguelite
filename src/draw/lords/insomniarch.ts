@@ -46,6 +46,10 @@ export const insomniarch: LordLook<"insomniarch"> = {
       light: 1.2,
     },
   ],
+  called: {
+    alarm: "an alarm clock",
+    sheep: "a sheep that was being counted",
+  },
   shots: {
     alarm: ["#ffc860", "#fff4dc", "#ff7a3a"],
     sheep: ["#fffdf2", "#eee6ff", "#cfdcff"],

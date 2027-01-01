@@ -5,7 +5,7 @@ import type { FurnitureName } from "@/src/sim/furniture"
 import type { ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { traps } from "@/src/sim/traps"
-import { lordLookOf } from "../lords"
+import { lordLookOf, ofLords } from "../lords"
 
 /*
  * The storybook has its jokes about who felled an heir. This says it plainly: by whom,
@@ -13,55 +13,36 @@ import { lordLookOf } from "../lords"
  */
 
 const THROWN: Partial<Record<ShotLook, string>> = {
-  alarm: "an alarm clock",
   ball: "a rolling ball of ink",
-  bell: "a thrown bell",
   blot: "a blob of ink",
-  boot: "a thrown boot",
-  broth: "hot soup",
-  cloche: "a silver dome",
-  plate: "a flying plate",
-  pudding: "a burning pudding",
-  button: "a flying button",
   candle: "a falling candle",
   chick: "a flying chick",
-  chip: "a splinter of bronze",
-  clapper: "the clapper of a bell",
   crown: "a rolling coin",
-  down: "a falling feather",
   drop: "a drop of hot wax",
   ember: "a flying ember",
   florin: "a falling coin",
-  groan: "a low note along the floor",
   gust: "a gust of wind",
   heirloom: "a thrown keepsake",
-  honk: "a honk",
-  hoop: "a rolling hoop",
   hoot: "a hoot",
   knell: "a ring of sound",
   masonry: "a stone from the ceiling",
-  mothball: "a mothball",
   note: "a note of music",
-  ounce: "a thrown weight",
-  pillow: "a falling pillow",
   pin: "a rolling pin",
   pip: "a flying seed",
-  plumb: "a weight on a line",
   puddle: "fire on the floor",
-  puff: "a ball of dust",
-  quaver: "a falling note",
-  quill: "a flying feather",
   seed: "a flying seed",
-  shard: "a splinter in the floor",
-  sheep: "a sheep that was being counted",
   slate: "a flying slate",
-  slipper: "a thrown slipper",
   sprout: "a thistle on the floor",
-  squeal: "a high note",
   star: "a falling star",
   tome: "a falling book",
   wave: "a wave along the floor",
 }
+
+/** What only a lord throws goes by what its file calls it. */
+const lordThrown: Partial<Record<ShotLook, string | null>> = Object.assign(
+  {},
+  ...Object.values(ofLords("called")),
+)
 
 const PIECES: Partial<Record<FurnitureName, string>> = {
   chandelier: "a falling chandelier",
@@ -101,7 +82,7 @@ const thingIn = ({
   const who = whoIs(by.kind, by.isChampion)
   if (felledWith === "touch") return `running into ${who}`
   if (felledWith === "attack") return `an attack of ${who}`
-  const thrown = felledWith && THROWN[felledWith]
+  const thrown = felledWith && (THROWN[felledWith] ?? lordThrown[felledWith])
   return thrown ? `${thrown}, from ${who}` : null
 }
 

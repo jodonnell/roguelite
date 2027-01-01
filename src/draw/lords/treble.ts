@@ -51,6 +51,11 @@ export const treble: LordLook<"treble"> = {
     },
     brim(c ?? a, 25),
   ],
+  called: {
+    quaver: "a falling note",
+    squeal: "a high note",
+    groan: "a low note along the floor",
+  },
   shots: {
     quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
     squeal: ["#f4c8ff", "#c88af0", "#ffffff"],

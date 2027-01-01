@@ -49,5 +49,6 @@ export const stenotaph: LordLook<"stenotaph"> = {
     disc(-6, -42, 6, 6, white ?? a, { outer: 3, light: 1.3 }),
     disc(-6, -42, 2.6, 2.6, gold ?? a, { outer: 1.5, light: 1.4 }),
   ],
+  called: {},
   shots: {},
 }

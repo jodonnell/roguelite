@@ -55,6 +55,9 @@ export const notarantula: LordLook<"notarantula"> = {
       light: 1.2,
     },
   ],
+  called: {
+    spoon: null,
+  },
   shots: {
     spoon: ["#dce8ff", "#ffffff", "#8a9ae0"],
   },

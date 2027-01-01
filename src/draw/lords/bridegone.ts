@@ -37,6 +37,10 @@ export const bridegone: LordLook<"bridegone"> = {
     },
     brim(lining, 25),
   ],
+  called: {
+    boot: "a thrown boot",
+    slipper: "a thrown slipper",
+  },
   shots: {
     boot: ["#ff6a34", "#ffc08a", "#8a3c70"],
     slipper: ["#fffaf0", "#ffc83c", "#d8d0f4"],

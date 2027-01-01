@@ -54,6 +54,9 @@ export const tallboyar: LordLook<"tallboyar"> = {
     disc(-7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
     disc(7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
   ],
+  called: {
+    mothball: "a mothball",
+  },
   shots: {
     mothball: ["#e4dcff", "#b8a8f0", WHITE],
   },

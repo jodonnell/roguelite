@@ -43,6 +43,12 @@ export const tollcrab: LordLook<"tollcrab"> = {
     },
     disc(0, -7, 5, 5, "#6fd3ff", { outer: 3, light: 1.4 }),
   ],
+  called: {
+    bell: "a thrown bell",
+    chip: "a splinter of bronze",
+    clapper: "the clapper of a bell",
+    shard: "a splinter in the floor",
+  },
   shots: {
     bell: GOLD,
     chip: ["#ffcf4a", "#e39a35"],

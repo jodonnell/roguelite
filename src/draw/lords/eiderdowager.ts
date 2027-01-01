@@ -52,6 +52,13 @@ export const eiderdowager: LordLook<"eiderdowager"> = {
     },
     disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
   ],
+  called: {
+    honk: "a honk",
+    pillow: "a falling pillow",
+    quill: "a flying feather",
+    button: "a flying button",
+    down: "a falling feather",
+  },
   shots: {
     honk: GOLD,
     pillow: DOWN,

@@ -54,6 +54,11 @@ export const hundredwight: LordLook<"hundredwight"> = {
     },
     disc(0, -12, 5, 5, moon, { outer: 3, light: 1.5 }),
   ],
+  called: {
+    ounce: "a thrown weight",
+    hoop: "a rolling hoop",
+    plumb: "a weight on a line",
+  },
   shots: {
     ounce: GOLD,
     hoop: GOLD,

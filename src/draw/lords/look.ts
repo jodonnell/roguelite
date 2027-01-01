@@ -58,6 +58,8 @@ export type LordLook<L extends LordName> = Readonly<{
   parting: Parting
   /** It doesn't fall apart. */
   ends?: "stays whole" | "sits down" | "goes to bed" | "runs on"
+  /** What the page after a run calls each thing that only it throws, or null for nothing. */
+  called: Readonly<Record<ShotOf<L>, string | null>>
   /** What only it throws: the colors into which each breaks. */
   shots: Readonly<Record<ShotOf<L>, readonly string[]>>
   /** What the hat lover puts on. */
