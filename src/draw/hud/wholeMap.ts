@@ -1,7 +1,8 @@
 import { Container, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "@/src/draw/size"
-import { type Box, createMap } from "./map"
+import { type Box, createMap, drawHome, drawSwords } from "./map"
+import { CREAM, say } from "../pages/text"
 
 /** The most that it takes of the stage, and how large a room is at most. */
 const ROOM = { width: 1500, height: 740, most: 3.4 }
@@ -45,6 +46,37 @@ const drawPanes = (
 const between = (from: number, to: number, part: number) =>
   from + (to - from) * part
 
+const LEGEND = { size: 30, mark: 1.4, gap: 60, down: 62, high: 64, wide: 32 }
+/** What the marks mean that nobody could guess. */
+const MEANS = [
+  [drawSwords, "The doors lock, and more enemies come"],
+  [drawHome, "A way home with all your gold"],
+] as const
+
+/** A line of them, with its middle at 0. */
+const createLegend = () => {
+  const plate = new Graphics()
+  const view = new Container<Container>({ children: [plate] })
+  let x = 0
+  for (const [drawMark, words] of MEANS) {
+    const mark = new Graphics()
+    drawMark(mark, 0, 0)
+    mark.scale.set(LEGEND.mark)
+    mark.x = x + 16
+    const text = say(words, x + 42, 0, { size: LEGEND.size, color: CREAM })
+    text.anchor.set(0, 0.5)
+    view.addChild(mark, text)
+    x += 42 + text.width + LEGEND.gap
+  }
+  const width = x - LEGEND.gap
+  const { high, wide } = LEGEND
+  plate
+    .roundRect(-wide, -high / 2, width + 2 * wide, high, high / 2)
+    .fill({ color: LEAD, alpha: 0.9 })
+  view.pivot.x = width / 2
+  return view
+}
+
 type WholeMap = Readonly<{
   view: Container
   /** `small` is the ground of the little map, which it comes out of. Tells how far it is open. */
@@ -65,7 +97,11 @@ export const createWholeMap = (): WholeMap => {
     },
   })
   const sheet = new Container({ children: [map.view] })
-  const view = new Container({ children: [ground, sheet], visible: false })
+  const legend = createLegend()
+  const view = new Container({
+    children: [ground, sheet, legend],
+    visible: false,
+  })
   let open = 0
 
   return {
@@ -99,6 +135,8 @@ export const createWholeMap = (): WholeMap => {
       sheet.scale.set(scale)
       sheet.pivot.set((left + right) / 2, (top + bottom) / 2)
       sheet.position.set(x + width / 2, y + height / 2)
+      legend.position.set(x + width / 2, y + height + LEGEND.down)
+      legend.alpha = Math.max(0, part * 2 - 1)
       return part
     },
   }

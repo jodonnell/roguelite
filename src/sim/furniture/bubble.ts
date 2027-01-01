@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
 import { spillGold } from "@/src/sim/loot"
@@ -48,7 +49,7 @@ export const bubble: FurnitureKind = {
       if (piece.steps > SWELL_STEPS) setState(piece, "rises")
     } else {
       piece.y -= RISES_BY
-      piece.x = piece.homeX + Math.sin(piece.steps / 40) * 34
+      piece.x = piece.homeX + sinOf(piece.steps / 40) * 34
       if (piece.steps > MOST_STEPS) burst(piece, run)
     }
   },

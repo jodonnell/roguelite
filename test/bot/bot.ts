@@ -409,7 +409,7 @@ export const createBot = (
     if (isRunning()) return []
     return isShunned(run) && !level.isStubborn
       ? holdersOf(roomNow())
-      : roomNow().foes
+      : roomNow().foes.filter(({ isTied }) => !isTied)
   }
   const isQuiet = () => rivals().length === 0
   const isBossRoom = () =>
@@ -848,6 +848,7 @@ export const createBot = (
       const word = record?.strike(box, t, seen.at(-1)?.foes ?? []) ?? 0
       worth += word * (1 - t / 130)
       for (const foe of sight?.foes ?? []) {
+        if (foe.isTied) continue
         if (known.includes(foe.id)) continue
         if (!boxesOf(foe).some((one) => overlaps(box, one))) continue
         known.push(foe.id)

@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { CELL } from "@/src/sim/grid"
@@ -258,8 +259,11 @@ const settleLocks = (foe: Foe, run: Run) => {
   const lost = whole - foe.health / HEALTH
   if (lost < NONE) return
   const { at, storey } = tall
+  // The crumb that is all of him that is left holds, or he would fight on without health.
+  const isLast = whole - tall.left[at] < NONE
+  const crumb = isLast ? 0 : CRUMB
   const left = tall.left.map((one, i) =>
-    i === at ? (one - lost < CRUMB ? 0 : one - lost) : one,
+    i === at ? (one - lost < crumb ? 0 : one - lost) : one,
   )
   foe.tall = { ...tall, left }
   foe.health = HEALTH * (left.reduce((sum, one) => sum + one, 0) - LEFT_AT_END)
@@ -316,7 +320,7 @@ const live = (foe: Foe, run: Run) => {
   const holds = Math.max(0, (sleeve?.holds ?? 0) - 1)
   const isGrabbing = foe.attack === "grabs" && foe.mood !== "rest"
   const isLeaning = foe.attack === "leans" && foe.mood !== "rest"
-  const breath = Math.sin(run.step / 70) * 0.05
+  const breath = sinOf(run.step / 70) * 0.05
   foe.tall = {
     ...tall,
     on: stoodOn(tall, run),
