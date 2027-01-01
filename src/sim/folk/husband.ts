@@ -26,6 +26,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
     worth: "The Eiderdowager is all down. But there are rings in the down.",
     aim: "The Eiderdowager sews her way into the air before she flies it. Vain, you see.",
   },
+  tallboyar: {
+    fear: "The Tallboyar? Whoever jumps on a drawer that rattles. The bottom falls out of it, and he can't breathe.",
+    worth:
+      "The Tallboyar never threw a thing away. There is gold in him, between the socks.",
+    aim: "The Tallboyar? Go up him. Strike the lock beside an open drawer, and the next ones spring open.",
+  },
   huffkin: {
     fear: "Huffkin and the Dame? Each other. If he runs into her, they won't speak.",
     worth:

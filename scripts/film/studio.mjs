@@ -15,29 +15,20 @@ const pictureOf = async (page, count) => {
   return Buffer.from(data.split(",")[1], "base64")
 }
 
-/** The bots keep what they know in files, which a browser doesn't have. */
-const withoutFiles = {
-  name: "without-files",
-  enforce: "pre",
-  resolveId: (id) => (id.startsWith("node:") ? `\0${id}` : null),
-  load: (id) =>
-    id.startsWith("\0node:")
-      ? `const none = () => false
-         export const threadId = 0
-         export {${"createHash existsSync mkdirSync readFileSync renameSync writeFileSync"
-           .split(" ")
-           .map((name) => ` none as ${name}`)} }`
-      : null,
-}
-
 /** Opens one. `page` is the path of its page, and `size` how large a picture is. */
 export const openStudio = async ({ root, out, page: path, size }) => {
   const server = await createServer({
     root,
-    plugins: [withoutFiles],
-    define: { "process.env.BOT_WAYS": "undefined" },
     logLevel: "error",
     cacheDir: `${out}/.vite`,
+    // A bot may play on the page, and would keep what it learns in files.
+    define: { "process.env": "{}" },
+    resolve: {
+      alias: ["crypto", "fs", "worker_threads"].map((name) => ({
+        find: `node:${name}`,
+        replacement: `${root}/scripts/film/noNode.ts`,
+      })),
+    },
     server: { port: 0, host: "127.0.0.1", hmr: false, watch: null },
   })
   await server.listen()

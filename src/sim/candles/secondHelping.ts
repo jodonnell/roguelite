@@ -3,7 +3,7 @@ import { isFree } from "@/src/sim/champions/court"
 import { colorRoom } from "@/src/sim/color"
 import type { Foe } from "@/src/sim/foes/foe"
 import { REST_STEPS } from "@/src/sim/foes/tureen"
-import { CELL } from "@/src/sim/grid"
+import { CELL, SCREEN_HEIGHT } from "@/src/sim/grid"
 import { spillCake } from "@/src/sim/loot"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { nextIdIn } from "@/src/sim/room"
@@ -56,14 +56,18 @@ export const serve = (run: Run, bowl: Foe, lord: Foe) => {
   tellOf(run, "secondHelping", "served", { x, y }, bowl.width)
 }
 
-/** It comes in under the ceiling, on the side where the lord isn't. */
+/**
+ * It comes in high up on the screen of the hero, on the side where the lord isn't: what
+ * is further away rests.
+ */
 const send = (run: Run, room: Room, lord: Foe) => {
   const wide = room.grid[0].length * CELL
   const sides = [3 * CELL, wide - 3 * CELL].sort(
     (a, b) => Math.abs(b - lord.x) - Math.abs(a - lord.x),
   )
+  const top = Math.floor((run.hero.y - 1) / SCREEN_HEIGHT) * SCREEN_HEIGHT
   const places = [4, 5, 6, 8].flatMap((row) =>
-    sides.map((x) => createFoe("tureen", nextIdIn(room), x, row * CELL)),
+    sides.map((x) => createFoe("tureen", nextIdIn(room), x, top + row * CELL)),
   )
   const bowl = places.find((one) => isFree(room, boxOf(nearer(run, one))))
   if (!bowl) return

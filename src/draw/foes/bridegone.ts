@@ -362,7 +362,6 @@ export const bridegone: FoeGlass = {
   scale: SCALE,
   scatters: 2,
   gives: 0.8,
-  restingLight: 0.95,
   glow: { color: "#ffe2b0", floor: "#ffd890" },
   acts: (foe) =>
     foe.attack === "bolt" && foe.flight?.isHugged

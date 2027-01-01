@@ -79,6 +79,14 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     ],
     pleased: ["Nobody did that to #, too.", "Nobody is sorry."],
   },
+  tallboyar: {
+    comes: [
+      "# is in the third drawer. My",
+      "# is filed under lost socks. My",
+      "I still have #'s hat. And my",
+    ],
+    pleased: ["Away with you. Next to #.", "You'll fold, just like #."],
+  },
 }
 
 /** The same for this heir and that one each time, and others for the next. */

@@ -20,6 +20,7 @@ const HALLS: Partial<Record<FoeName, RoomName>> = {
   bridegone: "longRoofs",
   stenotaph: "recordHall",
   nobody: "underTheBed",
+  tallboyar: "topDrawer",
 }
 const ALL = (Object.keys(HALLS) as FoeName[]).flatMap((kind) =>
   attacksKnown(kind).map((attack) => ({ kind, attack })),

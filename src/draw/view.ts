@@ -8,6 +8,7 @@ import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
+import { makeClearer } from "./clear"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -271,6 +272,15 @@ export const createView = (
     homeward,
     createBellWords(hands),
   ]
+  // By these names `scripts/film/clear.ts` takes them away, to see what is behind them.
+  for (const [name, one] of [
+    ["foes", foes.view],
+    ["foes over", foes.over],
+    ["hero", hero.view],
+    ["sparks", effects.front],
+  ] as const) {
+    one.label = name
+  }
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
     children: [
@@ -429,6 +439,10 @@ export const createView = (
           STAGE_WIDTH / 2 - camera.x * camera.scale,
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
+        makeClearer(hands.comfort.hasThorns)
+        const held = room.held()
+        furniture.hold(held)
+        things.hold(held)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)

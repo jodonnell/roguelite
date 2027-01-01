@@ -43,7 +43,7 @@
  *                                   other, and how long they take
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
- * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
+ * With `bellChamber`, `organLoft`, `dryingLoft`, `topDrawer`, `weighHouse` or `recordHall` after it, families only meet
  * that boss, and `bosses` and `matches` are only about that one.
  * With the name of a hero after it, `heroes`, `matches`, `weapons` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
@@ -227,6 +227,7 @@ const BOSSES = [
   "bellChamber",
   "organLoft",
   "dryingLoft",
+  "topDrawer",
   "weighHouse",
   "longRoofs",
   "recordHall",

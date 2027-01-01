@@ -272,6 +272,25 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
   ],
+  /** Another fur hat, for on top of a hat, and a small drawer in it. */
+  tallboyar: ([wood, fur, gold]) => [
+    {
+      points: [-23, 1, -25, -18, -29, -38, 0, -42, 29, -38, 25, -18, 23, 1],
+      colors: [fur, "#6c4a82"],
+      outer: 4,
+      light: 0.9,
+      cut: half,
+    },
+    {
+      points: [-15, -6, -15, -22, 15, -22, 15, -6],
+      colors: [wood],
+      isSharp: true,
+      outer: 3,
+      light: 1.1,
+    },
+    disc(-7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
+    disc(7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
+  ],
   /** A little weight, which is quite enough for a hat. */
   /** A stovepipe that got shorter. */
   bridegone: ([, lining, flower, pipe]) => [

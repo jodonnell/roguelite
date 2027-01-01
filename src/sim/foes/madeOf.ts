@@ -46,6 +46,7 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   slipsmith: "metal",
   sloshpot: "ink",
   stenotaph: "stone",
+  tallboyar: "wood",
   tapewyrm: "cloth",
   tollcrab: "bell",
   treble: "metal",

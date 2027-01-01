@@ -40,6 +40,7 @@ import { slipsmith } from "./slipsmith"
 import { sockdolager } from "./sockdolager"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
+import { tallboyar } from "./tallboyar"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
@@ -89,6 +90,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   sloshpot,
   sockdolager,
   stenotaph,
+  tallboyar,
   tapewyrm,
   tollcrab,
   treble,

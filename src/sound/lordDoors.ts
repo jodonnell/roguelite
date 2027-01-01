@@ -96,6 +96,27 @@ const behind: Partial<Record<RoomName, Behind>> = {
       mumble(synth, { ...honk, loud: 0.12, cutoff: 1100 })
     },
   },
+  topDrawer: {
+    /** Somebody opens one drawer after the other, and doesn't find it. */
+    through(synth, beat) {
+      for (const [i, after] of beats(beat % 2 ? 2 : 3, 1.1).entries()) {
+        creak(synth, {
+          from: 120 + i * 14,
+          to: 160,
+          after,
+          length: 0.22,
+          loud: 0.16,
+        })
+        knock(synth, { pitch: 190 + i * 30, after: after + 0.27, loud: 0.3 })
+      }
+    },
+    opens(synth) {
+      for (const [i, after] of beats(8, 0.7).entries()) {
+        knock(synth, { pitch: 180 + i * 34, after, loud: 0.34 })
+      }
+      jingle(later(synth, 0.74), 3, 0.06)
+    },
+  },
   weighHouse: {
     /** A chain runs, and something heavy is set down. */
     through(synth, beat) {
@@ -156,6 +177,7 @@ const EVENED: Partial<Record<RoomName, number>> = {
   bellChamber: 1.5,
   organLoft: 0.7,
   dryingLoft: 1.7,
+  topDrawer: 1.4,
   weighHouse: 2.2,
   longRoofs: 1.9,
   recordHall: 2,

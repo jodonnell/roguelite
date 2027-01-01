@@ -48,6 +48,7 @@ import { clearedFilms } from "./clearing"
 import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
+import { fightScenes } from "./fights"
 import { quirkScenes } from "./quirks"
 import { farFeathers } from "./farFeathers"
 import { anglerFilms } from "./angler"
@@ -336,6 +337,7 @@ const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
   ["tollcrab", "bellChamber"],
   ["eiderdowager", "dryingLoft"],
   ["huffkin", "organLoft"],
+  ["tallboyar", "topDrawer"],
   ["hundredwight", "weighHouse"],
   ["bridegone", "longRoofs"],
   ["stenotaph", "recordHall"],
@@ -1227,6 +1229,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...millerScenes,
   ...bargainScenes,
   ...thornScenes,
+  ...fightScenes,
   ...moveFilms,
   ...filmsOfArms({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),

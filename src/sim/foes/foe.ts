@@ -15,6 +15,7 @@ import type { IdeaName } from "@/src/sim/ideas"
 import type { FoeName } from "./index"
 import type { Bolt } from "./rodomontade"
 import type { Hollow } from "./nobodyMind"
+import type { Tall } from "./tallboyarBody"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
@@ -106,6 +107,8 @@ export type Foe = Body & {
   hasTried?: boolean
   /** What the Eiderdowager has thought of, if she has: see `eiderdowagerIdeas.ts`. */
   idea?: Idea
+  /** What the Tallboyar is like now. It is never changed in place. */
+  tall?: Tall
   /** The lightning that a Rodomontade calls. It is never changed in place. */
   bolt?: Bolt | null
   /** What Nobody is up to. It is never changed in place. */
@@ -235,6 +238,8 @@ export type FoeKind = Readonly<{
    * themselves is a "find".
    */
   yields?: (foe: Foe, kind: BlowKind) => number
+  /** Nothing gets at it now, not even what stings through iron. */
+  isOutOfReach?: (foe: Foe) => boolean
   /** How many times as much all hurts by now while it is there. Once, if nothing is said. */
   fury?: (foe: Foe) => number
   /** It is no guard that it holds up: not even a mighty blow gets more through to it. */

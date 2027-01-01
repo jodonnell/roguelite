@@ -20,6 +20,7 @@ export const SHOT_COLORS = {
   bell: GOLD,
   blot: INK_COLORS,
   candle: ["#fff3dc", "#ffcf4a", "#ffb03a"],
+  mothball: ["#e4dcff", "#b8a8f0", WHITE],
   button: ["#ffd45a", "#b79aff", WHITE],
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   fluff: ["#ffffff", "#cfeaff"],

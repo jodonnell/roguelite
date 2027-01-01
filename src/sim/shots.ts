@@ -35,6 +35,7 @@ export type ShotLook =
   | "knell"
   | "letter"
   | "masonry"
+  | "mothball"
   | "note"
   | "ounce"
   | "penny"

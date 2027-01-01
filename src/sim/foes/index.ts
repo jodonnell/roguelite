@@ -35,6 +35,7 @@ import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { sockdolager } from "./sockdolager"
 import { stenotaph } from "./stenotaph"
+import { tallboyar } from "./tallboyar"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
@@ -80,6 +81,7 @@ export const foes = {
   sloshpot,
   sockdolager,
   stenotaph,
+  tallboyar,
   tapewyrm,
   tollcrab,
   treble,

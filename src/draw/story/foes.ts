@@ -192,6 +192,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "There were feathers until Thursday.",
     "She came apart at the seams. It had been a long evening.",
   ],
+  tallboyar: [
+    "The Tallboyar had nothing left to hide.",
+    "% went through his drawers, from the bottom to the top.",
+    "Six hundred socks found each other that night.",
+  ],
   hundredwight: [
     "The Hundredwight went up. Nobody has seen him come down.",
     "The moon rose a little late that evening, and a little higher.",
