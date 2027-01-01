@@ -48,6 +48,20 @@ describe("the slipsmith", () => {
     playUntil(run, () => isOiled(run), {}, 120)
   })
 
+  it("waits less for the first time than for any later one", () => {
+    const run = quietly()
+    const waited = () => {
+      const from = run.step
+      playUntil(run, () => smithOf(run).mood === "windup", {}, 600)
+      return run.step - from
+    }
+    const first = waited()
+    playUntil(run, () => smithOf(run).mood === "rest")
+    playUntil(run, () => smithOf(run).mood === "idle")
+    friendOf(run).oilSteps = 0
+    expect(first).toBeLessThan(waited())
+  })
+
   it("doesn't get to it if a blow breaks it off", () => {
     const run = quietly()
     const smith = smithOf(run)
