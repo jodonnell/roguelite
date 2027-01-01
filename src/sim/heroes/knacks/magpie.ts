@@ -385,13 +385,26 @@ const turned = ({ x, y }: Readonly<{ x: number; y: number }>, by: number) => ({
   y: x * Math.sin(by) + y * Math.cos(by),
 })
 
+/** What is hot goes back at whoever it has just gone through, if no way is held. */
+const aimOfThrow = (state: MagpieKnack, run: Run) => {
+  const { hero } = run
+  const { left, right, up, down } = hero.held
+  const isAiming = left || right || up || down
+  const foe = state.passed && foeWith(run, state.passed.foe)
+  if (isAiming || !foe || !state.collar.at(-1)?.isHot) return aimOfHero(hero)
+  const [to, from] = [middleOf(foe), middleOf(hero)]
+  const [x, y] = [to.x - from.x, to.y - from.y]
+  const long = Math.hypot(x, y)
+  return long < 1 ? aimOfHero(hero) : { x: x / long, y: y / long }
+}
+
 /** Throws the last thing that it took. It doesn't stop for that. */
 const toss = (state: MagpieKnack, run: Run) => {
   const { hero } = run
   const isAll = run.finds.has.includes("upturnedPocket")
+  const aim = aimOfThrow(state, run)
   const held = state.collar.splice(isAll ? 0 : -1)
   if (held.length === 0) return
-  const aim = aimOfHero(hero)
   held.forEach(({ trinket, thrown, isHot = false }, i) => {
     const way = turned(aim, (i - (held.length - 1) / 2) * SPREAD)
     throwTrinket(run, state, trinket, { throws: thrown + 1, isHot }, way)
@@ -448,9 +461,13 @@ export const inReach = (state: MagpieKnack, run: Run): Foe | Shot | null => {
   return findPrey(state, run) ?? findShot(run, true)
 }
 
-/** With down held on the floor it throws, whoever is near. */
+/**
+ * With down held on the floor it throws, whoever is near, and what is hot it throws
+ * before it takes anything else.
+ */
 const isThrowing = ({ collar }: MagpieKnack, { hero }: Run) =>
-  hero.isGrounded && hero.held.down && collar.length > 0
+  (hero.isGrounded && hero.held.down && collar.length > 0) ||
+  !!collar.at(-1)?.isHot
 
 /**
  * It darts through a foe and takes what shines on it. Without that the foe can't
@@ -542,7 +559,11 @@ export const magpie: Knack<MagpieKnack> = {
     holdUp(state, run.hero)
     const isTied = run.finds.has.includes("otherEnd")
     stepThings(run, state, (foe, way, isHot) => {
-      if (isHot) mark(state, foe)
+      if (isHot) {
+        mark(state, foe)
+        run.freeze = Math.max(run.freeze, THEFT_FREEZE)
+        tellOf(run, "paid back", 0.35, middleOf(foe))
+      }
       if (isTied && run.hero.move !== "hurt") arrive(state, run, foe, way)
     })
     gather(state, run)

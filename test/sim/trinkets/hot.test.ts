@@ -121,6 +121,29 @@ describe("what the magpie takes out of a blow", () => {
     expect(lord.mood).not.toBe("windup")
   })
 
+  it("goes straight back at its owner with the next press", () => {
+    const run = magpieIn(NEAR)
+    const foe = foeOf(run)
+    foe.health = 1000
+    calm(foe)
+    dashThrough(run, "strike")
+    calm(foe)
+    const { health } = foe
+    expect(run.hero.facing).toBe(1)
+    pressKnack(run)
+    expect(collarOf(run)).toEqual([])
+    expect(run.hero.facing).toBe(-1)
+    playUntil(run, () => foe.health < health, {}, 60)
+  })
+
+  it("still goes where it is held to", () => {
+    const run = magpieIn(NEAR)
+    calm(foeOf(run))
+    dashThrough(run, "strike")
+    pressKnack(run, { right: true })
+    expect(knackOf(run).thrown[0].vx).toBeGreaterThan(0)
+  })
+
   it("has cooled down when it is caught again", () => {
     const run = magpieIn(FAR)
     calm(foeOf(run))
