@@ -22,8 +22,8 @@ const STACK = 46
 const SMALLER = 0.88
 /** Over the eyes, when it has slipped. */
 const SLIPS = 34
-/** On the back of the hero, where it stays for the rest of the run. */
-const CARRIED = { size: 0.36, apart: 17, turn: -0.5 }
+/** At the hip of the hero, where it stays for the rest of the run. */
+const CARRIED = { size: 0.44, apart: 19, turn: -0.42, aside: 30, down: 22 }
 /** The hats fly to the hero for so long, and then it has something to say to them. */
 const FLIES = 56
 const SPEAKS_AFTER = 74
@@ -55,8 +55,8 @@ export const createLuckyView = () => {
   const sweat = new Graphics()
   /** The gold that it has on it shines a little, so that it is found in the dark. */
   const shine = new Graphics()
-  for (const r of [150, 112, 76, 44])
-    shine.circle(0, 0, r).fill({ color: "#ffb640", alpha: 0.055 })
+  for (let r = 16; r <= 176; r += 8)
+    shine.circle(0, 0, r).fill({ color: "#ffb640", alpha: 0.011 })
   shine.blendMode = "add"
   const head = new Container({ children: [shine, over.view, sweat] })
   const pointer = createPointer()
@@ -136,9 +136,12 @@ export const createLuckyView = () => {
     carried.wear(lucky.hats)
     const { facing } = run.hero
     const came = smooth((lucky.steps + alpha) / FLIES)
-    const { size, apart, turn } = CARRIED
+    const { size, apart, turn, aside, down } = CARRIED
     carried.view.children.forEach((hat, i) => {
-      const home = { x: back.x - facing * 10, y: back.y + 20 - i * apart }
+      const home = {
+        x: back.x - facing * aside,
+        y: back.y + down - i * apart,
+      }
       const bow = Math.sin(came * Math.PI) * -170
       hat.position.set(
         mix(lost.x, home.x, came),
@@ -168,6 +171,7 @@ export const createLuckyView = () => {
         const { what, pick, x, y } = event
         if (what === "beaten") {
           lost = { x, y: y - lucky.foe.height / 2 }
+          plate?.plate.hush()
           continue
         }
         say(
@@ -197,7 +201,8 @@ export const createLuckyView = () => {
       const here = luckyHere(run)
       head.visible = !!here
       if (here) drawHats(here, alpha)
-      pointer.draw(run, alpha, seen)
+      // What it says points at it already.
+      pointer.draw(run, alpha, seen, !!plate)
       const isBack = lucky?.mood === "beaten"
       carried.view.visible = isBack
       if (isBack) drawCarried(run, lucky, alpha, back)

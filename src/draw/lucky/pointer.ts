@@ -60,9 +60,10 @@ export const createPointer = () => {
   let worn: HeroName | null = null
   return {
     view,
-    draw(run: Run, alpha: number, seen: Corner) {
+    draw(run: Run, alpha: number, seen: Corner, isSaid: boolean) {
       const { lucky } = run
-      const aim = lucky && !run.ending ? aimOf(run, lucky, alpha) : null
+      const aim =
+        lucky && !run.ending && !isSaid ? aimOf(run, lucky, alpha) : null
       view.visible = false
       if (!lucky || !aim) return
       const right = seen.x + STAGE_WIDTH / seen.scale

@@ -217,8 +217,8 @@ export const createView = (
       ...haste,
       draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
     },
-    { view: lucky.carried },
     hero,
+    { view: lucky.carried },
     { view: foes.before },
     {
       view: worn.before,
