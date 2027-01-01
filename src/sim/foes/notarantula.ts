@@ -55,20 +55,9 @@ const WALKS = 9.5
 /** She only crosses over if that gets her so much farther from the hero. */
 const WORTH_IT = 260
 
-/** As she reads, a blow does less. What she holds has all of her heart. */
-const BUSY_SOFT = 0.62
-const TOUCHED_SOFT = 1.55
-/**
- * Whoever is farther off than this for so long isn't heard by her, and she goes by what is
- * written. She reads faster then, and blows from there hardly get through her papers.
- */
-const HEARS = 290
-const APART = 80
-/** It is forgiven this soon at the latest, a third of it in steps. */
-const FORGIVES = 180
-const APART_SOFT = 0.3
-const APART_PACE = 0.8
-const ASKS_EVERY = 600
+/** As she reads, a blow does little. What she holds has all of her heart. */
+const BUSY_SOFT = 0.4
+const TOUCHED_SOFT = 1.9
 
 const PHASES: readonly Phase[] = [
   {
@@ -86,7 +75,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.72,
-    pace: 0.9,
+    pace: 1,
     fresh: [
       ["tea", "carpet", "cat"],
       ["bath", "tea", "silver"],
@@ -103,7 +92,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.4,
-    pace: 0.84,
+    pace: 0.95,
     fresh: [
       ["bath", "carpet", "cat"],
       ["silver", "carpet", "bath"],
@@ -201,15 +190,12 @@ const readOn = (foe: Foe, run: Run) => {
 }
 
 const readsFor = (foe: Foe) => {
-  const { isBrisk, page, apart } = willOf(foe)
+  const { isBrisk, page } = willOf(foe)
   const now = page.filter(({ state }) => state === "read")
   const reads = now.map(({ thing }) => LEFT[thing].reads)
   const own = isThing(foe.attack) ? LEFT[foe.attack].reads : 0
   return (
-    Math.max(own, ...reads) *
-    phaseOf(foe).pace *
-    (isBrisk ? BRISK_PACE : 1) *
-    (apart > APART ? APART_PACE : 1)
+    Math.max(own, ...reads) * phaseOf(foe).pace * (isBrisk ? BRISK_PACE : 1)
   )
 }
 
@@ -274,15 +260,6 @@ const hold = (foe: Foe, run: Run) => {
   setMood(foe, "rest")
 }
 
-const listen = (foe: Foe, run: Run) => {
-  const isApart = Math.abs(run.hero.x - foe.x) > HEARS
-  const was = willOf(foe).apart
-  // A single step closer doesn't make anybody heard.
-  const apart = isApart ? was + 1 : Math.max(0, Math.min(was, FORGIVES) - 3)
-  setWill(foe, { apart })
-  if (isApart && apart % ASKS_EVERY === APART) antic(foe, run, "can't hear")
-}
-
 const act = (foe: Foe, run: Run) => {
   if (!foe.will) takePlace(foe, run)
   if (foe.attack === "wake") {
@@ -291,7 +268,6 @@ const act = (foe: Foe, run: Run) => {
   }
   const { age } = willOf(foe)
   setWill(foe, { age: age + 1 })
-  listen(foe, run)
   const isReading = foe.mood === "windup"
   if (isReading && isThing(foe.attack) && willOf(foe).things.length === 0) {
     setWill(foe, { things: [callFor(foe, run, foe.attack, "hero")] })
@@ -385,10 +361,8 @@ export const notarantula: FoeKind = {
   parts: (foe) => [legsOf(foe), ...harmsIn(foe)],
   isBodyHarmless: () => true,
   softness: (foe) => {
-    const { apart, isGiven } = willOf(foe)
-    if (isGiven) return 1
-    const soft = foe.attack === "touched" ? TOUCHED_SOFT : BUSY_SOFT
-    return soft * (apart > APART ? APART_SOFT : 1)
+    if (willOf(foe).isGiven) return 1
+    return foe.attack === "touched" ? TOUCHED_SOFT : BUSY_SOFT
   },
   opening(foe) {
     const { holds, things } = willOf(foe)
