@@ -14,7 +14,7 @@ import { heftOf } from "@/src/sim/champions/bearing"
  */
 
 /** What he gives back for each point of harm, as a part of a blow of his own. */
-export const PAID_PART = 0.22
+export const PAID_PART = 0.34
 const PAID_PUSH = 1.9
 const PAID_FREEZE = 12
 const PAID_STUN_STEPS = 64

@@ -74,6 +74,13 @@ describe("the three blows of the bellguard", () => {
     expect(third.steps).toBeGreaterThan(first.steps)
   })
 
+  it("are worth the time that they take: the third is no slower way to win", () => {
+    const run = inHall()
+    const [first, , third] = [blow(run), blow(run), blow(run)]
+    const perStep = ({ taken, steps }: typeof first) => taken / steps
+    expect(perStep(third)).toBeGreaterThanOrEqual(perStep(first))
+  })
+
   it("get higher up with the second, which comes from below", () => {
     const above = (chain: number) => {
       const run = inHall()

@@ -119,7 +119,7 @@ export const MIGHT = [1, 1.3, 1.6, 2]
 const ANSWER_STEPS = 45
 /** How far a toll gets, and what it does as a part of a blow, by the light in it. */
 export const TOLL_REACH = [0, 230, 320, 430]
-export const TOLL_DAMAGE = [0, 0.7, 2, 4]
+export const TOLL_DAMAGE = [0, 0.8, 2.2, 5]
 const TOLL_PUSH = 1.5
 const TOLL_FREEZE = 9
 const TOLL_SAFE_STEPS = 16

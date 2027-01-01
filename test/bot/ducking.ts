@@ -85,9 +85,14 @@ const PUSHED_STEPS = 30
 export const isTollInVain = ({ hero }: Run, p: Plan) =>
   p === TOLL && hero.knack?.of === "bellguard" && hero.knack.tolls === 0
 
-/** What so much light is worth to who keeps it for the next toll, in health. */
+/**
+ * What so much light is worth to who keeps it, in health: each is a part of the toll with
+ * all of it, so that one that is struck too soon is a waste.
+ */
 export const lightWorth = (run: Run, tolls: number) =>
-  ownStats(run).damage * TOLL_DAMAGE[tolls] * HOPES
+  ((ownStats(run).damage * TOLL_DAMAGE[MOST_TOLLS]) / MOST_TOLLS) *
+  tolls *
+  HOPES
 
 /** `hero` is the one that the bot thinks ahead with. */
 export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
