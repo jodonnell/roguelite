@@ -246,6 +246,17 @@ describe("flour for the miller's blow", () => {
     expect(run.hero.move).toBe("swing")
   })
 
+  it("is ground by a full blow, a whole handful of it, and by others in part", () => {
+    const after = (stage: ReturnType<typeof stageOf>) => {
+      const { run } = facing()
+      knackIn(run, "miller").handfuls = 0
+      strike(run, stage)
+      return knackIn(run, "miller").handfuls
+    }
+    expect(after("heave")).toBe(0)
+    expect(after("quake")).toBe(1)
+  })
+
   it("goes up harder and further by a full blow", () => {
     const boom = (stage: ReturnType<typeof stageOf>) => {
       const run = miller()

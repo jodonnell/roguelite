@@ -76,10 +76,12 @@ const TAP_STEPS = 8
 
 /**
  * What a blow grinds of a handful, if it is as hard as those of his stone, and a
- * hit of the turning stone.
+ * hit of the turning stone. A full one grinds a whole handful: then it goes on from
+ * flour to smash to flour.
  */
 const BLOW_GRIST = 0.5
 const WHOLE_BLOW = 17
+const MOST_BLOWS = 2
 const TURN_GRIST = 0.2
 /** It grinds by itself too: a handful in so many steps. */
 const GRIND_STEPS = 80
@@ -346,7 +348,7 @@ export const miller: Knack<MillerKnack> = {
   hit(state, run, { kind, damage }) {
     // A boom grinds nothing.
     if (kind === "knack" && !state.turning) return
-    const blow = Math.min(1, damage / WHOLE_BLOW) * BLOW_GRIST
+    const blow = Math.min(MOST_BLOWS, damage / WHOLE_BLOW) * BLOW_GRIST
     gain(state, run, kind === "knack" ? TURN_GRIST : blow)
   },
   felled(state, run) {
