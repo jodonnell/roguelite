@@ -156,8 +156,8 @@ export const makeWay = ({ ranks }: Output, at: number) => {
   }
 }
 
-/** What is left of the rest as a warning begins: that is what comes first then. */
-const LEFT_TO_WARN = 0.5
+/** What is left of the rest as a warning begins: so little less that nobody notices. */
+const LEFT_TO_WARN = 0.7
 const WARNS_SECONDS = 0.35
 
 /** The rest is turned down a little, for a warning to be made out. */

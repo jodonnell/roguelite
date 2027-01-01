@@ -25,7 +25,7 @@ import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
-import { isBentOnIt, isStubborn, STUN_STEPS } from "./foes/stubborn"
+import { isBentOnIt, STUN_STEPS } from "./foes/stubborn"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -447,14 +447,6 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
       foe.reeled += Math.max(0, STUN_STEPS - foe.stunSteps)
       foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
       setMood(foe, "idle")
-      // That was the last one it reels from.
-      if (foe.health > 0 && isStubborn(foe))
-        run.events.push({
-          type: "stubborn",
-          x,
-          y: y - foe.height / 2,
-          foe: foe.id,
-        })
     }
   }
   tellHit(run, blow)
