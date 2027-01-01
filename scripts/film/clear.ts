@@ -288,8 +288,68 @@ const cost = (ways: readonly string[], times: number) => {
   }))
 }
 
+/** As small as it is on a phone, or in the corner of one's eye, and as blurred. */
+const GLANCE = { width: 320, height: 180, blur: 1 }
+const LABEL = 14
+
+/**
+ * One moment as it is seen in one look, and who is really there: for `--glance`.
+ * Those that are hidden behind others count too.
+ */
+const glance = (way: string) => {
+  if (!now.film) throw new Error("There is no film")
+  const { app, game, draw } = now.film
+  const { screen } = game
+  if (screen.name !== "run") return null
+  chooseClearWay(way)
+  draw()
+  app.render()
+  const { width, height, blur } = GLANCE
+  const small = document.createElement("canvas")
+  Object.assign(small, { width, height })
+  const paper = small.getContext("2d")
+  if (!paper) return null
+  paper.imageSmoothingQuality = "high"
+  paper.filter = `blur(${blur}px)`
+  paper.drawImage(app.canvas, 0, 0, width, height)
+  const [layer] = partsOf(app.stage, ["foes"])
+  const { run } = screen
+  const size = width / app.screen.width
+  const there = run.rooms[run.at].foes.flatMap((foe) => {
+    const at = layer.toGlobal({ x: foe.x, y: foe.y - foe.height / 2 })
+    const [x, y] = [Math.round(at.x * size), Math.round(at.y * size)]
+    const isIn = x > 4 && y > 4 && x < width - 4 && y < height - 4
+    return isIn ? [{ kind: foe.kind, mood: foe.mood, x, y }] : []
+  })
+  return { picture: small.toDataURL("image/png"), there }
+}
+
+/** Lays such moments side by side, with nothing but a number. */
+const sheetOf = async (pictures: readonly string[], across: number) => {
+  const { width, height } = GLANCE
+  const paper = document.createElement("canvas")
+  paper.width = across * width
+  paper.height = Math.ceil(pictures.length / across) * (height + LABEL)
+  const pen = paper.getContext("2d")
+  if (!pen) return ""
+  pen.fillStyle = "#fff"
+  pen.font = `${LABEL - 3}px sans-serif`
+  for (const [i, src] of pictures.entries()) {
+    const image = Object.assign(new Image(), { src })
+    await image.decode()
+    const x = (i % across) * width
+    const y = Math.floor(i / across) * (height + LABEL)
+    pen.drawImage(image, x, y + LABEL)
+    pen.fillText(String(i + 1), x + 3, y + LABEL - 3)
+  }
+  return paper.toDataURL("image/jpeg", 0.93)
+}
+
 Object.assign(globalThis, {
   cost,
+  glance,
+  sheetOf,
+  goOn: (steps: number) => now.film?.goOn(steps),
   names: Object.keys(fightScenes),
   begin: async (name: string) => {
     // With all that any way needs, as it has longer for that in the game.
