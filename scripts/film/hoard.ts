@@ -97,7 +97,13 @@ const theirs = ({
       const [x, y] = [run.hero.x + way * away, run.hero.y - 40]
       Object.assign(foe, { x, y, wasX: x, wasY: y, facing: -way })
       Object.assign(run.hero, { safeSteps: 0, facing: way })
-      const begins = { attack, mood: "windup", moodSteps: 0, ...CLOAK }
+      const begins = {
+        attack,
+        solo: attack,
+        mood: "windup",
+        moodSteps: 0,
+        ...CLOAK,
+      }
       if (attack) Object.assign(foe, begins)
       before?.(run)
     },
@@ -116,7 +122,13 @@ export const hoardFilms = {
     theirs({ kept: familyOf(3, LATER), isCalm: true, steps: 40 }),
   "hoard-six": () => theirs({ kept: familyOf(6), isCalm: true, steps: 40 }),
   "hoard-throws": () =>
-    theirs({ kept: familyOf(4), attack: "throw", away: 420, before: tough }),
+    theirs({
+      kept: familyOf(4),
+      attack: "throw",
+      away: 380,
+      inward: 500,
+      before: tough,
+    }),
   /** Struck in time, it goes home. */
   "hoard-struck-back": () =>
     theirs({
@@ -132,7 +144,13 @@ export const hoardFilms = {
       }),
     }),
   "hoard-rains": () =>
-    theirs({ kept: familyOf(6), attack: "rain", before: tough, steps: 240 }),
+    theirs({
+      kept: familyOf(6),
+      attack: "rain",
+      inward: 500,
+      before: tough,
+      steps: 240,
+    }),
   /** It rushes by, turns on its heel, and comes back. */
   "hoard-turns": () =>
     theirs({
