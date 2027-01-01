@@ -47,11 +47,12 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   const ready = affordable(legacy).sort((a, b) => priceOf(b) - priceOf(a))
   const [dearest] = ready
   if (isFirst(legacy) && ready.includes(FIRST_UPGRADE)) {
-    // Nobody has met the hen yet, or knows what gold is for.
-    const over = `Your ${legacy.gold} gold buys`
-    const under = upgrades[FIRST_UPGRADE].name
-    items.push({ name: FIRST_UPGRADE, over, overColor: GOLD, under })
-  } else if (opened.length > 0) {
+    // Nobody knows yet what gold is for, so this is all that there is to read.
+    const { name, does } = upgrades[FIRST_UPGRADE]
+    const over = `Your ${legacy.gold} gold buys ${name}`
+    return [{ name: FIRST_UPGRADE, over, overColor: GOLD, under: does }]
+  }
+  if (opened.length > 0) {
     const [name] = opened
     const more = opened.length > 1 ? `, and ${opened.length - 1} more` : ""
     const under = `${upgrades[name].name}${more}`
