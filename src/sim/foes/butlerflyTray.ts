@@ -85,6 +85,14 @@ export const tableIn = (grid: Grid): Table | null => {
   return found
 }
 
+/** He serves in the middle of the hall: this is the way there, if he is too near a wall. */
+const CORNER = 6 * CELL
+export const wayOutOfCorner = (foe: Foe, run: Run): -1 | 0 | 1 => {
+  const wide = run.rooms[run.at].grid[0].length * CELL
+  if (foe.x < CORNER) return 1
+  return foe.x > wide - CORNER ? -1 : 0
+}
+
 /** Whether somebody stands on it. */
 export const isOnTable = ({ hero, rooms, at }: Run): boolean => {
   const table = tableIn(rooms[at].grid)

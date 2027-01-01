@@ -103,12 +103,15 @@ describe("the family counts how often it has beaten a lord", () => {
     const met = new Map(LORDS.map((lord) => [lord.boss, new Set<IdeaName>()]))
     for (const seed of SEEDS.slice(0, 8)) {
       let run = newRun({ seed, part, last: LORDS.at(-1)?.part, beaten })
+      // Each part may have another lord than its first.
+      const { castle } = run
+      const first = castle.rooms[castle.boss].template
       for (const lord of LORDS) {
         expect(run.part).toBe(lord.part)
         if (run.idea) met.get(lord.boss)?.add(run.idea)
         if (run.part < run.last) run = goDeeper(fallen(run))
       }
-      expect(run.beaten[boss]).toBe(3)
+      expect(run.beaten[first]).toBe((beaten[first] ?? 0) + 1)
     }
     // All of them on the first that it has, in whichever of the castles.
     for (const lord of LORDS) {

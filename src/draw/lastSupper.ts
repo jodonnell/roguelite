@@ -88,7 +88,7 @@ export const createLastSupperView = () => {
         const { from, until } = SAYS[i]
         const seen = Math.min(1, (now - from) / 8, (until - now) / 12)
         text.alpha = Math.max(0, seen)
-        text.position.set(foe.x, foe.y - 236)
+        text.position.set(foe.x, foe.y - 276)
       })
     },
   }

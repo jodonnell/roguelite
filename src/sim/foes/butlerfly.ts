@@ -21,6 +21,7 @@ import {
   tableIn,
   towerOf,
   trayOf,
+  wayOutOfCorner,
 } from "./butlerflyTray"
 import { type Felt, type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
@@ -106,7 +107,8 @@ const HEAD_HIGH = 130
 const BACKS_OFF = 3.4
 const backOff = (foe: Foe, run: Run) => {
   const isNear = Math.abs(run.hero.x - foe.x) < NEAREST
-  foe.vx = isNear ? -foe.facing * BACKS_OFF : 0
+  const isCornered = wayOutOfCorner(foe, run) !== 0
+  foe.vx = isNear && !isCornered ? -foe.facing * BACKS_OFF : 0
 }
 
 const begin = (foe: Foe, run: Run, attack: string) => {
@@ -151,11 +153,13 @@ const attend = (foe: Foe, run: Run) => {
   turnToHero(foe, run)
   const far = Math.abs(run.hero.x - foe.x)
   const way = far < NEAREST ? -1 : far > FARTHEST ? 1 : 0
-  foe.vx = way * foe.facing * WALKS
+  const out = wayOutOfCorner(foe, run)
+  foe.vx = out === 0 ? way * foe.facing * WALKS : out * HURRIES
   foe.vy = foe.homeY - foe.y
   // Who has just flicked his napkin has served nothing, and makes up for that.
   const gap = trayOf(foe).last === "napkin" ? 2 : phaseOf(foe).gap
-  if (foe.moodSteps < gap) return
+  // He may be as late as this, but not in a corner.
+  if (foe.moodSteps < gap || (out !== 0 && foe.moodSteps < 30)) return
   const attack = choose(foe, run)
   begin(foe, run, attack)
 }

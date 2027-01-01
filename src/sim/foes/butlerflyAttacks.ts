@@ -12,6 +12,7 @@ import {
   setTray,
   tableIn,
   trayOf,
+  wayOutOfCorner,
 } from "./butlerflyTray"
 
 type Attack = Readonly<{
@@ -65,7 +66,7 @@ const CLOCHES_APART = 34
 export const NAPKIN = { reach: 236, low: 62, high: 176, lifted: 112, steps: 13 }
 
 /** From above he lets so many fall, one after the other. */
-const AIR = { height: 7.4 * CELL, rises: 30, speed: 4.4 }
+const AIR = { height: 7.4 * CELL, rises: 30, speed: 4.4, leaves: 12 }
 const DROPS = [
   ["plate", "plate", "broth", "plate", "plate"],
   ["plate", "broth", "plate", "plate", "broth", "plate"],
@@ -172,7 +173,11 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       const up = isSinking ? 1 - (moodSteps - last) / SINKS : way * (2 - way)
       foe.vy = homeY - Math.max(0, up) * AIR.height - foe.y
       const far = run.hero.x - foe.x
-      foe.vx = Math.sign(far) * Math.min(AIR.speed, Math.abs(far) / 12)
+      const out = wayOutOfCorner(foe, run)
+      foe.vx =
+        isSinking && out !== 0
+          ? out * AIR.leaves
+          : Math.sign(far) * Math.min(AIR.speed, Math.abs(far) / 12)
       const since = moodSteps - AIR.rises
       const which = Math.floor(since / apart)
       if (since >= 0 && since % apart === 0 && which < menu.length) {
