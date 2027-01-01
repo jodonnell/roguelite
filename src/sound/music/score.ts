@@ -126,7 +126,10 @@ const scoreOfRun = (run: Run): Score | null => {
   const isQuiet = isHall && weight === 0 && hunted.looms < 1
   return {
     ...(isBefore ? rises : { piece: place, part: 0 }),
-    ...{ weight, hunted, color: rooms[at].color, closes: true },
+    weight,
+    hunted,
+    color: rooms[at].color,
+    closes: true,
     // In the hall of a lord that has fallen, nothing new begins.
     ...(isQuiet && { isStill: true }),
   }
