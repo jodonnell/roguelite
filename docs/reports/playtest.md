@@ -2,79 +2,143 @@
 
 A critic plays the newest `main` and says what would make it better. The newest round is on top.
 
-## Round 6, at 10fd3c02
+## Round 6, at 10fd3c02 and 3728c8e4
 
-_Pushed while I am still playing: the strong family and the status of older findings get filled in._
-
-**How it is now.** The castle has become a place: no two rooms of the first part look alike, and the wardrobe and the gate explain themselves at a glance.
+**How it is now.** The castle has become a place: each of its five parts has a world of its own, and the gate and the wardrobe explain themselves at a glance.
 The way home is a good question to ask of a player, and the purse with its two numbers asks it well.
-But whoever gets the answer wrong a few times in a row stands still, and the game has more things in it than a family will ever be told about.
+But whoever gets the answer wrong a few times in a row stands still, just when the castle around them keeps growing.
 
 **Must not be lost**
 
-- The gate as a house with five floors. One sees where one is and what is above.
-- The wardrobe: dark empty places that tell where to look.
+- The gate as a house with five floors. One sees where one is, and what is above.
+- The wardrobe, with dark empty places that tell where to look.
 - The first castle with its windows. It still teaches almost without a word.
 
 ### What was asked
 
-- **Is losing all gold stingy for somebody who falls five times in a row? Yes.** See finding 1. I tried a mend in my own copy, and it works.
-- **What is too much at once?** The second heir. Blueprints, the hunter, the way home as a choice and the first four feathers all begin there. See finding 5.
-- **What is unfair?** The bell of the hunter that a stray blow rings. See finding 2.
-- **What is a slog?** The page of the hen, when there is nothing to buy on it. See finding 1.
-- **What would nobody miss?** See "What should go" below.
+- **Is losing all gold stingy for somebody who falls five times in a row?** Yes. It is the first finding. I tried a mend in a copy of the measuring tool, and it works.
+- **Does each thing explain itself?** In the castle yes. Not so the coat and the candle on the page of the hen (9), and the page after a run is hard to read just where it matters (3).
+- **What is too much at once?** The second heir (5).
+- **What is unfair?** A stray blow that calls the hunter (2), and a closed page that loses a run (6).
+- **What is a slog?** The page of the hen when there is nothing to buy, four heirs in a row (1).
+- **What is dull?** Nothing that I saw in a room. For a rich family the first lords are over in 4 to 21 seconds, but then it can begin further in.
+- **What would nobody miss?** See "What should go or be joined".
 
-### The findings, the most worth it first
+### The ten findings, the most worth it first
 
-**1. Whoever falls stands still, heir after heir.** _"I have played for half an hour and I still have 16 gold."_
+**1. Whoever falls stands still, heir after heir.** _"I have played for an hour, and I still have 16 gold."_
 
 ![Heirs 3, 4, 5 and 7 of one family before the hen, each with 16 gold](../shots/critic/r6-same-gold.jpg)
 
-- **How to see it:** bots, ten heirs for each family.
+- **How to see it:** bots, up to ten heirs for each family.
 
-| Who plays                                     | Families | Longest row of heirs who brought nothing, in the middle | Feathers of heir 10 |
-| --------------------------------------------- | -------- | ------------------------------------------------------- | ------------------- |
-| beginners who look for the basket             | 15       | 7                                                       | 4.9                 |
-| the same, and who falls brings home a quarter | 15       | 1                                                       | 12.2                |
-| decent, who never take the basket             | 8        | 9, which is all of them                                 | 2.5                 |
-| the same, and who falls brings home a quarter | 7        | 1                                                       | 15.0 (5 families)   |
-| decent, who look for the basket               | 17       | 3                                                       | 18.4                |
+| Who plays                                    | Families | Longest row of heirs who brought nothing (middle) | Feathers of heir 10 |
+| -------------------------------------------- | -------- | ------------------------------------------------- | ------------------- |
+| beginners who look for the basket            | 15       | 7                                                 | 4.9                 |
+| the same, if who falls brings home a quarter | 15       | 1                                                 | 12.2                |
+| decent, who never take the basket            | 8        | 9, and that is all of them                        | 2.5                 |
+| the same, if who falls brings home a quarter | 7        | 1                                                 | 15.0 (5 families)   |
+| decent, who look for the basket              | 17       | 3                                                 | 18.4                |
 
-- **Why it matters:** the grind for feathers is what is loved second most. For whoever needs it most, it stops. And foes, halls that shut and champions open by the number of heirs gone, so the castle grows while the family doesn't.
-- **What to do:** let who falls bring home a quarter of its gold. The hunter still takes all, so it stays the one to fear, and the basket still pays four times as much. Say it on the page: "345 lost, 86 found its way home."
-- **How large:** small. `broughtBy` in `src/sim/legacy.ts`, the purse in `src/draw/pages/summary.ts`, the line in `src/draw/hud/purse.ts` ("It is lost if you fall"), and prices looked at again with `npm run balance`. It takes back part of what was decided for the ways home, so it is for you to say.
+- In the browser a first heir beat the first lord, carried 976 gold into the second part, and fell there. All of it was gone. The best evening so far, and its page says so in the smallest line.
+- **Why it matters:** the grind is what is loved second most, and it stops for whoever needs it most. New foes, halls that shut and champions come by the number of heirs gone, so the castle grows while the family doesn't. At the other end, one whole run brought 1,000 to 14,800 gold, and 10,000 spent is about what wins the castle (7 of 12 decent bots).
+- **What to do:** who falls brings home a quarter. The hunter still takes all, so it stays the one to fear, and the basket still pays four times as much. The page says it: "976 lost. 244 found its way home."
+- **How large:** small. `broughtBy` in `src/sim/legacy.ts`, `src/draw/pages/summary.ts`, the line in `src/draw/hud/purse.ts` and the one at the basket, then prices with `npm run balance`. It takes back a part of what was decided for the ways home, so it is for the user to say.
 
-**2. A stray blow calls the hunter.** _"You rang? No I didn't!"_
+**2. A stray blow calls the hunter.** _"You rang? No, I didn't!"_
 
 ![The bell in the middle of a fight, and what comes of it](../shots/critic/r6-stray-bell.jpg)
 
-- **How to see it:** the bell hangs in a room with foes, here right beside the basket, and any blow rings it. Then the hunter comes and stays until one of the two is done for. Of 154 heirs in some 16 families of bots, 12 had a bell in their castle. Seven rang it without meaning to, and five of these fell to the hunter. Of the other five nobody did.
-- **Why it matters:** it is the strongest foe of the first part, and it is called by fighting well. A few heirs only, but each of them feels cheated.
-- **What to do:** it can only be rung once the room is quiet, and with the key for "up", as the basket is. A blow makes it clink. And it never hangs in a room with a way home, also if that leaves a smaller place.
-- **How large:** small. `src/sim/furniture/purseBell.ts`, `canCall` and `placeBell` in `src/sim/hunter/bell.ts`: the loop over `NEEDS` tries the room first and the quiet second.
+- **How to see it:** its bell hangs in a room with foes, here right beside the basket, and any blow rings it. Then the hunter stays until one of the two is done for. Of 154 heirs of bots, 12 had a bell in their castle. Seven rang it while they fought, and five of those fell to the hunter. Of the five who didn't ring, nobody did. That is few, but all one way.
+- **Why it matters:** it is the strongest foe of the first part, it has become stronger since, and it is called by fighting well.
+- **What to do:** it rings only in a room without foes, and with the key for "up", as the basket does. A blow makes it clink. And it never hangs in a room with a way home, even if the other place is smaller.
+- **How large:** small. `src/sim/furniture/purseBell.ts`, and `canCall` and `placeBell` in `src/sim/hunter/bell.ts`, where wide rooms now come before quiet ones.
 
-**3. Lines lie on top of each other on two pages.** _"What does it say?"_
+**3. Lines lie on top of each other after a run.** _"What does it say?"_
 
-![The page of the heirs, and the page after a run](../shots/critic/r6-lines.jpg)
+![The page after a run, twice](../shots/critic/r6-lines.jpg)
 
-- **How to see it:** the second heir of any family. On the page of the heirs, a tale of three lines covers the hero's name and the bars: on 4 of the 11 cards that had a tale. On the page after a run, a fall told in three lines lies on "Fell below stairs": after 5 of the 7 falls that I looked at. The loss of the first purse, the most important line of the evening, is the smallest on its page.
-- **What to do:** let what is under a text begin where it ends, or cut tales to two lines. Two lines for "lost in the castle..." instead of one that shrinks.
-- **How large:** small. `createHeir` in `src/draw/pages/heirs.ts` (the tale sits at 130), `createEnd` and `fitTo(say(went...` in `src/draw/pages/summary.ts`.
+- **How to see it:** a fall that is told in three lines lies on "Fell below stairs": 5 of the 7 that I looked at, and again in the newest build. A tall foe covers the name of the hero's kind. The loss of the first purse is the smallest line on the page. The page of the heirs had the same fault, and it is mended.
+- **What to do:** let each text begin where the one above ends. Two lines for the gold instead of one that shrinks.
+- **How large:** small. `createEnd` and the lines at 206, 238 and 312 in `src/draw/pages/summary.ts`.
 
-**4. Three things can fell a hero without a name.** The page then says "Nobody saw what became of Ursula", though it was a stone that her own quirk shook loose. `giantSteps.ts`, `birthday.ts` and `tickingParcel.ts` call `hurtHero` without saying who it was. Small: a feller of its own for each, and a line in `src/draw/pages/felledLines.ts`.
+**4. Supper for One is a wall on the first evening.** _"The door shut, and then more came."_
 
-**5. The second heir meets too much.** In one castle: blueprints, the hunter, the way home as a choice, a new foe, often a new hero, and before it the page of the hen for the first time. The order is in `PAGES` of `src/sim/almanac.ts`.
+- **How to see it:** the first castle, the hall before the lord. 14 of 26 first heirs of decent bots fell there, and 15 of 25 of beginners. One of those 25 saw the first lord. It is the largest hall, the longest fight (75 to 105 seconds), and it comes right after the Guard Room, which shuts too.
+- **Why it matters:** the Tollcrab is the best that the first evening has to show, and beginners don't meet it. For decent hands it is as meant, a third get there.
+- **What to do:** for the first heir alone, no second group in Supper for One. The gates stay, and so do the seven foes. Then measure with `npm run balance way 3 heirs=1`: decent hands should stay near a third to a half.
+- **How large:** small. `src/sim/siege.ts` and `src/sim/firstCastle.ts`.
 
-- **What to do:** let the hunter wait until heir 4, when there is a purse worth hunting, and give heir 2 only the blueprints. Small: one word moved.
+**5. The second heir meets too much.** In one castle: blueprints, the hunter, the basket as a choice, a new foe, often a new hero, and before it the page of the hen for the first time. The first feathers and the basket need the room.
 
-### What should go
+- **What to do:** the hunter waits until the fourth heir. By then there is a purse worth hunting, and somebody knows what a way home is. Blueprints stay.
+- **How large:** small. Move "hunter" and "vespergilt" in `PAGES` of `src/sim/almanac.ts`, and look at what the hunter's own tests expect.
 
-- **The 14 weapons that nobody can find any more:** about 5,000 lines with their drawings and tests, as the blueprints report says itself. What the heroes need of them should be kept. (New weapons of the heroes' own are on their way: see first what they use.)
-- **The coat and the candle on the page of the hen, until they work.** They can be pointed at and clicked, and nothing happens, and nothing says why. Show each from the day it opens: it has a star then, and is noticed.
+**6. Closing the page still loses the run.** _"My battery died in the fourth part."_
 
-### Mended while I played
+- **How to see it:** close the page in the middle of a run. All that was carried is gone, and the heir isn't even in the family's window. Whole runs took my bots 6 to 19 minutes, so people will need more.
+- **What to do:** keep the run at each door, and offer "Go on with Barnaby" on the title. Whoever goes on begins at that door, as hurt as before, so it is no way around a fall.
+- **How large:** medium. `src/session/save.ts`, `game.ts`, the title. The state is plain data, so it may be less than it seems.
 
-- **Whoever had the Pair of Wings could not get down through a board or a door in the floor.** All my strong families got stuck by it. It is mended on another branch.
+**7. The corner with the purse is too full.** _"How much do I have at home?"_
+
+![From 10,000 gold on the amount runs under the gauge, and the spell covers the house](../shots/critic/r6-corner.jpg)
+
+- **How to see it:** the foxglove witch with a spell. The spell covers the small house and what is safe at home, so the purse loses the half that explains it. From five digits on, the last one is under her gauge. Seven blueprints make a second row.
+- **What to do:** the gauge goes as far right as the amount is wide, as the blueprints do already, and the spell one row down. Blueprints overlap like cards from the fourth on.
+- **How large:** small. `src/draw/hud/purse.ts`, `spell.ts`, `carriedPrints.ts`, and the gauge in `src/draw/heroes/knacks/`.
+
+**8. Three things fell a hero without a name.** The page then says "Nobody saw what became of Ursula". It was a stone that her own quirk shook loose.
+
+- **What to do:** tell it, and it is a good joke: she walked like a giant, and the roof agreed.
+- **How large:** small. `src/sim/quirks/giantSteps.ts`, `birthday.ts` and `src/sim/finds/tickingParcel.ts` call `hurtHero` without saying who it was. A feller for each, and a line in `src/draw/pages/felledLines.ts`.
+
+**9. The coat and the candle on the page of the hen do nothing at first.** I pointed at them and clicked, and nothing happened, and nothing said why.
+
+- **What to do:** leave each out until the day it opens. It comes with a star then, and is noticed.
+- **How large:** small. `src/draw/pages/hen/`.
+
+**10. Half of the early heirs never see a card.** There are about 60 finds, and they are what makes one run unlike the last. They open with the third heir, but only 12 of 24 heirs (the third, fourth and sixth) got one: it lies in a chest of a treasure room or behind a lord.
+
+- **What to do:** one bundle that is sure in each first part, from the heir on for whom finds are open, in the first hall that shuts. No new finds.
+- **How large:** small. `findBundles` in `src/sim/finds/offers.ts`, and then the numbers again, as it helps.
+
+### What should go or be joined
+
+- **No more finds, spells, quirks or candles for now.** There are about 60, 11, 27 and 13. A family of ten heirs sees a fraction. Nobody would miss the next ten, and everybody would notice finding 10 mended.
+- **Join found spells to the cards.** A spell on a lectern is one more kind of thing to pick up, with a place and a page of its own, besides cards, blueprints and the hero's own key. As one of three cards it needs no explaining. The lectern can stay as furniture. Medium: `src/sim/lecterns.ts`, `src/sim/finds/`.
+- **Nothing more for the hunter.** It has a bell, hats, a hoard, taunts, traps and tales by now. Let it be rare and dreaded.
+
+### The findings of round 5
+
+| Finding                                    | Now                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| 1 Parts aren't places                      | mended, and very well: each has rooms, colors and foes of its own                                             |
+| 2 Closing the page loses the run           | still so, see 6                                                                                               |
+| 3 A click strikes where a resting mouse is | mended: I walked right with the mouse at rest on the left, and the blow went right                            |
+| 4 The second and third evening are worse   | in the builders' numbers mended, in mine the gold stands still instead, see 1                                 |
+| 5 From one foe to four at once             | mended by meeting each alone first. The jump is now at Supper for One, see 4                                  |
+| 6 The hero vanishes in a heap              | better: the double of the Stenotaph is plainly blue. In a heap of bubbles and flowers the witch is still lost |
+| 7 The first whetstone isn't felt           | changed by the builders (one blow less on a common foe). I didn't measure it                                  |
+| 8 Beginners rarely pass the first lord     | now they rarely reach it, see 4                                                                               |
+| 9 The gate doesn't show the order          | mended                                                                                                        |
+| 10 A still mouse turns no page             | mended                                                                                                        |
+
+**Mended while I played:** whoever had the Pair of Wings couldn't get down through a board or a door in the floor.
+
+### How I played
+
+- In the browser: two families of beginners in the first part, 13 heirs, by bots in decent hands, looked at picture by picture. The pages, the hen, the wardrobe and the gate by hand, with the mouse. Nine runs of rich families, eight of them through all five parts.
+- Without pictures: some 770 heirs in 78 families, and 60 whole runs, for the numbers above. They were played at 10fd3c02, before the eighteen weapons and the stronger hunter. Findings 2, 3 and 5 to 9 I checked again at 3728c8e4, in the game or in the code.
+- Bots aren't people. They go home by a rule and never get curious. A win more or less in ten is chance.
+- **I changed nothing in the game.** I was asked to mend small things myself, but the first rule of this job says otherwise. So the small ones are written down as jobs.
+
+### For the user to judge
+
+- Is a quarter right, or does it take the sting out of a fall?
+- Does the hunter feel dreadful or a nuisance? I only saw it beat bots.
+- All sounds, the slow music, and the feel of the new weapons, which I haven't played.
+- The small secrets: my bots found none, so I can't say who would miss them.
 
 ## Round 5, at 095fc37e
 
