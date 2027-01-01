@@ -27,13 +27,10 @@ What is found in a castle is now a blueprint: bring it home, pay gold, and the f
   `blueprints`. No bot of the castle tests got lost.
 
 ## What is weak
-
 - **Brass and amethyst** are no better than feathers for their gold, though I raised them once. Turn `MIGHT` in `tiers.ts`.
 - The sixth heir still wears mostly lead: nobody has played with the higher tiers.
-- Each piece of a tier costs the same, also where one does more.
 
 ## For AGENTS.md
-
 - "A weapon" and "a knack" speak of weapons that are found: nobody finds one now. The 14 in `src/sim/weapons` are **all unused** in the
   game: chandelier, clapper, dachshund, fiddle, gong, ladle, pancake, pretzel, sloth, steeple, suitcase, weathercock, windup key and
   woodpecker. What the heroes carry is in their own stats. Their files and tests are still there.
