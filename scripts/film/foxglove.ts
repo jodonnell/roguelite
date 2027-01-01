@@ -92,6 +92,24 @@ export const witchScenes = {
       ],
       250,
     ),
+  /** A lord is too heavy to be held, so the hand that she leaves there slaps him. */
+  "witch-slap": () =>
+    inRoom({
+      hero: "foxglove",
+      steps: 220,
+      stage(run) {
+        alone(run)
+        const lord = put(run, "tollcrab", { away: 9, health: 1440 })
+        Object.assign(lord, { y: run.hero.y, stunSteps: 46, moodSteps: 0 })
+        Object.assign(lord, { mood: "windup", attack: "scuttle", facing: -1 })
+      },
+      press: (at) => ({
+        left: (at >= 2 && at < 14) || (at >= 74 && at < 88),
+        right: at >= 114 && at < 170,
+        jump: at >= 116 && at < 140,
+        spell: (at >= 16 && at < 18) || (at >= 74 && at < 92),
+      }),
+    }),
   /** Light fades as it flies, and a flower lights it anew. */
   "witch-light": () =>
     witch(
