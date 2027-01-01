@@ -59,6 +59,7 @@ import {
   thinkOn,
 } from "./mind"
 import type { Foe } from "@/src/sim/foes/foe"
+import type { ShotLook } from "@/src/sim/shots"
 import { recordFor, strikeAt } from "./record"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
@@ -238,7 +239,9 @@ const SPIKES_DAMAGE = 15
 const TRICKS_WITHIN = 760
 /** It is in so much more of a hurry as it runs from the hunter. */
 const FLIGHT_HASTE = 3
-/** What it is worth to turn something of the Tollcrab against it. */
+/** What lords send out that does more to themselves. */
+const SENT_BACK: readonly ShotLook[] = ["clapper", "honk"]
+/** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
 const HOUSE_DAMAGE = 22
@@ -835,7 +838,8 @@ export const createBot = (
           calm.set(foe.id, t + (fencer?.isMighty() ? 50 : 18))
       }
       const clapper = sight?.shots.find(
-        (shot) => shot.look === "clapper" && overlaps(box, boxOf(shot)),
+        ({ look, ...shot }) =>
+          SENT_BACK.includes(look) && overlaps(box, boxOf(shot)),
       )
       if (clapper && stops && !hasRung) {
         hasRung = true
