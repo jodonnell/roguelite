@@ -99,6 +99,9 @@ export const lowSecrets: Sounds = {
     wings(synth, 7, 0.8)
   },
   "strayPage leaves": (synth) => wings(synth, 3, 0.2),
+  /** Hardly anything: she says the rest herself. */
+  "testament struck": (synth) =>
+    flap(synth, { pitch: 1000, loud: 0.2, length: 0.07 }),
   "tornBook mends"(synth) {
     flap(synth, { pitch: 700, loud: 0.44 })
     for (const after of beats(5, 0.8))
