@@ -588,6 +588,16 @@ const LEAPING = {
 /** The top of its bell is so far over its feet, in the room. */
 const BELL_TOP = 178
 
+const SHUT_MOUTH: Glass = [
+  {
+    points: [-34, -6, 0, 2, 36, -8, 30, 6, 0, 13, -28, 6],
+    colors: ["#5a1450"],
+    light: 0.5,
+    outer: 4,
+    painted: {},
+  },
+]
+
 /** An old crab that lives in a cracked bell, and tolls it for whoever comes. */
 export const tollcrab: FoeGlass = {
   scale: SCALE,
@@ -800,15 +810,9 @@ export const tollcrab: FoeGlass = {
       on: "body",
       at: [76, 16],
       looks: {
-        idle: [
-          {
-            points: [-34, -6, 0, 2, 36, -8, 30, 6, 0, 13, -28, 6],
-            colors: ["#5a1450"],
-            light: 0.5,
-            outer: 4,
-            painted: {},
-          },
-        ],
+        // Its tongue is out only while it lies open.
+        "rest crack": SHUT_MOUTH,
+        idle: SHUT_MOUTH,
         windup: [
           {
             points: [-36, -10, 0, -4, 38, -12, 32, 10, 0, 17, -30, 10],

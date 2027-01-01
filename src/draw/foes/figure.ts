@@ -129,6 +129,8 @@ export type FoeGlass = Readonly<{
 const SCALE = 0.7
 const FLASH_STEPS = 6
 const FEND_STEPS = 5
+/** What guards it lights up like steel, and not as bright as what is hurt. */
+const FENDING = 0xa9a8bc
 const IMPATIENT_EVERY = 22
 const SMALL_FLASH_STEPS = 2
 const BLINK_EVERY = 170
@@ -693,6 +695,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         )
         const isFending = fendSteps > 0 && glass.guards?.includes(joint.name)
         joint.flash(flashSteps > 0 || !!isFending)
+        joint.view.tint = isFending && flashSteps === 0 ? FENDING : 0xffffff
       }
       // It stands on its feet, or on whatever else is lowest.
       root.y -= Math.max(0, edges(false).bottom - y)
