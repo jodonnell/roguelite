@@ -12,11 +12,14 @@ export type Stage = Readonly<{
   root: Container
 }>
 
+/** What is around the picture, and behind it. */
+const AROUND = "#120e24"
+
 export const createStage = async (): Promise<Stage> => {
   const app = new Application()
   await app.init({
     preference: "webgl",
-    background: "#120e24",
+    background: AROUND,
     resizeTo: window,
     antialias: true,
     resolution: window.devicePixelRatio,
@@ -27,21 +30,22 @@ export const createStage = async (): Promise<Stage> => {
   await Assets.load({ src: fontUrl, data: { family: FONT } })
 
   const root = new Container()
-  const edge = new Graphics()
-    .rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
-    .fill("white")
-  root.addChild(edge)
-  root.mask = edge
-  app.stage.addChild(root)
+  // Two bars hide what is beside the picture. A mask would be painted over all of it,
+  // twice in each frame, which a weak graphics card feels.
+  const bars = new Graphics()
+  app.stage.addChild(root, bars)
 
   const fit = () => {
     const { width, height } = app.screen
     const scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT)
+    const x = (width - STAGE_WIDTH * scale) / 2
+    const y = (height - STAGE_HEIGHT * scale) / 2
     root.scale.set(scale)
-    root.position.set(
-      (width - STAGE_WIDTH * scale) / 2,
-      (height - STAGE_HEIGHT * scale) / 2,
-    )
+    root.position.set(x, y)
+    bars.clear()
+    if (x > 0) bars.rect(0, 0, x, height).rect(width - x, 0, x, height)
+    if (y > 0) bars.rect(0, 0, width, y).rect(0, height - y, width, y)
+    if (x > 0 || y > 0) bars.fill(AROUND)
   }
   // Zoomed, or on another screen, the picture gets as many pixels as fit there. A
   // browser may tell of that late, so it is looked at in each frame.
