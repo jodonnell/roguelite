@@ -1,3 +1,4 @@
+import type { Application } from "pixi.js"
 import { chooseClearWay } from "@/src/draw/clear"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Run } from "@/src/sim/state"
@@ -50,13 +51,24 @@ const onsetsOf = (name: string, most: number): Onset[] => {
   return found
 }
 
-/** How much each pixel has changed, as the eye sees it. */
-const changes = (one: Pixels, other: Pixels) => {
+type Place = Readonly<{ x: number; y: number }>
+
+/**
+ * How much each pixel has changed, as the eye sees it. The eye follows the camera, so the
+ * first picture is laid where it has gone to meanwhile: `went` is how far.
+ */
+const changes = (one: Pixels, other: Pixels, went: Place) => {
   const all = new Float32Array(WIDTH * HEIGHT)
-  for (let i = 0; i < all.length; i += 1) {
-    const [a, b] = [labOf(one, i), labOf(other, i)]
-    all[i] = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-  }
+  const [right, down] = [Math.round(went.x), Math.round(went.y)]
+  for (let v = 0; v < HEIGHT; v += 1)
+    for (let u = 0; u < WIDTH; u += 1) {
+      const [wasU, wasV] = [u - right, v - down]
+      // What has just come into the picture at its edge isn't counted.
+      if (wasU < 0 || wasV < 0 || wasU >= WIDTH || wasV >= HEIGHT) continue
+      const a = labOf(one, wasV * WIDTH + wasU)
+      const b = labOf(other, v * WIDTH + u)
+      all[v * WIDTH + u] = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+    }
   return all
 }
 
@@ -73,6 +85,14 @@ const meanIn = (all: Float32Array, left: number, top: number) => {
       if (u >= 0 && v >= 0 && u < WIDTH && v < HEIGHT) sum += all[v * WIDTH + u]
     }
   return sum / SQUARE ** 2
+}
+
+/** Where the corner of the room is in the picture, in small pixels. */
+const cornerIn = (app: Application): Place => {
+  const layer = app.stage.getChildByLabel("foes", true)
+  const at = layer?.toGlobal({ x: 0, y: 0 }) ?? { x: 0, y: 0 }
+  const small = WIDTH / app.screen.width
+  return { x: at.x * small, y: at.y * small }
 }
 
 let now: Awaited<ReturnType<typeof film>> | null = null
@@ -92,6 +112,7 @@ Object.assign(globalThis, {
     now.goOn(step - 1 - at)
     await now.settle()
     const before = takePicture(now.app)
+    const wasAt = cornerIn(now.app)
     const first = now.app.canvas.toDataURL("image/jpeg", 0.9)
     now.goOn(LATER)
     await now.settle()
@@ -111,7 +132,9 @@ Object.assign(globalThis, {
     const isOut =
       spot.x < 0 || spot.y < 0 || spot.x >= WIDTH || spot.y >= HEIGHT
     if (isOut) return { kind, step, isOut }
-    const all = changes(before, after)
+    const isAt = cornerIn(now.app)
+    const went = { x: isAt.x - wasAt.x, y: isAt.y - wasAt.y }
+    const all = changes(before, after, went)
     // Its sign stands above it, so what is a little higher counts as well.
     const own = Math.max(
       meanIn(all, Math.round(spot.x - SQUARE / 2), Math.round(spot.y - 24)),

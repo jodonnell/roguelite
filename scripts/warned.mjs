@@ -30,8 +30,8 @@ const most = Number(option("most", 10))
 const shoot = option("shoot")
 const PAGES = 3
 const USUAL_FIGHTS = 6
-/** A fight is at its fullest in its first ten seconds. */
-const LOOKS_FOR = 600
+/** A fight is at its fullest in its first fifteen seconds. */
+const LOOKS_FOR = 900
 const MANY_RIVALS = 2
 
 if (shoot) await mkdir(shoot, { recursive: true })
