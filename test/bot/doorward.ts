@@ -38,11 +38,13 @@ export type Ward = Readonly<{
   isCovered: (x: number) => boolean
   /** Whether the door stops this, or lets it in to fly on behind him. */
   parries: (shot: Shot) => boolean
-  /** What it is worth to have wound it up so far, and to have it at hand. */
+  /** What it is worth to have wound it up so far, and what it costs to be without it. */
   promise: () => number
 }>
 
 const TURN_WORTH = 2
+/** Without it his back is open, and so he doesn't stay out for nothing. */
+const BARE_COST = 6
 
 export const wardIn = (run: Run, mind: Run | null): Ward | null => {
   const knack = mind?.hero.knack
@@ -97,7 +99,9 @@ export const wardIn = (run: Run, mind: Run | null): Ward | null => {
       const isLevel = box.bottom > hero.y - hero.height && box.top < hero.y
       return isLevel && far > 0 && far < stats.reach
     },
-    promise: () => Math.min(3, state.door?.turns ?? 0) * TURN_WORTH,
+    promise: () =>
+      (state.door ? -BARE_COST : 0) +
+      Math.min(3, state.door?.turns ?? 0) * TURN_WORTH,
   }
 }
 
