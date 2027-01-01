@@ -138,13 +138,12 @@ describe("the end of a run that was kept", () => {
       expect(again.legacy.family).toHaveLength(length + 1)
       const gold = broughtHome(again)
       expect(gold).toBeLessThanOrEqual(30)
-      const paid = again.legacy.family.at(-1)?.paid ?? 0
-      expect(again.legacy.gold).toBe(gold + paid)
+      expect(again.legacy.gold).toBe(gold)
       // And it counts once if nobody closes it.
       for (let i = 0; i < 400 && game.screen.name === "run"; i += 1)
         wait(game, 1)
       expect(open().legacy.family).toHaveLength(length + 1)
-      expect(open().legacy.gold).toBe(gold + paid)
+      expect(open().legacy.gold).toBe(gold)
     },
   )
 

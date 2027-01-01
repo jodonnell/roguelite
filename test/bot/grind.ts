@@ -1,6 +1,7 @@
 import { appendFileSync } from "node:fs"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { drawHeirs } from "@/src/sim/heirs"
 import { knownPrints, outfitOf } from "@/src/sim/gear/wardrobe"
 import {
   affordable,
@@ -22,7 +23,6 @@ import type { LevelName } from "./bot"
 import { createMemory } from "./learning"
 import { visitWardrobe } from "./dress"
 import { playRun } from "./measure"
-import { chooseVow } from "./vows"
 
 /*
  * How the grind for upgrades goes, heir after heir: what each brings home, what the page
@@ -53,10 +53,6 @@ export type Visit = Readonly<{
   carried: number
   home: number
   hoard: number
-  /** What it has promised, whether that was kept, and what it was paid for it. */
-  vow: string | null
-  hasKept: boolean
-  paid: number
   rooms: number
   part: number
   minutes: number
@@ -97,7 +93,8 @@ export const playGrind = (
   while (visits.length < most) {
     const { family } = legacy
     const gone = family.length
-    const heir = gone > 0 ? chooseVow(legacy, process.env.VOWS) : FIRST_HEIR
+    const heir =
+      gone > 0 ? drawHeirs(legacy, undefined, legacy.deeds)[0] : FIRST_HEIR
     const had = legacy.gold
     const made = visitWardrobe(legacy)
     const { gold } = legacy
@@ -146,9 +143,6 @@ export const playGrind = (
       carried,
       home: last.gold,
       hoard: legacy.hoard.gold,
-      vow: run.vow?.vow.kind ?? null,
-      hasKept: !!last.hasKept,
-      paid: last.paid ?? 0,
       rooms: last.rooms,
       part: run.part,
       minutes: result.steps / 3600,

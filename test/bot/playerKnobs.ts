@@ -11,6 +11,7 @@ export const PLAYER: Level = {
   reaction: 21,
   /** New presses a second: 2.8. */
   thinksEvery: 20,
+  /** A third of all wind-ups near it got no answer at all. What it doesn't know adds to that. */
   goesOn: 0.1,
   /** Swings that had somebody in reach and hit nobody: 7% with a hero it knows well. */
   slips: 0.02,

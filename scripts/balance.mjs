@@ -35,9 +35,7 @@
  *                                   theirs: what they bring home, and when they buy
  *   npm run balance grind           what each of the first twenty heirs finds at the hen, and
  *                                   buys: `heirs=30` plays more of them. GRIND_LOG=file
- *                                   writes down each visit, as soon as it is over. With
- *                                   VOWS=hat, score, gold or first before it, each ringer
- *                                   promises that, and with VOWS=none nobody does
+ *                                   writes down each visit, as soon as it is over
  *   npm run balance finds           what each find brings to whoever begins with it
  *   npm run balance candles         families that go on after the first win, with
  *                                   more and more candles at the gate
@@ -1598,8 +1596,6 @@ if (isWanted("grind")) {
           owns: round(mean(visits.map((v) => v.levels)), 1),
           carried: round(middle(visits.map((v) => v.carried))),
           "got home": round(middle(visits.map((v) => v.home))),
-          "kept word": percent(part(visits, (v) => v.hasKept)),
-          paid: round(mean(visits.map((v) => v.paid))),
           hoard: round(middle(visits.map((v) => v.hoard))),
           hunter: percent(part(visits, (v) => v.ending === "hunter")),
           minutes: round(middle(visits.map((v) => v.minutes)), 1),
@@ -1773,9 +1769,7 @@ if (isWanted("blueprints")) {
   }))
   const began = Date.now()
   const legacies = await playAll(jobs, (_, job) =>
-    console.error(
-      `family ${job} at ${Math.round((Date.now() - began) / 1000)} s`,
-    ),
+    console.error(`family ${job} at ${Math.round((Date.now() - began) / 1000)} s`),
   )
   const all = legacies.flat()
   const brings = (l) => (l.isSafe ? l.prints : 0)
@@ -1839,7 +1833,10 @@ if (isWanted("blueprints")) {
         found: round(mean(list.map((l) => l.prints)), 2),
         "brought home": round(mean(list.map(brings)), 2),
         "made before it": round(mean(list.map(({ made }) => made)), 2),
-        "worn at the end": round(mean(list.map(({ worn }) => worn.length)), 1),
+        "worn at the end": round(
+          mean(list.map(({ worn }) => worn.length)),
+          1,
+        ),
         ...summary(list),
       })),
   )
@@ -2335,6 +2332,24 @@ if (isWanted("tries")) {
         "seconds, won": round(mean(won.map((fight) => fight.seconds))),
         "nothing counts": percent(sum(fights.map((one) => one.shut)) / time),
         "it is far off": percent(sum(fights.map((one) => one.away)) / time),
+      }
+    }),
+  )
+  print(
+    "The same by hero. What counts is how much of a lord is taken off in a fight",
+    HEROES.flatMap((hero) => {
+      const games = all.filter((_, i) => jobs[i].setting.heir.hero === hero)
+      const fights = games.flat()
+      if (fights.length === 0) return []
+      const first = games.map(([fight]) => 1 - fight.left)
+      return {
+        hero,
+        fights: fights.length,
+        won: fights.filter(({ left }) => left === 0).length,
+        "lords beaten at last": `${games.filter((list) => list.at(-1).left === 0).length} of ${games.length}`,
+        "taken off in the first fight": percent(mean(first)),
+        "taken off": percent(mean(fights.map(({ left }) => 1 - left))),
+        seconds: round(mean(fights.map((fight) => fight.seconds))),
       }
     }),
   )

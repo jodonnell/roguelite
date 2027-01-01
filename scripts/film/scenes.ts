@@ -68,6 +68,7 @@ import { hoardFilms } from "./hoard"
 import { revengeFilms } from "./revenge"
 import { answerFilms } from "./twoAnswers"
 import { witchScenes } from "./foxglove"
+import { openFilms } from "./open"
 import { tollcrabFilms } from "./tollcrabAgain"
 import { stenotaphFilms } from "./stenotaph"
 import { bridegoneFilms } from "./bridegone"
@@ -82,7 +83,6 @@ import { heapFilms } from "./heaps"
 import { kinFilms } from "./kin"
 import { paceFilms } from "./pace"
 import { luckyFilms } from "./luckyOne"
-import { promiseFilms } from "./promises"
 import { doorwardFights } from "./doorward"
 import { beekeeperFilms } from "./beekeeper"
 import { warhorseFilms } from "./warhorse"
@@ -1269,7 +1269,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...kinFilms,
   ...paceFilms,
   ...luckyFilms,
-  ...promiseFilms,
   ...belowStairs,
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
@@ -1304,6 +1303,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...revengeFilms,
   ...answerFilms,
   ...tollcrabFilms,
+  ...openFilms,
   ...stenotaphFilms,
   ...bridegoneFilms,
   ...notarantulaFilms,

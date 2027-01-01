@@ -333,6 +333,7 @@ export const huffkin: FoeGlass = {
   scale: SCALE,
   scatters: 2,
   trick: ["nozzle"],
+  guards: ["body", "leather"],
   parts: {
     pipe: { glass: pipe },
     backBoot: { at: [-46, 0], glass: boot },
