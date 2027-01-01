@@ -43,7 +43,9 @@ type Shard = {
   age: number
 }
 const SHARD_STEPS = 46
-const MOST_SHARDS = 150
+const MOST_SHARDS = 90
+/** Of a crack with many corners, only some throw one. */
+const SHARDS_EACH = 9
 
 /** Draws as much of it as has grown by now. */
 const trace = (pen: Graphics, { lines, age }: Crack, alpha: number) => {
@@ -76,19 +78,20 @@ const createCracksView = () => {
 
   const shatter = ({ lines, size }: Crack) => {
     for (const line of lines) {
-      for (const [x, y] of line) {
+      const every = Math.ceil((line.length * lines.length) / SHARDS_EACH)
+      for (const [i, [x, y]] of line.entries()) {
+        if (i % every > 0) continue
         if (shards.length > MOST_SHARDS) return
-        for (let i = 0; i < (size > 4 ? 2 : 1); i += 1)
-          shards.push({
-            x,
-            y,
-            vx: (Math.random() - 0.5) * (7 + size),
-            vy: -Math.random() * (5 + size * 0.5) - 1,
-            turn: Math.random() * 6,
-            spin: (Math.random() - 0.5) * 0.4,
-            size: 7 + Math.random() * 12,
-            age: 0,
-          })
+        shards.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * (7 + size),
+          vy: -Math.random() * (5 + size * 0.5) - 1,
+          turn: Math.random() * 6,
+          spin: (Math.random() - 0.5) * 0.4,
+          size: 7 + Math.random() * 12,
+          age: 0,
+        })
       }
     }
   }
@@ -144,14 +147,14 @@ const createCracksView = () => {
         })
         trace(pen, crack, alpha).stroke({
           color: INK,
-          width: 9 + much * 3,
+          width: 11 + much * 3,
           alpha: 0.9 * left,
           join: "round",
           cap: "round",
         })
         trace(pen, crack, alpha).stroke({
           color: isLit ? "#ffffff" : color,
-          width: isLit ? 6 : 3 + much * 2.5,
+          width: isLit ? 6 : 4 + much * 3,
           alpha: left,
           join: "round",
           cap: "round",
@@ -161,14 +164,14 @@ const createCracksView = () => {
         const part = 1 - (steps + alpha) / 15
         trace(flash, crack, 1).stroke({
           color,
-          width: 12 + 60 * part,
-          alpha: 0.5 * part,
+          width: 10 + 30 * part,
+          alpha: 0.3 * part,
           join: "round",
           cap: "round",
         })
         trace(flash, crack, 1).stroke({
           color: CREAM,
-          width: 4 + 14 * part,
+          width: 3 + 7 * part,
           alpha: part,
           join: "round",
           cap: "round",
@@ -180,7 +183,6 @@ const createCracksView = () => {
           .poly([x + c, y + s, x - s * 0.7, y + c * 0.7, x - c * 0.6, y - s])
           .fill({ color: age < 5 ? "#ffffff" : color, alpha: 0.9 })
           .stroke({ color: INK, width: 2.5 })
-        splinters.alpha = 1
       }
     },
   }

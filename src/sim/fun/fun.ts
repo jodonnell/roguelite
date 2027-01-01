@@ -24,7 +24,7 @@ export type FunWhat =
   /** Nobody was about to strike. */
   | "fizzles"
   | "frightened"
-  /** It knows that shout already, or is a lord. */
+  /** It is a lord, or wears a crown. */
   | "unmoved"
   /** It has hit one of its own. */
   | "oops"

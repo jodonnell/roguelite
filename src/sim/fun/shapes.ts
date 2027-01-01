@@ -103,7 +103,12 @@ export const shapes: Readonly<Record<HeroName, Shape>> = {
         x: at.x + Math.cos(turn) * far,
         y: at.y + Math.sin(turn) * far,
       })
-      return [around(at, reach, 14, turn), jagged(out(0), out(reach), seed)]
+      const ring = around(at, reach, 12, turn).map(([x, y], i): Point => {
+        // Its last corner is its first.
+        const part = 1 + crooked(seed, 5 + (i % 12)) * 0.09
+        return [at.x + (x - at.x) * part, at.y + (y - at.y) * part]
+      })
+      return [ring, jagged(out(0), out(reach + 46), seed)]
     },
     harm: 0.8,
     push: 1.2,
@@ -191,13 +196,15 @@ export const shapes: Readonly<Record<HeroName, Shape>> = {
   },
   /** One cell after the other, until there is a comb. */
   beekeeper: {
-    draw: ({ at, others }) => {
+    draw: ({ at, from, others, seed }) => {
       const far = (one: Place) => Math.hypot(one.x - at.x, one.y - at.y)
       const isFree = (one: Place) =>
         others.every(({ x, y }) => Math.hypot(one.x - x, one.y - y) > 60)
       const near = others.filter((one) => far(one) < 260).flatMap(besides)
       const [cell = at] = near.filter(isFree).sort((a, b) => far(a) - far(b))
-      return [around(cell, CELL_REACH, 6)]
+      const comb = around(cell, CELL_REACH, 6)
+      // The first of them hangs on a thread of honey from her dipper.
+      return near.length > 0 ? [comb] : [comb, jagged(from, cell, seed, 12)]
     },
     harm: 0.7,
     push: 0.3,
@@ -206,8 +213,10 @@ export const shapes: Readonly<Record<HeroName, Shape>> = {
   },
   /** A door that nobody has to open. It falls on them. */
   doorward: {
-    draw: ({ at, floor, way }) => {
+    draw: ({ at, floor, way, last }) => {
       const x = at.x + way * 20
+      const foot = { x, y: floor - 4 }
+      const back = joined(last, foot, 800) ?? { x: x - way * 230, y: floor - 4 }
       const [left, right] = [x - DOOR.wide, x + DOOR.wide]
       const top = floor - DOOR.high
       return [
@@ -218,9 +227,10 @@ export const shapes: Readonly<Record<HeroName, Shape>> = {
           [right, floor - 4],
           [left, floor - 4],
         ],
+        // A long sill, from the door before it.
         [
-          [left, floor - 4],
-          [x - way * 230, floor - 4],
+          [back.x, back.y],
+          [x, floor - 4],
         ],
       ]
     },

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { shouts } from "@/src/sim/fun/boo"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { setMood } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
@@ -48,18 +47,6 @@ describe("a shout", () => {
     press(run)
     setMood(foesIn(run)[1], "windup")
     foesIn(run)[1].stunSteps = 0
-    press(run, { down: true })
-    expect(booOf(run).frightened).toBe(1)
-  })
-
-  it("frightens nobody twice before it has struck again", () => {
-    const run = about()
-    const [charger] = foesIn(run)
-    press(run, { down: true })
-    press(run, {}, shouts.bellguard.rest + 1)
-    booOf(run).frights = []
-    Object.assign(charger, { health: 20, stunSteps: 0 })
-    setMood(charger, "windup")
     press(run, { down: true })
     expect(booOf(run).frightened).toBe(1)
   })

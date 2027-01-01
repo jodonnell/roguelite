@@ -148,7 +148,8 @@ const add = (run: Run, fun: Cracks, x: number, y: number, foe?: Foe) => {
     others: fun.cracks,
     seed: fun.made,
   })
-  const ends = lines[0].at(-1) ?? [x, y]
+  // A door is hung on its sill.
+  const ends = lines[heir.hero === "doorward" ? 1 : 0].at(-1) ?? [x, y]
   fun.last = { x: ends[0], y: ends[1] }
   // Of a comb, each cell has its own middle.
   const middle =

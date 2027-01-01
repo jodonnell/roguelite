@@ -157,8 +157,6 @@ export type Boo = {
   isHeld: boolean
   rest: number
   frights: Fright[]
-  /** How often each had struck when it got its fright. One blow later it gets another. */
-  wary: { foe: number; strikes: number }[]
   /** What hangs in the air, from where, and whom it has got. */
   buzz: { x: number; y: number; steps: number; left: number } | null
   /** How often a foe has hit one of its own. Until then it is told how that goes. */
@@ -172,7 +170,6 @@ export const createBoo = (): Boo => ({
   isHeld: false,
   rest: 0,
   frights: [],
-  wary: [],
   buzz: null,
   oops: 0,
   frightened: 0,
@@ -180,6 +177,10 @@ export const createBoo = (): Boo => ({
 
 /** It strikes as if it had been about to for long enough. */
 const LONG = 999
+/** Higher up and further down it is heard from farther than aside. */
+const UPWARDS = 0.8
+/** Who shouts at nobody needs at least so long for the next breath. */
+const WASTED_STEPS = 75
 const LOOKS_WITHIN = 760
 const LONGEST = 110
 /** So much farther than usual it gets its friends, as it doesn't look. */
@@ -273,16 +274,9 @@ const frighten = (run: Run, boo: Boo, foe: Foe) => {
   }
   if (after === "drops") spillGold(run, 2 * stats.goldShare, from.x, from.y)
   boo.frights.push(fright)
-  boo.wary = [
-    ...boo.wary.filter((one) => one.foe !== foe.id),
-    { foe: foe.id, strikes: foe.strikes },
-  ]
   boo.frightened += 1
   tell(run, "frightened", { x: foe.x, y: foe.y - foe.height }, 0.5, foe.id)
 }
-
-const isWary = (boo: Boo, foe: Foe) =>
-  boo.wary.some((one) => one.foe === foe.id && foe.strikes <= one.strikes)
 
 const wildBoxOf = ({ left, right, top, bottom }: Box): Box => ({
   left: left - WILD,
@@ -297,7 +291,7 @@ const scare = (run: Run, boo: Boo, near: readonly Foe[], most: number) => {
   for (const foe of near) {
     if (count >= most) break
     if (isBusy(foe) || boo.frights.some((one) => one.foe === foe.id)) continue
-    if (isProud(foe) || isWary(boo, foe)) {
+    if (isProud(foe)) {
       tell(run, "unmoved", { x: foe.x, y: foe.y - foe.height }, 0, foe.id)
       continue
     }
@@ -319,7 +313,7 @@ const shout = (run: Run, boo: Boo) => {
     const { x, y } = middleOf(foe)
     const aside = (x - mouth.x) * hero.facing
     const reach = aside < 0 ? how.behind : how.ahead
-    return reach === 0 ? 9 : Math.hypot(aside, (y - mouth.y) * 1.2) / reach
+    return reach === 0 ? 9 : Math.hypot(aside, (y - mouth.y) * UPWARDS) / reach
   }
   // Whoever is about to strike comes before those who only stand there.
   const order = (foe: Foe) => farOf(foe) + (foe.mood === "windup" ? 0 : 1)
@@ -344,7 +338,7 @@ const shout = (run: Run, boo: Boo) => {
   if (how.lingers)
     boo.buzz = { ...mouth, steps: how.lingers, left: how.most - count }
   const isHeard = count + turned > 0 || !!how.lingers
-  boo.rest = how.rest
+  boo.rest = isHeard ? how.rest : Math.max(WASTED_STEPS, how.rest)
   tell(run, isHeard ? "shouts" : "fizzles", mouth, count / 3)
 }
 
@@ -403,7 +397,7 @@ const goOn = (run: Run, boo: Boo, fright: Fright): boolean => {
 
 export const stepBoo = (run: Run, boo: Boo) => {
   if (boo.room !== run.at) {
-    Object.assign(boo, { room: run.at, frights: [], wary: [], buzz: null })
+    Object.assign(boo, { room: run.at, frights: [], buzz: null })
   }
   const { hero, rooms, at } = run
   boo.rest = Math.max(0, boo.rest - 1)
