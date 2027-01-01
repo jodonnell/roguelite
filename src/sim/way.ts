@@ -72,9 +72,22 @@ export const beginWay = (run: Run) => {
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
 }
 
+/** Whoever has fallen right before the way doesn't fly out of sight by it. */
+const keepInSight = ({ hero }: Run, { side, box }: Way) => {
+  const half = hero.width / 2
+  const x =
+    side === "left"
+      ? Math.max(hero.x, box.left + half)
+      : Math.min(hero.x, box.right - half)
+  if (x !== hero.x) Object.assign(hero, { x, vx: 0 })
+}
+
 /** Opens the way when it is time, and sees whether the hero has gone through. */
 export const stepWay = (run: Run) => {
   const { way, hero } = run
+  if (way?.isOpen && run.ending && run.at === run.castle.boss) {
+    keepInSight(run, way)
+  }
   if (!way || run.ending) return
   way.age += 1
   if (way.age < OPENS_AFTER || run.at !== run.castle.boss) return

@@ -4,6 +4,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import type { Legacy } from "@/src/sim/legacy"
 import type { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { writeDown } from "@/src/sim/writeDown"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Screen } from "@/src/session/game"
 import { checksumOf } from "./checksum"
@@ -174,7 +175,7 @@ export const createRecorder = ({
   const begin = (screen: Extract<Screen, { name: "run" }>) => {
     const { run, day } = screen
     const options = starts.get(run)
-    const start = options ? { options } : { run: toPlain(run) }
+    const start = options ? { options } : { run: writeDown(run) }
     record = createRecord(
       start,
       { at: now(), version, ...(day && { day }), before: pages.take() },

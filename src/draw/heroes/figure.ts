@@ -1,3 +1,4 @@
+import { HERO_EDGE } from "../clear"
 import { isGoingIn } from "@/src/sim/lordDoors"
 import { clamp } from "@/src/sim/between"
 import { isWon } from "@/src/sim/room"
@@ -46,7 +47,6 @@ import { type Head, isShut, oddAimOf, oddHead } from "./oddMoves"
 
 /** The edge that a hero has in a heap: of a warm light. */
 const EDGE_REACH = 20
-const EDGE_COLOR = "#fff3cf"
 
 /** Where the parts of a hero are joined, with its feet at 0, 0. */
 type Anatomy = Readonly<{
@@ -320,7 +320,7 @@ const joinParts = (glass: HeroGlass) => {
   ] as const) {
     if (!picture) continue
     const light = createHalo(picture, EDGE_REACH)
-    light.tint = EDGE_COLOR
+    light.tint = HERO_EDGE
     light.visible = false
     part.view.addChild(light)
     edge.attach(light)

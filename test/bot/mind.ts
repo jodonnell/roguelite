@@ -81,6 +81,9 @@ export const mindOf = (run: Run, hero: Hero): Run | null => {
     stats: { ...stats },
     events: [],
     shots: [],
+    // These two are of no room, and aren't beaten by what is only thought of.
+    lucky: null,
+    hunter: null,
     // Whoever is thrown there may fall by it, and all of these hear of that.
     tricks: clone(tricks),
     gear: clone(gear),

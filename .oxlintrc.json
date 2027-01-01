@@ -13,7 +13,10 @@
         "no-restricted-globals": [
           "error",
           { "name": "Date", "message": "sim/ is pure: count time in steps." },
-          { "name": "globalThis", "message": "sim/ is pure: pass it in as input." }
+          {
+            "name": "globalThis",
+            "message": "sim/ is pure: pass it in as input."
+          }
         ],
         "no-restricted-properties": [
           "error",
@@ -21,6 +24,51 @@
             "object": "Math",
             "property": "random",
             "message": "sim/ gives the same result every time: use seeded numbers from random.ts."
+          },
+          {
+            "object": "Math",
+            "property": "sin",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "cos",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "tan",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "atan",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "atan2",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "acos",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "asin",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "exp",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
+          },
+          {
+            "object": "Math",
+            "property": "log",
+            "message": "Each browser rounds it in its own way, and a run has to go the same way in all: use angles.ts."
           }
         ],
         "no-restricted-imports": [

@@ -7,7 +7,8 @@ import { NO_LEAD } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { preloadGlass } from "../glass/part"
 import { drawHero } from "../hero"
-import { DANGER, withHalo } from "../shots/shotView"
+import { DANGER } from "../danger/hot"
+import { withHalo } from "../shots/shotView"
 
 /** The blow, as wide and as high as 100, from the back to the right. */
 const blade: Glass = [

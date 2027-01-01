@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { isStoneAt } from "@/src/sim/grid"
 import { dropGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
@@ -62,8 +63,8 @@ const slam = (run: Run, purse: Thing, since: number) => {
   const part = Math.min(1, steps / SLAM_STEPS)
   // It hangs back, and gets faster.
   const turn = part ** 1.7 * Math.PI
-  const toX = hero.x - purse.facing * Math.cos(turn) * AHEAD
-  const toY = hero.y - purse.reach - Math.sin(turn) * OVER
+  const toX = hero.x - purse.facing * cosOf(turn) * AHEAD
+  const toY = hero.y - purse.reach - sinOf(turn) * OVER
   const near = Math.min(1, steps / LIFT_STEPS)
   purse.y += (toY - purse.y) * near
   const x = purse.x + (toX - purse.x) * near

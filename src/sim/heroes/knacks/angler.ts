@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import {
   type Body,
   type Box,
@@ -541,14 +542,14 @@ export const isRocking = (
   )
 
 /** To which side the boat leans just then, from -1 to 1. */
-export const rockAt = ({ steps }: AnglerKnack) => Math.sin(steps * 0.075)
+export const rockAt = ({ steps }: AnglerKnack) => sinOf(steps * 0.075)
 
 /** How far aside a foe kicks that has had nearly enough of it. */
 const kick = (run: Run, { look, steps }: Load, body: Body) => {
   const since = steps - (CARRY_STEPS - KICK_STEPS)
   if (look !== "foe" || since < 0) return 0
   if (since % KICKS_APART === 0) tell(run, "kick", since / KICK_STEPS, body)
-  return Math.sin(since * 0.9) * KICKS_ASIDE * (0.3 + since / KICK_STEPS)
+  return sinOf(since * 0.9) * KICKS_ASIDE * (0.3 + since / KICK_STEPS)
 }
 
 /** Whether those on the boat stay, as there is still somebody to snap at. */
@@ -562,7 +563,7 @@ const lunge = (load: Load) => {
   const { x, y, left, far: most } = load.snap
   load.snap.left -= 1
   if (left <= 1) load.snap = undefined
-  const far = Math.sin((left / SNAP_STEPS) * Math.PI) * most
+  const far = sinOf((left / SNAP_STEPS) * Math.PI) * most
   return { x: x * far, y: y * far }
 }
 

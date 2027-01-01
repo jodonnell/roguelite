@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
@@ -85,8 +86,8 @@ export const chandelier: FurnitureKind = {
       }
       piece.spin = (piece.spin - piece.turn * STIFFNESS) * DAMPING
       piece.turn += piece.spin
-      piece.x = hook.x - Math.sin(piece.turn) * long
-      piece.y = hook.y + Math.cos(piece.turn) * long
+      piece.x = hook.x - sinOf(piece.turn) * long
+      piece.y = hook.y + cosOf(piece.turn) * long
       if (piece.state === "creaks" && piece.steps >= CREAK_STEPS) {
         setState(piece, "falls")
         piece.vy = 0

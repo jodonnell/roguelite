@@ -37,6 +37,9 @@ const GLINT = { every: 5.5, seconds: 0.7 }
 /** A spark with four long points. */
 const SPARK = [0, -22, 3, -3, 22, 0, 3, 3, 0, 22, -3, 3, -22, 0, -3, -3]
 
+/** The gold that there is for what is still too dear. */
+const NEAR = "#d79a2e"
+
 /** A star for what is complete. */
 const STAR = Array.from({ length: 10 }, (_, i) => {
   const far = i % 2 ? 7 : 16
@@ -113,7 +116,9 @@ export const createFeather = (
     }
   }
 
-  const drawTag = (cost: number | null, canPay: boolean, level: number) => {
+  /** From 0 to 1, `part` is how much of the price is there. */
+  const drawTag = (cost: number | null, part: number, level: number) => {
+    const canPay = part >= 1
     plate.clear()
     price.text = cost === null ? "" : String(cost)
     tagSize = cost === null ? 1 : canPay ? TAG.canPay : TAG.tooHigh
@@ -129,6 +134,9 @@ export const createFeather = (
       plate
         .roundRect(-half + 3, -22, half * 2 - 6, 44, 9)
         .fill(canPay ? "#ffc93c" : "#34346e")
+      // It fills up with gold, so one sees on the whole tail what is near.
+      if (!canPay && part > 0)
+        plate.roundRect(-half + 3, 10, (half * 2 - 6) * part, 12, 5).fill(NEAR)
       if (canPay)
         plate.roundRect(-half + 6, -19, half * 2 - 12, 10, 5).fill("#ffe48c")
       price.style.fill = canPay ? INK : "#d0d0f2"
@@ -203,17 +211,17 @@ export const createFeather = (
       litBack.visible = lit > 0
       back.visible = lit < 1
       glintsIn -= seconds
-      const part = -glintsIn / GLINT.seconds
-      glint.visible = level >= most && part > 0 && part < 1
-      if (part >= 1) glintsIn = GLINT.every
+      const glinting = -glintsIn / GLINT.seconds
+      glint.visible = level >= most && glinting > 0 && glinting < 1
+      if (glinting >= 1) glintsIn = GLINT.every
       if (glint.visible) {
-        glint.scale.set(Math.sin(part * Math.PI) * 1.25)
-        glint.rotation = part * 0.9
+        glint.scale.set(Math.sin(glinting * Math.PI) * 1.25)
+        glint.rotation = glinting * 0.9
       }
 
       const cost = isDark ? null : costOf(now, name)
-      const canPay = cost !== null && cost <= now.gold
-      const key = `${level} ${cost} ${canPay} ${isDark}`
+      const part = cost === null ? 0 : Math.min(1, now.gold / cost)
+      const key = `${level} ${cost} ${part} ${isDark}`
       if (key === drawn) return what
       drawn = key
       vane.tint = isDark ? SHADE : level === 0 ? UNLIT : isWhole ? LIT : FAINT
@@ -224,7 +232,7 @@ export const createFeather = (
       sign.visible = isDark
       ring.visible = !isDark
       drawRing(level)
-      drawTag(cost, canPay, level)
+      drawTag(cost, part, level)
       return what
     },
   }
