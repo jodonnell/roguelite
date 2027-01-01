@@ -20,10 +20,11 @@ import { isOnThreshold } from "./threshold"
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
 /**
- * No more come along than so many for each heir that has gone. In the first part it
- * is one more for every other heir, so that what was bought since is felt.
+ * No more come along to a room than so many in the first part, and so many more for each
+ * part further in. It is the same in each castle: nobody is punished for having fallen. But
+ * in the very first castle, which teaches, nobody comes along.
  */
-const FOR_EACH_GONE = { first: 0.5, further: 3 }
+const MOST_ALONG = { first: 1, further: 3 }
 /** So many come along in the first room after those, and in the last one. */
 const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
@@ -176,12 +177,11 @@ export const addCompany = (
   if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
   const { least, most } = COMPANY
-  // The first heirs meet few at once.
   const bold =
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
-  const { first: slowly, further } = FOR_EACH_GONE
-  const allowed =
-    part === 0 ? Math.ceil(slowly * gone) : further * (gone + part)
+  const { first, further } = MOST_ALONG
+  const isLesson = part === 0 && gone === 0
+  const allowed = isLesson ? 0 : part === 0 ? first : further * part
   const count = Math.min(allowed, bold) + more
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)

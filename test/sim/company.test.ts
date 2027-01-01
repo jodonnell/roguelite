@@ -42,8 +42,9 @@ const far = placesWith((away, run) => away === bossAway(run) - 1)
 
 describe("the rooms further from the start", () => {
   it("have more foes in them, while the first are as they are drawn", () => {
-    expect(near.map(more).every((count) => count === 0)).toBe(true)
-    expect(mean(far.map(more))).toBeGreaterThan(1)
+    // None of the first part is drawn too full for a beginner.
+    expect(near.map(more).every((count) => count <= 0)).toBe(true)
+    expect(mean(far.map(more))).toBeGreaterThan(mean(near.map(more)))
   })
 
   it("leave trap rooms as they are drawn, but richer", () => {

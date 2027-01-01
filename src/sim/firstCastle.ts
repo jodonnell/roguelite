@@ -42,13 +42,11 @@ export const LESSONS: readonly RoomName[] = [
  */
 export const IN_ONE_GO: readonly RoomName[] = ["giantTable"]
 
-/** No room of it has more foes than this. */
-export const MOST_AT_FIRST = 7
 /**
- * So is it for the heir after this one. But there some come along, which don't yet in the
- * first castle, and so it is a step up all the same.
+ * No room of it is drawn with more foes than this, nor is any other of the first part. But
+ * there some come along, which don't in the first castle, and so the second is a step up.
  */
-export const THINNED = 1
+export const MOST_AT_FIRST = 7
 
 /** Whoever stood nearest to the gate. */
 export const FIRST_HEIR: Heir = {

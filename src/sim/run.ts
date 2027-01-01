@@ -28,13 +28,7 @@ import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
-import {
-  FIRST_CASTLE,
-  IN_ONE_GO,
-  LESSONS,
-  MOST_AT_FIRST,
-  THINNED,
-} from "./firstCastle"
+import { FIRST_CASTLE, IN_ONE_GO, LESSONS, MOST_AT_FIRST } from "./firstCastle"
 import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -286,8 +280,7 @@ export const startRun = ({
   const lordDoors = hangDoors(castle, inside, met)
   for (const room of inside) replaceClosed(keeper, room, almanac)
   for (const door of lordDoors) clearThreshold(inside[door.room], door)
-  if (gone <= THINNED && part === 0)
-    for (const room of inside) thinOut(room, MOST_AT_FIRST)
+  if (part === 0) for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const isFull = candles.includes("fullHouse")
   const court = { random: seedRandom(random + 1) }
@@ -315,16 +308,7 @@ export const startRun = ({
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
   const inOneGo = isFirst ? IN_ONE_GO : []
-  sendMore(
-    court,
-    castle,
-    inside,
-    plans,
-    almanac,
-    holds,
-    { part, gone },
-    inOneGo,
-  )
+  sendMore(court, castle, inside, plans, almanac, holds, part, inOneGo)
   const first = inside[castle.start]
   const [door] = first.doors
   // One comes in by the front door, or further in at the side across from the way on. But

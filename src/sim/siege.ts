@@ -66,7 +66,7 @@ const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
 /** So many come, as in a wave, and one more to a hall that is larger. */
 const SECOND = [2, 4] as const
-/** In the first part, no second group is larger than this for heir 2, and one more for every third heir. */
+/** In the first part, no second group is larger than this. */
 const SECOND_AT_FIRST = 2
 /** From here on there are three waves, and a champion comes with the last. */
 const FAR = 0.5
@@ -219,12 +219,12 @@ export const sendMore = (
   plans: readonly Plan[],
   almanac: Almanac,
   holds: readonly Attraction[],
-  { part, gone }: Readonly<{ part: number; gone: number }>,
+  part: number,
   /** Halls in which no second group comes. */
   inOneGo: readonly RoomName[] = [],
 ) => {
   const { rooms: places } = castle
-  const most = part === 0 ? SECOND_AT_FIRST + Math.floor(gone / 3) : Infinity
+  const most = part === 0 ? SECOND_AT_FIRST : Infinity
   // Where there is a champion, it is the end of the fight.
   const halls = built.flatMap((room, i) =>
     rooms[places[i].template].kind === "hall" && !hasLord(room) && isFit(room)

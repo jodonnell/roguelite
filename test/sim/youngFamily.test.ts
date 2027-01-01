@@ -19,24 +19,42 @@ const fullestFor = (gone: number, random: number) => {
 const meanFor = (gone: number) =>
   SEEDS.reduce((sum, seed) => sum + fullestFor(gone, seed), 0) / SEEDS.length
 
-describe("the first castles of a family", () => {
-  const byHeir = [1, 2, 3, 4, 5, 6, 7, 8].map(meanFor)
+/** All that there is to beat in a castle on the way to its lord. */
+const allFor = (gone: number, random: number, part: number) => {
+  const heir = FIRST_HEIR
+  const stats = statsOf(heir, {})
+  const made = startRun({ random, heir, stats, color: 1, gone, part })
+  const { rooms, castle } = made
+  return rooms.reduce(
+    (sum, { foes, siege }, i) =>
+      i === castle.boss
+        ? sum
+        : sum + foes.length + (siege?.waves.flat().length ?? 0),
+    0,
+  )
+}
 
-  it("get fuller heir by heir, and by no more than three foes at once", () => {
-    const steps = byHeir.slice(1).map((count, i) => count - byHeir[i])
-    expect(Math.max(...steps)).toBeLessThan(3)
-    expect(byHeir[3]).toBeGreaterThan(byHeir[0])
-    expect(byHeir[7]).toBeGreaterThan(byHeir[3])
+describe("the castles of a family that falls again and again", () => {
+  it("are not fuller for it in any room, but for a hall with many waves", () => {
+    const early = meanFor(1)
+    // A hall that shuts for a hoard is new by then, and has its own number.
+    for (const gone of [4, 11, 16, 30]) {
+      expect(meanFor(gone)).toBeLessThan(early + 2)
+    }
   })
 
-  it("are still far from full for the third heir", () => {
-    expect(byHeir[1]).toBeLessThan((byHeir[0] + byHeir[7]) / 2)
-  })
-
-  it("are not full yet for the fifth heir, and so a slope and no wall", () => {
-    const [second, , , fifth] = byHeir
-    expect(fifth).toBeLessThan((second + 2 * meanFor(16)) / 3)
-  })
+  it.each([0, 1, 2, 3, 4])(
+    "hold as many foes in part %i, however many have fallen",
+    (part) => {
+      const meanOf = (gone: number) =>
+        SEEDS.reduce((sum, seed) => sum + allFor(gone, seed, part), 0) /
+        SEEDS.length
+      // All that is new has been met by the first of these.
+      const [once, often] = [meanOf(10), meanOf(60)]
+      expect(often).toBe(once)
+      expect(once).toBeLessThan(meanOf(2) * 1.25)
+    },
+  )
 
   it("have foes that work together before they have a hall with many waves", () => {
     const together = sinceOf("custom", "pairs")

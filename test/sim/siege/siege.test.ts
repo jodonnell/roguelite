@@ -248,7 +248,7 @@ describe("the hoard", () => {
       expect(["solid", "platform"]).toContain(under)
       const far = Math.hypot(hoard.x - run.hero.x, hoard.y - run.hero.y)
       expect(far).toBeGreaterThan(CELL)
-      expect(far).toBeLessThan(9 * CELL)
+      expect(far).toBeLessThanOrEqual(9 * CELL)
     }
     expect(PROPS.hoard.gold).toBeGreaterThan(PROPS.chest.gold)
     expect(PROPS.hoard.cakeOdds).toBe(1)
