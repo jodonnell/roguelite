@@ -66,7 +66,7 @@ export const createRoad = (
     .map((who, i, { length }) => walkerOf(who, i, i === length - 1))
   const view = new Container()
   // Who is nearer to the gate is behind the others.
-  view.addChild(...coming.map((one) => one.view))
+  for (const one of coming) view.addChild(one.view)
   /** Those who are there already: the one who lit it, and who came home before. */
   const waiting = [winner, ...home.toReversed().slice(0, 5)].map((who, i) => {
     const { view: one, body } = walkerOf(who, i, false)

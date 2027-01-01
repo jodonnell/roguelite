@@ -130,9 +130,9 @@ export const createBelfryPage = (hands: Hands): Page => {
     children: [
       panes,
       rays.view,
-      stand,
       window,
       fellers,
+      stand,
       hatch,
       climber,
       sparks,
@@ -258,7 +258,8 @@ export const createBelfryPage = (hands: Hands): Page => {
         ...createPane(who, slots[i]),
         litAt: arrivals.get(who) ?? -1,
       }))
-      panes.addChild(...all.map((pane) => pane.view))
+      // The first of a family has nobody before it.
+      for (const pane of all) panes.addChild(pane.view)
       climbing = createPortrait(now.winner.hero, {
         width: 200,
         height: 190,

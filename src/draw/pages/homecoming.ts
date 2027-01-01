@@ -67,6 +67,8 @@ const MENDS = { from: 110, to: 330 }
 const LAST_TOLL = OPENING.tolls[OPENING.tolls.length - 1]
 const FALLEN = LAST_TOLL + 60
 const WHOLE = OPENING.tolls[0] - 10
+/** So far below its hook the middle of the lamp is. */
+const LAMP_HANGS = 76
 /** When in the last part it opens its eyes, and when it turns over. */
 const WAKES = 46
 const TURNS_OVER = 74
@@ -96,9 +98,8 @@ export const createHomecomingPage = (hands: Hands): Page => {
   const scene = new Container({
     ...LAMP,
     pivot: castle.bell,
-    children: [rays.view, meadow, way, castle.view, gaze, people, stand],
+    children: [rays.view, meadow, way, castle.view, gaze, stand, people],
   })
-  rays.view.position.copyFrom(castle.bell)
   // What lies on the hill ends above the words.
   const above = new Graphics()
     .rect(-400, 0, STAGE_WIDTH + 800, HOME_WORDS.top - 8)
@@ -214,6 +215,11 @@ export const createHomecomingPage = (hands: Hands): Page => {
       const gate =
         smooth(roadFrom / 30) * (isAwake ? 1 - smooth(awake / 24) : 1)
       castle.draw(castleSteps, 0, road0 ? gate : 0, 0)
+      // While the belfry is on its way back, one looks at the lamp, wherever it is.
+      const hangs = scene.toLocal({ x: 0, y: 0 }, castle.hung)
+      if (mended < 1) scene.pivot.set(hangs.x, hangs.y + LAMP_HANGS)
+      else scene.pivot.copyFrom(castle.bell)
+      rays.view.position.copyFrom(scene.pivot)
       const light = mix(0.34, 1, mended)
       meadow.tint = nightTint(mix(0.3, 0.72, mended))
       way.tint = nightTint(mix(0.4, 1, mended))
