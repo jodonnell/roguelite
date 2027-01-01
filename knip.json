@@ -12,6 +12,8 @@
     "scripts/sounds/page.ts",
     "scripts/sounds/playing.ts",
     "test/bot/player.ts",
+    "test/bot/scenes.ts",
+    "test/bot/pages.ts",
     "scripts/speed/probe.js"
   ],
   "ignore": ["docs/art/**"],

@@ -2,7 +2,8 @@ import { CELL } from "@/src/sim/grid"
 import { WALL_HIGH } from "@/src/sim/furniture/thinWall"
 import { type Door, wayOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { faceOf, planOf } from "./open"
+import { planOf } from "@/src/sim/rooms/plans"
+import { faceOf } from "./open"
 import { spotsIn } from "./places"
 
 /** A side door of a room that was walled up, and the place on the map behind it. */

@@ -205,12 +205,19 @@ type Fallen = {
   stands: number
 }
 
-export const createFoesView = (flashes: Flashes): FoesView => {
-  preloadGlass([warningGlass, wardGlass, ...scrapPictures])
+/**
+ * Has all foes painted, once as the game begins. The little stages on the pages have
+ * foes too, and mustn't ask for those that rest.
+ */
+export const preloadFoes = () => {
   for (const look of Object.values(foeGlasses)) {
     preloadGlass(picturesOf(look))
     preloadHalos(glowingOf(look))
   }
+}
+
+export const createFoesView = (flashes: Flashes): FoesView => {
+  preloadGlass([warningGlass, wardGlass, ...scrapPictures])
   const view = new Container()
   const rubbed = createRubbedView()
   const grounds = createGroundsView()

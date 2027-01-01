@@ -17,7 +17,7 @@ import { createDeeperView } from "./deeper"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
-import { createFoesView } from "./foes"
+import { createFoesView, preloadFoes } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
@@ -120,6 +120,7 @@ export const createView = (
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const homeward = createHomewardWords(hands)
+  preloadFoes()
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
@@ -405,9 +406,12 @@ export const createView = (
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
       // The title's own window is what everybody waits for first, and the last
-      // room stays until the page that comes over it hides it.
+      // room stays until the page that comes over it hides it. To look ahead takes
+      // a while, which would be seen while a page turns. Only whoever hurries past
+      // the title would wait for it.
       const isNew = screen.name !== preparedOn
-      if (isNew && !isEnding && screens.isPainted(screen)) {
+      const isTime = preparedOn === null || screens.isOpen(screen)
+      if (isNew && isTime && screens.isPainted(screen)) {
         preparedOn = screen.name
         const next = game.foresee()
         if (next) prepare(next)
