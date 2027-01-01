@@ -343,6 +343,8 @@ export const createBot = (
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
   const givenUp = new Set<number>()
+  /** The rooms from which it has tried in vain to go after the lucky one. */
+  const letsGo = new Set<number>()
   const path = new Map<number, { x: number; y: number }>()
   let sights: Sight[] = []
   let at = -1
@@ -607,6 +609,15 @@ export const createBot = (
       const steps = ways.stepsTo(ways.exits[wayOut])
       return { steps, side: wayOut, isFlight: true }
     }
+    // Whoever runs out with the purse of the family is more than all others here.
+    const after = isShutIn() || letsGo.has(at) ? null : sideAfterLucky()
+    if (after !== null) {
+      const steps = ways.stepsTo(ways.exits[after])
+      const isLost = straying.hasLeft("door") || straying.timesFor("door") > 1
+      if (isLost) letsGo.add(at)
+      onwards = after
+      return goTo("door", steps, after)
+    }
     if (level.keepsOff && sight.foes.length > 0) {
       const off = spotsOff(sight.foes, level.keepsOff)
       return { steps: ways.stepsTo(off), side: null }
@@ -699,7 +710,7 @@ export const createBot = (
     if (!isLeft && !level.isRunner && !isWon(roomNow())) {
       return { steps: new Float64Array(ways.spots.length), side: null }
     }
-    onwards = sideAfterLucky() ?? onwards ?? sideOnwards()
+    onwards ??= sideOnwards()
     if (straying.hasLeft("door")) {
       onwards = otherSide()
       straying.comeIn()

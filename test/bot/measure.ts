@@ -532,6 +532,10 @@ export const playRun = (setting: Setting) => {
   return { run, result, first }
 }
 
+/** To see what the lucky one gives a family, it can be left at home: `NO_LUCKY=1`. */
+const luckNow = ({ luck }: Legacy): Luck | undefined =>
+  process.env.NO_LUCKY ? undefined : luck
+
 /** Longer than anybody takes to clear a room. */
 const LONGEST_VISIT = 100 * 60
 /** The room is as far from the start as this: it has company. */
@@ -895,10 +899,6 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
   return heirs
 }
 
-/** To see what the lucky one gives a family, it can be left at home: `NO_LUCKY=1`. */
-const luckNow = ({ luck }: Legacy): Luck | undefined =>
-  process.env.NO_LUCKY ? undefined : luck
-
 /** Heir after heir, until the last boss is beaten or this many have fallen. */
 export const playLegacy = (
   seed: number,
@@ -929,6 +929,7 @@ export const playLegacy = (
       left: leftOf(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       hoard: legacy.hoard,
+      luck: luckNow(legacy),
       boss,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
