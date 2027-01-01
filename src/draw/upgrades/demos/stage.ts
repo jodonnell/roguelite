@@ -134,6 +134,7 @@ export const createDemoStage = (
     scale: SMALL,
     children: [
       ground,
+      tricks.far,
       things.view,
       hero.far,
       effects.behind,
