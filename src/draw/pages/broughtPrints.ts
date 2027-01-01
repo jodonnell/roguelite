@@ -32,14 +32,6 @@ const LASTS = 0.45
 const HELD = 0.4
 const SINKS = 26
 
-/** What is still missing for the one that is the nearest to being made, if it is home. */
-const tellNext = (prints: readonly Print[], gold: number) => {
-  const least = Math.min(...prints.map(({ tier }) => PRICES[tier]))
-  return least <= gold
-    ? `${least} gold, and it is made`
-    : `${least - gold} gold short`
-}
-
 /** What became of them, in one line, or null if there was none. */
 export const tellPrints = (
   prints: readonly Print[],
@@ -49,13 +41,17 @@ export const tellPrints = (
   const [first, ...more] = prints
   if (!first) return null
   const isOne = more.length === 0
-  const what = isOne
-    ? `The blueprint of the ${nameOfPrint(first)}`
-    : `${prints.length} blueprints`
-  if (!isHome) return `${what} ${isOne ? "is" : "are"} lost`
-  return isOne
-    ? `${nameOfPrint(first)}: ${tellNext(prints, gold)}`
-    : `${what} are home. For one: ${tellNext(prints, gold)}`
+  if (!isHome) {
+    return isOne
+      ? `The blueprint of the ${nameOfPrint(first)} is lost`
+      : `${prints.length} blueprints are lost`
+  }
+  const what = isOne ? nameOfPrint(first) : `${prints.length} blueprints home`
+  const least = Math.min(...prints.map(({ tier }) => PRICES[tier]))
+  const one = isOne ? "it is made" : "one is made"
+  return least <= gold
+    ? `${what}: ${least} gold, and ${one}`
+    : `${what}: ${least - gold} gold short`
 }
 
 export const createBroughtPrints = (
