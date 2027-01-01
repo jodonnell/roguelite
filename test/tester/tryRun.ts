@@ -23,6 +23,7 @@ import { type SpellName, spells } from "@/src/sim/spells"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { someOf } from "@/test/sim/gear/dress"
+import { beatenBy, luckBy, rememberedBy, weaponBy } from "./before"
 import { HANDS, type HandsName } from "./hands"
 import { watchAll } from "./onwards"
 import type { Trouble } from "./watch"
@@ -105,6 +106,7 @@ export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const sets = [null, ...setNames]
   const set = sets[seed % sets.length]
   const worn = set ? someOf(set, 3 + (seed % 2), seed % TIERS.length) : {}
+  const weapon = weaponBy(seed, heir.hero)
   // Each has a spell from the start as well, and may find others.
   const spell = pick(keeper, Object.keys(spells) as SpellName[])
   // Half of them have another in the pocket.
@@ -130,7 +132,7 @@ export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const part = Math.floor(seed / 2) % parts.length
   const start = () => {
     known = null
-    const stats = statsOf(heir, levels, { worn })
+    const stats = statsOf(heir, levels, { weapon, worn })
     const run = startRun({
       random,
       heir,
@@ -142,6 +144,10 @@ export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       last: seed % 4 < 2 ? LAST_PART : part,
       hoard: seed % 3 === 1 ? hoardBy(seed) : undefined,
       candles,
+      weapon,
+      beaten: beatenBy(Math.floor(seed / 2)),
+      luck: luckBy(seed),
+      remembered: rememberedBy(seed),
       gear: { worn, known: {} },
       known: knownBy(seed),
       lore: { ...createLore(), small: TOYS[seed % TOYS.length] },

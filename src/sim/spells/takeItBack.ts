@@ -1,3 +1,4 @@
+import { atan2Of } from "@/src/sim/angles"
 import { foeWith } from "@/src/sim/foes/foe"
 import { boxOf } from "@/src/sim/body"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -61,7 +62,7 @@ const fly = (run: Run, bolt: Conjured): boolean => {
   bolt.foe = foe.id
   const x = foe.x - bolt.x
   const y = foe.y - foe.height / 2 - (bolt.y - bolt.height / 2)
-  bolt.way = Math.atan2(y, x)
+  bolt.way = atan2Of(y, x)
   const part = Math.min(1, BOLT_SPEED / Math.hypot(x, y))
   bolt.x += x * part
   bolt.y += y * part

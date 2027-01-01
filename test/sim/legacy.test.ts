@@ -13,6 +13,7 @@ import {
   goalOf,
   isOpen,
   openParts,
+  runsFor,
   startColorOf,
 } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
@@ -46,6 +47,34 @@ describe("what the family can long for", () => {
     legacy.gold = least()
     expect(goalOf(legacy)?.name).not.toBe(goal?.name)
     expect(goalOf(legacy)?.missing).toBeGreaterThan(0)
+  })
+
+  /** The same, but the last heirs have brought home so much each. */
+  const earning = (gold: number) => {
+    const legacy = poor()
+    return { ...legacy, family: legacy.family.map((one) => ({ ...one, gold })) }
+  }
+
+  it("is rather something new, if one more run like the last ones can pay that", () => {
+    const legacy = earning(400)
+    legacy.levels = { porridge: 1, quiltedVest: 1, whetstone: 1 }
+    const near = goalOf({ ...legacy, family: poor().family })
+    const goal = goalOf(legacy)
+    expect(near && legacy.levels[near.name]).toBe(1)
+    expect(goal && legacy.levels[goal.name]).toBeUndefined()
+    expect(goal?.missing).toBeLessThanOrEqual(400)
+  })
+
+  it("is so many runs away as it takes at what the last heirs brought home", () => {
+    const legacy = earning(100)
+    expect(runsFor(legacy, 1)).toBe(1)
+    expect(runsFor(legacy, 100)).toBe(1)
+    expect(runsFor(legacy, 101)).toBe(2)
+    // What was long ago doesn't count.
+    legacy.family[0] = { ...legacy.family[0], gold: 1e6 }
+    expect(runsFor(legacy, 101)).toBe(2)
+    expect(runsFor(poor(), 100)).toBe(null)
+    expect(runsFor(createLegacy(1), 100)).toBe(null)
   })
 
   it("is nothing if there is gold enough for all", () => {

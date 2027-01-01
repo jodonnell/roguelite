@@ -5,8 +5,7 @@ Nothing else in the castle has it. As a foe winds up its edge turns red, and the
 
 ![Before, a and b, at the same step of six fights](../shots/foes-clear/moments.jpg)
 
-[fight.mp4](../shots/foes-clear/fight.mp4) is 20 seconds of one fight, before on the left and now on the right;
-[closer.jpg](../shots/foes-clear/closer.jpg) shows two of the moments larger.
+[fight.mp4](../shots/foes-clear/fight.mp4): 20 seconds, before and now. [closer.jpg](../shots/foes-clear/closer.jpg): two larger.
 
 - **`/?debug&foes=b` is how it is now:** the edges. I took it as fewer foes are lost, and the rooms keep their colors.
 - **`/?debug&foes=a`**: no edges. Walls, floors and furniture hold back light and color until the room is won. A dark foe stays dark.
@@ -35,7 +34,6 @@ By light and color alone a red wind-up is no clearer than a foe at rest (both 16
 
 **Still the worst, lost in b:** rubric 65%, battledore 56%, sockdolager 47%, moonbob 41%, overdue 31%; the rooms tornDays 31%,
 dollsHouse 25%, cellarBend 24%, chimneyRow 23%, dryDock 22%. The first two were seen only 17 and 16 times.
-
 **For AGENTS.md:** "After a change to foes, walls or furniture, `npm run clear` tells who gets lost", and "The pale violet edge
 means a foe, cream the hero: use neither for anything else". The colors are in `docs/art/standard.md` already.
 `claude/runaway-lord` clashes in `src/draw/foes/figure.ts`. Keep this branch's lines: its `restingLight` isn't needed in b.
