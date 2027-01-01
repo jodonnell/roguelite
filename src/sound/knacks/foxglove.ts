@@ -105,6 +105,19 @@ export const foxglove: KnackSounds = {
     noise(synth, { from: 1100, to: 400, length: 0.08, loud: 0.4 })
     tone(synth, { from: 260, to: 120, length: 0.16, loud: 0.34 })
   },
+  // The flat of a hand, on somebody who is too large for it.
+  slap(synth) {
+    noise(synth, { from: 2600, to: 900, q: 0.7, length: 0.06, loud: 0.5 })
+    noise(synth, {
+      from: 1100,
+      to: 420,
+      after: 0.012,
+      length: 0.12,
+      loud: 0.3,
+    })
+    tone(synth, { from: 240, to: 96, length: 0.14, loud: 0.4 })
+    petals(synth, 0.2, 0.1)
+  },
   swap(synth) {
     tone(synth, { from: 294, to: 1175, length: 0.2, loud: 0.28 })
     petals(synth, 0.26, 0.2)

@@ -1,6 +1,6 @@
 import { forget } from "./revenge/memory"
 import { middleOf } from "@/src/sim/body"
-import { boxOf, type Direction, isClear, overlaps } from "./body"
+import { type Box, boxOf, type Direction, isClear, overlaps } from "./body"
 import { moveOut } from "./candles/lodger"
 import { hasLastWord } from "./candles/lastWord"
 import { payOf } from "./candles/soreLoser"
@@ -153,10 +153,6 @@ export const hurtHero = (
     hero.streak = 0
     startMove(hero, "hurt")
   }
-  if (isSteady && stats.leaven > 0) {
-    hero.hasRisen = true
-    show(run, "sourdoughSpine", "rises", middleOf(hero))
-  }
   hero.isStung = true
   run.freeze = HURT_FREEZE
   run.events.push({
@@ -276,6 +272,8 @@ type HurtOptions = Readonly<{
   isMighty?: boolean
   /** What flew into it, if that was it. */
   look?: ShotLook
+  /** Where it lands, if that isn't right in front of the hero. */
+  at?: Box
 }>
 
 /** Whether nothing guards against this blow, as the hero has taken its time. */
@@ -300,6 +298,7 @@ export const hurtFoe = (
     isLight = false,
     isMighty = false,
     look,
+    at,
   }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
@@ -312,6 +311,7 @@ export const hurtFoe = (
     push: 1,
     isMighty: isMighty || isMeant(run, kind),
     isLight,
+    at,
   }
   changeBlow(run, blow)
   sharpen(run, blow)
@@ -387,7 +387,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     fell(run, foe, direction)
     return
   }
-  if (isAnswer) counter?.answer(foe, run, kind)
+  if (isAnswer) counter?.answer(foe, run, kind, blow.at)
 }
 
 /** Even in the iron of a lord there is a gap for something so small. */

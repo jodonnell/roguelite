@@ -71,7 +71,13 @@ export const DEEDS: Readonly<
     "magpie",
     (run, foe) => {
       const way = foe.x < run.hero.x ? -1 : 1
-      throwTrinket(run, knackIn(run, "magpie"), "bell", 1, { x: way, y: 0 })
+      throwTrinket(
+        run,
+        knackIn(run, "magpie"),
+        "bell",
+        { throws: 1, isHot: false },
+        { x: way, y: 0 },
+      )
     },
   ],
   theft: [

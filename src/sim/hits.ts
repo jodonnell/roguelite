@@ -89,7 +89,9 @@ export const hitIn = (
     struck.push(foe.id)
     const way = wayTo(foe)
     const damage = blowOn(run, foe, damageTo(foe), way)
-    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe), isLight })
+    const push = pushTo?.(foe)
+    const at = kind === "shot" ? box : undefined
+    hurtFoe(run, foe, damage, way, { kind, push, isLight, at })
   }
   for (const prop of propsMet) {
     struck.push(prop.id)
