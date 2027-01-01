@@ -8,6 +8,7 @@ import type { LordPiece } from "./index"
 const PIECES: Partial<Record<FoeName, LordPiece>> = {
   huffkin: "heels",
   treble: "heels",
+  bridegone: "heels",
   eiderdowager: "stairs",
   hundredwight: "oneNote",
   stenotaph: "oneNote",
