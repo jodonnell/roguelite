@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
 import { type FurnitureKind, type Ledge, NOWHERE, type Piece } from "./piece"
 
@@ -18,7 +19,7 @@ export const ringsOf = ({ x, y, steps }: Piece) => {
     const age = (steps + i * EVERY) % (RINGS * EVERY)
     return {
       age,
-      x: x + way * age * DRIFTS_BY + Math.sin(age / 46) * 22,
+      x: x + way * age * DRIFTS_BY + sinOf(age / 46) * 22,
       y: y - 6 - age * RISES_BY,
     }
   })

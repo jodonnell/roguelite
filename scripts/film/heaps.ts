@@ -37,8 +37,8 @@ const fallen =
     if (share) run.stats.homeShare = share
     if (kind === "vespergilt") {
       const { hero, name } = run.heir
-      run.hoard = takeFrom(run.hoard, { hero, name, gold })
-      run.gold = 0
+      run.gold = Math.floor(gold * run.stats.homeShare)
+      run.hoard = takeFrom(run.hoard, { hero, name, gold: gold - run.gold })
     }
     const legacy = createLegacy(1)
     if (!isFirst)

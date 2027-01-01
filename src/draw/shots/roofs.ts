@@ -1,7 +1,8 @@
 import { line, spot, ring } from "@/src/draw/glass/brush"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { soften } from "@/src/draw/glass/shapes"
-import { DANGER, SCALE, type ShotView, withHalo } from "./shotView"
+import { DANGER } from "../danger/hot"
+import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 /** A slate that was nailed to a roof, until just now. */
 const slate: Glass = [
@@ -81,7 +82,7 @@ export const roofShotGlass = [slate, boot, slipper]
 
 export const roofShots = {
   boot(glow) {
-    const view = withHalo(boot, glow)
+    const view = shotGlass(boot, glow)
     return {
       view,
       draw(shot, age) {
@@ -91,7 +92,7 @@ export const roofShots = {
     }
   },
   slipper(glow) {
-    const view = withHalo(slipper, glow)
+    const view = shotGlass(slipper, glow)
     return {
       view,
       draw(shot, age) {
@@ -102,7 +103,7 @@ export const roofShots = {
     }
   },
   slate() {
-    const view = withHalo(slate, DANGER)
+    const view = shotGlass(slate, DANGER)
     return {
       view,
       draw(shot, age) {

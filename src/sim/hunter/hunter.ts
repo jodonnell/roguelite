@@ -34,7 +34,7 @@ export type Hunter = {
   shaken: number
   /** Somebody has called it with its bell, and it stays until that is settled. */
   isCalled: boolean
-  /** It has felled the hero, and has all that this one had on it. */
+  /** It has felled the hero, and has taken its purse: see `hoard.ts`. */
   hasPurse: boolean
   /** Whether it was beaten. Then it is gone. */
   isBeaten: boolean

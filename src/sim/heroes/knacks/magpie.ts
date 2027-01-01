@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
 import { bearsLikeLord, stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick, keepsItsMood } from "@/src/sim/champions/champion"
@@ -389,8 +390,8 @@ const forgive = (state: MagpieKnack) => {
 /** So far apart, as an angle, go those that are thrown at once. */
 const SPREAD = 0.3
 const turned = ({ x, y }: Readonly<{ x: number; y: number }>, by: number) => ({
-  x: x * Math.cos(by) - y * Math.sin(by),
-  y: x * Math.sin(by) + y * Math.cos(by),
+  x: x * cosOf(by) - y * sinOf(by),
+  y: x * sinOf(by) + y * cosOf(by),
 })
 
 /** What is hot goes back at whoever it has just gone through, if no way is held. */

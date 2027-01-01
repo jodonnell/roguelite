@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { smooth } from "@/src/sim/between"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
@@ -21,8 +22,8 @@ export const bedsOf = ({ homeX, homeY }: Piece, turn: number) =>
   Array.from({ length: BEDS }, (_, i) => {
     const way = turn + i * STEP
     return {
-      x: homeX + Math.sin(way) * WHEEL_REACH,
-      y: homeY - Math.cos(way) * WHEEL_REACH,
+      x: homeX + sinOf(way) * WHEEL_REACH,
+      y: homeY - cosOf(way) * WHEEL_REACH,
     }
   })
 

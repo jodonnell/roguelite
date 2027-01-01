@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { spillGold } from "@/src/sim/loot"
@@ -15,7 +16,7 @@ const DAMPING = 0.985
 const GOLD = 3
 
 const boxOfDangler = ({ homeX, homeY, turn }: Piece) => {
-  const x = homeX - Math.sin(turn) * DANGLER.long * 0.7
+  const x = homeX - sinOf(turn) * DANGLER.long * 0.7
   const top = homeY - CELL
   return {
     left: x - DANGLER.half,
