@@ -300,9 +300,9 @@ describe("the tollcrab", () => {
       expect(boxOf(boss).left - LEFT_WALL).toBeGreaterThan(run.hero.width)
     })
 
-    it("only goes a little past a hero in the middle, and stays shut", () => {
+    it("only goes a little past a hero in the middle, and is out of breath", () => {
       const { run, boss } = lureTo(10 * CELL)
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
       expect(boss.x).toBeLessThan(run.hero.x)
       expect(boss.x).toBeGreaterThan(6 * CELL)
     })
@@ -316,10 +316,10 @@ describe("the tollcrab", () => {
       expect(boss.x).toBeGreaterThan(x)
     })
 
-    it("turns round for another run once it has cracked, but isn't dizzy", () => {
+    it("turns round for another run once it has cracked, and then rests", () => {
       const { run, boss } = lureTo(10 * CELL, 1)
       playUntil(run, () => boss.attack === "rebound")
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
     })
 
     it("can be jumped over, claws and all, by each hero", () => {
@@ -398,7 +398,7 @@ describe("the tollcrab", () => {
       expect(run.shots).toEqual([])
     })
 
-    it("tolls a wave each way if nobody dares, and is shut again", () => {
+    it("tolls a wave each way if nobody dares, and is out of breath", () => {
       const run = atLandedBoss()
       const boss = beginIn(run, "toll")
       run.hero.safeSteps = 1000
@@ -406,7 +406,7 @@ describe("the tollcrab", () => {
       const ways = run.shots.map(({ vx }) => Math.sign(vx))
       expect(ways.sort()).toEqual([-1, 1])
       playUntil(run, () => boss.mood !== "strike")
-      expect(boss.mood).toBe("idle")
+      expect(boss.mood).toBe("rest")
     })
   })
 
@@ -461,7 +461,7 @@ describe("the tollcrab", () => {
       })
     }
 
-    it("flies past the hero and comes back, and nothing is won by that", () => {
+    it("flies past the hero and comes back, and the crab rests then", () => {
       const { run, boss } = throwAt(0)
       const [thrown] = run.shots
       run.hero.safeSteps = 1000
@@ -471,7 +471,7 @@ describe("the tollcrab", () => {
         farthest = Math.min(farthest, thrown.x)
       }
       expect(farthest).toBeLessThan(run.hero.x)
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
     })
 
     it("rings the bell with the crab in it if the hero hits it back", () => {
@@ -610,7 +610,7 @@ describe("the tollcrab", () => {
       })
       expect(boss.x).toBe(x)
       expect(isHurt(run)).toBe(false)
-      expect(seeThrough(run)).toBe(false)
+      expect(seeThrough(run)).toBe(true)
     })
 
     it("lands on its back if there is a shard under it", () => {

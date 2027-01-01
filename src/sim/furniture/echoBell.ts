@@ -68,9 +68,11 @@ const listen = (piece: Piece, run: Run, crab: Foe) => {
   } else if (isLifted(crab)) {
     if (piece.state !== "hums") setState(piece, "hums")
   } else if (piece.state === "hums" || piece.state === "waits") {
-    // The great bell is on its way down, or was brought down.
+    // The great bell is on its way down, or was brought down: then the crab hasn't
+    // come to an end with its attack, and rests all the same.
+    const isBroughtDown = piece.state === "hums" || crab.attack === "hang"
     if (crab.mood === "strike") piece.state = "waits"
-    else if (crab.mood === "rest") setState(piece, "hangs")
+    else if (crab.mood === "rest" && isBroughtDown) setState(piece, "hangs")
     else {
       setState(piece, "warns")
       tell(run, piece, "warns", { x: piece.x, y: piece.y - OVER_FLOOR })

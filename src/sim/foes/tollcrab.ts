@@ -169,6 +169,10 @@ const attacksOf = (foe: Foe): readonly string[] => {
   return WITH_IDEA[idea][foe.cracks]
 }
 
+/** In its bell it is out of breath after each attack, and lies open for a moment. */
+const isOutOfBreath = ({ cracks, attack }: Foe) =>
+  cracks < BARE && ATTACKS[attack].restSteps > 0
+
 /** What it does next: at first one after the other, then what it likes. */
 const choose = (foe: Foe, run: Run): string => {
   const attacks = attacksOf(foe)
@@ -286,7 +290,7 @@ export const tollcrab: FoeKind = {
       case "strike":
         if (attack.strike(foe, run)) {
           foe.vx = 0
-          setMood(foe, "idle")
+          setMood(foe, isOutOfBreath(foe) ? "rest" : "idle")
         }
         break
       case "rest": {
