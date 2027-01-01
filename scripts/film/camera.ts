@@ -1,3 +1,4 @@
+import { zoomIn } from "@/src/draw/camera"
 import { chooseClearWay } from "@/src/draw/clear"
 import { createStage } from "@/src/draw/stage"
 import { createView } from "@/src/draw/view"
@@ -27,7 +28,9 @@ const throwTheSame = () => {
 }
 
 localStorage.setItem("glass", "full")
-chooseClearWay(new URLSearchParams(location.search).get("foes"))
+const query = new URLSearchParams(location.search)
+chooseClearWay(query.get("foes"))
+zoomIn(Number(query.get("zoom") ?? 1.2))
 const stage = await createStage()
 const { app } = stage
 app.ticker.stop()

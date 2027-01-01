@@ -1,5 +1,6 @@
 import "./style.css"
 import { chooseClearWay } from "./src/draw/clear"
+import { zoomIn } from "./src/draw/camera"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
 import { createLostPad } from "./src/draw/lostPad"
@@ -81,6 +82,8 @@ const startGame = async () => {
       })
     },
   })
+  // To try how much nearer is best, also on the live site.
+  zoomIn(Number(query.get("zoom") ?? 1.2))
   if (query.has("debug")) chooseClearWay(query.get("foes"))
   const view = createView(
     stage,
