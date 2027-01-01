@@ -183,7 +183,8 @@ const avenge = (state: BeekeeperKnack, run: Run, foe: Foe) => {
 }
 
 const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
-  if (isLost(bee, run)) {
+  // Honey it finds without her.
+  if (!hasHoney(state, run.step, bee.foe) && isLost(bee, run)) {
     tell(run, "lost", middleOf(bee))
     bee.astray = 0
     setTask(bee, "home")

@@ -76,6 +76,24 @@ describe("a bee that comes down on a foe", () => {
   })
 })
 
+describe("a bee on its foe", () => {
+  /** Whether it comes back for that its keeper is suddenly far away. */
+  const isBack = (hasHoney: boolean) => {
+    const { run, foe } = facing(NEAR)
+    point(run)
+    playUntil(run, () => count(run, "sting") === 1)
+    if (!hasHoney) knackOf(run).honey = {}
+    foe.x = run.hero.x + HEARS + 2 * CELL
+    knackOf(run).bees[0].x = foe.x
+    return whatOf(play(run, {}, 20)).includes("lost")
+  }
+
+  it("holds on where there is honey, however far off its keeper is", () => {
+    expect(isBack(true)).toBe(false)
+    expect(isBack(false)).toBe(true)
+  })
+})
+
 describe("the bees that guard her", () => {
   const honeyed = (away = NEAR) => {
     const { run, foe } = facing(away)
