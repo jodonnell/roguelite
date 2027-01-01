@@ -1,7 +1,8 @@
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import type { Glass } from "../glass/paintPart"
-import { DANGER, SCALE, type ShotView, withHalo } from "./shotView"
+import { DANGER } from "../danger/hot"
+import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 const FAR_DOWN = 1000
 /** Rooms of lords have their floor there. */
@@ -36,7 +37,7 @@ export const candleGlass: Glass = [
 ]
 
 export const candleShot = (): ShotView => {
-  const candle = withHalo(candleGlass, DANGER)
+  const candle = shotGlass(candleGlass, DANGER)
   const way = new Graphics()
     .rect(-22, 0, 44, FAR_DOWN)
     .fill({ color: DANGER, alpha: 0.1 })

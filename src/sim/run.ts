@@ -366,6 +366,7 @@ export const startRun = ({
     ending: null,
     endingSteps: 0,
     felledBy: null,
+    felledWith: null,
     events: [],
   }
   if (door)

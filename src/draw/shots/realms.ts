@@ -3,7 +3,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { line } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { SCALE, type ShotView, withHalo } from "./shotView"
+import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 /*
  * What champions make of the room: it flies, lies or grows there.
@@ -75,7 +75,7 @@ export const realmShots: Readonly<
   Record<Extract<ShotLook, RealmLook>, (glow: string) => ShotView>
 > = {
   masonry(glow) {
-    const view = withHalo(masonry, glow)
+    const view = shotGlass(masonry, glow)
     return {
       view,
       draw({ waits = 0, vy }, age) {
