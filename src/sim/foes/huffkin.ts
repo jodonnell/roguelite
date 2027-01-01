@@ -6,6 +6,7 @@ import {
   counterOf,
   fallOut,
   furyOf,
+  gasp,
   gather,
   hopOver,
   goTo,
@@ -260,6 +261,7 @@ export const huffkin: FoeKind = {
   counter: counterOf(isAnswer),
   inhales,
   isTugged,
+  feels: (foe, run) => gasp(foe, run, TURNS),
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,

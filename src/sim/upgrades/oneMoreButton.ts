@@ -6,7 +6,7 @@ export const oneMoreButton: Upgrade = {
   joke: "On the vest, with the others. One never knows.",
   shows: "harm",
   branch: "hide",
-  place: 3,
+  place: 4,
   levels: Infinity,
   cost: 900,
   growth: 1.14,

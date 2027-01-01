@@ -1,4 +1,5 @@
 import { findLooks } from "../finds/index"
+import { bargains } from "./bargains"
 import type { Shows } from "./show"
 
 const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
@@ -14,7 +15,13 @@ const WIDE_RING = 500
 
 /** Finds that do something, and those that are found. */
 export const finds = {
-  find(event, { burst, ring, glow, pops, numbers }) {
+  find(event, tools) {
+    const own = bargains[event.find]
+    if (own) {
+      own(event, tools)
+      return
+    }
+    const { burst, ring, glow, pops, numbers } = tools
     const { colors } = findLooks[event.find]
     const { reach, value = 0 } = event
     // It is only heard.

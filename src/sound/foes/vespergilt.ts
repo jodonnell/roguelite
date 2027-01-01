@@ -1,4 +1,4 @@
-import { beats, breath, creak, flap, jingle, thump } from "../materials"
+import { beats, breath, creak, jingle, thump } from "../materials"
 import { bar, bell, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
@@ -9,16 +9,18 @@ export const coin = (synth: Synth, loud: number, after = 0, pitch = 1480) => {
   bar(synth, { pitch: high * 1.34, after, length: 0.2, loud: loud * 0.5 })
 }
 
-/** Wings as large as a cloak: slow, and one feels them more than one hears them. */
+/** Wings as large as a cloak: slow air, that swells and goes. With a sudden start it would be a drum. */
 export const wingbeat = (synth: Synth, loud: number, after = 0) => {
-  flap(synth, { pitch: 340, loud, after, length: 0.16 })
-  tone(synth, {
-    from: 92,
-    to: 54,
-    after,
-    attack: 0.02,
-    length: 0.17,
-    loud: loud * 0.75,
+  const swell = { after, attack: 0.09, length: 0.2 }
+  noise(synth, { from: 210, to: 520, loud: loud * 0.9, q: 0.7, ...swell })
+  noise(synth, {
+    from: 480,
+    to: 170,
+    loud: loud * 0.6,
+    q: 0.7,
+    after: after + 0.12,
+    attack: 0.06,
+    length: 0.18,
   })
 }
 

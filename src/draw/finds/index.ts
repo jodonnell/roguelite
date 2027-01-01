@@ -55,6 +55,10 @@ import { tuningFork } from "./tuningFork"
 import { wormWithAmbitions } from "./wormWithAmbitions"
 import { unhurriedClapper } from "./unhurriedClapper"
 import { weathervaneShoe } from "./weathervaneShoe"
+import { shopkeepersThumb } from "./shopkeepersThumb"
+import { unclesSavings } from "./unclesSavings"
+import { leakyBottle } from "./leakyBottle"
+import { tickingParcel } from "./tickingParcel"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
@@ -115,4 +119,8 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   wormWithAmbitions,
   unhurriedClapper,
   weathervaneShoe,
+  shopkeepersThumb,
+  unclesSavings,
+  leakyBottle,
+  tickingParcel,
 }

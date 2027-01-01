@@ -2,6 +2,7 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { stepsToStop } from "@/src/sim/foes/stenotaph"
 import { saidIn } from "@/src/sim/foes/stenotaphIdeas"
+import { SENTENCE, SENTENCE_STEPS } from "@/src/sim/foes/stenotaphMind"
 import type { Hero } from "@/src/sim/hero"
 import {
   bookIn,
@@ -25,8 +26,10 @@ const HIS_DAMAGE = 13
 const CAUGHT_WORTH = 24
 /** He may be gone by then, or the hero may be there itself. */
 const HOPE = 0.6
-/** He takes in no second word so soon after one. */
+/** He takes in no second word so soon after one, but for those of the same sentence. */
 const DEAF = 100
+/** Two blows of a hero are at least so far apart. */
+const APART = 10
 
 const isHim = ({ kind }: Foe) => kind === "stenotaph"
 
@@ -65,11 +68,14 @@ export const recordFor = (run: Run, hero: Hero) => {
     for (let at = 1; at <= ECHO_STEPS; at += 1) {
       const line = heardIn(book, at, fold)
       if (line?.blows.some((box) => overlaps(box, boxOf(him)))) {
-        planted.push(heardAt(at))
+        const when = heardAt(at)
+        // One blow is there for some steps, and is one word.
+        if (when - (planted.at(-1) ?? -DEAF) >= APART) planted.push(when)
       }
     }
   }
-  let counted = -1
+  /** When a word was counted, from now on. */
+  const counted: number[] = []
   return {
     /** What the echoes take from the hero in this step, if they meet it. */
     damageIn(t: number): number {
@@ -82,16 +88,23 @@ export const recordFor = (run: Run, hero: Hero) => {
     },
     /** What it is worth to strike here, if he is going to be there. */
     strike(box: Box, t: number, last: readonly Foe[]): number {
-      if (t < counted + DEAF && counted >= 0) return 0
       const foe = last.find(isHim)
       if (!foe || foe.attack === "wake" || foe.attack === "crack") return 0
       const heard = book.isMirrored ? mirrorBox(fold, box) : box
       if (!overlaps(heard, boxOf(foe))) return 0
       const at =
         stops !== null && t < stops ? heardAt(t + ECHO_STEPS) : t + ECHO_STEPS
-      if (planted.some((one) => Math.abs(one - at) < DEAF)) return 0
-      counted = t
-      return (wordOf(book) + CAUGHT_WORTH) * HOPE
+      const near = [...planted, ...counted].filter(
+        (one) => Math.abs(one - at) < DEAF,
+      )
+      const isFirst = near.length === 0
+      const ago = near.map((one) => at - one)
+      const goesOn =
+        near.length < SENTENCE &&
+        ago.every((steps) => steps >= APART && steps < SENTENCE_STEPS)
+      if (!isFirst && !goesOn) return 0
+      counted.push(at)
+      return (wordOf(book) + (isFirst ? CAUGHT_WORTH : 0)) * HOPE
     },
   }
 }

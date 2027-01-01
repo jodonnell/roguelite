@@ -6,6 +6,7 @@ import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { isHome } from "@/src/sim/legacy"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import { type Hunted, huntedIn } from "./hunted"
 import type { PieceName } from "./index"
 
 /** What is to be played now. */
@@ -17,6 +18,8 @@ export type Score = Readonly<{
   weight: number
   /** From 0 to 1, how much color there is where it is heard. */
   color: number
+  /** What there is to be heard of the hunter, where it could be. */
+  hunted?: Hunted
 }>
 
 const kindOf = ({ kind }: Foe): FoeKind => foes[kind]
@@ -62,7 +65,7 @@ const isDeep = ({ castle, rooms }: Run) =>
   )
 
 const scoreOfRun = (run: Run): Score | null => {
-  if (isHome(run)) return HOME
+  if (isHome(run)) return homeOf(run)
   if (run.ending) return null
   const { at, castle, rooms, part, last } = run
   const { foes: here, color } = rooms[at]
@@ -75,11 +78,15 @@ const scoreOfRun = (run: Run): Score | null => {
     return { piece: "boss", part: turn, weight: FOR_PART[turn], color }
   }
   const piece = isDeep(run) ? "deeper" : "castle"
-  return { piece, part: 0, weight: weightOf(run), color }
+  const hunted = huntedIn(run)
+  return { piece, part: 0, weight: weightOf(run), color, hunted }
 }
 
 const PAGES: Score = { piece: "pages", part: 0, weight: 0, color: 1 }
 const HOME: Score = { ...PAGES, piece: "home" }
+const CAME_HOME: Score = { ...PAGES, piece: "cameHome" }
+/** By a win, or by one of the ways home that there are before that. */
+const homeOf = ({ ending }: Run) => (ending === "home" ? CAME_HOME : HOME)
 
 /** The music for what is shown, or null for silence. */
 export const scoreOf = (screen: Screen): Score | null => {
@@ -92,7 +99,7 @@ export const scoreOf = (screen: Screen): Score | null => {
     case "ending":
       return HOME
     case "summary":
-      return isHome(screen.run) ? HOME : PAGES
+      return isHome(screen.run) ? homeOf(screen.run) : PAGES
     default:
       return PAGES
   }

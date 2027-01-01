@@ -58,6 +58,7 @@ import {
   swarmIn,
   thinkOn,
 } from "./mind"
+import type { Foe } from "@/src/sim/foes/foe"
 import { recordFor, strikeAt } from "./record"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
@@ -84,6 +85,8 @@ export type Level = Readonly<{
   tricks: number
   /** It goes straight to the boss, and not to every room first. */
   isHurried?: boolean
+  /** It never goes nearer to a foe than this by itself, and does what it can from there. */
+  keepsOff?: number
   /** It fights the hunter too, whatever comes of that. */
   isStubborn?: boolean
 }>
@@ -563,6 +566,17 @@ export const createBot = (
     return drumming.play((box.left + box.right) / 2)
   }
 
+  /** The spots that are so far from all foes. If there are none, the farthest will do. */
+  const spotsOff = (seen: readonly Foe[], off: number) => {
+    const farOf = (at: number) =>
+      Math.min(...seen.map((foe) => Math.abs(foe.x - at)))
+    const goals = new Map<number, number>()
+    ways.spots.forEach(({ x }, spot) => {
+      goals.set(spot, Math.max(0, off - farOf(x)) / 4)
+    })
+    return goals
+  }
+
   const goalNow = (sight: Sight): Goal => {
     const { props, loot } = roomNow()
     const foes = rivals()
@@ -572,6 +586,10 @@ export const createBot = (
     if (wayOut !== null) {
       const steps = ways.stepsTo(ways.exits[wayOut])
       return { steps, side: wayOut, isFlight: true }
+    }
+    if (level.keepsOff && sight.foes.length > 0) {
+      const off = spotsOff(sight.foes, level.keepsOff)
+      return { steps: ways.stepsTo(off), side: null }
     }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"

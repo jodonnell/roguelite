@@ -1,4 +1,5 @@
 import type { FindName } from "@/src/sim/finds"
+import { bargainVoices } from "./bargainFinds"
 import { crowdVoices } from "./crowdFinds"
 import { glow, tinkle } from "./glass"
 import { pitchOf, rising } from "./scale"
@@ -77,6 +78,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     bell(synth, { pitch: from * 1.5, length: 0.7, loud: 0.2, after: 0.09 })
     boom(later(synth, 0.09), 90, 0.2, 0.14)
   },
+  ...bargainVoices,
   ...crowdVoices,
   bosunsWhistle(synth, reach) {
     // Teeth, or whatever a boot has.
