@@ -100,6 +100,8 @@ it is won. All else is calm: two or three colors for the far wall that are close
 - The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
   heroes and things too. Give a room more than one color of light, and walking through it is worth it.
 - The foot of a great window is calmer than the rest (`CALM` in `room.ts`), as somebody stands before it.
+- In a fight a room is dusk and each foe a lantern in it. Foes are painted in more light than all else (`lit.ts`). Walls, furniture,
+  jars, lords' doors and friends step back by themselves (`clear.ts`), so don't make them dark yourself.
 - What one walks past in a fight has light behind it, not on it: the tablecloth in `giantTable.ts` glows, and foes
   are still brighter than it.
 - No corner is empty and dark. Under the giant's table somebody lives in the wainscot now, and has a lamp on.
