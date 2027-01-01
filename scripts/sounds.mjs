@@ -11,6 +11,8 @@
  *   npm run sounds tales hunted      only this one of them
  *   npm run sounds pieces            each piece of music as it is written, equally loud
  *   npm run sounds pieces castle     only this one of them
+ *   npm run sounds played            a bot fights lords and walks through the castle, as one hears it
+ *   npm run sounds played walk-quiet-floor   only this one of them
  *
  * They land in node_modules/.cache/sounds, or in the folder that OUT names.
  */
@@ -71,10 +73,10 @@ const weave = ([left, right]) => {
 }
 
 /** Writes what both ears hear, as an mp3 file in stereo. */
-const encodeBoth = (sides, file) =>
+const encodeBoth = (sides, file, rate = "128k") =>
   execFileSync(
     "ffmpeg",
-    `-v error -y -f s16le -ar 44100 -ac 2 -i - -b:a 128k ${file}`.split(" "),
+    `-v error -y -f s16le -ar 44100 -ac 2 -i - -b:a ${rate} ${file}`.split(" "),
     { input: weave(sides) },
   )
 
@@ -190,6 +192,29 @@ try {
         )
         const file = `${out}/${name}.mp3`
         console.log(file, encodeEqually(weave(sides), file))
+      }
+    }
+    await Promise.all(pages.map(makeAll))
+  }
+  if (words.includes("played")) {
+    // With ONLY=music or ONLY=sounds, nothing else is heard.
+    const only = process.env.ONLY
+    const played = "/scripts/sounds/playing.ts"
+    // The bot needs more than a browser has, so it plays here.
+    const { gameNames, playNamed } = await server.ssrLoadModule(played)
+    const named = gameNames().filter((name) => words.includes(name))
+    const names = named.length > 0 ? named : gameNames()
+    const makeAll = async (one) => {
+      for (let name = names.shift(); name; name = names.shift()) {
+        const { told, ...rest } = playNamed(name)
+        const sides = await one.evaluate(
+          (game) => globalThis.sounds.renderTold(...game),
+          [told, only],
+        )
+        const file = `${out}/${name}${only ? `-${only}` : ""}`
+        encodeBoth(sides, `${file}.mp3`, "80k")
+        await writeFile(`${file}.json`, JSON.stringify({ told, ...rest }))
+        console.log(`${file}.mp3`, rest.ending ?? "goes on")
       }
     }
     await Promise.all(pages.map(makeAll))
