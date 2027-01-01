@@ -20,6 +20,7 @@ import {
   type RoomPlan,
 } from "./room"
 import { type Maps, shade } from "./shade"
+import { soften } from "./soften"
 import { type Area, createSheet, MOST_PANES, type Panes } from "./sheet"
 
 /** The light in the air of a room is worked out in blocks of this many pixels. */
@@ -231,6 +232,8 @@ export const paintFrame = (plan: RoomPlan): RoomFrame => {
 
 /** Lead and shade reach so far: that much around a piece is painted too. */
 const MARGIN = 20
+/** What is nearest to the eye is blurred by this many of its own pixels, twice. */
+const BLUR = 3
 
 /** Takes a piece out of the middle of maps, or null if nothing is in it. */
 const crop = (
@@ -268,7 +271,8 @@ const paintPart = (
   area: Area,
   density: number,
 ): Maps | null => {
-  const margin = Math.ceil(MARGIN * density)
+  const blur = name === "front" ? BLUR : 0
+  const margin = Math.ceil(MARGIN * density) + blur * 2
   const around: Area = {
     x: area.x - margin / density,
     y: area.y - margin / density,
@@ -277,9 +281,13 @@ const paintPart = (
   }
   const cut = glass.sheets[name].cutPanes(FINE * density, around, panes[name])
   const maps = shade(cut, FINE, { ...around, density }, true)
+  const across = cut.width / FINE
+  if (blur > 0) {
+    soften(maps.glass, across, maps.glass.length / 4 / across, blur)
+  }
   return crop(
     maps,
-    cut.width / FINE,
+    across,
     margin,
     area.width * density,
     area.height * density,

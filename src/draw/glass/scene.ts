@@ -33,6 +33,8 @@ import { type Area, MOST_PANES } from "./sheet"
 
 /** How wide the edge of the light is that comes in with the hero. */
 const EDGE = 300
+/** What is nearest to the eye is an outline: no lamp lights it, and no won room. */
+const FRONT_LIGHT = "0.62"
 /** The front makes way for so many bodies at most. */
 const MOST_BODIES = 14
 
@@ -168,6 +170,29 @@ void main() {
   finalColor = fallAt(vAt) * uColor.a;
 }`
 
+/** What the lamps, the hero and blows add to the glass around them. */
+const lampsOn = (quality: Quality) => `
+  vec2 slope = texture(uDetail, vPart).rg - .5;
+  vec3 normal = normalize(vec3(slope * 2.4, 1.));
+  for (int i = 0; i < ${LIGHTS[quality]}; i++) {
+    vec2 to = uLight[i].xy - vAt;
+    float fade = 1. - dot(to, to) * uLight[i].z;
+    if (fade <= 0.) continue;
+    fade *= fade;
+    vec3 way = normalize(vec3(to, ${LIGHT_HEIGHT}.));
+    float through = max(0., dot(normal, way)) * glass.a * .62;
+    vec3 thrown = tint * tint * through;
+    ${
+      quality === "full"
+        ? `float glint = max(0., dot(normal, normalize(way + vec3(0., 0., 1.))));
+    glint *= glint; glint *= glint; glint *= glint; glint *= glint; glint *= glint;
+    thrown += glint * mix(.8, .5, glass.a);`
+        : ""
+    }
+    // What is farther back gets less of it.
+    color += uGlow[i].rgb * fade * thrown * mix(.55, 1., uSpan.w);
+  }`
+
 const sheetOf = (
   quality: Quality,
   isFront: boolean,
@@ -193,7 +218,7 @@ void main() {
   // What is lit breathes a little, each pane in its own time.
   float breath = .96 + .05 * sin(uMood.x * 1.1 + pane.a * 40.);
   float lit = max(pane.r * uMood.y, pane.g) * breath;
-  float bright = mix(pane.b, 1.08, lit) + pane.g * .35;
+  float bright = ${isFront ? FRONT_LIGHT : "mix(pane.b, 1.08, lit) + pane.g * .35"};
   vec3 color = glass.rgb * mix(1., bright, glass.a);
   vec3 tint = glass.rgb / max(max(glass.r, max(glass.g, glass.b)), .16);
 
@@ -219,26 +244,7 @@ void main() {
   ${quality === "full" ? "color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);" : ""}`
   }
 
-  vec2 slope = texture(uDetail, vPart).rg - .5;
-  vec3 normal = normalize(vec3(slope * 2.4, 1.));
-  for (int i = 0; i < ${isFront ? 1 : LIGHTS[quality]}; i++) {
-    vec2 to = uLight[i].xy - vAt;
-    float fade = 1. - dot(to, to) * uLight[i].z;
-    if (fade <= 0.) continue;
-    fade *= fade;
-    vec3 way = normalize(vec3(to, ${LIGHT_HEIGHT}.));
-    float through = max(0., dot(normal, way)) * glass.a * .62;
-    vec3 thrown = tint * tint * through;
-    ${
-      quality === "full"
-        ? `float glint = max(0., dot(normal, normalize(way + vec3(0., 0., 1.))));
-    glint *= glint; glint *= glint; glint *= glint; glint *= glint; glint *= glint;
-    thrown += glint * mix(.8, .5, glass.a);`
-        : ""
-    }
-    // What is farther back gets less of it.
-    color += uGlow[i].rgb * fade * thrown * mix(.55, 1., uSpan.w);
-  }
+  ${isFront ? "" : lampsOn(quality)}
   // Coming in, the light runs through the room from the door. What can be stood
   // on and what hurts is there ahead of it.
   float far = distance(vAt, uDoor.xy) - uDoor.z;
