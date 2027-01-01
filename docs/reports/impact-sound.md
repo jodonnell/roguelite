@@ -10,7 +10,6 @@ measured them. To listen, open `docs/sounds/impact-sound/index.html`.
 | Most sounds that begin within a tenth of a second       | 24      | 13      |
 | Loudest moment in the fullest fight, where 1 would clip | 0.75    | 0.45    |
 | Music stands out somewhere, in rooms and with lords     | 49, 64% | 49, 64% |
-
 ## What I changed
 
 - **Warnings:** 28 were mended. The Hundredwight's leap was 10 dB too soft, and the Sockdolager 5 dB too loud.
@@ -19,7 +18,6 @@ measured them. To listen, open `docs/sounds/impact-sound/index.html`.
 - **Music:** each blow used to end the moment in which it makes way for a warning. Now it stays down for 0.9 seconds.
   It isn't louder, and is heard for half of a fight in a room. For more, raise `MUSIC_LEVEL` in `output.ts`.
 - **Too loud and often:** the grandmother's answer, the miller's boom, the magpie's theft, the chimney, the lucky penny and a few more.
-
 ## The ten that I trust least
 
 1. The Bridegone's boots: mostly a hiss, like a swing. The one warning that is still drowned.
