@@ -1,5 +1,12 @@
 import { isLedgeAhead } from "@/src/sim/body"
-import { type FoeKind, patrol, seesHeroAhead, setMood } from "./foe"
+import {
+  type FoeKind,
+  isProvoked,
+  patrol,
+  seesHeroAhead,
+  setMood,
+  turnToHero,
+} from "./foe"
 
 const PATROL_SPEED = 2
 const CHARGE_SPEED = 12
@@ -8,7 +15,10 @@ const WINDUP_STEPS = 32
 const CHARGE_STEPS = 60
 const REST_STEPS = 48
 
-/** A beetle with a burning candle on its back. It charges at what it sees. */
+/**
+ * A beetle with a burning candle on its back. It charges at what it sees, and the first
+ * time also at who hits it from behind, whatever they do then.
+ */
 export const candleback: FoeKind = {
   name: "Candleback",
   mark: "c",
@@ -17,6 +27,7 @@ export const candleback: FoeKind = {
   health: 28,
   weight: 1,
   touch: 20,
+  isEager: true,
   gold: 9,
   // What comes along makes a jump over its charge harder.
   goesWith: ["biter", "puddlewick", "sloshpot", "slipsmith"],
@@ -25,6 +36,11 @@ export const candleback: FoeKind = {
     switch (foe.mood) {
       case "idle":
         patrol(foe, grid, PATROL_SPEED)
+        if (isProvoked(foe)) {
+          turnToHero(foe, run)
+          setMood(foe, "windup")
+          break
+        }
         if (seesHeroAhead(foe, run, SIGHT)) setMood(foe, "windup")
         break
       case "windup":

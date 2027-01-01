@@ -123,6 +123,49 @@ describe("the buttress", () => {
     expect(left - CELL).toBeGreaterThan(run.hero.width)
   })
 
+  it("greets whoever it sees with a ram from far away, and only once", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#......@..........g............#
+################################
+`)
+    const goat = goatOf(run)
+    const away = () => Math.abs(goat.x - run.hero.x)
+    run.hero.safeSteps = 10_000
+    playUntil(run, () => mood(run) === "windup", {}, 60)
+    const first = away()
+    playUntil(run, () => mood(run) === "strike")
+    playUntil(run, () => mood(run) === "rest")
+    // It gets as far as whom it has seen.
+    expect(away()).toBeLessThan(first / 3)
+    goat.x = run.hero.x + first
+    playUntil(run, () => mood(run) === "windup", {}, 600)
+    expect(away()).toBeLessThan(first * 0.8)
+  })
+
+  it("whirls round and rams who hits it from behind, but only once", () => {
+    const run = runIn(ROOM)
+    const goat = goatOf(run)
+    goat.health = 1000
+    for (const isFirst of [true, false]) {
+      Object.assign(goat, { x: 10 * CELL, mood: "idle", moodSteps: 0, vx: 0 })
+      standBy(run, "back")
+      const { facing } = goat
+      swing(run)
+      // It is stunned for a moment, and then there is no waiting.
+      play(run, {}, 14)
+      expect(goat.mood === "windup").toBe(isFirst)
+      expect(goat.facing).toBe(isFirst ? -facing : facing)
+      if (!isFirst) return
+      playUntil(run, () => mood(run) === "rest")
+      playUntil(run, () => mood(run) === "idle")
+    }
+  })
+
   it("doesn't ram itself off a ledge", () => {
     const run = runIn(`
 ####################
