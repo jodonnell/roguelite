@@ -1,12 +1,12 @@
 import { expect, it } from "vitest"
 import { isClear } from "@/src/sim/body"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, runIn } from "./play"
 
 /** Castles of families of all ages, some of which have a foe in a place too small for it. */
-const RUNS = [7, 322, 486, 1007, 1200].map((seed) =>
+const RUNS = [3, 7, 322, 486, 1007, 1200].map((seed) =>
   newRun({ seed, gone: seed % 40, part: seed % 5 }),
 )
 
@@ -17,6 +17,7 @@ it("every foe begins in its room, and in no wall of it", () => {
         expect(foe.x).toBeGreaterThan(0)
         expect(foe.x).toBeLessThan(grid[0].length * CELL)
         expect(isClear(foe, grid)).toBe(true)
+        expect(isStoneAt(grid, foe.x, foe.y - 1)).toBe(false)
       }
     }
   }
@@ -45,5 +46,6 @@ it("the small foes that a large one leaves have no home in a slope", () => {
   for (const foe of small) {
     const home = { ...foe, x: foe.homeX, y: foe.homeY }
     expect(isClear(home, grid)).toBe(true)
+    expect(isStoneAt(grid, home.x, home.y - 1)).toBe(false)
   }
 })

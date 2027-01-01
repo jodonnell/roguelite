@@ -16,7 +16,7 @@ import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
 import { breakRide } from "./homeward"
 import { takesHit } from "./gear/powers"
-import { hasSpikes } from "./grid"
+import { hasSpikes, isStoneAt } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
@@ -188,7 +188,8 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
     part.homeY = foe.homeY
     // Beside a slope or a wall there isn't always room for all of them next to each other.
     const home = { ...part, x: part.homeX, y: part.homeY }
-    if (!isClear(home, room.grid)) part.homeX = foe.homeX
+    const isUnder = isStoneAt(room.grid, home.x, home.y - 1)
+    if (isUnder || !isClear(home, room.grid)) part.homeX = foe.homeX
     part.vx = direction * (i + 1) * SPLIT_APART
     part.vy = -SPLIT_UP
     part.stunSteps = STUN_STEPS
