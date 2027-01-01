@@ -44,7 +44,9 @@ const isFollower = ({ bond }: Foe) => !!bond && !bond.isLead
 /** A boss does as it likes, and a foe that harms nobody needs no turn. */
 const isFree = ({ kind, attack, isTied }: Foe) => {
   const { isBoss, helps } = kindOf(kind)
-  return !!isTied || !!isBoss || isHunter({ kind }) || (!!helps && attack === "")
+  return (
+    !!isTied || !!isBoss || isHunter({ kind }) || (!!helps && attack === "")
+  )
 }
 
 const isAttacking = (foe: Foe) =>
