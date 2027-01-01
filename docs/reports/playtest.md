@@ -2,6 +2,16 @@
 
 A critic plays the newest `main` and says what would make it better. The newest round is on top.
 
+## Round 6, at 10fd3c02
+
+_First version, pushed early: still being played, and filled in as I go._
+
+**The most important so far**
+
+1. **Who falls goes on with nothing, heir after heir.** In 8 of 8 families of decent bots that never take the basket, all nine heirs after the first brought home nothing and bought nothing. Of 15 families of beginners that do look for the basket, 12 had six or more such heirs in a row.
+2. **A stray blow calls the hunter.** Its bell hangs amid fights, and any blow rings it.
+3. **Lines lie on top of each other** on the page of the heirs and on the page after a run.
+
 ## Round 5, at 095fc37e
 
 **How it is now.** This is the best it has been: the way deeper gives a run a shape, every room is worth looking at, and the first castle teaches almost without a word.
