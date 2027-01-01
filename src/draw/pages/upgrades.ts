@@ -120,7 +120,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
   /** A hero does what the chosen one brings, over and over. */
   const demo = createDemoStage(hands.comfort)
   demo.view.position.set(PANEL.x, DEMO_Y)
-  const doorName = say("Up to the belfry", GO_PLACE.x, GO_PLACE.y - 22, {
+  const doorName = say("Enter the castle", GO_PLACE.x, GO_PLACE.y - 22, {
     size: 42,
   })
   const setsOut = say("", GO_PLACE.x, GO_PLACE.y + 34, { size: 27 })
