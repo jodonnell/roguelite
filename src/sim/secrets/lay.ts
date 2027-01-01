@@ -44,7 +44,7 @@ export const FIRST_ONES: readonly OddmentName[] = [
 export const FIRST_COUNT = 2
 const FIRST_ROOMS: readonly RoomName[] = ["bandRoom", "guardRoom", "giantTable"]
 /** One that hangs as high as a window that teaches would hide its keys, and is only here. */
-const HANGS_HIGH: readonly OddmentName[] = ["dizzyAunt"]
+const HANGS_HIGH: readonly OddmentName[] = ["dizzyAunt", "shadowJar"]
 const WITHOUT_WINDOWS: readonly RoomName[] = ["giantTable"]
 
 const roomsOf = ({ room, sign, way }: Laid) => [
