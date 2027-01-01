@@ -195,7 +195,7 @@ export const createTitlePage = (hands: Hands): Page => {
           goOn.label.text = `Go on with ${first}`
           const rich =
             gold > 0 ? `, with ${gold.toLocaleString("en")} gold` : ""
-          question.text = `${first} is still in the castle${rich}. To give up this run counts as a fall.`
+          question.text = `${first} is still in the castle${rich}. Giving up counts as dying.`
         }
         const way = isAsking ? 1 : -1
         asking = Math.max(0, Math.min(1, asking + way * seconds * 5))

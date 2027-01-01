@@ -11,7 +11,7 @@ import {
   storeyHigh,
 } from "@/src/session/places"
 import { type CandleName, candleNames, candleOf } from "@/src/sim/candles"
-import { harmBy } from "@/src/sim/candles/candles"
+import { harmBy, sturdinessBy } from "@/src/sim/candles/candles"
 import { mostLit, openCandles } from "@/src/sim/gate"
 import { type Legacy, openParts } from "@/src/sim/legacy"
 import { parts } from "@/src/sim/parts"
@@ -166,19 +166,24 @@ export const createGatePage = (hands: Hands): Page => {
     const sum = lit.reduce((all, one) => all + candleOf(one).riches, 0)
     riches.text = sum > 0 ? `${Math.round(sum * 100)}% more gold in there` : ""
     const harder = Math.round((harmBy(lit.length) - 1) * 100)
-    harm.text = harder > 0 ? `and it hits ${harder}% harder` : ""
+    const sturdier = Math.round((sturdinessBy(lit.length) - 1) * 100)
+    harm.text =
+      harder > 0
+        ? `Enemies hit ${harder}% harder, with ${sturdier}% more health`
+        : ""
+    fitTo(harm, CASTLE.wide)
     const isFull = lit.length >= most
     if (chosen === "go" && most === 0) {
       name.text = parts[0].name
       rule.text =
-        "In by the front door, and through all of the castle. What you find on the way makes you stronger for what is behind."
+        "Begin at the front door. The treasure on the way makes you stronger."
       state.text = ""
     } else if (chosen === "go") {
       name.text = lit.length > 0 ? "It knows you are coming" : "All as it was"
       rule.text =
         lit.length > 0
           ? lit.map((one) => candleOf(one).name).join(", ")
-          : "Each candle makes the castle a little worse, and a little richer. Light as many as you dare, or none."
+          : "Each candle adds a trouble, stronger enemies and more gold. Light as many as you dare, or none."
       state.text =
         most < candleNames.length
           ? `Win with ${most} ${most === 1 ? "candle" : "candles"} lit, and there is a match for one more.`
@@ -187,8 +192,8 @@ export const createGatePage = (hands: Hands): Page => {
     } else if (isGateDoor(chosen)) {
       name.text = parts[partBehind(chosen)].name
       rule.text =
-        "Straight in there. Its foes are bold and carry more gold, but all that could be found on the way there is missed."
-      state.text = lit.length > 0 ? "No candle burns on this way." : ""
+        "Skip what comes before. Enemies there are stronger and carry more gold, but you miss all the treasure on the way."
+      state.text = lit.length > 0 ? "Your candles do nothing on this way." : ""
       state.style.fill = SEA
     } else {
       const candle = candleOf(chosen)

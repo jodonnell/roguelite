@@ -28,7 +28,7 @@ export const mendCrown = (run: Run) => {
 export const eggshellCrown: Find = {
   name: "The Eggshell Crown",
   line: "Everybody bows. Whatever you do, don't bow back.",
-  does: "Every hit is a crit until you're hurt.",
+  does: "Every hit does double damage until you're hurt.",
   more: "The next room mends it.",
   theme: "crits",
   enter: mendCrown,

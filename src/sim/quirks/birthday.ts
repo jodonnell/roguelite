@@ -134,7 +134,8 @@ const stepPresent = (run: Run, one: Present): boolean => {
 
 export const birthday: Quirk = {
   name: "Birthday, Every Day",
-  blurb: "Every enemy leaves a present. Some explode: hit those far away.",
+  blurb:
+    "Every enemy leaves a present. Some tick and explode: hit those far away from you.",
   step(run) {
     const { odd, hero, stats } = run
     if (!odd.presents) {

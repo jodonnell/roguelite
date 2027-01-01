@@ -56,7 +56,8 @@ const march = (run: Run, band: Band) => {
 /** They change nothing. The drawing has them march behind their heir. */
 export const brassBand: Quirk = {
   name: "Has a Brass Band",
-  blurb: "Three mice play along to everything you do. Nobody hired them.",
+  blurb:
+    "Three mice play along to everything you do. It helps nobody. Nobody hired them.",
   react(run) {
     const band = (run.odd.band ??= { walked: 0, beats: 0, notes: 0, still: 0 })
     march(run, band)

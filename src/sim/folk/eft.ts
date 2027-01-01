@@ -99,7 +99,7 @@ export const eft: Folk = {
   ],
   keepsake: {
     name: "The Lucky Moth",
-    does: "It takes the first blow in every castle for you, from now on.",
+    does: "It takes the first hit in every castle for you, from now on.",
     wards: 1,
   },
   remembers: {

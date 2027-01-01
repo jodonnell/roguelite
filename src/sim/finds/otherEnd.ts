@@ -6,7 +6,7 @@ export const otherEnd: Find = {
   name: "The Other End of the String",
   line: "Somebody has to be tied to it.",
   does: "You land behind whoever your loot hits.",
-  more: "Your knives go deep there at once.",
+  more: "Your knives hurt most from there.",
   theme: "crits",
   hero: "magpie",
   on: {

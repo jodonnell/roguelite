@@ -6,8 +6,8 @@ export const brambleGarters: Upgrade = {
   joke: "Not to be worn at dances. Not again.",
   brings: [
     "Every dash hurts who is in its way.",
-    "Your dash hurts half as much more.",
-    "It hurts more, and holds them fast.",
+    "It does 50% more damage.",
+    "Twice the damage, and it stops them for a moment.",
   ],
   branch: "dash",
   place: 1,

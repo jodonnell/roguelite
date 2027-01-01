@@ -4,7 +4,7 @@ export const henWings: Upgrade = {
   name: "A Pair of Wings",
   does: "Hold jump, and fly.",
   joke: "Hens can’t fly. Nobody has told these two.",
-  brings: ["Then glide. Land to rest them."],
+  brings: ["Fly for a moment, then glide. Land to fly again."],
   branch: "plunge",
   place: 4,
   isGreat: true,
