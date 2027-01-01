@@ -13,7 +13,7 @@ import { PROPS } from "./props"
 import { isGoingIn } from "./lordDoors"
 import { type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
-import { rooms } from "./rooms"
+import { type RoomName, rooms } from "./rooms"
 import { type Plan } from "./rooms/template"
 import { isInFullSight } from "./sight"
 import type { Room, Run } from "./state"
@@ -207,6 +207,8 @@ export const sendMore = (
   almanac: Almanac,
   holds: readonly Attraction[],
   part: number,
+  /** Halls in which no second group comes. */
+  inOneGo: readonly RoomName[] = [],
 ) => {
   const { rooms: places } = castle
   // Where there is a champion, it is the end of the fight.
@@ -228,9 +230,9 @@ export const sendMore = (
     const room = built[i]
     const count = secondOf(room)
     // A champion is the end of the fight here too.
-    const waves = hasLord(room)
-      ? []
-      : [drawGuests(keeper, room, count, almanac)]
+    const isOneGo = inOneGo.includes(places[i].template)
+    const waves =
+      hasLord(room) || isOneGo ? [] : [drawGuests(keeper, room, count, almanac)]
     const gates = gatesOf(plans[i], places[i].exits)
     prepare(room, plans[i], { gates, waves, isGuard: true })
   }

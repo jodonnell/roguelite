@@ -28,7 +28,13 @@ import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, LESSONS, MOST_AT_FIRST, THINNED } from "./firstCastle"
+import {
+  FIRST_CASTLE,
+  IN_ONE_GO,
+  LESSONS,
+  MOST_AT_FIRST,
+  THINNED,
+} from "./firstCastle"
 import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -271,7 +277,8 @@ export const startRun = ({
   }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
-  sendMore(court, castle, inside, plans, almanac, holds, part)
+  const inOneGo = isFirst ? IN_ONE_GO : []
+  sendMore(court, castle, inside, plans, almanac, holds, part, inOneGo)
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = isFirst ? [] : first.doors
