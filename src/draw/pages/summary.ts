@@ -7,6 +7,7 @@ import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Feller } from "@/src/sim/feller"
 import type { Run } from "@/src/sim/state"
+import { halfLine } from "@/src/draw/lucky/lines"
 import { takenLine } from "@/src/draw/hunter/telling"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
@@ -146,8 +147,10 @@ const createEnd = (by: Feller | null, says: string) => {
   return view
 }
 
+const LOST = "lost in the castle, with all it had found"
+
 /** What became of its purse, in one line, and how much of it is told. */
-const purseOf = (run: Run, { family }: Legacy) => {
+const purseOf = (run: Run, { family, luck }: Legacy) => {
   const { ending, gold: carried } = run
   // This one is the last of the family by now.
   const { gold, lost = 0, taken } = family[family.length - 1]
@@ -181,7 +184,10 @@ const purseOf = (run: Run, { family }: Legacy) => {
       gold: carried,
       isLost: true,
       isMost: false,
-      says: `lost in the castle, with all it had found${boots}`,
+      says:
+        boots === "" && luck.gold > 0
+          ? (halfLine(luck) ?? LOST)
+          : `${LOST}${boots}`,
     }
   }
   const says = boots ? `Only the ${gold} in its boots came back` : EMPTY
