@@ -374,6 +374,16 @@ const goRound = (state: WarhorseKnack, run: Run) => {
   tell(run, "carousel", 0.2)
 }
 
+/**
+ * One that no lance throws is pushed along on it, and into the next one. Two lords that
+ * it gets in one gallop so have their heads knocked together.
+ */
+const knockTogether = (state: WarhorseKnack, run: Run, foe: Foe) => {
+  const isPushed = ({ id }: Foe) => id !== foe.id && state.ridden.includes(id)
+  if (!run.rooms[run.at].foes.some(isPushed)) return
+  if (kindOf(foe.kind).isTugged?.(foe, run)) tellAt(run, "headsTogether", 0.5)
+}
+
 /** Those on the fork are held in a gallop, round a bend, and up to a blow. */
 const holdOn = (state: WarhorseKnack, run: Run) => {
   if (state.fork.length === 0) return
@@ -593,6 +603,7 @@ export const warhorse: Knack<WarhorseKnack> = {
       blow.push *= RIDE_PUSH
     }
     if (kind !== "knack" || !isOnLance(state, blow.foe)) return
+    knockTogether(state, run, blow.foe)
     if (canFork(run, state, blow.foe)) blow.damage *= LIFTS_FOR
     blow.push *= RIDE_PUSH
     blow.isMighty = isAtFullTilt(state)
