@@ -9,6 +9,7 @@ import { weaponsOf } from "@/src/sim/weapons/rack"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { comeInto, play, playUntil, runIn } from "../play"
+import { foesOf, knacksIn, isFree } from "../look"
 
 const hall = (floor: string, above = "#................#") => `
 ##################
@@ -37,10 +38,7 @@ const start = (floor: string, above?: string): Run => {
   }
   return run
 }
-const foesOf = (run: Run) => run.rooms[run.at].foes
 const yarnOf = (run: Run) => run.hero.knack as Yarn
-const whatOf = (events: ReturnType<typeof play>) =>
-  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 const apart = (a: { x: number }, b: { x: number }) => Math.abs(a.x - b.x)
 
 /** Presses the button once, and lets go of it. */
@@ -48,7 +46,6 @@ const press = (run: Run, keys: Parameters<typeof play>[1]) => [
   ...play(run, keys, 1),
   ...play(run, {}, 1),
 ]
-const isFree = ({ hero }: Run) => hero.move === "free"
 const lunge = (run: Run) => [
   ...press(run, { attack: true }),
   ...playUntil(run, isFree),
@@ -81,7 +78,7 @@ describe("the grandmother's needle", () => {
   it("sews on a foe from afar", () => {
     const run = start("#..@.....c.......#")
     const [foe] = foesOf(run)
-    expect(whatOf(useYarn(run))).toContain("sew")
+    expect(knacksIn(useYarn(run))).toContain("sew")
     expect(yarnOf(run).knots.map((knot) => knot.foe)).toEqual([foe.id])
     expect(yarnOf(run).balls).toBe(MOST_BALLS - 1)
   })
@@ -90,7 +87,7 @@ describe("the grandmother's needle", () => {
     const run = start("#..@...........c.#")
     const [foe] = foesOf(run)
     Object.assign(foe, { kind: "tollcrab", attack: "toll", health: 1500 })
-    expect(whatOf(useYarn(run))).toContain("sew")
+    expect(knacksIn(useYarn(run))).toContain("sew")
     expect(yarnOf(run).knots.map((knot) => knot.foe)).toEqual([foe.id])
   })
 
@@ -178,7 +175,7 @@ describe("foes on one thread", () => {
     sewAll(run)
     const { health } = b
     const before = apart(a, b)
-    expect(whatOf(useYarn(run))).toContain("meet")
+    expect(knacksIn(useYarn(run))).toContain("meet")
     expect(apart(a, b)).toBeLessThan(before / 3)
     expect(b.health).toBeLessThan(health)
     expect(yarnOf(run).knots).toEqual([])
@@ -213,7 +210,7 @@ describe("foes on one thread", () => {
     Object.assign(striking, { facing: 1, mood: "strike", moodSteps: 0 })
     const { health } = still
     const events = playUntil(run, () => yarnOf(run).knots.length === 0)
-    expect(whatOf(events)).toContain("trip")
+    expect(knacksIn(events)).toContain("trip")
     expect(striking.mood).toBe("rest")
     expect(still.health).toBeLessThan(health)
   })
@@ -269,7 +266,7 @@ describe("a foe alone on the thread", () => {
     const [foe] = foesOf(run)
     sewAll(run)
     const events = useYarn(run)
-    expect(whatOf(events)).toContain("arrive")
+    expect(knacksIn(events)).toContain("arrive")
     expect(apart(foe, run.hero)).toBeLessThan(
       heroes.grandmother.stats.reach + foe.width / 2,
     )
@@ -303,25 +300,25 @@ describe("a foe on the thread that stands at her tip already", () => {
   it("needs no tug, so her needle goes on to the next", () => {
     const run = atTip("#..@..c.....c....#")
     const [near, far] = foesOf(run)
-    expect(whatOf(useYarn(run))).toContain("throw")
+    expect(knacksIn(useYarn(run))).toContain("throw")
     expect(yarnOf(run).knots.map(({ foe }) => foe)).toEqual([near.id, far.id])
-    expect(whatOf(useYarn(run))).toContain("meet")
+    expect(knacksIn(useYarn(run))).toContain("meet")
   })
 
   it("is tugged if there is nobody else", () => {
     const run = atTip("#..@..c..........#")
-    expect(whatOf(useYarn(run))).toContain("tug")
+    expect(knacksIn(useYarn(run))).toContain("tug")
   })
 
   it("is tugged if stone is before the next", () => {
     const run = atTip("#..@..c..#..c....#")
-    expect(whatOf(useYarn(run))).toContain("tug")
+    expect(knacksIn(useYarn(run))).toContain("tug")
   })
 
   it("is tugged if she has no yarn left", () => {
     const run = atTip("#..@..c.....c....#")
     yarnOf(run).balls = 0
-    expect(whatOf(useYarn(run))).toContain("tug")
+    expect(knacksIn(useYarn(run))).toContain("tug")
   })
 })
 
@@ -350,7 +347,7 @@ describe("yarn", () => {
       { right: true },
       150,
     )
-    expect(whatOf(events)).toContain("wind")
+    expect(knacksIn(events)).toContain("wind")
     expect(yarnOf(run).balls).toBe(MOST_BALLS)
   })
 
@@ -440,7 +437,7 @@ describe("with another weapon of hers", () => {
     const { x } = run.hero
     press(run, { attack: true })
     const events = play(run, {}, 30)
-    expect(whatOf(events)).not.toContain("riposte")
+    expect(knacksIn(events)).not.toContain("riposte")
     expect(apart(run.hero, { x })).toBeLessThan(CELL)
   })
 })

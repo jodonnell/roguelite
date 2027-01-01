@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import type { Foe } from "@/src/sim/foes/foe"
 import { heroes } from "@/src/sim/heroes"
 import {
   type BellguardKnack,
@@ -10,6 +9,7 @@ import {
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
+import { foeOf, isReady } from "../look"
 
 /*
  * The light of his bell can be saved: what he catches isn't spent by the answer to
@@ -29,8 +29,6 @@ const HALL = `
 `
 
 const bellOf = (run: Run) => run.hero.knack as BellguardKnack
-const foeOf = (run: Run): Foe => run.rooms[run.at].foes[0]
-const isFree = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
 
 /** In a hall where the foe does nothing by itself. */
 const inHall = (light = 0, picture = HALL) => {
@@ -58,7 +56,7 @@ const blow = (run: Run) => {
   const { health } = foe
   play(run, { attack: true }, 1)
   playUntil(run, () => foe.health < health, {}, 40)
-  playUntil(run, isFree)
+  playUntil(run, isReady)
   return health - foe.health
 }
 

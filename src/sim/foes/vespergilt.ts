@@ -3,6 +3,7 @@ import {
   boxOf,
   type Direction,
   isClear,
+  middleOf,
   moveBody,
 } from "@/src/sim/body"
 import { ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
@@ -173,8 +174,6 @@ export const isBat = ({ width }: Pick<Foe, "width">) => width === BAT.width
 
 const between = ([kind, bold]: readonly [number, number], part: number) =>
   kind + (bold - kind) * part
-
-const middleOf = ({ x, y, height }: Foe) => ({ x, y: y - height / 2 })
 
 const ASIDE = [0, 20, -20, 40, -40, 60, -60]
 const UP = [0, -20, 20, -40, 40, -60, 60, -84, 84]

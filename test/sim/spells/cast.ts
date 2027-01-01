@@ -6,6 +6,8 @@ import type { Deed } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "@/test/sim/play"
+export { foeOf } from "../look"
+import { foeOf } from "../look"
 
 export const LONG_HEALTH = 10_000
 
@@ -60,7 +62,6 @@ export const castNext = (run: Run, name: SpellName) => {
   return cast(run)
 }
 
-export const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 export const lostBy = (run: Run) => LONG_HEALTH - foeOf(run).health
 
 /** Presses the key once, and lets it go. */

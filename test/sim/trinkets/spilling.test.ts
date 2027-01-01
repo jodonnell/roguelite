@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { hurtHero } from "@/src/sim/hurt"
-import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import {
   calm,
@@ -11,8 +10,8 @@ import {
   magpieIn,
   pressKnack,
 } from "./magpie"
+import { isReady } from "../look"
 
-const isFree = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
 const spill = () => {
   const run = magpieIn("#.........@.........#")
   give(run, "brass", "bell")
@@ -25,7 +24,7 @@ describe("loot that a hit knocks out of the collar", () => {
   it("lies there, and can be snatched up again", () => {
     const run = spill()
     expect(collarOf(run)).toEqual([])
-    playUntil(run, isFree)
+    playUntil(run, isReady)
     playUntil(run, () => knackOf(run).spilled.every(({ vy }) => vy === 0))
     for (const { x } of knackOf(run).spilled) {
       run.hero.x = x

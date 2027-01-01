@@ -1,45 +1,29 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { nextPlace } from "@/src/session/feathers"
 import { createGame, type Game } from "@/src/session/game"
 import { wardrobePlaces } from "@/src/session/wardrobe"
 import { PRICES, type Wardrobe } from "@/src/sim/gear/wardrobe"
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import type { SaveStorage } from "@/src/session/save"
 import { createOldFamily } from "@/test/sim/family"
+import { fakeStorage } from "./fakeStorage"
+import { choose, press } from "./playing"
 
-let saved: string | null
-const storage = {
-  getItem: (key: string) => (key === "legacy" ? saved : null),
-  setItem: (key: string, text: string) => {
-    if (key === "legacy") saved = text
-  },
-}
+let storage: SaveStorage
 beforeEach(() => {
-  saved = null
+  storage = fakeStorage()
 })
-
-const wait = (game: Game, steps: number) => {
-  for (let i = 0; i < steps; i += 1) game.step(NO_BUTTONS)
-}
-const press = (game: Game, button: keyof Buttons) => {
-  while (!game.isSettled) wait(game, 1)
-  game.step({ ...NO_BUTTONS, [button]: true })
-  game.step(NO_BUTTONS)
-}
-const choose = (game: Game, what: Parameters<Game["choose"]>[0]) => {
-  while (!game.isSettled) wait(game, 1)
-  game.choose(what)
-}
 
 /** A family with this in its wardrobe, past the title. */
 const open = (gear: Partial<Wardrobe>, more: Partial<Legacy> = {}) => {
   const fresh = createLegacy(5)
-  saved = JSON.stringify({
+  const legacy = {
     ...fresh,
     family: createOldFamily().family,
     ...more,
     gear: { ...fresh.gear, ...gear },
-  })
+  }
+  storage.setItem("legacy", JSON.stringify(legacy))
   const game = createGame({ storage, seed: 5 })
   press(game, "confirm")
   return game
@@ -88,7 +72,9 @@ describe("the wardrobe", () => {
     expect(legacy.gear.has.wrongKeys).toBe(0)
     expect(Object.values(legacy.gear.outfit)).toContain("wrongKeys")
     expect(legacy.gold).toBe(0)
-    expect(JSON.parse(saved ?? "").gear.has.wrongKeys).toBe(0)
+    expect(JSON.parse(storage.getItem("legacy") ?? "").gear.has.wrongKeys).toBe(
+      0,
+    )
     press(game, "confirm")
     expect(legacy.gear.outfit).toEqual({})
   })

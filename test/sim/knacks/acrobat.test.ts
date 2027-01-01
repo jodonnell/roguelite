@@ -8,12 +8,12 @@ import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { alone, foesOf, put } from "./arena"
 import { shoot as shootAt } from "./deeds"
+import { isFree } from "../look"
 
 /** Nothing moves it by itself, and it looks at the hero, who is at its left. */
 const still = (run: Run, aside: number, kind: FoeName = "candleback") =>
   Object.assign(put(run, kind, aside), { mood: "rest", moodSteps: -10_000 })
 
-const isFree = ({ hero }: Run) => hero.move === "free"
 const isMoving = ({ freeze }: Run) => freeze === 0
 
 /** What the first blow takes from the foe, with the attack held. */

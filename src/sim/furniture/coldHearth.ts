@@ -1,7 +1,7 @@
 import { goIn } from "@/src/sim/hidden/goIn"
 import { isPeaceful } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import { type FurnitureKind, type Piece, tell } from "./piece"
+import { type FurnitureKind, type Piece, tell, turnBy } from "./piece"
 
 export const HEARTH = { width: 250, height: 250 }
 /** How far from its middle one still stands in the fire, if there were one. */
@@ -27,10 +27,7 @@ export const coldHearth: FurnitureKind = {
       Math.abs(hero.vx) < 1
     if (run.hidden.going) return
     if (isLooking && piece.turn === 0) tell(run, piece, "draws")
-    piece.turn = Math.max(
-      0,
-      Math.min(1, piece.turn + (isLooking ? 1 : -1.6) / DRAWS_STEPS),
-    )
+    turnBy(piece, (isLooking ? 1 : -1.6) / DRAWS_STEPS)
     if (piece.turn >= 1) goIn(piece, run)
   },
 }

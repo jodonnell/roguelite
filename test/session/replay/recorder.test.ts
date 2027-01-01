@@ -8,6 +8,7 @@ import type { Run } from "@/src/sim/state"
 import { createOldFamily } from "@/test/sim/family"
 import { fakeStorage } from "../fakeStorage"
 import { record, throughFile } from "./written"
+import { wait, runOf } from "../playing"
 
 const setup = () => {
   const { recorder, all } = record()
@@ -16,16 +17,9 @@ const setup = () => {
   game.legacy.gold = 5000
   return { game, recorder, all }
 }
-const wait = (game: Game, steps: number) => {
-  for (let i = 0; i < steps; i += 1) game.step(NO_BUTTONS)
-}
 const press = (game: Game, button: keyof Buttons) => {
   wait(game, 30)
   game.step({ ...NO_BUTTONS, [button]: true })
-}
-const runOf = ({ screen }: Game): Run => {
-  if (screen.name !== "run") throw new Error(`On the screen ${screen.name}`)
-  return screen.run
 }
 /** From the title through the pages into the castle. */
 const toRun = (game: Game) => {

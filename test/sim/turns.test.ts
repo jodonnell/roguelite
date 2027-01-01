@@ -7,6 +7,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { landsApart, turnsIn } from "@/src/sim/turns"
 import { play, runIn } from "./play"
+import { foesOf } from "./look"
 
 const HALL = `
 ################################
@@ -32,7 +33,6 @@ const fight = (names: readonly FoeName[]) => {
   })
   return run
 }
-const foesOf = (run: Run) => run.rooms[run.at].foes
 
 type Begun = Readonly<{ foe: Foe; step: number }>
 

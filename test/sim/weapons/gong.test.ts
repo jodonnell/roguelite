@@ -7,11 +7,9 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { LOUDEST } from "@/src/sim/weapons/ways/gong"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, EMPTY, HALL, lostBy, wield } from "./wield"
+import { isFree, craftsIn } from "../look"
 
 const gongOf = (run: Run) => craftIn(run.hero, "gong")
-const isFree = ({ hero }: Run) => hero.move === "free"
-const whats = (events: ReturnType<typeof play>) =>
-  events.flatMap((event) => (event.type === "craft" ? [event.what] : []))
 
 /** Somebody hits the hero from this side, and it isn't safe from that. */
 const beHit = (run: Run, side: 1 | -1 = 1) => {
@@ -124,7 +122,7 @@ describe("the offended gong", () => {
     launch(run, { look: "ball", x: from, y: y - 40, ...flies })
     const events = play(run, { attack: true }, 1)
     events.push(...play(run, {}, 20))
-    expect(whats(events)).toContain("rings")
+    expect(craftsIn(events)).toContain("rings")
     expect(run.shots).toEqual([])
   })
 })

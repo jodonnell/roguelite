@@ -6,6 +6,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
+import { foeOf } from "../look"
 
 /*
  * Some foes go through with their first attack, whatever hits them: so they get to what
@@ -16,7 +17,6 @@ const eager = Object.entries(foes).filter(
   ([, kind]) => (kind as FoeKind).isEager,
 ) as [FoeName, FoeKind][]
 
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 const roomWith = ({ mark }: FoeKind) => {
   const run = runIn(`
 ############################

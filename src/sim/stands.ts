@@ -66,18 +66,27 @@ export const isInRoom = ({ screens }: Room, column: number, row: number) =>
     isSameScreen(screen, screenAt(column * CELL, row * CELL)),
   )
 
+/** The middle of each cell, this far from the walls, on which something fits. */
+export const spotsIn = (
+  room: Room,
+  fromWall: number,
+  fits: (column: number, row: number) => boolean,
+): Place[] =>
+  room.grid.flatMap((cells, row) =>
+    cells.flatMap((_, column) => {
+      const spot = { x: (column + 0.5) * CELL, y: row * CELL }
+      const isInside = column >= fromWall && column < cells.length - fromWall
+      return isInside && fits(column, row) && !isOnThreshold(room, spot)
+        ? [spot]
+        : []
+    }),
+  )
+
 /** All floors on which something can be put down, clear of all these things. */
 export const placesIn = (room: Room, things: readonly Box[] = []): Place[] =>
-  room.grid.flatMap((cells, row) =>
-    cells
-      .flatMap((_, column) => {
-        const isInside =
-          column >= FROM_WALL && column < cells.length - FROM_WALL
-        return isInside &&
-          isInRoom(room, column, row) &&
-          canStand(room, things, column, row)
-          ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
-          : []
-      })
-      .filter((place) => !isOnThreshold(room, place)),
+  spotsIn(
+    room,
+    FROM_WALL,
+    (column, row) =>
+      isInRoom(room, column, row) && canStand(room, things, column, row),
   )

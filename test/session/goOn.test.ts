@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import type { SaveStorage } from "@/src/session/save"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { writeDown } from "@/src/sim/writeDown"
 import { createOldFamily } from "../sim/family"
+import { wait, press, runOf } from "./playing"
 
 let texts: Map<string, string>
 let storage: SaveStorage
@@ -18,18 +18,6 @@ beforeEach(() => {
 })
 
 const open = (version = "one") => createGame({ storage, seed: 5, version })
-const wait = (game: Game, steps: number) => {
-  for (let i = 0; i < steps; i += 1) game.step(NO_BUTTONS)
-}
-const press = (game: Game, button: keyof Buttons) => {
-  wait(game, 60)
-  game.step({ ...NO_BUTTONS, [button]: true })
-  game.step(NO_BUTTONS)
-}
-const runOf = ({ screen }: Game): Run => {
-  if (screen.name !== "run") throw new Error(`On the screen ${screen.name}`)
-  return screen.run
-}
 const titleOf = ({ screen }: Game) => {
   if (screen.name !== "title") throw new Error(`On the screen ${screen.name}`)
   return screen

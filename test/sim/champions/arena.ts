@@ -7,6 +7,7 @@ import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { createFoe } from "@/src/sim/stepFoes"
 import { playUntil, runIn } from "../play"
+export { foesOf } from "../look"
 
 const HALL = `
 ################################
@@ -20,8 +21,6 @@ const HALL = `
 #..............@...............#
 ################################
 `
-
-export const foesOf = (run: Run) => run.rooms[run.at].foes
 
 type Options = Readonly<{
   /** How many cells to the right of the hero it is, and how many above. */

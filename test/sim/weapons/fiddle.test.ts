@@ -5,8 +5,8 @@ import type { Run } from "@/src/sim/state"
 import { plantAt } from "@/test/sim/knacks/deeds"
 import { play, playUntil } from "@/test/sim/play"
 import { HALL, wield } from "./wield"
+import { isFree } from "../look"
 
-const isFree = ({ hero }: Run) => hero.move === "free"
 const KEYS = { high: { up: true }, level: {}, low: { down: true } } as const
 type Note = keyof typeof KEYS
 

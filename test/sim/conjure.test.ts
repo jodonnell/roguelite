@@ -7,9 +7,9 @@ import type { Spell } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 import { cast, deedsOf, EMPTY, foeOf, HALL, holding } from "./spells/cast"
+import { isFree } from "./look"
 
 const names = Object.keys(spells) as SpellName[]
-const isFree = ({ hero }: Run) => hero.move === "free"
 
 /** Puts the foe right before the hero, and strikes it once. */
 const strikeOnce = (run: Run) => {

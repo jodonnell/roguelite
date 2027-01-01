@@ -7,31 +7,19 @@ import { PAIL_FULL } from "@/src/sim/furniture/leak"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { SOOT } from "@/src/sim/furniture/sootShape"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { createHero } from "@/src/sim/hero"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
-import type { Input } from "@/src/sim/input"
-import { createKnack } from "@/src/sim/knack"
 import { rooms } from "@/src/sim/rooms"
 import { lowSecrets } from "@/src/sim/secrets/low"
 import { LOW_EACH } from "@/src/sim/secrets/low/lay"
 import { LOW_IN, LOW_NAMES, type LowName } from "@/src/sim/secrets/low/names"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { newRun, play, playUntil, runIn } from "../../play"
+import { newRun, play, playUntil } from "../../play"
+import { openHall, press, walkTo } from "../openHall"
 import { goTo } from "../hide"
 
 const HEROES = Object.keys(heroes) as HeroName[]
-
-const row = (start: string, floor = "") => `${start}${floor.padEnd(62, ".")}#`
-const HALL = [
-  "#".repeat(64),
-  ...Array.from({ length: 11 }, () => row("#")),
-  row("L"),
-  row("L"),
-  row("L", "...@"),
-  ...Array.from({ length: 3 }, () => "#".repeat(64)),
-].join("\n")
 
 const PIECES: Readonly<Record<LowName, FurnitureName>> = {
   leak: "leak",
@@ -49,14 +37,7 @@ const findIn = (run: Run, room: number, kind: FurnitureName): Piece => {
 
 /** One open hall with this in it. */
 const hallWith = (kind: LowName, hero: HeroName = "bellguard", seed = 1) => {
-  const { stats } = heroes[hero]
-  const run = runIn(HALL, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
-    stats,
-  })
-  const { x, y } = run.hero
-  run.hero = createHero(x, y, run.stats, createKnack(hero, run.stats))
-  run.hero.isGrounded = true
+  const run = openHall(hero)
   run.gear.lying = []
   const keeper = { random: seed * 7919 }
   const isLaid = lowSecrets[kind].lay({ run, keeper, rooms: [run.at] })
@@ -87,27 +68,8 @@ const castleWith = (kind: LowName, from = 1) => {
 const found = (events: Run["events"]) =>
   events.flatMap((event) => (event.type === "lowSecret" ? [event.what] : []))
 
-const walkTo = (run: Run, x: number): Run["events"] => {
-  const events: Run["events"] = []
-  for (let i = 0; i < 4; i += 1) {
-    const near = run.stats.speed * (i === 0 ? 3 : 1)
-    const keys = { right: run.hero.x < x, left: run.hero.x > x }
-    events.push(
-      ...playUntil(run, ({ hero }) => Math.abs(hero.x - x) <= near, keys, 1500),
-      ...playUntil(
-        run,
-        ({ hero }) => Math.abs(hero.vx) < 0.5 && hero.isGrounded,
-      ),
-    )
-  }
-  return events
-}
 const face = (run: Run, way: number) =>
   play(run, way > 0 ? { right: true } : { left: true }, 1)
-const press = (run: Run, keys: Partial<Input>, steps = 50) => [
-  ...play(run, keys, 2),
-  ...play(run, {}, steps),
-]
 const standBy = ({ hero }: Run, x: number, y: number) =>
   Object.assign(hero, { x, y, wasX: x, wasY: y, vx: 0, vy: 0 })
 
