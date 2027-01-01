@@ -37,6 +37,7 @@ import { isOpenTo } from "@/src/sim/hunter/roads"
 import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { lowSecretScenes } from "./lowSecrets"
+import { filmsOfArms } from "./arms"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
@@ -1241,6 +1242,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...bargainScenes,
   ...thornScenes,
   ...moveFilms,
+  ...filmsOfArms({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
   ...hoardFilms,
@@ -1619,25 +1621,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         return { right: at < 78, dash: at > 74 && at < 78 }
       },
       steps: 170,
-    }),
-  gong: () =>
-    fightWith("gong", {
-      stage(run) {
-        put(run, "biter", { away: 4, health: 70 }).stunSteps = 0
-        put(run, "candleback", { away: -3, health: 14 }).stunSteps = 999
-        put(run, "candleback", { away: 6, health: 20 }).stunSteps = 999
-        Object.assign(run.hero, { safeSteps: 0 })
-      },
-      // It waits for the lunge, and is there. It was hit twice before.
-      press(at, run) {
-        const [foe] = run.rooms[run.at].foes
-        const isComing = foe?.mood === "strike" && foe.moodSteps === 13
-        return { attack: [18, 58].includes(at) || isComing }
-      },
-      after(at, run) {
-        if (at === 22 || at === 62) hurtHero(run, 8, run.hero.x + 60)
-      },
-      steps: 200,
     }),
   spell: () =>
     inRoom({
