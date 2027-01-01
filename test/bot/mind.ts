@@ -250,6 +250,11 @@ const WASTED = 0.3
 /** That they go for whoever struck at her is worth more than it costs to fetch them. */
 const AVENGED_WORTH = 10
 const TO_GUARD = 3
+/** What it is worth to run over one that lies there, and more if that makes a wall. */
+const FETCHED = 2.5
+const MAKES_WALL = 4
+/** Those that it only thinks away lie nowhere, and can't be fetched. */
+const NOWHERE = -1000
 /** With less than this left it wants to put on more of it. */
 const HONEY_LOW = 60
 
@@ -269,20 +274,34 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
   const { hero } = mind
   const { bees } = knack
   const away = (bee: Bee | undefined) => {
-    if (bee) Object.assign(bee, { task: "down", taskSteps: 0 })
+    if (bee) Object.assign(bee, { task: "down", taskSteps: NOWHERE })
   }
   // Nobody is there in its thoughts, so those that are out would come home.
   for (const bee of bees) {
     if (bee.task === "out" || bee.task === "sting") away(bee)
   }
   const isThere = ({ task }: Bee) => task === "home" || task === "carry"
+  const lying = new Set(
+    bees.filter((bee) => bee.taskSteps >= 0 && bee.task === "down"),
+  )
+  const fetch = () => {
+    let worth = 0
+    for (const bee of lying) {
+      if (!isThere(bee)) continue
+      lying.delete(bee)
+      const isWall = bees.filter(isThere).length === TO_GUARD
+      worth += FETCHED + (isWall ? MAKES_WALL : 0)
+    }
+    return worth
+  }
   let strokes = hero.swings
   let dabbed: Box | null = null
   return {
     dab: () => dabbed,
     step(foes) {
       dabbed = null
-      if (hero.swings === strokes) return 0
+      const fetched = fetch()
+      if (hero.swings === strokes) return fetched
       strokes = hero.swings
       // Who hangs right over her isn't ahead, unless she holds up as she points.
       const meant = pointedAt(hero, foes)
@@ -298,9 +317,10 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
       const honey = near.some(isLow) ? worth * HONEYED : 0
       for (const { id } of near) knack.honey[id] = mind.step + HONEY_STEPS
       const next = bees.find(isThere)
-      if (heard.length === 0 || !next) return honey || -0.5
+      if (heard.length === 0 || !next) return fetched + (honey || -0.5)
       away(next)
       return (
+        fetched +
         honey +
         (heard.some(({ id }) => hasHoney(knack, mind.step, id))
           ? worth * HONEYED
