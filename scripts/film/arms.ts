@@ -1,5 +1,3 @@
-import type { FoeName } from "@/src/sim/foes"
-import type { Foe } from "@/src/sim/foes/foe"
 import { statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
@@ -7,7 +5,7 @@ import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
 import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
-import type { Scene } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /*
  * Each weapon that only one hero can use, among some who stand there: "arms-gong".
@@ -21,16 +19,6 @@ type Take = Readonly<{
   after?: (at: number, run: Run) => void
   steps: number
 }>
-type Tools = Readonly<{
-  inRoom: (take: Take) => Scene
-  alone: (run: Run) => void
-  put: (
-    run: Run,
-    kind: FoeName,
-    where: { away: number; health: number; up?: number },
-  ) => Foe
-}>
-
 /** Taps the key again and again, from one step until another. */
 const taps =
   (from: number, until: number, every: number) =>
@@ -160,29 +148,28 @@ const AWAY: Partial<Record<HeroName | WeaponName, readonly number[]>> = {
   pretzel: [3, 5.5, 8.5, -3.2],
 }
 
-export const filmsOfArms = ({ inRoom, alone, put }: Tools) => {
-  const filmOf = (weapon: WeaponName) => () => {
-    const hero = weaponOf(weapon).hero
-    return inRoom({
-      hero,
-      stage(run) {
-        alone(run)
-        run.hunter = null
-        run.weapon = weapon
-        run.stats = statsOf(run.heir, {}, { weapon })
-        run.hero.safeSteps = 0
-        for (const away of AWAY[weapon] ??
-          AWAY[hero] ?? [2.4, 4.6, 7.4, -3.2]) {
-          const foe = put(run, "sloshpot", { away, health: 90 })
-          foe.stunSteps = 999
-        }
-      },
-      press: (at) => ({ attack: taps(14, 150, 24)(at) }),
-      steps: 190,
-      ...ALL[weapon],
-    })
-  }
-  return Object.fromEntries(
+const filmOf = (weapon: WeaponName) => () => {
+  const hero = weaponOf(weapon).hero
+  return inRoom({
+    hero,
+    stage(run) {
+      alone(run)
+      run.hunter = null
+      run.weapon = weapon
+      run.stats = statsOf(run.heir, {}, { weapon })
+      run.hero.safeSteps = 0
+      for (const away of AWAY[weapon] ?? AWAY[hero] ?? [2.4, 4.6, 7.4, -3.2]) {
+        const foe = put(run, "sloshpot", { away, health: 90 })
+        foe.stunSteps = 999
+      }
+    },
+    press: (at) => ({ attack: taps(14, 150, 24)(at) }),
+    steps: 190,
+    ...ALL[weapon],
+  })
+}
+
+export const armsFilms: Readonly<Record<string, () => Scene>> =
+  Object.fromEntries(
     weaponNames.map((weapon) => [`arms-${weapon}`, filmOf(weapon)]),
   )
-}

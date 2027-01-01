@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { canTie } from "@/src/sim/wild/ribbon"
 import type { WildName } from "@/src/sim/wild/wild"
 import { type Bot, createBot, LEVELS } from "../../test/bot/bot"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /* The ideas that are only tried out, as a bot plays them from the first step of a run. */
 

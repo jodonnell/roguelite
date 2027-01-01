@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { postsOf } from "@/src/sim/furniture/washLine"
 import { CELL } from "@/src/sim/grid"
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, round, spot, wash } from "../glass/brush"
 import { ICE } from "../glass/edges"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
@@ -53,7 +53,7 @@ const longJohns: Glass = [
       round: 9,
       strokes: [
         line([0, 4, 0, 62], 3),
-        ...[14, 30, 46].map((y) => spot(ring(6, y, 2.6).slice(0, 24), "ink")),
+        ...[14, 30, 46].map((y) => spot(round(6, y, 2.6), "ink")),
       ],
     },
   },
@@ -116,7 +116,7 @@ const post = (high: number): Glass => [
   },
   // What the line is wound about: whoever strikes it lets the line go.
   {
-    points: ring(0, 40, 21).slice(0, 24),
+    points: round(0, 40, 21),
     colors: ["#ffcf5a", "#e8943a"],
     light: 1.3,
     cut: (x, y) => (Math.hypot(x, y - 40) < 9 ? 1 : 0),

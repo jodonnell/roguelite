@@ -4,6 +4,7 @@ import {
   alongLines,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -122,19 +123,17 @@ const face = ({ look, isRaging = false, gapes = 0 }: Face): Glass => {
     dark: NIGHT,
     pupil: isRaging ? "#e81c10" : undefined,
   }
-  const fluff = ring(0, 0, 1)
-    .slice(0, 24)
-    .flatMap((_, i, all) => {
-      if (i % 2) return []
-      const turn = Math.atan2(all[i + 1], all[i])
-      const next = turn + Math.PI / 12
-      return [
-        Math.cos(turn) * 54,
-        Math.sin(turn) * 48,
-        Math.cos(next) * 42,
-        Math.sin(next) * 38,
-      ]
-    })
+  const fluff = round(0, 0, 1).flatMap((_, i, all) => {
+    if (i % 2) return []
+    const turn = Math.atan2(all[i + 1], all[i])
+    const next = turn + Math.PI / 12
+    return [
+      Math.cos(turn) * 54,
+      Math.sin(turn) * 48,
+      Math.cos(next) * 42,
+      Math.sin(next) * 38,
+    ]
+  })
   const mouth: Shape[] =
     gapes > 0
       ? [
@@ -359,7 +358,7 @@ export const hatboa: FoeGlass = {
         bow(-1),
         bow(1),
         {
-          points: ring(0, -3, 8).slice(0, 24),
+          points: round(0, -3, 8),
           colors: [RIBBON],
           light: 1.3,
           outer: 4,

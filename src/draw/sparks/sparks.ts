@@ -1,6 +1,6 @@
 import { Container, type Particle, type PointData } from "pixi.js"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
-import { mix } from "../between"
+import { chance, mix } from "../between"
 import { amongFew } from "./few"
 import { createPieces } from "./pieces"
 import { type Piece, sparkSheet } from "./sheet"
@@ -112,7 +112,6 @@ const DUST = ["#c9c4ea", "#a49cd0", "#ded6e6"]
 const COIN = "#ffd24a"
 const FULL = Math.PI * 2
 
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
 const easeOut = (part: number) => 1 - (1 - part) ** 3
 const pick = (colors: Colors, i: number) => colors[i % colors.length]
 

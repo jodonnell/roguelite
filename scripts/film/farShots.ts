@@ -1,8 +1,7 @@
 import { stepRun } from "@/src/sim/run"
 import { NO_INPUT } from "@/src/sim/input"
 import { hasty, inHaste } from "./haste"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /*
  * Hits that nobody saw coming, from `npm run far`: the same keys by any copy of the game,

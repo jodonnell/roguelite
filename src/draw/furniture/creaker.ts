@@ -1,6 +1,6 @@
 import { Container } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
-import { line, ring, spot } from "../glass/brush"
+import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { createSpring } from "../spring"
@@ -24,9 +24,7 @@ const board: Glass = [
       strokes: [
         line([-50, 6, -20, 9, 4, 6], 2.4, { strength: 0.6 }),
         line([14, 8, 34, 10, 52, 7], 2.4, { strength: 0.6 }),
-        ...[-47, -40, 2, 15, 48].map((x) =>
-          spot(ring(x, 5, 2.8).slice(0, 24), "ink"),
-        ),
+        ...[-47, -40, 2, 15, 48].map((x) => spot(round(x, 5, 2.8), "ink")),
       ],
     },
   },

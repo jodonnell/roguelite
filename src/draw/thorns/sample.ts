@@ -1,6 +1,6 @@
 import { Container } from "pixi.js"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import { blot } from "../shots"
+import { blot } from "../shots/blot"
 import { withHalo } from "../shots/shotView"
 import { DANGER } from "../danger/hot"
 import { createCrowd } from "../things/crowd"

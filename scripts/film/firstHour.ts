@@ -14,8 +14,7 @@ import type { Run } from "@/src/sim/state"
 import { createOldFamily } from "@/test/sim/family"
 import { newRun } from "@/test/sim/play"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /* What somebody sees in the first hour who has never played it. */
 

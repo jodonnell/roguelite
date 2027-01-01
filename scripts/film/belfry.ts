@@ -7,7 +7,7 @@ import { createLegacy } from "@/src/sim/legacy"
 import { LAST_PART } from "@/src/sim/parts"
 import { runInRoom } from "../sheets/runs"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /** Who or what has felled them, one after the other. */
 const FELLERS: readonly (readonly [Feller, number])[] = [

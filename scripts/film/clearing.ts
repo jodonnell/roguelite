@@ -5,8 +5,7 @@ import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { runInRoom } from "../sheets/runs"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /* A room is cleared, for `npm run film cleared`: in time, a little late, and far too late. */
 
