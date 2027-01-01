@@ -4,12 +4,8 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { heroOf } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 
-/** Nobody feels this before a spell is found. */
-const WAITS: readonly UpgradeName[] = ["dogEar"]
-
 /** Whether who sets out now will notice it in the next fight. */
 const isFelt = (name: UpgradeName, hero: HeroName): boolean => {
-  if (WAITS.includes(name)) return false
   const { branch, hatches, levels }: Upgrade = upgrades[name]
   const isForIt = [null, hero].includes(heroOf(name))
   // What can be bought without end brings only a little each time.

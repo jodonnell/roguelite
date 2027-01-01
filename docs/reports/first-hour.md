@@ -31,7 +31,7 @@ Left alone, as asked: that heirs 2 to 6 get less far (part-1).
 ## To change in AGENTS.md
 
 - Under "A room": "A window that teaches (`src/draw/lessons/`) needs room for its keys: `lessons.test.ts` says what is in the way."
-- Under "An upgrade": "The hen opens on the dearest that is felt: one that does nothing yet goes into `WAITS` in `lead.ts`."
+- Under "An upgrade": "The hen opens on the dearest that is felt in the next fight: `isFelt` in `src/session/lead.ts` says which."
 
 ## Left to do
 
