@@ -73,7 +73,7 @@ const resultOf = (run: Run): Replay["result"] => {
 /** The writing of one run. */
 const createRecord = (
   start: Replay["start"],
-  about: Pick<Replay, "at" | "version" | "day" | "before">,
+  about: Pick<Replay, "at" | "version" | "day" | "debug" | "before">,
   first: Run,
 ) => {
   const tape = createTape()
@@ -173,12 +173,18 @@ export const createRecorder = ({
   let isBroken = false
 
   const begin = (screen: Extract<Screen, { name: "run" }>) => {
-    const { run, day } = screen
+    const { run, day, debug } = screen
     const options = starts.get(run)
     const start = options ? { options } : { run: writeDown(run) }
     record = createRecord(
       start,
-      { at: now(), version, ...(day && { day }), before: pages.take() },
+      {
+        at: now(),
+        version,
+        ...(day && { day }),
+        ...(debug && { debug }),
+        before: pages.take(),
+      },
       run,
     )
     over = null

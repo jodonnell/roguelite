@@ -2,6 +2,7 @@ import type { Game, Screen } from "@/src/session/game"
 import { createBindings } from "@/src/session/bindings"
 import { createButtons, NO_BUTTONS } from "@/src/session/buttons"
 import { createKeyNames } from "@/src/session/keyNames"
+import { createDebugDesk } from "@/src/session/debug"
 import { createComfort } from "@/src/session/comfort"
 import { createMenu, type Menu } from "@/src/session/menu"
 import type { Hands } from "@/src/draw/pages/page"
@@ -37,6 +38,7 @@ export const createHands = (page: () => Menu["page"] = () => null): Hands => {
     press: nothing,
     choose: nothing,
     volume,
+    debug: createDebugDesk(storage),
     comfort,
     bindings,
     fullScreen,
@@ -58,5 +60,6 @@ export const gameWith = (
   goAway: nothing,
   open: nothing,
   leave: nothing,
+  tryOut: nothing,
   choose: nothing,
 })
