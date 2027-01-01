@@ -165,6 +165,10 @@ const besiege = (
   prepare(room, plan, { gates: gatesOf(plan, exits), waves, hasLord: isLed })
 }
 
+const secondOf = ({ boldness, screens }: Room) =>
+  Math.round(byBoldness(boldness, ...SECOND)) +
+  (screens.length > SECOND_LEAST_SCREENS ? 1 : 0)
+
 const hasLord = ({ foes }: Room) => foes.some(({ reign }) => reign)
 
 /** Whether waves can come to a room: some of its foes stand on a floor. */
@@ -221,7 +225,7 @@ export const sendMore = (
     .filter((i) => rooms[places[i].template].kind === "hall" && isFit(built[i]))
   for (const i of part === 0 ? guarded.slice(0, MOST_GUARDS) : []) {
     const room = built[i]
-    const count = Math.round(byBoldness(room.boldness, ...SECOND))
+    const count = secondOf(room)
     // A champion is the end of the fight here too.
     const waves = hasLord(room)
       ? []
@@ -235,9 +239,7 @@ export const sendMore = (
     const isKind = room.boldness === 0
     const isSmall = room.screens.length < SECOND_LEAST_SCREENS
     if (room.siege || isKind || isSmall) continue
-    const count =
-      Math.round(byBoldness(room.boldness, ...SECOND)) +
-      (room.screens.length > SECOND_LEAST_SCREENS ? 1 : 0)
+    const count = secondOf(room)
     const second = drawGuests(keeper, room, count, almanac)
     prepare(room, plans[i], { gates: [], waves: [second] })
   }

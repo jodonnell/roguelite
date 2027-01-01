@@ -101,7 +101,7 @@ const build = (
   const { furniture }: RoomTemplate = templates[kind]
   const room = createRoom(plan, [plan.doors[door]], startColor, furniture)
   room.riches = run.rooms[host].riches
-  room.boldness = boldnessAt(away + 1, run.castle, undefined, run.part)
+  room.boldness = boldnessAt(away + 1, run.castle, run.part)
   // It is painted with its door, but has none that anybody could know of.
   room.painted = { grid: room.grid, doors: room.doors }
   room.doors = []

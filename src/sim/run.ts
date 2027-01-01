@@ -248,7 +248,7 @@ export const startRun = ({
       i === castle.boss ||
       i === castle.lodger ||
       LESSONS.includes(template)
-    room.boldness = isKind ? 0 : boldnessAt(away, castle, gone, part)
+    room.boldness = isKind ? 0 : boldnessAt(away, castle, part)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded, more, part })
     room.riches *= richesOf(candles)
   })

@@ -37,7 +37,7 @@ export const LESSONS: readonly RoomName[] = [
 ]
 
 /** No room of it has more foes than this. */
-export const MOST_AT_FIRST = 6
+export const MOST_AT_FIRST = 7
 /**
  * So is it for the heir after this one. But there some come along, which don't yet in the
  * first castle, and so it is a step up all the same.
