@@ -31,12 +31,24 @@ that it is about go red first and shake. So his mood is seen on every screen, ri
 | **Scratches**: a sleeve sweeps over a row | The cuff comes out at one side, feels about, draws back | **Strike the cuff** as it comes: it gets a knot. Or jump, and the sleeve is a bridge |
 | **Leans** to one side and snaps back | All of him creaks over, with everything on him, and holds still | As he hangs over, the lids of both locks swing open: blows count twice. **Be in the air** as he snaps back |
 | **Drops mothballs** down his front | Dust falls where they will come, from the very top          | They hop from drawer to drawer: **strike one up**, and it goes back into him |
-| At the hat: **bites** | The lip sinks, his eyes narrow                                      | Off the lip before it shuts; his **tongue**, a tie, hangs out after it: strike it |
+| At the hat: **his lip** is a drawer as well | The lip rattles, his eyes narrow                    | Off it before it shuts, or a plunge on it: he gasps, and keeps the lip    |
 
 **Shaken off** means: a light blow, and down onto the next open drawer, or the moulding. At most one storey, and mostly two steps.
-**The top:** the whole of him is shown once, from the hat to the floor, and then one stands on his lip before two eyes as large as oneself. Behind
-him the window shows the roofs from above. **The end:** each drawer shoots open from below to the top, and three hundred years of lost socks fly
-out and find each other.
+**How high one is:** the children of the family were stood against him, and a line drawn over each head. Whoever climbs him gets one too, and it
+goes up with them, past "Uncle, on tiptoe" and "Uncle, on Aunt". At the sides the windows show the yard, then the roofs, then the moon.
+**The top:** one stands on his lip before two eyes as large as oneself, and his nose is a knob. Each eye swells shut once it has had enough, so
+two of the three are always to be struck. **The end:** each drawer shoots open from below to the top, and three hundred years of lost socks
+fly out and find each other.
+
+## After the review of the boss designer
+
+Followed: a lock that has had enough is covered, and sends one across by the sleeve. A storey that is won throws up whoever is on him, half of the
+next. The lid of a lock hangs on the drawer beside it, and not on the storey. Those drawers are wide. Whoever falls comes down two steps and
+not ten. He shuts only drawers of the storey that he is climbed in. The lean comes first in storey two, and alone. Two warnings are never up at once.
+
+Not followed: the knobs on the way are not to be struck. The throw has taken away the long way for which they were meant, and the few seconds
+left are a climb, in which one has enough to do. The whole of him isn't shown at once either: no picture is ever wider than a hall, and his is one
+screen wide. The lines on him tell the height instead.
 
 ## The nine heroes
 
