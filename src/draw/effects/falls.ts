@@ -67,15 +67,21 @@ export const falls = {
     const { width, height } = kindOf(kind)
     const large = Math.min(1.5, 0.6 + (width + height) / 300)
     const force = lastBlow(run.events, at)
-    crack(at, {
-      way: wayTo(direction),
-      reach: (140 + force * 90) * large,
-      colors: [WHITE, ...colors],
-      count: 11,
-      life: 15,
-      // Those who still fight are seen before it.
-      isBehind: !isLast,
-    })
+    // The mark of the blow says it better than a star, if it was a blow.
+    const isStruck = run.events.some(
+      (event) => event.type === "foeHit" && event.x === x && event.y === y,
+    )
+    if (isLast || !isStruck) {
+      crack(at, {
+        way: wayTo(direction),
+        reach: (140 + force * 90) * large,
+        colors: [WHITE, ...colors],
+        count: 11,
+        life: 15,
+        // Those who still fight are seen before it, and so is the mark.
+        isBehind: true,
+      })
+    }
     glow(at, 210 * large, colors[0], 18)
     burst(at, {
       // Its own pieces are what is to be seen, so these are few.

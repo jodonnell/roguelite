@@ -13,14 +13,14 @@ import type { Cutter } from "./sheet"
 import { OVERHANG } from "./stone"
 
 /*
- * Platforms are things: shelves, tables, balconies, beams on ropes. The slim
- * edge on top is what holds, with a front board right under it. All else is darker,
- * and lies behind the hero.
+ * Platforms are things: shelves, tables, balconies, beams on ropes. Only the slim
+ * edge on top holds, and one can jump up through it: so all below it is dark, as what
+ * stands at the wall is.
  */
 
 /** What holds a platform is lit so much, and what is under its edge. */
 const PROP = { light: 0.38, unlit: 0.68 }
-const DECK = { light: 0.92, unlit: 0.94, lead: 7 }
+const DECK = { light: 0.34, unlit: 0.7, lead: 5 }
 
 type DeckOptions = Readonly<{
   cut: Cutter
@@ -421,17 +421,12 @@ export const cutDeck = (options: DeckOptions) => {
   const y = row * CELL
   const place = { left, right, y, chance: scatter(key, seed + 77) }
   const behind = receding(cut)
-  /** Only its board is something to stand on. */
-  const held: DeckOptions = {
-    ...options,
-    cut: (points, glass) =>
-      (glass.colors === mood.deck ? cut : behind)(points, glass),
-  }
+  const held: DeckOptions = { ...options, cut: behind }
   if (isOnGreat) cutSpan(held, place)
   else if (hasSlabs) HOLDS[hold](held, place)
   if (word) {
     ledges[word]?.({
-      cut,
+      cut: behind,
       hues: mood,
       seed: seed + key,
       x: left,

@@ -235,10 +235,10 @@ export const threeLofts: Character = {
   }),
   front: waking((cut) => {
     // The heap at the wall is hay, as deep as one likes.
-    cut(cells([1, 28.27, 2.95, 28.27, 8.68, 34, 1, 34]), {
+    cut(cells([1, 28.27, 3, 28.27, 3, 29.2, 7.8, 34, 1, 34]), {
       colors: HAY,
-      light: 0.46,
-      unlit: 0.62,
+      light: 0.3,
+      unlit: 0.56,
       cut: (x, y) => {
         const layer = Math.floor((y + Math.sin(x / 90) * 14) / 46)
         const lean = layer % 2 ? 0.7 : -0.6

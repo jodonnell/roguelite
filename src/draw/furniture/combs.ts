@@ -1,0 +1,101 @@
+import { Container, Graphics } from "pixi.js"
+import type { FurnitureName } from "@/src/sim/furniture"
+import type { Ledge } from "@/src/sim/furniture/piece"
+import { CELL } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import { ledgesOf } from "@/src/sim/stepFurniture"
+import { ICE, LIP_TOP, slimEdge } from "../glass/edges"
+
+/*
+ * The slim comb of ice on furniture that holds the hero and has none in its own
+ * picture. It lies where the rules have the ledge, goes wherever that goes, and is gone
+ * once it holds nobody.
+ */
+
+const BARE: ReadonlySet<string> = new Set<FurnitureName>([
+  "awning",
+  "bud",
+  "chandelier",
+  "cheese",
+  "chimneyPot",
+  "countingBeads",
+  "diary",
+  "doorstop",
+  "greatButton",
+  "lastingHour",
+  "looseSlab",
+  "modelCastle",
+  "mothShelf",
+  "oldVane",
+  "quiltBreath",
+  "rose",
+  "seesaw",
+  "smokingChimney",
+  "spool",
+  "suds",
+  "tableForTwo",
+  "towerClock",
+  "turnpole",
+  "typeKey",
+  "warmBed",
+])
+
+/** What is as narrow as this is no ledge yet. */
+const NARROWEST = 8
+
+type Comb = { view: Graphics; wide: number; was: Ledge; now: Ledge }
+
+const paint = ({ view }: Comb, wide: number) => {
+  const points = [...slimEdge(0, wide, LIP_TOP)]
+  view
+    .clear()
+    .poly(points)
+    .stroke({ color: "#0d0a1c", width: 8, join: "round" })
+    .poly(points)
+    .fill(ICE[1])
+}
+
+const between = (from: number, to: number, part: number) =>
+  from + (to - from) * part
+
+export const createCombs = () => {
+  const view = new Container()
+  const combs = new Map<string, Comb>()
+
+  const add = (key: string, now: Ledge) => {
+    const comb = { view: new Graphics(), wide: 0, was: now, now }
+    view.addChild(comb.view)
+    combs.set(key, comb)
+    return comb
+  }
+
+  return {
+    view,
+    enter() {
+      for (const comb of combs.values()) comb.view.destroy()
+      combs.clear()
+    },
+    step(run: Run) {
+      for (const { piece, which, left, right, y } of ledgesOf(run)) {
+        if (!BARE.has(piece.kind)) continue
+        const key = `${piece.id} ${which}`
+        const now = { left, right, y }
+        const comb = combs.get(key) ?? add(key, now)
+        comb.was = Math.abs(comb.now.y - y) < CELL ? comb.now : now
+        comb.now = now
+      }
+    },
+    draw(alpha: number) {
+      for (const comb of combs.values()) {
+        const { was, now } = comb
+        const left = between(was.left, now.left, alpha)
+        const wide = Math.round(between(was.right, now.right, alpha) - left)
+        comb.view.visible = wide > NARROWEST
+        comb.view.position.set(left, between(was.y, now.y, alpha))
+        if (!comb.view.visible || wide === comb.wide) continue
+        comb.wide = wide
+        paint(comb, wide)
+      }
+    },
+  }
+}

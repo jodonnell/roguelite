@@ -6,6 +6,10 @@ import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { startRun } from "@/src/sim/run"
 import { openWay } from "@/src/sim/secrets/open"
+import { createLore } from "@/src/sim/hidden/lore"
+import { parts } from "@/src/sim/parts"
+import { newRun } from "../../sim/play"
+import { castleWith as castleWithWay } from "../../sim/hidden/find"
 import { castleWith } from "../../sim/secrets/hide"
 
 vi.mock("@/src/draw/glass/worker?worker&inline", () => ({ default: class {} }))
@@ -93,5 +97,27 @@ test("a run goes through several moods, and the boss has its own", () => {
     )
     expect(new Set(others).size).toBeGreaterThan(1)
     expect(others).not.toContain(moodAt(boss))
+  }
+})
+
+test("a room that nobody knows of has no window of the part that it is in", () => {
+  let found = 0
+  parts.forEach((_, part) => {
+    for (let seed = 1; seed <= 6; seed += 1) {
+      const run = newRun({ seed, part, lore: createLore() })
+      for (const { to } of run.hidden.ways) {
+        expect(planOf(run, castleSeed(run), to).home).toBeUndefined()
+        found += 1
+      }
+    }
+  })
+  expect(found).toBeGreaterThan(parts.length)
+})
+
+test("out of doors it is night, whatever the room before it is like", () => {
+  for (let from = 1; from <= 60; from += 12) {
+    const { run, way } = castleWithWay("starRoof", { from })
+    const plan = planOf(run, castleSeed(run), way.to)
+    expect(plan.mood).toBe("night")
   }
 })

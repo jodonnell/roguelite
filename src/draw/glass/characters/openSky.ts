@@ -1,5 +1,5 @@
-import { bricks, strips } from "../cuts"
-import { box, ellipse } from "../shapes"
+import { bricks } from "../cuts"
+import { box } from "../shapes"
 import type { Cutter } from "../sheet"
 import { at, beam, cells } from "./tools"
 
@@ -9,7 +9,6 @@ import { at, beam, cells } from "./tools"
 
 const COPPER = ["#3f7f7c", "#4a8c86", "#367270"]
 const SLATE = ["#33586a", "#3c6476", "#2b4d5e"]
-const CLAY = ["#8a6a54", "#967460"]
 
 /** Takes away the wall, as far as the room is wide. */
 export const cutSky = (cut: Cutter, wide: number, high: number) =>
@@ -19,24 +18,33 @@ export const cutSky = (cut: Cutter, wide: number, high: number) =>
     lead: 0,
   })
 
-/** The next roof, behind this one. */
+/** So wide a gable is, more or less. */
+const GABLE = 8
+
+/** The next roofs, behind this one: all gables, as on a level ridge one would try to land. */
 export const roof = (
   cut: Cutter,
   [from, to, ridge, foot]: readonly [number, number, number, number],
   light = 0.34,
 ) => {
-  const slant = Math.min(5, (to - from) / 3)
-  cut(cells(from, foot, from + slant, ridge, to - slant, ridge, to, foot), {
+  const count = Math.max(1, Math.round((to - from) / GABLE))
+  const wide = (to - from) / count
+  const valley = ridge + (foot - ridge) * 0.62
+  const line = Array.from({ length: count }, (_, i) => {
+    const left = from + i * wide
+    return [left, i ? valley : foot, left + wide / 2, ridge]
+  }).flat()
+  cut(cells(...line, to, foot), {
     colors: SLATE,
     light,
     unlit: 0.7,
     cut: bricks(66, 36, 3),
     inner: 2.2,
   })
-  beam(cut, [from + slant - 0.3, ridge, to - slant + 0.3, ridge], 8, {
-    colors: COPPER,
-    cut: strips(0, 70),
-  })
+  const edge = [...line, to, foot]
+  for (let i = 0; i + 3 < edge.length; i += 2) {
+    beam(cut, edge.slice(i, i + 4), 6, { colors: COPPER, light: 0.34 })
+  }
 }
 
 export const chimney = (cut: Cutter, x: number, top: number, foot: number) => {
@@ -45,15 +53,9 @@ export const chimney = (cut: Cutter, x: number, top: number, foot: number) => {
     light: 0.42,
     cut: bricks(40, 24, 2),
   })
-  cut(box(at(x - 0.95), at(top - 0.3), at(1.9), at(0.5)), {
+  // A hat like a tent, so that it is no step
+  cut(cells(x - 1, top + 0.2, x, top - 0.9, x + 1, top + 0.2), {
     colors: COPPER,
-    light: 0.5,
+    light: 0.42,
   })
-  for (const side of [-0.4, 0.4]) {
-    cut(ellipse(at(x + side), at(top - 0.55), 15, 20, 12), {
-      colors: CLAY,
-      light: 0.5,
-      lead: 4,
-    })
-  }
 }

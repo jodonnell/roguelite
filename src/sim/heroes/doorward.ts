@@ -5,7 +5,7 @@ export const doorward: HeroKind = {
   name: "Doorward",
   blurb: "Sets down a door, and slams it on them.",
   knack: "Set down the door, and burst out of it again",
-  attack: "Let them in, and out behind you. Slam a door that stands",
+  attack: "Let them in. Slam a door that stands, or hold to call it",
   dash: "Ride your door for as long as you hold it",
   stats: {
     ...PLAIN_STATS,

@@ -11,7 +11,7 @@ import {
   scalesIn,
 } from "@/src/sim/foes/hundredwightHeft"
 import type { Foe } from "@/src/sim/foes/foe"
-import { forceOf } from "@/src/sim/furniture/greatScales"
+import { forceOf, isGallopedInto } from "@/src/sim/furniture/greatScales"
 import { CELL } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
@@ -63,6 +63,20 @@ export const spotsOverPan = (
   return goals
 }
 
+/** What a slam of a door is worth, which may stand in the pan that he isn't in. */
+export const slamInPan = (
+  run: Run,
+  door: Readonly<{ x: number; y: number }>,
+  [his]: readonly Foe[],
+) => {
+  const scales = scalesIn(run)
+  if (!scales || his?.kind !== "hundredwight" || his.safeSteps > 0) return 0
+  const side = flip(heftOf(his).side)
+  const isThere =
+    isOver(door.x, side) && Math.abs(door.y - panY(scales, side)) < 4
+  return isThere && isIn(his, flip(side)) && !isOpen(his) ? THROWN_WORTH : 0
+}
+
 /** Watches the hero fall in the thoughts of a bot, and tells what its landing is worth. */
 export const landingOn = (run: Run, hero: Hero) => {
   const scales = scalesIn(run)
@@ -71,7 +85,8 @@ export const landingOn = (run: Run, hero: Hero) => {
   let { top } = heftOf(him)
   let speed = 0
   return (wasGrounded: boolean, foesAt: (later: number) => readonly Foe[]) => {
-    const isPlunge = hero.move === "plunge" || speed >= 27
+    const isPlunge =
+      hero.move === "plunge" || speed >= 27 || isGallopedInto(hero)
     if (!hero.isGrounded) {
       top = hero.vy < 0 ? hero.y : Math.min(top, hero.y)
       speed = hero.vy

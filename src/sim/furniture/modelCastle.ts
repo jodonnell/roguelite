@@ -1,6 +1,7 @@
 import type { Box } from "@/src/sim/body"
 import { goTo } from "@/src/sim/hidden/goIn"
 import { hitProp } from "@/src/sim/hits"
+import { spillGold } from "@/src/sim/loot"
 import { rooms as templates } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
@@ -9,6 +10,8 @@ import { type FurnitureKind, KEEPS_QUIET, tell } from "./piece"
 /** It is no larger than this, whatever the castle is like. */
 const MOST = { width: 1290, height: 590 }
 const SCREEN = { width: 150, height: 78 }
+/** What the children have hidden in each room of it. All of it is worth two chests. */
+const FALLS_OUT = 10
 
 type Chamber = Readonly<{ room: number; box: Box; isTop: boolean }>
 type At = Readonly<{ x: number; y: number }>
@@ -80,7 +83,8 @@ const shake = (run: Run, room: number): boolean => {
 
 /**
  * The castle once more, as a doll's house, with the light on wherever one has been. Who
- * strikes a room of it shakes the real one. `length` is the last that was struck.
+ * strikes a room of it shakes the real one, and the first time some gold falls out of the
+ * model too. `length` is the last that was struck, and `met` are all of them.
  */
 export const modelCastle: FurnitureKind = {
   asks: KEEPS_QUIET,
@@ -100,6 +104,12 @@ export const modelCastle: FurnitureKind = {
       goTo(run, room)
       return
     }
-    tell(run, piece, shake(run, room) ? "shakes" : "rattles", at)
+    const isNew = !piece.met.includes(room)
+    if (isNew) {
+      piece.met.push(room)
+      spillGold(run, FALLS_OUT, at.x, at.y)
+    }
+    const isShaken = shake(run, room)
+    tell(run, piece, isShaken || isNew ? "shakes" : "rattles", at)
   },
 }

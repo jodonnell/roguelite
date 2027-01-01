@@ -9,10 +9,12 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
   (`npm run check:code`), and two halves of the browser tests. Chromium comes without
   `--with-deps`, which only added fonts, so it needs no cache.
   On `main` and `start`, a sixth job asks first whether this very commit has passed already, and then none of the five runs.
+  A push to a working branch gets one quick job instead: see round 8, which also says when all five run there.
 - `npm run clashes`: which branches clash with `main` and with each other, and in which files. 378 pairs took 1.1 s.
   With one or two names, file by file. `npm run clashes try a b` joins them in a folder of its own and runs lint, types and
   tests there. Five pairs were merged for real, and the same files clashed. Two branches that merged without a clash, but
   didn't work together, were found by `try`.
+- `npm run test:quick`: the same tests here as in the quick job, for all that the branch has changed since `main`.
 - `npm run test:slowest`: the slowest files and tests.
 - **A limit:** a unit test that takes more than 5 seconds of a processor fails, and says what to do. The slowest plain one
   takes 1.7 there. Time spent waiting doesn't count, so a busy computer makes none fail. The files in `test/setup/longFiles.ts` may
@@ -73,6 +75,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 4 | a94f8a30 | 6810 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
 | 6 | 6c0914dc | 9005 | 134 to 159 s; 211 s on a slow day | the run through the castle, what the browser tests paint and draw, the search of rooms |
 | 7 | 4567aa0a | 11955 | 137 and 173 s, and next to nothing for a commit that has passed; 214 to 377 s before | testing the same commit twice, the thoughts of the bots, castles drawn again and again, bots that hold on to chance |
+| 8 | d72f1ca2 | 12827 | `claude/joined`: 146 and 209 s, 188 to 272 s before; a working branch: one job of 131 to 218 s in place of five with some 650 s together | fewer runs for working branches, unit tests that share processes, what is fetched, the formatter |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -103,6 +106,70 @@ tester's files in one process, the long runs and the rooms in twice as many file
 **Gentle outside of GitHub:** on four cores, all unit tests keep 2.2 of them busy, and take 70 s instead of 45. On more cores
 it is less than half. The browser tests run one at a time, at a low priority: one browser alone can fill four cores, as it
 draws without a graphics card, so half of them can't be promised there. I couldn't try it on the computer that froze.
+
+### Round 8
+
+For forty branches that push at once, while some 20 jobs run at the same time.
+
+**A push to a working branch** (`claude/*`, but not `claude/joined`) gets one job in place of five. It looks for files that are too big,
+runs lint, types and knip, looks at the layout of the changed files, and runs the tests that import what the branch has changed since `main`
+(`scripts/quick.mjs`, here `npm run test:quick`).
+
+- **It leaves out the files of long tests,** which are more than half of all the work: the bots against lords and in castles, unhurt, and two of
+  three soaks. The first soak always runs. Files with many tests run if something near them was changed, and those that go through all rooms
+  if a room was. A long file that was itself changed runs too.
+- **If only docs were changed,** or nothing, it ends after some 15 s.
+- **All five jobs run** on `claude/joined`, `main` and `start`, for a last commit "Done: ...", with `[full]` in the message of the last
+  commit that is pushed, and if the workflow is started by hand. This is also said in `tests.yml`. Beware: a message that only talks
+  about `[full]` counts too.
+- **"Done: ..." isn't free any more.** It was never tested, whatever was in it. Now all runs, unless it is empty and the commit before it has passed all.
+  Who sees "Done" can so look at the run of that very commit.
+- **`claude/joined` finds a machine:** at most ten quick jobs go on at once, and one full run of working branches. The others wait in line.
+  A branch gets its place by the number of the run, so now and then one waits though another place is free.
+
+What the quick job can't see: the browser tests, and whatever only a long bot finds. Of the last ten failures at GitHub whose reason I could read, it would
+have missed three: two of the browser test that goes on after the page was closed, and a bot over its time.
+
+**What counts as passed.** `scripts/passed.mjs` wants all five jobs by name, each passed. A quick run has none of them, so neither `main` nor
+`scripts/deploy.sh` takes it for a full one. There are tests for that: for the quick run, for each of the five left out or skipped, and for an
+empty "Done" after a commit that passed, that failed, or that isn't empty. The names are read from the workflow, so a new part can't be forgotten.
+
+**Faster for all:**
+
+| | Before | After |
+| --- | --- | --- |
+| To fetch the repository, in each job with its history | 9 to 46 s | 2 s |
+| The unit tests outside of `test/sim`, without the long ones | 44 s | 15 s |
+| The quick tests, here | 101 s | 68 s, and 74 with the first soak |
+| To look at the layout of all files, here | 25 s, 3.5 if little was changed | 13 s, 0.4 if little was changed |
+
+- **370 MB of pictures in `docs/`** were fetched by each job, with all their old versions. No test looks at them. `big-files` asks for what it has to
+  weigh: in a copy it found a picture of 7 MB, and one of 6 MB that was deleted again.
+- **Each of the 131 files outside of `test/sim`** had a process to itself, and loaded the game anew. They share now. I ran them in five
+  chance orders, on one to four processes, and all passed. So there is only one kind of unit test in `vite.config.ts`.
+- **The formatter** is the same Prettier with its new command line, which uses all cores. Prettier still calls it experimental. Both found the same
+  60 files that I spoiled on purpose, and mended them in the same way.
+
+**The slowest tests** are still the bots: two lords 160 s, castles 165, unhurt 120, of some 1000 s of a processor in all. The new lords and guards
+added little. Profiles of a fight and of a castle are flat now: nothing takes more than 15% of either. I changed nothing there.
+The castle that ran over its 60 s on `claude/joined` this morning was mended on `main` already, as each try has its own time now. Of 58
+castles that I tried, 53 were won, and none took more than 23 s.
+
+**Tests that hang on how castles happen to be drawn.** I drew all castles from another seed, twice, with the rules unchanged (`keeper` in
+`startRun`). Of 11,850 tests 6 and 7 failed, each because it takes a certain seed, and not because of a fault that I could see. Whoever changes
+how castles are drawn will meet them, so don't take them for broken. Mended: `firstCastle`, `hidden/sleeper`, and `replay/tell`, which
+had just failed on `claude/secret-mends`. Left for those who know them:
+
+| Test | What it takes for granted |
+| --- | --- |
+| `hunter/hoard`: stays by whoever it felled | failed in 3 of 4 redraws |
+| `siege/second`: waits for a hero who left | the rules let one guest come unseen if there is no place in sight |
+| `foes/stenotaph`, `foes/stenotaphIdeas`: only as a warhorse | failed in 1 of 4 |
+| `quirks/fallen`, all four | that the first foe in the first room falls at once and leaves something |
+| `hunter/nearing`, `lucky/chase`, `secrets/kinds` (the stray key) | not looked into |
+
+Not checked: how long branches wait once all forty push. When I wrote this, several still had the old workflow, which begins five jobs. They
+get the new one only by merging `main`.
 
 ### Round 7
 

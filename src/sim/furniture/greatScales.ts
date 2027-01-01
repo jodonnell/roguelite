@@ -8,6 +8,7 @@ import {
   isOver,
   ouncesIn,
   PAN_HALF,
+  scalesIn,
   panX,
   panY,
   setHeft,
@@ -15,7 +16,7 @@ import {
   SLAM_SPEED,
 } from "@/src/sim/foes/hundredwightHeft"
 import { pressed } from "@/src/sim/foes/hundredwightFlights"
-import { PLUNGE_SPEED } from "@/src/sim/hero"
+import { type Hero, PLUNGE_SPEED } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Ledge, type Piece, tell } from "./piece"
 
@@ -41,6 +42,10 @@ const EASE = 0.045
 const loadOf = ({ hero }: Run) =>
   hero.knack?.of === "angler" ? hero.knack.boat.length : 0
 
+/** A war horse at a gallop is as much as anybody who comes down with the weapon first. */
+export const isGallopedInto = ({ knack }: Hero) =>
+  knack?.of === "warhorse" && knack.phase === "gallop"
+
 const doorIn = ({ hero }: Run) =>
   hero.knack?.of === "doorward" ? hero.knack.door : null
 
@@ -54,6 +59,21 @@ const hasDoor = (run: Run, scales: Piece, side: Direction) => {
   )
 }
 const TOUCHES = 3
+
+/** Even unwound it takes who is busy by surprise, and each turn throws him higher. */
+const SLAM_FORCE = 175
+const TURN_FORCE = 20
+/** The doorward slams his door from afar: in the free pan that is as good as a plunge. */
+export const pressPan = (run: Run, door: Readonly<{ turns: number }>) => {
+  const scales = scalesIn(run)
+  const him = himIn(run)
+  const side = scales && SIDES.find((one) => hasDoor(run, scales, one))
+  if (!him || !side || isIn(him, side)) return
+  const force = SLAM_FORCE + door.turns * TURN_FORCE
+  slam(scales, side, force)
+  tell(run, scales, "slams", { x: panX(scales, side), y: panY(scales, side) })
+  pressed(him, run, side, force)
+}
 
 const isStoodOn = ({ hero }: Run, scales: Piece, side: Direction) =>
   hero.isGrounded &&
@@ -136,7 +156,7 @@ export const greatScales: FurnitureKind = {
     const side = SIDES[which]
     const him = himIn(run)
     if (!him || run.ending) return
-    const isPlunge = speed >= PLUNGE_SPEED
+    const isPlunge = speed >= PLUNGE_SPEED || isGallopedInto(run.hero)
     const fall = Math.max(0, panY(scales, side) - heftOf(him).top)
     const force = forceOf(run, scales, side, { fall, isPlunge })
     const at = { x: run.hero.x, y: panY(scales, side) }
