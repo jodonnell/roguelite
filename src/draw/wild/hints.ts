@@ -20,7 +20,7 @@ type Hint = Readonly<{
   lasts?: number
 }>
 
-const FROM_TOP = 190
+const FROM_TOP = 250
 const USUAL = 420
 
 const KNEELS: Hint = {
