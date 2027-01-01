@@ -161,11 +161,25 @@ export const heels: Music = {
       ],
     },
     /** One of them leads the low bows, and is heard to bite. */
-    leader: { group: "cello", level: 0.9, notes: lowBows(0.6) },
+    leader: { group: "cello", level: 1.15, notes: lowBows(0.5) },
     low: {
       group: "celli",
       level: 0.8,
-      notes: [...lowBows(), ...sing(bar(WIN) + 2, "G2:9.5", ENDS, LAST)],
+      notes: [...lowBows(0.56), ...sing(bar(WIN) + 2, "G2:9.5", ENDS, LAST)],
+    },
+    /** From the start others step in between, so that nobody stands still. */
+    between: {
+      group: "violas",
+      level: 0.7,
+      notes: strokes({
+        from: bar(2),
+        to: bar(SECOND),
+        every: 0.5,
+        holds: 0.5,
+        tones: voice(CHORD_BARS, "Bb3"),
+        weights: [0, 0.8, 1.1, 0],
+        way: part(0.62),
+      }),
     },
     hurries: {
       group: "violas",
