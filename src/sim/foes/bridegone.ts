@@ -117,13 +117,13 @@ const SKIPS_AFTER = 130
 const SKIPS_FROM = 20
 const CRACK_STEPS = 34
 /** He pants for so long once the hero is there, which is time for the slowest blow. */
-const PANT_STEPS = 90
+const PANT_STEPS = 76
 /** If nobody comes, he thinks of something else after so long. */
 const ALONE_STEPS = 40
 const THERE = 3.2 * CELL
 /** So much at once has him jump up and run, and so soon at the least. */
-const STARTLED = 0.14
-const LEAST_PANT = 40
+const STARTLED = 0.11
+const LEAST_PANT = 34
 /** He runs so much faster than this hero does, whoever it is, and the kettles slow him. */
 const PACE = 1.22
 const LEAST_SPEED = 8.4
