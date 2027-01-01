@@ -161,12 +161,12 @@ export const grandmotherFilms: Readonly<Record<string, () => Scene>> = {
     }),
   "granny-swings": () =>
     played({
-      column: 23,
+      column: 24,
       beats: [
-        [10, 30, { up: true, right: true }],
-        [30, 10, { jump: true }],
-        [39, 62, { up: true, right: true, spell: true }],
-        [101, 30, { right: true }],
+        [0, 23, { up: true, right: true }],
+        [14, 9, { jump: true }],
+        [23, 62, { up: true, right: true, spell: true }],
+        [85, 40, { right: true }],
       ],
       steps: 140,
     }),

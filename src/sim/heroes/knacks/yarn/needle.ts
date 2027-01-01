@@ -4,7 +4,7 @@ import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { boxesOf } from "@/src/sim/stepFoes"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { isInLunge, isOpen } from "./fencing"
 import { isHeavy } from "./heavy"
 import {
@@ -66,15 +66,19 @@ const targetOf = (run: Run, yarn: Yarn) => {
   return found
 }
 
+/** One of a pair, which only crashes if it is sewn to the other. */
+const isOfPair = ({ kind }: Foe) => !!kindOf(kind).isTugged
+
 /**
- * The only foe on the thread stands at her tip already, so that a tug would do
- * nothing for her, and there is another one to be sewn to it.
+ * There is another one to be sewn to the only foe on the thread: that stands at her tip
+ * already, so that a tug would do nothing for her, or it is one of a pair.
  */
 export const isForNext = (run: Run, yarn: Yarn): boolean => {
   if (yarn.balls === 0 || yarn.knots.length !== 1) return false
   const { hero, stats } = run
   const sewn = foeWith(run, yarn.knots[0].foe)
-  if (!sewn || isHeavy(sewn) || !isInLunge(hero, stats, sewn)) return false
+  const isAtHand = (foe: Foe) => !isHeavy(foe) && isInLunge(hero, stats, foe)
+  if (!sewn || !(isOfPair(sewn) || isAtHand(sewn))) return false
   const next = targetOf(run, yarn)
   return !!next && isOpen(run.rooms[run.at].grid, hero, next.foe)
 }

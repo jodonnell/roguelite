@@ -196,13 +196,13 @@ const coiled: Change = {
 }
 /** And out of that she flies, in one line from her heel to her point. */
 const fleche: Change = {
-  lean: 0.34,
+  lean: 0.5,
   tall: 1.06,
   bodyX: 20,
   bodyY: -2,
   bodyTurn: 0.06,
-  helmTurn: -0.26,
-  ...hold(84, -94, -0.42),
+  helmTurn: -0.38,
+  ...hold(84, -94, -0.56),
   farHandX: -84,
   farHandY: -84,
   nearLegX: 34,

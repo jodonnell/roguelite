@@ -216,6 +216,25 @@ describe("the thread", () => {
     expect(yarnOf(run).knots).toHaveLength(0)
   })
 
+  it("throws her needle on to the other, with one of them on the thread", () => {
+    const run = facing("grandmother")
+    still(run)
+    const [near, far] = [...foesOf(run)].sort(
+      (a, b) => Math.abs(a.x - run.hero.x) - Math.abs(b.x - run.hero.x),
+    )
+    const way = Math.sign(near.x - run.hero.x)
+    near.x = run.hero.x + way * 200
+    far.x = run.hero.x + way * 560
+    run.hero.facing = way > 0 ? 1 : -1
+    const yarn = yarnOf(run)
+    sew(run, yarn, { x: near.x, y: near.y - 60 }, near.id)
+    play(run, { spell: true }, 1)
+    playUntil(run, () => yarn.knots.length === 2, {}, 40)
+    play(run, { spell: true }, 1)
+    playUntil(run, () => near.attack === "quarrel", {}, 20)
+    expect(far.attack).toBe("quarrel")
+  })
+
   it("doesn't fling them at each other twice in a row", () => {
     const run = sewn()
     const [he] = foesOf(run)
