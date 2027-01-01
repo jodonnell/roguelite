@@ -160,10 +160,9 @@ describe("somebody else's pocket", () => {
   })
 })
 
-describe("a miller who stands steady", () => {
+describe("the leaky sack", () => {
   const turning = (level: number) => {
-    const run = wearing("leakySack", "miller", 0, "#.......@.......#")
-    run.stats.steadiness = 0.2 * level
+    const run = wearing("leakySack", "miller", level, "#.......@.......#")
     const knack = run.hero.knack as MillerKnack
     playUntil(run, () => knack.turning !== null, { spell: true })
     play(run, { spell: true }, 20)
