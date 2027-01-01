@@ -32,8 +32,9 @@
  *   npm run balance gear            what each set brings
  *   npm run balance pieces          what each piece brings, beside feathers for its price
  *   npm run balance tiers           the same for each tier, at the lord of its part
- *   npm run balance blueprints      how many a family finds and brings home, and how one
- *                                   fares that has none of them made
+ *   npm run balance blueprints      which heir finds the first, brings it home and has it made,
+ *                                   and where they are. `heirs=6` and `from=12` as with `way`,
+ *                                   and with `plain` the family has none of them made
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
@@ -113,6 +114,11 @@ const sections = [
 const wanted = sections.filter((name) => process.argv.includes(name))
 const isWanted = (name) => wanted.length === 0 || wanted.includes(name)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
+const numberAfter = (word, otherwise) =>
+  Number(
+    process.argv.find((one) => one.startsWith(word))?.slice(word.length) ??
+      otherwise,
+  )
 
 const HEROES = [
   "angler",
@@ -757,11 +763,6 @@ if (isWanted("evenings")) {
 
 if (isWanted("way")) {
   const level = ["beginner", "expert"].find((l) => process.argv.includes(l))
-  const numberAfter = (word, otherwise) =>
-    Number(
-      process.argv.find((one) => one.startsWith(word))?.slice(word.length) ??
-        otherwise,
-    )
   const from = numberAfter("from=", 0)
   const most = numberAfter("heirs=", 6)
   const jobs = Array.from({ length: 16 * times }, (_, i) => ({
@@ -1592,55 +1593,89 @@ if (isWanted("gear")) {
 }
 
 if (isWanted("blueprints")) {
-  const families = 5 * times
-  for (const isPlain of [true, false]) {
-    const jobs = Array.from({ length: families }, (_, i) => ({
-      kind: "legacy",
-      seed: 100 + i * 104729,
-      level: "decent",
-      most: 6,
-      isPlain,
-    }))
-    const legacies = await playAll(jobs)
-    const all = legacies.flat()
-    print("All of these heirs, in the middle", [
-      {
-        heirs: all.length,
-        "blueprints found": middle(all.map(({ prints }) => prints)),
-        "brought home": middle(all.map((l) => (l.isSafe ? l.prints : 0))),
-      },
-    ])
-    print(
-      isPlain
-        ? "Families that wear nothing"
-        : "Families that have made what they bring home",
-      [1, 2, 3, 4, 5, 6]
-        .map((heir) => [heir, legacies.map((l) => l[heir - 1]).filter(Boolean)])
-        .filter(([, list]) => list.length > 0)
-        .map(([heir, list]) => ({
-          heir,
-          families: list.length,
-          "worn at the end": round(
-            mean(list.map(({ worn }) => worn.length)),
-            1,
-          ),
-          "their tier": round(
-            mean(
-              list.flatMap(({ worn }) => worn.map((w) => Number(w.slice(-1)))),
-            ),
-            1,
-          ),
-          "blueprints found": round(mean(list.map((l) => l.prints)), 1),
-          "brought home": round(
-            mean(list.map((l) => (l.isSafe ? l.prints : 0))),
-            1,
-          ),
-          "made before it": round(mean(list.map(({ made }) => made)), 1),
-          "made something": percent(part(list, ({ made }) => made > 0)),
-          ...summary(list),
-        })),
-    )
+  const most = numberAfter("heirs=", 8)
+  const from = numberAfter("from=", 0)
+  const isPlain = process.argv.includes("plain")
+  const jobs = Array.from({ length: 12 * times }, (_, i) => ({
+    kind: "legacy",
+    seed: 100 + (from + i) * 104729,
+    level: "decent",
+    most,
+    isPlain,
+  }))
+  const began = Date.now()
+  const legacies = await playAll(jobs, (_, job) =>
+    console.error(`family ${job} at ${Math.round((Date.now() - began) / 1000)} s`),
+  )
+  const all = legacies.flat()
+  const brings = (l) => (l.isSafe ? l.prints : 0)
+  /** Which heir is the first of each family of whom this is true. */
+  const firstOf = (is) =>
+    legacies
+      .map((list) => list.findIndex(is) + 1 || Infinity)
+      .sort((a, b) => a - b)
+  const told = (heirs) =>
+    heirs.map((heir) => (heir === Infinity ? "-" : heir)).join(" ")
+  const first = {
+    found: firstOf((l) => l.prints > 0),
+    "brought home": firstOf((l) => brings(l) > 0),
+    "made, and set out in": firstOf((l) => l.made > 0),
   }
+  print(
+    `Which heir of ${legacies.length} families was the first`,
+    Object.entries(first).map(([what, heirs]) => ({
+      what,
+      "in the middle": told([middle(heirs)]),
+      all: told(heirs),
+    })),
+  )
+  const later = legacies.flatMap((list) => {
+    const at = list.findIndex((l) => brings(l) > 0)
+    return at < 0 ? [] : list.slice(at + 1)
+  })
+  print("After the first came home", [
+    {
+      runs: later.length,
+      "that bring one": percent(part(later, (l) => brings(l) > 0)),
+      "runs for each that comes home": round(
+        later.length / sum(later.map(brings)),
+        1,
+      ),
+    },
+  ])
+  const legs = all.flatMap((l) => l.legs).filter((leg) => leg.print)
+  print(
+    "Where they are",
+    countBy(legs, (leg) => `part ${leg.part + 1}, ${leg.print.by}`)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([where, list]) => ({
+        where,
+        castles: list.length,
+        "rooms away": round(mean(list.map((leg) => leg.print.away)), 1),
+        "came there": percent(part(list, (leg) => leg.print.isSeen)),
+        "had it": percent(part(list, (leg) => leg.print.isFound)),
+      })),
+  )
+  print(
+    isPlain
+      ? "Families that wear nothing"
+      : "Families that have made what they bring home",
+    Array.from({ length: most }, (_, i) => i + 1)
+      .map((heir) => [heir, legacies.map((l) => l[heir - 1]).filter(Boolean)])
+      .filter(([, list]) => list.length > 0)
+      .map(([heir, list]) => ({
+        heir,
+        families: list.length,
+        found: round(mean(list.map((l) => l.prints)), 2),
+        "brought home": round(mean(list.map(brings)), 2),
+        "made before it": round(mean(list.map(({ made }) => made)), 2),
+        "worn at the end": round(
+          mean(list.map(({ worn }) => worn.length)),
+          1,
+        ),
+        ...summary(list),
+      })),
+  )
 }
 
 if (isWanted("lures")) {
