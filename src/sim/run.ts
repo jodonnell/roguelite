@@ -294,7 +294,16 @@ export const startRun = ({
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
   const inOneGo = isFirst ? IN_ONE_GO : []
-  sendMore(court, castle, inside, plans, almanac, holds, part, inOneGo)
+  sendMore(
+    court,
+    castle,
+    inside,
+    plans,
+    almanac,
+    holds,
+    { part, gone },
+    inOneGo,
+  )
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = isFirst ? [] : first.doors
