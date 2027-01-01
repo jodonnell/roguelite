@@ -7,7 +7,7 @@ export const net: Weapon = {
   hero: "angler",
   tier: 3,
   change: ({ damage, windup, recovery }) => ({
-    damage: damage * 0.85,
+    damage: damage * 0.7,
     windup: windup + 5,
     recovery: recovery + 9,
     way: "net",

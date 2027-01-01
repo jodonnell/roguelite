@@ -70,8 +70,7 @@ export const layPages = async (
     wearOwn(legacy.gear, name as PieceName)
   }
   const heirs = drawHeirs(legacy)
-  const [first] = weaponsOf(heirs[1].hero)
-  if (first) legacy.arms.prints = [first]
+  legacy.arms.prints = heirs.flatMap(({ hero }) => weaponsOf(hero).slice(0, 1))
   const run = emptyHall(heirs[1].hero)
   Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
   // The hunter has the gold of the last one, and had that of others before.
