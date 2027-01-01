@@ -3,6 +3,7 @@ import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { FoeName } from "@/src/sim/foes"
 import { openingOf } from "@/src/sim/foes/opening"
 import { isFedUp } from "@/src/sim/foes/fedUp"
+import { isBentOnIt } from "@/src/sim/foes/stubborn"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isKept } from "@/src/sim/heroes/knacks/door/keep"
 import { isHunter } from "@/src/sim/hunter/hunter"
@@ -25,6 +26,7 @@ import { createDuetIdeasView } from "./duetIdeas"
 import { createLesson } from "./open/lesson"
 import { createOpenSign, preloadOpenSign } from "./open/sign"
 import { createAlarm } from "./foes/alarm"
+import { createSteam } from "./foes/steam"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { scrapPictures } from "./foes/breaks/breakUp"
 import { lastBlow } from "./foes/breaks/lastBlow"
@@ -83,6 +85,10 @@ for (const glasses of [foeGlasses, championGlasses]) {
 /** The sign of a warning is never higher than this on the screen. */
 const WARNING_FROM = 104
 const WARNING_UNDER = 106
+/** A word about it stands right over that sign, or under both where there is no room. */
+const WORD_OVER = 136
+const WORD_FROM = 40
+const WORD_UNDER = 142
 /** So far over all that is drawn of the foe. */
 const WARNING_GAP = 9
 /** So far beside it the sign stands that it lets nobody bounce on it. */
@@ -106,6 +112,7 @@ const createFoeView = (foe: Foe) => {
   const isHall = kind === "tallboyar"
   const reach = Math.max(width, height) * 0.72
   const alarm = createAlarm(reach)
+  const steam = createSteam()
   const ward = new Container({
     children: [
       new Graphics()
@@ -120,7 +127,7 @@ const createFoeView = (foe: Foe) => {
   const isLord = !!kindOf(kind).isBoss
   const sign = kindOf(kind).opening ? createOpenSign() : null
   const view = new Container({
-    children: [figure.view, ward, alarm.view, fedUp],
+    children: [figure.view, ward, steam.view, alarm.view, fedUp],
   })
   if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
@@ -129,6 +136,8 @@ const createFoeView = (foe: Foe) => {
   /** For how many steps it has let nobody bounce on it. */
   let fedFor = 0
   let fedWay = 1
+  /** For how many steps no blow has stopped it. */
+  let bentFor = 0
 
   return {
     view,
@@ -138,6 +147,7 @@ const createFoeView = (foe: Foe) => {
     hit: figure.hit,
     fend: figure.fend,
     blame: figure.blame,
+    tellBent: steam.tell,
     strip: figure.strip,
     step(foe: Foe, run: Run, isFrozen: boolean) {
       if (!isFrozen) {
@@ -145,6 +155,11 @@ const createFoeView = (foe: Foe) => {
         sign?.step(openingOf(foe, run))
       }
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
+      // A lord is never stopped by one, and needs no sign for that.
+      const isBent = !isLord && !foe.reign && isBentOnIt(foe)
+      if (!isBent) bentFor = 0
+      else if (!isFrozen) bentFor += 1
+      if (!isFrozen) steam.step()
       if (fedFor === 1) fedWay = -foe.facing
       figure.step(foe, isFrozen)
     },
@@ -170,6 +185,16 @@ const createFoeView = (foe: Foe) => {
         foe.mood === "windup" && isWarnedBy(foe) && !foe.rises && !isHall
       if (!isWarning) alarm.hide()
       fedUp.visible = fedFor > 0 && !isHall
+      if (bentFor > 0)
+        steam.draw(
+          bentFor,
+          { x, y: y - height * 0.82 },
+          width * 0.4,
+          y - height * 1.2 - WORD_OVER < WORD_FROM
+            ? y + WORD_UNDER
+            : y - height * 1.2 - WORD_OVER,
+        )
+      else steam.hide()
       if (!isWarning && !fedUp.visible) {
         high = 0
         return
@@ -230,6 +255,7 @@ const createFoeView = (foe: Foe) => {
       crowd: number,
     ) {
       alarm.hide()
+      steam.hide()
       fedUp.visible = false
       ward.visible = false
       // Those who still stand are seen before what is left of it.
@@ -242,6 +268,7 @@ const createFoeView = (foe: Foe) => {
       figure.cool()
       if (sign) sign.behind.visible = sign.over.visible = false
       alarm.hide()
+      steam.hide()
       fedUp.visible = false
       ward.visible = false
       const far = 2 + part * 6
@@ -464,10 +491,15 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           const struck = foes.find(({ id }) => id === event.foe)
           if (struck) viewOf(struck).fend(event.direction, isFlashing())
         }
+        if (event.type === "stubborn") {
+          const bent = foes.find(({ id }) => id === event.foe)
+          if (bent) viewOf(bent).tellBent()
+        }
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) {
           const foeView = viewOf(foe)
+          if (event.isBorne) foeView.tellBent()
           const isSmall = run.stats.repeats || !!event.isLight
           if (event.isMuffled || event.isDull)
             foeView.fend(event.direction, isFlashing())

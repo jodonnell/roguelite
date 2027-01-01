@@ -116,6 +116,11 @@ export const foes = {
     say("enough!", { x, y: y - 90 }, { color: "#bfe4ff" })
     shakeBy(6)
   },
+  // In so many words it is said in `foes/steam.ts`, and for as long as it holds.
+  stubborn({ x, y }, { dust, shakeBy }) {
+    dust({ x, y }, { count: 8, speed: 9, size: 24 })
+    shakeBy(5)
+  },
   guardBroke({ x, y }, { burst, ring, say, shakeBy }) {
     ring({ x, y: y + 30 }, 150, ["#ffe08a", WHITE])
     burst({ x, y }, { count: 12, colors: QUARREL, vy: -7, speed: 9, size: 22 })
