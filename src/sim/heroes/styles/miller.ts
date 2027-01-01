@@ -97,6 +97,8 @@ const wait = ({ hero, stats, events }: Moving) => {
   if (hero.move !== "swing" || hero.moveSteps > windup) return
   const way = hero.aim || wayOf(hero)
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
+  // Whoever waits can still think of another way.
+  if (hero.charge > 0) hero.isHigh = hero.held.up
   const before = stageOf(hero, stats)
   // What pecks by itself lets go by itself.
   const isLetGo = !hero.held.attack || (stats.repeats && before === "quake")
@@ -212,6 +214,8 @@ export const miller: Style = {
       const { hero, stats } = run
       // Whoever has just sprung off the floor has shaken it as well.
       if (stageNow(run) !== "quake" || stats.way === "rollingPin") return
+      // What goes up doesn't meet the floor.
+      if (hero.isHigh) return
       if (hero.isGrounded || stats.vault > 0) quake(run)
     },
   },

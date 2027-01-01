@@ -33,6 +33,8 @@ import {
   fallenWith,
   hold,
   holdBoth,
+  UPRIGHT,
+  uppercut,
   type Moves,
 } from "./moves"
 
@@ -242,12 +244,41 @@ const wound: Change = {
   ...holdBoth(-20, -118, -3.1),
 }
 
+/** Which way the stone hangs between his feet before it goes up. */
+const LOW = 2.08
+/** From between his feet he hoists it, and it nearly takes him along. */
+const lowered: Change = {
+  lean: 0.08,
+  tall: 0.84,
+  bodyX: -8,
+  bodyY: 12,
+  bodyTurn: -0.14,
+  ...holdBoth(-26, -58, LOW),
+  nearLegX: 44,
+  nearLegTurn: -0.5,
+  farLegX: -40,
+  farLegTurn: 0.4,
+}
+const hoisted: Change = {
+  lean: -0.12,
+  tall: 1.12,
+  bodyX: 12,
+  helmTurn: -0.1,
+  ...holdBoth(18, -132, -1.49),
+  nearLegX: 42,
+  nearLegY: -4,
+  nearLegTurn: -0.25,
+  farLegX: -36,
+  farLegTurn: 0.3,
+}
+
 /** It goes up for as long as he holds it, and trembles when it can't go further. */
 const heldPose = ({ hero, stats }: Run, time: number): Change => {
   const { heave: up, quake: full } = waitsOf(stats)
-  if (hero.charge < up) return blend(pulledIn, raised, hero.charge / up)
+  const [half, whole] = hero.isHigh ? [lowered, lowered] : [raised, wound]
+  if (hero.charge < up) return blend(pulledIn, half, hero.charge / up)
   const part = Math.min(1, (hero.charge - up) / (full - up))
-  const pose = blend(raised, wound, part)
+  const pose = blend(half, whole, part)
   const tremble = Math.sin(time * 2.1) * (part < 1 ? part * 0.4 : 1)
   return {
     ...pose,
@@ -282,6 +313,17 @@ const letGo: Record<Stage, Change> = {
     ...holdBoth(54, -70, 0.1),
   },
 }
+const letGoUp: Record<Stage, Change> = {
+  shove: {
+    lean: -0.04,
+    tall: 1.05,
+    bodyX: 4,
+    helmTurn: -0.16,
+    ...holdBoth(12, -102, -1.55),
+  },
+  heave: hoisted,
+  quake: { ...hoisted, y: -12, tall: 1.16, helmTurn: -0.24 },
+}
 /** For this part of the rest after a quake he only leans on the stick. */
 const SUNK = 0.55
 
@@ -298,7 +340,9 @@ const striking = (run: Run, stage: Stage, { stride, time }: Clock) => {
   const cutting = cutOf(run)
   if (cutting) {
     const { at, steps } = cutting
-    const cut = aim(`cut ${key}`, steps, heave, letGo[stage], legs)
+    const ease = hero.isHigh ? uppercut : heave
+    const pose = (hero.isHigh ? letGoUp : letGo)[stage]
+    const cut = aim(`cut ${key}`, steps, ease, pose, legs)
     return { ...cut, at: at + CUT_AHEAD, isLong: true }
   }
   if (swingPhase(hero, stats) === "windup") {
@@ -308,7 +352,7 @@ const striking = (run: Run, stage: Stage, { stride, time }: Clock) => {
     return aim(`held ${hero.swings}`, stats.windup, easeOut, pose, steps)
   }
   const rested = hero.moveSteps - stats.windup - stats.active
-  if (stage === "quake" && rested < stats.recovery * SUNK) {
+  if (stage === "quake" && !hero.isHigh && rested < stats.recovery * SUNK) {
     return aim(`sunk ${hero.swings}`, 5, overshoot, sunk)
   }
   return aim(`rest ${key}`, stats.recovery, followThrough, idle(0), legs)
@@ -538,6 +582,11 @@ const moves: Partial<Moves> = {
       ease: heave,
     },
   ],
+  highSwing: {
+    windup: { ...lowered, ...holdBoth(-26, -58, LOW - Math.PI * 2) },
+    cuts: [{ ...hoisted, ...holdBoth(18, -132, UPRIGHT + 0.08) }],
+    ease: uppercut,
+  },
   plunging: {
     tall: 1.08,
     nearLegX: 24,

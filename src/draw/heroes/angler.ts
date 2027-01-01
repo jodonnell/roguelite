@@ -26,6 +26,8 @@ import {
   fallenWith,
   hold,
   holdBoth,
+  UPRIGHT,
+  uppercut,
   type Moves,
 } from "./moves"
 
@@ -381,6 +383,31 @@ const moves: Partial<Moves> = {
       ease: whip,
     },
   ],
+  // As one gets a fish over one's head and into the boat.
+  highSwing: {
+    windup: {
+      lean: 0.12,
+      tall: 0.84,
+      bodyY: 12,
+      helmTurn: 0.1,
+      ...holdBoth(-28, -50, -4.2),
+    },
+    cuts: [
+      {
+        lean: -0.14,
+        tall: 1.12,
+        bodyX: 12,
+        helmTurn: -0.24,
+        ...holdBoth(18, -138, UPRIGHT + 0.08),
+        nearLegX: 34,
+        nearLegY: -10,
+        nearLegTurn: -0.6,
+        farLegX: -18,
+        farLegTurn: 0.2,
+      },
+    ],
+    ease: uppercut,
+  },
   slammed: {
     bodyY: 13,
     helmY: 8,

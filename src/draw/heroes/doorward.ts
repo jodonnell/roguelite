@@ -23,6 +23,8 @@ import {
   fallenWith,
   hold,
   holdBoth,
+  UPRIGHT,
+  uppercut,
   type Moves,
   once,
 } from "./moves"
@@ -324,6 +326,35 @@ const moves: Partial<Moves> = {
       ease: slam,
     },
   ],
+  // As a hatch that somebody has sat down on: from his knees, and up with it.
+  highSwing: {
+    windup: {
+      lean: -0.05,
+      tall: 0.86,
+      bodyY: 12,
+      bodyTurn: -0.12,
+      ...holdBoth(-30, -62, -4.1),
+      nearLegX: 34,
+      nearLegTurn: -0.5,
+      farLegX: -34,
+      farLegTurn: 0.4,
+    },
+    cuts: [
+      {
+        lean: -0.04,
+        tall: 1.14,
+        helmTurn: -0.2,
+        ...holdBoth(8, -156, UPRIGHT),
+        nearHandX: 22,
+        nearHandY: -146,
+        nearLegX: 30,
+        nearLegTurn: -0.2,
+        farLegX: -30,
+        farLegTurn: 0.2,
+      },
+    ],
+    ease: uppercut,
+  },
   plunging: {
     tall: 1.06,
     nearLegX: 24,

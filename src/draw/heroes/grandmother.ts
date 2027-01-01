@@ -351,6 +351,38 @@ const moves: Partial<Moves> = {
     { windup: enGarde(0.1), cuts: [thrust(-0.3, 1.02)], ease: lunge },
     { windup: enGarde(-0.24), cuts: [thrust(0.14, 0.84)], ease: lunge },
   ],
+  // As at a spider on the ceiling: a curtsy, and then up on her toes.
+  highSwing: {
+    windup: {
+      tall: 0.84,
+      bodyY: 12,
+      helmTurn: -0.2,
+      ...hold(34, -44, -1.5),
+      ...handOnBack,
+      nearLegX: 22,
+      nearLegTurn: -0.4,
+      farLegX: -20,
+      farLegTurn: 0.4,
+    },
+    cuts: [
+      {
+        y: -8,
+        lean: 0.02,
+        tall: 1.16,
+        helmTurn: -0.3,
+        ...hold(18, -158, -1.57),
+        farHandX: -58,
+        farHandY: -70,
+        nearLegX: 8,
+        nearLegY: 2,
+        nearLegTurn: 0.1,
+        farLegX: -14,
+        farLegY: -6,
+        farLegTurn: 0.55,
+      },
+    ],
+    ease: lunge,
+  },
   knack,
   slammed: {
     lean: 0.06,

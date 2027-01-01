@@ -91,6 +91,7 @@ const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
+const FOE_THROW_HIGH = 11
 const SPLIT_APART = 9
 const SPLIT_UP = 12
 /** From this weight on, blows don't stop a foe. */
@@ -305,6 +306,8 @@ type HurtOptions = Readonly<{
   push?: number
   /** It neither moves the foe nor stops what it is doing. */
   isLight?: boolean
+  /** It comes from below, and throws the foe up. */
+  isHigh?: boolean
   /** Neither a guard nor a ward stops it. */
   isMighty?: boolean
   /** What flew into it, if that was it. */
@@ -329,6 +332,7 @@ export const hurtFoe = (
     kind = "find",
     push = blowStats(run.hero, run.stats).push,
     isLight = false,
+    isHigh = false,
     isMighty = false,
     look,
     at,
@@ -349,7 +353,7 @@ export const hurtFoe = (
   }
   changeBlow(run, blow)
   sharpen(run, blow)
-  land(run, blow, push)
+  land(run, blow, push, isHigh)
   if (foe.health > 0) {
     natureOf(foe).feels?.(foe, run, { kind, direction, look })
   }
@@ -370,7 +374,7 @@ export const bumpFoe = (...hit: Parameters<typeof hurtFoe>): boolean => {
   return true
 }
 
-const land = (run: Run, blow: Blow, usualPush: number) => {
+const land = (run: Run, blow: Blow, usualPush: number, isHigh: boolean) => {
   const { foe, kind, direction, isMighty, isLight, isPiercing } = blow
   const push = usualPush * blow.push
   const { x } = foe
@@ -418,7 +422,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
-    foe.vy = -FOE_THROW_UP / heft
+    // From below it is thrown up, but not again until it has come down.
+    const isUp = !foe.isGrounded && !natureOf(foe).flies
+    if (!isHigh) foe.vy = -FOE_THROW_UP / heft
+    else if (!isUp) foe.vy = -FOE_THROW_HIGH / heft
   }
   run.freeze = Math.max(run.freeze, blowStats(run.hero, run.stats).hitFreeze)
   const canReel = weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight

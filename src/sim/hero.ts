@@ -110,6 +110,8 @@ export type Hero = Body & {
   /** Steps for which a press is still waiting to be done. */
   jumpWait: number
   attackWait: number
+  /** Up was held with the press that still waits. */
+  waitsForHigh: boolean
   dashWait: number
   spellWait: number
   conjureWait: number
@@ -192,6 +194,7 @@ export const createHero = (
   aim: 0,
   jumpWait: 0,
   attackWait: 0,
+  waitsForHigh: false,
   dashWait: 0,
   spellWait: 0,
   conjureWait: 0,
@@ -233,7 +236,11 @@ const countDown = (steps: number) => Math.max(0, steps - 1)
 export const readInput = (hero: Hero, input: Input) => {
   const isPressed = (key: keyof Input) => input[key] && !hero.held[key]
   if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
-  if (isPressed("attack")) hero.attackWait = ATTACK_WAIT_STEPS
+  if (isPressed("attack")) {
+    hero.attackWait = ATTACK_WAIT_STEPS
+    hero.waitsForHigh = false
+  }
+  if (input.up) hero.waitsForHigh = true
   if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
   if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
   if (isPressed("up")) hero.takeWait = TAKE_WAIT_STEPS
@@ -455,14 +462,14 @@ export const startPlunge = (now: Moving, blow: Hero["blow"] = null) => {
 
 /** Swings. The blow says what is other than its stats this time. */
 export const startBlow = (now: Moving, blow: Hero["blow"] = null) => {
-  const { hero, stats, events } = now
+  const { hero, events } = now
   faceWay(hero)
   beginCraft(now, false)
+  hero.isHigh = goesHigh(hero)
   hero.attackWait = 0
   hero.struck = []
   hero.blow = blow
   hero.swings += 1
-  hero.isHigh = (blow?.goesHigh ?? stats.goesHigh) && hero.held.up
   hero.isQuick = false
   hero.charge = 0
   startMove(hero, "swing")
@@ -474,9 +481,13 @@ export const startBlow = (now: Moving, blow: Hero["blow"] = null) => {
 export const isAsked = ({ hero, stats }: Pick<Moving, "hero" | "stats">) =>
   hero.attackWait > 0 || (stats.repeats && hero.held.attack)
 
-/** Whether a blow would go down. What springs can do nothing else in the air. */
+/** Whether a blow would go up: up is held, or was with the press for it. */
+export const goesHigh = ({ held, attackWait, waitsForHigh }: Hero) =>
+  held.up || (attackWait > 0 && waitsForHigh)
+
+/** Whether a blow would go down. What springs only goes up instead in the air. */
 export const goesDown = ({ hero, stats }: Pick<Moving, "hero" | "stats">) =>
-  !hero.isGrounded && (hero.held.down || stats.vault > 0)
+  !hero.isGrounded && (hero.held.down || (stats.vault > 0 && !goesHigh(hero)))
 
 const PLAIN: Attack = {
   press(now) {
@@ -555,11 +566,14 @@ const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
     const stats = blowStats(hero, now.stats)
     holdBack(hero, stats, events)
     const phase = swingPhase(hero, stats)
+    // The two keys may come one a little after the other.
+    const isDrawn = phase === "windup" && !attackOf(stats)?.aims
+    if (isDrawn && hero.held.up) hero.isHigh = true
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
     run(hero, stats, hero.isGrounded ? stats.speed * slow : stats.speed)
     if (hero.moveSteps === stats.windup) {
       lunge(hero, stats)
-      if (stats.vault > 0 && hero.isGrounded) vault(hero, stats)
+      if (stats.vault > 0 && hero.isGrounded && !hero.isHigh) vault(hero, stats)
     }
     if (isNextCut(hero, stats)) hero.struck = []
     jump(hero, stats, grid, events)
