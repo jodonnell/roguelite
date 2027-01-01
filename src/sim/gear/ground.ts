@@ -11,11 +11,15 @@ import type { Lying } from "./bag"
 import { drawItem } from "./draws"
 
 /*
- * Where blueprints come from. There is one in each part of the castle, where one has to
- * dare for it: it hangs in a treasure room, or a champion or a hall that shuts has it. Now
- * and then the lord of the part has another one, and the last of all always does.
+ * Where blueprints come from. One has to dare for it: it hangs in a treasure room, or a
+ * champion or a hall that shuts has it. Each part has one for sure until the family has
+ * brought home one that is as fine, and the nearest place has it. After that, only some
+ * castles do. Now and then the lord of the part has another one, and the last of all
+ * always does.
  */
 
+/** One in so many castles has one in a part whose tier the family knows. */
+const KNOWN_ODDS = 2
 /** One in so many lords has one as well. */
 const LORD_ODDS = 3
 /** It can't be taken before it has come down. */
@@ -47,10 +51,16 @@ const lay = (
   if (room === run.at) run.events.push({ type: "printLeft", ...item, x, y })
 }
 
+/** Whether the family has brought home one that is as fine as those of this part. */
+const knowsTier = ({ gear, part }: Run): boolean =>
+  Object.values(gear.known ?? {}).some((tier) => tier >= part)
+
 /** Settles where the blueprint of this part is, before anybody comes. */
 export const placePieces = (run: Run) => {
   const { gear, castle } = run
   if (!gear.known) return
+  const isKnown = knowsTier(run)
+  if (isKnown && draw(gear, KNOWN_ODDS) !== 0) return
   const all = castle.rooms.map((_, room) => room)
   const treasures = all.filter(
     (room) =>
@@ -64,7 +74,15 @@ export const placePieces = (run: Run) => {
   // Each kind of place is as likely as the others, however many there are of it.
   const kinds = [treasures, guarded].filter(({ length }) => length > 0)
   if (kinds.length === 0) return
-  const room = pick(gear, pick(gear, kinds))
+  const awayOf = (one: number) => castle.rooms[one].away
+  const nearest = Math.min(...kinds.flat().map(awayOf))
+  // Until the first is home, it is where one gets to the soonest.
+  const room = isKnown
+    ? pick(gear, pick(gear, kinds))
+    : pick(
+        gear,
+        kinds.flat().filter((one) => awayOf(one) === nearest),
+      )
   if (guarded.includes(room)) gear.due = room
   else lay(run, room, pick(gear, placesIn(run, room)))
 }

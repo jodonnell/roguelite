@@ -62,6 +62,45 @@ describe("a blueprint in the castle", () => {
     expect(places.size).toBe(3)
   })
 
+  /** The castle of a family that has brought home one of this tier. */
+  const castleOf = (seed: number, part: number, tier: number) => {
+    const run = newRun({ seed, part })
+    run.gear = createGear(seed, { known: { [pieceNames[0]]: tier } })
+    placePieces(run)
+    return run
+  }
+  const hasOne = ({ gear: { lying, due } }: Run) =>
+    lying.length > 0 || due !== null
+
+  it("is there in only some castles, once one as fine has come home", () => {
+    for (const part of partNumbers) {
+      const all = SEEDS.map((seed) => hasOne(castleOf(seed, part, part)))
+      expect(new Set(all)).toEqual(new Set([true, false]))
+    }
+  })
+
+  it("is there for sure where a finer one is than the family knows", () => {
+    for (const part of partNumbers.slice(1)) {
+      for (const seed of SEEDS) {
+        expect(hasOne(castleOf(seed, part, part - 1))).toBe(true)
+      }
+    }
+  })
+
+  it("is as near as it can be, until the first has come home", () => {
+    for (const seed of SEEDS) {
+      const run = newRun({ seed })
+      const { rooms: all } = run.castle
+      const at = run.gear.due ?? run.gear.lying[0].room
+      const guarded = all.flatMap(({ away }, room) => {
+        const { siege, foes } = run.rooms[room]
+        const isOne = siege || foes.some(({ reign }) => reign)
+        return room !== run.castle.boss && isOne ? [away] : []
+      })
+      expect(all[at].away).toBeLessThanOrEqual(Math.min(...guarded))
+    }
+  })
+
   it("lies on firm ground in a treasure room", () => {
     for (const seed of SEEDS) {
       const run = newRun({ seed })
