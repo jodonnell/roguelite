@@ -52,6 +52,6 @@ export const bridegoneFilms: Readonly<Record<string, () => Scene>> = {
   "bridegone-pots": () => chase("magpie", { skips: 2 }),
   "bridegone-gable": () => chase("bellguard", { skips: 3, steps: 1100 }),
   "bridegone-ends": () =>
-    chase("bellguard", { skips: 3, left: 25, steps: 620 }),
+    chase("bellguard", { skips: 3, left: 12, steps: 560 }),
   "bridegone-miller": () => chase("miller", { seed: 8919 }),
 }

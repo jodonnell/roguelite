@@ -1,4 +1,4 @@
-import { Container, type Text } from "pixi.js"
+import { Container, Graphics, type Text } from "pixi.js"
 import type { Direction } from "@/src/sim/body"
 import { roofAt } from "@/src/sim/foes/bridegoneWays"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -12,6 +12,7 @@ import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { limb, soften } from "./glass/shapes"
 import { createHeap, HEAP_GLASSES } from "./kettles"
+import { INK } from "./look"
 import { words } from "./words"
 
 /*
@@ -125,19 +126,22 @@ const leg: Glass = [
   },
 ]
 
-/** When she comes by, how fast, and how far behind her the kettles are. */
-const COMES = 34
-const SPEED = 15
-const FROM = 15 * CELL
+/**
+ * When she comes by, how fast, and how far behind her the kettles are. All of it is over
+ * before the castle is shown: see `LIGHT_STEPS`.
+ */
+const COMES = 2
+const SPEED = 21
+const FROM = 9 * CELL
 const TRAILS = 210
 /** He hears her, looks after her, asks, and is off. */
-const LOOKS = 78
-const LEAVES = 178
-const RUNS = 12.5
-const OVER = 420
+const LOOKS = 30
+const LEAVES = 72
+const RUNS = 15
+const OVER = 300
 const SAYS = [
-  { from: 92, until: 142, text: "She ran too?" },
-  { from: 148, until: 236, text: "Wait! Which way?" },
+  { from: 20, until: 76, text: "She ran too?" },
+  { from: 76, until: 150, text: "Wait!" },
 ] as const
 
 /** How high somebody is who runs over the roofs here, and in a bow over each gap. */
@@ -157,6 +161,21 @@ const wayOver = (grid: Grid, x: number): number => {
   return before.y + (after.y - before.y) * part - bow
 }
 
+type Spot = Readonly<{ x: number; y: number }>
+
+/** From a waist to the kettles. */
+const drawString = (g: Graphics, from: Spot, { x, y }: Spot) => {
+  const middle = { x: (from.x + x) / 2, y: Math.max(from.y, y - 30) }
+  for (const [color, width] of [
+    [INK, 11],
+    ["#ffb02e", 5],
+  ] as const) {
+    g.moveTo(from.x, from.y)
+    g.quadraticCurveTo(middle.x, middle.y, x, y - 30)
+    g.stroke({ color, width, cap: "round" })
+  }
+}
+
 type Scene = Readonly<{
   way: Direction
   x: number
@@ -166,6 +185,7 @@ type Scene = Readonly<{
   bride: Container
   legs: readonly Container[]
   heaps: readonly Container[]
+  strings: Graphics
   says: readonly Text[]
 }>
 
@@ -201,8 +221,9 @@ export const createRunawaysView = () => {
     const says = SAYS.map(({ text }) =>
       words(text, 0, 0, { size: 46, color: "#fff2d0", hasEdge: true }),
     )
-    view.addChild(...heaps, bride, him.view, ...says)
-    scene = { way, x, grid, him, foe, bride, legs, heaps, says }
+    const strings = new Graphics()
+    view.addChild(strings, ...heaps, bride, him.view, ...says)
+    scene = { way, x, grid, him, foe, bride, legs, heaps, strings, says }
   }
 
   return {
@@ -242,13 +263,15 @@ export const createRunawaysView = () => {
     },
     draw(_: Run, alpha: number) {
       if (!scene) return
-      const { way, x, grid, him, foe, bride, legs, heaps, says } = scene
+      const { way, x, grid, him, foe, bride, legs, heaps, strings, says } =
+        scene
+      strings.clear()
       const wide = grid[0].length * CELL
       const now = age + alpha
       him.draw(foe, alpha)
       const isThere = (at: number) => at > 1.5 * CELL && at < wide - 1.5 * CELL
       const herX = x - way * FROM + way * Math.max(0, now - COMES) * SPEED
-      const stride = now * 0.34
+      const stride = now * 0.44
       bride.visible = isThere(herX) && now > COMES
       bride.scale.set(way * 0.86, 0.86)
       bride.position.set(
@@ -266,6 +289,10 @@ export const createRunawaysView = () => {
         const hops = isTied ? Math.abs(Math.sin(now * 0.4 + i)) * 22 : 0
         heaps[i].position.set(at, wayOver(grid, at) - hops)
         heaps[i].rotation = isTied ? Math.sin(now * 0.33) * 0.16 : 0
+        if (heaps[i].visible) {
+          const from = { x: lead - way * 12, y: wayOver(grid, lead) - 84 }
+          drawString(strings, from, heaps[i])
+        }
       }
       him.view.visible = isThere(hisX)
       says.forEach((text, i) => {
