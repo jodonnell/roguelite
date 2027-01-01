@@ -29,6 +29,9 @@ const isHeld = (run: Run) =>
   run.ending !== null ||
   run.passing !== null ||
   run.hidden.going !== null ||
+  // Time stands still over the cards and while somebody talks.
+  run.finds.offer !== null ||
+  !!run.folk.talk ||
   lordDoorIn(run)?.state === "opening"
 
 const putBy = (run: Run, { x, y }: Readonly<{ x: number; y: number }>) =>
