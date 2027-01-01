@@ -3,6 +3,7 @@ import { draw, pick } from "@/src/sim/random"
 import { openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { opensFor } from "./opening"
 import {
   callFor,
   harmsIn,
@@ -388,6 +389,12 @@ export const notarantula: FoeKind = {
     if (isGiven) return 1
     const soft = foe.attack === "touched" ? TOUCHED_SOFT : BUSY_SOFT
     return soft * (apart > APART ? APART_SOFT : 1)
+  },
+  opening(foe) {
+    const { holds, things } = willOf(foe)
+    if (foe.attack !== "touched") return null
+    const held = things.find(({ phase }) => phase === "held")
+    return opensFor(holds, Math.max(holds, held ? LEFT[held.name].holds : 0))
   },
   act,
 }

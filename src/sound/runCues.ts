@@ -4,6 +4,7 @@ import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { paceOf } from "./foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
+import { isOpen } from "@/src/sim/foes/opening"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
 import { lordDoorIn, sillOf } from "@/src/sim/lordDoors"
@@ -50,6 +51,8 @@ type Seen = {
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
   shots: ReadonlySet<Shot>
+  /** The lords that lay open. */
+  open: ReadonlySet<Foe>
   foes: ReadonlyMap<
     Foe,
     Readonly<
@@ -68,6 +71,7 @@ const see = (run: Run): Seen => {
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
     shots: new Set(run.shots),
+    open: new Set(here.filter((foe) => isOpen(foe, run))),
     foes: new Map(
       here.map((foe) => {
         const { x, mood, attack, moodSteps, hitWall, purse } = foe
@@ -159,6 +163,7 @@ export const createRunListener = () => {
           foe,
           damage: event.damage,
           ...(event.isCrit && { isCrit: true }),
+          ...((event.isDull || event.isMuffled) && { isDull: true }),
           weapon,
           streak,
           hero: isOwn ? heir.hero : null,
@@ -229,6 +234,16 @@ export const createRunListener = () => {
       }
       return []
     })
+
+  /** The same for every lord: whoever has learned it at the first knows it at all. */
+  const ofOpened = (run: Run, { open }: Seen): Cue[] =>
+    run.rooms[run.at].foes
+      .filter((foe) => !open.has(foe) && isOpen(foe, run))
+      .map(({ kind, x }) => ({
+        type: "opens",
+        side: sideIn(run, x),
+        foe: kind,
+      }))
 
   /** The foes that were broken off in what they did, or that are gone. */
   const ofHushed = (run: Run, { at, foes: were }: Seen): Cue[] => {
@@ -361,6 +376,7 @@ export const createRunListener = () => {
     }
     cues.push(
       ...ofFoes(run, before),
+      ...ofOpened(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
       ...ofEchoes(run),
