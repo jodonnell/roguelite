@@ -110,8 +110,12 @@ const shown: Readonly<Record<string, Shown>> = {
       run.finds.bundles = []
       beginTricks(run)
     },
-    press: (at) => ({ right: at > 55 && at < 72, up: at === 100 }),
-    steps: 190,
+    press: (at) => ({
+      right: at > 35 && at < 52,
+      up: at === 70,
+      jump: at === 125 || at === 180,
+    }),
+    steps: 260,
   },
 }
 

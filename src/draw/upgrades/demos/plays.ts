@@ -162,8 +162,20 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     happens: { 1: nearlyGrown, 70: feed },
   },
   henWings: {
-    floor: "...@.......",
-    beats: [[STANDS], [60, "jump"], [34, "jump", "right"], [60]],
+    floor: ".@.........",
+    // It lets go in between, or it would be out of the window at once.
+    beats: [
+      [STANDS],
+      [10, "jump"],
+      [10],
+      [13, "jump", "right"],
+      [15],
+      [13, "jump", "right"],
+      [16],
+      [13, "jump", "right"],
+      [17],
+      [70, "jump"],
+    ],
   },
   longSecond: {
     floor: ".@....c....",
@@ -196,7 +208,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   packedTrunk: {
     floor: "...@.......",
-    beats: [[70], [3, "up"], [50], [3, "jump"], [90]],
+    beats: [[36], [9, "right"], [14], [3, "up"], [34], [3, "jump"], [110]],
     happens: { 1: pack },
   },
   politeHelm: {

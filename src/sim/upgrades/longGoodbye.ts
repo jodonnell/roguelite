@@ -4,7 +4,7 @@ export const longGoodbye: Upgrade = {
   name: "The Long Goodbye",
   does: "Beaten enemies fly on, and hit the others.",
   joke: "They never could leave without a word to everybody.",
-  brings: ["Whoever falls by that flies on as well."],
+  brings: ["Those fly on as well."],
   branch: "strike",
   place: 5,
   isGreat: true,

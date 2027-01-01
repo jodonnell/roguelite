@@ -4,6 +4,8 @@ import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 import { createPart } from "@/src/draw/glass/part"
 import { box } from "@/src/draw/glass/shapes"
 import { createSpring } from "@/src/draw/spring"
+import { findLooks } from "@/src/draw/finds/index"
+import type { FindName } from "@/src/sim/finds"
 import { trunkOf } from "@/src/sim/tricks/bought/packedTrunk"
 import type { TrickView } from "./look"
 
@@ -67,6 +69,9 @@ const lid: Glass = [
 ]
 
 const LEANS = 1.85
+/** What was chosen floats out of it for so many steps, so high. */
+const RISE_STEPS = 80
+const RISES = 128
 
 /** The trunk stands by the hero until it has gone, and claps shut once it is empty. */
 export const createPackedTrunk = (): TrickView => {
@@ -74,20 +79,48 @@ export const createPackedTrunk = (): TrickView => {
   top.position.set(-68, -FRONT)
   const behind = new Container({ children: [top, createPart(chest).view] })
   const open = createSpring(1, { stiffness: 0.2, damping: 0.62 })
+  const before = new Container()
   let last = -1
+  let wasFull = false
+  /** The step in which something came out of it. */
+  let outAt = -RISE_STEPS
+  const letOut = (names: readonly FindName[], step: number) => {
+    for (const old of before.removeChildren()) old.destroy({ children: true })
+    names.forEach((name, i) => {
+      const one = createPart(findLooks[name].emblem).view
+      one.x = (i - (names.length - 1) / 2) * 76
+      before.addChild(one)
+    })
+    outAt = step
+  }
   return {
     behind,
-    draw({ run }) {
+    before,
+    draw({ run, alpha }, level) {
+      const up = (run.step + alpha - outAt) / RISE_STEPS
       const { place } = trunkOf(run)
       behind.visible = place?.room === run.at
-      if (!place || !behind.visible) return
+      before.visible = behind.visible && up >= 0 && up < 1
+      if (!place || !behind.visible) {
+        wasFull = false
+        return
+      }
       const isFull = run.finds.bundles.some(
         ({ x, room }) => room === place.room && x === place.x,
       )
       if (run.step !== last) {
         last = run.step
-        open.step(isFull ? 1 : 0)
+        if (wasFull && !isFull) {
+          letOut(run.finds.has.slice(-level), run.step)
+        }
+        wasFull = isFull
+        // It claps shut once they are out.
+        open.step(isFull || (up >= 0 && up < 0.4) ? 1 : 0)
       }
+      const eased = 1 - (1 - Math.min(1, Math.max(0, up))) ** 3
+      before.position.set(place.x, place.y - 30 - RISES * eased)
+      before.scale.set(0.2 + 0.42 * eased)
+      before.alpha = Math.min(1, (1 - up) * 5)
       behind.position.set(place.x, place.y)
       // Open, it leans back over the end of the trunk.
       top.rotation = -LEANS * open.now()
