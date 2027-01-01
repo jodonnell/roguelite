@@ -15,15 +15,14 @@ in which the boss lost next to nothing.
 
 Who knows its trap wins 37% instead of 25% with 6 learned. A duel takes half a minute, as before.
 
-| Boss                          | Seconds   | Dry         | Won       |
-| ----------------------------- | --------- | ----------- | --------- |
-| Nobody                        | 85 → 72   | 18.2 → 9.0  | 33% → 44% |
-| ... the beekeeper             | 162 → 107 | 59 → 17.7   | 11% → 22% |
-| ... the magpie                | 113 → 88  | 25.6 → 10.6 | 0% → 0%   |
-| Eiderdowager                  | 56 → 53   | 4.8 → 4.5   | 9% → 16%  |
-| ... the warhorse              | 39 → 36   | 3.7 → 3.4   | 11% → 44% |
-| ... a poor family (54 fights) | 74 → 69   | 5.4 → 5.1   | 4% → 11%  |
-| Tollcrab / with a poor family | 35 / 37   | 3.4 / 3.5   | 42% / 22% |
+| Boss                          | Seconds   | Dry        | Won       |
+| ----------------------------- | --------- | ---------- | --------- |
+| Nobody                        | 85 → 72   | 18.2 → 9.0 | 33% → 44% |
+| ... the beekeeper             | 162 → 107 | 59 → 17.7  | 11% → 22% |
+| Eiderdowager                  | 56 → 53   | 4.8 → 4.5  | 9% → 16%  |
+| ... the warhorse              | 39 → 36   | 3.7 → 3.4  | 11% → 44% |
+| ... a poor family (54 fights) | 74 → 69   | 5.4 → 5.1  | 4% → 11%  |
+| Tollcrab / with a poor family | 35 / 37   | 3.4 / 3.5  | 42% / 22% |
 
 ## What changed, and why
 
@@ -57,5 +56,4 @@ Which kind of boss is missing: still one that has to be **climbed**, and one tha
 
 ## For AGENTS.md
 
-- Under "Adding to the game": "**A boss:** answer the questions in `docs/design/bosses.md` first, and run `npm run judge <its room>` before and after."
-- There too: "When a boss changes, change what `src/sim/folk/husband.ts` says of it."
+- Under "Adding to the game": "**A boss:** answer the questions in `docs/design/bosses.md` first, and run `npm run judge <its room>` before and after. When a boss changes, change what `src/sim/folk/husband.ts` says of it."
