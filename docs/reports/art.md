@@ -146,23 +146,58 @@ Nearly all that moves I saw in single pictures, not in motion.
 
 The sheets of rooms had stopped working, as the hunter in them looked for ways out that aren't there. They work again.
 
+## The sixth round
+
+- **Every upgrade is painted by hand,** all 42, as the heroes are: light from one side, shade, and a few strokes of its own. An
+  upgrade that one owns has a lit eye in the color of its branch. Lighting one glares, sends a ring of light out, and nudges the
+  feathers around it. ![Before and after](../shots/art/6-upgrades.jpg) ![Lighting one](../shots/art/6-lighting-one.jpg)
+- **No feather is cut by the frame.** One that has no room stays shut, and if something beyond the edge can be bought, a gold diamond
+  at the frame says so. ![Before and after](../shots/art/6-feathers-at-the-edge.jpg)
+- **The wardrobe:** what one wears has a halo, what can be bought has a dark tag with gold letters, and the rest steps back. The egg
+  that leads to the hen is golden. ![Before and after](../shots/art/6-wardrobe.jpg)
+- **The halls of the five lords.** I filmed most of the wind-ups and blows of each. Left is before:
+  ![Before and after](../shots/art/6-halls.jpg)
+  - The bells of Tollcrab were good, and I left them.
+  - The organ loft had walls of red velvet, and red is danger. They are plum now.
+  - The quilts of the drying loft were as colorful as the Eiderdowager. They are dark until she is beaten.
+  - The great scales were louder than Hundredwight. Post and beam step back while he is there, and the pans stay bright, as one stands
+    on them.
+  - Stenotaph was pale before a pale book. The book is darker, and so are the eyes of the castle. The lords of ink that he reads out
+    were darker than the wall though they hurt: they are lighter, and the one that swings has red light behind it.
+- **The large map is of leaded glass.** Four panes are painted once, and each room takes its color from them. The little map in the
+  corner keeps its plain paint, as it is too small for more. ![Before and after](../shots/art/6-map.jpg)
+
+**How quick the page of the hen is,** before and after, in milliseconds for each frame on a machine without a graphics card:
+
+| Upgrades that one owns | Before | After        |
+| ---------------------- | ------ | ------------ |
+| A few                  | 2.61   | 2.11         |
+| Half                   | 2.02   | 2.03 to 2.55 |
+| Most                   | 2.58   | 2.30 to 2.96 |
+| All                    | 2.06   | 1.64 to 2.14 |
+
+That is without what Pixi takes to draw it, and two runs differ by as much as before and after do. With that it was 4.3 to 5.4, and is
+3.8 to 6.0. To paint all emblems takes 780 instead of 646 ms of a worker, once. The wardrobe takes 0.44 to 0.48 instead of 0.54 to 0.69.
+
 ## What is weak, and what it should become
 
 The weakest first.
 
-1. **The wardrobe is busy:** each price has the brightest yellow of the page, and all blueprints are the same blue, so what one wears
-   doesn't stand out. The egg that leads back to the hen looks like a stone.
-2. **The feathers at the edge of the page of upgrades** are cut by its frame, with their prices.
-3. **Two rooms of paper** are still a little over the 75 of the standard once they are won: `quietPlease` has 79, and `writingMachine` 78. In a fight `writingMachine` has 37, where 35 is the most.
-4. **The map is flat** inside of its frame: its rooms are plain paint, and not glass.
-5. **The upgrades are flatter than all else.** They are cut and leaded alike, but not painted, as they are drawn on a page's plate.
-6. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
-7. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
-8. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
-9. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
+1. **The marks on the large map are plain paint** on rooms of glass: the gate, the basket, the jaws and the arrows. They are easy to
+   read, so they should be painted without losing that.
+2. **Two rooms of paper** are still a little over the 75 of the standard once they are won: `quietPlease` has 79, and `writingMachine` 78. In a fight `writingMachine` has 37, where 35 is the most.
+3. **Hundredwight is blue before a blue window,** and only his outline and his light part him from it. Another sky would help more than
+   less light.
+4. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
+5. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
+6. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
+7. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
 
 ## What a person should judge
 
+- Whether lighting an upgrade is a joy, or too much by the thirtieth time: `light()` in `src/draw/pages/hen/feather.ts`.
+- Whether the gold diamond at the frame is understood as "there is more to buy out there".
+- Whether the lords of ink are seen soon enough: `INKED` in `src/draw/oldLords.ts`.
 - Whether the hunter is still funny enough with two hats less. They are `worn` in `src/draw/foes/vespergilt.ts`.
 - Whether a fight is still light enough behind the windows: `OUTSIDE` in `src/draw/room.ts`.
 - Whether prices that are too high can be read from a sofa: `TAG` in `src/draw/pages/hen/feather.ts`.
@@ -192,6 +227,9 @@ The weakest first.
 
 ## Changed outside of my job
 
+- Sixth round: `src/draw/pages/` (`upgrades.ts`, `wardrobe.ts`, `rack.ts`, `tag.ts`, `hen/`), `src/draw/hud/map.ts` and
+  `wholeMap.ts`, `src/draw/oldLords.ts`, `furniture/greatScales.ts` and `castleEyes.ts`: looks only, but for feathers that stay shut
+  at the edge.
 - Fifth round: `src/draw/pages/` (`heirs.ts`, `gate.ts`, `broughtPrints.ts`, `hen/feather.ts`), `src/draw/deeds/index.ts`,
   `src/draw/hud/wholeMap.ts`, `src/draw/hunter/purse.ts` and `src/draw/foes/vespergilt.ts`: places, sizes and colors only.
 - `src/draw/furniture/`: the eyes in `osbertsDoor.ts`, `soundSleeper.ts`, `sleepingStar.ts` and `castleEyes.ts`, and nothing else
