@@ -1,4 +1,4 @@
-import { LORDS } from "@/src/sim/remembered"
+import { lordOf } from "@/src/sim/lords"
 import { avengerOf, isLost } from "@/src/sim/remembered"
 import type { Ancestor } from "@/src/sim/legacy"
 import type { Hat } from "@/src/sim/lucky/luck"
@@ -39,5 +39,5 @@ export const scoresOpen = (
     if (!isLost(one) || felledBy?.type !== "foe") return []
     const { kind: foe } = felledBy
     if (foe === "vespergilt" || isSettled(family, one)) return []
-    return [{ one, foe, part: LORDS[foe] ?? part }]
+    return [{ one, foe, part: lordOf(foe)?.part ?? part }]
   })

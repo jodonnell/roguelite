@@ -1,6 +1,7 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
-import { isLord, knownAs, openingFor } from "./attacks"
+import { isLord } from "@/src/sim/lords"
+import { knownAs, openingFor } from "./attacks"
 import { seatOf, type Victim } from "./memory"
 
 /*

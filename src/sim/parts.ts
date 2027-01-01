@@ -1,5 +1,7 @@
 import type { FoeName } from "./foes"
 import type { Beaten } from "./ideas"
+import { lordNames, lords } from "./lords"
+import type { Lord } from "./lords/lord"
 import { pick, seedRandom } from "./random"
 import type { RoomName } from "./rooms"
 
@@ -7,13 +9,13 @@ import type { RoomName } from "./rooms"
  * The castle has several parts, one behind the other, and each ends in the hall of a
  * lord of its own. To add one, add a line for its lord: what it doesn't say, such as
  * which rooms it is made of, is then as good as anywhere. A part may have more than one
- * lord. The others come once the first has been beaten, and never two of them at once.
+ * lord: the others say so themselves in `lords/`. They come once the first has been beaten,
+ * and never two of them at once.
  */
 
 export type Part = Readonly<{
-  /** The hall of its lord, and those of the others that may be there instead. */
+  /** The hall of its first lord. */
   boss: RoomName
-  others?: readonly RoomName[]
   name: string
   /** Where one is there, to be said of who fell: "on the Quiet Floor". */
   where: string
@@ -29,7 +31,6 @@ export type Part = Readonly<{
 export const parts: readonly Part[] = [
   {
     boss: "bellChamber",
-    others: ["longTable"],
     name: "Below Stairs",
     where: "below stairs",
     tale: "Something down here is still on the boil.",
@@ -72,7 +73,6 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "organLoft",
-    others: ["wakingRoom"],
     name: "The Quiet Floor",
     where: "on the Quiet Floor",
     tale: "Kindly fall over without a sound.",
@@ -108,7 +108,6 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "dryingLoft",
-    others: ["topDrawer"],
     name: "Under the Roof",
     where: "under the roof",
     tale: "Mind your head. The sky comes in without knocking.",
@@ -148,7 +147,6 @@ export const parts: readonly Part[] = [
   {
     // All that is heavy ends up there, from every other part.
     boss: "weighHouse",
-    others: ["longRoofs"],
     name: "Over the Roofs",
     where: "over the roofs",
     tale: "The moon used to hang up here. It was heavier than it looked.",
@@ -182,7 +180,6 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "recordHall",
-    others: ["lastWill"],
     name: "Where It Is Written",
     where: "where it is written",
     tale: "Somebody in here reads the whole day out again, all night.",
@@ -222,8 +219,9 @@ export const LAST_PART = parts.length - 1
 
 /** The halls of all lords that may be at the end of this part, the first one first. */
 export const lordsOf = (part: number): readonly RoomName[] => {
-  const { boss, others = [] } = parts[part]
-  return [boss, ...others]
+  const here = lordNames.map((name): Lord => lords[name])
+  const halls = here.filter((one) => one.part === part).map(({ hall }) => hall)
+  return [...new Set([parts[part].boss, ...halls])]
 }
 
 /** The part that ends in this hall, or -1 if none does. */

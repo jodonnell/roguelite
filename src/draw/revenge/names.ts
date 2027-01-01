@@ -1,6 +1,7 @@
 import type { Feller } from "@/src/sim/feller"
 import { foes } from "@/src/sim/foes"
-import { type AttackOf, isLord, type LordName } from "@/src/sim/revenge/attacks"
+import { isLord, type LordName } from "@/src/sim/lords"
+import type { AttackOf } from "@/src/sim/revenge/attacks"
 import { deedOf } from "@/src/sim/revenge/memory"
 
 /*

@@ -1,6 +1,7 @@
 import type { CandleName } from "./candles"
 import type { TrapName } from "./traps"
-import { isLord, knownAs } from "./revenge/attacks"
+import { isLord } from "./lords"
+import { knownAs } from "./revenge/attacks"
 import type { FoeName } from "./foes"
 import type { FindName } from "./finds"
 import type { Foe } from "./foes/foe"

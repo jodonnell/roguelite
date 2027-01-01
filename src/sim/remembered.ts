@@ -1,5 +1,6 @@
 import type { FoeName } from "./foes"
 import type { Ancestor } from "./legacy"
+import { lordOf } from "./lords"
 
 /*
  * Who of a family is remembered once one of them has won: it is too large to tell of
@@ -7,21 +8,6 @@ import type { Ancestor } from "./legacy"
  */
 
 type Family = readonly Ancestor[]
-
-/** In which part each of the lords is. */
-export const LORDS: Partial<Record<FoeName, number>> = {
-  tollcrab: 0,
-  butlerfly: 0,
-  treble: 1,
-  huffkin: 1,
-  insomniarch: 1,
-  eiderdowager: 2,
-  tallboyar: 2,
-  hundredwight: 3,
-  bridegone: 3,
-  stenotaph: 4,
-  notarantula: 4,
-}
 
 export const isLost = ({ hasWon, cameHome }: Ancestor): boolean =>
   !hasWon && !cameHome
@@ -37,7 +23,9 @@ export const sinceLastWin = (family: Family): Family => {
 
 const isOfLord = (one: Ancestor) => {
   const feller = fellerOf(one)
-  return !!feller && (feller in LORDS || feller === "vespergilt")
+  return (
+    !!feller && (lordOf(feller)?.part !== undefined || feller === "vespergilt")
+  )
 }
 
 /** How much one adds to what was told already. */
@@ -91,7 +79,7 @@ export const avengerOf = (family: Family, lost: Ancestor): Ancestor | null => {
   const feller = fellerOf(lost)
   if (!feller) return null
   const after = family.slice(family.indexOf(lost) + 1)
-  const part = LORDS[feller]
+  const part = lordOf(feller)?.part
   const found =
     feller === "vespergilt"
       ? after.find(({ hasBeatenHunter }) => hasBeatenHunter)

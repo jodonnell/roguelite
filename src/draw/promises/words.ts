@@ -3,7 +3,7 @@ import { lordName } from "@/src/draw/revenge/names"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { LAST_PART, parts } from "@/src/sim/parts"
 import type { Sworn, Vow } from "@/src/sim/promises/vow"
-import { isLord } from "@/src/sim/revenge/attacks"
+import { isLord } from "@/src/sim/lords"
 
 /*
  * All that is said of a promise. Who makes it says it in eight words at most, and nobody

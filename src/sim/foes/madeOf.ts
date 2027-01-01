@@ -1,3 +1,4 @@
+import { lordOf } from "@/src/sim/lords"
 import type { FoeName } from "./index"
 
 /** What a foe is made of, and so how it breaks, to the eye and to the ear. */
@@ -14,12 +15,10 @@ export type Matter =
   | "wax"
   | "wood"
 
-/** One that isn't told of here is plain glass. */
+/** One that isn't told of here is plain glass. A lord tells it itself: see `lords/`. */
 const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   battledore: "wood",
   biter: "paper",
-  bridegone: "cloth",
-  butlerfly: "cloth",
   buttress: "stone",
   candleback: "wax",
   cousin: "ghost",
@@ -27,14 +26,10 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   dandelord: "cloth",
   dingle: "bell",
   eavesdropper: "cloth",
-  insomniarch: "cloth",
-  eiderdowager: "cloth",
   fortywink: "cloth",
   gavelkind: "wood",
   glimmer: "ghost",
   hatboa: "cloth",
-  huffkin: "wood",
-  hundredwight: "metal",
   inglecrook: "metal",
   hushpuppet: "cloth",
   leaflet: "paper",
@@ -47,13 +42,9 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   puddlewick: "wax",
   slipsmith: "metal",
   sloshpot: "ink",
-  stenotaph: "stone",
-  notarantula: "wax",
-  tallboyar: "wood",
   tapewyrm: "cloth",
-  tollcrab: "bell",
-  treble: "metal",
   tureen: "glass",
 }
 
-export const madeOf = (kind: FoeName): Matter => MATTER[kind] ?? "glass"
+export const madeOf = (kind: FoeName): Matter =>
+  lordOf(kind)?.madeOf ?? MATTER[kind] ?? "glass"

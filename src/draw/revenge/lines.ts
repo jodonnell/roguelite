@@ -1,4 +1,4 @@
-import type { LordName } from "@/src/sim/revenge/attacks"
+import type { LordName } from "@/src/sim/lords"
 import type { Revenge } from "@/src/sim/revenge/revenge"
 import { firstName } from "../firstName"
 import { deedName } from "./names"

@@ -1,4 +1,4 @@
-import type { FoeName } from "@/src/sim/foes"
+import { type Gossip, lordOf } from "@/src/sim/lords"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { giveWards, weakenLords } from "./boons"
@@ -10,72 +10,9 @@ import { say } from "./say"
 const TIRED = 0.88
 const PURSE = 60
 
-type Gossip = Readonly<{ fear: string; worth: string; aim: string }>
 type Question = keyof Gossip
 
-/** What he has heard of each lord. It is all true. */
-const GOSSIP: Partial<Record<FoeName, Gossip>> = {
-  tollcrab: {
-    fear: "The Tollcrab? Being jumped on. It bears that three times, and then it shouts.",
-    worth:
-      "The Tollcrab keeps the tolls in its bell. That is why it sounds so full.",
-    aim: "The Tollcrab runs at people. Jump, and be where it has already been.",
-  },
-  butlerfly: {
-    fear: "The Butlerfly? Dropping something. He never has. Send his dishes back, and he has to catch them.",
-    worth:
-      "The Butlerfly never spent a tip. He never got one either, but he kept the saucer.",
-    aim: "The Butlerfly? Strike the plates back at him, and let the soup go by. With three in his hands, one tap will do.",
-  },
-  eiderdowager: {
-    fear: "The Eiderdowager? Her own voice. Send a honk back, and she has to swallow it.",
-    worth: "The Eiderdowager is all down. But there are rings in the down.",
-    aim: "The Eiderdowager sews her way into the air before she flies it. Vain, you see.",
-  },
-  tallboyar: {
-    fear: "The Tallboyar? Whoever jumps on a drawer that rattles. The bottom falls out of it, and he can't breathe.",
-    worth:
-      "The Tallboyar never threw a thing away. There is gold in him, between the socks.",
-    aim: "The Tallboyar? Go up him. Strike the cuff that grabs at you, and it pulls you to the next lock.",
-  },
-  huffkin: {
-    fear: "Huffkin and the Dame? Each other. If he runs into her, they won't speak.",
-    worth:
-      "Huffkin and the Dame are paid by the hour. It has been a very long hour.",
-    aim: "Huffkin and the Dame take turns. Hit the one that rests, and go on. It needs that breath.",
-  },
-  bridegone: {
-    fear: "The Bridegone? Commitment. Don't ask him to hold anything, either.",
-    worth:
-      "The Bridegone had his wages sent after him. They haven't caught him.",
-    aim: "The Bridegone drags his kettles after him. Hit those as he runs, and he is flat on his face.",
-  },
-  insomniarch: {
-    fear: "The Insomniarch? A shout, right into the ear. Wait until he holds it out to you.",
-    worth:
-      "The Insomniarch keeps his gold in the mattress. It isn't as if he lies on it.",
-    aim: "The Insomniarch strikes where it was loud. Be loud, and be off. Or hold quite still.",
-  },
-  hundredwight: {
-    fear: "The Hundredwight? He has a soft spot for his little ones. Send one home, and he sees nothing else.",
-    worth:
-      "The Hundredwight has never been paid. He took it all in brass weights.",
-    aim: "The Hundredwight sits in one pan. Come down hard in the other. Then visit him, briefly.",
-  },
-  notarantula: {
-    fear: "The Notarantula? The cat. She can't get up while it sits on her.",
-    worth:
-      "The Notarantula keeps the small change of every will. That is three hundred years of it.",
-    aim: "The Notarantula reads out what you get. Hit one page, and she gets it herself. One, mind, and no more.",
-  },
-  stenotaph: {
-    fear: "The Stenotaph? His own notes. Strike twice, step aside, and let him read it back.",
-    worth:
-      "The Stenotaph was paid by the word. He has never spent any of it on himself.",
-    aim: "The Stenotaph jumps at where you are. By then it should be where you were.",
-  },
-}
-/** And of one that he hasn't heard of yet. */
+/** What he says of one that he hasn't heard of yet. For the others see `lords/`. */
 const RUMOR: Gossip = {
   fear: "That one? You, by now. I have been talking.",
   worth: "That one has more than it admits. They all do.",
@@ -232,7 +169,9 @@ export const husband: Folk = {
     if (id === "fear") weakenLords(run, TIRED)
     if (id === "worth" && lords[0]) lords[0].purse += PURSE
     say(run, guest, "deal", { gold: id === "worth" && lords[0] ? PURSE : 0 })
-    const known = lords.map(({ kind }) => GOSSIP[kind]).find((one) => one)
+    const known = lords
+      .map(({ kind }) => lordOf(kind)?.gossip)
+      .find((one) => one)
     return { lines: [{ text: (known ?? RUMOR)[id], mood: "sly" }] }
   },
   step(run, guest) {
