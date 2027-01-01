@@ -403,7 +403,8 @@ export const createSparks = (font: string, light: Light): Sparks => {
           turn: from + (i / count) * FULL,
           far: reach,
           wide,
-          high: 0.7 + reach / 260,
+          // Slim, as a broad ring on the ground says that something lands there.
+          high: 0.5 + reach / 480,
         })
       }
     },
