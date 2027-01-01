@@ -48,20 +48,33 @@ vec3 sunAt(vec2 at, float t, vec2 room) {
   return vec3(1., .72, .34) * (soft + .7 * beam);
 }`
 
+/** Northern light hangs over the roofs in folds. */
+const NORTH = `
+vec3 northAt(vec2 at, float t, vec2 room) {
+  float down = at.y / ${STAGE_HEIGHT}. + .09 * sin(at.x / 390. + t * .17) + .05 * sin(at.x / 170. - t * .26);
+  float along = at.x + 90. * sin(at.y / 360. + t * .21) + 70. * sin(at.x / 260. + t * .13);
+  float fold = .5 + .5 * sin(along / 74.);
+  float band = fract(down * 1.15 + .1);
+  float veil = smoothstep(0., .8, band) * smoothstep(1., .74, band);
+  float light = veil * (.16 + .84 * fold * fold) * (.8 + .2 * sin(along / 13.)) * (.65 + .35 * sin(along / 310. - t * .3));
+  return mix(vec3(.85, .22, 1.), vec3(.34, 1., .5), smoothstep(.3, .8, band)) * light * 1.8;
+}`
+
 /** By the part of the castle, the first is 1. None has 0. */
-export const AREA_LIGHT = `${FIRE}${MOON}${SUN}
+export const AREA_LIGHT = `${FIRE}${MOON}${SUN}${NORTH}
 vec3 areaLight(float area, vec2 at, float t, vec2 room) {
   if (area < .5) return vec3(0.);
   if (area < 1.5) return fireAt(at, t, room);
   if (area < 2.5) return moonAt(at, t, room);
   if (area < 3.5) return sunAt(at, t, room);
-  if (area < 4.5) return vec3(0.);
+  if (area < 4.5) return northAt(at, t, room);
   return vec3(0.);
 }
 // Which way dust goes there: up over the fire, along with the wind on the roofs, and
 // elsewhere it sinks.
 vec2 dustWay(float area) {
   if (area > .5 && area < 1.5) return vec2(.05, .42);
+  if (area > 3.5 && area < 4.5) return vec2(-.75, -.12);
   return vec2(.09, -.05);
 }`
 

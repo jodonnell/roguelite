@@ -295,6 +295,10 @@ void main() {
   color += beamAt(vAir, onStone) * .5 * shaftAt(vAt);
   color = held(color, uHeld * (1. - passed(vAt)));
   color += waveEdge(vAt) * glass.rgb * .5;
+  // Northern light is in the sky itself.
+  if (uFall > .5 && uArea.x > 3.5 && uArea.x < 4.5) {
+    color += northAt(vAt, uMood.x, uSun.zw) * areaPart(passed(vAt)) * uMood.w * (.16 + glass.rgb * .7);
+  }
   float far = distance(vAt, uDoor.xy) - uDoor.z;
   if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));
   finalColor = vec4(beforeFall(shown(color)), 1.) * there * uMood.z * uColor;
