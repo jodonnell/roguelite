@@ -1,9 +1,11 @@
 import { allFurniture } from "@/src/sim/furniture"
 import { type FurnitureKind, isOn, type Piece } from "@/src/sim/furniture/piece"
 import { CELL, cellAt } from "@/src/sim/grid"
+import { kneelsBy } from "@/src/sim/hidden/gestures"
 import { spillGold } from "@/src/sim/loot"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
+import { heartOf } from "@/src/sim/traps/mirror"
 import { isPeaceful } from "./secret"
 
 /*
@@ -122,12 +124,55 @@ const goUp: Watch = (run, own) => {
   return { ...over(run), words: "Midnight, and all is well!", isAll: true }
 }
 
+/** So long one kneels before anything answers. */
+const KNEELS = 30
+/** For how long the hero has knelt here. */
+const kneels = (run: Run, own: OwnThing, at: At, within: number) => {
+  own.steps = kneelsBy(run, at, within) ? own.steps + 1 : 0
+  return own.steps
+}
+
+/** It says "see below", and there it says "see above": so one looks there in turn. */
+const seeAbove: Watch = (run, own) => {
+  const { hero, rooms, at } = run
+  if (kneels(run, own, hero, CELL) !== KNEELS) return null
+  const row = Math.round(hero.y / CELL)
+  const { grid } = rooms[at]
+  const isLowest = row === grid.length - 2
+  // The first line of the page has no other over it.
+  const isFirst = grid
+    .slice(1, row)
+    .every((cells) => !cells.includes("platform"))
+  if (isLowest) {
+    own.done = [row]
+    return { ...over(run), words: "see above", isAll: false }
+  }
+  if (!isFirst || own.done.length === 0) return null
+  return { ...over(run), words: "see here!", isAll: true }
+}
+
+/** The mirror does what one does to it. It waits a moment, to be polite. */
+const BOWS_WITHIN = 2.5 * CELL
+const bow: Watch = (run, own) => {
+  const mirror = run.rooms[run.at].traps.find(({ kind }) => kind === "mirror")
+  if (!mirror) return null
+  const { x, y } = heartOf(mirror)
+  const isBefore = Math.abs(run.hero.y - y) < BOWS_WITHIN
+  const steps = isBefore
+    ? kneels(run, own, { x, y: run.hero.y }, BOWS_WITHIN)
+    : 0
+  if (steps !== 2 * KNEELS) return null
+  return { x, y: y - 2 * CELL, words: "It bows, too.", isAll: true }
+}
+
 const watches: Partial<Record<RoomName, Watch>> = {
   writingMachine: findWord,
   countingRoom: makeSum,
   tornDays: tearDays,
   pageWell: readPage,
   pendulumLoft: goUp,
+  margin: seeAbove,
+  contraryRoom: bow,
 }
 
 const GOLD = 45

@@ -5,7 +5,11 @@ import { type FurnitureKind, type Piece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
-import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
+import {
+  readPicture,
+  type RoomTemplate,
+  trapsOf,
+} from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
@@ -18,7 +22,13 @@ const peaceIn = (name: RoomName): Run => {
   const plan = readPicture(template)
   const room = run.castle.rooms.length - 1
   Object.assign(run.castle.rooms[room], { template: name })
-  run.rooms[room] = createRoom(plan, plan.doors, 0, template.furniture)
+  run.rooms[room] = createRoom(
+    plan,
+    plan.doors,
+    0,
+    template.furniture,
+    trapsOf(template),
+  )
   run.rooms[room].foes = []
   enterRoom(run, room, 0)
   run.hero.safeSteps = 1e6
@@ -165,5 +175,39 @@ describe("the tower that counts blows", () => {
     standAt(run, 16 * CELL, 50 * CELL)
     strikeTwelve(run, clock)
     expect(isFound(play(run, {}, 200))).toBe(false)
+  })
+})
+
+describe("the page that refers to itself", () => {
+  const FLOOR = 16 * CELL
+  const TOP = 4 * CELL
+  const kneelAt = (run: Run, x: number, y: number) => {
+    standAt(run, x, y)
+    play(run, {}, 1)
+    return play(run, { down: true }, 60)
+  }
+
+  it("is found by who looks below first, and then above", () => {
+    const run = peaceIn("margin")
+    expect(isFound(kneelAt(run, 10 * CELL, FLOOR))).toBe(false)
+    expect(isFound(kneelAt(run, 14 * CELL, TOP))).toBe(true)
+  })
+
+  it("isn't by who begins above, or only stands there", () => {
+    const run = peaceIn("margin")
+    expect(isFound(kneelAt(run, 14 * CELL, TOP))).toBe(false)
+    standAt(run, 10 * CELL, FLOOR)
+    play(run, {}, 60)
+    expect(isFound(kneelAt(run, 14 * CELL, TOP))).toBe(false)
+  })
+})
+
+describe("the mirror that is polite", () => {
+  it("bows to who bows to it, and to nobody who is far off", () => {
+    const run = peaceIn("contraryRoom")
+    standAt(run, 9 * CELL, 14 * CELL)
+    expect(isFound(play(run, { down: true }, 120))).toBe(false)
+    standAt(run, 16 * CELL, 19 * CELL)
+    expect(isFound(play(run, { down: true }, 120))).toBe(true)
   })
 })
