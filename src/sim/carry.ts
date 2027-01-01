@@ -1,3 +1,4 @@
+import { roomsSeen } from "./entrance"
 import { createOdd } from "./quirks/odd"
 import type { Run } from "./state"
 
@@ -83,8 +84,7 @@ export const carryOver = (before: Run, run: Run) => {
   // Whoever has grown on the way stays as large.
   run.tricks.youngest = before.tricks.youngest
   run.began = step
-  run.seenBefore =
-    before.seenBefore + before.rooms.filter(({ isVisited }) => isVisited).length
+  run.seenBefore = before.seenBefore + roomsSeen(before)
   run.candles.cousin.purse = candles.cousin.purse
   run.deeds = {
     ...deeds,

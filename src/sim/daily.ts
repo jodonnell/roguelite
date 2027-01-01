@@ -1,3 +1,4 @@
+import { isEntrance } from "./entrance"
 import { type CandleName, candleNames } from "./candles"
 import { drawHeirs, type Heir } from "./heirs"
 import { foundIn, isHome, type Legacy } from "./legacy"
@@ -91,13 +92,14 @@ const isBetter = (a: Omit<Day, "tries" | "hasPaid">, b: Day) => {
  * day: of the first who comes home from there.
  */
 export const endDaily = (legacy: Legacy, day: string, run: Run) => {
+  const counted = run.rooms.filter((_, room) => !isEntrance(run, room))
   const now = {
     day,
     hasWon: run.ending === "won",
     steps: run.step,
-    rooms: run.rooms.filter(({ color, isVisited }) => isVisited && color >= 1)
+    rooms: counted.filter(({ color, isVisited }) => isVisited && color >= 1)
       .length,
-    of: run.rooms.length,
+    of: counted.length,
   }
   // The castle hides them as from a family without any, so that it is the same for all.
   Object.assign(legacy, foundIn(legacy, run))

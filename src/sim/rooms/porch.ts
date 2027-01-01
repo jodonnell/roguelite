@@ -2,7 +2,7 @@ import type { RoomTemplate } from "./template"
 
 /** The front of the house, under its gable, with the dog before the door. */
 export const porch: RoomTemplate = {
-  kind: "start",
+  kind: "treasure",
   name: "The Porch",
   tale: "Doorstop has waited here since it still fit through the door.",
   furniture: { 1: "doorstop" },
@@ -10,7 +10,7 @@ export const porch: RoomTemplate = {
 ##############TTTT##############
 ######//................\\######
 ####//....................\\####
-##//.....o.o................\\##
+##//..$..o.o................\\##
 #------------------............#
 #......................o.o.....#
 #....................-------...#
@@ -22,7 +22,7 @@ export const porch: RoomTemplate = {
 #..............................#
 L..............................R
 L..............................R
-L..@..........1................R
+L.............1................R
 ##########################----##
 ##########################BBBB##
 `,

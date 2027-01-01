@@ -30,7 +30,7 @@ it("hangs no portrait over a window that teaches", () => {
   let portraits = 0
   for (let seed = 1; seed <= 60; seed += 1) {
     const run = newRun({ seed, gone: 0 })
-    expect(run.castle.rooms).toHaveLength(FIRST_CASTLE.length)
+    expect(run.castle.rooms).toHaveLength(FIRST_CASTLE.length + 1)
     portraits += run.secrets.laid.filter(
       ({ kind }) => kind === "dizzyAunt",
     ).length

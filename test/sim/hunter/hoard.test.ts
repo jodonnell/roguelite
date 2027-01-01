@@ -23,8 +23,8 @@ const ODA = { name: "Oda Tully", hero: "beekeeper", gold: 112 } as const
 const after = (...heirs: readonly (typeof WREN | typeof ODA)[]): Hoard =>
   heirs.reduce<Hoard>(takeFrom, NO_HOARD)
 
-const met = (hoard: Hoard = NO_HOARD) => {
-  const run = chased({ hoard })
+const met = (hoard: Hoard = NO_HOARD, seed = 1) => {
+  const run = chased({ hoard, seed })
   playUntil(run, isHere, {}, 4000)
   return { run, foe: huntOf(run).foe }
 }
@@ -72,7 +72,8 @@ describe("the hoard of the hunter", () => {
   })
 
   it("stays by whoever it felled, and lays no hand on them any more", () => {
-    const { run, foe } = met(after(ODA))
+    // It gets to its feet where there is a floor for that.
+    const { run, foe } = met(after(ODA), 2)
     run.stats.health = run.hero.health = 1e6
     playUntil(run, () => foe.attack === "stands", {}, 20 * STEPS_PER_SECOND)
     Object.assign(foe, { attack: "rush", mood: "windup", moodSteps: 0 })

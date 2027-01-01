@@ -1,3 +1,4 @@
+import { frontHall } from "./frontHall"
 import { ironingDay } from "./ironingDay"
 import { dollsHouse } from "./dollsHouse"
 import { chimneyRow } from "./chimneyRow"
@@ -111,6 +112,7 @@ export const rooms = {
   vaneRoof,
   chimneyRow,
   dollsHouse,
+  frontHall,
   ironingDay,
   bellChamber,
   bellRopes,

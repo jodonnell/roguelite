@@ -206,13 +206,15 @@ const roomNow = (page: Page) =>
     return { name: castle.rooms[at].template, isLast: at === castle.boss }
   })
 
-/** Whether the gates have come down behind the hero. */
+/** Whether the gates have come down, or will before the door of a lord has opened. */
 const isShutIn = (page: Page) =>
-  page.evaluate(
-    () =>
-      game.screen.name === "run" &&
-      game.screen.run.rooms[game.screen.run.at].siege?.state === "shut",
-  )
+  page.evaluate(() => {
+    if (game.screen.name !== "run") return false
+    const { rooms, at, lordDoors } = game.screen.run
+    const { siege } = rooms[at]
+    const isBeforeLord = lordDoors.some(({ room }) => room === at)
+    return siege?.state === "shut" || (siege?.state === "open" && isBeforeLord)
+  })
 
 /** How many colors the room has, if those that are nearly the same are one. */
 const colorsOf = async (page: Page) => {

@@ -32,8 +32,10 @@ export const parts: readonly Part[] = [
     name: "Below Stairs",
     where: "below stairs",
     tale: "Something down here is still on the boil.",
-    starts: ["porch", "scullery"],
+    starts: ["frontHall"],
     rooms: [
+      "porch",
+      "scullery",
       "giantTable",
       "sunkenKitchen",
       "splitPantry",

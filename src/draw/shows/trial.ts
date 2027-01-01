@@ -1,3 +1,4 @@
+import { isAtBeginning } from "@/src/sim/entrance"
 import { CELL } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
@@ -35,7 +36,7 @@ export type Trial = Hook &
 
 /** The windows of the room that this run is in. */
 export const trialsIn = (run: Run): readonly Trial[] => {
-  if (!run.isNew || run.at !== run.castle.start) return []
+  if (!run.isNew || !isAtBeginning(run, run.at)) return []
   const hooks = HOOKS[run.castle.rooms[run.at].template]
   if (!hooks) return []
   const { hero } = run.heir

@@ -3,6 +3,7 @@ import type { Device } from "@/src/session/buttons"
 import type { Game } from "@/src/session/game"
 import { openStorage } from "@/src/session/storage"
 import { castsOf } from "@/src/sim/conjure"
+import { isAtBeginning, roomsSeen } from "@/src/sim/entrance"
 import type { GameEvent } from "@/src/sim/events"
 import { heroes } from "@/src/sim/heroes"
 import { isHuntedHere } from "@/src/sim/hunter/hunter"
@@ -94,7 +95,7 @@ export const createCoach = (): Coach => {
     if (isDown && hero.isGrounded) {
       return [{ what: "drop", deed: "drop", words: "Go down" }]
     }
-    const known = run.rooms.filter(({ isVisited }) => isVisited).length
+    const known = roomsSeen(run)
     // Nobody looks at a map before the room is won.
     const isWon = run.rooms[run.at].foes.length === 0
     if (run.hasMap && known >= MANY_ROOMS && isWon) {
@@ -103,7 +104,7 @@ export const createCoach = (): Coach => {
     // The first castle has its windows.
     if (gone === 0 || !isFoeNear(run)) return []
     // And so has the first room of a hero that is new.
-    if (run.isNew && run.at === run.castle.start) return []
+    if (run.isNew && isAtBeginning(run, run.at)) return []
     // Each hero has another, so it is shown for each.
     const { knack, dash = "Dash" } = heroes[heir.hero]
     const useful: Hint[] = []

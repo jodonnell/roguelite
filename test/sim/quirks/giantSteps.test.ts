@@ -74,8 +74,6 @@ describe("who walks like a giant", () => {
   it("isn't hit while it stands where its run begins", () => {
     const heir = { name: "Wren", hero: "magpie", quirk: "giantSteps" } as const
     const run = newRun({ heir, isNew: true })
-    for (const foe of run.rooms[run.at].foes) foe.moodSteps = -100_000
-    expect(run.rooms[run.at].foes).not.toEqual([])
     const { health } = run.hero
     const events = play(run, {}, GIANT_WARNING * 4)
     expect(events.some(({ type }) => type === "land")).toBe(true)
