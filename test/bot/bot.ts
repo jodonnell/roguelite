@@ -789,9 +789,15 @@ export const createBot = (
     const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
-    const hurt = (plain: number, t: number, isLight = true) => {
+    const hurt = (
+      plain: number,
+      t: number,
+      isLight = true,
+      /** It is the blow of somebody, and no shot. */
+      isBlow = false,
+    ) => {
       const damage = plain * (horse?.feels() ?? 1)
-      const caught = bell?.take(t, isLight)
+      const caught = bell?.take(t, isLight, isBlow ? plain : 0)
       if (caught) {
         isInVain = false
         worth += caught.worth
@@ -838,7 +844,8 @@ export const createBot = (
     ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
-      const damage = plain * might
+      const extra = bell?.pays() ?? 0
+      const damage = plain * might + extra
       const sight = seen[Math.min(t, seen.length - 1)]
       const word = record?.strike(box, t, seen.at(-1)?.foes ?? []) ?? 0
       worth += word * (1 - t / 130)
@@ -851,7 +858,8 @@ export const createBot = (
         const way: Direction = hero.facing
         const asIf = { ...run, hero }
         stopAt?.(foe)
-        const isStrong = isMighty || might > 1 || !!fencer?.isMighty()
+        const isStrong =
+          isMighty || might > 1 || extra > 0 || !!fencer?.isMighty()
         const isAnswer = !!kind.counter?.isMet(foe, how, isStrong)
         const isCovered = !isStrong && !isAnswer
         const isGuarded =
@@ -1076,7 +1084,7 @@ export const createBot = (
             horse?.isOver(foe)
           if (isHarmless?.(foe) || isOff) continue
           if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
-          hurt(touch, t)
+          hurt(touch, t, true, foe.mood === "strike")
           break
         }
         const { house } = sight ?? {}

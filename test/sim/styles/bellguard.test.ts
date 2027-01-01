@@ -11,7 +11,7 @@ import {
 import { hurtHero } from "@/src/sim/hurt"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil, runIn } from "../play"
+import { atBoss, play, playUntil, runIn } from "../play"
 
 const HALL = `
 ##############################
@@ -244,6 +244,24 @@ describe("the charge", () => {
     expect(lightOf(run)).toBe(2)
   })
 
+  it("keeps it at who is only heavy, and breaks the strike of such a one", () => {
+    const at = (mood: Foe["mood"]) => {
+      const run = atBoss("bellChamber", { stats: heroes.bellguard.stats })
+      const foe = foeOf(run)
+      playUntil(run, () => foe.mood === "windup")
+      Object.assign(foe, { mood, moodSteps: -10_000, attack: "scuttle" })
+      Object.assign(foe, { stunSteps: 0, vx: 0 })
+      Object.assign(bellOf(run), { tolls: 2, tollSteps: 1000 })
+      const { hero } = run
+      Object.assign(hero, { x: foe.x - foe.width, y: foe.y, facing: 1 })
+      play(run, { dash: true }, 1)
+      play(run, {}, 20)
+      return { light: lightOf(run), mood: foe.mood }
+    }
+    expect(at("rest").light).toBe(2)
+    expect(at("strike")).toMatchObject({ light: 1, mood: "rest" })
+  })
+
   it("goes on into the second blow", () => {
     const run = inHall(EMPTY)
     play(run, { dash: true }, 1)
@@ -302,6 +320,13 @@ describe("the toll", () => {
     expect(toll(MOST_TOLLS).taken).toBeGreaterThan(toll(1).taken)
     expect(toll(1, 6 * CELL).taken).toBe(0)
     expect(toll(MOST_TOLLS, 6 * CELL).taken).toBeGreaterThan(0)
+  })
+
+  it("takes more than a whole row of his blows, if he has saved all he can", () => {
+    const run = inHall()
+    const row = blow(run).taken + blow(run).taken + blow(run).taken
+    expect(toll(MOST_TOLLS).taken).toBeGreaterThan(row)
+    expect(toll(1).taken).toBeLessThan(row / MOST_TOLLS)
   })
 
   it("reaches behind him, and goes through guards", () => {

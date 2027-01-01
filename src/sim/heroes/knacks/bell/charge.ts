@@ -16,8 +16,9 @@ import { gain, STEADY_WEIGHT, stun, tell } from "./light"
 
 /*
  * The bellguard's charge, with the bell in front. It pushes foes along and into
- * walls, and catches small shots. A guard, a strike or a great weight stops it,
- * unless he has light to spend: then the bell goes through.
+ * walls, and catches small shots. A guard or a strike stops it, unless he has light to
+ * spend: then the bell goes through. A great weight stops it too, but costs no light,
+ * as there is nothing to break.
  */
 
 /** How far before his body the bell is. */
@@ -64,11 +65,12 @@ export const isHeavy = (foe: Foe) =>
   heftOf(foe) >= STEADY_WEIGHT || isAtTrick(foe)
 
 /** What keeps him from pushing a foe along, if anything does. */
-const holdsOut = (run: Run, foe: Foe): "guard" | "strike" | null => {
+const holdsOut = (run: Run, foe: Foe): "guard" | "strike" | "weight" | null => {
   if (foe.mood === "strike" && foe.stunSteps === 0) return "strike"
   const isGuarding =
     foe.heldSteps === 0 && natureOf(foe).guards?.(foe, run, run.hero.facing)
-  return isGuarding || foe.isWarded || isHeavy(foe) ? "guard" : null
+  if (isGuarding || foe.isWarded) return "guard"
+  return isHeavy(foe) ? "weight" : null
 }
 
 const catchShots = (state: BellguardKnack, run: Run, box: Box) => {
@@ -127,7 +129,7 @@ type Fate = "pushed" | "broken" | "stops" | "strikes"
 export const fateOf = (run: Run, foe: Foe, hasLight: boolean): Fate => {
   const held = holdsOut(run, foe)
   if (!held) return "pushed"
-  if (hasLight) return "broken"
+  if (hasLight && held !== "weight") return "broken"
   return held === "strike" ? "strikes" : "stops"
 }
 

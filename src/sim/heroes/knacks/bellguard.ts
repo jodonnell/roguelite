@@ -19,6 +19,7 @@ import {
   skittleAll,
 } from "./bell/butter"
 import { wardsOff } from "./bell/charge"
+import { hasPaid, owedFor, pays } from "./bell/payBack"
 import { isFull, isUnhurried, keep, WAIT_STEPS } from "./bell/clapper"
 import {
   gain,
@@ -33,8 +34,8 @@ import type { Blow, BlowKind, Harm, Knack } from "./knack"
 /*
  * The bellguard's bell. He ducks into it, and nothing gets through. What hits it in
  * the first moment makes it ring: that stuns what is near, turns shots back and gives
- * him light. What hits it later knocks it over his eyes. He spends the light on a toll
- * of the bell, on the third of a row of blows, or on a charge: see `bell/charge.ts`. Or he
+ * him light, and his next blow pays back the one that he has caught: see `bell/payBack.ts`.
+ * What hits it later knocks it over his eyes. He spends the light on a toll of the bell, on the third of a row of blows, or on a charge: see `bell/charge.ts`. Or he
  * saves it: until then, it is only lost by hits and in a fight that he stays out of.
  */
 
@@ -52,13 +53,22 @@ export type BellguardKnack = {
   safeSteps: number
   /** How fast he falls. */
   fall: number
-  /** What the bell has caught in this step, and whether that was a blow. */
-  caught: { isBlow: boolean; isSpiky: boolean } | null
+  /** What the bell has caught in this step, whether that was a blow, and by which foe. */
+  caught: {
+    isBlow: boolean
+    isSpiky: boolean
+    owed: number
+    by: number | null
+  } | null
   /** How much light he has, one for each thing caught, and for how many steps. */
   tolls: number
   tollSteps: number
   /** The next blow, or the one that he strikes now, answers a ring, and spends none. */
   answers: boolean
+  /** How hard the blow was that he has caught, until he has paid it back. */
+  owed: number
+  /** The blow that pays it. It may hit more than one foe. */
+  paying: { key: string; harm: number; hasRung: boolean } | null
   /** The blow that they went into. It may hit more than one foe. */
   mighty: { key: string; from: number; tolls: number; hasRung: boolean } | null
   /** Where that blow rings at the end of this step, and how far. */
@@ -109,7 +119,7 @@ export const MIGHT = [1, 1.3, 1.6, 2]
 const ANSWER_STEPS = 45
 /** How far a toll gets, and what it does as a part of a blow, by the light in it. */
 export const TOLL_REACH = [0, 230, 320, 430]
-export const TOLL_DAMAGE = [0, 0.7, 1.4, 2.2]
+export const TOLL_DAMAGE = [0, 0.7, 2, 4]
 const TOLL_PUSH = 1.5
 const TOLL_FREEZE = 9
 const TOLL_SAFE_STEPS = 16
@@ -202,11 +212,14 @@ const ringOut = (run: Run, from: Place, reach: number) => {
 const ring = (
   state: BellguardKnack,
   run: Run,
-  { isBlow, isSpiky }: NonNullable<BellguardKnack["caught"]>,
+  { isBlow, isSpiky, owed, by }: NonNullable<BellguardKnack["caught"]>,
 ) => {
   const { hero, stats, events } = run
   if (isBlow) ringBack(run, RINGS_BACK)
   ringOut(run, middleOf(hero), RING_REACH)
+  // Whoever has struck it feels that in the arm, however long that is.
+  const striker = run.rooms[run.at].foes.find(({ id }) => id === by)
+  if (striker && striker.stunSteps === 0) stun(striker, hero, STUN_STEPS)
   moveBell(state, "worn")
   startMove(hero, "free")
   hero.dashes = stats.dashes
@@ -221,6 +234,7 @@ const ring = (
   hero.chain = 2
   hero.chainLeft = ANSWER_STEPS
   state.answers = true
+  state.owed = owed
 }
 
 /** He strikes the bell from within, with all the light that he has. */
@@ -344,6 +358,8 @@ export const bellguard: Knack<BellguardKnack> = {
     tolls: 0,
     tollSteps: 0,
     answers: false,
+    owed: 0,
+    paying: null,
     mighty: null,
     echo: null,
     rammed: [],
@@ -362,7 +378,10 @@ export const bellguard: Knack<BellguardKnack> = {
     state.rest = Math.max(0, state.rest - 1)
     state.safeSteps = Math.max(0, state.safeSteps - 1)
     state.fall = hero.vy
-    if (state.answers && hasAnswered(run)) state.answers = false
+    if (state.answers && hasAnswered(run)) {
+      state.answers = false
+      state.owed = 0
+    }
     // It waits for him on his way to the next fight.
     if (state.tolls > 0 && run.rooms[run.at].foes.length > 0) {
       state.tollSteps -= 1
@@ -427,7 +446,7 @@ export const bellguard: Knack<BellguardKnack> = {
     const isSpiky = by === "spikes"
     // Whoever is only run into has struck no blow.
     const isBlow = foe ? foe.mood === "strike" : !isSpiky
-    state.caught = { isBlow, isSpiky }
+    state.caught = { isBlow, isSpiky, owed: owedFor(harm), by: foe?.id ?? null }
     tell(run, "caught", 0, sideOf(run.hero, harm))
     if (typeof by === "object" && "shot" in by) sendOff(run, by.shot)
     return true
@@ -452,7 +471,9 @@ export const bellguard: Knack<BellguardKnack> = {
       blow.isMighty ||= state.isTolling || state.breaking.includes(blow.foe.id)
       return
     }
-    if (!CHARGED.includes(blow.kind) || savesLight(state, run, blow)) return
+    if (!CHARGED.includes(blow.kind)) return
+    pays(state, run, blow, keyOf(run, blow))
+    if (savesLight(state, run, blow)) return
     if (!goesOn(state, run, blow)) {
       state.mighty = null
       if (state.tolls === 0) return
@@ -469,7 +490,8 @@ export const bellguard: Knack<BellguardKnack> = {
   },
 
   hit(state, run, blow) {
-    const { mighty } = state
+    const { mighty, paying } = state
+    if (paying?.key === keyOf(run, blow)) hasPaid(state, run, blow)
     if (!mighty || mighty.hasRung || !blow.isMighty) return
     mighty.hasRung = true
     const at = middleOf(blow.foe)
