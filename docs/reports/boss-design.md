@@ -5,7 +5,7 @@ secret lord, the Eiderdowager and the Tollcrab. No health or damage was changed.
 
 ## Measured with bots, before → after
 
-81 fights a row, 9 with each hero, by a decent bot with one life, so about 11% up or down is chance. "Dry" is the longest wait, in seconds,
+81 fights a row, 9 for a single hero (there, 30% is chance), by a decent bot with one life, so about 11% up or down is chance. "Dry" is the longest wait, in seconds,
 in which the boss lost next to nothing.
 
 | The hunter has learned | 0       | 1       | 3       | 4       | 6       |
@@ -15,15 +15,15 @@ in which the boss lost next to nothing.
 
 Who knows its trap wins 37% instead of 25% with 6 learned. A duel takes half a minute, as before.
 
-| Boss                          | Seconds                | Dry                     | Won                    |
-| ----------------------------- | ---------------------- | ----------------------- | ---------------------- |
-| Nobody                        | 85 → (being measured)  | 18.2 → (being measured) | 33% → (being measured) |
-| ... the beekeeper             | 162 → (being measured) | 59 → (being measured)   | ? → (being measured)   |
-| ... the magpie                | 113 → (being measured) | 25.6 → (being measured) | 0% → (being measured)  |
-| Eiderdowager                  | 56 → 53                | 4.8 → 4.5               | 9% → 16%               |
-| ... the warhorse              | 39 → 36                | 3.7 → 3.4               | 11% → 44%              |
-| ... a poor family (54 fights) | 74 → 69                | 5.4 → 5.1               | 4% → 11%               |
-| Tollcrab / with a poor family | 35 / 37                | 3.4 / 3.5               | 42% / 22%              |
+| Boss                          | Seconds   | Dry         | Won       |
+| ----------------------------- | --------- | ----------- | --------- |
+| Nobody                        | 85 → 72   | 18.2 → 9.0  | 33% → 44% |
+| ... the beekeeper             | 162 → 107 | 59 → 17.7   | 11% → 22% |
+| ... the magpie                | 113 → 88  | 25.6 → 10.6 | 0% → 0%   |
+| Eiderdowager                  | 56 → 53   | 4.8 → 4.5   | 9% → 16%  |
+| ... the warhorse              | 39 → 36   | 3.7 → 3.4   | 11% → 44% |
+| ... a poor family (54 fights) | 74 → 69   | 5.4 → 5.1   | 4% → 11%  |
+| Tollcrab / with a poor family | 35 / 37   | 3.4 / 3.5   | 42% / 22% |
 
 ## What changed, and why
 
@@ -50,13 +50,10 @@ Who knows its trap wins 37% instead of 25% with 6 learned. A duel takes half a m
 1. Nobody has played this by hand, and I can't hear the sounds. Bots foresee a blow, so a human feels the turning rush and the trap more.
 2. Three and four things learned are equally hard: the hat adds variety there, not danger.
 3. The Eiderdowager is won least of all lords, and the doorward never beat her here. With the poor bellguard she is long.
-4. Nobody is still being measured after his last change.
-5. Of the Hundredwight, what round 1 said still holds: his longest wait is 11 s.
+4. Nobody: the beekeeper still has waits of 18 s, and the magpie won none of 9, while the doorward won all 9.
+5. Staying 5 cells away wins as often as daring with the Eiderdowager (15%), and half as often with Nobody (24%). The list asks for a third.
 
-## Which kind of boss is missing
-
-One that has to be **climbed**: as large as the hall, where each part of it is a place to stand, and its attacks move the floor. And one that
-**runs away**, and is fought through several rooms.
+Which kind of boss is missing: still one that has to be **climbed**, and one that **runs away** through several rooms.
 
 ## For AGENTS.md
 
