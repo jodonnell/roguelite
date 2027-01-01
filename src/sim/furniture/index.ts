@@ -73,6 +73,7 @@ import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 import { bedWheel } from "./bedWheel"
 import { toad } from "./toad"
 import { cauldron } from "./cauldron"
+import { tallboy } from "./tallboy"
 import { thimbles } from "./thimbles"
 import { zip } from "./zip"
 import { cannon } from "./cannon"
@@ -229,6 +230,7 @@ const everything = () =>
     stuckDrawer,
     suds,
     supperBell: dangler,
+    tallboy,
     thimbles,
     toad,
     towerClock,

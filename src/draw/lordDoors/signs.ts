@@ -161,10 +161,32 @@ const letter: Glass = [
   },
 ]
 
+/** One sock. Whoever wore the other one is still looking for it. */
+const sock: Glass = [
+  {
+    points: [
+      -20, -66, 8, -70, 10, -34, 16, -22, 42, -16, 46, -2, 12, 0, -14, -4, -20,
+      -26,
+    ],
+    colors: ["#f4ead8", "#6ac0b0"],
+    light: 0.85,
+    outer: 5,
+    cut: (_, y) => Math.floor(y / 12),
+    inner: 2.4,
+    painted: {
+      deep: "#6a58a0",
+      high: "#fffdf0",
+      round: 8,
+      strokes: [spot(ring(34, -9, 6, 4), "#1c0a24", { strength: 0.8 })],
+    },
+  },
+]
+
 export const signs: Partial<Record<RoomName, Glass>> = {
   bellChamber: purse,
   organLoft: muffs,
   dryingLoft: slipper,
+  topDrawer: sock,
   weighHouse: weight,
   recordHall: letter,
 }

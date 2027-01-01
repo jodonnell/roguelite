@@ -4,6 +4,7 @@ import { dryingLoft } from "./dryingLoft"
 import type { Gate } from "./gate"
 import { organLoft } from "./organLoft"
 import { recordHall } from "./recordHall"
+import { topDrawer } from "./topDrawer"
 import { weighHouse } from "./weighHouse"
 
 /** The great door of each lord, by its hall. */
@@ -11,6 +12,7 @@ export const gates: Partial<Record<RoomName, Gate>> = {
   bellChamber,
   organLoft,
   dryingLoft,
+  topDrawer,
   weighHouse,
   recordHall,
 }

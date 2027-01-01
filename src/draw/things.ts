@@ -4,12 +4,15 @@ import type { Loot } from "@/src/sim/loot"
 import type { Prop } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
+import { heldTint } from "./clear"
 import { createCrowd } from "./things/crowd"
 import { cakeFace, cakeLeg, lootGlass } from "./things/loot"
 import { propGlass } from "./things/props"
 
 type ThingsView = Readonly<{
   view: Container
+  /** Jars and chests are darker while the room holds back. What is to be taken isn't. */
+  hold: (part: number) => void
   draw: (run: Run, alpha: number) => void
 }>
 
@@ -25,9 +28,10 @@ export const createThingsView = (): ThingsView => {
     cakeFace,
   ])
 
+  let tint = 0xffffff
   const drawProp = ({ kind, id, x, y }: Prop) => {
     const looks = propGlass[kind]
-    crowd.put(looks[id % looks.length], { x, y })
+    crowd.put(looks[id % looks.length], { x, y, tint })
   }
 
   /** One that has grown legs runs as fast as those go. */
@@ -77,6 +81,9 @@ export const createThingsView = (): ThingsView => {
 
   return {
     view: crowd.view,
+    hold(part) {
+      tint = heldTint(part)
+    },
     draw(run, alpha) {
       const { props, loot } = run.rooms[run.at]
       for (const prop of props) drawProp(prop)

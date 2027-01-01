@@ -495,6 +495,8 @@ type Wishes = Readonly<{
   hasLodger?: boolean
   /** The part of the castle that this is. */
   part?: number
+  /** The hall of the lord at its end, if it isn't that of the first of this part. */
+  lord?: RoomName
   /** Whether it has rooms with traps. Without a word, it has them. */
   hasTraps?: boolean
   /** The halls that aren't wanted again at once. */
@@ -654,9 +656,11 @@ export const buildCastle = (
   almanac: Almanac = ALL_OPEN,
   wishes: Wishes = {},
 ): Castle => {
-  const { hasTraps = true } = wishes
-  const open = openIn(almanac, wishes.part ?? 0).filter(
-    ({ kind }) => hasTraps || kind !== "trap",
+  const { hasTraps = true, part = 0 } = wishes
+  const { lord = parts[part].boss } = wishes
+  const open = openIn(almanac, part).filter(
+    ({ kind, name }) =>
+      (hasTraps || kind !== "trap") && (kind !== "boss" || name === lord),
   )
   const halls = open.filter(({ kind }) => kind === "hall")
   for (let round = 0; ; round += 1) {

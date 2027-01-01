@@ -114,6 +114,7 @@ it is won. All else is calm: two or three colors for the far wall that are close
 | A lip of gold      | Solid ground. Small and round, gold is money                                               |
 | A slim edge of ice | One can drop through, and jump up through                                                  |
 | Mint               | A door                                                                                     |
+| A pale violet rim  | A foe in a fight, in every room. It turns red as the foe winds up. A hero has one of cream |
 | Amber, small       | Somebody is in there: eyes and lamps                                                       |
 | Violet and blue    | Nothing: they are the night, the shadow of everything. A figure of these needs a pale edge |
 

@@ -11,6 +11,7 @@ const PIECES: Partial<Record<FoeName, LordPiece>> = {
   eiderdowager: "stairs",
   hundredwight: "oneNote",
   stenotaph: "oneNote",
+  tallboyar: "stairs",
 }
 
 export const pieceOfLord = (lord: FoeName): LordPiece => PIECES[lord] ?? "boss"
