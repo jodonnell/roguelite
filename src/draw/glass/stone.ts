@@ -268,6 +268,11 @@ const cutEdges = (options: StoneOptions) => {
   const { isSolid, isStone, rows, columns } = cells
   const glass = { colors: mood.rim, light: 0.62, unlit: 0.78 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
+  // Nobody stands on a ceiling: its trimming is duller than the gold of a floor.
+  const ceiling: Edge = {
+    ...edge,
+    glass: { ...glass, light: 0.42, unlit: 0.6 },
+  }
   for (const side of [-1, 1] as const) {
     for (let column = 0; column < columns; column += 1) {
       const isEdge = (row: number) =>
@@ -289,7 +294,7 @@ const cutEdges = (options: StoneOptions) => {
       row < rows - 1 && isSolid(column, row) && !isStone(column, row + 1),
   )
   for (const { from, to, row } of undersides) {
-    UNDERSIDES[mood.edge](edge, from * CELL, to * CELL, (row + 1) * CELL)
+    UNDERSIDES[mood.edge](ceiling, from * CELL, to * CELL, (row + 1) * CELL)
   }
 }
 

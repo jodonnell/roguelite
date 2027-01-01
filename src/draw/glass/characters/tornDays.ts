@@ -31,8 +31,8 @@ const leaf = (
     ),
     {
       colors: PAPER,
-      light: 0.56,
-      unlit: 0.6,
+      light: 0.46,
+      unlit: 0.5,
       cut: (px, py) => (py < at(y - h + 1) + (px - at(x)) * lean ? 0 : 1),
       lead: 5.5,
     },

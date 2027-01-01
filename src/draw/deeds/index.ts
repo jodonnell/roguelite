@@ -107,6 +107,9 @@ const candle = (i: number, put: Put) => {
   return piece(smallCandles[name], put)
 }
 
+/** How many places a candle is from the middle of their row. */
+const fromMiddle = (i: number) => i - (candleNames.length - 1) / 2
+
 type Picture = () => Container[]
 
 const won = (name: HeroName): Picture => {
@@ -122,7 +125,7 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
   ...wins,
   notAScratch: () => [piece(shield)],
   offTheRecord: () => [foe("stenotaph")],
-  noInterest: () => [foe("vespergilt")],
+  noInterest: () => [foe("vespergilt", { size: 30, y: 15 })],
   byAThread: () => [piece(threadHeart, { size: 104 })],
   asICame: () => [piece(bundle)],
   everyPane: () => [piece(rose)],
@@ -150,8 +153,8 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
     piece(moon, { y: -20, size: 54 }),
     ...candleNames.map((_, i) =>
       candle(i, {
-        x: (i - 4.5) * 10.5,
-        y: 30 - Math.abs(i - 4.5) * 3.4,
+        x: fromMiddle(i) * (94 / candleNames.length),
+        y: 30 - Math.abs(fromMiddle(i)) * 2.4,
         size: 32,
       }),
     ),
