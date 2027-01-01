@@ -151,19 +151,19 @@ export const makeWay = ({ ranks }: Output, at: number) => {
 }
 
 /**
- * A place to make one sound now, from -1, the left edge, to 1, the right one. It is
- * one of `crowd` that come at once, which together get only a little louder.
+ * A place to make one sound now, from -1, the left edge, to 1, the right one. Of what
+ * comes in a crowd, each gets only its `share`.
  */
 export const synthAt = (
   context: BaseAudioContext,
   { ranks }: Output,
   side: number,
-  { crowd = 1, rank = "other" }: { crowd?: number; rank?: Rank } = {},
+  { share = 1, rank = "other" }: { share?: number; rank?: Rank } = {},
 ): Synth => {
   const panner = context.createStereoPanner()
   panner.pan.value = Math.max(-1, Math.min(1, side)) * PAN_REACH
-  const share = context.createGain()
-  share.gain.value = 1 / Math.sqrt(crowd)
-  panner.connect(share).connect(ranks[rank])
+  const part = context.createGain()
+  part.gain.value = share
+  panner.connect(part).connect(ranks[rank])
   return { context, out: panner, at: context.currentTime }
 }
