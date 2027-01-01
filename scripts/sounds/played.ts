@@ -41,10 +41,17 @@ const tapParts = (context: BaseAudioContext, output: Output) => {
   tap(rest, 4, 1)
 }
 
-/** What is heard of these steps, for both ears. Or only the music of it, or all else. */
+/** What is over so long before one begins to listen isn't heard any more. */
+const ECHO_SECONDS = 6
+
+/**
+ * What is heard of these steps, for both ears. Or only the music of it, or all else. One
+ * may begin to listen later: the music knows what was before, but nobody plays it.
+ */
 export const renderTold = async (
   told: readonly Told[],
   only?: "music" | "sounds" | "apart",
+  from = 0,
 ): Promise<Float32Array[]> => {
   const seconds = told.length / STEPS_PER_SECOND + TOLD_LEAD
   const isApart = only === "apart"
@@ -62,15 +69,22 @@ export const renderTold = async (
   const seat = context.createGain()
   seat.connect(output.music)
   const strings = await createStrings(context)
-  const conductor = createConductor(context, strings, seat)
+  const tell: typeof strings.tell = (asked) => {
+    const isOver =
+      "note" in asked &&
+      asked.note.at + asked.note.seconds < from - ECHO_SECONDS
+    if (!isOver) strings.tell(asked)
+  }
+  const conductor = createConductor(context, { ...strings, tell }, seat)
   const desk = createDesk(context, output)
   let dippedUntil = 0
   let isDipped = false
 
   const hear = ({ cues }: Told) => {
     const now = context.currentTime
-    for (const cue of cues) {
+    for (const cue of now < from ? [] : cues) {
       desk.play(cue)
+      if (cue.type === "revenge") conductor.tell(cue.what)
       const way = waysOf(cue)
       if (way) conductor.makeWay(way)
       if (cue.type === "heroHurt") dippedUntil = now + DIP_SECONDS
@@ -91,5 +105,7 @@ export const renderTold = async (
     })
   })
   const heard = await context.startRendering()
-  return Array.from({ length: sides }, (_, side) => heard.getChannelData(side))
+  return Array.from({ length: sides }, (_, side) =>
+    heard.getChannelData(side).slice(from * RATE),
+  )
 }
