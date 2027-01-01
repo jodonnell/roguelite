@@ -425,7 +425,8 @@ export const playRun = (setting: Setting) => {
       lacks === undefined || greed === "greedy"
         ? null
         : {
-            isWorthIt: () => run.gold >= lacks,
+            // A blueprint is lost in a fall, so it is worth it as well.
+            isWorthIt: () => run.gold >= lacks || run.gear.prints.length > 0,
             isRisky: () => partOfHealth(run) < RISKY[greed],
             isShy: run.part >= deepest,
           },
