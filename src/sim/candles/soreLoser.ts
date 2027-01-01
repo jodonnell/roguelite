@@ -22,7 +22,7 @@ const lastOf = (room: Room): Foe | null => {
 
 export const soreLoser: Candle = {
   name: "The Sore Loser",
-  rule: "The last enemy of each room gets faster. It also pays double.",
+  rule: "The last enemy of each room gets faster. It also pays double. Not if there were only one or two.",
   riches: 0.05,
   flame: "#ffb03a",
   step(run) {
