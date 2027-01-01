@@ -1,7 +1,6 @@
 # What holds, and what is only painted
 
 **Nobody has felt this.** I looked at pictures of all 101 rooms, and a bot walked and jumped in each. Movement is as it was.
-
 **What was wrong.** The rules were right: the bot got into or through no stone, in any room. The pictures were not. Ledges that
 one can jump through had a thick bright board, as if solid. Stone looked like the wall behind it. Ceilings had the gold of a floor.
 
@@ -35,6 +34,5 @@ in the browser, not all. No rule, room plan or ledge was changed.
 
 **Shared files changed:** in `src/draw/glass/` edges, decks, stone, recede, room and `characters/holding` and `openSky`;
 `src/draw/furniture.ts`; `package.json`, `knip.json`; `test/sim/everySlant.test.ts`, which now goes through every room.
-
 **For AGENTS.md,** under "A room": "Run `npm run solid -- <room>`: mock and heavy should be near 0. Furniture with `ledges` has a
 `lip` in its picture or its name in `src/draw/furniture/combs.ts`."
