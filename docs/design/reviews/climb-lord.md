@@ -54,3 +54,70 @@ down, and shuts when they get off. This is seen, needs no rule to be told, and i
 ## Must be changed before it is built
 
 The covered lock that sends one across; the throw at the end of a storey; the lid that hangs on the drawer, and not on the storey.
+
+# Part 2: the first version that can be played
+
+Judged twice: `e4709180`, the first that could be played, and `4b14a168`, which came while I was at it. The numbers are of the second, unless it says otherwise. I played
+him only with the keys of bots, and looked at pictures of their fights in the browser (`e4709180`). No hand has played him, and I can't hear him.
+
+**In short: he is the best idea of all our lords, and it works.** Staying away never wins (0 of 54 fights), a fight takes 48 s, and no other lord looks like him.
+
+## The two questions
+
+- **Does one see at a glance what one can stand on? In the two chests, yes, at once.** An open drawer is bright, full of linen and edged with ice, and a shut one is dark and
+  flat. Nothing else there looks alike. **At the hat, no:** the lip is the most important step of the last part, and its edge of ice is a hand wide, among
+  white teeth, under a moustache that hangs over it. **And the sleeves** are bright and hold well, but one hides the other lock: see 2.
+- **Does one want to climb across? Yes.** 47 of 54 crossings went over the bridge and not by the floor, and it was 2.0 s until the next blow counted. It happens once in each chest,
+  which is right. His own guard shows the way: keep this just as it is.
+
+## What became of the three
+
+1. **The covered lock that sends one across:** done, and it is the heart of the fight.
+2. **The throw at the end of a storey:** done, but it often fails: see 1 below.
+3. **The lid that hangs on the drawer:** done, and seen. It is why nobody wins from afar.
+
+He also chose his attacks only when the hero stood still on something, and two times in three the hero was in the air: so he leaned 9 times in 29 fights. That was
+my first point, and it is mended already: now it is 68 times in 27.
+
+## With numbers
+
+9 fights with each hero, by decent bots, 5000 gold spent. So 30% up or down is chance for one hero, and about 11% for all.
+
+| Hero        | Seconds | Longest shut | Longest dry | Lives lost | Won     | Won in the first version |
+| ----------- | ------- | ------------ | ----------- | ---------- | ------- | ------------------------ |
+| **All**     | 48      | 5.2          | 8.6         | 0.9        | **58%** | 79%                      |
+| Angler      | 45      | 4.6          | 11.0        | 0.8        | 67%     | 89%                      |
+| Beekeeper   | 48      | 7.2          | 9.8         | 0.9        | 44%     | 67%                      |
+| Bellguard   | 70      | 5.2          | 10.4        | 0.5        | 89%     | 100%                     |
+| Doorward    | 46      | 4.6          | 8.0         | 0.7        | 44%     | 100%                     |
+| Foxglove    | 60      | 4.4          | 7.2         | 1.5        | **11%** | 67%                      |
+| Grandmother | 48      | 6.4          | 8.2         | 1.1        | 44%     | 44%                      |
+| Magpie      | 39      | 4.1          | 7.5         | 1.1        | 56%     | 67%                      |
+| Miller      | 44      | 4.5          | 7.6         | 0.4        | 89%     | 100%                     |
+| Warhorse    | 42      | 5.6          | 7.8         | 0.7        | 78%     | 78%                      |
+
+Beside him under the roof sits the Eiderdowager, who is won by 16% of the same bots. So he may well stay the kinder of the two, but not by this much.
+
+## The three most important things now
+
+**1. The throw fizzles out, and so the way up is still the longest wait.** In 20 of 47 throws the hero rose less than five cells, in some only one. I looked at two
+of them step by step: the hero was still pressing down and attack, and the plunge cancels the throw. That is what everybody does who has just struck the last blow. From the burst to the next
+blow that counts it takes 3.9 s, and then 3.1 s, and up to 7. _Instead:_ while he throws, no blow and no plunge begins until the hero is at the top. And aim it: in the same time
+steer them gently over the next open drawer. This is the reward of the storey, so nothing should be able to spoil it.
+
+**2. At the moment of crossing, the goal can't be seen.** A sleeve that has grabbed stays stretched for 3.5 s, at the height of the hero, which is just that of the locks. So it lies right across the
+second lid, while the bridge lies right under it, in the same green and with the same edge: two bridges, and no lock (`docs/shots/boss-design/tallboyar-at-a-glance.jpg`, top right). _Instead:_
+draw the lock that is still to come in front of any sleeve, and let it glint as the other is covered. Give the bridge the color of the cuff, so that it is one thing and the grabbing sleeve another. At the hat,
+push the lip out like a drawer: linen over it, ice along all of it, and the moustache behind.
+
+**3. The mothballs are a pause, and the witch has no answer to the rest.** They fall for 10 s of each fight, and hit once in ten fights. He does them as often as his best attacks. _Instead:_ let them
+come only together with something slow, such as the lean, where they ask "which drawer?", and never alone after the first time. Foxglove won 1 of 9 and lost the most lives, 1.5: she climbs the slowest and has
+to stand still to throw her light. Look at what hits her before anything gets harder. If it is the drawer that shuts, her plunge is the weak answer. Then a light thrown into the rattling drawer should count as one too.
+
+## Smaller things
+
+- **A lock with a crumb left:** in a fight of the first version a lock had 1 of its 100 left for 11 s, as the hero had moved on. A blow that leaves less than a twentieth should break it.
+- **The warning of the mothballs** is small grey dots and a dark ring that hangs in the air at the height of one's feet, also where there is nothing to stand on. Put the ring on the drawer or the moulding that will really be hit.
+- **The doorward's door** hangs in the air once the sleeve that it stood on is gone (seen at the second chest). Let it fall down to the next thing that holds.
+- **His body was flat and dark for a while** in my films, until the painting was there. This machine was busy, so look at it once on a real one: for a lord who is the whole hall it would be a pity at the door.
+- **Keep:** the eyes that follow the hero, "shut" and "open" that need no word, the hat, and the nose.
