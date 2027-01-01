@@ -246,7 +246,7 @@ export const tallboyar: FoeKind = {
   height: LOCKS[0].height,
   health: HEALTH,
   weight: 1000,
-  touch: 26,
+  touch: 30,
   gold: 220,
   isBoss: true,
   flies: true,
