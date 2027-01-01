@@ -14,6 +14,7 @@ import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
 import { createDeeperView } from "./deeper"
+import { createEntranceView } from "./entrance"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
@@ -128,6 +129,7 @@ export const createView = (
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
   const friend = createFriendView()
+  const entrance = createEntranceView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const worn = createWornView()
@@ -159,6 +161,7 @@ export const createView = (
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.middle },
+    { view: entrance.view },
     lessons,
     createDeeperView(),
     createLordDoorsView(hands),
@@ -373,6 +376,7 @@ export const createView = (
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [
+        entrance,
         lessons,
         furniture,
         { view: furniture.between },
@@ -448,6 +452,7 @@ export const createView = (
         const held = room.held()
         furniture.hold(held)
         things.hold(held)
+        entrance.draw(screen.run, alpha, game.legacy)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)
