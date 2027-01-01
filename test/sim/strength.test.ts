@@ -243,6 +243,33 @@ describe("the first feather of each kind", () => {
     }
   })
 
+  it("shows what softens a hit, with each hit", () => {
+    for (const name of ["quiltedVest", "ironPetticoat"] as const) {
+      const { levels } = upgrades[name]
+      for (let level = 0; level <= levels; level += 1) {
+        const run = wearing(name, { level, floor: "#.@............#" })
+        run.events = []
+        hurtHero(run, ORDINARY, 0)
+        const shown = run.events.flatMap((event) =>
+          event.type === "upgrade" && event.upgrade === name
+            ? [event.reach]
+            : [],
+        )
+        expect(shown).toEqual(level > 0 ? [level] : [])
+      }
+    }
+  })
+
+  it("tells how much honey there was, as much as it heals", () => {
+    const run = wearing("honeyThimble", { level: 2, floor: "#..@.c.........#" })
+    run.hero.health = 1
+    run.events = []
+    const [foe] = foesOf(run)
+    hurtFoe(run, foe, foe.health, 1)
+    const told = run.events.find(({ type }) => type === "upgrade")
+    expect(told).toMatchObject({ reach: run.hero.health - 1 })
+  })
+
   it("shows the drop of honey, if there is something to heal", () => {
     const run = wearing("honeyThimble", { floor: "#..@.cc........#" })
     const [first, second] = foesOf(run)

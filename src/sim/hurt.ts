@@ -201,6 +201,10 @@ export const hurtHero = (
     by: fellerBy(by),
     ...(typeof by === "object" && "shot" in by && { shot: by.shot.look }),
   })
+  for (const name of ["quiltedVest", "ironPetticoat"] as const) {
+    const level = run.levels[name] ?? 0
+    if (level > 0) show(run, name, "softens", middleOf(hero), level)
+  }
   tellHurt(run, harm)
   tellWounded(run, before - hero.health)
   if (hero.health === 0 && !hatch(run)) {
@@ -270,7 +274,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     const { health } = run.hero
     feed(run, run.stats.healthPerFoe)
     if (run.hero.health > health) {
-      show(run, "honeyThimble", "feeds", middleOf(run.hero))
+      const fed = run.hero.health - health
+      show(run, "honeyThimble", "feeds", middleOf(run.hero), fed)
     }
   }
   if (isBoss) {

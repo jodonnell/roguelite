@@ -13,6 +13,8 @@ const SHELL = ["#fff6e0", "#ffe9c0", "#c8e0ff"]
 const THORNS = ["#6ad86a", "#c8f05a", "#ff9ab0"]
 const PALM = ["#f4a6e6", "#ffd45a", "#ffffff"]
 const HONEY = ["#ffc23a", "#fff0a0", "#ffe27a"]
+const STUFFING = ["#fffaf0", "#ffe9cf", "#f2dcff"]
+const IRON = ["#ffffff", "#ffd98a", "#9fb4d8"]
 const DOWN = ["#ffe08a", "#fff6d0", "#ffc05e"]
 const SEA = ["#5ad8d0", "#c8fff4", "#3a8ac8"]
 
@@ -30,10 +32,11 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
     },
   },
   honeyThimble: {
-    feeds({ x, y }, { burst, glow }) {
-      glow({ x, y }, 90, HONEY[0], 14)
+    feeds({ x, y, reach }, { burst, glow, numbers }) {
+      glow({ x, y }, 120, HONEY[0], 18)
       const drops = { colors: HONEY, gravity: -0.12, life: 38 }
-      burst({ x, y }, { count: 7, vy: -4, speed: 4, size: 15, ...drops })
+      burst({ x, y }, { count: 9, vy: -4, speed: 4, size: 18, ...drops })
+      if (reach >= 1) numbers.heal(reach, { x, y: y - 110 })
     },
   },
   luckyPenny: {
@@ -52,6 +55,38 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
           busy: mustBeSeen(run),
         },
       )
+    },
+  },
+  quiltedVest: {
+    /** Down flies out of it, and sinks for a while: the more, the thicker it is. */
+    softens({ x, y, reach: level }, { burst, ring }) {
+      ring({ x, y }, 70 + 14 * level, STUFFING, 14)
+      for (const side of [-1, 1]) {
+        burst(
+          { x: x + side * 22, y },
+          {
+            count: 3 + 3 * level,
+            colors: STUFFING,
+            vx: side * 4,
+            vy: -5,
+            speed: 6,
+            size: 20,
+            gravity: 0.07,
+            life: 54,
+          },
+        )
+      }
+    },
+  },
+  ironPetticoat: {
+    /** Sparks fly off it, low down, where it is. */
+    softens({ x, y, reach: level }, { burst, crack, glint }) {
+      const at = { x, y: y + 26 }
+      const reach = 70 + 22 * level
+      crack(at, { way: Math.PI / 2, reach, colors: IRON, count: 4 + level })
+      glint(at, 1.2 + 0.4 * level, IRON[0])
+      const flies = { vy: -3, speed: 9, size: 13, gravity: 0.5 }
+      burst(at, { count: 4 + 4 * level, colors: IRON, ...flies })
     },
   },
   cloudBoots: {
