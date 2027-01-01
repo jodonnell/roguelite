@@ -6,7 +6,7 @@ import { createLegacy, endRun } from "@/src/sim/legacy"
 import { newRun } from "../../test/sim/play"
 import { luckWith } from "../../test/sim/lucky/chases"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 type Fall = Readonly<{
   kind: FoeName

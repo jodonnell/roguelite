@@ -1,19 +1,13 @@
 import { enterRoom } from "@/src/sim/doors"
-import type { FoeName } from "@/src/sim/foes"
-import type { Foe } from "@/src/sim/foes/foe"
 import { statsOf } from "@/src/sim/heirs"
-import type { HeroName } from "@/src/sim/heroes"
-import type { Input } from "@/src/sim/input"
 import { partOfLord, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
-import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
 import { enterBoss } from "../../test/sim/play"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { alone, gameOf, inRoom, put, type Scene } from "./stage"
 
 /*
  * The magpie against a lord, as a bot plays her, from some steps after she came in on:
@@ -67,19 +61,8 @@ const against =
     }
   }
 
-type Tools = Readonly<{
-  inRoom: (take: {
-    hero: HeroName
-    stage: (run: Run) => void
-    press: (at: number, run: Run) => Partial<Input>
-    steps: number
-  }) => Scene
-  alone: (run: Run) => void
-  put: (run: Run, kind: FoeName, where: { away: number; health: number }) => Foe
-}>
-
 /** Her stabs, a dash through a blow, and what she took out of it thrown back. */
-const snatching = ({ inRoom, alone, put }: Tools) => {
+const snatching = () => {
   let at = { x: 0, y: 0 }
   return inRoom({
     hero: "magpie",
@@ -108,10 +91,10 @@ const snatching = ({ inRoom, alone, put }: Tools) => {
   })
 }
 
-export const filmsOfMagpie = (tools: Tools): Record<string, () => Scene> => ({
-  "magpie-snatch": () => snatching(tools),
+export const magpieFilms: Readonly<Record<string, () => Scene>> = {
+  "magpie-snatch": snatching,
   "magpie-crab": against("bellChamber", { spent: 2000 }),
   "magpie-duet": against("organLoft", { spent: 3500 }),
   "magpie-goose": against("dryingLoft", { spent: 5000 }),
   "magpie-nobody": against("underTheBed", { spent: 12_000 }),
-})
+}

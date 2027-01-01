@@ -7,8 +7,7 @@ import { statsOf } from "@/src/sim/heirs"
 import { enterRoom } from "@/src/sim/doors"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
-import { alone, inRoom, put, type Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { alone, gameOf, inRoom, put, type Scene } from "./stage"
 
 /* The witch with her garden: what only she can do, and what her own finds make of it. */
 

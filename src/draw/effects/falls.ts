@@ -15,7 +15,8 @@ import {
 } from "../moments/bossEnd"
 import { sendComet } from "../moments/comet"
 import { partings } from "./partings"
-import { GOLD, WHITE, chance, wayTo } from "./look"
+import { chance } from "../between"
+import { GOLD, WHITE, wayTo } from "./look"
 import type { Finale, Shows, Tools } from "./show"
 
 type At = Readonly<{ x: number; y: number }>

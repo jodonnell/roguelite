@@ -1,4 +1,4 @@
-import { line, ring, wash } from "../glass/brush"
+import { line, round, wash } from "../glass/brush"
 import { fan, strips } from "../glass/cuts"
 import type { Glass, Shape } from "../glass/paintPart"
 import { arch, box, ellipse, type Points } from "../glass/shapes"
@@ -52,7 +52,7 @@ export const leaf: Glass = [
     },
   },
   {
-    points: ring(LEAF.wide - 19, 226, 12, 12).slice(0, 24),
+    points: round(LEAF.wide - 19, 226, 12, 12),
     colors: ["#ffc84a"],
     light: 1.4,
     outer: 4,

@@ -5,7 +5,7 @@ import { heroOf } from "@/src/sim/upgrades/tree"
 import { createOldFamily } from "../../test/sim/family"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
