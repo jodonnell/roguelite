@@ -4,8 +4,8 @@ import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, lostBy, wield } from "./wield"
-import { isFree } from "../look"
 
+const isFree = ({ hero }: Run) => hero.move === "free"
 const swing = (run: Run) => {
   const events = play(run, { attack: true }, 1)
   return [...events, ...playUntil(run, isFree)]
