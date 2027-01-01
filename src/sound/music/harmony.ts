@@ -31,18 +31,27 @@ const chordOf = (name: string): readonly string[] => {
   return TONES[name]
 }
 
+/** All tones of a chord that a voice may take, and how high they are. */
+const tonesOf = (chord: string) =>
+  OCTAVES.flatMap((octave) =>
+    chordOf(chord).map((name) => {
+      const tone = `${name}${octave}`
+      return { tone, pitch: pitchOf(tone) }
+    }),
+  )
+const known = new Map<string, ReturnType<typeof tonesOf>>()
+
 const OCTAVES = [2, 3, 4, 5]
 const HALF_TONE = 2 ** (1 / 12)
 
 /** The highest tone of a chord that is at least so many half tones below a note. */
 export const below = (chord: string, note: string, least = 0): string => {
   const most = pitchOf(note) * HALF_TONE ** (0.5 - least)
-  const tones = OCTAVES.flatMap((octave) =>
-    chordOf(chord).map((name) => `${name}${octave}`),
-  )
+  const tones = known.get(chord) ?? tonesOf(chord)
+  known.set(chord, tones)
   return tones
-    .filter((one) => pitchOf(one) < most)
-    .reduce((best, one) => (pitchOf(one) > pitchOf(best) ? one : best))
+    .filter(({ pitch }) => pitch < most)
+    .reduce((best, one) => (one.pitch > best.pitch ? one : best)).tone
 }
 
 /** From a beat on, a chord for each bar. */

@@ -1,7 +1,7 @@
 import type { Written } from "./written"
 
 /*
- * A pen for the sketches. A melody is written as words such as "D4:2 Eb4:1 -:3": a note and
+ * A pen for whole pieces. A melody is written as words such as "D4:2 Eb4:1 -:3": a note and
  * its beats, where "-" is silence. How loud it is comes from a curve over the whole piece.
  */
 
@@ -100,22 +100,32 @@ export const strokes = ({
   weights = [1],
   way,
   how,
-}: Strokes): Written[] =>
-  Array.from({ length: Math.round((to - from) / every) }, (_, i) => {
+}: Strokes): Written[] => {
+  const stroke = { ...STROKE, ...how }
+  const around = tones.map(([since, notes]) => ({
+    since,
+    notes: notes.split(" "),
+  }))
+  const written: Written[] = []
+  let now = 0
+  for (let i = 0; i < Math.round((to - from) / every); i += 1) {
     const beat = from + i * every
-    const [since, notes] =
-      tones.findLast(([at]) => at <= beat + GRAIN) ?? tones[0]
-    const all = notes.split(" ")
-    const nth = Math.round((beat - Math.max(since, from)) / every)
+    while (around[now + 1]?.since <= beat + GRAIN) now += 1
     const loud = loudAt(way, beat) * weights[i % weights.length]
-    return [
+    if (loud <= 0) continue
+    const { since, notes } = around[now]
+    const nth = Math.round((beat - Math.max(since, from)) / every)
+    const fades = [loud, loud * 0.8, loud * 0.3]
+    written.push([
       beat,
-      all[nth % all.length],
+      notes[nth % notes.length],
       every * holds,
-      [loud, loud * 0.8, loud * 0.3],
-      { ...STROKE, ...how },
-    ] as const
-  }).filter(([, , , [loud]]) => loud > 0)
+      fades,
+      stroke,
+    ])
+  }
+  return written
+}
 
 export const MINOR = ["C", "D", "Eb", "F", "G", "A", "Bb"]
 export const MAJOR = ["C", "D", "E", "F#", "G", "A", "B"]
