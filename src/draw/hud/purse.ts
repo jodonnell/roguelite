@@ -17,6 +17,8 @@ import { turns } from "@/src/draw/turns"
 const LEAD = "#120e24"
 /** From the coin's middle to the amount. The house is below, and its amount too. */
 const AMOUNT_AT = 28
+/** As wide as the widest digit, so that what is beside it doesn't tremble. */
+const DIGIT = 19
 const HOME_Y = 37
 /** From what is at home to the middle of the first blueprint. */
 const PRINTS_AT = 46
@@ -48,7 +50,7 @@ export const createPurseSign = () => {
   const tells = say(TELLS, 0, HOME_Y, { size: 25, color: "#fff4d6" })
   tells.anchor.set(0, 0.5)
   const prints = createCarriedPrints()
-  prints.view.y = HOME_Y + 8
+  prints.view.y = HOME_Y + 15
   const record = createGoldRecord()
   const view = new Container({
     children: [record.view, home, coin, eye.view, gold, prints.view, tells],
@@ -60,6 +62,8 @@ export const createPurseSign = () => {
 
   return {
     view,
+    /** From the coin's middle to the end of the amount. */
+    wide: () => AMOUNT_AT + gold.text.length * DIGIT,
     /** Tells whether there is more or less in it than before. */
     draw(run: Run, legacy: Legacy, seconds: number): boolean {
       const now = String(run.gold)
