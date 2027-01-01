@@ -17,12 +17,11 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { play } from "@/test/sim/play"
-import { EMPTY, wield } from "@/test/sim/weapons/wield"
+import { EMPTY, handsFor, wield } from "@/test/sim/weapons/wield"
 
-const everyone = Object.keys(heroes) as HeroName[]
 const names = Object.keys(weapons) as WeaponName[]
 const pairs = names.flatMap((weapon) =>
-  everyone.map((hero) => [weapon, hero] as const),
+  handsFor(weapon).map((hero) => [weapon, hero] as const),
 )
 /** The lead around the glass is about this wide. */
 const LEAD = 8

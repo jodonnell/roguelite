@@ -16,6 +16,7 @@
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance matches         each hero against each boss, from its door on
+ *   npm run balance weapons         each hero with each of its weapons, against three lords
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
@@ -39,7 +40,7 @@
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
  * that boss, and `bosses` and `matches` are only about that one.
- * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
+ * With the name of a hero after it, `heroes`, `matches`, `weapons` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * With `greedy` or `timid` after `legacies`, nobody goes home, or each as soon as it has
  * enough for an upgrade. Without, they go once they have, and half of their health is gone.
@@ -64,6 +65,7 @@ const sections = [
   "heroes",
   "bosses",
   "matches",
+  "weapons",
   "spells",
   "foes",
   "upgrades",
@@ -140,6 +142,13 @@ const NO_FINDS = [
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !NO_FINDS.includes(name))
+/** Each weapon that was made for a hero, which its file names. */
+const WEAPONS = readdirSync(`${root}src/sim/weapons`).flatMap((file) => {
+  if (!file.endsWith(".ts")) return []
+  const text = readFileSync(`${root}src/sim/weapons/${file}`, "utf8")
+  const hero = /^ {2}hero: "(\w+)"/m.exec(text)?.[1]
+  return hero ? [{ name: file.replace(".ts", ""), hero }] : []
+})
 const SPELLS = [
   "afraidOfItsShadow",
   "downToTheWick",
@@ -977,6 +986,49 @@ if (isWanted("matches")) {
   print(
     "The health that was left once it was won, and how long it took",
     rowsOf(keptAndTime),
+  )
+}
+
+if (isWanted("weapons")) {
+  // Lords who are beaten about every second time tell the most.
+  const spent = 5000
+  const lords = BOSSES.slice(0, 3)
+  const cases = PLAYED.flatMap((hero) => [
+    { hero },
+    ...WEAPONS.filter((one) => one.hero === hero).map(({ name }) => ({
+      hero,
+      weapon: name,
+    })),
+  ])
+  // The same fights for each of them, so that nothing but the weapon differs.
+  const each = cases.map(({ hero, weapon }) =>
+    lords.flatMap((room) =>
+      runs(12, { hero, spent }).map((job) => ({
+        ...job,
+        kind: "boss",
+        hands: "decent",
+        setting: { ...job.setting, boss: room, weapon },
+      })),
+    ),
+  )
+  const played = await playAll(each.flat())
+  const won = ({ isWon }) => isWon
+  print(
+    "Each hero with each of its weapons, against the first three lords",
+    cases.map(({ hero, weapon }, at) => {
+      const list = played
+        .slice(at * each[0].length, (at + 1) * each[0].length)
+        .flat()
+      return {
+        hero,
+        weapon: weapon ?? "its own",
+        won: percent(part(list, won)),
+        "boss left": percent(mean(list.map(({ left }) => left))),
+        "ahead by": percent(mean(list.map(({ kept, left }) => kept - left))),
+        hits: round(mean(list.map(({ hits }) => hits)), 1),
+        seconds: round(mean(list.map(({ steps }) => steps / 60))),
+      }
+    }),
   )
 }
 

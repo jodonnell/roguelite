@@ -12,6 +12,7 @@ import { candleNames } from "@/src/sim/candles"
 import { deedNames } from "@/src/sim/deeds"
 import { findNames } from "@/src/sim/finds"
 import { type PieceName, pieceNames } from "@/src/sim/gear"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import { wearOwn } from "@/src/sim/gear/wardrobe"
 import { OPENING } from "@/src/session/opening"
 import { allGlass, nextFrame, paintAll, type Wanted } from "./glass"
@@ -69,6 +70,8 @@ export const layPages = async (
     wearOwn(legacy.gear, name as PieceName)
   }
   const heirs = drawHeirs(legacy)
+  const [first] = weaponsOf(heirs[1].hero)
+  if (first) legacy.arms.prints = [first]
   const run = emptyHall(heirs[1].hero)
   Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
   // The hunter has the gold of the last one, and had that of others before.

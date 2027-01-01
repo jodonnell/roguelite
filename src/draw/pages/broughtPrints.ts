@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
-import { type Item, pieceOf } from "@/src/sim/gear"
+import type { Print } from "@/src/sim/gear/arms"
+import { nameOfPrint } from "../gear/tells"
 import { clamp01, smooth } from "../between"
 import { printOf } from "../gear/blueprint"
 import { createHalo } from "../glass/halo"
@@ -29,21 +30,19 @@ const LASTS = 0.45
 const HELD = 0.4
 const SINKS = 26
 
-const nameOf = ({ piece }: Item) => pieceOf(piece).name
-
 /** What became of them, in one line, or null if there was none. */
-export const tellPrints = (prints: readonly Item[], isHome: boolean) => {
+export const tellPrints = (prints: readonly Print[], isHome: boolean) => {
   const [first, ...more] = prints
   if (!first) return null
   const isOne = more.length === 0
   const what = isOne
-    ? `The blueprint of the ${nameOf(first)}`
+    ? `The blueprint of the ${nameOfPrint(first)}`
     : `${prints.length} blueprints`
   return `${what} ${isOne ? "is" : "are"} ${isHome ? "home" : "lost"}`
 }
 
 export const createBroughtPrints = (
-  prints: readonly Item[],
+  prints: readonly Print[],
   isHome: boolean,
 ) => {
   const all = prints

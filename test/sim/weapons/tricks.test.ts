@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { craftIn } from "@/src/sim/craft"
 import { CELL } from "@/src/sim/grid"
-import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { HeroName } from "@/src/sim/heroes"
 import { isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import type { Run } from "@/src/sim/state"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { MEAL } from "@/src/sim/weapons/ways/dachshund"
 import { play, playUntil } from "@/test/sim/play"
-import { apart, EMPTY, HALL, wield } from "./wield"
+import { apart, EMPTY, HALL, handsFor, wield } from "./wield"
 
 /*
  * What a hero does with the attack key is its own, whatever is in its hand. A weapon
@@ -16,7 +16,6 @@ import { apart, EMPTY, HALL, wield } from "./wield"
 
 type Events = ReturnType<typeof play>
 
-const everyone = Object.keys(heroes) as HeroName[]
 const all = Object.keys(weapons) as WeaponName[]
 
 const facing = (hero: HeroName, weapon: WeaponName, gap = 40) => {
@@ -184,11 +183,18 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
   },
 }
 
-describe.each(everyone)("the %s", (hero) => {
-  it.each(all)("fights in its own way with the %s", (weapon) => {
-    expect(OWN[hero](weapon)).toBe(true)
-  })
-  it.each(all)("has the trick of the %s", (weapon) => {
+const pairs = all.flatMap((weapon) =>
+  handsFor(weapon).map((hero) => [hero, weapon] as const),
+)
+
+describe("a hero with a weapon of its own", () => {
+  it.each(pairs)(
+    "fights in its own way: the %s with the %s",
+    (hero, weapon) => {
+      expect(OWN[hero](weapon)).toBe(true)
+    },
+  )
+  it.each(pairs)("has its trick: the %s with the %s", (hero, weapon) => {
     expect(TRICKS[weapon](hero)).toBe(true)
   })
 })

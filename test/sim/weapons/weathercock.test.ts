@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { heroes } from "@/src/sim/heroes"
-import { weathercock } from "@/src/sim/weapons/weathercock"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, lostBy, wield } from "./wield"
 
-const { reach } = weathercock.stats
+const { reach } = wield("weathercock", HALL).stats
 
 const thrustAt = (gap: number) => {
   const run = wield("weathercock", HALL)

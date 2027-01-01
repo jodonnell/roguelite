@@ -4,6 +4,7 @@ import type { Day } from "./daily"
 import type { DeedName } from "./deeds"
 import type { Known } from "./folk/folk"
 import { handDown } from "./folk/tales"
+import { type Arms, bringArmsHome, createArms } from "./gear/arms"
 import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
@@ -83,6 +84,8 @@ export type Legacy = {
   lore: Lore
   /** What it has to wear. */
   gear: Wardrobe
+  /** And what its heroes can fight with, beside their own. */
+  arms: Arms
   /** Whether it was told what happened to the castle. */
   hasHeard: boolean
   /** Whether the hunter has been after one of them. */
@@ -113,6 +116,7 @@ export const createLegacy = (seed: number): Legacy => ({
   folk: {},
   lore: createLore(),
   gear: createWardrobe(),
+  arms: createArms(),
   hasHeard: false,
   hasMetHunter: false,
   hoard: NO_HOARD,
@@ -287,7 +291,10 @@ export const endRun = (legacy: Legacy, run: Run) => {
     legacy.wins += 1
     legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
   }
-  if (isHome(run)) bringHome(legacy.gear, run.gear.prints)
+  if (isHome(run)) {
+    bringHome(legacy.gear, run.gear.prints)
+    bringArmsHome(legacy.arms, run.gear.prints)
+  }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0

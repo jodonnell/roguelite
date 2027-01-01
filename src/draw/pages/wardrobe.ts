@@ -13,6 +13,13 @@ import { GO_PLACE } from "@/src/session/feathers"
 import type { Screen } from "@/src/session/game"
 import {
   CABINET,
+  isRackPlace,
+  placeInRack,
+  RACK,
+  RACK_CELL,
+  RACK_PLACES,
+  type RackPlace,
+  weaponAt,
   HEN_PLACE,
   placeInCabinet,
   placeOfPiece,
@@ -31,20 +38,24 @@ import {
   sets,
   SOME,
 } from "@/src/sim/gear"
+import { weaponFor } from "@/src/sim/gear/arms"
 import { compare } from "@/src/sim/gear/compare"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { type Offer, offerOf, outfitOf } from "@/src/sim/gear/wardrobe"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
+import { tierOf } from "@/src/sim/weapons/rack"
 import type { Legacy } from "@/src/sim/legacy"
 import { whenSized } from "@/src/draw/words"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createPointer } from "./pointer"
 import { createPortrait } from "./portrait"
+import { createRackCell, lookAtRack, pictureOfWeapon } from "./rack"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
+import { createTag } from "./tag"
 import {
   CREAM,
   createPurse,
@@ -57,42 +68,16 @@ import {
 } from "./text"
 
 const PANEL = { x: 1640, width: 384, left: 1448 }
-const PICTURE = 0.5
+const PICTURE = 0.44
 /** How far over the name of a set its sign is. */
 const SIGN_UP = 72
 /** A mouse goes over others on its way to the panel. */
 const POINTING_SECONDS = 0.09
 const FLARE_SECONDS = 0.8
 const OPEN = [["empty"]] as const
-/** The tag with what it costs, at the foot of its place. */
-const TAG = { y: 56, width: 112, height: 34 }
 const bare = { isBare: true }
 /** How brightly a place is lit, by what is in it. Worn things shine the most. */
 const LIT = { empty: 0.04, known: 0.2, ready: 0.5, made: 0.42, worn: 1 }
-
-/** What it costs: gold for what there is enough for, and dark for what has to wait. */
-const createTag = ({ gold }: Offer, isReady: boolean, isFiner: boolean) => {
-  const { y, width, height } = TAG
-  const plate = new Graphics()
-    .roundRect(-width / 2, -height / 2, width, height, 9)
-    .fill(isReady ? "#ffd24a" : "#25245a")
-    .stroke({ color: INK, width: 5, alignment: 0 })
-  const price = say(gold.toLocaleString("en"), 14, 0, {
-    size: 26,
-    color: isReady ? "#2a1740" : "#c9c6ee",
-    isBare: true,
-  })
-  const view = new Container({ y, children: [plate, price] })
-  const sign = new Graphics({ x: -width / 2 + 21 })
-  if (isFiner) {
-    // An arrow: the family has it, and it can get finer.
-    sign
-      .poly([-11, 1, 0, -12, 11, 1, 5, 1, 5, 11, -5, 11, -5, 1])
-      .fill(isReady ? "#2a1740" : "#c9c6ee")
-  } else drawCoin(sign, 0, 0, 12)
-  view.addChild(sign)
-  return view
-}
 
 /** All that a place shows: what is there, what it costs, and whether it is worn. */
 const lookOf = (legacy: Legacy, name: PieceName) => {
@@ -119,7 +104,7 @@ const isSeen = ({ gear }: Legacy, set: SetName) =>
 
 const createCell = (name: PieceName) => {
   const { x, y } = placeOfPiece(name)
-  const picture = new Container({ y: -18 })
+  const picture = new Container({ y: -14 })
   picture.scale.set(PICTURE)
   const frame = new Graphics()
   const tag = new Container()
@@ -208,6 +193,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   const surface = createSurface("wardrobe")
   const purse = createPurse(PANEL.x, 76, 58)
   const cells = new Map(pieceNames.map((name) => [name, createCell(name)]))
+  const rack = new Map(RACK_PLACES.map((name) => [name, createRackCell(name)]))
   const signs = setNames.map((_, i) => createSign(i))
   const shelves = SLOTS.map((slot) =>
     say(
@@ -240,6 +226,8 @@ export const createWardrobePage = (hands: Hands): Page => {
       ...shelves,
       ...signs.map(({ view }) => view),
       ...[...cells.values()].map(({ view }) => view),
+      say("weapon", 92, placeInRack("ownWeapon").y, { size: 27, color: PALE }),
+      ...[...rack.values()].map(({ view }) => view),
       say("Hen", HEN_PLACE.x, HEN_PLACE.y + 4, { size: 29 }),
       ring,
       panel,
@@ -259,6 +247,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   let fresh = 0
   let isLit = false
   let has: Legacy["gear"]["has"] = {}
+  let armed = 0
   let refusals = 0
   let time = 0
   let flare: { x: number; y: number; age: number } | null = null
@@ -294,15 +283,25 @@ export const createWardrobePage = (hands: Hands): Page => {
     content.addChildAt(target, 0)
   }
   const { width, height } = CABINET
+  const rackBox = new Rectangle(
+    -RACK_CELL / 2,
+    -RACK.height / 2,
+    RACK_CELL,
+    RACK.height,
+  )
   const cellBox = new Rectangle(-width / 2, -height / 2, width, height)
   for (const [name, { x, y }] of wardrobePlaces) {
     if (name === "go") aim(name, x, y, new Rectangle(-220, -98, 440, 190))
     else if (name === "hen") aim(name, x, y, new Rectangle(-50, -60, 100, 120))
-    else aim(name, x, y, cellBox)
+    else aim(name, x, y, isRackPlace(name) ? rackBox : cellBox)
   }
 
   /** Lights what the family has, from the way that it came. */
-  const light = (legacy: Legacy, from: { x: number; y: number }) => {
+  const light = (
+    legacy: Legacy,
+    { hero }: Heir,
+    from: { x: number; y: number },
+  ) => {
     const glow = surface.glow()
     if (!glow) return
     const way = { from, speed: 1700 }
@@ -313,6 +312,11 @@ export const createWardrobePage = (hands: Hands): Page => {
     glow.turn("panel", 0.8)
     for (const set of setNames) {
       glow.turn(`${set} sign`, isSeen(legacy, set) ? 0.85 : 0, way)
+    }
+    for (const name of RACK_PLACES) {
+      const { state, isReady } = lookAtRack(legacy, hero, name)
+      const ofPrint = isReady ? LIT.ready : LIT.known
+      glow.turn(`${name} cell`, state === "print" ? ofPrint : LIT[state], way)
     }
     for (const name of pieceNames) {
       const { tier, offer, isReady, isWorn } = lookOf(legacy, name)
@@ -342,7 +346,11 @@ export const createWardrobePage = (hands: Hands): Page => {
   }
 
   /** What it costs, and how much is missing. */
-  const addPrice = ({ gold }: Offer, purseHas: number, y: number) => {
+  const addPrice = (
+    { gold }: Pick<Offer, "gold">,
+    purseHas: number,
+    y: number,
+  ) => {
     const isEnough = gold <= purseHas
     const count = say(gold.toLocaleString("en"), PANEL.x + 24, y, {
       ...bare,
@@ -368,6 +376,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       heir.hero,
       { width: 330, height: 300, scale: 1.6 },
       worn,
+      weaponFor(legacy.arms, heir.hero),
     )
     portrait.view.position.set(PANEL.x, 496)
     const { health, damage, speed } = statsOf(heir, legacy.levels, {
@@ -480,8 +489,47 @@ export const createWardrobePage = (hands: Hands): Page => {
     if (offer) addPrice(offer, legacy.gold, 682)
   }
 
+  /** What a weapon does for the heir who is about to set out. */
+  const tellWeapon = (legacy: Legacy, { hero }: Heir, place: RackPlace) => {
+    const { x, width: wide } = PANEL
+    const look = lookAtRack(legacy, hero, place)
+    const { name, blurb, state, gold, isReady: _ } = look
+    const whose = say(`for the ${heroes[hero].name} alone`, x, 384, {
+      ...bare,
+      size: 26,
+      color: state === "empty" ? CREAM : BLUES[1],
+    })
+    if (state === "empty") {
+      panel.addChild(
+        say("An empty place", x, 340, { ...bare, size: 40, color: PALE }),
+        whose,
+        say(
+          "Nobody has found the blueprint yet. Now and then one is hidden behind another.",
+          x,
+          500,
+          { ...bare, size: 28, wrap: wide - 30 },
+        ),
+      )
+      return
+    }
+    const picture = pictureOfWeapon(hero, weaponAt(place, hero) ?? null, {
+      isPrint: state === "print",
+      width: 320,
+      height: 150,
+    })
+    picture.position.set(x, 234)
+    panel.addChild(
+      picture,
+      fitTo(say(name, x, 344, { ...bare, size: 38, color: GOLD }), wide),
+      whose,
+      say(blurb, x, 500, { ...bare, size: 34, wrap: wide - 30 }),
+    )
+    if (state === "print") addPrice({ gold }, legacy.gold, 660)
+  }
+
   const tell = (legacy: Legacy, choice: WardrobeChoice, heir: Heir) => {
-    const key = JSON.stringify([choice, heir, legacy.gold, legacy.gear])
+    const { gold, gear, arms } = legacy
+    const key = JSON.stringify([choice, heir, gold, gear, arms])
     if (key === shown) return
     if (!shown.startsWith(JSON.stringify([choice, heir]).slice(0, -1)))
       fresh = 0
@@ -503,7 +551,8 @@ export const createWardrobePage = (hands: Hands): Page => {
           wrap: PANEL.width - 40,
         }),
       )
-    } else tellPiece(legacy, heir, choice)
+    } else if (isRackPlace(choice)) tellWeapon(legacy, heir, choice)
+    else tellPiece(legacy, heir, choice)
   }
 
   /** The ring lies around whatever is chosen, in its own shape. */
@@ -512,12 +561,15 @@ export const createWardrobePage = (hands: Hands): Page => {
     ring.clear()
     if (choice === "go") return
     const isCell = !isRound(choice)
+    const [wideCell, highCell] = isRackPlace(choice)
+      ? [RACK_CELL - 8, RACK.height - 18]
+      : [width - 4, height]
     for (const [color, wide] of [
       [INK, 17],
       ["#fffbe8", 9],
     ] as const) {
       if (isCell) {
-        ring.roundRect(-width / 2 + 2, -height / 2, width - 4, height, 28)
+        ring.roundRect(-wideCell / 2, -highCell / 2, wideCell, highCell, 26)
       } else ring.circle(0, 0, 52)
       ring.stroke({ color, width: wide })
     }
@@ -550,7 +602,17 @@ export const createWardrobePage = (hands: Hands): Page => {
 
   /** What was made since the last picture, and what was put on or taken off. */
   const notice = (legacy: Legacy) => {
-    const { gear } = legacy
+    const { gear, arms } = legacy
+    if (arms.has.length > armed && screen) {
+      const { hero } = screen.heir
+      const made = arms.has.at(-1)
+      const place = RACK_PLACES.find((one) => weaponAt(one, hero) === made)
+      if (place && made) {
+        celebrate(placeInRack(place), tierOf(made), `${place} cell`)
+        rack.get(place)?.kick(0.3)
+      }
+    }
+    armed = arms.has.length
     for (const name of pieceNames) {
       const tier = gear.has[name]
       if (tier === undefined || tier === has[name]) continue
@@ -567,6 +629,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     enter({ legacy }) {
       isLit = false
       has = { ...legacy.gear.has }
+      armed = legacy.arms.has.length
       refusals = 0
       shown = ""
       pointed = null
@@ -592,14 +655,15 @@ export const createWardrobePage = (hands: Hands): Page => {
       notice(legacy)
       if (!isLit && surface.glow()) {
         isLit = true
-        light(legacy, { x: 740, y: 1000 })
+        light(legacy, heir, { x: 740, y: 1000 })
       } else if (isLit) {
-        light(legacy, wardrobePlaces.get(chosen) ?? GO_PLACE)
+        light(legacy, heir, wardrobePlaces.get(chosen) ?? GO_PLACE)
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
         purse.shake()
-        if (chosen !== "go" && chosen !== "hen") {
+        if (isRackPlace(chosen)) rack.get(chosen)?.kick(-0.1)
+        else if (chosen !== "go" && chosen !== "hen") {
           cells.get(chosen)?.kick(-0.1)
         }
       }
@@ -617,6 +681,7 @@ export const createWardrobePage = (hands: Hands): Page => {
         springs[1].step(place.y)
         shards.step(OPEN)
         for (const cell of cells.values()) cell.step()
+        for (const cell of rack.values()) cell.step()
       }
       const [x, y] = springs.map((spring) => spring.now())
       drawRing(chosen)
@@ -633,6 +698,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       }
 
       for (const cell of cells.values()) cell.draw(legacy, time)
+      for (const cell of rack.values()) cell.draw(legacy, heir.hero, time)
       for (const { name, set, view: sign } of signs) {
         const isKnown = isSeen(legacy, set)
         sign.alpha = isKnown ? 1 : 0.4
@@ -657,7 +723,9 @@ export const createWardrobePage = (hands: Hands): Page => {
           ? "Go back"
           : chosen === "go"
             ? null
-            : doesOf(lookOf(legacy, chosen))
+            : isRackPlace(chosen)
+              ? lookAtRack(legacy, heir.hero, chosen).does
+              : doesOf(lookOf(legacy, chosen))
       doHint.view.eventMode = does ? "static" : "none"
       doHint.draw(does ? [["confirm", does]] : [], hands.device())
       content.alpha = part

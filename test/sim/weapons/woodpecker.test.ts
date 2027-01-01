@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
-import { weapons } from "@/src/sim/weapons"
-import { woodpecker } from "@/src/sim/weapons/woodpecker"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, wield } from "./wield"
 
@@ -20,13 +17,6 @@ const peck = (run: Run, steps: number) => {
 }
 
 describe("the woodpecker", () => {
-  it("has to be closer than anything else", () => {
-    const others = [...Object.values(heroes), ...Object.values(weapons)]
-    for (const other of others.filter((one) => one !== woodpecker)) {
-      expect(woodpecker.stats.reach).toBeLessThan(other.stats.reach)
-    }
-  })
-
   it("goes on pecking while the key is held", () => {
     const run = wield("woodpecker", HALL)
     expect(peck(run, 60).length).toBeGreaterThan(4)

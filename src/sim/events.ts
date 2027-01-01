@@ -8,7 +8,8 @@ import type { Fall } from "./foes/eiderdowagerFalls"
 import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
-import type { PieceName, SetName } from "./gear"
+import type { SetName } from "./gear"
+import type { Print } from "./gear/arms"
 import type { PropName } from "./props"
 import type { RoomName } from "./rooms"
 import type { OddmentName, SecretName } from "./secrets/names"
@@ -241,7 +242,7 @@ export type GameEvent = Readonly<
     /** A card was taken. */
     | { type: "gained"; find: FindName }
     /** A blueprint comes down, or the hero has it. */
-    | { type: "printLeft" | "printTaken"; piece: PieceName; tier: number }
+    | ({ type: "printLeft" | "printTaken" } & Print)
     /** The heir sets out with so much of a set on that it does something, or more. */
     | { type: "setWoke"; set: SetName; count: number }
     /** What a set did, in a word of its own, and how far it got. */

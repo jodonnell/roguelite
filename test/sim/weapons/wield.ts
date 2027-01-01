@@ -1,18 +1,25 @@
 import { freshStats } from "@/src/sim/heirs"
 import { statsOf } from "@/test/sim/grown"
-import type { HeroName } from "@/src/sim/heroes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import type { Levels } from "@/src/sim/upgrades"
 import type { WeaponName } from "@/src/sim/weapons"
+import { weaponOf } from "@/src/sim/weapons/rack"
 import { runIn } from "@/test/sim/play"
 
 type Options = Readonly<{ hero?: HeroName; levels?: Levels }>
+
+/** Who fights with it: its own hero, or anybody as long as it has none. */
+export const handsFor = (weapon: WeaponName): HeroName[] => {
+  const { hero } = weaponOf(weapon)
+  return hero ? [hero] : (Object.keys(heroes) as HeroName[])
+}
 
 /** A run in a room of its own, by a hero with this weapon. */
 export const wield = (
   weapon: WeaponName,
   picture: string,
-  { hero = "bellguard", levels = {} }: Options = {},
+  { hero = weaponOf(weapon).hero ?? "bellguard", levels = {} }: Options = {},
 ): Run => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const run = runIn(picture, { heir, stats: statsOf(heir, levels, { weapon }) })

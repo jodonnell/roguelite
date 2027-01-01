@@ -1,3 +1,4 @@
+import type { HeroName } from "@/src/sim/heroes"
 import type { PLAIN_WEAPON, Stats } from "@/src/sim/stats"
 
 type PlainStat = keyof typeof PLAIN_WEAPON
@@ -13,7 +14,16 @@ type WeaponStat =
 /** Something to fight with, that is found in a castle. */
 export type Weapon = Readonly<{
   name: string
-  /** What it does, in one short line. */
+  /** What it does, in at most eight plain words. */
   blurb: string
-  stats: Readonly<WeaponStats>
+  /** The one hero who can use it, in its own style. Without one it is never found. */
+  hero?: HeroName
+  /** It is found from this part of the castle on, and costs what gear of this tier does. */
+  tier?: number
+  /**
+   * What is other than with the hero's own weapon. It leaves out whatever makes the hero:
+   * its reach, its rhythm and its strength are its own.
+   */
+  change?: (own: Stats) => Partial<Stats>
+  stats?: Readonly<WeaponStats>
 }>

@@ -2,6 +2,7 @@ import { Container } from "pixi.js"
 import { drawHero } from "@/src/draw/hero"
 import type { Worn } from "@/src/sim/gear"
 import type { HeroName } from "@/src/sim/heroes"
+import type { WeaponName } from "@/src/sim/weapons"
 
 type Box = Readonly<{ width: number; height: number; scale: number }>
 
@@ -14,8 +15,9 @@ export const createPortrait = (
   name: HeroName,
   { width, height, scale }: Box,
   worn: Worn = {},
+  weapon: WeaponName | null = null,
 ) => {
-  const hero = drawHero(name, worn)
+  const hero = drawHero(name, worn, weapon)
   const view = new Container({ children: [hero] })
   return {
     view,

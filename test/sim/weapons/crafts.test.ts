@@ -1,22 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { craftIn } from "@/src/sim/craft"
-import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
-import type { Weapon } from "@/src/sim/weapons/weapon"
 import { play } from "@/test/sim/play"
-import { apart, HALL, lostBy, wield } from "./wield"
+import { apart, HALL, handsFor, lostBy, wield } from "./wield"
 
-const everyone = Object.keys(heroes) as HeroName[]
 const names = Object.keys(weapons) as WeaponName[]
-const wayOf = (name: WeaponName) => {
-  const { stats }: Weapon = weapons[name]
-  return stats.way ?? null
-}
+const wayOf = (name: WeaponName) => wield(name, HALL).stats.way
 /** How the rules tell of them. */
 const TRICKS = ["craft", "serve"]
 const pairs = names
   .filter((name) => wayOf(name) !== null)
-  .flatMap((name) => everyone.map((hero) => [name, hero] as const))
+  .flatMap((name) => handsFor(name).map((hero) => [name, hero] as const))
 
 describe.each(pairs)("the trick of the %s, with the %s", (weapon, hero) => {
   /** Strikes ahead, up and low, over and over, and jumps. */

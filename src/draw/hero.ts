@@ -5,6 +5,7 @@ import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
+import { weaponOf } from "@/src/sim/weapons/rack"
 import { placeOf } from "./between"
 import { isInHeap } from "./heap"
 import { type Dress, dressOf } from "./gear/dressed"
@@ -27,8 +28,21 @@ import { createFlying } from "./weapons/flying"
 import { armWith, type Scene } from "./weapons/weapon"
 
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
-export const drawHero = (name: HeroName, worn: Worn = {}): Container =>
-  drawFigure({ ...heroLooks[name], gear: dressOf(worn) })
+export const drawHero = (
+  name: HeroName,
+  worn: Worn = {},
+  weapon: WeaponName | null = null,
+): Container => drawFigure({ ...withWeapon(name, weapon), gear: dressOf(worn) })
+
+/** A hero with this in its hand, or its own weapon. */
+const withWeapon = (name: HeroName, weapon: WeaponName | null): HeroGlass => {
+  const own = heroLooks[name]
+  return weapon ? armWith(own, weaponLooks[weapon], armOf(name, weapon)) : own
+}
+
+/** How large it is in its hand. What was made for a hero fits as it is. */
+const armOf = (hero: HeroName, weapon: WeaponName) =>
+  weaponOf(weapon).hero ? 1 : heroes[hero].hand.arm
 
 const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = Omit<HeroFigure, "rim"> &
@@ -86,8 +100,10 @@ export const glassOf = (run: Run): HeroGlass => {
     weapon,
     gear: { worn },
   } = run
-  const own = wearing(heroLooks[hero], dressOf(worn, seenOf(worn, run.levels)))
-  return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
+  return wearing(
+    withWeapon(hero, weapon),
+    dressOf(worn, seenOf(worn, run.levels)),
+  )
 }
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
