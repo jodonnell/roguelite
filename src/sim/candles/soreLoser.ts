@@ -1,4 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Candle } from "./candle"
@@ -10,9 +11,10 @@ const ONE_MORE_AFTER = 2
 const PAYS = 2
 
 /** The only foe that is left of several, if there is one. */
-const lastOf = ({ foes, lostFoes, siege }: Room): Foe | null => {
+const lastOf = (room: Room): Foe | null => {
+  const { lostFoes, siege } = room
   if (siege && (siege.waves.length > 0 || siege.coming.length > 0)) return null
-  const left = foes.filter(({ kind }) => kind !== "cousin")
+  const left = holdersOf(room).filter(({ kind }) => kind !== "cousin")
   if (left.length !== 1 || lostFoes < 2) return null
   const [last] = left
   return last.kind === "glimmer" || kindOf(last.kind).isBoss ? null : last

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest"
 import type { Ancestor } from "@/src/sim/legacy"
-import { LAST_PART } from "@/src/sim/parts"
+import { LAST_PART, parts } from "@/src/sim/parts"
 import {
   avengerOf,
   isLost,
   remembered,
   sinceLastWin,
 } from "@/src/sim/remembered"
+import { kindOf } from "@/src/sim/stepFoes"
+import { atBoss } from "./play"
 
 const one = (name: string, more: Partial<Ancestor> = {}): Ancestor => ({
   name,
@@ -92,6 +94,23 @@ describe("who has avenged somebody", () => {
     const second = one("B", { part: 2, lords: 2 })
     const family = [first, one("No"), second, winner()]
     expect(avengerOf(family, first)?.name).toBe("B")
+  })
+
+  it("is found for whoever any lord of a part has felled", () => {
+    for (const [part, { boss, others = [] }] of parts.entries()) {
+      for (const hall of [boss, ...others]) {
+        const { rooms, at } = atBoss(hall)
+        for (const { kind } of rooms[at].foes.filter(
+          (foe) => kindOf(foe.kind).isBoss,
+        )) {
+          const lost = one("A", {
+            felledBy: { type: "foe", kind, isChampion: false },
+          })
+          const avenger = one("B", { part: part + 1, lords: 1 })
+          expect(avengerOf([lost, avenger], lost), kind).toBe(avenger)
+        }
+      }
+    }
   })
 
   it("isn't who went in behind that lord", () => {

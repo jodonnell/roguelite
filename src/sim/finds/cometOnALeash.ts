@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Run } from "@/src/sim/state"
 import { ignite } from "./burn"
 import type { Find, Thing } from "./find"
@@ -18,7 +19,7 @@ const RUN_BLOW = 1.4
 const onLeash = ({ age }: Thing) => {
   const far = LEASH * Math.min(1, age / 30)
   const way = (age / ROUND_STEPS) * Math.PI * 2
-  return { x: Math.cos(way) * far, y: Math.sin(way) * far }
+  return { x: cosOf(way) * far, y: sinOf(way) * far }
 }
 
 /** Away from the hero, and back to its place on the leash. */

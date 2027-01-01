@@ -2,14 +2,18 @@ import { expect, it } from "vitest"
 import { candleNames } from "@/src/sim/candles"
 import { freshSpell } from "@/src/sim/conjure"
 import { findNames } from "@/src/sim/finds"
+import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { ideasOf } from "@/src/sim/ideas"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, type Keeper, pick, seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
+
 import { type SpellName, spells } from "@/src/sim/spells"
 import { atBoss } from "../sim/play"
+import { rememberedBy, weaponBy } from "./before"
 import { HANDS } from "./hands"
 import { watch } from "./watch"
 
@@ -34,12 +38,17 @@ const begin = (hall: RoomName, seed: number) => {
     hero: heroNames[seed % heroNames.length],
     quirk: oneOf<QuirkName>(quirks),
   }
+  // Others than its own weapon, and a lord that has ideas and remembers somebody.
+  const weapon = weaponBy(seed * 9, heir.hero)
   const run = atBoss(hall, {
     seed,
     heir,
     candles: candleNames.filter(() => draw(keeper, 5) === 0),
   })
   run.finds.has = findNames.filter(() => draw(keeper, 12) === 0)
+  run.remembered = rememberedBy(seed * 2)
+  Object.assign(run, { weapon, stats: statsOf(heir, {}, { weapon }) })
+  run.idea = [null, ...ideasOf(hall)][seed % (ideasOf(hall).length + 1)]
   run.spell = freshSpell(oneOf<SpellName>(spells))
   if (seed % 3 === 0) run.help = { harm: 0.6, pace: 0.7 }
   // It is here to see all that the lord does.

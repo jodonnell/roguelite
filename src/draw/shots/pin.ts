@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import { pin } from "../grounds/crumbailiff"
-import { DANGER, SCALE, type ShotView, withHalo } from "./shotView"
+import { DANGER } from "../danger/hot"
+import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 /** It rocks to and fro for longer and longer ways, and then it goes. */
 const ROCKS = 9
@@ -8,7 +9,7 @@ const FADES_FOR = 10
 
 /** The pin of a Crumbailiff that has fallen, and can't hold it any more. */
 export const pinShot = (): ShotView => {
-  const rolling = withHalo(pin, DANGER)
+  const rolling = shotGlass(pin, DANGER)
   rolling.scale.set(SCALE)
   return {
     view: new Container({ children: [rolling] }),

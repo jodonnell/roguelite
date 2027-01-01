@@ -132,6 +132,10 @@ const UP = -Math.PI / 2
 /** How much a late part is bent by wind. */
 const WIND = 0.034
 const MOST_WIND = 0.9
+/** The light around every foe of a fight, and on the floor below it. */
+const FOUND: Glow = { color: "#a070e0", floor: "#e0b0ff" }
+/** For so many steps it flashes as it comes in. */
+const ARRIVES = 32
 /** How dark it is while it sleeps. */
 const SLEEPING_LIGHT = 0.74
 /** The glow while it winds up, and while it strikes. */
@@ -411,7 +415,9 @@ export type FoeFigure = Readonly<{
   hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
   /** How bright the edge is by which one finds a foe, from 0 to 1. */
-  edge: (part: number) => void
+  /** It has just hit the hero: it has all of its light, and its edge is red. */
+  blame: (isSo: boolean) => void
+  edge: (part: number, pool: number) => void
   /** Whether it is without its trick now. */
   strip: (isBare: boolean) => void
   draw: (foe: Foe, alpha: number) => void
@@ -437,6 +443,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { scale = SCALE, gives = 1, stirs, poses, acts } = glass
   const acting = (foe: Foe) => (acts ? { ...foe, attack: acts(foe) } : foe)
   let spill: ReturnType<typeof createSpill> | null = null
+  let pool: ReturnType<typeof createSpill> | null = null
   const view = new Container({ children: [glow, root] })
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
@@ -461,6 +468,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let sinceFall = 0
   let coolDown = () => {}
   let edged = 0
+  let isBlamed = false
+  let pooled = 0
+  let steps = 0
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
   let now = atRest
@@ -499,6 +509,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       return
     }
     time += 1
+    steps += 1
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
     if (facing !== foe.facing) {
@@ -519,7 +530,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       spill = createSpill(glass.glow, foe.width, foe.height)
       view.addChildAt(spill.view, 0)
     }
+    if (!pool) {
+      pool = createSpill(FOUND, Math.max(foe.width * 1.25, 78), foe.height)
+      view.addChildAt(pool.view, 0)
+    }
     spill?.step(foe.isGrounded)
+    pool.step(foe.isGrounded)
     const look = `${foe.mood} ${foe.attack}`
     if (mood !== look) {
       // It pulls itself together after a rest, and shakes its head.
@@ -609,8 +625,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     step,
-    edge(part) {
+    blame(isSo) {
+      isBlamed = isSo
+    },
+    edge(part, pool) {
       edged = part
+      pooled = pool
     },
     strip(isBare) {
       for (const name of glass.trick ?? []) known[name].view.visible = !isBare
@@ -637,6 +657,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const least = foe.isAsleep ? SLEEPING_LIGHT : tiredLight()
       const light = mix(1, least, dimmed)
       spill?.draw(0, 0, light, alpha)
+      if (pool) {
+        // It comes in with a flash, and then only keeps its place on the floor lit.
+        const since = Math.max(0, 1 - steps / ARRIVES)
+        pool.view.visible = pooled > 0
+        pool.draw(0, 0, pooled * (1 + since * 2.3), alpha)
+      }
       const isBlinking =
         foe.mood === "idle" && !foe.isAsleep && time % BLINK_EVERY < BLINK_STEPS
       for (const joint of joints) {
@@ -650,16 +676,17 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       // It stands on its feet, or on whatever else is lowest.
       root.y -= Math.max(0, edges(false).bottom - y)
-      const shade = Math.round(255 * light)
+      const shade = Math.round(255 * (isBlamed ? 1 : light))
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
       // The same edge turns red as it winds up.
       const edge = foe.isAsleep ? edged * light : edged
       const pulse = 0.82 + 0.18 * Math.sin(time * 0.26)
-      const redness = Math.min(1, heat * REDDENS)
+      const redness = isBlamed ? 1 : Math.min(1, heat * REDDENS)
       // An edge that is there already is bright as soon as it is red.
-      const shine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
-      const hot = foe.mood === "strike" ? STRIKING : WARNING
+      const ownShine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
+      const shine = isBlamed ? 1 : ownShine
+      const hot = foe.mood === "strike" && !isBlamed ? STRIKING : WARNING
       const tint =
         edge > 0 && redness < 1 ? mixColors(FOE_EDGE, hot, redness) : hot
       for (const { halos } of joints) {
@@ -684,6 +711,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       glow.detachAll()
       spill?.view.destroy({ children: true })
       spill = null
+      pool?.view.destroy({ children: true })
+      pool = null
       cool()
       // What hangs on something comes off before that does.
       const parts = joints

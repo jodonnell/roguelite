@@ -1,3 +1,4 @@
+import { atan2Of } from "@/src/sim/angles"
 import { type Body, boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
@@ -48,7 +49,7 @@ export const mouseTrap: FurnitureKind = {
       const up = piece.y - body.y
       if (Math.hypot(nearX - piece.x, up) > BAR) return false
       const middle = up + body.height / 2
-      const angle = Math.atan2(middle, piece.x - body.x) / Math.PI
+      const angle = atan2Of(middle, piece.x - body.x) / Math.PI
       const from = (piece.steps - 1) / SNAP_STEPS
       const to = piece.steps / SNAP_STEPS
       return angle >= from - 0.04 && angle <= to + 0.04

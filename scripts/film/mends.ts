@@ -98,8 +98,29 @@ const handBehind = (): Scene =>
     },
   })
 
+/** The sand of an egg timer runs down, with a hero below who looks on. */
+const sandRuns = (): Scene =>
+  inRoom({
+    room: "eggTimer",
+    column: 8,
+    floor: 16,
+    steps: 470,
+    skips: 20,
+    stage(run) {
+      run.rooms[run.at].foes = []
+    },
+    before(run) {
+      run.hero.safeSteps = 1000
+      for (const piece of run.rooms[run.at].pieces) {
+        if (piece.kind === "sand")
+          Object.assign(piece, { state: "runs", steps: 0 })
+      }
+    },
+  })
+
 /** What was mended in fights. */
 export const mendFilms: Readonly<Record<string, () => Scene>> = {
+  "sand-runs": sandRuns,
   "last-puddlewick": lastAct("puddlewick"),
   "last-crumbailiff": lastAct("crumbailiff"),
   "greets-buttress": greets,
