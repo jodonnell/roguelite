@@ -11,7 +11,7 @@ import { hasteOf } from "./haste"
 import type { KnackState } from "./heroes/knacks"
 import { allStyles } from "./heroes/styles"
 import type { Attack, Moving } from "./heroes/styles/style"
-import { type Input, NO_INPUT } from "./input"
+import { type Input, NO_INPUT, UP_HEARS_STEPS, UP_WAIT_STEPS } from "./input"
 import type { Stats } from "./stats"
 import { callBack } from "./callBack"
 import type { Thrown } from "./thrown"
@@ -49,7 +49,6 @@ const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
 const SPELL_WAIT_STEPS = 10
 const CONJURE_WAIT_STEPS = 10
-export const TAKE_WAIT_STEPS = 6
 
 /** What is left of the running speed while the sword is out, on the ground. */
 const SWING_SPEED = 0.35
@@ -116,6 +115,10 @@ export type Hero = Body & {
   spellWait: number
   conjureWait: number
   takeWait: number
+  /** For how many steps up has been held, and for nothing but to look and to take. */
+  lookSteps: number
+  /** Up has been used for a blow, until it is let go. */
+  isUpSpent: boolean
   /** Steps in which it can still jump as if it stood. */
   coyote: number
   /** The side of the wall that it clings to, or 0. */
@@ -199,6 +202,8 @@ export const createHero = (
   spellWait: 0,
   conjureWait: 0,
   takeWait: 0,
+  lookSteps: 0,
+  isUpSpent: false,
   coyote: 0,
   cling: 0,
   wallSteps: stats.wallRun,
@@ -232,6 +237,20 @@ export const createHero = (
 
 const countDown = (steps: number) => Math.max(0, steps - 1)
 
+/** Up is for a blow now, and takes or opens nothing until it is pressed anew. */
+const spendUp = (hero: Hero) => {
+  hero.isUpSpent = true
+  hero.takeWait = 0
+  hero.lookSteps = 0
+}
+
+/** Whether up was pressed to take or open something, and not for a blow. */
+export const wantsToTake = ({ takeWait }: Hero) =>
+  takeWait > 0 && takeWait <= UP_WAIT_STEPS - UP_HEARS_STEPS
+
+/** Whether it holds up, and not for a blow. */
+export const looksUp = ({ lookSteps }: Hero) => lookSteps > UP_HEARS_STEPS
+
 /** Notes what was pressed, so that it is done as soon as it can be. */
 export const readInput = (hero: Hero, input: Input) => {
   const isPressed = (key: keyof Input) => input[key] && !hero.held[key]
@@ -243,7 +262,10 @@ export const readInput = (hero: Hero, input: Input) => {
   if (input.up) hero.waitsForHigh = true
   if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
   if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
-  if (isPressed("up")) hero.takeWait = TAKE_WAIT_STEPS
+  if (isPressed("up")) hero.takeWait = UP_WAIT_STEPS
+  if (!input.up) hero.isUpSpent = false
+  else if (input.attack || input.spell || input.conjure) spendUp(hero)
+  hero.lookSteps = input.up && !hero.isUpSpent ? hero.lookSteps + 1 : 0
   if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
 }
@@ -466,6 +488,7 @@ export const startBlow = (now: Moving, blow: Hero["blow"] = null) => {
   faceWay(hero)
   beginCraft(now, false)
   hero.isHigh = goesHigh(hero)
+  if (hero.isHigh) spendUp(hero)
   hero.attackWait = 0
   hero.struck = []
   hero.blow = blow
@@ -568,7 +591,10 @@ const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
     const phase = swingPhase(hero, stats)
     // The two keys may come one a little after the other.
     const isDrawn = phase === "windup" && !attackOf(stats)?.aims
-    if (isDrawn && hero.held.up) hero.isHigh = true
+    if (isDrawn && hero.held.up) {
+      hero.isHigh = true
+      spendUp(hero)
+    }
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
     run(hero, stats, hero.isGrounded ? stats.speed * slow : stats.speed)
     if (hero.moveSteps === stats.windup) {
