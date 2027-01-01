@@ -25,7 +25,7 @@ import {
  */
 
 /** They go home soon if she doesn't send them again: none of them fights alone. */
-export const STINGS = 4
+const STINGS = 4
 const POINTS_FAR = 900
 /** Whoever is a little to the side of where it points is meant as well. */
 const LEAST_AHEAD = 0.45
