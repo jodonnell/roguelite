@@ -155,6 +155,19 @@ const tossing = (ahead: number, down: number): Change => {
   }
 }
 
+/** With a blow on its string it is all arm, drawn back to throw, and can hardly wait. */
+const loaded = (time: number): Change => {
+  const shiver = Math.sin(time * 0.9) * 1.6
+  return {
+    lean: -0.16,
+    bodyX: -7,
+    bodyTurn: -0.16,
+    helmTurn: 0.14,
+    ...hold(62, -62 + shiver, -0.34),
+    ...holdFar(-70, -122 + shiver * 2, 4.2),
+  }
+}
+
 /** It squats on the wall as if that was the floor, on one knife and both feet. */
 const clinging = (time: number): Change => ({
   lean: 0.2,
@@ -275,8 +288,11 @@ const byKnack = (run: Run, clock: Clock) => {
       ? aim("run up", 3, easeOut, runningUp(clock.time))
       : aim("cling", 5, overshoot, clinging(clock.time))
   }
-  return hero.hopSteps > 0
-    ? aim("hop off", 4, easeOut, falling(clock.time), HOP_LEAN)
+  if (hero.hopSteps > 0) {
+    return aim("hop off", 4, easeOut, falling(clock.time), HOP_LEAN)
+  }
+  return knack.collar.at(-1)?.isHot && hero.isGrounded
+    ? aim("loaded", 6, overshoot, loaded(clock.time), legsOn(hero, clock))
     : null
 }
 
