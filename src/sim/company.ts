@@ -32,6 +32,8 @@ const RICHER_PART = 0.11
 /** So many columns away from the one it goes with. */
 const NEAREST = 2
 const FARTHEST = 6
+/** A ledge over the others is so many rows up, which a plain jump gets to, and may be farther off. */
+const LEDGE = { rows: [2, 3], farthest: 9 } as const
 /** What flies may be so many rows higher. */
 const HIGHER = 3
 /** So far from every door, and from the other foes. */
@@ -65,11 +67,30 @@ const floorUnder = (room: Room, column: number, from: number) => {
   return row
 }
 
+/** The ledges over the floor that a friend walks on, from which others are spat at. */
+const ledgesOver = (room: Room, friend: Foe) => {
+  const column = Math.floor(friend.x / CELL)
+  const floor = floorUnder(room, column, Math.floor((friend.y - 1) / CELL))
+  return [1, -1].flatMap((way) => {
+    const ledges: { at: number; on: number }[] = []
+    for (let aside = NEAREST; aside <= LEDGE.farthest; aside += 1) {
+      const at = column + way * aside
+      if (!hasAir(room, at, floor) || !isHeld(room, at, floor)) break
+      for (const up of LEDGE.rows) {
+        const on = floor - up
+        if (isHeld(room, at, on) && hasAir(room, at, on))
+          ledges.push({ at, on })
+      }
+    }
+    return ledges
+  })
+}
+
 /** Where on the same floor as a friend, or in the air around it, one can be. */
 const placesNear = (
   { room, doors }: { room: Room; doors: readonly Box[] },
   friend: Foe,
-  { width, height, flies }: FoeKind,
+  { width, height, flies, perches }: FoeKind,
 ): Place[] => {
   const column = Math.floor(friend.x / CELL)
   const row = Math.floor((friend.y - 1) / CELL)
@@ -84,6 +105,10 @@ const placesNear = (
       overlaps(widen(box, CLEAR_OF_FOES), boxOf(foe)),
     )
     if (!isAtDoor && !isTaken && !isOnThreshold(room, place)) places.push(place)
+  }
+  if (perches) {
+    for (const { at, on } of ledgesOver(room, friend)) add(at, on)
+    if (places.length > 0) return places
   }
   for (const way of [1, -1]) {
     const floor = floorUnder(room, column, row)
