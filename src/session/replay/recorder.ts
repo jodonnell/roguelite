@@ -82,6 +82,11 @@ const createRecord = (
   let run = first
   let length = 0
   let isPaused = false
+  /**
+   * The checksum after the last step of all. It is asked for right after that, as the
+   * family then takes what the run has on it, and may change it.
+   */
+  let endSum: string | null = null
   /** How all was that may be changed from outside between two steps. */
   const seen: Seen = {
     // One that was kept has these in it. Otherwise it began without any.
@@ -127,6 +132,7 @@ const createRecord = (
       seen.talk = now.folk.talk
       seen.answer = now.folk.talk?.chosen
       if (length % SUM_EVERY === 0) sums.push(checksumOf(now))
+      endSum = now.ending ? checksumOf(now) : null
     },
     pause(isNow: boolean) {
       if (isNow && !isPaused) pauses.push([length, 0])
@@ -143,7 +149,7 @@ const createRecord = (
       changes: [...changes],
       sumEvery: SUM_EVERY,
       sums: [...sums],
-      lastSum: checksumOf(run),
+      lastSum: endSum ?? checksumOf(run),
       pauses: pauses.map(([step, steps]) => [step, steps] as const),
       after,
       result: resultOf(run),
