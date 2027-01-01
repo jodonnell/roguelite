@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
+import {
+  isHighUp,
+  readPicture,
+  type RoomTemplate,
+} from "@/src/sim/rooms/template"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { hurtHero } from "@/src/sim/hurt"
 import { stepRun } from "@/src/sim/run"
@@ -79,6 +83,8 @@ describe.each(Object.keys(traps) as TrapName[])("the trap %s", (kind) => {
 /** The middle of each row of spikes in a room, as far from its ends as one can be. */
 const spikesOf = (name: RoomName) => {
   const template: RoomTemplate = rooms[name]
+  // High up it is air that one falls through: see `falls.test.ts`.
+  if (isHighUp(template)) return []
   const { grid } = readPicture(template)
   return grid.flatMap((cells, row) => {
     const middles: { x: number; y: number }[] = []
