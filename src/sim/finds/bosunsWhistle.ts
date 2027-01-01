@@ -65,8 +65,8 @@ const snap = (run: Run, load: Load) => {
 export const bosunsWhistle: Find = {
   name: "Bosun's Whistle",
   line: "Two short, one long: everybody aboard is crew now. Even the boot.",
-  does: "Whoever rides on your boat bites enemies nearby.",
-  more: "So do things. They stay until the fight is over.",
+  does: "Everything on your boat bites enemies nearby.",
+  more: "It all stays aboard until the fight is over.",
   theme: "helpers",
   hero: "angler",
   // It is tried out at once.
