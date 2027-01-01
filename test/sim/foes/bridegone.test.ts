@@ -1,0 +1,347 @@
+import { describe, expect, it } from "vitest"
+import type { Foe } from "@/src/sim/foes/foe"
+import { ATTACKS } from "@/src/sim/foes/bridegoneAttacks"
+import { fallFlat, isDown, isTaut } from "@/src/sim/foes/bridegoneFalls"
+import { PHASES } from "@/src/sim/foes/bridegone"
+import {
+  flightOf,
+  onRoof,
+  piecesOf,
+  roofAt,
+} from "@/src/sim/foes/bridegoneWays"
+import { CELL } from "@/src/sim/grid"
+import { heroes, type HeroName } from "@/src/sim/heroes"
+import { enterRoom } from "@/src/sim/doors"
+import { readPicture } from "@/src/sim/rooms/template"
+import { rooms } from "@/src/sim/rooms"
+import { createRoom } from "@/src/sim/room"
+import { NO_INPUT, type Input } from "@/src/sim/input"
+import { stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { atBoss, play } from "../play"
+
+const him = (run: Run): Foe => {
+  const foe = run.rooms[run.at].foes.find(({ kind }) => kind === "bridegone")
+  if (!foe) throw new Error("He isn't there")
+  return foe
+}
+/** The hero has just come in by the door on this side. */
+const meet = (
+  hero: HeroName = "bellguard",
+  seed = 1,
+  by: "left" | "right" = "left",
+): Run => {
+  const run = atBoss("longRoofs", { seed, stats: heroes[hero].stats })
+  const plan = readPicture(rooms.longRoofs)
+  const at = plan.doors.findIndex(({ side }) => side === by)
+  const { furniture } = rooms.longRoofs
+  run.rooms[run.at] = createRoom(plan, [plan.doors[at]], 0, furniture)
+  enterRoom(run, run.at, at)
+  run.hero.health = run.stats.health
+  return run
+}
+/** A run in which he already flees. Nothing hurts the hero, unless a test says so. */
+const chased = (hero?: HeroName, seed?: number): Run => {
+  const run = meet(hero, seed)
+  until(run, () => him(run).attack === "bolt")
+  return run
+}
+const step = (run: Run, keys: Partial<Input> = {}) =>
+  stepRun(run, { ...NO_INPUT, ...keys })
+/** He waits for who is far behind, so the hero is put nearer, and beside him as he pants. */
+const follow = (run: Run) => {
+  const foe = run.rooms[run.at].foes.find(({ flight }) => flight)
+  if (!foe?.flight) return
+  const { grid } = run.rooms[run.at]
+  if (foe.attack === "pant") {
+    Object.assign(run.hero, onRoof(grid, foe.x - foe.flight.way * 2 * CELL))
+    return
+  }
+  if (Math.abs(foe.x - run.hero.x) < 6 * CELL) return
+  Object.assign(run.hero, onRoof(grid, foe.x - foe.flight.way * 4 * CELL))
+}
+const until = (run: Run, isSo: () => boolean, keys: Partial<Input> = {}) => {
+  for (let i = 0; i < 3000; i += 1) {
+    if (isSo()) return
+    run.hero.health = run.stats.health
+    follow(run)
+    step(run, keys)
+  }
+  throw new Error("It never was so")
+}
+/** Puts the hero beside something, and has it swing that way. */
+const strikeFrom = (run: Run, x: number, y: number, facing: 1 | -1) => {
+  Object.assign(run.hero, { x, y, vx: 0, vy: 0, facing, move: "free" })
+  play(run, { attack: true }, run.stats.windup + run.stats.active)
+}
+const roofIn = ({ rooms: all, at }: Run, x: number) => roofAt(all[at].grid, x)!
+const farBetween = (run: Run) => Math.abs(him(run).x - run.hero.x)
+const inPhase = (run: Run, phase: number) => {
+  const foe = him(run)
+  foe.health = PHASES[phase].from * kindOf("bridegone").health - 1
+  until(run, () => foe.cracks === phase && foe.attack !== "crack")
+  return foe
+}
+
+describe("the Bridegone", () => {
+  it("waits before whoever comes in, by either door", () => {
+    for (const by of ["left", "right"] as const) {
+      const run = meet("bellguard", 1, by)
+      step(run)
+      const isAhead = him(run).x > run.hero.x
+      expect(isAhead, by).toBe(by === "left")
+      expect(farBetween(run), by).toBeLessThan(13 * CELL)
+    }
+  })
+
+  it("runs away, and harms nobody by that", () => {
+    const run = chased()
+    const foe = him(run)
+    const before = farBetween(run)
+    Object.assign(run.hero, { x: foe.x - 60, y: foe.y })
+    const { health } = run.hero
+    expect(farBetween(run)).toBeLessThan(before)
+    while (foe.attack === "bolt") step(run)
+    expect(run.hero.health).toBe(health)
+    expect(farBetween(run)).toBeGreaterThan(2 * CELL)
+  })
+
+  it.each(["miller", "magpie", "doorward"] as const)(
+    "is never long out of the sight of the %s who goes after him",
+    (hero) => {
+      const run = chased(hero)
+      let away = 0
+      let longest = 0
+      let nearest = Infinity
+      for (let i = 0; i < 1800; i += 1) {
+        run.hero.health = run.stats.health
+        const right = him(run).x > run.hero.x
+        step(run, { right, left: !right, jump: i % 50 < 25 })
+        away = farBetween(run) > 15 * CELL ? away + 1 : 0
+        longest = Math.max(longest, away)
+        if (i > 200) nearest = Math.min(nearest, farBetween(run))
+      }
+      expect(longest).toBeLessThan(150)
+      expect(nearest).toBeLessThan(2 * CELL)
+    },
+  )
+
+  it("falls flat over his kettles when they are struck as he runs", () => {
+    const run = chased()
+    const foe = him(run)
+    until(run, () => isTaut(foe) && flightOf(foe).leap === null)
+    const { x } = flightOf(foe).kettles
+    strikeFrom(run, x - foe.facing * 70, foe.y, foe.facing)
+    expect(foe.attack).toBe("tripped")
+    until(run, () => flightOf(foe).leap === null)
+    const { x: lies } = foe
+    play(run, {}, 30)
+    expect(foe.x).toBe(lies)
+  })
+
+  it("then carries them for a while, where no blow gets at them", () => {
+    const run = chased()
+    const foe = him(run)
+    fallFlat(foe, run, "tripped")
+    until(run, () => foe.attack === "bolt")
+    expect(isTaut(foe)).toBe(false)
+    until(run, () => foe.attack === "bolt" && isTaut(foe))
+  })
+
+  it("takes half from who throws from afar, and all of a blow in passing", () => {
+    const { yields } = kindOf("bridegone")
+    const run = chased()
+    const foe = him(run)
+    const taken = (aside: number) => {
+      Object.assign(run.hero, { x: foe.x - aside })
+      step(run)
+      return yields?.(foe, "swing")
+    }
+    expect(taken(2 * CELL)).toBe(1)
+    expect(taken(8 * CELL)).toBeLessThan(1)
+  })
+
+  it("leaves his kettles behind for a moment as he bolts, until the string is tight", () => {
+    const run = chased()
+    const foe = him(run)
+    until(run, () => foe.attack === "pant")
+    until(run, () => foe.attack === "bolt" && !flightOf(foe).isHugged)
+    const { x } = flightOf(foe).kettles
+    const from = foe.x
+    play(run, {}, 15)
+    expect(Math.abs(foe.x - from)).toBeGreaterThan(CELL)
+    expect(flightOf(foe).kettles.x).toBe(x)
+    until(run, () => flightOf(foe).kettles.x !== x)
+  })
+
+  it("gets his breath back only once the hero is there", () => {
+    const run = chased()
+    const foe = him(run)
+    until(run, () => foe.attack === "pant")
+    const { grid } = run.rooms[run.at]
+    // Too far away to be thrown at, and nobody comes.
+    const away = onRoof(grid, foe.x + 14 * CELL)
+    for (let i = 0; i < 200; i += 1) {
+      Object.assign(run.hero, { ...away, vx: 0, vy: 0 })
+      step(run)
+    }
+    expect(foe.attack).toBe("pant")
+    const slowest = 40
+    Object.assign(run.hero, { x: foe.x - 100, y: foe.y, vy: 0 })
+    play(run, {}, slowest)
+    expect(foe.attack).toBe("pant")
+  })
+
+  it("looks back for who doesn't come after him", () => {
+    const run = chased()
+    const foe = him(run)
+    until(run, () => him(run).cracks === 0 && him(run).attack === "pant")
+    const { grid } = run.rooms[run.at]
+    const { way } = flightOf(foe)
+    Object.assign(run.hero, onRoof(grid, foe.x + way * 16 * CELL))
+    const farOff = () => Math.abs(him(run).x - run.hero.x)
+    expect(farOff()).toBeGreaterThan(13 * CELL)
+    for (let i = 0; i < 300 && farOff() > 13 * CELL; i += 1) step(run)
+    expect(farOff()).toBeLessThanOrEqual(13 * CELL)
+  })
+
+  it("can be knocked off a chimney", () => {
+    const run = chased()
+    const foe = him(run)
+    const pots = piecesOf(run, "flue").map(({ id }) => id)
+    until(run, () => pots.includes(flightOf(foe).on ?? -1))
+    strikeFrom(run, foe.x - 80, foe.y + 20, 1)
+    expect(isDown(foe)).toBe(true)
+    until(run, () => flightOf(foe).leap === null)
+    expect(foe.y).toBe(roofAt(run.rooms[run.at].grid, foe.x))
+  })
+
+  it("comes down with the washing when somebody strikes a post of his line", () => {
+    const run = chased()
+    const foe = inPhase(run, 1)
+    const lines = piecesOf(run, "washLine").map(({ id }) => id)
+    until(run, () => lines.includes(flightOf(foe).on ?? -1))
+    const line = piecesOf(run, "washLine").find(
+      ({ id }) => id === flightOf(foe).on,
+    )!
+    const x = line.homeX - (line.length * CELL) / 2
+    const y = roofAt(run.rooms[run.at].grid, x)!
+    strikeFrom(run, x - 70, y, 1)
+    expect(foe.attack).toBe("dropped")
+    expect(line.state).toBe("slack")
+    until(run, () => line.state === "")
+  })
+
+  it("dives into a chimney, and is smoked out of the one that coughs", () => {
+    const run = chased()
+    const foe = inPhase(run, 2)
+    until(run, () => foe.attack === "pots" && foe.moodSteps > 5)
+    const pot = piecesOf(run, "flue").find(({ id }) => id === flightOf(foe).on)!
+    expect(pot.state).toBe("coughs")
+    strikeFrom(run, pot.homeX - 90, pot.homeY, 1)
+    expect(foe.attack).toBe("smoked")
+  })
+
+  it("comes out of it by himself otherwise, and hurts who stands on it", () => {
+    const run = chased()
+    const foe = inPhase(run, 2)
+    until(run, () => foe.attack === "pots" && foe.mood === "windup")
+    const pot = piecesOf(run, "flue").find(({ id }) => id === flightOf(foe).on)!
+    const { health } = run.hero
+    for (let i = 0; i < 200 && foe.mood !== "rest"; i += 1) {
+      Object.assign(run.hero, { x: pot.homeX, y: pot.homeY, vx: 0, vy: 0 })
+      step(run)
+    }
+    expect(run.hero.health).toBeLessThan(health)
+    expect(foe.safeSteps).toBe(0)
+  })
+
+  it("sits down when his own boot comes back", () => {
+    const run = chased()
+    const foe = him(run)
+    for (let i = 0; i < 4000 && foe.attack !== "booted"; i += 1) {
+      follow(run)
+      foe.health = kindOf("bridegone").health
+      const boot = run.shots.find(({ look }) => look === "boot")
+      if (boot && !boot.isFriendly) {
+        const facing = boot.vx > 0 ? -1 : 1
+        const x = boot.x - facing * 80
+        Object.assign(run.hero, { x, y: boot.y + 50, vx: 0, vy: 0, facing })
+      }
+      run.hero.safeSteps = 2
+      step(run, { attack: !!boot && i % 12 < 6 })
+    }
+    expect(foe.attack).toBe("booted")
+  })
+
+  it("turns round at the last gable, and is tied up in his own string", () => {
+    const run = chased()
+    const foe = inPhase(run, 3)
+    until(run, () => foe.attack === "string" && foe.mood === "strike")
+    for (let i = 0; i < 100 && foe.mood === "strike"; i += 1) {
+      const x = foe.x - 300
+      Object.assign(run.hero, { x, y: roofIn(run, x), vx: 0, vy: 0, facing: 1 })
+      run.hero.safeSteps = 2
+      step(run, { attack: i % 14 < 6 })
+    }
+    expect(foe.attack).toBe("tied")
+  })
+
+  it("swings the kettles slowly over his head the first time", () => {
+    const run = chased()
+    const foe = him(run)
+    foe.cracks = PHASES.length - 1
+    Object.assign(foe, { attack: "string", mood: "strike", moodSteps: 0 })
+    const sides: number[] = []
+    for (let i = 0; i < 200 && him(run).mood === "strike"; i += 1) {
+      run.hero.safeSteps = 2
+      step(run)
+      sides.push(Math.sign(flightOf(him(run)).kettles.x - him(run).x))
+    }
+    // How long they take from one side to the other, each time.
+    const turns: number[] = []
+    let since = 0
+    for (let i = 1; i < sides.length; i += 1) {
+      if (sides[i] === sides[i - 1]) continue
+      turns.push(i - since)
+      since = i
+    }
+    const [first, second, third] = turns
+    expect(first + second / 2).toBeGreaterThan(third * 1.3)
+  })
+
+  it("warns before each of his attacks", () => {
+    for (const [name, { windupSteps }] of Object.entries(ATTACKS)) {
+      // Out of a chimney he comes later the farther off the hero is.
+      if (name !== "pots") expect(windupSteps, name).toBeGreaterThan(20)
+    }
+  })
+})
+
+describe("an awning between the roofs", () => {
+  const fallIn = (health: number) => {
+    const run = meet()
+    const [awning] = piecesOf(run, "awning")
+    Object.assign(run.hero, { x: awning.homeX, y: 13 * CELL, health })
+    let highest = Infinity
+    for (let i = 0; i < 120; i += 1) {
+      step(run)
+      if (i > 40) highest = Math.min(highest, run.hero.y)
+    }
+    return { run, highest }
+  }
+
+  it("throws back up who falls in, over the roofs, for a little health", () => {
+    const { run, highest } = fallIn(100)
+    expect(highest).toBeLessThan(12 * CELL)
+    expect(run.hero.health).toBeLessThan(100)
+    expect(run.hero.health).toBeGreaterThan(70)
+  })
+
+  it("never takes the last of it", () => {
+    const { run } = fallIn(2)
+    expect(run.hero.health).toBe(1)
+    expect(run.ending).toBe(null)
+  })
+})

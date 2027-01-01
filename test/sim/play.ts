@@ -48,6 +48,8 @@ type Options = Readonly<{
   /** The part of the castle. Its lord ends the run, unless another is the last. */
   part?: number
   last?: number
+  /** The hall of its lord, where the seed isn't to choose between two. */
+  lord?: RoomName
   /** What there is to the castle: all, unless it is said how many have gone before. */
   holds?: readonly Attraction[]
   /** Whether the hunter is about, who would come into anything else. */
@@ -79,6 +81,7 @@ export const newRun = ({
   beaten,
   part = 0,
   last = part,
+  lord,
   // Or half of what is tested would be missing in most castles.
   holds = gone === undefined ? ATTRACTIONS : undefined,
   isHunted = false,
@@ -101,6 +104,7 @@ export const newRun = ({
     beaten,
     part,
     last,
+    lord,
     holds,
     hoard,
     stats: { ...bellguard.stats, ...stats },

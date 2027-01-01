@@ -1,6 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
+import { bridegone } from "./bridegone"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
@@ -45,6 +46,7 @@ import { vespergilt } from "./vespergilt"
 export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   battledore,
   biter,
+  bridegone,
   buttress,
   candleback,
   circumspect,

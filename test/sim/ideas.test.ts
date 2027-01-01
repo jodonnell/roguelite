@@ -57,7 +57,7 @@ describe.each(LORDS)("the lord of $boss", ({ boss, part }) => {
 
   it("has the same castle, whether it had an idea or not", () => {
     const [plain, other] = [0, 2].map((times) =>
-      newRun({ seed: 3, part, beaten: { [boss]: times } }),
+      newRun({ seed: 3, part, lord: boss, beaten: { [boss]: times } }),
     )
     expect(other.castle).toEqual(plain.castle)
     expect(other.random).toBe(plain.random)

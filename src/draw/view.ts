@@ -31,7 +31,9 @@ import { createHomewardWords } from "./homeward"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
+import { createKettlesView } from "./kettles"
 import { createMoonriseView } from "./moonrise"
+import { createRunawaysView } from "./runaways"
 import { createLeavesView } from "./leaves"
 import { createLordDoorsView } from "./lordDoors"
 import { createLessonsView } from "./lessons"
@@ -185,6 +187,8 @@ export const createView = (
     { view: quirks.behind },
     createAimsView(),
     createTrailView(),
+    createKettlesView(),
+    createRunawaysView(),
     foes,
     createConjuredView(),
     friend,

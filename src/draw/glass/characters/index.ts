@@ -55,6 +55,7 @@ import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
 import { laidTable } from "./laidTable"
+import { longRoofs } from "./longRoofs"
 import { longShelves } from "./longShelves"
 import { lostProperty } from "./lostProperty"
 import { longWelcome } from "./longWelcome"
@@ -107,6 +108,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   organLoft,
   dryingLoft,
   weighHouse,
+  longRoofs,
   bellRopes,
   bookStairs,
   cloakroom,

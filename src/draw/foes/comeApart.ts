@@ -223,6 +223,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "sails",
     but: { clatters: ["spine", "upper", "lower"], sinks: ["drips"] },
   },
+  // He runs on: see `runaways.ts`.
+  bridegone: PLAIN,
   buttress: { most: "topples", but: { clatters: ["horn"] }, apart: 2 },
   candleback: {
     most: "sinks",

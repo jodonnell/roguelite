@@ -1,5 +1,6 @@
 import { line, spot, ring } from "@/src/draw/glass/brush"
 import type { Glass } from "@/src/draw/glass/paintPart"
+import { soften } from "@/src/draw/glass/shapes"
 import { DANGER, SCALE, type ShotView, withHalo } from "./shotView"
 
 /** A slate that was nailed to a roof, until just now. */
@@ -25,9 +26,45 @@ const slate: Glass = [
   },
 ]
 
-export const roofShotGlass = [slate]
+/** An old boot, which is for luck. Its tongue hangs out. */
+const boot: Glass = [
+  {
+    points: soften([
+      -24, -32, -2, -34, 2, -8, 26, 2, 34, 14, 32, 24, -24, 24, -27, 0,
+    ]), // prettier-ignore
+    colors: ["#f07038", "#d8502c"],
+    light: 1.3,
+    outer: 5.5,
+    cut: (_, y) => (y > 14 ? 1 : 0),
+    inner: 3.5,
+    painted: {
+      deep: "#7a1c4a",
+      high: "#ffe8b0",
+      round: 11,
+      strokes: [
+        ...[-20, -10, 0].map((y) =>
+          line([-6, y - 3, 3, y + 1], 3, { paint: "#fff0c0" }),
+        ),
+        line([-22, -24, -6, -26], 3),
+        spot(ring(20, 8, 5).slice(0, 24), "#2c0c34"),
+      ],
+    },
+  },
+]
+
+export const roofShotGlass = [slate, boot]
 
 export const roofShots = {
+  boot(glow) {
+    const view = withHalo(boot, glow)
+    return {
+      view,
+      draw(shot, age) {
+        view.rotation = age * 0.24 * (Math.sign(shot.vx) || 1)
+        view.scale.set(SCALE)
+      },
+    }
+  },
   slate() {
     const view = withHalo(slate, DANGER)
     return {
@@ -45,4 +82,4 @@ export const roofShots = {
       },
     }
   },
-} satisfies Record<string, () => ShotView>
+} satisfies Record<string, (glow: string) => ShotView>

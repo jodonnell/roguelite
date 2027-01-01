@@ -32,6 +32,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "Huffkin and the Dame are paid by the hour. It has been a very long hour.",
     aim: "Huffkin and the Dame take turns. Hit the one that rests, and go on. It needs that breath.",
   },
+  bridegone: {
+    fear: "The Bridegone? Commitment. Don't ask him to hold anything, either.",
+    worth:
+      "The Bridegone had his wages sent after him. They haven't caught him.",
+    aim: "The Bridegone drags his kettles after him. Hit those as he runs, and he is flat on his face.",
+  },
   hundredwight: {
     fear: "The Hundredwight? Going up. No, wait. Coming down.",
     worth:

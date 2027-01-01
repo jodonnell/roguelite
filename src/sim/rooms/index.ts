@@ -64,6 +64,7 @@ import { tooManyDoors } from "./tooManyDoors"
 import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
+import { longRoofs } from "./longRoofs"
 import { weighHouse } from "./weighHouse"
 import { wickWalk } from "./wickWalk"
 import { cloakroom } from "./cloakroom"
@@ -194,6 +195,7 @@ export const rooms = {
   spareRoom,
   guardRoom,
   weighHouse,
+  longRoofs,
   quietPlease,
   ovenDoor,
   doubleBed,

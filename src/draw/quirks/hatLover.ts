@@ -273,6 +273,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
   ],
   /** A little weight, which is quite enough for a hat. */
+  /** A stovepipe that got shorter. */
+  bridegone: ([, lining, flower, pipe]) => [
+    {
+      points: [-15, -3, -16, -22, -20, -38, 8, -42, 13, -20, 15, -3],
+      colors: [pipe, flower],
+      outer: 4,
+      light: 1.15,
+      cut: (_, y) => (y > -11 ? 1 : 0),
+    },
+    brim(lining, 25),
+  ],
   hundredwight: ([iron, , brass, moon]) => [
     disc(0, -30, 9, 8, brass, { outer: 4, light: 1.2 }),
     {

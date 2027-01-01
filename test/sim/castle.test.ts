@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { buildCastle, type Castle, LEAST_HALLS } from "@/src/sim/castle"
-import { parts } from "@/src/sim/parts"
+import { parts, lordsOf } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture, wayOf } from "@/src/sim/rooms/template"
@@ -119,7 +119,7 @@ describe("a castle", () => {
 
   it("has the boss of its part of the castle", () => {
     const all = Object.entries(rooms).filter(([, { kind }]) => kind === "boss")
-    expect(parts.map(({ boss }) => boss).sort()).toEqual(
+    expect(parts.flatMap((_, part) => lordsOf(part)).sort()).toEqual(
       all.map(([name]) => name).sort(),
     )
     castles.forEach((castle, i) => {
