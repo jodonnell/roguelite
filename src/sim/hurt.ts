@@ -37,7 +37,7 @@ import {
   tellHurt,
   tellMet,
 } from "./knack"
-import { dropGold, scatterGold, spillGold } from "./loot"
+import { dropGold, goldOnFoe, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
@@ -289,7 +289,9 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
   if (!foe.isCopy) tellGone(run, foe)
-  if (!foe.isCopy) spillGold(run, payOf(foe, gold) * payOfIdea(run), x, y)
+  // A lord is there as often as ever.
+  const purse = isBoss ? gold : goldOnFoe(run, gold)
+  if (!foe.isCopy) spillGold(run, payOf(foe, purse) * payOfIdea(run), x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }

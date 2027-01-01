@@ -3,7 +3,7 @@ import { FAIR_SECONDS } from "./fairSeconds"
 import type { FoeName } from "./foes"
 import { holdersOf, isHuntedHere } from "./hunter/hunter"
 import { luckyHere } from "./lucky/lucky"
-import { gatherAll, goldFor, sendGold, sendPie } from "./loot"
+import { gatherAll, goldFor, goldOnFoe, sendGold, sendPie } from "./loot"
 import { STEPS_PER_SECOND } from "./pace"
 import { isWon } from "./room"
 import { isInSight } from "./sight"
@@ -183,8 +183,9 @@ const isHeldUp = (run: Run): boolean =>
   !!luckyHere(run) ||
   holdersOf(run.rooms[run.at]).every(({ kind }) => kindOf(kind).byCandle)
 
-const pay = (run: Run, room: Room, { worth }: Clearing) => {
+const pay = (run: Run, room: Room, clearing: Clearing) => {
   const { hero } = run
+  const worth = goldOnFoe(run, clearing.worth)
   const fallen = room.fallen.at(-1)
   const { x, y } = fallen ?? { x: hero.x, y: hero.y - hero.height / 2 }
   // The light and the gold are one.

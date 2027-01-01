@@ -11,7 +11,7 @@ import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
-import { newRun } from "./play"
+import { newRun, runIn } from "./play"
 
 const runs = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
 
@@ -121,6 +121,17 @@ describe("the rooms further from the start", () => {
     const meanOf = (all: readonly number[]) =>
       all.reduce((sum, one) => sum + one, 0) / all.length
     expect(meanOf(paid(far))).toBeGreaterThan(meanOf(paid(near)))
+  })
+
+  it("pay more for a foe in the first part, as there are few", () => {
+    const paidIn = (part: number) => {
+      const run = runIn("#.....@....c...#\n################")
+      run.part = part
+      const room = run.rooms[run.at]
+      hurtFoe(run, room.foes[0], 1e6, 1)
+      return room.loot.reduce((sum, { value }) => sum + value, 0)
+    }
+    expect(paidIn(0)).toBeGreaterThan(paidIn(1))
   })
 
   it("bring those together that are at their best as two", () => {

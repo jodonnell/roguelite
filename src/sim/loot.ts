@@ -106,6 +106,11 @@ export const sendGold = (run: Run, total: number, x: number, y: number) => {
 export const goldFor = (run: Run, gold: number): number =>
   Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
 
+/** In the first part there are few foes, and each has so many times as much on it. */
+const FIRST_FOES = 1.25
+export const goldOnFoe = ({ part }: Pick<Run, "part">, gold: number): number =>
+  part === 0 ? gold * FIRST_FOES : gold
+
 /**
  * Spills what a foe or a jar has in it, or as much of it as this hero finds. There
  * is more of it the further the room is from the start. Tells how much it was.
