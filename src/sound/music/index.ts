@@ -136,7 +136,7 @@ export const pieces = {
         leg(260, 291, 2),
         HALF_MINUTE,
       ],
-      [leg(184, 231, 0.9), leg(231, 260, 0.8), leg(260, 291, 2)],
+      [leg(184, 231, 0.6), leg(231, 260, 0.8), leg(260, 291, 2)],
     ),
     swaps: {
       violin: { group: "viola", times: 0.5 },
@@ -219,7 +219,7 @@ export const pieces = {
         leg(160, 202, 1),
         HALF_MINUTE,
       ],
-      [leg(130, 160, 0.9), leg(160, 202, 1)],
+      [leg(130, 160, 0.85), leg(160, 202, 1)],
     ),
     swaps: {
       song: { group: "viola", times: 1 },
@@ -235,7 +235,7 @@ export const pieces = {
         leg(132, 175, 1.1),
         HALF_MINUTE,
       ],
-      [leg(90, 132, 1), leg(132, 175, 1.1)],
+      [leg(90, 132, 0.85), leg(132, 175, 1.1)],
     ),
   },
   whereWritten: {
@@ -248,7 +248,7 @@ export const pieces = {
         leg(140, 198, 1.2),
         HALF_MINUTE,
       ],
-      [leg(114, 140, 1.2), leg(140, 198, 1.2)],
+      [leg(114, 140, 1.45), leg(140, 198, 1.2)],
     ),
     swaps: {
       pen: { group: "viola", times: 0.5 },
