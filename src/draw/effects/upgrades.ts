@@ -1,4 +1,5 @@
 import { middleOf } from "@/src/sim/body"
+import { LUCKY_REACH } from "@/src/sim/hurt"
 import { mustBeSeen } from "../sparks/place"
 import { AIR, GOLD, PAPER, STONE, bladeLightOf, wayTo } from "./look"
 import { SHOT_COLORS } from "./shotColors"
@@ -36,8 +37,10 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
     },
   },
   luckyPenny: {
-    lucky({ x, y }, { burst, glow, ring, say }, run) {
-      ring({ x, y }, 96, GOLD, 13)
+    lucky({ x, y, reach }, { burst, glow, ring, say }, run) {
+      ring({ x, y }, reach, GOLD, 13)
+      // Many light ones in a row would hide what they hit.
+      if (reach < LUCKY_REACH) return
       glow({ x, y }, 150, GOLD[0], 9)
       burst({ x, y }, { count: 7, colors: GOLD, vy: -9, speed: 8, size: 26 })
       say(

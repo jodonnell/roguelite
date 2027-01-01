@@ -88,6 +88,8 @@ const MOST_AT_ONCE = 0.8
 /** A blow at a lord that does less than so much of what it could is seen to do little. */
 const DULL = 0.65
 const CLANG_FREEZE = 4
+/** How far the ring of a lucky blow goes. That of a light one goes half as far. */
+export const LUCKY_REACH = 96
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
@@ -437,7 +439,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
   })
-  if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
+  if (isTwice) {
+    const reach = isLight ? LUCKY_REACH / 2 : LUCKY_REACH
+    show(run, "luckyPenny", "lucky", middleOf(foe), reach)
+  }
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   const isKept = isAtTrick(foe) || isBentOnIt(foe)
   if (weight < STEADY_WEIGHT && !isKept && !isLight) {

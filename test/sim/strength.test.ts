@@ -236,6 +236,29 @@ describe("a lucky blow", () => {
     }
   })
 
+  it("comes to every hero who hits often enough, whatever it hits with", () => {
+    for (const hero of heroNames) {
+      const run = wearing("luckyPenny", {
+        hero,
+        level: upgrades.luckyPenny.levels,
+        floor: "#.@............#",
+      })
+      const away = { foxglove: 200, grandmother: 240 }[hero as string] ?? 90
+      const foe = createFoe("candleback", 1, run.hero.x + away, run.hero.y)
+      foe.health = 1e6
+      run.rooms[run.at].foes = [foe]
+      const lucky: string[] = []
+      for (let step = 0; step < 1200; step += 1) {
+        Object.assign(foe, { x: run.hero.x + away, y: run.hero.y })
+        Object.assign(foe, { vx: 0, vy: 0, mood: "rest", moodSteps: -1e4 })
+        Object.assign(run.hero, { facing: 1, safeSteps: 100 })
+        const events = play(run, { attack: step % 2 === 0 }, 1)
+        lucky.push(...doneBy(events, "luckyPenny"))
+      }
+      expect(lucky.length, hero).toBeGreaterThan(0)
+    }
+  })
+
   it("comes more often at each level", () => {
     const often = [1, 3, 5].map(
       (level) => blows(level).filter(({ isLucky }) => isLucky).length,
