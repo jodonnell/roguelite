@@ -32,7 +32,8 @@ const OTHERS = [
 /** Whoever hasn't come into a castle after so many presses is stuck. */
 const MOST_PRESSES = 3000
 const RUNS = 14
-const SEEDS = [31, 32, 33]
+/** Only who has beaten a lord meets the gate: one new family in three never does. */
+const SEEDS = [31, 32, 33, 34, 35]
 
 const isLucky = (keeper: Keeper, percent: number) => draw(keeper, 100) < percent
 

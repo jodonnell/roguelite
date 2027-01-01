@@ -1,3 +1,4 @@
+import { cosOf } from "@/src/sim/angles"
 import { smooth } from "@/src/sim/between"
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
@@ -74,7 +75,7 @@ export const oldVane: FurnitureKind = {
     const part = smooth(Math.min(1, piece.steps / SPIN_STEPS))
     piece.turn = piece.spin + piece.vx * part * HALF_TURNS * Math.PI
     // From the side, its arms are as long as they are turned to the eye.
-    const wide = Math.max(POST_HALF, Math.abs(Math.cos(piece.turn)) * VANE_HALF)
+    const wide = Math.max(POST_HALF, Math.abs(cosOf(piece.turn)) * VANE_HALF)
     const box = {
       left: homeX - wide,
       right: homeX + wide,
@@ -84,7 +85,7 @@ export const oldVane: FurnitureKind = {
     bowlOver(piece, run, box, DAMAGE, ({ x }) => (x < homeX ? -1 : 1))
     if (part < 1) return
     // Half turns more or less are all the same to it.
-    piece.turn = Math.cos(piece.turn) < 0 ? Math.PI : 0
+    piece.turn = cosOf(piece.turn) < 0 ? Math.PI : 0
     setState(piece, "blows")
     tell(run, piece, "sticks")
   },

@@ -1,3 +1,4 @@
+import { cosOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -53,7 +54,7 @@ export const airFerry: FurnitureKind = {
     const way = state === "goes" ? 1 : -1
     const part = Math.min(1, steps / FERRY_STEPS)
     // It is slow to start and to stop.
-    const eased = (1 - Math.cos(part * Math.PI)) / 2
+    const eased = (1 - cosOf(part * Math.PI)) / 2
     piece.x = piece.homeX + ACROSS * (way > 0 ? eased : 1 - eased)
     bowlOver(piece, run, hullOf(piece), DAMAGE, () => way)
     if (part < 1) return

@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
@@ -86,8 +87,8 @@ const tearSlate = (foe: Foe, run: Run) => {
 const zoom = (foe: Foe) => {
   const fades = 1 - foe.moodSteps / LET_GO_STEPS
   const turn = foe.moodSteps * 0.15
-  foe.vx = foe.facing * Math.cos(turn) * ZOOM_SPEED * fades
-  foe.vy = -Math.sin(turn * 1.3) * ZOOM_SPEED * fades
+  foe.vx = foe.facing * cosOf(turn) * ZOOM_SPEED * fades
+  foe.vy = -sinOf(turn * 1.3) * ZOOM_SPEED * fades
 }
 
 /**
@@ -134,7 +135,7 @@ export const sockdolager: FoeKind = {
     switch (foe.mood) {
       case "idle": {
         foe.attack = ""
-        const bob = Math.sin(foe.moodSteps / 19) * 16
+        const bob = sinOf(foe.moodSteps / 19) * 16
         const way = wayToHero(foe, run)
         const isNear = way.distance < NOTICES && hasClearWay(foe, run)
         const to = isNear ? hero.y - HANGS_AT : foe.homeY
@@ -154,7 +155,7 @@ export const sockdolager: FoeKind = {
         break
       case "strike":
         foe.vx *= 0.86
-        foe.vy = Math.sin(foe.moodSteps / 5) * 0.8
+        foe.vy = sinOf(foe.moodSteps / 5) * 0.8
         if (SLATES_AT.includes(foe.moodSteps)) tearSlate(foe, run)
         if (foe.moodSteps >= GALE_STEPS) setMood(foe, "rest")
         break

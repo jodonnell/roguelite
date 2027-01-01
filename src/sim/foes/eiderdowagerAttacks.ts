@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import { clamp } from "@/src/sim/between"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
@@ -192,8 +193,8 @@ const spill = (foe: Foe, run: Run) => {
         gravity: 0,
         x: foe.x + way * 120,
         y: foe.y - 24,
-        vx: way * Math.cos(rise) * QUILL_SPEED,
-        vy: -Math.sin(rise) * QUILL_SPEED,
+        vx: way * cosOf(rise) * QUILL_SPEED,
+        vy: -sinOf(rise) * QUILL_SPEED,
       })
     }
   }
@@ -249,7 +250,7 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
   const y = foe.y - foe.height / 2
   const from = foe.x + (foe.facing * foe.width) / 4
   const to = middleOf(run)
-  const way = Math.atan2(to.y - y, to.x - from)
+  const way = atan2Of(to.y - y, to.x - from)
   for (let i = 0; i < count; i += 1) {
     const turn = way + (i - (count - 1) / 2) * QUILL_SPREAD
     launch(run, {
@@ -259,8 +260,8 @@ const throwQuills = (foe: Foe, run: Run, count: number) => {
       gravity: 0,
       x: from,
       y: y + 15,
-      vx: Math.cos(turn) * QUILL_SPEED,
-      vy: Math.sin(turn) * QUILL_SPEED,
+      vx: cosOf(turn) * QUILL_SPEED,
+      vy: sinOf(turn) * QUILL_SPEED,
     })
   }
 }
@@ -296,7 +297,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     restSteps: 40,
     choose() {},
     gather(foe) {
-      foe.vx = Math.sin(foe.moodSteps * 0.9) * STRAINS
+      foe.vx = sinOf(foe.moodSteps * 0.9) * STRAINS
       foe.vy = (foe.aimY - foe.y) * 0.2
     },
     strike(foe, run, air) {
@@ -332,7 +333,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     rest(foe) {
       foe.vx = 0
-      foe.vy = Math.sin(foe.moodSteps / 11) * 1.2
+      foe.vy = sinOf(foe.moodSteps / 11) * 1.2
     },
   },
   /** Spreads out over the hero, and drops flat. Run out from under her. */
@@ -388,8 +389,8 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     /** With so little left in her she drifts down like a feather. */
     rest(foe) {
-      foe.vx = Math.cos(foe.moodSteps / 13) * 5
-      foe.vy = foe.isGrounded ? 0.5 : 5.8 + Math.sin(foe.moodSteps / 6.5) * 2
+      foe.vx = cosOf(foe.moodSteps / 13) * 5
+      foe.vy = foe.isGrounded ? 0.5 : 5.8 + sinOf(foe.moodSteps / 6.5) * 2
       if (foe.isGrounded) foe.vx = 0
     },
   },
@@ -519,7 +520,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     /** She gropes about under the linen. */
     rest(foe, run, air) {
       sink(foe, run, air)
-      if (foe.isGrounded) foe.vx = Math.sin(foe.moodSteps / 19) * 1.6
+      if (foe.isGrounded) foe.vx = sinOf(foe.moodSteps / 19) * 1.6
     },
   },
   /** Its thread cut, a needle falls. */

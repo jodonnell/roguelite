@@ -1,3 +1,4 @@
+import { cosOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
 import type { FurnitureKind, Ledge, Piece } from "./piece"
 
@@ -7,7 +8,7 @@ const BREATH_STEPS = 340
 
 /** How far it is up now, from 0 to 1. Its mark is where it is lowest. */
 export const breathOf = ({ steps, homeX }: Piece) =>
-  0.5 - 0.5 * Math.cos((steps / BREATH_STEPS) * Math.PI * 2 + homeX / 700)
+  0.5 - 0.5 * cosOf((steps / BREATH_STEPS) * Math.PI * 2 + homeX / 700)
 
 export const quiltBreath: FurnitureKind = {
   ledges: ({ homeX, y }): Ledge[] => [

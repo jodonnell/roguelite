@@ -1,3 +1,4 @@
+import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
 import type { Direction } from "@/src/sim/body"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -57,7 +58,7 @@ const announce = (foe: Foe, run: Run, what: string) =>
 const puff = (foe: Foe, run: Run) => {
   // Always one straight at the hero, so that standing still is never the answer.
   const { x, y } = wayToHero(foe, run)
-  const first = Math.atan2(y, x)
+  const first = atan2Of(y, x)
   for (let i = 0; i < SEEDS; i += 1) {
     const way = first + (i / SEEDS) * Math.PI * 2
     launch(run, {
@@ -65,10 +66,10 @@ const puff = (foe: Foe, run: Run) => {
       size: 24,
       damage: SEED_DAMAGE,
       gravity: 0,
-      x: foe.x + Math.cos(way) * 26,
-      y: middleOf(foe) + 12 + Math.sin(way) * 26,
-      vx: Math.cos(way) * SEED_SPEED,
-      vy: Math.sin(way) * SEED_SPEED,
+      x: foe.x + cosOf(way) * 26,
+      y: middleOf(foe) + 12 + sinOf(way) * 26,
+      vx: cosOf(way) * SEED_SPEED,
+      vy: sinOf(way) * SEED_SPEED,
       lasts: SEED_STEPS,
     })
   }
@@ -86,8 +87,8 @@ export const loseHair = (foe: Foe, run: Run, direction: Direction) => {
       gravity: FLUFF_WEIGHT,
       x: foe.x + direction * 20,
       y: middleOf(foe) + 13,
-      vx: direction * Math.cos(way) * FLUFF_SPEED,
-      vy: Math.sin(way) * FLUFF_SPEED,
+      vx: direction * cosOf(way) * FLUFF_SPEED,
+      vy: sinOf(way) * FLUFF_SPEED,
       isFriendly: true,
       struck: [foe.id],
       lasts: FLUFF_STEPS,
@@ -127,7 +128,7 @@ export const dandelord: FoeKind = {
     switch (foe.mood) {
       case "idle": {
         foe.attack = ""
-        const bob = Math.sin(foe.moodSteps / 17) * 24
+        const bob = sinOf(foe.moodSteps / 17) * 24
         if (way.distance > NOTICES || !hasClearWay(foe, run)) {
           flyHome(foe, bob, DRIFT_SPEED, ACCELERATION)
           break
