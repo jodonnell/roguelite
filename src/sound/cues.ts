@@ -66,6 +66,8 @@ export type Cue = Readonly<
         isCrit?: true
         /** It did little: a lord was not open to it. */
         isDull?: true
+        /** The foe goes on as if nothing had been. */
+        isBorne?: true
         streak: number
         /** Whose own weapon it was, or null if something else has hit. */
         hero: HeroName | null

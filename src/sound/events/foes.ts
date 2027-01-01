@@ -1,3 +1,4 @@
+import { boilOver, standsFast } from "../foes/alarm"
 import { strikeOut, voiceOf, windUp } from "../foes"
 import { verdictFalls } from "../foes/gavelkind"
 import { goose } from "../foes/eiderdowager"
@@ -44,7 +45,10 @@ export const soundsOfFoes: Sounds = {
   foeWindup: (synth, { pace, ...told }) => windUp({ ...synth, pace }, told),
   foeStrike: (synth, told) => strikeOut(synth, told),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
-  foeHit(synth, { foe, damage, isCrit, isDull, weapon, streak, hero }) {
+  foeHit(
+    synth,
+    { foe, damage, isCrit, isDull, isBorne, weapon, streak, hero },
+  ) {
     if (isDull) {
       clank(synth)
       return
@@ -55,6 +59,7 @@ export const soundsOfFoes: Sounds = {
     thump(synth, vary(105 / hard, 0.12), vary(0.37, 0.1) * hard, length, 0.12)
     voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
     if (isCrit) playCrit(synth)
+    if (isBorne) standsFast(synth)
     const found = voiceOfWeapon(weapon)
     found?.hit(softer(synth, vary(0.4, LOUD_VARIES)), { streak })
     if (hero) hits[hero]?.(softer(synth, vary(0.4, LOUD_VARIES)))
@@ -63,6 +68,7 @@ export const soundsOfFoes: Sounds = {
       tinkle(synth, 1 + Math.round(Math.random()), 0.04)
     }
   },
+  stubborn: (synth) => boilOver(synth),
   foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)
     // It comes apart into scraps, and into small panes.
