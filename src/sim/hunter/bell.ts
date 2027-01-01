@@ -74,6 +74,9 @@ const wake = (hunter: Hunter) =>
     fresh: hunter.foe.health,
   } satisfies Partial<Hunter>)
 
+/** So many cells from the door it is then: soon there, but one hears it first. */
+const COMES_FROM = 13
+
 /** Has it come to where the hero is. */
 export const callHunter = (run: Run, bell: Piece) => {
   const hunter = hunterOf(run)
@@ -83,10 +86,15 @@ export const callHunter = (run: Run, bell: Piece) => {
   tell(run, bell, "rings")
   run.events.push({ type: "hunter", what: "calls", x: bell.x, y: bell.y })
   if (hunter.room === run.at) return
-  if (doorsFrom(run, run.at).get(hunter.room) === 1) return
-  const { box } = run.rooms[room].doors[0]
+  const { exits } = run.castle.rooms[room]
+  // The doors of a room are in the order of its exits.
+  const way = Math.max(
+    0,
+    exits.findIndex(({ to }) => to === run.at),
+  )
+  const { box } = run.rooms[room].doors[way]
   const door = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }
-  const { x, y } = farthestFrom(run.rooms[room].grid, door)
+  const { x, y } = farthestFrom(run.rooms[room].grid, door, COMES_FROM)
   const { foe } = hunter
   hunter.room = room
   const low = y + foe.height / 2

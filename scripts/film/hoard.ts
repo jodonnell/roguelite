@@ -1,10 +1,11 @@
+import { enterRoom } from "@/src/sim/doors"
 import { stepRun } from "@/src/sim/run"
 import type { HeroName } from "@/src/sim/heroes"
 import { CELL } from "@/src/sim/grid"
-import { type Keepsake, setHoard } from "@/src/sim/hunter/hoard"
+import { type Keepsake, NO_HOARD, setHoard } from "@/src/sim/hunter/hoard"
 import { hunterOf } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
-import { chased } from "../../test/sim/hunter/hunts"
+import { chased, emptyCastle } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
@@ -157,6 +158,43 @@ export const hoardFilms = {
       steps: 260,
       before(run) {
         run.hero.health = 1
+      },
+    }),
+  /** Somebody rings for it, and it asks who that was. */
+  "hoard-bell": () => {
+    const kept = familyOf(3, LATER)
+    const gold = sumOf(kept)
+    const hoard = { ...NO_HOARD, kept, gold, cunning: 3, felled: 3 }
+    const run = emptyCastle({ seed: 3, hoard })
+    const isBell = ({ kind }: { kind: string }) => kind === "purseBell"
+    const room = run.rooms.findIndex(({ pieces }) => pieces.some(isBell))
+    const bell = run.rooms[room]?.pieces.find(isBell)
+    if (!bell) throw new Error("No bell hangs here")
+    run.hasMap = true
+    return {
+      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      steps: 330,
+      skips: 20,
+      step(buttons, at) {
+        stepRun(run, { ...buttons, attack: at >= 40 && at < 43 })
+      },
+      before() {
+        enterRoom(run, room, run.castle.rooms[room].exits[0].door)
+        const [x, y] = [bell.x - 78, bell.y]
+        Object.assign(run.hero, { x, y, wasX: x, wasY: y, facing: 1 })
+      },
+    }
+  },
+  /** As a bat, it has its newest hat on. */
+  "hoard-bat": () =>
+    theirs({
+      kept: familyOf(6),
+      inward: 300,
+      steps: 60,
+      attack: "flies",
+      before(run) {
+        const foe = hunterOf(run)?.foe
+        if (foe) Object.assign(foe, { mood: "idle", moodSteps: 0 })
       },
     }),
 } satisfies Record<string, () => Scene>

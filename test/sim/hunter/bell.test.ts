@@ -71,6 +71,17 @@ describe("the bell of the hunter", () => {
     }
   })
 
+  it("doesn't let anybody wait, nor has it there before it is heard", () => {
+    for (const seed of SEEDS) {
+      const { run, hunter } = beforeBell(seed)
+      if (hunter.room === run.at) continue
+      ring(run)
+      const began = run.step
+      playUntil(run, isHere, {}, 7 * STEPS_PER_SECOND)
+      expect(run.step - began).toBeGreaterThan(STEPS_PER_SECOND)
+    }
+  })
+
   it("has it stay to the end, however much it loses", () => {
     const { run, hunter } = beforeBell(2)
     ring(run)
