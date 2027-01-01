@@ -2,7 +2,6 @@ import { Container } from "pixi.js"
 import {
   POT_HALF as W,
   POT_HIGH as H,
-  CHOKE_STEPS as LAST,
   PUFF_STEPS,
   SOOT,
   SWELL_STEPS,
@@ -118,6 +117,9 @@ export const chimneyPot: FurnitureLook = dimmed({
         const steps = piece.steps + alpha
         const swells = state === "swells" ? steps / SWELL_STEPS : 0
         const puffs = state === "puffs" ? Math.min(1, steps / PUFF_STEPS) : 0
+        // What is on its way to it is felt first.
+        const nears =
+          state === "waits" ? Math.max(0, 1 - (piece.spin - steps) / 40) : 0
         const gulp =
           state === "chokes"
             ? Math.exp(-steps * 0.05) * Math.sin(steps * 0.6)
@@ -127,10 +129,11 @@ export const chimneyPot: FurnitureLook = dimmed({
           1 + swells * 0.16 + gulp * 0.05,
           1 - swells * 0.07 - gulp * 0.06,
         )
-        clay.rotation = Math.sin(steps * 1.9) * swells * 0.05
+        clay.rotation = Math.sin(steps * 1.9) * (swells * 0.05 + nears * 0.03)
         // The plug pops up, sits there, and goes down as soon as all have coughed.
         const isStuck = state === "chokes"
-        const up = Math.min(1, steps / 5) * Math.min(1, (LAST - steps) / 12)
+        const up =
+          Math.min(1, steps / 5) * Math.min(1, (piece.spin - steps) / 12)
         stuck.visible = isStuck && up > 0
         stuck.position.set(homeX, homeY - H + 10 + gulp * 6)
         stuck.scale.set(1, Math.max(0.05, up))

@@ -106,4 +106,41 @@ export const heightsFilms = {
     press: (at) => ({ right: at > 20 && at < 46 }),
     steps: 150,
   }),
+  "heights-look-chimneys": onRoofs({
+    room: "chimneyRow",
+    at: [28, 15],
+    steps: 20,
+  }),
+  // One cough runs along four roofs, and throws foes off two of them.
+  "heights-cough": onRoofs({
+    room: "chimneyRow",
+    at: [32, 14],
+    foes: [
+      ["omnibus", 42, 12],
+      ["sloshpot", 40, 12],
+      ["biter", 48, 10],
+    ],
+    press: (at) => ({ attack: at >= 20 && at < 23 }),
+    steps: 260,
+  }),
+  // Struck at the left, and by the next pot in time
+  "heights-nest": onRoofs({
+    room: "chimneyRow",
+    at: [32, 14],
+    foes: [],
+    press: (at, { hero }) => {
+      const isUp = hero.y < 9 * CELL
+      const goal = (isUp ? 43 : 41.5) * CELL
+      return {
+        right: at > 26 && hero.x < goal - 12,
+        left: at > 26 && hero.x > goal + 12,
+        jump:
+          at > 26 &&
+          ((hero.x > 33.3 * CELL && hero.x < 37 * CELL) ||
+            (hero.x > 39.6 * CELL && hero.y > 11 * CELL)),
+        attack: (at >= 20 && at < 23) || (isUp && hero.y < 4.4 * CELL),
+      }
+    },
+    steps: 300,
+  }),
 }

@@ -1,10 +1,13 @@
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { chimney, cutSky, roof } from "./openSky"
+import { abyss, chimney, cutSky, roof } from "./openSky"
 import { at, beam, range, slab, upright } from "./tools"
 
 const COPPER = ["#4c988e", "#5aa89c", "#3f867e"]
 const WOOD = ["#7c6a5a", "#887464", "#6e5e50"]
+
+/** Where the jackdaw has built. */
+const NEST = 43.5
 
 /** Poles and a ladder, for a sweep who has given notice. */
 const scaffold = (cut: Cutter, from: number, to: number, y: number) => {
@@ -33,26 +36,27 @@ export const chimneyRow: Character = {
   shine: { x: at(32), y: at(6) },
   back(cut) {
     cutSky(cut, 64, 18)
-    roof(cut, [1, 14, 12, 17], 0.3)
-    roof(cut, [21, 35, 11, 17], 0.3)
-    roof(cut, [47, 63, 11.5, 17], 0.3)
+    roof(cut, [0, 9, 13, 15], 0.3)
+    roof(cut, [20, 35, 12.4, 15], 0.3)
+    roof(cut, [46, 63, 12, 15], 0.3)
     for (const [x, top] of [
-      [4.5, 9.4],
-      [24.4, 8],
-      [31.6, 9],
-      [57, 8.8],
+      [5.5, 11.4],
+      [24, 10.8],
+      [56, 10],
+      [60.5, 10.8],
     ]) {
-      chimney(cut, x, top, 13)
+      chimney(cut, x, top, 15)
     }
-    scaffold(cut, 12, 18, 7)
-    scaffold(cut, 18, 25, 9)
-    scaffold(cut, 37, 44, 4)
-    scaffold(cut, 49, 57, 7)
-    // The flue that they all share comes out here and there.
+    // One is taller than all others, and no smoke has come out of it for years.
+    chimney(cut, NEST, 4, 13)
+    scaffold(cut, 8, 15, 7)
+    scaffold(cut, 18, 25, 10)
+    scaffold(cut, 51, 57, 10)
+    // The flue that they all share goes from roof to roof.
     for (const [from, to, y] of [
-      [18, 46, 14.7],
-      [14, 20, 13.4],
-      [43, 50, 13.4],
+      [14, 33, 14.2],
+      [32, 42, 14.2],
+      [41, 51, 14.2],
     ]) {
       slab(cut, [from, y, to, y + 0.8], {
         colors: COPPER,
@@ -66,5 +70,11 @@ export const chimneyRow: Character = {
         })
       }
     }
+  },
+  front(cut) {
+    abyss(cut, [8, 11, 15, 18])
+    abyss(cut, [19, 22, 15, 18])
+    abyss(cut, [34, 37, 15, 18])
+    abyss(cut, [45, 48, 15, 18])
   },
 }
