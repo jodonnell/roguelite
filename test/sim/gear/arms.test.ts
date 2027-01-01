@@ -28,10 +28,10 @@ const foundIn = (part: number) => {
 }
 
 describe("the blueprint of a weapon", () => {
-  it("comes loose now and then, and mostly for who is there", () => {
+  it("comes loose about every other time, and mostly for who is there", () => {
     const found = foundIn(0)
-    expect(found.length).toBeGreaterThan(FINDS / 6)
-    expect(found.length).toBeLessThan(FINDS / 3)
+    expect(found.length).toBeGreaterThan(FINDS / 3)
+    expect(found.length).toBeLessThan((2 * FINDS) / 3)
     for (const weapon of new Set(found)) {
       const { hero } = weaponOf(weapon)
       expect(tierOf(weapon)).toBe(0)

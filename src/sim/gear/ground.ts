@@ -108,7 +108,7 @@ const leave = (run: Run) => {
   layPiece(run, at, last)
 }
 
-/** Now and then a blueprint of gear has one of a weapon behind it, which comes loose. */
+/** Every other blueprint of gear or so has one of a weapon behind it, which comes loose. */
 const shakeLoose = (run: Run, { x, y, item }: Lying) => {
   const { gear, heir, levels, part, at } = run
   if (!gear.known || isOfWeapon(item)) return

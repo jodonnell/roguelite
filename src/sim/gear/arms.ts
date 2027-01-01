@@ -75,8 +75,11 @@ export const bringArmsHome = (arms: Arms, brought: readonly Print[]) => {
   arms.prints = [...new Set([...arms.prints, ...names])]
 }
 
-/** One blueprint of gear in so many shakes one of a weapon loose as it is taken. */
-const ODDS = 4
+/**
+ * One blueprint of gear in so many shakes one of a weapon loose as it is taken. Few get
+ * home with one at all, so it can't be much rarer.
+ */
+const ODDS = 2
 /** How much likelier one is for the hero that is there. */
 const OWN = 2
 
