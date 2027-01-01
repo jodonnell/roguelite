@@ -24,7 +24,8 @@ export const strips = (angle: number, width: number): Cut => {
 export const fan =
   (x: number, y: number, rays: number, radii: readonly number[] = []): Cut =>
   (px, py) => {
-    const far = Math.hypot(px - x, py - y)
+    // `Math.hypot` takes several times as long, and this is asked for with every pixel.
+    const far = Math.sqrt((px - x) ** 2 + (py - y) ** 2)
     let ring = 0
     while (ring < radii.length && far > radii[ring]) ring += 1
     const count = ring === 0 && radii.length > 0 ? 1 : rays * (ring > 2 ? 2 : 1)

@@ -20,6 +20,14 @@ const SKY: readonly (readonly [number, readonly string[], number])[] = [
   [400, ["#ffd070", "#ffc25a"], 1.25],
 ]
 
+/** A ring of the sky. What lies under the next one isn't cut, as that takes time. */
+const ringOf = (size: number, inner: number) => {
+  const outside = ellipse(STRUCK.x, STRUCK.y, size, size, 72)
+  if (inner === 0) return outside
+  const inside = ellipse(STRUCK.x, STRUCK.y, inner - 4, 4 - inner, 72)
+  return [...outside, ...outside.slice(0, 2), ...inside, ...inside.slice(0, 2)]
+}
+
 /** Half as wide as the bell is, from its shoulders to its lip. */
 const SIDE: readonly (readonly [number, number])[] = [
   [34, 120],
@@ -34,15 +42,14 @@ const SIDE: readonly (readonly [number, number])[] = [
   [764, 628],
   [790, 622],
 ]
-/** Half of its width there. */
-const sideAt = (y: number) => {
-  const i = Math.max(
-    1,
-    SIDE.findIndex(([at]) => at >= y),
-  )
+/** Half of its width at each height. It is asked for with every pixel. */
+const WIDTHS = Float64Array.from({ length: 791 }, (_, y) => {
+  const next = SIDE.findIndex(([at]) => at >= y)
+  const i = Math.max(1, next)
   const [[y1, x1], [y2, x2]] = [SIDE[i - 1], SIDE[i]]
   return x1 + ((y - y1) / (y2 - y1)) * (x2 - x1)
-}
+})
+const sideAt = (y: number) => WIDTHS[Math.max(0, Math.min(790, y | 0))]
 
 /** What is between two heights of the bell, bent as anything round is. */
 export const bandOf = (from: number, to: number, out = 0) => {
@@ -65,11 +72,21 @@ export const bandOf = (from: number, to: number, out = 0) => {
   return points
 }
 
+const STEPS = 512
 /** Panes that run down the bell, narrower towards its sides. */
-const staves = (count: number, high: number) => (x: number, y: number) => {
-  const part = Math.max(-1, Math.min(1, (x - 960) / sideAt(Math.min(789, y))))
-  const stave = Math.floor((Math.asin(part) / Math.PI + 0.5) * count)
-  return Math.floor((y + (stave % 2) * high * 0.5) / high) * 64 + stave + 64
+const staves = (count: number, high: number) => {
+  // Worked out before, as it is asked for with every pixel
+  const known = Uint8Array.from({ length: STEPS * 2 + 1 }, (_, i) =>
+    Math.min(
+      count - 1,
+      Math.floor((Math.asin(i / STEPS - 1) / Math.PI + 0.5) * count),
+    ),
+  )
+  return (x: number, y: number) => {
+    const part = ((x - 960) / sideAt(y)) * STEPS + STEPS
+    const stave = known[part < 0 ? 0 : part > STEPS * 2 ? STEPS * 2 : part | 0]
+    return Math.floor(y / high + (stave & 1) * 0.5) * 64 + stave + 64
+  }
 }
 /** Light falls on it from the upper right. */
 const lightOn = (base: number) => (x: number, y: number) =>
@@ -83,7 +100,7 @@ export const bellTitle: Plate = {
   draw(on) {
     const sky = on("sky")
     SKY.forEach(([size, colors, light], i) =>
-      sky(ellipse(STRUCK.x, STRUCK.y, size, size, 72), {
+      sky(ringOf(size, SKY[i + 1]?.[0] ?? 0), {
         colors,
         light,
         unlit: 0.22,
