@@ -47,8 +47,8 @@ the same run. What the expert still doesn't finish is the bot's fault, as far as
   by the hero's share. To see it: `scatterGold` in `src/sim/traps/`, where the others have `spillGold`.
 - The hero can jump out over the open sky of the star roof and comes back. Dingles that are shoved can hang a little outside an open door.
 
-**Not looked at:** slow frames and memory in this round, a real gamepad, how any of this looks, and what came with the last merge beyond the
-usual checks and a short soak: the eighteen new weapons above all.
+**Not looked at:** slow frames and memory in this round, a real gamepad, how any of this looks, and what came with the last merges beyond the
+usual checks and a short soak: the eighteen new weapons above all, and the gold for a cleared room.
 
 ### For a person to judge
 
