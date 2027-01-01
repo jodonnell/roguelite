@@ -67,6 +67,29 @@ export const loot = {
     burst(event, { count: 10, colors: GOLD, vy: -5, speed: 8, size: 20 })
     numbers.gold(event.value, { x, y: y - 74 })
   },
+  // The last blow has its ring and its beams, so this is only what the gold adds to them.
+  cleared(event, { glow, burst }) {
+    glow(event, 260, GOLD[0], 26)
+    burst(event, { count: 8, colors: GOLD, vy: -10, speed: 9, size: 20 })
+  },
+  // Brighter, and at the hero: this is for how it fought.
+  quick(event, { ring, beams, glow, glint, after }, run) {
+    const at = middleOf(run.hero)
+    if (!event.isWhole) {
+      glow(at, 200, GOLD[0], 20)
+      return
+    }
+    ring(at, 240, [GOLD[1], GOLD[0]], 24)
+    beams(at, 300, GOLD, 30)
+    glow(at, 280, GOLD[1], 22)
+    for (let i = 0; i < 5; i += 1) {
+      const from = {
+        x: event.x + chance(-50, 50),
+        y: event.y + chance(-60, 30),
+      }
+      after(i * 3, () => glint(from, chance(1, 1.7), GOLD[1]))
+    }
+  },
   cake(event, { burst, glow, glint, numbers, after }, run) {
     const { x, y } = event
     const { hero } = run

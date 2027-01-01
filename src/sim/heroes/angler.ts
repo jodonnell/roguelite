@@ -9,6 +9,7 @@ export const angler: HeroKind = {
   dash: "Dive, and come up under a foe",
   stats: {
     ...PLAIN_STATS,
+    leisure: 1.15,
     health: 72,
     speed: 9.8,
     weight: 0.6,

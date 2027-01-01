@@ -15,7 +15,7 @@ const statsWith = (hero: HeroName, levels: Levels) =>
   statsOf({ name: "Wren", hero, quirk: "storyteller" }, levels)
 
 /** What the plain feathers next to the hen come to, once all are lit. */
-const NEAR: Levels = { whetstone: 5, porridge: 5, quiltedVest: 5 }
+const NEAR: Levels = { whetstone: 3, porridge: 5, quiltedVest: 5 }
 /** The plain ones farther out as well. */
 const ALL: Levels = {
   ...NEAR,
@@ -103,6 +103,16 @@ describe("the first feather of each kind", () => {
     return hits.findIndex((hit) => (left -= hit) <= 0) + 1
   }
   const COMMON = ["candleback", "biter", "sloshpot", "puddlewick"] as const
+
+  it("adds a tenth or more to each blow with every whetstone", () => {
+    const mights = Array.from(
+      { length: upgrades.whetstone.levels + 1 },
+      (_, level) => statsWith("bellguard", { whetstone: level }).might,
+    )
+    mights.slice(1).forEach((might, i) => {
+      expect(might / mights[i]).toBeGreaterThan(1.1)
+    })
+  })
 
   it("saves every hero a blow on a common foe, if it is the whetstone", () => {
     for (const hero of heroNames) {
