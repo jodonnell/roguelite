@@ -2,6 +2,7 @@ import type { Container } from "pixi.js"
 import type { Buttons, Device } from "@/src/session/buttons"
 import type { Comfort } from "@/src/session/comfort"
 import type { Bindings } from "@/src/session/bindings"
+import type { DebugDesk } from "@/src/session/debug"
 import type { FullScreen } from "@/src/session/fullScreen"
 import type { Menu } from "@/src/session/menu"
 import type { Game } from "@/src/session/game"
@@ -17,6 +18,7 @@ export type Hands = Readonly<{
   volume: Volume
   /** The options, which lie over the title and the pause. */
   menu: Menu
+  debug: DebugDesk
   comfort: Comfort
   bindings: Bindings
   /** What is written on a key. */

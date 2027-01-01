@@ -17,6 +17,7 @@ import {
   openCounter,
 } from "./src/session/counting"
 import { dayOf } from "./src/session/day"
+import { createDebugDesk } from "./src/session/debug"
 import { createFullScreen } from "./src/session/fullScreen"
 import { funStorage, heroAsked } from "./src/session/fun"
 import { createGame } from "./src/session/game"
@@ -95,7 +96,10 @@ const startGame = async () => {
   })
   const fullScreen = createFullScreen(game.goAway)
   const rumble = createRumble({ comfort, pad: buttonReader.pad })
+  const debug = createDebugDesk(storage)
   const menu = createMenu({
+    debug,
+    tryOut: game.tryOut,
     volume,
     comfort,
     bindings,
@@ -123,6 +127,7 @@ const startGame = async () => {
       choose: game.choose,
       volume,
       menu,
+      debug,
       comfort,
       bindings,
       nameOf: names.nameOf,
