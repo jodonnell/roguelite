@@ -30,6 +30,13 @@ const MOST = 4
 /** What a bowl does good, as a part of all of a lord's health. */
 const HEALS = 0.1
 
+/** In a long hall it comes in no farther from the hero: what is a screen away rests. */
+const FARTHEST = 28 * CELL
+const nearer = ({ hero }: Run, bowl: Foe): Foe => {
+  bowl.x = Math.max(hero.x - FARTHEST, Math.min(hero.x + FARTHEST, bowl.x))
+  return bowl
+}
+
 export const newSoup = (): Soup => ({ steps: 0, bowls: 0, whole: {} })
 
 const isLord = ({ kind }: Foe) => !!kindOf(kind).isBoss
@@ -49,20 +56,16 @@ export const serve = (run: Run, bowl: Foe, lord: Foe) => {
   tellOf(run, "secondHelping", "served", { x, y }, bowl.width)
 }
 
-/** It comes in no farther from the hero: what is a screen away from it rests. */
-const FARTHEST = 28 * CELL
-
 /** It comes in under the ceiling, on the side where the lord isn't. */
 const send = (run: Run, room: Room, lord: Foe) => {
   const wide = room.grid[0].length * CELL
-  const sides = [
-    Math.max(3 * CELL, run.hero.x - FARTHEST),
-    Math.min(wide - 3 * CELL, run.hero.x + FARTHEST),
-  ].sort((a, b) => Math.abs(b - lord.x) - Math.abs(a - lord.x))
+  const sides = [3 * CELL, wide - 3 * CELL].sort(
+    (a, b) => Math.abs(b - lord.x) - Math.abs(a - lord.x),
+  )
   const places = [4, 5, 6, 8].flatMap((row) =>
     sides.map((x) => createFoe("tureen", nextIdIn(room), x, row * CELL)),
   )
-  const bowl = places.find((one) => isFree(room, boxOf(one)))
+  const bowl = places.find((one) => isFree(room, boxOf(nearer(run, one))))
   if (!bowl) return
   bowl.aimX = lord.id
   room.foes.push(bowl)
