@@ -59,3 +59,78 @@ as one arrives. The judge won't call that "shut", as a blow _would_ count: so lo
 ## Must be changed before it is built
 
 The slack in the string; bolts of six or seven cells, and a rest that begins when the hero is there; no half blows from near.
+
+# Second part: played
+
+Judged at 75a84845, one commit after "Playable". The numbers come from `npm run judge longRoofs` (nine fights for each hero, three from
+afar), and from 36 fights of my own (four for each hero, the same bot, its health refilled, every step counted). I watched four films of
+him from the browser. They were all played by bots, and I can't hear him: how the twang and the cough sound is for somebody with ears.
+
+![From the top: the first fall and the blows at him as he lies, the washing, the pots, the last gable](../../shots/boss-design/bridegone-at-a-glance.jpg)
+
+**In short:** it is no longer a walk with a fight now and then. But it is not yet a chase with decisions either: it is a **beating with short
+runs in between**. He lies flat on his face for 43% of the fight, and a run lasts 0.8 s. He is funny, clear and fair, and nobody is left
+behind. What he needs now is fewer falls that are earned, and longer runs.
+
+## Is it a chase with decisions?
+
+- **A chase: half.** He bolts 14 times in 41 s, for 0.8 s each. He pants for only 4% of the time, as he is mostly felled before he gets to it.
+- **With decisions: hardly.** I had the bot forget all it knows of his falls: the kettles, the posts and the pot that coughs. It fells him
+  just as often (11.1 times a fight, against 11.9), in the same 41 s, and would have won 23 of 36 fights instead of 27. Who doesn't choose gets nearly the same.
+- **The choices are all there,** though, and can be seen: step on the kettles, hit back a boot, cut the line, smoke him out. They only have to matter.
+
+## What became of the three
+
+1. **The kettles can be reached: mended.** Every hero trips him, 1.5 to 4 times a fight; the miller, who never could, 2.2 times.
+2. **The walk: mended.** Somebody is near enough to strike him 61% of the time. The longest time without a blow is 3 to 5.5 s, and no wind-up
+   began more than 12 cells away in 306, so nothing comes from out of sight.
+3. **Bees and horse: mended.** The beekeeper wins 78% with a blow every 0.1 s, and no longer than 3.3 s without one. The horse wins 78% in 34 s.
+
+## With numbers
+
+"Falls", "lies" and "a run" are from my own fights, all else from the judge.
+
+| hero        | seconds | won | lives lost | longest dry | falls | he lies | a run | from afar      |
+| ----------- | ------- | --- | ---------- | ----------- | ----- | ------- | ----- | -------------- |
+| miller      | 40      | 56% | 0.8        | 3.0         | 11.2  | 43%     | 1.1 s | 54 s, 0 of 3   |
+| doorward    | 48      | 78% | 0.7        | 5.5         | 13.5  | 41%     | 0.8 s | 65 s, 1 of 3   |
+| grandmother | 43      | 89% | 0.3        | 3.0         | 14.5  | 51%     | 0.7 s | 58 s, 2 of 3   |
+| beekeeper   | 51      | 78% | 0.6        | 3.3         | 11.5  | 42%     | 0.8 s | 55 s, 2 of 3   |
+| bellguard   | 64      | 44% | 1.2        | 4.0         | 15.5  | 41%     | 0.7 s | 104 s, 1 of 3  |
+| angler      | 37      | 67% | 0.8        | 4.4         | 10.8  | 42%     | 0.8 s | 92 s, 1 of 3   |
+| magpie      | 38      | 89% | 0.3        | 3.2         | 9.5   | 47%     | 0.7 s | 52 s, 2 of 3   |
+| foxglove    | 48      | 56% | 0.8        | 5.2         | 11.2  | 37%     | 0.8 s | 65 s, 0 of 3   |
+| warhorse    | 34      | 78% | 0.8        | 4.1         | 9.0   | 41%     | 0.8 s | 36 s, 3 of 3   |
+| all         | 45      | 70% | 0.7        | 4.0         | 11.9  | 43%     | 0.8 s | 58 s, 12 of 27 |
+
+Four or three fights are few: read the last column, and the falls of one hero, as a hint and no more.
+
+## The three most important things now
+
+1. **He falls by accident.** 12 falls a fight, one every 3.5 s, and 62% of all damage is done while he lies there. The most falls come from
+   boots hit back (4.4), which any swing does, and from any hard blow on a chimney or a line (2.1). The kettles, his own idea, are only 2.5.
+   A joke told twelve times is none. _Instead:_ 5 or 6 falls, and him down for a quarter of the time. After each fall he can't be felled again
+   until he has done one whole run. A blow at him on a chimney only has him hop down. A boot hit back staggers him; only the **last** of a
+   throw, which flies slower and looks different, fells him. Take as much of his health away as the fight would get longer by.
+2. **The runs are too short to be a chase.** In 0.8 s nobody picks a way: one holds the key and strikes. The great leaps over the gaps, the
+   awnings and the ridge are all there and hardly matter. _Instead:_ one long run in each part, of 2 to 3 s, at the crack, when he changes
+   houses anyway. The string is taut all the way, he throws boots back, and there are two ways after him: over the washing or the chimneys
+   (quicker, and one comes down on the kettles), or along the roof (safe, and one arrives as he pants). Then the short bolts as now.
+3. **The last gable is the weakest part, and ought to be the peak.** It lasts 4.7 s, and the whirling kettles 1.6 s, with 0.0 hits in a fight:
+   most never see what he was built up to. _Instead:_ begin it at a quarter of his health, not at 15%. He whirls first, always, and isn't
+   felled before the kettles have gone over once. Being tied up in his own string is the one way to fell him there: then that is the end of the joke.
+
+## Smaller things
+
+- **Only mashing** (run at him, jump if he is high, strike without a pause, dodge nothing) brings him down in 34 of 36 fights, but costs
+  4.9 lives, so only 5 are won. Four of those are the magpie's, in 25 to 30 s: all of its fights. The first point would mend that too.
+- **The bellguard** has the longest fight and wins the least (64 s, 44%), though he fells him most often. Look at him again after the first point.
+- **From afar** the miller and the foxglove won none of three. It's good that afar isn't the easy way; it shouldn't be hopeless either.
+- **His teal coat on dark teal roofs** is hard to find as he lies there among sparks and numbers. The white hat is what one sees: let it roll off,
+  and give him a pale edge as he lies.
+- **He is half out of the picture** at the end of a run now and then, at the edge of the screen. Let the camera lean towards him.
+
+## What has to stay
+
+The kettles that lie still and then snap tight; that he looks back, and comes back for who is slow; the line that sags under him and drops him;
+the red of his wind-ups, which is seen at once on these dark roofs; his words ("so this is the knot"); and that no hero is left behind.
