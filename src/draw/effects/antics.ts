@@ -494,7 +494,7 @@ const antics: Readonly<
   notarantula: {
     "looks up"(at, { say, burst }) {
       burst(at, { count: 6, colors: PAPER, vy: -7, speed: 6, size: 22 })
-      say("An heir! At last!", overHer(at), { color: CREAM, size: 1.05 })
+      say("A client! At last!", overHer(at), { color: CREAM, size: 1.05 })
     },
     // What she reads, and nobody else is named in it.
     "reads bath": (at, { say }) => say("one bath for you!", overHer(at), READS),

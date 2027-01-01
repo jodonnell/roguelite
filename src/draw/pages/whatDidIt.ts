@@ -33,7 +33,7 @@ const THROWN: Partial<Record<ShotLook, string>> = {
   florin: "a falling coin",
   groan: "a low note along the floor",
   gust: "a gust of wind",
-  heirloom: "a thrown heirloom",
+  heirloom: "a thrown keepsake",
   honk: "a honk",
   hoop: "a rolling hoop",
   hoot: "a hoot",

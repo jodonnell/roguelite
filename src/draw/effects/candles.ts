@@ -19,8 +19,8 @@ const TEMPER = ["#ffb03a", "#fff2b8", WHITE]
 type CandleEvent = Extract<GameEvent, { type: "candle" }>
 type Show = (event: CandleEvent, tools: Tools, run: Run) => void
 
-/** What cousin Grabbeth has to say. He always has something to say. */
-const GREETINGS = ["Mine!", "Finders keepers!", "I say!", "Family, dear!"]
+/** What Treasurer Grabbeth has to say. He always has something to say. */
+const GREETINGS = ["Mine!", "Finders keepers!", "I say!", "Fees, dear!"]
 const FAREWELLS = ["Toodle-oo!", "Much obliged!", "Ta-ta!"]
 const oneOf = (all: readonly string[], step: number) => all[step % all.length]
 

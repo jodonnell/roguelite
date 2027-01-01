@@ -288,7 +288,7 @@ describe("The Complete Works", () => {
   })
 })
 
-describe("Aunt Drip", () => {
+describe("Nanny Drip", () => {
   it("lets the floor burn where its drops come down, and then no more", () => {
     const { run, foe } = meet("puddlewick")
     untilTrick(run, foe)

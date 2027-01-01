@@ -16,7 +16,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   buttress: "A Buttress leaned on #, as buttresses do.",
   candleback: "A Candleback put out #'s light, and kept its own.",
   circumspect: "A Circumspect drew the line, and it was at #.",
-  cousin: "Cousin Grabbeth has #'s gold now, and tells it differently.",
+  cousin: "Treasurer Grabbeth has #'s gold now, and tells it differently.",
   crumbailiff: "# stood on a Crumbailiff's mat, and hadn't wiped any feet.",
   dandelord: "A Dandelord asked # about its hair. There was a wrong answer.",
   dingle: "A Dingle rang, and it was for #.",
@@ -62,16 +62,16 @@ const BY_CHAMPION: Partial<Record<FoeName, string>> = {
   moonbob: "Mother Gibbous waxed, and # waned.",
   omnibus: "The Complete Works came out, and landed on #.",
   overdue: "Matron Hush said hush, and # did.",
-  puddlewick: "Aunt Drip came to visit, and # never heard the end of it.",
+  puddlewick: "Nanny Drip came to visit, and # never heard the end of it.",
   sloshpot: "Count Bottomless counted to one. It was #.",
 }
 
 const BY_PIECE: Partial<Record<FurnitureName, string>> = {
   chandelier: "A chandelier came down to meet #.",
-  cheese: "# was run over by a cheese. The family won't speak of it.",
+  cheese: "# was run over by a cheese. The ringers won't speak of it.",
   flatIron: "An iron came down, and # was very well pressed.",
   greatRecord: "# was done in by #'s own words. They were very good words.",
-  inkNib: "One drop of ink, and # was a blot on the family.",
+  inkNib: "One drop of ink, and # was a blot on the company.",
   mouseTrap: "# went for the cheese.",
   ownHouse: "The Tollcrab swung its house at #, and didn't miss.",
   thrownBell: "The Tollcrab had made up its bell for #, who is staying.",

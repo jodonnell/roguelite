@@ -6,7 +6,7 @@ import { words } from "../words"
 import { MIDDLE } from "./chest"
 
 /*
- * Each child of the family was stood against him, and a line drawn over its head. Whoever
+ * Each child of the house was stood against him, and a line drawn over its head. Whoever
  * climbs him gets one as well, and it goes up with them.
  */
 
@@ -14,13 +14,13 @@ const CHALK = "#cdbfe6"
 const OWN = "#ffd86b"
 const RULE_STEP = 60
 
-/** Who was so tall, as the family has it. */
+/** Who was so tall, as the house has it. */
 const SAID: readonly Readonly<{ y: number; says: string }>[] = [
-  { y: FLOORS[0] - 130, says: "Aunt, aged 6" },
-  { y: FLOORS[0] - 330, says: "Uncle, on tiptoe" },
-  { y: FLOORS[0] - 520, says: "Uncle, on Aunt" },
+  { y: FLOORS[0] - 130, says: "The cook, aged 6" },
+  { y: FLOORS[0] - 330, says: "The page, on tiptoe" },
+  { y: FLOORS[0] - 520, says: "The page, on the cook" },
   { y: FLOORS[1] - 290, says: "Who let the goat up?" },
-  { y: FLOORS[1] - 590, says: "Grandfather, in heels" },
+  { y: FLOORS[1] - 590, says: "The butler, in heels" },
   { y: FLOORS[1] - 728, says: "The last that was seen of the goat" },
   { y: FLOORS[2] - 90, says: "Nobody yet" },
 ]

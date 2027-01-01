@@ -28,7 +28,7 @@ const heirsMissing = ({ family }: Legacy, name: UpgradeName) =>
 export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
   const missing = heirsMissing(legacy, name)
   if (missing > 0) {
-    return `Send ${missing === 1 ? "one more heir" : `${missing} more heirs`} into the castle`
+    return `Send ${missing === 1 ? "one more" : `${missing} more`} into the castle`
   }
   const need = needOf(name)
   switch (need?.type) {
@@ -58,7 +58,7 @@ const REASONS: Readonly<Record<Need["type"], string>> = {
   lights: "It is a great one, and needs their light.",
   whole: "After that, there is no end to it.",
   deep: "This one can’t sleep for the noise.",
-  gone: "Whatever happens there, something stays with the family.",
+  gone: "Whatever happens there, something stays with the ringers.",
 }
 
 /** The same, and what it has to do with it. */

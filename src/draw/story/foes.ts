@@ -33,8 +33,8 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "It burned at both ends, and now at neither.",
   ],
   cousin: [
-    "Cousin Grabbeth gave it all back, from a height.",
-    "It stays in the family, said %, and kept it.",
+    "Treasurer Grabbeth gave it all back, from a height.",
+    "Back into the chest with it, said %, and counted twice.",
     "The balloon went first. The dignity had left before.",
   ],
   dandelord: [
@@ -125,7 +125,7 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
   notarantula: [
     "The Notarantula left everything to herself. It was about time.",
     "She took off her spectacles, all four pairs.",
-    "The Notarantula is on the family tree now. % held the ladder.",
+    "The Notarantula has signed for it. % held the pen.",
   ],
   omnibus: [
     "All volumes of the Omnibus were discontinued.",

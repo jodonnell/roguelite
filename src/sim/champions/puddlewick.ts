@@ -12,7 +12,7 @@ const GRAVITY = 0.5
  * Cut them in the air, or keep to the gaps.
  */
 export const puddlewick: Champion = {
-  name: "Aunt Drip",
+  name: "Nanny Drip",
   greeting: "Look how you've grown. Hold still.",
   size: 1.45,
   crown: 16,

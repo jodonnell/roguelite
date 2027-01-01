@@ -166,8 +166,8 @@ export const husband: Folk = {
     {
       needs: 3,
       lines: [
-        "That nose, #heir! It has been in front of me all this time. It is hers.",
-        "She was the first of you to go in. So I am your great-great-grandfather.",
+        "That walk, #heir! It has been in front of me all this time. It is hers.",
+        "She was the first ringer to go in. She taught the second, and so on, up to you.",
         {
           text: "Stand up straight. No, straighter. There she is.",
           mood: "sad",
