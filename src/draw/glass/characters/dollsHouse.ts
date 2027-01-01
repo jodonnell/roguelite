@@ -136,7 +136,7 @@ export const dollsHouse: Character = {
     }
     for (const side of [-1, 1]) {
       const x = (far: number) => 16 + side * far
-      beam(cut, [x(14.6), 7.2, x(4), 1.6], 12, { colors: WOOD })
+      beam(cut, [x(14.6), 6.2, x(4), 0.6], 12, { colors: WOOD })
     }
     bed(cut, 14, 15.9)
     lampOf(cut, 11, 11)
