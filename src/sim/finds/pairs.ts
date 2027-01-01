@@ -75,7 +75,7 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["greedyWishbone", "jestersApplause"],
-    line: "Keep killing and casting, and every hit is a crit.",
+    line: "Keep killing and casting, and every hit does double damage.",
   },
   {
     both: ["upturnedPocket", "otherEnd"],
@@ -107,7 +107,7 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["answeringMirror", "moonInABucket"],
-    line: "Whoever gets an attack back floats up, and takes crits.",
+    line: "Whoever gets an attack back floats up, and takes double damage.",
   },
   {
     both: ["skyNail", "moonInABucket"],
@@ -159,7 +159,7 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["shopkeepersThumb", "eggshellCrown"],
-    line: "As long as the crown is whole, crits cost nothing.",
+    line: "As long as the crown is whole, hits cost nothing.",
   },
 ]
 

@@ -117,7 +117,7 @@ export const bristow: Folk = {
   ],
   keepsake: {
     name: "The Receipt",
-    does: "All of you find a tenth more gold, from now on.",
+    does: "All of you find 10% more gold, from now on.",
     boon: { stat: "goldShare", times: 1.1 },
   },
   remembers: {

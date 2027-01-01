@@ -3,9 +3,9 @@ import type { GearSet } from "@/src/sim/gear/piece"
 /** For who strikes once. */
 export const sundayBell = {
   name: "Sunday Bell",
-  aim: "one mighty blow",
+  aim: "one mighty hit",
   two: "First hit on an enemy: +50% damage.",
-  four: "Wait 3 seconds: next hit deals triple damage.",
+  four: "Don't attack for 3 seconds: then triple damage.",
   pieces: {
     bellBonnet: {
       name: "Bell Bonnet",

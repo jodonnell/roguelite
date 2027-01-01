@@ -48,7 +48,7 @@ const PANES: Readonly<Record<Chosen, readonly string[]>> = {
 const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   all: ["All sound", "Everything that is heard."],
   music: ["Music", "The music of the castle alone."],
-  sounds: ["Sounds", "Blows, steps, and the warnings of foes."],
+  sounds: ["Sounds", "Hits, steps, and the warnings of enemies."],
   shake: ["Shaking", "How much the picture shakes when something hits hard."],
   flashes: ["Flashes", "How brightly glass flares up when it is hit."],
   danger: [
@@ -56,17 +56,20 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
     "What is about to hurt you is red, and can grow thorns too.",
   ],
   words: ["Words", "The size of small words, and of the numbers in a fight."],
-  numbers: ["Numbers", "What each blow takes, as a number."],
+  numbers: ["Numbers", "How much damage each hit does, as a number."],
   screen: ["Screen", "In its window, or over the whole screen."],
   rumble: ["Rumble", "How strongly a gamepad shakes, if it can."],
   bindings: ["Keys and buttons", "Every one of them can be set as you like."],
-  runs: ["Replays", "A file that tells how you played, and nothing about you."],
+  runs: [
+    "Replays",
+    "Saves a file that tells how you played, and nothing about you.",
+  ],
   counts: [
     "Count my runs",
     "Tells the maker how long and how far you play. No name, no cookies.",
   ],
   harm: ["A hit takes", "How much you lose when you are hit."],
-  foes: ["Foes are", "How fast foes move, and all that they throw."],
+  foes: ["Enemies are", "How fast enemies move, and all that they throw."],
 }
 const REFUSED = "The browser wants a key or a click for that, not a gamepad."
 

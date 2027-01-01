@@ -5,7 +5,7 @@ import type { Shows } from "./show"
 /** What one has now, where that can't be seen. */
 const GIVES: Readonly<Record<LowName, string>> = {
   leak: "you can jump once more in the air!",
-  supper: "each foe that falls feeds you!",
+  supper: "each enemy you kill heals you!",
   soot: "",
   strayPage: "",
   catBooks: "",

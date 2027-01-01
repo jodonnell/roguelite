@@ -34,6 +34,8 @@ const LEFT = 760
 /** What only this hero can do: a key, its name, and how it is done. */
 const OWN = { y: 527, apart: 53, closer: 46, keys: 806, name: 822, how: 1024 }
 const NAME_WIDTH = OWN.how - OWN.name - 14
+/** The words about what is odd. With more than two lines they need the room of those above. */
+const ODD = { width: 740, nearly: 800, twoLines: 60, alone: 348 }
 const HOW = { width: 516, sizes: [24, 23, 22, 21, 20, 19, 18], high: 52 }
 /** What all can do, in one line. */
 const COMMON = { y: 664, size: 21, width: 1090, between: 34 }
@@ -106,6 +108,17 @@ const createKeys = (run: Run, device: Device) =>
     children: [...createOwnWays(run, device), createCommonWays(device)],
   })
 
+/** What is odd about it, in one line or more: no word may be too small to read. */
+const createOdd = (blurb: string) => {
+  const bare = { isBare: true, color: PALE }
+  const line = say(blurb, LEFT, 358, { ...bare, size: 23 })
+  if (line.width <= ODD.nearly) return fromLeft(fitTo(line, ODD.width))
+  line.destroy()
+  const text = say(blurb, LEFT, 362, { ...bare, size: 20, wrap: ODD.width })
+  text.style.align = "left"
+  return fromLeft(text)
+}
+
 /** The heir, at the top of the page. */
 const createHead = ({ heir, gear: { worn } }: Run) => {
   const bare = { isBare: true }
@@ -114,10 +127,16 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
   const name = say(heir.name, LEFT, 238, { ...bare, size: 48, color: GOLD })
   const odd = oddnessOf(heir)
-  const blurb = odd.isDouble
-    ? say(odd.blurb, LEFT, 365, { ...bare, size: 20, color: PALE, wrap: 740 })
-    : say(odd.blurb, LEFT, 358, { ...bare, size: 23, color: PALE })
-  blurb.style.align = "left"
+  const blurb = createOdd(odd.blurb)
+  const does = fromLeft(
+    fitTo(
+      say(heroes[heir.hero].blurb, LEFT, 324, { ...bare, size: 24 }),
+      ODD.width,
+    ),
+  )
+  // The keys below tell what a hero does, too.
+  does.visible = blurb.height <= ODD.twoLines
+  if (!does.visible) blurb.y = ODD.alone
   const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
@@ -128,13 +147,8 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
       fromLeft(
         fitTo(say(kind, LEFT, 286, { ...bare, size: 28, color: SEA }), 740),
       ),
-      fromLeft(
-        fitTo(
-          say(heroes[heir.hero].blurb, LEFT, 324, { ...bare, size: 24 }),
-          740,
-        ),
-      ),
-      fromLeft(fitTo(blurb, 740)),
+      does,
+      blurb,
     ],
   })
   return { view, fit: hero.fit }

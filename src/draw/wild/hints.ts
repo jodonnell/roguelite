@@ -69,7 +69,7 @@ const SHOWS: Hint = {
 }
 const TOGETHER: Hint = {
   id: "together",
-  more: "Hit the same foe at the same moment: that hurts far more.",
+  more: "Hit the same enemy at the same moment: that hurts far more.",
   lasts: USUAL,
 }
 const ANEW: Hint = {

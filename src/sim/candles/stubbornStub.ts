@@ -21,7 +21,7 @@ const STAYS_DOWN: readonly FoeName[] = ["cousin", "glimmer", "moonbob"]
 
 export const stubbornStub: Candle = {
   name: "The Stubborn Stub",
-  rule: "Dead enemies get up again. Put out their glimmer first!",
+  rule: "Dead enemies get up again, with half health. Put out their glimmer first!",
   riches: 0.05,
   flame: "#8ff0d0",
 }
