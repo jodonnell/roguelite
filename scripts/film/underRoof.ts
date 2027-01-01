@@ -7,7 +7,8 @@ import type { Run } from "@/src/sim/state"
 import type { Scene } from "./scenes"
 
 /*
- * What foes do together under the roof: "pair-hat", "pair-doubles" and "pair-fitting". The
+ * What foes do together under the roof: "pair-hat", "pair-doubles" and "pair-fitting", and
+ * "house-shakes" is what happens to all of them in the house in the attic. The
  * hero follows a script: it lets itself be hit by none of it, and hits back in the end.
  */
 
@@ -119,5 +120,20 @@ export const filmsOfRoof = ({
         return { left: worm.mood === "windup" && hero.x > worm.aimY - 100 }
       },
       steps: 420,
+    }),
+  "house-shakes": () =>
+    inRoom({
+      room: "dollsHouse",
+      part: 2,
+      hero: "magpie",
+      column: 21,
+      floor: 10,
+      stage(run) {
+        ready(run)
+        const room = run.rooms[run.at]
+        room.foes = room.foes.filter(({ kind }) => kind !== "battledore")
+      },
+      press: (at) => ({ right: at < 14, attack: at > 20 && at < 24 }),
+      steps: 150,
     }),
 })

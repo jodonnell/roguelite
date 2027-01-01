@@ -6,7 +6,6 @@ import { at, beam, cells, range, slab, upright } from "./tools"
 
 const WHITE = ["#b8a4a8", "#c4b0b0", "#ac989e"]
 const WOOD = ["#8a6458", "#966e60", "#7c5a50"]
-const TILE = ["#7a5474", "#865e7e", "#6e4a68"]
 
 /** The wallpaper of each floor, from the attic down. Nobody asked the dolls. */
 const FLOORS = [
@@ -18,34 +17,6 @@ const FLOORS = [
   { from: 22, to: 28, paper: ["#94743e", "#a28048"] },
   { from: 28, to: 34, paper: ["#3e7c6a", "#488876"] },
 ] as const
-
-/** The same house again, as small as it was in there. */
-const smaller = (cut: Cutter, x: number, y: number) => {
-  slab(cut, [x - 2, y - 3, x + 2, y], {
-    colors: ["#a07888", "#ac8492"],
-    light: 0.52,
-    cut: bricks(40, 18, 2),
-  })
-  cut(cells(x - 2.5, y - 3, x, y - 5.1, x + 2.5, y - 3), {
-    colors: TILE,
-    light: 0.52,
-    cut: bricks(30, 20, 3),
-  })
-  for (const [u, v] of [
-    [-1.2, -1.9],
-    [1.2, -1.9],
-    [-1.2, -0.5],
-    [1.2, -0.5],
-    [0, -3.5],
-  ]) {
-    slab(cut, [x + u - 0.35, y + v - 0.42, x + u + 0.35, y + v + 0.42], {
-      colors: ["#e8c878"],
-      light: 0.6,
-      lead: 3,
-    })
-  }
-  cut(arch(at(x), at(y), 46, 84), { colors: WOOD, light: 0.5, lead: 4 })
-}
 
 const lampOf = (cut: Cutter, x: number, y: number) => {
   beam(cut, [x, y, x, y + 1.3], 3, { colors: WOOD, lead: 3 })
@@ -167,7 +138,6 @@ export const dollsHouse: Character = {
       const x = (far: number) => 16 + side * far
       beam(cut, [x(14.6), 7.2, x(4), 1.6], 12, { colors: WOOD })
     }
-    smaller(cut, 26.5, 9.9)
     bed(cut, 14, 15.9)
     lampOf(cut, 11, 11)
     hearth(cut, 17, 21.9)
