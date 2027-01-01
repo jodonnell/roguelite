@@ -28,6 +28,7 @@ const LORDS = {
   organLoft: { spent: 3500, ideas: ["rope", "umbrella"] },
   dryingLoft: { spent: 5000, ideas: ["elastic", "springs"] },
   weighHouse: { spent: 7000, ideas: ["bowls", "plumb"] },
+  longRoofs: { spent: 7000, ideas: [] },
   recordHall: { spent: 10000, ideas: ["stop", "stays"] },
   underTheBed: { spent: 12000, ideas: [] },
 }
