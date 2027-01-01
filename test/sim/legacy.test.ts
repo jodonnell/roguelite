@@ -80,11 +80,13 @@ describe("what is handed down", () => {
 
   it("is the same for whoever is given up as for one that fell", () => {
     const legacy = createOldFamily()
-    const before = legacy.gold
     const run = Object.assign(newRun(), { gold: 70 })
     giveUp(run)
     endRun(legacy, run)
-    expect(legacy.gold).toBe(before)
+    const other = createOldFamily()
+    const fallen = Object.assign(newRun(), { gold: 70 })
+    endRun(other, Object.assign(fallen, { ending: "fallen" }))
+    expect(legacy.gold).toBe(other.gold)
     expect(legacy.family.at(-1)).toMatchObject({
       lost: 70,
       hasWon: false,

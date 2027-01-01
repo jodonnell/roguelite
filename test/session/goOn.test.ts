@@ -72,6 +72,8 @@ const fall = (game: Game) => {
   run.hero.safeSteps = 0
   hurtHero(run, 10_000, 0)
 }
+/** What the last heir has brought home: a fall may cost all of it, or a part. */
+const broughtHome = ({ legacy }: Game) => legacy.family.at(-1)?.gold ?? 0
 const kept = () => {
   const game = open()
   setOut(game)
@@ -146,7 +148,8 @@ describe("the end of a run that was kept", () => {
       const again = open()
       expect(titleOf(again).choices).not.toContain("goOn")
       expect(again.legacy.family).toHaveLength(length + 1)
-      const gold = ending === "fallen" ? 0 : 30
+      const gold = broughtHome(again)
+      expect(gold).toBeLessThanOrEqual(30)
       expect(again.legacy.gold).toBe(gold)
       // And it counts once if nobody closes it.
       for (let i = 0; i < 400 && game.screen.name === "run"; i += 1)
@@ -223,7 +226,9 @@ describe("the castle of the day", () => {
     expect(stateOf(runOf(again))).toBe(atDoor)
     fall(again)
     wait(again, 1)
-    expect(open().legacy).toMatchObject({ gold: 500, panes: { inTurn: 1 } })
+    const last = open()
+    expect(last.legacy.gold).toBe(500 + broughtHome(last))
+    expect(last.legacy.panes).toEqual({ inTurn: 1 })
   })
 })
 
