@@ -9,7 +9,7 @@ export const youngest: Upgrade = {
   place: 5,
   isGreat: true,
   levels: 1,
-  cost: 2300,
+  cost: 1700,
   growth: 1,
-  needs: { type: "before", level: 2 },
+  needs: { type: "before", level: 1 },
 }

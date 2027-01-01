@@ -3,11 +3,11 @@ import { GO_PLACE, TAIL } from "@/src/session/feathers"
 import { DOOR_PLACES, isHenDoor } from "@/src/session/doors"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
-import { costOf, dearerBy, type Legacy, ownedBeside } from "@/src/sim/legacy"
+import { costOf, type Legacy } from "@/src/sim/legacy"
 import { statsOf } from "@/src/sim/heirs"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
-import { branchOf, heroOf, PLUMES } from "@/src/sim/upgrades/tree"
+import { branchOf, heroOf, PLUMES, priceOf } from "@/src/sim/upgrades/tree"
 import type { Plume, Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
 import { arch } from "@/src/draw/glass/shapes"
@@ -28,7 +28,7 @@ import { EYE_REACH, type Feather } from "./hen/feather"
 import { createTail } from "./hen/tail"
 import { createHenDoors, tellDoor } from "./henDoors"
 import { createHints } from "./keys"
-import { hintOf } from "./needs"
+import { hintOf, runsLine } from "./needs"
 import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
 import { createPointer } from "./pointer"
@@ -82,6 +82,20 @@ const numbersOf = (word: string, now: string, next: string | null) => {
     arrow,
     say(next, x + 88, 612, { ...bare, size: 50, color: GOLD }),
   ]
+}
+
+const BAR = { y: 766, width: 300, height: 16 }
+
+/** How much of the price is there, from 0 to 1. */
+const nearness = (part: number) => {
+  const { y, width, height } = BAR
+  const x = PANEL.x - width / 2
+  return new Graphics()
+    .rect(x, y, width, height)
+    .fill("#120e24")
+    .stroke({ color: INK, width: 5 })
+    .rect(x, y, width * Math.max(0.02, part), height)
+    .fill(GOLD)
 }
 
 /** The hen's tail, where the gold of those who fell goes. */
@@ -304,7 +318,6 @@ export const createUpgradesPage = (hands: Hands): Page => {
       cost,
       canPay,
       legacy.gold,
-      dearerBy(legacy, choice as UpgradeName),
       tail.feathers.get(choice as UpgradeName)?.isDark(),
     ])
     if (shown?.key === key) return
@@ -462,19 +475,18 @@ export const createUpgradesPage = (hands: Hands): Page => {
     coin.position.set(x - long / 2 + 22, 706)
     price.position.set(x - long / 2 + 56, 706)
     panel.addChild(coin, price)
-    const owned = ownedBeside(legacy, choice)
-    if (owned > 0) {
-      const more = dearerBy(legacy, choice)
-      // Nobody can picture 111 percent.
-      const text =
-        more < 1
-          ? `${Math.round(more * 100)}% dearer for ${owned} that you own`
-          : `${(1 + more).toFixed(1)} times the price, as you own ${owned}`
+    if (level + 1 < most) {
+      const text = `The step after it costs ${priceOf(choice, level + 1)}`
       panel.addChild(say(text, x, 744, { ...bare, size: 22, color: PALE }))
     }
     if (!canPay) {
-      const text = `${cost - legacy.gold} more gold needed`
-      panel.addChild(say(text, x, 786, { ...bare, size: 26, color: PALE }))
+      const missing = cost - legacy.gold
+      const runs = runsLine(legacy, missing)
+      const text = `${missing} more gold${runs ? `: ${runs}` : " needed"}`
+      panel.addChild(
+        nearness(legacy.gold / cost),
+        fitTo(say(text, x, 800, { ...bare, size: 24, color: CREAM }), width),
+      )
     }
   }
 

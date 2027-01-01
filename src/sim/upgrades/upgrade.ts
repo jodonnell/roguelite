@@ -49,7 +49,10 @@ export type Upgrade = Readonly<{
   isGreat?: boolean
   /** How many there are. It is `Infinity` if there is no last one. */
   levels: number
-  /** The price of the first level, and how much dearer each next one is. */
+  /**
+   * The price of the first level, and how much dearer each next one is. What is farther
+   * out on its branch costs more than this: see `priceOf` in `tree.ts`.
+   */
   cost: number
   growth: number
   /** If it isn't said, the one before it has to be lit twice: see `tree.ts`. */
