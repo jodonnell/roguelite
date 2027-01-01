@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { type FoeName, foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Heir } from "@/src/sim/heirs"
 import type { Ancestor } from "@/src/sim/legacy"
 import { parts } from "@/src/sim/parts"
@@ -108,6 +110,18 @@ describe("what the three promise", () => {
 })
 
 describe("a score to settle", () => {
+  it("is never with a lord that nobody is led to", () => {
+    const secret = (Object.keys(foes) as FoeName[]).filter(
+      (kind) => (foes[kind] as FoeKind).isSecret,
+    )
+    expect(secret.length).toBeGreaterThan(0)
+    for (const kind of secret) {
+      const family = [gone("Wren Hill", { ...by(kind), part: 4 })]
+      for (const random of SEEDS)
+        expect(kindsOf(vowsOf(family, random))).not.toContain("score")
+    }
+  })
+
   const scoresOf = (family: readonly Ancestor[]) =>
     SEEDS.flatMap((random) => vowsOf(family, random)).filter(
       (vow) => vow.kind === "score",

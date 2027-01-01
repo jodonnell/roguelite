@@ -3,6 +3,7 @@ import { avengerOf, isLost } from "@/src/sim/remembered"
 import type { Ancestor } from "@/src/sim/legacy"
 import type { Hat } from "@/src/sim/lucky/luck"
 import type { FoeName } from "@/src/sim/foes"
+import { kindOf } from "@/src/sim/stepFoes"
 
 /* Whose hat is still in the castle, and who has a score to settle there. */
 
@@ -38,6 +39,8 @@ export const scoresOpen = (
     const { felledBy, part = 0 } = one
     if (!isLost(one) || felledBy?.type !== "foe") return []
     const { kind: foe } = felledBy
+    // Where nobody is led to, nobody can promise to go.
+    if (kindOf(foe).isSecret) return []
     if (foe === "vespergilt" || isSettled(family, one)) return []
     return [{ one, foe, part: LORDS[foe] ?? part }]
   })
