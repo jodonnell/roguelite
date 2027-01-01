@@ -51,6 +51,11 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     const pitch = vary(1500, 0.15)
     bell(synth, { pitch, length: 0.1, loud: 0.11, bent: 0.06 })
   },
+  /** Wood on a wall. */
+  pin(synth) {
+    bar(synth, { pitch: 260, length: 0.12, loud: 0.3 })
+    knock(synth, { pitch: 340, after: 0.06, loud: 0.2 })
+  },
   chip(synth) {
     const pitch = vary(1175, 0.04)
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })

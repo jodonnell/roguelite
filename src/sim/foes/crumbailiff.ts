@@ -1,5 +1,6 @@
 import type { Direction } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { launch } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
@@ -78,10 +79,33 @@ const roll = (foe: Foe, grid: Grid, mat: Mat): boolean => {
   return gone >= 2 * way
 }
 
+/** As it falls, the pin slips out of its hands, and lies there for so long. */
+const LOOSE_STEPS = 44
+const LOOSE_DAMAGE = 13
+const LOOSE_FOR = 110
+
+/** Then that rolls at the hero, over the edge of the mat and on. */
+const letSlip = (foe: Foe, run: Run) => {
+  if (foe.attack === "lost") return
+  const way = run.hero.x < foe.x ? -1 : 1
+  launch(run, {
+    look: "pin",
+    size: PIN_SIZE,
+    damage: LOOSE_DAMAGE,
+    gravity: 0,
+    x: foe.x,
+    y: matAt(foe, run.rooms[run.at].grid, foe.x),
+    vx: way * PIN_SPEED,
+    vy: 0,
+    waits: LOOSE_STEPS,
+    lasts: LOOSE_FOR,
+  })
+}
+
 /**
  * A pork pie that guards a crumb. It cares for nobody but who stands on its mat, and
  * rolls its pin at them: to the edge, and back again. Jump in behind it, and throw it
- * off: without its mat it is lost.
+ * off: without its mat it is lost. Felled with the pin in its hands, it lets that slip.
  */
 export const crumbailiff: FoeKind = {
   name: "Crumbailiff",
@@ -95,6 +119,7 @@ export const crumbailiff: FoeKind = {
   // They make heroes go where they shouldn't.
   goesWith: ["sloshpot", "biter"],
   isHarmless: ({ attack }) => attack === "lost",
+  lastAct: letSlip,
   parts: ({ mood, attack, aimX, aimY }) =>
     mood === "strike" && attack === "roll"
       ? [
