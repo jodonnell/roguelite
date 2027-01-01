@@ -2,8 +2,8 @@
  * Finds out which hits come from out of the picture, in the fights of a middling player in
  * rooms of all five parts. Nothing is drawn, so it is quick.
  *
- *   npm run far                     all rooms, about 2 minutes
- *   npm run far 3-                  only those with one of these in their name
+ *   npm run far                     all rooms, about a minute
+ *   npm run far 3- haste            only those with one of these in their name: a "haste" looks at nothing
  *
  * After `--`, `--json=file` keeps it all.
  */

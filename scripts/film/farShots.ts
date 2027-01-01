@@ -9,15 +9,14 @@ import { gameOf } from "./stage"
  * so that the rules of before and of now can be laid side by side.
  */
 
-/** Each fight, and the step at which it hit by the rules of before. */
+/** Each fight, and the step at which it hit, or somebody wound up, by the rules of before. */
 const HITS: Readonly<Record<string, readonly [fight: string, step: number]>> = {
+  beams: ["3-haste-atticBeams-0-2-0", 207],
   climb: ["1-haste-crookedClimb-3-3-0", 1158],
-  hoard: ["4-haste-guardedHoard-0-5-1", 933],
   nib: ["2-haste-inkDrip-1-2-3", 248],
-  well: ["5-haste-pageWell-4-2-0", 1177],
 }
 const BEFORE = 130
-const AFTER = 20
+const AFTER = 50
 
 const hitOf = (fight: string, step: number) => (): Scene => {
   const room = hasty.get(fight)
