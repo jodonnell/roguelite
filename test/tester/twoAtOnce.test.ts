@@ -1,4 +1,7 @@
 import { expect, it } from "vitest"
+import { createOldFamily } from "@/test/sim/family"
+import { troublesAfter } from "./after"
+import { watchBars } from "./bars"
 import { HANDS } from "./hands"
 import { createMishaps } from "./mishaps"
 import { watchAll } from "./onwards"
@@ -26,17 +29,24 @@ it.each(Array.from({ length: SEEDS }, (_, i) => FROM + i))(
     run.hero.health = run.stats.health
     let play = HANDS[hands](keeper)
     const all = watchAll(run)
+    const bars = watchBars()
     const mishaps = createMishaps({ random: seed + 1 })
     for (let i = 0; i < STEPS && run.endingSteps < 260; i += 1) {
       if (mishaps.step(run)) all.look()
       step(run, play(run))
       all.look()
+      bars.look(run)
       const next = goOn(run)
       if (next === run) continue
       all.goOn(next)
       run = next
       play = HANDS[hands](keeper)
     }
-    expect(all.troubles(), mishaps.told.slice(-5).join(", ")).toEqual([])
+    const troubles = [
+      ...all.troubles(),
+      ...bars.troubles(),
+      ...troublesAfter(createOldFamily(seed), run),
+    ]
+    expect(troubles, mishaps.told.slice(-5).join(", ")).toEqual([])
   },
 )
