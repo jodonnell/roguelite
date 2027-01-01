@@ -71,10 +71,13 @@ What is outside the windows is different in each part too. The halls of the lord
 - **`cellarBend`:** one ledge is a cell longer. A foe that was pulled onto the ledge over it stood where the rules thought
   nobody gets to.
 - **The Stenotaph's test:** its bots fight with other seeds. Two of the fights had become so long that the test ran out of time at GitHub.
+- **`ideas.test.ts`** looks at 16 castles instead of 8, as by bad luck the last lord had no idea in any of the 8.
 - **The small door:** a run through it begins in the small house for every seed. Before, a few began on the porch.
 - **`siege.test.ts`:** the test of open gates takes a room that isn't before a lord, as a great door is shut from the start.
 - **`climb.test.ts`:** how bold the last fights of the last part have to be went from 0.8 to 0.75. One castle was at 0.8 exactly.
-- **`quirks/castle/castle.ts`:** the beekeeper who exaggerates begins with its first castle again.
+- **`quirks/castle/castle.ts`:** the beekeeper who exaggerates begins with its first castle again, and the
+  warhorse who hears a waltz with its tenth. On the roofs the bot wins about every second castle with that quirk, and gets lost in
+  the others, most often in `twinTowers`.
 
 ## Weak points
 
