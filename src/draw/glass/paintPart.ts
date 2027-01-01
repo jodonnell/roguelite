@@ -6,6 +6,7 @@
  */
 
 import type { Painted } from "./brush"
+import { isLit } from "./lit"
 
 /** Tells which pane a place in a shape belongs to: any number for each. */
 type Cut = (x: number, y: number) => number
@@ -256,6 +257,8 @@ export type Cuts = Readonly<{
   top: number
   /** What `window.ts` needs to know of its shapes. */
   shapes: readonly PaintedShape[]
+  /** It is lighter than other glass, and has a rim of light on its upper side. */
+  isLit?: boolean
 }>
 
 /** The outline of a shape in small steps, and what is burnt into it. */
@@ -310,7 +313,7 @@ export function* cutGlass(glass: Glass): Pieces<Cuts> {
     curve: curves[i],
     painted: painted ?? plainlyPainted(curves[i]),
   }))
-  return { ...cuts, shapes }
+  return { ...cuts, shapes, isLit: isLit(glass) }
 }
 
 export const clamp = (value: number) => Math.max(0, Math.min(1, value))

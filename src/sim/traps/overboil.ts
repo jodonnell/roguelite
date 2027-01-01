@@ -1,4 +1,6 @@
 import type { Box } from "@/src/sim/body"
+import { CELL } from "@/src/sim/grid"
+import { RISE_GRAVITY, startMove } from "@/src/sim/hero"
 import { around, farOf, type Trap, type TrapKind, turnTo } from "./trap"
 
 const IDLE_STEPS = 170
@@ -11,6 +13,8 @@ const RISE = 2.6
 const SINK = 4
 const DRAIN = 9
 const FULL_STEPS = 80
+/** Whom it burns it spits out, to so high over its brim. */
+const SPIT_OVER = 2.5 * CELL
 /** Only what is deeper than this burns: a wet toe does no harm. */
 const SKIN = 14
 const TAP = 34
@@ -19,7 +23,7 @@ const isTurnedOff = ({ count }: Trap) => count < 0
 
 /**
  * A pot that boils over, and fills the room below it with hot soup. One can climb
- * ahead of it, or turn off the tap. Then what was in there with the foes sinks.
+ * ahead of it, or turn off the tap. Whom it catches it burns once, and spits out. Then what was in there with the foes sinks.
  */
 export const overboil: TrapKind = {
   name: "Overboil",
@@ -58,6 +62,15 @@ export const overboil: TrapKind = {
         if (moodSteps >= REST_STEPS) turnTo(trap, run, "idle")
         break
     }
+  },
+  // It is faster than any climber, so nobody has to fight their way up through it.
+  onCatch({ box }, { hero, stats }) {
+    if (stats.dashIsSafe && hero.move === "dash") return
+    if (hero.move === "plunge") startMove(hero, "free")
+    const high = Math.max(0, hero.y - box.top + SPIT_OVER)
+    hero.vy = -Math.sqrt(2 * RISE_GRAVITY * stats.gravity * high)
+    hero.isGrounded = false
+    hero.isJumping = false
   },
   harms: ({ box, at }) =>
     at > SKIN ? [{ ...box, top: box.bottom - at + SKIN }] : [],

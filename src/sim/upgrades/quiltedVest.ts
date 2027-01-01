@@ -11,7 +11,7 @@ export const quiltedVest: Upgrade = {
   place: 0,
   levels: 5,
   cost: 60,
-  growth: 1.35,
+  growth: 1.2,
   change(stats, level) {
     stats.harm -= upTo(STEPS, level)
   },

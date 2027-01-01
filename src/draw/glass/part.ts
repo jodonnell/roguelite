@@ -22,7 +22,7 @@ import { createThread } from "./thread"
 import { createNear } from "./near"
 import { canPack, pack, unpack } from "./pack"
 import { createPreloader, type Work } from "./preloader"
-import { makeHalosAhead } from "./halo"
+import { lacksHalo, makeHalosAhead } from "./halo"
 import { isShown } from "./shown"
 import { createSketch } from "./sketch"
 import { paintCuts } from "./window"
@@ -204,6 +204,9 @@ const WORK = {
   page: { ms: 9, mostSent: 3e6 },
   run: { ms: 3, unseenMs: 1, mostSent: 5e5 },
 } satisfies Record<string, Work>
+
+/** Whether something is seen that isn't painted yet. */
+export const lacksGlass = () => preloader.isLacking() || lacksHalo()
 
 /** Goes on painting what is wanted. Called once in each frame. */
 export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {

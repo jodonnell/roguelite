@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { HeroName } from "@/src/sim/heroes"
 import { mightOf } from "@/src/sim/finds/harm"
 import { launch, type ShotLook } from "@/src/sim/shots"
@@ -53,8 +54,8 @@ export const scatter = (
       gravity: 0,
       x,
       y,
-      vx: way * Math.cos(turn) * speed,
-      vy: Math.sin(turn) * speed - 2,
+      vx: way * cosOf(turn) * speed,
+      vy: sinOf(turn) * speed - 2,
     })
   }
 }

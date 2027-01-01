@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { isHunter } from "@/src/sim/hunter/hunter"
 import { kindOf } from "@/src/sim/stepFoes"
 import { stagger } from "@/src/sim/furniture/fight"
@@ -41,7 +42,7 @@ export const createFriend = (): Friend => ({
 
 const placeOf = ({ hero, step }: Run) => ({
   x: hero.x - hero.facing * BEHIND,
-  y: hero.y - OVER + Math.sin(step / 38) * 9,
+  y: hero.y - OVER + sinOf(step / 38) * 9,
 })
 
 /** Those whom it can catch: a boss has had its coffee. */
