@@ -54,6 +54,16 @@
  *                                   all that it can, by what was spent before
  *   npm run balance fair            how many seconds each kind of foe takes, for the table in
  *                                   src/sim/fairSeconds.ts. `gold` tells how fair it is
+ *   npm run balance me              how like a player who was watched each level is, in the
+ *                                   first part and at its lord, with what that player had.
+ *                                   `me player '{"care":2}'` tries other knobs of `player`
+ *   npm run balance journey         run after run as that player would: how many until each
+ *                                   lord is met and beaten, what fells it, how it does with
+ *                                   each hero, and what comes home. `runs=40` plays so many
+ *                                   of each family, `timid` goes home with the first upgrade,
+ *                                   and `JOURNEY_LOG=file` keeps all runs
+ *   npm run balance tries           how often that player has to fight each lord until it has
+ *                                   learnt to beat him, and how long the fights are
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
@@ -64,18 +74,21 @@
  * With the name of a spell after `spells`, only that one is measured.
  * With `greedy` or `timid` after `legacies`, nobody goes home, or each as soon as it has
  * enough for an upgrade. Without, they go once they have, and half of their health is gone.
+ * `BOT_OUT=name` in front of it lets two of these run at once.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
-import { createHash } from "node:crypto"
-import { readdirSync, readFileSync } from "node:fs"
+import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
+import { waysFolder } from "./botWays.mjs"
+// It lets Node read the code of the game as it is.
+import "../test/setup/load.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
-const outDir = `${root}node_modules/.cache/bot`
+const outDir = `${root}node_modules/.cache/${process.env.BOT_OUT ?? "bot"}`
 /** What families have spent as they come to each part, and how many heirs they have lost. */
 const FAMILIES = {
   young: [
@@ -90,6 +103,9 @@ const FAMILIES = {
     gone: 20,
   })),
 }
+
+/** What the player who was watched had spent, about, as it first met a lord. */
+const FOR_FIRST_LORD = 1500
 
 const sections = [
   "legacies",
@@ -123,6 +139,9 @@ const sections = [
   "gold",
   "fair",
   "pacing",
+  "me",
+  "journey",
+  "tries",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
 const isWanted = (name) => wanted.length === 0 || wanted.includes(name)
@@ -280,6 +299,12 @@ const BOSSES = [
   "recordHall",
   "lastWill",
 ]
+// The rules import each other in circles, and have to be loaded from this end.
+await import("../src/sim/run.ts")
+const { partOfLord } = await import("../src/sim/parts.ts")
+const PART_OF = Object.fromEntries(
+  BOSSES.map((room) => [room, Math.max(0, partOfLord(room))]),
+)
 const boss = BOSSES.find((room) => process.argv.includes(room))
 /** With five parts, a run of theirs takes long to play. */
 const MOST_HEIRS = 16
@@ -289,24 +314,9 @@ await build({
   logLevel: "error",
   build: { ssr: "test/bot/worker.ts", outDir, emptyOutDir: true },
 })
-/** Whatever the ways through rooms come from: they are kept while it is the same. */
-const WAYS_FROM = [
-  ...["body", "grid", "hero", "slopes", "stepFurniture"].map(
-    (name) => `src/sim/${name}.ts`,
-  ),
-  ...["src/sim/rooms", "src/sim/furniture", "src/sim/heroes"].flatMap((dir) =>
-    readdirSync(`${root}${dir}`)
-      .filter((name) => name.endsWith(".ts"))
-      .map((name) => `${dir}/${name}`),
-  ),
-  "test/bot/ways.ts",
-  "test/bot/ledges.ts",
-  "test/sim/rooms/tries.ts",
-  "test/sim/movers.ts",
-]
-const mark = createHash("sha1")
-for (const file of WAYS_FROM) mark.update(readFileSync(`${root}${file}`))
-process.env.BOT_WAYS = `${root}node_modules/.cache/bot-ways/${mark.digest("hex")}`
+process.env.BOT_WAYS = waysFolder(root)
+
+const { habitsOf } = await import("../test/bot/habits.ts")
 
 const workers = Array.from(
   { length: availableParallelism() },
@@ -2035,6 +2045,313 @@ if (isWanted("pacing")) {
       .map((win) => win || `over ${MOST}`)
       .sort((a, b) => (Number(a) || 99) - (Number(b) || 99))
       .join(", ")}.`,
+  )
+}
+
+/** What a player did with the same starts, on 2027-01-01, as far as it was counted. */
+const WATCHED = {
+  ways: {
+    bellguard: ["1 of 1", 310, 1.9, 25, 11.2, "7%"],
+    magpie: ["0 of 2", 68, 4.4, 84, 6.6, "20%"],
+    miller: ["0 of 1", 206, 4.1, 70, 3.8, "26%"],
+    foxglove: ["0 of 1", 238, 3.0, 30, 3.3, "12%"],
+  },
+  lord: ["0 of 1", "45%", 64, 8.4, "33%", "44%", "57%", "25%"],
+  habits: ["12 20 35", "33%", 2.8, "32%", "19%"],
+}
+
+if (isWanted("me")) {
+  const levels = ["player", "beginner", "decent", "expert"]
+  const named = levels.filter((level) => process.argv.includes(level))
+  const who = named.length > 0 ? named : levels
+  const starts = Object.keys(WATCHED.ways)
+  const knobs = JSON.parse(
+    process.argv.find((word) => word.startsWith("{")) ?? "{}",
+  )
+  const jobs = who.flatMap((level) =>
+    [...starts, "lord"].flatMap((what) => {
+      // The good ones are only there to compare, and castles take long.
+      const isGood = level === "decent" || level === "expert"
+      if (isGood && what !== "bellguard" && what !== "lord") return []
+      const count = what === "lord" ? 6 : what === "bellguard" ? 3 : 2
+      const more = level === "player" ? 3 : 1
+      return Array.from({ length: count * more * times }, (_, i) => ({
+        kind: "me",
+        what,
+        level,
+        knobs: level === "player" ? knobs : undefined,
+        random: 1000 + i * 7919,
+      }))
+    }),
+  )
+  const all = await playAll(jobs)
+  const listOf = (level, is) =>
+    all.filter((_, i) => jobs[i].level === level && is(jobs[i].what))
+  const seconds = (list) => round(mean(list.map(({ steps }) => steps / 60)))
+  const tell = (list, ...names) => {
+    const habits = habitsOf(list)
+    return names.map((name) =>
+      name.includes("minute") || name.includes("second")
+        ? round(habits[name], 1)
+        : percent(habits[name]),
+    )
+  }
+  const rowsOf = (heads, rows) =>
+    rows.map((row) => Object.fromEntries(heads.map((h, i) => [h, row[i]])))
+  const ways =
+    "start,who,at the lord,seconds,hits a minute,health a minute,felled a minute,swings missed"
+  print(
+    "Through the first part, until it falls or is at the door of the lord",
+    rowsOf(
+      ways.split(","),
+      starts.flatMap((start) => [
+        [start, "THE PLAYER", ...WATCHED.ways[start]],
+        ...who.flatMap((level) => {
+          const list = listOf(level, (what) => what === start)
+          if (list.length === 0) return []
+          const row = [
+            start,
+            level,
+            `${list.filter(({ isThere }) => isThere).length} of ${list.length}`,
+            seconds(list),
+            ...tell(
+              list,
+              "hits a minute",
+              "health a minute",
+              "felled a minute",
+              "swings that missed",
+            ),
+          ]
+          return [row]
+        }),
+      ]),
+    ),
+  )
+  const lord =
+    "who,won,taken off,seconds,hits a minute,from behind,swings at iron,far away,near it when open"
+  print(
+    "The Tollcrab, from its door on and with 88 health",
+    rowsOf(lord.split(","), [
+      ["THE PLAYER", ...WATCHED.lord],
+      ...who.map((level) => {
+        const list = listOf(level, (what) => what === "lord")
+        return [
+          level,
+          `${list.filter(({ isWon }) => isWon).length} of ${list.length}`,
+          percent(mean(list.map(({ left }) => 1 - left))),
+          seconds(list),
+          ...tell(
+            list,
+            "hits a minute",
+            "hit from behind",
+            "swings at iron",
+            "far from a lord",
+            "near an open lord",
+          ),
+        ]
+      }),
+    ]),
+  )
+  const habits =
+    "who,steps to answer a wind-up,never answered,presses a second,hit while it swung,hit from behind"
+  print(
+    "Habits, in all of these",
+    rowsOf(habits.split(","), [
+      ["THE PLAYER", ...WATCHED.habits],
+      ...who.map((level) => {
+        const list = listOf(level, () => true)
+        const answers = list.flatMap((one) => one.answers)
+        const given = answers.filter(Number.isFinite).sort((a, b) => a - b)
+        const at = (part) => given[Math.floor(given.length * part)]
+        return [
+          level,
+          `${at(0.25)} ${at(0.5)} ${at(0.75)}`,
+          ...tell(
+            list,
+            "wind-ups without an answer",
+            "presses a second",
+            "hit while it swung",
+            "hit from behind",
+          ),
+        ]
+      }),
+    ]),
+  )
+}
+
+if (isWanted("journey")) {
+  const levels = ["player", "beginner", "decent", "expert"]
+  const [level = "player"] = levels.filter((one) => process.argv.includes(one))
+  const most = numberAfter("runs=", 30)
+  const greed = ["greedy", "timid"].find((one) => process.argv.includes(one))
+  const word = process.argv.find((one) => one.startsWith("{"))
+  const jobs = Array.from({ length: 12 * times }, (_, i) => ({
+    kind: "journey",
+    seed: 100 + i * 104729,
+    level,
+    most,
+    greed,
+    knobs: word && JSON.parse(word),
+  }))
+  const families = await playAll(jobs)
+  const log = process.env.JOURNEY_LOG
+  if (log) writeFileSync(log, JSON.stringify(families))
+  const trips = families.flat()
+  const seconds = (list, key) => mean(list.map((one) => one[key]))
+  const firstWith = (key, at) =>
+    families.map((all) => {
+      const i = all.findIndex((trip) => trip[key].includes(at))
+      return i < 0 ? Infinity : i + 1
+    })
+  const tellFirst = (firsts) => {
+    const done = firsts.filter(Number.isFinite)
+    const mid = middle(firsts)
+    return `${done.length} of ${firsts.length}, ${mid === Infinity ? `middle over ${most}` : `middle ${mid}`}${done.length > 0 ? `, soonest ${Math.min(...done)}` : ""}`
+  }
+  print(
+    `${level}: ${families.length} games of up to ${most} runs. After how many runs each lord is met, and beaten`,
+    FAMILIES.young.flatMap((_, at) => {
+      const here = trips.filter(({ part }) => part === at)
+      const met = trips.filter((trip) => trip.met.includes(at))
+      if (here.length + met.length === 0) return []
+      return {
+        part: at + 1,
+        met: tellFirst(firstWith("met", at)),
+        beaten: tellFirst(firstWith("beat", at)),
+        "won, of all fights": `${met.filter((trip) => trip.beat.includes(at)).length} of ${met.length}`,
+        "runs that end here": here.length,
+        "fell here by": killersOf(here),
+      }
+    }),
+  )
+  const fights = trips.flatMap((trip) => trip.fights)
+  print(
+    "Each fight with a lord",
+    countBy(fights, ({ lord }) => lord).map(([lord, list]) => {
+      const won = list.filter(({ left }) => left === 0)
+      const all = sum(list.map((fight) => fight.seconds))
+      return {
+        lord,
+        fights: list.length,
+        won: percent(won.length / list.length),
+        "taken off": percent(mean(list.map(({ left }) => 1 - left))),
+        seconds: round(seconds(list, "seconds")),
+        "seconds, won": round(seconds(won, "seconds")),
+        "nothing counts": percent(sum(list.map((one) => one.shut)) / all),
+        "it is far off": percent(sum(list.map((one) => one.away)) / all),
+      }
+    }),
+  )
+  print(
+    "Each hero",
+    countBy(trips, ({ hero }) => hero).map(([hero, list]) => {
+      const met = list.filter((trip) => trip.met.includes(0))
+      return {
+        hero,
+        runs: list.length,
+        "at the first lord": percent(met.length / list.length),
+        "past it": percent(part(list, ({ beat }) => beat.includes(0))),
+        "came home": percent(part(list, ({ ending }) => ending === "home")),
+        minutes: round(seconds(list, "minutes"), 1),
+        "gold home": round(mean(list.map(({ brought }) => brought))),
+      }
+    }),
+  )
+  const steps = [0, 5, 10, 15, 20, 30, 40, 60].filter((from) => from < most)
+  print(
+    "What comes home",
+    steps.map((from, i) => {
+      const to = Math.min(steps[i + 1] ?? most, most)
+      const list = families.flatMap((all) => all.slice(from, to))
+      const bought = mean(
+        families.map(
+          (all) =>
+            (all[Math.min(to, all.length - 1)]?.upgrades ?? 0) -
+            (all[from]?.upgrades ?? 0),
+        ),
+      )
+      const count = Math.min(to, most - 1) - from
+      return {
+        runs: `${from + 1} to ${to}`,
+        "gold found": round(middle(list.map(({ gold }) => gold))),
+        "gold home": round(middle(list.map(({ brought }) => brought))),
+        "came home": percent(part(list, ({ ending }) => ending === "home")),
+        "nothing home": percent(part(list, ({ brought }) => brought === 0)),
+        "upgrades a run": round(bought / count, 1),
+        minutes: round(seconds(list, "minutes"), 1),
+        "at the first lord": percent(part(list, ({ met }) => met.includes(0))),
+      }
+    }),
+  )
+}
+
+if (isWanted("tries")) {
+  const levels = ["player", "beginner", "decent", "expert"]
+  const [level = "player"] = levels.filter((one) => process.argv.includes(one))
+  const word = process.argv.find((one) => one.startsWith("{"))
+  const knobs = word && JSON.parse(word)
+  const most = 8
+  const cases = BOSSES.filter((one) => one === (boss ?? one)).map((room) => ({
+    room,
+    spent: Math.max(FOR_FIRST_LORD, FAMILIES.young[PART_OF[room]].spent),
+  }))
+  const jobs = cases.flatMap(({ room, spent }) =>
+    runs(9, { spent, level, boss: room, knobs }).map(({ setting }) => ({
+      kind: "tries",
+      setting,
+      spent,
+      most,
+    })),
+  )
+  const all = await playAll(jobs)
+  const size = jobs.length / cases.length
+  print(
+    `${level}: how often each lord is fought until he is beaten, at most ${most} times`,
+    cases.map(({ room, spent }, i) => {
+      const games = all.slice(i * size, (i + 1) * size)
+      const fights = games.flat()
+      const won = fights.filter(({ left }) => left === 0)
+      const time = sum(fights.map((fight) => fight.seconds))
+      const tries = games.map((list) =>
+        list.at(-1).left === 0 ? list.length : Infinity,
+      )
+      const mid = middle(tries)
+      return {
+        room,
+        "gold spent": spent,
+        "beaten at last": `${won.length} of ${games.length}`,
+        "fights, in the middle": mid === Infinity ? `over ${most}` : mid,
+        "won at once": tries.filter((count) => count === 1).length,
+        "won, of all fights": percent(won.length / fights.length),
+        // One that was won counts as won in those that weren't fought any more.
+        "taken off in fight 1, 2, 4, 8": [1, 2, 4, 8]
+          .map((n) => mean(games.map((list) => 1 - (list[n - 1]?.left ?? 0))))
+          .map(percent)
+          .join(" "),
+        seconds: round(mean(fights.map((fight) => fight.seconds))),
+        "seconds, won": round(mean(won.map((fight) => fight.seconds))),
+        "nothing counts": percent(sum(fights.map((one) => one.shut)) / time),
+        "it is far off": percent(sum(fights.map((one) => one.away)) / time),
+      }
+    }),
+  )
+  print(
+    "The same by hero. What counts is how much of a lord is taken off in a fight",
+    HEROES.flatMap((hero) => {
+      const games = all.filter((_, i) => jobs[i].setting.heir.hero === hero)
+      const fights = games.flat()
+      if (fights.length === 0) return []
+      const first = games.map(([fight]) => 1 - fight.left)
+      return {
+        hero,
+        fights: fights.length,
+        won: fights.filter(({ left }) => left === 0).length,
+        "lords beaten at last": `${games.filter((list) => list.at(-1).left === 0).length} of ${games.length}`,
+        "taken off in the first fight": percent(mean(first)),
+        "taken off": percent(mean(fights.map(({ left }) => 1 - left))),
+        seconds: round(mean(fights.map((fight) => fight.seconds))),
+      }
+    }),
   )
 }
 

@@ -12,6 +12,7 @@ import { CELL } from "@/src/sim/grid"
 import { harmOf } from "@/src/sim/help"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { Input } from "@/src/sim/input"
 import {
   type Ancestor,
   buy,
@@ -64,7 +65,8 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { PROPS } from "@/src/sim/props"
 import { HANDS } from "../tester/hands"
 import { daresToCall } from "./fleeing"
-import { createBot, type LevelName, LEVELS } from "./bot"
+import { beginRun, createMemory, type Memory } from "./learning"
+import { createBot, type Level, type LevelName, LEVELS } from "./bot"
 
 type Visit = {
   room: RoomName
@@ -317,6 +319,8 @@ export type Setting = Readonly<{
   /** How much gold the family lacks for what it wants next, and when it goes home. */
   lacks?: number
   greed?: Greed
+  /** It looks into all rooms before it goes to the lord, and never goes home. */
+  looksAround?: boolean
   /** The farthest part that the family has come to. */
   deepest?: number
   /**
@@ -337,6 +341,12 @@ export type Setting = Readonly<{
   remembered?: Remembered
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
+  /** What is to be tried out with this level. */
+  knobs?: Partial<Level>
+  /** What it has learnt by now, if it learns. It learns more meanwhile. */
+  memory?: Memory
+  /** Sees each step that it has played. */
+  watch?: (run: Run, input: Input) => void
   /** What is to be known of the castle before anybody has done anything in it. */
   look?: (run: Run) => unknown
 }>
@@ -348,6 +358,11 @@ const healthOfBosses = (run: Run) =>
   run.rooms[run.castle.boss].foes
     .filter(({ kind }) => kindOf(kind).isBoss)
     .reduce((sum, { health }) => sum + health, 0)
+
+export const levelOf = ({
+  level,
+  knobs,
+}: Pick<Setting, "level" | "knobs">): Level => ({ ...LEVELS[level], ...knobs })
 
 export const startWith = ({
   random,
@@ -398,7 +413,10 @@ const RISKY: Readonly<Record<Exclude<Greed, "greedy">, number>> = {
   timid: 2,
 }
 
-/** Whoever is strong enough, and comes by its bell, calls the hunter. */
+/**
+ * Whoever is strong enough, and comes by its bell, calls the hunter. One that learns
+ * doesn't: the player who was watched never did, and it would lose that again and again.
+ */
 const ring = (run: Run) => {
   const bell = run.rooms[run.at].pieces.find(({ kind }) => kind === "purseBell")
   if (bell && canCall(run) && daresToCall(run)) callHunter(run, bell)
@@ -407,12 +425,13 @@ const ring = (run: Run) => {
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
-  const { random, heir, level, levels } = setting
+  const { random, heir, levels } = setting
   const { lacks, greed = "sensible", deepest = 0 } = setting
   let run = startWith(setting)
   const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
   const keeper = { random: seedRandom(random + 7) }
+  beginRun(setting.memory, heir.hero)
   const visits: Visit[] = []
   const hurts: Hurt[] = []
   const met: Record<string, number> = {}
@@ -431,19 +450,22 @@ export const playRun = (setting: Setting) => {
     const bot = createBot(
       run,
       setting.isRunner
-        ? { ...LEVELS[level], isRunner: true, isHurried: true }
-        : LEVELS[level],
+        ? { ...levelOf(setting), isRunner: true, isHurried: true }
+        : levelOf(setting),
       keeper,
       setting.hasLures,
       undefined,
-      lacks === undefined || greed === "greedy"
-        ? null
-        : {
-            // A blueprint is lost in a fall, so it is worth it as well.
-            isWorthIt: () => run.gold >= lacks || run.gear.prints.length > 0,
-            isRisky: () => partOfHealth(run) < RISKY[greed],
-            isShy: run.part >= deepest,
-          },
+      setting.looksAround
+        ? { isWorthIt: () => false, isRisky: () => false, isShy: true }
+        : lacks === undefined || greed === "greedy"
+          ? null
+          : {
+              // A blueprint is lost in a fall, so it is worth it as well.
+              isWorthIt: () => run.gold >= lacks || run.gear.prints.length > 0,
+              isRisky: () => partOfHealth(run) < RISKY[greed],
+              isShy: run.part >= deepest,
+            },
+      setting.memory,
     )
     const here = new Map<number, Visit>()
     const fought = new Set<number>()
@@ -496,9 +518,11 @@ export const playRun = (setting: Setting) => {
         if (bossSteps === 0) healthAtBoss = partOfHealth(run)
         if (!run.way) bossSteps += 1
       }
-      if (hunter && !hunter.isCalled) ring(run)
+      if (hunter && !hunter.isCalled && !levelOf(setting).learns) ring(run)
       const striking = new Set(strikingIn(run))
-      stepRun(run, bot.input())
+      const input = bot.input()
+      stepRun(run, input)
+      setting.watch?.(run, input)
       for (const id of strikingIn(run)) striking.add(id)
       visit.steps += 1
       visit.isCleared = isWon(run.rooms[at])
@@ -913,6 +937,7 @@ const lackOf = (legacy: Legacy) => {
  */
 export const playCandles = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const heirs: { lit: number; upgrades: number; result: Result }[] = []
   while (heirs.length < most && legacy.brightest < candleNames.length) {
     const [heir] = drawHeirs(legacy, undefined, legacy.deeds)
@@ -930,6 +955,7 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
       prints: knownPrints(legacy.gear),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
     })
     endRun(legacy, run)
     chronicle(legacy, run.deeds.done)
@@ -948,6 +974,7 @@ const isNewTo = ({ family }: Legacy, { hero }: Heir) =>
  */
 export const playHen = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const heirs: {
     gold: number
     steps: number
@@ -984,6 +1011,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       luck: luckNow(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
     })
     endRun(legacy, run)
     chronicle(legacy, run.deeds.done)
@@ -1009,8 +1037,14 @@ export const playLegacy = (
   boss?: RoomName,
   isPlain = false,
   greed?: Greed,
+  more: Readonly<{
+    knobs?: Setting["knobs"]
+    /** Gives who looks at each step of the next run. */
+    watch?: () => Setting["watch"]
+  }> = {},
 ) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const results: Result[] = []
   let earned = 0
   while (results.length < most && legacy.wins === 0) {
@@ -1039,7 +1073,10 @@ export const playLegacy = (
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
       greed,
+      knobs: more.knobs,
+      watch: more.watch?.(),
     })
     endRun(legacy, run)
     const { gold: brought } = legacy.family[legacy.family.length - 1]
@@ -1090,6 +1127,7 @@ const onTheWay = (result: Result): OnTheWay => {
  */
 export const playWay = (seed: number, level: LevelName, most: number) => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const heirs = []
   while (heirs.length < most) {
     const gone = legacy.family.length
@@ -1108,6 +1146,7 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
+      memory,
       hoard: legacy.hoard,
       remembered: legacy.remembered,
       until: "beaten",
