@@ -699,7 +699,7 @@ export const hundredwight: FoeGlass = {
     // On one leg, with both arms out, as on a wall that is too narrow.
     "rest reels": {
       pose: {
-        ...arms(1.5, 1.5, 0.15),
+        ...arms(1.1, 1.1, -0.6),
         brow: { y: -7 },
         nearLeg: { turn: -0.55 },
       },
