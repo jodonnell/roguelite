@@ -11,7 +11,7 @@ export const SOOT = { half: 1.4 * CELL, high: 4.6 * CELL }
 export const SWELL_STEPS = 30
 export const PUFF_STEPS = 24
 /** So long it stays stopped up after the last of them has coughed. */
-export const CHOKE_STEPS = SWELL_STEPS + PUFF_STEPS + 40
+const CHOKE_STEPS = SWELL_STEPS + PUFF_STEPS + 40
 /** So many steps a cough takes for each cell of the flue: a hero who runs is as fast. */
 const STEPS_A_CELL = 16
 /** Those so near cough at once. */

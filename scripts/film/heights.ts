@@ -143,4 +143,19 @@ export const heightsFilms = {
     },
     steps: 300,
   }),
+  "heights-ferry": onRoofs({
+    room: "dryDock",
+    at: [16, 11],
+    foes: [
+      ["sloshpot", 30, 13],
+      ["biter", 33, 8],
+      ["buttress", 52, 11],
+    ],
+    press: (at, { hero }) => ({
+      right: at > 10 && hero.x < 22.5 * CELL,
+      jump: at > 120 && at < 134,
+      attack: at > 130 && at % 24 < 3,
+    }),
+    steps: 260,
+  }),
 }

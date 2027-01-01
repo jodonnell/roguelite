@@ -3,6 +3,7 @@ import type { Character } from "./character"
 import { ironingDay } from "./ironingDay"
 import { dollsHouse } from "./dollsHouse"
 import { chimneyRow } from "./chimneyRow"
+import { dryDock } from "./dryDock"
 import { vaneRoof } from "./vaneRoof"
 import { countingRoom } from "./countingRoom"
 import { writingMachine } from "./writingMachine"
@@ -99,6 +100,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   ironingDay,
   dollsHouse,
   chimneyRow,
+  dryDock,
   vaneRoof,
   countingRoom,
   writingMachine,

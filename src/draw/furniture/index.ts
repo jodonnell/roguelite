@@ -77,6 +77,7 @@ import { towerClock } from "./towerClock"
 import { chimneyPot } from "./chimneyPot"
 import { countingBeads } from "./countingBeads"
 import { oldVane } from "./oldVane"
+import { airFerry } from "./airFerry"
 import { jackdawNest } from "./jackdawNest"
 import { seesaw } from "./seesaw"
 import { typeKey } from "./typeKey"
@@ -283,6 +284,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   chimneyPot,
   countingBeads,
   oldVane,
+  airFerry,
   jackdawNest,
   seesaw,
   typeKey,

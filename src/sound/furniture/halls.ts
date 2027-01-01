@@ -90,6 +90,19 @@ export const halls: Sounds = {
     })
     knock(synth, { pitch: 1047, loud: 0.3, after: 0.08 })
   },
+  /** A small ship's bell, twice. */
+  "airFerry rings"(synth) {
+    for (const after of [0, 0.24]) {
+      tone(synth, { from: 784, to: 784, length: 0.3, loud: 0.26, after })
+      tone(synth, { from: 1976, to: 1976, length: 0.12, loud: 0.1, after })
+    }
+  },
+  "airFerry casts"(synth) {
+    squeak(synth, { from: 220, to: 330, attack: 0.1, loud: 0.14, length: 0.3 })
+  },
+  "airFerry lands"(synth) {
+    knock(synth, { pitch: 110, loud: 0.4 })
+  },
   "oldVane spins"(synth) {
     squeak(synth, { from: 330, to: 660, attack: 0.05, loud: 0.16, length: 0.2 })
     for (const after of [0.1, 0.32, 0.56, 0.84]) {
