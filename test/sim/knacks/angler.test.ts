@@ -1,3 +1,4 @@
+import { takeUp } from "../weapons/wield"
 import { describe, expect, it } from "vitest"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
@@ -216,12 +217,9 @@ describe("the oar", () => {
     expect(byThrow).toBeGreaterThan(4 * byOar)
   })
 
-  it("isn't needed for it: a weapon that was found does it too", () => {
+  it("isn't needed for it: another weapon does it too", () => {
     const run = start()
-    const { x, y } = run.hero
-    run.rooms[run.at].stands.push({ x, y, weapon: "ladle" })
-    play(run, { up: true }, 1)
-    play(run, {}, 5)
+    takeUp(run, "ladle")
     still(run, "candleback", 1.6)
     swing(run)
     expect(boatOf(run)).toEqual(["foe"])

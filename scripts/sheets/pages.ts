@@ -11,7 +11,8 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { candleNames } from "@/src/sim/candles"
 import { deedNames } from "@/src/sim/deeds"
 import { findNames } from "@/src/sim/finds"
-import { pieceNames } from "@/src/sim/gear"
+import { type PieceName, pieceNames } from "@/src/sim/gear"
+import { wearOwn } from "@/src/sim/gear/wardrobe"
 import { OPENING } from "@/src/session/opening"
 import { allGlass, nextFrame, paintAll, type Wanted } from "./glass"
 import { createHands, gameWith } from "./hands"
@@ -56,13 +57,50 @@ export const layPages = async (
       })
     }
   }
-  // Every second piece was found, in all tiers.
-  legacy.gear.has = Object.fromEntries(
-    pieceNames.filter((_, i) => i % 2).map((name, i) => [name, i % 5]),
+  // Some pieces were made, of some there is a blueprint, and of some there is neither.
+  const printed = pieceNames.filter((_, i) => i % 5 < 3)
+  legacy.gear.prints = Object.fromEntries(
+    printed.map((name, i) => [name, i % 3 ? [i % 2] : [0, 1]]),
   )
+  legacy.gear.has = Object.fromEntries(
+    printed.filter((_, i) => i % 3 === 0).map((name) => [name, 0]),
+  )
+  for (const name of Object.keys(legacy.gear.has).slice(0, 3)) {
+    wearOwn(legacy.gear, name as PieceName)
+  }
   const heirs = drawHeirs(legacy)
   const run = emptyHall(heirs[1].hero)
   Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
+  // The hunter has the gold of the last one, and had that of others before.
+  const kept = [...legacy.family.slice(-2), heirs[1]].map(({ hero, name }) => ({
+    hero,
+    name,
+    gold: 412,
+  }))
+  legacy.hoard = {
+    ...legacy.hoard,
+    gold: 1340,
+    kept,
+    felled: 5,
+    taken: 2240,
+    returned: [{ name: legacy.family[0].name, gold: 900 }],
+  }
+  legacy.family.push({
+    ...heirs[1],
+    gold: 0,
+    rooms: 7,
+    hasWon: false,
+    taken: 412,
+  })
+  const fallen: typeof run = {
+    ...run,
+    ending: "fallen",
+    felledBy: { type: "foe", kind: "vespergilt", isChampion: false },
+  }
+  run.gear.prints = [
+    { piece: "knockerCap", tier: 0 },
+    { piece: "quoitCuff", tier: 1 },
+  ]
   const dealt = emptyHall(heirs[0].hero)
   dealt.finds.offer = {
     picks: 1,
@@ -102,17 +140,9 @@ export const layPages = async (
         refusals: 0,
       },
     },
-    keep: {
-      screen: {
-        name: "keep",
-        brought: pieceNames.slice(0, 5).map((piece, tier) => ({ piece, tier })),
-        picks: 2,
-        chosen: 1,
-        kept: [3],
-        doneSteps: 0,
-      },
+    summary: {
+      screen: { name: "summary", run: fallen, hasLight: true, opened: [] },
     },
-    summary: { screen: { name: "summary", run, hasLight: true, opened: [] } },
     pause: { screen: { name: "run", run, isPaused: true, bought: [] } },
     cards: { screen: { name: "run", run: dealt, isPaused: false, bought: [] } },
     gate: {

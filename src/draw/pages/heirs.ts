@@ -6,6 +6,7 @@ import { fan } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
+import { reminder } from "@/src/draw/hunter/telling"
 import { mix } from "@/src/draw/between"
 import { INK } from "@/src/draw/look"
 import { STAGE_WIDTH } from "@/src/draw/size"
@@ -177,9 +178,12 @@ export const createHeirsPage = (hands: Hands): Page => {
   const stand = new Container()
   const purse = createPurse(1764, 58, 46)
   const hints = createHints(MIDDLE, 1050)
+  /** Who has gold of theirs, if somebody does. */
+  const owes = say("", MIDDLE, 104, { size: 28, color: GOLD })
   const content = new Container({
     children: [
       say("Who goes up to the belfry?", MIDDLE, 48, { size: 58 }),
+      owes,
       purse.view,
       stand,
       hints.view,
@@ -266,6 +270,7 @@ export const createHeirsPage = (hands: Hands): Page => {
       }
       all.forEach((heir, i) => heir.draw(i === chosen, seconds))
       purse.draw(game.legacy.gold, seconds)
+      owes.text = reminder(game.legacy.hoard)
       hints.draw(
         [
           ["choose", "Look at another"],

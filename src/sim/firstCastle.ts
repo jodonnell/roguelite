@@ -1,5 +1,6 @@
 import type { Spot } from "./castle"
 import type { Heir } from "./heirs"
+import type { RoomName } from "./rooms"
 import type { UpgradeName } from "./upgrades"
 
 /*
@@ -16,9 +17,9 @@ export const FIRST_CASTLE: readonly Spot[] = [
   { template: "longWelcome", column: 1, row: 0 },
   // To drop through a shelf, and to plunge, which is good against a Sloshpot too.
   { template: "pantryDrop", column: 2, row: 0 },
-  // The map, and to bounce.
+  // The map, to bounce, and several at once: some that come near, and one that spits.
   { template: "bandRoom", column: 2, row: 1 },
-  // To take a weapon, for a foe that flies.
+  // To hit in the middle of a jump, for a foe that flies.
   { template: "spareRoom", column: 1, row: 1 },
   // To use all of it.
   { template: "guardRoom", column: 3, row: 1 },
@@ -27,8 +28,16 @@ export const FIRST_CASTLE: readonly Spot[] = [
   { template: "bellChamber", column: 6, row: 1 },
 ]
 
+/** Here one learns, so foes are as kind as they get. After them the castle bites. */
+export const LESSONS: readonly RoomName[] = [
+  "cloakroom",
+  "longWelcome",
+  "pantryDrop",
+  "spareRoom",
+]
+
 /** No room of it has more foes than this. */
-export const MOST_AT_FIRST = 4
+export const MOST_AT_FIRST = 7
 /**
  * So is it for the heir after this one. But there some come along, which don't yet in the
  * first castle, and so it is a step up all the same.

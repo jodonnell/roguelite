@@ -81,31 +81,25 @@ describe("what is handed down", () => {
   it("is nothing of what the others carried", () => {
     const legacy = createOldFamily()
     const run = ended("fallen", 300)
-    run.gear.scraps = 9
-    run.gear.spoils.push({ piece: "knockerCap", tier: 1 })
+    run.gear.prints.push({ piece: "knockerCap", tier: 1 })
     endRun(legacy, run)
     expect(legacy.gold).toBe(0)
-    expect(legacy.gear.scraps).toBe(0)
-    expect(legacy.gear.brought).toEqual([])
-    // But it is known what there is to be had, and what it has cost.
-    expect(legacy.gear.known).toContain("nightPorter")
+    expect(legacy.gear.prints).toEqual({})
     expect(legacy.family.at(-1)).toMatchObject({ gold: 0, lost: 300 })
   })
 
   it("is all that whoever came home had on it", () => {
     const legacy = createOldFamily()
     const run = ended("home", 300)
-    run.gear.scraps = 9
-    run.gear.spoils.push({ piece: "knockerCap", tier: 1 })
+    run.gear.prints.push({ piece: "knockerCap", tier: 1 })
     endRun(legacy, run)
-    expect(legacy.gear.scraps).toBe(9)
-    expect(legacy.gear.brought).toHaveLength(1)
+    expect(legacy.gear.prints).toEqual({ knockerCap: [1] })
   })
 
   it("is somebody who is alive, though it isn't a win", () => {
     const legacy = createLegacy(1)
     const felledBy = { type: "spikes" } as const
-    endRun(legacy, Object.assign(ended("home"), { felledBy, weapon: "ladle" }))
+    endRun(legacy, Object.assign(ended("home"), { felledBy }))
     expect(legacy.family[0]).toMatchObject({
       hasWon: false,
       cameHome: true,
@@ -113,8 +107,6 @@ describe("what is handed down", () => {
       lost: 0,
     })
     expect([legacy.wins, legacy.bosses, legacy.brightest]).toEqual([0, 0, 0])
-    // It has brought its weapon along.
-    expect(leftOf(legacy)?.lost).toBeNull()
   })
 
   it("is every pane of the great window that was found, however it ended", () => {
@@ -149,7 +141,6 @@ describe("what is handed down", () => {
         lords: 0,
         hasWon: false,
         cameHome: false,
-        weapon: null,
         felledBy: null,
         castle: castleOf(first),
       },
@@ -162,7 +153,6 @@ describe("what is handed down", () => {
         lords: 1,
         hasWon: true,
         cameHome: false,
-        weapon: null,
         felledBy: null,
         castle: castleOf(second),
       },
@@ -194,33 +184,15 @@ describe("what is handed down", () => {
     expect(openParts(legacy)).toEqual([0, 1])
   })
 
-  it("is the weapon that the last heir had found", () => {
+  it("is the castle as the last heir has left it", () => {
     const legacy = createLegacy(1)
     expect(leftOf(legacy)).toBeUndefined()
-    const run = { ...ended("fallen"), weapon: "ladle" as const }
+    const run = ended("fallen")
     endRun(legacy, run)
-    const { name } = run.heir
     const castle = castleOf(run)
-    const lost = { weapon: "ladle", of: name, far: castle.far }
-    expect(leftOf(legacy)).toMatchObject({ hasWon: false, castle, lost })
+    expect(leftOf(legacy)).toMatchObject({ hasWon: false, castle })
     endRun(legacy, ended("won"))
-    expect(leftOf(legacy)).toMatchObject({ hasWon: true, lost: null })
-  })
-
-  it("is a weapon that waits for the next castle that has any", () => {
-    const legacy = createLegacy(1)
-    const without = (weapon: "clapper" | null = null) => ({
-      ...ended("won"),
-      holds: ["siege"] as const,
-      weapon,
-    })
-    endRun(legacy, { ...ended("fallen"), weapon: "ladle" as const })
-    endRun(legacy, without())
-    endRun(legacy, without())
-    expect(leftOf(legacy)?.lost?.weapon).toBe("ladle")
-    // Somebody was there, and has left it lying.
-    endRun(legacy, ended("fallen"))
-    expect(leftOf(legacy)?.lost).toBeNull()
+    expect(leftOf(legacy)).toMatchObject({ hasWon: true })
   })
 
   it("is enough for a first upgrade, however little the first heir found", () => {

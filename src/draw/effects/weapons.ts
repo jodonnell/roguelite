@@ -1,43 +1,9 @@
-import { middleOf } from "@/src/sim/body"
-import { isWon } from "@/src/sim/room"
-import { PRIZE_STEPS } from "../moments/prize"
-import { AIR, GOLD, SHOT_COLORS, SOUP, bladeLightOf } from "./look"
+import { GOLD, SHOT_COLORS, SOUP } from "./look"
 import { weaponLooks } from "../weapons"
 import type { Shows } from "./show"
 
-/** Weapons that are found, and what the special ones do. */
+/** What special weapons do. */
 export const weapons = {
-  found(event, { burst, ring, glow }) {
-    const { x, y } = event
-    ring({ x, y: y - 70 }, 170, GOLD, 24)
-    glow({ x, y: y - 70 }, 230, GOLD[0], 24)
-    burst(
-      { x, y: y - 40 },
-      { count: 12, colors: [...GOLD, ...AIR], vy: -6, speed: 9, size: 24 },
-    )
-  },
-  take(event, tools, run) {
-    const { ring, glow, dust, glint, burst, shakeBy, after } = tools
-    const { x, y } = event
-    const colors = [...bladeLightOf(run), ...GOLD]
-    ring({ x, y: y - 70 }, 110, colors)
-    dust(event, { count: 6, speed: 5 })
-    glint({ x, y: y - 120 }, 1.4)
-    // Splinters of its light are drawn up with it.
-    burst(
-      { x, y: y - 60 },
-      { count: 14, colors, vy: -9, speed: 4, size: 20, inFront: 5 },
-    )
-    shakeBy(5)
-    if (!isWon(run.rooms[run.at])) return
-    // `moments/prize.ts` holds it up until it comes down into the hand.
-    after(PRIZE_STEPS, () => {
-      const hand = middleOf(run.hero)
-      ring(hand, 90, colors, 14)
-      glow(hand, 130, colors[0])
-      glint(hand, 1.6)
-    })
-  },
   charged(event, { ring, glow, shakeBy }) {
     const { x, y } = event
     // It glares by itself. This only says that now is the time.

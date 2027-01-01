@@ -5,12 +5,10 @@ import { GO_PLACE } from "@/src/session/feathers"
 import {
   CABINET,
   HEN_PLACE,
-  PEGS,
   placeInCabinet,
   placeOfPiece,
 } from "@/src/session/wardrobe"
 import { pieceNames, setNames } from "@/src/sim/gear"
-import { MOST_PEGS } from "@/src/sim/gear/wardrobe"
 import { SLOTS } from "@/src/sim/gear/piece"
 import type { On, Plate } from "./plate"
 import { cutFrame, cutPanel, cutWall } from "./wall"
@@ -20,7 +18,7 @@ const WIDE = CELL * setNames.length
 const HIGH = SHELF * SLOTS.length
 /** How much wood there is between two compartments. */
 const BOARD = 9
-const FOOT = TOP + HIGH + 176
+const FOOT = TOP + HIGH + 44
 /** The signs of the sets are over their columns. */
 const CROWN = 92
 
@@ -65,28 +63,6 @@ const cutCabinet = (on: On) => {
       cut: strips(0, 62),
       lead: 5,
       inner: 3,
-    })
-  }
-  // The rail for the pegs.
-  on("rail")(
-    box(PEGS.x - 78, PEGS.y - 52, PEGS.apart * (MOST_PEGS - 1) + 156, 104),
-    {
-      colors: ["#2a2c70", "#31347c", "#262a66"],
-      light: 0.56,
-      unlit: 0.55,
-      cut: strips(0, PEGS.apart),
-      even: 0.8,
-      lead: 6,
-    },
-  )
-  for (let peg = 0; peg < MOST_PEGS; peg += 1) {
-    on(`peg ${peg}`)(ellipse(PEGS.x + peg * PEGS.apart, PEGS.y, 43, 43, 28), {
-      colors: ["#4a4c9c", "#5658aa"],
-      light: 0.8,
-      unlit: 0.3,
-      cut: fan(PEGS.x + peg * PEGS.apart, PEGS.y, 7),
-      lead: 5,
-      inner: 1.8,
     })
   }
 }

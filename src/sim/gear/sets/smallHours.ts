@@ -38,8 +38,8 @@ export const smallHours = {
       blurb: "Each foe that falls warms them up a little.",
       slot: "feet",
       change(stats, might) {
-        stats.speed *= 1 + 0.025 * might
-        stats.healthPerFoe += Math.round(might)
+        stats.speed *= 1 + 0.018 * might
+        stats.healthPerFoe += Math.round(might / 2)
       },
     },
   },

@@ -5,6 +5,7 @@ import { stepChick } from "./chick"
 import { stepPlumb } from "./foes/hundredwightPlumb"
 import { stepHoop } from "./foes/hundredwightRing"
 import { stepHoot } from "./hoot"
+import { stepHeirloom } from "./hunter/coins"
 import { stepTome } from "./tome"
 import { grow } from "./weeds"
 
@@ -26,6 +27,7 @@ export const ownWays: Partial<
 > = {
   // These know this file too, so it asks them only later.
   chick: (run, shot) => stepChick(run, shot),
+  heirloom: (run, shot) => stepHeirloom(run, shot),
   hoop: (run, shot) => stepHoop(run, shot),
   hoot: (run, shot) => stepHoot(run, shot),
   plumb: (run, shot) => stepPlumb(run, shot),

@@ -13,7 +13,7 @@ export const latePost = {
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(5 * might)
-        stats.speed *= 1 + 0.02 * might
+        stats.speed *= 1 + 0.012 * might
       },
     },
     stampGlove: {
@@ -22,7 +22,7 @@ export const latePost = {
       slot: "hand",
       change(stats, might) {
         stats.damage *= 1 + 0.05 * might
-        stats.speed *= 1 + 0.02 * might
+        stats.speed *= 1 + 0.012 * might
       },
     },
     puddleSkippers: {
@@ -30,7 +30,7 @@ export const latePost = {
       blurb: "They have never been wet. They are very proud of it.",
       slot: "feet",
       change(stats, might) {
-        stats.speed *= 1 + 0.045 * might
+        stats.speed *= 1 + 0.03 * might
         stats.dashDamage += 0.3 * might
       },
     },
@@ -39,7 +39,7 @@ export const latePost = {
       blurb: "Best handed over from behind, and not in person.",
       slot: "keepsake",
       change(stats, might) {
-        stats.speed *= 1 + 0.015 * might
+        stats.speed *= 1 + 0.01 * might
         stats.backstab += 0.2 * might
       },
     },

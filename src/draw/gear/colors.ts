@@ -21,10 +21,5 @@ export const TIER_COLORS: readonly (readonly string[])[] = [
   ["#bff0ff", "#ffeab0", "#ffc8f0"],
 ]
 
-/** What foes leave for the workshop: the splinters and the lead of `scrap.ts`. */
-export const SCRAP_COLORS = [
-  "#6fe0e8",
-  "#d0fbff",
-  "#ffcf6e",
-  "#ccd6e6",
-] as const
+/** The light of a blueprint, whatever is drawn on it. */
+export const BLUES = ["#5aa2ff", "#c8e4ff", "#2f6fe0"] as const

@@ -246,22 +246,6 @@ describe("the next part", () => {
     expect(hero.health).toBe(stats.health)
   })
 
-  it("has weapons to be found, but not the one that the hero has", () => {
-    const all = Array.from({ length: 12 }, (_, seed) => {
-      const run = runAt(0, { seed })
-      run.weapon = "ladle"
-      return goDeeper(run)
-    }).filter(({ holds }) => holds.includes("weapons"))
-    expect(all.length).toBeGreaterThan(0)
-    for (const run of all) {
-      const found = run.rooms.flatMap(({ stands }) =>
-        stands.map(({ weapon }) => weapon),
-      )
-      expect(found.length).toBeGreaterThan(0)
-      expect(found).not.toContain("ladle")
-    }
-  })
-
   it("is another castle each time, and the same one for the same run", () => {
     const templates = (run: Run) =>
       goDeeper(run).castle.rooms.map(({ template }) => template)
@@ -311,28 +295,6 @@ describe("the parts of one run", () => {
         expect.arrayContaining([...first.holds, ...second.holds]),
       )
     }
-  })
-
-  it("have what the last heir lost in the first of them that has weapons", () => {
-    const lost = { weapon: "ladle", of: "Ada", far: 1 } as const
-    const left = { hasWon: false, lost }
-    const isThere = (run: Run) =>
-      run.rooms.some(({ stands }) =>
-        stands.some(({ weapon }) => weapon === lost.weapon),
-      )
-    const none = newRun({ gone: 20, holds: ["folk"], part: 0, last: LAST_PART })
-    none.left = left
-    expect(isThere(none)).toBe(false)
-    const counts = { found: 0, had: 0 }
-    for (let seed = 1; seed <= 12; seed += 1) {
-      none.random = seedRandom(seed)
-      const next = goDeeper(none)
-      if (!next.holds.includes("weapons")) continue
-      counts.had += 1
-      if (isThere(next)) counts.found += 1
-    }
-    expect(counts.had).toBeGreaterThan(0)
-    expect(counts.found).toBe(counts.had)
   })
 })
 
@@ -386,7 +348,7 @@ describe("an heir that sets out further in", () => {
       const run = runAt(part)
       const harmWith = (away: number) => {
         run.at = run.castle.start
-        run.rooms[run.at].boldness = boldnessAt(away, run.castle, 20, part)
+        run.rooms[run.at].boldness = boldnessAt(away, run.castle, part)
         // One that is sturdy enough: no hit takes more than a part of all its health.
         run.stats.health = 1000
         return harmOf(run, 100)

@@ -9,7 +9,6 @@ import { createEndingPage } from "./pages/ending"
 import { createGatePage } from "./pages/gate"
 import { createHeirsPage } from "./pages/heirs"
 import { createBindingsPage } from "./pages/bindings"
-import { createKeepPage } from "./pages/keep"
 import { createOpeningPage } from "./pages/opening"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
@@ -65,14 +64,13 @@ const TURNED: readonly PageName[] = ["opening", "ending", "summary", "daily"]
 
 /** What each page can lead to. All others needn't be on the graphics card. */
 const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
-  title: ["opening", "keep", "heirs", "daily", "chronicle", "options"],
+  title: ["opening", "heirs", "daily", "chronicle", "options"],
   opening: [],
   heirs: ["title", "upgrades"],
   upgrades: ["wardrobe", "gate"],
   wardrobe: ["upgrades"],
   gate: ["upgrades"],
-  keep: ["heirs"],
-  summary: ["keep", "heirs"],
+  summary: ["heirs"],
   chronicle: ["title"],
   daily: ["title"],
   ending: ["summary"],
@@ -117,7 +115,6 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     heirs: createHeirsPage(hands),
     upgrades: createUpgradesPage(hands),
     wardrobe: createWardrobePage(hands),
-    keep: createKeepPage(hands),
     summary: createSummaryPage(hands),
     gate: createGatePage(hands),
     passage: createPassagePage(),

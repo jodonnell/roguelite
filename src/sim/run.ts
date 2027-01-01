@@ -27,7 +27,7 @@ import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, MOST_AT_FIRST, THINNED } from "./firstCastle"
+import { FIRST_CASTLE, LESSONS, MOST_AT_FIRST, THINNED } from "./firstCastle"
 import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -42,7 +42,7 @@ import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
 import { stepGale } from "./gale"
 import { createGear, type GearOptions } from "./gear/bag"
-import { placePieces, takePiece } from "./gear/ground"
+import { placePieces } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
@@ -58,6 +58,8 @@ import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { type Beaten, drawIdea } from "./ideas"
+import { placeBell } from "./hunter/bell"
+import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
@@ -99,7 +101,6 @@ import { holdTraps, stepTraps } from "./stepTraps"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
-import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
 import { trampleFoes } from "./trample"
 import { stepTrial } from "./trial"
@@ -107,7 +108,6 @@ import { stepTricks } from "./tricks"
 import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
 import { stepPassing, stepWay } from "./way"
-import { type WeaponName, weapons } from "./weapons"
 
 type RunOptions = Readonly<{
   random: number
@@ -152,6 +152,8 @@ type RunOptions = Readonly<{
   before?: Run
   /** What there is to this part, if it isn't to be drawn: see `attractions.ts`. */
   holds?: readonly Attraction[]
+  /** What the hunter has of the family's gold. */
+  hoard?: Hoard
 }>
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -182,6 +184,7 @@ export const startRun = ({
   from = part,
   before,
   holds: wanted,
+  hoard,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -243,8 +246,12 @@ export const startRun = ({
     const isCrowded = rooms[template].kind === "trap"
     const more = isFull && i !== castle.start ? 1 : 0
     // Traps ask enough of the hero, so the foes among them stay kind.
-    const isKind = isCrowded || i === castle.boss || i === castle.lodger
-    room.boldness = isKind ? 0 : boldnessAt(away, castle, gone, part)
+    const isKind =
+      isCrowded ||
+      i === castle.boss ||
+      i === castle.lodger ||
+      LESSONS.includes(template)
+    room.boldness = isKind ? 0 : boldnessAt(away, castle, part)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded, more, part })
     room.riches *= richesOf(candles)
   })
@@ -259,7 +266,7 @@ export const startRun = ({
   }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
-  sendMore(court, castle, inside, plans, almanac, holds)
+  sendMore(court, castle, inside, plans, almanac, holds, part)
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = isFirst ? [] : first.doors
@@ -301,9 +308,6 @@ export const startRun = ({
     lure: null,
     weapon: null,
     hasMap: !isFirst,
-    unfound: (Object.keys(weapons) as WeaponName[]).filter(
-      (name) => almanac.has("weapon", name) && name !== left?.lost?.weapon,
-    ),
     shots: [],
     spell: null,
     pocket: null,
@@ -319,11 +323,11 @@ export const startRun = ({
     recipe,
     hidden: createHidden(lore),
     hunter: null,
+    hoard: hoard ?? before?.hoard ?? NO_HOARD,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
-      isBare: !holds.includes("gear"),
-      isUnknown: !almanac.has("custom", "gear"),
+      ...(!almanac.has("custom", "gear") && { known: null }),
     }),
     gold: 0,
     homeward: NO_WAY_HOME,
@@ -338,9 +342,6 @@ export const startRun = ({
   if (before) carryOver(before, run)
   // Before all else that is put down, so that there is always a place for it.
   placeHomeward(run)
-  // It lies in the first part that has weapons, and only there.
-  const hadWeapons = seen?.attractions.includes("weapons")
-  placeWeapons(run, hadWeapons ? undefined : left)
   placeSeller(run)
   seatGuests(run, party)
   if (before) meetAgain(run)
@@ -358,6 +359,7 @@ export const startRun = ({
   layToSleep(run)
   if (gone > 0 && almanac.has("custom", "hunter"))
     releaseHunter(run, before?.hunter)
+  placeBell(run)
   beginTricks(run)
   return run
 }
@@ -421,8 +423,6 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   odd.busySteps = Math.max(0, odd.busySteps - 1)
   const quirks = quirksOf(run.heir)
   if (!run.ending) for (const { step } of quirks) step?.(run)
-  takePiece(run)
-  takeWeapon(run)
   keepBoons(run)
   castSpell(run)
   readLectern(run)
@@ -445,7 +445,6 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepGale(run)
   stepConjured(run)
   stepShots(run)
-  rewardRoom(run)
   foldSpikes(run)
   stepLoot(run)
   meetFoes(run)

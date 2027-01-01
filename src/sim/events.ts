@@ -98,9 +98,6 @@ export type GameEvent = Readonly<
           | "catch"
           /** The ladle is full. */
           | "scoop"
-          /** A weapon is there to be taken, or was taken. */
-          | "found"
-          | "take"
       }
     | { type: "cast" }
     /** The hero has answered the eiderdowager so well that she is down. */
@@ -243,19 +240,18 @@ export type GameEvent = Readonly<
       }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
-    /** Something to wear is there to be taken, or was put on. */
-    | { type: "pieceLeft" | "pieceWorn"; piece: PieceName; tier: number }
-    /** So much of a set is worn now that it does something, or more. */
+    /** A blueprint comes down, or the hero has it. */
+    | { type: "printLeft" | "printTaken"; piece: PieceName; tier: number }
+    /** The heir sets out with so much of a set on that it does something, or more. */
     | { type: "setWoke"; set: SetName; count: number }
     /** What a set did, in a word of its own, and how far it got. */
     | { type: "power"; set: SetName; what: string; reach: number }
-    /** A foe has left something that gear is made of. */
-    | { type: "scrap"; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     /**
      * What the hunter is up to: it has made up its mind, is a room away, comes in, is
-     * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit of its own, or was beaten.
+     * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit
+     * of its own, takes the purse of who has fallen to it, or was beaten.
      */
     | {
         type: "hunter"
@@ -268,7 +264,10 @@ export type GameEvent = Readonly<
           | "loses"
           | "flees"
           | "feeds"
+          | "takes"
           | "beaten"
+        /** What it takes from who has fallen, or gives back of the family's. */
+        gold?: number
       }
     | QuirkEvent
   )

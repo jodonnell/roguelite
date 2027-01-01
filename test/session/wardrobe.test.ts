@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { nextPlace } from "@/src/session/feathers"
-import { createGame, type Game, MELT_STEPS } from "@/src/session/game"
+import { createGame, type Game } from "@/src/session/game"
 import { wardrobePlaces } from "@/src/session/wardrobe"
-import type { Item } from "@/src/sim/gear"
-import type { Wardrobe } from "@/src/sim/gear/wardrobe"
+import { PRICES, type Wardrobe } from "@/src/sim/gear/wardrobe"
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
 import { createOldFamily } from "@/test/sim/family"
 
@@ -51,80 +50,13 @@ const toWardrobe = (game: Game) => {
   press(game, "confirm")
   expect(game.screen.name).toBe("wardrobe")
 }
-const found: Item[] = [
-  { piece: "knockerCap", tier: 0 },
-  { piece: "quoitCuff", tier: 2 },
-  { piece: "mothCoat", tier: 1 },
-]
-
-describe("what an heir has brought", () => {
-  it("is chosen from before anybody else sets out", () => {
-    const game = open({ brought: found, picks: 1, known: ["lastFair"] })
-    // The finest is pointed at first.
-    expect(game.screen).toMatchObject({ name: "keep", chosen: 1 })
-    press(game, "right")
-    press(game, "confirm")
-    expect(game.legacy.gear.has).toEqual({ mothCoat: 1 })
-    expect(game.screen.name).toBe("keep")
-    wait(game, MELT_STEPS)
-    expect(game.screen.name).toBe("heirs")
-  })
-
-  it("is as many pieces as may be kept, and one can think again", () => {
-    const game = open({ brought: found, picks: 2 })
-    press(game, "confirm")
-    choose(game, 1)
-    press(game, "confirm")
-    expect(game.screen).toMatchObject({ kept: [] })
-    choose(game, 0)
-    press(game, "confirm")
-    choose(game, 2)
-    press(game, "confirm")
-    expect(game.legacy.gear.has).toEqual({ knockerCap: 0, mothCoat: 1 })
-    // Whoever is in a hurry doesn't see the rest melt.
-    press(game, "confirm")
-    expect(game.screen.name).toBe("heirs")
-  })
-
-  it("is all kept by who only ever presses yes", () => {
-    const game = open({ brought: found, picks: 2 })
-    press(game, "confirm")
-    expect(game.screen).toMatchObject({ name: "keep", chosen: 2 })
-    press(game, "confirm")
-    expect(Object.keys(game.legacy.gear.has)).toHaveLength(2)
-  })
-
-  it("is asked about only if there is something to choose", () => {
-    const two = found.slice(0, 2)
-    const game = open({ brought: two, picks: 2 })
-    expect(game.screen.name).toBe("heirs")
-    expect(game.legacy.gear.has).toEqual({ knockerCap: 0, quoitCuff: 2 })
-    expect(JSON.parse(saved ?? "").gear.brought).toEqual([])
-    // What the family has as good is only good for the pot.
-    const other = open({ brought: two, picks: 1, has: { quoitCuff: 2 } })
-    expect(other.screen.name).toBe("heirs")
-    expect(other.legacy.gear.has).toEqual({ knockerCap: 0, quoitCuff: 2 })
-  })
-
-  it("is still there if the page was closed before", () => {
-    open({ brought: found, picks: 1 })
-    const game = createGame({ storage, seed: 5 })
-    press(game, "confirm")
-    expect(game.screen.name).toBe("keep")
-    press(game, "confirm")
-    const after = createGame({ storage, seed: 5 })
-    press(after, "confirm")
-    expect(after.screen.name).toBe("heirs")
-    expect(after.legacy.gear.has).toEqual({ quoitCuff: 2 })
-  })
-})
 
 describe("the wardrobe", () => {
   const has = { knockerCap: 1, bellBonnet: 0 }
-  const known: Wardrobe["known"] = ["nightPorter", "sundayBell"]
+  const prints = { knockerCap: [1, 2], bellBonnet: [0], wrongKeys: [0] }
 
   it("lets the castle be seen that is entered then", () => {
-    const game = open({ has, known })
+    const game = open({ has, prints })
     const next = game.foresee()?.castle
     toWardrobe(game)
     expect(game.foresee()?.castle).toEqual(next)
@@ -134,7 +66,7 @@ describe("the wardrobe", () => {
   })
 
   it("dresses who sets out", () => {
-    const game = open({ has, known })
+    const game = open({ has, prints })
     toWardrobe(game)
     choose(game, "knockerCap")
     press(game, "confirm")
@@ -147,21 +79,47 @@ describe("the wardrobe", () => {
     expect(hero.health).toBe(stats.health)
   })
 
-  it("makes what is missing with a yes, and finer what is there", () => {
-    const game = open({ has, known, scraps: 500 }, { gold: 1000, bosses: 1 })
+  it("has a piece made for gold, puts it on, and then takes it off", () => {
+    const game = open({ has, prints }, { gold: PRICES[0], bosses: 1 })
+    const { legacy } = game
     toWardrobe(game)
     choose(game, "wrongKeys")
     press(game, "confirm")
-    expect(game.legacy.gear.has.wrongKeys).toBe(0)
+    expect(legacy.gear.has.wrongKeys).toBe(0)
+    expect(Object.values(legacy.gear.outfit)).toContain("wrongKeys")
+    expect(legacy.gold).toBe(0)
+    expect(JSON.parse(saved ?? "").gear.has.wrongKeys).toBe(0)
+    press(game, "confirm")
+    expect(legacy.gear.outfit).toEqual({})
+  })
+
+  it("puts on what the family has, while a finer one costs too much", () => {
+    const game = open({ has, prints })
+    toWardrobe(game)
     choose(game, "knockerCap")
-    press(game, "attack")
-    expect(game.legacy.gear.has.knockerCap).toBe(2)
-    expect(game.legacy.gear.outfit.head).toBeUndefined()
-    expect(JSON.parse(saved ?? "").gear.has.knockerCap).toBe(2)
+    press(game, "confirm")
+    expect(game.legacy.gear.outfit.head).toBe("knockerCap")
+    expect(game.legacy.gear.has.knockerCap).toBe(1)
+  })
+
+  it("opens at what there is gold for, if that is new", () => {
+    const game = open({ prints: { wrongKeys: [0] } }, { gold: PRICES[0] })
+    toWardrobe(game)
+    expect(game.screen).toMatchObject({ chosen: "wrongKeys" })
+  })
+
+  it("is where a family is led to by its first blueprint, and only then", () => {
+    const game = open({ prints: { wrongKeys: [0] } })
+    press(game, "confirm")
+    expect(game.screen).toMatchObject({ name: "upgrades", chosen: "wardrobe" })
+    press(game, "confirm")
+    choose(game, "hen")
+    press(game, "confirm")
+    expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
   })
 
   it("counts what can't be done, so that it can be shown", () => {
-    const game = open({ has, known })
+    const game = open({ has, prints })
     toWardrobe(game)
     for (const what of ["wrongKeys", "jarOfDusk", "wrongKeys"] as const) {
       choose(game, what)
@@ -171,7 +129,7 @@ describe("the wardrobe", () => {
   })
 
   it("leads back to the hen", () => {
-    const game = open({ has, known })
+    const game = open({ has, prints })
     toWardrobe(game)
     choose(game, "hen")
     press(game, "confirm")
@@ -179,7 +137,7 @@ describe("the wardrobe", () => {
   })
 
   it("can be gone through with the arrows, from anywhere to anywhere", () => {
-    const places = wardrobePlaces(2, true)
+    const places = wardrobePlaces
     for (const start of places.keys()) {
       const seen = new Set([start])
       for (const from of seen) {

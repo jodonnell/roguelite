@@ -83,8 +83,6 @@ export type RoomTemplate = Picture &
     tale?: string
     /** Which piece of furniture each number in the picture is. */
     furniture?: Readonly<Record<number, FurnitureName>>
-    /** Whether a weapon is always there to be taken. */
-    hasWeapon?: boolean
     /**
      * Its foes are asleep. Who sleeps lightly wakes when it is hit, or when the hero is
      * down on its floor. In the Fitting Room something else wakes them: `trial.ts`.

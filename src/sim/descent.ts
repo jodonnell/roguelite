@@ -21,7 +21,7 @@ export const goDeeper = (before: Run): Run => {
     boons: deeds.boons,
     panes,
     known: folk.isThere ? folk.known : undefined,
-    gear: { worn: gear.worn, renown: gear.renown },
+    gear: { worn: gear.worn, known: gear.known },
     gone,
     part: part + 1,
     last,

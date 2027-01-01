@@ -389,15 +389,6 @@ describe("what is heard of a run", () => {
       )
     })
 
-    it("tells which one was taken", () => {
-      const run = toRun()
-      wield(run, "steeple")
-      const taken = { type: "take", weapon: "steeple" }
-      expect(happen(run, { type: "take" })).toContainEqual(
-        expect.objectContaining(taken),
-      )
-    })
-
     it("is heard to swing only when it is let go", () => {
       const run = toRun()
       wield(run, "clapper", { chargeSteps: 50 })

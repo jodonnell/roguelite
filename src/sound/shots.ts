@@ -8,6 +8,7 @@ import {
   flap,
   flick,
   gulp,
+  jingle,
   knock,
   pop,
   squeak,
@@ -51,6 +52,18 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   },
   clapper: (synth) => bar(synth, { pitch: 196, length: 0.3, loud: 0.34 }),
   tome: tomeLands,
+  /** A coin as large as a plate falls over. */
+  crown(synth) {
+    bell(synth, { pitch: vary(392, 0.04), length: 0.4, loud: 0.24, bent: 0.04 })
+    jingle(synth, 3, 0.1, 0.06)
+  },
+  florin(synth) {
+    bell(synth, { pitch: vary(988, 0.1), length: 0.3, loud: 0.14, bent: 0.03 })
+  },
+  heirloom(synth) {
+    bar(synth, { pitch: 330, length: 0.18, loud: 0.3 })
+    jingle(synth, 4, 0.12, 0.05)
+  },
   slate: (synth) =>
     bar(synth, { pitch: vary(740, 0.08), length: 0.06, loud: 0.3 }),
   down: (synth) => flap(synth, { pitch: 900, loud: 0.13, length: 0.06 }),

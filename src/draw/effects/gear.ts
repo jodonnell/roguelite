@@ -1,34 +1,36 @@
 import { middleOf } from "@/src/sim/body"
 import { sets, WHOLE } from "@/src/sim/gear"
-import { SCRAP_COLORS, SET_COLORS, TIER_COLORS } from "../gear/colors"
-import { POUCH } from "../hud/sets"
+import { BLUES, SET_COLORS, TIER_COLORS } from "../gear/colors"
 import { mustBeSeen } from "../sparks/place"
 import type { Shows } from "./show"
 
-/** Gear that is found and worn, and what whole sets do. */
+/** Blueprints that are found, and what whole sets do. */
 export const gear = {
-  pieceLeft({ x, y, tier }, { burst, ring, glow, beams, after }) {
-    const colors = TIER_COLORS[tier]
+  printLeft({ x, y, tier }, { burst, ring, glow, beams, after }) {
     const from = { x, y: y - 60 }
-    ring(from, 110 + tier * 35, colors, 24)
-    glow(from, 200 + tier * 50, colors[0], 26)
+    ring(from, 130 + tier * 30, BLUES, 24)
+    glow(from, 220 + tier * 40, BLUES[0], 28)
+    beams(from, 200 + tier * 50, BLUES, 36)
     burst(from, {
-      count: 8 + tier * 4,
-      colors,
+      count: 10 + tier * 3,
+      colors: [...BLUES, ...TIER_COLORS[tier]],
       vy: -6,
       speed: 7 + tier,
       size: 24,
     })
-    if (tier < 2) return
-    beams(from, 180 + tier * 60, colors, 34)
-    after(10, () => ring(from, 170 + tier * 50, colors, 30))
+    after(10, () => ring(from, 190 + tier * 45, TIER_COLORS[tier], 30))
   },
-  pieceWorn({ tier }, { burst, ring, glow, glint, shakeBy }, run) {
-    const colors = TIER_COLORS[tier]
+  printTaken({ tier }, { burst, ring, glow, glint, shakeBy }, run) {
     const from = middleOf(run.hero)
-    ring(from, 130, colors, 18)
-    glow(from, 210, colors[0], 22)
-    burst(from, { count: 10, colors, vy: -3, speed: 7, size: 20 })
+    ring(from, 150, BLUES, 20)
+    glow(from, 250, BLUES[0], 26)
+    burst(from, {
+      count: 14,
+      colors: [...BLUES, ...TIER_COLORS[tier]],
+      vy: -5,
+      speed: 8,
+      size: 22,
+    })
     glint({ x: from.x, y: from.y - 60 }, 1.5)
     shakeBy(4)
   },
@@ -105,16 +107,6 @@ export const gear = {
       default:
         ring(event, reach, colors, 12)
         glint(event, 0.8, colors[1])
-    }
-  },
-  scrap({ x, y, count }, { send, glint, corner, after }) {
-    const { x: left, y: top } = corner()
-    glint({ x, y }, 1, SCRAP_COLORS[0])
-    for (let i = 0; i < count; i += 1) {
-      const color = SCRAP_COLORS[i % SCRAP_COLORS.length]
-      after(i * 5, () =>
-        send({ x, y }, { x: left + POUCH.x, y: top + POUCH.y }, color),
-      )
     }
   },
 } satisfies Partial<Shows>

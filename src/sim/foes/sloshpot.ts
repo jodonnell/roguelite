@@ -67,6 +67,7 @@ export const sloshpot: FoeKind = {
   goesWith: ["buttress", "candleback", "crumbailiff", "biter"],
   // It dips itself into the pot.
   bestWith: ["biter"],
+  perches: true,
   act(foe, run) {
     const way = wayToHero(foe, run)
     if (foe.isGrounded) foe.vx = 0

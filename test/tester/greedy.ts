@@ -18,8 +18,8 @@ const OWN_MIND = new Set(["bellguard", "magpie"])
 const WANTS_FOR = 12 * 60
 
 /**
- * What somebody does who wants all that there is in a room: weapons, spells and
- * finds, each once.
+ * What somebody does who wants all that there is in a room: spells and finds,
+ * each once.
  */
 export const createGreed = (run: Run, keeper: Keeper) => {
   /** When it began to want each thing. What it has had is wanted no more. */
@@ -33,11 +33,10 @@ export const createGreed = (run: Run, keeper: Keeper) => {
   }
 
   const wants = (): Want[] => {
-    const { stands, lecterns } = run.rooms[run.at]
+    const { lecterns } = run.rooms[run.at]
     const { bundles, seller } = run.finds
     const isRich = seller?.room === run.at && run.gold >= priceOf(run)
     return [
-      ...stands,
       ...lecterns.filter(({ held }) => held),
       ...bundles.filter(({ room }) => room === run.at),
       ...(isRich ? [seller] : []),
@@ -68,8 +67,8 @@ export const createGreed = (run: Run, keeper: Keeper) => {
   }
 
   const near = (): Want | undefined => {
-    const { bundle, seller, lectern, stand } = atHand(run)
-    return seller ?? bundle ?? lectern ?? stand
+    const { bundle, seller, lectern } = atHand(run)
+    return seller ?? bundle ?? lectern
   }
 
   let knackFor = 0
