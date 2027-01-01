@@ -1,3 +1,4 @@
+import { candleNames } from "@/src/sim/candles"
 import { expect, it } from "vitest"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { HEN_DOORS } from "@/src/session/doors"
@@ -76,6 +77,8 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         const found = Object.values(someOf(set, draw(keeper, 5), 1))
         run.gear.prints.push(...found)
         run.ending = pick(keeper, ["won", "home", "fallen", "fallen"] as const)
+        // The later parts of the end are only told to those with enough candles.
+        run.candles.lit = [...candleNames]
         const pays = mayPay && run.ending !== "fallen"
         // The first of all has some in its boots.
         const boots = game.legacy.family.length === 0 && !day
@@ -106,7 +109,8 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         // A mouse may point at one of the doors over the hen.
         if (isLucky(keeper, 4)) game.choose(pick(keeper, HEN_DOORS))
         const keys = isLucky(keeper, 60) ? WAYS : OTHERS
-        tap(keys[draw(keeper, keys.length)])
+        // There is much to see in the belfry, and only one key that does anything.
+        tap(screen.name === "belfry" ? "confirm" : pick(keeper, keys))
       }
       presses += 1
       expect(presses, `stuck at ${game.screen.name}`).toBeLessThan(MOST_PRESSES)
@@ -120,7 +124,8 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
       }
     }
   }
-  const all = "chronicle daily ending gate heirs run summary title upgrades"
+  const all =
+    "belfry chronicle daily ending gate heirs run summary title upgrades"
   for (const page of [...all.split(" "), "wardrobe"])
     expect(seen).toContain(page)
 })
