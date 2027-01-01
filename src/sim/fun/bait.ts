@@ -44,6 +44,7 @@ const PICKED_WITHIN = 46
 const LEFT_AT = 150
 /** It lets so many blows put it out, and one less each time that it has been had. */
 const PATIENCE = 3
+const BEGINS_ANEW = 36
 
 const LOST = ["...where was I?", "One. Two. No. One.", "Do you MIND?"]
 
@@ -186,18 +187,17 @@ export const goesForBait = (run: Run, foe: Foe): boolean => {
   foe.mood = "rest"
   hunter.idle = 0
   hunter.lost = 0
-  if (foe.health < bait.health) {
-    const patience = Math.max(1, PATIENCE - fun.had)
-    Object.assign(bait, { health: foe.health, slips: bait.slips + 1 })
-    if (bait.slips > patience) {
+  const isHit = foe.health < bait.health
+  bait.health = foe.health
+  // However fast one strikes, it has to have begun anew before it loses count again.
+  if (isHit && (bait.slips === 0 || bait.counted > BEGINS_ANEW)) {
+    bait.slips += 1
+    if (bait.slips > Math.max(1, PATIENCE - fun.had)) {
       rage(run, fun, foe, bait)
       return true
     }
-    // One swing that cuts twice is one.
-    if (bait.counted > 8) {
-      say(fun, "hunter", LOST[Math.min(LOST.length, bait.slips) - 1], 55)
-      tell(run, "loses count", foe)
-    }
+    say(fun, "hunter", LOST[Math.min(LOST.length, bait.slips) - 1], 55)
+    tell(run, "loses count", foe)
     bait.counted = 0
   }
   bait.counted += 1

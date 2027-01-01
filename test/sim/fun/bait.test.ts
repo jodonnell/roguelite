@@ -52,9 +52,20 @@ describe("a handful of gold for the hunter", () => {
     until(run, () => isCounting(run))
     for (let i = 0; i < 9 && isCounting(run); i += 1) {
       huntOf(run).foe.health -= 5
-      stepRun(run, NO_INPUT)
+      for (let step = 0; step < 50; step += 1) stepRun(run, NO_INPUT)
     }
     expect(isCounting(run)).toBe(false)
     expect(run.hoard.gold).toBe(0)
+  })
+
+  it("takes a flurry of blows for one", () => {
+    const run = hunted()
+    until(run, () => !!run.fun?.bait, true)
+    until(run, () => isCounting(run))
+    for (let i = 0; i < 9; i += 1) {
+      huntOf(run).foe.health -= 5
+      stepRun(run, NO_INPUT)
+    }
+    expect(run.fun?.bait?.slips).toBe(1)
   })
 })
