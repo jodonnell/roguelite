@@ -240,7 +240,10 @@ export type FoeKind = Readonly<{
    * is there for. It has to be seen coming, as an attack is. A champion has its trick.
    */
   lastAct?: (foe: Foe, run: Run) => void
-  /** No blow stops its very first wind-up, though each hurts it. Later ones do stop it. */
+  /**
+   * No blow stops its very first wind-up, though each hurts it. Later ones do stop it.
+   * Only for a few: that a blow breaks off an attack is what most heroes live by.
+   */
   isEager?: boolean
   /** What a blow that got through does beside hurting it. Its mood is still as it was. */
   onHit?: (foe: Foe, run: Run, direction: Direction) => void

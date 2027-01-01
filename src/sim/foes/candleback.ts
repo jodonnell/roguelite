@@ -17,7 +17,7 @@ const REST_STEPS = 48
 
 /**
  * A beetle with a burning candle on its back. It charges at what it sees, and the first
- * time also at who hits it from behind, whatever they do then.
+ * time also at who hits it from behind.
  */
 export const candleback: FoeKind = {
   name: "Candleback",
@@ -27,7 +27,6 @@ export const candleback: FoeKind = {
   health: 28,
   weight: 1,
   touch: 20,
-  isEager: true,
   gold: 9,
   // What comes along makes a jump over its charge harder.
   goesWith: ["biter", "puddlewick", "sloshpot", "slipsmith"],

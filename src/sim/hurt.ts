@@ -284,8 +284,12 @@ const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
   (kind === "swing" || kind === "throw" || kind === "plunge")
 
 /** Whether it goes through with its first attack, whatever hits it: see `isEager`. */
-const isBentOnIt = ({ kind, mood, strikes, reign }: Foe) =>
-  !reign && strikes === 0 && mood === "windup" && !!kindOf(kind).isEager
+const isBentOnIt = ({ kind, mood, strikes, reign, bond }: Foe) =>
+  !reign &&
+  !bond &&
+  strikes === 0 &&
+  mood === "windup" &&
+  !!kindOf(kind).isEager
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (

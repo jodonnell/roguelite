@@ -54,14 +54,19 @@ describe.each(eager)("the %s", (_, kind) => {
     hit(run)
     expect(foe.mood).toBe("idle")
   })
-
-  it("answers the first blow at once, also one from behind", () => {
-    const run = roomWith(kind)
-    const foe = foeOf(run)
-    foe.facing = 1
-    run.hero.x = foe.x - 2 * CELL
-    hit(run)
-    playUntil(run, () => foe.mood === "windup", {}, STEPS_PER_SECOND / 2)
-    expect(foe.facing).toBe(-1)
-  })
 })
+
+describe.each([...eager.map(([name]) => name), "candleback" as const])(
+  "the %s",
+  (name) => {
+    it("answers the first blow at once, also one from behind", () => {
+      const run = roomWith(foes[name])
+      const foe = foeOf(run)
+      foe.facing = 1
+      run.hero.x = foe.x - 2 * CELL
+      hit(run)
+      playUntil(run, () => foe.mood === "windup", {}, STEPS_PER_SECOND / 2)
+      expect(foe.facing).toBe(-1)
+    })
+  },
+)
