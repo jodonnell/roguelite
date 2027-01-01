@@ -60,6 +60,7 @@ import {
   partBehind,
 } from "./places"
 import { OPENING } from "./opening"
+import type { Trying } from "./fun"
 import { createKeeper } from "./kept"
 import type { Recorder } from "./replay/recorder"
 import type { SaveStorage } from "./save"
@@ -198,6 +199,8 @@ type GameOptions = Readonly<{
   recorder?: Recorder
   /** The version of the rules, as a run that was kept goes on only by its own. */
   version?: string
+  /** An idea that is only tried out: see `src/sim/fun/`. */
+  fun?: Trying
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -262,6 +265,7 @@ export const createGame = ({
   today = () => "2031-04-09",
   recorder,
   version = "",
+  fun,
 }: GameOptions): Game => {
   const keeper = createKeeper(storage, version)
   const loaded = keeper.load(seed)
@@ -325,7 +329,9 @@ export const createGame = ({
   }
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
-    const heirs = drawHeirs(legacy, legacy.family.length, legacy.deeds)
+    const drawn = drawHeirs(legacy, legacy.family.length, legacy.deeds)
+    const hero = fun?.hero
+    const heirs = hero ? drawn.map((heir) => ({ ...heir, hero })) : drawn
     show({ name: "heirs", heirs, chosen: 0 })
   }
 
@@ -377,6 +383,7 @@ export const createGame = ({
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
+      ...(fun && { fun: fun.name }),
     })
   }
   const nextRun = (heir: Heir, part = 0) => {

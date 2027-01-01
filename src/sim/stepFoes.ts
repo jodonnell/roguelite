@@ -14,6 +14,7 @@ import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
+import { wrongWayOf } from "./fun/boo"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
@@ -191,7 +192,8 @@ const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
 const ifFooled =
   (act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
-    const { hero, lure } = run
+    const { hero } = run
+    const lure = wrongWayOf(run, foe) ?? run.lure
     if (lure) run.hero = { ...hero, ...lure }
     act(foe, run)
     run.hero = hero
