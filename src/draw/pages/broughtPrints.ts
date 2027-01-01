@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Print } from "@/src/sim/gear/arms"
+import { PRICES } from "@/src/sim/gear/wardrobe"
 import { nameOfPrint } from "../gear/tells"
 import { clamp01, smooth } from "../between"
 import { printOf } from "../gear/blueprint"
@@ -31,15 +32,30 @@ const LASTS = 0.45
 const HELD = 0.4
 const SINKS = 26
 
+/** What is still missing for the one that is the nearest to being made, if it is home. */
+const tellNext = (prints: readonly Print[], gold: number) => {
+  const least = Math.min(...prints.map(({ tier }) => PRICES[tier]))
+  return least <= gold
+    ? `${least} gold, and it is made`
+    : `${least - gold} gold short`
+}
+
 /** What became of them, in one line, or null if there was none. */
-export const tellPrints = (prints: readonly Print[], isHome: boolean) => {
+export const tellPrints = (
+  prints: readonly Print[],
+  isHome: boolean,
+  gold: number,
+) => {
   const [first, ...more] = prints
   if (!first) return null
   const isOne = more.length === 0
   const what = isOne
     ? `The blueprint of the ${nameOfPrint(first)}`
     : `${prints.length} blueprints`
-  return `${what} ${isOne ? "is" : "are"} ${isHome ? "home" : "lost"}`
+  if (!isHome) return `${what} ${isOne ? "is" : "are"} lost`
+  return isOne
+    ? `${nameOfPrint(first)}: ${tellNext(prints, gold)}`
+    : `${what} are home. For one: ${tellNext(prints, gold)}`
 }
 
 export const createBroughtPrints = (
