@@ -103,6 +103,8 @@ const HUSH_STEPS = 26
 const HUSHES = 0.22
 /** So much of the edge of another foe is left then: nobody is to get lost. */
 const HUSHED_EDGE = 0.5
+/** So much is seen of the ring around a foe that is kept from harm. */
+const WARD_SEEN = 0.5
 /** How often a boss trembles from side to side before it falls apart. */
 const STANDS_SHAKES = 20
 
@@ -131,7 +133,9 @@ const createFoeView = (foe: Foe) => {
     children: [createHalo(noBootsGlass, 9), createPart(noBootsGlass).view],
   })
   const sign = kindOf(kind).opening ? createOpenSign() : null
-  const view = new Container({ children: [figure.view, ward, fedUp] })
+  // It is less bright than the one within, who still has to be looked out for.
+  ward.alpha = WARD_SEEN
+  const view = new Container({ children: [ward, figure.view, fedUp] })
   const told = new Container({ children: [steam.view, alarm.view] })
   if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
