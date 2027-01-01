@@ -8,8 +8,8 @@ export const oneMoreSpoonful: Upgrade = {
   branch: "life",
   place: 6,
   levels: Infinity,
-  cost: 2200,
-  growth: 1.3,
+  cost: 900,
+  growth: 1.15,
   needs: { type: "whole" },
   change(stats, level) {
     stats.health += 12 * level

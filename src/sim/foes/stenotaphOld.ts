@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { bookIn, foldOf, OWN_WORD, wordOf } from "@/src/sim/record"
@@ -77,10 +78,10 @@ export const olds = {
     width: 160,
     height: 150,
     placeAt({ side, fold }, steps) {
-      const turn = side * WIDEST * Math.cos((Math.PI * steps) / SWING_STEPS)
+      const turn = side * WIDEST * cosOf((Math.PI * steps) / SWING_STEPS)
       return {
-        x: fold + Math.sin(turn) * ROPE.long,
-        y: ROPE.top + Math.cos(turn) * ROPE.long + 60,
+        x: fold + sinOf(turn) * ROPE.long,
+        y: ROPE.top + cosOf(turn) * ROPE.long + 60,
         isOver: steps >= 2 * SWING_STEPS,
       }
     },

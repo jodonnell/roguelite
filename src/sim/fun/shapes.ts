@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { HeroName } from "@/src/sim/heroes"
 
 /*
@@ -12,7 +13,7 @@ export type Line = readonly Point[]
 type Place = Readonly<{ x: number; y: number }>
 
 /** Where a blow has landed, and by whom. */
-export type Landed = Readonly<{
+type Landed = Readonly<{
   /** The middle of the foe, and the floor under it. */
   at: Place
   floor: number
@@ -42,7 +43,7 @@ type Shape = Readonly<{
 
 /** A number from -1 to 1 that only depends on these. */
 const crooked = (seed: number, i: number) => {
-  const wave = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453
+  const wave = sinOf(seed * 127.1 + i * 311.7) * 43758.5453
   return (wave - Math.floor(wave)) * 2 - 1
 }
 
@@ -75,7 +76,7 @@ const around = (
 ): Line =>
   Array.from({ length: corners + 1 }, (_, i) => {
     const angle = turn + (i / corners) * Math.PI * 2
-    return [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach]
+    return [x + cosOf(angle) * reach, y + sinOf(angle) * reach]
   })
 
 /** A crack that begins at the one before it, if that isn't too far. */
@@ -88,7 +89,7 @@ const besides = ({ x, y }: Place): Place[] =>
   Array.from({ length: 6 }, (_, i) => {
     const angle = ((i + 0.5) / 6) * Math.PI * 2
     const far = CELL_REACH * Math.sqrt(3)
-    return { x: x + Math.cos(angle) * far, y: y + Math.sin(angle) * far }
+    return { x: x + cosOf(angle) * far, y: y + sinOf(angle) * far }
   })
 
 const DOOR = { wide: 64, high: 196 }
@@ -100,8 +101,8 @@ export const shapes: Readonly<Record<HeroName, Shape>> = {
       const reach = 74 + (seed % 3) * 34
       const turn = crooked(seed, 1)
       const out = (far: number): Place => ({
-        x: at.x + Math.cos(turn) * far,
-        y: at.y + Math.sin(turn) * far,
+        x: at.x + cosOf(turn) * far,
+        y: at.y + sinOf(turn) * far,
       })
       const ring = around(at, reach, 12, turn).map(([x, y], i): Point => {
         // Its last corner is its first.
@@ -154,8 +155,8 @@ export const shapes: Readonly<Record<HeroName, Shape>> = {
       const petals = Array.from({ length: 5 }, (_, i) => {
         const angle = (i / 5) * Math.PI * 2 + crooked(seed, 2)
         const middle = {
-          x: at.x + Math.cos(angle) * 44,
-          y: at.y + Math.sin(angle) * 44,
+          x: at.x + cosOf(angle) * 44,
+          y: at.y + sinOf(angle) * 44,
         }
         return around(middle, 26, 6, angle)
       })
@@ -249,7 +250,7 @@ export const shapes: Readonly<Record<HeroName, Shape>> = {
           from.x + (end.x - from.x) * part,
           from.y +
             (end.y - from.y) * part -
-            Math.sin(part * Math.PI) * 130 +
+            sinOf(part * Math.PI) * 130 +
             crooked(seed, i) * 5,
         ]
       })

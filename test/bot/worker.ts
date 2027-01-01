@@ -21,6 +21,7 @@ import {
   type Greed,
   type Setting,
 } from "./measure"
+import { playGrind, type Taste } from "./grind"
 import { type Judged, judgeFight } from "./judge"
 import { lookAtFamily, playFamily } from "./pacing"
 
@@ -57,6 +58,13 @@ type Job =
       kind: "candles" | "hen" | "way"
       seed: number
       level: LevelName
+      most: number
+    }
+  | {
+      kind: "grind"
+      seed: number
+      level: LevelName
+      taste: Taste
       most: number
     }
   | (Alone & { kind: "fair" })
@@ -111,6 +119,8 @@ const play = (job: Job) => {
       return playWay(job.seed, job.level, job.most)
     case "hen":
       return playHen(job.seed, job.level, job.most)
+    case "grind":
+      return playGrind(job.seed, job.level, job.taste, job.most)
     case "judge":
       return judgeFight(job)
     case "halls":

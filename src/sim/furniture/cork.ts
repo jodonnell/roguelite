@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { PLUNGE_SPEED } from "@/src/sim/hero"
@@ -78,7 +79,7 @@ export const cork: FurnitureKind = {
   step(piece, run) {
     if (piece.state === "dunks") {
       const part = Math.min(1, piece.steps / DUNK_STEPS)
-      piece.y = piece.homeY + DEEP * Math.sin((part * Math.PI) / 2)
+      piece.y = piece.homeY + DEEP * sinOf((part * Math.PI) / 2)
       if (piece.steps >= DUNK_STEPS) pop(piece, run)
       return
     }

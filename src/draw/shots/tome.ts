@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
-import { DANGER, SCALE, type ShotView, withHalo } from "./shotView"
+import { DANGER } from "../danger/hot"
+import { SCALE, type ShotView, shotGlass } from "./shotView"
 import { line, ring, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { INK } from "../look"
@@ -66,7 +67,7 @@ const TREMBLES = 14
 
 /** It hangs there with a red place under it, and then it comes down. */
 export const tomeShot = (glow: string): ShotView => {
-  const book = withHalo(tome, glow)
+  const book = shotGlass(tome, glow)
   const mark = new Graphics()
   const view = new Container({ children: [mark, book] })
   return {

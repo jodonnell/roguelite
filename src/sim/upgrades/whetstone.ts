@@ -12,7 +12,7 @@ export const whetstone: Upgrade = {
   place: 0,
   levels: 3,
   cost: 60,
-  growth: 2.5,
+  growth: 1.5,
   change(stats, level) {
     stats.might += upTo(STEPS, level)
   },

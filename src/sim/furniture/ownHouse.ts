@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { bonk } from "@/src/sim/foes/tollcrabMind"
 import { CELL } from "@/src/sim/grid"
@@ -75,8 +76,8 @@ export const ownHouse: FurnitureKind = {
       piece.turn += piece.spin
     }
     if (isLoose(piece) && swingOf(piece) < LEAST_SWING) setState(piece, "hangs")
-    piece.x = homeX - Math.sin(piece.turn) * long
-    piece.y = HOUSE_HOOK + Math.cos(piece.turn) * long
+    piece.x = homeX - sinOf(piece.turn) * long
+    piece.y = HOUSE_HOOK + cosOf(piece.turn) * long
     const box = houseBox(piece)
     if (piece.state === "sent") {
       const { foes } = run.rooms[run.at]

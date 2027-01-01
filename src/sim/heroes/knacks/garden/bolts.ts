@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { type Box, type Direction, overlaps } from "@/src/sim/body"
 import { chargeSpell } from "@/src/sim/conjure"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
@@ -70,8 +71,8 @@ const DAMAGE_GROWS = 1.8
 const MORE_WITHIN = 560
 
 const turned = ({ x, y }: Place, by: number): Place => ({
-  x: x * Math.cos(by) - y * Math.sin(by),
-  y: x * Math.sin(by) + y * Math.cos(by),
+  x: x * cosOf(by) - y * sinOf(by),
+  y: x * sinOf(by) + y * cosOf(by),
 })
 
 /** For how many steps a light flies, with an arm as long as this. */

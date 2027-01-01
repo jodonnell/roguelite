@@ -20,7 +20,7 @@ export const deepPurse: Upgrade = {
   place: 0,
   levels: 5,
   cost: 150,
-  growth: 1.9,
+  growth: 1.7,
   change(stats, level) {
     stats.goldShare += upTo(GOLD, level)
     stats.coinReach += 80 + 40 * level

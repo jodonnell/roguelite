@@ -67,6 +67,8 @@ export const preloadHalos = (
   for (const glass of pictures) preloader.want(glass, when)
 }
 
+export const lacksHalo = () => preloader.isLacking()
+
 /** Goes on making them, for a part of a frame. */
 export const makeHalosAhead = (to: Renderer, most: Work) => {
   renderer = to

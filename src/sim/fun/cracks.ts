@@ -98,7 +98,7 @@ const wider = ({ left, right, top, bottom }: Box, by: number): Box => ({
   bottom: bottom + by,
 })
 
-export const isOnCrack = (crack: Crack, box: Box): boolean =>
+const isOnCrack = (crack: Crack, box: Box): boolean =>
   piecesOf(crack).some((piece) => crosses(piece, box))
 
 /** Near enough: one goes through the box of a piece of the other. */

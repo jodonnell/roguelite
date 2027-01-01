@@ -1,14 +1,24 @@
 import { sinceOf } from "@/src/sim/almanac"
 import { ordinalOf } from "@/src/draw/parts"
 import { heroes } from "@/src/sim/heroes"
-import { type Legacy, lightsIn } from "@/src/sim/legacy"
+import { type Legacy, lightsIn, runsFor } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { beforeOf, branchOf, needOf } from "@/src/sim/upgrades/tree"
 import type { Need } from "@/src/sim/upgrades/upgrade"
 
+/** Nobody saves for longer than this without looking at something else. */
+const FORESEEN = 9
+
 const TIMES = ["", "once", "twice", "three times"]
 const timesOf = (count: number, had: number) =>
   `${TIMES[count] ?? `${count} times`}${had > 0 ? " more" : ""}`
+
+/** In how many runs there is gold for it, or nothing if that is anybody's guess. */
+export const runsLine = (legacy: Legacy, missing: number): string => {
+  const runs = runsFor(legacy, missing)
+  if (runs === null || runs > FORESEEN) return ""
+  return runs === 1 ? "about one more run" : `about ${runs} more runs`
+}
 
 /** How many heirs have to go first, whatever they do there. */
 const heirsMissing = ({ family }: Legacy, name: UpgradeName) =>
