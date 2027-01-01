@@ -1,5 +1,6 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Light } from "@/src/draw/glass/filter"
+import { createPart } from "@/src/draw/glass/part"
 import { INK } from "@/src/draw/look"
 import {
   DOOR_PLACES,
@@ -9,9 +10,8 @@ import {
 } from "@/src/session/doors"
 import type { Legacy } from "@/src/sim/legacy"
 import { newsAt } from "@/src/sim/news"
-import type { Glow } from "./glow"
+import { doorGlass, henDoorOutline } from "./hen/doors"
 import { createNewsStar } from "./newsStar"
-import { henDoorOutline } from "./plates/henDoors"
 import { CREAM, GOLD, say, SEA } from "./text"
 
 const NAMES: Readonly<Record<HenDoor, string>> = {
@@ -23,6 +23,9 @@ const TOLD: Readonly<Record<HenDoor, string>> = {
     "Blueprints that came home are made here, for gold. Whatever is made stays in the family.",
   gate: "It leads straight into any part whose lord has fallen before.",
 }
+
+/** One that is neither chosen nor has news. */
+const DIM = 0x8d8ba8
 
 /** What the panel says of a door. */
 export const tellDoor = (
@@ -48,7 +51,10 @@ export const tellDoor = (
   )
 }
 
-/** The doors to the wardrobe and to the gate. One glows while there is news behind it. */
+/**
+ * The doors to the wardrobe and to the gate, each from the day on which it opens. One
+ * glows while there is news behind it.
+ */
 export const createHenDoors = (
   point: (door: HenDoor | null) => void,
   press: (door: HenDoor) => void,
@@ -60,6 +66,8 @@ export const createHenDoors = (
     target.on("pointerover", () => point(door))
     target.on("pointerout", () => point(null))
     target.on("pointertap", () => press(door))
+    const glass = createPart(doorGlass[door]).view
+    glass.position.set(x, y)
     const ring = new Graphics().poly([...henDoorOutline(door)])
     ring.stroke({ color: INK, width: 14, join: "round" })
     ring.poly([...henDoorOutline(door)])
@@ -67,13 +75,15 @@ export const createHenDoors = (
     const label = say(NAMES[door], x, y + 92, { size: 27 })
     const star = createNewsStar()
     star.view.position.set(x + 52, y - 62)
-    const view = new Container({ children: [target, ring, label, star.view] })
-    return { door, view, ring, label, star, isNew: false }
+    const view = new Container({
+      children: [glass, target, ring, label, star.view],
+    })
+    return { door, view, glass, ring, label, star, isNew: false }
   })
   let key = ""
   return {
     view: new Container({ children: doors.map(({ view }) => view) }),
-    draw(legacy: Legacy, chosen: string, time: number, glow: Glow | null) {
+    draw(legacy: Legacy, chosen: string, time: number) {
       const { gear, gold, deepest, wins, brightest, looked } = legacy
       const now = JSON.stringify([
         [gear, gold, looked],
@@ -82,18 +92,13 @@ export const createHenDoors = (
       const hasChanged = now !== key
       key = now
       for (const one of doors) {
-        const { door, view, ring, label, star } = one
+        const { door, view, glass, ring, label, star } = one
         view.visible = openDoors(legacy).includes(door)
         if (hasChanged) one.isNew = newsAt(legacy, door).length > 0
         ring.visible = door === chosen
         label.style.fill = door === chosen ? "#fffbe8" : CREAM
         star.draw(one.isNew, time)
-        const bright = one.isNew || ring.visible ? 1 : 0.5
-        glow?.turn(door, view.visible ? bright : 0, {
-          from: DOOR_PLACES[door],
-          speed: 500,
-          flash: one.isNew ? 0.4 : 0,
-        })
+        glass.tint = one.isNew || ring.visible ? 0xffffff : DIM
       }
     },
     /** What is new shines, and beats a little. */

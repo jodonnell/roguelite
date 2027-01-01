@@ -250,7 +250,8 @@ export const nightTint = (light: number) => {
   return (warm << 16) | (Math.round((warm + cold) / 2) << 8) | cold
 }
 
-export const createCastle = (tolls: readonly number[]) => {
+/** A quiet one turns over without a toll that could be seen. */
+export const createCastle = (tolls: readonly number[], isQuiet = false) => {
   const view = new Container()
   const bellView = createPart(bell).view
   const eyes = new Container({
@@ -264,6 +265,7 @@ export const createCastle = (tolls: readonly number[]) => {
   const hung = new Container({ children: [bellView, eyes] })
   hung.y = -BELFRY.h + 34
   const opened = createPart(gateLight).view
+  if (isQuiet) opened.tint = 0xffd98a
   const rings = tolls.map(() => createPart(ring).view)
   const pieces = PIECES.map((kind) => {
     const stone = createPart(wall(kind)).view
@@ -282,6 +284,8 @@ export const createCastle = (tolls: readonly number[]) => {
 
   return {
     view,
+    /** What is put into it hangs in the belfry, from 0, 0, and swings with the bell. */
+    hung,
     /** Where the bell hangs now. */
     bell: { x: 960, y: 510 - BELFRY.h + 110 },
     draw(steps: number, eyesOpen: number, gate: number, knock: number) {
@@ -328,7 +332,7 @@ export const createCastle = (tolls: readonly number[]) => {
       opened.scale.set(gate, 1)
       rings.forEach((one, i) => {
         const part = (steps - tolls[i]) / 60
-        one.visible = part > 0 && part < 1
+        one.visible = !isQuiet && part > 0 && part < 1
         if (!one.visible) return
         one.position.set(960, 510 - BELFRY.h + 90)
         one.scale.set(0.4 + 9 * (1 - (1 - part) ** 2))

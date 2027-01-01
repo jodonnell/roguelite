@@ -2,7 +2,6 @@ import { fan } from "@/src/draw/glass/cuts"
 import { arch, box } from "@/src/draw/glass/shapes"
 import { WINDOW } from "@/src/draw/pages/hen/camera"
 import { GO_PLACE, TAIL } from "@/src/session/feathers"
-import { cutHenDoors } from "./henDoors"
 import type { Plate } from "./plate"
 import { cutFrame, cutPanel, cutWall } from "./wall"
 
@@ -22,7 +21,6 @@ export const upgradesPlate: Plate = {
       lead: 5,
     })
 
-    cutHenDoors(on)
     cutPanel(on, "panel", arch(1640, 806, 440, 664))
     const { x, y } = GO_PLACE
     const door = [

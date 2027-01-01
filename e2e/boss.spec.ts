@@ -15,7 +15,13 @@ test("whoever wins against a boss gets into the next part, and in the end to the
   test.setTimeout(120_000)
   const errors = errorsOf(page)
   // Only what comes after the run is looked at here.
-  await paintPages(page, ["ending", "summary", "chronicle", "heirs"])
+  await paintPages(page, [
+    "belfry",
+    "homecoming",
+    "summary",
+    "chronicle",
+    "heirs",
+  ])
   await drawNothing(page)
   await test.step("begins a run", () => beginRun(page))
   // The pages before a run are drawn in `limits.spec.ts`, the rooms on the way in
@@ -39,8 +45,8 @@ test("whoever wins against a boss gets into the next part, and in the end to the
   await test.step("reads the pages after it", async () => {
     await expect
       .poll(() => page.evaluate(() => game.screen.name), { timeout: 30_000 })
-      .toBe("ending")
-    // The first win tells the first part of the end of the story.
+      .toBe("belfry")
+    // Each press goes on to what comes next of the end.
     await pressUntil(page, "summary")
     // Of what a winner brings home, the family may keep two: Enter alone would only take
     // the same one and put it back.

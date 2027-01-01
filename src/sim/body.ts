@@ -191,8 +191,10 @@ const duck = (body: Body, grid: Grid, gone: number): boolean => {
 const moveAcross = (body: Body, grid: Grid): boolean => {
   const { x, y, vx } = body
   if (vx === 0) return false
-  // In one step it would go past the end of a slope without having climbed that.
-  if (Math.abs(vx) > body.width / 2 && slantsIn(grid).slopes) {
+  // In one step it would go past the end of a slope without having climbed that, or
+  // into the stone behind the first.
+  const most = slantsIn(grid).slopes ? body.width / 2 : CELL
+  if (Math.abs(vx) > most) {
     body.vx = vx / 2
     const hasHit = moveAcross(body, grid) || moveAcross(body, grid)
     if (!hasHit) body.vx = vx
@@ -294,6 +296,16 @@ export const moveBody = (
   if (body.vy < 0) rise(body, grid)
   else fall(body, grid, isFlying, stood ? Math.abs(body.x - body.wasX) : 0)
   return { hitWall }
+}
+
+/**
+ * A slanting ceiling pushes down whoever goes in under it. Something that holds a body up
+ * there, and isn't of stone, stops it instead. Otherwise it would be stuck in between.
+ */
+export const stopAtSlant = (body: Body, grid: Grid) => {
+  if (isClear(body, grid) || !isClear({ ...body, x: body.wasX }, grid)) return
+  body.x = body.wasX
+  body.vx = 0
 }
 
 /** Whether a body stands on nothing but what one can drop through. */

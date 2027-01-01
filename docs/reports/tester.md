@@ -2,6 +2,65 @@
 
 Tools that play the game many times over, and what they found. Pictures are in `docs/shots/tester/`.
 
+## Fifth round: ways home, the hunter, blueprints, shut halls, runs through five parts, the secret lord
+
+**In short:** four things could end or spoil a run, and all four are mended. No run stopped with an error, and the same buttons always gave
+the same run. What the expert still doesn't finish is the bot's fault, as far as I traced it.
+
+### Mended in the game, worst first, each with a test that failed first
+
+1. **Gates that never open again.** In a siege, foes could come to a ledge that nobody gets to (toadstools), and companions could
+   stand in a gap too low for the hero (the flue). Behind shut gates that was the end of the run.
+2. **With the hen's wings there was no way down through a floor.** Jump is held as one drops, so the wings opened and lifted the hero back. Seven
+   of nine runs that stood still ended at a door in the floor. Main had mended this too by the time I merged, and its version stands.
+3. **The bed of Nobody was missing** in 11 of 400 last parts, for somebody who had all three of his things. The map had no free place beside a
+   fitting room. His hall now goes to the nearest free place, and the map shows a short way that ends.
+4. **Whoever stood in a gate as it came down** stayed in it. Now they are put back into the room.
+5. Foes that began in a wall, in a slope or outside their room, and halves of a split foe that did.
+6. Presents, hats and flowers of a foe that fell as the hero left were put into the next room, some of them in its walls. Applause was paid there.
+7. Whoever walks under a slanting ceiling on moving furniture or the carpet no longer ends up in it, and what is flung faster than a cell in a
+   step no longer gets through a wall.
+
+### What the testers do now
+
+- Runs go on through the parts of the castle, as in the game.
+- `mishaps.ts` and `twoAtOnce.test.ts` make rare things happen soon and together: the hunter strikes, the basket carries the hero off, a bell
+  rings in a siege, a lord falls as the hero does. For more of it: `SOAK=600 FROM=1000 npx vitest run test/tester/twoAt`.
+
+### What was tried and holds
+
+- About 3,600 runs with mishaps, and 900 seeds of every siege.
+- 1,141 fights with the five lords, all nine heroes, with 100,000 health: no fault, and the expert won each of its own.
+- About 140 fights with Nobody, for six minutes each: no fault, but few were won in that time. The bot is no measure of how hard he is.
+- 65 or so whole runs by the expert, of 20 minutes of play.
+- 180 families of each of three kinds through all pages by the rules, 7,560 runs. In the browser, six games of two and a half minutes by keys or a
+  made-up pad: no error and no dead end.
+- The hero and the lord falling at once: whoever falls first decides, never both.
+
+### Left
+
+- **The beekeeper's bot can't get at who hangs right over her.** She has to hold up to point there, and the bot never does. So it stood behind shut
+  gates for thirteen minutes (seed 32005, bell ropes), and the numbers on her are too low wherever bots measured her. The fix is in
+  `test/bot/`; it would move everybody's measurements, so I left it to whoever balances.
+- **The bot doesn't look for the Turnkey's keys.** It leaves a room with one in it and then stands at the locked door (seeds 9001, 33002).
+- **Some traps pay the same everywhere**: the rug, the wagon, the choir, the oven and the Last Word. All else pays more, the deeper it is, and
+  by the hero's share. To see it: `scatterGold` in `src/sim/traps/`, where the others have `spillGold`.
+- The hero can jump out over the open sky of the star roof and comes back. Dingles that are shoved can hang a little outside an open door.
+
+**Not looked at:** slow frames and memory in this round, a real gamepad, how any of this looks, and what came with the last merges beyond the
+usual checks and a short soak: the eighteen new weapons above all, and the gold for a cleared room.
+
+### For a person to judge
+
+- A Turnkey's key that was left behind: does one understand, at the locked door, that the map shows where to go?
+- Whether traps should pay more further in.
+
+### Changed outside of my job
+
+In `src/sim/`: `body.ts`, `siege.ts`, `company.ts`, `newcomers.ts`, `lordDoors.ts`, `stepFurniture.ts`, `hidden/lay.ts`, `finds/flightyCarpet.ts`, the quirks
+`hatLover`, `birthday`, `greenFingers` and `onStage`, and in `hurt.ts` only where the halves of a split foe go. Nothing about how the hero moves
+or how hits feel.
+
 ## Fourth round: the new tail, the two new lords, weapons with tricks, two spells, hidden rooms, pages by keys and pad
 
 **In short:** two things stopped the game with an error, and one weapon was lost at every wall. All that I found in the game is mended.

@@ -5,7 +5,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
 import { spillCake } from "@/src/sim/loot"
-import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import {
   beforeOf,
   branchOf,
@@ -158,7 +158,19 @@ describe("the upgrades", () => {
         statsOf(heir, { [name]: 1 }).coinReach !== plain.coinReach,
     )
     expect(paying).toEqual(["deepPurse"])
-    expect(namesIn("gold")).toEqual(["deepPurse"])
+  })
+
+  it("bring more of a fallen purse home in one place only, and never more than half", () => {
+    const shareWith = (levels: Levels) => statsOf(heir, levels).homeShare
+    const plain = shareWith({})
+    expect(names.filter((name) => shareWith({ [name]: 1 }) !== plain)).toEqual([
+      "footedPurse",
+    ])
+    const { levels, cost } = upgrades.footedPurse
+    expect(shareWith({ footedPurse: levels })).toBeCloseTo(0.5)
+    // It is a goal for later.
+    for (const name of ["whetstone", "porridge", "quiltedVest"] as const)
+      expect(cost).toBeGreaterThan(5 * upgrades[name].cost)
   })
 
   it.each(names)("%s changes its heroes at every level", (name) => {

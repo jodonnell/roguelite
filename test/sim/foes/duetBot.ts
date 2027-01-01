@@ -8,6 +8,7 @@ import { draw, type Keeper } from "@/src/sim/random"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { atBoss } from "../play"
+import { clone } from "@/test/bot/clone"
 
 /*
  * Plays the fight with the pair. It tries out a few things that a player might do
@@ -89,7 +90,7 @@ const copy = (run: Run): Run => ({
   // A gallop changes how fast it is.
   stats: { ...run.stats },
   // With all that its knack keeps.
-  hero: structuredClone(run.hero),
+  hero: clone(run.hero),
   shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   rooms: run.rooms.map((room, i) =>
     i === run.at

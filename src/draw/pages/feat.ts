@@ -1,3 +1,4 @@
+import { backLine } from "@/src/draw/lucky/lines"
 import { wonBackLine } from "@/src/draw/hunter/telling"
 import type { Legacy } from "@/src/sim/legacy"
 import { parts } from "@/src/sim/parts"
@@ -22,6 +23,8 @@ export const featOf = (
     const last = hoard.returned.at(-1)
     return wonBackLine(last?.name === heir.name ? last.gold : 0)
   }
+  const back = family.at(-1)?.hatBack
+  if (back) return backLine(back.name, back.from)
   if (ending === "won") return null
   const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)
   if (at === castle.boss && lords.length > 0) {

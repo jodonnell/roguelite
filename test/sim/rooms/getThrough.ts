@@ -13,6 +13,7 @@ import { bellAt } from "@/src/sim/traps/choir"
 import type { Run } from "@/src/sim/state"
 import { type Ways, waysThrough } from "@/test/bot/ways"
 import { newRun } from "../play"
+import { clone } from "@/test/bot/clone"
 
 /*
  * Finds a way through a trap room by trying things out in the real game: one jump,
@@ -64,7 +65,7 @@ const copy = (run: Run): Run => {
   const { rooms: all, hero, random, step, freeze, gold } = run
   const { foes, props, loot, traps, pieces, grid, leaves, ...rest } =
     all[run.at]
-  const moved = structuredClone({ hero, props, loot, traps, pieces, leaves })
+  const moved = clone({ hero, props, loot, traps, pieces, leaves })
   // Whoever gallops changes how fast it is.
   const stats = { ...run.stats }
   const room = { ...rest, foes, ...moved }

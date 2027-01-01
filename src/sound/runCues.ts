@@ -14,6 +14,7 @@ import type { Run } from "@/src/sim/state"
 import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
 import { createNearing } from "./hunter"
+import { createFeet } from "./lucky"
 import { createReadiness } from "./readiness"
 import type { Maker } from "./voices"
 import type { Cue } from "./cues"
@@ -116,6 +117,7 @@ export const createRunListener = () => {
   let isHeldBack = false
   const readyNow = createReadiness()
   const nearingNow = createNearing()
+  const footNow = createFeet()
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
     const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
@@ -278,6 +280,13 @@ export const createRunListener = () => {
     return [{ type: "hunterNears", side, near }]
   }
 
+  const ofLucky = (run: Run): Cue[] => {
+    const foot = footNow(run)
+    if (!foot) return []
+    const { x, heft, drops } = foot
+    return [{ type: "luckyFoot", side: sideIn(run, x), heft, drops }]
+  }
+
   /** What is heard of a lord through its door, while nobody has opened that. */
   const ofLordDoor = (run: Run, before: Seen): Cue[] => {
     const door = lordDoorIn(run)
@@ -356,6 +365,7 @@ export const createRunListener = () => {
       ...ofShots(run, before),
       ...ofEchoes(run),
       ...ofHunter(run),
+      ...ofLucky(run),
       ...ofRoom(run, before),
       ...ofLordDoor(run, before),
     )

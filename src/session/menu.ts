@@ -36,6 +36,7 @@ export const OPTION_ROWS = [
   "screen",
   "rumble",
   "bindings",
+  "runs",
   "harm",
   "foes",
 ] as const
@@ -55,15 +56,33 @@ export type Note =
   | { type: "reset" }
   /** The browser wants a key or a click before it fills the screen. */
   | { type: "screenRefused" }
+  /** So many runs are in the file that was just saved. */
+  | { type: "runsSaved"; count: number }
 
 type Page = "options" | "bindings"
 export type TitleChoice =
-  "begin" | "smallDoor" | "daily" | "chronicle" | "options" | "quit"
-/** The choices of the title that lead to a page of the game. */
-export type TitlePage = Extract<
-  TitleChoice,
-  "smallDoor" | "daily" | "chronicle"
->
+  | "goOn"
+  | "giveUp"
+  | "begin"
+  | "smallDoor"
+  | "daily"
+  | "chronicle"
+  | "options"
+  | "quit"
+/** The choices of the title that the game itself has to follow. */
+const TITLE_PAGES = [
+  "goOn",
+  "giveUp",
+  "smallDoor",
+  "daily",
+  "chronicle",
+] as const
+/** Or the way back to all of them, for whoever was asked and does nothing of that. */
+export type TitlePage = (typeof TITLE_PAGES)[number] | "stay"
+const isTitlePage = (
+  choice: TitleChoice,
+): choice is (typeof TITLE_PAGES)[number] =>
+  (TITLE_PAGES as readonly TitleChoice[]).includes(choice)
 /** In a run it is asked first. A browser may refuse to close the game. */
 type Quitting = "asked" | "refused"
 
@@ -111,6 +130,8 @@ type MenuOptions = Readonly<{
   showRumble: () => void
   /** Turns to a page of the game that the title leads to. */
   open?: (page: TitlePage) => void
+  /** Saves the last runs as a file, and then tells how many there are. */
+  saveRuns?: (onSaved: (count: number) => void) => void
 }>
 
 const WAYS = ["left", "right", "up", "down"] as const
@@ -129,6 +150,9 @@ const isVolume = (row: OptionRow): row is VolumeRow =>
   row === "all" || row === "music" || row === "sounds"
 export const isComfort = (row: OptionRow): row is ComfortRow =>
   (COMFORT_ROWS as readonly string[]).includes(row)
+/** Nothing is chosen in these: they do something. */
+export const isDeed = (row: OptionRow): row is "bindings" | "runs" =>
+  row === "bindings" || row === "runs"
 
 const names = Object.keys(NO_BUTTONS) as (keyof Buttons)[]
 const isOfGame = (name: keyof Buttons) =>
@@ -146,9 +170,12 @@ export const createMenu = ({
   setListener,
   showRumble,
   open,
+  saveRuns,
 }: MenuOptions): Menu => {
   let page: Page | null = null
   let title: TitleChoice = "begin"
+  /** The first choice of the title when it was seen last. */
+  let firstOnTitle: TitleChoice = "begin"
   let quitting: Quitting | null = null
   let option: OptionRow = "all"
   let binding: Menu["binding"] = { row: ACTIONS[0], column: 0 }
@@ -216,7 +243,12 @@ export const createMenu = ({
   }
   const confirmOption = () => {
     if (option === "bindings") show("bindings")
-    else if (option === "screen") toggleScreen()
+    else if (option === "runs") {
+      saveRuns?.((count) => {
+        note = { type: "runsSaved", count }
+        touch()
+      })
+    } else if (option === "screen") toggleScreen()
     else if (isComfort(option)) {
       const count = COMFORT_CHOICES[option].length
       chooseIn(option, (choiceOf(comfort, option) + 1) % count)
@@ -303,6 +335,18 @@ export const createMenu = ({
   /** What is meant for the page of the game that is below, and leads to this. */
   const stepBelow = (isPressed: Pressed, screen: Screen): Buttons | null => {
     const isTitle = screen.name === "title"
+    if (screen.name === "title") {
+      const [first] = screen.choices
+      // There is a run to go on with, or none any more, or something is asked.
+      if (first !== firstOnTitle || !screen.choices.includes(title)) {
+        title = first
+        firstOnTitle = first
+      }
+      if (screen.isAsking && isPressed("back", "pause")) {
+        open?.("stay")
+        return NO_BUTTONS
+      }
+    }
     const isPaused = screen.name === "run" && screen.isPaused
     const wasAsked = quitting === "asked" && sinceChange <= ASKING_STEPS
     if (isPressed(...names) || (quitting === "asked" && !wasAsked)) {
@@ -331,11 +375,7 @@ export const createMenu = ({
       show("options")
       return NO_BUTTONS
     }
-    if (
-      isTitle &&
-      isConfirmed &&
-      (title === "smallDoor" || title === "daily" || title === "chronicle")
-    ) {
+    if (isTitle && isConfirmed && isTitlePage(title)) {
       open?.(title)
       return NO_BUTTONS
     }
