@@ -1,4 +1,5 @@
 import { openCandles } from "./gate"
+import { affordableWeapons } from "./gear/arms"
 import { affordablePieces } from "./gear/wardrobe"
 import { type Legacy, openParts } from "./legacy"
 
@@ -16,6 +17,8 @@ const PLACES = {
       tiers.map((tier) => piece + tier),
     ),
     ...affordablePieces(legacy),
+    ...legacy.arms.prints.map((name) => `${name} found`),
+    ...affordableWeapons(legacy),
   ],
   /** The candles, and the ways into deeper parts. */
   gate: (legacy: Legacy): readonly string[] => [

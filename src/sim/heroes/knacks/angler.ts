@@ -40,6 +40,13 @@ import {
   turnBack,
   wayHome,
 } from "./boat/string"
+import {
+  isNet,
+  NET_BRINGS,
+  tellCaught,
+  tellSlung,
+} from "@/src/sim/weapons/ways/net"
+import { isReachingUp } from "@/src/sim/weapons/ways/sloth"
 import type { Knack } from "./knack"
 import { isHeavy } from "./yarn/heavy"
 
@@ -426,6 +433,16 @@ const aimAt = (state: AnglerKnack, run: Run, load: Load, body: Body) => {
   return { vx: far / steps, vy: Math.max(-HARDEST, Math.min(HARDEST, rise)) }
 }
 
+/** What is thrown along with others goes a little higher, and not as far. */
+const FANS = { across: 0.16, up: 3 }
+const apart = (
+  { vx, vy }: Readonly<{ vx: number; vy: number }>,
+  i: number,
+) => ({
+  vx: vx * (1 - FANS.across * i),
+  vy: vy - FANS.up * i,
+})
+
 /** Throws one thing off the boat, which is the `i`th that is thrown now. */
 const throwOff = (state: AnglerKnack, run: Run, load: Load, i: number) => {
   const { hero } = run
@@ -436,7 +453,7 @@ const throwOff = (state: AnglerKnack, run: Run, load: Load, i: number) => {
     ? { vx: TIP.vx + TIP.apart * i, vy: TIP.vy }
     : held.up
       ? LOB
-      : aimAt(state, run, load, body)
+      : apart(aimAt(state, run, load, body), i)
   body.isGrounded = false
   state.tosses.push({
     ...load,
@@ -456,7 +473,9 @@ const throwLoad = (state: AnglerKnack, run: Run) => {
   hero.attackWait = 0
   state.sinceThrow = 0
   turn(hero)
-  const count = hero.held.down ? state.boat.length : 1
+  const isAll = hero.held.down || isNet(run)
+  const count = isAll ? state.boat.length : 1
+  if (isNet(run)) tellSlung(run, count)
   const thrown = state.boat.splice(state.boat.length - count).toReversed()
   for (const [i, load] of thrown.entries()) throwOff(state, run, load, i)
 }
@@ -696,7 +715,8 @@ export const angler: Knack<AnglerKnack> = {
     // A press that came during a swing throws as soon as that has hit.
     const isOver = swingPhase(hero, run.stats) === "recovery"
     const isAble = hero.move === "free" || isOver
-    if (isAble && hero.attackWait > 0 && state.boat.length > 0) {
+    const throws = state.boat.length > 0 && !isReachingUp(run)
+    if (isAble && hero.attackWait > 0 && throws) {
       startMove(hero, "free")
       throwLoad(state, run)
     }
@@ -737,16 +757,20 @@ export const angler: Knack<AnglerKnack> = {
   },
   hit(state, run, { kind, foe }) {
     const isBlow = kind === "swing" || kind === "plunge" || kind === "throw"
-    const hasRoom = isBlow
-      ? state.boat.length === 0
-      : state.isSurfacing && state.boat.length < MOST_ON_BOAT
+    const room = (isBlow && !isNet(run) ? 1 : MOST_ON_BOAT) - state.boat.length
+    const hasRoom = room > 0 && (isBlow || state.isSurfacing)
     if (!hasRoom || isAway(state, foe)) return
     if (isBlow && isHeavy(foe)) {
-      bringUp(state, run, (run.hero.x + foe.x) / 2)
+      const count = isNet(run) ? Math.min(NET_BRINGS, room) : 1
+      for (let i = 0; i < count; i += 1) {
+        bringUp(state, run, (run.hero.x + foe.x) / 2)
+      }
+      if (isNet(run)) tellCaught(run, foe)
       return
     }
     if (isHeavy(foe) || foe.health <= 0) return
     board(state, run, foe)
+    if (isBlow && isNet(run)) tellCaught(run, foe)
     if (state.isSurfacing) state.isSurfacing = false
   },
   /** Who is on the boat, or flies off it, does no harm. All else hits the boat. */

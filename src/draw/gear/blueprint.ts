@@ -2,7 +2,8 @@ import { pane, starOf } from "@/src/draw/finds/look"
 import { type Cut, strips } from "@/src/draw/glass/cuts"
 import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 import { box, limb } from "@/src/draw/glass/shapes"
-import type { Item } from "@/src/sim/gear"
+import { isOfWeapon, type Print } from "@/src/sim/gear/arms"
+import { armOf } from "./armed"
 import { METALS, pictureOf } from "./index"
 
 /*
@@ -79,9 +80,11 @@ const studs = (tier: number, metal: readonly string[]): Glass =>
 
 const painted = new Map<string, Glass>()
 
-/** The blueprint of a piece in its tier. It is the same one each time. */
-export const printOf = ({ piece, tier }: Item): Glass => {
-  const key = `${piece} ${tier}`
+/** The blueprint of a piece in its tier, or of a weapon. It is the same one each time. */
+export const printOf = (print: Print): Glass => {
+  const { tier } = print
+  const isWeapon = isOfWeapon(print)
+  const key = `${isWeapon ? print.weapon : print.piece} ${tier}`
   const known = painted.get(key)
   if (known) return known
   const metal = METALS[tier]
@@ -94,7 +97,7 @@ export const printOf = ({ piece, tier }: Item): Glass => {
       cut: ruled,
     }),
     ...measures,
-    ...pictureOf({ piece, tier }).map(drawn),
+    ...(isWeapon ? armOf(print.weapon) : pictureOf(print)).map(drawn),
     ...rod(-ROD.y, metal),
     ...rod(ROD.y, metal),
     ...studs(tier, metal),

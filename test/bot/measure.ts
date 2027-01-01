@@ -54,6 +54,7 @@ import type { GameEvent } from "@/src/sim/events"
 import { kindOf } from "@/src/sim/stepFoes"
 import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { WeaponName } from "@/src/sim/weapons"
 import { visitWardrobe } from "./dress"
 import { HANDS } from "../tester/hands"
 import { daresToCall } from "./fleeing"
@@ -229,6 +230,8 @@ export type Setting = Readonly<{
   /** What it sets out in, and the blueprints that the family has. */
   worn?: Worn
   prints?: KnownPrints
+  /** And its weapon, if not its own. */
+  weapon?: WeaponName
   /** How many heirs went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
@@ -281,6 +284,7 @@ const startWith = ({
   candles,
   worn = {},
   prints = {},
+  weapon,
   gone,
   left,
   isNew,
@@ -293,7 +297,8 @@ const startWith = ({
     random,
     heir,
     levels,
-    stats: statsOf(heir, levels, { worn }),
+    stats: statsOf(heir, levels, { worn, weapon }),
+    weapon,
     color,
     candles,
     hoard,

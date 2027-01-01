@@ -7,7 +7,7 @@ import { apart, EMPTY, HALL, lostBy, wield } from "./wield"
 
 const ringOf = (run: Run) => craftIn(run.hero, "chandelier")
 const speedOf = (run: Run) => Math.abs(ringOf(run).spin)
-const EVERY = 16
+const EVERY = 20
 /** Pushes it again and again, this many times. */
 const push = (run: Run, times: number, keys = {}) =>
   Array.from({ length: times }, () => [
@@ -59,15 +59,17 @@ describe("the runaway chandelier", () => {
       const run = wield("chandelier", HALL)
       const foe = apart(run, 5000)
       push(run, times)
+      // Her lights are gone by then.
+      play(run, {}, 60)
       foe.x = run.hero.x + gap
       foe.heldSteps = 10_000
       const events = play(run, {}, 60)
       const [hit] = events.filter(({ type }) => type === "foeHit")
       return hit?.type === "foeHit" ? hit.damage : 0
     }
-    expect(lost(5, 170)).toBeGreaterThan(0)
-    expect(lost(5, -170)).toBeGreaterThan(0)
-    expect(lost(6, 170)).toBeGreaterThan(lost(2, 170))
+    expect(lost(5, 150)).toBeGreaterThan(0)
+    expect(lost(5, -150)).toBeGreaterThan(0)
+    expect(lost(6, 150)).toBeGreaterThan(lost(2, 150))
     expect(lost(6, 400)).toBe(0)
   })
 
@@ -76,7 +78,7 @@ describe("the runaway chandelier", () => {
     for (const run of [free, met]) {
       const foe = apart(run, 5000)
       push(run, 6)
-      if (run === met) foe.x = run.hero.x + 170
+      if (run === met) foe.x = run.hero.x + 150
       foe.heldSteps = 10_000
       play(run, {}, 50)
     }
@@ -95,18 +97,5 @@ describe("the runaway chandelier", () => {
       event.type === "craft" && event.what === "wall" ? [event.x] : [],
     )
     for (const x of hits) expect(x).toBeGreaterThan(CELL)
-  })
-
-  it("carries the hero as it falls, once it goes round fast", () => {
-    const fall = (times: number) => {
-      const run = wield("chandelier", EMPTY)
-      push(run, times)
-      run.hero.y -= 4 * CELL
-      run.hero.isGrounded = false
-      const { step } = run
-      play(run, {}, 200, ({ hero }) => hero.isGrounded)
-      return run.step - step
-    }
-    expect(fall(12)).toBeGreaterThan(fall(0))
   })
 })

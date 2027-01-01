@@ -6,7 +6,11 @@ import {
   CABINET,
   HEN_PLACE,
   placeInCabinet,
+  placeInRack,
   placeOfPiece,
+  RACK,
+  RACK_CELL,
+  RACK_PLACES,
 } from "@/src/session/wardrobe"
 import { pieceNames, setNames } from "@/src/sim/gear"
 import { SLOTS } from "@/src/sim/gear/piece"
@@ -18,7 +22,7 @@ const WIDE = CELL * setNames.length
 const HIGH = SHELF * SLOTS.length
 /** How much wood there is between two compartments. */
 const BOARD = 9
-const FOOT = TOP + HIGH + 44
+const FOOT = RACK.y + RACK.height + 22
 /** The signs of the sets are over their columns. */
 const CROWN = 92
 
@@ -55,7 +59,7 @@ const cutCabinet = (on: On) => {
   ]
   cut(outline, { ...wood, cut: strips(0, 47), lead: 9 })
   // Its two mouldings catch the light.
-  for (const y of [TOP - CROWN - 6, TOP + HIGH + 4]) {
+  for (const y of [TOP - CROWN - 6, TOP + HIGH - 4, FOOT - 15]) {
     on("gilt")(box(LEFT - 48, y, WIDE + 96, 15), {
       colors: ["#ffd564", "#f5ae32", "#ffe08a", "#ffc23e"],
       light: 0.95,
@@ -98,12 +102,30 @@ const cutCompartments = (on: On) => {
       inner: 2,
     })
   }
+  // The rack: three long places, in the colors of iron and dusk.
+  for (const name of RACK_PLACES) {
+    const { x, y } = placeInRack(name)
+    const inside = box(
+      x - RACK_CELL / 2 + BOARD,
+      y - RACK.height / 2 + 15,
+      RACK_CELL - BOARD * 2,
+      RACK.height - 30,
+    )
+    on(`${name} cell`)(inside, {
+      colors: ["#3b3f86", "#5560a8", "#33367a"],
+      light: 0.72,
+      unlit: 0.13,
+      cut: fan(x, y + 30, 13, [70]),
+      lead: 6,
+      inner: 2,
+    })
+  }
   // Nothing of a set is worn here: a little drawer with a knob.
   setNames.forEach((_, column) => {
     SLOTS.forEach((_slot, shelf) => {
       const { x, y } = placeInCabinet(column, shelf)
       if (taken.has(`${x} ${y}`)) return
-      const drawer = box(x - CELL / 2 + 14, y - SHELF / 2 + 24, CELL - 28, 90)
+      const drawer = box(x - CELL / 2 + 14, y - 42, CELL - 28, 84)
       on("wood")(drawer, {
         ...wood,
         light: 0.72,

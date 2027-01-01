@@ -89,7 +89,7 @@ export const steeple: WeaponLook = {
     },
   ],
   length: 145,
-  bladeLight: ["#ffd9e2", "#ff8aa2", "#ffe08a"],
+  bladeLight: ["#ecdcff", "#b98aff", "#ffe08a"],
   swings: [
     {
       windup: {
@@ -103,8 +103,8 @@ export const steeple: WeaponLook = {
           tall: 1.1,
           lean: 0.08,
           bodyX: 6,
-          ...hold(58, -78, 0.5),
-          farHandX: 42,
+          ...hold(75, -80, 0.2),
+          farHandX: 58,
           farHandY: -84,
         },
       ],

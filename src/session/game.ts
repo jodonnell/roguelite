@@ -7,6 +7,13 @@ import { endingOf, type EndingPart } from "@/src/sim/endings"
 import { litFor, openCandles, toggleCandle } from "@/src/sim/gate"
 import type { PieceName } from "@/src/sim/gear"
 import {
+  affordableWeapons,
+  buyWeapon,
+  takeOwn,
+  takeWeapon,
+  weaponFor,
+} from "@/src/sim/gear/arms"
+import {
   affordablePieces,
   buyPiece,
   hasWardrobe,
@@ -16,6 +23,7 @@ import {
 } from "@/src/sim/gear/wardrobe"
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
+import type { HeroName } from "@/src/sim/heroes"
 import {
   affordable,
   buy,
@@ -49,7 +57,14 @@ import {
 } from "./places"
 import { OPENING } from "./opening"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
-import { type WardrobeChoice, wardrobePlaces } from "./wardrobe"
+import {
+  isRackPlace,
+  RACK_PLACES,
+  type RackPlace,
+  type WardrobeChoice,
+  wardrobePlaces,
+  weaponAt,
+} from "./wardrobe"
 
 /** What is shown now, and what is chosen on it. */
 export type Screen =
@@ -258,11 +273,16 @@ export const createGame = ({
   /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
   const beginRun = (from: Legacy, heir: Heir, part = 0) => {
     const worn = outfitOf(from.gear)
+    const weapon = weaponFor(from.arms, heir.hero)
     return startRun({
       random: draw(from, 2 ** 32),
       heir,
       levels: { ...from.levels },
-      stats: statsOf(heir, from.levels, { worn, deeds: from.deeds }),
+      stats: statsOf(heir, from.levels, {
+        weapon,
+        worn,
+        deeds: from.deeds,
+      }),
       color: startColorOf(from),
       gone: from.family.length,
       met: from.met,
@@ -273,7 +293,12 @@ export const createGame = ({
         from.family.length > 0 &&
         from.family.every(({ hero }) => hero !== heir.hero),
       left: leftOf(from),
-      gear: { worn, known: knownPrints(from.gear) },
+      gear: {
+        worn,
+        known: knownPrints(from.gear),
+        arms: from.arms.prints,
+      },
+      weapon,
       part,
       candles: litFor(from, part),
       deeds: from.deeds,
@@ -303,9 +328,20 @@ export const createGame = ({
    * Has a piece made, if there is a finer one to be had and gold for it. What the family
    * has already is put on or taken off.
    */
-  const useWardrobe = (what: PieceName) => {
+  const useWardrobe = (what: PieceName | RackPlace, { hero }: Heir) => {
+    if (isRackPlace(what)) return useRack(what, hero)
     const isToBuy = affordablePieces(legacy).includes(what)
     return isToBuy ? buyPiece(legacy, what) : wearOwn(legacy.gear, what)
+  }
+  /** Has a weapon made, or the heir set out with one that there is. */
+  const useRack = (place: RackPlace, hero: HeroName) => {
+    const weapon = weaponAt(place, hero)
+    if (weapon === undefined) return false
+    if (weapon === null) {
+      takeOwn(legacy.arms, hero)
+      return true
+    }
+    return buyWeapon(legacy, weapon) || takeWeapon(legacy.arms, weapon)
   }
   /** Where a family is led to on the page of the hen. */
   const leadOf = () => {
@@ -323,7 +359,13 @@ export const createGame = ({
     if (door === "gate") show({ name: door, heir, chosen: "go", refusals: 0 })
     else {
       // It opens at what can be made for the first time.
-      const fresh = affordablePieces(legacy).find((one) => news.includes(one))
+      const isNew = (one: string) => news.includes(one)
+      const weapon = affordableWeapons(legacy).find(isNew)
+      const fresh =
+        affordablePieces(legacy).find(isNew) ??
+        RACK_PLACES.find(
+          (place) => !!weapon && weaponAt(place, heir.hero) === weapon,
+        )
       show({ name: door, heir, chosen: fresh ?? "go", refusals: 0 })
     }
   }
@@ -491,7 +533,7 @@ export const createGame = ({
         if (!isConfirmed) break
         if (chosen === "go") setOut(nextRun(heir))
         else if (chosen === "hen") toHen(heir)
-        else if (useWardrobe(chosen)) {
+        else if (useWardrobe(chosen, heir)) {
           lookAt(legacy, "wardrobe")
           save()
         } else screen.refusals += 1
