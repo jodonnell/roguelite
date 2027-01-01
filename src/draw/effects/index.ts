@@ -60,6 +60,8 @@ const shows: Shows = {
   // It is seen in how it lifts its crown, and written over it.
   hails: nothing,
   // A banner says it, and rings show where.
+  // The gates tell of it, in `siege.ts`.
+  followed: nothing,
   waveComes: nothing,
   // The spikes show it themselves.
   spikesFold: nothing,

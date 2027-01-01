@@ -2,7 +2,7 @@ import type { Almanac } from "./almanac"
 import type { Attraction } from "./attractions"
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import { crowned, isFree } from "./champions/court"
-import { expectLess } from "./clearing"
+import { expectLess, expectMore } from "./clearing"
 import { byBoldness } from "./climb"
 import { colorRoom } from "./color"
 import type { FoeName } from "./foes"
@@ -42,7 +42,7 @@ export type Siege = {
   gates: readonly Box[]
   /** All doorways of the room, also those that are walled up. */
   doors: readonly Box[]
-  /** How many waves there are, with the foes that are there at first. */
+  /** How many waves there are, with the foes that are there at first and who follows. */
   count: number
   /** Those that are still to come. */
   waves: FoeName[][]
@@ -252,6 +252,40 @@ export const sendMore = (
   }
 }
 
+/** With fewer than these still standing, nobody has run past them. */
+const LEFT_LEAST = 4
+/** No more than so many come after the hero. */
+const FOLLOW_MOST = 5
+
+/**
+ * Whoever was run past comes along: they are one more wave at the next hall that guards
+ * shut. So one can't get to a lord by running alone. Nobody does that to the first heir.
+ */
+const follow = (run: Run, room: Room, siege: Siege) => {
+  if (!siege.isGuard || run.gone === 0) return
+  const { rooms: places, boss, lodger } = run.castle
+  const left = run.rooms
+    .map((one, i) => ({ one, i }))
+    .filter(
+      ({ one, i }) =>
+        one !== room && one.isVisited && i !== boss && i !== lodger,
+    )
+    // Those who were passed last are here first.
+    .toSorted((a, b) => places[b.i].away - places[a.i].away)
+    .flatMap(({ one }) => holdersOf(one))
+    .filter(
+      ({ kind, isCopy }) =>
+        !isCopy && kindOf(kind).goesWith && kind !== "moonbob",
+    )
+  if (left.length < LEFT_LEAST) return
+  const wave = left.slice(0, FOLLOW_MOST).map(({ kind }) => kind)
+  siege.waves.unshift(wave)
+  siege.count += 1
+  room.lostFoes += wave.length
+  expectMore(room, wave)
+  run.events.push({ type: "followed", x: run.hero.x, y: run.hero.y })
+}
+
 const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {
   const { left, right, top, bottom } = boxOf(hero)
   const about = {
@@ -285,7 +319,8 @@ const clearGates = ({ hero }: Run, { doors, foes }: Room, { gates }: Siege) => {
   }
 }
 
-const shut = (run: Run, { grid, loot }: Room, siege: Siege) => {
+const shut = (run: Run, room: Room, siege: Siege) => {
+  const { grid, loot } = room
   siege.state = "shut"
   siege.steps = 0
   // The great door of a lord is shut anyway.
@@ -308,6 +343,7 @@ const shut = (run: Run, { grid, loot }: Room, siege: Siege) => {
     }
   }
   run.events.push({ type: "gatesShut", x: run.hero.x, y: run.hero.y })
+  follow(run, room, siege)
 }
 
 /** The column and the row of a cell. */

@@ -110,3 +110,41 @@ describe("the way to a lord", () => {
     }
   })
 })
+
+describe("whoever was run past", () => {
+  const run = (isVisited: boolean) => {
+    const made = newRun({ gone: 5, seed: 3, part: 1 })
+    const [at] = guardsIn(made).slice(-1)
+    made.rooms.forEach((room, i) => {
+      if (i !== at) room.isVisited = isVisited
+    })
+    const room = comeIn(made, at)
+    const waves = room.siege?.waves.length ?? 0
+    playUntil(made, () => room.siege?.state === "shut")
+    return { made, room, waves }
+  }
+  const more = ({ room, waves }: ReturnType<typeof run>) =>
+    (room.siege?.waves.length ?? 0) - waves
+
+  it("joins the guards at the next hall that they shut", () => {
+    const ran = run(true)
+    expect(more(ran)).toBe(1)
+    expect(ran.made.events.some((e) => e.type === "followed")).toBe(true)
+  })
+
+  it("is nobody where the hero has beaten all on the way", () => {
+    expect(more(run(false))).toBe(0)
+  })
+
+  it("has to fall too before the gates open", () => {
+    const { made, room } = run(true)
+    const many = room.siege?.count ?? 0
+    let comings = 0
+    playUntil(made, () => {
+      if (made.events.some(({ type }) => type === "waveComes")) comings += 1
+      fellAll(made)
+      return room.siege?.state === "won"
+    })
+    expect(comings).toBe(many - 1)
+  })
+})
