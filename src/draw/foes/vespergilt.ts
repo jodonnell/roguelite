@@ -452,7 +452,7 @@ const trophy = (
   ...keptFrom(before),
 })
 /** How much smaller those are than the one on its head. */
-const SMALLER = -0.44
+const SMALLER = -0.36
 const SMALL = { wide: SMALLER, tall: SMALLER }
 
 const HIDDEN = { wide: -1, tall: -1 }
@@ -496,10 +496,9 @@ export const vespergilt: FoeGlass = {
     nearWing: { at: [-24, -34], late: 0.1, glass: wing(-1) },
     belly: { at: [0, -34], looks: BELLIES, wears: bellyOf },
     laces: { at: [0, -34], looks: LACES, wears: lacesOf },
-    second: trophy("nearWing", [-30, 58], 1),
-    third: trophy("farWing", [32, 54], 2),
-    fourth: trophy("nearWing", [-26, 116], 3),
-    fifth: trophy("farWing", [28, 114], 4),
+    // Two at most, one on each side: with four, nobody saw its hands or its purse.
+    second: trophy("nearWing", [-36, 78], 1),
+    third: trophy("farWing", [38, 74], 2),
     farHand: { at: [0, 40], glass: hand(1) },
     held,
     nearHand: { at: [0, 30], glass: hand(-1) },
@@ -745,8 +744,6 @@ export const vespergilt: FoeGlass = {
     const worn = {
       second: SMALL,
       third: SMALL,
-      fourth: SMALL,
-      fifth: SMALL,
     }
     if (isBat(foe) && foe.mood === "idle") {
       const beat = Math.sin(time * 0.2)
