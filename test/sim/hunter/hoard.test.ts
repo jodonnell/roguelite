@@ -10,6 +10,7 @@ import {
 import { isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { createLegacy, endRun, learnedIn } from "@/src/sim/legacy"
+import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { createOldFamily } from "../family"
@@ -69,6 +70,38 @@ describe("the hoard of the hunter", () => {
     expect(run.hoard.gold).toBe(gold)
     expect(run.gold + gold).toBe(300)
     expect(run.hoard.felled).toBe(1)
+  })
+
+  it("takes nothing of who is helped up again, until that one falls for good", () => {
+    const { run } = met()
+    run.heir = { ...run.heir, quirk: "greatAunt" }
+    run.gold = 300
+    /** One of its coins hits in the middle of a step, as it does in a fight. */
+    const fellByCoin = () => {
+      const { hero } = run
+      Object.assign(hero, { safeSteps: 0, health: 1, moths: 0, eggs: 0 })
+      run.freeze = 0
+      launch(run, {
+        look: "crown",
+        size: 46,
+        damage: 50,
+        gravity: 0,
+        x: hero.x,
+        y: hero.y,
+        vx: 0,
+        vy: 0,
+        thrower: { type: "foe", kind: "vespergilt", isChampion: false },
+      })
+      play(run, {}, 1)
+    }
+    fellByCoin()
+    expect(run.ending).toBeNull()
+    expect(run.gold).toBe(300)
+    expect(run.hoard).toEqual(NO_HOARD)
+    fellByCoin()
+    expect(run.ending).toBe("fallen")
+    const home = Math.floor(300 * run.stats.homeShare)
+    expect(run.hoard).toMatchObject({ gold: 300 - home, felled: 1 })
   })
 
   it("stays by whoever it felled, and lays no hand on them any more", () => {
