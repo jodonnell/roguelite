@@ -175,4 +175,28 @@ describe("a run that is lost knows what felled the hero", () => {
     playUntil(run, hasFallen, {}, 20)
     expect(run.felledBy).toEqual({ type: "find", kind: "tickingParcel" })
   })
+
+  it("knows whether it was thrown, or only touched, or an attack", () => {
+    const touched = against("candleback", 0)
+    playUntil(touched, hasFallen)
+    expect(touched.felledWith).toBe("touch")
+
+    const struck = against("candleback", 0)
+    struck.hero.safeSteps = Infinity
+    playUntil(struck, ({ rooms, at }) => rooms[at].foes[0].mood === "strike")
+    struck.hero.safeSteps = 0
+    Object.assign(struck.rooms[struck.at].foes[0], {
+      x: struck.hero.x,
+      y: struck.hero.y,
+    })
+    playUntil(struck, hasFallen)
+    expect(struck.felledWith).toBe("attack")
+
+    const met = against("sloshpot", 400)
+    playUntil(met, ({ shots }) => shots.length > 0)
+    const [shot] = met.shots
+    Object.assign(shot, { x: met.hero.x, y: met.hero.y, vx: 0, vy: 0 })
+    playUntil(met, hasFallen)
+    expect(met.felledWith).toBe(shot.look)
+  })
 })
