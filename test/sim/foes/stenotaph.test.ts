@@ -149,6 +149,16 @@ describe("the Stenotaph", () => {
     return run
   }
 
+  it("feels a blow more while he leans over than what he is told", () => {
+    const run = facingHim()
+    const foe = him(run)
+    const { softness } = stenotaph
+    feels(run)
+    expect(softness?.(foe)).toBeGreaterThan(1)
+    setClerk(foe, { isTold: true })
+    expect(softness?.(foe)).toBe(1)
+  })
+
   it("is open for as long and as wide, whatever caught him", () => {
     const [waiting, busy] = [false, true].map((isBusy) => {
       const run = catchHim(isBusy)
@@ -250,7 +260,7 @@ describe("the Stenotaph", () => {
     expect(him(run).attack).not.toBe("caught")
   })
 
-  it("stays on his guard against somebody who never stops talking", () => {
+  it("is caught again by somebody who never stops talking", () => {
     const run = facingHim()
     const foe = him(run)
     feels(run)
@@ -262,9 +272,6 @@ describe("the Stenotaph", () => {
       run.hero.health = 1e4
       hear(foe, run, word)
     }
-    expect(caught()).toBe(false)
-    play(run, {}, 200, () => foe.mood === "idle" && clerkOf(foe).wary === 0)
-    hear(foe, run, word)
     expect(caught()).toBe(true)
   })
 

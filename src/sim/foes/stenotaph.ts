@@ -48,6 +48,8 @@ const SKIPS_AFTER = 330
 export const CRACK_STEPS = 84
 /** A page that is turned sooner than this is worth a cake. */
 export const BRISK_STEPS = 1300
+/** As he leans over, a blow does him so much more. */
+const CAUGHT_SOFT = 1.7
 /** After that he stands fast until he hears what was struck as he stood up. */
 const WARY_STEPS = ECHO_STEPS - 1
 
@@ -234,6 +236,8 @@ export const stenotaph: FoeKind = {
   isHarmless: (foe) => !isDangerous(foe),
   isBodyHarmless: ({ attack }) => attack !== "stamp",
   isStone: true,
+  softness: (foe) =>
+    isCaught(foe) && !clerkOf(foe).isTold ? CAUGHT_SOFT : 1,
   yields(foe) {
     const isOpen = clerkOf(foe).isTold || isCaught(foe)
     return isOpen ? 1 : PHASES[foe.cracks].yields

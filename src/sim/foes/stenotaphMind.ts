@@ -87,8 +87,6 @@ const MID_WORD = 1.5
 const SAID_AGAIN = 0.03
 /** While he has to stand fast for longer than this, not even that helps. */
 const WARIEST = 45
-/** What is said to him while he stands fast makes him do it for this much longer. */
-const PATIENCE = 30
 
 /** He can't stand up straight then, and hasn't got his pen. */
 export const isCaught = ({ attack }: Foe) => attack === "caught"
@@ -117,10 +115,6 @@ export const hear = (foe: Foe, run: Run, { word, fromX, isOwn }: Heard) => {
   setClerk(foe, { isTold: true })
   hurtFoe(run, foe, damage, way, { isMighty: true, push: 0 })
   setClerk(foe, { isTold: false, deaf: DEAF_STEPS })
-  // Whoever never stops talking isn't listened to.
-  if (!isRocking && isAgain) {
-    setClerk(foe, { wary: Math.max(clerkOf(foe).wary, WARIEST + PATIENCE) })
-  }
   // He stands fast after he has rocked, but not in the middle of something.
   if (foe.health <= 0 || isAgain) return
   const top = { x: foe.x, y: foe.y - foe.height }
