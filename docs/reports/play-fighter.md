@@ -21,7 +21,7 @@ Against the other five lords bouncing won 13 of 540. Every hero can do it but th
 
 ## 3. Half of the foes fall without having struck once
 
-- **How often:** decent bot, 174 halls of real castles, all five parts: 53% of 1912 foes never struck, 28% never even began, and 43% of the halls cost no hit. Worst are crumbailiff (87%), puddlewick (80%) and buttress (73%, though it is seen for 5 s); the leaflet is best (34%).
+- **How often:** decent bot, 174 halls of real castles, all five parts: 53% of 1912 foes never struck, 28% never even began, and 43% of the halls cost no hit. Of the common kinds the worst are crumbailiff (87%), puddlewick (80%) and buttress (73%, though it is seen for 5 s); the leaflet is best (34%).
 - **See it:** ironing day, beekeeper, family of 7000, seed 8919: [empty after four seconds](../shots/play-fighter/hall.jpg).
 - **Why it matters:** here one fight is like the next. Foes differ by their attacks, and those aren't seen.
 - **Smallest mend: I don't know it.** Four tries in a copy, on 26 to 61 halls each, changed almost nothing: a blow no longer cuts off a wind-up, or no longer starts the waiting anew; no more taking turns; a first wait half as long. I'd begin with the three worst, one by one.
