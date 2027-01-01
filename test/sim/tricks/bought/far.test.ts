@@ -197,6 +197,24 @@ describe("the long second", () => {
     expect(now.run.help).toEqual(usual)
   })
 
+  it("doesn't slow them for ever if the hero falls in it, and is helped up", () => {
+    const now = dashing(LEVELS)
+    const { run, foe } = now
+    const usual = run.help
+    run.heir = { ...run.heir, quirk: "greatAunt" }
+    strikeAt(now)
+    foe.mood = "rest"
+    play(run, {}, 30)
+    run.hero.health = 1
+    const at = { x: run.hero.x, y: run.hero.y, vx: 0, vy: 0 }
+    launch(run, { look: "blot", size: 20, damage: 9, gravity: 0, ...at })
+    const events = playUntil(run, ({ events: told }) =>
+      doneBy(told, "longSecond").includes("ends"),
+    )
+    expect(events.map(({ type }) => type)).toContain("helpedUp")
+    expect(run.help).toEqual(usual)
+  })
+
   it("isn't had by dashing through who only stands there", () => {
     const { run, foe } = dashing(LEVELS)
     foe.mood = "idle"
