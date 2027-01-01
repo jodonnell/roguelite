@@ -63,6 +63,7 @@ import { bridegoneFilms } from "./bridegone"
 import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
 import { heapFilms } from "./heaps"
+import { paceFilms } from "./pace"
 import { luckyFilms } from "./luckyOne"
 
 /** Something that happens in the game, from a little before to a little after. */
@@ -1209,6 +1210,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-fork": () => horseWith("toastingFork"),
   "horse-air": () => horseWith("weathervaneShoe", 34),
   ...heapFilms,
+  ...paceFilms,
   ...luckyFilms,
   ...belowStairs,
   ...Object.fromEntries(

@@ -9,7 +9,7 @@ export const firmHandshake: Upgrade = {
   place: 3,
   isGreat: true,
   levels: 1,
-  cost: 1900,
+  cost: 1500,
   growth: 1,
   needs: { type: "before", level: 1 },
 }

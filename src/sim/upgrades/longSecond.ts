@@ -9,7 +9,7 @@ export const longSecond: Upgrade = {
   place: 3,
   isGreat: true,
   levels: 1,
-  cost: 1750,
+  cost: 1400,
   growth: 1,
   needs: { type: "before", level: 1 },
 }

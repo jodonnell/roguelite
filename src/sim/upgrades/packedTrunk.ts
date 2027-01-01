@@ -9,7 +9,7 @@ export const packedTrunk: Upgrade = {
   place: 3,
   isGreat: true,
   levels: 2,
-  cost: 2100,
+  cost: 1700,
   growth: 1.5,
   needs: { type: "before", level: 1 },
 }

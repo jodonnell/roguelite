@@ -84,7 +84,7 @@ const numbersOf = (word: string, now: string, next: string | null) => {
   ]
 }
 
-const BAR = { y: 766, width: 300, height: 16 }
+const BAR = { y: 759, width: 300, height: 14 }
 
 /** How much of the price is there, from 0 to 1. */
 const nearness = (part: number) => {
@@ -485,7 +485,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       const text = `${missing} more gold${runs ? `: ${runs}` : " needed"}`
       panel.addChild(
         nearness(legacy.gold / cost),
-        fitTo(say(text, x, 800, { ...bare, size: 24, color: CREAM }), width),
+        fitTo(say(text, x, 789, { ...bare, size: 24, color: CREAM }), width),
       )
     }
   }

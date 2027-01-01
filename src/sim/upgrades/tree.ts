@@ -26,8 +26,8 @@ const LIT_FIRST = 2
  * What lies farther out is dearer than it says itself, and so is each further step of the
  * same thing. Nothing else changes a price, so one can see it coming and save for it.
  */
-const FARTHER = 0.07
-const FURTHER = { each: 0.12, steeper: 1.3 }
+const FARTHER = 0.08
+const FURTHER = { each: 0.15, steeper: 1.3 }
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const upgradeOf = (name: UpgradeName): Upgrade => upgrades[name]

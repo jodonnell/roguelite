@@ -9,7 +9,7 @@ export const longGoodbye: Upgrade = {
   place: 5,
   isGreat: true,
   levels: 1,
-  cost: 1700,
+  cost: 1150,
   growth: 1,
   needs: { type: "before", level: 1 },
 }
