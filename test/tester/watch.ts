@@ -372,7 +372,9 @@ export const watch = (run: Run) => {
     }
     if (run.odd.nap?.isAsleep) most += MOST_SLEPT
     if (hero.health > most) tell("health out of nothing")
-    if (hero.health < Math.max(0, least)) tell("health lost without a hit")
+    // Such parts never add up quite.
+    if (hero.health < Math.max(0, least) - 1e-6)
+      tell("health lost without a hit")
     if (hero.health > stats.health) tell("too much health")
     if (hero.health <= 0 && !run.ending) tell("alive without health")
     health = hero.health
