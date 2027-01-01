@@ -160,7 +160,7 @@ const leak = ({ facing, aimX, aimY }: Foe, air: Air): Course => {
   const half = BURSTING.width / 2
   return {
     length: 2450,
-    speed: 18,
+    speed: 19,
     at: (gone) => ({
       x: fold(from.x + aimX * gone, air.left + half, air.right - half),
       y: fold(from.y + aimY * gone, air.top + BURSTING.height, air.floor),

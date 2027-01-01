@@ -477,7 +477,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   leak: {
     windupSteps: 62,
     settledSteps: 36,
-    restSteps: 72,
+    restSteps: 60,
     choose: fromFarSide,
     gather(foe, run, air, left) {
       const from = startOf(foe, air)
