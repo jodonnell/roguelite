@@ -103,7 +103,8 @@ it is won. All else is calm: two or three colors for the far wall that are close
      hardly brighter than the wall. Cut it in `back`, and `recede.ts` does all of that. Where its upper edge is level and wide
      enough to land on, it gets darker still: better give it a slanting, round or torn one.
 - `npm run solid` compares the picture of each room with the rules, and `-- --marked` shows where they say different things. Run
-  it for each room that you draw: "mock" and "heavy" should be near 0. It doesn't see furniture, which is drawn later.
+  it for each room that you draw: "mock" and "heavy" should be near 0. It doesn't see furniture, which is drawn later:
+  what of that holds the hero has the comb in its picture (`lip`), or its name in `src/draw/furniture/combs.ts`.
 - Where windows are small or missing, `reward.ts` has the walls give the light. Better give the room something that `shines`.
 - Walls never have the color of what one walks on: the hive was all gold, and nobody saw where it ended.
 - The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
