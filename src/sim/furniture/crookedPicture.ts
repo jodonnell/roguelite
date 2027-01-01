@@ -1,5 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { goIn } from "@/src/sim/hidden/goIn"
+import { isPeaceful } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import {
   type FurnitureKind,
@@ -45,7 +46,8 @@ export const crookedPicture: FurnitureKind = {
   asks: KEEPS_QUIET,
   boxes: (piece) => [boxOf(piece, CROOKED)],
   struck(piece, run) {
-    const isFirst = piece.state === ""
+    // What hits it in a fight has it swing, and it hangs as before.
+    const isFirst = piece.state === "" && isPeaceful(run)
     if (isFirst) setState(piece, "aside")
     tell(run, piece, isFirst ? "slips" : "swings", middleOf(piece))
   },

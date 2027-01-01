@@ -4,6 +4,7 @@ import { AUNT, QUARTERS } from "@/src/sim/furniture/dizzyAunt"
 import { TEA } from "@/src/sim/furniture/fullCup"
 import { hatBox, HOOKS } from "@/src/sim/furniture/hatTree"
 import { TALLEST } from "@/src/sim/furniture/heightMarks"
+import { holeOf } from "@/src/sim/furniture/shyPot"
 import { CHAIR } from "@/src/sim/furniture/tableForTwo"
 import { TRICKS_ASKED } from "@/src/sim/furniture/frontRow"
 import { CLOCK_TOP, VISITS } from "@/src/sim/furniture/guestClock"
@@ -125,10 +126,12 @@ const answers: Record<OddmentName, (hidden: Hidden) => void> = {
     wait(run, 200)
   },
   shyPot({ run, piece, laid }) {
-    if (Math.abs(run.hero.x - piece.x) < 6 * CELL) {
-      const isLeft = piece.x < 32 * CELL
-      walkTo(run, (isLeft ? 60 : 4) * CELL)
-    }
+    // One looks at it from near by, and steps back, out of its way.
+    walkTo(run, piece.x)
+    wait(run, 40)
+    const behind = piece.x - piece.vx * 7 * CELL
+    const isFree = behind > 2 * CELL && behind < 62 * CELL
+    walkTo(run, isFree ? behind : holeOf(piece) + piece.vx * 5 * CELL)
     playUntil(run, () => laid.isSolved)
   },
   heightMarks({ run, piece }) {

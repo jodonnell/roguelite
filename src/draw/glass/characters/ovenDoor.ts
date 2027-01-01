@@ -30,17 +30,12 @@ const WINDOW = { x: 58, y: 8.4 }
 
 /** The wall is baked dark, but for where a block has always thrown its shade. */
 const coolShade = (cut: Cutter, left: number) => {
-  const slope = (BLOCK_TOP - MOUTH.y) / (MOUTH.x - left)
-  const end = left - (FLOOR - BLOCK_TOP) / slope
-  const last = Math.max(4, end)
-  const foot = BLOCK_TOP + slope * (left - last)
-  cut(cells(left, BLOCK_TOP, last, foot, last, FLOOR, left, FLOOR), {
+  // Steep, or it looks like a ramp.
+  cut(cells(left, BLOCK_TOP + 0.6, left - 1.7, FLOOR, left, FLOOR), {
     colors: COOL,
-    light: 0.56,
-    unlit: 0.86,
-    cut: bricks(92, 60, 3),
-    lead: 6,
-    inner: 2.4,
+    light: 0.42,
+    unlit: 0.5,
+    lead: 5,
   })
 }
 
@@ -127,8 +122,10 @@ const oven = (cut: Cutter) => {
   })
   for (const y of [2.1, 12.2]) {
     slab(cut, [52.7, y, 64, y + 0.42], {
-      colors: BRASS,
-      light: 0.52,
+      // Not of brass: that is for what one stands on.
+      colors: IRON,
+      light: 0.34,
+      unlit: 0.6,
       cut: upright(150),
     })
   }

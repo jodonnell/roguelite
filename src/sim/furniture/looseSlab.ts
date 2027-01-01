@@ -27,9 +27,14 @@ export const looseSlab: FurnitureKind = {
     // One that has given way once does so at once.
     const isPlunge = run.hero.move === "plunge" || piece.state === "loose"
     piece.trembles = 26
+    // In a fight one lands where one has to.
+    if (!isPeaceful(run)) {
+      tell(run, piece, "wobbles")
+      return
+    }
     piece.hits += 1
     const isDone = isPlunge || piece.hits >= LANDINGS
-    if (!isDone || !isPeaceful(run)) {
+    if (!isDone) {
       tell(run, piece, "wobbles")
       return
     }

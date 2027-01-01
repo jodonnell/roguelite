@@ -95,7 +95,7 @@ const gasp = (foe: Foe, run: Run) => {
 }
 
 /** So far under the feet his drawer still is as a plunge meets him, and his lip under his nose. */
-const UNDER = { drawer: 70, lip: 190 }
+const UNDER = { drawer: 70, cuff: 100, lip: 190 }
 
 /** So far ahead of one a blow still meets his cuff. */
 const CUFF_REACH = 200
@@ -124,6 +124,9 @@ const isAnswered = (
   if (attack !== "grabs" || mood !== "strike" || !tall.sleeve) return false
   const cuff = cuffBox(tall.sleeve)
   if (kind === "shot" || at) return isThrownInto(cuff)
+  // Whoever is over it and comes down on it has met it as well.
+  const below = { left, right, top, bottom: bottom + UNDER.cuff }
+  if (kind === "plunge" && overlaps(below, cuff)) return true
   // Only who strikes at the cuff has answered it, and not who was at a lock just then.
   const ahead = {
     left: hero.facing > 0 ? left : left - CUFF_REACH,

@@ -996,13 +996,15 @@ export const createBot = (
       }
       const ride = horse?.ride()
       if (ride && hitIn(ride.box, ride.damage, t, "knack", ride)) {
-        horse?.hasRidden()
+        const foes = inSight?.foes ?? []
+        horse?.hasRidden(foes)
+        worth += (horse?.knocks(foes) ?? 0) * (1 - t / 130)
       }
       const leap = horse?.leap(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
       if (leap) {
         const { struck } = leap
         const { length } = struck
-        if (hitIn(leap.box, leap.damage, t, "knack", { struck })) {
+        if (hitIn(leap.box, leap.damage, t, leap.how, { struck })) {
           horse?.hasLeapt(struck.slice(length))
         }
       }

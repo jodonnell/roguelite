@@ -1,4 +1,10 @@
-import { partsOf, secretOf, solve, boxAround } from "@/src/sim/secrets/secret"
+import {
+  boxAround,
+  isPeaceful,
+  partsOf,
+  secretOf,
+  solve,
+} from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import type { Laid } from "@/src/sim/secrets/secret"
 import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
@@ -51,6 +57,7 @@ export const chime: FurnitureKind = {
   ],
   struck(piece, run) {
     const laid = secretOf(run, piece)
-    if (laid) strike(run, laid, piece.id)
+    // In a fight they only swing.
+    if (laid && isPeaceful(run)) strike(run, laid, piece.id)
   },
 }

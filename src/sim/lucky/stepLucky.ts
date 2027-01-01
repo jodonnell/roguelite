@@ -32,8 +32,8 @@ import { type Spot, WALK_STEPS, waysFrom } from "./ways"
 /** A number that nobody else in a room has, nor whoever comes after the last of them. */
 const ID = 99_990
 /** It has so much more health than others of its kind, and at least so much. */
-const TOUGHER = 3.6
-const LEAST_HEALTH = 130
+const TOUGHER = 2
+const LEAST_HEALTH = 70
 /** It walks in on a hero who has been in a quiet room for so long. */
 const COMES_BY_AFTER = 50
 /** It has saved some itself, or nothing would fall out of it after a poor heir. */
@@ -278,8 +278,6 @@ const goOut = (run: Run, lucky: Lucky, door: number) => {
 
 const giveUp = (run: Run, lucky: Lucky) => {
   setMood(lucky, "pants")
-  // With its back to the wall it finds that there is still a lot left in it.
-  lucky.foe.health = lucky.whole
   standUp(run, lucky)
   lucky.health = lucky.foe.health
   lucky.foe.facing = run.hero.x < lucky.foe.x ? -1 : 1

@@ -2,7 +2,7 @@ import { bricks, strips } from "../cuts"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { chimney, cutSky, roof } from "./openSky"
-import { at, beam, range, slab, UNDER_LIP, upright } from "./tools"
+import { at, beam, cells, range, slab, UNDER_LIP, upright } from "./tools"
 
 const COPPER = ["#4c988e", "#5aa89c", "#3f867e"]
 const BRICK = ["#5a5468", "#645c70", "#504a60"]
@@ -46,12 +46,15 @@ export const snoringRoof: Character = {
     roof(cut, [40, 62, 11.8, 17], 0.28)
     chimney(cut, 33.6, 11.4, 15)
     chimney(cut, 60, 9.6, 13)
-    // What he lies on: his own bolster, over the next ridge
-    slab(cut, [1, 10.4, 9.4, 11.5], {
-      colors: ["#6a6a9a", "#7474a4"],
-      light: 0.46,
-      cut: strips(0.4, 74),
-    })
+    // What he lies on: his own bolster, over the next ridge. It sags under him.
+    cut(
+      cells(1, 10, 3, 10.7, 5.2, 11, 7.4, 10.7, 9.4, 10, 8.8, 11.6, 1.6, 11.6),
+      {
+        colors: ["#6a6a9a", "#7474a4"],
+        light: 0.46,
+        cut: strips(0.4, 74),
+      },
+    )
     for (const x of [1.6, 8.6]) prop(cut, x, 11.4, 15)
     for (const [x, y] of [
       [11.6, 8],

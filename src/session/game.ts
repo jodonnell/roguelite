@@ -50,6 +50,7 @@ import { type Buttons, NO_BUTTONS } from "./buttons"
 import { hurryOn, type Tale, taleOf } from "./belfry"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
 import { nextFeather, nextPlace } from "./feathers"
+import { payableFor } from "./lead"
 import type { TitleChoice, TitlePage } from "./menu"
 import {
   deedPlaces,
@@ -411,17 +412,24 @@ export const createGame = ({
     }
     return buyWeapon(legacy, weapon) || takeWeapon(legacy.arms, weapon)
   }
-  /** Where a family is led to on the page of the hen. */
-  const leadOf = () => {
+  /** Where a family is led to on the page of the hen: past nothing that it can pay for. */
+  const leadOf = ({ hero }: Heir) => {
     const isNew = legacy.looked.wardrobe === undefined
     const isLed = isNew && hasWardrobe(legacy.gear)
-    return firstOf(legacy) ?? (isLed ? "wardrobe" : "go")
+    return (
+      firstOf(legacy) ??
+      (isLed ? "wardrobe" : (payableFor(legacy, hero, lastFeather) ?? "go"))
+    )
   }
-  const toHen = (heir: Heir, chosen: UpgradeName | HenDoor | "go" = "go") =>
-    show({ name: "upgrades", heir, chosen, refusals: 0 })
+  const toHen = (heir: Heir) =>
+    show({ name: "upgrades", heir, chosen: leadOf(heir), refusals: 0 })
   /** What is new behind a door is seen by going through it. */
   const goThrough = (door: HenDoor, heir: Heir) => {
     const news = newsAt(legacy, door)
+    // Whoever is led there first of all hasn't seen yet what the hen has to sell.
+    const isBeforeHen = legacy.looked.wardrobe === undefined
+    const way =
+      isBeforeHen && payableFor(legacy, heir.hero, null) ? "hen" : "go"
     lookAt(legacy, door)
     save()
     if (door === "gate") show({ name: door, heir, chosen: "go", refusals: 0 })
@@ -434,7 +442,7 @@ export const createGame = ({
         RACK_PLACES.find(
           (place) => !!weapon && weaponAt(place, heir.hero) === weapon,
         )
-      show({ name: door, heir, chosen: fresh ?? "go", refusals: 0 })
+      show({ name: door, heir, chosen: fresh ?? way, refusals: 0 })
     }
   }
   /** The candles that may be lit, and the doors that a lord has left open. */
@@ -585,11 +593,16 @@ export const createGame = ({
         }
         screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
         if (isConfirmed) {
-          toHen(heirs[screen.chosen], leadOf())
+          toHen(heirs[screen.chosen])
         }
         break
       }
       case "upgrades":
+        // Whoever would rather keep the gold is on the way with one key.
+        if (isPressed("pause")) {
+          screen.chosen = "go"
+          break
+        }
         if (right || down) {
           const { chosen } = screen
           const way = [right, right ? 0 : down] as const
@@ -607,11 +620,14 @@ export const createGame = ({
         else if (isHenDoor(screen.chosen)) {
           goThrough(screen.chosen, screen.heir)
         } else {
-          const isFirst = screen.chosen === firstOf(legacy)
-          if (buy(legacy, screen.chosen)) {
-            bought = [...new Set([...bought, screen.chosen])]
+          const { chosen, heir } = screen
+          const isFirst = chosen === firstOf(legacy)
+          if (buy(legacy, chosen)) {
+            bought = [...new Set([...bought, chosen])]
             chronicle(legacy)
-            if (isFirst) screen.chosen = leadOf()
+            if (isFirst || !affordable(legacy).includes(chosen)) {
+              screen.chosen = leadOf(heir)
+            }
             save()
           } else screen.refusals += 1
         }

@@ -19,7 +19,7 @@ import type { Moving, Style } from "./style"
  */
 
 /** How far the hooves get. The lance is longer, but is no use from so near. */
-export const KICK_REACH = 150
+const KICK_REACH = 150
 const KICK_WINDUP = 1.3
 /** What of a run-up a kick is worth, in steps, and for how long it runs by itself. */
 const HEAD_START = 30

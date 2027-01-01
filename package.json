@@ -14,6 +14,7 @@
     "build": "vite build",
     "sheets": "node scripts/sheets.mjs",
     "film": "node scripts/film.mjs",
+    "blows": "node scripts/blows.mjs",
     "clear": "node scripts/clear.mjs",
     "replay": "node scripts/replay.mjs",
     "preview": "vite preview",
@@ -32,7 +33,8 @@
     "balance": "node scripts/balance.mjs",
     "judge": "node scripts/judge.mjs",
     "sounds": "node scripts/sounds.mjs",
-    "speed": "node scripts/speed.mjs"
+    "speed": "node scripts/speed.mjs",
+    "solid": "node scripts/solid.mjs"
   },
   "type": "module",
   "author": "Jacob",

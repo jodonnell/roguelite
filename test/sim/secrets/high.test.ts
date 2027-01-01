@@ -286,6 +286,19 @@ describe("somebody on a roof far away", () => {
     expect(DORMER.high).toBeGreaterThan(0)
   })
 
+  it("knocks no hat down for who only jumps past", () => {
+    const { run, piece } = hallWith("farRoof")
+    const { x, y } = piece
+    for (let from = -5; from <= -1; from += 0.25) {
+      const way = -Math.sign(piece.vx)
+      const at = x + way * HAT_FAR + from * CELL
+      Object.assign(run.hero, { x: at, y, vx: 0, vy: 0, isGrounded: true })
+      play(run, { jump: true, right: true }, 45)
+      play(run, {}, 40)
+      expect(piece.state).not.toBe("hatted")
+    }
+  })
+
   it("throws over something to wear", () => {
     const hidden = hallWith("farRoof")
     const { run } = hidden
