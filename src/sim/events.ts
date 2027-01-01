@@ -12,6 +12,7 @@ import type { BlowKind } from "./heroes/knacks/knack"
 import type { FurnitureName } from "./furniture"
 import type { SetName } from "./gear"
 import type { Print } from "./gear/arms"
+import type { KinEvent } from "./kin/kin"
 import type { PropName } from "./props"
 import type { RoomName } from "./rooms"
 import type { OddmentName, SecretName } from "./secrets/names"
@@ -26,6 +27,7 @@ import type { Saying } from "./lucky/lucky"
 import type { Deed } from "./spells/spell"
 import type { UpgradeName } from "./upgrades"
 import type { WeaponName } from "./weapons"
+import type { WildWhat } from "./wild/wild"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds and
@@ -278,6 +280,8 @@ export type GameEvent = Readonly<
     | { type: "power"; set: SetName; what: string; reach: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    /** What an idea does that is only tried out: see `wild/`. */
+    | { type: "wild"; what: WildWhat }
     /** What the lucky one says or does, and a number to choose the words by. */
     | {
         type: "lucky"
@@ -308,5 +312,7 @@ export type GameEvent = Readonly<
         gold?: number
       }
     | QuirkEvent
+    /** Only where an idea is tried out: see `kin/`. */
+    | KinEvent
   )
 >

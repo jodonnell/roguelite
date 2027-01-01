@@ -10,7 +10,7 @@ import { overRoofs } from "./places/overRoofs"
 import { quietFloor } from "./places/quietFloor"
 import { underRoof } from "./places/underRoof"
 import { whereWritten } from "./places/whereWritten"
-import { wider } from "./wider"
+import { FALL, wider, WIN } from "./wider"
 import type { Music } from "./written"
 
 /** One leg of the way through a piece, or silence for so many beats. */
@@ -29,14 +29,16 @@ type Swap = Readonly<{ group: GroupName; times: number }>
 export type Piece = Readonly<{
   music: Music
   /**
-   * The ways through it. All have one, but for the piece of the boss: that has one for
-   * each part of the fight.
+   * The ways through it. That of a boss has one for each part of the fight. That of a
+   * place has a second one, for the last room before its lord: there it rises at last.
    */
   ways: readonly [Way, ...Way[]]
   /** Every other time around, these lines are played by others. */
   swaps?: Readonly<Record<string, Swap>>
   /** So many beats are a bar. The fight goes on to its next part only at the end of one. */
   bar?: number
+  /** In so many seconds it fades before it goes on to another of its ways, and rests. */
+  turns?: Readonly<{ fades: number; rests: number }>
   /** How a fight ends, once it is won or the hero has fallen. */
   ends?: Readonly<{ win: Leg; fall: Leg }>
   /** It doesn't break off this one, but waits until its leg is over. */
@@ -57,10 +59,23 @@ const leg = (from: number, to: number, loud: number): Leg => ({
 const HALF_MINUTE = { rest: 28 }
 const MINUTE = { rest: 54 }
 
+/** What goes around its crest, until it comes to it once and goes on as before. */
+const risesAfter = (
+  legs: readonly Leg[],
+  rise: readonly Leg[],
+): Pick<Piece, "ways" | "turns"> => ({
+  turns: { fades: 2, rests: 1.6 },
+  ways: [
+    { legs, again: 0 },
+    { legs: [...rise, MINUTE, ...legs], again: rise.length + 1 },
+  ],
+})
+
 /*
- * Each piece has one great crest, and here only that of the boss is ever played. The
- * others go around theirs: up to where they nearly rise, then silence, then the way
- * down, much softer than it would be after the crest.
+ * Each piece has one great crest. In the castle it is gone around: up to where it nearly
+ * rises, then silence, then the way down, much softer than it would be after the crest.
+ * Only in the room before the lord it is played, once, as all who get so far are there for
+ * half a minute and more.
  */
 export const pieces = {
   /** The title, and all pages. */
@@ -110,21 +125,19 @@ export const pieces = {
   },
   castle: {
     music: closer,
-    ways: [
-      {
-        legs: [
-          leg(0.5, 45, 2.1),
-          leg(45, 95, 1.9),
-          leg(95, 145, 1.35),
-          leg(145, 184, 1),
-          MINUTE,
-          leg(231, 260, 0.8),
-          leg(260, 291, 2),
-          HALF_MINUTE,
-        ],
-        again: 0,
-      },
-    ],
+    ...risesAfter(
+      [
+        leg(0.5, 45, 2.1),
+        leg(45, 95, 1.9),
+        leg(95, 145, 1.35),
+        leg(145, 184, 1),
+        MINUTE,
+        leg(231, 260, 0.8),
+        leg(260, 291, 2),
+        HALF_MINUTE,
+      ],
+      [leg(184, 231, 0.6), leg(231, 260, 0.8), leg(260, 291, 2)],
+    ),
     swaps: {
       violin: { group: "viola", times: 0.5 },
       viola: { group: "cello", times: 1 },
@@ -165,6 +178,9 @@ export const pieces = {
         again: 1,
       },
     ],
+    bar: 1,
+    turns: { fades: 1, rests: 0.8 },
+    ends: { win: leg(WIN, WIN + 11.5, 1.6), fall: leg(FALL, FALL + 7.5, 1.6) },
   },
   /*
    * These are for a lord of their own: `lords.ts` says for whom. Each part of such a fight has
@@ -178,18 +194,16 @@ export const pieces = {
    */
   quietFloor: {
     music: quietFloor,
-    ways: [
-      {
-        legs: [
-          leg(0.5, 72, 1.6),
-          leg(73, 131, 1.45),
-          MINUTE,
-          leg(156, 206, 1.4),
-          HALF_MINUTE,
-        ],
-        again: 0,
-      },
-    ],
+    ...risesAfter(
+      [
+        leg(0.5, 72, 1.6),
+        leg(73, 131, 1.45),
+        MINUTE,
+        leg(156, 206, 1.4),
+        HALF_MINUTE,
+      ],
+      [leg(131.5, 156, 1.5), leg(156, 206, 1.4)],
+    ),
     swaps: {
       viola: { group: "violin", times: 1 },
       third: { group: "viola", times: 1 },
@@ -197,51 +211,45 @@ export const pieces = {
   },
   underRoof: {
     music: underRoof,
-    ways: [
-      {
-        legs: [
-          leg(0, 80, 1.5),
-          leg(80, 130, 0.9),
-          MINUTE,
-          leg(160, 202, 1),
-          HALF_MINUTE,
-        ],
-        again: 0,
-      },
-    ],
+    ...risesAfter(
+      [
+        leg(0, 80, 1.5),
+        leg(80, 130, 0.9),
+        MINUTE,
+        leg(160, 202, 1),
+        HALF_MINUTE,
+      ],
+      [leg(130, 160, 0.85), leg(160, 202, 1)],
+    ),
     swaps: {
       song: { group: "viola", times: 1 },
     },
   },
   overRoofs: {
     music: overRoofs,
-    ways: [
-      {
-        legs: [
-          leg(0.5, 52, 1.3),
-          leg(52, 92, 1),
-          MINUTE,
-          leg(132, 175, 1.1),
-          HALF_MINUTE,
-        ],
-        again: 0,
-      },
-    ],
+    ...risesAfter(
+      [
+        leg(0.5, 52, 1.3),
+        leg(52, 92, 1),
+        MINUTE,
+        leg(132, 175, 1.1),
+        HALF_MINUTE,
+      ],
+      [leg(90, 132, 0.85), leg(132, 175, 1.1)],
+    ),
   },
   whereWritten: {
     music: whereWritten,
-    ways: [
-      {
-        legs: [
-          leg(0.5, 46, 2.2),
-          leg(46, 114, 1.45),
-          MINUTE,
-          leg(140, 198, 1.2),
-          HALF_MINUTE,
-        ],
-        again: 0,
-      },
-    ],
+    ...risesAfter(
+      [
+        leg(0.5, 46, 2.2),
+        leg(46, 114, 1.45),
+        MINUTE,
+        leg(140, 198, 1.2),
+        HALF_MINUTE,
+      ],
+      [leg(114, 140, 1.45), leg(140, 198, 1.2)],
+    ),
     swaps: {
       pen: { group: "viola", times: 0.5 },
       otherPen: { group: "violin", times: 2 },

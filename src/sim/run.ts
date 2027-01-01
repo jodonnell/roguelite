@@ -97,6 +97,8 @@ import { stepRevenge } from "./revenge/revenge"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
+import { placeKin, stepKin } from "./kin"
+import type { KinPlan } from "./kin/kin"
 import type { Panes } from "./secrets/window"
 import { planOf } from "./rooms/plans"
 import { type RoomTemplate, trapsOf } from "./rooms/template"
@@ -122,6 +124,8 @@ import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
 import { stepPassing, stepWay } from "./way"
 import type { WeaponName } from "./weapons"
+import { beginWild, stepWild } from "./wild"
+import { createWild, type WildName } from "./wild/wild"
 
 type RunOptions = Readonly<{
   random: number
@@ -176,6 +180,10 @@ type RunOptions = Readonly<{
   hoard?: Hoard
   /** Who has the hat and half of the gold of the heir before. */
   luck?: Luck
+  /** An idea that is only tried out. */
+  wild?: WildName
+  /** An idea that is only tried out, and who of the family is in it. */
+  kin?: KinPlan
 }>
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -211,6 +219,8 @@ export const startRun = ({
   holds: wanted,
   hoard,
   luck = NO_LUCK,
+  wild: tried,
+  kin,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -299,6 +309,7 @@ export const startRun = ({
   // A new hero begins before the first mirror.
   const place = (!isNew && door && placeByDoor(first, door)) || start
   if (door && left && !before) leaveBehind(court, first, door, left)
+  const wild = before?.wild ?? (tried && createWild(tried))
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -366,6 +377,7 @@ export const startRun = ({
     felledBy: null,
     felledWith: null,
     events: [],
+    ...(wild && { wild }),
   }
   if (door)
     run.hero.facing = place.x < (door.box.left + door.box.right) / 2 ? 1 : -1
@@ -395,6 +407,8 @@ export const startRun = ({
   // Nor does anything depend on this one.
   placeLucky(run, before ? luckOf(before) : luck, before?.lucky)
   beginTricks(run)
+  beginWild(run)
+  placeKin(run, kin, before?.kin)
   return run
 }
 
@@ -435,6 +449,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
       ...run.conjured,
       ...loot,
       ...run.folk.guests,
+      ...(run.kin?.sitters ?? []).map((sitter) => sitter.hero),
     ]) {
       holdStill(body)
     }
@@ -499,6 +514,8 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepLordDoors(run)
   stepHunter(run)
   stepLucky(run)
+  stepWild(run)
+  stepKin(run)
   stepWay(run)
   stepSiege(run)
   stepClearing(run)
