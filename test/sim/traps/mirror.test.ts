@@ -1,6 +1,7 @@
 import { CELL } from "@/src/sim/grid"
 import { middleOf } from "@/src/sim/traps/trap"
-import { play, playUntil } from "../play"
+import { contraryRoom } from "@/src/sim/rooms/contraryRoom"
+import { play, playUntil, runIn } from "../play"
 import { hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
 import { PLANS } from "./plans"
 
@@ -48,5 +49,22 @@ describe("the mirror", () => {
       return isHurt(run)
     }
     playUntil(run, hold, {}, 90)
+  })
+
+  it("has a blow at one of its judges hit the other as well", () => {
+    const { picture, traps } = contraryRoom
+    const run = runIn(picture, { traps })
+    const judges = run.rooms[run.at].foes.filter(
+      ({ kind }) => kind === "gavelkind",
+    )
+    run.rooms[run.at].foes = judges
+    for (const [here, there] of [judges, judges.toReversed()]) {
+      const { health } = there
+      run.hero.safeSteps = 1e6
+      putHero(run, here.x - 1.5 * CELL, here.y)
+      run.hero.facing = 1
+      play(run, { attack: true }, 4)
+      playUntil(run, () => there.health < health, {}, 90)
+    }
   })
 })
