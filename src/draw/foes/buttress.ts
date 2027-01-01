@@ -8,11 +8,11 @@ import {
   type Stroke,
   wash,
 } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 
 const COPPER = "#d87a36"
 const COPPER_DEEP = "#7c2648"
@@ -66,27 +66,16 @@ const brow = (color: string, light: number): Glass => [
   },
 ]
 
-const eyesIn = (look: Look, pupil?: string): Glass =>
-  (
-    [
-      [-3, 1],
-      [22, -1],
-    ] as const
-  ).flatMap(([x, inward]) =>
-    lampEye(
-      {
-        x,
-        y: -5,
-        size: 10,
-        color: "#ffd04a",
-        high: "#fffbd0",
-        inward,
-        dark: NIGHT,
-        pupil,
-      },
-      look,
-    ),
-  )
+const EYES = {
+  at: [
+    [-3, -5],
+    [22, -5],
+  ],
+  size: 10,
+  color: "#ffd04a",
+  high: "#fffbd0",
+  dark: NIGHT,
+} as const
 
 /** The horn goes once round, and is ribbed all the way. */
 const CURL = [10, -6, -8, -24, -36, -31, -64, -21, -72, 2, -56, 22, -36, 12]
@@ -238,10 +227,10 @@ export const buttress: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyesIn("sly"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("dazed"),
+        idle: lamps(EYES, "sly"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "dazed"),
       },
     },
     ear: {

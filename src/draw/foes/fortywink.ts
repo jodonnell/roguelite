@@ -5,7 +5,7 @@ import type { Glass } from "../glass/paintPart"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { disc, NIGHT } from "./pieces"
+import { disc, mouthAt } from "./pieces"
 
 const SKIN = "#c88a3a"
 const SKIN_LIGHT = "#ffe6a0"
@@ -105,15 +105,7 @@ const eyeParts = Object.fromEntries(
   }),
 )
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: round(14, 8, a, b),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.6,
-    painted: {},
-  },
-]
+const mouth = mouthAt(14, 8)
 
 /** A potato with five eyes, all of which it wants to keep shut. */
 export const fortywink: FoeGlass = {

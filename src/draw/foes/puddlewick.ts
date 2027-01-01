@@ -1,8 +1,8 @@
 import { alongLines, between, line, round, spot, wash } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
 
 const PINK = "#ee5c78"
@@ -46,22 +46,16 @@ const foot: Glass = [
 ]
 
 /** Its eyes are holes in the wax, and what burns in it shines out of them. */
-const eyesIn = (look: Look, pupil?: string): Glass =>
-  ([1, -1] as const).flatMap((inward) =>
-    lampEye(
-      {
-        x: 9 - inward * 15.5,
-        y: -9,
-        size: 9.5,
-        color: "#ffb02e",
-        high: "#fff6c0",
-        inward,
-        dark: NIGHT,
-        pupil,
-      },
-      look,
-    ),
-  )
+const EYES = {
+  at: [
+    [-6.5, -9],
+    [24.5, -9],
+  ],
+  size: 9.5,
+  color: "#ffb02e",
+  high: "#fff6c0",
+  dark: NIGHT,
+} as const
 
 /** So is its mouth. */
 const mouth = (a: number, b: number, glows = false): Glass => [
@@ -301,10 +295,10 @@ export const puddlewick: FoeGlass = {
       on: "face",
       blinks: true,
       looks: {
-        idle: eyesIn("calm"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("tired"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "tired"),
       },
     },
     // Its nose runs, as noses do in a draft.

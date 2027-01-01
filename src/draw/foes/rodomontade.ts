@@ -1,9 +1,9 @@
 import { between, line, round, spot, wash } from "../glass/brush"
-import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
 
 const COPPER = "#e88a48"
@@ -108,13 +108,16 @@ const ball = (color: string, deep: string, high: string): Glass => [
   },
 ]
 
-const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffc23a", high: "#fff8c0", dark: NIGHT, pupil }
-  return [
-    ...lampEye({ ...eye, x: -8, y: -4, size: 12, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 22, y: -4, size: 11, inward: -1 }, look),
-  ]
-}
+const EYES = {
+  at: [
+    [-8, -4],
+    [22, -4],
+  ],
+  size: [12, 11],
+  color: "#ffc23a",
+  high: "#fff8c0",
+  dark: NIGHT,
+} as const
 
 const dark = (points: readonly number[]): Shape => ({
   points,
@@ -198,13 +201,13 @@ export const rodomontade: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyesIn("sly"),
-        windup: eyesIn("wide", "#e81c10"),
-        "windup startled": eyesIn("wide", "#e81c10"),
-        strike: eyesIn("shut"),
-        "strike struck": eyesIn("wide"),
-        rest: eyesIn("sly"),
-        "rest struck": eyesIn("dazed"),
+        idle: lamps(EYES, "sly"),
+        windup: lamps(EYES, "wide", true),
+        "windup startled": lamps(EYES, "wide", true),
+        strike: lamps(EYES, "shut"),
+        "strike struck": lamps(EYES, "wide"),
+        rest: lamps(EYES, "sly"),
+        "rest struck": lamps(EYES, "dazed"),
       },
     },
     mouth: {

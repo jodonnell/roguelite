@@ -3,7 +3,7 @@ import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, thump } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { NIGHT } from "./pieces"
+import { mouthAt } from "./pieces"
 
 const WOOD = "#cc6c34"
 const WOOD_LIGHT = "#ffc07a"
@@ -57,15 +57,7 @@ const EYES = {
   high: "#fff8c0",
 } as const
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: round(20, -2, a, b),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.6,
-    painted: {},
-  },
-]
+const mouth = mouthAt(20, -2)
 
 /** A gavel that got tired of being held by others. */
 export const gavelkind: FoeGlass = {

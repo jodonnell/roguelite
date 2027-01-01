@@ -1,9 +1,9 @@
 import { ASK } from "@/src/sim/foes/ask"
 import { line, round, spot, wash } from "../glass/brush"
-import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
 
 const BLUE = "#2f8ec4"
@@ -82,22 +82,16 @@ const runs: Glass = [
   },
 ]
 
-const eyesIn = (look: Look, pupil?: string): Glass =>
-  ([1, -1] as const).flatMap((inward) =>
-    lampEye(
-      {
-        x: 17 - inward * 16,
-        y: -62,
-        size: 10,
-        color: "#ffc23a",
-        high: "#fff8c0",
-        inward,
-        dark: NIGHT,
-        pupil,
-      },
-      look,
-    ),
-  )
+const EYES = {
+  at: [
+    [1, -62],
+    [33, -62],
+  ],
+  size: 10,
+  color: "#ffc23a",
+  high: "#fff8c0",
+  dark: NIGHT,
+} as const
 
 /** A full pot of ink that is easily upset, and never keeps its lid on. */
 export const sloshpot: FoeGlass = {
@@ -327,11 +321,11 @@ export const sloshpot: FoeGlass = {
     eyes: {
       on: "pot",
       looks: {
-        idle: eyesIn("calm"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("wide", "#e81c10"),
-        rest: eyesIn("tired"),
-        asleep: eyesIn("shut"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "wide", true),
+        rest: lamps(EYES, "tired"),
+        asleep: lamps(EYES, "shut"),
       },
     },
   },

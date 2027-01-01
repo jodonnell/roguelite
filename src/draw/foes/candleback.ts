@@ -9,10 +9,10 @@ import {
   type Stroke,
   wash,
 } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 import { NO_LEAD } from "./pieces"
 
 const SHELL = "#94204e"
@@ -91,34 +91,16 @@ const allLegs = (of: (i: number) => { turn?: number; x?: number }) =>
   Object.fromEntries(LEGS.map((_, i) => [`leg${i}`, of(i)]))
 
 /** Its eyes are two more lights, and only danger makes them red. */
-const eyesIn = (look: Look, pupil?: string): Glass => [
-  ...lampEye(
-    {
-      x: 33,
-      y: -11,
-      size: 10,
-      color: "#ffc23a",
-      high: "#fff8c0",
-      inward: 1,
-      dark: NIGHT,
-      pupil,
-    },
-    look,
-  ),
-  ...lampEye(
-    {
-      x: 60,
-      y: -12,
-      size: 9,
-      color: "#ffc23a",
-      high: "#fff8c0",
-      inward: -1,
-      dark: NIGHT,
-      pupil,
-    },
-    look,
-  ),
-]
+const EYES = {
+  at: [
+    [33, -11],
+    [60, -12],
+  ],
+  size: [10, 9],
+  color: "#ffc23a",
+  high: "#fff8c0",
+  dark: NIGHT,
+} as const
 
 /** A round window in its shell, with the light of a candle behind it. */
 const roseWindow = (x: number, y: number, r: number): Shape[] => [
@@ -384,11 +366,11 @@ export const candleback: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyesIn("calm"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("dazed"),
-        asleep: eyesIn("shut"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "dazed"),
+        asleep: lamps(EYES, "shut"),
       },
     },
   },

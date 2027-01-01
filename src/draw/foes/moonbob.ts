@@ -1,9 +1,9 @@
 import { along, line, ring, round, spot, wash } from "../glass/brush"
-import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
 
 const BRASS = "#d88a2c"
@@ -64,22 +64,16 @@ const moon = (color: string, light: number): Glass => [
   },
 ]
 
-const eyesIn = (look: Look, pupil?: string): Glass =>
-  ([1, -1] as const).flatMap((inward) =>
-    lampEye(
-      {
-        x: 14 - inward * 16,
-        y: -13,
-        size: 11,
-        color: "#ffc23a",
-        high: "#fff8c0",
-        inward,
-        dark: NIGHT,
-        pupil,
-      },
-      look,
-    ),
-  )
+const EYES = {
+  at: [
+    [-2, -13],
+    [30, -13],
+  ],
+  size: 11,
+  color: "#ffc23a",
+  high: "#fff8c0",
+  dark: NIGHT,
+} as const
 
 /** Its lids, while it sleeps. */
 const ASLEEP: Glass = [0, 33].map((x) => ({
@@ -217,9 +211,9 @@ export const moonbob: FoeGlass = {
       on: "moon",
       looks: {
         idle: ASLEEP,
-        windup: eyesIn("wide", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("dazed"),
+        windup: lamps(EYES, "wide", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "dazed"),
       },
     },
     mouth: {

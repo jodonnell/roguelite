@@ -12,7 +12,7 @@ import { limb } from "../glass/shapes"
 import { creep, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { NIGHT } from "./pieces"
+import { mouthAt } from "./pieces"
 
 const COPPER = "#d8683a"
 const COPPER_LIGHT = "#ffd08a"
@@ -44,15 +44,7 @@ const EYES = {
   high: "#f4fff4",
 } as const
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: round(15, -14, a, b),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.6,
-    painted: {},
-  },
-]
+const mouth = mouthAt(15, -14)
 
 const FLAT = { wide: -1, tall: -1 }
 

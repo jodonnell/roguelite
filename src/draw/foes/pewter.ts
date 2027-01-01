@@ -12,7 +12,7 @@ import {
 import type { Glass, Shape } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { NIGHT } from "./pieces"
+import { mouthAt } from "./pieces"
 
 const PEWTER = "#7a96cc"
 const PEWTER_LIGHT = "#e8f6ff"
@@ -70,15 +70,7 @@ const EYES = {
   high: "#f0ffff",
 } as const
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: round(4, 16, a, b),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.6,
-    painted: {},
-  },
-]
+const mouth = mouthAt(4, 16)
 
 /** Without a jolt, or it would seem to spin all the way round in one step. */
 const SETTLES = 0.7
