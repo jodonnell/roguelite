@@ -23,14 +23,14 @@ side by side, each in a blow, the wardrobe, and six of them moving.
 
 **How often a hero wins**, in % with its own weapon / the first / the second (`npm run balance weapons <hero>`, the bots, 36 fights each):
 bellguard 33 / 42 / 31, beekeeper 25 / 22 / 33, doorward 44 / 42 / 44, foxglove 47 / 47 / 42, grandmother 42 / 42 / 44,
-magpie 42 / 42 / 39. Still being evened out: warhorse, angler, miller.
+magpie 42 / 42 / 39, warhorse 64 / 61 / 64, angler 39 / 33 / 47, miller 36 / 44 / 33.
 
 **What is weak**
 
 - 36 fights each tell a difference of 10 points only roughly: one weapon may still be a little too good. Playing decides.
 - The bots press plainly. They hardly use the sloth's swing on purpose, nor dash through foes for the pretzel's way home.
 - The smoker's cloud hides a little of whom it stings. The mark of the magpie covers the numbers of the woodpecker's pecks.
-- The chandelier hangs on a chain beside the foxglove, so `npm run sheets heroes` shows its hand empty.
+- The chandelier flies beside the foxglove, so `npm run sheets heroes` shows an empty hand.
 
 **To change in AGENTS.md**
 
