@@ -60,7 +60,7 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   } else if (dearest) {
     const more = ready.length > 1 ? `, or ${ready.length - 1} more` : ""
     const under = `${upgrades[dearest].name}${more}`
-    const over = "You can light now"
+    const over = "You can buy now"
     items.push({ name: dearest, over, overColor: SEA, under })
   }
   const goal = goalOf(legacy)

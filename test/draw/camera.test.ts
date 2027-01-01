@@ -173,10 +173,16 @@ test.each([
   (_, picture, places) => {
     for (const speed of [3, 10, FASTEST]) {
       const seen = lead(runIn(picture), places, speed)
-      const jumps = seen
+      const moves = seen
         .slice(1)
-        .map(({ x, y }, i) => Math.hypot(x - seen[i].x, y - seen[i].y))
+        .map(({ x, y }, i) => ({ x: x - seen[i].x, y: y - seen[i].y }))
+      const jumps = moves.map(({ x, y }) => Math.hypot(x, y))
       expect(Math.max(...jumps)).toBeLessThan(120)
+      // It neither sets out nor stops with a jolt, also round a corner.
+      const jolts = moves
+        .slice(1)
+        .map(({ x, y }, i) => Math.hypot(x - moves[i].x, y - moves[i].y))
+      expect(Math.max(...jolts)).toBeLessThan(50)
     }
   },
 )

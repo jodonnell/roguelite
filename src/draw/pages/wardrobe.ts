@@ -266,7 +266,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   const pointer = createPointer()
   const shards = createShards()
   const panel = new Container()
-  const doorName = say("Up to the belfry", GO_PLACE.x, GO_PLACE.y - 22, {
+  const doorName = say("Enter the castle", GO_PLACE.x, GO_PLACE.y - 22, {
     size: 42,
   })
   const goHint = createHints(GO_PLACE.x, GO_PLACE.y + 36, 27)

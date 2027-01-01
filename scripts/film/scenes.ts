@@ -67,6 +67,7 @@ import { treeFilms } from "./tree"
 import { answerFilms } from "./twoAnswers"
 import { underRoofFilms } from "./underRoof"
 import { warhorseFilms } from "./warhorse"
+import { warningFilms } from "./warnings"
 import { wildFilms } from "./wild"
 import { wildFights } from "./wildFight"
 
@@ -145,6 +146,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...touchFilms,
   ...treeFilms,
   ...warhorseFilms,
+  ...warningFilms,
   ...wildFights,
   ...wildFilms,
   ...witchScenes,
