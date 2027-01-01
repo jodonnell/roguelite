@@ -18,8 +18,10 @@ const CRIT = ["#fff6c0", "#ffc928", "#b98aff"]
 
 /** A mark is as large as the foe lets it be: of its width and height together. */
 const MARK_ROOM = 185
-const LEAST_ROOM = 135
-const MOST_ROOM = 290
+const LEAST_ROOM = 105
+const MOST_ROOM = 235
+/** No mark is deeper in a great foe than this, as nobody gets so far. */
+const DEEPEST = 95
 /** Of a mark that one of many quick blows leaves, and of the blow that fells. */
 const SMALL = 0.8
 const FELLED = 1.3
@@ -100,17 +102,18 @@ export const hits = {
     }
     const [, bladeLight] = bladeLightOf(run)
     const name = markOf(run, by)
-    const { along, up, apart, size, many: part, isThrough } = throws[name]
+    const { along, up, apart, size, many: few, isThrough } = throws[name]
     // Many small hits, one after the other, must not hide what is hit.
     const isSmall = run.stats.repeats || isLight
     const room = Math.min(MOST_ROOM, Math.max(LEAST_ROOM, width + height))
     const strong = isSmall ? SMALL : 0.8 + 0.5 * share
     const aside = isSmall ? chance(-0.2, 0.2) * height : 0
     // On the foe itself, wherever it is by now, as the weapon covers where it has landed.
-    const beyond = isThrough || isSmall ? 0.34 : 0.12
+    const part = isThrough || isSmall ? 0.84 : 0.62
+    const deep = Math.min(DEEPEST, width * part) - width / 2
     const on = left ? { x: left.x, y: left.y - height / 2 } : { x, y }
     marks.show(
-      { x: on.x + (isDown ? 0 : side * width * beyond), y: on.y + aside },
+      { x: on.x + (isDown ? 0 : side * deep), y: on.y + aside },
       {
         name,
         foe: id,
@@ -139,7 +142,7 @@ export const hits = {
     glow({ x, y }, 170 * much, bladeLight, 12)
     burst(out, {
       ...flies,
-      count: Math.round((3 + 7 * much) * part),
+      count: Math.round((3 + 7 * much) * few),
       speed: apart,
       size: (20 + 12 * share) * size,
       inFront: 3,
