@@ -49,37 +49,20 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    include: ["test/**/*.test.ts"],
     environment: "node",
     // At GitHub nobody else needs the computer. Elsewhere somebody works at it.
     maxWorkers: process.env.CI ? "100%" : HALF_OR_LESS,
     sequence: { sequencer: LongestFirst },
-    setupFiles: ["test/setup/limit.ts"],
+    setupFiles: ["test/setup/limit.ts", "test/sim/wholeGame.ts"],
     // Node loads the tests and the game itself, which runs them faster: see that file.
     experimental: { viteModuleRunner: false },
     execArgv: ["--import", new URL("test/setup/load.ts", import.meta.url).href],
     // How long a test may take is up to that file. This only stops what hangs.
     testTimeout: 120_000,
     hookTimeout: 120_000,
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: "sim",
-          include: ["test/sim/**/*.test.ts"],
-          setupFiles: ["test/sim/wholeGame.ts"],
-          // The rules keep nothing between calls, so their files can share a
-          // process. To start one for each takes longer than most of them run.
-          isolate: false,
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: "rest",
-          // With an "exclude" here, it would be deaf to that of `scripts/quick.mjs`.
-          include: ["test/!(sim)/**/*.test.ts"],
-        },
-      },
-    ],
+    // Nothing is kept between files but what `wholeGame.ts` clears away, so they can share
+    // a process. To start one for each takes longer than most of them run.
+    isolate: false,
   },
 })

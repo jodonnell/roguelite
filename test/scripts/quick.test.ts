@@ -69,7 +69,7 @@ describe("a working branch", () => {
     expect(near.args).not.toContain(`--exclude=${many}`)
   })
 
-  it("has Vitest leave out what it is told to, wherever it is", () => {
+  it("has Vitest leave out what it is told to", () => {
     const args = planFor("package.json").args
     const list = ["vitest", "list", "--filesOnly", ...args]
     const files = execFileSync("npx", list, { encoding: "utf8" })
