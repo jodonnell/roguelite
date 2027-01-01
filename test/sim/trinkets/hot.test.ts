@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
+import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
@@ -142,6 +143,25 @@ describe("what the magpie takes out of a blow", () => {
     dashThrough(run, "strike")
     pressKnack(run, { right: true })
     expect(knackOf(run).thrown[0].vx).toBeGreaterThan(0)
+  })
+
+  it("may be a word that comes back out of the great record", () => {
+    const meets = (keys: Parameters<typeof play>[1]) => {
+      const run = magpieIn("#...@.............#")
+      play(run, { ...keys, right: true }, 2)
+      const { health } = run.hero
+      for (let i = 0; i < 4; i += 1) {
+        hurtHero(run, 5, run.hero.x, { piece: "greatRecord" })
+        play(run, { right: true }, 1)
+      }
+      return { lost: health - run.hero.health, collar: collarOf(run), run }
+    }
+    const through = meets({ dash: true })
+    expect(through.lost).toBe(0)
+    // One word, however long it sounds.
+    expect(through.collar).toEqual(["ink"])
+    expect(hotOf(through.run)).toEqual([true])
+    expect(meets({}).lost).toBeGreaterThan(0)
   })
 
   it("has cooled down when it is caught again", () => {

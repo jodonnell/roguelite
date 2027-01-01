@@ -65,6 +65,8 @@ export type MagpieKnack = Things & {
   isPassing: boolean
   /** Foes whose blow it has taken, by number, until that blow is over. */
   snatched: number[]
+  /** When it last went through an echo of the great record. */
+  lastWord: number
   /** For how many steps its last hit still holds it up in the air. */
   hover: number
 }
@@ -105,6 +107,8 @@ const ROBBED_STEPS = 360
 /** A boss or a champion is soon itself again, and has nothing new for a while. */
 const BOSS_ROBBED_STEPS = 90
 const BOSS_BARE_STEPS = 300
+/** One that it meets again so soon is still the same word. */
+const WORD_STEPS = 30
 /** So long it is baffled, and only stands there. */
 const BAFFLED_STEPS = 60
 
@@ -340,9 +344,13 @@ const snatch = (state: MagpieKnack, run: Run, foe: Foe) => {
   const box = boxOf(run.hero)
   if (!harmsOf(foe).some((harm) => overlaps(box, harm))) return
   state.snatched.push(foe.id)
+  catchBlow(state, run, trinketOf(foe.kind))
+}
+
+/** Has what was a blow on its string now, and it is hot. */
+const catchBlow = (state: MagpieKnack, run: Run, trinket: TrinketName) => {
   // This is worth more than what hangs there the longest.
   if (state.collar.length >= COLLAR_SIZE) state.collar.shift()
-  const trinket = trinketOf(foe.kind)
   state.collar.push({ trinket, thrown: 0, isHot: true })
   run.freeze = Math.max(run.freeze, THEFT_FREEZE)
   tellOf(run, "snatched", 0.25, middleOf(run.hero))
@@ -492,6 +500,7 @@ export const magpie: Knack<MagpieKnack> = {
     passed: null,
     isPassing: false,
     snatched: [],
+    lastWord: -1000,
     hover: 0,
   }),
   step(state, run) {
@@ -592,8 +601,15 @@ export const magpie: Knack<MagpieKnack> = {
     spillGold(run, FINE, x, y)
     tellOf(run, "fine", 0, { x, y })
   },
-  takes(_, run, { by }) {
+  takes(state, run, { by }) {
     const isTouch = typeof by === "object" && "foe" in by
+    const isWord =
+      typeof by === "object" && "piece" in by && by.piece === "greatRecord"
+    if (isWord && run.hero.move === "dash") {
+      if (run.step - state.lastWord > WORD_STEPS) catchBlow(state, run, "ink")
+      state.lastWord = run.step
+      return true
+    }
     if (isTouch && run.hero.move === "dash") return true
     if (isTouch && isMasked(run)) return true
     // Who was robbed and reels from it, or from a blow, does no harm.

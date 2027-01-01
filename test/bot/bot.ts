@@ -1047,7 +1047,7 @@ export const createBot = (
           hurt(15, t)
         }
         const echo = record?.damageIn(t) ?? 0
-        if (echo > 0) hurt(echo, t)
+        if (echo > 0 && !acrobat?.isPassing()) hurt(echo, t)
         const sight = seen[Math.min(t, seen.length - 1)]
         for (const foe of isSafeFrom || acrobat?.isPassing()
           ? []
