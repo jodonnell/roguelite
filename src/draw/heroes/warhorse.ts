@@ -1,6 +1,5 @@
 import {
   GALLOP_PACE,
-  isAtFullTilt,
   isGalloping,
   STAMP_AT,
 } from "@/src/sim/heroes/knacks/warhorse"
@@ -11,23 +10,25 @@ import type { Glass } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
 import { smooth } from "../between"
 import { easeOut, overshoot, swingOver } from "../pose"
+import {
+  COAT,
+  DARK_COAT,
+  COAT_DEEP,
+  COAT_LIGHT,
+  CREAM,
+  CREAM_DEEP,
+  CREAM_LIGHT,
+  COBALT,
+  COBALT_DEEP,
+  COBALT_LIGHT,
+  GOLD,
+  STEEL,
+  STEEL_LIGHT,
+  HOOF,
+  EYE,
+} from "./warhorseColors"
+import { onFour } from "./warhorseOnFour"
 import { aim, type Change, fallenWith, hold, type Moves, once } from "./moves"
-
-const COAT = "#b04a1c"
-const DARK_COAT = "#7a2c24"
-const COAT_DEEP = "#641a3c"
-const COAT_LIGHT = "#ffb45a"
-const CREAM = "#f0d49c"
-const CREAM_DEEP = "#8a4a78"
-const CREAM_LIGHT = "#fffbd0"
-const COBALT = "#2a58d0"
-const COBALT_DEEP = "#24106a"
-const COBALT_LIGHT = "#7ad0ff"
-const GOLD = "#e8b43a"
-const STEEL = "#8ea6d4"
-const STEEL_LIGHT = "#f0fbff"
-const HOOF = "#4a2a5a"
-const EYE = "#2ab4f4"
 
 /** The lance under its arm, and the other hoof out for balance. */
 const couched = (y: number, turn: number): Change => ({
@@ -59,34 +60,6 @@ const running = (stride: number): Change => {
   }
 }
 
-/**
- * Nose down and lance level: both forelegs reach out, and then both are under it.
- * At full tilt it lies even lower.
- */
-const galloping = (stride: number, low: number): Change => {
-  const swing = Math.sin(stride)
-  const lift = Math.cos(stride)
-  const lean = 0.3 + low * 0.1
-  return {
-    lean,
-    tall: 0.96 + lift * 0.05,
-    y: -Math.max(0, lift) * 16,
-    bodyX: 6,
-    bodyTurn: 0.04,
-    helmX: 5 + swing * 4,
-    helmTurn: -0.16 + swing * 0.08,
-    // The lance stays level, whatever goes on under it.
-    ...hold(50, -66, -lean - 0.04),
-    farHandX: 40 + swing * 12,
-    farHandY: -86,
-    nearLegX: 14 + swing * 24,
-    nearLegY: -8 - Math.max(0, lift) * 10,
-    nearLegTurn: -swing * 1.15,
-    farLegX: -8 + swing * 22,
-    farLegY: -6 - Math.max(0, lift) * 8,
-    farLegTurn: 0.3 - swing * 1.15,
-  }
-}
 /** It stands on its hind legs and strikes the air with the others. */
 const rearing = (time: number): Change => {
   const paw = Math.sin(time * 0.8)
@@ -456,14 +429,8 @@ const moves: Partial<Moves> = {
         ...hold(56 - near * 4, -72, -0.92 + near * 0.55),
       })
     }
-    // In the air it stretches out, as over a fence.
-    const at = hero.isGrounded ? stride : Math.PI / 2
-    return aim(
-      "gallop",
-      7,
-      swingOver,
-      galloping(at, isAtFullTilt(knack) ? 1 : 0),
-    )
+    // It is on all four then, which is another picture of it.
+    return null
   },
 }
 
@@ -668,7 +635,7 @@ const head: Glass = [
 ]
 
 /** A knight's horse on its hind legs, with all that the knight left behind. */
-export const warhorse: HeroGlass = {
+const upright: HeroGlass = {
   moves,
   isArmInFront: true,
   anatomy: {
@@ -865,3 +832,5 @@ export const warhorse: HeroGlass = {
   bladeLight: ["#dbe8ff", "#8fb4ff", "#fff0cc"],
   ownColors: [COBALT, CREAM, COAT, GOLD],
 }
+
+export const warhorse: HeroGlass = { ...upright, other: onFour(upright) }

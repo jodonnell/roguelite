@@ -56,7 +56,7 @@ const pressing = (beats: readonly Beat[], at: number) =>
 
 /** All that it does, one after the other, in an empty hall with two who take it. */
 const moves =
-  (beats: readonly Beat[], steps: number, foes: number[] = []) =>
+  (beats: readonly Beat[], steps: number, foes: number[] = [], skips = 0) =>
   (): Scene =>
     inRoom({
       room: "bellChamber",
@@ -64,6 +64,7 @@ const moves =
       hero: "warhorse",
       column: 4,
       steps,
+      skips,
       stage(run: Run) {
         alone(run)
         run.heir = { ...run.heir, quirk: "storyteller" }
@@ -88,6 +89,19 @@ export const warhorseFilms: Readonly<Record<string, () => Scene>> = {
     ],
     380,
     [25],
+  ),
+  "horse-gallops": moves([[0, 200, "right"]], 24, [], 50),
+  "horse-turns": moves(
+    [
+      [0, 66, "right"],
+      [64, 1, "dash"],
+      [66, 80, "left"],
+      [88, 24, "jump"],
+      [126, 1, "attack"],
+    ],
+    90,
+    [],
+    58,
   ),
   "horse-pair": against("warhorse", "organLoft", 1),
   "horse-crab": against("warhorse", "bellChamber", 0),
