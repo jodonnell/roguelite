@@ -147,6 +147,25 @@ export const miller: KnackLook = {
           if (isFull) dust.skirt(x, y, 90)
           break
         }
+        case "braced": {
+          // The flour is knocked out of him, and the hit is in the stone.
+          const at = { x: x - run.hero.facing * 82, y: y - 32 }
+          sparks.crack(at, { reach: 120, colors: SPARKS })
+          sparks.glow(at, 260, "#c8963a")
+          dust.skirt(x, y, 130)
+          for (let i = 0; i < 8; i += 1) {
+            const turn = (i / 8) * Math.PI * 2
+            dust.puff({
+              x: x + Math.cos(turn) * 34,
+              y: y - 56 + Math.sin(turn) * 40,
+              vx: Math.cos(turn) * 9,
+              vy: Math.sin(turn) * 7 - 1,
+              size: 17 + (i % 3) * 5,
+              life: 22 + (i % 2) * 8,
+            })
+          }
+          break
+        }
         case "quake":
           dust.skirt(run.hero.x, y, QUAKE_REACH)
           sparks.crack({ x, y: y - 12 }, { reach: 150, colors: SPARKS })

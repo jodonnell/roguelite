@@ -14,6 +14,12 @@ export const miller: KnackSounds = {
     bell(synth, { pitch: 330, length: 0.5, loud: 0.3, bent: 0.02 })
     tone(synth, { from: 120, to: 240, length: 0.2, loud: 0.26 })
   },
+  /** The hit goes into the sack that he is, and out of the stone over his head. */
+  braced(synth) {
+    thump(synth, 62, 0.7, 0.2, 0.3)
+    bell(synth, { pitch: 247, length: 0.7, loud: 0.34, bent: 0.03 })
+    tone(synth, { from: 82, to: 262, after: 0.05, length: 0.24, loud: 0.3 })
+  },
   quake(synth) {
     tone(synth, { from: 95, to: 32, length: 0.7, loud: 0.8 })
     const rubble = { filter: "lowpass", from: 900, to: 120 } as const

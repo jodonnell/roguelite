@@ -28,7 +28,7 @@ import {
 import { cutShots } from "@/src/sim/stepShots"
 import { hitIn } from "@/src/sim/hits"
 import { awayFrom, swingBox } from "@/src/sim/strike"
-import { isWaiting, stageNow } from "@/src/sim/heroes/styles/miller"
+import { brace, isWaiting, stageNow } from "@/src/sim/heroes/styles/miller"
 import { hurl, type Hurled, isSmall, stepHurled } from "@/src/sim/juggernaut"
 import { hotBox } from "@/src/sim/weapons/ways/pancake"
 import { pinBox } from "@/src/sim/weapons/ways/rollingPin"
@@ -360,6 +360,7 @@ export const miller: Knack<MillerKnack> = {
       : false,
 
   hurt({ turning }, run) {
+    if (brace(run)) tell(run, "braced", 0.25)
     // Nothing has stopped it.
     if (run.hero.move === "knack") return
     if (!turning || turning.isLetGo || heftOf(turning) < HEAVY) return
