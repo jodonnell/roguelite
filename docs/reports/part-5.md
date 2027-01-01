@@ -11,8 +11,7 @@ Only bots have played this: nobody has felt any of it. Pictures before and after
 - **Harder for the young, not for the strong:** who has spent 45,000 still walks through. I added no health to change that.
 - **Nobody runs past everybody:** runners left 11 of 37 halls with foes in them, now 2 of 39. Who gets there has won the halls.
   Every hall that one can't get around on the way to this lord now shuts, not just two, and foes among traps are bolder here.
-- **One run got stuck:** a Warhorse bot stood in the egg timer for 9 minutes. That room has no foes or gates and I didn't change
-  it. I don't know why it happened.
+- **One run got stuck:** a Warhorse bot stood in the egg timer for 9 minutes. I don't know why: no foes, no gates.
 
 ## The three weakest rooms and two weakest foes, and what they are now
 - **The Sum That Won't Come Out** was a flat floor with shelves. Now a pit of spikes is under its longest shelf, a Rubric rubs that
