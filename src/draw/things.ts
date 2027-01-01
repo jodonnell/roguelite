@@ -17,6 +17,8 @@ type ThingsView = Readonly<{
   draw: (run: Run, alpha: number) => void
 }>
 
+/** Jars stand on every ledge, so they step back further than other things. */
+const HELD_MORE = 1.25
 /** Coins that are worth more than this are bigger. */
 const SMALL_VALUE = 9
 /** A pie is the picture of its upgrade, which is larger than it is in a room. */
@@ -91,7 +93,7 @@ export const createThingsView = (): ThingsView => {
   return {
     view: crowd.view,
     hold(part) {
-      tint = heldTint(part)
+      tint = heldTint(part * HELD_MORE)
     },
     draw(run, alpha) {
       const { props, loot } = run.rooms[run.at]
