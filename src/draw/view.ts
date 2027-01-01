@@ -105,8 +105,11 @@ type Layer = Readonly<{
 
 const VEIL_FADE = 0.86
 
-/** If the first room takes longer than this, a run begins without its glass. */
-const LONGEST_WAIT_MS = 6000
+/**
+ * If the first room takes longer than this, a run begins without its glass, which comes
+ * while one walks. Who has just pressed a key and sees nothing happen is soon gone.
+ */
+const LONGEST_WAIT_MS = 2500
 /** For so long at least one sees how far up the castle one has come. */
 const PASSAGE_MS = 2600
 
