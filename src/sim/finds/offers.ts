@@ -17,8 +17,9 @@ import { canTurnUp } from "./spellbook"
 /*
  * Where finds come from. The first chest that breaks in a treasure room has a
  * bundle in it, and so have a trove and a boss that doesn't end the run. The first hall
- * that shuts its gates leaves one too, as not every castle has a chest like that. A bundle
- * opens into three cards, of which one can be taken. The seller has three of her own.
+ * that shuts its gates leaves one too, as not every castle has a chest like that: in the
+ * first part, whichever of the two comes first has the only one. A bundle opens into three
+ * cards, of which one can be taken. The seller has three of her own.
  */
 
 const CARDS = 3
@@ -105,15 +106,22 @@ export const putBundle = (run: Run, x: number, y: number) => {
 const areOpen = (run: Run) =>
   almanacFor(run.gone, run.part).has("custom", "finds")
 
-/** One bundle is sure in the first part: in the first hall that shuts its gates. */
+/** Whether the one bundle of the first part is still to be had. If so, it is now taken. */
+const takeFirst = ({ finds, part }: Run) => {
+  if (part > 0 || finds.hasFirst) return false
+  finds.hasFirst = true
+  return true
+}
+
+/**
+ * One bundle is sure in the first part: in the first hall that shuts its gates, if no
+ * chest had it before.
+ */
 export const giveFirst = (
   run: Run,
   { x, y }: Readonly<Record<"x" | "y", number>>,
 ) => {
-  const { finds, part } = run
-  if (part > 0 || finds.hasFirst || !areOpen(run)) return
-  finds.hasFirst = true
-  putBundle(run, x, y)
+  if (areOpen(run) && takeFirst(run)) putBundle(run, x, y)
 }
 
 /** Has bundles come out of what broke or fell in this step. */
@@ -130,7 +138,8 @@ const findBundles = (run: Run) => {
         event.prop === "trove" || (event.prop === "chest" && isTreasure)
       if (!hasOne || finds.opened.includes(at)) continue
       finds.opened.push(at)
-      putBundle(run, x, y)
+      const isGone = event.prop === "chest" && run.part === 0 && !takeFirst(run)
+      if (!isGone) putBundle(run, x, y)
     }
     const isBoss = event.type === "foeFell" && kindOf(event.kind).isBoss
     if (isBoss && isLordless && !run.ending) putBundle(run, x, y)

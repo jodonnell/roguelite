@@ -158,7 +158,7 @@ export type Finds = {
   at: number
   /** The rooms whose bundle has come out of its chest. */
   opened: number[]
-  /** Whether the first hall that shuts its gates has left its bundle. */
+  /** Whether the first part has given its one bundle, from a hall or a chest. */
   hasFirst: boolean
   bundles: Bundle[]
   seller: Seller | null

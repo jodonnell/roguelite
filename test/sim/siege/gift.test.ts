@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
+import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 
@@ -27,6 +28,31 @@ const winRoom = (run: Run, at: number) => {
     return room.siege?.state === "won"
   }
   playUntil(run, isOpen)
+  play(run, {}, 1)
+}
+const chestIn = (run: Run, at: number) =>
+  run.rooms[at].props.find(({ kind }) => kind === "chest")
+/** The treasure rooms with a chest. */
+const treasuresIn = (run: Run) =>
+  run.castle.rooms.flatMap(({ template }, at) =>
+    rooms[template].kind === "treasure" && chestIn(run, at) ? [at] : [],
+  )
+
+/** Goes to the chest of a treasure room, and strikes until it breaks. */
+const breakChest = (run: Run, at: number) => {
+  enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+  const room = run.rooms[at]
+  const chest = chestIn(run, at)
+  if (!chest) throw new Error("There is no chest")
+  Object.assign(chest, { hits: 1 })
+  playUntil(
+    run,
+    () => {
+      Object.assign(run.hero, { x: chest.x - 30, y: chest.y, facing: 1 })
+      return !room.props.includes(chest)
+    },
+    { attack: true },
+  )
   play(run, {}, 1)
 }
 const bundlesIn = (run: Run, at: number) =>
@@ -71,6 +97,20 @@ describe("the first hall that shuts", () => {
       play(run, {}, 2)
       play(run, { up: true }, 1)
       expect(run.finds.offer?.cards).toHaveLength(3)
+    }
+  })
+
+  it("leaves none if the chest of a treasure room had one before", () => {
+    const all = YOUNG.flatMap((gone) => runsOf(gone))
+    const some = all.filter((run) => treasuresIn(run).length > 0)
+    expect(some).not.toEqual([])
+    for (const run of some) {
+      const [at] = treasuresIn(run)
+      const [first] = gatedIn(run)
+      breakChest(run, at)
+      expect(bundlesIn(run, at)).toHaveLength(1)
+      winRoom(run, first)
+      expect(bundlesIn(run, first)).toEqual([])
     }
   })
 
