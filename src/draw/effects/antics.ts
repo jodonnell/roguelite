@@ -125,7 +125,9 @@ const antics: Readonly<
     },
     wonders(at, { ring, say }) {
       ring(at, 120, ["#ff7a3a", "#ffe0a0"], 12)
-      say("WHAT?!", over(at, 90), { color: "#ffb27a", size: 0.95 })
+      // All of it is to be read, also at a wall.
+      const x = Math.min(Math.max(at.x, 200), 1720)
+      say("WHAT?!", { x, y: at.y - 90 }, { color: "#ffb27a", size: 0.95 })
     },
     shrugs: (at, { say }) =>
       say("Nobody.", over(at, 10), { color: CREAM, size: 0.85 }),

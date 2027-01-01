@@ -131,7 +131,7 @@ export const insomniarchShots = {
       view,
       draw({ vx, vy, isDown, isFriendly }, age) {
         const way = vx < 0 ? -1 : 1
-        body.scale.set(way * SCALE * 0.92, SCALE * 0.92)
+        body.scale.set(way * SCALE * 1.28, SCALE * 1.28)
         const hops = isDown ? 0 : Math.abs(Math.sin(age * 0.34)) * 7
         body.y = -hops - 4
         // It looks where it will come down, and rolls over if it was sent back.
@@ -158,7 +158,7 @@ export const insomniarchShots = {
       view,
       draw({ isDown, isEcho, isFriendly, height }, age) {
         rings.clear()
-        face.scale.set(SCALE * 0.86)
+        face.scale.set(SCALE * 1.1)
         if (!isDown || isFriendly) {
           face.rotation = age * 0.24
           face.y = 0

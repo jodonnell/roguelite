@@ -20,7 +20,7 @@ export type Vigil = Readonly<{
   at: number
   /** He thinks that he has heard something: for so many steps more he only wonders. */
   doubt: number
-  /** For how many steps somebody has walked about right before his ear. */
+  /** How much somebody has walked about since he has bent down. */
   trodden: number
   /** How many sheep he has sent, and how many he has counted. */
   sent: number
@@ -54,7 +54,7 @@ export const setVigil = (foe: Foe, what: Partial<Vigil>) => {
 
 /** Right before his feet, when he has bent down, is the mouth of his ear. */
 export const EAR_FAR = 165
-export const EAR_HIGH = 92
+const EAR_HIGH = 92
 /** It can be struck from here on, as it is low enough by then. */
 const IS_LOW = 0.7
 const EAR_SIZE = 62
@@ -86,35 +86,36 @@ const LOUD: readonly GameEvent["type"][] = [
   "heroHurt",
 ]
 
+export const isNoise = ({ type }: GameEvent) => LOUD.includes(type)
+
 /** An alarm clock that rings is louder than all else. */
 const ringingIn = ({ shots }: Run) =>
   shots.find(({ look, isEcho }) => look === "alarm" && isEcho)
-
-/** Whether the hero may be as loud as it likes. */
-export const isDrowned = (run: Run) => !!ringingIn(run)
 
 /** Where it is loud in this step, if it is. */
 export const loudIn = (run: Run): number | null => {
   const clock = ringingIn(run)
   if (clock) return clock.x
   const { events, hero } = run
-  if (events.some(({ type }) => LOUD.includes(type))) return hero.x
+  if (events.some(isNoise)) return hero.x
   const creak = events.find(
     (event) => event.type === "furniture" && event.what === "creaks",
   )
   return creak ? creak.x : null
 }
 
-/** A step is so quiet that only an ear right beside it hears it. */
+/** With his ear near the floor he hears each step on it, and those at his feet best. */
 const STEP_SPEED = 1.2
-const HEARS_STEPS = 2.4 * CELL
-/** So many steps of walking give one away. */
+const IS_CLOSE = 2.4 * CELL
+/** So much of walking gives one away. */
 export const TREADS = 9
+const FROM_AFAR = 0.5
 
-export const treadsBy = (foe: Foe, { hero }: Run): boolean =>
-  hero.isGrounded &&
-  Math.abs(hero.vx) > STEP_SPEED &&
-  Math.abs(hero.x - earOf(foe).x) < HEARS_STEPS
+export const treadsBy = (foe: Foe, { hero }: Run): number => {
+  const isWalking = hero.isGrounded && Math.abs(hero.vx) > STEP_SPEED
+  if (!isWalking || vigilOf(foe).lean < IS_LOW) return 0
+  return Math.abs(hero.x - earOf(foe).x) < IS_CLOSE ? 1 : FROM_AFAR
+}
 
 /** On which side of him this is. */
 export const sideOf = (foe: Foe, x: number): Direction => (x < foe.x ? -1 : 1)

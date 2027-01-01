@@ -10,7 +10,7 @@ import { boxesOf } from "@/src/sim/stepFoes"
  * counts, and his alarm clocks.
  */
 
-const SHEEP = { size: 78, damage: 24, speed: 9 }
+const SHEEP = { size: 96, damage: 24, speed: 9 }
 /** From so far off it sees whether somebody stands there like a fence. */
 const LOOKS = 2.4 * CELL
 const LAST_LOOK = 46

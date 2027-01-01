@@ -27,6 +27,7 @@ import { canSew, fencerIn, sewAs } from "./grandmother"
 import { boxesInstead, worthOfFall, worthOfProp } from "./chase"
 import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
+import { costOfNoise, worthOfEar } from "./hush"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import {
   isAtDoor,
@@ -785,6 +786,7 @@ export const createBot = (
     let worth = 0
     let isSafeFrom = 0
     let hasRung = false
+    let isLoud = false
     const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
@@ -873,6 +875,7 @@ export const createBot = (
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
         if (stops) worth += worthOfFall(foe, box) * soon
+        if (stops) worth += worthOfEar(foe, box) * soon
         if (isAnswer) worth += ANSWER_WORTH * soon
         if (level.isTaught && foe.attack === "baits") worth -= BITTEN
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
@@ -953,8 +956,13 @@ export const createBot = (
         holdOnLedges(imagined, wasGrounded, NO_RIDE)
         imagined.events.length = 0
       }
-      events.length = 0
       const inSight = seen[Math.min(t, seen.length - 1)]
+      const noise: number = isLoud
+        ? 0
+        : costOfNoise(inSight?.foes ?? [], events)
+      isLoud ||= noise > 0
+      worth -= noise * (1 - t / 130)
+      events.length = 0
       const landed = landing?.(wasGrounded, (later) => {
         return seen[Math.min(t + later, seen.length - 1)]?.foes ?? []
       })

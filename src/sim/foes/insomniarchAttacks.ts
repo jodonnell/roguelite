@@ -1,4 +1,4 @@
-import type { Direction } from "@/src/sim/body"
+import type { Box, Direction } from "@/src/sim/body"
 import { clamp } from "@/src/sim/between"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -180,10 +180,39 @@ export const crookAt = ({ x, facing, attack, mood, moodSteps }: Foe) => {
   return x + facing * (CROOK.from + (CROOK.to - CROOK.from) * part)
 }
 
-/** What he has beside his body: an ear, the snuffer as it falls, or the crook. */
+/** So far ahead of his feet his head is, as he bows or leans back. */
+const BOWS: Readonly<Record<string, number>> = {
+  "windup snuff": -50,
+  "strike snuff": 80,
+  "rest snuff": 110,
+  "windup crook": -80,
+  "strike crook": 10,
+  "rest crook": 100,
+  "rest deaf": -80,
+  "rest crack": -45,
+  "rest doze": 120,
+}
+const HEAD = { half: 142, high: 186, up: 290, drops: 190, leans: 110 }
+
+/** His head, with an ear on either side of it. */
+const headOf = (foe: Foe): Box => {
+  const { lean } = vigilOf(foe)
+  const bow = (BOWS[`${foe.mood} ${foe.attack}`] ?? 0) + lean * HEAD.leans
+  const x = foe.x + foe.facing * bow
+  const bottom = foe.y - HEAD.up + lean * HEAD.drops
+  return {
+    left: x - HEAD.half,
+    right: x + HEAD.half,
+    top: bottom - HEAD.high,
+    bottom,
+  }
+}
+
+/** What he has beside his body: his head, an ear, the snuffer as it falls, or the crook. */
 export const partsOf = (foe: Foe): readonly Part[] => {
   const ear = earBox(foe)
-  const parts: Part[] = ear ? [{ box: ear, hurts: false }] : []
+  const parts: Part[] = [{ box: headOf(foe), hurts: false }]
+  if (ear) parts.push({ box: ear, hurts: false })
   const { cone } = vigilOf(foe)
   if (foe.attack === "snuff" && foe.mood === "strike" && cone) {
     const { x, y } = cone

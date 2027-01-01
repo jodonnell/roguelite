@@ -7,7 +7,7 @@ const WALKS = 1.2
 const TREMBLES = 12
 
 /** The board of the floor that it is. */
-export const boardOf = ({
+const boardOf = ({
   homeX,
   homeY,
   length,

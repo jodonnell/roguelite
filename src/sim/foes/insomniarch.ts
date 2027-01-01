@@ -29,12 +29,12 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 900
+const HEALTH = 1000
 export const PHASES: readonly Phase[] = [
   { from: 1, pace: 1, course: ["hears"], fury: 1 },
-  { from: 0.68, pace: 0.88, course: ["sheep", "hears", "hears"], fury: 1.1 },
+  { from: 0.72, pace: 0.88, course: ["sheep", "hears", "hears"], fury: 1.1 },
   {
-    from: 0.36,
+    from: 0.42,
     pace: 0.78,
     course: ["clocks", "hears", "sheep", "hears"],
     fury: 1.2,
@@ -50,11 +50,13 @@ const PRICKS_STEPS = 18
 const BENDS = 1 / 34
 const RISES = 1 / 9
 /** He goes about quickly, and slowly once his ear is near somebody. */
-const GOES = 8
-const GROPES = 3.4
+const GOES = 10
+const GROPES = 4.4
 const NEARLY = 2.6 * CELL
 /** So near his ear hears one breathe. */
-const BREATH = 44
+const BREATH = 90
+/** It stops right before whoever breathes there, so that it is seen. */
+const BEFORE = 50
 /** He listens there for so long, and then believes that there is nobody. */
 export const LISTENS = 66
 /** Nobody has been found for so long: then he gives up as well. */
@@ -68,7 +70,9 @@ const WONDERS = 8
 const STIRRED = 0.6
 const NEAR = 4.6 * CELL
 /** Blows do so much while he is up, has his ear at one, hangs on his pole, or lies open. */
-const SOFT = { up: 0.42, ear: 1.1, rest: 0.72, open: 1.8 }
+const SOFT = { up: 0.3, ear: 1.1, rest: 0.85, open: 2 }
+/** A bang in the ear is as bad from a light hand as from a heavy one. */
+const EAR_HURTS = 100
 const AFAR = 0.3
 /** Right at his feet he rather takes the crook. */
 const AT_HIS_FEET = 3.2 * CELL
@@ -170,13 +174,12 @@ const goOnListening = (foe: Foe, run: Run) => {
   const ear = earOf(foe)
   const far = Math.abs(ear.x - hero.x)
   if (far > EAR_FAR * 1.2) foe.facing = sideOf(foe, hero.x)
-  const wanted = hero.x - foe.facing * EAR_FAR
+  const wanted = hero.x - foe.facing * (EAR_FAR + BEFORE)
   const isThere = far < BREATH && lean === 1
   const speed = far < NEARLY ? GROPES : GOES
   walkTo(foe, run, wanted, (isThere ? 1 : speed) / phaseOf(foe).pace)
   bend(foe, far < 5 * CELL ? 1 : 0)
-  const treads = isThere && at > 0 && treadsBy(foe, run)
-  setVigil(foe, { trodden: treads ? trodden + 1 : trodden })
+  setVigil(foe, { trodden: trodden + treadsBy(foe, run) })
   if (isThere) {
     if (at === 0) antic(foe, run, "listens", ear.x)
     setVigil(foe, { at: at + 1 })
@@ -268,7 +271,10 @@ const act = (foe: Foe, run: Run) => {
   else if (foe.mood === "rest" && foe.attack in LASTS) {
     foe.vx = 0
     if (foe.attack !== "deaf") bend(foe, 0)
-    if (foe.moodSteps >= LASTS[foe.attack]) prick(foe)
+    if (foe.moodSteps < LASTS[foe.attack]) return
+    // Nobody is there, and yet he makes sure of it.
+    if (foe.attack === "shrug") begin(foe, run, "crook")
+    else prick(foe)
   } else if (foe.attack in ATTACKS && foe.mood !== "idle") attack(foe, run)
   else if (foe.mood === "idle") {
     bend(foe, 0)
@@ -287,17 +293,22 @@ const hasMetEar = (ear: Box, { hero, stats }: Run): boolean => {
   return Math.abs(hero.x - (ear.left + ear.right) / 2) < 2.5 * CELL
 }
 
+const deafen = (foe: Foe, run: Run) => {
+  foe.health = Math.max(1, foe.health - EAR_HURTS)
+  fallOpen(foe, run, "deaf")
+}
+
 /** His own clock goes off in his ear, or somebody is loud right into it. */
 const feels = (foe: Foe, run: Run, { kind, look }: Felt) => {
   if (!foe.vigil || isOpen(foe) || foe.attack === "wake") return
   if (look === "alarm") {
-    fallOpen(foe, run, "deaf")
+    deafen(foe, run)
     return
   }
   const ear = earBox(foe)
   const isLate = !isListening(foe) || vigilOf(foe).at === 0
   if (!ear || isLate || kind === "find") return
-  if (hasMetEar(ear, run)) fallOpen(foe, run, "deaf")
+  if (hasMetEar(ear, run)) deafen(foe, run)
 }
 
 /** Through so much flannel a blow from afar is hardly felt. */
@@ -307,7 +318,9 @@ const softness = (foe: Foe): number =>
 const softnessNear = (foe: Foe): number => {
   if (isOpen(foe)) return SOFT.open
   if (isListening(foe) && vigilOf(foe).at > 0) return SOFT.ear
-  return foe.mood === "rest" ? SOFT.rest : SOFT.up
+  // While he counts he minds nothing else. But who strikes then is heard, and he won't doze.
+  const isCounting = foe.attack === "sheep" && foe.mood === "strike"
+  return foe.mood === "rest" || isCounting ? SOFT.rest : SOFT.up
 }
 
 /**
@@ -319,12 +332,12 @@ const softnessNear = (foe: Foe): number => {
 export const insomniarch: FoeKind = {
   name: "Insomniarch",
   mark: "Z",
-  width: 120,
+  width: 150,
   height: 330,
   health: HEALTH,
   fury: ({ cracks }) => PHASES[cracks].fury,
   weight: 100,
-  touch: 36,
+  touch: 32,
   gold: 220,
   isBoss: true,
   flies: true,
