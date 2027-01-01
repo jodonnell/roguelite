@@ -9,14 +9,14 @@ instead**, and is so touched that she forgets to fight. Only one page of each ro
 her lap holds her longest, and her tea is a cake for whoever takes it, but else she reads faster. A bath that lies there and a carpet that rolls by can be struck back. Later there are three pages, and then
 two are tied together. At the end she gets a free leaf on the family tree behind her.
 
-**Measured** with decent bots, 27 fights, three for each hero: 39 seconds by `npm run judge` (phases of 10, 15 and 16), 74% won, and each hero won
+**Measured** with decent bots, 27 fights, three for each hero: 40 seconds by `npm run judge` (parts of 10, 14 and 16), 78% won, and each hero won
 at least one. The judge leaves out the short freeze at each hit: on a clock it is about 1.4 times as long, so some 55 seconds (worked out from 18 fights timed
-when she had more health, and not timed again; the Stenotaph took about 125). She can be hit 96% of the time. Staying away: 89 seconds, 22% won.
+when she had more health, and not timed again; the Stenotaph took about 125). She can be hit 96% of the time. Staying away: 68 seconds, 30% won.
 
-**The five weakest things, all mended.**
+**The five weakest things, mended** (the second only in part)
 
 1. What she was left hurt her only a third of what it should, so choosing was hardly worth it. A test found it.
-2. Whoever stayed away won too often. She now asks them to come closer, and from there little gets through to her.
+2. Whoever stayed away won too often. She now asks them to come closer, and from there little gets through to her. That still wins 30%, mostly for the two below.
 3. The bath followed for too long for the slowest, and splashed too wide. Now it makes up its mind sooner.
 4. Her feather hid her face as she read, and what she said had holes, as our letters have no full stop.
 5. Her end was anyone's end. Now she is on the family tree.
@@ -24,9 +24,9 @@ when she had more health, and not timed again; the Stenotaph took about 125). Sh
 **What I am not sure of**
 
 - **Nobody has felt this.** Only bots have played it, and I have heard none of it, only measured how loud and long it is.
-- **Not all aims are met for each hero.** By the judge, the Warhorse (28), Foxglove (30), Doorward (31) and Angler (33) are quicker than 35 seconds, and the
-  Bellguard takes 61: he is slow with the Stenotaph too. In the longest wait, on average, Foxglove couldn't hurt her for 3.1 seconds, and the Grandmother and the Bellguard got little done for 3.9.
-- The Warhorse wins from afar too (3 of 3), as the charge carries them in. The Grandmother won 1 of 3. Three fights for each hero say little: these swing a lot.
+- **Not all aims are met for each hero.** By the judge, the Warhorse (27), Doorward (30) and Angler (32) are quicker than 35 seconds. She is never out of reach for 3 seconds,
+  but the longest time in which little got done was over 3 for the Angler (4.2), Grandmother (3.7), Bellguard (3.5) and Miller (3.4).
+- The Warhorse wins from afar too (3 of 3), as the charge carries them in. So does the Doorward (2 of 3). The Bellguard won only 1 of 3 up close. Three fights for each hero say little: these swing a lot.
 - She has the music of the Bridegone and Huffkin ("heels"): one says something, and another repeats it. She has no second ideas for a later fight, as some lords have.
 - `npm run film` turns the clock of a run back to step 60, so a bot that played before stands about blindly for a while. Mine ask it not to (`isFirst`); others may suffer.
 
