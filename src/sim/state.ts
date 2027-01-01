@@ -1,3 +1,4 @@
+import type { OwnThing } from "./secrets/ownThings"
 import type { Left } from "./leftBehind"
 import type { Attraction, LastCastle } from "./attractions"
 import type { Box } from "./body"
@@ -60,6 +61,8 @@ export type Room = {
   leaves: Leaf[]
   /** What a Rubric has rubbed out of its ledges. */
   rubbed?: readonly Rubbed[]
+  /** How far one has come with what its great thing keeps: see `ownThings.ts`. */
+  own?: OwnThing
   isVisited: boolean
   /**
    * How far its color has come back: from 0, all charcoal, to 1, painted. It has

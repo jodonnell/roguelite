@@ -1,0 +1,148 @@
+import { allFurniture } from "@/src/sim/furniture"
+import { type FurnitureKind, isOn, type Piece } from "@/src/sim/furniture/piece"
+import { CELL, cellAt } from "@/src/sim/grid"
+import { spillGold } from "@/src/sim/loot"
+import type { RoomName } from "@/src/sim/rooms"
+import type { Run } from "@/src/sim/state"
+import { isPeaceful } from "./secret"
+
+/*
+ * What the great thing of a room keeps to itself: the name of the room, or its story,
+ * says what it is waiting for. Each room has only its own, and that is always there,
+ * once all foes have fallen. It answers each step of the way in a word.
+ */
+
+/** How far somebody has come with it. */
+export type OwnThing = {
+  /** What was done so far, in a number for each step of it. */
+  done: number[]
+  steps: number
+  isFound: boolean
+}
+
+type At = Readonly<{ x: number; y: number }>
+/** What it says to what was done just now, and whether that was all. */
+type Answer = At & Readonly<{ words: string; isAll: boolean }>
+type Watch = (run: Run, own: OwnThing) => Answer | null
+
+const over = ({ hero }: Run): At => ({
+  x: hero.x,
+  y: hero.y - hero.height - CELL / 2,
+})
+const inOrder = (run: Run, kind: Piece["kind"]) =>
+  run.rooms[run.at].pieces
+    .filter((piece) => piece.kind === kind)
+    .toSorted((a, b) => a.homeX - b.homeX)
+
+const isStoodOn = (run: Run, piece: Piece) => {
+  const { ledges }: FurnitureKind = allFurniture()[piece.kind]
+  return (ledges?.(piece, run) ?? []).some((ledge) => isOn(run, ledge))
+}
+
+/** What the keys say, from the left, and the word that they look for. */
+const KEYS = "DEARME"
+const WORD = "DREAM"
+const findWord: Watch = (run, own) => {
+  const keys = inOrder(run, "typeKey")
+  for (const event of run.events) {
+    if (event.type !== "furniture" || event.what !== "sinks") continue
+    const key = keys.findIndex(({ id }) => id === event.id)
+    if (key < 0) continue
+    const isNext = (at: number) => KEYS[key] === WORD[at]
+    if (!isNext(own.done.length)) own.done = []
+    if (!isNext(own.done.length)) return null
+    own.done.push(key)
+    const words = WORD.slice(0, own.done.length)
+    const isAll = words === WORD
+    return { ...over(run), words: isAll ? `${words}!` : words, isAll }
+  }
+  return null
+}
+
+/** There was one left over, and that is whoever counts. */
+const makeSum: Watch = (run, own) => {
+  for (const beads of inOrder(run, "countingBeads")) {
+    const isRidden = isStoodOn(run, beads)
+    if (beads.state !== "slides" || beads.steps < 20 || !isRidden) continue
+    if (own.done.includes(beads.id)) continue
+    own.done.push(beads.id)
+    const isAll = own.done.length === 2
+    const words = isAll ? "and you make one!" : "three, and one more..."
+    return { ...over(run), words, isAll }
+  }
+  return null
+}
+
+const DAYS = ["Thursday", "Friday", "Saturday", "Sunday!"]
+const tearDays: Watch = (run, own) => {
+  const { hero } = run
+  const { leaves, grid } = run.rooms[run.at]
+  if (!hero.isGrounded) return null
+  const rows = [...new Set(leaves.map(({ row }) => row))]
+  const row = Math.round(hero.y / CELL)
+  const half = hero.width / 2
+  const isOnLeaf = [hero.x - half, hero.x, hero.x + half - 1].some(
+    (x) => cellAt(grid, Math.floor(x / CELL), row) === "leaf",
+  )
+  const day = isOnLeaf ? rows.indexOf(row) : -1
+  if (day >= 0 && day === own.done.at(-1)) return null
+  if (day !== own.done.length) own.done = []
+  if (day !== own.done.length) return null
+  own.done.push(day)
+  return { ...over(run), words: DAYS[day], isAll: day === rows.length - 1 }
+}
+
+/** It is read by who stands still on it, a line at a time. */
+const LINE_STEPS = 80
+const LINES = ["Dear diary,", "nobody reads me.", "Today somebody did!"]
+const readPage: Watch = (run, own) => {
+  const [page] = inOrder(run, "diary")
+  const isStill = !!page && Math.abs(run.hero.vx) < 0.5 && isStoodOn(run, page)
+  own.steps = isStill ? own.steps + 1 : 0
+  if (own.steps === 0) own.done = []
+  const line = own.steps / LINE_STEPS - 1
+  if (line < 0 || !LINES[line]) return null
+  own.done.push(line)
+  const isAll = line === LINES.length - 1
+  return { ...over(run), words: LINES[line], isAll }
+}
+
+/** So far up with a weight of the clock, from where it hung. */
+const LIFT = 6 * CELL
+const goUp: Watch = (run, own) => {
+  const [clock] = inOrder(run, "towerClock")
+  if (!clock) return null
+  const isRiding = clock.state === "strikes" && isStoodOn(run, clock)
+  if (!isRiding) {
+    own.done = []
+    return null
+  }
+  if (own.done.length === 0) own.done.push(run.hero.y)
+  if (own.done[0] - run.hero.y < LIFT) return null
+  return { ...over(run), words: "Midnight, and all is well!", isAll: true }
+}
+
+const watches: Partial<Record<RoomName, Watch>> = {
+  writingMachine: findWord,
+  countingRoom: makeSum,
+  tornDays: tearDays,
+  pageWell: readPage,
+  pendulumLoft: goUp,
+}
+
+const GOLD = 45
+
+export const stepOwnThing = (run: Run) => {
+  const room = run.rooms[run.at]
+  const watch = watches[run.castle.rooms[run.at].template]
+  if (!watch || room.own?.isFound || !isPeaceful(run)) return
+  room.own ??= { done: [], steps: 0, isFound: false }
+  const answer = watch(run, room.own)
+  if (!answer) return
+  const { x, y, words, isAll } = answer
+  const what = isAll ? "found" : "goesOn"
+  run.events.push({ type: "ownThing", what, words, x, y })
+  if (!isAll) return
+  room.own.isFound = true
+  spillGold(run, GOLD, x, y)
+}
