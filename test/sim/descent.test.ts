@@ -5,6 +5,7 @@ import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { goDeeper, onward } from "@/src/sim/descent"
 import { giveFind } from "@/src/sim/finds/bag"
 import { freshSpell } from "@/src/sim/conjure"
+import { craftIn } from "@/src/sim/craft"
 import { hurtHero, hurtFoe } from "@/src/sim/hurt"
 import { createLore, GIFTS, type Lore } from "@/src/sim/hidden/lore"
 import { NEXT_DOOR } from "@/src/sim/hidden/names"
@@ -232,6 +233,24 @@ describe("the next part", () => {
     expect(next.stats).toBe(stats)
     expect(next.step).toBe(run.step)
     expect(next.began).toBe(run.step)
+  })
+
+  it("leaves the weapon as full and as fat as it was", () => {
+    const run = runAt(0)
+    run.hero.soup = 3
+    craftIn(run.hero, "dachshund").size = 2
+    craftIn(run.hero, "dachshund").hunger = 5
+    const { hero } = goDeeper(run)
+    expect(hero.soup).toBe(3)
+    expect(craftIn(hero, "dachshund").size).toBe(2)
+  })
+
+  it("leaves what flew from the weapon behind", () => {
+    const run = runAt(0)
+    run.stats.way = "windupKey"
+    craftIn(run.hero, "windupKey").whirs.push(...[{ foe: 1 } as never])
+    const { hero } = goDeeper(run)
+    expect(craftIn(hero, "windupKey").whirs).toEqual([])
   })
 
   it("keeps what was found out about hidden rooms, and who came along", () => {

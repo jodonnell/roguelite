@@ -21,6 +21,8 @@ const heroOf = ({ hero: before, stats }: Run, { hero }: Run): Run["hero"] => ({
   knack: before.knack,
   held: before.held,
   swings: before.swings,
+  soup: before.soup,
+  craft: before.craft,
   moths: Math.max(hero.moths, before.moths),
 })
 

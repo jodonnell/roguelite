@@ -16,7 +16,7 @@ import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
 import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
 import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
-import { stepCraft } from "./craft"
+import { moveCraft, stepCraft } from "./craft"
 import { goThroughDoors } from "./doors"
 import {
   clearThreshold,
@@ -420,7 +420,10 @@ export const startRun = ({
   // What needs the most room is laid first, or it is never there.
   placeHidden(run, isBySmallDoor)
   placeSecrets(run)
-  if (before) tellKnack(run, "enteredRoom")
+  if (before) {
+    tellKnack(run, "enteredRoom")
+    moveCraft(run)
+  }
   // Last, so that the castle is the same without it.
   placeLegends(run, isBySmallDoor)
   placeLow(run)
