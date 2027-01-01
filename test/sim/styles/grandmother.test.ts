@@ -298,6 +298,18 @@ describe("a riposte", () => {
     expect(evadesAt(4 * CELL)).toBe(false)
   })
 
+  it("is still earned half a second after her step, and by a blow two cells off", () => {
+    const run = alone("grandmother")
+    const { x } = run.hero
+    play(run, { dash: true }, 1)
+    playUntil(run, isFree)
+    play(run, {}, 27)
+    shoot(run)
+    const at = x + run.hero.width / 2 + 2 * CELL + run.shots[0].width / 2
+    Object.assign(run.shots[0], { x: at, vx: 0 })
+    expect(whatOf(play(run, {}, 2))).toContain("evade")
+  })
+
   it("is earned by a shot", () => {
     const run = alone("grandmother")
     run.hero.safeSteps = 0

@@ -13,9 +13,9 @@ import { harmsOf, hurtsByTouch } from "@/src/sim/stepFoes"
 export type Stood = { x: number; y: number; left: number }
 
 /** So long after the step it may still fall there. */
-const LATE_STEPS = 24
+const LATE_STEPS = 32
 /** A blow that falls as near as this to where she stood was meant for her. */
-const MEANT_WITHIN = 110
+const MEANT_WITHIN = 150
 /** What flies there is seen so many steps ahead, so that she needn't wait for it. */
 const SEEN_AHEAD = 8
 
