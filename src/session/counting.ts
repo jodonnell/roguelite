@@ -105,7 +105,7 @@ export const createCounting = ({ comfort, storage, today, send }: Options) => {
 
   return {
     step({ screen }: Pick<Game, "screen">, buttons: Buttons) {
-      if (screen.name !== "run") return
+      if (screen.name !== "run" || screen.debug) return
       const now = screen.run
       const names = [
         ...(now === run ? [] : begin(now)),
