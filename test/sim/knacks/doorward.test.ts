@@ -455,6 +455,30 @@ describe("a door that is carried along", () => {
     expect(whatOf(throwIt(true))).not.toContain("knock")
   })
 
+  it("keeps out noise and draughts, which no blade stops", () => {
+    for (const look of ["groan", "gust", "hoot", "wave"] as const) {
+      const run = facing("#......@.........#")
+      press(run)
+      const { x, y } = doorOf(run)!
+      run.hero.x = x - 3 * CELL
+      const at = { x: x + 3 * CELL, y, vx: -10, vy: 0 }
+      launch(run, { look, size: 30, damage: 5, gravity: 0, ...at })
+      const events = play(run, {}, 40)
+      expect(run.shots, look).toHaveLength(0)
+      expect(whatOf(events), look).toContain("knock")
+    }
+  })
+
+  it("but not what is too heavy for a door", () => {
+    const run = facing("#......@.........#")
+    press(run)
+    const { x, y } = doorOf(run)!
+    const at = { x: x + 3 * CELL, y: y - 20, vx: -10, vy: 0 }
+    launch(run, { look: "masonry", size: 30, damage: 5, gravity: 0, ...at })
+    play(run, {}, 40)
+    expect(run.shots[0]?.x).toBeLessThan(x)
+  })
+
   it("tells of each turn, and when it is wound up all the way", () => {
     const run = facing()
     press(run)

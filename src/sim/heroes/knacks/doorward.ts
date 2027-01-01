@@ -1,7 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { floorUnder } from "@/src/sim/finds/harm"
 import { startMove } from "@/src/sim/hero"
-import { cutShots } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { hitIn } from "@/src/sim/hits"
@@ -15,6 +14,7 @@ import {
 import { stepCome } from "./door/come"
 import { HATCH_HOP, stepCork, stepFlung } from "./door/hatch"
 import { breakOut, checkOut, stepKept, throwOut } from "./door/keep"
+import { keepOut } from "./door/keepOut"
 import { kindOfDoor } from "./door/kind"
 import {
   canLetIn,
@@ -43,11 +43,6 @@ const BURST_REST = 50
 const SAFE_STEPS = 24
 /** A little up, so that he comes out over what is there. */
 const HOP = 9
-/** As much of the door as stops what is thrown. */
-const DOOR_HALF = 36
-const DOOR_HEIGHT = 128
-/** It stops little when it lies on the floor. */
-const HATCH_HEIGHT = 16
 
 const BURST_REACH = 130
 const REACH_PER_TURN = 18
@@ -267,15 +262,7 @@ export const doorward: Knack<DoorwardKnack> = {
     stepSlam(state, run, door)
     stepCome(run, door)
     stepKept(state, run, door)
-    const { x, y } = door
-    const count = run.shots.length
-    cutShots(run, {
-      left: x - DOOR_HALF,
-      right: x + DOOR_HALF,
-      top: y - (kindOfDoor(run) === "hatch" ? HATCH_HEIGHT : DOOR_HEIGHT),
-      bottom: y,
-    })
-    if (run.shots.length < count) tell(run, "knock", 0, door)
+    keepOut(run, door)
   },
 
   enteredRoom(state, run) {

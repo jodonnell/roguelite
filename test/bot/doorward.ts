@@ -1,4 +1,4 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
 import {
@@ -7,6 +7,7 @@ import {
   SLAM_REACH,
   slamBox,
 } from "@/src/sim/heroes/knacks/door/slam"
+import { isKeptOut } from "@/src/sim/heroes/knacks/door/keepOut"
 import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
 import { COME_DAMAGE, comeBox } from "@/src/sim/heroes/knacks/door/come"
 import { bowlBox } from "@/src/sim/heroes/knacks/door/ride"
@@ -42,8 +43,6 @@ export type Ward = Readonly<{
 }>
 
 const TURN_WORTH = 2
-const DOOR_HALF = 36
-const DOOR_HEIGHT = 128
 
 export const wardIn = (run: Run, mind: Run | null): Ward | null => {
   const knack = mind?.hero.knack
@@ -89,13 +88,9 @@ export const wardIn = (run: Run, mind: Run | null): Ward | null => {
     },
     isCovered: (x) => !state.door && (x - hero.x) * hero.facing < 0,
     parries(shot) {
-      const box = boxOf(shot)
       const { door } = state
-      if (door) {
-        const { x, y } = door
-        const sides = { left: x - DOOR_HALF, right: x + DOOR_HALF }
-        return overlaps(box, { ...sides, top: y - DOOR_HEIGHT, bottom: y })
-      }
+      if (door) return isKeptOut(run, door, shot)
+      const box = boxOf(shot)
       const at = hero.moveSteps + 1 - stats.windup
       if (hero.move !== "swing" || at < -1 || at >= stats.active) return false
       const far = (shot.x - hero.x) * hero.facing
