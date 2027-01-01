@@ -6,7 +6,7 @@
  *
  * After `--`, `--ways=off,a,b` measures several ways of showing them on the very same
  * steps, `--every=12` says how many steps apart, and `--json=file` keeps it all.
- * `--cost` tells what a frame takes in each way as well.
+ * `--cost` tells instead what a frame takes in each way: for one fight, about a minute.
  *
  * "Clear" is how far a foe is in light and color from what is right around it, for each
  * bit of unevenness there. Under 1 it is lost. "As striking" is how much of the picture
@@ -24,6 +24,7 @@ const only = words.filter((word) => !word.startsWith("--"))
 const ways = option("ways", "usual").split(",")
 const every = Number(option("every", 15))
 const hasCost = words.includes("--cost")
+const FRAMES = 20
 const LOST = 1
 /** Nothing else may go on while the time of a frame is taken. */
 const PAGES = hasCost ? 1 : 3
@@ -62,9 +63,10 @@ const work = async (_, i) => {
       if (hasCost && at === every) {
         const some = await page.evaluate(
           ([which, times]) => globalThis.cost(which, times),
-          [ways, 60],
+          [ways, FRAMES],
         )
         costs.push(...some.map((one) => ({ fight: name, ...one })))
+        break
       }
     }
   }
@@ -115,7 +117,7 @@ const groupsOf = (list, key) =>
     .sort((a, b) => a.clear - b.clear)
 
 print("What a frame takes", costs)
-for (const way of ways) {
+for (const way of hasCost ? [] : ways) {
   const here = found.filter((one) => one.way === way)
   const foes = here.filter(({ who }) => who !== "the hero")
   const seen = foes.filter(({ isIn }) => isIn)
