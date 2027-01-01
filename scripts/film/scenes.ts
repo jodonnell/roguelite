@@ -36,6 +36,7 @@ import { isOpenTo } from "@/src/sim/hunter/roads"
 import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { lowSecretScenes } from "./lowSecrets"
+import { entranceFilms } from "./entrance"
 import { filmsOfArms } from "./arms"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
@@ -1284,6 +1285,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...clearedFilms,
   last: () => fallOf("candleback", true),
   deeper,
+  ...entranceFilms,
   ...belfryFilms,
   homeward: () => basket({ steps: 400 }),
   "homeward-first": firstWayHome,
