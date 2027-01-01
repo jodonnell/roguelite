@@ -1,6 +1,7 @@
 import { Container, type Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Grid } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
 import { mix } from "../between"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
@@ -18,6 +19,7 @@ export type Scene = Readonly<{
   /** What is drawn anew in every frame. */
   paint: Graphics
   grid: Grid
+  run: Run
   time: number
   alpha: number
 }>

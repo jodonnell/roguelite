@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { hushpuppet, STARE_STEPS } from "@/src/sim/foes/hushpuppet"
+import { HEARS, hushpuppet, STARE_STEPS } from "@/src/sim/foes/hushpuppet"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -100,6 +100,43 @@ describe("the hushpuppet", () => {
     play(run, { jump: true }, 2)
     playUntil(run, () => !isStaring(run))
     expect(puppetOf(run).attack).not.toBe("nods")
+  })
+
+  describe("with an eavesdropper", () => {
+    /** Far from the glove, but right under the one on the rope. */
+    const farOff = () => {
+      const run = staring()
+      const glove = puppetOf(run)
+      run.hero.x = glove.x + HEARS + 3 * CELL
+      return run
+    }
+    const listenTo = (run: Run) => {
+      const { x, y } = run.hero
+      const ears = createFoe("eavesdropper", 9, x + 2 * CELL, y - 2 * CELL)
+      run.rooms[run.at].foes.push(ears)
+      return ears
+    }
+
+    it("hears nobody who is far off by itself", () => {
+      const run = farOff()
+      play(run, { attack: true }, 2)
+      expect(tomes(run)).toHaveLength(0)
+    })
+
+    it("is told of a noise that only the other can hear", () => {
+      const run = farOff()
+      listenTo(run)
+      play(run, { attack: true }, 2)
+      expect(tomes(run)).toHaveLength(1)
+      expect(Math.abs(tomes(run)[0].x - run.hero.x)).toBeLessThan(CELL)
+    })
+
+    it("is told nothing by one that has fallen off its rope", () => {
+      const run = farOff()
+      Object.assign(listenTo(run), { attack: "startled", mood: "rest" })
+      play(run, { attack: true }, 2)
+      expect(tomes(run)).toHaveLength(0)
+    })
   })
 
   it("hushes other foes just the same", () => {
