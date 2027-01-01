@@ -1,7 +1,7 @@
 import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { blowStats, type Hero, startMove } from "@/src/sim/hero"
-import { stageNow } from "@/src/sim/heroes/styles/miller"
+import { brace, stageNow } from "@/src/sim/heroes/styles/miller"
 import {
   isSmall,
   QUAKE_PART,
@@ -9,6 +9,7 @@ import {
   ROLL_PART,
   rollBox,
 } from "@/src/sim/juggernaut"
+import { type Plan, SACKS } from "./plan"
 import type { Run } from "@/src/sim/state"
 
 /** What a bot thinks that the miller's weight will do in a step. */
@@ -27,6 +28,23 @@ const NOTHING: Weight = {
   isMighty: false,
   isRolledOver: () => false,
   stopAt: () => {},
+}
+
+/** What he may do with the flour that he has on him. */
+export const sacksIn = ({ hero: { knack } }: Run): readonly Plan[] =>
+  knack?.of === "miller" && knack.handfuls > 0 ? SACKS : []
+
+/** A lord in whose face it goes up is stopped, and open for a while. */
+const BACKFIRES_WORTH = 12
+export const backfiresIn = ({ events }: Run) =>
+  events.some((one) => one.type === "knack" && one.what === "backfires")
+    ? BACKFIRES_WORTH
+    : 0
+
+/** What gets through to him of a hit, which winds his stone up in full if it is up. */
+export const bracedFor = (run: Run, hero: Hero): number => {
+  const { steadiness } = blowStats(hero, run.stats)
+  return brace({ ...run, hero }) ? 1 - steadiness : 1
 }
 
 export const weightOf = (run: Run, hero: Hero): Weight => {

@@ -26,7 +26,7 @@ import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
 import { boxesInstead, worthOfFall, worthOfProp } from "./chase"
 import { fishesNow, wantsKnack } from "./knacks"
-import { weightOf } from "./miller"
+import { bracedFor, sacksIn, weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import {
   isAtDoor,
@@ -789,7 +789,7 @@ export const createBot = (
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
     const hurt = (plain: number, t: number, isLight = true) => {
-      const damage = plain * (horse?.feels() ?? 1)
+      const damage = plain * (horse?.feels() ?? 1) * bracedFor(run, hero)
       const caught = bell?.take(t, isLight)
       if (caught) {
         isInVain = false
@@ -1160,7 +1160,7 @@ export const createBot = (
     if (hero.knack?.of === "magpie" && isWorthAPress(run)) {
       tricks.push(...THEFTS)
     }
-    if (level.tricks > 1) tricks.push(...leavingsIn(run))
+    if (level.tricks > 1) tricks.push(...leavingsIn(run), ...sacksIn(run))
     const imagined = thinkOf(run, ahead, overlooked, draw(keeper, 2 ** 31))
     const worthOfTrying = (p: Plan) =>
       tryOut(imagined, {

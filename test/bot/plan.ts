@@ -207,6 +207,18 @@ export const THEFTS: readonly Plan[] = [
   plan({ castAt: 0, castFor: 2, aims: "down" }),
 ].map((one) => (one.attackAt === 11 ? { ...one, attackFor: 40 } : one))
 
+/**
+ * What the miller always thinks of with his: to throw flour while his stone is up, and
+ * then to bring that down in all of it, or to light a handful at once.
+ */
+export const SACKS: readonly Plan[] = [1, -1, 0].flatMap((way) => [
+  ...[24, 52].map((attackFor) =>
+    plan({ way, attackAt: 0, attackFor, castAt: 1, castFor: 2 }),
+  ),
+  plan({ way, castAt: 0, castFor: 2, attackAt: 5, attackFor: 14 }),
+  plan({ way, castAt: 0, castFor: 2, attackAt: 5, attackFor: 46 }),
+])
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
