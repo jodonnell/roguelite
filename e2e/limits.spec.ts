@@ -60,7 +60,7 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   await page.addInitScript(countPages)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
   // The windows that teach the first heir draw more, and are there only once.
-  // This castle begins in a porch. Something in other first rooms never keeps still.
+  // In the front hall, where it begins, nothing moves once its door is shut.
   await bringOldFamily(page, 8)
   await page.goto("/?debug&seed=8")
   await expect(page.locator("html[data-started]")).toBeAttached()

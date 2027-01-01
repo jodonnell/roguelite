@@ -15,8 +15,9 @@ test("a run goes from room to room as far as the boss", async ({ page }) => {
   await startDrawing(page)
   const visit = async (name: string, doorsPassed: number) => {
     await test.step(name, async () => {
-      // To fight in all of them would take twice as long, and show little more.
-      if (doorsPassed === 1) await winRoom(page)
+      // To fight in all of them would take twice as long, and show little more. It is
+      // the first behind the front hall and the one where a new hero tries itself out.
+      if (doorsPassed === 2) await winRoom(page)
       await seeRoom(page, name)
       expect(errors, name).toEqual([])
     })
