@@ -151,6 +151,9 @@ export type GameEvent = Readonly<
       }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
+    /** A room is cleared, here where its last foe fell, and then: it was done fast. */
+    | { type: "cleared"; gold: number }
+    | { type: "quick"; gold: number; isWhole: boolean }
     /** A sleeper has opened one more eye, and so many are open now. */
     | { type: "peep"; value: number }
     /** The hero gets up again where it would have fallen, with this much health. */

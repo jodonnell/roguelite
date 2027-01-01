@@ -156,6 +156,12 @@ const alone = (names: readonly string[]) =>
 
 /** Everything there is to be heard, in groups that belong together. */
 export const readBook = (): Book => ({
+  clearing: [
+    entry("the light comes back", { type: "roomCleared", foes: 8 }),
+    entry("cleared", { type: "cleared", gold: 20 }),
+    entry("swift", { type: "quick", gold: 16, isWhole: true }),
+    entry("in good time", { type: "quick", gold: 6, isWhole: false }),
+  ],
   "the hero": [
     ...alone([
       "jump",

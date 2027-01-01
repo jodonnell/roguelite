@@ -17,6 +17,7 @@ import { createWholeMap } from "./hud/wholeMap"
 import { createFoundPlate } from "./hud/found"
 import { createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
+import { createDayWheel } from "./hud/dayWheel"
 import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
@@ -61,6 +62,12 @@ const SIGN_Y = TOP + 188
 const CANDLES_HIGH = 50
 const signY = ({ candles }: Run) =>
   SIGN_Y + (candles.lit.length > 0 ? CANDLES_HIGH : 0)
+/**
+ * The wheel is right of the tip of the health, as beside the gold each hero has a gauge. An
+ * egg and a firefly come first.
+ */
+const WHEEL_OFF = 74
+const WHEEL_AFTER = 56
 const MAP_SCALE = 1.25
 /** The arrows out of its rooms still lie on its ground. */
 const MAP_AROUND = 28
@@ -142,6 +149,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   amount.anchor.set(0, 0.5)
   const purse = createPurseSign()
   purse.view.position.copyFrom(PURSE)
+  /** What is left of the gold for being quick, seen only while that counts. */
+  const wheel = createDayWheel()
+  wheel.view.y = TOP + HEALTH.height / 2
   const firefly = new Graphics()
   const sign = createSpellSign()
   const plate = createFoundPlate()
@@ -230,6 +240,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     honey,
     amount,
     purse.view,
+    wheel.view,
     firefly,
     egg,
     gauge,
@@ -326,6 +337,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       deeds.step(run)
       plate.step(run)
       worn.step(run)
+      wheel.step(run)
       arrival.step(run)
     },
     draw(game, seconds, seen) {
@@ -354,6 +366,13 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       // One has to see what comes for it, also in a fight.
       purse.view.alpha = hunterOf(run)?.mood === "hunts" ? 1 : ofPurse
       arrival.draw(run, game.legacy)
+      const others = Number(stats.fireflies > 0) + Number(hero.eggs > 0)
+      wheel.view.x =
+        LEFT +
+        panesOf(stats.health) * HEALTH.width +
+        WHEEL_OFF +
+        others * WHEEL_AFTER
+      wheel.draw(run, seconds)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
