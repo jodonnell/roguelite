@@ -4,8 +4,8 @@
  *   npm run blows                 all of them, about 5 minutes
  *   npm run blows magpie plunge   only those that have one of these in their name
  *
- * After `--`, `--after=0,3,9` says how many steps after the hit it is looked at, and `--foe=omnibus`
- * that only this foe is hit. They land in
+ * After `--`, `--after=0,3,9` says how many steps after the hit it is looked at, and `--foe=biter`
+ * that only this foe is hit. `--clip=130` films so many steps of each instead. They land in
  * node_modules/.cache/blows, or in the folder that OUT names: a picture of each, and `all.jpg`.
  */
 import { mkdir, writeFile } from "node:fs/promises"
@@ -21,6 +21,7 @@ const after = (
 )
   .split(",")
   .map(Number)
+const clip = Number(words.find((word) => word.startsWith("--clip="))?.slice(7))
 const PAGES = 3
 const COLUMNS = 3
 
@@ -28,7 +29,7 @@ const studio = await openStudio({
   root,
   out,
   page: "scripts/film/blows.html",
-  size: { width: 1920, height: 1080 },
+  size: clip ? { width: 960, height: 540 } : { width: 1920, height: 1080 },
 })
 const first = await studio.openPage()
 const { names, all } = await first.evaluate(() => ({
@@ -45,6 +46,16 @@ const rows = {}
 const work = async (_, i) => {
   const page = i === 0 ? first : await studio.openPage()
   for (let name = waiting.shift(); name; name = waiting.shift()) {
+    if (clip) {
+      await page.evaluate(
+        ([one, on]) => globalThis.play(one, on),
+        [name, foes[0]],
+      )
+      const folder = `${out}/${name.replace(" ", "-")}`
+      await studio.shoot({ page, folder, steps: clip, every: 2 })
+      console.log(`${folder}.mp4`)
+      continue
+    }
     rows[name] = []
     for (const kind of foes) {
       const pictures = await page.evaluate(
@@ -58,6 +69,12 @@ const work = async (_, i) => {
   if (i > 0) await page.context().browser().close()
 }
 await Promise.all(Array.from({ length: PAGES }, work))
+
+if (clip) {
+  await first.context().browser().close()
+  await studio.close()
+  process.exit()
+}
 
 /** Each in a row of its own: a name, and then the steps on each foe. */
 const data = await first.evaluate(

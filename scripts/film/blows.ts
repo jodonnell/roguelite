@@ -22,6 +22,8 @@ type Blow = Readonly<{
   press?: (at: number, run: Run) => Partial<Input>
   /** Which of its hits is looked at, if not the first. */
   hit?: number
+  /** What the foe has left, if the blow is to fell it. */
+  health?: number
 }>
 
 const tapAt = (from: number, every = 24) => ({
@@ -52,6 +54,9 @@ const OWN: Readonly<Record<string, Blow>> = {
   "warhorse lance": { hero: "warhorse", away: 9, press: GALLOP },
   "angler oar": { hero: "angler" },
   "beekeeper bees": { hero: "beekeeper", hit: 2 },
+  "bellguard fells": { hero: "bellguard", health: 1 },
+  "magpie fells": { hero: "magpie", health: 1, away: 0.6 },
+  "warhorse fells": { hero: "warhorse", health: 1, away: 1 },
   plunge: {
     hero: "bellguard",
     away: -1,
@@ -86,10 +91,13 @@ const blows: Readonly<Record<string, Blow>> = {
   ),
 }
 
-const FOES: readonly FoeName[] = ["biter", "puddlewick", "omnibus"]
+const FOES: readonly FoeName[] = ["biter", "puddlewick", "eiderdowager"]
 const ID = 50
 
-const sceneOf = ({ hero, weapon, away = 1.2, press }: Blow, kind: FoeName) =>
+const sceneOf = (
+  { hero, weapon, away = 1.2, press, health }: Blow,
+  kind: FoeName,
+) =>
   inRoom({
     hero,
     stage(run) {
@@ -100,7 +108,10 @@ const sceneOf = ({ hero, weapon, away = 1.2, press }: Blow, kind: FoeName) =>
         run.stats = statsOf(run.heir, {}, { weapon })
       }
       run.hero.safeSteps = 999
-      const foe = put(run, kind, { away: 0, health: 60 })
+      const foe = put(run, kind, {
+        away: 0,
+        health: health ?? (kind === "eiderdowager" ? 900 : 60),
+      })
       foe.x += foe.width / 2 + away * CELL
       foe.stunSteps = 999
       put(run, "candleback", { away: 30, health: 90 })
@@ -171,7 +182,13 @@ const shoot = async (
   return pictures
 }
 
+let clip: Awaited<ReturnType<typeof film>> | null = null
 Object.assign(globalThis, {
+  play: async (name: string, kind: FoeName) => {
+    clip?.goOn(RESTS)
+    clip = await film(sceneOf(blows[name], kind), false)
+  },
+  next: (count: number) => clip?.next(count),
   names: Object.keys(blows),
   foes: FOES,
   begin: shoot,
