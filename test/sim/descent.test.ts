@@ -257,7 +257,8 @@ describe("the next part", () => {
   it("has the late guests come along, and nothing else that stood there", () => {
     const run = runAt(0)
     giveFind(run, "guestBook")
-    const { x, y } = run.hero
+    // Far from where the next part begins.
+    const [x, y] = [3 * SCREEN_WIDTH, 0]
     putThing(run, { find: "guestBook", kind: "biter", x, y, lasts: 900 })
     putThing(run, { find: "pickledBees", x, y, lasts: 900 })
     const next = goDeeper(run)
