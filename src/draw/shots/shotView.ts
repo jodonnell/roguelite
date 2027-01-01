@@ -25,8 +25,11 @@ export const withHalo = (glass: Glass, color: string) => {
 }
 
 /** What flies: as hot as all that hurts, or with the glow of whoever has sent it. */
-export const shotGlass = (glass: Glass, glow: string) =>
-  glow === DANGER ? hotGlass(glass) : withHalo(glass, glow)
+export const shotGlass = (
+  glass: Glass,
+  glow: string,
+  heart?: readonly number[],
+) => (glow === DANGER ? hotGlass(glass, heart) : withHalo(glass, glow))
 
 /** Points where it flies. */
 export const turnAhead = (view: Container, { vx, vy }: Shot) => {

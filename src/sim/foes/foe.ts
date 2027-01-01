@@ -93,6 +93,8 @@ export type Foe = Body & {
   reeled: number
   /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
   waited: number
+  /** For how many steps it still looks before it begins anything: see `sight.ts`. */
+  looks: number
   /** It is a champion: see `champions/`. */
   reign: Reign | null
   /** It was made by Page One, and is worth nothing. */

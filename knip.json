@@ -10,6 +10,7 @@
     "scripts/film/warned.ts",
     "scripts/film/why.ts",
     "scripts/film/hitsWorker.ts",
+    "scripts/film/farHits.ts",
     "scripts/film/blows.ts",
     "scripts/film/noNode.ts",
     "scripts/replay/page.ts",

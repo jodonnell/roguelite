@@ -5,7 +5,7 @@ import { byBoldness } from "@/src/sim/climb"
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
-import { isInSight } from "@/src/sim/sight"
+import { hasLooked, isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { isAwed, isTooSoon, mayBegin } from "@/src/sim/turns"
@@ -114,8 +114,17 @@ export const stepPairs = (run: Run) => {
     return
   }
   const { mood, moodSteps } = lead
+  const strikes = bound.map((foe) => foe.strikes)
   const next = pair.act({ lead, mate }, run, lead.bond.beat)
   claimShots(run, bound)
+  const isBeginning =
+    lead.mood !== mood && (lead.mood === "windup" || lead.mood === "strike")
+  if (isBeginning && !bound.every(hasLooked)) {
+    bound.forEach((foe, i) => (foe.strikes = strikes[i]))
+    part(run, bound)
+    pair.breaks?.({ lead, mate }, run)
+    return
+  }
   const isEarly =
     lead.mood !== mood &&
     ((lead.mood === "windup" && !mayBegin(lead, run)) ||

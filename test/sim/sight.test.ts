@@ -1,0 +1,131 @@
+import { describe, expect, it } from "vitest"
+import { enterRoom } from "@/src/sim/doors"
+import type { FoeName } from "@/src/sim/foes"
+import { SCREEN_COLUMNS, SCREEN_ROWS, SCREEN_WIDTH } from "@/src/sim/grid"
+import { isInSight, LOOKS_STEPS } from "@/src/sim/sight"
+import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
+import { foeOf, foesOf } from "./look"
+import { newRun, play, runIn } from "./play"
+
+/** A hall of two screens, with the hero at its left end. */
+const WIDE = SCREEN_COLUMNS * 2
+const HALL = [
+  "#".repeat(WIDE),
+  ...Array.from({ length: SCREEN_ROWS - 3 }, () => `#${".".repeat(WIDE - 2)}#`),
+  `#....@${".".repeat(WIDE - 7)}#`,
+  "#".repeat(WIDE),
+].join("\n")
+
+/** Nearer than all of these notice a hero from, and out of sight. */
+const FAR = SCREEN_WIDTH - 1
+const NEAR = 400
+
+const meet = (kind: FoeName, away: number) => {
+  const run = runIn(HALL)
+  run.hero.safeSteps = 1e6
+  foesOf(run).push(createFoe(kind, 1, run.hero.x + away, run.hero.y))
+  return run
+}
+/** Puts the hero so far from the foe, as if it had run there. */
+const goTo = (run: Run, away: number) => {
+  run.hero.x = foeOf(run).x - away
+}
+/** For how many steps the foe is at ease, if it would begin at any time. */
+const waitsFor = (run: Run, most: number) => {
+  for (let step = 0; step < most; step += 1) {
+    const foe = foeOf(run)
+    if (foe.mood === "idle") foe.moodSteps = Math.max(foe.moodSteps, 500)
+    play(run, {}, 1)
+    if (foe.mood !== "idle") return step
+  }
+  return most
+}
+const LONG = 400
+
+const KINDS: readonly FoeName[] = ["sloshpot", "omnibus", "biter", "candleback"]
+
+describe.each(KINDS)("a %s", (kind) => {
+  it("looks for a moment before it begins, when the hero comes into sight", () => {
+    const run = meet(kind, FAR)
+    play(run, {}, 1)
+    expect(isInSight(foeOf(run), run)).toBe(false)
+    goTo(run, NEAR)
+    const waits = waitsFor(run, LONG)
+    // It is in sight for the first time in the first of these.
+    expect(waits + 1).toBeGreaterThanOrEqual(LOOKS_STEPS)
+    expect(waits).toBeLessThan(LONG)
+  })
+
+  it("begins at once if it has been seen all along", () => {
+    expect(waitsFor(meet(kind, NEAR), LONG)).toBeLessThan(LOOKS_STEPS)
+  })
+
+  it("gives up if the hero has gone out of sight before it strikes", () => {
+    const run = meet(kind, NEAR)
+    waitsFor(run, LONG)
+    const foe = foeOf(run)
+    expect(foe.mood).toBe("windup")
+    const { strikes } = foe
+    for (let step = 0; step < LONG; step += 1) {
+      goTo(run, FAR)
+      play(run, {}, 1)
+      expect(foe.mood).not.toBe("strike")
+    }
+    expect(foe.mood).toBe("idle")
+    expect(foe.strikes).toBe(strikes)
+    expect(run.shots).toEqual([])
+  })
+})
+
+describe("the foes of a room", () => {
+  it("look for a moment when the hero has just walked in", () => {
+    const run = newRun()
+    const room = run.rooms.findIndex(
+      ({ foes }, i) => foes.length > 0 && i !== run.at && i !== run.castle.boss,
+    )
+    const { door } = run.castle.rooms[room].exits[0]
+    const from = run.at
+    enterRoom(run, room, door)
+    // One that would begin at once stands right at the door, the next time.
+    const { x, y } = run.hero
+    run.rooms[room].foes = [createFoe("sloshpot", 1, x, y)]
+    enterRoom(run, from, run.castle.rooms[from].exits[0].door)
+    enterRoom(run, room, door)
+    expect(waitsFor(run, LONG) + 1).toBeGreaterThanOrEqual(LOOKS_STEPS)
+  })
+})
+
+describe("two that do something together", () => {
+  /** A buttress that is about to follow a bell. */
+  const meetTwo = () => {
+    const run = meet("buttress", NEAR)
+    const [lead] = foesOf(run)
+    const mate = createFoe("dingle", 2, lead.x + 100, lead.y - 200)
+    foesOf(run).push(mate)
+    lead.bond = { pair: "bellwether", mate: 2, isLead: true, beat: 0 }
+    mate.bond = { pair: "bellwether", mate: 1, isLead: false, beat: 0 }
+    lead.attack = mate.attack = "bellwether"
+    return run
+  }
+
+  it("do so where both are seen", () => {
+    const run = meetTwo()
+    const moods = new Set<string>()
+    for (let step = 0; step < LONG; step += 1) {
+      play(run, {}, 1)
+      moods.add(foeOf(run).mood)
+    }
+    expect(moods).toContain("strike")
+  })
+
+  it("part if the hero has gone out of sight", () => {
+    const run = meetTwo()
+    while (foeOf(run).mood !== "windup") play(run, {}, 1)
+    while (foeOf(run).bond) {
+      goTo(run, FAR)
+      play(run, {}, 1)
+      for (const { mood } of foesOf(run)) expect(mood).not.toBe("strike")
+    }
+  })
+})

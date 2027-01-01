@@ -21,6 +21,7 @@
     "clear": "node scripts/clear.mjs",
     "why": "node scripts/why.mjs",
     "warned": "node scripts/warned.mjs",
+    "far": "node scripts/far.mjs",
     "words": "node scripts/words.mjs",
     "glance": "node scripts/glance.mjs",
     "replay": "node scripts/replay.mjs",
