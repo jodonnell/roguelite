@@ -1,5 +1,5 @@
 import type { HeroName } from "@/src/sim/heroes"
-import { KIN_NAMES, type KinName } from "@/src/sim/kin/kin"
+import { FELLOWS_NAMES, type FellowsName } from "@/src/sim/fellows/fellows"
 import { type Ancestor, createLegacy, type Legacy } from "@/src/sim/legacy"
 import { type SaveStorage, saveLegacy } from "./save"
 
@@ -9,9 +9,9 @@ import { type SaveStorage, saveLegacy } from "./save"
  */
 
 /** Which idea the page was asked for, if any. Without `debug` there is none. */
-export const kinFrom = (query: URLSearchParams): KinName | undefined =>
+export const fellowsFrom = (query: URLSearchParams): FellowsName | undefined =>
   query.has("debug")
-    ? KIN_NAMES.find((name) => name === query.get("fun"))
+    ? FELLOWS_NAMES.find((name) => name === query.get("fun"))
     : undefined
 
 type Went = Readonly<{
@@ -22,7 +22,7 @@ type Went = Readonly<{
   home?: number
 }>
 
-const WENT: Readonly<Record<KinName, readonly Went[]>> = {
+const WENT: Readonly<Record<FellowsName, readonly Went[]>> = {
   piggyback: [
     { name: "Agnes Jugglestone", hero: "miller", quirk: "greenFingers" },
     { name: "Barnaby Underbell", hero: "bellguard", quirk: "wellMannered" },
@@ -51,7 +51,7 @@ const WENT: Readonly<Record<KinName, readonly Went[]>> = {
   ],
 }
 
-const triedFamily = (name: KinName, seed: number): Legacy => ({
+const triedFamily = (name: FellowsName, seed: number): Legacy => ({
   ...createLegacy(seed),
   hasHeard: true,
   gold: 300,
@@ -70,9 +70,9 @@ const triedFamily = (name: KinName, seed: number): Legacy => ({
   })),
 })
 
-export const kinStorage = (
+export const fellowsStorage = (
   storage: SaveStorage,
-  name: KinName,
+  name: FellowsName,
   seed: number,
 ): SaveStorage => {
   const own: SaveStorage = {

@@ -24,8 +24,8 @@ import {
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
-import { kinPlanFor, withLiving } from "@/src/sim/kin/family"
-import type { KinName } from "@/src/sim/kin/kin"
+import { fellowsPlanFor, withLiving } from "@/src/sim/fellows/family"
+import type { FellowsName } from "@/src/sim/fellows/fellows"
 import {
   affordable,
   buy,
@@ -204,8 +204,8 @@ type GameOptions = Readonly<{
   version?: string
   /** An idea that is only tried out: see `src/sim/wild/`. */
   wild?: WildName
-  /** An idea that is only tried out: see `src/sim/kin/`. */
-  kin?: KinName
+  /** An idea that is only tried out: see `src/sim/fellows/`. */
+  fellows?: FellowsName
   /** An idea that is only tried out: see `src/sim/fun/`. */
   fun?: Trying
 }>
@@ -273,7 +273,7 @@ export const createGame = ({
   recorder,
   version = "",
   wild,
-  kin,
+  fellows,
   fun,
 }: GameOptions): Game => {
   const keeper = createKeeper(storage, version)
@@ -338,7 +338,7 @@ export const createGame = ({
   }
   const heirsOf = (from: Legacy) => {
     const heirs = drawHeirs(from, from.family.length, from.deeds)
-    return kin ? withLiving(heirs, from, kin) : heirs
+    return fellows ? withLiving(heirs, from, fellows) : heirs
   }
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
@@ -397,7 +397,7 @@ export const createGame = ({
       lore: from.lore,
       isBySmallDoor,
       ...(wild && { wild }),
-      ...(kin && { kin: kinPlanFor(from, heir, kin) }),
+      ...(fellows && { fellows: fellowsPlanFor(from, heir, fellows) }),
       ...(fun && { fun: fun.name }),
     })
   }

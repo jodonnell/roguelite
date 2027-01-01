@@ -24,7 +24,7 @@ import type { Hoard } from "./hunter/hoard"
 import type { Hunter } from "./hunter/hunter"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
-import type { Kin } from "./kin/kin"
+import type { Fellows } from "./fellows/fellows"
 import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
@@ -214,8 +214,8 @@ export type Run = {
   endingSteps: number
   /** Who or what brought the hero down, once anything has. */
   felledBy: Feller | null
-  /** An idea that is only tried out: see `kin/`. The plain game has none. */
-  kin?: Kin
+  /** An idea that is only tried out: see `fellows/`. The plain game has none. */
+  fellows?: Fellows
   /** With what: what was thrown, an attack, or only as the hero ran into it. */
   felledWith: ShotLook | "attack" | "touch" | null
   /** An idea that is only tried out: see `wild/`. The plain game has none. */

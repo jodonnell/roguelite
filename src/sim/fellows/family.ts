@@ -2,7 +2,7 @@ import type { Heir } from "@/src/sim/heirs"
 import type { Ancestor, Legacy } from "@/src/sim/legacy"
 import { isLost } from "@/src/sim/remembered"
 import type { Run } from "@/src/sim/state"
-import { firstNameOf, type KinName, type KinPlan } from "./kin"
+import { firstNameOf, type FellowsName, type FellowsPlan } from "./fellows"
 
 /*
  * Who of a family lives, and who sits in the castle and waits, by all that became of its
@@ -26,8 +26,8 @@ const heirOf = ({ name, hero, quirk, second }: Heir): Heir => ({
 })
 
 /** Who sits in the next castle, the last that fell first. */
-export const waitingIn = (family: Family): KinPlan["waiting"] => {
-  let waiting: KinPlan["waiting"] = []
+export const waitingIn = (family: Family): FellowsPlan["waiting"] => {
+  let waiting: FellowsPlan["waiting"] = []
   for (const one of family) {
     waiting = waiting
       .filter(({ heir }) => !one.carried?.includes(heir.name))
@@ -62,7 +62,7 @@ export const livingIn = (family: Family): readonly Living[] => {
 }
 
 /** What is said of who could be sent once more. */
-const taleOf = ({ heir, gold, by }: Living, name: KinName): string => {
+const taleOf = ({ heir, gold, by }: Living, name: FellowsName): string => {
   const first = firstNameOf(heir)
   if (by) return `${by} carried ${first} home, and hears about it every day.`
   const came =
@@ -79,7 +79,7 @@ const taleOf = ({ heir, gold, by }: Living, name: KinName): string => {
 export const withLiving = (
   heirs: readonly Heir[],
   { family }: Pick<Legacy, "family">,
-  name: KinName,
+  name: FellowsName,
 ): readonly Heir[] => {
   const living = livingIn(family).toSorted(
     (a, b) => Number(!!b.by) - Number(!!a.by),
@@ -98,11 +98,11 @@ export const withLiving = (
 }
 
 /** What this idea puts into the run of an heir. */
-export const kinPlanFor = (
+export const fellowsPlanFor = (
   { family }: Pick<Legacy, "family">,
   { name: sent }: Heir,
-  name: KinName,
-): KinPlan => {
+  name: FellowsName,
+): FellowsPlan => {
   const isOther = ({ heir }: Readonly<{ heir: Heir }>) => heir.name !== sent
   return {
     name,
@@ -118,8 +118,8 @@ export const kinPlanFor = (
 }
 
 /** Those who were taken home by the rope in this run: they live. */
-export const relievedIn = ({ kin, part }: Run): Ancestor[] =>
-  (kin?.relieved ?? []).map((heir) => ({
+export const relievedIn = ({ fellows, part }: Run): Ancestor[] =>
+  (fellows?.relieved ?? []).map((heir) => ({
     ...heir,
     gold: 0,
     rooms: 1,
@@ -129,7 +129,7 @@ export const relievedIn = ({ kin, part }: Run): Ancestor[] =>
   }))
 
 /** The names of those whom the hero had on its back as it got home. */
-export const carriedIn = ({ kin, ending }: Run): string[] =>
-  kin && (ending === "home" || ending === "won")
-    ? kin.riders.map((at) => kin.sitters[at].heir.name)
+export const carriedIn = ({ fellows, ending }: Run): string[] =>
+  fellows && (ending === "home" || ending === "won")
+    ? fellows.riders.map((at) => fellows.sitters[at].heir.name)
     : []

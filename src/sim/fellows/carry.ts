@@ -8,7 +8,7 @@ import { draw, type Keeper, pick } from "@/src/sim/random"
 import { placesIn, thingsIn } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "@/src/sim/foes/foe"
-import type { Kin, KinPlan, KinWhat, Sitter } from "./kin"
+import type { Fellows, FellowsPlan, FellowsWhat, Sitter } from "./fellows"
 
 /*
  * Who fell isn't dead: it sits in the next castle, and waits. Whoever walks up to it has it
@@ -56,13 +56,13 @@ const sideOf = ({ hero }: Run, at: number): Direction =>
 
 const tell = (
   run: Run,
-  what: KinWhat,
+  what: FellowsWhat,
   { heir, hero: { x, y, height } }: Sitter,
   at = 0,
   isWarning = false,
 ) =>
   run.events.push({
-    type: "kin",
+    type: "fellows",
     what,
     who: heir,
     to: run.heir,
@@ -100,7 +100,7 @@ const placeIn = (run: Run, keeper: Keeper, room: number) => {
   return good.toSorted((a, b) => far(a) - far(b))[0] ?? places[0]
 }
 
-export const placeSitters = (run: Run, { waiting }: KinPlan): Sitter[] => {
+export const placeSitters = (run: Run, { waiting }: FellowsPlan): Sitter[] => {
   const keeper = { random: (run.random ^ 0x1f_a7_11) >>> 0 }
   const rooms = [run.castle.start, ...roomsFor(run)]
   return waiting.flatMap(({ heir, hopes }, i) => {
@@ -213,9 +213,9 @@ const ride = (run: Run, sitter: Sitter, at: number) => {
 }
 
 /** All of them come down, each to another side. */
-const throwOff = (run: Run, kin: Kin) => {
-  kin.riders.forEach((one, at) => {
-    const sitter = kin.sitters[one]
+const throwOff = (run: Run, fellows: Fellows) => {
+  fellows.riders.forEach((one, at) => {
+    const sitter = fellows.sitters[one]
     const side = sideOf(run, at)
     startMove(sitter.hero, "hurt")
     Object.assign(sitter.hero, {
@@ -226,7 +226,7 @@ const throwOff = (run: Run, kin: Kin) => {
     Object.assign(sitter, { mood: "flies", steps: 0 })
     tell(run, "thrown", sitter, at)
   })
-  kin.riders = []
+  fellows.riders = []
 }
 
 const fly = (run: Run, sitter: Sitter) => {
@@ -244,7 +244,7 @@ const fly = (run: Run, sitter: Sitter) => {
   Object.assign(sitter, { mood: "sits", steps: 0 })
 }
 
-const sit = (run: Run, kin: Kin, sitter: Sitter, one: number) => {
+const sit = (run: Run, fellows: Fellows, sitter: Sitter, one: number) => {
   const { hero } = sitter
   const waits = run.step < LOOKS.first ? LOOKS.first : LOOKS.later
   hero.wasX = hero.x
@@ -265,20 +265,20 @@ const sit = (run: Run, kin: Kin, sitter: Sitter, one: number) => {
   const isNear = Math.abs(x) < CLIMBS_WITHIN.x && Math.abs(y) < CLIMBS_WITHIN.y
   if (!isNear || sitter.steps < CATCHES_BREATH) return
   Object.assign(sitter, { mood: "rides", steps: 0, rest: 0 })
-  kin.riders.push(one)
-  tell(run, "climbs", sitter, kin.riders.length - 1)
+  fellows.riders.push(one)
+  tell(run, "climbs", sitter, fellows.riders.length - 1)
 }
 
-export const stepCarry = (run: Run, kin: Kin, isHurt: boolean) => {
+export const stepCarry = (run: Run, fellows: Fellows, isHurt: boolean) => {
   const isHoisted =
     run.ending !== null && run.ending !== "fallen" && run.endingSteps === 0
   const hasLeft = run.events.some(({ type }) => type === "room")
-  if (isHurt) throwOff(run, kin)
-  kin.sitters.forEach((sitter, one) => {
+  if (isHurt) throwOff(run, fellows)
+  fellows.sitters.forEach((sitter, one) => {
     sitter.steps += 1
     const isHere = sitter.room === run.at
     if (sitter.mood === "rides") {
-      const at = kin.riders.indexOf(one)
+      const at = fellows.riders.indexOf(one)
       ride(run, sitter, at)
       if (isHoisted) tell(run, "home", sitter, at)
     } else if (sitter.mood === "flies") {
@@ -286,7 +286,7 @@ export const stepCarry = (run: Run, kin: Kin, isHurt: boolean) => {
       if (hasLeft && !isHere) tell(run, "left", sitter)
     } else if (isHere) {
       if (hasLeft) sitter.steps = CATCHES_BREATH
-      sit(run, kin, sitter, one)
+      sit(run, fellows, sitter, one)
     }
   })
 }

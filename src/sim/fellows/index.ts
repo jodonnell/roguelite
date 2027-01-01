@@ -1,10 +1,14 @@
 import type { Run } from "@/src/sim/state"
 import { placeSitters, stepCarry } from "./carry"
-import type { Kin, KinPlan } from "./kin"
+import type { Fellows, FellowsPlan } from "./fellows"
 import { stepRelief } from "./relief"
 
 /** Puts what is left of a family into a run, or takes it along into the next part. */
-export const placeKin = (run: Run, plan?: KinPlan, before?: Kin) => {
+export const placeFellows = (
+  run: Run,
+  plan?: FellowsPlan,
+  before?: Fellows,
+) => {
   if (before) {
     // Who still sits in the part before isn't met here.
     const sitters = before.riders.map((one) => ({
@@ -12,9 +16,16 @@ export const placeKin = (run: Run, plan?: KinPlan, before?: Kin) => {
       room: run.at,
     }))
     const riders = sitters.map((_, i) => i)
-    run.kin = { ...before, sitters, riders, coming: null, pulled: 0, health: 0 }
+    run.fellows = {
+      ...before,
+      sitters,
+      riders,
+      coming: null,
+      pulled: 0,
+      health: 0,
+    }
   } else if (plan) {
-    run.kin = {
+    run.fellows = {
       name: plan.name,
       sitters: placeSitters(run, plan),
       riders: [],
@@ -28,12 +39,12 @@ export const placeKin = (run: Run, plan?: KinPlan, before?: Kin) => {
   }
 }
 
-export const stepKin = (run: Run) => {
-  const { kin } = run
-  if (!kin) return
+export const stepFellows = (run: Run) => {
+  const { fellows } = run
+  if (!fellows) return
   // Whatever it was that hurt the hero, and in whichever step.
-  const isHurt = run.hero.health < kin.health
-  if (kin.name === "piggyback") stepCarry(run, kin, isHurt)
-  else stepRelief(run, kin, isHurt)
-  kin.health = run.hero.health
+  const isHurt = run.hero.health < fellows.health
+  if (fellows.name === "piggyback") stepCarry(run, fellows, isHurt)
+  else stepRelief(run, fellows, isHurt)
+  fellows.health = run.hero.health
 }

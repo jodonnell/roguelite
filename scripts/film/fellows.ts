@@ -1,7 +1,7 @@
 import type { Heir } from "@/src/sim/heirs"
 import { statsOf } from "@/src/sim/heirs"
-import { placeKin } from "@/src/sim/kin"
-import type { KinName } from "@/src/sim/kin/kin"
+import { placeFellows } from "@/src/sim/fellows"
+import type { FellowsName } from "@/src/sim/fellows/fellows"
 import { CELL } from "@/src/sim/grid"
 import { stepRun } from "@/src/sim/run"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -36,12 +36,12 @@ const JORY: Heir = {
   quirk: "storyteller",
 }
 
-const begin = (run: Run, name: KinName) => {
+const begin = (run: Run, name: FellowsName) => {
   run.heir = TANSY
   run.stats = { ...statsOf(TANSY, {}), health: 400 }
   run.hero.health = 400
   const all = [ODALYS, BARNABY, JORY]
-  placeKin(run, {
+  placeFellows(run, {
     name,
     waiting:
       name === "piggyback" ? all.map((heir) => ({ heir, hopes: 2 })) : [],
@@ -70,7 +70,7 @@ const fights = (run: Run, at: number, to?: { x: number }) => {
 }
 
 const inHall = (
-  name: KinName,
+  name: FellowsName,
   steps: number,
   play: (run: Run, at: number) => object,
 ): Scene => {
@@ -101,10 +101,10 @@ const wave = (run: Run, kinds: readonly (readonly [Foe["kind"], number])[]) => {
 /** One after the other climbs up, and they fight to both sides, until a hit. */
 const piggyback = () =>
   inHall("piggyback", 1200, (run, at) => {
-    const { kin, hero } = run
-    if (!kin) return {}
+    const { fellows, hero } = run
+    if (!fellows) return {}
     if (at === 0) {
-      kin.sitters.forEach((sitter, i) => {
+      fellows.sitters.forEach((sitter, i) => {
         sitter.room = run.at
         const x = hero.x + [5, 9, 13][i] * CELL
         Object.assign(sitter.hero, { x, wasX: x, y: hero.y, wasY: hero.y })
@@ -124,7 +124,7 @@ const piggyback = () =>
         ["candleback", 9],
       ])
     hero.safeSteps = at < 640 || at > 700 ? 2 : 0
-    const down = kin.sitters.find(({ mood }) => mood !== "rides")
+    const down = fellows.sitters.find(({ mood }) => mood !== "rides")
     return at < 30
       ? {}
       : fights(run, at, down && at < 1100 ? down.hero : undefined)
@@ -154,7 +154,7 @@ const relief = () =>
   })
 
 /** The first steps of a run, as it is played. */
-const first = (name: KinName) => (): Scene => {
+const first = (name: FellowsName) => (): Scene => {
   const run = newRun({ seed: 7, gone: 4, heir: TANSY })
   begin(run, name)
   return {
@@ -165,9 +165,9 @@ const first = (name: KinName) => (): Scene => {
   }
 }
 
-export const kinFilms = {
-  "kin-piggyback": piggyback,
-  "kin-relief": relief,
-  "kin-first-piggyback": first("piggyback"),
-  "kin-first-relief": first("relief"),
+export const fellowsFilms = {
+  "fellows-piggyback": piggyback,
+  "fellows-relief": relief,
+  "fellows-first-piggyback": first("piggyback"),
+  "fellows-first-relief": first("relief"),
 } satisfies Record<string, () => Scene>

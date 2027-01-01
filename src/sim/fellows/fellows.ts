@@ -7,9 +7,9 @@ import type { Stats } from "@/src/sim/stats"
  * docs/reports/wild-family.md. The plain game has none of this.
  */
 
-export const KIN_NAMES = ["piggyback", "relief"] as const
+export const FELLOWS_NAMES = ["piggyback", "relief"] as const
 /** Carry home who fell, or have who came home take one's place. */
-export type KinName = (typeof KIN_NAMES)[number]
+export type FellowsName = (typeof FELLOWS_NAMES)[number]
 
 /** One who fell, and has sat in the castle since. */
 export type Sitter = {
@@ -32,8 +32,8 @@ export type Sitter = {
 /** One who comes down to take the hero's place. */
 type Coming = Readonly<{ heir: Heir; before: Heir; steps: number }>
 
-export type Kin = {
-  name: KinName
+export type Fellows = {
+  name: FellowsName
   sitters: Sitter[]
   /** Who sits on whose shoulders, by their places in `sitters`: the lowest first. */
   riders: number[]
@@ -51,13 +51,13 @@ export type Kin = {
 }
 
 /** What a run begins with. */
-export type KinPlan = Readonly<{
-  name: KinName
+export type FellowsPlan = Readonly<{
+  name: FellowsName
   waiting: readonly Readonly<{ heir: Heir; hopes: number }>[]
   ready: readonly Heir[]
 }>
 
-export type KinWhat =
+export type FellowsWhat =
   /** Somebody who sits there has seen the hero. */
   | "calls"
   | "climbs"
@@ -73,9 +73,9 @@ export type KinWhat =
   | "waves"
 
 /** What the family does in the castle, who does it, and where. */
-export type KinEvent = Readonly<{
-  type: "kin"
-  what: KinWhat
+export type FellowsEvent = Readonly<{
+  type: "fellows"
+  what: FellowsWhat
   who: Heir
   /** The hero, or whoever it is said to. */
   to: Heir

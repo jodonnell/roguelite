@@ -27,10 +27,14 @@ const FELLERS: readonly (readonly [Feller, number])[] = [
 /** Its two pages are the last that are painted. */
 const PAINT_MS = 32_000
 
-type Kin = Readonly<{ count: number; wins?: readonly number[]; lit?: number }>
+type Fellows = Readonly<{
+  count: number
+  wins?: readonly number[]
+  lit?: number
+}>
 
 /** The end for a family of so many, the last of whom has just won. */
-const endOf = ({ count, wins = [], lit = 0 }: Kin): Scene => {
+const endOf = ({ count, wins = [], lit = 0 }: Fellows): Scene => {
   const legacy = createLegacy(11)
   for (let i = 0; i < count; i += 1) {
     const heir: Heir = drawHeirs(legacy)[i % 3]

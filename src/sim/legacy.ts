@@ -13,7 +13,7 @@ import { roomsSeen } from "./entrance"
 import type { Heir } from "./heirs"
 import { carriedBy, type Heaps, heapsOf, isHunted } from "./heaps"
 import { addTo, type Hoard, NO_HOARD } from "./hunter/hoard"
-import { carriedIn, relievedIn } from "./kin/family"
+import { carriedIn, relievedIn } from "./fellows/family"
 import { type Luck, luckAfter, NO_LUCK } from "./lucky/luck"
 import { createLore, type Lore } from "./hidden/lore"
 import { type Beaten, beatenIn } from "./ideas"
@@ -63,7 +63,7 @@ export type Ancestor = Heir &
     hatBack?: Readonly<{ name: string; from: FoeName }>
     /** What its castle was like. */
     castle?: LastCastle
-    /** Whom it has carried home: only where that is tried out, see `kin/`. */
+    /** Whom it has carried home: only where that is tried out, see `fellows/`. */
     carried?: readonly string[]
   }>
 

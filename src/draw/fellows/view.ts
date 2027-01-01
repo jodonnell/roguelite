@@ -1,7 +1,7 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import type { Heir } from "@/src/sim/heirs"
-import { LANDS } from "@/src/sim/kin/relief"
-import { firstNameOf, type KinEvent } from "@/src/sim/kin/kin"
+import { LANDS } from "@/src/sim/fellows/relief"
+import { firstNameOf, type FellowsEvent } from "@/src/sim/fellows/fellows"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "../between"
 import type { Corner } from "../hud/clear"
@@ -13,7 +13,7 @@ import { drawHero } from "../hero"
 import { say } from "../pages/text"
 import { createRiders, SIZE } from "./riders"
 import { createRope } from "./rope"
-import { kinLine } from "./lines"
+import { fellowsLine } from "./lines"
 
 /*
  * The family in the castle, where that is tried out: who sits there, who rides on the
@@ -24,7 +24,7 @@ import { kinLine } from "./lines"
 const GOLD = "#e8a02e"
 const MINT = "#7ad0b0"
 /** What matters more isn't cut off by what matters less. */
-const WEIGHT: Readonly<Record<KinEvent["what"], number>> = {
+const WEIGHT: Readonly<Record<FellowsEvent["what"], number>> = {
   pulls: 0,
   lands: 0,
   strikes: 1,
@@ -105,18 +105,18 @@ const createFaces = () => {
   return {
     view,
     draw(run: Run) {
-      const { kin } = run
-      const isCarry = kin?.name === "piggyback"
-      const all = kin
+      const { fellows } = run
+      const isCarry = fellows?.name === "piggyback"
+      const all = fellows
         ? isCarry
-          ? kin.sitters.map(({ heir, mood }) => ({
+          ? fellows.sitters.map(({ heir, mood }) => ({
               heir,
               isLit: mood === "rides",
             }))
-          : kin.ready.map((heir, i) => ({ heir, isLit: i === 0 }))
+          : fellows.ready.map((heir, i) => ({ heir, isLit: i === 0 }))
         : []
       view.visible = all.length > 0
-      if (!kin || all.length === 0) return
+      if (!fellows || all.length === 0) return
       const key = all.map(({ heir }) => heir.name).join()
       if (key !== shown) {
         shown = key
@@ -139,9 +139,9 @@ const createFaces = () => {
   }
 }
 
-type Said = { plate: ReturnType<typeof createPlateOf>; event: KinEvent }
+type Said = { plate: ReturnType<typeof createPlateOf>; event: FellowsEvent }
 
-export const createKinView = (hands: Hands) => {
+export const createFellowsView = (hands: Hands) => {
   const riders = createRiders()
   const rope = createRope()
   const faces = createFaces()
@@ -155,13 +155,13 @@ export const createKinView = (hands: Hands) => {
   let warnedAt = -WARNS_EVERY
   let hasPulled = false
 
-  const speak = (event: KinEvent, step: number) => {
+  const speak = (event: FellowsEvent, step: number) => {
     const isWarning = event.what === "strikes"
     if (isWarning && (!event.isWarning || step - warnedAt < WARNS_EVERY)) return
     const { what, who } = event
     const name = `${what} ${what === "strikes" ? "" : who.name}`
     const count = counts.get(name) ?? 0
-    const text = kinLine(event, count)
+    const text = fellowsLine(event, count)
     if (!text) return
     if (said && !said.plate.isOver()) {
       if (WEIGHT[said.event.what] > WEIGHT[what]) return
@@ -181,18 +181,18 @@ export const createKinView = (hands: Hands) => {
   /** Where the one is who speaks. */
   const mouthOf = (
     run: Run,
-    { who, what }: KinEvent,
+    { who, what }: FellowsEvent,
     alpha: number,
   ): PointData => {
-    const { kin, hero } = run
-    const sitter = kin?.sitters.find(({ heir }) => heir.name === who.name)
+    const { fellows, hero } = run
+    const sitter = fellows?.sitters.find(({ heir }) => heir.name === who.name)
     if (sitter?.room === run.at) {
       const { x, y } = placeOf(sitter.hero, alpha)
       return { x, y: y - sitter.hero.height * SIZE - 26 }
     }
     const { x, y } = placeOf(hero, alpha)
-    if (what === "waves" && kin?.coming) {
-      const up = Math.max(0, kin.coming.steps - LANDS) * 3.2
+    if (what === "waves" && fellows?.coming) {
+      const up = Math.max(0, fellows.coming.steps - LANDS) * 3.2
       return { x, y: y - 250 - up }
     }
     return { x, y: y - 210 }
@@ -205,9 +205,9 @@ export const createKinView = (hands: Hands) => {
     front,
     faces: faces.view,
     step(run: Run) {
-      const { kin } = run
+      const { fellows } = run
       riders.step(run)
-      if (!kin) return
+      if (!fellows) return
       if (run.step <= 1 && shown !== run.heir.name) {
         shown = run.heir.name
         counts = new Map()
@@ -215,7 +215,7 @@ export const createKinView = (hands: Hands) => {
         hasPulled = false
       }
       for (const event of run.events) {
-        if (event.type !== "kin") continue
+        if (event.type !== "fellows") continue
         if (event.what === "pulls") {
           hasPulled = true
           said?.plate.hush()
@@ -229,17 +229,17 @@ export const createKinView = (hands: Hands) => {
           said = null
         }
       }
-      const [next] = kin.ready
+      const [next] = fellows.ready
       const isTold =
-        kin.name === "relief" &&
+        fellows.name === "relief" &&
         !!next &&
-        !kin.coming &&
+        !fellows.coming &&
         !run.ending &&
         !run.homeward.ride &&
         (!said || said.event.what === "asks") &&
         ((!hasPulled && run.step > TELLS_AFTER && run.step < TELLS_FOR) ||
-          kin.hasAsked ||
-          kin.pulled > 6)
+          fellows.hasAsked ||
+          fellows.pulled > 6)
       key.step(
         run,
         isTold
@@ -253,8 +253,8 @@ export const createKinView = (hands: Hands) => {
       )
     },
     draw(run: Run, alpha: number, seen: Corner) {
-      const { kin } = run
-      front.visible = !!kin
+      const { fellows } = run
+      front.visible = !!fellows
       faces.draw(run)
       riders.draw(run, alpha)
       rope.draw(run, alpha)

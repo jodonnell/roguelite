@@ -1,6 +1,6 @@
 import type { Heir } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
-import { firstNameOf, type KinEvent } from "@/src/sim/kin/kin"
+import { firstNameOf, type FellowsEvent } from "@/src/sim/fellows/fellows"
 
 /* What the family says to each other in the castle. `#` is whom it is said to. */
 
@@ -43,8 +43,8 @@ const WAVES: Readonly<Record<HeroName, string>> = {
 const fill = (text: string, to: Heir) => text.replaceAll("#", firstNameOf(to))
 
 /** `count` is how often it has said something of this kind already. */
-export const kinLine = (
-  { what, who, to, at }: KinEvent,
+export const fellowsLine = (
+  { what, who, to, at }: FellowsEvent,
   count: number,
 ): string | null => {
   const from = (lines: readonly string[]) =>

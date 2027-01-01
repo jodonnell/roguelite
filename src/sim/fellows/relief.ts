@@ -7,7 +7,7 @@ import { createKnack } from "@/src/sim/knack"
 import { createOdd } from "@/src/sim/quirks/odd"
 import type { Run } from "@/src/sim/state"
 import { beginTricks } from "@/src/sim/tricks/bought"
-import type { Kin, KinWhat } from "./kin"
+import type { Fellows, FellowsWhat } from "./fellows"
 
 /*
  * Who came home lives, and stands by the rope of the washing basket. Hold up, and that one
@@ -30,9 +30,9 @@ const LETS_GO = 3
 /** With less health than this, those at home ask. */
 const TIRED = 0.4
 
-const tell = (run: Run, what: KinWhat, who: Heir, to: Heir = run.heir) => {
+const tell = (run: Run, what: FellowsWhat, who: Heir, to: Heir = run.heir) => {
   const { x, y, height } = run.hero
-  run.events.push({ type: "kin", what, who, to, x, y: y - height, at: 0 })
+  run.events.push({ type: "fellows", what, who, to, x, y: y - height, at: 0 })
 }
 
 /** Puts another heir where the hero is. All that it carries goes from hand to hand. */
@@ -86,11 +86,11 @@ const canPull = (run: Run): boolean => {
   )
 }
 
-export const stepRelief = (run: Run, kin: Kin, isHurt: boolean) => {
-  const { coming } = kin
+export const stepRelief = (run: Run, fellows: Fellows, isHurt: boolean) => {
+  const { coming } = fellows
   if (coming) {
     const steps = coming.steps + 1
-    kin.coming = steps < GOES ? { ...coming, steps } : null
+    fellows.coming = steps < GOES ? { ...coming, steps } : null
     if (steps < LANDS) {
       // Nobody is hit on a rope.
       run.hero.safeSteps = Math.max(run.hero.safeSteps, 2)
@@ -98,29 +98,29 @@ export const stepRelief = (run: Run, kin: Kin, isHurt: boolean) => {
     }
     if (steps !== LANDS) return
     takeOver(run, coming.heir)
-    kin.relieved.push(coming.before)
-    kin.hasAsked = false
+    fellows.relieved.push(coming.before)
+    fellows.hasAsked = false
     tell(run, "lands", coming.heir, coming.before)
     tell(run, "waves", coming.before, coming.heir)
     slam(run)
     return
   }
-  const [next] = kin.ready
+  const [next] = fellows.ready
   if (!next || run.ending) return
   const { hero, stats } = run
-  if (!kin.hasAsked && hero.health < stats.health * TIRED) {
-    kin.hasAsked = true
+  if (!fellows.hasAsked && hero.health < stats.health * TIRED) {
+    fellows.hasAsked = true
     tell(run, "asks", next)
   }
   const pulls = hero.held.up && canPull(run) && !isHurt
-  kin.pulled = pulls
-    ? kin.pulled + 1
+  fellows.pulled = pulls
+    ? fellows.pulled + 1
     : isHurt
       ? 0
-      : Math.max(0, kin.pulled - LETS_GO)
-  if (kin.pulled < PULL_STEPS) return
-  kin.pulled = 0
-  kin.ready = kin.ready.slice(1)
-  kin.coming = { heir: next, before: run.heir, steps: 0 }
+      : Math.max(0, fellows.pulled - LETS_GO)
+  if (fellows.pulled < PULL_STEPS) return
+  fellows.pulled = 0
+  fellows.ready = fellows.ready.slice(1)
+  fellows.coming = { heir: next, before: run.heir, steps: 0 }
   tell(run, "pulls", next)
 }

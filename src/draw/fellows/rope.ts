@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { HeroName } from "@/src/sim/heroes"
-import { GOES, LANDS, PULL_STEPS } from "@/src/sim/kin/relief"
+import { GOES, LANDS, PULL_STEPS } from "@/src/sim/fellows/relief"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "../between"
 import { washing } from "../furniture/washBasket"
@@ -59,11 +59,11 @@ export const createRope = () => {
   return {
     view,
     draw(run: Run, alpha: number) {
-      const { kin, hero } = run
-      view.visible = kin?.name === "relief"
-      if (!kin || !view.visible) return
+      const { fellows, hero } = run
+      view.visible = fellows?.name === "relief"
+      if (!fellows || !view.visible) return
       const { x, y } = placeOf(hero, alpha)
-      const pulled = Math.min(1, kin.pulled / PULL_STEPS)
+      const pulled = Math.min(1, fellows.pulled / PULL_STEPS)
       line.visible = pulled > 0
       ring.visible = pulled > 0
       if (pulled > 0) {
@@ -100,7 +100,7 @@ export const createRope = () => {
           )
           .stroke({ color: "#ffd45e", width: 8 })
       }
-      const { coming } = kin
+      const { coming } = fellows
       basket.view.visible = coming !== null
       if (!coming) return
       const steps = coming.steps + alpha

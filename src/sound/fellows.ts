@@ -1,9 +1,9 @@
-import type { KinEvent } from "@/src/sim/kin/kin"
+import type { FellowsEvent } from "@/src/sim/fellows/fellows"
 import { boing, jingle, squeak, thump } from "./materials"
 import type { Synth } from "./synth"
 
 /** Plain sounds for what is only tried out. */
-const SOUNDS: Readonly<Record<KinEvent["what"], (synth: Synth) => void>> = {
+const SOUNDS: Readonly<Record<FellowsEvent["what"], (synth: Synth) => void>> = {
   calls: (synth) =>
     squeak(synth, { from: 420, to: 760, loud: 0.22, length: 0.24 }),
   climbs: (synth) => boing(synth, { from: 170, to: 330, loud: 0.26 }),
@@ -24,5 +24,5 @@ const SOUNDS: Readonly<Record<KinEvent["what"], (synth: Synth) => void>> = {
     squeak(synth, { from: 520, to: 700, loud: 0.14, length: 0.2 }),
 }
 
-export const playKin = (synth: Synth, what: KinEvent["what"]) =>
+export const playFellows = (synth: Synth, what: FellowsEvent["what"]) =>
   SOUNDS[what](synth)

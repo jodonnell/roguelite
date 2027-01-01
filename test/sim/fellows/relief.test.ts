@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import type { Heir } from "@/src/sim/heirs"
 import { hurtHero } from "@/src/sim/hurt"
-import { placeKin } from "@/src/sim/kin"
-import { LANDS, PULL_STEPS } from "@/src/sim/kin/relief"
+import { placeFellows } from "@/src/sim/fellows"
+import { LANDS, PULL_STEPS } from "@/src/sim/fellows/relief"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil } from "../play"
@@ -16,7 +16,7 @@ const ODALYS: Heir = {
 
 const withOdalys = (): Run => {
   const run = newRun({ seed: 3 })
-  placeKin(run, { name: "relief", waiting: [], ready: [ODALYS] })
+  placeFellows(run, { name: "relief", waiting: [], ready: [ODALYS] })
   run.rooms[run.at].foes = []
   run.rooms[run.at].lecterns = []
   run.hero.isGrounded = true
@@ -34,7 +34,7 @@ describe("one who comes down the rope", () => {
     expect(run.hero.health).toBe(run.stats.health)
     expect(run.hero.knack?.of).toBe("grandmother")
     expect(run.gold).toBe(70)
-    expect(run.kin?.relieved.map((heir) => heir.name)).toEqual([name])
+    expect(run.fellows?.relieved.map((heir) => heir.name)).toEqual([name])
   })
 
   it("doesn't come for a short press", () => {
@@ -49,7 +49,7 @@ describe("one who comes down the rope", () => {
     play(run, { up: true }, PULL_STEPS - 2)
     hurtHero(run, 1, run.hero.x + 10)
     play(run, { up: true }, 4)
-    expect(run.kin?.coming).toBe(null)
+    expect(run.fellows?.coming).toBe(null)
   })
 
   it("lands on the foes that stand around", () => {
@@ -66,6 +66,6 @@ describe("one who comes down the rope", () => {
     const run = withOdalys()
     playUntil(run, isSwapped, { up: true })
     play(run, { up: true }, 6 * (PULL_STEPS + LANDS))
-    expect(run.kin?.relieved).toHaveLength(1)
+    expect(run.fellows?.relieved).toHaveLength(1)
   })
 })

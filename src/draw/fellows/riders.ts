@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import type { Sitter } from "@/src/sim/kin/kin"
+import type { Sitter } from "@/src/sim/fellows/fellows"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "../between"
 import { heroLooks } from "../heroes"
@@ -90,7 +90,7 @@ export const createRiders = () => {
   return {
     view,
     step(run: Run) {
-      const sitters = run.kin?.sitters ?? []
+      const sitters = run.fellows?.sitters ?? []
       const now = new Map<Sitter, Rider>()
       for (const sitter of sitters) {
         const rider = all.get(sitter) ?? createRider(sitter)

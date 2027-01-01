@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { createGame } from "@/src/session/game"
-import { kinFrom, kinStorage } from "@/src/session/kin"
-import { KIN_NAMES } from "@/src/sim/kin/kin"
+import { fellowsFrom, fellowsStorage } from "@/src/session/fellows"
+import { FELLOWS_NAMES } from "@/src/sim/fellows/fellows"
 import { createOldFamily } from "../sim/family"
 
 const shelf = () => {
@@ -15,12 +15,12 @@ const shelf = () => {
 }
 
 /** Plays from the title into a castle, and some way on with up held. */
-const played = (fun?: (typeof KIN_NAMES)[number]) => {
+const played = (fun?: (typeof FELLOWS_NAMES)[number]) => {
   const storage = shelf()
   const game = createGame({
-    storage: fun ? kinStorage(storage, fun, 5) : storage,
+    storage: fun ? fellowsStorage(storage, fun, 5) : storage,
     seed: 5,
-    kin: fun,
+    fellows: fun,
   })
   if (!fun) {
     const { family } = createOldFamily()
@@ -44,7 +44,7 @@ const played = (fun?: (typeof KIN_NAMES)[number]) => {
 
 describe("the ideas about the family", () => {
   it("are only there where they are asked for", () => {
-    const from = (text: string) => kinFrom(new URLSearchParams(text))
+    const from = (text: string) => fellowsFrom(new URLSearchParams(text))
     expect(from("")).toBeUndefined()
     expect(from("fun=relief")).toBeUndefined()
     expect(from("debug")).toBeUndefined()
@@ -55,7 +55,7 @@ describe("the ideas about the family", () => {
 
   it("leave the plain game as it is", () => {
     const { game, run, sent, offered, storage } = played()
-    expect("kin" in run).toBe(false)
+    expect("fellows" in run).toBe(false)
     expect(run.heir.name).toBe(sent)
     expect(offered).not.toContain(createOldFamily().family[0].name)
     expect(game.legacy.family.every((one) => !("carried" in one))).toBe(true)
@@ -64,9 +64,9 @@ describe("the ideas about the family", () => {
     )
   })
 
-  it.each(KIN_NAMES)("have a save of their own: %s", (fun) => {
+  it.each(FELLOWS_NAMES)("have a save of their own: %s", (fun) => {
     const { run, storage } = played(fun)
-    expect(run.kin?.name).toBe(fun)
+    expect(run.fellows?.name).toBe(fun)
     expect(
       [...storage.texts.keys()].every((key) => key.startsWith("fun-")),
     ).toBe(true)

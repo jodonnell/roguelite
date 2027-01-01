@@ -1,5 +1,5 @@
-import { firstNameOf } from "@/src/sim/kin/kin"
-import { carriedIn } from "@/src/sim/kin/family"
+import { firstNameOf } from "@/src/sim/fellows/fellows"
+import { carriedIn } from "@/src/sim/fellows/family"
 import type { Run } from "@/src/sim/state"
 
 /* What the page after a run says of the family, where that is tried out. */
@@ -12,20 +12,20 @@ const together = (names: readonly string[]) =>
 const first = (name: string) => name.split(" ")[0]
 
 /** Instead of "Here ends the tale of", where it doesn't end. */
-export const kinTitle = ({ kin, ending, heir }: Run): string | null =>
-  kin?.name === "piggyback" && ending === "fallen"
+export const fellowsTitle = ({ fellows, ending, heir }: Run): string | null =>
+  fellows?.name === "piggyback" && ending === "fallen"
     ? `${heir.name} sits in the castle, and waits`
     : null
 
 /** Who came home with the hero or before it, or what its fall means. */
-export const kinMore = (run: Run): string | null => {
-  const { kin, ending, heir } = run
-  if (!kin) return null
+export const fellowsMore = (run: Run): string | null => {
+  const { fellows, ending, heir } = run
+  if (!fellows) return null
   const carried = carriedIn(run).map(first)
   if (carried.length > 0) return `Carried home: ${together(carried)}`
-  if (kin.name === "piggyback")
+  if (fellows.name === "piggyback")
     return ending === "fallen" ? "Somebody has to go and get them" : null
-  const safe = kin.relieved.map(firstNameOf)
+  const safe = fellows.relieved.map(firstNameOf)
   if (ending !== "fallen") return null
   return safe.length > 0
     ? `${together(safe)} got home, thanks to ${firstNameOf(heir)}`

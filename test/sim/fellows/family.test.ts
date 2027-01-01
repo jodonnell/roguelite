@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { HOPES, livingIn, waitingIn, withLiving } from "@/src/sim/kin/family"
-import { placeKin } from "@/src/sim/kin"
+import {
+  HOPES,
+  livingIn,
+  waitingIn,
+  withLiving,
+} from "@/src/sim/fellows/family"
+import { placeFellows } from "@/src/sim/fellows"
 import { type Ancestor, createLegacy, endRun } from "@/src/sim/legacy"
 import { newRun } from "../play"
 
@@ -52,12 +57,12 @@ describe("who of a family is where", () => {
     for (const ending of ["home", "fallen"] as const) {
       const legacy = createLegacy(1)
       const run = newRun({ seed: 3 })
-      placeKin(run, {
+      placeFellows(run, {
         name: "piggyback",
         waiting: [{ heir: went("Ada"), hopes: 1 }],
         ready: [],
       })
-      if (run.kin) run.kin.riders = [0]
+      if (run.fellows) run.fellows.riders = [0]
       run.ending = ending
       endRun(legacy, run)
       expect(legacy.family.at(-1)?.carried).toEqual(
@@ -69,8 +74,8 @@ describe("who of a family is where", () => {
   it("has who was taken home by the rope live, though the other fell", () => {
     const legacy = createLegacy(1)
     const run = newRun({ seed: 3 })
-    placeKin(run, { name: "relief", waiting: [], ready: [] })
-    run.kin?.relieved.push(went("Ada"))
+    placeFellows(run, { name: "relief", waiting: [], ready: [] })
+    run.fellows?.relieved.push(went("Ada"))
     run.ending = "fallen"
     endRun(legacy, run)
     expect(names(livingIn(legacy.family))).toEqual(["Ada"])

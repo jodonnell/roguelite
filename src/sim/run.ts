@@ -100,8 +100,8 @@ import { stepRevenge } from "./revenge/revenge"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
-import { placeKin, stepKin } from "./kin"
-import type { KinPlan } from "./kin/kin"
+import { placeFellows, stepFellows } from "./fellows"
+import type { FellowsPlan } from "./fellows/fellows"
 import type { Panes } from "./secrets/window"
 import { planOf } from "./rooms/plans"
 import { isHighUp, type RoomTemplate, trapsOf } from "./rooms/template"
@@ -186,7 +186,7 @@ type RunOptions = Readonly<{
   /** An idea that is only tried out. */
   wild?: WildName
   /** An idea that is only tried out, and who of the family is in it. */
-  kin?: KinPlan
+  fellows?: FellowsPlan
   /** An idea that is only tried out. */
   fun?: FunName
 }>
@@ -231,7 +231,7 @@ export const startRun = ({
   hoard,
   luck = NO_LUCK,
   wild: tried,
-  kin,
+  fellows,
   fun,
 }: RunOptions): Run => {
   const keeper = { random }
@@ -433,7 +433,7 @@ export const startRun = ({
   placeLucky(run, before ? luckOf(before) : luck, before?.lucky)
   beginTricks(run)
   beginWild(run)
-  placeKin(run, kin, before?.kin)
+  placeFellows(run, fellows, before?.fellows)
   return run
 }
 
@@ -474,7 +474,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
       ...run.conjured,
       ...loot,
       ...run.folk.guests,
-      ...(run.kin?.sitters ?? []).map((sitter) => sitter.hero),
+      ...(run.fellows?.sitters ?? []).map((sitter) => sitter.hero),
     ]) {
       holdStill(body)
     }
@@ -541,7 +541,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepHunter(run)
   stepLucky(run)
   stepWild(run)
-  stepKin(run)
+  stepFellows(run)
   stepWay(run)
   stepSiege(run)
   stepClearing(run)

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest"
  * out of the code itself, so that those are among them that only a browser could show.
  */
 
-const KIN =
+const FELLOWS =
   "(aunt|uncle|cousin|nephew|niece|sister|brother|mother|father|parent|son|daughter|child)s?"
 const REFUSED = new RegExp(
   [
@@ -22,8 +22,8 @@ const REFUSED = new RegExp(
     "lineage",
     "bloodline",
     "relatives?",
-    `great-(grand)?${KIN}`,
-    `your (great-)*(grand)?${KIN}`,
+    `great-(grand)?${FELLOWS}`,
+    `your (great-)*(grand)?${FELLOWS}`,
   ]
     .map((word) => `\\b${word}\\b`)
     .join("|"),
