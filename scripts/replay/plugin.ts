@@ -53,10 +53,10 @@ const read = async (request: IncomingMessage): Promise<string | null> => {
   let size = 0
   for await (const part of request) {
     size += part.length
-    if (size > MOST_BYTES) return null
-    parts.push(part)
+    // It is read to the end even so: who is cut off while sending gets no answer.
+    if (size <= MOST_BYTES) parts.push(part)
   }
-  return Buffer.concat(parts).toString("utf8")
+  return size > MOST_BYTES ? null : Buffer.concat(parts).toString("utf8")
 }
 
 /** From when it was played: as in 2031-04-09_14-32-05-123. Nobody else has a say in it. */
