@@ -1056,6 +1056,7 @@ export const createBot = (
           const { touch, isHarmless } = kindOf(foe.kind)
           const isOff =
             weight.isRolledOver(foe) ||
+            acrobat?.hasBlowOf(foe) ||
             bell?.wardsOff(foe) ||
             horse?.isOver(foe)
           if (isHarmless?.(foe) || isOff) continue

@@ -27,6 +27,8 @@ type Acrobat = Readonly<{
   /** Whether a blow like that stops nobody. */
   isTickle: (edge: number) => boolean
   isPassing: () => boolean
+  /** Whether it has taken the blow that this foe is in the middle of. */
+  hasBlowOf: (foe: Foe) => boolean
   /** After each step, with the foes there are. Tells what that is worth. */
   step: (foes: readonly Foe[]) => number
   hit: () => void
@@ -49,6 +51,8 @@ export const acrobatIn = (run: Run, hero: Hero): Acrobat | null => {
       isOpen(foe, hero, hero.facing, state.marks) ? run.stats.edge : 1,
     isTickle: (edge) => edge === 1 && !run.weapon,
     isPassing,
+    hasBlowOf: ({ id, mood }) =>
+      mood === "strike" && state.snatched.includes(id),
     step(foes) {
       forget(state)
       holdUp(state, hero)
