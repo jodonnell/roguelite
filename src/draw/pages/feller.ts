@@ -10,10 +10,13 @@ import { createFoeFigure } from "@/src/draw/foes/figure"
 import { flameOf, folk } from "@/src/draw/candles/folk"
 import { trapLooks } from "@/src/draw/traps/index"
 import { furnitureLooks } from "@/src/draw/furniture/index"
+import { findLooks } from "@/src/draw/finds/index"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPart } from "@/src/draw/glass/part"
+import { present } from "@/src/draw/quirks/birthday"
+import { stone } from "@/src/draw/quirks/giantSteps"
 import { crown } from "@/src/sim/champions/crown"
-import type { Feller } from "@/src/sim/feller"
+import type { Feller, HarmfulQuirk } from "@/src/sim/feller"
 import { type CandleName, candleOf } from "@/src/sim/candles"
 import type { TrapName } from "@/src/sim/traps"
 import type { FurnitureName } from "@/src/sim/furniture"
@@ -193,6 +196,13 @@ const pictureOfCandle = (name: CandleName): Picture => {
   )
 }
 
+/** What lies over the box of a present begins where that ends. */
+const LID = -31
+const QUIRKS: Record<HarmfulQuirk, readonly Glass[]> = {
+  birthday: present,
+  giantSteps: [stone],
+}
+
 const pictureOf = (by: Feller): Picture => {
   switch (by.type) {
     case "foe":
@@ -207,6 +217,15 @@ const pictureOf = (by: Feller): Picture => {
     }
     case "candle":
       return pictureOfCandle(by.kind)
+    case "quirk": {
+      const glasses = QUIRKS[by.kind]
+      return pictureOfGlass(
+        glasses,
+        glasses.map((_, glass) => ({ glass, y: glass * LID })),
+      )
+    }
+    case "find":
+      return pictureOfGlass([findLooks[by.kind].emblem], [{ glass: 0 }])
     case "spikes":
       return pictureOfGlass([hedge], [{ glass: 0 }])
   }
