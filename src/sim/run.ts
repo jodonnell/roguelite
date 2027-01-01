@@ -27,7 +27,7 @@ import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, MOST_AT_FIRST, THINNED } from "./firstCastle"
+import { FIRST_CASTLE, LESSONS, MOST_AT_FIRST, THINNED } from "./firstCastle"
 import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -243,7 +243,11 @@ export const startRun = ({
     const isCrowded = rooms[template].kind === "trap"
     const more = isFull && i !== castle.start ? 1 : 0
     // Traps ask enough of the hero, so the foes among them stay kind.
-    const isKind = isCrowded || i === castle.boss || i === castle.lodger
+    const isKind =
+      isCrowded ||
+      i === castle.boss ||
+      i === castle.lodger ||
+      LESSONS.includes(template)
     room.boldness = isKind ? 0 : boldnessAt(away, castle, gone, part)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded, more, part })
     room.riches *= richesOf(candles)

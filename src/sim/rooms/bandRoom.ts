@@ -1,6 +1,9 @@
 import type { RoomTemplate } from "./template"
 
-/** A drum that throws a hero up to the way out, and the map of the castle. */
+/**
+ * A drum that throws a hero up to the way out, and the map of the castle. The two foes
+ * that one knows by now are here together: one comes near while the other spits.
+ */
 export const bandRoom: RoomTemplate = {
   kind: "first",
   name: "The Band Room",
@@ -21,7 +24,7 @@ export const bandRoom: RoomTemplate = {
 #........................#######
 L........................#######
 L........................#######
-L.............22.....1...#######
+L.....s.......22.....1.c.#######
 ################################
 ################################
 ################################

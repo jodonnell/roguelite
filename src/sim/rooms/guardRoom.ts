@@ -1,6 +1,9 @@
 import type { RoomTemplate } from "./template"
 
-/** Three foes at once, the way they will be met from here on. */
+/**
+ * All three kinds at once, the way they will be met from here on: on the floor, on two
+ * heights over it, and in the air.
+ */
 export const guardRoom: RoomTemplate = {
   kind: "first",
   name: "The Guard Room",
@@ -18,10 +21,10 @@ export const guardRoom: RoomTemplate = {
 #.........................######
 #.........b.........b.....######
 #.........................######
-#..................s......######
+#..........s.......s......######
 L........-----....####.........R
 L.................####.........R
-L.............c...####.....11..R
+L.............c...####.c...11..R
 ################################
 ################################
 ################################
