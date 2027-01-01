@@ -20,7 +20,7 @@ Only bots have played this: nobody has felt it. See `docs/shots/fight-mends/5-ph
 - **Caught once is hurt once.** Once a trap, a piece of furniture or spikes have hurt a hero, nothing of the kind does for 2.7 seconds,
   and no trap hurts twice in one strike. That is time to get out. Foes don't wait for it. Before, the lens, the yawn, the
   snore and the blot hit again on the way out, and so did the spikes of Spike Well, Toadstools and Two Minds. `caughtOnce.test.ts`
-  goes through all traps and all spikes. The Hot Oven fills its room: the way out there is a shade, with nearly 4 seconds to get to one.
+  goes through all traps and all spikes, and has furniture hit twice. The Hot Oven fills its room: the way out there is a shade, with nearly 4 seconds to get to one.
 - **Shared:** `stepFoes.ts`, `foe.ts`, `hurt.ts`, `hero.ts`, `stepTraps.ts`, `trap.ts`, `events.ts`.
 - **Weak:** in 135 halls a bot lost 0.48 lives in each instead of 0.51, and wasn't hit in 27% instead of 29%: as hard as before.
   Champions take the foxglove and the grandmother up to a minute by plain striking: that is their weak blow, not the chase. Four (Moonbob,

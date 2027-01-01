@@ -3,7 +3,9 @@ import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { type RoomName, rooms } from "@/src/sim/rooms"
+import { hurtHero } from "@/src/sim/hurt"
 import { stepRun } from "@/src/sim/run"
+import { createFoe } from "@/src/sim/stepFoes"
 import { NO_INPUT } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { type TrapName, traps } from "@/src/sim/traps"
@@ -118,4 +120,22 @@ it.each(
     })
     expect(Math.min(...ways), `${place.x / CELL}, ${place.y / CELL}`).toBe(1)
   }
+})
+
+it("lets go of whoever a piece of furniture has hit, but foes don't", () => {
+  const run = runIn(HALL)
+  const { hero, stats } = run
+  const isHitBy = (by: Parameters<typeof hurtHero>[3]) => {
+    hero.health = stats.health
+    hero.safeSteps = 0
+    return hurtHero(run, 5, hero.x, by)
+  }
+  expect(isHitBy({ piece: "saw" })).toBe(true)
+  expect(isHitBy({ piece: "saw" })).toBe(false)
+  expect(isHitBy({ trap: "toaster" })).toBe(false)
+  expect(isHitBy("spikes")).toBe(false)
+  const foe = createFoe("sloshpot", 50, hero.x, hero.y)
+  expect(isHitBy({ foe })).toBe(true)
+  for (let i = 0; i < 300; i += 1) stepRun(run, NO_INPUT)
+  expect(isHitBy({ piece: "saw" })).toBe(true)
 })
