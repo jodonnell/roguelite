@@ -66,7 +66,7 @@ export const SLAM_SPEED = 0.3
  * So long it stays down after that. Meanwhile the other hangs high, and throws up again
  * who comes down in it.
  */
-export const HOLD_STEPS = 26
+const HOLD_STEPS = 26
 /** He is only met by it if it was so strong: no little hop throws up what weighs a hundred. */
 export const MEET_FORCE = 170
 
