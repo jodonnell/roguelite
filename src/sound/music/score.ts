@@ -80,7 +80,7 @@ const PLACES: readonly (PieceName | null)[] = [
 
 const scoreOfRun = (run: Run): Score | null => {
   if (isHome(run)) return homeOf(run)
-  const { at, castle, rooms, part, last } = run
+  const { at, castle, rooms, part, last, way } = run
   const { foes: here, color } = rooms[at]
   const lords = here.filter((foe) => kindOf(foe).isBoss)
   const own = lords[0] ? pieceOfLord(lords[0].kind) : "boss"
@@ -96,7 +96,9 @@ const scoreOfRun = (run: Run): Score | null => {
     const turn = Math.min(most, partOf(lords))
     return { piece: "boss", part: turn, weight: FOR_PART[turn], color }
   }
-  const piece = PLACES[part] ?? (isDeep(run) ? "deeper" : "castle")
+  // Once the lord has fallen, what comes next is heard already.
+  const place = PLACES[way ? part + 1 : part]
+  const piece = place ?? (isDeep(run) ? "deeper" : "castle")
   const hunted = huntedIn(run)
   const weight = weightOf(run)
   return { piece, part: 0, weight, color, hunted, closes: true }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { createGame, type Game, type Screen } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Run } from "@/src/sim/state"
+import { beginWay } from "@/src/sim/way"
 import { type Piece, pieces } from "@/src/sound/music"
 import { scoreOf } from "@/src/sound/music/score"
 import type { Line } from "@/src/sound/music/written"
@@ -198,6 +199,19 @@ describe("what is played", () => {
     })
     expect(new Set(pieces).size).toBe(5)
     expect(pieces[0]).toBe("castle")
+  })
+
+  it("goes on to the next part as soon as the lord has fallen", () => {
+    const game = newGame()
+    const run = toRun(game)
+    run.part = 2
+    const next = scoreOf(game.screen)?.piece
+    run.part = 1
+    enterBoss(run, "organLoft")
+    beginWay(run)
+    run.part = 1
+    run.rooms[run.at].foes = []
+    expect(scoreOf(game.screen)?.piece).toBe(next)
   })
 
   it("ends with the hero in a fight with a lord that has a piece", () => {
