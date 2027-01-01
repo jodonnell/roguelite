@@ -2338,6 +2338,24 @@ if (isWanted("tries")) {
       }
     }),
   )
+  print(
+    "The same by hero. What counts is how much of a lord is taken off in a fight",
+    HEROES.flatMap((hero) => {
+      const games = all.filter((_, i) => jobs[i].setting.heir.hero === hero)
+      const fights = games.flat()
+      if (fights.length === 0) return []
+      const first = games.map(([fight]) => 1 - fight.left)
+      return {
+        hero,
+        fights: fights.length,
+        won: fights.filter(({ left }) => left === 0).length,
+        "lords beaten at last": `${games.filter((list) => list.at(-1).left === 0).length} of ${games.length}`,
+        "taken off in the first fight": percent(mean(first)),
+        "taken off": percent(mean(fights.map(({ left }) => 1 - left))),
+        seconds: round(mean(fights.map((fight) => fight.seconds))),
+      }
+    }),
+  )
 }
 
 for (const worker of workers) worker.terminate()
