@@ -21,7 +21,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
       "# paid in full. It was my",
       "Same toll as #. One",
     ],
-    pleased: ["Toll paid. Next!", "It runs in the family!"],
+    pleased: ["Paid, just like #. Next!", "First #, now you!"],
   },
   huffkin: {
     comes: [
@@ -29,7 +29,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
       "# never saw it coming: my",
       "By request of the late #, my",
     ],
-    pleased: ["Ha! Still got it!", "Hear that, Dame? An encore!"],
+    pleased: ["Ha! Just like #!", "Dame! It worked again!"],
   },
   treble: {
     comes: [
@@ -37,7 +37,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
       "For #, who can't be here: my",
       "# was so moved by my",
     ],
-    pleased: ["Brava, me!", "They always fall for it."],
+    pleased: ["Brava, me! Just like #!", "# fell for it, too."],
   },
   eiderdowager: {
     comes: [
@@ -45,7 +45,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
       "# was no match for my",
       "You have #'s nose. Mind my",
     ],
-    pleased: ["Sleep tight, dear.", "Another one tucked in!"],
+    pleased: ["Say good night to #, dear.", "Just like #, dear."],
   },
   hundredwight: {
     comes: [
@@ -53,7 +53,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
       "# is still under my",
       "# said it couldn't hurt. My",
     ],
-    pleased: ["Hm. Still works.", "You people are so flat."],
+    pleased: ["Hm. Just like #.", "Flat. It was the same with #."],
   },
   stenotaph: {
     comes: [
@@ -61,7 +61,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
       "#, deceased. Cause: my",
       "As I wrote of #: one",
     ],
-    pleased: ["Ditto.", "See above."],
+    pleased: ["#, ditto.", "See above, under #."],
   },
   nobody: {
     comes: [
@@ -69,7 +69,7 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
       "Who got #? Nobody, with my",
       "Nobody told # about my",
     ],
-    pleased: ["Nobody's perfect.", "Nobody is sorry."],
+    pleased: ["Nobody did that to #, too.", "Nobody is sorry."],
   },
 }
 
@@ -95,7 +95,10 @@ export const comesLine = (
 }
 
 export const pleasedLine = ({ victim }: Revenge, heir: string): string =>
-  pick(VOICES[victim.by].pleased, victim.name + heir)
+  pick(VOICES[victim.by].pleased, victim.name + heir).replaceAll(
+    "#",
+    firstName(victim.name),
+  )
 
 export const triumphLine = ({ victim }: Revenge): string =>
   `For ${firstName(victim.name)}!`

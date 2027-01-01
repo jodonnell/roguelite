@@ -37,18 +37,37 @@ const PAD = { x: 34, y: 20 }
 const TRIUMPH = { steps: 96, comes: 9, goes: 18, over: 74, rises: 34 }
 const PLEASED = { from: 12, until: 100, goes: 14, over: 96 }
 
-/** A window of one pane, with somebody in it. */
+const LIT = ["#f2a63a", "#ffc85a", "#e8892e", "#ffd980"]
+const DIM = ["#4a3f92", "#574ba6", "#3f3684", "#64579c"]
+/** From the sill up the one side, over the arch, and down the other. */
+const OUTLINE = (() => {
+  const [half, high] = [PANE.width / 2, PANE.height]
+  const arch = Array.from({ length: 9 }, (_, i) => {
+    const turn = Math.PI * (1 - i / 8)
+    const y = -high + half * 0.62 * (1 - Math.sin(turn))
+    return [Math.cos(turn) * half, y] as const
+  })
+  return [[0, 0], [-half, 0], [-half, -high * 0.4], ...arch] as const
+})().concat([
+  [PANE.width / 2, -PANE.height * 0.4],
+  [PANE.width / 2, 0],
+])
+
+/** A small window with its glass cut around whoever stands in it. */
 const createPicture = (hero: HeroName, isBright: boolean) => {
   const { width, height } = PANE
-  const [half, arch] = [width / 2, 46]
+  const colors = isBright ? LIT : DIM
+  const middle = [0, -height * 0.46] as const
   const pane = new Graphics()
-    .moveTo(-half, 0)
-    .lineTo(-half, -height + arch)
-    .quadraticCurveTo(-half, -height, 0, -height)
-    .quadraticCurveTo(half, -height, half, -height + arch)
-    .lineTo(half, 0)
-    .closePath()
-    .fill(isBright ? "#f2a63a" : "#4a3f92")
+  OUTLINE.forEach((from, i) => {
+    const to = OUTLINE[(i + 1) % OUTLINE.length]
+    pane
+      .poly([...middle, ...from, ...to])
+      .fill(colors[i % colors.length])
+      .stroke({ color: INK, width: 4, join: "round" })
+  })
+  pane
+    .poly(OUTLINE.flat())
     .stroke({ color: INK, width: 14, join: "round" })
     .stroke({ color: isBright ? "#fff0b0" : "#9a8fd8", width: 5 })
   const portrait = createPortrait(hero, {
@@ -231,7 +250,7 @@ export const createRecallsView = () => {
       if (what === "pleased") {
         since = 0
         const text = pleasedLine(revenge, heir.name)
-        pleased = { text, view: createPlate({ says: text, size: 46 }, 0) }
+        pleased = { text, view: createPlate({ says: text, size: 54 }, 0) }
         front.addChild(pleased.view)
       }
       stepRecall(run, revenge)

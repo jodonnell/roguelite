@@ -102,6 +102,7 @@ const whole = (by: LordName, attack: string, press: Press): Scene => {
   for (let i = 0; i < 2000; i += 1) {
     const foe = lordOf(first, by)
     if (foe?.mood === "windup" && foe.attack === attack) break
+    first.hero.safeSteps = 2
     stepRun(first, NO_INPUT)
   }
   const legacy = createLegacy(5)
