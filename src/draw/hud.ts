@@ -124,6 +124,7 @@ const createLordBar = (look: typeof BOSS, x: number) => {
   const view = new Container({ children: [bar.view, title] })
   return {
     view,
+    prepare: bar.prepare,
     draw(kind: FoeName, name: string, health: number, seconds: number) {
       title.text = name
       bar.draw(look.most, health / foes[kind].health, seconds)
@@ -224,7 +225,12 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const lord = new Container({
     children: [...single, ...pair].map(({ view }) => view),
     alpha: 0,
+    visible: false,
   })
+  /** The hunter may come into any room, and so a lord's bar is kept ready in all of them. */
+  const prepare = () => {
+    for (const one of [...single, ...pair, bar]) one.prepare()
+  }
 
   const deeds = createDeedsNote()
   const candles = createCandleRow()
@@ -315,7 +321,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   }
 
   return {
-    prepare: bar.prepare,
+    prepare,
     view: new Container({
       children: [
         danger,
@@ -332,6 +338,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       ],
     }),
     step(run, seen) {
+      if (run.events.some(({ type }) => type === "room")) prepare()
       coach.step(run)
       found.step(run, seen)
       deeds.step(run)
@@ -399,8 +406,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       if (lord.alpha === 0) lords = []
       if (here.length > lords.length) lords = here.map(({ kind }) => kind)
       lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
+      lord.visible = lord.alpha > 0
       lord.y = 24 * (1 - lord.alpha) ** 2
-      if (lord.alpha === 0) return
+      if (!lord.visible) return
       const shown = lords.length > 1 ? pair : single
       for (const { view } of [...single, ...pair]) view.visible = false
       lords.slice(0, shown.length).forEach((kind, i) => {

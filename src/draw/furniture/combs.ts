@@ -64,6 +64,8 @@ export const createCombs = () => {
 
   const add = (key: string, now: Ledge) => {
     const comb = { view: new Graphics(), wide: 0, was: now, now }
+    // They have too many corners for Pixi to draw them with all else by itself.
+    comb.view.context.batchMode = "batch"
     view.addChild(comb.view)
     combs.set(key, comb)
     return comb

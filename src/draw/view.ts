@@ -166,7 +166,7 @@ export const createView = (
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
-  veil.alpha = 0
+  veil.visible = false
 
   /** The corner of what is seen of the room now. */
   let seen: Corner = { x: 0, y: 0, scale: 1 }
@@ -442,11 +442,13 @@ export const createView = (
       shown.steps += 1
       if (shown.steps <= 2) {
         veil.alpha = 1
+        veil.visible = true
         turns.begin()
       }
       const isPeace = isWon(now.rooms[now.at]) && !isHuntedHere(now)
       turns.step(isPeace || !!now.ending)
-      veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      veil.alpha *= VEIL_FADE
+      if (veil.alpha < 0.02) veil.visible = false
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [
