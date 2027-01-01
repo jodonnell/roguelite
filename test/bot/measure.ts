@@ -413,7 +413,10 @@ const RISKY: Readonly<Record<Exclude<Greed, "greedy">, number>> = {
   timid: 2,
 }
 
-/** Whoever is strong enough, and comes by its bell, calls the hunter. */
+/**
+ * Whoever is strong enough, and comes by its bell, calls the hunter. One that learns
+ * doesn't: the player who was watched never did, and it would lose that again and again.
+ */
 const ring = (run: Run) => {
   const bell = run.rooms[run.at].pieces.find(({ kind }) => kind === "purseBell")
   if (bell && canCall(run) && daresToCall(run)) callHunter(run, bell)
@@ -515,7 +518,7 @@ export const playRun = (setting: Setting) => {
         if (bossSteps === 0) healthAtBoss = partOfHealth(run)
         if (!run.way) bossSteps += 1
       }
-      if (hunter && !hunter.isCalled) ring(run)
+      if (hunter && !hunter.isCalled && !levelOf(setting).learns) ring(run)
       const striking = new Set(strikingIn(run))
       const input = bot.input()
       stepRun(run, input)
