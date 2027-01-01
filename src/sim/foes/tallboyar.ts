@@ -1,8 +1,8 @@
 import { boxOf, overlaps } from "@/src/sim/body"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
-import { CELL } from "@/src/sim/grid"
 import { startMove } from "@/src/sim/hero"
 import { draw } from "@/src/sim/random"
+import { openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, type Part, setMood } from "./foe"
 import {
@@ -60,6 +60,8 @@ const LEFT_AT_END = 1 / 6
 
 const choose = (foe: Foe, run: Run, tall: Tall): AttackName => {
   const suits = (name: AttackName) => ATTACKS[name].suits?.(tall, run) ?? true
+  const recalled = openingOf(foe, run)
+  if (recalled && isAttack(recalled) && suits(recalled)) return recalled
   // Whoever stands on a drawer of his for long is soon to be rid of.
   if (foe.turns > 2 && foe.solo !== "shuts" && suits("shuts") && draw(run, 2))
     return "shuts"
@@ -195,8 +197,8 @@ const partsOf = (foe: Foe): Part[] => {
   return [...locks, ...partsOfAttack(foe)]
 }
 
-/** What is further from the hero than a screen rests, and he never does. */
-const NEAR = 15 * CELL
+/** What is out of sight rests, and he never does: all of his hall is him. */
+const NEAR = 250
 
 /** His place is that of the lock which the hero is nearest to, or on the way there. */
 const settle = (foe: Foe, run: Run) => {

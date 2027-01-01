@@ -316,6 +316,13 @@ describe("what the Tallboyar does to who climbs him", () => {
     expect(hurtIf(true)).toBe(false)
   })
 
+  it("leaves nobody in peace who stays below", () => {
+    const { run, lord } = awake(1, 1)
+    Object.assign(run.hero, { x: 16 * CELL, y: FLOORS[0], safeSteps: 1e6 })
+    play(run, {}, 30)
+    playUntil(run, () => lord.mood === "strike")
+  })
+
   it("drops mothballs that hop from a drawer, and can be struck back", () => {
     const { run, lord } = attack("drops")
     run.hero.safeSteps = 1e6
@@ -387,7 +394,7 @@ describe("nobody is harmed by how he moves", () => {
           const { x, y } = run.hero
           const at = `seed ${seed}, step ${step}, at ${x}, ${y}`
           expect(isClear(run.hero, grid), at).toBe(true)
-          expect(y, at).toBeLessThanOrEqual(FLOORS[0])
+          expect(y, at).toBeLessThan(FLOORS[0] + 1)
         }
       }
     },

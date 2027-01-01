@@ -41,8 +41,13 @@ const end = (piece: Piece, run: Run) => {
 export const tallboy: FurnitureKind = {
   step(piece, run) {
     const lord = lordIn(run)
-    if (lord) piece.tall = tallOf(lord)
-    else end(piece, run)
+    if (lord) {
+      const tall = tallOf(lord)
+      const isNew = tall.on >= 0 && tall.on !== piece.tall?.on
+      // Old wood says so when somebody gets onto it.
+      if (isNew) tell(run, piece, "creaks")
+      piece.tall = tall
+    } else end(piece, run)
   },
   ledges: ({ tall }) => ledgesOn(tall ?? ASLEEP),
 }

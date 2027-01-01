@@ -25,6 +25,8 @@ export const halls: Sounds = {
   /** The Tallboyar lets go of all that he held in, one drawer after the other. */
   "tallboy ends": (synth) =>
     creak(synth, { from: 110, to: 60, length: 0.7, loud: 0.5 }),
+  "tallboy creaks": (synth) =>
+    creak(synth, { from: 150, to: 185, length: 0.16, loud: 0.12 }),
   "tallboy opens"(synth) {
     knock(synth, { pitch: 262, loud: 0.4 })
     flap(synth, { pitch: 900, after: 0.03, length: 0.1, loud: 0.24 })
