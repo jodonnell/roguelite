@@ -1,7 +1,7 @@
 import { boxOf, holdStill, overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
-import { launch, type Shot } from "@/src/sim/shots"
+import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 
@@ -38,11 +38,8 @@ export const sheepIn = ({ shots }: Run) =>
 export const isComing = ({ hero }: Run, { x, vx }: Shot) =>
   (hero.x - x) * vx > -CELL
 
-const remove = (run: Run, shot: Shot) => {
-  run.shots = run.shots.filter((other) => other !== shot)
-}
 const burst = (run: Run, shot: Shot) => {
-  remove(run, shot)
+  takeAway(run, shot)
   const y = shot.y - shot.height / 2
   run.events.push({ type: "burst", shot: shot.look, x: shot.x, y })
 }

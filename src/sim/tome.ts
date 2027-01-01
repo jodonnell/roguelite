@@ -2,7 +2,7 @@ import { boxOf, holdStill, overlaps } from "./body"
 import { floorUnder } from "./finds/harm"
 import { ceilingAbove, CELL } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
-import { launch, type Shot } from "./shots"
+import { launch, type Shot, takeAway } from "./shots"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
 
@@ -66,6 +66,6 @@ export const stepTome = (run: Run, tome: Shot) => {
   tome.y = Math.min(floor, tome.y + tome.vy * pace)
   hit(run, tome)
   if (tome.y < floor || !run.shots.includes(tome)) return
-  run.shots = run.shots.filter((other) => other !== tome)
+  takeAway(run, tome)
   run.events.push({ type: "burst", shot: "tome", x: tome.x, y: floor })
 }

@@ -2,7 +2,7 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
-import { launch, type Shot } from "@/src/sim/shots"
+import { launch, type Shot, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { FOE_GRAVITY, type Foe, setMood, turnToHero } from "./foe"
 import { CLAW_REACH, clawsOf } from "./tollcrabClaws"
@@ -74,7 +74,7 @@ const treadOnShard = (run: Run, box: Box): boolean => {
       shot.look === "shard" && !shot.isFriendly && overlaps(box, boxOf(shot)),
   )
   if (!shard) return false
-  run.shots = run.shots.filter((shot) => shot !== shard)
+  takeAway(run, shard)
   const { x, y, look } = shard
   run.events.push({ type: "burst", x, y, shot: look })
   return true
@@ -197,7 +197,7 @@ const catchClapper = (foe: Foe, run: Run): "caught" | "struck" | null => {
   }
   const isOnWayBack = thrown.vx * foe.facing < 0
   if (!isOnWayBack || !isAtCrab(foe, thrown)) return null
-  run.shots = run.shots.filter((shot) => shot !== thrown)
+  takeAway(run, thrown)
   return thrown.isFriendly ? "struck" : "caught"
 }
 

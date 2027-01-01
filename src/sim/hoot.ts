@@ -1,7 +1,7 @@
 import { boxOf, holdStill, overlaps } from "./body"
 import { isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
-import type { Shot } from "./shots"
+import { type Shot, takeAway } from "./shots"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
 
@@ -17,10 +17,6 @@ const TURN_STEPS = 16
 const ECHO_SPEED = 7.4
 const ECHO_DAMAGE = 9
 
-const remove = (run: Run, shot: Shot) => {
-  run.shots = run.shots.filter((other) => other !== shot)
-}
-
 export const stepHoot = (run: Run, shot: Shot) => {
   holdStill(shot)
   shot.age += run.help.pace
@@ -33,7 +29,7 @@ export const stepHoot = (run: Run, shot: Shot) => {
     Object.assign(shot, { isEcho: true, age: TURN_STEPS, struck: [] })
   if (shot.isEcho) {
     if (!owner) {
-      remove(run, shot)
+      takeAway(run, shot)
       return
     }
     if (shot.age > TURN_STEPS) {
@@ -55,7 +51,7 @@ export const stepHoot = (run: Run, shot: Shot) => {
     // A knack may have turned it back.
     if (shot.isFriendly) return
     run.events.push({ type: "burst", shot: shot.look, ...at })
-    remove(run, shot)
+    takeAway(run, shot)
     return
   }
   if (!shot.isEcho) {
@@ -89,6 +85,6 @@ export const stepHoot = (run: Run, shot: Shot) => {
       what: "startled",
       ...at,
     })
-    remove(run, shot)
+    takeAway(run, shot)
   }
 }

@@ -2,6 +2,7 @@ import { boxOf, type Box, moveBody, overlaps } from "@/src/sim/body"
 import { heftOf } from "@/src/sim/champions/bearing"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
+import { takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { lay, tellOf, type Trinket } from "./trinket"
@@ -47,7 +48,7 @@ const swallow = (run: Run, x: number, y: number) => {
   }
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(mouth, boxOf(shot))) continue
-    run.shots = run.shots.filter((other) => other !== shot)
+    takeAway(run, shot)
     const middle = shot.y - shot.height / 2
     run.events.push({ type: "burst", x: shot.x, y: middle, shot: shot.look })
   }

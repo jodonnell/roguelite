@@ -137,3 +137,8 @@ export const launch = (
     ...rest,
   })
 }
+
+/** It is gone without a trace: whoever takes it says what is to be seen of that. */
+export const takeAway = (run: Run, shot: Shot) => {
+  run.shots = run.shots.filter((other) => other !== shot)
+}

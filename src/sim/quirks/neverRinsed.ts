@@ -2,7 +2,7 @@ import { sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
-import type { ShotLook } from "@/src/sim/shots"
+import { type ShotLook, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { isCutting } from "@/src/sim/tricks"
 import type { Quirk } from "./quirk"
@@ -90,7 +90,7 @@ const catchShots = (run: Run, bubble: Bubble) => {
       !one.isFriendly && LIGHT.includes(one.look) && overlaps(box, boxOf(one)),
   )
   if (!shot) return
-  run.shots = run.shots.filter((one) => one !== shot)
+  takeAway(run, shot)
   bubble.holds = shot.look
   bubble.age = LASTS - LASTS_HOLDING
   const { x, y } = bubble

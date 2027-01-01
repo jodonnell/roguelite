@@ -1,5 +1,5 @@
 import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
-import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
+import { launch, type Shot, type ShotLook, takeAway } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "./foe"
 
@@ -118,7 +118,7 @@ export const layPlate = (run: Run, shot: Shot) => {
   const laid = run.shots.filter(isLaid)
   if (laid.length >= SETTINGS) {
     const [oldest] = laid
-    run.shots = run.shots.filter((other) => other !== oldest)
+    takeAway(run, oldest)
   }
   Object.assign(shot, { isDown: true, gravity: 0, vx: 0, vy: 0, y: row * CELL })
   shot.lasts = shot.age + LIES_STEPS
