@@ -12,6 +12,7 @@ import { holdersOf, isHere } from "./hunter/hunter"
 import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
 import { isGoingIn } from "./lordDoors"
+import { LAST_PART } from "./parts"
 import { type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import { type RoomName, rooms } from "./rooms"
@@ -178,7 +179,10 @@ const isFit = ({ foes }: Room) =>
   foes.length >= LEAST_FOES &&
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
-/** No more halls of a part shut than these, with the one that has a hoard. */
+/**
+ * No more halls of a part shut than these, with the one that has a hoard. But in the last
+ * part all do that nobody gets around: there, one can't run past anybody.
+ */
 const MOST_SHUT = 2
 
 /** The halls that nobody gets around on the way to the lord, the last of them first. */
@@ -233,13 +237,20 @@ export const sendMore = (
   const guarded = onlyWays(castle, part === 0 ? LEAST_AWAY : 1)
     .filter((i) => !built[i].siege?.gates.length)
     .filter((i) => rooms[places[i].template].kind === "hall" && isFit(built[i]))
-  for (const i of guarded.slice(0, MOST_SHUT - shutting)) {
+  const usual = Math.max(0, MOST_SHUT - shutting)
+  const shutHere = part === LAST_PART ? guarded : guarded.slice(0, usual)
+  for (const [n, i] of shutHere.entries()) {
     const room = built[i]
     const count = secondOf(room)
+    // Those beyond that have as many to fight as if they had no gates.
+    const isSmall = room.screens.length < SECOND_LEAST_SCREENS
+    const isAsEver = n >= usual && isSmall
     // A champion is the end of the fight here too.
     const isOneGo = inOneGo.includes(places[i].template)
     const waves =
-      hasLord(room) || isOneGo ? [] : [drawGuests(keeper, room, count, almanac)]
+      hasLord(room) || isOneGo || isAsEver
+        ? []
+        : [drawGuests(keeper, room, count, almanac)]
     const gates = gatesOf(plans[i], places[i].exits)
     prepare(room, plans[i], { gates, waves, isGuard: true })
   }
