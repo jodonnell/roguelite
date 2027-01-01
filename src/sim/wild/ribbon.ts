@@ -43,7 +43,8 @@ const BATTED_STEPS = 20
 const BATTED_SPEED = 25
 const BATTED_UP = 7
 /** It sees stars after a flight. */
-const DIZZY = 24
+const DIZZY = 14
+const FURIOUS = 300
 /** What its blow, its shot and its flight take, as parts of a blow of the hero. */
 const BLOW = 2.5
 const SHOT = 1.6
@@ -99,6 +100,9 @@ export const kneels = (run: Run, foe: Foe): boolean => {
   return true
 }
 
+/** Once it means to hit somebody, it heeds neither the ribbon nor a blow. */
+const isBusy = ({ mood }: Foe) => mood === "windup" || mood === "strike"
+
 const fling = (wild: Wild, foe: Foe, steps: number, vx: number, vy: number) => {
   Object.assign(foe, { vx, vy, stunSteps: 0, isGrounded: false })
   setMood(foe, "idle")
@@ -116,7 +120,7 @@ export const batTied = (
   const wild = isRibbon(run)
   if (!wild || wild.tied !== foe) return false
   const isBlow = kind === "swing" || kind === "plunge" || kind === "throw"
-  if (!isBlow || isWon(run.rooms[run.at])) return true
+  if (!isBlow || isBusy(foe) || isWon(run.rooms[run.at])) return true
   fling(wild, foe, BATTED_STEPS, direction * BATTED_SPEED, -BATTED_UP)
   run.freeze = Math.max(run.freeze, 4)
   learn(wild, "bat")
@@ -206,7 +210,14 @@ export const stepTied = (run: Run, foe: Foe): boolean => {
     if (hitWall) foe.vx *= -0.6
     return true
   }
-  if (!isWon(room)) return false
+  if (!isWon(room)) {
+    // It has been waiting for this, and rests half as long.
+    if (!isBusy(foe)) {
+      foe.moodSteps += 1
+      if (foe.isGrounded || flies) foe.facing = hero.x < foe.x ? -1 : 1
+    }
+    return false
+  }
   // In peace it only trots after the hero, and sulks.
   setMood(foe, "idle")
   const away = hero.x - foe.x
@@ -234,6 +245,8 @@ const pull = (wild: Wild, run: Run, foe: Foe) => {
     wild.stuckSteps = 0
     return
   }
+  // It strikes where it means to, and is only pulled after that.
+  if (isBusy(foe) && far < RIBBON * 2.5) return
   const force = Math.min(MOST_PULL, over * PULL)
   if (wild.flungSteps === 0) {
     foe.vx = foe.vx * 0.9 + (x / far) * force
@@ -302,7 +315,7 @@ export const stepRibbon = (run: Run, wild: Wild) => {
   if (!tied) return
   if (!room.foes.includes(tied)) arrive(run, tied)
   const isFight = !isWon(room)
-  const isDashing = hero.move === "dash" && hero.moveSteps <= 1
+  const isDashing = hero.move === "dash" && hero.moveSteps <= 1 && !isBusy(tied)
   if (isFight && isDashing && wild.flungSteps < FLUNG_STEPS - 2) {
     const up = (hero.y - tied.y) / FLUNG_STEPS
     const vy = Math.max(-16, Math.min(12, up - 5))
@@ -320,6 +333,9 @@ export const stepRibbon = (run: Run, wild: Wild) => {
     if (wild.flungSteps === 0) {
       tied.stunSteps = DIZZY
       tied.vx *= 0.3
+      // And then it is furious, and has waited for long enough.
+      tied.moodSteps = FURIOUS
+      tied.facing = hero.x < tied.x ? -1 : 1
       wild.struck = []
     }
     return
