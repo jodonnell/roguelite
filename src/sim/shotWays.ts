@@ -154,6 +154,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 /** So fast it goes back, and what it does there, as a part of a blow. */
 const BATTED_SPEED = 23
 const BATTED: Partial<Record<ShotLook, number>> = {
+  honk: 1,
   ounce: 0.8,
   pillow: 1,
   quill: 0.35,
@@ -161,7 +162,7 @@ const BATTED: Partial<Record<ShotLook, number>> = {
   squeal: 1,
 }
 
-/** Bats a pillow, a quill or a note back at whoever is nearest. */
+/** Bats a pillow, a honk, a quill or a note back at whoever is nearest. */
 const bat = (run: Run, shot: Shot, part: number) => {
   const wayTo = ({ x, y, height }: Foe) => {
     const right = x - shot.x
