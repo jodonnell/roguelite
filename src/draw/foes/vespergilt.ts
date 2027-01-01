@@ -13,7 +13,7 @@ import {
 } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { limb } from "../glass/shapes"
+import { flipped, limb } from "../glass/shapes"
 import { KEEPSAKES } from "../hunter/keepsakes"
 import {
   BELLIES,
@@ -39,11 +39,8 @@ const NIGHT = "#170a30"
 
 const SCALE = 0.7
 
-/** What is on the right, on the left. */
-const mirror = (points: readonly number[]) =>
-  points.map((value, i) => (i % 2 ? value : -value))
 const turned = (strokes: readonly Stroke[]): Stroke[] =>
-  strokes.map((stroke) => ({ ...stroke, points: mirror(stroke.points) }))
+  strokes.map((stroke) => ({ ...stroke, points: flipped(stroke.points) }))
 
 const gilt = (strokes: readonly Stroke[] = []) => ({
   deep: GILT_DEEP,
@@ -61,7 +58,7 @@ const wingPoints = [
   8, 136, -12, 172, -22, 138, -34, 150, -36, 100, -40, 40,
 ]
 const wing = (way: 1 | -1): Glass => {
-  const at = (points: readonly number[]) => (way > 0 ? points : mirror(points))
+  const at = (points: readonly number[]) => (way > 0 ? points : flipped(points))
   const brushed: Stroke[] = [
     // The fingers of the wing, over which it is stretched.
     ...between(
@@ -225,7 +222,7 @@ const cord: Glass = [
 
 /** It hears a coin drop three rooms away, and knows which side is up. */
 const ear = (way: 1 | -1): Glass => {
-  const at = (points: readonly number[]) => (way > 0 ? points : mirror(points))
+  const at = (points: readonly number[]) => (way > 0 ? points : flipped(points))
   return [
     {
       points: at([
@@ -374,7 +371,7 @@ const hand = (way: 1 | -1): Glass =>
     [0, 4, 20, 2, 41, 9],
     [0, 8, 18, 12, 36, 22],
   ].map((points) => ({
-    points: limb(way > 0 ? points : mirror(points), [10, 7, 3.4]),
+    points: limb(way > 0 ? points : flipped(points), [10, 7, 3.4]),
     colors: [IVORY],
     light: 1.35,
     outer: 3.4,
@@ -383,7 +380,7 @@ const hand = (way: 1 | -1): Glass =>
 
 /** A wing of the bat, from its shoulder at 0, 0 to the right. */
 const sail = (way: 1 | -1): Glass => {
-  const at = (points: readonly number[]) => (way > 0 ? points : mirror(points))
+  const at = (points: readonly number[]) => (way > 0 ? points : flipped(points))
   const fingers = [
     [8, -4, 60, -34, 144, -16],
     [8, -2, 60, -30, 112, 24],

@@ -1,6 +1,6 @@
 import { along, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
-import { ellipse } from "../glass/shapes"
+import { ellipse, starOf } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
@@ -22,11 +22,7 @@ const MIDDLE = -78
 
 const star = (r: number): Glass => [
   {
-    points: Array.from({ length: 8 }, (_, i) => {
-      const way = (i * Math.PI) / 4 - Math.PI / 2
-      const far = i % 2 ? r * 0.4 : r
-      return [Math.cos(way) * far, Math.sin(way) * far]
-    }).flat(),
+    points: starOf(0, 0, r, r * 0.4, 4),
     colors: ["#fff0b0"],
     isSharp: true,
     light: 1.6,

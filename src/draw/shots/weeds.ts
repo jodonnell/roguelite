@@ -3,7 +3,7 @@ import { mix } from "../between"
 import { along, line, ring } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { ellipse, limb } from "../glass/shapes"
+import { ellipse, limb, starOf } from "../glass/shapes"
 import { createHot, DANGER } from "../danger/hot"
 import { SCALE, type ShotView, turnAhead, shotGlass } from "./shotView"
 
@@ -114,11 +114,7 @@ const ripe: Glass = [
     painted: leafy,
   },
   {
-    points: Array.from({ length: 26 }, (_, i) => {
-      const way = (i / 26) * Math.PI * 2 - Math.PI / 2
-      const reach = i % 2 ? 24 : 40
-      return [Math.cos(way) * reach, -48 + Math.sin(way) * reach]
-    }).flat(),
+    points: starOf(0, -48, 40, 24, 13),
     colors: ["#ff5a3a"],
     isSharp: true,
     light: 1.4,

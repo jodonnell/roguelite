@@ -1,6 +1,6 @@
 import { between, line, round, spot, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
-import { ellipse, limb } from "../glass/shapes"
+import { ellipse, flipped, limb } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
@@ -229,7 +229,7 @@ export const rodomontade: FoeGlass = {
       at: [-25, -57],
       glass: arm.map((shape) => ({
         ...shape,
-        points: shape.points.map((value, i) => (i % 2 ? value : -value)),
+        points: flipped(shape.points),
       })),
     },
   },

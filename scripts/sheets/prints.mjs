@@ -91,7 +91,9 @@ const tell = (value, depth = 0, above = []) => {
   if (kind !== Object.prototype && kind !== null) {
     return kind.constructor?.name ?? "thing"
   }
-  const parts = Object.keys(value).toSorted()
+  const parts = Object.keys(value)
+    .filter((key) => value[key] !== undefined)
+    .toSorted()
   return `{${parts.map((key) => `${key}:${tell(value[key], depth, all)}`).join()}}`
 }
 

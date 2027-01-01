@@ -5,7 +5,7 @@ import { line, wash } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { box, ellipse, limb } from "../glass/shapes"
+import { box, ellipse, flipped, limb } from "../glass/shapes"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { GILT, MILK, TIMBER } from "../secrets/paint"
 import { words } from "../words"
@@ -113,7 +113,7 @@ const page: Glass = [
 /** The page that isn't due yet is as blue as the evening. */
 const ahead: Glass = [
   {
-    points: PAGE.map((value, i) => (i % 2 ? value : -value)),
+    points: flipped(PAGE),
     // One pane: a lead would run through what is written on it.
     colors: ["#2c3484"],
     light: 0.9,

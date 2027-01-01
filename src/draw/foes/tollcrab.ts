@@ -7,7 +7,6 @@ import {
   round,
   spot,
   type Stroke,
-  turnedOver,
   wash,
 } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
@@ -20,6 +19,7 @@ import { CELL } from "@/src/sim/grid"
 import type { FoeGlass } from "./figure"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
 import { FETCHING, guestWindow, THROWING, THROWN } from "./tollcrabGuest"
+import { mirrored } from "../tallboyar/mirrored"
 
 const BRONZE = "#d8902e"
 const BRONZE_LIGHT = "#ffbf30"
@@ -33,17 +33,6 @@ const PLUM = "#8c2c6a"
 const PINK = "#e0709c"
 const CREAM = "#fff0c4"
 const LEAD = { outer: 6.5 }
-
-/** The same from the other side. */
-const mirrored = (glass: Glass): Glass =>
-  glass.map(({ points, cut, painted, ...rest }) => ({
-    ...rest,
-    points: points.map((value, i) => (i % 2 ? value : -value)),
-    ...(cut && { cut: (x: number, y: number) => cut(-x, y) }),
-    ...(painted && {
-      painted: { ...painted, strokes: turnedOver(painted.strokes) },
-    }),
-  }))
 
 /** Lines around the bell, as they are seen from a little above. */
 const hoop = (y: number, half: number): number[] => [

@@ -1,3 +1,5 @@
+import { flipped } from "./shapes"
+
 /*
  * What a glass painter does with a brush, after the glass is cut: thin lines of
  * dark enamel, soft shadow, stains of other colors, and light scratched out of
@@ -215,5 +217,5 @@ export const alongLines = (...lines: readonly (readonly number[])[]) => {
 export const turnedOver = (strokes: readonly Stroke[] | undefined) =>
   strokes?.map((stroke) => ({
     ...stroke,
-    points: stroke.points.map((value, i) => (i % 2 ? value : -value)),
+    points: flipped(stroke.points),
   }))
