@@ -22,21 +22,21 @@ type Attack = Readonly<{
   restSteps: number
 }>
 
-const BOOT = { size: 46, damage: 38, gravity: 0.55, flies: 40, apart: 9 }
+const BOOT = { size: 46, damage: 38, gravity: 0.55, flies: 34, apart: 8 }
 const HAND = 140
 /** Where the boots come down beside the hero, one after the other. */
 const ASIDE = [0, 0, 130, -130, 0, 70]
 const LEADS = 0.8
 /** He runs at somebody so much faster, and so far past them. */
-const RUSHES = 18
+const RUSHES = 20
 const RUSHES_PAST = 4.5 * CELL
 const SOOT = { half: 84, high: 230, steps: 16 }
 /** The kettles go over his head from one side to the other in so many steps. */
-const WHIRL_STEPS = 34
+const WHIRL_STEPS = 30
 /** The first time over is slower, so that one sees how it goes. */
 const FIRST_STEPS = 56
 const WHIRLS = 4
-const WALKS = 4.2
+const WALKS = 5
 const WHIRL = { wide: 225, high: 265 }
 
 /** They fly out of the chimney with him, and come down about it. */

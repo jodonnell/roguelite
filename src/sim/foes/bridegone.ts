@@ -56,11 +56,11 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1150
+const HEALTH = 1100
 export const PHASES: readonly Phase[] = [
   {
     from: 1,
-    pace: 1,
+    pace: 0.94,
     place: [3, 31],
     climbs: "flue",
     fresh: ["pant", "boots", "feet"],
@@ -69,7 +69,7 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.72,
-    pace: 0.88,
+    pace: 0.8,
     place: [37, 59],
     climbs: "washLine",
     fresh: ["pant", "boots", "boots", "feet"],
@@ -78,7 +78,7 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.44,
-    pace: 0.78,
+    pace: 0.72,
     place: [64, 88],
     climbs: "flue",
     fresh: ["boots", "pots", "boots"],
@@ -87,7 +87,7 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.15,
-    pace: 0.72,
+    pace: 0.68,
     place: [82, 91],
     climbs: null,
     fresh: ["string", "boots", "string", "feet"],
@@ -138,7 +138,7 @@ const NEAR = 5 * CELL
 const HUGS = 3
 const BACK_EVERY = 28
 const BACK_FROM = 20
-const DOWN_SOFT = 1.3
+const DOWN_SOFT = 1.15
 
 const speedOf = ({ stats }: Run) => Math.max(LEAST_SPEED, stats.speed * PACE)
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
@@ -460,9 +460,15 @@ const lieThere = (foe: Foe, run: Run) => {
   stay(foe)
   const steps = isFallName(foe.attack) ? FALLS[foe.attack] : 0
   if (foe.moodSteps < steps) return
-  if (foe.attack === "knocked") {
+  const isCross =
+    foe.attack === "booted" &&
+    foe.cracks > 0 &&
+    isIn(foe, foe) &&
+    !flightOf(foe).isAgain
+  if (foe.attack === "knocked" || isCross) {
     // That was no fall to speak of, and now he is cross.
     begin(foe, run, "feet")
+    setFlight(foe, { isAgain: true })
     return
   }
   // Once bitten, he takes them under his arm. Where there are chimneys, he hides.

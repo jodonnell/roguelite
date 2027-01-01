@@ -24,7 +24,7 @@ export const FALLS = {
   tripped: 72,
   knocked: 40,
   dropped: 76,
-  booted: 56,
+  booted: 40,
   smoked: 90,
   tied: 110,
 } as const

@@ -179,13 +179,9 @@ describe("the Bridegone", () => {
     const run = chased()
     const foe = him(run)
     until(run, () => foe.attack === "pant")
-    const { grid } = run.rooms[run.at]
-    // Too far away to be thrown at, and nobody comes.
-    const away = onRoof(grid, foe.x + 14 * CELL)
-    for (let i = 0; i < 200; i += 1) {
-      Object.assign(run.hero, { ...away, vx: 0, vy: 0 })
-      step(run)
-    }
+    // He has stood there for a while, and nobody came near.
+    Object.assign(run.hero, onRoof(run.rooms[run.at].grid, foe.x + 5 * CELL))
+    play(run, {}, 30)
     expect(foe.attack).toBe("pant")
     const slowest = 40
     Object.assign(run.hero, { x: foe.x - 100, y: foe.y, vy: 0 })
