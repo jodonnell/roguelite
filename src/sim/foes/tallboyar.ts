@@ -29,7 +29,7 @@ import {
   tallOf,
 } from "./tallboyarBody"
 
-const HEALTH = 860
+const HEALTH = 740
 
 /** He opens his eyes, one pair after the other, from the floor to his hat. */
 export const WAKE_STEPS = 110
@@ -292,7 +292,7 @@ export const tallboyar: FoeKind = {
   height: LOCKS[0].height,
   health: HEALTH,
   weight: 1000,
-  touch: 42,
+  touch: 34,
   gold: 220,
   isBoss: true,
   flies: true,

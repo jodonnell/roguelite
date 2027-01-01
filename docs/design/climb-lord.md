@@ -42,9 +42,15 @@ fly out and find each other.
 
 ## After the review of the boss designer
 
-Followed: a lock that has had enough is covered, and sends one across by the sleeve. A storey that is won throws up whoever is on him, half of the
-next. The lid of a lock hangs on the drawer beside it, and not on the storey. Those drawers are wide. Whoever falls comes down two steps and
-not ten. He shuts only drawers of the storey that he is climbed in. The lean comes first in storey two, and alone. Two warnings are never up at once.
+Followed: a lock that has had enough is covered, and sends one across by the sleeve. A storey that is won throws up whoever is on him, onto
+the next. The lid of a lock hangs on the drawer beside it, and not on the storey. Those drawers are wide. Whoever falls comes down two steps and
+not ten. He shuts only drawers of the storey that he is climbed in. The lean comes first in storey two, and alone. The second time mothballs roll out as he leans.
+
+From the second part: no key spoils the throw, and it ends over a drawer. The lock that is to come glints in front of any sleeve, and the bridge is all of
+fur. His lip is in front of his moustache. Mothballs come alone only once. What is thrown into a rattling drawer or into the cuff answers him as
+a blow does, which the witch needed. No lock holds by a crumb, and the ring of a mothball lies where it will hit. He is painted before all else.
+
+Not followed: the door of the doorward still hangs in the air when its sleeve has gone. He may put it in the air anywhere in the castle.
 
 Not followed: the knobs on the way are not to be struck. The throw has taken away the long way for which they were meant, and the few seconds
 left are a climb, in which one has enough to do. The whole of him isn't shown at the entrance either, as no picture is ever wider than a hall, and his is
