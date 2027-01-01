@@ -205,6 +205,21 @@ export const warhorse: KnackLook = {
             }
             sparks.glow({ x: hero.x, y: hero.y - 20 }, 210, GOLD)
             break
+          // Two heads that meet on the lance: it is seen where.
+          case "headsTogether":
+            sparks.crack(event, {
+              reach: 190,
+              colors: [GOLD, CREAM, "#ffffff"],
+            })
+            sparks.ring(event, 150, [GOLD, "#ffffff", COBALT])
+            sparks.glow(event, 230, GOLD)
+            sparks.burst(event, {
+              count: 20,
+              colors: [GOLD, CREAM, PALE],
+              vy: -9,
+              speed: 11,
+            })
+            break
           // It was close, and that goes into its iron.
           case "nearMiss":
             sparks.ring({ x: hero.x, y: hero.y - 60 }, 120, [GOLD, CREAM])
