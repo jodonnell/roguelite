@@ -24,7 +24,7 @@ export const vaneRoof: Character = {
   shine: { x: at(ROSE.x), y: at(ROSE.y) },
   back(cut) {
     cutSky(cut, 64, 18)
-    roof(cut, [1, 15, 11.6, 14.5], 0.3)
+    roof(cut, [1, 15, 11.6, 17], 0.3)
     roof(cut, [20, 44, 10.4, 14.5], 0.3)
     roof(cut, [49, 63, 11.4, 14.5], 0.3)
     chimney(cut, 13.2, 10.6, 14)
@@ -52,7 +52,8 @@ export const vaneRoof: Character = {
       }
     }
     for (const i of range(0, 7)) {
-      const turn = (i / 8) * Math.PI * 2
+      // A little askew, or its arms would look like floors
+      const turn = (i / 8) * Math.PI * 2 + 0.16
       const long = i % 2 ? 4.4 : 6.9
       const [u, v] = [Math.cos(turn), Math.sin(turn)]
       cut(

@@ -36,16 +36,16 @@ export const chimneyRow: Character = {
   shine: { x: at(32), y: at(6) },
   back(cut) {
     cutSky(cut, 64, 18)
-    roof(cut, [0, 9, 13, 15], 0.3)
-    roof(cut, [20, 35, 12.4, 15], 0.3)
-    roof(cut, [46, 63, 12, 15], 0.3)
+    roof(cut, [0, 9, 13, 17], 0.3)
+    roof(cut, [20, 35, 12.4, 17], 0.3)
+    roof(cut, [46, 63, 12, 17], 0.3)
     for (const [x, top] of [
       [5.5, 11.4],
       [24, 10.8],
       [56, 10],
       [60.5, 10.8],
     ]) {
-      chimney(cut, x, top, 15)
+      chimney(cut, x, top, 17)
     }
     // One is taller than all others, and no smoke has come out of it for years.
     chimney(cut, NEST, 4, 13)
