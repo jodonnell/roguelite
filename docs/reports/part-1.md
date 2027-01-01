@@ -22,10 +22,11 @@ heir 1: 75, 63%. 2: 50, 56. 3: 44, 81. 4: 56, 88. 5: 44, 81. 6: 63, 81. 7: 81, 7
 ## What is weak
 - **Who only runs gets through more often:** 87% of heirs 2 to 6, before 74%, with about 60% of their health. Seven followers instead of five at the next hall that shuts changed nothing (tried, and left out). Next I would try a hall that shuts earlier on the way.
 - **Supper for One is still the hardest hall** (0.67 healths, 10 fights). The Buttress still mostly falls before it strikes (57%).
+- **Left undone:** the four trap rooms are as they were, and there are no new rooms.
 - The bots don't use the secrets on purpose, so nobody knows whether one comes upon them. Nobody has listened to the new sounds.
 
 ## Changes to what others share
-`company.ts`, `siege.ts`, `run.ts`, `almanac.ts` (how full castles are, what comes with which heir), the lists of furniture and pairs, `src/draw/pairs.ts`, `src/sound/`, `scripts/film/scenes.ts`, `scripts/sounds/`. Toothy Passage is in part 3 too, and so is its watch. One bug of the doorward: he came out inside a wall if his door was flying through it. Seven older tests know of all this now.
+`company.ts`, `siege.ts`, `run.ts`, `almanac.ts` (how full castles are, what comes with which heir), the lists of furniture and pairs, `src/draw/pairs.ts`, `src/sound/`, `scripts/film/scenes.ts`, `scripts/sounds/`. Toothy Passage is in part 3 too, and so is its watch. One bug of the doorward: he came out inside a wall if his door was flying through it. Nine older tests know of all this now.
 
 ## For AGENTS.md
 - **Two foes that act as one:** `src/sim/pairs/`, `src/draw/pairs.ts`, `src/sound/foes/tricks.ts`. Both moods are idle again before `breaks` is called.
