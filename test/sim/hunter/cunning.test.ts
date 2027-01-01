@@ -143,6 +143,8 @@ describe("the rush that comes back", () => {
 })
 
 describe("the purse that is a trap", () => {
+  /** By then a quick player has seen its hands. */
+  const SEEN = 18
   it("is there only once it has learned that", () => {
     const has = (cunning: number) => {
       const { run, foe, hero } = facing(cunning, 130, [])
@@ -161,6 +163,7 @@ describe("the purse that is a trap", () => {
 
   it("bites who strikes too early, and loses hardly anything by that", () => {
     const { run, foe, hero } = begins("baits", 3, 120)
+    play(run, {}, SEEN)
     const { health } = foe
     hurtFoe(run, foe, 20, 1, { kind: "swing" })
     expect(health - foe.health).toBeLessThan(20 / 4)
@@ -173,6 +176,7 @@ describe("the purse that is a trap", () => {
 
   it("leaves time to get away from the bite", () => {
     const { run, foe, hero } = begins("baits", 3, 120)
+    play(run, {}, SEEN)
     hurtFoe(run, foe, 20, 1, { kind: "swing" })
     const { health } = hero
     playUntil(run, () => foe.mood === "rest", { left: true })
@@ -186,9 +190,18 @@ describe("the purse that is a trap", () => {
     expect(foe.attack).toBe("stung")
   })
 
-  it("isn't set off by what is thrown", () => {
+  it("isn't set off by what flies or stays about by itself", () => {
     const { run, foe } = begins("baits", 3, 120)
-    hurtFoe(run, foe, 5, 1, { kind: "shot" })
+    play(run, {}, SEEN)
+    for (const kind of ["shot", "knack", "find"] as const)
+      hurtFoe(run, foe, 5, 1, { kind })
+    expect(foe.attack).toBe("baits")
+  })
+
+  it("forgives a blow that was on its way before anybody could see it", () => {
+    const { run, foe } = begins("baits", 3, 120)
+    play(run, {}, SEEN / 2)
+    hurtFoe(run, foe, 5, 1, { kind: "swing" })
     expect(foe.attack).toBe("baits")
   })
 })

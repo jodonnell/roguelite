@@ -439,7 +439,7 @@ if (isWanted("cunning")) {
   // Whether it can still be beaten once it knows all of its tricks.
   const rows = []
   for (const isTaught of [false, true]) {
-    for (const cunning of isTaught ? [3, 6] : [0, 1, 2, 3, 4, 6]) {
+    for (const cunning of isTaught ? [3, 6] : [0, 3, 4, 6]) {
       const spent = 5000
       const kept = HEROES.slice(0, cunning).map((hero) => {
         return { hero, name: "Bot", gold: 300 }

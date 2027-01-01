@@ -143,7 +143,9 @@ const THROW_REST = 60
 const TURN_WINDUP = 38
 
 /** It opens its cloak, and holds its hands before the gold. Then it opens that too. */
-const BAIT_STEPS = 30
+const BAIT_STEPS = 36
+/** A blow that comes before its hands could be seen is no mistake. */
+const BAIT_SEEN = 16
 const BAITS_IN_TEN = 5
 /** Whoever strikes its hands has so long to get away. */
 const BITE_WINDUP = 20
@@ -726,7 +728,8 @@ export const vespergilt: FoeKind = {
     },
   },
   feels(foe, _, { kind }) {
-    if (foe.attack !== "baits" || !NEAR.includes(kind)) return
+    if (foe.attack !== "baits" || foe.moodSteps < BAIT_SEEN) return
+    if (kind !== "swing" && kind !== "plunge") return
     foe.attack = "bites"
     setMood(foe, "windup")
   },
