@@ -1,11 +1,11 @@
 import { Container } from "pixi.js"
 import { mix } from "../between"
 import { along, line, ring } from "../glass/brush"
-import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
-import { DANGER, SCALE, type ShotView, turnAhead, withHalo } from "./shotView"
+import { createHot, DANGER } from "../danger/hot"
+import { SCALE, type ShotView, turnAhead, shotGlass } from "./shotView"
 
 /*
  * What the Earl sows: a pip in the air, a weed on the floor, and a thistle in the end.
@@ -150,7 +150,7 @@ const WARNS = 42
 
 export const weedShots = {
   pip() {
-    const view = withHalo(pip, DANGER)
+    const view = shotGlass(pip, DANGER)
     return {
       view,
       draw(shot, age) {
@@ -160,10 +160,9 @@ export const weedShots = {
     }
   },
   sprout() {
-    const halo = createHalo(ripe)
-    halo.tint = DANGER
+    const { under: halo, core } = createHot(ripe)
     const bud = createPart(young).view
-    const thistle = createPart(ripe).view
+    const thistle = new Container({ children: [createPart(ripe).view, core] })
     const inner = new Container({
       children: [halo, createPart(leaves).view, bud, thistle],
     })

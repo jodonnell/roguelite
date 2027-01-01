@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { type Direction, moveBody } from "@/src/sim/body"
 import { ignite } from "@/src/sim/finds/burn"
 import { hit } from "@/src/sim/finds/harm"
@@ -95,7 +96,7 @@ export const holdFork = (
   held.forEach((foe, i) => {
     const far = Math.max(NEAREST, reach - FROM_TIP - i * APART)
     const low = Math.min(hero.y - 12, hero.y - HIGH + foe.height / 2)
-    const over = Math.sin(turned * Math.PI) * OVER
+    const over = sinOf(turned * Math.PI) * OVER
     const hitWall = carry(run, foe, hero.x + facing * far, low - over)
     // One that still comes from behind meets no wall in front of it.
     isAtWall ||= hitWall && turned === 0 && (foe.x - hero.x) * facing > 0
