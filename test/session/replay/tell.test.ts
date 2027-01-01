@@ -19,7 +19,7 @@ it("tells of each room in the order of time, and ends with what is worth a look"
   const { replay } = playWritten(
     OPTIONS,
     () => HANDS.wandering({ random: 3 }),
-    25 * SECOND,
+    60 * SECOND,
   )
   const text = tell(replay)
   const steps = [...text.matchAll(/^\d+:\d\d {2}step (\d+) /gm)].map(
