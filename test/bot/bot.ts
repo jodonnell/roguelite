@@ -34,6 +34,7 @@ import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { createDrumming } from "./drumming"
 import { pressAt } from "./lordDoor"
 import { createGifts, REACHES } from "./gifts"
+import { climbIn } from "./climbing"
 import { ledgesNow } from "./ledges"
 import { type Aim, createStraying } from "./straying"
 import { imagine as thinkOf, tryOut } from "./tricks"
@@ -603,6 +604,11 @@ export const createBot = (
     if (level.keepsOff && sight.foes.length > 0) {
       const off = spotsOff(sight.foes, level.keepsOff)
       return { steps: ways.stepsTo(off), side: null }
+    }
+    const climb = climbIn(run)
+    if (climb) {
+      ways = climb.ways
+      return { steps: ways.stepsTo(climb.goals), side: null }
     }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"

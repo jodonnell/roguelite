@@ -320,6 +320,8 @@ export const waysThrough = (
   room: RoomName,
   hero: HeroName,
   now?: readonly Ledge[],
+  /** They are known to be just there, and come in few ways. */
+  isExact = false,
 ): Ways => {
   const { stats } = plain(hero)
   const name = `${room} ${hero}`
@@ -332,7 +334,7 @@ export const waysThrough = (
   const run = newRun()
   run.rooms[run.at] = createRoom(open, open.doors, 0, furniture)
   const rest = ledgesNow(run)
-  const ledges = now ? roughly(rest, now) : rest
+  const ledges = now && !isExact ? roughly(rest, now) : (now ?? rest)
   const isAtRest = keyOf(ledges) === keyOf(rest)
   const hold: Hold = isAtRest
     ? createHold(run)

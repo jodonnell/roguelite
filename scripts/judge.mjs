@@ -27,6 +27,7 @@ const LORDS = {
   bellChamber: { spent: 2000, ideas: ["guest", "echo"] },
   organLoft: { spent: 3500, ideas: ["rope", "umbrella"] },
   dryingLoft: { spent: 5000, ideas: ["elastic", "springs"] },
+  topDrawer: { spent: 5000, ideas: [] },
   weighHouse: { spent: 7000, ideas: ["bowls", "plumb"] },
   recordHall: { spent: 10000, ideas: ["stop", "stays"] },
   underTheBed: { spent: 12000, ideas: [] },
