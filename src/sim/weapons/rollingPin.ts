@@ -7,7 +7,7 @@ export const rollingPin: Weapon = {
   hero: "miller",
   tier: 3,
   change: ({ damage, reach }) => ({
-    damage: damage * 0.85,
+    damage: damage * 0.8,
     reach: Math.round(reach * 0.85),
     way: "rollingPin",
   }),

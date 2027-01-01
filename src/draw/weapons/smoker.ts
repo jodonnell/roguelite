@@ -1,3 +1,4 @@
+import { hold } from "../heroes/moves"
 import { between, line, ring, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { box, oval } from "../things/shapes"
@@ -90,6 +91,8 @@ const glass: Glass = [
 export const smoker: WeaponLook = {
   glass,
   length: 133,
+  // Clear of the brim of the hat.
+  carried: { standing: hold(50, -58, -0.35), moving: hold(46, -60, -0.3) },
   bladeLight: SMOKE,
   scene: smokerScene,
   crafts: {

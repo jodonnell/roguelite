@@ -1,3 +1,4 @@
+import { hold } from "../heroes/moves"
 import { line, wash } from "../glass/brush"
 import type { Shape } from "../glass/paintPart"
 import { oval } from "../things/shapes"
@@ -74,6 +75,8 @@ export const tuningFork: WeaponLook = {
     },
   ],
   length: 133,
+  // Clear of the brim of the hat.
+  carried: { standing: hold(50, -58, -0.35), moving: hold(46, -60, -0.3) },
   bladeLight: LIGHT,
   crafts: {
     chord({ x, y, force }, { ring, crack, glow, after, shakeBy }) {
