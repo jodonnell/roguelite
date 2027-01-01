@@ -1,6 +1,8 @@
 import { enterRoom } from "@/src/sim/doors"
+import { CELL } from "@/src/sim/grid"
 import { type HeroName } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
+import { sillOf } from "@/src/sim/lordDoors"
 import { partOfLord } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { isListening, isOpen } from "@/src/sim/foes/insomniarch"
@@ -81,6 +83,30 @@ const hush = (hero: HeroName, { health = 1, steps = 900, seed = 1000 }) => {
   return { game, steps, step }
 }
 
+/** The hero stands before his door, and then goes in. */
+const atHisDoor = (): Scene => {
+  const { run, game } = night("foxglove", {})
+  const door = run.lordDoors.find(({ to }) => to === run.castle.boss)
+  if (!door) throw new Error("He has no door")
+  run.at = door.room
+  Object.assign(run.rooms[run.at], { foes: [], siege: null, isVisited: true })
+  const x = sillOf(door) + (door.side === "left" ? 1 : -1) * 3 * CELL
+  const y = door.box.bottom
+  Object.assign(run.hero, { x, wasX: x, y, wasY: y, isGrounded: true })
+  run.hero.facing = door.side === "left" ? -1 : 1
+  return {
+    game,
+    steps: 260,
+    step(buttons, at) {
+      stepRun(run, {
+        ...buttons,
+        [door.side]: at > 120 && at < 150,
+        up: at === 170,
+      })
+    },
+  }
+}
+
 /** The Insomniarch, from when he hears somebody until he sleeps. */
 export const insomniarchFilms: Readonly<Record<string, () => Scene>> = {
   "insomniarch-meets": () => night("foxglove", {}),
@@ -90,5 +116,6 @@ export const insomniarchFilms: Readonly<Record<string, () => Scene>> = {
     night("foxglove", { skips: 2, left: 30, steps: 560 }),
   "insomniarch-hush": () => hush("bellguard", {}),
   "insomniarch-flock": () => hush("bellguard", { health: 0.7, steps: 700 }),
+  "insomniarch-door": atHisDoor,
   "insomniarch-miller": () => night("miller", { seed: 1003 }),
 }
