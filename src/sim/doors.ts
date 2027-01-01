@@ -89,7 +89,8 @@ export const enterRoom = (run: Run, room: number, by: number | Place) => {
   if (foes.some(({ kind }) => kindOf(kind).isBoss)) {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
-  for (const foe of foes) foe.looks = LOOKS_STEPS
+  // They are new ones, as a bot that thinks ahead shares the others with the real run.
+  run.rooms[room].foes = foes.map((foe) => ({ ...foe, looks: LOOKS_STEPS }))
   run.shots = []
   resetTraps(run.rooms[room])
   leaveSpells(run)
