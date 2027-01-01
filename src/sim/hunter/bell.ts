@@ -1,5 +1,7 @@
+import { atHand } from "@/src/sim/atHand"
 import { type Piece, tell } from "@/src/sim/furniture/piece"
 import { pick } from "@/src/sim/random"
+import { isWon } from "@/src/sim/room"
 import { type Place, spotsIn } from "@/src/sim/secrets/places"
 import { put } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
@@ -20,17 +22,21 @@ const NEEDS = [
   { aside: 1, over: 4 },
 ]
 
-/** The rooms that it can be called into, and is no danger to a way home there. */
+/**
+ * The rooms that it can be called into. It would be a danger to a way home, so none has
+ * both.
+ */
 const roomsFor = (run: Run): number[] => {
   const { rooms, homeward } = run
   const all = rooms.flatMap((_, room) =>
-    isOpenTo(run, room) && !isBeforeLord(run, room) && nextDoorTo(run, room)
+    isOpenTo(run, room) &&
+    !isBeforeLord(run, room) &&
+    nextDoorTo(run, room) &&
+    homeward.ways.every((way) => way.room !== room)
       ? [room]
       : [],
   )
-  const isQuiet = (room: number) =>
-    rooms[room].siege === null &&
-    homeward.ways.every((way) => way.room !== room)
+  const isQuiet = (room: number) => rooms[room].siege === null
   return [...all.filter(isQuiet), ...all.filter((room) => !isQuiet(room))]
 }
 
@@ -54,10 +60,10 @@ export const placeBell = (run: Run) => {
   }
 }
 
-/** Whether a blow at it does something now. */
+/** Whether it can be rung now: not while anybody fights there. */
 export const canCall = (run: Run): boolean =>
   hunterOf(run)?.mood === "prowls" &&
-  run.rooms[run.at].siege?.state !== "shut" &&
+  isWon(run.rooms[run.at]) &&
   nextDoorTo(run, run.at) !== undefined
 
 const wake = (hunter: Hunter) =>
@@ -99,4 +105,20 @@ export const callHunter = (run: Run, bell: Piece) => {
   hunter.room = room
   const low = y + foe.height / 2
   Object.assign(foe, { x, y: low, wasX: x, wasY: low })
+}
+
+/** The bell in the room where the hero is, for as long as it can be rung. */
+export const bellIn = (run: Run): Piece | undefined => {
+  const bell = run.rooms[run.at].pieces.find(({ kind }) => kind === "purseBell")
+  return bell && canCall(run) ? bell : undefined
+}
+
+/** It is rung with the key that opens and takes things, and with nothing else. */
+export const ringBell = (run: Run) => {
+  const { hero } = run
+  if (hero.takeWait === 0 || hero.move !== "free" || run.ending) return
+  const { bell } = atHand(run)
+  if (!bell) return
+  hero.takeWait = 0
+  callHunter(run, bell)
 }
