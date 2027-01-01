@@ -31,6 +31,11 @@ const PAGES = [
   "src/draw/hud/purse.ts",
   "src/draw/hud/wholeMap.ts",
   "src/draw/effects/candles.ts",
+  "src/draw/effects/lowSecrets.ts",
+  "src/draw/hunter/telling.ts",
+  "src/sim/gear/compare.ts",
+  "src/sim/finds/pairs.ts",
+  "src/sim/finds/themes.ts",
   ..."account bindings broughtPrints caps cards chronicle daily ending feat finds gate heaps heirs henDoors homecoming howTo needs oddness options outlook packed pause summary title upgrades wardrobe whatDidIt worn"
     .split(" ")
     .map((page) => `src/draw/pages/${page}.ts`),
