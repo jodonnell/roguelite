@@ -20,6 +20,7 @@ import type { Sweep } from "./sweep"
 import type { TrapName } from "./traps"
 import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
+import type { Saying } from "./lucky/lucky"
 import type { Deed } from "./spells/spell"
 import type { UpgradeName } from "./upgrades"
 import type { WeaponName } from "./weapons"
@@ -249,6 +250,14 @@ export type GameEvent = Readonly<
     | { type: "power"; set: SetName; what: string; reach: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    /** What the lucky one says or does, and a number to choose the words by. */
+    | {
+        type: "lucky"
+        what: Saying | "beaten"
+        x: number
+        y: number
+        pick: number
+      }
     /**
      * What the hunter is up to: it has made up its mind, is a room away, comes in, is
      * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit

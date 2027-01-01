@@ -1,4 +1,5 @@
 import type { Feller } from "./feller"
+import type { FoeName } from "./foes"
 import type { CandleName } from "./candles"
 import type { Day } from "./daily"
 import type { DeedName } from "./deeds"
@@ -10,6 +11,7 @@ import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { type Hoard, NO_HOARD } from "./hunter/hoard"
+import { type Luck, luckAfter, NO_LUCK } from "./lucky/luck"
 import { createLore, type Lore } from "./hidden/lore"
 import { type Beaten, beatenIn } from "./ideas"
 import type { NewsPlace } from "./news"
@@ -45,6 +47,8 @@ export type Ancestor = Heir &
     felledBy?: Feller | null
     /** Whether it has got the better of the hunter. */
     hasBeatenHunter?: true
+    /** Whose hat it has got back, and from whom. */
+    hatBack?: Readonly<{ name: string; from: FoeName }>
     /** What its castle was like. */
     castle?: LastCastle
   }>
@@ -92,6 +96,8 @@ export type Legacy = {
   hasMetHunter: boolean
   /** What that one holds of their gold: see `hunter/hoard.ts`. */
   hoard: Hoard
+  /** Who struts about with the hat of the last one that fell: see `lucky/luck.ts`. */
+  luck: Luck
   /** What it has seen of where it needn't go: see `news.ts`. */
   looked: Partial<Record<NewsPlace, string[]>>
 }
@@ -120,6 +126,7 @@ export const createLegacy = (seed: number): Legacy => ({
   hasHeard: false,
   hasMetHunter: false,
   hoard: NO_HOARD,
+  luck: NO_LUCK,
   looked: {},
 })
 
@@ -297,6 +304,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
   }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
+  legacy.luck = luckAfter(run)
   legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
   legacy.family.push({
     ...heir,
@@ -310,6 +318,9 @@ export const endRun = (legacy: Legacy, run: Run) => {
     lords: lordsIn(run),
     felledBy: isHome(run) ? null : felledBy,
     ...(run.hunter?.isBeaten && { hasBeatenHunter: true }),
+    ...(run.lucky?.mood === "beaten" && {
+      hatBack: { name: run.lucky.hats[0].name, from: run.lucky.foe.kind },
+    }),
     castle: castleOf(run),
   })
 }

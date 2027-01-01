@@ -42,6 +42,7 @@ import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
+import { createLuckyView } from "./lucky/view"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
 import { createPrizeView } from "./moments/prize"
@@ -132,6 +133,7 @@ export const createView = (
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
   const greeting = createGreetingView()
+  const lucky = createLuckyView()
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -200,6 +202,7 @@ export const createView = (
       draw: (_run, alpha) => effects.draw(alpha),
     },
     { view: foes.over },
+    { view: lucky.head },
     shots,
     createThornsView(hands.comfort),
     {
@@ -214,6 +217,7 @@ export const createView = (
       ...haste,
       draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
     },
+    { view: lucky.carried },
     hero,
     { view: foes.before },
     {
@@ -242,6 +246,11 @@ export const createView = (
     { view: traps.front },
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     createLordSays(),
+    {
+      view: lucky.said,
+      step: lucky.step,
+      draw: (now, alpha) => lucky.draw(now, alpha, hero.spots().back, seen),
+    },
     { view: folk.words },
     homeward,
   ]

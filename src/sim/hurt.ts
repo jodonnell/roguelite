@@ -22,6 +22,8 @@ import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
 import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
+import { fellLucky } from "./lucky/beaten"
+import { healthAfter, isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
@@ -203,6 +205,10 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     fellHunter(run, foe)
     return
   }
+  if (isLuckyOne(foe)) {
+    fellLucky(run, foe)
+    return
+  }
   if (hasLastWord(run, foe)) return
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -329,7 +335,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit
-  foe.health -= lossOf(run, dealt)
+  foe.health = healthAfter(foe, lossOf(run, dealt))
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -379,7 +385,10 @@ export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
   const { isBoss, yields } = natureOf(foe)
   const through = (isBoss && yields?.(foe, "knack")) || 1
-  foe.health -= lossOf(run, damage * Math.max(LEAST_STING, through))
+  foe.health = healthAfter(
+    foe,
+    lossOf(run, damage * Math.max(LEAST_STING, through)),
+  )
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }
@@ -402,7 +411,7 @@ export const touchFoes = (run: Run) => {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
     const { touch, steals, isHarmless } = natureOf(foe)
-    if (isHarmless?.(foe) || foe.isAsleep) continue
+    if (isHarmless?.(foe) || foe.isAsleep || isOnTheRun(foe)) continue
     if (foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })

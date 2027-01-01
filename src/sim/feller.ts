@@ -8,16 +8,22 @@ import type { Run } from "./state"
 
 /** Who or what can fell a hero. */
 export type Feller =
-  | Readonly<{ type: "foe"; kind: FoeName; isChampion: boolean }>
+  | Readonly<{
+      type: "foe"
+      kind: FoeName
+      isChampion: boolean
+      isLucky?: true
+    }>
   | Readonly<{ type: "piece"; kind: FurnitureName }>
   | Readonly<{ type: "trap"; kind: TrapName }>
   | Readonly<{ type: "candle"; kind: CandleName }>
   | Readonly<{ type: "spikes" }>
 
-const fellerOf = ({ kind, reign }: Foe): Feller => ({
+const fellerOf = ({ kind, reign, luck }: Foe): Feller => ({
   type: "foe",
   kind,
   isChampion: reign !== null,
+  ...(luck && { isLucky: true }),
 })
 
 export const fellerBy = (by: Harm["by"]): Feller | null => {

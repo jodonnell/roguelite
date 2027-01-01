@@ -66,6 +66,8 @@ import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
+import { type Luck, luckOf, NO_LUCK } from "./lucky/luck"
+import { placeLucky, stepLucky } from "./lucky/stepLucky"
 import { type Input, NO_INPUT } from "./input"
 import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
@@ -158,6 +160,8 @@ type RunOptions = Readonly<{
   holds?: readonly Attraction[]
   /** What the hunter has of the family's gold. */
   hoard?: Hoard
+  /** Who has the hat and half of the gold of the heir before. */
+  luck?: Luck
 }>
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -190,6 +194,7 @@ export const startRun = ({
   before,
   holds: wanted,
   hoard,
+  luck = NO_LUCK,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -329,6 +334,7 @@ export const startRun = ({
     hidden: createHidden(lore),
     hunter: null,
     hoard: hoard ?? before?.hoard ?? NO_HOARD,
+    lucky: null,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -365,6 +371,8 @@ export const startRun = ({
   if (gone > 0 && almanac.has("custom", "hunter"))
     releaseHunter(run, before?.hunter)
   placeBell(run)
+  // Nor does anything depend on this one.
+  placeLucky(run, before ? luckOf(before) : luck, before?.lucky)
   beginTricks(run)
   return run
 }
@@ -468,6 +476,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   goThroughDoors(run)
   stepLordDoors(run)
   stepHunter(run)
+  stepLucky(run)
   stepWay(run)
   stepSiege(run)
   stepFolk(run)
