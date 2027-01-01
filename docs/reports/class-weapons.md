@@ -30,7 +30,6 @@ magpie 42 / 42 / 39, warhorse 64 / 61 / 64, angler 39 / 33 / 47, miller 36 / 44 
 - 36 fights each tell a difference of 10 points only roughly: one weapon may still be a little too good. Playing decides.
 - The bots press plainly. They hardly use the sloth's swing on purpose, nor dash through foes for the pretzel's way home.
 - The smoker's cloud hides a little of whom it stings. The mark of the magpie covers the numbers of the woodpecker's pecks.
-- The chandelier flies beside the foxglove, so `npm run sheets heroes` shows an empty hand.
 
 **To change in AGENTS.md**
 
