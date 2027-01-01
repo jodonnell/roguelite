@@ -19,18 +19,19 @@ About half of what is left is one line in an `index.ts`. The rest is its glass, 
 
 ## How it was checked
 
-- **Rules:** `npm run same` after each step, 70 of 70 games. **Drawings and sounds:** of 11,493 prints only the gates changed, which have their
+- **Rules:** `npm run same` after each step, 70 of 70 games. **Drawings and sounds:** of 11,546 prints only the gates changed, which have their
   sign now, and two lists that are shorter. Doors, pieces and shots gave the same 38,186 notes, and plates and words the same as on `main`.
-- **Films:** `npm run films` after the last merge: all 797 are the same as on `main`.
+- **Films:** `npm run films` after the last merge: all 803 are the same as on `main`.
 
 ## What I would do next
 
-1. **`test/bot/`, left alone for player-level:** `THROWN_BY` in `measure.ts` and `SENT_BACK` in `bot.ts` can be read from `shots` of the lords, the
+1. **`test/bot/`, left alone for player-level, which is in now:** `THROWN_BY` in `measure.ts` and `SENT_BACK` in `bot.ts` can be read from `shots` of the lords, the
    numbers by lord in `forecast.ts` typed by `LordName`, and `isLord` taken from `src/sim/lords`. `scripts/replay/` names no lord: nothing to do.
 2. **`src/draw/shots/`, left alone for tidy-long,** is by family now. What only a lord throws could go by lord, as its colors and sounds do.
 3. **`ownWays.ts`, `shotWays.ts` and `stepShots.ts`** still name shots of lords that fly in a way of their own.
 4. **The spoon of the Notarantula has no words** on the page after a run: `called` is null there. Four lords have no `felled` line of their own.
 5. **`duet.ts` and `huffkin.ts` import each other:** whoever loads `duet.ts` first gets an error.
+6. **`npm run prints` says at times that `paintClouds` has changed.** It takes about the one second that the tool allows.
 
 ## Wishes for AGENTS.md
 
