@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest"
+import { setMood } from "@/src/sim/foes/foe"
+import { heftOf, panX, panY } from "@/src/sim/foes/hundredwightHeft"
+import { WAKE_STEPS } from "@/src/sim/foes/tallboyar"
+import { ledgesOn, tallOf } from "@/src/sim/foes/tallboyarBody"
+import { CELL } from "@/src/sim/grid"
+import { heroes } from "@/src/sim/heroes"
+import type { WarhorseKnack } from "@/src/sim/heroes/knacks/warhorse"
+import { atBoss, play, playUntil } from "@/test/sim/play"
+import { inFight, pairOf, placeHero } from "../foes/duetStage"
+import {
+  atHim,
+  begin,
+  freeSide,
+  him,
+  scalesOf,
+  told,
+  wait,
+} from "../foes/weighing"
+
+/** What a plunge answers, the horse answers by leaping over it. */
+
+const DRAWER = 1
+/** It stands on a drawer of the Tallboyar, who is about to do this. */
+const onDrawer = (attack: string) => {
+  const run = atBoss("topDrawer", {
+    heir: { name: "Wren", hero: "warhorse", quirk: "storyteller" },
+    stats: heroes.warhorse.stats,
+  })
+  play(run, {}, WAKE_STEPS + 2)
+  const [lord] = run.rooms[run.at].foes
+  const { left, right, y } = ledgesOn(tallOf(lord))[DRAWER]
+  Object.assign(run.hero, { x: (left + right) / 2, y, vx: 0, vy: 0 })
+  run.hero.isGrounded = true
+  lord.attack = attack
+  setMood(lord, "windup")
+  lord.tall = { ...tallOf(lord), which: DRAWER }
+  return { run, lord }
+}
+
+describe("the hooves of the horse in a leap", () => {
+  it("knock the bottom out of a drawer that is about to shut", () => {
+    const { run, lord } = onDrawer("shuts")
+    const events = playUntil(
+      run,
+      () => tallOf(lord).gasps > 0 || lord.mood === "strike",
+      { jump: true },
+    )
+    expect(tallOf(lord).gasps).toBeGreaterThan(0)
+    expect(tallOf(lord).stuck).toContain(DRAWER)
+    expect(events.some((e) => e.type === "knack" && e.what === "trample")).toBe(
+      true,
+    )
+  })
+
+  it("come down on a cuff that grabs at it from below", () => {
+    const { run, lord } = onDrawer("grabs")
+    const { x, y } = run.hero
+    setMood(lord, "strike")
+    const sleeve = { side: 1, x: x + 5 * CELL, y: y - 20, holds: 0 } as const
+    lord.tall = { ...tallOf(lord), sleeve }
+    Object.assign(run.hero, { y: y - 3 * CELL, vy: -4, isGrounded: false })
+    const { health } = run.hero
+    playUntil(run, () => lord.mood !== "strike")
+    expect(tallOf(lord).gasps).toBeGreaterThan(0)
+    expect(run.hero.health).toBe(health)
+  })
+
+  it("squeeze the breath out of a Huffkin who is full of it", () => {
+    const run = inFight(1, "warhorse")
+    const [bellows, pipe] = pairOf(run)
+    Object.assign(pipe, { attack: "ready", x: 29 * CELL, moodSteps: -10_000 })
+    setMood(pipe, "idle")
+    pipe.moodSteps = -10_000
+    bellows.attack = "puffs"
+    setMood(bellows, "strike")
+    placeHero(run, 12 * CELL)
+    Object.assign(run.hero, {
+      x: bellows.x,
+      y: bellows.y - bellows.height - 60,
+      vy: 0,
+      isGrounded: false,
+    })
+    play(run, {}, 3)
+    expect(bellows.mood).toBe("rest")
+  })
+})
+
+describe("the horse in the scales of the weigh house", () => {
+  const leapInto = (phase: WarhorseKnack["phase"]) => {
+    const run = atHim("warhorse")
+    run.hero.safeSteps = 1000
+    playUntil(run, () => him(run).attack === "ready")
+    wait(run)
+    begin(run, "heave")
+    const side = freeSide(run)
+    const scales = scalesOf(run)
+    // It comes over the edge of the pan, as high as it jumps.
+    const { hero } = run
+    hero.x = panX(scales, side)
+    hero.y = panY(scales, side) - 2.5 * CELL
+    Object.assign(hero, { vx: 0, vy: 0, isGrounded: false, coyote: 0 })
+    him(run).heft = { ...heftOf(him(run)), top: hero.y }
+    const knack = hero.knack as WarhorseKnack
+    knack.phase = phase
+    if (phase === "gallop") hero.vx = -side * run.stats.speed * 2
+    const keys = phase === "gallop" ? { right: side < 0, left: side > 0 } : {}
+    return told(play(run, keys, 25))
+  }
+
+  it("throws him over by landing at a gallop, as others do by a plunge", () => {
+    expect(leapInto("gallop")).toContain("thrown")
+  })
+
+  it("does less to him by a mere hop", () => {
+    expect(leapInto("calm")).not.toContain("thrown")
+  })
+})

@@ -15,7 +15,7 @@ import {
   SLAM_SPEED,
 } from "@/src/sim/foes/hundredwightHeft"
 import { pressed } from "@/src/sim/foes/hundredwightFlights"
-import { PLUNGE_SPEED } from "@/src/sim/hero"
+import { type Hero, PLUNGE_SPEED } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Ledge, type Piece, tell } from "./piece"
 
@@ -40,6 +40,10 @@ const EASE = 0.045
 /** What the moat angler has on the boat. */
 const loadOf = ({ hero }: Run) =>
   hero.knack?.of === "angler" ? hero.knack.boat.length : 0
+
+/** A war horse at a gallop is as much as anybody who comes down with the weapon first. */
+export const isGallopedInto = ({ knack }: Hero) =>
+  knack?.of === "warhorse" && knack.phase === "gallop"
 
 const doorIn = ({ hero }: Run) =>
   hero.knack?.of === "doorward" ? hero.knack.door : null
@@ -136,7 +140,7 @@ export const greatScales: FurnitureKind = {
     const side = SIDES[which]
     const him = himIn(run)
     if (!him || run.ending) return
-    const isPlunge = speed >= PLUNGE_SPEED
+    const isPlunge = speed >= PLUNGE_SPEED || isGallopedInto(run.hero)
     const fall = Math.max(0, panY(scales, side) - heftOf(him).top)
     const force = forceOf(run, scales, side, { fall, isPlunge })
     const at = { x: run.hero.x, y: panY(scales, side) }

@@ -405,21 +405,25 @@ const holdOn = (state: WarhorseKnack, run: Run) => {
 
 const LEAPS = ["free", "dash", "swing"]
 
-/** Strikes whoever is under it in a leap, each only once, and throws them behind it. */
+/**
+ * Strikes whoever is under it in a leap, each only once, and throws them behind it. That
+ * comes from above as a plunge does, and so it answers all that a plunge is the answer to.
+ */
 const trample = (state: WarhorseKnack, run: Run) => {
   const { hero } = run
   if (hero.isGrounded) state.leapt = []
   if (hero.isGrounded || !LEAPS.includes(hero.move)) return
   const way = (Math.sign(hero.vx) || hero.facing) > 0 ? -1 : 1
-  // Whoever is beside it is still in its way.
+  // Whoever is beside it is still in its way, but one that is a whole hall is never that.
   const beside = run.rooms[run.at].foes
+    .filter((foe) => !kindOf(foe.kind).isHollow)
     .filter((foe) => foe.y - foe.height < hero.y - 10)
     .map(({ id }) => id)
   const struck = [...state.leapt, ...beside]
   const { length } = struck
   const damage = ownStats(run).damage * LEAP_DAMAGE
   hitIn(run, hoovesOf(hero), () => damage, {
-    kind: "knack",
+    kind: "plunge",
     struck,
     wayTo: () => way,
   })
