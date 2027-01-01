@@ -23,7 +23,6 @@ import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
 import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
-import { softenTaste } from "./hunter/taste"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
@@ -172,8 +171,7 @@ export const hurtHero = (
   const softened = softenByCraft(run, Math.min(whole, most))
   const thorny = Math.min(MOST_THORNY, gainOf(run, "thorns"))
   const taken = harmOf(run, softened) * (1 - thorny)
-  const lost =
-    by === "other" ? taken : softenTaste(run, by, softenTrial(run, taken))
+  const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
   const isSpared = typeof by === "object" && "trap" in by && by.isMerciful
   hero.health = Math.max(isSpared ? Math.min(1, before) : 0, before - lost)

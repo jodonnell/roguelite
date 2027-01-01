@@ -122,42 +122,6 @@ describe("the hunter in the room of the hero", () => {
     expect(hunter.mood).toBe("hunts")
   })
 
-  const bitten = (isHungry: boolean, health = Infinity) => {
-    const run = emptyCastle()
-    apart(run, 2)
-    const hunter = huntOf(run)
-    if (isHungry) Object.assign(hunter, { mood: "hunts", appetite: 1 })
-    const [{ door }] = run.castle.rooms[hunter.room].exits
-    enterRoom(run, hunter.room, door)
-    Object.assign(run.hero, {
-      safeSteps: 0,
-      health: Math.min(health, run.stats.health),
-    })
-    run.stats.weight = 1e6
-    const isHit = () => run.events.some(({ type }) => type === "heroHurt")
-    playUntil(run, isHit, {}, 60 * STEPS_PER_SECOND)
-    run.hero.safeSteps = 1e9
-    return { run, hunter }
-  }
-
-  it("only has a taste of whoever walks in on it, and is off", () => {
-    const { run, hunter } = bitten(false)
-    playUntil(run, () => !isHere(run), {}, 30 * STEPS_PER_SECOND)
-    expect(hunter.mood).toBe("prowls")
-    expect(hunter.appetite).toBeLessThan(0.1)
-  })
-
-  it("fells nobody with that taste, and anybody if it is hungry", () => {
-    expect(bitten(false, 10).run.hero.health).toBeGreaterThan(0)
-    expect(bitten(true, 10).run.ending).toBe("fallen")
-  })
-
-  it("stays for more if it came because it was hungry", () => {
-    const { run, hunter } = bitten(true)
-    play(run, {}, STEPS_PER_SECOND)
-    expect(hunter.mood).toBe("hunts")
-  })
-
   it("comes after whoever leaves by a door, if that isn't far ahead", () => {
     const run = chased()
     const hunter = huntOf(run)
