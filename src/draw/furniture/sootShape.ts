@@ -5,6 +5,7 @@ import {
   shadowAt,
   THROWS_AFTER,
 } from "@/src/sim/furniture/sootShape"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { clamp01, placeOf, smooth } from "../between"
 import { line, wash } from "../glass/brush"
@@ -144,6 +145,8 @@ const SHADE = 0x140824
 /** How dark a shadow is near the light, and how soon it is lost farther off. */
 const DARKEST = 0.86
 const LOST_AT = 520
+/** The palest and largest thing in its room is low while there are foes. */
+const IN_FIGHT = 0.45
 
 export const sootShape = secretLook({
   glasses: [soot, body, hat, candle, flame],
@@ -168,6 +171,7 @@ export const sootShape = secretLook({
     })
     view.position.set(piece.x, piece.y)
     let kept = 0
+    let shines = 1
     const isKept = () => piece.state === "fits"
 
     const figureOf = (run: Run) => {
@@ -187,6 +191,11 @@ export const sootShape = secretLook({
         // What is on the wall is the hero itself, with all that it does.
         if (!isKept()) figureOf(run).step({ ...run, events: [] })
         kept = isKept() ? kept + 1 : 0
+        const isQuiet = isWon(run.rooms[run.at])
+        shines += ((isQuiet ? 1 : IN_FIGHT) - shines) * 0.05
+        const gray = Math.round(255 * shines) * 0x10101
+        place.tint = gray
+        toque.tint = gray
       },
       draw(run, alpha) {
         const time = run.step + alpha

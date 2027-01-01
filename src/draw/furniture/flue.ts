@@ -64,9 +64,9 @@ const WIDE = CELL - 7
 const stackOf = (left: number, right: number): Glass => [
   {
     points: [-WIDE, 0, WIDE, 0, WIDE, right, -WIDE, left],
-    colors: ["#8a5a9a", "#7a4e92", "#9a6aa2", "#744a88"],
+    colors: ["#5c4a80", "#524278", "#685688", "#4c3e70"],
     isSharp: true,
-    light: 0.5,
+    light: 0.34,
     cut: bricks(44, 21),
     outer: 6,
     inner: 2.4,

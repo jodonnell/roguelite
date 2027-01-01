@@ -137,7 +137,8 @@ export const washLine: FurnitureLook = {
     const near = stands.map(({ x, top, bottom }) => {
       const glass = postIn(bottom - top + 14)
       const halo = createHalo(glass)
-      halo.tint = "#ffe08a"
+      // Not the cream of the hero, nor the violet of a foe.
+      halo.tint = "#e08a2c"
       const one = new Container({ children: [halo, createPart(glass).view] })
       one.position.set(x, top - 14)
       return { one, halo }
@@ -196,7 +197,7 @@ export const washLine: FurnitureLook = {
         const isOn = him?.flight?.on === id
         for (const { halo } of near) {
           // While he runs on it, its pulleys say what can be done.
-          halo.alpha = isOn ? 0.6 + 0.4 * Math.sin(age / 5) : 0
+          halo.alpha = isOn ? 0.45 + 0.3 * Math.sin(age / 5) : 0
         }
         near.forEach(({ one }, i) => {
           one.rotation = Math.sin(spins) * 0.004 * spins * (i ? -1 : 1)
