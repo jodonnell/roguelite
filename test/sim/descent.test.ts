@@ -249,12 +249,12 @@ describe("the next part", () => {
   })
 
   it("keeps the candles, what they do, and what was done", () => {
-    const run = runAt(0, { candles: ["cousinsCandle", "lastWord"] })
-    run.candles.cousin.purse = 40
+    const run = runAt(0, { candles: ["treasurersCandle", "lastWord"] })
+    run.candles.treasurer.purse = 40
     run.deeds.done.push("asICame")
     const next = goDeeper(run)
     expect(next.candles.lit).toEqual(run.candles.lit)
-    expect(next.candles.cousin.purse).toBe(40)
+    expect(next.candles.treasurer.purse).toBe(40)
     expect(next.deeds.done).toEqual(["asICame"])
   })
 

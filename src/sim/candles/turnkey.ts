@@ -23,7 +23,12 @@ const HELD_FOR = 80
 const CAUGHT_WITHIN = 38
 
 /** What hangs in a place of its own, or comes and goes, has no use for a key. */
-const NO_HANDS: readonly FoeName[] = ["cousin", "glimmer", "moonbob", "tureen"]
+const NO_HANDS: readonly FoeName[] = [
+  "treasurer",
+  "glimmer",
+  "moonbob",
+  "tureen",
+]
 const hasHands = ({ kind, isCopy }: Foe) =>
   !kindOf(kind).isBoss && !isCopy && !NO_HANDS.includes(kind)
 

@@ -17,7 +17,7 @@ const SAFE_STEPS = 20
 const RISING_STEPS = 24
 
 /** What hangs from a place of its own can't get up from anywhere else. */
-const STAYS_DOWN: readonly FoeName[] = ["cousin", "glimmer", "moonbob"]
+const STAYS_DOWN: readonly FoeName[] = ["treasurer", "glimmer", "moonbob"]
 
 export const stubbornStub: Candle = {
   name: "The Stubborn Stub",

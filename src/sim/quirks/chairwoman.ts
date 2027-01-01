@@ -5,7 +5,7 @@ const HELPED_UP_WITH = 0.35
 const SAFE_STEPS = 90
 const THROWN_UP = 9
 
-export const greatAunt: Quirk = {
+export const chairwoman: Quirk = {
   name: "Chairwoman Comes Along",
   blurb:
     "Come back to life once. The late chairwoman takes 20% of all gold, needed or not.",

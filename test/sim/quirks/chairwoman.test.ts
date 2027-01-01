@@ -5,9 +5,9 @@ import { stepRun } from "@/src/sim/run"
 import { playUntil, struckBy } from "../play"
 import { calmFoe, runWith } from "./odd"
 
-describe("a great-aunt", () => {
+describe("a chairwoman", () => {
   it("helps her heir up once, and then no more", () => {
-    const run = runWith("greatAunt")
+    const run = runWith("chairwoman")
     const foe = calmFoe(run)
     const fall = () => {
       run.hero.health = 1
@@ -25,7 +25,7 @@ describe("a great-aunt", () => {
   })
 
   it("helps against the bite of the dark as well, which comes last of all", () => {
-    const run = runWith("greatAunt")
+    const run = runWith("chairwoman")
     run.candles.lit = ["shortWick"]
     calmFoe(run)
     stepRun(run, NO_INPUT)
@@ -39,7 +39,7 @@ describe("a great-aunt", () => {
   })
 
   it("waits until no egg is left", () => {
-    const run = runWith("greatAunt")
+    const run = runWith("chairwoman")
     run.hero.eggs = 1
     const foe = calmFoe(run)
     const fall = () => {

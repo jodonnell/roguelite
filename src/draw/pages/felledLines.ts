@@ -19,7 +19,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   buttress: "A Buttress leaned on #, as buttresses do.",
   candleback: "A Candleback put out #'s light, and kept its own.",
   circumspect: "A Circumspect drew the line, and it was at #.",
-  cousin: "Treasurer Grabbeth has #'s gold now, and tells it differently.",
+  treasurer: "Treasurer Grabbeth has #'s gold now, and tells it differently.",
   crumbailiff: "# stood on a Crumbailiff's mat, and hadn't wiped any feet.",
   dandelord: "A Dandelord asked # about its hair. There was a wrong answer.",
   dingle: "A Dingle rang, and it was for #.",

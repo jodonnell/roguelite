@@ -1,6 +1,6 @@
 import { backtalker } from "./backtalker"
 import type { Candle } from "./candle"
-import { cousinsCandle } from "./cousinsCandle"
+import { treasurersCandle } from "./treasurersCandle"
 import { dimRelation } from "./dimRelation"
 import { fullHouse } from "./fullHouse"
 import { hungryRoom } from "./hungryRoom"
@@ -16,7 +16,7 @@ import { turnkey } from "./turnkey"
 /** Every candle, in the order in which they can be lit: the hardest come last. */
 export const candles = {
   timidTaper,
-  cousinsCandle,
+  treasurersCandle,
   soreLoser,
   secondHelping,
   stubbornStub,

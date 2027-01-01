@@ -38,7 +38,7 @@ const showFound = (
 }
 
 const shows: Partial<Record<CandleName, Record<string, Show>>> = {
-  cousinsCandle: {
+  treasurersCandle: {
     comes(event, { burst, ring, say }, { step }) {
       const { x, y } = event
       ring(event, 130, PINK)

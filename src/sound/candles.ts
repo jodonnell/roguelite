@@ -37,7 +37,7 @@ const growl = (synth: Synth, from: number, to: number, length: number) => {
 }
 
 const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
-  "cousinsCandle comes"(synth) {
+  "treasurersCandle comes"(synth) {
     // A little fanfare for himself, through his nose. He is leaking.
     ;["A4", "A4", "D5", "F5"].forEach((note, i) => {
       const from = pitchOf(note) / 2
@@ -46,7 +46,7 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
     })
     squeak(synth, { from: 700, to: 392, after: 0.52, length: 0.3, loud: 0.12 })
   },
-  "cousinsCandle snatches"(synth) {
+  "treasurersCandle snatches"(synth) {
     // A till, for each coin of yours.
     click(synth, { pitch: 520, loud: 0.24, length: 0.05 })
     bell(synth, {
@@ -56,7 +56,7 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
       loud: 0.15,
     })
   },
-  "cousinsCandle leaves"(synth) {
+  "treasurersCandle leaves"(synth) {
     mumble(synth, { pitch: 294, syllables: 3, loud: 0.14, bends: 1.2 })
     squeak(synth, {
       from: 330,

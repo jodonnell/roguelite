@@ -113,7 +113,7 @@ const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
     "is bossed about by a goose",
     "has goose down in every pocket",
   ],
-  greatAunt: [
+  chairwoman: [
     "is never alone",
     "was told to stand up straight",
     "sets a plate for the dead",

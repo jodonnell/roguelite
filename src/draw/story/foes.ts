@@ -24,7 +24,7 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% blew it out and made a wish.",
     "It burned at both ends, and now at neither.",
   ],
-  cousin: [
+  treasurer: [
     "Treasurer Grabbeth gave it all back, from a height.",
     "Back into the chest with it, said %, and counted twice.",
     "The balloon went first. The dignity had left before.",

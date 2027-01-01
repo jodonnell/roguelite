@@ -35,7 +35,7 @@ export type Odd = {
   /** The rooms whose walls have no more loose change in them. */
   emptied?: number[]
   flowers?: Flower[]
-  /** The great-aunt has helped it up, and won't do it again. */
+  /** The chairwoman has helped it up, and won't do it again. */
   hasHelped?: boolean
   hats?: Hats
   /** How far a spring is wound up, from 0 to 1. */

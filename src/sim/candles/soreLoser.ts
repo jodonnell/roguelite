@@ -14,7 +14,7 @@ const PAYS = 2
 const lastOf = (room: Room): Foe | null => {
   const { lostFoes, siege } = room
   if (siege && (siege.waves.length > 0 || siege.coming.length > 0)) return null
-  const left = holdersOf(room).filter(({ kind }) => kind !== "cousin")
+  const left = holdersOf(room).filter(({ kind }) => kind !== "treasurer")
   if (left.length !== 1 || lostFoes < 2) return null
   const [last] = left
   return last.kind === "glimmer" || kindOf(last.kind).isBoss ? null : last

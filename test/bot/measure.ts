@@ -255,7 +255,7 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   quill: "eiderdowager",
   crown: "vespergilt",
   florin: "vespergilt",
-  heirloom: "vespergilt",
+  keepsake: "vespergilt",
   hoot: "eavesdropper",
   seed: "dandelord",
   spoon: "notarantula",

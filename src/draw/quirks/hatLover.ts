@@ -85,7 +85,7 @@ const SHAPES: Readonly<Record<FoeName, HatOf>> = {
     },
   ],
   /** A paper crown out of a cracker, as he would. */
-  cousin: ([a, b]) => [
+  treasurer: ([a, b]) => [
     {
       points: [-24, 0, -28, -24, -15, -13, 0, -30, 15, -13, 28, -24, 24, 0],
       colors: [a, b ?? a],

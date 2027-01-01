@@ -338,7 +338,7 @@ describe("the way through the game", () => {
     expect(game.screen).toMatchObject({ name: "gate", chosen: "go" })
     choose(game, "timidTaper")
     press(game, "confirm")
-    choose(game, "cousinsCandle")
+    choose(game, "treasurersCandle")
     press(game, "confirm")
     // There is only one match.
     expect(game.screen).toMatchObject({ refusals: 1 })

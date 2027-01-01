@@ -11,7 +11,7 @@ import { butlerfly } from "./butlerfly"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
-import { cousin } from "./cousin"
+import { treasurer } from "./treasurer"
 import { crumbailiff } from "./crumbailiff"
 import { dandelord } from "./dandelord"
 import { dingle } from "./dingle"
@@ -65,7 +65,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   buttress,
   candleback,
   circumspect,
-  cousin,
+  treasurer,
   crumbailiff,
   dandelord,
   dingle,

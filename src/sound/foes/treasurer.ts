@@ -3,7 +3,7 @@ import { noise, tone } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** The rival heir in a nightshirt of hot air: he leaks, and he counts. */
-export const cousin: Partial<FoeVoice> = {
+export const treasurer: Partial<FoeVoice> = {
   idle(synth, { beat, isLaden }) {
     if (beat % 2 !== 1) return
     squeak(synth, { from: 520, to: 430, attack: 0.1, length: 0.2, loud: 0.05 })

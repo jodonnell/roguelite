@@ -42,7 +42,7 @@ export const rollCoins = (run: Run, { x, y }: Foe) => {
 }
 
 /** A hat, a helmet or a lantern of an heir flies out, and comes back to its hand. */
-const HEIRLOOM = { look: "heirloom", size: 52, damage: 17 } as const
+const KEEPSAKE = { look: "keepsake", size: 52, damage: 17 } as const
 /** So far beyond the hero it gets, and so it slows down on its way. */
 const BEYOND = 150
 const SLOWS = 0.5
@@ -71,10 +71,10 @@ export const throwKept = (run: Run, foe: Foe, before = 0) => {
   const far = Math.hypot(x, y) || 1
   const speed = Math.sqrt(2 * SLOWS * (far + BEYOND))
   launch(run, {
-    ...HEIRLOOM,
+    ...KEEPSAKE,
     gravity: 0,
     x: from.x,
-    y: from.y + HEIRLOOM.size / 2,
+    y: from.y + KEEPSAKE.size / 2,
     vx: (x / far) * speed,
     vy: (y / far) * speed,
     by: foe.id,
@@ -111,7 +111,7 @@ const comesHome = (run: Run, shot: Shot, foe: Foe) => {
 }
 
 /** How a thing of an heir flies, in each step. */
-export const stepHeirloom = (run: Run, shot: Shot) => {
+export const stepKeepsake = (run: Run, shot: Shot) => {
   holdStill(shot)
   const pace = shot.isFriendly ? 1 : run.help.pace
   shot.age += pace
@@ -162,7 +162,7 @@ export const stepHeirloom = (run: Run, shot: Shot) => {
 }
 
 /** Somebody has struck it back to where it came from. */
-export const sendHeirloomBack = (run: Run, shot: Shot): boolean => {
+export const sendKeepsakeBack = (run: Run, shot: Shot): boolean => {
   const foe = throwerOf(run, shot)
   if (!foe) return false
   const direction = foe.x < shot.x ? -1 : 1
@@ -178,7 +178,7 @@ export const sendHeirloomBack = (run: Run, shot: Shot): boolean => {
 
 /** How many things that it has thrown are still on their way. */
 export const thrownBy = ({ shots }: Run, { id }: Foe) =>
-  shots.filter(({ look, by }) => look === "heirloom" && by === id).length
+  shots.filter(({ look, by }) => look === "keepsake" && by === id).length
 
 /** The gold of the family, from above. */
 const FLORIN = { look: "florin", size: 36, damage: 15, gravity: 0.6 } as const

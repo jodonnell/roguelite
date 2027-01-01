@@ -21,7 +21,7 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   biter: "paper",
   buttress: "stone",
   candleback: "wax",
-  cousin: "ghost",
+  treasurer: "ghost",
   crumbailiff: "crust",
   dandelord: "cloth",
   dingle: "bell",

@@ -6,7 +6,7 @@ import { butlerfly } from "./butlerfly"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
-import { cousin } from "./cousin"
+import { treasurer } from "./treasurer"
 import type { FoeGlass } from "./figure"
 import { dandelord } from "./dandelord"
 import { crumbailiff } from "./crumbailiff"
@@ -55,7 +55,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   buttress,
   candleback,
   circumspect,
-  cousin,
+  treasurer,
   dandelord,
   crumbailiff,
   dingle,

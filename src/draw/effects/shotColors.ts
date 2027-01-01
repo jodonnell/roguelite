@@ -12,7 +12,7 @@ export const SHOT_COLORS: Readonly<Record<ShotLook, readonly string[]>> = {
   fluff: ["#ffffff", "#cfeaff"],
   crown: ["#ffc43a", "#fff3a8", "#f0a028"],
   florin: ["#ffc43a", "#fff3a8", "#2a9aa8"],
-  heirloom: ["#ffc43a", "#ffffff", "#a873e6"],
+  keepsake: ["#ffc43a", "#ffffff", "#a873e6"],
   hoot: ["#ffd45a", "#fff8e0"],
   seed: ["#ffffff", "#cfeaff", "#c88a4a"],
   chick: ["#ffe04a", "#ffffff", "#d8f0ff"],

@@ -170,7 +170,7 @@ type Cause = keyof typeof LINES
 /** Any higher in the picture, and what she says would be over her face. */
 const HIGHEST = 260
 
-export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
+export const chairwoman: QuirkLook = ({ speak, glow, ring, burst }) => {
   const parts = {
     bag: createPart(bag).view,
     skirt: createPart(skirt).view,

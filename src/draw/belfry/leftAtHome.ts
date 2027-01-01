@@ -7,7 +7,7 @@ export const LEFT_AT_HOME: Readonly<Record<QuirkName, string>> = {
   featherlight: "We still look up when a door is open.",
   goodNapper: "For a week we all went past on tiptoe.",
   goose: "The goose came home alone. It won't say a word.",
-  greatAunt: "The chairwoman still sets out two cups.",
+  chairwoman: "The chairwoman still sets out two cups.",
   greenFingers: "Something has come up by the door. Nobody has planted it.",
   hatLover: "There is a hat on every hook, and nobody under them.",
   hearsWaltz: "Breakfast has only two beats now.",

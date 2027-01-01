@@ -28,7 +28,7 @@ const SIZES: Partial<Readonly<Record<ShotLook, number>>> = {
   ember: 32,
   florin: 36,
   groan: 52,
-  heirloom: 52,
+  keepsake: 52,
   gust: 52,
   honk: 64,
   hoop: 90,

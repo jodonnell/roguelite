@@ -27,7 +27,7 @@ export type QuirkEvent = Readonly<
   /** A flower comes up, or is picked and heals this much. */
   | { type: "sprout" }
   | { type: "picked"; value: number }
-  /** A great-aunt puts her heir on its feet again. */
+  /** A chairwoman puts her heir on its feet again. */
   | { type: "helpedUp" }
   /** One more hat on the head, or some fewer. */
   | { type: "hatOn"; hats: number }

@@ -130,7 +130,7 @@ const line = (y: number, wide: number, bend: number, x = 0) =>
 const TEETH = "#fff6dc"
 
 const timid = pair(-104, 13, 12)
-const cousin = pair(-92, 14, 12)
+const treasurer = pair(-92, 14, 12)
 const sore = pair(-78, 19, 14)
 const wick = pair(-84, 14, 14)
 const soup = pair(-74, 17, 13)
@@ -149,7 +149,7 @@ export const folk: Readonly<Record<CandleName, Folk>> = {
     awake: [...eyes(timid, "wide"), mouth(-80, 6, 8)],
     wicks: [{ x: 0, y: -146, size: 0.85 }],
   },
-  cousinsCandle: {
+  treasurersCandle: {
     body: [
       ...wax(56, 128, ["#ff9ccc", "#fff3dc", "#ffc4e0"]),
       {
@@ -159,11 +159,11 @@ export const folk: Readonly<Record<CandleName, Folk>> = {
       },
     ],
     asleep: [
-      ...eyes(cousin, "shut"),
+      ...eyes(treasurer, "shut"),
       lip([-26, -70, -10, -76, 0, -72, 10, -76, 26, -70, 10, -64, -10, -64]),
     ],
     awake: [
-      ...eyes(cousin, "calm"),
+      ...eyes(treasurer, "calm"),
       disc(14, -92, 17, 17, "#bff4ff", { light: 1.1, outer: 3.4 }),
       disc(15, -91, 6, 7, NIGHT, { light: 0.35, outer: 1 }),
       {

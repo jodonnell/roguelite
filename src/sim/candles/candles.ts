@@ -27,7 +27,7 @@ export type Candles = {
   /** The room that the hero was in at the end of the last step. */
   at: number
   /** The rival heir: what he has got so far, and where he has been. */
-  cousin: { purse: number; seen: number[]; steps: number }
+  treasurer: { purse: number; seen: number[]; steps: number }
   echoes: Echo[]
   echoRest: number
   /** The hungry room: where it is, and what it does there. */
@@ -72,7 +72,7 @@ export const createCandles = (
 ): Candles => ({
   lit,
   at: 0,
-  cousin: { purse: 0, seen: [], steps: 0 },
+  treasurer: { purse: 0, seen: [], steps: 0 },
   echoes: [],
   echoRest: 0,
   // It comes from where the lord sleeps.

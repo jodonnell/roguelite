@@ -19,13 +19,14 @@ const LEAVES = 40
 const COMES_OVER = 3 * CELL
 const COMES_ASIDE = [9, -9, 6, -6, 12, -12, 3, -3, 0]
 
-const cousinIn = ({ foes }: Room) => foes.find(({ kind }) => kind === "cousin")
+const treasurerIn = ({ foes }: Room) =>
+  foes.find(({ kind }) => kind === "treasurer")
 
 /** Whether there is anything for him in the room that the hero is in. */
 const isTempted = ({ rooms, at, candles }: Run): boolean => {
   const { foes, fallen, loot } = rooms[at]
   return (
-    !candles.cousin.seen.includes(at) &&
+    !candles.treasurer.seen.includes(at) &&
     fallen.length > 0 &&
     foes.length > 0 &&
     !foes.some(({ kind }) => kindOf(kind).isBoss) &&
@@ -47,10 +48,10 @@ const isOpen = (room: Room, him: Foe): boolean => {
 
 const arrive = (run: Run, room: Room) => {
   const { hero, candles } = run
-  const { cousin } = candles
+  const { treasurer } = candles
   const places = COMES_ASIDE.map((aside) =>
     createFoe(
-      "cousin",
+      "treasurer",
       nextIdIn(room),
       hero.x + aside * CELL,
       hero.y - COMES_OVER,
@@ -65,13 +66,13 @@ const arrive = (run: Run, room: Room) => {
       one.y - one.height > CELL,
   )
   if (!him) return
-  cousin.seen.push(run.at)
-  cousin.steps = 0
-  him.purse = cousin.purse
-  cousin.purse = 0
+  treasurer.seen.push(run.at)
+  treasurer.steps = 0
+  him.purse = treasurer.purse
+  treasurer.purse = 0
   room.foes.push(him)
   room.lostFoes += 1
-  tellOf(run, "cousinsCandle", "comes", {
+  tellOf(run, "treasurersCandle", "comes", {
     x: him.x,
     y: him.y - him.height / 2,
   })
@@ -79,39 +80,39 @@ const arrive = (run: Run, room: Room) => {
 
 /** Takes him out of a room, with all that he has. */
 const leave = (run: Run, room: Room) => {
-  const him = cousinIn(room)
+  const him = treasurerIn(room)
   if (!him) return
-  run.candles.cousin.purse += him.purse
+  run.candles.treasurer.purse += him.purse
   room.foes = room.foes.filter((foe) => foe !== him)
   room.lostFoes -= 1
   colorRoom(room)
 }
 
-export const cousinsCandle: Candle = {
+export const treasurersCandle: Candle = {
   name: "The Treasurer’s Candle",
   rule: "The ringers’ old treasurer steals your gold. Kill him, and it is all yours.",
   riches: 0.05,
   flame: "#ff9ccc",
   step(run) {
     const { candles, rooms, at, ending, hero } = run
-    const { cousin } = candles
+    const { treasurer } = candles
     // He doesn't wait in a room that the hero has left.
     if (candles.at !== at) leave(run, rooms[candles.at])
-    if (ending === "won" && cousin.purse > 0) {
+    if (ending === "won" && treasurer.purse > 0) {
       // He has lost his bet, and pays.
-      scatterGold(run, cousin.purse, hero.x, hero.y - 2 * CELL)
-      cousin.purse = 0
+      scatterGold(run, treasurer.purse, hero.x, hero.y - 2 * CELL)
+      treasurer.purse = 0
     }
     if (ending) return
-    const him = cousinIn(rooms[at])
+    const him = treasurerIn(rooms[at])
     if (!him) {
       if (isTempted(run)) arrive(run, rooms[at])
       return
     }
-    cousin.steps += 1
-    if (cousin.steps === STAYS) him.attack = "leaves"
-    if (cousin.steps < STAYS + LEAVES) return
-    tellOf(run, "cousinsCandle", "leaves", {
+    treasurer.steps += 1
+    if (treasurer.steps === STAYS) him.attack = "leaves"
+    if (treasurer.steps < STAYS + LEAVES) return
+    tellOf(run, "treasurersCandle", "leaves", {
       x: him.x,
       y: him.y - him.height / 2,
     })

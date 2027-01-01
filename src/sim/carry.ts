@@ -85,7 +85,7 @@ export const carryOver = (before: Run, run: Run) => {
   run.tricks.youngest = before.tricks.youngest
   run.began = step
   run.seenBefore = before.seenBefore + roomsSeen(before)
-  run.candles.cousin.purse = candles.cousin.purse
+  run.candles.treasurer.purse = candles.treasurer.purse
   run.deeds = {
     ...deeds,
     feats: {

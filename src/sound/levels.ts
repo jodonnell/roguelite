@@ -22,7 +22,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   "candleback trick": 0.82,
   "cannon burns": 0.7,
   "chandelier cut": 0.88,
-  cousin: 0.85,
+  treasurer: 0.85,
   "crumbailiff roll": 1.16,
   "crumbailiff trick": 1.6,
   dandelord: 0.69,

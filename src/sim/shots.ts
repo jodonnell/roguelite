@@ -20,7 +20,7 @@ export type ShotLook =
   | "fluff"
   | "flame"
   | "florin"
-  | "heirloom"
+  | "keepsake"
   | "gust"
   | "hoot"
   | "horseshoe"

@@ -139,7 +139,7 @@ export const hoardFilms = {
       press: (_, run) => ({
         attack: run.shots.some(
           ({ x, look }) =>
-            look === "heirloom" && Math.abs(x - run.hero.x) < 170,
+            look === "keepsake" && Math.abs(x - run.hero.x) < 170,
         ),
       }),
     }),

@@ -105,7 +105,7 @@ export const hoardShots = {
       },
     }
   },
-  heirloom(glow) {
+  keepsake(glow) {
     const view = new Container()
     return {
       view,

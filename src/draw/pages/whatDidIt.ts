@@ -22,7 +22,7 @@ const THROWN: Partial<Record<ShotLook, string>> = {
   ember: "a flying ember",
   florin: "a falling coin",
   gust: "a gust of wind",
-  heirloom: "a thrown keepsake",
+  keepsake: "a thrown keepsake",
   hoot: "a hoot",
   knell: "a ring of sound",
   masonry: "a stone from the ceiling",
@@ -60,7 +60,7 @@ const PIECES: Partial<Record<FurnitureName, string>> = {
 }
 
 /** These go by a name of their own, and so do some lords. */
-const NAMED: readonly FoeName[] = ["cousin"]
+const NAMED: readonly FoeName[] = ["treasurer"]
 const withA = (name: string) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`
 const whoIs = (kind: FoeName, isChampion: boolean) => {
   const champion = isChampion ? champions[kind] : undefined

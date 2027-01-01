@@ -76,7 +76,7 @@ const cord = (from: number, to: number): Glass[number] => ({
 })
 
 /** The rival heir. All the gold is his, he says. */
-export const cousin: FoeGlass = {
+export const treasurer: FoeGlass = {
   scale: 0.54,
   gives: 0.7,
   parts: {

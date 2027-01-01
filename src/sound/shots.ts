@@ -61,7 +61,7 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   florin(synth) {
     bell(synth, { pitch: vary(988, 0.1), length: 0.3, loud: 0.14, bent: 0.03 })
   },
-  heirloom(synth) {
+  keepsake(synth) {
     bar(synth, { pitch: 330, length: 0.18, loud: 0.3 })
     jingle(synth, 4, 0.12, 0.05)
   },

@@ -5,7 +5,7 @@ import { buttress } from "./buttress"
 import { butlerfly } from "./butlerfly"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
-import { cousin } from "./cousin"
+import { treasurer } from "./treasurer"
 import { crumbailiff } from "./crumbailiff"
 import type { FoeKind } from "./foe"
 import { dandelord } from "./dandelord"
@@ -55,7 +55,7 @@ export const foes = {
   buttress,
   candleback,
   circumspect,
-  cousin,
+  treasurer,
   dandelord,
   crumbailiff,
   dingle,

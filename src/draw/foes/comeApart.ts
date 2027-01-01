@@ -239,7 +239,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { topples: ["farLeg", "nearLeg"], springs: ["head", "bow"] },
     apart: 4,
   },
-  cousin: {
+  treasurer: {
     most: "rises",
     but: { topples: ["sack"], clatters: ["monocle"], sails: ["moustache"] },
     apart: 1,

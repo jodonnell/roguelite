@@ -74,7 +74,7 @@ describe("the hoard of the hunter", () => {
 
   it("takes nothing of who is helped up again, until that one falls for good", () => {
     const { run } = met()
-    run.heir = { ...run.heir, quirk: "greatAunt" }
+    run.heir = { ...run.heir, quirk: "chairwoman" }
     run.gold = 300
     /** One of its coins hits in the middle of a step, as it does in a fight. */
     const fellByCoin = () => {

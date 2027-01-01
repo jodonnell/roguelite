@@ -6,7 +6,7 @@ import { NO_HOARD } from "@/src/sim/hunter/hoard"
 import type { Input } from "@/src/sim/input"
 import type { ShotLook } from "@/src/sim/shots"
 import { hurtFoe } from "@/src/sim/hurt"
-import { sendHeirloomBack } from "@/src/sim/hunter/coins"
+import { sendKeepsakeBack } from "@/src/sim/hunter/coins"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -250,7 +250,7 @@ describe("the coins that roll from where it lands", () => {
 describe("the things of heirs that it throws", () => {
   const throws = (cunning = 4) => {
     const now = begins("throw", cunning, 380)
-    playUntil(now.run, () => shotsOf(now.run, "heirloom").length > 0)
+    playUntil(now.run, () => shotsOf(now.run, "keepsake").length > 0)
     return now
   }
 
@@ -258,13 +258,13 @@ describe("the things of heirs that it throws", () => {
     const { run, foe, hero } = throws()
     hero.safeSteps = 1e9
     foe.dazedSteps = 1e6
-    const [hat] = shotsOf(run, "heirloom")
+    const [hat] = shotsOf(run, "keepsake")
     expect(hat.of).toBe("bellguard")
     let farthest = 0
     playUntil(run, () => {
       hero.safeSteps = 1e9
       farthest = Math.max(farthest, Math.abs(hat.x - foe.x))
-      return shotsOf(run, "heirloom").length === 0
+      return shotsOf(run, "keepsake").length === 0
     })
     expect(farthest).toBeGreaterThan(Math.abs(hero.x - foe.x))
     expect(Math.abs(hat.x - foe.x)).toBeLessThan(2 * CELL)
@@ -272,14 +272,14 @@ describe("the things of heirs that it throws", () => {
 
   it("hit who stays, and can be jumped, there and back", () => {
     const flies = ({ run }: ReturnType<typeof throws>) =>
-      shotsOf(run, "heirloom").length > 0
+      shotsOf(run, "keepsake").length > 0
     const stays = throws()
     expect(lostBy(stays.run, () => ({}), 90)).toBeGreaterThan(0)
     const jumps = throws()
     for (const { foe } of [stays, jumps]) foe.dazedSteps = 1e6
     const { health } = jumps.hero
     for (let i = 0; i < 200 && flies(jumps); i += 1) {
-      const isNear = shotsOf(jumps.run, "heirloom").some(
+      const isNear = shotsOf(jumps.run, "keepsake").some(
         ({ x, vx }) =>
           Math.sign(jumps.hero.x - x) === Math.sign(vx) &&
           Math.abs(x - jumps.hero.x) < 2.6 * CELL,
@@ -298,7 +298,7 @@ describe("the things of heirs that it throws", () => {
     })
     expect(events.some(({ type }) => type === "sentBack")).toBe(true)
     expect(foe.health).toBeLessThan(health)
-    expect(shotsOf(run, "heirloom")).toEqual([])
+    expect(shotsOf(run, "keepsake")).toEqual([])
   })
 
   it("are two, one after the other, once it has felled more", () => {
@@ -306,7 +306,7 @@ describe("the things of heirs that it throws", () => {
     let most = 0
     play(run, {}, 90, () => {
       hero.safeSteps = 1e9
-      most = Math.max(most, shotsOf(run, "heirloom").length)
+      most = Math.max(most, shotsOf(run, "keepsake").length)
       return false
     })
     expect(most).toBe(2)
@@ -317,10 +317,10 @@ describe("the things of heirs that it throws", () => {
     hero.safeSteps = 1e9
     playUntil(run, () => foe.attack !== "throw")
     expect(foe.mood).toBe("windup")
-    expect(shotsOf(run, "heirloom")).toHaveLength(1)
+    expect(shotsOf(run, "keepsake")).toHaveLength(1)
     // So it doesn't wear what it has thrown.
     expect(foe.out).toBe(1)
-    playUntil(run, () => shotsOf(run, "heirloom").length === 0)
+    playUntil(run, () => shotsOf(run, "keepsake").length === 0)
     play(run, {}, 1)
     expect(foe.out).toBe(0)
   })
@@ -329,9 +329,9 @@ describe("the things of heirs that it throws", () => {
     const { run, foe, hero } = throws()
     hero.safeSteps = 1e9
     playUntil(run, () => foe.attack !== "throw")
-    const [hat] = shotsOf(run, "heirloom")
-    sendHeirloomBack(run, hat)
-    playUntil(run, () => shotsOf(run, "heirloom").length === 0)
+    const [hat] = shotsOf(run, "keepsake")
+    sendKeepsakeBack(run, hat)
+    playUntil(run, () => shotsOf(run, "keepsake").length === 0)
     expect(foe.attack).toBe("stung")
   })
 

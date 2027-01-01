@@ -51,7 +51,7 @@ const snatch = (foe: Foe, run: Run) => {
   if (got.length === 0) return
   room.loot = room.loot.filter((one) => !got.includes(one))
   foe.purse += got.reduce((sum, { value }) => sum + value, 0)
-  tellOf(run, "cousinsCandle", "snatches", got[0])
+  tellOf(run, "treasurersCandle", "snatches", got[0])
 }
 
 const goAfter = (foe: Foe, run: Run) => {
@@ -82,7 +82,7 @@ const goAfter = (foe: Foe, run: Run) => {
  * lies about, and with his net a part of what the hero has. The more he has, the
  * slower he gets: fell him, and it is all there again.
  */
-export const cousin: FoeKind = {
+export const treasurer: FoeKind = {
   name: "Treasurer Grabbeth",
   mark: "G",
   width: 84,

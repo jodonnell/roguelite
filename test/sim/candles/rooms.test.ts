@@ -58,9 +58,9 @@ describe("the timid taper", () => {
   })
 })
 
-describe("cousin Grabbeth", () => {
+describe("treasurer Grabbeth", () => {
   const withGold = () => {
-    const run = litRun("cousinsCandle")
+    const run = litRun("treasurersCandle")
     addFoe(run, "candleback", -700)
     // He only comes to where somebody has fallen.
     roomOf(run).fallen.push({ x: 0, y: 0 })
@@ -68,21 +68,21 @@ describe("cousin Grabbeth", () => {
     run.hero.safeSteps = 1e6
     return run
   }
-  const cousinIn = (run: ReturnType<typeof litRun>) =>
-    roomOf(run).foes.find(({ kind }) => kind === "cousin")
+  const treasurerIn = (run: ReturnType<typeof litRun>) =>
+    roomOf(run).foes.find(({ kind }) => kind === "treasurer")
 
   it("comes for the gold that lies about, and takes it", () => {
     const run = withGold()
-    playUntil(run, () => (cousinIn(run)?.purse ?? 0) >= 60)
+    playUntil(run, () => (treasurerIn(run)?.purse ?? 0) >= 60)
     expect(roomOf(run).loot).toEqual([])
   })
 
   it("gives all of it back when he is felled", () => {
     const run = withGold()
-    playUntil(run, () => (cousinIn(run)?.purse ?? 0) >= 60)
-    const cousin = cousinIn(run)
-    if (!cousin) throw new Error()
-    hurtFoe(run, cousin, 1000, 1)
+    playUntil(run, () => (treasurerIn(run)?.purse ?? 0) >= 60)
+    const treasurer = treasurerIn(run)
+    if (!treasurer) throw new Error()
+    hurtFoe(run, treasurer, 1000, 1)
     const lies = roomOf(run).loot.reduce((sum, { value }) => sum + value, 0)
     expect(lies).toBeGreaterThanOrEqual(60)
   })
@@ -90,14 +90,14 @@ describe("cousin Grabbeth", () => {
   it("leaves with it if nobody stops him, and brings it to the next room", () => {
     const run = withGold()
     const { lostFoes } = roomOf(run)
-    playUntil(run, () => (cousinIn(run)?.purse ?? 0) >= 60)
-    playUntil(run, () => !cousinIn(run), {}, 3000)
-    expect(run.candles.cousin.purse).toBe(60)
+    playUntil(run, () => (treasurerIn(run)?.purse ?? 0) >= 60)
+    playUntil(run, () => !treasurerIn(run), {}, 3000)
+    expect(run.candles.treasurer.purse).toBe(60)
     expect(roomOf(run).lostFoes).toBe(lostFoes)
     // A room that he has been to is done with. In another one he is back.
-    run.candles.cousin.seen = []
+    run.candles.treasurer.seen = []
     scatterGold(run, 10, run.hero.x + 620, run.hero.y - 40)
-    playUntil(run, () => (cousinIn(run)?.purse ?? 0) >= 60)
+    playUntil(run, () => (treasurerIn(run)?.purse ?? 0) >= 60)
   })
 
   it("comes in clear of a ceiling that slants", () => {
@@ -111,10 +111,10 @@ describe("cousin Grabbeth", () => {
       ),
     )
     room.grid = grid
-    playUntil(run, () => !!cousinIn(run))
-    const cousin = cousinIn(run)
-    if (!cousin) throw new Error()
-    const { left, right, top, bottom } = boxOf(cousin)
+    playUntil(run, () => !!treasurerIn(run))
+    const treasurer = treasurerIn(run)
+    if (!treasurer) throw new Error()
+    const { left, right, top, bottom } = boxOf(treasurer)
     for (let x = left; x <= right; x += 1) {
       for (let y = top; y < bottom; y += 1) {
         expect(isStoneAt(grid, x, y)).toBe(false)
@@ -126,7 +126,7 @@ describe("cousin Grabbeth", () => {
     const run = withGold()
     roomOf(run).fallen = []
     play(run, {}, 600)
-    expect(cousinIn(run)).toBeUndefined()
+    expect(treasurerIn(run)).toBeUndefined()
   })
 })
 

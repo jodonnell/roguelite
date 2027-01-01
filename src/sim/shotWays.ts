@@ -17,7 +17,7 @@ import { knockHoop } from "./foes/hundredwightRing"
 import { hop } from "./foes/mothball"
 import { lordShotOf } from "./lords/shots"
 import { tell } from "./furniture/piece"
-import { payBack, sendHeirloomBack } from "./hunter/coins"
+import { payBack, sendKeepsakeBack } from "./hunter/coins"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
@@ -209,7 +209,7 @@ export const sendBack = (
 ): boolean => {
   if (shot.look === "chick") return hitBack(run, shot)
   if (shot.look === "clapper") return sendHome(run, shot)
-  if (shot.look === "heirloom") return sendHeirloomBack(run, shot)
+  if (shot.look === "keepsake") return sendKeepsakeBack(run, shot)
   const part = lordShotOf(shot.look)?.batted
   if (part) bat(run, shot, part)
   else if (shot.look === "hoop") knockHoop(run, shot)
