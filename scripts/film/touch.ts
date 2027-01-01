@@ -84,7 +84,7 @@ const inMoods = (
       run.events = []
       run.shots = []
       // The last step of each kind is the one to film, with `--every=30`.
-      const since = Math.max(0, at - 2)
+      const since = Math.max(0, at - 5)
       const which = Math.min(kinds.length - 1, Math.floor(since / SHOWN_FOR))
       const room = run.rooms[run.at]
       room.foes = all[which].map((look, i) => {
