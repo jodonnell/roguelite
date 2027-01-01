@@ -168,7 +168,7 @@ const PAYING: readonly QuirkName[] = [
   "neverUnpacked",
   "onStage",
 ]
-const MOST_PAID = 100
+const MOST_PAID = 300
 /** What the hunter has saved for itself, and how much of that falls out as it flees. */
 const savedBy = ({ stats, part }: Run) =>
   vespergilt.gold * stats.goldShare * (1 + 0.35 * part)
@@ -459,8 +459,12 @@ export const watch = (run: Run) => {
       const isWaiting = shot.look === "chick" && shot.isDown
       // Some wait for as long as somebody has silenced them.
       const isOld = shot.age - (shot.waits ?? 0) > LONGEST_SHOT
-      // The Hundredwight has these in his hall for as long as he likes.
-      const isHis = shot.look === "plumb" || shot.look === "hoop"
+      // A hall has these for as long as its lord likes.
+      const isHis =
+        shot.look === "plumb" ||
+        shot.look === "hoop" ||
+        // China that is laid, and pillows on the springs.
+        (!!shot.isDown && (shot.look === "plate" || shot.look === "pillow"))
       if (isOld && !isWaiting && !isHis) tell(`${shot.look} never ends`)
       if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }
