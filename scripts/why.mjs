@@ -7,7 +7,8 @@
  *
  * After `--`, `--root=../other` measures another copy of the game, `--json=file` keeps
  * it all, `--most=12` is how many hits of a fight are looked at, and `--shoot=folder`
- * keeps a picture of each hit, 6 steps before it, as it lands, and 8 steps after it.
+ * keeps a picture of each hit, 6 steps before it, as it lands, and 14 steps after it, and
+ * looks at no other steps: its tables say nothing then.
  *
  * "Clear" is how far it is in light and color from what is right around it, for each bit
  * of unevenness there: under 1 it is lost. "Rivals" is how much of the picture catches
