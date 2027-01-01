@@ -8,11 +8,61 @@ something; the time between two frames doesn't. **Nobody has measured any of thi
 `npm run speed` builds the game, and a bot plays it in a browser. `npm run speed load`, `frames`, `scenes`, `pages`, `heirs` or `hour` does one part of it:
 `scenes` plays all five parts, each lord, a siege and the hunter, `pages` turns the pages between two runs, and `--why` tells what slow frames were busy with.
 Put `--` before the options: `npm run speed scenes -- --why --only=siege`. In `scenes` and `pages` the drawing isn't waited for, so they count the script alone.
-`--candles` lights all ten, `--slow=4` slows the processor of the page down, and `--seen` shows the window. Two runs differ by a tenth, slowest frames by
+`--hero=warhorse` plays the scenes with another hero. `--candles` lights all ten, `--slow=4` slows the processor of the page down, and `--seen` shows the window. Two runs differ by a tenth, slowest frames by
 half: measure twice. With `--slow`, threads that paint and the drawing itself stay as fast as they were.
 
 `e2e/speed.spec.ts` keeps limits that don't depend on a computer: 2 MB loaded, 60 draws and 1 MB sent in a still frame, and
 450 MB on the graphics card as a run begins.
+
+## Round 9: a quiet frame draws little again
+
+Before is main at 5b87813b, merged into this branch. Both were measured on the same computer.
+
+| What                                                      | Before   | After    |
+| --------------------------------------------------------- | -------- | -------- |
+| Draws of a quiet frame in the porch                       | 60 to 66 | 35 to 38 |
+| Limit in `e2e/limits.spec.ts`                             | 70       | 40       |
+| Draws in a siege, middle                                  | 73       | 59       |
+| Draws in the room with the most foes, middle              | 125      | 111      |
+| Frame of the first blow after more than a minute of quiet | 21 ms    | 12 ms    |
+
+The first blow was measured once each, and as the script alone.
+
+**Mended**
+
+- **Sparks and marks:** the eight layers with one unseen spark draw it in the first frame only, and then nothing until there is something. Their sheets stay on the graphics card, which would let go of them after a minute. That is now in one place, `src/draw/particles.ts`.
+- **The bars of lords who aren't there** were drawn in each frame, fully clear: 9 draws, and two masks for each of the three. Their glass is still kept ready. So was the veil over the first room, which covers the whole picture.
+- **Combs of ice and glints** had a draw each. They are drawn with all else now.
+- **The first blow did stutter,** also before this round: the streak behind the blade needed a shader of its own, which was made right then. Now it needs none.
+
+**The thickest fights,** middle and 1 in 100 in ms of script. New are the war horse and the magpie, and "crowd", the room with the most foes of five castles:
+
+| Fight                 | Round 8    | Main       | Now        |
+| --------------------- | ---------- | ---------- | ---------- |
+| Siege, Bellguard      | 7.0 and 43 | 5.9 and 50 | 6.0 and 39 |
+| Crowd, Bellguard      | 7.1 and 43 | 7.6 and 44 | 7.3 and 41 |
+| Siege, war horse      |            | 6.5 and 51 | 6.1 and 40 |
+| Crowd, war horse      |            | 6.7 and 56 | 7.1 and 53 |
+| Siege, magpie         |            | 7.5 and 44 | 6.9 and 36 |
+| Crowd, magpie         |            | 7.0 and 46 | 7.5 and 41 |
+| Crowd, 4 times slower |            | 60 and 209 | 55 and 191 |
+
+Two runs differ by as much as most of these do. So what came since costs nothing that can be measured: marks of hits, rings and arrows, the darkened picture, rooms that step back, and the horse on four legs. The gain of this round is in what the graphics card is asked for, which this computer
+can't time. All are higher than in round 8's report, also for round 8's own code: the computer is slower today, and a scene that is played alone begins while much is still being painted.
+
+**The pages** cost what they did in round 8. The hen seemed slower as she opens, 10 against 7 ms, but side by side it was 9.6 and 9.0 on average.
+
+**Left alone, and why**
+
+- **Pixi sorts all that is drawn anew in each frame,** 1.7 of 8.5 ms in a crowd. It has to as soon as one drawing changes, and some 30 are wiped in every frame, most of them empty. I tried not to wipe the empty ones: 0.1 to 0.5 of 3.5 ms in a quiet room. In a fight something always changes.
+- **The health bar takes 6 draws** for its two masks. To cut its glass to size instead would be more code for nothing that is felt.
+
+**What is weak:** with the processor 4 times slower, the thickest fight runs at less than 20 frames a second. No single cause stands out. In the other fights 1 frame in 15 to 20 takes more than 17 ms on this computer.
+
+**For a person to judge:** stand still for over a minute, and then strike. Nothing should stumble.
+
+**Changed outside the job:** `src/draw/marks/view.ts`, `src/draw/sparks/pieces.ts`, `hud.ts`, `view.ts`, `furniture/combs.ts`, `furniture/glints.ts` and `glass/streaks.ts` in `src/draw/`. In `test/bot/scenes.ts` the bot now takes one of three cards. It threw them away in each step, so the game laid
+them out each time, and the numbers for the hunter in round 8 may be too high.
 
 ## Round 8: pages between runs, and the castle that is built for each
 
@@ -317,3 +367,4 @@ here, all screens of a room are kept at once. What could be better there:
 | 6     | b91dbe7  | 2.0 s        | 6.1 to 7 s          | 9.2 and 30.1 ms                        | 472 MB, ten heirs    | what is seen is painted first, and the graphics card forgets what is far away: see above                                                |
 | 7     | d69042d  | 1.8 to 1.9 s | 6.1 to 6.6 s        | 6.8 and 44.2 ms                        | 434 MB, ten heirs    | memory of pictures: see above                                                                                                           |
 | 8     | 4567aa0a | 2.3 to 2.4 s | 7.1 s               | 4.8 and 26 ms in a siege, script alone | 420 MB, thirty heirs | castles, pages and a hall: see above                                                                                                    |
+| 9     | 5b87813b | not measured | not measured        | 6.0 and 39 ms in a siege, script alone | not measured         | draws of a quiet frame, first blow                                                                                                      |
