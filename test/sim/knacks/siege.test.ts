@@ -61,22 +61,33 @@ const besieged = (hero: HeroName, seed: number, part = 0): Run => {
 const isInRoom = (run: Run, { x, y }: Readonly<{ x: number; y: number }>) =>
   run.rooms[run.at].screens.some((one) => isSameScreen(one, screenAt(x, y)))
 
-/** Nobody is in stone, or outside of the room. */
-const checkAll = (run: Run, at: number) => {
+/** What is wrong, if somebody is in stone or outside of the room. */
+const troubleIn = (run: Run, at: number): string | null => {
   const { grid } = run.rooms[at]
-  expect(run.at).toBe(at)
-  for (const body of [run.hero, ...run.rooms[at].foes]) {
-    const { left, right, top, bottom } = boxOf(body)
-    expect(left).toBeGreaterThanOrEqual(0)
-    expect(top).toBeGreaterThanOrEqual(0)
-    expect(right).toBeLessThanOrEqual(grid[0].length * CELL)
-    expect(bottom).toBeLessThanOrEqual(grid.length * CELL)
-  }
-  expect(isInWall(run.hero, grid)).toBe(false)
+  if (run.at !== at) return `the hero is in room ${run.at}`
+  const outside = [run.hero, ...run.rooms[at].foes].map(boxOf).find(
+    ({ left, right, top, bottom }) =>
+      // Written so that what isn't a number is outside too.
+      !(
+        left >= 0 &&
+        top >= 0 &&
+        right <= grid[0].length * CELL &&
+        bottom <= grid.length * CELL
+      ),
+  )
+  if (outside) return `somebody is outside, at ${JSON.stringify(outside)}`
+  if (isInWall(run.hero, grid)) return "the hero is in a wall"
   // Right at one, it may be off by what a number leaves out.
   const { left, right, top, bottom } = boxOf(run.hero)
   const box = { left: left + 0.01, right: right - 0.01, top, bottom }
-  expect(siegeIn(run).gates.some((gate) => overlaps(gate, box))).toBe(false)
+  const isInGate = siegeIn(run).gates.some((gate) => overlaps(gate, box))
+  return isInGate ? "the hero is in a gate" : null
+}
+
+/** It is asked for after each step: `expect` itself would take half of the time. */
+const checkAll = (run: Run, at: number) => {
+  const trouble = troubleIn(run, at)
+  if (trouble) throw new Error(trouble)
 }
 
 /** Where the slope ends below that somebody stands on, if it is one. */
