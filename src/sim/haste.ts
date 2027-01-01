@@ -2,6 +2,7 @@ import type { Body, Direction } from "./body"
 import { CELL, type Grid, hasSpikes } from "./grid"
 import type { Hero } from "./hero"
 import { isHere } from "./hunter/hunter"
+import { luckyHere } from "./lucky/lucky"
 import { isWon } from "./room"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
@@ -34,6 +35,7 @@ const isQuiet = (run: Run): boolean => {
     isWon(room) &&
     room.siege?.state !== "shut" &&
     !isHere(run) &&
+    !luckyHere(run) &&
     !room.traps.some(({ isSpent, isAsleep }) => !isSpent && !isAsleep)
   )
 }

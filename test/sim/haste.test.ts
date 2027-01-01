@@ -9,6 +9,8 @@ import { releaseHunter } from "@/src/sim/hunter/stepHunter"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
+import { luckWith, luckyOf } from "./lucky/chases"
+import { placeLucky } from "@/src/sim/lucky/stepLucky"
 import { runIn } from "./play"
 
 const wide = (floor: string) =>
@@ -114,6 +116,15 @@ describe("nobody is hasty", () => {
     if (!run.hunter) throw new Error("There is no hunter")
     run.hunter.room = run.at
     run.hunter.mood = "hunts"
+    play(run, 1, { right: true })
+    expect(run.hero.haste).toBe(0)
+  })
+
+  it("while it hunts the lucky one, and both are as fast as ever", () => {
+    const run = inRoom()
+    expect(isHasty(run)).toBe(true)
+    placeLucky(run, luckWith("biter"))
+    Object.assign(luckyOf(run), { room: run.at, mood: "flees" })
     play(run, 1, { right: true })
     expect(run.hero.haste).toBe(0)
   })
