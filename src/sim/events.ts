@@ -1,6 +1,7 @@
 import type { Direction } from "./body"
 import type { CandleName } from "./candles"
 import type { DeedName } from "./deeds"
+import type { Feller } from "./feller"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
@@ -150,6 +151,9 @@ export type GameEvent = Readonly<
         damage: number
         /** The number of the foe that has hit it, or that has thrown what did. */
         foe?: number
+        /** Who or what did it, and what flew, if that was something thrown. */
+        by?: Feller | null
+        shot?: ShotLook
       }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }

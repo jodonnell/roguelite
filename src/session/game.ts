@@ -56,6 +56,7 @@ import {
   partBehind,
 } from "./places"
 import { OPENING } from "./opening"
+import type { Recorder } from "./replay/recorder"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
 import {
   isRackPlace,
@@ -171,6 +172,8 @@ type GameOptions = Readonly<{
   seed: number
   /** Which day it is, as in 2031-04-09. */
   today?: () => string
+  /** Writes down each run, if it is there. */
+  recorder?: Recorder
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -232,6 +235,7 @@ export const createGame = ({
   storage,
   seed,
   today = () => "2031-04-09",
+  recorder,
 }: GameOptions): Game => {
   const legacy = loadLegacy(storage, seed)
   const titleNow = (): Screen => ({
@@ -270,11 +274,19 @@ export const createGame = ({
     show({ name: "heirs", heirs, chosen: 0 })
   }
 
+  /** Starts a run that is played, and not only looked at. */
+  const startOwn: typeof startRun = (options) =>
+    recorder ? recorder.starts(options, startRun) : startRun(options)
   /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
-  const beginRun = (from: Legacy, heir: Heir, part = 0) => {
+  const beginRun = (
+    from: Legacy,
+    heir: Heir,
+    part = 0,
+    start: typeof startRun = startRun,
+  ) => {
     const worn = outfitOf(from.gear)
     const weapon = weaponFor(from.arms, heir.hero)
-    return startRun({
+    return start({
       random: draw(from, 2 ** 32),
       heir,
       levels: { ...from.levels },
@@ -312,7 +324,7 @@ export const createGame = ({
     })
   }
   const nextRun = (heir: Heir, part = 0) => {
-    const run = beginRun(legacy, heir, part)
+    const run = beginRun(legacy, heir, part, startOwn)
     save()
     return run
   }
@@ -377,7 +389,7 @@ export const createGame = ({
       : (openCandles(legacy) as readonly unknown[]).includes(what)
   const visit = (day: string) => {
     const { random, heir, levels, candles, part } = dailyOf(day)
-    const run = startRun({
+    const run = startOwn({
       random,
       heir,
       levels,
@@ -548,13 +560,12 @@ export const createGame = ({
         // On cards and in a talk, the keys for a yes and for back are good as well.
         const isAsked = run.finds.offer !== null || run.folk.talk !== null
         const { jump, down, confirm, back } = buttons
-        stepRun(
-          run,
-          isAsked
-            ? { ...buttons, jump: jump || confirm, down: down || back }
-            : buttons,
-          aim,
-        )
+        const given = isAsked
+          ? { ...buttons, jump: jump || confirm, down: down || back }
+          : buttons
+        recorder?.steps(run, given, aim)
+        stepRun(run, given, aim)
+        recorder?.stepped(run)
         const isKept = run.events.some(
           ({ type }) =>
             type === "room" ||
@@ -646,6 +657,7 @@ export const createGame = ({
         (key) => takesPresses && buttons[key] && !before[key],
         aim,
       )
+      recorder?.sees(screen, legacy)
     },
     open(page) {
       if (screen.name !== "title") return

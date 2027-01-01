@@ -13,6 +13,7 @@
     "build": "vite build",
     "sheets": "node scripts/sheets.mjs",
     "film": "node scripts/film.mjs",
+    "replay": "node scripts/replay.mjs",
     "preview": "vite preview",
     "deploy": "scripts/deploy.sh",
     "knip": "knip",

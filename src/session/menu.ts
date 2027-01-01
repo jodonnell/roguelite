@@ -36,6 +36,7 @@ export const OPTION_ROWS = [
   "screen",
   "rumble",
   "bindings",
+  "runs",
   "harm",
   "foes",
 ] as const
@@ -55,6 +56,8 @@ export type Note =
   | { type: "reset" }
   /** The browser wants a key or a click before it fills the screen. */
   | { type: "screenRefused" }
+  /** So many runs are in the file that was just saved. */
+  | { type: "runsSaved"; count: number }
 
 type Page = "options" | "bindings"
 export type TitleChoice =
@@ -111,6 +114,8 @@ type MenuOptions = Readonly<{
   showRumble: () => void
   /** Turns to a page of the game that the title leads to. */
   open?: (page: TitlePage) => void
+  /** Saves the last runs as a file, and then tells how many there are. */
+  saveRuns?: (onSaved: (count: number) => void) => void
 }>
 
 const WAYS = ["left", "right", "up", "down"] as const
@@ -129,6 +134,9 @@ const isVolume = (row: OptionRow): row is VolumeRow =>
   row === "all" || row === "music" || row === "sounds"
 export const isComfort = (row: OptionRow): row is ComfortRow =>
   (COMFORT_ROWS as readonly string[]).includes(row)
+/** Nothing is chosen in these: they do something. */
+export const isDeed = (row: OptionRow): row is "bindings" | "runs" =>
+  row === "bindings" || row === "runs"
 
 const names = Object.keys(NO_BUTTONS) as (keyof Buttons)[]
 const isOfGame = (name: keyof Buttons) =>
@@ -146,6 +154,7 @@ export const createMenu = ({
   setListener,
   showRumble,
   open,
+  saveRuns,
 }: MenuOptions): Menu => {
   let page: Page | null = null
   let title: TitleChoice = "begin"
@@ -216,7 +225,12 @@ export const createMenu = ({
   }
   const confirmOption = () => {
     if (option === "bindings") show("bindings")
-    else if (option === "screen") toggleScreen()
+    else if (option === "runs") {
+      saveRuns?.((count) => {
+        note = { type: "runsSaved", count }
+        touch()
+      })
+    } else if (option === "screen") toggleScreen()
     else if (isComfort(option)) {
       const count = COMFORT_CHOICES[option].length
       chooseIn(option, (choiceOf(comfort, option) + 1) % count)

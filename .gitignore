@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 raw_assets
+replays
 release
 test-results
 playwright-report

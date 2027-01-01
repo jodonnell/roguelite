@@ -1,6 +1,7 @@
 import { defineConfig } from "vitest/config"
 import { availableParallelism } from "node:os"
 import { fileURLToPath, URL } from "node:url"
+import { keepReplays, tellVersion } from "./scripts/replay/plugin.ts"
 import { LongestFirst } from "./test/setup/order.ts"
 
 /**
@@ -11,6 +12,7 @@ const HALF_OR_LESS = Math.max(2, Math.floor(availableParallelism() / 2) - 1)
 
 export default defineConfig({
   base: "./",
+  plugins: [tellVersion(), keepReplays()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),
