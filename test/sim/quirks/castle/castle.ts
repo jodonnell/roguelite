@@ -41,7 +41,7 @@ const BEGINS_AT: Partial<Record<QuirkName, number>> = {
   exaggerates: 2,
   hatLover: 3,
   holeInPocket: 8,
-  hearsWaltz: 6,
+  hearsWaltz: 9,
   knocksFirst: 1,
   lateShadow: 3,
   featherlight: 2,
