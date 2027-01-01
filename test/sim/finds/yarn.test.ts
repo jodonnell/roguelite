@@ -7,6 +7,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { MOST_BALLS, sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
+import { foesOf } from "../look"
 
 /*
  * The finds that only the grandmother is offered. Each of them makes something else
@@ -31,7 +32,6 @@ const start = (floor: string, ...finds: FindName[]): Run => {
   }
   return run
 }
-const foesOf = (run: Run) => run.rooms[run.at].foes
 const yarnOf = (run: Run) => run.hero.knack as Yarn
 const lostOf = (run: Run) => foesOf(run).map(({ health }) => HEALTH - health)
 

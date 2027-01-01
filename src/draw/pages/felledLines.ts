@@ -34,6 +34,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   lumbago: "A Lumbago put its back out, and # stubbed a toe for good.",
   moonbob: "A Moonbob swung by. # should have swung away.",
   nobody: "Nobody got #. It is quite true. Look under the bed.",
+  notarantula: "The Notarantula read out what # gets. # got it.",
   omnibus: "An Omnibus came down on #, all volumes at once.",
   overdue: "An Overdue came to collect, and # was the fine.",
   pewter: "A Pewter wanted to sit down, and # was in its place.",
@@ -101,6 +102,7 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
   snore: "# was snored off the roof.",
   upright: "# lay on the wrong half of the bed, under the piano.",
   blot: "# was blotted out in the middle of a sentence.",
+  letters: "# never wrote back. The letters came by themselves.",
   yawn: "# was bored to death, or rather yawned at.",
 }
 

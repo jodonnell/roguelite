@@ -3,7 +3,7 @@ import type { FoeKind } from "@/src/sim/foes/foe"
 import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import type { Box } from "@/src/sim/body"
-import { CELL, type Cell, type Grid } from "@/src/sim/grid"
+import { CELL, type Cell, cellAt, type Grid } from "@/src/sim/grid"
 import {
   gridWith,
   type Picture,
@@ -30,6 +30,7 @@ const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
   organLoft: "windOrgan",
   weighHouse: "moonLine",
   recordHall: "openRecord",
+  lastWill: "familyTree",
 }
 
 /** A number of its own for each castle, from how it is laid out. */
@@ -206,6 +207,15 @@ const greatOf = ({ lordDoors }: Run, room: number, { left, bottom }: Box) => {
 const isOfThePart = (run: Run, room: number) =>
   room !== run.castle.boss && templateOf(run, room).kind !== "hidden"
 
+/** Between two roofs there is no ground, so none is painted under what one falls through. */
+const withoutFoot = (grid: Grid): Grid =>
+  grid.map((cells, row) =>
+    cells.map((cell, column) => {
+      const over = [row - 1, row].map((at) => cellAt(grid, column, at))
+      return over.includes("spikes") ? "empty" : cell
+    }),
+  )
+
 /** What a room is painted from. Rooms with a door between them have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
@@ -216,7 +226,9 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
         scatter(seed, b.charCodeAt(0) + b.length),
     )
   // What has come open since then is drawn over it, so it needn't be painted anew.
-  const { grid, doors } = run.rooms[room].painted ?? run.rooms[room]
+  const { isHigh } = run.rooms[room]
+  const { grid: all, doors } = run.rooms[room].painted ?? run.rooms[room]
+  const grid = isHigh ? withoutFoot(all) : all
   const { template, exits } = run.castle.rooms[room]
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)

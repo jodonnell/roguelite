@@ -82,6 +82,8 @@ export type GameEvent = Readonly<
           /** More foes are about to come, and each of them has come. */
           | "waveComes"
           | "arrived"
+          /** The hero, or a foe, has fallen off a roof. */
+          | "fellOff"
           /** The spikes of a room that is won fold away. */
           | "spikesFold"
           /** The hero has stood still long enough for a harder blow. */
@@ -228,6 +230,8 @@ export type GameEvent = Readonly<
         what: "opens" | "line" | "whole" | "spoon"
         secret: OddmentName
       }
+    /** What the great thing of a room says to who does as its story has it. */
+    | { type: "ownThing"; what: "goesOn" | "found"; words: string }
     /** One of the secrets of the two lowest parts is found out. */
     | { type: "lowSecret"; what: LowName }
     /** What the one who came along from the quilt hills does. */

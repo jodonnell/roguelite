@@ -1,3 +1,4 @@
+import { isAtBeginning } from "@/src/sim/entrance"
 import { rooms as templates } from "@/src/sim/rooms"
 import { shuffled } from "@/src/sim/secrets/places"
 import type { Run } from "@/src/sim/state"
@@ -18,8 +19,8 @@ export const placeLow = (run: Run) => {
   const all = castle.rooms.flatMap(({ template }, room) => {
     const { kind } = templates[template]
     const isOther = kind === "nook" || kind === "hidden" || kind === "boss"
-    const isTold = run.isNew && room === castle.start
-    return isOther || isTold || room === castle.lodger ? [] : [room]
+    const isNotYet = isAtBeginning(run, room)
+    return isOther || isNotYet || room === castle.lodger ? [] : [room]
   })
   let count = 0
   for (const name of shuffled(keeper, names)) {

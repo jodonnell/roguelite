@@ -14,13 +14,11 @@ import { heftOf } from "@/src/sim/stone"
 import { CALM_STEPS } from "@/src/sim/tricks"
 import type { UpgradeName } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
+import { foesOf, isReady } from "../look"
 
 /*
  * What an upgrade that only one hero can have does together with its knack.
  */
-
-const foesOf = (run: Run) => run.rooms[run.at].foes
-const isFree = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
 
 /** A run with such an upgrade, among foes that do nothing. */
 const wearing = (
@@ -133,7 +131,7 @@ describe("grandmother's long look", () => {
     const { health } = other
     play(run, {}, stillFor)
     play(run, { attack: true }, 1)
-    playUntil(run, isFree)
+    playUntil(run, isReady)
     return health - other.health
   }
 
@@ -150,10 +148,10 @@ describe("somebody else's pocket", () => {
       const [foe] = foesOf(run)
       foe.facing = -1
       play(run, { spell: true }, 1)
-      playUntil(run, isFree)
+      playUntil(run, isReady)
       const { health } = foe
       play(run, { attack: true }, 1)
-      playUntil(run, isFree)
+      playUntil(run, isReady)
       return health - foe.health
     }
     expect(stab(1)).toBeGreaterThan(stab(0))

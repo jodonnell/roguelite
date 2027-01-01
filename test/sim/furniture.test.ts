@@ -4,6 +4,7 @@ import { overlaps } from "@/src/sim/body"
 import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
 import { type FurnitureKind, KEEPS_QUIET } from "@/src/sim/furniture/piece"
 import { setFlight } from "@/src/sim/foes/bridegoneWays"
+import { setWill } from "@/src/sim/foes/notarantulaWill"
 import { createFoe } from "@/src/sim/stepFoes"
 import { askedOf, strikeFurniture } from "@/src/sim/stepFurniture"
 import { CELL } from "@/src/sim/grid"
@@ -90,6 +91,13 @@ const inRoom = (kind: FurnitureName) => {
     play(run, {}, 1)
     Object.assign(him, { attack: "pots", mood: "windup" })
     setFlight(him, { on: pieceOf(run).id, rush: 1000 })
+  }
+  // And without her there is nothing to be read.
+  if (kind === "testament") {
+    const her = createFoe("notarantula", 900, CELL * 6, CELL * 15)
+    run.rooms[run.at].foes.push(Object.assign(her, { attack: "write" }))
+    const clause = { thing: "bath", heir: "hero", slot: 0 } as const
+    setWill(her, { page: [{ ...clause, state: "waits", isTied: false }] })
   }
   return run
 }

@@ -1,3 +1,4 @@
+import { frontHall } from "./frontHall"
 import { ironingDay } from "./ironingDay"
 import { dollsHouse } from "./dollsHouse"
 import { chimneyRow } from "./chimneyRow"
@@ -59,6 +60,7 @@ import { theOdds } from "./theOdds"
 import { thimbleWell } from "./thimbleWell"
 import { threeLofts } from "./threeLofts"
 import { topDrawer } from "./topDrawer"
+import { lastWill } from "./lastWill"
 import { toadstools } from "./toadstools"
 import { toothyPassage } from "./toothyPassage"
 import { tooManyDoors } from "./tooManyDoors"
@@ -66,6 +68,7 @@ import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
 import { longRoofs } from "./longRoofs"
+import { wakingRoom } from "./wakingRoom"
 import { weighHouse } from "./weighHouse"
 import { wickWalk } from "./wickWalk"
 import { cloakroom } from "./cloakroom"
@@ -74,6 +77,7 @@ import { pantryDrop } from "./pantryDrop"
 import { bandRoom } from "./bandRoom"
 import { spareRoom } from "./spareRoom"
 import { guardRoom } from "./guardRoom"
+import { longTable } from "./longTable"
 import { longFall } from "./longFall"
 import { soupWell } from "./soupWell"
 import { twoMinds } from "./twoMinds"
@@ -110,6 +114,7 @@ export const rooms = {
   vaneRoof,
   chimneyRow,
   dollsHouse,
+  frontHall,
   ironingDay,
   bellChamber,
   bellRopes,
@@ -184,6 +189,7 @@ export const rooms = {
   threeLofts,
   toadstools,
   topDrawer,
+  lastWill,
   toothyPassage,
   tooManyDoors,
   twinTowers,
@@ -198,6 +204,8 @@ export const rooms = {
   guardRoom,
   weighHouse,
   longRoofs,
+  wakingRoom,
+  longTable,
   quietPlease,
   ovenDoor,
   doubleBed,

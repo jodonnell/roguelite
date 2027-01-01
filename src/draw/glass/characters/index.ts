@@ -1,8 +1,10 @@
 import type { RoomName } from "@/src/sim/rooms"
 import type { Character } from "./character"
+import { frontHall } from "./frontHall"
 import { ironingDay } from "./ironingDay"
 import { dollsHouse } from "./dollsHouse"
 import { chimneyRow } from "./chimneyRow"
+import { dryDock } from "./dryDock"
 import { vaneRoof } from "./vaneRoof"
 import { countingRoom } from "./countingRoom"
 import { writingMachine } from "./writingMachine"
@@ -28,6 +30,7 @@ import { giantTable } from "./giantTable"
 import { longFall } from "./longFall"
 import { pageClimb } from "./pageClimb"
 import { recordHall } from "./recordHall"
+import { lastWill } from "./lastWill"
 import { redPen } from "./redPen"
 import { runOn } from "./runOn"
 import { soupWell } from "./soupWell"
@@ -55,10 +58,12 @@ import { honeyCellar } from "./honeyCellar"
 import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
+import { landing } from "./landing"
 import { laidTable } from "./laidTable"
 import { longRoofs } from "./longRoofs"
 import { longShelves } from "./longShelves"
 import { lostProperty } from "./lostProperty"
+import { longTable } from "./longTable"
 import { longWelcome } from "./longWelcome"
 import { lowGallery } from "./lowGallery"
 import { nearlyThrone } from "./nearlyThrone"
@@ -89,6 +94,7 @@ import { toothyPassage } from "./toothyPassage"
 import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { underTheBed } from "./underTheBed"
+import { wakingRoom } from "./wakingRoom"
 import { wickWalk } from "./wickWalk"
 import { theHem } from "./theHem"
 import { theOdds } from "./theOdds"
@@ -96,9 +102,11 @@ import { tooManyDoors } from "./tooManyDoors"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
+  frontHall,
   ironingDay,
   dollsHouse,
   chimneyRow,
+  dryDock,
   vaneRoof,
   countingRoom,
   writingMachine,
@@ -125,6 +133,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   longFall,
   pageClimb,
   recordHall,
+  lastWill,
   redPen,
   soupWell,
   lateBreakfast,
@@ -152,8 +161,10 @@ export const characters: Partial<Record<RoomName, Character>> = {
   inkDrip,
   jarPantry,
   laidTable,
+  landing,
   longShelves,
   lostProperty,
+  longTable,
   longWelcome,
   lowGallery,
   nearlyThrone,
@@ -185,6 +196,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   twoStairs,
   underTheBed,
   wickWalk,
+  wakingRoom,
   theHem,
   theOdds,
   tooManyDoors,

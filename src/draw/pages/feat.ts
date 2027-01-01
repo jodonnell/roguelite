@@ -1,3 +1,4 @@
+import { roomsSeen } from "@/src/sim/entrance"
 import { backLine } from "@/src/draw/lucky/lines"
 import { wonBackLine } from "@/src/draw/hunter/telling"
 import type { Legacy } from "@/src/sim/legacy"
@@ -15,10 +16,9 @@ const FEW = 3
  * What was near, or better than ever, in a run that is over: a reason to go again.
  * The family has this heir already, as the last. If there is nothing, it is null.
  */
-export const featOf = (
-  { rooms, at, ending, castle, part, seenBefore, hunter, hoard, heir }: Run,
-  family: Legacy["family"],
-): string | null => {
+export const featOf = (run: Run, family: Legacy["family"]): string | null => {
+  const { rooms, at, ending, castle, part, seenBefore } = run
+  const { hunter, hoard, heir } = run
   if (hunter?.isBeaten) {
     const last = hoard.returned.at(-1)
     return wonBackLine(last?.name === heir.name ? last.gold : 0)
@@ -37,7 +37,7 @@ export const featOf = (
   if (part > 0 && before.every((one) => (one.part ?? 0) < part)) {
     return `Nobody before ever came as far as ${parts[part].name}`
   }
-  const seen = seenBefore + rooms.filter(({ isVisited }) => isVisited).length
+  const seen = seenBefore + roomsSeen(run)
   const isFarthest = before.every((one) => one.rooms < seen)
   return before.length >= FEW && isFarthest
     ? `${seen} rooms seen, more than anybody before`

@@ -2,12 +2,16 @@ import { aunt } from "./aunt"
 import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
+import { boot } from "./boot"
+import { bootMat } from "./bootMat"
 import { bubble } from "./bubble"
 import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import { deskBell, ham, pan, pocketWatch, weddingBells } from "./answers"
 import { dangler } from "./dangler"
+import { creaker } from "./creaker"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
@@ -117,6 +121,7 @@ import { knockingWall } from "./knockingWall"
 import { osbertsDoor } from "./osbertsDoor"
 import { osbert } from "./osbert"
 import { gift } from "./gift"
+import { goodLine } from "./goodLine"
 import { greatButton } from "./greatButton"
 import { greatCoin } from "./greatCoin"
 import { greatCake } from "./greatCake"
@@ -125,6 +130,8 @@ import { typeKey } from "./typeKey"
 import { seesaw } from "./seesaw"
 import { chimneyPot } from "./chimneyPot"
 import { oldVane } from "./oldVane"
+import { airFerry } from "./airFerry"
+import { jackdawNest } from "./jackdawNest"
 import { greatDoor } from "./greatDoor"
 import { greatRecord } from "./greatRecord"
 import { bookAhead } from "./bookAhead"
@@ -138,6 +145,7 @@ import { supperHatch } from "./supperHatch"
 import { fallingStar } from "./fallingStar"
 import { farRoof } from "./farRoof"
 import { fullStop } from "./fullStop"
+import { testament } from "./testament"
 import { looseThread } from "./looseThread"
 import { signHere } from "./signHere"
 import { thirstyPot } from "./thirstyPot"
@@ -151,6 +159,8 @@ const everything = () =>
     seesaw,
     chimneyPot,
     oldVane,
+    airFerry,
+    jackdawNest,
     greatCake,
     greatCoin,
     greatButton,
@@ -191,8 +201,9 @@ const everything = () =>
     cauldron,
     chandelier,
     cheese,
+    creaker,
     cork,
-    deskBell: dangler,
+    deskBell,
     diary,
     dinnerGong,
     doorman,
@@ -203,7 +214,7 @@ const everything = () =>
     leadBed,
     leftBehind,
     nobodysLamp,
-    ham: dangler,
+    ham,
     drum,
     elastic,
     flatIron,
@@ -220,12 +231,12 @@ const everything = () =>
     moth,
     mouseTrap,
     nightLamp,
-    pan: dangler,
+    pan,
     ownHouse,
     echoBell,
     thrownBell,
     pennyJam,
-    pocketWatch: dangler,
+    pocketWatch,
     popUp,
     readingPile,
     rose,
@@ -238,6 +249,7 @@ const everything = () =>
     suds,
     supperBell: dangler,
     tallboy,
+    testament,
     thimbles,
     toad,
     towerClock,
@@ -252,7 +264,7 @@ const everything = () =>
     washLine,
     waxLid,
     weatherPair,
-    weddingBells: dangler,
+    weddingBells,
     windChime: dangler,
     whaleTail,
     // These are the parts of secrets: see `src/sim/secrets/`.
@@ -288,6 +300,9 @@ const everything = () =>
     tableForTwo,
     // And these are at home in the two lowest parts: see `src/sim/secrets/low/`.
     bookAhead,
+    boot,
+    bootMat,
+    goodLine,
     catBooks,
     leak,
     pail,

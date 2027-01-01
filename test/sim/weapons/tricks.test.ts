@@ -9,7 +9,7 @@ import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
 import { MEAL } from "@/src/sim/weapons/ways/dachshund"
 import { isBored } from "@/src/sim/weapons/ways/woodpecker"
 import { play, playUntil } from "@/test/sim/play"
-import { apart, EMPTY, HALL, wield } from "./wield"
+import { apart, EMPTY, HALL, stepOut, wield } from "./wield"
 
 /*
  * What a hero does with the attack key is its own, whatever is in its hand. A weapon
@@ -71,8 +71,7 @@ const OWN: Record<HeroName, (weapon: WeaponName) => boolean> = {
   },
   grandmother(weapon) {
     const run = facing(weapon, 2 * CELL)
-    play(run, { dash: true }, 1)
-    playUntil(run, ({ hero }) => hero.move === "free")
+    stepOut(run)
     play(run, { attack: true }, 1)
     return isRiposte(run.hero)
   },
@@ -143,8 +142,7 @@ const TRICKS: Record<WeaponName, () => boolean> = {
   ladle() {
     const run = facing("ladle")
     run.hero.soup = run.stats.ladleful
-    play(run, { dash: true }, 1)
-    playUntil(run, ({ hero }) => hero.move === "free")
+    stepOut(run)
     return pressOnce(run).some(({ type }) => type === "serve")
   },
   net() {

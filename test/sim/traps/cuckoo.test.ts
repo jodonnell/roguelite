@@ -1,10 +1,17 @@
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { hitTraps } from "@/src/sim/stepTraps"
 import { MIDNIGHT } from "@/src/sim/traps/cuckoo"
-import { farOf, middleOf } from "@/src/sim/traps/trap"
+import { middleOf } from "@/src/sim/traps/trap"
 import { play, playUntil } from "../play"
-import { FLOOR, hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
+import {
+  FLOOR,
+  hallWith,
+  isHurt,
+  putFoe,
+  putHero,
+  strikeFar,
+  trapIn,
+} from "./stage"
 import { PLANS } from "./plans"
 
 const start = () => {
@@ -60,9 +67,7 @@ describe("the cuckoo", () => {
 
   it("counts a blow on its weights as a jump", () => {
     const { run } = start()
-    const { x, y } = farOf(trapIn(run))
-    const box = { left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 }
-    hitTraps(run, box, { direction: 1, isPlunge: false, struck: [] })
+    strikeFar(run)
     expect(trapIn(run).count).toBe(1)
   })
 })

@@ -11,6 +11,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
 import { wield } from "./wield"
+import { craftsIn } from "../look"
 
 const WIDE = 40
 const row = (inside: string) => `#${inside.padEnd(WIDE, ".")}#`
@@ -27,8 +28,6 @@ const hall = (high: number, foe = -1) => {
   ].join("\n")
 }
 const holdOf = (run: Run) => craftIn(run.hero, "sloth").hold
-const words = (events: ReturnType<typeof play>) =>
-  events.flatMap((event) => (event.type === "craft" ? [event.what] : []))
 
 /** Up and attack, until it holds on to something. */
 const grab = (run: Run, keys = {}) => {
@@ -58,7 +57,7 @@ describe("the clingy sloth", () => {
     const run = wield("sloth", hall(17))
     const events = play(run, { up: true, attack: true }, 20)
     expect(holdOf(run)).toBeNull()
-    expect(words(events)).toContain("misses")
+    expect(craftsIn(events)).toContain("misses")
   })
 
   it("swings to and fro, never farther from there than its arm", () => {
@@ -148,7 +147,7 @@ describe("the clingy sloth", () => {
     const events = play(run, { right: true }, 12)
     expect(foe.health).toBeLessThan(10_000)
     expect(run.hero.health).toBe(health)
-    expect(words(events)).toContain("kicks")
+    expect(craftsIn(events)).toContain("kicks")
   })
 
   it("lets go as its hero dashes off", () => {

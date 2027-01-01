@@ -39,6 +39,7 @@ const echoBoxIn = (run: Run): Box | undefined => {
 const KEPT: Partial<Record<Foe["kind"], number>> = {
   hundredwight: 150,
   stenotaph: 600,
+  notarantula: 200,
 }
 
 /** What is thought of a foe must not change the foe itself. */

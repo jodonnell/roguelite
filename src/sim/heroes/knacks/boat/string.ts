@@ -1,4 +1,5 @@
 import { sinOf } from "@/src/sim/angles"
+import { smooth } from "@/src/sim/between"
 import type { Body } from "@/src/sim/body"
 import { hasFind, tell } from "@/src/sim/finds/harm"
 import type { Run } from "@/src/sim/state"
@@ -33,8 +34,6 @@ export const turnBack = (run: Run, toss: Toss, { x, y }: Body): boolean => {
   tell(run, "homesickString", { x, y: y - 20 }, 0)
   return true
 }
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** Where it is after so many steps, as the angler goes on meanwhile. */
 export const wayHome = (

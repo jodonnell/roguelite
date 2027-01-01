@@ -7,6 +7,7 @@ import {
   Texture,
 } from "pixi.js"
 import { mix } from "../between"
+import { sendSoon } from "./uploads"
 
 /** One line across a streak: at a blade, from its tip to its hilt. */
 type Edge = Readonly<{ outer: PointData; inner: PointData }>
@@ -108,8 +109,11 @@ export const paintStreaks = () => {
       resource: canvas,
       addressModeU: "repeat",
       autoGenerateMipmaps: true,
+      // The first blow after a long rest would wait for it.
+      autoGarbageCollect: false,
     }),
   })
+  sendSoon([strip.source])
 }
 
 const createRibbon = () => {
@@ -124,6 +128,8 @@ const createRibbon = () => {
     indices.set([at, at + 1, at + 2, at + 1, at + 3, at + 2], i * 6)
   }
   const geometry = new MeshGeometry({ positions, uvs, indices })
+  // By itself, Pixi would make a program for it, and that as the first blow falls.
+  geometry.batchMode = "batch"
   const view = new Mesh({ geometry, texture: strip ?? Texture.WHITE })
   view.visible = false
   return { view, geometry, positions }

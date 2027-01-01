@@ -15,6 +15,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { launch } from "@/src/sim/shots"
 import { PLAIN_STATS, type Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "./play"
+import { isFree } from "./look"
 
 const HALL = `
 ################################
@@ -131,7 +132,6 @@ const putFoe = (run: Run, ahead: number) => {
 }
 const damages = (events: ReturnType<typeof play>) =>
   events.flatMap((event) => (event.type === "foeHit" ? [event.damage] : []))
-const isFree = ({ hero }: Run) => hero.move === "free"
 
 describe("an attack of its own", () => {
   /** Two blows in a row, each its own, and a third thing in the air. */

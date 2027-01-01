@@ -6,7 +6,7 @@ export const bellRopes: RoomTemplate = {
   hasNoWayHome: true,
   name: "The Two Who Don't Speak",
   tale: "They were hung on one rope to save money, and have quarreled ever since.",
-  furniture: { 1: "twinBells", 2: "toyRam" },
+  furniture: { 1: "twinBells", 2: "toyRam", 3: "jackdawNest" },
   picture: String.raw`
 ##############TTTT##############
 ########................########
@@ -17,7 +17,7 @@ export const bellRopes: RoomTemplate = {
 ######/................$.\######
 #####/----...........-----\#####
 ####/......................\####
-###/...o....................\###
+###/...o..............3.....\###
 ##/------..............------\##
 #/............................\#
 #..............................#

@@ -11,7 +11,7 @@ import { gameWith } from "../sheets/hands"
 import { alone, inRoom, put, type Scene } from "./scenes"
 
 /** A bot fights a lord as some hero, and gets up again after each hit. */
-const against =
+export const against =
   (
     hero: HeroName,
     boss: RoomName,

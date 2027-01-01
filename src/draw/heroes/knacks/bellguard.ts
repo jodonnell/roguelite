@@ -8,9 +8,10 @@ import {
   TOLL_STEPS,
 } from "@/src/sim/heroes/knacks/bellguard"
 import { isUnhurried } from "@/src/sim/heroes/knacks/bell/clapper"
+import { isReeling, REELS_STEPS } from "@/src/sim/heroes/knacks/bell/payBack"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
-import { mix, placeOf } from "../../between"
+import { clamp01, mix, placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
 import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
@@ -20,6 +21,8 @@ import { createButter } from "./butter"
 import type { KnackLook } from "./look"
 
 const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
+/** What he gives back is hotter than what he has saved. */
+const EMBER = ["#fff2b8", "#ffb03a", "#ff7a2e"]
 const PALE = ["#fff8e0", "#ffe9a0", "#ffffff"]
 const BRONZE = ["#e39a35", "#b8702c", "#ffcf4a"]
 const BUTTER = ["#ffe27a", "#fff6c8", "#ffd23a"]
@@ -64,6 +67,10 @@ const standing: Glass = [
 ]
 
 const SPARKS = 3
+/** So many bells ring round whoever was paid back, as each blow counts for more then. */
+const REELS = 5
+/** They send out a ring so often. */
+const REELS_EVERY = 20
 /** A bell that slides this fast scrapes. */
 const SCRAPES_FROM = 6
 /** Each foe that is stunned has as many, up to so many foes. */
@@ -138,10 +145,16 @@ export const bellguard: KnackLook = {
       view.visible = false
       return view
     })
+    const reels = Array.from({ length: REELS }, () => {
+      const { view } = createPart(smallBell)
+      view.tint = "#ffb866"
+      view.visible = false
+      return view
+    })
     /** The foes that were stunned by the bell, until they come to themselves. */
     const dazed = new Set<number>()
     const before = new Container({
-      children: [...dazes, ...tolls, ...glints],
+      children: [...dazes, ...reels, ...tolls, ...glints],
     })
     const gauge = createGauge()
     /** How far each toll has come out, and where it hangs, a little late. */
@@ -237,6 +250,25 @@ export const bellguard: KnackLook = {
           if (tolls === 3) waves.peal({ x, y }, 1500, 4, PALE, floor)
           break
         }
+        // All of the blow that he had caught, and the whole foe rings with it.
+        case "paid":
+          waves.peal({ x, y }, 420, 4, EMBER, floor)
+          sparks.crack({ x, y }, { reach: 190, colors: PALE })
+          sparks.glow({ x, y }, 430, "#ff9a3a")
+          sparks.burst(
+            { x, y },
+            {
+              count: 30,
+              inFront: 9,
+              colors: EMBER,
+              vx: facing * 14,
+              vy: -6,
+              speed: 15,
+              size: 36,
+              life: 34,
+            },
+          )
+          break
         case "bounced":
           sparks.crack({ x: x - facing * 44, y }, { reach: 60, colors: PALE })
           break
@@ -342,6 +374,16 @@ export const bellguard: KnackLook = {
           if (stunSteps >= DAZED_FROM) dazed.add(id)
           if (stunSteps === 0) dazed.delete(id)
         }
+        const { reeling } = knack
+        const reeler = run.rooms[run.at].foes.find(
+          ({ id }) => id === reeling?.foe,
+        )
+        if (reeler && reeling && isReeling(knack, run, reeler)) {
+          const left = reeling.until - run.step
+          const above = { x: reeler.x, y: reeler.y - reeler.height / 2 }
+          if (left % REELS_EVERY === 0)
+            waves.peal(above, 150, 1, EMBER, reeler.y)
+        }
         const { x, y, vx } = run.hero
         hums *= 0.9
         butter.step(run, knack)
@@ -365,7 +407,9 @@ export const bellguard: KnackLook = {
           x: mix(hung.x, target.x, 0.42),
           y: mix(hung.y, target.y, 0.42),
         }
-        shines = mix(shines, SHINES[knack.tolls], 0.2)
+        const isOwing = knack.owed > 0
+        shine.tint = isOwing ? "#ff8a2e" : "#ffb93a"
+        shines = isOwing ? 1 : mix(shines, SHINES[knack.tolls], 0.2)
         swing = mix(swing, -vx * 0.035, 0.2)
       },
       draw(run, alpha) {
@@ -423,7 +467,24 @@ export const bellguard: KnackLook = {
           one.rotation = time * 0.08
         })
         const { foes } = run.rooms[run.at]
-        const all = foes.filter(({ id }) => dazed.has(id))
+        const reeling = foes.find((foe) => isReeling(knack, run, foe))
+        reels.forEach((one, i) => {
+          one.visible = !!reeling
+          if (!reeling) return
+          const turn = time * 0.09 + (i / REELS) * Math.PI * 2
+          const depth = Math.sin(turn)
+          const at = placeOf(reeling, alpha)
+          one.position.set(
+            at.x + Math.cos(turn) * (reeling.width * 0.45 + 26),
+            at.y - reeling.height - 30 + depth * 16,
+          )
+          const left = (knack.reeling?.until ?? 0) - run.step
+          // They come out after the blow, or they would hide how hard it was.
+          const size = clamp01(Math.min(REELS_STEPS - left, left) / 10)
+          one.scale.set((1.15 + depth * 0.25) * size)
+          one.rotation = Math.sin(time * 0.5 + i * 1.7) * 0.5
+        })
+        const all = foes.filter((foe) => dazed.has(foe.id) && foe !== reeling)
         dazes.forEach((one, i) => {
           const foe = all[Math.floor(i / SPARKS)]
           one.visible = !!foe

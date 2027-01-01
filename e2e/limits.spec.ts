@@ -22,11 +22,10 @@ declare const probe: {
  */
 const MOST_LOADED = 5.5e6
 /**
- * What a frame draws in a room where nothing happens. It was 18. Now it is about 65: each
- * kind of spark, smoke and mark has a layer that is always drawn, so that the first blow
- * doesn't stutter, and rooms and furniture have many sheets of glass.
+ * What a frame draws in a room where nothing happens. It was 18, and 65 once. About 35
+ * are left: the sheets of glass of the room, and the bar of the health with its masks.
  */
-const MOST_DRAWS = 70
+const MOST_DRAWS = 40
 /** What such a frame sends to the graphics card. It was 0.1 MB. */
 const MOST_SENT = 1e6
 /** What the graphics card holds. It was 240 MB. */
@@ -60,7 +59,7 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   await page.addInitScript(countPages)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
   // The windows that teach the first heir draw more, and are there only once.
-  // This castle begins in a porch. Something in other first rooms never keeps still.
+  // In the front hall, where it begins, nothing moves once its door is shut.
   await bringOldFamily(page, 8)
   await page.goto("/?debug&seed=8")
   await expect(page.locator("html[data-started]")).toBeAttached()

@@ -1,3 +1,4 @@
+import type { OwnThing } from "./secrets/ownThings"
 import type { Left } from "./leftBehind"
 import type { Attraction, LastCastle } from "./attractions"
 import type { Box } from "./body"
@@ -63,6 +64,8 @@ export type Room = {
   leaves: Leaf[]
   /** What a Rubric has rubbed out of its ledges. */
   rubbed?: readonly Rubbed[]
+  /** How far one has come with what its great thing keeps: see `ownThings.ts`. */
+  own?: OwnThing
   isVisited: boolean
   /**
    * How far its color has come back: from 0, all charcoal, to 1, painted. It has
@@ -90,6 +93,10 @@ export type Room = {
   clearing: Clearing | null
   /** What is right before the great door of a lord, if there is one: see `lordDoors.ts`. */
   threshold: Box | null
+  /** There is nothing between its floors but air, and one falls off: see `falls.ts`. */
+  isHigh: boolean
+  /** Where the hero last stood firmly in it, if it is high. */
+  firm: Readonly<{ x: number; y: number }> | null
   /** The cells that have spikes, until those fold away. */
   spikes: readonly Readonly<{ column: number; row: number }>[]
 }

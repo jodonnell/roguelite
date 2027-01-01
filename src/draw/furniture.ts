@@ -106,6 +106,7 @@ export const createFurnitureView = (
       }
     },
     hold(part) {
+      combs.hold(part)
       for (const one of still.values())
         for (const place of one.places) place.tint = heldTint(part * one.part)
     },

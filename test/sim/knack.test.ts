@@ -7,6 +7,7 @@ import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "./play"
+import { foeOf } from "./look"
 
 type Probe = { of: "bellguard"; told: string[] }
 
@@ -50,7 +51,6 @@ const HALL = `
 ##################
 `
 const toldOf = (run: Run) => (run.hero.knack as unknown as Probe).told
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 const start = () => {
   const run = runIn(HALL)
   run.hero.safeSteps = 10_000

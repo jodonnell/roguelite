@@ -45,8 +45,10 @@ const MOST_FALL = 0.95
 /** How much of that it takes away again, from all colors alike. */
 const TAKEN = 0.6
 
-/** How much of its color a room loses in a fight, and how dark and how even it gets. */
-const HELD = { duller: "0.42", darker: "0.8", flatter: "1.7" }
+/** How deep the color of a room gets in a fight, and how its light is pressed together. */
+const HELD = { deeper: "0.12", lift: "1.7", flatter: "5.", darker: "0.2" }
+/** So much of that goes for what is solid, which has to be seen. Lips keep all. */
+const SOLID_HELD = "0.55"
 
 /** How far the world outside goes with the camera, at most. */
 const FAR_PACE: Record<FarPart, number> = { sky: 0.07, land: 0.2 }
@@ -87,15 +89,16 @@ uniform sampler2D uAir;
 uniform float uFall;
 uniform float uHeld;
 
-// While there is a fight the glass holds its breath: it keeps little of its color, and
-// what is bright in it comes down the most. What fights throws light of its own on it.
+// While there is a fight the glass holds its breath: it keeps its color, so that the room
+// is no dead one, but what is bright in it comes down, and the more the brighter it is.
+// What fights throws light of its own on it.
 vec3 held(vec3 color, float part) {
   float gray = dot(color, vec3(.3, .55, .15));
-  vec3 night = gray * vec3(.84, .92, 1.2);
-  // Beyond 1 it only gets darker, and loses the rest of its color.
-  float more = max(0., part - 1.);
-  vec3 calm = mix(color, night, ${HELD.duller} + .4 * more) * (${HELD.darker} - .35 * more);
-  return mix(color, calm / (1. + ${HELD.flatter} * gray), min(part, 1.));
+  // Deeper, as thick glass is, where it would only be gray. What is brighter than
+  // something else stays so, or a moon would be darker than its sky.
+  vec3 deep = max(vec3(0.), mix(vec3(gray), color, 1. + ${HELD.deeper}));
+  deep *= ${HELD.lift} / (1. + ${HELD.flatter} * gray);
+  return mix(color, deep, min(part, 1.)) * (1. - ${HELD.darker} * max(0., part - 1.));
 }
 
 // Light in the air is known for where a place is seen from right before it.
@@ -191,7 +194,9 @@ void main() {
     isFront
       ? ""
       : `// The lips of floors and ledges are needed, and stay as they are.
-  color = held(color, uHeld * (1. - uSpan.w * smoothstep(.76, .84, pane.b)));`
+  float solid = smoothstep(.76, .84, pane.b);
+  float lip = smoothstep(.94, .98, pane.b);
+  color = held(color, uHeld * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip)));`
   }
 
   vec2 slope = texture(uDetail, vPart).rg - .5;

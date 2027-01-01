@@ -5,6 +5,8 @@ import { calmFoe, runWith } from "./odd"
 describe("green fingers", () => {
   const withFlower = () => {
     const run = runWith("greenFingers")
+    // For a first heir, no Candleback that falls spills its candle.
+    run.gone = 0
     const foe = calmFoe(run)
     Object.assign(foe, { x: run.hero.x + 120, health: 1 })
     play(run, { attack: true }, 1)

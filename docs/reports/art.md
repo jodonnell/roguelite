@@ -179,22 +179,64 @@ The sheets of rooms had stopped working, as the hunter in them looked for ways o
 That is without what Pixi takes to draw it, and two runs differ by as much as before and after do. With that it was 4.3 to 5.4, and is
 3.8 to 6.0. To paint all emblems takes 780 instead of 646 ms of a worker, once. The wardrobe takes 0.44 to 0.48 instead of 0.54 to 0.69.
 
+## The seventh round
+
+Everything that was added for clear reading, looked at together: 25 fights of bots in all parts, and seven of the lords. The edges, the
+red of what hurts and the lips do their work. What was wrong was around them. The worst ten, left before and right now:
+
+![Parts 1 and 2](../shots/art-7/fights-1-2.jpg)
+![Parts 3, 4 and 5](../shots/art-7/fights-3-4-5.jpg)
+![Lords](../shots/art-7/lords.jpg)
+
+| Was wrong                                                                  | Now                                                                  |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Rooms were gray or black in a fight, and each part looked like the others  | The color stays. Dark glass comes up, and bright glass comes down    |
+| Great solid things, such as the green hill, were louder than foes          | They hold back by half as much as walls, and their lips not at all   |
+| The shape in the soot was the palest and largest thing in its room         | Less than half of its light until the room is won                    |
+| Shut gates shone in blue and gold all through a fight                      | They shine as they slam, and then step back. Their locks stay bright |
+| "The gates are shut!" said what the gates, a sound and the map say         | Once in a run                                                        |
+| The combs of furniture were whiter than any ledge                          | The same ice as ledges have                                          |
+| A ring at each foe that fell looked like the new one where something lands | No ring for that, and slimmer ones elsewhere                         |
+| Lamps in the halls were brighter than the lord                             | Half of their light until the lord is beaten                         |
+| The posts of the Bridegone glowed in the cream of the hero                 | Dark amber, and the violet chimneys are calmer                       |
+| A ledge hid the name of the Bridegone                                      | Dark glass behind each name, and it fades less                       |
+
+`npm run clear`, before and after, with the "lit" way of foes-clear in both:
+
+| What is measured                | Before | After |
+| ------------------------------- | ------ | ----- |
+| Foes that are lost              | 12%    | 12%   |
+| The same, in a wind-up          | 7%     | 6%    |
+| The same, as they strike        | 14%    | 13%   |
+| The hero, lost                  | 9%     | 9%    |
+| How clear a foe is              | 3.02   | 2.86  |
+| Middle brightness of four rooms | 13–16  | 23–28 |
+
+So color costs a little of how far a foe stands out, and no foe is lost by it. Jars needed nothing more, as "lit" had darkened them
+meanwhile. The standard has a chapter on fights now.
+
 ## What is weak, and what it should become
 
 The weakest first.
 
-1. **The marks on the large map are plain paint** on rooms of glass: the gate, the basket, the jaws and the arrows. They are easy to
+1. **Guards with a cyan ring and gold balls** are as loud as what hurts, and four of them fill a room. That is for foes-clear.
+2. **Flour and other large clouds of a hero** are the brightest thing in a fight, and lie over foes.
+3. **`chimneyRow`, `twinTowers` and `bookStairs`** still lose a foe in four or five looks.
+4. **The marks on the large map are plain paint** on rooms of glass: the gate, the basket, the jaws and the arrows. They are easy to
    read, so they should be painted without losing that.
-2. **Two rooms of paper** are still a little over the 75 of the standard once they are won: `quietPlease` has 79, and `writingMachine` 78. In a fight `writingMachine` has 37, where 35 is the most.
-3. **Hundredwight is blue before a blue window,** and only his outline and his light part him from it. Another sky would help more than
+5. **Two rooms of paper** are still a little over the 75 of the standard once they are won: `quietPlease` has 79, and `writingMachine` 78. In a fight `writingMachine` has 37, where 35 is the most.
+6. **Hundredwight is blue before a blue window,** and only his outline and his light part him from it. Another sky would help more than
    less light.
-4. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
-5. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
-6. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
-7. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
+7. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
+8. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
+9. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
+10. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
 
 ## What a person should judge
 
+- On the TV: whether rooms have enough color in a fight now, or too much. It is one line, `HELD` in `src/draw/glass/scene.ts`: a
+  smaller `lift` is darker.
+- Whether one misses the ring at a foe that falls (`src/draw/effects/falls.ts`), and the words at the gates.
 - Whether lighting an upgrade is a joy, or too much by the thirtieth time: `light()` in `src/draw/pages/hen/feather.ts`.
 - Whether the gold diamond at the frame is understood as "there is more to buy out there".
 - Whether the lords of ink are seen soon enough: `INKED` in `src/draw/oldLords.ts`.
@@ -227,6 +269,8 @@ The weakest first.
 
 ## Changed outside of my job
 
+- Seventh round, looks only: `src/draw/siege.ts`, `hangings.ts`, `hud.ts`, `furniture.ts`, `furniture/` (`combs.ts`, `flue.ts`,
+  `washLine.ts`, `sootShape.ts`), `effects/falls.ts` and `sparks/sparks.ts`.
 - Sixth round: `src/draw/pages/` (`upgrades.ts`, `wardrobe.ts`, `rack.ts`, `tag.ts`, `hen/`), `src/draw/hud/map.ts` and
   `wholeMap.ts`, `src/draw/oldLords.ts`, `furniture/greatScales.ts` and `castleEyes.ts`: looks only, but for feathers that stay shut
   at the edge.

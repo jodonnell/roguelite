@@ -104,10 +104,10 @@ const charges = SIDES.flatMap((way) => [
   plan({ way, dashAt: 1, attackAt: 17 }),
   plan({ way, dashAt: 1, turnAt: 18, after: -way, attackAt: 24 }),
 ])
-const tolls = [plan({ castAt: 0, attackAt: 2 })]
-const guardOnGround: readonly Plan[] = [...charges, ...tolls]
+export const TOLL = plan({ castAt: 0, attackAt: 2 })
+const guardOnGround: readonly Plan[] = [...charges, TOLL]
 const guardInAir: readonly Plan[] = [
-  ...tolls,
+  TOLL,
   ...SIDES.map((way) => plan({ way, dashAt: 1 })),
 ]
 
@@ -154,7 +154,7 @@ const lunges = [1, -1, 0].flatMap((way) => [
   plan({ way, after: 0, turnAt: 8, attackAt: 9 }),
 ])
 const ripostes = [1, -1, 0].flatMap((way) =>
-  [0, 5].flatMap((dashAt) => [
+  [0, 5, 10].flatMap((dashAt) => [
     plan({ way, dashAt, attackAt: dashAt + 5 }),
     plan({ way, dashAt, attackAt: dashAt + 14 }),
   ]),

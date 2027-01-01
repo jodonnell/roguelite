@@ -291,6 +291,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     disc(-7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
     disc(7, -14, 3, 3, gold, { outer: 2, light: 1.4 }),
   ],
+  /** The dome of a dinner for one. */
+  butlerfly: ([, plum, , bow, metal]) => [
+    disc(0, -31, 5, 5, bow, { outer: 3, light: 1.3 }),
+    {
+      points: [-23, -4, -20, -18, -10, -27, 10, -27, 20, -18, 23, -4],
+      colors: [metal],
+      outer: 4,
+      light: 1.25,
+    },
+    brim(plum, 27),
+  ],
   /** A little weight, which is quite enough for a hat. */
   /** A stovepipe that got shorter. */
   bridegone: ([, lining, flower, pipe]) => [
@@ -302,6 +313,25 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: (_, y) => (y > -11 ? 1 : 0),
     },
     brim(lining, 25),
+  ],
+  /** His nightcap, with the crown on it. */
+  insomniarch: ([, brass, cap, , gold]) => [
+    {
+      points: [
+        -16, -3, -13, -22, -2, -38, 16, -42, 31, -30, 35, -14, 28, -13, 22, -26,
+        10, -28, 15, -14, 16, -3,
+      ],
+      colors: [cap],
+      outer: 4,
+      light: 1.15,
+    },
+    disc(32, -11, 6, 6, gold, { outer: 3.5, light: 1.2 }),
+    {
+      points: [-18, 0, -21, -15, -10, -8, 0, -18, 10, -8, 21, -15, 18, 0],
+      colors: [brass],
+      outer: 4,
+      light: 1.2,
+    },
   ],
   hundredwight: ([iron, , brass, moon]) => [
     disc(0, -30, 9, 8, brass, { outer: 4, light: 1.2 }),
@@ -452,6 +482,27 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: half,
     },
     brim(copper, 27),
+  ],
+  /** A seal the wrong way up, and a feather that is still wet. */
+  notarantula: ([wax, vellum, brass, ink]) => [
+    {
+      points: [2, -14, 6, -32, 18, -48, 30, -52, 26, -36, 14, -18, 8, -10],
+      colors: [ink],
+      outer: 4,
+      light: 1.25,
+    },
+    {
+      points: [-16, -4, -19, -18, -8, -27, 8, -26, 19, -16, 15, -4],
+      colors: [wax],
+      outer: 4,
+      light: 1.15,
+    },
+    {
+      points: [-17, -10, 17, -10, 17, -4, -17, -4],
+      colors: [vellum, brass],
+      outer: 3,
+      light: 1.2,
+    },
   ],
   /** The one that blew under the bed, with somebody's tag on it. */
   nobody: ([a, b, band]) => [

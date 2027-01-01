@@ -6,9 +6,8 @@ import { draw, pick } from "./random"
 import { isWon } from "./room"
 import { rooms } from "./rooms"
 import type { Deed, HeldSpell } from "./spells/spell"
-import { isInRoom } from "./stands"
+import { isInRoom, spotsIn } from "./stands"
 import type { Room, Run } from "./state"
-import { isOnThreshold } from "./threshold"
 
 /** A stand with a spell on it, or with nothing, if that was taken. */
 export type Lectern = { held: HeldSpell | null; x: number; y: number }
@@ -74,18 +73,10 @@ const canStand = (
 }
 
 const placesIn = (room: Room): Place[] =>
-  room.grid.flatMap((cells, row) =>
-    cells
-      .flatMap((_, column) => {
-        const isInside =
-          column >= FROM_WALL && column < cells.length - FROM_WALL
-        return isInside &&
-          isInRoom(room, column, row) &&
-          canStand(room, column, row)
-          ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
-          : []
-      })
-      .filter((place) => !isOnThreshold(room, place)),
+  spotsIn(
+    room,
+    FROM_WALL,
+    (column, row) => isInRoom(room, column, row) && canStand(room, column, row),
   )
 
 /** Puts a spell that hasn't been found yet as near to a place as it can be. */

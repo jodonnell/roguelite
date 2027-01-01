@@ -1,6 +1,6 @@
 import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { beforeEach, describe, expect, it } from "vitest"
-import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import { NO_BUTTONS } from "@/src/session/buttons"
 import { feathersOf } from "@/src/session/feathers"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { gateDoors } from "@/src/session/places"
@@ -13,11 +13,11 @@ import { laidWith } from "@/src/sim/secrets/secret"
 import { affordable, isOpen } from "@/src/sim/legacy"
 import { candleNames } from "@/src/sim/candles"
 import { newsAt } from "@/src/sim/news"
-import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { needOf } from "@/src/sim/upgrades/tree"
 import { comeInto } from "../sim/play"
 import { createOldFamily } from "../sim/family"
+import { wait, press, choose, runOf } from "./playing"
 
 let saved: string | null
 const others = new Map<string, string>()
@@ -38,29 +38,11 @@ const openOldGame = () => {
   return game
 }
 
-const wait = (game: Game, steps: number) => {
-  for (let i = 0; i < steps; i += 1) game.step(NO_BUTTONS)
-}
-/** Lets the screen settle, then presses a button once. */
-const press = (game: Game, button: keyof Buttons) => {
-  wait(game, 60)
-  game.step({ ...NO_BUTTONS, [button]: true })
-  game.step(NO_BUTTONS)
-}
-/** Lets the screen settle, then points at something with the mouse. */
-const choose = (game: Game, what: Parameters<Game["choose"]>[0]) => {
-  wait(game, 60)
-  game.choose(what)
-}
 /** A game that is past its title. */
 const newGame = () => {
   const game = openOldGame()
   press(game, "confirm")
   return game
-}
-const runOf = ({ screen }: Game): Run => {
-  if (screen.name !== "run") throw new Error(`On the screen ${screen.name}`)
-  return screen.run
 }
 const summaryOf = ({ screen }: Game) => {
   if (screen.name !== "summary") throw new Error(`On the ${screen.name}`)

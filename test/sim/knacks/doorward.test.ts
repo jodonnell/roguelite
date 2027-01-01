@@ -1,5 +1,6 @@
 import { takeUp } from "../weapons/wield"
 import { describe, expect, it } from "vitest"
+import { isClear } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { CREAK_STEPS, SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
@@ -14,10 +15,9 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { putMightIn } from "@/src/sim/strength"
 import { upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
+import { foesOf, isFree, knacksIn } from "../look"
 
 const doorOf = (run: Run) => (run.hero.knack as DoorwardKnack).door
-const foesOf = (run: Run) => run.rooms[run.at].foes
-const isFree = ({ hero }: Run) => hero.move === "free"
 
 /** Foes that only stand there, and a hero with a door to set down. */
 const facing = (floor = "#..@.c...........#") => {
@@ -44,9 +44,6 @@ ${floor}
   }
   return run
 }
-type Events = ReturnType<typeof play>
-const whatOf = (events: Events) =>
-  events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 const press = (run: Run) => {
   playUntil(run, ({ hero, freeze }) => hero.spellRest === 0 && freeze === 0)
   return play(run, { spell: true }, 1)
@@ -134,7 +131,7 @@ describe("a door that is carried along", () => {
       const run = away()
       const [foe] = foesOf(run)
       foe.x = doorOf(run)!.x + 80
-      expect(whatOf(play(run, { attack: true }, 1))).toEqual(["creak"])
+      expect(knacksIn(play(run, { attack: true }, 1))).toEqual(["creak"])
       const from = run.step
       playUntil(run, () => foe.health < 1000)
       expect(run.step - from).toBeGreaterThan(8)
@@ -143,7 +140,7 @@ describe("a door that is carried along", () => {
     it("only when it is done with the last time", () => {
       const run = away()
       const heard = Array.from({ length: 50 }, (_, i) =>
-        whatOf(play(run, { attack: i % 2 === 0 }, 1)),
+        knacksIn(play(run, { attack: i % 2 === 0 }, 1)),
       ).flat()
       expect(heard.filter((what) => what === "slam").length).toBeLessThan(3)
     })
@@ -164,7 +161,7 @@ describe("a door that is carried along", () => {
       foe.x = run.hero.x
       const events = play(run, { down: true, attack: true }, 1)
       expect(run.hero.move).toBe("plunge")
-      expect(whatOf(events)).toContain("under")
+      expect(knacksIn(events)).toContain("under")
       expect(doorOf(run)).toBe(null)
       expect(run.stats.speed).toBeCloseTo(speed)
       playUntil(run, () => foe.health < 1000)
@@ -184,10 +181,10 @@ describe("a door that is carried along", () => {
       playUntil(run, ({ hero }) => hero.spellRest === 0)
       play(run, { attack: true }, 1)
       const events = play(run, { spell: true }, 1)
-      expect(whatOf(events)).toContain("burst 0")
+      expect(knacksIn(events)).toContain("burst 0")
       foe.x = x + 80
       const { health } = foe
-      expect(whatOf(play(run, {}, 40))).not.toContain("slam")
+      expect(knacksIn(play(run, {}, 40))).not.toContain("slam")
       expect(foe.health).toBe(health)
     })
   })
@@ -206,7 +203,7 @@ describe("a door that is carried along", () => {
 
     it("up to him, and stands there", () => {
       const { run, door, events } = called()
-      expect(whatOf(events)).toContain("come")
+      expect(knacksIn(events)).toContain("come")
       expect(Math.abs(door.x - run.hero.x)).toBeLessThan(CELL)
       const { x } = door
       play(run, {}, 30)
@@ -277,6 +274,18 @@ describe("a door that is carried along", () => {
         isStoneAt(run.rooms[run.at].grid, run.hero.x, run.hero.y - 1),
       ).toBe(false)
     })
+
+    it("and lets him out beside one, if he can't wait until it is through", () => {
+      const run = facing("#......@..#......#")
+      press(run)
+      run.hero.x = 15 * CELL
+      const door = doorOf(run)!
+      const inWall = () => Math.abs(door.x - 10.5 * CELL) < CELL / 2
+      playUntil(run, inWall, { attack: true })
+      play(run, { attack: true, spell: true }, 1)
+      expect(doorOf(run)).toBe(null)
+      expect(isClear(run.hero, run.rooms[run.at].grid)).toBe(true)
+    })
   })
 
   describe("slams back what is thrown at it", () => {
@@ -296,7 +305,7 @@ describe("a door that is carried along", () => {
       for (const look of ["blot", "honk", "quill"] as const) {
         const { run, events } = throwAt(look, -110)
         expect(run.shots.map(({ isFriendly }) => isFriendly)).toEqual([true])
-        expect(whatOf(events)).toContain("return")
+        expect(knacksIn(events)).toContain("return")
       }
     })
 
@@ -346,7 +355,7 @@ describe("a door that is carried along", () => {
       press(run)
       play(run, { right: true }, 60)
       const events = press(run)
-      expect(whatOf(events)).toContain("burst 0")
+      expect(knacksIn(events)).toContain("burst 0")
       expect(run.hero).toMatchObject({ x, wasX: x })
       expect(run.hero.y).toBeLessThanOrEqual(y)
       expect(doorOf(run)).toBe(null)
@@ -404,7 +413,7 @@ describe("a door that is carried along", () => {
 
     it("and it sticks for a while, so that nobody only goes in and out", () => {
       const run = facing("#......@.........#")
-      const { length } = whatOf(
+      const { length } = knacksIn(
         Array.from({ length: 120 }, (_, i) =>
           play(run, { spell: i % 2 === 0 }, 1),
         ).flat(),
@@ -450,9 +459,9 @@ describe("a door that is carried along", () => {
       launch(run, { ...shot, ...at, isFriendly })
       return play(run, {}, 25)
     }
-    expect(whatOf(throwIt(false))).toContain("knock")
+    expect(knacksIn(throwIt(false))).toContain("knock")
     expect(run.shots).toHaveLength(0)
-    expect(whatOf(throwIt(true))).not.toContain("knock")
+    expect(knacksIn(throwIt(true))).not.toContain("knock")
   })
 
   it("keeps out noise and draughts, which no blade stops", () => {
@@ -465,7 +474,7 @@ describe("a door that is carried along", () => {
       launch(run, { look, size: 30, damage: 5, gravity: 0, ...at })
       const events = play(run, {}, 40)
       expect(run.shots, look).toHaveLength(0)
-      expect(whatOf(events), look).toContain("knock")
+      expect(knacksIn(events), look).toContain("knock")
     }
   })
 
@@ -485,7 +494,7 @@ describe("a door that is carried along", () => {
     const heard: string[] = []
     for (let i = 0; i < MOST_TURNS + 1; i += 1) {
       foesOf(run)[0].x = doorOf(run)!.x + 100
-      heard.push(...whatOf(slam(run)))
+      heard.push(...knacksIn(slam(run)))
     }
     expect(heard.filter((what) => what.startsWith("turn"))).toEqual(
       [1, 2, 3, 4, 5].map((turn) => `turn ${turn}`),
@@ -520,7 +529,7 @@ describe("a door that is carried along", () => {
       const [foe] = foesOf(run)
       foe.x = run.hero.x + 100
       const events = play(run, { attack: true }, 25)
-      expect(whatOf(events)).toContain("let in")
+      expect(knacksIn(events)).toContain("let in")
       expect(foe.x).toBeLessThan(run.hero.x)
       expect(foe.health).toBeLessThan(1000)
     })
@@ -598,7 +607,7 @@ describe("a door that is carried along", () => {
       const run = facing("#@...c...........#")
       const [foe] = foesOf(run)
       const events = play(run, { dash: true }, 40)
-      expect(whatOf(events)).toContain("bowl")
+      expect(knacksIn(events)).toContain("bowl")
       expect(foe.health).toBeLessThan(1000)
       expect(run.hero.x).toBeGreaterThan(5 * CELL)
     })
@@ -663,7 +672,7 @@ describe("a door that is carried along", () => {
       press(run)
       const { swings } = run.hero
       const events = play(run, { attack: true }, 1)
-      expect(whatOf(events)).toContain("creak")
+      expect(knacksIn(events)).toContain("creak")
       expect(run.hero.swings).toBe(swings)
     })
   })

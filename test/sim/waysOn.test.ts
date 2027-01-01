@@ -73,11 +73,10 @@ describe("the ways on in a castle", () => {
     }
   })
 
-  it("go up and down as well, also from the first room", () => {
+  it("go up and down as well, but not from the entrance", () => {
     const upright = (castle: Castle, room: number) =>
       exitsOf(castle, room).filter(({ isAtSide }) => !isAtSide).length
-    const fromFirst = castles.filter((castle) => upright(castle, castle.start))
-    expect(fromFirst.length).toBeGreaterThan(castles.length / 4)
+    for (const castle of castles) expect(upright(castle, castle.start)).toBe(0)
     const inAll = castles.map((castle) =>
       castle.rooms.reduce((sum, _, room) => sum + upright(castle, room), 0),
     )

@@ -63,6 +63,8 @@ type Options = Readonly<{
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
+  /** Whether one falls off it where it has spikes. */
+  isHigh?: boolean
 }>
 
 const PLAIN: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
@@ -150,6 +152,8 @@ export const newRun = (options: Options = {}): Run => {
   const known = drawn.get(key)
   if (known) return clone(known)
   const run = clone(drawRun(options))
+  // It has come in, and stands.
+  run.hero.vx = 0
   drawn.set(key, run)
   const [oldest] = drawn.keys()
   if (drawn.size > MOST_DRAWN) drawn.delete(oldest)
@@ -160,8 +164,8 @@ export const newRun = (options: Options = {}): Run => {
 export const runIn = (picture: string, options?: Options): Run => {
   const run = newRun(options)
   const plan = readPicture(picture)
-  const { furniture, traps } = options ?? {}
-  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture, traps)
+  const { furniture, traps, isHigh } = options ?? {}
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture, traps, isHigh)
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true

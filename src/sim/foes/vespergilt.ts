@@ -3,9 +3,10 @@ import {
   boxOf,
   type Direction,
   isClear,
+  middleOf,
   moveBody,
 } from "@/src/sim/body"
-import { ceilingAbove, type Grid } from "@/src/sim/grid"
+import { ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { BAT_HALF, isWayFree, wayThrough } from "@/src/sim/hunter/flight"
 import { letFall, rollCoins, thrownBy, throwKept } from "@/src/sim/hunter/coins"
 import { cunningOf } from "@/src/sim/hunter/hoard"
@@ -174,8 +175,6 @@ export const isBat = ({ width }: Pick<Foe, "width">) => width === BAT.width
 const between = ([kind, bold]: readonly [number, number], part: number) =>
   kind + (bold - kind) * part
 
-const middleOf = ({ x, y, height }: Foe) => ({ x, y: y - height / 2 })
-
 const ASIDE = [0, 20, -20, 40, -40, 60, -60]
 const UP = [0, -20, 20, -40, 40, -60, 60, -84, 84]
 
@@ -191,7 +190,9 @@ const takeShape = (
   for (const up of UP) {
     for (const aside of ASIDE) {
       Object.assign(foe, { ...shape, x: x + aside, y: low + up })
-      if (isClear(foe, grid)) return true
+      // Its feet may be on a slope, but not in it.
+      const isStuck = isStoneAt(grid, foe.x, foe.y - 1)
+      if (!isStuck && isClear(foe, grid)) return true
     }
   }
   Object.assign(foe, { x, y, width, height })

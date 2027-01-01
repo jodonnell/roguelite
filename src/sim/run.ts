@@ -6,11 +6,11 @@ import { CHAMPIONS } from "./candles/fullHouse"
 import { moveIn } from "./candles/lodger"
 import { createCandles } from "./candles/candles"
 import { stepCandles } from "./candles/stepCandles"
-import { arrange, buildCastle } from "./castle"
+import { addFrontHall, arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { carryOver } from "./carry"
 import { stepClearing } from "./clearing"
-import { boldnessAt } from "./climb"
+import { amongTraps, boldnessAt } from "./climb"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
@@ -72,8 +72,9 @@ import { placeBell, ringBell } from "./hunter/bell"
 import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
-import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
+import { leaveBehind, type Left, placeAcross } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
+import { stepFalls } from "./falls"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Luck, luckOf, NO_LUCK } from "./lucky/luck"
 import { placeLucky, stepLucky } from "./lucky/stepLucky"
@@ -103,7 +104,7 @@ import { placeKin, stepKin } from "./kin"
 import type { KinPlan } from "./kin/kin"
 import type { Panes } from "./secrets/window"
 import { planOf } from "./rooms/plans"
-import { type RoomTemplate, trapsOf } from "./rooms/template"
+import { isHighUp, type RoomTemplate, trapsOf } from "./rooms/template"
 import { layToSleep, stepSleepers } from "./sleep"
 import { sendMore, stepSiege } from "./siege"
 import { foldSpikes } from "./spikes"
@@ -190,6 +191,12 @@ type RunOptions = Readonly<{
   fun?: FunName
 }>
 
+/** The lessons, and the front hall before them. */
+const firstCastle = () => {
+  const lessons = arrange(FIRST_CASTLE)
+  return addFrontHall(lessons) ?? lessons
+}
+
 /** From numbers of its own, so that nothing else depends on what is drawn. */
 const OWN_NUMBERS = 31
 
@@ -244,7 +251,7 @@ export const startRun = ({
   // One of the lords from further up lodges on the way to the last.
   const hasLodger = part === last && candles.includes("lodger")
   const built = isFirst
-    ? arrange(FIRST_CASTLE)
+    ? firstCastle()
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
@@ -273,6 +280,7 @@ export const startRun = ({
       color,
       furnitureIn(room),
       trapsOf(rooms[castle.rooms[room].template]),
+      isHighUp(rooms[castle.rooms[room].template]),
     ),
   )
   const lordDoors = hangDoors(castle, inside, met)
@@ -287,13 +295,11 @@ export const startRun = ({
     const { template, away } = castle.rooms[i]
     const isCrowded = rooms[template].kind === "trap"
     const more = isFull && i !== castle.start ? 1 : 0
-    // Traps ask enough of the hero, so the foes among them stay kind.
     const isKind =
-      isCrowded ||
-      i === castle.boss ||
-      i === castle.lodger ||
-      LESSONS.includes(template)
-    room.boldness = isKind ? 0 : boldnessAt(away, castle, part)
+      i === castle.boss || i === castle.lodger || LESSONS.includes(template)
+    room.boldness = isKind
+      ? 0
+      : boldnessAt(away, castle, part) * (isCrowded ? amongTraps(part) : 1)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded, more, part })
     room.riches *= richesOf(candles)
   })
@@ -309,13 +315,23 @@ export const startRun = ({
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
   const inOneGo = isFirst ? IN_ONE_GO : []
-  sendMore(court, castle, inside, plans, almanac, holds, part, inOneGo)
+  sendMore(
+    court,
+    castle,
+    inside,
+    plans,
+    almanac,
+    holds,
+    { part, gone },
+    inOneGo,
+  )
   const first = inside[castle.start]
-  // The first heir has all the time in the world. Those after it know the way.
-  const [door] = isFirst ? [] : first.doors
-  // A new hero begins before the first mirror.
-  const place = (!isNew && door && placeByDoor(first, door)) || start
-  if (door && left && !before) leaveBehind(court, first, door, left)
+  const [door] = first.doors
+  // One comes in by the front door, or further in at the side across from the way on. But
+  // a new hero begins before its first mirror there.
+  const isByMark = part === 0 || isNew
+  const place = (!isByMark && placeAcross(first, door)) || start
+  if (left && !before) leaveBehind(court, first, place, door, left)
   const wild = before?.wild ?? (tried && createWild(tried))
   const run: Run = {
     random: keeper.random,
@@ -387,8 +403,9 @@ export const startRun = ({
     ...(wild && { wild }),
     ...(fun && { fun: createFun(fun) }),
   }
-  if (door)
-    run.hero.facing = place.x < (door.box.left + door.box.right) / 2 ? 1 : -1
+  run.hero.facing = place.x < door.box.left ? 1 : -1
+  // It walks in, and then it is for the player to say where to.
+  if (!before) run.hero.vx = run.hero.facing * own.speed
   if (before) carryOver(before, run)
   // Before all else that is put down, so that there is always a place for it.
   placeHomeward(run)
@@ -509,6 +526,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   meetFoes(run)
   touchFoes(run)
   touchSpikes(run)
+  stepFalls(run)
   tellKnack(run, "after")
   hearBought(run)
   watchSpells(run)

@@ -1,20 +1,9 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
-import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, putFoe } from "./field"
-
-const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
-const swing = (run: Run) => {
-  playUntil(run, isReady)
-  run.hero.facing = 1
-  const events = play(run, { attack: true }, 1)
-  return [...events, ...playUntil(run, isReady)]
-}
-const plainRun = (finds: readonly FindName[]) =>
-  fieldWith(finds, { ownAttack: null })
-const thingsOf = (run: Run, name: FindName) =>
-  run.finds.things.filter(({ find }) => find === name)
+import { lossOf, putFoe } from "./field"
+import { plainRun, swing, thingsOf } from "./swing"
+import { isReady } from "../look"
 
 describe("the pickled bees", () => {
   it("fly out with a hit, and sting", () => {

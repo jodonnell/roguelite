@@ -1,4 +1,4 @@
-import type { Direction } from "@/src/sim/body"
+import { type Direction, middleOf } from "@/src/sim/body"
 import { hit, mightOf } from "@/src/sim/finds/harm"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -39,8 +39,6 @@ export const leavingOf = memoryOf("longGoodbye", () => ({
   all: [] as Leaving[],
   room: -1,
 }))
-
-const middleOf = ({ x, y, height }: Foe) => ({ x, y: y - height / 2 })
 
 /** How steeply it has to go to meet the nearest one on its way. */
 const slopeTo = (run: Run, from: { x: number; y: number }, way: Direction) => {

@@ -29,11 +29,14 @@ export type Part = Readonly<{
 export const parts: readonly Part[] = [
   {
     boss: "bellChamber",
+    others: ["longTable"],
     name: "Below Stairs",
     where: "below stairs",
     tale: "Something down here is still on the boil.",
-    starts: ["porch", "scullery"],
+    starts: ["frontHall"],
     rooms: [
+      "porch",
+      "scullery",
       "giantTable",
       "sunkenKitchen",
       "splitPantry",
@@ -69,6 +72,7 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "organLoft",
+    others: ["wakingRoom"],
     name: "The Quiet Floor",
     where: "on the Quiet Floor",
     tale: "Kindly fall over without a sound.",
@@ -178,6 +182,7 @@ export const parts: readonly Part[] = [
   },
   {
     boss: "recordHall",
+    others: ["lastWill"],
     name: "Where It Is Written",
     where: "where it is written",
     tale: "Somebody in here reads the whole day out again, all night.",

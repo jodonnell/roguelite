@@ -1,6 +1,6 @@
 import { kneelsBy } from "@/src/sim/hidden/gestures"
 import { goIn } from "@/src/sim/hidden/goIn"
-import { type FurnitureKind, tell } from "./piece"
+import { type FurnitureKind, tell, turnBy } from "./piece"
 
 const WITHIN = 70
 const SHRINKS_STEPS = 64
@@ -14,7 +14,7 @@ export const mouseDoor: FurnitureKind = {
     const isAsked = kneelsBy(run, piece, WITHIN)
     if (isAsked && piece.turn === 0) tell(run, piece, "grows")
     const by = isAsked ? 1 : -2
-    piece.turn = Math.max(0, Math.min(1, piece.turn + by / SHRINKS_STEPS))
+    turnBy(piece, by / SHRINKS_STEPS)
     if (piece.turn >= 1) goIn(piece, run)
   },
 }

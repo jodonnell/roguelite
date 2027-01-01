@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { type Box, boxOf } from "@/src/sim/body"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
@@ -47,9 +48,6 @@ const BLOT = { look: "blot", size: 38, damage: 11, gravity: 0.55 } as const
 const BLOT_FLIES = 44
 const BLOTS_APART = 205
 
-const within = (value: number, from: number, to: number) =>
-  Math.max(from, Math.min(to, value))
-
 const widthOf = ({ rooms, at }: Run) => rooms[at].grid[0].length * CELL
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
@@ -57,7 +55,7 @@ const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 export const landingAt = (foe: Foe, run: Run) => {
   const { hero } = run
   const half = foe.width / 2 + CELL
-  const x = within(hero.x, half, widthOf(run) - half)
+  const x = clamp(hero.x, half, widthOf(run) - half)
   return { x, y: floorUnder(gridOf(run), hero.x, hero.y - 2) }
 }
 

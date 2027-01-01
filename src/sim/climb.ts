@@ -38,6 +38,14 @@ export const boldnessAt = (
   )
 }
 
+const AMONG_TRAPS = 0.6
+/**
+ * What part of that is left where there are traps. They ask enough of the hero, so foes stay
+ * kind there. But whoever gets to the last part knows all traps.
+ */
+export const amongTraps = (part: number) =>
+  part === LAST_PART ? AMONG_TRAPS : 0
+
 /** Something between what it is where they are kind, and where they are bold. */
 export const byBoldness = (boldness: number, kind: number, bold: number) =>
   kind + (bold - kind) * boldness

@@ -10,11 +10,12 @@ import type { Tools } from "../effects/show"
 
 /** So long it stands there after the blow. */
 export const BOSS_STANDS = 20
-/** Those that nothing breaks: one goes where it belongs at once, one is written about, and one opens. */
+/** Those that nothing breaks: one goes where it belongs at once, one is written about, one opens, and one has all that she wanted. */
 const UNBROKEN: readonly FoeName[] = [
   "hundredwight",
   "stenotaph",
   "nobody",
+  "notarantula",
   "tallboyar",
 ]
 export const isUnbroken = (kind: FoeName) => UNBROKEN.includes(kind)
@@ -22,8 +23,13 @@ export const isUnbroken = (kind: FoeName) => UNBROKEN.includes(kind)
 const FINALE_STEPS = 54
 /** Light gets out at these steps, faster and faster. */
 const LEAKS = [1, 8, 13, 17]
-/** He doesn't end, and only runs on. */
-export const runsOn = (kind: FoeName) => kind === "bridegone"
+/** He doesn't fall apart, and sits down: see `lastSupper.ts`. */
+export const sitsDown = (kind: FoeName) => kind === "butlerfly"
+/** Nobody makes a noise about this one. */
+export const isAsleep = (kind: FoeName) => kind === "insomniarch"
+/** They don't end: one only runs on, one has his supper, and one goes to bed. */
+export const runsOn = (kind: FoeName) =>
+  kind === "bridegone" || sitsDown(kind) || isAsleep(kind)
 
 type How = Readonly<{ colors: readonly string[]; direction: number }>
 

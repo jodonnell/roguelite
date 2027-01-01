@@ -1,3 +1,4 @@
+import { isAtBeginning } from "@/src/sim/entrance"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { hasAllHidden } from "@/src/sim/hidden/lay"
 import type { Keeper } from "@/src/sim/random"
@@ -127,8 +128,8 @@ export const placeSecrets = (run: Run) => {
   }
   const roomsWhere = (isGood: (template: RoomName, room: number) => boolean) =>
     castle.rooms.flatMap(({ template }, room) => {
-      // Its first room shows a new hero what it can do, and nothing hangs before that.
-      if (run.isNew && room === castle.start) return []
+      // Nobody searches an entrance each time, nor while there is something to learn.
+      if (isAtBeginning(run, room)) return []
       return isGood(template, room) ? [room] : []
     })
   if (isFirst) {

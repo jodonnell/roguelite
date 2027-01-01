@@ -12,6 +12,7 @@ import { lens } from "./lens"
 import { tolledfloor } from "./tolledfloor"
 import { cuckoo } from "./cuckoo"
 import { express } from "./express"
+import { letters } from "./letters"
 import { mirror } from "./mirror"
 import { needle } from "./needle"
 import { usher } from "./usher"
@@ -44,6 +45,7 @@ export const traps = {
   snore,
   upright,
   blot,
+  letters,
 } satisfies Record<string, TrapKind>
 
 export type TrapName = keyof typeof traps

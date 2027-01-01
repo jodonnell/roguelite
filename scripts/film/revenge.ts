@@ -37,10 +37,13 @@ const HALLS: Partial<Record<LordName, RoomName>> = {
   tollcrab: "bellChamber",
   huffkin: "organLoft",
   treble: "organLoft",
+  insomniarch: "wakingRoom",
   eiderdowager: "dryingLoft",
   hundredwight: "weighHouse",
   bridegone: "longRoofs",
+  butlerfly: "longTable",
   stenotaph: "recordHall",
+  notarantula: "lastWill",
 }
 
 type Take = Readonly<{

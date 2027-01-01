@@ -1,6 +1,7 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { writeLine } from "./goodLine"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 export const NIB_WIDTH = 1.2 * CELL
@@ -15,6 +16,9 @@ const GRAVITY = 0.7
 const MOST_SPEED = 20
 const FOE_DAMAGE = 22
 const HERO_DAMAGE = 10
+
+/** What `length` is while the drop that comes is one that somebody has knocked loose. */
+const IS_KNOCKED = 2
 
 /** How full the drop is, from 0 to 1. */
 export const fullness = ({ state, steps }: Piece) => {
@@ -48,6 +52,7 @@ export const inkNib: FurnitureKind = {
     if (piece.state === "falls") return
     if (piece.state !== "swells") setState(piece, "swells")
     piece.steps = Math.max(piece.steps, SHAKEN_FROM)
+    piece.length = IS_KNOCKED
   },
   step(piece, run) {
     piece.spin = (piece.spin - piece.turn * 0.05) * 0.95
@@ -78,6 +83,8 @@ export const inkNib: FurnitureKind = {
     )
     if (!foe && !isOnHero && under !== "solid") return
     tell(run, piece, "splashes")
+    if (!foe && !isOnHero && piece.length === IS_KNOCKED) writeLine(piece, run)
+    piece.length = 1
     setState(piece, "")
     piece.y = piece.homeY
     piece.wasY = piece.homeY

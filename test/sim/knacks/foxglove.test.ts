@@ -12,6 +12,7 @@ import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { begin, inFight } from "@/test/sim/foes/duetStage"
 import { play, playUntil, runIn } from "@/test/sim/play"
+import { foesOf } from "../look"
 
 const witchIn = (picture: string, stats?: Partial<Stats>): Run =>
   runIn(picture, {
@@ -148,7 +149,6 @@ const withFoes = (floor: string, stats?: Partial<Stats>) => {
   }
   return run
 }
-const foesOf = (run: Run) => run.rooms[run.at].foes
 const isHome = (run: Run) => gardenOf(run).swarm === null
 /** Swings, and waits until the fireflies are back. */
 const sendOut = (run: Run) => {
@@ -329,6 +329,8 @@ describe("a flower that is open", () => {
 
   it("stays open if its catch falls while it holds it", () => {
     const { run, flower } = withFlower(HERE)
+    // For a first heir, no Candleback that falls spills its candle.
+    run.gone = 0
     const [foe] = foesOf(run)
     foe.x = flower().x
     flower().isOpen = true

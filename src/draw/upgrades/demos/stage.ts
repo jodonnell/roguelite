@@ -207,10 +207,13 @@ export const createDemoStage = (
       for (let i = 0; i < steps; i += 1) {
         const { demo, inputs } = now
         now.at += 1
-        if (now.at >= inputs.length) begin(now)
+        if (now.at >= inputs.length) {
+          const turn = demo.next ?? demoOf(now.name) ?? demo
+          begin({ ...now, demo: turn, inputs: inputsOf(turn.beats) })
+        }
         const { run, at } = now
-        stepRun(run, inputs[at])
-        demo.happens?.[at]?.(run)
+        stepRun(run, now.inputs[at])
+        now.demo.happens?.[at]?.(run)
         keepStill(run)
         flashes.step()
         foes.step(run)

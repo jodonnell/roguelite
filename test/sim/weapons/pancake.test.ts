@@ -6,12 +6,11 @@ import type { Run } from "@/src/sim/state"
 import { landingOf } from "@/src/sim/weapons/ways/pancake"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, EMPTY, HALL, lostBy, wield } from "./wield"
+import { craftsIn } from "../look"
 
 const panOf = (run: Run) => craftIn(run.hero, "pancake")
 const isOut = (run: Run) => panOf(run).cake !== null
 const isIn = (run: Run) => !isOut(run)
-const whats = (events: ReturnType<typeof play>) =>
-  events.flatMap((event) => (event.type === "craft" ? [event.what] : []))
 const toss = (run: Run, keys = {}) => {
   play(run, { attack: true, ...keys }, 1)
   playUntil(run, isOut)
@@ -35,7 +34,7 @@ describe("the pancake that must be caught", () => {
     const run = wield("pancake", HALL)
     apart(run, 230)
     toss(run)
-    expect(whats(playUntil(run, isIn, {}, 200))).toContain("caught")
+    expect(craftsIn(playUntil(run, isIn, {}, 200))).toContain("caught")
   })
 
   it.each(["left", "right"])("comes back off a wall to the %s", (way) => {
@@ -82,7 +81,7 @@ describe("the pancake that must be caught", () => {
     toss(run)
     const there = landingOf(run)
     const events = playUntil(run, (now) => !!panOf(now).cake?.isDown)
-    expect(whats(events)).toContain("flop")
+    expect(craftsIn(events)).toContain("flop")
     expect(panOf(run).heat).toBe(0)
     expect(panOf(run).cake?.x).toBeCloseTo(there?.x ?? 0, -1)
   })
@@ -97,7 +96,7 @@ describe("the pancake that must be caught", () => {
       goUnder(now)
       return isIn(now) || !!panOf(now).cake?.isDown
     })
-    expect(whats(events)).toContain("caught")
+    expect(craftsIn(events)).toContain("caught")
   })
 
   it("is picked up again, or makes room for a new one", () => {
@@ -123,7 +122,7 @@ describe("the pancake that must be caught", () => {
     })
     const events = play(run, { attack: true, up: true }, 1)
     events.push(...playUntil(run, ({ hero }) => hero.move === "free"))
-    expect(whats(events)).toContain("volley")
+    expect(craftsIn(events)).toContain("volley")
     expect(isOut(run)).toBe(true)
     expect(panOf(run).heat).toBe(1)
   })

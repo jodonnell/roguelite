@@ -4,7 +4,8 @@ import type { Run } from "@/src/sim/state"
 import type { Levels } from "@/src/sim/upgrades"
 import type { WeaponName } from "@/src/sim/weapons"
 import { weaponOf } from "@/src/sim/weapons/rack"
-import { runIn } from "@/test/sim/play"
+import { play, playUntil, runIn } from "@/test/sim/play"
+import { shoot } from "../knacks/deeds"
 
 type Options = Readonly<{ levels?: Levels }>
 
@@ -30,6 +31,15 @@ export const wield = (
 export const takeUp = (run: Run, weapon: WeaponName) => {
   run.weapon = weapon
   run.stats = freshStats(run)
+}
+
+/** The grandmother steps back out of a blow, so that she may answer it. */
+export const stepOut = (run: Run) => {
+  play(run, { dash: true }, 1)
+  shoot(run)
+  playUntil(run, ({ hero }) => hero.move === "free")
+  // A ladle would catch it.
+  run.shots = []
 }
 
 const foeOf = (run: Run) => run.rooms[run.at].foes[0]

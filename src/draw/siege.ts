@@ -1,3 +1,5 @@
+import { clamp01 } from "./between"
+import { heldTint } from "./clear"
 import { Container, Graphics } from "pixi.js"
 import type { Box } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
@@ -29,6 +31,9 @@ const COMES_BY = 0.34
 const RISES_BY = 0.07
 /** The gate shakes for a moment when it has come down. */
 const SHAKES_STEPS = 9
+/** Once it was seen to come down it steps back, as it is no part of the fight. */
+const SEEN_STEPS = 24
+const STEPS_BACK = 40
 const LOCK = 15
 const LOCKS_APART = 40
 
@@ -121,6 +126,8 @@ type Gate = Readonly<{
   view: Container
   /** Slides, and is seen only in the doorway. */
   leaf: Container
+  /** Without its locks, which tell how many waves are left. */
+  bars: Container
   locks: readonly Readonly<{ dark: Container; bright: Container }>[]
   long: number
 }>
@@ -149,7 +156,7 @@ const createGate = ({ left, right, top, bottom }: Box, count: number): Gate => {
     view.rotation = -Math.PI / 2
     view.position.set(left, bottom)
   }
-  return { view, leaf, locks, long }
+  return { view, leaf, bars, locks, long }
 }
 
 /** How many waves have fallen. */
@@ -176,6 +183,7 @@ export const createSiegeView = (): SiegeView => {
   let shown: { run: Run; at: number } | null = null
   /** From 0, up, to 1, down. */
   let down = 0
+  let toldIn: Run | null = null
   let sinceShut = 1000
   let sinceLine = 1000
   let time = 0
@@ -220,7 +228,11 @@ export const createSiegeView = (): SiegeView => {
       signs.visible = !!siege?.coming.length
       if (!siege) return
       for (const { type } of run.events) {
-        if (type === "gatesShut") say("The gates are shut!")
+        // They slam, and are on the map: words are needed once in a run.
+        if (type === "gatesShut" && toldIn !== run) {
+          toldIn = run
+          say("The gates are shut!")
+        }
         if (type === "followed") {
           hangGates(run)
           say("You were followed!")
@@ -241,7 +253,9 @@ export const createSiegeView = (): SiegeView => {
       if (isDown && down === 1 && before < 1) sinceShut = 0
       const fallen = wavesFallen(run)
       const shake = Math.max(0, 1 - sinceShut / SHAKES_STEPS)
-      for (const { leaf, long, locks } of gates) {
+      const back = isDown ? clamp01((sinceShut - SEEN_STEPS) / STEPS_BACK) : 0
+      for (const { leaf, bars, long, locks } of gates) {
+        bars.tint = heldTint(back)
         // Once the room is won, nothing hangs into the way.
         const teeth = siege.state === "won" ? 0 : TEETH
         leaf.y = (down - 1) * (long - teeth) - (1 - down) * (TEETH - teeth)

@@ -59,3 +59,79 @@ export const chimney = (cut: Cutter, x: number, top: number, foot: number) => {
     light: 0.42,
   })
 }
+
+const DEPTHS = ["#1d2a5c", "#223368", "#182450"]
+const TOWN = ["#2c3f78", "#34498a", "#273868"]
+const LAMPS = ["#ffd98a", "#ffc766"]
+const MIST = ["#5f7fb4", "#6e8cc0"]
+
+/**
+ * What is seen between two roofs: air, and a town so small that nobody asks how deep it
+ * is. Its windows are lit. There is no gold at its foot, as nothing holds one there.
+ */
+export const abyss = (
+  cut: Cutter,
+  [from, to, top, foot]: readonly [number, number, number, number],
+) => {
+  cut(box(at(from), at(top), at(to - from), at(foot - top)), {
+    colors: DEPTHS,
+    light: 0.62,
+    unlit: 0.9,
+    cut: bricks(170, 90, 0),
+    inner: 1.6,
+    lead: 0,
+  })
+  const count = Math.round((to - from) * 1.6)
+  const wide = (to - from) / count
+  for (let i = 0; i < count; i += 1) {
+    const left = from + i * wide
+    const high = 0.55 + ((i * 7) % 5) * 0.13
+    const eaves = foot - high
+    const ridge = eaves - 0.34
+    cut(
+      cells(
+        left,
+        foot,
+        left,
+        eaves,
+        left + wide / 2,
+        ridge,
+        left + wide,
+        eaves,
+        left + wide,
+        foot,
+      ),
+      { colors: [TOWN[i % 3]], light: 0.66, unlit: 0.9, lead: 2 },
+    )
+    if (i % 3 === 1) continue
+    cut(box(at(left + wide * 0.36), at(eaves + 0.14), at(0.14), at(0.17)), {
+      colors: LAMPS,
+      light: 1,
+      unlit: 1,
+      lead: 1.2,
+    })
+  }
+  for (const [x, y, half] of [
+    [from + (to - from) * 0.3, foot - 1.5, 0.9],
+    [from + (to - from) * 0.72, foot - 2.1, 0.7],
+  ]) {
+    cut(
+      cells(
+        x - half,
+        y,
+        x - half * 0.2,
+        y - 0.13,
+        x + half,
+        y + 0.03,
+        x,
+        y + 0.1,
+      ),
+      {
+        colors: MIST,
+        light: 0.6,
+        unlit: 0.9,
+        lead: 1.6,
+      },
+    )
+  }
+}

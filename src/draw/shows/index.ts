@@ -27,8 +27,8 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
   beekeeper: {
     attack: {
       keys: ["attack"],
-      row: ".@....c..",
-      beats: [[20], [40, "attack"], [50, "left"]],
+      row: "..@.c....",
+      beats: [[20], [30, "attack"], [50, "left"]],
       deeds: OWN_WAYS.beekeeper,
     },
     dash: {
@@ -139,8 +139,10 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
     dash: {
       keys: ["dash", "attack"],
       row: "....@.c..",
-      beats: [[24], [3, "dash"], [6], [3, "attack"], [60]],
-      deeds: ["evade", "riposte"],
+      isFight: true,
+      // Only a blow that she steps out of can be answered.
+      beats: [[30], [3, "dash"], [6], [3, "attack"], [60]],
+      deeds: ["riposte"],
     },
     knack: {
       keys: ["spell"],

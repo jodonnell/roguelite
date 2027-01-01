@@ -1,6 +1,7 @@
 import { clamp } from "./between"
 import { type Body, isClear } from "./body"
 import { windOf } from "./foes/sockdolager"
+import { vaneWind } from "./furniture/oldVane"
 import type { Grid } from "./grid"
 import { isInSight } from "./sight"
 import { walkTo } from "./slopes"
@@ -9,7 +10,7 @@ import { kindOf } from "./stepFoes"
 import { ON_FLOOR } from "./stepShots"
 
 /*
- * The wind that a Sockdolager makes blows through all of a room, and takes along
+ * The wind that a Sockdolager makes, or an old vane lets go of, blows through all of a room, and takes along
  * whoever isn't heavy. In the air it has more of a hold on one than on the ground.
  */
 
@@ -21,14 +22,20 @@ const MOST = 1.6
 const HEAVY = 5
 
 /** How strongly it blows where the hero is: below 0 to the left. */
-export const galeIn = (run: Run): number =>
-  clamp(
-    run.rooms[run.at].foes
+export const galeIn = (run: Run): number => {
+  const { foes, pieces } = run.rooms[run.at]
+  const winds = [
+    ...foes
       .filter((foe) => foe.kind === "sockdolager" && isInSight(foe, run))
-      .reduce((sum, foe) => sum + windOf(foe), 0),
+      .map(windOf),
+    ...pieces.filter(({ kind }) => kind === "oldVane").map(vaneWind),
+  ]
+  return clamp(
+    winds.reduce((sum, wind) => sum + wind, 0),
     -MOST,
     MOST,
   )
+}
 
 const blowAlong = (body: Body, grid: Grid, by: number) => {
   const x = body.x + by

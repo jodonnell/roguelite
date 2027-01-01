@@ -120,7 +120,7 @@ const session = (seed: number) => {
 let goneOnWith = 0
 
 // One at a time, as each takes a few seconds.
-it.each([31, 15])(
+it.each([45, 15])(
   "goes on and plays back as it was, whenever the page was closed: family %i",
   (seed) => {
     const replays = session(seed)

@@ -1,4 +1,5 @@
 import { Container, Graphics } from "pixi.js"
+import { isAtBeginning } from "@/src/sim/entrance"
 import { wayHomeIn } from "@/src/sim/homeward"
 import type { Legacy } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
@@ -90,7 +91,7 @@ export const createPurseSign = () => {
         run.gold > 0 &&
         !run.ending &&
         // The first room of all teaches how to walk, which is enough at a time.
-        !(run.isNew && run.at === run.castle.start) &&
+        !(run.isNew && isAtBeginning(run, run.at)) &&
         // A way home says it itself, and more.
         !wayHomeIn(run) &&
         (told ?? 0) < TELLS_SECONDS

@@ -121,11 +121,19 @@ const createLordBar = (look: typeof BOSS, x: number) => {
   const bar = createBar({ ...look, colors: BOSS_COLORS })
   bar.view.position.set(x - (look.width * look.most) / 2, BOSS_Y)
   const title = say("", x, BOSS_Y - 34, { size: 32 })
-  const view = new Container({ children: [bar.view, title] })
+  // Ledges may lie behind it.
+  const plate = new Graphics()
+  const view = new Container({ children: [plate, bar.view, title] })
   return {
     view,
+    prepare: bar.prepare,
     draw(kind: FoeName, name: string, health: number, seconds: number) {
-      title.text = name
+      if (title.text !== name) {
+        title.text = name
+        const half = title.width / 2 + 18
+        plate.clear().roundRect(x - half, BOSS_Y - 56, half * 2, 46, 14)
+        plate.fill({ color: LEAD, alpha: 0.96 })
+      }
       bar.draw(look.most, health / foes[kind].health, seconds)
       // The name of one that has fallen fades.
       const wanted = health > 0 ? 1 : 0.4
@@ -224,7 +232,12 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const lord = new Container({
     children: [...single, ...pair].map(({ view }) => view),
     alpha: 0,
+    visible: false,
   })
+  /** The hunter may come into any room, and so a lord's bar is kept ready in all of them. */
+  const prepare = () => {
+    for (const one of [...single, ...pair, bar]) one.prepare()
+  }
 
   const deeds = createDeedsNote()
   const candles = createCandleRow()
@@ -248,7 +261,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     rest,
   )
   const lordly = new Container({ children: [lord] })
-  const clearLord = createClearing(lordly, 0.45)
+  const clearLord = createClearing(lordly, 0.7)
 
   let drawnFor: Run | null = null
   /** Every boss that was in this fight, also when it has fallen. */
@@ -315,7 +328,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   }
 
   return {
-    prepare: bar.prepare,
+    prepare,
     view: new Container({
       children: [
         danger,
@@ -332,6 +345,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       ],
     }),
     step(run, seen) {
+      if (run.events.some(({ type }) => type === "room")) prepare()
       coach.step(run)
       found.step(run, seen)
       deeds.step(run)
@@ -399,8 +413,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       if (lord.alpha === 0) lords = []
       if (here.length > lords.length) lords = here.map(({ kind }) => kind)
       lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
+      lord.visible = lord.alpha > 0
       lord.y = 24 * (1 - lord.alpha) ** 2
-      if (lord.alpha === 0) return
+      if (!lord.visible) return
       const shown = lords.length > 1 ? pair : single
       for (const { view } of [...single, ...pair]) view.visible = false
       lords.slice(0, shown.length).forEach((kind, i) => {

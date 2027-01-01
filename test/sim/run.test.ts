@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Side } from "@/src/sim/rooms/template"
+import { enterRoom } from "@/src/sim/doors"
 import type { Run } from "@/src/sim/state"
 import { drawRun, newRun, play, playUntil } from "./play"
 
@@ -13,11 +14,17 @@ const goToDoor = (run: Run, side: Side) => {
   run.hero.x = (door.left + door.right) / 2
   run.hero.y = side === "bottom" ? door.top + run.hero.height : door.bottom
 }
-/** A run whose start room has a door at this side. */
+/** A run whose hero is in a room with a door at this side, without anybody to fight. */
 const runWithDoor = (side: Side): Run => {
   for (let seed = 0; seed < 100; seed += 1) {
     const run = newRun({ seed })
-    if (doorAt(run, side)) return run
+    const at = run.rooms.findIndex(
+      ({ doors, siege }) => !siege && doors.some((door) => door.side === side),
+    )
+    if (at < 0) continue
+    if (at !== run.at) enterRoom(run, at, 0)
+    run.rooms[at].foes = []
+    return run
   }
   throw new Error("No such run")
 }

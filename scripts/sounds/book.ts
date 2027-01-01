@@ -4,7 +4,9 @@ import { champions } from "@/src/sim/champions"
 import { findNames } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { ATTACKS as INSOMNIARCH_ATTACKS } from "@/src/sim/foes/insomniarchAttacks"
 import { ATTACKS as BRIDEGONE_ATTACKS } from "@/src/sim/foes/bridegoneAttacks"
+import { ATTACKS as BUTLERFLY_ATTACKS } from "@/src/sim/foes/butlerflyAttacks"
 import { ATTACKS as HUNDREDWIGHT_ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
 import { ATTACKS as NOBODYS_ATTACKS } from "@/src/sim/foes/nobodyAttacks"
 import { ATTACKS as STENOTAPH_ATTACKS } from "@/src/sim/foes/stenotaphAttacks"
@@ -67,12 +69,15 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   hundredwight: Object.keys(HUNDREDWIGHT_ATTACKS),
   huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
   omnibus: ["", "snap"],
+  insomniarch: Object.keys(INSOMNIARCH_ATTACKS),
   bridegone: Object.keys(BRIDEGONE_ATTACKS),
+  butlerfly: Object.keys(BUTLERFLY_ATTACKS),
   puddlewick: ["", "round"],
   slipsmith: ["oil", "squirt"],
   sloshpot: ["", "lead"],
   stenotaph: Object.keys(STENOTAPH_ATTACKS),
   nobody: Object.keys(NOBODYS_ATTACKS),
+  notarantula: ["bath", "carpet", "silver", "cat", "tea"],
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB_ATTACKS),
   treble: [
@@ -114,12 +119,23 @@ const tricks = (type: string): Entry[] => [
   ...keysOf(champions).map((foe) =>
     entry(`${foe} trick`, { type, foe, attack: "trick", pace: 1, turn: 0 }),
   ),
-  ...["airMail 1", "airMail 2", "bellwether 1", "pincers 1"].map((told) =>
-    pairOf(type, told),
-  ),
-  ...["hungHat 1", "hungHat 2", "doubles 1", "fitting 1"].map((told) =>
-    pairOf(type, told),
-  ),
+  ...[
+    "airMail 1",
+    "airMail 2",
+    "bellwether 1",
+    "borrowedHead 1",
+    "pincers 1",
+    "hungHat 1",
+    "hungHat 2",
+    "doubles 1",
+    "fitting 1",
+    "lightsOut 0",
+    "lightsOut 1",
+    "shownOut 0",
+    "shownOut 1",
+    "seedTime 1",
+    "skittles 1",
+  ].map((told) => pairOf(type, told)),
   ...["torch 1", "torch 2", "torch 3"].map((told) => pairOf(type, told)),
 ]
 
@@ -272,6 +288,7 @@ export const readBook = (): Book => ({
       "gatesShut",
       "gatesOpened",
       "spikesFold",
+      "fellOff",
       "waveComes",
       "arrived",
     ]),

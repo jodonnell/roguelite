@@ -1,3 +1,4 @@
+import { clamp } from "./between"
 import type { Body } from "./body"
 import { leaveClearing } from "./clearing"
 import { colorRoom } from "./color"
@@ -22,9 +23,6 @@ const PAIRS_WAIT_STEPS = 70
 
 const planAt = (run: Run, room: number) =>
   planOf(run.castle.rooms[room].template)
-
-const clamp = (value: number, from: number, to: number) =>
-  Math.max(from, Math.min(to, value))
 
 /** Puts the hero just inside a door, going on as it came. */
 const placeAt = (run: Run, { side, screen, box: door }: Door) => {
