@@ -8,7 +8,7 @@ import { draw, seedRandom } from "@/src/sim/random"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "./play"
+import { newRun, play, playUntil } from "./play"
 
 const begin = (seed = 1) => {
   const run = startRun({
@@ -141,6 +141,30 @@ describe("the castle of the first heir", () => {
       const heights = new Set(roomOf(name).foes.map(({ homeY }) => homeY))
       expect(heights.size).toBeGreaterThan(1)
     }
+  })
+})
+
+describe("the hall that shuts in the first castle", () => {
+  const wavesIn = (run: Run, name: RoomName) =>
+    run.castle.rooms.flatMap(({ template }, i) =>
+      template === name ? [run.rooms[i].siege?.waves.length] : [],
+    )
+
+  it("is won in one go, so that many get to see the lord", () => {
+    const run = begin()
+    const [hall] = run.rooms.filter(
+      (_, i) => run.castle.rooms[i].template === "giantTable",
+    )
+    expect(hall.siege?.gates.length).toBeGreaterThan(0)
+    expect(wavesIn(run, "giantTable")).toEqual([0])
+  })
+
+  it("holds a second group for those who come later", () => {
+    const halls = SEEDS.flatMap((seed) =>
+      wavesIn(newRun({ seed, gone: 3 }), "giantTable"),
+    )
+    expect(halls.length).toBeGreaterThan(0)
+    expect(halls.every((count) => count !== 0)).toBe(true)
   })
 })
 

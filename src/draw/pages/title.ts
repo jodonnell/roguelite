@@ -1,19 +1,22 @@
-import { Container, Rectangle } from "pixi.js"
+import { Container, Graphics, Rectangle } from "pixi.js"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { newsAt } from "@/src/sim/news"
 import { mix, smoothFrom } from "@/src/draw/between"
 import { drawHero } from "@/src/draw/hero"
-import { STAGE_WIDTH } from "@/src/draw/size"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { words } from "@/src/draw/words"
 import type { TitleChoice } from "@/src/session/menu"
 import type { Device } from "@/src/session/buttons"
 import { keysOf } from "./keys"
 import type { Hands, Page } from "./page"
+import { firstName } from "@/src/draw/firstName"
+import { INK } from "@/src/draw/look"
 import { createNewsStar } from "./newsStar"
 import { createSurface } from "./surface"
 import { TITLE_SILL } from "./plates/title"
 import { CREAM, GOLD, HOW_TO_CLOSE, say } from "./text"
 import { createTurner } from "./turner"
+import { createWaiting } from "./waiting"
 
 const MIDDLE = STAGE_WIDTH / 2
 const SUN = { x: MIDDLE, y: 660 }
@@ -44,6 +47,8 @@ const tintAt = (light: number) =>
 
 /** The ways on, side by side. A family that has just begun has fewer. */
 const CHOICES: Readonly<Record<TitleChoice, string>> = {
+  goOn: "Go on",
+  giveUp: "Give up this run",
   begin: "Begin",
   smallDoor: "The small door",
   daily: "Castle of the day",
@@ -51,10 +56,14 @@ const CHOICES: Readonly<Record<TitleChoice, string>> = {
   options: "Settings",
   quit: "Quit",
 }
+/** So wide is the frame around it. */
+const SILL_FRAME = 21
 const CHOICE = {
   size: 36,
   /** Between two of them is room for the key of the one that is chosen. */
   between: 118,
+  /** If they wouldn't fit otherwise, they move together before they get smaller. */
+  least: 84,
   most: TITLE_SILL.width - 30,
 }
 
@@ -92,6 +101,7 @@ export const createTitlePage = (hands: Hands): Page => {
     })
     return { choice, label, target }
   })
+  const goOn = others.filter(({ choice }) => choice === "goOn")[0]
   const row = new Container({ x: TITLE_SILL.x, y: TITLE_SILL.y - 1 })
   /** At the upper right of the chronicle, while there is something new in it. */
   const star = createNewsStar()
@@ -101,26 +111,50 @@ export const createTitlePage = (hands: Hands): Page => {
     star.view,
   )
   const refused = say(HOW_TO_CLOSE, MIDDLE, 268, { size: 30 })
+  /** Whoever wants to begin is asked here, right above the two answers. */
+  const question = say("", MIDDLE, 888, { size: 40, wrap: 1300 })
+  const sill = {
+    left: MIDDLE - TITLE_SILL.width / 2 - SILL_FRAME,
+    right: MIDDLE + TITLE_SILL.width / 2 + SILL_FRAME,
+    top: TITLE_SILL.y - TITLE_SILL.height / 2 - SILL_FRAME,
+  }
+  // All but the sill is in the dark meanwhile.
+  const shade = new Graphics()
+    .rect(0, 0, STAGE_WIDTH, sill.top)
+    .rect(0, sill.top, sill.left, STAGE_HEIGHT - sill.top)
+    .rect(sill.right, sill.top, sill.left, STAGE_HEIGHT - sill.top)
+    .fill({ color: INK, alpha: 0.6 })
+    .roundRect(MIDDLE - 640, 842, 1280, 90, 12)
+    .fill({ color: INK, alpha: 0.72 })
+  /** Whoever is still in the castle, in a small window of its own. */
+  const waiting = createWaiting(() => {
+    hands.menu.pointAtTitle("goOn")
+    hands.press("confirm")
+  })
   const text = new Container({
-    children: [name, row, refused],
+    children: [name, shade, question, waiting.view, row, refused],
   })
   const view = new Container({
     children: [
       surface.view,
-      createTurner(hands, () => hands.menu.pointAtTitle("begin")),
+      createTurner(hands, () => hands.menu.pointAtTitle(choices[0])),
       family,
       text,
     ],
   })
   let time = 0
   let isRising = false
-  let choices: readonly TitleChoice[] = []
+  let choices: readonly TitleChoice[] = ["begin"]
+  let asking = 0
 
   /** They stay where they are, whichever is chosen. */
   const layChoices = () => {
-    const { between, most } = CHOICE
+    const { least, most } = CHOICE
     const here = others.filter(({ choice }) => choices.includes(choice))
-    const wide = here.reduce((sum, { label }) => sum + label.width + between, 0)
+    const bare = here.reduce((sum, { label }) => sum + label.width, 0)
+    const fitting = (most - bare) / here.length
+    const between = Math.max(least, Math.min(CHOICE.between, fitting))
+    const wide = bare + between * here.length
     // The first has a key before it too.
     let x = -(wide - between) / 2 + between / 3
     row.scale.set(Math.min(1, most / wide))
@@ -151,7 +185,22 @@ export const createTitlePage = (hands: Hands): Page => {
     rest: surface.rest,
     enter() {},
     draw({ screen, legacy }, { seconds, shown }) {
-      if (screen.name === "title") choices = screen.choices
+      if (screen.name === "title") {
+        choices = screen.choices
+        const { kept, isAsking } = screen
+        waiting.show(kept)
+        if (kept) {
+          const { heir, gold } = kept
+          const first = firstName(heir.name)
+          goOn.label.text = `Go on with ${first}`
+          const rich =
+            gold > 0 ? `, with ${gold.toLocaleString("en")} gold` : ""
+          question.text = `${first} is still in the castle${rich}. To give up this run counts as a fall.`
+        }
+        const way = isAsking ? 1 : -1
+        asking = Math.max(0, Math.min(1, asking + way * seconds * 5))
+      }
+      shade.alpha = question.alpha = asking
       const glow = surface.glow()
       if (glow) time += seconds
       if (glow && !isRising) {
@@ -171,6 +220,7 @@ export const createTitlePage = (hands: Hands): Page => {
       refused.visible = hands.menu.quitting === "refused"
       name.alpha = smoothFrom(0.5, 2, time)
       name.y = mix(196, 178, smoothFrom(0.5, 2.4, time))
+      waiting.draw(smoothFrom(1.2, 2.4, time))
       layChoices()
       const isNew =
         choices.includes("chronicle") && newsAt(legacy, "chronicle").length > 0

@@ -2,6 +2,7 @@ import { clamp } from "@/src/sim/between"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw, pick } from "@/src/sim/random"
 import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
+import { openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
@@ -347,6 +348,24 @@ const isPast = ({ x, vx, waits = 0, age }: Shot, { hero }: Run) =>
 const isOver = ({ mood, moodSteps }: Foe, steps: number) =>
   mood === "rest" || (mood === "strike" && moodSteps >= steps)
 
+/**
+ * One of them remembers somebody of the family, and has the first word. Tells whether
+ * the two still wait for that.
+ */
+const takeUp = (foe: Foe, run: Run, other: Foe): boolean => {
+  const own = openingOf(foe, run)
+  if (!own) return !!openingOf(other, run)
+  if (foe.moodSteps < BREATH_STEPS || !isFree(other)) return true
+  begin(foe, own)
+  foe.solo = own
+  if (AS_ONE.includes(own)) begin(other, own)
+  // If it would have begun in any case, that was its turn.
+  const [first, second] = AT_FIRST
+  const isFirst = foe.turns + other.turns === 0
+  if ((isFirst ? first : second) === foe.kind) foe.turns += 1
+  return true
+}
+
 /** Begins its next attack, if it is its turn. */
 const takeTurn = (
   foe: Foe,
@@ -360,6 +379,7 @@ const takeTurn = (
     beginSolo(foe, run, foe.solo ? [lament, ...solos] : [lament])
     return
   }
+  if (takeUp(foe, run, other)) return
   const isHasty = isRoused(foe, run)
   const breath = isHasty ? HASTY_BREATH_STEPS : BREATH_STEPS
   if (foe.moodSteps < breath) return

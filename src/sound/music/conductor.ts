@@ -2,6 +2,7 @@ import { pitchOf } from "../scale"
 import type { Strings } from "../strings"
 import { createHunted } from "./hunted"
 import { type Leg, type Piece, type PieceName, pieces } from "./index"
+import { sungOf, type Told } from "./revenge"
 import type { Score } from "./score"
 import { createStage } from "./stage"
 import { type Line, type Music, push, type Written } from "./written"
@@ -11,6 +12,8 @@ type Conductor = Readonly<{
   play: (score: Score | null) => void
   /** Something is to be heard over the music for so many seconds. */
   makeWay: (seconds: number) => void
+  /** Somebody of the family is avenged, or not: that is heard at once. */
+  tell: (told: Told) => void
 }>
 
 /** How far ahead notes are played, and how far at most if the page is slow. */
@@ -44,6 +47,8 @@ const HUM_BEATS = 4
 const DEEPEST = 38
 /** How loud the strings of the hunter are next to all others. */
 const HUNTED = 1.5
+/** And how loud those who sing of revenge are. */
+const SUNG = 1.5
 /** A breath belongs to a note that comes no later than this many beats after it. */
 const BREATH_BEATS = 2
 const BREATH_LOUD = 0.07
@@ -250,6 +255,20 @@ export const createConductor = (
     },
     makeWay(seconds) {
       stage.carve(context.currentTime, seconds)
+    },
+    tell(told) {
+      const place = playing && places.get(playing)
+      if (!playing || !place) return
+      const piece: Piece = pieces[playing]
+      const leg = legOf(playing, place)
+      const from = ("rest" in leg ? 0 : leg.from) + place.beats
+      const [, name] = groundAt(piece.music.ground, from)
+      const now = context.currentTime
+      for (const one of sungOf(told, name.replace(/\d/, ""))) {
+        const { group, line, after, note, ...how } = one
+        const [at, pitch] = [now + after, pitchOf(note)]
+        stage.play(group, line, { ...how, at, pitch, level: SUNG })
+      }
     },
   }
 }

@@ -1,3 +1,4 @@
+import { heapsOf } from "@/src/sim/heaps"
 import { describe, expect, it } from "vitest"
 import { castleOf } from "@/src/sim/attractions"
 import {
@@ -7,6 +8,7 @@ import {
   costOf,
   createLegacy,
   endRun,
+  giveUp,
   learnedIn,
   goalOf,
   isOpen,
@@ -63,6 +65,37 @@ describe("what the family can long for", () => {
 })
 
 describe("what is handed down", () => {
+  it("has what was found elsewhere while a run was kept", () => {
+    const legacy = createOldFamily()
+    const run = newRun({ panes: { inTurn: 1 }, recipe: ["shyPot"] })
+    Object.assign(legacy, {
+      panes: { inTurn: 1, strayKey: 1 },
+      recipe: ["hatTree"],
+    })
+    run.panes = { inTurn: 2 }
+    expect(learnedIn(legacy, run).panes).toEqual({ inTurn: 2, strayKey: 1 })
+    expect(new Set(learnedIn(legacy, run).recipe)).toEqual(
+      new Set(["hatTree", "shyPot"]),
+    )
+  })
+
+  it("is the same for whoever is given up as for one that fell", () => {
+    const legacy = createOldFamily()
+    const run = Object.assign(newRun(), { gold: 70 })
+    giveUp(run)
+    endRun(legacy, run)
+    const other = createOldFamily()
+    const fallen = Object.assign(newRun(), { gold: 70 })
+    endRun(other, Object.assign(fallen, { ending: "fallen" }))
+    expect(legacy.gold).toBe(other.gold)
+    expect(legacy.family.at(-1)).toMatchObject({
+      lost: 70,
+      hasWon: false,
+      cameHome: false,
+      felledBy: null,
+    })
+  })
+
   it("is what felled an heir, but not what once nearly did", () => {
     const legacy = createLegacy(1)
     const felledBy = { type: "spikes" } as const
@@ -78,14 +111,14 @@ describe("what is handed down", () => {
     expect(legacy.gold).toBe(800)
   })
 
-  it("is nothing of what the others carried", () => {
+  it("is a quarter of the gold that the others carried, and nothing else", () => {
     const legacy = createOldFamily()
     const run = ended("fallen", 300)
     run.gear.prints.push({ piece: "knockerCap", tier: 1 })
     endRun(legacy, run)
-    expect(legacy.gold).toBe(0)
+    expect(legacy.gold).toBe(75)
     expect(legacy.gear.prints).toEqual({})
-    expect(legacy.family.at(-1)).toMatchObject({ gold: 0, lost: 300 })
+    expect(legacy.family.at(-1)).toMatchObject({ gold: 75, lost: 300 })
   })
 
   it("is all that whoever came home had on it", () => {
@@ -136,6 +169,7 @@ describe("what is handed down", () => {
         ...first.heir,
         gold: upgrades[FIRST_UPGRADE].cost,
         lost: 300,
+        heaps: { ...heapsOf(first), home: upgrades[FIRST_UPGRADE].cost },
         rooms: 1,
         part: 0,
         lords: 0,

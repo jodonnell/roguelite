@@ -15,6 +15,7 @@ import { stepFoes } from "@/src/sim/stepFoes"
 import { stepFurniture } from "@/src/sim/stepFurniture"
 import { stepShots } from "@/src/sim/stepShots"
 import { stepTraps, trapKind } from "@/src/sim/stepTraps"
+import { clone } from "./clone"
 
 /** What a player saw at some moment. */
 export type Sight = Readonly<{
@@ -101,8 +102,8 @@ export const forecast = (
   { sight, steps, path, overlooked }: Options,
 ): Forecast => {
   // What it knows may change by what they do, like the flour that one breathes in.
-  const knack = structuredClone(run.hero.knack)
-  const craft = structuredClone(run.hero.craft)
+  const knack = clone(run.hero.knack)
+  const craft = clone(run.hero.craft)
   const hero: Hero = { ...run.hero, knack, craft, safeSteps: 1e9 }
   const here = run.rooms[run.at]
   const hasTraps = here.traps.length > 0
@@ -111,7 +112,7 @@ export const forecast = (
     ...here,
     // Traps and a Rubric change it, and they are seen as they are now.
     grid: isChanged ? here.grid.map((row) => [...row]) : here.grid,
-    traps: structuredClone(here.traps),
+    traps: clone(here.traps),
     props: here.props.map((prop) => ({ ...prop })),
     // Foes hit each other too. One that would fall leaves nothing in the real room.
     loot: [],
@@ -138,10 +139,10 @@ export const forecast = (
   rooms[run.at] = room
   const world: Run = {
     ...run,
-    finds: structuredClone(run.finds),
-    odd: structuredClone(run.odd),
-    secrets: structuredClone(run.secrets),
-    hidden: structuredClone(run.hidden),
+    finds: clone(run.finds),
+    odd: clone(run.odd),
+    secrets: clone(run.secrets),
+    hidden: clone(run.hidden),
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,
