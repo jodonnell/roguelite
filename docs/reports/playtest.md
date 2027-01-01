@@ -38,7 +38,7 @@ be told apart now, and a hit says where it came from. What is left is mostly one
 
 **2. The second room of the second heir.** _"I bought feathers, and got less far."_ **For:** whoever did the first castle. Small.
 
-![The second room of heirs 4 and 6 of the same family: 10 and 11 foes wait here](../shots/critic/r7-first-room.jpg)
+![The second room of heirs 4 and 6 of the same family: 10 and 11 foes wait here, seed 23](../shots/critic/r7-first-room.jpg)
 
 - **Seen:** the first heir meets 0, 1, 1 and 3 foes, room by room. The 18 later heirs that I watched met 1, and then **5 to 11** in the very next room, 8 or 9 in the middle. Mostly with a hero whose keys they pressed for the first time.
 - **Counted:** beginners see 6 rooms with heir 1, about 4 with heirs 2 to 5, and 5 with heir 6 (24 families). This is no. 4 of `play-beginner.md`, and it was left alone.
@@ -51,7 +51,7 @@ be told apart now, and a hit says where it came from. What is left is mostly one
 
 **4. Nearly half of the foes still fall without having struck.** **For:** foe designer. Medium.
 
-- **Seen:** `fight-mends.md` says it itself: 48% have become 45%. Two kinds are mended, and the Dandelord, Gavelkind, Fortywink, Skylurk and Lumbago still mostly fall first. `npm run halls` counts it. Picture: [hall.jpg](../shots/play-fighter/hall.jpg), on `claude/play-fighter`.
+- **Seen:** `fight-mends.md` says it itself: 48% have become 45%. Two kinds are mended, and the Dandelord, Gavelkind, Fortywink, Skylurk and Lumbago still mostly fall first. `npm run halls` counts it. Seed 8919, ironing day: [empty after four seconds](../shots/critic/r7-hall.jpg), by the player of fights.
 - **What to do:** what worked for the Puddlewick and the Crumbailiff: it falls in a way that is its attack. Only for Lumbago, Skylurk and Rubric, which that report names, and then count again. Nothing for the rest.
 
 **5. A foe that does nothing hurts.** **For the user to decide,** then small.
