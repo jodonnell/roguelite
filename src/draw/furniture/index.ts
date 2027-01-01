@@ -4,6 +4,7 @@ import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
+import { boot, bootMat } from "./boot"
 import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
@@ -155,6 +156,8 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   flue,
   awning,
   bookAhead,
+  boot,
+  bootMat,
   catBooks,
   leak,
   pail,

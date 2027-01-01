@@ -2,6 +2,8 @@ import { aunt } from "./aunt"
 import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
+import { boot } from "./boot"
+import { bootMat } from "./bootMat"
 import { bubble } from "./bubble"
 import { bookLift } from "./bookLift"
 import { bud } from "./bud"
@@ -286,6 +288,8 @@ const everything = () =>
     tableForTwo,
     // And these are at home in the two lowest parts: see `src/sim/secrets/low/`.
     bookAhead,
+    boot,
+    bootMat,
     catBooks,
     leak,
     pail,
