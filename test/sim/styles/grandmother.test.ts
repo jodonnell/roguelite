@@ -225,7 +225,8 @@ describe("a riposte", () => {
     expect(whatOf(stepOut(run, foe))).toContain("evade")
     const { events } = strike(run)
     expect(whatOf(events)).toContain("riposte")
-    expect(health - foe.health).toBeGreaterThan(lostAt(reach * 0.9))
+    // It has to be earned, so it is by far the strongest that she has.
+    expect(health - foe.health).toBeGreaterThan(2 * lostAt(reach * 0.9))
   })
 
   it("bites in full wherever it gets to them, as they come to her", () => {
