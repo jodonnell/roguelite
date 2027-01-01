@@ -29,7 +29,7 @@ import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { doorIn, spotsBehindDoor, standingDoor } from "./doorward"
-import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
+import { leavingsIn, lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, isSameShot, isWorthAPress } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { createDrumming } from "./drumming"
@@ -1144,6 +1144,7 @@ export const createBot = (
     if (hero.knack?.of === "magpie" && isWorthAPress(run)) {
       tricks.push(...THEFTS)
     }
+    if (level.tricks > 1) tricks.push(...leavingsIn(run))
     const imagined = thinkOf(run, ahead, overlooked, draw(keeper, 2 ** 31))
     const worthOfTrying = (p: Plan) =>
       tryOut(imagined, {

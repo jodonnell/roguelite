@@ -82,6 +82,12 @@ const casting = (): Plan[] =>
       plan({ up: true, attackAt: 0, attackFor: 3 }),
       plan({ up: true, attackAt: 0, gathers: true }),
       plan({ up: true, jumpAt: 1, attackAt: 10, attackFor: 3 }),
+      // She goes up, and comes down staff first: the key is held for that.
+      ...[1, 0, -1].flatMap((way) =>
+        [9, 18].map((attackAt) =>
+          plan({ way, jumpAt: 1, down: true, attackAt, attackFor: 16 }),
+        ),
+      ),
     )
 
 const castingInAir = (): Plan[] =>
