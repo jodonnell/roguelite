@@ -45,6 +45,7 @@ import { createGear, type GearOptions } from "./gear/bag"
 import { placePieces } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
+import { makeHaste } from "./haste"
 import type { Heir } from "./heirs"
 import { stepFriend } from "./hidden/friend"
 import { stepHidden } from "./hidden/goIn"
@@ -419,6 +420,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   const ride = stepFurniture(run)
   const wasGrounded = hero.isGrounded
   const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
+  makeHaste(run)
   stepHero(hero, paced, held, grid, run.events, (what) => tellKnack(run, what))
   if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
   if (holdOnCarpet(run, wasGrounded)) tellKnack(run, "landed")
