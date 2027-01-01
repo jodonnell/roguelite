@@ -24,12 +24,26 @@ vec3 fireAt(vec2 at, float t, vec2 room) {
   return vec3(1., .56, .16) * (.1 + .32 * outer * begins) + vec3(1., .74, .3) * .26 * inner * begins;
 }`
 
+/** The moon stands in tall windows that are not there, and clouds go past it. */
+const MOON = `
+vec3 moonAt(vec2 at, float t, vec2 room) {
+  vec2 p = vec2(at.x + at.y * .5 + 260., at.y);
+  vec2 cell = vec2(mod(p.x, 720.) - 360., mod(p.y + 40., ${STAGE_HEIGHT}.) - 560.);
+  float side = abs(cell.x);
+  // A pointed arch, of two rounds that meet
+  float arch = cell.y < -140. ? length(vec2(side + 190., cell.y + 140.)) - 380. : side - 190.;
+  float glass = smoothstep(9., -9., max(arch, cell.y - 400.));
+  glass *= smoothstep(5., 13., abs(cell.x)) * smoothstep(4., 11., abs(mod(cell.y + 140., 180.) - 90.));
+  float cloud = .7 + .3 * sin(p.x / 610. - t * .23) * sin(p.y / 470. + t * .11);
+  return vec3(.56, .74, 1.) * (.06 + .95 * glass) * cloud;
+}`
+
 /** By the part of the castle, the first is 1. None has 0. */
-export const AREA_LIGHT = `${FIRE}
+export const AREA_LIGHT = `${FIRE}${MOON}
 vec3 areaLight(float area, vec2 at, float t, vec2 room) {
   if (area < .5) return vec3(0.);
   if (area < 1.5) return fireAt(at, t, room);
-  if (area < 2.5) return vec3(0.);
+  if (area < 2.5) return moonAt(at, t, room);
   if (area < 3.5) return vec3(0.);
   if (area < 4.5) return vec3(0.);
   return vec3(0.);
