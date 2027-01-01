@@ -113,11 +113,11 @@ export const createLearning = (
         if (state?.pose === pose || !isInSight(foe, run)) continue
         now.set(foe.id, { pose, gets: new Map() })
         // It makes up its mind before it has learnt from this time.
-        gets(foe, pose)
+        const isRead = gets(foe, pose)
         add(seen, pose)
         if (foe.mood !== "windup" || !isLord(foe)) continue
         add(seen, `${foe.kind} tricks`)
-        isDaring = chance(learner.dares)
+        isDaring = isRead || chance(learner.dares)
       }
     },
     reads(seenFoe) {

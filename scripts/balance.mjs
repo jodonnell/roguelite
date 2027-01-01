@@ -64,6 +64,8 @@
  *                                   each hero, and what comes home. `runs=40` plays so many
  *                                   of each family, `timid` goes home with the first upgrade,
  *                                   and `JOURNEY_LOG=file` keeps all runs
+ *   npm run balance tries           how often that player has to fight each lord until it has
+ *                                   learnt to beat him, and how long the fights are
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
@@ -74,6 +76,7 @@
  * With the name of a spell after `spells`, only that one is measured.
  * With `greedy` or `timid` after `legacies`, nobody goes home, or each as soon as it has
  * enough for an upgrade. Without, they go once they have, and half of their health is gone.
+ * `BOT_OUT=name` in front of it lets two of these run at once.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -87,7 +90,7 @@ import { waysFolder } from "./botWays.mjs"
 import "../test/setup/load.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
-const outDir = `${root}node_modules/.cache/bot`
+const outDir = `${root}node_modules/.cache/${process.env.BOT_OUT ?? "bot"}`
 /** What families have spent as they come to each part, and how many heirs they have lost. */
 const FAMILIES = {
   young: [
@@ -102,6 +105,9 @@ const FAMILIES = {
     gone: 20,
   })),
 }
+
+/** What the player who was watched had spent, about, as it first met a lord. */
+const FOR_FIRST_LORD = 1500
 
 const sections = [
   "legacies",
@@ -137,6 +143,7 @@ const sections = [
   "pacing",
   "me",
   "journey",
+  "tries",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
 const isWanted = (name) => wanted.length === 0 || wanted.includes(name)
@@ -294,6 +301,12 @@ const BOSSES = [
   "recordHall",
   "lastWill",
 ]
+// The rules import each other in circles, and have to be loaded from this end.
+await import("../src/sim/run.ts")
+const { partOfLord } = await import("../src/sim/parts.ts")
+const PART_OF = Object.fromEntries(
+  BOSSES.map((room) => [room, Math.max(0, partOfLord(room))]),
+)
 const boss = BOSSES.find((room) => process.argv.includes(room))
 /** With five parts, a run of theirs takes long to play. */
 const MOST_HEIRS = 16
@@ -305,8 +318,6 @@ await build({
 })
 process.env.BOT_WAYS = waysFolder(root)
 
-// The rules import each other in circles, and have to be loaded from this end.
-await import("../src/sim/run.ts")
 const { habitsOf } = await import("../test/bot/habits.ts")
 
 const workers = Array.from(
@@ -2272,6 +2283,58 @@ if (isWanted("journey")) {
         "upgrades a run": round(bought / count, 1),
         minutes: round(seconds(list, "minutes"), 1),
         "at the first lord": percent(part(list, ({ met }) => met.includes(0))),
+      }
+    }),
+  )
+}
+
+if (isWanted("tries")) {
+  const levels = ["player", "beginner", "decent", "expert"]
+  const [level = "player"] = levels.filter((one) => process.argv.includes(one))
+  const word = process.argv.find((one) => one.startsWith("{"))
+  const knobs = word && JSON.parse(word)
+  const most = 8
+  const cases = BOSSES.filter((one) => one === (boss ?? one)).map((room) => ({
+    room,
+    spent: Math.max(FOR_FIRST_LORD, FAMILIES.young[PART_OF[room]].spent),
+  }))
+  const jobs = cases.flatMap(({ room, spent }) =>
+    runs(9, { spent, level, boss: room, knobs }).map(({ setting }) => ({
+      kind: "tries",
+      setting,
+      spent,
+      most,
+    })),
+  )
+  const all = await playAll(jobs)
+  const size = jobs.length / cases.length
+  print(
+    `${level}: how often each lord is fought until he is beaten, at most ${most} times`,
+    cases.map(({ room, spent }, i) => {
+      const games = all.slice(i * size, (i + 1) * size)
+      const fights = games.flat()
+      const won = fights.filter(({ left }) => left === 0)
+      const time = sum(fights.map((fight) => fight.seconds))
+      const tries = games.map((list) =>
+        list.at(-1).left === 0 ? list.length : Infinity,
+      )
+      const mid = middle(tries)
+      return {
+        room,
+        "gold spent": spent,
+        "beaten at last": `${won.length} of ${games.length}`,
+        "fights, in the middle": mid === Infinity ? `over ${most}` : mid,
+        "won at once": tries.filter((count) => count === 1).length,
+        "won, of all fights": percent(won.length / fights.length),
+        // One that was won counts as won in those that weren't fought any more.
+        "taken off in fight 1, 2, 4, 8": [1, 2, 4, 8]
+          .map((n) => mean(games.map((list) => 1 - (list[n - 1]?.left ?? 0))))
+          .map(percent)
+          .join(" "),
+        seconds: round(mean(fights.map((fight) => fight.seconds))),
+        "seconds, won": round(mean(won.map((fight) => fight.seconds))),
+        "nothing counts": percent(sum(fights.map((one) => one.shut)) / time),
+        "it is far off": percent(sum(fights.map((one) => one.away)) / time),
       }
     }),
   )

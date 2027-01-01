@@ -6,7 +6,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { SpellName } from "@/src/sim/spells"
 import { type Alone, fightAlone } from "./fair"
 import { fightHalls, type Halls } from "./halls"
-import { playJourney } from "./journey"
+import { playJourney, playTries } from "./journey"
 import { playItsLord, playItsWay, type StartName } from "./me"
 import { fightUnhurt } from "./unhurt"
 import {
@@ -81,6 +81,7 @@ type Job =
       level: LevelName
       knobs?: Setting["knobs"]
     }
+  | { kind: "tries"; setting: Setting; spent: number; most: number }
   | {
       kind: "journey"
       seed: number
@@ -143,6 +144,8 @@ const play = (job: Job) => {
       return judgeFight(job)
     case "halls":
       return fightHalls(job)
+    case "tries":
+      return playTries(outfit(job.setting, job.spent), job.most)
     case "journey":
       return playJourney(job.seed, job.level, job.most, job.greed, job.knobs)
     case "me":

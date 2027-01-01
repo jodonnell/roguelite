@@ -25,7 +25,7 @@ export const PLAYER: Level = {
     /** A guess: of no lord has more than one fight been seen. */
     lessons: 5,
     /** In that fight it took 45% off, and 57% of the time it was over 6 cells (360) away. */
-    dares: 0.3,
+    dares: 0.25,
     staysOff: 560,
     /** About a fifth of its hits come from behind, and a third at a lord. */
     missesBehind: 0.1,
