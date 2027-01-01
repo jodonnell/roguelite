@@ -30,7 +30,6 @@ import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Lucky } from "./lucky/lucky"
 import type { LordDoor } from "./lordDoors"
-import type { Sworn } from "./promises/vow"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
 import type { Remembered } from "./revenge/memory"
@@ -200,8 +199,6 @@ export type Run = {
   hoard: Hoard
   /** Who has the hat and the gold of the heir before, if anybody does: see `lucky/`. */
   lucky: Lucky | null
-  /** What this one has promised, and how that stands. */
-  vow: Sworn | null
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
   /** What it wears, and the blueprints that it has found. */

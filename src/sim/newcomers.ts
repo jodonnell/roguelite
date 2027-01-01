@@ -19,7 +19,7 @@ const all = (Object.keys(foes) as FoeName[]).filter(
 )
 
 /** Another foe where this one is, if there is room for that. */
-export const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null => {
+const inPlaceOf = (room: Room, foe: Foe, name: FoeName): Foe | null => {
   const { flies } = kindOf(name)
   // What flies can be over a floor too, but not the other way round.
   if (kindOf(foe.kind).flies && !flies) return null

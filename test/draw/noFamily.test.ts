@@ -64,7 +64,7 @@ describe("the words of the game", () => {
   it("are found, wherever they are", () => {
     const all = told.map(({ text }) => text)
     for (const text of [
-      "What is it to be this time?",
+      "Who goes up to the belfry?",
       "It had a pane for each of the ringers.",
       "Chairwoman Comes Along",
       "was taught by #",

@@ -23,7 +23,6 @@ import { createDayWheel } from "./hud/dayWheel"
 import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
-import { createVowSign } from "./promises/sign"
 import { say } from "./pages/text"
 import { OWN_SCALE } from "./size"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -261,9 +260,6 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const deeds = createDeedsNote()
   const candles = createCandleRow()
   const arrival = createArrival()
-  const vow = createVowSign()
-  const vowAll = new Container({ children: [vow.view] })
-  const clearVow = createClearing(vowAll, 0.2)
   /** What nobody needs in a fight. It comes back when the room is won. */
   const rest = new Container({
     children: [candles.view, worn.view],
@@ -356,7 +352,6 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         danger,
         own,
         mapShown,
-        vowAll,
         found.view,
         found.flying,
         lordly,
@@ -423,8 +418,6 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       plate.draw()
       worn.draw()
       clearMap(run, map.box(), seconds, seen)
-      vow.draw(run, seconds)
-      clearVow(run, vow.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
       clearCoach(run, coach.box(), seconds, seen)
       clearLord(run, LORD_BOX, seconds, seen)
