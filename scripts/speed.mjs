@@ -7,7 +7,8 @@
  *   npm run speed scenes     the same in each part, in the hall of each lord, in a
  *                            siege and with the hunter. With `--why`, what the
  *                            slowest frames of each were busy with, `--slowest=9999`
- *                            looks at all of them, and `--only=siege` plays one scene
+ *                            looks at all of them, `--only=siege` plays one scene, and
+ *                            `--hero=warhorse` takes another hero
  *   npm run speed pages      the same on the pages between two runs
  *   npm run speed heirs      ten heirs that fall one after the other: how long each
  *                            waits for its run, and the memory. `--heirs=40` for more
@@ -431,13 +432,16 @@ if (isWanted("scenes")) {
   const all = []
   const whys = []
   for (const name of names.filter((one) => one.includes(only))) {
-    await opened.page.evaluate((scene) => playScene(scene), name)
+    await opened.page.evaluate(
+      ([scene, hero]) => playScene(scene, hero),
+      [name, option("hero", "bellguard")],
+    )
     const usual = name.includes(":") ? 25 : 50
     const seen = await watch(opened, name, Number(option("seconds", usual)))
     all.push(...seen.frames)
     whys.push(...seen.whys)
   }
-  const moments = ["a run begins", "a door", "a room is cleared"]
+  const moments = ["a run begins", "a door", "a room is cleared", "three cards"]
   print(
     `The script of frames${slowly}, in ms`,
     rowsOf(all, [...names, ...moments]),
