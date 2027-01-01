@@ -16,18 +16,19 @@ concurrency:
 
 jobs:
   # Forty branches push at the same time, and some 20 jobs run at once. So a push to a working
-  # branch gets one quick job, and all tests, five jobs, run only
+  # branch gets one quick job, and all tests, six jobs, run only
   #   - on claude/joined, main and start, and on branches that aren't called claude/,
   #   - for a last commit "Done: ...", which is how a branch says that it is finished,
   #   - if the message of the last commit that is pushed has [full] in it,
   #   - if the workflow is started by hand.
-  # `scripts/passed.mjs` takes only all five for a commit that has passed.
+  # `scripts/passed.mjs` takes only all six for a commit that has passed.
   quick:
     if: >-
       github.event_name == 'push' && startsWith(github.ref, 'refs/heads/claude/') &&
       github.ref_name != 'claude/joined' && !contains(github.event.head_commit.message, '[full]') &&
       !startsWith(github.event.head_commit.message, 'Done: ')
-    # Ten of these at once, so that claude/joined and main always find a machine. The others wait.
+    # Eight of these at once, so that claude/joined and main always find their machines beside one
+    # full run of a working branch. The others wait.
     concurrency:
       group: >-
         quick-${{
@@ -39,7 +40,7 @@ jobs:
           endsWith(github.run_number, '5') && '5' ||
           endsWith(github.run_number, '6') && '6' ||
           endsWith(github.run_number, '7') && '7' ||
-          endsWith(github.run_number, '8') && '8' || '9'
+          endsWith(github.run_number, '8') && '0' || '4'
         }}
       queue: max
     runs-on: ubuntu-24.04
@@ -97,7 +98,8 @@ jobs:
         run: node scripts/passed.mjs
         env:
           TOKEN: ${{ github.token }}
-  # Together, the three parts are all of "npm run check".
+  # The unit tests. With the code, which the first of the browsers looks at, that is all of
+  # "npm run check".
   checks:
     needs: [quick, passed]
     if: ${{ !cancelled() && needs.quick.result == 'skipped' && needs.passed.outputs.passed != 'true' }}
@@ -109,15 +111,13 @@ jobs:
       # The others may tell more about what is broken.
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Files that are too big are looked for in all commits.
-          fetch-depth: 0
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -130,11 +130,7 @@ jobs:
         env:
           # Only the packaged game needs it, and it is large.
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      - run: npm run check:code
-        if: matrix.part == 3
-      # Also if the code was refused, as before a fix it helps to know all that is broken.
-      - run: npm test -- --shard=${{ matrix.part }}/3
-        if: ${{ !cancelled() }}
+      - run: npm test -- --shard=${{ matrix.part }}/4
   browser:
     needs: [quick, passed]
     if: ${{ !cancelled() && needs.quick.result == 'skipped' && needs.passed.outputs.passed != 'true' }}
@@ -153,6 +149,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Files that are too big are looked for in all commits.
+          fetch-depth: ${{ matrix.half == 1 && '0' || '1' }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -165,10 +163,15 @@ jobs:
         env:
           # Only the packaged game needs it, and it is large.
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - run: npm run check:code
+        if: matrix.half == 1
       # What Chromium needs of the system is on this machine already. "--with-deps" would
       # add only fonts for other scripts, and takes longer than Chromium itself.
+      # Also if the code was refused, as before a fix it helps to know all that is broken.
       - run: npx playwright install --only-shell chromium
+        if: ${{ !cancelled() }}
       - run: npm run test:e2e -- --shard=${{ matrix.half }}/2
+        if: ${{ !cancelled() }}
         env:
           # Playwright counts tests, not how long they take, and the first half has the long
           # runs. So it gets a third of them. Whatever this says, each test is in one half.
