@@ -1,6 +1,6 @@
 import { Container } from "pixi.js"
 import { SHOULDERS } from "@/src/sim/foes/tallboyarBody"
-import { mix } from "../between"
+import { clamp01, mix, smooth } from "../between"
 import { createPart } from "../glass/part"
 import { hanging, MIDDLE } from "./chest"
 
@@ -23,9 +23,6 @@ const DANCES_FOR = 190
 const LEAVES_FOR = 40
 const SIZE = 1.5
 
-const smooth = (part: number) => part * part * (3 - 2 * part)
-const within = (value: number) => Math.max(0, Math.min(1, value))
-
 const createPair = (i: number) => {
   const socks = ([-1, 1] as const).map((side) => {
     const view = createPart(hanging[0]).view
@@ -44,9 +41,9 @@ const createPair = (i: number) => {
     view,
     draw(steps: number) {
       const since = steps - i * LATE
-      const flown = within(since / FLIES_FOR)
+      const flown = clamp01(since / FLIES_FOR)
       const danced = since - FLIES_FOR
-      const left = within((danced - DANCES_FOR) / LEAVES_FOR)
+      const left = clamp01((danced - DANCES_FOR) / LEAVES_FOR)
       view.visible = since > 0 && left < 1
       if (!view.visible) return
       const part = smooth(flown)

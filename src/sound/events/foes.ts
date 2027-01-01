@@ -121,6 +121,15 @@ export const soundsOfFoes: Sounds = {
     tone(synth, { ...shape, from: 620, to: 210, length: 0.22 })
     tone(synth, { ...shape, from: 310, to: 120, length: 0.26, after: 0.1 })
   },
+  winded(synth) {
+    // Three breaths, each with less in it, and the last is a sigh.
+    for (const [i, from] of [1500, 1300, 1000].entries()) {
+      const after = i * 0.11
+      noise(synth, { from, to: from / 2.5, length: 0.1, loud: 0.13, after })
+    }
+    const shape = { type: "sine", loud: 0.14 } as const
+    tone(synth, { ...shape, from: 420, to: 150, length: 0.4, after: 0.3 })
+  },
   shakenOff(synth) {
     noise(synth, { from: 1500, to: 400, length: 0.14, loud: 0.14 })
   },

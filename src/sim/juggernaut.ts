@@ -1,5 +1,6 @@
 import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
+import { blowOnPan } from "./furniture/greatScales"
 import { isStoneAt } from "./grid"
 import { ownStats } from "./heirs"
 import { hitIn } from "./hits"
@@ -83,6 +84,7 @@ export const quake = (run: Run) => {
     wayTo: awayFrom(hero),
     pushTo: () => 0.4,
   })
+  blowOnPan(run, quakeBox(hero))
   for (const foe of run.rooms[run.at].foes) {
     if (struck.includes(foe.id) && isSmall(foe)) foe.vy = -QUAKE.up
   }

@@ -1,7 +1,8 @@
-import { type Foe, FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { hangUnder, isTorn } from "./hang"
 import { bothTo, daze, flyThere, type Pair } from "./pair"
 
 const WITHIN = 9 * CELL
@@ -22,20 +23,6 @@ const SPLASHES = [
   [7, -7],
 ] as const
 const DAZED_STEPS = 100
-
-/** Whatever goes farther than a cell in one step gets into walls. */
-const MOST_PULL = CELL / 2
-const pull = (far: number) => Math.max(-MOST_PULL, Math.min(MOST_PULL, far))
-
-/** The pot hangs right under the book. If it was left behind, it catches up. */
-const hang = (pot: Foe, book: Foe) => {
-  pot.vx = pull(book.x + book.vx - pot.x)
-  pot.vy = pull(book.y + book.vy + pot.height - pot.y) - FOE_GRAVITY
-}
-/** Pulled any further aside, it would get through the wall that holds it back. */
-const isTorn = (pot: Foe, book: Foe) =>
-  Math.abs(pot.x - book.x) > pot.width / 2 ||
-  Math.hypot(pot.x - book.x, pot.y - pot.height - book.y) > CELL
 
 const splash = (run: Run, pot: Foe) => {
   run.events.push({ type: "splash", x: pot.x, y: pot.y })
@@ -91,7 +78,7 @@ export const airMail: Pair = {
         flyThere(book, hero.x, y, CARRY_SPEED)
         if (Math.abs(book.vx) > 1) book.facing = book.vx < 0 ? -1 : 1
         if (book.moodSteps > CARRY_STEPS || isTorn(pot, book)) return "done"
-        hang(pot, book)
+        hangUnder(pot, book)
         const isOver = Math.abs(hero.x - book.x) < NEAR
         const isHigh = hero.y - hero.height - pot.y > CELL
         if (!isOver || !isHigh) return "on"
@@ -101,7 +88,7 @@ export const airMail: Pair = {
       case 2:
         book.vx = 0
         book.vy = 0
-        hang(pot, book)
+        hangUnder(pot, book)
         if (book.moodSteps < HANG_STEPS) return "on"
         bothTo(team, "strike")
         pot.isGrounded = false

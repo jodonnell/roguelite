@@ -3,6 +3,7 @@ import { NOWHERE } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
 import { playUntil, runIn } from "../play"
 import { ledgeOf, pieceOf, setOn, strikeAt } from "./roomWith"
 
@@ -72,6 +73,23 @@ describe("the longest fuse there is", () => {
       Object.assign(foe, { x: pieceOf(run).x, y: pieceOf(run).y })
       return foe.health < 500
     })
+  })
+
+  it("burns one that nothing stuns only once as it runs by", () => {
+    const run = store()
+    const room = run.rooms[run.at]
+    const { homeX, homeY } = pieceOf(run)
+    const x = homeX + 8 * CELL
+    const heavy = createFoe("vespergilt", 99, x, homeY - 3 * CELL)
+    room.foes = [heavy]
+    strikeAt(run)
+    const events = playUntil(run, () => {
+      // It can't get out of its way.
+      Object.assign(heavy, { x, y: homeY - 3 * CELL, mood: "rest" })
+      return pieceOf(run).x > x + 5 * CELL
+    })
+    const burns = events.filter(({ type }) => type === "foeHit")
+    expect(burns).toHaveLength(1)
   })
 
   it("sets off a fountain that burns what flies over it", () => {

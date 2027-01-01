@@ -11,8 +11,14 @@ import { growWords, sharpenWords } from "./src/draw/words"
 import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
+import {
+  createCounting,
+  isToBeCounted,
+  openCounter,
+} from "./src/session/counting"
 import { dayOf } from "./src/session/day"
 import { createFullScreen } from "./src/session/fullScreen"
+import { funStorage, heroAsked } from "./src/session/fun"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { kinFrom, kinStorage } from "./src/session/kin"
@@ -26,6 +32,7 @@ import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
 import { wildIn, wildStorage } from "./src/session/wild"
+import { isFunName } from "./src/sim/fun/fun"
 import { goToHall } from "./src/sim/hidden/lay"
 import { createSound } from "./src/sound/sound"
 
@@ -48,19 +55,24 @@ const startGame = async () => {
   })
   const today = () => dayOf(new Date())
   const seed = Number(query.get("seed") ?? Date.now())
+  const wanted = query.has("debug") ? query.get("fun") : null
+  const fun = isFunName(wanted) ? wanted : null
   const wild = wildIn(query)
-  const fun = kinFrom(query)
+  const kin = kinFrom(query)
   const storageOfIdea = () => {
+    if (fun) return funStorage(storage, fun, seed)
     if (wild) return wildStorage(storage, wild, seed)
-    return fun ? kinStorage(storage, fun, seed) : storage
+    return kin ? kinStorage(storage, kin, seed) : storage
   }
   const game = createGame({
     storage: storageOfIdea(),
     seed,
     wild,
-    fun,
+    kin,
     today,
-    recorder,
+    // What is only tried out isn't written down.
+    recorder: fun || wild || kin ? undefined : recorder,
+    ...(fun && { fun: { name: fun, hero: heroAsked(query.get("hero")) } }),
     // Written there by vite.config.ts.
     version:
       document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,
@@ -74,6 +86,13 @@ const startGame = async () => {
     storage,
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   )
+  const isCounted = comfort.isCounted && isToBeCounted(location)
+  const counting = createCounting({
+    comfort,
+    storage,
+    today,
+    send: isCounted ? openCounter() : () => {},
+  })
   const fullScreen = createFullScreen(game.goAway)
   const rumble = createRumble({ comfort, pad: buttonReader.pad })
   const menu = createMenu({
@@ -148,6 +167,7 @@ const startGame = async () => {
         game.step(buttons, isAiming ? view.sideOf(aim, screen.run) : 0)
         view.step(game.screen)
         rumble.step(game)
+        counting.step(game)
       }
       sound.step(game, buttons)
     },

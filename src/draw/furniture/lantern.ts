@@ -1,4 +1,4 @@
-import { line, ring, wash } from "../glass/brush"
+import { line, round, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 
 const BRASS = "#e8a83a"
@@ -6,13 +6,13 @@ const BRASS = "#e8a83a"
 /** A lantern such as one takes along to look under a bed, with the middle at 0. */
 export const LANTERN: Glass = [
   {
-    points: ring(0, -56, 15, 13).slice(0, 24),
+    points: round(0, -56, 15, 13),
     colors: [BRASS],
     light: 1.1,
     outer: 5,
   },
   {
-    points: ring(0, -56, 7, 6).slice(0, 24),
+    points: round(0, -56, 7, 6),
     colors: ["#1a0a2c"],
     light: 0.3,
     outer: 3,

@@ -1,3 +1,5 @@
+import { flipped } from "./shapes"
+
 /*
  * What a glass painter does with a brush, after the glass is cut: thin lines of
  * dark enamel, soft shadow, stains of other colors, and light scratched out of
@@ -128,6 +130,10 @@ export const ring = (
     (turn) => [x + Math.cos(turn) * a, y + Math.sin(turn) * b],
   )
 
+/** An oval as the outline of a pane: a ring without its last point, which is its first. */
+export const round = (x: number, y: number, a: number, b = a): number[] =>
+  ring(x, y, a, b).slice(0, 24)
+
 /**
  * Lines that lead over from one to another: folds, hair, or the grain of a horn.
  * `make` gets each one's points, its number, and its part of the way.
@@ -211,5 +217,5 @@ export const alongLines = (...lines: readonly (readonly number[])[]) => {
 export const turnedOver = (strokes: readonly Stroke[] | undefined) =>
   strokes?.map((stroke) => ({
     ...stroke,
-    points: stroke.points.map((value, i) => (i % 2 ? value : -value)),
+    points: flipped(stroke.points),
   }))

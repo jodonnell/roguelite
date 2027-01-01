@@ -41,6 +41,8 @@ type HitOptions = Readonly<{
   struck?: number[]
   /** It only hits things. */
   sparesFoes?: boolean
+  /** It flies, so where it lands isn't where the hero is. */
+  flies?: boolean
   /** It neither moves a foe nor stops what it is doing. */
   isLight?: boolean
 }>
@@ -60,6 +62,7 @@ export const hitIn = (
     pushTo,
     propsIn = box,
     kind,
+    flies = kind === "shot",
     isLight,
     sparesFoes = false,
   }: HitOptions,
@@ -90,7 +93,7 @@ export const hitIn = (
     const way = wayTo(foe)
     const damage = blowOn(run, foe, damageTo(foe), way)
     const push = pushTo?.(foe)
-    const at = kind === "shot" ? box : undefined
+    const at = flies ? box : undefined
     hurtFoe(run, foe, damage, way, { kind, push, isLight, at })
   }
   for (const prop of propsMet) {

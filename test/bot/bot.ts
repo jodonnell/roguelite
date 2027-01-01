@@ -26,7 +26,7 @@ import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
 import { boxesInstead, worthOfFall, worthOfProp } from "./chase"
 import { fishesNow, wantsKnack } from "./knacks"
-import { weightOf } from "./miller"
+import { bracedFor, sacksIn, weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import {
   isAtDoor,
@@ -781,7 +781,7 @@ export const createBot = (
     const boat = boatIn(run, mind)
     const swarm = swarmIn(run, mind)
     const ward = wardIn(run, mind)
-    const promised = ward?.promise() ?? 0
+    const promised = (ward ?? boat)?.promise() ?? 0
     const landing = landingOn(run, hero)
     const lamp = lampToStrike(run)
     const acrobat = acrobatIn(run, hero)
@@ -794,8 +794,13 @@ export const createBot = (
     const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
-    const hurt = (plain: number, t: number, isLight = true) => {
-      const damage = plain * (horse?.feels() ?? 1)
+    const hurt = (
+      plain: number,
+      t: number,
+      isLight = true,
+      hit: "shot" | "blow" = "blow",
+    ) => {
+      const damage = plain * (horse?.feels() ?? 1) * bracedFor(run, hero)
       const caught = bell?.take(t, isLight)
       if (caught) {
         isInVain = false
@@ -806,7 +811,7 @@ export const createBot = (
         }
         return
       }
-      const shield = (boat ?? swarm)?.shields() ?? null
+      const shield = boat?.shields(hit) ?? swarm?.shields() ?? null
       if (shield !== null) {
         worth -= shield
         hero.safeSteps = 45
@@ -1025,8 +1030,7 @@ export const createBot = (
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
       const stung = swarm?.step(others) ?? 0
       if (!goal.isFlight) worth += stung * (1 - t / 130)
-      const thrown = boat?.step(others)
-      if (thrown) {
+      for (const thrown of boat?.step(others) ?? []) {
         hitIn(thrown.box, thrown.damage, t + thrown.after, "knack", thrown)
       }
       if (weight.blow) {
@@ -1098,7 +1102,7 @@ export const createBot = (
             continue
           }
           if (!overlaps(box, boxOf(shot))) continue
-          hurt(shot.damage, t)
+          hurt(shot.damage, t, true, "shot")
           break
         }
         for (const trap of isSafeFrom ? [] : (sight?.dangers ?? [])) {
@@ -1132,7 +1136,7 @@ export const createBot = (
     }
     // A plan that only stands there gets nowhere.
     if (isInVain) worth -= IN_VAIN_COST
-    worth += (ward?.promise() ?? 0) - promised
+    worth += ((ward ?? boat)?.promise() ?? 0) - promised
     return worth + placeWorth(goal, hero, t)
   }
 
@@ -1167,7 +1171,7 @@ export const createBot = (
     if (hero.knack?.of === "magpie" && isWorthAPress(run)) {
       tricks.push(...THEFTS)
     }
-    if (level.tricks > 1) tricks.push(...leavingsIn(run))
+    if (level.tricks > 1) tricks.push(...leavingsIn(run), ...sacksIn(run))
     const imagined = thinkOf(run, ahead, overlooked, draw(keeper, 2 ** 31))
     const worthOfTrying = (p: Plan) =>
       tryOut(imagined, {

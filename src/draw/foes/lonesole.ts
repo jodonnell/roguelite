@@ -3,15 +3,15 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
 } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 
 const LEATHER = "#3f9a4e"
 const LEATHER_LIGHT = "#c4ec62"
@@ -26,13 +26,16 @@ const NIGHT = "#150a28"
 const STITCH = "#ffd98a"
 
 /** Two holes that it has worn into itself, with somebody in them. */
-const eyesIn = (look: Look, pupil?: string): Glass => {
-  const eye = { color: "#ffc02e", high: "#fff6b8", dark: NIGHT, pupil }
-  return [
-    ...lampEye({ ...eye, x: -2, y: -86, size: 12, inward: 1 }, look),
-    ...lampEye({ ...eye, x: 32, y: -80, size: 11, inward: -1 }, look),
-  ]
-}
+const EYES = {
+  at: [
+    [-2, -86],
+    [32, -80],
+  ],
+  size: [12, 11],
+  color: "#ffc02e",
+  high: "#fff6b8",
+  dark: NIGHT,
+} as const
 
 /** The thread that holds it together, for now. */
 const stitches = (points: readonly number[], count: number): Stroke[] =>
@@ -93,9 +96,7 @@ const loop = (way: 1 | -1): Shape => ({
     deep: LACE_DEEP,
     high: "#fffbe0",
     round: 7,
-    strokes: [
-      spot(ring(way * 21, -6, 7, 4).slice(0, 24), "ink", { strength: 0.75 }),
-    ],
+    strokes: [spot(round(way * 21, -6, 7, 4), "ink", { strength: 0.75 })],
   },
 })
 
@@ -219,7 +220,7 @@ export const lonesole: FoeGlass = {
         loop(-1),
         loop(1),
         {
-          points: ring(0, 0, 7).slice(0, 24),
+          points: round(0, 0, 7),
           colors: [LACE],
           light: 1.4,
           outer: 3.6,
@@ -231,12 +232,12 @@ export const lonesole: FoeGlass = {
       on: "boot",
       blinks: true,
       looks: {
-        idle: eyesIn("calm"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("tired"),
-        "idle dropped": eyesIn("wide"),
-        "rest dropped": eyesIn("dazed"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "tired"),
+        "idle dropped": lamps(EYES, "wide"),
+        "rest dropped": lamps(EYES, "dazed"),
       },
     },
   },

@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import { mix } from "@/src/draw/between"
+import { mix, smooth } from "@/src/draw/between"
 import { findLooks } from "@/src/draw/finds/index"
 import { createPart } from "@/src/draw/glass/part"
 import { say } from "@/src/draw/pages/text"
@@ -45,8 +45,6 @@ type Item = {
   age: number
   x: number
 }
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** The finds that a hero has, small and quiet at the bottom of the picture. */
 export const createFindsRow = (): FindsRow => {

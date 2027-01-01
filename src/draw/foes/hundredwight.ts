@@ -6,6 +6,7 @@ import {
   alongLines,
   line,
   ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -40,7 +41,7 @@ const brass = (strokes: readonly Stroke[] = [], round = 9) => ({
 /** What he hangs by, if anything would hold him. */
 const handle: Glass = [
   {
-    points: ring(0, 0, 33, 29).slice(0, 24),
+    points: round(0, 0, 33, 29),
     colors: [BRASS],
     light: 1.15,
     outer: 6,
@@ -50,7 +51,7 @@ const handle: Glass = [
     ]),
   },
   {
-    points: ring(0, 1, 18, 15).slice(0, 24),
+    points: round(0, 1, 18, 15),
     colors: [NIGHT],
     light: 0.35,
     outer: 4,
@@ -68,7 +69,7 @@ const chain: Glass = Array.from({ length: LINKS }, (_, i): Shape[] => {
     {
       points: isLast
         ? [-7, y - 9, 6, y - 10, 9, y, 5, y + 5, 3, y - 1, -3, y, -8, y + 6]
-        : ring(0, y, isEdge ? 4 : 8, 11).slice(0, 24),
+        : round(0, y, isEdge ? 4 : 8, 11),
       colors: ["#a8b8e8"],
       light: 1.1,
       outer: 4,
@@ -108,7 +109,7 @@ const body: Glass = [
           line(ring(x, y, r, r * 0.8, 0.3, 3), 2.6, { strength: 0.6 }),
         ),
         ...along(RIM, 9, (x, y) =>
-          spot(ring(x, y + 13, 3.6).slice(0, 24), "ink", { strength: 0.7 }),
+          spot(round(x, y + 13, 3.6), "ink", { strength: 0.7 }),
         ),
         wash([-84, -74, 0, -66, 84, -74], 12, 0.4),
         line([-60, -188, -20, -191, 30, -191], 4, { paint: "light" }),
@@ -132,8 +133,8 @@ const crescent: Glass = [
       high: "#fffbe0",
       round: 9,
       strokes: [
-        spot(ring(-15, -4, 3.4, 4).slice(0, 24), "#d8b0a0"),
-        spot(ring(-6, 20, 2.6).slice(0, 24), "#d8b0a0"),
+        spot(round(-15, -4, 3.4, 4), "#d8b0a0"),
+        spot(round(-6, 20, 2.6), "#d8b0a0"),
       ],
     },
   },
@@ -167,10 +168,10 @@ const arm: Glass = [
     },
   },
   {
-    points: ring(0, 0, 15).slice(0, 24),
+    points: round(0, 0, 15),
     colors: [BRASS],
     outer: 5,
-    painted: brass([spot(ring(0, 0, 4).slice(0, 24), "ink")]),
+    painted: brass([spot(round(0, 0, 4), "ink")]),
   },
 ]
 /** Large hands that have held on for a very long time. */
@@ -227,14 +228,14 @@ const mouths = {
     line([-9, -5, -9, 6], 3),
     line([7, -5, 7, 6], 3),
   ],
-  round: [spot(ring(0, 1, 9, 11).slice(0, 24), "ink")],
+  round: [spot(round(0, 1, 9, 11), "ink")],
   /** For a moment, nothing pulls him down. */
   glad: [line([-17, -5, -8, 4, 8, 4, 17, -5], 6)],
 }
 /** Painted onto his iron: a piece of it, as nothing else could hold the brush. */
 const mouth = (strokes: readonly Stroke[]): Glass => [
   {
-    points: ring(0, 0, 27, 13).slice(0, 24),
+    points: round(0, 0, 27, 13),
     colors: ["#8fa4ea"],
     light: 1.12,
     outer: 0,

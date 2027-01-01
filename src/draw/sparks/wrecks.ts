@@ -3,6 +3,7 @@ import { type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Glass } from "../glass/paintPart"
 import { onPainted } from "../glass/part"
 import { propGlass, propPanes } from "../things/props"
+import { chance } from "../between"
 
 type Pane = Readonly<{
   texture: Texture
@@ -33,8 +34,6 @@ type Wrecks = Readonly<{
 
 const GRAVITY = 0.75
 const SHRINKING_STEPS = 16
-
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
 /** Jars and chests that fall apart where their lead was. */
 export const createWrecks = (): Wrecks => {

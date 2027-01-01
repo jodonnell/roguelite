@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { strips } from "@/src/draw/glass/cuts"
 import { createPart, preloadGlass } from "@/src/draw/glass/part"
 import type { Glass } from "@/src/draw/glass/paintPart"
+import { box } from "@/src/draw/glass/shapes"
 
 type BarLook = Readonly<{
   /** Of one pane. */
@@ -29,17 +30,6 @@ const WAIT_SECONDS = 0.35
 const FALL_SPEED = 0.7
 const GLARE_SECONDS = 0.09
 
-const boxOf = (x: number, y: number, width: number, height: number) => [
-  x,
-  y,
-  x + width,
-  y,
-  x + width,
-  y + height,
-  x,
-  y + height,
-]
-
 /** The end of the frame. */
 const arrowOf = (height: number) => {
   const top = -RIM - 2
@@ -57,12 +47,12 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
     isSharp: true,
     cut: strips(0, width),
     inner: 3.4,
-    points: boxOf(0, 0, long, height),
+    points: box(0, 0, long, height),
   }
   const litGlass: Glass = [{ ...flat, colors, light: 1.12 }]
   const groundGlass: Glass = [
     {
-      points: boxOf(-RIM, -RIM, long + RIM * 2, height + RIM * 2),
+      points: box(-RIM, -RIM, long + RIM * 2, height + RIM * 2),
       colors: GOLD,
       isSharp: true,
       light: 0.85,

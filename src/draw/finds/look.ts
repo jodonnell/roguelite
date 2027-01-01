@@ -1,6 +1,8 @@
 import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 import type { Points } from "@/src/draw/glass/shapes"
 
+export { starOf } from "../glass/shapes"
+
 /** What a find looks like. */
 export type FindLook = Readonly<{
   /** Its picture, within 90 of 0, 0 each way, from the back to the front. */
@@ -29,17 +31,3 @@ export const pane = (
 })
 
 export const DARK = "#1a1030"
-
-/** A star with so many points, as far as `long`, and `short` in between. */
-export const starOf = (
-  x: number,
-  y: number,
-  long: number,
-  short: number,
-  count: number,
-): number[] =>
-  Array.from({ length: count * 2 }, (_, i) => {
-    const way = (i / count) * Math.PI - Math.PI / 2
-    const far = i % 2 ? short : long
-    return [x + Math.cos(way) * far, y + Math.sin(way) * far]
-  }).flat()

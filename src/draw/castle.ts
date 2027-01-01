@@ -11,6 +11,7 @@ import type { Run } from "@/src/sim/state"
 import { sizeOfRoom } from "./camera"
 import { doorsFrom } from "./glass/castle"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
+import { smoothFrom } from "./between"
 
 /*
  * The whole castle from afar. It is seen when a run is won: the picture draws
@@ -36,11 +37,6 @@ const MOST_SCALE = 0.42
 /** Closer than this the last room is shown with all its light. */
 const NEAR = 0.7
 const FAR = 0.45
-
-const smooth = (from: number, to: number, value: number) => {
-  const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
-  return part * part * (3 - 2 * part)
-}
 
 const grayOf = (light: number) => Math.round(255 * light) * 0x10101
 
@@ -107,7 +103,7 @@ const PREVIEW_STEPS = 4
 /** How much is seen of what is shown around the picture, like the map. */
 export const edgeLight = ({ ending, endingSteps }: Run, alpha: number) =>
   ending === "won"
-    ? 1 - smooth(BACK_FROM - CLEARING_STEPS, BACK_FROM, endingSteps + alpha)
+    ? 1 - smoothFrom(BACK_FROM - CLEARING_STEPS, BACK_FROM, endingSteps + alpha)
     : 1
 
 export const createCastleView = () => {
@@ -227,9 +223,9 @@ export const createCastleView = () => {
         const { picture, bright, glow, start } = tile
         place(tile, 1)
         show(tile, true)
-        const lit = smooth(0, LIGHT_STEPS, run.endingSteps - start)
+        const lit = smoothFrom(0, LIGHT_STEPS, run.endingSteps - start)
         const flash =
-          lit * (1 - smooth(LIGHT_STEPS, 70, run.endingSteps - start))
+          lit * (1 - smoothFrom(LIGHT_STEPS, 70, run.endingSteps - start))
         picture.tint = grayOf(LOST + (1 - LOST) * lit)
         bright.alpha = lit * 0.75 + flash * 0.25
         glow.alpha = lit * 0.42 + flash * 0.5
@@ -241,7 +237,11 @@ export const createCastleView = () => {
      */
     camera(run: Run, alpha: number, near: Camera): Camera {
       if (run.ending !== "won") return HERE
-      const part = smooth(0, BACK_STEPS, run.endingSteps + alpha - BACK_FROM)
+      const part = smoothFrom(
+        0,
+        BACK_STEPS,
+        run.endingSteps + alpha - BACK_FROM,
+      )
       if (part === 0) return HERE
       const all = farOf(run)
       const least = all.scale / near.scale
@@ -255,6 +255,6 @@ export const createCastleView = () => {
       return { scale, x: far.x * gone, y: far.y * gone }
     },
     /** How much is seen of the last room as it is from near. */
-    nearness: (scale: number) => smooth(FAR, NEAR, scale),
+    nearness: (scale: number) => smoothFrom(FAR, NEAR, scale),
   }
 }

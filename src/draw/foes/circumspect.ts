@@ -1,5 +1,5 @@
 import { SWEEP_STEPS } from "@/src/sim/foes/circumspect"
-import { alongLines, line, ring, spot, wash } from "../glass/brush"
+import { alongLines, line, ring, round, spot, wash } from "../glass/brush"
 import type { Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
@@ -68,8 +68,8 @@ const needleLeg: Glass = [
       high: "#ffe0a8",
       round: 8,
       strokes: [
-        spot(ring(-4, 141, 2, 1.6).slice(0, 24), "ink"),
-        spot(ring(5, 149, 2.2, 1.6).slice(0, 24), "ink"),
+        spot(round(-4, 141, 2, 1.6), "ink"),
+        spot(round(5, 149, 2.2, 1.6), "ink"),
       ],
     },
   },
@@ -114,14 +114,7 @@ const eyes = (look: Look, isRaging = false): Glass => [
   ...lamps(EYES, look, isRaging),
   // An eyeglass, for the one that measures.
   {
-    points: [
-      ...ring(21, 2, 16).slice(0, 24),
-      37,
-      2,
-      ...ring(21, 2, 11.5, -11.5).slice(0, 24),
-      32.5,
-      2,
-    ],
+    points: [...round(21, 2, 16), 37, 2, ...round(21, 2, 11.5, -11.5), 32.5, 2],
     colors: [PENCIL],
     light: 1.3,
     outer: 2.6,
@@ -159,7 +152,7 @@ export const circumspect: FoeGlass = {
           painted: { ...plum, round: 5 },
         },
         {
-          points: ring(0, -4, 9).slice(0, 24),
+          points: round(0, -4, 9),
           colors: [PENCIL],
           light: 1.25,
           outer: 3.6,
@@ -186,7 +179,7 @@ export const circumspect: FoeGlass = {
           },
         },
         {
-          points: ring(0, 0, HEAD).slice(0, 24),
+          points: round(0, 0, HEAD),
           colors: [PLUM],
           light: 1.12,
           painted: {

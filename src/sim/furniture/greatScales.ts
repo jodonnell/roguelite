@@ -1,4 +1,4 @@
-import type { Direction } from "@/src/sim/body"
+import type { Box, Direction } from "@/src/sim/body"
 import {
   flip,
   heftOf,
@@ -63,16 +63,28 @@ const TOUCHES = 3
 /** Even unwound it takes who is busy by surprise, and each turn throws him higher. */
 const SLAM_FORCE = 175
 const TURN_FORCE = 20
-/** The doorward slams his door from afar: in the free pan that is as good as a plunge. */
-export const pressPan = (run: Run, door: Readonly<{ turns: number }>) => {
-  const scales = scalesIn(run)
+/** Something comes down in a pan from afar. In the free one that is as good as a plunge. */
+const press = (run: Run, scales: Piece, side: Direction, force: number) => {
   const him = himIn(run)
-  const side = scales && SIDES.find((one) => hasDoor(run, scales, one))
-  if (!him || !side || isIn(him, side)) return
-  const force = SLAM_FORCE + door.turns * TURN_FORCE
+  if (!him || isIn(him, side)) return
   slam(scales, side, force)
   tell(run, scales, "slams", { x: panX(scales, side), y: panY(scales, side) })
   pressed(him, run, side, force)
+}
+/** The doorward slams his door that stands there. */
+export const pressPan = (run: Run, door: Readonly<{ turns: number }>) => {
+  const scales = scalesIn(run)
+  const side = scales && SIDES.find((one) => hasDoor(run, scales, one))
+  if (side) press(run, scales, side, SLAM_FORCE + door.turns * TURN_FORCE)
+}
+
+/** The miller shakes a pan, or his flour goes up so near over it. */
+export const blowOnPan = (run: Run, { left, right, top, bottom }: Box) => {
+  const scales = scalesIn(run)
+  const side = SIDES.find((one) => isOver((left + right) / 2, one))
+  if (!scales || !side) return
+  const y = panY(scales, side)
+  if (y > (top + bottom) / 2 && y < bottom) press(run, scales, side, SLAM_FORCE)
 }
 
 const isStoodOn = ({ hero }: Run, scales: Piece, side: Direction) =>

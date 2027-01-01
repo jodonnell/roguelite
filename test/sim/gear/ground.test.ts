@@ -43,7 +43,32 @@ describe("a blueprint in the castle", () => {
     }
   })
 
-  it("is there once in each part, where one has to dare for it", () => {
+  /** The castle of a family that has brought home one of this tier. */
+  const castleOf = (seed: number, part: number, tier: number) => {
+    const run = newRun({ seed, part })
+    run.gear = createGear(seed, { known: { [pieceNames[0]]: tier } })
+    placePieces(run)
+    return run
+  }
+  const hasOne = ({ gear: { lying, due } }: Run) =>
+    lying.length > 0 || due !== null
+
+  it("is there in only some castles, once one as fine has come home", () => {
+    for (const part of partNumbers) {
+      const all = SEEDS.map((seed) => hasOne(castleOf(seed, part, part)))
+      expect(new Set(all)).toEqual(new Set([true, false]))
+    }
+  })
+
+  it("is there for sure where a finer one is than the family knows", () => {
+    for (const part of partNumbers.slice(1)) {
+      for (const seed of SEEDS) {
+        expect(hasOne(castleOf(seed, part, part - 1))).toBe(true)
+      }
+    }
+  })
+
+  it("is there once in each part until then, where one has to dare for it", () => {
     const places = new Set<string>()
     for (const part of partNumbers) {
       for (const seed of SEEDS) {

@@ -1,6 +1,6 @@
 import { isAtFullTilt, isGalloping } from "@/src/sim/heroes/knacks/warhorse"
 import type { Run } from "@/src/sim/state"
-import { along, between, line, spot, ring, wash } from "../glass/brush"
+import { along, between, line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { easeOut, overshoot, swingOver } from "../pose"
 import type { HeroGlass } from "./figure"
@@ -307,7 +307,7 @@ const barrel: Glass = [
       high: "#ffb47a",
       round: 9,
       strokes: along([-32, -88, -10, -86, 12, -90], 5, (x, y) =>
-        spot(ring(x, y, 1.6).slice(0, 24), GOLD),
+        spot(round(x, y, 1.6), GOLD),
       ),
     },
   },

@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import { HIGH, LONG, mouthOf, sleepersIn } from "@/src/sim/traps/yawn"
 import { farOf } from "@/src/sim/traps/trap"
-import { along, line, ring, spot, wash } from "../glass/brush"
+import { along, line, round, spot, wash } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -38,7 +38,7 @@ const sleeper = (i: number): Glass => [
       strokes: [-1, 1].flatMap((side) => [
         line([side * 64, 14, side * 74, 34, side * 66, 54], 3),
         ...along([side * 84, 10, side * 84, 58], 4, (x, y) =>
-          spot(ring(x, y, 2.6).slice(0, 24), "light"),
+          spot(round(x, y, 2.6), "light"),
         ),
       ]),
     },

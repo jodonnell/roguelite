@@ -1,10 +1,10 @@
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, ring, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { lamps } from "./lamps"
-import { NIGHT } from "./pieces"
+import { mouthAt } from "./pieces"
 
 const LINEN = "#f6e4c4"
 const LINEN_LIGHT = "#fffbe6"
@@ -42,15 +42,7 @@ const EYES = {
   high: "#fff8c0",
 } as const
 
-const mouth = (a: number, b: number): Glass => [
-  {
-    points: ring(12, -10, a, b).slice(0, 24),
-    colors: [NIGHT],
-    light: 0.4,
-    outer: 2.4,
-    painted: {},
-  },
-]
+const mouth = mouthAt(12, -10, 2.4)
 
 /** A white glove that somebody once put on for a puppet play, and never took off. */
 export const hushpuppet: FoeGlass = {
@@ -111,7 +103,7 @@ export const hushpuppet: FoeGlass = {
       at: [30, -34],
       glass: [
         {
-          points: ring(0, 0, 9, 9).slice(0, 24),
+          points: round(0, 0, 9, 9),
           colors: [BRASS],
           light: 1.35,
           outer: 3.6,

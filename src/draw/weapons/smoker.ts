@@ -1,5 +1,5 @@
 import { hold } from "../heroes/moves"
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { box, oval } from "../things/shapes"
 import { SMOKE, smokerScene } from "./scenes/smoker"
@@ -80,7 +80,7 @@ const glass: Glass = [
     },
   },
   {
-    points: ring(60, 1, 4).slice(0, 24),
+    points: round(60, 1, 4),
     colors: ["#fff6c0"],
     light: 2,
     outer: 0,

@@ -4,7 +4,7 @@ import {
   STAMP_AT,
 } from "@/src/sim/heroes/knacks/warhorse"
 import { isKicking } from "@/src/sim/heroes/styles/warhorse"
-import { along, between, line, ring, spot, wash } from "../glass/brush"
+import { along, between, line, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
@@ -550,7 +550,7 @@ const head: Glass = [
         wash([64, -38, 78, -26, 80, -14], 24, 0.85, CREAM),
         line([90, -14, 76, -9, 62, -10, 54, -14], 2.8, { strength: 0.9 }),
         line([54, -14, 51, -18], 2, { strength: 0.7 }),
-        spot(ring(80, -28, 3.6, 5).slice(0, 24), "#4a1a40", { strength: 0.9 }),
+        spot(round(80, -28, 3.6, 5), "#4a1a40", { strength: 0.9 }),
       ],
     },
   },
@@ -607,7 +607,7 @@ const head: Glass = [
       strokes: [
         line([26, -98, 40, -86, 60, -62, 74, -45], 2.4, { strength: 0.7 }),
         ...along([8, -48, 28, -42, 46, -44, 66, -42], 4, (x, y) =>
-          spot(ring(x, y, 1.9).slice(0, 24), GOLD),
+          spot(round(x, y, 1.9), GOLD),
         ),
       ],
     },
@@ -729,7 +729,7 @@ const upright: HeroGlass = {
             [16, -35],
             [30, -35],
             [35, -21],
-          ].map(([x, y]) => spot(ring(x, y, 1.3).slice(0, 24), "#5a2050")),
+          ].map(([x, y]) => spot(round(x, y, 1.3), "#5a2050")),
         ],
       },
     },

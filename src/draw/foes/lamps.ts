@@ -8,7 +8,8 @@ const RAGE = "#e81c10"
 type Lamps = Readonly<{
   /** The middle of each, from left to right. One alone looks ahead. */
   at: readonly (readonly [number, number])[]
-  size: number
+  /** Of both, or of each. */
+  size: number | readonly [number, number]
   color: string
   high: string
   /** Without a hollow, they lie right on it. */
@@ -24,5 +25,7 @@ export const lamps = (
   at.flatMap(([x, y], i) => {
     const inward = i === 0 ? 1 : -1
     const pupil = isRaging ? RAGE : undefined
-    return lampEye({ x, y, size, color, high, inward, dark, pupil }, look)
+    const own = typeof size === "number" ? size : size[i]
+    const eye = { x, y, size: own, color, high, inward, dark, pupil } as const
+    return lampEye(eye, look)
   })

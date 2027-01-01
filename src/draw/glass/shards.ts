@@ -1,6 +1,7 @@
 import { Graphics, type PointData } from "pixi.js"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { INK } from "../look"
+import { chance } from "../between"
 
 type Throw = Readonly<{
   count: number
@@ -55,8 +56,6 @@ type Star = PointData & {
 
 const GRAVITY = 0.62
 const STAR_LIFE = 8
-
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
 /** Splinters: three or four corners, long and thin. */
 const cutCorners = (size: number) => {
