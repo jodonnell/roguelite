@@ -90,3 +90,7 @@ jobs:
       # add only fonts for other scripts, and takes longer than Chromium itself.
       - run: npx playwright install --only-shell chromium
       - run: npm run test:e2e -- --shard=${{ matrix.half }}/2
+        env:
+          # Playwright counts tests, not how long they take, and the first half has the long
+          # runs. So it gets a third of them. Whatever this says, each test is in one half.
+          PWTEST_SHARD_WEIGHTS: "1:2"
