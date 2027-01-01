@@ -30,13 +30,11 @@ lost 93 lines on balance. The two tools added 300.
 1. **A lord is the dearest thing to add:** lord-1 changes 47 files that were there already, many by one line about that lord, such as
    `parts.ts`, `shotWays.ts`, `husband.ts` and `judge.mjs`. Those lines could stand in its own file. It had to wait for lord-1, 2 and 5.
 2. **Taking a shot away** is written out ten times, and belongs in `shots.ts`. **`keepSafe`** of four lords belongs in `foes/foe.ts`.
-3. **The names of heroes, spells and quirks** are typed out in `balance.mjs`, and those of heroes in `judge.mjs` and `halls.mjs` too.
-   A new one is left out there and nobody is told.
-4. **Tests that still have helpers of their own,** as others were changing them: `high`, `ladle`, `clapper`, `everyHero`, four of finds,
-   and those of the angler, beekeeper, bellguard, grandmother and miller.
+3. **The names of heroes** are typed out in `balance.mjs`, `judge.mjs` and `halls.mjs`: a new one is left out and nobody is told.
+4. **Tests that still have helpers of their own,** as others were changing them: `high`, `ladle`, `clapper`, and most of heroes.
 
 ## Wishes for AGENTS.md
 
-- **Working here:** `npm run same`, and `npm run clashes busy <folder>`.
-- **Tests:** "What tests ask of a run is in `test/sim/look.ts`: look there and next to your test before you write a helper."
+- **Working here:** `npm run same`, and `npm run clashes busy <folder>`. **Tests:** "What tests ask of a run is in `test/sim/look.ts`: look there and next to
+  your test before you write a helper."
 - **Something that happens:** its sound goes into the file of its kind in `src/sound/events/`, no longer into `play.ts`.
