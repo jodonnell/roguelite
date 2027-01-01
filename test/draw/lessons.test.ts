@@ -100,3 +100,11 @@ it("teaches each basic move where everybody comes by", () => {
     expect(taughtThere).toContain(move)
   }
 })
+
+it("shows by a window what the first cake does, right over it", () => {
+  const run = newRun({ gone: 0 })
+  const rooms = taught(run).filter(({ room, window }) =>
+    room.loot.some(({ x }) => x > window.left && x < window.right),
+  )
+  expect(rooms).toHaveLength(1)
+})
