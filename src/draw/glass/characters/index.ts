@@ -31,6 +31,7 @@ import { longFall } from "./longFall"
 import { pageClimb } from "./pageClimb"
 import { recordHall } from "./recordHall"
 import { lastWill } from "./lastWill"
+import { margin } from "./margin"
 import { ridge } from "./ridge"
 import { redPen } from "./redPen"
 import { runOn } from "./runOn"
@@ -136,6 +137,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   recordHall,
   lastWill,
   redPen,
+  margin,
   ridge,
   soupWell,
   lateBreakfast,
