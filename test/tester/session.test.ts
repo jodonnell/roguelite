@@ -121,8 +121,8 @@ let goneOnWith = 0
 
 const recorded = new Map<number, Replay[]>()
 
-// One at a time, as each takes a few seconds.
-describe.each([45, 15])("family %i", (seed) => {
+// One at a time, as some families take three times as long as these.
+describe.each([15, 11, 31, 37])("family %i", (seed) => {
   it("goes on as it was, whenever the page was closed", () => {
     const replays = session(seed)
     recorded.set(seed, replays)
