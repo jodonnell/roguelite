@@ -1,13 +1,9 @@
 import { fan, shards, strips } from "../cuts"
-import { ellipse, limb, type Points } from "../shapes"
+import { ellipse, limb, type Points, starOf } from "../shapes"
 import type { Picture } from "./picture"
 
 const star = (x: number, y: number, size: number): Points =>
-  Array.from({ length: 8 }, (_, i) => {
-    const turn = (i / 8) * Math.PI * 2 - Math.PI / 2
-    const far = i % 2 ? size * 0.42 : size
-    return [x + Math.cos(turn) * far, y + Math.sin(turn) * far]
-  }).flat()
+  starOf(x, y, size, size * 0.42, 4)
 
 const FUR = {
   colors: ["#d8c0a8", "#ecd8c0", "#c8a890"],

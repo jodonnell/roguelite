@@ -10,8 +10,8 @@ import {
   standBy,
 } from "../../test/sim/foes/underTheBed"
 import { enterBoss, newRun, play } from "../../test/sim/play"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /** One of her honks goes back down her throat, and there she lies. */
 const honk = (): Scene => {
@@ -29,7 +29,7 @@ const honk = (): Scene => {
         look === "honk" && !isFriendly && Math.abs(x - run.hero.x) < 210,
     )
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     steps: 200,
     step() {
       const away = her.x - run.hero.x
@@ -56,7 +56,7 @@ const glove = (): Scene => {
   standBy(run, 760, 0)
   begin(run, "slap")
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     steps: 230,
     step() {
       const away = foe.x - run.hero.x

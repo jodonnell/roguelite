@@ -1,4 +1,4 @@
-import { line, spot, ring } from "../glass/brush"
+import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { overshoot } from "../pose"
@@ -40,7 +40,7 @@ const shears: Glass = [
     }
   }),
   {
-    points: ring(0, 0, 8).slice(0, 24),
+    points: round(0, 0, 8),
     colors: [GOLD],
     light: 1.3,
     outer: 4,

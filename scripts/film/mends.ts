@@ -1,13 +1,17 @@
 import type { FoeName } from "@/src/sim/foes"
 import { setMood } from "@/src/sim/foes/foe"
+import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { kindOf } from "@/src/sim/stepFoes"
 import { handOf } from "@/src/sim/tricks/bought/helpingHand"
+import { crown } from "@/src/sim/champions/crown"
 import { createOneThing } from "../../test/bot/oneThing"
+import { chase } from "../../test/bot/reach"
 import { atBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
+import { runInRoom } from "../sheets/runs"
 import { alone, inRoom, put, type Scene } from "./scenes"
 
 /** Somebody does nothing but bounce on a lord, until that has had enough. */
@@ -98,6 +102,31 @@ const handBehind = (): Scene =>
     },
   })
 
+/** Somebody goes after one that keeps out of reach, until that has no breath left. */
+const goesAfter =
+  (kind: FoeName, hero: HeroName, isCrowned = false) =>
+  (): Scene => {
+    const run = runInRoom("bookStairs", hero, 3)
+    Object.assign(run.hero, { x: 36 * CELL, y: 34 * CELL })
+    alone(run)
+    const plain = put(run, kind, { away: 5, health: 60, up: 3 })
+    const foe = isCrowned ? crown(plain) : plain
+    foe.stunSteps = 0
+    run.rooms[run.at].foes = [foe]
+    const step = () => {
+      run.hero.health = run.stats.health
+      run.hero.safeSteps = 2
+      stepRun(run, chase(run, foe))
+    }
+    // It begins when half of its breath is gone.
+    for (let i = 0; i < 3000 && foe.panted < 50; i += 1) step()
+    return {
+      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      steps: 300,
+      step,
+    }
+  }
+
 /** The sand of an egg timer runs down, with a hero below who looks on. */
 const sandRuns = (): Scene =>
   inRoom({
@@ -127,6 +156,8 @@ export const mendFilms: Readonly<Record<string, () => Scene>> = {
   "hand-behind": handBehind,
   "guard-pewter": atGuard("pewter", "foxglove"),
   "guard-hatboa": atGuard("hatboa", "bellguard"),
+  "winded-dandelord": goesAfter("dandelord", "bellguard", true),
+  "winded-skylurk": goesAfter("skylurk", "foxglove"),
   "bounces-tollcrab": bounces("bellChamber"),
   "bounces-duet": bounces("organLoft"),
   "bounces-eiderdowager": bounces("dryingLoft"),

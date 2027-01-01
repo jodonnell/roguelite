@@ -1,4 +1,4 @@
-import { line, ring, spot } from "../glass/brush"
+import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { overshoot } from "../pose"
@@ -36,7 +36,7 @@ const basket: Glass = [
     },
   },
   ...[-13, 0, 12].map((x) => ({
-    points: ring(x, -7, 7, 6).slice(0, 24),
+    points: round(x, -7, 7, 6),
     colors: ["#b05a3a"],
     light: 1.4,
     outer: 3,
@@ -58,7 +58,7 @@ const order: Glass = [
     painted: {
       deep: "#8a3a3c",
       high: "#fff2a8",
-      strokes: [spot(ring(0, 2, 4).slice(0, 24), PLUM)],
+      strokes: [spot(round(0, 2, 4), PLUM)],
     },
   },
 ]

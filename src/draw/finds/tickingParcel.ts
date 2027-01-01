@@ -1,11 +1,11 @@
-import { alongLines, line, ring, wash } from "@/src/draw/glass/brush"
+import { alongLines, line, round, wash } from "@/src/draw/glass/brush"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { limb } from "@/src/draw/glass/shapes"
 import { type FindLook, pane } from "./look"
 
 /** What it has been stamped with: a clock without numbers. */
 const clock = (color: string, light: number) => [
-  pane(ring(4, 14, 27).slice(0, 24), color, {
+  pane(round(4, 14, 27), color, {
     light,
     outer: 5,
     painted: {

@@ -1,7 +1,7 @@
 import { disc, NIGHT } from "../foes/pieces"
 import { bricks, fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
-import { arch, box, ellipse } from "../glass/shapes"
+import { arch, box, ellipse, starOf } from "../glass/shapes"
 
 /*
  * What the panes of the chronicle need and nothing else in the castle has. Each lies
@@ -11,11 +11,7 @@ import { arch, box, ellipse } from "../glass/shapes"
 const GOLD = ["#ffd45a", "#ffc23e", "#ffe28a"]
 
 const starPoints = (long: number, short: number, count = 5) =>
-  Array.from({ length: count * 2 }, (_, i) => {
-    const far = i % 2 ? short : long
-    const turn = (i / (count * 2)) * Math.PI * 2 - Math.PI / 2
-    return [Math.cos(turn) * far, Math.sin(turn) * far]
-  }).flat()
+  starOf(0, 0, long, short, count)
 
 export const star: Glass = [
   {

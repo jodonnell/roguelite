@@ -14,8 +14,10 @@ import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
+import { wrongWayOf } from "./fun/boo"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { stepOil } from "./foes/oil"
+import { isWinded, loseBreath } from "./foes/outOfBreath"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
 import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
@@ -89,10 +91,14 @@ export const createFoe = (
     bounces: 0,
     clangs: 0,
     clangedAt: -60,
+    panted: 0,
+    flops: 0,
+    isWinded: false,
     cracks: 0,
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
+    sparedSteps: 0,
     heldSteps: 0,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
@@ -192,7 +198,8 @@ const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
 const ifFooled =
   (act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
-    const { hero, lure } = run
+    const { hero } = run
+    const lure = wrongWayOf(run, foe) ?? run.lure
     if (lure) run.hero = { ...hero, ...lure }
     act(foe, run)
     run.hero = hero
@@ -237,8 +244,10 @@ const stepFoe = (run: Run, foe: Foe) => {
   if (foe.isTied && stepTied(run, foe)) return
   if (lagsInFlour(foe)) return
   const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
-  // One with a crown lies on the floor as long as it sees stars.
-  const flies = natureOf(foe).flies && !(foe.reign && foe.dazedSteps > 0)
+  loseBreath(foe, run)
+  // One with a crown lies on the floor as long as it sees stars, and so does who is winded.
+  const isDown = isWinded(foe) || (!!foe.reign && foe.dazedSteps > 0)
+  const flies = natureOf(foe).flies && !isDown
   const isHeld = flies || foe.isGrounded
   const isLord = kindOf(foe.kind).isBoss
   const isResting = foe.mood === "idle" && isHeld && !isHunter(foe) && !isLord
@@ -251,6 +260,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   const hadWall = !isTurn && foe.hitWall
   if (run.hero.isGrounded) foe.bounces = 0
   foe.safeSteps = Math.max(0, foe.safeSteps - 1)
+  foe.sparedSteps = Math.max(0, foe.sparedSteps - 1)
   if (foe.heldSteps > 0) {
     foe.heldSteps -= 1
     holdStill(foe)

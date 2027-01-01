@@ -1,7 +1,7 @@
 import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
-import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { bumpFoe, hurtHero } from "@/src/sim/hurt"
 import { boardsAt, breakBoards } from "./boards"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
@@ -102,8 +102,8 @@ export const chandelier: FurnitureKind = {
     const row = Math.floor((piece.y + HEIGHT) / CELL)
     const under = { left, right, top: piece.y, bottom: piece.y + HEIGHT }
     for (const foe of foes) {
-      if (!overlaps(under, boxOf(foe)) || foe.stunSteps > 0) continue
-      hurtFoe(run, foe, FOE_DAMAGE, foe.x < piece.x ? -1 : 1)
+      if (!overlaps(under, boxOf(foe))) continue
+      bumpFoe(run, foe, FOE_DAMAGE, foe.x < piece.x ? -1 : 1)
     }
     if (hero.y > piece.y + 1 && overlaps(under, boxOf(hero))) {
       hurtHero(run, HERO_DAMAGE, piece.x, { piece: piece.kind })

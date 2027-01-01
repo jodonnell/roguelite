@@ -12,8 +12,8 @@ import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
 import { enterBoss } from "../../test/sim/play"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /*
  * The magpie against a lord, as a bot plays her, from some steps after she came in on:
@@ -57,7 +57,7 @@ const against =
     const keeper = { random: seedRandom(seed + 7) }
     const bot = createBot(run, LEVELS.decent, keeper)
     return {
-      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      game: gameOf(run),
       step(buttons) {
         run.hero.health = run.stats.health
         stepRun(run, run.ending ? buttons : { ...buttons, ...bot.input() })

@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { heroes } from "@/src/sim/heroes"
 import { isOfWeapon, type Print } from "@/src/sim/gear/arms"
+import { PRICES } from "@/src/sim/gear/wardrobe"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { weaponOf } from "@/src/sim/weapons/rack"
@@ -10,7 +11,7 @@ import { BLUES, TIER_COLORS } from "../gear/colors"
 import { nameOfPrint, tellPrint } from "../gear/tells"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
-import { CREAM, fitTo, say, SEA } from "../pages/text"
+import { CREAM, fitTo, GOLD, say, SEA } from "../pages/text"
 import { STAGE_WIDTH } from "../size"
 import { textIn } from "../words"
 import { turns } from "../turns"
@@ -20,17 +21,21 @@ import { turns } from "../turns"
  * what to do with it. Nobody has to press anything. It waits for the end of a fight.
  */
 
-const SIZE = { width: 760, height: 190 }
+const SIZE = { width: 800, height: 196 }
 const TOP = 34
 const WORDS = { left: 196, wide: SIZE.width - 226 }
 const STAYS = 6 * STEPS_PER_SECOND
 const COMES = 0.35 * STEPS_PER_SECOND
-const TELLS = "Bring it home to have it made"
 
-/** Whose weapon it is, as only that hero can use it. */
+/** What it is good for, and what becomes of it. */
 const tellsOf = (print: Print) => {
+  const gold = PRICES[print.tier].toLocaleString("en")
   const hero = isOfWeapon(print) && weaponOf(print.weapon).hero
-  return hero ? `For the ${heroes[hero].name}. ${TELLS}` : TELLS
+  const whose = hero ? `the ${heroes[hero].name}` : "the family"
+  return [
+    `Bring it home: for ${gold} gold, ${whose} has it for good`,
+    "If you fall, it is lost",
+  ]
 }
 
 const createPlate = (run: Run, item: Print) => {
@@ -52,13 +57,15 @@ const createPlate = (run: Run, item: Print) => {
     made.anchor.set(0, 0.5)
     return fitTo(made, WORDS.wide)
   }
+  const [brings, loses] = tellsOf(item)
   return new Container({
     children: [
       ground,
       picture,
-      line(nameOfPrint(item), 50, 42, BLUES[1]),
-      line(tellPrint(run, item), 100, 30, SEA),
-      line(tellsOf(item), 145, 27, CREAM),
+      line(nameOfPrint(item), 44, 42, BLUES[1]),
+      line(tellPrint(run, item), 88, 30, SEA),
+      line(brings, 126, 26, CREAM),
+      line(loses, 158, 26, GOLD),
     ],
   })
 }

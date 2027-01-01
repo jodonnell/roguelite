@@ -24,6 +24,8 @@ const SHOVE_WINDUP = 0.35
 const FULL_WINDUP = 3.5
 /** However light his weapon is, he has to put his weight behind a quake. */
 const LEAST_QUAKE = 24
+/** What his stone takes of a hit while it is up. A hit doesn't get it down. */
+const BRACED = 0.2
 /** How fast he still walks while he waits, as a part of how fast others swing. */
 const WADING = 1.7
 
@@ -111,10 +113,24 @@ const wait = ({ hero, stats, events }: Moving) => {
   }
   const speed = hero.isGrounded ? stats.speed * WADING : stats.speed
   const isWaiting = hero.moveSteps < windup
+  const stage = stageOf(hero, stats)
+  const steadiness = Math.max(stats.steadiness, BRACED)
   hero.blow = {
-    ...blowOf(stageOf(hero, stats), stats),
+    ...blowOf(stage, stats),
     ...(isWaiting && { speed }),
+    ...(isWaiting && stage !== "shove" && { steadiness }),
   }
+}
+
+/**
+ * Somebody has hit him. If his stone was up, it is at its heaviest at once: the hit has
+ * gone into it, and comes back with it. Tells whether it was.
+ */
+export const brace = (run: Run): boolean => {
+  const { hero, stats } = run
+  if (!isWaiting(run) || stageNow(run) === "shove") return false
+  hero.charge = Math.max(hero.charge, waitsOf(stats).quake)
+  return true
 }
 
 /** Even a plunge shakes the floor a little. */

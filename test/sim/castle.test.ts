@@ -249,7 +249,7 @@ describe("the halls of many castles", () => {
 
   /** All runs of one family, from the first part to the last, each part a castle. */
   const family: Castle[][] = []
-  for (let heir = 0; heir < 40; heir += 1) {
+  for (let heir = 0; heir < 80; heir += 1) {
     const keeper = { random: seedRandom(heir * 31) }
     const lately = family.at(-1)?.flatMap(hallsOf)
     const run: Castle[] = []

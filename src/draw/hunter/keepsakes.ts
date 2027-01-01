@@ -3,7 +3,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -22,7 +22,7 @@ const INNER = 3.4
 const GOLD = { deep: "#8a3a2c", high: "#fff0a0", round: 9 }
 
 const ball = (x: number, y: number, r: number, color: string): Shape => ({
-  points: ring(x, y, r, r).slice(0, 24),
+  points: round(x, y, r, r),
   colors: [color],
   light: 1.4,
   outer: 4.5,
@@ -176,7 +176,7 @@ const blossom: Glass = [
         [6, -30, 3.4],
         [0, -2, 3],
       ].map(([x, y, r]) =>
-        spot(ring(x, y, r, r * 1.3).slice(0, 24), "#6a1468", {
+        spot(round(x, y, r, r * 1.3), "#6a1468", {
           strength: 0.85,
         }),
       ),

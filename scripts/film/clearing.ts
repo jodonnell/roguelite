@@ -4,9 +4,9 @@ import { CELL } from "@/src/sim/grid"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /* A room is cleared, for `npm run film cleared`: in time, a little late, and far too late. */
 
@@ -78,7 +78,7 @@ const cleared = (take: Take): Scene => {
   }
   const { run, step } = fight(take)
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step,
     skips: Math.max(0, count - before),
     steps: Math.min(count, before) + after,

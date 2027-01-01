@@ -690,6 +690,13 @@ describe("what is heard of the pages", () => {
     game.legacy.gold = 10_000
     expect(typesOf(press("confirm"))).toEqual(["bought"])
   })
+
+  it("hears a blueprint become something to wear", () => {
+    press("confirm")
+    const { gear } = game.legacy
+    gear.has.knockerCap = 1
+    expect(play(1)).toMatchObject([{ type: "pieceMade", tier: 1 }])
+  })
 })
 
 describe("the end, in the belfry", () => {

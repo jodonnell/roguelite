@@ -1,3 +1,4 @@
+import { pieceMade } from "../gear"
 import { pageSounds, turnPage } from "../pages/turns"
 import { glow } from "../glass"
 import { chime, chimes, thump } from "../materials"
@@ -40,6 +41,7 @@ export const soundsOfPages: Sounds = {
   },
   turnedPage: (synth) => turnPage(synth),
   bought: (synth, { level, isFull }) => purchase(synth, level, isFull),
+  pieceMade: (synth, { tier }) => pieceMade(synth, tier),
   tooDear(synth) {
     // Two knocks on a pane that stays dark, and nothing jingles in the purse.
     ;[196, 165].forEach((from, i) => {

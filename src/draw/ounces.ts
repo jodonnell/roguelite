@@ -1,4 +1,4 @@
-import { line, ring, wash } from "./glass/brush"
+import { line, round, wash } from "./glass/brush"
 import { lampEye, type Look } from "./glass/gaze"
 import type { Glass } from "./glass/paintPart"
 
@@ -20,13 +20,13 @@ export const ounce = (look: Look): Glass => {
 
 const paintOunce = (look: Look): Glass => [
   {
-    points: ring(0, -19, 9, 8).slice(0, 24),
+    points: round(0, -19, 9, 8),
     colors: ["#b8661e"],
     outer: 4,
     painted: { deep: "#5a1c4a", high: "#ffd070" },
   },
   {
-    points: ring(0, -19, 3.6, 3.2).slice(0, 24),
+    points: round(0, -19, 3.6, 3.2),
     colors: [NIGHT],
     light: 0.4,
     outer: 0,

@@ -1,4 +1,11 @@
-import { alongLines, line, ring, spot, wash } from "@/src/draw/glass/brush"
+import {
+  alongLines,
+  line,
+  ring,
+  round,
+  spot,
+  wash,
+} from "@/src/draw/glass/brush"
 import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 import { DARK, type FindLook, pane } from "./look"
 
@@ -59,7 +66,7 @@ const faceOfSize = (size: number, outer: number): Glass => {
             line(at([-10, 16, -3, 21, 5, 21, 12, 15]), 3 * size),
             line(at([-18, -19, -12, -23, -6, -20]), 2.6 * size),
             line(at([7, -21, 13, -24, 19, -19]), 2.6 * size),
-            spot(ring(1 * size, 9 * size, 2 * size).slice(0, 24), "ink"),
+            spot(round(1 * size, 9 * size, 2 * size), "ink"),
           ],
         },
       },

@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { ShotLook } from "@/src/sim/shots"
-import { line, ring, spot } from "../glass/brush"
+import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { KEEPSAKE_MIDDLE, KEEPSAKES } from "../hunter/keepsakes"
 import { SCALE, type ShotView, shotGlass } from "./shotView"
@@ -12,7 +12,7 @@ import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 const coin = (r: number, mark: Glass[number]): Glass => [
   {
-    points: ring(0, 0, r, r).slice(0, 24),
+    points: round(0, 0, r, r),
     colors: ["#f0a028", "#ffc43a", "#ffd45e"],
     light: 1.45,
     outer: 7,
@@ -54,7 +54,7 @@ const florin = coin(27, {
   painted: {
     deep: "#12507a",
     high: "#b0fff0",
-    strokes: [spot(ring(0, 0, 3, 3).slice(0, 24), "#fff0a0")],
+    strokes: [spot(round(0, 0, 3, 3), "#fff0a0")],
   },
 })
 

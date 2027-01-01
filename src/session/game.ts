@@ -63,6 +63,7 @@ import {
   partBehind,
 } from "./places"
 import { OPENING } from "./opening"
+import type { Trying } from "./fun"
 import { createKeeper } from "./kept"
 import type { Recorder } from "./replay/recorder"
 import type { SaveStorage } from "./save"
@@ -204,7 +205,9 @@ type GameOptions = Readonly<{
   /** An idea that is only tried out: see `src/sim/wild/`. */
   wild?: WildName
   /** An idea that is only tried out: see `src/sim/kin/`. */
-  fun?: KinName
+  kin?: KinName
+  /** An idea that is only tried out: see `src/sim/fun/`. */
+  fun?: Trying
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -270,6 +273,7 @@ export const createGame = ({
   recorder,
   version = "",
   wild,
+  kin,
   fun,
 }: GameOptions): Game => {
   const keeper = createKeeper(storage, version)
@@ -334,11 +338,13 @@ export const createGame = ({
   }
   const heirsOf = (from: Legacy) => {
     const heirs = drawHeirs(from, from.family.length, from.deeds)
-    return fun ? withLiving(heirs, from, fun) : heirs
+    return kin ? withLiving(heirs, from, kin) : heirs
   }
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
-    const heirs = heirsOf(legacy)
+    const drawn = heirsOf(legacy)
+    const hero = fun?.hero
+    const heirs = hero ? drawn.map((heir) => ({ ...heir, hero })) : drawn
     show({ name: "heirs", heirs, chosen: 0 })
   }
 
@@ -391,7 +397,8 @@ export const createGame = ({
       lore: from.lore,
       isBySmallDoor,
       ...(wild && { wild }),
-      ...(fun && { kin: kinPlanFor(from, heir, fun) }),
+      ...(kin && { kin: kinPlanFor(from, heir, kin) }),
+      ...(fun && { fun: fun.name }),
     })
   }
   const nextRun = (heir: Heir, part = 0) => {

@@ -68,6 +68,22 @@ describe("the skylurk", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
+  it("sags on its cords once it has snapped, so that a jump gets to it", () => {
+    const run = open()
+    play(run, { right: true }, 60)
+    playUntil(run, () => mood(run) === "strike")
+    const high = lurkIn(run).y
+    run.hero.x = lurkIn(run).x - 2 * CELL
+    playUntil(run, () => lurkIn(run).y > high + 1.5 * CELL, {}, 60)
+    expect(mood(run)).toBe("rest")
+    const { health } = lurkIn(run)
+    playUntil(run, () => lurkIn(run).health < health, {
+      jump: true,
+      right: true,
+      attack: run.step % 2 === 0,
+    })
+  })
+
   it("lifts nobody who only stands beside its light", () => {
     const run = open()
     run.hero.x = lurkIn(run).x + 3 * CELL
