@@ -52,6 +52,11 @@ import { beginWay, freeHall } from "./way"
 const SAFE_STEPS = 66
 /** The same, for a hit that hasn't stopped it. */
 const SHRUG_SAFE_STEPS = 24
+/**
+ * Whoever the castle itself has caught, with a trap, its furniture or its spikes, has so
+ * long to get out of there. Foes don't wait for that.
+ */
+const LETS_GO_STEPS = 160
 const HURT_FREEZE = 9
 const LAST_FREEZE = 26
 /** Time to get away from what felled it. */
@@ -93,6 +98,9 @@ const hatch = (run: Run): boolean => {
   return true
 }
 
+const isOfCastle = (by: Harm["by"]) =>
+  by === "spikes" || (typeof by === "object" && ("trap" in by || "piece" in by))
+
 /** However many thorny finds there are, they take no more than this part of a hit. */
 const MOST_THORNY = 0.6
 
@@ -109,6 +117,7 @@ export const hurtHero = (
   if (run.finds.has.some((name) => findOf(name).takes?.(run, harm)))
     return false
   if (hero.safeSteps > 0) return false
+  if (hero.letGoSteps > 0 && isOfCastle(by)) return false
   if (stats.dashIsSafe && hero.move === "dash") {
     tellSlipped(run, harm)
     return false
@@ -118,6 +127,7 @@ export const hurtHero = (
   breakRide(run)
   if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
+  if (isOfCastle(by)) hero.letGoSteps = LETS_GO_STEPS
   if (hero.moths > 0) {
     hero.moths -= 1
     run.freeze = WARD_FREEZE
