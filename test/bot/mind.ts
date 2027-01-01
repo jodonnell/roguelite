@@ -6,6 +6,7 @@ import {
   HEARS,
   HONEYED,
 } from "@/src/sim/heroes/knacks/bees/bee"
+import { pointedAt } from "@/src/sim/heroes/knacks/bees/order"
 import { isWhirled } from "@/src/sim/heroes/knacks/bees/lift"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
@@ -235,12 +236,12 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
     step(foes) {
       if (hero.swings === strokes) return 0
       strokes = hero.swings
-      const isAhead = ({ x }: Foe) => (x - hero.x) * hero.facing > 0
-      const heard = foes.filter(
-        (foe) => isAhead(foe) && Math.abs(foe.x - hero.x) < HEARS,
-      )
+      // Who hangs right over her isn't ahead, unless she holds up as she points.
+      const meant = pointedAt(hero, foes)
+      const heard = meant && Math.abs(meant.x - hero.x) < HEARS ? [meant] : []
       const isNear = (foe: Foe) =>
         Math.abs(foe.x - hero.x) - foe.width / 2 < run.stats.reach &&
+        foe.y > hero.y - hero.height * 1.3 &&
         !hasHoney(knack, run.step + HONEY_LOW, foe.id)
       const worth = run.stats.beeDamage * STINGS * SENT_PART
       // Honey is worth more than a bee, for as long as there is little left.

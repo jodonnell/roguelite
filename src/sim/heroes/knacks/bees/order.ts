@@ -1,5 +1,6 @@
 import { type Box, middleOf, overlaps } from "@/src/sim/body"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
+import type { Hero } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
@@ -31,7 +32,10 @@ const POINTS_FAR = 900
 const LEAST_AHEAD = 0.45
 
 /** Who is meant by a stroke, with the arrows that are held. */
-const pointedAt = ({ hero, rooms, at }: Run): Foe | undefined => {
+export const pointedAt = (
+  hero: Hero,
+  foes: readonly Foe[],
+): Foe | undefined => {
   const { held, facing } = hero
   const down = Number(held.down) - Number(held.up)
   const aside = Number(held.right) - Number(held.left)
@@ -47,7 +51,7 @@ const pointedAt = ({ hero, rooms, at }: Run): Foe | undefined => {
     const isMeant = ahead > LEAST_AHEAD || far < hero.height * 0.7
     return isMeant && far < POINTS_FAR ? far * (1.6 - ahead * 0.6) : Infinity
   }
-  return rooms[at].foes
+  return foes
     .map((foe) => ({ foe, away: awayOf(foe) }))
     .filter(({ away }) => away < Infinity)
     .sort((a, b) => a.away - b.away)[0]?.foe
@@ -176,6 +180,6 @@ export const readStroke = (state: BeekeeperKnack, run: Run) => {
     sendIntoSmoke(state, run)
     return
   }
-  const foe = pointedAt(run) ?? sameFoe(state, run)
+  const foe = pointedAt(run.hero, run.rooms[run.at].foes) ?? sameFoe(state, run)
   if (foe) send(state, run, foe)
 }

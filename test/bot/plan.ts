@@ -180,6 +180,8 @@ const points = [1, -1, 0].flatMap((way) => [
   plan({ way, attackAt: 1, attackFor: 40 }),
   plan({ way, attackAt: 1, turnAt: 3, after: -way }),
   plan({ way, jumpAt: 1, attackAt: 2, attackFor: 40 }),
+  // At who hangs over her.
+  plan({ way, up: true, attackAt: 1, attackFor: 40 }),
 ])
 
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
