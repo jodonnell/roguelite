@@ -24,6 +24,7 @@ import { type Remembered, rememberedIn } from "./revenge/memory"
 import type { RoomName } from "./rooms"
 import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
 import type { Recipe } from "./secrets/recipe"
+import { keptIn, paidBy } from "./promises"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
@@ -61,6 +62,11 @@ export type Ancestor = Heir &
     hasBeatenHunter?: true
     /** Whose hat it has got back, and from whom. */
     hatBack?: Readonly<{ name: string; from: FoeName }>
+    /** Whether it has kept its word, and what that has paid at once: see `promises/`. */
+    hasKept?: boolean
+    paid?: number
+    /** Whose hats it has brought home, by their names. */
+    hats?: readonly string[]
     /** What its castle was like. */
     castle?: LastCastle
     /** Whom it has carried home: only where that is tried out, see `kin/`. */
@@ -343,10 +349,13 @@ export const endRun = (legacy: Legacy, run: Run) => {
   const { heir, ending, candles, felledBy, part } = run
   const hasWon = ending === "won"
   Object.assign(legacy, learnedIn(legacy, run))
-  legacy.gold += heaps.home
+  legacy.gold += heaps.home + paidBy(run)
   // What fell into its own hands, it has already.
   const found = isHunted(run) ? 0 : heaps.hunter
-  legacy.hoard = addTo(legacy.hoard, found + (run.lucky?.due ?? 0))
+  legacy.hoard = addTo(
+    legacy.hoard,
+    found + (run.lucky?.due ?? 0) + (run.vow?.due ?? 0),
+  )
   if (hasWon) {
     legacy.wins += 1
     legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
@@ -375,6 +384,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
       hatBack: { name: run.lucky.hats[0].name, from: run.lucky.foe.kind },
     }),
     castle: castleOf(run),
+    ...keptIn(run),
     ...(carried.length > 0 && { carried }),
   })
 }

@@ -16,6 +16,7 @@ import { loot } from "./loot"
 import { kin } from "./kin"
 import { lucky } from "./lucky"
 import { moves } from "./moves"
+import { promises } from "./promises"
 import { quirks } from "./quirks"
 import { rooms } from "./rooms"
 import { secrets } from "./secrets"
@@ -48,6 +49,7 @@ const shows: Shows = {
   ...kin,
   ...lucky,
   ...moves,
+  ...promises,
   ...quirks,
   ...rooms,
   ...secrets,
