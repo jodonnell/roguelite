@@ -75,6 +75,24 @@ describe("the lucky one", () => {
     20_000,
   )
 
+  it("is hunted alone: the hunter waits until that is over", () => {
+    const run = castleWith(luckWith("biter"), { isHunted: true })
+    meetIt(run)
+    const { hunter } = run
+    if (!hunter) throw new Error("There is no hunter")
+    while (luckyOf(run).mood === "struts") chaseIt(run)
+    // All that the hunter needs is there.
+    Object.assign(hunter, { mood: "prowls", appetite: 1 })
+    while (luckyOf(run).mood !== "fights") {
+      chaseIt(run)
+      expect(hunter.mood).toBe("prowls")
+    }
+    luckyOf(run).mood = "beaten"
+    for (let i = 0; i < 9e3 && hunter.mood === "prowls"; i += 1)
+      stepRun(run, NO_INPUT)
+    expect(hunter.mood).toBe("hunts")
+  }, 20_000)
+
   it("doesn't hold up the clearing of a room", () => {
     const run = castleWith(luckWith("biter"))
     meetIt(run)

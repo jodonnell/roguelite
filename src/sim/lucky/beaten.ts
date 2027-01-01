@@ -4,7 +4,7 @@ import type { Run } from "@/src/sim/state"
 
 const FREEZE = 22
 /** It has feasted on its luck, and a chase makes hungry. */
-const CAKES = 2
+const CAKES = 3
 /** All of it at once, so that one wades in it. */
 const BURST = { most: 30, force: 1.3, isLuckys: true } as const
 

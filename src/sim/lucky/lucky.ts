@@ -1,4 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import type { Hat } from "./luck"
 import type { Hop, Spot } from "./ways"
@@ -100,6 +101,14 @@ export const luckyHere = ({ lucky, at }: Pick<Run, "lucky" | "at">) =>
   lucky.mood !== "beaten"
     ? lucky
     : null
+
+/** Nobody hangs about forever after one that got away. */
+const CHASE = 60 * STEPS_PER_SECOND
+const IN_A_CHASE: readonly LuckyMood[] = ["gasps", "flees", "pants", "fights"]
+
+/** Whether the hero is after it. One chase at a time is enough. */
+export const isAfterLucky = ({ lucky }: Pick<Run, "lucky">): boolean =>
+  !!lucky && IN_A_CHASE.includes(lucky.mood) && lucky.steps < CHASE
 
 /** As long as it runs, each blow leaves it at least this part of its health. */
 const KEEPS = 0.85
