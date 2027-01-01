@@ -153,6 +153,9 @@ const CALM_SPEED = 0.02
 const DUST = 5
 const NOTE_STEPS = 90
 
+/** The part of the castle whose light a room has, counted from 1. What is hidden has none. */
+const areaOf = (shown: Shown | null) => (shown?.plan.home ?? -1) + 1
+
 /** What can be stood on, until the glass is there. */
 const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
   g.clear()
@@ -837,6 +840,7 @@ export const createRoomView = (): RoomView => {
       // Where the light of a won room has not been yet, it is as dark as it was.
       scene.hold(wave.keepsDusk() ? dusk : held)
       scene.setWave(wave.at())
+      scene.setArea(areaOf(shown), wave.isOver() ? 1 - fight : 0)
       hush.draw(run)
       hangings.view.tint = heldTint(held)
       // At the end the whole room is seen from afar, and a blow shakes it.

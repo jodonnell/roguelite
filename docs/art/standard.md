@@ -109,6 +109,10 @@ it is won. All else is calm: two or three colors for the far wall that are close
 - Walls never have the color of what one walks on: the hive was all gold, and nobody saw where it ended.
 - The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
   heroes and things too. Give a room more than one color of light, and walking through it is worth it.
+- **Each part of the castle has a light of its own,** in all of its rooms, by itself: fire from below, the moon through tall windows,
+  the sun between slats, northern light, and writing that somebody reads. In a fight it is a hint. It is `areaLight.ts`. So no room
+  paints any of these onto its walls. It falls on all but what is solid.
+- What is nearest to the eye is dark and out of focus (`soften.ts`): nothing sharp is ever in front, so nobody takes it for a floor.
 - The foot of a great window is calmer than the rest (`CALM` in `room.ts`), as somebody stands before it.
 - What one walks past in a fight has light behind it, not on it: the tablecloth in `giantTable.ts` glows, and foes
   are still brighter than it.

@@ -12,6 +12,7 @@ import type { Camera } from "@/src/draw/camera"
 import { FAR } from "@/src/draw/moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Alight } from "./alight"
+import { AREA_HINT, AREA_LIGHT } from "./areaLight"
 import {
   type Light,
   LIGHT_HEIGHT,
@@ -94,6 +95,7 @@ uniform sampler2D uAir;
 uniform float uFall;
 uniform float uHeld;
 uniform vec4 uWave;
+uniform vec2 uArea;
 
 // While there is a fight the glass holds its breath: it keeps its color, so that the room
 // is no dead one, but what is bright in it comes down, and the more the brighter it is.
@@ -121,6 +123,12 @@ vec3 waveEdge(vec2 at) {
   return (exp(-off * off) * vec3(1., .9, .78) + glow * vec3(.62, .54, .42)) * uWave.w;
 }
 
+${AREA_LIGHT}
+// How much of the light of this part of the castle is at a place.
+float areaPart(float gone) {
+  return mix(${AREA_HINT}, 1., max(gone, uArea.y));
+}
+
 // Light in the air is known for where a place is seen from right before it.
 vec3 beamAt(vec2 p, out float onStone) {
   vec2 middle = vec2(${STAGE_WIDTH / 2}., ${STAGE_HEIGHT / 2}.);
@@ -136,7 +144,7 @@ float shaftAt(vec2 at) {
   return .66 + .34 * sin(angle * 46. + uMood.x * .35) * sin(angle * 19. - uMood.x * .22);
 }
 vec3 dustIn(vec3 beam, vec2 at) {
-  vec2 drift = at / 62. + vec2(uMood.x * .09, sin(uMood.x * .11) * .5 - uMood.x * .05);
+  vec2 drift = at / 62. + dustWay(uArea.x) * uMood.x + vec2(0., sin(uMood.x * .11) * .5);
   vec2 cell = floor(drift);
   vec2 any = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
   vec2 off = (drift - cell - .25 - .5 * any - .14 * sin(uMood.x * (.3 + any) + any.yx * 6.3)) * 62.;
@@ -240,6 +248,16 @@ void main() {
   float solid = smoothstep(.76, .84, pane.b);
   float lip = smoothstep(.94, .98, pane.b);
   float gone = passed(vAt);
+  ${
+    quality === "full"
+      ? `// It falls on walls, also on those that are painted with the ground, and on nothing solid.
+  float onWall = 1. - max(solid * uSpan.w, onStone);
+  if (onWall > .01) {
+    vec3 own = areaLight(uArea.x, vAir, uMood.x, uSun.zw) * areaPart(gone) * uMood.w;
+    color += own * (.2 + tint * .2 + glass.rgb * .7) * glass.a * onWall;
+  }`
+      : ""
+  }
   color = held(color, uHeld * (1. - gone) * (1. - uSpan.w * mix(solid * (1. - ${SOLID_HELD}), 1., lip)));
   ${quality === "full" ? "color += waveEdge(vAt) * (tint * .34 + glass.rgb * .9) * glass.a * (1. - .5 * uSpan.w);" : ""}`
   }
@@ -343,6 +361,8 @@ export const createScene = () => {
     uHeld: { value: 0, type: "f32" },
     // Where the light of a won room comes from, how far it is, and how bright its edge is
     uWave: vec4([0, 0, -1e5, 0]),
+    // Which part of the castle this is, from 1, and how much of its light has come to stay
+    uArea: { value: new Float32Array(2), type: "vec2<f32>" },
     // The door that the hero came in by, how far its light has run, and
     // how bright the dust is
     uDoor: vec4([0, 0, 1e5, 0]),
@@ -591,6 +611,9 @@ export const createScene = () => {
     },
     hold(part: number) {
       lights.uniforms.uHeld = part
+    },
+    setArea(area: number, settled: number) {
+      lights.uniforms.uArea.set([area, settled])
     },
     setWave(wave: readonly number[]) {
       lights.uniforms.uWave.set(wave)
