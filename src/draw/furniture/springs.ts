@@ -87,7 +87,7 @@ export const springs: FurnitureLook = {
       step() {
         time += 1
         since += 1
-        line.step()
+        line.step(run)
       },
       told(event) {
         from = event.x

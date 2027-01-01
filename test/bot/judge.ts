@@ -6,6 +6,8 @@ import type { IdeaName } from "@/src/sim/ideas"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { partOfLord, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
+import { attacksKnown, isLord } from "@/src/sim/revenge/attacks"
+import { type Remembered, seatOf } from "@/src/sim/revenge/memory"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -31,6 +33,8 @@ export type Judged = Readonly<{
   spent: number
   way: Way
   idea?: IdeaName | null
+  /** It has felled somebody before, by another of its attacks for each seed. */
+  hasMemory?: boolean
 }>
 
 /** Nobody fights on for longer than this. */
@@ -60,8 +64,19 @@ const lordsIn = (run: Run) =>
 const healthOf = (run: Run) =>
   lordsIn(run).reduce((sum, { health }) => sum + Math.max(0, health), 0)
 
+/** What they would remember: each attack of theirs in turn. */
+const memoryOf = (run: Run, seed: number): Remembered => {
+  const all = lordsIn(run).flatMap(({ kind }) =>
+    isLord(kind)
+      ? attacksKnown(kind).map((attack) => ({ by: kind, attack }))
+      : [],
+  )
+  const deed = all[seed % all.length]
+  return { [seatOf(deed.by)]: { name: "Oda", hero: "miller", ...deed } }
+}
+
 export const judgeFight = (job: Judged) => {
-  const { boss, hero, seed, spent, way, idea = null } = job
+  const { boss, hero, seed, spent, way, idea = null, hasMemory } = job
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
   // One lord has no part of his own. He is found in the last.
@@ -82,6 +97,7 @@ export const judgeFight = (job: Judged) => {
   if (at < 0) enterBoss(run, boss)
   else enterRoom(run, run.castle.boss, door)
   run.idea = idea
+  if (hasMemory) run.remembered = memoryOf(run, seed)
   const keeper = { random: seedRandom(seed + 7) }
   const bot = createBot(run, LEVEL_OF[way], keeper)
 

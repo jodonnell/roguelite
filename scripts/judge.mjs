@@ -8,6 +8,8 @@
  *   npm run judge heroes attacks        the same by hero, and what each attack does
  *   npm run judge dryingLoft spent=2000 with a family that is poorer than most are there
  *
+ *   npm run judge memory 4              lords that remember an heir, against themselves
+ *
  * `spent` is about what a family has spent when it first gets the better of that lord:
  * 2000 at the first by docs/reports/balance.md, and a guess for the others.
  */
@@ -139,7 +141,11 @@ const cases = asked(Object.keys(LORDS)).flatMap((boss) =>
   asked(["plain", ...LORDS[boss].ideas]).map((idea) => ({ boss, idea })),
 )
 const rows = []
-for (const { boss, idea } of cases) {
+const memories = words.includes("memory") ? [false, true] : [false]
+const all = cases.flatMap((one) =>
+  memories.map((hasMemory) => ({ ...one, hasMemory })),
+)
+for (const { boss, idea, hasMemory } of all) {
   const jobs = asked(WAYS).flatMap((way) =>
     asked(HEROES).flatMap((hero) =>
       Array.from({ length: FIGHTS }, (_, i) => ({
@@ -147,6 +153,7 @@ for (const { boss, idea } of cases) {
         boss,
         idea: idea === "plain" ? null : idea,
         hero,
+        hasMemory,
         way,
         seed: 1000 + i * 7919,
         spent: SPENT || LORDS[boss].spent,
@@ -155,7 +162,11 @@ for (const { boss, idea } of cases) {
   )
   const found = await playAll(jobs)
   const fights = found.map((one, i) => ({ ...jobs[i], ...one }))
-  rows.push({ lord: boss, idea, ...verdictOn(fights) })
+  rows.push({
+    lord: boss,
+    idea: hasMemory ? `${idea}, remembers` : idea,
+    ...verdictOn(fights),
+  })
   if (rows.length === 1) print(rows)
   else console.log(`| ${Object.values(rows.at(-1)).join(" | ")} |`)
   const isOf = (hero) => (one) => one.hero === hero

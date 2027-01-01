@@ -1,5 +1,6 @@
 import { boxOf } from "@/src/sim/body"
 import { draw, pick } from "@/src/sim/random"
+import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 import { isLacking, keepIdea, remember, turnsOf } from "./hundredwightAgain"
@@ -131,7 +132,7 @@ const crack = (foe: Foe, run: Run) => {
 
 const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
   const { fresh, attacks } = turnsOf(foe) ?? phase
-  const next = fresh[foe.turns] ?? pick(run, attacks)
+  const next = opened(foe, run, fresh)[foe.turns] ?? pick(run, attacks)
   foe.turns += 1
   const isTooNear =
     foe.cracks < 2 && foe.turns > 1 && isInRing(foe, run) && !heftOf(foe).isUp

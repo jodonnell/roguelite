@@ -81,7 +81,25 @@ const basket = (what: string): Cue => ({
   side: 0,
 })
 
+const tells = (what: Extract<Cue, { type: "revenge" }>["what"]): Cue => ({
+  type: "revenge",
+  what,
+  x: 0,
+  y: 0,
+  side: 0,
+})
+
 const TALES = {
+  /** A lord is there: somebody is avenged, and later somebody is hit again. */
+  revenge: {
+    seconds: 24,
+    skips: 12,
+    scoreAt: told("boss", [[0, NOTHING, 0.65]]),
+    cues: [
+      [8, tells("avenged")],
+      [16, tells("pleased")],
+    ],
+  },
   /** Three who play close by, and then the hunter. */
   hunted: {
     seconds: 62,
@@ -156,6 +174,10 @@ export const renderTale = async (
   for (let at = 0; at < all; at += TURN_SECONDS) {
     void context.suspend(at).then(() => {
       conductor.play(scoreAt(at - skips))
+      for (const [second, cue] of only ? [] : cues) {
+        const isNow = Math.abs(skips + second - at) < TURN_SECONDS / 2
+        if (isNow && cue.type === "revenge") conductor.tell(cue.what)
+      }
       void context.resume()
     })
   }

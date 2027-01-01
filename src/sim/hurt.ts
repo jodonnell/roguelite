@@ -1,3 +1,4 @@
+import { forget } from "./revenge/memory"
 import { middleOf } from "@/src/sim/body"
 import { boxOf, type Direction, overlaps } from "./body"
 import { moveOut } from "./candles/lodger"
@@ -229,6 +230,7 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
       lord.safeSteps = STUN_STEPS
       lord.health = Math.max(lord.health, 1)
     }
+    if (lords.length === 0) forget(run, foe.kind)
     if (lords.length === 0 && kindOf(foe.kind).isSecret) freeHall(run)
     else if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
     else if (lords.length === 0 && run.part < run.last) beginWay(run)

@@ -27,6 +27,8 @@ import { BLUES } from "@/src/draw/gear/colors"
 import { createBroughtPrints, tellPrints } from "./broughtPrints"
 import { createFeller } from "./feller"
 import { featOf } from "./feat"
+import { deedLine, lordName } from "@/src/draw/revenge/names"
+import { deedOf } from "@/src/sim/revenge/memory"
 import { homeLine, lineOf, wonLine } from "./felledLines"
 import type { Hands, Page } from "./page"
 import {
@@ -125,10 +127,11 @@ const createPane = (
 }
 
 /** What felled an heir: its picture, and a line beside it. */
-const createEnd = (by: Feller | null, says: string) => {
+const createEnd = (by: Feller | null, says: string, isNamed: boolean) => {
   const line = say(says, 0, 0, {
-    size: 27,
-    color: CREAM,
+    // What a lord did is what the next one has to know.
+    size: isNamed ? 31 : 27,
+    color: isNamed ? GOLD : CREAM,
     // Without a picture beside it there is more room.
     wrap: by ? FELLED_WIDE : WIDE,
     isBare: true,
@@ -189,6 +192,9 @@ const purseOf = (run: Run, { family }: Legacy) => {
 }
 const EMPTY = "It had not a coin to lose"
 
+const meansIt = (lord: string) =>
+  `${lord[0].toUpperCase()}${lord.slice(1)} means to do it again`
+
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
   const { heir, rooms, ending, felledBy, part, seenBefore } = run
@@ -198,7 +204,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     ? wonLine(heir.name)
     : isSafe
       ? homeLine(heir.name)
-      : lineOf(felledBy, heir.name)
+      : (deedLine(felledBy) ?? lineOf(felledBy, heir.name))
   const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
   const seen = seenBefore + rooms.filter(({ isVisited }) => isVisited).length
@@ -208,9 +214,15 @@ const createTale = (run: Run, legacy: Legacy) => {
     : isSafe
       ? `Came home by the washing basket`
       : `Fell ${where}, the ${ordinalOf(part)} part`
+  const deed = ending === "fallen" ? deedOf(felledBy) : null
   const told = tellPrints(run.gear.prints, hasWon || isSafe)
+  // This is what the next one will hear of.
+  const grudge = deed && meansIt(lordName(deed.by))
   const more =
-    told ?? feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
+    grudge ??
+    told ??
+    feat ??
+    (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const purse = createPurse(0, 274, 40)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const purseNow = purseOf(run, legacy)
@@ -226,13 +238,13 @@ const createTale = (run: Run, legacy: Legacy) => {
     children: [
       fitTo(say(heir.name, 0, 48, { ...bare, size: 48, color: GOLD }), 450),
       fitTo(say(of, 0, 90, { ...bare, size: 27, color: SEA }), 450),
-      createEnd(hasWon || isSafe ? null : felledBy, says),
+      createEnd(hasWon || isSafe ? null : felledBy, says, !!deed),
       fitTo(say(went, 0, 206, { ...bare, size: 26, color: CREAM }), WIDE),
       fitTo(
         say(more, 0, 238, {
           ...bare,
-          size: told ? 25 : 23,
-          color: told ? BLUES[1] : feat ? SEA : PALE,
+          size: grudge ? 26 : told ? 25 : 23,
+          color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
         }),
         WIDE,
       ),
