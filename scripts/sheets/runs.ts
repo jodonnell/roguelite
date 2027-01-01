@@ -82,7 +82,8 @@ export const runInRoom = (
     },
   })
   run.finds.seller = null
-  // Its secrets are in rooms that aren't there.
+  // Its secrets are in rooms that aren't there, and so are the ways of the hunter.
   run.secrets.laid = []
+  run.hunter = null
   return run
 }

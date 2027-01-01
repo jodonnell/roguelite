@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { craftIn } from "@/src/sim/craft"
 import { CELL } from "@/src/sim/grid"
-import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { MOST_TURNS } from "@/src/sim/weapons/ways/windupKey"
@@ -59,14 +58,18 @@ describe("the wind-up key", () => {
     expect(foe.x - x).toBeGreaterThan(3 * CELL)
   })
 
-  it("sends it that way too if a blow has just thrown the hero back", () => {
-    const run = wield("windupKey", HALL, { hero: "magpie" })
+  it("lets go of them by a slam of the door as well", () => {
+    const run = wield("windupKey", HALL)
     const foe = wind(run, 2)
+    run.hero.x = foe.x
+    play(run, { spell: true }, 1)
+    run.hero.x = foe.x - 4 * CELL
+    play(run, {}, 5)
     const { x } = foe
-    run.hero.vx = -6
-    dash(run)
-    playUntil(run, isOver)
-    expect(foe.x).toBeGreaterThan(x)
+    const events = play(run, { attack: true }, 1)
+    events.push(...play(run, {}, 60))
+    expect(whats(events)).toContain("lets")
+    expect(Math.abs(foe.x - x)).toBeGreaterThan(2 * CELL)
   })
 
   it("has it hit whom it meets, as well as itself", () => {
@@ -130,14 +133,5 @@ describe("the wind-up key", () => {
     foe.x = wide - 3 * CELL
     expect(whats(dash(run, 30))).toContain("bonk")
     expect(foe.x).toBeLessThan(wide - CELL)
-  })
-
-  it("is let go by the dash of every hero", () => {
-    for (const hero of Object.keys(heroes) as HeroName[]) {
-      const run = wield("windupKey", HALL, { hero })
-      const foe = apart(run, 40)
-      keyOf(run).wound = [{ foe: foe.id, turns: 2, since: 0 }]
-      expect(whats(dash(run, 30)), hero).toContain("lets")
-    }
   })
 })

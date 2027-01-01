@@ -813,8 +813,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const isNew = streakOf !== name
       if (run.hero.thrown || run.stats.isLoose) return
       // The witch's staff only hits whoever she pushes. All else is thrown light.
-      const { ownAttack, isFound } = run.stats
-      const isCasting = ownAttack === "foxglove" && !isFound
+      const { ownAttack } = run.stats
+      const isCasting = ownAttack === "foxglove"
       if (isCasting && run.hero.struck.length === 0) return
       // A kick is no matter of the weapon.
       if (moves.isTurned?.(run)) return

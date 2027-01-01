@@ -89,6 +89,7 @@ export const fiddle: WeaponLook = {
     },
   ],
   length: 184,
+  size: 0.72,
   bladeLight: ["#ffe9b0", "#ffb45e", "#c9b4ff"],
   isInFront: true,
   swings: [

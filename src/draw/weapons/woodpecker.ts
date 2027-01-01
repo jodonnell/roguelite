@@ -9,6 +9,7 @@ const TEAL = "#1c8a86"
 const WING = { deep: "#14205c", high: "#8af0d0" }
 const CORAL = "#d0604a"
 const CREST = { deep: "#5c1840", high: "#ffc090" }
+const WOODEN = ["#fff2b8", "#ffc96a", "#c98a50"]
 const peck = (y: number, turn: number) => ({
   windup: {
     lean: 0.05,
@@ -122,6 +123,17 @@ export const woodpecker: WeaponLook = {
   isThrust: true,
   swings: [peck(-74, -0.02), peck(-62, 0.08), peck(-84, -0.12)],
   isInFront: true,
+  crafts: {
+    bores: ({ x, y, force }, { ring }, { hero }) =>
+      ring({ x: x - hero.facing * 20, y }, 26 + force * 22, WOODEN, 9),
+    through({ x, y, reach }, { crack, burst, glow, say, shakeBy }) {
+      crack({ x, y }, { reach: reach + 60, colors: WOODEN })
+      burst({ x, y }, { count: 10, colors: WOODEN, speed: 9, vy: -5, size: 20 })
+      glow({ x, y }, 130, "#ffd070")
+      say("through!", { x, y: y - 80 }, { color: "#ffe08a" })
+      shakeBy(6)
+    },
+  },
   // It looks where it goes.
   carried: {
     standing: hold(44, -64, -0.3),

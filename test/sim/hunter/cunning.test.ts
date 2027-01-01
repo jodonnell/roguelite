@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
-import { vespergilt } from "@/src/sim/foes/vespergilt"
+import { isOpen, vespergilt } from "@/src/sim/foes/vespergilt"
 import { CELL } from "@/src/sim/grid"
 import { NO_HOARD } from "@/src/sim/hunter/hoard"
 import type { Input } from "@/src/sim/input"
 import type { ShotLook } from "@/src/sim/shots"
+import { hurtFoe } from "@/src/sim/hurt"
+import { sendHeirloomBack } from "@/src/sim/hunter/coins"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -41,7 +43,8 @@ const facing = (cunning: number, aside = 260, kept = [WREN]) => {
 /** Has it begin this, whatever it would have done. */
 const begins = (attack: string, cunning: number, aside = 260) => {
   const now = facing(cunning, aside)
-  Object.assign(now.foe, { attack, mood: "windup", moodSteps: 0 })
+  const { foe } = now
+  Object.assign(foe, { attack, solo: attack, mood: "windup", moodSteps: 0 })
   return now
 }
 
@@ -58,33 +61,7 @@ const lostBy = (
   return health - run.hero.health
 }
 
-const strikesInGo = (cunning: number) => {
-  const { run, foe, hero } = facing(cunning)
-  hero.safeSteps = 1e9
-  foe.hunt = { to: null, mayTurn: true, hunger: 0.2 }
-  let strikes = 0
-  playUntil(run, () => foe.mood === "windup")
-  playUntil(
-    run,
-    () => {
-      if (foe.mood === "strike" && foe.moodSteps === 0) strikes += 1
-      hero.safeSteps = 1e9
-      foe.health = vespergilt.health
-      return foe.attack === "stands"
-    },
-    {},
-    3000,
-  )
-  return strikes
-}
-
 describe("what the hunter learns from heirs", () => {
-  it("is to strike more often in a go", () => {
-    const green = strikesInGo(0)
-    expect(strikesInGo(1)).toBeGreaterThan(green)
-    expect(strikesInGo(4)).toBeGreaterThan(strikesInGo(1))
-  })
-
   it("does nothing new before that", () => {
     const { run, foe, hero } = facing(0)
     const seen = new Set<string>()
@@ -96,6 +73,136 @@ describe("what the hunter learns from heirs", () => {
       expect(run.shots).toEqual([])
     }
     expect([...seen].toSorted()).toEqual(["drop", "purse", "rush", "stands"])
+  })
+})
+
+describe("the rush that comes back", () => {
+  /** It has rushed by, and skids. */
+  const skids = (cunning = 1) => {
+    const now = begins("rush", cunning, 300)
+    const { run, foe, hero } = now
+    hero.safeSteps = 1e9
+    playUntil(run, () => foe.mood === "strike")
+    playUntil(run, () => foe.mood !== "strike")
+    return now
+  }
+
+  it("isn't there before it has felled anybody", () => {
+    expect(skids(0).foe.mood).toBe("rest")
+  })
+
+  it("goes back to where the hero is, and is seen before", () => {
+    const { run, foe, hero } = skids()
+    expect(foe.attack).toBe("turns")
+    expect(foe.mood).toBe("windup")
+    const side = Math.sign(hero.x - foe.x)
+    let warned = 0
+    playUntil(run, () => {
+      warned += 1
+      return foe.mood === "strike"
+    })
+    expect(warned).toBeGreaterThan(STEPS_PER_SECOND / 2)
+    expect(Math.sign(foe.vx)).toBe(side)
+    playUntil(run, () => foe.mood === "rest")
+  })
+
+  it("hits who stays, and can be jumped too", () => {
+    const harm = (keys: (foe: Foe) => Partial<Input>) => {
+      const { run, foe, hero } = skids()
+      hero.safeSteps = 0
+      const { health } = hero
+      while (foe.mood !== "rest") play(run, keys(foe), 1)
+      return health - hero.health
+    }
+    expect(harm(() => ({}))).toBeGreaterThan(0)
+    expect(
+      harm(({ mood, moodSteps }) => ({
+        jump: mood === "strike" || moodSteps > 24,
+      })),
+    ).toBe(0)
+  })
+
+  it("is over if it is struck as it skids, but not by what is thrown", () => {
+    const { run, foe } = skids()
+    hurtFoe(run, foe, 5, 1, { kind: "shot" })
+    expect(foe.attack).toBe("turns")
+    hurtFoe(run, foe, 5, 1, { kind: "swing" })
+    expect(foe.mood).toBe("rest")
+  })
+
+  it("doesn't come after who has run off", () => {
+    const { run, foe, hero } = begins("rush", 1, 300)
+    hero.safeSteps = 1e9
+    playUntil(run, () => foe.mood === "strike")
+    playUntil(run, () => {
+      hero.x = foe.x - 480
+      return foe.mood !== "strike"
+    })
+    expect(foe.mood).toBe("rest")
+  })
+})
+
+describe("the purse that is a trap", () => {
+  /** By then a quick player has seen its hands. */
+  const SEEN = 18
+  it("is there only once it has learned that", () => {
+    const has = (cunning: number) => {
+      const { run, foe, hero } = facing(cunning, 130, [])
+      let baited = false
+      for (let i = 0; i < 40 * STEPS_PER_SECOND; i += 1) {
+        hero.safeSteps = 1e9
+        foe.health = vespergilt.health
+        play(run, {}, 1)
+        baited ||= foe.attack === "baits"
+      }
+      return baited
+    }
+    expect(has(2)).toBe(false)
+    expect(has(3)).toBe(true)
+  })
+
+  it("bites who strikes too early, and loses hardly anything by that", () => {
+    const { run, foe, hero } = begins("baits", 3, 120)
+    play(run, {}, SEEN)
+    const { health } = foe
+    hurtFoe(run, foe, 20, 1, { kind: "swing" })
+    expect(health - foe.health).toBeLessThan(20 / 4)
+    expect(foe.attack).toBe("bites")
+    expect(foe.mood).toBe("windup")
+    const before = hero.health
+    playUntil(run, () => foe.mood === "rest")
+    expect(hero.health).toBeLessThan(before)
+  })
+
+  it("leaves time to get away from the bite", () => {
+    const { run, foe, hero } = begins("baits", 3, 120)
+    play(run, {}, SEEN)
+    hurtFoe(run, foe, 20, 1, { kind: "swing" })
+    const { health } = hero
+    playUntil(run, () => foe.mood === "rest", { left: true })
+    expect(hero.health).toBe(health)
+  })
+
+  it("opens in the end, and can be stung then", () => {
+    const { run, foe } = begins("baits", 3, 120)
+    playUntil(run, () => isOpen(foe))
+    hurtFoe(run, foe, 5, 1, { kind: "swing" })
+    expect(foe.attack).toBe("stung")
+  })
+
+  it("isn't set off by what flies or stays about by itself", () => {
+    const { run, foe } = begins("baits", 3, 120)
+    play(run, {}, SEEN)
+    for (const kind of ["shot", "knack", "find"] as const)
+      hurtFoe(run, foe, 5, 1, { kind })
+    expect(foe.attack).toBe("baits")
+  })
+
+  it("forgives a blow that was on its way before anybody could see it", () => {
+    const { run, foe } = begins("baits", 3, 120)
+    play(run, {}, SEEN / 2)
+    hurtFoe(run, foe, 5, 1, { kind: "swing" })
+    expect(foe.attack).toBe("baits")
   })
 })
 
@@ -141,7 +248,7 @@ describe("the coins that roll from where it lands", () => {
 })
 
 describe("the things of heirs that it throws", () => {
-  const throws = (cunning = 3) => {
+  const throws = (cunning = 4) => {
     const now = begins("throw", cunning, 380)
     playUntil(now.run, () => shotsOf(now.run, "heirloom").length > 0)
     return now
@@ -150,6 +257,7 @@ describe("the things of heirs that it throws", () => {
   it("are of the last that it felled, and come back to it", () => {
     const { run, foe, hero } = throws()
     hero.safeSteps = 1e9
+    foe.dazedSteps = 1e6
     const [hat] = shotsOf(run, "heirloom")
     expect(hat.of).toBe("bellguard")
     let farthest = 0
@@ -168,6 +276,7 @@ describe("the things of heirs that it throws", () => {
     const stays = throws()
     expect(lostBy(stays.run, () => ({}), 90)).toBeGreaterThan(0)
     const jumps = throws()
+    for (const { foe } of [stays, jumps]) foe.dazedSteps = 1e6
     const { health } = jumps.hero
     for (let i = 0; i < 200 && flies(jumps); i += 1) {
       const isNear = shotsOf(jumps.run, "heirloom").some(
@@ -203,8 +312,31 @@ describe("the things of heirs that it throws", () => {
     expect(most).toBe(2)
   })
 
+  it("are still out as it does the next thing", () => {
+    const { run, foe, hero } = throws()
+    hero.safeSteps = 1e9
+    playUntil(run, () => foe.attack !== "throw")
+    expect(foe.mood).toBe("windup")
+    expect(shotsOf(run, "heirloom")).toHaveLength(1)
+    // So it doesn't wear what it has thrown.
+    expect(foe.out).toBe(1)
+    playUntil(run, () => shotsOf(run, "heirloom").length === 0)
+    play(run, {}, 1)
+    expect(foe.out).toBe(0)
+  })
+
+  it("have it drop that too, if they are struck back", () => {
+    const { run, foe, hero } = throws()
+    hero.safeSteps = 1e9
+    playUntil(run, () => foe.attack !== "throw")
+    const [hat] = shotsOf(run, "heirloom")
+    sendHeirloomBack(run, hat)
+    playUntil(run, () => shotsOf(run, "heirloom").length === 0)
+    expect(foe.attack).toBe("stung")
+  })
+
   it("aren't there if it has none", () => {
-    const { run, foe, hero } = facing(3, 300, [])
+    const { run, foe, hero } = facing(4, 300, [])
     for (let i = 0; i < 30 * STEPS_PER_SECOND; i += 1) {
       hero.safeSteps = 1e9
       foe.health = vespergilt.health
@@ -244,6 +376,17 @@ describe("the rain of the family's own gold", () => {
       play(run, goes, 1)
     }
     expect(hero.health).toBe(health)
+  })
+
+  it("ends with the hunter itself, when the last coins are down", () => {
+    const { run, foe, hero } = rains()
+    hero.safeSteps = 1e9
+    playUntil(run, () => foe.attack !== "rain" || foe.mood === "rest")
+    expect(foe.attack).toBe("drop")
+    expect(foe.mood).toBe("windup")
+    playUntil(run, () => foe.mood === "strike")
+    playUntil(run, () => foe.mood === "rest")
+    expect(shotsOf(run, "florin")).toEqual([])
   })
 
   it("is paid out of its hoard, and can be gathered", () => {

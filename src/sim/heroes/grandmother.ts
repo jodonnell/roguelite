@@ -36,6 +36,4 @@ export const grandmother: HeroKind = {
     name: "Rapier",
     blurb: "Farther than anyone expects of her.",
   },
-  // The tip takes three times that with whatever she holds.
-  hand: { strength: 0.4, tempo: 1, arm: 1.2 },
 }

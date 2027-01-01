@@ -1,11 +1,13 @@
 import { Container, Graphics } from "pixi.js"
-import { type Item, pieceOf } from "@/src/sim/gear"
+import type { Print } from "@/src/sim/gear/arms"
+import { nameOfPrint } from "../gear/tells"
 import { clamp01, smooth } from "../between"
 import { printOf } from "../gear/blueprint"
 import { createHalo } from "../glass/halo"
 import { createPart } from "../glass/part"
 import { createRays } from "../moments/rays"
 import { BLUES } from "../gear/colors"
+import { INK } from "@/src/draw/look"
 import { CREAM } from "./text"
 
 /*
@@ -29,21 +31,19 @@ const LASTS = 0.45
 const HELD = 0.4
 const SINKS = 26
 
-const nameOf = ({ piece }: Item) => pieceOf(piece).name
-
 /** What became of them, in one line, or null if there was none. */
-export const tellPrints = (prints: readonly Item[], isHome: boolean) => {
+export const tellPrints = (prints: readonly Print[], isHome: boolean) => {
   const [first, ...more] = prints
   if (!first) return null
   const isOne = more.length === 0
   const what = isOne
-    ? `The blueprint of the ${nameOf(first)}`
+    ? `The blueprint of the ${nameOfPrint(first)}`
     : `${prints.length} blueprints`
   return `${what} ${isOne ? "is" : "are"} ${isHome ? "home" : "lost"}`
 }
 
 export const createBroughtPrints = (
-  prints: readonly Item[],
+  prints: readonly Print[],
   isHome: boolean,
 ) => {
   const all = prints
@@ -59,9 +59,12 @@ export const createBroughtPrints = (
         children: [halo, createPart(glass).view],
       })
       const strike = new Graphics()
-        .moveTo(-52, 30)
-        .lineTo(52, -30)
-        .stroke({ color: CREAM, width: 6, cap: "round" })
+        .moveTo(-46, 27)
+        .lineTo(46, -27)
+        .stroke({ color: INK, width: 14, cap: "round" })
+        .moveTo(-46, 27)
+        .lineTo(46, -27)
+        .stroke({ color: CREAM, width: 5, cap: "round" })
       const view = new Container({
         ...PLACES[i],
         children: [rays.view, sheet, strike],
@@ -93,8 +96,8 @@ export const createBroughtPrints = (
         sheet.scale.set(SIZE)
         sheet.rotation = sways + gone * (i % 2 ? 0.16 : -0.16)
         sheet.y = gone * SINKS
-        sheet.tint = gone > 0.5 ? "#7f86b8" : "#ffffff"
-        sheet.alpha = 1 - 0.55 * gone
+        // It stays whole: what the stroke lies on has to be seen.
+        sheet.tint = gone > 0.5 ? "#8088a8" : "#ffffff"
         halo.alpha = 0.7 * (1 - gone)
         strike.y = sheet.y
         strike.alpha = clamp01((since - HELD - 0.3) * 5)

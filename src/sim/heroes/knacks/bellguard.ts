@@ -115,7 +115,6 @@ const TOLL_FREEZE = 9
 const TOLL_SAFE_STEPS = 16
 const MIGHTY_PUSH = 1.6
 const MIGHTY_FREEZE = 10
-const PECKS_STEPS = 30
 /** The third is heard in all of the room. */
 const ECHO_REACH = [0, 0, 230, 4000]
 
@@ -330,9 +329,6 @@ const hasAnswered = ({ hero }: Run) =>
 /** Whether the last mighty blow still goes on. */
 const goesOn = ({ mighty }: BellguardKnack, run: Run, blow: Blow) => {
   if (!mighty) return false
-  // Pecks are so small that as many count as one as there is time for.
-  const isPeck = run.stats.repeats && blow.kind === "swing"
-  if (isPeck && run.step - mighty.from < PECKS_STEPS) return true
   return mighty.key === keyOf(run, blow)
 }
 

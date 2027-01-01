@@ -6,7 +6,8 @@ import { tellCraft, type Way } from "./way"
 /*
  * The draught dachshund eats whatever it bites, and gets longer by it: it bites farther
  * and harder then, and takes longer. When the hero is hurt it gets a fright, and when it
- * finds nothing for long it gets hungry. Both make it shorter again.
+ * finds nothing for long it gets hungry. Both make it shorter again. While the door of its
+ * hero stands it lies there, as it always did, and isn't hungry. It eats what a slam leaves.
  */
 
 export type DachshundCraft = {
@@ -91,7 +92,7 @@ export const dachshund: Way<DachshundCraft> = {
   hit(state, run, { kind }) {
     const { swings } = run.hero
     const isSwing = kind === "swing"
-    if (!isSwing && kind !== "plunge") return
+    if (!isSwing && kind !== "plunge" && kind !== "knack") return
     if (isSwing && state.swing === swings) return
     state.swing = swings
     eat(state, run, HAS.bite)
@@ -110,6 +111,8 @@ export const dachshund: Way<DachshundCraft> = {
     shrink(state, run, "fright")
   },
   step(state, run) {
+    const { knack } = run.hero
+    if (knack?.of === "doorward" && knack.door) return
     state.hunger += 1
     if (state.hunger > HUNGRY_STEPS) shrink(state, run, "hungry")
   },

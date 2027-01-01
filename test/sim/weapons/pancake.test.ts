@@ -119,7 +119,7 @@ describe("the pancake that must be caught", () => {
       goUnder(now)
       const { hero, stats } = now
       const { y = 0, vy = 0 } = panOf(now).cake ?? {}
-      return vy > 0 && hero.y - y < 2 * stats.reach
+      return vy > 0 && hero.y - y < 1.5 * stats.reach
     })
     const events = play(run, { attack: true, up: true }, 1)
     events.push(...playUntil(run, ({ hero }) => hero.move === "free"))

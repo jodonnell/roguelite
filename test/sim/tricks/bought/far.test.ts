@@ -102,6 +102,36 @@ describe("the hen's own wings", () => {
     expect(fly()).toContain("opens")
   })
 
+  it("let the hero down through a ledge, and open with the next jump", () => {
+    for (const steps of [1, 6, 30]) {
+      const run = wearing("henWings", { floor: "#...@..........#" })
+      const { hero } = run
+      play(run, {}, 1)
+      const ground = hero.y
+      // A ledge three cells over the ground, all through the room.
+      const row = Math.round(ground / CELL) - 3
+      const room = run.rooms[run.at]
+      room.grid = room.grid.map((cells, i) =>
+        i === row
+          ? cells.map((cell) => (cell === "empty" ? "platform" : cell))
+          : cells,
+      )
+      hero.y = row * CELL
+      play(run, {}, 2)
+      expect(hero.isGrounded).toBe(true)
+      play(run, { down: true }, 2)
+      const events = play(run, { down: true, jump: true }, steps)
+      events.push(...play(run, { jump: steps > 1 }, 10))
+      expect(doneBy(events, "henWings")).toEqual([])
+      expect(hero.y).toBeGreaterThan(row * CELL)
+      play(run, {}, 60)
+      expect(hero.y).toBeCloseTo(ground)
+      expect(doneBy(play(run, { jump: true }, 60), "henWings")).toContain(
+        "opens",
+      )
+    }
+  })
+
   it("leave a short jump as it was", () => {
     const run = wearing("henWings")
     play(run, {}, 1)

@@ -27,6 +27,8 @@ export type Hollow = Readonly<{
   unseen: number
   /** For so many more steps he is on his guard, and catches what is sent at him. */
   wary: number
+  /** For how long he has been caught without anybody there. */
+  waited: number
   /** Where the hero came in. */
   came: number
 }>
@@ -53,6 +55,7 @@ const NOTHING: Hollow = {
   left: 0,
   unseen: 0,
   wary: 0,
+  waited: 0,
   came: 0,
 }
 
