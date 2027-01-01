@@ -269,6 +269,9 @@ const settleLocks = (foe: Foe, run: Run) => {
   else coverLock(foe, run, at)
 }
 
+/** He hits so many times as hard, the higher one has come. */
+const FURY = [1, 1.25, 1.5]
+
 /** His lids are shut but for where somebody stands, and as he bursts or wakes. */
 const isShut = (foe: Foe) => {
   const tall = tallOf(foe)
@@ -335,6 +338,7 @@ export const tallboyar: FoeKind = {
   height: LOCKS[0].height,
   health: HEALTH,
   weight: 1000,
+  fury: ({ cracks }) => FURY[cracks],
   touch: 34,
   gold: 220,
   isBoss: true,

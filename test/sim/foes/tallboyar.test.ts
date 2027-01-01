@@ -221,6 +221,15 @@ describe("the body of the Tallboyar", () => {
     expect(stand(16 * CELL, y)).toBe(true)
   })
 
+  it("hits harder, the higher one has come", () => {
+    const hits = ([0, 1, 2] as const).map((storey) => {
+      const { lord } = awake(LOCKS[storey * 2].by, storey)
+      return kindOf(lord.kind).fury?.(lord) ?? 1
+    })
+    expect(hits[1]).toBeGreaterThan(hits[0])
+    expect(hits[2]).toBeGreaterThan(hits[1])
+  })
+
   it("throws one up as a storey is won, and opens all of it for good", () => {
     const { run, lord } = awake(1)
     strikeOut(run)
