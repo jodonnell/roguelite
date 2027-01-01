@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { BAT_SPEED, isBat, isOpen, REACH } from "@/src/sim/foes/vespergilt"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
@@ -99,6 +99,22 @@ describe("the vespergilt as a bat", () => {
 })
 
 describe("the vespergilt itself", () => {
+  it("rises from a rush over a slope, and not with its feet in it", () => {
+    const { run, foe } = meet(600)
+    const { grid } = run.rooms[run.at]
+    const row = grid.length - 3
+    const column = 50
+    grid[row][column] = "up"
+    for (let i = column + 1; i < WIDE; i += 1) grid[row][i] = "solid"
+    const ground = (row + 0.5) * CELL
+    Object.assign(foe, { x: (column + 0.5) * CELL, y: ground - 10 })
+    Object.assign(foe, { width: 140, height: 96, attack: "rush" })
+    Object.assign(foe, { mood: "rest", moodSteps: 1 })
+    play(run, {}, 2)
+    expect(foe.height).toBeGreaterThan(96)
+    expect(isStoneAt(grid, foe.x, foe.y - 1)).toBe(false)
+  })
+
   it("rushes right through whoever stays, and one can jump over it", () => {
     const stays = at("rush", 300)
     expect(harm(stays.run, () => ({}), stays.foe)).toBeGreaterThan(0)
