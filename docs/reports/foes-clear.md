@@ -1,5 +1,7 @@
 # Foes that one doesn't lose
 
+It went on from here in [foes-clear-2.md](foes-clear-2.md).
+
 **The idea: in a fight, whoever fights has an edge of light.** Each foe has a pale violet one, the hero a wider one of cream.
 Nothing else in the castle has it. As a foe winds up its edge turns red, and the edges go when the room is won. No rule has changed.
 
