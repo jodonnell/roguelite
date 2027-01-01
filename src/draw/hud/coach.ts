@@ -142,7 +142,10 @@ export const createCoach = (): Coach => {
     step(run) {
       if (run.step <= 1) times.begin()
       const hasLeft = run.events.some(({ type }) => type === "room")
-      if (hasLeft) isAnew = true
+      if (hasLeft) {
+        isAnew = true
+        times.leave()
+      }
       if (hasLeft && isDown && !run.hero.isGrounded) drops += 1
       isDown = isAtWayDown(run, openWays(run))
       learn(run)
