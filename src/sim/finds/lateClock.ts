@@ -18,7 +18,7 @@ const forget = (run: Run) => {
 export const lateClock: Find = {
   name: "The Clock That Runs Late",
   line: "It is very sorry. Your wound was meant for somebody else.",
-  does: "Kill within 6 seconds: your wound heals.",
+  does: "Hurt? Kill within 6 seconds to undo it.",
   theme: "thorns",
   on: {
     heroHurt(run, { damage }) {
