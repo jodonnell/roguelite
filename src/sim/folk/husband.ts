@@ -22,7 +22,7 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
     aim: "The Tollcrab runs at people. Jump, and be where it has already been.",
   },
   eiderdowager: {
-    fear: "The Eiderdowager? Quiet. After each grand exit she lies there like a towel.",
+    fear: "The Eiderdowager? Her own voice. Send a honk back, and she has to swallow it.",
     worth: "The Eiderdowager is all down. But there are rings in the down.",
     aim: "The Eiderdowager sews her way into the air before she flies it. Vain, you see.",
   },
@@ -75,6 +75,13 @@ const TALES: readonly (readonly Line[])[] = [
   [
     "Never let the Vespergilt hit you. It keeps what it gets, and feels better.",
     "When its cloak opens, that is the lining. It is very ticklish about the lining.",
+  ],
+  [
+    "It learns, the Vespergilt. One thing from each of yours that it keeps.",
+    {
+      text: "If it holds its hands before the gold, wait. It wants you to be rude first.",
+      mood: "sly",
+    },
   ],
 ]
 const ITS_END: readonly Line[] = [

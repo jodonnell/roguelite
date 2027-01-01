@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { weapons, type WeaponName } from "@/src/sim/weapons"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import { playUntil } from "@/test/sim/play"
 import { wield } from "@/test/sim/weapons/wield"
 import { calm, collarOf, foeOf, knackOf, pressKnack } from "./magpie"
@@ -13,11 +13,11 @@ const HALL = `
 #....@..g..........#
 ####################
 `
-const names = Object.keys(weapons) as WeaponName[]
+const names = weaponsOf("magpie")
 
-describe("the magpie with a found weapon", () => {
+describe("the magpie with another weapon", () => {
   it.each(names)("steals, throws and clings with the %s", (name) => {
-    const run = wield(name, HALL, { hero: "magpie" })
+    const run = wield(name, HALL)
     calm(foeOf(run))
     pressKnack(run)
     playUntil(run, () => collarOf(run).length === 1)
@@ -39,7 +39,7 @@ describe("the magpie with a found weapon", () => {
   it.each(names)(
     "gets past the guard of who was robbed with the %s",
     (name) => {
-      const run = wield(name, HALL, { hero: "magpie" })
+      const run = wield(name, HALL)
       const foe = foeOf(run)
       calm(foe)
       // It looks at the magpie, with its brass between them.

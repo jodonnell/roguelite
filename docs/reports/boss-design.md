@@ -1,58 +1,59 @@
-# The boss designer, round 1
+# The boss designer, round 2
 
-The list of what makes a boss good is in `docs/design/bosses.md`. For it I read only excerpts that a search showed, as this VM can't open those sites: they are named there, and none was read whole. `npm run judge` measures what can be measured of it. By that, three of the
-five were mended: the Stenotaph, the Hundredwight and the pair. No health or damage of a boss was changed. The Eiderdowager and the Tollcrab stay as they are.
+Round 1 mended the Stenotaph, the Hundredwight and the pair: its report is in git, at "Done: boss-design". This round was the hunter, the
+secret lord, the Eiderdowager and the Tollcrab. No health or damage was changed.
 
-## The table, worst first
+## Measured with bots, before → after
 
-"Dry" is the longest wait, in seconds, in which the boss lost next to nothing. "Won" is how often a decent bot wins with one life. "Far" is a
-bot that stays 5 cells away. Before → after. A row is 27 fights, 3 with each hero, so a few seconds or 10% up or down are chance.
+81 fights a row, 9 for a single hero (there, 30% is chance), by a decent bot with one life, so about 11% up or down is chance. "Dry" is the longest wait, in seconds,
+in which the boss lost next to nothing.
 
-| Boss                                  | Seconds             | Dry                   | Won                   | Far: seconds      | Far: won        |
-| ------------------------------------- | ------------------- | --------------------- | --------------------- | ----------------- | --------------- |
-| Stenotaph                             | 204 → **100**       | 13.1 → 6.8            | 4% → 26%              | 239 → 158         | 0% → 7%         |
-| ... full stop / what is written stays | 179 → 92 / 179 → 91 | 12 → 6 / 12 → 7       | 4% → 41% / 0% → 30%   | ? → 139 / ? → 145 | ? → 7% / ? → 7% |
-| Hundredwight (81 fights)              | 94 → **79**         | 12.9 → 10.6           | 19% → 28%             | 200 → 177         | 11% → 4%        |
-| ... bowls / plumb                     | 112 → 81 / 81 → 68  | 13 → 11 / 11 → 9      | 15% → 26% / 15% → 30% | not measured      |                 |
-| Huffkin and Treble                    | 56 → **52**         | 5.6 → 5.5             | 26% → 41%             | 69 → 68           | 30% → 22%       |
-| ... rope / umbrella                   | 65 → 68 / 64 → 59   | 6.1 → 6.0 / 5.1 → 4.9 | 22% → 30% / 41% → 48% | not measured      |                 |
-| Eiderdowager / elastic / springs      | 52 / 60 / 52        | 4.7 / 4.9 / 3.9       | 7% / 11% / 11%        | 64                | 7%              |
-| Tollcrab / guest / echo               | 34 / 33 / 33        | 3.2 / 3.1 / 3.3       | 37% / 41% / 44%       | 37                | 30%             |
+| The hunter has learned | 0       | 1       | 3       | 4       | 6       |
+| ---------------------- | ------- | ------- | ------- | ------- | ------- |
+| Won before (27 fights) | 44%     | 41%     | 59%     | ?       | 44%     |
+| Won after              | **47%** | **43%** | **35%** | **35%** | **25%** |
+
+Who knows its trap wins 37% instead of 25% with 6 learned. A duel takes half a minute, as before.
+
+| Boss                          | Seconds   | Dry        | Won       |
+| ----------------------------- | --------- | ---------- | --------- |
+| Nobody                        | 85 → 72   | 18.2 → 9.0 | 33% → 44% |
+| ... the beekeeper             | 162 → 107 | 59 → 17.7  | 11% → 22% |
+| Eiderdowager                  | 56 → 53   | 4.8 → 4.5  | 9% → 16%  |
+| ... the warhorse              | 39 → 36   | 3.7 → 3.4  | 11% → 44% |
+| ... a poor family (54 fights) | 74 → 69   | 5.4 → 5.1  | 4% → 11%  |
+| Tollcrab / with a poor family | 35 / 37   | 3.4 / 3.5  | 42% / 22% |
 
 ## What changed, and why
 
-- **Stenotaph:** what one struck while he rocked came back and made him deafer, and nothing showed it. Now up to three blows of one flurry
-  count, and each after the first tips him over, as does one that meets him mid-attack. While he leans he has lost his page: nothing is
-  written down, and all blows get through. Mere mashing won 1 of 54 fights.
-- **Hundredwight:** he threw the hero up as he fell on his back, and was up again before anybody got across. Now that throw is the way to him. He
-  gets up with a heave, so one has to leave in time. A good blow in the free pan turns him over whenever it takes him by surprise.
-- **The pair:** whoever of them is struck while out of breath can't catch it, up to four times. So it pays to be near.
-- **Bees** went through iron, stone and closed bellows. Now a lord who is closed feels a third of a sting. This is what you did from the left.
-  It makes her own fights longer: 42 → 56 s with the pair, 50 → 67 s with the Hundredwight. It is a commit of its own, to be taken or left.
-- Somebody's Husband gossips about what the lords fear now.
+- **The hunter.** Its old tricks hit for 16 and took the place of strikes of 44: so the more it knew, the kinder it was. Now they join its
+  strikes. With each heir it learns one: its **rush comes back** (jump again, or hit it as it skids); coins roll from where it lands;
+  a **purse that is a trap** (its hands are before the gold: wait until they are gone, then it is open); a **hat**, and it attacks on
+  while that flies (strike the hat back); two hats; a **rain of gold that it dives out of**. The trap comes more often the more it knows.
+  The extra strikes in a go are gone. Somebody's Husband tells of the trap.
+- **Nobody** was a long wait for whoever couldn't get behind the lamp. Now the glove that has slapped lies there for a moment: strike it, and he
+  snatches it back with the lamp on it. Once caught, he waits until the hero has come across. The lamp no longer sticks in corners.
+  Nothing in the game tells of him.
+- **The Eiderdowager.** Is the slog gone? For most heroes, the warhorse too: she is open 94% of the time, and the longest wait is 5 s. Her honk was what
+  was left of it: it took the longest, hit the most, and one could only dodge. Now it can be **struck back down her throat**, and she
+  lies there. The bellguard and the miller of a poor family still need 112 and 96 s.
+- **The Tollcrab** stays as it is: short, open and fair to all.
 
 ## How to see it
 
-`docs/shots/boss-design/`: `openings.mp4` shows all three, `leans.jpg`, `thrown-across.jpg`, `on-his-back.jpg` and `out-of-breath.jpg` one each.
-`npm run film stenotaph-leans hundredwight-over duet-gasps` films them anew, and `npm run judge weighHouse plain heroes` tells of one boss by hero.
+`docs/shots/boss-design/`: `hunter-and-honk.mp4`, `hunter-turns.jpg`, `hunter-baits.jpg`, `hunter-throws.jpg`, `honk-back.jpg`. Films:
+`npm run film hoard-turns hoard-baits hoard-throws hoard-rains dowager-honk bed-glove`. `node scripts/balance.mjs cunning` plays the duels.
 
 ## What is weak
 
-1. The Hundredwight got better, not good: his longest wait is still 11 s, as he leaps to and fro. The witch needs 132 s (179 before). She
-   plunges only after holding down for a while, which the bot hardly does.
-2. The Stenotaph is still over the 80 s that the list allows the last lord, and takes the bellguard 126 s.
-3. Staying away still wins half as often as daring with the pair. The list asks for a third.
-4. Fights are won more often now. If that is too easy, let the balancer look at it: I left all numbers alone.
-5. Nobody has played this by hand. I watched two whole fights, with a bot's keys, and the staged scenes in the browser. I can't hear the new sounds.
-6. What a family has spent when it gets to each boss is a guess, but for the first.
-7. The hunter and Nobody came into main as I finished, and aren't judged yet.
+1. Nobody has played this by hand, and I can't hear the sounds. Bots foresee a blow, so a human feels the turning rush and the trap more.
+2. Three and four things learned are equally hard: the hat adds variety there, not danger.
+3. The Eiderdowager is won least of all lords, and the doorward never beat her here. With the poor bellguard she is long.
+4. Nobody: the beekeeper still has waits of 18 s, and the magpie won none of 9, while the doorward won all 9.
+5. Staying 5 cells away wins as often as daring with the Eiderdowager (15%), and half as often with Nobody (24%). The list asks for a third.
 
-## Which kind of boss is missing
-
-One that has to be **climbed**: as large as the hall, where each part of it is a place to stand, and its attacks move the floor. And one that
-**runs away**, and is fought through several rooms.
+Which kind of boss is missing: still one that has to be **climbed**, and one that **runs away** through several rooms.
 
 ## For AGENTS.md
 
-- Under "Adding to the game": "**A boss:** answer the questions in `docs/design/bosses.md` first, and run `npm run judge <its room>` before and after."
-- There too: "When a boss changes, change what `src/sim/folk/husband.ts` says of it."
+- Under "Adding to the game": "**A boss:** answer the questions in `docs/design/bosses.md` first, and run `npm run judge <its room>` before and after. When a boss changes, change what `src/sim/folk/husband.ts` says of it."

@@ -113,7 +113,7 @@ const SPREAD_REACH = 430
 const FIGHT_LEVEL = 0.56
 const LEVEL_SPEED = 0.012
 /** How bright the world outside is in a fight, and once it is won. */
-const OUTSIDE = { fight: 0.5, won: 0.92 }
+const OUTSIDE = { fight: 0.33, won: 0.92 }
 /** The light from the last foe is at the window so many steps after its fall. */
 const WINDOW_AFTER = 19
 /** For how many steps the glass fades in if the hero was there before it. */

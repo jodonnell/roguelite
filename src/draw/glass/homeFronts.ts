@@ -25,8 +25,11 @@ type Corner = Readonly<{
 export type Shape = (corner: Corner) => void
 
 export const DARK = { light: 0.13, unlit: 0.85, lead: 6, inner: 3 }
-/** A little more of its color, for what a part is known by. */
-const TOLD = { ...DARK, light: 0.4, unlit: 0.8 }
+/**
+ * A little more of its color, for what a part is known by. What one plays with is twice
+ * as bright: nobody is to take any of this for something that is there.
+ */
+const TOLD = { ...DARK, light: 0.24, unlit: 0.8 }
 
 const ladles: Shape = ({ cut, mood, x, y, way, seed }) => {
   cut(box(x - (way < 0 ? 330 : 0), y + 20, 330, 16), {
@@ -42,10 +45,14 @@ const ladles: Shape = ({ cut, mood, x, y, way, seed }) => {
       ...DARK,
       colors: mood.prop,
     })
-    cut(ellipse(at, y + long, reach, reach * (i % 2 ? 0.7 : 1), 20), {
+    // Seen from the side: whole rounds of copper looked like coins.
+    const bowl = Array.from({ length: 11 }, (_, turn) => [
+      at + Math.cos((turn / 10) * Math.PI) * reach,
+      y + long + Math.sin((turn / 10) * Math.PI) * reach * (i % 2 ? 1.1 : 0.8),
+    ]).flat()
+    cut([at - reach - 6, y + long - 9, at + reach + 6, y + long - 9, ...bowl], {
       ...TOLD,
-      colors: ["#c8783c", "#b86a34", "#d88a48"],
-      cut: fan(at, y + long, 5),
+      colors: ["#a8643c", "#985a38"],
     })
   }
 }
@@ -158,13 +165,15 @@ const pileOfBooks: Shape = ({ cut, x, y, way, seed }) => {
     cut([from, top, to, top, to, top - high, from, top - high], {
       ...TOLD,
       colors: COVERS[(i + 1) % COVERS.length],
-      light: 0.34,
+      light: 0.2,
       cut: strips(0, 150),
     })
     top -= high
   }
 }
 
+/** All of it is pale, so it gets less light than the rest. */
+const LINEN_LIGHT = 0.18
 const LINEN = [
   ["#f0d8dc", "#e4c8d0"],
   ["#d8b4d0", "#cca8c6"],
@@ -180,7 +189,13 @@ const washing: Shape = ({ cut, mood, x, y, way }) => {
   ) =>
     cut(
       points.flatMap(([at, down]) => [px(at), lineAt(at) + down]),
-      { ...TOLD, colors, isSoft: true, cut: strips(Math.PI / 2 - 0.3, 34) },
+      {
+        ...TOLD,
+        light: LINEN_LIGHT,
+        colors,
+        isSoft: true,
+        cut: strips(Math.PI / 2 - 0.3, 34),
+      },
     )
   // A nightshirt with its arms up, a stocking and a pillowcase
   cloth(
@@ -232,7 +247,7 @@ const washing: Shape = ({ cut, mood, x, y, way }) => {
     cut(box(px(at) - 6, lineAt(at) - 14, 12, 32), {
       ...TOLD,
       colors: ["#d0a070"],
-      light: 0.3,
+      light: 0.2,
       lead: 4,
     })
   }
@@ -245,6 +260,7 @@ const basket: Shape = ({ cut, x, y, way }) => {
   ]) {
     cut(ellipse(middle + at, y - high + 40, wide, 42, 20), {
       ...TOLD,
+      light: LINEN_LIGHT,
       colors: LINEN[at < 0 ? 0 : 2],
       cut: shards(46, 5),
     })
@@ -294,7 +310,7 @@ const eaves: Shape = ({ cut, mood, x, y, way }) => {
           at,
           top + 40,
         ],
-        { ...TOLD, colors: [SLATES[(i + row) % 3]], light: 0.34 + row * 0.03 },
+        { ...TOLD, colors: [SLATES[(i + row) % 3]], light: 0.22 + row * 0.02 },
       )
     }
   }
@@ -354,7 +370,7 @@ const pots: Shape = ({ cut, mood, x, y, way }) => {
     cut(box(px - wide, y - high, wide * 2, 17), {
       ...TOLD,
       colors: ["#c88a54"],
-      light: 0.44,
+      light: 0.26,
     })
   }
 }
@@ -388,7 +404,7 @@ const slips: Shape = ({ cut, mood, x, y, way, seed }) => {
       {
         ...TOLD,
         colors: PAPER,
-        light: 0.44,
+        light: 0.22,
         // Lines that somebody has written
         cut: (_, py) => Math.floor((py - y) / 17),
       },
@@ -417,7 +433,7 @@ const inkwell: Shape = ({ cut, mood, x, y, way }) => {
       ],
       [4, 20, 25, 3],
     ),
-    { ...TOLD, colors: PAPER, light: 0.4, cut: strips(1.2 * way, 22) },
+    { ...TOLD, colors: PAPER, light: 0.22, cut: strips(1.2 * way, 22) },
   )
   cut(
     [

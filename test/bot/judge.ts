@@ -11,6 +11,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { createBot, type Level, LEVELS, type LevelName } from "./bot"
+import { enterBoss } from "../sim/play"
 import { outfitFor } from "./measure"
 
 /*
@@ -63,7 +64,9 @@ export const judgeFight = (job: Judged) => {
   const { boss, hero, seed, spent, way, idea = null } = job
   const heir = { name: "Bot", hero, quirk: "storyteller" } as const
   const levels = outfitFor(spent, seed)
-  const part = parts.findIndex((one) => one.boss === boss)
+  // One lord has no part of his own. He is found in the last.
+  const at = parts.findIndex((one) => one.boss === boss)
+  const part = at < 0 ? parts.length - 1 : at
   const stats = statsOf(heir, levels, { worn: {} })
   const run = startRun({
     color: 0,
@@ -75,7 +78,8 @@ export const judgeFight = (job: Judged) => {
     last: part,
   })
   const [{ door }] = run.castle.rooms[run.castle.boss].exits
-  enterRoom(run, run.castle.boss, door)
+  if (at < 0) enterBoss(run, boss)
+  else enterRoom(run, run.castle.boss, door)
   run.idea = idea
   const keeper = { random: seedRandom(seed + 7) }
   const bot = createBot(run, LEVEL_OF[way], keeper)
@@ -88,13 +92,17 @@ export const judgeFight = (job: Judged) => {
   let mark = whole
   let markedAt = 0
   let longestDry = 0
+  let blows = 0
+  let before = whole
   let hits = 0
   let lost = 0
   /** How long each phase was. Of a pair, the second begins as one of them falls. */
   const phases: number[] = []
   /** For how long each attack was gone through, and how often it hit. */
   const attacks: Record<string, { steps: number; hits: number }> = {}
-  while (!run.ending && run.step < LONGEST) {
+  // Not each lord ends the run as he falls.
+  const isOver = () => run.ending === "won" || lordsIn(run).length === 0
+  while (!run.ending && !isOver() && run.step < LONGEST) {
     stepRun(run, bot.input())
     const lords = lordsIn(run)
     const [first] = lords
@@ -111,7 +119,7 @@ export const judgeFight = (job: Judged) => {
       const known = by && attacks[`${by.kind} ${by.attack}`]
       if (known) known.hits += 1
     }
-    if (run.ending !== "won") run.hero.health = run.stats.health
+    if (!isOver()) run.hero.health = run.stats.health
     if (began < 0 && !lords.some(({ mood }) => mood === "windup")) continue
     if (began < 0) {
       began = run.step
@@ -125,6 +133,8 @@ export const judgeFight = (job: Judged) => {
     shut = isOpen ? 0 : shut + 1
     longestShut = Math.max(longestShut, shut)
     const health = healthOf(run)
+    if (health < before) blows += 1
+    before = health
     // One that takes heart is no wait.
     if (health > mark) mark = health
     longestDry = Math.max(longestDry, run.step - markedAt)
@@ -135,14 +145,16 @@ export const judgeFight = (job: Judged) => {
   const steps = run.step - Math.max(0, began)
   const lives = lost / run.stats.health
   return {
-    isDone: run.ending === "won",
+    isDone: isOver(),
     /** With the one life that an heir has. */
-    isWon: run.ending === "won" && lives < 1,
+    isWon: isOver() && lives < 1,
     lives,
     attacks,
     phases: Array.from(phases, (seconds) => seconds ?? 0),
     seconds: steps / STEPS_PER_SECOND,
     hits,
+    /** How many seconds there are between two blows that take something from it. */
+    between: steps / STEPS_PER_SECOND / Math.max(1, blows),
     left: healthOf(run) / whole,
     open: open / Math.max(1, steps),
     /** The longest time in which no blow would have counted, and in which none did. */

@@ -1,12 +1,7 @@
 import type { Legacy } from "@/src/sim/legacy"
+import { isOfWeapon, type Print } from "./arms"
 import type { KnownPrints } from "./bag"
-import {
-  type Item,
-  type PieceName,
-  pieceNames,
-  pieceOf,
-  type Worn,
-} from "./index"
+import { type PieceName, pieceNames, pieceOf, type Worn } from "./index"
 import type { Slot } from "./piece"
 
 /*
@@ -91,8 +86,10 @@ export const wearOwn = (
 }
 
 /** Brings home the blueprints that an heir has carried. */
-export const bringHome = ({ prints }: Wardrobe, brought: readonly Item[]) => {
-  for (const { piece, tier } of brought) {
+export const bringHome = ({ prints }: Wardrobe, brought: readonly Print[]) => {
+  for (const print of brought) {
+    if (isOfWeapon(print)) continue
+    const { piece, tier } = print
     const all = new Set([...(prints[piece] ?? []), tier])
     prints[piece] = [...all].sort((a, b) => a - b)
   }

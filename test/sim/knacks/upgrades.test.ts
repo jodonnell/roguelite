@@ -93,7 +93,7 @@ describe("second helpings", () => {
   const stung = (level: number, floor = "#.@......c..c..c....#") => {
     const run = wearing("secondHelpings", "foxglove", level, floor)
     // At a swing with her own staff they stay in.
-    Object.assign(run.stats, { isFound: true, ownAttack: null })
+    Object.assign(run.stats, { way: "fiddle", ownAttack: null })
     const knack = run.hero.knack as FoxgloveKnack
     play(run, { spell: true }, 1)
     playUntil(run, () => knack.flowers.length > 0)

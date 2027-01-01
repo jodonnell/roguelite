@@ -475,12 +475,12 @@ describe("her dash", () => {
   })
 })
 
-describe("a weapon that she has found", () => {
+describe("her fiddle", () => {
   it("throws light as well, and sends the fireflies from flower to flower", () => {
     const run = witch()
     const { x, y } = run.hero
-    run.weapon = "ladle"
-    run.stats = statsOf(run.heir, {}, { weapon: "ladle" })
+    run.weapon = "fiddle"
+    run.stats = statsOf(run.heir, {}, { weapon: "fiddle" })
     plantAt(run, { x: x + 4 * CELL, y })
     const events = tap(run)
     events.push(...play(run, {}, 20))

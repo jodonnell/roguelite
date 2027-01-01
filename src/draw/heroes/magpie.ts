@@ -250,7 +250,7 @@ const byKnack = (run: Run, clock: Clock) => {
       ? aim("flit windup", 3, creep, setting)
       : aim("flit", 2, easeOut, darting(act.wayY))
   }
-  if (hero.move === "swing" && !run.weapon && !hero.isGrounded) {
+  if (hero.move === "swing" && !hero.isGrounded) {
     const cut = cutOf(run)
     if (!cut) return null
     const isNear = (hero.swings + cut.cut) % 2 === 0

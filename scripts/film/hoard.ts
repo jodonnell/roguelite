@@ -97,7 +97,14 @@ const theirs = ({
       const [x, y] = [run.hero.x + way * away, run.hero.y - 40]
       Object.assign(foe, { x, y, wasX: x, wasY: y, facing: -way })
       Object.assign(run.hero, { safeSteps: 0, facing: way })
-      if (attack) Object.assign(foe, { attack, mood: "windup", moodSteps: 0 })
+      const begins = {
+        attack,
+        solo: attack,
+        mood: "windup",
+        moodSteps: 0,
+        ...CLOAK,
+      }
+      if (attack) Object.assign(foe, begins)
       before?.(run)
     },
   }
@@ -115,7 +122,13 @@ export const hoardFilms = {
     theirs({ kept: familyOf(3, LATER), isCalm: true, steps: 40 }),
   "hoard-six": () => theirs({ kept: familyOf(6), isCalm: true, steps: 40 }),
   "hoard-throws": () =>
-    theirs({ kept: familyOf(3), attack: "throw", away: 420, before: tough }),
+    theirs({
+      kept: familyOf(4),
+      attack: "throw",
+      away: 380,
+      inward: 500,
+      before: tough,
+    }),
   /** Struck in time, it goes home. */
   "hoard-struck-back": () =>
     theirs({
@@ -131,7 +144,40 @@ export const hoardFilms = {
       }),
     }),
   "hoard-rains": () =>
-    theirs({ kept: familyOf(6), attack: "rain", before: tough, steps: 240 }),
+    theirs({
+      kept: familyOf(6),
+      attack: "rain",
+      inward: 500,
+      before: tough,
+      steps: 240,
+    }),
+  /** It rushes by, turns on its heel, and comes back. */
+  "hoard-turns": () =>
+    theirs({
+      kept: familyOf(1),
+      attack: "rush",
+      inward: 500,
+      before: tough,
+      steps: 190,
+      press: (_, { rooms, at }) => ({
+        jump: rooms[at].foes.some(
+          ({ attack, mood, moodSteps }) =>
+            (attack === "rush" && (mood === "strike" || moodSteps > 41)) ||
+            (attack === "turns" && (mood === "strike" || moodSteps > 28)),
+        ),
+      }),
+    }),
+  /** Its hands are before the gold. Whoever strikes them is bitten. */
+  "hoard-baits": () =>
+    theirs({
+      kept: familyOf(3),
+      attack: "baits",
+      away: 130,
+      inward: 500,
+      before: tough,
+      steps: 130,
+      press: (at) => ({ attack: at > 14 && at < 18 }),
+    }),
   "hoard-rolls": () =>
     theirs({ kept: familyOf(4), attack: "drop", before: tough, steps: 240 }),
   /** All of it, in one great burst. */

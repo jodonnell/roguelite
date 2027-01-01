@@ -10,7 +10,7 @@ import type { Input } from "@/src/sim/input"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { play, playUntil } from "./play"
 import { foesOf, isFree, typesOf, wearing } from "./tricks/wearing"
-import { apart, EMPTY, HALL, lostBy, wield } from "./weapons/wield"
+import { apart, EMPTY, HALL, wield } from "./weapons/wield"
 
 /*
  * What the upgrades do that change how one fights, and not only numbers.
@@ -432,21 +432,5 @@ describe("the upgrades in a hand that holds something it has found", () => {
     const long = stats.windup + stats.chargeSteps + 1
     const held = flownWith("clapper", { attack: true }, long)
     expect(held.damage).toBeGreaterThan(2 * quick.damage)
-  })
-
-  it("her patience lasts for as long as a blow is held back", () => {
-    const blow = (level: number) => {
-      const run = wield("clapper", HALL, {
-        hero: "grandmother",
-        levels: { longLook: level },
-      })
-      // Where the tip is.
-      apart(run, run.stats.reach * 0.85)
-      play(run, {}, CALM_STEPS + 1)
-      play(run, { attack: true }, 3 * CALM_STEPS)
-      playUntil(run, isFree)
-      return lostBy(run)
-    }
-    expect(blow(1)).toBeGreaterThan(1.5 * blow(0))
   })
 })

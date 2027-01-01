@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import type { Item } from "@/src/sim/gear"
+import type { Print } from "@/src/sim/gear/arms"
 import type { Run } from "@/src/sim/state"
 import { printOf } from "../gear/blueprint"
 import { BLUES } from "../gear/colors"
@@ -17,12 +17,12 @@ const POP_SECONDS = 0.7
 export const createCarriedPrints = () => {
   const view = new Container()
   const ring = new Graphics()
-  let shown: readonly Item[] = []
+  let shown: readonly Print[] = []
   let sheets: Container[] = []
   let shownFor: Run["heir"] | null = null
   let age = POP_SECONDS
 
-  const show = (prints: readonly Item[], isNew: boolean) => {
+  const show = (prints: readonly Print[], isNew: boolean) => {
     for (const child of sheets) child.destroy({ children: true })
     sheets = prints.map((item, i) => {
       const sheet = createPart(printOf(item)).view

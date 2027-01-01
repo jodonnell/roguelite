@@ -39,7 +39,7 @@ export const smallHours = {
       slot: "feet",
       change(stats, might) {
         stats.speed *= 1 + 0.018 * might
-        stats.healthPerFoe += Math.round(might / 2)
+        stats.healthPerFoe += Math.ceil(might / 2)
       },
     },
   },

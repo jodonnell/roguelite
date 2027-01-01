@@ -95,18 +95,19 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   line.y = 220
   // Whoever has played this hero before would rather hear about the heir.
   const isTale = isKnown && !!tale
-  const about = say(isTale ? tale : heroes[hero].blurb, 0, 130, {
+  const about = say(isTale ? tale : heroes[hero].blurb, 0, 131, {
     ...bare,
     size: isTale ? 21 : 25,
     color: "#d9d2ee",
     wrap: isTale ? WIDTH : undefined,
   })
   const gauges = createGauges(hero)
-  gauges.y = 186
+  // A tale may be three lines long, and ends right above them.
+  gauges.y = 190
   const text = new Container({
     children: [
-      fitTo(say(name, 0, 48, { ...bare, size: 46, color: GOLD }), WIDTH),
-      say(heroes[hero].name, 0, 88, { ...bare, size: 30 }),
+      fitTo(say(name, 0, 40, { ...bare, size: 44, color: GOLD }), WIDTH),
+      say(heroes[hero].name, 0, 76, { ...bare, size: 27 }),
       isTale ? about : fitTo(about, WIDTH),
       gauges,
       line,

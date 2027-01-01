@@ -46,8 +46,10 @@ const FLOOR = `
 const LEAD = 8
 const HIP = 30
 const names = Object.keys(heroes) as HeroName[]
-/** The war horse kicks at a stand, and the beekeeper only points. */
-const isOdd = (hero: HeroName) => hero === "warhorse" || hero === "beekeeper"
+/** The beekeeper only points, and never swings. */
+const swinging = names.filter((name) => name !== "beekeeper")
+/** The war horse kicks at a stand. */
+const isOdd = (hero: HeroName) => hero === "warhorse"
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
 const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
@@ -62,7 +64,7 @@ const follow = (hero: HeroName, clock = LONG_AGO) => {
     stats: {
       ...heroes[hero].stats,
       // These only swing once they found something to do it with.
-      ...(isOdd(hero) && { ownAttack: null, isFound: true }),
+      ...(isOdd(hero) && { ownAttack: null }),
     },
   })
   play(run, {}, 30)
@@ -89,7 +91,7 @@ const follow = (hero: HeroName, clock = LONG_AGO) => {
   }
 }
 
-describe.each(names)("the %s", (name) => {
+describe.each(swinging)("the %s", (name) => {
   it.each(["standing", "running"])(
     "draws back every swing, and is in front for as long as it cuts, %s",
     (how) => {

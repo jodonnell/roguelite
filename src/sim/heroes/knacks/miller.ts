@@ -30,6 +30,8 @@ import { hitIn } from "@/src/sim/hits"
 import { awayFrom, swingBox } from "@/src/sim/strike"
 import { isWaiting, stageNow } from "@/src/sim/heroes/styles/miller"
 import { hurl, type Hurled, isSmall, stepHurled } from "@/src/sim/juggernaut"
+import { hotBox } from "@/src/sim/weapons/ways/pancake"
+import { pinBox } from "@/src/sim/weapons/ways/rollingPin"
 import type { Knack } from "./knack"
 
 export type MillerKnack = {
@@ -321,7 +323,9 @@ export const miller: Knack<MillerKnack> = {
     if (box && stage === "shove") waft(run, state.clouds, box, hero.facing)
     else if (box) kindle(run, state.clouds, box, stage === "quake")
     state.hurled = state.hurled.filter((thing) => stepHurled(run, thing))
-    if (hero.thrown) kindle(run, state.clouds, boxOf(hero.thrown))
+    for (const sent of [hotBox(hero), pinBox(hero)]) {
+      if (sent) kindle(run, state.clouds, sent)
+    }
     if (isPlunging(hero) || hero.hasSlammed) {
       kindle(run, state.clouds, boxOf(hero))
     }
