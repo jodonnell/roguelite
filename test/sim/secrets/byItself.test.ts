@@ -55,6 +55,14 @@ describe("blows that fell in a fight", () => {
     expect(laid.isSolved).toBe(true)
   })
 
+  it("nor does that jar remember a blow for long", () => {
+    const { run, laid, piece } = oddmentIn("shadowJar")
+    strikeAt(run, piece)
+    play(run, {}, 600)
+    strikeAt(run, piece)
+    expect(laid.isSolved).toBe(false)
+  })
+
   it("open no pot, and have none sulk", () => {
     const { run, laid } = castleWith("tellingWindow")
     goTo(run, laid.room)
