@@ -53,10 +53,12 @@ import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { wallMap } from "./wallMap"
+import { washLine } from "./washLine"
 import { washBasket } from "./washBasket"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
+import { flue } from "./flue"
 import { foesBell } from "./foesBell"
 import { greatWindow } from "./greatWindow"
 import { keepsake } from "./keepsake"
@@ -70,6 +72,7 @@ import { strayKey } from "./strayKey"
 import { tellingWindow } from "./tellingWindow"
 import { urn } from "./urn"
 import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
+import { awning } from "./awning"
 import { bedWheel } from "./bedWheel"
 import { toad } from "./toad"
 import { cauldron } from "./cauldron"
@@ -175,6 +178,7 @@ const everything = () =>
     sleepingStar,
     smokingChimney,
     aunt,
+    awning,
     bedWheel,
     bedsheet,
     bellows,
@@ -202,6 +206,7 @@ const everything = () =>
     drum,
     elastic,
     flatIron,
+    flue,
     greatScales,
     hatStack,
     honeyPlug,
@@ -242,6 +247,7 @@ const everything = () =>
     wallMap,
     purseBell,
     washBasket,
+    washLine,
     waxLid,
     weatherPair,
     weddingBells: dangler,

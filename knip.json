@@ -11,7 +11,12 @@
     "scripts/replay/page.ts",
     "scripts/sounds/page.ts",
     "scripts/sounds/playing.ts",
+    "scripts/sounds/fights.mjs",
+    "scripts/sounds/fights.ts",
+    "scripts/sounds/drowned.ts",
     "test/bot/player.ts",
+    "test/bot/scenes.ts",
+    "test/bot/pages.ts",
     "scripts/speed/probe.js"
   ],
   "ignore": ["docs/art/**"],

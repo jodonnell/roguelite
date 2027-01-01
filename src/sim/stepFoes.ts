@@ -235,7 +235,8 @@ const stepFoe = (run: Run, foe: Foe) => {
   // One with a crown lies on the floor as long as it sees stars.
   const flies = natureOf(foe).flies && !(foe.reign && foe.dazedSteps > 0)
   const isHeld = flies || foe.isGrounded
-  const isResting = foe.mood === "idle" && isHeld && !isHunter(foe)
+  const isLord = kindOf(foe.kind).isBoss
+  const isResting = foe.mood === "idle" && isHeld && !isHunter(foe) && !isLord
   if (isResting && isFarAway(foe, run)) {
     holdStill(foe)
     return

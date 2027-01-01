@@ -18,6 +18,7 @@ export type Matter =
 const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   battledore: "wood",
   biter: "paper",
+  bridegone: "cloth",
   buttress: "stone",
   candleback: "wax",
   cousin: "ghost",

@@ -11,6 +11,10 @@
  *                                   and `heirs=1` only the first heir of each
  *   npm run balance parts           how each part of the castle goes, on a way from the
  *                                   top, and for whoever sets out right there
+ *   npm run balance deep            each part by itself, up to its lord and against it, for
+ *                                   a family that has just got there and for a strong one,
+ *                                   and for who only runs. `part=3` is only about that one,
+ *                                   and `runners` only about young ones that run
  *   npm run balance climb           how hard each fight on the way to the boss is, and
  *                                   what the castle and the boss cost in all
  *   npm run balance heroes          each hero, with more and more gold spent
@@ -61,11 +65,27 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
+/** What families have spent as they come to each part, and how many heirs they have lost. */
+const FAMILIES = {
+  young: [
+    { spent: 300, gone: 2 },
+    { spent: 3000, gone: 9 },
+    { spent: 7000, gone: 10 },
+    { spent: 14_000, gone: 14 },
+    { spent: 20_000, gone: 15 },
+  ],
+  strong: [10_000, 15_000, 25_000, 35_000, 45_000].map((spent) => ({
+    spent,
+    gone: 20,
+  })),
+}
+
 const sections = [
   "legacies",
   "evenings",
   "way",
   "parts",
+  "deep",
   "climb",
   "heroes",
   "bosses",
@@ -229,6 +249,7 @@ const BOSSES = [
   "dryingLoft",
   "topDrawer",
   "weighHouse",
+  "longRoofs",
   "recordHall",
 ]
 const boss = BOSSES.find((room) => process.argv.includes(room))
@@ -898,6 +919,37 @@ if (isWanted("legacies")) {
     console.log(
       `First past each lord, in the middle: ${BOSSES.map((room, at) => `${room} with heir ${middle(deepest.map((l) => l[at]))}`).join(", ")}.`,
     )
+    print(
+      `${level}: the first heir of a family that comes to each part`,
+      BOSSES.map((_, at) => {
+        const firsts = legacies.flatMap((heirs) => {
+          const heir = heirs.findIndex(({ legs }) =>
+            legs.some((leg) => leg.part === at),
+          )
+          return heir < 0 ? [] : [{ ...heirs[heir], heir: heir + 1 }]
+        })
+        const middleOf = (tell) => middle(firsts.map(tell))
+        return {
+          part: at + 1,
+          families: firsts.length,
+          heir: middleOf(({ heir }) => heir),
+          upgrades: middleOf(({ upgrades }) => upgrades),
+          "gold spent": middleOf(({ spent }) => Math.round(spent)),
+          pieces: round(mean(firsts.map(({ worn }) => worn.length)), 1),
+          worn: countBy(
+            firsts.flatMap(({ worn }) => worn),
+            (piece) => piece.split(" ").at(-1),
+          )
+            .map(([tier, { length }]) => `${tier} ${length}`)
+            .join(", "),
+        }
+      }),
+    )
+    const minutes = (list) => middle(list.map((run) => run.steps / 3600))
+    const winners = legacies.map((heirs) => heirs.at(-1)).filter(didWin)
+    console.log(
+      `\nMinutes in the middle: ${round(minutes(legacies.flat()), 1)} for a run, ${round(minutes(winners), 1)} for one that wins, ${round(middle(legacies.map((heirs) => sum(heirs.map((run) => run.steps)) / 3600)))} for a whole family.`,
+    )
     printParts(`${level}: part after part`, legacies.flat())
     // The first heir has a castle of its own.
     const later = legacies.flatMap((heirs) => heirs.slice(1))
@@ -946,6 +998,74 @@ if (isWanted("parts")) {
       printParts(`Straight into part ${first + 1}, with ${spent} spent`, list)
     }
   }
+}
+
+if (isWanted("deep")) {
+  const named = process.argv.find((word) => word.startsWith("part="))
+  const onlyRuns = process.argv.includes("runners")
+  const only = named ? Number(named.slice(5)) - 1 : null
+  const rows = []
+  const fallen = []
+  for (const [who, spents] of Object.entries(FAMILIES)) {
+    if (onlyRuns && who !== "young") continue
+    for (const [part, { spent, gone }] of spents.entries()) {
+      if (only !== null && part !== only) continue
+      const jobs = runs(2 * HEROES.length, { spent, part, gone }).map(
+        (job) => ({
+          ...job,
+          kind: "deep",
+          onlyRuns,
+        }),
+      )
+      const list = (await playAll(jobs)).flat()
+      const arrived = (how) => list.filter((run) => run[how].isAtBoss)
+      const health = (how) =>
+        percent(mean(arrived(how).map((run) => run[how].healthAtBoss)))
+      const won = list.filter(({ hasBeaten }) => hasBeaten)
+      const seconds = won.map((run) => Math.round(run.bossSteps / 60))
+      const healths = (what) =>
+        round(mean(list.map(({ goesOn }) => goesOn[what] / goesOn.health)), 2)
+      const family = `${who} ${part + 1}`
+      rows.push({
+        family,
+        spent,
+        "at the lord": percent(arrived("goesOn").length / list.length),
+        "health there": health("goesOn"),
+        "lost, in healths": healths("lost"),
+        healed: healths("healed"),
+        "beat the lord": percent(won.length / list.length),
+        "of those there": percent(won.length / arrived("goesOn").length),
+        "seconds, won": `${Math.min(...seconds)}, ${middle(seconds)}, ${Math.max(...seconds)}`,
+        minutes: round(mean(list.map(({ goesOn }) => goesOn.steps / 3600)), 1),
+        stuck: list.filter(({ goesOn }) => goesOn.ending === "lost").length,
+        "runner there": percent(arrived("runs").length / list.length),
+        "its health": health("runs"),
+        "its seconds": round(
+          mean(arrived("runs").map(({ runs }) => runs.steps / 60)),
+        ),
+      })
+      for (const how of ["goesOn", "runs"]) {
+        const all = list.map((run) => run[how])
+        fallen.push({
+          family,
+          how,
+          by: killersOf(all),
+          where: countBy(
+            all.filter(({ fell }) => fell),
+            ({ fell }) => fell,
+          )
+            .slice(0, 6)
+            .map(([place, { length }]) => `${place} ${length}`)
+            .join(", "),
+        })
+      }
+    }
+  }
+  print(
+    "Each part, for a family that has just got there, and a strong one",
+    rows,
+  )
+  print("Who felled them on the way, and where", fallen)
 }
 
 if (isWanted("climb")) {

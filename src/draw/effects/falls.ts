@@ -6,7 +6,7 @@ import { foeGlasses } from "../foes/index"
 import { championGlasses } from "../champions"
 import { mustBeSeen } from "../sparks/place"
 import { openDoors } from "../sparks/doors"
-import { burstBoss, isUnbroken, showBossEnd } from "../moments/bossEnd"
+import { burstBoss, isUnbroken, runsOn, showBossEnd } from "../moments/bossEnd"
 import { sendComet } from "../moments/comet"
 import { partings } from "./partings"
 import { GOLD, WHITE, chance, wayTo } from "./look"
@@ -58,7 +58,7 @@ export const falls = {
     if (kindOf(kind).isBoss) {
       const how = { colors, direction }
       // One of a pair is out of the way of the other at once.
-      if (isWon(run.rooms[run.at]) && !isUnbroken(kind))
+      if (isWon(run.rooms[run.at]) && !isUnbroken(kind) && !runsOn(kind))
         showBossEnd(at, how, tools)
       else burstBoss(at, how, tools)
       return

@@ -10,5 +10,5 @@ npm run test:e2e -> the built game in a browser (first: npx playwright install c
 npm run prettier
 npm run electron -> the last build in a window
 npm run package -> installers, in release/
-npm run deploy -> tests, builds and pushes to the deploy branch, for the live site
+npm run deploy -> tests unless GitHub has, builds and pushes to the deploy branch, for the live site
 ```

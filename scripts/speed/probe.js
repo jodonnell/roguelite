@@ -4,13 +4,21 @@
  * script of each frame takes. All of it is in `window.probe`.
  */
 ;(() => {
+  const clock = performance.now.bind(performance)
   const probe = {
+    /** The real time, also if the game is told another one. */
+    clock,
     /** What the graphics card holds, in bytes. */
     textureBytes: 0,
     mostTextureBytes: 0,
     /** What each frame did. `skip` is time that wasn't the game's own. */
     frames: [],
     skip: 0,
+    /**
+     * Counts what is drawn, and doesn't draw it. Without a graphics card, that would
+     * take longer than all else, and the script would have to wait for it.
+     */
+    isBlind: false,
     /** Tells what a frame was a part of, if it is set. */
     label: () => "",
     /** Starts to count anew. */
@@ -73,9 +81,12 @@
     "drawArraysInstanced",
     "drawElementsInstanced",
   ]) {
-    before(name, () => {
+    const { prototype } = WebGL2RenderingContext
+    const real = prototype[name]
+    prototype[name] = function (...args) {
       now.draws += 1
-    })
+      if (!probe.isBlind) real.apply(this, args)
+    }
   }
 
   const realFrame = window.requestAnimationFrame.bind(window)
@@ -84,15 +95,16 @@
   window.requestAnimationFrame = (callback) =>
     realFrame((time) => {
       const skipped = probe.skip
-      const from = performance.now()
+      const from = clock()
       callback(time)
-      const ms = performance.now() - from - (probe.skip - skipped)
+      const ms = clock() - from - (probe.skip - skipped)
       // Several things may ask for the same frame.
       if (time !== current) {
         current = time
         probe.frames.push({
           label: probe.label(),
           time,
+          from,
           ms: 0,
           draws: 0,
           sent: 0,

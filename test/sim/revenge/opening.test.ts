@@ -17,6 +17,7 @@ const HALLS: Partial<Record<FoeName, RoomName>> = {
   treble: "organLoft",
   eiderdowager: "dryingLoft",
   hundredwight: "weighHouse",
+  bridegone: "longRoofs",
   stenotaph: "recordHall",
   nobody: "underTheBed",
   tallboyar: "topDrawer",

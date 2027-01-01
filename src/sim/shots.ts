@@ -8,6 +8,8 @@ export type ShotLook =
   | "ball"
   | "bell"
   | "blot"
+  | "boot"
+  | "slipper"
   | "candle"
   | "button"
   | "charm"

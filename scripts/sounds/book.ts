@@ -4,6 +4,7 @@ import { champions } from "@/src/sim/champions"
 import { findNames } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { ATTACKS as BRIDEGONE_ATTACKS } from "@/src/sim/foes/bridegoneAttacks"
 import { ATTACKS as HUNDREDWIGHT_ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
 import { ATTACKS as NOBODYS_ATTACKS } from "@/src/sim/foes/nobodyAttacks"
 import { ATTACKS as STENOTAPH_ATTACKS } from "@/src/sim/foes/stenotaphAttacks"
@@ -66,6 +67,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   hundredwight: Object.keys(HUNDREDWIGHT_ATTACKS),
   huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
   omnibus: ["", "snap"],
+  bridegone: Object.keys(BRIDEGONE_ATTACKS),
   puddlewick: ["", "round"],
   slipsmith: ["oil", "squirt"],
   sloshpot: ["", "lead"],
@@ -316,6 +318,8 @@ export const readBook = (): Book => ({
     "seed",
     "shard",
     "slate",
+    "boot",
+    "slipper",
     "soup",
     "spark",
     "star",

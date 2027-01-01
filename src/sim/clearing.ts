@@ -124,6 +124,18 @@ export const expectLess = (room: Room, kind: FoeName) => {
   note(room, { fair: fair - steps, worth: worth - goldOf({ kind }) })
 }
 
+/** More have come along than the room was judged by. */
+export const expectMore = (room: Room, wave: readonly FoeName[]) => {
+  const { clearing } = room
+  if (!clearing) return
+  const all = wave.map((kind) => ({ kind }))
+  const { fair, worth } = clearing
+  note(room, {
+    fair: fair + Math.round(secondsForAll(all) * STEPS_PER_SECOND),
+    worth: worth + sum(all.map(goldOf)),
+  })
+}
+
 /** In how many steps this hero can clear the room that it is in, without hurry. */
 export const fairStepsOf = ({ rooms, at, stats }: Run): number =>
   (rooms[at].clearing?.fair ?? 0) * stats.leisure

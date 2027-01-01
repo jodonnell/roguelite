@@ -5,12 +5,87 @@ something; the time between two frames doesn't. **Nobody has measured any of thi
 
 ## How to measure
 
-`npm run speed` builds the game, and a bot plays it in a browser. `npm run speed load`, `frames`, `heirs` or `hour` does one part of it,
+`npm run speed` builds the game, and a bot plays it in a browser. `npm run speed load`, `frames`, `scenes`, `pages`, `heirs` or `hour` does one part of it:
+`scenes` plays all five parts, each lord, a siege and the hunter, `pages` turns the pages between two runs, and `--why` tells what slow frames were busy with.
+Put `--` before the options: `npm run speed scenes -- --why --only=siege`. In `scenes` and `pages` the drawing isn't waited for, so they count the script alone.
 `--candles` lights all ten, `--slow=4` slows the processor of the page down, and `--seen` shows the window. Two runs differ by a tenth, slowest frames by
 half: measure twice. With `--slow`, threads that paint and the drawing itself stay as fast as they were.
 
 `e2e/speed.spec.ts` keeps limits that don't depend on a computer: 2 MB loaded, 60 draws and 1 MB sent in a still frame, and
 450 MB on the graphics card as a run begins.
+
+## Round 8: pages between runs, and the castle that is built for each
+
+Before is main at 4567aa0a. After is this branch, on the same computer. All are milliseconds of script.
+
+| What                                                | Before    | After     |
+| --------------------------------------------------- | --------- | --------- |
+| Hall of the Weigh House, middle                     | 5.8       | 2.8       |
+| The same, processor 4 times slower                  | 40.1      | 22.5      |
+| To look ahead at the next castle, middle            | 11.0      | 4.5       |
+| The same, 1 in 10, and the slowest                  | 25 and 50 | 10 and 28 |
+| The same in a young family, 1 in 10 and the slowest | 66 and 79 | 26 and 56 |
+| To build the next part of the castle, middle        | 10 to 11  | 7 to 7.5  |
+| Slowest frame: summary                              | 88        | 36        |
+| Slowest frame: three heirs                          | 71        | 42        |
+| Slowest frame: hen and her feathers                 | 118       | 72        |
+| Slowest frame: wardrobe                             | 42        | 12        |
+| Slowest frame: gate, which goes into the run        | 54        | 43        |
+
+The slowest frame is one of each page, and differs by half from one run to the next. With the processor 4 times slower the gain is less clear: the slowest went from 450 to 276 at the gate and from 371 to 350 at the hen, and some other pages were slower the second time.
+The ordinary frame of a page stayed as it was, 3 to 5, or about 20 at a quarter of the speed.
+
+| The start                   | Round 7, measured again | Now            |
+| --------------------------- | ----------------------- | -------------- |
+| Download, packed            | 1.32 MB                 | 1.65 MB        |
+| A page is seen              | 0.73 to 0.81 s          | 0.87 to 0.94 s |
+| Title in glass              | 2.1 to 2.2 s            | 2.3 to 2.4 s   |
+| First room, for who hurries | 7.1 s                   | 7.1 s          |
+
+So 0.33 MB more have to come down the line, a quarter more than in round 7, and the title comes 0.2 s later. That is what is new in the game. Nothing in it stands out.
+
+**Smoothness in play,** middle and 1 in 100 of each, without drawing: the five parts 2.5 to 6.0 and 11 to 22, the halls of the lords 2.6 to 3.6 and 8 to 11, a siege 4.8 and 26, the hunter 4.8 and 13, a door 8.1 and 30, a room as it is cleared
+5.6 and 14. At 60 frames a second, which has 17, that is smooth but for 3 frames in 100 at most, and 4 in a siege. At 120, which has 8, 2 or 3 in 100 are late with the lords, but one in five or so in the first two parts and one in seven in a siege. With the processor 4 times slower, most frames take 12 to 18, the hunter 21, a siege 26, and a door or a cleared room 35 to 38:
+such a laptop doesn't hold 60. On a TV with 3840 by 2160, as much is drawn and sent as in a small window. What its graphics card does with it can't be measured here.
+
+**Memory** still grows after ten runs, but not for ever: pictures take 250 to 290 MB after the first heir, 480 after ten, and 750 from the 23rd on, where it stays until the 30th. That is no leak: bit by bit, all that there is gets painted once. The
+graphics card stays at 360 to 420 MB. The heirs of this test live for 5 seconds, so pages are never away for long enough to be packed: 130 MB of it are theirs, and who plays has less.
+
+**Mended**
+
+- **The chains of the great scales** were cut anew in each frame, also as they hung still. Now only when they move.
+- **The next castle** is looked for with fewer lists, and each room's picture is read once. All 1,248 castles that I built both ways are the same, to the last number, and again with the newest main in both.
+- **The last four castles are kept.** Each page looked ahead at the same one again, and then the run built it once more.
+- **The little stages:** the chosen heir made all three of its scenes at once, and a feather began its room twice.
+- **Lines of words** were measured up to forty times to make them as long as each other. Six times do.
+- **To look ahead waits until a page has turned.** For a few commits that cost whoever hurries through all pages 0.4 s. They don't wait now.
+- **Each little stage had all foes painted,** also those that rest since claude/memory: 15 MB, and work for nothing.
+
+**To write down runs as they are played** (claude/replay and claude/go-on, both in main by now) costs next to nothing. I measured their code outside of a browser, for half an hour of random keys:
+
+| What                                         | Middle | Most   |
+| -------------------------------------------- | ------ | ------ |
+| The keys of a step                           | 0      | 0.7 ms |
+| The checksum, every 5 seconds                | 0.1 ms | 0.8 ms |
+| To hand it over, every 20 seconds            | 0.4 ms | 0.7 ms |
+| To keep the run at a door, 40 to 70 kB of it | 0.7 ms | 1.3 ms |
+
+**At most** it may take 2 ms at a door and 1 ms in any other frame, or it is felt at 120 frames a second. So nothing should ever write down a whole run more often than at doors. How long the browser takes to put it on the disk isn't in these numbers.
+
+**Left alone, and why**
+
+- **A door, 8 and 30 ms:** new foes, light, sound and glass. It is a sum, and no part of it stands out.
+- **A siege, and a room as it is cleared:** the same. The gold that bursts out is no cause of its own.
+- **Painters that are in the download twice,** for their threads: a quarter of it. To load them apart would make the script smaller, but the title needs them, so nobody would see it sooner.
+- **Less memory for pictures:** to let go of what wasn't seen for long would mean plain glass now and then. 750 MB after 23 runs in one sitting didn't seem worth that.
+- **The hen asks for each feather what it grows out of,** in each frame. That is 0.2 of 4.4 ms.
+
+**What is weak:** a castle for a young family may still take 56 ms, as few rooms are open to it and hundreds of castles are tried. To try fewer would give other castles. And still nobody has measured any of this on a real laptop.
+
+**For a person to judge:** on a weak laptop, go from a fall through the heirs, the hen, the wardrobe and the gate into the next run. Nothing should stumble but the moment of going in.
+
+**Changed outside the job:** `src/sim/castle.ts`, a new `src/sim/rooms/plans.ts` (`planOf` was in `secrets/open.ts`), `run.ts`, `doors.ts`, `way.ts`, `hidden/` and `secrets/` by an import each; `greatScales.ts`, `foes.ts`, `view.ts`, `screens.ts`, `pages/heirs.ts`,
+`pages/text.ts` and `upgrades/demos/stage.ts` in `src/draw/`.
 
 ## Round 7: the memory that pictures take
 
@@ -232,12 +307,13 @@ here, all screens of a room are kept at once. What could be better there:
 
 ## Rounds
 
-| Round | Main    | Title        | First room, hurried | Fight, middle and 1 in 100    | Most on the card  | Mended                                                                                                                                  |
-| ----- | ------- | ------------ | ------------------- | ----------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | 068f7d5 | 1.7 s        | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB            | all of the above                                                                                                                        |
-| 2     | aa0208e | 1.7 s        | 4.2 s               | 4.3 and 11.5 ms               | not looked at     | nothing: no slower                                                                                                                      |
-| 3     | 4120999 | 1.8 s        | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at     | nothing: more to draw, and no part of it stands out                                                                                     |
-| 4     | 39ac8cc | 1.6 s        | 4.2 s               | 4.4 and 10.9 ms               | 470 MB            | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
-| 5     | 67ce424 | 1.9 s        | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB            | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |
-| 6     | b91dbe7 | 2.0 s        | 6.1 to 7 s          | 9.2 and 30.1 ms               | 472 MB, ten heirs | what is seen is painted first, and the graphics card forgets what is far away: see above                                                |
-| 7     | d69042d | 1.8 to 1.9 s | 6.1 to 6.6 s        | 6.8 and 44.2 ms               | 434 MB, ten heirs | memory of pictures: see above                                                                                                           |
+| Round | Main     | Title        | First room, hurried | Fight, middle and 1 in 100             | Most on the card     | Mended                                                                                                                                  |
+| ----- | -------- | ------------ | ------------------- | -------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 068f7d5  | 1.7 s        | 4.1 to 5.6 s        | 3.9 and 11.6 ms                        | 448 MB               | all of the above                                                                                                                        |
+| 2     | aa0208e  | 1.7 s        | 4.2 s               | 4.3 and 11.5 ms                        | not looked at        | nothing: no slower                                                                                                                      |
+| 3     | 4120999  | 1.8 s        | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms          | not looked at        | nothing: more to draw, and no part of it stands out                                                                                     |
+| 4     | 39ac8cc  | 1.6 s        | 4.2 s               | 4.4 and 10.9 ms                        | 470 MB               | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
+| 5     | 67ce424  | 1.9 s        | 5.9 to 6.2 s        | 7.6 and 15.7 ms                        | 377 MB               | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |
+| 6     | b91dbe7  | 2.0 s        | 6.1 to 7 s          | 9.2 and 30.1 ms                        | 472 MB, ten heirs    | what is seen is painted first, and the graphics card forgets what is far away: see above                                                |
+| 7     | d69042d  | 1.8 to 1.9 s | 6.1 to 6.6 s        | 6.8 and 44.2 ms                        | 434 MB, ten heirs    | memory of pictures: see above                                                                                                           |
+| 8     | 4567aa0a | 2.3 to 2.4 s | 7.1 s               | 4.8 and 26 ms in a siege, script alone | 420 MB, thirty heirs | castles, pages and a hall: see above                                                                                                    |

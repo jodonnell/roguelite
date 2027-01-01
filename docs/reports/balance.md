@@ -9,6 +9,7 @@ First win is the heir who first beats a boss, in the middle of 20 families of a 
 
 | round | first win    | boss fights won, in the middle | what was changed, and why                                                                                                                                           |
 | ----- | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7     | heir 11 to 8 | not measured                   | Guards in all parts, those who were run past follow, a hunter that is drawn less by purses. Partly by richer families in other branches                             |
 | 6     | not measured | not measured                   | The way to the first lord: guards, a first castle that bites, more company, more gold                                                                               |
 | 5     | heir 6 to 4  | 44 s to 47 s                   | Weak families: less rage, an easier first boss, a share of each hit for each hero. Heroes much closer together                                                      |
 | 4     | heir 2 to 3  | 45 s to 42 s                   | Fewer and smaller cakes, bosses that hurt more as they break, foes that hurt more farther in, a pair that might alone can't keep down, sturdier foes by candlelight |
@@ -18,6 +19,117 @@ First win is the heir who first beats a boss, in the middle of 20 families of a 
 
 Rounds 2 and 3 can't be compared with each other: the bot plays much better now, and two bosses, knacks, finds, traps and
 quirks came in between.
+
+## Parts two to five, and the whole run
+
+**Whoever ran past everybody was with the lords of parts two to five 9 times in 10, after 25 seconds.** For a family that has just got there it is 6 in 10
+now, about as often as for those who fight, and takes about 80 seconds. Each part is about as hard to get through as the one before, and none is a wall.
+**Strong families still run through:** 8 or 9 times in 10.
+
+![Those who were passed have come along](../shots/balance/followers.jpg)
+
+### Each part, before and after
+
+Decent bots with what a family has spent when it first gets there, and with two to thirty times as much. Each part is begun unhurt, without finds worn, and nobody
+goes home. "Now" is with the newest `main` merged, so its new lords are in it too.
+
+| Part | Spent | Gets to the lord, before | Now | Its health there | Beats it, of those there | Who only runs gets there, before | Now | In seconds |
+| ---- | ----- | ------------------------ | --- | ---------------- | ------------------------ | -------------------------------- | --- | ---------- |
+| 1    | 300   | 56%                      | 61% | 72%              | 18%                      | 56%                              | 50% | 54 to 64   |
+| 2    | 3000  | 61%                      | 39% | 59%              | 14%                      | 89%                              | 56% | 23 to 91   |
+| 3    | 7000  | 39%                      | 67% | 77%              | 25%                      | 94%                              | 67% | 25 to 81   |
+| 4    | 14000 | 56%                      | 44% | 82%              | 50%                      | 94%                              | 50% | 27 to 75   |
+| 5    | 20000 | 89%                      | 72% | 76%              | 62%                      | 89%                              | 72% | 25 to 67   |
+
+| Strong family | Spent | Gets to the lord, before | Now | Beats it, of those there | Its fight takes, in the middle | Who only runs gets there now |
+| ------------- | ----- | ------------------------ | --- | ------------------------ | ------------------------------ | ---------------------------- |
+| Part 1        | 10000 | 94%                      | 94% | 94%                      | 28 s                           | 94%                          |
+| Part 2        | 15000 | 89%                      | 89% | 69%                      | 64 s                           | 94%                          |
+| Part 3        | 25000 | 83%                      | 89% | 75%                      | 39 s                           | 94%                          |
+| Part 4        | 35000 | 89%                      | 72% | 77%                      | 48 s                           | 78%                          |
+| Part 5        | 45000 | 100%                     | 78% | 71%                      | 93 s                           | 89%                          |
+
+- **Is each part a clear step up?** Not clear, no. What a family buys on its way keeps up with each part, and somewhat outruns it: the last two lords are beaten
+  more often than the first two. The fifth part is still the gentlest to walk through, though less so than it was.
+- **Where they fall:** all over. The most in one room is 3 of 18 for who fights, in the halls with a hoard, and 4 of 18 for who runs, in the Ink Drip and the Dry Dock.
+- **How sure:** 18 runs for each number, so each may be off by about 23 points, and single rows say little: nothing in the third part explains its 39% to 67%.
+  All four rows of runners behind the first part together are 92% before and 61% now, and that is sure.
+
+**A mistake of the last round:** the bot that "only runs" still picked up gold and cleared rooms on its way. It really runs now, and both columns here are of the new one.
+So don't compare them with the 97 in 100 below.
+
+### What was changed, and why
+
+| What                        | Now                                                                                                                                                                    | Why                                                                                                                              |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Guards in every part**    | two halls on the only way to each lord shut. With a hall that has a hoard there are never more than two. In parts two to five it may be the very first hall            | only the first part had any                                                                                                      |
+| **Those you passed follow** | if three or more are left standing in the rooms behind you, up to five of them come as one more group to the next hall that shuts. "You were followed!" Not for heir 1 | guards alone stopped nobody: a runner came to them unhurt. In 60 runs each, who fought was never followed, and who ran was in 43 |
+| The hunter                  | is drawn half as strongly by 900 gold, not by 600                                                                                                                      | it felled 6 and 7 of 16 heirs 4 and 5. Purses are half as large again as when its hunger was set                                 |
+| The beekeeper's bot         | points up at who hangs over her                                                                                                                                        | she took 22 s for the bell ropes and could get stuck, and takes 14 s. Nothing of hers was changed                                |
+| The basket home             | stops at a slanting ceiling                                                                                                                                            | the hero went up into the stone                                                                                                  |
+
+No foe has more health or does more damage.
+
+### A whole run, and how many heirs it takes
+
+16 families of decent bots, up to 16 heirs each. "Before" is `main` at the start of this round. "After" has the guards, a hunter that is drawn less by purses, and the
+two branches that make families richer: a quarter of a fallen purse gets home, and a sure bundle of finds.
+
+| What                                             | Before           | After                    |
+| ------------------------------------------------ | ---------------- | ------------------------ |
+| The first lord is beaten first by, in the middle | heir 11          | heir 8                   |
+| The second lord                                  | heir 16          | heir 13                  |
+| The last lord                                    | 1 of 16 families | 2 of 16, heirs 14 and 15 |
+| A run that wins takes                            | 18 min           | 24 min                   |
+| Any run, in the middle                           | 3.4 min          | 5 min                    |
+| Heirs 4 and 5 felled by the hunter               | 13 of 32         | 5 of 32                  |
+
+- **Most families need more than 16 heirs for the last lord,** and I can't say how many more. The bots are careful: from heir 8 on, about 8 in 10 go home with their gold
+  instead of going on. A person who dares more wins sooner.
+- Minutes are a bot's, which never stops to look. I guess twice as long for a person.
+- **I changed no prices.** Richer families are quicker by about three heirs, and the first lord is at heir 8, where heir 6 to 12 was the aim.
+- This wasn't measured again after the last small step (followers from three foes on) and the last merge. Several things changed at once, so I can't say how much each did.
+- The 11% that the hunter felled in the last round was too low: in that measuring it never remembered whom it had felled.
+
+### Rich families and the first lords
+
+A lord alone, by what was spent, nine fights each:
+
+| Spent | Tollcrab, in the middle | Fastest | The pair, in the middle | Fastest |
+| ----- | ----------------------- | ------- | ----------------------- | ------- |
+| 10000 | 27 s                    | 22 s    | 52 s                    | 38 s    |
+| 35000 | 19 s                    | 11 s    | 31 s                    | 24 s    |
+| 70000 | 16 s                    | 7 s     | 26 s                    | 21 s    |
+
+**I changed nothing here,** as what would help is for you to decide, and is in the files of the lords or of the gate. In the order in which I would do it:
+
+1. **Let the gate lead there.** For a family that has beaten the first lord three times, the page of the gate opens with the deepest part chosen, not the first. Small, and no fight gets longer.
+2. **A lord shows each of its phases.** When it cracks, it can't be hurt until it has made its first new attack. That adds 3 to 5 seconds a phase, in which one dodges, and it can't be skipped by damage.
+   It is mechanics and not health, but each lord needs it in its own file.
+3. Not this: more health for lords by what the family has spent. That is the slog, and takes back what was bought.
+
+### If it is too hard now, turn these three
+
+1. `FOLLOW_MOST` in `src/sim/siege.ts`: 5. How many of those who were passed follow.
+2. `MOST_SHUT` in `src/sim/siege.ts`: 2. How many halls shut in each part.
+3. `HALF_FULL` in `src/sim/hunter/hunter.ts`: 900. More keeps the hunter away for longer.
+
+### What is weak
+
+- Strong families still run through. Five followers are nothing to them. More of them, by what was spent, would stop them, but I'd first see whether you run at all.
+- `claude/small-mends` isn't in `main` yet. I measured families with it, but it isn't merged here.
+
+### Please judge
+
+- "You were followed!": is it understood that it is because you ran?
+- Is a shut gate in the very first hall of the deeper parts too soon?
+
+`npm run balance deep` measures all of this in about 24 minutes, `deep runners` only the runners in 6, and `legacies decent 2` the families.
+
+### Outside of my job
+
+Three commits of `claude/tester` are in here as they were, as more shut halls made one of their bugs matter: who stands in a shut gate, waves on ledges, and slanting ceilings. The sound of
+feet behind the gate is mine. The bot still doesn't look for the Turnkey's keys: that isn't small, and only matters with that candle lit.
 
 ## The way to the first lord: no longer a walk
 
@@ -73,7 +185,7 @@ Cakes are as they were. All healing gives back less than half of what was lost (
 
 ### If it is too hard now, turn these three
 
-1. `MOST_GUARDS` in `src/sim/siege.ts`: 2. With 1, only the hall right before the lord shuts.
+1. `MOST_SHUT` in `src/sim/siege.ts`: 2. With 1, only the hall right before the lord shuts.
 2. `LAST_IN_FIRST` in `src/sim/climb.ts`: 0.65. How bold foes are in the last halls of the first part. Try 0.5.
 3. `MOST_AT_FIRST` in `src/sim/firstCastle.ts`: 7. How many foes a room of the first two castles has. Try 5.
 

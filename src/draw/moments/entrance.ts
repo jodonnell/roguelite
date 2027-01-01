@@ -1,5 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
 import { WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
+import { WAKE_STEPS as FLEEING_WAKE_STEPS } from "@/src/sim/foes/bridegone"
 import type { Foe } from "@/src/sim/foes/foe"
 import { WAKE_STEPS as HEAVY_WAKE_STEPS } from "@/src/sim/foes/hundredwightHeft"
 import { WAKE_STEPS as HOLLOW_WAKE_STEPS } from "@/src/sim/foes/nobody"
@@ -13,6 +14,7 @@ const PAIR_STIRS = 82
 const NAMED_BEFORE = 74
 const WAKES: Partial<Record<FoeName, number>> = {
   eiderdowager: WAKE_STEPS,
+  bridegone: FLEEING_WAKE_STEPS,
   hundredwight: HEAVY_WAKE_STEPS,
   stenotaph: STONE_WAKE_STEPS,
   tallboyar: TALL_WAKE_STEPS,

@@ -144,6 +144,7 @@ export const parts: readonly Part[] = [
   {
     // All that is heavy ends up there, from every other part.
     boss: "weighHouse",
+    others: ["longRoofs"],
     name: "Over the Roofs",
     where: "over the roofs",
     tale: "The moon used to hang up here. It was heavier than it looked.",
