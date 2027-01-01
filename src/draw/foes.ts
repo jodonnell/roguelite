@@ -113,7 +113,8 @@ const createFoeView = (foe: Foe) => {
   // It has to be seen before any wall, so there is white around it.
   const isHall = kind === "tallboyar"
   const reach = Math.max(width, height) * 0.72
-  const alarm = createAlarm(reach)
+  const isLord = !!kindOf(kind).isBoss
+  const alarm = createAlarm(reach, !isLord)
   const steam = createSteam()
   const ward = new Container({
     children: [
@@ -126,7 +127,6 @@ const createFoeView = (foe: Foe) => {
   const fedUp = new Container({
     children: [createHalo(noBootsGlass, 9), createPart(noBootsGlass).view],
   })
-  const isLord = !!kindOf(kind).isBoss
   const sign = kindOf(kind).opening ? createOpenSign() : null
   const view = new Container({ children: [figure.view, ward, fedUp] })
   const told = new Container({ children: [steam.view, alarm.view] })

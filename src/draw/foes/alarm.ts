@@ -35,7 +35,8 @@ export const ringAt = (age: number, reach: number): number | null => {
   return around * mix(WIDEST, 1, 1 - (1 - part) ** 2)
 }
 
-export const createAlarm = (reach: number) => {
+/** Only common foes need the ring: nobody overlooks a lord. */
+export const createAlarm = (reach: number, hasRing: boolean) => {
   const ring = new Graphics()
   const plate = new Container({
     children: [createHalo(sign, 9), createPart(sign).view],
@@ -56,7 +57,7 @@ export const createAlarm = (reach: number) => {
       view.visible = true
       plate.position.set(top.x, top.y)
       plate.scale.set(settled(age) * (1 + Math.sin(time * 0.26) * 0.06))
-      const wide = ringAt(age, reach)
+      const wide = hasRing ? ringAt(age, reach) : null
       ring.visible = wide !== null
       if (wide === null) return
       ring.clear()

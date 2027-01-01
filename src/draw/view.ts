@@ -359,6 +359,7 @@ export const createView = (
   for (const [name, one] of [
     ["foes", foes.view],
     ["foes over", foes.over],
+    ["foes over", foes.told],
     ["hero", hero.view],
     ["sparks", effects.front],
     ["shots", shots.hot],
