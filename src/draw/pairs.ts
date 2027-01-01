@@ -224,6 +224,22 @@ export const createPairsView = (): PairsView => {
         const neck = { x: a.x + lead.facing * 14, y: a.y - lead.height * 0.35 }
         drawStrap(lines, { x: b.x, y: b.y - 6 }, neck)
       }
+      if (pair === "borrowedHead" && beat > 0 && beat < 2) {
+        // It has a crown of sparks on, so that it is the highest here.
+        drawStars(
+          lines,
+          { x: b.x, y: b.top - 16 },
+          mate.width * 0.5,
+          time * 0.3,
+        )
+      }
+      if (pair === "seedTime" && beat === 1) {
+        const mouth = { x: a.x + lead.facing * 40, y: a.y - lead.height / 2 }
+        const way = lead.facing
+        // Where the first wave is going to fly: low, over the floor of the hero.
+        const low = { x: mouth.x + way * 60, y: run.hero.y }
+        drawArrows(lines, low, way, run.hero.x, lead.moodSteps)
+      }
       if (pair === "torch" && beat > 0) {
         const flicker = Math.sin(time * 0.6) * 0.12
         const small = beat === 1 ? Math.min(1, lead.moodSteps / 20) : 1

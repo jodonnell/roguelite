@@ -4,6 +4,7 @@ import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
+import { foeOf } from "./look"
 
 const FLOOR = 17 * CELL
 /** A gentle hill that rises to the right, and ends in a wall. */
@@ -47,7 +48,6 @@ const onHill = (mark: string, heroAt: number, foeAt: number): Run => {
   if (foe) foe.facing = heroAt < foeAt ? -1 : 1
   return run
 }
-const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 
 describe("a fight on a slope", () => {
   it.each([

@@ -1,41 +1,29 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { affordable, costOf, createLegacy, type Legacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { heroOf } from "@/src/sim/upgrades/tree"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
+import type { SaveStorage } from "@/src/session/save"
 import { createOldFamily } from "@/test/sim/family"
+import { fakeStorage } from "./fakeStorage"
+import { choose, press } from "./playing"
 
-let saved: string | null
-const storage = {
-  getItem: (key: string) => (key === "legacy" ? saved : null),
-  setItem: (key: string, text: string) => {
-    if (key === "legacy") saved = text
-  },
-}
+let storage: SaveStorage
 beforeEach(() => {
-  saved = null
+  storage = fakeStorage()
 })
 
-const press = (game: Game, button: keyof Buttons) => {
-  while (!game.isSettled) game.step(NO_BUTTONS)
-  game.step({ ...NO_BUTTONS, [button]: true })
-  game.step(NO_BUTTONS)
-}
-const point = (game: Game, what: Parameters<Game["choose"]>[0]) => {
-  while (!game.isSettled) game.step(NO_BUTTONS)
-  game.choose(what)
-}
 /** The page of the hen, for a family that is there again. */
 const atHen = (gold: number, more: Partial<Legacy> = {}) => {
-  saved = JSON.stringify({
+  const legacy = {
     ...createLegacy(5),
     family: createOldFamily().family,
     levels: { cloudBoots: 1 },
     gold,
     ...more,
-  })
+  }
+  storage.setItem("legacy", JSON.stringify(legacy))
   const game = createGame({ storage, seed: 5 })
   press(game, "confirm")
   press(game, "confirm")
@@ -90,7 +78,7 @@ describe("the page of the hen", () => {
 
   it("stays on a feather that can be paid for once more", () => {
     const game = atHen(100_000)
-    point(game, "porridge")
+    choose(game, "porridge")
     press(game, "confirm")
     expect(chosenOn(game)).toBe("porridge")
   })
@@ -110,9 +98,9 @@ describe("the page of the hen", () => {
       (name) => name !== chosenOn(game),
     )
     for (const name of others.slice(0, 3)) {
-      point(game, name)
-      point(game, "gate")
-      point(game, "go")
+      choose(game, name)
+      choose(game, "gate")
+      choose(game, "go")
       goBack(game)
       expect(chosenOn(game)).toBe(name)
     }
@@ -134,7 +122,7 @@ describe("the page of the hen", () => {
 /** Through the door of the gate and back, as that opens the page anew. */
 const goBack = (game: Game) => {
   game.legacy.bosses = 1
-  point(game, "gate")
+  choose(game, "gate")
   press(game, "confirm")
   expect(game.screen.name).toBe("gate")
   press(game, "pause")

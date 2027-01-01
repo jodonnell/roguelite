@@ -110,11 +110,33 @@ it is won. All else is calm: two or three colors for the far wall that are close
 - The light of a won window falls on whoever stands in it, by itself: `fallAt` in `scene.ts`. So a pane that `shines` colors
   heroes and things too. Give a room more than one color of light, and walking through it is worth it.
 - The foot of a great window is calmer than the rest (`CALM` in `room.ts`), as somebody stands before it.
-- In a fight a room is dusk and each foe a lantern in it. Foes are painted in more light than all else (`lit.ts`). Walls, furniture,
-  jars, lords' doors and friends step back by themselves (`clear.ts`), so don't make them dark yourself.
 - What one walks past in a fight has light behind it, not on it: the tablecloth in `giantTable.ts` glows, and foes
   are still brighter than it.
 - No corner is empty and dark. Under the giant's table somebody lives in the wainscot now, and has a lamp on.
+
+### While there is a fight
+
+Reading comes first. One has to tell at a glance, in this order: what hurts, who is a foe, where the hero is, what holds.
+
+| What                                   | How it looks                                                       | Made by                                   |
+| -------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
+| What hurts, now or in a moment         | Red edge, dark ring, white core, a hot tail. Over all else         | `shotGlass`, `createHot`                  |
+| Where it will land                     | A red ring on the ground                                           | `src/draw/danger/`                        |
+| A foe                                  | A pale violet edge, light of its own. Red in a wind-up, and a "!"  | by itself: `figure.ts`, `lit.ts`          |
+| The hero                               | A cream edge                                                       | by itself                                 |
+| What holds                             | The lip of gold, the comb of ice, at full light                    | `LIP`, `ledge`; `combs.ts` for furniture  |
+| The room                               | Deep color, little light: its dark glass comes up, its bright down | by itself: `held` in `glass/scene.ts`     |
+| Furniture, jars, gates, lamps, friends | Half of their light or less, until the room is won                 | `hold(part)` with `heldTint` (`clear.ts`) |
+
+- **Dark is not gray.** Paint a room in its own colors, as if it were won. The fight takes light from it, and never color. Don't make
+  it dark yourself, or it goes black.
+- **Each of these signs says one thing, and nothing else may look like it.** No violet or cream edge round a thing, no red that
+  doesn't hurt, and no ring for a hit, a fall or a find. A ring is for danger, for the reach of a knack, and for the end of a fight.
+- **Say it once.** A gate that slams needs no words, and a foe that bursts needs no ring.
+- **Whatever is large and always there is quiet:** a gate, a lamp or a chimney may shine as it moves, and then steps back.
+- **A new thing that isn't a foe** needs a `hold`, or it is the brightest thing in the fight. Words over a room lie on dark glass.
+- Look at it in a fight and not alone: `npm run clear` counts how often a foe is lost in its room, `npm run why` which hits nobody
+  could see coming, and `npm run solid` what looks as if it held. Run `clear` before and after you change a room or a light.
 
 ![A fight and the same room won: the figures are the brightest, until the light is](standard-rooms.jpg)
 
@@ -126,7 +148,7 @@ it is won. All else is calm: two or three colors for the far wall that are close
 | A lip of gold      | Solid ground, and nothing else that is long and level. Small and round, gold is money      |
 | A slim comb of ice | One can drop through, and jump up through                                                  |
 | Mint               | A door                                                                                     |
-| A pale violet rim  | A foe in a fight, in every room. It turns red as the foe winds up. A hero has one of cream |
+| A pale violet edge | A foe, and nothing else. It turns red as the foe winds up. A hero has one of cream         |
 | Amber, small       | Somebody is in there: eyes and lamps                                                       |
 | Violet and blue    | Nothing: they are the night, the shadow of everything. A figure of these needs a pale edge |
 
@@ -140,7 +162,7 @@ head before all else, so nothing new goes there.
 
 **Things** that are found are one object each, seen from the side, with one color, one accent and a dark ground. Two that share a
 shape differ in color _and_ in outline. What can be struck or used is as bright as a figure, and what is only there is not.
-A shot is painted as its thrower is, and bright all through, with a core of cream.
+A shot is known by its shape, and all that hurts has the same red edge and white core: make it with `shotGlass`.
 
 **Pages** are leaded glass too, with cream letters on dark violet and amber for what is chosen. No letter on them is smaller than
 20 on a stage of 1920, and none lies on glass without lead around it or a dark plate behind it. Only what is chosen glows.

@@ -13,6 +13,7 @@ import { ICE, LIP_TOP, slimEdge } from "../glass/edges"
  */
 
 const BARE: ReadonlySet<string> = new Set<FurnitureName>([
+  "airFerry",
   "awning",
   "bud",
   "chandelier",
@@ -40,6 +41,13 @@ const BARE: ReadonlySet<string> = new Set<FurnitureName>([
   "warmBed",
 ])
 
+/** What the ice of a ledge looks like while there is a fight, for that of furniture. */
+const IN_FIGHT = [0.66, 0.74, 0.78]
+const mixTint = (part: number) =>
+  IN_FIGHT.reduce(
+    (tint, left) => tint * 256 + Math.round(255 * (1 - (1 - left) * part)),
+    0,
+  )
 /** What is as narrow as this is no ledge yet. */
 const NARROWEST = 8
 
@@ -73,6 +81,10 @@ export const createCombs = () => {
 
   return {
     view,
+    /** In a fight they are no brighter than the ledges of the room. */
+    hold(part: number) {
+      view.tint = mixTint(Math.min(1, part))
+    },
     enter() {
       for (const comb of combs.values()) comb.view.destroy()
       combs.clear()

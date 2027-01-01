@@ -95,3 +95,18 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
 
 ![Below Stairs: fireworks, a bowled Sloshpot, a ham and a spilled candle](../shots/joins/8-below-stairs.jpg)
 ![The beekeeper struck at, before and after](../shots/joins/9-beekeeper.jpg)
+
+## Round 4
+
+- **part-4, Over the Roofs:** one falls off the roofs in three rooms now. It costs a hero some health, and most foes don't come back. Strike the vane,
+  and a wind carries your jumps and blows foes off. A cough runs along the chimneys, and a ferry crosses the dock. Two new pairs of foes work
+  together there, and five rooms hide a jackdaw's nest full of gold.
+  - _Doubt:_ running past everybody still works too well. And the dock has lost its large ship and its window, so it is a plainer room than before.
+
+![The ferry in the dock, and the vane above two gaps](../shots/joins/10-over-the-roofs.jpg)
+- **art 7:** a room keeps its color while you fight in it, instead of going gray or black. Furniture, lamps and shut gates step back, so that foes and
+  the hero stay the brightest things.
+  - _Doubt:_ foes stand out a little less than before when measured (2.86 instead of 3.02), but no more of them get lost.
+- **tidy-rules:** nothing to see. `npm run same` tells now whether the game still plays as before, and much that was written twice is written once.
+
+![Two fights before and after: the walls have a color again](../shots/joins/11-fights-in-color.jpg)

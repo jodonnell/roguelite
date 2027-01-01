@@ -1,11 +1,13 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import {
   FRINGE,
   POST_HALF,
   SPIN_STEPS,
   VANE_HALF,
   VANE_HIGH,
+  vaneWind,
 } from "@/src/sim/furniture/oldVane"
+import { drawGale } from "../grounds/gale"
 import { fan, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
@@ -138,11 +140,13 @@ export const oldVane: FurnitureLook = dimmed({
     stand.position.set(homeX, homeY)
     const vane = createPart(arms).view
     vane.position.set(homeX, homeY - VANE_HIGH)
+    const air = new Graphics()
     let was = piece.turn
     let now = piece.turn
     let creaks = 0
     return {
       view: new Container({ children: [vane, stand] }),
+      front: air,
       trembling: [stand],
       told({ what }) {
         if (what === "sticks") creaks = 1
@@ -152,7 +156,13 @@ export const oldVane: FurnitureLook = dimmed({
         now = piece.turn
         creaks *= 0.93
       },
-      draw(_, alpha) {
+      draw(run, alpha) {
+        air.clear()
+        const wind = vaneWind(piece)
+        if (wind !== 0) {
+          const from = { x: homeX, y: homeY - VANE_HIGH, wind }
+          drawGale(air, from, run.rooms[run.at].grid, run.step + alpha)
+        }
         const wide = Math.cos(was + (now - was) * alpha)
         const least = 0.04 * (wide < 0 ? -1 : 1)
         vane.scale.x = Math.abs(wide) < 0.04 ? least : wide

@@ -6,7 +6,7 @@ export const twoStairs: RoomTemplate = {
   hasNoWayHome: true,
   name: "The Weather House",
   tale: "He comes out for the rain, and she for the sun. They last met at their wedding.",
-  furniture: { 1: "weatherPair", 2: "windChime" },
+  furniture: { 1: "weatherPair", 2: "windChime", 3: "jackdawNest" },
   picture: String.raw`
 ##############TTTT##############
 ############//....\\############
@@ -22,7 +22,7 @@ L......##################......R
 L............######............R
 L............######............R
 #####........######........#####
-####/........######........\####
+####/........######.....3..\####
 ###/.........######.o.......\###
 #.......-----######-----.......#
 #............######..2.........#

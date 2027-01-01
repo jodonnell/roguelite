@@ -12,7 +12,9 @@ import type { Run } from "./state"
 /** Folds the spikes of a room away once it is won. Those that nobody guards stay. */
 export const foldSpikes = (run: Run) => {
   const room = run.rooms[run.at]
-  const { spikes, grid, lostFoes } = room
+  const { spikes, grid, lostFoes, isHigh } = room
+  // Nobody has filled up the air between two roofs yet.
+  if (isHigh) return
   if (spikes.length === 0 || lostFoes === 0 || !isWon(room)) return
   for (const { column, row } of spikes) grid[row][column] = "empty"
   room.spikes = []

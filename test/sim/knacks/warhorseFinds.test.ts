@@ -10,6 +10,7 @@ import {
 } from "@/src/sim/heroes/knacks/warhorse"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "@/test/sim/play"
+import { foesOf } from "../look"
 
 const HALL = (floor: string, over = "#..............................#") => `
 ################################
@@ -41,7 +42,6 @@ const runWith = (
 }
 const knackOf = ({ hero }: Run) => hero.knack as WarhorseKnack
 const gallops = (run: Run) => isGalloping(knackOf(run))
-const foesOf = (run: Run) => run.rooms[run.at].foes
 const whatsOf = (events: ReturnType<typeof play>) =>
   events.map((event) => (event.type === "knack" ? event.what : event.type))
 describe("the finds of the war horse", () => {

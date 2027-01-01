@@ -1,5 +1,12 @@
 import { goIn } from "@/src/sim/hidden/goIn"
-import { type FurnitureKind, isOn, type Ledge, type Piece, tell } from "./piece"
+import {
+  type FurnitureKind,
+  isOn,
+  type Ledge,
+  type Piece,
+  tell,
+  turnBy,
+} from "./piece"
 
 export const BED = { width: 236, height: 62 }
 /** It takes so many steps of doing nothing at all to sink into it. */
@@ -28,7 +35,7 @@ export const warmBed: FurnitureKind = {
       Math.abs(hero.vx) < 0.5 &&
       !Object.values(hero.held).some(Boolean)
     const by = isStill ? 1 / SINKS_STEPS : -4 / SINKS_STEPS
-    piece.turn = Math.max(0, Math.min(1, piece.turn + by))
+    turnBy(piece, by)
     if (piece.turn >= 1) goIn(piece, run)
   },
 }

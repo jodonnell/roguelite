@@ -1,4 +1,5 @@
 import { atan2Of, cosOf, sinOf } from "@/src/sim/angles"
+import type { Direction } from "@/src/sim/body"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { flyHome, hasClearWay } from "./clearWay"
@@ -75,6 +76,27 @@ const puff = (foe: Foe, run: Run) => {
   announce(foe, run, "puffs")
 }
 
+/** All of its hair flies this way, into whoever is there, and no hero minds. */
+export const loseHair = (foe: Foe, run: Run, direction: Direction) => {
+  for (let i = 0; i < FLUFF; i += 1) {
+    const way = (i / (FLUFF - 1) - 0.5) * FLUFF_FAN
+    launch(run, {
+      look: "fluff",
+      size: 26,
+      damage: run.stats.damage * FLUFF_DAMAGE,
+      gravity: FLUFF_WEIGHT,
+      x: foe.x + direction * 20,
+      y: middleOf(foe) + 13,
+      vx: direction * cosOf(way) * FLUFF_SPEED,
+      vy: sinOf(way) * FLUFF_SPEED,
+      isFriendly: true,
+      struck: [foe.id],
+      lasts: FLUFF_STEPS,
+    })
+  }
+  announce(foe, run, "blown")
+}
+
 /**
  * A dandelion that is vain about its hair. It floats up to the hero to be looked at,
  * and preens as long as somebody does. Turn your back on it, and it is offended: then
@@ -98,23 +120,7 @@ export const dandelord: FoeKind = {
   onHit(foe, run, direction) {
     if (foe.attack !== "" && foe.attack !== PREEN) return
     foe.attack = "blown"
-    for (let i = 0; i < FLUFF; i += 1) {
-      const way = (i / (FLUFF - 1) - 0.5) * FLUFF_FAN
-      launch(run, {
-        look: "fluff",
-        size: 26,
-        damage: run.stats.damage * FLUFF_DAMAGE,
-        gravity: FLUFF_WEIGHT,
-        x: foe.x + direction * 20,
-        y: middleOf(foe) + 13,
-        vx: direction * cosOf(way) * FLUFF_SPEED,
-        vy: sinOf(way) * FLUFF_SPEED,
-        isFriendly: true,
-        struck: [foe.id],
-        lasts: FLUFF_STEPS,
-      })
-    }
-    announce(foe, run, "blown")
+    loseHair(foe, run, direction)
   },
   act(foe, run) {
     if (foe.attack === "blown" && foe.mood !== "rest") setMood(foe, "rest")

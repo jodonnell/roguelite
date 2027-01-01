@@ -273,6 +273,11 @@ export const twoStairs: Character = {
     windows(cut)
     balconies(cut)
     garden(cut)
+    // A jackdaw's nest hangs under the eaves, by two cords.
+    for (const side of [-0.7, 0.7]) {
+      const cord = [24.5 + side * 0.4, 11, 24.5 + side, 14.5] as const
+      beam(cut, cord, 0.08, { colors: ["#8a7a6c", "#9a8a78"], light: 0.5 })
+    }
   }),
   front: waking(house),
 }

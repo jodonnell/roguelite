@@ -8,6 +8,7 @@
     "test:slowest": "node scripts/slowest-tests.mjs",
     "big-files": "node scripts/big-files.mjs",
     "clashes": "node scripts/clashes.mjs",
+    "same": "node scripts/same.mjs",
     "prettier": "prettier --experimental-cli -w \"{src,test,e2e}/**/*.ts\" \"*.ts\"",
     "lint": "oxlint",
     "dev": "vite",

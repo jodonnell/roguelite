@@ -1,3 +1,4 @@
+import { clamp, smooth } from "@/src/sim/between"
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { scatterGold } from "@/src/sim/loot"
@@ -56,12 +57,10 @@ const WIDE = letterAt(WORD.length) - SPACE
 /** The beam that the letters are screwed to. */
 export const BEAM = 0.6
 
-const smooth = (part: number) => part * part * (3 - 2 * part)
-
 /** The left end of the word. With each line it goes on, as a carriage does. */
 export const leftOf = ({ box, mood, moodSteps, way }: Trap) => {
   const room = box.right - box.left - WIDE * CELL
-  const part = Math.max(0, Math.min(1, (moodSteps - LIES_STEPS) / RISE_STEPS))
+  const part = clamp((moodSteps - LIES_STEPS) / RISE_STEPS, 0, 1)
   const moved = mood === "rest" ? smooth(part) : 0
   return box.left + (way > 0 ? moved : 1 - moved) * room
 }
@@ -140,11 +139,7 @@ export const lastword: TrapKind = {
         break
       case "rest":
         trap.count = 0
-        trap.at =
-          1 -
-          smooth(
-            Math.max(0, Math.min(1, (moodSteps - LIES_STEPS) / RISE_STEPS)),
-          )
+        trap.at = 1 - smooth(clamp((moodSteps - LIES_STEPS) / RISE_STEPS, 0, 1))
         if (moodSteps < LIES_STEPS + RISE_STEPS) break
         trap.way = trap.way > 0 ? -1 : 1
         turnTo(trap, run, "idle")

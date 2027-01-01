@@ -7,6 +7,7 @@ import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
   readPicture,
+  isHighUp,
   trapsOf,
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
@@ -61,7 +62,14 @@ export const runInRoom = (
   // One comes into the hall of a lord from the left, and its other door is a wall.
   const used = plan.doors.filter(({ side }) => !isHall || side !== "right")
   // Doors open into the dark, as they do in the game.
-  const room = createRoom(plan, used, 0, template.furniture, trapsOf(template))
+  const room = createRoom(
+    plan,
+    used,
+    0,
+    template.furniture,
+    trapsOf(template),
+    isHighUp(template),
+  )
   room.isVisited = true
   const { castle, rooms: built } = run
   // Each of them leads to the other room there is.
