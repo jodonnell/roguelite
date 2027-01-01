@@ -62,6 +62,19 @@ describe("the hoard of the hunter", () => {
     expect(run.hoard.felled).toBe(1)
   })
 
+  it("stays by whoever it felled, and lays no hand on them any more", () => {
+    const { run, foe } = met(after(ODA))
+    run.stats.health = run.hero.health = 1e6
+    playUntil(run, () => foe.attack === "stands", {}, 20 * STEPS_PER_SECOND)
+    Object.assign(foe, { attack: "rush", mood: "windup", moodSteps: 0 })
+    fellBy(run, { foe })
+    const { x } = foe
+    play(run, {}, 2 * STEPS_PER_SECOND)
+    expect(foe.attack).toBe("stands")
+    expect(foe.mood).toBe("idle")
+    expect(Math.abs(foe.x - x)).toBeLessThan(foe.width)
+  })
+
   it("gets nothing of who falls to anything else", () => {
     const { run } = met(after(ODA))
     run.gold = 300

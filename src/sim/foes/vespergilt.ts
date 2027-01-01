@@ -523,6 +523,16 @@ const stand = (foe: Foe) => {
   setMood(foe, "idle")
 }
 
+/** With the purse of whom it felled in its hands it has all that it came for. */
+const count = (foe: Foe, run: Run) => {
+  if (foe.attack !== "stands") {
+    takeShape(foe, run.rooms[run.at].grid, OWN)
+    stand(foe)
+    turnToHero(foe, run)
+  }
+  slowDown(foe, 0.8)
+}
+
 const don = (foe: Foe, run: Run) => {
   slowDown(foe, 0.8)
   turnToHero(foe, run)
@@ -644,6 +654,10 @@ export const vespergilt: FoeKind = {
     },
   },
   act(foe, run) {
+    if (run.hunter?.hasPurse && !isBat(foe)) {
+      count(foe, run)
+      return
+    }
     const way = foe.attack === "" ? undefined : WAYS[foe.attack]
     if (way && !(foe.attack === "dons" && foe.mood !== "windup")) {
       way(foe, run)

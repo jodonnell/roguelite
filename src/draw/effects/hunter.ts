@@ -54,7 +54,7 @@ export const hunter: Pick<Shows, "hunter"> = {
           if (run.at !== room) return
           ring(its(), 210, GOLD, 30)
           glow(its(), 300, "#ffd45a", 50)
-          const above = { x: foe.x, y: foe.y - foe.height - 40 }
+          const above = { x: foe.x, y: foe.y - foe.height - 130 }
           say(gold > 0 ? `+${gold}` : "Nothing?", above, { color: "#ffd45a" })
         })
         return
