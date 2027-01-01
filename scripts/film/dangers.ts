@@ -118,4 +118,19 @@ export const dangerFilms: Readonly<Record<string, () => Scene>> = {
   /** What the castle does to whoever stands there. */
   "dangers-toast": () => inTrap("lateBreakfast", 12, 16),
   "dangers-clock": () => inTrap("quarterPast", 24, 34),
+  /** From out of the picture, from the side and from above. */
+  "dangers-edge": () =>
+    inRoom({
+      steps: 70,
+      stage(run) {
+        run.rooms[run.at].foes = []
+      },
+      after(at, run) {
+        if (at !== 20) return
+        const { x, y } = run.hero
+        const one = { look: "blot", size: 26, damage: 5, gravity: 0 } as const
+        launch(run, { ...one, x: x + 1500, y: y - 60, vx: -16, vy: 0 })
+        launch(run, { ...one, x: x - 90, y: y - 1300, vx: 1, vy: 13 })
+      },
+    }),
 }
