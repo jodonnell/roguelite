@@ -3,7 +3,7 @@
 Only bots have played this: **nobody has felt any of it**. Pictures and a clip: `docs/shots/part-1/`.
 
 ## What is different
-- **A slope instead of a wall.** The castle of heir 3 was as full as any later one. Now the fullest hall grows by less than three foes per heir.
+- **A slope instead of a wall.** The castle of heir 3 was as full as any later one. Now it fills up by about one foe for every other heir.
 - **Foes work together earlier.** Two that act as one come from heir 4 on (was 7), and halls with waves from heir 7 on (was 4).
 - **The Crumbailiff bowls a Sloshpot at you.** Red arrows on the floor warn. Jump it, or strike it back: the ink hits the pie.
 - **The Candleback spills its candle** if it falls before it charged, where the blow came from. Not for the first heir.
@@ -18,13 +18,23 @@ Rooms: Number Ninety, The Wedding Was Off, Supper for One; Half Each was mended 
 without having struck) and the Crumbailiff (struck 0.05 times per foe).
 
 ## Numbers
-Still being measured on the finished rooms.
+How many come to the lord if they go on and don't turn home (16 families, a bot that plays decently):
+
+| heir   | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 2 and 3 | 4 to 7 |
+| ------ | --- | --- | --- | --- | --- | --- | --- | ------- | ------ |
+| before | 75% | 50% | 44% | 56% | 44% | 63% | 81% | 47%     | 61%    |
+| now    | 63% | 56% | 81% | 88% | 81% | 81% | 75% | 69%     | 81%    |
+
+**How sure:** one heir alone may be off by 24 points, heirs 4 to 7 together by about 12. So heirs 2 to 7 have it easier, and the first is as before
+within what chance does. These bots do better than you: of your heirs 4 to 7, none got there.
 
 ## Changes to what others share
 `company.ts`, `siege.ts`, `run.ts`, `almanac.ts` (how full castles are, and what comes with which heir), `furniture/index.ts`, `pairs/index.ts`,
-`src/draw/pairs.ts`, `src/sound/levels.ts`, `src/sound/foes/tricks.ts`, `scripts/film/scenes.ts`, `scripts/sounds/`. Toothy Passage is in part 3 too, so its watch is there as well.
+`src/draw/pairs.ts`, `src/sound/levels.ts`, `src/sound/foes/tricks.ts`, `scripts/film/scenes.ts`, `scripts/sounds/`. In what the doorward does, one bug: he came out inside a wall
+if his door was just flying through it. Seven older tests now know of the spilled candle and the slower castles. Toothy Passage is in part 3 too, so its watch is there as well.
 
 ## What is weak
+- **Who only runs gets through more often:** 87% of heirs 2 to 6 came to the lord, before 74%, with about 60% of their health.
 - The bots don't use the secrets on purpose, so nobody knows whether one comes upon them.
 - Nobody has listened to the new sounds.
 
