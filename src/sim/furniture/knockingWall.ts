@@ -1,4 +1,5 @@
 import { goIn } from "@/src/sim/hidden/goIn"
+import { asksIn } from "@/src/sim/hidden/gestures"
 import { boxAround, isPeaceful } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import {
@@ -7,6 +8,7 @@ import {
   type Piece,
   setState,
   tell,
+  turnBy,
 } from "./piece"
 
 export const WALL = { width: 150, height: 210 }
@@ -47,15 +49,7 @@ const hasBeenThere = ({ hidden }: Run) =>
 /** Once one of them has been there, it is a door like others. */
 const stepDoor = (piece: Piece, run: Run) => {
   if (piece.state !== "door") setState(piece, "door")
-  const { hero } = run
-  const isAsked =
-    hero.held.up &&
-    hero.isGrounded &&
-    hero.move === "free" &&
-    Math.abs(hero.x - piece.x) < WALL.width / 2 &&
-    Math.abs(hero.y - piece.y) < 2
-  const by = (isAsked ? 1 : -1) / OPENS_STEPS
-  piece.turn = Math.max(0, Math.min(1, piece.turn + by))
+  turnBy(piece, (asksIn(run, piece, WALL) ? 1 : -1) / OPENS_STEPS)
   if (piece.turn >= 1) goIn(piece, run)
 }
 
