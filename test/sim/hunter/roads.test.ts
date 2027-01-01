@@ -30,8 +30,9 @@ describe("the way of the hunter over the map", () => {
     expect(newRun({ gone: 0, part: 1, isHunted: true }).hunter).toBeNull()
   })
 
-  it("only ever leads through doors, and never where it may not go", () => {
-    for (const seed of SEEDS) {
+  it.each(SEEDS)(
+    "only ever leads through doors, and never where it may not go: castle %i",
+    (seed) => {
       const run = emptyCastle({ seed })
       apart(run, 2)
       run.gold = 5000
@@ -46,8 +47,8 @@ describe("the way of the hunter over the map", () => {
         expect(ways).toContain(hunter.room)
         room = hunter.room
       }
-    }
-  })
+    },
+  )
 
   it("keeps it a room or two away as it prowls, and not before the lord", () => {
     for (const seed of SEEDS) {
