@@ -26,11 +26,10 @@ long words about a quirk go over two lines instead of shrinking. With two long q
 | Takes It for a Play | `quirks/onStage.ts` | applause fades, and turns into gold only at a kill | each kill without a hurt pays 1 gold more |
 | Gifted Napper | `quirks/goodNapper.ts` | a wait, a limit per room and a slow waking | no slow waking |
 | The Sore Loser | `candles/soreLoser.ts` | not in rooms with one or two enemies | in every room |
-| Moon in a Bucket, One Skittle | `finds/` | heavy enemies are exempt, and nothing shows which are heavy | show it, or exempt only bosses |
-| Falling Piano, Long Second, Helping Hand | `finds/` | each rests for seconds that no text tells | show the rest at the find |
-| Leaky Bottle | `finds/leakyBottle.ts` | heals slowly, and not for 1.5 seconds after a hurt | drop the pause |
-| Backtalker | `finds/backtalker.ts` | the echo comes late, hits you too, and only 4 at a time | let it hit only enemies |
-| Take It Back | `finds/takeItBack.ts` | gives half as much with each cast | always the same |
+| Moon in a Bucket, One Skittle | `finds/` | not for heavy enemies, and which are heavy one has to guess | exempt only bosses |
+| The Leaky Hot-Water Bottle | `finds/leakyBottle.ts` | heals once a second, and not for 1.5 seconds after a hurt, which no text tells | drop the pause after a hurt |
+| The Backtalker | `candles/backtalker.ts` | the echo comes late and hits you too, and quick attacks have none | let it hit only enemies |
+| Take It Back | `spells/takeItBack.ts` | gives half as much with each cast | always the same |
 | Magpie's stab | `heroes/knacks/marks.ts` | 4 times from behind, above, or after a dash through | only from behind |
 
 **Left alone.** The jokes of the 32 pieces of gear are shown nowhere: show or delete them. Words during a run (the strip of
