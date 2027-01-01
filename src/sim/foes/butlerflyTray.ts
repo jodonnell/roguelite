@@ -9,13 +9,13 @@ import type { Foe } from "./foe"
  */
 
 /** What he catches, and how much of his hands each of them fills. */
-export const HEAVY = { plate: 1, cloche: 2, pudding: 3 } as const
+const HEAVY = { plate: 1, cloche: 2, pudding: 3 } as const
 export type DishName = keyof typeof HEAVY
 export const isDish = (look: ShotLook | undefined): look is DishName =>
   !!look && look in HEAVY
 
 /** His hands are full, and he totters after the tower. */
-export const FULL = 3
+const FULL = 3
 /** And so much nobody can hold up. */
 export const MOST = 6
 
@@ -33,17 +33,20 @@ export type Tray = Readonly<{
   falls: number
   /** Which way the tower leans first. */
   leans: 1 | -1
+  /** Whether he flicks his napkin at somebody over him. */
+  isUpward: boolean
   /** Steps since he has pulled the cloth off the table. */
   bare: number
 }>
 
-export const NO_TRAY: Tray = {
+const NO_TRAY: Tray = {
   dishes: [],
   since: 0,
   had: 0,
   last: "",
   falls: 0,
   leans: 1,
+  isUpward: false,
   bare: 1e4,
 }
 
@@ -82,6 +85,12 @@ export const tableIn = (grid: Grid): Table | null => {
   return found
 }
 
+/** Whether somebody stands on it. */
+export const isOnTable = ({ hero, rooms, at }: Run): boolean => {
+  const table = tableIn(rooms[at].grid)
+  return !!table && hero.isGrounded && Math.abs(hero.y - table.y) < 4
+}
+
 /** China lies on the table for so long, and there is only room for so much of it. */
 const LIES_STEPS = 560
 const SETTINGS = 4
@@ -109,7 +118,7 @@ export const layPlate = (run: Run, shot: Shot) => {
 }
 
 const SIZES = { plate: 54, broth: 60 } as const
-const HURTS = { plate: 17, broth: 22 } as const
+const HURTS = { plate: 20, broth: 25 } as const
 export const GRAVITY = 0.42
 
 /** Sends one of them in a bow, so that it is there in so many steps. */

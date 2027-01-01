@@ -250,6 +250,7 @@ const BOSSES = [
   "topDrawer",
   "weighHouse",
   "longRoofs",
+  "longTable",
   "recordHall",
 ]
 const boss = BOSSES.find((room) => process.argv.includes(room))

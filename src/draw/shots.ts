@@ -13,6 +13,7 @@ import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { ounce } from "./ounces"
 import { candleGlass, candleShot } from "./shots/candle"
+import { dishGlass, dishShots } from "./shots/dishes"
 import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
 import { pinShot } from "./shots/pin"
@@ -676,6 +677,7 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...championShots,
   ...realmShots,
   ...roofShots,
+  ...dishShots,
   ...weedShots,
   candle: candleShot,
   pin: pinShot,
@@ -1100,6 +1102,7 @@ export const createShotsView = (): ShotsView => {
     ...championShotGlass,
     ...realmShotGlass,
     ...roofShotGlass,
+    ...dishGlass,
     ...weedGlass,
     ...gearShotGlass,
     ...againShotGlass,

@@ -207,6 +207,25 @@ const sock: Glass = [
   },
 ]
 
+/** A spoon for the soup. Somebody left before it. */
+const spoon: Glass = [
+  {
+    points: [
+      -30, -8, -34, -24, -20, -36, -4, -30, 8, -34, 40, -58, 47, -52, 12, -24,
+      4, -8, -14, 0,
+    ], // prettier-ignore
+    colors: ["#b8c8f4"],
+    light: 0.9,
+    outer: 5,
+    painted: {
+      deep: "#3c3c90",
+      high: "#ffffff",
+      round: 8,
+      strokes: [line([-25, -12, -25, -22, -16, -28], 4, { paint: "light" })],
+    },
+  },
+]
+
 export const signs: Partial<Record<RoomName, Glass>> = {
   bellChamber: purse,
   organLoft: muffs,
@@ -214,6 +233,7 @@ export const signs: Partial<Record<RoomName, Glass>> = {
   topDrawer: sock,
   weighHouse: weight,
   longRoofs: glove,
+  longTable: spoon,
   recordHall: letter,
 }
 

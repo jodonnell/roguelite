@@ -5,6 +5,7 @@ import type { Run } from "@/src/sim/state"
 import {
   antic,
   ATTACKS,
+  slop,
   isAirborne,
   isFlicking,
   partsOf,
@@ -13,6 +14,7 @@ import {
   isDish,
   isFull,
   isLaid,
+  isOnTable,
   loadOf,
   MOST,
   setTray,
@@ -36,7 +38,7 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1450
+const HEALTH = 1750
 export const PHASES: readonly Phase[] = [
   {
     from: 1,
@@ -76,31 +78,43 @@ const CLOSE = 3.1 * CELL
 /** He puts one dish away, if nobody has sent another back for so long. */
 const KEEPS = 400
 /** So long he runs about under his tower, and so fast. */
-export const TOTTERS = 130
+const TOTTERS = 104
 const TOTTER_SPEED = 6.5
 /** And then it leans the other way. */
 const LEANS = 44
+/** So often something slops over, to both sides. */
+const SLOPS_EVERY = 26
 /** So long he lies there, and at least so long if he is hit hard. */
-export const DOWN_STEPS = 110
+const DOWN_STEPS = 96
 const LEAST_DOWN = 40
 const MOST_AT_ONCE = 0.1
 /** What a tower takes from him, for each plate that it is high. */
 const TOWER_TAKES = 0.016
 
 /** What gets through to him, by how full his hands are. His tray keeps off the rest. */
-const YIELDS = [0.12, 0.45, 0.65]
-const DOWN_SOFT = 1.7
+const YIELDS = [0.1, 0.42, 0.6]
+const DOWN_SOFT = 1.5
 
 const phaseOf = ({ cracks }: Foe) => PHASES[cracks]
 const isDown = ({ attack }: Foe) => attack === "down"
 /** He has walked up, and may begin. */
 const isWaiting = (foe: Foe) => foe.attack === "" || foe.mood === "idle"
 
+/** Whoever stands higher than this is over him, and not before him. */
+const HEAD_HIGH = 130
+/** And he steps back as he fills his hands, if somebody is too near. */
+const BACKS_OFF = 3.4
+const backOff = (foe: Foe, run: Run) => {
+  const isNear = Math.abs(run.hero.x - foe.x) < NEAREST
+  foe.vx = isNear ? -foe.facing * BACKS_OFF : 0
+}
+
 const begin = (foe: Foe, run: Run, attack: string) => {
   foe.attack = attack
   setMood(foe, "windup")
   turnToHero(foe, run)
-  setTray(foe, { last: attack, had: foe.health })
+  const isUpward = run.hero.y < foe.y - HEAD_HIGH
+  setTray(foe, { last: attack, had: foe.health, isUpward })
 }
 
 /** He stands there, and sees to his cuffs. */
@@ -111,10 +125,8 @@ const wait = (foe: Foe) => {
 
 /** What one could do with the cloth now: somebody is on it, or something is. */
 const isLaidOut = (run: Run): boolean => {
-  const { hero, shots, rooms, at } = run
-  const table = tableIn(rooms[at].grid)
-  const isOnIt = !!table && Math.abs(hero.y - table.y) < 4
-  return !!table && (isOnIt || shots.some(isLaid))
+  const { shots, rooms, at } = run
+  return !!tableIn(rooms[at].grid) && (isOnTable(run) || shots.some(isLaid))
 }
 
 const choose = (foe: Foe, run: Run): string => {
@@ -138,7 +150,9 @@ const attend = (foe: Foe, run: Run) => {
   const way = far < NEAREST ? -1 : far > FARTHEST ? 1 : 0
   foe.vx = way * foe.facing * WALKS
   foe.vy = foe.homeY - foe.y
-  if (foe.moodSteps < phaseOf(foe).gap) return
+  // Who has just flicked his napkin has served nothing, and makes up for that.
+  const gap = trayOf(foe).last === "napkin" ? 2 : phaseOf(foe).gap
+  if (foe.moodSteps < gap) return
   const attack = choose(foe, run)
   begin(foe, run, attack)
 }
@@ -157,6 +171,7 @@ const goToCloth = (foe: Foe, run: Run) => {
   foe.vx = Math.sign(far) * Math.min(HURRIES, Math.abs(far))
   // He takes hold of it only once he is there.
   if (Math.abs(far) > HURRIES) foe.moodSteps = Math.min(foe.moodSteps, 12)
+  else if (Math.abs(far) > 0 || foe.moodSteps === 1) antic(foe, run, "grips")
   else {
     const table = tableIn(run.rooms[run.at].grid)
     if (table) foe.facing = foe.x < table.left ? 1 : -1
@@ -170,6 +185,7 @@ const attack = (foe: Foe, run: Run) => {
   foe.vy = 0
   if (foe.mood === "windup") {
     if (foe.attack === "cloth") goToCloth(foe, run)
+    if (foe.attack === "china" || foe.attack === "pudding") backOff(foe, run)
     if (foe.moodSteps >= windupSteps * pace) setMood(foe, "strike")
   } else if (foe.mood === "strike") {
     if (strike(foe, run)) setMood(foe, "rest")
@@ -185,6 +201,7 @@ const totter = (foe: Foe, run: Run) => {
   const way = Math.floor(foe.moodSteps / LEANS) % 2 ? -1 : 1
   foe.vx = way * trayOf(foe).leans * TOTTER_SPEED
   foe.facing = foe.vx < 0 ? -1 : 1
+  if (foe.moodSteps % SLOPS_EVERY === SLOPS_EVERY / 2) slop(foe, run)
   if (foe.moodSteps >= TOTTERS) begin(foe, run, "round")
 }
 
@@ -210,14 +227,13 @@ const lieThere = (foe: Foe, run: Run) => {
   foe.vx = 0
   foe.vy = Math.min(22, foe.homeY - foe.y)
   const lost = trayOf(foe).had - foe.health
-  const isRoused =
-    foe.moodSteps >= LEAST_DOWN && lost >= MOST_AT_ONCE * HEALTH
+  const isRoused = foe.moodSteps >= LEAST_DOWN && lost >= MOST_AT_ONCE * HEALTH
   if (foe.moodSteps < DOWN_STEPS && !isRoused) return
   antic(foe, run, "rises")
   const next = PHASES.at(foe.cracks + 1)
   // He is behind with the dinner, and serves at once.
   if (next && foe.health <= next.from * HEALTH) wait(foe)
-  else begin(foe, run, "china")
+  else begin(foe, run, choose(foe, run))
 }
 
 const wake = (foe: Foe, run: Run) => {
@@ -240,7 +256,7 @@ const crack = (foe: Foe, run: Run) => {
 const act = (foe: Foe, run: Run) => {
   if (!foe.tray) {
     setTray(foe, {})
-    foe.attack = "wake"
+    if (foe.mood === "idle") foe.attack = "wake"
   }
   const { since, bare, dishes } = trayOf(foe)
   setTray(foe, { since: since + 1, bare: bare + 1 })
@@ -324,8 +340,7 @@ export const butlerfly: FoeKind = {
   isBodyHarmless: () => true,
   // His tray is no guard that he holds up now and then: it is always there.
   isStone: true,
-  yields: (foe) =>
-    isDown(foe) ? 1 : (YIELDS[Math.min(loadOf(foe), 3)] ?? 1),
+  yields: (foe) => (isDown(foe) ? 1 : (YIELDS[Math.min(loadOf(foe), 3)] ?? 1)),
   softness: (foe) => (isDown(foe) ? DOWN_SOFT : 1),
   feels,
   act,

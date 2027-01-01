@@ -17,6 +17,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "She had run too. He is off to ask her which way.",
     "A hundred years late, and still not dressed for it.",
   ],
+  butlerfly: [
+    "The Butlerfly sat down. It was the first time.",
+    "Dinner is over. Nobody has to come any more.",
+    "He broke the whole set, and slept very well.",
+  ],
   buttress: [
     "The Buttress no longer holds anything up.",
     "It had stood for centuries. It didn't stand for this.",

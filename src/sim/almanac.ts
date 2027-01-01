@@ -105,7 +105,7 @@ const PAGES: readonly Page[] = [
   {
     quirk: ["knocksFirst", "jarTalker", "birthday"],
     foe: ["omnibus"],
-    room: ["weighHouse", "longRoofs"],
+    room: ["weighHouse", "longRoofs", "longTable"],
     custom: ["pairs"],
   },
   {

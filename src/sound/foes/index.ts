@@ -6,6 +6,7 @@ import { type PairName, pairs } from "@/src/sim/pairs"
 import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { bridegone } from "./bridegone"
+import { butlerfly } from "./butlerfly"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
@@ -57,6 +58,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   battledore,
   biter,
   bridegone,
+  butlerfly,
   buttress,
   candleback,
   circumspect,

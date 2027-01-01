@@ -63,6 +63,14 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     ],
     pleased: ["I did say no to #, too.", "Tell #: it isn't you, it's me."],
   },
+  butlerfly: {
+    comes: [
+      "# sent nothing back. Here is my",
+      "# had seconds of my",
+      "Compliments of #: my",
+    ],
+    pleased: ["# didn't finish, either.", "I laid a place next to #."],
+  },
   stenotaph: {
     comes: [
       "See under #: my",

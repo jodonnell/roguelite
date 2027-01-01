@@ -15,6 +15,7 @@ const HALLS: readonly (readonly [RoomName, FoeName, string])[] = [
   ["dryingLoft", "eiderdowager", "tuck"],
   ["weighHouse", "hundredwight", "heave"],
   ["longRoofs", "bridegone", "feet"],
+  ["longTable", "butlerfly", "china"],
   ["recordHall", "stenotaph", "stamp"],
 ]
 const heir = (name: string) =>

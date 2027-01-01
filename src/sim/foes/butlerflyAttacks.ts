@@ -7,6 +7,7 @@ import type { Foe, Part } from "./foe"
 import {
   GRAVITY,
   isLaid,
+  isOnTable,
   serve,
   setTray,
   tableIn,
@@ -58,9 +59,10 @@ const targetOf = (run: Run, which: number, isForTable: boolean) => {
   return { x: near, y: table.y + 8 }
 }
 
-const CLOCHE = { size: 84, damage: 20, speed: 10 }
+const CLOCHE = { size: 84, damage: 23, speed: 10.5 }
 const CLOCHES_APART = 34
-const NAPKIN = { reach: 236, low: 62, high: 176, steps: 13 }
+/** `lifted` is how much higher he flicks it at somebody on the table. */
+export const NAPKIN = { reach: 236, low: 62, high: 176, lifted: 112, steps: 13 }
 
 /** From above he lets so many fall, one after the other. */
 const AIR = { height: 7.4 * CELL, rises: 30, speed: 4.4 }
@@ -75,7 +77,16 @@ const SINKS = 26
 const ASIDE = [0, 90, -70, 40, -110, 0]
 
 const CLOTH = { steps: 10, damage: 20 }
-const PUDDING = { size: 132, damage: 27, speed: 7.6 }
+const PUDDING = { size: 132, damage: 30, speed: 7.6 }
+
+/** Sauce runs over the edge of his tower, and comes down on both sides of him. */
+const SLOPS = [150, -150]
+export const slop = (foe: Foe, run: Run) => {
+  const from = { x: foe.x, y: foe.y - 250 }
+  for (const aside of SLOPS) {
+    serve(run, "broth", from, { x: foe.x + aside, y: foe.y }, 50)
+  }
+}
 
 /** What lies on the table flies up, and comes down about the hero. */
 const tossUp = (run: Run) => {
@@ -96,9 +107,7 @@ const tossUp = (run: Run) => {
 
 /** Whoever stands on the table is tipped off it. */
 const tipOff = (foe: Foe, run: Run) => {
-  const { hero } = run
-  const table = tableIn(run.rooms[run.at].grid)
-  if (!table || !hero.isGrounded || Math.abs(hero.y - table.y) > 4) return
+  if (!isOnTable(run)) return
   hurtHero(run, CLOTH.damage, foe.x, { foe })
 }
 
@@ -232,7 +241,20 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
 
 export const isAirborne = (foe: Foe) => foe.y < foe.homeY - 1
 
-/** His napkin, and the tower on his hand: a blow at that is one at him. */
+/** Whether his tails are spread. They take a moment to fold. */
+const isSpread = ({ attack, mood, moodSteps, tray, cracks, turns }: Foe) =>
+  attack === "above" ||
+  attack === "crack" ||
+  (mood === "idle" &&
+    (tray?.last === "above" || (cracks > 0 && turns === 0)) &&
+    moodSteps < 20)
+const SPREAD = { wide: 146, low: 60, high: 250 }
+/** His tray, or the hand that holds something out. */
+const HELD = { ahead: 88, low: 50, high: 176 }
+/** His tails, as he walks. */
+const TAILS = { behind: 110, high: 150 }
+
+/** All of him that isn't his body: a blow at that is one at him, and only his napkin hurts. */
 export const partsOf = (foe: Foe, tower: number): Part[] => {
   const { x, y, facing, attack, mood } = foe
   const parts: Part[] = []
@@ -241,13 +263,37 @@ export const partsOf = (foe: Foe, tower: number): Part[] => {
     const box = { left: x - 44, right: x + 44, top: top - tower, bottom: top }
     parts.push({ box, hurts: false })
   }
+  if (attack !== "down") {
+    const held = x + facing * HELD.ahead
+    const box = {
+      left: Math.min(x, held),
+      right: Math.max(x, held),
+      top: y - HELD.high,
+      bottom: y - HELD.low,
+    }
+    parts.push({ box, hurts: false })
+    const tail = x - facing * TAILS.behind
+    const tails = {
+      left: Math.min(x, tail),
+      right: Math.max(x, tail),
+      top: y - TAILS.high,
+      bottom: y - 8,
+    }
+    parts.push({ box: tails, hurts: false })
+  }
+  if (isSpread(foe)) {
+    const { wide, low, high } = SPREAD
+    const box = { left: x - wide, right: x + wide, top: y - high, bottom: y - low } // prettier-ignore
+    parts.push({ box, hurts: false })
+  }
   if (attack === "napkin" && mood === "strike") {
     const far = x + facing * NAPKIN.reach
+    const up = trayOf(foe).isUpward ? NAPKIN.lifted : 0
     const box: Box = {
       left: Math.min(x, far),
       right: Math.max(x, far),
-      top: y - NAPKIN.high,
-      bottom: y - NAPKIN.low,
+      top: y - NAPKIN.high - up,
+      bottom: y - NAPKIN.low - up,
     }
     parts.push({ box, hurts: true })
   }

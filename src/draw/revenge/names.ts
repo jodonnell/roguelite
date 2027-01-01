@@ -65,6 +65,14 @@ const NAMES: {
     pots: ["Swept up", "chimney exit"],
     string: ["Kettled", "kettles on a string"],
   },
+  butlerfly: {
+    china: ["Served", "flying china"],
+    cloche: ["Bowled over", "silver dome"],
+    napkin: ["Flicked off", "folded napkin"],
+    above: ["Waited on", "dinner from above"],
+    cloth: ["Cleared away", "tablecloth trick"],
+    pudding: ["Had for dessert", "burning pudding"],
+  },
   stenotaph: {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],

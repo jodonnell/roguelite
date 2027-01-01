@@ -3,6 +3,7 @@ import { bellChamber } from "./bellChamber"
 import { dryingLoft } from "./dryingLoft"
 import type { Gate } from "./gate"
 import { longRoofs } from "./longRoofs"
+import { longTable } from "./longTable"
 import { organLoft } from "./organLoft"
 import { recordHall } from "./recordHall"
 import { topDrawer } from "./topDrawer"
@@ -16,5 +17,6 @@ export const gates: Partial<Record<RoomName, Gate>> = {
   topDrawer,
   weighHouse,
   longRoofs,
+  longTable,
   recordHall,
 }

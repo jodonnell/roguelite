@@ -40,6 +40,7 @@ const HALLS: Partial<Record<LordName, RoomName>> = {
   eiderdowager: "dryingLoft",
   hundredwight: "weighHouse",
   bridegone: "longRoofs",
+  butlerfly: "longTable",
   stenotaph: "recordHall",
 }
 

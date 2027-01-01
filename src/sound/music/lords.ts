@@ -9,6 +9,7 @@ const PIECES: Partial<Record<FoeName, LordPiece>> = {
   huffkin: "heels",
   treble: "heels",
   bridegone: "heels",
+  butlerfly: "stairs",
   eiderdowager: "stairs",
   hundredwight: "oneNote",
   stenotaph: "oneNote",
