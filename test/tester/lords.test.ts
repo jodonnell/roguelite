@@ -57,10 +57,14 @@ const begin = (hall: RoomName, seed: number) => {
   return { keeper, run }
 }
 
-it.each(LORDS)("the lord of %s takes whoever comes", (hall) => {
-  // Others go to each lord, so that all heroes have a turn.
-  const first = LORDS.indexOf(hall) * FIGHTS
-  for (let seed = first; seed < first + FIGHTS; seed += 1) {
+// Others go to each lord, so that all heroes have a turn.
+const MEETINGS = LORDS.flatMap((hall, lord) =>
+  Array.from({ length: FIGHTS }, (_, i) => [hall, lord * FIGHTS + i] as const),
+)
+
+it.each(MEETINGS)(
+  "the lord of %s takes whoever comes: number %i",
+  (hall, seed) => {
     const { keeper, run } = begin(hall, seed)
     const hands = HANDS[seed % 4 === 0 ? "expert" : "mashing"](keeper, run)
     const inputs: Input[] = []
@@ -76,5 +80,5 @@ it.each(LORDS)("the lord of %s takes whoever comes", (hall) => {
     const again = begin(hall, seed)
     for (const input of inputs) stepRun(again.run, input)
     expect(JSON.stringify(again.run) === JSON.stringify(run)).toBe(true)
-  }
-})
+  },
+)
