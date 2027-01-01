@@ -991,7 +991,7 @@ export const createBot = (
           horse?.hasKicked()
           worth += (boat?.flips() ?? 0) * (1 - t / 130)
           acrobat?.hit()
-          fencer?.hit()
+          fencer?.hit(inSight?.foes ?? [])
         }
       }
       const ride = horse?.ride()

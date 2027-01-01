@@ -1,7 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
-import { mayAnswer } from "@/src/sim/heroes/styles/grandmother"
 import type { Shot } from "@/src/sim/shots"
 import { harmsOf, natureOf } from "@/src/sim/stepFoes"
 
@@ -57,8 +56,8 @@ export const stoodAt = (hero: Hero, stood: Stood | null): Stood | null => {
   return isOver ? null : { ...stood, left: stood.left - 1 }
 }
 
-/** Lets her answer if a blow falls there. Tells whether one does. */
-export const opensTo = (
+/** Whether a blow falls where she stood, so that she may answer it. */
+export const isMeantFor = (
   hero: Hero,
   { x, y }: Stood,
   foes: readonly Foe[],
@@ -71,7 +70,5 @@ export const opensTo = (
     top,
     bottom,
   }
-  if (!isStruck(place, foes, shots)) return false
-  mayAnswer(hero)
-  return true
+  return isStruck(place, foes, shots)
 }

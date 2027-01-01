@@ -8,8 +8,13 @@ import {
   SCRATCH,
 } from "@/src/sim/heroes/knacks/yarn/fencing"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
-import { opensTo, stoodAt } from "@/src/sim/heroes/knacks/yarn/opening"
-import { isElusive, isRiposte } from "@/src/sim/heroes/styles/grandmother"
+import { isMeantFor, stoodAt } from "@/src/sim/heroes/knacks/yarn/opening"
+import {
+  hasAnswered,
+  isElusive,
+  isRiposte,
+  mayAnswer,
+} from "@/src/sim/heroes/styles/grandmother"
 import { ownStats } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 import type { Forecast } from "./forecast"
@@ -26,8 +31,8 @@ type Fencer = Readonly<{
   isPassing: () => boolean
   /** Before each step, with the foes and shots there are. */
   step: (sight?: Forecast[number]) => void
-  /** After a hit. */
-  hit: () => void
+  /** After a hit on one of these. */
+  hit: (foes: readonly Foe[]) => void
 }>
 
 export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
@@ -56,9 +61,12 @@ export const fencerIn = (run: Run, hero: Hero): Fencer | null => {
       hero.guard = guardOf(hero, foes, grid)
       // It knows that only a blow that it steps out of can be answered.
       stood = stoodAt(hero, stood)
-      if (stood && opensTo(hero, stood, foes, shots)) stood = null
+      if (!stood || !isMeantFor(hero, stood, foes, shots)) return
+      stood = null
+      mayAnswer(hero)
     },
-    hit() {
+    hit(foes) {
+      if (isRiposte(hero)) hasAnswered(hero, foes.some(isHeavy))
       if (hero.isGrounded)
         hero.vx = -hero.facing * blowStats(hero, stats).recoil
     },

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
-import { isRiposte } from "@/src/sim/heroes/styles/grandmother"
+import { isRiposte, mayAnswer } from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
@@ -199,6 +199,17 @@ describe("a riposte", () => {
     expect(health - foe.health).toBeGreaterThan(lostAt(reach * 0.9))
   })
 
+  it("bites in full wherever it gets to them, as they come to her", () => {
+    const lost = [reach * 0.9, 20].map((away) => {
+      const { run, foe } = facing(away)
+      const { health } = foe
+      mayAnswer(run.hero)
+      strike(run)
+      return health - foe.health
+    })
+    expect(lost[1]).toBeCloseTo(lost[0])
+  })
+
   it("has to be earned: after a step back from nothing it is a plain lunge", () => {
     for (const mood of ["rest", "windup", "idle"] as const) {
       const { run, foe } = facing(reach * 0.8)
@@ -271,6 +282,41 @@ describe("a riposte", () => {
     play(run, { attack: true }, 1)
     playUntil(run, ({ hero }) => hero.move === "swing", {}, 6)
     expect(isRiposte(run.hero)).toBe(true)
+  })
+
+  it("gives her the step back at once if it hits, so that she can go on", () => {
+    const { run, foe } = facing(reach * 0.8)
+    stepOut(run, foe)
+    expect(run.hero.dashRest).toBeGreaterThan(0)
+    strike(run)
+    expect(run.hero.dashRest).toBe(0)
+    expect(whatOf(stepOut(run, foe))).toContain("evade")
+
+    const missing = facing(reach * 0.8)
+    stepOut(missing.run, missing.foe)
+    missing.foe.x += 9 * CELL
+    play(missing.run, { attack: true }, 1)
+    playUntil(missing.run, ({ hero }) => hero.move === "swing")
+    expect(missing.run.hero.dashRest).toBeGreaterThan(0)
+  })
+
+  it("keeps her safe from a lord that she has hit, as that runs on", () => {
+    const answered = (kind: "tollcrab" | "candleback") => {
+      const run = alone("grandmother")
+      const foe = put(run, kind, 3)
+      Object.assign(foe, { mood: "rest", attack: "nip", moodSteps: -10_000 })
+      // Some would come in from above.
+      foe.y = run.hero.y
+      const { health } = foe
+      run.hero.safeSteps = 0
+      mayAnswer(run.hero)
+      play(run, { attack: true }, 1)
+      playUntil(run, () => foe.health < health)
+      return run.hero.safeSteps
+    }
+    expect(answered("tollcrab")).toBeGreaterThan(0)
+    // Anybody else lies there dazed.
+    expect(answered("candleback")).toBe(0)
   })
 
   it("goes through a guard, and nothing hurts her on her way", () => {

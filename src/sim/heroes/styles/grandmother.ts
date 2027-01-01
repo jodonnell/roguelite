@@ -56,6 +56,15 @@ export const mayAnswer = (hero: Hero) => {
   hero.chain = MAY_ANSWER
   hero.chainLeft = RIPOSTE_STEPS
 }
+/** What is too heavy to be dazed runs on through her for so long. */
+const PAST_HER_STEPS = 18
+
+/** A riposte has hit: she may step back again at once, and a lord runs past her. */
+export const hasAnswered = (hero: Hero, isHeavy: boolean) => {
+  hero.dashRest = 0
+  hero.dashesInRow = 0
+  if (isHeavy) hero.safeSteps = Math.max(hero.safeSteps, PAST_HER_STEPS)
+}
 /** Whether her next lunge is a riposte. */
 export const canAnswer = ({ chain }: Hero) => chain === MAY_ANSWER
 
@@ -105,6 +114,8 @@ const press = (now: Moving) => {
       ? {
           ...lunge,
           damage: stats.damage * TIP_DAMAGE * RIPOSTE_DAMAGE,
+          // Whoever has struck at her is near, and runs right into it.
+          nearDamage: 1,
           windup: Math.max(1, Math.round(stats.windup / 2)),
           active: Math.round(stats.active * RIPOSTE_LONGER),
           hitFreeze: 9,
