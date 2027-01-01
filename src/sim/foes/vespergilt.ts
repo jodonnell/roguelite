@@ -310,7 +310,8 @@ const recover = (foe: Foe, run: Run, breath: number) => {
     !hasLostHero(foe, run)
   if (goesOn && foe.attack !== "stung") {
     if (foe.moodSteps < GATHERS) return
-    foe.cracks += 1
+    // What it throws comes on top of its blows, and whoever strikes it back has it stop.
+    if (foe.attack !== "throw") foe.cracks += 1
     choose(foe, run)
     return
   }
