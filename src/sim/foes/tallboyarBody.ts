@@ -228,9 +228,18 @@ export const ledgesOn = (tall: Tall): Ledge[] => [
   bridgeLedge(tall),
 ]
 
+/** Leaning over so far, he has all his lids swing open. */
+const SWINGS_OPEN = 0.3
+
+/** All his lids hang open as he gasps, and as he leans over. */
+export const isGaping = ({ gasps, lean }: Tall) =>
+  gasps > 0 || Math.abs(lean) > SWINGS_OPEN
+
 /** Whether the lid of a lock is open: it isn't covered, and somebody stands beside it. */
 export const isOpenLock = (tall: Tall, i: number) =>
-  LOCKS[i].storey === tall.storey && LOCKS[i].by === tall.on && tall.left[i] > 0
+  LOCKS[i].storey === tall.storey &&
+  tall.left[i] > 0 &&
+  (LOCKS[i].by === tall.on || isGaping(tall))
 
 export const lockBox = (tall: Tall, i: number): Box => {
   const { x, y, width, height } = LOCKS[i]
