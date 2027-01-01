@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest"
+import { enterRoom } from "@/src/sim/doors"
 import type { FoeName } from "@/src/sim/foes"
 import { SCREEN_COLUMNS, SCREEN_ROWS, SCREEN_WIDTH } from "@/src/sim/grid"
 import { isInSight, LOOKS_STEPS } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { foeOf, foesOf } from "./look"
-import { play, runIn } from "./play"
+import { newRun, play, runIn } from "./play"
 
 /** A hall of two screens, with the hero at its left end. */
 const WIDE = SCREEN_COLUMNS * 2
@@ -74,6 +75,24 @@ describe.each(KINDS)("a %s", (kind) => {
     expect(foe.mood).toBe("idle")
     expect(foe.strikes).toBe(strikes)
     expect(run.shots).toEqual([])
+  })
+})
+
+describe("the foes of a room", () => {
+  it("look for a moment when the hero has just walked in", () => {
+    const run = newRun()
+    const room = run.rooms.findIndex(
+      ({ foes }, i) => foes.length > 0 && i !== run.at && i !== run.castle.boss,
+    )
+    const { door } = run.castle.rooms[room].exits[0]
+    const from = run.at
+    enterRoom(run, room, door)
+    // One that would begin at once stands right at the door, the next time.
+    const { x, y } = run.hero
+    run.rooms[room].foes = [createFoe("sloshpot", 1, x, y)]
+    enterRoom(run, from, run.castle.rooms[from].exits[0].door)
+    enterRoom(run, room, door)
+    expect(waitsFor(run, LONG) + 1).toBeGreaterThanOrEqual(LOOKS_STEPS)
   })
 })
 

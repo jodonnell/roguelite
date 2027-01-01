@@ -10,6 +10,7 @@ import { tellKnack } from "./knack"
 import { planOf } from "./rooms/plans"
 import { type Door, gridWith, isSameScreen, screenAt } from "./rooms/template"
 import { callBack } from "./siege"
+import { LOOKS_STEPS } from "./sight"
 import type { Run } from "./state"
 import { kindOf, sendHome } from "./stepFoes"
 import { resetTraps } from "./stepTraps"
@@ -88,6 +89,7 @@ export const enterRoom = (run: Run, room: number, by: number | Place) => {
   if (foes.some(({ kind }) => kindOf(kind).isBoss)) {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
+  for (const foe of foes) foe.looks = LOOKS_STEPS
   run.shots = []
   resetTraps(run.rooms[room])
   leaveSpells(run)
