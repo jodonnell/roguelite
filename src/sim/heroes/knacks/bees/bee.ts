@@ -58,7 +58,7 @@ export const IN_SMOKE = -2
 
 const BEE_SIZE = 26
 /** From farther to the side than this they don't hear their keeper, and lose their way. */
-export const HEARS = 360
+export const HEARS = 280
 /** They look about for so long, and then come home. */
 const LOST_STEPS = 6
 /**
