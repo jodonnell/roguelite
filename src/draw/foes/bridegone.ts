@@ -118,7 +118,7 @@ const sleeve: Glass = [
   {
     points: limb([0, -2, 1, 20, 0, 42], [11, 9, 9]),
     colors: [COAT],
-    light: 1.2,
+    light: 1.36,
     ...LEAD,
     painted: coat([line([-7, 32, 1, 35, 8, 32], 2.6)], 7),
   },
@@ -127,7 +127,7 @@ const fore: Glass = [
   {
     points: [-8, -4, 8, -4, 11, 26, -11, 27],
     colors: [COAT],
-    light: 1.2,
+    light: 1.36,
     ...LEAD,
     painted: coat([], 7),
   },
@@ -362,6 +362,7 @@ export const bridegone: FoeGlass = {
   scale: SCALE,
   scatters: 2,
   gives: 0.8,
+  restingLight: 0.95,
   glow: { color: "#ffe2b0", floor: "#ffd890" },
   acts: (foe) =>
     foe.attack === "bolt" && foe.flight?.isHugged

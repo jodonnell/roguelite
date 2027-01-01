@@ -102,6 +102,8 @@ export type FoeGlass = Readonly<{
   trick?: readonly string[]
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
   gives?: number
+  /** How bright it is as it rests, if it must be seen from afar then. */
+  restingLight?: number
   /** Its parts are drawn larger than they are in a room. */
   scale?: number
   /**
@@ -569,7 +571,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       heat = clamp(heat + Math.sign(hot - heat) / WARMING_STEPS, 0, hot)
     }
     const isDim = foe.mood === "rest" || foe.isAsleep
-    light = mix(light, isDim ? RESTING_LIGHT : 1, 0.16)
+    light = mix(light, isDim ? (glass.restingLight ?? RESTING_LIGHT) : 1, 0.16)
   }
 
   const edges = (hasLight: boolean): Edges => {

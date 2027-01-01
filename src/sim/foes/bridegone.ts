@@ -56,7 +56,7 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 950
+const HEALTH = 1150
 export const PHASES: readonly Phase[] = [
   {
     from: 1,
@@ -65,7 +65,7 @@ export const PHASES: readonly Phase[] = [
     climbs: "flue",
     fresh: ["pant", "boots", "feet"],
     attacks: ["boots", "feet"],
-    fury: 1.15,
+    fury: 1.35,
   },
   {
     from: 0.72,
@@ -74,7 +74,7 @@ export const PHASES: readonly Phase[] = [
     climbs: "washLine",
     fresh: ["pant", "boots", "boots", "feet"],
     attacks: ["boots", "feet", "boots"],
-    fury: 1.35,
+    fury: 1.65,
   },
   {
     from: 0.44,
@@ -83,7 +83,7 @@ export const PHASES: readonly Phase[] = [
     climbs: "flue",
     fresh: ["boots", "pots", "boots"],
     attacks: ["pots", "boots", "pots", "feet"],
-    fury: 1.5,
+    fury: 1.85,
   },
   {
     from: 0.15,
@@ -92,7 +92,7 @@ export const PHASES: readonly Phase[] = [
     climbs: null,
     fresh: ["string", "boots", "string", "feet"],
     attacks: ["string", "boots", "string", "feet"],
-    fury: 1.6,
+    fury: 2,
   },
 ]
 
@@ -136,8 +136,8 @@ const AFAR_YIELDS = 0.5
 const NEAR = 5 * CELL
 /** Once he has fallen, he keeps the kettles under his arm for so many bolts. */
 const HUGS = 3
-const BACK_EVERY = 36
-const BACK_FROM = 24
+const BACK_EVERY = 28
+const BACK_FROM = 20
 const DOWN_SOFT = 1.3
 
 const speedOf = ({ stats }: Run) => Math.max(LEAST_SPEED, stats.speed * PACE)
@@ -272,9 +272,10 @@ const begin = (foe: Foe, run: Run, attack: string) => {
     else bolt(foe, run, true)
     return
   }
-  // Up on a chimney he has no room to run.
+  // Up on a chimney he has no room to run, and on his way to another house he only goes on.
   const isOnPot = piecesOf(run, "flue").some(({ id }) => id === on)
-  foe.attack = attack === "feet" && isOnPot ? "boots" : attack
+  foe.attack =
+    attack === "feet" && (isOnPot || !isIn(foe, foe)) ? "boots" : attack
   if (attack === "string") setFlight(foe, { isHugged: false })
   setMood(foe, "windup")
   turnToHero(foe, run)
@@ -420,8 +421,9 @@ const isToGoOn = (foe: Foe, run: Run) =>
   foe.cracks > 0 &&
   foe.attack !== "string" &&
   flightOf(foe).on === null &&
+  isIn(foe, foe) &&
   !flightOf(foe).isAgain &&
-  draw(run, 3) > 0
+  draw(run, 5) > 0
 
 const isStartled = (foe: Foe) =>
   foe.moodSteps >= LEAST_PANT &&

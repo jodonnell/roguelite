@@ -21,9 +21,9 @@ import { type Foe, setMood } from "./foe"
 
 /** For how many steps he lies there. */
 export const FALLS = {
-  tripped: 82,
+  tripped: 72,
   knocked: 40,
-  dropped: 84,
+  dropped: 76,
   booted: 56,
   smoked: 90,
   tied: 110,
