@@ -38,7 +38,7 @@ if (shoot) await mkdir(shoot, { recursive: true })
 const studio = await openStudio({
   root,
   out: `${root}/node_modules/.cache/warned`,
-  page: "scripts/film/warned.html",
+  page: `scripts/film/warned.html?oomph=${option("oomph", "0")}`,
   size: { width: 640, height: 360 },
 })
 const first = await studio.openPage()

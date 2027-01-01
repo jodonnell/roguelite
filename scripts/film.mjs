@@ -7,6 +7,7 @@
  *
  * After `--`, `--calm` films them without shaking and with fewer flashes, `--size=1280x720`
  * sets how large, `--foes=off` chooses how foes stand out (see `src/draw/clear.ts`),
+ * `--oomph=2` gives blows more weight (see `src/session/oomph.ts`),
  * `--zoom=1.25` films from so much nearer, `--every=2` takes only each second step, and `--root=../other` films
  * another copy of the game, to compare them.
  * They land in node_modules/.cache/film, or in the folder that OUT names: a clip of each,
@@ -33,7 +34,7 @@ const [width, height] = option("size", "960x540").split("x").map(Number)
 const studio = await openStudio({
   root,
   out,
-  page: `scripts/film/index.html?foes=${option("foes", "")}&zoom=${option("zoom", "1.2")}`,
+  page: `scripts/film/index.html?foes=${option("foes", "")}&zoom=${option("zoom", "1.2")}&oomph=${option("oomph", "0")}`,
   size: { width, height },
 })
 
