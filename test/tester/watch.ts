@@ -448,10 +448,11 @@ export const watch = (run: Run) => {
       // A gate that shuts on a coin pushes it out again.
       const isStuck = !isDrawn && !one.isTaken && isInWall(one, grid)
       // It is pushed out of a ledge, or comes by itself, but not at once.
-      const since = stuck.get(one) ?? run.step
+      // It stays as it is while the hero is in another room.
+      const since = stuck.get(one) ?? one.age
       if (!isStuck) stuck.delete(one)
       else stuck.set(one, since)
-      if (isStuck && run.step - since > LONGEST_STUCK)
+      if (isStuck && one.age - since > LONGEST_STUCK)
         tell(`${one.look} in a wall`)
     }
     for (const shot of shots) {
