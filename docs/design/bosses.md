@@ -39,6 +39,7 @@ that, in a way that only it can. Hard is good, if one knows why one fell. Long i
 - **Too hard for one hero** is mostly one attack that he can't answer. Find that one, and leave the hero as he is.
 - **Dull** means that the boss could do its dance without the hero. Let what it does depend on where the hero stands.
 - **Leave a good one alone.** Each change costs what people had learned.
+- **Nobody knows what to do?** Somebody's Husband gossips about each lord (`src/sim/folk/husband.ts`). When a lord changes, change what he says.
 
 ## Where this comes from
 
