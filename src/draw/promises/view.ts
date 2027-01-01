@@ -30,7 +30,7 @@ const BIG = 1.35
 /** The words are read for so long. */
 const READ = 190
 const FADES = 16
-const OVER_HERO = 330
+const OVER_HERO = 415
 const CLEAR = { top: 190, side: 330 }
 
 const createShine = () => {
@@ -80,6 +80,15 @@ export const createVowView = () => {
     says = next
     said.addChild(next.view)
     age = 0
+  }
+
+  /** Nobody hears what was said to another one. */
+  let heir: Run["heir"] | null = null
+  const begin = (run: Run) => {
+    heir = run.heir
+    says?.view.destroy({ children: true })
+    says = null
+    age = Infinity
   }
 
   const drawLying = (run: Run, { place, vow }: Sworn, alpha: number) => {
@@ -167,6 +176,7 @@ export const createVowView = () => {
     worn: worn.view,
     front,
     step(run: Run) {
+      if (run.heir !== heir) begin(run)
       if (run.freeze === 0) age += 1
       const { vow } = run
       if (!vow) return
