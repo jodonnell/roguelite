@@ -7,6 +7,7 @@ import {
   costOf,
   createLegacy,
   endRun,
+  giveUp,
   learnedIn,
   goalOf,
   isOpen,
@@ -63,6 +64,35 @@ describe("what the family can long for", () => {
 })
 
 describe("what is handed down", () => {
+  it("has what was found elsewhere while a run was kept", () => {
+    const legacy = createOldFamily()
+    const run = newRun({ panes: { inTurn: 1 }, recipe: ["shyPot"] })
+    Object.assign(legacy, {
+      panes: { inTurn: 1, strayKey: 1 },
+      recipe: ["hatTree"],
+    })
+    run.panes = { inTurn: 2 }
+    expect(learnedIn(legacy, run).panes).toEqual({ inTurn: 2, strayKey: 1 })
+    expect(new Set(learnedIn(legacy, run).recipe)).toEqual(
+      new Set(["hatTree", "shyPot"]),
+    )
+  })
+
+  it("is the same for whoever is given up as for one that fell", () => {
+    const legacy = createOldFamily()
+    const before = legacy.gold
+    const run = Object.assign(newRun(), { gold: 70 })
+    giveUp(run)
+    endRun(legacy, run)
+    expect(legacy.gold).toBe(before)
+    expect(legacy.family.at(-1)).toMatchObject({
+      lost: 70,
+      hasWon: false,
+      cameHome: false,
+      felledBy: null,
+    })
+  })
+
   it("is what felled an heir, but not what once nearly did", () => {
     const legacy = createLegacy(1)
     const felledBy = { type: "spikes" } as const

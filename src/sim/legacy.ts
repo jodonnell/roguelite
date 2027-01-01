@@ -16,6 +16,7 @@ import type { NewsPlace } from "./news"
 import { seedRandom } from "./random"
 import { parts } from "./parts"
 import type { RoomName } from "./rooms"
+import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
 import type { Recipe } from "./secrets/recipe"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
@@ -241,6 +242,22 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
 export const openParts = ({ deepest }: Pick<Legacy, "deepest">): number[] =>
   parts.flatMap((_, part) => (part <= deepest ? [part] : []))
 
+/** The panes and the lines of the soup that either of these has. */
+export const foundIn = (
+  legacy: Legacy,
+  run: Run,
+): Pick<Legacy, "panes" | "recipe"> => {
+  const panes: Partial<Record<keyof Panes, number>> = { ...legacy.panes }
+  for (const name of SECRET_NAMES) {
+    const most = Math.max(panes[name] ?? 0, run.panes[name] ?? 0)
+    if (most > 0) panes[name] = most
+  }
+  const recipe = ODDMENT_NAMES.filter(
+    (name) => legacy.recipe.includes(name) || run.recipe.includes(name),
+  )
+  return { panes, recipe }
+}
+
 /** How many lords have fallen at the end of a part in this run. */
 const lordsIn = ({ part, from, way, ending }: Run): number =>
   part - from + (way || ending === "won" ? 1 : 0)
@@ -251,8 +268,8 @@ const lordsIn = ({ part, from, way, ending }: Run): number =>
  */
 export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   ...legacy,
-  panes: run.panes,
-  recipe: run.recipe,
+  // While this run was kept, others may have found some in the castle of a day.
+  ...foundIn(legacy, run),
   met: [...new Set([...legacy.met, ...run.met])],
   beaten: beatenIn(run),
   hoard: run.hoard,
@@ -278,6 +295,12 @@ const bootMoney = ({ family }: Legacy): number =>
 /** The gold that comes home at the end of a run. */
 const broughtBy = (legacy: Legacy, run: Run): number =>
   Math.max(bootMoney(legacy), isHome(run) ? run.gold : 0)
+
+/** An heir whom nobody goes on with has fallen where it stood, to nobody. */
+export const giveUp = (run: Run) => {
+  run.ending = "fallen"
+  run.felledBy = null
+}
 
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
