@@ -145,6 +145,8 @@ export const luckyFilms = {
     ]),
   ),
   "lucky-hats": inHats,
+  /** All of it, from the first look to the hat. */
+  "lucky-one": chase(450, 2150),
   "lucky-rumor": chase(0, 200),
   "lucky-meets": chase(450, 300),
   "lucky-runs": chase(700, 1400),
