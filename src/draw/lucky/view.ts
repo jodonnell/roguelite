@@ -9,6 +9,7 @@ import { KEEPSAKES } from "../hunter/keepsakes"
 import { turns } from "../turns"
 import { lineOf, tenderLine } from "./lines"
 import { createPlateOf } from "./plate"
+import { createPointer } from "./pointer"
 import { headOf, leanOf } from "./pose"
 
 /*
@@ -52,8 +53,15 @@ export const createLuckyView = () => {
   const carried = createHats()
   /** Drops of sweat, as it has no breath left. */
   const sweat = new Graphics()
-  const head = new Container({ children: [over.view, sweat] })
-  const said = new Container()
+  /** The gold that it has on it shines a little, so that it is found in the dark. */
+  const shine = new Graphics()
+  for (const r of [150, 112, 76, 44])
+    shine.circle(0, 0, r).fill({ color: "#ffb640", alpha: 0.055 })
+  shine.blendMode = "add"
+  const head = new Container({ children: [shine, over.view, sweat] })
+  const pointer = createPointer()
+  const words = new Container()
+  const said = new Container({ children: [pointer.view, words] })
   let plate: { plate: Plate; at: PointData | null } | null = null
   let slip = 0
   let wasSlip = 0
@@ -63,7 +71,7 @@ export const createLuckyView = () => {
   const say = (text: string, lead: string, at: PointData | null) => {
     plate?.plate.view.destroy({ children: true })
     const next = createPlateOf(text, lead)
-    said.addChild(next.view)
+    words.addChild(next.view)
     plate = { plate: next, at }
   }
 
@@ -81,6 +89,7 @@ export const createLuckyView = () => {
       y - top * Math.cos(turn) + off * Math.sin(turn),
     )
     head.rotation = turn
+    shine.y = up * 0.45
     const time = lucky.steps + alpha
     const isRunning = mood === "flees"
     // They lag behind in a jump, and hop at each step.
@@ -188,6 +197,7 @@ export const createLuckyView = () => {
       const here = luckyHere(run)
       head.visible = !!here
       if (here) drawHats(here, alpha)
+      pointer.draw(run, alpha, seen)
       const isBack = lucky?.mood === "beaten"
       carried.view.visible = isBack
       if (isBack) drawCarried(run, lucky, alpha, back)
