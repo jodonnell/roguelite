@@ -1,5 +1,6 @@
 import { almanacFor, MANY_GONE } from "./almanac"
 import { type Attraction, castleOf, chooseAttractions } from "./attractions"
+import { beginAt, type BeginsAt } from "./beginAt"
 import { holdStill } from "./body"
 import { type CandleName, richesOf } from "./candles"
 import { CHAMPIONS } from "./candles/fullHouse"
@@ -174,6 +175,10 @@ type RunOptions = Readonly<{
   /** The part of the castle that it sets out in, and the last that it can get to. */
   part?: number
   last?: number
+  /** Where in that part, if not at its entrance. Only who tries something out says so. */
+  beginsAt?: BeginsAt
+  /** It is hurt as ever, but nothing fells it. This too is only for trying out. */
+  cannotFall?: boolean
   /** In a part further in: where it set out, and its run until now. */
   from?: number
   before?: Run
@@ -225,6 +230,8 @@ export const startRun = ({
   lord,
   part = 0,
   last = LAST_PART,
+  beginsAt,
+  cannotFall: isSafe,
   from = part,
   before,
   holds: wanted,
@@ -332,6 +339,7 @@ export const startRun = ({
   const isByMark = part === 0 || isNew
   const place = (!isByMark && placeAcross(first, door)) || start
   if (left && !before) leaveBehind(court, first, place, door, left)
+  const cannotFall = isSafe ?? before?.cannotFall
   const wild = before?.wild ?? (tried && createWild(tried))
   const run: Run = {
     random: keeper.random,
@@ -400,6 +408,7 @@ export const startRun = ({
     felledBy: null,
     felledWith: null,
     events: [],
+    ...(cannotFall && { cannotFall }),
     ...(wild && { wild }),
     ...(fun && { fun: createFun(fun) }),
   }
@@ -434,6 +443,7 @@ export const startRun = ({
   beginTricks(run)
   beginWild(run)
   placeKin(run, kin, before?.kin)
+  if (beginsAt) beginAt(run, beginsAt)
   return run
 }
 
