@@ -1,9 +1,11 @@
 import { setMood } from "@/src/sim/foes/foe"
 import type { Hero } from "@/src/sim/hero"
+import { isWaiting } from "@/src/sim/heroes/styles/miller"
 import type { Input } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Room, Run } from "@/src/sim/state"
 import type { Forecast } from "./forecast"
+import { backfiresIn } from "./miller"
 import { promiseOf } from "./knacks"
 import { clone } from "./clone"
 
@@ -145,6 +147,7 @@ export const tryOut = (
     if (lost > 0) worth -= lost * care * (run.ending === "fallen" ? 3 : 1)
     health = run.hero.health
     const soon = 1 - t / 130
+    worth += backfiresIn(run) * soon
     const after = healthOf()
     for (const [id, was] of before) {
       const is = after.get(id)
@@ -153,7 +156,8 @@ export const tryOut = (
     }
     before = after
     if (run.ending) break
-    if (t >= lookahead && run.hero.isGrounded) break
+    // What the miller holds back is only worth something once it comes down.
+    if (t >= lookahead && run.hero.isGrounded && !isWaiting(run)) break
   }
   if (effortIn(run) < effort) worth -= SPELL_WORTH
   worth += promiseOf(run.hero.knack, room) + stunOf() * STUN_WORTH

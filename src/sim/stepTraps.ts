@@ -45,6 +45,7 @@ const createTrap = (plan: TrapPlan, id: number): Trap => ({
   isAsleep: !!plan.isDare,
   awakeSteps: 0,
   struck: [],
+  hasCaught: false,
 })
 
 const lay = (trap: Trap, grid: Cell[][]) =>
@@ -107,7 +108,10 @@ const harm = (trap: Trap, run: Run) => {
   const harms = kind.harms(trap)
   for (const [i, box] of harms.entries()) {
     if (box.spares !== "hero" && overlaps(box, boxOf(run.hero))) {
-      hurtHero(run, kind.damage, middleOf(box), { trap: trap.kind, isMerciful })
+      // Caught once is hurt once, however long it goes on.
+      const by = { trap: trap.kind, isMerciful }
+      if (!trap.hasCaught && hurtHero(run, kind.damage, middleOf(box), by))
+        trap.hasCaught = true
       onCatch?.(trap, run, i)
     }
   }

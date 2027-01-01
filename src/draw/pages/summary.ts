@@ -251,7 +251,7 @@ const createTale = (run: Run, legacy: Legacy) => {
       ? `Came home by the washing basket`
       : `Fell ${where}, the ${ordinalOf(part)} part`
   const deed = ending === "fallen" ? deedOf(felledBy) : null
-  const told = tellPrints(run.gear.prints, hasWon || isSafe)
+  const told = tellPrints(run.gear.prints, hasWon || isSafe, legacy.gold)
   // This is what the next one will hear of.
   const grudge = deed && meansIt(lordName(deed.by))
   const more =

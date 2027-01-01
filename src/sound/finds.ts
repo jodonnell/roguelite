@@ -83,7 +83,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
   bosunsWhistle(synth, reach) {
     // Teeth, or whatever a boot has.
     if (reach === 0) {
-      knock(synth, vary(700, 0.12), 0.09)
+      knock(synth, vary(460, 0.16), 0.2)
       return
     }
     // Two short, one long, up and down again.

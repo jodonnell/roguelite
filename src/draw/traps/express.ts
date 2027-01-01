@@ -8,7 +8,7 @@ import {
   spotOn,
 } from "@/src/sim/traps/express"
 import type { Trap } from "@/src/sim/traps/trap"
-import { line, ring, spot, wash } from "../glass/brush"
+import { line, ring, round, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -23,7 +23,7 @@ const GOLD = "#e8a834"
 const RAIL = 40
 
 const wheel = (x: number, r = 13): Shape => ({
-  points: ring(x, 38 - r, r).slice(0, 24),
+  points: round(x, 38 - r, r),
   colors: [GOLD],
   light: 1,
   outer: 4.4,
@@ -31,7 +31,7 @@ const wheel = (x: number, r = 13): Shape => ({
     deep: "#8a3a5a",
     high: "#fff0a0",
     round: 7,
-    strokes: [spot(ring(x, 38 - r, 3.6).slice(0, 24), "ink")],
+    strokes: [spot(round(x, 38 - r, 3.6), "ink")],
   },
 })
 
@@ -39,13 +39,13 @@ const wheel = (x: number, r = 13): Shape => ({
 const engine = (look: Look): Glass => [
   {
     // Its key, which still turns
-    points: ring(26, -36, 14, 9).slice(0, 24),
+    points: round(26, -36, 14, 9),
     colors: [GOLD],
     light: 1.1,
     outer: 4,
     painted: {
       high: "#fff0a0",
-      strokes: [spot(ring(26, -36, 6, 3.4).slice(0, 24), "ink")],
+      strokes: [spot(round(26, -36, 6, 3.4), "ink")],
     },
   },
   {
@@ -68,8 +68,8 @@ const engine = (look: Look): Glass => [
       hatch: 0.12,
       strokes: [
         line([-10, -26, -7, -6, -10, 15], 4.4),
-        spot(ring(2, 8, 3).slice(0, 24), "ink"),
-        spot(ring(2, -14, 3).slice(0, 24), "ink"),
+        spot(round(2, 8, 3), "ink"),
+        spot(round(2, -14, 3), "ink"),
       ],
     },
   },
@@ -115,7 +115,7 @@ const engines = {
 /** A wagon with the silver spoons of the house in it. */
 const wagon = (colors: readonly [string, string, string]): Glass => [
   ...[-26, -8, 12, 28].map((x, i) => ({
-    points: ring(x, -20 - (i % 2) * 5, 13, 12).slice(0, 24),
+    points: round(x, -20 - (i % 2) * 5, 13, 12),
     colors: ["#dfe6f8"],
     light: 1.15,
     outer: 3.6,

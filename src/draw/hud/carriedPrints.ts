@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Print } from "@/src/sim/gear/arms"
 import type { Run } from "@/src/sim/state"
 import { printOf } from "../gear/blueprint"
+import { IN_DANGER } from "../gear/carried"
 import { BLUES } from "../gear/colors"
 import { createPart } from "../glass/part"
 
@@ -27,6 +28,7 @@ export const createCarriedPrints = () => {
   let sheets: Container[] = []
   let shownFor: Run["heir"] | null = null
   let age = POP_SECONDS
+  let shaking = 0
 
   const show = (prints: readonly Print[], isNew: boolean) => {
     for (const child of sheets) child.destroy({ children: true })
@@ -44,15 +46,22 @@ export const createCarriedPrints = () => {
     view,
     /** How much room they take. */
     wide: () => (shown.length > 0 ? placeOf(shown.length - 1) + APART : 0),
-    draw({ heir, gear: { prints } }: Run, seconds: number) {
+    draw(run: Run, seconds: number) {
+      const { heir, hero, stats, ending } = run
+      const { prints } = run.gear
       if (shown !== prints) show(prints, shownFor === heir)
       shownFor = heir
       age = Math.min(POP_SECONDS, age + seconds)
       const part = age / POP_SECONDS
+      // A few more hits, and they are lost.
+      const isInDanger = hero.health < stats.health * IN_DANGER
+      if (isInDanger) shaking += seconds
+      view.tint = ending === "fallen" ? "#6a7092" : "#ffffff"
       sheets.forEach((sheet, i) => {
         const isLast = i === sheets.length - 1
         const jump = isLast ? Math.sin(part * Math.PI) * (1 - part) * 1.6 : 0
         sheet.scale.set(SIZE * (1 + jump))
+        sheet.rotation = isInDanger ? Math.sin(shaking * 34 + i) * 0.07 : 0
       })
       ring.clear()
       if (part >= 1 || sheets.length === 0) return

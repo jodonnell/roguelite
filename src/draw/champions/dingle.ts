@@ -1,4 +1,4 @@
-import { between, line, ring } from "../glass/brush"
+import { between, line, round } from "../glass/brush"
 import { dingleEyes } from "../foes/dingle"
 import type { Glass } from "../glass/paintPart"
 import { dress, GOLD } from "./dress"
@@ -15,7 +15,7 @@ const bronze = { deep: BRONZE_DEEP, high: BRONZE_HIGH }
 /** A small bell with its clapper, that hangs from 0, 0. */
 const chime = (r: number): Glass => [
   {
-    points: ring(0, r * 1.75, r * 0.34).slice(0, 24),
+    points: round(0, r * 1.75, r * 0.34),
     colors: [BRONZE],
     light: 1.4,
     outer: 3,
@@ -92,7 +92,7 @@ export const dingle = dress("dingle", {
           },
         },
         {
-          points: ring(0, -43, 7.5).slice(0, 24),
+          points: round(0, -43, 7.5),
           colors: ["#38e0c0"],
           light: 1.6,
           outer: 3,

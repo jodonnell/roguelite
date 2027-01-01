@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { PURSE_BELL } from "@/src/sim/furniture/purseBell"
 import { mix } from "../between"
-import { along, line, ring, spot, wash } from "../glass/brush"
+import { along, line, ring, round, spot, wash } from "../glass/brush"
 import { lampEye } from "../glass/gaze"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
@@ -68,7 +68,7 @@ const body: Glass = [
     painted: {
       ...GILT,
       strokes: [-34, -17, 0, 17, 34].map((x) =>
-        spot(ring(x, 97, 3, 3).slice(0, 24), "#7a3a24", { strength: 0.8 }),
+        spot(round(x, 97, 3, 3), "#7a3a24", { strength: 0.8 }),
       ),
     },
   },
@@ -104,7 +104,7 @@ const body: Glass = [
 /** Its clapper is a coin. */
 const clapper: Glass = [
   {
-    points: ring(0, 0, 12, 12).slice(0, 24),
+    points: round(0, 0, 12, 12),
     colors: ["#ffc42e"],
     light: 1.55,
     outer: 4,

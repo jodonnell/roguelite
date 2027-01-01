@@ -3,7 +3,7 @@ import { clamp } from "@/src/sim/between"
 import { CELL } from "@/src/sim/grid"
 import { SLATE, slatesOf } from "@/src/sim/traps/snore"
 import { farOf, type Trap } from "@/src/sim/traps/trap"
-import { between, line, ring, wash } from "../glass/brush"
+import { between, line, round, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { createKite, kiteGlasses } from "./kite"
@@ -34,7 +34,7 @@ const curl = (
   way: 1 | -1,
   light = 0.86,
 ): Shape => ({
-  points: ring(x, y, size, size * 0.82).slice(0, 24),
+  points: round(x, y, size, size * 0.82),
   colors: [MIST],
   light,
   outer: 5.5,
@@ -142,7 +142,7 @@ const brow: Glass = [
 /** The cheek fills with all the air there is. */
 const cheek: Glass = [
   {
-    points: ring(0, 0, 66, 58).slice(0, 24),
+    points: round(0, 0, 66, 58),
     colors: ["#a4bce0"],
     light: 1,
     outer: 0,

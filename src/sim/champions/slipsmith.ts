@@ -22,7 +22,8 @@ const AIMED_STEPS = 12
 const SLIDE_SPEED = 17
 /** So far behind the hero it gets on its feet again, with what it has. */
 const PAST = 6.5 * CELL
-const LONGEST_SLIDE = 110
+/** Then it loses its footing, not far from whoever it has missed. */
+const LONGEST_SLIDE = 42
 const UP_STEPS = 16
 const BUMPED_STEPS = 125
 const DAMAGE = 9
@@ -130,9 +131,10 @@ const slide = (foe: Foe, reign: { stolen: number }, run: Run) => {
     (foe.moodSteps > 1 && foe.hitWall) || isBlocked(foe, run, foe.facing)
   const past = (foe.x - run.hero.x) * foe.facing
   const isAway = reign.stolen > 0 && past > PAST
-  if (!isStopped && !isAway && foe.moodSteps < LONGEST_SLIDE) return
+  const isLong = foe.moodSteps >= LONGEST_SLIDE
+  if (!isStopped && !isAway && !isLong) return
   foe.vx = 0
-  if (isStopped && reign.stolen === 0) {
+  if (reign.stolen === 0) {
     run.events.push({ type: "thud", x: foe.x, y: foe.y })
     dazeLord(run, foe, BUMPED_STEPS)
   } else setMood(foe, "rest")
@@ -140,7 +142,7 @@ const slide = (foe: Foe, reign: { stolen: number }, run: Run) => {
 
 /**
  * It slides through whoever stands on the floor, and makes off with a part of their
- * health in a jar. Jump over it, and it ends in a wall. Or run after it, and beat it out
+ * health in a jar. Jump over it, and it ends on its back. Or run after it, and beat it out
  * of it before it has drunk it all.
  */
 export const slipsmith: Champion = {

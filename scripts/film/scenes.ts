@@ -37,6 +37,7 @@ import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { lowSecretScenes } from "./lowSecrets"
 import { filmsOfArms } from "./arms"
+import { filmsOfRoof } from "./underRoof"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
@@ -74,6 +75,7 @@ import { luckyFilms } from "./luckyOne"
 import { doorwardFights } from "./doorward"
 import { warhorseFilms } from "./warhorse"
 import { wildFilms } from "./wild"
+import { wildFights } from "./wildFight"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -1208,6 +1210,7 @@ const againFilms = Object.fromEntries(
 )
 
 export const scenes: Readonly<Record<string, () => Scene>> = {
+  ...wildFights,
   "horse-waits": () =>
     inRoom({
       room: "bellChamber",
@@ -1276,6 +1279,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...filmsOfMagpie({ inRoom, alone, put }),
   ...moveFilms,
   ...filmsOfArms({ inRoom, alone, put }),
+  ...filmsOfRoof({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
   ...hoardFilms,

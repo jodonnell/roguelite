@@ -1,6 +1,6 @@
 import { ASK } from "@/src/sim/foes/ask"
 import { snapOf } from "@/src/sim/foes/omnibus"
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, round, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeOut, overshoot } from "../pose"
@@ -145,7 +145,7 @@ const corners = (width: number, height: number): Shape[] =>
       painted: {
         ...gold,
         round: 5,
-        strokes: [spot(ring(x - 3, y + up * 5, 2).slice(0, 24), "ink")],
+        strokes: [spot(round(x - 3, y + up * 5, 2), "ink")],
       },
     }
   })
@@ -408,7 +408,7 @@ export const omnibus: FoeGlass = {
             ...leather,
             round: 8,
             strokes: [-14, -30, -92, -108].map((y) =>
-              spot(ring(0, y, 2.8).slice(0, 24), "ink"),
+              spot(round(0, y, 2.8), "ink"),
             ),
           },
         },

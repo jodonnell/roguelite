@@ -1,3 +1,33 @@
+# Fight mends 2: no more chasing, and no trap hurts twice
+
+Only bots have played this: nobody has felt it. See `docs/shots/fight-mends/5-phew.jpg` and `clip-phew.mp4`.
+
+- **Whoever keeps away runs out of breath.** Foes that hover, hang or run from a hero who goes after them say "phew!" after two
+  seconds of it in all, and flop to the floor for two and a half, where blows count twice. Each time it comes sooner. Who only waits
+  tires nobody. It is one rule for all foes and champions (`src/sim/foes/outOfBreath.ts`), with a test that has each hero go after
+  each of them. Seconds out of reach, of the hero who had it worst, by hands that only run there, jump and strike:
+
+  | foe | before | now | | champion | before | now |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Skylurk | 14 | 2 | | Dandelord | 58 | 6 |
+  | Sockdolager | 7 | 2.5 | | Dingle | 58 | 9 |
+  | Dingle | 5 | 2.5 | | Slipsmith | 22 | 3.5 |
+
+  Now no common foe is out of reach for 3 seconds on end or 6 in all. The Moonbob has no breath to lose: its swing is its attack, and
+  it always comes back low and dizzy to where it hangs. Who runs after its crowned one is out of reach for 17 seconds of 60.
+- **Duke Butterhands**, the crowned Slipsmith, slid over a screen and lay dazed at the far wall until one got there. Now a slide that
+  misses ends on its back near the hero.
+- **Caught once is hurt once.** Once a trap, a piece of furniture or spikes have hurt a hero, nothing of the kind does for 2.7 seconds,
+  and no trap hurts twice in one strike. That is time to get out. Foes don't wait for it. Before, the lens, the yawn, the
+  snore and the blot hit again on the way out, and so did the spikes of Spike Well, Toadstools and Two Minds. `caughtOnce.test.ts`
+  goes through all traps and all spikes, and has furniture hit twice. The Hot Oven fills its room: the way out there is a shade, with nearly 4 seconds to get to one.
+- **Shared:** `stepFoes.ts`, `foe.ts`, `hurt.ts`, `hero.ts`, `stepTraps.ts`, `trap.ts`, `events.ts`.
+- **Weak:** in 135 halls a bot lost 0.48 lives in each instead of 0.51, and wasn't hit in 27% instead of 29%: as hard as before.
+  Champions take the foxglove and the grandmother up to a minute by plain striking: that is their weak blow, not the chase. Four (Moonbob,
+  Dingle, Dandelord, Omnibus) are still out of reach for over 6 seconds of that, but for less than a third of it. One can now run through a trap or over spikes
+  right after a hit: see whether that feels like a trick.
+- **For AGENTS.md:** a foe that hovers or runs gets tired by itself. One that swings on something and comes back says `hangs: true`.
+
 # Fight mends: what a player who lives for fights found
 
 Only bots have played this: nobody has felt any of it. Pictures and a clip: `docs/shots/fight-mends/`.

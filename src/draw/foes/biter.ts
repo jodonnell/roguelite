@@ -1,4 +1,4 @@
-import { along, between, line, ring, spot, wash } from "../glass/brush"
+import { along, between, line, round, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { creep, easeIn, overshoot } from "../pose"
@@ -261,7 +261,7 @@ export const biter: FoeGlass = {
                 paint: "#ffc85a",
               }),
               ...along([14, -22, 52, -27], 3, (x, y) =>
-                spot(ring(x, y, 2.8).slice(0, 24), "#ffc85a"),
+                spot(round(x, y, 2.8), "#ffc85a"),
               ),
             ],
           },

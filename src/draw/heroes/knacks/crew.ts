@@ -1,4 +1,4 @@
-import { along, line, spot, ring, wash } from "../../glass/brush"
+import { along, line, round, spot, wash } from "../../glass/brush"
 import type { Glass } from "../../glass/paintPart"
 import { lampEye } from "../../glass/gaze"
 
@@ -18,7 +18,7 @@ export const sailorHat: Glass = [
       round: 12,
       strokes: [
         line([-20, -14, 0, -19, 20, -13], 1.8, { strength: 0.5 }),
-        spot(ring(2, -30, 6, 4).slice(0, 24), "#7ae4ee"),
+        spot(round(2, -30, 6, 4), "#7ae4ee"),
       ],
     },
   },

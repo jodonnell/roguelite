@@ -1,8 +1,16 @@
-import { alongLines, between, line, ring, spot, wash } from "../glass/brush"
-import { lampEye, type Look } from "../glass/gaze"
+import {
+  alongLines,
+  between,
+  line,
+  ring,
+  round,
+  spot,
+  wash,
+} from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 
 const GOWN = "#8f78f0"
 const GOWN_DEEP = "#3a2a9c"
@@ -27,26 +35,16 @@ const face = { deep: FACE_DEEP, high: FACE_HIGH }
 const gold = { deep: GOLD_DEEP, high: GOLD_HIGH }
 const paper = { deep: PAPER_DEEP, high: PAPER_HIGH }
 
-/** A round thing: a bun, a hand, a coin. */
-const round = (x: number, y: number, a: number, b = a) =>
-  ring(x, y, a, b).slice(0, 24)
-
-const eyesIn = (look: Look, pupil?: string): Glass =>
-  ([-3, 28] as const).flatMap((x, i) =>
-    lampEye(
-      {
-        x,
-        y: -30,
-        size: 11,
-        color: "#ffd04a",
-        high: "#fffbd0",
-        inward: i ? -1 : 1,
-        dark: NIGHT,
-        pupil,
-      },
-      look,
-    ),
-  )
+const EYES = {
+  at: [
+    [-3, -30],
+    [28, -30],
+  ],
+  size: 11,
+  color: "#ffd04a",
+  high: "#fffbd0",
+  dark: NIGHT,
+} as const
 
 const mouth = (a: number, b: number): Glass => [
   {
@@ -269,11 +267,11 @@ export const overdue: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyesIn("sly"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("angry", "#e81c10"),
-        rest: eyesIn("tired"),
-        "idle laden": eyesIn("calm"),
+        idle: lamps(EYES, "sly"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "tired"),
+        "idle laden": lamps(EYES, "calm"),
       },
     },
     glasses: {

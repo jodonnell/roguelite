@@ -167,6 +167,13 @@ type Leg = Readonly<{
     lost: number
     isBeaten: boolean
   }> | null
+  /** Where its blueprint was, and whether anybody came by and had it. */
+  print: Readonly<{
+    by: "treasure" | "guards"
+    away: number
+    isSeen: boolean
+    isFound: boolean
+  }> | null
 }>
 
 /** What came of one run. */
@@ -427,7 +434,8 @@ export const playRun = (setting: Setting) => {
       lacks === undefined || greed === "greedy"
         ? null
         : {
-            isWorthIt: () => run.gold >= lacks,
+            // A blueprint is lost in a fall, so it is worth it as well.
+            isWorthIt: () => run.gold >= lacks || run.gear.prints.length > 0,
             isRisky: () => partOfHealth(run) < RISKY[greed],
             isShy: run.part >= deepest,
           },
@@ -446,6 +454,9 @@ export const playRun = (setting: Setting) => {
     const huntsBefore = hunter?.hunts ?? 0
     let faced = 0
     let lostToHunter = 0
+    const hangs = run.gear.due ?? run.gear.lying[0]?.room ?? null
+    const by = run.gear.due === null ? "treasure" : "guards"
+    let isFound = false
     while (!run.ending && next === run && run.step - began < LONGEST) {
       const { at } = run
       if (setting.until === "hall" && visits.at(-1)?.isBoss) break
@@ -500,6 +511,7 @@ export const playRun = (setting: Setting) => {
       if (hunter?.foe.attack === "dons" && hunter.foe.moodSteps === 1)
         faced += 1
       for (const event of run.events) {
+        if (event.type === "printTaken" && at === hangs) isFound = true
         if (event.type === "cake") visit.byCakes += event.value
         if (event.type !== "heroHurt") continue
         const damage = Math.min(event.damage, health)
@@ -548,6 +560,15 @@ export const playRun = (setting: Setting) => {
             isBeaten: hunter.isBeaten,
           }
         : null,
+      print:
+        hangs === null
+          ? null
+          : {
+              by,
+              away: run.castle.rooms[hangs].away,
+              isSeen: here.has(hangs),
+              isFound,
+            },
     })
     if (next === run || setting.until === "hall") return false
     if (setting.until === "beaten") {
