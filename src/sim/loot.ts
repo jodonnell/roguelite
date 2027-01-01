@@ -142,6 +142,18 @@ export const cakeHealth = (run: Run): number => cakeWorth(run, CAKE_HEALTH)
 export const spillCake = (run: Run, x: number, y: number) =>
   spill(run, { look: "cake", value: cakeHealth(run) }, x, y)
 
+/** Puts a cake down that lies there from the start, with its foot at this place. */
+export const layCake = (run: Run, room: number, x: number, y: number) => {
+  run.rooms[room].loot.push({
+    ...createBody(x, y, CAKE_SIZE, CAKE_SIZE),
+    look: "cake",
+    value: cakeHealth(run),
+    age: 0,
+    isTaken: false,
+    over: null,
+  })
+}
+
 /** Nobody eats a cake who isn't hurt: it lies there for later. */
 export const isSpared = ({ hero, stats }: Run, { look }: Loot) =>
   look === "cake" && hero.health >= stats.health
