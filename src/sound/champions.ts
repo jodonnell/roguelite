@@ -101,6 +101,17 @@ export const championSounds = {
       click(synth, { pitch: 330 - i * 45, loud: 0.5, after, length: 0.07 })
     }
   },
+  /** Many small feet come running, from the other side of the gate that has just shut. */
+  followed(synth: Synth) {
+    for (const [i, after] of beats(8, 0.7).entries()) {
+      click(later(synth, 0.8), {
+        pitch: vary(i % 2 ? 196 : 165, 0.05),
+        loud: 0.16 + i * 0.03,
+        after,
+        length: 0.05,
+      })
+    }
+  },
   /** And up again, relieved. */
   gatesOpened(synth: Synth) {
     click(synth, { pitch: 330, loud: 0.42, length: 0.06 })

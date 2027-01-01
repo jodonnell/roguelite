@@ -184,12 +184,17 @@ export const createSiegeView = (): SiegeView => {
     line.text = what
     sinceLine = 0
   }
-  const enter = (run: Run) => {
-    shown = { run, at: run.at }
+  /** Each has a pane for each wave, and one wave more may have followed the hero. */
+  const hangGates = (run: Run) => {
     for (const { view } of gates) view.destroy({ children: true })
     const { siege } = run.rooms[run.at]
     gates = siege?.gates.map((gate) => createGate(gate, siege.count)) ?? []
     if (gates.length > 0) doorways.addChild(...gates.map(({ view }) => view))
+  }
+  const enter = (run: Run) => {
+    shown = { run, at: run.at }
+    hangGates(run)
+    const { siege } = run.rooms[run.at]
     down = siege?.state === "shut" ? 1 : 0
     sinceLine = 1000
   }
@@ -216,6 +221,10 @@ export const createSiegeView = (): SiegeView => {
       if (!siege) return
       for (const { type } of run.events) {
         if (type === "gatesShut") say("The gates are shut!")
+        if (type === "followed") {
+          hangGates(run)
+          say("You were followed!")
+        }
         if (type === "waveComes") {
           const isLast = siege.waves.length === 0
           const isSecond = siege.gates.length === 0

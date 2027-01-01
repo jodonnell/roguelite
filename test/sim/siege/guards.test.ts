@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
+import { LAST_PART } from "@/src/sim/parts"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
@@ -10,6 +11,14 @@ import { newRun, play, playUntil } from "../play"
 const RUNS = [0, 1, 2, 5].flatMap((gone) =>
   Array.from({ length: 15 }, (_, seed) => newRun({ gone, seed })),
 )
+/** And in the parts behind it. */
+const DEEPER = Array.from({ length: LAST_PART }, (_, before) =>
+  Array.from({ length: 12 }, (_, seed) =>
+    newRun({ gone: 12, seed, part: before + 1 }),
+  ),
+)
+const shutIn = ({ rooms }: Run) =>
+  rooms.filter(({ siege }) => siege?.gates.length)
 const guardsIn = ({ rooms }: Run) =>
   rooms.flatMap(({ siege }, room) => (siege?.isGuard ? [room] : []))
 
@@ -42,7 +51,30 @@ const fellAll = (run: Run) => {
   }
 }
 
-describe("the way to the first lord", () => {
+describe("the way to a lord", () => {
+  it("has halls that shut in every part behind the first, mostly two that nobody gets around", () => {
+    for (const runs of DEEPER) {
+      const counts = runs.map(
+        (run) =>
+          run.rooms.filter(
+            ({ siege }, room) => siege?.gates.length && !canGoAround(run, room),
+          ).length,
+      )
+      expect(Math.min(...counts)).toBeGreaterThan(0)
+      const twice = counts.filter((count) => count > 1)
+      expect(twice.length).toBeGreaterThan(runs.length / 2)
+    }
+  })
+
+  it("never has more than two that shut in one part", () => {
+    const late = Array.from({ length: 12 }, (_, seed) =>
+      newRun({ gone: 12, seed }),
+    )
+    for (const run of [...RUNS, ...late, ...DEEPER.flat()]) {
+      expect(shutIn(run).length).toBeLessThan(3)
+    }
+  })
+
   it("is guarded in nearly every castle, from the first one on", () => {
     const guarded = RUNS.filter((run) => guardsIn(run).length > 0)
     expect(guarded.length).toBeGreaterThan(RUNS.length * 0.9)
@@ -76,5 +108,43 @@ describe("the way to the first lord", () => {
         expect(cellAt(room.grid, left / CELL, bottom / CELL - 1)).toBe("empty")
       }
     }
+  })
+})
+
+describe("whoever was run past", () => {
+  const run = (isVisited: boolean) => {
+    const made = newRun({ gone: 5, seed: 3, part: 1 })
+    const [at] = guardsIn(made).slice(-1)
+    made.rooms.forEach((room, i) => {
+      if (i !== at) room.isVisited = isVisited
+    })
+    const room = comeIn(made, at)
+    const waves = room.siege?.waves.length ?? 0
+    playUntil(made, () => room.siege?.state === "shut")
+    return { made, room, waves }
+  }
+  const more = ({ room, waves }: ReturnType<typeof run>) =>
+    (room.siege?.waves.length ?? 0) - waves
+
+  it("joins the guards at the next hall that they shut", () => {
+    const ran = run(true)
+    expect(more(ran)).toBe(1)
+    expect(ran.made.events.some((e) => e.type === "followed")).toBe(true)
+  })
+
+  it("is nobody where the hero has beaten all on the way", () => {
+    expect(more(run(false))).toBe(0)
+  })
+
+  it("has to fall too before the gates open", () => {
+    const { made, room } = run(true)
+    const many = room.siege?.count ?? 0
+    let comings = 0
+    playUntil(made, () => {
+      if (made.events.some(({ type }) => type === "waveComes")) comings += 1
+      fellAll(made)
+      return room.siege?.state === "won"
+    })
+    expect(comings).toBe(many - 1)
   })
 })
