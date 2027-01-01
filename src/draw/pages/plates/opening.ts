@@ -2,6 +2,7 @@ import { fan, shards } from "@/src/draw/glass/cuts"
 import { box, ellipse } from "@/src/draw/glass/shapes"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { Plate } from "./plate"
+import { starAt } from "./wall"
 
 const SUN = { x: 960, y: 520 }
 const RINGS: readonly (readonly [number, readonly string[], number])[] = [
@@ -61,14 +62,12 @@ export const opening: Plate = {
       [210, 610, 13],
       [1760, 620, 12],
     ]) {
-      on("stars")(
-        Array.from({ length: 8 }, (_, i) => {
-          const far = i % 2 ? size * 0.42 : size * 1.4
-          const turn = (i / 8) * Math.PI * 2
-          return [x + Math.sin(turn) * far, y - Math.cos(turn) * far]
-        }).flat(),
-        { colors: ["#fff3c4"], light: 1.2, unlit: 0.5, lead: 2 },
-      )
+      on("stars")(starAt(x, y, size), {
+        colors: ["#fff3c4"],
+        light: 1.2,
+        unlit: 0.5,
+        lead: 2,
+      })
     }
   },
 }
