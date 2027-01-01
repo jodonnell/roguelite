@@ -65,7 +65,10 @@ if (process.argv[2] === "plan") {
 } else if (process.argv[2] === "format") {
   const files = code.filter((path) => path.endsWith(".ts") && existsSync(path))
   // Another version or other rules may want all of them in another way.
-  if (!code.every(isImported)) run("npm", "run", "format:check")
+  const isOther = code.some((path) =>
+    /^(package|\.(prettier|editorconfig))/.test(path),
+  )
+  if (isOther) run("npm", "run", "format:check")
   if (files.length > 0) run("prettier", "-c", ...files)
 } else if (code.length > 0) {
   console.log(`Without ${left.length} long files of tests.`)
