@@ -45,7 +45,7 @@ const climb = (ground: string): Sung[] => {
       after: 0,
       seconds: STEP * 2 + STAYS * 0.8,
       note: low,
-      loud: [0.5, 0.7, 0.4, 0],
+      loud: [0.28, 0.38, 0.22, 0],
       lifts: 0.8,
     },
     {
@@ -53,7 +53,7 @@ const climb = (ground: string): Sung[] => {
       after: 0,
       seconds: STEP,
       note: first,
-      loud: [0.62, 0.7],
+      loud: [0.34, 0.39],
       bites: 0.05,
     },
     {
@@ -61,7 +61,7 @@ const climb = (ground: string): Sung[] => {
       after: STEP,
       seconds: STEP,
       note: second,
-      loud: [0.7, 0.8],
+      loud: [0.39, 0.44],
       isBound: true,
     },
     {
@@ -69,7 +69,7 @@ const climb = (ground: string): Sung[] => {
       after: STEP * 2,
       seconds: STAYS,
       note: top,
-      loud: [0.85, 0.95, 0.6, 0.25, 0],
+      loud: [0.47, 0.52, 0.33, 0.14, 0],
       isBound: true,
       slides: 0.09,
       lifts: 0.9,
