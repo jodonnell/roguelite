@@ -1,3 +1,4 @@
+import { isOnTheRun } from "./fun/lucky"
 import { middleOf } from "@/src/sim/body"
 import { boxOf, type Direction, overlaps } from "./body"
 import { moveOut } from "./candles/lodger"
@@ -404,6 +405,7 @@ export const touchFoes = (run: Run) => {
     const { touch, steals, isHarmless } = natureOf(foe)
     if (isHarmless?.(foe) || foe.isAsleep) continue
     if (foe.dazedSteps > 0 || foe.heldSteps > 0) continue
+    if (isOnTheRun(run, foe)) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

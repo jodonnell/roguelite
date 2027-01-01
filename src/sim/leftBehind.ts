@@ -1,5 +1,6 @@
 import type { Feller } from "./feller"
 import type { FoeName } from "./foes"
+import type { HeroName } from "./heroes"
 import { CELL } from "./grid"
 import type { Keeper } from "./random"
 import { draw } from "./random"
@@ -23,7 +24,13 @@ export type Left = Readonly<{
   /** The kinds of foes that have felled one of them, the last of all first. */
   grudges?: readonly FoeName[]
   /** Who went last, and what felled that one, if anything did. */
-  last?: Readonly<{ name: string; felledBy: Feller | null }>
+  last?: Readonly<{
+    name: string
+    felledBy: Feller | null
+    /** What it was, and the gold that was lost with it. */
+    hero?: HeroName
+    lost?: number
+  }>
 }>
 
 type Place = Readonly<{ x: number; y: number }>

@@ -311,7 +311,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
 export const leftOf = ({ family }: Legacy): Left | undefined => {
   const last = family.at(-1)
   if (!last) return undefined
-  const { hasWon, castle } = last
+  const { hasWon, castle, hero, lost } = last
   const fellers = family
     .toReversed()
     .flatMap(({ felledBy }) => (felledBy?.type === "foe" ? felledBy.kind : []))
@@ -319,7 +319,7 @@ export const leftOf = ({ family }: Legacy): Left | undefined => {
     hasWon,
     castle,
     grudges: [...new Set(fellers)],
-    last: { name: last.name, felledBy: last.felledBy ?? null },
+    last: { name: last.name, felledBy: last.felledBy ?? null, hero, lost },
   }
 }
 

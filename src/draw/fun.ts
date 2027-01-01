@@ -3,6 +3,7 @@ import { type Bait, COUNTS_HANDFUL, countOf } from "@/src/sim/fun/bait"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { createPart } from "./glass/part"
+import { KEEPSAKES } from "./hunter/keepsakes"
 import { lootGlass } from "./things/loot"
 import { words } from "./words"
 
@@ -29,7 +30,6 @@ const HEAP = [
   [0, -56],
 ] as const
 const COINS_IN_HANDFUL = 3
-const OVER = 100
 
 const createHeap = () => {
   const coins = HEAP.map(([x, y], i) => {
@@ -52,11 +52,55 @@ const createHeap = () => {
   }
 }
 
+/** Whoever says something, and how far over its feet that is written. */
+const speakerOf = ({ fun, hunter, hero, at, rooms }: Run) => {
+  const who = fun?.said?.who
+  const lucky = fun?.lucky
+  if (who === "hunter" && hunter?.room === at)
+    return { body: hunter.foe, over: HUNTER_OVER }
+  const foe = rooms[at].foes.find(({ id }) => id === lucky?.id)
+  if (who === "lucky" && foe) return { body: foe, over: HAT_OVER }
+  return who === "hero" ? { body: hero, over: HERO_OVER } : null
+}
+
+const HUNTER_OVER = 162
+const HAT_OVER = 120
+const HERO_OVER = 90
+const HAT_SIZE = 0.72
+
+/** The hat of the last heir, on the head of somebody else. */
+const createHat = () => {
+  const view = new Container()
+  let shown: string | null = null
+  return {
+    view,
+    draw(run: Run, alpha: number) {
+      const lucky = run.fun?.lucky
+      const foe = run.rooms[run.at].foes.find(({ id }) => id === lucky?.id)
+      view.visible = !!lucky && !!foe
+      if (!lucky || !foe) return
+      if (shown !== lucky.hat) {
+        for (const old of view.removeChildren()) old.destroy()
+        view.addChild(createPart(KEEPSAKES[lucky.hat]).view)
+        shown = lucky.hat
+      }
+      const { x, y } = placeOf(foe, alpha)
+      const time = run.step + alpha
+      const isRunning = lucky.mood === "flees"
+      const hop = isRunning ? Math.abs(Math.sin(time * 0.3)) * 16 : 0
+      view.position.set(x, y - foe.height - hop)
+      view.rotation = Math.sin(time * (isRunning ? 0.3 : 0.05)) * 0.12
+      view.scale.set(HAT_SIZE * foe.facing, HAT_SIZE)
+    },
+  }
+}
+
 export const createFunView = () => {
   const heap = createHeap()
+  const hat = createHat()
   const said = words("", 0, 0, { size: 48, color: "#ffe9a8", hasEdge: true })
   const count = words("", 0, 0, { size: 64, color: "#ffc43c", hasEdge: true })
-  const view = new Container({ children: [heap.view, count, said] })
+  const view = new Container({ children: [heap.view, hat.view, count, said] })
   view.visible = false
 
   return {
@@ -68,18 +112,19 @@ export const createFunView = () => {
       const bait = fun.bait?.room === run.at ? fun.bait : null
       heap.view.visible = bait !== null
       if (bait) heap.draw(bait)
-      const foe = hunter?.room === run.at ? hunter.foe : null
-      const over = foe && placeOf(foe, alpha)
-      const top = over && foe ? over.y - foe.height - OVER : 0
-      count.visible = !!over && bait?.counted != null
-      if (over && bait) {
+      hat.draw(run, alpha)
+      count.visible = bait?.counted != null && hunter?.room === run.at
+      if (hunter && bait) {
+        const { x, y } = placeOf(hunter.foe, alpha)
         count.text = String(countOf(bait))
-        count.position.set(over.x, top)
+        count.position.set(x, y - hunter.foe.height - HUNTER_OVER + 62)
       }
-      said.visible = !!over && fun.said !== null
-      if (over && fun.said) {
+      const speaker = speakerOf(run)
+      said.visible = speaker !== null
+      if (speaker && fun.said) {
+        const { x, y } = placeOf(speaker.body, alpha)
         said.text = fun.said.text
-        said.position.set(over.x, top - 62)
+        said.position.set(x, y - speaker.body.height - speaker.over)
       }
     },
   }

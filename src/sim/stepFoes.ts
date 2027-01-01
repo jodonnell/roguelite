@@ -17,6 +17,7 @@ import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
+import { runsOff } from "./fun/lucky"
 import { isHunter } from "./hunter/hunter"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
@@ -218,6 +219,7 @@ const wakeOn = (foe: Foe) => {
 
 const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
+  if (run.fun && runsOff(run, foe)) return
   if (lagsInFlour(foe)) return
   const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
   // One with a crown lies on the floor as long as it sees stars.

@@ -1,16 +1,21 @@
 import type { Run } from "@/src/sim/state"
 import type { Bait } from "./bait"
+import type { Lucky } from "./lucky"
 
 /*
  * Ideas that are only tried out: see docs/reports/fun.md. Each is there only with its
  * name in the address, as in /?debug&fun=bait, and the plain game knows none of them.
  */
 
-const funNames = ["bait"] as const
+const funNames = ["bait", "lucky"] as const
 export type FunName = (typeof funNames)[number]
 
 /** A word over somebody's head, for so many steps more. */
-type Said = Readonly<{ who: "hunter"; text: string; steps: number }>
+type Said = Readonly<{
+  who: "hunter" | "lucky" | "hero"
+  text: string
+  steps: number
+}>
 
 export type Fun = {
   name: FunName
@@ -19,6 +24,7 @@ export type Fun = {
   kneels: number
   had: number
   bait: Bait | null
+  lucky: Lucky | null
 }
 
 export const isFunName = (name: string | null): name is FunName =>
@@ -30,6 +36,7 @@ export const createFun = (name: FunName): Fun => ({
   kneels: 0,
   had: 0,
   bait: null,
+  lucky: null,
 })
 
 export const say = (fun: Fun, who: Said["who"], text: string, steps = 90) => {
@@ -43,4 +50,12 @@ export const tell = (
   { x, y }: Readonly<{ x: number; y: number }> = run.hero,
 ) => run.events.push({ type: "fun", what, x, y })
 
-export type FunWhat = "drops" | "counts" | "loses count" | "furious" | "fed"
+export type FunWhat =
+  | "drops"
+  | "counts"
+  | "loses count"
+  | "furious"
+  | "fed"
+  | "gasps"
+  | "slams"
+  | "avenged"
