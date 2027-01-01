@@ -29,7 +29,7 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1000
+const HEALTH = 1120
 export const PHASES: readonly Phase[] = [
   { from: 1, pace: 1, course: ["hears"], fury: 1 },
   { from: 0.72, pace: 0.88, course: ["sheep", "hears", "hears"], fury: 1.1 },
@@ -70,9 +70,9 @@ const WONDERS = 8
 const STIRRED = 0.6
 const NEAR = 4.6 * CELL
 /** Blows do so much while he is up, has his ear at one, hangs on his pole, or lies open. */
-const SOFT = { up: 0.3, ear: 1.1, rest: 0.85, open: 2 }
+const SOFT = { up: 0.3, ear: 1.1, rest: 1, open: 2 }
 /** A bang in the ear is as bad from a light hand as from a heavy one. */
-const EAR_HURTS = 100
+const EAR_HURTS = 160
 const AFAR = 0.3
 /** Right at his feet he rather takes the crook. */
 const AT_HIS_FEET = 3.2 * CELL
