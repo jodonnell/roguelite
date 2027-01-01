@@ -10,6 +10,7 @@ import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createPart } from "@/src/draw/glass/part"
 import { washing } from "@/src/draw/furniture/washBasket"
+import { kinMore, kinTitle } from "@/src/draw/kin/ends"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { createRays } from "@/src/draw/moments/rays"
@@ -29,6 +30,7 @@ import { featOf } from "./feat"
 import { deedLine, lordName } from "@/src/draw/revenge/names"
 import { deedOf } from "@/src/sim/revenge/memory"
 import { homeLine, lineOf, wonLine } from "./felledLines"
+import { whatDidIt } from "./whatDidIt"
 import type { Hands, Page } from "./page"
 import {
   FAMILY_PANES,
@@ -253,12 +255,14 @@ const createTale = (run: Run, legacy: Legacy) => {
   // This is what the next one will hear of.
   const grudge = deed && meansIt(lordName(deed.by))
   const more =
+    kinMore(run) ??
     grudge ??
     told ??
     feat ??
     (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const isFallen = ending === "fallen"
+  const plainly = isFallen ? whatDidIt(run) : null
   const gold = isFallen
     ? createHeaps(legacy.family[legacy.family.length - 1], legacy.luck)
     : createBrought(run, legacy)
@@ -276,6 +280,9 @@ const createTale = (run: Run, legacy: Legacy) => {
           ]),
       fitTo(say(of, 0, 0, { ...bare, size: 27, color: SEA }), 450),
       createEnd(hasWon || isSafe ? null : felledBy, says, !!deed),
+      ...(plainly
+        ? [fitTo(say(plainly, 0, 0, { ...bare, size: 27, color: CREAM }), WIDE)]
+        : []),
       fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
       fitTo(
         say(more, 0, 0, {
@@ -385,11 +392,12 @@ export const createSummaryPage = (hands: Hands): Page => {
       pop.set(0)
       const hasWon = run.ending === "won"
       const { heir } = run
-      title.text = hasWon
+      const named = hasWon
         ? "The castle is quiet at last"
         : run.ending === "home"
           ? `${heir.name} is home again`
           : `Here ends the tale of ${heir.name}`
+      title.text = kinTitle(run) ?? named
       for (const child of stand.removeChildren())
         child.destroy({ children: true })
       last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })

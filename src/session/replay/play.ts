@@ -2,6 +2,7 @@ import { onward } from "@/src/sim/descent"
 import type { Input } from "@/src/sim/input"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { readBack } from "@/src/sim/writeDown"
 import { checksumOf } from "./checksum"
 import { readTape, unpackStep } from "./pack"
 import { fromPlain } from "./plain"
@@ -29,7 +30,7 @@ export const createPlayer = (replay: Replay): Player => {
   let run: Run =
     "options" in start
       ? startRun(fromPlain(start.options))
-      : fromPlain(start.run)
+      : (readBack(start.run) as Run)
   const tape = readTape(replay.tape).map(([packed, count]) => ({
     count,
     ...unpackStep(keys, packed),

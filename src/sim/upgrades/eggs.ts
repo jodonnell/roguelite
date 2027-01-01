@@ -25,7 +25,7 @@ const HATCHING: Readonly<Record<HeroName, readonly [string, string]>> = {
   angler: ["The Moat Angler", "Mind the boat on the stairs."],
 }
 /** The first is in reach after some three heirs, and the last is far out. */
-const PRICES = [450, 900, 1500, 2300, 3300, 4300, 5300, 6300, 7300]
+const PRICES = [450, 1000, 1800, 3000, 4500, 6000, 7500, 9000, 10_500]
 
 export const isFirst = (hero: HeroName): boolean =>
   (FIRST_HEROES as readonly HeroName[]).includes(hero)

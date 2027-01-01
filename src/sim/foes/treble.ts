@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
@@ -128,7 +129,7 @@ export const isHighNow = ({ aimY, moodSteps }: Foe): boolean =>
 /** Topples about the edge of her foot. `aimX` is how far that has moved her. */
 const topple = (foe: Foe) => {
   const lean = leanOf(foe)
-  const [across, up] = [Math.sin(lean), Math.cos(lean)]
+  const [across, up] = [sinOf(lean), cosOf(lean)]
   foe.width = WIDTH * up + HEIGHT * across
   foe.height = HEIGHT * up + WIDTH * across
   const moved = ((HEIGHT * across + WIDTH * (1 - up)) / 2) * foe.facing
@@ -237,7 +238,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
       const top = him.y - him.height
       foe.vx = left > 0 ? (him.x - foe.x) / left : 0
       const part = Math.min(1, foe.moodSteps / JUMP_STEPS)
-      const over = Math.sin(part * Math.PI) * CELL
+      const over = sinOf(part * Math.PI) * CELL
       const to = him.y + (top - him.y) * part - over
       foe.vy = to - foe.y
     },

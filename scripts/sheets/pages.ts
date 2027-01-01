@@ -100,6 +100,7 @@ export const layPages = async (
     ...run,
     ending: "fallen",
     felledBy: { type: "foe", kind: "vespergilt", isChampion: false },
+    felledWith: "florin",
   }
   run.gear.prints = [
     { piece: "knockerCap", tier: 0 },

@@ -9,7 +9,8 @@ import type { Run } from "@/src/sim/state"
 import { disc, eyes } from "../foes/pieces"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart, preloadGlass } from "../glass/part"
-import { DANGER, withHalo } from "../shots/shotView"
+import { DANGER } from "../danger/hot"
+import { withHalo } from "../shots/shotView"
 
 const TOOTH = 24
 const GUM = 24
