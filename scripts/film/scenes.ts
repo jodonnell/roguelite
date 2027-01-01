@@ -82,6 +82,7 @@ import { heapFilms } from "./heaps"
 import { kinFilms } from "./kin"
 import { paceFilms } from "./pace"
 import { luckyFilms } from "./luckyOne"
+import { promiseFilms } from "./promises"
 import { doorwardFights } from "./doorward"
 import { beekeeperFilms } from "./beekeeper"
 import { warhorseFilms } from "./warhorse"
@@ -1268,6 +1269,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...kinFilms,
   ...paceFilms,
   ...luckyFilms,
+  ...promiseFilms,
   ...belowStairs,
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
