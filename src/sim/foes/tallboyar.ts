@@ -29,7 +29,7 @@ import {
   tallOf,
 } from "./tallboyarBody"
 
-const HEALTH = 740
+const HEALTH = 860
 
 /** He opens his eyes, one pair after the other, from the floor to his hat. */
 export const WAKE_STEPS = 110
@@ -74,7 +74,9 @@ const choose = (foe: Foe, run: Run, tall: Tall): AttackName => {
   const all = KNOWN[tall.storey].filter(
     (name) => suits(name) && name !== foe.solo,
   )
-  return all.length > 0 ? all[draw(run, all.length)] : "drops"
+  if (all.length > 0) return all[draw(run, all.length)]
+  // Who stands on nothing of his has little to fear from a drawer, but all from mothballs.
+  return tall.storey > 0 ? "leans" : "drops"
 }
 
 /** His breath is gone, and he does nothing for a while. */
@@ -290,7 +292,7 @@ export const tallboyar: FoeKind = {
   height: LOCKS[0].height,
   health: HEALTH,
   weight: 1000,
-  touch: 34,
+  touch: 42,
   gold: 220,
   isBoss: true,
   flies: true,
