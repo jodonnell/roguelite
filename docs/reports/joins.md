@@ -79,3 +79,16 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
 
 ![The Butlerfly under too many plates](../shots/joins/6-butlerfly.jpg)
 ![The Landing, before and after](../shots/joins/7-the-landing.jpg)
+
+- **own-grandmother:** stepping back out of a blow turns her blade gold, and the answer bites half again as hard. A step back from nobody
+  earns a plain lunge only. Her card says now that she can swing.
+  - _Doubt:_ she is weaker on the whole: bots win 33% of her fights with lords instead of 44%, and 25% instead of 75% against the pair.
+- **part-1, Below Stairs:** it begins gently and fills up with each heir, instead of being full from the third on. The Crumbailiff bowls a
+  Sloshpot at you, which you can strike back into his pie, and a Candleback spills its candle where it falls. Five halls hide a small secret.
+  - _Doubt:_ who only runs gets through more often: 87% of the young heirs instead of 74%.
+- **own-beekeeper:** bees only count where she has dabbed honey, which she does from near. With honey on a foe, her bees take its blow and strike
+  back as one. Then she has to fetch them. She has more color, and bigger bees.
+  - _Doubt:_ nobody knows whether one finds out that honey comes first. Bots got no better with her at the Tallboyar and the Hundredwight.
+
+![Below Stairs: fireworks, a bowled Sloshpot, a ham and a spilled candle](../shots/joins/8-below-stairs.jpg)
+![The beekeeper struck at, before and after](../shots/joins/9-beekeeper.jpg)
