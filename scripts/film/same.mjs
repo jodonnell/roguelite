@@ -15,6 +15,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { isMainThread, parentPort, Worker } from "node:worker_threads"
+import { canon } from "../rename/canon.mjs"
 
 const kept = fileURLToPath(
   new URL("../../node_modules/.cache/films.json", import.meta.url),
@@ -46,10 +47,10 @@ const tell = async () => {
     hash.update(JSON.stringify([steps, skips, paints, isFirst, hasThorns]))
     const look = (isWhole) => {
       const { screen } = game
-      hash.update(screen.name)
+      hash.update(canon(screen.name))
       if (screen.name !== "run") return
-      hash.update(JSON.stringify(screen.run.events))
-      if (isWhole) hash.update(writeDown(screen.run))
+      hash.update(canon(JSON.stringify(screen.run.events)))
+      if (isWhole) hash.update(canon(writeDown(screen.run)))
     }
     const go = (at) => {
       scene.step(NO_BUTTONS, at)
@@ -88,7 +89,7 @@ const ask = async () => {
       worker.on("error", fail).on("exit", done)
       worker.on("message", (told) => {
         if (told.names) names ??= [...told.names]
-        else prints[told.name] = told.print
+        else prints[canon(told.name)] = told.print
         worker.postMessage(names.shift() ?? null)
       })
     })

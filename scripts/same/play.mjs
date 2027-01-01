@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto"
 import { pathToFileURL } from "node:url"
 import { parentPort, workerData } from "node:worker_threads"
+import { canon } from "../rename/canon.mjs"
 
 const load = (path) => import(pathToFileURL(`${workerData.root}/${path}`).href)
 const { begin } = await load("test/tester/tryRun.ts")
@@ -57,14 +58,19 @@ const play = (job) => {
     }
     const input = hands(run)
     step(run, input)
-    hash.update(JSON.stringify([input, run.events]))
+    hash.update(canon(JSON.stringify([input, run.events])))
     const { template } = run.castle.rooms[run.at]
     seen.add(`room ${template}`)
     for (const { kind } of run.rooms[run.at].foes) seen.add(`foe ${kind}`)
     for (const { kind } of run.rooms[run.at].pieces)
       seen.add(`furniture ${kind}`)
     if (i % EACH === EACH - 1 || i === steps - 1) {
-      marks.push(hash.update(writeDown(run)).copy().digest("hex"))
+      marks.push(
+        hash
+          .update(canon(writeDown(run)))
+          .copy()
+          .digest("hex"),
+      )
     }
     const next = goOn(run)
     if (next === run) continue
@@ -73,7 +79,7 @@ const play = (job) => {
     run = next
     hands = HANDS[job.hands](keeper, run)
   }
-  marks.push(hash.update(writeDown(run)).digest("hex"))
+  marks.push(hash.update(canon(writeDown(run))).digest("hex"))
   return { marks, seen: [...seen], steps: run.step }
 }
 

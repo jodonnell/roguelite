@@ -15,6 +15,7 @@ import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { registerHooks } from "node:module"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { Script } from "node:vm"
+import { canon } from "../rename/canon.mjs"
 
 const root = fileURLToPath(new URL("../..", import.meta.url))
 const kept = `${root}node_modules/.cache/prints.json`
@@ -96,7 +97,9 @@ const tell = (value, depth = 0, above = []) => {
   if (typeof value === "bigint" || typeof value === "symbol")
     return String(value)
   if (typeof value !== "object" || value === null) {
-    return Object.is(value, -0) ? "0" : (JSON.stringify(value) ?? "nothing")
+    return Object.is(value, -0)
+      ? "0"
+      : canon(JSON.stringify(value) ?? "nothing")
   }
   if (above.includes(value)) return "itself"
   const all = [...above, value]
@@ -109,8 +112,9 @@ const tell = (value, depth = 0, above = []) => {
   }
   const parts = Object.keys(value)
     .filter((key) => value[key] !== undefined)
-    .toSorted()
-  return `{${parts.map((key) => `${key}:${tell(value[key], depth, all)}`).join()}}`
+    .map((key) => [canon(key), key])
+    .toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  return `{${parts.map(([name, key]) => `${name}:${tell(value[key], depth, all)}`).join()}}`
 }
 
 process.on("unhandledRejection", () => {})
@@ -128,7 +132,8 @@ const prints = {}
 for (const file of [...files.keys()].toSorted()) {
   for (const [name, value] of Object.entries(files.get(file))) {
     const print = createHash("sha256").update(tell(value)).digest("hex")
-    prints[`${file} ${name}`] = print.slice(0, 16)
+    const at = canon(`${file} ${name}`)
+    prints[at] = [...(prints[at] ?? []), print.slice(0, 16)].toSorted()
   }
 }
 const count = `${Object.keys(prints).length} prints of ${files.size} files`
@@ -143,7 +148,7 @@ const { prints: before, unread: unreadBefore } = JSON.parse(
   readFileSync(kept, "utf8"),
 )
 const changed = Object.keys(before).filter(
-  (name) => name in prints && prints[name] !== before[name],
+  (name) => name in prints && `${prints[name]}` !== `${before[name]}`,
 )
 const list = (title, names) =>
   names.length > 0 && console.log(`${title}:\n  ${names.join("\n  ")}`)
