@@ -13,7 +13,7 @@ export const footedPurse: Upgrade = {
   place: 1,
   levels: 5,
   cost: 600,
-  growth: 1.6,
+  growth: 1.5,
   change(stats, level) {
     stats.homeShare += STEP * level
   },
