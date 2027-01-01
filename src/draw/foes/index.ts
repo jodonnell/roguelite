@@ -18,6 +18,7 @@ import { gavelkind } from "./gavelkind"
 import { hatboa } from "./hatboa"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
+import { insomniarch } from "./insomniarch"
 import { inglecrook } from "./inglecrook"
 import { hushpuppet } from "./hushpuppet"
 import { leaflet } from "./leaflet"
@@ -64,6 +65,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   huffkin,
   hundredwight,
   inglecrook,
+  insomniarch,
   hushpuppet,
   leaflet,
   lonesole,

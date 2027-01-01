@@ -309,6 +309,15 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
   },
   // Its back gives way bone by bone, and its hat comes down last.
+  // All of him sinks into the floor as into a pillow, but his ears are of brass.
+  insomniarch: {
+    most: "sinks",
+    but: {
+      clatters: ["farHorn", "nearHorn", "crown"],
+      sails: ["cap", "mask"],
+    },
+    apart: 3,
+  },
   lumbago: {
     most: "topples",
     but: {

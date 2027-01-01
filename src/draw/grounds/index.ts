@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { circumspect } from "./circumspect"
 import { crumbailiff } from "./crumbailiff"
 import { gavelkind } from "./gavelkind"
+import { insomniarch } from "./insomniarch"
 import { hushpuppet } from "./hushpuppet"
 import { lumbago } from "./lumbago"
 import type { Ground } from "./ground"
@@ -24,6 +25,7 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
   gavelkind,
   inglecrook,
+  insomniarch,
   hushpuppet,
   lumbago,
   hatboa,

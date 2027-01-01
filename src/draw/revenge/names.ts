@@ -65,6 +65,12 @@ const NAMES: {
     pots: ["Swept up", "chimney exit"],
     string: ["Kettled", "kettles on a string"],
   },
+  insomniarch: {
+    snuff: ["Snuffed out", "candle snuffer"],
+    crook: ["Hooked", "sheep hook"],
+    sheep: ["Counted out", "counted sheep"],
+    clocks: ["Rung up", "alarm clocks"],
+  },
   stenotaph: {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],

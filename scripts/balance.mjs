@@ -246,6 +246,7 @@ const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))
 const BOSSES = [
   "bellChamber",
   "organLoft",
+  "wakingRoom",
   "dryingLoft",
   "topDrawer",
   "weighHouse",

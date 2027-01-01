@@ -63,6 +63,14 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     ],
     pleased: ["I did say no to #, too.", "Tell #: it isn't you, it's me."],
   },
+  insomniarch: {
+    comes: [
+      "I heard #. Then they heard my",
+      "# was loud, too. Shh. My",
+      "# is asleep now. That was my",
+    ],
+    pleased: ["# slept so well after that.", "Tell # I envy them."],
+  },
   stenotaph: {
     comes: [
       "See under #: my",

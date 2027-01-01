@@ -9,6 +9,7 @@ import type { Hoard } from "@/src/sim/hunter/hoard"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Flight } from "./bridegoneWays"
+import type { Vigil } from "./insomniarchEars"
 import type { Idea } from "./eiderdowagerIdeas"
 import type { Heft } from "./hundredwightHeft"
 import type { IdeaName } from "@/src/sim/ideas"
@@ -121,6 +122,8 @@ export type Foe = Body & {
   hollow?: Hollow
   /** Where the Bridegone runs, and what he drags behind him. It is never changed in place. */
   flight?: Flight
+  /** What the Insomniarch hears. It is never changed in place. */
+  vigil?: Vigil
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
   /** And what it holds of the family's. It is never changed in place either. */

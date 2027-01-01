@@ -303,6 +303,25 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(lining, 25),
   ],
+  /** His nightcap, with the crown on it. */
+  insomniarch: ([, brass, cap, , gold]) => [
+    {
+      points: [
+        -16, -3, -13, -22, -2, -38, 16, -42, 31, -30, 35, -14, 28, -13, 22, -26,
+        10, -28, 15, -14, 16, -3,
+      ],
+      colors: [cap],
+      outer: 4,
+      light: 1.15,
+    },
+    disc(32, -11, 6, 6, gold, { outer: 3.5, light: 1.2 }),
+    {
+      points: [-18, 0, -21, -15, -10, -8, 0, -18, 10, -8, 21, -15, 18, 0],
+      colors: [brass],
+      outer: 4,
+      light: 1.2,
+    },
+  ],
   hundredwight: ([iron, , brass, moon]) => [
     disc(0, -30, 9, 8, brass, { outer: 4, light: 1.2 }),
     {

@@ -97,6 +97,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "That was the last step. It was a small one.",
     "% showed it the boot.",
   ],
+  insomniarch: [
+    "The Insomniarch is asleep. Do close the door softly.",
+    "He got to three sheep. It was his best night yet.",
+    "Three hundred years awake, and then somebody was quiet.",
+  ],
   lumbago: [
     "The Lumbago lay down flat, on doctor's orders.",
     "% put its back out, and then its light.",

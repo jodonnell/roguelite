@@ -44,6 +44,7 @@ import { createLecternsView } from "./lecterns"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
+import { createSnufferView } from "./snuffer"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
 import { createLuckyView } from "./lucky/view"
@@ -205,6 +206,7 @@ export const createView = (
     createKettlesView(),
     createRunawaysView(),
     foes,
+    createSnufferView(),
     createConjuredView(),
     friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },

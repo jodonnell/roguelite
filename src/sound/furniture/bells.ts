@@ -34,6 +34,11 @@ export const bells: Sounds = {
     knock(synth, { pitch: 330, loud: 0.34 })
     ring("A5", 0.5)(synth)
   },
+  /** A loose board. In this room it is the loudest thing there is. */
+  "creaker creaks"(synth) {
+    creak(synth, { from: vary(150, 0.06), to: 236, length: 0.16, loud: 0.3 })
+    knock(synth, { pitch: 210, after: 0.14, loud: 0.16 })
+  },
   "supperBell rings": (synth) => {
     // Shaken by its handle, and in earnest.
     for (const after of [0, 0.13, 0.26, 0.39]) {

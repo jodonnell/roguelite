@@ -16,6 +16,8 @@ export const DOWN = ["#fff6dc", "#fff0e6", WHITE]
 export const INK_COLORS = ["#7a3ff0", "#9a6aff", "#5a2ac8"]
 
 export const SHOT_COLORS = {
+  alarm: ["#ffc860", "#fff4dc", "#ff7a3a"],
+  sheep: ["#fffdf2", "#eee6ff", "#cfdcff"],
   ball: INK_COLORS,
   bell: GOLD,
   blot: INK_COLORS,

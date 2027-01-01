@@ -26,6 +26,7 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   dandelord: "cloth",
   dingle: "bell",
   eavesdropper: "cloth",
+  insomniarch: "cloth",
   eiderdowager: "cloth",
   fortywink: "cloth",
   gavelkind: "wood",

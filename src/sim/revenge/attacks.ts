@@ -80,6 +80,7 @@ const LORDS = {
     // He has to get to the chimneys first, and begins with the string short.
     instead: { pots: "boots", string: "feet" },
   },
+  insomniarch: { known: ["snuff", "crook", "sheep", "clocks"] },
   stenotaph: {
     known: [
       "stamp",
