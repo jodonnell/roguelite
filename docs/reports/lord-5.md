@@ -28,10 +28,9 @@ when she had more health, and not timed again; the Stenotaph took about 125). Sh
   Bellguard takes 61: he is slow with the Stenotaph too. In the longest wait, on average, Foxglove couldn't hurt her for 3.1 seconds, and the Grandmother and the Bellguard got little done for 3.9.
 - The Warhorse wins from afar too (3 of 3), as the charge carries them in. The Grandmother won 1 of 3. Three fights for each hero say little: these swing a lot.
 - She has the music of the Bridegone and Huffkin ("heels"): one says something, and another repeats it. She has no second ideas for a later fight, as some lords have.
-- `npm run film` turns the clock of a run back to step 60, so a bot that played before stands about blindly for a while. My films ask it not to (`isFirst`);
-  other films of bots that play on may suffer from it.
+- `npm run film` turns the clock of a run back to step 60, so a bot that played before stands about blindly for a while. Mine ask it not to (`isFirst`); others may suffer.
 
-**Changed in what others share:** one line each in the lists of foes, rooms, furniture, shots, sounds, doors, windows and texts; `others` of part 5 in `parts.ts`;
+**Changed in what others share** (in the same commits as the lord, not in ones of their own): a line in the lists of foes, rooms, furniture, shots, sounds, doors, windows and texts; `others` of part 5 in `parts.ts`;
 `will` in `foe.ts`; "wax" in `madeOf.ts`; and in `test/bot/` a few lines that let bots read her pages (`notary.ts`).
 
 **For AGENTS.md** (I changed nothing there)
