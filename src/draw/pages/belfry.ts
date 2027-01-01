@@ -9,7 +9,7 @@ import {
 import type { Ancestor } from "@/src/sim/legacy"
 import { clamp01, mix, smooth } from "@/src/draw/between"
 import { createLines, type Line, nameLine } from "@/src/draw/belfry/lines"
-import { type Slot, slotsFor } from "@/src/draw/belfry/slots"
+import { inBell, type Slot, slotsFor } from "@/src/draw/belfry/slots"
 import {
   bellWords,
   firstOf,
@@ -248,11 +248,10 @@ export const createBelfryPage = (hands: Hands): Page => {
       lines = new Map(
         now.beats.map((beat) => [beat, linesOf(beat, now, family)]),
       )
-      const before = family.slice(0, -1)
+      const before = inBell(family.slice(0, -1), now.told)
       const arrivals = arrivalsOf(now)
       const slots = slotsFor(before.length)
-      const out = before.length - slots.length
-      all = before.slice(out).map((who, i) => ({
+      all = before.map((who, i) => ({
         who,
         slot: slots[i],
         ...createPane(who, slots[i]),

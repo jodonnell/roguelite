@@ -25,6 +25,19 @@ const blocksOf = (size: number): readonly (readonly number[])[] => {
     : whole
 }
 
+/**
+ * Those who have a place in it. If there are too many, the eldest go without, but never
+ * those who are told of.
+ */
+export const inBell = <One>(family: readonly One[], told: readonly One[]) => {
+  let without = Math.max(0, family.length - BELL_PANES)
+  return family.filter((one) => {
+    if (without === 0 || told.includes(one)) return true
+    without -= 1
+    return false
+  })
+}
+
 const SIZES = [4, 3, 2, 1] as const
 
 /**
