@@ -22,6 +22,13 @@ export const PLUMES: Readonly<Record<Plume, string>> = {
 /** How far the one before it has to be lit for most. */
 const LIT_FIRST = 2
 
+/**
+ * What lies farther out is dearer than it says itself, and so is each further step of the
+ * same thing. Nothing else changes a price, so one can see it coming and save for it.
+ */
+const FARTHER = 0.08
+const FURTHER = { each: 0.15, steeper: 1.3 }
+
 const names = Object.keys(upgrades) as UpgradeName[]
 const upgradeOf = (name: UpgradeName): Upgrade => upgrades[name]
 
@@ -31,6 +38,14 @@ export const branchOf = (name: UpgradeName): Branch => upgradeOf(name).branch
 export const heroOf = (name: UpgradeName): HeroName | null => {
   const branch = branchOf(name)
   return branch in PLUMES ? null : (branch as HeroName)
+}
+
+/** What the next step of an upgrade costs, for whoever has so many of them. */
+export const priceOf = (name: UpgradeName, level: number): number => {
+  const { cost, growth, place } = upgradeOf(name)
+  const farther = 1 + FARTHER * place ** 2
+  const further = 1 + FURTHER.each * level ** FURTHER.steeper
+  return Math.round(cost * growth ** level * farther * further)
 }
 
 /** Whether an heir of this kind can be born into a family that has bought this. */

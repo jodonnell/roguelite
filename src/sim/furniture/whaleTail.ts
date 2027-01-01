@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
@@ -18,8 +19,8 @@ export const boneAt = ({ x, y }: Piece, bone: number, turn: number) => {
   for (let i = 0; i <= bone; i += 1) {
     const bent = turn * Math.min(1, 0.55 + i * 0.09)
     at = {
-      x: at.x + Math.cos(bent) * BONE_LONG,
-      y: at.y + Math.sin(bent) * BONE_LONG,
+      x: at.x + cosOf(bent) * BONE_LONG,
+      y: at.y + sinOf(bent) * BONE_LONG,
       turn: bent,
     }
   }

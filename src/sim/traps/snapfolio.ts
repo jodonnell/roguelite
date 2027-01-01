@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import {
   around,
@@ -57,8 +58,8 @@ export const snapfolio: TrapKind = {
   harms({ box, at }) {
     const reach = (box.right - box.left) / 2
     const angle = (at * Math.PI) / 2
-    const half = Math.max(SPINE, Math.cos(angle) * reach)
-    const high = Math.max(THIN, Math.sin(angle) * reach)
+    const half = Math.max(SPINE, cosOf(angle) * reach)
+    const high = Math.max(THIN, sinOf(angle) * reach)
     const y = box.bottom - high / 2
     return [around(middleOf(box), y, half, high / 2)]
   },

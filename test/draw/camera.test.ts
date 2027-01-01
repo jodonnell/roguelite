@@ -1,12 +1,14 @@
-import { type Camera, createCamera } from "@/src/draw/camera"
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
+import { type Camera, createCamera, zoomIn } from "@/src/draw/camera"
+import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
 import { isInFullSight } from "@/src/sim/sight"
 import type { Foe } from "@/src/sim/foes/foe"
 import { COMING_STEPS } from "@/src/sim/siege"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
+import { createTraps } from "@/src/sim/stepTraps"
 import { newRun } from "../sim/play"
+import { PLANS } from "../sim/traps/plans"
 
 /** A room of these screens: `O` is there, and a space isn't. */
 const runIn = (picture: readonly string[]): Run => {
@@ -80,7 +82,27 @@ const lead = (run: Run, places: readonly Place[], speed: number) => {
 
 const FASTEST = 27
 
-test("a room of one screen never moves", () => {
+beforeEach(() => zoomIn(1.2))
+
+test("a small room with a trap is always seen whole", () => {
+  const run = runIn(["O"])
+  run.rooms[run.at].traps = createTraps(
+    [PLANS.overboil],
+    run.rooms[run.at].grid,
+  )
+  const seen = lead(
+    run,
+    [
+      [0.1, 0.9],
+      [0.9, 0.9],
+    ],
+    FASTEST,
+  )
+  for (const place of seen) expect(place).toEqual({ x: 0, y: 0 })
+})
+
+test("a room of one screen never moves, if it is seen whole", () => {
+  zoomIn(1)
   const seen = lead(
     runIn(["O"]),
     [
@@ -182,6 +204,40 @@ test("a jump doesn't shake the picture", () => {
     camera.step(run)
     expect(camera.at(1).y).toBeCloseTo(before, 0)
   }
+})
+
+test("it follows a quick fall softly, and doesn't come up again", () => {
+  const run = runIn(["OO", " O", " O"])
+  const camera = createCamera()
+  const { grid } = run.rooms[run.at]
+  const open = grid[0].map(() => "empty" as const)
+  const ground = 35 * CELL
+  run.rooms[run.at].grid = Array.from({ length: 54 }, (_, row) =>
+    ground === row * CELL ? open.map(() => "solid" as const) : [...open],
+  )
+  const { hero } = run
+  Object.assign(hero, { x: 1.5 * SCREEN_WIDTH, y: 0.8 * SCREEN_HEIGHT })
+  const seen: number[] = []
+  const go = (steps: number) => {
+    for (let i = 0; i < steps; i += 1) {
+      camera.step(run)
+      seen.push(camera.at(1).y)
+    }
+  }
+  go(200)
+  hero.isGrounded = false
+  while (hero.y < ground) {
+    hero.vy = Math.min(23, hero.vy + 1.35)
+    hero.y = Math.min(ground, hero.y + hero.vy)
+    go(1)
+  }
+  Object.assign(hero, { vy: 0, isGrounded: true })
+  go(120)
+  const speeds = seen.slice(1).map((y, i) => y - seen[i])
+  for (const [i, speed] of speeds.slice(1).entries()) {
+    expect(Math.abs(speed - speeds[i])).toBeLessThan(10)
+  }
+  expect(Math.max(...seen) - seen[seen.length - 1]).toBeLessThan(CELL / 2)
 })
 
 test("it stands still in a fight, and shows all who are in it", () => {

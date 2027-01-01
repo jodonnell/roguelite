@@ -12,6 +12,7 @@ import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { createLegacy, endRun, learnedIn } from "@/src/sim/legacy"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
+import { createOldFamily } from "../family"
 import { play, playUntil } from "../play"
 import { chased, huntOf } from "./hunts"
 
@@ -36,29 +37,37 @@ const fellBy = (run: Run, by: Parameters<typeof hurtHero>[3]) => {
 }
 
 describe("the hoard of the hunter", () => {
-  it("gets all that whoever it fells has on it", () => {
+  it("gets what whoever it fells has on it, but for what gets home from any fall", () => {
     const { run, foe } = met(after(ODA))
     run.gold = 300
+    const home = Math.floor(300 * run.stats.homeShare)
+    expect(home).toBeGreaterThan(0)
     fellBy(run, { foe })
-    expect(run.gold).toBe(0)
-    expect(run.hoard.gold).toBe(ODA.gold + 300)
-    const legacy = createLegacy(1)
+    expect(run.hoard.gold).toBe(ODA.gold + 300 - home)
+    const legacy = createOldFamily()
     endRun(legacy, run)
-    expect(legacy.gold).toBeLessThan(300)
-    expect(legacy.hoard.gold).toBe(ODA.gold + 300)
+    expect(legacy.gold).toBe(home)
+    expect(legacy.hoard.gold).toBe(ODA.gold + 300 - home)
+    expect(legacy.family.at(-1)?.lost).toBe(300)
     expect(legacy.hoard.kept.map(({ hero }) => hero)).toEqual([
       "beekeeper",
       run.heir.hero,
     ])
-    expect(legacy.family.at(-1)?.heaps?.hunter).toBe(300)
+    expect(legacy.family.at(-1)?.heaps).toEqual({
+      home,
+      lucky: 0,
+      hunter: 300 - home,
+    })
   })
 
   it("takes it once, however long the fall is looked at", () => {
     const { run, foe } = met()
     run.gold = 300
     fellBy(run, { foe })
+    const { gold } = run.hoard
     play(run, {}, STEPS_PER_SECOND)
-    expect(run.hoard.gold).toBe(300)
+    expect(run.hoard.gold).toBe(gold)
+    expect(run.gold + gold).toBe(300)
     expect(run.hoard.felled).toBe(1)
   })
 
