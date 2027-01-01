@@ -1,7 +1,7 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { vespergilt } from "@/src/sim/foes/vespergilt"
 import { scatterGold } from "@/src/sim/loot"
-import { loosenHoard, openHoard } from "./hoard"
+import { openHoard } from "./hoard"
 import type { Run } from "@/src/sim/state"
 
 const FREEZE = 26
@@ -16,16 +16,11 @@ const SPILLS = 0.2
 const hoardOf = ({ stats, part }: Run) =>
   vespergilt.gold * stats.goldShare * (1 + RICHER * part)
 
-/**
- * It has had enough for now, and not all of its gold goes with it, nor of the family's. So
- * that doesn't lie idle until somebody can beat it.
- */
+/** It has had enough for now, and not all of its gold goes with it. */
 export const spillHoard = (run: Run, { x, y, height }: Foe) => {
   const middle = y - height / 2
-  const gold = loosenHoard(run)
-  const own = Math.round(hoardOf(run) * SPILLS)
-  scatterGold(run, own + gold, x, middle)
-  run.events.push({ type: "hunter", what: "flees", x, y: middle, gold })
+  scatterGold(run, Math.round(hoardOf(run) * SPILLS), x, middle)
+  run.events.push({ type: "hunter", what: "flees", x, y: middle })
 }
 
 /** The hunter is beaten: its hoard comes down, and it is gone for the rest of the run. */

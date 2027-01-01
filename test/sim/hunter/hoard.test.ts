@@ -7,7 +7,6 @@ import {
   NO_HOARD,
   takeFrom,
 } from "@/src/sim/hunter/hoard"
-import { spillHoard } from "@/src/sim/hunter/beaten"
 import { isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { createLegacy, endRun, learnedIn } from "@/src/sim/legacy"
@@ -118,23 +117,6 @@ describe("the hoard of the hunter", () => {
     expect(run.events).toContainEqual(
       expect.objectContaining({ what: "beaten", gold: WREN.gold + ODA.gold }),
     )
-  })
-
-  it("loses a part whenever it is driven off, and keeps the rest", () => {
-    const { run, foe } = met(after(WREN, ODA))
-    const own = met().run
-    const all = run.hoard.gold
-    const lying = ({ rooms, at }: Run) =>
-      rooms[at].loot.reduce((sum, { value }) => sum + value, 0)
-    spillHoard(own, huntOf(own).foe)
-    spillHoard(run, foe)
-    const back = all - run.hoard.gold
-    expect(back).toBeGreaterThan(0)
-    expect(back).toBeLessThan(all / 2)
-    expect(lying(run) - lying(own)).toBe(back)
-    expect(run.hoard.kept).toHaveLength(2)
-    expect(run.hoard.returned).toEqual([{ name: run.heir.name, gold: back }])
-    expect(own.hoard.returned).toEqual([])
   })
 
   it("is empty for good once it was beaten, also if the page is closed", () => {
