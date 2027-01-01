@@ -5,6 +5,7 @@ import type { Luck } from "@/src/sim/lucky/luck"
 import { clamp01, mix, smooth } from "@/src/draw/between"
 import { drawHouse } from "@/src/draw/hud/house"
 import { takenLine } from "@/src/draw/hunter/telling"
+import { coinsIn } from "./coins"
 import { createFeller, createLuckyFeller } from "./feller"
 import {
   CREAM,
@@ -94,9 +95,8 @@ const heapsIn = (
 }
 
 /** A few coins on top of each other, more of them for more of the gold. */
-const pileOf = (part: number) => {
+const pileOf = (count: number) => {
   const pile = new Graphics()
-  const count = 1 + Math.round(part * 8)
   const wide = Math.ceil(Math.sqrt(count * 2))
   let left = count
   for (let row = 0; left > 0; row += 1) {
@@ -114,7 +114,7 @@ const createHeap = (heap: Heap, all: number, x: number, isAlone: boolean) => {
   const amount = say("0", 0, 0, { size: 38, color: GOLD, isBare: true })
   amount.anchor.set(0, 0.5)
   amount.x = -4
-  const pile = pileOf(gold / Math.max(1, all))
+  const pile = pileOf(coinsIn(gold, all))
   pile.position.set(FACE_AT, FEET)
   const top = new Container({
     children: gold > 0 ? [face, pile, amount] : [face],

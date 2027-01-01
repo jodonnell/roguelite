@@ -82,5 +82,6 @@ export const heapFilms = {
   "heaps-lord": fallen({ kind: "tollcrab", gold: 612 }),
   "heaps-hunter": fallen({ kind: "vespergilt", gold: 612 }),
   "heaps-boots": fallen({ kind: "biter", gold: 120, isFirst: true }),
+  "heaps-only-boots": fallen({ kind: "biter", gold: 0, isFirst: true }),
   "heaps-none": fallen({ kind: "biter", gold: 0 }),
 }
