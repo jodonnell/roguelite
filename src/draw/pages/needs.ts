@@ -45,7 +45,7 @@ export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
     case "whole":
       return "Complete this branch"
     case "deep":
-      return `Beat the ${ordinalOf(need.count - 1)} lord of the castle`
+      return `Beat the ${ordinalOf(need.count - 1)} boss of the castle`
     case "gone":
       return `Send a ${heroes[need.hero].name} into the castle`
     case undefined:

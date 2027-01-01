@@ -46,8 +46,8 @@ export const howOf = (vow: Vow): string => {
       return "And get out alive with it"
     case "first":
       return isLast(vow.part)
-        ? "Beat the last lord of all"
-        : "Beat the lord in the way"
+        ? "Beat the last boss of all"
+        : "Beat the boss in the way"
   }
 }
 

@@ -23,8 +23,8 @@ const RINGS_BELOW = 6
 const teaches = ({ stats, gear: { prints } }: Run) => {
   const share = percent(stats.homeShare)
   return prints.length > 0
-    ? `All of it gets home. If you fall, ${share} of the gold does, and no blueprint.`
-    : `All of it gets home. If you fall, only ${share}.`
+    ? `All of it gets home this way. If you die, ${share} of the gold does, and no blueprint.`
+    : `All of it gets home this way. If you die, only ${share}.`
 }
 const STAYS = "Stay in it until the fourth ring. A hit would end it."
 

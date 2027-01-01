@@ -123,11 +123,11 @@ const times = (count: number, one: string, many = `${one}s`) =>
 const FELT_WORDS: Readonly<
   Record<ReturnType<typeof feltIn>[number]["what"], (now: number) => string>
 > = {
-  blows: (now) => `falls to ${times(now, "blow")}`,
-  hits: (now) => `needs ${times(now, "hit")} to fell you`,
-  fromBehind: (now) => `falls to ${times(now, "blow")} from behind`,
-  dashes: (now) => `falls to ${times(now, "dash", "dashes")}`,
-  plunges: (now) => `falls to ${times(now, "plunge")}`,
+  blows: (now) => `dies in ${times(now, "hit")}`,
+  hits: (now) => `kills you in ${times(now, "hit")}`,
+  fromBehind: (now) => `dies in ${times(now, "hit")} from behind`,
+  dashes: (now) => `dies in ${times(now, "dash", "dashes")}`,
+  plunges: (now) => `dies in ${times(now, "plunge")}`,
 }
 
 /** What the next heir feels of it, and whether it is for the better. */
@@ -450,7 +450,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     const gains = [
       health > own.health ? `+${health - own.health} health` : "",
       damage > own.damage
-        ? `+${Math.round((damage / own.damage - 1) * 100)}% blows`
+        ? `+${Math.round((damage / own.damage - 1) * 100)}% damage`
         : "",
       speed > own.speed
         ? `+${Math.round((speed / own.speed - 1) * 100)}% speed`
@@ -485,7 +485,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       say("An empty place", x, 340, { ...bare, size: 40, color: PALE }),
       say(SLOT_WORDS[pieceOf(name).slot], x, 384, { ...bare, size: 26 }),
       say(
-        "Nobody has found the blueprint yet. Look where it takes daring: in treasure rooms, and wherever a champion, a siege or a lord is beaten.",
+        "Nobody has found the blueprint yet. They lie in treasure rooms, and wherever a champion, a siege or a boss is beaten.",
         x,
         520,
         { ...bare, size: 28, wrap: wide - 30 },

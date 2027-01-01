@@ -28,7 +28,7 @@ const PRINTS_AT = 46
 /** The first few heirs are told what becomes of gold, once each. */
 const TOLD_TO = 3
 const tellsOf = ({ stats }: Run) =>
-  `You carry this. If you fall, only ${percent(stats.homeShare)} of it gets home.`
+  `You carry this. If you die, only ${percent(stats.homeShare)} of it gets home.`
 const TELLS_SECONDS = 7
 /** Whoever leaves the room after so long has read it. */
 const READ_SECONDS = 3

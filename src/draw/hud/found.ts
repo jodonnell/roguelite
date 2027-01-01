@@ -34,7 +34,7 @@ const tellsOf = (print: Print) => {
   const whose = hero ? `the ${heroes[hero].name} has` : "all of you have"
   return [
     `Bring it home: for ${gold} gold, ${whose} it for good`,
-    "If you fall, it is lost",
+    "If you die, it is lost",
   ]
 }
 
