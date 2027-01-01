@@ -14,7 +14,8 @@ export const beatAt = (step: number) => ({
 
 export const hearsWaltz: Quirk = {
   name: "Hears a Waltz",
-  blurb: "Hits on the third beat do nearly double. One, two, THREE.",
+  blurb:
+    "Every third beat, hits do 75% more damage. On the others, 15% less. One, two, THREE.",
   step({ odd, step, hero, events }) {
     const { beat, passed } = beatAt(step)
     odd.blow *= beat === BEATS - 1 ? ON_THREE : OTHERWISE

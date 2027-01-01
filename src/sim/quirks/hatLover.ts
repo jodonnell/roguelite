@@ -72,7 +72,8 @@ const worthOf = ({ worn }: Hats) =>
 
 export const hatLover: Quirk = {
   name: "Fond of Hats",
-  blurb: "Each hat of a dead enemy: +9% gold. Getting hit knocks some off.",
+  blurb:
+    "Wears dead enemies' hats: +9% gold for each. Eight at most, and hits knock them off. 5% less health.",
   change(stats) {
     stats.health = Math.round(stats.health * 0.95)
   },
