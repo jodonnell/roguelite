@@ -71,7 +71,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { recordFor, strikeAt } from "./record"
 import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
-import { isInFreePan, landingOn, spotsOverPan } from "./scales"
+import { isInFreePan, landingOn, slamInPan, spotsOverPan } from "./scales"
 import { createFleeing, isShunned } from "./fleeing"
 import { holdersOf } from "@/src/sim/hunter/hunter"
 import { type Ways, waysNow, waysThrough } from "./ways"
@@ -1007,7 +1007,12 @@ export const createBot = (
           horse?.hasLeapt(struck.slice(length))
         }
       }
-      ward?.step((hit) => hitIn(hit.box, hit.damage, t, "knack", hit))
+      ward?.step(
+        (hit) => hitIn(hit.box, hit.damage, t, "knack", hit),
+        (door) => {
+          worth += slamInPan(run, door, inSight?.foes ?? []) * (1 - t / 130)
+        },
+      )
       thinkOn(mind)
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
       const stung = swarm?.step(others) ?? 0

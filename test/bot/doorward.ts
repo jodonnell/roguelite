@@ -26,12 +26,13 @@ type Hit = Readonly<{
   struck: number[]
   isMighty: boolean
 }>
+type Place = Readonly<{ x: number; y: number }>
 type HitsWith = (hit: Hit) => boolean
 
 /** The door in the thoughts of a bot, which steps there by the true rules. */
 export type Ward = Readonly<{
   /** After each step, before the knack has had its last word in it. */
-  step: (hits: HitsWith) => void
+  step: (hits: HitsWith, slammed: (door: Place) => void) => void
   /** His back is a door. */
   isCovered: (x: number) => boolean
   /** Whether the door stops this, or lets it in to fly on behind him. */
@@ -57,7 +58,7 @@ export const wardIn = (run: Run, mind: Run | null): Ward | null => {
   }
   let ridden: number[] = []
   return {
-    step(hits) {
+    step(hits, slammed) {
       for (const event of mind.events) {
         if (event.type !== "knack" || !event.what.startsWith("burst")) continue
         const turns = Number(event.what.split(" ")[1])
@@ -83,6 +84,7 @@ export const wardIn = (run: Run, mind: Run | null): Ward | null => {
       if (!slam || slam.steps + 1 !== CREAK_STEPS) return
       const damage = stats.doorDamage * SLAM_DAMAGE
       const how = { damage, struck: slam.struck, isMighty: false }
+      slammed(door)
       if (hits({ box: slamBox(door), ...how })) wind()
     },
     isCovered: (x) => !state.door && (x - hero.x) * hero.facing < 0,

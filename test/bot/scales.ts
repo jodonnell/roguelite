@@ -63,6 +63,20 @@ export const spotsOverPan = (
   return goals
 }
 
+/** What a slam of a door is worth, which may stand in the pan that he isn't in. */
+export const slamInPan = (
+  run: Run,
+  door: Readonly<{ x: number; y: number }>,
+  [his]: readonly Foe[],
+) => {
+  const scales = scalesIn(run)
+  if (!scales || his?.kind !== "hundredwight" || his.safeSteps > 0) return 0
+  const side = flip(heftOf(his).side)
+  const isThere =
+    isOver(door.x, side) && Math.abs(door.y - panY(scales, side)) < 4
+  return isThere && isIn(his, flip(side)) && !isOpen(his) ? THROWN_WORTH : 0
+}
+
 /** Watches the hero fall in the thoughts of a bot, and tells what its landing is worth. */
 export const landingOn = (run: Run, hero: Hero) => {
   const scales = scalesIn(run)
