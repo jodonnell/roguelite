@@ -29,6 +29,7 @@ import { createGiveView } from "./give"
 import { createHasteView } from "./haste"
 import { createHeroView } from "./hero"
 import { createHomewardWords } from "./homeward"
+import { createBellWords } from "./hunter/bellWords"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
@@ -264,6 +265,7 @@ export const createView = (
     },
     { view: folk.words },
     homeward,
+    createBellWords(hands),
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({

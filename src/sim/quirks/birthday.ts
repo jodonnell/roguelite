@@ -94,7 +94,7 @@ const bang = (run: Run, one: Present) => {
   for (const foe of run.rooms[run.at].foes.filter(isNear)) {
     hurtLightly(run, foe, damage * cuts * BANG, foe.x < x ? -1 : 1)
   }
-  if (isNear(run.hero)) hurtHero(run, HARM, x)
+  if (isNear(run.hero)) hurtHero(run, HARM, x, { quirk: "birthday" })
 }
 
 const open = (run: Run, one: Present) => {

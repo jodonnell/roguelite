@@ -53,8 +53,15 @@ const FIREFLY = {
   ready: "#dcff7a",
 }
 const LEAD = "#120e24"
-/** The found spell is under the gold. */
-const SIGN_Y = TOP + 156
+const PURSE = { x: LEFT + 14, y: TOP + 70 }
+/** The gauge is beside the gold, and no nearer to it than this, however much that is. */
+const GAUGE_OFF = 62
+const GAUGE_FROM = 196
+/** The found spell is under what is safe at home, and under the candles. */
+const SIGN_Y = TOP + 188
+const CANDLES_HIGH = 50
+const signY = ({ candles }: Run) =>
+  SIGN_Y + (candles.lit.length > 0 ? CANDLES_HIGH : 0)
 /**
  * The wheel is right of the tip of the health, as beside the gold each hero has a gauge. An
  * egg and a firefly come first.
@@ -77,11 +84,11 @@ const panesOf = (most: number) =>
   Math.max(4, Math.min(HEALTH.most, Math.round(most / 16)))
 
 /** Where the hero's own health and gold are. */
-const ownBox = ({ stats, spell }: Run) => ({
+const ownBox = (run: Run) => ({
   left: 0,
-  right: OWN_SCALE * (LEFT + panesOf(stats.health) * HEALTH.width + 140),
+  right: OWN_SCALE * (LEFT + panesOf(run.stats.health) * HEALTH.width + 140),
   top: 0,
-  bottom: OWN_SCALE * (spell ? SIGN_Y + SIGN_REACH : TOP + 126),
+  bottom: OWN_SCALE * (run.spell ? signY(run) + SIGN_REACH : TOP + 126),
 })
 
 /** Red at the edges of the picture, and nothing in its middle. */
@@ -141,7 +148,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const amount = say("", LEFT + 14, TOP + 16, { size: 25, color: "#ffffff" })
   amount.anchor.set(0, 0.5)
   const purse = createPurseSign()
-  purse.view.position.set(LEFT + 14, TOP + 70)
+  purse.view.position.copyFrom(PURSE)
   /** What is left of the gold for being quick, seen only while that counts. */
   const wheel = createDayWheel()
   wheel.view.y = TOP + HEALTH.height / 2
@@ -150,7 +157,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const plate = createFoundPlate()
   const worn = createSetsRow()
   worn.view.position.set(LEFT + 374, TOP + 66)
-  sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
+  sign.view.x = LEFT + SIGN_REACH - 4
   const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
   const shell = [
     0, -22, 10, -14, 16, 2, 12, 15, 0, 20, -12, 15, -16, 2, -10, -14,
@@ -227,7 +234,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     children: [candles.view, worn.view],
   })
   const quiet = createQuiet()
-  candles.view.position.set(LEFT + 8, TOP + 142)
+  candles.view.position.set(LEFT + 8, TOP + 176)
   own.addChild(
     bar.view,
     honey,
@@ -352,6 +359,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       danger.visible = danger.alpha > 0.01
 
       if (purse.draw(run, game.legacy, seconds)) quiet.showGold()
+      gauge.x = Math.max(GAUGE_FROM, PURSE.x + purse.wide() + GAUGE_OFF)
+      sign.view.y = signY(run)
       const { all, purse: ofPurse } = quiet.step(run, seconds)
       rest.alpha = found.view.alpha = all
       // One has to see what comes for it, also in a fight.

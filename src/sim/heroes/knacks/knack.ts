@@ -1,3 +1,4 @@
+import type { HarmfulFind, HarmfulQuirk } from "@/src/sim/feller"
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { CandleName } from "@/src/sim/candles"
@@ -45,6 +46,8 @@ export type Harm = Readonly<{
         | { piece: FurnitureName }
         | { trap: TrapName; isMerciful?: boolean }
         | { candle: CandleName }
+        | { quirk: HarmfulQuirk }
+        | { find: HarmfulFind }
       >
     | "spikes"
     | "other"
