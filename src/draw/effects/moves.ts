@@ -1,6 +1,9 @@
 import { isRefused } from "@/src/sim/refusal"
-import { AIR, MOST_SHAKE, STONE, WHITE, bladeLightOf } from "./look"
+import { AIR, GOLD, MOST_SHAKE, STONE, WHITE, bladeLightOf } from "./look"
 import type { Shows } from "./show"
+
+/** A bee that stings is this near to whom it stings. */
+const STUNG_WITHIN = 30
 
 /** What a hero stirs up as it moves. */
 export const moves = {
@@ -69,7 +72,27 @@ export const moves = {
     }
   },
   // The rest of it is drawn by the knack itself.
-  knack({ force }, { shakeBy }) {
+  knack({ force, hero, what, x, y }, { shakeBy, marks }, run) {
     shakeBy(force * MOST_SHAKE)
+    if (hero !== "beekeeper" || what !== "sting") return
+    // Her bees take so little that no blow is told of.
+    const stung = run.rooms[run.at].foes.find(
+      (foe) =>
+        Math.abs(foe.x - x) < foe.width / 2 + STUNG_WITHIN &&
+        y < foe.y + STUNG_WITHIN &&
+        y > foe.y - foe.height - STUNG_WITHIN,
+    )
+    marks.show(
+      { x, y },
+      {
+        name: "sting",
+        foe: stung?.id ?? -1,
+        direction: 1,
+        color: GOLD[0],
+        size: 0.6,
+        freeze: 0,
+      },
+      stung,
+    )
   },
 } satisfies Partial<Shows>
