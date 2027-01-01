@@ -10,6 +10,7 @@ import {
   tableIn,
   trayOf,
 } from "@/src/sim/foes/butlerflyTray"
+import { isOpen } from "@/src/sim/foes/opening"
 import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { launch } from "@/src/sim/shots"
@@ -107,6 +108,7 @@ describe("the Butlerfly", () => {
     const run = dinner()
     sendHim(run, "pudding")
     expect(him(run).attack).toBe("totter")
+    expect(isOpen(him(run), run)).toBe(true)
   })
 
   it("lies under his tower after any blow at it", () => {
@@ -114,6 +116,7 @@ describe("the Butlerfly", () => {
     sendHim(run, "pudding")
     strike(run)
     expect(him(run).attack).toBe("down")
+    expect(isOpen(him(run), run)).toBe(true)
     expect(loadOf(him(run))).toBe(0)
   })
 
@@ -131,6 +134,7 @@ describe("the Butlerfly", () => {
     sendHim(run, "plate", "plate", "plate")
     run.hero.x = him(run).x + 8 * CELL
     playUntil(run, () => him(run).attack === "round")
+    expect(isOpen(him(run), run)).toBe(false)
     playUntil(run, () => him(run).attack !== "round")
     expect(loadOf(him(run))).toBe(0)
   })

@@ -46,12 +46,17 @@ type Spill = Readonly<{
   draw: (x: number, y: number, light: number, alpha: number) => void
 }>
 
+/** One soft light, this wide and high. */
 const lightOf = (tint: string, wide: number, high: number) => {
   const sprite = new Sprite({ texture: softLight(), anchor: 0.5, tint })
   sprite.blendMode = "add"
   sprite.setSize(wide, high)
   return sprite
 }
+
+/** The same, or nothing where there is no page to paint it on. */
+export const createLight = (...light: Parameters<typeof lightOf>): Container =>
+  typeof document === "undefined" ? new Container() : lightOf(...light)
 
 /** A lamp that shines on whatever it is held to. */
 export const createLamp = ({

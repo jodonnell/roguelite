@@ -22,6 +22,7 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
+import { opensFor } from "./opening"
 
 /*
  * The vampire of this castle. It has nothing against blood, but gold keeps better. Where
@@ -314,26 +315,32 @@ const beatsOf = (foe: Foe) =>
 const warnsFor = ({ cracks }: Foe, steps: number) =>
   cracks > 0 ? steps * QUICKER : steps
 
+/** Whether it strikes again before it breathes. */
+const goesOn = (foe: Foe, run: Run) =>
+  foe.attack !== "stung" &&
+  foe.cracks + 1 < beatsOf(foe) &&
+  wayToHero(foe, run).distance < GOES_ON_WITHIN &&
+  !hasLostHero(foe, run)
+
+/** How long it breathes, if that is its usual time: less if somebody is near. */
+const breathes = (foe: Foe, run: Run, breath: number) => {
+  const { distance } = wayToHero(foe, run)
+  return distance < CROWDED
+    ? Math.min(breath, BREATHES_CROWDED)
+    : breath * (distance > AWAY ? BREATHES_AWAY : 1)
+}
+
 /** It strikes again before it breathes, or is ready for the next go. */
 const recover = (foe: Foe, run: Run, breath: number) => {
   sink(foe, run)
-  const { distance } = wayToHero(foe, run)
-  const goesOn =
-    foe.cracks + 1 < beatsOf(foe) &&
-    distance < GOES_ON_WITHIN &&
-    !hasLostHero(foe, run)
-  if (goesOn && foe.attack !== "stung") {
+  if (goesOn(foe, run)) {
     if (foe.moodSteps < GATHERS) return
     // What it throws comes on top of its blows, and whoever strikes it back has it stop.
     if (foe.attack !== "throw") foe.cracks += 1
     choose(foe, run)
     return
   }
-  const isCrowded = distance < CROWDED
-  const lasts = isCrowded
-    ? Math.min(breath, BREATHES_CROWDED)
-    : breath * (distance > AWAY ? BREATHES_AWAY : 1)
-  if (foe.moodSteps >= lasts) stand(foe)
+  if (foe.moodSteps >= breathes(foe, run, breath)) stand(foe)
 }
 
 const slowDown = (foe: Foe, by = 0.85) => {
@@ -602,6 +609,18 @@ const don = (foe: Foe, run: Run) => {
   if (foe.moodSteps >= DON_STEPS) stand(foe)
 }
 
+/** What it breathes for after each of these. */
+const BREATHS: Readonly<Record<string, number>> = {
+  rush: RUSH_REST,
+  turns: RUSH_REST,
+  purse: PURSE_REST,
+  bites: PURSE_REST,
+  throw: THROW_REST,
+  rain: DROP_REST,
+  drop: DROP_REST,
+  stung: STUNG_REST,
+}
+
 const WAYS: Readonly<Record<string, (foe: Foe, run: Run) => void>> = {
   dons: don,
   rush,
@@ -714,6 +733,14 @@ export const vespergilt: FoeKind = {
     if (isBat(foe)) return foe.hunt?.to ? 0.12 : 0.5
     if (isHeldShut(foe)) return HELD_SHUT
     return isWrapped(foe) ? WRAPPED : 1
+  },
+  // Only once it has to catch its breath, and not as it gathers itself to go on.
+  opening(foe, run) {
+    const breath = BREATHS[foe.attack]
+    if (foe.mood !== "rest" || !breath || isBat(foe)) return null
+    if (run.hunter?.hasPurse || goesOn(foe, run)) return null
+    const steps = breathes(foe, run, breath)
+    return opensFor(steps - foe.moodSteps, steps)
   },
   tramples: (foe) =>
     foe.mood === "strike"

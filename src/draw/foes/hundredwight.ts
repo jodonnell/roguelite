@@ -341,6 +341,7 @@ export const hundredwight: FoeGlass = {
     const { idea } = heftOf(foe)
     return foe.attack === "wake" && idea ? `shows ${idea}` : foe.attack
   },
+  guards: ["body"],
   parts: {
     farLeg: {
       isLost: true,

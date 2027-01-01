@@ -4,6 +4,7 @@ import { ECHO_STEPS, foldOf, turnPage } from "@/src/sim/record"
 import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, FOE_GRAVITY, type FoeKind, setMood, turnToHero } from "./foe"
+import { opensFor } from "./opening"
 import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
 import { ownWay, remember } from "./stenotaphIdeas"
 import {
@@ -236,6 +237,11 @@ export const stenotaph: FoeKind = {
     if (clerkOf(foe).isTold) return 1
     if (isLeaning(foe)) return 1
     return isCaught(foe) ? ROCKING_YIELDS : PHASES[foe.cracks].yields
+  },
+  opening(foe) {
+    if (!isCaught(foe)) return null
+    const steps = caughtFor(foe)
+    return opensFor(steps - foe.moodSteps, steps)
   },
   act,
 }
