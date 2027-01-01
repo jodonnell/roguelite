@@ -1,10 +1,9 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js"
 import type { Game } from "@/src/session/game"
 import { type FoeName, foes } from "@/src/sim/foes"
-import type { FoeKind } from "@/src/sim/foes/foe"
 import { type Opening, openingOf } from "@/src/sim/foes/opening"
 import type { Run } from "@/src/sim/state"
-import { hunterOf, isHunter } from "@/src/sim/hunter/hunter"
+import { hunterOf } from "@/src/sim/hunter/hunter"
 import { createArrival } from "./hunter/arrival"
 import { barLine } from "./hunter/telling"
 import { createBar } from "./hud/bar"
@@ -13,7 +12,7 @@ import { createCandleRow } from "./hud/candles"
 import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
-import { barsFor } from "./hud/lords"
+import { createLordBars } from "./hud/lords"
 import { createMap } from "./hud/map"
 import { createWholeMap } from "./hud/wholeMap"
 import { createFoundPlate } from "./hud/found"
@@ -113,11 +112,6 @@ const createDanger = () => {
   danger.alpha = 0
   return danger
 }
-
-const lordsOf = (run: Run) =>
-  run.rooms[run.at].foes.filter(
-    (foe) => (foes[foe.kind] as FoeKind).isBoss || isHunter(foe),
-  )
 
 /** The bar of a boss, with its name over it, around `x`. */
 /** What a lord may lose while it lies open, if it doesn't say that itself. */
@@ -287,15 +281,14 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
 
   let drawnFor: Run | null = null
   /** Every boss that was in this fight, also when it has fallen. */
-  let lords: readonly FoeName[] = []
+  const lordBars = createLordBars()
   let time = 0
   /** For how long the hero has had the map, if it was found in this run. */
   let mapSeconds = Infinity
 
   const begin = (run: Run) => {
     drawnFor = run
-    lord.alpha = 0
-    lords = []
+    lordBars.clear()
     mapSeconds = Infinity
   }
 
@@ -430,14 +423,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       clearLord(run, LORD_BOX, seconds, seen)
       coach.draw(game, hands.device(), seconds, seen)
 
-      const here = lordsOf(run)
-      // Whoever is on the way home has nothing to do with it any more.
-      const isOn = here.length > 0 && run.ending !== "home"
-      const way = isOn ? 2.5 : -2.5
-      // The last ones have gone from the screen, and with them their names.
-      if (lord.alpha === 0) lords = []
-      lords = barsFor(lords, here)
-      lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
+      const { here, names: lords, alpha } = lordBars.draw(run, seconds)
+      lord.alpha = alpha
       lord.visible = lord.alpha > 0
       lord.y = 24 * (1 - lord.alpha) ** 2
       if (!lord.visible) return
