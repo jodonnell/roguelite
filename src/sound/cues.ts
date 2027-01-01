@@ -94,6 +94,8 @@ export type Cue = Readonly<
     | { type: "wax" }
     /** The hunter is a room or two away: from 0, as far as it is heard, to 1. */
     | { type: "hunterNears"; near: number }
+    /** A foot of the lucky one comes down: 1 is a large one. */
+    | { type: "luckyFoot"; heft: number; drops: boolean }
     /** A blow on what guards this foe, which did nothing. */
     | { type: "clang"; foe: FoeName }
     | { type: "heroHurt"; hero: HeroName }
