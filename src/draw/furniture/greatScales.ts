@@ -372,6 +372,8 @@ export const greatScales: FurnitureLook = {
   glasses: [pan, shine, beam, pointer, dial, hub, pillar, foot, ounce("wide")],
   create(piece) {
     const chains = SIDES.map(() => new Graphics())
+    /** Where they were drawn last. */
+    const hangs = ["", ""]
     const shines = SIDES.map(() => {
       const light = createPart(shine).view
       light.alpha = 0
@@ -482,7 +484,11 @@ export const greatScales: FurnitureLook = {
             y: PIVOT + side * PAN_ASIDE * Math.sin(angle) + 6,
           }
           const g = chains[i]
-          drawChains(g, { x: end.x - x, y: end.y }, y + 4)
+          // They have many links, and hang still most of the time.
+          const place = `${turn.toFixed(4)} ${y.toFixed(1)}`
+          if (hangs[i] !== place)
+            drawChains(g, { x: end.x - x, y: end.y }, y + 4)
+          hangs[i] = place
           g.x = x
           const isRed = threatened === side
           const beat = 0.75 + Math.sin(time * 0.5) * 0.25
