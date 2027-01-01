@@ -123,6 +123,14 @@ describe("clearing a room", () => {
     expect(bonusIn(settle(quiet(ONE.replace("c", "."))))).toBe(0)
   })
 
+  it("isn't spent by who only thinks it through, in a copy of the room", () => {
+    const run = quiet(ONE)
+    const thought = { ...run, rooms: run.rooms.map((one) => ({ ...one })) }
+    roomOf(thought).foes = []
+    settle(thought)
+    expect(won(run).clear).toBeGreaterThan(0)
+  })
+
   it("is not for the hall of a lord, which has its own reward", () => {
     const run = atBoss("bellChamber", { last: 1 })
     play(run, {}, 1)
@@ -177,6 +185,19 @@ describe("being quick about it", () => {
     const slow = quiet(TWO)
     dawdle(slow, 2.1)
     expect(won(slow)).toEqual({ clear: fast.clear, quick: 0 })
+  })
+
+  it("tells whether it was all of it, or only a part", () => {
+    const isWholeAfter = (times: number) => {
+      const run = quiet(TWO)
+      dawdle(run, times)
+      fell(run)
+      return settle(run).flatMap((event) =>
+        event.type === "quick" ? event.isWhole : [],
+      )
+    }
+    expect(isWholeAfter(0.5)).toEqual([true])
+    expect(isWholeAfter(1.4)).toEqual([false])
   })
 
   it("counts from the first blow, and not from the door", () => {
@@ -240,6 +261,11 @@ describe("being quick about it", () => {
     expect(fairStepsOf(quiet(TWO))).toBeGreaterThan(fairStepsOf(quiet(ONE)))
     const slow = quiet(ONE, { stats: { leisure: 2 } })
     expect(fairStepsOf(slow)).toBeGreaterThan(fairStepsOf(quiet(ONE)))
+  })
+
+  it("takes less for two at once than for one after the other", () => {
+    const one = fairStepsOf(quiet(ONE))
+    expect(fairStepsOf(quiet(TWO))).toBeLessThan(2 * one)
   })
 
   it("counts in those who are still to come", () => {

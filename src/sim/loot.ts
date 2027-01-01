@@ -38,7 +38,7 @@ const TAKEN_SPEED = 20
 /** Gold comes in at most this many coins, which are worth more then. */
 const MOST_COINS = 14
 /** What is paid to the hero sets out at this age, and the first and the last are there at these. */
-const SENT_FORCE = 1.15
+const SENT_FORCE = 1.6
 const SENT_AT = 11
 const THERE = { first: 23, last: 32 } as const
 
@@ -111,7 +111,7 @@ export const spillGold = (
 }
 
 /** What lies about in a room with foes is less, as clearing it pays. Dares pay as ever. */
-const LEFT_WHERE_FOES_ARE = 0.5
+const LEFT_WHERE_FOES_ARE = 0.3
 
 /** How much there is in a jar or the like here, of what there usually is in one. */
 export const goldInProp = (run: Run, { gold, isDare }: PropKind): number =>

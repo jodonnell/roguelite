@@ -4,7 +4,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { hasFoe, parts } from "@/src/sim/parts"
 import { draw, pick, seedRandom } from "@/src/sim/random"
-import { createRoom } from "@/src/sim/room"
+import { createRoom, isWon } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
   gridWith,
@@ -93,7 +93,7 @@ export const fightAlone = ({ setting, foe, isCrowned }: Alone) => {
     const before = since()
     if (room.foes.some((one) => isInSight(one, run))) seenAt ??= run.step
     stepRun(run, bot.input())
-    if (room.clearing?.isDone) return before / STEPS_PER_SECOND
+    if (isWon(room)) return before / STEPS_PER_SECOND
   }
   return null
 }

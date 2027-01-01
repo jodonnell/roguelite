@@ -2,8 +2,8 @@ import type { FoeName } from "./foes"
 
 /*
  * How many seconds each kind of foe takes, as bots have measured it: `npm run balance fair`.
- * One is fought alone from its first sight to the last blow, by all heroes, with a family as weak as it is
- * when it first gets to where the foe lives. What it falls apart into is counted in.
+ * One is fought alone, from its first sight to the last blow, by all nine heroes, with a family as
+ * weak as it is when it first gets to where the foe lives. What it falls apart into is counted in.
  */
 
 type Fair = Readonly<{
@@ -13,34 +13,34 @@ type Fair = Readonly<{
 }>
 
 export const FAIR_SECONDS: Partial<Record<FoeName, Fair>> = {
-  battledore: { alone: 6 },
-  biter: { alone: 6, crowned: 15 },
-  buttress: { alone: 6, crowned: 15 },
-  candleback: { alone: 6, crowned: 15 },
-  circumspect: { alone: 6 },
-  crumbailiff: { alone: 6, crowned: 15 },
-  dandelord: { alone: 6, crowned: 15 },
-  dingle: { alone: 6, crowned: 15 },
-  eavesdropper: { alone: 6 },
-  fortywink: { alone: 6 },
-  gavelkind: { alone: 6 },
-  hatboa: { alone: 6 },
-  hushpuppet: { alone: 6 },
-  inglecrook: { alone: 6 },
-  leaflet: { alone: 6, crowned: 15 },
-  lonesole: { alone: 6, crowned: 15 },
-  lumbago: { alone: 6 },
-  moonbob: { alone: 6, crowned: 15 },
-  omnibus: { alone: 6, crowned: 15 },
-  overdue: { alone: 6, crowned: 15 },
-  pewter: { alone: 6 },
-  puddlewick: { alone: 6, crowned: 15 },
-  rodomontade: { alone: 6 },
-  rubric: { alone: 6 },
-  skylurk: { alone: 6 },
-  slipsmith: { alone: 6, crowned: 15 },
-  sloshpot: { alone: 6, crowned: 15 },
-  sockdolager: { alone: 6 },
-  tapewyrm: { alone: 6, crowned: 15 },
-  yolkel: { alone: 6 },
+  battledore: { alone: 3 },
+  biter: { alone: 2, crowned: 9 },
+  buttress: { alone: 3, crowned: 6 },
+  candleback: { alone: 2, crowned: 6.5 },
+  circumspect: { alone: 4 },
+  crumbailiff: { alone: 3, crowned: 8 },
+  dandelord: { alone: 4.5, crowned: 17.5 },
+  dingle: { alone: 3, crowned: 15 },
+  eavesdropper: { alone: 3 },
+  fortywink: { alone: 3 },
+  gavelkind: { alone: 3 },
+  hatboa: { alone: 2.5 },
+  hushpuppet: { alone: 2 },
+  inglecrook: { alone: 1 },
+  leaflet: { alone: 1.5, crowned: 7.5 },
+  lonesole: { alone: 3, crowned: 9 },
+  lumbago: { alone: 2 },
+  moonbob: { alone: 7.5, crowned: 19 },
+  omnibus: { alone: 3, crowned: 9 },
+  overdue: { alone: 3, crowned: 13.5 },
+  pewter: { alone: 1.5 },
+  puddlewick: { alone: 2, crowned: 7.5 },
+  rodomontade: { alone: 3 },
+  rubric: { alone: 3.5 },
+  skylurk: { alone: 2.5 },
+  slipsmith: { alone: 2.5, crowned: 10 },
+  sloshpot: { alone: 2, crowned: 8.5 },
+  sockdolager: { alone: 5.5 },
+  tapewyrm: { alone: 3.5, crowned: 14 },
+  yolkel: { alone: 2 },
 }
