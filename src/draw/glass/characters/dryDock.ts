@@ -1,6 +1,8 @@
+import { strips } from "../cuts"
+import { ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { abyss, chimney, cutSky, roof } from "./openSky"
+import { abyss, chimney, cutSky, litWindow, roof } from "./openSky"
 import { at, beam, cells, range, slab, upright } from "./tools"
 
 const IRON = ["#4a6474", "#54707e", "#40586a"]
@@ -41,6 +43,97 @@ const mast = (cut: Cutter, x: number, top: number, foot: number) => {
   )
 }
 
+/** Where the middle of the ship is that missed the tide. */
+const SHIP = 31.5
+const HULL = ["#7a4a52", "#86545a", "#6c404a"]
+const GILT = ["#b88a4c", "#c89a58"]
+
+/** All of a great ship that is seen from the quay: its stern, and who still lives there. */
+const stern = (cut: Cutter) => {
+  const put = (...points: number[]) =>
+    cells(...points.map((n, i) => (i % 2 ? n : SHIP + n)))
+  cut(
+    put(
+      -4.6,
+      14,
+      -6.4,
+      10.4,
+      -6,
+      7.4,
+      -5.1,
+      4.9,
+      0,
+      3.6,
+      5.1,
+      4.9,
+      6,
+      7.4,
+      6.4,
+      10.4,
+      4.6,
+      14,
+    ),
+    {
+      colors: HULL,
+      light: 0.5,
+      unlit: 0.66,
+      cut: strips(Math.PI / 2, 46),
+      inner: 2.6,
+      lead: 7,
+      isSoft: true,
+    },
+  )
+  // A garland along each deck, as round as the hull is
+  for (const [half, y, sag] of [
+    [5.5, 5.4, -1],
+    [6.1, 8.5, 0.35],
+    [6.1, 11.5, 0.4],
+  ]) {
+    beam(
+      cut,
+      [
+        -half,
+        y,
+        -half / 2,
+        y + sag * 0.75,
+        0,
+        y + sag,
+        half / 2,
+        y + sag * 0.75,
+        half,
+        y,
+      ].map((n, i) => (i % 2 ? n : n + SHIP)),
+      8,
+      {
+        colors: GILT,
+        light: 0.52,
+        cut: upright(52),
+        lead: 4,
+      },
+    )
+  }
+  for (const x of [-3.6, -1.2, 1.2, 3.6]) {
+    litWindow(cut, [SHIP + x, 7.9, 1.5, 2.1 - Math.abs(x) * 0.08])
+  }
+  for (const x of [-4.4, -2.2, 0, 2.2, 4.4]) {
+    litWindow(cut, [SHIP + x, 11.2, 1.4, 1.8], x === 0 ? SEA : undefined)
+  }
+  // Two lanterns, for a tide that may still come
+  for (const way of [-1, 1]) {
+    beam(cut, [SHIP + way * 5, 5, SHIP + way * 5.3, 3.9], 5, { colors: GILT })
+    cut(ellipse(at(SHIP + way * 5.3), at(3.3), at(0.42), at(0.6), 16), {
+      colors: ["#ffdb92", "#ffc86a"],
+      light: 0.95,
+      unlit: 0.42,
+      shines: true,
+      cut: upright(20),
+      lead: 5,
+    })
+  }
+}
+/** The one window in which one can still see it. */
+const SEA = ["#4ac0c8", "#6ad4d0", "#3aa8c0"]
+
 export const dryDock: Character = {
   hues: {
     wall: ["#234c5e", "#2a5668", "#1e4252"],
@@ -54,7 +147,7 @@ export const dryDock: Character = {
   hasLamps: false,
   hasSlabs: false,
   hasRoses: false,
-  shine: { x: at(31), y: at(6) },
+  shine: { x: at(SHIP), y: at(8) },
   back(cut) {
     cutSky(cut, 64, 18)
     roof(cut, [1, 18, 9.6, 12.5], 0.3)
@@ -62,8 +155,9 @@ export const dryDock: Character = {
     chimney(cut, 3.4, 8, 12)
     crane(cut, [20.4, 4.6, 12.4], -1)
     crane(cut, [47, 4.2, 12.4], 1)
-    mast(cut, 26, 6.4, 14)
-    mast(cut, 36.4, 7, 14)
+    mast(cut, 23.4, 5.4, 14)
+    mast(cut, 39.8, 6, 14)
+    stern(cut)
     // What the jackdaw has built on: a hook that was never hauled in
     beam(cut, [31.5, 1, 31.5, 7], 5, { colors: IRON, light: 0.5 })
     // The rail that the ferry hangs on, from one quay to the other
