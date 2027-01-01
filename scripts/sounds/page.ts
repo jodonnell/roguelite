@@ -1,5 +1,6 @@
 import type { Cue } from "@/src/sound/cues"
 import { createConductor } from "@/src/sound/music/conductor"
+import { draw, seedRandom } from "@/src/sim/random"
 import { rankOf } from "@/src/sound/first"
 import { createOutput, makeWay, synthAt, turnTo } from "@/src/sound/output"
 import { playCue } from "@/src/sound/play"
@@ -7,7 +8,9 @@ import { createStrings } from "@/src/sound/strings"
 import { readBook } from "./book"
 import { type Heard, measure, soundPrint } from "./measure"
 import { pieceNames, renderPiece } from "./pieces"
-import { renderTold } from "./played"
+import { findDrowned } from "./drowned"
+import { PARTS_GAIN, renderTold, TOLD_LEAD } from "./played"
+import type { Told } from "./playing"
 import { renderTale, taleNames } from "./tales"
 
 /*
@@ -73,6 +76,17 @@ const toText = (samples: Float32Array): string => {
   return btoa(text)
 }
 
+/** The same chances each time, so that two ways to mix a fight can be compared. */
+let random: number | null = null
+const byChance = Math.random
+Math.random = () => {
+  if (random === null) return byChance()
+  const keeper = { random }
+  const drawn = draw(keeper, 2 ** 20) / 2 ** 20
+  random = keeper.random
+  return drawn
+}
+
 const book = readBook()
 const LONGEST = 4
 const SHORT = 1.6
@@ -98,6 +112,24 @@ const api = {
   /** What one hears while somebody plays. */
   renderTold: async (...told: Parameters<typeof renderTold>) =>
     (await renderTold(...told)).map(toText),
+  /** A fight for both ears, and what was drowned in it. */
+  async measureFight(told: readonly Told[]) {
+    random = seedRandom(1)
+    const [left, right, ...parts] = await renderTold(told, "apart")
+    const both = new Float32Array(left.length * 2)
+    left.forEach((sample, i) => both.set([sample, right[i]], i * 2))
+    const mix = left.map((sample, i) => (sample + right[i]) / 2)
+    const all = [mix, ...parts]
+    const heard = findDrowned(told, all, RATE, TOLD_LEAD, PARTS_GAIN)
+    return { both: toText(both), ...heard }
+  },
+  async measureCue(cue: Cue) {
+    random = seedRandom(1)
+    const { samples, ...heard } = await alone(cue)
+    const until = Math.ceil((LEAD + heard.length + 0.1) * RATE)
+    const cut = samples[0].slice(LEAD * RATE * 0.9, until)
+    return { data: toText(cut), ...heard }
+  },
   groups: () =>
     Object.entries(book).map(([group, entries]) => ({
       group,

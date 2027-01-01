@@ -9,6 +9,8 @@ export type Output = Readonly<{
   effects: GainNode
   /** The parts of the effects, by what makes way for what. */
   ranks: Readonly<Record<Rank, GainNode>>
+  /** All that is neither a warning nor a hurt hero goes on through this. */
+  rest: GainNode
   music: GainNode
 }>
 
@@ -101,19 +103,21 @@ export const createOutput = (context: BaseAudioContext): Output => {
     return bus
   }
   const effects = busWith(1, EFFECTS_ECHO)
-  const partOfEffects = () => {
+  const partOf = (bus: GainNode) => {
     const part = context.createGain()
-    part.connect(effects)
+    part.connect(bus)
     return part
   }
+  const rest = partOf(effects)
   return {
     all,
     effects,
     ranks: {
-      hurt: partOfEffects(),
-      warning: partOfEffects(),
-      other: partOfEffects(),
+      hurt: partOf(effects),
+      warning: partOf(effects),
+      other: partOf(rest),
     },
+    rest,
     music: busWith(MUSIC_LEVEL, MUSIC_ECHO),
   }
 }
@@ -150,20 +154,31 @@ export const makeWay = ({ ranks }: Output, at: number) => {
   }
 }
 
+/** What is left of the rest as a warning begins: so little less that nobody notices. */
+const LEFT_TO_WARN = 0.7
+const WARNS_SECONDS = 0.35
+
+/** The rest is turned down a little, for a warning to be made out. */
+export const makeWayToWarn = ({ rest: { gain } }: Output, at: number) => {
+  gain.cancelScheduledValues(at)
+  gain.setTargetAtTime(LEFT_TO_WARN, at, 0.02)
+  gain.setTargetAtTime(1, at + WARNS_SECONDS, 0.1)
+}
+
 /**
- * A place to make one sound now, from -1, the left edge, to 1, the right one. It is
- * one of `crowd` that come at once, which together get only a little louder.
+ * A place to make one sound now, from -1, the left edge, to 1, the right one. Of what
+ * comes in a crowd, each gets only its `share`.
  */
 export const synthAt = (
   context: BaseAudioContext,
   { ranks }: Output,
   side: number,
-  { crowd = 1, rank = "other" }: { crowd?: number; rank?: Rank } = {},
+  { share = 1, rank = "other" }: { share?: number; rank?: Rank } = {},
 ): Synth => {
   const panner = context.createStereoPanner()
   panner.pan.value = Math.max(-1, Math.min(1, side)) * PAN_REACH
-  const share = context.createGain()
-  share.gain.value = 1 / Math.sqrt(crowd)
-  panner.connect(share).connect(ranks[rank])
+  const part = context.createGain()
+  part.gain.value = share
+  panner.connect(part).connect(ranks[rank])
   return { context, out: panner, at: context.currentTime }
 }

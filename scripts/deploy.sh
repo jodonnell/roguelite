@@ -18,7 +18,7 @@ fi
 # enough. If it hasn't, or can't be asked, all tests run here.
 has_passed() {
   answer=$(mktemp)
-  GITHUB_API_URL=https://api.github.com GITHUB_JOB=passed GITHUB_OUTPUT="$answer" \
+  GITHUB_API_URL=https://api.github.com GITHUB_OUTPUT="$answer" \
     GITHUB_REPOSITORY=$(gh repo view --json nameWithOwner --jq .nameWithOwner) \
     GITHUB_SHA=$(git rev-parse HEAD) TOKEN=$(gh auth token) node scripts/passed.mjs || true
   grep -qx "passed=true" "$answer"
