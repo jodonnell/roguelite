@@ -140,6 +140,7 @@ export const createDemoStage = (
       foes.view,
       conjured.view,
       shots.view,
+      shots.hot,
       tricks.behind,
       worn.behind,
       hero.view,

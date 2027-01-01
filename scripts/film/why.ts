@@ -123,8 +123,10 @@ const look = ({ culprit, step }: Hit) => {
   const { run } = theFilm()
   const harms = harmsIn(run, culprit, now.shots.born).map(onPicture)
   const before = step - now.at
+  // As it lands it may be gone by the rules, and still be seen.
   const isThere =
     culprit.type !== "shot" ||
+    before === 0 ||
     [...now.shots.born].some(
       ([shot, { number }]) =>
         number === culprit.born && run.shots.includes(shot),
@@ -241,7 +243,7 @@ Object.assign(globalThis, {
     goTo(hit.step)
     const isSame = run.events.some(({ type }) => type === "heroHurt")
     draw()
-    const landed = hit.culprit.type === "shot" ? null : look(hit)
+    const landed = look(hit)
     return { ...hit, isSame, seen, gap: landed?.gap ?? null }
   },
   picture: () => {

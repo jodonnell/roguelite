@@ -50,6 +50,7 @@ import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { fightScenes } from "./fights"
 import { quirkScenes } from "./quirks"
+import { dangerFilms } from "./dangers"
 import { farFeathers } from "./farFeathers"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
@@ -1222,6 +1223,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ),
   "breaks-ten": breakTen,
   ...quirkScenes,
+  ...dangerFilms,
   ...farFeathers,
   ...lordDoorFilms,
   ...highFilms,
