@@ -24,7 +24,7 @@ import { isHunter } from "./hunter/hunter"
 import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
-import { isInSight } from "./sight"
+import { hasLooked, isInSight, lookAtHero } from "./sight"
 import { putHatOn } from "./promises/marked"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
@@ -138,6 +138,7 @@ export const createFoe = (
     hitWall: false,
     reeled: 0,
     waited: 0,
+    looks: 0,
     reign: null,
     isCopy: false,
     isAsleep: false,
@@ -235,14 +236,20 @@ const ifFooled =
     run.hero = hero
   }
 
-/** Nothing that is out of sight begins an attack. */
+/** Nothing that is out of sight, or has just come into it, winds up or strikes. */
 const ifSeen =
   (act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
-    const { mood } = foe
+    const { mood, strikes, reign } = foe
     act(foe, run)
-    const isBeginning = mood === "idle" && foe.mood === "windup"
-    if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
+    // Lords only have to be in sight, and aren't held up once they have begun.
+    const isLord = kindOf(foe.kind).isBoss || isHunter(foe)
+    if (isLord ? isInSight(foe, run) : hasLooked(foe)) return
+    if (mood === "idle" && foe.mood === "windup") setMood(foe, "idle")
+    if (isLord || mood !== "windup" || foe.mood !== "strike") return
+    setMood(foe, "idle")
+    Object.assign(foe, { strikes, attack: "" })
+    if (reign) reign.beat = 0
   }
 
 /**
@@ -356,6 +363,7 @@ const stepFoe = (run: Run, foe: Foe) => {
 
 export const stepFoes = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
+    lookAtHero(foe, run)
     stepFoe(run, foe)
     if (!isHurried(foe, run)) continue
     // It goes two steps at once, and is drawn so.
