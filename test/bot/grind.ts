@@ -52,6 +52,10 @@ export type Visit = Readonly<{
   carried: number
   home: number
   hoard: number
+  /** What it has promised, whether that was kept, and what it was paid for it. */
+  vow: string | null
+  hasKept: boolean
+  paid: number
   rooms: number
   part: number
   minutes: number
@@ -139,6 +143,9 @@ export const playGrind = (
       carried,
       home: last.gold,
       hoard: legacy.hoard.gold,
+      vow: run.vow?.vow.kind ?? null,
+      hasKept: !!last.hasKept,
+      paid: last.paid ?? 0,
       rooms: last.rooms,
       part: run.part,
       minutes: result.steps / 3600,

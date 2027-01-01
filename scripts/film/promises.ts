@@ -60,9 +60,8 @@ const fetched =
       run,
       steps,
       (at) => ({
-        right: (at > 90 && at < 160) || (at > 320 && at < 350),
-        left: at > 270 && at < 310,
-        jump: at > 325 && at < 340,
+        right: (at > 90 && at < 135) || (at > 330 && at < 400),
+        jump: (at > 84 && at < 112) || (at > 340 && at < 356),
       }),
       20,
     )
@@ -128,6 +127,6 @@ const hooks = (): Scene => {
 export const promiseFilms = {
   vowHat: fetched(1),
   vowHatAgain: fetched(3, 160),
-  vowFoe: beaten("biter", 2),
+  vowFoe: beaten("sloshpot", 2),
   vowHooks: hooks,
 }
