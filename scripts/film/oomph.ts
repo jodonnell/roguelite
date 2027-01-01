@@ -1,5 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
+import { MOST_TOLLS, TOLL_STEPS } from "@/src/sim/heroes/knacks/bellguard"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { lordFilms } from "./lords"
@@ -24,6 +25,8 @@ type Moment = Readonly<{
   steps?: number
   /** Nobody else is in the room, so that it is won with the last of these. */
   isLast?: boolean
+  /** The bell is full of light, which a toll spends. */
+  hasLight?: boolean
 }>
 
 const moment = ({
@@ -32,6 +35,7 @@ const moment = ({
   press,
   steps = 70,
   isLast = false,
+  hasLight = false,
 }: Moment): Scene =>
   inRoom({
     hero,
@@ -39,6 +43,9 @@ const moment = ({
       alone(run)
       run.hunter = null
       run.hero.safeSteps = 0
+      const { knack } = run.hero
+      if (hasLight && knack?.of === "bellguard")
+        Object.assign(knack, { tolls: MOST_TOLLS, tollSteps: TOLL_STEPS })
       for (const [away, health = 90, kind = "sloshpot", up = 0] of foes)
         put(run, kind, { away, health, up }).stunSteps = 400
       if (!isLast) put(run, "candleback", { away: 15, health: 90 })
@@ -86,8 +93,9 @@ const moments: Readonly<Record<string, Moment>> = {
   },
   bell: {
     foes: [[2], [3.4], [-2]],
-    press: holds("spell", 8, 60),
-    steps: 120,
+    hasLight: true,
+    press: both(holds("spell", 8, 16), holds("attack", 20, 3)),
+    steps: 80,
   },
   quake: {
     hero: "miller",
