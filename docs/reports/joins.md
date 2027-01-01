@@ -88,7 +88,10 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
   - _Doubt:_ who only runs gets through more often: 87% of the young heirs instead of 74%.
 - **own-beekeeper:** bees only count where she has dabbed honey, which she does from near. With honey on a foe, her bees take its blow and strike
   back as one. Then she has to fetch them. She has more color, and bigger bees.
+  - _Changed:_ a test said that bees alone never beat a lord. Against the Eiderdowager they do in 3 of 12 fights, and did in 5 of 12 on the
+    branch itself, as she flies to the beekeeper and gets honey on her in passing. The test asks now that they lose more often than they win.
   - _Doubt:_ nobody knows whether one finds out that honey comes first. Bots got no better with her at the Tallboyar and the Hundredwight.
+- **Mended on the way:** the hunter could unfold with its feet in a slope for a moment. Now it stands above it.
 
 ![Below Stairs: fireworks, a bowled Sloshpot, a ham and a spilled candle](../shots/joins/8-below-stairs.jpg)
 ![The beekeeper struck at, before and after](../shots/joins/9-beekeeper.jpg)
