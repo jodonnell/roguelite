@@ -17,7 +17,8 @@
     "test/bot/player.ts",
     "test/bot/scenes.ts",
     "test/bot/pages.ts",
-    "scripts/speed/probe.js"
+    "scripts/speed/probe.js",
+    "scripts/solid/room.ts"
   ],
   "ignore": ["docs/art/**"],
   "ignoreBinaries": ["tailscale", "ffmpeg"]
