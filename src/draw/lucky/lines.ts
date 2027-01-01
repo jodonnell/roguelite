@@ -161,12 +161,6 @@ export const rumor = ({ kind, hats, isClaim }: Luck, pick: number): string => {
   return lines[pick % lines.length]
 }
 
-/** On the page of who has just fallen, where the gold is told of. */
-export const halfLine = ({ kind, hats }: Luck): string | null =>
-  !kind || hats.length === 0
-    ? null
-    : `But ${withA(called(kind)).replace(/^A/, "a")} ran off with half of it, and the hat`
-
 /** On the page of whoever got a hat back. */
 export const backLine = (name: string, from: FoeName): string => {
   const who = called(from)

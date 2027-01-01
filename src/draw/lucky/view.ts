@@ -1,12 +1,10 @@
 import { Container, Graphics, type PointData } from "pixi.js"
-import type { HeroName } from "@/src/sim/heroes"
 import { type Lucky, luckyHere } from "@/src/sim/lucky/lucky"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf, smooth } from "../between"
-import { createPart } from "../glass/part"
 import type { Corner } from "../hud/clear"
-import { KEEPSAKES } from "../hunter/keepsakes"
 import { turns } from "../turns"
+import { createHats, SMALLER, STACK } from "./hats"
 import { lineOf, tenderLine } from "./lines"
 import { createPlateOf } from "./plate"
 import { createPointer } from "./pointer"
@@ -17,9 +15,6 @@ import { headOf, leanOf } from "./pose"
  * says, and how the hats come home.
  */
 
-/** One sits on the other so much higher, and each is smaller than the one below. */
-const STACK = 46
-const SMALLER = 0.88
 /** Over the eyes, when it has slipped. */
 const SLIPS = 34
 /** At the hip of the hero, where it stays for the rest of the run. */
@@ -30,21 +25,6 @@ const SPEAKS_AFTER = 74
 const OVER_HERO = 150
 const GOLD = "#e8a02e"
 const MINT = "#7ad0b0"
-
-const createHats = () => {
-  const view = new Container()
-  let worn: readonly { hero: HeroName }[] = []
-  return {
-    view,
-    wear(hats: readonly { hero: HeroName }[]) {
-      if (worn === hats) return
-      worn = hats
-      for (const old of view.removeChildren()) old.destroy({ children: true })
-      for (const { hero } of hats)
-        view.addChild(createPart(KEEPSAKES[hero]).view)
-    },
-  }
-}
 
 type Plate = ReturnType<typeof createPlateOf>
 
