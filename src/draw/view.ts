@@ -25,6 +25,7 @@ import { sendNext } from "./glass/uploads"
 import { castleLight, foesLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
+import { createCarriedView } from "./gear/carried"
 import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
 import { createGiveView } from "./give"
@@ -140,6 +141,7 @@ export const createView = (
   const secrets = createSecretsView()
   const lying = createLyingView()
   const aura = createAuraView()
+  const carried = createCarriedView()
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
   const haste = createHasteView()
@@ -252,7 +254,12 @@ export const createView = (
     },
     { view: kin.rope },
     { view: kin.riders },
+    { view: carried.behind, step: carried.step },
     hero,
+    {
+      view: carried.glints,
+      draw: (now, alpha) => carried.draw(now, alpha, hero.spots().back),
+    },
     { view: lucky.carried },
     { view: foes.before },
     {
