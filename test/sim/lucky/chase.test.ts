@@ -4,7 +4,7 @@ import { enterRoom } from "@/src/sim/doors"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../play"
 import { boxOf } from "@/src/sim/body"
-import { hurtFoe } from "@/src/sim/hurt"
+import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { isFit } from "@/src/sim/lucky/rooms"
 import { NO_INPUT } from "@/src/sim/input"
 import { isWon } from "@/src/sim/room"
@@ -173,6 +173,18 @@ describe("the lucky one", () => {
     }
     return all
   }
+
+  it("triumphs once over a hero that falls to it", () => {
+    const run = castleWith(luckWith("biter"))
+    meetIt(run)
+    const { foe } = luckyOf(run)
+    while (luckyOf(run).mood !== "fights") chaseIt(run)
+    Object.assign(run.hero, { health: 1, eggs: 0, safeSteps: 0 })
+    hurtHero(run, 5, 1, { foe })
+    expect(run.ending).toBe("fallen")
+    const said = sayings(run, 10 * STEPS_PER_SECOND)
+    expect(said).toEqual(["triumphs"])
+  })
 
   it("waits in the next room, and is heard from there", () => {
     const run = gone()

@@ -17,6 +17,7 @@ import { duetFilms } from "./duet"
 import { entranceFilms } from "./entrance"
 import { fallFilms } from "./falls"
 import { farFeathers } from "./farFeathers"
+import { farFilms } from "./farShots"
 import { fightScenes } from "./fights"
 import { firstHourFilms } from "./firstHour"
 import { witchScenes } from "./foxglove"
@@ -98,6 +99,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...entranceFilms,
   ...fallFilms,
   ...farFeathers,
+  ...farFilms,
   ...fightScenes,
   ...armsFilms,
   ...bellFilms,

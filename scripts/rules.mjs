@@ -4,6 +4,8 @@
  */
 import "../test/setup/load.ts"
 
+// The rules import each other in circles, and have to be loaded from this end.
+await import("../src/sim/run.ts")
 const { heroes } = await import("../src/sim/heroes/index.ts")
 const { ideasOf } = await import("../src/sim/ideas.ts")
 const { lordNames, lords } = await import("../src/sim/lords/index.ts")

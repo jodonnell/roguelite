@@ -1,5 +1,10 @@
-import type { Foe } from "@/src/sim/foes/foe"
-import type { FoeName } from "@/src/sim/foes"
+import type { Foe, FoeKind } from "@/src/sim/foes/foe"
+import { type FoeName, foes } from "@/src/sim/foes"
+import { isHunter } from "@/src/sim/hunter/hunter"
+import type { Run } from "@/src/sim/state"
+
+/** By this much they come and go in a second. */
+const FADE = 2.5
 
 /**
  * Whose bars are shown. Those that have fallen keep theirs until the fight is over, but
@@ -12,3 +17,29 @@ export const barsFor = (
   here.length > shown.length || here.some(({ kind }) => !shown.includes(kind))
     ? here.map(({ kind }) => kind)
     : shown
+
+/** Who has a bar, and how plainly it is seen. */
+export const createLordBars = () => {
+  let names: readonly FoeName[] = []
+  let alpha = 0
+  return {
+    draw(run: Run, seconds: number) {
+      const here = run.rooms[run.at].foes.filter(
+        (foe) => (foes[foe.kind] as FoeKind).isBoss || isHunter(foe),
+      )
+      // Whoever is on the way home has nothing to do with it any more.
+      const isOn = here.length > 0 && run.ending !== "home"
+      // The last ones have gone from the screen, and with them their names.
+      if (alpha === 0) names = []
+      names = barsFor(names, here)
+      const change = (isOn ? FADE : -FADE) * seconds
+      alpha = Math.max(0, Math.min(1, alpha + change))
+      return { here, names, alpha }
+    },
+    /** Takes them away at once. */
+    clear() {
+      names = []
+      alpha = 0
+    },
+  }
+}

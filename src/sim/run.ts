@@ -69,7 +69,7 @@ import { placeHidden, placeLegends } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { type Beaten, drawIdea } from "./ideas"
 import { placeBell, ringBell } from "./hunter/bell"
-import { type Hoard, NO_HOARD } from "./hunter/hoard"
+import { type Hoard, NO_HOARD, takePurse } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeAcross } from "./leftBehind"
@@ -546,8 +546,11 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepSiege(run)
   stepClearing(run)
   stepFolk(run)
-  for (const { react } of quirks) react?.(run)
+  // Before the quirks, as one of them helps whoever falls, also by a candle.
   stepCandles(run)
+  for (const { react } of quirks) react?.(run)
+  // Somebody may have helped the hero up just now, and then the purse is still its own.
+  takePurse(run)
   stepDeeds(run)
   stepSleepers(run)
   stepTrial(run)

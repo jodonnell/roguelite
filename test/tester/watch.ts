@@ -70,6 +70,7 @@ const PAID_BY_TRAPS: Partial<
   snore: { prize: 60 },
   lastword: { prize: 40, solved: 60 },
   hotoven: { solved: 130 },
+  letters: { prize: 6 },
   blot: { solved: 30 },
 }
 

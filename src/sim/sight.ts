@@ -1,3 +1,4 @@
+import type { Foe } from "./foes/foe"
 import { SCREEN_COLUMNS, SCREEN_ROWS } from "./grid"
 import type { Run } from "./state"
 
@@ -19,6 +20,17 @@ export const isInSight = (
     (grid.length <= SCREEN_ROWS || Math.abs(y - hero.y) <= ABOVE_IN_SIGHT)
   )
 }
+
+/** Whoever comes into sight looks for so long first: by then the camera has come too. */
+export const LOOKS_STEPS = 30
+
+/** To be called in every step, for each foe. */
+export const lookAtHero = (foe: Foe, run: Run) => {
+  foe.looks = isInSight(foe, run) ? Math.max(0, foe.looks - 1) : LOOKS_STEPS
+}
+
+/** Whether it has been in sight for a while, and so may wind up, or strike after that. */
+export const hasLooked = ({ looks }: Foe): boolean => looks === 0
 
 /** Whether all of what stands there is seen, down to its feet. */
 export const isInFullSight = (
