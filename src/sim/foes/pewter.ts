@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
@@ -56,7 +57,7 @@ const turnOf = ({ mood, moodSteps }: Foe): number => {
 /** How it is held while it is turned so far over the edge that it stands on. */
 export const leanOf = (foe: Foe, turn = turnOf(foe)): Lean => {
   const { mood, facing, x, y, aimX } = foe
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
+  const [cos, sin] = [cosOf(turn), sinOf(turn)]
   let aside = (-HEIGHT / 2) * sin
   if (mood === "windup" || mood === "strike") {
     const gone = (x - aimX) * facing

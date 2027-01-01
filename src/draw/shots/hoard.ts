@@ -3,7 +3,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { line, ring, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { KEEPSAKE_MIDDLE, KEEPSAKES } from "../hunter/keepsakes"
-import { SCALE, type ShotView, withHalo } from "./shotView"
+import { SCALE, type ShotView, shotGlass } from "./shotView"
 
 /*
  * What the hunter throws of the family's own: coins that roll, coins that fall, and the
@@ -67,7 +67,7 @@ const WAY_DOWN = 1400
 
 export const hoardShots = {
   crown(glow) {
-    const view = withHalo(crown, glow)
+    const view = shotGlass(crown, glow)
     return {
       view,
       draw(shot, age) {
@@ -82,7 +82,7 @@ export const hoardShots = {
     }
   },
   florin(glow) {
-    const piece = withHalo(florin, glow)
+    const piece = shotGlass(florin, glow)
     const way = new Graphics()
       .rect(-18, 0, 36, WAY_DOWN)
       .fill({ color: glow, alpha: 0.12 })
@@ -113,7 +113,7 @@ export const hoardShots = {
         // Whose it is, one knows by the shot.
         if (view.children.length === 0) {
           const glass = KEEPSAKES[shot.of ?? "bellguard"]
-          const thing = withHalo(glass, glow)
+          const thing = shotGlass(glass, glow)
           thing.pivot.set(0, KEEPSAKE_MIDDLE)
           view.addChild(thing)
         }

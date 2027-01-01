@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import { smooth } from "@/src/sim/between"
 import { around, middleOf, type Trap, type TrapKind, turnTo } from "./trap"
@@ -24,8 +25,8 @@ export const reachOf = ({ box }: Pick<Trap, "box">) =>
 
 /** A point on the hand, as far out as this. `at` is its angle from the right. */
 const onHand = ({ box, at }: Trap, far: number) => ({
-  x: middleOf(box) + Math.cos(at) * far,
-  y: (box.top + box.bottom) / 2 + Math.sin(at) * far,
+  x: middleOf(box) + cosOf(at) * far,
+  y: (box.top + box.bottom) / 2 + sinOf(at) * far,
 })
 
 const handleOf = (trap: Trap): Box => {
@@ -82,7 +83,7 @@ export const quarterhand: TrapKind = {
   handles: (trap) => (trap.mood === "strike" ? [] : [handleOf(trap)]),
   onBlow(trap, run, { direction, isPlunge }) {
     // Away from who hits it: a plunge knocks it down, and a swing on ahead.
-    const push = isPlunge ? Math.cos(trap.at) : -Math.sin(trap.at) * direction
+    const push = isPlunge ? cosOf(trap.at) : -sinOf(trap.at) * direction
     trap.way = push < 0 ? -1 : 1
     trap.goal = trap.at
     turnTo(trap, run, "windup", WINDUP_STEPS - HASTE_STEPS)

@@ -412,6 +412,8 @@ export type FoeFigure = Readonly<{
   step: (foe: Foe, isFrozen: boolean) => void
   /** How bright the edge is by which one finds a foe, from 0 to 1. */
   edge: (part: number) => void
+  /** It has just hit the hero: it has all of its light, and its edge is red. */
+  blame: (isSo: boolean) => void
   /** Whether it is without its trick now. */
   strip: (isBare: boolean) => void
   draw: (foe: Foe, alpha: number) => void
@@ -461,6 +463,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let sinceFall = 0
   let coolDown = () => {}
   let edged = 0
+  let isBlamed = false
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
   let now = atRest
@@ -609,6 +612,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     step,
+    blame(isSo) {
+      isBlamed = isSo
+    },
     edge(part) {
       edged = part
     },
@@ -650,16 +656,17 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       // It stands on its feet, or on whatever else is lowest.
       root.y -= Math.max(0, edges(false).bottom - y)
-      const shade = Math.round(255 * light)
+      const shade = Math.round(255 * (isBlamed ? 1 : light))
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
       // The same edge turns red as it winds up.
       const edge = foe.isAsleep ? edged * light : edged
       const pulse = 0.82 + 0.18 * Math.sin(time * 0.26)
-      const redness = Math.min(1, heat * REDDENS)
+      const redness = isBlamed ? 1 : Math.min(1, heat * REDDENS)
       // An edge that is there already is bright as soon as it is red.
-      const shine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
-      const hot = foe.mood === "strike" ? STRIKING : WARNING
+      const ownShine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
+      const shine = isBlamed ? 1 : ownShine
+      const hot = foe.mood === "strike" && !isBlamed ? STRIKING : WARNING
       const tint =
         edge > 0 && redness < 1 ? mixColors(FOE_EDGE, hot, redness) : hot
       for (const { halos } of joints) {

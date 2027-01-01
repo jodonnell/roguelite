@@ -39,7 +39,7 @@ import type { Recipe } from "./secrets/recipe"
 import type { Secrets } from "./secrets/secret"
 import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
-import type { Shot } from "./shots"
+import type { Shot, ShotLook } from "./shots"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stats } from "./stats"
@@ -207,6 +207,8 @@ export type Run = {
   felledBy: Feller | null
   /** An idea that is only tried out: see `kin/`. The plain game has none. */
   kin?: Kin
+  /** With what: what was thrown, an attack, or only as the hero ran into it. */
+  felledWith: ShotLook | "attack" | "touch" | null
   /** What happened in the last step. */
   events: GameEvent[]
 }

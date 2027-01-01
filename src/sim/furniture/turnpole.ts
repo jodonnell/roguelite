@@ -1,3 +1,4 @@
+import { cosOf } from "@/src/sim/angles"
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { smooth } from "@/src/sim/between"
@@ -19,7 +20,7 @@ const TURN_STEPS = 62
 export const axisOf = ({ x }: Piece) => x + CELL / 2
 
 /** How far to its right a seat is now, from 1 to -1. */
-export const outOf = ({ turn }: Piece, side: number) => Math.cos(turn) * side
+export const outOf = ({ turn }: Piece, side: number) => cosOf(turn) * side
 
 const boxes = (piece: Piece): readonly Box[] => [
   {

@@ -33,12 +33,13 @@ const LONGEST = 130
 const isOneOf = (foe: Foe, { by }: Victim) =>
   isLord(foe.kind) && seatOf(foe.kind) === seatOf(by)
 
-/** It sees another of them come in. */
+/** It sees another of them come in. A castle may have more than one lord. */
 const recall = (run: Run) => {
-  const { rooms, at, remembered, idea } = run
+  const { rooms, at, remembered, idea, revenge } = run
   for (const { kind, id, cracks } of rooms[at].foes) {
     const victim = isLord(kind) && remembered[seatOf(kind)]
     if (!victim || victim.by !== kind || cracks > 0) continue
+    if (revenge && seatOf(revenge.victim.by) === seatOf(kind)) continue
     run.revenge = {
       victim,
       foe: id,
@@ -50,9 +51,13 @@ const recall = (run: Run) => {
   }
 }
 
+/** Whether it is about this foe. Another lord may have the same number in its own hall. */
+const isAbout = (foe: Foe, { foe: id, victim }: Revenge) =>
+  foe.id === id && isOneOf(foe, victim)
+
 /** What this foe has to begin with now, if it remembers anybody. */
 export const openingOf = (foe: Foe, { revenge }: Run): string | null =>
-  revenge?.foe === foe.id && revenge.state === "waits" ? revenge.opening : null
+  revenge?.state === "waits" && isAbout(foe, revenge) ? revenge.opening : null
 
 /** What comes first, one after the other: what it remembers before all else. */
 export const opened = (
@@ -60,7 +65,7 @@ export const opened = (
   { revenge }: Run,
   fresh: readonly string[],
 ): readonly string[] => {
-  if (revenge?.foe !== foe.id || foe.cracks > 0) return fresh
+  if (!revenge || !isAbout(foe, revenge) || foe.cracks > 0) return fresh
   const { opening } = revenge
   const own = fresh.indexOf(opening)
   return [opening, ...fresh.filter((_, i) => i !== own)]
@@ -88,11 +93,11 @@ const settle = (run: Run, now: Revenge, state: "avenged" | "pleased") => {
 }
 
 export const stepRevenge = (run: Run) => {
-  const { revenge, events } = run
-  if (!revenge) {
-    recall(run)
-    return
-  }
+  const { revenge: last, events } = run
+  recall(run)
+  const { revenge } = run
+  // It has only just seen who it is.
+  if (!revenge || revenge !== last) return
   const { victim, opening, state } = revenge
   if (state === "avenged" || state === "pleased") return
   const { foes } = run.rooms[run.at]

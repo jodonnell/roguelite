@@ -13,6 +13,7 @@ import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createBlame } from "./danger/blame"
 import { createDeeperView } from "./deeper"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
@@ -108,6 +109,7 @@ export const createView = (
 ): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
+  const blame = createBlame()
   const room = createRoomView()
   const laundry = createLaundryView()
   const lessons = createLessonsView(hands.device)
@@ -212,6 +214,8 @@ export const createView = (
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
     candles.over,
+    // All but what comes after it is dark for a moment, as the hero is hit.
+    { view: blame.dark },
     // The hero, and whoever is about to strike, are before all that a blow throws up.
     { view: quirks.sparks },
     { view: finds.along },
@@ -222,7 +226,7 @@ export const createView = (
     },
     { view: foes.over },
     { view: lucky.head },
-    shots,
+    { view: shots.view },
     createThornsView(hands.comfort),
     {
       ...secrets,
@@ -266,6 +270,17 @@ export const createView = (
     },
     { view: furniture.front },
     { view: traps.front },
+    // What hurts is over all that is the hero's, and over whatever stands there.
+    {
+      view: shots.hot,
+      step: shots.step,
+      draw: (now, alpha) => shots.draw(now, alpha, seen),
+    },
+    {
+      view: blame.sign,
+      step: (now) => blame.step(now, (hurt) => shots.blame(now, hurt)),
+      draw: (now, alpha) => blame.draw(now, alpha, seen),
+    },
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     createLordSays(),
     { view: recalls.front },
@@ -283,12 +298,20 @@ export const createView = (
       draw: (now, alpha) => kin.draw(now, alpha, seen),
     },
   ]
-  // By these names `scripts/film/clear.ts` takes them away, to see what is behind them.
+  // By these names `clear.ts` and `why.ts` in `scripts/film/` take them away, to see
+  // what is behind them.
   for (const [name, one] of [
     ["foes", foes.view],
     ["foes over", foes.over],
     ["hero", hero.view],
     ["sparks", effects.front],
+    ["shots", shots.hot],
+    ["traps", traps.view],
+    ["traps", traps.front],
+    ["furniture", furniture.view],
+    ["furniture", furniture.between],
+    ["furniture", furniture.front],
+    ["spikes", spikes.view],
   ] as const) {
     one.label = name
   }
