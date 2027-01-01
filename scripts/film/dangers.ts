@@ -2,6 +2,7 @@ import { CELL } from "@/src/sim/grid"
 import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
 import { inRoom, type Scene } from "./scenes"
 
 /*
@@ -116,8 +117,8 @@ export const dangerFilms: Readonly<Record<string, () => Scene>> = {
     })
   },
   /** What the castle does to whoever stands there. */
-  "dangers-toast": () => inTrap("lateBreakfast", 12, 16),
-  "dangers-clock": () => inTrap("quarterPast", 24, 34),
+  "dangers-toast": () => inTrap("lateBreakfast", 14, 16),
+  "dangers-clock": () => inTrap("quarterPast", 26, 29),
   /** From out of the picture, from the side and from above. */
   "dangers-edge": () =>
     inRoom({
@@ -132,5 +133,21 @@ export const dangerFilms: Readonly<Record<string, () => Scene>> = {
         launch(run, { ...one, x: x + 1500, y: y - 60, vx: -16, vy: 0 })
         launch(run, { ...one, x: x - 90, y: y - 1300, vx: 1, vy: 13 })
       },
+    }),
+  /** What the player was hit by most: blots from behind, wax, and a foe that idles. */
+  "dangers-behind": () =>
+    inRoom({
+      hero: "foxglove",
+      steps: 200,
+      stage(run) {
+        const { x, y } = run.hero
+        const room = run.rooms[run.at]
+        room.foes = (["sloshpot", "puddlewick", "dingle"] as const).map(
+          (kind, i) => createFoe(kind, 50 + i, x + [-260, 900, 1150][i], y),
+        )
+        Object.assign(room.foes[0], { mood: "windup", moodSteps: 0 })
+        room.foes[0].wary = "run"
+      },
+      press: (at) => ({ right: at > 30 }),
     }),
 }
