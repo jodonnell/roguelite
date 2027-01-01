@@ -92,7 +92,8 @@ export const layPages = async (
     gold: 0,
     rooms: 7,
     hasWon: false,
-    taken: 412,
+    lost: 412,
+    heaps: { home: 0, lucky: 0, hunter: 412 },
   })
   const fallen: typeof run = {
     ...run,

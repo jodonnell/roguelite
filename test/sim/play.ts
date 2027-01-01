@@ -19,6 +19,7 @@ import type { Known } from "@/src/sim/folk/folk"
 import type { Lore } from "@/src/sim/hidden/lore"
 import type { Beaten, IdeaName } from "@/src/sim/ideas"
 import type { Hoard } from "@/src/sim/hunter/hoard"
+import type { Luck } from "@/src/sim/lucky/luck"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -54,6 +55,8 @@ type Options = Readonly<{
   isHunted?: boolean
   /** What that holds of the family's gold. */
   hoard?: Hoard
+  /** Who has the hat and the gold of the heir before. */
+  luck?: Luck
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -83,6 +86,7 @@ export const newRun = ({
   holds = gone === undefined ? ATTRACTIONS : undefined,
   isHunted = false,
   hoard,
+  luck,
 }: Options = {}): Run => {
   const run = startRun({
     random: seedRandom(seed),
@@ -103,6 +107,7 @@ export const newRun = ({
     last,
     holds,
     hoard,
+    luck,
     stats: { ...bellguard.stats, ...stats },
   })
   if (!isHunted) run.hunter = null

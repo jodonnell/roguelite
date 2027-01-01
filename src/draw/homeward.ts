@@ -1,3 +1,4 @@
+import { percent } from "@/src/draw/upgrades/percent"
 import { Container, Graphics } from "pixi.js"
 import { atHand } from "@/src/sim/atHand"
 import { CELL } from "@/src/sim/grid"
@@ -23,7 +24,8 @@ const RING_APART = 38
 const FROM_WALL = 24
 /** From the words down to them. */
 const RINGS_BELOW = 6
-const TEACHES = "What comes home is kept. Who falls loses it all."
+const teaches = ({ stats }: Run) =>
+  `All of it gets home. If you fall, only ${percent(stats.homeShare)}.`
 const STAYS = "Stay in it until the fourth ring. A hit would end it."
 
 /** What the hero would take home, in few words. */
@@ -84,7 +86,7 @@ export const createHomewardWords = (hands: Hands) => {
       const isFree = !run.folk.talk && !run.finds.offer && !run.ending
       const offers = near && isFree && run.hero.move === "free"
       const says = offers ? offerOf(run) : ""
-      const adds = ride ? STAYS : TEACHES
+      const adds = ride ? STAYS : teaches(run)
       const isWanted = offers || (ride && isNew)
       const isShown =
         isWanted &&

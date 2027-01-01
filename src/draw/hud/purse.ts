@@ -5,6 +5,8 @@ import type { Run } from "@/src/sim/state"
 import { createGoldRecord } from "@/src/draw/moments/goldRecord"
 import { createPurseEye } from "@/src/draw/hunter/purseEye"
 import { drawCoin, PALE, say } from "@/src/draw/pages/text"
+import { percent } from "@/src/draw/upgrades/percent"
+import { drawHouse } from "./house"
 import { createCarriedPrints } from "./carriedPrints"
 import { turns } from "@/src/draw/turns"
 
@@ -14,7 +16,6 @@ import { turns } from "@/src/draw/turns"
  * it. Whoever hasn't seen gold get lost yet is told so with the first coins.
  */
 
-const LEAD = "#120e24"
 /** From the coin's middle to the amount. The house is below, and its amount too. */
 const AMOUNT_AT = 28
 const HOME_Y = 37
@@ -22,16 +23,9 @@ const HOME_Y = 37
 const PRINTS_AT = 46
 /** The first few heirs are told what becomes of gold, once each. */
 const TOLD_TO = 3
-const TELLS = "You carry this. It is lost if you fall, until it is home."
+const tellsOf = ({ stats }: Run) =>
+  `You carry this. If you fall, only ${percent(stats.homeShare)} of it gets home.`
 const TELLS_SECONDS = 7
-
-/** A house with a light in its door. 0, 0 is its middle. */
-const drawHouse = (g: Graphics) => {
-  g.poly([-15, 0, 0, -14, 15, 0, 11, 0, 11, 14, -11, 14, -11, 0])
-    .fill("#8f86cf")
-    .stroke({ color: LEAD, width: 5, join: "round", alignment: 0 })
-  g.rect(-4, 3, 8, 11).fill("#ffe9a8")
-}
 
 export const createPurseSign = () => {
   const coin = new Graphics()
@@ -45,7 +39,7 @@ export const createPurseSign = () => {
   kept.anchor.set(0, 0.5)
   const home = new Container({ children: [house, kept] })
   home.y = HOME_Y
-  const tells = say(TELLS, 0, HOME_Y, { size: 25, color: "#fff4d6" })
+  const tells = say("", 0, HOME_Y, { size: 25, color: "#fff4d6" })
   tells.anchor.set(0, 0.5)
   const prints = createCarriedPrints()
   prints.view.y = HOME_Y + 8
@@ -80,6 +74,8 @@ export const createPurseSign = () => {
       const wide = prints.wide()
       tells.x = AMOUNT_AT + kept.width + 24 + wide
 
+      const words = tellsOf(run)
+      if (tells.text !== words) tells.text = words
       const isDue =
         run.gone < TOLD_TO &&
         run.gold > 0 &&
@@ -87,7 +83,7 @@ export const createPurseSign = () => {
         // A way home says it itself, and more.
         !wayHomeIn(run) &&
         (told ?? 0) < TELLS_SECONDS
-      const isTold = isDue && turns.ask("purse", "find", TELLS)
+      const isTold = isDue && turns.ask("purse", "find", words)
       if (isTold) told = (told ?? 0) + seconds
       const alpha = tells.alpha + (isTold ? 4 : -4) * seconds
       tells.alpha = Math.max(0, Math.min(1, alpha))

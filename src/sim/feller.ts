@@ -15,17 +15,19 @@ export type Feller =
       isChampion: boolean
       /** Of a lord, which of its attacks it was: see `revenge/attacks.ts`. */
       attack?: string
+      isLucky?: true
     }>
   | Readonly<{ type: "piece"; kind: FurnitureName }>
   | Readonly<{ type: "trap"; kind: TrapName }>
   | Readonly<{ type: "candle"; kind: CandleName }>
   | Readonly<{ type: "spikes" }>
 
-const fellerOf = ({ kind, reign, attack }: Foe): Feller => ({
+const fellerOf = ({ kind, reign, attack, luck }: Foe): Feller => ({
   type: "foe",
   kind,
   isChampion: reign !== null,
   ...(isLord(kind) && { attack: knownAs(kind, attack) }),
+  ...(luck && { isLucky: true }),
 })
 
 export const fellerBy = (by: Harm["by"]): Feller | null => {

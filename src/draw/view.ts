@@ -26,6 +26,7 @@ import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
 import { createGiveView } from "./give"
+import { createHasteView } from "./haste"
 import { createHeroView } from "./hero"
 import { createHomewardWords } from "./homeward"
 import { createHud } from "./hud"
@@ -41,6 +42,7 @@ import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
+import { createLuckyView } from "./lucky/view"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
 import { createRecallsView } from "./revenge/recalls"
@@ -130,9 +132,11 @@ export const createView = (
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
+  const haste = createHasteView()
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
   const greeting = createGreetingView()
+  const lucky = createLuckyView()
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -207,6 +211,7 @@ export const createView = (
       draw: (_run, alpha) => effects.draw(alpha),
     },
     { view: foes.over },
+    { view: lucky.head },
     shots,
     createThornsView(hands.comfort),
     {
@@ -217,7 +222,12 @@ export const createView = (
     { view: tricks.behind },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
+    {
+      ...haste,
+      draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
+    },
     hero,
+    { view: lucky.carried },
     { view: foes.before },
     {
       view: worn.before,
@@ -247,6 +257,11 @@ export const createView = (
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     createLordSays(),
     { view: recalls.front },
+    {
+      view: lucky.said,
+      step: lucky.step,
+      draw: (now, alpha) => lucky.draw(now, alpha, hero.spots().back, seen),
+    },
     { view: folk.words },
     homeward,
   ]

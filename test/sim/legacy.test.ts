@@ -1,3 +1,4 @@
+import { heapsOf } from "@/src/sim/heaps"
 import { describe, expect, it } from "vitest"
 import { castleOf } from "@/src/sim/attractions"
 import {
@@ -78,14 +79,14 @@ describe("what is handed down", () => {
     expect(legacy.gold).toBe(800)
   })
 
-  it("is nothing of what the others carried", () => {
+  it("is a quarter of the gold that the others carried, and nothing else", () => {
     const legacy = createOldFamily()
     const run = ended("fallen", 300)
     run.gear.prints.push({ piece: "knockerCap", tier: 1 })
     endRun(legacy, run)
-    expect(legacy.gold).toBe(0)
+    expect(legacy.gold).toBe(75)
     expect(legacy.gear.prints).toEqual({})
-    expect(legacy.family.at(-1)).toMatchObject({ gold: 0, lost: 300 })
+    expect(legacy.family.at(-1)).toMatchObject({ gold: 75, lost: 300 })
   })
 
   it("is all that whoever came home had on it", () => {
@@ -136,6 +137,7 @@ describe("what is handed down", () => {
         ...first.heir,
         gold: upgrades[FIRST_UPGRADE].cost,
         lost: 300,
+        heaps: { ...heapsOf(first), home: upgrades[FIRST_UPGRADE].cost },
         rooms: 1,
         part: 0,
         lords: 0,

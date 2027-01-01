@@ -149,7 +149,7 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
   // Who only thinks of a bed isn't swallowed by it.
   const hidden = structuredClone(run.hidden)
   const thought = { events: [], odd, secrets, hidden, rooms, shots: [] }
-  return { ...run, hero, hunter: null, ...thought }
+  return { ...run, hero, hunter: null, lucky: null, ...thought }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -343,6 +343,8 @@ export const createBot = (
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
   const givenUp = new Set<number>()
+  /** The rooms from which it has tried in vain to go after the lucky one. */
+  const letsGo = new Set<number>()
   const path = new Map<number, { x: number; y: number }>()
   let sights: Sight[] = []
   let at = -1
@@ -469,6 +471,13 @@ export const createBot = (
     if (!hasEnough()) return !isVisited && !(homing && isLords && !hasSeenAll())
     const isKnown = waysHomeOf(run).some((way) => way.room === room)
     return isVisited ? isKnown && room !== run.at : !isLords
+  }
+  /** The door that the lucky one has just run out by. */
+  const sideAfterLucky = (): number | null => {
+    const { lucky } = run
+    if (lucky?.mood !== "flees" || level.isHurried) return null
+    const { exits } = run.castle.rooms[run.at]
+    return exits.find(({ to }) => to === lucky.room)?.door ?? null
   }
   const sideOnwards = (): number | null => {
     // The lord has fallen, and it goes on as soon as it can.
@@ -599,6 +608,15 @@ export const createBot = (
     if (wayOut !== null) {
       const steps = ways.stepsTo(ways.exits[wayOut])
       return { steps, side: wayOut, isFlight: true }
+    }
+    // Whoever runs out with the purse of the family is more than all others here.
+    const after = isShutIn() || letsGo.has(at) ? null : sideAfterLucky()
+    if (after !== null) {
+      const steps = ways.stepsTo(ways.exits[after])
+      const isLost = straying.hasLeft("door") || straying.timesFor("door") > 1
+      if (isLost) letsGo.add(at)
+      onwards = after
+      return goTo("door", steps, after)
     }
     if (level.keepsOff && sight.foes.length > 0) {
       const off = spotsOff(sight.foes, level.keepsOff)

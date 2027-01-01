@@ -1,3 +1,4 @@
+import { heapsOf } from "@/src/sim/heaps"
 import { expect, it } from "vitest"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { HEN_DOORS } from "@/src/session/doors"
@@ -85,7 +86,10 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
           .filter((deed) => !known.includes(deed))
           .map((deed) => deedOf(deed).reward)
           .reduce((sum, one) => sum + (one.type === "gold" ? one.gold : 0), 0)
-        const expected = had + rewards + Math.max(least, pays ? run.gold : 0)
+        // A part of the purse of whoever falls gets home, but not from the castle of a day.
+        const part = run.ending === "fallen" && !day ? heapsOf(run).home : 0
+        const brought = pays ? run.gold : part
+        const expected = had + rewards + Math.max(least, brought)
         expect(game.legacy.gold).toBe(expected)
         presses = 0
         runs += 1

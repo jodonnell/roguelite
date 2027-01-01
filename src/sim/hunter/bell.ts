@@ -8,7 +8,7 @@ import { type Hunter, hunterOf } from "./hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
 
 /*
- * As long as the hunter holds gold of the family, its bell hangs somewhere in each part
+ * As long as the hunter wears the hat of somebody whom it has felled, its bell hangs somewhere in each part
  * of the castle. Whoever rings it has it come at once, and stay until one of them is
  * done for. Nobody has to.
  */
@@ -39,7 +39,7 @@ const nextDoorTo = (run: Run, room: number): number | undefined =>
   [...doorsFrom(run, room)].find(([, far]) => far === 1)?.[0]
 
 export const placeBell = (run: Run) => {
-  if (!hunterOf(run) || run.hoard.gold === 0) return
+  if (!hunterOf(run) || run.hoard.kept.length === 0) return
   // From numbers of its own, so that the castle is the same without it.
   const keeper = { random: (run.random ^ 0x0be11) >>> 0 }
   for (const need of NEEDS) {
