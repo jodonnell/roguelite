@@ -11,8 +11,6 @@ const NOTICES = 22 * CELL
 const SHY_WITHIN = 6 * CELL
 const OILS_WITHIN = 9 * CELL
 const IDLE_STEPS = 70
-/** It hardly waits for its first, or it would fall before that. */
-const FIRST_STEPS = 20
 const REST_STEPS = 64
 /** For each of its two attacks. */
 const WINDUP_STEPS: Readonly<Record<string, number>> = { oil: 46, squirt: 36 }
@@ -88,8 +86,7 @@ const wait = (foe: Foe, run: Run) => {
   } else if (isNear && away < SHY_WITHIN) {
     walk(foe, grid, foe.facing > 0 ? -1 : 1)
   }
-  const waits = foe.strikes === 0 ? FIRST_STEPS : IDLE_STEPS
-  if (foe.moodSteps <= waits || !foe.isGrounded) return
+  if (foe.moodSteps <= IDLE_STEPS || !foe.isGrounded) return
   const friend = isNear ? friendOf(foe, run) : null
   if (friend) {
     foe.attack = "oil"
