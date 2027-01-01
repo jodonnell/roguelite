@@ -28,7 +28,7 @@ const middleOf = ({ box }: Door) => ({
 })
 
 /** Whether it would rather fight the hunter than run. */
-const isBrave = ({ hunter, hero, stats }: Run) =>
+export const isBrave = ({ hunter, hero, stats }: Run) =>
   !!hunter &&
   hunter.foe.health < stats.damage * BLOWS &&
   hero.health > stats.health * HEALTHY

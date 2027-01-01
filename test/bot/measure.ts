@@ -43,6 +43,8 @@ import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import type { Left } from "@/src/sim/leftBehind"
 import { type SpellName, spells } from "@/src/sim/spells"
 import type { ShotLook } from "@/src/sim/shots"
+import { callHunter, canCall } from "@/src/sim/hunter/bell"
+import type { Hoard } from "@/src/sim/hunter/hoard"
 import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
@@ -52,6 +54,7 @@ import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { comeHome, dressUp, visitWorkshop } from "./dress"
 import { HANDS } from "../tester/hands"
+import { isBrave } from "./fleeing"
 import { createBot, type LevelName, LEVELS } from "./bot"
 
 type Visit = {
@@ -146,6 +149,8 @@ type Result = Readonly<{
   upgrades: number
   /** What it wore at the end, by name and tier. */
   worn: readonly string[]
+  /** What the hunter had of the family before this run, and after it. */
+  hoard: Readonly<{ before: number; after: number; cunning: number }>
   /** What the workshop has made before this run. */
   made: number
 }>
@@ -170,6 +175,9 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   quaver: "treble",
   squeal: "treble",
   quill: "eiderdowager",
+  crown: "vespergilt",
+  florin: "vespergilt",
+  heirloom: "vespergilt",
   hoot: "eavesdropper",
   seed: "dandelord",
   shard: "tollcrab",
@@ -237,6 +245,8 @@ export type Setting = Readonly<{
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
   hasLures?: boolean
+  /** What the hunter has of the gold of the family. */
+  hoard?: Hoard
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
   /** What is to be known of the castle before anybody has done anything in it. */
@@ -263,6 +273,7 @@ const startWith = ({
   isNew,
   color = 0,
   known,
+  hoard,
 }: Setting): Run => {
   const only = parts.findIndex((one) => one.boss === boss)
   return startRun({
@@ -272,6 +283,7 @@ const startWith = ({
     stats: statsOf(heir, levels, { worn }),
     color,
     candles,
+    hoard,
     gear: { worn, renown },
     // One that isn't open yet would never be found.
     ...(boss ? {} : { gone, left, known, isNew }),
@@ -286,6 +298,12 @@ const HURT_ENOUGH = 0.5
 const RISKY: Readonly<Record<Exclude<Greed, "greedy">, number>> = {
   sensible: HURT_ENOUGH,
   timid: 2,
+}
+
+/** Whoever is strong enough, and comes by its bell, calls the hunter. */
+const ring = (run: Run) => {
+  const bell = run.rooms[run.at].pieces.find(({ kind }) => kind === "purseBell")
+  if (bell && canCall(run) && isBrave(run)) callHunter(run, bell)
 }
 
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
@@ -368,6 +386,7 @@ export const playRun = (setting: Setting) => {
         if (bossSteps === 0) healthAtBoss = partOfHealth(run)
         if (!run.way) bossSteps += 1
       }
+      if (hunter && !hunter.isCalled) ring(run)
       stepRun(run, bot.input())
       if (!isPlain) dressUp(run)
       visit.steps += 1
@@ -470,6 +489,11 @@ export const playRun = (setting: Setting) => {
     worn: Object.values(run.gear.worn).map(
       ({ piece, tier }) => `${piece} ${tier}`,
     ),
+    hoard: {
+      before: setting.hoard?.gold ?? 0,
+      after: run.hoard.gold,
+      cunning: run.hoard.cunning,
+    },
     made: 0,
   }
   return { run, result, first }
@@ -813,6 +837,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       gone,
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
+      hoard: legacy.hoard,
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
     })
@@ -863,6 +888,7 @@ export const playLegacy = (
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
       known: gone > 0 ? legacy.folk : undefined,
+      hoard: legacy.hoard,
       boss,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
