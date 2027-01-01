@@ -3,6 +3,7 @@ import { giveFind } from "@/src/sim/finds/bag"
 import type { FoeName } from "@/src/sim/foes"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
+import { fightsOf } from "./doorward"
 import { alone, inRoom, put, type Scene } from "./scenes"
 
 /** From this step on, for so many steps, these keys are held. */
@@ -105,4 +106,5 @@ export const anglerFilms = {
     steps: 170,
   }),
   "angler-idle": angler({ steps: 620 }),
+  ...fightsOf("angler", "boat"),
 }
