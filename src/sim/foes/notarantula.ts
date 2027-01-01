@@ -35,7 +35,7 @@ type Phase = Readonly<{
   fury: number
 }>
 
-const HEALTH = 1250
+const HEALTH = 1040
 export const WAKE_STEPS = 84
 const SKIPS_AFTER = 130
 const SKIPS_FROM = 20
