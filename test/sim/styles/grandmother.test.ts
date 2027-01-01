@@ -44,6 +44,12 @@ const step = (run: Run, keys: Partial<Input> = {}) => {
   return run.hero.x - x
 }
 
+/** It strikes at where she stands: it lunges, or something of it flies there. */
+const strikeAtHer = (run: Run, foe: Foe) => {
+  const way = Math.sign(run.hero.x - foe.x)
+  Object.assign(foe, { mood: "strike", moodSteps: 0, vx: way * 8 })
+}
+
 describe("the fencer's lunge", () => {
   it("hits three times as hard with its tip as with its blade", () => {
     expect(lostAt(reach * 0.9)).toBeCloseTo(3 * lostAt(reach * 0.45))
@@ -160,6 +166,18 @@ describe("the fencer's step", () => {
     expect(hurtAfter(30)).toBeGreaterThan(0)
   })
 
+  it("keeps her out of a blow that has missed her, for all of the step", () => {
+    const { run, foe } = facing(reach)
+    run.hero.safeSteps = 0
+    play(run, { dash: true }, 1)
+    strikeAtHer(run, foe)
+    foe.x = run.hero.x + 30
+    play(run, {}, run.stats.dashSteps - 2)
+    expect(run.hero.move).toBe("dash")
+    hurtHero(run, 5, run.hero.x + 10)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
   it("takes her out of a shot as well, and tells of it once", () => {
     const run = alone("grandmother")
     run.hero.safeSteps = 0
@@ -171,11 +189,6 @@ describe("the fencer's step", () => {
   })
 })
 
-/** It strikes at where she stands: it lunges, or something of it flies there. */
-const strikeAtHer = (run: Run, foe: Foe) => {
-  const way = Math.sign(run.hero.x - foe.x)
-  Object.assign(foe, { mood: "strike", moodSteps: 0, vx: way * 8 })
-}
 /** She steps out of a blow, or back from nobody's. */
 const stepOut = (run: Run, foe?: Foe) => {
   run.hero.safeSteps = 0

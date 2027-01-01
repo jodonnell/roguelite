@@ -75,7 +75,9 @@ export const isRiposte = ({ move, chain }: Hero) =>
 /** Whether blows go past her, as she steps back or answers. */
 export const isElusive = (hero: Hero, stats: Stats): boolean => {
   if (stats.ownDash !== "grandmother") return false
-  if (hero.move === "dash") return hero.moveSteps <= EVADE_STEPS
+  // What has missed her once doesn't get her in the same step after all.
+  if (hero.move === "dash")
+    return hero.moveSteps <= EVADE_STEPS || canAnswer(hero)
   const phase = swingPhase(hero, stats)
   return isRiposte(hero) && (phase === "windup" || phase === "active")
 }
