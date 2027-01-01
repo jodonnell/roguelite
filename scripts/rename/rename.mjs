@@ -54,6 +54,7 @@ const familyOf = (name, file, type) => {
     return "Ringers"
   if (name === "Family" && file === "src/sim/ringers.ts") return "PartOfGuild"
   if (name === "hasFamily") return "hasRingers"
+  if (name === "FAMILY_STEPS") return "RINGERS_STEPS"
   if (
     /^(family(Of|With)?|FAMILY|createFamily|stepFamily|FAMILY_STEPS)$/.test(
       name,
@@ -107,9 +108,18 @@ const MOVES = {
 }
 /** Where both lists are in reach of each other, those who went before have another name. */
 const BEFORE =
-  /^(src\/sim\/ringers|src\/draw\/pages\/ringers|test\/sim\/ringers\.test)\.ts$/
+  /^(src\/sim\/(ringers|fellows\/family)|src\/draw\/pages\/ringers|test\/sim\/(ringers|fellows\/family)\.test|test\/tester\/after)\.ts$/
+/** Names for which the word alone would be taken already. */
+const TAKEN = {
+  "scripts/film/entrance.ts": { Family: "Entry" },
+  "scripts/film/pace.ts": { Family: "Past" },
+  "src/draw/secrets.ts": { relatives: "comers" },
+  "test/bot/pacing.ts": { playFamily: "playPacing" },
+  "test/bot/worker.ts": { playFamily: "playPacing" },
+  "test/sim/heaps.test.ts": { family: "guildAfter" },
+}
 /** There an heir is whom the notary gives something to. */
-const NOTARY = /notarantula|testament/
+const NOTARY = /notarantula|testament|sim\/furniture\.test/
 
 const { names, prose = [], own = {}, skip = /^$/, isFamily } = STEPS[step]
 const change = (text, rules) =>
@@ -274,12 +284,13 @@ for (const file of files) {
   const edits = []
   for (const node of namesIn(source)) {
     const property = nameOf(file, node)
+    const taken = isProperty(node) ? undefined : TAKEN[file]?.[node.text]
     const isOther =
       isFamily &&
       BEFORE.test(file) &&
       node.text === "family" &&
       !isProperty(node)
-    const next = isOther ? "before" : property
+    const next = (isFamily && taken) || (isOther ? "before" : property)
     if (next === node.text) continue
     const isAlone = isShort(node) && next !== property
     edits.push([
@@ -402,6 +413,7 @@ for (const file of files) {
           (d) =>
             `${to(relative(root, d.getSourceFile().fileName))}#${numberOf(d)}`,
         )
+        .toSorted()
         .join()
     const [a, b] = [
       tell(at, (f) => moved.get(f) ?? f),
