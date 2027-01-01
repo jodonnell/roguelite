@@ -35,14 +35,14 @@ export const burstOfLight = (synth: Synth, foes: number) => {
   }
 }
 
-/** A room is paid for: two low strings lean on each other, and come to rest. */
+/** A room is paid for: two strings lean on each other, and come to rest. */
 export const paid = (synth: Synth) => {
   const bow = { type: "triangle", attack: 0.16, hold: 0.2 } as const
-  tone(synth, { from: pitchOf("Eb4"), length: 0.5, loud: 0.1, ...bow })
-  const rest = { after: 0.42, length: 1.3, loud: 0.12 }
-  tone(synth, { from: pitchOf("D4"), ...bow, ...rest })
-  tone(synth, { from: pitchOf("G3"), ...bow, ...rest })
-  glow(later(synth, 0.42), pitchOf("Bb4"), 0.06, 1.2)
+  tone(synth, { from: pitchOf("Eb5"), length: 0.5, loud: 0.15, ...bow })
+  const rest = { after: 0.42, length: 1.3, loud: 0.15 }
+  tone(synth, { from: pitchOf("D5"), ...bow, ...rest })
+  tone(synth, { from: pitchOf("G4"), ...bow, ...rest })
+  glow(later(synth, 0.42), pitchOf("Bb4"), 0.1, 1.2)
 }
 
 /**
@@ -56,8 +56,8 @@ export const paidMore = (synth: Synth, isWhole: boolean) => {
     const shape = { after: 0.12 + i * 0.11, attack: 0.05 }
     const from = pitchOf(note)
     const length = isLast ? 1.9 : 0.8
-    tone(synth, { type: "triangle", from, ...shape, length, loud: 0.1 })
-    if (isLast) glow(later(synth, shape.after), from * 2, 0.07, 1.8)
+    tone(synth, { type: "triangle", from, ...shape, length, loud: 0.17 })
+    if (isLast) glow(later(synth, shape.after), from * 2, 0.1, 1.8)
   })
 }
 
