@@ -94,7 +94,7 @@ export const elastic: FurnitureLook = {
       front: new Container({ children: [before] }),
       step(run) {
         time += 1
-        line.step()
+        line.step(run)
         const her = herIn(run)
         if (!her) return
         const tail = tailOf(her, 1)

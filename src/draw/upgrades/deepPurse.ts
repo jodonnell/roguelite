@@ -1,3 +1,4 @@
+import { line, ring, spot } from "@/src/draw/glass/brush"
 import { fan, strips } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -25,6 +26,22 @@ export const deepPurse = emblem((cut) => {
       colors: ["#c0447a", "#d2548a", "#a83a72"],
       light: 0.92,
       cut: fan(0, -40, 26),
+      strokes: [
+        // Folds that the gold pulls into it
+        line([-14, -4, -24, 12, -26, 30], 3),
+        line([14, -4, 25, 12, 26, 30], 3),
+        line([-5, 0, -8, 5], 2.6),
+        // Brocade
+        ...[
+          [-26, 28],
+          [26, 28],
+          [-17, 38],
+          [17, 38],
+          [0, 40],
+        ].map(([x, y]) =>
+          spot([x, y - 4, x + 3, y, x, y + 4, x - 3, y], "#ffb6dc"),
+        ),
+      ],
       isSoft: true,
     },
   )
@@ -37,6 +54,11 @@ export const deepPurse = emblem((cut) => {
   cut(ellipse(0, 18, 11, 11, 16), {
     colors: ["#ffd84a"],
     light: 1.1,
+    strokes: [
+      // A keyhole that nobody has a key for
+      spot(ring(0, 16, 3.4), "#5a2040"),
+      line([0, 17, 0, 24], 4.4, { paint: "#5a2040" }),
+    ],
     lead: 4,
   })
 })

@@ -34,6 +34,7 @@ import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { createDrumming } from "./drumming"
 import { pressAt } from "./lordDoor"
 import { createGifts, REACHES } from "./gifts"
+import { climbIn } from "./climbing"
 import { ledgesNow } from "./ledges"
 import { type Aim, createStraying } from "./straying"
 import { imagine as thinkOf, tryOut } from "./tricks"
@@ -67,6 +68,7 @@ import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { createFleeing, isShunned } from "./fleeing"
 import { holdersOf } from "@/src/sim/hunter/hunter"
 import { type Ways, waysNow, waysThrough } from "./ways"
+import { clone } from "./clone"
 
 /** How well a bot plays. */
 export type Level = Readonly<{
@@ -144,12 +146,12 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
     foes: [],
     loot: [],
   }
-  const odd = structuredClone(run.odd)
-  const secrets = structuredClone(run.secrets)
+  const odd = clone(run.odd)
+  const secrets = clone(run.secrets)
   // Who only thinks of a bed isn't swallowed by it.
-  const hidden = structuredClone(run.hidden)
+  const hidden = clone(run.hidden)
   const thought = { events: [], odd, secrets, hidden, rooms, shots: [] }
-  return { ...run, hero, hunter: null, ...thought }
+  return { ...run, hero, hunter: null, lucky: null, ...thought }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -343,6 +345,8 @@ export const createBot = (
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
   const givenUp = new Set<number>()
+  /** The rooms from which it has tried in vain to go after the lucky one. */
+  const letsGo = new Set<number>()
   const path = new Map<number, { x: number; y: number }>()
   let sights: Sight[] = []
   let at = -1
@@ -471,6 +475,13 @@ export const createBot = (
     if (!hasEnough()) return !isVisited && !(homing && isLords && !hasSeenAll())
     const isKnown = waysHomeOf(run).some((way) => way.room === room)
     return isVisited ? isKnown && room !== run.at : !isLords
+  }
+  /** The door that the lucky one has just run out by. */
+  const sideAfterLucky = (): number | null => {
+    const { lucky } = run
+    if (lucky?.mood !== "flees" || level.isHurried) return null
+    const { exits } = run.castle.rooms[run.at]
+    return exits.find(({ to }) => to === lucky.room)?.door ?? null
   }
   const sideOnwards = (): number | null => {
     // The lord has fallen, and it goes on as soon as it can.
@@ -613,9 +624,23 @@ export const createBot = (
         return { ...goal, isFlight: true }
       }
     }
+    // Whoever runs out with the purse of the family is more than all others here.
+    const after = isShutIn() || letsGo.has(at) ? null : sideAfterLucky()
+    if (after !== null) {
+      const steps = ways.stepsTo(ways.exits[after])
+      const isLost = straying.hasLeft("door") || straying.timesFor("door") > 1
+      if (isLost) letsGo.add(at)
+      onwards = after
+      return goTo("door", steps, after)
+    }
     if (level.keepsOff && sight.foes.length > 0) {
       const off = spotsOff(sight.foes, level.keepsOff)
       return { steps: ways.stepsTo(off), side: null }
+    }
+    const climb = climbIn(run)
+    if (climb) {
+      ways = climb.ways
+      return { steps: ways.stepsTo(climb.goals), side: null }
     }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
@@ -730,7 +755,7 @@ export const createBot = (
     // To call back what it has thrown in its thoughts must not do so in truth.
     const hero: Hero = {
       ...run.hero,
-      craft: structuredClone(run.hero.craft),
+      craft: clone(run.hero.craft),
       struck: [...struck],
       thrown: away && { ...away, struck: [...away.struck] },
     }

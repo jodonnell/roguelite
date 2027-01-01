@@ -1,4 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import { isLuckyOne } from "@/src/sim/lucky/lucky"
 import type { Room, Run } from "@/src/sim/state"
 
 /*
@@ -71,6 +72,6 @@ export const isHuntedHere = (run: Pick<Run, "hunter" | "at">): boolean =>
 export const isHunter = ({ kind }: Pick<Foe, "kind">): boolean =>
   kind === "vespergilt"
 
-/** Those who hold a room: all foes in it, but not one that only comes by. */
+/** Those who hold a room: all foes in it, but not those that only come by. */
 export const holdersOf = ({ foes }: Pick<Room, "foes">): Foe[] =>
-  foes.filter((foe) => !isHunter(foe))
+  foes.filter((foe) => !isHunter(foe) && !isLuckyOne(foe))

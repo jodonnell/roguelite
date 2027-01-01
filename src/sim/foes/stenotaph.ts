@@ -1,6 +1,7 @@
 import { pick } from "@/src/sim/random"
 import { spillCake } from "@/src/sim/loot"
 import { ECHO_STEPS, foldOf, turnPage } from "@/src/sim/record"
+import { opened, openingOf } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import { type Foe, FOE_GRAVITY, type FoeKind, setMood, turnToHero } from "./foe"
 import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
@@ -133,7 +134,8 @@ const crack = (foe: Foe, run: Run) => {
 }
 
 const begin = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
-  foe.attack = ownWay(foe, run, fresh[foe.turns] ?? pick(run, attacks))
+  const next = opened(foe, run, fresh)[foe.turns] ?? pick(run, attacks)
+  foe.attack = openingOf(foe, run) ?? ownWay(foe, run, next)
   foe.turns += 1
   setMood(foe, "windup")
   turnToHero(foe, run)

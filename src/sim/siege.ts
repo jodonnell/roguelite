@@ -5,6 +5,7 @@ import { crowned, isFree } from "./champions/court"
 import { expectLess, expectMore } from "./clearing"
 import { byBoldness } from "./climb"
 import { colorRoom } from "./color"
+import { giveFirst } from "./finds/offers"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import { holdersOf, isHere } from "./hunter/hunter"
@@ -13,7 +14,7 @@ import { PROPS } from "./props"
 import { isGoingIn } from "./lordDoors"
 import { type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
-import { rooms } from "./rooms"
+import { type RoomName, rooms } from "./rooms"
 import { type Plan } from "./rooms/template"
 import { isInFullSight } from "./sight"
 import type { Room, Run } from "./state"
@@ -210,6 +211,8 @@ export const sendMore = (
   almanac: Almanac,
   holds: readonly Attraction[],
   part: number,
+  /** Halls in which no second group comes. */
+  inOneGo: readonly RoomName[] = [],
 ) => {
   const { rooms: places } = castle
   // Where there is a champion, it is the end of the fight.
@@ -234,9 +237,9 @@ export const sendMore = (
     const room = built[i]
     const count = secondOf(room)
     // A champion is the end of the fight here too.
-    const waves = hasLord(room)
-      ? []
-      : [drawGuests(keeper, room, count, almanac)]
+    const isOneGo = inOneGo.includes(places[i].template)
+    const waves =
+      hasLord(room) || isOneGo ? [] : [drawGuests(keeper, room, count, almanac)]
     const gates = gatesOf(plans[i], places[i].exits)
     prepare(room, plans[i], { gates, waves, isGuard: true })
   }
@@ -512,34 +515,44 @@ const arrive = (run: Run, room: Room, siege: Siege) => {
   siege.steps = 0
 }
 
-const open = (run: Run, room: Room, siege: Siege) => {
-  siege.state = "won"
-  for (const { column, row, was } of siege.bars) room.grid[row][column] = was
-  siege.bars = []
+/**
+ * Places next to the hero, but not on it, nor in front of what else there is. The best
+ * is first.
+ */
+const placesBeside = (run: Run, room: Room, siege: Siege): Place[] => {
   const { hero } = run
-  if (siege.isGuard) {
-    colorRoom(room)
-    run.events.push({ type: "gatesOpened", x: hero.x, y: hero.y })
-    return
-  }
   const { seller } = run.finds
   const others = [
     ...room.lecterns,
     ...room.pieces,
     ...(seller?.room === run.at ? [seller] : []),
   ]
-  // Next to the hero, but not on it, nor in front of what else there is.
   const places = floorsOf(room, siege).filter(
     (place) => between(place, hero) > APART,
   )
   const free = places.filter((place) =>
     others.every((other) => between(place, other) > FROM_OTHERS),
   )
-  const [{ x, y }] = (free.length > 0 ? free : places).toSorted(
+  return (free.length > 0 ? free : places).toSorted(
     (a, b) =>
       Math.abs(between(a, hero) - HOARD_FROM) -
       Math.abs(between(b, hero) - HOARD_FROM),
   )
+}
+
+const open = (run: Run, room: Room, siege: Siege) => {
+  siege.state = "won"
+  for (const { column, row, was } of siege.bars) room.grid[row][column] = was
+  siege.bars = []
+  colorRoom(room)
+  const { hero } = run
+  const places = placesBeside(run, room, siege)
+  if (siege.isGuard) {
+    run.events.push({ type: "gatesOpened", x: hero.x, y: hero.y })
+    giveFirst(run, places[0] ?? hero)
+    return
+  }
+  const [{ x, y }] = places
   room.props.push({
     kind: "hoard",
     id: nextIdIn(room),
@@ -547,8 +560,9 @@ const open = (run: Run, room: Room, siege: Siege) => {
     y,
     hits: PROPS.hoard.hits,
   })
-  colorRoom(room)
   run.events.push({ type: "gatesOpened", x, y })
+  const isClear = (place: Place) => between(place, { x, y }) > FROM_OTHERS
+  giveFirst(run, places.find(isClear) ?? hero)
 }
 
 /** Those that were about to come wait until the hero is there again. */

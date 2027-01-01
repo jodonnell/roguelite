@@ -588,6 +588,30 @@ const button: Glass = [
   },
 ]
 
+/** A mothball, as large as a head, and pressed by hand. */
+const mothball: Glass = [
+  {
+    points: oval(0, 0, 41),
+    colors: ["#e4dcff"],
+    light: 1.3,
+    outer: 6.5,
+    painted: {
+      deep: "#7a68c8",
+      high: "#ffffff",
+      round: 22,
+      strokes: [
+        ...[-20, 0, 20].map((y) =>
+          line([-34, y - 5, 0, y + 5, 34, y - 5], 3, {
+            paint: "#8a78d0",
+            strength: 0.55,
+          }),
+        ),
+        spot(oval(-15, -18, 8, 6), "#ffffff"),
+      ],
+    },
+  },
+]
+
 /** A curled feather with a fluffy end. */
 const tuft: Glass = [
   {
@@ -857,6 +881,16 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       },
     }
   },
+  mothball(glow) {
+    const view = withHalo(mothball, glow)
+    return {
+      view,
+      draw(shot, age) {
+        view.rotation = age * (shot.vx === 0 ? 0.05 : Math.sign(shot.vx) * 0.13)
+        view.scale.set(SCALE)
+      },
+    }
+  },
   button(glow) {
     const view = withHalo(button, glow)
     return {
@@ -1049,6 +1083,7 @@ export const createShotsView = (): ShotsView => {
     pillow,
     tuft,
     button,
+    mothball,
     honk,
     ounce("wide"),
     spark,

@@ -191,8 +191,10 @@ const duck = (body: Body, grid: Grid, gone: number): boolean => {
 const moveAcross = (body: Body, grid: Grid): boolean => {
   const { x, y, vx } = body
   if (vx === 0) return false
-  // In one step it would go past the end of a slope without having climbed that.
-  if (Math.abs(vx) > body.width / 2 && slantsIn(grid).slopes) {
+  // In one step it would go past the end of a slope without having climbed that, or
+  // into the stone behind the first.
+  const most = slantsIn(grid).slopes ? body.width / 2 : CELL
+  if (Math.abs(vx) > most) {
     body.vx = vx / 2
     const hasHit = moveAcross(body, grid) || moveAcross(body, grid)
     if (!hasHit) body.vx = vx

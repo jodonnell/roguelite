@@ -8,6 +8,7 @@ const HEARD = {
   last: "keyRefused",
   reserved: "keyRefused",
   swapped: "keySet",
+  runsSaved: "keySet",
   reset: "keysReset",
   screenRefused: "keyRefused",
 } as const

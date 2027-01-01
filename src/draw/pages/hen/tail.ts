@@ -178,6 +178,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       legacy: Legacy,
       seconds: number,
       steps: number,
+      hasRoom: (feather: Feather) => boolean,
       tell: (feather: Feather, what: "grows" | "opens") => void,
     ) {
       time += seconds
@@ -196,7 +197,7 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
       const breath = Math.sin(time * 1.7) * 0.008
       hen.scale.set(1 - breath + shaking * 0.05, 1 + breath)
       for (const feather of feathers.values()) {
-        const what = feather.draw(legacy, seconds, steps)
+        const what = feather.draw(legacy, seconds, steps, hasRoom(feather))
         if (what) tell(feather, what)
       }
       // All of her tail trembles with her.

@@ -271,7 +271,8 @@ export const createIdeas = (
     /** Before the words are looked at anew: he may have just said all of them. */
     step(run: Run, him: Foe | undefined) {
       const { idea } = him ? clerkOf(him) : { idea: null }
-      if (him && idea) {
+      // Whoever he has a memory of comes first.
+      if (him && idea && !run.revenge) {
         steps += 1
         const { line: text } = ideas[idea]
         const letters = Math.max(0, (steps - WRITES_FROM) * LETTERS)

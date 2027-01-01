@@ -5,10 +5,11 @@ import type { FoeName } from "@/src/sim/foes"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
-import { parts } from "@/src/sim/parts"
+import { lordsOf, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { clone } from "./clone"
 
 /*
  * Fights a boss with a hero that has no upgrades, and lets nothing touch it, to show
@@ -102,11 +103,11 @@ const copyOf = (run: Run, random: number): Run => {
     random,
     rooms,
     // With all that its knack keeps.
-    hero: structuredClone(run.hero),
+    hero: clone(run.hero),
     shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
     // What is only tried must neither answer a secret nor find a hidden room.
-    hidden: structuredClone(run.hidden),
-    secrets: structuredClone(run.secrets),
+    hidden: clone(run.hidden),
+    secrets: clone(run.secrets),
   }
 }
 
@@ -133,7 +134,10 @@ const worthOf = (run: Run, plan: Plan, random: number): number => {
 
 /** Walks in on a boss of this kind. */
 export const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
-  for (const part of parts.keys()) {
+  const lords = [...parts.keys()].flatMap((part) =>
+    lordsOf(part).map((lord) => ({ part, lord })),
+  )
+  for (const { part, lord } of lords) {
     const run = startRun({
       random: seedRandom(seed),
       heir: { name: "Wren", hero, quirk: "storyteller" },
@@ -141,6 +145,7 @@ export const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
       color: 0,
       part,
       last: part,
+      lord,
     })
     const { castle, rooms } = run
     if (rooms[castle.boss].foes[0].kind !== boss) continue

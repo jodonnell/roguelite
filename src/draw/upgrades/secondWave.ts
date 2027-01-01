@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
 
@@ -15,6 +16,10 @@ export const secondWave = emblem((cut) => {
         light: 1.05,
         isSoft: true,
         cut: (_, y) => (y < 6 ? 1 : 0),
+        strokes: [
+          line(at([10, 30, 14, 10, 26, -8]), 3, { paint: "#d0fff8" }),
+          line(at([20, 32, 23, 14, 31, 0]), 2.6, { paint: "#d0fff8" }),
+        ],
       },
     )
     cut(limb(at([8, 4, 22, -18, 42, -22, 46, -10]), [3, 6, 6, 3]), {
@@ -26,6 +31,9 @@ export const secondWave = emblem((cut) => {
   }
   cut([-48, 32, -24, 26, 0, 34, 24, 26, 48, 32, 48, 47, -48, 47], {
     colors: ["#2a86b8"],
+    strokes: [
+      line([-40, 40, -20, 35, 0, 41, 20, 35, 40, 40], 3, { paint: "#a8f0f4" }),
+    ],
     light: 0.95,
     isSoft: true,
   })

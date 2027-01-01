@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest"
+import { atHand } from "@/src/sim/atHand"
 import { enterRoom } from "@/src/sim/doors"
+import type { GameEvent } from "@/src/sim/events"
 import { vespergilt } from "@/src/sim/foes/vespergilt"
 import { NO_HOARD, takeFrom } from "@/src/sim/hunter/hoard"
 import { isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe } from "@/src/sim/hurt"
+import { waysHomeOf } from "@/src/sim/homeward"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "../play"
+import { createFoe } from "@/src/sim/stepFoes"
+import { newRun, play, playUntil } from "../play"
 import { emptyCastle, huntOf } from "./hunts"
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -37,9 +42,15 @@ const beforeBell = (seed: number, hoard = HELD) => {
 }
 
 const ring = (run: Run) => {
-  play(run, { attack: true }, 20)
-  return play(run, {}, 1)
+  const events = play(run, { up: true }, 2)
+  return [...events, ...play(run, {}, 1)]
 }
+const told = (events: readonly GameEvent[]) =>
+  events.flatMap((event) =>
+    event.type === "furniture" && event.piece === "purseBell"
+      ? [event.what]
+      : [],
+  )
 
 describe("the bell of the hunter", () => {
   it("is there only while that holds something of the family's", () => {
@@ -69,6 +80,47 @@ describe("the bell of the hunter", () => {
       playUntil(run, isHere, {}, MINUTE / 3)
       playUntil(run, () => hunter.foe.attack === "dons", {}, MINUTE)
     }
+  })
+
+  it("only clinks from a blow", () => {
+    const { run, hunter } = beforeBell(1)
+    const events = play(run, { attack: true }, 20)
+    expect(told(events)).toEqual(["clinks"])
+    expect(hunter.mood).toBe("prowls")
+  })
+
+  it("can't be rung while anybody fights there, and can once all are gone", () => {
+    const { run, hunter } = beforeBell(1)
+    const room = run.rooms[run.at]
+    room.foes = [createFoe("biter", 99, run.hero.x - 400, run.hero.y)]
+    expect(atHand(run).bell).toBeUndefined()
+    expect(told(ring(run))).toEqual([])
+    play(run, {}, 30)
+    expect(hunter.mood).toBe("prowls")
+    room.foes = []
+    expect(atHand(run).bell).toBeDefined()
+    expect(told(ring(run))).toEqual(["rings"])
+  })
+
+  it("is rung from nearby, by whoever stands on the same floor", () => {
+    const { run } = beforeBell(1)
+    run.hero.x -= 200
+    expect(atHand(run).bell).toBeUndefined()
+  })
+
+  it("never hangs in a room with a way home", () => {
+    let count = 0
+    for (const part of parts.keys()) {
+      for (const seed of SEEDS) {
+        const run = newRun({ part, seed, hoard: HELD, isHunted: true })
+        const home = waysHomeOf(run).map(({ room }) => room)
+        for (const { room } of bellsIn(run)) {
+          count += 1
+          expect(home).not.toContain(room)
+        }
+      }
+    }
+    expect(count).toBeGreaterThan((parts.length * SEEDS.length) / 2)
   })
 
   it("doesn't let anybody wait, nor has it there before it is heard", () => {

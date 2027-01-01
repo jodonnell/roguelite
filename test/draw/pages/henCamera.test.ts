@@ -1,6 +1,7 @@
 import {
+  atFrame,
   createHenCamera,
-  onPage,
+  isSeenWhole,
   viewOfAll,
   WINDOW,
 } from "@/src/draw/pages/hen/camera"
@@ -28,7 +29,18 @@ describe("how the hen is looked at", () => {
     const all = around(24, 1100)
     for (const chosen of [...all, ...all.toReversed()]) {
       for (let i = 0; i < 90; i += 1) camera.step(1 / 60, all, chosen)
-      expect(isSeen(onPage(chosen, camera.now()))).toBe(true)
+      expect(isSeenWhole(chosen, camera.now())).toBe(true)
+    }
+  })
+
+  it("marks within the window what lies beyond it", () => {
+    const camera = createHenCamera()
+    const all = around(24, 1100)
+    camera.step(1, all, { x: 700, y: 742 })
+    const cut = all.filter((place) => !isSeenWhole(place, camera.now()))
+    expect(cut).not.toEqual([])
+    for (const place of cut) {
+      expect(isSeen(atFrame(place, camera.now(), 30))).toBe(true)
     }
   })
 

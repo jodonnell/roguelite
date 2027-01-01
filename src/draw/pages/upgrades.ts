@@ -17,7 +17,13 @@ import { createSpring } from "@/src/draw/spring"
 import { BRANCH_COLORS } from "@/src/draw/upgrades/colors"
 import { createDemoStage } from "@/src/draw/upgrades/demos/stage"
 import { createPicture, SHADE } from "@/src/draw/upgrades/picture"
-import { createHenCamera, onPage, WINDOW } from "./hen/camera"
+import {
+  atFrame,
+  createHenCamera,
+  isSeenWhole,
+  onPage,
+  WINDOW,
+} from "./hen/camera"
 import { EYE_REACH, type Feather } from "./hen/feather"
 import { createTail } from "./hen/tail"
 import { createHenDoors, tellDoor } from "./henDoors"
@@ -51,6 +57,8 @@ const PANEL = { x: 1640, width: 380 }
 const POINTING_SECONDS = 0.09
 /** How long the light of a purchase takes to go. */
 const FLARE_SECONDS = 0.9
+/** Its shock goes through the other feathers so many pixels in a second. */
+const SHOCK = { speed: 1500, reach: 560 }
 /** Splinters fall through the page without landing. */
 const OPEN = [["empty"]] as const
 
@@ -85,6 +93,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: INK, width: 12 })
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: "#fffbe8", width: 6 })
   const shards = createShards()
+  const beyond = new Graphics()
   const tail = createTail(shards)
   const camera = createHenCamera()
   /** Behind what is chosen, which alone has a glow. */
@@ -141,6 +150,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     children: [
       land,
       edge,
+      beyond,
       pointer.view,
       demo.view,
       panel,
@@ -254,7 +264,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
       speed: isDone ? 17 : 13,
       size: 21,
     })
-    tail.feathers.get(name)?.kick()
+    tail.feathers.get(name)?.light()
     fresh = Math.min(fresh, 0.5)
   }
 
@@ -478,6 +488,22 @@ export const createUpgradesPage = (hands: Hands): Page => {
     }
   }
 
+  /** Gold shines at the frame where something can be bought beyond it. */
+  const drawBeyond = (legacy: Legacy) => {
+    beyond.clear()
+    const view = camera.now()
+    for (const { name, place, size, isOut } of tail.feathers.values()) {
+      if (!isOut() || isSeenWhole(place, view, size)) continue
+      const cost = costOf(legacy, name)
+      if (cost === null || cost > legacy.gold) continue
+      const { x, y } = atFrame(place, view, 30)
+      const big = 23 + 3 * Math.sin(time * 4)
+      beyond.poly([x, y - big, x + big, y, x, y + big, x - big, y])
+      beyond.fill("#ffc93c").stroke({ color: INK, width: 6, join: "round" })
+      beyond.circle(x - 4, y - 6, 5).fill("#fff3c4")
+    }
+  }
+
   const drawRays = () => {
     rays.clear()
     if (!flare) return
@@ -587,9 +613,15 @@ export const createUpgradesPage = (hands: Hands): Page => {
         flash: isGoing ? 0.3 : 0,
       })
 
-      henDoors.draw(legacy, chosen, time, surface.glow())
+      henDoors.draw(legacy, chosen, time)
       const steps = stepsIn(seconds)
-      tail.draw(legacy, seconds, steps, herald)
+      tail.draw(
+        legacy,
+        seconds,
+        steps,
+        ({ place, size }) => isSeenWhole(place, camera.now(), size),
+        herald,
+      )
       fitTargets()
       if (!isAtDoor) last = chosen
       const at = last ? placeOf(last) : TAIL
@@ -621,10 +653,17 @@ export const createUpgradesPage = (hands: Hands): Page => {
       pointer.draw(tip.x, tip.y, seconds)
       shards.draw(0)
       if (flare) {
+        const from = flare.age * SHOCK.speed
         flare.age += seconds
+        const to = Math.min(SHOCK.reach, flare.age * SHOCK.speed)
+        for (const { place, nudge } of tail.feathers.values()) {
+          const far = Math.hypot(place.x - flare.x, place.y - flare.y)
+          if (far > from && far <= to) nudge()
+        }
         if (flare.age > FLARE_SECONDS) flare = null
       }
       drawRays()
+      drawBeyond(legacy)
 
       purse.draw(legacy.gold, seconds)
       tell(game, chosen)

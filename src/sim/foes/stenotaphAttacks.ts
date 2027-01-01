@@ -140,9 +140,9 @@ export const crossAt = (x: number, y: number): Box[] =>
     return far === 0 ? [down] : [down, boxAround(x + far, y - far, STROKE)]
   }).flat()
 
-/** Which line it is. The one after a low one is high. */
+/** Which line it is. The one after a low one is high, but he never opens with that. */
 export const ruleOf = ({ turns }: Foe): "low" | "high" =>
-  turns % 2 === 0 ? "low" : "high"
+  turns % 2 === 0 || turns === 1 ? "low" : "high"
 
 /** Where that line hurts, right through the hall. */
 export const ruledBox = (foe: Foe): Box => {

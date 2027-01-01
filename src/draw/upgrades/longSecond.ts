@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { fan } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -12,6 +13,24 @@ export const longSecond = emblem((cut) => {
   })
   cut(ellipse(0, 0, 33, 33, 26), {
     colors: ["#d8fff8", "#f4fffc"],
+    strokes: [
+      ...[0, 1, 2, 3]
+        .map((i) => (i / 4) * Math.PI * 2)
+        .map((turn) =>
+          line(
+            [
+              Math.cos(turn) * 22,
+              Math.sin(turn) * 22,
+              Math.cos(turn) * 29,
+              Math.sin(turn) * 29,
+            ],
+            4,
+            { paint: "#c07a1e" },
+          ),
+        ),
+      // It has an eye on whoever is late
+      line([-16, 15, 0, 22, 12, 17], 2.6, { paint: "#15506a" }),
+    ],
     light: 1.2,
     cut: fan(0, 0, 4),
     isSoft: true,

@@ -7,9 +7,11 @@ import { FAIR_SECONDS } from "@/src/sim/fairSeconds"
 import { champions } from "@/src/sim/champions"
 import { hurtFoe } from "@/src/sim/hurt"
 import { isHunter } from "@/src/sim/hunter/hunter"
+import { placeLucky } from "@/src/sim/lucky/stepLucky"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { luckWith, luckyOf } from "./lucky/chases"
 import { atBoss, newRun, play, runIn } from "./play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
@@ -212,6 +214,18 @@ describe("being quick about it", () => {
     roomOf(run).foes[0].mood = "windup"
     play(run, {}, 1)
     expect(isTimed(run)).toBe(true)
+  })
+
+  it("stands still while the lucky one runs through", () => {
+    const run = quiet(TWO)
+    dawdle(run, 0.5)
+    const used = timeUsed(run)
+    placeLucky(run, luckWith("biter"))
+    const { foe } = Object.assign(luckyOf(run), { room: run.at, mood: "gasps" })
+    Object.assign(foe, { x: run.hero.x, y: run.hero.y })
+    roomOf(run).foes.push(foe)
+    play(run, {}, 30)
+    expect(timeUsed(run)).toBe(used)
   })
 
   it("stands still where the game does, and while nobody is there to fight", () => {

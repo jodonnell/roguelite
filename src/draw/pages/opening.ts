@@ -17,7 +17,7 @@ import { createTurner } from "./turner"
 const MIDDLE = { x: STAGE_WIDTH / 2, y: STAGE_HEIGHT / 2 }
 
 /** The hill that it stands on, and the meadow in front of it. */
-const hill = cutGlass((cut) => {
+export const hill = cutGlass((cut) => {
   cut(
     [
       -60, 1140, -60, 860, 240, 836, 480, 836, 640, 806, 960, 796, 1290, 806,
@@ -32,7 +32,7 @@ const hill = cutGlass((cut) => {
     },
   )
 })
-const path = cutGlass((cut) => {
+export const path = cutGlass((cut) => {
   cut([922, 800, 998, 800, 1030, 880, 1120, 1130, 800, 1130, 890, 880], {
     colors: ["#ffdc94", "#f8cc78", "#ffe6b0"],
     light: 1,

@@ -28,7 +28,13 @@ import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, LESSONS, MOST_AT_FIRST, THINNED } from "./firstCastle"
+import {
+  FIRST_CASTLE,
+  IN_ONE_GO,
+  LESSONS,
+  MOST_AT_FIRST,
+  THINNED,
+} from "./firstCastle"
 import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -46,6 +52,7 @@ import { createGear, type GearOptions } from "./gear/bag"
 import { placePieces } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
+import { makeHaste } from "./haste"
 import type { Heir } from "./heirs"
 import { stepFriend } from "./hidden/friend"
 import { stepHidden } from "./hidden/goIn"
@@ -59,13 +66,15 @@ import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { type Beaten, drawIdea } from "./ideas"
-import { placeBell } from "./hunter/bell"
+import { placeBell, ringBell } from "./hunter/bell"
 import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
+import { type Luck, luckOf, NO_LUCK } from "./lucky/luck"
+import { placeLucky, stepLucky } from "./lucky/stepLucky"
 import { type Input, NO_INPUT } from "./input"
 import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
@@ -75,7 +84,7 @@ import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
 import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
-import { LAST_PART } from "./parts"
+import { LAST_PART, lordFor } from "./parts"
 import { seedRandom } from "./random"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
@@ -83,6 +92,8 @@ import { type RoomName, rooms } from "./rooms"
 import { placeHigh } from "./secrets/high/lay"
 import { placeSecrets } from "./secrets/lay"
 import { placeLow } from "./secrets/low/lay"
+import type { Remembered } from "./revenge/memory"
+import { stepRevenge } from "./revenge/revenge"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
@@ -144,10 +155,14 @@ type RunOptions = Readonly<{
   met?: readonly RoomName[]
   /** And how often it has beaten them: see `ideas.ts`. */
   beaten?: Beaten
+  /** Whom those have felled last: see `revenge/memory.ts`. */
+  remembered?: Remembered
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
   /** What the heir before this one has left, and what its castle was like. */
   left?: Left
+  /** The hall of the lord of this part, if the seed isn't to decide between them. */
+  lord?: RoomName
   /** The part of the castle that it sets out in, and the last that it can get to. */
   part?: number
   last?: number
@@ -158,6 +173,8 @@ type RunOptions = Readonly<{
   holds?: readonly Attraction[]
   /** What the hunter has of the family's gold. */
   hoard?: Hoard
+  /** Who has the hat and half of the gold of the heir before. */
+  luck?: Luck
 }>
 
 /** From numbers of its own, so that nothing else depends on what is drawn. */
@@ -182,14 +199,17 @@ export const startRun = ({
   gone = MANY_GONE,
   met = [],
   beaten = {},
+  remembered,
   isNew = false,
   left,
+  lord,
   part = 0,
   last = LAST_PART,
   from = part,
   before,
   holds: wanted,
   hoard,
+  luck = NO_LUCK,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
@@ -212,6 +232,7 @@ export const startRun = ({
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
+        lord: lord ?? lordFor(random, part, beaten),
         // Further in, the entrance of the part is the place for that.
         isTrial: isNew && part === 0,
         hasTraps: holds.includes("traps"),
@@ -271,7 +292,8 @@ export const startRun = ({
   }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
-  sendMore(court, castle, inside, plans, almanac, holds, part)
+  const inOneGo = isFirst ? IN_ONE_GO : []
+  sendMore(court, castle, inside, plans, almanac, holds, part, inOneGo)
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = isFirst ? [] : first.doors
@@ -295,6 +317,8 @@ export const startRun = ({
     met,
     beaten,
     idea: drawIdea(random, castle.rooms[castle.boss].template, beaten),
+    remembered: remembered ?? before?.remembered ?? {},
+    revenge: null,
     passing: null,
     isNew,
     left,
@@ -329,6 +353,7 @@ export const startRun = ({
     hidden: createHidden(lore),
     hunter: null,
     hoard: hoard ?? before?.hoard ?? NO_HOARD,
+    lucky: null,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -365,6 +390,8 @@ export const startRun = ({
   if (gone > 0 && almanac.has("custom", "hunter"))
     releaseHunter(run, before?.hunter)
   placeBell(run)
+  // Nor does anything depend on this one.
+  placeLucky(run, before ? luckOf(before) : luck, before?.lucky)
   beginTricks(run)
   return run
 }
@@ -420,6 +447,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   const ride = stepFurniture(run)
   const wasGrounded = hero.isGrounded
   const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
+  makeHaste(run)
   stepHero(hero, paced, held, grid, run.events, (what) => tellKnack(run, what))
   if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
   if (holdOnCarpet(run, wasGrounded)) tellKnack(run, "landed")
@@ -433,6 +461,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   readLectern(run)
   castFound(run)
   stepHomeward(run, wanted)
+  ringBell(run)
   stepTricks(run)
   stepPowers(run)
   stepBought(run)
@@ -467,6 +496,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   goThroughDoors(run)
   stepLordDoors(run)
   stepHunter(run)
+  stepLucky(run)
   stepWay(run)
   stepSiege(run)
   stepClearing(run)
@@ -476,4 +506,5 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepDeeds(run)
   stepSleepers(run)
   stepTrial(run)
+  stepRevenge(run)
 }

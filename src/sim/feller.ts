@@ -1,23 +1,41 @@
 import type { CandleName } from "./candles"
 import type { TrapName } from "./traps"
+import { isLord, knownAs } from "./revenge/attacks"
 import type { FoeName } from "./foes"
+import type { FindName } from "./finds"
 import type { Foe } from "./foes/foe"
 import type { FurnitureName } from "./furniture"
 import type { Harm } from "./heroes/knacks/knack"
+import type { QuirkName } from "./quirks"
 import type { Run } from "./state"
+
+/** The quirks and the finds that can harm the hero who has them. */
+export type HarmfulQuirk = Extract<QuirkName, "birthday" | "giantSteps">
+export type HarmfulFind = Extract<FindName, "tickingParcel">
 
 /** Who or what can fell a hero. */
 export type Feller =
-  | Readonly<{ type: "foe"; kind: FoeName; isChampion: boolean }>
+  | Readonly<{
+      type: "foe"
+      kind: FoeName
+      isChampion: boolean
+      /** Of a lord, which of its attacks it was: see `revenge/attacks.ts`. */
+      attack?: string
+      isLucky?: true
+    }>
   | Readonly<{ type: "piece"; kind: FurnitureName }>
   | Readonly<{ type: "trap"; kind: TrapName }>
   | Readonly<{ type: "candle"; kind: CandleName }>
+  | Readonly<{ type: "quirk"; kind: HarmfulQuirk }>
+  | Readonly<{ type: "find"; kind: HarmfulFind }>
   | Readonly<{ type: "spikes" }>
 
-const fellerOf = ({ kind, reign }: Foe): Feller => ({
+const fellerOf = ({ kind, reign, attack, luck }: Foe): Feller => ({
   type: "foe",
   kind,
   isChampion: reign !== null,
+  ...(isLord(kind) && { attack: knownAs(kind, attack) }),
+  ...(luck && { isLucky: true }),
 })
 
 export const fellerBy = (by: Harm["by"]): Feller | null => {
@@ -27,6 +45,8 @@ export const fellerBy = (by: Harm["by"]): Feller | null => {
   if ("shot" in by) return by.shot.thrower ?? null
   if ("trap" in by) return { type: "trap", kind: by.trap }
   if ("candle" in by) return { type: "candle", kind: by.candle }
+  if ("quirk" in by) return { type: "quirk", kind: by.quirk }
+  if ("find" in by) return { type: "find", kind: by.find }
   return { type: "piece", kind: by.piece }
 }
 

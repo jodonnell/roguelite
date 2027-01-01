@@ -18,6 +18,7 @@ import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
+import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import { isInSight } from "./sight"
@@ -120,11 +121,12 @@ export const fitsAt = (kind: FoeName, grid: Grid, x: number, y: number) =>
 
 /**
  * Puts foes back where they belong, as if they had never seen the hero. But what
- * they have taken from it they keep. The hunter has no home here, and is off.
+ * they have taken from it they keep. The hunter has no home here, and is off. Nor has
+ * the lucky one.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
   foesHere
-    .filter((foe) => !isHunter(foe))
+    .filter((foe) => !isHunter(foe) && !isLuckyOne(foe))
     .map((left) => {
       const { kind, id, homeX, homeY, purse, isCopy, reign } = left
       const foe = createFoe(kind, id, homeX, homeY)
@@ -205,9 +207,17 @@ const ifSeen =
 /** In every so many steps out of ten one counts twice, where foes are boldest. */
 const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
 
+/** Whoever has felled an heir is a little better than the others. */
+const LUCKY_BOLDNESS = 0.6
+
 /** Whether a foe is ready again sooner, as foes are bold here. It warns no shorter. */
-const isRestless = ({ mood, bond, reign }: Foe, { step, rooms, at }: Run) =>
-  !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * rooms[at].boldness
+const isRestless = (
+  { mood, bond, reign, luck }: Foe,
+  { step, rooms, at }: Run,
+) => {
+  const boldness = Math.max(rooms[at].boldness, luck ? LUCKY_BOLDNESS : 0)
+  return !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * boldness
+}
 
 /** A champion comes to itself just as soon if it is hit meanwhile. */
 const wakeOn = (foe: Foe) => {
@@ -218,6 +228,8 @@ const wakeOn = (foe: Foe) => {
 
 const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
+  // It is led by `lucky/stepLucky.ts`.
+  if (isOnTheRun(foe)) return
   if (lagsInFlour(foe)) return
   const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
   // One with a crown lies on the floor as long as it sees stars.

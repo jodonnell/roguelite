@@ -11,6 +11,7 @@ import {
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
 import { blowStats, type Hero, isCharged } from "@/src/sim/hero"
+import { hasteOf } from "@/src/sim/haste"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { isInHand } from "@/src/sim/weapons/ways/chandelier"
@@ -43,8 +44,8 @@ import {
 } from "./moves"
 import { type Head, isShut, oddAimOf, oddHead } from "./oddMoves"
 
-/** The edge that a hero has in a heap: thin, and of a warm light. */
-const EDGE_REACH = 9
+/** The edge that a hero has in a heap: of a warm light. */
+const EDGE_REACH = 20
 const EDGE_COLOR = "#fff3cf"
 
 /** Where the parts of a hero are joined, with its feet at 0, 0. */
@@ -901,8 +902,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     sinceHurt += 1
     sinceTurn += 1
     sinceKnack += 1
-    stride +=
-      ((hero.isGrounded ? hero.vx * hero.facing : 0) / moves.stride) * 6.283
+    const ahead = hero.vx * hero.facing * hasteOf(hero)
+    stride += ((hero.isGrounded ? ahead : 0) / moves.stride) * 6.283
     was = now
     const way = moves.isTurned?.(run) ? -hero.facing : hero.facing
     if (facing !== way) {
@@ -916,7 +917,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     }
     if (run.ending !== "fallen") {
       drag.step({
-        ahead: hero.vx * hero.facing,
+        ahead,
         down: hero.isGrounded ? 0 : hero.vy,
       })
     } else drag.lie()

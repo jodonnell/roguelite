@@ -30,6 +30,7 @@ import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
 import { standAt, type Trip, triesFrom } from "../sim/rooms/tries"
 import { holdOn, keyOf, ledgesNow } from "./ledges"
+import { clone } from "./clone"
 
 /*
  * All the ways through a room, found by trying out real jumps, as the tests of the
@@ -256,9 +257,19 @@ const waysFrom = (stats: Stats, plan: Plan, { spots, exits }: Net): Ways => {
 /** Furniture that nobody has touched: a drum throws up whoever comes down on it. */
 const createHold = (run: Run): Hold => {
   const { pieces } = run.rooms[run.at]
-  const rest = structuredClone(pieces)
+  const rest = clone(pieces)
   const ledges = ledgesOf(run)
+  const isDownOnOne = ({ x, y, width, vy }: Hero) =>
+    vy >= 0 &&
+    ledges.some(
+      (ledge) =>
+        y >= ledge.y &&
+        x + width / 2 > ledge.left &&
+        x - width / 2 < ledge.right,
+    )
   return (hero, wasGrounded) => {
+    // All others leave the furniture as it is, and there are many steps to a way.
+    if (!isDownOnOne(hero)) return
     pieces.forEach((piece, i) => Object.assign(piece, rest[i]))
     run.hero = hero
     run.events = []
@@ -320,6 +331,8 @@ export const waysThrough = (
   room: RoomName,
   hero: HeroName,
   now?: readonly Ledge[],
+  /** They are known to be just there, and come in few ways. */
+  isExact = false,
 ): Ways => {
   const { stats } = plain(hero)
   const name = `${room} ${hero}`
@@ -332,7 +345,7 @@ export const waysThrough = (
   const run = newRun()
   run.rooms[run.at] = createRoom(open, open.doors, 0, furniture)
   const rest = ledgesNow(run)
-  const ledges = now ? roughly(rest, now) : rest
+  const ledges = now && !isExact ? roughly(rest, now) : (now ?? rest)
   const isAtRest = keyOf(ledges) === keyOf(rest)
   const hold: Hold = isAtRest
     ? createHold(run)

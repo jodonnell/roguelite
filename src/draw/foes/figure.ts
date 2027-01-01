@@ -3,7 +3,8 @@ import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import type { Grid } from "@/src/sim/grid"
-import { mix, placeOf } from "../between"
+import { mix, mixColors, placeOf } from "../between"
+import { FOE_EDGE, tiredLight } from "../clear"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
@@ -131,12 +132,14 @@ const UP = -Math.PI / 2
 /** How much a late part is bent by wind. */
 const WIND = 0.034
 const MOST_WIND = 0.9
-/** How dark it is while it rests and can do nothing. */
-const RESTING_LIGHT = 0.74
+/** How dark it is while it sleeps. */
+const SLEEPING_LIGHT = 0.74
 /** The glow while it winds up, and while it strikes. */
 export const WARNING = "#ff2f14"
 export const STRIKING = "#ff8a2e"
 const WARMING_STEPS = 9
+/** The edge of a foe is red so much sooner than it is as bright as it gets. */
+const REDDENS = 2.5
 /** How much a foe swells with every breath while it rests. */
 const PANTING = 0.035
 /** And while it sleeps. */
@@ -407,6 +410,8 @@ export type FoeFigure = Readonly<{
   /** One of many small hits lights it up for a shorter time. */
   hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
+  /** How bright the edge is by which one finds a foe, from 0 to 1. */
+  edge: (part: number) => void
   /** Whether it is without its trick now. */
   strip: (isBare: boolean) => void
   draw: (foe: Foe, alpha: number) => void
@@ -449,11 +454,13 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let down = 0
   let mood = ""
   let heat = 0
-  let light = 1
+  /** How far its light has gone down, from 0 to 1. */
+  let dimmed = 0
   let isStill = false
   let remains: ReturnType<typeof comeApart> | null = null
   let sinceFall = 0
   let coolDown = () => {}
+  let edged = 0
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
   let now = atRest
@@ -569,7 +576,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       heat = clamp(heat + Math.sign(hot - heat) / WARMING_STEPS, 0, hot)
     }
     const isDim = foe.mood === "rest" || foe.isAsleep
-    light = mix(light, isDim ? RESTING_LIGHT : 1, 0.16)
+    dimmed = mix(dimmed, isDim ? 1 : 0, 0.16)
   }
 
   const edges = (hasLight: boolean): Edges => {
@@ -602,6 +609,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     step,
+    edge(part) {
+      edged = part
+    },
     strip(isBare) {
       for (const name of glass.trick ?? []) known[name].view.visible = !isBare
     },
@@ -624,6 +634,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
       )
+      const least = foe.isAsleep ? SLEEPING_LIGHT : tiredLight()
+      const light = mix(1, least, dimmed)
       spill?.draw(0, 0, light, alpha)
       const isBlinking =
         foe.mood === "idle" && !foe.isAsleep && time % BLINK_EVERY < BLINK_STEPS
@@ -641,13 +653,21 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const shade = Math.round(255 * light)
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
+      // The same edge turns red as it winds up.
+      const edge = foe.isAsleep ? edged * light : edged
       const pulse = 0.82 + 0.18 * Math.sin(time * 0.26)
+      const redness = Math.min(1, heat * REDDENS)
+      // An edge that is there already is bright as soon as it is red.
+      const shine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
+      const hot = foe.mood === "strike" ? STRIKING : WARNING
+      const tint =
+        edge > 0 && redness < 1 ? mixColors(FOE_EDGE, hot, redness) : hot
       for (const { halos } of joints) {
         for (const place of halos) {
           const [halo] = place.children
-          halo.visible = heat > 0
-          halo.alpha = heat * pulse
-          halo.tint = foe.mood === "strike" ? STRIKING : WARNING
+          halo.visible = shine > 0
+          halo.alpha = shine
+          halo.tint = tint
         }
       }
     },

@@ -1,6 +1,5 @@
 import type { Box } from "@/src/sim/body"
-import { callHunter, canCall } from "@/src/sim/hunter/bell"
-import { type FurnitureKind, type Piece, tell } from "./piece"
+import { type FurnitureKind, KEEPS_QUIET, type Piece, tell } from "./piece"
 
 /** It hangs from a crook: where its middle is over the floor, and how large it is. */
 export const PURSE_BELL = { high: 84, width: 76, height: 92 }
@@ -16,15 +15,16 @@ const boxOfBell = ({ x, y }: Piece): Box => ({
   bottom: y - PURSE_BELL.high + PURSE_BELL.height / 2,
 })
 
-/** The bell of the hunter, in the shape of a purse: see `hunter/bell.ts`. */
+/**
+ * The bell of the hunter, in the shape of a purse. A blow only makes it clink: how it is
+ * rung is in `hunter/bell.ts`.
+ */
 export const purseBell: FurnitureKind = {
   boxes: (piece) => [boxOfBell(piece)],
-  // No longer once it has called.
-  asks: (piece, run) => (run.hunter?.isCalled ? [] : [boxOfBell(piece)]),
+  asks: KEEPS_QUIET,
   struck(piece, run, direction) {
     piece.spin = -direction * BLOW_SPIN
-    if (canCall(run)) callHunter(run, piece)
-    else tell(run, piece, "clinks")
+    tell(run, piece, "clinks")
   },
   step(piece) {
     piece.spin = (piece.spin - piece.turn * STIFFNESS) * DAMPING

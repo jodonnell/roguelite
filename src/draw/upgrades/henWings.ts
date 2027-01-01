@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
 
@@ -14,6 +15,11 @@ export const henWings = emblem((cut) => {
     ] as const) {
       cut(at(limb([6, -12, (x + 8) / 2 + 3, y / 2 - 9, x, y], [6, 8.5, 5])), {
         colors: [color],
+        strokes: [
+          line(at([10, -12, (x + 8) / 2 + 3, y / 2 - 8, x - 4, y - 1]), 2.4, {
+            paint: "#4a62a0",
+          }),
+        ],
         light: 1.1,
         isSoft: true,
         lead: 3.6,
@@ -21,6 +27,20 @@ export const henWings = emblem((cut) => {
     }
     cut(at([3, -4, 5, -26, 20, -40, 36, -40, 26, -22, 16, -4, 8, 4]), {
       colors: ["#ffe6b8", "#f0cc8c"],
+      strokes: [0, 1, 2].map((i) =>
+        line(
+          at([
+            10 + i * 7,
+            -14 - i * 6,
+            16 + i * 6,
+            -13 - i * 7,
+            17 + i * 6,
+            -19 - i * 7,
+          ]),
+          2.6,
+          { paint: "#a8683a" },
+        ),
+      ),
       light: 1.15,
       cut: (x, y) => (Math.abs(x) + y < -4 ? 0 : 1),
       isSoft: true,

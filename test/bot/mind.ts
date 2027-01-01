@@ -36,6 +36,7 @@ import { ownStats } from "@/src/sim/heirs"
 import { tellKnack } from "@/src/sim/knack"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
+import { clone } from "./clone"
 
 /** Those whose knack moves them, so that they are only foreseen with it. */
 const MOVED_BY_IT: readonly HeroName[] = ["angler", "beekeeper", "warhorse"]
@@ -46,7 +47,7 @@ const MOVED_BY_IT: readonly HeroName[] = ["angler", "beekeeper", "warhorse"]
  */
 export const mindOf = (run: Run, hero: Hero): Run | null => {
   if (!MOVED_BY_IT.includes(run.heir.hero) || !hero.knack) return null
-  hero.knack = structuredClone(hero.knack)
+  hero.knack = clone(hero.knack)
   const room = run.rooms[run.at]
   const rooms: Run["rooms"] = []
   const { knack } = hero
@@ -70,9 +71,9 @@ export const mindOf = (run: Run, hero: Hero): Run | null => {
     events: [],
     shots: [],
     // Whoever is thrown there may fall by it, and all of these hear of that.
-    tricks: structuredClone(tricks),
-    gear: structuredClone(gear),
-    finds: structuredClone(finds),
+    tricks: clone(tricks),
+    gear: clone(gear),
+    finds: clone(finds),
   }
 }
 

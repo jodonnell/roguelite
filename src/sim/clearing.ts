@@ -2,6 +2,7 @@ import { champions } from "./champions"
 import { FAIR_SECONDS } from "./fairSeconds"
 import type { FoeName } from "./foes"
 import { holdersOf, isHuntedHere } from "./hunter/hunter"
+import { luckyHere } from "./lucky/lucky"
 import { gatherAll, goldFor, sendGold } from "./loot"
 import { STEPS_PER_SECOND } from "./pace"
 import { isWon } from "./room"
@@ -179,6 +180,7 @@ const isBegun = (run: Run): boolean => {
 /** Nobody of this room is there to be fought, or somebody else wants to be first. */
 const isHeldUp = (run: Run): boolean =>
   isHuntedHere(run) ||
+  !!luckyHere(run) ||
   holdersOf(run.rooms[run.at]).every(({ kind }) => kindOf(kind).byCandle)
 
 const pay = (run: Run, room: Room, { worth }: Clearing) => {

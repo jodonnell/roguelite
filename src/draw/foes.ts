@@ -4,6 +4,7 @@ import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isKept } from "@/src/sim/heroes/knacks/door/keep"
 import { isHunter } from "@/src/sim/hunter/hunter"
+import { isLuckyOne } from "@/src/sim/lucky/lucky"
 import { nearingOf } from "@/src/sim/hunter/nearing"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
@@ -11,6 +12,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
+import { edgeOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
 import { createDuetView } from "./duet"
@@ -31,6 +33,7 @@ import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
 import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
 import { createHollowFigure } from "./hollow"
+import { type Lean, leanOf } from "./lucky/pose"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -65,6 +68,7 @@ const createFoeView = (foe: Foe) => {
       ? createHollowFigure(id)
       : createFoeFigure(glassOf(foe), id)
   // It has to be seen before any wall, so there is white around it.
+  const isHall = kind === "tallboyar"
   const warning = new Container({
     children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
   })
@@ -77,6 +81,7 @@ const createFoeView = (foe: Foe) => {
     ],
   })
   const reach = Math.max(width, height) * 0.72
+  const isLord = !!kindOf(kind).isBoss
   const view = new Container({ children: [figure.view, ward, warning] })
   let time = 0
   /** How high it has been drawn in this wind-up. */
@@ -91,7 +96,11 @@ const createFoeView = (foe: Foe) => {
       figure.step(foe, isFrozen)
     },
     draw(foe: Foe, alpha: number) {
+      // Lords have a hall of their own, where nobody loses them.
+      figure.edge(isLord ? 0 : edgeOfFoes())
       figure.draw(foe, alpha)
+      // One that is as large as his hall is drawn with what stands in it.
+      figure.view.visible = !isHall
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
       const { x, y } = placeOf(foe, alpha)
@@ -99,7 +108,8 @@ const createFoeView = (foe: Foe) => {
       ward.position.set(x, y - height / 2)
       ward.rotation = time * 0.03
       ward.scale.set((reach + Math.sin(time * 0.1) * 3) / WARD_REACH)
-      warning.visible = foe.mood === "windup" && isWarnedBy(foe) && !foe.rises
+      warning.visible =
+        foe.mood === "windup" && isWarnedBy(foe) && !foe.rises && !isHall
       if (!warning.visible) {
         high = 0
         return
@@ -114,6 +124,14 @@ const createFoeView = (foe: Foe) => {
     turnOver(foe: Foe, alpha: number, upright: number) {
       view.scale.y = upright
       view.y = (1 - upright) * (placeOf(foe, alpha).y - foe.height / 2)
+    },
+    /** How the lucky one holds itself, about the middle of its feet. */
+    lean(foe: Foe, alpha: number, { turn, wide, tall }: Lean) {
+      const { x, y } = placeOf(foe, alpha)
+      view.pivot.set(x, y)
+      view.position.set(x, y)
+      view.rotation = turn
+      view.scale.set(wide, tall)
     },
     /** At 0 it is glass without light, that isn't really there yet. */
     light(part: number) {
@@ -281,9 +299,10 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
         const isBeaten = isHunter(foe) && !!run.hunter?.isBeaten
+        const isOutOfLuck = isLuckyOne(foe) && run.lucky?.mood === "beaten"
         const fall = falls.find(({ x }) => x === foe.x) ?? falls[0]
         const isFall = fall?.type === "foeFell"
-        if (isHere && (isFall || isBeaten)) {
+        if (isHere && (isFall || isBeaten || isOutOfLuck)) {
           all.addChild(foeView.view)
           const direction = isFall ? fall.direction : run.hero.facing
           const force = isFall ? lastBlow(run.events, fall) : 1
@@ -358,7 +377,9 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const foeView = viewOf(foe)
         foeView.strip(isRobbed(run, foe))
         foeView.draw(foe, alpha)
-        foeView.turnOver(foe, alpha, uprightOf(run, foe))
+        if (run.lucky?.foe === foe)
+          foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
+        else foeView.turnOver(foe, alpha, uprightOf(run, foe))
         foeView.light(1)
         foeView.view.visible = !isKept(run, foe)
         const isOver = isDangerous(foe) || guilty?.foe === foe.id

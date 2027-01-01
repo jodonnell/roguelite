@@ -45,6 +45,9 @@ const MOST_FALL = 0.95
 /** How much of that it takes away again, from all colors alike. */
 const TAKEN = 0.6
 
+/** How much of its color a room loses in a fight, and how dark and how even it gets. */
+const HELD = { duller: "0.42", darker: "0.8", flatter: "1.7" }
+
 /** How far the world outside goes with the camera, at most. */
 const FAR_PACE: Record<FarPart, number> = { sky: 0.07, land: 0.2 }
 
@@ -82,6 +85,15 @@ uniform vec4 uDoor;
 uniform vec4 uSun;
 uniform sampler2D uAir;
 uniform float uFall;
+uniform float uHeld;
+
+// While there is a fight the glass holds its breath: it keeps little of its color, and
+// what is bright in it comes down the most. What fights throws light of its own on it.
+vec3 held(vec3 color, float part) {
+  float gray = dot(color, vec3(.3, .55, .15));
+  vec3 night = gray * vec3(.84, .92, 1.2);
+  return mix(color, mix(color, night, ${HELD.duller}) * ${HELD.darker} / (1. + ${HELD.flatter} * gray), part);
+}
 
 // Light in the air is known for where a place is seen from right before it.
 vec3 beamAt(vec2 p, out float onStone) {
@@ -172,6 +184,13 @@ void main() {
   ${quality === "full" ? "color += dustIn(beam, vAt) * (1. - onStone);" : ""}`
   }
 
+  ${
+    isFront
+      ? ""
+      : `// The lips of floors and ledges are needed, and stay as they are.
+  color = held(color, uHeld * (1. - uSpan.w * smoothstep(.76, .84, pane.b)));`
+  }
+
   vec2 slope = texture(uDetail, vPart).rg - .5;
   vec3 normal = normalize(vec3(slope * 2.4, 1.));
   for (int i = 0; i < ${isFront ? 1 : LIGHTS[quality]}; i++) {
@@ -222,6 +241,7 @@ void main() {
   vec3 color = glass.rgb * uFar.x;
   float onStone;
   color += beamAt(vAir, onStone) * .5 * shaftAt(vAt);
+  color = held(color, uHeld);
   float far = distance(vAt, uDoor.xy) - uDoor.z;
   if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));
   finalColor = vec4(beforeFall(shown(color)), 1.) * there * uMood.z * uColor;
@@ -284,6 +304,8 @@ export const createScene = () => {
     uMood: vec4(),
     /** Whether the light of the windows falls on whoever stands in it. */
     uFall: { value: 1, type: "f32" },
+    /** How far the room holds back for a fight, from 0 to 1. */
+    uHeld: { value: 0, type: "f32" },
     // The door that the hero came in by, how far its light has run, and
     // how bright the dust is
     uDoor: vec4([0, 0, 1e5, 0]),
@@ -529,6 +551,9 @@ export const createScene = () => {
     ) {
       lights.uniforms.uMood.set([seconds, level, shown, gain])
       lights.uniforms.uFar[0] = outsideLight
+    },
+    hold(part: number) {
+      lights.uniforms.uHeld = part
     },
     setDoor(x: number, y: number, reach: number, dust: number) {
       lights.uniforms.uDoor.set([x, y, reach, dust])

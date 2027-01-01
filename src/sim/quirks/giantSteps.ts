@@ -94,7 +94,7 @@ const fall = (run: Run, stone: Stone): boolean => {
     hurtLightly(run, foe, damage * cuts * CRUSHES, foe.x < stone.x ? -1 : 1)
   }
   const hasHit = overlaps(box, boxOf(run.hero))
-  if (hasHit) hurtHero(run, HARM, stone.x)
+  if (hasHit) hurtHero(run, HARM, stone.x, { quirk: "giantSteps" })
   const isDown = stone.y >= stone.floor - STONE_SIZE / 2
   if (!isDown && !hasHit && hit.length === 0) return true
   run.events.push({ type: "stoneBroke", x: stone.x, y: stone.y })

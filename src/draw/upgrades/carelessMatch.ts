@@ -1,3 +1,4 @@
+import { line, wash } from "@/src/draw/glass/brush"
 import { strips } from "@/src/draw/glass/cuts"
 import { limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -13,11 +14,16 @@ export const carelessMatch = emblem((cut) => {
     colors: ["#ff7a2e", "#ff9440"],
     light: 1.15,
     cut: (x) => (x < 6 ? 0 : 1),
+    strokes: [
+      line([-10, -12, -4, -26, 4, -40], 3, { paint: "#ffe27a" }),
+      line([24, 2, 25, -12, 16, -26], 3, { paint: "#ffe27a" }),
+    ],
     isSoft: true,
   })
   cut([-1, 4, -6, -8, 4, -28, 12, -14, 19, -4, 12, 6], {
     colors: ["#ffe27a"],
     light: 1.35,
+    strokes: [wash([4, 0, 6, -12], 7, 0.7, "#ffffff")],
     isSoft: true,
     lead: 3.6,
   })
