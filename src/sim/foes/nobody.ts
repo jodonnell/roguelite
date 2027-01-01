@@ -1,5 +1,9 @@
 import { overlaps } from "@/src/sim/body"
-import { boxOfLamp, reachOf } from "@/src/sim/furniture/nobodysLamp"
+import {
+  boxOfLamp,
+  RAIL_BRAKES,
+  reachOf,
+} from "@/src/sim/furniture/nobodysLamp"
 import { setState } from "@/src/sim/furniture/piece"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
@@ -117,6 +121,8 @@ const glide = (foe: Foe, run: Run) => {
   foe.vx += (wanted - foe.vx) * 0.12
 }
 
+/** A glove that has slapped lies there for so long, and can be struck. */
+const GLOVE_LIES = 26
 const HANGS = [
   { x: -150, y: -205 },
   { x: 150, y: -205 },
@@ -134,7 +140,8 @@ const restHands = (foe: Foe, run: Run) => {
     )
       continue
     // What has just struck lies there for a moment.
-    if (foe.mood === "rest" && foe.moodSteps < 12 && foe.attack !== "caught")
+    const lies = foe.attack === "slap" ? GLOVE_LIES : 12
+    if (foe.mood === "rest" && foe.moodSteps < lies && foe.attack !== "caught")
       continue
     moveHand(foe, i, { x: foe.x + HANGS[i].x, y: foe.y + HANGS[i].y }, 24)
   }
@@ -294,6 +301,18 @@ const goOn = (foe: Foe, run: Run): string | null => {
   return lampIn(run)?.state === "loose" ? null : "slap"
 }
 
+/** He snatches his glove away from whoever strikes it, and the lamp comes along. */
+const snatch = (foe: Foe, run: Run) => {
+  const lamp = lampIn(run)
+  if (foe.attack !== "slap" || foe.mood !== "rest") return
+  // On its rail it goes wherever it is pulled. A lit face needs no more light.
+  if (lamp?.state !== "" || isSeen(foe)) return
+  const far = foe.x - lamp.x
+  const speed = Math.abs(far) * (1 - RAIL_BRAKES) + 1
+  lamp.vx = Math.sign(far) * speed
+  antic(foe, run, "shoves", lamp)
+}
+
 const act = (foe: Foe, run: Run) => {
   if (!foe.attack) {
     const y = foe.y - 205
@@ -389,5 +408,6 @@ export const nobody: FoeKind = {
   parts: partsOf,
   isHarmless: (foe) => foe.mood !== "strike" || isKind(foe),
   isBodyHarmless: () => true,
+  feels: snatch,
   act,
 }

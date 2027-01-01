@@ -103,6 +103,29 @@ describe("Nobody", () => {
     expect(slapAt(true)).toBe(false)
   })
 
+  it("is pulled into the light by the glove, if that is struck as it lies there", () => {
+    const slaps = (isStruck: boolean) => {
+      const run = facingHim()
+      const foe = him(run)
+      foe.x = 1600
+      lightAt(run, 700)
+      play(run, {}, 60)
+      standBy(run, 700, 0)
+      begin(run, "slap")
+      run.hero.safeSteps = 1e9
+      playUntil(run, () => foe.mood === "rest")
+      // There is time to see it, and to turn round.
+      play(run, {}, 15)
+      expect(partsOf(foe)).toHaveLength(1)
+      if (isStruck) hurtFoe(run, foe, 5, 1, { kind: "swing" })
+      let isCaught = false
+      play(run, {}, 90, () => (isCaught ||= foe.attack === "caught"))
+      return isCaught
+    }
+    expect(slaps(true)).toBe(true)
+    expect(slaps(false)).toBe(false)
+  })
+
   it("wipes the floor, and one can jump that", () => {
     const sweepAt = (jumps: boolean) => {
       const run = facingHim()
