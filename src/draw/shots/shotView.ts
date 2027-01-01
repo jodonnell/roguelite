@@ -3,11 +3,10 @@ import type { Shot } from "@/src/sim/shots"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
+import { DANGER, hotGlass } from "../danger/hot"
 
 /** Shots are painted larger than they are, as foes are. */
 export const SCALE = 0.7
-/** Whatever hurts the hero has the glow of a warning around it. */
-export const DANGER = "#ff3a1e"
 export const FRIENDLY = "#d9ff7a"
 
 export type ShotView = Readonly<{
@@ -21,6 +20,10 @@ export const withHalo = (glass: Glass, color: string) => {
   halo.tint = color
   return new Container({ children: [halo, createPart(glass).view] })
 }
+
+/** What flies: as hot as all that hurts, or with the glow of whoever has sent it. */
+export const shotGlass = (glass: Glass, glow: string) =>
+  glow === DANGER ? hotGlass(glass) : withHalo(glass, glow)
 
 /** Points where it flies. */
 export const turnAhead = (view: Container, { vx, vy }: Shot) => {

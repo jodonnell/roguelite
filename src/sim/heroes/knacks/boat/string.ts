@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import type { Body } from "@/src/sim/body"
 import { hasFind, tell } from "@/src/sim/finds/harm"
 import type { Run } from "@/src/sim/state"
@@ -44,8 +45,8 @@ export const wayHome = (
   const low = hero.y - LOW
   const down = y + (low - y) * smooth(Math.min(1, part * 4))
   const climb = Math.max(0, (part - CLIMBS_FROM) / (1 - CLIMBS_FROM))
-  const hop = Math.abs(Math.sin(part * Math.PI * HOPS)) * HOP_HIGH
-  const over = Math.sin(climb * Math.PI) * OVER
+  const hop = Math.abs(sinOf(part * Math.PI * HOPS)) * HOP_HIGH
+  const over = sinOf(climb * Math.PI) * OVER
   return {
     x: x + (hero.x - x) * smooth(part),
     y: down - hop * (1 - climb) - (BOAT_TOP - LOW) * smooth(climb) - over,

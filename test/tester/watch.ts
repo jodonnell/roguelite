@@ -1,4 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
+import { payOfIdea } from "@/src/sim/ideas"
+import { isOnTheRun } from "@/src/sim/lucky/lucky"
 import { STILL_COIN_WORTH } from "@/src/sim/furniture/lastingHour"
 import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import { type Body, boxOf } from "@/src/sim/body"
@@ -142,11 +144,14 @@ const goldIn = ({ loot, foes, pieces }: Room) =>
   ) +
   foes.reduce((sum, { purse }) => sum + purse, 0) +
   hanging({ pieces })
-/** What the cousin has flown off with is still his, and so is what the hunter holds. */
+/** What the cousin, the hunter and the lucky one have is still there. */
 const goldOf = (run: Run) =>
   run.rooms.reduce(
     (sum, room) => sum + goldIn(room),
-    run.gold + run.candles.cousin.purse + run.hoard.gold,
+    run.gold +
+      run.candles.cousin.purse +
+      run.hoard.gold +
+      (run.lucky?.gold ?? 0),
   )
 
 /** What a jar or a foe pays here, by the hero's share. */
@@ -255,7 +260,12 @@ export const watch = (run: Run) => {
   let sore = new Set<string>()
   const isSore = ({ kind }: { kind: FoeName }) => sore.has(kind)
 
+  let wasLucky = run.lucky !== null
+
   const watchGold = () => {
+    // It comes with the first step, and brings its gold along.
+    if (run.lucky && !wasLucky) gold += run.lucky.gold
+    wasLucky = run.lucky !== null
     let struck = -1
     let shaken = 0
     for (const event of run.events) {
@@ -269,7 +279,9 @@ export const watch = (run: Run) => {
       if (event.type === "foeFell" && copies.includes(struck)) continue
       if (event.type === "foeFell" && event.rank !== "copy") {
         const { gold: worth } = kindOf(event.kind)
-        gold += paid(run, room, isSore(event) ? worth * 2 : worth)
+        // A lord that has thought of something pays more.
+        const more = payOfIdea({ ...run, at: room })
+        gold += paid(run, room, (isSore(event) ? worth * 2 : worth) * more)
       }
       if (event.type === "crownFell") {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
@@ -281,7 +293,11 @@ export const watch = (run: Run) => {
         gold -= event.reach
       }
       if (event.type === "propHit" && event.isBroken) {
-        gold += paid(run, room, goldInProp(run, PROPS[event.prop]))
+        gold += paid(
+          run,
+          room,
+          goldInProp({ ...run, at: room }, PROPS[event.prop]),
+        )
       }
       if (event.type === "furniture" && event.what === "shakes") {
         shaken += paid(run, room, PROPS.jar.gold * MOST_JARS)
@@ -356,7 +372,9 @@ export const watch = (run: Run) => {
     }
     if (run.odd.nap?.isAsleep) most += MOST_SLEPT
     if (hero.health > most) tell("health out of nothing")
-    if (hero.health < Math.max(0, least)) tell("health lost without a hit")
+    // Such parts never add up quite.
+    if (hero.health < Math.max(0, least) - 1e-6)
+      tell("health lost without a hit")
     if (hero.health > stats.health) tell("too much health")
     if (hero.health <= 0 && !run.ending) tell("alive without health")
     health = hero.health
@@ -410,6 +428,8 @@ export const watch = (run: Run) => {
     if (isDeep(hero, grid)) tell(`hero in a wall of ${name}`)
     if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
     for (const foe of foes) {
+      // It jumps through corners and out at doors, and is no trouble as it does.
+      if (isOnTheRun(foe)) continue
       // Halfway through a step in flour it may cut a corner.
       if (!foe.lag && isDeep(foe, grid)) tell(`${foe.kind} in a wall`)
       if (isOutside(foe, 0)) tell(`${foe.kind} outside`)
@@ -421,7 +441,8 @@ export const watch = (run: Run) => {
     // Those that are in the walls come out of them to who is magnetic.
     const isDrawn = hasQuirk(run.heir, "magnetic")
     for (const one of loot) {
-      if (isOutside({ ...one, y: Math.max(0, one.y) }, 0))
+      // What falls in a door is brought in with its first step.
+      if (one.age > 0 && isOutside({ ...one, y: Math.max(0, one.y) }, 0))
         tell(`${one.look} outside`)
       // A gate that shuts on a coin pushes it out again.
       const isStuck = !isDrawn && !one.isTaken && isInWall(one, grid)
@@ -437,7 +458,9 @@ export const watch = (run: Run) => {
       const isWaiting = shot.look === "chick" && shot.isDown
       // Some wait for as long as somebody has silenced them.
       const isOld = shot.age - (shot.waits ?? 0) > LONGEST_SHOT
-      if (isOld && !isWaiting) tell(`${shot.look} never ends`)
+      // The Hundredwight has these in his hall for as long as he likes.
+      const isHis = shot.look === "plumb" || shot.look === "hoop"
+      if (isOld && !isWaiting && !isHis) tell(`${shot.look} never ends`)
       if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }
     if (shots.length > MOST_SHOTS) tell("too many shots")

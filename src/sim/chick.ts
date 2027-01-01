@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { boxOf, holdStill, overlaps } from "./body"
 import { CELL, cellAt, isStoneAt, isThin } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
@@ -100,7 +101,7 @@ export const stepChick = (run: Run, shot: Shot) => {
       Object.assign(shot, { isDown: true, isFriendly: false, age: 0 })
       shot.lasts = FREE_STEPS
     }
-    shot.vx = Math.sin(shot.age / 9) * 3
+    shot.vx = sinOf(shot.age / 9) * 3
     shot.vy += (-FREE_SPEED - shot.vy) * 0.1
     shot.x += shot.vx
     shot.y += shot.vy
