@@ -31,6 +31,10 @@ export type Hunter = {
   /** How often it has come after the hero, and how often that got away. */
   hunts: number
   shaken: number
+  /** Somebody has called it with its bell, and it stays until that is settled. */
+  isCalled: boolean
+  /** It has felled the hero, and has all that this one had on it. */
+  hasPurse: boolean
   /** Whether it was beaten. Then it is gone. */
   isBeaten: boolean
 }

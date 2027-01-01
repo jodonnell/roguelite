@@ -5,6 +5,7 @@ import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { hunterOf, isHunter } from "@/src/sim/hunter/hunter"
 import { createArrival } from "./hunter/arrival"
+import { barLine } from "./hunter/telling"
 import { createBar } from "./hud/bar"
 import { createDeedsNote } from "./hud/deeds"
 import { createCandleRow } from "./hud/candles"
@@ -108,8 +109,8 @@ const createLordBar = (look: typeof BOSS, x: number) => {
   const view = new Container({ children: [bar.view, title] })
   return {
     view,
-    draw(kind: FoeName, health: number, seconds: number) {
-      title.text = foes[kind].name
+    draw(kind: FoeName, name: string, health: number, seconds: number) {
+      title.text = name
       bar.draw(look.most, health / foes[kind].health, seconds)
       // The name of one that has fallen fades.
       const wanted = health > 0 ? 1 : 0.4
@@ -378,7 +379,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         const foe = here.find((one) => one.kind === kind) ?? gone
         const health = foe?.health ?? 0
         shown[i].view.visible = true
-        shown[i].draw(kind, health, seconds)
+        const name = kind === "vespergilt" ? barLine(run) : foes[kind].name
+        shown[i].draw(kind, name, health, seconds)
       })
     },
   }

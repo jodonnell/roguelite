@@ -5,6 +5,7 @@ import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { ShotLook } from "@/src/sim/shots"
+import type { Hoard } from "@/src/sim/hunter/hoard"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Idea } from "./eiderdowagerIdeas"
@@ -110,6 +111,8 @@ export type Foe = Body & {
   hollow?: Hollow
   /** What the hunter is up to. It is never changed in place. */
   hunt?: Hunt
+  /** And what it holds of the family's. It is never changed in place either. */
+  hoard?: Hoard
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }

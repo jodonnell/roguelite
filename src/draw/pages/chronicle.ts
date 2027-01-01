@@ -10,6 +10,7 @@ import { DEED_PANE, placeOfDeed } from "@/src/session/places"
 import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
 import type { Reward } from "@/src/sim/deeds/deed"
 import { heroes } from "@/src/sim/heroes"
+import { countLine } from "@/src/draw/hunter/telling"
 import type { Legacy } from "@/src/sim/legacy"
 import { pictureOf } from "@/src/draw/deeds"
 import { createShards } from "@/src/draw/glass/shards"
@@ -74,6 +75,9 @@ const rewardOf = (reward: Reward): string => {
     : `Some of the family are called ${reward.name} now`
 }
 
+/** On the wall below the window of the chosen deed. */
+const UNDER_PANEL = 1040
+
 /** Of all heirs, those who came out of the castle again. */
 const homeLine = ({ family }: Legacy): string => {
   const back = family.filter((one) => one.cameHome || one.hasWon).length
@@ -91,6 +95,12 @@ export const createChroniclePage = (hands: Hands): Page => {
   const home = say("", DEED_PANEL.x, DEED_PANEL.top + 786, {
     size: 27,
     color: PALE,
+  })
+  /** What the hunter has had of them, and who took it back. */
+  const owed = say("", DEED_PANEL.x, UNDER_PANEL, {
+    size: 25,
+    color: GOLD,
+    wrap: 500,
   })
   const panes = new Container()
   /** Those that aren't done: all go through one filter at once. */
@@ -119,6 +129,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       shards.view,
       panel,
       home,
+      owed,
       hints.view,
     ],
   })
@@ -259,6 +270,7 @@ export const createChroniclePage = (hands: Hands): Page => {
         screen.fresh.length > 0 ? "New in the chronicle" : "The chronicle"
       total.text = `${legacy.deeds.length} of ${deedNames.length}`
       home.text = homeLine(legacy)
+      owed.text = countLine(legacy.hoard)
     },
     draw(game, { seconds, shown }) {
       if (game.screen.name === "chronicle") screen = game.screen

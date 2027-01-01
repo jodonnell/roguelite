@@ -67,6 +67,8 @@ const sections = [
   "unhurt",
   "lures",
   "hunter",
+  "hoard",
+  "cunning",
   "pacing",
 ]
 const wanted = sections.filter((name) => process.argv.includes(name))
@@ -240,7 +242,7 @@ const workers = Array.from(
 )
 
 /** Has all the workers play these, and gives what came of each. */
-const playAll = async (jobs) => {
+const playAll = async (jobs, tell = () => {}) => {
   const results = []
   let next = 0
   await Promise.all(
@@ -259,6 +261,7 @@ const playAll = async (jobs) => {
           }
           const take = (found) => {
             results[job] = found
+            tell(found, job)
             go()
           }
           worker.on("message", take)
@@ -420,6 +423,90 @@ if (isWanted("hunter")) {
     console.log(
       `It felled ${its.length} of ${heirs.length} heirs, ${heirs.filter((run) => run.ending === "lost").length} got lost, ${heirs.filter(didWin).length} won. Felled by: ${killersOf(heirs)}.`,
     )
+  }
+}
+
+if (isWanted("cunning")) {
+  // Whether it can still be beaten once it knows all of its tricks.
+  const rows = []
+  for (const spent of [5000]) {
+    for (const cunning of [0, 1, 3, 6]) {
+      const kept = HEROES.slice(0, cunning).map((hero) => {
+        return { hero, name: "Bot", gold: 300 }
+      })
+      const hoard = { gold: 300 * cunning, kept, cunning }
+      const more = { felled: cunning, taken: 300 * cunning, returned: [] }
+      const jobs = runs(27, { spent, hoard: { ...hoard, ...more } }).map(
+        (job) => ({ ...job, kind: "duel", hands: "decent", gold: 400 }),
+      )
+      const duels = (await playAll(jobs)).flat()
+      const by = {}
+      for (const duel of duels) {
+        for (const [attack, count] of Object.entries(duel.by)) {
+          by[attack] = (by[attack] ?? 0) + count
+        }
+      }
+      rows.push({
+        spent,
+        cunning,
+        "beat it": percent(part(duels, ({ isWon }) => isWon)),
+        "left of it": percent(mean(duels.map(({ left }) => left))),
+        hits: round(mean(duels.map(({ hits }) => hits)), 1),
+        seconds: round(mean(duels.map(({ steps }) => steps / 60))),
+        "hit by": Object.entries(by)
+          .map(([name, count]) => `${name} ${count}`)
+          .join(", "),
+      })
+      console.log(JSON.stringify(rows.at(-1)))
+    }
+  }
+  print("decent: duels to the end with the hunter, by what it has learned", rows)
+}
+
+if (isWanted("hoard")) {
+  const levels = ["beginner", "decent", "expert"]
+  const named = levels.filter((level) => process.argv.includes(level))
+  const MOST = 12
+  for (const level of named.length > 0 ? named : ["decent"]) {
+    const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+      kind: "legacy",
+      seed: 300 + i * 104729,
+      level,
+      most: MOST,
+    }))
+    const beat = (run) => run.legs.some(({ hunter }) => hunter?.isBeaten)
+    // A family takes minutes, so each is told of as soon as it is done.
+    const families = await playAll(jobs, (heirs, i) => {
+      const of = heirs.map((run) => {
+        const what = beat(run) ? "+" : run.killer === "vespergilt" ? "-" : ""
+        return `${what}${run.hoard.after}`
+      })
+      console.log(`Family ${i + 1}, what it holds: ${of.join(" ")}`)
+    })
+    print(
+      `${level}: what the hunter has of ${families.length} families`,
+      Array.from({ length: MOST }, (_, heir) => {
+        const list = families.map((heirs) => heirs[heir]).filter(Boolean)
+        const sums = list.map(({ hoard }) => hoard.after).sort((a, b) => a - b)
+        return {
+          heir: heir + 1,
+          families: list.length,
+          "it felled": list.filter(({ killer }) => killer === "vespergilt")
+            .length,
+          "beat it": list.filter(beat).length,
+          "took gold back": list.filter(
+            (run) => beat(run) && run.hoard.before > 0,
+          ).length,
+          "it holds, in the middle": sums[Math.floor(sums.length / 2)],
+          "and at most": sums.at(-1),
+          cunning: round(mean(list.map(({ hoard }) => hoard.cunning)), 1),
+        }
+      }).filter(({ families }) => families > 0),
+    )
+    const first = families.map(
+      (heirs) => 1 + heirs.findIndex((run) => beat(run) && run.hoard.before > 0),
+    )
+    console.log(`First taken back by heir: ${first.join(", ")} (0: by none)`)
   }
 }
 

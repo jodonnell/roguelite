@@ -51,7 +51,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "rope",
     "umbrella",
   ],
-  vespergilt: ["dons", "rush", "purse", "drop"],
+  vespergilt: ["dons", "rush", "purse", "drop", "throw", "rain"],
 }
 /** These need something that isn't here, such as a partner: so it is written down. */
 const STEPS: Readonly<Record<string, number>> = {

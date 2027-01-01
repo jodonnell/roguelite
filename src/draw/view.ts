@@ -20,7 +20,7 @@ import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
-import { castleLight } from "./glass/nightfall"
+import { castleLight, foesLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
@@ -331,13 +331,14 @@ export const createView = (
         spikes,
         siege,
         things,
-        foes,
-        { view: foes.over },
         { view: quirks.behind },
         { view: quirks.before },
       ]) {
         view.tint = light * 0x10101
       }
+      const onFoes = Math.round(255 * (0.1 + 0.9 * foesLight(now)))
+      foes.view.tint = onFoes * 0x10101
+      foes.over.tint = onFoes * 0x10101
       // The room is lit by what stands in it.
       furniture.step(now)
       traps.step(now, roomName.isShown())

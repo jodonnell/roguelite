@@ -13,6 +13,7 @@ import {
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
+import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { createLore, type Lore } from "./hidden/lore"
 import { type Beaten, beatenIn } from "./ideas"
 import type { NewsPlace } from "./news"
@@ -35,6 +36,8 @@ export type Ancestor = Heir &
     /** What it has brought home, and what was lost with it. */
     gold: number
     lost?: number
+    /** What the hunter has of it, if it fell to that. */
+    taken?: number
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
@@ -92,6 +95,8 @@ export type Legacy = {
   hasHeard: boolean
   /** Whether the hunter has been after one of them. */
   hasMetHunter: boolean
+  /** What that one holds of their gold: see `hunter/hoard.ts`. */
+  hoard: Hoard
   /** What it has seen of where it needn't go: see `news.ts`. */
   looked: Partial<Record<NewsPlace, string[]>>
 }
@@ -118,6 +123,7 @@ export const createLegacy = (seed: number): Legacy => ({
   gear: createWardrobe(),
   hasHeard: false,
   hasMetHunter: false,
+  hoard: NO_HOARD,
   looked: {},
 })
 
@@ -253,6 +259,7 @@ export const learnedIn = (legacy: Legacy, run: Run): Legacy => ({
   recipe: run.recipe,
   met: [...new Set([...legacy.met, ...run.met])],
   beaten: beatenIn(run),
+  hoard: run.hoard,
   lore: {
     ...(run.hidden.lore ?? legacy.lore),
     hasWon: legacy.lore.hasWon || run.ending === "won",
@@ -281,6 +288,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
   const gold = broughtBy(legacy, run)
   const { heir, ending, rooms, weapon, candles, felledBy, part } = run
   const hasWon = ending === "won"
+  const before = legacy.hoard.felled
   Object.assign(legacy, learnedIn(legacy, run))
   legacy.gold += gold
   if (hasWon) {
@@ -296,6 +304,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
     ...heir,
     gold,
     lost: isHome(run) ? 0 : run.gold,
+    ...(run.hoard.felled > before && { taken: run.hoard.kept.at(-1)?.gold }),
     rooms: run.seenBefore + seen,
     hasWon,
     cameHome: ending === "home",

@@ -18,6 +18,7 @@ import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
 import type { Lore } from "@/src/sim/hidden/lore"
 import type { Beaten, IdeaName } from "@/src/sim/ideas"
+import type { Hoard } from "@/src/sim/hunter/hoard"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -51,6 +52,8 @@ type Options = Readonly<{
   holds?: readonly Attraction[]
   /** Whether the hunter is about, who would come into anything else. */
   isHunted?: boolean
+  /** What that holds of the family's gold. */
+  hoard?: Hoard
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -79,6 +82,7 @@ export const newRun = ({
   // Or half of what is tested would be missing in most castles.
   holds = gone === undefined ? ATTRACTIONS : undefined,
   isHunted = false,
+  hoard,
 }: Options = {}): Run => {
   const run = startRun({
     random: seedRandom(seed),
@@ -98,6 +102,7 @@ export const newRun = ({
     part,
     last,
     holds,
+    hoard,
     stats: { ...bellguard.stats, ...stats },
   })
   if (!isHunted) run.hunter = null

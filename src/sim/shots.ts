@@ -1,5 +1,6 @@
 import { type Body, createBody } from "./body"
 import type { Feller } from "./feller"
+import type { HeroName } from "./heroes"
 import type { Run } from "./state"
 
 /** What a shot is drawn as. */
@@ -14,13 +15,16 @@ export type ShotLook =
   | "china"
   | "chip"
   | "clapper"
+  | "crown"
   | "down"
   | "drop"
   | "ember"
   | "firefly"
   | "fluff"
   | "flame"
+  | "florin"
   | "groan"
+  | "heirloom"
   | "gust"
   | "honk"
   | "hoop"
@@ -88,6 +92,8 @@ export type Shot = Body & {
   isLight?: boolean
   /** The number of the foe that it comes back to: see `ownWays.ts`. */
   by?: number
+  /** The hero whose thing it is, if it is one: see `hunter/coins.ts`. */
+  of?: HeroName
   /** How often that has hit it back. */
   rally?: number
   /** It lies there, and hurts nobody. */
@@ -115,7 +121,9 @@ type Launch = Readonly<
     /** Whom it doesn't hit, by number. */
     struck?: number[]
     by?: number
+    of?: HeroName
     landsAt?: number
+    endsAt?: number
   }
 >
 

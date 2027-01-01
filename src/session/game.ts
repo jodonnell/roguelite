@@ -296,6 +296,7 @@ export const createGame = ({
       gone: from.family.length,
       met: from.met,
       beaten: from.beaten,
+      hoard: from.hoard,
       // The first of all has a castle that teaches everything.
       isNew:
         from.family.length > 0 &&

@@ -17,6 +17,7 @@ import {
   type Spot,
   wayThrough,
 } from "./flight"
+import { takePurse } from "./hoard"
 import { type Hunter, hunterOf, hungerFor, patienceFor } from "./hunter"
 import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
 
@@ -105,11 +106,14 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     to: null,
     hunts: before?.hunts ?? 0,
     shaken: before?.shaken ?? 0,
+    isCalled: false,
+    hasPurse: false,
     isBeaten: before?.isBeaten ?? false,
   }
   const [door] = run.rooms[room].doors
   putAt(hunter, placeAway(run, room, middleOfDoor(door)))
   run.hunter = hunter
+  foe.hoard = run.hoard
 }
 
 type What = "calls" | "nears" | "comes" | "shies" | "leaves" | "loses" | "feeds"
@@ -268,6 +272,7 @@ const stepAway = (run: Run, hunter: Hunter) => {
 const breakOff = (hunter: Hunter) => {
   setMood(hunter, "prowls")
   hunter.appetite = 0
+  hunter.isCalled = false
   hunter.shaken += 1
 }
 
@@ -291,7 +296,9 @@ const feed = (run: Run, hunter: Hunter) => {
 }
 
 /** It has paid dearly in this meeting, and has less left than the hero. */
-const isLosing = ({ hero, stats }: Run, { foe, fresh }: Hunter) => {
+const isLosing = ({ hero, stats }: Run, { foe, fresh, isCalled }: Hunter) => {
+  // Whoever rings for it gets it.
+  if (isCalled) return false
   const { health } = vespergilt
   const hasPaid = fresh - foe.health > health * ENOUGH
   return hasPaid && foe.health / health < hero.health / stats.health
@@ -364,6 +371,7 @@ const canCome = (run: Run, { room }: Hunter) =>
   isOpenTo(run, run.at) && (doorsFrom(run, run.at).get(room) ?? 9) <= 2
 
 export const stepHunter = (run: Run) => {
+  takePurse(run)
   const hunter = hunterOf(run)
   if (!hunter || run.ending) return
   hunter.steps += 1
