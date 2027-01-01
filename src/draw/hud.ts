@@ -17,6 +17,7 @@ import { createWholeMap } from "./hud/wholeMap"
 import { createFoundPlate } from "./hud/found"
 import { createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
+import { createDayWheel } from "./hud/dayWheel"
 import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
@@ -54,6 +55,9 @@ const FIREFLY = {
 const LEAD = "#120e24"
 /** The found spell is under the gold. */
 const SIGN_Y = TOP + 156
+/** The wheel stands right of the gold, clear of five figures. */
+const WHEEL_X = 214
+const WHEEL_Y = 76
 const MAP_SCALE = 1.25
 /** The arrows out of its rooms still lie on its ground. */
 const MAP_AROUND = 28
@@ -135,6 +139,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   amount.anchor.set(0, 0.5)
   const purse = createPurseSign()
   purse.view.position.set(LEFT + 14, TOP + 70)
+  /** What is left of the gold for being quick, seen only while that counts. */
+  const wheel = createDayWheel()
+  wheel.view.position.set(LEFT + WHEEL_X, TOP + WHEEL_Y)
   const firefly = new Graphics()
   const sign = createSpellSign()
   const plate = createFoundPlate()
@@ -223,6 +230,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     honey,
     amount,
     purse.view,
+    wheel.view,
     firefly,
     egg,
     gauge,
@@ -319,6 +327,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       deeds.step(run)
       plate.step(run)
       worn.step(run)
+      wheel.step(run)
       arrival.step(run)
     },
     draw(game, seconds, seen) {
@@ -345,6 +354,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       // One has to see what comes for it, also in a fight.
       purse.view.alpha = hunterOf(run)?.mood === "hunts" ? 1 : ofPurse
       arrival.draw(run, game.legacy)
+      wheel.draw(run, seconds)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
