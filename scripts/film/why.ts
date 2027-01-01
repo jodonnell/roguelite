@@ -191,7 +191,12 @@ const look = ({ culprit, step }: Hit) => {
     /** As wide as a square of as many pixels, in those of the game. */
     size: Math.sqrt(whole) / SCALE,
     clear:
-      Math.hypot(...mine.map((one, k) => one - theirs[k])) / (EVEN + uneven),
+      own.reduce(
+        (sum, one) => sum + Math.hypot(...one.map((c, k) => c - theirs[k])),
+        0,
+      ) /
+      own.length /
+      (EVEN + uneven),
     light: mine[0] - theirs[0],
     /** The brightest eighth of it. */
     core: brightest[brightest.length >> 3],
