@@ -19,6 +19,7 @@
     "blows": "node scripts/blows.mjs",
     "clear": "node scripts/clear.mjs",
     "why": "node scripts/why.mjs",
+    "far": "node scripts/far.mjs",
     "glance": "node scripts/glance.mjs",
     "replay": "node scripts/replay.mjs",
     "preview": "vite preview",
