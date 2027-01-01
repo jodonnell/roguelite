@@ -1,6 +1,6 @@
 import { fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
-import { ellipse } from "../glass/shapes"
+import { ellipse, limb } from "../glass/shapes"
 import { disc } from "./pieces"
 
 /** How large the ward is painted. It is shown as large as a foe needs it. */
@@ -48,4 +48,31 @@ export const warning: Glass = [
     cut: (_, y) => (y < -38 ? 0 : 1),
   },
   disc(0, -5, 8, 8, "#ff4b2e", { light: 1.6, outer: 5 }),
+]
+
+/** What a boot and the bar through it are cut from. */
+const BOOT = ["#ffe9b0", "#f2cf86"]
+const BAR = "#8fd0ff"
+
+/**
+ * The sign over a lord that lets nobody bounce on it just now: a boot, struck out. It is
+ * no danger, so there is nothing red about it. It stands on its heel.
+ */
+export const noBoots: Glass = [
+  {
+    points: [
+      -17, -56, 5, -56, 6, -27, 16, -22, 27, -14, 28, -4, -17, -4, -18, -28,
+    ],
+    colors: BOOT,
+    light: 1.3,
+    outer: 5,
+    cut: (_, y) => (y < -24 ? 0 : 1),
+  },
+  {
+    points: limb([-32, -62, 0, -31, 34, 2], [7, 7, 7]),
+    colors: [BAR],
+    isSharp: true,
+    light: 1.5,
+    outer: 4.5,
+  },
 ]

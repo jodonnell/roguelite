@@ -39,6 +39,9 @@ export type GameEvent = Readonly<
           | "land"
           | "slam"
           | "bounce"
+          /** A lord has had enough of being bounced on, and shakes the hero off. */
+          | "fedUp"
+          | "shakenOff"
           | "crack"
           | "thud"
           | "hiccup"

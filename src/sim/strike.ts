@@ -2,6 +2,7 @@ import { middleOf } from "@/src/sim/body"
 import { cutTapes } from "./champions/tapes"
 import { type Box, boxOf, type Direction } from "./body"
 import { cutWithCraft } from "./craft"
+import { bearBounce, isFedUp, shakeOff } from "./foes/fedUp"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import {
@@ -90,12 +91,20 @@ const plunge = (run: Run) => {
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
   const damageTo = () => stats.damage * stats.plunge * angerOf(run)
+  const before = [...hero.struck]
+  const isNew = ({ id }: Foe) =>
+    hero.struck.includes(id) && !before.includes(id)
   if (hitIn(run, under, damageTo, { kind: "plunge" }) || isOnSpikes) {
     bounce(hero, stats, events)
     for (const foe of run.rooms[run.at].foes) {
-      if (hero.struck.includes(foe.id)) foe.bounces += 1
+      if (isNew(foe) && !isFedUp(foe)) bearBounce(foe, run)
     }
+    return
   }
+  const shaker = run.rooms[run.at].foes.find(
+    (foe) => isNew(foe) && isFedUp(foe) && foe.safeSteps === 0,
+  )
+  if (shaker) shakeOff(shaker, run)
 }
 
 /** To both sides, whichever way the hero looks. */

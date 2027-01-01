@@ -5,6 +5,7 @@
  *   npm run judge                       all lords, with each of their ideas
  *   npm run judge organLoft plain       only this one, as it comes first
  *   npm run judge weighHouse far 2      only by staying away, and twice as many fights
+ *   npm run judge plain hands           by hands that only bounce, strike or stay away
  *   npm run judge heroes attacks        the same by hero, and what each attack does
  *   npm run judge dryingLoft spent=2000 with a family that is poorer than most are there
  *
@@ -38,7 +39,9 @@ const LORDS = {
 const SPENT = Number(
   words.find((word) => word.startsWith("spent="))?.slice("spent=".length),
 )
-const WAYS = ["decent", "far"]
+/** Of `test/bot/oneThing.ts`. They should hardly ever win. */
+const HANDS = ["bounces", "bouncesHigh", "strikes", "staysAway"]
+const WAYS = words.includes("hands") ? HANDS : ["decent", "far"]
 const FIGHTS = 3 * Number(words.find((word) => Number(word) > 0) ?? 1)
 
 const asked = (all) => {
@@ -103,6 +106,12 @@ const verdictOn = (fights) => {
   const near = fights.filter(({ way }) => way === "decent")
   const far = fights.filter(({ way }) => way === "far")
   return {
+    ...Object.fromEntries(
+      HANDS.flatMap((hands) => {
+        const some = fights.filter(({ way }) => way === hands)
+        return some.length > 0 ? [[`${hands}: won`, wins(some)]] : []
+      }),
+    ),
     ...(near.length > 0 && {
       seconds: seconds(near),
       "of each phase": phasesOf(near),
