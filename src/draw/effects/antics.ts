@@ -370,7 +370,7 @@ const antics: Readonly<
     },
     caught(at, { ring, say, shakeBy }) {
       ring({ x: at.x, y: at.y + 60 }, 170, LAMPLIGHT, 16)
-      say("Don't look!", { x: at.x, y: at.y - LIFTED }, SAYS)
+      say("Look away!", { x: at.x, y: at.y - LIFTED }, SAYS)
       shakeBy(6)
     },
     "in his face"(at, { ring, burst, glow, say, shakeBy }) {
