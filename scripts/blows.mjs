@@ -29,7 +29,7 @@ const studio = await openStudio({
   root,
   out,
   page: "scripts/film/blows.html",
-  size: clip ? { width: 960, height: 540 } : { width: 1920, height: 1080 },
+  size: { width: 1920, height: 1080 },
 })
 const first = await studio.openPage()
 const { names, all } = await first.evaluate(() => ({
