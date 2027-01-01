@@ -1,0 +1,113 @@
+import { type Cue, createListener, mergeCues } from "@/src/sound/cues"
+import { type Score, scoreOf } from "@/src/sound/music/score"
+import { onward } from "@/src/sim/descent"
+import { enterRoom } from "@/src/sim/doors"
+import { statsOf } from "@/src/sim/heirs"
+import type { HeroName } from "@/src/sim/heroes"
+import { NO_INPUT } from "@/src/sim/input"
+import { createLegacy } from "@/src/sim/legacy"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { seedRandom } from "@/src/sim/random"
+import { startRun, stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { createBot, LEVELS } from "@/test/bot/bot"
+import { outfitFor } from "@/test/bot/measure"
+
+/*
+ * A bot plays the game itself, and all is written down that the sound is told of it. So
+ * one can listen to a real fight, and to a real walk.
+ */
+
+type Game = Readonly<{
+  /** Which part of the castle, from 0. */
+  part: number
+  /** It begins as the lord of that part is met, or where the part begins. */
+  at: "lord" | "start"
+  hero: HeroName
+  seed: number
+  /** How much gold the family has spent before. */
+  spent: number
+  /** It gets up again after each hit. */
+  isTough?: true
+  /** It ends after so many seconds, or so long after the lord or the hero fell. */
+  seconds: number
+}>
+
+/** What the sound is told in one step. */
+export type Told = Readonly<{ score: Score | null; cues: readonly Cue[] }>
+
+const fight = {
+  at: "lord",
+  hero: "bellguard",
+  spent: 5000,
+  seconds: 16,
+} as const
+const walk = {
+  at: "start",
+  hero: "bellguard",
+  spent: 5000,
+  isTough: true,
+  seconds: 120,
+} as const
+
+/** Who wins may change with the rules: `npm run sounds played` tells how each ended. */
+const GAMES: Readonly<Record<string, Game>> = {
+  "fight-stairs-won": { ...fight, part: 2, seed: 2, spent: 8000 },
+  "fight-heels-won": { ...fight, part: 1, seed: 1 },
+  "fight-one-note-fallen": { ...fight, part: 3, seed: 4, spent: 1500 },
+  "walk-quiet-floor": { ...walk, part: 1, seed: 1 },
+  "walk-under-the-roof": { ...walk, part: 2, seed: 2 },
+  "walk-over-the-roofs": { ...walk, part: 3, seed: 3 },
+  "walk-where-it-is-written": { ...walk, part: 4, seed: 4 },
+}
+
+const LONGEST = 4 * 60 * STEPS_PER_SECOND
+
+const hasLord = ({ rooms, at }: Run) =>
+  rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
+
+const playGame = (game: Game) => {
+  const { part, at, hero, seed, spent, isTough, seconds } = game
+  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const levels = outfitFor(spent, seed)
+  const stats = statsOf(heir, levels, { worn: {} })
+  const last = 4
+  let run = startRun({
+    color: 0,
+    random: seed,
+    heir,
+    levels,
+    stats,
+    part,
+    last,
+  })
+  const { boss, rooms } = run.castle
+  if (at === "lord") enterRoom(run, boss, rooms[boss].exits[0].door)
+  const keeper = { random: seedRandom(seed + 7) }
+  let bot = createBot(run, LEVELS.decent, keeper)
+  const legacy = createLegacy(seed)
+  const screenOf = (of: Run) =>
+    ({ name: "run", run: of, isPaused: false, bought: [] }) as const
+  const gameOf = (of: Run) => ({ screen: screenOf(of), legacy })
+  const listen = createListener(gameOf(run) as never)
+  const told: Told[] = []
+  let over = at === "lord" ? -1 : 0
+  while (told.length < LONGEST) {
+    stepRun(run, run.ending ? NO_INPUT : bot.input())
+    if (isTough) run.hero.health = run.stats.health
+    const screen = screenOf(run)
+    const cues = mergeCues(listen(gameOf(run) as never))
+    told.push({ score: scoreOf(screen), cues })
+    if (over < 0 && (run.ending || !hasLord(run))) over = told.length
+    if (over >= 0 && told.length >= over + seconds * STEPS_PER_SECOND) break
+    const next = onward(run)
+    if (next === run) continue
+    run = next
+    bot = createBot(run, LEVELS.decent, keeper)
+  }
+  return { told, over: over / STEPS_PER_SECOND, ending: run.ending }
+}
+
+export const gameNames = () => Object.keys(GAMES)
+export const playNamed = (name: string) => playGame(GAMES[name])

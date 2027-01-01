@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
 
@@ -5,11 +6,13 @@ import { emblem } from "./emblem"
 export const firmHandshake = emblem((cut) => {
   cut([-50, -16, -34, -24, -24, 16, -42, 24], {
     colors: ["#ffd45a", "#ffe9a0"],
+    strokes: [line([-44, -12, -37, 17], 3, { paint: "#8a4a1e" })],
     light: 1.15,
     cut: (_, y) => (y < 0 ? 0 : 1),
   })
   cut([50, -20, 34, -26, 24, 14, 42, 22], {
     colors: ["#7a3a94", "#a03a98"],
+    strokes: [line([44, -15, 37, 15], 3, { paint: "#ffe27a" })],
     light: 1.05,
     cut: (_, y) => (y < 0 ? 0 : 1),
   })

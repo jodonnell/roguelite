@@ -1,3 +1,4 @@
+import { line, spot, wash } from "@/src/draw/glass/brush"
 import { limb } from "@/src/draw/glass/shapes"
 import { strips } from "@/src/draw/glass/cuts"
 import { emblem } from "./emblem"
@@ -12,12 +13,31 @@ export const dogEar = emblem((cut) => {
   cut([-42, -28, -20, -34, 0, -22, 0, 35, -20, 25, -42, 29], {
     colors: ["#fff2d0", "#ffe8b8", "#fffaf0"],
     light: 1.12,
+    strokes: [
+      // What it says, and a first letter with gold on it
+      spot([-37, -19, -29, -22, -29, -13, -37, -10], "#c43a5a"),
+      ...[-16, -8, 0, 8, 16].map((y) =>
+        line([-24, y - 4, -6, y + 4], 2.4, { paint: "#8a6a9c" }),
+      ),
+      ...[2, 10, 18].map((y) =>
+        line([-37, y - 2, -26, y - 4], 2.4, { paint: "#8a6a9c" }),
+      ),
+      wash([-3, -18, -3, 32], 8, 0.5),
+    ],
     cut: strips(1.45, 13),
     inner: 2,
   })
   cut([0, -22, 20, -34, 28, -32, 42, -14, 42, 29, 20, 25, 0, 35], {
     colors: ["#fffaf0", "#fff2d0", "#ffe8b8"],
     light: 1.15,
+    strokes: [
+      // And a small drawing of a hen
+      spot([12, 4, 18, -2, 22, 5, 32, -2, 33, 8, 25, 14, 15, 12], "#e8901e"),
+      ...[20, 26].map((y) =>
+        line([8, y + 3, 34, y - 4], 2.4, { paint: "#8a6a9c" }),
+      ),
+      wash([3, -18, 3, 32], 8, 0.5),
+    ],
     cut: strips(1.7, 13),
     inner: 2,
   })

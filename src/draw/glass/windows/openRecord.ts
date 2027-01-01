@@ -130,8 +130,9 @@ export const openRecord: Picture = {
     )
     for (const side of [-1, 1] as const) {
       cut(page(side), {
-        colors: side < 0 ? ["#ffe6b4", "#ffdca0"] : ["#ffeec4", "#ffe2ae"],
-        light: (x) => 0.7 + 0.3 * (Math.abs(x) / wide),
+        // He is as pale as a page, and has to be the paler of the two.
+        colors: side < 0 ? ["#e4b878", "#d8aa6a"] : ["#ecc488", "#dcb072"],
+        light: (x) => 0.52 + 0.26 * (Math.abs(x) / wide),
         cut: bricks(170, 212, 0),
         lead: 7,
       })

@@ -178,9 +178,9 @@ const cutEgg = (on: On) => {
       y - 26,
     ],
     {
-      colors: ["#e8d6b8", "#fff2d8", "#d8c4a4"],
+      colors: ["#ffcf7a", "#ffe9b0", "#f0ae54"],
       light: 0.9,
-      unlit: 0.4,
+      unlit: 0.6,
       cut: fan(x - 8, y - 8, 5),
       isSoft: true,
       lead: 6,
