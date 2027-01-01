@@ -3,6 +3,7 @@ import type { Run } from "@/src/sim/state"
 import { spellLooks } from "../spells"
 import type { Light } from "./filter"
 import type { Lantern } from "./room"
+import { isFought, onWalls } from "../clear"
 import { castleLight, heroLight } from "./nightfall"
 
 type Color = Light["color"]
@@ -104,7 +105,9 @@ export const createLights = () => {
         strength: 1.4,
       }))
       const nearLamps = lamps.toSorted((a, b) => farFrom(a) - farFrom(b))
-      const left = castleLight(run)
+      // In a fight whoever fights is lit, and not the wall behind.
+      const part = isFought(run) ? onWalls() : 1
+      const left = castleLight(run) * part
       const others = [
         ...sparks.toReversed().map(({ x, y, steps, big }) => ({
           x,
@@ -158,7 +161,7 @@ export const createLights = () => {
           y: middle - 20,
           reach: 330,
           color: WARM,
-          strength: 0.6 * heroLight(run),
+          strength: 0.6 * heroLight(run) * part,
         },
         ...others.map((light) => ({
           ...light,
