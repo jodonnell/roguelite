@@ -5,6 +5,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Prop } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import type { Corner } from "../hud/clear"
+import type { createMarks } from "../marks/view"
 import type { createNumbers } from "../sparks/numbers"
 import type { Sparks } from "../sparks/sparks"
 import type { createWrecks } from "../sparks/wrecks"
@@ -27,6 +28,8 @@ export type Tools = Omit<
 > &
   Readonly<{
     wrecks: ReturnType<typeof createWrecks>
+    /** What blows leave in the glass of whom they hit. */
+    marks: Pick<ReturnType<typeof createMarks>, "show">
     numbers: Numbers
     say: Numbers["say"]
     /** Shakes the screen, but never more than so much. */
