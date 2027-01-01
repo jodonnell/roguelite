@@ -21,22 +21,18 @@ Nothing is new. Five heroes look better, and all but the bellguard have a pose o
 
 ![Hurt, before and now](../shots/art-heroes/hurt.jpg)
 
-## Left alone
-
-The bellguard wasn't touched. The foxglove, the magpie and the angler were good already: only their hurt pose is new.
+**Left alone:** the bellguard wasn't touched. The foxglove, the magpie and the angler were good already: only their hurt pose is new.
 
 ## What was measured
 
-- Foes stand out as before (`npm run clear fight-2`, ten fights with five heroes): 2.82 now and 2.80 before, 13 and 12 in 100 lost.
-  In a wind-up 2.84 and 2.83.
+- Foes stand out as before (`npm run clear fight-2`, ten fights with five heroes): 2.82 now, 2.80 before.
 - A fight draws as fast as before (`npm run speed scenes`, a siege). The middle frame takes 3.8 and 4.5 ms now with the beekeeper,
-  and 4.1 and 4.7 before. With the grandmother it is 4.4 now and 5.2 before. Slowest frames differ more from run to run than from
-  before to now: 57 to 118 ms now, 63 to 77 before, and the 118 came while the VM did other work too.
+  and 4.1 and 4.7 before. With the grandmother it is 4.4 now and 5.2 before. The slowest differ
+  more from run to run: 57 to 118 ms now, 63 to 77 before.
 - No rule was changed: nothing in `src/sim/` is touched, and a blow still holds a hero for as many steps.
 
 ## For a person to judge
 
 - On a real TV: I saw them only on pictures and films from a VM, at the size of a TV.
-- Whether the beekeeper is still liked. She changed the most.
-- `strike-up` merges with this without a clash, as far as it is pushed. The beekeeper has only the shared blow upwards there.
-- `rename` wasn't in `main` yet. It merges without a clash too.
+- Whether the beekeeper is still liked: she changed the most. In `strike-up` she has only the shared blow upwards.
+- `strike-up` and `rename`, as far as they are pushed, each merge with this without a clash.
