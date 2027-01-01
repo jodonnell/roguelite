@@ -197,9 +197,13 @@ it("has a lord stand still for it, whom nothing else holds for so long", () => {
   playUntil(run, () => her.mood === "windup", {}, 2400)
   run.hero.safeSteps = 0
   isStruck(run, HARD)
-  Object.assign(her, { x: run.hero.x + 90, y: run.hero.y })
   const isPaid = (now: Run) => whatOf(now.events).includes("paid")
-  playUntil(run, isPaid, { attack: true }, 40)
+  const comesNear = (now: Run) => {
+    // She would fly up again before his hammer is there.
+    Object.assign(her, { x: run.hero.x + 90, y: run.hero.y, vx: 0, vy: 0 })
+    return isPaid(now)
+  }
+  playUntil(run, comesNear, { attack: true }, 40)
   playUntil(run, () => run.freeze === 0)
   play(run, {}, REELS_STEPS / 2)
   expect(her.stunSteps).toBeGreaterThan(0)
