@@ -80,20 +80,93 @@ describe("a room that is won", () => {
     expect(pace(run)).toBeLessThan(walk * GALLOP_PACE * 1.3)
   })
 
-  it.each(["jump", "dash"] as const)(
-    "changes nothing about a %s out of a run",
-    (key) => {
-      const paths = [inRoom(), fight(inRoom())].map((run) => {
-        play(run, SOON, { right: true })
-        const { x, y } = run.hero
-        return Array.from({ length: key === "jump" ? 30 : 8 }, () => {
-          play(run, 1, { right: true, [key]: true })
-          return [run.hero.x - x, run.hero.y - y].map(Math.round)
-        })
+  it("changes nothing about a dash out of a run", () => {
+    const paths = [inRoom(), fight(inRoom())].map((run) => {
+      play(run, SOON, { right: true })
+      const { x, y } = run.hero
+      return Array.from({ length: 8 }, () => {
+        play(run, 1, { right: true, dash: true })
+        return [run.hero.x - x, run.hero.y - y].map(Math.round)
       })
-      expect(paths[0]).toEqual(paths[1])
+    })
+    expect(paths[0]).toEqual(paths[1])
+  })
+})
+
+/** A jump out of a run: how far and how high it gets, and how long it takes. */
+const jumpOf = (run: Run, held: Partial<Input> = { right: true }) => {
+  play(run, SOON, held)
+  const { x, y } = run.hero
+  let [steps, top] = [0, y]
+  do {
+    play(run, 1, { ...held, jump: true })
+    top = Math.min(top, run.hero.y)
+    steps += 1
+  } while (!run.hero.isGrounded && steps < 300)
+  return { far: Math.abs(run.hero.x - x), high: y - top, steps }
+}
+
+describe("a jump in a room that is won", () => {
+  it.each(Object.keys(heroes) as HeroName[])(
+    "has the same arc for the %s, only sooner",
+    (name) => {
+      for (const held of [{ right: true }, {}]) {
+        const won = jumpOf(inRoom(name), held)
+        const fought = jumpOf(fight(inRoom(name)), held)
+        expect(won.steps).toBeLessThan(0.9 * fought.steps)
+        expect(Math.abs(won.high - fought.high)).toBeLessThan(CELL / 10)
+        // It comes down in the middle of a step, so it is that near.
+        expect(Math.abs(won.far - fought.far)).toBeLessThan(CELL / 2)
+      }
     },
   )
+
+  it("is left alone by what blows the hero up", () => {
+    const heights = [inRoom(), fight(inRoom())].map((run) => {
+      play(run, 1, { jump: true })
+      return Array.from({ length: 30 }, () => {
+        run.hero.vy = Math.max(-6, run.hero.vy - 1.5)
+        play(run, 1, { jump: true })
+        return Math.round(run.hero.y)
+      })
+    })
+    expect(heights[0]).toEqual(heights[1])
+  })
+})
+
+describe("steps that it can jump", () => {
+  /** A floor that is so many cells higher up to its end, and then goes on. */
+  const stepped = (high: number, isDown = true) => {
+    const rows = LONG.split("\n").map((row) => [...row])
+    for (let up = 0; up < high; up += 1) {
+      for (let column = 1; column < 63; column += 1) {
+        if (column < ENDS === isDown) rows[16 - up][column] = "#"
+      }
+    }
+    rows[16][3] = isDown ? "#" : "."
+    rows[16 - (isDown ? high : 0)][3] = "@"
+    return inRoom("bellguard", rows.map((row) => row.join("")).join("\n"))
+  }
+  /** How fast it is just before the step. */
+  const paceAtStep = (run: Run) => {
+    while (run.hero.x < (ENDS - 1.5) * CELL) play(run, 1, { right: true })
+    return pace(run)
+  }
+
+  it.each([1, 2, 3])("don't slow it on its way %i cells down", (high) => {
+    const run = stepped(high)
+    expect(paceAtStep(run)).toBeGreaterThan(1.2 * run.stats.speed)
+  })
+
+  it.each([1, 2, 3])("nor %i cells up", (high) => {
+    const run = stepped(high, false)
+    expect(paceAtStep(run)).toBeGreaterThan(1.2 * run.stats.speed)
+  })
+
+  it("but a drop does that it couldn't jump back up", () => {
+    const run = stepped(5)
+    expect(paceAtStep(run)).toBeLessThanOrEqual(run.stats.speed)
+  })
 })
 
 describe("nobody is hasty", () => {

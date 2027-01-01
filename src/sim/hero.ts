@@ -125,6 +125,10 @@ export type Hero = Body & {
   /** How much of its haste it has, from 0 to 1, and for how long it ran: see `haste.ts`. */
   haste: number
   ranFor: number
+  /** Whether there is nothing to fight, so that its jumps are quick too. */
+  isFleet: boolean
+  /** How fast it went down when its last step was over: what changed since, it didn't do. */
+  leftVy: number
   /** It rises by a jump that letting go of the key cuts short. */
   isJumping: boolean
   airJumps: number
@@ -202,6 +206,8 @@ export const createHero = (
   hopSteps: 0,
   haste: 0,
   ranFor: 0,
+  isFleet: false,
+  leftVy: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
@@ -311,12 +317,14 @@ const run = (hero: Hero, { airControl }: Stats, speed: number) => {
     : isSpeedingUp
       ? AIR_ACCELERATION * airControl
       : AIR_BRAKING * airControl
+  // In a won room it steers sooner too, so that its jump has the same arc.
+  const steps = hero.isGrounded ? 1 : hasteOf(hero)
   // Turning round brakes and speeds up at once, so that it isn't sluggish.
   const isTurning = isSpeedingUp && hero.vx * way < 0
   hero.vx = approach(
     hero.vx,
     way * speed,
-    isTurning ? change + GROUND_BRAKING : change,
+    (isTurning ? change + GROUND_BRAKING : change) * steps,
   )
 }
 
@@ -366,6 +374,8 @@ const cutJump = (hero: Hero) => {
 const applyGravity = (
   hero: Hero,
   { floatSpeed, fallSpeed, gravity }: Stats,
+  /** So many steps of it at once. */
+  steps: number,
 ) => {
   const isAtApex =
     !hero.isGrounded && hero.held.jump && Math.abs(hero.vy) < APEX_SPEED
@@ -376,7 +386,7 @@ const applyGravity = (
       : FALL_GRAVITY
   const falls = hero.held.jump ? (floatSpeed ?? fallSpeed) : fallSpeed
   const most = hero.cling === 0 ? falls : SLIDE_SPEED
-  hero.vy = Math.min(most, hero.vy + pull * gravity)
+  hero.vy = Math.min(most, hero.vy + pull * gravity * steps)
 }
 
 /** Whether it can dash now: whoever has more than one needs no rest between them. */
@@ -627,17 +637,20 @@ const runUp = (hero: Hero) => {
 }
 
 /** Goes as far as its speed takes it, or its haste. That leaves the speed alone. */
-const goOn = (hero: Hero, grid: Grid) => {
-  const { vx } = hero
-  const faster = hasteOf(hero)
+const goOn = (hero: Hero, grid: Grid, faster: number, pulled: number) => {
+  const { vx, vy, isGrounded } = hero
   const isHeld = hero.held.left !== hero.held.right
-  if (faster === 1 || !isHeld) {
+  if (faster === 1 || (isGrounded && !isHeld)) {
     moveBody(hero, grid)
     return
   }
   hero.vx = vx * faster
+  // As high as it would be after that many steps, each a little slower than the last.
+  if (!isGrounded) hero.vy = vy * faster - (pulled * (faster - 1)) / 2
+  const went = hero.vy
   moveBody(hero, grid)
   if (hero.vx !== 0) hero.vx = vx
+  if (hero.vy === went) hero.vy = vy
 }
 
 /** What comes of standing on something, and of having just come down on it. */
@@ -655,9 +668,15 @@ export const stand = (
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
   const isHeld = hero.move === "dash" && !dashOf(stats)?.falls
-  if (!isHeld && hero.move !== "plunge") applyGravity(hero, stats)
+  const faster = hasteOf(hero)
+  const before = hero.vy
+  if (!isHeld && hero.move !== "plunge") {
+    applyGravity(hero, stats, wasGrounded ? 1 : faster)
+  }
+  const { vx, vy } = hero
   towByCraft({ hero, stats, grid, events })
-  goOn(hero, grid)
+  const isTowed = hero.vx !== vx || hero.vy !== vy
+  goOn(hero, grid, isTowed ? 1 : faster, vy - before)
   hero.cling = stats.clings ? wallHeld(hero, grid) : 0
   runUp(hero)
   if (hero.isGrounded) stand(hero, stats, wasGrounded, events)
@@ -701,5 +720,6 @@ export const stepHero = (
   else MOVES[hero.move]({ hero, stats, grid, events })
   const wasGrounded = hero.isGrounded
   move(hero, grid, stats, events)
+  hero.leftVy = hero.vy
   if (hero.isGrounded && !wasGrounded) tell("landed")
 }
