@@ -173,7 +173,7 @@ export const lessons: readonly Lesson[] = [
   {
     room: "guardRoom",
     // On the way in, before the shelf that a Sloshpot stands on.
-    x: 6,
+    x: 4.6,
     y: 9.2,
     keys: ["up", "+", "attack"],
     picture: `

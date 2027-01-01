@@ -390,7 +390,7 @@ const moves: Partial<Moves> = {
       tall: 0.84,
       bodyY: 12,
       helmTurn: 0.1,
-      ...holdBoth(-28, -50, -4.2),
+      ...holdBoth(-46, -40, -3.5),
     },
     cuts: [
       {
