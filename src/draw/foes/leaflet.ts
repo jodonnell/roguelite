@@ -1,4 +1,4 @@
-import { alongLines, line, type Stroke, wash } from "../glass/brush"
+import { line, type Stroke, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { easeOut, creep } from "../pose"
@@ -37,8 +37,8 @@ const leg: Glass = [
 const arm: Glass = [
   {
     points: [
-      -5, -3, 6, -3, 8, 8, 5, 17, 11, 24, 3, 23, 0, 29, -3, 22, -10, 22, -5, 15,
-      -7, 6,
+      -5, -4, 5, -4, 6, 7, 5, 15, 10, 21, 3, 20, 0, 26, -3, 20, -9, 20, -5, 14,
+      -6, 6,
     ],
     colors: [AMBER],
     outer: 4.4,
@@ -95,9 +95,9 @@ const eyesIn = (look: Look, pupil?: string): Glass =>
   ([1, -1] as const).flatMap((inward) =>
     lampEye(
       {
-        x: 22 - inward * 13,
-        y: -32,
-        size: 9,
+        x: 24 - inward * 14,
+        y: -33,
+        size: 10.5,
         color: "#ffc23a",
         high: "#fff8c0",
         inward,
@@ -128,12 +128,12 @@ export const leaflet: FoeGlass = {
     // It was torn out in a hurry, and a strip of the next page came along.
     tail: {
       on: "page",
-      at: [-26, -14],
+      at: [-20, -14],
       late: 0.7,
       bends: [2.7, 3.2, 3.9],
       glass: [
         {
-          points: [-3, -6, 9, -7, 18, -5, 27, -6, 25, 5, 16, 7, 8, 5, -3, 6],
+          points: [-3, -6, 9, -7, 18, -5, 24, -6, 22, 5, 15, 7, 8, 5, -3, 6],
           colors: [AMBER],
           isSharp: true,
           outer: 4.4,
@@ -143,7 +143,7 @@ export const leaflet: FoeGlass = {
     },
     farArm: {
       on: "page",
-      at: [46, -22],
+      at: [54, -20],
       isBehind: true,
       late: 0.5,
       points: 1.6,
@@ -157,8 +157,8 @@ export const leaflet: FoeGlass = {
         {
           // This edge was in the book.
           points: [
-            0, -46, -28, -49, -52, -50, -57, -41, -51, -34, -57, -25, -52, -17,
-            -57, -8, -52, 0, 0, 0,
+            6, -46, -20, -50, -50, -56, -58, -45, -50, -37, -57, -27, -48, -19,
+            -52, -7, -30, -1, 4, 0,
           ],
           colors: [AMBER],
           isSharp: true,
@@ -170,16 +170,10 @@ export const leaflet: FoeGlass = {
             relief: 0.6,
             grain: 0,
             strokes: [
-              ...written(-35, [
-                [-43, -28],
-                [-22, -12],
-              ]),
-              ...written(-23, [
-                [-44, -36],
-                [-30, -11],
-              ]),
-              ...written(-11, [[-43, -25]]),
-              wash([-4, -46, -4, 0], 10, 0.35),
+              ...written(-38, [[-44, -20]]),
+              ...written(-25, [[-44, -20]]),
+              // The sheet before it throws its shadow on it.
+              wash([-8, -48, -10, 0], 16, 0.55),
             ],
           },
         },
@@ -191,20 +185,28 @@ export const leaflet: FoeGlass = {
       points: 0,
       glass: [
         {
-          points: [0, -46, 26, -50, 51, -51, 58, -42, 55, -20, 55, 0, 0, 0],
+          // Its foot has curled up, as paper does that was wet once.
+          points: [
+            -12, -52, 14, -57, 42, -56, 60, -50, 57, -30, 59, -8, 66, 2, 56, 7,
+            44, 1, 20, 3, -10, 1, -14, -24,
+          ],
           colors: [CREAM],
-          light: 1.02,
-          isSharp: true,
-          outer: 6.5,
-          cut: alongLines([44, -52, 46, -42, 60, -38]),
-          inner: 2.4,
+          light: 1.14,
+          outer: 6,
           painted: {
             deep: CREAM_DEEP,
             high: CREAM_HIGH,
-            round: 14,
-            relief: 0.6,
+            round: 18,
+            relief: 0.7,
             grain: 0,
-            strokes: [wash([4, -44, 4, 0], 9, 0.25)],
+            strokes: [
+              wash([-10, -48, -12, -24, -8, 0], 10, 0.3),
+              wash([44, 0, 54, 2, 60, 2], 7, 0.5),
+              ...written(-5, [
+                [-4, 7],
+                [41, 52],
+              ]),
+            ],
           },
         },
       ],
@@ -212,7 +214,7 @@ export const leaflet: FoeGlass = {
     // The corner that somebody folded down stands up like an ear.
     flap: {
       on: "right",
-      at: [47, -47],
+      at: [52, -50],
       late: 0.35,
       points: -1,
       glass: [
@@ -246,9 +248,8 @@ export const leaflet: FoeGlass = {
       glass: [
         {
           points: [
-            -4, -34, 2, -44, 14, -44, 23, -41, 33, -45, 45, -42, 49, -32, 44,
-            -21, 40, -19, 39, -9, 36, -9, 35, -19, 28, -20, 22, -24, 15, -19, 3,
-            -20,
+            -5, -33, 0, -45, 12, -49, 24, -45, 37, -49, 49, -44, 53, -32, 48,
+            -21, 46, -11, 42, -10, 41, -20, 32, -18, 23, -23, 13, -17, 1, -21,
           ],
           colors: [NIGHT],
           light: 0.6,
@@ -269,7 +270,7 @@ export const leaflet: FoeGlass = {
     },
     mouth: {
       on: "page",
-      at: [24, -10],
+      at: [22, -8],
       looks: {
         idle: [
           {
@@ -314,7 +315,7 @@ export const leaflet: FoeGlass = {
         ],
       },
     },
-    nearArm: { on: "page", at: [-6, -14], late: 0.5, points: 1.6, glass: arm },
+    nearArm: { on: "page", at: [-9, -16], late: 0.5, points: 1.6, glass: arm },
     // Its edges go first, once it burns.
     leftChar: {
       on: "left",
@@ -354,19 +355,22 @@ export const leaflet: FoeGlass = {
   },
   poses: {
     idle: {
-      pose: { ...UNBURNT, left: { turn: 0.32 }, right: { turn: -0.32 } },
+      pose: {
+        ...UNBURNT,
+        page: { x: -6 },
+        left: { turn: 0.42, wide: -0.1 },
+        nearArm: { turn: 0.35 },
+        farArm: { turn: -0.35 },
+      },
     },
     // It folds itself up as tight as it can.
     windup: {
       pose: {
         ...UNBURNT,
-        nearArm: { turn: 0.7, x: -2 },
-        farArm: { turn: 0.6, x: -14 },
-        page: { y: 8, tall: 0.06 },
-        left: { turn: 1.02 },
-        right: { turn: -0.86 },
-        blot: { x: -10, y: -4 },
-        mouth: { x: -8, y: -4 },
+        nearArm: { turn: 0.9 },
+        farArm: { turn: -0.9 },
+        page: { x: -4, y: 9, tall: -0.12, wide: 0.1, turn: -0.08 },
+        left: { turn: 1.05, wide: 0.1 },
         farLeg: { x: -4, tall: -0.3, y: 6 },
         nearLeg: { x: 4, tall: -0.3, y: 6 },
       },
@@ -377,12 +381,11 @@ export const leaflet: FoeGlass = {
     strike: {
       pose: {
         ...UNBURNT,
-        nearArm: { turn: -1.2, x: -10, y: 2 },
-        farArm: { turn: -1.2, x: -12 },
+        nearArm: { turn: 1.3 },
+        farArm: { turn: -1.5, x: -4 },
         flap: { turn: -0.7 },
-        page: { turn: -0.1, y: -4, x: 4 },
-        left: { turn: -0.1, wide: -0.08 },
-        right: { turn: 0.1, wide: -0.06 },
+        page: { turn: 0.1, y: -4, x: 1, tall: -0.12 },
+        left: { turn: 0.16, wide: 0.05 },
         farLeg: { turn: 0.9, y: -4 },
         nearLeg: { turn: 0.6, y: -4 },
       },
@@ -391,14 +394,11 @@ export const leaflet: FoeGlass = {
     rest: {
       pose: {
         ...UNBURNT,
-        nearArm: { turn: 0.9, y: 4 },
-        farArm: { turn: -0.5, x: -10, y: 8 },
-        flap: { turn: 0.6 },
-        page: { y: 12 },
-        left: { turn: -0.06, wide: -0.08 },
-        right: { turn: 0.12 },
-        blot: { y: 6 },
-        mouth: { y: 4 },
+        nearArm: { turn: 1.1 },
+        farArm: { turn: -1.1 },
+        flap: { turn: 0.9 },
+        page: { x: -4, y: 13, tall: -0.1, turn: 0.07 },
+        left: { turn: -0.22, wide: -0.06 },
         farLeg: { turn: 1.1, x: -8, y: 12 },
         nearLeg: { turn: -1.1, x: 8, y: 12 },
       },
