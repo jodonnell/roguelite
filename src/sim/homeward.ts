@@ -169,7 +169,13 @@ const lift = (run: Run) => {
   const { hero, endingSteps } = run
   const speed = Math.min(LIFT_AT_MOST, LIFT * endingSteps)
   const { grid } = run.rooms[run.at]
-  const roof = ceilingAbove(grid, hero.x, hero.wasY - hero.height)
+  // Under a slanting one, a shoulder gets there first.
+  const half = hero.width / 2 - 1
+  const roof = Math.max(
+    ...[-half, 0, half].map((aside) =>
+      ceilingAbove(grid, hero.x + aside, hero.wasY - hero.height),
+    ),
+  )
   const highest = Math.min(hero.wasY, roof + hero.height + UNDER_ROOF)
   hero.y = Math.max(highest, hero.wasY - speed)
   hero.x = hero.wasX
