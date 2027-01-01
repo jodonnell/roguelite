@@ -1,9 +1,8 @@
 import { type CandleName, candleNames } from "./candles"
 import { drawHeirs, type Heir } from "./heirs"
-import { isHome, type Legacy } from "./legacy"
+import { foundIn, isHome, type Legacy } from "./legacy"
 import { parts } from "./parts"
 import { draw, pick, seedRandom } from "./random"
-import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import { heroOf } from "./upgrades/tree"
@@ -101,13 +100,7 @@ export const endDaily = (legacy: Legacy, day: string, run: Run) => {
     of: run.rooms.length,
   }
   // The castle hides them as from a family without any, so that it is the same for all.
-  for (const name of SECRET_NAMES) {
-    const most = Math.max(legacy.panes[name] ?? 0, run.panes[name] ?? 0)
-    if (most > 0) legacy.panes = { ...legacy.panes, [name]: most }
-  }
-  legacy.recipe = ODDMENT_NAMES.filter(
-    (name) => legacy.recipe.includes(name) || run.recipe.includes(name),
-  )
+  Object.assign(legacy, foundIn(legacy, run))
   const before = legacy.days.find((one) => one.day === day)
   const pays = isHome(run) && !before?.hasPaid
   if (pays) legacy.gold += run.gold

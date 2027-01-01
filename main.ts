@@ -48,6 +48,9 @@ const startGame = async () => {
     seed: Number(query.get("seed") ?? Date.now()),
     today,
     recorder,
+    // Written there by vite.config.ts.
+    version:
+      document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,
   })
   const bindings = createBindings(storage)
   const names = createKeyNames(storage)

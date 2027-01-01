@@ -73,7 +73,10 @@ it("knows which card a mouse has pointed at", () => {
   const kept: Run = JSON.parse(JSON.stringify(first))
   openCards(kept, ["shopkeepersThumb", "tickingParcel", "unclesSavings"])
   Object.assign(game.screen, { run: kept })
-  recorder.sees({ name: "title", choices: [] }, game.legacy)
+  recorder.sees(
+    { name: "title", choices: [], kept: null, isAsking: false },
+    game.legacy,
+  )
   wait(game, 40)
   game.choose(2)
   wait(game, 2)

@@ -61,12 +61,28 @@ export type Note =
 
 type Page = "options" | "bindings"
 export type TitleChoice =
-  "begin" | "smallDoor" | "daily" | "chronicle" | "options" | "quit"
-/** The choices of the title that lead to a page of the game. */
-export type TitlePage = Extract<
-  TitleChoice,
-  "smallDoor" | "daily" | "chronicle"
->
+  | "goOn"
+  | "giveUp"
+  | "begin"
+  | "smallDoor"
+  | "daily"
+  | "chronicle"
+  | "options"
+  | "quit"
+/** The choices of the title that the game itself has to follow. */
+const TITLE_PAGES = [
+  "goOn",
+  "giveUp",
+  "smallDoor",
+  "daily",
+  "chronicle",
+] as const
+/** Or the way back to all of them, for whoever was asked and does nothing of that. */
+export type TitlePage = (typeof TITLE_PAGES)[number] | "stay"
+const isTitlePage = (
+  choice: TitleChoice,
+): choice is (typeof TITLE_PAGES)[number] =>
+  (TITLE_PAGES as readonly TitleChoice[]).includes(choice)
 /** In a run it is asked first. A browser may refuse to close the game. */
 type Quitting = "asked" | "refused"
 
@@ -158,6 +174,8 @@ export const createMenu = ({
 }: MenuOptions): Menu => {
   let page: Page | null = null
   let title: TitleChoice = "begin"
+  /** The first choice of the title when it was seen last. */
+  let firstOnTitle: TitleChoice = "begin"
   let quitting: Quitting | null = null
   let option: OptionRow = "all"
   let binding: Menu["binding"] = { row: ACTIONS[0], column: 0 }
@@ -317,6 +335,18 @@ export const createMenu = ({
   /** What is meant for the page of the game that is below, and leads to this. */
   const stepBelow = (isPressed: Pressed, screen: Screen): Buttons | null => {
     const isTitle = screen.name === "title"
+    if (screen.name === "title") {
+      const [first] = screen.choices
+      // There is a run to go on with, or none any more, or something is asked.
+      if (first !== firstOnTitle || !screen.choices.includes(title)) {
+        title = first
+        firstOnTitle = first
+      }
+      if (screen.isAsking && isPressed("back", "pause")) {
+        open?.("stay")
+        return NO_BUTTONS
+      }
+    }
     const isPaused = screen.name === "run" && screen.isPaused
     const wasAsked = quitting === "asked" && sinceChange <= ASKING_STEPS
     if (isPressed(...names) || (quitting === "asked" && !wasAsked)) {
@@ -345,11 +375,7 @@ export const createMenu = ({
       show("options")
       return NO_BUTTONS
     }
-    if (
-      isTitle &&
-      isConfirmed &&
-      (title === "smallDoor" || title === "daily" || title === "chronicle")
-    ) {
+    if (isTitle && isConfirmed && isTitlePage(title)) {
       open?.(title)
       return NO_BUTTONS
     }

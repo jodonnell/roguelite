@@ -19,10 +19,13 @@ import { comeInto } from "../sim/play"
 import { createOldFamily } from "../sim/family"
 
 let saved: string | null
+const others = new Map<string, string>()
 const storage = {
-  getItem: () => saved,
-  setItem: (_: string, text: string) => {
-    saved = text
+  getItem: (key: string) =>
+    key === "legacy" ? saved : (others.get(key) ?? null),
+  setItem: (key: string, text: string) => {
+    if (key === "legacy") saved = text
+    else others.set(key, text)
   },
 }
 const openGame = () => createGame({ storage, seed: 5 })
@@ -103,6 +106,7 @@ const turnPage = (game: Game) => {
 }
 beforeEach(() => {
   saved = null
+  others.clear()
 })
 
 it("tells a lord how many times the family has beaten it", () => {
@@ -726,12 +730,12 @@ describe("the save", () => {
     comeInto(run, run.castle.rooms[run.at].exits[0].to)
     wait(game, 2)
     game.leave()
-    const { legacy } = newGame()
+    const { legacy } = openOldGame()
     expect(legacy.gold).toBe(0)
     expect(legacy.panes).toEqual({ inTurn: 1 })
     // The browser kept its window, and it goes on.
     goHome(game)
-    expect(newGame().legacy.gold).toBe(100)
+    expect(openOldGame().legacy.gold).toBe(100)
   })
 
   it("keeps the color that a beaten boss leaves to the next castle", () => {

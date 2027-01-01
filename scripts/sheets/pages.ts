@@ -120,6 +120,8 @@ export const layPages = async (
   const title: Screen = {
     name: "title",
     choices: ["begin", "daily", "chronicle", "options", "quit"],
+    kept: null,
+    isAsking: false,
   }
   const shown: Readonly<Record<string, Shown>> = {
     title: { screen: title },
