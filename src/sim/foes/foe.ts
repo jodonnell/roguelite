@@ -196,6 +196,8 @@ export type FoeKind = Readonly<{
    * first to come along.
    */
   bestWith?: readonly FoeName[]
+  /** It strikes from afar, so it rather comes along on a ledge over the others. */
+  perches?: boolean
   /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
   fits?: (grid: Grid, x: number, y: number) => boolean
   /** What it falls apart into. The room isn't clear until these fall too. */

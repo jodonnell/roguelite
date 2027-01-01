@@ -5,6 +5,10 @@
  *   npm run balance legacies        heir after heir, until the boss is beaten
  *   npm run balance evenings        only the first six heirs of many families, and which
  *                                   of them get to the first lord
+ *   npm run balance way             the first six heirs on their way to the first lord: as
+ *                                   they live, if nobody went home, and if they only ran.
+ *                                   `way 2 from=32` plays 32 more families than the first 32,
+ *                                   and `heirs=1` only the first heir of each
  *   npm run balance parts           how each part of the castle goes, on a way from the
  *                                   top, and for whoever sets out right there
  *   npm run balance climb           how hard each fight on the way to the boss is, and
@@ -54,6 +58,7 @@ const outDir = `${root}node_modules/.cache/bot`
 const sections = [
   "legacies",
   "evenings",
+  "way",
   "parts",
   "climb",
   "heroes",
@@ -566,6 +571,109 @@ if (isWanted("evenings")) {
           part(list, (run) => run.steps < 3600 && run.ending === "fallen"),
         ),
       })),
+    )
+  }
+}
+
+if (isWanted("way")) {
+  const level = ["beginner", "expert"].find((l) => process.argv.includes(l))
+  const numberAfter = (word, otherwise) =>
+    Number(
+      process.argv.find((one) => one.startsWith(word))?.slice(word.length) ??
+        otherwise,
+    )
+  const from = numberAfter("from=", 0)
+  const most = numberAfter("heirs=", 6)
+  const jobs = Array.from({ length: 16 * times }, (_, i) => ({
+    kind: "way",
+    seed: 100 + (from + i) * 104729,
+    level: level ?? "decent",
+    most,
+  }))
+  const families = await playAll(jobs)
+  const there = (list, how) => percent(part(list, (run) => run[how].isAtBoss))
+  const left = (list, how) => {
+    const arrived = list.filter((run) => run[how].isAtBoss)
+    return percent(mean(arrived.map((run) => run[how].healthAtBoss)))
+  }
+  const groups = [[0], [1], [2], [3], [4], [5], [1, 2], [3, 4, 5]].filter(
+    (heirs) => heirs.every((heir) => heir < most),
+  )
+  const rows = groups.map((heirs) => ({
+    name: heirs.map((heir) => heir + 1).join(", "),
+    list: families.flatMap((all) => heirs.map((heir) => all[heir])),
+  }))
+  print(
+    `${level ?? "decent"}: the way to the first lord, ${families.length} families`,
+    rows.map(({ name, list }) => ({
+      heir: name,
+      upgrades: round(mean(list.map((run) => run.upgrades)), 1),
+      "there, if on": there(list, "goesOn"),
+      "health there": left(list, "goesOn"),
+      "lost, in healths": round(
+        mean(list.map(({ goesOn: { lost, health } }) => lost / health)),
+        2,
+      ),
+      healed: round(
+        mean(list.map(({ goesOn: { healed, health } }) => healed / health)),
+        2,
+      ),
+      "in cakes": round(
+        mean(list.map(({ goesOn: { byCakes, health } }) => byCakes / health)),
+        2,
+      ),
+      "there, as they live": there(list, "lives"),
+      "home before": percent(
+        part(list, (r) => r.lives.ending === "home" && !r.lives.isAtBoss),
+      ),
+      "beat the lord": percent(part(list, (run) => run.hasBeaten)),
+      brought: round(mean(list.map((run) => run.brought))),
+      "runner there": there(list, "runs"),
+      "its health": left(list, "runs"),
+      "its seconds": round(
+        mean(
+          list
+            .filter(({ runs }) => runs.isAtBoss)
+            .map(({ runs }) => runs.steps / 60),
+        ),
+      ),
+      hunted: percent(part(list, (run) => run.hunted > 0)),
+      "by hunter": percent(
+        part(list, (run) => run.lives.killer === "vespergilt"),
+      ),
+    })),
+  )
+  for (const how of ["goesOn", "runs"]) {
+    print(
+      `Who felled them, and where: ${how}`,
+      rows.map(({ name, list }) => ({
+        heir: name,
+        by: killersOf(list.map((run) => run[how])),
+        where: countBy(
+          list.map((run) => run[how]).filter(({ fell }) => fell),
+          ({ fell }) => fell,
+        )
+          .slice(0, 6)
+          .map(([place, { length }]) => `${place} ${length}`)
+          .join(", "),
+      })),
+    )
+  }
+  const halls = countBy(
+    families.flat().flatMap(({ goesOn }) => goesOn.cakesIn),
+    (room) => room,
+  )
+  console.log(
+    `\nRooms with cakes: ${halls.map(([room, { length }]) => `${room} ${length}`).join(", ")}.`,
+  )
+  if (most > 1) {
+    // The second heir spends what the first had in its boots.
+    const firsts = families.map((all) => {
+      const at = all.findIndex(({ upgrades }) => upgrades > all[1].upgrades)
+      return at < 0 ? most + 1 : at + 1
+    })
+    console.log(
+      `\nHeir who first set out with more than the gold in the boots has bought: ${firsts.sort().join(" ")} (${most + 1}: none).`,
     )
   }
 }

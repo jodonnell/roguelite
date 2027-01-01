@@ -108,7 +108,10 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       }
       const kinds = templatesIn(run).map((room) => rooms[room].kind)
       expect(kinds.includes("trap")).toBe(run.holds.includes("traps"))
-      const hasSiege = built.some(({ siege }) => siege?.gates.length)
+      // Guards shut their hall from the first castle on, but send no waves for a hoard.
+      const hasSiege = built.some(
+        ({ siege }) => siege?.gates.length && !siege.isGuard,
+      )
       expect(hasSiege && !run.holds.includes("siege")).toBe(false)
       const hasLord = built.some((room) => room.foes.some((foe) => foe.reign))
       expect(hasLord).toBe(run.holds.includes("champions"))

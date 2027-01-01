@@ -64,6 +64,8 @@ type Visit = {
   steps: number
   lost: number
   healed: number
+  /** What cakes would have given back, had it all been wanted. */
+  byCakes: number
   /** How many screens it is from the start. */
   away: number
   isBoss: boolean
@@ -245,6 +247,13 @@ export type Setting = Readonly<{
   greed?: Greed
   /** The farthest part that the family has come to. */
   deepest?: number
+  /**
+   * It is over as soon as it is in the hall of the first lord, or once that lord is
+   * beaten: then it is home with all that it has.
+   */
+  until?: "hall" | "beaten"
+  /** It runs past all that it can. */
+  isRunner?: boolean
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
@@ -335,7 +344,9 @@ export const playRun = (setting: Setting) => {
     const bossHealth = healthOfBosses(run)
     const bot = createBot(
       run,
-      LEVELS[level],
+      setting.isRunner
+        ? { ...LEVELS[level], isRunner: true, isHurried: true }
+        : LEVELS[level],
       keeper,
       setting.hasLures,
       undefined,
@@ -363,6 +374,7 @@ export const playRun = (setting: Setting) => {
     let lostToHunter = 0
     while (!run.ending && next === run && run.step - began < LONGEST) {
       const { at } = run
+      if (setting.until === "hall" && visits.at(-1)?.isBoss) break
       const isLords = at === run.castle.boss
       let visit = here.get(at)
       if (!visit) {
@@ -372,6 +384,7 @@ export const playRun = (setting: Setting) => {
           steps: 0,
           lost: 0,
           healed: 0,
+          byCakes: 0,
           away: run.castle.rooms[at].away,
           isBoss: isLords,
           isCleared: false,
@@ -406,6 +419,7 @@ export const playRun = (setting: Setting) => {
       if (hunter?.foe.attack === "dons" && hunter.foe.moodSteps === 1)
         faced += 1
       for (const event of run.events) {
+        if (event.type === "cake") visit.byCakes += event.value
         if (event.type !== "heroHurt") continue
         const damage = Math.min(event.damage, health)
         left -= damage
@@ -451,7 +465,11 @@ export const playRun = (setting: Setting) => {
           }
         : null,
     })
-    if (next === run) return false
+    if (next === run || setting.until === "hall") return false
+    if (setting.until === "beaten") {
+      run.ending = "home"
+      return false
+    }
     run = next
     return true
   }
@@ -902,4 +920,90 @@ export const playLegacy = (
     results.push({ ...result, made, brought })
   }
   return results
+}
+
+/** How one heir fared on its way to the first lord. */
+type OnTheWay = Pick<Result, "ending" | "isAtBoss" | "healthAtBoss" | "steps"> &
+  Pick<Result, "roomsSeen" | "roomsCleared" | "killer"> & {
+    /** How far from the start it fell, and in which room. */
+    fell: string
+    healed: number
+    byCakes: number
+    /** The rooms in which there were any. */
+    cakesIn: readonly RoomName[]
+    lost: number
+    health: number
+  }
+const onTheWay = (result: Result): OnTheWay => {
+  const { ending, isAtBoss, healthAtBoss, steps, killer, visits } = result
+  const { roomsSeen, roomsCleared, health } = result
+  const before = visits.filter(({ isBoss }) => !isBoss)
+  const { room = "", away = 0 } = visits.at(-1) ?? {}
+  return {
+    ending,
+    isAtBoss,
+    healthAtBoss,
+    steps,
+    killer: isAtBoss ? "" : killer,
+    roomsSeen,
+    roomsCleared,
+    fell: ending === "fallen" && !isAtBoss ? `${away} ${room}` : "",
+    healed: sum(before.map(({ healed }) => healed)),
+    byCakes: sum(before.map(({ byCakes }) => byCakes)),
+    cakesIn: before.flatMap(({ byCakes, room }) => (byCakes > 0 ? room : [])),
+    lost: sum(before.map(({ lost }) => lost)),
+    health,
+  }
+}
+
+/**
+ * The first heirs of a family, and how each fares on its way to the first lord: as it
+ * lives, if it never went home before it is there, and if it ran past all that it can.
+ */
+export const playWay = (seed: number, level: LevelName, most: number) => {
+  const legacy = createLegacy(seed)
+  const heirs = []
+  while (heirs.length < most) {
+    const gone = legacy.family.length
+    const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
+    shop(legacy)
+    const setting: Setting = {
+      random: draw(legacy, 2 ** 32),
+      heir,
+      levels: { ...legacy.levels },
+      level,
+      gone,
+      isNew: isNewTo(legacy, heir),
+      left: leftOf(legacy),
+      known: gone > 0 ? legacy.folk : undefined,
+      color: startColorOf(legacy),
+      lacks: lackOf(legacy),
+      deepest: legacy.deepest,
+      until: "beaten",
+    }
+    const runs = playRun({
+      ...setting,
+      lacks: undefined,
+      until: "hall",
+      isRunner: true,
+    }).result
+    const { run, result } = playRun(setting)
+    const isEarly = run.ending === "home" && !result.isAtBoss
+    const goesOn = isEarly
+      ? playRun({ ...setting, lacks: Infinity, until: "hall" }).result
+      : result
+    endRun(legacy, run)
+    heirs.push({
+      hero: heir.hero,
+      upgrades: result.upgrades,
+      gold: result.gold,
+      brought: legacy.family.at(-1)?.gold ?? 0,
+      hasBeaten: result.legs[0].hasBeaten,
+      hunted: result.legs[0].hunter?.came.length ?? 0,
+      lives: onTheWay(result),
+      goesOn: onTheWay(goesOn),
+      runs: onTheWay(runs),
+    })
+  }
+  return heirs
 }

@@ -124,6 +124,24 @@ describe("the castle of the first heir", () => {
     expect(alone).toEqual([["candleback"], ["sloshpot"], ["biter"]])
     expect(new Set(kindsIn("guardRoom"))).toEqual(new Set(alone.flat()))
   })
+
+  it("is kind as long as it teaches, and bites after that", () => {
+    const { rooms } = begin()
+    const roomOf = (name: RoomName) => rooms[numberOf(name)]
+    const lessons = ["cloakroom", "longWelcome", "pantryDrop", "spareRoom"]
+    for (const name of lessons as RoomName[]) {
+      expect(roomOf(name).boldness).toBe(0)
+      expect(roomOf(name).foes.length).toBeLessThan(2)
+    }
+    expect(roomOf("bandRoom").foes.length).toBeGreaterThan(1)
+    for (const name of ["guardRoom", "giantTable"] as const) {
+      expect(roomOf(name).boldness).toBeGreaterThan(0)
+      expect(roomOf(name).foes.length).toBeGreaterThan(4)
+      // They are on several heights: one can't look only ahead.
+      const heights = new Set(roomOf(name).foes.map(({ homeY }) => homeY))
+      expect(heights.size).toBeGreaterThan(1)
+    }
+  })
 })
 
 describe("the first rooms", () => {
