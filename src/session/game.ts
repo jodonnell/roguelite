@@ -24,6 +24,8 @@ import {
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
+import { kinPlanFor, withLiving } from "@/src/sim/kin/family"
+import type { KinName } from "@/src/sim/kin/kin"
 import {
   affordable,
   buy,
@@ -46,6 +48,7 @@ import { readBack, writeDown } from "@/src/sim/writeDown"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { WildName } from "@/src/sim/wild/wild"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { hurryOn, type Tale, taleOf } from "./belfry"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
@@ -198,6 +201,10 @@ type GameOptions = Readonly<{
   recorder?: Recorder
   /** The version of the rules, as a run that was kept goes on only by its own. */
   version?: string
+  /** An idea that is only tried out: see `src/sim/wild/`. */
+  wild?: WildName
+  /** An idea that is only tried out: see `src/sim/kin/`. */
+  fun?: KinName
 }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
@@ -262,6 +269,8 @@ export const createGame = ({
   today = () => "2031-04-09",
   recorder,
   version = "",
+  wild,
+  fun,
 }: GameOptions): Game => {
   const keeper = createKeeper(storage, version)
   const loaded = keeper.load(seed)
@@ -323,9 +332,13 @@ export const createGame = ({
     reload()
     return false
   }
+  const heirsOf = (from: Legacy) => {
+    const heirs = drawHeirs(from, from.family.length, from.deeds)
+    return fun ? withLiving(heirs, from, fun) : heirs
+  }
   /** The three heirs, one of whom is sent next. */
   const showHeirs = () => {
-    const heirs = drawHeirs(legacy, legacy.family.length, legacy.deeds)
+    const heirs = heirsOf(legacy)
     show({ name: "heirs", heirs, chosen: 0 })
   }
 
@@ -377,6 +390,8 @@ export const createGame = ({
       known: from.family.length > 0 ? from.folk : undefined,
       lore: from.lore,
       isBySmallDoor,
+      ...(wild && { wild }),
+      ...(fun && { kin: kinPlanFor(from, heir, fun) }),
     })
   }
   const nextRun = (heir: Heir, part = 0) => {
@@ -778,8 +793,7 @@ export const createGame = ({
     if (screen.name === "opening") return screen.next
     const gone = copy.family.length
     if (gone === 0) return beginRun(copy, FIRST_HEIR)
-    const heirs =
-      screen.name === "heirs" ? screen.heirs : drawHeirs(copy, gone, copy.deeds)
+    const heirs = screen.name === "heirs" ? screen.heirs : heirsOf(copy)
     return beginRun(copy, heirs[0])
   }
   try {

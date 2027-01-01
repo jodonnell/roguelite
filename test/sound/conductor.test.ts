@@ -9,7 +9,7 @@ type Played = { line: string; group: string } & Note
 
 const heard = vi.hoisted(() => ({
   notes: [] as unknown[],
-  lifts: [] as { at: number; notes: number }[],
+  lifts: [] as { at: number; seconds: number; spares: readonly string[] }[],
 }))
 const notes = heard.notes as Played[]
 
@@ -17,7 +17,8 @@ vi.mock("@/src/sound/music/stage", () => ({
   createStage: () => ({
     play: (group: string, line: string, note: Note) =>
       heard.notes.push({ group, line, ...note }),
-    lift: (at: number) => heard.lifts.push({ at, notes: heard.notes.length }),
+    lift: (at: number, seconds: number, spares: readonly string[] = []) =>
+      heard.lifts.push({ at, seconds, spares }),
     hum() {},
     turn() {},
     paint() {},
@@ -130,8 +131,93 @@ describe("the conductor", () => {
     const rest = playFor(secondsOf("castle", 0) / 2 - 4, deeper)
     for (const line of linesIn(rest)) expect(own).toContain(line)
     expect(heard.lifts).toHaveLength(0)
-    playFor(8, deeper)
+    playFor(12, deeper)
     expect(linesIn(notes)).toContain("violas")
+  })
+
+  it.each(["deeper", "cameHome", "pages", "quietFloor"] as const)(
+    "lets what was before fade before the %s begins",
+    (piece) => {
+      const { playFor } = newBand()
+      playFor(10, castle)
+      playFor(60, { ...castle, piece })
+      const [{ at, seconds }] = heard.lifts
+      const next = notes.filter((one) => one.at >= at)
+      expect(next.length).toBeGreaterThan(0)
+      expect(next[0].at).toBeGreaterThan(at + seconds)
+    },
+  )
+
+  it("has a fight and the hunter go on while one piece follows another", () => {
+    const { playFor } = newBand()
+    const hunted = { looms: 1, hunts: 1 }
+    const fight = { ...castle, weight: 1, hunted }
+    playFor(20, fight)
+    playFor(8, { ...fight, piece: "quietFloor" })
+    const [{ at, seconds, spares }] = heard.lifts
+    const meanwhile = linesIn(
+      notes.filter((one) => one.at > at && one.at < at + seconds),
+    )
+    expect(meanwhile).toContain("weight")
+    expect(meanwhile).toContain("hunter")
+    for (const line of meanwhile) expect(spares).toContain(line)
+  })
+
+  it("is as heavy in a fight however loudly the piece is played", () => {
+    const { playFor } = newBand()
+    const levels = pieces.castle.ways[0].legs.slice(0, 5).map((leg, i) => {
+      const loud = "rest" in leg ? 1 : leg.loud
+      const played = playFor(secondsOf("castle", i), { ...castle, weight: 1 })
+      return loud * played.filter(isWeight).at(-1)!.level!
+    })
+    expect(Math.max(...levels)).toBeLessThan(Math.min(...levels) * 1.1)
+  })
+
+  it("is silent until a lord stirs, and then begins at once", () => {
+    const { playFor } = newBand()
+    playFor(20, castle)
+    const before = notes.length
+    playFor(6, { ...boss, isStill: true })
+    expect(notes).toHaveLength(before)
+    expect(playFor(2, { ...boss, weight: 0.65 }).length).toBeGreaterThan(0)
+    // It has begun, and doesn't stop if the lord stands still for a moment.
+    expect(playFor(5, { ...boss, isStill: true }).length).toBeGreaterThan(0)
+    expect(heard.lifts).toHaveLength(1)
+  })
+
+  it("is silent after the end of a fight, until the hall is left", () => {
+    const { playFor } = newBand()
+    playFor(20, boss)
+    const won: Score = { ...castle, closes: true, isStill: true }
+    expect(playFor(16, won).length).toBeGreaterThan(0)
+    expect(playFor(20, won)).toHaveLength(0)
+    expect(playFor(20, castle).length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    "castle",
+    "quietFloor",
+    "underRoof",
+    "overRoofs",
+    "whereWritten",
+  ] as const)("rises once in the %s, in the room before its lord", (piece) => {
+    const { playFor } = newBand()
+    const { ways }: Piece = pieces[piece]
+    const place = { ...castle, piece }
+    const effort = (played: readonly Played[]) =>
+      Math.max(0, ...played.map(({ loud }) => Math.max(...loud)))
+    const usual = effort(playFor(300, place))
+    const rises = effort(playFor(50, { ...place, part: 1 }))
+    expect(rises).toBeGreaterThan(usual * 1.2)
+    // Then it goes on as before, also in there.
+    playFor(20, { ...place, part: 1 })
+    expect(effort(playFor(600, { ...place, part: 1 }))).toBeLessThan(
+      rises * 0.9,
+    )
+    expect(ways).toHaveLength(2)
+    // And the next heir hears it from the beginning.
+    playFor(3, null)
+    expect(effort(playFor(40, place))).toBeLessThan(rises * 0.9)
   })
 
   it("breaks off for the boss at once", () => {
@@ -223,7 +309,7 @@ describe("the conductor", () => {
   })
 })
 
-describe.each(["heels", "stairs", "oneNote"] as const)(
+describe.each(["boss", "heels", "stairs", "oneNote"] as const)(
   "the conductor in a fight to %s",
   (name) => {
     const { music, bar, ends }: Piece = pieces[name]
