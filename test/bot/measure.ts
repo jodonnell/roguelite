@@ -54,7 +54,7 @@ import { trapKind } from "@/src/sim/stepTraps"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { comeHome, dressUp, visitWorkshop } from "./dress"
 import { HANDS } from "../tester/hands"
-import { isBrave } from "./fleeing"
+import { daresToCall } from "./fleeing"
 import { createBot, type LevelName, LEVELS } from "./bot"
 
 type Visit = {
@@ -303,7 +303,7 @@ const RISKY: Readonly<Record<Exclude<Greed, "greedy">, number>> = {
 /** Whoever is strong enough, and comes by its bell, calls the hunter. */
 const ring = (run: Run) => {
   const bell = run.rooms[run.at].pieces.find(({ kind }) => kind === "purseBell")
-  if (bell && canCall(run) && isBrave(run)) callHunter(run, bell)
+  if (bell && canCall(run) && daresToCall(run)) callHunter(run, bell)
 }
 
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
