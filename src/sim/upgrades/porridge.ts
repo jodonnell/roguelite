@@ -11,7 +11,7 @@ export const porridge: Upgrade = {
   place: 0,
   levels: 5,
   cost: 50,
-  growth: 1.35,
+  growth: 1.2,
   change(stats, level) {
     stats.health += upTo(STEPS, level)
   },
