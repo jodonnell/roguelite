@@ -998,7 +998,7 @@ export const createBot = (
       if (leap) {
         const { struck } = leap
         const { length } = struck
-        if (hitIn(leap.box, leap.damage, t, "knack", { struck })) {
+        if (hitIn(leap.box, leap.damage, t, leap.how, { struck })) {
           horse?.hasLeapt(struck.slice(length))
         }
       }

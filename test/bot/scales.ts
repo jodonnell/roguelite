@@ -11,7 +11,7 @@ import {
   scalesIn,
 } from "@/src/sim/foes/hundredwightHeft"
 import type { Foe } from "@/src/sim/foes/foe"
-import { forceOf } from "@/src/sim/furniture/greatScales"
+import { forceOf, isGallopedInto } from "@/src/sim/furniture/greatScales"
 import { CELL } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
@@ -71,7 +71,8 @@ export const landingOn = (run: Run, hero: Hero) => {
   let { top } = heftOf(him)
   let speed = 0
   return (wasGrounded: boolean, foesAt: (later: number) => readonly Foe[]) => {
-    const isPlunge = hero.move === "plunge" || speed >= 27
+    const isPlunge =
+      hero.move === "plunge" || speed >= 27 || isGallopedInto(hero)
     if (!hero.isGrounded) {
       top = hero.vy < 0 ? hero.y : Math.min(top, hero.y)
       speed = hero.vy

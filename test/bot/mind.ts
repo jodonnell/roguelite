@@ -94,7 +94,7 @@ export type Horse = Readonly<{
   /** After each step: what is on the lance, if it gallops. */
   ride: () => Ride | null
   /** After each step: whom of these its hooves get in a leap. */
-  leap: (foes: readonly Foe[]) => Ride | null
+  leap: (foes: readonly Foe[]) => (Ride & { how: "plunge" | "knack" }) | null
   /** How many times as strong a swing is, which may have a gallop in it. */
   edge: () => number
   /** It has ridden somebody down, or has met one with a swing. */
@@ -131,18 +131,21 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
     leap(foes) {
       if (state.phase === "stamp" && state.steps === STAMP_AT) {
         const damage = ownStats(run).damage * STAMP_DAMAGE
-        return { box: stampOf(hero), damage, struck: [] }
+        return { box: stampOf(hero), damage, struck: [], how: "knack" }
       }
       if (hero.isGrounded) {
         state.leapt = []
         return null
       }
       if (hero.move !== "free" && hero.move !== "swing") return null
-      const beside = foes.filter((foe) => foe.y - foe.height < hero.y - 10)
+      const beside = foes.filter(
+        (foe) => !kindOf(foe.kind).isHollow && foe.y - foe.height < hero.y - 10,
+      )
       return {
         box: hoovesOf(hero),
         damage: ownStats(run).damage * LEAP_DAMAGE,
         struck: [...state.leapt, ...beside.map(({ id }) => id)],
+        how: "plunge",
       }
     },
     edge: () => (state.heavySwing === hero.swings ? JOUST_DAMAGE : 1),
