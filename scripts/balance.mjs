@@ -469,7 +469,10 @@ if (isWanted("cunning")) {
       console.log(JSON.stringify(rows.at(-1)))
     }
   }
-  print("decent: duels to the end with the hunter, by what it has learned", rows)
+  print(
+    "decent: duels to the end with the hunter, by what it has learned",
+    rows,
+  )
 }
 
 if (isWanted("hoard")) {
@@ -513,7 +516,8 @@ if (isWanted("hoard")) {
       }).filter(({ families }) => families > 0),
     )
     const first = families.map(
-      (heirs) => 1 + heirs.findIndex((run) => beat(run) && run.hoard.before > 0),
+      (heirs) =>
+        1 + heirs.findIndex((run) => beat(run) && run.hoard.before > 0),
     )
     console.log(`First taken back by heir: ${first.join(", ")} (0: by none)`)
   }
