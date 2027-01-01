@@ -41,6 +41,7 @@ const HALLS: Partial<Record<LordName, RoomName>> = {
   hundredwight: "weighHouse",
   bridegone: "longRoofs",
   stenotaph: "recordHall",
+  notarantula: "lastWill",
 }
 
 type Take = Readonly<{

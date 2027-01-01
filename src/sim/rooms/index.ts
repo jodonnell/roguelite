@@ -59,6 +59,7 @@ import { theOdds } from "./theOdds"
 import { thimbleWell } from "./thimbleWell"
 import { threeLofts } from "./threeLofts"
 import { topDrawer } from "./topDrawer"
+import { lastWill } from "./lastWill"
 import { toadstools } from "./toadstools"
 import { toothyPassage } from "./toothyPassage"
 import { tooManyDoors } from "./tooManyDoors"
@@ -184,6 +185,7 @@ export const rooms = {
   threeLofts,
   toadstools,
   topDrawer,
+  lastWill,
   toothyPassage,
   tooManyDoors,
   twinTowers,

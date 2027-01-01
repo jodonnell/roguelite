@@ -73,6 +73,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   sloshpot: ["", "lead"],
   stenotaph: Object.keys(STENOTAPH_ATTACKS),
   nobody: Object.keys(NOBODYS_ATTACKS),
+  notarantula: ["bath", "carpet", "silver", "cat", "tea"],
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB_ATTACKS),
   treble: [

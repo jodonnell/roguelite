@@ -15,6 +15,7 @@ import type { IdeaName } from "@/src/sim/ideas"
 import type { FoeName } from "./index"
 import type { Bolt } from "./rodomontade"
 import type { Hollow } from "./nobodyMind"
+import type { Will } from "./notarantulaWill"
 import type { Tall } from "./tallboyarBody"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
@@ -124,6 +125,8 @@ export type Foe = Body & {
   bolt?: Bolt | null
   /** What Nobody is up to. It is never changed in place. */
   hollow?: Hollow
+  /** What the Notarantula reads out. It is never changed in place. */
+  will?: Will
   /** Where the Bridegone runs, and what he drags behind him. It is never changed in place. */
   flight?: Flight
   /** What the hunter is up to. It is never changed in place. */

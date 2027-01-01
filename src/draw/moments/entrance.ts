@@ -4,6 +4,7 @@ import { WAKE_STEPS as FLEEING_WAKE_STEPS } from "@/src/sim/foes/bridegone"
 import type { Foe } from "@/src/sim/foes/foe"
 import { WAKE_STEPS as HEAVY_WAKE_STEPS } from "@/src/sim/foes/hundredwightHeft"
 import { WAKE_STEPS as HOLLOW_WAKE_STEPS } from "@/src/sim/foes/nobody"
+import { WAKE_STEPS as READING_WAKE_STEPS } from "@/src/sim/foes/notarantula"
 import { WAKE_STEPS as STONE_WAKE_STEPS } from "@/src/sim/foes/stenotaph"
 import { WAKE_STEPS as TALL_WAKE_STEPS } from "@/src/sim/foes/tallboyar"
 import type { Run } from "@/src/sim/state"
@@ -16,6 +17,7 @@ const WAKES: Partial<Record<FoeName, number>> = {
   eiderdowager: WAKE_STEPS,
   bridegone: FLEEING_WAKE_STEPS,
   hundredwight: HEAVY_WAKE_STEPS,
+  notarantula: READING_WAKE_STEPS,
   stenotaph: STONE_WAKE_STEPS,
   tallboyar: TALL_WAKE_STEPS,
   nobody: HOLLOW_WAKE_STEPS,

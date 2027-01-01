@@ -65,6 +65,12 @@ const NAMES: {
     pots: ["Swept up", "chimney exit"],
     string: ["Kettled", "kettles on a string"],
   },
+  notarantula: {
+    bath: ["Bathed", "family bath"],
+    carpet: ["Rolled over", "good carpet"],
+    silver: ["Served", "family silver"],
+    cat: ["Sat on", "granny's cat"],
+  },
   stenotaph: {
     stamp: ["Filed", "rubber stamp"],
     cross: ["Crossed out", "great big X"],

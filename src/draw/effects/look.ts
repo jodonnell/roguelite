@@ -64,6 +64,7 @@ export const SHOT_COLORS = {
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   skittle: ["#f6e2b4", "#fffbe6", "#4a9a5c"],
   boot: ["#ff6a34", "#ffc08a", "#8a3c70"],
+  spoon: ["#dce8ff", "#ffffff", "#8a9ae0"],
   slipper: ["#fffaf0", "#ffc83c", "#d8d0f4"],
   slate: ["#8a9af0", "#c8d4ff", "#5a5ac0"],
   soup: SOUP,

@@ -261,6 +261,7 @@ const BOSSES = [
   "weighHouse",
   "longRoofs",
   "recordHall",
+  "lastWill",
 ]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 /** With five parts, a run of theirs takes long to play. */

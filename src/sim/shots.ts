@@ -55,6 +55,7 @@ export type ShotLook =
   | "soup"
   | "surf"
   | "spark"
+  | "spoon"
   | "sprout"
   | "squeal"
   | "star"

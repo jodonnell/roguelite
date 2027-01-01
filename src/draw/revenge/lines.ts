@@ -63,6 +63,14 @@ const VOICES: Readonly<Record<LordName, Voice>> = {
     ],
     pleased: ["I did say no to #, too.", "Tell #: it isn't you, it's me."],
   },
+  notarantula: {
+    comes: [
+      "# was left a great deal. Above all my",
+      "To the heirs of #: one",
+      "As read to #: one",
+    ],
+    pleased: ["I still have #'s copy.", "# didn't read it either."],
+  },
   stenotaph: {
     comes: [
       "See under #: my",

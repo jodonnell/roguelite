@@ -30,6 +30,7 @@ const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
   organLoft: "windOrgan",
   weighHouse: "moonLine",
   recordHall: "openRecord",
+  lastWill: "familyTree",
 }
 
 /** A number of its own for each castle, from how it is laid out. */

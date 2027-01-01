@@ -61,6 +61,7 @@ const FIGHTS: Readonly<Record<string, Fight>> = {
   "lord-hundredwight": lord(3, "weighHouse", "miller", 5),
   "lord-bridegone": lord(3, "longRoofs", "bellguard", 6),
   "lord-stenotaph": lord(4, "recordHall", "doorward", 7),
+  "lord-notarantula": lord(4, "lastWill", "magpie", 9),
   "lord-nobody": lord(3, "guardedHoard", "angler", 8),
 }
 

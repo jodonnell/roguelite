@@ -364,6 +364,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   stenotaph: PLAIN,
   // Nor does he: see `nobodysLamp.ts`.
   nobody: PLAIN,
+  // Her pens go all over the place, and the wax stays where it is.
+  notarantula: {
+    most: "clatters",
+    but: {
+      topples: ["belly", "chest"],
+      springs: ["head", "knot"],
+      sails: ["bands", "quill"],
+    },
+    apart: 1,
+  },
   sloshpot: {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },

@@ -18,6 +18,7 @@ const LORDS: Partial<Record<FoeName, number>> = {
   hundredwight: 3,
   bridegone: 3,
   stenotaph: 4,
+  notarantula: 4,
 }
 
 export const isLost = ({ hasWon, cameHome }: Ancestor): boolean =>
