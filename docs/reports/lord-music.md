@@ -1,7 +1,6 @@
 # Music for the lords, the places and the end
 
-It is in the game now, played live by the strings that were there. **I can't hear any of it**: I measured it. Whether it is
-beautiful needs your ears. [docs/shots/lord-music/](../shots/lord-music/) has it as one hears it while a bot plays, with all other sounds.
+It is in the game now, played live. **I can't hear any of it**: I measured it. The files have it as one hears it while a bot plays, with all other sounds.
 
 | Where                                | What plays                             | Listen                                                                                                                                                                                                                        |
 | ------------------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,10 +32,8 @@ beautiful needs your ears. [docs/shots/lord-music/](../shots/lord-music/) has it
 
 - **A fight is loud,** and blows cover much of the strings. For more music, raise the numbers at the end of each file in `music/lords/`.
 - **Stairs and heels** are the most alike now. Under the Roof and One note have half tones that rub on purpose, which you may not like.
-- Mended: the steps at your heels drive as much as the stairs, Under the Roof is darker, and Where It Is Written halts and hurries like a hand.
 
 ## What to change in AGENTS.md
 
 Instead of "In `music/`, each part of a piece says from which color...", which isn't true any more: "In `music/`, a piece is lines for strings, and
-`index.ts` says which way the game goes through it. `lords.ts` has a line for each lord that isn't fought to Tollcrab's piece.
-`npm run sounds played` has a bot fight and walk, for one to listen to."
+`index.ts` says which way the game goes through it. `lords.ts` has a line for each lord that isn't fought to Tollcrab's piece."
