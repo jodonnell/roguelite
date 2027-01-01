@@ -112,6 +112,16 @@ export const film = async (scene: Scene, isCalm: boolean) => {
   at = 0
   return {
     steps,
+    app,
+    game,
+    draw,
+    /** Nothing shakes from here on, so the same step can be drawn twice. */
+    holdStill: () => hands.comfort.choose("shake", 2),
+    /** Goes on without a picture. */
+    goOn: (count: number) => {
+      for (let i = 0; i < count; i += 1) goOn()
+      apart = count
+    },
     next: (count: number) => {
       for (let i = 0; i < count; i += 1) goOn()
       apart = count

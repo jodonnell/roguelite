@@ -21,6 +21,14 @@ export const openStudio = async ({ root, out, page: path, size }) => {
     root,
     logLevel: "error",
     cacheDir: `${out}/.vite`,
+    // A bot may play on the page, and would keep what it learns in files.
+    define: { "process.env": "{}" },
+    resolve: {
+      alias: ["crypto", "fs", "worker_threads"].map((name) => ({
+        find: `node:${name}`,
+        replacement: `${root}/scripts/film/noNode.ts`,
+      })),
+    },
     server: { port: 0, host: "127.0.0.1", hmr: false, watch: null },
   })
   await server.listen()
