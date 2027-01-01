@@ -9,6 +9,7 @@ First win is the heir who first beats a boss, in the middle of 20 families of a 
 
 | round | first win    | boss fights won, in the middle | what was changed, and why                                                                                                                                           |
 | ----- | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8     | not measured | not measured                   | Fairness only, the difficulty is as in `main`: the grandmother back with the others, shorter waits at two lords, and mashing keeps nobody from striking             |
 | 7     | heir 11 to 8 | not measured                   | Guards in all parts, those who were run past follow, a hunter that is drawn less by purses. Partly by richer families in other branches                             |
 | 6     | not measured | not measured                   | The way to the first lord: guards, a first castle that bites, more company, more gold                                                                               |
 | 5     | heir 6 to 4  | 44 s to 47 s                   | Weak families: less rage, an easier first boss, a share of each hit for each hero. Heroes much closer together                                                      |
@@ -19,6 +20,82 @@ First win is the heir who first beats a boss, in the middle of 20 families of a 
 
 Rounds 2 and 3 can't be compared with each other: the bot plays much better now, and two bosses, knacks, finds, traps and
 quirks came in between.
+
+## What fells early ringers, and three fair mends
+
+**The lord of part 1 and the hunter fell 4 of 5 early ringers.** Nearly all of it could be seen coming, but for some heroes two hits are the end. The difficulty
+is as in `main`: what I had made harder or easier in this round is taken back.
+
+### What fells them, in `main` as it is now
+
+162 runs of bots that play like a beginner, 18 with each hero, as ringers 1, 4 and 8. Nobody goes home. 147 fell, 7 beat the lord, and 8 ran out of time.
+
+| Ringer | Sees the first lord | Felled by him | By the hunter | By others, before the lord                                       | Falls after, in the middle |
+| ------ | ------------------- | ------------- | ------------- | ---------------------------------------------------------------- | -------------------------- |
+| 1      | 63%                 | 34 of 54      | nobody        | 14: candleback 7, sloshpot 6, a falling flat iron 1              | 2.5 minutes                |
+| 4      | 41%                 | 21            | 19            | 12: puddlewick 4, biter 3, candleback 2, sloshpot 2, crumbailiff | 2.2 minutes                |
+| 8      | 57%                 | 24            | 18            | 5: puddlewick 2, biter, sloshpot, spikes                         | 2.7 minutes                |
+
+- **The Tollcrab:** his scuttle fells most, 31 of 79, then the clapper with 11. Who fell to him lived for 19 seconds in his hall, in the middle.
+- **The hunter** is why ringer 4 gets no farther than ringer 1. 61 met it, it bit 40, and 37 of those fell. One bite takes 41% of all health. Half of them still
+  had over 70% at the first one, and had been in that room for 18 seconds. Its rooms are all over, most often the Jar Pantry, Scullery and Porch.
+- **Rooms:** the Giant Table before the lord fells ringer 1, 11 of the 14 who don't get to him. Later no room stands out.
+
+| Hero        | Sees the lord | One hit takes | Hits in a run | Of 18, felled by lord, hunter | Fell after two hits or fewer |
+| ----------- | ------------- | ------------- | ------------- | ----------------------------- | ---------------------------- |
+| Angler      | 72%           | 33%           | 3.7           | 11, 1                         | 5                            |
+| Beekeeper   | 50%           | 39%           | 2.7           | 8, 6                          | 8                            |
+| Bellguard   | 56%           | 19%           | 6.5           | 10, 6                         | 0                            |
+| Doorward    | 61%           | 21%           | 5.3           | 9, 4                          | 0                            |
+| Foxglove    | 39%           | 27%           | 3.8           | 5, 3                          | 1                            |
+| Grandmother | 61%           | 36%           | 3.2           | 11, 6                         | 7                            |
+| Magpie      | 44%           | 34%           | 3.1           | 7, 4                          | 8                            |
+| Miller      | 61%           | 14%           | 8.6           | 11, 2                         | 0                            |
+| War horse   | 39%           | 25%           | 4.2           | 7, 5                          | 0                            |
+
+**What could hardly be seen coming:** 8 of the 147 last hits, and 71 of all 737. I counted a hit if what did it was seen for under a third of a second (14), if it came within
+1.5 seconds of the one before (33), from behind while others were attacking too (27), or within a second of coming in (1). Worst are the puddlewick's puddles, the sloshpot's
+blots and the Tollcrab's clapper. It is seen for only 9 steps, though he winds up for long before. Nearly all else is seen for half a second to a second before.
+So a beginner isn't ambushed. It feels sudden as **115 of 737 hits took 40% or more at once**, mostly from the magpie, beekeeper, angler and grandmother.
+
+**How sure:** each share for a ringer may be off by about 13 points, each for a hero by about 23. The hunter and the Tollcrab as the first two are sure. A bot sees all and
+never panics: a person is surprised more often than these numbers say. The witch's low number is partly her bot, which gets stuck in the first castle (6 of her 18 runs).
+
+### What was mended
+
+![He holds his tray down just after he has served, and before him otherwise](../shots/balance/tray.jpg)
+
+| What                | Before                                                                                          | Now                                                                                                                                    | Measured                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **The grandmother** | a blow took 0.9 of itself, a riposte was 24 steps                                               | 0.75, about what the doorward stands, and a riposte is earned for 32 steps and by a blow from a little farther                         | on five lords she wins 47%, and all heroes together 54%. It was 40%. Over all eleven it is 45%, and was 44%: so only a little |
+| **The Butlerfly**   | his tray kept nearly all off for 6.2 s on end                                                   | 45% gets through just after he has served. His tray is down then, and one sees it. While dishes stand on it, only his other hand sinks | 2.9 s on end. He takes as long as before, 39 s, and is won as often, 65% and 60%                                              |
+| **The Insomniarch** | felt 0.3 of a blow while he is up                                                               | 0.45                                                                                                                                   | 30 s and not 34 s; won 73%, and it was 67%. The grandmother still takes 53 s there, and it was 59 s: others take 24 to 38     |
+| **Mashing**         | angler, grandmother and magpie could keep an omnibus, sloshpot or puddlewick from ever striking | after about three blows that it reels from, a foe gets its own out, with its whole wind-up                                             | costs a beginner nothing: 63, 41 and 59% see the lord, and it was 63, 41 and 57%. As many hits                                |
+
+- **How sure:** 12 fights for each hero and lord, so one of these may be off by 25 points. That the waits are shorter is sure, that the grandmother wins more is not.
+- **Of the sheep and clocks,** still nobody is hit. A clock among the last sheep did hit, but made him harder, so it is out again.
+- **The Butlerfly is no shorter,** only without long waits. Less health would do that.
+
+### Yours to decide
+
+1. **The hunter.** I tried that whoever walks in on it before it is hungry is bitten once, for at most half of what is left, and can then run from it. In 162 runs it
+   felled nobody instead of 37, and ringers 4 and 8 saw the lord in 48 and 83% instead of 41 and 57%. That is a great change, so it isn't in. To have it:
+   revert "Take back the hunter's small first bite". A bite of at most 70% would be the middle.
+2. **Magpie, beekeeper, angler and grandmother** fall after two or three hits. I would cap what one hit takes at 40% of their health in the first part. Not the witch: she
+   stands 4 common hits as ringer 4, and the other frail ones 3, so I left her.
+3. **Going home with 300 gold is the best there is to do,** at least before the rule of touch: it brought about 1.5 times as much gold in a minute as going on to the lord.
+   Gold that grows with each room cleared in a run is written, but not measured, so it isn't in: revert "Take back the growing pay for rooms cleared".
+4. **Running past everybody** got ringers 4 and 8 to the first lord in 90 and 96%, even with a second hall that shuts in every castle, and the hunter's small bite. So doors
+   alone don't stop it since touch does no harm, and that second hall is taken back. I have no good answer to this one yet.
+
+Tried for making up for the rule of touch, and not kept: less time between strikes and more company brought a beginner from 65 to 61%, which may be chance.
+
+### Outside of my job, and not done
+
+- **Changed:** `hurt.ts` and `foe.ts` (mashing), the files of both lords, the grandmother's `opening.ts`, `draw/tray.ts`. `woodpecker.test.ts` puts its foe back in place, as that
+  can strike meanwhile now.
+- **Not measured:** the lords of the last parts with all heroes, guards that break, the lucky one. Nor how much of all harm is touch: there is none left from common foes.
+- `npm run balance early` and `stay` are new. What fells ringers was counted by a script of its own that isn't kept.
 
 ## Parts two to five, and the whole run
 

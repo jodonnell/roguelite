@@ -9,6 +9,13 @@
  *                                   they live, if nobody went home, and if they only ran.
  *                                   `way 2 from=32` plays 32 more families than the first 32,
  *                                   and `heirs=1` only the first heir of each
+ *   npm run balance early           each hero as heir 1, 4 and 8 of its family, up to the
+ *                                   first lord, and how much of all harm comes from
+ *                                   running into foes. Nobody goes home. `heir=4` is only
+ *                                   about that one, and with `runners` they only run
+ *   npm run balance stay            what an early heir brings home that goes as soon as it
+ *                                   has 300 gold, once it is hurt as well, or never before
+ *                                   the first lord is beaten
  *   npm run balance parts           how each part of the castle goes, on a way from the
  *                                   top, and for whoever sets out right there
  *   npm run balance deep            each part by itself, up to its lord and against it, for
@@ -100,6 +107,8 @@ const sections = [
   "legacies",
   "evenings",
   "way",
+  "early",
+  "stay",
   "parts",
   "deep",
   "climb",
@@ -148,6 +157,12 @@ const HEROES = [
   "magpie",
   "miller",
   "warhorse",
+]
+/** What an early heir has: it may have bought little by then. */
+const EARLY = [
+  { heir: 1, levels: {} },
+  { heir: 4, levels: { porridge: 1, quiltedVest: 1, whetstone: 1 } },
+  { heir: 8, levels: { porridge: 3, quiltedVest: 2, whetstone: 2 } },
 ]
 const QUIRKS = [
   "featherlight",
@@ -336,13 +351,13 @@ const playAll = async (jobs, tell = () => {}) => {
 
 const runs = (
   count,
-  { hero, spent = 0, level = "decent", levels = {}, ...more },
+  { hero, spent = 0, level = "decent", levels = {}, from = 0, ...more },
 ) =>
   Array.from({ length: count * times }, (_, i) => ({
     kind: "run",
     spent,
     setting: {
-      random: 1000 + i * 7919,
+      random: 1000 + (from + i) * 7919,
       heir: {
         name: "Bot",
         hero: hero ?? HEROES[i % HEROES.length],
@@ -385,6 +400,10 @@ const countBy = (list, keyOf) => {
   }
   return [...groups].sort((a, b) => b[1].length - a[1].length)
 }
+const touchOf = (hits) =>
+  sum(hits.filter((hit) => hit.isTouch).map((hit) => hit.damage)) /
+  sum(hits.map((hit) => hit.damage))
+
 const killersOf = (list) =>
   countBy(
     list.filter(({ killer }) => killer),
@@ -1007,6 +1026,91 @@ if (isWanted("parts")) {
       printParts(`Straight into part ${first + 1}, with ${spent} spent`, list)
     }
   }
+}
+
+if (isWanted("early")) {
+  const level = ["beginner", "expert"].find((l) => process.argv.includes(l))
+  const named = process.argv.find((word) => word.startsWith("heir="))
+  const early = EARLY.filter(
+    ({ heir }) => !named || heir === Number(named.slice(5)),
+  )
+  const isRunner = process.argv.includes("runners")
+  const rows = []
+  const all = {}
+  const healths = (list) =>
+    sum(
+      list.flatMap(({ hurts, health }) => hurts.map((h) => h.damage / health)),
+    )
+  for (const [nth, hero] of HEROES.entries()) {
+    const row = { hero }
+    for (const { heir, levels } of early) {
+      const gone = heir - 1
+      // Each hero has castles of its own, or chance would be the same for all.
+      const from = nth * 8 * times
+      const more = { from, until: "hall", isRunner }
+      const jobs = runs(8, { hero, level, levels, gone, ...more })
+      const list = (await playAll(jobs)).flat()
+      const hits = list.flatMap((run) => run.hurts)
+      row[`there, heir ${heir}`] = percent(part(list, (run) => run.isAtBoss))
+      row[`hits to fall, ${heir}`] = round(hits.length / healths(list), 1)
+      row[`touch, ${heir}`] = percent(touchOf(hits))
+      all[heir] = [...(all[heir] ?? []), ...list]
+    }
+    rows.push(row)
+  }
+  print(`${level ?? "decent"}: early heirs up to the first lord, by hero`, rows)
+  print(
+    "All of them together",
+    Object.entries(all).map(([heir, list]) => ({
+      heir,
+      there: percent(part(list, (run) => run.isAtBoss)),
+      "health there": percent(
+        mean(list.filter((r) => r.isAtBoss).map((run) => run.healthAtBoss)),
+      ),
+      "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+      minutes: round(mean(list.map((run) => run.steps / 3600)), 1),
+      "harm by touch": percent(touchOf(list.flatMap((run) => run.hurts))),
+      "met the hunter": percent(
+        part(list, (run) => run.legs[0].hunter?.came.length > 0),
+      ),
+      "felled by": killersOf(list),
+    })),
+  )
+}
+
+if (isWanted("stay")) {
+  const level = ["beginner", "expert"].find((l) => process.argv.includes(l))
+  const rows = []
+  for (const { heir, levels } of EARLY.slice(1)) {
+    for (const greed of ["timid", "sensible", "greedy"]) {
+      const jobs = runs(4 * HEROES.length, {
+        level,
+        levels,
+        gone: heir - 1,
+        until: "beaten",
+        lacks: 300,
+        greed,
+      })
+      const list = (await playAll(jobs)).flat()
+      // Of who falls, a quarter gets home by itself.
+      const brought = list.map(({ ending, gold }) =>
+        ending === "home" ? gold : gold / 4,
+      )
+      const minutes = list.map((run) => run.steps / 3600)
+      rows.push({
+        heir,
+        greed,
+        "gets home": percent(part(list, (run) => run.ending === "home")),
+        "at the lord": percent(part(list, (run) => run.isAtBoss)),
+        "beats it": percent(part(list, (run) => run.legs[0].hasBeaten)),
+        "gold at the end": round(mean(list.map((run) => run.gold))),
+        "gold brought": round(mean(brought)),
+        minutes: round(mean(minutes), 1),
+        "in a minute": round(sum(brought) / sum(minutes)),
+      })
+    }
+  }
+  print(`${level ?? "decent"}: going home with 300 gold, or going on`, rows)
 }
 
 if (isWanted("deep")) {

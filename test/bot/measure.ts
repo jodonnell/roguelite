@@ -138,7 +138,13 @@ const noteTime = (run: Run, visit: Visit) => {
   visit.took = visit.fair * timeUsed(run)
 }
 
-type Hurt = { by: string; room: RoomName; damage: number }
+type Hurt = {
+  by: string
+  room: RoomName
+  damage: number
+  /** The hero ran into a foe that wasn't striking, and that it wasn't thrown by. */
+  isTouch: boolean
+}
 
 /** How it went in one part of the castle. */
 type Leg = Readonly<{
@@ -345,6 +351,9 @@ export type Setting = Readonly<{
   look?: (run: Run) => unknown
 }>
 
+const strikingIn = ({ rooms, at }: Run) =>
+  rooms[at].foes.filter(({ mood }) => mood === "strike").map(({ id }) => id)
+
 const healthOfBosses = (run: Run) =>
   run.rooms[run.castle.boss].foes
     .filter(({ kind }) => kindOf(kind).isBoss)
@@ -507,9 +516,11 @@ export const playRun = (setting: Setting) => {
         if (!run.way) bossSteps += 1
       }
       if (hunter && !hunter.isCalled) ring(run)
+      const striking = new Set(strikingIn(run))
       const input = bot.input()
       stepRun(run, input)
       setting.watch?.(run, input)
+      for (const id of strikingIn(run)) striking.add(id)
       visit.steps += 1
       visit.isCleared = isWon(run.rooms[at])
       noteTime(run, visit)
@@ -534,7 +545,10 @@ export const playRun = (setting: Setting) => {
         visit.lost += damage
         const by = culpritOf(run, event)
         if (by === "vespergilt") lostToHunter += damage
-        hurts.push({ by, room: visit.room, damage })
+        const { foe, shot } = event
+        const isStruck = foe !== undefined && striking.has(foe)
+        const isTouch = foe !== undefined && !shot && !isStruck
+        hurts.push({ by, room: visit.room, damage, isTouch })
       }
       // The last blow often takes more than there was.
       visit.healed += Math.max(0, run.hero.health - Math.max(0, left))

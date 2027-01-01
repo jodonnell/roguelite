@@ -89,6 +89,8 @@ export type Foe = Body & {
   hitWall: boolean
   /** In flour, a step takes it two: this far it has yet to go in the second. */
   lag?: Readonly<{ x: number; y: number }> | null
+  /** For how many steps blows have had it reel since it last struck. */
+  reeled: number
   /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
   waited: number
   /** It is a champion: see `champions/`. */
@@ -309,7 +311,9 @@ export const foeWith = (
 export const setMood = (foe: Foe, mood: Mood) => {
   foe.mood = mood
   foe.moodSteps = 0
-  if (mood === "strike") foe.strikes += 1
+  if (mood !== "strike") return
+  foe.strikes += 1
+  foe.reeled = 0
 }
 
 /**

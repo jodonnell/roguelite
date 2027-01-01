@@ -216,12 +216,15 @@ const isShutIn = (page: Page) =>
     return siege?.state === "shut" || (siege?.state === "open" && isBeforeLord)
   })
 
-/** One more wave is enough to see: some halls have three, which takes a slow computer a minute. */
+/**
+ * Only those who are there already, and no wave after them: a slow computer takes a minute
+ * for all of a hall. `castle.spec.ts` fights through the waves of one of the first rooms.
+ */
 const sendFewer = (page: Page) =>
   page.evaluate(() => {
     if (game.screen.name !== "run") return
     const { rooms, at } = game.screen.run
-    rooms[at].siege?.waves.splice(1)
+    rooms[at].siege?.waves.splice(0)
   })
 
 /** How many colors the room has, if those that are nearly the same are one. */

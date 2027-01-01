@@ -178,6 +178,19 @@ describe("the Insomniarch", () => {
     expect(foe.attack).toBe("snuff")
   })
 
+  it("feels a good part of each blow while he is up, so that nobody waits for long", () => {
+    const run = awake()
+    const foe = him(run)
+    const { softness } = kindOf("insomniarch")
+    place(run, foe.x - 2 * CELL)
+    Object.assign(foe, { attack: "crook", mood: "windup" })
+    const up = softness?.(foe) ?? 0
+    foe.mood = "rest"
+    const open = softness?.(foe) ?? 0
+    expect(up).toBeGreaterThan(0.4 * open)
+    expect(up).toBeLessThan(0.6 * open)
+  })
+
   it("doesn't feel much from afar", () => {
     const run = awake()
     const foe = him(run)
