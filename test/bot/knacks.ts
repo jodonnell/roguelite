@@ -73,11 +73,17 @@ const promises: {
     bees.filter(({ task }) => task === "sting").length * 1.5,
   bellguard: ({ tolls, bell }) => tolls * 6 - (bell === "over" ? 8 : 0),
   doorward: ({ door }) => Math.min(3, door?.turns ?? 0) * 2,
+  // An open hand is there for the next attack.
   foxglove: ({ flowers }, isNear) =>
-    flowers.filter(({ x, y }) => isNear(x, y, 280)).length * 3,
+    flowers
+      .filter(({ x, y }) => isNear(x, y, 280))
+      .reduce((sum, { isOpen }) => sum + (isOpen ? 4.5 : 3), 0),
   grandmother: ({ knots }) =>
     knots.filter(({ foe }) => foe !== null).length * 3,
-  magpie: ({ collar }) => collar.length * 4,
+  // Whoever was robbed can begin nothing for a while.
+  magpie: ({ collar, robbed }) =>
+    collar.reduce((sum, { isHot }) => sum + (isHot ? 12 : 4), 0) +
+    Object.values(robbed).reduce((sum, { steps }) => sum + steps, 0) * 0.06,
   miller: ({ clouds, handfuls }, isNear) =>
     clouds.filter(({ x, y }) => isNear(x, y, 130)).length * 3 + handfuls,
   warhorse: ({ phase, shoes }) => shoes * 2 + (phase === "gallop" ? 3 : 0),

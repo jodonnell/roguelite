@@ -140,6 +140,7 @@ const OF_HEROES = {
   doorKnocker: "doorward",
   dripDrip: "beekeeper",
   evensong: "bellguard",
+  leakySack: "miller",
   longLook: "grandmother",
   looseShoe: "warhorse",
   looseStitch: "grandmother",
@@ -149,7 +150,6 @@ const OF_HEROES = {
   secondHelpings: "foxglove",
   secondWave: "angler",
   sixthBee: "beekeeper",
-  sourdoughSpine: "miller",
   thunderHooves: "warhorse",
   welcomeMat: "doorward",
 }

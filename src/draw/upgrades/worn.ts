@@ -110,7 +110,7 @@ export const createWornView = (): WornView => {
         at.y - size * 0.8,
       ])
       .circle(at.x, at.y, size)
-      .fill("#8a4a9a")
+      .fill("#4fa05a")
       .stroke({ color: INK, width: 4, join: "round" })
     under
       .moveTo(at.x - size * 0.5, at.y - size * 0.9)

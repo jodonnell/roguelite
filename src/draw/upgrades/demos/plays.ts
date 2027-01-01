@@ -1,4 +1,6 @@
 import { shows } from "@/src/draw/shows"
+import { freshSpell } from "@/src/sim/conjure"
+import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import { tellGone, tellSlipped } from "@/src/sim/tricks/bought"
@@ -21,10 +23,6 @@ const throwAt = (run: Run, vx = -9, far = 430) =>
     vx,
     vy: 0,
   })
-/** It is hit from the right. */
-const hurt = (run: Run) => {
-  hurtHero(run, 4, run.hero.x + 60)
-}
 
 /** It stands near them, and isn't hurt by that. */
 const spare = (run: Run) => {
@@ -48,6 +46,13 @@ const strike = (run: Run) => {
   const [foe] = run.rooms[run.at].foes
   foe.mood = "strike"
   hurtHero(run, 4, foe.x, { foe })
+}
+/** A spell waits for it, a few steps ahead. */
+const offer = (run: Run) => {
+  const { hero, at } = run
+  const held = freshSpell("somebodysBathtub")
+  held.effort *= run.stats.casts
+  run.rooms[at].lecterns.push({ held, x: hero.x + 2 * CELL, y: hero.y })
 }
 const pack = (run: Run) => {
   run.finds.bundles = []
@@ -127,9 +132,9 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   fallingPiano: { floor: "..c..@..c..", beats: [...PLUNGE, [130]] },
   dogEar: {
-    floor: "..@....c...",
-    beats: [[STANDS], [1, "conjure"], [70], [1, "conjure"], [90]],
-    spell: "somebodysBathtub",
+    floor: ".@.....c...",
+    beats: [[40], [15, "right"], [12], [3, "up"], [24], [1, "conjure"], [110]],
+    happens: { 1: offer },
   },
   fireflyJar: {
     floor: ".@.....c.c.",
@@ -145,6 +150,11 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
     floor: "...@.......",
     beats: [[110]],
     happens: { 20: (run) => throwAt(run) },
+  },
+  warmPie: {
+    floor: "...@.c.....",
+    beats: [[STANDS], [1, "attack"], [34], [1, "attack"], [110]],
+    health: 10,
   },
   spareEgg: {
     floor: "....@.c....",
@@ -213,18 +223,18 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   politeHelm: {
     floor: "...c.@.c...",
-    beats: [[110]],
-    happens: { 1: spare, 30: hurt },
+    beats: [[66], [8, "spell"], [90]],
+    happens: { 1: spare, 30: (run) => throwAt(run), 31: spare },
   },
   secondHelpings: {
     floor: ".@....c..c.",
     beats: [[STANDS], [1, "attack"], [54], [1, "attack"], [70]],
     health: 60,
   },
-  sourdoughSpine: {
-    floor: "...@.c.....",
-    beats: [[STANDS], [44, "attack"], [80]],
-    happens: { 50: hurt },
+  leakySack: {
+    floor: ".c..@....c.",
+    beats: [[STANDS], [60, "attack"], [100]],
+    health: 200,
   },
   backPocket: {
     floor: "...@.c.....",

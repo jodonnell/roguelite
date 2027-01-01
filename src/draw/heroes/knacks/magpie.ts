@@ -17,6 +17,7 @@ import { INK } from "../../look"
 import type { Sparks } from "../../sparks/sparks"
 import { trinketLooks } from "../../trinkets"
 import type { LyingView } from "../../trinkets/look"
+import { cutOf } from "../moves"
 import type { KnackLook, KnackView } from "./look"
 import { createSpilled, createWanted, drawString } from "./magpieAims"
 
@@ -25,10 +26,14 @@ const names = Object.keys(trinketLooks) as TrinketName[]
 const COLORS = ["#3466a8", "#f4faff", "#5a9ae0"]
 const GOLD = "#ffcf4a"
 const PALE = ["#ffffff", "#e4f6ff", "#fff8e0"]
+/** What was taken out of a blow still glows from it. */
+const EMBERS = ["#ffb43c", "#fff3c4", "#ff8a2c"]
+const hotLook: StreakLook = { colors: EMBERS, taper: 0.5, width: 0.9 }
 const flitLook: StreakLook = { colors: COLORS, taper: 0.5, width: 0.92 }
 
 /** How large a trinket is in the air, and on the string that it trails. */
 const THROWN_SIZE = 0.82
+const THROWN_HOT = 1.15
 const NEXT_SIZE = 0.8
 const CARRIED_SIZE = 0.62
 /** Where the string is tied, seen from the feet, and how far apart they hang. */
@@ -42,9 +47,39 @@ const wayBetween = (a: PointData, b: PointData, part: number): PointData => ({
   y: mix(a.y, b.y, part),
 })
 
+/** How wide a stab is, and how near to the thief it begins. */
+const STAB_WIDE = 11
+const STAB_FROM = 30
+const STAB_STEPS = 6
+type Needle = PointData & {
+  wayX: number
+  wayY: number
+  long: number
+  age: number
+}
+
+/** A star of sharp embers around it. */
+const HEAT_RAYS = 7
+const drawHeat = (g: Graphics) => {
+  for (let i = 0; i < HEAT_RAYS; i += 1) {
+    const turn = (i / HEAT_RAYS) * Math.PI * 2
+    const at = (far: number, aside: number): [number, number] => [
+      Math.cos(turn + aside) * far,
+      Math.sin(turn + aside) * far,
+    ]
+    const long = i % 2 === 0 ? 50 : 40
+    g.poly([...at(20, -0.36), ...at(long, 0), ...at(20, 0.36)])
+      .fill(EMBERS[i % 2])
+      .stroke({ color: INK, width: 3.5, join: "round" })
+  }
+}
+
 /** A trinket of every kind, of which one is seen. */
 const createAny = (glow = 0) => {
   const view = new Container()
+  const heat = new Graphics()
+  const pictures = new Container()
+  let wasHot = false
   for (const name of names) {
     const { glass, colors } = trinketLooks[name]
     const one = new Container({ visible: false, label: name })
@@ -55,13 +90,19 @@ const createAny = (glow = 0) => {
       one.addChild(halo)
     }
     one.addChild(createPart(glass).view)
-    view.addChild(one)
+    pictures.addChild(one)
   }
+  view.addChild(heat, pictures)
   return {
     view,
-    show(name: TrinketName | undefined) {
+    show(name: TrinketName | undefined, isHot = false) {
       view.visible = name !== undefined
-      for (const one of view.children) one.visible = one.label === name
+      for (const one of pictures.children) one.visible = one.label === name
+      heat.visible = isHot
+      if (!isHot) return
+      if (!wasHot) drawHeat(heat)
+      wasHot = true
+      heat.rotation += 0.06
     },
   }
 }
@@ -145,7 +186,7 @@ const createTail = () => {
       let last = from
       pictures.forEach((picture, i) => {
         const held = seen[i]
-        picture.show(held?.trinket)
+        picture.show(held?.trinket, held?.isHot)
         if (!held) return
         const { was, now } = beads[i]
         const at = wayBetween(was, now, alpha)
@@ -183,6 +224,7 @@ const createGauge = () => {
     draw({ collar }: MagpieKnack, isAll: boolean) {
       sockets.forEach(({ x, ring, picture }, i) => {
         const isNext = isAll ? i < collar.length : i === collar.length - 1
+        const isHot = !!collar[i]?.isHot
         picture.show(collar[i]?.trinket)
         picture.view.scale.set(isNext ? 0.52 : 0.42)
         const points: number[] = []
@@ -194,11 +236,11 @@ const createGauge = () => {
         ring
           .clear()
           .poly(points)
-          .fill(isNext ? "#3a4f86" : "#252c4a")
+          .fill(isHot ? "#c8701c" : isNext ? "#3a4f86" : "#252c4a")
           .stroke({ color: INK, width: 7, join: "round" })
           .poly(points)
           .stroke({
-            color: isNext ? GOLD : "#6a7ab0",
+            color: isHot ? EMBERS[1] : isNext ? GOLD : "#6a7ab0",
             width: 3,
             join: "round",
           })
@@ -316,6 +358,8 @@ const create = (sparks: Sparks): KnackView => {
   const tail = createTail()
   const gauge = createGauge()
   const streaks = createStreaks()
+  const stabs = new Graphics()
+  let needles: Needle[] = []
   const band = new Graphics()
   const seals = new Graphics()
   const lying = new Container()
@@ -336,6 +380,7 @@ const create = (sparks: Sparks): KnackView => {
       spilled.view,
       wanted.view,
       takenView.view,
+      stabs,
     ],
   })
   const thrownViews = new Map<Thrown, ReturnType<typeof createAny>>()
@@ -347,6 +392,7 @@ const create = (sparks: Sparks): KnackView => {
   let isStill = false
   let isNew = true
   let streakOf: unknown = null
+  let stabOf: string | null = null
   /** How many rings of a bell are still to come, and from where. */
   let tolls: { at: PointData; left: number } | null = null
 
@@ -355,6 +401,7 @@ const create = (sparks: Sparks): KnackView => {
 
   const clear = () => {
     streaks.clear()
+    needles = []
     taken = null
     tolls = null
     streakOf = null
@@ -385,6 +432,35 @@ const create = (sparks: Sparks): KnackView => {
         })
         break
       }
+      case "snatched": {
+        if (!next) break
+        // Out of the middle of a blow: all of it is light for a moment.
+        taken = { name: next, from: { x: event.x, y: event.y }, age: 0 }
+        sparks.crack(event, { reach: 112, colors: PALE })
+        sparks.ring(event, 96, EMBERS)
+        sparks.glow(event, 230, EMBERS[0])
+        sparks.burst(event, {
+          count: 16,
+          colors: [...EMBERS, "#ffffff"],
+          vx: Math.sign(hero.vx) * -9,
+          vy: -4,
+          speed: 10,
+          size: 34,
+        })
+        break
+      }
+      case "paid back":
+        sparks.crack(event, { reach: 130, colors: PALE })
+        sparks.ring(event, 120, EMBERS)
+        sparks.glow(event, 260, EMBERS[0])
+        sparks.burst(event, {
+          count: 20,
+          colors: [...EMBERS, "#ffffff"],
+          vy: -6,
+          speed: 13,
+          size: 40,
+        })
+        break
       case "marked":
         sparks.crack(event, { reach: 60, colors: PALE })
         sparks.burst(event, {
@@ -521,15 +597,79 @@ const create = (sparks: Sparks): KnackView => {
     }
   }
 
+  /** Each stab is one long needle of light, from the hand to where it still hits. */
+  const leaveStab = (run: Run) => {
+    const { hero, stats, weapon } = run
+    needles = needles.filter((one) => (one.age += 1) <= STAB_STEPS)
+    const cut = weapon ? null : cutOf(run)
+    const name = cut && `stab ${hero.swings} ${cut.cut}`
+    if (!cut || name === stabOf) return
+    stabOf = name
+    const isNear = (hero.swings + cut.cut) % 2 === 0
+    const turn = (hero.isGrounded ? 0 : 0.95) + (isNear ? -0.1 : 0.12)
+    needles.push({
+      x: hero.x,
+      y: hero.y - hero.height * (isNear ? 0.56 : 0.44),
+      wayX: Math.cos(turn) * hero.facing,
+      wayY: Math.sin(turn),
+      long: stats.reach,
+      age: 0,
+    })
+  }
+
+  const drawStabs = (alpha: number) => {
+    stabs.clear()
+    for (const { x, y, wayX, wayY, long, age } of needles) {
+      const part = Math.min(1, (age + alpha) / STAB_STEPS)
+      // Its end runs after its tip, and it gets slimmer.
+      const from = mix(STAB_FROM, long * 0.8, part ** 1.6)
+      const wide = STAB_WIDE * (1 - part)
+      const at = (far: number, aside: number): [number, number] => [
+        x + wayX * far - wayY * aside,
+        y + wayY * far + wayX * aside,
+      ]
+      const belly = mix(from, long, 0.72)
+      const needle = (more: number) => [
+        ...at(from, 0),
+        ...at(belly, -wide - more),
+        ...at(long + more * 2, 0),
+        ...at(belly, wide + more),
+      ]
+      stabs
+        .poly(needle(6))
+        .fill({ color: COLORS[2], alpha: 0.45 })
+        .poly(needle(0))
+        .fill(PALE[1])
+        .stroke({ color: INK, width: 2.5, join: "round" })
+    }
+  }
+
   /** Splinters fall off whatever flies. */
   const shed = ({ thrown }: MagpieKnack) => {
+    // One of them leaves a tail, if it is hot.
+    const hot = thrown.find(({ isHot }) => isHot)
+    if (!hot && streakOf === "hot") streakOf = null
+    if (hot && streakOf !== "hero") {
+      if (streakOf !== "hot") streaks.begin(hotLook)
+      streakOf = "hot"
+      const fast = Math.max(1, Math.hypot(hot.vx, hot.vy))
+      const wide = { x: (-hot.vy / fast) * 24, y: (hot.vx / fast) * 24 }
+      for (const part of [0.5, 1]) {
+        const x = mix(hot.wasX, hot.x, part)
+        const y = mix(hot.wasY, hot.y, part) - hot.height / 2
+        streaks.add({
+          outer: { x: x - wide.x, y: y - wide.y },
+          inner: { x: x + wide.x, y: y + wide.y },
+        })
+      }
+    }
     for (const one of thrown) {
       if (one.age % 2 !== 0) continue
       sparks.burst(
         { x: one.x, y: one.y - one.height / 2 },
         {
           count: 1,
-          colors: [colorsOf(one.trinket)[one.age % 3]],
+          colors: [(one.isHot ? EMBERS : colorsOf(one.trinket))[one.age % 3]],
           vx: one.vx * 0.12,
           speed: 1.5,
           size: 29,
@@ -583,6 +723,7 @@ const create = (sparks: Sparks): KnackView => {
     }
     streaks.step()
     leaveLight(hero, state)
+    leaveStab(run)
     scratch(hero)
     shed(state)
     for (const { trinket, age, x, y } of state.lying) {
@@ -613,14 +754,14 @@ const create = (sparks: Sparks): KnackView => {
       let view = thrownViews.get(one)
       if (!view) {
         view = createAny(0.75)
-        view.show(one.trinket)
         thrownViews.set(one, view)
         flying.addChild(view.view)
       }
       const { x, y } = placeOf(one, alpha)
+      view.show(one.trinket, one.isHot)
       const { spin, points = 0 } = trinketLooks[one.trinket]
       view.view.position.set(x, y - one.height / 2)
-      view.view.scale.set(THROWN_SIZE)
+      view.view.scale.set(one.isHot ? THROWN_HOT : THROWN_SIZE)
       view.view.rotation =
         spin === undefined
           ? Math.atan2(one.vy, one.vx) + points
@@ -714,7 +855,7 @@ const create = (sparks: Sparks): KnackView => {
       drawFoes(run, state, given)
       wanted.draw(run, alpha)
       spilled.draw(state, alpha)
-      takenView.show(taken?.name)
+      takenView.show(taken?.name, state.collar.at(-1)?.isHot)
       if (taken) {
         // It hangs in the air for a moment, and then flies after the thief.
         const part = Math.min(1, (taken.age + alpha) / STEAL_STEPS)
@@ -736,6 +877,7 @@ const create = (sparks: Sparks): KnackView => {
         drawBand(band, hand, { x, y: y - one.height / 2 }, time)
       }
       streaks.draw(alpha)
+      drawStabs(alpha)
     },
   }
 }

@@ -17,6 +17,8 @@ export type Loot = Body & {
   isTaken: boolean
   /** It is out of the purse of the lucky one: see `lucky/`. */
   isLuckys?: true
+  /** It is no cake, but a pie: see `upgrades/warmPie.ts`. */
+  isPie?: true
   /** It has met a foe on its way, and bitten it. */
   hasBitten?: boolean
   /** It comes to the hero by itself, and is there at this age. */
@@ -43,6 +45,8 @@ const MOST_COINS = 14
 const SENT_FORCE = 1.6
 const SENT_AT = 11
 const THERE = { first: 23, last: 32 } as const
+/** A pie comes after the gold, or it wouldn't be seen for that. */
+const PIE_THERE = 46
 
 /** Has something fly out, with its middle at this place. */
 const spill = (
@@ -138,6 +142,15 @@ export const cakeHealth = (run: Run): number => cakeWorth(run, CAKE_HEALTH)
 export const spillCake = (run: Run, x: number, y: number) =>
   spill(run, { look: "cake", value: cakeHealth(run) }, x, y)
 
+/** Has a pie come to the hero by itself, wherever it is, if it gets any. */
+export const sendPie = (run: Run, x: number, y: number) => {
+  const { pie, health } = run.stats
+  if (pie === 0) return
+  const { loot } = run.rooms[run.at]
+  spill(run, { look: "cake", value: Math.round(pie * health) }, x, y)
+  Object.assign(loot[loot.length - 1], { isPie: true, due: PIE_THERE })
+}
+
 const take = (run: Run, { look, value, x, y, isLuckys }: Loot) => {
   if (look === "coin") {
     run.gold += value
@@ -146,9 +159,8 @@ const take = (run: Run, { look, value, x, y, isLuckys }: Loot) => {
     run.events.push({ type: look, x, y, value })
     return
   }
-  const healed = Math.round(value * run.stats.cakeShare)
-  feed(run, healed)
-  run.events.push({ type: look, x, y, value: healed })
+  feed(run, value)
+  run.events.push({ type: look, x, y, value })
 }
 
 /** Keeps loot from rolling or falling out of an open door. */
