@@ -10,7 +10,6 @@ import { TRICKS_ASKED } from "@/src/sim/furniture/frontRow"
 import { CLOCK_TOP, VISITS } from "@/src/sim/furniture/guestClock"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
-import type { Input } from "@/src/sim/input"
 import { ODDMENT_NAMES, type OddmentName } from "@/src/sim/secrets/names"
 import { oddments } from "@/src/sim/secrets/oddments"
 import { STAGE_ASIDE } from "@/src/sim/secrets/oddments/frontRow"
@@ -18,38 +17,20 @@ import { ALL_LINES, LINES } from "@/src/sim/secrets/recipe"
 import { type Laid, partsOf } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { createHero } from "@/src/sim/hero"
-import { createKnack } from "@/src/sim/knack"
-import { newRun, play, playUntil, runIn } from "../play"
+import { newRun, play, playUntil } from "../play"
+import { goBeside, openHall, press, walkTo } from "./openHall"
 import { goTo, standAt, told } from "./hide"
 
 const HEROES = Object.keys(heroes) as HeroName[]
-
-/** One open hall, and what is hidden in it. */
-const row = (start: string, floor = "") => `${start}${floor.padEnd(62, ".")}#`
-const HALL = [
-  "#".repeat(64),
-  ...Array.from({ length: 11 }, () => row("#")),
-  row("L"),
-  row("L"),
-  row("L", "...@"),
-  ...Array.from({ length: 3 }, () => "#".repeat(64)),
-].join("\n")
 
 const hallWith = (
   kind: OddmentName,
   hero: HeroName = "bellguard",
   seed = 1,
 ) => {
-  const { stats } = heroes[hero]
-  const run = runIn(HALL, {
-    heir: { name: "Wren", hero, quirk: "storyteller" },
-    stats,
+  const run = openHall(hero, {
     recipe: [],
   })
-  const { x, y } = run.hero
-  run.hero = createHero(x, y, run.stats, createKnack(hero, run.stats))
-  run.hero.isGrounded = true
   run.rooms[run.at].lostFoes = 1
   run.secrets.laid = []
   run.gear.lying = []
@@ -63,29 +44,6 @@ const hallWith = (
 type Hidden = ReturnType<typeof hallWith>
 
 const wait = (run: Run, steps: number) => play(run, {}, steps)
-/** Walks there with nothing but the keys, and stands still. Who is heavy goes back a bit. */
-const walkTo = (run: Run, x: number, more: Partial<Input> = {}) => {
-  for (let i = 0; i < 4; i += 1) {
-    const near = run.stats.speed * (i === 0 ? 3 : 1)
-    playUntil(
-      run,
-      ({ hero }) => Math.abs(hero.x - x) <= near,
-      { right: run.hero.x < x, left: run.hero.x > x, ...more },
-      1500,
-    )
-    playUntil(run, ({ hero }) => Math.abs(hero.vx) < 0.5 && hero.isGrounded)
-  }
-}
-const press = (run: Run, keys: Partial<Input>, steps = 50) => [
-  ...play(run, keys, 2),
-  ...play(run, {}, steps),
-]
-/** Stands to its left or right, looks at it, and strikes. */
-const goBeside = (run: Run, x: number, side: 1 | -1, by = 62) => {
-  walkTo(run, x + side * by)
-  play(run, side > 0 ? { left: true } : { right: true }, 1)
-  wait(run, 12)
-}
 const strike = (run: Run) => press(run, { attack: true })
 
 /** How each is answered, by the keys alone. */
