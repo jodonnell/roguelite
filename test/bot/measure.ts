@@ -38,7 +38,7 @@ import {
 } from "@/src/sim/rooms/template"
 import type { IdeaName } from "@/src/sim/ideas"
 import { withIdea } from "../sim/play"
-import { parts } from "@/src/sim/parts"
+import { partOfLord } from "@/src/sim/parts"
 import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
@@ -338,7 +338,7 @@ export const startWith = ({
   known,
   hoard,
 }: Setting): Run => {
-  const only = parts.findIndex((one) => one.boss === boss)
+  const only = boss ? partOfLord(boss) : -1
   return startRun({
     random,
     heir,
@@ -353,6 +353,7 @@ export const startWith = ({
     ...(boss ? {} : { gone, left, known, isNew }),
     part: only < 0 ? part : only,
     last: only < 0 ? last : only,
+    lord: only < 0 ? undefined : boss,
   })
 }
 
