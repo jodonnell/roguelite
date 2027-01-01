@@ -676,7 +676,12 @@ export const beam: Glass = [
 /** His sleeve, which is far too long. It lies along x, from its cuff on. */
 const SLEEVE_LONG = 1800
 export const SLEEVE_TALL = 72
-export const sleeve: Glass = [
+const sleeveOf = (
+  colors: readonly string[],
+  deep: string,
+  high: string,
+  thread: `#${string}`,
+): Glass => [
   {
     points: [
       ...Array.from({ length: 19 }, (_, i) => [
@@ -688,25 +693,28 @@ export const sleeve: Glass = [
         i % 2 ? 21 : 17,
       ]).flat(),
     ],
-    colors: COAT,
+    colors,
     light: 0.9,
     outer: 4,
     cut: strips(0.3, 50),
     inner: 2,
     painted: {
-      deep: "#0c3050",
-      high: "#b0ffd8",
+      deep,
+      high,
       round: 9,
       strokes: Array.from({ length: 35 }, (_, i) => {
         const x = 16 + i * 25
         return line([x, -13, x + 7, 0, x + 1, 15], 2.2, {
-          paint: i % 4 ? "#0c4c58" : GOLD,
+          paint: i % 4 ? thread : GOLD,
           strength: 0.7,
         })
       }),
     },
   },
 ]
+export const sleeve = sleeveOf(COAT, "#0c3050", "#b0ffd8", "#0c4c58")
+/** The sleeve that is a bridge is all of the fur of its cuff, so nobody takes one for the other. */
+export const furSleeve = sleeveOf(FUR, "#2a1050", "#e8c8ff", "#3c1c68")
 /** The same, where it is stretched: one can walk on it. */
 export const sleeveLip: Glass = [lip(0, SLEEVE_LONG, 0)]
 /** The cuff at its end, of fur, with nobody's hand in it. Its opening is at the left. */

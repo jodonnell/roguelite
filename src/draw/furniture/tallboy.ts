@@ -9,6 +9,7 @@ import {
   asideAt,
   isOpenLock,
   isOut,
+  ledgesOn,
   LIP,
   LOCKS,
   SHOULDERS,
@@ -42,6 +43,7 @@ import {
   MIDDLE,
   redKnob,
   shoulder,
+  furSleeve,
   sleeve,
   sleeveLip,
   SLEEVE_TALL,
@@ -127,7 +129,10 @@ const createLock = (i: number) => {
       cover.x = isNext && time % 90 < 12 ? Math.sin(time * 2.2) * 2.4 : 0
       cover.tint = tall.storey === storey ? 0xffffff : 0x8d83b4
       halo.visible = isOpen
-      halo.alpha = 0.5 + 0.25 * Math.sin(time * 0.14)
+      // As the other is covered, this is where to go.
+      const calls = tall.cover ? 1 : 0
+      halo.alpha = 0.5 + 0.25 * calls + 0.25 * Math.sin(time * 0.14)
+      halo.scale.set(1 + calls * (0.12 + 0.1 * Math.sin(time * 0.14)))
       plate.flash(flash)
       view.scale.set(flash ? 1.06 : 1)
     },
@@ -204,7 +209,7 @@ const createNose = () => {
 const createSleeve = (isBridge: boolean) => {
   const halo = createHalo(cuff)
   const end = createPart(cuff).view
-  const cloth = createPart(sleeve).view
+  const cloth = createPart(isBridge ? furSleeve : sleeve).view
   cloth.scale.set(HALF_SIZE)
   const edge = createPart(sleeveLip).view
   edge.position.y = -30
@@ -251,14 +256,23 @@ const createSleeve = (isBridge: boolean) => {
   }
 }
 
+/** Where a mothball will hit first that comes down here. */
+const landsAt = (tall: Tall, x: number, from: number) =>
+  Math.min(
+    FLOORS[0],
+    ...ledgesOn(tall)
+      .filter(({ left, right, y }) => x > left && x < right && y > from - 20)
+      .map(({ y }) => y),
+  )
+
 /** Once he is beaten all of him is looked at, and from far away. */
 const isNear = (run: Run, y: number, tall: number) =>
   Math.abs(run.hero.y - y) < SEEN + tall || !lordIn(run)
 
 export const tallboy: FurnitureLook = {
+  // What is asked for last is painted first, and so the largest of him come at the end.
   glasses: [
     beam,
-    ...chests,
     ...fronts,
     ...DRAWERS.map((_, i) => insideFor(i)),
     ...hanging,
@@ -272,6 +286,7 @@ export const tallboy: FurnitureLook = {
     broken,
     ...cracks,
     sleeve,
+    furSleeve,
     sleeveLip,
     cuff,
     coat,
@@ -285,9 +300,10 @@ export const tallboy: FurnitureLook = {
     nose,
     brow,
     moustache,
+    chests[1],
+    chests[0],
   ],
   create(piece) {
-    const chestViews = chests.map((glass, i) => whole(glass, FLOORS[i]))
     const coatView = whole(coat, FLOORS[2])
     const ofHead = (glass: Parameters<typeof createPart>[0]): Part => {
       const part = createPart(glass)
@@ -316,6 +332,10 @@ export const tallboy: FurnitureLook = {
     const bridge = createSleeve(true)
     const grab = createSleeve(false)
     const heights = createHeights()
+    // Painted first, as above: the lowest is what one sees on coming in.
+    const upper = whole(chests[1], FLOORS[1])
+    const lower = whole(chests[0], FLOORS[0])
+    const chestViews = [lower, upper]
     /** All that leans with him, measured from the middle of his feet. */
     const leaning = new Container({
       children: [
@@ -325,18 +345,22 @@ export const tallboy: FurnitureLook = {
         ...shoulders,
         bridge.view,
         ...drawers.slice(0, LIP).map(({ view }) => view),
-        ...locks.map(({ view }) => view),
         headGlass,
         hatView,
-        drawers[LIP].view,
         ...eyes.map(({ view }) => view),
         ...whiskers,
+        // His lip is the step to all that is above it: nothing hangs over it.
+        drawers[LIP].view,
         noseView.view,
         ...drawers.slice(LIP + 1).map(({ view }) => view),
       ],
     })
-    leaning.pivot.set(0, FLOORS[0])
-    leaning.position.set(0, FLOORS[0])
+    /** What is to be struck is in front even of a sleeve that lies across it. */
+    const before = new Container({ children: locks.map(({ view }) => view) })
+    for (const one of [leaning, before]) {
+      one.pivot.set(0, FLOORS[0])
+      one.position.set(0, FLOORS[0])
+    }
     const beams = [FLOORS[1], FLOORS[2], SHOULDERS].map((y) => {
       const count = (WALLS[1] - WALLS[0]) / BEAM_WIDE
       const view = new Container({
@@ -352,7 +376,7 @@ export const tallboy: FurnitureLook = {
     const marks = new Graphics()
     const socks = createSocks()
     const view = new Container({
-      children: [leaning, ...beams, grab.view, marks, socks.view],
+      children: [leaning, ...beams, grab.view, before, marks, socks.view],
     })
     let time = 0
     let was: Tall = piece.tall ?? ASLEEP
@@ -364,7 +388,7 @@ export const tallboy: FurnitureLook = {
       marks.clear()
       if (!lord || lord.mood !== "windup") return
       const part = Math.min(1, lord.moodSteps / 30)
-      if (lord.attack === "drops") {
+      if (lord.attack === "drops" || lord.attack === "leans") {
         // Dust trickles down where they will come, and the place is marked.
         for (const x of tall.falls) {
           const top = run.hero.y - 760
@@ -376,7 +400,7 @@ export const tallboy: FurnitureLook = {
               .fill({ color: "#efe6ff", alpha: 0.75 * part })
           }
           marks
-            .ellipse(x, run.hero.y + 2, 40 * part, 10 * part)
+            .ellipse(x, landsAt(tall, x, run.hero.y), 40 * part, 10 * part)
             .stroke({ color: INK, width: 9 })
             .stroke({ color: WARNING, width: 5 })
         }
@@ -430,6 +454,7 @@ export const tallboy: FurnitureLook = {
         leaning.skew.x = Math.atan(
           (-lean * asideAt({ lean: 1 }, 0)) / FLOORS[0],
         )
+        before.skew.x = leaning.skew.x
         const isMine = (i: number) =>
           lord?.attack === "shuts" && now.which === i
         const isDangerous = lord?.mood === "windup" || lord?.mood === "strike"
