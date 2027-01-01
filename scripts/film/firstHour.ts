@@ -99,7 +99,7 @@ const fallen = (gold: number) => {
 const atFall = (gold: number) => (): Scene => {
   const { run, legacy } = fallen(gold)
   const screen = { name: "summary", run, hasLight: false, opened: [] } as const
-  return { game: gameWith(screen, legacy), steps: 180, step() {} }
+  return { game: gameWith(screen, legacy), steps: 180, paints: 9000, step() {} }
 }
 const atHeirs = (gold: number) => (): Scene => {
   const { legacy } = fallen(gold)
@@ -112,7 +112,12 @@ const atHeirs = (gold: number) => (): Scene => {
     },
   })
   game.step({ ...NO_BUTTONS, confirm: true })
-  return { game, steps: 90, step: (buttons) => game.step(buttons) }
+  return {
+    game,
+    steps: 90,
+    paints: 9000,
+    step: (buttons) => game.step(buttons),
+  }
 }
 
 export const firstHourFilms = {
@@ -129,7 +134,7 @@ export const firstHourFilms = {
   "first-hen-left": atHen(310, true),
   "first-hen-poor": atHen(20),
   "first-fall": atFall(161),
-  "first-fall-rich": atFall(976),
+  "first-rich": atFall(976),
   "first-heirs": atHeirs(161),
   "first-giant": () =>
     scene(
