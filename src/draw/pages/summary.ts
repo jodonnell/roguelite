@@ -301,7 +301,8 @@ const createTale = (run: Run, legacy: Legacy) => {
     grudge ??
     told ??
     feat ??
-    (seen === 1 ? "One room seen" : `${seen} rooms seen`)
+    // There is enough to be read where something was promised.
+    (run.vow ? null : seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const isFallen = ending === "fallen"
   const plainly = isFallen ? whatDidIt(run) : null
@@ -327,14 +328,18 @@ const createTale = (run: Run, legacy: Legacy) => {
         : []),
       ...(run.vow ? [createWord(run.vow)] : []),
       fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
-      fitTo(
-        say(more, 0, 0, {
-          ...bare,
-          size: grudge ? 26 : told ? 25 : 23,
-          color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
-        }),
-        WIDE,
-      ),
+      ...(more
+        ? [
+            fitTo(
+              say(more, 0, 0, {
+                ...bare,
+                size: grudge ? 26 : told ? 25 : 23,
+                color: grudge ? SEA : told ? BLUES[1] : feat ? SEA : PALE,
+              }),
+              WIDE,
+            ),
+          ]
+        : []),
     ],
     isFallen
       ? { top: 22, bottom: 178, gap: 1 }
