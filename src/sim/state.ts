@@ -25,6 +25,7 @@ import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
+import type { Lucky } from "./lucky/lucky"
 import type { LordDoor } from "./lordDoors"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
@@ -186,6 +187,8 @@ export type Run = {
   hunter: Hunter | null
   /** What that holds of the gold of those who went before. */
   hoard: Hoard
+  /** Who has the hat and the gold of the heir before, if anybody does: see `lucky/`. */
+  lucky: Lucky | null
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
   /** What it wears, and the blueprints that it has found. */

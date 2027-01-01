@@ -26,8 +26,10 @@ import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
 import { createGiveView } from "./give"
+import { createHasteView } from "./haste"
 import { createHeroView } from "./hero"
 import { createHomewardWords } from "./homeward"
+import { createBellWords } from "./hunter/bellWords"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
@@ -41,6 +43,7 @@ import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
+import { createLuckyView } from "./lucky/view"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
 import { createRecallsView } from "./revenge/recalls"
@@ -130,9 +133,11 @@ export const createView = (
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
+  const haste = createHasteView()
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
   const greeting = createGreetingView()
+  const lucky = createLuckyView()
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -207,6 +212,7 @@ export const createView = (
       draw: (_run, alpha) => effects.draw(alpha),
     },
     { view: foes.over },
+    { view: lucky.head },
     shots,
     createThornsView(hands.comfort),
     {
@@ -217,7 +223,12 @@ export const createView = (
     { view: tricks.behind },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
+    {
+      ...haste,
+      draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
+    },
     hero,
+    { view: lucky.carried },
     { view: foes.before },
     {
       view: worn.before,
@@ -247,8 +258,14 @@ export const createView = (
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     createLordSays(),
     { view: recalls.front },
+    {
+      view: lucky.said,
+      step: lucky.step,
+      draw: (now, alpha) => lucky.draw(now, alpha, hero.spots().back, seen),
+    },
     { view: folk.words },
     homeward,
+    createBellWords(hands),
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
@@ -281,15 +298,25 @@ export const createView = (
     hero.prepare(next)
   }
 
+  /**
+   * The run that is shown, for how many steps it was, and whether the hero has come into
+   * it from the part before. One may also go on with a run in the middle of it.
+   */
+  let shown: { run: Run | null; steps: number; isDeeper: boolean } = {
+    run: null,
+    steps: 0,
+    isDeeper: false,
+  }
   /** Since when a run waits for its first room, in milliseconds. */
   let waitsSince: number | null = null
   const isUnready = (screen: Screen) => {
-    const isNew = screen.name === "run" && screen.run.step === screen.run.began
+    const isNew =
+      screen.name === "run" && (screen.run !== shown.run || shown.steps <= 1)
     if (!isNew) {
       waitsSince = null
       return false
     }
-    const isDeeper = screen.run.began > 0
+    const { isDeeper } = shown
     if (waitsSince === null && isDeeper) prepare(screen.run)
     waitsSince ??= performance.now()
     const waited = performance.now() - waitsSince
@@ -315,7 +342,12 @@ export const createView = (
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
       gifts.bring(now, screen.bought)
-      if (now.step - now.began <= 1) {
+      if (now !== shown.run) {
+        const isDeeper = shown.run !== null && shown.run.passing !== null
+        shown = { run: now, steps: 0, isDeeper }
+      }
+      shown.steps += 1
+      if (shown.steps <= 2) {
         veil.alpha = 1
         turns.begin()
       }

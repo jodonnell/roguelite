@@ -184,3 +184,37 @@ describe("whoever spits from afar", () => {
     expect(new Set(heights)).toEqual(new Set([0]))
   })
 })
+
+it("nobody comes along to where there is no room for the hero", () => {
+  const LOW = `
+################################
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+##################.............#
+#..............................#
+#..................c...........#
+################################
+################################
+################################
+`
+  const plan = readPicture({ picture: LOW })
+  for (let seed = 0; seed < 40; seed += 1) {
+    const room = createRoom(plan, [], 0)
+    room.boldness = 1
+    const at = { away: 3, gone: MANY_GONE, isCrowded: false }
+    addCompany({ random: seedRandom(seed) }, room, plan, at)
+    expect(room.foes.length).toBeGreaterThan(1)
+    for (const { x, kind } of room.foes) {
+      if (!kindOf(kind).flies) expect(x).toBeGreaterThan(18 * CELL)
+    }
+  }
+})

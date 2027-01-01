@@ -8,7 +8,7 @@ import { createPart, preloadGlass } from "../glass/part"
 import type { QuirkLook } from "./look"
 
 /** It is as large as what it hits: 62 from side to side. */
-const stone: Glass = [
+export const stone: Glass = [
   {
     points: [
       -28, -20, -9, -31, 16, -28, 31, -9, 27, 18, 8, 31, -20, 26, -31, 4,

@@ -43,6 +43,15 @@ describe("a moving body", () => {
     expect(body.y).toBe(floor)
   })
 
+  it("stops at a wall however fast it is flung, and stays out of that", () => {
+    const thick = gridOf("......##", "......##", "########")
+    for (const speed of [0.5, 1.2, 2, 3.5]) {
+      const body = { ...bodyIn(3, 1), vx: speed * CELL }
+      expect(moveFor(6, body, thick)).toBe(true)
+      expect(body.x + body.width / 2).toBe(6 * CELL)
+    }
+  })
+
   it("isn't put through what it is stuck in when it goes the other way", () => {
     const body = { ...bodyIn(4, 3), vx: -1 }
     // Its right side is in the wall.

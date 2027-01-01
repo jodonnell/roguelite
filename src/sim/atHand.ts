@@ -3,6 +3,7 @@ import { BUNDLE_FALLS, hasSoldOut } from "./finds/offers"
 import type { Guest } from "./folk/folk"
 import { folkOf } from "./folk"
 import { BASKET_WITHIN, wayHomeIn } from "./homeward"
+import { bellIn } from "./hunter/bell"
 import type { Piece } from "./furniture/piece"
 import { type Lectern, READ_WITHIN } from "./lecterns"
 import type { Run } from "./state"
@@ -18,11 +19,14 @@ type Place = Readonly<{ x: number; y: number }>
 const BUNDLE_WITHIN = 75
 const SELLER_WITHIN = 130
 const TALKS_WITHIN = 150
+const BELL_WITHIN = 84
 
 /** What is near, in the order in which up is for it. */
 type AtHand = Readonly<{
   /** The way home, where nothing else is as near. Up is for nothing else then. */
   basket?: Piece
+  /** The bell of the hunter, which hangs in no room with a way home, by the same rule. */
+  bell?: Piece
   bundle?: Bundle
   /** She has her umbrella open, and something to sell. */
   seller?: Seller
@@ -52,7 +56,7 @@ const guestBy = (run: Run): Guest | undefined =>
     )
     .sort(nearestFirst(run))[0]
 
-/** All that up is for but the way home. */
+/** All that up is for but the way home and the bell. */
 const thingsAtHand = (run: Run): AtHand => {
   const { at, finds } = run
   const { lecterns } = run.rooms[at]
@@ -86,11 +90,18 @@ const thingsAtHand = (run: Run): AtHand => {
 /** What the hero is near enough to, for up to do something with it. */
 export const atHand = (run: Run): AtHand => {
   const others = thingsAtHand(run)
-  const basket = run.homeward.ride ? undefined : wayHomeIn(run)
-  if (!basket || run.ending || !isBy(run, basket, BASKET_WITHIN)) return others
+  if (run.ending) return others
   const { bundle, seller, lectern, guest } = others
-  const isNearest = [bundle, seller, lectern, guest].every(
-    (one) => !one || awayOf(run, basket) < awayOf(run, one),
-  )
-  return isNearest ? { basket, opens: false } : others
+  const isNearest = (piece: Piece, within: number) =>
+    isBy(run, piece, within) &&
+    [bundle, seller, lectern, guest].every(
+      (one) => !one || awayOf(run, piece) < awayOf(run, one),
+    )
+  const basket = run.homeward.ride ? undefined : wayHomeIn(run)
+  if (basket && isNearest(basket, BASKET_WITHIN)) {
+    return { basket, opens: false }
+  }
+  const bell = bellIn(run)
+  if (bell && isNearest(bell, BELL_WITHIN)) return { bell, opens: false }
+  return others
 }

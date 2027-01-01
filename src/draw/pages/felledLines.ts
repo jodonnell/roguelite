@@ -1,5 +1,5 @@
 import { champions } from "@/src/sim/champions"
-import type { Feller } from "@/src/sim/feller"
+import type { Feller, HarmfulFind, HarmfulQuirk } from "@/src/sim/feller"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { CandleName } from "@/src/sim/candles"
 import type { FurnitureName } from "@/src/sim/furniture"
@@ -111,6 +111,15 @@ const BY_CANDLE: Partial<Record<CandleName, string>> = {
   lastWord: "# had as good as won. The Last Word thought otherwise.",
 }
 
+const BY_QUIRK: Record<HarmfulQuirk, string> = {
+  birthday: "# unwrapped one present too many. It went bang.",
+  giantSteps: "# walked like a giant, and the roof agreed.",
+}
+
+const BY_FIND: Record<HarmfulFind, string> = {
+  tickingParcel: "Nobody had sent the parcel. # was in when it came.",
+}
+
 const templateOf = (by: Feller | null): string => {
   switch (by?.type) {
     case "foe": {
@@ -126,6 +135,10 @@ const templateOf = (by: Feller | null): string => {
       return BY_TRAP[by.kind] ?? `# was caught by the ${traps[by.kind].name}.`
     case "candle":
       return BY_CANDLE[by.kind] ?? "# had lit one candle too many."
+    case "quirk":
+      return BY_QUIRK[by.kind]
+    case "find":
+      return BY_FIND[by.kind]
     case "spikes":
       return "A hedge of spikes got #. It hadn't even moved."
     case undefined:

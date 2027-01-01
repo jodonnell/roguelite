@@ -12,6 +12,12 @@ import { createPart } from "../glass/part"
 
 const SIZE = 0.215
 const APART = 50
+/** From the fourth on they overlap like cards in a hand, with the newest on top. */
+const WHOLE = 3
+const OVERLAP = 18
+/** Where each of them lies, from 0. */
+const placeOf = (i: number) =>
+  Math.min(i, WHOLE - 1) * APART + Math.max(0, i - WHOLE + 1) * OVERLAP
 const POP_SECONDS = 0.7
 
 export const createCarriedPrints = () => {
@@ -26,7 +32,7 @@ export const createCarriedPrints = () => {
     for (const child of sheets) child.destroy({ children: true })
     sheets = prints.map((item, i) => {
       const sheet = createPart(printOf(item)).view
-      sheet.x = i * APART
+      sheet.x = placeOf(i)
       return sheet
     })
     view.addChild(ring, ...sheets)
@@ -37,7 +43,7 @@ export const createCarriedPrints = () => {
   return {
     view,
     /** How much room they take. */
-    wide: () => shown.length * APART,
+    wide: () => (shown.length > 0 ? placeOf(shown.length - 1) + APART : 0),
     draw({ heir, gear: { prints } }: Run, seconds: number) {
       if (shown !== prints) show(prints, shownFor === heir)
       shownFor = heir
@@ -51,7 +57,7 @@ export const createCarriedPrints = () => {
       ring.clear()
       if (part >= 1 || sheets.length === 0) return
       ring
-        .circle((sheets.length - 1) * APART, 0, 20 + 60 * part)
+        .circle(placeOf(sheets.length - 1), 0, 20 + 60 * part)
         .stroke({ color: BLUES[1], width: 9 * (1 - part), alpha: 1 - part })
     },
   }

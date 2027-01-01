@@ -2,6 +2,7 @@ import type { PointData, Text } from "pixi.js"
 import { hasQuirk } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import type { Corner } from "./hud/clear"
+import { rumor } from "./lucky/lines"
 import { STAGE_WIDTH } from "./stage"
 import { createMoments } from "./story/moments"
 import { createTeller } from "./story/teller"
@@ -32,7 +33,7 @@ type Story = Readonly<{
   step: (run: Run, seen: Corner) => void
 }>
 
-/** Tells the tale of an heir who is a storyteller. */
+/** Tells who has the hat of the last heir, and the tale of an heir who is a storyteller. */
 export const createStory = (): Story => {
   const view = words("", PLACES[0].x, PLACES[0].y, {
     size: 36,
@@ -45,21 +46,31 @@ export const createStory = (): Story => {
   /** For how long it is still to be read, and to wait for its turn. */
   let left = 0
   let waits = 0
+  let isRumor = false
+  let heard: Run | null = null
+  /** What everybody is told as they set out, if there is anything. */
+  const rumorOf = (run: Run) => {
+    if (heard === run) return ""
+    heard = run
+    const { lucky, past } = run
+    if (!lucky || past) return ""
+    return rumor({ ...lucky, kind: lucky.foe.kind }, lucky.random)
+  }
   return {
     view,
     step(run, seen) {
-      if (!hasQuirk(run.heir, "storyteller")) {
-        view.visible = false
-        return
-      }
-      const next = momentOf(run)
+      const heardNow = rumorOf(run)
+      const isTeller = hasQuirk(run.heir, "storyteller")
+      const next = heardNow || (isTeller && momentOf(run))
       if (next) {
+        isRumor = !!heardNow
         line = next
         left = LEAST_STEPS + line.length * STEPS_PER_LETTER
         waits = WAITS_STEPS
       }
       const isWaiting = left > 0 && waits > 0
-      const isTold = isWaiting && turns.ask("story", "joke", line)
+      const isTold =
+        isWaiting && turns.ask("story", isRumor ? "find" : "joke", line)
       const ways = openWays(run)
       const isFine = (place: PointData) =>
         isClear(boxAt(place, view), ways, seen)

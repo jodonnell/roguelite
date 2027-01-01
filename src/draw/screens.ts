@@ -8,7 +8,10 @@ import { createDailyPage } from "./pages/daily"
 import { createEndingPage } from "./pages/ending"
 import { createGatePage } from "./pages/gate"
 import { createHeirsPage } from "./pages/heirs"
+import { isOutside } from "@/src/session/belfry"
+import { createBelfryPage } from "./pages/belfry"
 import { createBindingsPage } from "./pages/bindings"
+import { createHomecomingPage } from "./pages/homecoming"
 import { createOpeningPage } from "./pages/opening"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
@@ -52,6 +55,7 @@ const TURN_SECONDS = 0.3
 type PageName =
   | Exclude<Screen["name"], "run">
   | "pause"
+  | "homecoming"
   | "passage"
   | "cards"
   | "options"
@@ -60,7 +64,14 @@ type PageName =
 const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
 
 /** There is nothing to choose on these: a click anywhere goes on. */
-const TURNED: readonly PageName[] = ["opening", "ending", "summary", "daily"]
+const TURNED: readonly PageName[] = [
+  "opening",
+  "belfry",
+  "homecoming",
+  "ending",
+  "summary",
+  "daily",
+]
 
 /** What each page can lead to. All others needn't be on the graphics card. */
 const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
@@ -73,13 +84,15 @@ const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
   summary: ["heirs"],
   chronicle: ["title"],
   daily: ["title"],
+  belfry: ["homecoming"],
+  homecoming: ["ending", "summary"],
   ending: ["summary"],
   pause: ["options"],
   options: ["bindings"],
   bindings: ["options"],
   cards: [],
   passage: [],
-  "ending run": ["summary", "ending", "daily"],
+  "ending run": ["summary", "belfry", "homecoming", "daily"],
 }
 /** These come up in the middle of a run, and at once. */
 const AT_HAND: readonly PageName[] = ["pause", "cards"]
@@ -101,6 +114,9 @@ const isBetween = ({ passing, step, began }: Run) =>
   passing !== null || (step > 0 && step === began)
 
 const pageOf = (screen: Screen): PageName | null => {
+  if (screen.name === "belfry") {
+    return isOutside(screen.tale, screen.steps) ? "homecoming" : "belfry"
+  }
   if (screen.name !== "run") return screen.name
   if (screen.isPaused) return "pause"
   if (isBetween(screen.run)) return "passage"
@@ -118,6 +134,8 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     summary: createSummaryPage(hands),
     gate: createGatePage(hands),
     passage: createPassagePage(),
+    belfry: createBelfryPage(hands),
+    homecoming: createHomecomingPage(hands),
     ending: createEndingPage(hands),
     chronicle: createChroniclePage(hands),
     daily: createDailyPage(hands),

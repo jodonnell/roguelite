@@ -77,6 +77,23 @@ describe("the chest of a treasure room", () => {
     expect(run.finds.bundles).toHaveLength(1)
   })
 
+  it("has none in the first part once a hall has left one", () => {
+    const run = atChest()
+    run.finds.hasFirst = true
+    play(run, { attack: true }, 1)
+    playUntil(run, () => run.rooms[run.at].props.length === 0, {}, 60)
+    play(run, {}, 5)
+    expect(run.finds.bundles).toEqual([])
+  })
+
+  it("has one further in, whatever a hall has left", () => {
+    const run = atChest()
+    run.part = 1
+    run.finds.hasFirst = true
+    breakChest(run)
+    expect(run.finds.bundles).toHaveLength(1)
+  })
+
   it("isn't opened from afar", () => {
     const run = atChest()
     breakChest(run)

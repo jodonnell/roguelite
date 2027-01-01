@@ -50,6 +50,7 @@ import type { Hoard } from "@/src/sim/hunter/hoard"
 import type { Remembered } from "@/src/sim/revenge/memory"
 import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
+import type { Luck } from "@/src/sim/lucky/luck"
 import type { Run } from "@/src/sim/state"
 import type { GameEvent } from "@/src/sim/events"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -309,6 +310,8 @@ export type Setting = Readonly<{
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
   hasLures?: boolean
+  /** Who felled the last heir, and what it has of that one. */
+  luck?: Luck
   /** What the hunter has of the gold of the family. */
   hoard?: Hoard
   remembered?: Remembered
@@ -341,6 +344,7 @@ export const startWith = ({
   known,
   hoard,
   remembered,
+  luck,
 }: Setting): Run => {
   const only = boss ? partOfLord(boss) : -1
   return startRun({
@@ -353,6 +357,7 @@ export const startWith = ({
     candles,
     hoard,
     remembered,
+    luck,
     gear: { worn, known: prints },
     // One that isn't open yet would never be found.
     ...(boss ? {} : { gone, left, known, isNew }),
@@ -585,6 +590,10 @@ export const playRun = (setting: Setting) => {
   }
   return { run, result, first }
 }
+
+/** To see what the lucky one gives a family, it can be left at home: `NO_LUCKY=1`. */
+const luckNow = ({ luck }: Legacy): Luck | undefined =>
+  process.env.NO_LUCKY ? undefined : luck
 
 /** Longer than anybody takes to clear a room. */
 const LONGEST_VISIT = 100 * 60
@@ -930,6 +939,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       left: leftOf(legacy),
       hoard: legacy.hoard,
       remembered: legacy.remembered,
+      luck: luckNow(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
     })
@@ -980,6 +990,7 @@ export const playLegacy = (
       known: gone > 0 ? legacy.folk : undefined,
       hoard: legacy.hoard,
       remembered: legacy.remembered,
+      luck: luckNow(legacy),
       boss,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
@@ -1047,6 +1058,7 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       gone,
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
+      luck: luckNow(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),

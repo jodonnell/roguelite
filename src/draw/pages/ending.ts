@@ -1,6 +1,5 @@
 import { Container } from "pixi.js"
 import { candleNames } from "@/src/sim/candles"
-import type { EndingPart } from "@/src/sim/endings"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { mix } from "@/src/draw/between"
 import { createPerson } from "@/src/draw/candles/person"
@@ -55,18 +54,8 @@ type Told = Readonly<{
   isMorning?: boolean
 }>
 
-/** The end of the story, in three parts. */
-const PARTS: Readonly<Record<EndingPart, Told>> = {
-  1: {
-    title: "Five more minutes",
-    lines: [
-      "The bell is quiet. The castle yawns, turns over, and pulls the hills up to its chin.",
-      "It has walked about in the night for a hundred years. It cannot sleep, you see.",
-      "Somebody ought to leave a candle at the gate.",
-    ],
-    looks: ["sleepy", "awake", "awake"],
-    candles: 1,
-  },
+/** The last two parts of the end of the story. The first is told in the belfry. */
+const PARTS: Readonly<Record<2 | 3, Told>> = {
   2: {
     title: "What was under the bed",
     lines: [
@@ -163,13 +152,11 @@ export const createEndingPage = (hands: Hands): Page => {
       }
       const names = Object.keys(heroes) as HeroName[]
       const { hero } = screen.run.heir
-      // At first there is only the one who won. For the last part all come.
+      // For the last part all come.
       const here =
-        screen.part === 1
-          ? [hero]
-          : screen.part === 2
-            ? [hero, ...names.filter((name) => name !== hero)].slice(0, 3)
-            : names.slice(0, PLACES.length)
+        screen.part === 2
+          ? [hero, ...names.filter((name) => name !== hero)].slice(0, 3)
+          : names.slice(0, PLACES.length)
       here.forEach((name, i) => {
         const { x, y } = PLACES[i]
         const one = drawHero(name)

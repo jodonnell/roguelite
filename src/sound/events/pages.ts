@@ -1,6 +1,7 @@
 import { pageSounds, turnPage } from "../pages/turns"
 import { glow } from "../glass"
 import { chime, chimes, thump } from "../materials"
+import { belfrySounds } from "../pages/belfry"
 import { flyLight, landLight } from "../pages/light"
 import { purchase } from "../pages/purchase"
 import { pitchOf } from "../scale"
@@ -50,6 +51,7 @@ export const soundsOfPages: Sounds = {
   },
   lightLeft: (synth) => flyLight(synth),
   lightCame: (synth, { hasWon }) => landLight(synth, hasWon),
+  belfry: (synth, { what, lit }) => belfrySounds[what]?.(synth, lit),
   setOut(synth) {
     thump(synth, 60, 0.4, 0.3)
     chimes(synth, ["D4", "A4", "E5"], 0.14, 0.17, 1.2)

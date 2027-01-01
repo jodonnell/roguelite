@@ -1,6 +1,6 @@
 import { forget } from "./revenge/memory"
 import { middleOf } from "@/src/sim/body"
-import { boxOf, type Direction, overlaps } from "./body"
+import { boxOf, type Direction, isClear, overlaps } from "./body"
 import { moveOut } from "./candles/lodger"
 import { hasLastWord } from "./candles/lastWord"
 import { payOf } from "./candles/soreLoser"
@@ -17,12 +17,14 @@ import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
 import { breakRide } from "./homeward"
 import { takesHit } from "./gear/powers"
-import { hasSpikes } from "./grid"
+import { hasSpikes, isStoneAt } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
 import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
+import { fellLucky } from "./lucky/beaten"
+import { healthAfter, isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
@@ -163,6 +165,8 @@ export const hurtHero = (
     y: hero.y,
     damage: lost,
     foe: foeBehind(run, by)?.id,
+    by: fellerBy(by),
+    ...(typeof by === "object" && "shot" in by && { shot: by.shot.look }),
   })
   tellHurt(run, harm)
   tellWounded(run, before - hero.health)
@@ -187,6 +191,10 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
     const apart = (foe.width - part.width) / Math.max(1, count - 1)
     part.homeX = foe.homeX - (foe.width - part.width) / 2 + i * apart
     part.homeY = foe.homeY
+    // Beside a slope or a wall there isn't always room for all of them next to each other.
+    const home = { ...part, x: part.homeX, y: part.homeY }
+    const isUnder = isStoneAt(room.grid, home.x, home.y - 1)
+    if (isUnder || !isClear(home, room.grid)) part.homeX = foe.homeX
     part.vx = direction * (i + 1) * SPLIT_APART
     part.vy = -SPLIT_UP
     part.stunSteps = STUN_STEPS
@@ -202,6 +210,10 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 const fell = (run: Run, foe: Foe, direction: Direction) => {
   if (isHunter(foe)) {
     fellHunter(run, foe)
+    return
+  }
+  if (isLuckyOne(foe)) {
+    fellLucky(run, foe)
     return
   }
   if (hasLastWord(run, foe)) return
@@ -331,7 +343,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit
-  foe.health -= lossOf(run, dealt)
+  foe.health = healthAfter(foe, lossOf(run, dealt))
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -382,7 +394,10 @@ export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   const { isBoss, yields, isOutOfReach } = natureOf(foe)
   if (isOutOfReach?.(foe)) return false
   const through = (isBoss && yields?.(foe, "knack")) || 1
-  foe.health -= lossOf(run, damage * Math.max(LEAST_STING, through))
+  foe.health = healthAfter(
+    foe,
+    lossOf(run, damage * Math.max(LEAST_STING, through)),
+  )
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }
@@ -405,7 +420,7 @@ export const touchFoes = (run: Run) => {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
     const { touch, steals, isHarmless } = natureOf(foe)
-    if (isHarmless?.(foe) || foe.isAsleep) continue
+    if (isHarmless?.(foe) || foe.isAsleep || isOnTheRun(foe)) continue
     if (foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })

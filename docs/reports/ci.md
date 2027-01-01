@@ -8,6 +8,7 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
 - **At GitHub**, five jobs side by side: three parts of the unit tests, the last with lint, types and such
   (`npm run check:code`), and two halves of the browser tests. Chromium comes without
   `--with-deps`, which only added fonts, so it needs no cache.
+  On `main` and `start`, a sixth job asks first whether this very commit has passed already, and then none of the five runs.
 - `npm run clashes`: which branches clash with `main` and with each other, and in which files. 378 pairs took 1.1 s.
   With one or two names, file by file. `npm run clashes try a b` joins them in a folder of its own and runs lint, types and
   tests there. Five pairs were merged for real, and the same files clashed. Two branches that merged without a clash, but
@@ -71,6 +72,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
 | 4 | a94f8a30 | 6810 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
 | 6 | 6c0914dc | 9005 | 134 to 159 s; 211 s on a slow day | the run through the castle, what the browser tests paint and draw, the search of rooms |
+| 7 | 4567aa0a | 11955 | 137 and 173 s, and next to nothing for a commit that has passed; 214 to 377 s before | testing the same commit twice, the thoughts of the bots, castles drawn again and again, bots that hold on to chance |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -101,6 +103,79 @@ tester's files in one process, the long runs and the rooms in twice as many file
 **Gentle outside of GitHub:** on four cores, all unit tests keep 2.2 of them busy, and take 70 s instead of 45. On more cores
 it is less than half. The browser tests run one at a time, at a low priority: one browser alone can fill four cores, as it
 draws without a graphics card, so half of them can't be promised there. I couldn't try it on the computer that froze.
+
+### Round 7
+
+581 commits had come since, with 11,917 tests. The last six runs on `main` took 214, 301, 255, 336, 219 and 377 s.
+
+**The same commit isn't tested twice.** In each of the last 25 batches, `main` got the very commit that had passed as `claude/joined`,
+was tested again for 4 to 6 minutes before it was deployed, and then a third time as `start`. Now a job named `passed` asks GitHub first
+(`scripts/passed.mjs`), on `main` and `start` only, and takes 4 s.
+
+- It goes by the commit, not only by its tree. The same commit has the same tree, and the same history too, in which `big-files` looks
+  for what is too large.
+- All is tested if in doubt: if a run of this commit ever failed, was stopped, is still going on or had its tests skipped, or if GitHub
+  doesn't answer, or not with all of it. `test/scripts/passed.test.ts` has each of these.
+- Asked about real commits, it lets 3728c8e4 go on, and has 135423ea and ae559d48 tested, which failed once each, and an empty
+  "Done:", whose tests were skipped.
+- It works only if `main` is moved to the very commit that was tested. A new merge commit is tested in full.
+- **For a person to decide:** `scripts/deploy.sh` runs all checks once more on the computer. I left it alone.
+
+**The unit tests** took 1041 s of a processor, and take 772, with the same tests:
+
+| Files | Before | After | What was slow |
+| --- | --- | --- | --- |
+| The Stenotaph, now in two files | 76.6 | 62.8 | `structuredClone`, each time a bot thinks ahead. `test/bot/clone.ts` does it in a third to a fifth of the time |
+| The Hundredwight | 55.3 | 41.0 | the same |
+| Nobody is hurt without being to blame (unhurt) | 128.0 | 99.6 | the same |
+| Absurd pairs of finds | 33.9 | 13.5 | a castle was drawn for each. Each is drawn once for a file now, and copied |
+| The siege | 24.5 | 8.5 | 8 times `expect` after each step |
+| The castles of the quirks | 122.0 | 132.7 | see below |
+
+- The bots do the same as before, to the step. Their ways through all rooms, and through 225 places in all that were compared, are the
+  same too, and are found in half of the time: furniture is put back only if somebody came down on it.
+- Tests that compare two runs of one seed still have both drawn (`drawRun`).
+
+**Holding on to chance.** Both failures on `main` were chance: a bot took more than its 60 s of a processor, 70.9 s as a foxglove
+against the Hundredwight (ae559d48), and 61.0 s as a warhorse in a castle (135423ea). Lists named `BEGINS_AT` said with which
+castle or fight each begins, and had to be mended whenever castles were drawn in another way. They are gone.
+
+- Bots win 278 of 288 fights against the two lords, each of the 18 pairs the first. So fights begin with the first, and up to 4 are tried.
+- They win 123 of 140 castles. The others aren't lost: the bot gets stuck in a room. With `holeInPocket` that is every other castle. So
+  each begins with the first and has 6, where it had 3 that were picked by hand from many more. That costs the 11 s above. The longest
+  takes 20 of its 60 s.
+
+**How it is shared out.** `longFiles.ts` has true times again. The Stenotaph's one file took 189 of the 192 s of its job on a slow
+machine, so it is two. The browser halves took 91 and 46 s, and take 67 and 77: the first gets a third of the tests, as it has the long
+runs (`PWTEST_SHARD_WEIGHTS`, which Playwright doesn't document. Without it the halves are uneven, but nothing is left out).
+
+| At GitHub, in seconds | checks 1 | 2 | 3 | browser 1 | 2 | All |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before, 3728c8e4 | 208 | 211 | 149 | 131 | 73 | 219 |
+| After, the same rules | 122 | 122 | 133 | 104 | 57 | 137 |
+| After, with 4567aa0a | 123 | 135 | 139 | 78 | 89 | 173 |
+
+(The machines there differ by up to half, so each is one sample.)
+
+**Here:** `npm run prettier` threw the cache of the formatter away, as it ran without one, and the next `check` took 24 s longer. It
+keeps it now: 3.5 s. With half of four cores free, `npm run check` takes about 7 minutes, and by my reckoning took a third longer before, by the time
+of a processor. `npm run test:changed` runs 1 to 7 files for a change in the drawing, the sound or the session, but 482 of 516 for a
+foe: nearly all tests play with all of the rules. Name the tests then, as in `npx vitest run biter`, and let GitHub run the rest.
+
+**Broken on purpose,** each once in a copy, and each was caught:
+
+| Broken | Caught by |
+| --- | --- |
+| A quirk leaves hardly any jump | the castles of the quirks |
+| The Hundredwight has ten times the health | all nine heroes |
+| The Stenotaph has ten times the health | the angler, who was the one tried |
+| Chance from outside in how a castle is drawn | the tests of the same seed: runs, champions, secrets |
+| A shut gate lets everybody through | 67 tests of the siege |
+| Finds stop time for long | 529 of the absurd pairs |
+| A find keeps the hero safe for ever | 33 of them, all that it is in |
+| A file of tests changes what a run begins with | the next file, unless drawn runs are forgotten, as they are |
+
+Not done, as it saves less than it costs: a fourth machine for the unit tests, and giving castles up sooner when a bot is stuck.
 
 ### Round 6
 

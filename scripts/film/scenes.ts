@@ -42,6 +42,7 @@ import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
 import { blueprintScenes } from "./blueprints"
 import { chase } from "./chase"
+import { belfryFilms } from "./belfry"
 import { candleFilms } from "./candles"
 import { clearedFilms } from "./clearing"
 import { bargainScenes } from "./bargains"
@@ -59,6 +60,8 @@ import { tollcrabFilms } from "./tollcrabAgain"
 import { stenotaphFilms } from "./stenotaph"
 import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
+import { heapFilms } from "./heaps"
+import { luckyFilms } from "./luckyOne"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -67,6 +70,8 @@ export type Scene = Readonly<{
   steps: number
   /** So many steps go by before the film begins. */
   skips?: number
+  /** For so many ms its page is painted before the film begins. */
+  paints?: number
   /** It shows the first steps of an heir, that begin in the dark. */
   isFirst?: boolean
   /** Danger is told by its shape too. */
@@ -1200,6 +1205,8 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-carousel": () => horseWith("carouselTicket"),
   "horse-fork": () => horseWith("toastingFork"),
   "horse-air": () => horseWith("weathervaneShoe", 34),
+  ...heapFilms,
+  ...luckyFilms,
   ...belowStairs,
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
@@ -1235,6 +1242,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...clearedFilms,
   last: () => fallOf("candleback", true),
   deeper,
+  ...belfryFilms,
   homeward: () => basket({ steps: 400 }),
   "homeward-first": firstWayHome,
   "homeward-hit": () =>

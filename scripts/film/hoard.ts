@@ -224,10 +224,10 @@ export const hoardFilms = {
         { name: "run", run, isPaused: false, bought: [] },
         { ...createLegacy(1), hasMetHunter: true },
       ),
-      steps: 330,
+      steps: 390,
       skips: 20,
       step(buttons, at) {
-        stepRun(run, { ...buttons, attack: at >= 40 && at < 43 })
+        stepRun(run, { ...buttons, up: at >= 100 && at < 103 })
       },
       before() {
         enterRoom(run, room, run.castle.rooms[room].exits[0].door)

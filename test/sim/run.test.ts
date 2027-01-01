@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { newRun, play, playUntil } from "./play"
+import { drawRun, newRun, play, playUntil } from "./play"
 
 const doorAt = (run: Run, side: Side) =>
   run.rooms[run.at].doors.find((door) => door.side === side)
@@ -73,7 +73,7 @@ describe("a run", () => {
 
   it("goes the same way again with the same seed and buttons", () => {
     const replay = () => {
-      const run = newRun({ seed: 9 })
+      const run = drawRun({ seed: 9 })
       play(run, { right: true }, 100)
       play(run, { right: true, jump: true }, 200)
       return run
