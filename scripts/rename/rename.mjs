@@ -226,6 +226,7 @@ const pathFrom = (file, text) => {
   for (const end of ["", ".ts", "/index.ts"]) {
     const old = relative(root, base + end)
     if (!moved.has(old)) continue
+    if (moved.get(old) === old && moved.get(file) === file) return text
     const to = end ? moved.get(old).slice(0, -end.length) : moved.get(old)
     if (text.startsWith("@/")) return `@/${to}`
     const path = relative(dirname(moved.get(file)), to)
@@ -254,7 +255,7 @@ const textOf = (file, node) => {
 }
 const nameOf = (file, node) => {
   const { text } = node
-  if (own[text])
+  if (Object.hasOwn(own, text))
     return file.startsWith("scripts/") && text === "relative" ? text : own[text]
   if (isFamily && /famil/i.test(text))
     return familyOf(text, file, () => typeOf(node))

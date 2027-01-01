@@ -27,7 +27,8 @@
     "test/bot/pages.ts",
     "scripts/speed/probe.js",
     "scripts/solid/room.ts",
-    "scripts/words/kinds.ts"
+    "scripts/words/kinds.ts",
+    "scripts/rename/rename.mjs"
   ],
   "ignore": ["docs/art/**"],
   "ignoreBinaries": ["tailscale", "ffmpeg"]
