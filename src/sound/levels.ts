@@ -163,6 +163,7 @@ const TURNED_DOWN: Readonly<Record<string, number>> = {
   "antic rodomontade strikes": 0.6,
   "antic sockdolager bursts": 0.6,
   "foeStrike hushpuppet": 0.65,
+  "furniture chimneyPot puffs": 0.6,
   "knack bellguard broke": 0.8,
   "knack bellguard ring": 0.75,
   "knack grandmother riposte": 0.5,
@@ -170,6 +171,7 @@ const TURNED_DOWN: Readonly<Record<string, number>> = {
   "knack magpie stole": 0.65,
   "knack miller boom": 0.75,
   "knack warhorse fullTilt": 0.75,
+  "upgrade luckyPenny lucky": 0.65,
 }
 
 /** How loud a cue is, as a part of what its sound says. */
@@ -177,6 +179,10 @@ export const levelOf = (cue: Cue): number => {
   switch (cue.type) {
     case "knack":
       return TURNED_DOWN[`knack ${cue.hero} ${cue.what}`] ?? 1
+    case "furniture":
+      return TURNED_DOWN[`furniture ${cue.piece} ${cue.what}`] ?? 1
+    case "upgrade":
+      return TURNED_DOWN[`upgrade ${cue.upgrade} ${cue.what}`] ?? 1
     case "antic":
       return TURNED_DOWN[`antic ${cue.foe} ${cue.what}`] ?? 1
     case "foeStrike":
