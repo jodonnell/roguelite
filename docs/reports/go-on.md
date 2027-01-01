@@ -12,7 +12,8 @@ chooses to begin anew is asked once, in plain words: to give the run up counts a
 - What was found after the last door lies there again. What a window or the soup taught since is learned again, not twice.
 - **Cost:** 65 to 90 KB. To write and store it takes 2.3 ms here, 3.3 ms at half this speed and 6.5 ms at a quarter of it.
 - **Tested** with 63 pairs of runs, one of them kept and read back, equal step by step to the end: all parts, heroes, weapons and
-  knacks, finds, gear, basket, siege, hunter and lords. 400 more by chance were equal too. Also by pad, mouse and keys in a browser.
+  knacks, finds, gear, basket, siege, hunter and lords. 350 more by chance were equal too. Also by pad, mouse and keys in a browser.
+- **Joined** with boss-memory or small-mends, all tests pass; with lucky-one, all that had failed there, and the 63 pairs.
 
 ## For AGENTS.md
 
