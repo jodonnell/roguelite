@@ -29,3 +29,10 @@ for half a minute of game time in a browser without an error. Nothing had to be 
 - **grind-prints:** a blueprint you find rides on your back for all to see, and trembles when you may lose it. At home the wardrobe says what a
   piece changes in a fight, such as "Candleback needs 5 hits to fell you, not 4", and it is made with three knocks of a hammer.
   - _Doubt:_ bots now bring one home every second run instead of nearly every run, once they have the first. That may feel slow.
+- **part-3, Under the Roof:** the house in the attic has real stairs and solid floors now, and three more halls have their way out up high, so that
+  one climbs instead of running through. Three pairs of foes do something together, such as two rackets that play with you as the net.
+  - _Changed:_ a hat that hangs from a foe and a foe with a fright both lean. Now both do.
+  - _Doubt:_ bots that only run still get through. Whether the low floors of the house feel close, only a person can tell.
+- **tidy-draw:** nothing that you see or hear. Many things that were drawn in their own way in each file are drawn in one way now.
+
+![The house in the attic, before and after](../shots/joins/2-house-in-the-attic.jpg)
