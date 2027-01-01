@@ -355,6 +355,22 @@ const moves: Partial<Moves> = {
     { windup: enGarde(-0.24), cuts: [thrust(0.14, 0.84)], ease: lunge },
   ],
   knack,
+  // How dare they! Her back stays straight, and a hand goes to her hair.
+  hurt: {
+    lean: -0.26,
+    tall: 1.03,
+    bodyX: -10,
+    helmX: -5,
+    helmTurn: -0.08,
+    ...hold(70, -64, -0.5),
+    farHandX: -38,
+    farHandY: -136,
+    nearLegX: 30,
+    nearLegY: -6,
+    nearLegTurn: -0.6,
+    farLegX: -10,
+    farLegTurn: 0.1,
+  },
   slammed: {
     lean: 0.06,
     bodyY: 6,

@@ -222,6 +222,21 @@ const moves: Partial<Moves> = {
     farLegY: -8,
     farLegTurn: 0.3 + Math.sin(time * 0.4) * 0.3,
   }),
+  // The hive pulls her over backwards, and she rows with both arms.
+  hurt: {
+    lean: -0.46,
+    tall: 0.96,
+    bodyY: 4,
+    helmTurn: 0.06,
+    ...hold(72, -96, -1.05),
+    farHandX: -50,
+    farHandY: -128,
+    nearLegX: 32,
+    nearLegY: -14,
+    nearLegTurn: -0.9,
+    farLegX: 0,
+    farLegTurn: -0.35,
+  },
   // As if a hundred bees had her by the collar.
   dashing: {
     lean: 0.34,
@@ -500,7 +515,7 @@ const helm: Glass = [
           spot(round(x, -11, 9, 7), "#f0685a", { strength: 0.55, soft: 7 }),
         ),
         // A smile that goes up to her cheeks.
-        line([2, -7, 11, 1, 22, 2.5, 33, 0, 41, -8], 3),
+        line([5, -5, 12, 1.5, 22, 3, 32, 1, 38, -6], 3),
         wash([12, 6.5, 22, 8, 32, 6], 4, 0.5, "light"),
       ],
     },
@@ -530,6 +545,19 @@ const eyesIn = (look: Look): Glass =>
       look,
     ),
   )
+
+/** For once she doesn't smile. */
+const wail: Shape = {
+  points: [-16, 18, -6, 15, 8, 15, 18, 18, 16, 28, 8, 33, -6, 33, -14, 28],
+  colors: ["#5a1a34"],
+  light: 0.7,
+  outer: 2.6,
+  painted: {
+    deep: "#2a0c24",
+    high: "#c04a50",
+    strokes: [wash([-8, 30, 1, 27, 11, 30], 5, 0.7, "#f07a70")],
+  },
+}
 
 const body: Glass = [
   {
@@ -724,7 +752,7 @@ export const beekeeper: HeroGlass = {
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
-    hurt: eyesIn("shut"),
+    hurt: [...eyesIn("shut"), wail],
   },
   body,
   nearArm: sleeve(LAVENDER, "#f2dcae"),

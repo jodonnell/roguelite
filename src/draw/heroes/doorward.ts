@@ -254,6 +254,24 @@ const moves: Partial<Moves> = {
     farLegY: -6,
     farLegTurn: 0.2 + Math.sin(time * 0.42) * 0.45,
   }),
+  // At his back there is always the door. He sits down against it, and his whiskers fly up.
+  hurt: {
+    lean: -0.2,
+    tall: 0.94,
+    bodyX: -8,
+    bodyY: 8,
+    helmTurn: -0.34,
+    ...hold(-34, -66, -1.76),
+    nearHandX: 52,
+    nearHandY: -106,
+    farHandX: -46,
+    farHandY: -74,
+    nearLegX: 34,
+    nearLegY: -8,
+    nearLegTurn: -0.8,
+    farLegX: 0,
+    farLegTurn: -0.3,
+  },
   // Shoulder to it, and through.
   dashing: {
     lean: 0.24,
@@ -493,6 +511,12 @@ const keyMoves = {
     }
   },
   stride: 160,
+  hurt: {
+    ...moves.hurt,
+    ...hold(62, -96, -0.9),
+    farHandX: -56,
+    farHandY: -110,
+  },
   rising: {
     lean: 0.08,
     ...hold(54, -100, -1.9),
