@@ -119,9 +119,11 @@ const TALES = {
     seconds: 40,
     skips: 54,
     scoreAt: (second) =>
-      second < 11.6
+      second < 8
         ? told("castle", [[0, NOTHING, 0]])(second)
-        : { piece: "cameHome", part: 0, weight: 0, color: 1 },
+        : second < 11.6
+          ? { piece: "cameHome", part: 0, weight: 0, color: 1, isStill: true }
+          : { piece: "cameHome", part: 0, weight: 0, color: 1 },
     cues: [
       [8, basket("takes")],
       ...[0, 1, 2, 3].map(

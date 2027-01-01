@@ -12,7 +12,7 @@ export const spareEgg: Upgrade = {
   place: 4,
   isGreat: true,
   levels: 2,
-  cost: 1000,
+  cost: 700,
   growth: 1.7,
   needs: { type: "deep", count: 1 },
   change(stats, level) {

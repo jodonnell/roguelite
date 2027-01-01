@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import { holdStill, middleOf } from "@/src/sim/body"
 import { craftIn } from "@/src/sim/craft"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
@@ -65,8 +66,8 @@ export const placeInStorm = ({ hero, stats }: Run, i: number, step: number) => {
   const turn = step / STORM.steps + (i / stats.bees) * Math.PI * 2
   const part = i % 2 ? 0.72 : 1
   return {
-    x: hero.x + Math.cos(turn) * STORM.across * part,
-    y: hero.y - hero.height * 0.62 + Math.sin(turn) * STORM.down * part,
+    x: hero.x + cosOf(turn) * STORM.across * part,
+    y: hero.y - hero.height * 0.62 + sinOf(turn) * STORM.down * part,
   }
 }
 
@@ -75,8 +76,8 @@ const placeAtHome = (run: Run, i: number) => {
   const { hero, step, stats } = run
   const turn = step / CIRCLE_STEPS + (i / stats.bees) * Math.PI * 2
   return {
-    x: hero.x - hero.facing * CIRCLE_BEHIND + Math.cos(turn) * CIRCLE_ACROSS,
-    y: hero.y - hero.height * 0.74 + Math.sin(turn) * CIRCLE_DOWN,
+    x: hero.x - hero.facing * CIRCLE_BEHIND + cosOf(turn) * CIRCLE_ACROSS,
+    y: hero.y - hero.height * 0.74 + sinOf(turn) * CIRCLE_DOWN,
   }
 }
 
@@ -85,7 +86,7 @@ const placeOver = (run: Run, i: number, foe: Foe | undefined) => {
   const { x, y, width, height } = foe ?? run.hero
   const { bees } = run.stats
   const aside = bees > 1 ? (i / (bees - 1) - 0.5) * (width + 44) : 0
-  const bob = Math.sin(run.step * 0.5 + i * 2) * 4
+  const bob = sinOf(run.step * 0.5 + i * 2) * 4
   return { x: x + aside, y: y - height - 14 - (i % 2) * 14 + bob }
 }
 
@@ -163,8 +164,8 @@ const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
   // Each buzzes about in a place of its own.
   const turn = run.step / 5 + i * 2.4
   const around = {
-    x: x + Math.cos(turn) * foe.width * 0.36,
-    y: y + Math.sin(turn * 1.3) * foe.height * 0.36,
+    x: x + cosOf(turn) * foe.width * 0.36,
+    y: y + sinOf(turn * 1.3) * foe.height * 0.36,
   }
   const isThere = flyTo(bee, around, OUT_SPEED, bee.task === "out" ? 0.4 : 0.5)
   if (bee.task === "out") {

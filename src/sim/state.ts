@@ -22,6 +22,7 @@ import type { Hoard } from "./hunter/hoard"
 import type { Hunter } from "./hunter/hunter"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
+import type { Kin } from "./kin/kin"
 import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
@@ -38,7 +39,7 @@ import type { Recipe } from "./secrets/recipe"
 import type { Secrets } from "./secrets/secret"
 import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
-import type { Shot } from "./shots"
+import type { Shot, ShotLook } from "./shots"
 import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stats } from "./stats"
@@ -46,6 +47,7 @@ import type { Trap } from "./traps/trap"
 import type { Levels, UpgradeName } from "./upgrades"
 import type { Way } from "./way"
 import type { WeaponName } from "./weapons"
+import type { Wild } from "./wild/wild"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
@@ -204,6 +206,12 @@ export type Run = {
   endingSteps: number
   /** Who or what brought the hero down, once anything has. */
   felledBy: Feller | null
+  /** An idea that is only tried out: see `kin/`. The plain game has none. */
+  kin?: Kin
+  /** With what: what was thrown, an attack, or only as the hero ran into it. */
+  felledWith: ShotLook | "attack" | "touch" | null
+  /** An idea that is only tried out: see `wild/`. The plain game has none. */
+  wild?: Wild
   /** What happened in the last step. */
   events: GameEvent[]
 }

@@ -4,12 +4,12 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { hurtHero } from "@/src/sim/hurt"
 import type { IdeaName } from "@/src/sim/ideas"
 import { createLegacy, endRun } from "@/src/sim/legacy"
-import { attacksKnown, openingFor } from "@/src/sim/revenge/attacks"
+import { attacksKnown, knownAs, openingFor } from "@/src/sim/revenge/attacks"
 import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { NO_INPUT } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
-import { atBoss, play, playUntil } from "../play"
+import { atBoss, enterBoss, play, playUntil } from "../play"
 
 const HALLS: Partial<Record<FoeName, RoomName>> = {
   tollcrab: "bellChamber",
@@ -112,6 +112,28 @@ it("does what its idea is if it has that with it, and else what is like it", () 
     expect(first.attack).toBe(attack)
     const [other] = begun(meets(kind, attack), 1)
     expect(other.attack).not.toBe(attack)
+  }
+})
+
+it("remembers whom it has felled itself, also after another lord of that castle", () => {
+  for (const { kind, attack } of ALL) {
+    if (kind === "nobody") continue
+    const run = meets("nobody", "slap")
+    begun(run, 1)
+    const { remembered } = meets(kind, attack)
+    run.remembered = remembered
+    enterBoss(run, HALLS[kind] ?? "bellChamber")
+    const first = begun(run, 2).find((each) => each.kind === kind)
+    expect(first?.attack).toBe(openingFor({ by: kind, attack }, null))
+  }
+})
+
+it("opens as ever after another lord that remembers somebody", () => {
+  for (const kind of Object.keys(HALLS) as FoeName[]) {
+    const run = meets("nobody", "slap")
+    begun(run, 1)
+    enterBoss(run, HALLS[kind] ?? "bellChamber")
+    expect(attacksKnown(kind)).toContain(knownAs(kind, begun(run, 1)[0].attack))
   }
 })
 

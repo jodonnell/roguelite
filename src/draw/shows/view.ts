@@ -38,6 +38,7 @@ const createActors = () => {
       effects.behind,
       foes.view,
       shots.view,
+      shots.hot,
       hero.view,
       effects.front,
     ],

@@ -75,8 +75,11 @@ export const GROUP_NAMES = Object.keys(GROUPS) as GroupName[]
 export type Told =
   /** `line` is what goes on at one desk, from note to note. */
   | Readonly<{ group: GroupName; line: string; note: Note }>
-  /** All bows are lifted at this time, and what was still to come is dropped. */
-  | Readonly<{ at: number; lifts: number }>
+  /**
+   * All bows are lifted at this time, and what was still to come is dropped. Those who
+   * play one of the spared lines go on.
+   */
+  | Readonly<{ at: number; lifts: number; spares?: readonly string[] }>
 
 /** So much two notes at one desk may lie over each other. */
 const OVERLAP = 0.08
@@ -154,6 +157,7 @@ export const createOrchestra = (sampleRate: number, random: () => number) => {
       }
       for (const { desks } of groups) {
         for (const desk of desks) {
+          if (told.spares?.includes(desk.line)) continue
           desk.until = Math.min(desk.until, told.at)
           for (const { player } of desk.people) player.lift(told.at, told.lifts)
         }

@@ -50,7 +50,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   tollcrab: "The Tollcrab asked for its toll. It was #.",
   treble: "Dame Treble hit a high note. She also hit #.",
   yolkel: "A Yolkel looked up to #, and then came down.",
-  vespergilt: "The Vespergilt has # on deposit now, with all the gold.",
+  vespergilt: "The Vespergilt has # on deposit now, purse and all.",
 }
 
 const BY_CHAMPION: Partial<Record<FoeName, string>> = {

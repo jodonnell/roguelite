@@ -26,6 +26,9 @@
  *   npm run balance upgrades        what each upgrade brings by itself
  *   npm run balance hen             families that go on until the whole tail of the hen is
  *                                   theirs: what they bring home, and when they buy
+ *   npm run balance grind           what each of the first twenty heirs finds at the hen, and
+ *                                   buys: `heirs=30` plays more of them. GRIND_LOG=file
+ *                                   writes down each visit, as soon as it is over
  *   npm run balance finds           what each find brings to whoever begins with it
  *   npm run balance candles         families that go on after the first win, with
  *                                   more and more candles at the gate
@@ -95,6 +98,7 @@ const sections = [
   "foes",
   "upgrades",
   "hen",
+  "grind",
   "finds",
   "candles",
   "gear",
@@ -1439,6 +1443,49 @@ if (isWanted("hen")) {
       }
     }),
   )
+}
+
+if (isWanted("grind")) {
+  const levels = [
+    ["beginner", 3],
+    ["decent", 6],
+    ["expert", 3],
+  ]
+  const tastes = ["tricks", "numbers", "any"]
+  const heirs = process.argv.find((word) => word.startsWith("heirs="))
+  const most = Number(heirs?.split("=")[1] ?? 20)
+  const named = levels.filter(([level]) => process.argv.includes(level))
+  const jobs = (named.length > 0 ? named : levels).flatMap(([level, count]) =>
+    Array.from({ length: count * times }, (_, i) => ({
+      kind: "grind",
+      seed: 100 + i * 104729,
+      level,
+      taste: tastes[i % 3],
+      most,
+    })),
+  )
+  const families = await playAll(jobs)
+  for (const level of new Set(jobs.map((job) => job.level))) {
+    const these = families.filter((_, i) => jobs[i].level === level)
+    print(
+      `${level}: heir after heir at the hen, ${these.length} families`,
+      Array.from({ length: most }, (_, i) => these.map((f) => f[i])).map(
+        (visits, i) => ({
+          heir: i + 1,
+          "gold there": round(middle(visits.map(({ gold }) => gold))),
+          "could buy": round(mean(visits.map(({ could }) => could)), 1),
+          "bought some": percent(part(visits, (v) => v.bought.length > 0)),
+          bought: round(mean(visits.map((v) => v.bought.length)), 1),
+          owns: round(mean(visits.map((v) => v.levels)), 1),
+          carried: round(middle(visits.map((v) => v.carried))),
+          "got home": round(middle(visits.map((v) => v.home))),
+          hoard: round(middle(visits.map((v) => v.hoard))),
+          hunter: percent(part(visits, (v) => v.ending === "hunter")),
+          minutes: round(middle(visits.map((v) => v.minutes)), 1),
+        }),
+      ),
+    )
+  }
 }
 
 if (isWanted("finds")) {

@@ -6,7 +6,8 @@ import { alongLines, line, wash } from "../glass/brush"
 import { eyes } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart, preloadGlass } from "../glass/part"
-import { DANGER, withHalo } from "../shots/shotView"
+import { DANGER } from "../danger/hot"
+import { withHalo } from "../shots/shotView"
 
 /** So many teeth stand around the hero, and between some of them somebody looks on. */
 const TEETH = 8
