@@ -24,7 +24,7 @@ type How = Readonly<{
   steps?: number
 }>
 
-const fight = (
+export const fight = (
   lord: RoomName,
   { spent, hero = "doorward", seed = 1000, cracks = 0, steps = 1100 }: How,
 ): Scene => {
@@ -57,7 +57,7 @@ const fight = (
   return { game, steps, step, skips: cracks > 0 ? 0 : 60 }
 }
 
-const LORDS = {
+export const LORDS = {
   crab: { lord: "bellChamber", spent: 2000 },
   pair: { lord: "organLoft", spent: 3500 },
   hen: { lord: "dryingLoft", spent: 5000 },
