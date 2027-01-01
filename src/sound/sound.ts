@@ -29,7 +29,7 @@ const WAKING_STEPS = 20
 
 /** For so many seconds the music makes way for a warning, a strike, and a hit. */
 const WAYS: Partial<Record<Cue["type"], number>> = {
-  foeWindup: 0.6,
+  foeWindup: 0.9,
   foeStrike: 0.2,
   foeHit: 0.12,
 }
