@@ -20,12 +20,19 @@ export const gear = {
     })
     after(10, () => ring(from, 190 + tier * 45, TIER_COLORS[tier], 30))
   },
-  printTaken({ tier }, { burst, ring, glow, glint, shakeBy }, run) {
+  printTaken(
+    { tier },
+    { burst, ring, glow, beams, after, glint, shakeBy },
+    run,
+  ) {
     const from = middleOf(run.hero)
     ring(from, 150, BLUES, 20)
-    glow(from, 250, BLUES[0], 26)
+    glow(from, 330 + tier * 30, BLUES[0], 34)
+    beams({ x: from.x, y: from.y - 130 }, 240 + tier * 40, BLUES, 40)
+    // Once it is open, its metal shines.
+    after(16, () => ring(from, 230 + tier * 35, TIER_COLORS[tier], 30))
     burst(from, {
-      count: 14,
+      count: 18 + tier * 3,
       colors: [...BLUES, ...TIER_COLORS[tier]],
       vy: -5,
       speed: 8,

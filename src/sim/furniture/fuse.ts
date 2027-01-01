@@ -1,6 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import { spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import {
@@ -91,8 +91,8 @@ export const riseOf = ({ state, steps }: Piece): number => {
 
 const burnFoes = (run: Run, box: Box, damage: number) => {
   for (const foe of run.rooms[run.at].foes) {
-    if (foe.stunSteps > 0 || !overlaps(box, boxOf(foe))) continue
-    hurtFoe(run, foe, damage, foe.x < (box.left + box.right) / 2 ? -1 : 1)
+    if (!overlaps(box, boxOf(foe))) continue
+    bumpFoe(run, foe, damage, foe.x < (box.left + box.right) / 2 ? -1 : 1)
   }
 }
 

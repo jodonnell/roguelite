@@ -84,6 +84,8 @@ export type Hero = Body & {
   health: number
   /** Steps for which nothing can hurt it. */
   safeSteps: number
+  /** For so long nothing that belongs to the castle hurts it again: see `hurtHero`. */
+  letGoSteps: number
   /** Moths that still fly with it in this room. */
   moths: number
   /** How often it can still get up again. */
@@ -176,6 +178,7 @@ export const createHero = (
   guard: 0,
   health: stats.health,
   safeSteps: 0,
+  letGoSteps: 0,
   moths: stats.moths,
   eggs: stats.eggs,
   owed: [],
@@ -679,6 +682,7 @@ export const stepHero = (
   hero.moveSteps += 1
   hero.hasSlammed = false
   hero.safeSteps = countDown(hero.safeSteps)
+  hero.letGoSteps = countDown(hero.letGoSteps)
   hero.hopSteps = hero.move === "hurt" ? 0 : countDown(hero.hopSteps)
   hero.dashRest = countDown(hero.dashRest)
   if (hero.dashRest === 0) hero.dashesInRow = 0

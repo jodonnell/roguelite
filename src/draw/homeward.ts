@@ -20,13 +20,24 @@ const HIGHEST = 74
 const RING_APART = 38
 /** From the words down to them. */
 const RINGS_BELOW = 6
-const teaches = ({ stats }: Run) =>
-  `All of it gets home. If you fall, only ${percent(stats.homeShare)}.`
+const teaches = ({ stats, gear: { prints } }: Run) => {
+  const share = percent(stats.homeShare)
+  return prints.length > 0
+    ? `All of it gets home. If you fall, ${share} of the gold does, and no blueprint.`
+    : `All of it gets home. If you fall, only ${share}.`
+}
 const STAYS = "Stay in it until the fourth ring. A hit would end it."
 
 /** What the hero would take home, in few words. */
-const offerOf = ({ gold }: Run) =>
-  gold > 0 ? `Go home with ${gold} gold` : "Go home"
+const offerOf = ({ gold, gear: { prints } }: Run) => {
+  const { length } = prints
+  const sheets = length > 1 ? `${length} blueprints` : "the blueprint"
+  const all = [
+    ...(gold > 0 ? [`${gold} gold`] : []),
+    ...(length > 0 ? [sheets] : []),
+  ]
+  return all.length > 0 ? `Go home with ${all.join(" and ")}` : "Go home"
+}
 
 export const createHomewardWords = (hands: Hands) => {
   const words = createKeyWords(hands)

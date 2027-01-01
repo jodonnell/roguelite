@@ -1,4 +1,4 @@
-import { line, ring, spot, type Stroke, wash } from "./brush"
+import { line, round, spot, type Stroke, wash } from "./brush"
 import type { Glass, Shape } from "./paintPart"
 
 /** The light of eyes whose pupils move, or are too small for more than this. */
@@ -45,7 +45,7 @@ export const lampEye = (
   const at = (points: readonly number[]) =>
     points.map((value, i) => (i % 2 ? y + value * r : x + value * r * inward))
   const oval = (a: number, b: number, cx = 0, cy = 0) =>
-    ring(x + cx * r, y + cy * r, a * r, b * r).slice(0, 24)
+    round(x + cx * r, y + cy * r, a * r, b * r)
 
   const hollow: Shape[] = dark
     ? [

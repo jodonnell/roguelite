@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Trap } from "@/src/sim/traps/trap"
 import { prizeOf } from "@/src/sim/traps/prize"
-import { line, ring, spot } from "../glass/brush"
+import { line, round, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
@@ -42,7 +42,7 @@ const kite: Glass = [
       round: 12,
       strokes: [
         line([-14, -15, 0, -11, 14, -15], 4.5, { paint: "#ffd860" }),
-        spot(ring(0, 5, 7.5).slice(0, 24), "#ffd860"),
+        spot(round(0, 5, 7.5), "#ffd860"),
       ],
     },
   },

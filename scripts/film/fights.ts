@@ -10,8 +10,8 @@ import { startRun, stepRun } from "@/src/sim/run"
 import type { SpellName } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
-import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
+import { gameOf } from "./stage"
 
 /*
  * Real fights in real castles, which a bot fights, to see whether one can find the foes:
@@ -79,7 +79,7 @@ const fight = (part: number, turn: number, at: number) => (): Scene => {
   enterRoom(run, room, run.castle.rooms[room].exits[0].door)
   const bot = createBot(run, LEVELS.decent, { random: 5 })
   return {
-    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    game: gameOf(run),
     step(buttons) {
       // Nobody falls, and the spell is always at hand.
       run.hero.health = run.stats.health

@@ -6,6 +6,7 @@ import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
 import type { FoeName } from "@/src/sim/foes"
 import type { EndingPart } from "@/src/sim/endings"
+import { pieceNames } from "@/src/sim/gear"
 import type { HeroName } from "@/src/sim/heroes"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
@@ -129,6 +130,8 @@ export type Cue = Readonly<
     | { type: "turnedPage" }
     /** `level` counts all that was ever bought. This may be the last there is of it. */
     | { type: "bought"; level: number; isFull: boolean }
+    /** A blueprint has become something to wear, of this tier. */
+    | { type: "pieceMade"; tier: number }
     | { type: "tooDear" }
     /** A part of the end of the story is told. */
     | { type: "told"; part: EndingPart }
@@ -204,6 +207,7 @@ const lookAt = (screen: Screen, legacy: Game["legacy"]) => ({
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
   bought: sumOf(legacy.levels) + madeOf(legacy),
+  pieces: { ...legacy.gear.has },
   /** What is put on or taken off, and taken up or laid down. */
   outfit: [legacy.gear.outfit, legacy.arms.held]
     .flatMap((all) => Object.values(all))
@@ -299,6 +303,10 @@ export const createListener = (first: Game) => {
       return [{ type: "paused", isPaused: now.isPaused, side }]
     }
     // The page may go on to another feather by itself, once one is bought.
+    const made = pieceNames.find(
+      (name) => now.pieces[name] !== before.pieces[name],
+    )
+    if (made) return [{ type: "pieceMade", side, tier: now.pieces[made] ?? 0 }]
     if (now.bought > before.bought) {
       const isFull = (Object.keys(upgrades) as UpgradeName[]).some(
         (name) =>

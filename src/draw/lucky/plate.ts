@@ -3,6 +3,7 @@ import type { Corner } from "../hud/clear"
 import { INK } from "../look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
 import { words } from "../words"
+import { clamp } from "@/src/sim/between"
 
 /*
  * What somebody says, on a small plate of glass with a tail that points at them. It
@@ -19,9 +20,6 @@ const EDGE = { side: 24, top: 130 }
 const LEAST_STEPS = 64
 const STEPS_PER_LETTER = 1.7
 
-const within = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
-
 export const createPlateOf = (says: string, lead: string, size = 32) => {
   const text = words(says, 0, 0, { size, color: "#fff2d0" })
   const half = text.width / 2 + PAD.x
@@ -37,7 +35,7 @@ export const createPlateOf = (says: string, lead: string, size = 32) => {
   const cut = (tail: number) => {
     if (Math.abs(tail - bend) < 4) return
     bend = tail
-    const at = within(tail, -half + 30, half - 30)
+    const at = clamp(tail, -half + 30, half - 30)
     pane
       .clear()
       .poly([
@@ -76,13 +74,13 @@ export const createPlateOf = (says: string, lead: string, size = 32) => {
       const wide = STAGE_WIDTH / seen.scale
       const tall = STAGE_HEIGHT / seen.scale
       const side = half + EDGE.side
-      const atX = within(x, seen.x + side, seen.x + wide - side)
+      const atX = clamp(x, seen.x + side, seen.x + wide - side)
       const top = seen.y + high + EDGE.top / seen.scale
-      view.position.set(atX, within(y - TAIL, top, seen.y + tall - EDGE.side))
-      cut(within(x - atX, -half - 20, half + 20))
+      view.position.set(atX, clamp(y - TAIL, top, seen.y + tall - EDGE.side))
+      cut(clamp(x - atX, -half - 20, half + 20))
       const big = Math.min(1, age / COMES)
       view.scale.set(1 + 0.5 * (1 - big) * big, big)
-      view.alpha = within((stays - age) / FADES, 0, 1)
+      view.alpha = clamp((stays - age) / FADES, 0, 1)
     },
   }
 }

@@ -1,4 +1,4 @@
-import { between, line, ring, spot, wash } from "@/src/draw/glass/brush"
+import { between, line, round, spot, wash } from "@/src/draw/glass/brush"
 import { limb } from "@/src/draw/glass/shapes"
 import { type FindLook, pane } from "./look"
 
@@ -45,7 +45,7 @@ export const bouquetBoots: FindLook = {
               [40, -32, 5],
               [38, -50, 4.4],
             ].map(([x, y, size]) =>
-              spot(ring(x, y, size, size).slice(0, 24), "#fff0c8", {
+              spot(round(x, y, size, size), "#fff0c8", {
                 strength: 0.95,
               }),
             ),

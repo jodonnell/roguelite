@@ -4,6 +4,9 @@ import { smooth as smoothOf } from "@/src/sim/between"
 export const mix = (from: number, to: number, part: number) =>
   from + (to - from) * part
 
+/** Anything from one value to another. Only for looks: the rules draw from their seed. */
+export const chance = (from: number, to: number) => mix(from, to, Math.random())
+
 export const clamp01 = (value: number) => Math.max(0, Math.min(1, value))
 
 /** Begins and ends softly, and stays at 0 before and at 1 after that. */

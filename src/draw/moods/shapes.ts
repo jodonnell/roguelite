@@ -3,6 +3,7 @@ import { scatter } from "@/src/draw/glass/noise"
 import { box, ellipse, type Points } from "@/src/draw/glass/shapes"
 import type { Cutter } from "@/src/draw/glass/sheet"
 import { FAR } from "./mood"
+import { starOf } from "../glass/shapes"
 
 /*
  * What the world outside of the windows is made of. All of it is far away: its
@@ -60,11 +61,7 @@ export const ridge = (
 }
 
 export const star = (x: number, y: number, size: number): Points =>
-  Array.from({ length: 8 }, (_, i) => {
-    const turn = (i / 8) * Math.PI * 2 - Math.PI / 2
-    const far = i % 2 ? size * 0.36 : size
-    return [x + Math.cos(turn) * far, y + Math.sin(turn) * far]
-  }).flat()
+  starOf(x, y, size, size * 0.36, 4)
 
 export const cloud = (
   cut: Cutter,

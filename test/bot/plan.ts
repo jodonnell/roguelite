@@ -180,6 +180,15 @@ const dives = SIDES.flatMap((way) => [
   plan({ way, dashAt: 1, after: 0, turnAt: 30 }),
   plan({ way, attackAt: 1, turnAt: 3, after: -way }),
 ])
+/** It fishes for as long as it has time, or turns its load first, to throw what fits. */
+const fishing = [
+  plan({ castAt: 0, castFor: 38 }),
+  plan({ castAt: 0, castFor: 50, attackAt: 52 }),
+  ...SIDES.flatMap((way) => [
+    plan({ way, castAt: 0, castFor: 2, after: 0, turnAt: 3 }),
+    plan({ way, castAt: 0, castFor: 2, attackAt: 4, after: 0, turnAt: 7 }),
+  ]),
+]
 
 /** She points as she goes, and lets herself be carried out of the way. */
 const points = [1, -1, 0].flatMap((way) => [
@@ -207,11 +216,23 @@ export const THEFTS: readonly Plan[] = [
   plan({ castAt: 0, castFor: 2, aims: "down" }),
 ].map((one) => (one.attackAt === 11 ? { ...one, attackFor: 40 } : one))
 
+/**
+ * What the miller always thinks of with his: to throw flour while his stone is up, and
+ * then to bring that down in all of it, or to light a handful at once.
+ */
+export const SACKS: readonly Plan[] = [1, -1, 0].flatMap((way) => [
+  ...[24, 52].map((attackFor) =>
+    plan({ way, attackAt: 0, attackFor, castAt: 1, castFor: 2 }),
+  ),
+  plan({ way, castAt: 0, castFor: 2, attackAt: 5, attackFor: 14 }),
+  plan({ way, castAt: 0, castFor: 2, attackAt: 5, attackFor: 46 }),
+])
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
 > = {
-  angler: { ground: dives, air: dives },
+  angler: { ground: [...dives, ...fishing], air: dives },
   beekeeper: { ground: points, air: points },
   bellguard: { ground: guardOnGround, air: guardInAir },
   foxglove: { ground: casting(), air: castingInAir() },

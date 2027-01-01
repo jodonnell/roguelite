@@ -1,4 +1,4 @@
-import { line, spot, ring } from "@/src/draw/glass/brush"
+import { line, round, spot } from "@/src/draw/glass/brush"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { soften } from "@/src/draw/glass/shapes"
 import { DANGER } from "../danger/hot"
@@ -19,7 +19,7 @@ const slate: Glass = [
       round: 10,
       strokes: [
         // The hole of its nail, and moss from where the next one lay on it.
-        spot(ring(-1, -23, 4.5, 4.5).slice(0, 24), "#1c1040"),
+        spot(round(-1, -23, 4.5, 4.5), "#1c1040"),
         line([-22, 2, -10, 5, 8, 1, 24, 4], 5, { paint: "#6ab890" }),
         line([-18, -24, -19, -6], 2.8, { paint: "light" }),
       ],
@@ -47,7 +47,7 @@ const boot: Glass = [
           line([-6, y - 3, 3, y + 1], 3, { paint: "#fff0c0" }),
         ),
         line([-22, -24, -6, -26], 3),
-        spot(ring(20, 8, 5).slice(0, 24), "#2c0c34"),
+        spot(round(20, 8, 5), "#2c0c34"),
       ],
     },
   },
@@ -72,7 +72,7 @@ const slipper: Glass = [
       strokes: [
         spot([4, -4, 16, -12, 14, 4], "#ffc83c"),
         spot([4, -4, -6, -14, -8, 2], "#ffc83c"),
-        spot(ring(4, -4, 4).slice(0, 24), "#e08a1c"),
+        spot(round(4, -4, 4), "#e08a1c"),
       ],
     },
   },

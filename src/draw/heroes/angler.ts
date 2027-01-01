@@ -207,6 +207,70 @@ const thrown: Change = {
   farLegTurn: 0.8,
 }
 const THROWN_STEPS = 12
+/** A pike goes off like a spear, with the far arm out to aim. */
+const speared: Change = {
+  ...thrown,
+  lean: 0.42,
+  tall: 0.98,
+  helmTurn: 0.1,
+  nearHandX: 96,
+  nearHandY: -112,
+  nearLegX: 48,
+  farLegX: -44,
+  farLegTurn: 1,
+}
+/** A boot is kicked. What else would one do with it? */
+const kicked: Change = {
+  ...thrown,
+  lean: -0.26,
+  tall: 1.04,
+  bodyX: 2,
+  helmTurn: -0.1,
+  nearHandX: -6,
+  nearHandY: -126,
+  nearLegX: 58,
+  nearLegY: -46,
+  nearLegTurn: -1.15,
+  farLegX: -8,
+  farLegY: 0,
+  farLegTurn: 0.1,
+}
+/** A helmet full of mud needs all of the back. */
+const heaved: Change = {
+  ...thrown,
+  lean: 0.34,
+  tall: 0.84,
+  bodyX: 16,
+  bodyY: 6,
+  helmX: 12,
+  helmTurn: 0.12,
+  nearHandX: 72,
+  nearHandY: -66,
+  nearLegX: 46,
+  farLegX: -38,
+}
+const THROWS = {
+  foe: thrown,
+  pike: speared,
+  boot: kicked,
+  helmet: heaved,
+} as const
+/** Something on the boat has taken that, and the boat is down over the eyes. */
+const bonked: Change = {
+  ...stowed,
+  lean: -0.2,
+  tall: 0.84,
+  bodyY: 10,
+  helmY: 16,
+  helmTurn: -0.22,
+  nearHandX: 34,
+  nearHandY: -118,
+  nearLegX: 30,
+  nearLegTurn: -0.4,
+  farLegX: -30,
+  farLegTurn: 0.3,
+}
+const BONKED_STEPS = 10
 /** It whips: at once, and then the tip goes on. */
 const whip = (part: number) => 1 - (1 - part) ** 5
 
@@ -373,6 +437,7 @@ const moves: Partial<Moves> = {
     const { knack } = hero
     if (knack?.of !== "angler") return null
     const { phase, steps, sinceThrow, sinceSurfaced, boat, bite } = knack
+    const { tosses } = knack
     if (hero.move === "knack" || hero.move === "dash") {
       if (phase === "drop" || phase === "dive") {
         return aim("plunge", 3, easeOut, plunging)
@@ -392,7 +457,13 @@ const moves: Partial<Moves> = {
     if (sinceSurfaced < SURFACED_STEPS) {
       return aim("surface", 3, overshoot, surfacing)
     }
-    if (sinceThrow < THROWN_STEPS) return aim("throw", 4, overshoot, thrown)
+    if (sinceThrow < THROWN_STEPS) {
+      const look = tosses.findLast(({ isAnswer }) => !isAnswer)?.look ?? "foe"
+      return aim(`throw ${look}`, 4, overshoot, THROWS[look])
+    }
+    if (tosses.some((one) => one.isAnswer && one.steps < BONKED_STEPS)) {
+      return aim("bonked", 2, overshoot, bonked)
+    }
     if (boat.length === 0) return null
     const unrest = unrestOn(knack)
     if (isRocking(knack, hero)) {
@@ -459,17 +530,18 @@ const oar: Glass = [
   },
 ]
 
-/** What makes a fish curious: a lantern, on a rope from the bow. */
+/** What makes a fish curious: a lantern, on a rope from the bow. It swings there. */
+const BOW = { x: 92, y: 6 }
 const lantern: Glass = [
   {
-    points: [89, 6, 95, 6, 94, 30, 90, 30],
+    points: [89, 4, 95, 4, 94, 27, 90, 27],
     colors: [ROPE],
     isSharp: true,
     outer: 3,
     painted: {},
   },
   {
-    points: [82, 30, 102, 30, 106, 40, 103, 54, 81, 54, 78, 40],
+    points: [80, 27, 104, 27, 109, 40, 105, 58, 79, 58, 75, 40],
     colors: [LAMP],
     light: 1.8,
     outer: 4.5,
@@ -478,9 +550,9 @@ const lantern: Glass = [
       high: "#ffd84a",
       relief: 0.5,
       strokes: [
-        wash([92, 39, 92, 47], 6, 0.9, "#fff6b0"),
-        line([87, 31, 86, 53], 2, { strength: 0.8 }),
-        line([97, 31, 98, 53], 2, { strength: 0.8 }),
+        wash([92, 37, 92, 50], 8, 0.9, "#fff6b0"),
+        line([85, 28, 84, 57], 2, { strength: 0.8 }),
+        line([99, 28, 100, 57], 2, { strength: 0.8 }),
       ],
     },
   },
@@ -591,9 +663,9 @@ const eyesIn = (look: Look): Glass =>
   ([-1, 1] as const).flatMap((side) =>
     lampEye(
       {
-        x: side * 13,
-        y: 0,
-        size: side < 0 ? 8.6 : 8,
+        x: side * 15,
+        y: -2,
+        size: side < 0 ? 11 : 10.2,
         color: LAMP,
         high: "#fff8c0",
         inward: side < 0 ? 1 : -1,
@@ -679,9 +751,9 @@ export const angler: HeroGlass = {
     {
       // A beard, or something that grew there.
       points: [
-        -46, -18, -30, -4, -10, 1, 12, 0, 34, -5, 50, -16, 50, 4, 43, 18, 36,
-        10, 31, 28, 21, 17, 13, 36, 2, 20, -8, 33, -16, 17, -29, 24, -33, 9,
-        -46, 10,
+        -46, -12, -30, 3, -10, 8, 12, 7, 34, 2, 50, -10, 50, 6, 43, 18, 36, 10,
+        31, 28, 21, 17, 13, 36, 2, 20, -8, 33, -16, 17, -29, 24, -33, 9, -46,
+        10,
       ],
       colors: [WEED],
       light: 1.05,
@@ -694,15 +766,16 @@ export const angler: HeroGlass = {
           ...between(
             [-40, -8, -38, 4, -40, 8],
             [44, -8, 46, 4, 43, 14],
-            9,
-            (points) => line(points, 2, { strength: 0.6 }),
+            5,
+            (points) => line(points, 2, { strength: 0.45 }),
           ),
           wash([-10, 4, 14, 4, 36, -1], 5, 0.45, "light"),
         ],
       },
     },
   ],
-  hat: [...lantern, ...boat],
+  hat: boat,
+  tip: { glass: lantern, ...BOW },
   eyes: {
     calm: eyesIn("calm"),
     tired: eyesIn("tired"),
@@ -730,9 +803,7 @@ export const angler: HeroGlass = {
         strokes: [
           // The shadow of the boat.
           wash([-26, -54, 0, -50, 28, -54], 16, 0.45),
-          ...between([-20, -34, -30, 8], [-2, -34, -8, 12], 3, (points) =>
-            line(points, 2.2, { strength: 0.5 }),
-          ),
+          line([-14, -32, -22, 8], 2.2, { strength: 0.5 }),
           line([26, -30, 32, 8], 2.4, { strength: 0.5 }),
           line([-40, 6, 0, 10, 40, 6], 2, { strength: 0.65 }),
           ...[-32, -12].flatMap((y) => [

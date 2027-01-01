@@ -3,7 +3,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -361,13 +361,10 @@ const moves: Partial<Moves> = {
 
 /** A freckle inside a foxglove: a dark drop with a pale rim. */
 const freckle = (x: number, y: number, size: number): Stroke[] => [
-  spot(ring(x, y, size, size * 1.15).slice(0, 24), "#ffd6f4", {
+  spot(round(x, y, size, size * 1.15), "#ffd6f4", {
     strength: 0.95,
   }),
-  spot(
-    ring(x, y + size * 0.1, size * 0.5, size * 0.62).slice(0, 24),
-    "#5a0f58",
-  ),
+  spot(round(x, y + size * 0.1, size * 0.5, size * 0.62), "#5a0f58"),
 ]
 
 /** Two edges of its petals, from the tip down to the brim. */
@@ -546,11 +543,11 @@ const helm: Glass = [
         wash([-18, -42, 14, -44, 46, -40], 18, 0.36),
         wash([8, 5, 22, 6, 36, -2], 9, 0.45, "light"),
         wash([-14, -26, -8, -6], 14, 0.3),
-        spot(ring(0, -5, 8, 5).slice(0, 24), "#d0486a", {
+        spot(round(0, -5, 8, 5), "#d0486a", {
           strength: 0.5,
           soft: 7,
         }),
-        spot(ring(38, -8, 5, 4).slice(0, 24), "#d0486a", {
+        spot(round(38, -8, 5, 4), "#d0486a", {
           strength: 0.45,
           soft: 5,
         }),
@@ -560,7 +557,7 @@ const helm: Glass = [
         line([34, -6, 36, -3], 2, { strength: 0.7 }),
         wash([15, 4, 25, 3], 4, 0.4, "light"),
         ...[-7, -1, 5].map((x, i) =>
-          spot(ring(x, -8 + (i % 2) * 3, 1.1).slice(0, 24), "#6a2a20", {
+          spot(round(x, -8 + (i % 2) * 3, 1.1), "#6a2a20", {
             strength: 0.7,
           }),
         ),
@@ -831,7 +828,7 @@ export const foxglove: HeroGlass = {
           ] as const
         ).flatMap(([x, y, r]) => [
           wash([x, y, x + 0.5, y], r * 2.4, 0.9, "#fffbd0"),
-          spot(ring(x + 1, y, r * 0.5, r * 0.34).slice(0, 24), "#3a4a1a"),
+          spot(round(x + 1, y, r * 0.5, r * 0.34), "#3a4a1a"),
         ]),
       },
     },

@@ -1,6 +1,6 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { bumpFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { type FurnitureKind, type Piece, tell } from "./piece"
 
@@ -62,8 +62,8 @@ export const trolley: FurnitureKind = {
     if (Math.abs(piece.vx) < SLOWEST) piece.vx = 0
     if (Math.abs(piece.vx) < KNOCKS_FROM) return
     for (const foe of run.rooms[run.at].foes) {
-      if (foe.stunSteps > 0 || !overlaps(boxAt(piece), boxOf(foe))) continue
-      hurtFoe(run, foe, DAMAGE, piece.vx < 0 ? -1 : 1)
+      if (!overlaps(boxAt(piece), boxOf(foe))) continue
+      bumpFoe(run, foe, DAMAGE, piece.vx < 0 ? -1 : 1)
     }
   },
 }

@@ -152,31 +152,68 @@ describe("the miller's blow", () => {
     expect(whatOf(play(run, {}, 3))).not.toContain("quake")
   })
 
-  it("isn't stopped by a small hit, but by a great one", () => {
+  describe("held back, as somebody hits him", () => {
+    const GREAT = stats.poise * 3
+    /** He is hit as hard as this, with his stone up so far. */
+    const hitAt = (stage: ReturnType<typeof stageOf>, damage = GREAT) => {
+      const run = miller()
+      windUp(run, stage)
+      run.hero.safeSteps = 0
+      const { health } = run.hero
+      hurtHero(run, damage, run.hero.x + 10)
+      return { run, lost: health - run.hero.health }
+    }
+
+    it("doesn't come down, once it is up", () => {
+      expect(hitAt("heave").run.hero.move).toBe("swing")
+      expect(hitAt("quake").run.hero.move).toBe("swing")
+    })
+
+    it("takes some of the hit, and not all of it", () => {
+      const free = miller()
+      free.hero.safeSteps = 0
+      hurtHero(free, GREAT, free.hero.x + 10)
+      const { lost } = hitAt("heave")
+      expect(lost).toBeGreaterThan(0)
+      expect(lost).toBeLessThan(free.stats.health - free.hero.health)
+    })
+
+    it("is full at once, and tells so", () => {
+      const { run } = hitAt("heave")
+      expect(stageOf(run.hero, run.stats)).toBe("quake")
+      expect(whatOf(run.events)).toContain("braced")
+      expect(whatOf(play(run, {}, 12))).toContain("quake")
+    })
+
+    it("is knocked down as it is only just picked up, or already let go", () => {
+      const early = miller()
+      play(early, { attack: true }, 2)
+      const late = miller()
+      windUp(late, "heave")
+      play(late, {}, 3)
+      for (const run of [early, late]) {
+        run.hero.safeSteps = 0
+        hurtHero(run, GREAT, run.hero.x + 10)
+        expect(run.hero.move).toBe("hurt")
+        expect(whatOf(run.events)).not.toContain("braced")
+      }
+    })
+  })
+
+  it("isn't stopped by a small hit on its way, and leaves him safe for a shorter time", () => {
     const after = (damage: number) => {
       const run = miller()
       windUp(run, "heave")
-      const { health } = run.hero
+      play(run, {}, 3)
       run.hero.safeSteps = 0
       hurtHero(run, damage, run.hero.x + 10)
-      expect(run.hero.health).toBeLessThan(health)
-      return run.hero.move
+      return run.hero
     }
-    expect(after(stats.poise)).toBe("swing")
-    expect(after(stats.poise + 1)).toBe("hurt")
-  })
-
-  it("leaves him safe for a shorter time if a hit hasn't stopped him", () => {
-    const safeAfter = (damage: number) => {
-      const run = miller()
-      windUp(run, "heave")
-      run.hero.safeSteps = 0
-      hurtHero(run, damage, run.hero.x + 10)
-      return run.hero.safeSteps
-    }
-    const small = safeAfter(stats.poise)
-    expect(small).toBeGreaterThan(0)
-    expect(small).toBeLessThan(safeAfter(stats.poise + 1))
+    const [small, great] = [after(stats.poise), after(stats.poise + 1)]
+    expect(small.move).toBe("swing")
+    expect(great.move).toBe("hurt")
+    expect(small.safeSteps).toBeGreaterThan(0)
+    expect(small.safeSteps).toBeLessThan(great.safeSteps)
   })
 
   it("lets a small hit stop him while he does nothing", () => {
@@ -207,6 +244,17 @@ describe("flour for the miller's blow", () => {
     expect(knackIn(run, "miller").clouds).toHaveLength(1)
     expect(knackIn(run, "miller").handfuls).toBe(HANDFULS - 1)
     expect(run.hero.move).toBe("swing")
+  })
+
+  it("is ground by a full blow, a whole handful of it, and by others in part", () => {
+    const after = (stage: ReturnType<typeof stageOf>) => {
+      const { run } = facing()
+      knackIn(run, "miller").handfuls = 0
+      strike(run, stage)
+      return knackIn(run, "miller").handfuls
+    }
+    expect(after("heave")).toBe(0)
+    expect(after("quake")).toBe(1)
   })
 
   it("goes up harder and further by a full blow", () => {

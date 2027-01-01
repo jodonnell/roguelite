@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { BIRD, birdAt, MIDNIGHT } from "@/src/sim/traps/cuckoo"
 import { farOf } from "@/src/sim/traps/trap"
-import { alongLines, between, line, ring, wash } from "../glass/brush"
+import { alongLines, between, line, round, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -146,7 +146,7 @@ const house: Glass = [
     },
   },
   {
-    points: ring(0, 0, 32, 31).slice(0, 24),
+    points: round(0, 0, 32, 31),
     colors: [NIGHT],
     light: 0.4,
     outer: 5,
@@ -157,7 +157,7 @@ const house: Glass = [
 /** One of the jumps that it has counted. */
 const pip: Glass = [
   {
-    points: ring(0, 0, 9).slice(0, 24),
+    points: round(0, 0, 9),
     colors: ["#ffcf5a"],
     light: 1.6,
     outer: 3.4,

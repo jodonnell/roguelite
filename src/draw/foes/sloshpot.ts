@@ -1,9 +1,9 @@
 import { ASK } from "@/src/sim/foes/ask"
-import { line, ring, spot, wash } from "../glass/brush"
-import { type Look, lampEye } from "../glass/gaze"
+import { line, round, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
+import { lamps } from "./lamps"
 import { disc, NO_LEAD } from "./pieces"
 
 const BLUE = "#2f8ec4"
@@ -82,22 +82,16 @@ const runs: Glass = [
   },
 ]
 
-const eyesIn = (look: Look, pupil?: string): Glass =>
-  ([1, -1] as const).flatMap((inward) =>
-    lampEye(
-      {
-        x: 17 - inward * 16,
-        y: -62,
-        size: 10,
-        color: "#ffc23a",
-        high: "#fff8c0",
-        inward,
-        dark: NIGHT,
-        pupil,
-      },
-      look,
-    ),
-  )
+const EYES = {
+  at: [
+    [1, -62],
+    [33, -62],
+  ],
+  size: 10,
+  color: "#ffc23a",
+  high: "#fff8c0",
+  dark: NIGHT,
+} as const
 
 /** A full pot of ink that is easily upset, and never keeps its lid on. */
 export const sloshpot: FoeGlass = {
@@ -157,7 +151,7 @@ export const sloshpot: FoeGlass = {
           painted: {
             ...ink,
             round: 20,
-            strokes: [spot(ring(20, -28, 5, 7).slice(0, 24), "#f0dcff")],
+            strokes: [spot(round(20, -28, 5, 7), "#f0dcff")],
           },
         },
       ],
@@ -220,9 +214,7 @@ export const sloshpot: FoeGlass = {
                 [-24, 8, 4],
                 [-14, 16, 2.6],
                 [28, 6, 3],
-              ].map(([x = 0, y = 0, r = 0]) =>
-                spot(ring(x, y, r).slice(0, 24), "#b07aff"),
-              ),
+              ].map(([x = 0, y = 0, r = 0]) => spot(round(x, y, r), "#b07aff")),
             ],
           },
         },
@@ -265,7 +257,7 @@ export const sloshpot: FoeGlass = {
             high: "#fffbe6",
             round: 6,
             strokes: [
-              spot(ring(0, 6, 2.2).slice(0, 24), "ink"),
+              spot(round(0, 6, 2.2), "ink"),
               line([-5, 15, 0, 13, 6, 15], 2.2, { paint: "#6a2ed0" }),
               line([-5, 21, 1, 20, 6, 22], 2.2, { paint: "#6a2ed0" }),
               line([-5, 27, 3, 27], 2.2, { paint: "#6a2ed0" }),
@@ -329,11 +321,11 @@ export const sloshpot: FoeGlass = {
     eyes: {
       on: "pot",
       looks: {
-        idle: eyesIn("calm"),
-        windup: eyesIn("angry", "#e81c10"),
-        strike: eyesIn("wide", "#e81c10"),
-        rest: eyesIn("tired"),
-        asleep: eyesIn("shut"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "wide", true),
+        rest: lamps(EYES, "tired"),
+        asleep: lamps(EYES, "shut"),
       },
     },
   },
