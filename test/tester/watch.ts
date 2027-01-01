@@ -9,6 +9,8 @@ import type { TrapName } from "@/src/sim/traps"
 import type { TrapAct } from "@/src/sim/traps/trap"
 import { FINE } from "@/src/sim/trinkets/stamp"
 import { blowStats } from "@/src/sim/hero"
+import { vespergilt } from "@/src/sim/foes/vespergilt"
+import { holdersOf, isHunter } from "@/src/sim/hunter/hunter"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
@@ -48,6 +50,8 @@ const LONGEST_PEACE = 5 * 60
 const MOST_OUT = 20 * CELL
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
+/** Under a slanting ceiling it may take a step or two until it is pushed out. */
+const LONGEST_DEEP = 6
 
 /** Seven stars, once all of them are awake, for whoever gets more than others too. */
 const PAID_BY_STARS = 7 * 11 * 4
@@ -59,6 +63,7 @@ const PAID_BY_TRAPS: Partial<
   rug: { prize: 22 },
   express: { prize: 18 },
   choir: { solved: 120 },
+  upright: { prize: 60 },
 }
 
 /** Whether there is a slope in or right next to a body. */
@@ -92,7 +97,9 @@ export const isInWall = (body: Body, grid: Grid) => {
 const findBadNumber = (value: unknown, path = ""): string | null => {
   if (typeof value === "number") {
     // Some things never go out by themselves.
-    const isForGood = value === Infinity && path.endsWith(".lasts")
+    const isForGood =
+      (value === Infinity && path.endsWith(".lasts")) ||
+      path.endsWith(".flung.highest")
     return Number.isFinite(value) || isForGood ? null : path
   }
   if (typeof value !== "object" || value === null) return null
@@ -127,11 +134,11 @@ const goldIn = ({ loot, foes, pieces }: Room) =>
   ) +
   foes.reduce((sum, { purse }) => sum + purse, 0) +
   hanging({ pieces })
-/** What the cousin has flown off with is still his. */
+/** What the cousin has flown off with is still his, and so is what the hunter holds. */
 const goldOf = (run: Run) =>
   run.rooms.reduce(
     (sum, room) => sum + goldIn(room),
-    run.gold + run.candles.cousin.purse,
+    run.gold + run.candles.cousin.purse + run.hoard.gold,
   )
 
 /** What a jar or a foe pays here, by the hero's share. */
@@ -148,6 +155,10 @@ const PAYING: readonly QuirkName[] = [
   "onStage",
 ]
 const MOST_PAID = 100
+/** What the hunter has saved for itself, and how much of that falls out as it flees. */
+const savedBy = ({ stats, part }: Run) =>
+  vespergilt.gold * stats.goldShare * (1 + 0.35 * part)
+const SPILLED = 0.2
 /** What a boss brings under the tallest tower, as so many bosses. */
 const MOST_BY_HATS = 3
 /** Nobody gets well faster in its sleep than that. */
@@ -186,7 +197,8 @@ export const watch = (run: Run) => {
       tell("held back for too long")
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
-    swungFor = isSwinging && !run.freeze ? swungFor + 1 : 0
+    if (!isSwinging || run.step > lookedAt + 1) swungFor = 0
+    else if (run.step > lookedAt) swungFor += 1
     const { windup, active, recovery } = blowStats(hero, stats)
     if (swungFor > windup + active + recovery + SWING_MORE)
       tell(`never done swinging ${run.weapon}`)
@@ -219,7 +231,8 @@ export const watch = (run: Run) => {
       if (isAway) tell(`${spell} far outside`)
     }
     const isPeace =
-      siege?.state === "shut" && foes.length + siege.coming.length === 0
+      siege?.state === "shut" &&
+      holdersOf({ foes }).length + siege.coming.length === 0
     if (!isPeace) peaceFor = 0
     else if (!freeze && !offer && !run.ending) peaceFor += 1
     if (peaceFor > LONGEST_PEACE) tell("gates that never open")
@@ -237,7 +250,18 @@ export const watch = (run: Run) => {
   const watchGold = () => {
     let struck = -1
     let shaken = 0
+    let spent = 0
     for (const event of run.events) {
+      if (event.type === "hunter" && event.what === "beaten") {
+        gold += Math.round(savedBy(run))
+      }
+      if (event.type === "hunter" && event.what === "flees") {
+        gold += Math.round(savedBy(run) * SPILLED)
+      }
+      // Each of its great blows has its price.
+      if (event.type === "find" && event.find === "shopkeepersThumb") {
+        spent += event.reach
+      }
       if (event.type === "foeHit") struck = event.foe
       if (event.type === "foeFell" && copies.includes(struck)) continue
       if (event.type === "foeFell" && event.rank !== "copy") {
@@ -280,7 +304,7 @@ export const watch = (run: Run) => {
       gives * paid(run, room, MOST_GIVEN) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
-    if (now < gold && !hadCards) tell("gold out of sight")
+    if (now < gold - spent && !hadCards) tell("gold out of sight")
     gold = now
     copies = run.rooms[run.at].foes.flatMap(({ isCopy, id }) =>
       isCopy ? [id] : [],
@@ -325,6 +349,42 @@ export const watch = (run: Run) => {
     health = hero.health
   }
 
+  let wasEnding = run.ending
+  /** Since when the hunter isn't in the room that it says it is in. */
+  let wasLostAt = -1
+  /** What must hold of the end, of the gates and of the hunter at any time. */
+  const watchOrder = () => {
+    const { ending, hunter, rooms, at } = run
+    if (wasEnding && ending !== wasEnding) tell(`${wasEnding}, then ${ending}`)
+    wasEnding = ending
+    rooms.forEach(({ siege, foes }, one) => {
+      if (one === at) return
+      if (siege?.state === "shut") tell("out through shut gates")
+      if (foes.some(isHunter)) tell("a hunter left behind")
+    })
+    if (!hunter || ending) return
+    const isSeen = rooms[at].foes.includes(hunter.foe)
+    const isThere = isSeen === (hunter.room === at && !hunter.isBeaten)
+    // It notices somebody who has just come in with the next step.
+    if (!isThere && wasLostAt >= 0 && run.step > wasLostAt)
+      tell("a hunter that is where it isn't")
+    if (isThere) wasLostAt = -1
+    else if (wasLostAt < 0) wasLostAt = run.step
+    if (isSeen && rooms[at].siege?.state === "shut")
+      tell("locked in with the hunter")
+  }
+
+  /** For how many steps in a row somebody has been in a wall. */
+  const deepFor = new Map<object, number>()
+  let lookedAt = -1
+  const isDeep = (body: Body, grid: Grid) => {
+    const was = deepFor.get(body) ?? 0
+    // Where time stands still, nobody gets out.
+    const since = isInWall(body, grid) ? was + Number(run.step > lookedAt) : 0
+    deepFor.set(body, since)
+    return since > LONGEST_DEEP
+  }
+
   const watchPlaces = () => {
     const { hero, shots } = run
     const { grid, foes, loot } = run.rooms[run.at]
@@ -334,11 +394,11 @@ export const watch = (run: Run) => {
       y < -by ||
       x > grid[0].length * CELL + by ||
       y > grid.length * CELL + by
-    if (isInWall(hero, grid)) tell(`hero in a wall of ${name}`)
+    if (isDeep(hero, grid)) tell(`hero in a wall of ${name}`)
     if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
     for (const foe of foes) {
       // Halfway through a step in flour it may cut a corner.
-      if (!foe.lag && isInWall(foe, grid)) tell(`${foe.kind} in a wall`)
+      if (!foe.lag && isDeep(foe, grid)) tell(`${foe.kind} in a wall`)
       if (isOutside(foe, 0)) tell(`${foe.kind} outside`)
       if (foe.health <= 0) tell(`${foe.kind} without health`)
     }
@@ -375,7 +435,9 @@ export const watch = (run: Run) => {
       watchGold()
       watchHealth()
       watchPlaces()
+      watchOrder()
       watchBlows()
+      lookedAt = run.step
       watchFinds()
       if (run.freeze > LONGEST_FREEZE) tell("frozen for too long")
       looks += 1
