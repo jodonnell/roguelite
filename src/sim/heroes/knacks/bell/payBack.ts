@@ -5,19 +5,24 @@ import { middleOf } from "@/src/sim/body"
 import { ownStats } from "@/src/sim/heirs"
 import { bookIn, OWN_WORD, wordOf } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
-import { STEADY_WEIGHT, stun, tell } from "./light"
-import { heftOf } from "@/src/sim/champions/bearing"
+import { isAtTrick } from "@/src/sim/champions/champion"
+import { stunOf } from "@/src/sim/champions/bearing"
+import type { Foe } from "@/src/sim/foes/foe"
+import { stun, tell } from "./light"
 
 /*
  * What the bellguard catches in his bell he pays back: his next blow has all of the
- * caught one in it. So it is the hardest blows that are worth standing still for.
+ * caught one in it, and whoever gets that reels for a moment, open to each blow. So it is
+ * the hardest blows that are worth standing still for.
  */
 
 /** What he gives back for each point of harm, as a part of a blow of his own. */
 export const PAID_PART = 0.34
 const PAID_PUSH = 1.9
 const PAID_FREEZE = 12
-const PAID_STUN_STEPS = 64
+/** For how long whoever gets it back reels, a lord too, and what blows on it count for. */
+export const REELS_STEPS = 72
+export const REELS_EDGE = 2
 
 /** What he owes for this. A shot is turned back by itself, and spikes strike nobody. */
 export const owedFor = ({ by, damage }: Harm): number => {
@@ -46,20 +51,28 @@ export const pays = (
   return true
 }
 
+export const isReeling = ({ reeling }: BellguardKnack, run: Run, foe: Foe) =>
+  reeling !== null && reeling.foe === foe.id && run.step < reeling.until
+
 /** It has landed, and whoever is hit reels like a bell. */
 export const hasPaid = (
-  { paying }: BellguardKnack,
+  state: BellguardKnack,
   run: Run,
   { foe }: Readonly<Blow>,
 ) => {
+  const { paying } = state
   if (!paying) return
   // What was written of the Stenotaph's blow is said to him, or stone would not feel it.
   const book = foe.kind === "stenotaph" ? bookIn(run) : undefined
   if (book && !clerkOf(foe).isTold) {
     const word = wordOf(book) * OWN_WORD
     hear(foe, run, { word, fromX: run.hero.x, isOwn: true })
-  } else if (heftOf(foe) >= STEADY_WEIGHT) stun(foe, run.hero, PAID_STUN_STEPS)
+  } else if (!isAtTrick(foe)) {
+    stun(foe, run.hero, REELS_STEPS)
+    foe.stunSteps = Math.max(foe.stunSteps, stunOf(foe, REELS_STEPS))
+  }
   if (paying.hasRung) return
+  state.reeling = { foe: foe.id, until: run.step + REELS_STEPS }
   paying.hasRung = true
   run.freeze = Math.max(run.freeze, PAID_FREEZE)
   tell(run, "paid", 0.7, middleOf(foe))

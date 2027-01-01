@@ -19,7 +19,7 @@ import {
   skittleAll,
 } from "./bell/butter"
 import { wardsOff } from "./bell/charge"
-import { hasPaid, owedFor, pays } from "./bell/payBack"
+import { hasPaid, isReeling, owedFor, pays, REELS_EDGE } from "./bell/payBack"
 import { isFull, isUnhurried, keep, WAIT_STEPS } from "./bell/clapper"
 import {
   gain,
@@ -69,6 +69,8 @@ export type BellguardKnack = {
   owed: number
   /** The blow that pays it. It may hit more than one foe. */
   paying: { key: string; harm: number; hasRung: boolean } | null
+  /** Whom it has left reeling, by number, and until which step. */
+  reeling: { foe: number; until: number } | null
   /** The blow that they went into. It may hit more than one foe. */
   mighty: { key: string; from: number; tolls: number; hasRung: boolean } | null
   /** Where that blow rings at the end of this step, and how far. */
@@ -360,6 +362,7 @@ export const bellguard: Knack<BellguardKnack> = {
     answers: false,
     owed: 0,
     paying: null,
+    reeling: null,
     mighty: null,
     echo: null,
     rammed: [],
@@ -472,6 +475,7 @@ export const bellguard: Knack<BellguardKnack> = {
       return
     }
     if (!CHARGED.includes(blow.kind)) return
+    if (isReeling(state, run, blow.foe)) blow.damage *= REELS_EDGE
     pays(state, run, blow, keyOf(run, blow))
     if (savesLight(state, run, blow)) return
     if (!goesOn(state, run, blow)) {
@@ -511,6 +515,7 @@ export const bellguard: Knack<BellguardKnack> = {
   },
 
   enteredRoom(state) {
+    state.reeling = null
     state.caught = null
     state.echo = null
   },

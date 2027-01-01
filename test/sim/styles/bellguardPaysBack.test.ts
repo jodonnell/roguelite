@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { heroes } from "@/src/sim/heroes"
 import type { BellguardKnack } from "@/src/sim/heroes/knacks/bellguard"
+import { REELS_STEPS } from "@/src/sim/heroes/knacks/bell/payBack"
 import { hurtHero } from "@/src/sim/hurt"
 import type { RoomName } from "@/src/sim/rooms"
 import { attacksKnown, isLord } from "@/src/sim/revenge/attacks"
@@ -62,6 +63,16 @@ const blow = (run: Run) => {
   return { taken: health - foe.health, events }
 }
 
+/** Until nothing is left of it. Meanwhile the foe is where it cannot run into him. */
+const waitOut = (run: Run) => {
+  playUntil(run, isFree)
+  for (let step = 0; step < REELS_STEPS; step++) {
+    foeOf(run).x = run.hero.x + 200
+    play(run, {}, 1)
+  }
+  Object.assign(foeOf(run), { mood: "rest", moodSteps: -10_000, stunSteps: 0 })
+}
+
 describe("a blow that the bell has caught", () => {
   it("is paid back with the next, and the harder the harder it was", () => {
     const plain = inHall()
@@ -77,10 +88,21 @@ describe("a blow that the bell has caught", () => {
     expect(answers[1]).toBeGreaterThan(answers[0])
   })
 
+  it("leaves whoever gets it back reeling, and open to each blow until that is over", () => {
+    const run = inHall()
+    isStruck(run, HARD)
+    blow(run)
+    const plain = blow(inHall()).taken
+    expect(blow(run).taken).toBeGreaterThan(1.5 * plain)
+    waitOut(run)
+    expect(blow(run).taken).toBe(plain)
+  })
+
   it("is paid back only once", () => {
     const run = inHall()
     isStruck(run, HARD)
     blow(run)
+    waitOut(run)
     expect(blow(run).taken).toBe(blow(inHall()).taken)
   })
 
@@ -160,6 +182,27 @@ describe.each(LORDS)("the lord of %s", (room) => {
       }
     }
   })
+})
+
+it("has a lord stand still for it, whom nothing else holds for so long", () => {
+  const { stats } = heroes.bellguard
+  const heir = {
+    name: "Wren",
+    hero: "bellguard",
+    quirk: "storyteller",
+  } as const
+  const run = atBoss("dryingLoft", { heir, stats })
+  const her = foeOf(run)
+  run.hero.safeSteps = 1e6
+  playUntil(run, () => her.mood === "windup", {}, 2400)
+  run.hero.safeSteps = 0
+  isStruck(run, HARD)
+  Object.assign(her, { x: run.hero.x + 90, y: run.hero.y })
+  const isPaid = (now: Run) => whatOf(now.events).includes("paid")
+  playUntil(run, isPaid, { attack: true }, 40)
+  playUntil(run, () => run.freeze === 0)
+  play(run, {}, REELS_STEPS / 2)
+  expect(her.stunSteps).toBeGreaterThan(0)
 })
 
 it("says the Stenotaph's own word to him, as nothing else hurts him", () => {
