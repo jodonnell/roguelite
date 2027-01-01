@@ -8,6 +8,7 @@ import type { FolkName } from "./folk"
 import type { Fall } from "./foes/eiderdowagerFalls"
 import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
+import type { BlowKind } from "./heroes/knacks/knack"
 import type { FurnitureName } from "./furniture"
 import type { SetName } from "./gear"
 import type { Print } from "./gear/arms"
@@ -132,6 +133,8 @@ export type GameEvent = Readonly<
         foe: number
         damage: number
         direction: Direction
+        /** What kind of blow it was, if the hero struck it. */
+        by?: BlowKind
         isMuffled?: true
         /** It was a pinprick, which the foe hardly notices. */
         isLight?: boolean
