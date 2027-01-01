@@ -59,8 +59,8 @@ const WARNING_FROM = 78
 const WARNING_UNDER = 70
 /** So far over all that is drawn of the foe. */
 const WARNING_GAP = 13
-/** So far beside a warning the sign stands that it lets nobody bounce on it. */
-const FED_UP_ASIDE = 62
+/** So far beside it the sign stands that it lets nobody bounce on it. */
+const FED_UP_ASIDE = 44
 /** How often a boss trembles from side to side before it falls apart. */
 const STANDS_SHAKES = 20
 
@@ -95,6 +95,7 @@ const createFoeView = (foe: Foe) => {
   let high = 0
   /** For how many steps it has let nobody bounce on it. */
   let fedFor = 0
+  let fedWay = 1
 
   return {
     view,
@@ -103,6 +104,7 @@ const createFoeView = (foe: Foe) => {
     step(foe: Foe, isFrozen: boolean) {
       if (!isFrozen) time += 1
       fedFor = isFedUp(foe) ? fedFor + 1 : 0
+      if (fedFor === 1) fedWay = -foe.facing
       figure.step(foe, isFrozen)
     },
     draw(foe: Foe, alpha: number) {
@@ -127,9 +129,9 @@ const createFoeView = (foe: Foe) => {
       }
       high = Math.max(high, y - figure.edges(true).top)
       const over = y - high - WARNING_GAP
-      // It shakes its head, and leaves room for a warning.
-      const aside = warning.visible ? FED_UP_ASIDE : 0
-      fedUp.position.set(x + aside, Math.max(over, WARNING_FROM))
+      // Beside it, as the hero is over it, and always on the side that it began on.
+      const beside = fedWay * (width / 2 + FED_UP_ASIDE)
+      fedUp.position.set(x + beside, Math.max(over, WARNING_FROM) + 30)
       fedUp.rotation =
         Math.sin(fedFor * 0.7) * 0.3 * Math.max(0.15, 1 - fedFor / 40)
       fedUp.scale.set(mix(0.4, 1.1, Math.min(1, fedFor / 5)))

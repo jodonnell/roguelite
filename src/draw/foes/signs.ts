@@ -51,28 +51,28 @@ export const warning: Glass = [
 ]
 
 /** What a boot and the bar through it are cut from. */
-const BOOT = ["#ffe9b0", "#f2cf86"]
+const BOOT = ["#ffdf9a", "#f0c070"]
 const BAR = "#8fd0ff"
 
 /**
- * The sign over a lord that lets nobody bounce on it just now: a boot, struck out. It is
- * no danger, so there is nothing red about it. It stands on its heel.
+ * The sign beside a lord that lets nobody bounce on it just now: a boot, struck out. It
+ * is no danger, so there is nothing red about it. It stands on its sole.
  */
 export const noBoots: Glass = [
   {
     points: [
-      -17, -56, 5, -56, 6, -27, 16, -22, 27, -14, 28, -4, -17, -4, -18, -28,
+      -24, -72, 8, -72, 9, -38, 24, -32, 40, -20, 42, -5, -24, -5, -26, -38,
     ],
     colors: BOOT,
-    light: 1.3,
+    light: 1.35,
     outer: 5,
-    cut: (_, y) => (y < -24 ? 0 : 1),
+    cut: (_, y) => (y < -58 ? 1 : 0),
   },
   {
-    points: limb([-32, -62, 0, -31, 34, 2], [7, 7, 7]),
+    points: limb([-44, -6, 2, -40, 48, -74], [4, 4, 4]),
     colors: [BAR],
     isSharp: true,
-    light: 1.5,
-    outer: 4.5,
+    light: 1.6,
+    outer: 4,
   },
 ]
