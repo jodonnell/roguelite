@@ -56,7 +56,7 @@ const WALKS = 9.5
 const WORTH_IT = 260
 
 /** As she reads, a blow does little. What she holds has all of her heart. */
-const BUSY_SOFT = 0.4
+const BUSY_SOFT = 0.35
 const TOUCHED_SOFT = 1.9
 
 const PHASES: readonly Phase[] = [
@@ -75,7 +75,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.72,
-    pace: 1,
+    pace: 0.94,
     fresh: [
       ["tea", "carpet", "cat"],
       ["bath", "tea", "silver"],
@@ -92,7 +92,7 @@ const PHASES: readonly Phase[] = [
   },
   {
     from: 0.4,
-    pace: 0.95,
+    pace: 0.88,
     fresh: [
       ["bath", "carpet", "cat"],
       ["silver", "carpet", "bath"],

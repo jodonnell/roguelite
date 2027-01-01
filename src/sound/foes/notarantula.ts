@@ -204,7 +204,7 @@ const ANTICS: Sounds = {
 }
 
 /** She reads slowly: all that she reads out lasts so much longer than it says. */
-const SLOW = 1.3
+const SLOW = 1.12
 
 /** The boss: the notary of the family, who has read out everybody's last will. */
 export const notarantula: Partial<FoeVoice> = {
