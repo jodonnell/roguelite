@@ -12,6 +12,8 @@ const FLOOR = CROSS + CLIMB
 const ALL = ROOMS.length * FLOOR + STAY + NIGHT
 /** The first is in its first room as the page is seen. */
 const AHEAD = 0.9
+/** So much of the day is left in the sky at night. */
+const DUSK = 0.3
 const DOOR = ROOMS[0].x - ROOMS[0].half
 /** Its feet are this far below the place where it is drawn. */
 const FEET = 6
@@ -112,6 +114,7 @@ export const climb: PictureTitle = {
           view.addChild(next)
           if (turn === 0) {
             glow.turn("sky", 0.6)
+            glow.turn("dawn", DUSK)
             glow.turn("land", 0.7)
             glow.turn("tower", 0.75)
             glow.turn("stars", 1)
@@ -143,7 +146,7 @@ export const climb: PictureTitle = {
           )
           glow.turn("top", 0, { from, speed: 600 })
           glow.turn("sky", 0.6, { from, speed: 900 })
-          glow.turn("dawn", 0, { from, speed: 900 })
+          glow.turn("dawn", DUSK, { from, speed: 900 })
           glow.turn("land", 0.7)
           glow.turn("tower", 0.75, { from, speed: 900 })
         }
