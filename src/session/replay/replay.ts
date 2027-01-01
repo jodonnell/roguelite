@@ -1,4 +1,5 @@
 import type { Input } from "@/src/sim/input"
+import type { DebugChoice } from "@/src/session/debug"
 import type { Help } from "@/src/sim/help"
 
 /*
@@ -42,6 +43,8 @@ export type Replay = Readonly<{
   version: string
   /** The day, if it was the castle of a day. */
   day?: string
+  /** What was chosen for it, if it was a debug run: those tell nothing of habits. */
+  debug?: DebugChoice
   /**
    * What was given to `startRun`, as `toPlain` makes it. Or the whole run as it was, if it
    * goes on from one that was kept: then as `writeDown` makes it, as a run has things that
