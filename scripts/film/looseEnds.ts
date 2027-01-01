@@ -84,6 +84,15 @@ export const looseEnds: Readonly<Record<string, () => Scene>> = {
   "loose-books": () => look("bookStairs", 10, 21),
   "loose-thread": () => look("ribbonShelves", 13, 11),
   "loose-letters": () => look("quietPlease", 14, 16),
+  /** Somebody stands on the paper, in the first opening. */
+  "loose-letters-fall": () =>
+    inRoom({
+      room: "quietPlease",
+      column: 21,
+      floor: 16,
+      stage: emptied,
+      steps: 200,
+    }),
   "loose-sand-below": () => sandRuns(8, 16),
   "loose-sand-above": () => sandRuns(13, 4),
   "loose-hunter-hurt": () =>
