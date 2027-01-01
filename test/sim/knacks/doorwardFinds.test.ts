@@ -114,14 +114,16 @@ describe("the cellar hatch", () => {
     run.rooms[run.at] = {
       ...run.rooms[run.at],
       ...createRoom(
-        readPicture("######\n#....#\n#....#\n##...#\n##...#\n######"),
+        readPicture(
+          "######\n#....#\n#....#\n#....#\n#....#\n##...#\n##...#\n######",
+        ),
         [],
         0,
       ),
     }
     const { hero, stats } = run
     // His middle is just past the edge, and so there is less floor under that.
-    Object.assign(hero, { x: 2 * CELL + 1, y: 2.5 * CELL, vx: 0, vy: 0 })
+    Object.assign(hero, { x: 2 * CELL + 1, y: 4.5 * CELL, vx: 0, vy: 0 })
     Object.assign(hero, { move: "free", isGrounded: false, spellRest: 0 })
     hero.airJumps = stats.airJumps
     play(run, { spell: true }, 1)
