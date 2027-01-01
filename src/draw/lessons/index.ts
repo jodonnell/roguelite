@@ -67,7 +67,8 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "pantryDrop",
-    x: 20.2,
+    // The first Sloshpot dozes right beside it.
+    x: 18.8,
     y: 8.5,
     keys: ["down", "+", "jump"],
     picture: `
@@ -141,7 +142,8 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "guardRoom",
-    x: 18.6,
+    // The Biter of this room waits right beside it.
+    x: 17.4,
     y: 9.2,
     keys: ["spell"],
     picture: hall(".@....c.."),

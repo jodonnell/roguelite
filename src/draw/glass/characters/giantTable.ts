@@ -594,7 +594,7 @@ export const giantTable: Character = {
       lead: 6,
     })
     cut(box(at(13), at(17.3), at(38), at(0.32)), {
-      colors: ["#c8a868", "#b89858"],
+      colors: ["#6c5f9c", "#7a6cae"],
       light: 0.46,
       cut: upright(30),
       lead: 4,

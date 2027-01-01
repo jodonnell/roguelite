@@ -35,6 +35,8 @@ const FORGETS_STEPS = 26
 const HOLDS_ON = 130
 /** Not every step loosens one. */
 const NEXT_STONE = 150
+/** A run begins with a small drop, which is over by this step. */
+const COMES_IN = 5
 const HIGHEST = 640
 const GRAVITY = 1.1
 const FASTEST = 26
@@ -128,6 +130,10 @@ export const giantSteps: Quirk = {
     odd.shaken ??= {}
     for (const foe of run.rooms[run.at].foes) shake(run, foe, odd.shaken)
     const stones = (odd.stones ??= [])
+    // Whoever has just come in at the gate has done nothing yet, and looks around.
+    if (step <= COMES_IN) return
+    // Without foes it could only hit the hero.
+    if (run.rooms[run.at].foes.length === 0) return
     if (step < (odd.nextStone ?? 0)) return
     odd.nextStone = step + NEXT_STONE
     loosen(run, stones)

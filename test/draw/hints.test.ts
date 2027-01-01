@@ -38,6 +38,24 @@ describe("a hint", () => {
     expect(shownFor(times, 600)).toBe(0)
   })
 
+  it("ends with its room", () => {
+    const times = createHintTimes(fakeStorage())
+    expect(shownFor(times, 5)).toBe(5)
+    times.leave()
+    expect(shownFor(times, 600)).toBe(0)
+  })
+
+  it("comes again if its room was left before one could read it", () => {
+    const storage = fakeStorage()
+    const times = createHintTimes(storage)
+    for (let i = 0; i < 5; i += 1) {
+      shownFor(times, 1)
+      times.leave()
+      shownFor(times, 600, () => false)
+    }
+    expect(shownFor(times, 600)).toBe(6)
+  })
+
   it("isn't used up while it can't be seen", () => {
     const times = createHintTimes(fakeStorage())
     shownFor(times, 60, () => false)

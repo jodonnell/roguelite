@@ -8,6 +8,8 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 
 const SHOWN_STEPS = 6 * STEPS_PER_SECOND
 const MOST_TIMES = 3
+/** Nobody has read it before this. */
+const READ_STEPS = 2 * STEPS_PER_SECOND
 /** The next one doesn't come before this. */
 const RESTS_STEPS = 20 * STEPS_PER_SECOND
 const KEY = "hints"
@@ -47,6 +49,15 @@ export const createHintTimes = (storage: SaveStorage) => {
     learn(what: string) {
       if ((times[what] ?? 0) < MOST_TIMES) set(what, MOST_TIMES)
       if (now === what) end()
+    },
+    /** What was of use in one room may be wrong in the next. */
+    leave() {
+      if (!now) return
+      if (SHOWN_STEPS - left < READ_STEPS) {
+        seen.delete(now)
+        set(now, (times[now] ?? 1) - 1)
+      }
+      end()
     },
     /**
      * Which of those that are of use is to be shown in this step, the first ones first.
