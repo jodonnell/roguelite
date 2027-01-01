@@ -431,7 +431,7 @@ export const insomniarch: FoeGlass = {
       },
     },
     cap: { isLost: true, on: "head", at: [0, -44], late: 0.12, glass: cap },
-    crown: { isLost: true, on: "head", at: [2, -56], hops: 0.3, glass: crown },
+    crown: { isLost: true, on: "head", at: [6, -46], hops: 0.3, glass: crown },
     nearHorn: {
       isLost: true,
       on: "head",

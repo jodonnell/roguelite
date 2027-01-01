@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { createGreetingView } from "./champions/greeting"
 import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
+import { createBedtimeView } from "./bedtime"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
 import { makeClearer } from "./clear"
@@ -205,6 +206,7 @@ export const createView = (
     createTrailView(),
     createKettlesView(),
     createRunawaysView(),
+    createBedtimeView(),
     foes,
     createSnufferView(),
     createConjuredView(),

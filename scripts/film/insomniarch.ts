@@ -3,6 +3,10 @@ import { type HeroName } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
 import { partOfLord } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
+import { isListening, isOpen } from "@/src/sim/foes/insomniarch"
+import { vigilOf } from "@/src/sim/foes/insomniarchEars"
+import { type Input, NO_INPUT } from "@/src/sim/input"
+import type { Run } from "@/src/sim/state"
 import { startRun, stepRun } from "@/src/sim/run"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
@@ -28,20 +32,52 @@ const night = (
     levels,
     stats,
     part,
-    last: part,
+    last: part + 1,
     lord: "wakingRoom",
   })
   const { boss, rooms } = run.castle
   enterRoom(run, boss, rooms[boss].exits[0].door)
   const bot = createBot(run, LEVELS.decent, { random: seedRandom(seed + 7) })
   const step = () => {
-    stepRun(run, bot.input())
+    // Nobody runs off before he lies in bed.
+    const isOver = run.rooms[boss].foes.length === 0
+    stepRun(run, isOver ? NO_INPUT : bot.input())
     if (!run.ending) run.hero.health = run.stats.health
   }
   const { foes } = run.rooms[boss]
   const isPast = () => foes[0].cracks >= skips && foes[0].health <= left
   for (let i = 0; skips > 0 && !isPast() && i < 9000; i += 1) step()
   const game = gameWith({ name: "run", run, isPaused: false, bought: [] })
+  return { run, game, steps, step }
+}
+
+/** A hand that has understood him: it holds still, waits for his ear, and then strikes. */
+const quiet = (run: Run): Partial<Input> => {
+  const { hero, rooms, at, step } = run
+  const him = rooms[at].foes.find(({ vigil }) => vigil)
+  if (!him) return {}
+  const { at: listened } = vigilOf(him)
+  const way = him.x < hero.x ? "left" : "right"
+  const away = him.x < hero.x ? "right" : "left"
+  const isNear = Math.abs(him.x - hero.x) < 130
+  if (isOpen(him))
+    return isNear
+      ? { attack: step % 24 < 3, [way]: step % 24 < 2 }
+      : { [way]: true }
+  if (isListening(him)) return { attack: listened > 34 && listened < 38 }
+  const isUnder = Math.abs(him.aimX - hero.x) < 170
+  const isAimed = him.mood === "windup" && him.attack !== "sheep"
+  if (isAimed && isUnder) return { [away]: true }
+  return {}
+}
+
+const hush = (hero: HeroName, { health = 1, steps = 900, seed = 1000 }) => {
+  const { run, game } = night(hero, { seed })
+  run.rooms[run.at].foes[0].health *= health
+  const step = () => {
+    stepRun(run, { ...NO_INPUT, ...quiet(run) })
+    if (!run.ending) run.hero.health = run.stats.health
+  }
   return { game, steps, step }
 }
 
@@ -50,6 +86,9 @@ export const insomniarchFilms: Readonly<Record<string, () => Scene>> = {
   "insomniarch-meets": () => night("foxglove", {}),
   "insomniarch-sheep": () => night("bellguard", { skips: 1 }),
   "insomniarch-clocks": () => night("magpie", { skips: 2, steps: 1200 }),
-  "insomniarch-ends": () => night("foxglove", { skips: 2, left: 30 }),
+  "insomniarch-ends": () =>
+    night("foxglove", { skips: 2, left: 30, steps: 560 }),
+  "insomniarch-hush": () => hush("bellguard", {}),
+  "insomniarch-flock": () => hush("bellguard", { health: 0.7, steps: 700 }),
   "insomniarch-miller": () => night("miller", { seed: 1003 }),
 }

@@ -46,8 +46,8 @@ const window = (cut: Cutter) => {
 const bed = (cut: Cutter) => {
   const [from, to, top] = [2, 11.4, 4.4]
   cut(box(at(from), at(top), at(to - from), at(FLOOR - top)), {
-    colors: ["#33264e", "#3a2c58"],
-    light: 0.34,
+    colors: ["#3c2e62", "#45366e"],
+    light: 0.42,
     unlit: 0.62,
     cut: strips(Math.PI / 2, 88),
     lead: 6,
@@ -55,7 +55,7 @@ const bed = (cut: Cutter) => {
   // The headboard, with a moon that sleeps
   cut(arch(at(3.9), at(13), at(3.2), at(5)), {
     ...WOOD,
-    light: 0.46,
+    light: 0.54,
     cut: fan(at(3.9), at(12), 12),
     lead: 6,
   })
@@ -69,7 +69,7 @@ const bed = (cut: Cutter) => {
   for (const [i, y] of [14.2, 13.5, 12.8].entries()) {
     cut(limb(cells([from + 0.6, y, to - 0.6, y]), [at(0.36)]), {
       colors: i % 2 ? CURTAIN : SHEETS,
-      light: 0.46,
+      light: 0.54,
       cut: strips(0, 110),
       lead: 5,
     })
@@ -80,7 +80,7 @@ const bed = (cut: Cutter) => {
     ]), // prettier-ignore
     {
       colors: SHEETS,
-      light: 0.5,
+      light: 0.58,
       cut: bricks(76, 50, 2),
       lead: 5,
     },
@@ -106,7 +106,7 @@ const bed = (cut: Cutter) => {
         ]), // prettier-ignore
         [at(0.9), at(0.66), at(0.26), at(0.5)],
       ),
-      { colors: CURTAIN, light: 0.48, cut: strips(Math.PI / 2, 34), lead: 5 },
+      { colors: CURTAIN, light: 0.55, cut: strips(Math.PI / 2, 34), lead: 5 },
     )
     cut(ellipse(at(edge + way * 0.3), at(10.4), 20, 11), {
       colors: GILT,
