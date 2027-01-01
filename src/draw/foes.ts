@@ -12,7 +12,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
-import { edgeOfFighters } from "./clear"
+import { edgeOfFoes } from "./clear"
 import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
 import { createDuetView } from "./duet"
@@ -96,7 +96,7 @@ const createFoeView = (foe: Foe) => {
     },
     draw(foe: Foe, alpha: number) {
       // Lords have a hall of their own, where nobody loses them.
-      figure.edge(isLord ? 0 : edgeOfFighters())
+      figure.edge(isLord ? 0 : edgeOfFoes())
       figure.draw(foe, alpha)
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1

@@ -44,8 +44,8 @@ import {
 } from "./moves"
 import { type Head, isShut, oddAimOf, oddHead } from "./oddMoves"
 
-/** The edge that a hero has in a heap: thin, and of a warm light. */
-const EDGE_REACH = 9
+/** The edge that a hero has in a heap: of a warm light. */
+const EDGE_REACH = 20
 const EDGE_COLOR = "#fff3cf"
 
 /** Where the parts of a hero are joined, with its feet at 0, 0. */

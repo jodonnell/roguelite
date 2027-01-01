@@ -656,12 +656,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       // The same edge turns red as it winds up.
       const edge = foe.isAsleep ? edged * light : edged
       const pulse = 0.82 + 0.18 * Math.sin(time * 0.26)
-      const shine = Math.max(edge, heat * pulse)
+      const redness = Math.min(1, heat * REDDENS)
+      // An edge that is there already is bright as soon as it is red.
+      const shine = edge > 0 ? mix(edge, pulse, redness) : heat * pulse
       const hot = foe.mood === "strike" ? STRIKING : WARNING
       const tint =
-        edge > 0 && heat < 1
-          ? mixColors(FOE_EDGE, hot, Math.min(1, heat * REDDENS))
-          : hot
+        edge > 0 && redness < 1 ? mixColors(FOE_EDGE, hot, redness) : hot
       for (const { halos } of joints) {
         for (const place of halos) {
           const [halo] = place.children

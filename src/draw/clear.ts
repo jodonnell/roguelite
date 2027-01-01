@@ -34,8 +34,10 @@ const has = (one: Way) => way === one || (isStronger && way !== "off")
 export const isFought = ({ rooms, at, castle }: Run): boolean =>
   !isWon(rooms[at]) && at !== castle.boss && at !== castle.lodger
 
-/** How bright the edge of whoever fights is, from 0 to 1. */
-export const edgeOfFighters = () => (has("b") ? 1 : 0)
+/** How bright the edge of the hero is in a fight, from 0 to 1. */
+export const edgeOfHero = () => (has("b") ? 1 : 0)
+/** That of a foe is fainter, until it winds up: then it is red, and as bright as it gets. */
+export const edgeOfFoes = () => (has("b") ? 0.62 : 0)
 /** How far a room holds back while there is a fight in it, from 0 to 1. */
 export const holdsBack = () => (has("a") ? 1 : 0)
 /** What is left of the red, green and blue of a thing that only stands there then. */

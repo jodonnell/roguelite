@@ -6,7 +6,7 @@ import type { Run } from "@/src/sim/state"
 import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
-import { edgeOfFighters, isFought } from "./clear"
+import { edgeOfHero, isFought } from "./clear"
 import { isInHeap } from "./heap"
 import { type Dress, dressOf } from "./gear/dressed"
 import { seenOf } from "./gear/seen"
@@ -236,7 +236,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       const now = show(run)
       const { knack } = now
       const figure = figureOf(now, run)
-      figure.rim(Math.max(rim, fight * edgeOfFighters()))
+      figure.rim(Math.max(rim, fight * edgeOfHero()))
       figure.draw(run, alpha)
       const { x, y } = placeOf(run.hero, alpha)
       grow(run)
