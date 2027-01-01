@@ -188,6 +188,7 @@ const PEEKS_FROM = 0.3
 const PEEK_HIGH = 30
 /** For so many steps one sees what is next, after a tap has changed it. */
 const SHOWN_FOR = 34
+const LEAP_HIGH = 105
 
 /** How deep it lies, and how much of the size that it has on the head. */
 const AFLOAT = { y: -9, scale: 0.7 }
@@ -479,11 +480,8 @@ export const angler: KnackLook = {
       at: Readonly<{ x: number; y: number }>,
     ) => {
       // Whoever has just changed what is next sees it at once, right at their feet.
-      const shown = showing / SHOWN_FOR
-      const near =
-        showing > 0
-          ? 1 - (1 - PEEKS_FROM) * (1 - Math.sin(shown * Math.PI) ** 0.5)
-          : 1 - state.bite / BITE_STEPS
+      const leap = Math.sin((showing / SHOWN_FOR) * Math.PI) ** 0.5
+      const near = 1 - state.bite / BITE_STEPS
       peeking.visible =
         showing > 0 || (state.phase === "fish" && near > PEEKS_FROM)
       if (!peeking.visible) return
@@ -492,13 +490,16 @@ export const angler: KnackLook = {
       const up = (near - PEEKS_FROM) / (1 - PEEKS_FROM)
       rim
         .clear()
-        .rect(x - 60, at.y - 120, 120, 120)
+        .rect(x - 90, at.y - 170, 180, 170)
         .fill("#ffffff")
       const next = nextUp(state)
       for (const { look, view } of peeks) {
         view.visible = look === next
-        view.position.set(x, at.y + PEEK_HIGH * (0.8 - up * 1.1))
-        view.scale.set(facing * 0.85, 0.85)
+        const size = showing > 0 ? 1.3 : 0.85
+        const high =
+          showing > 0 ? LEAP_HIGH * (leap - 0.4) : PEEK_HIGH * (up * 1.1 - 0.8)
+        view.position.set(x, at.y - high)
+        view.scale.set(facing * size, size)
         // It comes nose first, and has a look round.
         view.rotation =
           (look === "pike" ? -facing * 1.1 : 0) + Math.sin(time * 0.3) * 0.1
