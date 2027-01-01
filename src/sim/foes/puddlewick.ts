@@ -11,9 +11,9 @@ const IDLE_STEPS = 40
 const WINDUP_STEPS = 44
 const REST_STEPS = 80
 
-const PUDDLES = 7
+export const PUDDLES = 7
 /** One more puddle after so many steps, this far from the last. */
-const SPILL_EVERY = 5
+export const SPILL_EVERY = 5
 const PUDDLE_STEP = 58
 export const PUDDLE_SIZE = 44
 const PUDDLE_STEPS = 210
@@ -59,7 +59,7 @@ export const willBurn = (foe: Foe, grid: Grid) => {
   )
 }
 
-const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
+export const spill = (foe: Foe, run: Run, count: number, way: Direction) => {
   const place = puddleAt(run.rooms[run.at].grid, foe, count, way)
   if (!place) return
   launch(run, {

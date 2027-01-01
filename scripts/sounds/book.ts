@@ -117,12 +117,20 @@ const tricks = (type: string): Entry[] => [
   ...keysOf(champions).map((foe) =>
     entry(`${foe} trick`, { type, foe, attack: "trick", pace: 1, turn: 0 }),
   ),
-  ...["airMail 1", "airMail 2", "bellwether 1", "pincers 1"].map((told) =>
-    pairOf(type, told),
-  ),
-  ...["hungHat 1", "hungHat 2", "doubles 1", "fitting 1"].map((told) =>
-    pairOf(type, told),
-  ),
+  ...[
+    "airMail 1",
+    "airMail 2",
+    "bellwether 1",
+    "pincers 1",
+    "hungHat 1",
+    "hungHat 2",
+    "doubles 1",
+    "fitting 1",
+    "lightsOut 0",
+    "lightsOut 1",
+    "shownOut 0",
+    "shownOut 1",
+  ].map((told) => pairOf(type, told)),
   ...["torch 1", "torch 2", "torch 3"].map((told) => pairOf(type, told)),
 ]
 

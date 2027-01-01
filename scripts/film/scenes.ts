@@ -54,6 +54,7 @@ import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { fightScenes } from "./fights"
 import { filmsOfMagpie } from "./magpie"
+import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { dangerFilms } from "./dangers"
 import { farFeathers } from "./farFeathers"
@@ -1394,6 +1395,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       280,
     ),
   ...anglerFilms,
+  ...quietFloorFilms,
   /** Two of the Quiet Floor: a jump that a candleback pays for, and then silence. */
   hushpuppet: () =>
     inRoom({

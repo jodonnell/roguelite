@@ -48,6 +48,16 @@ describe("the secrets of a castle", () => {
     }
   })
 
+  it("lie in rooms with a dare too, as that sleeps until somebody wakes it", () => {
+    const isThere = SEEDS.some((seed) => {
+      const { castle, secrets: hidden } = newRun({ seed, part: 1, gone: 9 })
+      return hidden.laid.some(
+        ({ room }) => castle.rooms[room].template === "paperVault",
+      )
+    })
+    expect(isThere).toBe(true)
+  })
+
   it("have rooms of their own while there are any", () => {
     let shared = 0
     for (const seed of SEEDS) {
@@ -171,7 +181,7 @@ describe("the secrets of a castle", () => {
     }
   })
 
-  it("are out of reach of every trap", () => {
+  it("are out of reach of every trap that isn't asleep", () => {
     let near = 0
     for (const [i, run] of RUNS.entries()) {
       for (const laid of run.secrets.laid) {
@@ -181,7 +191,7 @@ describe("the secrets of a castle", () => {
           ...(sign ? [{ room: sign.room, id: sign.piece }] : []),
         ]
         for (const { room: at, id } of all) {
-          const { traps } = run.rooms[at]
+          const traps = run.rooms[at].traps.filter(({ isAsleep }) => !isAsleep)
           const piece = pieceIn(run, at, id)
           if (!piece || traps.length === 0) continue
           near += 1

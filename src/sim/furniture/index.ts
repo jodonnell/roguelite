@@ -2,6 +2,8 @@ import { aunt } from "./aunt"
 import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
+import { boot } from "./boot"
+import { bootMat } from "./bootMat"
 import { bubble } from "./bubble"
 import { bookLift } from "./bookLift"
 import { bud } from "./bud"
@@ -118,6 +120,7 @@ import { knockingWall } from "./knockingWall"
 import { osbertsDoor } from "./osbertsDoor"
 import { osbert } from "./osbert"
 import { gift } from "./gift"
+import { goodLine } from "./goodLine"
 import { greatButton } from "./greatButton"
 import { greatCoin } from "./greatCoin"
 import { greatCake } from "./greatCake"
@@ -292,6 +295,9 @@ const everything = () =>
     tableForTwo,
     // And these are at home in the two lowest parts: see `src/sim/secrets/low/`.
     bookAhead,
+    boot,
+    bootMat,
+    goodLine,
     catBooks,
     leak,
     pail,

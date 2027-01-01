@@ -102,6 +102,7 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
   snore: "# was snored off the roof.",
   upright: "# lay on the wrong half of the bed, under the piano.",
   blot: "# was blotted out in the middle of a sentence.",
+  letters: "# never wrote back. The letters came by themselves.",
   yawn: "# was bored to death, or rather yawned at.",
 }
 

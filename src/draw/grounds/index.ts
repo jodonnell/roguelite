@@ -57,7 +57,7 @@ export const createGroundsView = (): GroundsView => {
     view,
     draw(run, alpha) {
       const { foes, grid } = run.rooms[run.at]
-      const scene = { paint, grid, time: run.step, alpha }
+      const scene = { paint, grid, run, time: run.step, alpha }
       paint.clear()
       for (const ground of known.values()) ground.keep?.(foes)
       for (const foe of foes) {

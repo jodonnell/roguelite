@@ -4,6 +4,7 @@ import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
+import { boot, bootMat } from "./boot"
 import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
@@ -93,6 +94,7 @@ import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
 import { foesBell } from "./foesBell"
+import { goodLine } from "./goodLine"
 import { greatRecord } from "./greatRecord"
 import { greatWindow } from "./greatWindow"
 import { keepsake } from "./keepsake"
@@ -158,6 +160,9 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   flue,
   awning,
   bookAhead,
+  boot,
+  bootMat,
+  goodLine,
   catBooks,
   leak,
   pail,
