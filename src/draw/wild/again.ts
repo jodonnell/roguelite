@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js"
+import { ColorMatrixFilter, Container, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { ROUND, shadowOf } from "@/src/sim/wild/again"
 import { clamp01, placeOf } from "../between"
@@ -6,7 +6,13 @@ import { glassOf } from "../hero"
 import { createFigure } from "../heroes/figure"
 import { type HeroFigure, INK } from "../look"
 
-const SHADE = 0x8f80ff
+/** It keeps light and dark and loses its colors, or it looks like a second blue hero. */
+const VIOLET = [
+  [0.3, 0.55, 0.15, 0, -0.04],
+  [0.2, 0.37, 0.1, 0, -0.06],
+  [0.42, 0.77, 0.21, 0, 0.1],
+  [0, 0, 0, 1, 0],
+] as const
 const SEEN = 0.88
 /** Who stands in its own shadow has to see itself, and not that. */
 const FAINT = 0.3
@@ -25,7 +31,9 @@ export const createAgainView = () => {
     glow.ellipse(0, -62, 82 * reach, 104 * reach)
     glow.fill({ color: "#a896ff", alpha })
   }
-  const shade = new Container({ tint: SHADE })
+  const violet = new ColorMatrixFilter()
+  violet.matrix = VIOLET.flat() as unknown as typeof violet.matrix
+  const shade = new Container({ filters: [violet] })
   const beats = new Graphics()
   const view = new Container({ children: [glow, shade, beats] })
   let figure: HeroFigure | null = null
