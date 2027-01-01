@@ -5,6 +5,7 @@ import type { RoomTemplate } from "@/src/sim/rooms/template"
 
 /** What foes can be lured to, again and again. */
 const FIGHTERS: readonly FurnitureName[] = [
+  "airFerry",
   "bedWheel",
   "cannon",
   "cauldron",

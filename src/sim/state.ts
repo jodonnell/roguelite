@@ -93,6 +93,10 @@ export type Room = {
   clearing: Clearing | null
   /** What is right before the great door of a lord, if there is one: see `lordDoors.ts`. */
   threshold: Box | null
+  /** There is nothing between its floors but air, and one falls off: see `falls.ts`. */
+  isHigh: boolean
+  /** Where the hero last stood firmly in it, if it is high. */
+  firm: Readonly<{ x: number; y: number }> | null
   /** The cells that have spikes, until those fold away. */
   spikes: readonly Readonly<{ column: number; row: number }>[]
 }

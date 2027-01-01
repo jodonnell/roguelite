@@ -13,6 +13,7 @@ import { ICE, LIP_TOP, slimEdge } from "../glass/edges"
  */
 
 const BARE: ReadonlySet<string> = new Set<FurnitureName>([
+  "airFerry",
   "awning",
   "bud",
   "chandelier",

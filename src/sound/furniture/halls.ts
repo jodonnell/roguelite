@@ -77,6 +77,32 @@ export const halls: Sounds = {
     thump(synth, 87, 0.44, 0.14, 0.5)
     noise(synth, { from: 900, to: 240, length: 0.34, loud: 0.42, q: 0.8 })
   },
+  /** Two short calls, and what it had taken falls out. */
+  "jackdawNest caws"(synth) {
+    squeak(synth, { from: 880, to: 587, attack: 0.02, loud: 0.2, length: 0.1 })
+    squeak(synth, {
+      from: 784,
+      to: 523,
+      attack: 0.02,
+      loud: 0.18,
+      after: 0.16,
+      length: 0.12,
+    })
+    knock(synth, { pitch: 1047, loud: 0.3, after: 0.08 })
+  },
+  /** A small ship's bell, twice. */
+  "airFerry rings"(synth) {
+    for (const after of [0, 0.24]) {
+      tone(synth, { from: 784, to: 784, length: 0.3, loud: 0.26, after })
+      tone(synth, { from: 1976, to: 1976, length: 0.12, loud: 0.1, after })
+    }
+  },
+  "airFerry casts"(synth) {
+    squeak(synth, { from: 220, to: 330, attack: 0.1, loud: 0.14, length: 0.3 })
+  },
+  "airFerry lands"(synth) {
+    knock(synth, { pitch: 110, loud: 0.4 })
+  },
   "oldVane spins"(synth) {
     squeak(synth, { from: 330, to: 660, attack: 0.05, loud: 0.16, length: 0.2 })
     for (const after of [0.1, 0.32, 0.56, 0.84]) {
