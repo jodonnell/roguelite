@@ -60,6 +60,7 @@ import { ownHouse } from "./ownHouse"
 import { echoBell } from "./echoBell"
 import { thrownBell } from "./thrownBell"
 import { pennyJam } from "./pennyJam"
+import { purseBell } from "./purseBell"
 import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
@@ -245,6 +246,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   echoBell,
   thrownBell,
   pennyJam,
+  purseBell,
   pinwheel,
   politeKnight,
   pocketWatch,

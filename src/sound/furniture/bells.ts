@@ -4,6 +4,7 @@ import {
   click,
   creak,
   flap,
+  jingle,
   knock,
   mumble,
   thump,
@@ -162,6 +163,13 @@ export const bells: Sounds = {
     bell(synth, { pitch: 587, length: 1.4, loud: 0.45, bent: 0.018 })
   },
   "echoBell leaves": ring("D5", 0.4),
+  /** Something heavy, and then all the small change in it. */
+  "purseBell rings"(synth) {
+    bell(synth, { pitch: 196, length: 2.2, loud: 0.42, bent: 0.012 })
+    bell(synth, { pitch: 294, length: 1.6, loud: 0.2, after: 0.06, bent: 0.02 })
+    jingle(synth, 14, 0.13, 0.05)
+  },
+  "purseBell clinks": (synth) => jingle(synth, 4, 0.12, 0.05),
   "ownHouse rung"(synth) {
     ring("D5", 0.9)(synth)
     ring("F5", 0.9)(later(synth, 0.17))

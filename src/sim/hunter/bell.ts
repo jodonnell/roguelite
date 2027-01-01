@@ -1,0 +1,94 @@
+import { type Piece, tell } from "@/src/sim/furniture/piece"
+import { pick } from "@/src/sim/random"
+import { type Place, spotsIn } from "@/src/sim/secrets/places"
+import { put } from "@/src/sim/secrets/secret"
+import type { Run } from "@/src/sim/state"
+import { farthestFrom } from "./flight"
+import { type Hunter, hunterOf } from "./hunter"
+import { doorsFrom, isBeforeLord, isOpenTo } from "./roads"
+
+/*
+ * As long as the hunter holds gold of the family, its bell hangs somewhere in each part
+ * of the castle. Whoever rings it has it come at once, and stay until one of them is
+ * done for. Nobody has to.
+ */
+
+/** How much room there is around it, in cells. Much is better for a fight. */
+const NEEDS = [
+  { aside: 4, over: 6 },
+  { aside: 2, over: 5 },
+  { aside: 1, over: 4 },
+]
+
+/** The rooms that it can be called into, and is no danger to a way home there. */
+const roomsFor = (run: Run): number[] => {
+  const { rooms, homeward } = run
+  const all = rooms.flatMap((_, room) =>
+    isOpenTo(run, room) && !isBeforeLord(run, room) && nextDoorTo(run, room)
+      ? [room]
+      : [],
+  )
+  const isQuiet = (room: number) =>
+    rooms[room].siege === null &&
+    homeward.ways.every((way) => way.room !== room)
+  return [...all.filter(isQuiet), ...all.filter((room) => !isQuiet(room))]
+}
+
+/** A room from which it is there at once, if there is any. */
+const nextDoorTo = (run: Run, room: number): number | undefined =>
+  [...doorsFrom(run, room)].find(([, far]) => far === 1)?.[0]
+
+export const placeBell = (run: Run) => {
+  if (!hunterOf(run) || run.hoard.gold === 0) return
+  // From numbers of its own, so that the castle is the same without it.
+  const keeper = { random: (run.random ^ 0x0be11) >>> 0 }
+  for (const need of NEEDS) {
+    const places = roomsFor(run).flatMap((room) => {
+      const spots: Place[] = spotsIn(run, room, need)
+      return spots.length > 0 ? [{ room, spots }] : []
+    })
+    if (places.length === 0) continue
+    const { room, spots } = places[0]
+    put({ run }, room, "purseBell", pick(keeper, spots))
+    return
+  }
+}
+
+/** Whether a blow at it does something now. */
+export const canCall = (run: Run): boolean =>
+  hunterOf(run)?.mood === "prowls" &&
+  run.rooms[run.at].siege?.state !== "shut" &&
+  nextDoorTo(run, run.at) !== undefined
+
+const wake = (hunter: Hunter) =>
+  Object.assign(hunter, {
+    mood: "hunts",
+    isCalled: true,
+    hasSeen: false,
+    hunts: hunter.hunts + 1,
+    appetite: 1,
+    steps: 0,
+    lost: 0,
+    idle: 0,
+    to: null,
+    fresh: hunter.foe.health,
+  } satisfies Partial<Hunter>)
+
+/** Has it come to where the hero is. */
+export const callHunter = (run: Run, bell: Piece) => {
+  const hunter = hunterOf(run)
+  const room = nextDoorTo(run, run.at)
+  if (!hunter || room === undefined || !canCall(run)) return
+  wake(hunter)
+  tell(run, bell, "rings")
+  run.events.push({ type: "hunter", what: "calls", x: bell.x, y: bell.y })
+  if (hunter.room === run.at) return
+  if (doorsFrom(run, run.at).get(hunter.room) === 1) return
+  const { box } = run.rooms[room].doors[0]
+  const door = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }
+  const { x, y } = farthestFrom(run.rooms[room].grid, door)
+  const { foe } = hunter
+  hunter.room = room
+  const low = y + foe.height / 2
+  Object.assign(foe, { x, y: low, wasX: x, wasY: low })
+}

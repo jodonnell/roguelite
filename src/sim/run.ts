@@ -58,6 +58,7 @@ import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { type Beaten, drawIdea } from "./ideas"
+import { placeBell } from "./hunter/bell"
 import { type Hoard, NO_HOARD } from "./hunter/hoard"
 import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
@@ -363,6 +364,7 @@ export const startRun = ({
   layToSleep(run)
   if (gone > 0 && almanac.has("custom", "hunter"))
     releaseHunter(run, before?.hunter)
+  placeBell(run)
   beginTricks(run)
   return run
 }
