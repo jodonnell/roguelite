@@ -1,4 +1,5 @@
 import type { Box } from "@/src/sim/body"
+import { pressPan } from "@/src/sim/furniture/greatScales"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { slamBack } from "./back"
@@ -57,6 +58,7 @@ export const stepSlam = (state: DoorwardKnack, run: Run, door: Door) => {
     slam.struck.push(...state.kept.map(({ foe }) => foe))
     tell(run, kind === "revolving" ? "spin" : "slam", 0.2, door)
     if (kind === "hatch") flingHim(state, run, door)
+    pressPan(run, door)
   }
   const { foes } = run.rooms[run.at]
   const { struck } = slam
