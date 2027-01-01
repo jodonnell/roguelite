@@ -4,9 +4,6 @@ import { MOST_ON_BOAT } from "@/src/sim/heroes/knacks/angler"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import type { Room, Run } from "@/src/sim/state"
 
-/** For so long a door may stand where nobody is. */
-const LEFT_ALONE = 90
-
 /** Whether a decent player would use this knack just now. */
 const wants: {
   readonly [Name in KnackState["of"]]?: (
@@ -34,23 +31,6 @@ const wants: {
         (foe.x - hero.x) * hero.facing > 0 &&
         Math.abs(foe.x - hero.x) < 180,
     ),
-
-  // The door is put down in front of a foe, and is come out of when it is wound
-  // up, or sooner from under a blow.
-  doorward({ door }, { hero, rooms, at }) {
-    const near = (x: number, far: number) =>
-      rooms[at].foes.some(
-        (foe) => Math.abs(foe.x - x) < far && Math.abs(foe.y - hero.y) < 130,
-      )
-    if (!door) return hero.isGrounded && near(hero.x, 190)
-    // Nobody comes to it where it stands now.
-    if (door.age > LEFT_ALONE && !near(door.x, 600)) return true
-    const isWound = door.turns >= 3 && near(door.x, 150)
-    const isInDanger = rooms[at].foes.some(
-      ({ mood, x }) => mood === "windup" && Math.abs(x - hero.x) < 160,
-    )
-    return isWound || (isInDanger && door.turns >= 1)
-  },
 }
 
 export const wantsKnack = (run: Run): boolean => {
@@ -73,11 +53,17 @@ const promises: {
     bees.filter(({ task }) => task === "sting").length * 1.5,
   bellguard: ({ tolls, bell }) => tolls * 6 - (bell === "over" ? 8 : 0),
   doorward: ({ door }) => Math.min(3, door?.turns ?? 0) * 2,
+  // An open hand is there for the next attack.
   foxglove: ({ flowers }, isNear) =>
-    flowers.filter(({ x, y }) => isNear(x, y, 280)).length * 3,
+    flowers
+      .filter(({ x, y }) => isNear(x, y, 280))
+      .reduce((sum, { isOpen }) => sum + (isOpen ? 4.5 : 3), 0),
   grandmother: ({ knots }) =>
     knots.filter(({ foe }) => foe !== null).length * 3,
-  magpie: ({ collar }) => collar.length * 4,
+  // Whoever was robbed can begin nothing for a while.
+  magpie: ({ collar, robbed }) =>
+    collar.reduce((sum, { isHot }) => sum + (isHot ? 12 : 4), 0) +
+    Object.values(robbed).reduce((sum, { steps }) => sum + steps, 0) * 0.06,
   miller: ({ clouds, handfuls }, isNear) =>
     clouds.filter(({ x, y }) => isNear(x, y, 130)).length * 3 + handfuls,
   warhorse: ({ phase, shoes }) => shoes * 2 + (phase === "gallop" ? 3 : 0),
