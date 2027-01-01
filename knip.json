@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "entry": [
+    "scripts/rename/rename.mjs",
     "electron/main.cjs",
     "test/bot/worker.ts",
     "scripts/cloud-guard.mjs",
@@ -27,8 +28,7 @@
     "test/bot/pages.ts",
     "scripts/speed/probe.js",
     "scripts/solid/room.ts",
-    "scripts/words/kinds.ts",
-    "scripts/rename/rename.mjs"
+    "scripts/words/kinds.ts"
   ],
   "ignore": ["docs/art/**"],
   "ignoreBinaries": ["tailscale", "ffmpeg"]
