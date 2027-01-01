@@ -379,9 +379,15 @@ const goRound = (state: WarhorseKnack, run: Run) => {
  * it gets in one gallop so have their heads knocked together.
  */
 const knockTogether = (state: WarhorseKnack, run: Run, foe: Foe) => {
-  const isPushed = ({ id }: Foe) => id !== foe.id && state.ridden.includes(id)
-  if (!run.rooms[run.at].foes.some(isPushed)) return
-  if (kindOf(foe.kind).isTugged?.(foe, run)) tellAt(run, "headsTogether", 0.5)
+  const other = run.rooms[run.at].foes.find(
+    ({ id }) => id !== foe.id && state.ridden.includes(id),
+  )
+  if (!other) return
+  const x = (foe.x + other.x) / 2
+  const y = Math.max(foe.y - foe.height, other.y - other.height)
+  if (!kindOf(foe.kind).isTugged?.(foe, run)) return
+  const what = "headsTogether"
+  run.events.push({ type: "knack", hero: "warhorse", what, force: 0.5, x, y })
 }
 
 /** Those on the fork are held in a gallop, round a bend, and up to a blow. */
