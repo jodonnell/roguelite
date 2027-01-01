@@ -79,6 +79,7 @@ const LEVELS: Readonly<Record<string, number>> = {
   puddlewick: 1.47,
   "puddlewick round": 1.1,
   "saw cracks": 1.29,
+  "skittles 1": 1.23,
   skylurk: 0.65,
   "slipsmith squirt": 0.82,
   sloshpot: 1.25,
