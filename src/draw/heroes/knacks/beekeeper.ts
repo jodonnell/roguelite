@@ -69,7 +69,9 @@ const wing: Glass = [
   },
 ]
 
-const SCALE = 0.52
+const SCALE = 0.6
+/** One that is cross looks like twice the bee. */
+const CROSS_SCALE = 0.95
 
 const beesOf = ({ hero }: Run): readonly Bee[] =>
   hero.knack?.of === "beekeeper" ? hero.knack.bees : []
@@ -84,11 +86,12 @@ const createBeeView = () => {
   })
   let ahead = 1
   let turn = 0
+  let size = SCALE
   return {
     view,
     draw(bee: Bee, time: number, alpha: number, sat: number) {
       const { x, y } = placeOf(bee, alpha)
-      const { vx, vy, task } = bee
+      const { vx, vy, task, isCross } = bee
       const isFast = Math.hypot(vx, vy) > 6
       if (Math.abs(vx) > 1) ahead = vx < 0 ? -1 : 1
       const to = isFast ? Math.atan2(vy, Math.abs(vx)) : 0.12
@@ -97,9 +100,10 @@ const createBeeView = () => {
         x,
         y - bee.height / 2 + Math.sin(time * 0.5) * 2 * (1 - sat),
       )
-      halo.alpha = task === "carry" ? 0.8 : 0
+      halo.alpha = isCross ? 1 : task === "carry" ? 0.8 : 0
       halo.tint = task === "down" ? "#c8ecf4" : "#ffc42e"
-      view.scale.set(ahead * SCALE, SCALE)
+      size += ((isCross ? CROSS_SCALE : SCALE) - size) * 0.3
+      view.scale.set(ahead * size, size)
       view.rotation = ahead * turn
       view.alpha = 1
       if (task === "down") {
@@ -327,6 +331,16 @@ export const beekeeper: KnackLook = {
           sparks.ring(at, 150, HONEY)
           sparks.crack(at, { reach: 110, colors: HONEY })
           return
+        // They know who it was, and are off as one.
+        case "roused":
+          sparks.ring(at, 190, HONEY)
+          sparks.burst(at, { count: 14, size: 22, ...honey, speed: 10 })
+          return
+        case "avenged":
+          sparks.ring(at, 170, HONEY)
+          sparks.crack(at, { reach: 170, colors: HONEY })
+          sparks.burst(at, { count: 18, size: 26, vy: -4, ...HONEYED })
+          return
         case "picked":
           sparks.ring(at, 60, HONEY)
           sparks.burst(at, { count: 5, size: 14, vy: -3, ...honey })
@@ -367,6 +381,14 @@ export const beekeeper: KnackLook = {
       sparks.burst(middle, { count: 3, life: 18, spread, ...drops })
     }
 
+    /** One sees from where to where those go that are cross. */
+    const streak = (run: Run) => {
+      const drops = { colors: HONEY, speed: 0.6, size: 15, life: 16 }
+      for (const bee of beesOf(run)) {
+        if (bee.isCross) sparks.burst(bee, { count: 2, spread: 8, ...drops })
+      }
+    }
+
     return {
       behind: new Container({
         children: [comb, storm, chandelier.behind, threads],
@@ -393,6 +415,7 @@ export const beekeeper: KnackLook = {
             ? Math.min(1, sat + SITS.settles)
             : Math.max(0, sat - SITS.wakes)
         trail(run)
+        streak(run)
         if (!run.ending) return
         after = (after ?? bees).map((bee, i) => {
           const turn = run.step / LAST_CIRCLE.steps + (i / bees.length) * 6.283
