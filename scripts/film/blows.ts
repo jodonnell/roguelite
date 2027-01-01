@@ -7,7 +7,7 @@ import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
 import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
 import { film } from "./camera"
-import { alone, inRoom, put } from "./scenes"
+import { alone, inRoom, put } from "./stage"
 
 /*
  * The moment of a hit, of every hero and weapon on a small, a middling and a great foe.

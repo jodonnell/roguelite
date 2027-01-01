@@ -9,7 +9,7 @@ import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
 import { enterBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /*
  * The doorward against each lord, as a bot fights it: for `npm run film ward-`. It gets

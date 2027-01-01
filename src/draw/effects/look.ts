@@ -81,8 +81,6 @@ export const SHOT_COLORS = {
   plumb: ["#a89ce0", "#f0ecff", "#7a68c0"],
 }
 
-export const chance = (from: number, to: number) =>
-  from + Math.random() * (to - from)
 /** The light of what the hero holds now. */
 export const bladeLightOf = ({ heir, weapon }: Run) =>
   (weapon ? weaponLooks[weapon] : heroLooks[heir.hero]).bladeLight

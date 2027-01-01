@@ -7,8 +7,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import { stepRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runInRoom } from "../sheets/runs"
-import type { Scene } from "./scenes"
-import { type Beat, gameOf, pressesOf, standAt } from "./stage"
+import { type Beat, gameOf, pressesOf, type Scene, standAt } from "./stage"
 
 /* The finds that are a bargain, for `npm run film bargain`. */
 

@@ -5,7 +5,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -569,7 +569,7 @@ const helm: Glass = [
         line([42, -13, 38, -10, 41, -6], 1.8, { strength: 0.7 }),
         wash([46, -22, 54, -13], 4, 0.6, "light"),
         line([21, 5, 27, 5.5, 32, 4.5], 1.3, { strength: 0.5 }),
-        spot(ring(7, -8, 6, 4).slice(0, 24), "#ff8a9a", {
+        spot(round(7, -8, 6, 4), "#ff8a9a", {
           strength: 0.35,
           soft: 5,
         }),
@@ -682,7 +682,7 @@ const bootOf = (color: string): Glass => [
       high: "#a79cf0",
       strokes: [
         ...[14, 20, 26].map((y, i) =>
-          spot(ring(5 + i * 3, y, 1.7).slice(0, 24), "#ffd45a"),
+          spot(round(5 + i * 3, y, 1.7), "#ffd45a"),
         ),
         wash([16, 27, 28, 32], 3, 0.5, "light"),
       ],
@@ -836,10 +836,7 @@ const rapier: Glass = [
         ...[-9, 0, 9].flatMap((y) =>
           [18, 25].map((x) =>
             spot(
-              ring(x + Math.abs(y) * -0.1, y + (x > 20 ? 0 : 3), 1.6).slice(
-                0,
-                24,
-              ),
+              round(x + Math.abs(y) * -0.1, y + (x > 20 ? 0 : 3), 1.6),
               GOLD_DEEP,
             ),
           ),

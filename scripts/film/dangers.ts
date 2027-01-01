@@ -3,7 +3,7 @@ import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { inRoom, type Scene } from "./scenes"
+import { inRoom, type Scene } from "./stage"
 
 /*
  * All that flies and hurts, side by side, as large as it is in the game. Nothing moves:
