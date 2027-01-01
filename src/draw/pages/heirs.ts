@@ -161,8 +161,11 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
   whenSized(blurb, () => layOut({ about, oddName, blurb }, gauges, line))
   const text = new Container({
     children: [
-      fitTo(say(name, 0, 40, { ...bare, size: 44, color: GOLD }), WIDTH),
-      say(heroes[hero].name, 0, 76, { ...bare, size: 27 }),
+      fitTo(
+        say(heroes[hero].name, 0, 40, { ...bare, size: 44, color: GOLD }),
+        WIDTH,
+      ),
+      say(name, 0, 76, { ...bare, size: 27 }),
       about,
       gauges,
       line,
@@ -226,7 +229,7 @@ export const createHeirsPage = (hands: Hands): Page => {
   const owes = say("", MIDDLE, 104, { size: 28, color: GOLD })
   const content = new Container({
     children: [
-      say("Who goes up to the belfry?", MIDDLE, 48, { size: 58 }),
+      say("Choose your hero", MIDDLE, 48, { size: 58 }),
       owes,
       purse.view,
       stand,
@@ -317,8 +320,8 @@ export const createHeirsPage = (hands: Hands): Page => {
       owes.text = reminder(game.legacy.hoard, !!game.legacy.hasMetHunter)
       hints.draw(
         [
-          ["choose", "Look at another"],
-          ["confirm", "Send this one"],
+          ["choose", "See another"],
+          ["confirm", "Play this hero"],
         ],
         hands.device(),
       )
