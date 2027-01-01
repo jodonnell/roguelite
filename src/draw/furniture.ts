@@ -6,6 +6,7 @@ import { roomsAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
 import { preloadGlass } from "./glass/part"
 import { heldTint } from "./clear"
+import { createCombs } from "./furniture/combs"
 import { createGlints } from "./furniture/glints"
 import { furnitureLooks } from "./furniture/index"
 import type { FurnitureFigure } from "./furniture/figure"
@@ -33,8 +34,9 @@ export const createFurnitureView = (
   comfort: Pick<Comfort, "flashes">,
 ): FurnitureView => {
   const glints = createGlints(comfort)
+  const combs = createCombs()
   const pictures = new Container()
-  const view = new Container({ children: [pictures, glints.view] })
+  const view = new Container({ children: [pictures, combs.view, glints.view] })
   const between = new Container()
   const front = new Container()
   let shown: readonly Piece[] | null = null
@@ -69,6 +71,7 @@ export const createFurnitureView = (
         return [id, { part: 1, places }]
       }),
     )
+    combs.enter()
     glints.enter(shown)
     prepare(run)
   }
@@ -91,6 +94,7 @@ export const createFurnitureView = (
       if (run.rooms[run.at].pieces !== shown) enter(run)
       if (run.freeze === 0) for (const one of figures.values()) one.step?.(run)
       if (run.freeze === 0) glints.step(run)
+      combs.step(run)
       for (const { id, state, vx, trembles } of shown ?? []) {
         const one = still.get(id)
         const isAtWork = state !== "" || vx !== 0 || trembles > 0
@@ -113,6 +117,7 @@ export const createFurnitureView = (
         const aside = Math.sin(trembles * 1.9) * trembles * TREMBLES_BY
         for (const one of figure.trembling ?? [figure.view]) one.pivot.x = aside
       }
+      combs.draw(alpha)
       glints.draw(run, alpha)
     },
     lights: () => [...figures.values()].flatMap((one) => one.lights?.() ?? []),
