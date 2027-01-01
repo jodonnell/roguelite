@@ -8,10 +8,13 @@ import { limb } from "../../glass/shapes"
  * glove: a fist while it is shut, and a hand with four fingers when it is open.
  */
 
-export const PETAL = ["#c065f5", "#a548e8", "#d78cff"]
-const PETALLED = { deep: "#4a1aa0", high: "#f0b0ff" }
+/**
+ * As magenta as her hat, and never the pale violet that edges a foe. The last is the lightest.
+ */
+export const PETAL = ["#c246ae", "#9a3494", "#ec86cc"]
+const PETALLED = { deep: "#4c0e70", high: "#ff9ade" }
 const GREEN = { deep: "#0e4a50", high: "#c0f098" }
-const INSIDE = "#f3d2ff"
+const INSIDE = "#ffe2c4"
 const LEAF = ["#3fae6a", "#2c8a5a"]
 export const GLOW = "#d9ff7a"
 

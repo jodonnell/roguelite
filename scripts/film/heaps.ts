@@ -68,7 +68,7 @@ const atHen = (): Scene => {
   const screen = {
     name: "upgrades",
     heir: run.heir,
-    chosen: "footedPurse",
+    chosen: "deepPurse",
     refusals: 0,
   } as const
   return { game: gameWith(screen, legacy), steps: 190, step() {} }

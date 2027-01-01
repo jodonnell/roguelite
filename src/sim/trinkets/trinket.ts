@@ -14,6 +14,8 @@ export type Thrown = Body & {
   bounces: number
   /** What it has just hit, by number, so that it isn't hit twice in a row. */
   struck: number | null
+  /** It was taken out of a blow, and has not been thrown since. */
+  isHot: boolean
   /** The jars and chests that it has met since then. */
   broken: number[]
 }

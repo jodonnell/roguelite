@@ -22,7 +22,7 @@ const TAIL = 2.6
 
 type Colors = Readonly<{ rim: string; body: string; heart: string }>
 const FRESH: Colors = { rim: RIM, body: GLOW, heart: PALE }
-const FED: Colors = { rim: PETAL[0], body: PETAL[2], heart: "#fff0c8" }
+const FED: Colors = { rim: PETAL[0], body: "#ffb0c8", heart: "#fff0c8" }
 
 /** Puts pairs that are along and beside a way where they are in the room. */
 const along =
@@ -44,7 +44,7 @@ const haze = (
   much = 1,
 ) =>
   [1, 0.72, 0.46].forEach((part) =>
-    g.circle(x, y, size * part).fill({ color, alpha: 0.16 * much }),
+    g.circle(x, y, size * part).fill({ color, alpha: 0.09 * much }),
   )
 
 const partsOf = (color: string) =>

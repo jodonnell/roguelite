@@ -467,7 +467,6 @@ export const readBook = (): Book => ({
       ["heavyHeels", "heave"],
       ["brambleGarters", "thorns"],
       ["spareEgg", "shell"],
-      ["sourdoughSpine", "rises"],
       ["doorKnocker", "knocks"],
       ["fallingPiano", "lands"],
       ["helpingHand", "comes"],

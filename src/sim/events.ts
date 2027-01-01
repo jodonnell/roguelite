@@ -75,8 +75,6 @@ export type GameEvent = Readonly<
           | "arrived"
           /** The spikes of a room that is won fold away. */
           | "spikesFold"
-          /** The helm rings back at whoever hit it. */
-          | "helm"
           /** The hero has stood still long enough for a harder blow. */
           | "calm"
           | "seam"
@@ -117,6 +115,8 @@ export type GameEvent = Readonly<
     | { type: "lordDoor"; lord: RoomName; isKnown: boolean }
     /** What a found spell does, and how far around that place. */
     | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
+    /** The helm rings back, and so far around. */
+    | { type: "helm"; reach: number }
     /** Fireflies get out by themselves. */
     | { type: "stray" }
     | { type: "swing"; direction: Direction }
