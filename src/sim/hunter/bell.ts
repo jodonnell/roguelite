@@ -70,6 +70,7 @@ const wake = (hunter: Hunter) =>
   Object.assign(hunter, {
     mood: "hunts",
     isCalled: true,
+    isCurious: false,
     hasSeen: false,
     hunts: hunter.hunts + 1,
     appetite: 1,

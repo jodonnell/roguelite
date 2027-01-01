@@ -108,6 +108,7 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
     hunts: before?.hunts ?? 0,
     shaken: before?.shaken ?? 0,
     isCalled: false,
+    isCurious: false,
     hasPurse: false,
     isBeaten: before?.isBeaten ?? false,
   }
@@ -274,6 +275,7 @@ const breakOff = (hunter: Hunter) => {
   setMood(hunter, "prowls")
   hunter.appetite = 0
   hunter.isCalled = false
+  hunter.isCurious = false
   hunter.shaken += 1
 }
 
@@ -282,13 +284,13 @@ const loseTrail = (run: Run, hunter: Hunter) => {
   tell(run, "loses")
 }
 
+const hasBitten = ({ events }: Run) =>
+  events.some((event) => event.type === "heroHurt" && event.foe === ID)
+
 /** It has nothing against blood, and whatever it hits does it good. */
 const feed = (run: Run, hunter: Hunter) => {
   const { foe } = hunter
-  const hasHit = run.events.some(
-    (event) => event.type === "heroHurt" && event.foe === ID,
-  )
-  if (!hasHit || foe.health >= vespergilt.health) return
+  if (!hasBitten(run) || foe.health >= vespergilt.health) return
   foe.health = Math.min(
     vespergilt.health,
     foe.health + vespergilt.health * FEEDS,
@@ -327,6 +329,9 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
     if (isLosing(run, hunter)) {
       breakOff(hunter)
       spillHoard(run, foe)
+    } else if (hunter.isCurious && hasBitten(run)) {
+      // See `taste.ts`.
+      loseTrail(run, hunter)
     } else if (hunter.lost >= LOSES_AFTER || hunter.idle >= BORED_AFTER) {
       loseTrail(run, hunter)
     } else {
@@ -354,6 +359,7 @@ const meet = (run: Run, hunter: Hunter) => {
   comeIn(run, hunter)
   if (hunter.mood === "prowls" && hunter.appetite >= RECOVERED) {
     setMood(hunter, "hunts")
+    hunter.isCurious = true
     hunter.hunts += 1
   }
   const heroAt = { x: hero.x, y: hero.y - hero.height / 2 }
