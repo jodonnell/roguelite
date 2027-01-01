@@ -103,17 +103,6 @@ const findBadNumber = (value: unknown, path = ""): string | null => {
   return null
 }
 
-/** Each weapon there is, wherever it is. The own one of the hero is null. */
-const weaponsOf = ({ weapon, unfound, rooms }: Run) =>
-  [
-    weapon,
-    ...unfound,
-    ...rooms.flatMap(({ stands }) => stands.map((s) => s.weapon)),
-  ]
-    .map(String)
-    .sort()
-    .join()
-
 /** Each spell there is. Before one is taken the hero has none. */
 const spellsOf = ({ spell, pocket, unread, rooms }: Run) =>
   [
@@ -176,7 +165,6 @@ export const watch = (run: Run) => {
   let gold = goldOf(run)
   let { health } = run.hero
   let looks = 0
-  const allWeapons = weaponsOf(run)
   const allSpells = spellsOf(run)
   let peaceFor = 0
   /** Loot that is in a wall, and since when. */
@@ -188,9 +176,8 @@ export const watch = (run: Run) => {
   /** For so many steps in a row a pancake hasn't moved, though it should fly. */
   let hangsFor = 0
 
-  const watchWeapons = () => {
+  const watchBlows = () => {
     const { hero, stats, at } = run
-    if (weaponsOf(run) !== allWeapons) tell("a weapon lost, or there twice")
     if (hero.soup > stats.ladleful) tell("soup without a ladle")
     if (hero.streak > stats.streakMost) tell("too much of a streak")
     // Whoever attacks in its own way also says itself for how long it waits.
@@ -292,10 +279,7 @@ export const watch = (run: Run) => {
         : 0) +
       gives * paid(run, room, MOST_GIVEN) +
       (pays ? paid(run, room, MOST_PAID) : 0)
-    // With other things on, the hero's share of gold is another one at once.
-    const isAnother = run.events.some(({ type }) => type === "pieceWorn")
-    if (now > gold + extra && !hadCards && !isAnother)
-      tell("gold out of nothing")
+    if (now > gold + extra && !hadCards) tell("gold out of nothing")
     if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
     copies = run.rooms[run.at].foes.flatMap(({ isCopy, id }) =>
@@ -328,11 +312,6 @@ export const watch = (run: Run) => {
       // Less than nothing only for a tester who has more health than there is.
       if (isMended) most += Math.max(0, event.reach)
       if (event.type === "find") most += event.value ?? 0
-      // It has at once what it puts on, and loses what it takes off.
-      if (event.type === "pieceWorn") {
-        most = stats.health
-        least = Math.min(least, 1)
-      }
       if (event.type === "power" && event.what === "warm") most += WARMTH
     }
     if (run.odd.nap?.isAsleep) most += MOST_SLEPT
@@ -393,7 +372,7 @@ export const watch = (run: Run) => {
       watchGold()
       watchHealth()
       watchPlaces()
-      watchWeapons()
+      watchBlows()
       watchFinds()
       if (run.freeze > LONGEST_FREEZE) tell("frozen for too long")
       looks += 1

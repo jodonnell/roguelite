@@ -99,14 +99,14 @@ describe("the ways home of a castle", () => {
     for (const { part, seed } of everywhere) {
       const run = newRun({ part, seed })
       for (const { room, piece } of waysHomeOf(run)) {
-        const { pieces, stands, lecterns } = run.rooms[room]
+        const { pieces, lecterns } = run.rooms[room]
         const { seller } = run.finds
         const folk = [...run.folk.guests, ...(seller ? [seller] : [])].filter(
           (one) => one.room === room,
         )
         const way = pieces.find(({ id }) => id === piece)
         expect(way?.kind).toBe("washBasket")
-        for (const other of [...stands, ...lecterns, ...folk]) {
+        for (const other of [...lecterns, ...folk]) {
           const isThere =
             other.y === way?.y && Math.abs(other.x - (way?.x ?? 0)) < 120
           expect(isThere).toBe(false)
@@ -185,15 +185,16 @@ describe("the way home", () => {
   it("leaves the key to whatever is nearer, and has it back a step further on", () => {
     const run = beforeOne()
     const { x, y } = run.hero
-    run.rooms[run.at].stands = [{ weapon: "weathercock", x, y }]
+    const beside = (at: number) => ({ room: run.at, x: at, y, age: 1000 })
+    run.finds.bundles = [beside(x)]
     getIn(run)
     expect(isRiding(run)).toBe(false)
-    expect(run.weapon).toBe("weathercock")
+    expect(run.finds.offer).not.toBeNull()
     const other = beforeOne()
     const way = wayHomeIn(other)
     other.hero.x = way?.x ?? 0
-    other.rooms[other.at].stands = [{ weapon: "weathercock", x: x + 20, y }]
-    expect(atHand(other).stand).toBeUndefined()
+    other.finds.bundles = [beside(x + 20)]
+    expect(atHand(other).bundle).toBeUndefined()
     getIn(other)
     expect(isRiding(other)).toBe(true)
   })

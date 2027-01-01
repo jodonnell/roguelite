@@ -22,15 +22,12 @@ const CELLS_OVER = 3
 const FROM_WALL = 3
 /** How near to it one has to be to read it. */
 export const READ_WITHIN = 60
-/** So far apart from weapons, nobody reads what both of them do at once. */
-const FROM_STANDS = 9 * CELL
-const OVER_STANDS = 5 * CELL
 /** Furniture may move, so it is kept clear of by this. */
 const FROM_FURNITURE = 2 * CELL
 const OVER_FURNITURE = 4 * CELL
 
 const canStand = (
-  { grid, props, pieces, traps, lecterns, stands, siege }: Room,
+  { grid, props, pieces, traps, lecterns, siege }: Room,
   column: number,
   row: number,
 ) => {
@@ -53,11 +50,6 @@ const canStand = (
       cellAt(grid, beside, row - 1) === "empty",
   )
   const x = (column + 0.5) * CELL
-  const isApart = stands.every(
-    (stand) =>
-      Math.abs(stand.x - x) >= FROM_STANDS ||
-      Math.abs(stand.y - row * CELL) >= OVER_STANDS,
-  )
   const isClear = pieces.every(
     ({ homeX, homeY, length }) =>
       Math.abs(homeX - x) >= (length * CELL) / 2 + FROM_FURNITURE ||
@@ -74,7 +66,6 @@ const canStand = (
   return (
     isSafe &&
     isCalm &&
-    isApart &&
     isClear &&
     ![...props, ...lecterns].some(
       (other) => other.y === row * CELL && Math.abs(other.x - x) < 1.5 * CELL,
@@ -131,7 +122,7 @@ export const rewardWithSpell = (run: Run) => {
   const { finds, at } = run
   if (!holds(run, "spells")) return
   const room = run.rooms[at]
-  const { fallen, lecterns, stands } = room
+  const { fallen, lecterns } = room
   const last = fallen.at(-1)
   const hasJustWon =
     isWon(room) && run.events.some(({ type }) => type === "foeFell")
@@ -139,7 +130,7 @@ export const rewardWithSpell = (run: Run) => {
   // One thing at a time to be read, bought or opened.
   const isSold = finds.seller?.room === at
   const isGiven = finds.bundles.some(({ room }) => room === at)
-  if (isSold || isGiven || lecterns.length > 0 || stands.length > 0) return
+  if (isSold || isGiven || lecterns.length > 0) return
   if (draw(run, WON_ODDS) === 0) offerSpell(run, run.at, last)
 }
 

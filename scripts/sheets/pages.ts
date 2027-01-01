@@ -11,7 +11,8 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { candleNames } from "@/src/sim/candles"
 import { deedNames } from "@/src/sim/deeds"
 import { findNames } from "@/src/sim/finds"
-import { pieceNames } from "@/src/sim/gear"
+import { type PieceName, pieceNames } from "@/src/sim/gear"
+import { wearOwn } from "@/src/sim/gear/wardrobe"
 import { OPENING } from "@/src/session/opening"
 import { allGlass, nextFrame, paintAll, type Wanted } from "./glass"
 import { createHands, gameWith } from "./hands"
@@ -56,13 +57,24 @@ export const layPages = async (
       })
     }
   }
-  // Every second piece was found, in all tiers.
-  legacy.gear.has = Object.fromEntries(
-    pieceNames.filter((_, i) => i % 2).map((name, i) => [name, i % 5]),
+  // Some pieces were made, of some there is a blueprint, and of some there is neither.
+  const printed = pieceNames.filter((_, i) => i % 5 < 3)
+  legacy.gear.prints = Object.fromEntries(
+    printed.map((name, i) => [name, i % 3 ? [i % 2] : [0, 1]]),
   )
+  legacy.gear.has = Object.fromEntries(
+    printed.filter((_, i) => i % 3 === 0).map((name) => [name, 0]),
+  )
+  for (const name of Object.keys(legacy.gear.has).slice(0, 3)) {
+    wearOwn(legacy.gear, name as PieceName)
+  }
   const heirs = drawHeirs(legacy)
   const run = emptyHall(heirs[1].hero)
-  Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
+  Object.assign(run, { heir: heirs[1], gold: 212, ending: "home" })
+  run.gear.prints = [
+    { piece: "knockerCap", tier: 0 },
+    { piece: "quoitCuff", tier: 1 },
+  ]
   const dealt = emptyHall(heirs[0].hero)
   dealt.finds.offer = {
     picks: 1,
@@ -100,16 +112,6 @@ export const layPages = async (
         heir: heirs[0],
         chosen: pieceNames[1],
         refusals: 0,
-      },
-    },
-    keep: {
-      screen: {
-        name: "keep",
-        brought: pieceNames.slice(0, 5).map((piece, tier) => ({ piece, tier })),
-        picks: 2,
-        chosen: 1,
-        kept: [3],
-        doneSteps: 0,
       },
     },
     summary: { screen: { name: "summary", run, hasLight: true, opened: [] } },

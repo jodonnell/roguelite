@@ -22,6 +22,8 @@ import { oddnessOf } from "./oddness"
 import { feathersOf } from "@/src/session/feathers"
 import { preloadPictures } from "@/src/draw/upgrades/picture"
 import { createOutlook } from "./outlook"
+import { BLUES } from "@/src/draw/gear/colors"
+import { createBroughtPrints, tellPrints } from "./broughtPrints"
 import { createFeller } from "./feller"
 import { featOf } from "./feat"
 import { homeLine, lineOf, wonLine } from "./felledLines"
@@ -195,7 +197,9 @@ const createTale = (run: Run, legacy: Legacy) => {
     : isSafe
       ? `Came home by the washing basket`
       : `Fell ${where}, the ${ordinalOf(part)} part`
-  const more = feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
+  const told = tellPrints(run.gear.prints, hasWon || isSafe)
+  const more =
+    told ?? feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const purse = createPurse(0, 274, 40)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const { gold, isLost, isMost, says: ofGold } = purseOf(run, legacy)
@@ -212,7 +216,11 @@ const createTale = (run: Run, legacy: Legacy) => {
       createEnd(hasWon || isSafe ? null : felledBy, says),
       fitTo(say(went, 0, 206, { ...bare, size: 26, color: CREAM }), WIDE),
       fitTo(
-        say(more, 0, 238, { ...bare, size: 23, color: feat ? SEA : PALE }),
+        say(more, 0, 238, {
+          ...bare,
+          size: told ? 25 : 23,
+          color: told ? BLUES[1] : feat ? SEA : PALE,
+        }),
         WIDE,
       ),
       ...(isMost ? [rays.view] : []),
@@ -272,6 +280,7 @@ export const createSummaryPage = (hands: Hands): Page => {
   let run: Run | null = null
   let last: ReturnType<typeof createPortrait> | null = null
   let tale: ReturnType<typeof createTale> | null = null
+  let prints: ReturnType<typeof createBroughtPrints> | null = null
   let all: ReturnType<typeof createPane>[] = []
   let newest = 0
   let isLit = false
@@ -335,7 +344,8 @@ export const createSummaryPage = (hands: Hands): Page => {
         child.destroy({ children: true })
       last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
       tale = createTale(run, legacy)
-      stand.addChild(last.view, tale.view)
+      prints = createBroughtPrints(run.gear.prints, isHome(run))
+      stand.addChild(prints.view, last.view, tale.view)
 
       for (const child of outlook.removeChildren())
         child.destroy({ children: true })
@@ -402,6 +412,7 @@ export const createSummaryPage = (hands: Hands): Page => {
       if (time < FITTED_SECONDS) for (const pane of all) pane.fit()
       last?.fit()
       tale?.draw(seconds)
+      prints?.draw(seconds)
       const youngest = all[newest]
       if (youngest) {
         youngest.view.alpha = Math.min(1, Math.max(0, pop.now()))

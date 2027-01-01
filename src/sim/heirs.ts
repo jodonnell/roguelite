@@ -176,7 +176,7 @@ export const levelFor = (
 
 /** What changes an heir's stats, beside what its family has bought. */
 export type Outfit = Readonly<{
-  /** One that it has found, or null for the one that it sets out with. */
+  /** Another than the one that it sets out with, as in `Run`. */
   weapon?: WeaponName | null
   worn?: Worn
   /** What the family has done, or as much of it as counts now. */

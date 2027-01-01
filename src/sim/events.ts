@@ -98,9 +98,6 @@ export type GameEvent = Readonly<
           | "catch"
           /** The ladle is full. */
           | "scoop"
-          /** A weapon is there to be taken, or was taken. */
-          | "found"
-          | "take"
       }
     | { type: "cast" }
     /** The hero has answered the eiderdowager so well that she is down. */
@@ -243,14 +240,12 @@ export type GameEvent = Readonly<
       }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
-    /** Something to wear is there to be taken, or was put on. */
-    | { type: "pieceLeft" | "pieceWorn"; piece: PieceName; tier: number }
-    /** So much of a set is worn now that it does something, or more. */
+    /** A blueprint comes down, or the hero has it. */
+    | { type: "printLeft" | "printTaken"; piece: PieceName; tier: number }
+    /** The heir sets out with so much of a set on that it does something, or more. */
     | { type: "setWoke"; set: SetName; count: number }
     /** What a set did, in a word of its own, and how far it got. */
     | { type: "power"; set: SetName; what: string; reach: number }
-    /** A foe has left something that gear is made of. */
-    | { type: "scrap"; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     /**

@@ -4,7 +4,6 @@ import type { QuirkName } from "./quirks"
 import { hasFoe, hasRoom } from "./parts"
 import type { RoomName } from "./rooms"
 import type { UpgradeName } from "./upgrades"
-import type { WeaponName } from "./weapons"
 
 /*
  * When things open, so that each of the first ten heirs meets something that
@@ -21,10 +20,10 @@ import type { WeaponName } from "./weapons"
  * What changes a fight that one knows comes before what is a game of its own, and who
  * sells something comes last, when there is gold to spend:
  *
- * - things to wear, as they stay in the family, and the next one has them too
+ * - blueprints, as what is made of them stays in the family for good
  * - finds, as they change how a hero plays, and make up for all that isn't there yet
  * - halls that shut: known foes, but one can't walk away
- * - champions, who leave something to wear
+ * - champions, who may have a blueprint
  * - somebody to talk to, after four castles full of foes
  * - foes that work together, which asks for eyes on two of them
  * - found spells, with a key of their own
@@ -34,13 +33,11 @@ import type { WeaponName } from "./weapons"
 
 /** What there is besides names: each of them is a word that the rules ask for. */
 export type Custom =
-  /** Weapons that stand about, and what a won room leaves of them. */
-  | "weapons"
   /** Somebody who lives there and has something to say. */
   | "folk"
   /** Bundles with three cards in them. */
   | "finds"
-  /** Things to wear, in treasure rooms and where the last foe of a room falls. */
+  /** Blueprints of things to wear, one in each part. */
   | "gear"
   /** Lecterns with a spell on them. */
   | "spells"
@@ -60,7 +57,6 @@ export type Custom =
 type Names = Readonly<{
   quirk: QuirkName
   foe: FoeName
-  weapon: WeaponName
   upgrade: UpgradeName
   room: RoomName
   custom: Custom
@@ -73,13 +69,10 @@ const PAGES: readonly Page[] = [
   {
     quirk: ["storyteller"],
     foe: ["candleback", "biter", "sloshpot"],
-    weapon: ["pretzel"],
-    custom: ["weapons"],
   },
   {
     quirk: ["springHeels", "featherlight", "brassBand"],
     foe: ["puddlewick", "vespergilt"],
-    weapon: ["clapper", "steeple"],
     room: ["giantTable"],
     upgrade: ["cloudBoots", "whetstone", "porridge", "quiltedVest"],
     custom: ["gear", "hunter"],
@@ -101,7 +94,6 @@ const PAGES: readonly Page[] = [
   {
     quirk: ["goodNapper", "lateShadow", "giantSteps"],
     foe: ["buttress"],
-    weapon: ["ladle"],
     upgrade: ["dogEar"],
     custom: ["champions"],
   },
@@ -113,7 +105,6 @@ const PAGES: readonly Page[] = [
   {
     quirk: ["knocksFirst", "jarTalker", "birthday"],
     foe: ["omnibus"],
-    weapon: ["weathercock"],
     room: ["weighHouse"],
     custom: ["pairs"],
   },
@@ -132,7 +123,6 @@ const PAGES: readonly Page[] = [
   {
     quirk: ["mightySneeze", "wellMannered"],
     foe: ["inglecrook"],
-    weapon: ["woodpecker"],
     custom: ["seller"],
   },
 ]

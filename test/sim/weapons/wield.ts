@@ -1,3 +1,4 @@
+import { freshStats } from "@/src/sim/heirs"
 import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
@@ -7,7 +8,7 @@ import { runIn } from "@/test/sim/play"
 
 type Options = Readonly<{ hero?: HeroName; levels?: Levels }>
 
-/** A run in a room of its own, by a hero who has already found this weapon. */
+/** A run in a room of its own, by a hero with this weapon. */
 export const wield = (
   weapon: WeaponName,
   picture: string,
@@ -22,6 +23,12 @@ export const wield = (
     foe.moodSteps = -10_000
   }
   return run
+}
+
+/** Has a hero go on with another weapon, as if it had always had it. */
+export const takeUp = (run: Run, weapon: WeaponName) => {
+  run.weapon = weapon
+  run.stats = freshStats(run)
 }
 
 const foeOf = (run: Run) => run.rooms[run.at].foes[0]

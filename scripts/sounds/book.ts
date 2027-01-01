@@ -405,9 +405,9 @@ export const readBook = (): Book => ({
       return entry(told, { type: "power", set, what, reach: 100 })
     }),
     ...[0, 1, 2, 3, 4].map((tier) =>
-      entry(`left ${tier}`, { type: "pieceLeft", tier }),
+      entry(`left ${tier}`, { type: "printLeft", tier }),
     ),
-    entry("worn", { type: "pieceWorn", tier: 2 }),
+    entry("taken", { type: "printTaken", tier: 2 }),
     ...[
       "nightPorter",
       "latePost",
@@ -421,9 +421,6 @@ export const readBook = (): Book => ({
       [2, 3].map((count) =>
         entry(`${set} woke ${count}`, { type: "setWoke", set, count }),
       ),
-    ),
-    ...["glass", "lead", "wax", "brass", "thread"].map((material) =>
-      entry(material, { type: "scrap", material, count: 1 }),
     ),
   ],
   spells: keysOf(spells).flatMap((spell) =>

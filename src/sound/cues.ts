@@ -51,8 +51,7 @@ export type Cue = Readonly<
     | { type: "knackReady"; hero: HeroName }
     | { type: "dash"; hero: HeroName }
     /** What found weapons do beside that. */
-    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
-    | (Armed & { type: "take" })
+    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" }
     | { type: "plunge" }
     /** The hero wants to go down through a floor that is solid, and jumps. */
     | { type: "noWayDown" }
@@ -167,9 +166,9 @@ export const mergeCues = (cues: readonly Cue[]): Cue[] => {
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
-/** How much the family has made to wear, and kept of what was found. */
-const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
-  Object.values(has).reduce((sum, tier) => sum + tier + 1, pegs)
+/** How much the family has had made to wear. */
+const madeOf = ({ has }: Game["legacy"]["gear"]) =>
+  Object.values(has).reduce((sum, tier) => sum + tier + 1, 0)
 
 /** What the pages are like now, to see later what has changed. */
 const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
@@ -184,9 +183,8 @@ const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
   bought: sumOf(levels) + madeOf(gear),
-  /** What is put on or taken off, and what the family points at to keep. */
+  /** What is put on or taken off. */
   outfit: Object.values(gear.outfit).join(),
-  kept: screen.name === "keep" ? screen.kept.length : 0,
   tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 
@@ -265,7 +263,7 @@ export const createListener = (first: Game) => {
       )
       return [{ type: "bought", level: now.bought, side, isFull }]
     }
-    if (now.outfit !== before.outfit || now.kept !== before.kept) {
+    if (now.outfit !== before.outfit) {
       return [{ type: "chose", side, heir: null }]
     }
     return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []

@@ -51,10 +51,6 @@ describe("where an heir sets out", () => {
 describe("what the last heir left there", () => {
   const startOf = (run: Run) => run.rooms[run.castle.start]
 
-  it("is nothing for the first of the family", () => {
-    expect(startOf(setOut(1, 0)).stands).toEqual([])
-  })
-
   it("is a chest, if it had beaten the boss", () => {
     const { props } = startOf(setOut(1, 4, { hasWon: true }))
     expect(props.some(({ kind }) => kind === "chest")).toBe(true)
@@ -79,53 +75,5 @@ describe("what the last heir left there", () => {
       )
       expect(Math.min(...aways), `seed ${seed}`).toBeLessThan(SCREEN_WIDTH / 2)
     }
-  })
-})
-
-describe("a weapon that an heir fell with", () => {
-  const fallen = (far: number): Left => ({
-    hasWon: false,
-    lost: { weapon: "ladle", of: "Wren Oddbody", far },
-  })
-  const ladlesIn = (run: Run) =>
-    run.rooms.flatMap(({ stands }, room) =>
-      stands
-        .filter(({ weapon }) => weapon === "ladle")
-        .map((stand) => ({ stand, room })),
-    )
-  const runs = (far: number) =>
-    seeds
-      .map((seed) => setOut(seed, 20, fallen(far)))
-      .filter(({ holds }) => holds.includes("weapons"))
-
-  it("is there in each castle that has weapons, and isn't found a second time", () => {
-    const there = runs(0.5)
-    expect(there.length).toBeGreaterThan(seeds.length / 5)
-    expect(there.length).toBeLessThan(seeds.length)
-    for (const run of there) {
-      expect(ladlesIn(run)).toHaveLength(1)
-      expect(ladlesIn(run)[0].stand.of).toBe("Wren Oddbody")
-      expect(run.unfound).not.toContain("ladle")
-    }
-  })
-
-  /** How far in it lies, on the whole. */
-  const awayAt = (far: number) => {
-    const parts = runs(far).map((run) => {
-      const { rooms: all, boss, start } = run.castle
-      const [{ room }] = ladlesIn(run)
-      expect(room).not.toBe(start)
-      expect(rooms[all[room].template].kind).toBe("hall")
-      return all[room].away / all[boss].away
-    })
-    return parts.reduce((sum, part) => sum + part, 0) / parts.length
-  }
-
-  it("is never where one sets out, but in a hall about as far as it got", () => {
-    expect(awayAt(0.1)).toBeLessThan(awayAt(0.5))
-  })
-
-  it("is well before the boss, even if that felled its heir", () => {
-    expect(awayAt(1)).toBeLessThan(0.7)
   })
 })

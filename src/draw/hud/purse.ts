@@ -5,11 +5,12 @@ import type { Run } from "@/src/sim/state"
 import { createGoldRecord } from "@/src/draw/moments/goldRecord"
 import { createPurseEye } from "@/src/draw/hunter/purseEye"
 import { drawCoin, PALE, say } from "@/src/draw/pages/text"
+import { createCarriedPrints } from "./carriedPrints"
 import { turns } from "@/src/draw/turns"
 
 /*
  * The purse in the corner: what the hero carries, and beside a small house, what is
- * safe at home. The eye of the hunter opens on the coin, as only what is carried draws
+ * safe at home. The blueprints that it carries are there too. The eye of the hunter opens on the coin, as only what is carried draws
  * it. Whoever hasn't seen gold get lost yet is told so with the first coins.
  */
 
@@ -17,6 +18,8 @@ const LEAD = "#120e24"
 /** From the coin's middle to the amount. The house is below, and its amount too. */
 const AMOUNT_AT = 28
 const HOME_Y = 37
+/** From what is at home to the middle of the first blueprint. */
+const PRINTS_AT = 46
 /** The first few heirs are told what becomes of gold, once each. */
 const TOLD_TO = 3
 const TELLS = "You carry this. It is lost if you fall, until it is home."
@@ -44,9 +47,11 @@ export const createPurseSign = () => {
   home.y = HOME_Y
   const tells = say(TELLS, 0, HOME_Y, { size: 25, color: "#fff4d6" })
   tells.anchor.set(0, 0.5)
+  const prints = createCarriedPrints()
+  prints.view.y = HOME_Y + 8
   const record = createGoldRecord()
   const view = new Container({
-    children: [record.view, home, coin, eye.view, gold, tells],
+    children: [record.view, home, coin, eye.view, gold, prints.view, tells],
   })
   let shownIn: Run | null = null
   let jump = 0
@@ -70,7 +75,10 @@ export const createPurseSign = () => {
       gold.scale.set(1 + jump * 0.12)
       eye.draw(run, seconds)
       kept.text = String(legacy.gold)
-      tells.x = AMOUNT_AT + kept.width + 24
+      prints.view.x = AMOUNT_AT + kept.width + PRINTS_AT
+      prints.draw(run, seconds)
+      const wide = prints.wide()
+      tells.x = AMOUNT_AT + kept.width + 24 + wide
 
       const isDue =
         run.gone < TOLD_TO &&

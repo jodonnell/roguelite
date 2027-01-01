@@ -8,30 +8,18 @@ import { nextIdIn } from "./room"
 import { type Door, isSameScreen, screenAt } from "./rooms/template"
 import { placesIn } from "./stands"
 import type { Room } from "./state"
-import type { WeaponName } from "./weapons"
 import type { LastCastle } from "./attractions"
 
 /*
  * How a run begins from the second heir on: next to the way out, and with something of
- * the last heir there. A weapon isn't: that lies where its heir fell, see `stands.ts`.
+ * the last heir there.
  */
-
-/** A weapon that somebody of the family had found, and fell with. */
-export type Lost = Readonly<{
-  weapon: WeaponName
-  /** Who it was. */
-  of: string
-  /** How far that one came: 0 is the start, and 1 the boss. */
-  far: number
-}>
 
 /** What there is of those that went before. */
 export type Left = Readonly<{
   hasWon: boolean
   /** What the last castle was like. This one is to be another. */
   castle?: LastCastle
-  /** It waits for a castle that has weapons. */
-  lost?: Lost | null
   /** The kinds of foes that have felled one of them, the last of all first. */
   grudges?: readonly FoeName[]
   /** Who went last, and what felled that one, if anything did. */

@@ -31,7 +31,7 @@ import { floorsIn } from "@/src/sim/siege"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { createTraps, trapKind } from "@/src/sim/stepTraps"
 import { stepFurniture, strikeFurniture } from "@/src/sim/stepFurniture"
-import { offerWeapon } from "@/src/sim/stands"
+import { placesIn } from "@/src/sim/stands"
 import type { Ledge } from "@/src/sim/furniture/piece"
 import type { Stats } from "@/src/sim/stats"
 import { movers } from "../movers"
@@ -381,27 +381,14 @@ export const testRooms = (file: number) => {
         },
       )
 
-      it.skipIf(isLesson)("has every weapon that it offers in reach", () => {
+      it.skipIf(isLesson)("has all that is put down in it in reach", () => {
         const { spots } = playing(standAt(stats, plan, plan.doors[0]))
-        const run = newRun()
-        const room = createRoom(plan, plan.doors, 0)
-        run.rooms[run.at] = room
-        room.grid.forEach((cells, row) =>
-          cells.forEach((cell, column) => {
-            if (cell !== "solid" && cell !== "platform") return
-            room.stands = []
-            run.unfound = ["ladle"]
-            const wanted = { x: (column + 0.5) * CELL, y: row * CELL }
-            offerWeapon(run, run.at, wanted)
-            for (const { x, y } of room.stands) {
-              const isNear = spots.some(
-                (spot) =>
-                  Math.abs(spot.y - y) < 1 && Math.abs(spot.x - x) < CELL,
-              )
-              expect(isNear, `at ${x / CELL}, ${y / CELL}`).toBe(true)
-            }
-          }),
-        )
+        for (const { x, y } of placesIn(createRoom(plan, plan.doors, 0))) {
+          const isNear = spots.some(
+            (spot) => Math.abs(spot.y - y) < 1 && Math.abs(spot.x - x) < CELL,
+          )
+          expect(isNear, `at ${x / CELL}, ${y / CELL}`).toBe(true)
+        }
       })
 
       it.skipIf(isLesson)(

@@ -13,7 +13,8 @@ import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
 import { createWholeMap } from "./hud/wholeMap"
-import { createPouch, createSetsRow } from "./hud/sets"
+import { createFoundPlate } from "./hud/found"
+import { createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
 import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
@@ -135,9 +136,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   purse.view.position.set(LEFT + 14, TOP + 70)
   const firefly = new Graphics()
   const sign = createSpellSign()
-  const pouch = createPouch()
+  const plate = createFoundPlate()
   const worn = createSetsRow()
-  worn.view.position.set(LEFT + 474, TOP + 66)
+  worn.view.position.set(LEFT + 374, TOP + 66)
   sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
   const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
   const shell = [
@@ -212,7 +213,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const arrival = createArrival()
   /** What nobody needs in a fight. It comes back when the room is won. */
   const rest = new Container({
-    children: [candles.view, pouch.view, worn.view],
+    children: [candles.view, worn.view],
   })
   const quiet = createQuiet()
   candles.view.position.set(LEFT + 8, TOP + 142)
@@ -308,13 +309,14 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         wholeMap.view,
         deeds.view,
         arrival.view,
+        plate.view,
       ],
     }),
     step(run, seen) {
       coach.step(run)
       found.step(run, seen)
       deeds.step(run)
-      pouch.step(run)
+      plate.step(run)
       worn.step(run)
       arrival.step(run)
     },
@@ -352,7 +354,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       drawFoundMap(run, seconds)
       drawWholeMap(run, !!screen.isMapOpen, seconds)
       found.draw(run, seconds, seen)
-      pouch.draw()
+      plate.draw()
       worn.draw()
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)

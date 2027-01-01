@@ -956,8 +956,10 @@ if (isWanted("candles")) {
 
 if (isWanted("gear")) {
   const rows = []
-  const add = async (gear, worn, isPlain = true) => {
-    const list = (await playAll(runs(15, { worn, isPlain, spent: 500 }))).flat()
+  /** What one of lead costs, and what each has spent before. */
+  const [LEAD, BEFORE] = [180, 500]
+  const add = async (gear, worn, spent = BEFORE) => {
+    const list = (await playAll(runs(15, { worn, spent }))).flat()
     rows.push({ gear, ...summary(list) })
   }
   /** So many pieces of a set, all of one tier. */
@@ -968,8 +970,11 @@ if (isWanted("gear")) {
         .map(([slot, piece]) => [slot, { piece, tier }]),
     )
   await add("nothing", {})
-  await add("whatever is found", {}, false)
+  await add("feathers for the price of one", {}, BEFORE + LEAD)
   for (const set of Object.keys(SETS)) {
+    for (const [slot, piece] of Object.entries(SETS[set])) {
+      await add(piece, { [slot]: { piece, tier: 0 } })
+    }
     await add(`${set}, 2 of lead`, some(set, 2, 0))
     await add(`${set}, 4 of lead`, some(set, 4, 0))
   }
@@ -991,7 +996,7 @@ if (isWanted("gear")) {
     print(
       isPlain
         ? "Families that wear nothing"
-        : "Families that wear what they find",
+        : "Families that have made what they bring home",
       [1, 2, 3, 4, 5, 6]
         .map((heir) => [heir, legacies.map((l) => l[heir - 1]).filter(Boolean)])
         .filter(([, list]) => list.length > 0)
@@ -1006,6 +1011,11 @@ if (isWanted("gear")) {
             mean(
               list.flatMap(({ worn }) => worn.map((w) => Number(w.slice(-1)))),
             ),
+            1,
+          ),
+          "blueprints found": round(mean(list.map((l) => l.prints)), 1),
+          "brought home": round(
+            mean(list.map((l) => (l.isSafe ? l.prints : 0))),
             1,
           ),
           "made before it": round(mean(list.map(({ made }) => made)), 1),

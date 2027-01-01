@@ -53,8 +53,8 @@ export const prizeOf = (run: Run, { kind, reign }: Foe) => ({
   gold: goldFor(run, champions[kind]?.gold ?? 0),
   // Behind gates there is one in the hoard.
   hasCake: !!reign?.hasCake && !run.rooms[run.at].siege?.gates.length,
-  /** Something to wear, which lies there once the room is won. */
-  hasPiece: !run.gear.isBare,
+  /** The blueprint of this part, which comes down once the room is won. */
+  hasPiece: run.gear.due === run.at,
 })
 
 export const leaveReward = (run: Run, foe: Foe) => {

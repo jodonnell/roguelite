@@ -1,11 +1,11 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
+import { printOf } from "@/src/draw/gear/blueprint"
 import { changeRow, setRow, SLOT_WORDS } from "@/src/draw/gear/card"
-import { SCRAP_COLORS, SET_COLORS, TIER_COLORS } from "@/src/draw/gear/colors"
+import { BLUES, SET_COLORS, TIER_COLORS } from "@/src/draw/gear/colors"
 import { createFramed } from "@/src/draw/gear/framed"
 import { badgeOf, pictureOf } from "@/src/draw/gear/index"
-import { scrapGlass } from "@/src/draw/gear/scrap"
 import type { Light } from "@/src/draw/glass/filter"
-import { createPart, preloadGlass } from "@/src/draw/glass/part"
+import { createPart } from "@/src/draw/glass/part"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
@@ -15,7 +15,6 @@ import {
   CABINET,
   HEN_PLACE,
   placeInCabinet,
-  placeOfPeg,
   placeOfPiece,
   shelfOf,
   type WardrobeChoice,
@@ -26,6 +25,7 @@ import {
   type PieceName,
   pieceNames,
   pieceOf,
+  type SetName,
   setNames,
   setOf,
   sets,
@@ -34,18 +34,11 @@ import {
 import { compare } from "@/src/sim/gear/compare"
 import { SLOTS } from "@/src/sim/gear/piece"
 import { TIERS } from "@/src/sim/gear/tiers"
-import {
-  goalOfGear,
-  hasPegs,
-  MOST_PEGS,
-  type Order,
-  orderOf,
-  outfitOf,
-  readinessOf,
-} from "@/src/sim/gear/wardrobe"
+import { type Offer, offerOf, outfitOf } from "@/src/sim/gear/wardrobe"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
+import { whenSized } from "@/src/draw/words"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createPointer } from "./pointer"
@@ -71,95 +64,119 @@ const SIGN_UP = 72
 const POINTING_SECONDS = 0.09
 const FLARE_SECONDS = 0.8
 const OPEN = [["empty"]] as const
-const BAR = { width: 108, height: 12, y: 53 }
-/** So nearly there, a bar is worth looking at. */
-const NEARLY = 0.6
-const POUCH = { x: 1050, y: 960 }
+/** The tag with what it costs, at the foot of its place. */
+const TAG = { y: 56, width: 112, height: 34 }
 const bare = { isBare: true }
+/** How brightly a place is lit, by what is in it. Worn things shine the most. */
+const LIT = { empty: 0.04, known: 0.2, ready: 0.5, made: 0.42, worn: 1 }
 
-/** How much of what it takes is there: a bar that fills, and is gold when full. */
-const createBar = () => {
-  const view = new Graphics()
-  let drawn = ""
+/** What it costs: gold for what there is enough for, and dark for what has to wait. */
+const createTag = ({ gold }: Offer, isReady: boolean, isFiner: boolean) => {
+  const { y, width, height } = TAG
+  const plate = new Graphics()
+    .roundRect(-width / 2, -height / 2, width, height, 9)
+    .fill(isReady ? "#ffd24a" : "#25245a")
+    .stroke({ color: INK, width: 5, alignment: 0 })
+  const price = say(gold.toLocaleString("en"), 14, 0, {
+    size: 26,
+    color: isReady ? "#2a1740" : "#c9c6ee",
+    isBare: true,
+  })
+  const view = new Container({ y, children: [plate, price] })
+  const sign = new Graphics({ x: -width / 2 + 21 })
+  if (isFiner) {
+    // An arrow: the family has it, and it can get finer.
+    sign
+      .poly([-11, 1, 0, -12, 11, 1, 5, 1, 5, 11, -5, 11, -5, 1])
+      .fill(isReady ? "#2a1740" : "#c9c6ee")
+  } else drawCoin(sign, 0, 0, 12)
+  view.addChild(sign)
+  return view
+}
+
+/** All that a place shows: what is there, what it costs, and whether it is worn. */
+const lookOf = (legacy: Legacy, name: PieceName) => {
+  const { has, outfit } = legacy.gear
+  const offer = offerOf(legacy, name)
   return {
-    view,
-    draw(part: number | null, isGoal: boolean) {
-      const now = `${part?.toFixed(2)} ${isGoal}`
-      if (now === drawn) return
-      drawn = now
-      view.clear()
-      if (part === null) return
-      const { width, height } = BAR
-      const isFull = part >= 1
-      const color = isFull ? "#ffd24a" : isGoal ? "#ffb04a" : "#8f8fd0"
-      view.roundRect(-width / 2 - 4, -4, width + 8, height + 8, 9).fill(INK)
-      view.roundRect(-width / 2, 0, width, height, 5).fill("#2c2c62")
-      if (part > 0.03) {
-        const long = Math.max(8, width * part)
-        view.roundRect(-width / 2, 0, long, height, 5)
-        view.fill({ color, alpha: isFull || part > NEARLY ? 1 : 0.7 })
-      }
-      if (!isFull) return
-      // An arrow: it can go up now.
-      view
-        .poly([-15, 9, 0, -15, 15, 9, 6, 9, 6, 20, -6, 20, -6, 9])
-        .fill("#ffe58a")
-        .stroke({ color: INK, width: 5, join: "round", alignment: 0 })
-    },
+    tier: has[name],
+    offer,
+    isReady: offer !== null && offer.gold <= legacy.gold,
+    isWorn: outfit[pieceOf(name).slot] === name,
   }
 }
 
+/** What a press does there, or null if there is nothing to do. */
+const doesOf = ({ tier, isReady, isWorn }: ReturnType<typeof lookOf>) => {
+  if (isReady) return tier === undefined ? "Have it made" : "Have it made finer"
+  if (tier !== undefined) return isWorn ? "Take it off" : "Put it on"
+  return null
+}
+
+/** Whether the family has anything of a set, be it a blueprint. */
+const isSeen = ({ gear }: Legacy, set: SetName) =>
+  pieceNames.some((name) => setOf(name) === set && name in gear.prints)
+
 const createCell = (name: PieceName) => {
   const { x, y } = placeOfPiece(name)
-  const picture = new Container({ y: -8 })
+  const picture = new Container({ y: -18 })
   picture.scale.set(PICTURE)
-  const bar = createBar()
-  bar.view.y = BAR.y - BAR.height / 2
-  const hook = new Graphics()
-  const view = new Container({ x, y, children: [picture, bar.view, hook] })
+  const frame = new Graphics()
+  const tag = new Container()
+  const view = new Container({ x, y, children: [picture, frame, tag] })
   const spring = createSpring(1, { stiffness: 0.2, damping: 0.7 })
   let shown = ""
+  let isReady = false
   return {
     view,
     kick: (by = 0.14) => spring.kick(by),
     step: () => picture.scale.set(PICTURE * spring.step(1)),
-    draw(legacy: Legacy, goal: string | undefined) {
-      const { has, known, outfit } = legacy.gear
-      const tier = has[name]
-      const isKnown = known.includes(setOf(name)) || tier !== undefined
-      const isWorn = outfit[pieceOf(name).slot] === name
-      bar.draw(readinessOf(legacy, name), goal === name)
-      const now = `${tier} ${isKnown} ${isWorn}`
+    draw(legacy: Legacy, time: number) {
+      // What can be made now beats a little.
+      tag.scale.set(isReady ? 1 + 0.045 * Math.sin(time * 4.4) : 1)
+      const look = lookOf(legacy, name)
+      const now = JSON.stringify(look)
       if (now === shown) return
       shown = now
-      for (const child of picture.removeChildren()) {
+      isReady = look.isReady
+      for (const child of [
+        ...picture.removeChildren(),
+        ...tag.removeChildren(),
+      ]) {
         child.destroy({ children: true })
       }
+      const { tier, offer, isWorn } = look
+      const isSeen = tier !== undefined || offer !== null
+      const item = { piece: name, tier: tier ?? offer?.tier ?? 0 }
+      const isPrint = tier === undefined && offer !== null
       picture.addChild(
-        createPart(pictureOf({ piece: name, tier: tier ?? 0 })).view,
+        createPart(isPrint ? printOf(item) : pictureOf(item)).view,
       )
-      // What isn't there is only a shape.
-      picture.tint =
-        tier !== undefined ? "#ffffff" : isKnown ? "#4c4c92" : "#17153a"
-      picture.alpha = isKnown ? 1 : 0.75
-      hook.clear()
+      // Nobody has found it: an empty place, in which it would fit.
+      picture.tint = isSeen ? "#ffffff" : "#17153a"
+      picture.alpha = isSeen ? 1 : 0.5
+      if (offer) tag.addChild(createTag(offer, isReady, !isPrint))
+      frame.clear()
       if (tier === undefined) return
       const [bright] = TIER_COLORS[tier]
       const { width, height } = CABINET
-      // Its metal around the arch, and a tag on what goes along.
-      hook
+      // Its metal around the arch, and a tick on what is worn.
+      frame
         .roundRect(-width / 2 + 9, -height / 2 + 6, width - 18, height - 13, 26)
-        .stroke({ color: bright, width: isWorn ? 6 : 3, alpha: 0.95 })
+        .stroke({
+          color: isWorn ? "#ffd24a" : bright,
+          width: isWorn ? 8 : 3,
+          alpha: 0.95,
+        })
       if (!isWorn) return
-      hook
-        .circle(width / 2 - 24, -height / 2 + 24, 17)
+      frame
+        .circle(width / 2 - 25, -height / 2 + 25, 20)
         .fill("#ffd24a")
         .stroke({ color: INK, width: 5 })
-      hook
-        .moveTo(width / 2 - 32, -height / 2 + 24)
-        .lineTo(width / 2 - 26, -height / 2 + 31)
-        .lineTo(width / 2 - 16, -height / 2 + 17)
-        .stroke({ color: INK, width: 5, cap: "round", join: "round" })
+        .moveTo(width / 2 - 35, -height / 2 + 25)
+        .lineTo(width / 2 - 27, -height / 2 + 33)
+        .lineTo(width / 2 - 15, -height / 2 + 17)
+        .stroke({ color: INK, width: 6, cap: "round", join: "round" })
     },
   }
 }
@@ -186,24 +203,12 @@ const createSign = (column: number) => {
   return { view, name, set }
 }
 
-const createPouch = () => {
-  const picture = createPart(scrapGlass).view
-  picture.scale.set(0.34)
-  const count = say("", 44, -14, { size: 38, color: SCRAP_COLORS[1] })
-  const name = say("scraps", 44, 22, { size: 24, color: PALE })
-  for (const text of [count, name]) text.anchor.set(0, 0.5)
-  const view = new Container({ ...POUCH, children: [picture, count, name] })
-  return { view, count }
-}
-
-/** Where the family's things hang, and get finer. */
+/** Where the family's things hang, and its blueprints with what they cost. */
 export const createWardrobePage = (hands: Hands): Page => {
   const surface = createSurface("wardrobe")
-  preloadGlass([scrapGlass])
   const purse = createPurse(PANEL.x, 76, 58)
   const cells = new Map(pieceNames.map((name) => [name, createCell(name)]))
   const signs = setNames.map((_, i) => createSign(i))
-  const pouch = createPouch()
   const shelves = SLOTS.map((slot) =>
     say(
       {
@@ -218,9 +223,6 @@ export const createWardrobePage = (hands: Hands): Page => {
       { size: 27, color: PALE },
     ),
   )
-  const pegs = new Container()
-  const pegBar = createBar()
-  const pegWords = say("", 0, 0, { size: 40, color: "#a3a3e2" })
   const ring = new Graphics()
   const pointer = createPointer()
   const shards = createShards()
@@ -229,31 +231,21 @@ export const createWardrobePage = (hands: Hands): Page => {
     size: 42,
   })
   const goHint = createHints(GO_PLACE.x, GO_PLACE.y + 36, 27)
-  const wearHint = createHints(PANEL.x, 716, 26)
-  const makeHint = createHints(PANEL.x, 764, 26)
-  wearHint.view.hitArea = new Rectangle(-180, -23, 360, 46)
-  makeHint.view.hitArea = new Rectangle(-180, -23, 360, 46)
-  wearHint.view.on("pointertap", () => hands.press("confirm"))
-  makeHint.view.on("pointertap", () =>
-    hands.press(isOwned ? "attack" : "confirm"),
-  )
-  for (const { view } of [wearHint, makeHint]) view.cursor = "pointer"
+  const doHint = createHints(PANEL.x, 768, 28)
+  doHint.view.hitArea = new Rectangle(-180, -25, 360, 50)
+  doHint.view.on("pointertap", () => hands.press("confirm"))
+  doHint.view.cursor = "pointer"
   const content = new Container({
     children: [
       ...shelves,
       ...signs.map(({ view }) => view),
       ...[...cells.values()].map(({ view }) => view),
-      pegs,
-      pegWords,
-      pegBar.view,
-      pouch.view,
       say("Hen", HEN_PLACE.x, HEN_PLACE.y + 4, { size: 29 }),
       ring,
       panel,
       doorName,
       goHint.view,
-      wearHint.view,
-      makeHint.view,
+      doHint.view,
       pointer.view,
       purse.view,
       shards.view,
@@ -262,14 +254,11 @@ export const createWardrobePage = (hands: Hands): Page => {
   const view = new Container({ children: [surface.view, content] })
 
   let screen: Extract<Screen, { name: "wardrobe" }> | null = null
-  let isOwned = false
   let shown = ""
   let portrait: ReturnType<typeof createPortrait> | null = null
   let fresh = 0
   let isLit = false
   let has: Legacy["gear"]["has"] = {}
-  let pegCount = 0
-  let pegsShown = ""
   let refusals = 0
   let time = 0
   let flare: { x: number; y: number; age: number } | null = null
@@ -303,40 +292,34 @@ export const createWardrobePage = (hands: Hands): Page => {
       hands.press("confirm")
     })
     content.addChildAt(target, 0)
-    return target
   }
   const { width, height } = CABINET
   const cellBox = new Rectangle(-width / 2, -height / 2, width, height)
-  for (const [name, { x, y }] of wardrobePlaces(0, true)) {
+  for (const [name, { x, y }] of wardrobePlaces) {
     if (name === "go") aim(name, x, y, new Rectangle(-220, -98, 440, 190))
     else if (name === "hen") aim(name, x, y, new Rectangle(-50, -60, 100, 120))
-    else if (name !== "peg") aim(name, x, y, cellBox)
+    else aim(name, x, y, cellBox)
   }
-  const pegTarget = aim("peg", 0, 0, new Rectangle(-50, -50, 100, 100))
 
-  /** Lights what the family has, and the pegs, from the way that it came. */
-  const light = ({ gear }: Legacy, from: { x: number; y: number }) => {
+  /** Lights what the family has, from the way that it came. */
+  const light = (legacy: Legacy, from: { x: number; y: number }) => {
     const glow = surface.glow()
     if (!glow) return
     const way = { from, speed: 1700 }
     glow.turn("wall", 0.3)
     glow.turn("wood", 0.85, way)
     glow.turn("gilt", 0.9, way)
-    glow.turn("rail", 0.7, way)
     glow.turn("frame", 0.8, way)
     glow.turn("panel", 0.8)
     for (const set of setNames) {
-      glow.turn(`${set} sign`, gear.known.includes(set) ? 0.85 : 0, way)
+      glow.turn(`${set} sign`, isSeen(legacy, set) ? 0.85 : 0, way)
     }
     for (const name of pieceNames) {
-      const tier = gear.has[name]
-      const isWorn = gear.outfit[pieceOf(name).slot] === name
-      const known = gear.known.includes(setOf(name)) ? 0.16 : 0
-      const level = tier === undefined ? known : isWorn ? 1 : 0.42 + tier * 0.05
+      const { tier, offer, isReady, isWorn } = lookOf(legacy, name)
+      const ofPrint = isReady ? LIT.ready : offer ? LIT.known : LIT.empty
+      const ofPiece = isWorn ? LIT.worn : LIT.made
+      const level = tier === undefined ? ofPrint : ofPiece
       glow.turn(`${name} cell`, level, way)
-    }
-    for (let peg = 0; peg < MOST_PEGS; peg += 1) {
-      glow.turn(`peg ${peg}`, peg < gear.pegs ? 0.9 : 0, way)
     }
   }
 
@@ -358,56 +341,25 @@ export const createWardrobePage = (hands: Hands): Page => {
     fresh = Math.min(fresh, 0.5)
   }
 
-  const drawPegs = ({ gear }: Legacy) => {
-    const now = JSON.stringify([gear.outfit, gear.has, gear.pegs])
-    if (now === pegsShown) return
-    pegsShown = now
-    for (const child of pegs.removeChildren()) child.destroy({ children: true })
-    const worn = Object.values(outfitOf(gear))
-    for (let peg = 0; peg < gear.pegs; peg += 1) {
-      const { x, y } = placeOfPeg(peg)
-      const item = worn[peg]
-      if (item) {
-        const picture = createPart(pictureOf(item)).view
-        picture.scale.set(0.34)
-        picture.position.set(x, y)
-        pegs.addChild(picture)
-      } else {
-        const knob = new Graphics().circle(x, y, 9).fill("#ffd564")
-        knob.stroke({ color: INK, width: 5 })
-        pegs.addChild(knob)
-      }
-    }
-  }
-
-  /** What it costs: each thing with how much of it there is. */
-  const addOrder = (legacy: Legacy, order: Order, y: number) => {
-    const wanted = [
-      { what: "scraps", need: order.scraps, have: legacy.gear.scraps },
-      { what: "gold", need: order.gold, have: legacy.gold },
-    ] as const
-    const apart = PANEL.width / wanted.length
-    wanted.forEach(({ what, need, have }, i) => {
-      const x = PANEL.left + (i + 0.5) * apart
-      const isEnough = have >= need
-      if (what === "gold") {
-        const coin = new Graphics({ x: x - 38, y })
-        drawCoin(coin, 0, 0, 19)
-        panel.addChild(coin)
-      } else {
-        const picture = createPart(scrapGlass).view
-        picture.scale.set(0.24)
-        picture.position.set(x - 38, y)
-        panel.addChild(picture)
-      }
-      const text = isEnough || what === "gold" ? `${need}` : `${have} / ${need}`
-      const count = say(text, x - 12, y, {
-        size: 29,
-        color: isEnough ? "#ffe9a8" : "#a3a3d2",
-      })
-      count.anchor.set(0, 0.5)
-      panel.addChild(count)
+  /** What it costs, and how much is missing. */
+  const addPrice = ({ gold }: Offer, purseHas: number, y: number) => {
+    const isEnough = gold <= purseHas
+    const count = say(gold.toLocaleString("en"), PANEL.x + 24, y, {
+      ...bare,
+      size: 46,
+      color: isEnough ? "#ffe9a8" : "#a3a3d2",
     })
+    const coin = new Graphics({ y })
+    drawCoin(coin, 0, 0, 24)
+    whenSized(count, () => {
+      coin.x = count.x - count.width / 2 - 34
+    })
+    panel.addChild(coin, count)
+    if (isEnough) return
+    const missing = `${(gold - purseHas).toLocaleString("en")} gold short`
+    panel.addChild(
+      say(missing, PANEL.x, y + 40, { ...bare, size: 25, color: PALE }),
+    )
   }
 
   const tellGo = (legacy: Legacy, heir: Heir) => {
@@ -440,9 +392,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       ),
       say(heroes[heir.hero].name, PANEL.x, 586, { ...bare, size: 27 }),
       say(
-        gains.length > 0
-          ? gains.join("   ")
-          : "In nothing of the family's yet.",
+        gains.length > 0 ? gains.join("   ") : "Nothing on yet",
         PANEL.x,
         640,
         { ...bare, size: 27, color: gains.length > 0 ? SEA : PALE },
@@ -457,67 +407,61 @@ export const createWardrobePage = (hands: Hands): Page => {
     })
   }
 
-  const tellPeg = (legacy: Legacy) => {
-    const { pegs: count } = legacy.gear
-    const order = orderOf(legacy.gear, "peg")
+  const tellNone = (name: PieceName) => {
+    const { x, width: wide } = PANEL
     panel.addChild(
-      say("One more peg", PANEL.x, 330, { ...bare, size: 44, color: GOLD }),
+      say("An empty place", x, 340, { ...bare, size: 40, color: PALE }),
+      say(SLOT_WORDS[pieceOf(name).slot], x, 384, { ...bare, size: 26 }),
       say(
-        `A set is whole. With one more peg, ${count + 1} things of the family go along with an heir.`,
-        PANEL.x,
-        440,
-        { ...bare, size: 28, wrap: PANEL.width - 30 },
+        "Nobody has found the blueprint yet. Look where it takes daring: in treasure rooms, and wherever a champion, a siege or a lord is beaten.",
+        x,
+        520,
+        { ...bare, size: 28, wrap: wide - 30 },
       ),
     )
-    if (order) addOrder(legacy, order, 600)
   }
 
   const tellPiece = (legacy: Legacy, heir: Heir, name: PieceName) => {
     const { gear } = legacy
     const set = setOf(name)
-    const tier = gear.has[name]
+    const { tier, offer } = lookOf(legacy, name)
     const { x, width: wide, left } = PANEL
-    const [bright] = TIER_COLORS[tier ?? 0]
-    if (tier === undefined && !gear.known.includes(set)) {
-      panel.addChild(
-        say("Nobody has seen it", x, 370, { ...bare, size: 38, color: PALE }),
-        say(
-          "Once an heir finds something of this set, the workshop can make the rest of it.",
-          x,
-          480,
-          { ...bare, size: 28, wrap: wide - 30 },
-        ),
-      )
+    const shownTier = offer?.tier ?? tier
+    if (shownTier === undefined) {
+      tellNone(name)
       return
     }
-    const picture = createFramed({ piece: name, tier: tier ?? 0 }, 150)
-    picture.position.set(x, 238)
-    if (tier === undefined) picture.alpha = 0.6
+    const next = { piece: name, tier: shownTier }
+    const isMade = tier !== undefined
+    const picture = isMade
+      ? createFramed(next, 150)
+      : createPart(printOf(next)).view
+    if (!isMade) picture.scale.set(0.66)
+    picture.position.set(x, 232)
     const { name: title, slot } = pieceOf(name)
+    const metal = TIERS[shownTier]
     const under =
-      tier === undefined
-        ? `not made yet, ${SLOT_WORDS[slot]}`
-        : `${TIERS[tier]}, ${SLOT_WORDS[slot]}`
+      isMade && offer
+        ? `from ${TIERS[tier]} to ${metal}`
+        : `${metal}, ${SLOT_WORDS[slot]}`
+    const color = isMade ? TIER_COLORS[shownTier][0] : BLUES[1]
     panel.addChild(
       picture,
-      fitTo(say(title, x, 342, { ...bare, size: 38, color: GOLD }), wide),
-      say(under, x, 378, { ...bare, size: 25, color: bright }),
+      fitTo(say(title, x, 344, { ...bare, size: 38, color: GOLD }), wide),
+      say(under, x, 380, { ...bare, size: 25, color }),
     )
-    // What it does now, or what one tier more would add.
-    const order = orderOf(gear, name)
-    const isMade = tier !== undefined
-    const worn = isMade && order ? { [slot]: { piece: name, tier } } : {}
-    const next = { piece: name, tier: isMade && order ? tier + 1 : (tier ?? 0) }
+    // What it does, or what a finer one would add.
+    const worn = isMade && offer ? { [slot]: { piece: name, tier } } : {}
     const { changes } = compare(
-      { heir, levels: legacy.levels, weapon: null, gear: { worn } },
+      { heir, levels: legacy.levels, gear: { worn } },
       next,
     )
-    const rows = new Container({ x: left - 14, y: 416 })
+    const rows = new Container({ x: left - 14, y: 420 })
     changes.slice(0, 3).forEach((change, i) => {
-      rows.addChild(...changeRow(change, i * 32, wide + 20))
+      rows.addChild(...changeRow(change, i * 34, wide + 20))
     })
     panel.addChild(rows)
-    let y = 416 + Math.min(3, changes.length) * 32 + 8
+    let y = 420 + Math.min(3, changes.length) * 34 + 10
     const count = countOf(outfitOf(gear), set)
     const row = new Container({
       x: left - 14,
@@ -533,24 +477,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     y += 22
     does.y = y + does.height / 2
     panel.addChild(row, does)
-    if (!order) {
-      const text =
-        tier === TIERS.length - 1 ? "None is finer" : "Only a castle has finer"
-      panel.addChild(say(text, x, 676, { ...bare, size: 26, color: SEA }))
-      return
-    }
-    addOrder(legacy, order, 672)
-    if (order.scraps > gear.scraps) {
-      const words = "Fallen foes leave scraps, and so does all that is melted."
-      panel.addChild(
-        say(words, x, isMade ? 764 : 738, {
-          ...bare,
-          size: 21,
-          color: PALE,
-          wrap: wide - 30,
-        }),
-      )
-    }
+    if (offer) addPrice(offer, legacy.gold, 682)
   }
 
   const tell = (legacy: Legacy, choice: WardrobeChoice, heir: Heir) => {
@@ -563,7 +490,6 @@ export const createWardrobePage = (hands: Hands): Page => {
     for (const child of panel.removeChildren())
       child.destroy({ children: true })
     if (choice === "go") tellGo(legacy, heir)
-    else if (choice === "peg") tellPeg(legacy)
     else if (choice === "hen") {
       panel.addChild(
         say("Back to the hen", PANEL.x, 400, {
@@ -581,8 +507,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   }
 
   /** The ring lies around whatever is chosen, in its own shape. */
-  const isRound = (choice: WardrobeChoice) =>
-    choice === "peg" || choice === "hen"
+  const isRound = (choice: WardrobeChoice) => choice === "hen"
   const drawRing = (choice: WardrobeChoice) => {
     ring.clear()
     if (choice === "go") return
@@ -632,11 +557,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       celebrate(placeOfPiece(name), tier, `${name} cell`)
       cells.get(name)?.kick(0.3)
     }
-    if (gear.pegs > pegCount) {
-      celebrate(placeOfPeg(gear.pegs - 1), 1, `peg ${gear.pegs - 1}`)
-    }
     has = { ...gear.has }
-    pegCount = gear.pegs
   }
 
   return {
@@ -646,7 +567,6 @@ export const createWardrobePage = (hands: Hands): Page => {
     enter({ legacy }) {
       isLit = false
       has = { ...legacy.gear.has }
-      pegCount = legacy.gear.pegs
       refusals = 0
       shown = ""
       pointed = null
@@ -669,21 +589,17 @@ export const createWardrobePage = (hands: Hands): Page => {
       }
       const { chosen, heir } = screen
       const { legacy } = game
-      const { gear } = legacy
       notice(legacy)
       if (!isLit && surface.glow()) {
         isLit = true
         light(legacy, { x: 740, y: 1000 })
       } else if (isLit) {
-        light(
-          legacy,
-          wardrobePlaces(gear.pegs, hasPegs(gear)).get(chosen) ?? GO_PLACE,
-        )
+        light(legacy, wardrobePlaces.get(chosen) ?? GO_PLACE)
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
         purse.shake()
-        if (chosen !== "go" && chosen !== "hen" && chosen !== "peg") {
+        if (chosen !== "go" && chosen !== "hen") {
           cells.get(chosen)?.kick(-0.1)
         }
       }
@@ -695,8 +611,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       })
       surface.glow()?.turn("hen", chosen === "hen" ? 1 : 0.45)
 
-      const place =
-        wardrobePlaces(gear.pegs, hasPegs(gear)).get(chosen) ?? GO_PLACE
+      const place = wardrobePlaces.get(chosen) ?? GO_PLACE
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
         springs[0].step(place.x)
         springs[1].step(place.y)
@@ -709,6 +624,8 @@ export const createWardrobePage = (hands: Hands): Page => {
       ring.scale.set(1 + 0.015 * Math.sin(time * 5))
       const over =
         place === GO_PLACE ? 90 : isRound(chosen) ? 46 : height / 2 - 6
+      // The ring is enough around a place, and the arrow would hide the price over it.
+      pointer.view.visible = isGoing || chosen === "hen"
       pointer.draw(x, y - over, seconds)
       shards.draw(0)
       if (flare) {
@@ -716,24 +633,12 @@ export const createWardrobePage = (hands: Hands): Page => {
         if (flare.age > FLARE_SECONDS) flare = null
       }
 
-      const goal = goalOfGear(legacy)?.what
-      for (const cell of cells.values()) cell.draw(legacy, goal)
+      for (const cell of cells.values()) cell.draw(legacy, time)
       for (const { name, set, view: sign } of signs) {
-        const isKnown = gear.known.includes(set)
+        const isKnown = isSeen(legacy, set)
         sign.alpha = isKnown ? 1 : 0.4
         name.text = isKnown ? sets[set].name : "?"
       }
-      pouch.count.text = String(gear.scraps)
-      drawPegs(legacy)
-      const isMore = hasPegs(gear) && gear.pegs < MOST_PEGS
-      const next = placeOfPeg(gear.pegs)
-      pegWords.text = isMore ? "+" : ""
-      pegWords.position.set(next.x, next.y - 6)
-      pegBar.view.position.set(next.x, next.y + 30)
-      pegBar.view.scale.set(0.8)
-      pegBar.draw(isMore ? readinessOf(legacy, "peg") : null, false)
-      pegTarget.position.set(next.x, next.y)
-      pegTarget.eventMode = isMore ? "static" : "none"
 
       purse.draw(legacy.gold, seconds)
       tell(legacy, chosen, heir)
@@ -748,42 +653,14 @@ export const createWardrobePage = (hands: Hands): Page => {
         hands.device(),
       )
       doorName.style.fill = isGoing ? "#fffbe8" : CREAM
-      const isPiece = !isGoing && chosen !== "hen"
-      const ready = isPiece ? readinessOf(legacy, chosen) : null
-      isOwned = isPiece && chosen !== "peg" && gear.has[chosen] !== undefined
-      const isWorn =
-        isOwned && Object.values<string>(gear.outfit).includes(chosen)
-      const canMake = ready !== null && ready >= 1
-      wearHint.view.eventMode = isOwned ? "static" : "none"
-      makeHint.view.eventMode = canMake ? "static" : "none"
-      const isFull =
-        isOwned &&
-        !isWorn &&
-        chosen !== "go" &&
-        chosen !== "hen" &&
-        chosen !== "peg" &&
-        !gear.outfit[pieceOf(chosen).slot] &&
-        Object.keys(gear.outfit).length >= gear.pegs
-      const wearing = isWorn
-        ? "Leave it here"
-        : isFull
-          ? `Only ${gear.pegs} things go along`
-          : "Take it along"
-      wearHint.draw(
-        isOwned
-          ? [["confirm", wearing]]
-          : chosen === "hen"
-            ? [["confirm", "Go back"]]
-            : [],
-        hands.device(),
-      )
-      wearHint.view.alpha = isFull ? 0.5 : 1
-      makeHint.draw(
-        canMake
-          ? [isOwned ? ["attack", "Make it finer"] : ["confirm", "Make it"]]
-          : [],
-        hands.device(),
-      )
+      const does =
+        chosen === "hen"
+          ? "Go back"
+          : chosen === "go"
+            ? null
+            : doesOf(lookOf(legacy, chosen))
+      doHint.view.eventMode = does ? "static" : "none"
+      doHint.draw(does ? [["confirm", does]] : [], hands.device())
       content.alpha = part
       surface.draw(seconds, part, lightsNow())
     },

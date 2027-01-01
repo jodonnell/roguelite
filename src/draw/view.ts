@@ -55,7 +55,6 @@ import { createShotsView } from "./shots"
 import { createSiegeView } from "./siege"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createSpikesView } from "./spikes"
-import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
@@ -121,11 +120,10 @@ export const createView = (
   const friend = createFriendView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView(hands)
   const worn = createWornView()
   const tricks = createTricksView()
   const secrets = createSecretsView()
-  const lying = createLyingView(hands)
+  const lying = createLyingView()
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
@@ -171,16 +169,12 @@ export const createView = (
     createGiveView(),
     spikes,
     siege,
-    stands,
     things,
     { view: hero.far },
     createLecternsView(hands),
     trade,
     folk,
-    {
-      ...lying,
-      draw: (now, alpha) => lying.draw(now, alpha, seen),
-    },
+    lying,
     candles.night,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
@@ -244,7 +238,6 @@ export const createView = (
     createLordSays(),
     { view: folk.words },
     homeward,
-    { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({

@@ -116,11 +116,19 @@ export const lessons: readonly Lesson[] = [
     room: "spareRoom",
     x: 25.8,
     y: 10.4,
-    keys: ["up"],
-    picture: hall(".@......."),
-    stand: { weapon: "pretzel", column: 3 },
-    beats: [[30], [14, "right"], [16], [8, "up"], [36], [6, "attack"], [50]],
-    isDone: ({ weapon }) => weapon !== null,
+    keys: ["jump", "attack"],
+    picture: `
+.........
+.........
+.........
+...b.....
+.........
+.........
+.@.......
+#########
+`,
+    beats: [[20], [8, "right"], [9, "jump"], [6, "jump", "attack"], [80]],
+    isDone: (run) => has(run, "foeHit") && !run.hero.isGrounded,
   },
   {
     room: "spareRoom",

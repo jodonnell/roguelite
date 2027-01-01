@@ -16,7 +16,7 @@ export const kiteWeather = {
       slot: "head",
       change(stats, might) {
         stats.health += Math.round(5 * might)
-        stats.speed *= 1 + 0.02 * might
+        stats.speed *= 1 + 0.012 * might
       },
     },
     kiteJacket: {
@@ -33,8 +33,8 @@ export const kiteWeather = {
       blurb: "They know the floor only by sight.",
       slot: "feet",
       change(stats, might) {
-        stats.speed *= 1 + 0.02 * might
-        stats.bounce += 0.8 * might
+        stats.speed *= 1 + 0.012 * might
+        stats.bounce += 0.55 * might
       },
     },
     spoolOfString: {

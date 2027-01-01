@@ -1,4 +1,3 @@
-import { setOf } from "./gear"
 import { createOdd } from "./quirks/odd"
 import type { Run } from "./state"
 
@@ -28,22 +27,11 @@ const oddOf = ({ odd }: Run): Run["odd"] => {
   return { ...createOdd(), isTold, applause, hasHelped, hats, wound, cases }
 }
 
-const gearOf = (
-  { gear, rooms }: Run,
-  { isBare, isUnknown }: Run["gear"],
-): Run["gear"] => ({
+/** What it wears and carries. What hangs in the next part is settled there. */
+const gearOf = ({ gear }: Run): Run["gear"] => ({
   ...gear,
-  isBare,
-  isUnknown,
   lying: [],
-  owed: null,
-  // The family learns of what was only seen, too.
-  glimpsed: [
-    ...gear.glimpsed,
-    ...gear.lying
-      .filter(({ room }) => rooms[room].isVisited)
-      .map(({ item }) => setOf(item.piece)),
-  ],
+  due: null,
   powers: { ...gear.powers, lamp: null },
 })
 
@@ -79,12 +67,11 @@ export const carryOver = (before: Run, run: Run) => {
   Object.assign(run, {
     hero: heroOf(before, run),
     odd: oddOf(before),
-    gear: gearOf(before, run.gear),
+    gear: gearOf(before),
     finds: findsOf(before, run),
     folk: folkOf(before, run),
     hidden: hiddenOf(before, run),
     // What was left behind may be met again, but not what the hero holds.
-    unfound: run.unfound.filter((name) => name !== weapon),
     unread: run.unread.filter(
       (name) => name !== spell?.name && name !== pocket?.name,
     ),
