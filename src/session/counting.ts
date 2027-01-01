@@ -1,16 +1,43 @@
 import type { Heir } from "@/src/sim/heirs"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import type { Comfort } from "./comfort"
 import type { Game } from "./game"
+import type { SaveStorage } from "./save"
 
 /*
- * Counts how the game is played, for whoever makes it: which heroes are taken, how far
- * they get and what fells them. Only names like "run/foxglove" are sent, and nothing
+ * Counts how the game is played, for whoever makes it: for how long, which heroes are
+ * taken, how far they get and what fells them. Only names like "run/foxglove" are sent, and nothing
  * about the player. It is off with the row "counts" of the options.
  */
 
 /** So many runs in one visit are worth a word of their own. */
 const RUNS = [2, 3, 5, 10, 20]
+
+/** After so many seconds of play it is counted that somebody got so far. */
+const PLAYED = [
+  [20, "20-seconds"],
+  [60, "1-minute"],
+  ...[3, 5, 10, 20, 30, 60, 120].map(
+    (minutes) => [minutes * 60, `${minutes}-minutes`] as const,
+  ),
+] as const
+/** Whoever hasn't moved for so long isn't playing. */
+const AWAY_STEPS = 20 * STEPS_PER_SECOND
+
+const DAYS = "daysPlayed"
+/** On how many days it was played in this browser, with today. */
+const countDays = (storage: SaveStorage, today: string): number => {
+  try {
+    const [days = "0", last] = (storage.getItem(DAYS) ?? "").split(" ")
+    if (last === today) return 0
+    const count = (Number(days) || 0) + 1
+    storage.setItem(DAYS, `${count} ${today}`)
+    return count
+  } catch {
+    return 0
+  }
+}
 
 const partOf = ({ part }: Run) => `part-${part + 1}`
 
@@ -19,13 +46,30 @@ const isSame = (one: Heir, other: Heir) =>
 
 type Options = Readonly<{
   comfort: Pick<Comfort, "isCounted">
+  storage: SaveStorage
+  today: () => string
   send: (name: string) => void
 }>
 
-export const createCounting = ({ comfort, send }: Options) => {
+export const createCounting = ({ comfort, storage, today, send }: Options) => {
   let run: Run | null = null
   let runs = 0
   let hasEnded = false
+  let played = 0
+  let still = 0
+  let place = ""
+
+  /** Once for each time that is reached: who closes the page tells nothing any more. */
+  const playOn = ({ hero }: Run): string[] => {
+    const now = `${Math.round(hero.x)} ${Math.round(hero.y)}`
+    still = now === place ? still + 1 : 0
+    place = now
+    if (still > AWAY_STEPS) return []
+    played += 1
+    return PLAYED.flatMap(([seconds, name]) =>
+      played === seconds * STEPS_PER_SECOND ? [`played/${name}`] : [],
+    )
+  }
 
   const begin = (now: Run): string[] => {
     const isDeeper =
@@ -34,7 +78,9 @@ export const createCounting = ({ comfort, send }: Options) => {
     hasEnded = false
     if (isDeeper) return [`reached/${partOf(now)}`]
     runs += 1
+    const days = runs === 1 ? countDays(storage, today()) : 0
     return [
+      ...(days > 1 ? [`back-on/day-${Math.min(days, 10)}`] : []),
       // One that was kept from an earlier visit is on its way already.
       `${now.step > 1 ? "goes-on" : "run"}/${now.heir.hero}`,
       ...(RUNS.includes(runs) ? [`visit/${runs}-runs`] : []),
@@ -57,6 +103,7 @@ export const createCounting = ({ comfort, send }: Options) => {
       const names = [
         ...(now === run ? [] : begin(now)),
         ...(now.ending && !hasEnded ? end(now) : []),
+        ...(screen.isPaused ? [] : playOn(now)),
       ]
       if (comfort.isCounted) names.forEach(send)
     },

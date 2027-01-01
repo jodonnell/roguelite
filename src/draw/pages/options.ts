@@ -63,7 +63,7 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   runs: ["Replays", "A file that tells how you played, and nothing about you."],
   counts: [
     "Count my runs",
-    "Tells the maker which hero, how far and what felled it. Nothing about you.",
+    "Tells the maker how long and how far you play. No name, no cookies.",
   ],
   harm: ["A hit takes", "How much you lose when you are hit."],
   foes: ["Foes are", "How fast foes move, and all that they throw."],

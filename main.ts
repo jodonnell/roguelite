@@ -89,6 +89,8 @@ const startGame = async () => {
   const isCounted = comfort.isCounted && isToBeCounted(location)
   const counting = createCounting({
     comfort,
+    storage,
+    today,
     send: isCounted ? openCounter() : () => {},
   })
   const fullScreen = createFullScreen(game.goAway)
