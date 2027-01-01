@@ -311,6 +311,7 @@ export const createView = (
     { view: furniture.front },
     { view: traps.front },
     // What hurts is over all that is the hero's, and over whatever stands there.
+    { view: foes.told },
     {
       view: shots.hot,
       step: shots.step,

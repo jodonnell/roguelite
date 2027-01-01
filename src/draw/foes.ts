@@ -66,6 +66,8 @@ type FoesView = Readonly<{
   over: Container
   /** What is even before the hero. */
   before: Container
+  /** The warnings, which not even furniture hides. */
+  told: Container
   /** Has the foes painted that may be met next. */
   prepare: (run: Run) => void
   step: (run: Run) => void
@@ -126,9 +128,8 @@ const createFoeView = (foe: Foe) => {
   })
   const isLord = !!kindOf(kind).isBoss
   const sign = kindOf(kind).opening ? createOpenSign() : null
-  const view = new Container({
-    children: [figure.view, ward, steam.view, alarm.view, fedUp],
-  })
+  const view = new Container({ children: [figure.view, ward, fedUp] })
+  const told = new Container({ children: [steam.view, alarm.view] })
   if (sign) view.addChildAt(sign.behind, 0)
   let time = 0
   /** How high it has been drawn in this wind-up. */
@@ -141,6 +142,8 @@ const createFoeView = (foe: Foe) => {
 
   return {
     view,
+    /** What is told about it, which no furniture may hide. */
+    told,
     /** What lies over all else while it is open. */
     sign: sign?.over,
     isOpen: () => !!sign && sign.part() > 0,
@@ -163,7 +166,7 @@ const createFoeView = (foe: Foe) => {
       if (fedFor === 1) fedWay = -foe.facing
       figure.step(foe, isFrozen)
     },
-    draw(foe: Foe, alpha: number, hush = 0) {
+    draw(foe: Foe, alpha: number, hush = 0, upright = 1) {
       // Lords have a hall of their own, where nobody loses them.
       const left = isRed(foe) ? 1 : mix(1, HUSHED_EDGE, hush)
       figure.edge(
@@ -207,9 +210,10 @@ const createFoeView = (foe: Foe) => {
       fedUp.rotation =
         Math.sin(fedFor * 0.7) * 0.3 * Math.max(0.15, 1 - fedFor / 40)
       fedUp.scale.set(mix(0.4, 1.1, Math.min(1, fedFor / 5)))
-      // Under a foe that hangs right below the edge of the screen.
       if (!isWarning) return
-      const top = { x, y: over < WARNING_FROM ? y + WARNING_UNDER : over }
+      // Under one right below the edge of the room, and under one that is head down.
+      const isUnder = over < WARNING_FROM || upright < 0
+      const top = { x, y: isUnder ? y + WARNING_UNDER : over }
       alarm.draw(foe.moodSteps, { x, y: y - height / 2 }, top, time)
     },
     /** The sign that it lies open. One that hangs head down has its feet on top. */
@@ -279,6 +283,7 @@ const createFoeView = (foe: Foe) => {
       sign?.over.destroy({ children: true })
       figure.destroy()
       view.destroy({ children: true })
+      told.destroy({ children: true })
     },
   }
 }
@@ -345,6 +350,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const all = new Container()
   const over = new Container()
   const signs = new Container()
+  const told = new Container()
   const before = new Container({ children: [ideas.before, signs] })
   const lesson = createLesson(openStorage())
   view.addChild(
@@ -380,6 +386,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     const added = createFoeView(foe)
     views.set(foe, added)
     all.addChild(added.view)
+    told.addChild(added.told)
     if (added.sign) signs.addChild(added.sign)
     return added
   }
@@ -418,6 +425,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     view,
     over,
     before,
+    told,
     warns: () => hush,
     prepare,
     step(run) {
@@ -529,20 +537,18 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const foeView = viewOf(foe)
         foeView.strip(isRobbed(run, foe))
         foeView.blame(guilty?.foe === foe.id)
-        foeView.draw(foe, alpha, hush)
+        const upright = uprightOf(run, foe) * hungOf(foe)
+        foeView.draw(foe, alpha, hush, upright)
         if (run.lucky?.foe === foe)
           foeView.lean(foe, alpha, leanOf(run.lucky, alpha))
-        else foeView.turnOver(foe, alpha, uprightOf(run, foe) * hungOf(foe))
+        else foeView.turnOver(foe, alpha, upright)
         const fright = frightLean(run, foe, alpha)
         if (fright) foeView.lean(foe, alpha, fright)
         else if (run.fun) foeView.stand()
-        const upright = uprightOf(run, foe) * hungOf(foe)
         foeView.drawSign(foe, alpha, upright, lesson.isShown())
         foeView.light(1)
-        foeView.view.visible = !isKept(run, foe)
-        // Some never hurt by touch, but their sign is to be seen as well.
-        const isWarning = foe.mood === "windup" && !foe.rises
-        const isOver = isWarning || isDangerous(foe) || guilty?.foe === foe.id
+        foeView.view.visible = foeView.told.visible = !isKept(run, foe)
+        const isOver = isDangerous(foe) || guilty?.foe === foe.id
         const layer = isOver ? over : all
         if (foeView.view.parent !== layer) layer.addChild(foeView.view)
       }
