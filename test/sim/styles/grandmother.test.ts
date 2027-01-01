@@ -178,6 +178,21 @@ describe("the fencer's step", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
+  it("lets nothing get her as long as she may answer, and no longer", () => {
+    const { run, foe } = facing(reach)
+    run.hero.safeSteps = 0
+    play(run, { dash: true }, 1)
+    strikeAtHer(run, foe)
+    play(run, {}, run.stats.dashSteps + 2)
+    expect(run.hero.move).toBe("free")
+    hurtHero(run, 5, run.hero.x + 10)
+    expect(run.hero.health).toBe(run.stats.health)
+    foe.mood = "rest"
+    play(run, {}, 40)
+    hurtHero(run, 5, run.hero.x + 10)
+    expect(run.hero.health).toBeLessThan(run.stats.health)
+  })
+
   it("takes her out of a shot as well, and tells of it once", () => {
     const run = alone("grandmother")
     run.hero.safeSteps = 0
