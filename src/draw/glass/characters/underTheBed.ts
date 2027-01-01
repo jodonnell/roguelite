@@ -167,7 +167,8 @@ export const underTheBed: Character = {
       cut(cells(x, 11.6, x + 2.4, 11.6, x + 1.5, 15.9, x - 1.5, 15.9), {
         colors: ["#8c98dc", "#a0a8e4", "#7c8cd4"],
         light: 0.6 + (i % 2) * 0.03,
-        unlit: 0.85,
+        // Dim while there are foes, as it isn't a block that one can stand on
+        unlit: 0.42,
         shines: true,
         cut: level(74),
         lead: 4,
