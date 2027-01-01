@@ -49,17 +49,14 @@ describe("the slipsmith", () => {
   })
 
   it("waits less for the first time than for any later one", () => {
-    const run = quietly()
-    const waited = () => {
+    const waitsAfter = (strikes: number) => {
+      const run = quietly()
+      smithOf(run).strikes = strikes
       const from = run.step
-      playUntil(run, () => smithOf(run).mood === "windup", {}, 600)
+      playUntil(run, () => smithOf(run).mood === "windup")
       return run.step - from
     }
-    const first = waited()
-    playUntil(run, () => smithOf(run).mood === "rest")
-    playUntil(run, () => smithOf(run).mood === "idle")
-    friendOf(run).oilSteps = 0
-    expect(first).toBeLessThan(waited())
+    expect(waitsAfter(0)).toBeLessThan(waitsAfter(1))
   })
 
   it("doesn't get to it if a blow breaks it off", () => {
