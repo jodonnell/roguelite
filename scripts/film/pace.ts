@@ -82,10 +82,10 @@ const felled = (): Scene => {
   const screen = {
     name: "summary",
     run,
-    hasLight: false,
+    hasLight: true,
     opened: [],
   } as const
-  return { game: gameWith(screen, legacy), steps: 260, step() {} }
+  return { game: gameWith(screen, legacy), steps: 420, step() {} }
 }
 
 /** How near things are, on the pages that say so. */
