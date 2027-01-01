@@ -222,6 +222,24 @@ const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
+/** Three knocks of a hammer on metal, and then the piece rings as what it is made of. */
+export const pieceMade = (whole: Synth, tier: number) => {
+  const synth = softer(whole, 0.95 - tier * 0.06)
+  ;[0, 0.13, 0.26].forEach((after, i) => {
+    click(synth, { pitch: 620 + i * 90, loud: 0.5, length: 0.05, after })
+    bar(synth, { pitch: 740 + i * 120, after, length: 0.12, loud: 0.2 })
+  })
+  const rings = later(synth, 0.44)
+  thump(rings, 74, 0.45, 0.2, 0)
+  TIER_NOTES[tier].forEach((note, i) => {
+    const at = later(rings, i * 0.07)
+    const pitch = pitchOf(note)
+    glow(at, pitch, 0.3, 1 + tier * 0.15)
+    bar(at, { pitch: pitch * 2, length: 0.6, loud: 0.14 })
+  })
+  tinkle(later(rings, 0.3), 5 + tier * 2, 0.05)
+}
+
 export const gearSounds = {
   /** A sheet comes down through the air, and its metal rings. */
   printLeft(whole: Synth, { tier }: Of<"printLeft">) {

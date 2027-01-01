@@ -405,6 +405,7 @@ export const readBook = (): Book => ({
     entry("chose", { type: "chose", heir: null }),
     entry("heir", { type: "chose", heir: 1 }),
     entry("bought", { type: "bought", level: 4, isFull: false }),
+    entry("a piece is made", { type: "pieceMade", tier: 1 }),
     entry("bought the last", { type: "bought", level: 9, isFull: true }),
     entry("light left", { type: "lightLeft" }),
     ...Object.keys(belfrySounds).map((what) =>
