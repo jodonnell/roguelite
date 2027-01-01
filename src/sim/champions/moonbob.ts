@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { ACROSS_STEPS, pivotOf, rodOf, SWING } from "@/src/sim/foes/moonbob"
 import { launch } from "@/src/sim/shots"
 import type { Champion } from "./champion"
@@ -22,7 +23,7 @@ export const moonbob: Champion = {
     extra(foe, run) {
       if (foe.mood !== "strike" || foe.moodSteps !== ACROSS_STEPS) return
       const pivot = pivotOf(foe, run.rooms[run.at].grid)
-      const reach = Math.sin(SWING) * rodOf(foe, pivot)
+      const reach = sinOf(SWING) * rodOf(foe, pivot)
       const y = foe.y - foe.height / 2
       STARS.forEach((far, i) => {
         const steps = FLIGHT_STEPS + i * 8

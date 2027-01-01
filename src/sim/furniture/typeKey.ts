@@ -1,3 +1,4 @@
+import { cosOf, sinOf } from "@/src/sim/angles"
 import type { Box, Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -40,8 +41,8 @@ export const armOf = (piece: Piece, way: Direction, up: number) => {
   return {
     hinge,
     letter: {
-      x: hinge.x - way * Math.cos(turn) * ARM,
-      y: hinge.y - Math.sin(turn) * ARM,
+      x: hinge.x - way * cosOf(turn) * ARM,
+      y: hinge.y - sinOf(turn) * ARM,
     },
   }
 }

@@ -8,11 +8,12 @@ import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
-import { makeClearer } from "./clear"
+import { heldTint, makeClearer } from "./clear"
 import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createBlame } from "./danger/blame"
 import { createDeeperView } from "./deeper"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
@@ -46,6 +47,7 @@ import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
+import { createKinView } from "./kin/view"
 import { createLuckyView } from "./lucky/view"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
@@ -71,6 +73,7 @@ import { createTricksView } from "./upgrades/tricks"
 import { turns } from "./turns"
 import { createThornsView } from "./thorns/view"
 import { createWornView } from "./upgrades/worn"
+import { createWildView } from "./wild"
 
 type View = Readonly<{
   /** Called when there is a graphics card again, after it was taken away. */
@@ -107,6 +110,7 @@ export const createView = (
 ): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
+  const blame = createBlame()
   const room = createRoomView()
   const laundry = createLaundryView()
   const lessons = createLessonsView(hands.device)
@@ -142,6 +146,8 @@ export const createView = (
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
+  const wild = createWildView(hands)
+  const kin = createKinView(hands)
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -156,13 +162,17 @@ export const createView = (
 
   /** The corner of what is seen of the room now. */
   let seen: Corner = { x: 0, y: 0, scale: 1 }
+  const deeper = createDeeperView()
+  const lordDoors = createLordDoorsView(hands)
+  const exits = createExitsView()
+  const lecterns = createLecternsView(hands)
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.middle },
     lessons,
-    createDeeperView(),
-    createLordDoorsView(hands),
-    createExitsView(),
+    deeper,
+    lordDoors,
+    exits,
     createDoorEyesView(),
     laundry,
     { view: tricks.far },
@@ -190,7 +200,7 @@ export const createView = (
     siege,
     things,
     { view: hero.far },
-    createLecternsView(hands),
+    lecterns,
     trade,
     folk,
     lying,
@@ -210,6 +220,8 @@ export const createView = (
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
     candles.over,
+    // All but what comes after it is dark for a moment, as the hero is hit.
+    { view: blame.dark },
     // The hero, and whoever is about to strike, are before all that a blow throws up.
     { view: quirks.sparks },
     { view: finds.along },
@@ -220,7 +232,8 @@ export const createView = (
     },
     { view: foes.over },
     { view: lucky.head },
-    shots,
+    { view: wild.behind },
+    { view: shots.view },
     createThornsView(hands.comfort),
     {
       ...secrets,
@@ -234,6 +247,8 @@ export const createView = (
       ...haste,
       draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
     },
+    { view: kin.rope },
+    { view: kin.riders },
     hero,
     { view: lucky.carried },
     { view: foes.before },
@@ -262,6 +277,17 @@ export const createView = (
     },
     { view: furniture.front },
     { view: traps.front },
+    // What hurts is over all that is the hero's, and over whatever stands there.
+    {
+      view: shots.hot,
+      step: shots.step,
+      draw: (now, alpha) => shots.draw(now, alpha, seen),
+    },
+    {
+      view: blame.sign,
+      step: (now) => blame.step(now, (hurt) => shots.blame(now, hurt)),
+      draw: (now, alpha) => blame.draw(now, alpha, seen),
+    },
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     createLordSays(),
     { view: recalls.front },
@@ -273,13 +299,45 @@ export const createView = (
     { view: folk.words },
     homeward,
     createBellWords(hands),
+    {
+      view: wild.before,
+      step: wild.step,
+      draw: (now, alpha) => wild.draw(now, alpha, seen),
+    },
+    {
+      view: kin.front,
+      step: kin.step,
+      draw: (now, alpha) => kin.draw(now, alpha, seen),
+    },
   ]
-  // By these names `scripts/film/clear.ts` takes them away, to see what is behind them.
+  /**
+   * What is as bright and as large as a foe, and is nobody to fight: each goes back into
+   * the dusk as far as this while there is a fight.
+   */
+  const bystanders = [
+    [deeper.view, 1],
+    [lordDoors.view, 1.15],
+    [exits.view, 0.6],
+    [lecterns.view, 1],
+    [laundry.view, 1],
+    [lying.view, 0.5],
+    [trade.view, 0.7],
+    [folk.view, 0.5],
+  ] as const
+  // By these names `clear.ts` and `why.ts` in `scripts/film/` take them away, to see
+  // what is behind them.
   for (const [name, one] of [
     ["foes", foes.view],
     ["foes over", foes.over],
     ["hero", hero.view],
     ["sparks", effects.front],
+    ["shots", shots.hot],
+    ["traps", traps.view],
+    ["traps", traps.front],
+    ["furniture", furniture.view],
+    ["furniture", furniture.between],
+    ["furniture", furniture.front],
+    ["spikes", spikes.view],
   ] as const) {
     one.label = name
   }
@@ -287,6 +345,7 @@ export const createView = (
   const edge = new Container({
     children: [
       hud.view,
+      kin.faces,
       plate.view,
       siege.banner,
       secrets.page,
@@ -450,6 +509,7 @@ export const createView = (
         const held = room.held()
         furniture.hold(held)
         things.hold(held)
+        for (const [one, part] of bystanders) one.tint = heldTint(held * part)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)

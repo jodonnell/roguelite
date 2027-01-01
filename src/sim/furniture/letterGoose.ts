@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { spillGold } from "@/src/sim/loot"
 import { type FurnitureKind, setState, tell } from "./piece"
 
@@ -21,7 +22,7 @@ export const letterGoose: FurnitureKind = {
     }
     if (piece.state !== "flies") return
     piece.vy = Math.max(-MOST_SPEED, piece.vy - RISE)
-    piece.x += piece.vx + Math.sin(piece.steps / 9) * 1.6
+    piece.x += piece.vx + sinOf(piece.steps / 9) * 1.6
     piece.y += piece.vy
     if (piece.y < -80) setState(piece, "gone")
   },

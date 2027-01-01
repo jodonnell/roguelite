@@ -56,7 +56,10 @@ const copyShot = (shot: Shot): Shot => ({ ...shot, struck: [...shot.struck] })
 
 export const see = (run: Run): Sight => ({
   step: run.step,
-  foes: run.rooms[run.at].foes.map(copyFoe),
+  // The one on the ribbon only hurts by what it does.
+  foes: run.rooms[run.at].foes
+    .filter(({ isTied, mood }) => !isTied || mood !== "idle")
+    .map(copyFoe),
   shots: run.shots.filter((s) => !s.isFriendly).map(copyShot),
 })
 
@@ -149,6 +152,7 @@ export const forecast = (
     shots: sight.shots.map(copyShot),
     events: [],
     levels: {},
+    wild: undefined,
   }
   const still = room.foes.filter(({ id }) => overlooked.has(id))
   const others = room.foes.filter(({ id }) => !overlooked.has(id))

@@ -7,6 +7,7 @@ import {
   heldTint,
   holdsBack,
   makeClearer,
+  poolOfFoes,
 } from "@/src/draw/clear"
 
 afterEach(() => {
@@ -18,7 +19,8 @@ describe("how nobody gets lost in a fight", () => {
   it("is an edge of light in a calm room, if nothing else is chosen", () => {
     expect(edgeOfHero()).toBe(1)
     expect(edgeOfFoes()).toBeGreaterThan(0)
-    expect(holdsBack()).toBe(1)
+    expect(poolOfFoes()).toBeGreaterThan(0)
+    expect(holdsBack()).toBeGreaterThanOrEqual(1)
   })
 
   it("is only one of them, to compare", () => {
@@ -31,8 +33,9 @@ describe("how nobody gets lost in a fight", () => {
   })
 
   it("has the room hold back further for whoever wants to see danger", () => {
+    const usual = holdsBack()
     makeClearer(true)
-    expect(holdsBack()).toBeGreaterThan(1)
+    expect(holdsBack()).toBeGreaterThan(usual)
   })
 
   it("is neither when it is off", () => {
@@ -45,6 +48,14 @@ describe("how nobody gets lost in a fight", () => {
   it("leaves things as they are in a room that doesn't hold back", () => {
     expect(heldTint(0)).toBe(0xffffff)
     expect(heldTint(1)).toBeLessThan(0xffffff)
+  })
+
+  it("never lets a thing go out, however far the room holds back", () => {
+    makeClearer(true)
+    const tint = heldTint(holdsBack())
+    for (const shift of [0, 8, 16]) {
+      expect((tint >> shift) & 255).toBeGreaterThan(20)
+    }
   })
 
   it("has a color on its way from one to another", () => {

@@ -29,6 +29,8 @@ type Preloader<Key, Result> = Readonly<{
   forget: (key: Key) => void
   /** Works for a part of a frame, if there is anything to do. */
   work: (most: Work) => void
+  /** Whether anything that is seen now isn't made yet. */
+  isLacking: () => boolean
 }>
 
 type Job<Key, Result> = {
@@ -85,6 +87,7 @@ export const createPreloader = <Key, Result>(
     },
     get: (key) => made.get(key),
     forget: (key) => made.delete(key),
+    isLacking: () => jobs.some(isSeen),
     work({ ms, unseenMs = ms, mostSent = Infinity }) {
       const from = now()
       let sent = 0
