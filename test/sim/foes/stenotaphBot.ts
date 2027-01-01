@@ -26,14 +26,18 @@ const fight = (
     hands,
   )
 
-it.each(NAMES)("a %s of an old family can beat the Stenotaph", (hero) => {
-  const isBeaten = SEEDS.some(
-    (seed) => fight(hero, seed, "expert", SPENT).isWon,
-  )
-  expect(isBeaten).toBe(true)
-})
+/** Each file plays the heroes of its half, so that no machine has to play them all. */
+export const testHeroes = (half: 0 | 1) => {
+  const names = NAMES.filter((_, i) => i % 2 === half)
+  it.each(names)("a %s of an old family can beat the Stenotaph", (hero) => {
+    const isBeaten = SEEDS.some(
+      (seed) => fight(hero, seed, "expert", SPENT).isWon,
+    )
+    expect(isBeaten).toBe(true)
+  })
 
-it.each(NAMES)("a %s that only mashes hardly ever does", (hero) => {
-  const wins = SEEDS.filter((seed) => fight(hero, seed, "mashing", 0).isWon)
-  expect(wins.length).toBeLessThan(2)
-})
+  it.each(names)("a %s that only mashes hardly ever does", (hero) => {
+    const wins = SEEDS.filter((seed) => fight(hero, seed, "mashing", 0).isWon)
+    expect(wins.length).toBeLessThan(2)
+  })
+}
