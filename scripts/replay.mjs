@@ -5,6 +5,9 @@
  *   npm run replay <file>                   the runs in a file, in a table, or the only one
  *   npm run replay <file> <run>             what happened in one of them, as a text
  *   npm run replay <file> [run] film <from step> <to step>
+ *   npm run replay <file> habits [<level> ...]
+ *                                           how somebody plays in all of them, beside bots
+ *                                           from the same starts, and the knobs that fit
  *   npm run replay <file> [run] picture <step> [<step> ...]
  *
  * A file is one that the game wrote into replays/, or one that was saved in its settings.
@@ -80,6 +83,19 @@ if (!existsSync(file)) {
 }
 const runs = statSync(file).isDirectory() ? readFolder(file) : readFile(file)
 if (runs.length === 0) stop(`There are no runs in ${file}.`)
+
+if (rest[0] === "habits") {
+  const { compareHabits } = await import("./replay/habits.mjs")
+  const isSame = ({ version }) => {
+    const commit = version.replace("+", "")
+    return (
+      !version.endsWith("+") &&
+      git("diff", "--quiet", commit, "--", "src/sim").status === 0
+    )
+  }
+  await compareHabits(root, runs, rest.slice(1), isSame)
+  process.exit()
+}
 
 const number = /^\d+$/.test(rest[0] ?? "") ? Number(rest.shift()) : null
 const [deed, ...steps] = rest

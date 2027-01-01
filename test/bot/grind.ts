@@ -20,6 +20,7 @@ import { draw } from "@/src/sim/random"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { LevelName } from "./bot"
+import { createMemory } from "./learning"
 import { visitWardrobe } from "./dress"
 import { playRun } from "./measure"
 
@@ -87,6 +88,7 @@ export const playGrind = (
   most: number,
 ): Visit[] => {
   const legacy = createLegacy(seed)
+  const memory = createMemory()
   const visits: Visit[] = []
   while (visits.length < most) {
     const { family } = legacy
@@ -123,6 +125,7 @@ export const playGrind = (
       color: startColorOf(legacy),
       lacks: Math.max(0, cheapest - legacy.gold),
       deepest: legacy.deepest,
+      memory,
     })
     const spent = gold - legacy.gold
     const carried = isHome(run) ? run.gold : carriedBy(run)
