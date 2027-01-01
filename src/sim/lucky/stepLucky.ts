@@ -31,10 +31,8 @@ import { type Spot, WALK_STEPS, waysFrom } from "./ways"
 /** A number that nobody else in a room has, nor whoever comes after the last of them. */
 const ID = 99_990
 /** It has so much more health than others of its kind, and at least so much. */
-const TOUGHER = 3
-const LEAST_HEALTH = 90
-/** With its back to the wall it finds that there is this much left in it. */
-const SECOND_WIND = 0.9
+const TOUGHER = 3.6
+const LEAST_HEALTH = 130
 /** It walks in on a hero who has been in a quiet room for so long. */
 const COMES_BY_AFTER = 50
 
@@ -44,8 +42,6 @@ const NOTICES = 5 * CELL
 const NOTICES_AFTER = 24
 const GASPS = 52
 const PANTS = 64
-/** Nobody hits it before it has said so. */
-const MERCY = 26
 
 const BREATH = 24 * STEPS_PER_SECOND
 const DOORS = 3
@@ -79,7 +75,7 @@ const SHOUTS_EVERY = 6 * STEPS_PER_SECOND
 const MOST_SHOUTS = 4
 const BREATHER = 0.5
 
-const BLIND = 130
+const BLIND = 100
 const STAGGERS = 2.4
 /** How high over the floor those fly along who don't walk. */
 const HOVERS = 30
@@ -269,7 +265,8 @@ const goOut = (run: Run, lucky: Lucky, door: number) => {
 
 const giveUp = (run: Run, lucky: Lucky) => {
   setMood(lucky, "pants")
-  lucky.foe.health = Math.max(lucky.foe.health, lucky.whole * SECOND_WIND)
+  // With its back to the wall it finds that there is still a lot left in it.
+  lucky.foe.health = lucky.whole
   standUp(run, lucky)
   lucky.health = lucky.foe.health
   lucky.foe.facing = run.hero.x < lucky.foe.x ? -1 : 1
@@ -367,7 +364,8 @@ const flee = (run: Run, lucky: Lucky) => {
 /** It gets its breath back, and then it is a foe as any other, or nearly. */
 const pant = (lucky: Lucky) => {
   lucky.foe.dazedSteps = 2
-  if (lucky.steps < MERCY) lucky.foe.safeSteps = 2
+  // Nobody hits one that has just given up.
+  lucky.foe.safeSteps = 2
   if (lucky.steps >= PANTS) setMood(lucky, "fights")
 }
 
