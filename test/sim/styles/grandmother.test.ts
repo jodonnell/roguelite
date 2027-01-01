@@ -282,7 +282,7 @@ describe("a riposte", () => {
       play(run, { dash: true }, 1)
       shoot(run)
       const x = run.hero.x + run.hero.width / 2 + away
-      Object.assign(run.shots[0], { x: x + run.shots[0].size / 2, vx: 0 })
+      Object.assign(run.shots[0], { x: x + run.shots[0].width / 2, vx: 0 })
       return whatOf(play(run, {}, 2)).includes("evade")
     }
     expect(evadesAt(1.5 * CELL)).toBe(true)
