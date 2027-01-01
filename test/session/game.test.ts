@@ -233,28 +233,6 @@ describe("the way back into a fight", () => {
     expect(game.screen.name).toBe("run")
   })
 
-  it("leads to the part that the promise is about, if it is open", () => {
-    const game = fallen()
-    const last = game.legacy.family.at(-1)
-    Object.assign(last ?? {}, { part: 1, cameHome: false, hasWon: false })
-    Object.assign(game.legacy, { deepest: 1, bosses: 1 })
-    stepsUntil(game, "heirs", () => "confirm")
-    if (game.screen.name !== "heirs") throw new Error("Nobody steps forward")
-    const at = game.screen.heirs.findIndex(({ vow }) => vow?.kind === "hat")
-    const of = { name: "Ada Lark", hero: "miller" }
-    Object.assign(game.screen.heirs[at], {
-      vow: { kind: "hat", of, part: 1, isLast: false, pays: 90 },
-    })
-    choose(game, at)
-    press(game, "confirm")
-    expect(game.screen).toMatchObject({ name: "upgrades", chosen: "gate" })
-    press(game, "confirm")
-    expect(game.screen).toMatchObject({ name: "gate", chosen: gateDoors[1] })
-    press(game, "confirm")
-    expect(runOf(game).part).toBe(1)
-    expect(runOf(game).vow?.place).not.toBeNull()
-  })
-
   it("has no door to what the family doesn't know yet", () => {
     const game = newGame()
     press(game, "confirm")

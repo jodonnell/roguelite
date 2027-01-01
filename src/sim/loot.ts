@@ -154,8 +154,8 @@ export const sendPie = (run: Run, x: number, y: number) => {
 const take = (run: Run, { look, value, x, y, isLuckys }: Loot) => {
   if (look === "coin") {
     run.gold += value
-    const owes = run.lucky ?? run.vow
-    if (isLuckys && owes) owes.due = Math.max(0, owes.due - value)
+    if (isLuckys && run.lucky)
+      run.lucky.due = Math.max(0, run.lucky.due - value)
     run.events.push({ type: look, x, y, value })
     return
   }

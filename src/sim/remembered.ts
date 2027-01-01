@@ -9,7 +9,7 @@ import type { Ancestor } from "./legacy"
 type Family = readonly Ancestor[]
 
 /** In which part each of the lords is. */
-export const LORDS: Partial<Record<FoeName, number>> = {
+const LORDS: Partial<Record<FoeName, number>> = {
   tollcrab: 0,
   butlerfly: 0,
   treble: 1,
