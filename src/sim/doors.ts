@@ -6,14 +6,8 @@ import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { moveCraft } from "./craft"
 import { wayTo } from "./hidden/hidden"
 import { tellKnack } from "./knack"
-import { rooms } from "./rooms"
-import {
-  type Door,
-  gridWith,
-  isSameScreen,
-  readPicture,
-  screenAt,
-} from "./rooms/template"
+import { planOf } from "./rooms/plans"
+import { type Door, gridWith, isSameScreen, screenAt } from "./rooms/template"
 import { callBack } from "./siege"
 import type { Run } from "./state"
 import { kindOf, sendHome } from "./stepFoes"
@@ -27,7 +21,7 @@ const SAFE_STEPS = 40
 const PAIRS_WAIT_STEPS = 70
 
 const planAt = (run: Run, room: number) =>
-  readPicture(rooms[run.castle.rooms[room].template])
+  planOf(run.castle.rooms[room].template)
 
 const clamp = (value: number, from: number, to: number) =>
   Math.max(from, Math.min(to, value))

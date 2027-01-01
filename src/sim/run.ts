@@ -87,7 +87,8 @@ import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
 import type { Panes } from "./secrets/window"
-import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
+import { planOf } from "./rooms/plans"
+import { type RoomTemplate, trapsOf } from "./rooms/template"
 import { layToSleep, stepSleepers } from "./sleep"
 import { sendMore, stepSiege } from "./siege"
 import { foldSpikes } from "./spikes"
@@ -224,7 +225,7 @@ export const startRun = ({
       ? chooseParty(host, known, before?.folk.guests, before?.folk.past)
       : null
   const castle = makeRoomFor(host, built, party)
-  const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
+  const plans = castle.rooms.map(({ template }) => planOf(template))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")

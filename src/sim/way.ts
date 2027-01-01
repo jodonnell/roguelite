@@ -3,8 +3,8 @@ import { doorPassed } from "./doors"
 import { floorUnder } from "./finds/harm"
 import { CELL } from "./grid"
 import { nextIdIn } from "./room"
-import { rooms } from "./rooms"
-import { type Door, gridWith, readPicture } from "./rooms/template"
+import { planOf } from "./rooms/plans"
+import { type Door, gridWith } from "./rooms/template"
 import type { Run } from "./state"
 
 /*
@@ -26,7 +26,7 @@ const OPENS_AFTER = 90
 const PASS_STEPS = 40
 
 const planAt = ({ castle }: Run, room: number) =>
-  readPicture(rooms[castle.rooms[room].template])
+  planOf(castle.rooms[room].template)
 
 /** Opens the doors by which one comes in here again, and one more. */
 const reopen = (run: Run, more: readonly number[] = []) => {

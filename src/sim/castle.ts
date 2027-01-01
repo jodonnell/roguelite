@@ -3,12 +3,12 @@ import type { Before } from "./attractions"
 import { hasRoom, parts } from "./parts"
 import { draw, type Keeper, pick, shuffled } from "./random"
 import { type RoomName, rooms } from "./rooms"
+import { planOf } from "./rooms/plans"
 import {
   type Door,
   isSameScreen,
   type Kind,
   type Plan,
-  readPicture,
   type Screen,
   screenAt,
   type Side,
@@ -109,7 +109,7 @@ const templates: readonly Omit<Template, "isNew">[] = (
 ).map((name) => ({
   name,
   kind: rooms[name].kind,
-  plan: readPicture(rooms[name]),
+  plan: planOf(name),
 }))
 /** The rooms that this part of a castle may have by now. */
 const openIn = ({ has, isNew }: Almanac, part: number): Template[] =>
