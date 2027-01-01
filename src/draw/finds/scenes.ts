@@ -28,6 +28,8 @@ export type Scene = Readonly<{
   /** The part of its health that the hero has. Its health is only seen then. */
   health?: number
   hasSpell?: true
+  /** What it carries, if that matters. */
+  gold?: number
 }>
 
 const swings = (count: number, apart = 46): Beat[] =>
@@ -359,5 +361,25 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   weathervaneShoe: {
     foes: [{ away: 4 }, { away: 6, kind: "puddlewick" }],
     beats: [[16], [2, "right", "spell"], [17, "right"], [75, "right", "jump"]],
+  },
+  shopkeepersThumb: {
+    foes: [{ away: 1.6 }, { away: 5.4, kind: "puddlewick" }],
+    beats: [[20], ...swings(4), [50]],
+    gold: 240,
+  },
+  unclesSavings: {
+    foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }],
+    beats: [[20], ...swings(2, 66), [120]],
+    hurtAt: 160,
+    gold: 420,
+  },
+  leakyBottle: {
+    foes: [{ away: 1.6 }],
+    beats: [[16], ...swings(3, 54), [150], ...swings(2, 54), [30]],
+    health: 0.6,
+  },
+  tickingParcel: {
+    foes: [{ away: -2.4 }, { away: 2 }, { away: 4.6, kind: "puddlewick" }],
+    beats: [[20], ...swings(2), [58], [16, "jump"], [80]],
   },
 }

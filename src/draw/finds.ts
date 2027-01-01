@@ -38,6 +38,7 @@ import { sister } from "./bag/sister"
 import { honeyPool, POOL_WIDE } from "./bag/honeyPool"
 import { placeOf } from "./between"
 import { FACE_UNDER, face, lining } from "./finds/borrowedFace"
+import { createBargains } from "./finds/bargains"
 import { createCrowdFinds } from "./finds/crowds"
 import { findLooks } from "./finds/index"
 import { mover } from "./finds/movingGhost"
@@ -154,6 +155,7 @@ export const createFindsView = (): FindsView => {
   const crowds = createCrowdFinds()
   const worn = createCrowd([face, headCrown])
   const moves = createMovesView()
+  const bargains = createBargains()
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
   const cast = new Map<Thing, Container>()
@@ -630,7 +632,7 @@ export const createFindsView = (): FindsView => {
       children: [under, crowds.back, clouds.view, shadows, bolts],
     }),
     along: new Container({
-      children: [moves.view, crowds.front, small.view, over],
+      children: [moves.view, crowds.front, bargains.view, small.view, over],
     }),
     front: worn.view,
     draw(run, alpha) {
@@ -650,6 +652,7 @@ export const createFindsView = (): FindsView => {
         drawAlong(moment)
       }
       moves.draw(run, alpha)
+      bargains.draw(moment)
       clouds.finish()
       small.finish()
       for (const [thing, figure] of cast) {
