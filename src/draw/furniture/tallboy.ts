@@ -250,8 +250,9 @@ const createSleeve = (isBridge: boolean) => {
   }
 }
 
+/** Once he is beaten all of him is looked at, and from far away. */
 const isNear = (run: Run, y: number, tall: number) =>
-  Math.abs(run.hero.y - y) < SEEN + tall
+  Math.abs(run.hero.y - y) < SEEN + tall || !lordIn(run)
 
 export const tallboy: FurnitureLook = {
   glasses: [

@@ -175,7 +175,7 @@ export const ASLEEP: Tall = {
 export const tallOf = ({ tall }: Pick<Foe, "tall">): Tall => tall ?? ASLEEP
 
 /** What he leans over at the very top. */
-const LEANS = 110
+const LEANS = 180
 /** How far aside he is at this height, as he leans. */
 export const asideAt = ({ lean }: Pick<Tall, "lean">, y: number) =>
   (lean * LEANS * (FLOORS[0] - y)) / FLOORS[0]

@@ -47,8 +47,8 @@ next. The lid of a lock hangs on the drawer beside it, and not on the storey. Th
 not ten. He shuts only drawers of the storey that he is climbed in. The lean comes first in storey two, and alone. Two warnings are never up at once.
 
 Not followed: the knobs on the way are not to be struck. The throw has taken away the long way for which they were meant, and the few seconds
-left are a climb, in which one has enough to do. The whole of him isn't shown at once either: no picture is ever wider than a hall, and his is one
-screen wide. The lines on him tell the height instead.
+left are a climb, in which one has enough to do. The whole of him isn't shown at the entrance either, as no picture is ever wider than a hall, and his is
+one screen wide. The lines on him tell the height instead, and all of him is seen once the run is won and the whole castle lights up.
 
 ## The nine heroes
 

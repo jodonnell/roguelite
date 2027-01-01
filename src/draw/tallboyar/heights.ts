@@ -20,8 +20,8 @@ const SAID: readonly Readonly<{ y: number; says: string }>[] = [
   { y: FLOORS[0] - 330, says: "Uncle, on tiptoe" },
   { y: FLOORS[0] - 520, says: "Uncle, on Aunt" },
   { y: FLOORS[1] - 290, says: "Who let the goat up?" },
-  { y: FLOORS[1] - 620, says: "Grandfather, in heels" },
-  { y: FLOORS[1] - 760, says: "The last that was seen of the goat" },
+  { y: FLOORS[1] - 590, says: "Grandfather, in heels" },
+  { y: FLOORS[1] - 728, says: "The last that was seen of the goat" },
   { y: FLOORS[2] - 90, says: "Nobody yet" },
 ]
 

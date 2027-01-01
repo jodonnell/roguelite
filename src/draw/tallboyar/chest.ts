@@ -426,6 +426,8 @@ export const broken: Glass = [
   },
 ]
 
+/** The one on top of it came a hundred years later, and is of another wood. */
+const WALNUT = ["#74482e", "#643c2a", "#845434"]
 const TIMBER = ["#4a2c58", "#54345f", "#422650", "#4e3060"]
 const POST = ["#7a4660", "#86506a"]
 
@@ -498,14 +500,14 @@ const chest = (storey: 0 | 1, half: number): Glass => {
   return [
     {
       points: box(0, -high, half, high),
-      colors: TIMBER,
+      colors: storey === 0 ? TIMBER : WALNUT,
       isSharp: true,
       light: 0.5,
       outer: 6,
       cut: strips(0, 52),
       painted: {
-        deep: "#1a0c30",
-        high: "#a880b0",
+        deep: storey === 0 ? "#1a0c30" : "#200e1c",
+        high: storey === 0 ? "#a880b0" : "#dca070",
         round: 30,
         strokes: [
           ...Array.from({ length: 12 }, (_, i) => {
