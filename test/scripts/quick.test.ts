@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
-import { longFiles } from "../setup/longFiles"
+import { fullFiles, longFiles } from "../setup/longFiles"
 
 const SCRIPT = resolve("scripts/quick.mjs")
 const [LONG, OTHER_LONG] = longFiles
@@ -59,4 +59,22 @@ describe("a working branch", () => {
       expect(args).not.toContain("--changed")
     },
   )
+
+  it("runs a file with many tests if something near it was changed", () => {
+    const many = "test/sim/finds/absurd.test.ts"
+    expect(fullFiles).toContain(many)
+    const far = planFor("src/draw/hen.ts")
+    expect(far.args).toContain(`--exclude=${many}`)
+    const near = planFor("src/sim/finds/burn.ts")
+    expect(near.args).not.toContain(`--exclude=${many}`)
+  })
+
+  it("has Vitest leave out what it is told to, wherever it is", () => {
+    const args = planFor("package.json").args
+    const list = ["vitest", "list", "--filesOnly", ...args]
+    const files = execFileSync("npx", list, { encoding: "utf8" })
+    expect(files).toContain("test/scripts/quick.test.ts")
+    const all = [...longFiles, ...fullFiles]
+    expect(all.filter((file) => files.includes(file))).toEqual([])
+  })
 })

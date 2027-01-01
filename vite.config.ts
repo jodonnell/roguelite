@@ -76,8 +76,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: "rest",
-          include: ["test/**/*.test.ts"],
-          exclude: ["test/sim/**"],
+          // With an "exclude" here, it would be deaf to that of `scripts/quick.mjs`.
+          include: ["test/!(sim)/**/*.test.ts"],
         },
       },
     ],

@@ -1,6 +1,7 @@
 /*
  * The tests that what a branch has changed since main can break, without those that take
- * long: see `test/setup/longFiles.ts`. This is for the many pushes of a working branch.
+ * long: see `test/setup/longFiles.ts`. Files with many tests run if something near them
+ * was changed. This is for the many pushes of a working branch.
  * All tests run before anything gets to main.
  *
  *   npm run test:quick
@@ -8,7 +9,8 @@
  */
 import { execFileSync, spawnSync } from "node:child_process"
 import { appendFileSync } from "node:fs"
-import { longFiles } from "../test/setup/longFiles.ts"
+import { dirname } from "node:path"
+import { fullFiles, longFiles } from "../test/setup/longFiles.ts"
 
 const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8" }).split("\0").filter(Boolean)
@@ -24,7 +26,15 @@ const isText = (path) => path.startsWith("docs/") || path.endsWith(".md")
 const isImported = (path) => /^(src|test|e2e)\/.*\.ts$/.test(path)
 
 const code = changed.filter((path) => !isText(path))
-const left = longFiles.filter((file) => !code.includes(file))
+/** What is tested in `test/sim/finds/` is in `src/sim/finds/`. */
+const isNear = (file) => {
+  const folder = `${dirname(file)}/`.replace(/^test\//, "src/")
+  return code.some((path) => path.startsWith(folder))
+}
+const left = [
+  ...longFiles,
+  ...fullFiles.filter((file) => !isNear(file)),
+].filter((file) => !code.includes(file))
 const which = code.every(isImported) ? ["--changed", base] : []
 const args = [...which, ...left.map((file) => `--exclude=${file}`)]
 
@@ -34,7 +44,7 @@ if (process.argv[2] === "plan") {
   const { GITHUB_OUTPUT: output } = process.env
   if (output) appendFileSync(output, `has-code=${plan.hasCode}\n`)
 } else if (code.length > 0) {
-  console.log(`Without ${left.length} files of long tests.`)
+  console.log(`Without ${left.length} long files of tests.`)
   const { status } = spawnSync("npx", ["vitest", "run", ...args], {
     stdio: "inherit",
   })
