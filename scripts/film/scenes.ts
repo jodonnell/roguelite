@@ -492,6 +492,20 @@ const doorwardFilms = {
       }),
       210,
     ),
+  "doorward-hatch-heavy": () =>
+    inRoom({
+      room: "bellChamber",
+      hero: "doorward",
+      column: 14,
+      floor: 15,
+      stage(run) {
+        giveFind(run, "cellarHatch")
+        run.hero.safeSteps = 9999
+      },
+      press: (at) => ({ spell: isIn(at, 8), attack: isIn(at, 150) }),
+      skips: 0,
+      steps: 260,
+    }),
   "doorward-shove": () =>
     atDoor(null, [9], (at) => ({
       spell: isIn(at, 8),

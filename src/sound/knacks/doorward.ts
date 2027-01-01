@@ -122,6 +122,17 @@ export const doorward: KnackSounds = {
     wood(synth, vary(260), 0.4, 0.08)
     tone(synth, { from: 480, to: 980, length: 0.14, loud: 0.2 })
   },
+  // One leaf, and the other.
+  clap(synth) {
+    wood(synth, vary(140), 0.5, 0.1)
+    wood(later(synth, 0.06), vary(112), 0.6, 0.16)
+  },
+  // Pop.
+  cork(synth) {
+    const pop = { length: 0.07, loud: 0.5 }
+    tone(synth, { from: 300, to: 860, ...pop })
+    wood(later(synth, 0.03), vary(190), 0.4, 0.1)
+  },
   shove(synth) {
     wood(synth, vary(150), 0.36, 0.1)
     noise(synth, { from: 260, to: 700, length: 0.4, loud: 0.16 })

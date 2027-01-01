@@ -13,7 +13,7 @@ import {
   tell,
 } from "./door/door"
 import { stepCome } from "./door/come"
-import { HATCH_HOP, stepFlung } from "./door/hatch"
+import { HATCH_HOP, stepCork, stepFlung } from "./door/hatch"
 import { breakOut, checkOut, stepKept, throwOut } from "./door/keep"
 import { kindOfDoor } from "./door/kind"
 import {
@@ -189,6 +189,7 @@ export const doorward: Knack<DoorwardKnack> = {
     kept: [],
     flung: [],
     ride: null,
+    cork: null,
   }),
 
   step(state, run) {
@@ -244,6 +245,7 @@ export const doorward: Knack<DoorwardKnack> = {
     const { door } = state
     stepGuests(state, run)
     stepFlung(state, run)
+    stepCork(state, run)
     if (!door) return
     stepShove(run, door)
     stepSlam(state, run, door)
@@ -263,6 +265,6 @@ export const doorward: Knack<DoorwardKnack> = {
   enteredRoom(state, run) {
     takeDoor(state, run)
     Object.assign(state, { guests: [], kept: [], flung: [] })
-    state.ride = null
+    Object.assign(state, { ride: null, cork: null })
   },
 }

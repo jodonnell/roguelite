@@ -433,6 +433,14 @@ export const doorward: KnackLook = {
           sparks.crack({ x, y }, { reach: 80, colors: LIGHT })
           sparks.burst({ x, y }, { count: 8, size: 22, ...RETURNED })
           return
+        case "clap":
+          sparks.crack({ x, y: y - 16 }, { reach: 90, colors: LIGHT })
+          sparks.dust({ x, y }, { count: 12, size: 22, speed: 8 })
+          return
+        case "cork":
+          sparks.crack({ x, y }, { reach: 110, colors: LIGHT })
+          sparks.burst({ x, y }, { count: 10, size: 24, ...RETURNED })
+          return
         case "shove":
           flare = 1
           sparks.dust({ x, y }, { count: 9, size: 18, speed: 6 })

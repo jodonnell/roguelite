@@ -4,6 +4,7 @@ import { giveFind } from "@/src/sim/finds/bag"
 import { canTurnUp } from "@/src/sim/finds/spellbook"
 import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
+import { HATCH_HALF } from "@/src/sim/heroes/knacks/door/hatch"
 import { SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
@@ -128,6 +129,46 @@ describe("the cellar hatch", () => {
     const foe = putBeside(run, SLAM_REACH)
     slam(run)
     expect(foe.health).toBe(HEALTH)
+  })
+
+  it("claps shut on who is too heavy to be flung", () => {
+    const run = away("cellarHatch", "#.........@..X.........#")
+    const boss = putBeside(run, 0)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => boss.health < HEALTH)
+    const once = boss.health
+    const events = play(run, {}, 30)
+    expect(whatOf(events)).toContain("clap")
+    expect(boss.health).toBeLessThan(once)
+  })
+
+  it("doesn't clap on who has got away from it", () => {
+    const run = away("cellarHatch", "#.........@..X.........#")
+    const boss = putBeside(run, 0)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => boss.health < HEALTH)
+    boss.x += HATCH_HALF + boss.width
+    expect(whatOf(play(run, {}, 30))).not.toContain("clap")
+  })
+
+  it("shoots him up into whoever hangs over him, and unhurt", () => {
+    const run = away("cellarHatch", "#.........@..X.........#")
+    const boss = foesOf(run)[0]
+    run.hero.x = doorOf(run)!.x
+    // It hangs there, out of reach of the hatch itself.
+    const hang = () =>
+      Object.assign(boss, { x: run.hero.x, y: 9 * CELL - 190, vx: 0, vy: 0 })
+    run.hero.safeSteps = 0
+    play(run, { attack: true }, 1)
+    const heard: string[] = []
+    for (let i = 0; i < 40; i += 1) {
+      hang()
+      heard.push(...whatOf(play(run, {}, 1)))
+    }
+    expect(heard).toContain("cork")
+    expect(heard.filter((what) => what === "cork")).toHaveLength(1)
+    expect(boss.health).toBeLessThan(HEALTH)
+    expect(run.hero.move).not.toBe("hurt")
   })
 
   it("lies on the floor, also if it was set down in the air", () => {

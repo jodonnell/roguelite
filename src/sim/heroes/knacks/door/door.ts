@@ -63,9 +63,11 @@ export type DoorwardKnack = {
   guests: Guest[]
   /** Whom his door has locked up, for how long, and where it was before. */
   kept: { foe: number; steps: number; x: number; y: number }[]
-  /** Whom his hatch has thrown up, and for how long. */
-  flung: { foe: number; steps: number }[]
+  /** Whom his hatch has thrown up, and for how long. Who is too heavy stays on it. */
+  flung: { foe: number; steps: number; isHeavy?: boolean }[]
   ride: Ride | null
+  /** His hatch has shot him up: for how long, and into whom. */
+  cork: { steps: number; struck: number[] } | null
 }
 
 export const tell = (
