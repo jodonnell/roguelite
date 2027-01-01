@@ -291,6 +291,12 @@ const cost = (ways: readonly string[], times: number) => {
 /** As small as it is on a phone, or in the corner of one's eye, and as blurred. */
 const GLANCE = { width: 320, height: 180, blur: 1 }
 const LABEL = 14
+/** It is shown larger on the sheet, where that shows nothing more. */
+const LARGER = 2
+/** So many of its pixels apart are the marks along its edges, to tell a place by. */
+const MARKS = 40
+/** What gives way to somebody behind it takes a few frames to do so. */
+const FRAMES = 4
 
 /**
  * One moment as it is seen in one look, and who is really there: for `--glance`.
@@ -302,8 +308,7 @@ const glance = (way: string) => {
   const { screen } = game
   if (screen.name !== "run") return null
   chooseClearWay(way)
-  draw()
-  app.render()
+  for (let i = 0; i < FRAMES; i += 1) draw()
   const { width, height, blur } = GLANCE
   const small = document.createElement("canvas")
   Object.assign(small, { width, height })
@@ -326,7 +331,7 @@ const glance = (way: string) => {
 
 /** Lays such moments side by side, with nothing but a number. */
 const sheetOf = async (pictures: readonly string[], across: number) => {
-  const { width, height } = GLANCE
+  const [width, height] = [GLANCE.width * LARGER, GLANCE.height * LARGER]
   const paper = document.createElement("canvas")
   paper.width = across * width
   paper.height = Math.ceil(pictures.length / across) * (height + LABEL)
@@ -339,7 +344,12 @@ const sheetOf = async (pictures: readonly string[], across: number) => {
     await image.decode()
     const x = (i % across) * width
     const y = Math.floor(i / across) * (height + LABEL)
-    pen.drawImage(image, x, y + LABEL)
+    pen.drawImage(image, x, y + LABEL, width, height)
+    for (let mark = MARKS; mark < GLANCE.width; mark += MARKS) {
+      pen.fillText(String(mark), x + mark * LARGER - 8, y + LABEL - 3)
+      if (mark < GLANCE.height)
+        pen.fillText(String(mark), x + 2, y + LABEL + mark * LARGER + 4)
+    }
     pen.fillText(String(i + 1), x + 3, y + LABEL - 3)
   }
   return paper.toDataURL("image/jpeg", 0.93)

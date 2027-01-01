@@ -30,8 +30,8 @@ const MOMENTS = [
 /** Two fights of every five are left out, in all parts alike. */
 const EACH = 5
 const TAKEN = 3
-const SHEET = 12
-const ACROSS = 3
+const SHEET = 6
+const ACROSS = 2
 
 const studio = await openStudio({
   root,
