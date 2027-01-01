@@ -440,15 +440,22 @@ if (isWanted("hunter")) {
 if (isWanted("cunning")) {
   // Whether it can still be beaten once it knows all of its tricks.
   const rows = []
-  for (const spent of [5000]) {
-    for (const cunning of [0, 1, 3, 6]) {
+  for (const isTaught of [false, true]) {
+    for (const cunning of isTaught ? [3, 6] : [0, 1, 3, 4, 6]) {
+      const spent = 5000
       const kept = HEROES.slice(0, cunning).map((hero) => {
         return { hero, name: "Bot", gold: 300 }
       })
       const hoard = { gold: 300 * cunning, kept, cunning }
       const more = { felled: cunning, taken: 300 * cunning, returned: [] }
-      const jobs = runs(27, { spent, hoard: { ...hoard, ...more } }).map(
-        (job) => ({ ...job, kind: "duel", hands: "decent", gold: 400 }),
+      const jobs = runs(81, { spent, hoard: { ...hoard, ...more } }).map(
+        (job) => ({
+          ...job,
+          kind: "duel",
+          hands: "decent",
+          gold: 400,
+          isTaught,
+        }),
       )
       const duels = (await playAll(jobs)).flat()
       const by = {}
@@ -458,7 +465,7 @@ if (isWanted("cunning")) {
         }
       }
       rows.push({
-        spent,
+        "knows the trap": isTaught,
         cunning,
         "beat it": percent(part(duels, ({ isWon }) => isWon)),
         "left of it": percent(mean(duels.map(({ left }) => left))),

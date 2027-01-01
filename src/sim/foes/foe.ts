@@ -113,6 +113,8 @@ export type Foe = Body & {
   hunt?: Hunt
   /** And what it holds of the family's. It is never changed in place either. */
   hoard?: Hoard
+  /** How many things of theirs it has thrown that are still out. */
+  out?: number
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }

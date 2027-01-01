@@ -9,7 +9,7 @@ import { type Foe, setMood } from "./foe"
 export type Fall =
   /** She flew into the washing, and sees nothing but linen. */
   | "tangled"
-  /** One of her own pillows went back into her. */
+  /** One of her own pillows went back into her, or a honk down her throat. */
   | "stuffed"
   /** The thread that she was sewing with was cut. */
   | "snapped"

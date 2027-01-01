@@ -54,6 +54,23 @@ export const drone = (
   }
 }
 
+/** Something large comes through the air. */
+const whoosh = (synth: Synth) => {
+  noise(synth, {
+    from: 1700,
+    to: 340,
+    attack: 0.02,
+    length: 0.34,
+    loud: 0.6,
+    q: 0.9,
+  })
+  tone(synth, { from: 190, to: 70, length: 0.26, loud: 0.34 })
+}
+const snap = (synth: Synth) => {
+  thump(synth, 74, 0.6, 0.2, 1)
+  jingle(synth, 5, 0.14, 0.03)
+}
+
 const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   /** Out of the bat something much larger unfolds. */
   dons(synth) {
@@ -93,6 +110,23 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       loud: 0.42,
     })
   },
+  /** Its heels screech over the floor, and then the cloak is drawn again. */
+  turns(synth) {
+    creak(synth, { from: 620, to: 240, attack: 0.04, length: 0.24, loud: 0.5 })
+    const drawn = { after: 0.2, attack: 0.3, length: 0.08 }
+    creak(synth, { from: 170, to: 400, loud: 0.5, ...drawn })
+    breath(synth, { from: 600, to: 2000, loud: 0.5, ...drawn })
+  },
+  /** Cloth, and not one coin: that is how one can tell. */
+  baits(synth) {
+    breath(synth, { from: 900, to: 300, attack: 0.3, length: 0.2, loud: 0.4 })
+    wingbeat(synth, 0.4)
+  },
+  bites(synth) {
+    const grows = { attack: 0.28, length: 0.06 }
+    drone(synth, { pitch: 87, to: 174, loud: 0.34, ...grows })
+    creak(synth, { from: 240, to: 720, loud: 0.5, ...grows })
+  },
   /** Three beats up, and then it is quiet up there. */
   drop(synth) {
     for (const after of [0, 0.17, 0.32]) wingbeat(synth, 0.55, after)
@@ -109,7 +143,7 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   /** It picks what to throw, and swings it round and round, faster and faster. */
   throw(synth) {
     jingle(synth, 4, 0.14, 0.05)
-    for (const [i, after] of [0.16, 0.36, 0.52, 0.65, 0.75].entries()) {
+    for (const [i, after] of [0.12, 0.29, 0.43, 0.54, 0.62].entries()) {
       noise(synth, {
         from: 500 + i * 130,
         to: 1000 + i * 260,
@@ -144,21 +178,10 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
 }
 
 const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
-  rush(synth) {
-    noise(synth, {
-      from: 1700,
-      to: 340,
-      attack: 0.02,
-      length: 0.34,
-      loud: 0.6,
-      q: 0.9,
-    })
-    tone(synth, { from: 190, to: 70, length: 0.26, loud: 0.34 })
-  },
-  purse(synth) {
-    thump(synth, 74, 0.6, 0.2, 1)
-    jingle(synth, 5, 0.14, 0.03)
-  },
+  rush: whoosh,
+  turns: whoosh,
+  purse: snap,
+  bites: snap,
   throw(synth) {
     noise(synth, {
       from: 2200,
