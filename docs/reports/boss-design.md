@@ -20,7 +20,7 @@ Left alone: Tollcrab (22% won), pair (33%), Eiderdowager (30%), Bridegone (52%),
 
 - **Hundredwight.** Half of all slams on the free pan did nothing. Now a small one makes him hop and **reel**, which is an opening, and a second one turns him
   over. A pan that is struck while he is in the air waits for him. A little Ounce that is struck home is **hugged** ("there there"), and he forgets the hero.
-  In the last third he reels after each leap of his own: he was in the air half the time there.
+  In the last third he reels after each leap of his own.
 - **Tallboyar.** Who knotted his sleeve down on the floor got a gasping lord, out of reach up there. Now **the sleeve pulls them up** to the next lock. And who stood
   on his sleeve right before the last lock found it shut, for up to 13 seconds: now it is open to them. He hits harder, the higher one has come.
 - Somebody's Husband tells of both tricks. `npm run judge beginner` is new, with the part of its health that a lord had left as one fell.
@@ -56,7 +56,7 @@ By middling bots, 2 fights a hero, in their last versions.
 ## What is weak
 
 1. **Nobody has felt this,** and I can't hear the sounds.
-2. The Hundredwight still has waits of 6 to 8 seconds for bellguard, foxglove and angler. Aim: 5.
+2. The Hundredwight still has waits of 6 to 8 seconds for bellguard, foxglove and angler. Aim: 5. All was measured before the last merge of main.
 3. His rage is for nothing: in his part of the castle each blow already takes the most that one may, so two fell a hero. He is hard only by that.
 4. The Stenotaph is now the weakest: 89 seconds, the bellguard 132, and no beginner wins. It should be next.
 
