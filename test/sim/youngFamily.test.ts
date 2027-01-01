@@ -33,6 +33,11 @@ describe("the first castles of a family", () => {
     expect(byHeir[1]).toBeLessThan((byHeir[0] + byHeir[7]) / 2)
   })
 
+  it("are not full yet for the fifth heir, and so a slope and no wall", () => {
+    const [second, , , fifth] = byHeir
+    expect(fifth).toBeLessThan((second + 2 * meanFor(16)) / 3)
+  })
+
   it("have foes that work together before they have a hall with many waves", () => {
     const together = sinceOf("custom", "pairs")
     expect(together).toBeLessThan(sinceOf("custom", "siege"))
