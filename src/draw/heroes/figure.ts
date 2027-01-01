@@ -1040,7 +1040,6 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
         hero.safeSteps > 0 &&
         !isGoingIn(run) &&
         !ending &&
-        hero.move !== "hurt" &&
         !(run.odd.bow && run.odd.bow.steps > 0)
       // It isn't safe because it was hurt, so it is seen whole.
       const isProud = sinceKnack < PROUD_STEPS && sinceHurt > PROUD_STEPS

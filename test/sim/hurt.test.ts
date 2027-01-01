@@ -43,6 +43,18 @@ describe("a hero that is hit", () => {
     expect(hurtHero(run, 10, 0)).toBe(true)
   })
 
+  it("is safe for as long, whether the hit stopped it or not", () => {
+    const safeAfter = (poise: number) => {
+      const run = runIn(WITH_BEETLE.replace("c", "."), { stats: { poise } })
+      play(run, { attack: true }, 3)
+      expect(run.hero.move).toBe("swing")
+      hurtHero(run, 10, 0)
+      expect(run.hero.move).toBe(poise > 0 ? "swing" : "hurt")
+      return run.hero.safeSteps
+    }
+    expect(safeAfter(10)).toBe(safeAfter(0))
+  })
+
   it("is thrown less far if it is heavy", () => {
     const thrown = (weight: number) => {
       const run = runIn(WITH_BEETLE.replace("c", "."), { stats: { weight } })

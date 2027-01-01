@@ -64,10 +64,8 @@ import { softenTrial } from "./trial"
 import { beginWay, freeHall } from "./way"
 import { batTied, kneels, TAMED } from "./wild/ribbon"
 
-/** After a hit, nothing hurts the hero for this long. */
+/** After each hit, nothing hurts the hero for this long. It is see-through meanwhile. */
 const SAFE_STEPS = 66
-/** The same, for a hit that hasn't stopped it. */
-const SHRUG_SAFE_STEPS = 24
 /**
  * Whoever the castle itself has caught, with a trap, its furniture or its spikes, has so
  * long to get out of there. Foes don't wait for that.
@@ -178,10 +176,8 @@ export const hurtHero = (
   hero.health = Math.max(isSpared ? Math.min(1, before) : 0, before - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
-  if (isBusy && damage <= stats.poise) {
-    // It isn't thrown clear, so it may soon be hit again.
-    hero.safeSteps = SHRUG_SAFE_STEPS
-  } else if (!isSteady) {
+  const isShrugged = isBusy && damage <= stats.poise
+  if (!isShrugged && !isSteady) {
     hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
     hero.vy = -THROW_UP / stats.weight
     hero.isJumping = false
