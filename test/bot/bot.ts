@@ -30,7 +30,7 @@ import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { doorIn, spotsBehindDoor, standingDoor } from "./doorward"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
-import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
+import { acrobatIn, isSameShot, isWorthAPress } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { createDrumming } from "./drumming"
 import { pressAt } from "./lordDoor"
@@ -48,6 +48,7 @@ import {
   type Plan,
   plan,
   restOf,
+  THEFTS,
   TRICKS,
 } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
@@ -216,8 +217,7 @@ const ducks = DUCKS.flatMap((castAt) => [
   plan({ castAt, attackAt: castAt + 17 }),
 ])
 /** What a press of the knack brings, for those who press it as they please. */
-const casterIn = (run: Run) =>
-  canCast(run) ? castAs : canSew(run) ? sewAs : null
+const casterIn = (run: Run) => (canSew(run) ? sewAs : null)
 const airJumps = WAYS.map((way) => plan({ way, jumpAt: 1 }))
 const GROUND_PLANS = onGround()
 const AIR_PLANS = inAir()
@@ -778,7 +778,6 @@ export const createBot = (
     let worth = 0
     let isSafeFrom = 0
     let hasRung = false
-    let plucked: Forecast[number]["shots"][number] | null = null
     const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
@@ -1036,7 +1035,6 @@ export const createBot = (
       if (caster) {
         const cast = caster(run, hero, seen[Math.min(t, seen.length - 1)])
         worth += cast.worth * (1 - t / 130)
-        plucked = cast.shot ?? plucked
         for (const [foe, steps] of cast.calms) calm.set(foe, t + steps)
       }
       const isDashSafe =
@@ -1076,7 +1074,7 @@ export const createBot = (
             worth += TOLL_WORTH
             continue
           }
-          if (!overlaps(box, boxOf(shot)) || isSameShot(shot, plucked)) continue
+          if (!overlaps(box, boxOf(shot))) continue
           hurt(shot.damage, t)
           break
         }
@@ -1142,6 +1140,9 @@ export const createBot = (
     // In the middle of one, it thinks of going on with it.
     const tricks = isTrick(now) ? [restOf(now, since)] : []
     for (let i = 0; i < level.tricks; i += 1) tricks.push(pick(keeper, known))
+    if (hero.knack?.of === "magpie" && isWorthAPress(run)) {
+      tricks.push(...THEFTS)
+    }
     const imagined = thinkOf(run, ahead, overlooked, draw(keeper, 2 ** 31))
     const worthOfTrying = (p: Plan) =>
       tryOut(imagined, {
@@ -1311,6 +1312,7 @@ export const createBot = (
       const input = inputOf(now, since, hero, run.stats)
       since += 1
       thinkIn -= 1
+      if (input.spell && !isWorthAPress(run)) return { ...input, spell: false }
       return wantsKnack(run) ? { ...input, spell: !hero.held.spell } : input
     },
   }

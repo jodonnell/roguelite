@@ -184,6 +184,23 @@ const points = [1, -1, 0].flatMap((way) => [
   plan({ way, up: true, attackAt: 1, attackFor: 40 }),
 ])
 
+/**
+ * What the magpie always thinks of with her key: to rob who is near, and to stab at once,
+ * or to throw what she has, from where she is or from a jump.
+ */
+export const THEFTS: readonly Plan[] = [
+  ...[1, -1].flatMap((way) => [
+    plan({ way, castAt: 0, castFor: 2, turnAt: 2, after: 0 }),
+    plan({ way, castAt: 0, castFor: 2, attackAt: 11, turnAt: 10, after: 0 }),
+    plan({ way, castAt: 0, castFor: 2, turnAt: 3, after: -way }),
+    plan({ way, castAt: 6, castFor: 2, jumpAt: 1 }),
+    plan({ way, castAt: 0, castFor: 2, aims: "up", turnAt: 3, after: 0 }),
+  ]),
+  plan({ castAt: 0, castFor: 2, attackAt: 2, attackFor: 40 }),
+  plan({ castAt: 0, castFor: 2, aims: "up" }),
+  plan({ castAt: 0, castFor: 2, aims: "down" }),
+].map((one) => (one.attackAt === 11 ? { ...one, attackFor: 40 } : one))
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
