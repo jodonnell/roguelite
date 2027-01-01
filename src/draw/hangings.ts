@@ -1,4 +1,5 @@
 import { Container } from "pixi.js"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createPart, type Part, preloadGlass } from "./glass/part"
 import type { Glass } from "./glass/paintPart"
@@ -46,6 +47,8 @@ const lampGlass: Glass = [
   },
 ]
 const LAMP_TOP = 56
+const LAMP_IN_FIGHT = 0.5
+const LAMP_TURNS_UP = 0.05
 
 /** Something that swings back to its middle, slower and slower. */
 const createSwing = (stiffness: number, damping: number) => {
@@ -91,6 +94,7 @@ export const createHangings = () => {
   /** Those that no room uses now are kept for the next. */
   const links: Part[] = []
   let used = 0
+  let lampBurns = 1
 
   const takeLink = () => {
     const link = links[used] ?? createPart(linkGlass)
@@ -161,7 +165,10 @@ export const createHangings = () => {
     step(run: Run, light: number) {
       const gray = (part: number) => Math.round(255 * part) * 0x10101
       chainsView.tint = gray(0.07 + 0.42 * light)
-      lampsView.tint = gray(0.1 + 0.9 * light)
+      // A lamp is as large as a foe and brighter, so it is low until the room is won.
+      const isQuiet = isWon(run.rooms[run.at])
+      lampBurns += ((isQuiet ? 1 : LAMP_IN_FIGHT) - lampBurns) * LAMP_TURNS_UP
+      lampsView.tint = gray((0.1 + 0.9 * light) * lampBurns)
       if (run.freeze > 0) return
       for (const { type } of run.events) {
         if (type === "thud") shakeAll(5)
