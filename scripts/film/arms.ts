@@ -50,11 +50,37 @@ const ALL: Readonly<
     },
     press: (at) => ({ attack: [16, 56, 96, 142].includes(at) }),
   },
+  smoker: { press: (at) => ({ attack: taps(14, 130, 26)(at) }), steps: 210 },
+  tuningFork: {
+    press: (at) => ({ attack: taps(14, 130, 60)(at) }),
+    steps: 170,
+  },
+  suitcase: {
+    press: (at) => ({
+      spell: at === 4,
+      right: during(at, 4, 60),
+      jump: during(at, 30, 62) || during(at, 96, 120),
+    }),
+    steps: 180,
+  },
+  steeple: {
+    press: (at) => ({
+      spell: at === 4,
+      right: during(at, 4, 56),
+      attack: [30, 62, 100].some((from) => during(at, from, from + 3)),
+    }),
+    steps: 180,
+  },
   clapper: {
     press: (at) => ({
       attack: taps(14, 60, 24)(at) || during(at, 80, 128),
     }),
   },
+}
+
+/** In cells. Who runs needs room for that. */
+const AWAY: Partial<Record<HeroName, readonly number[]>> = {
+  warhorse: [9, 11, 13.5, 16],
 }
 
 export const filmsOfArms = ({ inRoom, alone, put }: Tools) => {
@@ -68,7 +94,7 @@ export const filmsOfArms = ({ inRoom, alone, put }: Tools) => {
         run.weapon = weapon
         run.stats = statsOf(run.heir, {}, { weapon })
         run.hero.safeSteps = 0
-        for (const away of [2.4, 4.6, 7.4, -3.2]) {
+        for (const away of AWAY[hero] ?? [2.4, 4.6, 7.4, -3.2]) {
           const foe = put(run, "sloshpot", { away, health: 90 })
           foe.stunSteps = 999
         }

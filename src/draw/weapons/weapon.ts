@@ -30,8 +30,8 @@ export type WeaponLook = Readonly<{
   isInFront?: boolean
   /** What can be in it, and where the middle of that is. */
   load?: Readonly<{ glass: Glass; x: number; y: number }>
-  /** How it is swung. */
-  swings: Moves["swings"]
+  /** How it is swung, if not as the hero's own weapon is. */
+  swings?: Moves["swings"]
   highSwing?: Moves["highSwing"]
   /** It guards the hero as it is drawn back, so it is seen there in each blow of its own. */
   guardsAs?: Change
@@ -119,8 +119,7 @@ const holding = (
     running: (stride) => ({ ...own.running(stride), ...carried?.moving }),
     rising: { ...own.rising, ...carried?.moving },
     dashing: { ...own.dashing, ...carried?.moving },
-    swings,
-    highSwing,
+    ...(swings && { swings, highSwing }),
     swingOf: guardsAs ? guarding : swingOf,
     plungeWindup: {
       ...own.plungeWindup,

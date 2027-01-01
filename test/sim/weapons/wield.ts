@@ -9,10 +9,16 @@ import { runIn } from "@/test/sim/play"
 
 type Options = Readonly<{ hero?: HeroName; levels?: Levels }>
 
-/** Who fights with it: its own hero, or anybody as long as it has none. */
+/**
+ * Who fights with it: its own hero, or anybody as long as it has none. The beekeeper only
+ * points, and swings nothing.
+ */
 export const handsFor = (weapon: WeaponName): HeroName[] => {
   const { hero } = weaponOf(weapon)
-  return hero ? [hero] : (Object.keys(heroes) as HeroName[])
+  if (hero) return [hero]
+  return (Object.keys(heroes) as HeroName[]).filter(
+    (one) => one !== "beekeeper",
+  )
 }
 
 /** A run in a room of its own, by a hero with this weapon. */

@@ -5,7 +5,9 @@ import { gong, type GongCraft } from "./gong"
 import { ladle, type LadleCraft } from "./ladle"
 import { pancake, type PancakeCraft } from "./pancake"
 import { sloth, type SlothCraft } from "./sloth"
+import { smoker, type SmokerCraft } from "./smoker"
 import { suitcase, type SuitcaseCraft } from "./suitcase"
+import { tuningFork, type TuningForkCraft } from "./tuningFork"
 import type { Way } from "./way"
 import { windupKey, type WindupKeyCraft } from "./windupKey"
 
@@ -18,7 +20,9 @@ export type Craft =
   | LadleCraft
   | PancakeCraft
   | SlothCraft
+  | SmokerCraft
   | SuitcaseCraft
+  | TuningForkCraft
   | WindupKeyCraft
 
 /** The weapons that have a way of their own. */
@@ -41,6 +45,8 @@ export const allWays = (): Ways =>
     ladle,
     pancake,
     sloth,
+    smoker,
     suitcase,
+    tuningFork,
     windupKey,
   })

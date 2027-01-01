@@ -7,8 +7,10 @@ import { ladle } from "./ladle"
 import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
 import { sloth } from "./sloth"
+import { smoker } from "./smoker"
 import { steeple } from "./steeple"
 import { suitcase } from "./suitcase"
+import { tuningFork } from "./tuningFork"
 import type { WeaponVoice } from "./weapon"
 import { weathercock } from "./weathercock"
 import { windupKey } from "./windupKey"
@@ -25,8 +27,10 @@ export const weaponVoices: Readonly<Record<string, WeaponVoice>> = {
   pancake,
   pretzel,
   sloth,
+  smoker,
   steeple,
   suitcase,
+  tuningFork,
   weathercock,
   windupKey,
   woodpecker,

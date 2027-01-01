@@ -125,6 +125,12 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
     return events.some((e) => e.type === "craft" && e.what === "grows")
   },
   fiddle: (hero) => crafts(hero, "fiddle"),
+  smoker: (hero) => crafts(hero, "smoker"),
+  tuningFork(hero) {
+    const run = facing(hero, "tuningFork")
+    const events = [...pressOnce(run), ...play(run, {}, 30)]
+    return events.some((e) => e.type === "craft" && e.what === "chord")
+  },
   gong(hero) {
     const run = facing(hero, "gong")
     craftIn(run.hero, "gong").hum = 1

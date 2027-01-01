@@ -51,6 +51,9 @@ export type BeekeeperKnack = {
 
 export type Place = Readonly<{ x: number; y: number }>
 
+/** What a bee has for a foe that is in the smoke, and stings all who are there. */
+export const IN_SMOKE = -2
+
 const BEE_SIZE = 26
 /** From farther to the side than this they don't hear their keeper, and lose their way. */
 export const HEARS = 360
