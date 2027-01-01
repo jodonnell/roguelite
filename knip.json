@@ -6,6 +6,7 @@
     "scripts/cloud-guard.mjs",
     "scripts/sheets/page.ts",
     "scripts/film/page.ts",
+    "scripts/replay/page.ts",
     "scripts/sounds/page.ts",
     "scripts/sounds/playing.ts",
     "test/bot/player.ts",

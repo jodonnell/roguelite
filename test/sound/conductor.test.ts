@@ -49,7 +49,7 @@ const newBand = () => {
     }
     return notes.slice(from)
   }
-  return { context, playFor }
+  return { context, playFor, tell: conductor.tell }
 }
 /** The seconds that a leg of a piece takes, about. */
 const secondsOf = (name: PieceName, leg: number) => {
@@ -291,3 +291,26 @@ describe.each(["heels", "stairs", "oneNote"] as const)(
     })
   },
 )
+
+describe("revenge", () => {
+  const isSung = ({ line }: Played) => line.startsWith("revenge")
+  it("is sung at once, and climbs", () => {
+    const { context, playFor, tell } = newBand()
+    playFor(10, boss)
+    tell("avenged")
+    const sung = notes.filter(isSung)
+    const violin = sung.filter(({ group }) => group === "violin")
+    expect(sung[0].at - context.currentTime).toBeLessThan(0.05)
+    expect(violin.map(({ pitch }) => pitch)).toEqual(
+      violin.map(({ pitch }) => pitch).toSorted((a, b) => a - b),
+    )
+  })
+
+  it("isn't sung where no music is, or if nothing is decided", () => {
+    const { playFor, tell } = newBand()
+    tell("avenged")
+    playFor(10, boss)
+    tell("comes")
+    expect(notes.filter(isSung)).toEqual([])
+  })
+})

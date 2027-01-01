@@ -247,25 +247,11 @@ export const pieces = {
       otherPen: { group: "violin", times: 2 },
     },
   },
-  /**
-   * After the last lord. All of it in one go, or as it is told: until the light comes, and from
-   * there on. The last leg is for the silence after it.
-   */
+  /** After the last lord, in the belfry: until the last pane is alight, and from there on. */
   end: {
     music: allOfThem,
     bar: 1,
     ways: [
-      {
-        legs: [
-          leg(0.5, 28, 1.6),
-          leg(28, 46, 1.25),
-          leg(46, 84, 1),
-          MINUTE,
-          leg(64, 84, 1),
-          MINUTE,
-        ],
-        again: 3,
-      },
       {
         legs: [leg(0.5, 28, 1.6), leg(28, 46, 1.25), leg(39, 46, 1.25)],
         again: 2,

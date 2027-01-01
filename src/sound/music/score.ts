@@ -1,3 +1,4 @@
+import type { Tale } from "@/src/session/belfry"
 import type { Screen } from "@/src/session/game"
 import { OPENING } from "@/src/session/opening"
 import { foes } from "@/src/sim/foes"
@@ -106,12 +107,12 @@ const scoreOfRun = (run: Run): Score | null => {
 
 const PAGES: Score = { piece: "pages", part: 0, weight: 0, color: 1 }
 const HOME: Score = { ...PAGES, piece: "home", closes: true }
-/**
- * After the last lord. Part 0 goes through all of it. To go along with a story, part 1
- * stays before the light, and part 2 is from there on.
- */
-const END: Score = { ...PAGES, piece: "end" }
 const CAME_HOME: Score = { ...PAGES, piece: "cameHome" }
+/** In the belfry it turns to the light as the last pane lights up, however long that took. */
+const belfryOf = ({ beats }: Tale, steps: number): Score => {
+  const isAlight = beats.some(({ what, to }) => what === "last" && steps >= to)
+  return { ...PAGES, piece: "end", part: isAlight ? 1 : 0 }
+}
 /** By a win, or by one of the ways home that there are before that. */
 const homeOf = ({ ending }: Run) => (ending === "home" ? CAME_HOME : HOME)
 
@@ -123,8 +124,10 @@ export const scoreOf = (screen: Screen): Score | null => {
       return screen.steps < OPENING.tolls[0] ? PAGES : null
     case "run":
       return scoreOfRun(screen.run)
+    case "belfry":
+      return belfryOf(screen.tale, screen.steps)
     case "ending":
-      return END
+      return HOME
     case "summary":
       return isHome(screen.run) ? homeOf(screen.run) : PAGES
     default:

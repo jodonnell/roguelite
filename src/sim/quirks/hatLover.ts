@@ -7,6 +7,7 @@ import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import { kindOf, natureOf } from "@/src/sim/stepFoes"
 import { burstSoon } from "./burstSoon"
+import { placeOfFall } from "./fallen"
 import type { Quirk } from "./quirk"
 
 /** The hat of a foe of this kind, or the crown of a champion. */
@@ -92,11 +93,11 @@ export const hatLover: Quirk = {
     const { hats } = odd
     if (!hats) return
     for (const event of events) {
-      const { x, y } = event
       if (event.type === "heroHurt") {
         lose(run, hats, Math.ceil(hats.worn.length / 2))
       }
       if (event.type !== "foeFell" || event.rank === "copy") continue
+      const { x, y } = placeOfFall(run, event)
       const { gold } = kindOf(event.kind)
       const more = gold * stats.goldShare * GOLD_EACH * worthOf(hats)
       scatterGold(run, Math.round(more), x, y)

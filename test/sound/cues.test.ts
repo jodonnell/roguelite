@@ -691,3 +691,34 @@ describe("what is heard of the pages", () => {
     expect(typesOf(press("confirm"))).toEqual(["bought"])
   })
 })
+
+describe("the end, in the belfry", () => {
+  const belfryIn = (cues: readonly Cue[]) =>
+    cues.flatMap((cue) => (cue.type === "belfry" ? [cue.what] : []))
+  const win = (): Cue[] => {
+    const run = toRun()
+    run.ending = "won"
+    const cues: Cue[] = []
+    for (let i = 0; i < 2000 && game.screen.name === "run"; i += 1) {
+      cues.push(...play(1))
+    }
+    return cues
+  }
+
+  it("is heard part by part, and has a note for each who gets a light", () => {
+    const cues = win()
+    if (game.screen.name !== "belfry") throw new Error("Nobody is up there")
+    const { tale } = game.screen
+    const heard = belfryIn([...cues, ...play(tale.ends)])
+    const parts = heard.filter((what) => what !== "pane")
+    expect(parts).toEqual(tale.beats.map(({ what }) => what))
+    const lost = tale.told.length + tale.others.length
+    expect(lost).toBeGreaterThan(0)
+    expect(heard.filter((what) => what === "pane")).toHaveLength(lost)
+  })
+
+  it("is hushed as it is hurried on", () => {
+    win()
+    expect(typesOf(press("confirm"))).toContain("hush")
+  })
+})

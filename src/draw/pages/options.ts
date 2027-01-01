@@ -2,6 +2,7 @@ import { Container, Graphics, Rectangle, type Text } from "pixi.js"
 import { choiceOf, type ComfortRow } from "@/src/session/comfort"
 import {
   isComfort,
+  isDeed,
   type Note,
   OPTION_ROWS,
   type OptionRow,
@@ -20,6 +21,7 @@ import {
   OPTIONS_OUTLINE,
   panesOfOption,
   placeOfPane,
+  ROW,
 } from "./plates/options"
 import { CREAM, fitTo, GOLD, PALE, say } from "./text"
 
@@ -36,6 +38,7 @@ const PANES: Readonly<Record<Chosen, readonly string[]>> = {
   screen: ["Window", "Whole screen"],
   rumble: ["Full", "Less", "None"],
   bindings: ["Look and change"],
+  runs: ["Save my last runs"],
   harm: ["All of it", "Half", "A quarter"],
   foes: ["Quick", "Slower", "Slowest"],
 }
@@ -56,13 +59,21 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   screen: ["Screen", "In its window, or over the whole screen."],
   rumble: ["Rumble", "How strongly a gamepad shakes, if it can."],
   bindings: ["Keys and buttons", "Every one of them can be set as you like."],
+  runs: ["Replays", "A file that tells how you played, and nothing about you."],
   harm: ["A hit takes", "How much you lose when you are hit."],
   foes: ["Foes are", "How fast foes move, and all that they throw."],
 }
 const REFUSED = "The browser wants a key or a click for that, not a gamepad."
 
-const lineOf = (row: OptionRow, note: Note | null) =>
-  note?.type === "screenRefused" ? REFUSED : ROWS[row][1]
+const savedLine = (count: number) => {
+  if (count === 0) return "There is no run to save yet."
+  const runs = count === 1 ? "Your last run is" : `Your last ${count} runs are`
+  return `${runs} in the file: how you played, and nothing about you.`
+}
+const lineOf = (row: OptionRow, note: Note | null) => {
+  if (note?.type === "screenRefused") return REFUSED
+  return note?.type === "runsSaved" ? savedLine(note.count) : ROWS[row][1]
+}
 
 const SHAKING_STEPS = 0.45 * STEPS_PER_SECOND
 
@@ -78,11 +89,11 @@ export const createOptionsPage = (hands: Hands): Page => {
   const chosenIn = (row: OptionRow): number => {
     if (isComfort(row)) return choiceOf(comfort, row)
     if (row === "screen") return Number(fullScreen.isOn)
-    return row === "bindings" ? -1 : volume.levels[row] - 1
+    return isDeed(row) ? -1 : volume.levels[row] - 1
   }
   const choosePane = (row: OptionRow, pane: number) => {
     menu.pointAtOption(row)
-    if (row === "bindings") hands.press("confirm")
+    if (isDeed(row)) hands.press("confirm")
     else if (pane !== chosenIn(row)) menu.choosePane(row, pane)
   }
 
@@ -103,7 +114,12 @@ export const createOptionsPage = (hands: Hands): Page => {
           return fitTo(label, place.width - 22)
         })
     const target = new Container({ eventMode: "static", cursor: "pointer" })
-    target.hitArea = new Rectangle(LEFT - 60, y - 27, 1500 - LEFT + 80, 54)
+    target.hitArea = new Rectangle(
+      LEFT - 60,
+      y - ROW.height / 2,
+      1500 - LEFT + 80,
+      ROW.height,
+    )
     const paneAt = (x: number) => {
       const part = (x - OPTION_PANES.x) / OPTION_PANES.width
       const count = panesOfOption(row)
@@ -163,7 +179,7 @@ export const createOptionsPage = (hands: Hands): Page => {
     for (let pane = 0; pane < panesOfOption(row); pane += 1) {
       const isLit = labels.length === 0 ? pane <= chosen : pane === chosen
       const lit = labels.length === 0 && volume.isMuted ? 0.3 : 1
-      const isDoor = row === "bindings" && isPointed
+      const isDoor = isDeed(row) && isPointed
       glow?.turn(`${row} ${pane}`, isLit ? lit : isDoor ? 0.55 : 0)
     }
     labels.forEach((label, pane) => {
@@ -202,7 +218,9 @@ export const createOptionsPage = (hands: Hands): Page => {
       hints.draw(
         [
           ["back", "Back"],
-          option === "bindings" ? ["confirm", "Look"] : ["choose", "Change"],
+          isDeed(option)
+            ? ["confirm", option === "runs" ? "Save" : "Look"]
+            : ["choose", "Change"],
           ["mute", volume.isMuted ? "Sound on" : "Mute"],
         ],
         hands.device(),

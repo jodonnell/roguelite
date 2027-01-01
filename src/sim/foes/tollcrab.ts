@@ -1,6 +1,7 @@
 import { createPiece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { pick } from "@/src/sim/random"
+import { opened } from "@/src/sim/revenge/revenge"
 import type { Run } from "@/src/sim/state"
 import {
   FOE_GRAVITY,
@@ -172,7 +173,8 @@ const attacksOf = (foe: Foe): readonly string[] => {
 const choose = (foe: Foe, run: Run): string => {
   const attacks = attacksOf(foe)
   const { attack: last, turns } = foe
-  if (turns < attacks.length) return attacks[turns]
+  const fresh = opened(foe, run, attacks)
+  if (turns < fresh.length) return fresh[turns]
   const isLast = (name: string) =>
     name === last ||
     `${name}Again` === last ||

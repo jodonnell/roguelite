@@ -6,6 +6,7 @@ import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box, ellipse } from "../glass/shapes"
+import { firstName } from "../firstName"
 import { lineOf } from "../pages/felledLines"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { GILT, MILK, TIMBER } from "../secrets/paint"
@@ -100,8 +101,6 @@ const pearl: Glass = [
     painted: MILK,
   },
 ]
-
-const firstName = (name: string) => name.split(" ")[0]
 
 const written = (text: string, y: number, isEnd: boolean) => {
   const made = new Text({

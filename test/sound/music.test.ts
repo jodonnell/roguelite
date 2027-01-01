@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { taleOf } from "@/src/session/belfry"
 import { createGame, type Game, type Screen } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Run } from "@/src/sim/state"
@@ -92,7 +93,12 @@ describe("what is played", () => {
   it("is the same on the title and on the pages", () => {
     const game = newGame()
     const { heir } = toRun(game)
-    const title = { name: "title", choices: [] } as const
+    const title = {
+      name: "title",
+      choices: [],
+      kept: null,
+      isAsking: false,
+    } as const
     const page: Screen = { name: "upgrades", heir, chosen: "go", refusals: 0 }
     expect(scoreOf(title)).toEqual(scoreOf(page))
   })
@@ -199,6 +205,20 @@ describe("what is played", () => {
     })
     expect(new Set(pieces).size).toBe(5)
     expect(pieces[0]).toBe("castle")
+  })
+
+  it("turns to the light in the belfry with the last pane", () => {
+    const game = newGame()
+    const run = toRun(game)
+    run.ending = "won"
+    const winner = game.legacy.family[0]
+    const tale = taleOf([...game.legacy.family, { ...winner, hasWon: true }])
+    const last = tale.beats.find(({ what }) => what === "last")!
+    const scoreAt = (steps: number) =>
+      scoreOf({ name: "belfry", run, tale, steps, since: 0, part: null })
+    expect(scoreAt(last.to - 1)).toMatchObject({ piece: "end", part: 0 })
+    expect(scoreAt(last.to)).toMatchObject({ piece: "end", part: 1 })
+    expect(scoreAt(tale.ends)).toMatchObject({ piece: "end", part: 1 })
   })
 
   it("goes on to the next part as soon as the lord has fallen", () => {

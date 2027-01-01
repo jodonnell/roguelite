@@ -36,6 +36,12 @@ export const LESSONS: readonly RoomName[] = [
   "spareRoom",
 ]
 
+/**
+ * Here nobody comes along once the first foes have fallen. It is right before the lord, whom
+ * half of the first heirs never got to see.
+ */
+export const IN_ONE_GO: readonly RoomName[] = ["giantTable"]
+
 /** No room of it has more foes than this. */
 export const MOST_AT_FIRST = 7
 /**

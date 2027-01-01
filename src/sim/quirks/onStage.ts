@@ -1,4 +1,5 @@
 import { scatterGold } from "@/src/sim/loot"
+import { placeOfFall } from "./fallen"
 import type { Quirk } from "./quirk"
 
 export const MOST_APPLAUSE = 100
@@ -29,7 +30,8 @@ export const onStage: Quirk = {
       if (event.type === "foeFell" && event.rank !== "copy") {
         const loud = gain(FOR_FALL)
         events.push({ type: "clap", x, y, loud: loud / MOST_APPLAUSE })
-        scatterGold(run, Math.floor(loud / FOR_GOLD), x, y)
+        const place = placeOfFall(run, event)
+        scatterGold(run, Math.floor(loud / FOR_GOLD), place.x, place.y)
       }
       if (type === "heroHurt") {
         odd.applause = 0

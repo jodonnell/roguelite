@@ -141,10 +141,12 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
 }
 
 /** Leaving is no way home, and that is said before. */
-const askingOf = (run: Run | null) =>
-  run && run.gold > 0
-    ? `Quit the game? This run ends, and its ${run.gold} gold and all that was found are lost.`
-    : "Quit the game? This run ends, and all that was found in it is lost."
+const askingOf = (run: Run | null, isKept: boolean) =>
+  run && isKept
+    ? `Quit the game? ${run.heir.name} waits for you at the last door, as it was then.`
+    : run && run.gold > 0
+      ? `Quit the game? This run ends, and its ${run.gold} gold and all that was found are lost.`
+      : "Quit the game? This run ends, and all that was found in it is lost."
 
 /** The run stands still behind it, and nothing happens there. */
 export const createPausePage = (hands: Hands): Page => {
@@ -317,7 +319,10 @@ export const createPausePage = (hands: Hands): Page => {
       const isAsked = quitting === "asked"
       leaving.visible = quitting !== null
       leaving.text = isAsked
-        ? askingOf(screen.name === "run" ? screen.run : null)
+        ? askingOf(
+            screen.name === "run" ? screen.run : null,
+            screen.name === "run" && !!screen.isKept,
+          )
         : HOW_TO_CLOSE
       hints.draw(
         [

@@ -10,11 +10,13 @@ import {
   OPTION_ROWS,
 } from "@/src/session/menu"
 import { createVolume } from "@/src/session/volume"
+import { writeDown } from "@/src/sim/writeDown"
 import { createOldFamily } from "../sim/family"
+import { newRun } from "../sim/play"
 import { fakeStorage } from "./fakeStorage"
 
-const setup = () => {
-  const storage = fakeStorage()
+const setup = (texts?: Record<string, string>) => {
+  const storage = fakeStorage(texts)
   const parts = {
     volume: createVolume(storage),
     comfort: createComfort(storage),
@@ -32,6 +34,7 @@ const setup = () => {
       hear = listener
     },
     showRumble,
+    open: (page) => game.open(page),
   })
   const game = createGame({ storage, seed: 5 })
   game.legacy.family.push(...createOldFamily().family)
@@ -89,6 +92,39 @@ const openBindings = (set: Set) => {
   goTo(set, "bindings")
   set.press("confirm")
 }
+
+describe("the title while a run is kept", () => {
+  const withRun = () => {
+    const legacy = createOldFamily()
+    const run = Object.assign(newRun(), { gold: 30 })
+    const text = writeDown({ version: "", legacy, run })
+    return setup({ legacy: JSON.stringify(legacy), run: text })
+  }
+
+  it("has going on chosen from the start", () => {
+    const { menu, press, game } = withRun()
+    expect(menu.title).toBe("goOn")
+    press("confirm")
+    expect(game.screen).toMatchObject({ name: "run", run: { gold: 30 } })
+  })
+
+  it("asks whoever begins, and goes on unless the other is chosen", () => {
+    const { menu, press, game } = withRun()
+    press("right")
+    expect(menu.title).toBe("begin")
+    press("confirm")
+    expect(game.screen).toMatchObject({ name: "title", isAsking: true })
+    expect(menu.title).toBe("goOn")
+    press("back")
+    expect(game.screen).toMatchObject({ name: "title", isAsking: false })
+    press("right")
+    press("confirm")
+    press("right")
+    expect(menu.title).toBe("giveUp")
+    press("confirm")
+    expect(game.screen.name).toBe("summary")
+  })
+})
 
 describe("the way to the options", () => {
   it("leads from the title, and back to it", () => {

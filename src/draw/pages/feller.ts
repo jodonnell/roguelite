@@ -10,12 +10,19 @@ import { createFoeFigure } from "@/src/draw/foes/figure"
 import { flameOf, folk } from "@/src/draw/candles/folk"
 import { trapLooks } from "@/src/draw/traps/index"
 import { furnitureLooks } from "@/src/draw/furniture/index"
+import { findLooks } from "@/src/draw/finds/index"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPart } from "@/src/draw/glass/part"
+import { present } from "@/src/draw/quirks/birthday"
+import { stone } from "@/src/draw/quirks/giantSteps"
 import { crown } from "@/src/sim/champions/crown"
-import type { Feller } from "@/src/sim/feller"
+import type { Feller, HarmfulQuirk } from "@/src/sim/feller"
 import { type CandleName, candleOf } from "@/src/sim/candles"
 import type { TrapName } from "@/src/sim/traps"
+import type { FoeName } from "@/src/sim/foes"
+import type { Hat } from "@/src/sim/lucky/luck"
+import { createHats, heightOf, placeHat } from "@/src/draw/lucky/hats"
+import { headOf } from "@/src/draw/lucky/pose"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { createFoe } from "@/src/sim/stepFoes"
 
@@ -193,6 +200,13 @@ const pictureOfCandle = (name: CandleName): Picture => {
   )
 }
 
+/** What lies over the box of a present begins where that ends. */
+const LID = -31
+const QUIRKS: Record<HarmfulQuirk, readonly Glass[]> = {
+  birthday: present,
+  giantSteps: [stone],
+}
+
 const pictureOf = (by: Feller): Picture => {
   switch (by.type) {
     case "foe":
@@ -207,14 +221,21 @@ const pictureOf = (by: Feller): Picture => {
     }
     case "candle":
       return pictureOfCandle(by.kind)
+    case "quirk": {
+      const glasses = QUIRKS[by.kind]
+      return pictureOfGlass(
+        glasses,
+        glasses.map((_, glass) => ({ glass, y: glass * LID })),
+      )
+    }
+    case "find":
+      return pictureOfGlass([findLooks[by.kind].emblem], [{ glass: 0 }])
     case "spikes":
       return pictureOfGlass([hedge], [{ glass: 0 }])
   }
 }
 
-/** A picture of who or what felled an heir, in a square of this size around 0, 0. */
-export const createFeller = (by: Feller, size: number): Container => {
-  const { view, edges } = pictureOf(by)
+const fitIn = ({ view, edges }: Picture, size: number): Container => {
   const { left, right, top, bottom } = edges
   const scale = size / Math.max(right - left, bottom - top)
   view.scale.set(scale)
@@ -223,4 +244,25 @@ export const createFeller = (by: Feller, size: number): Container => {
     (-(top + bottom) / 2) * scale,
   )
   return new Container({ children: [view] })
+}
+
+/** A picture of who or what felled an heir, in a square of this size around 0, 0. */
+export const createFeller = (by: Feller, size: number): Container =>
+  fitIn(pictureOf(by), size)
+
+/** The same of the lucky one, with the hats on that it has. */
+export const createLuckyFeller = (
+  kind: FoeName,
+  hats: readonly Hat[],
+  size: number,
+): Container => {
+  const { view, edges } = pictureOfFoe({ type: "foe", kind, isChampion: false })
+  const worn = createHats()
+  worn.wear(hats)
+  const { x, up, size: wide } = headOf(kind)
+  worn.view.children.forEach((hat, i) => placeHat(hat, i, wide))
+  worn.view.position.set(x, -up)
+  const top = Math.min(edges.top, -up - heightOf(hats.length, wide))
+  const all = new Container({ children: [view, worn.view] })
+  return fitIn({ view: all, edges: { ...edges, top } }, size)
 }

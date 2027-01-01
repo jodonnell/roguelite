@@ -9,9 +9,9 @@ import { createOldFamily } from "@/test/sim/family"
 
 let saved: string | null
 const storage = {
-  getItem: () => saved,
-  setItem: (_: string, text: string) => {
-    saved = text
+  getItem: (key: string) => (key === "legacy" ? saved : null),
+  setItem: (key: string, text: string) => {
+    if (key === "legacy") saved = text
   },
 }
 beforeEach(() => {
