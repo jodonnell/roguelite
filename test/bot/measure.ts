@@ -49,6 +49,7 @@ import { callHunter, canCall } from "@/src/sim/hunter/bell"
 import type { Hoard } from "@/src/sim/hunter/hoard"
 import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
+import type { Luck } from "@/src/sim/lucky/luck"
 import type { Run } from "@/src/sim/state"
 import type { GameEvent } from "@/src/sim/events"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -261,6 +262,8 @@ export type Setting = Readonly<{
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
   hasLures?: boolean
+  /** Who felled the last heir, and what it has of that one. */
+  luck?: Luck
   /** What the hunter has of the gold of the family. */
   hoard?: Hoard
   /** What the folk know of the family. Without it, none of them is there. */
@@ -291,6 +294,7 @@ const startWith = ({
   color = 0,
   known,
   hoard,
+  luck,
 }: Setting): Run => {
   const only = parts.findIndex((one) => one.boss === boss)
   return startRun({
@@ -302,6 +306,7 @@ const startWith = ({
     color,
     candles,
     hoard,
+    luck,
     gear: { worn, known: prints },
     // One that isn't open yet would never be found.
     ...(boss ? {} : { gone, left, known, isNew }),
@@ -870,6 +875,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
       hoard: legacy.hoard,
+      luck: luckNow(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
     })
@@ -888,6 +894,10 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
   }
   return heirs
 }
+
+/** To see what the lucky one gives a family, it can be left at home: `NO_LUCKY=1`. */
+const luckNow = ({ luck }: Legacy): Luck | undefined =>
+  process.env.NO_LUCKY ? undefined : luck
 
 /** Heir after heir, until the last boss is beaten or this many have fallen. */
 export const playLegacy = (
@@ -985,6 +995,7 @@ export const playWay = (seed: number, level: LevelName, most: number) => {
       gone,
       isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
+      luck: luckNow(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
