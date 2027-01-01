@@ -13,6 +13,8 @@ const LOOKS_WITHIN = 5.5 * CELL
 export const HAT_FAR = 3.5 * CELL
 const HAT_WITHIN = 44
 const HAT_UP = 100
+/** It hits the hat if one jumps up there, and not by being in the air on the way past. */
+const UPRIGHT = 2
 /** So high somebody is off the ground there. */
 const HOPS = 20
 const GOLD = 30
@@ -50,7 +52,7 @@ export const farRoof: FurnitureKind = {
       tell(run, piece, "hops", { x: piece.x, y: piece.y - DORMER.high })
     piece.spin = up
     const isAtHat = Math.abs(piece.turn - piece.vx * HAT_FAR) < HAT_WITHIN
-    if (!isAtHat || up < HAT_UP) return
+    if (!isAtHat || up < HAT_UP || Math.abs(hero.vx) > UPRIGHT) return
     setState(piece, "hatted")
     // In return it throws over the one that it had been wearing at home.
     const at = { x: piece.x, y: piece.y - DORMER.high }
