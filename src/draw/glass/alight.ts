@@ -22,9 +22,11 @@ const QUENCHED = 0.05
 const UNEVEN = 0.3
 /** The part of a flare's time in which panes begin, one after another. */
 const FLARE_SPREAD = 0.4
-/** A pane is brightest after this part of its own time, and from a blow sooner. */
+/** A pane is brightest after this part of its own time. */
 const FLARE_PEAK = 0.25
-const BLOW_PEAK = 0.1
+/** From a blow all of that is quicker, and only the end is as slow. */
+const BLOW_SPREAD = 0.22
+const BLOW_PEAK = 0.08
 /** What lasted from the castle before is only a glimmer. */
 const LASTING = 0.4
 
@@ -112,16 +114,19 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
 
   const flare = (
     how: Readonly<
-      Record<"x" | "y" | "reach" | "steps" | "most" | "uneven", number>
+      Record<
+        "x" | "y" | "reach" | "steps" | "spread" | "most" | "uneven",
+        number
+      >
     >,
   ) => {
-    const { x, y, reach, steps, most, uneven } = how
+    const { x, y, reach, steps, spread, most, uneven } = how
     flareMost = most
     flaresUntil = now + steps
-    flareSteps = steps * (1 - FLARE_SPREAD)
+    flareSteps = steps * (1 - spread)
     forEachNear(x, y, reach, (pane, far) => {
       const late = (far / reach) * (1 - uneven) + chance[pane] * uneven
-      flares[pane] = now + late * steps * FLARE_SPREAD
+      flares[pane] = now + late * steps * spread
     })
     changesUntil = Math.max(changesUntil, now + steps + 1)
   }
@@ -161,12 +166,14 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
     },
     flare: (x, y, reach, steps) => {
       flarePeak = FLARE_PEAK
-      flare({ x, y, reach, steps, most: 1, uneven: 0.3 })
+      const spread = FLARE_SPREAD
+      flare({ x, y, reach, steps, spread, most: 1, uneven: 0.3 })
     },
     ripple(x, y, reach, steps, most) {
       if (now < flaresUntil && most < flareMost) return
       flarePeak = BLOW_PEAK
-      flare({ x, y, reach, steps, most, uneven: 0.1 })
+      const spread = BLOW_SPREAD
+      flare({ x, y, reach, steps, spread, most, uneven: 0.1 })
     },
     quench(x, y, steps) {
       let most = 1

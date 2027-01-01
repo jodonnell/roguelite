@@ -28,14 +28,12 @@ const strike = (
   const comfort = { shake, flashes }
   const answer = vi.fn()
   const blaze = vi.fn()
-  const dust = vi.fn()
   const asked = createFlashes(comfort)
   const oomph = createOomph({
     comfort,
     flashes: asked,
     room: { answer },
     hero: { blaze },
-    sparks: { dust },
   })
   const seen: { shove: number; wide: number; isFrozen: boolean }[] = []
   for (let i = 0; i < LONG; i += 1) {
@@ -54,17 +52,16 @@ const strike = (
     const isFrozen = run.freeze > 0
     seen.push({ shove: oomph.shove(1).x, wide, isFrozen })
   }
-  return { seen, answer, blaze, dust, other: oomph.bodyOf(room.foes[1]) }
+  return { seen, answer, blaze, other: oomph.bodyOf(room.foes[1]) }
 }
 
 describe("the weight of blows", () => {
   it("is nothing at all unless it is asked for", () => {
-    const { seen, answer, blaze, dust } = strike(0)
+    const { seen, answer, blaze } = strike(0)
     expect(seen.every(({ shove, wide }) => shove === 0 && wide === 1)).toBe(
       true,
     )
-    for (const told of [answer, blaze, dust])
-      expect(told).not.toHaveBeenCalled()
+    for (const told of [answer, blaze]) expect(told).not.toHaveBeenCalled()
   })
 
   it("presses a foe flat while the game stands still, and then stretches it", () => {

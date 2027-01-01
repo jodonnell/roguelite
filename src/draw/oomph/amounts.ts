@@ -13,8 +13,6 @@ type Amounts = Readonly<{
   blaze: number
   /** How hard lamps and chains swing. */
   sway: number
-  /** How many crumbs come off the floor. */
-  dust: number
   /** How far the body of an open lord rings, as a part of how wide it is. */
   gong: number
 }>
@@ -28,7 +26,6 @@ const AMOUNTS: Readonly<Record<OomphLevel, Amounts | null>> = {
     waveLight: 0.55,
     blaze: 0.5,
     sway: 0.5,
-    dust: 3,
     gong: 0.03,
   },
   2: {
@@ -38,7 +35,6 @@ const AMOUNTS: Readonly<Record<OomphLevel, Amounts | null>> = {
     waveLight: 1,
     blaze: 1,
     sway: 1,
-    dust: 6,
     gong: 0.055,
   },
   3: {
@@ -48,7 +44,6 @@ const AMOUNTS: Readonly<Record<OomphLevel, Amounts | null>> = {
     waveLight: 1,
     blaze: 2,
     sway: 2.4,
-    dust: 16,
     gong: 0.13,
   },
 }

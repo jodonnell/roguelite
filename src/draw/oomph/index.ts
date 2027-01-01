@@ -1,7 +1,6 @@
 import type { Comfort } from "@/src/session/comfort"
 import { createBlows } from "@/src/session/oomph"
 import type { Flashes } from "../flashes"
-import type { Sparks } from "../sparks/sparks"
 import { amounts } from "./amounts"
 import { createBody, type Pressed } from "./body"
 import { createKick } from "./kick"
@@ -11,7 +10,8 @@ import type { Run } from "@/src/sim/state"
 
 /*
  * What gives a blow its weight: the foe gives way under it, the blade blazes up where it
- * lands, the picture is shoved once, and the glass of the room answers a large one. How
+ * lands, the picture is shoved once, and the glass of the room answers a large one. All of
+ * it is done to what is in the picture already: nothing more is laid over a fight. How
  * much of it there is, and whether there is any, is in `src/session/oomph.ts`.
  */
 
@@ -41,7 +41,6 @@ type Around = Readonly<{
   flashes: Flashes
   room: Readonly<{ answer: (to: Answer) => void }>
   hero: Readonly<{ blaze: (much: number) => void }>
-  sparks: Pick<Sparks, "dust">
 }>
 
 /** A wave of light goes through the panes in so many steps, and through a whole room. */
@@ -55,15 +54,12 @@ const PLAIN_KICK = 0.55
 /** From above, the floor gives way more than a wall would. */
 const DOWN_KICK = 1.2
 const LAST_KICK = 1.5
-/** The floor is as near as this under who is struck there. */
-const NEAR_FLOOR = 12
 
 export const createOomph = ({
   comfort,
   flashes,
   room,
   hero,
-  sparks,
 }: Around): Oomph => {
   const blowIn = createBlows()
   const kick = createKick()
@@ -106,14 +102,6 @@ export const createOomph = ({
       if (isDown) kick.give(0, far * DOWN_KICK)
       else kick.give(direction * far, 0)
 
-      const struck = here.foes.find(({ id }) => blow.foes.includes(id))
-      const floor = struck?.isGrounded ? struck.y : run.hero.y
-      const isNear = floor - blow.y < (struck?.height ?? 90) + NEAR_FLOOR
-      if ((isLarge || isDown) && isNear)
-        sparks.dust(
-          { x: blow.x, y: floor },
-          { count: has.dust, vx: isDown ? 0 : direction * 3, speed: 9 },
-        )
       if (!isLarge && !isLast && !isGong) return
       const isEnd = isLast && run.at !== run.castle.boss
       room.answer({
