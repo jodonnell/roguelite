@@ -1,3 +1,4 @@
+import { NO_BUTTONS } from "@/src/session/buttons"
 import { createCounting, isToBeCounted } from "@/src/session/counting"
 import type { Screen } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -23,7 +24,7 @@ const setup = (isCounted = true, texts = new Map<string, string>()) => {
   const step = (run: Run) => {
     playFor(run, 0.05)
   }
-  /** For so many seconds, in which the hero walks to and fro. */
+  /** For so many seconds, in which keys are pressed now and then. */
   const playFor = (
     run: Run,
     seconds: number,
@@ -31,8 +32,8 @@ const setup = (isCounted = true, texts = new Map<string, string>()) => {
   ) => {
     const screen: Screen = { name: "run", run, isPaused, bought: [] }
     for (let i = 0; i < seconds * STEPS_PER_SECOND; i += 1) {
-      if (goes) run.hero.x += i % 60 < 30 ? 2 : -2
-      counting.step({ screen })
+      const right = goes && i % 60 < 10
+      counting.step({ screen }, { ...NO_BUTTONS, right })
     }
   }
   return { names, step, playFor, day }
@@ -89,6 +90,24 @@ describe("counting how the game is played", () => {
     expect(names.join()).not.toContain("played")
     playFor(run, 300, { goes: false })
     expect(names.join()).not.toContain("played/1-minute")
+  })
+
+  it("goes on counting every two hours, however long it is played", () => {
+    const { names, playFor } = setup()
+    playFor(newRun(), 6.5 * 60 * 60)
+    expect(names.slice(-4)).toEqual([
+      "played/1-hour",
+      "played/2-hours",
+      "played/4-hours",
+      "played/6-hours",
+    ])
+  })
+
+  it("counts no time for a run that is begun and left open", () => {
+    const { names, playFor } = setup()
+    playFor(newRun(), 2)
+    playFor(newRun(), 2 * 60 * 60, { goes: false })
+    expect(names.join()).not.toContain("played")
   })
 
   it("counts who comes back on another day, once a day", () => {

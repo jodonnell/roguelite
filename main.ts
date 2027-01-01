@@ -167,7 +167,7 @@ const startGame = async () => {
         game.step(buttons, isAiming ? view.sideOf(aim, screen.run) : 0)
         view.step(game.screen)
         rumble.step(game)
-        counting.step(game)
+        counting.step(game, buttons)
       }
       sound.step(game, buttons)
     },
