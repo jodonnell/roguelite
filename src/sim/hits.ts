@@ -1,4 +1,5 @@
 import { type Box, type Direction, overlaps } from "./body"
+import { isFedUp } from "./foes/fedUp"
 import type { Foe } from "./foes/foe"
 import type { BlowKind } from "./heroes/knacks/knack"
 import { hurtFoe } from "./hurt"
@@ -74,8 +75,10 @@ export const hitIn = (
     : foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
   // A blow goes through what nothing can hurt now, and is over for it: a plunge
   // doesn't bounce there, and a throw doesn't hurt it a little later.
-  const foesMet = inWay.filter(({ safeSteps }) => safeSteps === 0)
-  for (const { id, safeSteps } of inWay) if (safeSteps > 0) struck.push(id)
+  const isSpared = (foe: Foe) =>
+    foe.safeSteps > 0 || (kind === "plunge" && isFedUp(foe))
+  const foesMet = inWay.filter((foe) => !isSpared(foe))
+  for (const foe of inWay) if (isSpared(foe)) struck.push(foe.id)
   const propsMet = props.filter((prop) => {
     const place = boxOfProp(prop)
     return (

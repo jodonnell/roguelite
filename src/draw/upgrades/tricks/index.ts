@@ -33,6 +33,7 @@ export const createTricksView = () => {
   const over = new Graphics()
   const behind = new Container({ children: [under] as Container[] })
   const before = new Container({ children: [over] as Container[] })
+  const far = new Container()
   /** Each is made when the first hero has it. */
   const views = new Map<UpgradeName, TrickView>()
   const names = Object.keys(creators) as UpgradeName[]
@@ -43,12 +44,14 @@ export const createTricksView = () => {
     const made = creators[name]?.()
     if (!made) return null
     views.set(name, made)
+    if (made.far) far.addChild(made.far)
     if (made.behind) behind.addChild(made.behind)
     if (made.before) before.addChild(made.before)
     return made
   }
 
   return {
+    far,
     behind,
     before,
     draw(run: Run, alpha: number, spots: Spots) {
@@ -64,6 +67,7 @@ export const createTricksView = () => {
           view.draw({ run, alpha, now, x, y, spots, under, over }, level)
           continue
         }
+        if (view.far) view.far.visible = false
         if (view.behind) view.behind.visible = false
         if (view.before) view.before.visible = false
       }

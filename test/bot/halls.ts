@@ -1,0 +1,147 @@
+import { enterRoom } from "@/src/sim/doors"
+import type { FoeName } from "@/src/sim/foes"
+import { statsOf } from "@/src/sim/heirs"
+import type { HeroName } from "@/src/sim/heroes"
+import { isHunter } from "@/src/sim/hunter/hunter"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { isWon } from "@/src/sim/room"
+import { rooms } from "@/src/sim/rooms"
+import { startRun, stepRun } from "@/src/sim/run"
+import { isInSight } from "@/src/sim/sight"
+import type { Run } from "@/src/sim/state"
+import { createBot, LEVELS } from "./bot"
+import { outfitFor } from "./measure"
+
+/*
+ * Has a bot that dodges fight the halls of a real castle, and tells of each foe whether
+ * it got to what it is there for before it fell: one fight is like the next if none does.
+ */
+
+export type Halls = Readonly<{ part: number; hero: HeroName; seed: number }>
+
+/** How one foe has fared. */
+type Fared = {
+  kind: FoeName
+  /** How often it has begun an attack, and struck. */
+  begun: number
+  struck: number
+  /** Whether it has let go of what it held back as it fell. */
+  letGo: number
+  /** For how many seconds it was seen. */
+  seen: number
+  hasFallen: boolean
+}
+
+/** About what a family has spent when it gets to each part. */
+const SPENT = [2000, 3500, 5000, 7000, 10_000]
+const GONE = 12
+/** A hall that takes longer is one that the bot is lost in. */
+const LONGEST = 45 * STEPS_PER_SECOND
+const LEAST_FOES = 2
+/** It is watched for a moment after the last has fallen, for what that lets go of. */
+const ENDS_AFTER = STEPS_PER_SECOND
+/** Of each castle, the halls with the most foes. */
+const HALLS = 3
+
+const fullestOf = ({ rooms: inside, castle }: Run): readonly number[] =>
+  inside
+    .map(({ foes }, room) => ({ room, count: foes.length }))
+    .filter(
+      ({ room, count }) =>
+        count >= LEAST_FOES &&
+        room !== castle.boss &&
+        room !== castle.lodger &&
+        rooms[castle.rooms[room].template].kind !== "boss",
+    )
+    .toSorted((a, b) => b.count - a.count || a.room - b.room)
+    .slice(0, HALLS)
+    .map(({ room }) => room)
+
+/** By then whoever wanted to cut it has done so. */
+const LET_GO_AT = 24
+
+/** Of which kinds there is something on its way that they let go of as they fell. */
+const letGoBy = ({ shots }: Run) =>
+  shots.flatMap(({ isFriendly, age, waits, thrower }) =>
+    !isFriendly && waits && age >= LET_GO_AT && thrower?.type === "foe"
+      ? [thrower.kind]
+      : [],
+  )
+
+const fight = ({ part, hero, seed }: Halls, turn: number) => {
+  const heir = { name: "Bot", hero, quirk: "storyteller" } as const
+  const levels = outfitFor(SPENT[part], seed)
+  const run = startRun({
+    random: seed,
+    heir,
+    levels,
+    stats: statsOf(heir, levels, { worn: {} }),
+    color: 0,
+    gone: GONE,
+    part,
+    holds: [],
+  })
+  run.hunter = null
+  const room = fullestOf(run)[turn]
+  if (room === undefined) return null
+  enterRoom(run, room, run.castle.rooms[room].exits[0].door)
+  const bot = createBot(run, LEVELS.decent, { random: seed + 7 })
+  const all = new Map<number, Fared & { mood: string }>()
+  const began = run.step
+  let lost = 0
+  let left = ENDS_AFTER
+  while (run.step - began < LONGEST && run.at === room && left > 0) {
+    stepRun(run, bot.input())
+    for (const event of run.events) {
+      if (event.type === "heroHurt") lost += event.damage
+    }
+    run.hero.health = run.stats.health
+    const { foes } = run.rooms[room]
+    const isThere = new Set(foes.map(({ id }) => id))
+    for (const [id, one] of all) {
+      if (!isThere.has(id)) one.hasFallen = true
+    }
+    // What it lets go of as it falls is its attack too.
+    for (const kind of new Set(letGoBy(run))) {
+      const last = [...all.values()].findLast(
+        (one) => one.kind === kind && one.hasFallen,
+      )
+      if (last) last.letGo = 1
+    }
+    for (const foe of foes) {
+      if (isHunter(foe) || foe.isCopy) continue
+      const fared = all.get(foe.id) ?? {
+        kind: foe.kind,
+        begun: 0,
+        struck: 0,
+        letGo: 0,
+        seen: 0,
+        hasFallen: false,
+        mood: "idle",
+      }
+      all.set(foe.id, fared)
+      fared.hasFallen = false
+      if (isInSight(foe, run)) fared.seen += 1 / STEPS_PER_SECOND
+      if (foe.mood !== fared.mood) {
+        if (foe.mood === "windup") fared.begun += 1
+        if (foe.mood === "strike") fared.struck += 1
+      }
+      fared.mood = foe.mood
+    }
+    if (isWon(run.rooms[room])) left -= 1
+  }
+  return {
+    room: run.castle.rooms[room].template,
+    hero,
+    part,
+    seconds: (run.step - began - (ENDS_AFTER - left)) / STEPS_PER_SECOND,
+    lives: lost / run.stats.health,
+    isCleared: isWon(run.rooms[room]),
+    foes: [...all.values()],
+  }
+}
+
+export const fightHalls = (job: Halls) =>
+  Array.from({ length: HALLS }, (_, turn) => fight(job, turn)).filter(
+    (one) => one !== null,
+  )
