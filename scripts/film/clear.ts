@@ -302,12 +302,13 @@ const FRAMES = 4
  * One moment as it is seen in one look, and who is really there: for `--glance`.
  * Those that are hidden behind others count too.
  */
-const glance = (way: string) => {
+const glance = async (way: string) => {
   if (!now.film) throw new Error("There is no film")
-  const { app, game, draw } = now.film
+  const { app, game, draw, settle } = now.film
   const { screen } = game
   if (screen.name !== "run") return null
   chooseClearWay(way)
+  await settle()
   for (let i = 0; i < FRAMES; i += 1) draw()
   const { width, height, blur } = GLANCE
   const small = document.createElement("canvas")
@@ -369,13 +370,15 @@ Object.assign(globalThis, {
     return now.film.steps
   },
   /** Goes on by so many steps, and looks. Ends when nobody is left to be found. */
-  look: (steps: number, ways: readonly string[]) => {
+  look: async (steps: number, ways: readonly string[]) => {
     now.film?.goOn(steps)
+    await now.film?.settle()
     return look(ways)
   },
-  picture: (way: string) => {
+  picture: async (way: string) => {
     if (!now.film) return ""
     chooseClearWay(way)
+    await now.film.settle()
     now.film.draw()
     now.film.app.render()
     return now.film.app.canvas.toDataURL("image/jpeg", 0.92)
