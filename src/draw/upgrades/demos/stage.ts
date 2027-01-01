@@ -132,6 +132,7 @@ export const createDemoStage = (
     children: [
       ground,
       lecterns.view,
+      tricks.far,
       things.view,
       hero.far,
       effects.behind,

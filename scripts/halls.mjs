@@ -1,0 +1,94 @@
+/*
+ * Has bots fight the fullest halls of real castles, and tells how many foes of each kind
+ * fall without having done what they are there for.
+ *
+ *   npm run halls      three halls of a castle for each part and hero
+ *   npm run halls 3    of three castles
+ *
+ * It takes two or three minutes for each castle on four cores.
+ */
+import { availableParallelism } from "node:os"
+import { fileURLToPath } from "node:url"
+import { Worker } from "node:worker_threads"
+import { build } from "vite"
+
+const root = fileURLToPath(new URL("..", import.meta.url))
+const outDir = `${root}node_modules/.cache/halls`
+const HEROES =
+  "angler beekeeper bellguard doorward foxglove grandmother magpie miller warhorse".split(
+    " ",
+  )
+const PARTS = 5
+const CASTLES = Number(process.argv[2] ?? 1)
+/** Fewer of a kind than this tell nothing. */
+const LEAST = 8
+
+const jobs = Array.from({ length: CASTLES }, (_, castle) =>
+  Array.from({ length: PARTS }, (_, part) =>
+    HEROES.map((hero, i) => ({
+      kind: "halls",
+      part,
+      hero,
+      seed: 500 + part * 100 + castle * 7919 + i * 13,
+    })),
+  ),
+).flat(2)
+
+await build({
+  root,
+  logLevel: "error",
+  build: { ssr: "test/bot/worker.ts", outDir, emptyOutDir: true },
+})
+const halls = []
+await Promise.all(
+  Array.from({ length: availableParallelism() }, async () => {
+    const worker = new Worker(`${outDir}/worker.js`).on("error", (error) => {
+      throw error
+    })
+    for (let job = jobs.pop(); job; job = jobs.pop()) {
+      const asked = job
+      halls.push(
+        ...(await new Promise((done) => {
+          worker.once("message", done)
+          worker.postMessage(asked)
+        })),
+      )
+    }
+    await worker.terminate()
+  }),
+)
+
+const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length
+const part = (list, is) =>
+  `${Math.round((100 * list.filter(is).length) / list.length)}%`
+const isIdle = ({ struck, letGo, hasFallen }) => hasFallen && !struck && !letGo
+
+const foes = halls.flatMap((hall) => hall.foes)
+console.log(
+  [
+    `${halls.length} halls, ${part(halls, ({ isCleared }) => isCleared)} cleared`,
+    `${mean(halls.map(({ seconds }) => seconds)).toFixed(1)} s each`,
+    `${mean(halls.map(({ lives }) => lives)).toFixed(2)} lives lost`,
+    `${part(halls, ({ lives }) => lives === 0)} without a hit`,
+    `${foes.length} foes, ${part(foes, isIdle)} fell without having struck`,
+  ].join(", "),
+)
+console.log("\n| foe | met | never struck | strikes | let go | seconds seen |")
+console.log("| --- | --- | --- | --- | --- | --- |")
+const kinds = Object.entries(Object.groupBy(foes, ({ kind }) => kind))
+  .filter(([, some]) => some.length >= LEAST)
+  .toSorted(
+    ([, a], [, b]) =>
+      b.filter(isIdle).length / b.length - a.filter(isIdle).length / a.length,
+  )
+for (const [kind, some] of kinds) {
+  const cells = [
+    kind,
+    some.length,
+    part(some, isIdle),
+    mean(some.map(({ struck }) => struck)).toFixed(2),
+    mean(some.map(({ letGo }) => letGo)).toFixed(2),
+    mean(some.map(({ seen }) => seen)).toFixed(1),
+  ]
+  console.log(`| ${cells.join(" | ")} |`)
+}

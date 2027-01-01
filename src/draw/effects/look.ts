@@ -48,6 +48,7 @@ export const SHOT_COLORS = {
   rubble: STONE,
   penny: GOLD,
   pillow: DOWN,
+  pin: ["#f0c48a", "#d8a468", "#8a4a30"],
   pip: ["#c87e3a", "#ffdc90", "#5ab83e"],
   sprout: ["#ffffff", "#e8ff8a", "#5ab83e"],
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],

@@ -15,6 +15,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { createBot, type Level, LEVELS, type LevelName } from "./bot"
 import { enterBoss } from "../sim/play"
 import { outfitFor } from "./measure"
+import { createOneThing, type OneThing, oneThings } from "./oneThing"
 
 /*
  * Has a bot fight one lord to the end, and tells what a designer wants to know of that
@@ -23,8 +24,8 @@ import { outfitFor } from "./measure"
  * What it lost is counted, and so whether it would have won with one life.
  */
 
-/** How it fights: as well as it can, or only from afar. */
-type Way = LevelName | "far"
+/** How it fights: as well as it can, only from afar, or with hands that do one thing. */
+type Way = LevelName | "far" | OneThing
 
 export type Judged = Readonly<{
   boss: RoomName
@@ -46,7 +47,10 @@ const FELT = 0.02
 /** A blow that does less than this part of itself is none to wait for. */
 const COUNTS = 0.4
 
-const LEVEL_OF: Readonly<Record<Way, Level>> = {
+const isOneThing = (way: Way): way is OneThing =>
+  (oneThings as readonly Way[]).includes(way)
+
+const LEVEL_OF: Readonly<Record<Exclude<Way, OneThing>, Level>> = {
   ...LEVELS,
   far: { ...LEVELS.decent, keepsOff: FAR_OFF },
 }
@@ -99,7 +103,9 @@ export const judgeFight = (job: Judged) => {
   run.idea = idea
   if (hasMemory) run.remembered = memoryOf(run, seed)
   const keeper = { random: seedRandom(seed + 7) }
-  const bot = createBot(run, LEVEL_OF[way], keeper)
+  const bot = isOneThing(way)
+    ? createOneThing(run, way)
+    : createBot(run, LEVEL_OF[way], keeper)
 
   const whole = healthOf(run)
   let began = -1

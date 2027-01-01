@@ -4,6 +4,7 @@ import {
   type Foe,
   type FoeKind,
   flyBy,
+  isProvoked,
   setMood,
   turnToHero,
   wayToHero,
@@ -37,7 +38,8 @@ const hover = (foe: Foe, run: Run) => {
   const aside = way.x > 0 ? -HOVER_ASIDE : HOVER_ASIDE
   flyBy(foe, way.x + aside, way.y + bob, HOVER_SPEED, ACCELERATION)
   const isLevel = Math.abs(way.y) < LEVEL && way.distance < SWEEPS_FROM
-  if (foe.moodSteps > IDLE_STEPS && isLevel) setMood(foe, "windup")
+  const isReady = isProvoked(foe) || (foe.moodSteps > IDLE_STEPS && isLevel)
+  if (isReady) setMood(foe, "windup")
 }
 
 /** Makes off with the gold, and turns back over the hero's head at a wall. */
@@ -58,7 +60,8 @@ const flee = (foe: Foe, run: Run) => {
 
 /**
  * The ghost of a librarian, still out for fines. Its touch takes gold, and then it
- * flees with it: fell it to get all of it back.
+ * flees with it: fell it to get all of it back. The first blow brings on its first
+ * sweep, and no other holds that up.
  */
 export const overdue: FoeKind = {
   name: "Overdue",
@@ -68,6 +71,7 @@ export const overdue: FoeKind = {
   health: 26,
   weight: 0.8,
   touch: 10,
+  isEager: true,
   flies: true,
   gold: 12,
   // It sweeps heroes into them.
