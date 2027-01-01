@@ -3,7 +3,7 @@ import type { Trap } from "@/src/sim/traps/trap"
 import type { Light } from "../glass/filter"
 import type { Glass } from "../glass/paintPart"
 import { trapKind } from "@/src/sim/stepTraps"
-import { createHalo } from "../glass/halo"
+import { CORE, createHot, DANGER, EDGE, RING } from "../danger/hot"
 import { INK } from "../look"
 
 /** The picture of one trap in the room. */
@@ -32,8 +32,6 @@ export type TrapLook = Readonly<{
   splinters: readonly string[]
 }>
 
-const DANGER = "#ff3a1e"
-const EDGE = "#ffd0a0"
 export const WARM: Light["color"] = [1, 0.72, 0.4]
 export const RED: Light["color"] = [1, 0.26, 0.14]
 
@@ -62,8 +60,13 @@ export const drawDanger = (
   })
   for (const edge of outline ? [outline] : panes) {
     const alpha = 0.45 + 0.55 * part
-    g.poly([...edge]).stroke({ color: DANGER, width: 6, alpha, join: "round" })
-    g.poly([...edge]).stroke({ color: EDGE, width: 1.8, alpha, join: "round" })
+    // A red edge, a dark ring and a white core, as all that hurts has.
+    for (const [color, width] of [
+      [EDGE, 13],
+      [RING, 7],
+      [CORE, 2.6],
+    ] as const)
+      g.poly([...edge]).stroke({ color, width, alpha, join: "round" })
   }
 }
 
@@ -109,10 +112,9 @@ export const warningOf = ({ kind, mood, moodSteps }: Trap) =>
     ? Math.max(0.02, Math.min(1, moodSteps / trapKind(kind).windup))
     : 0
 
-/** A glow of danger around a piece of glass, to lie behind it. */
-export const redHalo = (glass: Glass) => {
-  const halo = createHalo(glass)
-  halo.tint = DANGER
-  halo.alpha = 0
-  return halo
+/** The edge of all that hurts around a piece of glass, to lie behind it. */
+export const redHalo = (glass: Glass): Container => {
+  const { under } = createHot(glass)
+  under.alpha = 0
+  return under
 }

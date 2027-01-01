@@ -1,5 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
+import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { inRoom, type Scene } from "./scenes"
 
@@ -72,6 +73,20 @@ const layOut = (run: Run) => {
   })
 }
 
+const inTrap = (room: RoomName, column: number, floor: number) =>
+  inRoom({
+    room,
+    column,
+    floor,
+    steps: 200,
+    stage(run) {
+      run.rooms[run.at].foes = []
+    },
+    after(_, run) {
+      run.hero.health = run.stats.health
+    },
+  })
+
 export const dangerFilms: Readonly<Record<string, () => Scene>> = {
   "dangers-all": () => {
     let all: readonly Shot[] = []
@@ -100,4 +115,7 @@ export const dangerFilms: Readonly<Record<string, () => Scene>> = {
       },
     })
   },
+  /** What the castle does to whoever stands there. */
+  "dangers-toast": () => inTrap("lateBreakfast", 12, 16),
+  "dangers-clock": () => inTrap("quarterPast", 24, 34),
 }
