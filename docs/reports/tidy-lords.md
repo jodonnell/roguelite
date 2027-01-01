@@ -3,7 +3,7 @@
 A new lord changes about 25 files that are there already. It was about 50. Nothing that is seen, heard or felt has changed.
 
 Files changed that were there before, without docs: **lord-1 49, now 25; lord-2 50, now 25; lord-5 49, now 24.**
-"Then" is what git says of each merge. "Now" is the same list without the 30 files that ask the lord itself, and with the 5 lists that are new.
+"Then" is what git says of each merge. "Now" is the same list without the 31 files that ask the lord itself, and with the 5 lists that are new.
 About half of what is left is one line in an `index.ts`. The rest is its glass, furniture, room, film and bot.
 
 ## What was made simpler
