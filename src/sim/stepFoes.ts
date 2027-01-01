@@ -86,6 +86,8 @@ export const createFoe = (
     attack: "",
     behindSteps: 0,
     bounces: 0,
+    clangs: 0,
+    clangedAt: -60,
     cracks: 0,
     aimX: 0,
     aimY: 0,

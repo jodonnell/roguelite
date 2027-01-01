@@ -116,6 +116,12 @@ export const foes = {
     say("enough!", { x, y: y - 90 }, { color: "#bfe4ff" })
     shakeBy(6)
   },
+  guardBroke({ x, y }, { burst, ring, say, shakeBy }) {
+    ring({ x, y: y + 30 }, 150, ["#ffe08a", WHITE])
+    burst({ x, y }, { count: 12, colors: QUARREL, vy: -7, speed: 9, size: 22 })
+    say("open!", { x, y: y - 50 }, { color: "#ffe08a", size: 1.2 })
+    shakeBy(7)
+  },
   shakenOff({ x, y }, { say, dust }) {
     dust({ x, y }, { count: 7, speed: 8, size: 22 })
     say("off!", { x, y: y - 60 }, { color: "#bfe4ff", size: 0.8 })

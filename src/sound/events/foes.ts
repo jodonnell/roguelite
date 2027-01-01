@@ -114,6 +114,13 @@ export const soundsOfFoes: Sounds = {
     tone(synth, { ...shape, from: 190, to: 130, length: 0.13 })
     tone(synth, { ...shape, from: 150, to: 90, length: 0.24, after: 0.13 })
   },
+  guardBroke(synth) {
+    // What was tight gives way, and drops.
+    noise(synth, { from: 2600, to: 500, length: 0.2, loud: 0.2 })
+    const shape = { type: "triangle", loud: 0.18 } as const
+    tone(synth, { ...shape, from: 620, to: 210, length: 0.22 })
+    tone(synth, { ...shape, from: 310, to: 120, length: 0.26, after: 0.1 })
+  },
   shakenOff(synth) {
     noise(synth, { from: 1500, to: 400, length: 0.14, loud: 0.14 })
   },

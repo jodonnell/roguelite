@@ -167,6 +167,20 @@ export const hits = {
     glint(event, 1.3)
     say("clang!", { x, y: y - 70 }, { color: "#ffe08a", busy: mustBeSeen(run) })
     shakeBy(5)
+    // And then where it would have got through, in so many words.
+    const foe = foeWith(run, event.foe)
+    if (!foe || !event.opens) return
+    const isBehind = event.opens === "behind"
+    const aside = isBehind ? -foe.facing * (foe.width / 2 + 10) : 0
+    const up = isBehind ? foe.height / 2 : foe.height
+    const open = { x: foe.x + aside, y: foe.y - up }
+    glint(open, 1.6)
+    if (foe.clangs > 1) return
+    const where = { x: open.x + aside, y: foe.y - foe.height - 24 }
+    say(isBehind ? "from behind!" : "from above!", where, {
+      color: "#bfe4ff",
+      size: 0.8,
+    })
   },
   heroHurt(
     event,

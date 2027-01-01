@@ -45,6 +45,10 @@ export type Foe = Body & {
   behindSteps: number
   /** How often the hero has bounced on it since it last stood. */
   bounces: number
+  /** How many blows its guard has met since it last gave way: see `giveWay.ts`. */
+  clangs: number
+  /** In which step it met the last of them. */
+  clangedAt: number
   /** How often it has cracked further, if it does. */
   cracks: number
   /** Where it has taken aim: the way there, one long. */

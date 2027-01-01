@@ -24,6 +24,7 @@ import { harmOf, lossOf } from "./help"
 import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
+import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
@@ -329,11 +330,21 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const { weight, guards, yields, isStone, softness, onHit, counter } =
     natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
-  const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
+  const isOpen = foe.heldSteps > 0 || isBrokenOpen(foe)
+  const isGuarding = !isMighty && !isAnswer && !isOpen
   if (isGuarding && !isPiercing && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
-    run.events.push({ type: "clang", x: edge, y, direction })
+    const opens = opensFrom(foe, run, direction)
+    run.events.push({
+      type: "clang",
+      x: edge,
+      y,
+      direction,
+      foe: foe.id,
+      opens,
+    })
+    if (kind !== "find") bearClang(foe, run)
     return
   }
   if (foe.isWarded) {
@@ -347,7 +358,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isMuffled = through < 1
   const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
-  const soft = (softness?.(foe) ?? 1) * through
+  const soft = (softness?.(foe) ?? 1) * through * opennessOf(foe)
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit
