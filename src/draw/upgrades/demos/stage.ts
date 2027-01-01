@@ -1,6 +1,5 @@
 import { Container, Graphics } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
-import { freshSpell } from "@/src/sim/conjure"
 import { CELL } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { createHero } from "@/src/sim/hero"
@@ -24,6 +23,7 @@ import type { Glass } from "@/src/draw/glass/paintPart"
 import { arch } from "@/src/draw/glass/shapes"
 import { createHeroView } from "@/src/draw/hero"
 import { floorsOf, inputsOf } from "@/src/draw/lessons/ghost"
+import { createLecternsView } from "@/src/draw/lecterns"
 import { INK } from "@/src/draw/look"
 import { createShotsView } from "@/src/draw/shots"
 import { createThingsView } from "@/src/draw/things"
@@ -101,10 +101,6 @@ const beginOf = (name: UpgradeName, level: number, demo: Demo): Run => {
   run.hero = createHero(start.x, start.y, stats, createKnack(heir.hero, stats))
   run.hero.isGrounded = true
   run.hero.facing = 1
-  if (demo.spell) {
-    run.spell = freshSpell(demo.spell)
-    run.spell.effort *= stats.casts
-  }
   for (const foe of room.foes) {
     foe.health = demo.health ?? HEALTH
     keepStill(run)
@@ -124,6 +120,7 @@ export const createDemoStage = (
   const foes = createFoesView(flashes)
   const shots = createShotsView()
   const things = createThingsView()
+  const lecterns = createLecternsView(null)
   const conjured = createConjuredView()
   const worn = createWornView()
   const tricks = createTricksView()
@@ -134,6 +131,7 @@ export const createDemoStage = (
     scale: SMALL,
     children: [
       ground,
+      lecterns.view,
       things.view,
       hero.far,
       effects.behind,
@@ -219,6 +217,7 @@ export const createDemoStage = (
         effects.step(run, corner)
       }
       const { run, at, inputs } = now
+      lecterns.draw(run, 1)
       things.draw(run, 1)
       foes.draw(run, 1)
       conjured.draw(run, 1)

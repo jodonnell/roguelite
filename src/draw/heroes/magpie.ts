@@ -155,6 +155,19 @@ const tossing = (ahead: number, down: number): Change => {
   }
 }
 
+/** With a blow on its string it is all arm, drawn back to throw, and can hardly wait. */
+const loaded = (time: number): Change => {
+  const shiver = Math.sin(time * 0.9) * 1.6
+  return {
+    lean: -0.16,
+    bodyX: -7,
+    bodyTurn: -0.16,
+    helmTurn: 0.14,
+    ...hold(62, -62 + shiver, -0.34),
+    ...holdFar(-70, -122 + shiver * 2, 4.2),
+  }
+}
+
 /** It squats on the wall as if that was the floor, on one knife and both feet. */
 const clinging = (time: number): Change => ({
   lean: 0.2,
@@ -203,8 +216,8 @@ const peckingDown = (isNear: boolean): Change => ({
   y: -10,
   bodyY: 4,
   helmTurn: 0.1,
-  ...(isNear ? hold(60, -34, 1.15) : hold(20, -104, -0.4)),
-  ...(isNear ? holdFar(-30, -112, 3.5) : holdFar(52, -40, 1.2)),
+  ...(isNear ? hold(60, -34, 1.15) : hold(6, -100, 1)),
+  ...(isNear ? holdFar(-20, -106, 1) : holdFar(52, -40, 1.2)),
   nearLegX: -16,
   nearLegY: -22,
   nearLegTurn: 1.1,
@@ -275,8 +288,11 @@ const byKnack = (run: Run, clock: Clock) => {
       ? aim("run up", 3, easeOut, runningUp(clock.time))
       : aim("cling", 5, overshoot, clinging(clock.time))
   }
-  return hero.hopSteps > 0
-    ? aim("hop off", 4, easeOut, falling(clock.time), HOP_LEAN)
+  if (hero.hopSteps > 0) {
+    return aim("hop off", 4, easeOut, falling(clock.time), HOP_LEAN)
+  }
+  return knack.collar.at(-1)?.isHot && hero.isGrounded
+    ? aim("loaded", 6, overshoot, loaded(clock.time), legsOn(hero, clock))
     : null
 }
 
@@ -342,66 +358,78 @@ const moves: Partial<Moves> = {
     farLegY: -12,
     farLegTurn: 1.3,
   },
-  // One knife, and then the other.
+  // One knife and then the other, straight out and back again, like two beaks. They
+  // point ahead as they cut, so that they stab and don't sweep.
   swings: [
     {
       windup: {
-        lean: -0.05,
-        bodyY: 6,
-        bodyTurn: -0.12,
-        ...hold(8, -112, -2.6),
-        ...holdFar(-58, -60, 2.75),
+        lean: -0.04,
+        bodyX: -6,
+        bodyY: 8,
+        bodyTurn: -0.1,
+        ...crouching,
+        ...hold(-16, -84, 0.06),
+        ...holdFar(-58, -64, 2.8),
       },
       cuts: [
         {
-          lean: 0.16,
+          lean: 0.2,
           bodyX: 16,
           bodyY: 6,
-          bodyTurn: 0.1,
+          bodyTurn: 0.12,
           ...crouching,
-          ...hold(78, -72, -0.1),
-          ...holdFar(-62, -88, 2.9),
+          nearLegX: 42,
+          nearLegTurn: -0.35,
+          ...hold(78, -76, -0.04),
+          ...holdFar(-48, -84, 0.12),
         },
         {
-          lean: 0.14,
-          bodyX: 30,
-          bodyY: 6,
-          bodyTurn: 0.08,
+          lean: 0.24,
+          bodyX: 32,
+          bodyY: 9,
+          bodyTurn: -0.06,
           ...crouching,
-          nearLegX: 44,
-          ...hold(-2, -98, -2.5),
-          ...holdFar(44, -84, -0.3),
+          nearLegX: 48,
+          nearLegTurn: -0.4,
+          ...hold(-26, -92, 0.1),
+          ...holdFar(48, -66, -0.02),
         },
       ],
       ease: flick,
     },
     {
       windup: {
-        lean: -0.02,
-        tall: 0.92,
-        bodyY: 8,
-        bodyTurn: -0.12,
-        ...hold(-26, -62, -3.35),
-        ...holdFar(-52, -112, 3.7),
+        lean: 0.06,
+        tall: 0.9,
+        bodyX: -4,
+        bodyY: 10,
+        bodyTurn: -0.08,
+        ...crouching,
+        ...hold(-20, -56, -0.34),
+        ...holdFar(-54, -108, 3.5),
       },
       cuts: [
         {
-          lean: 0.1,
-          bodyX: 16,
+          lean: 0.06,
+          tall: 1.06,
+          bodyX: 18,
           ...crouching,
-          ...hold(72, -94, -0.6 - Math.PI * 2),
-          ...holdFar(-46, -122, 3.8),
+          nearLegX: 42,
+          // Up under the chin.
+          ...hold(74, -96, -0.42),
+          ...holdFar(-44, -106, 0.3),
         },
         {
-          lean: 0.18,
-          tall: 0.92,
-          bodyX: 30,
-          bodyY: 6,
-          bodyTurn: 0.08,
+          lean: 0.3,
+          tall: 0.9,
+          bodyX: 32,
+          bodyY: 9,
           ...crouching,
-          nearLegX: 44,
-          ...hold(-16, -72, -3.1 - Math.PI * 2),
-          ...holdFar(44, -76, Math.PI * 2 - 0.2),
+          nearLegX: 48,
+          nearLegTurn: -0.4,
+          ...hold(-28, -84, -0.1),
+          // And down from above.
+          ...holdFar(46, -84, 0.26),
         },
       ],
       ease: flick,
@@ -895,6 +923,7 @@ export const magpie: HeroGlass = {
   weapon: knife,
   farWeapon: knife,
   weaponLength: 112,
+  isThrust: true,
   glow: { color: "#2a7ab8", floor: "#5ad8ff" },
   bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
   ownColors: [BLUE, WHITE, TEAL, BLUE_LIGHT],

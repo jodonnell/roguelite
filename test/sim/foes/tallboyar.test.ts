@@ -72,8 +72,13 @@ const awake = (on = 2 - 1, storey: 0 | 1 | 2 = 0, hero?: HeroName) => {
   return { run, lord }
 }
 /** He begins this attack on who stands there. */
-const attack = (name: AttackName, on = 1, storey: 0 | 1 | 2 = 0) => {
-  const { run, lord } = awake(on, storey)
+const attack = (
+  name: AttackName,
+  on = 1,
+  storey: 0 | 1 | 2 = 0,
+  hero?: HeroName,
+) => {
+  const { run, lord } = awake(on, storey, hero)
   const others = (["shuts", "grabs", "drops", "leans"] as const).filter(
     (one) => one !== name,
   )
@@ -383,6 +388,29 @@ describe("what the Tallboyar does to who climbs him", () => {
       isFriendly: true,
     })
     hurtFoe(run, lord, 1, 1, { kind: "shot" })
+    expect(tallIn(run).gasps).toBeGreaterThan(0)
+  })
+
+  it("has its sleeve knotted by the light of the witch", () => {
+    const { run, lord } = attack("grabs", 1, 0, "foxglove")
+    // Just as it draws back.
+    playUntil(run, () => lord.moodSteps > 50)
+    run.hero.facing = tallIn(run).sleeve?.side ?? 1
+    for (let i = 0; i < 90 && tallIn(run).gasps === 0; i += 1) {
+      stepRun(run, { ...NO_INPUT, attack: i < 2 })
+    }
+    expect(tallIn(run).gasps).toBeGreaterThan(0)
+  })
+
+  it("has its sleeve knotted by an open flower of hers, wherever she is", () => {
+    const { run, lord } = attack("grabs", 1, 0, "foxglove")
+    playUntil(run, () => lord.mood === "strike")
+    const { sleeve } = tallIn(run)
+    if (!sleeve) throw new Error("He has no sleeve")
+    const { left, bottom } = cuffBox(sleeve)
+    Object.assign(run.hero, { y: bottom + 9 * CELL, safeSteps: 1e6 })
+    const at = { left, right: left + CELL, top: bottom - CELL, bottom }
+    hurtFoe(run, lord, 1, 1, { kind: "knack", at })
     expect(tallIn(run).gasps).toBeGreaterThan(0)
   })
 

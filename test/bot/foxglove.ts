@@ -12,6 +12,7 @@ import {
 import { boxOfFlower } from "@/src/sim/heroes/knacks/garden/flower"
 import { allStyles } from "@/src/sim/heroes/styles"
 import type { Run } from "@/src/sim/state"
+import { type Plan, plan } from "./plan"
 
 /** So far she would like to be from whoever she throws light at, at the least. */
 const APART = 5 * CELL
@@ -97,6 +98,29 @@ const isInSight = (
         from.y + (to.y - from.y) * part,
       ),
   )
+}
+
+/** So near is somebody whose attack she would rather not wait for. */
+const TOO_NEAR = 520
+/** To change places she holds the key at once, or only as the blow comes. */
+const LEAVES = [1, -1].flatMap((way) =>
+  [0, 9].map((castAt) => plan({ way, castAt, castFor: 15 })),
+)
+
+/**
+ * What somebody who knows her thinks of by themselves whenever they are attacked: to
+ * change places, and leave an open hand there.
+ */
+export const leavingsIn = ({ hero, rooms, at }: Run): readonly Plan[] => {
+  const { knack } = hero
+  if (knack?.of !== "foxglove") return []
+  if (knack.flowers.length === 0 || knack.swapRest > 0) return []
+  const isAttacked = rooms[at].foes.some(
+    ({ mood, x }) =>
+      (mood === "windup" || mood === "strike") &&
+      Math.abs(x - hero.x) < TOO_NEAR,
+  )
+  return isAttacked ? LEAVES : []
 }
 
 type Spot = Readonly<{ x: number; y: number; rise: number }>

@@ -56,8 +56,7 @@ export const stepTrial = (run: Run) => {
   }
   for (const event of events) {
     if (event.type !== "foeFell") continue
-    const each = cakeHealth(run) * stats.cakeShare
-    const cakes = Math.ceil((stats.health - hero.health) / each)
+    const cakes = Math.ceil((stats.health - hero.health) / cakeHealth(run))
     for (let i = 0; i < cakes; i += 1) spillCake(run, event.x, event.y)
   }
 }

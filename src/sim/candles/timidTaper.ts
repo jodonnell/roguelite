@@ -32,9 +32,9 @@ export const timidTaper: Candle = {
 export const cakeWorth = (run: Run, health: number): number =>
   isLit(run, "timidTaper") ? Math.round(health * FATTER) : health
 
-/** Whether a cake is one that runs. */
-export const isTimid = (run: Run, { look }: Loot): boolean =>
-  look === "cake" && isLit(run, "timidTaper") && run.ending === null
+/** Whether a cake is one that runs. A pie stays calm. */
+export const isTimid = (run: Run, { look, isPie }: Loot): boolean =>
+  look === "cake" && !isPie && isLit(run, "timidTaper") && run.ending === null
 
 /** Nobody catches it before it has had a start. */
 export const isCaught = ({ age }: Loot, distance: number) =>

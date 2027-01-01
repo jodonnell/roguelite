@@ -49,9 +49,11 @@ import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { fightScenes } from "./fights"
+import { filmsOfMagpie } from "./magpie"
 import { quirkScenes } from "./quirks"
 import { dangerFilms } from "./dangers"
 import { farFeathers } from "./farFeathers"
+import { treeFilms } from "./tree"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { hoardFilms } from "./hoard"
@@ -65,6 +67,7 @@ import { hundredwightFilms } from "./hundredwight"
 import { duetFilms } from "./duet"
 import { heapFilms } from "./heaps"
 import { luckyFilms } from "./luckyOne"
+import { doorwardFights } from "./doorward"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -480,6 +483,32 @@ const doorwardFilms = {
       right: isIn(at, 14, 34),
       attack: isIn(at, 54),
     })),
+  "doorward-come": () =>
+    atDoor(
+      null,
+      [-4, 3],
+      (at) => ({
+        spell: isIn(at, 8),
+        left: isIn(at, 14, 50),
+        attack: isIn(at, 70, 60),
+        right: isIn(at, 150, 40),
+      }),
+      210,
+    ),
+  "doorward-hatch-heavy": () =>
+    inRoom({
+      room: "bellChamber",
+      hero: "doorward",
+      column: 14,
+      floor: 15,
+      stage(run) {
+        giveFind(run, "cellarHatch")
+        run.hero.safeSteps = 9999
+      },
+      press: (at) => ({ spell: isIn(at, 8), attack: isIn(at, 150) }),
+      skips: 0,
+      steps: 260,
+    }),
   "doorward-shove": () =>
     atDoor(null, [9], (at) => ({
       spell: isIn(at, 8),
@@ -1225,13 +1254,16 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...quirkScenes,
   ...dangerFilms,
   ...farFeathers,
+  ...treeFilms,
   ...lordDoorFilms,
   ...highFilms,
   ...doorwardFilms,
+  ...doorwardFights,
   ...millerScenes,
   ...bargainScenes,
   ...thornScenes,
   ...fightScenes,
+  ...filmsOfMagpie({ inRoom, alone, put }),
   ...moveFilms,
   ...filmsOfArms({ inRoom, alone, put }),
   ...filmsOfBell({ inRoom, alone, put }),

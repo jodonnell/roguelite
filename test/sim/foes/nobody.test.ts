@@ -251,6 +251,16 @@ describe("Nobody", () => {
     expect(him(run).health).toBeLessThan(health)
   })
 
+  it("is hurt by that as much as by the best blows of whoever sent it", () => {
+    const run = facingHim(1, "magpie")
+    him(run).x = 1100
+    standBy(run, 300, 0)
+    const { health } = him(run)
+    throwAgain(run)
+    const { damage, edge } = run.stats
+    expect(health - him(run).health).toBeGreaterThan(damage * edge)
+  })
+
   /** The lamp comes flying at his coat once more. */
   const throwAgain = (run: ReturnType<typeof facingHim>) => {
     const { x, y } = him(run)
