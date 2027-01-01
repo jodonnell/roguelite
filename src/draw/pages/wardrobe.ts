@@ -279,7 +279,10 @@ export const createWardrobePage = (hands: Hands): Page => {
       ...shelves,
       ...signs.map(({ view }) => view),
       ...[...cells.values()].map(({ view }) => view),
-      say("weapon", 92, placeInRack("ownWeapon").y, { size: 27, color: PALE }),
+      say("weapon", 92, placeInRack("ownWeapon").y - 46, {
+        size: 27,
+        color: PALE,
+      }),
       ...[...rack.values()].map(({ view }) => view),
       say("Hen", HEN_PLACE.x, HEN_PLACE.y + 4, { size: 29 }),
       ring,
