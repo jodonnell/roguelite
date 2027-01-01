@@ -374,6 +374,22 @@ const goRound = (state: WarhorseKnack, run: Run) => {
   tell(run, "carousel", 0.2)
 }
 
+/**
+ * One that no lance throws is pushed along on it, and into the next one. Two lords that
+ * it gets in one gallop so have their heads knocked together.
+ */
+const knockTogether = (state: WarhorseKnack, run: Run, foe: Foe) => {
+  const other = run.rooms[run.at].foes.find(
+    ({ id }) => id !== foe.id && state.ridden.includes(id),
+  )
+  if (!other) return
+  const x = (foe.x + other.x) / 2
+  const y = Math.max(foe.y - foe.height, other.y - other.height)
+  if (!kindOf(foe.kind).isTugged?.(foe, run)) return
+  const what = "headsTogether"
+  run.events.push({ type: "knack", hero: "warhorse", what, force: 0.5, x, y })
+}
+
 /** Those on the fork are held in a gallop, round a bend, and up to a blow. */
 const holdOn = (state: WarhorseKnack, run: Run) => {
   if (state.fork.length === 0) return
@@ -395,21 +411,37 @@ const holdOn = (state: WarhorseKnack, run: Run) => {
 
 const LEAPS = ["free", "dash", "swing"]
 
-/** Strikes whoever is under it in a leap, each only once, and throws them behind it. */
+/**
+ * Its hooves come from above as a plunge does, and so they answer all that a plunge is
+ * the answer to. To all others they are what they are.
+ */
+export const hoovesAs = (foes: readonly Foe[], leapt: readonly number[]) =>
+  foes.some(
+    (foe) =>
+      !leapt.includes(foe.id) &&
+      kindOf(foe.kind).counter?.isMet(foe, "plunge", false),
+  )
+    ? "plunge"
+    : "knack"
+
+/**
+ * Strikes whoever is under it in a leap, each only once, and throws them behind it.
+ */
 const trample = (state: WarhorseKnack, run: Run) => {
   const { hero } = run
   if (hero.isGrounded) state.leapt = []
   if (hero.isGrounded || !LEAPS.includes(hero.move)) return
   const way = (Math.sign(hero.vx) || hero.facing) > 0 ? -1 : 1
-  // Whoever is beside it is still in its way.
+  // Whoever is beside it is still in its way, but one that is a whole hall is never that.
   const beside = run.rooms[run.at].foes
+    .filter((foe) => !kindOf(foe.kind).isHollow)
     .filter((foe) => foe.y - foe.height < hero.y - 10)
     .map(({ id }) => id)
   const struck = [...state.leapt, ...beside]
   const { length } = struck
   const damage = ownStats(run).damage * LEAP_DAMAGE
   hitIn(run, hoovesOf(hero), () => damage, {
-    kind: "knack",
+    kind: hoovesAs(run.rooms[run.at].foes, struck),
     struck,
     wayTo: () => way,
   })
@@ -593,6 +625,7 @@ export const warhorse: Knack<WarhorseKnack> = {
       blow.push *= RIDE_PUSH
     }
     if (kind !== "knack" || !isOnLance(state, blow.foe)) return
+    knockTogether(state, run, blow.foe)
     if (canFork(run, state, blow.foe)) blow.damage *= LIFTS_FOR
     blow.push *= RIDE_PUSH
     blow.isMighty = isAtFullTilt(state)

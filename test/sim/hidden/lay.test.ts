@@ -6,7 +6,9 @@ import { hiddenRooms } from "@/src/sim/hidden/ways"
 import { CELL } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import { mapOf } from "@/src/sim/secrets/ways"
-import { isOddment, partsOf } from "@/src/sim/secrets/secret"
+import { LARGE } from "@/src/sim/secrets/lay"
+import { partsOf } from "@/src/sim/secrets/secret"
+import type { Run } from "@/src/sim/state"
 import { askedOf } from "@/src/sim/stepFurniture"
 import { newRun } from "../play"
 import { wayPiece } from "./find"
@@ -44,8 +46,10 @@ describe("hidden rooms", () => {
       const without = newRun({ seed })
       const run = newRun({ seed, lore: createLore() })
       expect(run.random).toBe(without.random)
-      expect(run.secrets).toEqual(without.secrets)
       without.rooms.forEach(({ foes, props, grid, doors }, room) => {
+        // The kitchen is a hidden room as well.
+        const { template } = without.castle.rooms[room]
+        if (rooms[template].kind === "hidden") return
         expect(run.rooms[room].foes).toEqual(foes)
         expect(run.rooms[room].props).toEqual(props)
         expect(run.rooms[room].grid).toEqual(grid)
@@ -54,7 +58,7 @@ describe("hidden rooms", () => {
     }
   })
 
-  it("are entered from rooms where nobody lives, fights for the castle or keeps a great secret", () => {
+  it("are entered from rooms where nobody lives, fights for the castle or keeps a large secret", () => {
     for (const run of castles) {
       const { castle, folk, secrets, hidden } = run
       for (const { room } of ownWays(hidden)) {
@@ -62,7 +66,9 @@ describe("hidden rooms", () => {
         expect(room).not.toBe(castle.start)
         expect(run.rooms[room].siege).toBeNull()
         expect(folk.guests.map((guest) => guest.room)).not.toContain(room)
-        const great = secrets.laid.filter(({ kind }) => !isOddment(kind))
+        const great = secrets.laid.filter(({ kind }) =>
+          LARGE.some((one) => one === kind),
+        )
         const taken = great.flatMap((laid) => [
           laid.room,
           laid.sign?.room,
@@ -83,9 +89,7 @@ describe("hidden rooms", () => {
       for (const way of ownWays(run.hidden)) {
         const { room } = way
         const { x, y } = wayPiece(run, way)
-        const small = run.secrets.laid.filter(
-          (laid) => laid.room === room && isOddment(laid.kind),
-        )
+        const small = run.secrets.laid.filter((laid) => laid.room === room)
         for (const other of small.flatMap((laid) => partsOf(run, laid))) {
           expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThan(CELL)
         }
@@ -122,15 +126,36 @@ describe("hidden rooms", () => {
     }
   })
 
-  it("are all there now and then, those first that the family hasn't seen", () => {
-    // The rarest are in one of twenty castles.
-    const more = SEEDS.map((seed) =>
-      newRun({ seed: 100 + seed, gone: 12, known: {}, lore: createLore() }),
+  it("are there about as often as each other, in every part of the castle", () => {
+    const further = [1, 2, 3, 4].flatMap((part) =>
+      SEEDS.slice(0, 40).map((seed) =>
+        newRun({ seed, part, gone: 12, known: {}, lore: createLore() }),
+      ),
     )
-    const kinds = [...castles, ...more].flatMap(({ hidden }) =>
-      hidden.ways.map(({ kind }) => kind),
+    const all = [...castles, ...further]
+    const kinds = all.flatMap(({ hidden }) =>
+      ownWays(hidden).map(({ kind }) => kind),
     )
-    expect([...new Set(kinds)].sort()).toEqual([...HIDDEN_NAMES].sort())
+    expect(kinds.length).toBeGreaterThan(all.length)
+    const names = HIDDEN_NAMES.filter((name) => name !== NEXT_DOOR)
+    const fair = kinds.length / names.length
+    for (const name of names) {
+      const count = kinds.filter((kind) => kind === name).length
+      expect(count, name).toBeGreaterThan(fair / 3)
+      expect(count, name).toBeLessThan(fair * 2)
+    }
+  })
+
+  it("leave as many small secrets as there would be without them", () => {
+    const count = (one: Run) =>
+      one.secrets.laid.filter(({ way }) => !way).length
+    const sum = (all: readonly Run[]) =>
+      all.reduce((before, one) => before + count(one), 0)
+    const without = SEEDS.map((seed) => newRun({ seed, gone: 12, known: {} }))
+    expect(sum(castles)).toBeGreaterThan(sum(without) * 0.95)
+  })
+
+  it("come first if the family hasn't seen them", () => {
     const [last, ...seen] = HIDDEN_NAMES
     const first = SEEDS.map(
       (seed) =>

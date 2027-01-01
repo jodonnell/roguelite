@@ -6,8 +6,11 @@ import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 export const JAR = { width: 64, height: 80 }
 /** The lamp hangs this far to one side of it: `vx` says to which. */
 export const LAMP = { aside: 168, high: 196 }
-const BLOWS = 2
+/** One may be by chance, and the next as well. */
+const BLOWS = 3
 const GOLD = 28
+/** Whoever has heard it clink strikes again by then. */
+const FORGETS = 240
 
 /** A jar that nobody sees, but for its shadow. */
 export const shadowJar: FurnitureKind = {
@@ -16,7 +19,10 @@ export const shadowJar: FurnitureKind = {
     piece.state === "" ? [boxAround(piece, JAR.width / 2, JAR.height)] : [],
   struck(piece, run) {
     const middle = { x: piece.x, y: piece.y - JAR.height / 2 }
-    if (!isPeaceful(run) || piece.hits < BLOWS) {
+    // What hit it in a fight wasn't meant for it.
+    if (!isPeaceful(run)) piece.hits = 0
+    if (piece.hits < BLOWS) {
+      piece.steps = 0
       tell(run, piece, "clinks", middle)
       return
     }
@@ -24,5 +30,8 @@ export const shadowJar: FurnitureKind = {
     tell(run, piece, "breaks", middle)
     spillGold(run, GOLD, middle.x, middle.y)
     answerOddment(run, piece, middle)
+  },
+  step(piece) {
+    if (piece.hits > 0 && piece.steps >= FORGETS) piece.hits = 0
   },
 }

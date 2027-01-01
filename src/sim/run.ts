@@ -63,7 +63,7 @@ import {
   stepHomeward,
 } from "./homeward"
 import { createHidden } from "./hidden/hidden"
-import { placeHidden } from "./hidden/lay"
+import { placeHidden, placeLegends } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
 import { type Beaten, drawIdea } from "./ideas"
 import { placeBell, ringBell } from "./hunter/bell"
@@ -382,10 +382,12 @@ export const startRun = ({
   colorRoom(run.rooms[run.at])
   placeSpells(run)
   placePieces(run)
+  // What needs the most room is laid first, or it is never there.
+  placeHidden(run, isBySmallDoor)
   placeSecrets(run)
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
-  placeHidden(run, isBySmallDoor)
+  placeLegends(run, isBySmallDoor)
   placeLow(run)
   placeHigh(run)
   layToSleep(run)

@@ -1,6 +1,7 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
+import { natureOf } from "@/src/sim/stepFoes"
 import type { Hat } from "./luck"
 import type { Hop, Spot } from "./ways"
 
@@ -110,11 +111,12 @@ const IN_A_CHASE: readonly LuckyMood[] = ["gasps", "flees", "pants", "fights"]
 export const isAfterLucky = ({ lucky }: Pick<Run, "lucky">): boolean =>
   !!lucky && IN_A_CHASE.includes(lucky.mood) && lucky.steps < CHASE
 
-/** As long as it runs, each blow leaves it at least this part of its health. */
-const KEEPS = 0.85
-
-/** What a blow of this strength leaves of a foe's health. */
+/**
+ * What a blow of this strength leaves of a foe's health. Blows in a chase count, but
+ * they leave the lucky one as much as others of its kind have, for the fight at its end.
+ */
 export const healthAfter = (foe: Foe, loss: number): number => {
   const left = foe.health - loss
-  return isOnTheRun(foe) ? Math.max(left, foe.health * KEEPS, 1) : left
+  if (!isOnTheRun(foe)) return left
+  return Math.max(left, Math.min(foe.health, natureOf(foe).health))
 }

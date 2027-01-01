@@ -147,11 +147,15 @@ describe("a run that is lost knows what felled the hero", () => {
   })
 
   it("is the stone that a giant's own steps shook loose", () => {
+    // No stone comes loose without a foe in the room.
     const run = runWith("giantSteps")
-    run.rooms[run.at].foes = []
-    run.hero.health = 1
+    const { hero, rooms, at } = run
+    rooms[at].foes = [createFoe("candleback", 900, hero.x + 400, hero.y)]
+    hero.health = 1
     play(run, {}, 5)
     play(run, { jump: true }, 1)
+    playUntil(run, () => (run.odd.stones ?? []).length > 0)
+    rooms[at].foes = []
     playUntil(run, hasFallen)
     expect(run.felledBy).toEqual({ type: "quirk", kind: "giantSteps" })
   })

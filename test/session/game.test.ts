@@ -70,6 +70,8 @@ const names = Object.keys(upgrades) as UpgradeName[]
 const toRun = (game: Game) => {
   press(game, "confirm")
   expect(game.screen.name).toBe("upgrades")
+  // It keeps its gold, and goes on.
+  press(game, "pause")
   press(game, "confirm")
   return runOf(game)
 }

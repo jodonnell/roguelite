@@ -3,7 +3,13 @@ import { GO_PLACE, TAIL } from "@/src/session/feathers"
 import { DOOR_PLACES, isHenDoor } from "@/src/session/doors"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
-import { costOf, dearerBy, type Legacy, ownedBeside } from "@/src/sim/legacy"
+import {
+  affordable,
+  costOf,
+  dearerBy,
+  type Legacy,
+  ownedBeside,
+} from "@/src/sim/legacy"
 import { statsOf } from "@/src/sim/heirs"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
@@ -674,9 +680,15 @@ export const createUpgradesPage = (hands: Hands): Page => {
       panel.y = (1 - fresh) * 14
       shown?.portrait?.fit()
       const [first] = heir.name.split(" ")
-      setsOut.text = isGoing ? "" : `${first} is waiting`
+      // Whoever is offered something has to see how to go on without it.
+      const isOffered = !isGoing && affordable(legacy).length > 0
+      setsOut.text = isGoing || isOffered ? "" : `${first} is waiting`
       goHint.draw(
-        isGoing ? [["confirm", `${first} sets out`]] : [],
+        isGoing
+          ? [["confirm", `${first} sets out`]]
+          : isOffered
+            ? [["pause", "Keep the gold"]]
+            : [],
         hands.device(),
       )
       doorName.style.fill = isGoing ? "#fffbe8" : CREAM

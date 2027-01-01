@@ -24,18 +24,14 @@ export const stoppedClock: FurnitureKind = {
   boxes: (piece) => [boxAround(piece, STOPPED.width / 2, STOPPED.height)],
   struck(piece, run) {
     const face = { x: piece.x, y: piece.y - STOPPED.face }
-    if (piece.state === "over") {
+    // Only what was meant for it moves it on.
+    if (piece.state !== "over" && !isPeaceful(run)) piece.hits -= 1
+    if (piece.state === "over" || !isPeaceful(run)) {
       tell(run, piece, "rattles", face)
       return
     }
     if (hourOf(piece) < HOURS) {
       tell(run, piece, "ticks", face)
-      return
-    }
-    // It waits at twelve until there is time for this.
-    if (!isPeaceful(run)) {
-      piece.hits -= 1
-      tell(run, piece, "rattles", face)
       return
     }
     // There is one such hour, and no other.

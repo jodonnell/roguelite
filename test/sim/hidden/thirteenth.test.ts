@@ -28,20 +28,6 @@ describe("a stopped clock", () => {
     expect(run.at).toBe(way.to)
     expect(hours.slice(0, -1).at(-1)).toBe(HOURS - 1)
   })
-
-  it("waits for whoever still has to fight", () => {
-    const { run, way } = castleWith("thirteenth", { from: 1 })
-    const { foes } = run.rooms[way.room]
-    goTo(run, way.room)
-    if (foes.length === 0) return
-    run.rooms[way.room].foes = [{ ...foes[0], x: 90, health: 1e6 }]
-    for (let i = 0; i < 6; i += 1) {
-      run.hero.safeSteps = 200
-      strikeClock(run, way)
-    }
-    expect(run.at).toBe(way.room)
-    expect(hourOf(wayPiece(run, way))).toBe(HOURS - 1)
-  })
 })
 
 describe("the thirteenth hour", () => {

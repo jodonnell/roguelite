@@ -65,7 +65,7 @@ const GAP = 18
 /** Lines on the glass below the hero are at most so wide. */
 const WIDE = 470
 /** Where its gold is, below all lines. */
-const HEAPS_AT = 252
+const HEAPS_AT = 244
 const BROUGHT_AT = 276
 
 type Ancestor = Legacy["family"][number]
@@ -262,11 +262,7 @@ const createTale = (run: Run, legacy: Legacy) => {
   const isFallen = ending === "fallen"
   const plainly = isFallen ? whatDidIt(run) : null
   const gold = isFallen
-    ? createHeaps(
-        legacy.family[legacy.family.length - 1],
-        legacy.luck,
-        run.stats.homeShare,
-      )
+    ? createHeaps(legacy.family[legacy.family.length - 1], legacy.luck)
     : createBrought(run, legacy)
   gold.view.y = isFallen ? HEAPS_AT : BROUGHT_AT
   const lines = stack(
@@ -296,7 +292,7 @@ const createTale = (run: Run, legacy: Legacy) => {
       ),
     ],
     isFallen
-      ? { top: 24, bottom: 212, gap: 2 }
+      ? { top: 22, bottom: 178, gap: 1 }
       : { top: 20, bottom: 250, gap: 4 },
   )
   return {

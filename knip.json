@@ -9,6 +9,7 @@
     "scripts/film/clear.ts",
     "scripts/film/why.ts",
     "scripts/film/hitsWorker.ts",
+    "scripts/film/blows.ts",
     "scripts/film/noNode.ts",
     "scripts/replay/page.ts",
     "scripts/sounds/page.ts",
@@ -19,7 +20,8 @@
     "test/bot/player.ts",
     "test/bot/scenes.ts",
     "test/bot/pages.ts",
-    "scripts/speed/probe.js"
+    "scripts/speed/probe.js",
+    "scripts/solid/room.ts"
   ],
   "ignore": ["docs/art/**"],
   "ignoreBinaries": ["tailscale", "ffmpeg"]
