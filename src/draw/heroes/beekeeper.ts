@@ -5,7 +5,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   type Stroke,
   wash,
 } from "../glass/brush"
@@ -539,7 +539,7 @@ const body: Glass = [
   },
   {
     // It is warm in there.
-    points: ring(-62, -34, 9, 11).slice(0, 24),
+    points: round(-62, -34, 9, 11),
     colors: ["#ffe27a"],
     light: 1.7,
     outer: 4,
