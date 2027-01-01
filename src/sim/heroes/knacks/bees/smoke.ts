@@ -10,6 +10,7 @@ import {
   flyTo,
   hasHoney,
   HONEYED,
+  IN_SMOKE,
   setTask,
   tell,
 } from "./bee"
@@ -53,6 +54,9 @@ export const stingInSmoke = (
   const isThere = flyTo(bee, around, OUT_SPEED, 0.4)
   const isNew = bee.task === "out"
   if (isNew && !isThere) return
+  const isMore = state.bees.some(
+    (one) => one.task === "sting" && one.foe === IN_SMOKE,
+  )
   if (isNew) setTask(bee, "sting")
   else if (bee.taskSteps % STING_EVERY !== (i * LATER) % STING_EVERY) return
   const all = run.rooms[run.at].foes.filter((foe) => isInCloud(cloud, foe))
@@ -62,7 +66,10 @@ export const stingInSmoke = (
     if (isNew) {
       const way = foe.x < run.hero.x ? -1 : 1
       const { push } = FIRST
-      hurtFoe(run, foe, damage * FIRST.damage, way, { kind: "knack", push })
+      // Smoke alone stops nobody: that takes honey, as without it.
+      const isLight = isMore || honeyed === 1
+      const how = { kind: "knack", push, isLight } as const
+      hurtFoe(run, foe, damage * FIRST.damage, way, how)
     } else if (stingFoe(run, foe, damage)) tell(run, "sting", middleOf(foe))
   }
 }

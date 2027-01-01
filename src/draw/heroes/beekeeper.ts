@@ -1,4 +1,3 @@
-import { POINT_STEPS } from "@/src/sim/heroes/knacks/bees/order"
 import type { Hero } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
@@ -153,7 +152,7 @@ const byKnack = (run: Run, clock: Clock) => {
   const { hero } = run
   if (hero.knack?.of !== "beekeeper") return null
   const { lift, flung, rest } = hero.knack
-  if (rest > POINT_STEPS - POINTS_FOR) {
+  if (rest > run.stats.beeRest - POINTS_FOR) {
     const isFlown = hero.move === "knack"
     const under = isFlown ? dangling(hero, clock.time) : legsNow(hero, clock)
     return aim(`pointing ${hero.swings}`, 3, overshoot, under, pointing(hero))

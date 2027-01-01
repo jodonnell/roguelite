@@ -24,6 +24,7 @@ export const beekeeper: HeroKind = {
     ownDash: "beekeeper",
     bees: 5,
     beeDamage: 2,
+    beeRest: 14,
   },
   weapon: {
     name: "Honey Dipper",

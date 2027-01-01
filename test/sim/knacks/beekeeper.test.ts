@@ -111,7 +111,7 @@ describe("bees", () => {
   })
 
   it("all go for another foe that is pointed at", () => {
-    const run = facing("#.c....@....c....#")
+    const run = facing("#....c.@.c.......#")
     const [left, right] = foesOf(run)
     swing(run)
     swing(run)
@@ -235,8 +235,8 @@ describe("bees", () => {
     expect(near).toBeGreaterThan(1.5 * stings(HEARS * 0.7))
   })
 
-  it("stop a foe as they come down on it", () => {
-    const run = facing("#..@.......c.....#")
+  it("stop a foe as they come down on its honey", () => {
+    const run = facing()
     const [foe] = foesOf(run)
     const { health } = foe
     swing(run)

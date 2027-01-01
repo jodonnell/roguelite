@@ -12,6 +12,8 @@ export type Bee = Body & {
   taskSteps: number
   /** How many more times it stings. */
   stings: number
+  /** Its keeper was struck at, and it has only that in mind. */
+  isCross: boolean
   /** For how many steps it has been too far away to hear its keeper. */
   astray: number
 }
@@ -77,6 +79,7 @@ export const createBees = ({ hero, stats }: Run): Bee[] =>
     foe: -1,
     taskSteps: 0,
     stings: 0,
+    isCross: false,
     astray: 0,
   }))
 
@@ -87,6 +90,7 @@ export const tell = (run: Run, what: string, { x, y }: Place, force = 0) => {
 export const setTask = (bee: Bee, task: Bee["task"]) => {
   bee.task = task
   bee.taskSteps = 0
+  bee.isCross = false
 }
 
 export const hasHoney = (
@@ -103,9 +107,14 @@ export const smear = ({ honey }: BeekeeperKnack, run: Run, foe: Foe) => {
   honey[foe.id] = run.step + HONEY_STEPS
 }
 
+/** They are all over it once, and there is none left. */
+export const lick = ({ honey }: BeekeeperKnack, foe: Foe) => {
+  honey[foe.id] = 0
+}
+
 /** Whether it has lost its keeper by now, and turns back. */
 export const isLost = (bee: Bee, { hero }: Run): boolean => {
-  const isFar = Math.abs(bee.x - hero.x) > HEARS
+  const isFar = !bee.isCross && Math.abs(bee.x - hero.x) > HEARS
   bee.astray = isFar ? bee.astray + 1 : 0
   return bee.astray > LOST_STEPS
 }

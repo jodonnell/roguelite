@@ -26,7 +26,7 @@ import {
   tryFly,
   tryLift,
 } from "./bees/lift"
-import { readStroke, send, stepDipper, STINGS } from "./bees/order"
+import { readStroke, send, stepDipper } from "./bees/order"
 import { humFork, soundChord } from "@/src/sim/weapons/ways/tuningFork"
 import type { Knack } from "./knack"
 import { stingInSmoke } from "./bees/smoke"
@@ -35,13 +35,17 @@ import { stingInSmoke } from "./bees/smoke"
  * She hardly hurts anybody herself: her five bees do, and she commands them. Each
  * is either on a foe, or at home, where it guards her and helps to carry her. They
  * only hear her from near. So she can't send them across a hall and stay away herself.
+ * Honey is what makes them count, and that she has to dab on from near.
  */
 
 const FIRST_STING = 12
 const STING_EVERY = 24
-/** As it comes down on a foe, a bee stings harder, and stops it. */
+/** As the first comes down where there is honey, it stings harder, and stops it. */
 const FIRST_DAMAGE = 1.8
 const FIRST_PUSH = 0.25
+/** What each of those takes that go for whoever struck at their keeper, in stings. */
+const CROSS_DAMAGE = 6
+const CROSS_PUSH = 0.6
 /** In a chord each only stings once, and stays as long as it takes to call for a lift. */
 const CHORD_DAMAGE = 2
 const CHORD_STAYS = 14
@@ -131,13 +135,51 @@ const foeOf = (run: Run, bee: Bee): Foe | undefined => {
  * Whoever has no honey on has a hand free for them. So she can open a fight from
  * afar, but then a bee lies at the feet of her foe, and she has to go there.
  */
-const LET_STING = 1
 const swat = (run: Run, bee: Bee, foe: Foe) => {
   setTask(bee, "down")
   // Towards her, or it would lie behind a foe that she can't get past.
   bee.vx = foe.x < run.hero.x ? 3 : -3
   bee.vy = -9
   tell(run, "swatted", middleOf(bee))
+}
+
+/** One that has just got there. Only honey has it bite so that it is felt. */
+const comeDown = (state: BeekeeperKnack, run: Run, bee: Bee, foe: Foe) => {
+  const isFirst = !state.bees.some(
+    (one) => one.task === "sting" && one.foe === foe.id,
+  )
+  setTask(bee, "sting")
+  const isChord = run.stats.way === "tuningFork"
+  if (!hasHoney(state, run.step, foe.id)) {
+    if (stingFoe(run, foe, run.stats.beeDamage)) {
+      tell(run, "sting", middleOf(bee))
+    }
+  } else {
+    const part = isChord ? CHORD_DAMAGE : FIRST_DAMAGE
+    const damage = run.stats.beeDamage * HONEYED * part
+    const way = bee.vx < 0 ? -1 : 1
+    // It is used to them once one is on it. So nobody is held for ever by sending more.
+    const how = { kind: "knack", push: FIRST_PUSH, isLight: !isFirst } as const
+    hurtFoe(run, foe, damage, way, how)
+  }
+  if (isChord) {
+    const all = state.bees.filter(({ foe: id }) => id === foe.id).length
+    soundChord(craftIn(run.hero, "tuningFork"), run, foe, all)
+  }
+}
+
+/** All that are cross strike as one, and that is all that they had. */
+const avenge = (state: BeekeeperKnack, run: Run, foe: Foe) => {
+  const all = state.bees.filter((bee) => bee.isCross && bee.foe === foe.id)
+  const damage = run.stats.beeDamage * CROSS_DAMAGE * all.length
+  const way = all[0].vx < 0 ? -1 : 1
+  all.forEach((bee, i) => {
+    setTask(bee, "down")
+    bee.vx = -way * (3 + i * 2)
+    bee.vy = -10 + i * 2
+  })
+  tell(run, "avenged", middleOf(foe), 0.5)
+  hurtFoe(run, foe, damage, way, { kind: "knack", push: CROSS_PUSH })
 }
 
 const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
@@ -157,8 +199,7 @@ const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
     return
   }
   const isChord = run.stats.way === "tuningFork"
-  const sting =
-    run.stats.beeDamage * (hasHoney(state, run.step, foe.id) ? HONEYED : 1)
+  const sting = run.stats.beeDamage * HONEYED
   const { x, y } = middleOf(foe)
   // Each buzzes about in a place of its own.
   const turn = run.step / 5 + i * 2.4
@@ -169,14 +210,8 @@ const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
   const isThere = flyTo(bee, around, OUT_SPEED, bee.task === "out" ? 0.4 : 0.5)
   if (bee.task === "out") {
     if (!isThere) return
-    setTask(bee, "sting")
-    const damage = sting * (isChord ? CHORD_DAMAGE : FIRST_DAMAGE)
-    const way = bee.vx < 0 ? -1 : 1
-    hurtFoe(run, foe, damage, way, { kind: "knack", push: FIRST_PUSH })
-    if (isChord) {
-      const all = state.bees.filter(({ foe: id }) => id === foe.id).length
-      soundChord(craftIn(run.hero, "tuningFork"), run, foe, all)
-    }
+    if (bee.isCross) avenge(state, run, foe)
+    else comeDown(state, run, bee, foe)
     return
   }
   if (isChord) {
@@ -184,13 +219,13 @@ const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
     return
   }
   if (bee.taskSteps % STING_EVERY !== FIRST_STING) return
-  if (stingFoe(run, foe, sting)) {
-    tell(run, "sting", middleOf(bee))
-  }
-  bee.stings -= 1
-  if (bee.stings <= STINGS - LET_STING && !hasHoney(state, run.step, foe.id)) {
+  if (!hasHoney(state, run.step, foe.id)) {
     swat(run, bee, foe)
-  } else if (bee.stings === 0) setTask(bee, "home")
+    return
+  }
+  if (stingFoe(run, foe, sting)) tell(run, "sting", middleOf(bee))
+  bee.stings -= 1
+  if (bee.stings === 0) setTask(bee, "home")
 }
 
 export const beekeeper: Knack<BeekeeperKnack> = {
@@ -224,7 +259,8 @@ export const beekeeper: Knack<BeekeeperKnack> = {
   strike({ flung, lift }, _, blow) {
     if (blow.kind !== "knack") return
     const isOwn = flung?.struck[0] === blow.foe.id || lift?.foe === blow.foe.id
-    if (isOwn || !flung) blow.isMighty = true
+    if (blow.isLight) blow.isPiercing = true
+    else if (isOwn || !flung) blow.isMighty = true
   },
 
   // A plunge or a throw points as well, once it has landed.
