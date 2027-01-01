@@ -15,7 +15,7 @@ import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
-import { stepOil } from "./foes/oil"
+import { glide, stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isHunter } from "./hunter/hunter"
 import { isLuckyOne, isOnTheRun } from "./lucky/lucky"
@@ -273,6 +273,7 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (isRestless(foe, run)) foe.moodSteps += 1
     // Two that do something together are led by `stepPairs`.
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
+    glide(foe, run)
     claimShots(run, [foe])
   }
   if (!flies) {

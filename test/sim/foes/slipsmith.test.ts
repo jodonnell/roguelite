@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { GLIDE_SPEED } from "@/src/sim/foes/oil"
+import { movers } from "../movers"
 import { play, playUntil, runIn } from "../play"
 
 const ROOM = `
@@ -90,6 +92,53 @@ describe("one that is oiled", () => {
     run.rooms[run.at].foes.push(smith)
     friendOf(run).oilSteps = 10_000
     expect(restOf(run)).toBeLessThan(usual / 2)
+  })
+
+  const runAfter = (isOily: boolean, heroAt = 3 * CELL) => {
+    const run = quietly(ROOM.replace("c", "u"))
+    const friend = friendOf(run)
+    run.hero.x = heroAt
+    if (isOily) friend.oilSteps = 10_000
+    else run.rooms[run.at].foes = [friend]
+    const { x } = friend
+    let nearest = x
+    for (let i = 0; i < 240; i += 1) {
+      play(run, {}, 1)
+      nearest = Math.min(nearest, friend.x)
+    }
+    return { went: x - nearest, left: nearest - run.hero.x }
+  }
+
+  it("glides after who keeps away from it, even if it never walks", () => {
+    expect(runAfter(false).went).toBe(0)
+    expect(runAfter(true).went).toBeGreaterThan(4 * CELL)
+  })
+
+  it("glides no nearer than it takes to see it coming", () => {
+    expect(runAfter(true).left).toBeGreaterThan(3 * CELL)
+  })
+
+  it("never glides over an edge", () => {
+    const run = quietly(`
+################################
+#..............................#
+#..............................#
+#..............................#
+#...................u..i.......#
+#................--------------#
+#..@...........................#
+################################
+`)
+    const friend = friendOf(run)
+    friend.oilSteps = 10_000
+    const { y } = friend
+    play(run, {}, 300)
+    expect(friend.y).toBe(y)
+  })
+
+  it("is slower than any hero that runs on", () => {
+    for (const { speed } of movers.map(({ stats }) => stats))
+      expect(GLIDE_SPEED).toBeLessThan(speed)
   })
 
   it("slips when it wears off, and lies there", () => {

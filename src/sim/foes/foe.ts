@@ -64,6 +64,8 @@ export type Foe = Body & {
   safeSteps: number
   /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
   oilSteps: number
+  /** How fast it glides on that oil, from 0 to 1. */
+  glide?: number
   /** Steps for which it still burns, if it does. Then nothing is left of it. */
   alight: number
   /** It has ink in its jaws, and strews that in its next lunge. */
