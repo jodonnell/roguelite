@@ -165,6 +165,64 @@ const bow: Watch = (run, own) => {
   return { x, y: y - 2 * CELL, words: "It bows, too.", isAll: true }
 }
 
+/** The lamp is lit for somebody who keeps a lookout from the highest mast. */
+const keepLookout: Watch = (run, own) => {
+  const [lamp] = inOrder(run, "lighthouse")
+  if (!lamp) return null
+  if (own.done.length === 0) {
+    if (lamp.state !== "shines") return null
+    own.done.push(lamp.id)
+    return { ...over(run), words: "Anybody aloft?", isAll: false }
+  }
+  const { hero, rooms, at } = run
+  const mast = rooms[at].grid.findIndex((cells) => cells.includes("platform"))
+  const isAloft = hero.isGrounded && Math.round(hero.y / CELL) === mast
+  if (!isAloft) return null
+  return { ...over(run), words: "A light! Set sail!", isAll: true }
+}
+
+/** Whoever kneels is small and round: the full stop that it never got to. */
+const END = 7 * CELL
+const stop: Watch = (run, own) => {
+  const { hero, rooms, at } = run
+  const isAtEnd = rooms[at].grid[0].length * CELL - hero.x < END
+  const steps = isAtEnd ? kneels(run, own, hero, CELL) : 0
+  if (steps !== KNEELS) return null
+  return { ...over(run), words: "Full stop. At last.", isAll: true }
+}
+
+/** Once round with the hand, from twelve to twelve. */
+const HOURS = [
+  "Twelve...",
+  "quarter past...",
+  "half past...",
+  "quarter to...",
+  "Never is over!",
+]
+const QUARTER = Math.PI / 2
+/** What is nearer to the middle than this is no hour. */
+const FACE = 8 * CELL
+const goRound: Watch = (run, own) => {
+  const { hero, rooms, at } = run
+  const clock = rooms[at].traps.find(({ kind }) => kind === "quarterhand")
+  if (!clock) return null
+  const { left, right, top, bottom } = clock.box
+  const x = hero.x - (left + right) / 2
+  const y = hero.y - hero.height / 2 - (top + bottom) / 2
+  if (Math.hypot(x, y) < FACE) return null
+  // In quarters from the top, with the clock.
+  const turn = Math.atan2(x, -y) / QUARTER
+  const hour = Math.round(turn)
+  if (Math.abs(turn - hour) > 0.3) return null
+  const quarter = (hour + 4) % 4
+  if (quarter === own.done.at(-1)) return null
+  if (quarter !== own.done.length % 4) own.done = []
+  if (quarter !== own.done.length % 4) return null
+  own.done.push(quarter)
+  const isAll = own.done.length === HOURS.length
+  return { ...over(run), words: HOURS[own.done.length - 1], isAll }
+}
+
 const watches: Partial<Record<RoomName, Watch>> = {
   writingMachine: findWord,
   countingRoom: makeSum,
@@ -173,6 +231,9 @@ const watches: Partial<Record<RoomName, Watch>> = {
   pendulumLoft: goUp,
   margin: seeAbove,
   contraryRoom: bow,
+  paperBridge: keepLookout,
+  runOn: stop,
+  quarterPast: goRound,
 }
 
 const GOLD = 45

@@ -211,3 +211,66 @@ describe("the mirror that is polite", () => {
     expect(isFound(play(run, { down: true }, 120))).toBe(true)
   })
 })
+
+describe("the fleet that is overdue", () => {
+  const MAST = { x: 50 * CELL, y: 4 * CELL }
+  const light = (run: Run) => {
+    const [lamp] = piecesOf(run).filter(({ kind }) => kind === "lighthouse")
+    kindOf(lamp).struck!(lamp, run, 1, 0)
+    return play(run, {}, 3)
+  }
+  const climbUp = (run: Run) => {
+    standAt(run, MAST.x, MAST.y)
+    return play(run, {}, 3)
+  }
+
+  it("has somebody in the crow's nest who sees the light", () => {
+    const run = peaceIn("paperBridge")
+    expect(isFound(light(run))).toBe(false)
+    expect(isFound(climbUp(run))).toBe(true)
+  })
+
+  it("sees nothing while the lamp was never lit", () => {
+    expect(isFound(climbUp(peaceIn("paperBridge")))).toBe(false)
+  })
+})
+
+describe("the sentence without an end", () => {
+  const kneelAt = (run: Run, column: number) => {
+    standAt(run, column * CELL, 13 * CELL)
+    return play(run, { down: true }, 60)
+  }
+
+  it("is glad of a full stop, where it ends", () => {
+    const run = peaceIn("runOn")
+    expect(isFound(kneelAt(run, 5))).toBe(false)
+    expect(isFound(kneelAt(run, 92))).toBe(true)
+  })
+})
+
+describe("the hour that never comes", () => {
+  // Twelve, three, six and nine.
+  const ROUND = [
+    [32, 4],
+    [46, 14],
+    [32, 31],
+    [17, 15],
+  ]
+  const goRound = (run: Run, ways: readonly number[][]) =>
+    ways.flatMap(([column, row]) => {
+      standAt(run, column * CELL, row * CELL)
+      return play(run, {}, 2)
+    })
+
+  it("comes for who goes all the way round with the hand", () => {
+    const run = peaceIn("quarterPast")
+    expect(isFound(goRound(run, ROUND))).toBe(false)
+    expect(isFound(goRound(run, ROUND.slice(0, 1)))).toBe(true)
+  })
+
+  it("doesn't for who goes round against it", () => {
+    const run = peaceIn("quarterPast")
+    const back = [...ROUND, ...ROUND].toReversed()
+    expect(isFound(goRound(run, back))).toBe(false)
+  })
+})
