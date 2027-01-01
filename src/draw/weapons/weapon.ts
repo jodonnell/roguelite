@@ -17,11 +17,13 @@ export type Scene = Readonly<{
 }>
 type Craft = GameEvent & { type: "craft" }
 
-/** A weapon of glass that any hero can hold. */
+/** A weapon of glass, as large as it is in the hand of its hero. */
 export type WeaponLook = Readonly<{
   /** Held at 0, 0 and pointing right, and how far away its tip is. */
   glass: Glass
   length: number
+  /** How large it is in the hand, if not as it is painted. */
+  size?: number
   /** The panes that it leaves behind. */
   bladeLight: readonly string[]
   /** It is thrust and not swung, so its light goes straight ahead. */
@@ -71,18 +73,14 @@ const pointDown = (x: number, foot: number, length: number): Change => {
   }
 }
 
-/** Puts another weapon into the hands of a hero, whose arms are this long. */
-export const armWith = (
-  hero: HeroGlass,
-  look: WeaponLook,
-  arm: number,
-): HeroGlass => {
+/** Puts another weapon into the hands of a hero. */
+export const armWith = (hero: HeroGlass, look: WeaponLook): HeroGlass => {
   const { armed, ...own } = hero
   const base = armed ?? own
   const { other } = base
   return {
-    ...holding(base, look, arm),
-    other: other && { ...other, glass: holding(other.glass, look, arm) },
+    ...holding(base, look),
+    other: other && { ...other, glass: holding(other.glass, look) },
   }
 }
 
@@ -91,6 +89,7 @@ const holding = (
   {
     glass,
     length,
+    size = 1,
     bladeLight,
     isThrust,
     isInFront,
@@ -102,7 +101,6 @@ const holding = (
     heldAs,
     stages,
   }: WeaponLook,
-  arm: number,
 ): HeroGlass => {
   const own: Moves = { ...MOVES, ...hero.moves }
   const { swingOf } = own
@@ -127,24 +125,24 @@ const holding = (
     },
     plunging: { ...own.plunging, ...pointDown(6, PLUNGE_UNDER, long) },
     slammed: { ...own.slammed, ...pointDown(58, SUNK, long) },
-    fallen: layDown(own.fallen, 40, thick * arm),
+    fallen: layDown(own.fallen, 40, thick * size),
   })
   return {
     ...hero,
-    moves: movesWith(length * arm),
+    moves: movesWith(length * size),
     heldAs,
     weaponStages: stages && {
       of: stages.of,
       all: stages.all.map((stage) => ({
         ...stage,
-        moves: movesWith(stage.length * arm),
+        moves: movesWith(stage.length * size),
       })),
     },
     weapon: glass,
     // The lamp hung on its own.
     ...(hero.glow && { glow: { ...hero.glow, lamp: undefined } }),
     weaponLength: length,
-    weaponScale: arm,
+    weaponScale: size,
     weaponLoad: load,
     isThrust,
     isWeaponInFront: isInFront,

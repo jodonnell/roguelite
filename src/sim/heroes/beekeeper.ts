@@ -29,5 +29,4 @@ export const beekeeper: HeroKind = {
     name: "Honey Dipper",
     blurb: "Light and sticky. The bees do the hard part.",
   },
-  hand: { strength: 0.75, tempo: 0.9, arm: 1 },
 }

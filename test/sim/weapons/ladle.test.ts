@@ -10,6 +10,12 @@ const swing = (run: Run) => {
   const events = play(run, { attack: true }, 1)
   return [...events, ...playUntil(run, isFree)]
 }
+/** A step back, and then a lunge right out of that. */
+const answer = (run: Run) => {
+  const events = play(run, { dash: true }, 1)
+  events.push(...playUntil(run, isFree))
+  return [...events, ...swing(run)]
+}
 const typesOf = (events: ReturnType<typeof play>) =>
   events.map(({ type }) => type)
 
@@ -41,17 +47,17 @@ describe("the soup ladle", () => {
   })
 
   it.each(["blot", "chip", "puddle"] as const)(
-    "catches a %s, and serves it with the next swing",
+    "catches a %s, and serves it with her answer",
     (look) => {
       const run = facing()
       shootAt(run, look)
       expect(typesOf(swing(run))).toContain("scoop")
       expect(run.shots).toEqual([])
-      expect(typesOf(swing(run))).toContain("serve")
-      expect(run.shots).toMatchObject([{ look: "soup", isFriendly: true }])
+      expect(typesOf(swing(run))).not.toContain("serve")
+      expect(typesOf(answer(run))).toContain("serve")
       play(run, {}, 60)
       expect(lostBy(run)).toBeGreaterThan(2 * run.stats.damage)
-      swing(run)
+      answer(run)
       expect(run.shots).toEqual([])
     },
   )
@@ -71,16 +77,15 @@ describe("the soup ladle", () => {
       swings += 1
     }
     expect(swings).toBeGreaterThan(1)
-    expect(typesOf(swing(run))).toContain("serve")
+    expect(typesOf(answer(run))).toContain("serve")
     expect(run.hero.soup).toBeLessThan(run.stats.ladleful)
   })
 
-  it("serves what little is in it if up is held, and that hits less hard", () => {
+  it("serves what little is in it too, and that hits less hard", () => {
     const lostWith = (soup: number) => {
       const run = facing()
       run.hero.soup = soup
-      play(run, { attack: true, up: true }, 1)
-      playUntil(run, isFree, { up: true })
+      answer(run)
       expect(run.hero.soup).toBe(0)
       play(run, {}, 60)
       return lostBy(run)
@@ -102,28 +107,12 @@ describe("the soup ladle", () => {
     expect(stepsWith(2)).toBeLessThan(stepsWith(3))
   })
 
-  it("is as light in the blows that are a hero's own", () => {
-    /** How long three blows in a row take, of which the third is the guard's own. */
-    const stepsWith = (soup: number) =>
-      [1, 2, 3].reduce(
-        ({ run, steps }) => {
-          run.hero.soup = soup
-          const { step } = run
-          swing(run)
-          return { run, steps: [...steps, run.step - step] }
-        },
-        { run: facing(), steps: [] as number[] },
-      ).steps
-    const empty = stepsWith(0)
-    stepsWith(3).forEach((steps, i) => expect(empty[i]).toBeLessThan(steps))
-  })
-
   it("flies up to the foe that is nearest, and lands somewhere if there is none", () => {
     const run = wield("ladle", HALL)
     const foe = apart(run, 450)
     foe.y -= 2 * CELL
     run.hero.soup = run.stats.ladleful
-    swing(run)
+    answer(run)
     for (let i = 0; i < 60; i += 1) {
       foe.y = run.hero.y - 2 * CELL
       play(run, {}, 1)
@@ -136,8 +125,7 @@ describe("the soup ladle", () => {
       grid[row] = grid[row].map(() => "empty")
     })
     run.hero.soup = run.stats.ladleful
-    play(run, { attack: true }, 1)
-    playUntil(run, ({ shots }) => shots.length > 0)
+    answer(run)
     playUntil(run, ({ shots }) => shots.length === 0, {}, 300)
   })
 
@@ -149,7 +137,7 @@ describe("the soup ladle", () => {
       foe.health = 10_000
     }
     run.hero.soup = run.stats.ladleful
-    swing(run)
+    answer(run)
     play(run, {}, 60)
     expect(foes.every(({ health }) => health < 10_000)).toBe(true)
     expect(foes[2].health).toBeGreaterThan(foes[0].health)

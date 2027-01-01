@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { isBored } from "@/src/sim/weapons/ways/woodpecker"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, HALL, wield } from "./wield"
@@ -34,32 +35,26 @@ describe("the woodpecker", () => {
     expect(events.map(({ type }) => type)).not.toContain("heroHurt")
   })
 
-  it("gets angrier with every peck that hits, up to a point", () => {
-    // All of his blows are alike.
-    const run = wield("woodpecker", HALL, { hero: "doorward" })
-    const hits = peck(run, 400)
-    const most = Math.max(...hits)
-    expect(hits[1]).toBeGreaterThan(hits[0])
-    expect(most).toBeGreaterThan(2 * hits[0])
-    expect(hits.at(-1)).toBe(most)
-    expect(hits.at(-10)).toBe(most)
+  it("is through after some pecks, and then a front is as good as a back", () => {
+    const run = wield("woodpecker", HALL)
+    const [foe] = run.rooms[run.at].foes
+    foe.facing = -1
+    const hits = peck(run, 120)
+    const { edge } = run.stats
+    expect(hits[0]).toBeLessThan(hits.at(-1) ?? 0)
+    expect(hits.at(-1)).toBeCloseTo(hits[0] * edge)
+    // It doesn't take all day.
+    expect(hits.filter((hit) => hit === hits[0]).length).toBeLessThan(8)
   })
 
-  it("calms down when it hits nothing for a while", () => {
+  it("has to begin anew once the foe was left alone for a while", () => {
     const run = wield("woodpecker", HALL)
-    const [first] = peck(run, 100)
-    play(run, {}, run.stats.streakSteps + 40)
-    expect(peck(run, 60)[0]).toBe(first)
-  })
-
-  it("calms down when the hero is hit", () => {
-    const run = wield("woodpecker", HALL)
-    const [first] = peck(run, 100)
-    run.hero.safeSteps = 0
-    run.rooms[run.at].foes[0].x = run.hero.x
-    playUntil(run, ({ hero }) => hero.move === "hurt")
-    run.hero.safeSteps = 10_000
-    playUntil(run, ({ hero }) => hero.move === "free")
-    expect(peck(run, 60)[0]).toBe(first)
+    const [foe] = run.rooms[run.at].foes
+    foe.facing = -1
+    const [first] = peck(run, 120)
+    expect(isBored(run.hero, foe.id)).toBe(true)
+    play(run, {}, 120)
+    expect(isBored(run.hero, foe.id)).toBe(false)
+    expect(peck(run, 20)[0]).toBe(first)
   })
 })

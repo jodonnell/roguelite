@@ -4,12 +4,12 @@ import { heroes } from "@/src/sim/heroes"
 import type { Stats } from "@/src/sim/stats"
 import type { Levels } from "@/src/sim/upgrades"
 import type { WeaponName } from "@/src/sim/weapons"
-import { ownedWeapons, weaponOf, weaponsOf } from "@/src/sim/weapons/rack"
+import { weaponNames, weaponOf, weaponsOf } from "@/src/sim/weapons/rack"
 import { statsOf } from "@/test/sim/grown"
-import { handsFor, HALL, wield } from "./wield"
+import { HALL, wield } from "./wield"
 
 const held = (weapon: WeaponName, levels: Levels = {}) => {
-  const [hero] = handsFor(weapon)
+  const { hero } = weaponOf(weapon)
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   return {
     own: heroes[hero].stats as Stats,
@@ -18,7 +18,7 @@ const held = (weapon: WeaponName, levels: Levels = {}) => {
 }
 const stepsOf = ({ windup, recovery }: Stats) => windup + recovery
 
-describe.each(ownedWeapons)("the hero with the %s", (weapon) => {
+describe.each(weaponNames)("the hero with the %s", (weapon) => {
   it("stays who it is", () => {
     const { own, now } = held(weapon)
     for (const stat of [
@@ -67,8 +67,8 @@ describe.each(ownedWeapons)("the hero with the %s", (weapon) => {
 
 describe("the weapons of a hero", () => {
   it("are found one after the other, each from a part of its own on", () => {
-    for (const weapon of ownedWeapons) {
-      const [hero] = handsFor(weapon)
+    for (const weapon of weaponNames) {
+      const { hero } = weaponOf(weapon)
       const tiers = weaponsOf(hero).map((name) => weaponOf(name).tier)
       expect(new Set(tiers).size).toBe(tiers.length)
     }

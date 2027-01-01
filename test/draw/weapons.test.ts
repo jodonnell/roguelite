@@ -13,25 +13,24 @@ import { createPoser } from "@/src/draw/pose"
 import { weaponLooks } from "@/src/draw/weapons"
 import { armWith } from "@/src/draw/weapons/weapon"
 import { blowStats, swingPhase } from "@/src/sim/hero"
-import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
+import type { WeaponName } from "@/src/sim/weapons"
+import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
 import { play } from "@/test/sim/play"
-import { EMPTY, handsFor, wield } from "@/test/sim/weapons/wield"
+import { EMPTY, wield } from "@/test/sim/weapons/wield"
 
-const names = Object.keys(weapons) as WeaponName[]
-const pairs = names.flatMap((weapon) =>
-  handsFor(weapon).map((hero) => [weapon, hero] as const),
+const pairs = weaponNames.map(
+  (weapon) => [weapon, weaponOf(weapon).hero] as const,
 )
 /** The lead around the glass is about this wide. */
 const LEAD = 8
 
 const follow = (weapon: WeaponName, hero: HeroName) => {
-  const { arm } = heroes[hero].hand
-  const glass = armWith(heroLooks[hero], weaponLooks[weapon], arm)
+  const glass = armWith(heroLooks[hero], weaponLooks[weapon])
   const { scale, hip } = anatomyOf(glass)
   const moves = { ...MOVES, ...glass.moves }
-  const run = wield(weapon, EMPTY, { hero })
+  const run = wield(weapon, EMPTY)
   // A plain blow with it, as each blow of the hero's own differs from that.
   run.stats.ownAttack = null
   const poser = createPoser<HeroNumber>(standingAs(moves), ["weaponTurn"])
@@ -123,9 +122,9 @@ describe.each(pairs)("the %s in the hands of the %s", (weapon, hero) => {
   })
 })
 
-it("is seen to go up with the bellguard's own attack as well", () => {
-  const { run, glass, phase, placeOf, step } = follow("sloth", "bellguard")
-  run.stats.ownAttack = "bellguard"
+it("is seen to go up with the angler's own attack as well", () => {
+  const { run, glass, phase, placeOf, step } = follow("sloth", "angler")
+  run.stats.ownAttack = "angler"
   for (let i = 0; i < 20; i += 1) step()
   step({ attack: true, up: true })
   while (phase() !== "active") step()

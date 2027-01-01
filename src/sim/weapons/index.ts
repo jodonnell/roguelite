@@ -4,8 +4,10 @@ import { dachshund } from "./dachshund"
 import { fiddle } from "./fiddle"
 import { gong } from "./gong"
 import { ladle } from "./ladle"
+import { net } from "./net"
 import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
+import { rollingPin } from "./rollingPin"
 import { sloth } from "./sloth"
 import { smoker } from "./smoker"
 import { steeple } from "./steeple"
@@ -24,8 +26,10 @@ export const weapons = {
   fiddle,
   gong,
   ladle,
+  net,
   pancake,
   pretzel,
+  rollingPin,
   sloth,
   smoker,
   steeple,

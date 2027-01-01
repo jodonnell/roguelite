@@ -15,7 +15,6 @@ import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import { heroOf, isAtHome } from "./upgrades/tree"
 import type { Upgrade } from "./upgrades/upgrade"
 import { type WeaponName, weapons } from "./weapons"
-import type { Weapon } from "./weapons/weapon"
 import { layDown, wield } from "./weapons/wield"
 
 export type Heir = Readonly<{
@@ -216,9 +215,7 @@ export const freshStats = ({ heir, levels, weapon, gear, deeds }: Run): Stats =>
  * What the hero of a run is by itself, whatever it has found. A knack is as strong
  * as this, so that a weapon makes it neither stronger nor weaker.
  */
-export const ownStats = ({ weapon, stats, heir, levels }: Run): Stats => {
+export const ownStats = ({ weapon, stats, heir }: Run): Stats => {
   if (!weapon) return stats
-  const { change }: Weapon = weapons[weapon]
-  if (!change) return statsOf(heir, levels)
   return layDown(heroes[heir.hero], weapons[weapon], stats)
 }

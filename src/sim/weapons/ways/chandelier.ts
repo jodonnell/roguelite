@@ -45,9 +45,6 @@ const HANGS = 62
 const DEEP = 22
 /** It hangs nearer to the hero the slower it is. */
 const NEAREST = 0.4
-/** From this part of its speed on it carries the hero, who falls no faster than this. */
-const CARRIES = 0.8
-const CARRIED = 8
 /** A wall is looked for this often along the chain. */
 const STEP = 10
 const FULL = Math.PI * 2
@@ -55,10 +52,8 @@ const FULL = Math.PI * 2
 export const partOf = ({ spin }: Pick<ChandelierCraft, "spin">) =>
   Math.min(1, Math.abs(spin) / FASTEST)
 
-/** Whether it is held tight just now: to go down with, or as a millstone. */
-export const isInHand = ({ move, knack }: Hero) =>
-  move === "plunge" ||
-  (move === "knack" && knack?.of === "miller" && knack.turning !== null)
+/** Whether it is held tight just now, to go down with. */
+export const isInHand = ({ move }: Hero) => move === "plunge"
 
 /** The middle of it, from the feet of the hero. */
 export const lampAt = (
@@ -156,7 +151,6 @@ export const chandelier: Way<ChandelierCraft> = {
       state.spin *= AFTER.wall
     }
     state.isAtWall = state.slack > 0
-    if (part > CARRIES && !hero.isGrounded) hero.vy = Math.min(hero.vy, CARRIED)
     if (Math.abs(state.spin) < HURTS_FROM) return
     const box = boxAt(x, y)
     cutShots(run, box)

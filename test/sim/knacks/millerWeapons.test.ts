@@ -4,13 +4,12 @@ import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { heftOf } from "@/src/sim/stone"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
+import type { WeaponName } from "@/src/sim/weapons"
+import { weaponsOf } from "@/src/sim/weapons/rack"
 import { play, playUntil } from "@/test/sim/play"
 import { apart, EMPTY, HALL, lostBy, wield } from "@/test/sim/weapons/wield"
 
-const names = Object.keys(weapons) as WeaponName[]
-const armed = (weapon: WeaponName, picture = EMPTY) =>
-  wield(weapon, picture, { hero: "miller" })
+const armed = (weapon: WeaponName, picture = EMPTY) => wield(weapon, picture)
 const knackOf = ({ hero }: Run): MillerKnack => {
   if (hero.knack?.of !== "miller") throw new Error("This is no miller")
   return hero.knack
@@ -19,7 +18,7 @@ const isTurning = (run: Run) =>
   run.hero.move === "knack" && knackOf(run).turning !== null
 const HOLD: Partial<Input> = { spell: true }
 
-describe.each(names)("the miller with the %s", (weapon) => {
+describe.each(weaponsOf("miller"))("the miller with the %s", (weapon) => {
   it("turns it for as long as the key is held", () => {
     const run = armed(weapon)
     playUntil(run, isTurning, HOLD, 80)
@@ -50,26 +49,29 @@ describe.each(names)("the miller with the %s", (weapon) => {
   })
 })
 
-it("lights flour with a pretzel that flies through it", () => {
-  const run = armed("pretzel")
+/** A handful of flour hangs there, and then he strikes, and holds that for so long. */
+const lights = (weapon: WeaponName, holds: number, heat = 0) => {
+  const run = armed(weapon)
   play(run, { spell: true }, 1)
   play(run, {}, 30)
-  play(run, { attack: true }, 1)
+  const { craft } = run.hero
+  if (craft?.of === "pancake") craft.heat = heat
+  play(run, { attack: true }, holds)
   const events = play(run, {}, 60)
-  expect(events.some((e) => e.type === "knack" && e.what === "boom")).toBe(true)
+  return events.some((e) => e.type === "knack" && e.what === "boom")
+}
+
+it("lights flour with a pancake that is hot, and not with a cold one", () => {
+  expect(lights("pancake", 1, 1)).toBe(true)
+  expect(lights("pancake", 1)).toBe(false)
 })
 
-it("has nothing to turn while the pretzel is gone", () => {
-  const run = armed("pretzel")
-  play(run, { attack: true }, 1)
-  playUntil(run, ({ hero }) => hero.thrown !== null)
-  play(run, { spell: true }, 16)
-  expect(run.hero.thrown).not.toBeNull()
-  expect(isTurning(run)).toBe(false)
+it("lights flour with the pin that rolls through it", () => {
+  expect(lights("rollingPin", 90)).toBe(true)
 })
 
 it("throws flour into a stone that turns by the other key", () => {
-  const run = armed("woodpecker")
+  const run = armed("pancake")
   playUntil(run, isTurning, { spell: true }, 80)
   const { thrown } = knackOf(run)
   play(run, { spell: true, attack: true }, 20)
@@ -78,11 +80,14 @@ it("throws flour into a stone that turns by the other key", () => {
 })
 
 it("grinds flour by how hard he hits, and not by how often", () => {
-  const run = armed("woodpecker", HALL)
+  const run = armed("pancake", HALL)
   apart(run, 10)
   knackOf(run).handfuls = 0
   const { health } = run.rooms[run.at].foes[0]
-  play(run, { attack: true }, 40)
+  for (let i = 0; i < 2; i += 1) {
+    play(run, { attack: true }, 1)
+    play(run, {}, 40)
+  }
   expect(run.rooms[run.at].foes[0].health).toBeLessThan(health)
   expect(knackOf(run).handfuls).toBeLessThan(HANDFULS - 1)
 })

@@ -3,7 +3,7 @@ import { draw, type Keeper } from "@/src/sim/random"
 import type { Levels } from "@/src/sim/upgrades"
 import { isAtHome } from "@/src/sim/upgrades/tree"
 import type { WeaponName } from "@/src/sim/weapons"
-import { ownedWeapons, tierOf, weaponOf } from "@/src/sim/weapons/rack"
+import { weaponNames, tierOf, weaponOf } from "@/src/sim/weapons/rack"
 import type { Item } from "./index"
 import { PRICES } from "./wardrobe"
 
@@ -40,7 +40,7 @@ export const isToMake = ({ prints, has }: Arms, name: WeaponName): boolean =>
 
 /** What there is enough gold for now, each taken alone. */
 export const affordableWeapons = ({ gold, arms }: Buyer): WeaponName[] =>
-  ownedWeapons.filter(
+  weaponNames.filter(
     (name) => isToMake(arms, name) && weaponPrice(name) <= gold,
   )
 
@@ -55,7 +55,7 @@ export const buyWeapon = (buyer: Buyer, name: WeaponName): boolean => {
 /** Has its hero set out with it from now on. */
 export const takeWeapon = ({ has, held }: Arms, name: WeaponName): boolean => {
   const { hero } = weaponOf(name)
-  if (!hero || !has.includes(name)) return false
+  if (!has.includes(name)) return false
   held[hero] = name
   return true
 }
@@ -97,7 +97,7 @@ export const drawWeapon = (
   { part, hero, levels, known }: Finder,
 ): WeaponPrint | null => {
   if (draw(keeper, ODDS) !== 0) return null
-  const from = ownedWeapons
+  const from = weaponNames
     .filter((name) => !known.includes(name) && tierOf(name) <= part)
     .flatMap((name) => {
       const { hero: of } = weaponOf(name)

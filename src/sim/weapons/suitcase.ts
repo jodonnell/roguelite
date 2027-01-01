@@ -7,7 +7,7 @@ export const suitcase: Weapon = {
   hero: "warhorse",
   tier: 1,
   change: ({ damage, reach }) => ({
-    damage: damage * 0.9,
+    damage: damage * 1.02,
     // It is no lance, and has to be near for everything.
     reach: Math.round(reach * 0.78),
     way: "suitcase",

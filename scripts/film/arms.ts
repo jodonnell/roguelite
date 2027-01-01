@@ -6,7 +6,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
-import { ownedWeapons, weaponOf } from "@/src/sim/weapons/rack"
+import { weaponNames, weaponOf } from "@/src/sim/weapons/rack"
 import type { Scene } from "./scenes"
 
 /*
@@ -71,6 +71,69 @@ const ALL: Readonly<
     }),
     steps: 180,
   },
+  sloth: {
+    press: (at) => ({
+      up: at < 90 || during(at, 128, 150),
+      attack: at === 14 || at === 134,
+      right: during(at, 30, 120),
+      jump: during(at, 92, 110),
+    }),
+    steps: 200,
+  },
+  net: {
+    press: (at) => ({ attack: [14, 62, 112, 160].includes(at) }),
+    steps: 200,
+  },
+  windupKey: {
+    press: (at) => ({
+      attack: [10, 44, 78, 150].includes(at),
+      spell: at === 112,
+      left: during(at, 118, 140),
+    }),
+    steps: 220,
+  },
+  dachshund: { press: (at) => ({ attack: taps(10, 260, 24)(at) }), steps: 270 },
+  fiddle: {
+    press: (at) => ({
+      attack: [14, 50, 86, 130, 160, 190].includes(at),
+      up: during(at, 12, 40) || during(at, 158, 180),
+      down: during(at, 48, 76) || during(at, 128, 150),
+    }),
+    steps: 220,
+  },
+  chandelier: {
+    press: (at) => ({ attack: taps(10, 150, 20)(at) }),
+    steps: 200,
+  },
+  weathercock: {
+    press: (at) => ({
+      attack: [14, 44, 74, 110].includes(at),
+      up: during(at, 108, 130),
+    }),
+  },
+  ladle: {
+    press: (at) => ({
+      attack: [10, 40, 70, 112].includes(at),
+      dash: at === 100,
+    }),
+    steps: 190,
+  },
+  pretzel: {
+    press: (at) => ({ attack: [14, 90].includes(at), dash: at === 76 }),
+    steps: 180,
+  },
+  woodpecker: {
+    press: (at) => ({ right: at < 6, attack: during(at, 8, 140) }),
+    steps: 170,
+  },
+  pancake: {
+    press: (at) => ({ attack: taps(14, 200, 46)(at) }),
+    steps: 220,
+  },
+  rollingPin: {
+    press: (at) => ({ attack: during(at, 10, 62) || during(at, 120, 134) }),
+    steps: 200,
+  },
   clapper: {
     press: (at) => ({
       attack: taps(14, 60, 24)(at) || during(at, 80, 128),
@@ -85,7 +148,7 @@ const AWAY: Partial<Record<HeroName, readonly number[]>> = {
 
 export const filmsOfArms = ({ inRoom, alone, put }: Tools) => {
   const filmOf = (weapon: WeaponName) => () => {
-    const hero = weaponOf(weapon).hero ?? "bellguard"
+    const hero = weaponOf(weapon).hero
     return inRoom({
       hero,
       stage(run) {
@@ -105,6 +168,6 @@ export const filmsOfArms = ({ inRoom, alone, put }: Tools) => {
     })
   }
   return Object.fromEntries(
-    ownedWeapons.map((weapon) => [`arms-${weapon}`, filmOf(weapon)]),
+    weaponNames.map((weapon) => [`arms-${weapon}`, filmOf(weapon)]),
   )
 }

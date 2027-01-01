@@ -1,11 +1,10 @@
 import { Container, Graphics } from "pixi.js"
-import { heroes, type HeroName } from "@/src/sim/heroes"
+import type { HeroName } from "@/src/sim/heroes"
 import { isLarge, LARGE } from "@/src/sim/finds/tableForOne"
 import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
-import { weaponOf } from "@/src/sim/weapons/rack"
 import { placeOf } from "./between"
 import { isInHeap } from "./heap"
 import { type Dress, dressOf } from "./gear/dressed"
@@ -37,12 +36,8 @@ export const drawHero = (
 /** A hero with this in its hand, or its own weapon. */
 const withWeapon = (name: HeroName, weapon: WeaponName | null): HeroGlass => {
   const own = heroLooks[name]
-  return weapon ? armWith(own, weaponLooks[weapon], armOf(name, weapon)) : own
+  return weapon ? armWith(own, weaponLooks[weapon]) : own
 }
-
-/** How large it is in its hand. What was made for a hero fits as it is. */
-const armOf = (hero: HeroName, weapon: WeaponName) =>
-  weaponOf(weapon).hero ? 1 : heroes[hero].hand.arm
 
 const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = Omit<HeroFigure, "rim"> &

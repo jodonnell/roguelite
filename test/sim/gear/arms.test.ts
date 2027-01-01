@@ -12,7 +12,7 @@ import {
 import { PIECE_FALLS, placePieces } from "@/src/sim/gear/ground"
 import { createLegacy, endRun } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
-import { ownedWeapons, tierOf, weaponOf } from "@/src/sim/weapons/rack"
+import { weaponNames, tierOf, weaponOf } from "@/src/sim/weapons/rack"
 import { newRun, play } from "@/test/sim/play"
 import { inField, lie } from "./dress"
 
@@ -47,7 +47,7 @@ describe("the blueprint of a weapon", () => {
     }
     const keeper = { random: 5 }
     for (let i = 0; i < 50; i += 1) {
-      const known = ownedWeapons
+      const known = weaponNames
       const finder = { part: LAST_PART, levels: {}, known }
       expect(drawWeapon(keeper, { ...finder, hero: "bellguard" })).toBe(null)
     }

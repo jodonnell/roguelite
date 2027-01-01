@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
-import { statsOf } from "@/test/sim/grown"
 import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
 import { launch } from "@/src/sim/shots"
 import type { Input } from "@/src/sim/input"
 import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
-import { type WeaponName, weapons } from "@/src/sim/weapons"
 import type { Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "@/test/sim/play"
 
@@ -34,7 +32,7 @@ const plant = (run: Run, keys: Partial<Input> = {}) => {
 }
 
 /** The fireflies fly at a swing with what she has found, and here with nothing else. */
-const SWINGS = { isFound: true, ownAttack: null }
+const SWINGS = { way: "fiddle", ownAttack: null } as const
 
 const HALL = `
 ################################
@@ -255,19 +253,6 @@ describe("the fireflies", () => {
     expect(restAfter({})).toBeGreaterThan(0)
     expect(restAfter({ attack: true })).toBe(0)
   })
-
-  it.each(Object.keys(weapons) as WeaponName[])(
-    "fly out at a swing with the %s as well",
-    (weapon) => {
-      const run = withFoes(NEAR, SWINGS)
-      run.weapon = weapon
-      run.stats = statsOf(run.heir, {}, { weapon })
-      plant(run)
-      const events = sendOut(run)
-      expect(tells(events, "send")).toBe(true)
-      expect(run.stats.fireflyDamage).toBe(heroes.foxglove.stats.fireflyDamage)
-    },
-  )
 
   it("break the jars on their way", () => {
     const run = witchIn(HALL.replace("@......", "@...o.."), SWINGS)

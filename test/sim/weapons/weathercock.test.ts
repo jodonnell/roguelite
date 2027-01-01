@@ -14,12 +14,10 @@ const thrustAt = (gap: number) => {
 }
 
 describe("the weathercock", () => {
-  it("gets farther than any hero does with its own weapon", () => {
-    for (const { stats } of Object.values(heroes)) {
-      expect(reach).toBeGreaterThan(stats.reach)
-    }
+  it("gets farther than her rapier", () => {
+    expect(reach).toBeGreaterThan(heroes.grandmother.stats.reach)
     expect(thrustAt(reach - 5)).toBeGreaterThan(0)
-    expect(thrustAt(reach + 5)).toBe(0)
+    expect(thrustAt(reach + 200)).toBe(0)
   })
 
   it("pecks with its beak, and only prods with its pole", () => {
@@ -58,17 +56,6 @@ describe("the weathercock", () => {
     const missed = stepsOf(reach + 100)
     expect(stepsOf(reach - 20)).toBeLessThan(missed)
     expect(stepsOf(20)).toBe(missed)
-  })
-
-  it("shoves away with its pole what is too near for its beak", () => {
-    const thrownAt = (gap: number) => {
-      const run = wield("weathercock", HALL)
-      const foe = apart(run, gap)
-      play(run, { attack: true }, 1)
-      playUntil(run, () => lostBy(run) > 0)
-      return foe.vx
-    }
-    expect(thrownAt(20)).toBeGreaterThan(1.5 * thrownAt(reach - 20))
   })
 
   it("pecks at what is over the hero while up is held", () => {

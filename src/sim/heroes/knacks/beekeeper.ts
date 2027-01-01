@@ -43,7 +43,7 @@ const STING_EVERY = 24
 const FIRST_DAMAGE = 1.8
 const FIRST_PUSH = 0.25
 /** In a chord each only stings once, and stays as long as it takes to call for a lift. */
-const CHORD_DAMAGE = 2.2
+const CHORD_DAMAGE = 2
 const CHORD_STAYS = 14
 
 const OUT_SPEED = 21
