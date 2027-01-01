@@ -11,6 +11,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import type { Scene } from "./scenes"
+import { against } from "./warhorse"
 
 /*
  * The grandmother with her yarn: played key by key among foes that are awake.
@@ -33,6 +34,8 @@ type Take = Readonly<{
   health?: number
   beats?: readonly Beat[]
   steps?: number
+  /** In which column she stands. */
+  column?: number
 }>
 
 const begin = (room: RoomName, finds: readonly FindName[]) => {
@@ -52,10 +55,11 @@ const played = ({
   health,
   beats = [],
   steps = 150,
+  column = 30.5,
 }: Take): Scene => {
   const run = begin("bookStairs", finds)
   const { hero } = run
-  const [x, y] = [30.5 * CELL, 34 * CELL]
+  const [x, y] = [column * CELL, 34 * CELL]
   Object.assign(hero, { x, wasX: x, y, wasY: y, facing: 1, isGrounded: true })
   if (health) hero.health = health
   const room = run.rooms[run.at]
@@ -147,6 +151,27 @@ export const grandmotherFilms: Readonly<Record<string, () => Scene>> = {
       beats: [tap(10, X), tap(50, V), tap(95, V)],
       steps: 180,
     }),
+  // She steps out of a blow and answers it, and then steps back from nobody.
+  "granny-answers": () =>
+    played({
+      foes: [["candleback", 2, 400]],
+      isCalm: false,
+      beats: [tap(32, C), tap(42, X), tap(150, C), tap(160, X)],
+      steps: 210,
+    }),
+  "granny-swings": () =>
+    played({
+      column: 23,
+      beats: [
+        [10, 30, { up: true, right: true }],
+        [30, 10, { jump: true }],
+        [39, 62, { up: true, right: true, spell: true }],
+        [101, 30, { right: true }],
+      ],
+      steps: 140,
+    }),
+  "granny-crab": against("grandmother", "bellChamber", 0),
+  "granny-pair": against("grandmother", "organLoft", 1),
   "granny-fight": () =>
     played({
       foes: [
