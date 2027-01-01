@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/bees/bee"
-import { DIZZY_STEPS, HEARS } from "@/src/sim/heroes/knacks/bees/bee"
+import { HEARS } from "@/src/sim/heroes/knacks/bees/bee"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -121,21 +121,15 @@ describe("the bees that guard her", () => {
     expect(knackOf(run).honey[foe.id] ?? 0).toBeLessThanOrEqual(run.step)
   })
 
-  it("lie dizzy after that, and can't be picked up at once", () => {
+  it("tumble on past whoever it was, so she has to get by it to fetch them", () => {
     const { run, foe } = honeyed()
     hit(run, foe)
     playUntil(run, () => count(run, "down") === 3)
-    const isPicked = () =>
-      whatOf(
-        playUntil(run, () => {
-          const down = knackOf(run).bees.find(({ task }) => task === "down")
-          run.hero.x = down?.x ?? run.hero.x
-          return count(run, "down") < 3
-        }),
-      ).includes("picked")
-    const from = run.step
-    expect(isPicked()).toBe(true)
-    expect(run.step - from).toBeGreaterThan(DIZZY_STEPS)
+    play(run, {}, 40)
+    const way = Math.sign(foe.x - run.hero.x)
+    const down = knackOf(run).bees.filter(({ task }) => task === "down")
+    expect(down).toHaveLength(3)
+    for (const { x } of down) expect((x - foe.x) * way).toBeGreaterThan(0)
   })
 
   it("send home whoever was at it already, before it is swatted", () => {

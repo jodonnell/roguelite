@@ -68,8 +68,6 @@ const LOST_STEPS = 6
 export const HONEY_STEPS = 110
 /** How much harder they sting where there is honey. */
 export const HONEYED = 2
-/** So long those lie dizzy who have struck back, before she can pick them up. */
-export const DIZZY_STEPS = 90
 /** How sharply a bee turns to where it wants to be. */
 const TURN = 0.22
 const THERE_WITHIN = 34

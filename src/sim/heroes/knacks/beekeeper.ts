@@ -8,7 +8,6 @@ import {
   type Bee,
   type BeekeeperKnack,
   createBees,
-  DIZZY_STEPS,
   flyTo,
   hasHoney,
   HONEYED,
@@ -170,15 +169,17 @@ const comeDown = (state: BeekeeperKnack, run: Run, bee: Bee, foe: Foe) => {
   }
 }
 
-/** All that are cross strike as one, and that is all that they had. */
+/**
+ * All that are cross strike as one, and tumble on past their foe. So she has to get by it
+ * to be guarded again soon, and whoever stands and waits goes without.
+ */
 const avenge = (state: BeekeeperKnack, run: Run, foe: Foe) => {
   const all = state.bees.filter((bee) => bee.isCross && bee.foe === foe.id)
   const damage = run.stats.beeDamage * CROSS_DAMAGE * all.length
   const way = all[0].vx < 0 ? -1 : 1
   all.forEach((bee, i) => {
     setTask(bee, "down")
-    bee.taskSteps = -DIZZY_STEPS
-    bee.vx = -way * (3 + i * 2)
+    bee.vx = way * (5 + i * 3)
     bee.vy = -10 + i * 2
   })
   tell(run, "avenged", middleOf(foe), 0.5)
