@@ -9,7 +9,7 @@ Nobody has felt or heard any of this: only bots have played it.
 1. A charge through Huffkin and Treble did nothing: both blows were muffled. Now it knocks their heads together. They quarrel,
    both are open, and the horse comes back at them. They don't fall for it twice in a row.
 2. At a gallop it was a chess piece on wheels. Now it gallops on all four legs, with a back, a cloth and an empty saddle.
- 3. It had no answer of its own to the Tallboyar and the Hundredwight. Now its hooves in a leap answer what a plunge answers:
+3. It had no answer of its own to the Tallboyar and the Hundredwight. Now its hooves in a leap answer what a plunge answers:
    a drawer that is about to shut, his grabbing cuff, Huffkin full of breath. A gallop that lands in the free pan of the
    scales throws the Hundredwight over, as a plunge does.
 
