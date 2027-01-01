@@ -11,7 +11,6 @@ import { ATTACKS, crossAt, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
 import {
   clerkOf,
   hear,
-  isLeaning,
   SENTENCE,
   SENTENCE_STEPS,
   setClerk,
@@ -116,16 +115,19 @@ describe("the Stenotaph", () => {
     expect(stenotaph.health - him(run).health).toBeLessThan(25)
   })
 
-  it.each(NAMES)("rocks when the blow of a %s comes back to him", (hero) => {
-    const run = facingHim(hero)
-    strikeAndGo(run, -NEAR)
-    const { health } = him(run)
-    const heard = told(untilHeard(run))
-    expect(heard).toContain("caught")
-    expect(health - him(run).health).toBeGreaterThan(20)
-  })
+  it.each(NAMES)(
+    "leans over when the blow of a %s comes back to him",
+    (hero) => {
+      const run = facingHim(hero)
+      strikeAndGo(run, -NEAR)
+      const { health } = him(run)
+      const heard = told(untilHeard(run))
+      expect(heard).toContain("caught")
+      expect(health - him(run).health).toBeGreaterThan(20)
+    },
+  )
 
-  it("is open to every blow while he rocks, and then stands again", () => {
+  it("is open to every blow while he leans over, and then stands again", () => {
     const run = facingHim()
     strikeAndGo(run, -NEAR)
     untilHeard(run)
@@ -147,8 +149,8 @@ describe("the Stenotaph", () => {
     return run
   }
 
-  it("leans over if he is caught in the middle of something, and is open for longer", () => {
-    const [rocking, leaning] = [false, true].map((isBusy) => {
+  it("is open for as long and as wide, whatever caught him", () => {
+    const [waiting, busy] = [false, true].map((isBusy) => {
       const run = catchHim(isBusy)
       const { health } = him(run)
       hurtFoe(run, him(run), 20, 1, { kind: "swing" })
@@ -160,8 +162,7 @@ describe("the Stenotaph", () => {
       })
       return { steps, lost }
     })
-    expect(leaning.steps).toBeGreaterThan(1.5 * rocking.steps)
-    expect(leaning.lost).toBeGreaterThan(1.5 * rocking.lost)
+    expect(busy).toEqual(waiting)
   })
 
   it("writes nothing down once he has lost the page", () => {
@@ -219,14 +220,12 @@ describe("the Stenotaph", () => {
     return health - him(run).health
   }
 
-  it("tips over further with each word of a whole sentence", () => {
+  it("hears a whole sentence while he leans over", () => {
     const run = facingHim()
     const first = feels(run)
-    expect(isLeaning(him(run))).toBe(false)
     for (let i = 1; i < SENTENCE; i += 1) {
       play(run, {}, 12)
       expect(feels(run)).toBeCloseTo(first)
-      expect(isLeaning(him(run))).toBe(true)
     }
     // Nobody makes him listen for longer than that.
     play(run, {}, 12)
