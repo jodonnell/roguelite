@@ -57,6 +57,8 @@ export const soundsOfPages: Sounds = {
     chimes(synth, ["D4", "A4", "E5"], 0.14, 0.17, 1.2)
     const door = { attack: 0.3, length: 0.4, loud: 0.2 }
     noise(synth, { filter: "lowpass", from: 300, to: 1100, ...door })
+    // And the front door falls shut behind whoever came in.
+    thump(later(synth, 0.5), 72, 0.34, 0.26)
   },
   paused(synth, { isPaused }) {
     const [from, to] = isPaused ? [587, 392] : [392, 587]
