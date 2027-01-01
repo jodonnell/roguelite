@@ -38,6 +38,8 @@ export const say = (
   return made
 }
 
+/** So much narrower each try is. */
+const STEP = 12
 /** Makes lines about as long as each other, so that no word is left alone. */
 const balance = (text: Text, wrap: number) => {
   const linesAt = (width: number) => {
@@ -45,9 +47,16 @@ const balance = (text: Text, wrap: number) => {
     return CanvasTextMetrics.measureText(text.text, text.style).lines.length
   }
   const count = linesAt(wrap)
-  let width = wrap
-  while (count > 1 && linesAt(width - 12) === count) width -= 12
-  text.style.wordWrapWidth = width
+  // Narrower by so many steps it still fits, and by so many no longer. It is halved each
+  // time, as measuring takes long.
+  let fits = 0
+  let breaks = count > 1 ? Math.ceil(wrap / STEP) : 1
+  while (breaks - fits > 1) {
+    const steps = Math.floor((fits + breaks) / 2)
+    if (linesAt(wrap - steps * STEP) === count) fits = steps
+    else breaks = steps
+  }
+  text.style.wordWrapWidth = wrap - fits * STEP
 }
 
 /** Makes words smaller if they are longer than this. */

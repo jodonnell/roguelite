@@ -156,6 +156,8 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 /** So fast it goes back, and what it does there, as a part of a blow. */
 const BATTED_SPEED = 23
 const BATTED: Partial<Record<ShotLook, number>> = {
+  boot: 1.5,
+  slipper: 1.5,
   honk: 1,
   mothball: 1.2,
   ounce: 0.8,

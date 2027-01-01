@@ -165,29 +165,27 @@ export const createDemoStage = (
   })
   view.visible = false
 
-  let now: {
+  type Shown = Readonly<{
     name: UpgradeName
     level: number
     demo: Demo
     inputs: ReturnType<typeof inputsOf>
-    run: Run
-    at: number
-  } | null = null
+  }>
+  let now: (Shown & { run: Run; at: number }) | null = null
 
-  const begin = () => {
-    if (!now) return
-    now.run = beginOf(now.name, now.level, now.demo)
-    now.at = 0
+  const begin = (shown: Shown) => {
+    const { name, level, demo } = shown
+    const run = beginOf(name, level, demo)
+    now = { ...shown, run, at: 0 }
     effects.clear()
     for (const child of ground.removeChildren()) {
       child.destroy({ children: true })
     }
-    const { name, run } = now
     const floor = floors.get(name) ?? floorsOf(run.rooms[run.at])
     floors.set(name, floor)
     ground.addChild(createPart(floor).view)
-    hero.step(now.run)
-    foes.step(now.run)
+    hero.step(run)
+    foes.step(run)
   }
 
   return {
@@ -201,9 +199,7 @@ export const createDemoStage = (
         return false
       }
       if (now?.name === name && now.level === level) return true
-      const run = beginOf(name, level, demo)
-      now = { name, level, demo, inputs: inputsOf(demo.beats), run, at: 0 }
-      begin()
+      begin({ name, level, demo, inputs: inputsOf(demo.beats) })
       return true
     },
     draw(steps: number) {
@@ -211,7 +207,7 @@ export const createDemoStage = (
       for (let i = 0; i < steps; i += 1) {
         const { demo, inputs } = now
         now.at += 1
-        if (now.at >= inputs.length) begin()
+        if (now.at >= inputs.length) begin(now)
         const { run, at } = now
         stepRun(run, inputs[at])
         demo.happens?.[at]?.(run)

@@ -53,6 +53,8 @@ const PAST_CORNER = 80
 const STIFF = 0.0072
 const STIFF_IN_FIGHT = 0.0036
 const SCALE_SPEED = 0.022
+/** Who runs away is looked at so many steps ahead, or the soft camera would lose him. */
+const FLEES_AHEAD = 20
 
 /** Scales, by how much room there is around the hero. */
 const HALL_SCALE = 0.86
@@ -69,6 +71,11 @@ const LEAN_SPEED = 0.035
 
 const clamp = (value: number, from: number, to: number) =>
   from > to ? (from + to) / 2 : Math.max(from, Math.min(to, value))
+
+const placeOfFoe = (foe: Foe): Place => {
+  const { x, y } = middleOf(foe)
+  return { x: foe.flight ? x + foe.vx * FLEES_AHEAD : x, y }
+}
 
 type Size = Readonly<{ width: number; height: number }>
 export const sizeOfRoom = (grid: Grid): Size => ({
@@ -259,7 +266,7 @@ export const createCamera = () => {
       }
       return { ...loose, scale, isFight: false }
     }
-    const all = [hero, ...near.map(middleOf)]
+    const all = [hero, ...near.map(placeOfFoe)]
     const across = all.map(({ x }) => x)
     const down = all.map(({ y }) => y)
     const left = Math.min(...across)

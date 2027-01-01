@@ -24,6 +24,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
+import { boxesInstead, worthOfFall, worthOfProp } from "./chase"
 import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
@@ -242,7 +243,7 @@ const TRICKS_WITHIN = 760
 /** It is in so much more of a hurry as it runs from the hunter. */
 const FLIGHT_HASTE = 3
 /** What lords send out that does more to themselves. */
-const SENT_BACK: readonly ShotLook[] = ["clapper", "honk"]
+const SENT_BACK: readonly ShotLook[] = ["clapper", "honk", "boot", "slipper"]
 /** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
@@ -672,7 +673,7 @@ export const createBot = (
         const seen = sight.foes.find((foe) => foe.id === id)
         if (!seen) return []
         const instead = strikeAt(run, seen)
-        return instead ? [instead] : boxesOf(seen)
+        return instead ? [instead] : (boxesInstead(run, seen) ?? boxesOf(seen))
       })
       // From some places it just gets there, or the foe comes nearer.
       for (const slack of [0, 40, 160]) {
@@ -865,6 +866,7 @@ export const createBot = (
           foe.mood !== "rest" &&
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
+        if (stops) worth += worthOfFall(foe, box) * soon
         if (isAnswer) worth += ANSWER_WORTH * soon
         if (level.isTaught && foe.attack === "baits") worth -= BITTEN
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
@@ -893,6 +895,12 @@ export const createBot = (
         hasRung = true
         const isItsWay = (crab.x - hero.x) * hero.facing > 0
         if (isItsWay) worth += HOUSE_WORTH * (1 - t / 130)
+      }
+      const fall =
+        stops && !hasRung ? worthOfProp(run, sight?.foes ?? [], box) : 0
+      if (fall > 0) {
+        hasRung = true
+        worth += fall * (1 - t / 130)
       }
       const lit = lamp(hero.facing)
       if (lit && stops && !hasRung && overlaps(box, lit)) {

@@ -69,6 +69,16 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     bar(synth, { pitch: 330, length: 0.18, loud: 0.3 })
     jingle(synth, 4, 0.12, 0.05)
   },
+  /** A heel, and then the rest of it. */
+  boot(synth) {
+    thump(synth, 130, 0.4)
+    knock(synth, { pitch: 300, after: 0.07, loud: 0.2 })
+  },
+  /** It has a heel of glass. */
+  slipper(synth) {
+    bar(synth, { pitch: 988, length: 0.1, loud: 0.24 })
+    knock(synth, { pitch: 420, after: 0.05, loud: 0.16 })
+  },
   slate: (synth) =>
     bar(synth, { pitch: vary(740, 0.08), length: 0.06, loud: 0.3 }),
   down: (synth) => flap(synth, { pitch: 900, loud: 0.13, length: 0.06 }),

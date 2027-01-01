@@ -94,6 +94,20 @@ export const bells: Sounds = {
   },
   "foesBell rings": (synth) =>
     bell(synth, { pitch: pitchOf("D3"), length: 2.6, loud: 0.62, bent: 0.012 }),
+  /** Old cloth that thinks better of it. */
+  "awning throws"(synth) {
+    boing(synth, { from: 120, to: 420, loud: 0.4 })
+    flap(synth, { pitch: 420, loud: 0.3 })
+  },
+  /** A pulley runs, and a whole line of wet linen comes down. */
+  "washLine slack"(synth) {
+    for (const after of beats(6, 0.28)) {
+      click(synth, { pitch: 980, after, loud: 0.2 })
+    }
+    flap(synth, { pitch: 360, after: 0.2, length: 0.2, loud: 0.34 })
+  },
+  "washLine taut": (synth) =>
+    creak(synth, { from: 320, to: 540, loud: 0.16, length: 0.2 }),
   "washBasket takes"(synth) {
     creak(synth, { from: 180, to: 240, length: 0.3, loud: 0.3 })
     flap(synth, { pitch: 1300, loud: 0.3 })

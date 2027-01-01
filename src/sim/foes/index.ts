@@ -1,5 +1,6 @@
 import { battledore } from "./battledore"
 import { biter } from "./biter"
+import { bridegone } from "./bridegone"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { circumspect } from "./circumspect"
@@ -46,6 +47,7 @@ import { vespergilt } from "./vespergilt"
 export const foes = {
   battledore,
   biter,
+  bridegone,
   buttress,
   candleback,
   circumspect,

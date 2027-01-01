@@ -44,24 +44,29 @@ const createStage = (hero: HeroName) => {
       ...lancet(0, UNDER_FLOOR, width, height - HEIR_STANDS + UNDER_FLOOR),
     ])
     .fill("#ffffff")
-  const all = PARTS.map((part) => createShow(hero, shows[hero][part]))
-  const stage = new Container({
-    children: all.map(({ view }) => view),
-    scale: STAGE_SCALE,
-  })
+  const stage = new Container({ scale: STAGE_SCALE })
+  /** Each is made when its turn comes, as all at once would be felt. */
+  const all: ReturnType<typeof createShow>[] = []
+  const show = (at: number) => {
+    if (!all[at]) {
+      all[at] = createShow(hero, shows[hero][PARTS[at]])
+      stage.addChild(all[at].view)
+    }
+    return all[at]
+  }
   const view = new Container({ children: [stage, hole] })
   stage.mask = hole
   let at = 0
   return {
     view,
     step() {
-      if (all[at].step()) at = (at + 1) % all.length
+      if (show(at).step()) at = (at + 1) % PARTS.length
     },
-    draw: () =>
-      all.forEach((show, i) => {
-        show.view.visible = i === at
-        if (i === at) show.draw(1)
-      }),
+    draw() {
+      const now = show(at)
+      for (const one of all) one.view.visible = one === now
+      now.draw(1)
+    },
   }
 }
 

@@ -84,6 +84,9 @@ import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { wallMap } from "./wallMap"
+import { awning } from "./awning"
+import { flue } from "./flue"
+import { washLine } from "./washLine"
 import { washBasket } from "./washBasket"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
@@ -148,6 +151,9 @@ import { tallboy } from "./tallboy"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  washLine,
+  flue,
+  awning,
   bookAhead,
   catBooks,
   leak,

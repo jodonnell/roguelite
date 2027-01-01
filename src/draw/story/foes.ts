@@ -12,6 +12,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Biter ended in the middle of a sentence.",
     "It was a gripping read, mostly of the leg.",
   ],
+  bridegone: [
+    "The Bridegone stopped. He hadn't planned for that.",
+    "She had run too. He is off to ask her which way.",
+    "A hundred years late, and still not dressed for it.",
+  ],
   buttress: [
     "The Buttress no longer holds anything up.",
     "It had stood for centuries. It didn't stand for this.",

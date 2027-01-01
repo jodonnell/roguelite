@@ -75,6 +75,11 @@ const LORDS = {
     instead: { bowl: "whirl", plumb: "ounces" },
     ideas: { bowl: "bowls", plumb: "plumb" },
   },
+  bridegone: {
+    known: ["boots", "feet", "pots", "string"],
+    // He has to get to the chimneys first, and begins with the string short.
+    instead: { pots: "boots", string: "feet" },
+  },
   stenotaph: {
     known: [
       "stamp",
