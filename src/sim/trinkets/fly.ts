@@ -8,21 +8,30 @@ import {
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { hitProp } from "@/src/sim/hits"
+import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinkets } from "./index"
+import { interrupt } from "./startle"
 import type { Lying, Things, Thrown, Trinket } from "./trinket"
 
 /** It sets out this far from the middle of the hero, on its way. */
 const HAND = 44
 
+/** With knives of this much damage, loot hits as hard as each trinket says. */
+const KNIVES = 1.34
+/** What was taken out of a blow goes back with all of it. */
+const HOT = 3
+const forceOf = (run: Run, { isHot }: Thrown) =>
+  (ownStats(run).damage / KNIVES) * (isHot ? HOT : 1)
+
 export const throwTrinket = (
   run: Run,
   things: Things,
   trinket: TrinketName,
-  throws: number,
+  { throws, isHot }: Pick<Thrown, "throws" | "isHot">,
   aim: Readonly<{ x: number; y: number }>,
 ) => {
   const { hero } = run
@@ -35,6 +44,7 @@ export const throwTrinket = (
     vy: aim.y === 0 ? -up : aim.y * speed,
     trinket,
     throws,
+    isHot,
     age: 0,
     bounces: 0,
     struck: null,
@@ -73,7 +83,7 @@ const knockOver = (run: Run, one: Thrown) => {
 }
 
 /** Is told of each foe that something thrown has hit, and which way that flew. */
-type Struck = (foe: Foe, way: Direction) => void
+type Struck = (foe: Foe, way: Direction, isHot: boolean) => void
 
 /** Tells whether it is still on its way. */
 const fly = (
@@ -100,8 +110,11 @@ const fly = (
   if (foe) {
     one.struck = foe.id
     const way: Direction = one.vx < 0 ? -1 : 1
-    hurtFoe(run, foe, damage, way, { kind: "knack" })
-    struck(foe, way)
+    const { isHot } = one
+    if (isHot) interrupt(run, foe)
+    hurtFoe(run, foe, damage * forceOf(run, one), way, { kind: "knack" })
+    one.isHot = false
+    struck(foe, way, isHot)
     return meets(run, things, one, { foe })
   }
   if (isInWall(run, one)) return meets(run, things, one, "wall")
