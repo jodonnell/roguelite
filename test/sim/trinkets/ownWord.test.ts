@@ -21,7 +21,7 @@ const isWritten = (run: Run) =>
 
 describe("loot that is thrown at the Stenotaph", () => {
   it("is written down as any other blow, and hurts him as it is read out", () => {
-    const { run, lost } = throwAtHim(false)
+    const { run, lost } = throwAtHim(false, "brass")
     play(run, {}, 2)
     expect(isWritten(run)).toBe(true)
     const { health } = him(run)
