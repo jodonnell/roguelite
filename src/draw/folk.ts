@@ -209,6 +209,8 @@ export const createFolkView = (hands: Hands): FolkView => {
       stepBark(run)
     },
     draw(run, alpha) {
+      // A run that begins from a page may be drawn before its first step.
+      if (run.folk !== company) begin(run)
       const { folk, at, rooms } = run
       const { talk, guests } = folk
       const now = clock + alpha
