@@ -4,7 +4,7 @@ import type { HeroKind } from "./hero"
 export const grandmother: HeroKind = {
   name: "Grandmother",
   blurb: "Steps out of a blow, and answers with the tip.",
-  knack: "Sew two together, then tug: they crash",
+  knack: "Sew two, then tug: they crash. Aim up and hold it: swing",
   attack: "Lunge: hit with the tip",
   dash: "Step back out of a blow, then strike back",
   stats: {

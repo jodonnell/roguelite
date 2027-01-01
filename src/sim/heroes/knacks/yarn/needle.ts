@@ -12,6 +12,7 @@ import {
   handOf,
   isSewn,
   type Needle,
+  type Place,
   sew,
   tell,
   type Yarn,
@@ -107,7 +108,7 @@ const isOn = (foe: Foe, { x, y }: Needle) =>
   )
 
 /** Whether it is stuck in a wall, or in a platform that it has come up to. */
-const isStuck = (run: Run, needle: Needle, fromY: number) => {
+const isStuck = (run: Run, needle: Place, fromY: number) => {
   const { grid } = run.rooms[run.at]
   const column = Math.floor(needle.x / CELL)
   const row = Math.floor(needle.y / CELL)
@@ -115,6 +116,25 @@ const isStuck = (run: Run, needle: Needle, fromY: number) => {
   const edge = Math.max(row, Math.floor(fromY / CELL))
   const hasCrossed = Math.floor(fromY / CELL) !== row
   return hasCrossed && isThin(cellAt(grid, column, edge))
+}
+
+/**
+ * Where a needle would hold over her if she threw it now, or null. She swings from
+ * there if she holds on.
+ */
+export const holdAbove = (run: Run, yarn: Yarn): Place | null => {
+  if (!run.hero.held.up || yarn.balls === 0) return null
+  // It would fly at that instead.
+  if (targetOf(run, yarn)) return null
+  const way = aimOf(run)
+  const needle = handOf(run)
+  for (let i = 1; i < (FAR_STEPS - 1) * LOOKS; i += 1) {
+    const fromY = needle.y
+    needle.x += (way.x * SPEED) / LOOKS
+    needle.y += (way.y * SPEED) / LOOKS
+    if (isStuck(run, needle, fromY)) return needle
+  }
+  return null
 }
 
 const reelIn = (run: Run, yarn: Yarn, needle: Needle) => {

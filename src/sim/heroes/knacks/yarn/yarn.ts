@@ -10,7 +10,7 @@ import type { Stood } from "./opening"
  * and `loose.ts` how she gets yarn back that has fallen.
  */
 
-type Place = { x: number; y: number }
+export type Place = { x: number; y: number }
 
 /** Something that the thread goes through. The last one is nearest to her hand. */
 export type Knot = Place & {

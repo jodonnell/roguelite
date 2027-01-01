@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
+import { holdAbove } from "@/src/sim/heroes/knacks/yarn/needle"
 import { isRiposte, mayAnswer } from "@/src/sim/heroes/styles/grandmother"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
@@ -351,6 +352,11 @@ it("lets each third lunge fly on with a charm, also if that is a riposte", () =>
   expect(run.shots.map(({ look }) => look)).toContain("charm")
 })
 
+/** Its ceiling is far out of her reach. */
+const HIGH_HALL = `${"#".repeat(20)}
+${`#${".".repeat(18)}#\n`.repeat(20)}#...@${".".repeat(14)}#
+${"#".repeat(20)}`
+
 describe("the puppeteer's thread", () => {
   it("fetches a foe to where the tip of her rapier is", () => {
     const { run, foe } = facing(9 * CELL)
@@ -390,6 +396,29 @@ describe("the puppeteer's thread", () => {
     expect(far - x).toBeGreaterThan(4 * CELL)
     expect(y - high).toBeGreaterThan(CELL)
     expect(run.hero.isGrounded).toBe(false)
+  })
+
+  it("is seen beforehand where a throw upwards would hold, if it would", () => {
+    const run = alone("grandmother")
+    const keys = { up: true, right: true }
+    play(run, keys, 1)
+    const at = holdAbove(run, knackIn(run, "grandmother"))
+    expect(at).not.toBeNull()
+    playUntil(
+      run,
+      () => knackIn(run, "grandmother").knots.length > 0,
+      { ...keys, spell: true },
+      40,
+    )
+    const [knot] = knackIn(run, "grandmother").knots
+    expect(Math.hypot(knot.x - at!.x, knot.y - at!.y)).toBeLessThan(CELL)
+
+    // Nobody aims, or there is nothing so near that it could hold in.
+    play(run, {}, 1)
+    expect(holdAbove(run, knackIn(run, "grandmother"))).toBeNull()
+    const high = alone("grandmother", HIGH_HALL)
+    play(high, { up: true }, 1)
+    expect(holdAbove(high, knackIn(high, "grandmother"))).toBeNull()
   })
 
   it("lets her fly off when she lets go, with her yarn back", () => {
