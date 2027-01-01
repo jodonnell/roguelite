@@ -14,6 +14,7 @@ import type { Run } from "@/src/sim/state"
 import { createOldFamily } from "@/test/sim/family"
 import { newRun } from "@/test/sim/play"
 import { gameWith } from "../sheets/hands"
+import { firstMinutesFilms } from "./firstMinutes"
 import type { Scene } from "./scenes"
 import { gameOf } from "./stage"
 
@@ -142,6 +143,8 @@ export const firstHourFilms = {
       taught("bandRoom", "pantryDrop", seed),
     ]),
   ),
+  ...firstMinutesFilms,
+  "first-welcome": taught("longWelcome", "cloakroom", 1),
   "first-pantry": taught("pantryDrop", "longWelcome", 1),
   "first-spare": taught("spareRoom", "bandRoom", 1),
   "first-guard": taught("guardRoom", "bandRoom", 1),
