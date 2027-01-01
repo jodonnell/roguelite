@@ -14,6 +14,7 @@ import {
 } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
+import { NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
 import { overshoot } from "../pose"
 import {
@@ -573,6 +574,17 @@ const helm: Glass = [
     },
   },
   {
+    // His brows throw a shadow as deep as a hall, and he looks out of that.
+    points: [
+      0, -46, 3, -57, 14, -61, 28, -61, 41, -57, 45, -47, 43, -37, 30, -33, 12,
+      -33, 2, -37,
+    ],
+    colors: ["#4a1c42"],
+    light: 0.62,
+    outer: 0,
+    painted: { deep: NIGHT, high: "#8a4450", round: 9, depth: 0.6 },
+  },
+  {
     points: [-14, -46, -22, -44, -24, -32, -17, -25, -10, -30, -8, -40],
     colors: ["#d88858"],
     outer: 3.4,
@@ -670,11 +682,12 @@ const eyesIn = (look: Look, up: number, frown: number): Glass => [
       {
         x,
         y: 0,
-        size: 6.6,
+        size: 7.6,
         color: "#ffd45a",
         high: "#fffbd8",
+        // Lit from behind like the window of his door, with nobody to be seen in it.
+        pupil: "#fff0a8",
         inward: x < 0 ? 1 : -1,
-        dark: "#2a1038",
       },
       look,
     ),
