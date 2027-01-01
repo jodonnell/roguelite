@@ -24,11 +24,12 @@ const her = (run: Run): Foe => {
 const NAMES = Object.keys(heroes) as HeroName[]
 const DEADLY = ["bath", "carpet", "silver", "cat"] as const
 
-const meet = (hero: HeroName = "bellguard", seed = 1): Run => {
-  const run = atBoss("lastWill", { seed, stats: heroes[hero].stats })
-  run.heir = { ...run.heir, hero }
-  return run
-}
+const meet = (hero: HeroName = "bellguard", seed = 1): Run =>
+  atBoss("lastWill", {
+    seed,
+    heir: { name: "Oda", hero, quirk: "storyteller" },
+    stats: heroes[hero].stats,
+  })
 /** She has just hung this up, and nothing else. */
 const withPage = (
   things: readonly ThingName[],

@@ -355,17 +355,17 @@ const antics: Readonly<
   notarantula: {
     "looks up"(at, { say, burst }) {
       burst(at, { count: 6, colors: PAPER, vy: -7, speed: 6, size: 22 })
-      say("Ah. An heir. At last.", overHer(at), { color: CREAM, size: 1.05 })
+      say("An heir! At last!", overHer(at), { color: CREAM, size: 1.05 })
     },
     // What she reads, and nobody else is named in it.
-    "reads bath": (at, { say }) => say("To you: one bath.", overHer(at), READS),
+    "reads bath": (at, { say }) => say("one bath for you!", overHer(at), READS),
     "reads carpet": (at, { say }) =>
-      say("To you: the good carpet.", overHer(at), READS),
+      say("the good carpet for you!", overHer(at), READS),
     "reads silver": (at, { say }) =>
-      say("To you: the silver.", overHer(at), READS),
-    "reads cat": (at, { say }) => say("To you: the cat.", overHer(at), READS),
-    "reads tea": (at, { say }) => say("To you... my tea?", overHer(at), READS),
-    "reads mine": (at, { say }) => say("To... me?", overHer(at), GLAD),
+      say("the silver for you!", overHer(at), READS),
+    "reads cat": (at, { say }) => say("the cat for you!", overHer(at), READS),
+    "reads tea": (at, { say }) => say("you get my tea?!", overHer(at), READS),
+    "reads mine": (at, { say }) => say("for me?!", overHer(at), GLAD),
     turns(at, { ring, glow, burst, shakeBy }) {
       ring(at, 120, ["#ffd25a", WHITE], 12)
       glow(at, 170, "#ffd25a", 12)
@@ -380,7 +380,7 @@ const antics: Readonly<
     },
     dry({ x, y }, { burst, say }) {
       burst({ x, y: y + 66 }, { count: 4, colors: WAXY, speed: 5, size: 12 })
-      say("The wax is dry.", { x, y: y - 140 }, { color: CREAM, size: 0.7 })
+      say("the wax is dry!", { x, y: y - 140 }, { color: CREAM, size: 0.7 })
     },
     returned(at, { ring, crack, dust, shakeBy }) {
       ring(at, 110, ["#d9ff7a", WHITE], 12)
@@ -407,7 +407,7 @@ const antics: Readonly<
     },
     "gets cat"(at, tools) {
       isGiven(at, tools)
-      tools.say("Shh. It sat on ME.", overHer(at), GLAD)
+      tools.say("it sat on ME!", overHer(at), GLAD)
     },
     lands(at, { dust, burst, ring, shakeBy }) {
       dust(at, { count: 14, speed: 12, size: 34, vy: -2 })
@@ -419,17 +419,17 @@ const antics: Readonly<
       dust(at, { count: 6, speed: 7, size: 22, vy: -1 })
     },
     sips(at, { say }) {
-      say("Where was I? Ah. Everywhere.", overHer(at), READS)
+      say("ahh! now then!", overHer(at), READS)
     },
     serves(at, { glow, ring }) {
       glow(at, 150, "#ffd25a", 14)
       ring(at, 90, GOLD, 12)
     },
     sighs(at, { say }) {
-      say("Now then. Back to you.", overHer(at), { color: CREAM, size: 0.8 })
+      say("back to you!", overHer(at), { color: CREAM, size: 0.8 })
     },
     "can't hear"(at, { say }) {
-      say("Come closer! I can't hear you!", overHer(at), { color: CREAM })
+      say("closer! I hear nothing!", overHer(at), { color: CREAM })
     },
     cracks(at, { say, burst, shakeBy }) {
       burst(at, { count: 16, colors: WAXY, vy: -9, speed: 11, size: 24 })

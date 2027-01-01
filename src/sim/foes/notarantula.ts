@@ -65,7 +65,7 @@ const HEARS = 290
 const APART = 80
 const APART_SOFT = 0.45
 const APART_PACE = 0.8
-const ASKS_EVERY = 300
+const ASKS_EVERY = 600
 
 const PHASES: readonly Phase[] = [
   {

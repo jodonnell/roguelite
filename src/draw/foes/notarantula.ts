@@ -491,7 +491,7 @@ export const notarantula: FoeGlass = {
     // She lifts her pen, and reads it out.
     windup: {
       pose: {
-        ...hands(2.3, 1.1, 0.5, 1),
+        ...hands(1.9, 1.1, 0.25, 1),
         chest: { turn: -0.1, y: -6 },
         head: { turn: -0.08 },
       },
