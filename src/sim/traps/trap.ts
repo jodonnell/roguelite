@@ -60,6 +60,8 @@ export type Trap = {
   awakeSteps: number
   /** The foes that this strike has hit already. */
   struck: number[]
+  /** It has hurt the hero in this strike, and does so only once. */
+  hasCaught: boolean
 }
 
 /** Who is hurt there. */
@@ -160,6 +162,7 @@ export const turnTo = (
   trap.mood = mood
   trap.moodSteps = from
   trap.struck = []
+  trap.hasCaught = false
   tell(trap, run, mood, at)
 }
 
