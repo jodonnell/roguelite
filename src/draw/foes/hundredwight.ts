@@ -372,6 +372,14 @@ export const hundredwight: FoeGlass = {
       hops: 0.1,
       glass: crescent,
     },
+    /** The little one that has come home. It is behind his hands, and before his heart. */
+    hugged: {
+      isLost: true,
+      on: "body",
+      at: [0, -78],
+      hops: 0.2,
+      glass: ounce("calm"),
+    },
     firstCrack: {
       isLost: true,
       on: "body",
@@ -398,6 +406,8 @@ export const hundredwight: FoeGlass = {
         "strike hang": mouth(mouths.glad),
         rest: mouth(mouths.sad),
         "rest thrown": mouth(mouths.round),
+        "rest reels": mouth(mouths.round),
+        "rest hugs": mouth(mouths.glad),
       },
     },
     eyes: {
@@ -419,6 +429,8 @@ export const hundredwight: FoeGlass = {
         rest: eyesIn("tired"),
         "rest thrown": eyesIn("wide"),
         "rest over": eyesIn("dazed"),
+        "rest reels": eyesIn("dazed"),
+        "rest hugs": eyesIn("shut"),
       },
     },
     brow: { isLost: true, on: "body", at: [10, -174], glass: brow },
@@ -674,6 +686,25 @@ export const hundredwight: FoeGlass = {
       },
       steps: 6,
     },
+    // Everything else can wait.
+    "rest hugs": {
+      pose: {
+        ...arms(-0.1, -0.1, -1.75),
+        all: { tall: -0.06, wide: 0.02 },
+        brow: { y: -4 },
+      },
+      steps: 9,
+      ease: easeOut,
+    },
+    // On one leg, with both arms out, as on a wall that is too narrow.
+    "rest reels": {
+      pose: {
+        ...arms(1.5, 1.5, 0.15),
+        brow: { y: -7 },
+        nearLeg: { turn: -0.55 },
+      },
+      steps: 6,
+    },
     "rest over": {
       pose: {
         ...arms(2.5, 2.5, 0.35),
@@ -707,8 +738,21 @@ export const hundredwight: FoeGlass = {
     /** It turns about its finger, and is never seen from its edge alone. */
     const twirl = 0.62 + 0.38 * Math.cos(time * 0.13)
     const all = turned(Math.PI * part)
+    const isHugging = attack === "hugs"
+    /** He rocks the little one, or sways because he can't help it. */
+    const sway = isHugging
+      ? Math.sin(time / 9) * 0.05
+      : attack === "reels"
+        ? Math.sin(moodSteps / 5) * 0.2
+        : 0
     return {
-      all: { ...all, x: all.x + shiver, y: all.y + LIES * part },
+      all: {
+        ...all,
+        x: all.x + shiver,
+        y: all.y + LIES * part,
+        turn: all.turn + sway,
+      },
+      hugged: { wide: isHugging ? 0.35 : -1, tall: isHugging ? 0.35 : 0 },
       body: { tall: breath * 0.008 },
       handle: isWhirling
         ? { x: Math.cos(round) * 276, y: 142 + Math.sin(round) * 20 }

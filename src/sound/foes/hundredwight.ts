@@ -121,6 +121,24 @@ const ANTICS: Sounds = {
   hops(synth) {
     tone(synth, { from: 130, to: 230, attack: 0.02, length: 0.14, loud: 0.24 })
   },
+  /** He sways on one foot, and his ring tips from edge to edge. */
+  reels(synth) {
+    for (const [i, after] of [0, 0.2, 0.4].entries()) {
+      const shape = { after, attack: 0.05, length: 0.14, loud: 0.22 }
+      const [low, high] = [190 - i * 18, 262 - i * 18]
+      tone(synth, { type: "triangle", from: low, to: high, ...shape })
+      bar(synth, { pitch: 466 + (i % 2) * 58, after, length: 0.1, loud: 0.14 })
+    }
+  },
+  /** A small squeak, and then the lowest and softest sound that he has. */
+  hugs(synth) {
+    const squeak = { length: 0.12, loud: 0.2 }
+    tone(synth, { type: "triangle", from: 880, to: 1175, ...squeak })
+    for (const [i, pitch] of [147, 220, 294].entries()) {
+      const hum = { after: 0.12 + i * 0.13, attack: 0.1, length: 0.7 }
+      tone(synth, { from: pitch, to: pitch, loud: 0.2, ...hum })
+    }
+  },
   jumps: whoosh,
   flings(synth) {
     tone(synth, { from: 220, to: 990, attack: 0.02, length: 0.4, loud: 0.26 })

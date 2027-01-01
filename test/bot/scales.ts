@@ -4,7 +4,6 @@ import {
   himIn,
   isIn,
   isOver,
-  HOLD_STEPS,
   panX,
   panY,
   PAN_HALF,
@@ -28,8 +27,6 @@ const MET_WORTH = 90
 const STRONG = 230
 /** Whatever is higher than this isn't the floor. */
 const LOW = 14 * CELL
-/** So many steps after it, he has to come down. */
-const MEETS_WITHIN = HOLD_STEPS - 1
 
 const isOpen = ({ attack, mood }: Foe) =>
   attack === "over" || attack === "thrown" || mood === "idle"
@@ -106,8 +103,8 @@ export const landingOn = (run: Run, hero: Hero) => {
     if (isIn(his, flip(side))) {
       return isOpen(his) || part < 0.5 ? 0 : THROWN_WORTH * part
     }
-    const [soon] = foesAt(MEETS_WITHIN)
-    const isMet = soon && his.attack !== "thrown" && isIn(soon, flip(side))
+    const { isUp, side: lands } = heftOf(his)
+    const isMet = isUp && his.attack !== "thrown" && lands === flip(side)
     return isMet ? MET_WORTH * part : 0
   }
 }

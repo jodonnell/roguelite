@@ -12,10 +12,13 @@ import {
   isWhirling,
   partsOf,
 } from "./hundredwightAttacks"
-import { antic, fly, footOf, sit, shake } from "./hundredwightFlights"
+import { antic, fly, footOf, hug, sit, shake } from "./hundredwightFlights"
 import {
+  DISTRACTED,
   flip,
   heftOf,
+  isDistracted,
+  isDistraction,
   panX,
   scalesIn,
   setHeft,
@@ -39,6 +42,8 @@ type Phase = Readonly<{
   yields: number
   /** He hits so many times as hard. */
   fury: number
+  /** He has come down too often by now, and reels after each fall of his own. */
+  isWorn?: boolean
 }>
 
 const HEALTH = 700
@@ -79,14 +84,21 @@ const PHASES: readonly Phase[] = [
     attacks: ["leap", "leap", "leap", "hang", "ounces"],
     yields: 0.25,
     fury: 1.5,
+    isWorn: true,
   },
 ]
+
+/** What he falls far enough in for that. */
+const COSTS_BALANCE: readonly string[] = ["leap", "hang"]
 
 /** So fast he comes over the pan again that he falls into. */
 const FALLS_ASIDE = 12
 
 const isOpen = (foe: Foe) =>
-  foe.attack === "thrown" || foe.attack === "over" || isHanging(foe)
+  foe.attack === "thrown" ||
+  foe.attack === "over" ||
+  isDistracted(foe) ||
+  isHanging(foe)
 
 const keepSafe = (foe: Foe) => {
   foe.safeSteps = Math.max(foe.safeSteps, 2)
@@ -148,8 +160,12 @@ const begin = (foe: Foe, run: Run, attack: string) => {
 }
 
 /** Something may have stopped him between two attacks: he has nothing to rest from. */
-const restOf = (attack: string) =>
-  attack in ATTACKS ? ATTACKS[attack].restSteps : 0
+const restOf = (attack: string, pace: number) => {
+  // What he owes to somebody's skill lasts as long in the end as at first.
+  if (attack === "over") return OVER_STEPS
+  if (isDistraction(attack)) return DISTRACTED[attack]
+  return attack in ATTACKS ? ATTACKS[attack].restSteps * pace : 0
+}
 
 const act = (foe: Foe, run: Run) => {
   if (!foe.attack) takePlace(foe, run)
@@ -191,13 +207,16 @@ const act = (foe: Foe, run: Run) => {
     case "strike":
       if (!ATTACKS[foe.attack].strike(foe, run)) break
       // Something may have been the end of it, or of him.
-      if (foe.attack !== "thrown") setMood(foe, "rest")
+      if (foe.attack === "thrown") break
+      setMood(foe, "rest")
+      if (phase.isWorn && COSTS_BALANCE.includes(foe.attack)) {
+        foe.attack = "reels"
+        antic(foe, run, "reels")
+      }
       break
     case "rest": {
       sit(foe, run)
-      const steps = foe.attack === "over" ? OVER_STEPS : restOf(foe.attack)
-      if (foe.moodSteps < steps * (foe.attack === "over" ? 1 : phase.pace))
-        break
+      if (foe.moodSteps < restOf(foe.attack, phase.pace)) break
       if (foe.attack === "over") {
         // Who is still there had better go now.
         antic(foe, run, "rises")
@@ -215,7 +234,8 @@ const act = (foe: Foe, run: Run) => {
  * A boss: the counterweight of the moon, which fell from its hook long ago. He sits in
  * the scales of the weigh house, too heavy for all that was ever put in the other pan.
  * On his feet he is iron. Whoever comes down hard in that pan throws him up, and then
- * nothing hurts him like his own weight.
+ * nothing hurts him like his own weight. And if somebody sends one of his little ones
+ * home to him, he hugs it, and has no thought for anything else.
  */
 export const hundredwight: FoeKind = {
   name: "Hundredwight",
@@ -237,6 +257,9 @@ export const hundredwight: FoeKind = {
     if (kind !== "plunge") return 1
     const deep = Math.max(0, boxOf(foe).top - heftOf(foe).top)
     return 1 + Math.min(DEEPEST, deep * DEEP)
+  },
+  feels(foe, run, { look }) {
+    if (look === "ounce") hug(foe, run)
   },
   act(foe, run) {
     const { isUp: wasUp, vx, vy } = heftOf(foe)

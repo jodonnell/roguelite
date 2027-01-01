@@ -36,7 +36,51 @@ const crosses = (hero: HeroName): Scene => {
   }
 }
 
+/** One of his little ones is struck, and he takes it into his arms. */
+const sendsHome = (hero: HeroName): Scene => {
+  const run = facingHim(0, hero)
+  begin(run, "ounces", 1)
+  const way = Math.sign(CELL * 16 - him(run).x)
+  Object.assign(run.hero, { x: him(run).x + way * 5 * CELL, facing: -way })
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    steps: 200,
+    step(_, at) {
+      const foe = him(run)
+      const isNear = run.shots.some(
+        ({ x, y, vy }) =>
+          vy > 0 &&
+          Math.abs(x - run.hero.x) < 190 &&
+          Math.abs(y - run.hero.y + 60) < 130,
+      )
+      const isHugging = foe.attack === "hugs"
+      const away = Math.abs(foe.x - run.hero.x)
+      stepRun(run, {
+        ...NO_INPUT,
+        attack: isHugging ? away < 200 && at % 14 < 3 : isNear,
+        left: isHugging && away > 170 && way > 0,
+        right: isHugging && away > 170 && way < 0,
+      })
+    },
+  }
+}
+
+/** The pan was struck, but not hard enough. */
+const tips = (hero: HeroName): Scene => {
+  const run = facingHim(1, hero)
+  holdOver(run, freeSide(run), 2 * CELL)
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    steps: 110,
+    step(_, at) {
+      stepRun(run, { ...NO_INPUT, down: at < 12, attack: at < 3 })
+    },
+  }
+}
+
 /** The Hundredwight on his back, and who comes to see him there. */
 export const hundredwightFilms: Readonly<Record<string, () => Scene>> = {
   "hundredwight-over": () => crosses("bellguard"),
+  "hundredwight-hugs": () => sendsHome("magpie"),
+  "hundredwight-reels": () => tips("miller"),
 }

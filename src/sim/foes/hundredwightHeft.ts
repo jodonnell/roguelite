@@ -19,6 +19,16 @@ export const WAKE_STEPS = 190
  */
 export const OVER_STEPS = 100
 
+/**
+ * What leaves him open for a while, besides lying on his back: a hop that was too small
+ * to turn him over, and a little one that somebody has sent home to him.
+ */
+export const DISTRACTED = { reels: 46, hugs: 84 } as const
+export const isDistraction = (
+  attack: string,
+): attack is keyof typeof DISTRACTED => attack in DISTRACTED
+export const isDistracted = ({ attack }: Foe) => isDistraction(attack)
+
 /** What he keeps in mind. */
 export type Heft = Readonly<{
   /** The pan that he is in, or that he comes down in: the left one, or the right. */
@@ -57,7 +67,7 @@ export const SLAM_SPEED = 0.3
  * who comes down in it.
  */
 export const HOLD_STEPS = 26
-/** And only if it was so strong: no little hop throws up what weighs a hundred. */
+/** He is only met by it if it was so strong: no little hop throws up what weighs a hundred. */
 export const MEET_FORCE = 170
 
 const MIDDLE = SCREEN_WIDTH / 2
@@ -106,6 +116,23 @@ export const setHeft = (foe: Foe, change: Partial<Heft>) => {
 export const isIn = (foe: Foe, side: Direction) => {
   const { side: his, isUp } = heftOf(foe)
   return !isUp && his === side
+}
+
+/**
+ * Whether the scales are still held as somebody has struck them. If he was in the air
+ * then, they wait for him: his pan hangs high until he comes down on it.
+ */
+export const isHeld = (scales: Piece, him: Foe | undefined) => {
+  if (scales.vx === 0) return false
+  if (scales.steps <= HOLD_STEPS) return true
+  return !!him && isMeeting(scales, him)
+}
+
+/** Whether his pan is on its way up, or waits for him up there, as he is in the air. */
+export const isMeeting = ({ vx, vy }: Piece, him: Foe) => {
+  const { isUp, side } = heftOf(him)
+  const isAway = isUp && him.attack !== "thrown"
+  return isAway && vx === flip(side) && vy >= MEET_FORCE
 }
 
 /** The little weights that lie in a pan. */
