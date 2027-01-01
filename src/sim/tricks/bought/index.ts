@@ -1,3 +1,4 @@
+import { dogEar } from "./dogEar"
 import { doorKnocker } from "./doorKnocker"
 import { fallingPiano } from "./fallingPiano"
 import { firmHandshake } from "./firmHandshake"
@@ -18,6 +19,7 @@ import type { Trick } from "./trick"
 
 /** The upgrades that do more than their stats say. */
 const allTricks = (): Partial<Record<UpgradeName, Trick>> => ({
+  dogEar,
   doorKnocker,
   fallingPiano,
   firmHandshake,

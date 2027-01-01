@@ -193,8 +193,10 @@ describe("the upgrades", () => {
         expect(statsOf({ ...heir, hero }, { [name]: 1 })).toEqual(without)
         continue
       }
+      // The first level of this one puts something down, and the others are stats.
+      const from = name === "dogEar" ? 2 : 1
       let last = statsOf({ ...heir, hero }, {})
-      for (let level = 1; level <= Math.min(levels, 5); level += 1) {
+      for (let level = from; level <= Math.min(levels, 5); level += 1) {
         const next = statsOf({ ...heir, hero }, { [name]: level })
         expect(next, `${hero} at level ${level}`).not.toEqual(last)
         last = next

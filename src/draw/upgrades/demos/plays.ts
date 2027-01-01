@@ -128,7 +128,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   fallingPiano: { floor: "..c..@..c..", beats: [...PLUNGE, [130]] },
   dogEar: {
     floor: "..@....c...",
-    beats: [[STANDS], [1, "conjure"], [70], [1, "conjure"], [90]],
+    beats: [[STANDS], [1, "conjure"], [120]],
     spell: "somebodysBathtub",
   },
   fireflyJar: {
