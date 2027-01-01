@@ -16,12 +16,12 @@ concurrency:
 
 jobs:
   # Forty branches push at the same time, and some 20 jobs run at once. So a push to a working
-  # branch gets one quick job, and all tests, six jobs, run only
+  # branch gets one quick job, and all tests, seven jobs, run only
   #   - on claude/joined, main and start, and on branches that aren't called claude/,
   #   - for a last commit "Done: ...", which is how a branch says that it is finished,
   #   - if the message of the last commit that is pushed has [full] in it,
   #   - if the workflow is started by hand.
-  # `scripts/passed.mjs` takes only all six for a commit that has passed.
+  # `scripts/passed.mjs` takes only all seven for a commit that has passed.
   quick:
     if: >-
       github.event_name == 'push' && startsWith(github.ref, 'refs/heads/claude/') &&
@@ -103,15 +103,21 @@ jobs:
   checks:
     needs: [quick, passed]
     if: ${{ !cancelled() && needs.quick.result == 'skipped' && needs.passed.outputs.passed != 'true' }}
-    # One working branch after the other, and nobody else waits for them.
+    # One working branch after the other, and nobody else waits for them. Its last two parts wait
+    # for its first two, so that it never has more than five machines with its browsers.
     concurrency:
-      group: checks-${{ matrix.part }}-${{ startsWith(github.ref, 'refs/heads/claude/') && github.ref_name != 'claude/joined' && 'branches' || github.run_id }}
+      group: >-
+        checks-${{
+          startsWith(github.ref, 'refs/heads/claude/') && github.ref_name != 'claude/joined' &&
+          format('branches-{0}', matrix.part == 4 && 1 || matrix.part == 5 && 2 || matrix.part) ||
+          format('{0}-{1}', matrix.part, github.run_id)
+        }}
       queue: max
     strategy:
       # The others may tell more about what is broken.
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -130,7 +136,7 @@ jobs:
         env:
           # Only the packaged game needs it, and it is large.
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      - run: npm test -- --shard=${{ matrix.part }}/4
+      - run: npm test -- --shard=${{ matrix.part }}/5
   browser:
     needs: [quick, passed]
     if: ${{ !cancelled() && needs.quick.result == 'skipped' && needs.passed.outputs.passed != 'true' }}
