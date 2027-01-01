@@ -327,7 +327,10 @@ export const watch = (run: Run) => {
         event.deed === "worked"
       // Less than nothing only for a tester who has more health than there is.
       if (isMended) most += Math.max(0, event.reach)
-      if (event.type === "find") most += event.value ?? 0
+      if (event.type === "find") {
+        most += Math.max(0, event.value ?? 0)
+        least += Math.min(0, event.value ?? 0)
+      }
       // It has at once what it puts on, and loses what it takes off.
       if (event.type === "pieceWorn") {
         most = stats.health

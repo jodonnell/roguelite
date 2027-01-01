@@ -36,7 +36,8 @@ export const shopkeepersThumb: Find = {
       run.gold -= price
       rest(run, "shopkeepersThumb", PAID_STEPS)
       const from = heroMiddle(run)
-      tell(run, "shopkeepersThumb", from, 30, price)
+      // It has no reach: what it tells is the price.
+      tell(run, "shopkeepersThumb", from, price)
       putThing(run, {
         find: "shopkeepersThumb",
         ...from,

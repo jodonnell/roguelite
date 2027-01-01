@@ -51,9 +51,10 @@ export const leakyBottle: Find = {
     setTally(run, NAME, dry)
     if (!isLeaking(run) || dry % DROP_STEPS !== 0) return
     const { hero, stats } = run
-    hero.health = Math.max(leastOf(run), hero.health - stats.health * LEAKS)
+    const lost = Math.min(hero.health - leastOf(run), stats.health * LEAKS)
+    hero.health -= lost
     // One hears it drip.
-    tell(run, NAME, heroMiddle(run), 0)
+    tell(run, NAME, heroMiddle(run), 0, -lost)
   },
   on: {
     heroHurt(run) {
@@ -67,8 +68,8 @@ export const leakyBottle: Find = {
       if (!isRested(run, NAME) || hero.health >= stats.health) return
       rest(run, NAME, RESTS)
       const { health } = hero
-      feed(run, Math.max(GIVES_LEAST, stats.health * GIVES))
-      const healed = Math.max(1, Math.round(hero.health - health))
+      feed(run, Math.max(GIVES_LEAST, Math.round(stats.health * GIVES)))
+      const healed = Math.ceil(hero.health - health)
       tell(run, NAME, heroMiddle(run), 34, healed)
     },
   },
