@@ -7,7 +7,7 @@
  *
  * It looks at whatever stands at the top of a file in src/draw/ and src/sound/, exported
  * or not. Functions are called with a few numbers, and what they answer is part of the
- * print. What needs a browser or a run is left out: look at `npm run sheets` for that.
+ * print, and so is all that they cut. What needs a browser or a run is left out: look at `npm run sheets` for that.
  */
 import "../../test/setup/load.ts"
 import { createHash } from "node:crypto"
@@ -18,8 +18,11 @@ import { Script } from "node:vm"
 
 const root = fileURLToPath(new URL("../..", import.meta.url))
 const kept = `${root}node_modules/.cache/prints.json`
+/** In place of what cuts glass: it writes down all that is cut. */
+const CUTTER = Symbol("cutter")
 /** What each function is asked, one after the other. */
 const ASKED = [
+  [CUTTER, 14, 9, 5, 3],
   [0, 0, 0, 0],
   [0.3, 0.7, 0.2, 0.9],
   [1, 1, 1, 1],
@@ -65,7 +68,20 @@ const tell = (value, depth = 0, above = []) => {
     return ASKED.map((asked) => {
       chance = 1
       if (endless.has(value)) return "endless"
-      const answer = () => tell(value(...asked), depth + 1, above)
+      const cut = []
+      const cutter = (...all) => {
+        cut.push(tell(all, depth + 1, above))
+        return cutter
+      }
+      const given = asked.map((one) => (one === CUTTER ? cutter : one))
+      const answer = () => {
+        const told = value(...given)
+        const isCutter = told === cutter
+        return [
+          isCutter ? "cutter" : tell(told, depth + 1, above),
+          ...cut,
+        ].join()
+      }
       try {
         if (depth > 0) return answer()
         globalThis.askPrint = answer
