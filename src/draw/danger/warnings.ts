@@ -79,8 +79,14 @@ export const createWarnings = () => {
         const panes = willBurn(foe, grid)
           .filter(({ x }) => !dangers.some((shot) => shot.x === x))
           .map(({ x, y }) => [
-            ...[x - half, y - HIGH, x + half, y - HIGH],
-            ...[x + half, y + 2, x - half, y + 2],
+            x - half,
+            y - HIGH,
+            x + half,
+            y - HIGH,
+            x + half,
+            y + 2,
+            x - half,
+            y + 2,
           ])
         drawDanger(wax, panes, isTipping ? 1 : Math.min(1, foe.moodSteps / 30))
       }

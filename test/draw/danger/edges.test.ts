@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { comingFrom } from "@/src/draw/danger/edges"
+import { comingFrom, throwerAt } from "@/src/draw/danger/edges"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { launch, type Shot } from "@/src/sim/shots"
+import { createFoe } from "@/src/sim/stepFoes"
 import { newRun } from "../../sim/play"
 
 const SEEN = { x: 1000, y: 0, scale: 1 }
@@ -49,5 +50,24 @@ describe("the mark of what is about to fly into the picture", () => {
     expect(comingFrom(shotAt({ vx: -12 }), SEEN, HERO)).toBeNull()
     const far = { x: SEEN.x + STAGE_WIDTH + 100, vx: -2 }
     expect(comingFrom(shotAt(far), SEEN, HERO)).toBeNull()
+  })
+})
+
+describe("the mark of who throws from out of the picture", () => {
+  const winding = (kind: "sloshpot" | "biter", x: number) => ({
+    ...createFoe(kind, 1, x, HERO.y),
+    mood: "windup" as const,
+  })
+
+  it("is there as soon as it winds up, on its side", () => {
+    const mark = throwerAt(winding("sloshpot", SEEN.x - 200), SEEN, HERO)
+    expect(mark?.x).toBeLessThan(HERO.x)
+  })
+
+  it("isn't there for who is seen, or has to come near first", () => {
+    const seen = winding("sloshpot", SEEN.x + 50)
+    expect(throwerAt(seen, SEEN, HERO)).toBeNull()
+    const biter = winding("biter", SEEN.x - 200)
+    expect(throwerAt(biter, SEEN, HERO)).toBeNull()
   })
 })
