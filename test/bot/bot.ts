@@ -226,19 +226,21 @@ const casts = WAYS.flatMap((way) => [
   plan({ way, castAt: 1, after: 0, turnAt: 2 }),
   plan({ way, castAt: 6, jumpAt: 1 }),
 ])
+/** Whether it strikes up as all do. These two aim, and have thought of that already. */
+const swingsUp = ({ stats: { ownAttack } }: Run) =>
+  ownAttack !== "foxglove" && ownAttack !== "beekeeper"
 /** What it thinks of only while somebody is over it: to strike up, also out of a jump. */
-const ups = (run: Run, seen: Sight, isUp: boolean): Plan[] => {
+const ups = (run: Run, boxes: readonly Box[], isUp: boolean): Plan[] => {
   const { hero, stats } = run
-  const isOver = seen.foes.some(
-    ({ x, y }) =>
-      Math.abs(x - hero.x) < OVER_IT.aside &&
-      y < hero.y - hero.height / 2 &&
-      y > hero.y - OVER_IT.high,
+  const isOver = boxes.some(
+    ({ left, right, bottom }) =>
+      left < hero.x + OVER_IT.aside &&
+      right > hero.x - OVER_IT.aside &&
+      bottom < hero.y - hero.height / 2 &&
+      bottom > hero.y - OVER_IT.high,
   )
-  // These two aim, and have thought of it already.
-  const { ownAttack, repeats, chargeSteps } = stats
-  if (!isOver || ownAttack === "foxglove" || ownAttack === "beekeeper")
-    return []
+  const { repeats, chargeSteps } = stats
+  if (!isOver || !swingsUp(run)) return []
   const attackFor = repeats ? 40 : 1
   return WAYS.flatMap((way) => [
     plan({ way, up: true, attackAt: 1, attackFor }),
@@ -598,7 +600,7 @@ export const createBot = (
       if (aside > reach - 30 + slack) return
       if (box.top > y + 20) return
       // A swing gets a little over the head as well, and one upwards farther.
-      const isUnder = aside < run.hero.width / 2
+      const isUnder = aside < run.hero.width / 2 && swingsUp(run)
       const over = run.hero.height / 2 + highReach(run.stats)
       const above = y - (isUnder ? Math.max(160, over) : 160) - box.bottom
       if (above > rise + slack) return
@@ -1382,7 +1384,7 @@ export const createBot = (
       : GROUND_PLANS
     const isRested = canDash(hero, run.stats)
     const more = [
-      ...(isCalm ? [] : ups(run, seen, isUp)),
+      ...ups(run, goal.boxes ?? seen.foes.map(boxOf), isUp),
       ...(isRested ? dashes : []),
       ...(isRested && dashesFar ? (isUp ? lateDashes : farJumps) : []),
       ...(!isCalm && bellIn(run)?.isReady ? ducks : []),
