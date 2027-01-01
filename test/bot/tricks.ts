@@ -70,6 +70,7 @@ const copyOf = (run: Run): Run => {
     rooms,
     // It goes on by what it was after, and nobody's thoughts call it.
     hunter: null,
+    lucky: null,
     // Several remember which stats they have changed. Copied at once, those are still
     // the same ones.
     ...structuredClone({

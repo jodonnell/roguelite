@@ -149,7 +149,7 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
   // Who only thinks of a bed isn't swallowed by it.
   const hidden = structuredClone(run.hidden)
   const thought = { events: [], odd, secrets, hidden, rooms, shots: [] }
-  return { ...run, hero, hunter: null, ...thought }
+  return { ...run, hero, hunter: null, lucky: null, ...thought }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -470,6 +470,13 @@ export const createBot = (
     const isKnown = waysHomeOf(run).some((way) => way.room === room)
     return isVisited ? isKnown && room !== run.at : !isLords
   }
+  /** The door that the lucky one has just run out by. */
+  const sideAfterLucky = (): number | null => {
+    const { lucky } = run
+    if (lucky?.mood !== "flees" || level.isHurried) return null
+    const { exits } = run.castle.rooms[run.at]
+    return exits.find(({ to }) => to === lucky.room)?.door ?? null
+  }
   const sideOnwards = (): number | null => {
     // The lord has fallen, and it goes on as soon as it can.
     if (run.way) return run.way.isOpen && isBossRoom() ? run.way.door : null
@@ -692,7 +699,7 @@ export const createBot = (
     if (!isLeft && !level.isRunner && !isWon(roomNow())) {
       return { steps: new Float64Array(ways.spots.length), side: null }
     }
-    onwards ??= sideOnwards()
+    onwards = sideAfterLucky() ?? onwards ?? sideOnwards()
     if (straying.hasLeft("door")) {
       onwards = otherSide()
       straying.comeIn()
