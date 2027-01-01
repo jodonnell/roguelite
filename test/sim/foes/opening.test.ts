@@ -35,7 +35,7 @@ describe("a lord that lies open", () => {
   it.each(LORDS)("is %s, for a while that runs out", (name) => {
     const run = walkIn(name, "bellguard", 3)
     const foe = lordIn(run, name)
-    const bot = createBot(run, LEVELS.decent, { random: 5 })
+    const bot = createBot(run, LEVELS.decent, { random: 9 })
     const play = (until: () => boolean) => {
       for (let i = 0; i < LONGEST && !until(); i += 1) {
         run.hero.health = run.stats.health
