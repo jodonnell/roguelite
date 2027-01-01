@@ -8,6 +8,9 @@ import { type Remembered, seatOf } from "@/src/sim/revenge/memory"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { WeaponName } from "@/src/sim/weapons"
 import { type RoomName, rooms } from "@/src/sim/rooms"
+import { LAST_PART } from "@/src/sim/parts"
+import type { Vow } from "@/src/sim/promises/vow"
+import { LORDS } from "@/src/sim/remembered"
 import { weaponsOf } from "@/src/sim/weapons/rack"
 
 /* What those who went before have left to the run of a tester, by its seed. */
@@ -56,4 +59,31 @@ export const rememberedBy = (seed: number): Remembered => {
       return [seatOf(by), { name: "Ada", hero, by, attack }]
     }),
   )
+}
+
+/**
+ * What this one has promised, if anything: each kind, here or in another part, for the
+ * last who went or for one before. A foe to beat may be a lord or any other.
+ */
+export const vowBy = (seed: number, part: number): Vow | undefined => {
+  const turn = Math.floor(seed / 2)
+  const of = { hero: HEROES[turn % HEROES.length], name: "Ada" }
+  const pays = 40
+  const isLast = turn % 3 === 0
+  const foe = FOES[(seed * 7) % FOES.length]
+  const isToBeat = !kindOf(foe).byCandle && !isHunter({ kind: foe })
+  const near = Math.min(LAST_PART, part + (turn % 4 === 0 ? 1 : 0))
+  switch (seed % 6) {
+    case 0:
+      return undefined
+    case 1:
+      return { kind: "gold", gold: 150, pays }
+    case 2:
+      return { kind: "first", part: part + 1, pays }
+    case 3:
+      return { kind: "hat", of, part: near, isLast, pays }
+  }
+  return isToBeat
+    ? { kind: "score", of, part: LORDS[foe] ?? near, foe, isLast, pays }
+    : undefined
 }
