@@ -163,10 +163,10 @@ export const grandmotherFilms: Readonly<Record<string, () => Scene>> = {
     played({
       column: 24,
       beats: [
-        [0, 23, { up: true, right: true }],
-        [14, 9, { jump: true }],
-        [23, 62, { up: true, right: true, spell: true }],
-        [85, 40, { right: true }],
+        [0, 34, { up: true, right: true }],
+        [14, 20, { jump: true }],
+        [34, 62, { up: true, right: true, spell: true }],
+        [96, 40, { right: true }],
       ],
       steps: 140,
     }),
