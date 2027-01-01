@@ -4,7 +4,8 @@
  *   npm run blows                 all of them, about 5 minutes
  *   npm run blows magpie plunge   only those that have one of these in their name
  *
- * After `--`, `--after=0,3,9` says how many steps after the hit it is looked at. They land in
+ * After `--`, `--after=0,3,9` says how many steps after the hit it is looked at, and `--foe=omnibus`
+ * that only this foe is hit. They land in
  * node_modules/.cache/blows, or in the folder that OUT names: a picture of each, and `all.jpg`.
  */
 import { mkdir, writeFile } from "node:fs/promises"
@@ -30,10 +31,12 @@ const studio = await openStudio({
   size: { width: 1920, height: 1080 },
 })
 const first = await studio.openPage()
-const { names, foes } = await first.evaluate(() => ({
+const { names, all } = await first.evaluate(() => ({
   names: globalThis.names,
-  foes: globalThis.foes,
+  all: globalThis.foes,
 }))
+const foe = words.find((word) => word.startsWith("--foe="))?.slice(6)
+const foes = all.filter((kind) => !foe || kind === foe)
 const waiting = names.filter(
   (name) => only.length === 0 || only.some((part) => name.includes(part)),
 )
@@ -43,10 +46,10 @@ const work = async (_, i) => {
   const page = i === 0 ? first : await studio.openPage()
   for (let name = waiting.shift(); name; name = waiting.shift()) {
     rows[name] = []
-    for (const foe of foes) {
+    for (const kind of foes) {
       const pictures = await page.evaluate(
-        ([one, kind, steps]) => globalThis.begin(one, kind, steps),
-        [name, foe, after],
+        ([one, on, steps]) => globalThis.begin(one, on, steps),
+        [name, kind, after],
       )
       rows[name].push(...pictures)
     }
@@ -95,5 +98,6 @@ for (const [name, pictures] of Object.entries(rows))
         `${out}/${name.replace(" ", "-")}-${foes[Math.floor(k / after.length)]}-${after[k % after.length]}.png`,
         Buffer.from(one.split(",")[1], "base64"),
       )
+await first.context().browser().close()
 await studio.close()
 console.log(`${out}/all.jpg`)

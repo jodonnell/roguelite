@@ -31,11 +31,10 @@ const holdFor = (steps: number) => ({
   press: (at: number) => ({ attack: at >= 6 && at < 6 + steps }),
 })
 const PLAIN = tapAt(6)
-/** A gallop, and the lance down. */
+/** A gallop, with the lance down. */
 const GALLOP = (at: number): Partial<Input> => ({
   spell: at === 4,
-  right: at > 3,
-  attack: at >= 34 && (at - 34) % 30 < 3,
+  right: at > 3 && at < 60,
 })
 
 const OWN: Readonly<Record<string, Blow>> = {
@@ -116,6 +115,7 @@ Object.assign(canvas, { width: WIDE, height: HIGH })
 const context = canvas.getContext("2d")
 /** After so many steps without a hit, there is none. */
 const PATIENCE = 220
+const RESTS = 90
 
 /** What is seen of it at the hit, and after each of so many steps. */
 const shoot = async (
@@ -133,7 +133,7 @@ const shoot = async (
   let at = { x: 0, y: 0 }
   for (let i = 0; i < PATIENCE && hits < wanted; i += 1) {
     now.goOn(1)
-    if (i % 4 === 0) now.draw()
+    if (i % 20 === 0) now.draw()
     const met = run.events.find(
       (event) =>
         (event.type === "foeHit" && event.foe === ID) ||
@@ -166,6 +166,8 @@ const shoot = async (
     )
     pictures.push(hits < wanted ? "" : canvas.toDataURL("image/png"))
   }
+  // All of it is over before the next one, as numbers would be added up.
+  now.goOn(RESTS)
   return pictures
 }
 
