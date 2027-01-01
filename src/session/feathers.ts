@@ -26,9 +26,9 @@ const plumes = Object.keys(PLUMES) as Plume[]
 /** From one plume to the next. More than half a circle would hang to the ground. */
 const APART = (28 * Math.PI) / 180
 /** How far out the eyes are, by their place on the plume. */
-const FAR = [305, 452, 598, 744, 912, 1080]
+const FAR = [305, 452, 598, 744, 912, 1080, 1248]
 /** They don't stand quite in line, as nothing does that grew. */
-const ASTRAY = [0, 0.045, -0.04, 0.035, 0, 0]
+const ASTRAY = [0, 0.045, -0.04, 0.035, 0, 0, 0]
 
 /** The chicks stand in a row at her feet, and the eggs of those to be bought beside them. */
 const CHICK_APART = 178

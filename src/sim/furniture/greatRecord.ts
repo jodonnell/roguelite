@@ -1,6 +1,11 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { hear } from "@/src/sim/foes/stenotaphMind"
+import {
+  antic,
+  hear,
+  isCaught,
+  SENTENCE_STEPS,
+} from "@/src/sim/foes/stenotaphMind"
 import { isNotTakenDown } from "@/src/sim/foes/stenotaphIdeas"
 import type { Hero } from "@/src/sim/hero"
 import { hurtHero } from "@/src/sim/hurt"
@@ -80,8 +85,17 @@ const readOut = (run: Run, book: Book, { hero, blows, weight, his }: Line) => {
 export const greatRecord: FurnitureKind = {
   step(piece, run) {
     const book = piece.book ?? openBook(run)
-    const read = heardIn(book, 1, foldOf(run))
     const clerk = clerkIn(run)
+    // He drops his pen as he is caught, and soon loses the page.
+    if (clerk && isCaught(clerk) && clerk.moodSteps >= SENTENCE_STEPS) {
+      if (book.lines.length > 0) {
+        const { x, y, height } = clerk
+        antic(clerk, run, "loses his page", { x, y: y - height })
+      }
+      piece.book = { ...book, lines: [], struck: [], weight: 1, read: null }
+      return
+    }
+    const read = heardIn(book, 1, foldOf(run))
     const line: Line = {
       hero: portraitOf(run.hero),
       blows: book.struck,

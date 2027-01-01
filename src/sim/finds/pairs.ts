@@ -149,6 +149,18 @@ export const pairs: readonly Pair[] = [
     both: ["prizePumpkin", "jamJarEcho"],
     line: "Your blast bursts every ripe pumpkin near you.",
   },
+  {
+    both: ["tickingParcel", "tableForOne"],
+    line: "Stay on the ground: the parcel makes you a giant.",
+  },
+  {
+    both: ["tickingParcel", "duchessCushion"],
+    line: "If the parcel hits you, needles fly as well.",
+  },
+  {
+    both: ["shopkeepersThumb", "eggshellCrown"],
+    line: "As long as the crown is whole, crits cost nothing.",
+  },
 ]
 
 /** What a find makes together with one of these, if it does. */

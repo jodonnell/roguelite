@@ -121,6 +121,7 @@ export const createFindStage = (
     Object.assign(run, { conjured: [], shots: [], events: [], lure: null })
     Object.assign(run, { ending: null, freeze: 0, random: 1, step: 1 })
     run.spell = scene.hasSpell ? freshSpell("springCabbage") : null
+    run.gold = scene.gold ?? 0
     run.finds = createFinds(run.at, 1)
     giveFind(run, name)
     // As if it had just come in.

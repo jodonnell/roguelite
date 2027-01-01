@@ -1,21 +1,24 @@
 import { shows } from "@/src/draw/shows"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
+import { tellGone, tellSlipped } from "@/src/sim/tricks/bought"
+import { packedTrunk } from "@/src/sim/tricks/bought/packedTrunk"
+import { youngestOf } from "@/src/sim/tricks/bought/youngest"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
 import type { Demo } from "./demo"
 
 /** Something flies at the hero from the right. */
-const throwAt = (run: Run) =>
+const throwAt = (run: Run, vx = -9, far = 430) =>
   launch(run, {
     look: "blot",
     size: 20,
     damage: 4,
     gravity: 0,
-    x: run.hero.x + 430,
+    x: run.hero.x + far,
     y: run.hero.y - 56,
-    vx: -9,
+    vx,
     vy: 0,
   })
 /** It is hit from the right. */
@@ -26,6 +29,29 @@ const hurt = (run: Run) => {
 /** It stands near them, and isn't hurt by that. */
 const spare = (run: Run) => {
   run.hero.safeSteps = 28
+}
+
+/** The chick is about to grow, and then somebody has fallen. */
+const nearlyGrown = (run: Run) => {
+  youngestOf(run).eaten = 7
+}
+const feed = (run: Run) => {
+  tellGone(run, run.rooms[run.at].foes[0])
+}
+/** It dashes through what was thrown at it. */
+const slip = (run: Run) => {
+  const [shot] = run.shots
+  if (shot) tellSlipped(run, { damage: 1, fromX: shot.x, by: { shot } })
+}
+/** The one before it strikes. */
+const strike = (run: Run) => {
+  const [foe] = run.rooms[run.at].foes
+  foe.mood = "strike"
+  hurtHero(run, 4, foe.x, { foe })
+}
+const pack = (run: Run) => {
+  run.finds.bundles = []
+  packedTrunk.begins?.(run, 1)
 }
 
 const STANDS = 24
@@ -48,7 +74,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
       [1, "attack"],
       [70],
     ],
-    happens: { 20: throwAt },
+    happens: { 20: (run) => throwAt(run) },
   },
   partingWord: {
     floor: ".@....c..c.",
@@ -65,7 +91,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   swallowRibbon: {
     floor: "..@.....c..",
     beats: [[48], [1, "dash", "right"], [60]],
-    happens: { 20: throwAt },
+    happens: { 20: (run) => throwAt(run) },
   },
   brambleGarters: {
     floor: ".@..c.c....",
@@ -118,7 +144,7 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   mothCoat: {
     floor: "...@.......",
     beats: [[110]],
-    happens: { 20: throwAt },
+    happens: { 20: (run) => throwAt(run) },
   },
   spareEgg: {
     floor: "....@.c....",
@@ -128,6 +154,62 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
         hurtHero(run, run.hero.health, run.hero.x + 60)
       },
     },
+  },
+  youngest: {
+    floor: "...@....c..",
+    beats: [[70], [1, "attack"], [190]],
+    health: 200,
+    happens: { 1: nearlyGrown, 70: feed },
+  },
+  henWings: {
+    floor: ".@.........",
+    // It lets go in between, or it would be out of the window at once.
+    beats: [
+      [STANDS],
+      [10, "jump"],
+      [10],
+      [13, "jump", "right"],
+      [15],
+      [13, "jump", "right"],
+      [16],
+      [13, "jump", "right"],
+      [17],
+      [70, "jump"],
+    ],
+  },
+  longSecond: {
+    floor: ".@....c....",
+    beats: [
+      [40],
+      [1, "dash", "right"],
+      [26],
+      [1, "attack"],
+      [26],
+      [1, "attack"],
+      [60],
+    ],
+    health: 200,
+    happens: {
+      18: (run) => throwAt(run, -7, 330),
+      26: (run) => throwAt(run, -5, 560),
+      44: slip,
+    },
+  },
+  longGoodbye: {
+    floor: ".@.c..c..c.",
+    beats: [[STANDS], [1, "attack"], [130]],
+    health: 5,
+  },
+  firmHandshake: {
+    floor: "...@.c.....",
+    beats: [[56], [1, "attack"], [100]],
+    health: 200,
+    happens: { 59: strike },
+  },
+  packedTrunk: {
+    floor: "...@.......",
+    beats: [[36], [9, "right"], [14], [3, "up"], [34], [3, "jump"], [110]],
+    happens: { 1: pack },
   },
   politeHelm: {
     floor: "...c.@.c...",
