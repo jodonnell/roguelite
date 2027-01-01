@@ -80,7 +80,7 @@ export const createCombs = () => {
     view,
     /** In a fight they are no brighter than the ledges of the room. */
     hold(part: number) {
-      view.tint = mixTint(part)
+      view.tint = mixTint(Math.min(1, part))
     },
     enter() {
       for (const comb of combs.values()) comb.view.destroy()
