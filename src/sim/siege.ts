@@ -2,7 +2,7 @@ import type { Almanac } from "./almanac"
 import type { Attraction } from "./attractions"
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import { crowned, isFree } from "./champions/court"
-import { expectLess } from "./clearing"
+import { expectLess, expectMore } from "./clearing"
 import { byBoldness } from "./climb"
 import { colorRoom } from "./color"
 import { giveFirst } from "./finds/offers"
@@ -26,7 +26,7 @@ import { isOnThreshold } from "./threshold"
  * waves of foes have fallen. Then there is a hoard. It is one of the halls that
  * there are, and holds nobody who doesn't walk in.
  *
- * On the way to the first lord there are guards too: halls that shut in the same way, and
+ * On the way to each lord there are guards too: halls that shut in the same way, and
  * that nobody gets around, or one could run all the way past everybody. That is a fight
  * and no more, so it has no hoard.
  *
@@ -43,7 +43,7 @@ export type Siege = {
   gates: readonly Box[]
   /** All doorways of the room, also those that are walled up. */
   doors: readonly Box[]
-  /** How many waves there are, with the foes that are there at first. */
+  /** How many waves there are, with the foes that are there at first and who follows. */
   count: number
   /** Those that are still to come. */
   waves: FoeName[][]
@@ -178,14 +178,17 @@ const isFit = ({ foes }: Room) =>
   foes.length >= LEAST_FOES &&
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
-/** So many halls on the way to a lord have guards, those nearest to it first. */
-const MOST_GUARDS = 2
+/** No more halls of a part shut than these, with the one that has a hoard. */
+const MOST_SHUT = 2
 
 /** The halls that nobody gets around on the way to the lord, the last of them first. */
-const onlyWays = ({ rooms: places, start, boss }: Run["castle"]) =>
+const onlyWays = (
+  { rooms: places, start, boss }: Run["castle"],
+  least: number,
+) =>
   places
     .flatMap(({ away }, room) => {
-      if (room === start || room === boss || away < LEAST_AWAY) return []
+      if (room === start || room === boss || away < least) return []
       const seen = new Set([start])
       for (const at of seen) {
         for (const { to } of places[at].exits) if (to !== room) seen.add(to)
@@ -224,10 +227,13 @@ export const sendMore = (
     const place = places[chosen]
     besiege(keeper, built[chosen], plans[chosen], place, almanac, holds)
   }
-  const guarded = onlyWays(castle)
+  // The halls nearest to the lord have guards first.
+  const shutting = built.filter(({ siege }) => siege?.gates.length).length
+  // In the first part the first halls are gentle.
+  const guarded = onlyWays(castle, part === 0 ? LEAST_AWAY : 1)
     .filter((i) => !built[i].siege?.gates.length)
     .filter((i) => rooms[places[i].template].kind === "hall" && isFit(built[i]))
-  for (const i of part === 0 ? guarded.slice(0, MOST_GUARDS) : []) {
+  for (const i of guarded.slice(0, MOST_SHUT - shutting)) {
     const room = built[i]
     const count = secondOf(room)
     // A champion is the end of the fight here too.
@@ -247,6 +253,40 @@ export const sendMore = (
     const second = drawGuests(keeper, room, count, almanac)
     prepare(room, plans[i], { gates: [], waves: [second] })
   }
+}
+
+/** With fewer than these still standing, nobody has run past them. */
+const LEFT_LEAST = 3
+/** No more than so many come after the hero. */
+const FOLLOW_MOST = 5
+
+/**
+ * Whoever was run past comes along: they are one more wave at the next hall that
+ * shuts. So one can't get to a lord by running alone. Nobody does that to the first heir.
+ */
+const follow = (run: Run, room: Room, siege: Siege) => {
+  if (run.gone === 0) return
+  const { rooms: places, boss, lodger } = run.castle
+  const left = run.rooms
+    .map((one, i) => ({ one, i }))
+    .filter(
+      ({ one, i }) =>
+        one !== room && one.isVisited && i !== boss && i !== lodger,
+    )
+    // Those who were passed last are here first.
+    .toSorted((a, b) => places[b.i].away - places[a.i].away)
+    .flatMap(({ one }) => holdersOf(one))
+    .filter(
+      ({ kind, isCopy }) =>
+        !isCopy && kindOf(kind).goesWith && kind !== "moonbob",
+    )
+  if (left.length < LEFT_LEAST) return
+  const wave = left.slice(0, FOLLOW_MOST).map(({ kind }) => kind)
+  siege.waves.unshift(wave)
+  siege.count += 1
+  room.lostFoes += wave.length
+  expectMore(room, wave)
+  run.events.push({ type: "followed", x: run.hero.x, y: run.hero.y })
 }
 
 const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {
@@ -542,7 +582,10 @@ export const stepSiege = (run: Run) => {
   if (hasGates && siege.state === "open") {
     // Nobody is locked in with the hunter.
     const isLetBe = isGoingIn(run) || isHere(run)
-    if (isClearOfDoors(run, siege) && !isLetBe) shut(run, room, siege)
+    if (isClearOfDoors(run, siege) && !isLetBe) {
+      shut(run, room, siege)
+      follow(run, room, siege)
+    }
     return
   }
   if (hasGates) clearGates(run, room, siege)

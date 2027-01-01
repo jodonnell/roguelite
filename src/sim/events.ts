@@ -68,6 +68,8 @@ export type GameEvent = Readonly<
           /** The gates of a room come down, and rise again. */
           | "gatesShut"
           | "gatesOpened"
+          /** Those whom the hero ran past have come along to this hall. */
+          | "followed"
           /** More foes are about to come, and each of them has come. */
           | "waveComes"
           | "arrived"

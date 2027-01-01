@@ -64,6 +64,8 @@ const shows: Shows = {
   deed: nothing,
   // It is seen in how it lifts its crown, and written over it.
   hails: nothing,
+  // The gates tell of it, in `siege.ts`.
+  followed: nothing,
   // What is said of it is in `revenge/recalls.ts`.
   revenge({ what, x, y }, { ring, glow, burst, beams }) {
     if (what !== "avenged") return
