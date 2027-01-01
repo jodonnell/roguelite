@@ -5,7 +5,7 @@ import { createStage } from "@/src/draw/stage"
 import { createView } from "@/src/draw/view"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { createHands } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /*
  * Plays a scene of the real game, one step at a time, and hands over a picture of each.

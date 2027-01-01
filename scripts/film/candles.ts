@@ -14,8 +14,7 @@ import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runInRoom } from "../sheets/runs"
-import type { Scene } from "./scenes"
-import { gameOf, standAt } from "./stage"
+import { gameOf, type Scene, standAt } from "./stage"
 
 type Take = Readonly<{
   lit: readonly CandleName[]

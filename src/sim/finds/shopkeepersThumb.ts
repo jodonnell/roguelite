@@ -20,8 +20,8 @@ const canPay = (run: Run) => run.gold >= priceOfHit(run)
 export const shopkeepersThumb: Find = {
   name: "The Shopkeeper's Thumb",
   line: "It has been on the scales all its life.",
-  does: "Every hit is a crit and costs gold.",
-  more: "The more you carry, the more it costs.",
+  does: "Your hits do double damage, but cost gold.",
+  more: "Each costs about 1% of the gold you carry.",
   theme: "crits",
   step(run) {
     const isPaid = !isRested(run, "shopkeepersThumb")

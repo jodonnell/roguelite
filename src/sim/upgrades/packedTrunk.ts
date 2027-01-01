@@ -2,7 +2,7 @@ import type { Upgrade } from "./upgrade"
 
 export const packedTrunk: Upgrade = {
   name: "The Packed Trunk",
-  does: "Begin each run with a find you choose.",
+  does: "Begin each run with a treasure you choose.",
   joke: "Packed by somebody who had never travelled.",
   brings: ["Choose one of three.", "Choose two of three."],
   branch: "finds",

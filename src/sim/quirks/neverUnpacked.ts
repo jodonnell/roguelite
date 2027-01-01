@@ -45,7 +45,8 @@ const burst = (run: Run, holds: Packed) => {
 
 export const neverUnpacked: Quirk = {
   name: "Never Unpacked",
-  blurb: "Get hurt: a suitcase bursts. Gold, cake or blinding socks fly out.",
+  blurb:
+    "Get hurt: a suitcase bursts. Gold, cake or blinding socks fly out. 10% less health.",
   change(stats) {
     stats.health = Math.round(stats.health * 0.9)
   },

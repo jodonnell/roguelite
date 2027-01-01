@@ -10,7 +10,7 @@ import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { atBoss } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 
 /*
  * A lord that has felled Oda, and the next of the family, who comes into its hall.

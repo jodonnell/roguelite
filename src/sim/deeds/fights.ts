@@ -9,7 +9,7 @@ const SENT_BACK = 6
 export const fights = {
   threeAtOnce: {
     name: "Three for One",
-    how: "Hit three foes with one swing.",
+    how: "Hit three enemies with one swing.",
     reward: strength(2),
     inRun: (_, { mostStruck }) => mostStruck >= AT_ONCE,
   },

@@ -21,7 +21,7 @@ const NAMES: Readonly<Record<HenDoor, string>> = {
 const TOLD: Readonly<Record<HenDoor, string>> = {
   wardrobe:
     "Blueprints that came home are made here, for gold. Whatever is made is for all of you.",
-  gate: "It leads straight into any part whose lord has fallen before.",
+  gate: "It leads straight into any part whose boss you have beaten.",
 }
 
 /** One that is neither chosen nor has news. */

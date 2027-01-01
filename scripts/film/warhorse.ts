@@ -8,7 +8,7 @@ import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../../test/bot/bot"
 import { outfitFor } from "../../test/bot/measure"
 import { gameWith } from "../sheets/hands"
-import { alone, inRoom, put, type Scene } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /** A bot fights a lord as some hero, and gets up again after each hit. */
 export const against =

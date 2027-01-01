@@ -8,8 +8,8 @@ export const CLAP_STEPS = 300
 export const jestersApplause: Find = {
   name: "Applause for a Jester",
   line: "Kept in a tin since his last joke, which was not his best.",
-  does: "Spells make every hit crit for 5 seconds.",
-  more: "A crit does double damage.",
+  does: "Spells double your damage for 5 seconds.",
+  more: "A hit that does double damage is a crit.",
   theme: "spells",
   found: bringSpell,
   on: {

@@ -6,7 +6,7 @@ const HOP_SPEED = 11
 
 export const hiccups: Quirk = {
   name: "Hiccups",
-  blurb: "15% more health. Hiccups make it hop every 6 seconds.",
+  blurb: "15% more health. Hiccups make you hop every 6 seconds.",
   change(stats) {
     stats.health = Math.round(stats.health * 1.15)
   },
