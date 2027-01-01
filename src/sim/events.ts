@@ -43,6 +43,8 @@ export type GameEvent = Readonly<
           /** A lord has had enough of being bounced on, and shakes the hero off. */
           | "fedUp"
           | "shakenOff"
+          /** It has kept away for so long that it has no breath left, and flops. */
+          | "winded"
           | "crack"
           | "thud"
           | "hiccup"

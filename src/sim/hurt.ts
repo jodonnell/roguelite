@@ -24,6 +24,7 @@ import { harmOf, lossOf } from "./help"
 import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
+import { windednessOf } from "./foes/outOfBreath"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne, isOnTheRun } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -363,7 +364,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isMuffled = through < 1
   const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
-  const soft = (softness?.(foe) ?? 1) * through * opennessOf(foe)
+  const soft =
+    (softness?.(foe) ?? 1) * through * opennessOf(foe) * windednessOf(foe)
   const isBig = isCrit(run, blow) || isTwice
   const crit = isBig ? run.finds.crit.harm : 1
   const dealt = blow.damage * run.odd.blow * force * soft * crit

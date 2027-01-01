@@ -122,6 +122,10 @@ export const foes = {
     say("open!", { x, y: y - 165 }, { color: "#ffe08a", size: 1.2 })
     shakeBy(7)
   },
+  winded({ x, y }, { say, dust }) {
+    dust({ x, y: y + 20 }, { count: 9, speed: 5, size: 26 })
+    say("phew...", { x, y: y - 60 }, { color: "#bfe4ff", size: 1.1 })
+  },
   shakenOff({ x, y }, { say, dust }) {
     dust({ x, y }, { count: 7, speed: 8, size: 22 })
     say("off!", { x, y: y - 60 }, { color: "#bfe4ff", size: 0.8 })
