@@ -59,6 +59,7 @@ const createBand = (context: AudioContext, { music }: Output) => {
       if (cue.type === "heroHurt") {
         dippedUntil = context.currentTime + DIP_SECONDS
       }
+      if (cue.type === "revenge") conductor?.tell(cue.what)
       const seconds = waysOf(cue)
       if (seconds) conductor?.makeWay(seconds)
     },

@@ -1,3 +1,4 @@
+import { belfrySounds } from "@/src/sound/pages/belfry"
 import { candleNames } from "@/src/sim/candles"
 import { champions } from "@/src/sim/champions"
 import { findNames } from "@/src/sim/finds"
@@ -400,6 +401,9 @@ export const readBook = (): Book => ({
     entry("bought", { type: "bought", level: 4, isFull: false }),
     entry("bought the last", { type: "bought", level: 9, isFull: true }),
     entry("light left", { type: "lightLeft" }),
+    ...Object.keys(belfrySounds).map((what) =>
+      entry(`belfry ${what}`, { type: "belfry", what, lit: 3 }),
+    ),
     entry("light came", { type: "lightCame", hasWon: false }),
     ...["comes", "pats", "scoops", "flings", "leaves"].map((what) =>
       entry(`sweep ${what}`, { type: "sweep", what }),

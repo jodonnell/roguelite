@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { isClear } from "@/src/sim/body"
 import type { FindName } from "@/src/sim/finds"
 import type { Thing } from "@/src/sim/finds/find"
 import { CELL } from "@/src/sim/grid"
@@ -70,6 +71,22 @@ describe("the flighty carpet", () => {
     playUntil(goesOn, isStanding)
     expect(goesOn.hero.y).toBe(y)
     expect(goesOn.hero.x).toBeLessThan(x - CELL)
+  })
+
+  it("is as far as one gets where a slanting ceiling comes down to it", () => {
+    const run = onCarpet()
+    const { hero, rooms, at } = run
+    const head = Math.floor((hero.y - hero.height) / CELL)
+    const beside = Math.floor((hero.x + hero.width / 2) / CELL)
+    rooms[at].grid = rooms[at].grid.map((cells, row) =>
+      cells.map((cell, column) => {
+        if (row > head || column < beside) return cell
+        return row === head && column === beside ? "roof down" : "solid"
+      }),
+    )
+    play(run, { right: true }, CELL / 2, () => !isClear(hero, rooms[at].grid))
+    expect(isClear(hero, rooms[at].grid)).toBe(true)
+    expect(hero.isGrounded).toBe(true)
   })
 
   it("comes down on enemies once it is left, and wraps one up", () => {

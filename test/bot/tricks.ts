@@ -5,6 +5,7 @@ import { stepRun } from "@/src/sim/run"
 import type { Room, Run } from "@/src/sim/state"
 import type { Forecast } from "./forecast"
 import { promiseOf } from "./knacks"
+import { clone } from "./clone"
 
 /*
  * How a bot finds out what a knack or a spell is good for: it tries it in its
@@ -23,7 +24,7 @@ export const imagine = (
   const rooms = [...run.rooms]
   const room: Room = {
     ...run.rooms[run.at],
-    foes: foes.map((foe) => structuredClone(foe)),
+    foes: foes.map((foe) => clone(foe)),
   }
   for (const foe of room.foes) {
     if (overlooked.has(foe.id)) setMood(foe, "idle")
@@ -34,7 +35,7 @@ export const imagine = (
     ...run,
     random,
     rooms,
-    shots: structuredClone([...friendly, ...shots]),
+    shots: clone([...friendly, ...shots]),
   }
 }
 
@@ -46,18 +47,18 @@ const copyOf = (run: Run): Run => {
   for (const { to } of run.castle.rooms[run.at].exits) {
     const next = rooms[to]
     next.grid = next.grid.map((row) => [...row])
-    next.leaves = structuredClone(next.leaves)
+    next.leaves = clone(next.leaves)
   }
   const { leaves, grid, traps } = room
   rooms[run.at] = {
     ...room,
     grid: grid.map((row) => [...row]),
-    traps: structuredClone(traps),
-    leaves: structuredClone(leaves),
-    lecterns: structuredClone(room.lecterns),
-    foes: room.foes.map((foe) => structuredClone(foe)),
+    traps: clone(traps),
+    leaves: clone(leaves),
+    lecterns: clone(room.lecterns),
+    foes: room.foes.map((foe) => clone(foe)),
     props: room.props.map((prop) => ({ ...prop })),
-    pieces: room.pieces.map((piece) => structuredClone(piece)),
+    pieces: room.pieces.map((piece) => clone(piece)),
     fallen: [...room.fallen],
     loot: [],
     // Nothing arrives, and no gate opens, in a thought.
@@ -65,14 +66,16 @@ const copyOf = (run: Run): Run => {
   }
   const { stats, finds, gear, folk, hero, spell, shots, conjured, odd } = run
   const { candles, deeds, hidden, pocket, secrets } = run
+  const { tricks, lordDoors, homeward, way } = run
   return {
     ...run,
     rooms,
     // It goes on by what it was after, and nobody's thoughts call it.
     hunter: null,
+    lucky: null,
     // Several remember which stats they have changed. Copied at once, those are still
     // the same ones.
-    ...structuredClone({
+    ...clone({
       stats,
       finds,
       gear,
@@ -87,6 +90,10 @@ const copyOf = (run: Run): Run => {
       deeds,
       hidden,
       secrets,
+      tricks,
+      lordDoors,
+      homeward,
+      way,
     }),
     events: [],
   }

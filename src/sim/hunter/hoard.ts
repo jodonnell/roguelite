@@ -4,7 +4,7 @@ import type { Run } from "@/src/sim/state"
 
 /*
  * What the hunter has in its belly: the gold of all heirs of the family that it has
- * felled. It is kept from one heir to the next, until one of them takes it back.
+ * felled, and what it found of the others: see `heaps.ts`. It is kept from one heir to the next, until one of them takes it back.
  */
 
 /** One that it felled, and how much this one had on it. */
@@ -18,7 +18,7 @@ export type Hoard = Readonly<{
   kept: readonly Keepsake[]
   /** How much it has learned from them, from 0 to `MOST_CUNNING`. */
   cunning: number
-  /** How many it ever felled, and how much it took from them in all. */
+  /** How many it ever felled, and how much of the family's gold it ever got. */
   felled: number
   taken: number
   /** Who has taken something back, and how much. */
@@ -49,6 +49,13 @@ export const takeFrom = (hoard: Hoard, heir: Keepsake): Hoard => ({
   cunning: Math.min(MOST_CUNNING, hoard.cunning + 1),
   felled: hoard.felled + 1,
   taken: hoard.taken + heir.gold,
+})
+
+/** What it holds with gold that it has only found. It learns nothing by that. */
+export const addTo = (hoard: Hoard, gold: number): Hoard => ({
+  ...hoard,
+  gold: hoard.gold + gold,
+  taken: hoard.taken + gold,
 })
 
 /** And once somebody has beaten it: nothing, and it has lost some of its nerve. */

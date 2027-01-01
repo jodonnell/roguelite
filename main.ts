@@ -16,6 +16,9 @@ import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { createLoop } from "./src/session/loop"
 import { createMenu } from "./src/session/menu"
 import { createQuit } from "./src/session/quit"
+import { download, sendToFolder } from "./src/session/replay/handOver"
+import { createRecorder } from "./src/session/replay/recorder"
+import { openReplayStore } from "./src/session/replay/store"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
@@ -28,10 +31,26 @@ const startGame = async () => {
   const volumeView = createVolumeView()
   const storage = openStorage()
   const query = new URLSearchParams(location.search)
+  const replays = openReplayStore()
+  const recorder = createRecorder({
+    version:
+      document.querySelector<HTMLMetaElement>("meta[name=version]")?.content ??
+      "unknown",
+    now: Date.now,
+    keep(replay) {
+      replays.keep(replay)
+      sendToFolder(replay)
+    },
+  })
+  const today = () => dayOf(new Date())
   const game = createGame({
     storage,
     seed: Number(query.get("seed") ?? Date.now()),
-    today: () => dayOf(new Date()),
+    today,
+    recorder,
+    // Written there by vite.config.ts.
+    version:
+      document.querySelector<HTMLMetaElement>("meta[name=rules]")?.content,
   })
   const bindings = createBindings(storage)
   const names = createKeyNames(storage)
@@ -53,6 +72,13 @@ const startGame = async () => {
     setListener: buttonReader.setListener,
     showRumble: rumble.show,
     open: game.open,
+    saveRuns(onSaved) {
+      recorder.flush()
+      void replays.all().then((runs) => {
+        if (runs.length > 0) download(runs, today())
+        onSaved(runs.length)
+      })
+    },
   })
   const view = createView(
     stage,
@@ -136,6 +162,10 @@ const startGame = async () => {
   for (const type of ["blur", "gamepaddisconnected"]) {
     window.addEventListener(type, game.goAway)
   }
+
+  // The page may never come back from either of these.
+  window.addEventListener("pagehide", recorder.flush)
+  document.addEventListener("visibilitychange", recorder.flush)
 
   // The graphics card may be taken away for a while, as when a laptop wakes up.
   // Nobody can see then, and what is made meanwhile would stay broken.

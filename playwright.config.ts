@@ -24,7 +24,7 @@ export default defineConfig({
   testDir: "e2e",
   // Without a graphics card, drawing the game takes more than a core, even as small
   // as this. With three at once, or two on a page of the usual size, tests run out of
-  // time at GitHub. There, two machines have half of the files each, by the alphabet.
+  // time at GitHub. There, two machines share the files, by the alphabet.
   // The longest, boss, castle and limits, are named so that each machine begins with its own.
   // Elsewhere, somebody works at the computer meanwhile.
   workers: isAtGitHub ? 2 : 1,

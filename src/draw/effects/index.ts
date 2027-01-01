@@ -12,6 +12,7 @@ import { gear } from "./gear"
 import { hits } from "./hits"
 import { hunter } from "./hunter"
 import { loot } from "./loot"
+import { lucky } from "./lucky"
 import { moves } from "./moves"
 import { quirks } from "./quirks"
 import { rooms } from "./rooms"
@@ -24,6 +25,7 @@ import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
 
 const nothing = () => {}
+const AVENGED = ["#ffd45a", "#fff3b0", "#f0a030"]
 
 const shows: Shows = {
   ...candles,
@@ -38,6 +40,7 @@ const shows: Shows = {
   ...hits,
   ...hunter,
   ...loot,
+  ...lucky,
   ...moves,
   ...quirks,
   ...rooms,
@@ -59,6 +62,15 @@ const shows: Shows = {
   deed: nothing,
   // It is seen in how it lifts its crown, and written over it.
   hails: nothing,
+  // What is said of it is in `revenge/recalls.ts`.
+  revenge({ what, x, y }, { ring, glow, burst, beams }) {
+    if (what !== "avenged") return
+    const at = { x, y }
+    ring(at, 200, AVENGED, 30)
+    glow(at, 260, "#ffd45a", 46)
+    beams(at, 300, AVENGED, 46)
+    burst(at, { count: 22, colors: AVENGED, speed: 10, size: 18 })
+  },
   // A banner says it, and rings show where.
   waveComes: nothing,
   // The spikes show it themselves.

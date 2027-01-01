@@ -29,6 +29,11 @@ export const NUMBERS: Readonly<Record<Shown, Sort>> = {
     of: ({ healthPerFoe }) => healthPerFoe,
   },
   cakes: { word: "Cakes", of: ({ cakeShare }) => cakeShare, isPart: true },
+  home: {
+    word: "Gets home at a fall",
+    of: ({ homeShare }) => homeShare,
+    isPart: true,
+  },
   gold: { word: "Gold", of: ({ goldShare }) => goldShare, isPart: true },
 }
 

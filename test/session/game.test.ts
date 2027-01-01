@@ -11,6 +11,7 @@ import { createPiece } from "@/src/sim/furniture/piece"
 import { gainPane } from "@/src/sim/secrets/gain"
 import { laidWith } from "@/src/sim/secrets/secret"
 import { affordable, isOpen } from "@/src/sim/legacy"
+import { candleNames } from "@/src/sim/candles"
 import { newsAt } from "@/src/sim/news"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -19,10 +20,13 @@ import { comeInto } from "../sim/play"
 import { createOldFamily } from "../sim/family"
 
 let saved: string | null
+const others = new Map<string, string>()
 const storage = {
-  getItem: () => saved,
-  setItem: (_: string, text: string) => {
-    saved = text
+  getItem: (key: string) =>
+    key === "legacy" ? saved : (others.get(key) ?? null),
+  setItem: (key: string, text: string) => {
+    if (key === "legacy") saved = text
+    else others.set(key, text)
   },
 }
 const openGame = () => createGame({ storage, seed: 5 })
@@ -90,7 +94,7 @@ const fell = (game: Game) => {
 const win = (game: Game) => {
   toRun(game)
   fell(game)
-  for (let i = 0; i < 9 && game.screen.name !== "heirs"; i += 1) {
+  for (let i = 0; i < 20 && game.screen.name !== "heirs"; i += 1) {
     wait(game, LIGHT_STEPS)
     press(game, "confirm")
   }
@@ -101,8 +105,20 @@ const turnPage = (game: Game) => {
   wait(game, LIGHT_STEPS)
   press(game, "confirm")
 }
+const PRESSES = 15
+const stepsUntil = (game: Game, name: string, buttonOf: () => string) => {
+  let steps = 0
+  while (game.screen.name !== name || steps === 0) {
+    const button = steps % PRESSES === 0 ? buttonOf() : ""
+    game.step({ ...NO_BUTTONS, ...(button && { [button]: true }) })
+    steps += 1
+    if (steps > 3000) throw new Error(`Stuck on the ${game.screen.name}`)
+  }
+  return steps
+}
 beforeEach(() => {
   saved = null
+  others.clear()
 })
 
 it("tells a lord how many times the family has beaten it", () => {
@@ -152,18 +168,7 @@ describe("a small secret", () => {
 })
 
 describe("the way back into a fight", () => {
-  const PRESSES = 15
   /** Plays on as somebody does who knows the way, and counts the steps. */
-  const stepsUntil = (game: Game, name: string, buttonOf: () => string) => {
-    let steps = 0
-    while (game.screen.name !== name || steps === 0) {
-      const button = steps % PRESSES === 0 ? buttonOf() : ""
-      game.step({ ...NO_BUTTONS, ...(button && { [button]: true }) })
-      steps += 1
-      if (steps > 3000) throw new Error(`Stuck on the ${game.screen.name}`)
-    }
-    return steps
-  }
   const fallen = () => {
     const game = openOldGame()
     game.legacy.bosses = 1
@@ -392,12 +397,34 @@ describe("the way through the game", () => {
     const game = newGame()
     toRun(game)
     fell(game)
-    expect(game.screen).toMatchObject({ name: "ending", part: 1 })
-    wait(game, 60)
-    press(game, "confirm")
-    expect(game.screen.name).toBe("summary")
+    expect(game.screen).toMatchObject({ name: "belfry", part: 1 })
+    stepsUntil(game, "summary", () => "confirm")
     turnPage(game)
     expect(game.screen.name).toBe("heirs")
+  })
+
+  it("tells it to the end if nobody presses, and waits there", () => {
+    const game = newGame()
+    toRun(game)
+    fell(game)
+    if (game.screen.name !== "belfry") throw new Error()
+    wait(game, game.screen.tale.ends + 60)
+    expect(game.screen.name).toBe("belfry")
+    press(game, "confirm")
+    expect(game.screen.name).toBe("summary")
+  })
+
+  it("has another part of the story after it, for enough candles", () => {
+    const game = newGame()
+    win(game)
+    const run = toRun(game)
+    run.candles.lit = candleNames.slice(0, 5)
+    fell(game)
+    expect(game.screen).toMatchObject({ name: "belfry", part: 2 })
+    stepsUntil(game, "ending", () => "confirm")
+    press(game, "confirm")
+    press(game, "confirm")
+    expect(game.screen.name).toBe("summary")
   })
 
   it("keeps what is new in the chronicle for whoever opens it", () => {
@@ -540,11 +567,12 @@ describe("the way through the game", () => {
     }
   })
 
-  it("loses the gold of an heir that fell", () => {
+  it("gets a part of the gold of an heir that fell", () => {
     const game = newGame()
     toRun(game).gold = 100
     die(game)
-    expect(game.legacy.gold).toBe(0)
+    expect(game.legacy.gold).toBeGreaterThan(0)
+    expect(game.legacy.gold).toBeLessThan(100)
   })
 
   it("keeps the gold of an heir that came home, to spend on an upgrade", () => {
@@ -725,12 +753,12 @@ describe("the save", () => {
     comeInto(run, run.castle.rooms[run.at].exits[0].to)
     wait(game, 2)
     game.leave()
-    const { legacy } = newGame()
+    const { legacy } = openOldGame()
     expect(legacy.gold).toBe(0)
     expect(legacy.panes).toEqual({ inTurn: 1 })
     // The browser kept its window, and it goes on.
     goHome(game)
-    expect(newGame().legacy.gold).toBe(100)
+    expect(openOldGame().legacy.gold).toBe(100)
   })
 
   it("keeps the color that a beaten boss leaves to the next castle", () => {
