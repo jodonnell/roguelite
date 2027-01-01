@@ -373,6 +373,7 @@ export const startRun = ({
     ending: null,
     endingSteps: 0,
     felledBy: null,
+    felledWith: null,
     events: [],
   }
   run.hero.facing = place.x < door.box.left ? 1 : -1

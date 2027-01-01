@@ -12,9 +12,11 @@ const HEALS = 0.5
 
 const heroOf = ({ hero: before, stats }: Run, { hero }: Run): Run["hero"] => ({
   ...hero,
-  health:
+  health: Math.min(
+    Math.max(stats.health, before.health),
     before.health +
-    Math.ceil(HEALS * Math.max(0, stats.health - before.health)),
+      Math.ceil(HEALS * Math.max(0, stats.health - before.health)),
+  ),
   eggs: before.eggs,
   knack: before.knack,
   held: before.held,

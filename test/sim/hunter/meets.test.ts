@@ -97,15 +97,29 @@ describe("the hunter in the room of the hero", () => {
     expect(far).toBeGreaterThan(200)
   })
 
-  it("is off by a door if somebody walks in on it as it prowls", () => {
+  it("is off by a door if somebody walks in on it that has just driven it off", () => {
     const run = emptyCastle()
     apart(run, 1)
     const hunter = huntOf(run)
+    hunter.appetite = 0
     const [{ door }] = run.castle.rooms[hunter.room].exits
     enterRoom(run, hunter.room, door)
     const events = playUntil(run, () => !isHere(run), {}, 3000)
     expect(whats(events)).toContain("leaves")
     expect(hunter.mood).toBe("prowls")
+  })
+
+  it("is after whoever walks in on it, however little gold they have", () => {
+    const run = emptyCastle()
+    expect(apart(run, 2)).toBe(true)
+    run.gold = 0
+    const hunter = huntOf(run)
+    expect(hunter.mood).toBe("prowls")
+    const [{ door }] = run.castle.rooms[hunter.room].exits
+    enterRoom(run, hunter.room, door)
+    const events = playUntil(run, () => !isBat(hunter.foe), {}, 3000)
+    expect(whats(events)).not.toContain("leaves")
+    expect(hunter.mood).toBe("hunts")
   })
 
   it("comes after whoever leaves by a door, if that isn't far ahead", () => {

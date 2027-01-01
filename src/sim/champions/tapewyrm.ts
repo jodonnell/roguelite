@@ -1,3 +1,4 @@
+import { sinOf } from "@/src/sim/angles"
 import { boxOf, middleOf } from "@/src/sim/body"
 import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
@@ -82,7 +83,7 @@ const hang = (foe: Foe, reign: Reign, run: Run) => {
   reign.beat = 0
   const isNear = distance < noticesFrom(foe, NOTICES)
   const left = isNear ? climb(foe, run) : 0
-  foe.vy += Math.sin(foe.moodSteps / 11) * 0.6
+  foe.vy += sinOf(foe.moodSteps / 11) * 0.6
   if (!isNear || foe.moodSteps < IDLE_STEPS) return
   if (left > CELL && foe.moodSteps < LONGEST_CLIMB) return
   reign.tapes = []

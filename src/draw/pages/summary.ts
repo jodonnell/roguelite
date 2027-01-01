@@ -30,6 +30,7 @@ import { featOf } from "./feat"
 import { deedLine, lordName } from "@/src/draw/revenge/names"
 import { deedOf } from "@/src/sim/revenge/memory"
 import { homeLine, lineOf, wonLine } from "./felledLines"
+import { whatDidIt } from "./whatDidIt"
 import type { Hands, Page } from "./page"
 import {
   FAMILY_PANES,
@@ -260,6 +261,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const isFallen = ending === "fallen"
+  const plainly = isFallen ? whatDidIt(run) : null
   const gold = isFallen
     ? createHeaps(legacy.family[legacy.family.length - 1], legacy.luck)
     : createBrought(run, legacy)
@@ -277,6 +279,9 @@ const createTale = (run: Run, legacy: Legacy) => {
           ]),
       fitTo(say(of, 0, 0, { ...bare, size: 27, color: SEA }), 450),
       createEnd(hasWon || isSafe ? null : felledBy, says, !!deed),
+      ...(plainly
+        ? [fitTo(say(plainly, 0, 0, { ...bare, size: 27, color: CREAM }), WIDE)]
+        : []),
       fitTo(say(went, 0, 0, { ...bare, size: 26, color: CREAM }), WIDE),
       fitTo(
         say(more, 0, 0, {
