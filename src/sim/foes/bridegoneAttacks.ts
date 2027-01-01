@@ -22,7 +22,9 @@ type Attack = Readonly<{
   restSteps: number
 }>
 
-const BOOT = { size: 46, damage: 38, gravity: 0.55, flies: 34, apart: 8 }
+const BOOT = { size: 46, damage: 31, gravity: 0.55, flies: 34, apart: 8 }
+/** The last that he throws is his good slipper: it takes longer, and fells him. */
+const SLIPPER_FLIES = 50
 const HAND = 140
 /** Where the boots come down beside the hero, one after the other. */
 const ASIDE = [0, 0, 130, -130, 0, 70]
@@ -34,7 +36,7 @@ const SOOT = { half: 84, high: 230, steps: 16 }
 /** The kettles go over his head from one side to the other in so many steps. */
 const WHIRL_STEPS = 30
 /** The first time over is slower, so that one sees how it goes. */
-const FIRST_STEPS = 56
+export const FIRST_STEPS = 56
 const WHIRLS = 4
 const WALKS = 5
 const WHIRL = { wide: 225, high: 265 }
@@ -49,16 +51,22 @@ const burstBoots = (foe: Foe, run: Run) => {
   }
 }
 
-export const throwBoot = (foe: Foe, run: Run, which: number) => {
+export const throwBoot = (
+  foe: Foe,
+  run: Run,
+  which: number,
+  isLast = false,
+) => {
   const { x, y } = { x: foe.x + foe.facing * 30, y: foe.y - HAND }
   const { hero } = run
-  const { size, damage, gravity, flies } = BOOT
+  const { size, damage, gravity } = BOOT
+  const flies = isLast ? SLIPPER_FLIES : BOOT.flies
   // Every second one comes down where the hero is running to.
   const ahead = which % 2 ? hero.vx * flies * LEADS : 0
   const aside = ASIDE[which % ASIDE.length]
   const far = { x: hero.x + ahead + aside, y: hero.y - 40 }
   launch(run, {
-    look: "boot",
+    look: isLast ? "slipper" : "boot",
     size,
     damage,
     gravity,
@@ -110,8 +118,11 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       stay(foe)
       const count = 3 + Math.min(3, foe.cracks)
       const { moodSteps } = foe
-      if (moodSteps % BOOT.apart === 1)
-        throwBoot(foe, run, Math.floor(moodSteps / BOOT.apart))
+      if (moodSteps % BOOT.apart === 1) {
+        const which = Math.floor(moodSteps / BOOT.apart)
+        const isLast = which === count - 1
+        throwBoot(foe, run, isLast ? 0 : which, isLast)
+      }
       return moodSteps > (count - 1) * BOOT.apart
     },
     restSteps: 16,

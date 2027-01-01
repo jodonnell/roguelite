@@ -39,10 +39,10 @@ export const boxesInstead = (run: Run, foe: Foe): readonly Box[] | null => {
 /** What a blow at this place does besides, if he falls over it. */
 export const worthOfFall = (foe: Foe, box: Box): number => {
   if (foe.kind !== "bridegone" || !foe.flight || isDown(foe)) return 0
-  const { kettles, on } = foe.flight
+  const { kettles } = foe.flight
   const isWhirling = foe.attack === "string" && foe.mood === "strike"
   const isMet = overlaps(box, kettleBox(kettles))
-  return (isMet && (isWhirling || isTaut(foe))) || on !== null ? FALL_WORTH : 0
+  return isMet && (isWhirling || isTaut(foe)) ? FALL_WORTH : 0
 }
 
 /** The same for a blow at what holds him up, or hides him. */

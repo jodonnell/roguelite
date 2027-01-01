@@ -155,6 +155,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 const BATTED_SPEED = 23
 const BATTED: Partial<Record<ShotLook, number>> = {
   boot: 1.5,
+  slipper: 1.5,
   honk: 1,
   ounce: 0.8,
   pillow: 1,

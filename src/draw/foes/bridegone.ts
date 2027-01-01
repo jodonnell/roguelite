@@ -10,9 +10,9 @@ import type { FoeGlass } from "./figure"
 const COAT = "#f0e2c4"
 const COAT_DEEP = "#8a5cb8"
 const COAT_HIGH = "#fffbe4"
-const LINING = "#2f9a8a"
-const LINING_DEEP = "#1c3a7a"
-const LINING_HIGH = "#a8f4d8"
+const LINING = "#e0a83c"
+const LINING_DEEP = "#8a3c7a"
+const LINING_HIGH = "#fff0b0"
 const FACE = "#e6d2e4"
 const FLOWER = "#ffb02e"
 const NIGHT = "#1a0a2c"
@@ -468,7 +468,7 @@ export const bridegone: FoeGlass = {
         "rest pots": eyesIn("wide"),
         "rest string": eyesIn("dazed"),
         "rest tripped": eyesIn("dazed"),
-        "rest knocked": eyesIn("dazed"),
+        "rest reels": eyesIn("dazed"),
         "rest dropped": eyesIn("shut"),
         "rest smoked": eyesIn("dazed"),
         "rest tied": eyesIn("wide"),
@@ -524,7 +524,7 @@ export const bridegone: FoeGlass = {
       pose: {
         all: { turn: 0.24 },
         ...ARMS(-0.9, -0.5, 1.5),
-        ...TAILS(1.15),
+        ...TAILS(0.85),
         head: { turn: -0.16 },
         hat: { turn: -0.16 },
       },
@@ -534,7 +534,7 @@ export const bridegone: FoeGlass = {
       pose: {
         all: { turn: 0.2 },
         ...ARMS(0.55, 0.8, 1.5, 1.3),
-        ...TAILS(1.1),
+        ...TAILS(0.8),
         head: { turn: -0.1 },
         hat: { turn: -0.14 },
       },
@@ -578,7 +578,7 @@ export const bridegone: FoeGlass = {
     "windup boots": {
       pose: {
         all: { turn: -0.14 },
-        ...ARMS(-2.55, 1.2, -0.7, 0.3),
+        ...ARMS(3.73, 1.2, -0.7, 0.3),
         ...LEGS(0.55, -0.2, 0.3),
         ...TAILS(0.3),
       },
@@ -664,7 +664,17 @@ export const bridegone: FoeGlass = {
       steps: 5,
     },
     "rest tripped": flat(),
-    "rest knocked": flat({ hat: { x: 26, y: -10, turn: 0.9 } }),
+    "rest reels": {
+      pose: {
+        all: { turn: -0.16 },
+        ...ARMS(-0.5, 1.9, 0.5),
+        ...LEGS(0.9, -0.3, 0.2, 0.3),
+        ...TAILS(0.8),
+        head: { turn: -0.25 },
+        hat: { y: -16, turn: -0.4 },
+      },
+      steps: 4,
+    },
     "rest dropped": flat({ head: { turn: 0.1 } }),
     "rest smoked": {
       pose: {

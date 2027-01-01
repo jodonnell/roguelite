@@ -52,7 +52,32 @@ const boot: Glass = [
   },
 ]
 
-export const roofShotGlass = [slate, boot]
+/** His good slipper, for the wedding: of white satin, with a bow. */
+const slipper: Glass = [
+  {
+    points: soften([
+      -34, -14, -20, -20, -8, -4, 12, -6, 32, 6, 36, 20, -6, 20, -20, 14, -24, 26,
+      -34, 26,
+    ]), // prettier-ignore
+    colors: ["#fffaf0", "#d8d0f4"],
+    light: 1.4,
+    outer: 5.5,
+    cut: (_, y) => (y > 10 ? 1 : 0),
+    inner: 3.5,
+    painted: {
+      deep: "#6a5ab0",
+      high: "#ffffff",
+      round: 11,
+      strokes: [
+        spot([4, -4, 16, -12, 14, 4], "#ffc83c"),
+        spot([4, -4, -6, -14, -8, 2], "#ffc83c"),
+        spot(ring(4, -4, 4).slice(0, 24), "#e08a1c"),
+      ],
+    },
+  },
+]
+
+export const roofShotGlass = [slate, boot, slipper]
 
 export const roofShots = {
   boot(glow) {
@@ -62,6 +87,17 @@ export const roofShots = {
       draw(shot, age) {
         view.rotation = age * 0.24 * (Math.sign(shot.vx) || 1)
         view.scale.set(SCALE)
+      },
+    }
+  },
+  slipper(glow) {
+    const view = withHalo(slipper, glow)
+    return {
+      view,
+      draw(shot, age) {
+        // It sails where the boots tumble, and is to be known by that.
+        view.rotation = Math.sin(age * 0.16) * 0.5 * (Math.sign(shot.vx) || 1)
+        view.scale.set(SCALE * 1.25 * (shot.vx < 0 ? -1 : 1), SCALE * 1.25)
       },
     }
   },

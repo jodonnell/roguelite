@@ -151,7 +151,13 @@ const ANTICS: Sounds = {
     bell(synth, { pitch: 659, length: 0.5, loud: 0.2, bent: 0.04 })
     falls(synth)
   },
-  knocked: falls,
+  slips: (synth) => clatter(synth, 7, 0.3, 0.45),
+  hops: (synth) => knock(synth, { pitch: 260, loud: 0.24 }),
+  /** One boot is only an indignity. */
+  reels(synth) {
+    thump(synth, 170, 0.4)
+    squeak(synth, { from: 520, to: 380, after: 0.05, length: 0.14, loud: 0.26 })
+  },
   dropped(synth) {
     boing(synth, { from: 440, to: 130, loud: 0.34 })
     for (const after of beats(4, 0.3))

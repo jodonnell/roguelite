@@ -30,12 +30,17 @@ export type Flight = Readonly<{
   leap: Leap | null
   /** The chimney or the line that he stands on. */
   on: number | null
-  /** He carries the kettles under his arm, where nobody can step on them. */
+  /**
+   * He has fallen, and carries the kettles under his arm now: nothing fells him again
+   * until he has run with them.
+   */
   isHugged: boolean
   /** He has had second thoughts once in this go, and has more of them no more. */
   isAgain: boolean
   /** He is off to a chimney, to get into it. */
   isDiving: boolean
+  /** He is off to another house, as fast as the hero and no faster. */
+  isLong: boolean
   /** For so many bolts more he carries them. */
   hugs: number
   /** The last of the kettles, how fast it falls, and where it was a step ago. */

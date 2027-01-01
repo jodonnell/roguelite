@@ -15,18 +15,17 @@ import { type Foe, setMood } from "./foe"
 
 /*
  * The kettles that the Bridegone drags behind him, and all that has him fall flat on his
- * face: he is tripped by them, knocked off a chimney, dropped from a line, smoked out of a
- * pot, or tied up in his own string.
+ * face: he is tripped by them, hit by his own slipper, dropped from a line, smoked out of
+ * a pot, or tied up in his own string.
  */
 
 /** For how many steps he lies there. */
 export const FALLS = {
   tripped: 72,
-  knocked: 40,
   dropped: 76,
   booted: 40,
   smoked: 90,
-  tied: 110,
+  tied: 140,
 } as const
 export type FallName = keyof typeof FALLS
 export const isFallName = (name: string): name is FallName => name in FALLS
@@ -63,6 +62,9 @@ export const antic = (foe: Foe, run: Run, what: string) =>
     y: foe.y - foe.height / 2,
   })
 
+const isSlackening = (foe: Foe) =>
+  foe.attack === "bolt" && foe.moodSteps < SLACK && !flightOf(foe).isLong
+
 /** Has the kettles come after him, as far as the string goes. */
 export const dragKettles = (foe: Foe, floor: (x: number) => number) => {
   const { kettles, falls, isHugged, rope: had } = flightOf(foe)
@@ -72,7 +74,7 @@ export const dragKettles = (foe: Foe, floor: (x: number) => number) => {
     setFlight(foe, { wasKettles: kettles, kettles: at, falls: 0 })
     return
   }
-  const isPayingOut = foe.attack === "bolt" && foe.moodSteps < SLACK
+  const isPayingOut = isSlackening(foe)
   const rope = isPayingOut ? Infinity : Math.max(ROPE, had - REELS)
   let speed = falls + PULL
   let { x, y } = { x: kettles.x, y: kettles.y + speed }
@@ -94,10 +96,9 @@ export const dragKettles = (foe: Foe, floor: (x: number) => number) => {
 
 /** Whether a blow at the kettles pulls him off his feet now. */
 export const isTaut = (foe: Foe): boolean => {
-  const { isHugged, on } = flightOf(foe)
-  if (isHugged || isDown(foe)) return false
+  if (flightOf(foe).isHugged || isDown(foe)) return false
   const isRushing = foe.attack === "feet" && foe.mood === "strike"
-  return foe.attack === "bolt" || isRushing || on !== null
+  return foe.attack === "bolt" || isRushing
 }
 
 /** Nobody lies well on a slope: the nearest place where he lies level. */
@@ -121,7 +122,8 @@ export const fallFlat = (foe: Foe, run: Run, how: FallName) => {
   foe.safeSteps = 0
   const to = flatNear(grid, foe.x + foe.facing * SPRAWLS)
   leapTo(foe, { ...to, on: null }, FALL_SPEED, 16)
-  setFlight(foe, { goal: null, had: foe.health, isHugged: false })
+  const isOver = { goal: null, isLong: false, isHugged: false }
+  setFlight(foe, { ...isOver, had: foe.health })
 }
 
 const himIn = ({ rooms, at }: Run): Foe | undefined =>

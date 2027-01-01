@@ -148,7 +148,18 @@ const antics: Readonly<
       fallsFlat(at, tools)
       tools.say("clang!", overHim(at), { color: "#ffcf6a", size: 1.1 })
     },
-    knocked: fallsFlat,
+    slips(at, { say, burst }) {
+      burst(at, { count: 7, colors: TIN, vy: -4, speed: 6, size: 18 })
+      say("Oh no. Oh no.", overHim(at), { color: CREAM, size: 0.8 })
+    },
+    hops(at, { dust }) {
+      dust(at, { count: 6, speed: 6, size: 24, vy: -2 })
+    },
+    reels(at, { ring, burst, say }) {
+      ring(at, 90, ["#d9ff7a", WHITE], 10)
+      burst(at, { count: 7, colors: SHOT_COLORS.boot, speed: 8, size: 18 })
+      say("Oof. Left foot.", overHim(at), { color: CREAM, size: 0.8 })
+    },
     dropped(at, tools) {
       fallsFlat(at, tools)
       tools.say("My good trousers!", overHim(at), { color: CREAM, size: 0.9 })
@@ -156,8 +167,8 @@ const antics: Readonly<
     booted(at, { ring, burst, glow, say, shakeBy }) {
       ring(at, 110, ["#d9ff7a", WHITE], 12)
       glow(at, 150, "#d9ff7a", 12)
-      burst(at, { count: 8, colors: SHOT_COLORS.boot, speed: 9, size: 20 })
-      say("That one is mine!", overHim(at), { color: CREAM, size: 0.85 })
+      burst(at, { count: 8, colors: SHOT_COLORS.slipper, speed: 9, size: 20 })
+      say("My good slipper!", overHim(at), { color: CREAM, size: 0.85 })
       shakeBy(9)
     },
     smoked(at, tools) {
