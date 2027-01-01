@@ -1,3 +1,33 @@
+# Fight mends 2: no more chasing, and no trap hurts twice
+
+Only bots have played this: nobody has felt it. See `docs/shots/fight-mends/5-phew.jpg` and `clip-phew.mp4`.
+
+- **Whoever keeps away runs out of breath.** Foes that hover, hang or run from a hero who goes after them say "phew!" after two
+  seconds of it in all, and flop to the floor for two and a half, where blows count twice. Each time it comes sooner. Who only waits
+  tires nobody. It is one rule for all foes and champions (`src/sim/foes/outOfBreath.ts`), with a test that has each hero go after
+  each of them. Seconds out of reach, of the hero who had it worst, by hands that only run there, jump and strike:
+
+  | foe | before | now | | champion | before | now |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Skylurk | 14 | 5.5 | | Dandelord | 58 | 6 |
+  | Moonbob | 29 | 2.5 | | Dingle | 58 | 9 |
+  | Sockdolager | 7 | under 6 | | Slipsmith | 22 | under 6 |
+
+  No other foe was out of reach for 3 seconds on end or 6 in all. Half of the Moonbob's gain is mine alone: at first I hung it
+  higher than the rooms do. It can't fall off its rod, so it hangs there dizzy.
+- **Duke Butterhands**, the crowned Slipsmith, slid over a screen and lay dazed at the far wall until one got there. Now a slide that
+  misses ends on its back near the hero.
+- **Caught once is hurt once.** Once a trap, a piece of furniture or spikes have hurt a hero, nothing of the kind does for 2.7 seconds,
+  and no trap hurts twice in one strike. That is time to get out. Foes don't wait for it. Before, the lens, the yawn, the
+  snore and the blot hit again on the way out, and so did the spikes of Spike Well, Toadstools and Two Minds. `caughtOnce.test.ts`
+  goes through all traps and all spikes. The Hot Oven fills its room: the way out there is a shade, with nearly 4 seconds to get to one.
+- **Shared:** `stepFoes.ts`, `foe.ts`, `hurt.ts`, `hero.ts`, `stepTraps.ts`, `trap.ts`, `events.ts`.
+- **Weak:** HALLS
+  Champions take the foxglove and the grandmother up to a minute by plain striking: that is their weak blow, not the chase, and three
+  (Moonbob, Dingle, Omnibus) are still out of reach for over 6 seconds of it. One can now run through a trap or over spikes
+  right after a hit: see whether that feels like a trick.
+- **For AGENTS.md:** a foe that hovers or runs gets tired by itself. One that is fixed up there says `hangs: true`.
+
 # Fight mends: what a player who lives for fights found
 
 Only bots have played this: nobody has felt any of it. Pictures and a clip: `docs/shots/fight-mends/`.
