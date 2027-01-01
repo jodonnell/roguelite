@@ -24,7 +24,7 @@ const RESTS = [80, 75, 70, 65]
 /** The largest one lands on more than one. */
 const LANDS_ON = [0, 0, 70, 150]
 /** How high the smallest is. */
-export const CHICK_HIGH = 46
+const CHICK_HIGH = 46
 
 const SEES = 460
 export const CROUCHES_STEPS = 24

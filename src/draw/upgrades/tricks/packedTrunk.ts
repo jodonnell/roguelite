@@ -82,6 +82,7 @@ export const createPackedTrunk = (): TrickView => {
   const before = new Container()
   let last = -1
   let wasFull = false
+  let stood: object | null = null
   /** The step in which something came out of it. */
   let outAt = -RISE_STEPS
   const letOut = (names: readonly FindName[], step: number) => {
@@ -104,6 +105,11 @@ export const createPackedTrunk = (): TrickView => {
       if (!place || !behind.visible) {
         wasFull = false
         return
+      }
+      if (stood !== place) {
+        stood = place
+        // Its lid opens away from the hero.
+        behind.scale.x = place.x > run.hero.x ? -1 : 1
       }
       const isFull = run.finds.bundles.some(
         ({ x, room }) => room === place.room && x === place.x,
