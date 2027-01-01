@@ -176,7 +176,7 @@ export const createGatePage = (hands: Hands): Page => {
     if (chosen === "go" && most === 0) {
       name.text = parts[0].name
       rule.text =
-        "Begin at the front door. What you find on the way makes you stronger for the bosses."
+        "Begin at the front door. The treasure on the way makes you stronger."
       state.text = ""
     } else if (chosen === "go") {
       name.text = lit.length > 0 ? "It knows you are coming" : "All as it was"
