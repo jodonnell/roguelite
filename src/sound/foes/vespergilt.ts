@@ -104,6 +104,41 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       length: 0.14,
     })
   },
+  /** It picks what to throw, and swings it round and round, faster and faster. */
+  throw(synth) {
+    jingle(synth, 4, 0.14, 0.05)
+    for (const [i, after] of [0.16, 0.36, 0.52, 0.65, 0.75].entries()) {
+      noise(synth, {
+        from: 500 + i * 130,
+        to: 1000 + i * 260,
+        after,
+        attack: 0.05,
+        length: 0.09,
+        loud: 0.34 + i * 0.05,
+        q: 2,
+      })
+    }
+  },
+  /** Three beats up, as before it drops, but then its seam gives way. */
+  rain(synth) {
+    for (const after of [0, 0.17, 0.32]) wingbeat(synth, 0.5, after)
+    creak(synth, {
+      from: 420,
+      to: 160,
+      after: 0.44,
+      attack: 0.4,
+      length: 0.12,
+      loud: 0.5,
+    })
+    for (const [i, after] of beats(10, 0.5, 1.6).entries()) {
+      bar(synth, {
+        pitch: vary(1760 - i * 90, 0.04),
+        after: 0.46 + after,
+        length: 0.14,
+        loud: 0.12,
+      })
+    }
+  },
 }
 
 const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
@@ -122,6 +157,17 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
     thump(synth, 74, 0.6, 0.2, 1)
     jingle(synth, 5, 0.14, 0.03)
   },
+  throw(synth) {
+    noise(synth, {
+      from: 2200,
+      to: 600,
+      attack: 0.01,
+      length: 0.24,
+      loud: 0.55,
+      q: 1.4,
+    })
+  },
+  rain: (synth) => jingle(synth, 24, 0.14, 0.05),
   drop(synth) {
     noise(synth, { from: 900, to: 240, attack: 0.03, length: 0.3, loud: 0.6 })
     tone(synth, { from: 880, to: 130, length: 0.3, loud: 0.2 })
