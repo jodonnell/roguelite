@@ -9,7 +9,7 @@ import { createKeyWords } from "../keyWords"
 import { INK } from "../look"
 import { createPlateOf } from "../lucky/plate"
 import type { Hands } from "../pages/page"
-import { createPortrait } from "../pages/portrait"
+import { drawHero } from "../hero"
 import { say } from "../pages/text"
 import { createRiders, SIZE } from "./riders"
 import { createRope } from "./rope"
@@ -28,7 +28,7 @@ const WEIGHT: Readonly<Record<KinEvent["what"], number>> = {
   pulls: 0,
   lands: 0,
   strikes: 1,
-  climbs: 2,
+  climbs: 3,
   thrown: 2,
   left: 3,
   calls: 3,
@@ -47,49 +47,48 @@ const FACE = { wide: 78, high: 92, apart: 92 }
 /** A small pane with the face of one of them, and a word below it. */
 const createFace = (heir: Heir) => {
   const pane = new Graphics()
-  const portrait = createPortrait(heir.hero, {
-    width: FACE.wide - 12,
-    height: FACE.high - 22,
-    scale: 0.5,
-  })
-  portrait.view.y = FACE.high - 12
-  const name = say(firstNameOf(heir), 0, FACE.high + 13, {
-    size: 20,
-    isBare: true,
-  })
-  const view = new Container({ children: [pane, portrait.view, name] })
+  const { wide, high } = FACE
+  const outline = [
+    -wide / 2,
+    14,
+    0,
+    -6,
+    wide / 2,
+    14,
+    wide / 2,
+    high,
+    -wide / 2,
+    high,
+  ]
+  // Only its upper half is seen, as that tells who it is.
+  const portrait = drawHero(heir.hero)
+  const hole = new Graphics().poly(outline).fill("#ffffff")
+  portrait.mask = hole
+  const rim = new Graphics()
+  const name = say(firstNameOf(heir), 0, FACE.high + 13, { size: 21 })
+  const view = new Container({ children: [pane, portrait, hole, rim, name] })
   let lit: boolean | null = null
   return {
     view,
     draw(isLit: boolean, step: number) {
-      portrait.fit()
       const bob = isLit ? Math.abs(Math.sin(step * 0.1)) * 3 : 0
-      portrait.view.y = FACE.high - 12 - bob
+      portrait.y = high + 24 - bob
       if (lit === isLit) return
       lit = isLit
-      const { wide, high } = FACE
       pane
         .clear()
-        .poly([
-          -wide / 2,
-          14,
-          0,
-          -6,
-          wide / 2,
-          14,
-          wide / 2,
-          high,
-          -wide / 2,
-          high,
-        ])
-        .fill({ color: isLit ? "#6a4a9c" : "#241b48", alpha: 0.92 })
+        .poly(outline)
+        .fill({ color: isLit ? "#6a4a9c" : "#2e2458", alpha: 0.92 })
+      rim
+        .clear()
+        .poly(outline)
         .stroke({ color: INK, width: 9, join: "round" })
         .stroke({
           color: isLit ? "#ffd45e" : "#5a5490",
           width: 3.5,
           join: "round",
         })
-      portrait.view.tint = isLit ? 0xffffff : 0x8f8ac0
+      portrait.tint = isLit ? 0xffffff : 0x8f8ac0
       name.alpha = isLit ? 1 : 0.75
     },
   }
@@ -97,7 +96,7 @@ const createFace = (heir: Heir) => {
 
 const createFaces = () => {
   const view = new Container()
-  const head = say("", 0, -24, { size: 21, isBare: true })
+  const head = say("", 0, -24, { size: 22 })
   head.anchor.set(0, 0.5)
   const row = new Container()
   view.addChild(head, row)
@@ -217,7 +216,10 @@ export const createKinView = (hands: Hands) => {
       }
       for (const event of run.events) {
         if (event.type !== "kin") continue
-        if (event.what === "pulls") hasPulled = true
+        if (event.what === "pulls") {
+          hasPulled = true
+          said?.plate.hush()
+        }
         speak(event, run.step)
       }
       if (said) {
@@ -234,7 +236,7 @@ export const createKinView = (hands: Hands) => {
         !kin.coming &&
         !run.ending &&
         !run.homeward.ride &&
-        !said &&
+        (!said || said.event.what === "asks") &&
         ((!hasPulled && run.step > TELLS_AFTER && run.step < TELLS_FOR) ||
           kin.hasAsked ||
           kin.pulled > 6)
@@ -245,7 +247,7 @@ export const createKinView = (hands: Hands) => {
               key: `Hold: ${firstNameOf(next)} takes your place`,
               more: "You go home. Whoever falls is gone for good.",
               by: run.hero,
-              over: 290,
+              over: 340,
             }
           : null,
       )

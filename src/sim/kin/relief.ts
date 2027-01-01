@@ -22,6 +22,8 @@ export const LANDS = 20
 export const GOES = 96
 /** Nothing hurts who has just landed for so long. */
 const SAFE_STEPS = 70
+/** It jumps out of the basket, ahead of the other. */
+const HOPS = { vx: 7, vy: -9 }
 /** How far its landing is felt, and how hard. */
 const SLAM = { aside: 210, over: 190, blow: 1.5, push: 1.7 }
 const LETS_GO = 3
@@ -46,8 +48,9 @@ const takeOver = (run: Run, heir: Heir) => {
     run.stats,
     createKnack(heir.hero, run.stats),
   )
-  const { facing, held, isGrounded } = tired
-  Object.assign(run.hero, { facing, held, isGrounded, safeSteps: SAFE_STEPS })
+  const { facing, held, wasX, wasY } = tired
+  Object.assign(run.hero, { facing, held, wasX, wasY, safeSteps: SAFE_STEPS })
+  Object.assign(run.hero, { vx: HOPS.vx * facing, vy: HOPS.vy })
   beginTricks(run)
 }
 

@@ -236,9 +236,9 @@ export const createView = (
       ...haste,
       draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
     },
+    { view: kin.rope },
     { view: kin.riders },
     hero,
-    { view: kin.rope },
     { view: lucky.carried },
     { view: foes.before },
     {

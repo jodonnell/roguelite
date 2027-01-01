@@ -27,7 +27,7 @@ const WARNS = ["Behind you!", "Mine!", "Not my #!"]
 const THROWN = ["Oof! Pick me up!", "#! Down here!", "Ow! Wait for me!"]
 const LEFT = ["#?! I'm still in here!", "Hey! You forgot me!"]
 const HOME = ["Home! Is there soup?", "I can smell the kitchen!"]
-const ASKS = ["You look tired, #. Hold up, and I come down."]
+const ASKS = ["You look tired, #. Shall I come down?"]
 const WAVES: Readonly<Record<HeroName, string>> = {
   angler: "Your turn, #. Don't get wet.",
   beekeeper: "Your turn, #. They sting, but not us.",

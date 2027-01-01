@@ -45,7 +45,7 @@ describe("who of a family is where", () => {
       { family },
       "piggyback",
     )
-    expect(heirs.some(({ name }) => name === "Bo" || name === "Ada")).toBe(true)
+    expect(heirs.map(({ name }) => name)).toEqual(["Ada", "Y"])
   })
 
   it("writes down who was on the back of the hero as it got home", () => {

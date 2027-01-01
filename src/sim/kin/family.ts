@@ -72,18 +72,29 @@ const taleOf = ({ heir, gold, by }: Living, name: KinName): string => {
     : `${came} You know this one.`
 }
 
-/** Has somebody who lives stand among those who can be sent. */
+/**
+ * Has those who live stand first among those who can be sent. Of those who were carried
+ * home there are two, as that is what they were carried for.
+ */
 export const withLiving = (
   heirs: readonly Heir[],
   { family }: Pick<Legacy, "family">,
   name: KinName,
 ): readonly Heir[] => {
-  const [living] = livingIn(family)
-  if (!living) return heirs
-  const same = heirs.findIndex(({ hero }) => hero === living.heir.hero)
-  const place = same < 0 ? heirs.length - 1 : same
-  const again = { ...living.heir, tale: taleOf(living, name) }
-  return heirs.map((heir, i) => (i === place ? again : heir))
+  const living = livingIn(family).toSorted(
+    (a, b) => Number(!!b.by) - Number(!!a.by),
+  )
+  // No two that stand side by side are the same hero.
+  const isOther = (one: Living, i: number) =>
+    living.findIndex(({ heir }) => heir.hero === one.heir.hero) === i
+  const again = living
+    .filter(isOther)
+    .slice(0, name === "piggyback" ? 2 : 1)
+    .map((one) => ({ ...one.heir, tale: taleOf(one, name) }))
+  const others = heirs.filter(
+    ({ hero }) => !again.some((one) => one.hero === hero),
+  )
+  return [...again, ...others].slice(0, heirs.length)
 }
 
 /** What this idea puts into the run of an heir. */

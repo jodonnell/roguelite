@@ -2,6 +2,7 @@ import type { Heir } from "@/src/sim/heirs"
 import { statsOf } from "@/src/sim/heirs"
 import { placeKin } from "@/src/sim/kin"
 import type { KinName } from "@/src/sim/kin/kin"
+import { CELL } from "@/src/sim/grid"
 import { stepRun } from "@/src/sim/run"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
@@ -57,7 +58,11 @@ const fights = (run: Run, at: number, to?: { x: number }) => {
   const aim = to ?? foe
   if (!aim) return {}
   const away = aim.x - hero.x
-  const isFar = Math.abs(away) > (to ? 20 : 95)
+  // She hits with the tip, and steps back from who comes too near.
+  const reach = run.heir.hero === "grandmother" ? 150 : 95
+  const isFar = Math.abs(away) > (to ? 20 : reach)
+  if (!to && reach > 100 && Math.abs(away) < 90)
+    return { left: away > 0, right: away < 0 }
   return {
     left: away < 0 && (isFar || hero.facing > 0),
     right: away > 0 && (isFar || hero.facing < 0),
@@ -72,7 +77,9 @@ const inHall = (
 ): Scene => {
   const scene = inRoom({
     hero: "magpie",
-    column: 20,
+    room: "bellChamber",
+    floor: 15,
+    column: 11,
     steps: PAINTS + steps,
     skips: PAINTS - 20,
     stage(run) {
@@ -100,7 +107,7 @@ const piggyback = () =>
     if (at === 0) {
       kin.sitters.forEach((sitter, i) => {
         sitter.room = run.at
-        const x = hero.x + [5.5, 10, 14][i] * 64
+        const x = hero.x + [5, 9, 13][i] * CELL
         Object.assign(sitter.hero, { x, wasX: x, y: hero.y, wasY: hero.y })
         sitter.hasCalled = false
       })

@@ -23,11 +23,13 @@ const FURTHEST = 11 * CELL
 /** From so far it calls, and from so near it climbs up. */
 const CALLS_WITHIN = 11 * CELL
 const CLIMBS_WITHIN = { x: 50, y: 110 }
+/** It calls once the hero has looked around, and sooner in the rooms after the first. */
+const LOOKS = { first: 90, later: 30 }
 /** After a fall it has to catch its breath. */
 const CATCHES_BREATH = 30
 /** How high the first stands over the feet of the hero, and each after it on the last. */
-const SHOULDERS = 104
-const EACH_HIGHER = 76
+const SHOULDERS = 108
+const EACH_HIGHER = 92
 /** So much of it has to be under the ceiling. */
 const HEADROOM = 84
 const CLIMB_STEPS = 12
@@ -39,8 +41,8 @@ const MOST_REACH = 190
 const OVER = 250
 const UNDER = 20
 /** It is up there with one hand. */
-const ITS_BLOW = 0.7
-const RESTS = 78
+const ITS_BLOW = 0.9
+const RESTS = 62
 /** It has to settle before its first blow. */
 const SETTLES = 20
 const PUSH = 1.2
@@ -244,6 +246,7 @@ const fly = (run: Run, sitter: Sitter) => {
 
 const sit = (run: Run, kin: Kin, sitter: Sitter, one: number) => {
   const { hero } = sitter
+  const waits = run.step < LOOKS.first ? LOOKS.first : LOOKS.later
   hero.wasX = hero.x
   hero.wasY = hero.y
   if (run.ending) return
@@ -252,6 +255,7 @@ const sit = (run: Run, kin: Kin, sitter: Sitter, one: number) => {
   hero.facing = x < 0 ? -1 : 1
   if (
     !sitter.hasCalled &&
+    sitter.steps > waits &&
     Math.abs(x) < CALLS_WITHIN &&
     Math.abs(y) < 6 * CELL
   ) {
@@ -280,6 +284,9 @@ export const stepCarry = (run: Run, kin: Kin, isHurt: boolean) => {
     } else if (sitter.mood === "flies") {
       fly(run, sitter)
       if (hasLeft && !isHere) tell(run, "left", sitter)
-    } else if (isHere) sit(run, kin, sitter, one)
+    } else if (isHere) {
+      if (hasLeft) sitter.steps = CATCHES_BREATH
+      sit(run, kin, sitter, one)
+    }
   })
 }

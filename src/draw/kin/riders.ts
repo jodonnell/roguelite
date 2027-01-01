@@ -13,7 +13,7 @@ import { createFigure } from "../heroes/figure"
 /** How large they are beside the hero. */
 export const SIZE = 0.74
 /** Who waits there isn't as bright, until somebody comes. */
-const WAITS = 0xa9a4d8
+const WAITS = 0xcfcaf0
 const TURN = 0.055
 
 type Rider = ReturnType<typeof createRider>
