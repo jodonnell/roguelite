@@ -3,7 +3,7 @@ import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import type { Grid } from "@/src/sim/grid"
-import { isRed } from "@/src/sim/stepFoes"
+import { isRed, kindOf } from "@/src/sim/stepFoes"
 import { mix, mixColors, placeOf } from "../between"
 import { FOE_EDGE, tiredLight } from "../clear"
 import { createHalo } from "../glass/halo"
@@ -149,6 +149,8 @@ const SLEEPING_LIGHT = 0.74
 export const WARNING = "#ff2f14"
 export const STRIKING = "#ff1c0a"
 const WARMING_STEPS = 9
+/** Whoever begins to wind up ducks by so much first: the eye goes to what moves. */
+const DUCKS = 0.15
 /** The edge of a foe is red so much sooner than it is as bright as it gets. */
 const REDDENS = 2.5
 /** How much a foe swells with every breath while it rests. */
@@ -559,7 +561,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       // Each mood begins with a jolt, so that the change is seen.
       if (mood && foe.mood !== "idle") {
-        squash.hit(foe.mood === "strike" ? 0.1 : -0.1)
+        const isCommon = !kindOf(foe.kind).isBoss
+        const ducks = isWarning && isCommon ? DUCKS : 0.1
+        squash.hit(foe.mood === "strike" ? 0.1 : -ducks)
       }
       mood = look
     }
