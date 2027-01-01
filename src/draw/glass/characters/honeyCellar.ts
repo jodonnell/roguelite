@@ -2,13 +2,15 @@ import { type Cut, bricks, fan, strips } from "../cuts"
 import { box, ellipse, limb, type Points } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, board, cells } from "./joinery"
+import { at, cells } from "./joinery"
 
-const WAX = ["#9a6a2c", "#a87632", "#8c5e2a", "#b4823a"]
+const WAX = ["#5c4048", "#64464c", "#543a44"]
 /** Old, cold wax. Gold is left to ledges, honey and coins: so one sees where to walk. */
 const COLD = ["#46325e", "#523a68", "#3c2c54", "#5c426c"]
-const COMB = ["#6a4424", "#764c28", "#5e3c24", "#805430"]
-const HONEY = ["#d8932c", "#e4a53a", "#c88228"]
+/** The far wall: dark and flat, and without gold, so that nobody takes it for the hive itself. */
+const COMB = ["#5a3a44", "#5f3e48", "#563740"]
+/** Old honey is brown. What shines like gold is the floor, and the plug that can be struck. */
+const HONEY = ["#74462c", "#7e4e30", "#683e2a"]
 const QUEEN = { x: at(16), y: at(18) }
 
 /** Cells of a comb, `size` pixels from the middle of one to its edge. */
@@ -43,10 +45,10 @@ const hexagon = (x: number, y: number, size: number): Points =>
 
 const ROOMS = [
   [16, 6.5],
-  [7, 12.2],
-  [25, 12.2],
-  [7, 23],
-  [25, 23],
+  [6.4, 11],
+  [25.6, 11],
+  [6.4, 21.6],
+  [25.6, 21.6],
   [16, 29],
 ] as const
 
@@ -94,32 +96,31 @@ const ledge = (cut: Cutter, from: number, to: number, y: number) => {
 const LEDGES = [
   [18, 21, 8, 1],
   [11, 14, 6, -1],
-  [3, 6, 14, -1],
-  [26, 29, 14, 1],
-  [8, 11, 25, 1],
-  [21, 24, 25, -1],
-  [3, 6, 22, -1],
-  [26, 29, 22, 1],
-  [8, 11, 20, 1],
-  [21, 24, 20, -1],
-  [10, 13, 31, -1],
-  [19, 22, 31, 1],
-  [12, 14, 20, -1],
-  [18, 20, 17, 1],
-  [14, 16, 15, -1],
+  [2, 5, 13, -1],
+  [27, 30, 13, 1],
+  [3, 6, 19, -1],
+  [26, 29, 19, 1],
+  [2, 5, 22, -1],
+  [27, 30, 22, 1],
+  [7, 10, 24, 1],
+  [22, 25, 24, -1],
+  [10, 13, 29, -1],
+  [19, 22, 29, 1],
+  [18, 21, 18, 1],
+  [14, 17, 15, -1],
 ] as const
 
 const bees = (cut: Cutter) => {
   // Portraits of the last three queens, in wax, all rather alike
   for (const [x, y, size] of [
-    [25, 10.6, 1],
-    [7, 10.4, 1],
-    [16, 27, 1.1],
+    [25.6, 10, 1],
+    [6.4, 10, 1],
+    [16, 28.4, 1.1],
   ]) {
     const s = at(size)
     const [px, py] = [at(x), at(y)]
     cut(ellipse(px, py, s * 1.45, s * 1.7, 30), {
-      colors: ["#7a5028", "#86582c"],
+      colors: ["#54404e", "#5c4654"],
       light: 0.46,
       cut: fan(px, py, 14),
       lead: 6,
@@ -138,13 +139,13 @@ const bees = (cut: Cutter) => {
       })
     }
     cut(ellipse(px, py + s * 0.72, s * 0.46, s * 0.62, 20), {
-      colors: ["#c08a34", "#4a3040"],
+      colors: ["#7c6066", "#4a3040"],
       light: 0.52,
       cut: strips(Math.PI / 2, 17),
       lead: 4,
     })
     cut(ellipse(px, py - s * 0.12, s * 0.5, s * 0.46, 20), {
-      colors: ["#c8923c"],
+      colors: ["#886a6c"],
       light: 0.56,
       lead: 4,
     })
@@ -174,7 +175,7 @@ const bees = (cut: Cutter) => {
         px + 28,
         top + 4,
       ],
-      { colors: ["#e0b448"], light: 0.6, lead: 4 },
+      { colors: ["#98808a"], light: 0.6, lead: 4 },
     )
   }
 }
@@ -199,37 +200,26 @@ export const honeyCellar: Character = {
   back(cut) {
     cut(box(0, 0, at(32), at(36)), {
       colors: COMB,
-      light: 0.3,
-      unlit: 0.62,
-      cut: comb(47),
-      inner: 3,
+      light: 0.36,
+      unlit: 0.36,
+      cut: comb(94),
+      inner: 2,
     })
-    for (const [i, [x, y]] of ROOMS.entries()) {
-      // A round of comb in the back wall of each, some of it sealed and some full
-      cut(hexagon(x, y, 5.1), {
-        colors: ["#5c3a34", "#66423a", "#523436"],
-        light: 0.38,
-        unlit: 0.64,
-        cut: comb(33),
-        lead: 7,
-        inner: 2.6,
-      })
-      cut(hexagon(x, y, 3.3), {
-        colors: [...COMB, "#a8702c", "#b87e30"],
-        light: (px, py) =>
-          0.34 +
-          0.2 *
-            (((Math.floor(px / 57) * 7 + Math.floor(py / 50) * 3 + i) % 5) / 5),
-        unlit: 0.62,
-        cut: comb(33),
-        lead: 6,
-        inner: 2.6,
+    for (const [x, y] of ROOMS) {
+      // Where each of the six is, hardly lighter than the wall around it
+      cut(hexagon(x, y, 4.6), {
+        colors: ["#6a4648", "#6f4a4b"],
+        light: 0.42,
+        unlit: 0.36,
+        cut: comb(94),
+        lead: 5,
+        inner: 2,
       })
     }
     bees(cut)
     // One of the plugs gave way long ago. What came out of it lies there still.
     cut(hexagon(4.6, 25.4, 0.62), {
-      colors: ["#e8a83a", "#d8942c"],
+      colors: ["#74505a", "#6a4852"],
       light: 0.6,
       unlit: 0.8,
       cut: fan(at(4.6), at(25.4), 6),
@@ -254,7 +244,7 @@ export const honeyCellar: Character = {
     })
     // The queen's cell shines through its wax to all sides.
     cut(hexagon(16, 18, 5.2), {
-      colors: ["#e0a038", "#ecb44c", "#d49030", "#f0c468"],
+      colors: ["#d0804c", "#dc9058", "#c47244", "#e4a06a"],
       light: (x, y) =>
         0.84 - 0.3 * (Math.hypot(x - QUEEN.x, y - QUEEN.y) / at(5)),
       unlit: 0.5,
@@ -263,23 +253,16 @@ export const honeyCellar: Character = {
       lead: 8,
       inner: 3,
     })
-    // Her bed, much too short for the crown
+    // She took her crown along. The wall remembers it.
     const crown = cells([
       14.6, 18.4, 14.2, 16.4, 15.2, 17.3, 16, 15.7, 16.8, 17.3, 17.8, 16.4,
       17.4, 18.4,
     ])
     cut(crown, {
-      colors: ["#b8743a", "#a8683c"],
+      colors: ["#6a4a78", "#5e426e"],
       light: 0.6,
       cut: strips(0, 40),
       lead: 6,
-    })
-    board(cut, [13, 21.9, 6, 0.4], { colors: WAX, light: 0.56 })
-    cut(cells([13.3, 21.9, 13.7, 20.9, 15, 20.9, 15.3, 21.9]), {
-      colors: ["#c88a94", "#b87c8c"],
-      light: 0.56,
-      lead: 5,
-      isSoft: true,
     })
     for (const [from, to, y, way] of LEDGES) {
       const root = way < 0 ? from : to
@@ -292,37 +275,36 @@ export const honeyCellar: Character = {
       )
       ledge(cut, from, to, y)
     }
-    for (const x of [7, 25]) ledge(cut, x - 2, x + 2, 17)
+    for (const x of [4, 28]) ledge(cut, x - 2, x + 2, 16)
   },
   front(cut) {
     // Honey runs out of the walls, slowly, since the year she left.
     for (const [x, y, long, wide] of [
-      [9.4, 7.6, 2.2, 13],
-      [4.5, 8, 1.2, 10],
-      [22.8, 7.8, 1.7, 12],
-      [27.6, 8, 2.6, 13],
-      [13.2, 2, 1.3, 10],
-      [19.4, 2, 2, 12],
-      [21.6, 18.6, 1.4, 11],
-      [28.4, 19, 2.2, 12],
-      [4.2, 19, 1.8, 12],
-      [13.4, 24.7, 1.2, 10],
-      [18.8, 24.8, 1.9, 12],
+      [8.4, 7, 1.8, 12],
+      [23.4, 7, 1.4, 11],
+      [7.4, 17, 1.2, 11],
+      [24.8, 17, 1.7, 12],
+      [13, 24, 1.1, 10],
+      [18.6, 24, 1.7, 12],
     ]) {
       const end = y + long
       cut(
-        limb(cells([x, y - 0.8, x, y, x, end]), [wide * 1.7, wide, wide * 0.7]),
+        limb(cells([x, y + 0.5, x, y + 0.8, x, end]), [
+          wide * 1.7,
+          wide,
+          wide * 0.7,
+        ]),
         {
           colors: HONEY,
-          light: 0.56,
-          unlit: 0.66,
+          light: 0.5,
+          unlit: 0.5,
           lead: 4,
         },
       )
       cut(ellipse(at(x), at(end), wide * 1.1, wide * 1.4, 14), {
         colors: HONEY,
-        light: 0.6,
-        unlit: 0.66,
+        light: 0.52,
+        unlit: 0.5,
         lead: 4,
       })
     }
