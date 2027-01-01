@@ -74,6 +74,7 @@ import { luckyFilms } from "./luckyOne"
 import { doorwardFights } from "./doorward"
 import { warhorseFilms } from "./warhorse"
 import { wildFilms } from "./wild"
+import { wildFights } from "./wildFight"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -1208,6 +1209,7 @@ const againFilms = Object.fromEntries(
 )
 
 export const scenes: Readonly<Record<string, () => Scene>> = {
+  ...wildFights,
   "horse-waits": () =>
     inRoom({
       room: "bellChamber",

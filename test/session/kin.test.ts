@@ -20,7 +20,7 @@ const played = (fun?: (typeof KIN_NAMES)[number]) => {
   const game = createGame({
     storage: fun ? kinStorage(storage, fun, 5) : storage,
     seed: 5,
-    fun,
+    kin: fun,
   })
   if (!fun) {
     const { family } = createOldFamily()

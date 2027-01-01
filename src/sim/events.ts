@@ -5,6 +5,7 @@ import type { Feller } from "./feller"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
+import type { FunWhat } from "./fun/fun"
 import type { Fall } from "./foes/eiderdowagerFalls"
 import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
@@ -311,6 +312,8 @@ export type GameEvent = Readonly<
         /** What it takes from who has fallen, or gives back of the family's. */
         gold?: number
       }
+    /** What an idea does that is only tried out, and to which foe. */
+    | { type: "fun"; what: FunWhat; force: number; foe: number | undefined }
     | QuirkEvent
     /** Only where an idea is tried out: see `kin/`. */
     | KinEvent
