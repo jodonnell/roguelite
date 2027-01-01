@@ -145,15 +145,14 @@ const goldIn = ({ loot, foes, pieces }: Room) =>
   ) +
   foes.reduce((sum, { purse }) => sum + purse, 0) +
   hanging({ pieces })
-/** What the cousin, the hunter and the lucky one have is still there, or lies by a hat. */
+/** What the cousin, the hunter and the lucky one have is still there. */
 const goldOf = (run: Run) =>
   run.rooms.reduce(
     (sum, room) => sum + goldIn(room),
     run.gold +
       run.candles.cousin.purse +
       run.hoard.gold +
-      (run.lucky?.gold ?? 0) +
-      (run.vow?.gold ?? 0),
+      (run.lucky?.gold ?? 0),
   )
 
 /** What a jar or a foe pays here, by the hero's share. */

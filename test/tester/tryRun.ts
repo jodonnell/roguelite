@@ -23,7 +23,7 @@ import { type SpellName, spells } from "@/src/sim/spells"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { someOf } from "@/test/sim/gear/dress"
-import { beatenBy, luckBy, rememberedBy, vowBy, weaponBy } from "./before"
+import { beatenBy, luckBy, rememberedBy, weaponBy } from "./before"
 import { HANDS, type HandsName } from "./hands"
 import { watchAll } from "./onwards"
 import type { Trouble } from "./watch"
@@ -93,11 +93,7 @@ const visit = (run: Run) => {
 export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const keeper = { random: seedRandom(seed) }
   const heroNames = Object.keys(heroes) as HeroName[]
-  // Every part of the castle has its turn.
-  const part = Math.floor(seed / 2) % parts.length
-  const vow = vowBy(seed, part)
   const heir: Heir = {
-    ...(vow && { vow }),
     name: `Heir ${seed}`,
     hero: heroNames[seed % heroNames.length],
     quirk: pick(keeper, Object.keys(quirks) as QuirkName[]),
@@ -132,6 +128,8 @@ export const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     if (!known) run.hero.health = run.stats.health
     known = run.stats
   }
+  // Every part of the castle has its turn.
+  const part = Math.floor(seed / 2) % parts.length
   const start = () => {
     known = null
     const stats = statsOf(heir, levels, { weapon, worn })
