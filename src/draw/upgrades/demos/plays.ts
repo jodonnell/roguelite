@@ -1,4 +1,6 @@
 import { shows } from "@/src/draw/shows"
+import { freshSpell } from "@/src/sim/conjure"
+import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import { tellGone, tellSlipped } from "@/src/sim/tricks/bought"
@@ -44,6 +46,13 @@ const strike = (run: Run) => {
   const [foe] = run.rooms[run.at].foes
   foe.mood = "strike"
   hurtHero(run, 4, foe.x, { foe })
+}
+/** A spell waits for it, a few steps ahead. */
+const offer = (run: Run) => {
+  const { hero, at } = run
+  const held = freshSpell("somebodysBathtub")
+  held.effort *= run.stats.casts
+  run.rooms[at].lecterns.push({ held, x: hero.x + 2 * CELL, y: hero.y })
 }
 const pack = (run: Run) => {
   run.finds.bundles = []
@@ -123,9 +132,9 @@ export const plays: Partial<Record<UpgradeName, Demo>> = {
   },
   fallingPiano: { floor: "..c..@..c..", beats: [...PLUNGE, [130]] },
   dogEar: {
-    floor: "..@....c...",
-    beats: [[STANDS], [1, "conjure"], [120]],
-    spell: "somebodysBathtub",
+    floor: ".@.....c...",
+    beats: [[40], [15, "right"], [12], [3, "up"], [24], [1, "conjure"], [110]],
+    happens: { 1: offer },
   },
   fireflyJar: {
     floor: ".@.....c.c.",
