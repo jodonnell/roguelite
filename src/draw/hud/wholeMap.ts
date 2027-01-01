@@ -11,6 +11,12 @@ const AROUND = 70
 const OPENS = 0.2
 const CLOSES = 0.13
 const LEAD = "#120e24"
+/** Its colors from the outside in, and how wide each is once it is open. */
+const FRAME = [
+  [LEAD, 26],
+  ["#8a6428", 16],
+  ["#c89a48", 5],
+] as const
 
 const between = (from: number, to: number, part: number) =>
   from + (to - from) * part
@@ -56,7 +62,11 @@ export const createWholeMap = (): WholeMap => {
       const height = between(small.bottom, bottom + AROUND, part) - y
       ground.clear().roundRect(x, y, width, height, 16 + 12 * part)
       ground.fill({ color: LEAD, alpha: between(0.62, 0.86, part) })
-      ground.stroke({ color: "#6a5a9c", width: 3 + 2 * part, alpha: 0.9 })
+      // The little map has a thin line, and the large one the frame of a window.
+      for (const [color, wide] of FRAME) {
+        ground.roundRect(x, y, width, height, 16 + 12 * part)
+        ground.stroke({ color, width: 3 + (wide - 3) * part })
+      }
       const scale = Math.min(
         width / (right - left + AROUND * 2),
         height / (bottom - top + AROUND * 2),
