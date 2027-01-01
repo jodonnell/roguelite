@@ -144,6 +144,8 @@ export const firstHourFilms = {
     ]),
   ),
   ...firstMinutesFilms,
+  // From the front door to the first step that is too high to walk.
+  "first-cloakroom": () => scene(firstRun(1), 320, () => ({ right: true })),
   "first-welcome": taught("longWelcome", "cloakroom", 1),
   "first-pantry": taught("pantryDrop", "longWelcome", 1),
   "first-spare": taught("spareRoom", "bandRoom", 1),
