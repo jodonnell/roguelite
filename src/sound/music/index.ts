@@ -1,7 +1,15 @@
 import type { GroupName } from "../strings/orchestra"
+import { allOfThem } from "./allOfThem"
 import { cameHome } from "./cameHome"
 import { closer } from "./closer"
 import { line } from "./line"
+import { heels, heelsWays } from "./lords/heels"
+import { oneNote, oneNoteWays } from "./lords/oneNote"
+import { stairs, stairsWays } from "./lords/stairs"
+import { overRoofs } from "./places/overRoofs"
+import { quietFloor } from "./places/quietFloor"
+import { underRoof } from "./places/underRoof"
+import { whereWritten } from "./places/whereWritten"
 import { wider } from "./wider"
 import type { Music } from "./written"
 
@@ -27,6 +35,10 @@ export type Piece = Readonly<{
   ways: readonly [Way, ...Way[]]
   /** Every other time around, these lines are played by others. */
   swaps?: Readonly<Record<string, Swap>>
+  /** So many beats are a bar. The fight goes on to its next part only at the end of one. */
+  bar?: number
+  /** How a fight ends, once it is won or the hero has fallen. */
+  ends?: Readonly<{ win: Leg; fall: Leg }>
   /** It doesn't break off this one, but waits until its leg is over. */
   follows?: string
 }>
@@ -154,6 +166,103 @@ export const pieces = {
       },
     ],
   },
+  /*
+   * Three lords have a piece of their own: `lords.ts` says who. Each part of such a fight has a minute
+   * and a half of its own, and a short end for a win and for a fall.
+   */
+  heels: { music: heels, ...heelsWays },
+  stairs: { music: stairs, ...stairsWays },
+  oneNote: { music: oneNote, ...oneNoteWays },
+  /*
+   * From the second part of the castle on, each has its own. They go around their crest too.
+   */
+  quietFloor: {
+    music: quietFloor,
+    ways: [
+      {
+        legs: [
+          leg(0.5, 72, 1),
+          leg(73, 131, 1),
+          MINUTE,
+          leg(156, 206, 1),
+          HALF_MINUTE,
+        ],
+        again: 0,
+      },
+    ],
+    swaps: {
+      viola: { group: "violin", times: 1 },
+      third: { group: "viola", times: 1 },
+    },
+  },
+  underRoof: {
+    music: underRoof,
+    ways: [
+      {
+        legs: [
+          leg(0, 80, 1),
+          leg(80, 130, 1),
+          MINUTE,
+          leg(160, 202, 1),
+          HALF_MINUTE,
+        ],
+        again: 0,
+      },
+    ],
+    swaps: {
+      song: { group: "viola", times: 1 },
+    },
+  },
+  overRoofs: {
+    music: overRoofs,
+    ways: [
+      {
+        legs: [
+          leg(0.5, 52, 1),
+          leg(52, 92, 1),
+          MINUTE,
+          leg(132, 175, 1),
+          HALF_MINUTE,
+        ],
+        again: 0,
+      },
+    ],
+  },
+  whereWritten: {
+    music: whereWritten,
+    ways: [
+      {
+        legs: [
+          leg(0.5, 46, 1),
+          leg(46, 114, 1),
+          MINUTE,
+          leg(140, 198, 1),
+          HALF_MINUTE,
+        ],
+        again: 0,
+      },
+    ],
+    swaps: {
+      pen: { group: "viola", times: 0.5 },
+      otherPen: { group: "violin", times: 2 },
+    },
+  },
+  /**
+   * After the last lord. All of it in one go, or as it is told: until the light comes, and from
+   * there on. The fourth leg is for the silence after it.
+   */
+  end: {
+    music: allOfThem,
+    bar: 1,
+    ways: [
+      { legs: [leg(0.5, 84, 1), MINUTE, leg(64, 84, 1), MINUTE], again: 1 },
+      { legs: [leg(0.5, 46, 1), leg(39, 46, 1)], again: 1 },
+      { legs: [leg(46, 84, 1), MINUTE, leg(64, 84, 1), MINUTE], again: 1 },
+    ],
+  },
 } as const satisfies Record<string, Piece>
+
+/** What a lord may be fought to. */
+export type LordPiece = "boss" | "heels" | "stairs" | "oneNote"
 
 export type PieceName = keyof typeof pieces

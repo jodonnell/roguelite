@@ -1,4 +1,4 @@
-import type { Music, Written } from "../written"
+import type { Music, Written } from "./written"
 import { MAJOR, MINOR, moved, sing, type Way } from "./pen"
 
 /*

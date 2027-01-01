@@ -9,8 +9,8 @@
  *   npm run sounds crowd             twenty at once, over the music
  *   npm run sounds tales             a minute each of the music with the hunter, and coming home
  *   npm run sounds tales hunted      only this one of them
- *   npm run sounds sketches          music to choose from, which isn't in the game, equally loud
- *   npm run sounds sketches closer   only this one of them, or a piece that is in the game
+ *   npm run sounds pieces            each piece of music as it is written, equally loud
+ *   npm run sounds pieces castle     only this one of them
  *
  * They land in node_modules/.cache/sounds, or in the folder that OUT names.
  */
@@ -178,14 +178,14 @@ try {
     }
     await Promise.all(pages.map(makeAll))
   }
-  if (words.includes("sketches")) {
-    const named = words.filter((word) => word !== "sketches")
-    const all = await page.evaluate(() => globalThis.sounds.sketches())
+  if (words.includes("pieces")) {
+    const named = words.filter((word) => word !== "pieces")
+    const all = await page.evaluate(() => globalThis.sounds.pieces())
     const names = named.length > 0 ? named : all
     const makeAll = async (one) => {
       for (let name = names.shift(); name; name = names.shift()) {
         const sides = await one.evaluate(
-          (sketch) => globalThis.sounds.renderSketch(sketch),
+          (piece) => globalThis.sounds.renderPiece(piece),
           name,
         )
         const file = `${out}/${name}.mp3`

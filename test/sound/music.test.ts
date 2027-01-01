@@ -131,9 +131,14 @@ describe("what is played", () => {
     expect(three).toBeGreaterThan(one)
   })
 
-  it.each(["bellChamber", "dryingLoft"] as const)(
+  it.each([
+    ["bellChamber", "boss"],
+    ["dryingLoft", "stairs"],
+    ["weighHouse", "oneNote"],
+    ["recordHall", "oneNote"],
+  ] as const)(
     "goes on with each crack of the boss of the %s, and then goes home",
-    (room) => {
+    (room, piece) => {
       const game = newGame()
       const run = toRun(game)
       enterBoss(run, room)
@@ -142,7 +147,7 @@ describe("what is played", () => {
         lord.cracks = cracks
         return scoreOf(game.screen)?.part
       })
-      expect(scoreOf(game.screen)?.piece).toBe("boss")
+      expect(scoreOf(game.screen)?.piece).toBe(piece)
       expect(parts).toEqual([0, 1, 2])
       run.ending = "won"
       expect(scoreOf(game.screen)?.piece).toBe("home")
@@ -167,6 +172,43 @@ describe("what is played", () => {
     const last = scoreOf(game.screen)!.part
     run.last = run.part + 1
     expect(scoreOf(game.screen)!.part).toBeLessThan(last)
+  })
+
+  it("has a duet for two, which goes on once one of them is alone", () => {
+    const game = newGame()
+    const run = toRun(game)
+    enterBoss(run, "organLoft")
+    expect(scoreOf(game.screen)).toMatchObject({ piece: "heels", part: 0 })
+    const { foes } = run.rooms[run.at]
+    foes.splice(
+      foes.findIndex(({ kind }) => kind === "treble"),
+      1,
+    )
+    const [left] = foes
+    left.isAlone = true
+    expect(scoreOf(game.screen)).toMatchObject({ piece: "heels", part: 2 })
+  })
+
+  it("has a piece for each part of the castle from the second on", () => {
+    const game = newGame()
+    const run = toRun(game)
+    const pieces = [0, 1, 2, 3, 4].map((part) => {
+      run.part = part
+      return scoreOf(game.screen)?.piece
+    })
+    expect(new Set(pieces).size).toBe(5)
+    expect(pieces[0]).toBe("castle")
+  })
+
+  it("ends with the hero in a fight with a lord that has a piece", () => {
+    const game = newGame()
+    const run = toRun(game)
+    enterBoss(run, "dryingLoft")
+    run.ending = "fallen"
+    expect(scoreOf(game.screen)).toMatchObject({
+      piece: "stairs",
+      hasFallen: true,
+    })
   })
 
   it("falls silent with the hero", () => {

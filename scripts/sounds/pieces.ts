@@ -1,16 +1,13 @@
-import { closer } from "@/src/sound/music/closer"
 import { lean } from "@/src/sound/music/conductor"
-import { line } from "@/src/sound/music/line"
-import { sketches } from "@/src/sound/music/sketches"
+import { type PieceName, pieces } from "@/src/sound/music"
 import { createStage } from "@/src/sound/music/stage"
-import { wider } from "@/src/sound/music/wider"
 import type { Line, Music, Written } from "@/src/sound/music/written"
 import { pitchOf } from "@/src/sound/scale"
 import { createStrings } from "@/src/sound/strings"
 
 /*
  * Plays a piece as it is written, from its first note to its last, without the game around
- * it. So sketches can be listened to, and measured next to the pieces that are in the game.
+ * it: also the crest that the game goes around.
  */
 
 const RATE = 44_100
@@ -25,13 +22,11 @@ const TOLD_MS = 500
 const BREATH_BEATS = 2
 const BREATH_LOUD = 0.07
 
-const played = { ...sketches, closer, wider, line }
-type Name = keyof typeof played
-export const sketchNames = () => Object.keys(sketches)
+export const pieceNames = () => Object.keys(pieces)
 
-/** Makes one of them, or one that is in the game, for both ears. */
-export const renderSketch = async (name: string): Promise<Float32Array[]> => {
-  const { lines, deep, pace, far }: Music = played[name as Name]
+/** Makes one of them, for both ears. */
+export const renderPiece = async (name: string): Promise<Float32Array[]> => {
+  const { lines, deep, pace, far }: Music = pieces[name as PieceName].music
   const beat = 60 / pace
   const written = Object.values<Line>(lines).flatMap((one) => one.notes)
   const last = Math.max(...written.map(([from, , beats]) => from + beats))

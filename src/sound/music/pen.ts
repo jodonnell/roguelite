@@ -1,4 +1,4 @@
-import type { Written } from "../written"
+import type { Written } from "./written"
 
 /*
  * A pen for the sketches. A melody is written as words such as "D4:2 Eb4:1 -:3": a note and
@@ -33,10 +33,6 @@ type Hand = Readonly<{
 /** On the same pitch the bow turns, or nobody would hear the second note. */
 const AGAIN: How = { bites: 0.08, lifts: 0.1 }
 const MOST_TURNS = 7
-
-/** The beats that words take. */
-export const beatsOf = (text: string): number =>
-  text.split(" ").reduce((sum, word) => sum + Number(word.split(":")[1]), 0)
 
 /** A melody in one breath after the other, each bound in itself. */
 export const sing = (

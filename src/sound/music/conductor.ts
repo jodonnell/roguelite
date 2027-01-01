@@ -27,6 +27,7 @@ const BETWEEN_SECONDS = 0.6
 const HUSH_SECONDS = 1.4
 const CHANGE_SECONDS = 1
 const TURN_SECONDS = 0.5
+const END_SECONDS = 0.4
 /** How slowly a leg gets as loud as it is to be. */
 const SWELL_SECONDS = 1.5
 const PAINT_SECONDS = 2.5
@@ -49,8 +50,19 @@ const BREATH_BEATS = 2
 const BREATH_LOUD = 0.07
 
 /** These begin from the start each time. */
-const ANEW: ReadonlySet<PieceName> = new Set(["boss", "home", "cameHome"])
+const ANEW: ReadonlySet<PieceName> = new Set([
+  "boss",
+  "heels",
+  "stairs",
+  "oneNote",
+  "home",
+  "cameHome",
+  "end",
+])
 const PLAIN = { group: null, times: 1 }
+
+/** What is left once a piece has come to its end. */
+const SILENCE: Leg = { rest: HALF }
 
 /** Nobody counts evenly: the beat leans on, and holds back. */
 export const lean = (beat: number) =>
@@ -60,6 +72,8 @@ export const lean = (beat: number) =>
 const groundAt = (ground: Music["ground"], from: number) =>
   ground.findLast(([beat]) => beat <= from) ?? ground[0]
 
+type End = keyof NonNullable<Piece["ends"]>
+
 /** Where a piece has got to. It goes on from there when it comes again. */
 type Place = {
   /** Which of its ways it goes. */
@@ -68,6 +82,9 @@ type Place = {
   leg: number
   beats: number
   round: number
+  /** The fight is over, and this is how it ends. Then it is through. */
+  end?: End
+  isThrough?: boolean
 }
 
 export const createConductor = (
@@ -93,12 +110,17 @@ export const createConductor = (
     ahead = Math.max(AHEAD_SECONDS, Math.min(MOST_AHEAD_SECONDS, wanted))
   }
 
-  const legOf = (name: PieceName, { way, leg }: Place): Leg => {
-    const { ways }: Piece = pieces[name]
-    return ways[way].legs[leg]
+  const legOf = (name: PieceName, { way, leg, end, isThrough }: Place): Leg => {
+    const { ways, ends }: Piece = pieces[name]
+    if (isThrough) return SILENCE
+    return end && ends ? ends[end] : ways[way].legs[leg]
   }
   const goOn = (name: PieceName, place: Place) => {
     const { ways }: Piece = pieces[name]
+    if (place.end) {
+      Object.assign(place, { beats: 0, isThrough: true })
+      return
+    }
     const { legs, again } = ways[place.way]
     place.beats = 0
     place.leg += 1
@@ -117,7 +139,8 @@ export const createConductor = (
   }
 
   const begin = ({ piece: name, part }: Score) => {
-    if (playing) {
+    // After an end, all that is left is the echo.
+    if (playing && !places.get(playing)?.isThrough) {
       stage.lift(nextAt, CHANGE_SECONDS)
       nextAt += BETWEEN_SECONDS
     }
@@ -192,17 +215,35 @@ export const createConductor = (
     stage.hum({ ...note, pitch, seconds: HUM_BEATS * seconds, loud })
   }
 
+  /** A fight ends with the next beat, and not in the middle of one. */
+  const comeToEnd = (score: Score, isOther: boolean) => {
+    const place = playing && places.get(playing)
+    if (!place || place.end || !(pieces[playing!] as Piece).ends) return
+    const end = score.hasFallen ? "fall" : isOther && score.closes && "win"
+    if (!end || place.beats % 1 !== 0) return
+    stage.lift(nextAt, END_SECONDS)
+    Object.assign(place, { end, beats: 0 })
+  }
+
   const playHalf = (score: Score) => {
     const isOther = score.piece !== playing
+    comeToEnd(score, isOther)
+    const now = playing && places.get(playing)
+    // Nobody is interrupted while the last notes are played.
+    const isEnding = !!now && !!now.end && !now.isThrough
     const follows = (pieces[score.piece] as Piece).follows
     // In the middle of a part one piece hands over to the other between two legs.
     const waits = isOther && playing !== null && follows === playing
     const isOver = (places.get(playing ?? score.piece)?.beats ?? 0) === 0
-    if (isOther && (!waits || isOver)) begin(score)
+    const mayEnd = !!score.closes && !!(pieces[playing!] as Piece)?.ends
+    const isToEnd = mayEnd && !now?.end
+    if (isOther && !isEnding && !isToEnd && (!waits || isOver)) begin(score)
     const name = playing!
     const piece: Piece = pieces[name]
     const place = places.get(name)!
-    if (name === score.piece && score.part > place.way) {
+    const isAtBar = place.beats % (piece.bar ?? HALF) === 0
+    const isLater = name === score.piece && score.part > place.way
+    if (isLater && isAtBar && !place.end) {
       // The boss has cracked, and there is no way back.
       stage.lift(nextAt, TURN_SECONDS)
       Object.assign(place, { way: score.part, leg: 0, beats: 0 })
