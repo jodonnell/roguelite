@@ -4,7 +4,7 @@ import type { HeroKind } from "./hero"
 export const bellguard: HeroKind = {
   name: "Bellguard",
   blurb: "Takes a blow in the bell, and tolls it back.",
-  knack: "Duck into the bell, just before a blow",
+  knack: "Duck just before a hit. Your next one gives it back",
   attack: "Three blows. In the bell: toll it",
   dash: "Charge, and push foes into walls",
   stats: {
