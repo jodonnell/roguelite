@@ -47,6 +47,8 @@ export const edgeOfFoes = () => (has("b") ? 0.95 : 0)
 export const poolOfFoes = () => (way === "lit" ? 1 : 0)
 const DUSK = 1.4
 const MORE = 1.3
+/** How much of the light that fights throw on the walls is left in a fight. */
+export const onWalls = () => (way === "lit" ? 0.5 : 1)
 /** How far a room holds back while there is a fight in it. 1 is as usual. */
 export const holdsBack = () =>
   (has("a") ? 1 : 0) *
