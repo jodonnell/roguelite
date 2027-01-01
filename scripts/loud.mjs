@@ -2,7 +2,7 @@
  * Tells how loud each kind of thing in a fight is, and whether that is in the order of
  * docs/art/standard.md: warnings, foes, the hero, blows, and then all that the hero brings.
  *
- *   npm run loud                one of the fullest fights of each hero, about two minutes
+ *   npm run loud                one of the fullest fights of each hero, about two and a half minutes
  *   npm run loud full-3 miller  only fights with one of these in their name
  *
  * After `--`, `--every=40` says how many steps apart it looks, `--until=480` for how long, `--shoot=folder` keeps a
