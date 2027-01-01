@@ -158,7 +158,10 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
   steeple(hero) {
     const run = alone(hero, "steeple")
     const { y } = run.hero
-    pressOnce(run)
+    play(run, { spell: true }, 1)
+    play(run, { right: true }, 20)
+    play(run, { right: true, attack: true }, 1)
+    playUntil(run, ({ hero }) => !hero.isGrounded)
     playUntil(run, ({ hero: { vy } }) => vy >= 0)
     return y - run.hero.y > 2 * CELL
   },
