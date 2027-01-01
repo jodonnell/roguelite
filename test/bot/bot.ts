@@ -249,7 +249,15 @@ const TRICKS_WITHIN = 760
 /** It is in so much more of a hurry as it runs from the hunter. */
 const FLIGHT_HASTE = 3
 /** What lords send out that does more to themselves. */
-const SENT_BACK: readonly ShotLook[] = ["clapper", "honk", "boot", "slipper"]
+const SENT_BACK: readonly ShotLook[] = [
+  "clapper",
+  "honk",
+  "boot",
+  "slipper",
+  "plate",
+  "cloche",
+  "pudding",
+]
 /** What it is worth to turn that against them. */
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
@@ -1090,7 +1098,7 @@ export const createBot = (
             worth += TOLL_WORTH
             continue
           }
-          if (!overlaps(box, boxOf(shot))) continue
+          if (shot.isDown || !overlaps(box, boxOf(shot))) continue
           hurt(shot.damage, t)
           break
         }

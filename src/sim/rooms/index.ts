@@ -74,6 +74,7 @@ import { pantryDrop } from "./pantryDrop"
 import { bandRoom } from "./bandRoom"
 import { spareRoom } from "./spareRoom"
 import { guardRoom } from "./guardRoom"
+import { longTable } from "./longTable"
 import { longFall } from "./longFall"
 import { soupWell } from "./soupWell"
 import { twoMinds } from "./twoMinds"
@@ -198,6 +199,7 @@ export const rooms = {
   guardRoom,
   weighHouse,
   longRoofs,
+  longTable,
   quietPlease,
   ovenDoor,
   doubleBed,

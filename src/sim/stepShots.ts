@@ -1,6 +1,7 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import { hitBack } from "./chick"
 import { meetByCraft } from "./craft"
+import { isDish } from "./foes/butlerflyTray"
 import { cutThread } from "./foes/eiderdowagerFalls"
 import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
@@ -28,6 +29,7 @@ export const canCut = ({ look, isFriendly }: Shot) =>
 /** No blade and no bell stops these. */
 export const UNCUT: readonly ShotLook[] = [
   "bell",
+  "broth",
   "groan",
   "gust",
   "honk",
@@ -60,11 +62,12 @@ export const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
-/** A ladle has room for whatever can be cut, and even for burning wax. */
+/** A ladle has room for whatever can be cut, and even for burning wax, but for no dish. */
 const canScoop = (run: Run, { look }: Shot) =>
   run.stats.ladleful > 0 &&
   !isLadleFull(run) &&
-  (look === "puddle" || !UNCUT.includes(look))
+  !isDish(look) &&
+  (look === "puddle" || look === "broth" || !UNCUT.includes(look))
 
 /** Wax that only hangs there as yet, where a blow has just felled whose it was. */
 const isHanging = ({ look, age, waits = 0 }: Shot) =>

@@ -29,6 +29,7 @@ export type Part = Readonly<{
 export const parts: readonly Part[] = [
   {
     boss: "bellChamber",
+    others: ["longTable"],
     name: "Below Stairs",
     where: "below stairs",
     tale: "Something down here is still on the boil.",

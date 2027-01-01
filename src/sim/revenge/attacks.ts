@@ -45,6 +45,13 @@ const LORDS = {
     instead: { nip: "scuttle", pounce: "hang", pull: "toll", guest: "toll" },
     ideas: { guest: "guest" },
   },
+  butlerfly: {
+    known: ["china", "cloche", "napkin", "above", "cloth", "pudding"],
+    // All that he had on his tray, and no longer could hold.
+    as: { round: "china" },
+    // His tails are still folded, and the pudding isn't lit.
+    instead: { above: "china", cloth: "china", pudding: "cloche" },
+  },
   huffkin: {
     known: ["barge", "puffs", "chord", "pogo", "rope", "umbrella"],
     // He hops about on her pipe, and she still needs that.

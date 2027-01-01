@@ -28,6 +28,7 @@ const HEROES =
   )
 const LORDS = {
   bellChamber: { spent: 2000, ideas: ["guest", "echo"] },
+  longTable: { spent: 2000, ideas: [] },
   organLoft: { spent: 3500, ideas: ["rope", "umbrella"] },
   dryingLoft: { spent: 5000, ideas: ["elastic", "springs"] },
   topDrawer: { spent: 5000, ideas: [] },

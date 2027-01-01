@@ -21,6 +21,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "The Tollcrab keeps the tolls in its bell. That is why it sounds so full.",
     aim: "The Tollcrab runs at people. Jump, and be where it has already been.",
   },
+  butlerfly: {
+    fear: "The Butlerfly? Dropping something. He never has. Send his dishes back, and he has to catch them.",
+    worth:
+      "The Butlerfly never spent a tip. He never got one either, but he kept the saucer.",
+    aim: "The Butlerfly? Strike the plates back at him, and let the soup go by. With three in his hands, one tap will do.",
+  },
   eiderdowager: {
     fear: "The Eiderdowager? Her own voice. Send a honk back, and she has to swallow it.",
     worth: "The Eiderdowager is all down. But there are rings in the down.",
