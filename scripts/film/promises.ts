@@ -54,14 +54,15 @@ const fetched =
     enterRoom(run, place.room, 0)
     const room = run.rooms[place.room]
     room.foes = []
-    const x = place.x - 2.5 * CELL
+    const x = place.x + 2.7 * CELL
     Object.assign(run.hero, { x, wasX: x, y: place.y, wasY: place.y })
     return scene(
       run,
       steps,
       (at) => ({
-        right: (at > 90 && at < 135) || (at > 330 && at < 400),
-        jump: (at > 84 && at < 112) || (at > 340 && at < 356),
+        right: at > 330 && at < 400,
+        left: at > 70 && at < 86,
+        jump: at > 340 && at < 356,
       }),
       20,
     )
