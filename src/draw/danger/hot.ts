@@ -19,12 +19,16 @@ export const HEAT = "#ffd24a"
 /** How far the red edge and the dark ring go out from the shape. */
 const EDGE_OUT = 15
 const RING_OUT = 8
-/** The core is as large as this part of the shape, and the heat around it. */
+/**
+ * The core is as large as this part of the shape, and the heat around it. Where that is
+ * a pale or a flat one, in which the core is hard to see, a `heart` says where the heat is.
+ */
 const CORE_PART = 0.4
 const HEAT_PART = 0.62
+const HEART_CORE = 0.78
 
 type Look = Readonly<{ under: GraphicsContext; over: GraphicsContext }>
-/** Each is drawn once, however many of them fly. */
+/** Each is drawn once, however many of them fly. Each glass has one heart, or none. */
 const looks = new Map<Glass, Look>()
 
 const areaOf = (points: readonly number[]) => {
@@ -55,7 +59,7 @@ const shrunk = (points: readonly number[], part: number) => {
   })
 }
 
-const paint = (glass: Glass): Look => {
+const paint = (glass: Glass, heart?: readonly number[]): Look => {
   const outlines = glass.map(({ points, isSharp }) =>
     isSharp ? [...points] : curveThrough(points),
   )
@@ -73,22 +77,26 @@ const paint = (glass: Glass): Look => {
   }
   const [largest] = outlines.toSorted((a, b) => areaOf(b) - areaOf(a))
   const over = new GraphicsContext()
-    .poly(shrunk(largest, HEAT_PART))
-    .fill({ color: HEAT, alpha: 0.75 })
-    .poly(shrunk(largest, CORE_PART))
+    .poly(heart ? curveThrough(heart) : shrunk(largest, HEAT_PART))
+    .fill({ color: HEAT, alpha: heart ? 1 : 0.75 })
+    .poly(
+      heart
+        ? shrunk(curveThrough(heart), HEART_CORE)
+        : shrunk(largest, CORE_PART),
+    )
     .fill(CORE)
   return { under, over }
 }
 
-const lookOf = (glass: Glass): Look => {
-  const known = looks.get(glass) ?? paint(glass)
+const lookOf = (glass: Glass, heart?: readonly number[]): Look => {
+  const known = looks.get(glass) ?? paint(glass, heart)
   looks.set(glass, known)
   return known
 }
 
 /** What lies under the glass of something that hurts, and its core. */
-export const createHot = (glass: Glass) => {
-  const { under, over } = lookOf(glass)
+export const createHot = (glass: Glass, heart?: readonly number[]) => {
+  const { under, over } = lookOf(glass, heart)
   const halo = createHalo(glass)
   halo.tint = DANGER
   return {
@@ -98,7 +106,10 @@ export const createHot = (glass: Glass) => {
 }
 
 /** A piece of glass that hurts, whole. */
-export const hotGlass = (glass: Glass): Container => {
-  const { under, core } = createHot(glass)
+export const hotGlass = (
+  glass: Glass,
+  heart?: readonly number[],
+): Container => {
+  const { under, core } = createHot(glass, heart)
   return new Container({ children: [under, createPart(glass).view, core] })
 }

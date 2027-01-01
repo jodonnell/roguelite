@@ -63,6 +63,9 @@ const seed: Glass = [
   },
 ]
 
+/** Most of the parachute, as the heat would be lost in its pale glass. */
+const SEED_HEART = ellipse(-24, 0, 12, 15, 10)
+
 const arc = (x: number, r: number, thick: number): Shape => {
   const points: number[] = []
   const turns = [-0.95, -0.5, 0, 0.5, 0.95]
@@ -81,7 +84,7 @@ const arc = (x: number, r: number, thick: number): Shape => {
 const hoot: Glass = [arc(-46, 24, 9), arc(-36, 38, 11), arc(-22, 52, 13)]
 
 const flying = (glass: Glass, color: string) => (): ShotView => {
-  const view = shotGlass(glass, color)
+  const view = shotGlass(glass, color, SEED_HEART)
   return {
     view,
     draw(shot, age) {
