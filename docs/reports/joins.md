@@ -56,3 +56,13 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
   - _Doubt:_ in one of 240 families a run had the same hall twice. That is so rare that I left it.
 
 ![The front hall for the eleventh heir](../shots/joins/4-front-hall.jpg)
+
+## Round 4
+
+- **lord-2, the Insomniarch:** a second lord for the Quiet Floor, a king who sees nothing and hears everything. He strikes where it was loud last. Hold still,
+  let him bend down to listen, and strike into his ear trumpet. At the end nothing breaks: he goes to bed and snores.
+  - _Changed:_ he and the Notarantula had the same letter in the pictures of rooms, so she was missing from her own hall. He has one of his own now.
+  - _Doubt:_ he takes some heroes three times as long as others, and his sheep and alarm clocks never hit a bot.
+- **swift 9:** nothing to see, but the game asks less of the graphics card, and the first blow after standing still for long no longer stutters.
+
+![The Insomniarch, asleep at last](../shots/joins/5-insomniarch.jpg)
