@@ -149,11 +149,12 @@ export const createLearning = (
 /** Somebody who has met all of these many times, such as the foes of its first part. */
 export const acquainted = (
   kinds: readonly Foe["kind"][],
-  hero: HeroName,
+  /** With whom it has played as often, if with anybody. */
+  hero: HeroName | null,
   times: number,
 ): Memory => {
   const memory = createMemory()
   for (const kind of kinds) memory.seen.set(allOf(kind), times)
-  memory.runs.set(hero, times)
+  if (hero) memory.runs.set(hero, times)
   return memory
 }

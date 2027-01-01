@@ -12,6 +12,7 @@ import { CELL } from "@/src/sim/grid"
 import { harmOf } from "@/src/sim/help"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { Input } from "@/src/sim/input"
 import {
   type Ancestor,
   buy,
@@ -65,7 +66,7 @@ import { PROPS } from "@/src/sim/props"
 import { HANDS } from "../tester/hands"
 import { daresToCall } from "./fleeing"
 import { beginRun, createMemory, type Memory } from "./learning"
-import { createBot, type LevelName, LEVELS } from "./bot"
+import { createBot, type Level, type LevelName, LEVELS } from "./bot"
 
 type Visit = {
   room: RoomName
@@ -332,10 +333,12 @@ export type Setting = Readonly<{
   remembered?: Remembered
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
+  /** What is to be tried out with this level. */
+  knobs?: Partial<Level>
   /** What it has learnt by now, if it learns. It learns more meanwhile. */
   memory?: Memory
   /** Sees each step that it has played. */
-  watch?: (run: Run) => void
+  watch?: (run: Run, input: Input) => void
   /** What is to be known of the castle before anybody has done anything in it. */
   look?: (run: Run) => unknown
 }>
@@ -344,6 +347,11 @@ const healthOfBosses = (run: Run) =>
   run.rooms[run.castle.boss].foes
     .filter(({ kind }) => kindOf(kind).isBoss)
     .reduce((sum, { health }) => sum + health, 0)
+
+export const levelOf = ({
+  level,
+  knobs,
+}: Pick<Setting, "level" | "knobs">): Level => ({ ...LEVELS[level], ...knobs })
 
 export const startWith = ({
   random,
@@ -403,7 +411,7 @@ const ring = (run: Run) => {
 const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
-  const { random, heir, level, levels } = setting
+  const { random, heir, levels } = setting
   const { lacks, greed = "sensible", deepest = 0 } = setting
   let run = startWith(setting)
   const first = setting.look?.(run)
@@ -428,8 +436,8 @@ export const playRun = (setting: Setting) => {
     const bot = createBot(
       run,
       setting.isRunner
-        ? { ...LEVELS[level], isRunner: true, isHurried: true }
-        : LEVELS[level],
+        ? { ...levelOf(setting), isRunner: true, isHurried: true }
+        : levelOf(setting),
       keeper,
       setting.hasLures,
       undefined,
@@ -495,8 +503,9 @@ export const playRun = (setting: Setting) => {
         if (!run.way) bossSteps += 1
       }
       if (hunter && !hunter.isCalled) ring(run)
-      stepRun(run, bot.input())
-      setting.watch?.(run)
+      const input = bot.input()
+      stepRun(run, input)
+      setting.watch?.(run, input)
       visit.steps += 1
       visit.isCleared = isWon(run.rooms[at])
       noteTime(run, visit)

@@ -50,7 +50,8 @@
  *   npm run balance fair            how many seconds each kind of foe takes, for the table in
  *                                   src/sim/fairSeconds.ts. `gold` tells how fair it is
  *   npm run balance me              how like a player who was watched each level is, in the
- *                                   first part and at its lord, with what that player had
+ *                                   first part and at its lord, with what that player had.
+ *                                   `me player '{"care":2}'` tries other knobs of `player`
  *   npm run balance pacing          what the castles of a family hold, one after the
  *                                   other, and how long they take
  *
@@ -64,12 +65,14 @@
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
-import { createHash } from "node:crypto"
 import { readdirSync, readFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
+import { waysFolder } from "./botWays.mjs"
+// It lets Node read the code of the game as it is.
+import "../test/setup/load.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
@@ -279,24 +282,11 @@ await build({
   logLevel: "error",
   build: { ssr: "test/bot/worker.ts", outDir, emptyOutDir: true },
 })
-/** Whatever the ways through rooms come from: they are kept while it is the same. */
-const WAYS_FROM = [
-  ...["body", "grid", "hero", "slopes", "stepFurniture"].map(
-    (name) => `src/sim/${name}.ts`,
-  ),
-  ...["src/sim/rooms", "src/sim/furniture", "src/sim/heroes"].flatMap((dir) =>
-    readdirSync(`${root}${dir}`)
-      .filter((name) => name.endsWith(".ts"))
-      .map((name) => `${dir}/${name}`),
-  ),
-  "test/bot/ways.ts",
-  "test/bot/ledges.ts",
-  "test/sim/rooms/tries.ts",
-  "test/sim/movers.ts",
-]
-const mark = createHash("sha1")
-for (const file of WAYS_FROM) mark.update(readFileSync(`${root}${file}`))
-process.env.BOT_WAYS = `${root}node_modules/.cache/bot-ways/${mark.digest("hex")}`
+process.env.BOT_WAYS = waysFolder(root)
+
+// The rules import each other in circles, and have to be loaded from this end.
+await import("../src/sim/run.ts")
+const { habitsOf } = await import("../test/bot/habits.ts")
 
 const workers = Array.from(
   { length: availableParallelism() },
@@ -1940,86 +1930,130 @@ if (isWanted("pacing")) {
   )
 }
 
-
-/** What a player did with the same start, in one run. */
+/** What a player did with the same starts, on 2027-01-01, as far as it was counted. */
 const WATCHED = {
-  way: {
-    who: "the player",
-    "at the lord": "1 of 1",
-    seconds: 310,
-    "hits a minute": 1.9,
-    "health a minute": 25,
-    felled: 58,
-    "swings missed": "7%",
+  ways: {
+    bellguard: ["1 of 1", 310, 1.9, 25, 11.2, "7%"],
+    magpie: ["0 of 2", 68, 4.4, 84, 6.6, "20%"],
+    miller: ["0 of 1", 206, 4.1, 70, 3.8, "26%"],
+    foxglove: ["0 of 1", 238, 3.0, 30, 3.3, "12%"],
   },
-  lord: {
-    who: "the player",
-    won: "0 of 1",
-    "taken off": "45%",
-    seconds: 64,
-    "hits a minute": 8.4,
-    "from behind": "33%",
-    "swings at iron": "44%",
-    "far away": "57%",
-    "near it when open": "25%",
-  },
+  lord: ["0 of 1", "45%", 64, 8.4, "33%", "44%", "57%", "25%"],
+  habits: ["12 20 35", "33%", 2.8, "32%", "19%"],
 }
 
 if (isWanted("me")) {
   const levels = ["player", "beginner", "decent", "expert"]
   const named = levels.filter((level) => process.argv.includes(level))
   const who = named.length > 0 ? named : levels
-  const games = 16 * times
-  const play = (what) =>
-    who.flatMap((level) =>
-      Array.from({ length: games }, (_, i) => ({
+  const starts = Object.keys(WATCHED.ways)
+  const knobs = JSON.parse(
+    process.argv.find((word) => word.startsWith("{")) ?? "{}",
+  )
+  const jobs = who.flatMap((level) =>
+    [...starts, "lord"].flatMap((what) => {
+      const count = what === "lord" ? 10 : what === "bellguard" ? 6 : 3
+      const more = level === "player" ? 2 : 1
+      return Array.from({ length: count * more * times }, (_, i) => ({
         kind: "me",
         what,
         level,
+        knobs: level === "player" ? knobs : undefined,
         random: 1000 + i * 7919,
-      })),
-    )
-  // All at once, so that no worker waits for the last of a level.
-  const all = await playAll([...play("way"), ...play("lord")])
-  const listOf = (i) => all.slice(i * games, (i + 1) * games)
-  const total = (list, key) => sum(list.map((one) => one[key]))
-  const share = (list, a, b) => percent(total(list, a) / total(list, b))
-  const inAMinute = (list, key) =>
-    round((total(list, key) / total(list, "steps")) * 3600, 1)
+      }))
+    }),
+  )
+  const all = await playAll(jobs)
+  const listOf = (level, is) =>
+    all.filter((_, i) => jobs[i].level === level && is(jobs[i].what))
   const seconds = (list) => round(mean(list.map(({ steps }) => steps / 60)))
-  print("Through the first part, to the door of its lord", [
-    WATCHED.way,
-    ...who.map((level, i) => {
-      const list = listOf(i)
-      const there = list.filter(({ isThere }) => isThere)
-      return {
-        who: level,
-        "at the lord": `${there.length} of ${list.length}`,
-        seconds: seconds(there),
-        "hits a minute": inAMinute(list, "hits"),
-        "health a minute": inAMinute(list, "lost"),
-        felled: round(mean(there.map(({ felled }) => felled))),
-        "swings missed": share(list, "missed", "aimed"),
-      }
-    }),
-  ])
-  print("The Tollcrab, from its door on and with 88 health", [
-    WATCHED.lord,
-    ...who.map((level, i) => {
-      const list = listOf(who.length + i)
-      return {
-        who: level,
-        won: `${list.filter(({ isWon }) => isWon).length} of ${list.length}`,
-        "taken off": percent(mean(list.map(({ left }) => 1 - left))),
-        seconds: seconds(list),
-        "hits a minute": inAMinute(list, "hits"),
-        "from behind": share(list, "behind", "hits"),
-        "swings at iron": share(list, "clanged", "swings"),
-        "far away": share(list, "farSteps", "lordSteps"),
-        "near it when open": share(list, "nearOpenSteps", "openSteps"),
-      }
-    }),
-  ])
+  const tell = (list, ...names) => {
+    const habits = habitsOf(list)
+    return names.map((name) =>
+      name.includes("minute") || name.includes("second")
+        ? round(habits[name], 1)
+        : percent(habits[name]),
+    )
+  }
+  const rowsOf = (heads, rows) =>
+    rows.map((row) => Object.fromEntries(heads.map((h, i) => [h, row[i]])))
+  const ways =
+    "start,who,at the lord,seconds,hits a minute,health a minute,felled a minute,swings missed"
+  print(
+    "Through the first part, until it falls or is at the door of the lord",
+    rowsOf(
+      ways.split(","),
+      starts.flatMap((start) => [
+        [start, "THE PLAYER", ...WATCHED.ways[start]],
+        ...who.map((level) => {
+          const list = listOf(level, (what) => what === start)
+          return [
+            start,
+            level,
+            `${list.filter(({ isThere }) => isThere).length} of ${list.length}`,
+            seconds(list),
+            ...tell(
+              list,
+              "hits a minute",
+              "health a minute",
+              "felled a minute",
+              "swings that missed",
+            ),
+          ]
+        }),
+      ]),
+    ),
+  )
+  const lord =
+    "who,won,taken off,seconds,hits a minute,from behind,swings at iron,far away,near it when open"
+  print(
+    "The Tollcrab, from its door on and with 88 health",
+    rowsOf(lord.split(","), [
+      ["THE PLAYER", ...WATCHED.lord],
+      ...who.map((level) => {
+        const list = listOf(level, (what) => what === "lord")
+        return [
+          level,
+          `${list.filter(({ isWon }) => isWon).length} of ${list.length}`,
+          percent(mean(list.map(({ left }) => 1 - left))),
+          seconds(list),
+          ...tell(
+            list,
+            "hits a minute",
+            "hit from behind",
+            "swings at iron",
+            "far from a lord",
+            "near an open lord",
+          ),
+        ]
+      }),
+    ]),
+  )
+  const habits =
+    "who,steps to answer a wind-up,never answered,presses a second,hit while it swung,hit from behind"
+  print(
+    "Habits, in all of these",
+    rowsOf(habits.split(","), [
+      ["THE PLAYER", ...WATCHED.habits],
+      ...who.map((level) => {
+        const list = listOf(level, () => true)
+        const answers = list.flatMap((one) => one.answers)
+        const given = answers.filter(Number.isFinite).sort((a, b) => a - b)
+        const at = (part) => given[Math.floor(given.length * part)]
+        return [
+          level,
+          `${at(0.25)} ${at(0.5)} ${at(0.75)}`,
+          ...tell(
+            list,
+            "wind-ups without an answer",
+            "presses a second",
+            "hit while it swung",
+            "hit from behind",
+          ),
+        ]
+      }),
+    ]),
+  )
 }
 
 for (const worker of workers) worker.terminate()

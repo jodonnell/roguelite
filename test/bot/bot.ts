@@ -40,6 +40,7 @@ import { leavingsIn, lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, isSameShot, isWorthAPress } from "./magpie"
 import { type Bell, bellIn, isTollInVain, DUCKS, PARRY_WORTH } from "./ducking"
 import { createDrumming } from "./drumming"
+import { PLAYER } from "./playerKnobs"
 import { pressAt } from "./lordDoor"
 import { createGifts, REACHES } from "./gifts"
 import { climbIn } from "./climbing"
@@ -84,6 +85,8 @@ export type Level = Readonly<{
   reaction: number
   /** It thinks again after so many steps. */
   thinksEvery: number
+  /** The part of its choices in which it only goes on with what it does. */
+  goesOn?: number
   /** The part of its choices that it makes without looking. */
   slips: number
   /** The part of the attacks that it doesn't see coming. */
@@ -136,23 +139,8 @@ export const LEVELS = {
     care: 2.4,
     tricks: 8,
   },
-  /** Like a player who was watched: see `me.ts`. Its hands are those of a beginner. */
-  player: {
-    reaction: 21,
-    thinksEvery: 13,
-    slips: 0.16,
-    overlooks: 0.45,
-    misjudges: 45,
-    care: 1,
-    tricks: 1,
-    learns: {
-      lessons: 5,
-      dares: 0.4,
-      staysOff: 7.5 * CELL,
-      missesBehind: 0.8,
-      newHands: 1,
-    },
-  },
+  /** Like a player who was watched: see `me.ts`. */
+  player: PLAYER,
 } satisfies Record<string, Level>
 export type LevelName = keyof typeof LEVELS
 
@@ -355,6 +343,9 @@ const atRest = (piece: Piece): Piece => ({
   steps: 0,
 })
 
+/** For so many steps it goes on with what it does, if it does. */
+const LAPSE = 45
+
 const LOOKS_AROUND_FOR = 4 * 60 * STEPS_PER_SECOND
 /** After so long in a part it has lost its way home, and goes on. */
 const GOES_ON_AFTER = 2 * LOOKS_AROUND_FOR
@@ -389,6 +380,8 @@ export const createBot = (
     ...calmLevel,
     slips: calmLevel.slips * clumsiness,
     misjudges: calmLevel.misjudges * clumsiness,
+    overlooks: calmLevel.overlooks * clumsiness,
+    goesOn: (calmLevel.goesOn ?? 0) * clumsiness,
   }
   /** Whoever doesn't learn knows all that undoes a lord. */
   const knowsTricks = (foes: readonly Foe[]) =>
@@ -705,7 +698,8 @@ export const createBot = (
     const isWise = knowsTricks(sight.foes)
     const off = learning?.staysOff() ?? null
     if (off !== null && sight.foes.length > 0) {
-      return { steps: ways.stepsTo(spotsOff(sight.foes, off)), side: null }
+      const steps = ways.stepsTo(spotsOff(sight.foes, off))
+      return { steps, side: null, isFlight: true }
     }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
@@ -1344,6 +1338,10 @@ export const createBot = (
       roomNow().traps.length === 0 &&
       seen.foes.every(({ x, y }) => Math.hypot(x - hero.x, y - hero.y) > FAR)
     const overlooked = overlookedIn(seen)
+    if (level.goesOn && !isCalm && chance(level.goesOn)) {
+      thinkIn = LAPSE
+      return
+    }
     const ahead: Forecast = isCalm
       ? []
       : forecast(run, { sight: seen, steps: 44, path, overlooked })
