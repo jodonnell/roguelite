@@ -126,8 +126,7 @@ const hooks = (): Scene => {
 }
 
 export const promiseFilms = {
-  vowHat: fetched(1),
-  vowHatAgain: fetched(3, 160),
+  vowHat: fetched(3),
   vowFoe: beaten("sloshpot", 2),
   vowHooks: hooks,
 }
