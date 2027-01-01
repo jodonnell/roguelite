@@ -1,7 +1,9 @@
 import type { Box } from "@/src/sim/body"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
+import { canCome, setOff } from "./come"
 import { type Door, type DoorwardKnack, tell } from "./door"
+import { wind } from "./wind"
 import { flingHim, flingUp, hatchBox } from "./hatch"
 import { lockUp } from "./keep"
 import { kindOfDoor } from "./kind"
@@ -24,24 +26,12 @@ const SETTLE_STEPS = 20
 export const SLAM_DAMAGE = 0.8
 const SLAM_PUSH = 1.3
 const SPIN_PUSH = 0.3
-/** All that comes this soon after a turn belongs to the same blow. */
-const TURN_REST = 9
-export const MOST_TURNS = 5
-
 export const slamBox = ({ x, y }: Pick<Door, "x" | "y">): Box => ({
   left: x - SLAM_REACH,
   right: x + SLAM_REACH,
   top: y - SLAM_HEIGHT,
   bottom: y,
 })
-
-/** Each blow that lands winds it up, but only once. */
-export const wind = (run: Run, door: Door) => {
-  if (door.turns === MOST_TURNS || door.turnRest > 0) return
-  door.turns += 1
-  door.turnRest = TURN_REST
-  tell(run, `turn ${door.turns}`, 0, door)
-}
 
 /** One step of a door that he has called. */
 export const stepSlam = (state: DoorwardKnack, run: Run, door: Door) => {
@@ -59,6 +49,7 @@ export const stepSlam = (state: DoorwardKnack, run: Run, door: Door) => {
     if (slam.spins > 0 || steps < SPIN_STEPS) pullIn(run, door)
   }
   if (steps >= BANG_STEPS + SETTLE_STEPS) door.slam = null
+  else if (steps >= BANG_STEPS && canCome(run)) setOff(run, door, slam.struck)
   if (steps < 0 || steps >= BANG_STEPS) return
   if (steps === 0) {
     // Who is behind it already isn't hit once more.

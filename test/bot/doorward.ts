@@ -3,11 +3,12 @@ import { CELL } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
 import {
   CREAK_STEPS,
-  MOST_TURNS,
   SLAM_DAMAGE,
   SLAM_REACH,
   slamBox,
 } from "@/src/sim/heroes/knacks/door/slam"
+import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
+import { COME_DAMAGE, comeBox } from "@/src/sim/heroes/knacks/door/come"
 import { bowlBox } from "@/src/sim/heroes/knacks/door/ride"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
 import { burstBox, burstDamage } from "@/src/sim/heroes/knacks/doorward"
@@ -16,7 +17,7 @@ import type { Run } from "@/src/sim/state"
 import { plan, type Plan } from "./plan"
 
 /** Whether it fights with a door that stands somewhere. */
-export const standingDoor = (run: Run, hero: Hero = run.hero) =>
+const standingDoor = (run: Run, hero: Hero = run.hero) =>
   hero.knack?.of === "doorward" ? hero.knack.door : null
 
 type Hit = Readonly<{
@@ -72,6 +73,12 @@ export const wardIn = (run: Run, mind: Run | null): Ward | null => {
         const how = { damage: stats.doorDamage, isMighty: false }
         hits({ box: bowlBox(hero, ride.way), struck: ridden, ...how })
       } else ridden = []
+      const comes = door?.comes
+      if (comes) {
+        const damage = stats.doorDamage * COME_DAMAGE
+        const how = { damage, struck: comes.struck, isMighty: false }
+        if (hits({ box: comeBox(mind, door), ...how })) wind()
+      }
       const slam = door?.slam
       if (!slam || slam.steps + 1 !== CREAK_STEPS) return
       const damage = stats.doorDamage * SLAM_DAMAGE
@@ -108,6 +115,14 @@ const setting = [1, -1, 0].flatMap((way) => [
   plan({ way, castAt: 0, castFor: 2, attackAt: 4 }),
   plan({ way, jumpAt: 0, castAt: 10, castFor: 2 }),
 ])
+/** He holds his key until it has come to him, and slams it just as something flies at it. */
+const calling = [1, -1, 0].flatMap((way) => [
+  plan({ way, attackAt: 0, attackFor: 50 }),
+  plan({ way, jumpAt: 0, attackAt: 0, attackFor: 50 }),
+  plan({ way, attackAt: 0, attackFor: 26 }),
+  plan({ way, attackAt: 5 }),
+  plan({ way, attackAt: 12 }),
+])
 /** He rides it as far as he likes, and out of the way of what comes from ahead. */
 const riding = SIDES.flatMap((way) => [
   plan({ way, dashAt: 0, dashFor: 46 }),
@@ -116,9 +131,9 @@ const riding = SIDES.flatMap((way) => [
   plan({ way, dashAt: 0, dashFor: 40, jumpAt: 16 }),
   plan({ way, dashAt: 0, dashFor: 40, attackAt: 12 }),
 ])
-export const wardOnGround: readonly Plan[] = [...setting, ...riding]
+export const wardOnGround: readonly Plan[] = [...setting, ...calling, ...riding]
 export const wardInAir: readonly Plan[] = [
-  ...setting.filter(({ jumpAt }) => jumpAt !== 0),
+  ...[...setting, ...calling].filter(({ jumpAt }) => jumpAt !== 0),
   ...SIDES.map((way) => plan({ way, dashAt: 0, dashFor: 30 })),
 ]
 

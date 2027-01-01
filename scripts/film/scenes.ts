@@ -480,6 +480,18 @@ const doorwardFilms = {
       right: isIn(at, 14, 34),
       attack: isIn(at, 54),
     })),
+  "doorward-come": () =>
+    atDoor(
+      null,
+      [-4, 3],
+      (at) => ({
+        spell: isIn(at, 8),
+        left: isIn(at, 14, 50),
+        attack: isIn(at, 70, 60),
+        right: isIn(at, 150, 40),
+      }),
+      210,
+    ),
   "doorward-shove": () =>
     atDoor(null, [9], (at) => ({
       spell: isIn(at, 8),

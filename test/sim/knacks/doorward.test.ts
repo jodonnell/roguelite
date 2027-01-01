@@ -2,8 +2,9 @@ import { takeUp } from "../weapons/wield"
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
-import { MOST_TURNS, SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
-import { CELL } from "@/src/sim/grid"
+import { CREAK_STEPS, SLAM_REACH } from "@/src/sim/heroes/knacks/door/slam"
+import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
@@ -167,6 +168,93 @@ describe("a door that is carried along", () => {
       const { health } = foe
       expect(whatOf(play(run, {}, 40))).not.toContain("slam")
       expect(foe.health).toBe(health)
+    })
+  })
+
+  describe("comes when it is called, for as long as he holds the key", () => {
+    /** The door stands far to the right, and he at the wall on the left. */
+    const called = (floor = "#............@..c#", steps = 200) => {
+      const run = facing(floor)
+      press(run)
+      run.hero.x = 2 * CELL
+      const door = doorOf(run)!
+      const before = door.x
+      const events = play(run, { attack: true }, steps)
+      return { run, door, before, events }
+    }
+
+    it("up to him, and stands there", () => {
+      const { run, door, events } = called()
+      expect(whatOf(events)).toContain("come")
+      expect(Math.abs(door.x - run.hero.x)).toBeLessThan(CELL)
+      const { x } = door
+      play(run, {}, 30)
+      expect(door.x).toBe(x)
+    })
+
+    it("but only after it has slammed, and not at a mere tap", () => {
+      const { door, before } = called(undefined, 3)
+      expect(door.x).toBe(before)
+      const { door: other, before: from } = called(undefined, CREAK_STEPS)
+      expect(other.x).toBe(from)
+    })
+
+    it("and stops where it is once he lets go", () => {
+      const { run, door, before } = called(undefined, CREAK_STEPS + 15)
+      expect(door.x).toBeLessThan(before)
+      play(run, {}, 2)
+      const { x } = door
+      expect(x).toBeGreaterThan(run.hero.x + CELL)
+      play(run, {}, 30)
+      expect(door.x).toBe(x)
+    })
+
+    it("over whoever is in its way, once, which winds it up", () => {
+      const run = facing("#..c.........@...#")
+      press(run)
+      run.hero.x = 2 * CELL
+      const [foe] = foesOf(run)
+      foe.x = doorOf(run)!.x - SLAM_REACH - foe.width * 2
+      const events = play(run, { attack: true }, 60)
+      expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(1)
+      expect(doorOf(run)?.turns).toBe(1)
+    })
+
+    it("but doesn't hit those whom it has just slammed", () => {
+      const run = facing("#..c.........@...#")
+      press(run)
+      run.hero.x = 2 * CELL
+      const [foe] = foesOf(run)
+      foe.x = doorOf(run)!.x - 60
+      const events = play(run, { attack: true }, 60)
+      expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(1)
+    })
+
+    it("not while he is hurt", () => {
+      const { run, door } = called(undefined, CREAK_STEPS + 12)
+      run.hero.safeSteps = 0
+      hurtHero(run, 1, 0)
+      play(run, { attack: true }, 12)
+      const { x } = door
+      play(run, { attack: true }, 20)
+      expect(door.x).toBe(x)
+    })
+
+    it("through walls, but never stops in one", () => {
+      const run = facing("#......@..#......#")
+      press(run)
+      const { x } = run.hero
+      run.hero.x = 15 * CELL
+      const door = doorOf(run)!
+      const inWall = () => Math.abs(door.x - 10.5 * CELL) < CELL / 2
+      playUntil(run, inWall, { attack: true })
+      play(run, {}, 30)
+      expect(inWall()).toBe(false)
+      expect(door.x).toBeGreaterThan(x)
+      press(run)
+      expect(
+        isStoneAt(run.rooms[run.at].grid, run.hero.x, run.hero.y - 1),
+      ).toBe(false)
     })
   })
 

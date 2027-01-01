@@ -12,6 +12,7 @@ import {
   type Place,
   tell,
 } from "./door/door"
+import { stepCome } from "./door/come"
 import { HATCH_HOP, stepFlung } from "./door/hatch"
 import { breakOut, checkOut, stepKept, throwOut } from "./door/keep"
 import { kindOfDoor } from "./door/kind"
@@ -24,7 +25,8 @@ import {
 } from "./door/letIn"
 import { stepShove } from "./door/shove"
 import { ride, tryRide } from "./door/ride"
-import { MOST_TURNS, stepSlam, wind } from "./door/slam"
+import { stepSlam } from "./door/slam"
+import { MOST_TURNS, wind } from "./door/wind"
 import type { Knack } from "./knack"
 
 /*
@@ -113,6 +115,7 @@ const setDown = (state: DoorwardKnack, run: Run) => {
     turns: 0,
     turnRest: 0,
     slam: null,
+    comes: null,
     shove: 0,
   }
   state.door = { x, y: foot, ...bare, ...lend(run) }
@@ -244,6 +247,7 @@ export const doorward: Knack<DoorwardKnack> = {
     if (!door) return
     stepShove(run, door)
     stepSlam(state, run, door)
+    stepCome(run, door)
     stepKept(state, run, door)
     const { x, y } = door
     const count = run.shots.length

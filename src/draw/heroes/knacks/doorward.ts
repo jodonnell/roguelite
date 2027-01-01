@@ -4,9 +4,9 @@ import { reachOf } from "@/src/sim/heroes/knacks/doorward"
 import {
   BANG_STEPS,
   CREAK_STEPS,
-  MOST_TURNS,
   SLAM_REACH,
 } from "@/src/sim/heroes/knacks/door/slam"
+import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/wind"
 import type { GameEvent } from "@/src/sim/events"
 import { HATCH_HALF } from "@/src/sim/heroes/knacks/door/hatch"
 import {
@@ -111,6 +111,12 @@ const openAt = (steps: number) => {
   return 1 - 2 * Math.min(1, (since - BANG_STEPS) / 12) ** 1.6
 }
 
+/** On its way to him they flap, as if it had wings. */
+const flapAt = (steps: number) => {
+  const shuts = Math.max(0, 1 - steps / 7)
+  return shuts + (1 - shuts) * (0.3 + Math.sin(steps * 0.62) * 0.2)
+}
+
 const createLeaves = () => {
   const halo = createHalo(beyond, 30)
   halo.tint = "#ffd45a"
@@ -125,8 +131,7 @@ const createLeaves = () => {
   })
   return {
     view,
-    draw(steps: number) {
-      const open = openAt(steps)
+    draw(open: number) {
       for (const { side, one } of leaves) {
         // Shut, each covers half of the way: open, it gets as far as it hits.
         const wide = open < 0 ? (open * HINGE) / LONG : open
@@ -193,6 +198,9 @@ const createPointer = () => {
   }
 }
 
+/** How far it leans into the way that it flies. */
+const LEANS_BY = 0.014
+
 const createDoor = () => {
   const halo = createHalo(doorGlass)
   halo.tint = "#8affdc"
@@ -214,6 +222,11 @@ const createDoor = () => {
   })
   view.visible = false
 
+  /** Where it was before the last step, and where it is. */
+  let from = { x: 0, y: 0 }
+  let to = from
+  let tilt = 0
+
   const drawKeeping = ({ hero }: Run, time: number, wound: number) => {
     if (hero.knack?.of !== "doorward" || !hero.knack.door) return
     const { kept, door } = hero.knack
@@ -225,20 +238,33 @@ const createDoor = () => {
 
   return {
     view,
+    step(run: Run) {
+      const door = doorOf(run)
+      from = to
+      if (door) to = { x: door.x, y: door.y }
+      // It is another one, or was set down anew.
+      if (!door || door.age < 2) from = to
+      const isFlying = !!door?.comes && kindOfDoor(run) !== "hatch"
+      const speed = isFlying ? to.x - from.x : 0
+      tilt += (speed * LEANS_BY - tilt) * 0.35
+    },
     draw(run: Run, alpha: number, flare: number) {
       const door = doorOf(run)
       view.visible = door !== null
       if (!door) return
-      const { x, y, turns, slam } = door
+      const { turns, slam, comes } = door
+      const x = mix(from.x, to.x, alpha)
+      const y = mix(from.y, to.y, alpha)
       const kind = kindOfDoor(run)
       const hasLeaves = kind === "plain" || kind === "keeping"
-      upright.visible = !slam && kind === "plain"
-      leaves.view.visible = slam !== null && hasLeaves
+      upright.visible = !slam && !comes && kind === "plain"
+      leaves.view.visible = !!(slam ?? comes) && hasLeaves
       hatch.view.visible = kind === "hatch"
       revolving.view.visible = kind === "revolving"
-      keeping.view.visible = kind === "keeping" && !slam
+      keeping.view.visible = kind === "keeping" && !slam && !comes
       leaves.view.scale.set(1 / SCALE)
-      if (slam) leaves.draw(slam.steps + alpha)
+      if (slam) leaves.draw(openAt(slam.steps + alpha))
+      else if (comes) leaves.draw(flapAt(comes.steps + alpha))
       const time = run.step + alpha
       const wound = turns / MOST_TURNS
       const steps = slam ? slam.steps + alpha : -1
@@ -254,7 +280,7 @@ const createDoor = () => {
       reach.scale.set(((far / SILL_HALF) * creaks ** 0.5) / SCALE, 1 / SCALE)
       view.position.set(x, y)
       // Whatever is behind it wants out, more and more.
-      view.rotation = Math.sin(time * 0.9) * 0.022 * wound ** 1.5
+      view.rotation = tilt + Math.sin(time * 0.9) * 0.022 * wound ** 1.5
       // A hatch is too low to hide anybody.
       const isThin = kind !== "hatch" && isBefore(run, door)
       const pop = Math.max(0, 1 - (door.age + alpha) / POP_STEPS)
@@ -391,6 +417,16 @@ export const doorward: KnackLook = {
             sparks.burst(from, { count: 10, size: 28, colors: COLORS, ...wind })
           }
           return
+        case "come":
+          flare = 1
+          sparks.dust({ x, y }, { count: 8, size: 20, speed: 7 })
+          return
+        // It sets its foot down, and there it stands.
+        case "stand":
+          flare = 1
+          sparks.dust({ x, y }, { count: 9, size: 20, speed: 6 })
+          sparks.ring(middle, 74, COLORS)
+          return
         case "shove":
           flare = 1
           sparks.dust({ x, y }, { count: 9, size: 18, speed: 6 })
@@ -484,6 +520,19 @@ export const doorward: KnackLook = {
         }
         isStill = run.freeze > 0
         if (isStill) return
+        door.step(run)
+        const coming = doorOf(run)
+        if (coming?.comes) {
+          const way = Math.sign(run.hero.x - coming.x)
+          // All that it drags along on its way through the air.
+          const wake = { vx: -way * 5, vy: 0, speed: 3, gravity: 0 }
+          const at = { x: coming.x - way * 40, y: coming.y - 60 }
+          sparks.burst(at, { count: 2, size: 24, colors: COLORS, ...wake })
+          sparks.dust(
+            { x: at.x, y: coming.y },
+            { count: 1, size: 16, speed: 3 },
+          )
+        }
         flare *= 0.86
         const { hero } = run
         if (isRiding(run) && hero.isGrounded) {

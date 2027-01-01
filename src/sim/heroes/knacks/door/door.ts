@@ -30,6 +30,8 @@ export type Door = {
   turnRest: number
   /** He has called it: for how many steps, and whom it has hit. */
   slam: { steps: number; struck: number[]; spins: number } | null
+  /** It is on its way to him: how fast, and over whom it has gone. */
+  comes: { steps: number; speed: number; struck: number[] } | null
   /** So far it slides in this step, since he has run into it. */
   shove: number
   /** The stats that were changed. Whatever he takes up or puts on makes new ones. */
