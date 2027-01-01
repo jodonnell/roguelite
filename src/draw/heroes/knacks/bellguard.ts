@@ -20,6 +20,8 @@ import { createButter } from "./butter"
 import type { KnackLook } from "./look"
 
 const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
+/** What he gives back is hotter than what he has saved. */
+const EMBER = ["#fff2b8", "#ffb03a", "#ff7a2e"]
 const PALE = ["#fff8e0", "#ffe9a0", "#ffffff"]
 const BRONZE = ["#e39a35", "#b8702c", "#ffcf4a"]
 const BUTTER = ["#ffe27a", "#fff6c8", "#ffd23a"]
@@ -237,6 +239,25 @@ export const bellguard: KnackLook = {
           if (tolls === 3) waves.peal({ x, y }, 1500, 4, PALE, floor)
           break
         }
+        // All of the blow that he had caught, and the whole foe rings with it.
+        case "paid":
+          waves.peal({ x, y }, 420, 4, EMBER, floor)
+          sparks.crack({ x, y }, { reach: 190, colors: PALE })
+          sparks.glow({ x, y }, 430, "#ff9a3a")
+          sparks.burst(
+            { x, y },
+            {
+              count: 30,
+              inFront: 9,
+              colors: EMBER,
+              vx: facing * 14,
+              vy: -6,
+              speed: 15,
+              size: 36,
+              life: 34,
+            },
+          )
+          break
         case "bounced":
           sparks.crack({ x: x - facing * 44, y }, { reach: 60, colors: PALE })
           break
@@ -365,7 +386,9 @@ export const bellguard: KnackLook = {
           x: mix(hung.x, target.x, 0.42),
           y: mix(hung.y, target.y, 0.42),
         }
-        shines = mix(shines, SHINES[knack.tolls], 0.2)
+        const isOwing = knack.owed > 0
+        shine.tint = isOwing ? "#ff8a2e" : "#ffb93a"
+        shines = isOwing ? 1 : mix(shines, SHINES[knack.tolls], 0.2)
         swing = mix(swing, -vx * 0.035, 0.2)
       },
       draw(run, alpha) {
