@@ -15,10 +15,67 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Forty branches push at the same time, and some 20 jobs run at once. So a push to a working
+  # branch gets one quick job, and all tests, five jobs, run only
+  #   - on claude/joined, main and start, and on branches that aren't called claude/,
+  #   - for a last commit "Done: ...", which is how a branch says that it is finished,
+  #   - if the message of the last commit that is pushed has [full] in it,
+  #   - if the workflow is started by hand.
+  # `scripts/passed.mjs` takes only all five for a commit that has passed.
+  quick:
+    if: >-
+      github.event_name == 'push' && startsWith(github.ref, 'refs/heads/claude/') &&
+      github.ref_name != 'claude/joined' && !contains(github.event.head_commit.message, '[full]') &&
+      !startsWith(github.event.head_commit.message, 'Done: ')
+    # Ten of these at once, so that claude/joined and main always find a machine. The others wait.
+    concurrency:
+      group: >-
+        quick-${{
+          endsWith(github.run_number, '0') && '0' ||
+          endsWith(github.run_number, '1') && '1' ||
+          endsWith(github.run_number, '2') && '2' ||
+          endsWith(github.run_number, '3') && '3' ||
+          endsWith(github.run_number, '4') && '4' ||
+          endsWith(github.run_number, '5') && '5' ||
+          endsWith(github.run_number, '6') && '6' ||
+          endsWith(github.run_number, '7') && '7' ||
+          endsWith(github.run_number, '8') && '8' || '9'
+        }}
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # All that the branch has changed since main is tested, not only its last commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm run big-files
+      # Whoever changed only docs is through here.
+      - id: plan
+        run: node scripts/quick.mjs plan
+      - run: npm ci --no-audit --no-fund
+        if: steps.plan.outputs.has-code != 'false'
+        env:
+          # Only the packaged game needs it, and it is large.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      # It takes 20 seconds to look at the layout of all files, and those of main are in order.
+      - run: npm run check:rules && node scripts/quick.mjs format
+        if: steps.plan.outputs.has-code != 'false'
+      # Also if the code was refused, as before a fix it helps to know all that is broken.
+      - run: npm run test:quick
+        if: ${{ !cancelled() && steps.plan.outputs.has-code != 'false' }}
   # What gets to main and start was tested as claude/joined, mostly as the very same commit.
-  # Then it isn't tested again. If this fails or is skipped, all tests run.
+  # Then it isn't tested again, and neither is an empty "Done: ..." after a commit that has
+  # passed. If this fails or is skipped, all tests run.
   passed:
-    if: "${{ github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'start') && !startsWith(github.event.head_commit.message, 'Done: ') }}"
+    if: >-
+      github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'start' ||
+      startsWith(github.event.head_commit.message, 'Done: '))
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
@@ -28,15 +85,20 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts
+          # To see whether the last commit is empty.
+          fetch-depth: 3
       - id: look
         run: node scripts/passed.mjs
         env:
           TOKEN: ${{ github.token }}
   # Together, the three parts are all of "npm run check".
   checks:
-    needs: passed
-    # An empty commit that says so has nothing in it that wasn't tested before.
-    if: "${{ !cancelled() && needs.passed.outputs.passed != 'true' && !startsWith(github.event.head_commit.message, 'Done: ') }}"
+    needs: [quick, passed]
+    if: ${{ !cancelled() && needs.quick.result == 'skipped' && needs.passed.outputs.passed != 'true' }}
+    # One working branch after the other, and nobody else waits for them.
+    concurrency:
+      group: checks-${{ matrix.part }}-${{ startsWith(github.ref, 'refs/heads/claude/') && github.ref_name != 'claude/joined' && 'branches' || github.run_id }}
+      queue: max
     strategy:
       # The others may tell more about what is broken.
       fail-fast: false
@@ -64,9 +126,12 @@ jobs:
       - run: npm test -- --shard=${{ matrix.part }}/3
         if: ${{ !cancelled() }}
   browser:
-    needs: passed
-    # An empty commit that says so has nothing in it that wasn't tested before.
-    if: "${{ !cancelled() && needs.passed.outputs.passed != 'true' && !startsWith(github.event.head_commit.message, 'Done: ') }}"
+    needs: [quick, passed]
+    if: ${{ !cancelled() && needs.quick.result == 'skipped' && needs.passed.outputs.passed != 'true' }}
+    # One working branch after the other, and nobody else waits for them.
+    concurrency:
+      group: browser-${{ matrix.half }}-${{ startsWith(github.ref, 'refs/heads/claude/') && github.ref_name != 'claude/joined' && 'branches' || github.run_id }}
+      queue: max
     strategy:
       # The other half may tell more about what is broken.
       fail-fast: false
