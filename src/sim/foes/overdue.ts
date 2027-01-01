@@ -8,6 +8,7 @@ import {
   flyBy,
   isProvoked,
   setMood,
+  stopShort,
   turnToHero,
   wayToHero,
 } from "./foe"
@@ -109,7 +110,7 @@ export const overdue: FoeKind = {
           setMood(foe, "rest")
         break
       case "rest":
-        foe.vx *= 0.88
+        stopShort(foe)
         foe.vy = 0
         if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
         break

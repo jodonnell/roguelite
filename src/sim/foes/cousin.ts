@@ -7,6 +7,7 @@ import {
   type FoeKind,
   flyBy,
   setMood,
+  stopShort,
   turnToHero,
   wayToHero,
 } from "./foe"
@@ -143,8 +144,7 @@ export const cousin: FoeKind = {
         if (foe.moodSteps >= STRIKE_STEPS || foe.hitWall) setMood(foe, "rest")
         break
       case "rest":
-        foe.vx *= 0.92
-        foe.vy *= 0.92
+        stopShort(foe)
         if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
         break
     }

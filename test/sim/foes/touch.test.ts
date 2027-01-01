@@ -2,7 +2,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, Mood } from "@/src/sim/foes/foe"
 import { touchFoes } from "@/src/sim/hurt"
 import { createFoe, hurtsByTouch, isRed, kindOf } from "@/src/sim/stepFoes"
-import { newRun } from "../play"
+import { newRun, play } from "../play"
 
 const common = (Object.keys(foes) as FoeName[]).filter(
   (name) => !kindOf(name).isBoss,
@@ -61,6 +61,32 @@ describe("the red of a common foe", () => {
       Object.assign(foe, { mood: "strike" }, change)
       expect(hurtsByTouch(foe)).toBe(false)
       expect(isRed(foe)).toBe(false)
+    }
+  })
+})
+
+describe("a common foe that has struck", () => {
+  /** It is as slow as somebody who walks. */
+  const WALKS = 4
+  /** What it has to come to a halt in. */
+  const HALTS_IN = 5
+
+  it.each(common)("runs through nobody afterwards: %s", (name) => {
+    const run = newRun()
+    const { hero } = run
+    const foe = createFoe(name, 1, hero.x + 150, hero.y)
+    const room = run.rooms[run.at]
+    room.foes = [foe]
+    let wasStriking = false
+    for (let step = 0; step < 900 && room.foes.includes(foe); step += 1) {
+      Object.assign(hero, { safeSteps: 9, health: 50 })
+      play(run, {}, 1)
+      if (foe.mood === "strike") wasStriking = true
+      // It may walk off to fetch what it has thrown.
+      const isSkidding =
+        wasStriking && foe.mood === "rest" && foe.attack !== "fetch"
+      if (!isSkidding || foe.moodSteps !== HALTS_IN) continue
+      expect(Math.abs(foe.x - foe.wasX)).toBeLessThan(WALKS)
     }
   })
 })

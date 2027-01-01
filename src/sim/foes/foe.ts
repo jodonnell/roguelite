@@ -287,6 +287,15 @@ export const setMood = (foe: Foe, mood: Mood) => {
   if (mood === "strike") foe.strikes += 1
 }
 
+/**
+ * It has struck, and its touch does no harm any more: so it doesn't shoot on through
+ * anybody, who would wonder why that didn't hurt.
+ */
+export const stopShort = (foe: Foe) => {
+  foe.vx *= 0.7
+  foe.vy *= 0.7
+}
+
 /** Somebody has hit it, and it has never struck: for some that is enough of waiting. */
 export const isProvoked = ({ isNicked, strikes }: Foe) =>
   isNicked && strikes === 0
