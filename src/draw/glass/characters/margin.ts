@@ -4,18 +4,18 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, glow, range, slab, upright } from "./tools"
 
-const PAPER = ["#b89a5c", "#c4a668", "#ac8e52"]
+const PAPER = ["#dcb886", "#e6c698", "#d0a876"]
 const LEATHER = ["#6a4a3c", "#765444", "#5e4034"]
 const INK = { colors: ["#2c2a34"], light: 0.28, lead: 1.5 }
 const GILT = ["#d8a840", "#e4b850", "#c89834"]
 const VINE = ["#4a9a6c", "#58a878", "#3e8a5e"]
 /** The first letter of all that is written in here. */
-const LETTER = { x: 26.3, y: 5.9 }
+const LETTER = { x: 25.5, y: 6.5 }
 /** What is written between the ledges: from where to where, and how far down. */
 const LINES = [
-  [7.4, 20.4, 5.3],
-  [5.4, 21.6, 8.3],
-  [5.4, 20.4, 11.3],
+  [7.4, 20, 5.3],
+  [5.4, 20, 8.3],
+  [5.4, 20, 11.3],
   [5.4, 14, 14],
 ] as const
 
@@ -49,34 +49,35 @@ const initial = (cut: Cutter) => {
     ellipse(at(x), at(y), at(reach * 0.94), at(reach), 44)
   // The field that it stands on, a little askew
   cut(
-    cells(x - 4, y - 4.3, x + 3.9, y - 4.1, x + 4, y + 4.3, x - 3.9, y + 4.1),
+    cells(x - 5.1, y - 5.3, x + 5, y - 5.1, x + 5.1, y + 5.3, x - 5, y + 5.1),
     {
-      colors: ["#3c4a8c", "#465498", "#34407c"],
-      light: 0.5,
-      unlit: 0.62,
+      colors: ["#4450c0", "#7a48b8", "#b04890", "#3c6cc4"],
+      light: 0.62,
+      unlit: 0.42,
+      shines: true,
       cut: shards(96, 3),
       inner: 2.4,
       lead: 6,
     },
   )
-  cut(round(3.8), {
+  cut(round(4.9), {
     colors: GILT,
-    light: 0.62,
-    unlit: 0.5,
+    light: 0.8,
+    unlit: 0.4,
     cut: fan(at(x), at(y), 26),
     lead: 6,
   })
   const evening = [
-    { top: -2.9, colors: ["#5a6ad0", "#6a7cdc"], light: 0.7 },
-    { top: -1.3, colors: ["#b478d0", "#a56ac4"], light: 0.78 },
+    { top: -3.8, colors: ["#5a6ad0", "#6a7cdc"], light: 0.7 },
+    { top: -1.7, colors: ["#b478d0", "#a56ac4"], light: 0.78 },
     { top: 0, colors: ["#f2908c", "#f6a48e"], light: 0.86 },
-    { top: 1.2, colors: ["#ffc86a", "#ffd98a"], light: 0.96 },
+    { top: 1.6, colors: ["#ffc86a", "#ffd98a"], light: 0.96 },
   ]
   for (const { top, colors, light } of evening) {
-    const turn = Math.asin(top / 2.9)
+    const turn = Math.asin(top / 3.8)
     const edge = range(0, 16).flatMap((i) => {
       const way = turn + ((Math.PI - 2 * turn) * i) / 16
-      return [x + Math.cos(way) * 2.72, y + Math.sin(way) * 2.9]
+      return [x + Math.cos(way) * 3.57, y + Math.sin(way) * 3.8]
     })
     cut(cells(...edge), {
       colors,
@@ -89,11 +90,11 @@ const initial = (cut: Cutter) => {
   }
   const dark = { colors: ["#3a2c66", "#443474"], light: 0.34, lead: 4 }
   for (const [aside, half, high] of [
-    [-1.2, 0.35, 1.5],
-    [-0.35, 0.5, 2.3],
-    [0.6, 0.36, 1.2],
+    [-1.25, 0.34, 0.95],
+    [-0.15, 0.52, 1.5],
+    [0.95, 0.36, 0.75],
   ]) {
-    const [u, foot] = [x + aside, y + 2.45]
+    const [u, foot] = [x + aside, y + 3.2]
     cut(
       cells(
         u - half,
@@ -103,7 +104,7 @@ const initial = (cut: Cutter) => {
         u - half * 1.5,
         foot - high,
         u,
-        foot - high - 0.95,
+        foot - high - 0.9,
         u + half * 1.5,
         foot - high,
         u + half,
@@ -114,7 +115,7 @@ const initial = (cut: Cutter) => {
       dark,
     )
   }
-  slab(cut, [x - 0.48, y + 0.5, x - 0.2, y + 0.9], {
+  slab(cut, [x - 0.3, y + 2, x, y + 2.45], {
     colors: ["#ffe2a0"],
     light: 1,
     lead: 2,
@@ -124,15 +125,14 @@ const initial = (cut: Cutter) => {
 /** What grows out of a letter, if one leaves it alone for long enough. */
 const vine = (cut: Cutter) => {
   const way = [
-    23, 9.8, 22.4, 11.2, 23.4, 12.6, 25.4, 12.4, 27.4, 11.2, 29.2, 11.6, 30.2,
-    10.4,
+    21, 11.6, 20.2, 13, 18.8, 12.8, 17.4, 13.8, 15.8, 13.4, 14.8, 12.4,
   ]
-  beam(cut, way, [7, 6, 6, 5, 5, 4, 2], { colors: VINE, light: 0.5 })
+  beam(cut, way, [7, 6, 6, 5, 4, 2], { colors: VINE, light: 0.5 })
   for (const [x, y, lean] of [
-    [22.4, 11.3, -0.7],
-    [24.4, 12.7, 0.9],
-    [26.6, 11.6, -0.6],
-    [29.3, 11.6, 0.9],
+    [20.2, 13.1, 0.9],
+    [18.6, 12.9, -0.8],
+    [17.4, 13.9, 0.8],
+    [15.7, 13.4, -0.8],
   ]) {
     cut(
       cells(
@@ -183,12 +183,22 @@ const snail = (cut: Cutter, x: number, foot: number) => {
     })
   }
   const [u, v] = [at(x - 0.5), at(foot - 1.55)]
-  cut(ellipse(u, v, at(1.55), at(1.45), 30), {
-    colors: ["#c8743c", "#d48448", "#b86830"],
-    light: 0.5,
-    cut: fan(u, v, 11, [at(0.55), at(1.05)]),
-    lead: 6,
-  })
+  // Its house goes round and round, each turn in a color of its own
+  for (const [reach, colors] of [
+    [1.6, ["#f0954c", "#e07c3c"]],
+    [1.1, ["#e06a9c", "#c8588c"]],
+    [0.6, ["#ffd070"]],
+  ] as const) {
+    const aside = at((1.6 - reach) * 0.25)
+    cut(ellipse(u + aside, v + aside, at(reach), at(reach * 0.94), 30), {
+      colors,
+      light: 0.72,
+      unlit: 0.46,
+      shines: true,
+      cut: fan(u + aside, v + aside, reach > 1.5 ? 11 : 7),
+      lead: 5,
+    })
+  }
 }
 
 export const margin: Character = {
@@ -217,7 +227,7 @@ export const margin: Character = {
     })
     cut(cells(2, 0, 31, 0, 31, 15.2, 16, 15.5, 4.2, 15.3, 2.9, 13.6, 2.2, 8), {
       colors: PAPER,
-      light: glow(LETTER.x, LETTER.y, 15, 0.24, 0.44),
+      light: glow(LETTER.x, LETTER.y, 18, 0.24, 0.38),
       unlit: 0.56,
       cut: shards(230, 2),
       inner: 1.6,
