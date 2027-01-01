@@ -24,7 +24,7 @@ const NEW = "#ffd45a"
 /** What would have been lost without this step. */
 const KEPT = "#8fe6da"
 
-export const isAboutHealth = (name: UpgradeName): boolean => {
+const isAboutHealth = (name: UpgradeName): boolean => {
   const { shows }: Upgrade = upgrades[name]
   return shows !== undefined && ABOUT_HEALTH.includes(shows)
 }
