@@ -136,3 +136,12 @@ _Also mended:_ a test of whole sessions sometimes took a moment more than it may
 
 ![The choice of three, with two quirks each in the middle and on the right](../shots/joins/14-choice.jpg)
 ![Foes at rest, winding up and striking](../shots/joins/15-red-hurts.jpg)
+
+## At the end
+
+After four hours every branch of the list is in but the newest part of `balance`, which wasn't done. It is being changed so that the game gets fairer and not harder.
+Whoever joins it: no foes that are bolder, quicker or more in number for the sake of difficulty.
+
+- **To look at, as you die a lot already:** `touch-rule` has foes wait less and attack more at once, to make up for their harmless touch. `part-5` shuts
+  the halls on the only way until they are won.
+- **Nobody has felt any of this.** Bots, films and pictures have shown it, and one's hands may say something else.
