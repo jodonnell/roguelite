@@ -157,9 +157,13 @@ export type GameEvent = Readonly<
         isDull?: true
         /** It was a pinprick, which the foe hardly notices. */
         isLight?: boolean
+        /** The foe goes on with what it does, as it is bent on it. */
+        isBorne?: true
         /** It did twice as much, or more. */
         isCrit?: true
       }
+    /** From now on no blow stops this foe until it has struck. */
+    | { type: "stubborn"; foe: number }
     | {
         type: "foeFell"
         kind: FoeName

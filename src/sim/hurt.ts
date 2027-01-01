@@ -25,6 +25,7 @@ import { fellHunter } from "./hunter/beaten"
 import { isHunter } from "./hunter/hunter"
 import { fellLucky } from "./lucky/beaten"
 import { windednessOf } from "./foes/outOfBreath"
+import { isBentOnIt, isStubborn, STUN_STEPS } from "./foes/stubborn"
 import { bearClang, isBrokenOpen, opennessOf, opensFrom } from "./foes/giveWay"
 import { healthAfter, isLuckyOne } from "./lucky/lucky"
 import { blowStats, startMove } from "./hero"
@@ -92,8 +93,6 @@ const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
 const SPLIT_APART = 9
 const SPLIT_UP = 12
-/** For how long a blow stops a foe. */
-const STUN_STEPS = 16
 /** From this weight on, blows don't stop a foe. */
 const STEADY_WEIGHT = 5
 
@@ -320,24 +319,6 @@ const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
   hero.meantSteps > 0 &&
   (kind === "swing" || kind === "throw" || kind === "plunge")
 
-/** Whether it goes through with its first attack, whatever hits it: see `isEager`. */
-const isFirstGo = ({ kind, mood, strikes, reign, bond }: Foe) =>
-  !reign &&
-  !bond &&
-  strikes === 0 &&
-  mood === "windup" &&
-  !!kindOf(kind).isEager
-
-/**
- * It reels from no more than so many blows before it has struck in its turn. Or nobody
- * had to do more than hit without end.
- */
-const REELS_FOR = 3 * STUN_STEPS
-const isFedUp = ({ reeled, mood }: Foe) =>
-  reeled >= REELS_FOR && mood !== "rest"
-
-const isBentOnIt = (foe: Foe) => isFirstGo(foe) || isFedUp(foe)
-
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
@@ -440,6 +421,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     foe.vy = -FOE_THROW_UP / heft
   }
   run.freeze = Math.max(run.freeze, blowStats(run.hero, run.stats).hitFreeze)
+  const canReel = weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight
+  const isBorne = canReel && isBentOnIt(foe)
   run.events.push({
     type: "foeHit",
     x,
@@ -450,6 +433,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     by: kind,
     ...(isMuffled && { isMuffled }),
     ...(isDull && { isDull }),
+    ...(isBorne && { isBorne }),
     ...(isLight && { isLight }),
     ...(isBig && { isCrit: true }),
   })
@@ -463,6 +447,14 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
       foe.reeled += Math.max(0, STUN_STEPS - foe.stunSteps)
       foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
       setMood(foe, "idle")
+      // That was the last one it reels from.
+      if (foe.health > 0 && isStubborn(foe))
+        run.events.push({
+          type: "stubborn",
+          x,
+          y: y - foe.height / 2,
+          foe: foe.id,
+        })
     }
   }
   tellHit(run, blow)
