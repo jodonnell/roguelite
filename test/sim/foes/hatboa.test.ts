@@ -21,6 +21,19 @@ const ROOM = `
 #..@.....${mark}...................#
 ##############################
 `
+const ON_LEDGE = `
+##############################
+#............................#
+#............................#
+#............................#
+#............................#
+#....@.......................#
+#....-----...................#
+#............................#
+#............................#
+#........${mark}...................#
+##############################
+`
 const FLOOR = 10 * CELL
 
 const boaIn = (run: Run) => {
@@ -60,6 +73,25 @@ describe("the hatboa", () => {
       60,
     )
     expect(mood(run)).toBe("strike")
+  })
+
+  it("minds who stands on a ledge over it, and springs up there", () => {
+    const run = runIn(ON_LEDGE)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health)
+    expect(mood(run)).toBe("strike")
+  })
+
+  it("misses who leaves that ledge in time", () => {
+    const run = runIn(ON_LEDGE)
+    playUntil(run, () => mood(run) === "windup")
+    playUntil(run, () => mood(run) === "rest", { left: true })
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("doesn't mind who is over it, but behind stone", () => {
+    const run = settled(ON_LEDGE.replace("-----", "#####"))
+    play(run, {}, 300)
+    expect(mood(run)).toBe("idle")
   })
 
   it("goes over the head of who is down again", () => {

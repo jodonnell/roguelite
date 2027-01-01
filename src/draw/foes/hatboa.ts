@@ -1,4 +1,4 @@
-import { limpOf, neckOf } from "@/src/sim/foes/hatboa"
+import { isHung, limpOf, neckOf } from "@/src/sim/foes/hatboa"
 import {
   along,
   alongLines,
@@ -399,7 +399,9 @@ export const hatboa: FoeGlass = {
   stirs({ foe, time, walked, ahead }): ReturnType<Stirs> {
     const { mood, moodSteps, facing, aimX, aimY } = foe
     if (mood === "strike") {
-      const turn = Math.atan2(aimY, aimX * facing)
+      // The whole of it is drawn upside down when it hangs.
+      const up = isHung(foe) ? -aimY : aimY
+      const turn = Math.atan2(up, aimX * facing)
       const long = Math.max(0, neckOf(foe) / SCALE - HEAD_BACK)
       const x = Math.cos(turn) * long
       const y = Math.sin(turn) * long + Math.sin(moodSteps * 1.5) * 6

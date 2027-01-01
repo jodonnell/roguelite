@@ -27,6 +27,9 @@ const HAUL_SPEED = 4
 const ACCELERATION = 0.1
 /** It opens when it is so exactly over the hero. */
 const OVER = 34
+/** Out of breath it sags to here, where a jump and a blow get to it. */
+const SAGS_TO = 3.2 * CELL
+const SAG_SPEED = 5
 const IDLE_STEPS = 56
 
 /** Its shutters swing open, and there is only a little light yet. */
@@ -196,7 +199,9 @@ export const skylurk: FoeKind = {
         break
       case "rest":
         foe.vx *= 0.8
-        foe.vy = 0
+        foe.vy = foe.aimY
+          ? clamp((foe.aimY - SAGS_TO - foe.y) / 8, 0, SAG_SPEED)
+          : 0
         if (
           foe.moodSteps < (foe.attack === "poked" ? POKED_STEPS : REST_STEPS)
         ) {

@@ -117,6 +117,9 @@ const tricks = (type: string): Entry[] => [
   ...["airMail 1", "airMail 2", "bellwether 1", "pincers 1"].map((told) =>
     pairOf(type, told),
   ),
+  ...["hungHat 1", "hungHat 2", "doubles 1", "fitting 1"].map((told) =>
+    pairOf(type, told),
+  ),
   ...["torch 1", "torch 2", "torch 3"].map((told) => pairOf(type, told)),
 ]
 
