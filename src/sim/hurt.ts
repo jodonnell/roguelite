@@ -60,6 +60,7 @@ import { feed } from "./tricks/honey"
 import { isLucky } from "./tricks/luck"
 import { softenTrial } from "./trial"
 import { beginWay, freeHall } from "./way"
+import { batTied, kneels, TAMED } from "./wild/ribbon"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -235,6 +236,7 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
     fellLucky(run, foe)
     return
   }
+  if (kneels(run, foe)) return
   if (hasLastWord(run, foe)) return
   if (!foe.reign && !foe.isCopy && !foe.isAsleep && foe.strikes === 0) {
     kindOf(foe.kind).lastAct?.(foe, run)
@@ -330,6 +332,7 @@ export const hurtFoe = (
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
+  if (foe.isTied && batTied(run, foe, direction, kind)) return
   const blow: Blow = {
     foe,
     kind,
@@ -438,7 +441,7 @@ const LEAST_STING = 0.35
  * Tells whether it could.
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
-  if (foe.safeSteps > 0 || foe.isWarded) return false
+  if (foe.safeSteps > 0 || foe.isWarded || foe.isTied) return false
   const { isBoss, yields, isOutOfReach } = natureOf(foe)
   if (isOutOfReach?.(foe)) return false
   const through = (isBoss && yields?.(foe, "knack")) || 1
@@ -473,7 +476,7 @@ export const touchFoes = (run: Run) => {
     }
     if (hasOwnTouch) continue
     const { health } = run.hero
-    hurtHero(run, touch, foe.x, { foe })
+    hurtHero(run, foe.isTied ? touch * TAMED : touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:
     // that gold is for its heirs.
     const isHurt = run.hero.health < health && !run.ending
