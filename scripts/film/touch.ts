@@ -5,7 +5,7 @@ import { NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
-import { inRoom, type Scene } from "./scenes"
+import { inRoom, type Scene } from "./stage"
 
 /*
  * Whom it hurts to touch: each kind at rest, winding up, as its strike begins, as it

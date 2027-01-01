@@ -4,14 +4,8 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { CALM_STEPS } from "@/src/sim/tricks"
-import {
-  AIR,
-  DOWN,
-  MOST_SHAKE,
-  GOLD,
-  chance,
-  bladeLightOf,
-} from "./effects/look"
+import { chance } from "./between"
+import { AIR, DOWN, MOST_SHAKE, GOLD, bladeLightOf } from "./effects/look"
 import { goOn } from "./effects/falls"
 import { showEvent } from "./effects/index"
 import { createPops } from "./effects/pops"

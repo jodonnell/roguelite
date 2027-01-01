@@ -4,8 +4,7 @@ import type { RoomName } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
 import { runInRoom } from "../sheets/runs"
-import type { Scene } from "./scenes"
-import { gameOf, standAt } from "./stage"
+import { gameOf, type Scene, standAt } from "./stage"
 
 /* Danger told by its shape, for `npm run film thorns`. */
 

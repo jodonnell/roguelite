@@ -2,9 +2,9 @@ import type { Upgrade } from "./upgrade"
 
 export const longGoodbye: Upgrade = {
   name: "The Long Goodbye",
-  does: "Beaten enemies fly on, and hit the others.",
+  does: "Killed enemies fly on, and hit the others.",
   joke: "They never could leave without a word to everybody.",
-  brings: ["Those fly on as well."],
+  brings: ["Whoever they kill flies on as well."],
   branch: "strike",
   place: 5,
   isGreat: true,

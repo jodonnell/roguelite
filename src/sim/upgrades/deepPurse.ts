@@ -7,14 +7,14 @@ const HOME = [0.03, 0.04, 0.05, 0.06, 0.07] as const
 /** The only one about gold. What gets home is the lucky one's otherwise: see `heaps.ts`. */
 export const deepPurse: Upgrade = {
   name: "The Purse with Feet",
-  does: "Find more gold. If you fall, lose less.",
+  does: "Find more gold. If you die, lose less.",
   joke: "It knows the way. It won’t wait for you.",
   brings: [
-    "15% more gold. 28% gets home if you fall.",
-    "25% more gold. 32% gets home if you fall.",
-    "33% more gold. 37% gets home if you fall.",
-    "40% more gold. 43% gets home if you fall.",
-    "45% more gold. 50% gets home if you fall.",
+    "15% more gold. If you die, 28% still gets home.",
+    "25% more gold. If you die, 32% still gets home.",
+    "33% more gold. If you die, 37% still gets home.",
+    "40% more gold. If you die, 43% still gets home.",
+    "45% more gold. If you die, 50% still gets home.",
   ],
   branch: "gold",
   place: 0,

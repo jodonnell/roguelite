@@ -2,7 +2,7 @@ import { Container } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import { tableIn, trayOf } from "@/src/sim/foes/butlerflyTray"
 import type { Run } from "@/src/sim/state"
-import { line, ring, spot, wash } from "./glass/brush"
+import { line, ring, round, spot, wash } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 
@@ -43,7 +43,7 @@ const cloth: Glass = [
         line([-HALF, 30, HALF, 30], 3, { paint: "#8a62b8" }),
         ...middles.flatMap((x) => [
           line(ring(x, 49, 8), 2.6, { paint: "#7a4ca8" }),
-          spot(ring(x, 49, 3).slice(0, 24), "#f0b0a0"),
+          spot(round(x, 49, 3), "#f0b0a0"),
           wash([x + 36, 0, x + 40, 20, x + 38, 44], 9, 0.3),
         ]),
         line([-HALF, 2, HALF, 2], 4, { paint: "light" }),

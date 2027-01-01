@@ -24,7 +24,7 @@ export const skyNail: Find = {
   name: "A Nail in the Sky",
   line: "Somebody meant to hang a picture there.",
   does: "Hits in the air hold you up.",
-  more: "Until you land, further hits are crits.",
+  more: "Until you land, further hits do double damage.",
   theme: "crits",
   on: {
     foeHit(run, _, isOwn) {

@@ -4,7 +4,7 @@ import type { FoeName } from "@/src/sim/foes"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { fightsOf } from "./doorward"
-import { alone, inRoom, put, type Scene } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /** From this step on, for so many steps, these keys are held. */
 type Beat = readonly [from: number, steps: number, ...keys: (keyof Input)[]]

@@ -1,7 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { alone, inRoom, put, type Scene } from "./scenes"
+import { alone, inRoom, put, type Scene } from "./stage"
 
 /*
  * What foes and halls do with each other Below Stairs:

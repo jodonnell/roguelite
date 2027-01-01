@@ -6,7 +6,7 @@ export const weathervaneShoe: Find = {
   name: "The Weathervane's Lost Shoe",
   line: "It blew off years ago. It hasn't come down since.",
   does: "Hold jump to gallop on air.",
-  more: "Until you land, all your hits are crits.",
+  more: "Until you land, all hits do double damage.",
   theme: "crits",
   hero: "warhorse",
   step(run) {

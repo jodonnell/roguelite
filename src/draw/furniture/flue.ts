@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { roofAt } from "@/src/sim/foes/bridegoneWays"
 import { FLUE } from "@/src/sim/furniture/flue"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { line, ring, spot, wash } from "../glass/brush"
+import { line, ring, round, spot, wash } from "../glass/brush"
 import { bricks } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
@@ -42,7 +42,7 @@ const front: Glass = [
         wash([-HALF + 12, -30, HALF - 12, -30], 8, 0.4),
         line([-28, -8, 0, -5, 30, -8], 3, { strength: 0.6 }),
         ...[-26, 0, 26].map((x) =>
-          spot(ring(x, -17, 5, 6).slice(0, 24), "ink", { strength: 0.8 }),
+          spot(round(x, -17, 5, 6), "ink", { strength: 0.8 }),
         ),
       ],
     },

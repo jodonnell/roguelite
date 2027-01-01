@@ -1,6 +1,7 @@
 import type { PointData } from "pixi.js"
 import type { PropName } from "@/src/sim/props"
-import { GOLD, WHITE, chance } from "../effects/look"
+import { chance } from "../between"
+import { GOLD, WHITE } from "../effects/look"
 import type { Tools } from "../effects/show"
 import { sendComet } from "./comet"
 

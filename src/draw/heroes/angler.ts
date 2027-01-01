@@ -11,7 +11,7 @@ import {
   alongLines,
   between,
   line,
-  ring,
+  round,
   spot,
   type Stroke,
   wash,
@@ -475,9 +475,6 @@ const moves: Partial<Moves> = {
   },
 }
 
-const oval = (x: number, y: number, a: number, b = a) =>
-  ring(x, y, a, b).slice(0, 24)
-
 /** Fine lines along the wood. */
 const grain = (from: number, to: number, half: number): Stroke[] =>
   between([from, -half, to, -half], [from, half, to, half], 2, (points) =>
@@ -634,7 +631,7 @@ export const boat: Glass = [
       strokes: along(
         [-78, 10, -40, 14, 10, 17, 60, 11, 96, 8],
         8,
-        (x, y): Stroke => spot(oval(x, y, 2.6), "#5a2a48", { strength: 0.8 }),
+        (x, y): Stroke => spot(round(x, y, 2.6), "#5a2a48", { strength: 0.8 }),
       ),
     },
   },
@@ -832,7 +829,7 @@ export const angler: HeroGlass = {
       },
     },
     {
-      points: oval(76, 0, 17, 14),
+      points: round(76, 0, 17, 14),
       colors: [FLOAT],
       light: 1.1,
       outer: 4.5,

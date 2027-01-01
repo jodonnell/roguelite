@@ -8,7 +8,7 @@ import type { Run } from "@/src/sim/state"
 import { launch } from "@/src/sim/shots"
 import { createFoe } from "@/src/sim/stepFoes"
 import { CELL } from "@/src/sim/grid"
-import { inRoom, type Scene } from "./scenes"
+import { inRoom, type Scene } from "./stage"
 
 /** Each new quirk on a floor with much room, so that one sees what it does. */
 type Shown = Readonly<{

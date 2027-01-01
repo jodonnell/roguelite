@@ -19,8 +19,7 @@ import type { HighName } from "@/src/sim/secrets/high/names"
 import { put } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../../test/sim/play"
-import type { Scene } from "./scenes"
-import { gameOf } from "./stage"
+import { gameOf, type Scene } from "./stage"
 
 /** What is pressed: `at` counts the steps, and `goTo` tells whether it is there. */
 type Pilot = (

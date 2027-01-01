@@ -10,7 +10,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
-import type { Scene } from "./scenes"
+import type { Scene } from "./stage"
 import { against } from "./warhorse"
 
 /*
