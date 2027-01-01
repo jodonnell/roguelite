@@ -52,10 +52,11 @@ export const PAN_HALF = 3.5 * CELL
 export const TRAVEL = 2.5 * CELL
 /** This much of the way it goes in a step as something comes down in it. */
 export const SLAM_SPEED = 0.3
-/** So long it stays down after that. */
+/**
+ * So long it stays down after that. Meanwhile the other hangs high, and throws up again
+ * who comes down in it.
+ */
 export const HOLD_STEPS = 26
-/** As long as it does, the other hangs high, and throws up again who comes down in it. */
-export const MEET_STEPS = HOLD_STEPS
 /** And only if it was so strong: no little hop throws up what weighs a hundred. */
 export const MEET_FORCE = 170
 

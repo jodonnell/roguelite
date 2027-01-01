@@ -10,7 +10,7 @@ import {
   isIn,
   isOver,
   MEET_FORCE,
-  MEET_STEPS,
+  HOLD_STEPS,
   ouncesIn,
   panX,
   panY,
@@ -172,7 +172,7 @@ const land = (foe: Foe, run: Run, foot: number) => {
     !isThrown &&
     scales.vx === flip(side) &&
     scales.vy >= MEET_FORCE &&
-    scales.steps <= MEET_STEPS
+    scales.steps <= HOLD_STEPS
   foe.vx = 0
   if (isMet) {
     hurtHimself(foe, run, MET_HURTS)
