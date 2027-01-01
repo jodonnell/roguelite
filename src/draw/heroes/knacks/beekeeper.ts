@@ -112,8 +112,8 @@ const createBeeView = () => {
           ? time * 0.4
           : Math.PI + Math.sin(time * 0.3) * 0.12
         view.position.set(x, y - 9)
-        // One has to find it, whatever else goes on there.
-        if (!isFast) halo.alpha = 0.8 + Math.sin(time * 0.16) * 0.2
+        // One has to find it, whatever else goes on there, once it can be picked up.
+        if (!isFast && bee.taskSteps >= 0) halo.alpha = 0.8 + Math.sin(time * 0.16) * 0.2
       }
       wings.forEach((one, i) => {
         one.position.set(-2 + i * 5, -10)

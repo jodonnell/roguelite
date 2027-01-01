@@ -27,8 +27,8 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
   beekeeper: {
     attack: {
       keys: ["attack"],
-      row: ".@....c..",
-      beats: [[20], [40, "attack"], [50, "left"]],
+      row: "..@.c....",
+      beats: [[20], [30, "attack"], [50, "left"]],
       deeds: OWN_WAYS.beekeeper,
     },
     dash: {
