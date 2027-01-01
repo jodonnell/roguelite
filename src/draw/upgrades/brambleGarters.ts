@@ -1,3 +1,4 @@
+import { line } from "@/src/draw/glass/brush"
 import { fan, strips } from "@/src/draw/glass/cuts"
 import { ellipse, limb } from "@/src/draw/glass/shapes"
 import { emblem } from "./emblem"
@@ -18,6 +19,21 @@ export const brambleGarters = emblem((cut) => {
     colors: ["#3f8a3a", "#52a046", "#357a34"],
     light: 0.95,
     cut: fan(0, 6, 9),
+    strokes: Array.from(
+      { length: 9 },
+      (_, i) => (i / 9) * Math.PI * 2 + 0.7,
+    ).map((turn) =>
+      line(
+        [
+          Math.cos(turn) * 25,
+          6 + Math.sin(turn) * 25,
+          Math.cos(turn + 0.3) * 32,
+          6 + Math.sin(turn + 0.3) * 32,
+        ],
+        3.6,
+        { paint: "#c8f090" },
+      ),
+    ),
   })
   cut(ellipse(0, 6, 21, 21), {
     colors: ["#2a2f7a"],

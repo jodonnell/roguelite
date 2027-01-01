@@ -105,6 +105,7 @@ export const createCastleEyes = (fold: number) => {
         eye.pupil.position.set((toX / far) * part, (toY / far) * part)
       }
       view.alpha = 0.85
+      view.tint = quiet > 0 ? "#ffffff" : "#a890a8"
     },
   }
 }

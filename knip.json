@@ -10,6 +10,7 @@
     "scripts/film/noNode.ts",
     "scripts/replay/page.ts",
     "scripts/sounds/page.ts",
+    "scripts/sounds/playing.ts",
     "test/bot/player.ts",
     "scripts/speed/probe.js"
   ],

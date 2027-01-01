@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { taleOf } from "@/src/session/belfry"
 import { createGame, type Game, type Screen } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import type { Run } from "@/src/sim/state"
+import { beginWay } from "@/src/sim/way"
 import { type Piece, pieces } from "@/src/sound/music"
 import { scoreOf } from "@/src/sound/music/score"
 import type { Line } from "@/src/sound/music/written"
@@ -136,9 +138,14 @@ describe("what is played", () => {
     expect(three).toBeGreaterThan(one)
   })
 
-  it.each(["bellChamber", "dryingLoft"] as const)(
+  it.each([
+    ["bellChamber", "boss"],
+    ["dryingLoft", "stairs"],
+    ["weighHouse", "oneNote"],
+    ["recordHall", "oneNote"],
+  ] as const)(
     "goes on with each crack of the boss of the %s, and then goes home",
-    (room) => {
+    (room, piece) => {
       const game = newGame()
       const run = toRun(game)
       enterBoss(run, room)
@@ -147,7 +154,7 @@ describe("what is played", () => {
         lord.cracks = cracks
         return scoreOf(game.screen)?.part
       })
-      expect(scoreOf(game.screen)?.piece).toBe("boss")
+      expect(scoreOf(game.screen)?.piece).toBe(piece)
       expect(parts).toEqual([0, 1, 2])
       run.ending = "won"
       expect(scoreOf(game.screen)?.piece).toBe("home")
@@ -172,6 +179,70 @@ describe("what is played", () => {
     const last = scoreOf(game.screen)!.part
     run.last = run.part + 1
     expect(scoreOf(game.screen)!.part).toBeLessThan(last)
+  })
+
+  it("has a duet for two, which goes on once one of them is alone", () => {
+    const game = newGame()
+    const run = toRun(game)
+    enterBoss(run, "organLoft")
+    expect(scoreOf(game.screen)).toMatchObject({ piece: "heels", part: 0 })
+    const { foes } = run.rooms[run.at]
+    foes.splice(
+      foes.findIndex(({ kind }) => kind === "treble"),
+      1,
+    )
+    const [left] = foes
+    left.isAlone = true
+    expect(scoreOf(game.screen)).toMatchObject({ piece: "heels", part: 2 })
+  })
+
+  it("has a piece for each part of the castle from the second on", () => {
+    const game = newGame()
+    const run = toRun(game)
+    const pieces = [0, 1, 2, 3, 4].map((part) => {
+      run.part = part
+      return scoreOf(game.screen)?.piece
+    })
+    expect(new Set(pieces).size).toBe(5)
+    expect(pieces[0]).toBe("castle")
+  })
+
+  it("turns to the light in the belfry with the last pane", () => {
+    const game = newGame()
+    const run = toRun(game)
+    run.ending = "won"
+    const winner = game.legacy.family[0]
+    const tale = taleOf([...game.legacy.family, { ...winner, hasWon: true }])
+    const last = tale.beats.find(({ what }) => what === "last")!
+    const scoreAt = (steps: number) =>
+      scoreOf({ name: "belfry", run, tale, steps, since: 0, part: null })
+    expect(scoreAt(last.to - 1)).toMatchObject({ piece: "end", part: 0 })
+    expect(scoreAt(last.to)).toMatchObject({ piece: "end", part: 1 })
+    expect(scoreAt(tale.ends)).toMatchObject({ piece: "end", part: 1 })
+  })
+
+  it("goes on to the next part as soon as the lord has fallen", () => {
+    const game = newGame()
+    const run = toRun(game)
+    run.part = 2
+    const next = scoreOf(game.screen)?.piece
+    run.part = 1
+    enterBoss(run, "organLoft")
+    beginWay(run)
+    run.part = 1
+    run.rooms[run.at].foes = []
+    expect(scoreOf(game.screen)?.piece).toBe(next)
+  })
+
+  it("ends with the hero in a fight with a lord that has a piece", () => {
+    const game = newGame()
+    const run = toRun(game)
+    enterBoss(run, "dryingLoft")
+    run.ending = "fallen"
+    expect(scoreOf(game.screen)).toMatchObject({
+      piece: "stairs",
+      hasFallen: true,
+    })
   })
 
   it("falls silent with the hero", () => {

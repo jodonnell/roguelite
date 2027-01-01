@@ -1,3 +1,4 @@
+import type { Tale } from "@/src/session/belfry"
 import type { Screen } from "@/src/session/game"
 import { OPENING } from "@/src/session/opening"
 import { foes } from "@/src/sim/foes"
@@ -8,6 +9,7 @@ import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { type Hunted, huntedIn } from "./hunted"
 import type { PieceName } from "./index"
+import { pieceOfLord } from "./lords"
 
 /** What is to be played now. */
 export type Score = Readonly<{
@@ -18,6 +20,10 @@ export type Score = Readonly<{
   weight: number
   /** From 0 to 1, how much color there is where it is heard. */
   color: number
+  /** The piece before may come to its own end first, as it was won. */
+  closes?: true
+  /** The hero has fallen, and the piece ends with that. */
+  hasFallen?: true
   /** What there is to be heard of the hunter, where it could be. */
   hunted?: Hunted
 }>
@@ -64,12 +70,26 @@ const isDeep = ({ castle, rooms }: Run) =>
       rooms[room].isVisited && away * 2 >= castle.rooms[castle.boss].away,
   )
 
+/** What each part of the castle sounds like. The first has one half and the other. */
+const PLACES: readonly (PieceName | null)[] = [
+  null,
+  "quietFloor",
+  "underRoof",
+  "overRoofs",
+  "whereWritten",
+]
+
 const scoreOfRun = (run: Run): Score | null => {
   if (isHome(run)) return homeOf(run)
-  if (run.ending) return null
-  const { at, castle, rooms, part, last } = run
+  const { at, castle, rooms, part, last, way } = run
   const { foes: here, color } = rooms[at]
   const lords = here.filter((foe) => kindOf(foe).isBoss)
+  const own = lords[0] ? pieceOfLord(lords[0].kind) : "boss"
+  if (own !== "boss") {
+    const fight = { piece: own, part: partOf(lords), weight: 0, color }
+    return run.ending ? { ...fight, hasFallen: true } : fight
+  }
+  if (run.ending) return null
   if (lords.length > 0) {
     // The crest is kept for the last lord of all.
     const isLast = part === last && at === castle.boss
@@ -77,19 +97,22 @@ const scoreOfRun = (run: Run): Score | null => {
     const turn = Math.min(most, partOf(lords))
     return { piece: "boss", part: turn, weight: FOR_PART[turn], color }
   }
-  const piece = isDeep(run) ? "deeper" : "castle"
+  // Once the lord has fallen, what comes next is heard already.
+  const place = PLACES[way ? part + 1 : part]
+  const piece = place ?? (isDeep(run) ? "deeper" : "castle")
   const hunted = huntedIn(run)
-  return { piece, part: 0, weight: weightOf(run), color, hunted }
+  const weight = weightOf(run)
+  return { piece, part: 0, weight, color, hunted, closes: true }
 }
 
 const PAGES: Score = { piece: "pages", part: 0, weight: 0, color: 1 }
-const HOME: Score = { ...PAGES, piece: "home" }
+const HOME: Score = { ...PAGES, piece: "home", closes: true }
 const CAME_HOME: Score = { ...PAGES, piece: "cameHome" }
-/**
- * The end, in the belfry and outside of it: a piece of its own, 90 seconds long, goes
- * here. Until there is one, the phrase for coming home goes on.
- */
-const BELFRY = HOME
+/** In the belfry it turns to the light as the last pane lights up, however long that took. */
+const belfryOf = ({ beats }: Tale, steps: number): Score => {
+  const isAlight = beats.some(({ what, to }) => what === "last" && steps >= to)
+  return { ...PAGES, piece: "end", part: isAlight ? 1 : 0 }
+}
 /** By a win, or by one of the ways home that there are before that. */
 const homeOf = ({ ending }: Run) => (ending === "home" ? CAME_HOME : HOME)
 
@@ -102,7 +125,7 @@ export const scoreOf = (screen: Screen): Score | null => {
     case "run":
       return scoreOfRun(screen.run)
     case "belfry":
-      return BELFRY
+      return belfryOf(screen.tale, screen.steps)
     case "ending":
       return HOME
     case "summary":

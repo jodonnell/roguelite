@@ -20,14 +20,16 @@ const FARTHEST = 0.74
 const NEAREST = 1.12
 /** So much room there is around a feather's eye, for its ring and its price. */
 const ROOM = { aside: 92, up: 100, down: 122 }
+/** So much of that is the ring and the price themselves. */
+const TIGHT = { aside: 70, up: 88, down: 99 }
 /** What is chosen is at least so far within the window, if there is more beyond. */
 const MARGIN = 215
 
 /** Whether a feather at this place on the page can be seen whole. */
-const isWithin = ({ x, y }: Place, zoom: number) => {
-  const aside = Math.abs(x - WINDOW.x) + ROOM.aside * zoom
-  if (aside > RADIUS || y + ROOM.down * zoom > WINDOW.foot) return false
-  const over = SPRING - (y - ROOM.up * zoom * 0.8)
+const isWithin = ({ x, y }: Place, zoom: number, room = ROOM) => {
+  const aside = Math.abs(x - WINDOW.x) + room.aside * zoom
+  if (aside > RADIUS || y + room.down * zoom > WINDOW.foot) return false
+  const over = SPRING - (y - room.up * zoom * 0.8)
   return over <= 0 || Math.hypot(aside, over) <= RADIUS
 }
 
@@ -35,6 +37,24 @@ export const onPage = ({ x, y }: Place, view: View): Place => ({
   x: WINDOW.x + (x - view.x) * view.zoom,
   y: SPRING + (y - view.y) * view.zoom,
 })
+
+/** Whether all of this feather is in the window, with its ring and its price. */
+export const isSeenWhole = (place: Place, view: View, size = 1) =>
+  isWithin(onPage(place, view), view.zoom * size, TIGHT)
+
+/** Where the frame is on the way to what lies beyond it, this far inside. */
+export const atFrame = (place: Place, view: View, inside: number): Place => {
+  const { x, y } = onPage(place, view)
+  const far = RADIUS - inside
+  const aside = x - WINDOW.x
+  const over = Math.min(0, y - SPRING)
+  const long = Math.hypot(aside, over)
+  const part = long > far ? far / long : 1
+  return {
+    x: WINDOW.x + aside * part,
+    y: over < 0 ? SPRING + over * part : Math.min(WINDOW.foot - inside, y),
+  }
+}
 
 const middleOf = (values: readonly number[]) =>
   (Math.min(...values) + Math.max(...values)) / 2
