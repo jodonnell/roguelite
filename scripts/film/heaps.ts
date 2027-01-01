@@ -77,7 +77,8 @@ const atHen = (): Scene => {
 export const heapFilms = {
   "footed-purse": atHen,
   "heaps-lucky": fallen({ kind: "puddlewick", gold: 976 }),
-  "heaps-hats": fallen({ kind: "lonesole", gold: 1976, hats: 2, share: 0.5 }),
+  "heaps-hats": fallen({ kind: "lonesole", gold: 976, hats: 2 }),
+  "heaps-feet": fallen({ kind: "puddlewick", gold: 976, share: 0.5 }),
   "heaps-lord": fallen({ kind: "tollcrab", gold: 612 }),
   "heaps-hunter": fallen({ kind: "vespergilt", gold: 612 }),
   "heaps-boots": fallen({ kind: "biter", gold: 120, isFirst: true }),
