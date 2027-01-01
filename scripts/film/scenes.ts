@@ -51,6 +51,9 @@ import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
+import { stenotaphFilms } from "./stenotaph"
+import { hundredwightFilms } from "./hundredwight"
+import { duetFilms } from "./duet"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -1239,6 +1242,9 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
   ...tollcrabFilms,
+  ...stenotaphFilms,
+  ...hundredwightFilms,
+  ...duetFilms,
   ...againFilms,
   ...candleFilms,
   last: () => fallOf("candleback", true),

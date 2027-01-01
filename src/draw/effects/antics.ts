@@ -13,6 +13,7 @@ const MOON = ["#ffe27a", "#fff7d2"]
 const IRON = ["#7f96e8", "#e8ecff", "#ffc94a"]
 const INKED = ["#7f96ff", "#dfe6ff"]
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
+const PAPER = ["#fff1d6", "#ffe2b4", "#dfe9ff"]
 const SAYS = { color: "#dfe9ff", size: 0.85 }
 /** Whom one has beaten twice has something to say. */
 const REMEMBERS = { color: "#ffe08a", size: 0.9 }
@@ -204,6 +205,15 @@ const antics: Readonly<
       ring(at, 26, SHOT_COLORS.quaver, 8)
       burst(at, { count: 2, colors: SHOT_COLORS.quaver, vy: -5, size: 12 })
     },
+    // What little breath he had got back goes out of him again.
+    gasps(at, { dust }) {
+      dust(at, { count: 5, speed: 4, size: 24, vy: -5 })
+    },
+  },
+  treble: {
+    gasps(at, { dust }) {
+      dust(at, { count: 4, speed: 3, size: 18, vy: -6 })
+    },
   },
   leaflet: {
     kindled(at, { ring, burst, glow, say }) {
@@ -310,6 +320,19 @@ const antics: Readonly<
       burst(at, { count: 22, colors: STONY, speed: 14, size: 28, life: 44 })
       say("That was me!", { x: at.x, y: at.y - LIFTED }, { ...SAYS, size: 1.1 })
       shakeBy(20)
+    },
+    // A second word of the same sentence pushes him right over.
+    leans(at, { ring, burst, glow, say, shakeBy }) {
+      glow({ x: at.x, y: at.y + 120 }, 280, "#ffe27a", 16)
+      ring({ x: at.x, y: at.y + 120 }, 230, [WHITE, ...GOLD], 18)
+      burst(at, { count: 14, colors: STONY, speed: 11, size: 24, life: 36 })
+      say("Whoa!", { x: at.x, y: at.y - LIFTED }, { ...SAYS, size: 1 })
+      shakeBy(13)
+    },
+    // The sheets fly up, and nothing on them comes back.
+    "loses his page"(at, { burst }) {
+      const sheet = { colors: PAPER, vy: -9, speed: 9, size: 34, life: 60 }
+      burst({ x: at.x, y: at.y - 40 }, { count: 9, ...sheet })
     },
     stands(at, { dust, say }) {
       dust(at, { count: 8, speed: 8, size: 26, vy: -1 })

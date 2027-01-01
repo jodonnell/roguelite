@@ -7,6 +7,7 @@ import {
   counterOf,
   fallOut,
   furyOf,
+  gasp,
   gather,
   goTo,
   HEALTH,
@@ -323,6 +324,7 @@ export const treble: FoeKind = {
   yields,
   counter: counterOf(isAnswer),
   isTugged,
+  feels: (foe, run) => gasp(foe, run, TURNS),
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,

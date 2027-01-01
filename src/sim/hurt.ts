@@ -367,13 +367,19 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   if (isAnswer) counter?.answer(foe, run, kind)
 }
 
+/** Even in the iron of a lord there is a gap for something so small. */
+const LEAST_STING = 0.35
+
 /**
- * Takes a little from a foe that hardly notices, whatever it guards itself with.
+ * Takes a little from a foe that hardly notices, whatever it guards itself with. Only
+ * a lord whom blows hardly reach just now is hardly reached by this either.
  * Tells whether it could.
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
-  foe.health -= lossOf(run, damage)
+  const { isBoss, yields } = natureOf(foe)
+  const through = (isBoss && yields?.(foe, "knack")) || 1
+  foe.health -= lossOf(run, damage * Math.max(LEAST_STING, through))
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }
