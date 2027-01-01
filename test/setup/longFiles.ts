@@ -52,6 +52,7 @@ const PLAIN_SECONDS = 0.4
 const secondsIn = (files: Readonly<Record<string, number>>, file: string) =>
   Object.entries(files).find(([name]) => file.endsWith(`/${name}`))?.[1]
 
+export const longFiles = Object.keys(LONG_FILES)
 export const mayTakeLong = (file: string) =>
   secondsIn(LONG_FILES, file) !== undefined
 export const secondsOf = (file: string) =>

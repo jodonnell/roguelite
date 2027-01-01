@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "test": "vitest run",
+    "test:quick": "node scripts/quick.mjs",
     "test:slowest": "node scripts/slowest-tests.mjs",
     "big-files": "node scripts/big-files.mjs",
     "clashes": "node scripts/clashes.mjs",

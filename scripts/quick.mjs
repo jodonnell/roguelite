@@ -1,0 +1,42 @@
+/*
+ * The tests that what a branch has changed since main can break, without those that take
+ * long: see `test/setup/longFiles.ts`. This is for the many pushes of a working branch.
+ * All tests run before anything gets to main.
+ *
+ *   npm run test:quick
+ *   node scripts/quick.mjs plan    tells only what there is to do, also to GitHub
+ */
+import { execFileSync, spawnSync } from "node:child_process"
+import { appendFileSync } from "node:fs"
+import { longFiles } from "../test/setup/longFiles.ts"
+
+const git = (...args) =>
+  execFileSync("git", args, { encoding: "utf8" }).split("\0").filter(Boolean)
+
+const [base] = git("merge-base", "origin/main", "HEAD").map((id) => id.trim())
+const changed = [
+  // Both names of what was renamed.
+  ...git("diff", "--name-only", "--no-renames", "-z", base),
+  ...git("ls-files", "-z", "--others", "--exclude-standard"),
+]
+const isText = (path) => path.startsWith("docs/") || path.endsWith(".md")
+/** Vitest finds out who imports these. Who needs anything else, nobody knows. */
+const isImported = (path) => /^(src|test|e2e)\/.*\.ts$/.test(path)
+
+const code = changed.filter((path) => !isText(path))
+const left = longFiles.filter((file) => !code.includes(file))
+const which = code.every(isImported) ? ["--changed", base] : []
+const args = [...which, ...left.map((file) => `--exclude=${file}`)]
+
+if (process.argv[2] === "plan") {
+  const plan = { hasCode: code.length > 0, args }
+  console.log(JSON.stringify(plan))
+  const { GITHUB_OUTPUT: output } = process.env
+  if (output) appendFileSync(output, `has-code=${plan.hasCode}\n`)
+} else if (code.length > 0) {
+  console.log(`Without ${left.length} files of long tests.`)
+  const { status } = spawnSync("npx", ["vitest", "run", ...args], {
+    stdio: "inherit",
+  })
+  process.exit(status ?? 1)
+}
