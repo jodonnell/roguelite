@@ -21,7 +21,6 @@ import { longSecond } from "./longSecond"
 import { luckyPenny } from "./luckyPenny"
 import { mothCoat } from "./mothCoat"
 import { nimbleWrists } from "./nimbleWrists"
-import { oneMoreButton } from "./oneMoreButton"
 import { oneMoreSpoonful } from "./oneMoreSpoonful"
 import { oneMoreStroke } from "./oneMoreStroke"
 import { packedTrunk } from "./packedTrunk"
@@ -67,7 +66,6 @@ export const upgrades = {
   luckyPenny,
   mothCoat,
   nimbleWrists,
-  oneMoreButton,
   oneMoreSpoonful,
   oneMoreStroke,
   packedTrunk,
