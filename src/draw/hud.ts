@@ -4,6 +4,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import { type Opening, openingOf } from "@/src/sim/foes/opening"
 import type { Run } from "@/src/sim/state"
 import { hunterOf } from "@/src/sim/hunter/hunter"
+import { isWaiting } from "@/src/sim/loot"
 import { createArrival } from "./hunter/arrival"
 import { barLine } from "./hunter/telling"
 import { createBar } from "./hud/bar"
@@ -381,7 +382,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       if (drawnFor !== run) begin(run)
       const { hero, stats } = run
       const part = hero.health / stats.health
-      bar.draw(panesOf(stats.health), part, seconds)
+      // All of it shines beside a cake that waits, as it is full.
+      const isFull = run.rooms[run.at].loot.some((one) => isWaiting(run, one))
+      bar.draw(panesOf(stats.health), part, seconds, isFull ? 1 : 0)
       const isLow = part > 0 && part < LOW
       const beat = 0.5 + 0.5 * Math.sin(time * 6)
       amount.text = `${Math.max(0, Math.ceil(hero.health))} / ${stats.health}`
