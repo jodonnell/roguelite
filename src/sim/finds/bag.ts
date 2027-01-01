@@ -22,6 +22,7 @@ export const createFinds = (at: number, random: number): Finds => ({
   things: [],
   at,
   opened: [],
+  hasFirst: false,
   bundles: [],
   seller: null,
   offer: null,

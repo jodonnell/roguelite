@@ -16,8 +16,9 @@ import { canTurnUp } from "./spellbook"
 
 /*
  * Where finds come from. The first chest that breaks in a treasure room has a
- * bundle in it, and so have a trove and a boss that doesn't end the run. A bundle opens into
- * three cards, of which one can be taken. The seller has three of her own.
+ * bundle in it, and so have a trove and a boss that doesn't end the run. The first hall
+ * that shuts its gates leaves one too, as not every castle has a chest like that. A bundle
+ * opens into three cards, of which one can be taken. The seller has three of her own.
  */
 
 const CARDS = 3
@@ -101,10 +102,24 @@ export const putBundle = (run: Run, x: number, y: number) => {
   run.events.push({ type: "bundle", x, y })
 }
 
+const areOpen = (run: Run) =>
+  almanacFor(run.gone, run.part).has("custom", "finds")
+
+/** One bundle is sure in the first part: in the first hall that shuts its gates. */
+export const giveFirst = (
+  run: Run,
+  { x, y }: Readonly<Record<"x" | "y", number>>,
+) => {
+  const { finds, part } = run
+  if (part > 0 || finds.hasFirst || !areOpen(run)) return
+  finds.hasFirst = true
+  putBundle(run, x, y)
+}
+
 /** Has bundles come out of what broke or fell in this step. */
 const findBundles = (run: Run) => {
   const { finds, castle, at } = run
-  if (!almanacFor(run.gone, run.part).has("custom", "finds")) return
+  if (!areOpen(run)) return
   // One of a pair may fall while the other still fights.
   const isLordless = !run.rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
   const isTreasure = rooms[castle.rooms[at].template].kind === "treasure"
