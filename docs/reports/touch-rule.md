@@ -1,8 +1,7 @@
 # Who hurts by touch
 
 **One rule for all foes but lords: who strikes hurts by touch, and nobody else does.** It is red from its wind-up to the end of its strike, and never
-otherwise. It is `hurtsByTouch` and `isRed` in `src/sim/stepFoes.ts`; `touch.test.ts` holds every kind to both.
-
+otherwise: `hurtsByTouch` and `isRed` in `src/sim/stepFoes.ts`. `touch.test.ts` holds every kind to both.
 ![At rest, winding up, striking](../shots/touch-rule/red-hurts.jpg)
 
 - **What you felt:** biter, cousin and overdue shot on for 90 to 130 pixels after their strike, harmless at full speed. They now stop
