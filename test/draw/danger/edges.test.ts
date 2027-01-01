@@ -38,6 +38,12 @@ describe("the mark of what is about to fly into the picture", () => {
     expect(mark?.angle).toBeCloseTo(Math.PI / 2)
   })
 
+  it("is there for what crosses the whole picture to the hero", () => {
+    const across = { x: SEEN.x + STAGE_WIDTH + 200, vx: -12 }
+    const mark = comingFrom(shotAt(across), SEEN, HERO)
+    expect(mark?.x).toBeGreaterThan(HERO.x)
+  })
+
   it("isn't there for what is seen already, flies away or stays far off", () => {
     expect(comingFrom(shotAt({ x: HERO.x + 200 }), SEEN, HERO)).toBeNull()
     expect(comingFrom(shotAt({ vx: -12 }), SEEN, HERO)).toBeNull()

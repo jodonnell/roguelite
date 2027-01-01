@@ -52,7 +52,7 @@ export const comingFrom = (
   for (let steps = EVERY; steps + waits <= AHEAD; steps += EVERY) {
     const at = placeAt(steps)
     if (!isIn(at)) continue
-    const past = Array.from({ length: 8 }, (_, i) => placeAt(steps + i * 5))
+    const past = Array.from({ length: 13 }, (_, i) => placeAt(steps + i * 12))
     if (!past.some((one) => Math.hypot(one.x - hero.x, one.y - hero.y) < NEAR))
       return null
     const before = placeAt(steps - EVERY)
