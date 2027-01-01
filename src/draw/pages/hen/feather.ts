@@ -89,6 +89,8 @@ export const createFeather = (
   /** From 0 to 1, as it is lit. */
   let lit = (legacy.levels[name] ?? 0) > 0 ? 1 : 0
   let glares = 0
+  /** From 0 to 1, as its eye opens. */
+  let open = 1
   /** Not all of them glint at once. */
   let glintsIn = (x * 0.013 + y * 0.029 + 90) % GLINT.every
   let tagSize = 1
@@ -156,8 +158,11 @@ export const createFeather = (
       waits = after
       grown.set(0)
     },
-    /** Tells what happens to it just now. */
-    draw(now: Legacy, seconds: number, steps: number) {
+    /**
+     * Tells what happens to it just now. Its eye closes if there isn't room for all
+     * of it in the window, as half a picture and half a price say nothing.
+     */
+    draw(now: Legacy, seconds: number, steps: number, hasRoom: boolean) {
       let what: "grows" | "opens" | null = null
       const isWaiting = waits > 0
       waits -= seconds
@@ -172,11 +177,12 @@ export const createFeather = (
       for (let i = 0; i < steps; i += 1) {
         kicked.step(1)
         if (waits <= 0) grown.step(1)
+        open += ((hasRoom ? 1 : 0) - open) * 0.2
       }
       const large = Math.max(0, grown.now()) * size
       vane.scale.set(large * long, large * Math.min(1, 0.4 + 0.6 * grown.now()))
       vane.rotation = angle
-      eye.scale.set(large * kicked.now())
+      eye.scale.set(large * kicked.now() * open)
       tag.scale.copyFrom(eye.scale)
       for (const one of [plate, price]) one.scale.set(tagSize)
       // The eye goes out along with the feather.
@@ -185,8 +191,8 @@ export const createFeather = (
       // What hatches a chick is on its egg, and is gone with it.
       const isEmpty = hatches && (now.levels[name] ?? 0) > 0
       vane.visible = waits <= 0 && !hatches
-      eye.visible = waits <= 0 && !isEmpty
-      tag.visible = waits <= 0 && !isEmpty
+      eye.visible = waits <= 0 && !isEmpty && open > 0.02
+      tag.visible = eye.visible
 
       const level = now.levels[name] ?? 0
       const isWhole = level >= most || most === Infinity

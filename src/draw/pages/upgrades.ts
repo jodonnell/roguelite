@@ -17,7 +17,13 @@ import { createSpring } from "@/src/draw/spring"
 import { BRANCH_COLORS } from "@/src/draw/upgrades/colors"
 import { createDemoStage } from "@/src/draw/upgrades/demos/stage"
 import { createPicture, SHADE } from "@/src/draw/upgrades/picture"
-import { createHenCamera, onPage, WINDOW } from "./hen/camera"
+import {
+  atFrame,
+  createHenCamera,
+  isSeenWhole,
+  onPage,
+  WINDOW,
+} from "./hen/camera"
 import { EYE_REACH, type Feather } from "./hen/feather"
 import { createTail } from "./hen/tail"
 import { createHenDoors, tellDoor } from "./henDoors"
@@ -87,6 +93,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: INK, width: 12 })
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: "#fffbe8", width: 6 })
   const shards = createShards()
+  const beyond = new Graphics()
   const tail = createTail(shards)
   const camera = createHenCamera()
   /** Behind what is chosen, which alone has a glow. */
@@ -143,6 +150,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     children: [
       land,
       edge,
+      beyond,
       pointer.view,
       demo.view,
       panel,
@@ -480,6 +488,22 @@ export const createUpgradesPage = (hands: Hands): Page => {
     }
   }
 
+  /** Gold shines at the frame where something can be bought beyond it. */
+  const drawBeyond = (legacy: Legacy) => {
+    beyond.clear()
+    const view = camera.now()
+    for (const { name, place, size, isOut } of tail.feathers.values()) {
+      if (!isOut() || isSeenWhole(place, view, size)) continue
+      const cost = costOf(legacy, name)
+      if (cost === null || cost > legacy.gold) continue
+      const { x, y } = atFrame(place, view, 30)
+      const big = 23 + 3 * Math.sin(time * 4)
+      beyond.poly([x, y - big, x + big, y, x, y + big, x - big, y])
+      beyond.fill("#ffc93c").stroke({ color: INK, width: 6, join: "round" })
+      beyond.circle(x - 4, y - 6, 5).fill("#fff3c4")
+    }
+  }
+
   const drawRays = () => {
     rays.clear()
     if (!flare) return
@@ -591,7 +615,13 @@ export const createUpgradesPage = (hands: Hands): Page => {
 
       henDoors.draw(legacy, chosen, time, surface.glow())
       const steps = stepsIn(seconds)
-      tail.draw(legacy, seconds, steps, herald)
+      tail.draw(
+        legacy,
+        seconds,
+        steps,
+        ({ place, size }) => isSeenWhole(place, camera.now(), size),
+        herald,
+      )
       fitTargets()
       if (!isAtDoor) last = chosen
       const at = last ? placeOf(last) : TAIL
@@ -633,6 +663,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
         if (flare.age > FLARE_SECONDS) flare = null
       }
       drawRays()
+      drawBeyond(legacy)
 
       purse.draw(legacy.gold, seconds)
       tell(game, chosen)
