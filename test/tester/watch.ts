@@ -20,6 +20,8 @@ import { kindOf } from "@/src/sim/stepFoes"
 /** What a hit gives back at most to who has little left. */
 const WARMTH = 100
 
+/** What is paid for one's own thing once it is found, before the hero's share. */
+const PAID_BY_OWN_THING = 45
 /** The most that a piece of furniture gives away at once, before the hero's share. */
 const MOST_GIVEN = 40
 
@@ -312,6 +314,9 @@ export const watch = (run: Run) => {
         gold += isByRoom ? paid(run, room, prize) : prize
         // Its second word is worth a little more than the first.
         if (event.trap === "lastword") shaken += 10
+      }
+      if (event.type === "ownThing" && event.what === "found") {
+        shaken += paid(run, room, PAID_BY_OWN_THING)
       }
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
