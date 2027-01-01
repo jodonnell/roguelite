@@ -91,9 +91,9 @@ export const createStage = (
       tone.start(at)
       tone.stop(at + seconds + apart)
     },
-    /** All bows are lifted, and what was still to come is dropped. */
-    lift(at: number, seconds: number) {
-      strings.tell({ at, lifts: seconds })
+    /** All bows are lifted, and what was still to come is dropped, but for some lines. */
+    lift(at: number, seconds: number, spares: readonly string[] = []) {
+      strings.tell({ at, lifts: seconds, spares })
       deepSeat.gain.setTargetAtTime(0, at, seconds / 3)
       deepSeat = gainTo(DEEP_LEVEL, dry)
     },

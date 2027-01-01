@@ -78,6 +78,8 @@ const TURNS = { bites: 0.07, lifts: 0.06, trembles: 0.1 }
 
 /** How long the breath out leans, and how long it sinks, in beats. */
 const SIGH = [3, 7] as const
+/** So long after its start it is heard over which chord it comes to rest. */
+export const SIGH_BEATS = 6
 /** It is a relief: softer than the hunt was, but never so soft as to be missed. */
 const SIGH_PART = 0.55
 const SIGH_LEAST = 0.18
@@ -169,8 +171,13 @@ const playMurmur = (
   return parts
 }
 
-/** A long breath out: the Eb sinks to the D, and all of it into the chord that is there. */
-const breatheOut = (now: State, from: number, { low, five }: Over) => {
+/** A long breath out: the Eb sinks to the D, and all of it into the chord that is there by then. */
+const breatheOut = (
+  now: State,
+  from: number,
+  { low, five }: Over,
+  later: Over,
+) => {
   const [leans, sinks] = SIGH
   const loud = Math.max(
     SIGH_LEAST,
@@ -195,20 +202,21 @@ const breatheOut = (now: State, from: number, { low, five }: Over) => {
   }
   return [
     ...sigh("violas", "hunter", ["Eb4", "D4"], 1),
-    ...sigh("violas", "hunterBelow", [five[4], five[3]], 0.75),
+    ...sigh("violas", "hunterBelow", [five[4], later.five[3]], 0.75),
     ...sigh("celli", "hunterLeans", ["Eb3", "D3"], 0.7),
-    ...sigh("celli", "hunterLow", [low, low], 0.8),
+    ...sigh("celli", "hunterLow", [low, later.low], 0.8),
   ]
 }
 
 export const createHunted = () => {
   const now = { ...SILENCE }
   return {
-    /** What begins in the half beat `from`, over a chord that stands on `ground`. */
+    /** What begins in the half beat `from`, over this ground, and that of a while later. */
     step(
       hunted: Hunted | undefined,
       from: number,
       ground: string,
+      later = ground,
     ): readonly Part[] {
       if (!hunted) {
         // It is left behind with the castle, and nobody sighs about that.
@@ -221,7 +229,9 @@ export const createHunted = () => {
         now.sighs -= 1
         return []
       }
-      if (hunts === 0 && now.murmur > 0) return breatheOut(now, from, over)
+      if (hunts === 0 && now.murmur > 0) {
+        return breatheOut(now, from, over, OVER[later.slice(0, -1)])
+      }
       const parts = playLow(now, looms, from, over)
       return hunts > 0
         ? [...parts, ...playMurmur(now, hunts, from, over)]

@@ -47,6 +47,7 @@ import { createIris } from "./iris"
 import { createDoorEyesView } from "./hunter/doorEyes"
 import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
+import { createKinView } from "./kin/view"
 import { createLuckyView } from "./lucky/view"
 import { createBossName } from "./moments/bossName"
 import { createLordSays } from "./moments/lordSays"
@@ -72,6 +73,7 @@ import { createTricksView } from "./upgrades/tricks"
 import { turns } from "./turns"
 import { createThornsView } from "./thorns/view"
 import { createWornView } from "./upgrades/worn"
+import { createWildView } from "./wild"
 
 type View = Readonly<{
   /** Called when there is a graphics card again, after it was taken away. */
@@ -144,6 +146,8 @@ export const createView = (
   const plate = createPlate()
   const greeting = createGreetingView()
   const lucky = createLuckyView()
+  const wild = createWildView(hands)
+  const kin = createKinView(hands)
   const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -228,6 +232,7 @@ export const createView = (
     },
     { view: foes.over },
     { view: lucky.head },
+    { view: wild.behind },
     { view: shots.view },
     createThornsView(hands.comfort),
     {
@@ -242,6 +247,8 @@ export const createView = (
       ...haste,
       draw: (now, alpha) => haste.draw(now, alpha, hero.spots().back),
     },
+    { view: kin.rope },
+    { view: kin.riders },
     hero,
     { view: lucky.carried },
     { view: foes.before },
@@ -292,6 +299,16 @@ export const createView = (
     { view: folk.words },
     homeward,
     createBellWords(hands),
+    {
+      view: wild.before,
+      step: wild.step,
+      draw: (now, alpha) => wild.draw(now, alpha, seen),
+    },
+    {
+      view: kin.front,
+      step: kin.step,
+      draw: (now, alpha) => kin.draw(now, alpha, seen),
+    },
   ]
   /**
    * What is as bright and as large as a foe, and is nobody to fight: each goes back into
@@ -328,6 +345,7 @@ export const createView = (
   const edge = new Container({
     children: [
       hud.view,
+      kin.faces,
       plate.view,
       siege.banner,
       secrets.page,
