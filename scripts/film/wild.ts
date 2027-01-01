@@ -59,7 +59,7 @@ const takes = (run: Run): Partial<Input> | null => {
 const dance = (run: Run): Partial<Input> | null => {
   const { again } = run.wild ?? {}
   if (!again || again.mood === "knows") return null
-  if (again.mood === "waits") return { attack: run.step > 50 && run.step < 53 }
+  if (again.mood === "waits") return { attack: run.step % 90 < 3 }
   const at = again.frames.length
   const isIn = (from: number, to: number) => at >= from && at < to
   const blows = [26, 52, 104, 190, 216].some((from) => isIn(from, from + 3))
@@ -91,6 +91,6 @@ const played =
   }
 
 export const wildFilms = {
-  "wild-ribbon": played("ribbon", 1),
-  "wild-again": played("again", 1, 2),
+  "wild-ribbon": played("ribbon", 3),
+  "wild-again": played("again", 1),
 }
