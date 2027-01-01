@@ -4,7 +4,6 @@ import { almanacFor, MANY_GONE } from "./almanac"
 import { type HeroName, heroes } from "./heroes"
 import type { Ancestor } from "./legacy"
 import { FIRST_NAMES, LAST_NAMES } from "./names"
-import type { Vow } from "./promises/vow"
 import { type QuirkName, quirks, quirksOf } from "./quirks"
 import { draw, type Keeper, pick } from "./random"
 import type { Run } from "./state"
@@ -26,8 +25,6 @@ export type Heir = Readonly<{
   second?: QuirkName
   /** A line about it and those before it. */
   tale?: string
-  /** What it promises to do: see `promises/`. The first of all promises nothing. */
-  vow?: Vow
 }>
 
 /** Whoever draws the heirs, and the family that they are born into. */
@@ -62,7 +59,7 @@ const hasMetLord = ({ hasWon, lords = 0, part = 0, felledBy }: Ancestor) =>
  * The hero that the family has only just learned, which it can go on with as long as it
  * is new to all of this.
  */
-export const learnedBy = (family: readonly Ancestor[]): HeroName | null =>
+const learnedBy = (family: readonly Ancestor[]): HeroName | null =>
   family.filter(hasMetLord).length < LEARNING
     ? (family.at(-1)?.hero ?? null)
     : null

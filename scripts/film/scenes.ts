@@ -51,7 +51,6 @@ import { paceFilms } from "./pace"
 import { partFiveFilms } from "./partFive"
 import { partFoeFilms } from "./partFoes"
 import { partOneFilms } from "./partOne"
-import { promiseFilms } from "./promises"
 import { quietFloorFilms } from "./quietFloor"
 import { quirkScenes } from "./quirks"
 import { realGameFilms } from "./realGame"
@@ -133,7 +132,6 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...partFiveFilms,
   ...partFoeFilms,
   ...partOneFilms,
-  ...promiseFilms,
   ...quietFloorFilms,
   ...quirkScenes,
   ...realGameFilms,
