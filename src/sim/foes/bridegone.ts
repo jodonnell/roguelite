@@ -9,6 +9,7 @@ import {
   aimRush,
   ATTACKS,
   FIRST_STEPS,
+  HIDES_IN,
   isHarmful,
   isRushing,
   partsOf,
@@ -71,7 +72,7 @@ const HEALTH = 900
 export const PHASES: readonly Phase[] = [
   {
     from: 1,
-    pace: 0.94,
+    pace: 1,
     place: [3, 31],
     climbs: "flue",
     fresh: ["pant", "boots", "feet"],
@@ -80,7 +81,7 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.72,
-    pace: 0.8,
+    pace: 0.95,
     place: [37, 59],
     climbs: "washLine",
     fresh: ["pant", "boots", "boots", "feet"],
@@ -89,7 +90,7 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.44,
-    pace: 0.72,
+    pace: 0.9,
     place: [64, 88],
     climbs: "flue",
     fresh: ["boots", "pots", "boots"],
@@ -98,7 +99,7 @@ export const PHASES: readonly Phase[] = [
   },
   {
     from: 0.25,
-    pace: 0.68,
+    pace: 0.9,
     place: [82, 91],
     climbs: null,
     fresh: ["string", "boots", "string", "feet"],
@@ -107,8 +108,6 @@ export const PHASES: readonly Phase[] = [
   },
 ]
 
-/** In this part he climbs into chimneys. */
-const HIDES_IN = 2
 const LAST = PHASES.length - 1
 const COLUMNS = 96
 /** He stands on the near house, and looks at the moon, until somebody comes. */
@@ -118,13 +117,13 @@ const SKIPS_AFTER = 130
 const SKIPS_FROM = 20
 const CRACK_STEPS = 34
 /** He pants for so long once the hero is there, which is time for the slowest blow. */
-const PANT_STEPS = 52
+const PANT_STEPS = 90
 /** If nobody comes, he thinks of something else after so long. */
 const ALONE_STEPS = 40
 const THERE = 3.2 * CELL
 /** So much at once has him jump up and run, and so soon at the least. */
-const STARTLED = 0.085
-const LEAST_PANT = 24
+const STARTLED = 0.14
+const LEAST_PANT = 40
 /** He runs so much faster than this hero does, whoever it is, and the kettles slow him. */
 const PACE = 1.22
 const LEAST_SPEED = 8.4
@@ -142,7 +141,7 @@ const LONG_PACE = 1.06
 const LAGS = 9 * CELL
 const LAGS_PACE = 0.85
 /** At that time he throws one back so often. */
-const LONG_EVERY = 46
+const LONG_EVERY = 60
 /** His own boot has him reel for so long. */
 const REEL_STEPS = 24
 /** In cells from the hero, as he leads on to another part of the roofs. */
@@ -158,8 +157,7 @@ const HIDES = { least: 54, most: 130, before: 30 }
 const AFAR_YIELDS = 0.64
 const NEAR = 5 * CELL
 /** Once he has fallen, he keeps the kettles under his arm for so many bolts. */
-const HUGS = 3
-const BACK_EVERY = 28
+const HUGS = 2
 const BACK_FROM = 20
 /** A blow does him little as long as he is on his feet, and much as he lies there. */
 const UP_SOFT = 0.65
@@ -474,12 +472,6 @@ const attack = (foe: Foe, run: Run) => {
   } else if (!stepLeap(foe)) {
     stay(foe)
     const isPot = foe.attack === "pots"
-    if (foe.attack === "boots" && foe.moodSteps === 1 && isToGoOn(foe, run)) {
-      // He comes after them, while they are in the air.
-      begin(foe, run, "feet")
-      setFlight(foe, { isAgain: true })
-      return
-    }
     if (
       foe.moodSteps < restSteps * (isPot ? 1 : pace) &&
       !(isPot && isStartled(foe))
@@ -547,12 +539,12 @@ const lieThere = (foe: Foe, run: Run) => {
   setFlight(foe, { isHugged: true, hugs: HUGS })
 }
 
-/** From his second part on, he throws a boot over his shoulder now and then. */
+/** On his way to another house, he throws a boot over his shoulder now and then. */
 const throwBack = (foe: Foe, run: Run) => {
   const far = Math.abs(foe.x - run.hero.x)
   const isSeen = far > THERE && far < FARTHEST
-  const every = flightOf(foe).isLong ? LONG_EVERY : BACK_EVERY
-  if (foe.cracks === 0 || foe.moodSteps % every !== BACK_FROM) return
+  if (foe.cracks === 0 || !flightOf(foe).isLong) return
+  if (foe.moodSteps % LONG_EVERY !== BACK_FROM) return
   if (isSeen) throwBoot(foe, run, 1)
 }
 
